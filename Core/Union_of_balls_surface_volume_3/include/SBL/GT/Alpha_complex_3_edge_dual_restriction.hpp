@@ -38,8 +38,8 @@
 #include <SBL/GT/Converter_geometric_objects_3_to_interval.hpp>
 #endif
 
-#ifndef _SBL_GT_UNION_OF_BALLS_VOLUME_3_DETERMINANT_TWO_ROOTS_HPP_
-#include <SBL/GT/Union_of_balls_volume_3_determinant_two_roots.hpp>
+#ifndef _SBL_GT_SPHERICAL_KERNEL_EXTENSION_3_HPP_
+#include <SBL/GT/Spherical_kernel_extension_3.hpp>
 #endif
 
 namespace SBL
@@ -63,6 +63,11 @@ namespace SBL
 
       typedef T_Alpha_complex_3_edge_dual_restriction
       <AlphaComplex3, SphericalKernel3, LinearIntervalKernel3> Self;
+
+      typedef SBL::GT::T_Spherical_kernel_extension_3
+      <SphericalKernel3>                                       Extension;
+
+      typedef typename Extension::Orientation_with_roots_3     Orientation_with_roots_3;
 
       typedef typename SphericalKernel3::Circular_arc_point_3  Circular_arc_point_3; 
 
@@ -740,7 +745,7 @@ namespace SBL
 	  typename TempSphericalKernel::Point_3 t
 	    (CGAL::Cartesian_converter<TempInputKernel, TempSphericalKernel>()
 	     (target.template get_circumcenter_point<TempInputKernel, TempSphericalKernel>()));
-	  return Union_of_balls_volume_3_determinant_two_roots()
+	  return Orientation_with_roots_3()
 	    (s.x() - v1.x(), t.x() - v1.x(), v2.x() - v1.x(),
 	     s.y() - v1.y(), t.y() - v1.y(), v2.y() - v1.y(),
 	     s.z() - v1.z(), t.z() - v1.z(), v2.z() - v1.z());
@@ -752,7 +757,7 @@ namespace SBL
 	  typename TempSphericalKernel::Point_3 t
 	    (CGAL::Cartesian_converter<TempInputKernel, TempSphericalKernel>()
 	     (target.template get_circumcenter_point<TempInputKernel, TempSphericalKernel>()));
-	  return Union_of_balls_volume_3_determinant_two_roots()
+	  return Orientation_with_roots_3()
 	    (s.x() - v1.x(), t.x() - v1.x(), v2.x() - v1.x(),
 	     s.y() - v1.y(), t.y() - v1.y(), v2.y() - v1.y(),
 	     s.z() - v1.z(), t.z() - v1.z(), v2.z() - v1.z());
@@ -764,7 +769,7 @@ namespace SBL
 	     (source.template get_circumcenter_point<TempInputKernel, TempSphericalKernel>()));
 	  typename TempSphericalKernel::Circular_arc_point_3 t = 
 	    target.template get_circular_arc_point<TempInputKernel, TempSphericalKernel>(*this->m_alpha_complex);
-	  return Union_of_balls_volume_3_determinant_two_roots()
+	  return Orientation_with_roots_3()
 	    (s.x() - v1.x(), t.x() - v1.x(), v2.x() - v1.x(),
 	     s.y() - v1.y(), t.y() - v1.y(), v2.y() - v1.y(),
 	     s.z() - v1.z(), t.z() - v1.z(), v2.z() - v1.z());
@@ -775,7 +780,7 @@ namespace SBL
 	    source.template get_circular_arc_point<TempInputKernel, TempSphericalKernel>(*this->m_alpha_complex);
 	  typename TempSphericalKernel::Circular_arc_point_3 t = 
 	  target.template get_circular_arc_point<TempInputKernel, TempSphericalKernel>(*this->m_alpha_complex);
-	  return Union_of_balls_volume_3_determinant_two_roots()
+	  return Orientation_with_roots_3()
 	  (s.x() - v1.x(), t.x() - v1.x(), v2.x() - v1.x(),
 	   s.y() - v1.y(), t.y() - v1.y(), v2.y() - v1.y(),
 	   s.z() - v1.z(), t.z() - v1.z(), v2.z() - v1.z());

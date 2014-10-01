@@ -29,8 +29,8 @@
 #include <CGAL/Exact_spherical_kernel_3.h>
 #endif
 
-#ifndef _SBL_GT_UNION_OF_BALLS_VOLUME_3_DETERMINANT_TWO_ROOTS_HPP_
-#include <SBL/GT/Union_of_balls_volume_3_determinant_two_roots.hpp>
+#ifndef _SBL_GT_SPHERICAL_KERNEL_EXTENSION_3_HPP_
+#include <SBL/GT/Spherical_kernel_extension_3.hpp>
 #endif
 
 
@@ -68,12 +68,17 @@ namespace SBL
       typedef typename Spherical_kernel::Sphere_3            Sphere_3;
      
       typedef typename Spherical_kernel::Root_of_2           Root_of_2;
-
+     
       typedef typename K::FT                                 FT;
 
       typedef typename K::Point_3                            Point_3;
 
       typedef typename K::Vector_3                           Vector_3; 
+
+      typedef SBL::GT::T_Spherical_kernel_extension_3
+      <Spherical_kernel>                                     Extension;
+
+      typedef typename Extension::Is_largest_circular_arc_3  Is_largest_circular_arc_3;
 
     public:
 
@@ -97,7 +102,9 @@ namespace SBL
 	if(p.second->is_full_circle() || p.second->is_degenerated_full_circle())
 	  angle = 2*CGAL_PI;
 	
-	CGAL::Sign sign = this->is_largest_part_of_circle(*p.first, p.second);
+	CGAL::Sign sign = Is_largest_circular_arc_3()(p.first->template get_circular_arc<Spherical_kernel>(p.second),
+						      p.first->template get_supporting_sphere<Spherical_kernel>(p.second->face()),
+						      p.first->template get_supporting_sphere<Spherical_kernel>(p.second->opposite()->face()));
 	if((sign == CGAL::NEGATIVE) == (angle < CGAL_PI))
 	  angle = 2*CGAL_PI - angle;
 
@@ -148,30 +155,6 @@ namespace SBL
       {
 	for(InputIterator it = range.first; it != range.second; it++)
 	  drawer << *it;
-      }
-
-    private:
-
-      inline CGAL::Sign is_largest_part_of_circle(const SBL::GT::T_Union_of_balls_boundary_3_data_structure<WeightedAlphaComplex3, IS_CCW, HalfedgeDSBase>& boundary, 
-						  typename SBL::GT::T_Union_of_balls_boundary_3_data_structure<WeightedAlphaComplex3, IS_CCW, HalfedgeDSBase>::Halfedge_handle h)const
-      {
-	Circular_arc_3 C = boundary.template get_circular_arc<Spherical_kernel>(h);
-	Sphere_3 S_1 = boundary.template get_supporting_sphere<Spherical_kernel>(h->face());
-	Sphere_3 S_2 = boundary.template get_supporting_sphere<Spherical_kernel>(h->opposite()->face());
-
-	Root_of_2 xs = C.source().x() - C.center().x();
-	Root_of_2 ys = C.source().y() - C.center().y();
-	Root_of_2 zs = C.source().z() - C.center().z();
-	Root_of_2 xt = C.target().x() - C.center().x();
-	Root_of_2 yt = C.target().y() - C.center().y();
-	Root_of_2 zt = C.target().z() - C.center().z();
-	typename Spherical_kernel::FT xa = S_2.center().x() - S_1.center().x();
-	typename Spherical_kernel::FT ya = S_2.center().y() - S_1.center().y();
-	typename Spherical_kernel::FT za = S_2.center().z() - S_1.center().z();
-
-	return SBL::GT::Union_of_balls_volume_3_determinant_two_roots()(xs, xt, xa, 
-									ys, yt, ya,
-									zs, zt, za);
       }
 
     };

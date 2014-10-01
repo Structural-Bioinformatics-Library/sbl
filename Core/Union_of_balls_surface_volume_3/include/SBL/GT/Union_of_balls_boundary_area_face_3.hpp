@@ -39,10 +39,6 @@
 #include <SBL/GT/Converter_geometric_objects_3_to_interval.hpp>
 #endif
 
-#ifndef _SBL_GT_UNION_OF_BALLS_VOLUME_3_DETERMINANT_TWO_ROOTS_HPP_
-#include <SBL/GT/Union_of_balls_volume_3_determinant_two_roots.hpp>
-#endif
-
 namespace SBL
 {
 
@@ -114,7 +110,6 @@ namespace SBL
 
       typedef typename Spherical_kernel_extension_3::
       Construct_tangent_vector_3                              Construct_tangent_vector_3;
-
       typedef T_Spherical_kernel_extension_3<CGAL::Exact_spherical_kernel_3> Spherical_kernel_extension_3_exact;
 
       typedef typename Spherical_kernel_extension_3_exact::
@@ -160,8 +155,6 @@ namespace SBL
       Circle_3_converter         m_circle_converter;
 
       Vector_3_converter         m_vector_converter;
-
-      Union_of_balls_volume_3_determinant_two_roots m_sign_of_determinant;
 
       UnionOfBallsBoundary3&  m_boundary;
 
@@ -450,20 +443,7 @@ namespace SBL
       typename TempSphericalKernel::Sphere_3 S_2 = 
 	this->m_boundary.template get_supporting_sphere<TempSphericalKernel>(h->opposite()->face());
 
-      typename TempSphericalKernel::Root_of_2 xs = C.source().x() - C.center().x();
-      typename TempSphericalKernel::Root_of_2 ys = C.source().y() - C.center().y();
-      typename TempSphericalKernel::Root_of_2 zs = C.source().z() - C.center().z();
-      typename TempSphericalKernel::Root_of_2 xt = C.target().x() - C.center().x();
-      typename TempSphericalKernel::Root_of_2 yt = C.target().y() - C.center().y();
-      typename TempSphericalKernel::Root_of_2 zt = C.target().z() - C.center().z();
-
-      typename TempSphericalKernel::FT xa = S_2.center().x() - S_1.center().x();
-      typename TempSphericalKernel::FT ya = S_2.center().y() - S_1.center().y();
-      typename TempSphericalKernel::FT za = S_2.center().z() - S_1.center().z();
-
-      return this->m_sign_of_determinant(xs, xt, xa, 
-					 ys, yt, ya,
-					 zs, zt, za);
+      return typename SBL::GT::T_Spherical_kernel_extension_3<TempSphericalKernel>::Is_largest_circular_arc_3()(C, S_1, S_2);
     }
 
     template <class UnionOfBallsBoundary3, class SphericalKernel3, class LinearIntervalKernel3> 
