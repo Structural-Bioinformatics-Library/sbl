@@ -1,0 +1,20 @@
+Creating a second remote repository containing only what we want:
+
+1) create the folder
+
+2) > git init : it will init the git repository
+
+3) > touch toto; git add toto; git commit -m "first commit" : it will init the master branch
+
+4) > git rm toto; git commit -m "removing init file" : it will clean the repository
+
+5) > git branch fake-branch : we need a second branch where we are working
+
+
+On a local repository with all the project, do
+
+6) > git add remote release /path/to/secondary/repository : it will add the repository and call it release
+
+7) > git pull release : it will merge the empty repository with ours (nothing happen)
+
+8) > git push release : it will push the master on the release repository
