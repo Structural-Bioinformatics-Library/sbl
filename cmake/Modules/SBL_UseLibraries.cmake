@@ -1,4 +1,8 @@
 
+if(DEFINED ENV{CMAKE_PREFIX_PATH})
+  list(APPEND CMAKE_MODULE_PATH "$ENV{CMAKE_PREFIX_PATH}")
+endif()
+
 #Optionals first 
 if(SBL_USE_LIBS)
   foreach(comp ${SBL_USE_LIBS})    

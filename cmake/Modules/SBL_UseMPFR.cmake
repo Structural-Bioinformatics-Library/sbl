@@ -1,21 +1,16 @@
 message(STATUS "Looking for MPFR library...")
 
-if("$ENV{MPFI_DIR}" STREQUAL "")
-  if(EXISTS /usr/include/mpfr.h)
-     set(MPFR_DIR /usr)
+find_package(MPFR)
+
+if(MPFR_FOUND)
+
+  include_directories("${MPFR_INCLUDE_DIR}")
+  link_directories("${MPFR_LIBRARIES_DIR}")
+  if(SBL_COMMON_LIBS)
+    set(SBL_COMMON_LIBS ${SBL_COMMON_LIBS} mpfr)
   else()
-     set(MPFR_DIR OFF)
+    set(SBL_COMMON_LIBS mpfr)
   endif()
-else()
-     set(MPFR_DIR $ENV{MPFR_DIR})
-endif()
-
-if(MPFR_DIR)
-
-  message(STATUS "MPFR library found: ${MPFR_DIR}")
-  include_directories("${MPFR_DIR}/include")
-  link_directories("${MPFR_DIR}/lib")
-  set(SBL_COMMON_LIBS ${SBL_COMMON_LIBS} mpfr)
 
   set(SBL_WITH_MPFR ON)
 

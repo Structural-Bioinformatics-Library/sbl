@@ -5,11 +5,12 @@ message(STATUS "Looking for CGAL library...")
 
 find_package(CGAL COMPONENTS Core REQUIRED)
 
-if(CGAL_FOUND)
 
-  message(STATUS "CGAL library found: $ENV{CGAL_DIR}")
-  include_directories($ENV{CGAL_DIR}/include)
-  link_directories($ENV{CGAL_DIR}/lib)
+if(CGAL_FOUND)
+  
+  message(STATUS "CGAL library found: ${CGAL_DIR}")
+  include_directories("${CGAL_DIR}/../../include")
+  link_directories("${CGAL_DIR}/..")
   if(SBL_COMMON_LIBS)
     set(SBL_COMMON_LIBS ${SBL_COMMON_LIBS} CGAL CGAL_Core)
   else()
