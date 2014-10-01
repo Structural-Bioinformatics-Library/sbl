@@ -561,20 +561,22 @@ namespace SBL
     get_color(void)const
     {
       assert(this->m_order > 0);
+      std::string color = "";
       switch((this->m_order - 1) % 10)
 	{
-	case 0  : return "purple";break;
-	case 1  : return "blue";break;
-	case 2  : return "cyan";break;
-	case 3  : return "green";break;
-	case 4  : return "tan";break;
-	case 5  : return "yellow";break;
-	case 6  : return "orange";break;
-	case 7  : return "red";break;
-	case 8  : return "pink";break;
-	case 9  : return "gray";break;
+	case 0  : color = "purple";break;
+	case 1  : color = "blue";break;
+	case 2  : color = "cyan";break;
+	case 3  : color = "green";break;
+	case 4  : color = "tan";break;
+	case 5  : color = "yellow";break;
+	case 6  : color = "orange";break;
+	case 7  : color = "red";break;
+	case 8  : color = "pink";break;
+	case 9  : color = "gray";break;
+	default : color = "gray";break;
 	}
-      assert(false);
+      return color;
     }
     
 

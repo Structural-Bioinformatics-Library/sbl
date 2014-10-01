@@ -1063,14 +1063,16 @@ namespace SBL
     make_contact_order_3_from_contact(const Contact_order_3_with_order& contact_order_3, const Contact_with_order& contact)const
     {
       assert(!(contact.get<0>() == contact.get<1>()));
+      Contact_order_3 c;
       if(!(contact.get<0>() == contact_order_3.get<0>() || contact.get<1>() == contact_order_3.get<0>()))
-	return Contact_order_3(*contact.get<0>(), *contact.get<1>(), *contact_order_3.get<0>());
+	c = Contact_order_3(*contact.get<0>(), *contact.get<1>(), *contact_order_3.get<0>());
       else if(!(contact.get<0>() == contact_order_3.get<1>() || contact.get<1>() == contact_order_3.get<1>()))
-	return Contact_order_3(*contact.get<0>(), *contact.get<1>(), *contact_order_3.get<1>());
+	c = Contact_order_3(*contact.get<0>(), *contact.get<1>(), *contact_order_3.get<1>());
       else if(!(contact.get<0>() == contact_order_3.get<2>() || contact.get<1>() == contact_order_3.get<2>()))
-	return Contact_order_3(*contact.get<0>(), *contact.get<1>(), *contact_order_3.get<2>());
+	c = Contact_order_3(*contact.get<0>(), *contact.get<1>(), *contact_order_3.get<2>());
       else
 	assert(false);
+      return c;
     }
 
     template <class ParticleWithSystemLabelTraits, class MolecularModel>
@@ -1078,28 +1080,30 @@ namespace SBL
     T_Molecular_interface_connected_component_data_structure<ParticleWithSystemLabelTraits, MolecularModel>::
     make_contact_order_3_from_contacts(const Contact_with_order& contact_1, const Contact_with_order& contact_2)const
     {
+      Contact_order_3 c;
       if(contact_1.get<0>() == contact_2.get<0>())
 	{
 	  assert(!(contact_1.get<1>() == contact_1.get<0>()) && !(contact_1.get<1>() == contact_2.get<1>()) && !(contact_1.get<0>() == contact_2.get<1>()));
-	  return Contact_order_3(*contact_1.get<1>(), *contact_1.get<0>(), *contact_2.get<1>());
+	  c = Contact_order_3(*contact_1.get<1>(), *contact_1.get<0>(), *contact_2.get<1>());
 	}
       else if(contact_1.get<1>() == contact_2.get<0>())
 	{
 	  assert(!(contact_1.get<0>() == contact_1.get<1>()) && !(contact_1.get<0>() == contact_2.get<1>()) && !(contact_1.get<1>() == contact_2.get<1>()));
-	  return Contact_order_3(*contact_1.get<0>(), *contact_1.get<1>(), *contact_2.get<1>());
+	  c = Contact_order_3(*contact_1.get<0>(), *contact_1.get<1>(), *contact_2.get<1>());
 	}
       else if(contact_1.get<0>() == contact_2.get<1>())
 	{
 	  assert(!(contact_1.get<1>() == contact_1.get<0>()) && !(contact_1.get<1>() == contact_2.get<0>()) && !(contact_1.get<0>() == contact_2.get<0>()));
-	  return Contact_order_3(*contact_1.get<1>(), *contact_1.get<0>(), *contact_2.get<0>());
+	  c = Contact_order_3(*contact_1.get<1>(), *contact_1.get<0>(), *contact_2.get<0>());
 	}
       else if(contact_1.get<1>() == contact_2.get<1>())
 	{
 	  assert(!(contact_1.get<0>() == contact_1.get<1>()) && !(contact_1.get<0>() == contact_2.get<0>()) && !(contact_1.get<1>() == contact_2.get<0>()));
-	  return Contact_order_3(*contact_1.get<0>(), *contact_1.get<1>(), *contact_2.get<0>());
+	  c = Contact_order_3(*contact_1.get<0>(), *contact_1.get<1>(), *contact_2.get<0>());
 	}
       else
 	assert(false);
+      return c;
     }
 
     template <class ParticleWithSystemLabelTraits, class MolecularModel>

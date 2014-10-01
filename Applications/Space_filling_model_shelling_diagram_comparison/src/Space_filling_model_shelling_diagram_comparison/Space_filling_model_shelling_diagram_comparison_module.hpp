@@ -593,23 +593,27 @@ namespace SBL
       //! Inerstion / Deltion cost.
       FT operator()(Shell u, const Graph& G)const
       { 
+	FT cost = 0;
 	switch(Get_cost::mode)
 	  { 
-	  case 't': return t_cost(u, G);
-	  case 'g': return g_cost(u, G);
+	  case 't': cost = t_cost(u, G);break;
+	  case 'g': cost = g_cost(u, G);break;
 	  default : assert(false);
 	  }
+	return cost;
       }
 
       //! Morphing cost from u to v.
       FT operator()(Shell u, Shell v, const Graph& G1, const Graph& G2)const
       { 
+	FT cost = 0;
 	switch(Get_cost::mode)
 	  { 
-	  case 't': return t_cost(u, v, G1, G2);
-	  case 'g': return g_cost(u, v, G1, G2);
+	  case 't': cost = t_cost(u, v, G1, G2);break;
+	  case 'g': cost = g_cost(u, v, G1, G2);break;
 	  default : assert(false);
 	  }
+	return cost;
       }
 
       //! @}
