@@ -49,6 +49,12 @@ public:
     return this->m_divided_systems.size();
   }
 
+private:
+  
+  using File_loader_base::get_name;
+
+public:
+
   inline const std::string& get_name(unsigned i)const
   {
     return this->m_divided_systems[i].first;
