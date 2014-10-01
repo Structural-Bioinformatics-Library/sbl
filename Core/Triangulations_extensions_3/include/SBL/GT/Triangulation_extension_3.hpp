@@ -551,9 +551,9 @@ namespace SBL
       {
 	Cell_handle c;
 	int i, j, k, l;
-	bool is_cell = T.is_cell(v_1, v_2, v_3, v_4, c, i, j, k, l);
-	assert(is_cell);
-
+	assert(T.is_cell(v_1, v_2, v_3, v_4, c, i, j, k, l));          
+    T.is_cell(v_1, v_2, v_3, v_4, c, i, j, k, l);
+          
 	if(i < j && j < k)
 	  return true;
 	if(j < k && k < i)
