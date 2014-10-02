@@ -571,8 +571,8 @@ namespace SBL
       if(reading_ok)
 	{
 	  std::vector<FT> coordinates;
-	  for(typename ESBTLMolecularSystem::Model::Atoms_const_iterator it = systems.get_model(this->m_model_number).atoms_begin();
-	      it != systems.get_model(this->m_model_number).atoms_end(); it++)
+	  for(typename ESBTLMolecularSystem::Model::Atoms_const_iterator it = systems[0].get_model(this->m_model_number).atoms_begin();
+	      it != systems[0].get_model(this->m_model_number).atoms_end(); it++)
 	    {
 	      coordinates.push_back((*it).x());
 	      coordinates.push_back((*it).y());
