@@ -16,6 +16,11 @@ double   log2(double prob){
 
 #include "Complete_weighted_graph.h"
 
+#include <sstream>
+#include <fstream>
+
+#include "xml_serialization.h"
+
 template <class RPTree, class WP>
 class TreeWeight {
 public:
@@ -282,10 +287,18 @@ public:
             tree.bsize=split_size_threshold;
             tree.recursive_split(pc);
 
+
+            
             double conditional_cost = tree.prune();
-            cout<<i<<"\tpruned cost: "<<conditional_cost
+            cout<<endl<<i<<"\tpruned cost: "<<conditional_cost
                 <<"uncond cost: "<<CGAL::to_double(tree.get_root()->leaf_cost)<<endl;
 
+            stringstream fname;
+            fname << "tree" << i << ".xml";
+            ofstream ofs(fname.str().c_str());
+            boost::archive::xml_oarchive xml(ofs);
+            xml << boost::serialization::make_nvp("TREE",tree);
+                
             if(makeGraph) {
                 //just go to the leaves and consider all pairs there, addProb(1)
                 tree.compute_votes(*cwg);

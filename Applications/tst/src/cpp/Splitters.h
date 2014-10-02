@@ -80,6 +80,14 @@ template<typename Tuple, std::size_t N>
   }
 };
 
+template <int element, class Type, class Iterator>
+struct GetIthElement{
+    Type operator()(Iterator i) const
+    {
+      return i->template get<element>();
+    }
+  };
+
 
 template <class PointcloudSlice>
 class T_RPMAX_splitter_functor{
@@ -89,9 +97,10 @@ public:
   typedef typename PointcloudSlice::K           Kernel;
   typedef typename PointcloudSlice::iterator    iterator;
   typedef typename PointcloudSlice::point_d_iterator    point_d_iterator;
-  typedef typename PointcloudSlice::proj_iterator    proj_iterator;
+ // typedef typename PointcloudSlice::proj_iterator    proj_iterator;
   typedef typename PointcloudSlice::tuple       tuple;
   typedef typename PointcloudSlice::size_type index_type;
+  typedef typename PointcloudSlice::TupleToProj TupleToProj;
 
   typedef typename Kernel::FT                   FT;
   typedef typename Kernel::Point_d              Point_d;
@@ -156,18 +165,22 @@ public:
 
     iterator after_t_iter;
     Vector_d proj_vec;
+
     do{
     //pick any x
     point_d_iterator x = all.get_begin_point_d();
     //find the distance to the farthest point from it
     T_max_sqdist_to_point_d<Kernel, point_d_iterator> max_sqdist;
     FT max_dist_to_x=CGAL::sqrt(max_sqdist(*x,all.get_begin_point_d(),all.get_end_point_d()));
-  
     proj_vec=random_dir();
-    FT jitter=(*bound_unif)()*(6*max_dist_to_x /sqrt((FT)dim));
+  
+    FT jitter=(*bound_unif)()*(6.*max_dist_to_x /sqrt((FT)dim));
     
     //projection value is in position 1 of the tuple
 
+
+    
+    
     for(iterator ii=all.begin();ii!=all.end();ii++)
       ii->template get<1>() = (ii->template get<0>() - CGAL::ORIGIN)*proj_vec;
     
@@ -179,11 +192,26 @@ public:
     //typename PointcloudSlice::index_type pivot_rel_pos=(all.size()+1)/2-1;
     //std::nth_element<iterator>(all.begin(), all.begin()+pivot_rel_pos, all.end(), lessTuple<tuple,1> );
 
-    //this class does it by performing two times nth-element
-    T_median<Kernel,proj_iterator > median_FT_vec_f;
-    FT median=median_FT_vec_f(all.get_begin_proj(),all.get_end_proj());
+    typedef T_lessTup<tuple,1> Comp; 
+    Comp comp;
 
-    T_lessTup<tuple,1> comp;
+    typedef GetIthElement<1,FT,iterator> Get;
+    
+    //this class does it by performing two times nth-element
+    //this doesn't work because proj_iterator is const and nth_element needs to write it
+     T_median<Kernel,iterator , Comp , Get > median_FT_vec_f2;
+     FT median=median_FT_vec_f2(all.begin(),all.end());
+    
+//     //use a new vector instead of get<0> 
+//     std::vector<FT> projected(all.size());
+//     typename PointcloudSlice::size_type j=0;
+//     for(iterator ii=all.begin();ii!=all.end();ii++,j++)
+//       projected[j] = ii->template get<1>() ;
+//     T_median<Kernel,typename std::vector<FT>::iterator > median_FT_vec_f;
+//     FT median=median_FT_vec_f(projected.begin(),projected.end());
+//     
+//     cout<<"MEDIAN"<<median<<endl;
+
 
     //sorting is needed 
     std::sort(all.begin(),all.end(),comp);
@@ -199,8 +227,10 @@ public:
     //Returns an iterator pointing to the first element in the range [first,last) which compares greater than val.
       after_t_iter=std::upper_bound(all.begin(),all.end(),tt,comp);
       //repeat if one of the slices would be empty
-      if((after_t_iter==all.end())||(after_t_iter==all.begin()))
-        cout<<"repeating"<<endl;
+      if((after_t_iter==all.end())||(after_t_iter==all.begin())){
+        cout<<".";
+        cout.flush();
+      }
     }while((after_t_iter==all.end())||(after_t_iter==all.begin()));
           
     iterator t_iter=after_t_iter-1;

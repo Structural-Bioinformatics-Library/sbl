@@ -323,38 +323,48 @@ public:
     //MEMORY NEEDS TO BE DESTROYED
     
 };*/
-    
+
+template<class PointerType, class PointedType>
+struct Deref{
+  PointedType operator()(PointerType x){
+    return *x;
+  }
+};
+
 ///This functor calculates the median value of a set of one-dimensional values using
 ///quick-selection algorithm implemented in std::nth_element
 ///this algorithm is O(n) in average, there are others that are O(n) worst case, see http://en.wikipedia.org/wiki/Selection_algorithm .
-template <class Kernel, class Iterator>
+template <class Kernel, class Iterator, class Comp=std::less<typename Kernel::FT >, class Get=Deref<Iterator,typename Kernel::FT> >
 class T_median{
   
 public:
   typedef typename Kernel::FT                 FT;
 
-  FT operator()(Iterator c_beg, Iterator c_end){
+  FT operator()(Iterator c_beg, Iterator c_end ){
     CGAL_precondition(c_beg != c_end);
 
+    Comp comp;
+    Get get;
+    
     FT median;
     size_t size=c_end-c_beg;
     if(size%2==0){ //even
       //cout<<"even"<<endl;
       Iterator res=c_beg+size/2-1;
       
-      nth_element (c_beg, res, c_end);
+      nth_element (c_beg, res, c_end, comp);
 
-      median=*res;
+      median=get(res);
       
-      nth_element (c_beg, ++res, c_end);
+      nth_element (c_beg, ++res, c_end, comp);
 
-      median=(median+*res) / 2.0;
+      median=(median+get(res)) / 2.0;
       
     }else{//odd
       //cout<<"odd"<<endl;
       Iterator res=c_beg+(size+1)/2-1;
-      nth_element (c_beg, res, c_end);
-      median=*res;
+      nth_element (c_beg, res, c_end, comp);
+      median=get(res);
      
     }
     return median;

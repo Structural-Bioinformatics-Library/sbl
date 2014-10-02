@@ -149,14 +149,14 @@ public:
   typedef TupleToithElement<3,Sym_Type_const_ref> TupleToSymType;
   typedef NonConstTupleToithElement<8,FT_Type_ref> TupleToPcond;
   typedef TupleToFirstOf6thElement TupleToGain;
-  typedef NonConstTupleToithElement<1,FT_Type_ref> TupleToProj;
+  typedef TupleToithElement<1,FT> TupleToProj;
 
   
   typedef boost::transform_iterator<TupleToPoint_d, const_iterator, Point_d_const_ref> point_d_iterator;
   typedef boost::transform_iterator<TupleToSymType, const_iterator, Sym_Type_const_ref> sym_type_iterator;
   typedef boost::transform_iterator<TupleToGain, iterator, FT_Type_ref> gain_iterator;
   typedef boost::transform_iterator<TupleToPcond, iterator, FT_Type_ref> pcond_iterator;
-  typedef boost::transform_iterator<TupleToProj, iterator, FT_Type_ref> proj_iterator;
+  typedef boost::transform_iterator<TupleToProj, iterator, FT> proj_iterator;
 
   
   
@@ -941,7 +941,7 @@ public:
   typedef typename Point_cloud::tuple 			tuple;
   typedef typename Point_cloud::size_type 		size_type;
   typedef typename Point_cloud::CountVec                CountVec;
-
+  
   typedef T_lessTuple<tuple,1> lessProj;
   
   typedef Point_cloud P_cloud;

@@ -1,3 +1,6 @@
+#ifndef _XML_SERIALIZATION_H_
+#define _XML_SERIALIZATION_H_
+
 //NON-INTRUSIVE XML SERIALIZATION
 
 #include <boost/archive/xml_oarchive.hpp>
@@ -297,3 +300,5 @@ void serialize(Archive & ar, T_RPTree<TreeTraits> & rpt, const unsigned int vers
 }
 
 }}
+
+#endif

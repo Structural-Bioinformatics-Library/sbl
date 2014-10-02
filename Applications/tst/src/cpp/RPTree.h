@@ -1445,7 +1445,9 @@ void T_RPTree<TreeTraits>::_recursive_split(Tree_node* node)
     *pc_right = new Point_cloud_slice(node->get_whole_pc());
   node->cut_geom=new Cut_geometry(splitter_f(*(node->slice), *pc_left, *pc_right));
   
-  if((pc_left->size()==0)&&(pc_right->size()==0)){ //=the splitter refused to do the job because he thinks it is useless
+  if((pc_left->size()==0)||(pc_right->size()==0)){ //=the splitter didn't do the job 
+    cout<<"NO SPLIT"<<endl;
+    cout.flush();
     delete pc_left;
     delete pc_right;
     return;
