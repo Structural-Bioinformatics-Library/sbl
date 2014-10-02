@@ -47,9 +47,6 @@ namespace SBL
 
       std::vector<FT>                 m_rmsf;
 
-#warning("TD : saving conformations this will be moved in a more appropriate DS")
-      bool                            m_save_conformations;
-
       std::vector<Conformation>       m_duplicata;
 
     public:
@@ -122,8 +119,7 @@ namespace SBL
     T_Conformational_ensemble_sampling_diversity_analysis_module(void) 
       : Base(),
 	m_mode(' '),
-	m_rmsf(),
-	m_save_conformations(false)
+	m_rmsf()
     {
     }
 
@@ -154,9 +150,6 @@ namespace SBL
       // 	  this->compute_rmsf(input_spe.points_begin(), input_spe.points_end());
       // 	  break;
       // 	}
-	  
-      if(this->m_save_conformations)
-	std::copy(input_spe.points_begin(), input_spe.points_end(), std::back_inserter(this->m_duplicata));
     }
 
     template <class ModuleInput, class ModuleTraits>
@@ -197,14 +190,6 @@ namespace SBL
     T_Conformational_ensemble_sampling_diversity_analysis_module<ModuleInput, ModuleTraits>::
     report(const std::string& prefix)
     {
-
-      if(!this->m_save_conformations)
-	return;
-
-      std::ofstream out((prefix + "_conformations.txt").c_str());     
-      for(unsigned i = 0; i < this->m_duplicata.size(); i++)
-	out << this->m_duplicata[i] << std::endl;
-      out.close();
 
     }
 

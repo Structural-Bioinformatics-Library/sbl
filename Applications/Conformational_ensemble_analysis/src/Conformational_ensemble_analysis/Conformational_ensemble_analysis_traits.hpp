@@ -7,6 +7,7 @@
 #include <SBL/CADS/ANN_metric_space_proximity_tree.hpp>
 #include <SBL/CADS/ANN_meta.hpp>
 #include <SBL/CSB/Least_RMSD_cartesian.hpp>
+#include <SBL/CSB/External_distance.hpp>
 
 #include "Conformational_ensemble_density_functions.hpp"
 #include <SBL/GT/Morse_theory_based_watershed_transform.hpp>
@@ -39,7 +40,9 @@ struct Conformational_ensemble_analysis_traits
 
   typedef boost::adjacency_list<boost::vecS, boost::vecS, boost::undirectedS, Conformation, Edge_property>   Nearest_neighbors_graph;
 
-  typedef SBL::CSB::T_Least_RMSD_cartesian<Conformation>                                                     Nearest_neighbors_distance;
+  // typedef SBL::CSB::T_External_distance<Conformation, double>                                                Nearest_neighbors_distance;
+
+   typedef SBL::CSB::T_Least_RMSD_cartesian<Conformation>                                                     Nearest_neighbors_distance;
 
   typedef SBL::CSB::T_Least_RMSD_cartesian<Conformation>                                                     Distance;
 
