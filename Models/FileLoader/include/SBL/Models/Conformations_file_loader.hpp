@@ -578,7 +578,7 @@ namespace SBL
       this->m_ensembles.push_back(Conformations_ensemble());
       for(InputIterator it = begin; it != end; it++)
 	{
-	  std::pair<Conformation, bool> pair = this->load_from_pdb(*it);
+	  std::pair<Conformation, bool> pair = this->load_conformation_from_pdb(*it);
 	  if(!pair.second)
 	    return false;
 	  this->m_ensembles.back().push_back(pair.first);
