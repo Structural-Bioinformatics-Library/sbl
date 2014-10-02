@@ -24,7 +24,7 @@ public:
   // Initialize the manager by initializing the input of the MST for NNG _module class
   My_manager() : Base("sbl-conformational-ensemble-analyse")
   {
-    Base::add_help("Various analysis on conformational ensembles: sampling diversity, density-based clustering, comparison to reference sets of critical points.\nThe input consists of conformations in PDB or Point_d format.");
+    Base::add_helper("Various analysis on conformational ensembles: sampling diversity, density-based clustering, comparison to reference sets of critical points.\nThe input consists of conformations in PDB or Point_d format.");
     
     //add the file loader to the manager
     Base::register_loader(conformations_loader);
