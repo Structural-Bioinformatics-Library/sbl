@@ -11,8 +11,8 @@ if (SBL_FOUND)
 
   include( ${SBL_USE_FILE} )
   
-  create_single_source_sbl_application(sbl-transition-graph-txt-to-xml)
-  create_single_source_sbl_application(sbl-transition-graph-builder)
+  create_single_source_sbl_application(sbl-transition-graph-builder-from-DB-of-critical-points)
+  create_single_source_sbl_application(sbl-transition-graph-builder-from-sampled-energy-landscape)
   if(BLN_QUENCHER)
     create_single_source_sbl_application(sbl-bln-quencher)
   endif()

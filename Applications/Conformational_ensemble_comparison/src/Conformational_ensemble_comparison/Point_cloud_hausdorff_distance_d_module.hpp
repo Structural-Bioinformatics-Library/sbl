@@ -71,7 +71,7 @@ namespace SBL
 	m_one_sided(false)
     {
       Base::get_options()->add_options()
-	("one-side-hausdorff", boost::program_options::value<bool>(&this->m_one_sided), "Compute only the one sided Hausdorff Distance");
+	("one-sided-hausdorff", boost::program_options::value<bool>(&this->m_one_sided), "Compute only the one sided Hausdorff Distance");
     }
   
     template<class ModuleInput, class ModuleTraits>

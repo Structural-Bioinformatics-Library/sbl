@@ -300,19 +300,19 @@ namespace SBL
 	 "File listing the PDB files of one ensemble.")
 	("points-file",
 	 boost::program_options::value<std::vector<std::string> >(&this->m_points_file_names), 
-	 "File listing the conformations as points of dimension D")
+	 "File listing the conformations in Point_d format.")
 
 	("water,w", 
 	 boost::program_options::value<bool>(&this->m_load_water)->implicit_value(true)->default_value(false), 
-	 "Load water molecules (default is false)")
+	 "Load water molecules (default is false).")
 
 	("hetatoms",
 	 boost::program_options::value<bool>(&this->m_load_hetatms)->implicit_value(true)->default_value(false),
-	 "Load hetero-atoms (default is false)")
+	 "Load hetero-atoms (default is false).")
 
 	("hydrogens", 
 	 boost::program_options::value<bool>(&this->m_load_hydrogens)->implicit_value(true)->default_value(false),
-	 "Load hydrogens (default is false)")
+	 "Load hydrogens (default is false).")
 
 	("alternate,a",
 	 boost::program_options::value<char>(&this->m_alternate_selected)->default_value(' '),
@@ -328,15 +328,15 @@ namespace SBL
 
 	("model-number,m", 
 	 boost::program_options::value<unsigned>(&this->m_model_number)->default_value(1), 
-	 "ID of the model to be loaded from the PDB file (default is 1)")
+	 "ID of the model to be loaded from the PDB file (default is 1).")
 	
 	("load-chains", 
 	 boost::program_options::value<std::string>(&this->m_loaded_chains)->default_value(""), 
-	 "Subset of chains to be loaded")
+	 "Subset of chains to be loaded.")
 	
 	("save-ensembles", 
 	 boost::program_options::value<bool>(&this->m_pdb_to_points)->implicit_value(true)->default_value(false), 
-	 "Save each loaded ensemble in a plain text file listing the Point_d");
+	 "Save each loaded ensemble in Point_d format in a plain text file.");
   
     }
 
@@ -647,6 +647,8 @@ namespace SBL
 	      return false;
 	    }
 	}
+
+      return true;
     }
 
     template <class ConformationType, class ESBTLMolecularSystem, class PDBLineSelector, class PDBLineFormat>

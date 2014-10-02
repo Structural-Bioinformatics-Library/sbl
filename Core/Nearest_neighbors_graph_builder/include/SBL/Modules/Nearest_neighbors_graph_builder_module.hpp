@@ -255,9 +255,9 @@ namespace SBL
 	m_is_full_nn_query(false)
     {
       Base::get_options()->add_options()
-	("number-neighbors", boost::program_options::value<unsigned>(&this->m_number_of_neighbors),"Target number  of neighbors for each vertex")
-	("range-neighbors", boost::program_options::value<typename Nearest_neighbors_distance::FT>(&this->m_range_of_neighbors),"Distance range specification")
-	("nng-connected", boost::program_options::value<unsigned>(&this->m_is_connected),"Attempt connecting the NNG by iteratively increasing the number of neighbors; halt if NNG is connected, or if the prescribed num of neighbors is reached")
+	("num-neighbors", boost::program_options::value<unsigned>(&this->m_number_of_neighbors),"Target number  of neighbors for each vertex.")
+	("distance-range", boost::program_options::value<typename Nearest_neighbors_distance::FT>(&this->m_range_of_neighbors),"Distance range specification.")
+	("nng-connected", boost::program_options::value<unsigned>(&this->m_is_connected),"Attempt connecting the NNG by iteratively increasing the number of neighbors; halt if NNG is connected, or if the prescribed num of neighbors is reached.")
 	("nng-file", boost::program_options::value<std::string>(&this->m_graph_file_name),"Skip calculations by loading the NNG from a file.");
     }
 
