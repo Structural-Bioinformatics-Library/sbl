@@ -11,11 +11,11 @@
 #include "Conformational_ensemble_density_functions.hpp"
 #include <SBL/GT/Morse_theory_based_watershed_transform.hpp>
 
-#include "Conformational_ensemble_sampling_diversity_module.hpp"
+#include "Conformational_ensemble_sampling_diversity_analysis_module.hpp"
 #include <SBL/Modules/Nearest_neighbors_graph_builder_module.hpp>
 #include "Conformational_ensemble_MST_module.hpp"
 #include <SBL/Modules/Morse_theory_based_watershed_transform_module.hpp>
-#include "Conformational_ensemble_maxima_to_reference_module.hpp"
+#include "Conformational_ensemble_reference_samples_module.hpp"
 
 //List of classes
 struct Conformational_ensemble_analysis_traits;
@@ -86,7 +86,7 @@ public:
   inline std::vector<Conformational_ensemble_analysis_traits::Conformation>::iterator points_end() {assert(file_loader_ptr != NULL); return file_loader_ptr->get_data().end();}
 }; 
 
-typedef SBL::Modules::T_Conformational_ensemble_sampling_diversity_module
+typedef SBL::Modules::T_Conformational_ensemble_sampling_diversity_analysis_module
 <Sampling_diversity_input, Conformational_ensemble_analysis_traits>        Sampling_diversity_module;
 
 // NNG Module input and the module itself
@@ -183,7 +183,7 @@ public:
 
 };
 
-typedef SBL::Modules::T_Conformational_ensemble_maxima_to_reference_module
+typedef SBL::Modules::T_Conformational_ensemble_reference_samples_module
 <Maxima_to_reference_input, Conformational_ensemble_analysis_traits> Maxima_to_reference_module;
 
 

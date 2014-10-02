@@ -1,5 +1,5 @@
-#ifndef _SBL_MODULES_CONFORMATIONAL_ENSEMBLE_SAMPLING_DIVERSITY_MODULE_HPP_
-#define _SBL_MODULES_CONFORMATIONAL_ENSEMBLE_SAMPLING_DIVERSITY_MODULE_HPP_
+#ifndef _SBL_MODULES_CONFORMATIONAL_ENSEMBLE_SAMPLING_DIVERSITY_ANALYSIS_MODULE_HPP_
+#define _SBL_MODULES_CONFORMATIONAL_ENSEMBLE_SAMPLING_DIVERSITY_ANALYSIS_MODULE_HPP_
 
 #include <SBL/Modules/Module_base.hpp>
 
@@ -13,10 +13,10 @@ namespace SBL
 
     //List of classes
     template<class ModuleInput, class ModuleTraits>
-    class T_Conformational_ensemble_sampling_diversity_module;
+    class T_Conformational_ensemble_sampling_diversity_analysis_module;
 
     template<class ModuleInput, class ModuleTraits>
-    class T_Conformational_ensemble_sampling_diversity_module: public SBL::Modules::Module_base
+    class T_Conformational_ensemble_sampling_diversity_analysis_module: public SBL::Modules::Module_base
     {
     public:
 
@@ -56,7 +56,7 @@ namespace SBL
 
       // Third, re-implement the required functions, which are virtual in the base class
 
-      inline T_Conformational_ensemble_sampling_diversity_module(void);
+      inline T_Conformational_ensemble_sampling_diversity_analysis_module(void);
 
       //Reimplement the run method of the base class: the input argument has to be cast to the input type of this module.
       inline void run(SBL::Modules::Module_input& input, bool verbose, std::ostream& out);
@@ -92,12 +92,12 @@ namespace SBL
       inline void compute_rmsf(InputIterator begin, InputIterator end);
 
 
-    };//end T_Conformational_ensemble_sampling_diversity_module
+    };//end T_Conformational_ensemble_sampling_diversity_analysis_module
 
     //Implementation
 
     template <class ModuleInput, class ModuleTraits>
-    struct T_Conformational_ensemble_sampling_diversity_module<ModuleInput, ModuleTraits>::
+    struct T_Conformational_ensemble_sampling_diversity_analysis_module<ModuleInput, ModuleTraits>::
       Distance : public Distance_base
     {
       inline typename Distance_base::FT operator()(const Conformation& p , const Conformation& q)const
@@ -118,8 +118,8 @@ namespace SBL
     };//end class Distance
 
     template <class ModuleInput, class ModuleTraits>
-    T_Conformational_ensemble_sampling_diversity_module<ModuleInput, ModuleTraits>::
-    T_Conformational_ensemble_sampling_diversity_module(void) 
+    T_Conformational_ensemble_sampling_diversity_analysis_module<ModuleInput, ModuleTraits>::
+    T_Conformational_ensemble_sampling_diversity_analysis_module(void) 
       : Base(),
 	m_mode(' '),
 	m_rmsf(),
@@ -129,7 +129,7 @@ namespace SBL
 
     template <class ModuleInput, class ModuleTraits>
     void
-    T_Conformational_ensemble_sampling_diversity_module<ModuleInput, ModuleTraits>::
+    T_Conformational_ensemble_sampling_diversity_analysis_module<ModuleInput, ModuleTraits>::
     run(SBL::Modules::Module_input& input, bool verbose, std::ostream& out)
     {
       ModuleInput& input_spe = (ModuleInput&)input;
@@ -161,7 +161,7 @@ namespace SBL
 
     template <class ModuleInput, class ModuleTraits>
     void
-    T_Conformational_ensemble_sampling_diversity_module<ModuleInput, ModuleTraits>::
+    T_Conformational_ensemble_sampling_diversity_analysis_module<ModuleInput, ModuleTraits>::
     statistics(std::ostream& out)
     {
 
@@ -194,7 +194,7 @@ namespace SBL
 
     template <class ModuleInput, class ModuleTraits>
     void
-    T_Conformational_ensemble_sampling_diversity_module<ModuleInput, ModuleTraits>::
+    T_Conformational_ensemble_sampling_diversity_analysis_module<ModuleInput, ModuleTraits>::
     report(const std::string& prefix)
     {
 
@@ -210,7 +210,7 @@ namespace SBL
 
     template <class ModuleInput, class ModuleTraits>
     void
-    T_Conformational_ensemble_sampling_diversity_module<ModuleInput, ModuleTraits>::
+    T_Conformational_ensemble_sampling_diversity_analysis_module<ModuleInput, ModuleTraits>::
     compute_rotated_matrix(int dimension, const Matrix& ref, const Matrix& M, Matrix& res)
     {
       // 2. opt translation
@@ -242,7 +242,7 @@ namespace SBL
 
     template <class ModuleInput, class ModuleTraits>
     void
-    T_Conformational_ensemble_sampling_diversity_module<ModuleInput, ModuleTraits>::
+    T_Conformational_ensemble_sampling_diversity_analysis_module<ModuleInput, ModuleTraits>::
     compute_centered_matrix(const Conformation& p, Matrix& M)
     {
       assert(p.dimension() % 3 == 0);
@@ -260,7 +260,7 @@ namespace SBL
     template <class ModuleInput, class ModuleTraits>
     template <class InputIterator, class OutputIterator>
     OutputIterator
-    T_Conformational_ensemble_sampling_diversity_module<ModuleInput, ModuleTraits>::
+    T_Conformational_ensemble_sampling_diversity_analysis_module<ModuleInput, ModuleTraits>::
     compute_registered_matrices(InputIterator begin, InputIterator end, OutputIterator out)
     {
       std::list<Matrix> matrices;
@@ -287,7 +287,7 @@ namespace SBL
     template <class ModuleInput, class ModuleTraits>
     template <class InputIterator>
     void
-    T_Conformational_ensemble_sampling_diversity_module<ModuleInput, ModuleTraits>::
+    T_Conformational_ensemble_sampling_diversity_analysis_module<ModuleInput, ModuleTraits>::
     compute_bounding_box(InputIterator begin, InputIterator end)
     {
       assert(std::distance(begin, end) > 0);
@@ -313,7 +313,7 @@ namespace SBL
     template <class ModuleInput, class ModuleTraits>
     template <class InputIterator>
     void
-    T_Conformational_ensemble_sampling_diversity_module<ModuleInput, ModuleTraits>::
+    T_Conformational_ensemble_sampling_diversity_analysis_module<ModuleInput, ModuleTraits>::
     compute_rmsf(InputIterator begin, InputIterator end, unsigned atom_position)
     {
       assert(atom_position < begin->cols());
@@ -336,7 +336,7 @@ namespace SBL
     template <class ModuleInput, class ModuleTraits>
     template <class InputIterator>
     void
-    T_Conformational_ensemble_sampling_diversity_module<ModuleInput, ModuleTraits>::
+    T_Conformational_ensemble_sampling_diversity_analysis_module<ModuleInput, ModuleTraits>::
     compute_rmsf(InputIterator begin, InputIterator end)
     {
       assert(std::distance(begin, end) > 0);
