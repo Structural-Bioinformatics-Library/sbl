@@ -1728,6 +1728,8 @@ void  T_RPTree<TreeTraits>::restoreRNGState(std::stringstream & ss){
 }
 
 
+
+
 template < class TreeTraits> 
 int T_RPTree<TreeTraits>::basicRPtree(Tree_node* nodeptr, FT target_diam){
   CGAL_precondition(nodeptr!=NULL);

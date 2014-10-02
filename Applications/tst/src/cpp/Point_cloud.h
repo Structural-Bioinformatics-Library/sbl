@@ -149,11 +149,14 @@ public:
   typedef TupleToithElement<3,Sym_Type_const_ref> TupleToSymType;
   typedef NonConstTupleToithElement<8,FT_Type_ref> TupleToPcond;
   typedef TupleToFirstOf6thElement TupleToGain;
+  typedef NonConstTupleToithElement<1,FT_Type_ref> TupleToProj;
+
   
   typedef boost::transform_iterator<TupleToPoint_d, const_iterator, Point_d_const_ref> point_d_iterator;
   typedef boost::transform_iterator<TupleToSymType, const_iterator, Sym_Type_const_ref> sym_type_iterator;
   typedef boost::transform_iterator<TupleToGain, iterator, FT_Type_ref> gain_iterator;
   typedef boost::transform_iterator<TupleToPcond, iterator, FT_Type_ref> pcond_iterator;
+  typedef boost::transform_iterator<TupleToProj, iterator, FT_Type_ref> proj_iterator;
 
   
   
@@ -235,6 +238,10 @@ public:
 
   pcond_iterator get_begin_pcond(){return pcond_iterator(points.begin(), TupleToPcond());}
   pcond_iterator get_end_pcond(){return pcond_iterator(points.end(), TupleToPcond());}
+
+
+  proj_iterator get_begin_proj(){return proj_iterator(points.begin(), TupleToProj());}
+  proj_iterator get_end_proj(){return proj_iterator(points.end(), TupleToProj());}
 
   
   pop_filtered_point_d_iterator get_begin_pop_filtered_point_d(int pop) {return pop_filtered_point_d_iterator(pop_filtered_iterator(Belongs_to_pop(pop),points.begin(),points.end()),TupleToPoint_d());}
@@ -929,11 +936,14 @@ public:
   typedef typename Point_cloud::size_type   	    index_type;
   typedef typename Point_cloud::iterator   	    iterator;
   typedef typename Point_cloud::point_d_iterator   	    point_d_iterator;
+  typedef typename Point_cloud::TupleToProj                 TupleToProj;
+  typedef typename Point_cloud::proj_iterator            proj_iterator;
   typedef typename Point_cloud::tuple 			tuple;
   typedef typename Point_cloud::size_type 		size_type;
   typedef typename Point_cloud::CountVec                CountVec;
 
-
+  typedef T_lessTuple<tuple,1> lessProj;
+  
   typedef Point_cloud P_cloud;
 protected:
   Point_cloud& whole_pc; // reference to the whole point cloud
@@ -963,7 +973,11 @@ public:
   point_d_iterator get_begin_point_d() {return whole_pc.get_begin_point_d()+_beg;}
   point_d_iterator get_end_point_d() {return whole_pc.get_begin_point_d()+_end+1;}
 
+  proj_iterator get_begin_proj(){return proj_iterator(begin(), TupleToProj());}
+  proj_iterator get_end_proj(){return proj_iterator(end(), TupleToProj());}
 
+  
+  
   Point_d& at_point_d(size_type i){return (whole_pc.at(i+_beg)).template get<0>();}
   FT& at_sortCrit(size_type i){return (whole_pc.at(i+_beg)).template get<1>();}
   unsigned int& at_pop(size_type i){return (whole_pc.at(i+_beg)).template get<3>();}

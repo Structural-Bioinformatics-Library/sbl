@@ -685,7 +685,7 @@ void Application_manager_blind::generate_mutinfo_output(string fname_base){//, s
 void Application_manager_blind::twopass_application(){
 #define RP
 #ifdef RP
-  typedef T_RP_splitter_functor<Point_cloud_slice> SplitType;
+  typedef T_RPMAX_splitter_functor<Point_cloud_slice> SplitType;
 #else
   std::cout<<"USING KD TREES"<<std::endl;
   //be careful : KD can yield different results on the same data, if ties are present (and things are scrambled by a previous tree)
@@ -699,7 +699,7 @@ void Application_manager_blind::twopass_application(){
   
     //****************simple VERSION
 #ifdef RP
-  CGAL::Random rng(rand_seed);
+  //CGAL::Random rng(rand_seed);
   //for(int i=0;i<10;i++)
   //  cout<<"i: "<<i<<" - "<<rng.uniform_real<double>()<<endl;
   //CGAL::Random_points_on_sphere_d<typename Point_cloud::Point_d> random_unit_vec_gen(pc.get_dim(),1,rng);
@@ -707,9 +707,7 @@ void Application_manager_blind::twopass_application(){
   //  cout<<"i: "<<i<<" - "<<*random_unit_vec_gen++<<endl;
 
 
-  SplitType::init_random_vec_gen(pc.get_dim(),rng); //rng is passed by ref
-  SplitType::set_constant_c(constant_c);
-  SplitType::set_proj_dir(proj_dir);
+  SplitType::init_random_vec_gen(pc.get_dim(),rand_seed); 
 #endif
 
 

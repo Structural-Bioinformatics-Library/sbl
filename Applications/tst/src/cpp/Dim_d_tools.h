@@ -68,6 +68,33 @@ public:
   }
 };
 
+///This functor calculates the max squared distance of a point_d set to some given point_d p
+template <class Kernel, class Iterator>
+class T_max_sqdist_to_point_d{
+  
+public:
+  typedef typename Kernel::Point_d            Point_d;
+  typedef typename Kernel::Vector_d           Vector_d; 
+  typedef typename Kernel::FT           FT; 
+
+  // cf http://www.cgal.org/Manual/latest/doc_html/cgal_manual/Kernel_d/Chapter_main.html
+  FT operator()(Point_d p, Iterator c_beg, Iterator c_end){
+    CGAL_precondition(c_beg != c_end);
+    
+    FT max_sqdist=0; 
+
+
+    for(Iterator i=c_beg; i!=c_end; i++){
+      max_sqdist = CGAL::max(CGAL::squared_distance( *i, p),max_sqdist);
+    }
+
+    return max_sqdist ;
+    
+  }
+};
+
+
+
 // What do we need? if we need to keep track of the points which realize the diameter,
 // then it is better to have a class with data members
 ///This functor calculates the diameter of a point_d set, using the naive O(n^2) brute-force algorithm
