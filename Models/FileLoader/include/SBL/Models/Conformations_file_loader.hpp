@@ -60,7 +60,7 @@ namespace SBL
 
     public:
   
-      typedef T_Conformations_file_loader<Conformation,
+      typedef T_Conformations_file_loader<ConformationType,
 					  ESBTLMolecularSystem, 
 					  PDBLineSelector,
 					  PDBLineFormat>                  Self;
@@ -384,7 +384,7 @@ namespace SBL
     get_data(unsigned i)const
     {
       assert(i < this->get_number_of_data());
-      return (*this->m_systems[i])[0];
+      return this->m_ensembles[i];
     }
 
     template <class ConformationType, class ESBTLMolecularSystem, class PDBLineSelector, class PDBLineFormat>
@@ -393,7 +393,7 @@ namespace SBL
     get_data(unsigned i)
     {
       assert(i < this->get_number_of_data());
-      return (*this->m_systems[i])[0];
+      return this->m_ensembles[i];
     }
 
     template <class ConformationType, class ESBTLMolecularSystem, class PDBLineSelector, class PDBLineFormat>
@@ -402,7 +402,7 @@ namespace SBL
     get_data(void)const
     {
       assert(this->get_number_of_data() == 1);
-      return (*this->m_systems.front())[0];
+      return this->m_ensembles.front();
     }
 
     template <class ConformationType, class ESBTLMolecularSystem, class PDBLineSelector, class PDBLineFormat>
@@ -411,7 +411,7 @@ namespace SBL
     get_data(void)
     {
       assert(this->get_number_of_data() == 1);
-      return (*this->m_systems.front())[0];
+      return this->m_ensembles.front();
     }
 
     template <class ConformationType, class ESBTLMolecularSystem, class PDBLineSelector, class PDBLineFormat>
@@ -527,7 +527,7 @@ namespace SBL
     template <class ConformationType, class ESBTLMolecularSystem, class PDBLineSelector, class PDBLineFormat>
     std::pair<ConformationType, bool>
     T_Conformations_file_loader<ConformationType, ESBTLMolecularSystem, PDBLineSelector, PDBLineFormat>::
-    load_conformation_from_pdb(const std::string& pdb_file_name)
+    load_conformation_from_pdb(const std::string& pdb_file_name)const
     {
       std::vector<ESBTLMolecularSystem> systems;
       PDB_line_selector_one_system selector(Is_loaded_atom(this->m_load_water, this->m_load_hydrogens, this->m_load_hetatms, this->m_loaded_chains));
