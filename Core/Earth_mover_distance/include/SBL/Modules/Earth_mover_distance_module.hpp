@@ -297,7 +297,7 @@ namespace SBL
     template <class ModuleInput, class ModuleTraits>
     T_Earth_mover_distance_module<ModuleInput, ModuleTraits>::
     T_Earth_mover_distance_module(void)
-      : Base("Earth Mover Distance"),
+      : Base("Earth Mover Distance (EMD)"),
 	m_emd_engine(),
 	m_info_source(NULL),
 	m_info_target(NULL),
@@ -308,11 +308,11 @@ namespace SBL
 	m_symmetric_mode(false)
     {
       Base::get_options()->add_options()
-	("is-constrain", boost::program_options::value<bool>(&this->m_is_constrain)->default_value(false)->implicit_value(true),"Connectivity Constraints activated.")
-	("algorithm", boost::program_options::value<Algorithm_type>(&this->m_algo_type)->default_value(AT_regular), "Algorithm when constrained: reg for regular or star for star.")
-	("edge-selection", boost::program_options::value<Edge_selection_strategy>(&this->m_edge_selection)->default_value(ESS_one), "Edge selection when constrained: one or two.")
-	("recursion-mode", boost::program_options::value<Recursion_mode>(&this->m_recursion_mode)->default_value(RM_two), "When constrained, one or two -- default is two")
-	("symmetric-mode", boost::program_options::value<bool>(&this->m_symmetric_mode)->default_value(false)->implicit_value(true), "Do also EMD from the target to the source");
+	("with-connectivity-constraints", boost::program_options::value<bool>(&this->m_is_constrain)->default_value(false)->implicit_value(true),"Run EMD-CC instead of EMD.")
+	//	("algorithm", boost::program_options::value<Algorithm_type>(&this->m_algo_type)->default_value(AT_regular), "Algorithm when constrained: reg for regular or star for star.")
+	//	("edge-selection", boost::program_options::value<Edge_selection_strategy>(&this->m_edge_selection)->default_value(ESS_one), "Edge selection when constrained: one or two.")
+	//	("recursion-mode", boost::program_options::value<Recursion_mode>(&this->m_recursion_mode)->default_value(RM_two), "When constrained, one or two -- default is two")
+	("symmetric-mode", boost::program_options::value<bool>(&this->m_symmetric_mode)->default_value(false)->implicit_value(true), "Compute EMD-CC both ways (EMD is symmetric).");
     }
 
     template <class ModuleInput, class ModuleTraits>

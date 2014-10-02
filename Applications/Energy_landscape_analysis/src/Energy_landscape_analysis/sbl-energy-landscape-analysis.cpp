@@ -42,8 +42,10 @@ public:
 
   // Initialize the manager by initializing the input of the MST for NNG _module class
   My_manager() : Base("sbl-energy-landscape-analysis"),
-		 transition_graph_loader("Transition Graph Loader", "Load the Transition Graph stored in a XML archive", "transition-graph") 
+		 transition_graph_loader("Transition Graph Loader", "Load the compressed transition graph from a XML archive.", "transition-graph") 
   {
+
+    Base::add_helper("Various analysis on energy landscapes: graph topology, landmark paths, watershed transform.\nThe input consists of a compressed transition graph.");
 
     Base::get_options()->add_options()
       ("run-mode", boost::program_options::value<std::vector<char> >(&this->m_modes),
