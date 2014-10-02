@@ -18,8 +18,9 @@ public:
 
   My_manager() :
     Base("sbl-energy-landscape-comparison"), 
-    transition_graph_loader("Transition Graph Loader", "Load the Transition Graph stored in a XML archive", "transition-graph")
+    transition_graph_loader("Transition Graph Loader", "Load the compressed transition graph from a XML archive.", "transition-graph")
   {
+    Base::add_helper("Compare two energy landscapes through their transition graphs using a Earth Mover Distance algorithm.\nThe input consists of two compressed transition graphs.");
 
     Base::register_loader(transition_graph_loader);
 
