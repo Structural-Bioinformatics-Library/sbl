@@ -3,7 +3,7 @@
 
 /** \file Points_d_file_loader.hpp
    \brief Loader for one or more txt files listing dD points.
-   \author Tom Dreyfus
+   \author Frederic Cazals and Tom Dreyfus
    \details 
    <b>Namespace</b>: None\n
 
