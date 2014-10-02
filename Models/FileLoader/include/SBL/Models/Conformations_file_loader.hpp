@@ -333,7 +333,7 @@ namespace SBL
 	 "Subset of chains to be loaded")
 	
 	("save-ensembles", 
-	 boost::program_options::value<std::string>(&this->m_pdb_to_points)->implicit_value(true)->default_value(false), 
+	 boost::program_options::value<bool>(&this->m_pdb_to_points)->implicit_value(true)->default_value(false), 
 	 "Save each loaded ensemble in a plain text file listing the Point_d");
   
     }
