@@ -183,7 +183,7 @@ namespace SBL
     template <class ModuleInput, class ModuleTraits, bool MaximumTag>
     T_Morse_theory_based_watershed_transform_module<ModuleInput, ModuleTraits, MaximumTag>::
     T_Morse_theory_based_watershed_transform_module(void)
-      : Base(MaximumTag ? "Watershed Transform Maxima" : "Watershed Transform Minima"),
+      : Base(MaximumTag ? "Watershed Transform for Maxima" : "Watershed Transform for Minima"),
 	m_persistence_threshold(0),
 	m_watershed_transform_minima(),
 	m_watershed_transform_maxima(),
@@ -195,11 +195,11 @@ namespace SBL
     {
       Base::get_options()->add_options()
 	("persistence-threshold", boost::program_options::value<double>(&this->m_persistence_threshold)->default_value(0),"Persistence threshold (default 0, i.e no persistence).")
-	("normalized-gradient", boost::program_options::value<bool>(&this->m_normalized_gradient)->default_value(false)->implicit_value(true),"Normalized gradient for elevating function vector field.")
+	("normalized-gradient", boost::program_options::value<bool>(&this->m_normalized_gradient)->default_value(false)->implicit_value(true),"Gradient vector field of the height function estimated by the normalized gradient.")
 	("interactive", boost::program_options::value<bool>(&this->m_interactive)->default_value(false)->implicit_value(true),"Interactive tunning of the persistence threshold.")
-	("no-popup", boost::program_options::value<bool>(&this->m_no_popup)->default_value(false)->implicit_value(true),"Turn off the popups of persistence diagram and disconnectivity forest.")
-	("delta-height", boost::program_options::value<double>(&this->m_drawer_threshold)->default_value(-1),"Group the saddles in the drawing of the disconnectivity forest by steps of the input delta height.")
-	("report-full-basins", boost::program_options::value<bool>(&this->m_report_full_basins)->default_value(false)->implicit_value(true),"Report the basins in different files.");
+	("no-popup", boost::program_options::value<bool>(&this->m_no_popup)->default_value(false)->implicit_value(true),"Prevent the graphical display of the persistence diagram and the disconnectivity forest.")
+	("delta-height", boost::program_options::value<double>(&this->m_drawer_threshold)->default_value(-1),"Club the saddles located in the height slice when drawing the disconnectivity forest.")
+	("split-basins", boost::program_options::value<bool>(&this->m_report_full_basins)->default_value(false)->implicit_value(true),"Report each persistent basin into a separate plain text file (default is: a single serialized xml file).");
     }
 
     template <class ModuleInput, class ModuleTraits, bool MaximumTag>
