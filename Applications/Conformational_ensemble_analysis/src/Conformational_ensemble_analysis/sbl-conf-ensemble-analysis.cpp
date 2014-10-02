@@ -22,7 +22,7 @@ public:
   Maxima_to_reference_module  maxima_to_ref;
 
   // Initialize the manager by initializing the input of the MST for NNG _module class
-  My_manager() : Base("sbl-conformational-ensemble-analyse")
+  My_manager() : Base("sbl-conf-ensemble-analysis")
   {
     Base::add_helper("Various analysis on conformational ensembles: sampling diversity, density-based clustering, comparison to reference sets of critical points.\nThe input consists of conformations in PDB or Point_d format.");
     

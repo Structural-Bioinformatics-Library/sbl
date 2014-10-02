@@ -18,7 +18,7 @@ public:
   Hausdorff_distance_module   hausdorff_distance;
 
   // Initialize the manager by initializing the input of the MST for NNG _module class
-  My_manager() : Base("sbl-conformational-ensemble-comparison")
+  My_manager() : Base("sbl-conf-ensemble-comparison")
   {
     //add the file loader to the manager
     Base::register_loader(conformations_loader);
