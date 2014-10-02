@@ -1,5 +1,5 @@
-#ifndef _SBL_MODULES_CONFORMATIONAL_ENSEMBLE_MAXIMA_TO_REFERENCE_MODULE_HPP_
-#define _SBL_MODULES_CONFORMATIONAL_ENSEMBLE_MAXIMA_TO_REFERENCE_MODULE_HPP_
+#ifndef _SBL_MODULES_CONFORMATIONAL_ENSEMBLE_REFERENCE_SAMPLES_MODULE_HPP_
+#define _SBL_MODULES_CONFORMATIONAL_ENSEMBLE_REFERENCE_SAMPLES_MODULE_HPP_
 
 #include <SBL/Modules/Module_base.hpp>
 
@@ -10,10 +10,10 @@ namespace SBL
 
     //List of classes
     template<class ModuleInput, class ModuleTraits>
-    class T_Conformational_ensemble_maxima_to_reference_module;
+    class T_Conformational_ensemble_reference_samples_module;
 
     template<class ModuleInput, class ModuleTraits>
-    class T_Conformational_ensemble_maxima_to_reference_module: public SBL::Modules::Module_base
+    class T_Conformational_ensemble_reference_samples_module: public SBL::Modules::Module_base
     {
 
     public:
@@ -43,7 +43,7 @@ namespace SBL
 
       //Construction by initializing the Base class: there is no argument given to
       //the constructor of the base class, meaning that there is no command line option associated to this module
-      inline T_Conformational_ensemble_maxima_to_reference_module(void);
+      inline T_Conformational_ensemble_reference_samples_module(void);
 
     private:
 
@@ -64,13 +64,13 @@ namespace SBL
 
       inline void report(const std::string& prefix);
 
-    };//end T_Conformational_ensemble_maxima_to_reference_module
+    };//end T_Conformational_ensemble_reference_samples_module
 
     //Implementation
   
     template<class ModuleInput, class ModuleTraits>
-    T_Conformational_ensemble_maxima_to_reference_module<ModuleInput, ModuleTraits>::
-    T_Conformational_ensemble_maxima_to_reference_module(void)  
+    T_Conformational_ensemble_reference_samples_module<ModuleInput, ModuleTraits>::
+    T_Conformational_ensemble_reference_samples_module(void)  
       : Base("Reference samples"), 
 	m_reference_maxima_file(""),
 	m_epsilon(0.00001)
@@ -83,7 +83,7 @@ namespace SBL
     template<class ModuleInput, class ModuleTraits>
     template <class InputIterator1, class InputIterator2, class OutputIterator>
     OutputIterator 
-    T_Conformational_ensemble_maxima_to_reference_module<ModuleInput, ModuleTraits>::
+    T_Conformational_ensemble_reference_samples_module<ModuleInput, ModuleTraits>::
     collect_common_conformations(InputIterator1 begin1, InputIterator1 end1,
 				 InputIterator2 begin2, InputIterator2 end2,
 				 OutputIterator out, bool verbose, std::ostream& log)
@@ -153,7 +153,7 @@ namespace SBL
     
     template<class ModuleInput, class ModuleTraits>
     std::string
-    T_Conformational_ensemble_maxima_to_reference_module<ModuleInput, ModuleTraits>::
+    T_Conformational_ensemble_reference_samples_module<ModuleInput, ModuleTraits>::
     get_output_prefix(void)const
     {
       if(this->m_reference_maxima_file.compare("") != 0)
@@ -169,7 +169,7 @@ namespace SBL
   
     template<class ModuleInput, class ModuleTraits>
     void
-    T_Conformational_ensemble_maxima_to_reference_module<ModuleInput, ModuleTraits>::
+    T_Conformational_ensemble_reference_samples_module<ModuleInput, ModuleTraits>::
     run(SBL::Modules::Module_input& input, bool verbose, std::ostream& out)
     {
       if(this->m_reference_maxima_file.compare("") == 0)
@@ -195,7 +195,7 @@ namespace SBL
   
     template<class ModuleInput, class ModuleTraits>
     void
-    T_Conformational_ensemble_maxima_to_reference_module<ModuleInput, ModuleTraits>::
+    T_Conformational_ensemble_reference_samples_module<ModuleInput, ModuleTraits>::
     statistics(std::ostream& out)
     {
       if(this->m_reference_maxima_file.compare("") == 0)
@@ -218,7 +218,7 @@ namespace SBL
   
     template<class ModuleInput, class ModuleTraits>
     void
-    T_Conformational_ensemble_maxima_to_reference_module<ModuleInput, ModuleTraits>::
+    T_Conformational_ensemble_reference_samples_module<ModuleInput, ModuleTraits>::
     report(const std::string& prefix)
     {
       if(this->m_reference_maxima_file.compare("") == 0)
