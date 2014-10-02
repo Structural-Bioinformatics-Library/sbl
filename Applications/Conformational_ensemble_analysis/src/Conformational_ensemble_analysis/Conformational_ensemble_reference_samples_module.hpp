@@ -76,8 +76,8 @@ namespace SBL
 	m_epsilon(0.00001)
     {
       Base::get_options()->add_options()
-	("reference-samples", boost::program_options::value<std::string>(&this->m_reference_maxima_file), "File listing refernce samples in Point_d format")
-	("identity-threshold", boost::program_options::value<double>(&this->m_epsilon)->default_value(0.00001), "Threshold below which two conformations are considered identical for the considered distance (e.g. least-RMSD)");
+	("reference-samples", boost::program_options::value<std::string>(&this->m_reference_maxima_file), "File listing refernce samples in Point_d format.")
+	("identity-threshold", boost::program_options::value<double>(&this->m_epsilon)->default_value(0.00001), "Threshold below which two conformations are considered identical for the considered distance (e.g. least-RMSD).");
     }
 
     template<class ModuleInput, class ModuleTraits>

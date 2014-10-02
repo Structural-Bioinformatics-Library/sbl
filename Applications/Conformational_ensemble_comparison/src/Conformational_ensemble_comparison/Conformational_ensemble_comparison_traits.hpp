@@ -2,7 +2,7 @@
 #define _CONFORMATIONAL_ENSEMBLE_COMPARISON_TRAITS_HPP_
 
 #include <SBL/Models/Sample_as_point_d.hpp>
-#include <SBL/Models/Points_d_file_loader.hpp>
+#include <SBL/Models/Conformations_file_loader.hpp>
 
 #include <SBL/CSB/Least_RMSD_cartesian.hpp>
 
@@ -23,7 +23,7 @@ struct Conformational_ensemble_comparison_traits
 };//end Conformational_ensemble_comparison_traits
 
 
-typedef SBL::Models::T_Points_d_file_loader
+typedef SBL::Models::T_Conformations_file_loader
 <Conformational_ensemble_comparison_traits::Conformation>                    Conformations_loader;
 
 // Hausdorff Distance Module

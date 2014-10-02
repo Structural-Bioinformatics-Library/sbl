@@ -20,6 +20,8 @@ public:
   // Initialize the manager by initializing the input of the MST for NNG _module class
   My_manager() : Base("sbl-conf-ensemble-comparison")
   {
+    Base::add_helper("Compare two conformational ensembles using the Hausdorff distance between the two ensembles.\nThe input consists of conformations in PDB or Point_d format.");
+
     //add the file loader to the manager
     Base::register_loader(conformations_loader);
 

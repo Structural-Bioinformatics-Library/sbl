@@ -157,7 +157,7 @@ namespace SBL
       std::string                                 m_file_name_list;
 
       //! Tag checking that water molecules are loaded.
-      bool                                        m_load_water;
+      bool                                        m_no_load_water;
 
       //! Tag checking that atoms not specified for any system are loaded in a supplemental system.
       bool                                        m_load_hetatms;
@@ -318,7 +318,7 @@ namespace SBL
     struct T_PDB_file_loader<ESBTLMolecularSystem, PDBLineSelector, PDBLineFormat>::
       Is_loaded_atom
     {
-      bool m_load_water;
+      bool m_no_load_water;
 
       bool m_load_hydrogen;
 
@@ -326,8 +326,8 @@ namespace SBL
 
       std::string m_loaded_chains;
 
-      inline Is_loaded_atom(bool load_water, bool load_hydrogen, bool load_heteroatom, const std::string& loaded_chains = "")
-	: m_load_water(load_water),
+      inline Is_loaded_atom(bool no_load_water, bool load_hydrogen, bool load_heteroatom, const std::string& loaded_chains = "")
+	: m_no_load_water(no_load_water),
 	  m_load_hydrogen(load_hydrogen),
 	  m_load_heteroatom(load_heteroatom),
 	  m_loaded_chains(loaded_chains)
@@ -340,7 +340,7 @@ namespace SBL
 	if(ESBTL::is_hydrogen(atom))
 	  return this->m_load_hydrogen;
 	else if(ESBTL::is_water(atom))
-	  return this->m_load_water;
+	  return !this->m_no_load_water;
 	else if(atom.first.is_hetatm())
 	  return this->m_load_heteroatom;
 	else if(!this->m_loaded_chains.empty())
@@ -354,7 +354,7 @@ namespace SBL
     T_PDB_file_loader<ESBTLMolecularSystem, PDBLineSelector, PDBLineFormat>::
     T_PDB_file_loader(void)
       : Base("PDB loader"),
-	m_load_water(false),
+	m_no_load_water(false),
 	m_load_hetatms(false),
 	m_load_hydrogens(false),
 	m_alternate_selected(' '),
@@ -373,9 +373,9 @@ namespace SBL
 	 boost::program_options::value<std::string>(&this->m_file_name_list)->default_value(""), 
 	 "File containing a list of PDB files")
 
-	("water,w", 
-	 boost::program_options::value<bool>(&this->m_load_water)->implicit_value(true)->default_value(false), 
-	 "Load water molecules (default is false)")
+	("no-water", 
+	 boost::program_options::value<bool>(&this->m_no_load_water)->implicit_value(true)->default_value(false), 
+	 "Do not load water molecules (default is false)")
 
 	("hetatoms",
 	 boost::program_options::value<bool>(&this->m_load_hetatms)->implicit_value(true)->default_value(false),
@@ -401,7 +401,7 @@ namespace SBL
 	 boost::program_options::value<double>(&this->m_radius_water)->default_value(1.4), 
 	 "Radius of the water probe for SAS model (default is 1.4)")
 
-	("model-number,m", 
+	("num-model", 
 	 boost::program_options::value<unsigned>(&this->m_model_number)->default_value(1), 
 	 "ID of the model to be loaded from the PDB file (default is 1)")
 
@@ -437,7 +437,7 @@ namespace SBL
     T_PDB_file_loader<ESBTLMolecularSystem, PDBLineSelector, PDBLineFormat>::
     is_loaded_water(void)const
     {
-      return this->m_load_water;
+      return !this->m_no_load_water;
     }
 
     template <class ESBTLMolecularSystem, class PDBLineSelector, class PDBLineFormat>
@@ -570,8 +570,8 @@ namespace SBL
 	for(unsigned i = 0; i < this->m_file_names.size(); i++)
 	  prefix_oss << this->get_output_prefix(this->m_file_names[i]);
 	      
-      if(this->m_load_water)
-	prefix_oss << "_w_";
+      if(this->m_no_load_water)
+	prefix_oss << "_no_water_";
       if(this->m_load_hetatms)
 	prefix_oss << "_hetatms_";
       if(this->m_load_hydrogens)
@@ -696,7 +696,7 @@ namespace SBL
     T_PDB_file_loader<ESBTLMolecularSystem, PDBLineSelector, PDBLineFormat>::
     build(const std::string& pdb_filename, std::vector<ESBTLMolecularSystem>& systems)
     {
-      PDB_line_selector_one_system selector(Is_loaded_atom(this->m_load_water, this->m_load_hydrogens, this->m_load_hetatms, this->m_loaded_chains));
+      PDB_line_selector_one_system selector(Is_loaded_atom(this->m_no_load_water, this->m_load_hydrogens, this->m_load_hetatms, this->m_loaded_chains));
       All_atom_system_builder system_builder(systems, selector.max_nb_systems());
       ESBTL::Line_reader_with_info<PDBLineFormat, PDB_line_selector_one_system, All_atom_system_builder> reader(selector,system_builder);
       bool reading_ok = false;

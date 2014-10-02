@@ -4,7 +4,7 @@
 #include <SBL/Models/Elevated_sample.hpp>
 #include <SBL/Models/Sample_manipulators.hpp>
 #include <SBL/CADS/Elevated_graph_traits.hpp>
-#include <SBL/Models/Points_d_file_loader.hpp>
+#include <SBL/Models/Conformations_file_loader.hpp>
 #include "Numbers_file_loader.hpp"
 
 #include <SBL/GT/Morse_theory_based_watershed_transform.hpp>
@@ -76,8 +76,8 @@ struct Traits
 // Loadind the data used by the module
 //i===============================================================================
 
-typedef SBL::Models::T_Points_d_file_loader<Traits::EL_sample> File_loader;
-typedef SBL::Models::T_Numbers_file_loader<Traits::NT>         Energy_loader;
+typedef SBL::Models::T_Conformations_file_loader<Traits::EL_sample> File_loader;
+typedef SBL::Models::T_Numbers_file_loader<Traits::NT>              Energy_loader;
 
 void operator>>(std::istream& in, std::pair<unsigned, unsigned>& p)
 {
@@ -219,8 +219,10 @@ public:
   SBL::Modules::T_Morse_theory_based_watershed_transform_module<Watershed_input, Traits, false>   watershed;
 
   // Initialize the manager by initializing the input of the MST for NNG _module class
-  My_manager() : Base("experimental-tg-builder"), energy_loader("Energy Loader", "File listing energies", "energies"), sample_to_quench_loader("Samples to Quenched Loader", "File listing the pairs of indices of (sample_i, quenched_i)", "quenched-pairs")
+  My_manager() : Base("sbl-transition-graph-builder-from-sampled-energy-landscape.exe"), energy_loader("Energy Loader", "File providing one energy per conformation of an ensemble (txt file).", "energies"), sample_to_quench_loader("Map Sample to Local Minimum Loader", "File listing the pairs of indices of (sample_i, local_min_i).", "samples-to-local-mins-map")
   {
+    Base::add_helper("Compute the compressed transition graph associated to a sampled energy landscape based on nearest neighbors and watershed tranform analysis.\nThe input consists of conformations in PDB or Point_d format.");
+
     //add the file loader to the manager
     Base::register_loader(file_loader);
     Base::register_loader(energy_loader);
