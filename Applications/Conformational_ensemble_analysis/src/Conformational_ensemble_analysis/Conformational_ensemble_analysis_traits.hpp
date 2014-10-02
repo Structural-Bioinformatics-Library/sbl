@@ -2,7 +2,7 @@
 #define _CONFORMATIONAL_ENSEMBLE_ANALYSIS_TRAITS_HPP_
 
 #include <SBL/Models/Elevated_sample.hpp>
-#include <SBL/Models/Points_d_file_loader.hpp>
+#include <SBL/Models/Conformations_file_loader.hpp>
 
 #include <SBL/CADS/ANN_metric_space_proximity_tree.hpp>
 #include <SBL/CADS/ANN_meta.hpp>
@@ -66,7 +66,7 @@ struct Conformational_ensemble_analysis_traits
 };//end Conformational_ensemble_analysis_traits
 
 
-typedef SBL::Models::T_Points_d_file_loader
+typedef SBL::Models::T_Conformations_file_loader
 <Conformational_ensemble_analysis_traits::Conformation>                    Conformations_loader;
 
 // Sampling Diversity Module
