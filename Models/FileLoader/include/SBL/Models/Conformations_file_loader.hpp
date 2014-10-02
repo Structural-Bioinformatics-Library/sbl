@@ -67,6 +67,8 @@ namespace SBL
 
       typedef SBL::Modules::Loader_base                                   Base;
 
+      typedef typename ESBTL::CGAL::EPIC_kernel_with_atom::FT             FT;
+
       typedef ConformationType                                            Conformation;
 
       typedef std::vector<Conformation>                                   Conformations_ensemble;
@@ -566,7 +568,20 @@ namespace SBL
 	  break;
 	}
 
-      return reading_ok;
+      if(reading_ok)
+	{
+	  std::vector<FT> coordinates;
+	  for(typename ESBTLMolecularSystem::Model::Atoms_const_iterator it = systems.get_model(this->m_model_number).atoms_begin();
+	      it != systems.get_model(this->m_model_number).atoms_end(); it++)
+	    {
+	      coordinates.push_back((*it).x());
+	      coordinates.push_back((*it).y());
+	      coordinates.push_back((*it).z());
+	    }
+	  return std::make_pair(Conformation(coordinates.size(), coordinates.begin(), coordinates.end()), true);
+	}
+      else
+	return std::make_pair(Conformation(), false);
     }
 
     template <class ConformationType, class ESBTLMolecularSystem, class PDBLineSelector, class PDBLineFormat>
