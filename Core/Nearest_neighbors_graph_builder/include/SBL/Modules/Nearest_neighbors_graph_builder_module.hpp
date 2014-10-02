@@ -243,7 +243,7 @@ namespace SBL
     template <class ModuleInput, class ModuleTraits>
     T_Nearest_neighbors_graph_builder_module<ModuleInput, ModuleTraits>::
     T_Nearest_neighbors_graph_builder_module(void)
-      : Base("Nearest Neighbors Graph"),
+      : Base("Nearest Neighbors Graph (NNG)"),
 	m_graph(),
 	m_builder(),
 	m_number_of_neighbors(0),
@@ -255,10 +255,10 @@ namespace SBL
 	m_is_full_nn_query(false)
     {
       Base::get_options()->add_options()
-	("number-neighbors", boost::program_options::value<unsigned>(&this->m_number_of_neighbors),"Number of neighbors in the Nearest Neighbor Graph")
-	("range-neighbors", boost::program_options::value<typename Nearest_neighbors_distance::FT>(&this->m_range_of_neighbors),"Range for neighbors in the Nearest Neighbor Graph")
-	("nng-connected", boost::program_options::value<unsigned>(&this->m_is_connected),"Tag forcing the Nearest Neighbor Graph to be connected: stop after the input minimal number of nearest neighbors is obtained for each vertex")
-	("nng-file", boost::program_options::value<std::string>(&this->m_graph_file_name),"Skip calculations by loading the Nearest Neighbor Graph from a file.");
+	("number-neighbors", boost::program_options::value<unsigned>(&this->m_number_of_neighbors),"Target number  of neighbors for each vertex")
+	("range-neighbors", boost::program_options::value<typename Nearest_neighbors_distance::FT>(&this->m_range_of_neighbors),"Distance range specification")
+	("nng-connected", boost::program_options::value<unsigned>(&this->m_is_connected),"Attempt connecting the NNG by iteratively increasing the number of neighbors; halt if NNG is connected, or if the prescribed num of neighbors is reached")
+	("nng-file", boost::program_options::value<std::string>(&this->m_graph_file_name),"Skip calculations by loading the NNG from a file.");
     }
 
     template <class ModuleInput, class ModuleTraits>

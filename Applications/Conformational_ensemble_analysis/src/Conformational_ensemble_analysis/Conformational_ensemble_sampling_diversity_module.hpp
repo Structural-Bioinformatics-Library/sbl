@@ -120,14 +120,14 @@ namespace SBL
     template <class ModuleInput, class ModuleTraits>
     T_Conformational_ensemble_sampling_diversity_module<ModuleInput, ModuleTraits>::
     T_Conformational_ensemble_sampling_diversity_module(void) 
-      : Base("Sampling Diversity"),
+      : Base(), // "Sampling Diversity Analysis"),
 	m_mode(' '),
 	m_rmsf(),
 	m_save_conformations(false)
     {
-      Base::get_options()->add_options()
-	("sampling-diversity-mode", boost::program_options::value<char>(&this->m_mode), "Sampling Diversity Mode: c for cartesian coordinates or i for internal coordinates")
-	("save-conformations", boost::program_options::value<bool>(&this->m_save_conformations)->default_value(false)->implicit_value(true), "Save the input conformations");
+      //      Base::get_options()->add_options()
+	//("sampling-diversity-mode", boost::program_options::value<char>(&this->m_mode), "Sampling Diversity Mode: c for cartesian coordinates or i for internal coordinates")
+	//("save-conformations", boost::program_options::value<bool>(&this->m_save_conformations)->default_value(false)->implicit_value(true), "Save the input conformations");
     }
 
     template <class ModuleInput, class ModuleTraits>

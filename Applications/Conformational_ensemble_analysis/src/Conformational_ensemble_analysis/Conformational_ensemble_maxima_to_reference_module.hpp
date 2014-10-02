@@ -71,13 +71,13 @@ namespace SBL
     template<class ModuleInput, class ModuleTraits>
     T_Conformational_ensemble_maxima_to_reference_module<ModuleInput, ModuleTraits>::
     T_Conformational_ensemble_maxima_to_reference_module(void)  
-      : Base("Maxima to Reference"), 
+      : Base("Reference samples"), 
 	m_reference_maxima_file(""),
 	m_epsilon(0.00001)
     {
       Base::get_options()->add_options()
-	("reference-maxima", boost::program_options::value<std::string>(&this->m_reference_maxima_file), "File listing a collection of samples as D-dimensional points")
-	("comparison-epsilon", boost::program_options::value<double>(&this->m_epsilon)->default_value(0.00001), "Epsilon value under which two conformations are considered equal under the Least-RMSD");
+	("reference-samples", boost::program_options::value<std::string>(&this->m_reference_maxima_file), "File listing refernce samples in Point_d format")
+	("identity-threshold", boost::program_options::value<double>(&this->m_epsilon)->default_value(0.00001), "Threshold below which two conformations are considered identical for the considered distance (e.g. least-RMSD)");
     }
 
     template<class ModuleInput, class ModuleTraits>
