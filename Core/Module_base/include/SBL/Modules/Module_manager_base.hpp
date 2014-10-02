@@ -332,7 +332,7 @@ namespace SBL
 	 "Put the log in a file")
 	("verbose,v", 
 	 boost::program_options::value<unsigned>(&this->m_verbose)->implicit_value(1)->default_value(0), 
-	 "The application speaks a lot")
+	 "Dumps high level statistics")
 	("directory-output,d",
 	 boost::program_options::value<std::string>(&this->m_output_directory)->default_value("."),
 	 "Output directory containing the output files (default is current)")
