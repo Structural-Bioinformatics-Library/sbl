@@ -162,11 +162,42 @@ public:
     return Point_d(coords.size(),coords.begin(), coords.end() )-CGAL::ORIGIN;
   }
 
-  
-  
+
   ///REMARK: points p going to the left must yield Cut_geom.oriented_side(p) in {-1,0}
   ///REMARK: points p going to the right must yield Cut_geom.oriented_side(p)=1
+  //SIMPLE VERSION
   Cut_geom operator()(PointcloudSlice& all, PointcloudSlice& left, PointcloudSlice& right)
+  {
+    CGAL_precondition(all.size() > 1);//otherwise nothing to split
+    CGAL_precondition(bound_normal != NULL);
+
+    Vector_d proj_vec = random_dir();
+
+    //projection value is in position 1 of the tuple
+    for(iterator ii=all.begin();ii!=all.end();ii++)
+      ii->template get<1>() = (ii->template get<0>() - CGAL::ORIGIN)*proj_vec;
+
+    typedef T_lessTup<tuple,1> Comp; 
+    Comp comp;
+    
+    boost::random::uniform_int_distribution<index_type> int_distribution(0, all.size()-2);
+
+    index_type pivot_rel_pos = int_distribution(rng);
+    
+    //perform the quicksort-like step
+    std::nth_element<iterator>(all.begin(), all.begin()+pivot_rel_pos, all.end(), comp );
+
+
+    left.set_bounds_of_slice(all.get_bound_beg(),all.get_bound_beg()+pivot_rel_pos);
+    right.set_bounds_of_slice(all.get_bound_beg()+pivot_rel_pos+1,all.get_bound_end());
+    
+    return Hyperplane_d((all.begin()+pivot_rel_pos)->template get<0>(),proj_vec);//Point+normal
+  }
+    
+  ///REMARK: points p going to the left must yield Cut_geom.oriented_side(p) in {-1,0}
+  ///REMARK: points p going to the right must yield Cut_geom.oriented_side(p)=1
+  //CONTAINS DASGUPTA'S VERSION AND ALSO ONE BASED ON THE PROJECTED VALUES
+  Cut_geom operator_parenthesis(PointcloudSlice& all, PointcloudSlice& left, PointcloudSlice& right)
   {
     CGAL_precondition(all.size() > 1);//otherwise nothing to split
     CGAL_precondition(bound_unif != NULL);
