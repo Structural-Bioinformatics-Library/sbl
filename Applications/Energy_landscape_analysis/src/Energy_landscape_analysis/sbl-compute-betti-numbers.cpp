@@ -4,7 +4,7 @@
 #include <SBL/CSB/Least_RMSD_cartesian.hpp>
 #include <boost/tuple/tuple.hpp>
 #include <boost/program_options.hpp>
-#include <SBL/CSB/Transition_graph_traits_with_edge_transitions.hpp>
+#include <SBL/CSB/Transition_graph_traits_compressed.hpp>
 #include <SBL/CADS/ANN_metric_space_proximity_tree.hpp>
 #include <SBL/CADS/ANN_meta.hpp>
 #include <boost/archive/binary_iarchive.hpp>
@@ -35,7 +35,7 @@ struct Energy_comparator{
 
 
 
-typedef SBL::CSB::T_Transition_graph_traits_with_edge_transitions<EL_sample, double> Transition_graph_traits;
+typedef SBL::CSB::T_Transition_graph_traits_compressed<EL_sample, double> Transition_graph_traits;
 typedef Transition_graph_traits::Graph                                                        Transition_graph;
 typedef SBL::GT::T_Betti_numbers_1<Transition_graph>                        Betti_numbers_1;
 

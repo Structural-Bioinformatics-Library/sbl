@@ -16,7 +16,7 @@
 #include <SBL/CSB/Least_RMSD_cartesian.hpp>
 #include <boost/iterator/counting_iterator.hpp>
 #include <boost/iterator/transform_iterator.hpp>
-#include <SBL/CSB/Transition_graph_traits_with_edge_transitions.hpp>
+#include <SBL/CSB/Transition_graph_traits_compressed.hpp>
 
 struct Traits
 { 
@@ -27,7 +27,7 @@ struct Traits
   typedef Sample*                                      Sample_rep;
   typedef EL_sample*                                   EL_sample_rep;
 
-  typedef SBL::CSB::T_Transition_graph_traits_with_edge_transitions<EL_sample_rep, double, boost::listS> Transition_graph_traits;
+  typedef SBL::CSB::T_Transition_graph_traits_compressed<EL_sample_rep, double, boost::listS> Transition_graph_traits;
   typedef Transition_graph_traits::Graph                                                                 Transition_graph;
 
 

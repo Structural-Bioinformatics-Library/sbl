@@ -43,8 +43,8 @@ struct Distance_on_Point_dD{
 // Transition graph
 //i===============================================================================
 
-#include <SBL/CSB/Transition_graph_traits_with_edge_transitions.hpp>
-typedef SBL::CSB::T_Transition_graph_traits_with_edge_transitions<Point_dD, double> Transition_graph_traits;
+#include <SBL/CSB/Transition_graph_traits_compressed.hpp>
+typedef SBL::CSB::T_Transition_graph_traits_compressed<Point_dD, double> Transition_graph_traits;
 
 typedef Transition_graph_traits::Graph   Transition_graph;
 typedef Transition_graph_traits::Minimum Transition_graph_minimum;

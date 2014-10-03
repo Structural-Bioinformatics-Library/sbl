@@ -1,5 +1,5 @@
 #include <SBL/Models/Elevated_sample.hpp>
-#include <SBL/CSB/Transition_graph_traits_with_edge_transitions.hpp>
+#include <SBL/CSB/Transition_graph_traits_compressed.hpp>
 #include <SBL/IO/Transition_graph_serialize.hpp>
 #include <boost/archive/xml_iarchive.hpp>
 
@@ -10,7 +10,7 @@
   typedef SBL::Models::T_Elevated_sample<Sample>       EL_sample;
   typedef Sample*                                      Sample_rep;
   typedef EL_sample*                                   EL_sample_rep;
-  typedef SBL::CSB::T_Transition_graph_traits_with_edge_transitions<EL_sample_rep, double> Transition_graph_traits;
+  typedef SBL::CSB::T_Transition_graph_traits_compressed<EL_sample_rep, double> Transition_graph_traits;
 typedef Transition_graph_traits::Graph                                                Transition_graph;
 
 
