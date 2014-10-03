@@ -210,6 +210,12 @@ namespace SBL
       template <class OutputIterator>
       inline OutputIterator mesh_unit_sphere(const FT& epsilon, OutputIterator out)const;
 
+      //! \brief Translates each input point on the boundary of the sphere of v and check that it is in the Voronoi cell dual of v.
+      //! \details More precisely, a point on the boundary of v is in
+      //! its Voronoi region iff it is on the boundary of the union of
+      //! all balls. Note that the translation is done by translating
+      //! the center of the unit sphere and by dilatation w.r.t the
+      //! radius of v.
       template <class InputIterator, class OutputIterator>
       inline OutputIterator add_sampling_of_sphere(InputIterator begin, InputIterator end, 
 						   const typename UnionOfBallsBoundary3::Weighted_alpha_complex_3& alpha_complex, 
