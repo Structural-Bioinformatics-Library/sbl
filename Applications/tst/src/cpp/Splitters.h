@@ -163,10 +163,55 @@ public:
   }
 
 
+    ///REMARK: points p going to the left must yield Cut_geom.oriented_side(p) in {-1,0}
+  ///REMARK: points p going to the right must yield Cut_geom.oriented_side(p)=1
+  //SIMPLE BUT BALANCED VERSION 
+  Cut_geom operator()(PointcloudSlice& all, PointcloudSlice& left, PointcloudSlice& right)
+  {
+    CGAL_precondition(all.size() > 1);//otherwise nothing to split
+    CGAL_precondition(bound_normal != NULL);
+    CGAL_precondition(bound_unif01 != NULL);
+    
+    Vector_d proj_vec = random_dir();
+
+    //projection value is in position 1 of the tuple
+    for(iterator ii=all.begin();ii!=all.end();ii++)
+      ii->template get<1>() = (ii->template get<0>() - CGAL::ORIGIN)*proj_vec;
+
+    typedef T_lessTup<tuple,1> Comp; 
+    Comp comp;
+    
+    
+    //perform the quicksort-like step
+    //relative position of the pivot for median split
+    //when the number of elements is even, we can just take as pivot the element located at n/2=floor((n+1)/2)
+    //when the number of elements is odd, we can just take as pivot the element located at (n+1)/2=floor((n+1)/2)
+    typename PointcloudSlice::index_type pivot_rel_pos=(all.size()+1)/2-1;
+    if(all.size()%2){
+      if((*bound_unif01)()<0.33)
+        pivot_rel_pos--;
+      else if((*bound_unif01)()<0.66)
+        pivot_rel_pos++;
+    }else{
+      if((*bound_unif01)()<0.5)
+        pivot_rel_pos--;
+    }
+    
+    std::nth_element<iterator>(all.begin(), all.begin()+pivot_rel_pos, all.end(), comp );
+
+
+    left.set_bounds_of_slice(all.get_bound_beg(),all.get_bound_beg()+pivot_rel_pos);
+    right.set_bounds_of_slice(all.get_bound_beg()+pivot_rel_pos+1,all.get_bound_end());
+    
+    return Hyperplane_d((all.begin()+pivot_rel_pos)->template get<0>(),proj_vec);//Point+normal
+  }
+
+  
+  
   ///REMARK: points p going to the left must yield Cut_geom.oriented_side(p) in {-1,0}
   ///REMARK: points p going to the right must yield Cut_geom.oriented_side(p)=1
   //SIMPLE VERSION
-  Cut_geom operator()(PointcloudSlice& all, PointcloudSlice& left, PointcloudSlice& right)
+  Cut_geom operator_parenthesis2(PointcloudSlice& all, PointcloudSlice& left, PointcloudSlice& right)
   {
     CGAL_precondition(all.size() > 1);//otherwise nothing to split
     CGAL_precondition(bound_normal != NULL);
