@@ -4,7 +4,13 @@ import sys
 import os
 import subprocess
 
-# PDB_stucture_MAP_reordered.out
+"""
+Runs various SBL programs to data to be analysed in the context of affinity prediction
+
+
+"""
+
+# PDB_stucture_MAP_reordered_modif.out
 if len(sys.argv) < 2:
     sys.exit("Usage: %s id_chains.tsv" % sys.argv[0])
 

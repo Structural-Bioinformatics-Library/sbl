@@ -121,19 +121,7 @@ T_PDB_sequence_alignment<Alignment_traits>::_t_to_o =
   ("GLN",'Q') ("ARG",'R') ("SER",'S') ("THR",'T') ("VAL",'V') 
   ("TRP",'W') ("TYR",'Y');
 
-template <class Alignment_traits> 
-char 
-T_PDB_sequence_alignment<Alignment_traits>::_three_letters_to_one_letter_aa_code(std::string tlc)
-{
-  std::map<std::string, char>::const_iterator it = this->_t_to_o.find(tlc);
-  if (it == this->_t_to_o.end())
-    {
-      std::cerr << "Three_letters_to_one_letter_aa_code::operator() Error: Unknown residue: " 
-		<< tlc << std::endl;
-      exit(EXIT_FAILURE);
-    }
-  return it->second;
-}  
+
 
 template <class Alignment_traits>
 void 
@@ -176,6 +164,42 @@ T_PDB_sequence_alignment<Alignment_traits>::parse_command_line(int argc, char **
       exit(EXIT_FAILURE);
     }
 }
+
+
+// public interface
+template <class Alignment_traits>
+void 
+T_PDB_sequence_alignment<Alignment_traits>::align(void)
+{
+  std::vector<std::string> sequences;
+  std::vector<std::string> aligned_sequences;
+  std::map<std::string, float> stats;
+  this->file_loader->load();
+  this->_get_sequences_from_PDB(sequences);
+  this->aligner->run_alignment(sequences);
+  this->align_loader.set_alignment_file_path(this->aligner->get_output_alignment_path());
+  this->align_loader.read_alignment_and_statistics(aligned_sequences, stats);
+  this->_match_residues_and_atoms(aligned_sequences);
+}
+
+
+// internal methods
+
+template <class Alignment_traits> 
+char 
+T_PDB_sequence_alignment<Alignment_traits>::_three_letters_to_one_letter_aa_code(std::string tlc)
+{
+  std::map<std::string, char>::const_iterator it = this->_t_to_o.find(tlc);
+  if (it == this->_t_to_o.end())
+    {
+      std::cerr << "Three_letters_to_one_letter_aa_code::operator() Error: Unknown residue: " 
+		<< tlc << std::endl;
+      exit(EXIT_FAILURE);
+    }
+  return it->second;
+}  
+
+
 
 // extract the residue sequences from two PDB files
 template <class Alignment_traits>
@@ -307,22 +331,6 @@ T_PDB_sequence_alignment<Alignment_traits>::_match_residues_and_atoms(std::vecto
 	  ++rit2;
 	}	 
     }
-}
-
-// public interface
-template <class Alignment_traits>
-void 
-T_PDB_sequence_alignment<Alignment_traits>::align(void)
-{
-  std::vector<std::string> sequences;
-  std::vector<std::string> aligned_sequences;
-  std::map<std::string, float> stats;
-  this->file_loader->load();
-  this->_get_sequences_from_PDB(sequences);
-  this->aligner->run_alignment(sequences);
-  this->align_loader.set_alignment_file_path(this->aligner->get_output_alignment_path());
-  this->align_loader.read_alignment_and_statistics(aligned_sequences, stats);
-  this->_match_residues_and_atoms(aligned_sequences);
 }
 
 
