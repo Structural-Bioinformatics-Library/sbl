@@ -292,6 +292,7 @@ namespace SBL
       return out;
     }
 
+    //! \todo Do a version using the boundary: for each face, find the points on the right side of the oriented planes of the bounding circular arcs.
     template <class UnionOfBallsBoundary3, bool EXTERIOR_TAG>
     template <class InputIterator, class OutputIterator>
     OutputIterator

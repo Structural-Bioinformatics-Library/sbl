@@ -1277,25 +1277,25 @@ namespace SBL
       Base::get_options()->add_options()
 	("help,h",
 	 boost::program_options::value<bool>(&this->m_is_help)->implicit_value(true)->default_value(false), 
-	 "Print this help message")
+	 "Print this help message.")
 	("workflow",
 	 boost::program_options::value<bool>(&this->m_print_workflow)->default_value(false)->implicit_value(true), 
-	 "Print the workflow of the application withotu any run")
+	 "Print the workflow of the application without any run.")
 	("log,l",
 	 boost::program_options::value<bool>(&this->m_is_log)->implicit_value(true)->default_value(false), 
-	 "Put the log in a file")
+	 "Put the log in a file.")
 	("verbose,v", 
 	 boost::program_options::value<unsigned>(&this->m_verbose)->implicit_value(1)->default_value(0), 
-	 "The application speaks a lot")
+	 "Dumps high level statistics.")
 	("colored-log,c", 
 	 boost::program_options::value<bool>(&this->m_is_colored_log)->implicit_value(1)->default_value(0), 
-	 "The log is colored")
+	 "Color the log (red for module and loader names, green for statistics, blue for report).")
 	("directory-output,d",
 	 boost::program_options::value<std::string>(&this->m_output_directory)->default_value("."),
-	 "Output directory containing the output files (default is current)")
+	 "Output directory containing the output files (default is current).")
 	("output-prefix,o",
 	 boost::program_options::value<std::string>(&this->m_default_output_prefix)->default_value("")->implicit_value("IMPLICIT"), 
-	 "Prefix to add to all output file names");
+	 "Prefix to add to all output file names.");
       
     }
 
