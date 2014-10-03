@@ -1510,12 +1510,15 @@ void Application_manager_blind::pruning_application(){
   typedef RPTree_traits_level0<SplitType, Pruning_criterion > TreeTraits;
   typedef T_RPTree<TreeTraits> RPTree;
   typedef Point_cloud::FT FT;
+  typedef Point_cloud::WP WP;
 
   RPTree t;
   
   pc.set_npops(2);
   
   t.buildFromTreeFile(input_tree_fname,pc);
+  
+  pc.set_P0Dist_as_ML();
 
   std::ofstream ofs((boost::filesystem::path(xml_path) /  boost::filesystem::path( "BEFORE_"+input_tree_fname+".xml")).string().c_str());
     
@@ -1523,9 +1526,14 @@ void Application_manager_blind::pruning_application(){
 
   xml << boost::serialization::make_nvp("TREE",t);
 
-  
+  FT uncond_cost=uncondCodelength<typename Point_cloud::CountVec,double, WP>(pc.getCounts(),pc.get_P0Dist());
+
+ 
   FT pruned_cost= t.prune();
-  cout<<"pruned_cost: "<<pruned_cost<<endl;
+//   cout<<"size"<<pc.get_size()<<endl;
+//   cout<<"uncond_cost: "<<uncond_cost<<endl;
+//   cout<<"pruned cost: "<<pruned_cost<<endl;
+  cout<<"compression ratio: "<<pruned_cost/uncond_cost<<endl;
   
   std::ofstream ofs2((boost::filesystem::path(xml_path) /  boost::filesystem::path( "PRUNED_"+input_tree_fname+".xml")).string().c_str());
     

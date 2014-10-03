@@ -836,6 +836,7 @@ template <class Kernel>
 void T_point_cloud<Kernel>::add_tuple(tuple t)
 {
    points.push_back(t);
+   counts[t.template get<3>()]++;
 }
 
 #include <algorithm>
