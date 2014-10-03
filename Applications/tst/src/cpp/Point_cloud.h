@@ -1014,6 +1014,15 @@ public:
     return (find(get_begin_point_d(),get_end_point_d(),p)!=get_end_point_d());
   }
   
+  bool all_equal(){
+    for(unsigned i=0;i<size()-1;i++)
+        if(at_point_d(i)!=at_point_d(i+1))
+          return false;
+    
+    return true;
+  }
+
+  
 };
 
 

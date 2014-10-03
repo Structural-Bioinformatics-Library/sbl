@@ -1430,6 +1430,7 @@ template < class TreeTraits>
 void T_RPTree<TreeTraits>::_recursive_split(Tree_node* node)
 {
   
+  
   Splitter_functor splitter_f;
   // call the functor to split
 
@@ -1446,8 +1447,8 @@ void T_RPTree<TreeTraits>::_recursive_split(Tree_node* node)
   node->cut_geom=new Cut_geometry(splitter_f(*(node->slice), *pc_left, *pc_right));
   
   if((pc_left->size()==0)||(pc_right->size()==0)){ //=the splitter didn't do the job 
-    cout<<"NO SPLIT"<<endl;
-    cout.flush();
+    //cout<<"NO SPLIT"<<endl;
+    //cout.flush();
     delete pc_left;
     delete pc_right;
     return;

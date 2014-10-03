@@ -75,7 +75,7 @@ template<typename Tuple, std::size_t N>
   class T_lessTup{
 
  public:
-  bool operator()(const Tuple& left, const Tuple& right){ 
+  bool operator()(const Tuple& left, const Tuple& right) const{ 
     return left.template get<N>() < right.template get<N>(); 
   }
 };
@@ -89,6 +89,8 @@ struct GetIthElement{
   };
 
 
+#include <boost/algorithm/minmax_element.hpp>
+  
 template <class PointcloudSlice>
 class T_RPMAX_splitter_functor{
 
@@ -120,6 +122,7 @@ protected:
   
   //JITTER
   static boost::variate_generator<RNGType &,boost::uniform_real<FT> >* bound_unif;
+  static boost::variate_generator<RNGType &,boost::uniform_real<FT> >* bound_unif01;
   
   static boost::variate_generator<RNGType &,boost::normal_distribution<FT> > * bound_normal;
  
@@ -128,6 +131,7 @@ public:
   static void init_random_vec_gen(unsigned int _dim, unsigned int seed){
     //check if it's already initialized
     CGAL_precondition(bound_unif == NULL);
+    CGAL_precondition(bound_unif01 == NULL);
     CGAL_precondition(bound_normal == NULL);
     
     dim=_dim;
@@ -137,6 +141,10 @@ public:
     boost::uniform_real<FT> ureal(-1, 1);
     bound_unif=new boost::variate_generator<RNGType &,boost::uniform_real<FT> > (rng,ureal);
 
+    boost::uniform_real<FT> ureal01(0, 1);
+    bound_unif01=new boost::variate_generator<RNGType &,boost::uniform_real<FT> > (rng,ureal01);
+
+    
     boost::normal_distribution<FT> norm_dist(0,sqrt(1.0/(FT)dim));
     bound_normal=new boost::variate_generator<RNGType &,boost::normal_distribution<FT> >(rng,norm_dist);
 
@@ -155,45 +163,57 @@ public:
   }
 
   
+  
   ///REMARK: points p going to the left must yield Cut_geom.oriented_side(p) in {-1,0}
   ///REMARK: points p going to the right must yield Cut_geom.oriented_side(p)=1
   Cut_geom operator()(PointcloudSlice& all, PointcloudSlice& left, PointcloudSlice& right)
   {
     CGAL_precondition(all.size() > 1);//otherwise nothing to split
     CGAL_precondition(bound_unif != NULL);
+    CGAL_precondition(bound_unif01 != NULL);
     CGAL_precondition(bound_normal != NULL);
 
+    if(all.all_equal() ){//refuse to split
+      left.set_bounds_of_slice(all.get_bound_beg(),all.get_bound_beg()-1);
+      right.set_bounds_of_slice(all.get_bound_beg(),all.get_bound_beg()-1);
+      return Hyperplane_d();
+    }
+      
+
+    
+    
     iterator after_t_iter;
     Vector_d proj_vec;
 
     do{
+      
+    //projection value is in position 1 of the tuple
+    proj_vec=random_dir();
+    
+    for(iterator ii=all.begin();ii!=all.end();ii++)
+      ii->template get<1>() = (ii->template get<0>() - CGAL::ORIGIN)*proj_vec;
+
+    typedef T_lessTup<tuple,1> Comp; 
+    Comp comp;
+  
+    
+//// DASGUPTA'S PROCEDURE TO COMPUTE THE MEDIAN AND JITTER
+#if 0      
     //pick any x
     point_d_iterator x = all.get_begin_point_d();
     //find the distance to the farthest point from it
     T_max_sqdist_to_point_d<Kernel, point_d_iterator> max_sqdist;
     FT max_dist_to_x=CGAL::sqrt(max_sqdist(*x,all.get_begin_point_d(),all.get_end_point_d()));
-    proj_vec=random_dir();
   
     FT jitter=(*bound_unif)()*(6.*max_dist_to_x /sqrt((FT)dim));
     
-    //projection value is in position 1 of the tuple
-
-
-    
-    
-    for(iterator ii=all.begin();ii!=all.end();ii++)
-      ii->template get<1>() = (ii->template get<0>() - CGAL::ORIGIN)*proj_vec;
-    
- 
-    //perform the quicksort-like step
+     //perform the quicksort-like step
     //relative position of the pivot for median split
     //when the number of elements is even, we can just take as pivot the element located at n/2=floor((n+1)/2)
     //when the number of elements is odd, we can just take as pivot the element located at (n+1)/2=floor((n+1)/2)
     //typename PointcloudSlice::index_type pivot_rel_pos=(all.size()+1)/2-1;
     //std::nth_element<iterator>(all.begin(), all.begin()+pivot_rel_pos, all.end(), lessTuple<tuple,1> );
 
-    typedef T_lessTup<tuple,1> Comp; 
-    Comp comp;
 
     typedef GetIthElement<1,FT,iterator> Get;
     
@@ -201,7 +221,7 @@ public:
     //this doesn't work because proj_iterator is const and nth_element needs to write it
      T_median<Kernel,iterator , Comp , Get > median_FT_vec_f2;
      FT median=median_FT_vec_f2(all.begin(),all.end());
-    
+
 //     //use a new vector instead of get<0> 
 //     std::vector<FT> projected(all.size());
 //     typename PointcloudSlice::size_type j=0;
@@ -212,22 +232,42 @@ public:
 //     
 //     cout<<"MEDIAN"<<median<<endl;
 
+    
+    
+    FT split_at=median+jitter;
+    
+    
+#endif    
+
+    
+
+    ///INSTEAD OF DASGUPTA'S PROCEDURE WE USE THE FOLLOWING
+    std::pair< iterator, iterator > minmax=boost::minmax_element(all.begin(),all.end(),comp);
+  
+    FT split_at=(*bound_unif01)() * (minmax.second->template get<1>() - minmax.first->template get<1>())
+                + minmax.first->template get<1>();
+
 
     //sorting is needed 
     std::sort(all.begin(),all.end(),comp);
 
-    
-
     //let's put it in a tuple to be able to use lesstTuple
     tuple tt;
-    tt.template get<1>()=median + jitter;
+    tt.template get<1>()=split_at;
 
     
     //items <= median+jitter
     //Returns an iterator pointing to the first element in the range [first,last) which compares greater than val.
       after_t_iter=std::upper_bound(all.begin(),all.end(),tt,comp);
-      //repeat if one of the slices would be empty
+      //if one of the slices is empty it should be because projection gave the same result (highly improbable)
+      //let's do it again: do-while
       if((after_t_iter==all.end())||(after_t_iter==all.begin())){
+#ifndef NDEBUG
+        for(iterator i=all.begin();i!=all.end();i++){
+          cout<<i->template get<0>()<<" proj: "<<i->template get<1>()<<endl;
+        }
+#endif
+          
         cout<<".";
         cout.flush();
       }
@@ -250,6 +290,9 @@ public:
 
 template <class PointcloudSlice>
 boost::variate_generator<typename T_RPMAX_splitter_functor<PointcloudSlice>::RNGType &,boost::uniform_real<typename T_RPMAX_splitter_functor<PointcloudSlice>::FT> >* T_RPMAX_splitter_functor<PointcloudSlice>::bound_unif=NULL; 
+
+template <class PointcloudSlice>
+boost::variate_generator<typename T_RPMAX_splitter_functor<PointcloudSlice>::RNGType &,boost::uniform_real<typename T_RPMAX_splitter_functor<PointcloudSlice>::FT> >* T_RPMAX_splitter_functor<PointcloudSlice>::bound_unif01=NULL; 
 
 template <class PointcloudSlice>
 boost::variate_generator<typename T_RPMAX_splitter_functor<PointcloudSlice>::RNGType &,boost::normal_distribution<typename T_RPMAX_splitter_functor<PointcloudSlice>::FT> >* T_RPMAX_splitter_functor<PointcloudSlice>::bound_normal=NULL; 

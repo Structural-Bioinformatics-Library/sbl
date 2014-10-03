@@ -282,6 +282,8 @@ public:
            cout<<"USING UNIFORM TREE WEIGHTS FOR PERSISTENCE"<<endl;
            cwg= new Complete_weighted_graph<typename Point_Cloud::NodeIdType,WP> (pc.get_size(),iter_max,apost_weights);
         }
+        double uncond_cost=uncondCodelength<typename Point_Cloud::CountVec,double, WP>(pc.getCounts(),pc.get_P0Dist());
+
         for(int i=0; i<iter_max; i++) {
             RPTree tree;
             tree.bsize=split_size_threshold;
@@ -290,8 +292,7 @@ public:
 
             
             double conditional_cost = tree.prune();
-            cout<<endl<<i<<"\tpruned cost: "<<conditional_cost
-                <<"uncond cost: "<<CGAL::to_double(tree.get_root()->leaf_cost)<<endl;
+            cout<<i<<"\tcompression ratio: "<<conditional_cost/uncond_cost<<endl;
 
 //             stringstream fname;
 //             fname << "tree" << i << ".xml";
