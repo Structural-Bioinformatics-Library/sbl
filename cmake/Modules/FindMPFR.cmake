@@ -11,6 +11,7 @@ endif()
 if (MPFR_in_cache)
 
   set(MPFR_FOUND TRUE)
+  get_filename_component(MPFR_LIBRARIES_DIR ${MPFR_LIBRARIES} PATH CACHE )
 
 else()
 

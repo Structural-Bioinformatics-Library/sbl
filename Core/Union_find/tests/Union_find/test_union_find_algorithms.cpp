@@ -1,7 +1,8 @@
+#include <SBL/CADS/Union_find.hpp>
+#include <algorithm>
 #include <iostream>
 #include <fstream>
 #include <cstdlib>
-#include <SBL/CADS/Union_find.hpp>
 
 typedef SBL::CADS::T_Union_find_contains<unsigned> Union_find;
 typedef Union_find::Vertex                         Vertex;

@@ -1,6 +1,7 @@
+#include <SBL/CADS/Union_find.hpp>
+#include <algorithm>
 #include <iostream>
 #include <cstdlib>
-#include <SBL/CADS/Union_find.hpp>
 
 typedef SBL::CADS::Union_find_default Union_find;
 

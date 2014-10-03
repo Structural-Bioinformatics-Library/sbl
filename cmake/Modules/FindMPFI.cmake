@@ -8,9 +8,11 @@ if(NOT MPFI_LIBRARIES)
 endif()
 
 # Is it already configured?
+
 if (MPFI_in_cache)
 
   set(MPFI_FOUND TRUE)
+  get_filename_component(MPFI_LIBRARIES_DIR ${MPFI_LIBRARIES} PATH CACHE )
 
 else()
 

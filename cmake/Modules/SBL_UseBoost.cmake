@@ -8,7 +8,7 @@ if(Boost_FOUND)
     set(Boost_USE_STATIC_LIBS ON)
   endif()
   
-  message(STATUS "Boost library found: ${Boost_INCLUDE_DIR}")
+  message(STATUS "Boost library found: ${Boost_LIBRARIES_DIR}")
   include_directories(${Boost_INCLUDE_DIR})
   link_directories(${Boost_LIBRARY_DIRS})
   if(SBL_COMMON_LIBS)

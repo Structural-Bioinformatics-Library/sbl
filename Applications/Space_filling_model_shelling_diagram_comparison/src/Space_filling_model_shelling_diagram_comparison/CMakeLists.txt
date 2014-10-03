@@ -2,7 +2,7 @@ project(Space_filling_model_shelling_diagram_comparison)
 
 cmake_minimum_required(VERSION 2.6)
 
-set(SBL_USE_LIBS CGAL Boost)
+set(SBL_USE_LIBS ESBTL CGAL MPFR GMP Boost)
 find_package(SBL)
 
 if (SBL_FOUND)

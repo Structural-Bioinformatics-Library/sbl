@@ -2,6 +2,7 @@
 #include <SBL/CADS/Union_find.hpp>
 #include <iostream>
 #include <fstream>
+#include <algorithm>
 
 
 //No data attached to a UF vertex
