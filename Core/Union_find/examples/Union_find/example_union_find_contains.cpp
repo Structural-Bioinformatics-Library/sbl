@@ -40,7 +40,7 @@ int main(int argc, char *argv[])
   for(unsigned i = 0; i < proteins.size(); i++)
     UF.make_set(proteins[i]);
 
-  //Link the the first and the last vertices.
+  //Link the first and the last vertices.
   UF.union_sets(UF[0], UF[proteins.size() - 1]);
   std::cout << "Number of protein complexes after first unions: " 
 	    << UF.get_number_of_independent_sets() << std::endl;
