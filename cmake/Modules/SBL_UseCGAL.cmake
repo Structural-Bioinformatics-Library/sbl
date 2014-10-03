@@ -1,6 +1,3 @@
-include(${SBL_CMAKE_DIR}/SBL_UseMPFI.cmake)
-include(${SBL_CMAKE_DIR}/SBL_UseMPFR.cmake)
-
 message(STATUS "Looking for CGAL library...")
 
 find_package(CGAL COMPONENTS Core REQUIRED)

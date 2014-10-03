@@ -14,8 +14,4 @@ if(SBL_USE_LIBS)
   endforeach()
 endif()
 
-#Mandatory after
-include(${SBL_CMAKE_DIR}/SBL_UseESBTL.cmake)
-include(${SBL_CMAKE_DIR}/SBL_UseBoost.cmake)
-
 set(SBL_COMMON_LIBS ${SBL_COMMON_LIBS} gmp)
