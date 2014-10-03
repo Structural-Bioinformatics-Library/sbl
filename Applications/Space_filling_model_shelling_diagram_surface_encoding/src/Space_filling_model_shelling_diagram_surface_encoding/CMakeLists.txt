@@ -2,7 +2,7 @@ project(Space_filling_model_shelling_diagram_surface_encoding)
 
 cmake_minimum_required(VERSION 2.6)
 
-set(SBL_USE_LIBS CGAL)
+set(SBL_USE_LIBS ESBTL CGAL MPFI MPFR Boost)
 find_package(SBL)
 
 if (SBL_FOUND)
