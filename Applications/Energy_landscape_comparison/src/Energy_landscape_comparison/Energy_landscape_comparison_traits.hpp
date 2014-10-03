@@ -5,8 +5,8 @@
 #include "Transition_graph_loader.hpp"
 #include "Earth_mover_distance_vertex_info.hpp"
 
-#include <SBL/CSB/Transition_graph_traits_with_vertex_transitions.hpp>
-#include <SBL/CSB/Transition_graph_traits_with_edge_transitions.hpp>
+#include <SBL/CSB/Transition_graph_traits_standard.hpp>
+#include <SBL/CSB/Transition_graph_traits_compressed.hpp>
 #include <SBL/IO/Transition_graph_serialize.hpp>
 
 
@@ -41,7 +41,7 @@ struct Energy_landscape_comparison_traits
     }
   };
 
-  typedef SBL::CSB::T_Transition_graph_traits_with_edge_transitions
+  typedef SBL::CSB::T_Transition_graph_traits_compressed
   <EL_sample_rep, double, boost::vecS, boost::vecS>                     Transition_graph_traits;
 
   typedef typename Transition_graph_traits::Graph                       EMD_graph;

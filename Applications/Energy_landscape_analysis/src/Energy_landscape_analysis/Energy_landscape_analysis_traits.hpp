@@ -5,8 +5,8 @@
 #include <SBL/Models/Points_d_file_loader.hpp>
 #include "Transition_graph_loader.hpp"
 
-#include <SBL/CSB/Transition_graph_traits_with_vertex_transitions.hpp>
-#include <SBL/CSB/Transition_graph_traits_with_edge_transitions.hpp>
+#include <SBL/CSB/Transition_graph_traits_standard.hpp>
+#include <SBL/CSB/Transition_graph_traits_compressed.hpp>
 #include <SBL/CSB/Least_RMSD_cartesian.hpp>
 #include <SBL/CADS/Elevated_graph_traits.hpp>
 #include <SBL/GT/Morse_theory_based_watershed_transform.hpp>
@@ -34,12 +34,12 @@ struct Energy_landscape_analysis_traits
 
   typedef SBL::CSB::T_Least_RMSD_cartesian<EL_sample>                    Distance;
 
-  //  typedef SBL::CSB::T_Transition_graph_traits_with_vertex_transitions
+  //  typedef SBL::CSB::T_Transition_graph_traits_standard
   //<EL_sample_rep, double, boost::vecS, boost::vecS>                      Transition_graph_traits;
-  typedef SBL::CSB::T_Transition_graph_traits_with_edge_transitions
+  typedef SBL::CSB::T_Transition_graph_traits_compressed
   <EL_sample_rep, double, boost::vecS, boost::vecS>                      Transition_graph_traits;
-  typedef SBL::CSB::T_Transition_graph_traits_with_vertex_transitions
-  <EL_sample_rep, double, boost::vecS, boost::vecS>                      Transition_graph_traits_vertex;
+  typedef SBL::CSB::T_Transition_graph_traits_standard
+  <EL_sample_rep, double, boost::vecS, boost::vecS>                      Transition_graph_traits_standard;
 
   typedef typename Transition_graph_traits::Graph                        Transition_graph;
 
@@ -49,7 +49,7 @@ struct Energy_landscape_analysis_traits
 
     typedef EL_sample::Kernel                                                    K;
 
-    typedef Transition_graph_traits_vertex::Graph                                       Graph;
+    typedef Transition_graph_traits_standard::Graph                                       Graph;
 
     struct Get_energy
     {
@@ -141,10 +141,10 @@ public:
 
   Transition_graph_loader* m_loader;
   const std::vector<char>& m_modes;
-  Energy_landscape_analysis_traits::Transition_graph_traits_vertex::Graph m_G;
+  Energy_landscape_analysis_traits::Transition_graph_traits_standard::Graph m_G;
 
   SBL::CSB::T_Transition_graph_converter<Energy_landscape_analysis_traits::Transition_graph_traits,
-					 Energy_landscape_analysis_traits::Transition_graph_traits_vertex> m_converter;
+					 Energy_landscape_analysis_traits::Transition_graph_traits_standard> m_converter;
 
   //Second define the constructor that will initialize these data
   //structures,
@@ -155,7 +155,7 @@ public:
   }
 
 
-  inline Energy_landscape_analysis_traits::Transition_graph_traits_vertex::Graph&
+  inline Energy_landscape_analysis_traits::Transition_graph_traits_standard::Graph&
   get_graph(void)
   {
     for(unsigned i = 0; i < m_modes.size(); i++)

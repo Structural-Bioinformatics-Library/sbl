@@ -1,5 +1,5 @@
-#ifndef _SBL_CSB_TRANSITION_GRAPH_TRAITS_WITH_EDGE_TRANSITIONS_HPP_
-#define _SBL_CSB_TRANSITION_GRAPH_TRAITS_WITH_EDGE_TRANSITIONS_HPP_
+#ifndef _SBL_CSB_TRANSITION_GRAPH_TRAITS_COMPRESSED_HPP_
+#define _SBL_CSB_TRANSITION_GRAPH_TRAITS_COMPRESSED_HPP_
 
 #ifndef _BOOST_GRAPH_ADJACENCY_LIST_HPP_
 #define _BOOST_GRAPH_ADJACENCY_LIST_HPP_
@@ -14,10 +14,11 @@ namespace SBL
    
     //List of classes
     template <class SampleRep, class SampleWeight, class VertexContainer, class EdgeContainer>
-    class T_Transition_graph_traits_with_edge_transitions;
+    class T_Transition_graph_traits_compressed;
     
+    //! Compressed means that vertices are the minima and edges are the transitions
     template <class SampleRep, class SampleWeight, class VertexContainer = boost::vecS, class EdgeContainer = boost::vecS>
-    class T_Transition_graph_traits_with_edge_transitions
+    class T_Transition_graph_traits_compressed
     {
 
     public:
@@ -30,7 +31,7 @@ namespace SBL
 
       typedef EdgeContainer   Edge_container;
 
-      typedef T_Transition_graph_traits_with_edge_transitions<SampleRep, SampleWeight, VertexContainer, EdgeContainer>            Self;
+      typedef T_Transition_graph_traits_compressed<SampleRep, SampleWeight, VertexContainer, EdgeContainer>            Self;
 
       typedef boost::property<boost::vertex_name_t, std::pair<bool, SampleWeight>,  SampleRep>    Vertex_property;
 
@@ -86,13 +87,13 @@ namespace SBL
 
       static inline std::pair<Incident_transition_states_iterator, Incident_transition_states_iterator> transition_states(Minimum u, Graph& G);
 
-    };//end class T_Transition_graph_traits_with_edge_transitions
+    };//end class T_Transition_graph_traits_compressed
 
     //Implementation
     
     template <class SampleRep, class SampleWeight, class VertexContainer, class EdgeContainer>
-    typename T_Transition_graph_traits_with_edge_transitions<SampleRep, SampleWeight, VertexContainer, EdgeContainer>::Minimum
-    T_Transition_graph_traits_with_edge_transitions<SampleRep, SampleWeight, VertexContainer, EdgeContainer>::
+    typename T_Transition_graph_traits_compressed<SampleRep, SampleWeight, VertexContainer, EdgeContainer>::Minimum
+    T_Transition_graph_traits_compressed<SampleRep, SampleWeight, VertexContainer, EdgeContainer>::
     add_minimum(Graph& G)
     {
       Minimum u = boost::add_vertex(G);
@@ -101,8 +102,8 @@ namespace SBL
     }
     
     template <class SampleRep, class SampleWeight, class VertexContainer, class EdgeContainer>
-    typename T_Transition_graph_traits_with_edge_transitions<SampleRep, SampleWeight, VertexContainer, EdgeContainer>::Minimum
-    T_Transition_graph_traits_with_edge_transitions<SampleRep, SampleWeight, VertexContainer, EdgeContainer>::
+    typename T_Transition_graph_traits_compressed<SampleRep, SampleWeight, VertexContainer, EdgeContainer>::Minimum
+    T_Transition_graph_traits_compressed<SampleRep, SampleWeight, VertexContainer, EdgeContainer>::
     add_minimum(SampleRep& sample, Graph& G)
     {
       Minimum u = boost::add_vertex(G);
@@ -112,8 +113,8 @@ namespace SBL
     }
     
     template <class SampleRep, class SampleWeight, class VertexContainer, class EdgeContainer>
-    std::pair<typename T_Transition_graph_traits_with_edge_transitions<SampleRep, SampleWeight, VertexContainer, EdgeContainer>::Transition_state, bool>
-    T_Transition_graph_traits_with_edge_transitions<SampleRep, SampleWeight, VertexContainer, EdgeContainer>::
+    std::pair<typename T_Transition_graph_traits_compressed<SampleRep, SampleWeight, VertexContainer, EdgeContainer>::Transition_state, bool>
+    T_Transition_graph_traits_compressed<SampleRep, SampleWeight, VertexContainer, EdgeContainer>::
     add_transition_state(Minimum u, Minimum v, Graph& G)
     {
       std::pair<Transition_state, bool> e = boost::add_edge(u, v, G);
@@ -123,8 +124,8 @@ namespace SBL
     }
     
     template <class SampleRep, class SampleWeight, class VertexContainer, class EdgeContainer>
-    std::pair<typename T_Transition_graph_traits_with_edge_transitions<SampleRep, SampleWeight, VertexContainer, EdgeContainer>::Transition_state, bool>
-    T_Transition_graph_traits_with_edge_transitions<SampleRep, SampleWeight, VertexContainer, EdgeContainer>::
+    std::pair<typename T_Transition_graph_traits_compressed<SampleRep, SampleWeight, VertexContainer, EdgeContainer>::Transition_state, bool>
+    T_Transition_graph_traits_compressed<SampleRep, SampleWeight, VertexContainer, EdgeContainer>::
     add_transition_state(Minimum u, Minimum v, SampleRep& sample, Graph& G)
     {
       std::pair<Transition_state, bool> e = boost::add_edge(u, v, G);
@@ -138,7 +139,7 @@ namespace SBL
         
     template <class SampleRep, class SampleWeight, class VertexContainer, class EdgeContainer>
     unsigned
-    T_Transition_graph_traits_with_edge_transitions<SampleRep, SampleWeight, VertexContainer, EdgeContainer>::
+    T_Transition_graph_traits_compressed<SampleRep, SampleWeight, VertexContainer, EdgeContainer>::
     num_minima(Graph& G)
     {
       return boost::num_vertices(G);
@@ -146,7 +147,7 @@ namespace SBL
         
     template <class SampleRep, class SampleWeight, class VertexContainer, class EdgeContainer>
     unsigned
-    T_Transition_graph_traits_with_edge_transitions<SampleRep, SampleWeight, VertexContainer, EdgeContainer>::
+    T_Transition_graph_traits_compressed<SampleRep, SampleWeight, VertexContainer, EdgeContainer>::
     num_transition_states(Graph& G)
     {
       return boost::num_edges(G);
@@ -154,7 +155,7 @@ namespace SBL
         
     template <class SampleRep, class SampleWeight, class VertexContainer, class EdgeContainer>
     void
-    T_Transition_graph_traits_with_edge_transitions<SampleRep, SampleWeight, VertexContainer, EdgeContainer>::
+    T_Transition_graph_traits_compressed<SampleRep, SampleWeight, VertexContainer, EdgeContainer>::
     remove_minimum(Minimum u, Graph& G)
     {
       boost::clear_vertex(u, G);
@@ -163,7 +164,7 @@ namespace SBL
         
     template <class SampleRep, class SampleWeight, class VertexContainer, class EdgeContainer>
     void
-    T_Transition_graph_traits_with_edge_transitions<SampleRep, SampleWeight, VertexContainer, EdgeContainer>::
+    T_Transition_graph_traits_compressed<SampleRep, SampleWeight, VertexContainer, EdgeContainer>::
     remove_transition_state(Transition_state t, Graph& G)
     {
       boost::remove_edge(t, G);
@@ -171,7 +172,7 @@ namespace SBL
 
     template <class SampleRep, class SampleWeight, class VertexContainer, class EdgeContainer>
     bool
-    T_Transition_graph_traits_with_edge_transitions<SampleRep, SampleWeight, VertexContainer, EdgeContainer>::
+    T_Transition_graph_traits_compressed<SampleRep, SampleWeight, VertexContainer, EdgeContainer>::
     has_sample(Graph& G, Minimum u)
     {
       return boost::get(boost::vertex_name, G, u).first;
@@ -179,7 +180,7 @@ namespace SBL
 
     template <class SampleRep, class SampleWeight, class VertexContainer, class EdgeContainer>
     bool
-    T_Transition_graph_traits_with_edge_transitions<SampleRep, SampleWeight, VertexContainer, EdgeContainer>::
+    T_Transition_graph_traits_compressed<SampleRep, SampleWeight, VertexContainer, EdgeContainer>::
     has_sample(Graph& G, Transition_state t)
     {
       return boost::get(boost::edge_name, G, t);
@@ -187,7 +188,7 @@ namespace SBL
 
     template <class SampleRep, class SampleWeight, class VertexContainer, class EdgeContainer>
     SampleRep&
-    T_Transition_graph_traits_with_edge_transitions<SampleRep, SampleWeight, VertexContainer, EdgeContainer>::
+    T_Transition_graph_traits_compressed<SampleRep, SampleWeight, VertexContainer, EdgeContainer>::
     get_sample(Graph& G, Minimum u)
     {
       assert(boost::get(boost::vertex_name, G, u).first);
@@ -196,7 +197,7 @@ namespace SBL
 
     template <class SampleRep, class SampleWeight, class VertexContainer, class EdgeContainer>
     SampleRep&
-    T_Transition_graph_traits_with_edge_transitions<SampleRep, SampleWeight, VertexContainer, EdgeContainer>::
+    T_Transition_graph_traits_compressed<SampleRep, SampleWeight, VertexContainer, EdgeContainer>::
     get_sample(Graph& G, Transition_state t)
     {
       assert(boost::get(boost::edge_name, G, t));
@@ -205,7 +206,7 @@ namespace SBL
         
     template <class SampleRep, class SampleWeight, class VertexContainer, class EdgeContainer>
     const SampleWeight&
-    T_Transition_graph_traits_with_edge_transitions<SampleRep, SampleWeight, VertexContainer, EdgeContainer>::
+    T_Transition_graph_traits_compressed<SampleRep, SampleWeight, VertexContainer, EdgeContainer>::
     get_weight(Graph& G, Minimum u)
     {
       return boost::get(boost::vertex_name, G, u).second;
@@ -213,43 +214,43 @@ namespace SBL
         
     template <class SampleRep, class SampleWeight, class VertexContainer, class EdgeContainer>
     void
-    T_Transition_graph_traits_with_edge_transitions<SampleRep, SampleWeight, VertexContainer, EdgeContainer>::
+    T_Transition_graph_traits_compressed<SampleRep, SampleWeight, VertexContainer, EdgeContainer>::
     set_weight(Graph& G, Minimum u, const SampleWeight& w)
     {
       boost::get(boost::vertex_name, G, u).second = w;
     }
         
     template <class SampleRep, class SampleWeight, class VertexContainer, class EdgeContainer>
-    std::pair<typename T_Transition_graph_traits_with_edge_transitions<SampleRep, SampleWeight, VertexContainer, EdgeContainer>::Minimum, 
-	      typename T_Transition_graph_traits_with_edge_transitions<SampleRep, SampleWeight, VertexContainer, EdgeContainer>::Minimum>
-    T_Transition_graph_traits_with_edge_transitions<SampleRep, SampleWeight, VertexContainer, EdgeContainer>::
+    std::pair<typename T_Transition_graph_traits_compressed<SampleRep, SampleWeight, VertexContainer, EdgeContainer>::Minimum, 
+	      typename T_Transition_graph_traits_compressed<SampleRep, SampleWeight, VertexContainer, EdgeContainer>::Minimum>
+    T_Transition_graph_traits_compressed<SampleRep, SampleWeight, VertexContainer, EdgeContainer>::
     minima(Transition_state t, Graph& G)
     {
       return std::make_pair(boost::source(t, G), boost::target(t, G));
     }
         
     template <class SampleRep, class SampleWeight, class VertexContainer, class EdgeContainer>
-    std::pair<typename T_Transition_graph_traits_with_edge_transitions<SampleRep, SampleWeight, VertexContainer, EdgeContainer>::Minima_iterator, 
-	      typename T_Transition_graph_traits_with_edge_transitions<SampleRep, SampleWeight, VertexContainer, EdgeContainer>::Minima_iterator>
-    T_Transition_graph_traits_with_edge_transitions<SampleRep, SampleWeight, VertexContainer, EdgeContainer>::
+    std::pair<typename T_Transition_graph_traits_compressed<SampleRep, SampleWeight, VertexContainer, EdgeContainer>::Minima_iterator, 
+	      typename T_Transition_graph_traits_compressed<SampleRep, SampleWeight, VertexContainer, EdgeContainer>::Minima_iterator>
+    T_Transition_graph_traits_compressed<SampleRep, SampleWeight, VertexContainer, EdgeContainer>::
     minima(Graph& G)
     {
       return boost::vertices(G);
     }
         
     template <class SampleRep, class SampleWeight, class VertexContainer, class EdgeContainer>
-    std::pair<typename T_Transition_graph_traits_with_edge_transitions<SampleRep, SampleWeight, VertexContainer, EdgeContainer>::Transition_states_iterator, 
-	      typename T_Transition_graph_traits_with_edge_transitions<SampleRep, SampleWeight, VertexContainer, EdgeContainer>::Transition_states_iterator>
-    T_Transition_graph_traits_with_edge_transitions<SampleRep, SampleWeight, VertexContainer, EdgeContainer>::
+    std::pair<typename T_Transition_graph_traits_compressed<SampleRep, SampleWeight, VertexContainer, EdgeContainer>::Transition_states_iterator, 
+	      typename T_Transition_graph_traits_compressed<SampleRep, SampleWeight, VertexContainer, EdgeContainer>::Transition_states_iterator>
+    T_Transition_graph_traits_compressed<SampleRep, SampleWeight, VertexContainer, EdgeContainer>::
     transition_states(Graph& G)
     {
       return boost::edges(G);
     }
         
     template <class SampleRep, class SampleWeight, class VertexContainer, class EdgeContainer>
-    std::pair<typename T_Transition_graph_traits_with_edge_transitions<SampleRep, SampleWeight, VertexContainer, EdgeContainer>::Incident_transition_states_iterator, 
-	      typename T_Transition_graph_traits_with_edge_transitions<SampleRep, SampleWeight, VertexContainer, EdgeContainer>::Incident_transition_states_iterator>
-    T_Transition_graph_traits_with_edge_transitions<SampleRep, SampleWeight, VertexContainer, EdgeContainer>::
+    std::pair<typename T_Transition_graph_traits_compressed<SampleRep, SampleWeight, VertexContainer, EdgeContainer>::Incident_transition_states_iterator, 
+	      typename T_Transition_graph_traits_compressed<SampleRep, SampleWeight, VertexContainer, EdgeContainer>::Incident_transition_states_iterator>
+    T_Transition_graph_traits_compressed<SampleRep, SampleWeight, VertexContainer, EdgeContainer>::
     transition_states(Minimum u, Graph& G)
     {
       return boost::out_edges(u, G);

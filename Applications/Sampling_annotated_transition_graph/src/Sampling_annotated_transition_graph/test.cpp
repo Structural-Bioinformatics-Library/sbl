@@ -1,5 +1,5 @@
-#include <SBL/CSB/Transition_graph_traits_with_edge_transitions.hpp>
-#include <SBL/CSB/Transition_graph_traits_with_vertex_transitions.hpp>
+#include <SBL/CSB/Transition_graph_traits_compressed.hpp>
+#include <SBL/CSB/Transition_graph_traits_standard.hpp>
 #include <CGAL/Cartesian_d.h>
 #include <iostream>
 #include <SBL/Models/Sample_manipulators.hpp>
@@ -9,8 +9,8 @@
 typedef int Sample;
 typedef int  Weight;
 
-typedef SBL::CSB::T_Transition_graph_traits_with_edge_transitions<Sample, Weight> TGT;
-//typedef SBL::CSB::T_Transition_graph_traits_with_vertex_transitions<Sample, Weight> TGT;
+typedef SBL::CSB::T_Transition_graph_traits_compressed<Sample, Weight> TGT;
+//typedef SBL::CSB::T_Transition_graph_traits_standard<Sample, Weight> TGT;
 typedef TGT::Graph                                                                Transition_graph;
 
 typedef CGAL::Cartesian_d<double>::Point_d Sample_rep;

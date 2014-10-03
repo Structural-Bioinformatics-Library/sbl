@@ -30,10 +30,10 @@ typedef Kernel_dD::Squared_distance_d       Squared_distance_dD;
 // Transition graph
 //i===============================================================================
 
-#include <SBL/CSB/Transition_graph_traits_with_edge_transitions.hpp>
+#include <SBL/CSB/Transition_graph_traits_compressed.hpp>
 #include <SBL/IO/Transition_graph_serialize.hpp>
 
-typedef SBL::CSB::T_Transition_graph_traits_with_edge_transitions<Point_dD, double> Transition_graph_traits;
+typedef SBL::CSB::T_Transition_graph_traits_compressed<Point_dD, double> Transition_graph_traits;
 
 typedef typename  Transition_graph_traits::Graph Graph;
 

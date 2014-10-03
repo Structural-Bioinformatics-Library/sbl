@@ -80,8 +80,8 @@ typedef boost::graph_traits < Graph_type >::vertex_descriptor  Graph_vertex;
 typedef boost::graph_traits < Graph_type >::adjacency_iterator Graph_adjacent_vertices_iterator;
 */
 
-#include <SBL/CSB/Transition_graph_traits_with_edge_transitions.hpp>
-typedef SBL::CSB::T_Transition_graph_traits_with_edge_transitions<Point_2d, double> Transition_graph_wrapper;
+#include <SBL/CSB/Transition_graph_traits_compressed.hpp>
+typedef SBL::CSB::T_Transition_graph_traits_compressed<Point_2d, double> Transition_graph_wrapper;
 typedef Transition_graph_wrapper::Graph   Transition_graph;
 
 typedef boost::graph_traits < Transition_graph >::vertex_iterator    Transition_graph_vertex_iterator;
