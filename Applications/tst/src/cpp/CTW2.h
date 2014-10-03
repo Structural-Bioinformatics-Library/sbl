@@ -293,11 +293,11 @@ public:
             cout<<endl<<i<<"\tpruned cost: "<<conditional_cost
                 <<"uncond cost: "<<CGAL::to_double(tree.get_root()->leaf_cost)<<endl;
 
-            stringstream fname;
-            fname << "tree" << i << ".xml";
-            ofstream ofs(fname.str().c_str());
-            boost::archive::xml_oarchive xml(ofs);
-            xml << boost::serialization::make_nvp("TREE",tree);
+//             stringstream fname;
+//             fname << "tree" << i << ".xml";
+//             ofstream ofs(fname.str().c_str());
+//             boost::archive::xml_oarchive xml(ofs);
+//             xml << boost::serialization::make_nvp("TREE",tree);
                 
             if(makeGraph) {
                 //just go to the leaves and consider all pairs there, addProb(1)
