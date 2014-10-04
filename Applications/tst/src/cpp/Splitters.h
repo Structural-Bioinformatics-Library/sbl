@@ -166,7 +166,7 @@ public:
     ///REMARK: points p going to the left must yield Cut_geom.oriented_side(p) in {-1,0}
   ///REMARK: points p going to the right must yield Cut_geom.oriented_side(p)=1
   //SIMPLE BUT BALANCED VERSION 
-  Cut_geom operator()(PointcloudSlice& all, PointcloudSlice& left, PointcloudSlice& right)
+  Cut_geom operator_parenthesis_very_small_jitter(PointcloudSlice& all, PointcloudSlice& left, PointcloudSlice& right)
   {
     CGAL_precondition(all.size() > 1);//otherwise nothing to split
     CGAL_precondition(bound_normal != NULL);
@@ -187,16 +187,17 @@ public:
     //when the number of elements is even, we can just take as pivot the element located at n/2=floor((n+1)/2)
     //when the number of elements is odd, we can just take as pivot the element located at (n+1)/2=floor((n+1)/2)
     typename PointcloudSlice::index_type pivot_rel_pos=(all.size()+1)/2-1;
-    if(all.size()%2){
-      if((*bound_unif01)()<0.33)
-        pivot_rel_pos--;
-      else if((*bound_unif01)()<0.66)
-        pivot_rel_pos++;
-    }else{
-      if((*bound_unif01)()<0.5)
-        pivot_rel_pos--;
+    if(all.size()>2){
+      if(all.size()%2){//odd  e.g.1,2,3 2 options :  {1,2}{3} (given by pivot_rel_pos) or {1}{2,3} 
+        if((*bound_unif01)()<0.5)
+          pivot_rel_pos--;
+      }else{//even three options e.g. 1,2,3,4 {1,2}{3,4}(given by pivot_rel_pos), {1}{2,3,4} or {1,2,3}{4}
+        if((*bound_unif01)()<0.33)
+          pivot_rel_pos--;
+        else if((*bound_unif01)()<0.66)
+          pivot_rel_pos++;
+      }
     }
-    
     std::nth_element<iterator>(all.begin(), all.begin()+pivot_rel_pos, all.end(), comp );
 
 
@@ -211,7 +212,7 @@ public:
   ///REMARK: points p going to the left must yield Cut_geom.oriented_side(p) in {-1,0}
   ///REMARK: points p going to the right must yield Cut_geom.oriented_side(p)=1
   //SIMPLE VERSION
-  Cut_geom operator_parenthesis2(PointcloudSlice& all, PointcloudSlice& left, PointcloudSlice& right)
+  Cut_geom operator()(PointcloudSlice& all, PointcloudSlice& left, PointcloudSlice& right)
   {
     CGAL_precondition(all.size() > 1);//otherwise nothing to split
     CGAL_precondition(bound_normal != NULL);
@@ -224,6 +225,7 @@ public:
 
     typedef T_lessTup<tuple,1> Comp; 
     Comp comp;
+    
     
     boost::random::uniform_int_distribution<index_type> int_distribution(0, all.size()-2);
 
