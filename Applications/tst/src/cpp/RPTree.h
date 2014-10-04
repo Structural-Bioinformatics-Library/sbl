@@ -1441,6 +1441,11 @@ void T_RPTree<TreeTraits>::_recursive_split(Tree_node* node)
 //#define NORMAL_RP 1
 //#ifdef NORMAL_RP 
   //// slices for the left and right subtrees
+  
+#ifndef NDEBUG
+  cout<< "L"<< endl;
+#endif
+  
   Point_cloud_slice 
     *pc_left = new Point_cloud_slice(node->get_whole_pc()), 
     *pc_right = new Point_cloud_slice(node->get_whole_pc());

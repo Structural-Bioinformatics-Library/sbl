@@ -145,13 +145,13 @@ public:
     bound_unif01=new boost::variate_generator<RNGType &,boost::uniform_real<FT> > (rng,ureal01);
 
     
-    boost::normal_distribution<FT> norm_dist(0,sqrt(1.0/(FT)dim));
+    boost::normal_distribution<FT> norm_dist(0.,1.);
     bound_normal=new boost::variate_generator<RNGType &,boost::normal_distribution<FT> >(rng,norm_dist);
 
     
   }
 
-  Vector_d random_dir( ){
+  Vector_d random_dir( ){ //unit vector (as in dasgupta's paper which is != kpotufe's paper)
     CGAL_precondition(bound_normal != NULL);
 
     std::vector<FT> coords;
@@ -159,7 +159,9 @@ public:
     coords.resize(dim);
     for(unsigned i=0;i<dim;i++)
       coords[i]=(*bound_normal)();
-    return Point_d(coords.size(),coords.begin(), coords.end() )-CGAL::ORIGIN;
+    
+    Vector_d dir = Point_d(coords.size(),coords.begin(), coords.end() ) -CGAL::ORIGIN;
+    return dir/CGAL::sqrt(dir.squared_length());
   }
 
 
@@ -212,10 +214,9 @@ public:
   ///REMARK: points p going to the left must yield Cut_geom.oriented_side(p) in {-1,0}
   ///REMARK: points p going to the right must yield Cut_geom.oriented_side(p)=1
   //SIMPLE VERSION
-  Cut_geom operator()(PointcloudSlice& all, PointcloudSlice& left, PointcloudSlice& right)
+  Cut_geom operator_parenthesis_ujitter(PointcloudSlice& all, PointcloudSlice& left, PointcloudSlice& right)
   {
     CGAL_precondition(all.size() > 1);//otherwise nothing to split
-    CGAL_precondition(bound_normal != NULL);
 
     Vector_d proj_vec = random_dir();
 
@@ -244,19 +245,23 @@ public:
   ///REMARK: points p going to the left must yield Cut_geom.oriented_side(p) in {-1,0}
   ///REMARK: points p going to the right must yield Cut_geom.oriented_side(p)=1
   //CONTAINS DASGUPTA'S VERSION AND ALSO ONE BASED ON THE PROJECTED VALUES
-  Cut_geom operator_parenthesis(PointcloudSlice& all, PointcloudSlice& left, PointcloudSlice& right)
+  Cut_geom operator()(PointcloudSlice& all, PointcloudSlice& left, PointcloudSlice& right)
   {
     CGAL_precondition(all.size() > 1);//otherwise nothing to split
     CGAL_precondition(bound_unif != NULL);
+
+#define DASGUPTA
+
+#ifdef PROJVERSION    
     CGAL_precondition(bound_unif01 != NULL);
-    CGAL_precondition(bound_normal != NULL);
+
+#endif       
 
     if(all.all_equal() ){//refuse to split
       left.set_bounds_of_slice(all.get_bound_beg(),all.get_bound_beg()-1);
       right.set_bounds_of_slice(all.get_bound_beg(),all.get_bound_beg()-1);
       return Hyperplane_d();
     }
-      
 
     
     
@@ -268,6 +273,10 @@ public:
     //projection value is in position 1 of the tuple
     proj_vec=random_dir();
     
+#ifndef NDEBUG
+    cout<<proj_vec<< "SQ_l:"<< proj_vec.squared_length()<<endl;
+#endif    
+    
     for(iterator ii=all.begin();ii!=all.end();ii++)
       ii->template get<1>() = (ii->template get<0>() - CGAL::ORIGIN)*proj_vec;
 
@@ -276,7 +285,7 @@ public:
   
     
 //// DASGUPTA'S PROCEDURE TO COMPUTE THE MEDIAN AND JITTER
-#if 0      
+#ifdef DASGUPTA      
     //pick any x
     point_d_iterator x = all.get_begin_point_d();
     //find the distance to the farthest point from it
@@ -318,14 +327,16 @@ public:
 #endif    
 
     
-
+#if 0
     ///INSTEAD OF DASGUPTA'S PROCEDURE WE USE THE FOLLOWING
     std::pair< iterator, iterator > minmax=boost::minmax_element(all.begin(),all.end(),comp);
   
     FT split_at=(*bound_unif01)() * (minmax.second->template get<1>() - minmax.first->template get<1>())
                 + minmax.first->template get<1>();
 
+#endif    
 
+                
     //sorting is needed 
     std::sort(all.begin(),all.end(),comp);
 
@@ -341,9 +352,9 @@ public:
       //let's do it again: do-while
       if((after_t_iter==all.end())||(after_t_iter==all.begin())){
 #ifndef NDEBUG
-        for(iterator i=all.begin();i!=all.end();i++){
-          cout<<i->template get<0>()<<" proj: "<<i->template get<1>()<<endl;
-        }
+//        for(iterator i=all.begin();i!=all.end();i++){
+//          cout<<i->template get<0>()<<" proj: "<<i->template get<1>()<<endl;
+//        }
 #endif
           
         cout<<".";
