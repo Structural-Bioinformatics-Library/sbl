@@ -20,7 +20,7 @@ private:
 
   typedef Transition_graph_traits::Minimum                                 Transition_graph_minimum;
 
-  typedef Energy_landscape_analysis_traits::Transition_graph_traits_vertex Tomato_transition_graph_traits;
+  typedef Energy_landscape_analysis_traits::Transition_graph_traits_standard Tomato_transition_graph_traits;
 
   typedef Tomato_transition_graph_traits::Graph                            Tomato_transition_graph;
 
