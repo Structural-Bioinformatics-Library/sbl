@@ -18,6 +18,8 @@
 
 */
 
+#define BOOST_ARCHIVE_SOURCE 
+
 #ifndef _STL_FSTREAM_
 #define _STL_FSTREAM_
 #include <fstream>

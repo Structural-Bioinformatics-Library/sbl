@@ -6,9 +6,11 @@ if(Boost_FOUND)
 
   if(BUILD_STATIC_SBL)
     set(Boost_USE_STATIC_LIBS ON)
+  else()
+    add_definitions(-DBOOST_ALL_DYN_LINK)
   endif()
   
-  message(STATUS "Boost library found: ${Boost_LIBRARIES_DIR}")
+  message(STATUS "Boost library found: ${Boost_LIBRARY_DIRS}")
   include_directories(${Boost_INCLUDE_DIR})
   link_directories(${Boost_LIBRARY_DIRS})
   if(SBL_COMMON_LIBS)

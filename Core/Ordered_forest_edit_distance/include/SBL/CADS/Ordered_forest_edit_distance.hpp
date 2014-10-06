@@ -465,6 +465,7 @@ namespace SBL
 	default           : assert(false);
 	}
 
+      return out;
     }  
 
     template<class Forest, class GetCost, class IsLowerSiblingVertex>

@@ -13,5 +13,3 @@ if(SBL_USE_LIBS)
     endif()
   endforeach()
 endif()
-
-set(SBL_COMMON_LIBS ${SBL_COMMON_LIBS} gmp)
