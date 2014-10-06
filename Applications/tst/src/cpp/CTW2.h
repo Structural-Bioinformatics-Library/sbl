@@ -285,11 +285,10 @@ public:
         double uncond_cost=uncondCodelength<typename Point_Cloud::CountVec,double, WP>(pc.getCounts(),pc.get_P0Dist());
 
         cout<<"delta(if >0 :kpotufe's tree): "<<delta<<endl;
-#ifdef STD_KPO
       cout<<"if >0 :standard kpotufe"<<endl;
-#else
-      cout<<"if >0 :kpotufe with noisy splits everytime"<<endl;
-#endif
+//#else
+//      cout<<"if >0 :kpotufe with noisy splits everytime"<<endl;
+//#endif
         
       
         for(int i=0; i<iter_max; i++) {

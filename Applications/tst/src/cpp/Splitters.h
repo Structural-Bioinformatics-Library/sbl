@@ -214,7 +214,9 @@ public:
   ///REMARK: points p going to the left must yield Cut_geom.oriented_side(p) in {-1,0}
   ///REMARK: points p going to the right must yield Cut_geom.oriented_side(p)=1
   //SIMPLE VERSION
-  Cut_geom operator_parenthesis_ujitter(PointcloudSlice& all, PointcloudSlice& left, PointcloudSlice& right)
+  Cut_geom operator()(PointcloudSlice& all, PointcloudSlice& left, PointcloudSlice& right,
+    int level
+  )
   {
     CGAL_precondition(all.size() > 1);//otherwise nothing to split
 
@@ -227,10 +229,14 @@ public:
     typedef T_lessTup<tuple,1> Comp; 
     Comp comp;
     
-    
-    boost::random::uniform_int_distribution<index_type> int_distribution(0, all.size()-2);
+    index_type pivot_rel_pos;
+    if(!level){//level 0=root : shift everything
+      boost::random::uniform_int_distribution<index_type> int_distribution(0, all.size()-2);
+      pivot_rel_pos = int_distribution(rng);
+    }else //simply the median
+      pivot_rel_pos=(all.size()+1)/2-1;
 
-    index_type pivot_rel_pos = int_distribution(rng);
+    
     
     //perform the quicksort-like step
     std::nth_element<iterator>(all.begin(), all.begin()+pivot_rel_pos, all.end(), comp );
@@ -245,7 +251,7 @@ public:
   ///REMARK: points p going to the left must yield Cut_geom.oriented_side(p) in {-1,0}
   ///REMARK: points p going to the right must yield Cut_geom.oriented_side(p)=1
   //CONTAINS DASGUPTA'S VERSION AND ALSO ONE BASED ON THE PROJECTED VALUES
-  Cut_geom operator()(PointcloudSlice& all, PointcloudSlice& left, PointcloudSlice& right)
+  Cut_geom operator_dasguptajitter(PointcloudSlice& all, PointcloudSlice& left, PointcloudSlice& right)
   {
     CGAL_precondition(all.size() > 1);//otherwise nothing to split
     CGAL_precondition(bound_unif != NULL);
@@ -543,7 +549,8 @@ public:
   ///REMARK: points p going to the left must yield Cut_geom.oriented_side(p) in {-1,0}
   ///REMARK: points p going to the right must yield Cut_geom.oriented_side(p)=1
   //  Cut_geom operator()(PointcloudSlice& all, PointcloudSlice& left, PointcloudSlice& right, bool forceDistanceSplit=false, bool forceProjectionSplit=false)
-  Cut_geom operator()(PointcloudSlice& all, PointcloudSlice& left, PointcloudSlice& right)
+  Cut_geom operator()(PointcloudSlice& all, PointcloudSlice& left, PointcloudSlice& right,
+    int level)
   {
     CGAL_precondition(all.size() > 1);//otherwise nothing to split
     CGAL_precondition(random_unit_vec_gen != NULL);

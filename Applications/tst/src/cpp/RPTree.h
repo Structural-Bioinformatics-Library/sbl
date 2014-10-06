@@ -1421,6 +1421,7 @@ recursive_split(Point_cloud& pc)
   
   Point_cloud_slice *root_slice = new Point_cloud_slice(pc);
   root = new Tree_node(root_slice);
+  root->level = 0; 
   if(root_slice->size()>=bsize)
     _recursive_split(root);
 }
@@ -1449,7 +1450,7 @@ void T_RPTree<TreeTraits>::_recursive_split(Tree_node* node)
   Point_cloud_slice 
     *pc_left = new Point_cloud_slice(node->get_whole_pc()), 
     *pc_right = new Point_cloud_slice(node->get_whole_pc());
-  node->cut_geom=new Cut_geometry(splitter_f(*(node->slice), *pc_left, *pc_right));
+  node->cut_geom=new Cut_geometry(splitter_f(*(node->slice), *pc_left, *pc_right,node->level));
   
   if((pc_left->size()==0)||(pc_right->size()==0)){ //=the splitter didn't do the job 
     //cout<<"NO SPLIT"<<endl;
@@ -1555,6 +1556,8 @@ void T_RPTree<TreeTraits>::_recursive_split(Tree_node* node)
   Tree_node *left_node  = new Tree_node(pc_left);  node->left = left_node;
   Tree_node *right_node = new Tree_node(pc_right); node->right = right_node;
   
+  left_node->level=node->level+1;
+  right_node->level=node->level+1;
   
   // and possibly recurse if we have enough points
 //  if (pc_left->get_red_slice_size() > bsize && pc_left->get_blue_slice_size() > bsize)
@@ -1814,14 +1817,10 @@ int T_RPTree<TreeTraits>::basicRPtree(Tree_node* nodeptr, FT target_diam){
 
       FT t;
 
-#ifdef STD_KPO
       if(i % 2)
-#endif
 	t=median_0 + jitter;
-#ifdef STD_KPO
       else
 	t=median_f((*it)->slice->begin(),(*it)->slice->end());
-#endif
 
 
       //let's put it in a tuple to be able to use lesstTuple
