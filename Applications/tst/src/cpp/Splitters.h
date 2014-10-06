@@ -357,8 +357,12 @@ public:
 //        }
 #endif
           
+#ifndef NDEBUG
         cout<<".";
         cout.flush();
+#endif
+
+        
       }
     }while((after_t_iter==all.end())||(after_t_iter==all.begin()));
           

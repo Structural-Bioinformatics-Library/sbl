@@ -708,6 +708,13 @@ void Application_manager_blind::twopass_application(){
 
 
   SplitType::init_random_vec_gen(pc.get_dim(),rand_seed); 
+  if(delta>0){
+    RPTree::init_random_and_dim(pc.get_dim(), rand_seed);
+
+    cout<<"Allowed error for diameter estimation:"<<allowed_error_diam<<endl;
+    RPTree::set_allowed_error_diam(allowed_error_diam);
+   }
+
 #endif
 
 
@@ -719,8 +726,6 @@ void Application_manager_blind::twopass_application(){
     fname1 = boost::filesystem::path(if_name1).filename().string();
   }
 
-  delta=0;
-  
   stringstream ss;//create a stringstream for the base name
   ss<< fname0+"_"+fname1+ "_J" 
     << iter_max << "_delta"<< delta ;

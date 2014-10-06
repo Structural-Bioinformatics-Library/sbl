@@ -1814,11 +1814,14 @@ int T_RPTree<TreeTraits>::basicRPtree(Tree_node* nodeptr, FT target_diam){
 
       FT t;
 
+#ifdef STD_KPO
       if(i % 2)
-
+#endif
 	t=median_0 + jitter;
+#ifdef STD_KPO
       else
 	t=median_f((*it)->slice->begin(),(*it)->slice->end());
+#endif
 
 
       //let's put it in a tuple to be able to use lesstTuple
