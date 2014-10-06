@@ -50,7 +50,7 @@ namespace SBL
 
       inline void statistics(std::ostream& out);
 
-      inline void report(const std::string& prefix)const;
+      inline void report(const std::string& prefix);
 
     private:
 
@@ -76,7 +76,7 @@ namespace SBL
 	m_num_edges(0)
     {
       Base::get_options()->add_options()
-	("discard-loops", boost::program_options::value<bool>(&this->m_discard_loops), "Discard all the transition states incident to only one minimum.");
+	("discard-loops", boost::program_options::value<bool>(&this->m_discard_loops)->default_value(false)->implicit_value(true), "Discard all the transition states incident to only one minimum.");
     }
     
     template<class ModuleInput, class ModuleTraits>
@@ -122,7 +122,7 @@ namespace SBL
     template<class ModuleInput, class ModuleTraits>
     void
     T_Transition_graph_builder_from_DB_of_critical_points_module<ModuleInput, ModuleTraits>::
-    report(const std::string& prefix)const
+    report(const std::string& prefix)
     {
       std::ofstream out((prefix + "_tg.xml").c_str());
       boost::archive::xml_oarchive* archive = new boost::archive::xml_oarchive(out);
@@ -179,13 +179,13 @@ namespace SBL
       for(unsigned i = 0; i < edges.size(); i++)
 	if(!this->m_discard_loops || edges[i].first != edges[i].second)
 	  {
-	    if(begin != end)
+	    if(begin == end)
 	      {
 		SBL::Models::default_sample(this->m_graph[Transition_graph_traits::add_transition_state(edges[i].first, edges[i].second, this->m_graph).first]);
 	      }
 	    else
 	      {
-	      EL_sample_rep sample = *begin;
+		EL_sample_rep sample = *begin;
 		Transition_graph_traits::add_transition_state(edges[i].first, edges[i].second, sample, this->m_graph);
 		begin++;
 	      }
