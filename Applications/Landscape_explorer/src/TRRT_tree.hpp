@@ -62,7 +62,7 @@ public:
    
  };
 
-template <class RRTGraphTraits, class HeightEvaluator, class Quencher>
+template <class RRTGraphTraits, class HeightEvaluator>
 class T_TRRT_tree{
 
   // Types used in the sequel
