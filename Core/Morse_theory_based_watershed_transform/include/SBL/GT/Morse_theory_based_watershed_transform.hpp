@@ -23,6 +23,8 @@
 
 #include <SBL/CADS/Disconnectivity_forest_with_persistence_traits.hpp>
 
+#include <boost/progress.hpp>
+
 namespace SBL
 { 
 
@@ -770,8 +772,12 @@ namespace SBL
     T_Morse_theory_based_watershed_transform_for_minima<ElevatedGraphTraits>::
     build_basins(InputIterator begin, InputIterator end)
     {
+      boost::progress_display progress(std::distance(begin, end)); 
       for(InputIterator it = begin; it != end; it++)
-	this->build_basin(*it);
+	{
+	  this->build_basin(*it);
+	  ++progress;
+	}
     }
 
     template <class ElevatedGraphTraits>
