@@ -118,7 +118,7 @@ namespace SBL
 	  not_roots.insert(boost::target(*it, forest));
 
 	for(typename boost::graph_traits<Forest>::vertex_iterator it = boost::vertices(forest).first; it != boost::vertices(forest).second; it++)
-	  if(not_roots.find(*it) == not_roots.end() && boost::out_degree(*it, forest) > 0)
+	  if(not_roots.find(*it) == not_roots.end())
 	    {
 	      this->layout_x_axis(forest, *it);
 	    
@@ -136,6 +136,35 @@ namespace SBL
 	assert(this->m_coordinates.find(u) != this->m_coordinates.end());
 	return std::make_pair(this->m_x_dilatation*this->m_coordinates.find(u)->second.first + this->m_x_shift,
 			      this->m_y_dilatation*this->m_coordinates.find(u)->second.second + this->m_y_shift);
+      }
+
+
+      //return the bounding box of the subtree rooted at u
+      inline boost::tuple<double, double, double, double> get_bounding_box_of_subtree_rooted_at(Vertex u, const Forest& forest)const
+      {
+	boost::tuple<double, double, double, double> bbox = boost::make_tuple((*this)(u).first, (*this)(u).second, (*this)(u).first, (*this)(u).second);
+	
+	std::stack<Vertex> vertices;
+	vertices.push(u);
+	while(!vertices.empty())
+	  {
+	    Vertex v = vertices.top();
+	    vertices.pop();
+	    
+	    if(bbox.get<0>() > (*this)(v).first)
+	      bbox.get<0>() = (*this)(v).first;
+	    if(bbox.get<2>() < (*this)(v).first)
+	      bbox.get<2>() = (*this)(v).first;
+	    if(bbox.get<1>() > (*this)(v).second)
+	      bbox.get<1>() = (*this)(v).second;
+	    if(bbox.get<3>() > (*this)(v).secondirst)
+	      bbox.get<3>() = (*this)(v).second;
+
+	    for(typename boost::graph_traits<Forest>::out_edge_iterator it = boost::out_edges(v, forest).first; it != boost::out_edges(v, forest).second; it++)
+	      vertices.push(boost::target(*it, forest));
+	  }
+	
+	return bbox;
       }
 
       inline typename Coordinates_map::const_iterator coordinates_begin(void)const
@@ -195,7 +224,7 @@ namespace SBL
 
     private:
 
-      inline unsigned number_of_vertices_in_subtree(const Forest& forest, Vertex root)
+      static inline unsigned number_of_vertices_in_subtree(const Forest& forest, Vertex root)
       {
 	std::list<Vertex> vertices;
 	
@@ -271,7 +300,7 @@ namespace SBL
       template <class OutputIterator>
       inline OutputIterator recursive_layout_x_axis(const Forest& forest, Vertex root, double xmin, double dx_per_min, OutputIterator out)
       {
-	unsigned nminima = this->number_of_vertices_in_subtree(forest, root);
+	unsigned nminima = Self::number_of_vertices_in_subtree(forest, root);
 	assert(this->m_coordinates.find(root) == this->m_coordinates.end());
 	out = std::make_pair(root, std::make_pair(xmin + dx_per_min * nminima / 2, forest[root]));
 
@@ -291,7 +320,7 @@ namespace SBL
 	for(typename std::list<Vertex>::const_iterator it = sorted_subtrees.begin(); it != sorted_subtrees.end(); it++)
 	  {
 	    out = this->recursive_layout_x_axis(forest, *it, x, dx_per_min, out);
-	    unsigned nminima_sub = this->number_of_vertices_in_subtree(forest, *it);
+	    unsigned nminima_sub = Self::number_of_vertices_in_subtree(forest, *it);
 	    total_vertices +=  nminima_sub;
 	    x += dx_per_min * nminima_sub;
 	  }
