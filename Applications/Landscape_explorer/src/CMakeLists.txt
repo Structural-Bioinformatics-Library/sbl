@@ -48,17 +48,12 @@ endif()
   include_directories(/auto/sop-nas2a/u/sop-nas2a/vol/home_abs/croth/projects/proj-soft/sbl/Applications/Landscape_explorer/src/BLN_cfortran)
 
 #IPOPT
-  include_directories($ENV{IPOPT_ROOT}/include)
-  include_directories($ENV{COINHSL_DIR}/include)
-  link_directories($ENV{IPOPT_ROOT}/lib)
-  link_directories($ENV{COINHSL_DIR}/lib)
+ # include_directories($ENV{IPOPT_ROOT}/include)
+ #include_directories($ENV{COINHSL_DIR}/include)
+  #link_directories($ENV{IPOPT_ROOT}/lib)
+  #link_directories($ENV{COINHSL_DIR}/lib)
   link_directories(/usr/local/lib)
 
-if(WITH_STATIC_APPLICATIONS)
-set(LOCALLIBS boost_serialization boost_system boost_filesystem boost_program_options BLN Optimizer ipopt dl coinhsl lapack blas m pthread)
-else()
-set(LOCALLIBS boost_serialization boost_system boost_filesystem boost_program_options BLN Optimizer ipopt dl coinhsl lapack blas m)
-endif()
 
 #  add_executable(test test.cpp)
  # target_link_libraries(test pthread)
@@ -85,7 +80,7 @@ endif()
 #  target_link_libraries(assesment-landscape-explorer-BLN.exe ${LOCALLIBS})
 target_link_libraries(generate-energy-profiles.exe ${LOCALLIBS})
 target_link_libraries(generate-random-points.exe ${LOCALLIBS})
-target_link_libraries(compare-acceptance-tests.exe ${LOCALLIBS})
+target_link_libraries(compare-acceptance-tests.exe ${LOCALLIBS} boost_program_options boost_serialization BLN)
 
 #  target_link_libraries(convert-cartesian-to-internal.exe ${LOCALLIBS})
 
