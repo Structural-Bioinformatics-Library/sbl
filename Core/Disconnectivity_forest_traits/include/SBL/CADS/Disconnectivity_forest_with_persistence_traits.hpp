@@ -368,6 +368,8 @@ namespace SBL
 
 	Union_find         union_find_ccs;
 
+	std::vector<Vertex> anchors_map;
+
 	inline Graph_property_base(void)
 	  : is_initialized_order(false),
 	    is_increasing_order(true),
@@ -516,6 +518,7 @@ namespace SBL
 
       boost::get_property(G, boost::graph_name).union_find_persistences.make_set();
       boost::get_property(G, boost::graph_name).union_find_ccs.make_set();
+      boost::get_property(G, boost::graph_name).anchors_map.push_back(u);
       return u;
     }
     
@@ -579,6 +582,14 @@ namespace SBL
       boost::get_property(G, boost::graph_name).union_find_ccs.union_sets(boost::get_property(G, boost::graph_name).union_find_ccs[w],
 									  boost::get_property(G, boost::graph_name).union_find_ccs[first]);
 
+      typename Union_find::Vertex* w_leader = boost::get_property(G, boost::graph_name).union_find_ccs.find_set(boost::get_property(G, boost::graph_name).union_find_ccs[w]);
+      typename Union_find::Vertex* first_leader = boost::get_property(G, boost::graph_name).union_find_ccs.find_set(boost::get_property(G, boost::graph_name).union_find_ccs[first]);
+      
+      if(boost::get_property(G, boost::graph_name).anchors_map[w_leader->get_union_find_index()] <  boost::get_property(G, boost::graph_name).anchors_map[first_leader->get_union_find_index()])
+	boost::get_property(G, boost::graph_name).anchors_map[first_leader->get_union_find_index()] = boost::get_property(G, boost::graph_name).anchors_map[w_leader->get_union_find_index()];
+      else
+	boost::get_property(G, boost::graph_name).anchors_map[w_leader->get_union_find_index()] = boost::get_property(G, boost::graph_name).anchors_map[first_leader->get_union_find_index()];
+
       it++;
       for(; it != end; it++)
 	{
@@ -591,6 +602,18 @@ namespace SBL
 	  boost::add_edge(w, u, G);
 	  boost::get_property(G, boost::graph_name).union_find_ccs.union_sets(boost::get_property(G, boost::graph_name).union_find_ccs[w],
 									      boost::get_property(G, boost::graph_name).union_find_ccs[u]);
+
+	  typename Union_find::Vertex* w_leader = boost::get_property(G, boost::graph_name).union_find_ccs.find_set(boost::get_property(G, boost::graph_name).union_find_ccs[w]);
+	  typename Union_find::Vertex* u_leader = boost::get_property(G, boost::graph_name).union_find_ccs.find_set(boost::get_property(G, boost::graph_name).union_find_ccs[u]);
+      
+	  if(boost::get_property(G, boost::graph_name).anchors_map[w_leader->get_union_find_index()] <  boost::get_property(G, boost::graph_name).anchors_map[u_leader->get_union_find_index()])
+	    boost::get_property(G, boost::graph_name).anchors_map[u_leader->get_union_find_index()] = boost::get_property(G, boost::graph_name).anchors_map[w_leader->get_union_find_index()];
+	  else
+	    boost::get_property(G, boost::graph_name).anchors_map[w_leader->get_union_find_index()] = boost::get_property(G, boost::graph_name).anchors_map[u_leader->get_union_find_index()];
+
+
+
+	  //Warning: Iteration over the independent set of w 
 	  Leaf l = Self::get_anchor_of_connected_component_dying_at(w, G);
 	  DateType persistence;
 	  if(G[l].date < date)
@@ -604,20 +627,16 @@ namespace SBL
 
 	  if(persistence <= boost::get_property(G, boost::graph_name).persistence_threshold)
 	    {
-	      std::multimap<DateType, Leaf> leaves;
-	      for(Leaves_iterator jt = Self::leaves(G).first; jt != Self::leaves(G).second; jt++)
-		if(Self::is_descendant_of(*jt, w, G))
-		  leaves.insert(std::make_pair(G[*jt].date, *jt));
 	      G[l].is_persistent_leaf = false;
 	      G[w].is_persistent_internal_vertex = false;
-	      boost::get_property(G, boost::graph_name).union_find_persistences.union_sets(boost::get_property(G, boost::graph_name).union_find_persistences[l],
+	      
+	      std::vector<Vertex> children;
+	      Self::incident_vertices(w, G, std::back_inserter(children));
+	      assert(children.size() == 2);
+	      boost::get_property(G, boost::graph_name).union_find_persistences.union_sets(boost::get_property(G, boost::graph_name).union_find_persistences[children.front()],
 											   boost::get_property(G, boost::graph_name).union_find_persistences[w]);
-	      if(boost::get_property(G, boost::graph_name).is_increasing_order)
-		boost::get_property(G, boost::graph_name).union_find_persistences.union_sets(boost::get_property(G, boost::graph_name).union_find_persistences[l],
-											     boost::get_property(G, boost::graph_name).union_find_persistences[leaves.begin()->second]);
-	      else
-		boost::get_property(G, boost::graph_name).union_find_persistences.union_sets(boost::get_property(G, boost::graph_name).union_find_persistences[l],
-											     boost::get_property(G, boost::graph_name).union_find_persistences[leaves.rbegin()->second]);
+	      boost::get_property(G, boost::graph_name).union_find_persistences.union_sets(boost::get_property(G, boost::graph_name).union_find_persistences[children.back()],
+											   boost::get_property(G, boost::graph_name).union_find_persistences[w]);
 	    }
 
 	}
@@ -788,24 +807,26 @@ namespace SBL
     T_Disconnectivity_forest_with_persistence_traits<DateType, DataType>::
     get_anchor_of_connected_component_dying_at(Internal_vertex w, Graph& G)
     {
+      //to skip this, we have to add a vector that map for each vertex its anchor
       typename Union_find::Vertex* uf_w = boost::get_property(G, boost::graph_name).union_find_ccs.find_set( boost::get_property(G, boost::graph_name).union_find_ccs[w]);
-      Leaf anchor = uf_w->get_union_find_index();
+      return  boost::get_property(G, boost::graph_name).anchors_map[uf_w->get_union_find_index()];
+      // Leaf anchor = uf_w->get_union_find_index();
 
-      for(typename Union_find::Independent_set_iterator 
-	    it = boost::get_property(G, boost::graph_name).union_find_ccs.independent_set_begin(uf_w);
-	  it != boost::get_property(G, boost::graph_name).union_find_ccs.independent_set_end(uf_w); it++)
-	if(boost::out_degree((*it)->get_union_find_index(), G) == 0 && G[(*it)->get_union_find_index()].is_available)
-	  {
-	    if(boost::out_degree(anchor, G) != 0)
-	      anchor = (*it)->get_union_find_index();
-	    else
-	      if(G[anchor].date == G[(*it)->get_union_find_index()].date || 
-		 boost::get_property(G, boost::graph_name).is_increasing_order == (G[anchor].date < G[(*it)->get_union_find_index()].date))
-		anchor = (*it)->get_union_find_index();
-	  }
+      // for(typename Union_find::Independent_set_iterator 
+      // 	    it = boost::get_property(G, boost::graph_name).union_find_ccs.independent_set_begin(uf_w);
+      // 	  it != boost::get_property(G, boost::graph_name).union_find_ccs.independent_set_end(uf_w); it++)
+      // 	if(boost::out_degree((*it)->get_union_find_index(), G) == 0 && G[(*it)->get_union_find_index()].is_available)
+      // 	  {
+      // 	    if(boost::out_degree(anchor, G) != 0)
+      // 	      anchor = (*it)->get_union_find_index();
+      // 	    else
+      // 	      if(G[anchor].date == G[(*it)->get_union_find_index()].date || 
+      // 		 boost::get_property(G, boost::graph_name).is_increasing_order == (G[anchor].date < G[(*it)->get_union_find_index()].date))
+      // 		anchor = (*it)->get_union_find_index();
+      // 	  }
 
-      assert(boost::out_degree(anchor, G) == 0);
-      return anchor;
+      // assert(boost::out_degree(anchor, G) == 0);
+      // return anchor;
     }
 
     template <class DateType, class DataType>
