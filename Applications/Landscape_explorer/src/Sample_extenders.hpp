@@ -66,7 +66,7 @@ public:
 
     inline EL_sample get_next_sample_moveset_i(const EL_sample& qnear, const FT& delta){
       assert(qnear->get_point().dimension() == ELSampleConcept::get_sample(this->q_last_gen).get_point().dimension() );
-      double distance = (*m_dist)(ELSampleConcept::get_sample(qnear), ELSampleConcept::get_sample(this->q_last_gen));
+      double distance = (*m_dist)(qnear, this->q_last_gen);
 
       assert(distance > 0);
       typename CGAL::Cartesian_d<double>::Vector_d v = ( ELSampleConcept::get_sample(this->q_last_gen).get_point()- ELSampleConcept::get_sample(qnear).get_point())/ (distance / delta);
