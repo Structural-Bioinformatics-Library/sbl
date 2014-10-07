@@ -59,6 +59,28 @@ typedef SBL::IO::T_Hierarchical_serialization_xml_oarchive<T_EL_sample<Sample_re
 typedef Kernel_d::Squared_distance_d      Squared_distance;
         
 
+// struct Euclidean_distance
+// {
+
+//   typedef Kernel_d             Kernel;
+//   typedef Squared_distance::FT FT;
+//   typedef EL_sample          Point;
+//   typedef FT                   ElementType;
+//   typedef FT                   ResultType;
+//   typedef bool                 is_kdtree_distance;
+
+// private:
+//   Squared_distance m_squared_distance;
+
+  
+// public:
+//   inline FT operator()(const EL_sample& p, const EL_sample& q)const
+//   {
+//      return CGAL::sqrt(this->m_squared_distance(ELSampleConcept::get_sample(p).get_point(), 
+// 						ELSampleConcept::get_sample(q).get_point()));
+//   }
+// };
+
 struct Euclidean_distance
 {
 
@@ -74,13 +96,12 @@ private:
 
   
 public:
-  inline FT operator()(const EL_sample& p, const EL_sample& q)const
+  inline FT operator()(const Point& p, const Point& q)const
   {
-     return CGAL::sqrt(this->m_squared_distance(ELSampleConcept::get_sample(p).get_point(), 
-						ELSampleConcept::get_sample(q).get_point()));
+    return CGAL::sqrt(this->m_squared_distance(ELSampleConcept::get_sample(p).get_point(),
+					       ELSampleConcept::get_sample(q).get_point()));
   }
-};                          
-
+};   
 
 
 
@@ -92,38 +113,43 @@ typedef SBL::CADS::T_ANN_meta<ANN_proximity_tree>                            NNG
 typedef Parameters_loader_for_TRRT<NT>                                Parameters_loader;
 
 typedef T_BLN_energy_evaluator<EL_sample, NT>                                   Height_evaluator;
-typedef T_BLN_quencher<EL_sample, NT>                                             Quencher;
 
 typedef T_BLN_sample_with_energy_generator<EL_sample, NT>                         Sample_generator;
 
 typedef T_Sample_selector_for_RRT<Kernel_d::Point_d, Sample_generator, NNG_query>     Sample_selector;
 
-//typedef T_BLN_sample_extender<EL_sample, Euclidean_distance>                 Sample_extender;
-typedef T_Adaptative_stepsize_sample_extender<EL_sample, Euclidean_distance, Quencher, Height_evaluator> Sample_extender;
+typedef T_BLN_sample_extender<EL_sample, Euclidean_distance>                 Sample_extender;
+//typedef T_Adaptative_stepsize_sample_extender<EL_sample, Euclidean_distance, Quencher, Height_evaluator> Sample_extender;
 
 
 typedef Metropolis_test_with_temperature_tuning<NT>                                          Acceptance_test_1; 
 typedef Metropolis_test_with_temperature_tuning_based_on_energy_range<NT>                    Acceptance_test_2; 
-typedef BH_acceptance_test<NT>                    Acceptance_test_2; 
+typedef BH_Metropolis_test_with_temperature_tuning<NT>                    Acceptance_test_3; 
 
-typedef T_Multitple_acceptance_tests<Acceptance_test_1, Acceptance_test_2, Acceptance_test_3>                   Acceptance_test;
+//typedef T_Multitple_acceptance_tests<Acceptance_test_1, Acceptance_test_2, Acceptance_test_3>                   Acceptance_test;
 
 typedef T_RRTGraphTraits<EL_sample, NT>                                         RRT_representation_graph_traits;
 
-typedef T_TRRT_tree< RRT_representation_graph_traits,Height_evaluator, Quencher>                                                Landscape_rep;   
+typedef T_TRRT_tree< RRT_representation_graph_traits,Height_evaluator>                                                Landscape_rep;   
 
 typedef Stop_criterion_nb_samples         Stop_criterion_1;
 
-typedef T_Stop_criterion_with_check_points_with_quench<Kernel_d::Point_d, EL_sample, Quencher>  Stop_criterion_2;
+//typedef T_Stop_criterion_with_check_points_with_quench<Kernel_d::Point_d, EL_sample, Quencher>  Stop_criterion_2;
 
-typedef T_Multitple_stop_criteria<Stop_criterion_1, Stop_criterion_2> Stop_criterion;
+typedef T_Multitple_stop_criteria<Stop_criterion_1, Stop_criterion_1> Stop_criterion;
 
-typedef T_Landscape_explorer_traits<Parameters_loader, Sample_generator, Sample_selector, Sample_extender, Acceptance_test, Stop_criterion, Landscape_rep, Output_archive> 
-Landscape_explorer_traits;
+typedef T_Landscape_explorer_traits<Parameters_loader, Sample_generator, Sample_selector, Sample_extender, Acceptance_test_1, Stop_criterion, Landscape_rep, Output_archive> 
+Landscape_explorer_traits_1;
 
-typedef T_Landscape_explorer_manager<Landscape_explorer_traits>                             Landscape_explorer_manager1;
-typedef T_Landscape_explorer_manager<Landscape_explorer_traits>                             Landscape_explorer_manager2;
-typedef T_Landscape_explorer_manager<Landscape_explorer_traits>                             Landscape_explorer_manager3;
+typedef T_Landscape_explorer_traits<Parameters_loader, Sample_generator, Sample_selector, Sample_extender, Acceptance_test_2, Stop_criterion, Landscape_rep, Output_archive> 
+Landscape_explorer_traits_2;
+
+typedef T_Landscape_explorer_traits<Parameters_loader, Sample_generator, Sample_selector, Sample_extender, Acceptance_test_3, Stop_criterion, Landscape_rep, Output_archive> 
+Landscape_explorer_traits_3;
+
+typedef T_Landscape_explorer_manager<Landscape_explorer_traits_1>                             Landscape_explorer_manager1;
+typedef T_Landscape_explorer_manager<Landscape_explorer_traits_2>                             Landscape_explorer_manager2;
+typedef T_Landscape_explorer_manager<Landscape_explorer_traits_3>                             Landscape_explorer_manager3;
 
 int main(int argc, char *argv[])
 {
