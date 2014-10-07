@@ -330,10 +330,9 @@ namespace SBL
 
       Display_graph F;
       Disconnectivity_forest_traits::copy(*forest, F, this->m_drawer_threshold);
-
       std::string out_filename = prefix + "_disconnectivity_forest";
       std::ofstream out((out_filename + ".eps").c_str());
-      Embedder embedder(F, this->m_drawer_threshold);
+      Embedder embedder(F);
       Drawer drawer(embedder, out);
       
       for(typename boost::graph_traits<Display_graph>::edge_iterator it = boost::edges(F).first; it != boost::edges(F).second; it++)
