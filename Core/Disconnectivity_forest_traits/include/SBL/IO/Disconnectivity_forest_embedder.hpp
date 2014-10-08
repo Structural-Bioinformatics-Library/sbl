@@ -125,11 +125,17 @@ namespace SBL
 
 	std::set<Vertex> not_roots;
 	for(typename boost::graph_traits<Forest>::edge_iterator it = boost::edges(forest).first; it != boost::edges(forest).second; it++)
-	  not_roots.insert(boost::target(*it, forest));
+	  {
+	    if(boost::in_degree(boost::target(*it, forest), forest) > 1)
+	      std::cout << "not a forest !" << std::endl;
+	    not_roots.insert(boost::target(*it, forest));
+	  }
 
 	for(typename boost::graph_traits<Forest>::vertex_iterator it = boost::vertices(forest).first; it != boost::vertices(forest).second; it++)
 	  if(not_roots.find(*it) == not_roots.end())
 	    {
+	      if(boost::in_degree(*it, forest) != 0)
+		std::cout << "root is not a root !" << std::endl;
 	      this->layout_x_axis(forest, *it);
 	      this->m_xmin += this->m_dx_per_min;
 	    }
