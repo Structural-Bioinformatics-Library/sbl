@@ -312,6 +312,7 @@ namespace SBL
 
       inline void recursive_layout_x_axis(const Forest& forest, Vertex root, double xmin, double dx_per_min)
       {
+	  std::cout << "begin recursive_layout " << std::endl;
 	unsigned nminima = this->number_of_vertices_in_subtree(forest, root);
 	if(root >= this->m_coordinates.size())
 	  std::cout << "out of bound root: " << root << " / " << this->m_coordinates.size() << std::endl;
@@ -338,8 +339,11 @@ namespace SBL
 	std::cout << "begin recursion" << std::endl;
 	for(typename std::list<Vertex>::const_iterator it = sorted_subtrees.begin(); it != sorted_subtrees.end(); it++)
 	  {
+	    std::cout << "before recursion" << std::endl;
 	    this->recursive_layout_x_axis(forest, *it, x, dx_per_min);
+	    std::cout << "after recursion" << std::endl;
 	    unsigned nminima_sub = this->number_of_vertices_in_subtree(forest, *it);
+	    std::cout << "after nb vertices" << std::endl;
 	    total_vertices +=  nminima_sub;
 	    x += dx_per_min * nminima_sub;
 	  }
