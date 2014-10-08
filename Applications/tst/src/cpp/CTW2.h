@@ -271,7 +271,7 @@ public:
 
 
     void train_and_prune(RP_MDL_result & res,Point_Cloud & pc, int split_size_threshold,
-                         int iter_max, double delta, bool comp_expectedGain, std::string persistencefname) {
+                         int iter_max, double delta, bool comp_expectedGain, std::string persistencefname, std::string pvalueFname) {
 
         bool makeGraph=!persistencefname.empty();
 
@@ -290,6 +290,8 @@ public:
 //      cout<<"if >0 :kpotufe with noisy splits everytime"<<endl;
 //#endif
         
+      std::ofstream pval_ofs(pvalueFname.c_str()); 
+      
        //here we record the total gain contribution of each point, then it will be normalized 
        for(typename Point_cloud::iterator it= pc.get_begin(); it!=pc.get_end(); it++) 
         it->template get<6>().resize(1,0.); 
@@ -313,8 +315,10 @@ public:
             
             tree.computeGainContribution();
             
-            cout<<i<<"\tcompression ratio: "<<conditional_cost/uncond_cost<<endl;
-
+            double pvalue = std::min(1.,exp2(conditional_cost-uncond_cost));
+            cout<<i<<"\tcompression ratio: "<<conditional_cost/uncond_cost<<"\tp-value: "<<pvalue  <<endl;
+            pval_ofs<<pvalue<<endl;
+            
 //             stringstream fname;
 //             fname << "tree" << i << ".xml";
 //             ofstream ofs(fname.str().c_str());

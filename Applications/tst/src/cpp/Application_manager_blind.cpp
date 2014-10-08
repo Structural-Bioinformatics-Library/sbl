@@ -733,9 +733,13 @@ void Application_manager_blind::twopass_application(){
   std::string persistencefilename   = (makeProbGraph? (boost::filesystem::path(xml_path) / 
                              boost::filesystem::path( ss.str()+".persistence.csv" )).string() : "");
 
+ std::string pvalfilename   = (boost::filesystem::path(xml_path) / 
+                             boost::filesystem::path( ss.str()+".pvalues" )).string() ;
+
+  
   T_CTW2<RPTree> ctw2;
   
-  ctw2.train_and_prune(res,pc,split_size_threshold,iter_max,delta,compute_expectedGain,persistencefilename);
+  ctw2.train_and_prune(res,pc,split_size_threshold,iter_max,delta,compute_expectedGain,persistencefilename,pvalfilename);
 
   std::string ofilename1 =(boost::filesystem::path(xml_path) /
                              boost::filesystem::path(  ss.str()+".avg_gains.csv" )).string();
