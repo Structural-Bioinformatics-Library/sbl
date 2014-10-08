@@ -797,7 +797,7 @@ namespace SBL
 	  vertices_map.insert(std::make_pair(u, u_G));
 	}
 
-      std::cout << "number of roots in copy: " << boost::num_vertices(G) << sd::endl;
+      std::cout << "number of roots in copy: " << boost::num_vertices(G) << std::endl;
 	
       //2) visit recursevely the children, do not record the saddles
       //that are in the same set as the current internal vertex, but add his
