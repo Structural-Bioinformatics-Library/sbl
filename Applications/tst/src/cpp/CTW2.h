@@ -290,6 +290,10 @@ public:
 //      cout<<"if >0 :kpotufe with noisy splits everytime"<<endl;
 //#endif
         
+       //here we record the total gain contribution of each point, then it will be normalized 
+       for(typename Point_cloud::iterator it= pc.get_begin(); it!=pc.get_end(); it++) 
+        it->template get<6>().resize(1,0.); 
+      
       
         for(int i=0; i<iter_max; i++) {
             RPTree tree;
@@ -306,6 +310,9 @@ public:
             
              
             double conditional_cost = tree.prune();
+            
+            tree.computeGainContribution();
+            
             cout<<i<<"\tcompression ratio: "<<conditional_cost/uncond_cost<<endl;
 
 //             stringstream fname;
@@ -321,8 +328,11 @@ public:
 
         }
 
-        //TODO: expected gain: use representative Dist: but how do i mix the trees? uniform? weighted?
+        //now normalize to obtain the average gain contribution of each point
+        for(typename Point_cloud::iterator it= pc.get_begin(); it!=pc.get_end(); it++) 
+          it->template get<6>()[0] /= iter_max; 
 
+        
         if(makeGraph) {
           std::ofstream ofs(persistencefname.c_str());
           cwg->print(ofs,true);//true for votes

@@ -532,6 +532,10 @@ public:
   void recursive_compute_CTW_apost_CondProbs_weighted_by_expecGain(Tree_node* node, WP probOfGettingHere, Complete_weighted_graph<NodeIdType, ProbType> & cwg );
   
   
+  void computeGainContribution();
+
+  void recursive_computeGainContribution(Tree_node* node);
+  
   //compute expected gain for each point using this tree
   //saved in global Point_cloud structure (tuple get<6>), will be overwritten if this function is called by another tree instance
   //it's an estimation of KL divergence : D(P(L|Z)||P(L)) = sum_l P(l|Z) log (P(l|Z) / P(l) ) 
@@ -695,6 +699,34 @@ public:
 
 
 //i===============================================================================
+
+
+template <class TreeTraits> 
+void T_RPTree<TreeTraits>::computeGainContribution(){
+  CGAL_precondition(root!=NULL);
+  recursive_computeGainContribution(root);
+}
+
+
+template <class TreeTraits> 
+void T_RPTree<TreeTraits>::recursive_computeGainContribution(Tree_node* node_ptr){
+    CGAL_precondition(node_ptr!=NULL);
+    
+    if(node_ptr->pruned){
+    //here we distribute the gain with respect to global dist among the points in the cell
+      typedef typename Point_cloud_slice::CountVec CountVec;
+      CountVec cellCounts;
+      node_ptr->slice->getPopIdCounts(cellCounts);
+      FT leaf_uncond_cost=uncondCodelength<CountVec,FT,WP>(cellCounts,node_ptr->slice->get_whole_pc().get_P0Dist());
+      FT avg_gain_per_point = (leaf_uncond_cost - node_ptr->leaf_cost)/node_ptr->slice->size();
+      for(typename Point_cloud_slice::iterator p=node_ptr->slice->begin(); p!=node_ptr->slice->end(); p++)
+        p->template get<6>()[0] += avg_gain_per_point;  //we add because an average over trees is done (normalized later)
+    }else{
+      recursive_computeGainContribution(node_ptr->left);
+      recursive_computeGainContribution(node_ptr->right);
+    }
+}
+
 
 
 template <class TreeTraits> 
@@ -2701,6 +2733,7 @@ typename T_RPTree<TreeTraits>::FT T_RPTree<TreeTraits>::recursive_prune(Tree_nod
       //logical prune
       node_ptr->pruned=true;
       node_ptr->cost=leaf_cost;
+      
     }else 
       node_ptr->cost=internal_cost;
     

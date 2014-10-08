@@ -738,7 +738,7 @@ void Application_manager_blind::twopass_application(){
   ctw2.train_and_prune(res,pc,split_size_threshold,iter_max,delta,compute_expectedGain,persistencefilename);
 
   std::string ofilename1 =(boost::filesystem::path(xml_path) /
-                             boost::filesystem::path(  ss.str()+".expec_gains.csv" )).string();
+                             boost::filesystem::path(  ss.str()+".avg_gains.csv" )).string();
 
           
    std::ofstream ofs(ofilename1.c_str());                         
@@ -749,8 +749,8 @@ void Application_manager_blind::twopass_application(){
     std::ofstream ofs2(ofilename2.c_str());
 
     for(typename Point_cloud::iterator it= pc.get_begin(); it!=pc.get_end(); it++) {
-        ofs <<it->get<0>()<< " " << it->get<3>()<<" "<<0<<" "<<0<<endl;
-        ofs2<<it->get<7>()<< " " << it->get<3>()<<" "<<0<<endl; 
+        ofs <<it->get<0>()<< " " << it->get<3>()<<" "<<it->get<6>()[0]<<" "<<-1<<endl;
+        ofs2<<it->get<7>()<< " " << it->get<3>()<<" "<<it->get<6>()[0]<<endl; 
     }
 
   
@@ -1558,193 +1558,193 @@ void Application_manager_blind::pruning_application(){
 void Application_manager_blind::run_application()
 {
     if(!input_tree_fname.empty())
-      pruning_application();
-    else{       
+        pruning_application();
+    else {
 
-  
-    // Create the R instance that will be used throughout the application
-    //  RInside R(argv,argc);          // create an embedded R instance
-    RInside R;          // create an embedded R instance
 
-    
-    //load two separate point clouds when file is not mixed
-    Point_cloud* pc0=NULL;
-    Point_cloud* pc1=NULL;
-    if(randomize &&  if_name_mixed.empty()) {
-      pc0=new Point_cloud();
-      pc1=new Point_cloud();
-    }
-    
-    if(!Rdescriptor_files) {
+        // Create the R instance that will be used throughout the application
+        //  RInside R(argv,argc);          // create an embedded R instance
+        RInside R;          // create an embedded R instance
 
-        if(!if_name_mixed.empty()) {
-            if(cy_name.empty()) {
-                cerr<<"file with points to be classified missing"<<endl;
-                exit(1);
+
+        //load two separate point clouds when file is not mixed
+        Point_cloud* pc0=NULL;
+        Point_cloud* pc1=NULL;
+        if(randomize &&  if_name_mixed.empty()) {
+            pc0=new Point_cloud();
+            pc1=new Point_cloud();
+        }
+
+        if(!Rdescriptor_files) {
+
+            if(!if_name_mixed.empty()) {
+                if(cy_name.empty()) {
+                    cerr<<"file with points to be classified missing"<<endl;
+                    exit(1);
+                }
+
+                // load samples of population 0
+                pc.load_multiple_pops_point_cloud(if_name_mixed);
+
+            } else {
+                if(randomize) {
+                    if(!if_name0.empty())
+                        // load samples of population 0
+                        pc0->load_point_cloud(if_name0,std::numeric_limits<Point_cloud::size_type>::max(),coord_from, coord_to);
+
+                    if(!if_name1.empty())
+                        // load samples of population 1
+                        pc1->load_point_cloud(if_name1,std::numeric_limits<Point_cloud::size_type>::max(),coord_from, coord_to);
+                } else {
+                    if(!if_name0.empty())
+                        // load samples of population 0
+                        pc.load_point_cloud(if_name0,std::numeric_limits<Point_cloud::size_type>::max(),coord_from, coord_to);
+
+                    if(!if_name1.empty())
+                        // load samples of population 1
+                        pc.load_point_cloud(if_name1,std::numeric_limits<Point_cloud::size_type>::max(),coord_from, coord_to);
+
+                }
+            }
+            if(!cy_name.empty())
+                // load points be classified
+                pclassify.load_point_cloud(cy_name);
+
+            if(!if_namez.empty()) {
+                pcz.load_point_cloud(if_namez,max_z_samples);
+                pcz.assign_equal_weights(); // this is needed since we are using the weighted median version for splitting
             }
 
-            // load samples of population 0
-            pc.load_multiple_pops_point_cloud(if_name_mixed);
+            //if(!cy_name1.empty())
+            //  // load samples of population 0 to be classified
+            //  pclassify.load_point_cloud(cy_name1);
+
 
         } else {
-            if(randomize){
-              if(!if_name0.empty())
-                  // load samples of population 0
-                  pc0->load_point_cloud(if_name0,std::numeric_limits<Point_cloud::size_type>::max(),coord_from, coord_to);
 
-              if(!if_name1.empty())
-                  // load samples of population 1
-                  pc1->load_point_cloud(if_name1,std::numeric_limits<Point_cloud::size_type>::max(),coord_from, coord_to);
-            }else{
-              if(!if_name0.empty())
-                  // load samples of population 0
-                  pc.load_point_cloud(if_name0,std::numeric_limits<Point_cloud::size_type>::max(),coord_from, coord_to);
+            if(!if_name_mixed.empty()) {
+                if(cy_name.empty()) {
+                    cerr<<"file with points to be classified missing"<<endl;
+                    exit(1);
+                }
 
-              if(!if_name1.empty())
-                  // load samples of population 1
-                  pc.load_point_cloud(if_name1,std::numeric_limits<Point_cloud::size_type>::max(),coord_from, coord_to);
-              
+                // load samples of population 0
+                pc.load_multiple_pops_point_cloud_from_R(if_name_mixed);
+
+            } else {
+                if(randomize) {
+                    if(!if_name0.empty())
+                        // load samples of population 0
+                        pc0->load_point_cloud_from_R(if_name0);
+
+                    if(!if_name1.empty())
+                        // load samples of population 1
+                        pc1->load_point_cloud_from_R(if_name1);
+                } else {
+                    if(!if_name0.empty())
+                        // load samples of population 0
+                        pc.load_point_cloud_from_R(if_name0);
+
+                    if(!if_name1.empty())
+                        // load samples of population 1
+                        pc.load_point_cloud_from_R(if_name1);
+
+                }
             }
-        }
-        if(!cy_name.empty())
-            // load points be classified
-            pclassify.load_point_cloud(cy_name);
-
-        if(!if_namez.empty()){
-          pcz.load_point_cloud(if_namez,max_z_samples);
-          pcz.assign_equal_weights(); // this is needed since we are using the weighted median version for splitting
-        }
-        
-        //if(!cy_name1.empty())
-        //  // load samples of population 0 to be classified
-        //  pclassify.load_point_cloud(cy_name1);
-
-
-    } else {
-
-        if(!if_name_mixed.empty()) {
-            if(cy_name.empty()) {
-                cerr<<"file with points to be classified missing"<<endl;
-                exit(1);
-            }
-
-            // load samples of population 0
-            pc.load_multiple_pops_point_cloud_from_R(if_name_mixed);
-
-        } else {
-            if(randomize){
-              if(!if_name0.empty())
-                  // load samples of population 0
-                  pc0->load_point_cloud_from_R(if_name0);
-
-              if(!if_name1.empty())
-                  // load samples of population 1
-                  pc1->load_point_cloud_from_R(if_name1);
-            }else{
-              if(!if_name0.empty())
-                  // load samples of population 0
-                  pc.load_point_cloud_from_R(if_name0);
-
-              if(!if_name1.empty())
-                  // load samples of population 1
-                  pc.load_point_cloud_from_R(if_name1);
-              
-            }
-        }
-        if(!cy_name.empty())
-            // load points to be classified
-            pclassify.load_point_cloud_from_R(cy_name);
+            if(!cy_name.empty())
+                // load points to be classified
+                pclassify.load_point_cloud_from_R(cy_name);
 
             //if(!cy_name1.empty())
             //  // load samples of population 0 to be classified
             //  pclassify.load_point_cloud_from_R(cy_name1);
-        
-        //if(!if_namez.empty())
-        //  pcz.load_point_cloud_from_R(if_namez,max_z_samples);
-        
 
-    }
-
-    boost::random::mt19937 gen(rand_seed2+9999);
+            //if(!if_namez.empty())
+            //  pcz.load_point_cloud_from_R(if_namez,max_z_samples);
 
 
-    //random device
-    if(randomize &&  if_name_mixed.empty()) {
-        mutinfo_res.use_random_device = true;
-        res.use_random_device = true;
-        vector<Point_cloud::WP> * P0Dist=NULL;
-        //theta0 for two pops
-        if(theta0>=0) {
-            P0Dist = new vector<Point_cloud::WP>(2);
-            (*P0Dist)[0]=Point_cloud::WP(theta0);
-            (*P0Dist)[1]=Point_cloud::WP(1-theta0);
         }
 
-        vector<Point_cloud*> pcs(2);
-        pcs[0]=pc0;
-        pcs[1]=pc1;
+        boost::random::mt19937 gen(rand_seed2+9999);
 
-        pc.sampleFromPops(gen,pcs,P0Dist,maxnsamples);
-        if(P0Dist)
-            delete P0Dist;
-          
-    }else{
-      mutinfo_res.use_random_device = false;
-      res.use_random_device = false;
-      pc.set_P0Dist_as_ML();
+
+        //random device
+        if(randomize &&  if_name_mixed.empty()) {
+            mutinfo_res.use_random_device = true;
+            res.use_random_device = true;
+            vector<Point_cloud::WP> * P0Dist=NULL;
+            //theta0 for two pops
+            if(theta0>=0) {
+                P0Dist = new vector<Point_cloud::WP>(2);
+                (*P0Dist)[0]=Point_cloud::WP(theta0);
+                (*P0Dist)[1]=Point_cloud::WP(1-theta0);
+            }
+
+            vector<Point_cloud*> pcs(2);
+            pcs[0]=pc0;
+            pcs[1]=pc1;
+
+            pc.sampleFromPops(gen,pcs,P0Dist,maxnsamples);
+            if(P0Dist)
+                delete P0Dist;
+
+        } else {
+            mutinfo_res.use_random_device = false;
+            res.use_random_device = false;
+            pc.set_P0Dist_as_ML();
+        }
+        res.theta0 = pc.get_P0Dist()[0].getWeightProb();
+        mutinfo_res.theta0 = pc.get_P0Dist()[0].getWeightProb();
+
+        cout << "knownroot:"<<knownroot<<endl;
+
+        if(pc0!=NULL)
+            delete pc0;
+        if(pc1!=NULL)
+            delete pc1;
+
+        //assing ids: for graph persistence (each point=node identified by this id)
+        pc.assign_id_to_points();
+
+        if(proportional_weights)
+            pc.assign_proportional_weights();
+        else
+            pc.assign_equal_weights();
+
+
+        //cout<<"split_size_threshold="<< split_size_threshold <<endl;
+
+        //testLogWeight();
+        //exit(0);
+
+
+        //THIS IS THE ORDER USED FOR CTS or seq CTW (unless many shuffles are required)
+        if(shuffle) { //||(proj_dir=='a')){
+            cout<<"shuffling point cloud..." <<endl;
+            //pc.default_full_shuffle();
+            //pc.full_shuffle(RPTree::getRNG());
+            pc.full_shuffle(gen);
+        }
+
+
+        if(0)
+            nonSeqMutInfo_application();
+
+        if(0) {
+            cout<<"shuffling point cloud (required for switching)..." <<endl;
+            pc.full_shuffle(gen);
+            switching_application();
+        }
+
+        if(twopass)
+            twopass_application();
+        else
+            CTW_regressor_application();
+
+        //switching_application2(oss.str());
+        //RP_KS_application(oss.str());
+
     }
-    res.theta0 = pc.get_P0Dist()[0].getWeightProb();
-    mutinfo_res.theta0 = pc.get_P0Dist()[0].getWeightProb();
-    
-    cout << "knownroot:"<<knownroot<<endl;
-
-    if(pc0!=NULL)
-      delete pc0;
-    if(pc1!=NULL)
-      delete pc1;
-
-    //assing ids: for graph persistence (each point=node identified by this id)
-    pc.assign_id_to_points();
-
-    if(proportional_weights)
-        pc.assign_proportional_weights();
-    else
-        pc.assign_equal_weights();
-
-
-    //cout<<"split_size_threshold="<< split_size_threshold <<endl;
-    
-    //testLogWeight();
-    //exit(0);
-
-
-    //THIS IS THE ORDER USED FOR CTS or seq CTW (unless many shuffles are required)
-    if(shuffle) { //||(proj_dir=='a')){
-        cout<<"shuffling point cloud..." <<endl;
-        //pc.default_full_shuffle();
-        //pc.full_shuffle(RPTree::getRNG());
-        pc.full_shuffle(gen);
-    }
-
-
-    if(0)
-      nonSeqMutInfo_application();
-
-    if(0){
-      cout<<"shuffling point cloud (required for switching)..." <<endl;
-      pc.full_shuffle(gen);
-      switching_application();
-    }
-      
-    if(twopass)
-      twopass_application();
-    else
-      CTW_regressor_application();
-    
-    //switching_application2(oss.str());
-    //RP_KS_application(oss.str());
-
-}
 
 }
 
