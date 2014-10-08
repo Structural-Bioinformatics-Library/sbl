@@ -64,11 +64,11 @@ methods are used:
 -- add_new_leaf : it creates a new vertex in the graph and makes a new
    set in the union-find structure.
 
--- connect_leaves : it looks for the ancestor roots of the two input
-   leaves and creates a third vertex with outgoing edges to the two
-   roots; in addition, it makes a new set in the union-find data
-   structure corresponding to the new third vertex, and union the two
-   roots with this third vertex.
+-- connect_leaves : it looks for the ancestor roots of the input
+   leaves and creates a new vertex with outgoing edges to the roots of
+   the input leaves; in addition, it makes a new set in the union-find
+   data structure corresponding to the new vertex, and union all the
+   roots with this new vertex.
 
 Two remarks:
 
@@ -76,11 +76,10 @@ Two remarks:
    following a monotonic way regarding to the date: the methods should
    check that this monotonicity is respected.
 
--- this structure leads to a binary forest, that might not be the
-   wanted data structure. For example, one may want to connect more
-   than two leaves at the same moment. This is done using the
-   connect_leaf method, allowing to attach the root of a leaf to a
-   given vertex.
+-- When connecting the leaves, it is possible that all the leaves have
+   already a common ancestor: in such a case, a vertex is created with
+   only one outgoing edge incident to the common root of the input
+   leaves. 
 
 \li Step 2 : dealing with the persistence
 
@@ -109,6 +108,82 @@ Then, the different accesses that are modified are:
 
 
 Note that the number of connected components remains unchanged.
+
+Algorithms:
+----------
+
+The persistence filter on the disconnectivity forest is constructed
+incrementally, based on the following remarks:
+
+-- at each step of the construction, the data structure is a
+disconnectivity forest.
+
+-- adding information to the previous persistence filter is done in
+   O(log(n)), where n is the number of leaves in the disconnectivity
+   forest at this step.
+
+The incremental algorithm consists to update at each step of the
+construction:
+
+-- the set of connexions sorted by persistence.
+
+-- the tag of the new connexion (persistent / not-persistent).
+
+The disconnectivity forest data structure is designed such that it is
+possible to move the persistence threshold at any moment of the
+construction of the disconnectivity forest. In order to do so, we need
+the following ingredients:
+
+-- a persistence threshold associated to the forest,
+
+-- for each leaf, a reference to its associated internal vertex.
+
+-- the set of all the leaves sorted by the persistence of their
+   associated internal vertex.
+
+-- a reversible union-find structure where independent sets represent
+   the basins (better explanation required).
+
+When a vertex (internal or leaf) is inserted, a new set in the
+union-find structure is also added. If the vertex is internal, its
+associated leaf and its persistence are found in addition: the
+associated leaf is inserted into the set of leaves sorted by
+increasing persistence of the associated internal vertex.
+
+\todo check the case of internal vertices with more than two out-going
+edges.
+
+\todo connexion, how it is defined ? we have to define with one
+internal vertex, one not-persistent leaf, and one persistent leaf.
+
+If the persistence of the inserted internal vertex is under the given
+threshold, we turn to non-persistent the tag of the internal vertex
+and of its associated leaf (here be careful with internal vertices
+with more than two out-going edges). In addition, we merge the
+corresponding sets in the union-find data structure (here, with which
+persistent set ?).
+
+Note that if an internal vertex has no associated leaf (i.e, it has a
+unique out-going edge), it is considered as non persistent (i.e, its
+tag is always set to not-persistent, whatever is the persistence
+threshold).
+
+If one wants to increase the persistence threshold, the following
+happens:
+
+-- all previously persistent internal vertices an their associated
+   leaves (deduced from the sorted set) see their tag turned to
+   not-persistent. In addition, they are merge in the union-find data
+   structure.
+
+If one wants to decrease the persistence threshold, the following
+happens:
+
+-- all previously not-persistent internal vertices and their
+   associated leaves (deduced from the sorted set) see their tag
+   turned to persistent. In addition, the union-find data structure is
+   reverted to the state where the internal vertices and their
+   associated leaf were not in the same set.
 
 
 \li Step 3 : dealing with a threshold over the dates

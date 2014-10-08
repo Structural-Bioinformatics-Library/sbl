@@ -668,6 +668,7 @@ namespace SBL
 	  if(persistence <= boost::get_property(G, boost::graph_name).persistence_threshold)
 	    {
 	      G[l].is_persistent_leaf = false;
+	      //be careful here, this is not true if not a binary forest.
 	      G[w].is_persistent_internal_vertex = false;      
 	      Self::merge_basins(w, G);
 	    }
