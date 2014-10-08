@@ -47,7 +47,6 @@ namespace SBL
 
 	inline bool operator()(Vertex u, Vertex v)
 	{
-	  std::cout << "compare !" << std::endl;
 	  if(this->m_is_by_weight_ordering)
 	    return this->order_by_weight(u, v);
 	  else
