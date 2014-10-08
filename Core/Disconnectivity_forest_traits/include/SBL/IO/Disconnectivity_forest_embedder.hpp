@@ -136,6 +136,7 @@ namespace SBL
 	    {
 	      if(boost::in_degree(*it, forest) != 0)
 		std::cout << "root is not a root !" << std::endl;
+	      std::cout << "number of leaves in subtree: " << this->number_of_leaves_in_subtree(forest, *it) << std::endl;
 	      this->layout_x_axis(forest, *it);
 	      this->m_xmin += this->m_dx_per_min;
 	    }
