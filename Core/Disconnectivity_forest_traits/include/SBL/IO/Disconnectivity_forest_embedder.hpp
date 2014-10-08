@@ -234,13 +234,15 @@ namespace SBL
       {
 	if(this->m_number_of_vertices_map[root] > 0)
 	  return this->m_number_of_vertices_map[root];
-
+	std::cout << "not using map" << std::endl;
 	std::list<Vertex> vertices;
 	std::copy(boost::adjacent_vertices(root, forest).first, boost::adjacent_vertices(root, forest).second, std::back_inserter(vertices));
+	std::cout << "adjacent vertices kept " << vertices.size() << std::endl;
 	unsigned n = 0;
 	if(!vertices.empty())
 	  for(typename std::list<Vertex>::const_iterator it = vertices.begin(); it != vertices.end(); it++)
 	    n += this->number_of_vertices_in_subtree(forest, *it);
+	std::cout << "recursion ended, set the value " << n+1 << std::endl;
 	    
 	this->m_number_of_vertices_map[root] = n + 1;
 	return n + 1;
