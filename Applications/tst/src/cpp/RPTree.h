@@ -721,7 +721,7 @@ void T_RPTree<TreeTraits>::recursive_computeGainContribution(Tree_node* node_ptr
       FT avg_gain_per_point = (leaf_uncond_cost - node_ptr->leaf_cost)/node_ptr->slice->size();
       for(typename Point_cloud_slice::iterator p=node_ptr->slice->begin(); p!=node_ptr->slice->end(); p++)
         p->template get<6>()[0] += avg_gain_per_point;  //we add because an average over trees is done (normalized later)
-    }else{
+    }else if((node_ptr->left!=NULL) && (node_ptr->right!=NULL)){
       recursive_computeGainContribution(node_ptr->left);
       recursive_computeGainContribution(node_ptr->right);
     }
