@@ -114,6 +114,7 @@ private:
 
     typedef std::list<Index_type> IndexList;
 
+    double theta0;
 
     struct BincolorSizeIndexlist {
         BinColor bincolor;
@@ -617,6 +618,7 @@ report(const std::string& prefix)
         drawer_dt(boost::source(*it, G), boost::target(*it, G), G);
 
     //first I need to compute the maximum size of a box
+#if 0    
     double maxSize=0;
     //double totalSize=0;
     for(typename boost::graph_traits<Graph>::vertex_iterator it = boost::vertices(G).first; it != boost::vertices(G).second; it++)
@@ -629,6 +631,11 @@ report(const std::string& prefix)
             maxSize = std::max(maxSize,size);
         }
     //maxSize*=totalSize; //normalize max size (totalSize<=1)
+#else
+  double maxSize=-log2(std::min(theta0,1-theta0)) ;
+    
+#endif 
+
 
     //draw the info associated to the leaves only
     for(typename boost::graph_traits<Graph>::vertex_iterator it = boost::vertices(G).first; it != boost::vertices(G).second; it++)
@@ -659,14 +666,15 @@ T_Persistence_diagram_module<ModuleTraits>::load_map() {
     BinColor c;
     InfoSize s;
 
-    double theta0=0;
+    theta0=0;
     if (myReadFile.is_open()) {
         while (myReadFile >> i >> c >> s) {
             BincolorSizeIndexlist bc;
             bc.bincolor = c;
             theta0 += c;
             //size will be overwritten after, according to the cc to which it belongs
-            bc.size = s;
+            bc.size = (s>0?s:0);
+            
             m_index_2_bincolor_size_list[i] = bc;
         }
     }
