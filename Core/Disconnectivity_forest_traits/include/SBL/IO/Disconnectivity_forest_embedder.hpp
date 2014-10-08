@@ -130,7 +130,6 @@ namespace SBL
 	for(typename boost::graph_traits<Forest>::vertex_iterator it = boost::vertices(forest).first; it != boost::vertices(forest).second; it++)
 	  if(not_roots.find(*it) == not_roots.end())
 	    {
-	      std::cout << "doing for root " << *it << std::endl;
 	      this->layout_x_axis(forest, *it);
 	      this->m_xmin += this->m_dx_per_min;
 	    }
