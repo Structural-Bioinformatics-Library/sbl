@@ -232,6 +232,7 @@ namespace SBL
 
       inline unsigned number_of_vertices_in_subtree(const Forest& forest, Vertex root)
       {
+	std::cout << m_number_of_vertices_map.size() << " " << root << std::endl;
 	if(this->m_number_of_vertices_map[root] > 0)
 	  return this->m_number_of_vertices_map[root];
 	std::cout << "not using map" << std::endl;
