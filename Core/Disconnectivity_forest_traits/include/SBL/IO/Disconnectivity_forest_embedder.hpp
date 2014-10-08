@@ -314,23 +314,29 @@ namespace SBL
       inline void recursive_layout_x_axis(const Forest& forest, Vertex root, double xmin, double dx_per_min)
       {
 	unsigned nminima = this->number_of_vertices_in_subtree(forest, root);
+	if(root >= this->m_coordinates.size())
+	  std::cout << "out of bound root: " << root << " / " << this->m_coordinates.size() << std::endl;
 	this->m_coordinates[root] = std::make_pair(xmin + dx_per_min * nminima / 2, forest[root]);
 	if(this->m_coordinates[root].first > this->m_xmin)
 	  this->m_xmin = this->m_coordinates[root].first;
 
 	std::vector<Vertex> subtrees; 
 	std::copy(boost::adjacent_vertices(root, forest).first, boost::adjacent_vertices(root, forest).second, std::back_inserter(subtrees));
+	std::cout << "keep the vertices: " << subtrees.size() << std::endl;
 	
 	if(subtrees.empty())
 	  return;	  
 	
 	std::sort(subtrees.begin(), subtrees.end(), Is_less_subtree(this, forest, this->m_is_increasing_weights, this->m_is_by_weight_ordering));
+	std::cout << "sorted" << std::endl;
 	std::list<Vertex> sorted_subtrees;
 	this->reorder_subtrees(forest, subtrees.begin(), subtrees.end(), sorted_subtrees);
+	std::cout << "reordered" << std::endl;
 	assert(subtrees.size() == sorted_subtrees.size());
 
 	double x = xmin;
 	unsigned total_vertices = 1;
+	std::cout << "begin recursion" << std::endl;
 	for(typename std::list<Vertex>::const_iterator it = sorted_subtrees.begin(); it != sorted_subtrees.end(); it++)
 	  {
 	    this->recursive_layout_x_axis(forest, *it, x, dx_per_min);
@@ -338,6 +344,7 @@ namespace SBL
 	    total_vertices +=  nminima_sub;
 	    x += dx_per_min * nminima_sub;
 	  }
+	std::cout << "end recursion" << std::endl;
 	assert(nminima == total_vertices);
       }
 
