@@ -264,10 +264,12 @@ namespace SBL
       // this->m_watershed_transform.build(*input_spe.graph, *input_spe.elevating_function);
       if(MaximumTag)
 	{
+	  this->m_watershed_transform_maxima.update_persistence_threshold(this->m_persistence_threshold);
 	  this->m_watershed_transform_maxima.build(input_spe.get_graph());
 	}
       else
 	{
+	  this->m_watershed_transform_minima.update_persistence_threshold(this->m_persistence_threshold);
 	  this->m_watershed_transform_minima.build(input_spe.get_graph());
 	}
 
@@ -310,12 +312,6 @@ namespace SBL
 	      }
 	  }
 	while(threshold >= 0);
-      else
-	if(MaximumTag)
-	  this->m_watershed_transform_maxima.update_persistence_threshold(this->m_persistence_threshold);
-	else
-	  this->m_watershed_transform_minima.update_persistence_threshold(this->m_persistence_threshold);
-
     }
 
     template <class ModuleInput, class ModuleTraits, bool MaximumTag>
