@@ -296,7 +296,8 @@ public:
        for(typename Point_cloud::iterator it= pc.get_begin(); it!=pc.get_end(); it++) 
         it->template get<6>().resize(1,0.); 
       
-      
+        ordered_list pvalues;
+       
         for(int i=0; i<iter_max; i++) {
             RPTree tree;
             
@@ -318,6 +319,7 @@ public:
             double pvalue = std::min(1.,exp2(conditional_cost-uncond_cost));
             cout<<i<<"\tcompression ratio: "<<conditional_cost/uncond_cost<<"\tp-value: "<<pvalue  <<endl;
             pval_ofs<<pvalue<<endl;
+            pvalues.insert(pvalue);
             
 //             stringstream fname;
 //             fname << "tree" << i << ".xml";

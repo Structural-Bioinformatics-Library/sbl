@@ -60,6 +60,20 @@ public:
 
 };
 
+class RP_MDL_result2{
+public:
+  std::string file0, file1;
+  int split_size_threshold;
+  Point_cloud::size_type  size_0, size_1;
+  unsigned int rand_seed;
+  std::string cpu_time;
+  int max_iter;
+  std::vector<double> pvalues_list;
+  std::vector<std::pair<double,unsigned > > alpha_hyp;
+
+  
+};
+
 
 class RP_MDL_result{
 public:
