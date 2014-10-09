@@ -130,6 +130,8 @@ namespace SBL
 
       bool                                            m_report_full_basins;
 
+      unsigned                                        m_show_trees;
+
   
       //! @}
       //! \name Constructors / Destructors
@@ -191,7 +193,8 @@ namespace SBL
 	m_no_popup(false),
 	m_normalized_gradient(false),
 	m_drawer_threshold(-1),
-	m_report_full_basins(false)
+	m_report_full_basins(false),
+	m_show_trees(0)
     {
       Base::get_options()->add_options()
 	("persistence-threshold", boost::program_options::value<double>(&this->m_persistence_threshold)->default_value(0),"Persistence threshold (default 0, i.e no persistence).")
@@ -199,6 +202,7 @@ namespace SBL
 	("interactive", boost::program_options::value<bool>(&this->m_interactive)->default_value(false)->implicit_value(true),"Interactive tunning of the persistence threshold.")
 	("no-popup", boost::program_options::value<bool>(&this->m_no_popup)->default_value(false)->implicit_value(true),"Prevent the graphical display of the persistence diagram and the disconnectivity forest.")
 	("delta-height", boost::program_options::value<double>(&this->m_drawer_threshold)->default_value(-1),"Club the saddles located in the height slice when drawing the disconnectivity forest.")
+	("show-trees", boost::program_options::value<unsigned>(&this->m_show_trees)->default_value(0),"Show only the n trees with the largest number of leaves in the disconnecitivty forest (default: show the whole forest).")
 	("split-basins", boost::program_options::value<bool>(&this->m_report_full_basins)->default_value(false)->implicit_value(true),"Report each persistent basin into a separate plain text file (default is: a single serialized xml file).");
     }
 
@@ -325,14 +329,37 @@ namespace SBL
 	forest = &this->m_watershed_transform_minima.get_disconnectivity_forest();
 
       Display_graph F;
-      Disconnectivity_forest_traits::copy(*forest, F, this->m_drawer_threshold);
-      std::cout << "#v #e: " << boost::num_vertices(F) << " " << boost::num_edges(F) << std::endl;
+      if(this->m_show_trees == 0)
+	Disconnectivity_forest_traits::copy(*forest, F, this->m_drawer_threshold);
+      else
+	{
+	  std::vector<Vertex> extrema;
+	  if(MaximumTag)
+	    this->m_watershed_transform_maxima.get_maxima(std::back_inserter(extrema));
+	  else
+	    this->m_watershed_transform_minima.get_minima(std::back_inserter(extrema));
+	  std::map<unsigned, Vertex> size_to_extrema;
+	  for(unsigned i = 0; i < extrema.size(); i++)
+	    {
+	      std::vector<Vertex> basin;
+	      if(MaximumTag)
+		this->m_watershed_transform_maxima.get_basin_of(extrema[i], std::back_inserter(basin));
+	      else
+		this->m_watershed_transform_minima.get_basin_of(extrema[i], std::back_inserter(basin));
+	      size_to_extrema.insert(std::make_pair(basin.size(), extrema[i]));
+	    }
+
+	  unsigned i = 0;
+	  for(typename std::map<unsigned, Vertex>::const_reverse_iterator
+		it = size_to_extrema.rbegin(); it != size_to_extrema.rend() && i < this->m_show_trees; it++, i++)
+	    Disconnectivity_forest_traits::copy_tree_containing((*it).second, *forest, F, this->m_drawer_threshold);
+	    
+	}
+
       std::string out_filename = prefix + "_disconnectivity_forest";
       std::ofstream out((out_filename + ".eps").c_str());
       Embedder embedder(F);
-      std::cout <<"embedded !" << std::endl;
       Drawer drawer(embedder, out);
-      std::cout <<"drawer initialized !" << std::endl;
 
       for(typename boost::graph_traits<Display_graph>::edge_iterator it = boost::edges(F).first; it != boost::edges(F).second; it++)
 	drawer(boost::source(*it, F), boost::target(*it, F), F);

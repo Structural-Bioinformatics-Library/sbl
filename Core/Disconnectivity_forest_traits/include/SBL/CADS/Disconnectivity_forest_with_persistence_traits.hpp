@@ -218,16 +218,24 @@ namespace SBL
       //! Same as before, but insert data in the internal_vertex if a new one is created.
       static inline std::pair<Internal_vertex, bool> connect_leaves(Leaf u, Leaf v, const DataType& data, const DateType& date, Graph& G);
 
+      //! Copy one tree of the forest containing the given vertex.
+      template <class OtherGraph, class OutputIterator>
+      static inline OutputIterator copy_tree_containing(Vertex root, const Graph& F, OtherGraph& G, const DateType& delta, OutputIterator out);
+
+      //! Copy onto G one tree of the forest F containing the given vertex.
+      template <class OtherGraph>
+      static inline void copy_tree_containing(Vertex root, const Graph& F, OtherGraph& G, const DateType& delta = 0);
+
+      //! Same as before, but store the vertices of F in their order of insertion in G, and return them in the output iterator.
+      template <class OtherGraph, class OutputIterator>
+      static inline OutputIterator copy(const Graph& F, OtherGraph& G, const DateType& delta, OutputIterator out);
+
       //! Copy the Disconnectivity graph in F in another Graph data
       //! structure, only copying the vertices and edges that are
       //! persistent. The input parameter allows also to group
       //! together the internal vertices by range.
       template <class OtherGraph>
       static inline void copy(const Graph& F, OtherGraph& G, const DateType& delta = 0);
-
-      //! Same as before, but store the vertices of F in their order of insertion in G, and return them in the output iterator.
-      template <class OtherGraph, class OutputIterator>
-      static inline OutputIterator copy(const Graph& F, OtherGraph& G, const DateType& delta, OutputIterator out);
 
 
       //! @}
@@ -753,6 +761,98 @@ namespace SBL
     template <class OtherGraph, class OutputIterator>
     OutputIterator
     T_Disconnectivity_forest_with_persistence_traits<DateType, DataType>::
+    copy_tree_containing(Vertex root, const Graph& F, OtherGraph& G, const DateType& delta, OutputIterator out)
+    {
+      Union_find union_find;
+
+      //initialize the union find engine
+      for(Vertices_iterator it = boost::vertices(F).first; it != boost::vertices(F).second; it++)
+	union_find.make_set();
+
+      //if delta is positive, we group the internal vertices together using union-find
+      if(delta > 0)
+	{
+	  std::multimap<DateType, Vertex> date_to_vertex;
+	  for(Internal_vertices_iterator it = Self::internal_vertices(F).first; it != Self::internal_vertices(F).second; it++)
+	    date_to_vertex.insert(std::make_pair(Self::get_date(*it, F), *it));
+
+	  DateType threshold = date_to_vertex.begin()->first + delta;
+	  typename std::multimap<DateType, Vertex>::const_iterator it = date_to_vertex.begin(); 
+	  do
+	    {
+	      typename std::multimap<DateType, Vertex>::const_iterator begin = it;
+	      typename std::multimap<DateType, Vertex>::const_iterator end = date_to_vertex.upper_bound(threshold);
+	      for(; it != end; it++)
+		union_find.union_sets(union_find[(*begin).second], union_find[(*it).second]);
+	      threshold += delta;
+	    }
+	  while(it != date_to_vertex.end());
+	}
+
+
+      //now, we construct the output graph
+      std::stack<Vertex> vertices;
+      std::map<Vertex, Vertex> vertices_map;
+
+      //1) add the root : first check that there is no in edge, second
+      //check that it is in the simplified DG, third update the stack.
+      while(boost::in_degree(root, F) != 0)
+	root = boost::source(*boost::in_edges(root, F).first, F);
+      while(!Self::is_leaf(root, F) && !Self::is_internal_vertex(root, F))
+	root = boost::target(*boost::out_edges(root, F).first, F);
+      vertices.push(root);
+      Vertex root_G = boost::add_vertex(G);
+      G[root_G] = Self::get_date(root, F);
+      *out = root;
+      vertices_map.insert(std::make_pair(root, root_G));
+		
+      //2) visit recursevely the children, do not record the saddles
+      //that are in the same set as the current internal vertex, but add his
+      //children to the children of the current internal vertex.
+      while(!vertices.empty())
+	{
+	  Vertex v = vertices.top();
+	  vertices.pop();
+	  Vertex v_G = vertices_map[v];
+	  std::list<Vertex> children;
+	  Self::incident_vertices(v, F, std::back_inserter(children));
+	  typename Union_find::Vertex* uf_v = union_find.find_set(union_find[v]);
+	  typename std::list<Vertex>::iterator jt = children.begin();
+	  while(jt != children.end())
+	    if(*union_find.find_set(union_find[*jt]) == *uf_v)
+	      {
+		Self::incident_vertices(*jt, F, std::back_inserter(children));
+		jt++;
+	      }
+	    else
+	      {
+		vertices.push(*jt);
+		Vertex child = boost::add_vertex(G);
+		G[child] = Self::get_date(*jt, F);
+		*out = *jt;
+		vertices_map.insert(std::make_pair(*jt, child));
+		boost::add_edge(v_G, child, G).second;
+		jt++; 
+	      }
+	}
+
+      return out;
+    }
+
+    template <class DateType, class DataType>
+    template <class OtherGraph>
+    void
+    T_Disconnectivity_forest_with_persistence_traits<DateType, DataType>::
+    copy_tree_containing(Vertex root, const Graph& F, OtherGraph& G, const DateType& delta)
+    {
+      std::vector<Vertex> vertex_map;
+      Self::copy_tree_containing(root, F, G, delta, std::back_inserter(vertex_map));
+    }
+
+    template <class DateType, class DataType>
+    template <class OtherGraph, class OutputIterator>
+    OutputIterator
+    T_Disconnectivity_forest_with_persistence_traits<DateType, DataType>::
     copy(const Graph& F, OtherGraph& G, const DateType& delta, OutputIterator out)
     {
       Union_find union_find;
@@ -796,8 +896,6 @@ namespace SBL
 	  *out = u;
 	  vertices_map.insert(std::make_pair(u, u_G));
 	}
-
-      std::cout << "number of roots in copy: " << boost::num_vertices(G) << std::endl;
 	
       //2) visit recursevely the children, do not record the saddles
       //that are in the same set as the current internal vertex, but add his
