@@ -2,12 +2,12 @@
 #define _SBL_IO_ALPHA_COMPLEX_3_SERIALIZE_HPP_
 
 /** \file Alpha_complex_3_serialize.hpp
-   \brief Enriched 3D Weighted alpha-complex with serialization.
+   \brief Serialization of the simplices of the alpha-complex.
    \author Frederic Cazals and Tom Dreyfus
    \details 
-   <b>Namespace</b>: IO\n
+   <b>Namespace</b>: bost/serialization\n
 
-   <b>Dependency level</b>: 4\n
+   <b>Dependency level</b>: 1\n
 
    <b>Dependency list</b>:
  

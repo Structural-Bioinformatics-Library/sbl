@@ -19,9 +19,37 @@
 \addtogroup sbl-core
 @{
 
-\defgroup sbl-core-cads CADS
+\brief Generic algorithms of the SBL library.
 
+\details The \ref sbl-core contains the packages defining the generic
+algorithms and data structures used in the SBL library. The packages
+are distributed on three parts:
+
+\li \ref sbl-core-cads (Combinatorial Algorithms and Data Structures),
+
+\li \ref sbl-core-gt (Geometry and Topology),
+
+\li \ref sbl-core-csb (Computational Structural Biology).
+
+Each part in the \ref sbl-core leads to a name-space endowed in the
+SBL name-space. In addition, there are two more name-spaces:
+
+\li \ref sbl-core-io : it groups all the data structures for input / output on
+files (e.g, serialization, output for VMD, etc),
+
+\li sbl-core-modules : it groups all the data structures and algorithms
+for the \ref sbl-workflow.
+
+For example, a package in \ref sbl-core-cads defines components in the
+name-space \ref sbl-core-cads. If this package defines components for
+input / output on files, these ones will be endowed in the name-space
+\ref sbl-core-io. If this package defines one or more modules, these
+ones will be endowed in the name-space \ref sbl-workflow-modules.
+
+\defgroup sbl-core-cads CADS
+@{
 \brief Combinatorial Algorithms and Data Structures.
+@}
 
 \defgroup sbl-core-gt GT
 

@@ -2,18 +2,20 @@
 #define _SBL_IO_TRIANGULATION_3_SERIALIZE_HPP_
 
 /** \file Triangulation_3_serialize.hpp
-   \brief Enriched 3Diangulation with serialization.
+   \brief Serialization of the simplices of the 3D triangulation.
    \author Frederic Cazals and Tom Dreyfus
    \details 
-   <b>Namespace</b>: IO\n
+   <b>Namespace</b>: boost/serialization\n
 
-   <b>Dependency level</b>: 4\n
+   <b>Dependency level</b>: 0\n
 
-   <b>Dependency list</b>:
+   <b>Dependency list</b>:\n
  
    <b>External Dependency list</b> : 
 
    \li CGAL
+
+   \li boost_serialization
 */
 
 #ifndef _CGAL_WEIGHTED_POINT_H_
