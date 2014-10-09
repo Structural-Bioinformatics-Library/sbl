@@ -23,6 +23,8 @@
 
 #include <SBL/CADS/Disconnectivity_forest_with_persistence_traits.hpp>
 
+#include <boost/progress.hpp>
+
 namespace SBL
 { 
 
@@ -730,17 +732,29 @@ namespace SBL
 		if(it != jt)
 		  this->m_bifurcations_1_to_minima->insert(std::make_pair(u, std::make_pair(*it, *jt)));
 
-	  //If only one incident minimum, u is not a saddle. Note that
-	  //the saddle is added to the graph even if the incident
-	  //minima are already connected: in such a case, the saddle
-	  //is set to not persistent and has only one incident edge to
-	  //the saddle that possibly connect the minima just before
+	  //If only one incident minimum, u is not a saddle_1. If more
+	  //than two saddles, we only have an assert for checking that
+	  //case.
 	  if(to_insert.size() > 1)
 	    {
-	      this->m_vertices_map[u] = std::make_pair(Disconnectivity_forest_traits::connect_leaves(to_insert.begin(),
-												     to_insert.end(), (*this->m_function)(u, *this->m_graph), 
-												     this->m_forest), true);
-	      Disconnectivity_forest_traits::get_data(this->m_vertices_map[u].first, this->m_forest).push_back(u); 
+	      bool is_connected = false;
+	      for(typename std::set<typename Disconnectivity_forest_traits::Vertex>::const_iterator 
+		    it = to_insert.begin(); it != to_insert.end() && !is_connected; it++)
+		if(it != to_insert.begin())
+		  {
+		    std::pair<typename Disconnectivity_forest_traits::Vertex, bool> 
+		      p = Disconnectivity_forest_traits::connect_leaves(*to_insert.begin(),
+									*it, (*this->m_function)(u, *this->m_graph), 
+									this->m_forest);
+		    //ensure than there is no degenerated saddle, i.e saddles connecting more than two minima.
+		    assert(!is_connected || !p.second);
+		    if(p.second)
+		      {
+			is_connected = true;
+			this->m_vertices_map[u] = p;
+			Disconnectivity_forest_traits::get_data(this->m_vertices_map[u].first, this->m_forest).push_back(u); 
+		      }
+		  }
 	    }
 
 	  while(lowest_neighbor != this->get_lowest_neighbor(lowest_neighbor))
@@ -966,6 +980,8 @@ namespace SBL
 	{
 	  if(Disconnectivity_forest_traits::get_data(*it, this->m_forest).empty())
 	    std::cerr << "WARNING: leaf without minimum" << std::endl;
+	  if(Disconnectivity_forest_traits::get_data(*it, this->m_forest).front() >= boost::num_vertices(*this->m_graph))
+	    std::cerr << "WARNING: Out Of Range Index" << std::endl;
 	  *out = Disconnectivity_forest_traits::get_data(*it, this->m_forest).front();
 	}
       return out;
