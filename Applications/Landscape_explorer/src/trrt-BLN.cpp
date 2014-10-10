@@ -24,7 +24,7 @@
 #include <CGAL/Cartesian.h>
 
 //#include "optimization/Spherical_optimization_algo.hpp"
-//#include "optimization/Unconstrained_optimization_algo.hpp"
+#include "optimization/Unconstrained_optimization_algo.hpp"
 
 
 using namespace SBL;
@@ -118,15 +118,17 @@ typedef Parameters_loader_for_TRRT<NT>                                Parameters
 typedef T_BLN_energy_evaluator<EL_sample, NT>                                   Height_evaluator;
 typedef T_BLN_quencher<EL_sample, NT>                                             Quencher;
 
-typedef T_BLN_sample_with_energy_generator<EL_sample, NT>                         Sample_generator;
+typedef T_BLN_sample_with_energy_generator_from_file<Kernel_d::Point_d,EL_sample, NT>                         Sample_generator;
 typedef T_Sample_selector_for_RRT<Kernel_d::Point_d, Sample_generator, NNG_query>     Sample_selector;
-//typedef T_BLN_sample_extender<EL_sample, Euclidean_distance>                 Sample_extender;
-typedef T_Adaptative_stepsize_sample_extender<EL_sample, Euclidean_distance, Quencher, Height_evaluator> Sample_extender;
+typedef T_BLN_sample_extender<EL_sample, Euclidean_distance>                 Sample_extender;
+//typedef T_Adaptative_stepsize_sample_extender<EL_sample, Euclidean_distance, Quencher, Height_evaluator> Sample_extender;
 
 
 typedef Metropolis_test_with_temperature_tuning<NT>                                          Acceptance_test_1; 
 typedef Metropolis_test_with_temperature_tuning_based_on_energy_range<NT>                    Acceptance_test_2; 
-typedef T_Multitple_acceptance_tests<Acceptance_test_1, Acceptance_test_2>                   Acceptance_test;
+typedef BH_Metropolis_test_with_temperature_tuning<NT>                    Acceptance_test_3; 
+
+typedef T_Multitple_acceptance_tests<Acceptance_test_1, Acceptance_test_2, Acceptance_test_3>                   Acceptance_test;
 
 typedef T_RRTGraphTraits<EL_sample, NT>                                         RRT_representation_graph_traits;
 
@@ -134,7 +136,7 @@ typedef T_RRTGraphTraits<EL_sample, NT>                                         
 //typedef T_TRRT_tree_with_quench< RRT_representation_graph_traits,Height_evaluator, Quencher>                                                Landscape_rep;   
 
 //#else
-typedef T_TRRT_tree< RRT_representation_graph_traits,Height_evaluator, Quencher>                                                Landscape_rep;   
+typedef T_TRRT_tree< RRT_representation_graph_traits,Height_evaluator>                                                Landscape_rep;   
 //#endif 
 
 typedef Stop_criterion_nb_samples         Stop_criterion_1;

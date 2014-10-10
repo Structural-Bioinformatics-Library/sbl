@@ -727,7 +727,7 @@ public:
 
   inline std::string get_name(void)const
   {
-    return "Metropolis with temperature tunning for Basin hoping";
+    return "Metropolis with temperature tunning for Basin hopping";
   }
 
   inline std::string  get_params_string(void){
