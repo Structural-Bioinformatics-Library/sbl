@@ -23,6 +23,8 @@
 
 #include <SBL/CADS/Disconnectivity_forest_with_persistence_traits.hpp>
 
+#include <boost/progress.hpp>
+
 namespace SBL
 { 
 
