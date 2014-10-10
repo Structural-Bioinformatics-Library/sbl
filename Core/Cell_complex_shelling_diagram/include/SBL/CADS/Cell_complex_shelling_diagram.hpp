@@ -4,36 +4,28 @@
 /**
    \file Cell_complex_shelling_diagram.hpp
    \brief Data structure representing the shelling order of a 2D cell complex.
-   \author Tom Dreyfus
+   \author Frederic Cazals and Tom Dreyfus
    \details
    <b>Namespace</b>: CADS\n
 
-   <b>Dependency level</b>: 0\n
+   <b>Dependency level</b>: 2\n
  
    <b>Dependency list</b> :
 
    \li SBL/CADS/Directed_acyclic_graph_with_layers.hpp
- 
-   <b>External Dependency list</b> : None
-*/
 
-#ifndef _BOOST_ITERATOR_TRANSFORM_ITERATOR_HPP_
-#define _BOOST_ITERATOR_TRANSFORM_ITERATOR_HPP_
-#include <boost/iterator/transform_iterator.hpp>
-#endif
+   \li SBL/CADS/Union_find.hpp
+ 
+   <b>External Dependency list</b> : 
+
+   \li boost/iterator
+
+   \li boost/graph
+
+*/
 
 #ifndef BOOST_NO_HASH
 #define BOOST_NO_HASH
-#endif
-
-#ifndef _BOOST_GRAPH_ADJACENCY_LIST_HPP_
-#define _BOOST_GRAPH_ADJACENCY_LIST_HPP_
-#include <boost/graph/adjacency_list.hpp>
-#endif
-
-#ifndef _BOOST_GRAPH_DIJKSTRA_SHORTEST_PATHS_HPP_
-#define _BOOST_GRAPH_DIJKSTRA_SHORTEST_PATHS_HPP_
-#include <boost/graph/dijkstra_shortest_paths.hpp>
 #endif
 
 #ifndef _SBL_CADS_DIRECTED_ACYCLIC_GRAPH_WITH_LAYERS_HPP_
@@ -44,9 +36,14 @@
 #include <SBL/CADS/Union_find.hpp>
 #endif
 
-#ifndef _BOOST_SERIALIZATION_LIST_HPP_
-#define _BOOST_SERIALIZATION_LIST_HPP_
-#include <boost/serialization/list.hpp>
+#ifndef _BOOST_ITERATOR_TRANSFORM_ITERATOR_HPP_
+#define _BOOST_ITERATOR_TRANSFORM_ITERATOR_HPP_
+#include <boost/iterator/transform_iterator.hpp>
+#endif
+
+#ifndef _BOOST_GRAPH_DIJKSTRA_SHORTEST_PATHS_HPP_
+#define _BOOST_GRAPH_DIJKSTRA_SHORTEST_PATHS_HPP_
+#include <boost/graph/dijkstra_shortest_paths.hpp>
 #endif
 
 namespace SBL
@@ -63,9 +60,9 @@ namespace SBL
 
 
     /**
-       \addPackageComponent{Cell_complex_shelling_diagram,
+       \addPackageInternalComponent{Cell_complex_shelling_diagram, 
        \class T_Shelling_diagram_vertex_property
-     
+
        \brief Info attached to a vertex of a T_Cell_complex_shelling_diagram.
        }
     */
@@ -73,11 +70,16 @@ namespace SBL
     struct T_Shelling_diagram_vertex_property : public Directed_acyclic_graph_default_property
     {
 
+      //This class is serializable
+      friend class boost::serialization::access;
+
       //Public Types
 
     public:
 
       typedef T_Shelling_diagram_vertex_property<Cell, IsLowerCell>  Self;
+
+      typedef Directed_acyclic_graph_default_property                Base;
 
       struct Cell_for_union_find
       {
@@ -179,10 +181,8 @@ namespace SBL
 
 
     /**
-       \addPackageComponent{Cell_complex_shelling_diagram,
-       \class T_Cell_complex_shelling_diagram
-     
-       \brief Diagram representing the shelling order of a cell complex.
+       \addPackageComponent{Cell_complex_shelling_diagram, T_Cell_complex_shelling_diagram,
+       Diagram representing the shelling order of a cell complex.,
 
        \details The CellComplex has some requirements for visiting the cells:
 
@@ -231,6 +231,9 @@ namespace SBL
       protected T_Directed_acyclic_graph_with_layers
     <T_Shelling_diagram_vertex_property<Cell, IsLowerCell> >
     {
+
+      //This class is serializable
+      friend class boost::serialization::access;
 
       //Public Types
 
@@ -363,6 +366,8 @@ namespace SBL
 
     public:
 
+      inline bool is_empty_shell(Shell v)const;
+
       inline void clear(void);
 
       //no_boundary_shell: allows to group each patch with no boundary into a shell
@@ -377,6 +382,9 @@ namespace SBL
       template <class CellComplexShellingDiagram>
       inline void copy(const CellComplexShellingDiagram& other, 
 		       typename CellComplexShellingDiagram::Shell s);
+
+      template <class InputIterator>
+      inline void add_cells_to_shell(InputIterator begin, InputIterator end, Shell& v);
 
       inline void add_cell_to_shell(Cell cell, Shell& v);
 
@@ -445,21 +453,6 @@ namespace SBL
       inline std::string get_color_of_shell(Shell s)const;
 
       template <class OutputStream> inline void print(OutputStream& out)const;
-
-      // Serialization
-
-    public:
-      
-      friend class access;
-      
-      //! \brief Serialize in an archive this data structure.
-      template<class Archive> inline void save(Archive& ar, const BOOST_PFTO unsigned int version)const;
-      
-      //! \brief Load an archive in this data structure.
-      template<class Archive> inline void load(Archive& ar, const BOOST_PFTO unsigned int version);
-            
-      //! \brief Allow to save a data structure without requirement for loading it.
-      BOOST_SERIALIZATION_SPLIT_MEMBER();
 
     };//end class T_Cell_complex_shelling_diagram
 
@@ -842,6 +835,14 @@ namespace SBL
     }
 
     template <class Cell, class IsLowerCell>
+    bool
+    T_Cell_complex_shelling_diagram<Cell, IsLowerCell>::
+    is_empty_shell(Shell v)const
+    {
+      return !(*this)[v].has_vertex();      
+    }
+
+    template <class Cell, class IsLowerCell>
     void
     T_Cell_complex_shelling_diagram<Cell, IsLowerCell>::
     clear(void)
@@ -849,6 +850,16 @@ namespace SBL
       Base::clear();
       this->m_union_find.clear();
       this->m_uf_to_shell_map.clear();
+    }
+
+    template <class Cell, class IsLowerCell>
+    template <class InputIterator>
+    void
+    T_Cell_complex_shelling_diagram<Cell, IsLowerCell>::
+    add_cells_to_shell(InputIterator begin, InputIterator end, Shell& s)
+    {
+      for(InputIterator it = begin; it != end; it++)
+	this->add_cell_to_shell(*it, s);
     }
 
     template <class Cell, class IsLowerCell>
@@ -860,6 +871,8 @@ namespace SBL
       Union_find_vertex* v = this->m_union_find.make_set(cell);
       if(!(*this)[s].has_vertex())
 	{
+	  (*this)[s].set_shelling_order(this->get_shelling_order_of_shell(s));
+	  (*this)[s].set_union_find(this->m_union_find);
 	  (*this)[s].set_vertex(v);
 	  this->m_uf_to_shell_map.insert(std::make_pair((*this)[s].get_vertex(), s)); 
 	}
@@ -876,7 +889,6 @@ namespace SBL
 	      (*this)[s].set_vertex(this->m_union_find.find_set(v));
 	    }
 	}
-
     }
 
     template <class Cell, class IsLowerCell>
@@ -1227,45 +1239,6 @@ namespace SBL
     print(OutputStream& out)const
     {
       Base::print_in_dot_format(out, false);
-    }
-
-    template <class Cell, class IsLowerCell>
-    template<class Archive>
-    void
-    T_Cell_complex_shelling_diagram<Cell, IsLowerCell>::
-    save(Archive& ar, const BOOST_PFTO unsigned int version)const
-    {
-      ar << boost::serialization::make_nvp("shelling_diagram", *(const Base*)(this));
-      for(Shells_iterator it = this->shells_begin(); it != this->shells_end(); it++)
-	{
-	  unsigned order = this->get_shelling_order_of_shell(*it);
-	  std::list<Cell> cells(this->cells_begin(*it), this->cells_end(*it));
-	  ar << boost::serialization::make_nvp("shelling_order_of_shell", order);
-	  ar << boost::serialization::make_nvp("cells_of_shell", cells);
-	}
-      
-    }
-
-    template <class Cell, class IsLowerCell>
-    template<class Archive>
-    void
-    T_Cell_complex_shelling_diagram<Cell, IsLowerCell>::
-    load(Archive& ar, const BOOST_PFTO unsigned int version)
-    {
-      this->clear();
-      ar >> boost::serialization::make_nvp("shelling_diagram", *(Base*)(this));
-      for(Shells_iterator it = this->shells_begin(); it != this->shells_end(); it++)
-	{
-	  (*this)[*it].set_shelling_order(this->get_shelling_order_of_shell(*it));
-	  (*this)[*it].set_union_find(this->m_union_find);
-	  std::list<Cell> cells;
-	  unsigned order;
-	  ar >> boost::serialization::make_nvp("shelling_order_of_shell", order);
-	  ar >> boost::serialization::make_nvp("cells_of_shell", cells);
-	  for(typename std::list<Cell>::const_iterator jt = cells.begin(); jt != cells.end(); jt++)
-	    this->add_cell_to_shell(*jt, *it);
-	}
-    
     }
 
   }//end namespace CADS

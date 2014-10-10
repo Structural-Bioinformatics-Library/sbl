@@ -24,6 +24,10 @@
 #include <SBL/CADS/Cell_complex_shelling_diagram.hpp>
 #endif
 
+#ifndef _SBL_IO_CELL_COMPLEX_SHELLING_DIAGRAM_SERIALIZE_HPP_
+#include <SBL/IO/Cell_complex_shelling_diagram_serialize.hpp>
+#endif
+
 #ifndef _SBL_MODULES_MOLECULAR_INTERFACES_MODULE_STATISTICS_HPP_
 #include <SBL/Modules/Molecular_interfaces_module_statistics.hpp>
 #endif

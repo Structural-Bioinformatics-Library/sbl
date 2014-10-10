@@ -1,4 +1,5 @@
 #include <SBL/CADS/Directed_acyclic_graph.hpp>
+#include <SBL/IO/Directed_acyclic_graph_serialize.hpp>
 #include <boost/archive/xml_oarchive.hpp>
 #include <boost/archive/xml_iarchive.hpp>
 #include <iostream>

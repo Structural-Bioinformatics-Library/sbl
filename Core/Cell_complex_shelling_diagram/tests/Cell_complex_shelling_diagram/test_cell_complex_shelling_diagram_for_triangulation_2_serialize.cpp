@@ -9,6 +9,7 @@
 #include <boost/iterator/transform_iterator.hpp>
 #include <boost/iterator/filter_iterator.hpp>
 
+#include <SBL/IO/Cell_complex_shelling_diagram_serialize.hpp>
 #include <boost/archive/xml_oarchive.hpp>
 
 //Instantiation of the 2D Delaunay triangulation with CGAL

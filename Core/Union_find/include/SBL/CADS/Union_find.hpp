@@ -4,7 +4,7 @@
 /**
    \file Union_find.hpp
    \brief Generic Union-Find data structure.
-   \author Tom Dreyfus
+   \author Frederic Cazals and Tom Dreyfus
    \details
    <b>Namespace</b>: CADS\n
 
@@ -83,6 +83,10 @@ namespace SBL
 
       //! Index type representing a vertex in the Union-Find data structure.
       typedef std::size_t                           UF_index_type;
+
+      //! The Union-Find data structure needs to access the index.
+      template <class T, class Vertex, bool InternalVertexTag> 
+      friend class T_Union_find_base;
     
       //! @}
       //! \name Attributes
@@ -93,11 +97,8 @@ namespace SBL
       //! Union-Find index.
       UF_index_type        m_uf_index;
 
-	  bool                 m_is_initialized;
-
-      //! The Union-Find data structure needs to access the index.
-      template <class T, class Vertex, bool InternalVertexTag> 
-      friend class T_Union_find_base;
+      //! Check that the index of the vertex has been initialized.
+      bool                 m_is_initialized;
 
       //! @}
       //! \name Constructors
@@ -105,7 +106,7 @@ namespace SBL
 
     public:
 
-      //! Default constructor initializing the Union-Find index at -1.
+      //! Default constructor if uninitalized index.
       inline Union_find_vertex_data_structure_base(void);
     
       //! @}
@@ -114,10 +115,11 @@ namespace SBL
 
     public:
 
+      //! \brief check that the index of the vertex has been initialized
       inline bool is_valid_union_find_index(void)const;
 
       //! \brief Access to the Union-Find index.
-      //! \pre The index is non-negative.
+      //! \pre The index is valid.
       inline UF_index_type get_union_find_index(void)const;
     
       //! @}
@@ -129,7 +131,7 @@ namespace SBL
       //! \brief Set the index used by the Union-Find algorithm.
       //! \details This method should be called only by the Union-Find
       //! data structure when inserting a new vertex.
-      //! \pre index is non-negative.
+      //! \pre index is valid.
       inline void set_union_find_index(UF_index_type index);
     
       //! @}

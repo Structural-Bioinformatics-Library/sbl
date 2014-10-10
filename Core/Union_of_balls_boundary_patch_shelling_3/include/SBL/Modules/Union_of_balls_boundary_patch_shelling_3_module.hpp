@@ -19,6 +19,10 @@
    <b>External Dependency list</b> :
  */
 
+#ifndef _SBL_IO_CELL_COMPLEX_SHELLING_DIAGRAM_SERIALIZE_HPP_
+#include <SBL/IO/Cell_complex_shelling_diagram_serialize.hpp>
+#endif
+
 #ifndef _SBL_IO_HIERARCHCIAL_SERIALIZATION_XML_ARCHIVE_HPP_
 #include <SBL/IO/Hierarchical_serialization_xml_archive.hpp>
 #endif
