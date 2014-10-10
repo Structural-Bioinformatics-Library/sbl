@@ -271,7 +271,8 @@ public:
 
 
     void train_and_prune(RP_MDL_result & res,Point_Cloud & pc, int split_size_threshold,
-                         int iter_max, double delta, bool comp_expectedGain, std::string persistencefname, std::string pvalueFname) {
+                         int iter_max, double delta, bool comp_expectedGain, std::string persistencefname, 
+                         std::string pvalueFname) {
 
         bool makeGraph=!persistencefname.empty();
 
@@ -330,6 +331,13 @@ public:
             if(makeGraph) {
                 //just go to the leaves and consider all pairs there, addProb(1)
                 tree.compute_votes(*cwg);
+            }
+            
+            if(i<10){
+              stringstream ss ;
+              ss << persistencefname << "_cc_J" << i << ".txt";
+              std::string s(ss.str());
+              tree.saveClusters(s);//s is passed by ref
             }
 
         }
