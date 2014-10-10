@@ -255,7 +255,7 @@ public:
       u = boost::add_vertex(tree);
       ELSampleConcept::get_sample(p).set_secondary_index(u);
       tree[u].sample = p;
-      //   std::cout << "nb recorded samples in record_sample: " << boost::num_vertices(tree) << std::endl;
+      //  std::cout << "nb recorded samples in record_sample: " << boost::num_vertices(tree) << std::endl;
       return u;
     }
 

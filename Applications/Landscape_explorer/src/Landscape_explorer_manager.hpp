@@ -92,7 +92,8 @@ public:
   void make_compare_distances();
 
   void dump_xml_summary();
- 
+  void dump_xml_summary(std::string& str);
+
   template <class Distance>
   void dump_histograms();
   void load_init_points();
@@ -121,6 +122,10 @@ void T_Landscape_explorer_manager<LandscapeExplorerTraits>::parse_command_line(i
   this->m_select->set_options(select_options);
   description.add(select_options);
 
+  boost::program_options::options_description gen_options("Sample Generator");
+  this->m_sample_gen->set_options(gen_options);
+  description.add(gen_options);
+  
 
   boost::program_options::variables_map vm; 
   if(m_accept->get_options() != NULL)
@@ -180,19 +185,53 @@ void T_Landscape_explorer_manager<LandscapeExplorerTraits>::run_application()
 
 }
 
+template <class LandscapeExplorerTraits>
+void T_Landscape_explorer_manager<LandscapeExplorerTraits>::dump_xml_summary(void)
+{
+  m_output_prefix =  m_params_loader->get_output_prefix();
+  std::string filename_bin = m_output_prefix + "__samples.bin";
+  std::ofstream out_bin(filename_bin.c_str());
+  
+  std::string filename_min_bin = m_output_prefix + "__minima.bin";
+  std::ofstream out_min_bin(filename_min_bin.c_str());
+
+  std::string filename_land = m_output_prefix + "__landscape_sampler.xml";
+  std::ofstream out_land(filename_land.c_str());
+
+
+  boost::archive::binary_oarchive* ar_mins = new boost::archive::binary_oarchive(out_min_bin);
+  m_landscape->dump_mins_to_binary(*ar_mins);
+
+  typename LandscapeExplorerTraits::Output_archive* ar_landscape = new  typename LandscapeExplorerTraits::Output_archive(out_land, out_bin);
+  m_landscape->dump_xml(*ar_landscape);
+  *ar_landscape << boost::serialization::make_nvp("extend",*m_extend);
+  *ar_landscape << boost::serialization::make_nvp("stop", *m_stop);
+  *ar_landscape << boost::serialization::make_nvp("accept", *m_accept);
+  *ar_landscape << boost::serialization::make_nvp("select", *m_select);
+  *ar_landscape << boost::serialization::make_nvp("time", m_landscape_explore_time);
+
+
+
+  delete ar_landscape;
+  delete ar_mins;
+  out_land.close();
+  out_min_bin.close();
+  out_bin.close();
+
+}
 
 
 template <class LandscapeExplorerTraits>
-void T_Landscape_explorer_manager<LandscapeExplorerTraits>::dump_xml_summary()
+void T_Landscape_explorer_manager<LandscapeExplorerTraits>::dump_xml_summary(std::string& str)
 {
-
-  std::string filename_bin = m_params_loader->get_output_prefix() + "__samples.bin";
+  m_output_prefix =   m_params_loader->get_output_prefix() + str;
+  std::string filename_bin = m_output_prefix + "__samples.bin";
   std::ofstream out_bin(filename_bin.c_str());
   
-  std::string filename_min_bin = m_params_loader->get_output_prefix() + "__minima.bin";
+  std::string filename_min_bin = m_output_prefix + "__minima.bin";
   std::ofstream out_min_bin(filename_min_bin.c_str());
 
-  std::string filename_land = m_params_loader->get_output_prefix() + "__landscape_sampler.xml";
+  std::string filename_land = m_output_prefix + "__landscape_sampler.xml";
   std::ofstream out_land(filename_land.c_str());
 
 

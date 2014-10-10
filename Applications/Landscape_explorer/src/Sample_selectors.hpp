@@ -186,6 +186,8 @@ inline EL_sample operator()(){
     while (!dist_ok){
       
       this->m_p_rand = (*m_sample_gen)();
+      //  std::cout<<ELSampleConcept::get_sample(this->m_p_rand).get_point()<<std::endl;
+
       EL_sample p_select = get_nearest_neighbour(this->m_p_rand, dist_ok);
       //ELSampleConcept::delete_sample(this->m_p_rand);
       if(dist_ok)
@@ -420,20 +422,21 @@ public:
   }
 
   inline bool is_existing(EL_sample& p){
-  //  EL_sample q = (*this)();
- //   assert(ELSampleConcept::get_sample(p).has_energy());
- //   assert(ELSampleConcept::get_sample(q).has_energy());
- //   FT delta = ELSampleConcept::get_sample(p).get_energy() - ELSampleConcept::get_sample(q).get_energy();
- //   if(CGAL::Uncertain<bool>(delta < 0).is_certain() && CGAL::Uncertain<bool>(delta < 0))
- //     delta *= -1;
- //   CGAL::Uncertain<bool> b2(delta <= 1e-3);
- //  return b2.is_certain() && b2;
-return false; 
- }
+    //  EL_sample q = (*this)();
+    //   assert(ELSampleConcept::get_sample(p).has_energy());
+    //   assert(ELSampleConcept::get_sample(q).has_energy());
+    //   FT delta = ELSampleConcept::get_sample(p).get_energy() - ELSampleConcept::get_sample(q).get_energy();
+    //   if(CGAL::Uncertain<bool>(delta < 0).is_certain() && CGAL::Uncertain<bool>(delta < 0))
+    //     delta *= -1;
+    //   CGAL::Uncertain<bool> b2(delta <= 1e-3);
+    //  return b2.is_certain() && b2;
+    return false; 
+  }
   inline EL_sample operator()(void){
     assert(m_sample_gen != NULL);
     if (!initialized){
       m_last_sample = (*m_sample_gen)();
+      std::cout<<ELSampleConcept::get_sample(m_last_sample).get_point()<<std::endl;
       initialized = true;
     }
     return m_last_sample;

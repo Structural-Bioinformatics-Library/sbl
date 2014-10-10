@@ -114,7 +114,7 @@ typedef Parameters_loader_for_TRRT<NT>                                Parameters
 
 typedef T_BLN_energy_evaluator<EL_sample, NT>                                   Height_evaluator;
 
-typedef T_BLN_sample_with_energy_generator<EL_sample, NT>                         Sample_generator;
+typedef T_BLN_sample_with_energy_generator_from_file<Kernel_d::Point_d, EL_sample, double>                         Sample_generator;
 
 typedef T_Sample_selector_for_RRT<Kernel_d::Point_d, Sample_generator, NNG_query>     Sample_selector;
 
@@ -156,15 +156,25 @@ int main(int argc, char *argv[])
 
   Landscape_explorer_manager1 app_a1;
   app_a1.parse_command_line(argc, argv);
+  std::string s_a1("_a1");
   app_a1.run_application();
-  app_a1.dump_xml_summary();
+  app_a1.dump_xml_summary(s_a1);
+  std::cout<<"End Acceptance 1"<<std::endl;
   Landscape_explorer_manager2 app_a2;
   app_a2.parse_command_line(argc, argv);
   app_a2.run_application();
-  app_a2.dump_xml_summary();
+  std::string s_a2("_a2");
+
+  app_a2.dump_xml_summary(s_a2);
+  std::cout<<"End Acceptance 2"<<std::endl;
+
   Landscape_explorer_manager3 app_a3;
   app_a3.parse_command_line(argc, argv);
   app_a3.run_application();
-  app_a3.dump_xml_summary();
+  std::string s_a3("_a3");
+
+  app_a3.dump_xml_summary(s_a3);
+  std::cout<<"End Acceptance 3"<<std::endl;
+
   return 0;
 }
