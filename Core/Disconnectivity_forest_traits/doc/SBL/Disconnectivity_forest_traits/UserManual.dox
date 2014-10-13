@@ -9,13 +9,8 @@
 
 \tableofcontents
 
-Here, you should provide the User Manual of your package.
 
-
-
-
-
-
+\tored{as pict: put the inset prepared for BLN69}
 
 \section sec-disconnectivity-forest-traits-goals  Goals
 \comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
@@ -50,10 +45,26 @@ can be edited back so as to math the DG associated with a smaller
 persistence threshold.
  
 \li The simplification with a threshold \eql{\tau} and the selection
-of level sets with an elevation \eql{h} do not commute: one must first
-apply persistence, and then carry out the proper selection.
+of level sets with an elevation \eql{h} do not commute.
 
-\tored{plug small example with 3 nodes}
+\tored{Todo: if simplif done before level set selection, filter out nodes above the threshold
+in the outpu?}
+
+\anchor fig-persistence-and-selection-do-not-commute
+<center>
+<table  border="1" class="image">
+<tr><td>
+<IMG align="MIDDLE" src="../fig/persistence-and-selection-do-not-commute.jpg" height="300"/>
+</td></tr>
+<tr><td class="caption"> 
+<b> Simplification and  persistence do not commute  </b>
+(A) A DG with two local mins (nodes 1 and 2) and one saddle (node 3) 
+(B) Simplified landscape assuming that the persistence of the pair
+(2,3) is less than the threshold used for persistence.
+</td></tr>
+</table>
+</center>
+
 
 
 \section sec-disconnectivity-forest-traits-using Using disconnectivity-forest-traits
@@ -84,27 +95,34 @@ apply persistence, and then carry out the proper selection.
 
 The algorithm maintains the following data structures:
 
+\li Forest (F): the forest of binary trees coding the merge events
+associated with UFg.
+
 \li UF global (UFg): a UF data structure to maintain the c.c., upon
 performing the union, find, merge operations.
-
-\li Forest: the forest of binary trees coding the merge events
-associated with UFg.
 
 \li UF persistent basins (UFpb): a reversible UF data structures,
 whose c.c. correspond to the persistent basins which exist at a given
 height h.
 
-\li Coalescence map: consider a pair (minimum m, saddle s),
+\li Coalescence map (CM): consider a pair (minimum m, saddle s),
 corresponding to the creation of a cc at a, and to its death at s. We
 map the pair (m,s) to the persistence of m, namely w(s)-w(m).
 
 
+The algorithm consists of three steps:
+
+\li Step one: construction of the DG.
+
+\li Step two: simplification via persistence --- if a threshold is passed.
+
+\li Step three: construction of sub-level (or super-level) sets.
 
 
 \subsection sec-disconnectivity-forest-traits-terminology Terminology
 \comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-\tored{Tom: mention the DS these notions refer to}
+\tored{Tom: for each notion, mention the DS it belong to, ie F or UFg or UFpb or CM}
 
 Terminology to represent a directed forest. Trees are directed, from
 the root to the leaves.
@@ -149,9 +167,10 @@ of this connexion is over the threshold.
 
 
 
-\subsection sec-disconnectivity-forest-traits-step-one Step One: building the disconnectivity forest
+\subsection sec-disconnectivity-forest-traits-step-one Step One: construction of the DG
 \comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
+\tored{todo here:mention the tags used for the 2 steps: is active, is selected?}
 
 This is done by updating in parallel a boost graph together with a
 union-find structure. While the boost graph gives the structure of the
@@ -181,9 +200,8 @@ Two remarks:
    created with only one outgoing edge incident to the common root of
    the two input leaves.
 
-\subsection sec-disconnectivity-forest-traits-step-two Step Two: Persistence
+\subsection sec-disconnectivity-forest-traits-step-two Step Two: simplification via persistence
 \comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
-
 
 We want to filter the disconnectivity forest following the persistence
 of the connexions. In order to do that, we first need to sort all
@@ -261,25 +279,26 @@ persistences, that is updated at each insertion of an internal vertex
 in O(log(n)), where n is the number of leaves. All other operations
 are performed in a constant time. 
 
-\subsection sec-disconnectivity-forest-traits-step-three Step Three: Dealing with a threshold over the dates
+\subsection sec-disconnectivity-forest-traits-step-three Step Three: construction of sub-level (or super-level) sets
 \comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 
-Another wanted feature is to access to the forest data structure
-assuming that the forest is cut at a given date. In particular, this
-allows to build the so called basins (or clusters). The different
-features that we need for a given date threshold are:
+Consider a (simplified) DG. In using a threshold to select event
+occurring before or after that threshold, one wishes to access:
 
-\li the number of connected components
+\li the number of connected components of sub-level (or super-level) sets,
 
-\li the smallest / largest leaf for each connected component
+\li the smallest / largest leaf for each connected component;
 
-\li the composition of each connected component
+\li the composition i.e. the of each connected component (one may call
+each c.c. a cluster).
 
+Given the DG, we  we proceed as follows to retrieve this information:
 
-
-
-
+\li We perform a postfix traversal of the DG. Upon processing the
+children of a node n, we check whether the edges connecting n to its
+left (and right) children cross the threshold or not. If so, node n is
+not selected.
 
 
 
