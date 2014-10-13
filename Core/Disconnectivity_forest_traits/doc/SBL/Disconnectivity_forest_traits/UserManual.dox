@@ -12,49 +12,149 @@
 Here, you should provide the User Manual of your package.
 
 
+
+
+
+
+
+\section sec-disconnectivity-forest-traits-goals  Goals
+\comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+Consider a union-find process whose events are associated with a
+weight (a real number), as it is the case in Morse theory. That is,
+there are 3 types of events: creation (of cc), merge (of cc),
+accretion (one point and one cc). Because events come with a weight,
+c.c. have a birth date and a death date, and can be analyzed using
+topological persistence.
+
+This package provides the following functionalities:
+
+\li Build the <em> disconnectivity graph (DG)</em> coding the merge events
+associated with the UF process
+
+\li Simplify the previous tree using topological persistence. Recall
+that the persistence of a structure is the duration of its lifetime.
+In particular, all events are persistent with a null threshold
+\eql{\tau=0}, while increasing the threshold \eql{\tau} results in a
+simplification of the representation.  .
+
+\li Give access to the sub-level (or super-level) sets at a given
+height / weight.
+
+
+The following comments are in order:
+
+\li The DG build contains the information relative to all events. In
+particular, even if simplified with a given persistence threshold, it
+can be edited back so as to math the DG associated with a smaller
+persistence threshold.
+ 
+\li The simplification with a threshold \eql{\tau} and the selection
+of level sets with an elevation \eql{h} do not commute: one must first
+apply persistence, and then carry out the proper selection.
+
+\tored{plug small example with 3 nodes}
+
+
+\section sec-disconnectivity-forest-traits-using Using disconnectivity-forest-traits
+\comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+\subsection sec-disconnectivity-forest-traits-using-prereqs Pre-requisites
+\comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+\subsection sec-disconnectivity-forest-traits-using-input Input: Specifications and File Types
+\comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+\subsection sec-disconnectivity-forest-traits-using-output Output: Specifications and File Types
+\comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+
+
+
+
+
+
+
+
+\section sec-disconnectivity-forest-traits-algos Algorithms and Methods
+\comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+\subsection sec-disconnectivity-forest-traits-overview Overview
+\comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+The algorithm maintains the following data structures:
+
+\li UF global (UFg): a UF data structure to maintain the c.c., upon
+performing the union, find, merge operations.
+
+\li Forest: the forest of binary trees coding the merge events
+associated with UFg.
+
+\li UF persistent basins (UFpb): a reversible UF data structures,
+whose c.c. correspond to the persistent basins which exist at a given
+height h.
+
+\li Coalescence map: consider a pair (minimum m, saddle s),
+corresponding to the creation of a cc at a, and to its death at s. We
+map the pair (m,s) to the persistence of m, namely w(s)-w(m).
+
+
+
+
+\subsection sec-disconnectivity-forest-traits-terminology Terminology
+\comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+\tored{Tom: mention the DS these notions refer to}
+
 Terminology to represent a directed forest. Trees are directed, from
 the root to the leaves.
 
 \li vertex: a vertex in the disconnectivity forest
 
+\li weight : a real number used to order the vertices.  note that
+along an edge, the variation of the weight is monotonic (increases or
+decreases from parent to child, and vice versa).
+
 \li child : the target vertex of an edge outgoing from this vertex
 
 \li parent : the source vertex of an edge ingoing to this vertex
 
-\li descendant : any vertex that can be reached by recursively visiting all the children of this vertex
+\li descendant : any vertex that can be reached by recursively
+visiting all the children of this vertex
 
-\li ancestor : any vertex that can be reached by recursively visiting all the parents of this vertex
+\li ancestor : any vertex that can be reached by recursively visiting
+all the parents of this vertex
 
 \li root : a vertex with no parent
 
 \li leaf :  a vertex with no child
 
-
-
 \li connexion : a vertex with at least one child
-
-
-\li weight : a real number used to order the vertices.  note that
-along an edge, the variation of the weight is monotonic (increases or
-decreases from parent to child, and vice versa).
-
 
 
 
 \li persistence of two vertices: it is the absolute value of the difference between the date of the two vertices.
 
-\li persistence of a connexion: let l the leaf having this connexion as ancestor such that the persistence of l and this connexion is maximal: this persistence if the persistence of this connexion.
+\li persistence of a connexion: let l the leaf having this connexion
+as ancestor such that the persistence of l and this connexion is
+maximal: this persistence if the persistence of this connexion.
 
-\li persistent connexion: given a threshold, a connexion is said persistent if its persistence is larger than the threshold
+\li persistent connexion: given a threshold, a connexion is said
+persistent if its persistence is larger than the threshold
 
-\li persistent leaf: given a threshold, a leaf is said persistent if there is no connexion such that the persistence of the connexion is the persistence of the leaf with the connexion, or if the persistence of this connexion is over the threshold.
+\li persistent leaf: given a threshold, a leaf is said persistent if
+there is no connexion such that the persistence of the connexion is
+the persistence of the leaf with the connexion, or if the persistence
+of this connexion is over the threshold.
 
 
-Design:
 
-\li Step 1 : constructing the disconnectivity forest. This is done by
-updating in parallel a boost graph together with a union-find
-structure. While the boost graph gives the structure of the
+\subsection sec-disconnectivity-forest-traits-step-one Step One: building the disconnectivity forest
+\comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+
+This is done by updating in parallel a boost graph together with a
+union-find structure. While the boost graph gives the structure of the
 disconnectivity forest, the union-find structure gives a short access
 to the number of connected components and the composition of each
 component. In order to do so, a union-find structure is attached to
@@ -81,7 +181,9 @@ Two remarks:
    created with only one outgoing edge incident to the common root of
    the two input leaves.
 
-\li Step 2 : dealing with the persistence
+\subsection sec-disconnectivity-forest-traits-step-two Step Two: Persistence
+\comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
 
 We want to filter the disconnectivity forest following the persistence
 of the connexions. In order to do that, we first need to sort all
@@ -159,7 +261,9 @@ persistences, that is updated at each insertion of an internal vertex
 in O(log(n)), where n is the number of leaves. All other operations
 are performed in a constant time. 
 
-\li Step 3 : dealing with a threshold over the dates
+\subsection sec-disconnectivity-forest-traits-step-three Step Three: Dealing with a threshold over the dates
+\comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
 
 Another wanted feature is to access to the forest data structure
 assuming that the forest is cut at a given date. In particular, this
@@ -171,6 +275,29 @@ features that we need for a given date threshold are:
 \li the smallest / largest leaf for each connected component
 
 \li the composition of each connected component
+
+
+
+
+
+
+
+
+\section sec-disconnectivity-forest-traits-code Programmer's Workflow
+\comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+\subsection sec-disconnectivity-forest-traits-code-prereqs Pre-requisites
+\comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+\subsection sec-disconnectivity-forest-traits-code-workflow The Workflow Class
+\comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+\subsection sec-disconnectivity-forest-traits-code-traits The Traits Class
+\comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+
+
+
 
 
 \endPackageUserManual{Disconnectivity_forest_traits}
