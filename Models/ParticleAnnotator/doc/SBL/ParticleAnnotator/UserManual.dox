@@ -1,0 +1,15 @@
+/**
+\newModelsPackage{ParticleAnnotator, Here you should put an abstract of your package}
+*/
+
+/**
+\startPackageUserManual{ParticleAnnotator}
+
+\addLogoLegend{ParticleAnnotator}
+
+\tableofcontents
+
+Here, you should provide the User Manual of your package.
+
+\endPackageUserManual{ParticleAnnotator}
+*/
