@@ -113,10 +113,10 @@ namespace SBL
     T_Transition_graph_builder_from_DB_of_critical_points_module<ModuleInput, ModuleTraits>::
     statistics(std::ostream& out)
     {
-      out << " Transition Graph BUilder statistics..." << std::endl;
+      out << " Transition Graph Builder statistics..." << std::endl;
       out << Transition_graph_traits::num_minima(this->m_graph) << " minima in graph." << std::endl;
       out << Transition_graph_traits::num_transition_states(this->m_graph) << " transition states in graph." << std::endl;
-      out <<  (this->m_num_edges - Transition_graph_traits::num_transition_states(this->m_graph)) << " loop(s) discarded." << std::endl;
+      out <<  (this->m_num_edges - Transition_graph_traits::num_transition_states(this->m_graph)) << " discarded transition(s)." << std::endl;
     }
   
     template<class ModuleInput, class ModuleTraits>
@@ -186,9 +186,18 @@ namespace SBL
 	    else
 	      {
 		EL_sample_rep sample = *begin;
-		Transition_graph_traits::add_transition_state(edges[i].first, edges[i].second, sample, this->m_graph);
+		if(SBL::Models::get_sample(this->m_graph[edges[i].first]).get_height() < SBL::Models::get_sample(sample).get_height() &&
+		   SBL::Models::get_sample(this->m_graph[edges[i].second]).get_height() < SBL::Models::get_sample(sample).get_height())
+		  Transition_graph_traits::add_transition_state(edges[i].first, edges[i].second, sample, this->m_graph);
+		else
+		  std::cerr << "Warning: found transition lower than incident minima !" << std::endl;
 		begin++;
 	      }
+	  }
+	else
+	  {
+	    if(begin != end)
+	      begin++;
 	  }
     }
     

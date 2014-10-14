@@ -488,7 +488,8 @@ namespace SBL
 	{
 	  if(boost::in_degree(u, this->m_G) == 0)
 	    {
-	      return boost::out_degree(u, this->m_G) > 1 && this->m_G[u].is_persistent_internal_vertex;
+	      //if the root is not a leaf, it is a persistent internal vertex.
+	      return boost::out_degree(u, this->m_G) == 0 || this->m_G[u].is_persistent_internal_vertex;
 	    }
 	  else
 	    {
@@ -801,7 +802,7 @@ namespace SBL
       while(!Self::is_leaf(root, F) && !Self::is_internal_vertex(root, F))
 	root = boost::target(*boost::out_edges(root, F).first, F);
       vertices.push(root);
-      Vertex root_G = boost::add_vertex(G);
+      typename boost::graph_traits<OtherGraph>::vertex_descriptor root_G = boost::add_vertex(G);
       G[root_G] = Self::get_date(root, F);
       *out = root;
       vertices_map.insert(std::make_pair(root, root_G));
@@ -813,7 +814,7 @@ namespace SBL
 	{
 	  Vertex v = vertices.top();
 	  vertices.pop();
-	  Vertex v_G = vertices_map[v];
+	  typename boost::graph_traits<OtherGraph>::vertex_descriptor v_G = vertices_map[v];
 	  std::list<Vertex> children;
 	  Self::incident_vertices(v, F, std::back_inserter(children));
 	  typename Union_find::Vertex* uf_v = union_find.find_set(union_find[v]);
@@ -827,7 +828,7 @@ namespace SBL
 	    else
 	      {
 		vertices.push(*jt);
-		Vertex child = boost::add_vertex(G);
+		typename boost::graph_traits<OtherGraph>::vertex_descriptor child = boost::add_vertex(G);
 		G[child] = Self::get_date(*jt, F);
 		*out = *jt;
 		vertices_map.insert(std::make_pair(*jt, child));

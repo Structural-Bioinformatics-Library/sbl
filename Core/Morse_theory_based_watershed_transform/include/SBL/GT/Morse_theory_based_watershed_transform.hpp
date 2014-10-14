@@ -218,6 +218,8 @@ namespace SBL
 
       inline const Graph& get_graph(void)const;
 
+      inline typename Disconnectivity_forest_traits::Vertex get_disconnectivity_vertex(Vertex u)const;
+
       inline Disconnectivity_forest& get_disconnectivity_forest(void);
 
       //update the threshold and merge / unmerge basins.
@@ -416,6 +418,8 @@ namespace SBL
 
     public:
 
+      typedef typename Morse_theory_based_watershed_transform_base::Disconnectivity_forest_traits  Disconnectivity_forest_traits;
+
       typedef typename Morse_theory_based_watershed_transform_base::Disconnectivity_forest         Disconnectivity_forest;
 
       //! \name Attributes
@@ -448,6 +452,8 @@ namespace SBL
     public: 
 
       inline const Graph& get_graph(void)const;
+
+      inline typename Disconnectivity_forest_traits::Vertex get_disconnectivity_vertex(Vertex u)const;
 
       inline Disconnectivity_forest& get_disconnectivity_forest(void);
 
@@ -782,7 +788,6 @@ namespace SBL
     build(const Graph& graph)
     {
       this->initialize(graph);
-
       this->build_basins(this->m_sorted_vertices->begin(), this->m_sorted_vertices->end());
     }
 
@@ -805,6 +810,15 @@ namespace SBL
     {
       assert(this->m_graph != NULL);
       return *this->m_graph;
+    }
+
+    template <class ElevatedGraphTraits>
+    typename T_Morse_theory_based_watershed_transform_for_minima<ElevatedGraphTraits>::Disconnectivity_forest_traits::Vertex
+    T_Morse_theory_based_watershed_transform_for_minima<ElevatedGraphTraits>::
+    get_disconnectivity_vertex(Vertex u)const
+    {
+      assert(this->m_vertices_map[u].second);
+      return this->m_vertices_map[u].first;
     }
 
     template <class ElevatedGraphTraits>
@@ -846,7 +860,7 @@ namespace SBL
     T_Morse_theory_based_watershed_transform_for_minima<ElevatedGraphTraits>::
     is_minimum(Vertex u)
     {
-      return Disconnectivity_forest_traits::is_leaf(this->m_vertices_map[u], this->m_forest);
+      return Disconnectivity_forest_traits::is_leaf(this->m_vertices_map[u].first, this->m_forest);
     }
     
     template <class ElevatedGraphTraits>
@@ -866,7 +880,7 @@ namespace SBL
     T_Morse_theory_based_watershed_transform_for_minima<ElevatedGraphTraits>::
     is_saddle(Vertex u)const
     {
-      return Disconnectivity_forest_traits::is_internal_vertex(this->m_vertices_map[u], this->m_forest);
+      return Disconnectivity_forest_traits::is_internal_vertex(this->m_vertices_map[u].first, this->m_forest);
     }
     
     template <class ElevatedGraphTraits>
@@ -1203,6 +1217,14 @@ namespace SBL
     get_graph(void)const
     {
       return this->m_transform_base.get_graph();
+    }
+
+    template <class ElevatedGraphTraitsBase>
+    typename T_Morse_theory_based_watershed_transform_for_maxima<ElevatedGraphTraitsBase>::Disconnectivity_forest_traits::Vertex
+    T_Morse_theory_based_watershed_transform_for_maxima<ElevatedGraphTraitsBase>::
+    get_disconnectivity_vertex(Vertex u)const
+    {
+      return this->m_transform_base.get_disconnectivity_vertex(u);
     }
 
     template <class ElevatedGraphTraitsBase>
