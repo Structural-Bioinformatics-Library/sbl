@@ -35,12 +35,20 @@ namespace SBL
 
       double               m_edge_width;
 
+      double               m_x_min;
+
+      double               m_x_max;
+
+      double               m_y_min;
+
+      double               m_y_max;
+
       //Constructors
 
     public:
 
       inline T_Disconnectivity_forest_drawer_eps(GraphEmbedder& embedder,
-					       std::ostream& out = std::cout)
+						 std::ostream& out = std::cout)
 	: m_embedder(embedder),
 	  m_out(&out),
 	  m_is_straight_edge(true),
@@ -72,6 +80,13 @@ namespace SBL
       //Functors
 
     public:
+
+      template <class Vertex>
+      inline void draw_name(Vertex v, const std::string& name)
+      {		
+	*this->m_out << this->m_embedder(v).first << " " << this->m_embedder(v).second  << " moveto" << std::endl;
+	*this->m_out << "(" << name << ") show" << std::endl;
+      }
 
       template <class Vertex>
       inline void operator()(Vertex v)const
@@ -201,21 +216,20 @@ namespace SBL
 	*this->m_out << "%%Pages: 1" << std::endl;
 	*this->m_out << "%%DocumentData: Clean7Bit" << std::endl;
 
-	double x_min, x_max, y_min, y_max;
-	this->get_bounding_box(begin, end, x_min, x_max, y_min, y_max);
+	this->get_bounding_box(begin, end, this->m_x_min, this->m_x_max, this->m_y_min, this->m_y_max);
 
-	if(x_max == x_min)
+	if(this->m_x_max == this->m_x_min)
 	  return;
 
-	this->m_embedder.set_x_dilatation(500/(x_max - x_min));
-	this->m_embedder.set_x_shift(-x_min*this->m_embedder.get_x_dilatation() + 50);
-	this->m_embedder.set_y_dilatation(500/(y_max - y_min));
-	this->m_embedder.set_y_shift(-y_min*this->m_embedder.get_y_dilatation() + 50);
+	this->m_embedder.set_x_dilatation(500/(this->m_x_max - this->m_x_min));
+	this->m_embedder.set_x_shift(-this->m_x_min*this->m_embedder.get_x_dilatation() + 50);
+	this->m_embedder.set_y_dilatation(500/(this->m_y_max - this->m_y_min));
+	this->m_embedder.set_y_shift(-this->m_y_min*this->m_embedder.get_y_dilatation() + 50);
 
 
 	//draw y axis
-	double new_y_min = y_min*this->m_embedder.get_y_dilatation() + this->m_embedder.get_y_shift();
-	double new_y_max = y_max*this->m_embedder.get_y_dilatation() + this->m_embedder.get_y_shift();
+	double new_y_min = this->m_y_min*this->m_embedder.get_y_dilatation() + this->m_embedder.get_y_shift();
+	double new_y_max = this->m_y_max*this->m_embedder.get_y_dilatation() + this->m_embedder.get_y_shift();
 	*this->m_out <<"newpath"<<std::endl;
 	*this->m_out  << 1 << " " << new_y_min << " moveto" << std::endl;
 	*this->m_out  << 1 << " " << new_y_max << " lineto"<<std::endl;

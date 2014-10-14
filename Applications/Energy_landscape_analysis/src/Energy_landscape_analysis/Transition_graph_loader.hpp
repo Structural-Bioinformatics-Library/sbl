@@ -86,10 +86,10 @@ namespace SBL
   
       typedef T_Transition_graph_loader<InputArchive, TransitionGraphTraits>   Self;
 
-      typedef SBL::Modules::Loader_base                             Base;
+      typedef SBL::Modules::Loader_base                                        Base;
 
       //! List of serialized data.
-      typedef std::vector<typename TransitionGraphTraits::Graph>                           Data_vector;
+      typedef std::vector<typename TransitionGraphTraits::Graph*>              Data_vector;
 
       //! \name Attributes
       //! @{
@@ -212,7 +212,7 @@ namespace SBL
     get_data(unsigned i)const
     {
       assert(i < this->get_number_of_data());
-      return this->m_data[i];
+      return *this->m_data[i];
     }
 
     template <class InputArchive, class TransitionGraphTraits>
@@ -221,7 +221,7 @@ namespace SBL
     get_data(unsigned i)
     {
       assert(i < this->get_number_of_data());
-      return this->m_data[i];
+      return *this->m_data[i];
     }
 
     template <class InputArchive, class TransitionGraphTraits>
@@ -230,7 +230,7 @@ namespace SBL
     get_data(void)const
     {
       assert(this->get_number_of_data() == 1);
-      return this->m_data.front();
+      return *this->m_data.front();
     }
 
     template <class InputArchive, class TransitionGraphTraits>
@@ -239,7 +239,7 @@ namespace SBL
     get_data(void)
     {
       assert(this->get_number_of_data() == 1);
-      return this->m_data.front();
+      return *this->m_data.front();
     }
 
     template <class InputArchive, class TransitionGraphTraits>
@@ -296,12 +296,27 @@ namespace SBL
 	    {
 	      std::ifstream in(this->m_file_names[i].c_str());
 	      InputArchive* ar = new InputArchive(in);
-	      this->m_data.push_back(typename TransitionGraphTraits::Graph());
+	      this->m_data.push_back(new typename TransitionGraphTraits::Graph());
 	      // *ar & boost::serialization::make_nvp("graph", this->m_data.back());
 	      SBL::IO::load<typename TransitionGraphTraits::Sample_rep, 
 	      		    typename TransitionGraphTraits::Sample_weight, 
 	      		    typename TransitionGraphTraits::Vertex_container, 
-	      		    typename TransitionGraphTraits::Edge_container>(*ar, this->m_data.back());
+	      		    typename TransitionGraphTraits::Edge_container>(*ar, *this->m_data.back());
+
+	      for(typename boost::graph_traits<typename TransitionGraphTraits::Graph>::vertex_iterator
+		    it = boost::vertices(*this->m_data.back()).first; it != boost::vertices(*this->m_data.back()).second; it++)
+		if(*it == 179366)
+		  {
+		    std::cout << "179366: " << (*this->m_data.back())[*it]->get_height() << std::endl;
+		    for(typename boost::graph_traits<typename TransitionGraphTraits::Graph>::out_edge_iterator
+			  jt = boost::out_edges(*it, *this->m_data.back()).first; jt != boost::out_edges(*it, *this->m_data.back()).second; jt++)
+		      {
+			std::cout << "Transition incident to 179366: " << *jt << ": " << (*this->m_data.back())[*jt]->get_height() << std::endl;
+			std::cout << "Minimum incident to 179366: " << boost::target(*jt, *this->m_data.back()) << ": " << (*this->m_data.back())[boost::target(*jt, *this->m_data.back())]->get_height() << std::endl;
+
+		      }
+		  }
+
 	      delete ar;
 	      in.close();
 	    }
