@@ -9,7 +9,59 @@
 
 \tableofcontents
 
-Here, you should provide the User Manual of your package.
+Annotating particles with properties (chemical, physical, biological)
+is a common task faced while modeling macro-molecular systems. These
+annotations come on top of properties associated with models resulting
+from experiments. In particular, for atoms, the annotations aim at
+complementing those typically found in a PDB file.
 
-\endPackageUserManual{ParticleAnnotator}
-*/
+Typical atomic annotations are the following ones:
+
+\li Atomic radii, be they van der Waals radii or so-called group radii
+(which account for the absence of H atoms)
+
+\li Atomic groups, based on chemical properties.
+
+\li a.a. groups, also based on chemical properties.
+
+\li Solvation properties, for atoms or a.a.
+
+
+From the user's standpoint, the coupling between applications and
+annotations is guided by the following principles:
+
+\li If possible, the basic processing carried out by a given
+executable depends on standard properties (such as those found in a
+PDB) file rather than on annotations.
+
+\li However, the application may offer a post-processing of the data
+based upon particular properties. This post-processing is integrated
+to the application, so that users do not have to recode this
+post-processing.
+
+For example, consider the application vorlume, which computes
+molecular surfaces and volumes. As a post-processing, one may add up
+the solvent accessible surface areas of polar or charged atoms. This
+post-processing requires passing a file specifying the annotations,
+which provides flexibility and in particular makes it possible to
+compare various annotations.
+
+\li Results using annotations are dumped into specific files, to avoid
+cluttering the default output files. These files are dumped into XML
+format, to ease processing with PALSE.
+
+From the programming standpoint,  annotations are handled as follows:
+
+\li Annotations are specified in a text file, which contains
+properties, and for each property, the enumeration of values for the
+different  atoms.
+
+\li Annotations are parsed by a model class, compliant with the
+concept XXX.
+
+\li Annotations are stored in instances of classes which inherit from
+Default_atom_traits or Default_amino_acid_model etc.
+
+
+
+\endPackageUserManual{ParticleAnnotator} */
