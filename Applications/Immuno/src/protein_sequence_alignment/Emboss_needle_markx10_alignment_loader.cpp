@@ -85,6 +85,4 @@ read_alignment_and_statistics(std::vector<std::string> &aligned_sequences,
   // push the last sequence in the container
   aligned_sequences.push_back(current_seq);  
   align_fs.close();
-  // cleanup
-  //  std::remove(this->alignment_file_path.c_str());
 }

@@ -6,22 +6,39 @@ import subprocess
 
 """
 Runs various SBL programs to data to be analysed in the context of affinity prediction
-
-
 """
+
+# get an unbuffered stdout to cope with the unbuffered output of the
+# c++ code
+unbuffered_std_out = os.fdopen(sys.stdout.fileno(), 'w', 0)
+sys.stdout.close()
+sys.stdout = unbuffered_std_out
+
+if "SBL_BIN_DIR" in os.environ:
+    exec_dir = os.environ["SBL_BIN_DIR"] + "/"
+else:
+    sys.exit("Error: environment variable $SBL_BIN_DIR is not set")
+
+if "SBL_DIR" in os.environ:
+    sbl_dir = os.environ["SBL_DIR"] + "/"
+else:
+    sys.exit("Error: environment variable $SBL_DIR is not set")
+
+home = os.environ["HOME"] + "/"
+
+
 
 # PDB_stucture_MAP_reordered_modif.out
 if len(sys.argv) < 2:
     sys.exit("Usage: %s id_chains.tsv" % sys.argv[0])
 
-exec_dir = "/user/smarille/home/projects/proj-soft/sbl/sbl_bin/"
-pdb_dir = "/user/smarille/home/projects/proj-research/simon-papers/trunk/scripts/IMGT/affinity_flexibility/affinity/structures/"
+pdb_dir = home + "projects/proj-research/simon-papers/trunk/scripts/IMGT/affinity_flexibility/affinity/structures/"
 sbl_execs = ("sbl-vorpack-ABW.exe",
          "sbl-vorlume-pdb-whole-output.exe")#,
          #"sbl-intervor-ABW-atomic.exe")
 align_exec = "align_PDB_sequences.exe"
-needle_path = "/run/netsop/u/sop-nas2a/vol/home_abs/smarille/projects/proj-soft/sbl/Applications/Immuno/src/protein_sequence_alignment/EMBOSS-6.6.0/emboss/needle"
-id_matrix_path = "/run/netsop/u/sop-nas2a/vol/home_abs/smarille/projects/proj-soft/sbl/Applications/Immuno/src/protein_sequence_alignment/id_matrix.txt"
+needle_path = sbl_dir + "Applications/Immuno/src/protein_sequence_alignment/EMBOSS-6.6.0/emboss/needle"
+id_matrix_path = sbl_dir + "Applications/Immuno/src/protein_sequence_alignment/id_matrix.txt"
 options = ("-P _PARTS1_ -P _PARTS2_ --hetatoms --no-boundary-shell -v -w -l", 
            "--load-chains _PARTS1__PARTS2_ --hetatoms -v -w -l")#,
            #"-P _PARTS1_ -P _PARTS2_ --extra-interfaces --hetatoms -v -w -l")
