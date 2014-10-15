@@ -501,6 +501,8 @@ namespace SBL
 	out << "Number of maxima: " << n << std::endl;
       else
 	out << "Number of minima: " << n << std::endl;
+      n = this->get_number_of_roots();
+      out << "Number of trees: " << n << std::endl;
 
       if(!this->m_no_popup)
 	{
@@ -639,11 +641,6 @@ namespace SBL
 					  F_tmp[boost::target(*it, F_tmp)] <= this->m_levelset))
 	      union_find.union_sets(union_find[boost::source(*it, F_tmp)], union_find[boost::target(*it, F_tmp)]);
 	  }
-      std::cerr << "nb vertices in original graph: " << boost::num_vertices(this->m_watershed_transform_minima.get_graph()) << std::endl;
-      std::cerr << "nb minima in original forest: " << Disconnectivity_forest_traits::get_number_of_leaves(*forest) << std::endl;
-      std::cerr << "nb vertices in original forest: " << boost::num_vertices(*forest) << std::endl;
-      std::cerr << "nb vertices: " << union_find.get_number_of_vertices() << std::endl;
-      std::cerr << "nb cc: " << union_find.get_number_of_independent_sets() << std::endl;
       //sort the cc by increasing size
       std::multimap<unsigned, Vertex> size_to_cc;
       for(typename SBL::CADS::Union_find_default::Leaders_iterator it = union_find.leaders_begin(); it != union_find.leaders_end(); it++)
@@ -695,6 +692,7 @@ namespace SBL
       
       for(typename boost::graph_traits<Active_graph>::edge_iterator it = boost::edges(this->m_active_forest).first; it != boost::edges(this->m_active_forest).second; it++)
 	drawer(boost::source(*it, this->m_active_forest), boost::target(*it, this->m_active_forest), this->m_active_forest);
+
       if(this->m_show_vertex_names)
 	for(typename boost::graph_traits<Active_graph>::vertex_iterator it = boost::vertices(this->m_active_forest).first; it != boost::vertices(this->m_active_forest).second; it++)
 	  {

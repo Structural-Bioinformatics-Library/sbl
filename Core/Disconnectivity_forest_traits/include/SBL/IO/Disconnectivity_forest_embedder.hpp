@@ -122,7 +122,6 @@ namespace SBL
 	    it++;
 	  }
 	assert(is_decided);
-
 	std::set<Vertex> not_roots;
 	for(typename boost::graph_traits<Forest>::edge_iterator it = boost::edges(forest).first; it != boost::edges(forest).second; it++)
 	  not_roots.insert(boost::target(*it, forest));
@@ -233,35 +232,79 @@ namespace SBL
       {
 	if(this->m_number_of_vertices_map[root] > 0)
 	  return this->m_number_of_vertices_map[root];
-	std::list<Vertex> vertices;
-	std::copy(boost::adjacent_vertices(root, forest).first, boost::adjacent_vertices(root, forest).second, std::back_inserter(vertices));
-	unsigned n = 0;
-	if(!vertices.empty())
-	  for(typename std::list<Vertex>::const_iterator it = vertices.begin(); it != vertices.end(); it++)
-	    n += this->number_of_vertices_in_subtree(forest, *it);
-	    
-	this->m_number_of_vertices_map[root] = n + 1;
-	return n + 1;
-      };
+
+	std::stack<Vertex> postfix_subtree;
+	std::stack<Vertex> vertices;
+	postfix_subtree.push(root);
+	vertices.push(root);
+	while(!vertices.empty())
+	  {
+	    Vertex u = vertices.top();
+	    vertices.pop();
+
+	    for(typename boost::graph_traits<Forest>::adjacency_iterator 
+		  it = adjacent_vertices(u, forest).first; it != adjacent_vertices(u, forest).second; it++)
+	      if(this->m_number_of_leaves_map[*it] == 0)
+		{
+		  vertices.push(*it);
+		  postfix_subtree.push(*it);
+		}	    
+	  }
+
+	while(!postfix_subtree.empty())
+	  {
+	    Vertex u = postfix_subtree.top();
+	    postfix_subtree.pop();
+	    unsigned n = 1;
+	    for(typename boost::graph_traits<Forest>::adjacency_iterator 
+		  it = adjacent_vertices(u, forest).first; it != adjacent_vertices(u, forest).second; it++)
+	      n += this->m_number_of_vertices_map[*it];
+	    this->m_number_of_vertices_map[u] = n;
+	  }
+
+	return this->m_number_of_vertices_map[root];
+      }
 
       inline unsigned number_of_leaves_in_subtree(const Forest& forest, Vertex root)
       {
 	if(this->m_number_of_leaves_map[root] > 0)
 	  return this->m_number_of_leaves_map[root];
 
-	std::vector<Vertex> vertices;
-	
-	std::copy(boost::adjacent_vertices(root, forest).first, boost::adjacent_vertices(root, forest).second, std::back_inserter(vertices));
-	unsigned n = 0;
-	if(vertices.empty())
-	  n = 1;
-	else
-	  for(unsigned i = 0; i < vertices.size(); i++)
-	    n += this->number_of_leaves_in_subtree(forest, vertices[i]);
-	    
-	this->m_number_of_leaves_map[root] = n;
-	return n;
-      };
+	std::stack<Vertex> postfix_subtree;
+	std::stack<Vertex> vertices;
+	postfix_subtree.push(root);
+	vertices.push(root);
+	while(!vertices.empty())
+	  {
+	    Vertex u = vertices.top();
+	    vertices.pop();
+
+	    for(typename boost::graph_traits<Forest>::adjacency_iterator 
+		  it = adjacent_vertices(u, forest).first; it != adjacent_vertices(u, forest).second; it++)
+	      if(this->m_number_of_leaves_map[*it] == 0)
+		{
+		  vertices.push(*it);
+		  postfix_subtree.push(*it);
+		}	    
+	  }
+
+	while(!postfix_subtree.empty())
+	  {
+	    Vertex u = postfix_subtree.top();
+	    postfix_subtree.pop();
+	    unsigned n = 0;
+	    if(boost::out_degree(u, forest) == 0)
+	      n = 1;
+	    else
+	      for(typename boost::graph_traits<Forest>::adjacency_iterator 
+		    it = adjacent_vertices(u, forest).first; it != adjacent_vertices(u, forest).second; it++)
+		n += this->m_number_of_leaves_map[*it];
+
+	    this->m_number_of_leaves_map[u] = n;
+	  }
+
+	return this->m_number_of_leaves_map[root];
+      }
 
       template <class InputIterator>
       inline Vertex get_global_minimum(const Forest& forest, InputIterator begin, InputIterator end)const
