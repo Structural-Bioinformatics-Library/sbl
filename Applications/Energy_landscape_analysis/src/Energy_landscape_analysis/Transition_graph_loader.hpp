@@ -303,20 +303,6 @@ namespace SBL
 	      		    typename TransitionGraphTraits::Vertex_container, 
 	      		    typename TransitionGraphTraits::Edge_container>(*ar, *this->m_data.back());
 
-	      for(typename boost::graph_traits<typename TransitionGraphTraits::Graph>::vertex_iterator
-		    it = boost::vertices(*this->m_data.back()).first; it != boost::vertices(*this->m_data.back()).second; it++)
-		if(*it == 179366)
-		  {
-		    std::cout << "179366: " << (*this->m_data.back())[*it]->get_height() << std::endl;
-		    for(typename boost::graph_traits<typename TransitionGraphTraits::Graph>::out_edge_iterator
-			  jt = boost::out_edges(*it, *this->m_data.back()).first; jt != boost::out_edges(*it, *this->m_data.back()).second; jt++)
-		      {
-			std::cout << "Transition incident to 179366: " << *jt << ": " << (*this->m_data.back())[*jt]->get_height() << std::endl;
-			std::cout << "Minimum incident to 179366: " << boost::target(*jt, *this->m_data.back()) << ": " << (*this->m_data.back())[boost::target(*jt, *this->m_data.back())]->get_height() << std::endl;
-
-		      }
-		  }
-
 	      delete ar;
 	      in.close();
 	    }
