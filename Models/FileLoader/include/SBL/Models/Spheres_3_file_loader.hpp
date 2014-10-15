@@ -284,6 +284,11 @@ namespace SBL
     T_Spheres_3_file_loader<Sphere3, Point3>::
     check_options(std::string& message)const
     {
+      if(this->m_file_names.empty())
+	{
+	  message = "Error: You have to provide at least one file name.";
+	  return false;
+	}
       std::ostringstream oss;
       oss << "Error: ";
       for(unsigned i = 0; i < this->m_file_names.size(); i++)

@@ -2125,7 +2125,7 @@ namespace SBL
 	  exit(EXIT_FAILURE);
 	}
     
-      if(this->is_help())
+      if(argc < 2 || this->is_help())
 	{ 
 	  std::cout << this->get_helper() << std::endl;
 	  std::cout << *Base::get_options() << std::endl;
