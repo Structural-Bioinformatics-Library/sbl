@@ -84,14 +84,14 @@ namespace SBL
        }
     */
     template <class NT = double, class SetRadius = Radius_annotator_for_particles_with_annotated_name_setter_default>
-    struct T_Radius_annotator_for_particles_with_annotated_name : public SBL::Models::Loader_base
+    struct T_Radius_annotator_for_particles_with_annotated_name : public SBL::Modules::Loader_base
     {
 
     public:
 
       typedef T_Radius_annotator_for_particles_with_annotated_name<NT, SetRadius> Self;
 
-      typedef SBL::Models::Loader_base                                            Base;
+      typedef SBL::Modules::Loader_base                                           Base;
       
       typedef NT                                                                  FT;
 
@@ -156,6 +156,7 @@ namespace SBL
       {
 	if(this->m_radii_file_name.compare("") == 0)
 	  {
+	    this->m_field_type = ANNOTATED_NAME_FIELD_TYPE;
 	    Default_radii_for_particles_with_annotated_name()(this->m_radii_map);
 	    return true;
 	  }

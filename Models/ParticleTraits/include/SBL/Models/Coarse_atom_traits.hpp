@@ -25,11 +25,6 @@
 #include <ESBTL/default.h>
 #endif
 
-#ifndef _ESBTL_COARSE_CLASSIFIER_H_
-#define _ESBTL_COARSE_CLASSIFIER_H_
-#include <ESBTL/coarse_classifier.h>
-#endif
-
 #ifndef _ESBTL_COARSE_CREATORS_H_
 #define _ESBTL_COARSE_CREATORS_H_
 #include <ESBTL/coarse_creators.h>
@@ -45,18 +40,13 @@
 #include <CGAL/Exact_predicates_exact_constructions_kernel.h>
 #endif
 
-#ifndef _CGAL_WEIGHTED_POINT_H_
-#define _CGAL_WEIGHTED_POINT_H_
-#include <CGAL/Weighted_point.h>
-#endif
-
 #ifndef _BOOST_SERIALIZATION_NVP_HPP_
 #define _BOOST_SERIALIZATION_NVP_HPP_
 #include <boost/serialization/nvp.hpp>
 #endif
 
 #ifndef _SBL_MODELS_DEFAULT_ATOM_TRAITS_HPP_
-#include "Default_atom_traits.hpp"
+#include <SBL/Models/Default_atom_traits.hpp>
 #endif
 
 
@@ -106,13 +96,6 @@ namespace SBL
       //! \brief Rerpesentation of a coarse atom of a molecular system.
       typedef ESBTL::Coarse_atom<Atom_base, typename Geometric_kernel::Point_3>  Atom;
 
-    private:
-
-      typedef ESBTL::Generic_classifier
-      <ESBTL::Radius_of_coarse_atom<FT, Atom> >         Atom_classifier;
-
-      static Atom_classifier                              s_atom_classifier;
-
     public:
 
       static inline void set_atomic_group_radii(const std::string& filename)
@@ -142,8 +125,6 @@ namespace SBL
 
 	FT              m_z;
 
-	FT              m_radius;
-
 	bool            m_is_hetatm;
 
 	std::string     m_residue_name;
@@ -165,7 +146,6 @@ namespace SBL
 	    m_x(0),
 	    m_y(0),
 	    m_z(0),
-	    m_radius(0),
 	    m_is_hetatm(false)
 	{
 	}
@@ -177,7 +157,6 @@ namespace SBL
 	    m_x(0),
 	    m_y(0),
 	    m_z(0),
-	    m_radius(0),
 	    m_is_hetatm(false)
 	{
 	  this->build(particle);
@@ -257,12 +236,6 @@ namespace SBL
 	  return this->m_z;
 	}
 
-	const FT&  radius(void)const
-	{
-	  assert(this->m_is_built && !this->m_is_fake);
-	  return this->m_radius;
-	}
-
       public:
 
 	void build(const Atom& particle)
@@ -279,7 +252,6 @@ namespace SBL
 	  this->m_x = particle.x();
 	  this->m_y = particle.y();
 	  this->m_z = particle.z();
-	  this->m_radius = Self::s_atom_classifier.get_properties(particle).value();
 	  this->m_is_built = true;
 	}
 
@@ -298,7 +270,6 @@ namespace SBL
 	  this->m_x = particle.x();
 	  this->m_y = particle.y();
 	  this->m_z = particle.z();
-	  this->m_radius = particle.radius();
 	  this->m_is_built = true;
 	}
 
@@ -440,9 +411,6 @@ namespace SBL
 	      double z = CGAL::to_double(this->m_z);
 	      ar & boost::serialization::make_nvp("z", z);
 	      if(this->m_z == 0) this->m_z = z;
-	      double radius = CGAL::to_double(this->m_radius);
-	      ar & boost::serialization::make_nvp("radius", radius);
-	      if(this->m_radius == 0) this->m_radius = radius;
 	      ar & boost::serialization::make_nvp("system_index", this->m_system_index);
 	      ar & boost::serialization::make_nvp("index", this->m_index);
 	    }
@@ -454,36 +422,6 @@ namespace SBL
 	}
 
       };//end struct Particle_base
-
-      //! \brief Functor returning a weighted point representing the coarse atom.
-      struct Get_weighted_point_from_particle
-      {
-    
-      public:
-    
-	typedef typename Geometric_kernel::Point_3        Point_3;
-    
-	typedef typename Geometric_kernel::FT             FT;
-    
-	typedef CGAL::Weighted_point<Point_3, FT>         Weighted_point;
-
-      public:
-
-	Weighted_point operator()(const Particle_base& P, const FT& added_weight)const
-	{
-	  FT w = P.radius() + added_weight;
-	  w *= w;
-	  return Weighted_point(Point_3(P.x(), P.y(), P.z()), w);
-	}
-
-	Weighted_point operator()(const Atom& P, const FT& added_weight)const
-	{
-	  FT w = Self::s_atom_classifier.get_properties(P).value() + added_weight;
-	  w *= w;
-	  return Weighted_point(Point_3(P.x(), P.y(), P.z()), w);
-	}
-
-      };//end struct Get_weighted_point_from_particle
 
       struct Coarse_atoms_one_barycenter_builder
       {
@@ -530,10 +468,6 @@ namespace SBL
     template <class GeometricKernel, class SystemItems>
     unsigned T_Coarse_atom_traits<GeometricKernel, SystemItems>::Particle_base::s_count = 0;
 
-    template <class GeometricKernel, class SystemItems> 
-    typename T_Coarse_atom_traits<GeometricKernel, SystemItems>::Atom_classifier
-    T_Coarse_atom_traits<GeometricKernel, SystemItems>::s_atom_classifier;
-
     /**
        \addPackageComponent{ParticleTraits,
 
@@ -576,7 +510,7 @@ namespace SBL
 	double y = CGAL::to_double(p.y());
 	double z = CGAL::to_double(p.z());
 	drawer << "graphics top sphere {" << x << " " << y << " " << z 
-	       << "} radius " << CGAL::to_double(p.radius()) + drawer.get_added_radius() << " resolution " << drawer.get_vertex_resolution()
+	       << "} radius " << drawer.get_vertex_radius() << " resolution " << drawer.get_vertex_resolution()
 	       << "\n";
       }
       template <class InputIterator>
@@ -599,7 +533,7 @@ namespace SBL
 	double y = CGAL::to_double(p.y());
 	double z = CGAL::to_double(p.z());
 	drawer << "graphics top sphere {" << x << " " << y << " " << z 
-	       << "} radius " << CGAL::to_double(p.radius()) + drawer.get_added_radius() << " resolution " << drawer.get_vertex_resolution()
+	       << "} radius " << drawer.get_vertex_radius() << " resolution " << drawer.get_vertex_resolution()
 	       << "\n";
       }
       template <class InputIterator>

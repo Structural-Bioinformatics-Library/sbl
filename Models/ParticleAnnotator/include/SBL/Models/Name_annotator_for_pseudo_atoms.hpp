@@ -85,14 +85,14 @@ namespace SBL
        }
     */
     template <class SetAnnotatedName = Name_annotator_for_pseudo_atoms_setter_default>
-    struct T_Name_annotator_for_pseudo_atoms : public SBL::Models::Loader_base
+    struct T_Name_annotator_for_pseudo_atoms : public SBL::Modules::Loader_base
     {
 
     public:
 
       typedef T_Name_annotator_for_pseudo_atoms<SetAnnotatedName> Self;
 
-      typedef SBL::Models::Loader_base                     Base;
+      typedef SBL::Modules::Loader_base                           Base;
 
       enum Field_type
 	{
@@ -155,6 +155,7 @@ namespace SBL
       {
 	if(this->m_annotated_names_file_name.compare("") == 0)
 	  {
+	    this->m_field_type = RESIDUE_FIELD_TYPE;
 	    Default_annotated_name_for_pseudo_atoms()(this->m_annotated_names_map);
 	    return true;
 	  }

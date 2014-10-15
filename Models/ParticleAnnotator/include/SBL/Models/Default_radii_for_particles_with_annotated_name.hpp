@@ -28,6 +28,28 @@ namespace SBL
 	radii_map["Opd"]  = 1.4;
 	radii_map["Orib"] = 1.4;
 	radii_map["Unk"]  = 2.0;
+
+	radii_map["ALA"]  = 2.75;
+	radii_map["VAL"]  = 3.25;
+	radii_map["LEU"]  = 3.45;
+	radii_map["ILE"]  = 3.45;
+	radii_map["CYS"]  = 2.95;
+	radii_map["MET"]  = 3.4; 
+	radii_map["MSE"]  = 3.4;  
+	radii_map["PRO"]  = 3.15;
+	radii_map["PHE"]  = 3.675;
+	radii_map["TYR"]  = 3.7;
+	radii_map["TRP"]  = 3.85;
+	radii_map["ASP"]  = 3.15;
+	radii_map["ASN"]  = 3.2;
+	radii_map["GLU"]  = 3.35;
+	radii_map["GLN"]  = 3.35;
+	radii_map["HIS"]  = 3.4;
+	radii_map["SER"]  = 2.85;
+	radii_map["THR"]  = 3.15;
+	radii_map["ARG"]  = 3.675;
+	radii_map["LYS"]  = 3.45;
+	radii_map["GLY"]  = 2.5;
       }
     };
 

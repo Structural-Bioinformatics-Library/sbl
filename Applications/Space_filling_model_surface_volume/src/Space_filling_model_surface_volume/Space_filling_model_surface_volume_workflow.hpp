@@ -60,6 +60,9 @@ class T_Space_filling_model_surface_volume_workflow
 
 public:
 
+  //! \copydoc T_Space_filling_model_surface_volume_traits::Annotations_loader  
+  typedef typename Traits::Annotations_loader                                             Annotations_loader;
+
   //! \copydoc T_Space_filling_model_surface_volume_traits::File_loader  
   typedef typename Traits::File_loader                                                    File_loader;
 
@@ -116,6 +119,10 @@ private :
   static inline void set_particles_for_acomplex(SBL::Modules::Loader_base& loader, 
 						SBL::Modules::Module_base& module);
 
+  //! Sets the loaded annotations of the input particles of the alpha-complex.
+  static inline void set_annotations_for_acomplex(SBL::Modules::Loader_base& loader, 
+						  SBL::Modules::Module_base& module);
+
   //! Sets the \eql{\alpha}-complex for the boundary module.
   static inline void set_acomplex_for_boundary(SBL::Modules::Module_base& module_in, 
 					       SBL::Modules::Module_base& module_out);
@@ -170,6 +177,21 @@ set_particles_for_acomplex(SBL::Modules::Loader_base& loader,
 template <class Traits, class OutputArchive>
 void
 T_Space_filling_model_surface_volume_workflow<Traits, OutputArchive>::
+set_annotations_for_acomplex(SBL::Modules::Loader_base& loader, 
+			     SBL::Modules::Module_base& module)
+{
+  Annotations_loader& annotations_loader = (Annotations_loader&)loader;
+  Alpha_complex_module& alpha_complex_module = (Alpha_complex_module&)module;
+
+  for(unsigned i = 0; i < alpha_complex_module.get_particles().size(); i++)
+    {
+      annotations_loader(alpha_complex_module.get_particles()[i]);
+    }
+}
+
+template <class Traits, class OutputArchive>
+void
+T_Space_filling_model_surface_volume_workflow<Traits, OutputArchive>::
 set_acomplex_for_boundary(SBL::Modules::Module_base& module_in, 
 			  SBL::Modules::Module_base& module_out)
 {
@@ -195,9 +217,11 @@ void
 T_Space_filling_model_surface_volume_workflow<Traits, OutputArchive>::
 initialize(void)
 {
+  Workflow_vertex annotations_loader = this->m_workflow.template register_loader<Annotations_loader>("Annotations Loader");
   Workflow_vertex mol_loader = this->m_workflow.template register_loader<File_loader>("Molecule File Loader");
   
   Workflow_vertex acomplex = this->m_workflow.template register_module<Alpha_complex_module>("Alpha Complex");
+  this->m_workflow.make_loader_flow(annotations_loader, acomplex, &set_annotations_for_acomplex, "annotations");
   this->m_workflow.make_loader_flow(mol_loader, acomplex, &set_particles_for_acomplex, "particles / spheres");
   
   Workflow_vertex boundary = this->m_workflow.template register_module<Boundary_module>("Boundary");

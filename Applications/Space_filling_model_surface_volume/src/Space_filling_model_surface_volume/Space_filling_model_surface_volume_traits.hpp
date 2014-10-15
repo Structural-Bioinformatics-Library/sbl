@@ -23,7 +23,7 @@
 #endif
 
 //List of classes
-template <class FileLoader, class ParticleType, class AlphaComplex, class AlphaComplexInputBuilder>
+template <class FileLoader, class AnnotationsLoader, class ParticleType, class AlphaComplex, class AlphaComplexInputBuilder>
 struct T_Space_filling_model_surface_volume_traits;
 
 /**
@@ -57,12 +57,15 @@ struct T_Space_filling_model_surface_volume_traits;
 
  }
 */
-template <class FileLoader, class ParticleType, class AlphaComplex, class AlphaComplexInputBuilder>
+template <class FileLoader, class AnnotationsLoader, class ParticleType, class AlphaComplex, class AlphaComplexInputBuilder>
 struct T_Space_filling_model_surface_volume_traits
 {
      
   //! Loader for the input particles.
-  typedef FileLoader                                                              File_loader;
+  typedef FileLoader                                                               File_loader;
+     
+  //! Loader of annotations for the input particles.
+  typedef AnnotationsLoader                                                        Annotations_loader;
 
   //! Representation of a particle.
   typedef ParticleType                                                             Particle;

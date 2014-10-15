@@ -1,17 +1,7 @@
-class Annotated_atom_traits : public Default_atom_with_epick_traits
-{
+#ifndef _SBL_MODELS_DEFAULT_ANNOTATED_ATOM_TRAITS_HPP_
+#define _SBL_MODELS_DEFAULT_ANNOTATED_ATOM_TRAITS_HPP_
 
-  class Particle_base : public Default_atom_with_epick_traits::Particle_base
-  {
-    std::string name;
-  };
-};
-
-
-#ifndef _SBL_MODELS_DEFAULT_ATOM_TRAITS_HPP_
-#define _SBL_MODELS_DEFAULT_ATOM_TRAITS_HPP_
-
-/** \file Default_atom_traits.hpp
+/** \file Default_annotated_atom_traits.hpp
    \brief Model of ParticleTraits for defining atoms.
    \author Tom Dreyfus
    \details 
@@ -30,29 +20,8 @@ class Annotated_atom_traits : public Default_atom_with_epick_traits
    \li boost/serialization
 */
 
-#ifndef _ESBTL_DEFAULT_H_
-#define _ESBTL_DEFAULT_H_
-#include <ESBTL/default.h>
-#endif
-
-#ifndef _ESBTL_ATOM_CLASSIFIER_H_
-#define _ESBTL_ATOM_CLASSIFIER_H_
-#include <ESBTL/atom_classifier.h>
-#endif
-
-#ifndef _CGAL_EXACT_PREDICATES_INEXACT_CONSTRUCTIONS_KERNEL_H_
-#define _CGAL_EXACT_PREDICATES_INEXACT_CONSTRUCTIONS_KERNEL_H_
-#include <CGAL/Exact_predicates_inexact_constructions_kernel.h>
-#endif
-
-#ifndef _CGAL_EXACT_PREDICATES_EXACT_CONSTRUCTIONS_KERNEL_H_
-#define _CGAL_EXACT_PREDICATES_EXACT_CONSTRUCTIONS_KERNEL_H_
-#include <CGAL/Exact_predicates_exact_constructions_kernel.h>
-#endif
-
-#ifndef _CGAL_CARTESIAN_H_
-#define _CGAL_CARTESIAN_H_
-#include <CGAL/Cartesian.h>
+#ifndef _SBL_MODELS_DEFAULT_ATOM_TRAITS_HPP_
+#include <SBL/Models/Default_atom_traits.hpp>
 #endif
 
 #ifndef _CGAL_WEIGHTED_POINT_H_
@@ -60,8 +29,9 @@ class Annotated_atom_traits : public Default_atom_with_epick_traits
 #include <CGAL/Weighted_point.h>
 #endif
 
-#ifndef _SBL_IO_HIERARCHICAL_SERIALIZATION_XML_ARCHIVE_HPP_
-#include <SBL/IO/Hierarchical_serialization_xml_archive.hpp>
+#ifndef _BOOST_SERIALIZATION_BASE_OBJECT_HPP_
+#define _BOOST_SERIALIZATION_BASE_OBJECT_HPP_
+#include <boost/serialization/base_object.hpp>
 #endif
 
 //! \cond
@@ -75,423 +45,102 @@ namespace SBL
   {
 
     //List of classes
-    template <class GeometricKernel, class SystemItems> struct T_Default_atom_traits;
-    struct Default_atom_with_exact_traits;
-    struct Default_atom_with_epeck_traits;
-    struct Default_atom_with_epick_traits;
+    template <class GeometricKernel, class SystemItems> struct T_Default_annotated_atom_traits;
+    struct Default_annotated_atom_with_exact_traits;
+    struct Default_annotated_atom_with_epeck_traits;
+    struct Default_annotated_atom_with_epick_traits;
 
     /**
        \addPackageInternalComponent{ParticleTraits,
    
-       \struct T_Default_atom_traits
+       \struct T_Default_annotated_atom_traits
 
        \brief Traits class defining atoms traits (biophysical and geometric properties).
        }
     */
     template <class GeometricKernel, class SystemItems>
-    struct T_Default_atom_traits
+    struct T_Default_annotated_atom_traits : public T_Default_atom_traits<GeometricKernel, SystemItems>
     {
 
     public:
 
-      typedef T_Default_atom_traits<GeometricKernel, SystemItems>  Self;
+      typedef T_Default_annotated_atom_traits<GeometricKernel, SystemItems>  Self;
 
-      //! \brief Geometric primitives for representing atoms with exact coordinates, from the CGAL library.
-      typedef GeometricKernel                                      Geometric_kernel;
+      typedef T_Default_atom_traits<GeometricKernel, SystemItems>            Base;
 
-      typedef typename GeometricKernel::FT                         FT;
-
-      //! \brief Representation of a molecular system using the ESBTL library.
-      typedef ESBTL::Molecular_system<SystemItems, 
-				      typename Geometric_kernel::Point_3> Molecular_system;
-
-      //! \brief Representation of an atom of a molecular system.
-      typedef typename Molecular_system::Atom                      Atom;
-
-      typedef ESBTL::Generic_classifier
-      <ESBTL::Name_and_radius_of_atom<FT, Atom> >                  Atom_classifier;
-
-    private:
-
-
-      static Atom_classifier                                       s_atom_classifier;
-
-    public:
-
-      static inline void set_atomic_group_radii(const std::string& filename)
-      {
-	Self::s_atom_classifier = Atom_classifier(filename);
-      }
 
     public:
 
       //! \brief Wrapper representing the atom.
       //! \details In particular, the data structure is serializible.
-      struct Particle_base
+      struct Particle_base : public Base::Particle_base
       {
 
       private:
 
-	bool             m_is_fake;
-
-	bool             m_is_built;
-
-	bool             m_is_atom;
-
-	unsigned         m_atom_serial_number;
-
-	std::string      m_atom_name;
-
-	char             m_alternate_location;
-
-	std::string      m_residue_name;
-
-	char             m_chain_identifier;
-
-	unsigned         m_residue_sequence_number;
-
-	char             m_insertion_code;
-
-	FT               m_x;
-
-	FT               m_y;
-
-	FT               m_z;
-
-	FT               m_occupancy;
-
-	FT               m_temperature_factor;
-
-	std::string      m_element;
-
-	int              m_charge;
-
-	int              m_system_index;
-
-	FT               m_radius;
-
-	static int       s_count;
-
-	unsigned         m_index;
+	std::string       m_annotated_name;
+	
+	typename Base::FT m_radius;
 
       public:
 
 	inline Particle_base(void) : 
-	  m_is_fake(false),
-	  m_is_built(false),
-	  m_x(0),
-	  m_y(0),
-	  m_z(0),
-	  m_occupancy(0),
-	  m_temperature_factor(0),
-	  m_index(s_count++)
+	  Base::Particle_base(),
+	  m_annotated_name(""),
+	  m_radius(0)
+	{
+	}
+
+	template <class Particle>
+	inline Particle_base(const Particle& p) : 
+	  Base::Particle_base(p),
+	  m_annotated_name(""),
+	  m_radius(0)
+	{
+	}
+
+	inline Particle_base(const Particle_base& p) : 
+	  Base::Particle_base(p),
+	  m_annotated_name(p.get_annotated_name()),
+	  m_radius(p.get_radius())
 	{
 	}
 
       public:
 
-	bool is_fake(void)const
+	inline void set_annotated_name(const std::string& name)
 	{
-	  assert(this->m_is_built);
-	  return this->m_is_fake;
+	  this->m_annotated_name = name;
 	}
 
-	unsigned get_index(void)const
+	inline const std::string& get_annotated_name()const
 	{
-	  assert(this->m_is_built || this->m_is_fake);
-	  return this->m_index;
+	  return this->m_annotated_name;
 	}
 
-	bool is_atom(void)const
+	inline void set_radius(const typename Base::FT& radius)
 	{
-	  assert(this->m_is_built && !this->m_is_fake);
-	  return this->m_is_atom;
+	  this->m_radius = radius;
 	}
 
-	bool is_hetatm(void)const
+	inline const typename Base::FT& get_radius()const
 	{
-	  assert(this->m_is_built && !this->m_is_fake);
-	  return !this->is_atom();
-	}
-
-	unsigned atom_serial_number(void)const
-	{
-	  assert(this->m_is_built && !this->m_is_fake);
-	  return this->m_atom_serial_number;
-	}
-
-	const std::string& atom_name(void)const
-	{
-	  assert(this->m_is_built && !this->m_is_fake);
-	  return this->m_atom_name;
-	}
-
-	char alternate_location(void)const
-	{
-	  assert(this->m_is_built && !this->m_is_fake);
-	  return this->m_alternate_location;
-	}
-
-	const std::string& residue_name(void)const
-	{
-	  assert(this->m_is_built && !this->m_is_fake);
-	  return this->m_residue_name;
-	}
-
-	char chain_identifier(void)const
-	{
-	  assert(this->m_is_built && !this->m_is_fake);
-	  return this->m_chain_identifier;
-	}
-
-	unsigned residue_sequence_number(void)const
-	{
-	  assert(this->m_is_built && !this->m_is_fake);
-	  return this->m_residue_sequence_number;
-	}
-
-	char insertion_code(void)const
-	{
-	  assert(this->m_is_built && !this->m_is_fake);
-	  return this->m_insertion_code;
-	}
-
-	const FT& x(void)const
-	{
-	  assert(this->m_is_built && !this->m_is_fake);
-	  return this->m_x;
-	}
-
-	const FT& y(void)const
-	{
-	  assert(this->m_is_built && !this->m_is_fake);
-	  return this->m_y;
-	}
-
-	const FT& z(void)const
-	{
-	  assert(this->m_is_built && !this->m_is_fake);
-	  return this->m_z;
-	}
-
-	const FT& occupancy(void)const
-	{
-	  assert(this->m_is_built && !this->m_is_fake);
-	  return this->m_occupancy;
-	}
-
-	const FT& temperature_factor(void)const
-	{
-	  assert(this->m_is_built && !this->m_is_fake);
-	  return this->m_temperature_factor;
-	}
-
-	const std::string& element(void)const
-	{
-	  assert(this->m_is_built && !this->m_is_fake);
-	  return this->m_element;
-	}
-
-	int charge(void)const
-	{
-	  assert(this->m_is_built && !this->m_is_fake);
-	  return this->m_charge;
-	}
-
-	int system_index(void)const
-	{
-	  assert(this->m_is_built && !this->m_is_fake);
-	  return this->m_system_index;
-	}
-
-	const FT&  radius(void)const
-	{
-	  assert(this->m_is_built && !this->m_is_fake);
 	  return this->m_radius;
-	}
-
-      public:
-
-	void build(const Atom& particle)
-	{
-	  if(this->m_is_built)
-	    return;
-	  this->m_is_fake = false;
-	  this->m_is_atom = !particle.is_hetatm();
-	  this->m_atom_serial_number = particle.atom_serial_number();
-	  this->m_atom_name = particle.atom_name();
-	  this->m_alternate_location = particle.alternate_location();
-	  this->m_residue_name = particle.residue_name();
-	  this->m_chain_identifier = particle.chain_identifier();
-	  this->m_residue_sequence_number = particle.residue_sequence_number();
-	  this->m_insertion_code = particle.insertion_code();
-	  this->m_x = particle.x();
-	  this->m_y = particle.y();
-	  this->m_z = particle.z();
-	  this->m_occupancy = particle.occupancy();
-	  this->m_temperature_factor = particle.temperature_factor();
-	  this->m_element = particle.element();
-	  this->m_charge = particle.charge();
-	  this->m_system_index = particle.system_index();
-	  this->m_radius = Self::s_atom_classifier.get_properties(particle).radius;
-	  this->m_is_built = true;
-	}
-
-	template <class ParticleBase>
-	void build(const ParticleBase& particle)
-	{
-	  if(this->m_is_built)
-	    return;
-	  this->m_is_fake = false;
-	  this->m_is_atom = !particle.is_hetatm();
-	  this->m_atom_serial_number = particle.atom_serial_number();
-	  this->m_atom_name = particle.atom_name();
-	  this->m_alternate_location = particle.alternate_location();
-	  this->m_residue_name = particle.residue_name();
-	  this->m_chain_identifier = particle.chain_identifier();
-	  this->m_residue_sequence_number = particle.residue_sequence_number();
-	  this->m_insertion_code = particle.insertion_code();
-	  this->m_x = particle.x();
-	  this->m_y = particle.y();
-	  this->m_z = particle.z();
-	  this->m_occupancy = particle.occupancy();
-	  this->m_temperature_factor = particle.temperature_factor();
-	  this->m_element = particle.element();
-	  this->m_charge = particle.charge();
-	  this->m_system_index = particle.system_index();
-	  this->m_radius = particle.radius();
-	  this->m_is_built = true;
 	}
 
 	inline void build(void)
 	{
-	  if(this->m_is_built)
-	    return;
-	  this->m_is_fake = true;
-	  this->m_is_built = true;
+	  Base::Particle_base::build();
+	  this->m_radius = 0;
+	  this->m_annotated_name = "";
 	}
 
-      public:
-
-	inline std::string to_pdb(void)const
+	template <class ParticleBase>
+	inline void build(const ParticleBase& particle)
 	{
-	  assert(this->m_is_built && !this->m_is_fake);
-
-	  std::ostringstream pdb_line;
-	  if(!this->m_is_atom)
-	    pdb_line << "HETATM";
-	  else
-	    pdb_line << "ATOM  ";
-	  if(this->m_atom_serial_number < 10)
-	    pdb_line << "    " << this->m_atom_serial_number;
-	  else if(this->m_atom_serial_number < 100)
-	    pdb_line << "   " << this->m_atom_serial_number;
-	  else if(this->m_atom_serial_number < 1000)
-	    pdb_line << "  " << this->m_atom_serial_number;
-	  else if(this->m_atom_serial_number < 10000)
-	    pdb_line << " " << this->m_atom_serial_number;
-	  else if(this->m_atom_serial_number < 100000)
-	    pdb_line << this->m_atom_serial_number;
-	  else
-	    assert(false);
-
-	  pdb_line << " ";
-
-	  assert(5 > this->m_atom_name.size());
-	  for(unsigned i = 0; i < 4 - this->m_atom_name.size(); i++)
-	    pdb_line << " ";
-	  pdb_line << this->m_atom_name;
-
-	  pdb_line << this->m_alternate_location;
-
-	  assert(4 > this->m_residue_name.size());
-	  if(this->m_residue_name.size() == 0)
-	    pdb_line << "   ";
-	  else if(this->m_residue_name.size() == 1)
-	    pdb_line << "  " << this->m_residue_name;
-	  else if(this->m_residue_name.size() == 2)
-	    pdb_line << " " << this->m_residue_name;
-	  else if(this->m_residue_name.size() == 3)
-	    pdb_line << this->m_residue_name;
-
-	  pdb_line << " " << this->m_chain_identifier;
-
-	  if(this->m_residue_sequence_number < 10)
-	    pdb_line << "   " << this->m_residue_sequence_number;
-	  else if(this->m_residue_sequence_number < 100)
-	    pdb_line << "  " << this->m_residue_sequence_number;
-	  else if(this->m_residue_sequence_number < 1000)
-	    pdb_line << " " << this->m_residue_sequence_number;
-	  else if(this->m_residue_sequence_number < 10000)
-	    pdb_line << this->m_residue_sequence_number;
-	  else
-	    assert(false);
-
-	  pdb_line << this->m_insertion_code;
-
-	  pdb_line << "   ";
-
-	  std::ostringstream x; x << std::setprecision(5) << this->m_x;
-	  for(unsigned i = 0; i < 8 - x.str().size(); i++)
-	    pdb_line << " ";
-	  pdb_line << x.str();
-
-	  std::ostringstream y; y << std::setprecision(5) << this->m_y;
-	  for(unsigned i = 0; i < 8 - y.str().size(); i++)
-	    pdb_line << " ";
-	  pdb_line << y.str();
-
-	  std::ostringstream z; z << std::setprecision(5) << this->m_z;
-	  for(unsigned i = 0; i < 8 - z.str().size(); i++)
-	    pdb_line << " ";
-	  pdb_line << z.str();
-
-	  std::ostringstream occ; occ << std::setprecision(3) << this->m_occupancy;
-	  for(unsigned i = 0; i < 6 - occ.str().size(); i++)
-	    pdb_line << " ";
-	  pdb_line << occ.str();
-
-	  std::ostringstream temp; temp << std::setprecision(4) << this->m_temperature_factor;
-	  for(unsigned i = 0; i < 6 - temp.str().size(); i++)
-	    pdb_line << " ";
-	  pdb_line << temp.str();
-
-	  pdb_line << "          ";
-
-	  if(this->m_element.size() == 1)
-	    pdb_line << " " << this->m_element;
-	  else if(this->m_element.size() == 2)
-	    pdb_line << this->m_element;
-	  else
-	    assert(false);
-
-	  // pdb_line << this->m_charge;
-	  pdb_line << "  ";
-
-	  assert(pdb_line.str().size() == 80);
-	  return pdb_line.str();
-	}
-
-      public:
-
-	friend inline bool operator<(const Particle_base& a, const Particle_base& b)
-	{
-	  if(a.m_is_fake == b.m_is_fake && a.m_is_fake)
-	    return a.m_index < b.m_index;
-	  else if(a.m_is_fake == b.m_is_fake && !a.m_is_fake)
-	    return a.m_atom_serial_number < b.m_atom_serial_number;
-	  else
-	    return b.m_is_fake;
-	}
-
-	friend inline bool operator==(const Particle_base& a, const Particle_base& b)
-	{
-	  if(a.m_is_fake == b.m_is_fake && a.m_is_fake)
-	    return a.m_index == b.m_index;
-	  else if(a.m_is_fake == b.m_is_fake && !a.m_is_fake)
-	    return a.m_atom_serial_number == b.m_atom_serial_number;
-	  else
-	    return false;
+	  Base::Particle_base::build(particle);
+	  this->m_radius = particle.get_radius();
+	  this->m_annotated_name = particle.get_annotated_name();
 	}
 
       public:
@@ -499,64 +148,13 @@ namespace SBL
 	friend class access;
       
       	template<class Archive>
-      	void serialize(Archive& ar, const unsigned version)
+      	void serialize(Archive& ar, const unsigned BOOST_PFTO int file_version)
       	{
-      	  if(!this->m_is_fake)
-      	    {
-	      if(!SBL::IO::is_hierarchical_archive(ar))
-		{
-		  ar & boost::serialization::make_nvp("is_atom", this->m_is_atom);
-		  ar & boost::serialization::make_nvp("atom_serial_number", this->m_atom_serial_number);
-		  ar & boost::serialization::make_nvp("alternate_location", this->m_alternate_location);
-		  ar & boost::serialization::make_nvp("atom_name", this->m_atom_name);
-		  ar & boost::serialization::make_nvp("residue_name", this->m_residue_name);
-		  std::ostringstream oss; oss << this->m_chain_identifier;
-		  std::string str = oss.str();
-		  ar & boost::serialization::make_nvp("chain_identifier", str);
-		  this->m_chain_identifier = str[0];
-		  ar & boost::serialization::make_nvp("residue_sequence_number", m_residue_sequence_number);
-		  ar & boost::serialization::make_nvp("insertion_code", this->m_insertion_code);
-		  double x = CGAL::to_double(this->m_x); 
-		  ar & boost::serialization::make_nvp("x", x);
-		  if(this->m_x == 0) this->m_x = x;
-		  double y = CGAL::to_double(this->m_y);
-		  ar & boost::serialization::make_nvp("y", y);
-		  if(this->m_y == 0) this->m_y = y;
-		  double z = CGAL::to_double(this->m_z);
-		  ar & boost::serialization::make_nvp("z", z);
-		  if(this->m_z == 0) this->m_z = z;
-		  double radius = CGAL::to_double(this->m_radius);
-		  ar & boost::serialization::make_nvp("radius", radius);
-		  if(this->m_radius == 0) this->m_radius = radius;
-		  double occupancy = CGAL::to_double(this->m_occupancy);
-		  ar & boost::serialization::make_nvp("occupancy", occupancy);
-		  if(this->m_occupancy == 0) this->m_occupancy = occupancy;
-		  double temperature_factor = CGAL::to_double(this->m_temperature_factor);
-		  ar & boost::serialization::make_nvp("temperature_factor", temperature_factor);
-		  if(this->m_temperature_factor == 0) this->m_temperature_factor = temperature_factor;
-		  ar & boost::serialization::make_nvp("element", this->m_element);
-		  ar & boost::serialization::make_nvp("charge", this->m_charge);
-		  ar & boost::serialization::make_nvp("system_index", this->m_system_index);
-		}
-	      else
-		{
-		  ar & boost::serialization::make_nvp("atom_name", this->m_atom_name);
-		  ar & boost::serialization::make_nvp("atom_serial_number", this->m_atom_serial_number);
-		  ar & boost::serialization::make_nvp("residue_name", this->m_residue_name);
-		  std::ostringstream oss; oss << this->m_chain_identifier;
-		  std::string str = oss.str();
-		  ar & boost::serialization::make_nvp("chain_identifier", str);
-		  this->m_chain_identifier = str[0];
-		}
-      	    }
-	  if(!SBL::IO::is_hierarchical_archive(ar))
-	    {
-	      ar & boost::serialization::make_nvp("index", this->m_index);
-	      if(this->m_index > Particle_base::s_count)
-		Particle_base::s_count = this->m_index;
-	    }
-      	  if(!this->m_is_built)
-      	    this->m_is_built = true;
+	  boost::serialization::serialize(ar, boost::serialization::base_object<typename Base::Particle_base>(*this), file_version);
+	  double radius = CGAL::to_double(this->m_radius);
+	  ar & boost::serialization::make_nvp("radius", radius);
+	  if(this->m_radius == 0) this->m_radius = radius;
+	  ar & boost::serialization::make_nvp("annotated_name", this->m_annotated_name);
       	}
 
       };//end struct Particle_base
@@ -567,97 +165,137 @@ namespace SBL
 
       public:
 
-	typedef typename Geometric_kernel::Point_3          Point_3;
+	typedef typename GeometricKernel::Point_3          Point_3;
 
-	typedef typename Geometric_kernel::FT               FT;
+	typedef typename GeometricKernel::FT               FT;
 
-	typedef CGAL::Weighted_point<Point_3, FT>  Weighted_point;
+	typedef CGAL::Weighted_point<Point_3, FT>          Weighted_point;
 
       public:
 
 	template <class ParticleBase>
 	inline Weighted_point operator()(const ParticleBase& A, const FT& added_weight)const
 	{	
-	  FT w = A.radius() + added_weight;
-	  w *= w;
-	  return Weighted_point(Point_3(A.x(), A.y(), A.z()), w);
-	}
-
-	inline Weighted_point operator()(const Atom& A, const FT& added_weight)const
-	{	
-	  FT w = Self::s_atom_classifier.get_properties(A).radius + added_weight;
+	  FT w = A.get_radius() + added_weight;
 	  w *= w;
 	  return Weighted_point(Point_3(A.x(), A.y(), A.z()), w);
 	}
 
       };//end struct Get_weighted_point_from_particle
 
-      struct Default_atoms_builder
-      {
-    
-	template <class OutputIterator>
-	inline OutputIterator operator()(typename Molecular_system::Model& model,
-					 OutputIterator out)const
-	{
-	  out = std::copy(model.atoms_begin(), model.atoms_end(), out);
-	  return out;      
-	}
-
-      };//end struct Default_atoms_builder
-
-    };//end struct T_Default_atom_traits
-
-    template <class GeometricKernel, class SystemItems> 
-    int
-    T_Default_atom_traits<GeometricKernel, SystemItems>::Particle_base::s_count = 0;
-
-    template <class GeometricKernel, class SystemItems> 
-    typename T_Default_atom_traits<GeometricKernel, SystemItems>::Atom_classifier
-    T_Default_atom_traits<GeometricKernel, SystemItems>::s_atom_classifier;
+    };//end struct T_Default_annotated_atom_traits
 
     /**
        \addPackageComponent{ParticleTraits,
    
-       \struct Default_atom_with_exact_traits
+       \struct Default_annotated_atom_with_exact_traits
 
        \brief Traits class defining atoms traits (biophysical and geometric properties).
        }
     */
-    struct Default_atom_with_exact_traits :
-      public T_Default_atom_traits<CGAL::Cartesian<CGAL::Gmpq>,
-				   ESBTL::Default_system_items>
+    struct Default_annotated_atom_with_exact_traits :
+      public T_Default_annotated_atom_traits<CGAL::Cartesian<CGAL::Gmpq>,
+					     ESBTL::Default_system_items>
     {
     };
 
     /**
        \addPackageComponent{ParticleTraits,
    
-       \struct Default_atom_with_epeck_traits
+       \struct Default_annotated_atom_with_epeck_traits
 
        \brief Traits class defining atoms traits (biophysical and geometric properties).
        }
     */
-    struct Default_atom_with_epeck_traits :
-      public T_Default_atom_traits<CGAL::Exact_predicates_exact_constructions_kernel,
-				   ESBTL::Default_system_items>
+    struct Default_annotated_atom_with_epeck_traits :
+      public T_Default_annotated_atom_traits<CGAL::Exact_predicates_exact_constructions_kernel,
+					     ESBTL::Default_system_items>
     {
     };
 
     /**
        \addPackageComponent{ParticleTraits,
    
-       \struct Default_atom_with_epick_traits
+       \struct Default_annotated_atom_with_epick_traits
 
        \brief Traits class defining atoms traits (biophysical and geometric properties).
        }
     */
-    struct Default_atom_with_epick_traits :
-      public T_Default_atom_traits<CGAL::Exact_predicates_inexact_constructions_kernel,
-				   ESBTL::Default_system_items>
+    struct Default_annotated_atom_with_epick_traits :
+      public T_Default_annotated_atom_traits<CGAL::Exact_predicates_inexact_constructions_kernel,
+					     ESBTL::Default_system_items>
     {
     };
 
   }//end namespace Models
+  namespace IO
+  {
+
+    template <class Drawer>
+    struct VMD_draw<Drawer, SBL::Models::Default_annotated_atom_with_epick_traits::Particle_base>
+    {
+      inline VMD_draw(Drawer& drawer, const SBL::Models::Default_annotated_atom_with_epick_traits::Particle_base& p)
+      {
+	drawer << "(chain " << p.chain_identifier() << " and resid " << p.residue_sequence_number() << " and name " << p.atom_name() << ")";
+      }
+      template <class InputIterator>
+      inline VMD_draw(Drawer& drawer, const std::pair<InputIterator, InputIterator>& range)
+      {
+        std::map<std::pair<std::string, std::string>, double> name_to_radius;
+        for(InputIterator it = range.first; it != range.second; it++)
+          if(!(*it).is_fake())
+            name_to_radius.insert(std::make_pair(std::make_pair((*it).element(), (*it).atom_name()), CGAL::to_double((*it).get_radius())));
+	
+        for(typename std::map<std::pair<std::string, std::string>, double>::const_iterator 
+	      it = name_to_radius.begin(); it != name_to_radius.end(); it++)
+	  drawer << "set sel [atomselect top \"element " << it->first.first << " and name "  << it->first.second << "\"]\n$sel set radius " << CGAL::to_double(it->second + drawer.get_added_radius()) << "\n";
+
+	drawer << "set numr [molinfo top get numreps]\n";
+	drawer << "set n [expr $numr -1]\n";
+
+	InputIterator it = range.first;
+	drawer << "mol modselect $n top  { " << (const SBL::Models::Default_annotated_atom_with_epick_traits::Particle_base&)(*it);
+	it++;
+	for(; it != range.second; it++)
+	  drawer << " or " <<  (const SBL::Models::Default_annotated_atom_with_epick_traits::Particle_base&)(*it);
+	drawer << " } \n";
+      }
+    };
+
+    template <class Drawer>
+    struct VMD_draw<Drawer, SBL::Models::Default_annotated_atom_with_epeck_traits::Particle_base>
+    {
+      inline VMD_draw(Drawer& drawer, const SBL::Models::Default_annotated_atom_with_epeck_traits::Particle_base& p)
+      {
+	drawer << "(chain " << p.chain_identifier() << " and resid " << p.residue_sequence_number() << " and name " << p.atom_name() << ")";
+      }
+      template <class InputIterator>
+      inline VMD_draw(Drawer& drawer, const std::pair<InputIterator, InputIterator>& range)
+      {
+        std::map<std::pair<std::string, std::string>, double> name_to_radius;
+        for(InputIterator it = range.first; it != range.second; it++)
+          if(!(*it).is_fake())
+            name_to_radius.insert(std::make_pair(std::make_pair((*it).element(), (*it).atom_name()), CGAL::to_double((*it).get_radius())));
+	
+        for(typename std::map<std::pair<std::string, std::string>, double>::const_iterator 
+	      it = name_to_radius.begin(); it != name_to_radius.end(); it++)
+	  drawer << "set sel [atomselect top \"element " << it->first.first << " and name "  << it->first.second << "\"]\n$sel set radius " << CGAL::to_double(it->second + drawer.get_added_radius()) << "\n";
+
+
+	drawer << "set numr [molinfo top get numreps]\n";
+	drawer << "set n [expr $numr -1]\n";
+
+	InputIterator it = range.first;
+	drawer << "mol modselect $n top  { " << (const SBL::Models::Default_annotated_atom_with_epick_traits::Particle_base&)(*it);
+	it++;
+	for(; it != range.second; it++)
+	  drawer << " or " <<  (const SBL::Models::Default_annotated_atom_with_epick_traits::Particle_base&)(*it);
+	drawer << " } \n";
+      }
+    };
+    
+
+  }//end namespace IO
 
 }//end namespace SBL
 

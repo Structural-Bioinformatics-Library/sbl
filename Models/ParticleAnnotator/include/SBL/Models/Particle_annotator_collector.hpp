@@ -45,8 +45,6 @@ namespace SBL
     template <class ParticleAnnotator1, class ParticleAnnotator2>
     struct T_Particle_annotator_collector;
 
-    //example:
-
     /**
        \addPackageInternalComponent{ParticleAnnotator,
    
@@ -56,14 +54,14 @@ namespace SBL
        }
     */
     template <class ParticleAnnotator1, class ParticleAnnotator2>
-    struct T_Particle_annotator_collector : public SBL::Models::Loader_base
+    struct T_Particle_annotator_collector : public SBL::Modules::Loader_base
     {
 
     public:
 
       typedef T_Particle_annotator_collector<ParticleAnnotator1, ParticleAnnotator2> Self;
 
-      typedef SBL::Models::Loader_base                                               Base;
+      typedef SBL::Modules::Loader_base                                              Base;
 
     private:
 
