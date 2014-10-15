@@ -1,7 +1,7 @@
-#ifndef _SBL_MODELS_RADIUS_ANNOTATOR_FOR_ATOMS_HPP_
-#define _SBL_MODELS_RADIUS_ANNOTATOR_FOR_ATOMS_HPP_
+#ifndef _SBL_MODELS_RADIUS_ANNOTATOR_FOR_PARTICLES_WITH_ANNOTATED_NAME_HPP_
+#define _SBL_MODELS_RADIUS_ANNOTATOR_FOR_PARTICLES_WITH_ANNOTATED_NAME_HPP_
 
-/** \file Radius_annotator_for_atoms.hpp
+/** \file Radius_annotator_for_particles_with_annotated_name.hpp
    \brief Model of ParticleAnnotator for attributing a radius to an atom.
    \author Tom Dreyfus
    \details 
@@ -20,9 +20,8 @@
    \li boost/serialization
 */
 
-#ifndef _BOOST_PROGRAM_OPTIONS_HPP_
-#define _BOOST_PROGRAM_OPTIONS_HPP_
-#include <boost/program_options.hpp>
+#ifndef _SBL_MODULES_LOADER_BASE_HPP_
+#include <SBL/Modules/Loader_base.hpp>
 #endif
 
 #ifndef _BOOST_FILESYSTEM_HPP_
@@ -40,9 +39,9 @@
 #include <map>
 #endif
 
-//! \cond
-using namespace boost::serialization;
-//! \endcond
+#ifndef _SBL_MODELS_DEFAULT_RADII_FOR_PARTICLES_WITH_ANNOTATED_NAME_HPP_
+#include <SBL/Models/Default_radii_for_particles_with_annotated_name.hpp>
+#endif
 
 namespace SBL
 {
@@ -51,13 +50,31 @@ namespace SBL
   {
 
     //List of classes
-    template <class SetRadius, class NT>
-    struct T_Radius_annotator_for_atoms;
+    struct Radius_annotator_for_particles_with_annotated_name_setter_default;
+    template <class NT, class SetRadius>
+    struct T_Radius_annotator_for_particles_with_annotated_name;
 
     /**
-       \addPackageInternalComponent{ParticleAnnotators,
+       \addPackageInternalComponent{ParticleAnnotator,
    
-       \struct Radius_annotator_for_atoms
+       \struct Radius_annotator_for_particles_with_annotated_name_setter_default
+
+       \brief Default radius setter, using the method set_radius of the input particle.
+       }
+    */
+    struct Radius_annotator_for_particles_with_annotated_name_setter_default
+    {
+      template <class Particle, class FT>
+      inline void operator()(Particle& p, const FT& radius)const
+      {
+	p.set_radius(radius);
+      }
+    };
+
+    /**
+       \addPackageInternalComponent{ParticleAnnotator,
+   
+       \struct Radius_annotator_for_particles_with_annotated_name
 
        \brief Model of ParticleAnnotator for attributing a radius to an atom.
 
@@ -66,15 +83,17 @@ namespace SBL
        \tparam NT Number type used for representing the radius.
        }
     */
-    template <class SetRadius, class NT = double>
-    struct T_Radius_annotator_for_atoms
+    template <class NT = double, class SetRadius = Radius_annotator_for_particles_with_annotated_name_setter_default>
+    struct T_Radius_annotator_for_particles_with_annotated_name : public SBL::Models::Loader_base
     {
 
     public:
 
-      typedef T_Radius_annotator_for_atoms<NT> Self;
+      typedef T_Radius_annotator_for_particles_with_annotated_name<NT, SetRadius> Self;
+
+      typedef SBL::Models::Loader_base                                            Base;
       
-      typedef NT                               FT;
+      typedef NT                                                                  FT;
 
       enum Field_type
 	{
@@ -92,8 +111,14 @@ namespace SBL
 
     public:
 
-      inline T_Radius_annotator_for_atoms(void)
-	: m_field_type(NO_FIELD_TYPE)
+      inline T_Radius_annotator_for_particles_with_annotated_name(void)
+	: Base("Radius Annotator"),
+	  m_field_type(NO_FIELD_TYPE)
+      {
+	this->set_options(*Base::get_options());
+      }
+
+      inline ~T_Radius_annotator_for_particles_with_annotated_name(void)
       {
       }
 
@@ -106,6 +131,8 @@ namespace SBL
 
       inline bool check_options(std::string& message)const
       {
+	if(this->m_radii_file_name.compare("") == 0)
+	  return true;
 	std::ifstream in(this->m_radii_file_name.c_str());
 	if(!in.is_open())
 	  {
@@ -127,6 +154,12 @@ namespace SBL
 
       inline bool load(bool verbose, std::ostream& out)
       {
+	if(this->m_radii_file_name.compare("") == 0)
+	  {
+	    Default_radii_for_particles_with_annotated_name()(this->m_radii_map);
+	    return true;
+	  }
+
 	std::ifstream in(this->m_radii_file_name.c_str());
 	std::string field;
 	in >> field;
@@ -149,6 +182,11 @@ namespace SBL
 	return true;
       }
 
+      inline std::string get_name(void)const
+      { 
+	return "SBL::Models::T_Radius_annotator_for_particles_with_annotated_name";
+      }
+
       const FT& operator[](const std::string& name)const
       {
 	assert(this->m_radii_map.find(name) != this->m_radii_map.end());
@@ -161,7 +199,7 @@ namespace SBL
 	switch(this->m_field_type)
 	  {
 	   
-	  case ANNOTATED_NAME_FIELD_TYPE:  SetRadius()(p, (*this)[p.annotated_name()]); break;
+	  case ANNOTATED_NAME_FIELD_TYPE:  SetRadius()(p, (*this)[p.get_annotated_name()]); break;
 	  case NO_FIELD_TYPE: assert(false); break;
 	  }
       }

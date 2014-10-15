@@ -20,9 +20,8 @@
    \li boost/serialization
 */
 
-#ifndef _BOOST_PROGRAM_OPTIONS_HPP_
-#define _BOOST_PROGRAM_OPTIONS_HPP_
-#include <boost/program_options.hpp>
+#ifndef _SBL_MODULES_LOADER_BASE_HPP_
+#include <SBL/Modules/Loader_base.hpp>
 #endif
 
 #ifndef _BOOST_FILESYSTEM_HPP_
@@ -40,9 +39,9 @@
 #include <map>
 #endif
 
-//! \cond
-using namespace boost::serialization;
-//! \endcond
+#ifndef _SBL_MODELS_DEFAULT_ANNOTATED_NAME_FOR_ATOMS_HPP_
+#include <SBL/Models/Default_annotated_name_for_atoms.hpp>
+#endif
 
 namespace SBL
 {
@@ -86,12 +85,14 @@ namespace SBL
        }
     */
     template <class SetAnnotatedName = Name_annotator_for_atoms_setter_default>
-    struct T_Name_annotator_for_atoms
+    struct T_Name_annotator_for_atoms : public SBL::Models::Loader_base
     {
 
     public:
 
       typedef T_Name_annotator_for_atoms<SetAnnotatedName> Self;
+
+      typedef SBL::Models::Loader_base                     Base;
 
       enum Field_type
 	{
@@ -110,7 +111,13 @@ namespace SBL
     public:
 
       inline T_Name_annotator_for_atoms(void)
-	: m_field_type(NO_FIELD_TYPE)
+	: Base("Name Annotator"),
+	  m_field_type(NO_FIELD_TYPE)
+      {
+	this->set_options(*Base::get_options());
+      }
+
+      inline ~T_Name_annotator_for_atoms(void)
       {
       }
 
@@ -123,6 +130,8 @@ namespace SBL
 
       inline bool check_options(std::string& message)const
       {
+	if(this->m_annotated_names_file_name.compare("") == 0)
+	  return true;
 	std::ifstream in(this->m_annotated_names_file_name.c_str());
 	if(!in.is_open())
 	  {
@@ -144,6 +153,12 @@ namespace SBL
 
       inline bool load(bool verbose, std::ostream& out)
       {
+	if(this->m_annotated_names_file_name.compare("") == 0)
+	  {
+	    Default_annotated_name_for_atoms()(this->m_annotated_names_map);
+	    return true;
+	  }
+
 	std::ifstream in(this->m_annotated_names_file_name.c_str());
 
 	std::string field;
@@ -167,10 +182,17 @@ namespace SBL
 	return true;
       }
 
-      const std::string& operator[](const std::string& name)const
+      inline std::string get_name(void)const
+      { 
+	return "SBL::Models::T_Name_annotator_for_atoms";
+      }
+
+      std::string operator[](const std::string& name)const
       {
-	assert(this->m_annotated_names_map.find(name) != this->m_annotated_names_map.end());
-	return this->m_annotated_names_map.find(name)->second;
+	if(this->m_annotated_names_map.find(name) == this->m_annotated_names_map.end())
+	  return "Unk";
+	else
+	  return this->m_annotated_names_map.find(name)->second;
       }
 
       template <class Particle>
