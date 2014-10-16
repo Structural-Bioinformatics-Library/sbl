@@ -535,6 +535,8 @@ public:
   void computeGainContribution();
 
   void recursive_computeGainContribution(Tree_node* node);
+
+  
   
   //compute expected gain for each point using this tree
   //saved in global Point_cloud structure (tuple get<6>), will be overwritten if this function is called by another tree instance
@@ -708,6 +710,26 @@ void T_RPTree<TreeTraits>::computeGainContribution(){
 }
 
 
+// template <class TreeTraits> 
+// void T_RPTree<TreeTraits>::recursive_computeGainContribution(Tree_node* node_ptr){
+//     CGAL_precondition(node_ptr!=NULL);
+//     
+//     if(node_ptr->pruned){
+//     //here we distribute the gain with respect to global dist among the points in the cell
+//       typedef typename Point_cloud_slice::CountVec CountVec;
+//       CountVec cellCounts;
+//       node_ptr->slice->getPopIdCounts(cellCounts);
+//       FT avg_cost_per_point = node_ptr->leaf_cost/node_ptr->slice->size();
+//       for(typename Point_cloud_slice::iterator p=node_ptr->slice->begin(); p!=node_ptr->slice->end(); p++)
+//         p->template get<6>()[0] += avg_cost_per_point;  //we add because an average over trees is done (normalized later)
+//     }else if((node_ptr->left!=NULL) && (node_ptr->right!=NULL)){
+//       recursive_computeGainContribution(node_ptr->left);
+//       recursive_computeGainContribution(node_ptr->right);
+//     }
+// }
+
+
+
 template <class TreeTraits> 
 void T_RPTree<TreeTraits>::recursive_computeGainContribution(Tree_node* node_ptr){
     CGAL_precondition(node_ptr!=NULL);
@@ -726,6 +748,8 @@ void T_RPTree<TreeTraits>::recursive_computeGainContribution(Tree_node* node_ptr
       recursive_computeGainContribution(node_ptr->right);
     }
 }
+
+
 
 
 
