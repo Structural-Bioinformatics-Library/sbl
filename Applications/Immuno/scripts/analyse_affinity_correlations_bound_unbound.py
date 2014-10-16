@@ -11,7 +11,7 @@ import analysis_utils as utils
 """
 After run_sbl_application_for_affinity.py has been run, collects
 the results and computes various statistics aimed at predicting
-affintiy
+affinity
 """
 
 SAS_EXPANSION_RADIUS = 1.4
@@ -55,7 +55,7 @@ def fill_matchings(matchings, directory):
 # packing value of the correponding atom.
 # NB: vorlume must use the full output instead of the condensed one to
 # get the atomic radii
-def fill_packing_and_volumes_unbound(packings, volumes, res_dir):
+def fill_packing_volumes_and_bfactors_unbound(packings, volumes, bfactors, res_dir):
     # get directories only
     dirs = os.walk(res_dir).next()[1]
     for d in dirs:
@@ -63,6 +63,7 @@ def fill_packing_and_volumes_unbound(packings, volumes, res_dir):
         pdb_id = d[0:4]
         packings[pdb_id] = {}
         volumes[pdb_id] = {}
+        bfactors[pdb_id] = {}
         # parse the results with palse and temporarily redirect the
         # standard output to avoid its verbose output
         db_vorlume = utils.prepare_PALSE_database(cur_dir, "sbl-vorlume-pdb-whole-output__surface_volumes.xml")
@@ -72,9 +73,11 @@ def fill_packing_and_volumes_unbound(packings, volumes, res_dir):
             radius = float(item.find("particle/radius").text)
             packing = get_packing(volume, radius)
             sernum = int(item.find("particle/atom_serial_number").text)
+            bfactor = float(item.find("particle/temperature_factor").text)
             packings[pdb_id][sernum] = packing
             volumes[pdb_id][sernum] = volume
-
+            bfactors[pdb_id][sernum] = bfactor
+         
 # Reads the output of Vorshell to get the list interface atoms in the
 # bound complex along with their packing and shelling order.
  # The data structures are dictionaries indexed by the serial number of
@@ -97,13 +100,15 @@ def fill_interface_so_packing_and_volume_bound(packing, shelling, volumes, res_d
 # Reads the output of vorpack (which has called Vorlume) to get the
 # volume of all atoms in the complex. Their packing is also computed
 
-def fill_volumes_bound(volumes, res_dir):
+def fill_volumes_and_bfactors_bound(volumes, bfactors, res_dir):
      db = utils.prepare_PALSE_database(res_dir, "sbl-vorlume-pdb-whole-output__surface_volumes.xml") 
      items = db.get_all_elements_from_database("restrictions/item")[0]
      for item in items:
          sernum = int(item.find("particle/atom_serial_number").text)
          volume = float(item.find("total_volume").text)
+         bfactor = float(item.find("particle/temperature_factor").text)
          volumes[sernum] = volume
+         bfactors[sernum] = bfactor
 
 def fill_entry_infos(fpath, data):
     fh = open(fpath, "r")
@@ -121,7 +126,6 @@ def fill_entry_infos(fpath, data):
     fh.close()
 
 
-# end functions
 
 if len(sys.argv) < 2:
     sys.exit("Usage: %s path_to_/affinity_benchmark.tsv" % os.path.basename(sys.argv[0]))
@@ -145,6 +149,7 @@ header =  "pdb_id " + \
           "ipl " + \
           "ipwipl " + \
           "ivwipl " + \
+          "ilvwipl " + \
           "s_pack " + \
           "s_vol " + \
           "ipdwipl " + \
@@ -157,17 +162,22 @@ header =  "pdb_id " + \
           "ovrwipl " + \
           "s_diff_pack " + \
           "s_diff_vol "  + \
+          "s_diff_log_vol "  + \
           "p_ratio_pack " + \
           "p_ratio_vol " + \
           "s_diff_pack_so1 " + \
           "s_diff_vol_so1 " + \
+          "s_diff_log_vol_so1 " + \
           "p_ratio_pack_so1 " + \
           "p_ratio_vol_so1 " + \
           "s_diff_pack_sogt1 " + \
           "s_diff_vol_sogt1 " + \
+          "s_diff_log_vol_sogt1 " + \
           "p_ratio_pack_sogt1 " + \
-          "p_ratio_vol_sogt1" + \
-          "s_diff_vol_all" + \
+          "p_ratio_vol_sogt1 " + \
+          "s_diff_vol_not_int " + \
+          "s_diff_log_vol_not_int " + \
+          "s_diff_bfactors " + \
           "\n"
 out_fh.write(header)
 
@@ -182,26 +192,36 @@ for res_dir in sorted(os.listdir(".")):
     chains = res_dir[5:]
     pdb_id_and_chains = res_dir
     matchings = {}
+
     packing_all_unbound = {}
     volume_all_unbound = {}
+    b_factors_all_unbound = {}
+    
     packing_interface_bound = {}
     shelling_interface_bound = {}
     volume_interface_bound = {}
     volume_all_bound = {}
+    b_factors_all_bound = {}
+
     nb_interface_atoms = 0
     nb_interface_atoms_matched = 0
-    nb_atoms = 0
+    nb_atoms_not_at_interface_matched = 0
     nb_atoms_matched = 0
 
     fill_matchings(matchings, res_dir)
-    fill_packing_and_volumes_unbound(packing_all_unbound, volume_all_unbound, res_dir,)
-    fill_interface_so_packing_and_volume_bound(packing_interface_bound, shelling_interface_bound, 
-                                     volume_interface_bound, res_dir)
-    fill_volumes_bound(volume_all_bound, res_dir)
+    fill_packing_volumes_and_bfactors_unbound(packing_all_unbound, 
+                                              volume_all_unbound,
+                                              b_factors_all_unbound, res_dir,)
+    fill_interface_so_packing_and_volume_bound(packing_interface_bound, 
+                                               shelling_interface_bound, 
+                                               volume_interface_bound, res_dir)
+    fill_volumes_and_bfactors_bound(volume_all_bound, 
+                                    b_factors_all_bound, res_dir)
 
     ipl = 0
     ipwipl = 0
     ivwipl = 0
+    ilvwipl = 0
     sum_packing = 0
     sum_volume = 0
     ipdwipl = 0
@@ -222,13 +242,19 @@ for res_dir in sorted(os.listdir(".")):
     prod_ratio_packing_bu_sogt1 = 0
     #
     sum_difference_volume_bu = 0
+    sum_difference_log_volume_bu = 0
     prod_ratio_volume_bu = 1
     sum_difference_volume_bu_so1 = 0
+    sum_difference_log_volume_bu_so1 = 0
     prod_ratio_volume_bu_so1 = 0
     sum_difference_volume_bu_sogt1 = 0    
+    sum_difference_log_volume_bu_sogt1 = 0    
     prod_ratio_volume_bu_sogt1 = 0
     #
-    sum_volumes_all_diff = 0
+    sum_diff_volumes_not_at_interface = 0
+    sum_diff_log_volumes_not_at_interface = 0
+    # 
+    sum_diff_bfactors_bu = 0
 
     # for each individual partner
     for key in packing_all_unbound:
@@ -247,18 +273,27 @@ for res_dir in sorted(os.listdir(".")):
             # the current atom serial number in the bound structure is
             # not at the interface
             if not b_ser_num in packing_interface_bound:
-                nb_atoms_matched += 1
-                sum_volumes_all_diff += volume_all_bound[b_ser_num] - volume_all_unbound[key][u_ser_num]
+                if b_ser_num in volume_all_bound and u_ser_num in volume_all_unbound[key]:
+                    nb_atoms_not_at_interface_matched += 1
+                    sum_diff_volumes_not_at_interface += volume_all_bound[b_ser_num] - volume_all_unbound[key][u_ser_num]
+                    sum_diff_log_volumes_not_at_interface += math.log(volume_all_bound[b_ser_num]) - math.log(volume_all_unbound[key][u_ser_num])
+                # DEBUG
+                elif b_ser_num not in volume_all_bound:
+                    print("b_ser_num: %s - %s" % (u_ser_num, b_ser_num))
+                elif u_ser_num not in volume_all_unbound[key]:
+                    print("u_ser_num: %s - %s" % (u_ser_num, b_ser_num))
                 continue
-
+                
             nb_interface_atoms_matched += 1
   
             ipl += shelling_interface_bound[b_ser_num]
             ipwipl += shelling_interface_bound[b_ser_num] / packing_interface_bound[b_ser_num]
             ivwipl += shelling_interface_bound[b_ser_num] / volume_interface_bound[b_ser_num] 
+            ilvwipl += shelling_interface_bound[b_ser_num] / math.log(volume_interface_bound[b_ser_num])
             packing_diff = packing_interface_bound[b_ser_num] - packing_all_unbound[key][u_ser_num]
             packing_ratio = packing_interface_bound[b_ser_num] / packing_all_unbound[key][u_ser_num]
             volume_diff = volume_interface_bound[b_ser_num] - volume_all_unbound[key][u_ser_num]
+            log_volume_diff = math.log(volume_interface_bound[b_ser_num]) - math.log(volume_all_unbound[key][u_ser_num])
             volume_ratio = volume_interface_bound[b_ser_num] / volume_all_unbound[key][u_ser_num]
 
 
@@ -286,19 +321,23 @@ for res_dir in sorted(os.listdir(".")):
             sum_difference_packing_bu += packing_diff
             prod_ratio_packing_bu *= packing_ratio
             sum_difference_volume_bu += volume_diff
+            sum_difference_log_volume_bu += log_volume_diff
             prod_ratio_volume_bu *= volume_ratio
 
             if (shelling_interface_bound[b_ser_num] == 1):
                 sum_difference_packing_bu_so1 += packing_diff
                 prod_ratio_packing_bu_so1 += packing_ratio
                 sum_difference_volume_bu_so1 += volume_diff
+                sum_difference_log_volume_bu_so1 += log_volume_diff
                 prod_ratio_volume_bu_so1 += volume_ratio
             else:
                 sum_difference_packing_bu_sogt1 += packing_diff
                 prod_ratio_packing_bu_sogt1 += packing_ratio
                 sum_difference_volume_bu_sogt1 += volume_diff
+                sum_difference_log_volume_bu_sogt1 += log_volume_diff
                 prod_ratio_volume_bu_sogt1 += volume_ratio
 
+            sum_diff_bfactors_bu += b_factors_all_bound[b_ser_num] - b_factors_all_unbound[key][u_ser_num]
 
     # proportion of atoms at interface that could be found in the
     # ubound complexes misalignements, missing residues and missing
@@ -309,7 +348,7 @@ for res_dir in sorted(os.listdir(".")):
     # max of number of atoms in the complex vs number of atoms in each individual partner
     print(pdb_id_and_chains, len(volume_all_bound), sum([len(volume_all_unbound[key]) for key in volume_all_unbound]))
     nb_atoms = max(len(volume_all_bound), sum([len(volume_all_unbound[key]) for key in volume_all_unbound]))
-    ratio_matched = nb_atoms_matched / nb_atoms
+    ratio_matched = (nb_atoms_not_at_interface_matched + nb_interface_atoms_matched) / nb_atoms
     print(ratio_matched)
 
     infos = ()
@@ -328,7 +367,7 @@ for res_dir in sorted(os.listdir(".")):
     delta_g = infos[1]
     irmsd = infos[2]
 
-    out_fh.write("%s %s %s %s %s %s %s %s %s %s %s %s %s %s %s %s %s %s %s %s %s %s %s %s %s %s %s %s %s %s %s %s %s\n" % 
+    out_fh.write("%s %s %s %s %s %s %s %s %s %s %s %s %s %s %s %s %s %s %s %s %s %s %s %s %s %s %s %s %s %s %s %s %s %s %s %s %s %s %s\n" % 
           (pdb_id,
            chains,
            kd, 
@@ -339,6 +378,7 @@ for res_dir in sorted(os.listdir(".")):
            ipl, 
            ipwipl,
            ivwipl,
+           ilvwipl,
            sum_packing, 
            sum_volume, 
            ipdwipl, 
@@ -351,17 +391,22 @@ for res_dir in sorted(os.listdir(".")):
            ovrwipl,
            sum_difference_packing_bu, 
            sum_difference_volume_bu, 
+           sum_difference_log_volume_bu, 
            prod_ratio_packing_bu,
            prod_ratio_volume_bu,
            sum_difference_packing_bu_so1,
            sum_difference_volume_bu_so1,
+           sum_difference_log_volume_bu_so1,
            prod_ratio_packing_bu_so1,
            prod_ratio_volume_bu_so1,
            sum_difference_packing_bu_sogt1, 
            sum_difference_volume_bu_sogt1, 
+           sum_difference_log_volume_bu_sogt1, 
            prod_ratio_packing_bu_sogt1,
            prod_ratio_volume_bu_sogt1,
-           sum_volumes_all_diff
+           sum_diff_volumes_not_at_interface,
+           sum_diff_log_volumes_not_at_interface,
+           sum_diff_bfactors_bu
            ))
 
 out_fh.close()
