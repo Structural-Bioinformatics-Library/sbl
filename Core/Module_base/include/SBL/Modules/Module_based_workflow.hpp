@@ -27,6 +27,14 @@
 #include <SBL/Modules/Loader_base.hpp>
 #endif
 
+#ifndef _SBL_MODULES_MODULE_CONJUNCTION_HPP_
+#include <SBL/Modules/Module_conjunction.hpp>
+#endif
+
+#ifndef _SBL_MODULES_MODULE_DISJUNCTION_HPP_
+#include <SBL/Modules/Module_disjunction.hpp>
+#endif
+
 #ifndef _BOOST_GRAPH_ADJACENCY_LIST_HPP_
 #define _BOOST_GRAPH_ADJACENCY_LIST_HPP_
 #include <boost/graph/adjacency_list.hpp>
@@ -126,6 +134,9 @@ namespace SBL
       struct Loader_loop_specifier;
 
     private:
+
+      template <class ModuleOrLoader1, class ModuleOrLoader2, bool IsConjunction, bool IsFirst>
+      struct T_Set_loader_or_module;
 
       struct Is_next_from_module_default;
 
@@ -530,6 +541,8 @@ namespace SBL
       inline bool is_end_vertex(Vertex u)const;
 
       inline bool is_module_vertex(Vertex u)const;
+
+      inline bool is_logical_module_vertex(Vertex u)const;
       
       inline bool is_loader_vertex(Vertex u)const;
 
@@ -562,6 +575,14 @@ namespace SBL
 
       //! Duplicate the module in another vertex: useful for avoiding duplication of the input options. 
       inline Vertex copy_module(Vertex u, const std::string& name = "");
+
+      //! Make a module that is the conjunction of the two input modules / loaders.
+      template <class ModuleOrLoader1, class ModuleOrLoader2>
+      inline Vertex make_conjunction(Vertex u, Vertex v);
+
+      //! Make a module that is the disjunction of the two input modules / loaders.
+      template <class ModuleOrLoader1, class ModuleOrLoader2>
+      inline Vertex make_disjunction(Vertex u, Vertex v);
 
       //! @}
       //! \name Flows
@@ -787,6 +808,56 @@ namespace SBL
       }
 
     };//end Loader_loop_specifier
+
+    //! Set the input loader or module of a conjunction or disjunction module.
+    template <class Dummy>
+    template <class ModuleOrLoader1, class ModuleOrLoader2, bool IsConjunction, bool IsFirst>
+    struct T_Module_based_workflow<Dummy>::T_Set_loader_or_module
+    {
+      inline void operator()(SBL::Modules::Module_base& module_in, SBL::Modules::Module_base& module_out)const
+      {
+	if(IsFirst)
+	  {
+	    ModuleOrLoader1* module_1 = dynamic_cast<ModuleOrLoader1*>(&module_in);
+	    assert(module_1 != NULL);
+	    if(IsConjunction)
+	      ((SBL::Modules::T_Module_conjunction<ModuleOrLoader1, ModuleOrLoader2>&)module_out).get_conjunction_1() = module_1;
+	    else
+	      ((SBL::Modules::T_Module_disjunction<ModuleOrLoader1, ModuleOrLoader2>&)module_out).get_disjunction_1() = module_1;
+	  }
+	else
+	  {
+	    ModuleOrLoader2* module_2 = dynamic_cast<ModuleOrLoader2*>(&module_in);
+	    assert(module_2 != NULL);
+	    if(IsConjunction)
+	      ((SBL::Modules::T_Module_conjunction<ModuleOrLoader1, ModuleOrLoader2>&)module_out).get_conjunction_2() = module_2;
+	    else
+	      ((SBL::Modules::T_Module_disjunction<ModuleOrLoader1, ModuleOrLoader2>&)module_out).get_disjunction_2() = module_2;
+	  }
+      }
+
+      inline void operator()(SBL::Modules::Loader_base& loader_in, SBL::Modules::Module_base& module_out)const
+      {
+	if(IsFirst)
+	  {
+	    ModuleOrLoader1* loader_1 = dynamic_cast<ModuleOrLoader1*>(&loader_in);
+	    assert(loader_1 != NULL);
+	    if(IsConjunction)
+	      ((SBL::Modules::T_Module_conjunction<ModuleOrLoader1, ModuleOrLoader2>&)module_out).get_conjunction_1() = loader_1;
+	    else
+	      ((SBL::Modules::T_Module_disjunction<ModuleOrLoader1, ModuleOrLoader2>&)module_out).get_disjunction_1() = loader_1;
+	  }
+	else
+	  {
+	    ModuleOrLoader2* loader_2 = dynamic_cast<ModuleOrLoader2*>(&loader_in);
+	    assert(loader_2 != NULL);
+	    if(IsConjunction)
+	      ((SBL::Modules::T_Module_conjunction<ModuleOrLoader1, ModuleOrLoader2>&)module_out).get_conjunction_2() = loader_2;
+	    else
+	      ((SBL::Modules::T_Module_disjunction<ModuleOrLoader1, ModuleOrLoader2>&)module_out).get_disjunction_2() = loader_2;
+	  }
+      }
+    };//end struct T_Set_loader_or_module
 
     //! Default predicate returning always true.
     template <class Dummy>
@@ -1015,7 +1086,7 @@ namespace SBL
 	  else if(this->is_module_vertex(u))
 	    {
 	      this->get_module(u).run(verbose, out);
-	      if(this->verbose())
+	      if(!this->is_logical_module_vertex(u) && this->verbose())
 		{
 		  if(this->m_is_colored_log)
 		    this->log() << "\x1b[32;4m";
@@ -1028,7 +1099,7 @@ namespace SBL
 		    this->log() << "\x1b[0m";
 		  this->log() << std::endl;
 		}
-	      if(this->is_to_be_reported(u))
+	      if(!this->is_logical_module_vertex(u) && this->is_to_be_reported(u))
 		{
 		  if(this->verbose())
 		    {
@@ -1401,7 +1472,7 @@ namespace SBL
     void 
     T_Module_based_workflow<Dummy>::step_begin(Vertex u)
     {
-      if(this->verbose() && !this->is_start_vertex(u) && !this->is_end_vertex(u))
+      if(!this->is_logical_module_vertex(u) && this->verbose() && !this->is_start_vertex(u) && !this->is_end_vertex(u))
 	{
 	  if(this->m_is_colored_log)
 	    this->log() << "\x1b[31;1m";
@@ -1483,7 +1554,7 @@ namespace SBL
       this->log() << "Times elapsed for computations (in seconds):" << std::endl;
       for(typename Workflow_graph_traits::vertex_iterator it = boost::vertices(this->m_graph).first;
 	  it != boost::vertices(this->m_graph).second; it++)
-	if(!this->is_start_vertex(*it) && !this->is_end_vertex(*it))
+	if(!this->is_logical_module_vertex(*it) && !this->is_start_vertex(*it) && !this->is_end_vertex(*it))
 	  if(this->m_optional_modules_tags.find(*it) == this->m_optional_modules_tags.end() || 
 	     this->m_optional_modules_tags.find(*it)->second)
 	    this->log() << "-- " << this->get_step_name(*it) << ": " << this->get_time(*it) << std::endl;
@@ -1537,6 +1608,13 @@ namespace SBL
     T_Module_based_workflow<Dummy>::is_module_vertex(Vertex u)const
     {
       return this->m_graph[u].module != NULL;
+    }
+      
+    template <class Dummy>   
+    bool
+    T_Module_based_workflow<Dummy>::is_logical_module_vertex(Vertex u)const
+    {
+      return this->is_module_vertex(u) && m_graph[u].module->is_logical_module();
     }
       
     template <class Dummy>   
@@ -1690,6 +1768,40 @@ namespace SBL
       this->set_step_name(v, oss.str());
 
       return v;
+    }
+
+    template <class Dummy> 
+    template <class ModuleOrLoader1, class ModuleOrLoader2>
+    typename T_Module_based_workflow<Dummy>::Vertex 
+    T_Module_based_workflow<Dummy>::make_conjunction(Vertex u, Vertex v)
+    {
+      Vertex w = this->template register_module<SBL::Modules::T_Module_conjunction<ModuleOrLoader1, ModuleOrLoader2> >("AND");
+      if(this->is_loader_vertex(u))
+	this->make_loader_flow(u, w, T_Set_loader_or_module<ModuleOrLoader1, ModuleOrLoader2, true, true>());
+      if(this->is_module_vertex(u))
+	this->make_module_flow(u, w, T_Set_loader_or_module<ModuleOrLoader1, ModuleOrLoader2, true, true>());
+      if(this->is_loader_vertex(v))
+	this->make_loader_flow(v, w, T_Set_loader_or_module<ModuleOrLoader1, ModuleOrLoader2, true, false>());
+      if(this->is_module_vertex(v))
+	this->make_module_flow(v, w, T_Set_loader_or_module<ModuleOrLoader1, ModuleOrLoader2, true, false>());
+      return w;
+    }
+
+    template <class Dummy> 
+    template <class ModuleOrLoader1, class ModuleOrLoader2>
+    typename T_Module_based_workflow<Dummy>::Vertex 
+    T_Module_based_workflow<Dummy>::make_disjunction(Vertex u, Vertex v)
+    {
+      Vertex w = this->template register_module<SBL::Modules::T_Module_disjunction<ModuleOrLoader1, ModuleOrLoader2> >("OR");
+      if(this->is_loader_vertex(u))
+	this->make_loader_flow(u, w, T_Set_loader_or_module<ModuleOrLoader1, ModuleOrLoader2, false, true>());
+      if(this->is_module_vertex(u))
+	this->make_module_flow(u, w, T_Set_loader_or_module<ModuleOrLoader1, ModuleOrLoader2, false, true>());
+      if(this->is_loader_vertex(v))
+	this->make_loader_flow(v, w, T_Set_loader_or_module<ModuleOrLoader1, ModuleOrLoader2, false, false>());
+      if(this->is_module_vertex(v))
+	this->make_module_flow(v, w, T_Set_loader_or_module<ModuleOrLoader1, ModuleOrLoader2, false, false>());
+      return w;
     }
 
     template <class Dummy> 

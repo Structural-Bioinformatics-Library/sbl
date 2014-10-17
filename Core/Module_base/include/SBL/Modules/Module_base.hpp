@@ -111,6 +111,9 @@ namespace SBL
       //! Reports the output and statistics in output files.
       virtual void report(const std::string& prefix) {}
 
+      //! Checks that this module defiens a logical operator.
+      virtual bool is_logical_module(void)const {return false;}
+
       //! @}
 
     };//end class Module_base
