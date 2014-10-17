@@ -697,7 +697,7 @@ public:
   void recursive_saveClusters(Tree_node* nodePtr, std::ofstream & fp, size_type & clusterId );  
   
   //returns p-value using chi2, an option could be added to use multinomial
-  double GTest();
+  FT GTest();
   //returns part of the statistic coming from subtree node_ptr 
   FT recursive_GTest(Tree_node* nodePtr,size_type & number_of_cells);
 
@@ -710,22 +710,25 @@ public:
 
 //i===============================================================================
 
-
+#include <boost/math/distributions/chi_squared.hpp>
 
 template <class TreeTraits> 
-double T_RPTree<TreeTraits>::GTest(){
+typename T_RPTree<TreeTraits>::FT T_RPTree<TreeTraits>::GTest(){
   CGAL_precondition(root!=NULL);
   
   size_type number_of_cells = 0;
   FT g = 2. * recursive_GTest(root,number_of_cells);
   
-  RInside & R=RInside::instance();          // get the R instance 
-  R["g"]= g;
   //degrees of freedom
-  size_type degf = (root->slice->get_whole_pc().get_number_of_pops() - 1) * (number_of_cells - 1);
-  R["degf"]= degf;
-  std::string str = "1 - pchisq(g, degf)";
-  return Rcpp::as< double >(R.parseEval(str));
+  FT degf = (root->slice->get_whole_pc().get_number_of_pops() - 1) * (number_of_cells - 1);
+  FT pchisq_for_f;
+  if(degf>0){
+    boost::math::chi_squared_distribution<FT> pchisq(degf);
+    pchisq_for_f =  boost::math::cdf(pchisq,g);
+  }else
+    pchisq_for_f =  0.;
+  
+  return 1 - pchisq_for_f;
 }  
  
 //returns part of the statistic coming from subtree node_ptr 
@@ -747,7 +750,8 @@ typename T_RPTree<TreeTraits>::FT T_RPTree<TreeTraits>::recursive_GTest(Tree_nod
     
     FT cell_stat=0.;
     for(unsigned a=0;a<cellCounts.size();a++)
-      cell_stat += (FT)cellCounts[a] * log(n * (FT)cellCounts[a] / ((FT)globalCounts[a] * ncell) );
+      if(cellCounts[a])  //0 log 0 =0
+        cell_stat += (FT)cellCounts[a] * log(n * (FT)cellCounts[a] / ((FT)globalCounts[a] * ncell) );
     
     FT stat_per_point = cell_stat/ncell;
     for(typename Point_cloud_slice::iterator p=node_ptr->slice->begin(); p!=node_ptr->slice->end(); p++)
@@ -2830,8 +2834,10 @@ typename T_RPTree<TreeTraits>::FT T_RPTree<TreeTraits>::recursive_prune(Tree_nod
     }else 
       node_ptr->cost=internal_cost;
     
-  }else
+  }else{
       node_ptr->cost=leaf_cost;
+      node_ptr->pruned=true;
+  }
       
   return node_ptr->cost;
 }

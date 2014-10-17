@@ -1569,8 +1569,9 @@ void Application_manager_blind::run_application()
         // Create the R instance that will be used throughout the application
         //  RInside R(argv,argc);          // create an embedded R instance
         RInside R;          // create an embedded R instance
-
-
+        
+        
+        
         //load two separate point clouds when file is not mixed
         Point_cloud* pc0=NULL;
         Point_cloud* pc1=NULL;
