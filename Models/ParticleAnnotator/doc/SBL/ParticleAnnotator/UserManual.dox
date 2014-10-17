@@ -9,6 +9,13 @@
 
 \tableofcontents
 
+
+
+
+\section sec-particle-annotator-goals  Goals
+\comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+<b> Annotations.</b>
 Annotating particles with properties (chemical, physical, biological)
 is a common task faced while modeling macro-molecular systems. These
 annotations come on top of properties associated with models resulting
@@ -27,8 +34,15 @@ Typical atomic annotations are the following ones:
 \li Solvation properties, for atoms or a.a.
 
 
-From the user's standpoint, the coupling between applications and
-annotations is guided by the following principles:
+Note that annotations may depend upon one another, which we illustrate
+with atomic radii: the atom radius depends on the atom type, which
+itself depends on the PDB atom names. We show below how to handle such
+dependencies.
+
+
+<b> User's standpoint: design principle.</b>
+The coupling between applications and annotations is guided by the
+following principles:
 
 \li If possible, the basic processing carried out by a given
 executable depends on standard properties (such as those found in a
@@ -50,7 +64,8 @@ compare various annotations.
 cluttering the default output files. These files are dumped into XML
 format, to ease processing with PALSE.
 
-From the programming standpoint,  annotations are handled as follows:
+<b> Programmer's  standpoint: design principle.</b>
+Annotations are handled as follows:
 
 \li Annotations are specified in a text file, which contains
 properties, and for each property, the enumeration of values for the
@@ -61,6 +76,40 @@ concept XXX.
 
 \li Annotations are stored in instances of classes which inherit from
 Default_atom_traits or Default_amino_acid_model etc.
+
+
+\section sec-particle-annotator-using Using particle-annotator
+\comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+
+
+\subsection sec-particle-annotator-using-prereqs Pre-requisites
+\comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+\subsection sec-particle-annotator-using-input Input: Specifications and File Types
+\comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+\subsection sec-particle-annotator-using-output Output: Specifications and File Types
+\comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+\section sec-particle-annotator-algos Algorithms and Methods
+\comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+\section sec-particle-annotator-code Programmer's Workflow
+\comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+\subsection sec-particle-annotator-code-prereqs Pre-requisites
+\comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+\subsection sec-particle-annotator-code-workflow The Workflow Class
+\comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+\subsection sec-particle-annotator-code-traits The Traits Class
+\comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+
+
+
 
 
 
