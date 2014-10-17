@@ -270,7 +270,109 @@ public:
     }
 
 
-    void train_and_prune(RP_MDL_result & res,Point_Cloud & pc, int split_size_threshold,
+    
+        void train_and_prune(RP_MDL_result & res,Point_Cloud & pc, int split_size_threshold,
+                         int iter_max, double delta, std::string persistencefname, 
+                         std::string pvalueFname) {
+
+        bool makeGraph=!persistencefname.empty();
+
+        bool apost_weights= false;
+        Complete_weighted_graph<typename Point_Cloud::NodeIdType,WP> *cwg;
+        if(makeGraph) {
+           cout<<"Initializing Complete graph's structure"<<endl;
+           cout<<"USING UNIFORM TREE WEIGHTS FOR PERSISTENCE"<<endl;
+           cwg= new Complete_weighted_graph<typename Point_Cloud::NodeIdType,WP> (pc.get_size(),iter_max,apost_weights);
+        }
+        double uncond_cost=uncondCodelength<typename Point_Cloud::CountVec,double, WP>(pc.getCounts(),pc.get_P0Dist());
+
+        cout<<"delta(if >0 :kpotufe's tree): "<<delta<<endl;
+      cout<<"if >0 :standard kpotufe"<<endl;
+        
+      std::ofstream pval_ofs(pvalueFname.c_str()); 
+      
+       //here we record the total gain contribution of each point, then it will be normalized 
+       for(typename Point_cloud::iterator it= pc.get_begin(); it!=pc.get_end(); it++) 
+        it->template get<6>().resize(1,0.); 
+      
+        ordered_list pvalues;
+       
+        for(int i=0; i<iter_max; i++) {
+            RPTree tree;
+            
+            
+            // build the tree, kpotufe's style
+            if(delta>0.0)
+                tree.adaptiveRPtree(pc,delta);
+            else {
+                tree.bsize=split_size_threshold;
+                tree.recursive_split(pc);
+            }
+            
+             
+            double conditional_cost = tree.prune();
+            
+            double nohyper_pvalue = std::min(1.,exp2(conditional_cost-uncond_cost));
+         
+            double gtest_pvalue = tree.GTest();
+
+            cout<<i<<"\tcompression ratio: "<<conditional_cost/uncond_cost
+                <<"\tno-hypercomp p-val: "<<nohyper_pvalue  
+                <<"\tg-test p-val: "<<gtest_pvalue <<endl;
+
+            
+            pval_ofs<<gtest_pvalue<<endl;
+            pvalues.insert(gtest_pvalue);
+            
+//             stringstream fname;
+//             fname << "tree" << i << ".xml";
+//             ofstream ofs(fname.str().c_str());
+//             boost::archive::xml_oarchive xml(ofs);
+//             xml << boost::serialization::make_nvp("TREE",tree);
+                
+            if(makeGraph) {
+                //just go to the leaves and consider all pairs there, addProb(1)
+                tree.compute_votes(*cwg);
+            }
+            
+            if(i<10){
+              stringstream ss ;
+              ss << persistencefname << "_cc_J" << i << ".txt";
+              std::string s(ss.str());
+              tree.saveClusters(s);//s is passed by ref
+            }
+
+        }
+
+        //now normalize to obtain the average gain contribution of each point
+        for(typename Point_cloud::iterator it= pc.get_begin(); it!=pc.get_end(); it++) 
+          it->template get<6>()[0] /= iter_max; 
+
+        double alpha[]={0.1,0.05,0.01,0.005,0.001,0.0005,0.0001};
+        int nalpha = sizeof(alpha) / sizeof(double);
+        for(int i=0;i<nalpha;i++){
+          unsigned accepted_hypothesis=combine_pvalues( alpha[i],pvalues);
+          cout << "alpha: "<<  alpha[i] << " accepted_hypothesis: " << accepted_hypothesis<<endl;
+        }
+        
+        
+        if(makeGraph) {
+          std::ofstream ofs(persistencefname.c_str());
+          cwg->print(ofs,true);//true for votes
+        }
+    }
+
+
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    void train_and_prune_nohyper(RP_MDL_result & res,Point_Cloud & pc, int split_size_threshold,
                          int iter_max, double delta, bool comp_expectedGain, std::string persistencefname, 
                          std::string pvalueFname) {
 

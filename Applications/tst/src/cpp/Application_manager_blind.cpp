@@ -739,7 +739,7 @@ void Application_manager_blind::twopass_application(){
   
   T_CTW2<RPTree> ctw2;
   
-  ctw2.train_and_prune(res,pc,split_size_threshold,iter_max,delta,compute_expectedGain,persistencefilename,pvalfilename);
+  ctw2.train_and_prune(res,pc,split_size_threshold,iter_max,delta,persistencefilename,pvalfilename);
 
   std::string ofilename1 =(boost::filesystem::path(xml_path) /
                              boost::filesystem::path(  ss.str()+".avg_gains.csv" )).string();

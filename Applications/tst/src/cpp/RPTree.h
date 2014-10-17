@@ -695,12 +695,81 @@ public:
 
   void saveClusters(std::string & ofname);  
   void recursive_saveClusters(Tree_node* nodePtr, std::ofstream & fp, size_type & clusterId );  
+  
+  //returns p-value using chi2, an option could be added to use multinomial
+  double GTest();
+  //returns part of the statistic coming from subtree node_ptr 
+  FT recursive_GTest(Tree_node* nodePtr,size_type & number_of_cells);
+
+  
+
 };
 
 
 
 
 //i===============================================================================
+
+
+
+template <class TreeTraits> 
+double T_RPTree<TreeTraits>::GTest(){
+  CGAL_precondition(root!=NULL);
+  
+  size_type number_of_cells = 0;
+  FT g = 2. * recursive_GTest(root,number_of_cells);
+  
+  RInside & R=RInside::instance();          // get the R instance 
+  R["g"]= g;
+  //degrees of freedom
+  size_type degf = (root->slice->get_whole_pc().get_number_of_pops() - 1) * (number_of_cells - 1);
+  R["degf"]= degf;
+  std::string str = "1 - pchisq(g, degf)";
+  return Rcpp::as< double >(R.parseEval(str));
+}  
+ 
+//returns part of the statistic coming from subtree node_ptr 
+template <class TreeTraits> 
+typename T_RPTree<TreeTraits>::FT T_RPTree<TreeTraits>::recursive_GTest(Tree_node* node_ptr,size_type & number_of_cells){
+  CGAL_precondition(node_ptr!=NULL);
+  if(node_ptr->pruned){
+    
+    number_of_cells ++;
+    //here we distribute the stat among the points in the cell
+    typedef typename Point_cloud_slice::CountVec CountVec;
+    CountVec cellCounts;
+    CountVec globalCounts;
+    
+    node_ptr->slice->getPopIdCounts(cellCounts);
+    root->slice->getPopIdCounts(globalCounts);
+    FT n = root->slice->size();
+    FT ncell = node_ptr->slice->size();
+    
+    FT cell_stat=0.;
+    for(unsigned a=0;a<cellCounts.size();a++)
+      cell_stat += (FT)cellCounts[a] * log(n * (FT)cellCounts[a] / ((FT)globalCounts[a] * ncell) );
+    
+    FT stat_per_point = cell_stat/ncell;
+    for(typename Point_cloud_slice::iterator p=node_ptr->slice->begin(); p!=node_ptr->slice->end(); p++)
+      p->template get<6>()[0] += stat_per_point;  //we add because an average over trees is done (normalized later)
+  
+    return cell_stat;
+    
+  }else if((node_ptr->left!=NULL) && (node_ptr->right!=NULL)){
+    return recursive_GTest(node_ptr->left,number_of_cells) +  recursive_GTest(node_ptr->right,number_of_cells);
+  }
+
+  return -1;
+}
+
+
+
+
+
+
+
+
+
 
 
 template <class TreeTraits> 
