@@ -58,19 +58,19 @@ public:
 
   typedef T_Space_filling_model_coarse_graining_outer_cover<AlphaComplex3>              Self;
 
-private:
-
   //! 3D geometric kernel defining the objects used in the alpha-complex.
   typedef typename AlphaComplex3::Geom_traits::Kernel                                   K;
   
   //! Number type used for representing the objects in the alpha-complex.
   typedef typename K::FT                                                                FT;
 
-  //! Representation of a 3D point in the alpha-complex.
+  //! Center of a sphere in the inner approximation.
   typedef typename K::Point_3                                                           Point_3;
 
-  //! Representation of a 3D sphere in the alpha-complex.
+  //! Representation of a sphere in the inner approximation.
   typedef typename K::Sphere_3                                                          Sphere_3;
+
+private:
 
   struct Larger_distance_priority;
 

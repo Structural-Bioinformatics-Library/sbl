@@ -4,7 +4,7 @@
 /**
    \file Directed_acyclic_graph.hpp
    \brief Generic representation of a directed acyclic graph.
-   \author Tom Dreyfus
+   \author Frederic Cazals and Tom Dreyfus
    \details
    <b>Namespace</b>: CADS\n
 
@@ -81,6 +81,9 @@ namespace SBL
     struct Directed_acyclic_graph_default_property : public boost::no_property
     {
 
+      //This class is serializable
+      friend class boost::serialization::access;
+
     public:
 
       typedef Directed_acyclic_graph_default_property Self;
@@ -96,26 +99,6 @@ namespace SBL
       {
 	return out;
       }
-
-      //! @}
-      //! \name Serialization
-      //! @{
-  
-    public:
-  
-      friend class access;
-  
-      template<class Archive> inline void save(Archive& ar, const unsigned version)const
-      {
-      }
-      
-      template<class Archive> inline void load(Archive& ar, const unsigned version)
-      {
-      }
-  
-      BOOST_SERIALIZATION_SPLIT_MEMBER();
-
-      //! @}
 
     };//end struct Directed_acyclic_graph_default_property
  
@@ -151,6 +134,9 @@ namespace SBL
 	      class EdgeProperty = Directed_acyclic_graph_default_property>
     class T_Directed_acyclic_graph
     {
+
+      //This class is serializable
+      friend class boost::serialization::access;
 
       //Types
 
@@ -281,6 +267,9 @@ namespace SBL
 
       //! Const Access to the BGL graph.
       inline const Graph& get_graph(void)const;
+
+      //! Acces to the BGL graph
+      inline Graph& get_graph(void);
 
       inline void clear(void);
     
@@ -490,6 +479,12 @@ namespace SBL
 
     public:
 
+      //! Return the orientation of the DAG.
+      inline const Orientation_type& get_orientation(void)const;
+
+      //! Return a reference to the orientation of the DAG.
+      inline Orientation_type& get_orientation(void);
+
       //! Check that maximal elements are the roots of the graph.
       inline bool is_maximal_root_oriented(void)const;
 
@@ -590,30 +585,6 @@ namespace SBL
 
       //! Print in the standard output stream the graph in DOT format.
       void print_in_dot_format(void)const;
-
-      //! @}
-      //! \name Serialization
-      //! @{
-  
-    public:
-  
-      friend class access;
-  
-      template<class Archive> inline void save(Archive& ar, const unsigned version)const
-      {
-	ar << boost::serialization::make_nvp("graph", this->m_graph);
-	ar << boost::serialization::make_nvp("orientation", this->m_orientation);
-      }
-      
-      template<class Archive> inline void load(Archive& ar, const unsigned version)
-      {
-	ar >> boost::serialization::make_nvp("graph", this->m_graph);
-	ar >> boost::serialization::make_nvp("orientation", this->m_orientation);
-      }
-  
-      BOOST_SERIALIZATION_SPLIT_MEMBER();
-
-      //! @}
 
     };//end class T_Directed_acyclic_graph
 
@@ -758,7 +729,7 @@ namespace SBL
 
     public:
 
-      inline Is_minimal_element(const Self* self)
+      inline Is_minimal_element(const Self* self = NULL)
 	: m_self(self)
       {
       }
@@ -796,6 +767,14 @@ namespace SBL
     const typename T_Directed_acyclic_graph<VertexProperty, EdgeProperty>::Graph&
     T_Directed_acyclic_graph<VertexProperty, EdgeProperty>::
     get_graph(void)const
+    {
+      return this->m_graph;
+    }
+
+    template <class VertexProperty, class EdgeProperty>
+    typename T_Directed_acyclic_graph<VertexProperty, EdgeProperty>::Graph&
+    T_Directed_acyclic_graph<VertexProperty, EdgeProperty>::
+    get_graph(void)
     {
       return this->m_graph;
     }
@@ -1183,6 +1162,20 @@ namespace SBL
     }
 
     template <class VertexProperty, class EdgeProperty>
+    const typename T_Directed_acyclic_graph<VertexProperty, EdgeProperty>::Orientation_type&
+    T_Directed_acyclic_graph<VertexProperty, EdgeProperty>::get_orientation(void)const
+    {
+      return this->m_orientation;
+    }
+
+    template <class VertexProperty, class EdgeProperty>
+    typename T_Directed_acyclic_graph<VertexProperty, EdgeProperty>::Orientation_type&
+    T_Directed_acyclic_graph<VertexProperty, EdgeProperty>::get_orientation(void)
+    {
+      return this->m_orientation;
+    }
+
+    template <class VertexProperty, class EdgeProperty>
     bool
     T_Directed_acyclic_graph<VertexProperty, EdgeProperty>::
     is_maximal_root_oriented(void)const
@@ -1261,7 +1254,7 @@ namespace SBL
 
       //First, insert the vertices
       for(InputIterator it = begin; it != end; it++)
-	Vertex v = this->add_vertex(*it);
+	this->add_vertex(*it);
 
       //Second, link all the parent-child vertices.
       for(Vertices_iterator it = this->vertices_begin(); it != this->vertices_end(); it++)

@@ -260,6 +260,12 @@ namespace SBL
 
       typedef CGAL::HalfedgeDS_face_base<Refs>                              Base;
 
+      typedef typename Base::Vertex_handle                                  Vertex_handle;
+
+      typedef typename std::vector<Vertex_handle>                           Vertices_container;
+
+      typedef typename Vertices_container::const_iterator                   Vertices_iterator;
+
       //! \name Attributes
       //! @{
 
@@ -272,6 +278,8 @@ namespace SBL
       bool m_is_singular;
 
       bool m_is_full;
+
+      std::vector<Vertex_handle>            m_vertices;
 
       //! @}
       //! \name Constructors
@@ -298,6 +306,8 @@ namespace SBL
       
       inline void set_clipped_Voronoi_facet(void);
 
+      inline void add_vertex(Vertex_handle v);
+
       //! @}
       //! \name Queries
       //! @{
@@ -309,6 +319,10 @@ namespace SBL
       inline bool is_clipped_Voronoi_facet(void)const;
       
       inline bool is_singular(void)const;
+
+      inline Vertices_iterator vertices_begin(void)const;
+
+      inline Vertices_iterator vertices_end(void)const;
 
       //! @}
 
@@ -487,10 +501,10 @@ namespace SBL
     T_Union_of_balls_medial_axis_3_vertex(void)
       : m_is_Voronoi_center(true),
 	m_is_singular(true),
-	m_v(),
-	m_c(),
 	m_alpha_complex(NULL),
-	m_Delaunay(NULL)
+	m_Delaunay(NULL),
+	m_v(),
+	m_c()
     {
     }
 
@@ -501,10 +515,10 @@ namespace SBL
 					  const WeightedAlphaComplex3& alpha_complex)
       : m_is_Voronoi_center(false),
 	m_is_singular(is_singular),
-	m_v(v),
-	m_c(),
 	m_alpha_complex(&alpha_complex),
-	m_Delaunay(NULL)
+	m_Delaunay(NULL),
+	m_v(v),
+	m_c()
     {
     }
 
@@ -514,10 +528,10 @@ namespace SBL
 					  const DelaunayTriangulation3& Delaunay)
       : m_is_Voronoi_center(true),
 	m_is_singular(false),
-	m_v(),
-	m_c(c),
 	m_alpha_complex(NULL),
-	m_Delaunay(&Delaunay)
+	m_Delaunay(&Delaunay),
+	m_v(),
+	m_c(c)
     {
     }
 
@@ -617,9 +631,9 @@ namespace SBL
     template<class Refs, class WeightedAlphaComplex3, class DelaunayTriangulation3>
     T_Union_of_balls_medial_axis_3_face<Refs, WeightedAlphaComplex3, DelaunayTriangulation3>::
     T_Union_of_balls_medial_axis_3_face(void)
-      : m_is_singular(false),
-	m_facet(),
+      : m_facet(),
 	m_edge(),
+	m_is_singular(false),
 	m_is_full(true)
     {
     }
@@ -627,9 +641,9 @@ namespace SBL
     template<class Refs, class WeightedAlphaComplex3, class DelaunayTriangulation3>
     T_Union_of_balls_medial_axis_3_face<Refs, WeightedAlphaComplex3, DelaunayTriangulation3>::
     T_Union_of_balls_medial_axis_3_face(const typename WeightedAlphaComplex3::Facet& facet)
-      : m_is_singular(true),
-	m_facet(facet),
+      : m_facet(facet),
 	m_edge(),
+	m_is_singular(true),
 	m_is_full(true)
     {
     }
@@ -637,9 +651,9 @@ namespace SBL
     template<class Refs, class WeightedAlphaComplex3, class DelaunayTriangulation3>
     T_Union_of_balls_medial_axis_3_face<Refs, WeightedAlphaComplex3, DelaunayTriangulation3>::
     T_Union_of_balls_medial_axis_3_face(const typename DelaunayTriangulation3::Edge& edge)
-      : m_is_singular(false),
-	m_facet(),
+      : m_facet(),
 	m_edge(edge),
+	m_is_singular(false),
 	m_is_full(true)
     {
     }
@@ -670,6 +684,14 @@ namespace SBL
     }
 
     template<class Refs, class WeightedAlphaComplex3, class DelaunayTriangulation3>
+    void
+    T_Union_of_balls_medial_axis_3_face<Refs, WeightedAlphaComplex3, DelaunayTriangulation3>::
+    add_vertex(Vertex_handle v)
+    {
+      this->m_vertices.push_back(v);
+    }
+
+    template<class Refs, class WeightedAlphaComplex3, class DelaunayTriangulation3>
     bool
     T_Union_of_balls_medial_axis_3_face<Refs, WeightedAlphaComplex3, DelaunayTriangulation3>::
     is_clipped_Voronoi_facet(void)const
@@ -693,6 +715,22 @@ namespace SBL
       return this->m_is_singular;
     }
 
+    template<class Refs, class WeightedAlphaComplex3, class DelaunayTriangulation3>
+    typename T_Union_of_balls_medial_axis_3_face<Refs, WeightedAlphaComplex3, DelaunayTriangulation3>::Vertices_iterator
+    T_Union_of_balls_medial_axis_3_face<Refs, WeightedAlphaComplex3, DelaunayTriangulation3>::
+    vertices_begin(void)const
+    {
+      return this->m_vertices.begin();
+    }
+
+    template<class Refs, class WeightedAlphaComplex3, class DelaunayTriangulation3>
+    typename T_Union_of_balls_medial_axis_3_face<Refs, WeightedAlphaComplex3, DelaunayTriangulation3>::Vertices_iterator
+    T_Union_of_balls_medial_axis_3_face<Refs, WeightedAlphaComplex3, DelaunayTriangulation3>::
+    vertices_end(void)const
+    {
+      return this->m_vertices.end();
+    }
+
     template<class WeightedAlphaComplex3, class NTBoundary, class HalfedgeDSBase>
     template <class UnionOfBallsBoundary3>
     T_Union_of_balls_medial_axis_3_data_structure<WeightedAlphaComplex3, NTBoundary, HalfedgeDSBase>::
@@ -706,6 +744,13 @@ namespace SBL
 	{
 	  try
 	    {
+	      //There are two possibilities: regular or singular. But
+	      //singular faces contribute only to singular faces of
+	      //the medial-axis, and does not change the combinatorial
+	      //aspect of the Delaunay whose dual is a part of the
+	      //medial-axis: we skip them.
+	      if(this->m_alpha_complex->classify(it->get_dual_simplex()) != WeightedAlphaComplex3::REGULAR)
+		continue;
 	      typename Delaunay_triangulation_spherical_traits_3::Point_3
 		p(boundary.template get_point<Spherical_kernel>(it));
 	      p.add_sphere(it->get_dual_simplex().first->
@@ -714,7 +759,15 @@ namespace SBL
 			   vertex((it->get_dual_simplex().second + 2) % 4));
 	      p.add_sphere(it->get_dual_simplex().first->
 			   vertex((it->get_dual_simplex().second + 3) % 4));
-	      this->m_Delaunay.insert(p);
+	      unsigned n = this->m_Delaunay.number_of_vertices();
+	      typename Delaunay_triangulation_3::Vertex_handle v = this->m_Delaunay.insert(p);
+	      //if the point already exists in the Delaunay, add the spheres to the existing vertex.
+	      if(n == this->m_Delaunay.number_of_vertices())
+		{
+		  v->point().add_sphere(it->get_dual_simplex().first->vertex((it->get_dual_simplex().second + 1) % 4));
+		  v->point().add_sphere(it->get_dual_simplex().first->vertex((it->get_dual_simplex().second + 2) % 4));
+		  v->point().add_sphere(it->get_dual_simplex().first->vertex((it->get_dual_simplex().second + 3) % 4));
+		}
 	    }
 	  catch(CGAL::Uncertain_conversion_exception e)
 	    {

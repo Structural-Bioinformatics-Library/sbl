@@ -3,6 +3,14 @@
 
 #include<iostream>
 
+#include<cassert>
+
+#include<stack>
+
+#include<vector>
+
+#include<boost/graph/adjacency_list.hpp>
+
 //how to select colors // how to select labels ???
 
 namespace SBL
@@ -165,21 +173,21 @@ namespace SBL
 				   double& x_min, double& x_max, double& y_min, double& y_max)const
       {
 	assert(begin != end);
-	x_min = (*begin).second.first; 
-	x_max = (*begin).second.first;
-	y_min = (*begin).second.second; 
-	y_max = (*begin).second.second;
+	x_min = (*begin).first; 
+	x_max = (*begin).first;
+	y_min = (*begin).second; 
+	y_max = (*begin).second;
 
 	for(InputIterator it = begin; it != end; it++)
 	  {
-	    if((*it).second.first < x_min)
-	      x_min = (*it).second.first;
-	    if((*it).second.first > x_max)
-	      x_max = (*it).second.first;
-	    if((*it).second.second < y_min)
-	      y_min = (*it).second.second;
-	    if((*it).second.second > y_max)
-	      y_max = (*it).second.second;
+	    if((*it).first < x_min)
+	      x_min = (*it).first;
+	    if((*it).first > x_max)
+	      x_max = (*it).first;
+	    if((*it).second < y_min)
+	      y_min = (*it).second;
+	    if((*it).second > y_max)
+	      y_max = (*it).second;
 	  }
       }
 

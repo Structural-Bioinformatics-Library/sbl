@@ -29,97 +29,61 @@
 #include <assert.h>
 #endif
 
+//! [MolecularSystemLabelsTraits]
 namespace SBL
 {
 
   namespace Models
   {
-
     /**
-       \addPackageComponent{MolecularSystemLabelsTraits,
-   
-       \struct One_label_traits
-
-       \brief Traits class defining one partner's label.
+       \addPackageComponent{MolecularSystemLabelsTraits, One_label_traits,
+       Traits class defining one partner's label.,
+       Traits class defining one partner's label.
        }
     */
     struct One_label_traits
     {
 
       //! \brief Enumerate one label.
-      enum Label
-	{
-	  A_LABEL = 1
-	};
+      enum Label {A_LABEL = 1};
 
       //! \brief Count the number of labels, that is always 1.
-      inline static unsigned get_number_of_labels(void)
-      {
-	return 1;
-      }
+      inline static unsigned get_number_of_labels(void){return 1;}
 
       //! \brief Count the number of primitive labels, that is always 1. 
-      inline static unsigned get_number_of_primitive_labels(void)
-      {
-	return 1;
-      }
-
+      inline static unsigned get_number_of_primitive_labels(void){return 1;}
 
       //! \brief Since there is only one label, return the label itself.  
-      inline static Label get_parent_of(Label label)
-      {
-	switch(label)
-	  {
-	  case A_LABEL : return A_LABEL;
-	  default     :assert(false);
-	  }
-      }
+      inline static Label get_parent_of(Label label){ return label;}
 
       //! \brief Return a string representing the label.
-      static std::string to_string(Label label)
-      {
-	switch(label)
-	  {
-	  case A_LABEL : return "A";
-	  default     :assert(false);
-	  }
-      }
+      static std::string to_string(Label label){return "A";}
 
       //! \brief Functor returning a pair classifying a particle.
       //! \details The first member is always true, since it is not possible to determine independently if p is an extra. The second member is the label.
       struct Primitive_label_classifier
       {
 
-	inline void set_options(boost::program_options::options_description& options)
-	{
-	}
+	inline bool load(bool verbose, std::ostream& out){return true;}
 
-	inline bool check_options(std::string& message)const
-	{
-	  return true;
-	}
+	inline bool set_options(boost::program_options::options_description& options){return false;}
 
-	inline std::string get_output_prefix(void)const
-	{
-	  return "";
-	}
+	inline bool check_options(std::string& message)const{return true;}
 
-	inline bool statistics(bool verbose, std::ostream& out)
-	{
-	  return true;
-	}
+	inline std::string get_output_prefix(void)const{return "";}
+
+	inline bool statistics(bool verbose, std::ostream& out){return true;}
 
 	template <class Particle>
-	std::pair<bool, Label> operator()(const Particle& p)const
-	{
-	  return std::make_pair(true, A_LABEL);
-	}
-      };
+	std::pair<bool, Label> operator()(const Particle& p)const{return std::make_pair(true, A_LABEL);}
 
-    };
+      };//end struct Primitive_label_classifier
+
+    };//end struct One_label_traits
 
   }//end namespace Models
 
 }//end namespace SBL
+//! [MolecularSystemLabelsTraits]
 
 #endif

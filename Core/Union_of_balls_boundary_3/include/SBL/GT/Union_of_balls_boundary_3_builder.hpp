@@ -11,7 +11,7 @@
  
    <b>Dependency list</b> :
 
-   \li SBL/GT/Weighted_alpha_complex_extension_3.hpp
+   \li SBL/GT/Triangulation_extension_3.hpp
 
    \li SBL/CADS/Union_find.hpp
  
@@ -37,8 +37,8 @@
 #include <SBL/CADS/Union_find.hpp>
 #endif
 
-#ifndef _SBL_GT_WEIGHTED_ALPHA_COMPLEX_EXTENSION_3_HPP_
-#include <SBL/GT/Weighted_alpha_complex_extension_3.hpp>
+#ifndef _SBL_GT_TRIANGULATION_EXTENSION_3_HPP_
+#include <SBL/GT/Triangulation_extension_3.hpp>
 #endif
 
 namespace SBL
@@ -165,7 +165,7 @@ namespace SBL
 
       typedef typename Weighted_alpha_complex_3::Cell_circulator          Cell_circulator;
 
-      typedef T_Weighted_alpha_complex_extension_3
+      typedef T_Triangulation_extension_3
       <Weighted_alpha_complex_3>                                          Alpha_complex_extension;
 
       typedef typename Alpha_complex_extension::Get_common_facet          Get_common_facet;
@@ -1277,12 +1277,14 @@ namespace SBL
       //there are necessarily 3 not incident edges to hds_v
       assert(this->m_not_incident_halfedges_map.count(hds_v) == 3);
 
+      HDS_halfedge_handle next_halfedge;
+      bool next_found = false;
       std::pair<Not_incident_halfedge_iterator,
 		Not_incident_halfedge_iterator> 
 	equal_range = this->m_not_incident_halfedges_map.equal_range(hds_v);
-      for(Not_incident_halfedge_iterator it = equal_range.first; it != equal_range.second; it++)
+      for(Not_incident_halfedge_iterator it = equal_range.first; it != equal_range.second && !next_found; it++)
 	{
-	  HDS_halfedge_handle next_halfedge = it->second;
+	  next_halfedge = it->second;
 	  //if the next halfedge is the opposite of this halfedge, it is not the candidate
 	  if(next_halfedge->opposite() == halfedge)
 	    continue;
@@ -1293,12 +1295,13 @@ namespace SBL
 	     vertex == next_edge.first->vertex(next_edge.third))
 	    {
 	      assert(next_halfedge->prev() == HDS_halfedge_handle());
-	      return next_halfedge;
+	      next_found = true;
 	    }
 	}
 
       //there is necessarily a next one
-      assert(false);
+      assert(next_found);
+      return next_halfedge;
     }
 
     template<class UnionOfBallsBoundaryDS, class ExactNT>
@@ -1508,14 +1511,16 @@ namespace SBL
 			 Union_find_engine_for_cells& ufc,
 			 UFC_vertex_handle uf_cell)
     {
+      bool b = false;
       switch(ubb.get_alpha_complex().classify(halfedge->get_dual_simplex()))
 	{
 	case Weighted_alpha_complex_3::SINGULAR :
-	  return this->is_singular_halfedge_belonging_to_face(ubb, halfedge, ufc, uf_cell);
+	  b = this->is_singular_halfedge_belonging_to_face(ubb, halfedge, ufc, uf_cell);break;
 	case Weighted_alpha_complex_3::REGULAR  :
-	  return this->is_regular_halfedge_belonging_to_face(ubb, halfedge, ufc, uf_cell);
+	  b = this->is_regular_halfedge_belonging_to_face(ubb, halfedge, ufc, uf_cell);break;
 	default: assert(false);
-	}	
+	}
+      return b;
     }
 
     template<class UnionOfBallsBoundaryDS, class ExactNT>

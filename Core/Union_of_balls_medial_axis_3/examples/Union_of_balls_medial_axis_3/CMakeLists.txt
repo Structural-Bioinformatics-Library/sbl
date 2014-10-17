@@ -1,24 +1,12 @@
-cmake_minimum_required(VERSION 2.4.5)
+cmake_minimum_required(VERSION 2.6)
 
-set(CMAKE_ALLOW_LOOSE_LOOP_CONSTRUCTS true)
-
-if ( COMMAND cmake_policy )
-  cmake_policy( SET CMP0003 NEW )  
-endif()
-
+set(SBL_USE_LIBS CGAL MPFR GMP Boost)
 find_package(SBL)
-find_package(CGAL QUIET COMPONENTS Core)
-
-if ( CGAL_FOUND AND SBL_FOUND)
+if(SBL_FOUND)
 
   include(${SBL_USE_FILE})  
-  include( ${CGAL_USE_FILE} )
 
-  add_executable(example_union_of_balls_medial_axis_3.exe
-		 example_union_of_balls_medial_axis_3.cpp)
-
-else()
-
-  message(STATUS "This program requires the CGAL library and the ABS Software Suite, and will not be compiled.")
+  create_sbl_program(example_union_of_balls_medial_axis_3_builder)
+  create_sbl_program(example_union_of_balls_medial_axis_3_VMD_draw)
 
 endif()

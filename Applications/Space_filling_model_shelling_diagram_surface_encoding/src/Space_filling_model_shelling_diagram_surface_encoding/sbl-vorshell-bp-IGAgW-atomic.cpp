@@ -4,7 +4,8 @@
 #include <SBL/Models/IGAg_label_traits.hpp>
 #include <SBL/Models/Water_label_traits.hpp>
 
-#include "Space_filling_model_shelling_diagram_surface_encoding_manager.hpp"
+#include "Space_filling_model_shelling_diagram_surface_encoding_traits.hpp"
+#include "Space_filling_model_shelling_diagram_surface_encoding_workflow.hpp"
 
 typedef SBL::Models::Default_atom_with_epick_traits                        Particle_traits_base;
 // typedef SBL::Models::Default_atom_with_exact_traits                        Particle_traits_base;
@@ -14,17 +15,16 @@ typedef SBL::Models::Default_atom_with_epick_traits::Default_atoms_builder Parti
 // typedef SBL::Models::Default_atom_with_exact_traits::Default_atoms_builder Particles_builder;
 
 typedef T_Space_filling_model_shelling_diagram_surface_encoding_traits<Particle_traits_base,
+								       Particles_builder,
 								       Partner_labels_traits,
-								       Mediator_labels_traits,
-								       Particles_builder>      Traits;
-typedef T_Space_filling_model_shelling_diagram_surface_encoding_manager<Traits>                Manager;
+								       Mediator_labels_traits>      Traits;
+typedef T_Space_filling_model_shelling_diagram_surface_encoding_workflow<Traits>                Workflow;
 
 int main(int argc, char *argv[])
 {
   std::string helper = "Not done.";
-  Manager manager("sbl-vorshell-bp-IGAgW-atomic", helper);
-  manager.parse_command_line(argc, argv);
-  manager.run_application();
+  Workflow workflow("sbl-vorshell-bp-IGAgW-atomic", helper);
+  workflow.start(argc, argv);
 
   return 0;
 }

@@ -171,7 +171,7 @@ namespace SBL
 
       //Compute the volume from a range of spheres
       template <class InputIterator>
-      inline T_Union_of_balls_volume_3(InputIterator begin, InputIterator end, const FT_input& alpha);
+      inline T_Union_of_balls_volume_3(InputIterator begin, InputIterator end, const FT_input& alpha = 0.);
 
       inline ~T_Union_of_balls_volume_3(void);
 
@@ -273,7 +273,7 @@ namespace SBL
     template <class AlphaComplex3, class SphericalKernel3, class UnionOfBallsBoundary3> 
     template <class InputIterator> 
     T_Union_of_balls_volume_3<AlphaComplex3, SphericalKernel3, UnionOfBallsBoundary3>::
-    T_Union_of_balls_volume_3(InputIterator begin, InputIterator end, const FT_input& alpha = 0.)
+    T_Union_of_balls_volume_3(InputIterator begin, InputIterator end, const FT_input& alpha)
       : m_boundary(new UnionOfBallsBoundary3()),
 	m_is_internal_boundary(true)
     {

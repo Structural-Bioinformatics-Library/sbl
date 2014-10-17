@@ -103,13 +103,11 @@ data integration, one may build a hierarchy of coarse-to-fine models.
 \todo{fc: write a paragraph; cite the recent paper by robinson. we shall also write some 
 C++ code to produce such models}
 
-\tored{which ballcovor?}
-
-\section sec-ballcovor-using Using the applications
+\section sec-ballcovor-using Using \ballcovorET 
 \comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 
-\subsection sec-ballcovor-using-prereqs Pre-requisites: Volumetric Approximation Schemes
+\subsection sec-ballcovor-using-balls-prereqs Pre-requisites: Volumetric Approximation Schemes
 \comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 To present the user's workflow, we specify more carefully the
@@ -179,77 +177,100 @@ shapes and positions of the sub-units \cite cd-tolm-cw-10 ,
 see, growing tight inner approximations produces tight outer
 approximations.
 
-\subsection sec-ballcovor-using-input-et  Input of \ballcovorET : Union of Balls
+\subsection sec-ballcovor-using-balls-input  Input: Specifications and Files Types
 \comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-\anchor table-ballcovor-input-files
+The main input of \ballcovorET is a collection of balls. The file
+format used is a text file listing the balls. A basic calculation is
+launched as follows:
+
+\verbatim
+> sbl-ballcovor-txt.exe -f data/spheres.txt --n-inner-balls 20 --outer --interpolated -d results -v -o -l
+\endverbatim
+
+\anchor table-ballcovor-input-balls-files
 <center>
 <table  border="1" class="image">
 
 <tr><td>File Name </td> <td> Description </td> </tr>
 
-<tr><td><a HREF="../demos/data/spheres.txt"> spheres.txt </a></td> <td> A list of 3D spheres (a line contains the coordinates and the radius of one sphere) </td></tr>
-
-<tr><td><a HREF="../demos/data/1vfb.pdb"> 1vfb.pdb </a></td> <td> IGAg example PDB file </td></tr>
+<tr><td><a HREF="../demos/data/spheres.txt"> 3D Spheres text file </a></td> <td> A list of 3D spheres (a line contains the coordinates and the radius of one sphere) </td></tr>
 
 </table>
-<b> Input files for the run described in section \ref sec-ballcovor-using-input .</b>
+<b> Input files for the run described in section \ref sec-ballcovor-using-balls-input .</b>
 </center>
 
-\subsection sec-ballcovor-using-input-eu Input of \ballcovorEU : Molecular Structure
+\subsection sec-ballcovor-using-balls-output Output: Certified Intervals of Volumes and Areas
 \comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-\anchor table-ballcovor-input-files
-<center>
-<table  border="1" class="image">
-
-<tr><td>File Name </td> <td> Description </td> </tr>
-
-<tr><td><a HREF="../demos/data/spheres.txt"> spheres.txt </a></td> <td> A list of 3D spheres (a line contains the coordinates and the radius of one sphere) </td></tr>
-
-<tr><td><a HREF="../demos/data/1vfb.pdb"> 1vfb.pdb </a></td> <td> IGAg example PDB file </td></tr>
-
-</table>
-<b> Input files for the run described in section \ref sec-ballcovor-using-input .</b>
-</center>
-
-\subsection sec-ballcovor-using-et-output Output: Certified Intervals of Volumes and Areas
-\comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
-
-\anchor table-ballcovor-output-files
+\anchor table-ballcovor-output-balls-files
 <center>
 <table  border="1" class="image">
 
 <tr><td>File Name </td> <td> Description </td></tr>
 
-<tr> <td> <a HREF="../demos/results/ballcovor-pdb-U__f_1vfb__selection-ratio_0_dot_02__c__O_0_dot_5__log.txt">ballcovor-pdb-U__f_1vfb__selection-ratio_0_dot_02__c__O_0_dot_5__log.txt </a></td> <td> Log file containing high level information on the run of \ballcovorEU </td></tr>
+<tr> <td> <a HREF="../demos/results/sbl-ballcovor-txt__f_spheres__alpha_0__n_inner_balls_20__log.txt"> Log file </a></td> <td> Log file containing high level information on the run of \ballcovorET </td></tr>
 
-<tr> <td> <a HREF="../demos/results/ballcovor-pdb-U__f_1vfb__selection-ratio_0_dot_02__c__O_0_dot_5__covers.xml">ballcovor-pdb-U__f_1vfb__selection-ratio_0_dot_02__c__O_0_dot_5__covers.xml </a></td> <td> XML file describing the inner, outer and interpolated covers </td></tr>
+<tr> <td> <a HREF="../demos/results/sbl-ballcovor-txt__f_spheres__alpha_0__n_inner_balls_20__inner_approximation.txt"> Inner approximation text file </a></td> <td> Text file listing the balls in the inner approximation </td></tr>
 
-<tr> <td> <a HREF="../demos/results/ballcovor-pdb-U__f_1vfb__selection-ratio_0_dot_02__c__O_0_dot_5__covers.vmd">ballcovor-pdb-U__f_1vfb__selection-ratio_0_dot_02__c__O_0_dot_5__covers.vmd </a></td> <td> VMD visualization state file of inner, outer and interpolated covers </td></tr>
+<tr> <td> <a HREF="../demos/results/sbl-ballcovor-txt__f_spheres__alpha_0__n_inner_balls_20__outer_approximation.txt"> Outer approximation text file </a></td> <td> Text file listing the balls in the outer approximation </td></tr>
 
-<tr> <td> <a HREF="../demos/results/ballcovor-txt__f_spheres__selection-ratio_0_dot_02__O_0_dot_5__log.txt">ballcovor-txt__f_spheres__selection-ratio_0_dot_02__O_0_dot_5__log.txt </a></td> <td> Log file containing high level information on the run of \ballcovorET </td></tr>
+<tr> <td> <a HREF="../demos/results/sbl-ballcovor-txt__f_spheres__alpha_0__n_inner_balls_20__interpolated_approximation.txt"> Interpolated approximation text file </a></td> <td> Text file listing the balls in the interpolated approximation </td></tr>
 
-<tr> <td> <a HREF="../demos/results/ballcovor-txt__f_spheres__selection-ratio_0_dot_02__O_0_dot_5__covers.xml">ballcovor-txt__f_spheres__selection-ratio_0_dot_02__O_0_dot_5__covers.xml </a></td> <td> XML file describing the inner, outer and interpolated covers </td></tr>
-
-<tr> <td> <a HREF="../demos/results/ballcovor-txt__f_spheres__selection-ratio_0_dot_02__O_0_dot_5__covers.vmd">ballcovor-txt__f_spheres__selection-ratio_0_dot_02__O_0_dot_5__covers.vmd </a></td> <td> VMD visualization state file of inner, outer and interpolated covers </td></tr>
+<tr> <td> <a HREF="../demos/results/sbl-ballcovor-txt__f_spheres__alpha_0__n_inner_balls_20__approximations.vmd"> Approximations VMD file </a></td> <td> VMD visualization state file of inner, outer and interpolated covers </td></tr>
 
 </table>
-<b> Output files for the runs described in section \ref sec-ballcovor-using-input .</b>
+<b> Output files for the run described in section sec-ballcovor-using-balls-input .</b>
 </center>
 
-\anchor fig-ballcovor-user-workflow
+\section sec-ballcovor-using-pdb Using \ballcovorEU
+\comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+Since the algorithms are identical to \ballcovorET, there is no pre-requisite. 
+
+\subsection sec-ballcovor-using-pdb-input Input: Specifications and Files Types
+\comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+The main input of \ballcovorEU is a molecular model loaded from a PDB
+file. A basic calculation is launched as follows:
+
+\verbatim
+> sbl-ballcovor-pdb-U.exe -f data/1vfb.pdb --n-inner-balls 20 --outer --interpolated -d results -v -o -l
+\endverbatim
+
+\anchor table-ballcovor-input-pdb-files
 <center>
 <table  border="1" class="image">
-<tr><td>
-<IMG align="MIDDLE" src="../fig/ballcovor-user-workflow.jpg" height="300"/>
-</td></tr>
-<tr><td class="caption"> 
 
-<b>User's workflow: \ballcovorET and \ballcovorEU .</b>
+<tr><td>File Name </td> <td> Description </td> </tr>
 
-</td></tr>
+<tr><td><a HREF="../demos/data/1vfb.pdb"> 1vfb PDB file </a></td> <td> PDB file of an Immunoglobuline-Antibody complex </td></tr>
+
 </table>
+<b> Input files for the run described in section \ref sec-ballcovor-using-pdb-input .</b>
+</center>
+
+\subsection sec-ballcovor-using-pdb-output Output: Certified Intervals of Volumes and Areas
+\comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+\anchor table-ballcovor-output-pdb-files
+<center>
+<table  border="1" class="image">
+
+<tr><td>File Name </td> <td> Description </td></tr>
+
+<tr> <td> <a HREF="../demos/results/sbl-ballcovor-pdb-U__f_1vfb__alpha_0__n_inner_balls_20__log.txt"> Log file </a></td> <td> Log file containing high level information on the run of \ballcovorEU </td></tr>
+
+<tr> <td> <a HREF="../demos/results/sbl-ballcovor-pdb-U__f_1vfb__alpha_0__n_inner_balls_20__inner_approximation.txt"> Inner approximation text file </a></td> <td> Text file listing the balls in the inner approximation </td></tr>
+
+<tr> <td> <a HREF="../demos/results/sbl-ballcovor-pdb-U__f_1vfb__alpha_0__n_inner_balls_20__outer_approximation.txt"> Outer approximation text file </a></td> <td> Text file listing the balls in the outer approximation </td></tr>
+
+<tr> <td> <a HREF="../demos/results/sbl-ballcovor-pdb-U__f_1vfb__alpha_0__n_inner_balls_20__interpolated_approximation.txt"> Interpolated approximation text file </a></td> <td> Text file listing the balls in the interpolated approximation </td></tr>
+
+<tr> <td> <a HREF="../demos/results/sbl-ballcovor-pdb-U__f_1vfb__alpha_0__n_inner_balls_20__approximations.vmd"> Approximations VMD file </a></td> <td> VMD visualization state file of inner, outer and interpolated covers </td></tr>
+
+</table>
+<b> Output files for the run described in section \ref sec-ballcovor-using-pdb-input .</b>
 </center>
 
 \subsection sec-ballcovor-using-XL-models Example Application: Modeling Cross-linking Experiments
@@ -627,27 +648,40 @@ balls in \eql{C_B}.
 \section sec-ballcovor-code Programmer's Workflow
 \comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-The applications of \sfmvolume described above are based upon generic C++
-classes, so that additional versions can easily be developed for...
+The applications of \sfmcoarsegrain described above are based upon
+generic C++ classes, so that additional versions can easily be
+developed.
 
-In this section, we show how to derive such versions, by sketching the
-seven steps which are involved. These steps are:
+In order to derive such versions, there are two important ingredients,
+that are the workflow class, and its traits class.
 
-\li T_Space_filling_model_coarse_graining_manager::step_1_load_data_from_file: loads the data (3D balls or particles) from the input file.
+\subsection sec-ballcovor-code-prereqs Pre-requisites
 
-\li T_Space_filling_model_coarse_graining_manager::step_2_build_alpha_complexes: Builds one alpha-complex per input set of 3D balls.
+These applications require the following libraries to be installed:
 
-\li T_Space_filling_model_coarse_graining_manager::step_3_build_boundaries: Builds the boundary of each union of input 3D balls / particles.
+\li <a
+href="http://perso.ens-lyon.fr/nathalie.revol/software.html">MPFI</a>
+: for using interval arithmetic, used for the computation of the
+buried surface area. Note that the <a
+href="http://www.cgal.org">CGAL</a> library should be installed with
+the <a
+href="http://perso.ens-lyon.fr/nathalie.revol/software.html">MPFI</a>
+library, see the <a
+href="http://doc.cgal.org/latest/Manual/installation.html#title24">Installation guide</a>.
 
-\li T_Space_filling_model_coarse_graining_manager::step_4_build_medial_axes: Builds the medial axis of each union of input 3D balls / particles.
+\subsection sec-ballcovor-code-workflow-class The Workflow Class
 
-\li T_Space_filling_model_coarse_graining_manager::step_5_make_inner_selections: Uses the greedy selection algorithm for selecting balls for the inner cover.
+T_Space_filling_model_coarse_graining_workflow:
 
-\li T_Space_filling_model_coarse_graining_manager::step_6_build_outer_covers (optional): Builds a sample of the input domain and uses the inner cover for constructing an outer cover.
+\anchor fig-ballcovor-workflow 
 
-\li T_Space_filling_model_coarse_graining_manager::step_7_build_interpolated_covers (optional): Makes a linear interpolation in between the inner and the outer covers such that the volume of the input domain is preserved.
+\dotfile "sbl-ballcovor-pdb-U__workflow.dot" 
 
+\subsection sec-ballcovor-code-workflow-traits The Traits Class
 
+T_Space_filling_model_coarse_graining_traits:
+
+\copydetails T_Space_filling_model_coarse_graining_traits
 
 \endPackageUserManual{Space_filling_model_coarse_graining}
 */

@@ -23,6 +23,8 @@
 
 #include <SBL/CADS/Disconnectivity_forest_with_persistence_traits.hpp>
 
+#include <boost/progress.hpp>
+
 namespace SBL
 { 
 
@@ -214,6 +216,8 @@ namespace SBL
 
     public: 
 
+      inline const Graph& get_graph(void)const;
+
       inline Disconnectivity_forest& get_disconnectivity_forest(void);
 
       //update the threshold and merge / unmerge basins.
@@ -263,6 +267,8 @@ namespace SBL
       //Return the number of vertices in the basin containing u for the
       //given threshold.
       inline unsigned get_basin_size_of(Vertex u, const FT& threshold);
+
+      inline FT get_persistence_of_minimum(Vertex u);
         
       //! @}
       //! \name Accessors on data of the tree
@@ -441,6 +447,8 @@ namespace SBL
 
     public: 
 
+      inline const Graph& get_graph(void)const;
+
       inline Disconnectivity_forest& get_disconnectivity_forest(void);
 
       //update the threshold and merge / unmerge basins
@@ -490,6 +498,8 @@ namespace SBL
       //Return the number of vertices in the basin containing u for the
       //given threshold.
       inline unsigned get_basin_size_of(Vertex u, const FT& threshold);
+
+      inline FT get_persistence_of_maximum(Vertex u);
         
       //! @}
       //! \name Accessors on data of the tree
@@ -722,17 +732,29 @@ namespace SBL
 		if(it != jt)
 		  this->m_bifurcations_1_to_minima->insert(std::make_pair(u, std::make_pair(*it, *jt)));
 
-	  //If only one incident minimum, u is not a saddle. Note that
-	  //the saddle is added to the graph even if the incident
-	  //minima are already connected: in such a case, the saddle
-	  //is set to not persistent and has only one incident edge to
-	  //the saddle that possibly connect the minima just before
+	  //If only one incident minimum, u is not a saddle_1. If more
+	  //than two saddles, we only have an assert for checking that
+	  //case.
 	  if(to_insert.size() > 1)
 	    {
-	      this->m_vertices_map[u] = std::make_pair(Disconnectivity_forest_traits::connect_leaves(to_insert.begin(),
-												     to_insert.end(), (*this->m_function)(u, *this->m_graph), 
-												     this->m_forest), true);
-	      Disconnectivity_forest_traits::get_data(this->m_vertices_map[u].first, this->m_forest).push_back(u); 
+	      bool is_connected = false;
+	      for(typename std::set<typename Disconnectivity_forest_traits::Vertex>::const_iterator 
+		    it = to_insert.begin(); it != to_insert.end() && !is_connected; it++)
+		if(it != to_insert.begin())
+		  {
+		    std::pair<typename Disconnectivity_forest_traits::Vertex, bool> 
+		      p = Disconnectivity_forest_traits::connect_leaves(*to_insert.begin(),
+									*it, (*this->m_function)(u, *this->m_graph), 
+									this->m_forest);
+		    //ensure than there is no degenerated saddle, i.e saddles connecting more than two minima.
+		    assert(!is_connected || !p.second);
+		    if(p.second)
+		      {
+			is_connected = true;
+			this->m_vertices_map[u] = p;
+			Disconnectivity_forest_traits::get_data(this->m_vertices_map[u].first, this->m_forest).push_back(u); 
+		      }
+		  }
 	    }
 
 	  while(lowest_neighbor != this->get_lowest_neighbor(lowest_neighbor))
@@ -774,6 +796,15 @@ namespace SBL
       this->m_is_internal_function = false;
       this->m_function = &function;
       this->build(graph);
+    }
+
+    template <class ElevatedGraphTraits>
+    const typename T_Morse_theory_based_watershed_transform_for_minima<ElevatedGraphTraits>::Graph&
+    T_Morse_theory_based_watershed_transform_for_minima<ElevatedGraphTraits>::
+    get_graph(void)const
+    {
+      assert(this->m_graph != NULL);
+      return *this->m_graph;
     }
 
     template <class ElevatedGraphTraits>
@@ -913,6 +944,15 @@ namespace SBL
     }
 
     template <class ElevatedGraphTraits>
+    typename T_Morse_theory_based_watershed_transform_for_minima<ElevatedGraphTraits>::FT
+    T_Morse_theory_based_watershed_transform_for_minima<ElevatedGraphTraits>::
+    get_persistence_of_minimum(Vertex u)
+    {
+      assert(this->m_vertices_map[u].second);
+      return  Disconnectivity_forest_traits::get_persistence_of_leaf(this->m_vertices_map[u].first, this->m_forest);
+    }
+
+    template <class ElevatedGraphTraits>
     const typename T_Morse_theory_based_watershed_transform_for_minima<ElevatedGraphTraits>::FT&
     T_Morse_theory_based_watershed_transform_for_minima<ElevatedGraphTraits>::
     get_persistence_threshold(void)const
@@ -940,6 +980,8 @@ namespace SBL
 	{
 	  if(Disconnectivity_forest_traits::get_data(*it, this->m_forest).empty())
 	    std::cerr << "WARNING: leaf without minimum" << std::endl;
+	  if(Disconnectivity_forest_traits::get_data(*it, this->m_forest).front() >= boost::num_vertices(*this->m_graph))
+	    std::cerr << "WARNING: Out Of Range Index" << std::endl;
 	  *out = Disconnectivity_forest_traits::get_data(*it, this->m_forest).front();
 	}
       return out;
@@ -1156,6 +1198,14 @@ namespace SBL
     }
 
     template <class ElevatedGraphTraitsBase>
+    const typename T_Morse_theory_based_watershed_transform_for_maxima<ElevatedGraphTraitsBase>::Graph&
+    T_Morse_theory_based_watershed_transform_for_maxima<ElevatedGraphTraitsBase>::
+    get_graph(void)const
+    {
+      return this->m_transform_base.get_graph();
+    }
+
+    template <class ElevatedGraphTraitsBase>
     typename T_Morse_theory_based_watershed_transform_for_maxima<ElevatedGraphTraitsBase>::Disconnectivity_forest&
     T_Morse_theory_based_watershed_transform_for_maxima<ElevatedGraphTraitsBase>::
     get_disconnectivity_forest(void)
@@ -1249,6 +1299,14 @@ namespace SBL
     get_basin_size_of(Vertex u, const FT& threshold)
     {
       return this->m_transform_base.get_basin_size_of(u, threshold);
+    }
+
+    template <class ElevatedGraphTraitsBase>
+    typename T_Morse_theory_based_watershed_transform_for_maxima<ElevatedGraphTraitsBase>::FT
+    T_Morse_theory_based_watershed_transform_for_maxima<ElevatedGraphTraitsBase>::
+    get_persistence_of_maximum(Vertex u)
+    {
+      return this->m_transform_base.get_persistence_of_minimum(u);
     }
 
     template <class ElevatedGraphTraitsBase>

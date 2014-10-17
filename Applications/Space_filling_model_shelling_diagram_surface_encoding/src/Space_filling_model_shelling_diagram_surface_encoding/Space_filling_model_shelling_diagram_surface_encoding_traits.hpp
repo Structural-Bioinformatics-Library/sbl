@@ -4,9 +4,9 @@
 /**
    \file Space_filling_model_shelling_diagram_surface_encoding_traits.hpp
 
-   \brief Traits class defining the types for encoding the shelling diagram of the binding patches at the interface between two partners.
+   \brief  Traits class for instantiating the workflow T_Space_filling_model_shelling_diagram_surface_encoding_workflow.
 
-   \author Tom Dreyfus
+   \author  Frederic Cazals and Tom Dreyfus
 
 */
 
@@ -30,7 +30,7 @@
 
 //Requirements for modules
 
-#ifndef _SBL_CSB_ALPHA_COMPLEX8OF_MOLECULAR_MODEL_HPP_
+#ifndef _SBL_CSB_ALPHA_COMPLEX_OF_MOLECULAR_MODEL_HPP_
 #include <SBL/CSB/Alpha_complex_of_molecular_model.hpp>
 #endif
 
@@ -42,110 +42,110 @@
 #include <SBL/CSB/Molecular_structure_classifier.hpp>
 #endif
 
-#ifndef _BOOST_ITERATOR_INDIRECT_ITERATOR_HPP_
-#define _BOOST_ITERATOR_INDIRECT_ITERATOR_HPP_
-#include <boost/iterator/indirect_iterator.hpp>
+#ifndef _SBL_GT_UNION_OF_BALLS_BOUNDARY_3_DATA_STRUCTURE_HPP_
+#include <SBL/GT/Union_of_balls_boundary_3_data_structure.hpp>
 #endif
 
-//Modules
-
-#ifndef _SBL_MODULES_ALPHA_COMPLEX_OF_MOLECULAR_MODEL_MODULE_HPP_
-#include <SBL/Modules/Alpha_complex_of_molecular_model_module.hpp>
+#ifndef _SBL_GT_UNION_OF_BALLS_BOUNDARY_PATCH_SHELLING_3_HPP_
+#include <SBL/GT/Union_of_balls_boundary_patch_shelling_3.hpp>
 #endif
 
-#ifndef _SBL_MODULES_MOLECULAR_STRUCTURE_CLASSIFIER_MODULE_HPP_
-#include <SBL/Modules/Molecular_structure_classifier_module.hpp>
+#ifndef _SBL_IO_ALPHA_COMPLEX_OF_MOLECULAR_MODEL_VMD_DRAW_HPP_
+#include <SBL/IO/Alpha_complex_of_molecular_model_VMD_draw.hpp>
 #endif
 
-#ifndef _PARTNER_SHELLER_MODULE_HPP_
-#include "Partner_sheller_module.hpp"
-#endif
-
-#ifndef _SBL_MODULES_MODULE_MULTIPLE_BASE_HPP_
-#include <SBL/Modules/Module_multiple_base.hpp>
-#endif
-
-//Output
-
-#ifndef _SBL_IO_HIERARCHICAL_SERIALIZATION_XML_ARCHIVE_HPP_
-#include <SBL/IO/Hierarchical_serialization_xml_archive.hpp>
-#endif
-
-#ifndef _STL_IOSTREAM_
-#define _STL_IOSTREAM_
-#include <iostream>
-#endif
-
-#ifndef _STL_FSTREAM_
-#define _STL_FSTREAM_
-#include <fstream>
-#endif
 
 //List of classes
-template <class ParticleTraitsBase, class PartnerLabelsTraits, class MediatorLabelsTraits, class ParticlesBuilder>
+template <class ParticleTraitsBase, class ParticlesBuilder, class PartnerLabelsTraits, class MediatorLabelsTraits>
 struct T_Space_filling_model_shelling_diagram_surface_encoding_traits;
 
-template <class Traits> struct T_Alpha_complex_input;
-template <class Traits> struct T_Structure_classifier_input;
-template <class Traits> struct T_Partner_sheller_input;
-
-
 /**
-   \addPackageComponent{Space_filling_model_shelling_diagram_surface_encoding, T_Space_filling_model_shelling_diagram_surface_encoding_traits
-   ,
-   Traits class defining the types used in the package,
+   \addPackageComponent{Space_filling_model_shelling_diagram_surface_encoding, T_Space_filling_model_shelling_diagram_surface_encoding_traits,
+   Traits class for instantiating the workflow T_Space_filling_model_shelling_diagram_surface_encoding_workflow.,
 
-   \tparam ParticleTraitsBase Traits class defining a particle (see \refPackage{ParticleTraits}).
+   \details The three main features that are parametrized are:
 
-   \tparam PartnerLabelsTraits Traits class defining the partners' labels (see \refPackage{MolecularSystemLabelsTraits}).
+   \li the type of the input particles (atoms or pseudo-atoms\, see
+   \refPackage{ParticleTraits})\, defined by the first template
+   argument\,
+
+   \li the way to build the input particles from a collection of atoms
+   (in particular when the particles' type is pseudo-atom\, see
+   \refPackage{ParticleTraits})\, defined by the second template
+   argument\,
+
+   \li the types of system's labels for the partners and the mediators
+   (see \refPackage{MolecularSystemLabelsTraits})\, defined by the two last
+   template arguments.
+
+   Note that the extra labels are always represented using the model
+   SBL::Models::Extra_label_traits\, that provides one label for all
+   the extra particles.
+
+   \tparam ParticleTraitsBase Traits class defining the type of particles (atoms or pseudo-atoms) following the concept \refPackage{ParticleTraits}.
+
+   \tparam ParticlesBuilder Functor building the particles to be used in the application from the atoms loaded from a PDB file (see \refPackage{ParticleTraits} for more details).
+
+   \tparam PartnerLabelsTraits Traits class defining the type of system's labels for the partners following the concept \refPackage{MolecularSystemLabelsTraits}.
+
+   \tparam MediatorLabelsTraits Traits class defining the type of system's labels for the mediators following the concept \refPackage{MolecularSystemLabelsTraits}.
    }
 */
-template <class ParticleTraitsBase, class PartnerLabelsTraits, class MediatorLabelsTraits, class ParticlesBuilder>
+template <class ParticleTraitsBase, class ParticlesBuilder, class PartnerLabelsTraits, class MediatorLabelsTraits>
 struct T_Space_filling_model_shelling_diagram_surface_encoding_traits
 {
      
-  //File loader for PDB files.
+  //! \copydoc SBL::Models::T_PDB_file_loader
   typedef SBL::Models::T_PDB_file_loader
   <typename ParticleTraitsBase::Molecular_system>                                 File_loader;
 
-  //Loader for primitive labels.
+  //! \brief Functor building the particles to be used in the application from the atoms loaded from a PDB file.
+  //! \details See \refPackage{ParticleTraits} for more details.
+  typedef ParticlesBuilder                                                        Particles_builder;
+
+  //! \copydoc SBL::Models::T_Primitive_labels_loader
   typedef SBL::Models::T_Primitive_labels_loader
   <PartnerLabelsTraits, MediatorLabelsTraits>                                     Labels_loader;
 
-  typedef ParticlesBuilder                                                        Particles_builder;
-
+  //! Traits class defining the type of system's labels for the partners following the concept \refPackage{MolecularSystemLabelsTraits}.
   typedef PartnerLabelsTraits                                                     Partner_labels_traits;
 
-  //Output of Partner_label_traits_module
+  //! \copydoc SBL::Models::T_Particle_with_system_label_traits
   typedef SBL::Models::T_Particle_with_system_label_traits
   <ParticleTraitsBase, PartnerLabelsTraits, MediatorLabelsTraits>                 Particle_traits;
 
-  //Requirements of Alpha_complex_of_molecular_model module
-  typedef typename Particle_traits::Atom                                          Alpha_complex_point;
+  //! \brief Container for the input particles (atoms or pseudo-atoms).
+  //! \details See \refPackage{ParticleTraits} for more details.
+  typedef typename std::vector<typename Particle_traits::Particle_base>           Particles_container;
 
-  //Requirements of Alpha_complex_of_molecular_model module
+  //! \copydoc SBL::CSB::T_Alpha_complex_of_molecular_model
   typedef SBL::CSB::T_Alpha_complex_of_molecular_model<Particle_traits>           Alpha_complex;
 
-  //Requirements of Molecular_structure_classifier module
+  //! \copydoc SBL::CSB::T_Molecular_model_classifier_for_alpha_complex
   typedef SBL::CSB::T_Molecular_model_classifier_for_alpha_complex<Alpha_complex> Molecular_model_classifier;
 
-  //Requirements of Molecular_structure_classifier module
+  //! \copydoc SBL::CSB::T_Molecular_structure_classifier
   typedef SBL::CSB::T_Molecular_structure_classifier<Particle_traits,
 						     Molecular_model_classifier>  Molecular_structure_classifier;
 
-  //Requirements for Partner_boundaries_module
-  typedef SBL::GT::T_Union_of_balls_boundary_3_data_structure<Alpha_complex>     Union_of_balls_boundary_3;
+  //! \copydoc SBL::GT::T_Union_of_balls_boundary_3_data_structure
+  typedef SBL::GT::T_Union_of_balls_boundary_3_data_structure<Alpha_complex>      Union_of_balls_boundary_3;
 
-  //Requirements of Partner_shellers_module
   struct Is_in_patch;
 
   //! @}
   
 };//end struct T_Space_filling_model_shelling_diagram_surface_encoding_traits
 
+//Implementation
 
-template <class ParticleTraitsBase, class PartnerLabelsTraits, class MediatorLabelsTraits, class ParticlesBuilder>
-struct T_Space_filling_model_shelling_diagram_surface_encoding_traits<ParticleTraitsBase, PartnerLabelsTraits, MediatorLabelsTraits, ParticlesBuilder>::
+//! \brief Predicate checking that an input particle is in a given patch.
+//! \details It is used for defining binding patches for the module
+//! SBL::Modules::T_Union_of_balls_boundary_patch_shelling_3 : a
+//! binding patch is defined as the particles in a partner that are at
+//! the interface with another partner.
+template <class ParticleTraitsBase, class ParticlesBuilder, class PartnerLabelsTraits, class MediatorLabelsTraits>
+struct T_Space_filling_model_shelling_diagram_surface_encoding_traits<ParticleTraitsBase, ParticlesBuilder, PartnerLabelsTraits, MediatorLabelsTraits>::
   Is_in_patch
 {
 private:
@@ -185,148 +185,5 @@ public:
   }
   
 };//end struct Is_in_patch
-
-
-
-///////////////////////////////////////////////////////////////////////////////////////////////////:::
-//Input of Alpha_complex_of_molecular_model module
-template <class Traits>
-struct T_Alpha_complex_input : public SBL::Modules::Module_input
-{ 
-  typename Traits::File_loader*                             file_loader_ptr;    
-  typename Traits::Alpha_complex::Triangulation             triangulation;
-  std::list<typename Traits::Particle_traits::Atom>         particles;
-
-  inline T_Alpha_complex_input(typename Traits::File_loader& file_loader)
-    : file_loader_ptr(&file_loader)
-  {
-  }
-
-  inline typename std::list<typename Traits::Particle_traits::Atom>::const_iterator particles_begin(void)const{return this->particles.begin();}
-
-  inline typename std::list<typename Traits::Particle_traits::Atom>::const_iterator particles_end(void)const{return this->particles.end();}
-
-  inline typename Traits::Alpha_complex::Triangulation& get_triangulation(void){return this->triangulation;}
-  
-  //Before running the module, the input is constructed: at this step, the file loader is assumed to be full of atoms.
-  inline void build(void)
-  {
-    assert(file_loader_ptr != NULL);
-    assert(this->file_loader_ptr->get_data().has_model(this->file_loader_ptr->get_model_number()));
-    this->triangulation.set_added_radius(this->file_loader_ptr->get_radius_of_water_probe());
-    typename Traits::Particles_builder()(this->file_loader_ptr->get_data().get_model(this->file_loader_ptr->get_model_number()),
-					 std::back_inserter(this->particles));
-  }
-};//end struct Module_input
-
-///////////////////////////////////////////////////////////////////////////////////////////////////:::
-//Input of  Molecular_structure_classifier module
-template <class Traits>
-struct T_Structure_classifier_input : public SBL::Modules::Module_input
-{
-  SBL::Modules::T_Alpha_complex_of_molecular_model_module<T_Alpha_complex_input<Traits>, Traits>* alpha_complex_module_ptr;
-  typename Traits::Labels_loader*        labels_loader_ptr;
-  inline T_Structure_classifier_input(std::pair<typename Traits::Labels_loader*, SBL::Modules::T_Alpha_complex_of_molecular_model_module<T_Alpha_complex_input<Traits>, Traits>*> entry)
-    : alpha_complex_module_ptr(entry.second),
-      labels_loader_ptr(entry.first)
-  {
-    assert(entry.first != NULL && entry.second != NULL);
-  }
-
-  inline typename Traits::Alpha_complex& get_model(void) {return this->alpha_complex_module_ptr->get_alpha_complex();}
-
-  inline typename Traits::Labels_loader::Primitive_partner_classifier& get_partner_classifier(void) {return this->labels_loader_ptr->get_partner_classifier();}
-
-  inline typename Traits::Labels_loader::Primitive_mediator_classifier& get_mediator_classifier(void) {return this->labels_loader_ptr->get_mediator_classifier();}
-
-  inline typename Traits::Labels_loader::Primitive_extra_classifier& get_extra_classifier(void) {return this->labels_loader_ptr->get_extra_classifier();}
-
-};//end struct Module_input
-
-///////////////////////////////////////////////////////////////////////////////////////////////////
-//Input of Alpha_complex_of_molecular_model module for each partner
-template <class Traits>
-struct T_Partner_sheller_input : public SBL::Modules::Module_input
-{ 
- 
-  typename Traits::File_loader*                   file_loader_ptr;    
-  SBL::Modules::T_Molecular_structure_classifier_module<T_Structure_classifier_input<Traits>, Traits>*          structure_classifier_module_ptr;
-
-  typename Traits::Molecular_structure_classifier::Partner_labels_forest::Root_labels_iterator label_it;
-  typename Traits::Molecular_structure_classifier::Partner_labels_forest::Root_labels_iterator label_jt;
-
-  typename Traits::Alpha_complex::Triangulation             triangulation;
-  std::list<typename Traits::Particle_traits::Atom>         particles;
-
-  bool is_init;
-    
-  inline T_Partner_sheller_input(std::pair<typename Traits::File_loader*, SBL::Modules::T_Molecular_structure_classifier_module<T_Structure_classifier_input<Traits>, Traits>*> entry)
-    : file_loader_ptr(entry.first),
-      structure_classifier_module_ptr(entry.second),
-      label_it(),
-      label_jt(),
-      is_init(false)
-  {
-  }
-
-  inline typename Traits::Molecular_structure_classifier::Partner_labels_traits::Label get_first_partner_label(void){return *label_it;}
-
-  inline typename Traits::Molecular_structure_classifier::Partner_labels_traits::Label get_second_partner_label(void){return *label_jt;}
-
-  inline typename std::list<typename Traits::Particle_traits::Atom>::const_iterator particles_begin(void){return this->particles.begin();}
-
-  inline typename std::list<typename Traits::Particle_traits::Atom>::const_iterator particles_end(void){return this->particles.end();}
-
-  inline typename Traits::Alpha_complex::Triangulation& get_triangulation(void){return this->triangulation;}
-
-  inline typename Traits::Molecular_structure_classifier& get_structure_classifier(void){return this->structure_classifier_module_ptr->get_classifier();}
-
-  inline unsigned get_number_of_inputs(void)const{
-    unsigned n = this->structure_classifier_module_ptr->get_classifier().get_partners_forest().get_number_of_roots();
-    return n*(n-1);
-  }
-
-  inline std::string get_name(void)const
-  {
-    return Traits::Molecular_structure_classifier::Partner_labels_traits::to_string(*label_it) + Traits::Molecular_structure_classifier::Partner_labels_traits::to_string(*label_jt);
-  }
-   
-
-  inline void build(void)
-  {
-    if(!is_init)
-      {
-	label_it = this->structure_classifier_module_ptr->get_classifier().get_partners_forest().root_labels_begin();
-	label_jt = label_it;
-	label_jt++;
-	is_init = true;
-      }
-    else
-      {
-	label_jt++;
-	if(label_jt == this->structure_classifier_module_ptr->get_classifier().get_partners_forest().root_labels_end())
-	  {
-	    label_jt = this->structure_classifier_module_ptr->get_classifier().get_partners_forest().root_labels_begin();
-	    label_it++;
-	  }
-	else if(label_jt == label_it)
-	  label_jt++;
-      }
-    
-    this->triangulation.clear();
-    this->triangulation.set_added_radius(this->file_loader_ptr->get_radius_of_water_probe());
-    
-    std::vector<typename Traits::Molecular_structure_classifier::Particle_handle> vertices;
-    this->structure_classifier_module_ptr->get_classifier().get_particles(*label_it, std::back_inserter(vertices));
-    for(unsigned i = 0; i < vertices.size(); i++)
-      {
-	typename Traits::Alpha_complex::Vertex_handle v = this->triangulation.insert(*vertices[i]);
-	if(this->triangulation.is_vertex(v))
-	  v->set_partner_label(vertices[i]->get_partner_label());
-      }
-  }
-        
-};//end struct Module_input
-
 
 #endif

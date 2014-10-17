@@ -24,6 +24,11 @@
 #include <utility>
 #endif
 
+#ifndef _BOOST_SERIALIZATION_UTILITY_HPP_
+#define _BOOST_SERIALIZATION_UTILITY_HPP_
+#include <boost/serialization/utility.hpp>
+#endif
+
 #ifndef _BOOST_SERIALIZATION_NVP_HPP_
 #define _BOOST_SERIALIZATION_NVP_HPP_
 #include <boost/serialization/nvp.hpp>
@@ -112,6 +117,8 @@ namespace SBL
       struct Get_common_facet;
 
       struct Is_coface;
+
+      struct Is_counter_clockwise_oriented;
 
       template <class IsLessVertex>
       struct T_Vertex_handle_with_order;
@@ -519,6 +526,49 @@ namespace SBL
 
     };//end struct Is_coface
 
+    //! \brief Predicate checking that a facet of the 3D triangulation is counter-clockwise oriented.
+    template<class Triangulation3>
+    struct 
+    T_Triangulation_extension_3_base<Triangulation3>::
+    Is_counter_clockwise_oriented
+    {
+
+      //! \name Functors
+      //! @{
+
+    public:
+
+      //! \brief Checks that a facet of the 3D triangulation is counter-clockwise oriented.
+      //! \details Note that the vertices of a cell of the 3D triangulation-complex are sorted such that all the cells have
+      //! the same orientation: checking the order of vertices is
+      //! sufficient for checking the orientation of a facet.
+      //! \pre the cell (v_1, v_2, v_3, v_4) exists
+      inline bool operator()(Vertex_handle v_1, 
+			     Vertex_handle v_2,
+			     Vertex_handle v_3,
+			     Vertex_handle v_4,
+			     const Triangulation3& T)const
+      {
+	Cell_handle c;
+	int i, j, k, l;
+	assert(T.is_cell(v_1, v_2, v_3, v_4, c, i, j, k, l));          
+    T.is_cell(v_1, v_2, v_3, v_4, c, i, j, k, l);
+          
+	if(i < j && j < k)
+	  return true;
+	if(j < k && k < i)
+	  return true;
+	if(k < i && i < j)
+	  return true;
+
+	return false;
+      }
+
+
+      //! @}
+
+    };//end struct Is_counter_clockwise_oriented
+
 
     //! \brief Check that a simplex is the coface of a second simplex.
     template<class Triangulation3>
@@ -607,12 +657,12 @@ namespace SBL
       
       template<class Archive> inline void save(Archive& ar, const unsigned version)const
       {
-	ar & boost::serialization::make_nvp("vertex", *this->m_u);
+	boost::serialization::serialize(ar, *this->m_u, version);
       }
       
       template<class Archive> inline void load(Archive& ar, const unsigned version)
       {
-	ar & boost::serialization::make_nvp("vertex", *this->m_u);
+	boost::serialization::serialize(ar, *this->m_u, version);
       }
             
       BOOST_SERIALIZATION_SPLIT_MEMBER();

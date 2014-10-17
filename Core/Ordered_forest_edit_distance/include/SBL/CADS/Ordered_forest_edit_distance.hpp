@@ -70,6 +70,7 @@ namespace SBL
       typedef T_Ordered_forest_edit_distance<Forest, GetCost, 
 					     IsLowerSiblingVertex>  Self;
 
+      //! Number type of the cost.
       typedef typename GetCost::FT                                  FT;
 
       typedef boost::graph_traits<Forest>                           Forest_traits;
@@ -84,6 +85,7 @@ namespace SBL
 	  MORPHING
 	};
 
+      //! Representation of a unitary edition: type of edition, source vertex, target vertex, cost.
       typedef boost::tuple<Edition_type, Vertex, Vertex, FT>        Edit_unit_path;
 
     private:
@@ -239,7 +241,7 @@ namespace SBL
 	       const IsLowerSiblingVertex& is_lower_sibling1, 
 	       const IsLowerSiblingVertex& is_lower_sibling2)
     {  
-      FT cost = (*this)(F1, F2, get_cost, is_lower_sibling1, is_lower_sibling2);
+      (*this)(F1, F2, get_cost, is_lower_sibling1, is_lower_sibling2);
 
       unsigned begin1 = this->postordered_vertices_begin(F1);
       unsigned end1 = this->postordered_vertices_end(F1);
@@ -463,6 +465,7 @@ namespace SBL
 	default           : assert(false);
 	}
 
+      return out;
     }  
 
     template<class Forest, class GetCost, class IsLowerSiblingVertex>

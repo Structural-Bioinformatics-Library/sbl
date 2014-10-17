@@ -1,0 +1,1385 @@
+\documentclass[11pt]{article}
+
+%% packages
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\usepackage{amssymb}
+\usepackage{amsmath}
+%%\usepackage{amsthm}
+\usepackage{algorithm}
+\usepackage[noend]{algorithmic}
+
+\usepackage{hyperref} %% inclusion after algorithm: mandatory
+\usepackage{url}
+
+\usepackage{boxedminipage}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{rotating}
+
+\usepackage{xspace}
+\usepackage{nicefrac}
+%\usepackage{lineno}
+%\usepackage{underscore}
+
+\usepackage{comment}
+\usepackage{soul}
+\usepackage{verbatim}%%block comment
+%% writing in French!
+%\usepackage[latin1]{inputenc}
+%warning:  Missing \endcsname inserted + \unhbox
+\usepackage[utf8]{inputenc}
+%\usepackage[french]{babel}
+\usepackage{csquotes} % 	extquote{}
+
+%% Misc 
+\usepackage{xcolor}
+%\usepackage{fp}       % floating point calculations: cf macro GanttLine
+\usepackage{xparse}   % \NewDocumentCommand
+\usepackage{eurosym}  % \euro symbol
+
+\usepackage{./sty-abs/bibtopic}
+
+
+% %\usepackage{xfrac}
+% %\usepackage{amsmath}
+% %\usepackage{mathtools}
+% \usepackage[usenames,dvipsnames]{color}
+
+%-----------------------------------------------------------------------
+% 1in = 2.54cm, 1pc = 0.421751cm, 1cm = 2.37106pc, 1pt = 0.0351459cm
+\textwidth=15.0cm
+\textheight=21.0cm      %19.8cm
+\oddsidemargin=0.80cm   %0.97cm
+\topmargin=0.0cm        %0.8cm
+
+\numberwithin{equation}{section}
+\numberwithin{figure}{section}
+%\renewcommand{\theequation}{\thesection.\arabic{equation}}
+%\renewcommand{\thetable}{\thesection.\arabic{table}}
+
+%-----------------------------------------------------------------------
+% The following macros determine the part of the text that will actually
+% be compiled. When the paper is completed, set all the macros to 0.
+
+\def\withtoc{0}
+   % "with table of contents (TOC)"
+   % 0: without TOC
+   % 1: with TOC
+
+%-----------------------------------------------------------------------
+\newcommand{\CAD}{c.-\`a-d.}
+\newcommand{\PEX}{p.\,ex.}
+\newcommand{\tocvspace}{-2.0ex}
+
+%-----------------------------------------------------------------------
+
+\newcommand{\tcb}{\textcolor{blue}}
+\newcommand{\tcg}{\textcolor{OliveGreen}}
+
+%% my macros
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% \newcommand{\wfclatex}[0]{/home/fcazals/latex}
+% \newcommand{\wfcb}[0]{\wfclatex/bib}
+% \input{\wfclatex/sty/macros-comments.sty}
+% \input{\wfclatex/sty/macros-code.sty}
+
+
+% \input{.latex_location_macros.sty}
+
+% \input{sty/macros-comments.sty}
+% \input{sty/macros-envs.sty}
+% \input{sty/macros-symbols.sty}
+
+%\input{../macros-local.sty}
+\input{.latex_location_macros.sty}
+\input{sty-abs/macros-code.sty}
+\input{sty-abs/macros-comments.sty}
+
+\input{sty-abs/macros-proposals.sty}
+
+
+
+
+
+
+\newcommand{\adtt}{\abssuite}
+%-----------------------------------------------------------------------
+
+
+\begin{comment}
+TODOLIST
+
+http://review-adt2012.inrialpes.fr
+
+
+== discussion with JD during the review meeting:
+
+"friend" packages for cgal, without distributing the sources. 
+as in matlab?
+
+
+https://iww.inria.fr/devexp/spip.php?article190
+
+
+== mention the books
+
+== valorization : academia + money
+
+== Distinguish 2 phases : 
+
+-- architecture, dvpt
+* dashboard for testing : cf cgal (table with colors)
+* 
+
+-- production: 
+
+* the 3 types of distrib:  binaries, lib, source
+* cycles of releases, etc
+* dedicated machines
+
+== personnel : ing confirme.
+
+== timeline :  20 Janvier - reponse 3 months later. may be possible to
+hire during the summer.
+
+== use appendices to put more information
+\end{comment}
+
+
+
+
+
+
+
+\begin{document}
+
+% \setpagewiselinenumbers
+% \modulolinenumbers[1]
+% \linenumbers
+
+
+\thispagestyle{empty}
+\pagestyle{myheadings}
+%%\markboth{\tcg{Titre ou acronyme de l'ADT}}{\tcg{Titre ou acronyme de l'ADT}}
+\markboth{\abssuite: Algorithms-Biology-Structure:}{\abssuite}
+
+
+%\renewcommand{\thefootnote}{\fnsymbol{footnote}}
+%\setcounter{footnote}{1}
+%\renewcommand{\thefootnote}{\arabic{footnote}}
+%\setcounter{footnote}{0}
+
+\begin{center}
+{\LARGE\bf \adtt}
+\\[1ex]
+\Large\bf
+Campagne ADT 2012\\
+\end{center}
+
+\renewcommand{\thefootnote}{\arabic{footnote}}
+%\setcounter{footnote}{0}
+
+\begin{comment}
+Pour toute question, n'h\'esitez pas de contacter votre responsable SED
+ou la D2T\footnote{
+Il existe aussi une FAQ pour les questions les plus fr\'equentes sous la
+rubrique ADT sur le site \href{http://devexp.inria.fr}{http://devexp.inria.fr}.
+}. La
+soumission se fait via le site de d\'ep\^ot\,:
+\href{http://review-adt2012.inrialpes.fr}{http://review-adt2012.inrialpes.fr}.
+%
+\\[1ex]
+%
+Attention\,: cette premi\`ere page
+constitue la fiche signal\'etique de l'ADT dont certaines informations
+seront accessibles sur l'intranet et peuvent servir \`a la communication
+nationale\,; le reste du document est uniquement destin\'e aux membres des
+commissions de l'Inria charg\'es d'\'evaluer les demandes.
+%
+\end{comment}
+
+%********************
+\addcontentsline{toc}{section}{R\'ecapitulatif}
+\section*{R\'ecapitulatif \hspace{30ex} \tcb{\small
+(1 page max en tout)
+}}
+%********************
+
+\begin{list}{{\small$\bullet$}}{\topsep=1.0ex\parsep=1.0ex\itemsep=0.0ex
+ \settowidth{\labelwidth}{{\small$\bullet$}}
+ \setlength{\labelsep}{0.5em}%
+ \setlength{\leftmargin}{\labelwidth}%
+ \addtolength{\leftmargin}{\labelsep}%
+%\addtolength{\leftmargin}{1em}%
+}
+\item
+{\bf Titre \& Acronyme\,:} 
+\underline{A}lgorithms-\underline{B}iology-\underline{S}tructure: 
+\underline{S}oftware-\underline{SUITE}
+
+\item
+{\bf Porteur de l'ADT\,:} Fr\'ed\'eric CAZALS
+\hspace{10ex}
+%
+{\bf Courriel\,:} frederic.cazals@inria.fr
+
+{\bf CRI\,:}  Sophia Antipolis Méditerran\'ee
+\hspace{30ex}
+{\bf EPI\,:} ABS
+
+\item
+{\bf Il s'agit d'une nouvelle ADT pour deux ans : } Oui
+
+
+\item
+{\bf Les partenaires internes (EPI/CRI) et externes (autres labos, industriels) de
+l'ADT\,:}
+
+This ADT is proposed by the \abs{} EPI, from Sophia-Antipolis -
+Méditerranée. Key collaborators using the software developed are from
+Orsay and CNRS (Institut de Biologie Physico-Chimique, Institut Jacques
+Monod, both in Paris).
+
+% \tcg{%
+% %
+% Mentionner ici le nom des EPI/CRI et 1 contact par EPI (nom/courriel) ainsi que les
+% partenaires externes avec leur contact. L'annexe A est \`a compl\'eter pour fournir plus
+% de d\'etails sur les partenaires et leur r\^ole dans l'ADT.
+% %
+% \\[1ex]
+% %
+% NB\,: les partenaires sont ceux qui contribuent au travail pr\'evu par cette demande.
+% %
+% }
+
+\item
+%
+{\bf Budget\,:}
+
+\begin{center}
+\begin{tabular}{|l|r|r|r|r|}
+\cline{2-4}
+\multicolumn{1}{c|}{}
+& \multicolumn{1}{c|}{2012}
+& \multicolumn{1}{c|}{2013}
+& \multicolumn{1}{c|}{2014}
+\\\cline{5-5}
+\multicolumn{1}{c|}{}
+& \multicolumn{1}{c|}{(3 mois)}
+& \multicolumn{1}{c|}{(12 mois)}
+& \multicolumn{1}{c|}{(9 mois)}
+& \multicolumn{1}{c|}{Total}
+\\\hline
+Budget (en k\euro)
+& 5
+& 0
+& 3
+& 8
+\\\hline
+\end{tabular}
+\end{center}
+
+% \tcg{%
+% %
+% Pour les ressources demand\'ees, distinguer les CDD et les ressources des services
+% %
+% }
+
+{\bf Total des ressources demand\'ees pour l'ADT\,:}  1ETP, 24 months,
+expert engineer.
+%
+\\
+{\bf Total des ressources demand\'ees pour la 1\`ere ann\'ee\,:} 1ETP,
+4 months, expert engineer.
+% \tcg{%
+% %
+% en ETP
+% %
+% }
+\end{list}
+
+
+\noindent {\bf R\'esum\'e\,:} Computational Structural Biology (CSB) aims at unraveling the
+relationship between the structure of macro-molecules, and their
+function. This requires developing geometric and topological
+descriptors of protein complexes, to be confronted to biological data.
+%%
+A number of state-of-the art such descriptors together with the
+corresponding software applications have been developed over the past five
+years by master and phd students, and post-docs, within the \abs{} project-team,
+under the supervision of the PI (F. Cazals).
+
+Based on these applications, the goal of this ADT is to develop the
+reference C++ suite for geometric and topological modeling in
+CSB. This will consist of developing 
+%%
+(i) the \abscore{} library, stemming from the 
+ refactoring the existing code into generic C++ classes
+%%
+(ii) the \abslib{} library, which will consist of instantiations of
+ classes of \abscore{},  to represent molecular systems at
+different scales (atomic resolution, coarse grain)
+%%
+(iii) updated versions of the applications currently available, based
+on \abslib{}. 
+%%
+(iv) front-ends to disseminate these applications, in particular within
+the two reference molecular modeling environments (Visual Molecular
+Dynamics and pymol).
+
+This ADT is also coupled to two books to be published by Springer,
+respectively presenting the algorithms \cite{fc-geom-topo-modeling}
+and the software applications \cite{fc-geom-topo-modeling-soft} developed by \abs{}.
+
+
+
+%-----------------------------------------------------------------------
+
+\ifnum\withtoc=1
+\newpage
+\vspace{0ex}
+{\small
+\def\contentsname{}
+\setcounter{tocdepth}{2}
+\begin{quote}
+%\centerline{\bf Table des mati\`eres}
+\vspace{-10ex}
+\tableofcontents
+\end{quote}
+}
+\fi
+
+%-----------------------------------------------------------------------
+
+\newpage
+
+
+\setcounter{section}{-1}
+%********************
+\section{Acronyms and Jargon}
+\label{sec:jargon}
+%********************
+
+\begin{itemize}
+\item CSB: Computational Structural Biology
+
+\item CGAL: the Computational Geometry Algorithms Library, see
+  \url{http://www.cgal.org}.
+
+
+\item \esbtl{} \codec{The Easy Structural Biology Template Library}
+  \url{http://esbtl.sourceforge.net/} This lightweight C++ library,
+  developed by \abs{}, allows the handling of data from the Protein
+  Data Bank, and provides data structures suitable for geometric
+  constructions and analyses.
+
+\item Visual Molecular Dynamics, VMD for short, see
+  \url{http://www.ks.uiuc.edu/Research/vmd}, is one standard molecular
+  modeling environment. Plugins can easily be added by scripting in
+  Tcl/Tk.
+
+\item  Pymol, see \url{http://www.pymol.org/}, is another very trendy
+  molecular modeling environment. Plugins can easily be added by
+  scripting in python.
+
+\item TOM: TOleranced Model.
+
+\item PI: Principal Investigator, i.e. {\em porteur de l'ADT}.
+\end{itemize}
+
+
+\begin{comment}
+\item \abslib{}: the C++ library to be developed in the ADT. The
+  library consists of a collection of {\em building blocks}: a
+  building block is a generic C++ class with clear focus, and
+  parameterized by a traits class, in C++ terminology. Examples:
+  \begin{itemize}
+  \item A Voronoi interface: selected Voronoi facets marked in the
+    Voronoi diagram of balls, which may represent atoms or
+    pseudo-atoms. Thus, the balls need to be passed within a traits
+    class.
+
+  \item A Molecular surface: a geometric data structure which codes
+    the
+boundary of the union of a collection of balls, which again may be
+atoms or pseudo-atoms.
+
+  \item A binding patch: selected (marked) atoms of a macromolecule,
+    with specific properties. 
+  \end{itemize}
+\end{comment}
+
+
+
+
+
+
+\newpage
+%********************
+\section{Introduction \hspace{10ex} \tcb{\small(10 lignes max en tout)} }
+%********************
+
+% \tcg{
+% Une description g\'en\'erale tr\`es succincte du contenu de l'ADT.
+% }
+
+\paragraph{Computational Structural Biology and Biophysics.}
+An antibody - antigen or an enzyme - substrate complex illustrate the
+fact that biological mechanisms, the immune response and the
+metabolism for these examples, rely on protein complexes. Understanding
+the stability and the specificity of such interactions raises
+multi-disciplinary challenges involving biology, biophysics, applied
+mathematics, and computer science.
+%%
+Within the \abs{} project team, we develop novel geometric and
+topological descriptors of complexes, together with the accompanying
+software, and validate them by exhibiting correlations with biological data.
+
+\paragraph{Software and challenges.}
+The molecular models are represented as union of balls (van der Waals
+models), or using so-called internal coordinates (distances and angles
+between the atoms). 
+%%
+Software development in this context is especially challenging, due to
+the interactions between complex biophysical models (coding the
+physical and chemical properties) and advanced algorithms (geometric,
+topological, combinatorial).
+
+\paragraph{Punchline of this ADT.} 
+Based on the achievements of \abs{} and the software already
+developed, we wish to create the reference software suite \adtt{} for
+CSB and biophysics. This ADT is coupled to the publication of two
+books by Springer, respectively presenting the algorithms
+\cite{fc-geom-topo-modeling} and software applications
+\cite{fc-geom-topo-modeling-soft} developed by \abs{}.
+
+
+\paragraph{Importance for ABS. } This ADT is  key  for ABS, for two reasons.
+First, as outlined by the following quotes from the 2009 evaluation
+report of ABS, software development is critical:
+
+\begin{center}
+\begin{minipage}[t]{12cm}
+The project appears to lack sufficient post-doc resources and will
+soon lose necessary technical support. \dots Currently the team is
+thin at its base and has no dedicated engineer.
+\end{minipage}
+\end{center}
+\smallskip
+
+\noindent Second, a pregnant recommendation of INRIA is to enlarge the
+project-team, as it only consists of one permanent---\abs{} has been
+reviewed during the {\em Comite des projets de Janvier 2012}.
+%%
+%%
+Clearly, a suite such as \abssuite{} would be a very strong
+incentive to convince an applied to group to setup a joint venture.
+
+
+
+\newpage
+%********************
+\section{Contexte : état des lieux  \hspace{1ex}\tcb{\small(1/2 page min, 2 pages max)}}
+%********************
+
+\begin{comment}
+\tcg{
+Quel est l'\'etat de l'existant (l'objet de l'ADT) et comment se situe-t-il par rapport \`a la
+communaut\'e et la concurrence.
+%
+\\[1ex]
+%
+Donner ici, quand c'est appropri\'e, les \'el\'ements sur\,:
+\begin{list}{{\small$\bullet$}}{\topsep=0.0ex\parsep=0.0ex\itemsep=0.0ex
+ \settowidth{\labelwidth}{{\small$\bullet$}}
+ \setlength{\labelsep}{0.5em}%
+ \setlength{\leftmargin}{\labelwidth}%
+ \addtolength{\leftmargin}{\labelsep}%
+ \addtolength{\leftmargin}{1ex}%
+}
+\item
+le contexte scientifique (\PEX\ originalit\'e des approches scientifiques utilis\'ees, trois
+publications max de r\'ef\'erence, positionnement scientifique face \`a la communaut\'e
+et aux \'eventuels concurrents)\,;
+\item
+le contexte technologique (\PEX\ logiciel(s) ou plateforme(s) existant(s) duquel
+d\'erive ou se compose l'objet de l'ADT, les technologies qui sont utilis\'ees
+actuellement, originalit\'e technique et positionnement face \`a la concurrence)\,;
+\item
+les utilisateurs et la diffusion actuelle de l'objet de l'ADT (\PEX\ licence, propri\'et\'e du
+code, sites associ\'es wiki/web/blog).
+\end{list}
+%
+}
+\end{comment}
+
+\subsection{Scientific context}
+\label{sec:sc-context}
+%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
+
+%%\paragraph{The structure-to-function paradigm.} 
+
+In modeling protein complexes, three complementary topics are investigated within
+\abs{}:\\
+%%
+(I)  Modeling static atomic resolution protein complexes [static high resolution models].\\
+(II)  Modeling static large protein assemblies [static low resolution i.e. coarse grain models].\\
+(III)  Modeling the flexibility of proteins [dynamic high resolution models].
+\medskip
+
+As mentioned in introduction, writing software for these applications
+is especially difficult. The geometric part alone requires matching
+the quality level of CGAL : since the models of interest typically
+involve from $10^4\dots 10^6$ atoms, (almost) degenerate cases are
+always encountered, so that a great care must be devoted to the
+numerics as well as the asymptotic properties of the algorithms.
+\medskip
+
+Competing applications, which typically emanate from biophysicists and
+bio-informaticians, are less general and less robust, which we
+illustrate with two  examples.
+
+First, although biophysicists have been computing molecular
+surfaces and volumes for 40 years, all their programs use
+floating point arithmetic. As we have shown in \cite{fc:ckl-cvub-11},
+using interval arithmetic and certified calculations on algebraic
+numbers, their output can be off by 20\% or even more.\\
+%%
+Second, biophysicists  have been modeling protein interfaces for
+decades.  But their approaches typically involve as many different
+programs as parameters studied
+\cite{sj-jmt-appiusp-97,rpb-pc-fr-jj-dsnsppi-04}. Instead, we have a
+unified approach, based on so-called $\alpha$-shapes, which in
+addition provides sharper insights
+\cite{fc:cpj-rdppi-06,fc:bgnc-svipp-09,fc:mmmii-10}.
+
+Thus, our approaches are both more general and more robust. This is
+warranted by the following quotes.
+
+\paragraph{Assessment of the research carried out within \abs{}.} To
+backup the previous statements, we provides quotes from the INRIA
+evaluation of ABS, performed by international experts in November
+2009:
+
+{\small
+ {\tt Section Innovation}: \question{ innovation is one of the greatest
+strengths of the project};
+
+-- {\tt Section Approach}: \question{the present methods appears to be an
+important methodological improvement\dots no other group to our
+knowledge is pursuing such an approach to this level of depth and
+generality}\\
+
+\question{
+This area of research has the potential to fundamentally change how we
+model protein interactions and the cellular networks they create}
+}
+
+\paragraph{Coupling to the Springer books.} The originality of
+our research motivated two books, to be published by Springer. This
+first one \cite{fc-geom-topo-modeling} is a textbook presenting
+concepts and algorithms. The second one
+\cite{fc-geom-topo-modeling-soft} is directly
+related to this ADT: it ambitions to present reference 
+data-structures and algorithms, with a clear focus on the interface
+and applications---and not the implementations. 
+%%
+The part of the book dealing with \abslib{} will follow the spirit of
+the book on the Boost Graph Library \cite{siek2001boost}, while that
+presenting the applications of \absapplis{} will be closer in spirit
+from the Open Inventor book \cite{wernecke1994inventor}, to quote two
+examples.
+
+
+Before accepting these book projects, Springer sought advice from
+anonymous experts. To quote one of them:
+%
+\question{\small
+Dr Cazals is a specialist of algorithmic geometry. He is the one
+person in France who developed applications to bio-structures, and one
+of a handful in the world.}\\
+
+
+\subsection{Technological context}
+\label{sec:limitations}
+%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
+
+In CSB, a given application typically consists of a geometric and/or
+topological model aiming at capturing selected features of a molecular
+system. Because the molecular models are represented by geometric
+primitives (balls, segments, angles) to which biochemical properties
+are appended, the programming style is typically that of CGAL:
+geometric classes, e.g.  \codec{Regular\_triangulation\_3} and
+\codec{Alpha\_shape\_3} from CGAL, are instantiated with traits
+classes encapsulating the semantics of the molecular model.
+
+We have developed several applications in this spirit, see
+Fig. \ref{fig:adt-overview} and section \ref{sec:main}, which are
+satisfactory in terms of robustness--- as already mentioned any
+structural biology project requires handling diverse datasets usually
+containing (almost) degenerate situations, but not design-wise. In fact,
+these applications suffer from the following drawbacks:
+\medskip
+
+\noindent
+-- They are stand-alone, while each of them contains
+software components of general interest. Thus, a refactoring step is in
+order, so as to isolate building blocks, coded as generic C++ classes.
+\medskip
+
+\noindent
+-- A given application targets a single type of model, namely atomic
+or coarse-grain, while each of them could handle a panel of
+models. Thus, the classes stemming from the refactoring will be
+instantiated to handle homogeneously models at multiple scales.
+
+
+\noindent
+-- These applications typically work on one platform (linux 32 or 64
+bits, namely the machine of the students involved in the
+development). There is a critical need to port them on MacOS and on a
+variety of Linux platforms.  In doing so, a dashboard must be set, in
+conjunction to a test-suite, to monitor tests, compilation, and
+stability issues.
+\medskip
+
+\noindent
+-- We miss a coherent front-end to advertise  and make them
+  available, as seen from the following web pages:\\
+%%
+-- \intervor{}:               \url{http://cgal.inria.fr/abs/Intervor/}\\
+--  \vorlume{}:                 \url{http://cgal.inria.fr/abs/Vorlume/}\\
+--  \vorpatch{} and compatch{}: \url{http://cgal.inria.fr/abs/vorpatch-compatch/}\\
+--  \voratom{}:                 \url{http://cgal.inria.fr/abs/voratom/}
+
+
+
+\subsection{Software dissemination and Current Users}
+\label{sec:dissemination-modes}
+%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
+
+All the applications to be handled in this ADT are made available
+through the project-team web page, see
+\url{http://team.inria.fr/abs/software/}.
+%%
+Despite limited advertising due to recent publications, 
+\esbtl{} \cite{fc:lcb-estbl-10}, \intervor{} \cite{fc:mmmii-10}, and
+\vorlume{} \cite{fc:ckl-cvub-11} already found communities of users.
+
+Not surprisingly, \esbtl{}, which offers parsers and CGAL-based
+constructions of molecular models, has been the most trendy: its high
+quality documentation triggered 742 downloads over the past two years.
+%%
+Over the same period, \intervor{} has been
+downloaded 112 times, with 2660 calculations from the web site.
+%%
+As for \vorlume{}, over the past year, we had 103 download, with 250
+calculations from the web site. We were also requested a C++ library
+by several groups from material sciences, and geometry processing.
+
+
+%********************
+\newpage
+\section{Objectifs de l'ADT \hspace{10ex} \tcb{\small(10 lignes max en tout)}}
+\label{sec:goals}
+%********************
+
+Given the limitations discussed in section \ref{sec:limitations}, the
+goals of this ADT, which are summarized on Fig. 
+\ref{fig:adt-overview},  are to develop:
+
+\begin{itemize}
+\item 
+\abscore: a library of 
+template C++ classes stemming from the refactoring of the applications
+currently available.
+
+\item
+\abslib: a library (.h and .a files) stemming from the instantiation
+of classes of \abscore, with traits classes defining specific
+molecular representations (atomic level, coarse grain level).
+
+\item
+\absapplis: updated versions of the applications currently available
+based on classes of \abslib, to be released as binaries as well as
+packages for package managers (rpm for RedHat/Fedora, dmg for MacOs,
+deb for Debian/Ubuntu).
+
+\item
+\absfront: frontends i.e. plugins of the applications of \absapplis{}
+for the two leading molecular modeling environments, namely Visual
+Molecular Dynamics (VMD, see \url{http://www.ks.uiuc.edu/Research/vmd}), and
+Pymol (see \url{http://www.pymol.org/}). Web servers offering the same
+interface will also be offered.
+
+We note that these plugins are system-level plugins: Tcl/Tk (for VMD)
+and python (for pymol) interfaces call the binaries of the
+applications, and VMD or pymol objects are constructed from the output
+read in a file.
+\end{itemize}
+
+We also note that \abslib{} and \abscore{} form the material presented
+in the book \cite{fc-geom-topo-modeling-soft} to be published by
+Springer, following the first book by the PI
+\cite{fc-geom-topo-modeling}.
+
+
+
+
+
+\begin{figure}
+\centerline{\includegraphics[height=6cm]{FIG/ABSsuite}}
+\caption{Overview of the \abssuite{} to be developed: applications
+currently available will be refactored to yield the libraries
+  \abscore{}, \abslib{}, as well as updated applications and their
+  frontends (\absapplis{} and \absfront{}). See section \ref{sec:goals} for the details. In
+  parenthesis, the Man-Months per application for the first year.}
+\label{fig:adt-overview} 
+\end{figure} 
+%\end{minipage}
+
+
+
+
+%********************
+\newpage
+\section{Sortie : positionnement après l'ADT \hspace{1ex} \tcb{\small(1 page min, 3 pages max)}}
+%********************
+
+\subsection{Scientific Impact}
+%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
+
+The first goal of this ADT is self-centric: we wish to have, for the
+research carried out within \abs{} and with close collaborators, a
+state-of-the-art C++ library.
+
+The second goal is to disseminate our tools into the vast community of
+scientists into CSB and biophysics.  Some of these users are
+knowledgeable in programming, and some are not: the former will be
+using \abslib{}, while the latter may use \absapplis{} and \absfront{}.
+%%
+In fact, a major success would be to see our tools promoted to the
+status of standard ones, thanks in particular to the dissemination via
+VMD and pymol, which is plausible given the
+assessment of our research reported in section \ref{sec:sc-context}.
+
+The third goal is to have some of our tools used in other
+communities, whenever relevant. This is in fact already the case
+for \vorlume{} in Computer Graphics, computational geometry, and
+material sciences. We look forward to more such examples.
+
+\subsection{Technological transfer}
+%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
+
+In addition to the scientific impact, we believe that the 
+high modularity of \abscore{} will enable tackling specific biological
+or biophysical problems, which we illustrate with two examples.
+
+The first one is related to immunology, where a key problem consists
+of understanding the stability of complexes involving specific
+proteins known as immunoblobulins (IG). Clearly, the investigation of
+such complexes using our tools would require storing specific pieces
+of information for the regions of the IG involved in the contact with
+the antigen---these regions are called Complementarity Determining
+Regions. The high level of parameterization provided by \abscore{}
+will easily allow such annotations, and will therefore allow us to
+tackle new challenges by focusing on the incremental information involved.
+
+The second example is related to so-called coarse grain models. Such a
+model typically consist of representing an amino-acid or a protein
+domain with a few balls, instead of using one ball per atom. While
+atomic models are pretty much standardized, coarse grain models are
+not, and are problem specific. Using \abscore{}, it will be
+possible to tailor a given application, at the mere cost of
+instantiating specific C++ template classes, with problem specific
+traits classes.
+
+
+\subsection{Diffusion beyond the ADT}
+%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
+
+
+
+The following comments are in order:
+%%
+\begin{itemize}
+\item 
+The libraries \abscore{} and \abslib{} are meant to become research
+instruments for \abs{}. Thus, a minimum maintenance will be operated
+by the \abs{} group members, in any case.
+
+\item
+Following the goals discussed in section \ref{sec:goals}, we shall
+externally disseminate \abslib{},  \absapplis{}, and \absfront{}.
+%%
+We do not wish to disseminate \abscore{} in the
+first place, to preserve the possibility of  a commercial
+exploitation.
+
+\item For commercial exploitation, several options can be
+  envisioned:
+  \begin{itemize}
+  \item Startup creation, possibly with other scientists from INRIA
+    developing novel tools for molecular modeling. These include Dave
+    Ritchie in Nancy, and Stephane Redon in Rhone-Alpes.
+
+\item Transfer of the code to a software editor for molecular
+  modeling. Two companies that could be approached are Accelrys, see
+  \url{http://accelrys.com/}, and Schrodinger, see
+  \url{http://www.schrodinger.com/}.
+
+\item Finally, another option would be to team up with the Geometry
+  Factory, \url{http://www.geometryfactory.com/}, whose business is
+  based on CGAL. In particular, Sebastien Loriot,  former PhD student of the
+  PI, is with the GF.
+  \end{itemize}
+
+
+\item If no technologial transfer takes place, the question of
+  disseminating \abscore{} will be raised. That is, \abssuite{} would
+  become an open source project.
+\end{itemize}
+
+
+
+%********************
+\newpage
+\section{Mise en \oe uvre prévisionnelle de l'ADT}
+\label{sec:main}
+%********************
+
+
+\begin{figure}
+\centerline{ 
+\includegraphics[height=7cm]{FIG/timeline}}
+\caption{Timeline of the ADT: see section \ref{sec:planning} for the details.} 
+\label{fig:timeline} 
+\end{figure} 
+
+
+
+%====================
+\subsection{Identification des r\^oles et organisation}
+\label{sec:personnel-roles}
+%====================
+
+\paragraph{Overview.}
+The first year will consist of refactoring the applications listed on
+Fig. \ref{fig:adt-overview}.  These applications will be processed
+sequentially, the processing of a given application being a four-stage process:
+%%
+\begin{itemize}
+\item Step 1: populating \abscore{} by extracting the template classes of interest.
+
+\item Step 2: populating \abslib{} by writing traits classes dedicated to
+  specific systems, typically an atomic or coarse-grain representation.
+
+\item Step 3: populating \absapplis{} by regenerating the application,
+  using classes of \abslib{}.
+
+\item Step 4: running tests on the application, to check correctness
+  and portability.
+\end{itemize}
+%%
+Note that this is a safe way to proceed, as processing the application
+$n+1$ will require reusing the classes of \abscore{} written up to
+stage $n$, thus checking the consistency of the whole libraries
+\abscore{}  and \abslib{}.
+
+\paragraph{Personnel, roles,  and organization.}  We foresee the following
+actors:
+%%
+\begin{itemize}
+\item {\em The PI, F. Cazals: design and valorization manager.}  The PI has
+  been involved in the design and the implementation of all the
+  applications, and will be supervising the whole process.
+
+\item {\em The engineer to be recruited: technical manager.} He/she must
+  be an expert in geometric and topological modeling, with also
+  advanced skills in C++ programming, and a good knoweledge of
+  biophysics\footnote{In fact, a former PhD student of F. Cazals, who
+    just defended, is interested in applying.}.
+%%
+He/she will be in charge
+of the core of the design, development, and testing.
+%%
+
+
+\item {\em S. Loriot and N. Malod-Dognin: the advisors.} Sebastien, former PhD student and
+  post-doc from the PI, has played a key role in the implementation of
+  \esbtl{}, \intervor{}, and \vorlume{}.  He will be consulted for the
+  refactoring of these applications, and also for general advice.
+%%
+The same holds for Noel Malod-Dognin, who has been a key developer for
+\vorpatch{} and \compatch{}.
+
+
+\item {\em The ABS project team: the reviewers.} We shall implement an
+  internal review process. Upon drafting a class to be integrated into
+  \abscore{} and \abslib{}, the corresponding specifications will be
+  reviewed by two persons: the PI and a member of ABS.
+
+\item {\em The SED from Sophia-Antipolis: advisors for system issues.} We shall seek support to setup
+  the tools needed, in particular the dashboard, and the virtual
+  machines to check the portability.
+
+\item The {\em service juridique of the CRISAM: advisors for licensing
+  issues.}
+
+\item The {\em CPPI} for the valorization issues.
+\end{itemize}
+
+
+
+%====================
+\subsection{Planification pr\'evisionnelle}
+\label{sec:planning}
+%====================
+
+The overall timeline is presented on Fig. \ref{fig:timeline}.
+
+\subsubsection{First Year}
+%%iii--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--
+
+\paragraph{Preparation of the tools.} First, the working environment
+will be organized: the git repository, the dashboard to monitor the
+tests and the compilations, and the virtual machines to run the
+compilations.
+
+We wish to support the following operating systems: RedHat / Fedora; 
+Debian / Ubuntu; MacOS.
+
+\paragraph{Refactoring of the applications.}
+The eight applications to be refactored are listed on
+Fig. \ref{fig:adt-overview}, with the man-months in parenthesis.  We
+plan a backup of one month. The schedule seems tight, but manageable
+since the initial design has been done in advanced C++ terms.
+%%
+In the following, we briefly overview the main classes to be
+abstracted into \abscore{} and instantiated within \abslib{}:
+%%
+\begin{enumerate}
+\item \stask{1, 1MM} \intervor{}, \url{http://cgal.inria.fr/abs/Intervor/}.
+Intervor is a software implementing our Voronoi based model of protein
+interfaces \cite{fc:mmmii-10}. 
+%%
+The refactoring will consist of extracting two template classes
+(i) identifying the atoms defining a Voronoi interface, and (ii)
+representing a Voronoi interface.
+
+\item \stask{2, 1MM} \vorlume{}, \url{http://cgal.inria.fr/abs/Intervor/}. \vorlume{}
+  is our software computing a certified estimate of the surface area
+  and volume of a union of balls \cite{fc:ckl-cvub-11}.
+%%
+The refactoring will consist of extracting template classes (i)
+representing the boundary of a union of balls (coded as a half-edge
+data structure with holes), and (ii) performing a certified surface area and
+volume calculations.
+
+\item \stask{3, 1MM} and \stask{4, 1MM} \vorpatch{} and \compatch{}
+  \url{http://cgal.inria.fr/abs/vorpatch-compatch/} \vorpatch{} is a
+  software providing a topological encoding of a protein binding
+  patch---the collection of atoms interacting with a partner molecule,
+  see \cite{mdbc-bp-2011}.  \compatch{} provides dynamic programming
+  based algorithms to compare such patches
+  \cite{fc:bp-matching-prib:11}.
+%%
+The refactoring will consist of extracting template classes 
+%%
+(i) computing the shelling order of a cell complex in general and a
+half-edge data structure in particular
+%%
+(ii) providing representations for binding patches based on the
+shelling order
+%%
+(iii) comparing binding patches using dynamic programming---the type
+of comparison (geometric versus topological) being abstracted within the
+traits class.
+
+
+\item \voratom{} \url{http://cgal.inria.fr/abs/voratom/} \voratom{} is
+  the software suite meant to handle molecular models plagued with
+  uncertainties, within our toleranced model framework
+  \cite{fc:cd-tolm-cw-10,compbio-book-cdr-chapter-12}. It actually
+  consists of:
+
+\begin{enumerate}
+\item \stask{5, 2MM} \dmapseg{} A program to perform the segmentation of the
+  molecular density map of a complex into regions---one per molecule
+  of the complex. The program \dmapseg{} needs to be redesigned to
+  accommodate any algorithm performing a segmentation of the map
+  compliant with specific constraints (stoichiometry and volume of the
+  proteins).
+
+\item \stask{6, 2MM} \tomdes{} A TOleranced Model (TOM) is a molecular representation
+  inherently representing uncertainties of a molecular complex. \\ The
+  program \tomdes{} computes such a model from a density map, but only
+  accommodates weighted points associated with a compoundly weighted
+  Voronoi diagram. We therefore wish to redesign \tomdes{}, in order
+  to be able to accommodate more diverse weighted points (e.g. those
+  associated with a Moebius diagram).
+
+\item \stask{7, 2MM} \hdengine{} A TOM is inherently coupled to a growth process
+  tantamount to a Voronoi diagram: one grows the molecules of the
+  complex, and in doing so, records collisions between growing
+  proteins, yielding a so-called {\em protein contact history}. We
+  shall abstract a class performing the computation of the collisions,
+  and another one encoding the protein contact history as a directed
+  acyclic graph (Hasse diagram).
+
+\item \stask{8, 1MM} \graphmat{} This application compares molecular graphs in terms 
+of Maximum Common Induced/Edge Sub-graphs. We shall abstract the graph
+algorithms, and write the traits classes providing the graph
+representations required by these algorithms 
+from TOleranced Models.
+\end{enumerate}
+
+
+
+\end{enumerate}
+
+
+\subsubsection{Second Year}
+
+The second year will be articulated in two periods.
+
+
+\paragraph{\stask{10, 3MM} Development of plugins and web frontends.} 
+As mentioned in section \ref{sec:goals}, the plugins for VMD and pymol
+only requires easy developments in Tcl/Tk and python.
+
+\paragraph{\stask{10, 3MM} Sequential releases.} The applications and
+the frontends will be released sequentially, as binaries as well as
+packages for package managers (rpm for RedHat/Fedora, dmg for MacOs,
+deb for Debian/Ubuntu).
+%%
+For each application, a web
+site will present the following pieces of information:
+%%
+\begin{itemize}
+\item specification of the input - output;
+\item presentation of the methodology embedded in the application;
+\item example benefits obtained in using the concepts and algorithms
+  provided.
+\end{itemize}
+At the end of these 3 months, the applications of \absapplis{} will
+have been made public, as well as the plugins from \absfront{}.
+\medskip
+
+The library \abslib{} will be released by then. This release will
+consist of:
+\begin{itemize}
+\item  The .h and .a files;
+
+\item The detailed documentation, generated by doxygen.
+
+\item Example C++ programs using   the classes of the library.
+\end{itemize}
+
+\paragraph{\stask{11, 4MM} Monitoring and improvements.} 
+After the release, \abssuite{} will be monitored, and feedback from
+users will be sought.
+
+We shall also improve two algorithms. More precisely, the algorithm
+currently computing the protein contact history in \hdengine{} is
+naive, and will be replaced by an incremental algorithm with improved
+complexity.
+%%
+In the same vein, our algorithm to perform the segmentation of density
+maps, which is a naive greedy algorithm, will be replaced by a more
+advanced strategy based on geometric versions of max-k-cover
+\cite{fc:csdce-10}.
+
+\paragraph{\stask{12, 2MM} Slack.} This period is incorporated into the
+planning in case some tasks would be delayed.
+
+In case the ADT would be ahead of schedule, one more application will
+be refactored.
+
+\begin{enumerate}
+\item 
+\hdmorse{} This application perform the analysis of a so-called
+  energy landscape (prosaically, a {\em mountain} defined over a
+  high-dimensional domain), in terms of critical points and
+  (un-)stable manifolds (prosaically, {\em basins} or {\em watersheds}
+  of the mountain). We shall abstract classes
+%%
+(i) accommodating Euclidean and
+non-Euclidean terrains (the latter representing molecular
+conformations), 
+%%
+(ii) a class computing a nearest-neighbor graph for a sampled
+terrain, taking as traits class an (approximate) nearest neighbor algorithm.
+\end{enumerate}
+
+
+\subsection{Software Deposit}
+
+We envision two deposits of \abssuite{}: upon performing the first
+complete release (after 18 months), and at the end of the ADT.
+
+
+%********************
+\newpage
+\section{Ressources \hspace{10ex} \tcb{\small(1/2 page minimum, 1,5 page maximum)}}
+%********************
+
+
+
+%====================
+\subsection{Ressources humaines}
+%====================
+
+
+
+The actors mentioned in section \ref{sec:personnel-roles} will be
+involved as follows:
+
+\begin{itemize}
+\item 
+{\em The PI, F. Cazals: design and valorization manager}: 15\%.
+
+\item
+{\em The engineer to be recruited: technical manager}: 100\%.  As
+mentioned in section \ref{sec:personnel-roles} the profile sought is
+that of a C++ expert, with good knowledge in biophysics and/or life
+sciences. An ideal candidate, who is interested in applying, is Tom
+Dreyfus, a former PhD student from the PI---Tom defended in December
+2011.
+
+\item
+{\em The ABS project team: the reviewers}: the group currently
+involves three PhD students and one postdoc. Each will be asked to
+review the C++ classes stemming from the refactoring of two
+applications.
+\end{itemize}
+
+%====================
+\subsection{Aspects budg\'etaires}
+%====================
+
+
+The justification of the budget is as follows:
+\begin{itemize}
+\item For the second year, we plan two trips to conferences abroad, to
+  advertise \abssuite{}.
+
+\item For the first year, we shall acquire a computer, which will be
+  used to perform the development and the tests. At the end of the
+  ADT, this computer will be used to distribute \abssuite{}, and to
+  provide online services for selected applications. That is, this
+  computer will replace the old machine {\em cgal}, which we are
+  currently using to distribute 
+  \begin{itemize}
+  \item  \intervor{}:               \url{http://cgal.inria.fr/abs/Intervor/}
+  \item \vorlume{}:                 \url{http://cgal.inria.fr/abs/Vorlume/}
+  \item \vorpatch{} and compatch{}: \url{http://cgal.inria.fr/abs/vorpatch-compatch/}
+  \item \voratom{}:                 \url{http://cgal.inria.fr/abs/voratom/}
+  \end{itemize}
+\end{itemize}
+
+
+\begin{center}
+\begin{tabular}{|l|r|r|r|r|}
+\cline{2-5}
+\multicolumn{1}{c|}{\begin{tabular}{c}Ressources\\demand\'ees\\(en k\euro)\end{tabular}}
+& \multicolumn{1}{c|}{\begin{tabular}{c}2012\\(3 mois)\\versement 1\\en sept.-oct.\end{tabular}}
+& \multicolumn{1}{c|}{\begin{tabular}{c}2013\\(12 mois)\\versement 2 et 3 en\\jan.-f\'ev.\ et mai-juin\end{tabular}}
+& \multicolumn{1}{c|}{\begin{tabular}{c}2014\\(9 mois)\\versement 4\\en jan.-f\'ev.\end{tabular}}
+& \multicolumn{1}{c|}{Total}
+\\\hline
+Missions & 0 & 0 & 3 & 3
+\\\hline
+Animation & 0 & 0 & 0 & 0
+\\\hline
+Mat\'eriel scientifique & 5 & 0 & 0 & 5
+\\\hline
+Prestations externes & 0 & 0 & 0 & 0
+\\\hline
+Autre (pr\'eciser) & 0 & 0 & 0 & 0
+\\\hline\hline
+TOTAL & 5 & 0 & 3 & 8
+\\\hline
+\end{tabular}
+\end{center}
+%
+
+\begin{center}
+\begin{tabular}{|l|r|r|r|r|}
+\cline{2-5}
+\multicolumn{1}{c|}{\begin{tabular}{c}Ressources\\disponibles\\(en k\euro)\end{tabular}}
+& \multicolumn{1}{c|}{2012}
+& \multicolumn{1}{c|}{2013}
+& \multicolumn{1}{c|}{2014}
+& \multicolumn{1}{c|}{Total}
+\\\hline
+Missions & 0 & 0 & 0 & 0
+\\\hline
+Animation & 0 & 0 & 0 & 0
+\\\hline
+Mat\'eriel scientifique & 0 & 0 & 0 & 0
+\\\hline
+Stagiaires & 0 & 0 & 0 & 0
+\\\hline
+Prestations externes & 0 & 0 & 0 & 0
+\\\hline
+Autre (pr\'eciser) & 0 & 0 & 0 & 0
+\\\hline\hline
+TOTAL & 0 & 0 & 0 & 0
+\\\hline
+\end{tabular}
+\end{center}
+%
+
+%********************
+\section{Suivi et \'evaluation \hspace{1ex} \tcb{\small(1/2 page minimum, 1 page maximum)}}
+%********************
+
+
+The success of the \abssuite{} will be assessed as follows:
+\begin{itemize}
+\item Number of downloads of \abslib{}, of executables of
+  \absapplis{}, and of the plugins of \absfront{}.
+
+
+\item Traffic generated on the mailing lists of VMD and pymol about
+  these applications.
+
+\item Number of calculations launched from the web site.
+\end{itemize}
+\medskip
+
+The following experts  could be involved to evaluate the outcome of
+this ADT:
+%%
+\begin{itemize}
+\item P. Schultz, CNRS / IGBMC, Strasbourg; email: pat@igbmc.fr
+\item O. Lichtarge, Baylor college of medecine, Texas Univ.; email:  lichtarg@bcm.tmc.edu
+\item M. Zacharias, Prof, Univ of Munchen; email: zacharias@tum.de
+\end{itemize}
+
+
+%********************
+\section*{Annexe A\,: Description des partenaires}
+%********************
+
+The research carried out within \abs{} are of methodological nature,
+and in every single direction, publications are co-authored with
+experts of molecular systems. The following partners currently play a
+key role, and will be involved for testing \abssuite{}:
+
+\begin{itemize}
+\item (I) Modeling static atomic resolution protein complexes. A
+  regular collaborator for these topics is J. Janin, professor in Orsay,
+  and chair of the community-wide docking experiment CAPRI, see
+  \url{http://www.ebi.ac.uk/msd-srv/capri/}.
+
+\item (II) Modeling static large protein assemblies. Topics in this
+  realm are investigated in collaboration with V. Doye, from the
+  Institut Jacques Monod (CNRS/Paris), see
+  \url{http://www.ijm.fr/ijm/recherche/equipes/pores-nucleaires/}.
+
+
+
+\item (III) Modeling the flexibility of proteins. Flexibility models
+  are developed in collaboration with C. Robert, from Institut de
+  Biologie Physico-Chimique, CNRS, in Paris; see
+  \url{http://www-lbt.ibpc.fr/LBT/index.php?&hl=fr}.
+\end{itemize}
+
+
+
+%********************
+\section*{Annexe B\,: Description des logiciels}
+%********************
+
+
+The limitations of the software currently available
+(Fig. \ref{fig:adt-overview}) have been discussed in section 
+\ref{sec:limitations}. Because these software are not fully mature, 
+they have never been deposit in the BIL.
+
+\begin{comment}
+\tcg{%
+%
+Dans le cas d'une ADT concernant principalement un ou des logiciels, des
+descriptions seront renseign\'ees dans la base d'information des
+logiciels (BIL)\,:
+\begin{center}
+\href{https://bil.inria.fr/adt/Bil\_adt.html\#Accueil}{https://bil.inria.fr/adt/Bil\_adt.html\#Accueil}
+\end{center}
+%
+\vspace{1ex}
+%
+{\bf Nom du logiciel}
+%
+\\[0.5ex]
+%
+Les informations \`a renseigner incluent (si disponible et en relation
+avec le logiciel)\,:
+%
+\begin{list}{{\small$\bullet$}}{\topsep=0.0ex\parsep=0.0ex\itemsep=0.0ex
+ \settowidth{\labelwidth}{{\small$\bullet$}}
+ \setlength{\labelsep}{0.5em}%
+ \setlength{\leftmargin}{\labelwidth}%
+ \addtolength{\leftmargin}{\labelsep}%
+ \addtolength{\leftmargin}{1ex}%
+}
+\item
+les contacts et l'URL du site Web du logiciel si disponible,
+\item
+les domaines th\'ematiques et la classification Inria,
+\item
+la pr\'esentation r\'esum\'ee et les apports du logiciel,
+\item
+le statut juridique (d\'ep\^ot APP) et les licences utilis\'ees,
+\item
+la description de l'environnement d'interaction, les OS et intergiciels utilis\'es,
+les biblioth\`eques ou environnements requis, les langages de programmation
+utilis\'es,
+\item
+les documents disponibles tels que des publications, des documents de
+d\'eveloppement, de l'information sur la documentation du code.
+\end{list}
+%
+}
+
+\end{comment}
+
+
+%-----------------------------------------------------------------------
+
+% {\small
+% %\addtocontents{toc}{\protect\vspace{\tocvspace}}
+% \renewcommand{\refname}{Bibliographie}
+% \addcontentsline{toc}{section}{\refname}
+% \bibliography{dossier}
+% \bibliographystyle{plain_f}
+% }
+% 
+% {\small
+% \printindex
+% }
+
+
+\section{References}
+
+\begin{btSect}[plain]{\wmybib/abs}
+%%fc_books,\wmybib/fc_pub_journals.bib,\wmybib/fc_pub_confs.bib,\wmybib/fc_sub.bib}
+\subsection{Publications: \abs{}}
+\btPrintCited
+\end{btSect}
+
+\begin{btSect}[plain]{\wmybib/biogeom,\wmybib/mcs}
+\subsection{Publications: general}
+\btPrintCited
+\end{btSect}
+
+
+\newpage
+\input{adt-supplemental.tex}
+
+
+
+
+\end{document}

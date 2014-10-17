@@ -1,12 +1,22 @@
-#ifndef _UNION_OF_BALLS_SURFACE_VOLUME_3_MODULE_HPP_
-#define _UNION_OF_BALLS_SURFACE_VOLUME_3_MODULE_HPP_
+#ifndef _SBL_MODULES_UNION_OF_BALLS_SURFACE_VOLUME_3_MODULE_HPP_
+#define _SBL_MODULES_UNION_OF_BALLS_SURFACE_VOLUME_3_MODULE_HPP_
 
 /**
    \file Union_of_balls_surface_volume_3_module.hpp
 
-   \brief Application's module for building the alpha-complex of a molecular model
+   \brief Module computing the surface area and the volume of the union of an input set of 3D balls.
 
-   \author Tom Dreyfus
+   \author Fredereic Cazals and Tom Dreyfus
+
+   \details 
+
+   <b>Namespace</b>: Modules\n
+
+   <b>Dependency level</b>: 0\n
+
+   <b>Dependency list</b>: None\n
+ 
+   <b>External Dependency list</b> :
  */
 
 #ifndef _BOOST_SERIALIZATION_NVP_HPP_
@@ -47,58 +57,88 @@ namespace SBL
   {
 
     //List of classes
-    template <class ModuleInput, class ModuleTraits, class OutputArchive> 
+    template <class ModuleTraits, class OutputArchive> 
     class T_Union_of_balls_surface_volume_3_module;
 
     /**
-       \addPackageComponent{Union_of_balls_surface_volume_3, T_Union_of_balls_surface_volume_3_module,
-       Application's module for building the alpha-complex of a molecular model.,
+       \addModule{Union_of_balls_surface_volume_3, T_Union_of_balls_surface_volume_3_module,
+       Module computing the surface area and the volume of the union of an input set of 3D balls.,
+       
+       \details
 
+       It computes the volumes and surface areas from the boundary
+       data structure
+       SBL::GT::T_Union_of_balls_boundary_3_data_structure\, itself
+       constructed from the \eql{\alpha}-complex of an input set of 3D
+       balls..
 
-       Computes the volumes and surface areas from an \eql{\alpha}-complex.
-
-       As mentioned in section \ref sec-vorlume-using-output,
-       two computations are required for determining the volume of a
+       Remind that the restriction \eql{R} of a ball to its Voronoi
+       region is the intersection of this ball to its Voronoi region.
+ 
+       Two computations are required for determining the volume of a
        restriction \eql{R}:
 
        \li computing the volume of a pyramid whose base is a spherical
-       cap, and whose apex is the center of the ball of \eql{R},
+       cap\, and whose apex is the center of the ball of \eql{R}\,
        
        \li computing the volume of a pyramid whose base is the
-       restriction of a Voronoi face bounding \eql{R}, and whose apex is the
+       restriction of a Voronoi face bounding \eql{R}\, and whose apex is the
        center of the ball of \eql{R}.
 
        Adding up the volumes of all pyramids partitioning \eql{R}
        yields the volume of \eql{R}. Note that the computation of the
        volume of pyramids whose base is a spherical cap requires
-       computing the surface area of this cap. In particular, the sum
+       computing the surface area of this cap. In particular\, the sum
        of all surface areas from a restriction defines the surface area
        of this restriction.
        
        The package \refPackage{Union_of_balls_surface_volume_3}
        provides the class
-       SBL::GT::T_Union_of_balls_volume_3<\TParam{AlphaComplex3},
-       \TParam{SphericalKernel3}, \TParam{UnionOfBallsBoundary3}>
+       SBL::GT::T_Union_of_balls_volume_3<\TParam{AlphaComplex3}\,
+       \TParam{SphericalKernel3}\, \TParam{UnionOfBallsBoundary3}>
        computing the volume of all the restrictions of an input set of
        balls. The first parameter is a model of the
        \eql{\alpha}-complex of the input balls. Note that the number
        type used for representing the input data is derived from
-       \TParam{AlphaComplex3}. The second parameter is a kernel used to
-       define objects and constructions related the computation over a
-       sphere. It defines also the number type used for representing
-       the intersection points between the spheres. The last template
-       parameter is a representation of the boundary of the union of
-       balls, as defined in T_Space_filling_model_surface_volume_manager::step_3_build_boundary.
+       \TParam{AlphaComplex3}. The second parameter is a kernel used
+       to define objects and constructions related the computation
+       over a sphere. It defines also the number type used for
+       representing the intersection points between the spheres. The
+       last template parameter is a representation of the boundary of
+       the union of balls.
+
+       The input can be either:
+
+       \li the boundary of the union of 3D balls and can be set using
+       the method
+       SBL::Modules::T_Union_of_balls_surface_volume_3_module::get_boundary\,
+       that returns a reference to a pointer over the input boundary.
+
+       \li the \eql{\alpha}-complex of 3D balls and can be set using
+       the method
+       SBL::Modules::T_Union_of_balls_surface_volume_3_module::get_alpha_complex\,
+       that returns a reference to a pointer over the input \eql{\alpha}-complex.
+
+       The output is a structure having two public attributes:
+
+       \li exact : it is a pointer over a "as most as possible" exact
+       calculation of the surfaces' areas and volumes.
        
-       \tparam ModuleTraits Traits class for the module (see \refUserManual{Union_of_balls_surface_volume_3} user's manual).
+       \li inexact: it is a pointer over a more approximated\, but
+       faster calculation of the surfaces' areas and volumes.
+
+       Only one of these two computations is done when running the
+       module\, the other attribute being set to the NULL pointer. This
+       structure is accessible with the method SBL::Modules::T_Union_of_balls_surface_volume_3_module::get_surface_volume
+
+       \tparam ModuleTraits Traits class defining the type
+       SBL::Modules::T_Union_of_balls_surface_volume_3_module::Alpha_complex.
        
-       \tparam ModuleInput should define get_alpha_complex and get_boundary
+       \tparam OutputArchive <a href="http://www.boost.org/doc/libs/1_39_0/libs/serialization/doc/archives.html">Archive</a> concept from the <a href="http://www.boost.org">Boost</a> library\, allowing to switch between a full serialization of the output data with for example the class <a href="http://www.boost.org/doc/libs/1_39_0/boost/archive/xml_oarchive.hpp"> boost::archive::xml_oarchive</a>\, or a hierarchical serialization with the class SBL::IO::T_Hierarchical_serialization_xml_oarchive. 
 
        }
     */
-    template <class ModuleInput, class ModuleTraits, 
-	      class OutputArchive = SBL::IO::T_Hierarchical_serialization_xml_oarchive<typename ModuleTraits::Alpha_complex::Vertex_handle> 
-	      >
+    template <class ModuleTraits, class OutputArchive = boost::archive::xml_oarchive> 
     class T_Union_of_balls_surface_volume_3_module : public SBL::Modules::Module_base
     {
       
@@ -106,42 +146,50 @@ namespace SBL
 
     public:
 
-      typedef T_Union_of_balls_surface_volume_3_module<ModuleInput, ModuleTraits, 
-						       OutputArchive>                          Self;
+      typedef T_Union_of_balls_surface_volume_3_module<ModuleTraits, OutputArchive>            Self;
 
       typedef SBL::Modules::Module_base                                                        Base;
 
-      //! @}
       //! \name Traits Requirements
       //! @{
 
     public:
 
-      //! Representation of the boundary of the union of 3D balls.
+      //! \copydoc SBL::GT::T_Union_of_balls_boundary_3_data_structure::Weighted_alpha_complex_3
       typedef typename ModuleTraits::
       Alpha_complex                                                             Alpha_complex;
 
-      //! \name Types
+      //! @}
+      //! \name Other Types
       //! @{
 
     public:
 
+      //! Geometric kernel for computations over a 3D sphere with exact constructions and predicates.
       typedef CGAL::Exact_spherical_kernel_3                                    Spherical_kernel_3_exact;
 
+      //! 3D geometric kernel with interval arithmetics.
       typedef CGAL::Simple_cartesian<CGAL::Interval_nt<false> >                 Geometric_kernel_interval;
 
+      //! Kernel for algebraic computations over a 3D sphere with interval arithmetics.
       typedef CGAL::Algebraic_kernel_for_spheres_2_3
       <typename Geometric_kernel_interval::FT>                                  Algebraic_kernel_interval;
 
+      //! Geometric kernel for computations over a 3D sphere with interval arithmetics.
       typedef CGAL::Spherical_kernel_3<Geometric_kernel_interval, 
 				       Algebraic_kernel_interval>               Spherical_kernel_3_interval;
 
+      //! \brief Computation of volume and surface area of the union of 3D balls as most exact as possible.
+      //! \copydetails SBL::GT::T_Union_of_balls_volume_3
       typedef SBL::GT::T_Union_of_balls_volume_3
       <Alpha_complex, Spherical_kernel_3_exact>                                 Union_of_balls_surface_volume_3_SK_exact;
 
+      //! \brief Computation of volume and surface area of the union of 3D balls using interval arithmetics.
+      //! \copydetails SBL::GT::T_Union_of_balls_volume_3
       typedef SBL::GT::T_Union_of_balls_volume_3
       <Alpha_complex, Spherical_kernel_3_interval>                              Union_of_balls_surface_volume_3_SK_interval;
 
+      //! \copydoc SBL::GT::T_Union_of_balls_boundary_3_data_structure
       typedef typename Union_of_balls_surface_volume_3_SK_exact::
       Union_of_balls_boundary_3                                                 Union_of_balls_boundary_3;
 
@@ -149,15 +197,23 @@ namespace SBL
 
     private:
 
+      //! \brief Serialization of output of restrictions' volume and surface computation with exact calculations.
+      //! \copydetails SBL::IO::T_Union_of_balls_surface_volume_3_restriction_oserialization
       typedef SBL::IO::T_Union_of_balls_surface_volume_3_restriction_oserialization
       <Union_of_balls_surface_volume_3_SK_exact>                                Volume_restriction_oserialization_exact;
 
+      //! \brief Serialization of output of restrictions' volume and surface computation with interval arithmetics.
+      //! \copydetails SBL::IO::T_Union_of_balls_surface_volume_3_restriction_oserialization
       typedef SBL::IO::T_Union_of_balls_surface_volume_3_restriction_oserialization
       <Union_of_balls_surface_volume_3_SK_interval>                             Volume_restriction_oserialization_interval;
 
+      //! \brief Serialization of output of cavities' volume and surface computation with exact calculations.
+      //! \copydetails SBL::IO::T_Union_of_balls_surface_volume_3_cavity_oserialization
       typedef SBL::IO::T_Union_of_balls_surface_volume_3_cavity_oserialization
       <Union_of_balls_surface_volume_3_SK_exact>                                Volume_cavity_oserialization_exact;
 
+      //! \brief Serialization of output of cavities' volume and surface computation with interval arithmetics.
+      //! \copydetails SBL::IO::T_Union_of_balls_surface_volume_3_cavity_oserialization
       typedef SBL::IO::T_Union_of_balls_surface_volume_3_cavity_oserialization
       <Union_of_balls_surface_volume_3_SK_interval>                             Volume_cavity_oserialization_interval;
 
@@ -167,67 +223,121 @@ namespace SBL
 
     private:
 
-      bool                                         m_is_exact;
+      //! Input \eql{\alpha}-complex representing the union of the input 3D balls.
+      Alpha_complex*                               m_alpha_complex;
 
-      bool                                         m_is_interval;
+      //! Input boundary of  the union of the input 3D balls.
+      Union_of_balls_boundary_3*                   m_boundary;
 
-      unsigned                                     m_precision;
-
+      //! Output computation of surface areas and volumes.
       Union_of_balls_surface_volume_3              m_surface_volume;
 
+      //! Parameter checking that the computation is performed in the most exact way. 
+      bool                                         m_is_exact;
+
+      //! Parameter checking that the output volumes and surface areas are returned as intervals.
+      bool                                         m_is_interval;
+
+      //! Parameter for the number of digits to show for output volumes and surface areas.
+      unsigned                                     m_precision;
+    
+      //! \cond INTERNAL_PUBLIC_METHODS
+
       //! @}
-      //! \name Constructors
+      //! \name Constructors / Destructors
       //! @{
     
     public:
   
-      //! Constructs the module.
+      //! Constructs the module with default parameters, and no input / output.
       inline T_Union_of_balls_surface_volume_3_module(void);
   
-      //! Constructs the module.
+      //! Constructs the module by cloning the parameters but not the input / output.
       inline T_Union_of_balls_surface_volume_3_module(const Self& other);
 
-      //! \cond INTERNAL_PUBLIC_METHODS \brief Destructs the alpha-complex.
+      //!  Destructs the output volume and surface areas computation.
       inline ~T_Union_of_balls_surface_volume_3_module(void);
+
       //! \endcond
 
       //! @}
-      //! \name Accessors
+      //! \name Input Accessors
       //! @{
     
     public:
 
-      //! Const access to the volume computation.
+      //! Reference to a pointer over the input \eql{\alpha}-complex.
+      inline Alpha_complex*& get_alpha_complex(void);
+
+      //! Reference to a pointer over the input boundary.
+      inline Union_of_balls_boundary_3*& get_boundary(void);
+
+      //! @}
+      //! \name Output Accessors
+      //! @{
+    
+    public:
+
+      //! Const reference to the output surface area and volume computation.
       inline const Union_of_balls_surface_volume_3& get_surface_volume(void)const;
 
-      //! Access to the shelling forest.
+      //! Reference to the output surface area and volume computation.
       inline Union_of_balls_surface_volume_3& get_surface_volume(void);
 
       //! @}
-      //! \name Requirements
+      //! \name Mandatory Requirements
       //! @{
+    
+    public:
 
+      //! \copydoc SBL::Modules::Module_base::run
+      inline void run(bool verbose, std::ostream& out);
+
+      //! \copydoc SBL::Modules::Module_base::is_runnable
+      inline bool is_runnable(void)const;
+
+      //! \copydoc SBL::Modules::Module_base::statistics
+      inline void statistics(std::ostream& out);
+
+      //! \copydoc SBL::Modules::Module_base::clone
+      inline Self* clone(void)const;
+
+      //! \copydoc SBL::Modules::Module_base::get_name
+      inline std::string get_name(void)const;
+
+      //! @}
+      //! \name Optional Requirements
+      //! @{
+    
+    public:
+
+      //! \copydoc SBL::Modules::Module_base::get_options(void)const
+      inline const boost::program_options::options_description* get_options(void)const;
+
+      //! \copydoc SBL::Modules::Module_base::get_options(void)
+      inline boost::program_options::options_description*& get_options(void);
+
+      //! \copydoc SBL::Modules::Module_base::check_options
+      inline bool check_options(std::string& message)const;
+
+      //! \copydoc SBL::Modules::Module_base::get_output_prefix
+      inline std::string get_output_prefix(void)const;
+
+      //! \copydoc SBL::Modules::Module_base::report
+      inline void report(const std::string& prefix);
+
+      //! @}
+      //! \name Internal Methods
+      //! @{
+    
     private:
 
       template <class RestrictionSerialization, class CavitySerialization, class Volume>
       inline void report(Volume& volume, OutputArchive& ar);
-    
-    public:
-
-      inline std::string get_output_prefix(void)const;
-
-      //! Report high-level statistics on the built shelling forest.
-      inline void statistics(std::ostream& out);
-
-      //! Report the shelling forest in an output file.
-      inline void report(const std::string& prefix);
 
       //! \brief Run the module by building the shelling forest of the input boundary and patch.
       template <class VolumeInput>
       inline void run(VolumeInput& input);
-
-      //! \brief Run the module by building the shelling forest of the input boundary and patch.
-      inline void run(Module_input& input, bool verbose, std::ostream& out);
 
       //! @}
 
@@ -235,8 +345,20 @@ namespace SBL
   
     //Implementation
 
-    template <class ModuleInput, class ModuleTraits, class OutputArchive>
-    struct T_Union_of_balls_surface_volume_3_module<ModuleInput, ModuleTraits, OutputArchive>::
+    //! \brief Contains pointers over two functors for computing the volumes and surfaces areas with different level of exactness.
+    //! \details Only one of the pointers is used depending of the
+    //! input mode of calculation:
+    //!
+    //! \li exact: the points on the boundary of the union of the
+    //! input 3D balls are represented with exact nunmber types.
+    //!
+    //! \li inexact: these points are represented with interval
+    //! arithmetics.
+    //!
+    //! While the first mode is more precise, the second one is a lot
+    //! faster.
+    template <class ModuleTraits, class OutputArchive>
+    struct T_Union_of_balls_surface_volume_3_module<ModuleTraits, OutputArchive>::
       Union_of_balls_surface_volume_3
     {
 
@@ -262,10 +384,14 @@ namespace SBL
 
     };//end struct Union_of_balls_surface_volume_3
 
-    template <class ModuleInput, class ModuleTraits, class OutputArchive>
-    T_Union_of_balls_surface_volume_3_module<ModuleInput, ModuleTraits, OutputArchive>::
+    //! \cond INTERNAL_PUBLIC_METHODS
+
+    template <class ModuleTraits, class OutputArchive>
+    T_Union_of_balls_surface_volume_3_module<ModuleTraits, OutputArchive>::
     T_Union_of_balls_surface_volume_3_module(void)
       : Base("Surface Area and Volume"),
+	m_alpha_complex(NULL),
+	m_boundary(NULL),
 	m_is_exact(false),
 	m_is_interval(false),
 	m_precision(5)
@@ -295,43 +421,160 @@ namespace SBL
 #endif
     }
     
-    template <class ModuleInput, class ModuleTraits, class OutputArchive>
-    T_Union_of_balls_surface_volume_3_module<ModuleInput, ModuleTraits, OutputArchive>::
+    template <class ModuleTraits, class OutputArchive>
+    T_Union_of_balls_surface_volume_3_module<ModuleTraits, OutputArchive>::
     T_Union_of_balls_surface_volume_3_module(const Self& other)
       : Base(),
+	m_alpha_complex(NULL),
+	m_boundary(NULL),
 	m_is_exact(other.m_is_exact),
 	m_is_interval(other.m_is_interval),
 	m_precision(other.m_precision)
     {
     }
   
-    //! \cond INTERNAL_PUBLIC_METHODS
-    template <class ModuleInput, class ModuleTraits, class OutputArchive>
-    T_Union_of_balls_surface_volume_3_module<ModuleInput, ModuleTraits, OutputArchive>::
+    template <class ModuleTraits, class OutputArchive>
+    T_Union_of_balls_surface_volume_3_module<ModuleTraits, OutputArchive>::
     ~T_Union_of_balls_surface_volume_3_module(void)
     {
     }
+
     //! \endcond
 
-    template <class ModuleInput, class ModuleTraits, class OutputArchive>
-    const typename T_Union_of_balls_surface_volume_3_module<ModuleInput, ModuleTraits, OutputArchive>::Union_of_balls_surface_volume_3&
-    T_Union_of_balls_surface_volume_3_module<ModuleInput, ModuleTraits, OutputArchive>::
+    template <class ModuleTraits, class OutputArchive>
+    typename T_Union_of_balls_surface_volume_3_module<ModuleTraits, OutputArchive>::Alpha_complex*&
+    T_Union_of_balls_surface_volume_3_module<ModuleTraits, OutputArchive>::
+    get_alpha_complex(void)
+    {
+      return this->m_alpha_complex;
+    }
+
+    template <class ModuleTraits, class OutputArchive>
+    typename T_Union_of_balls_surface_volume_3_module<ModuleTraits, OutputArchive>::Union_of_balls_boundary_3*&
+    T_Union_of_balls_surface_volume_3_module<ModuleTraits, OutputArchive>::
+    get_boundary(void)
+    {
+      return this->m_boundary;
+    }
+
+    template <class ModuleTraits, class OutputArchive>
+    const typename T_Union_of_balls_surface_volume_3_module<ModuleTraits, OutputArchive>::Union_of_balls_surface_volume_3&
+    T_Union_of_balls_surface_volume_3_module<ModuleTraits, OutputArchive>::
     get_surface_volume(void)const
     {
       return this->m_surface_volume;
     }
 
-    template <class ModuleInput, class ModuleTraits, class OutputArchive>
-    typename T_Union_of_balls_surface_volume_3_module<ModuleInput, ModuleTraits, OutputArchive>::Union_of_balls_surface_volume_3&
-    T_Union_of_balls_surface_volume_3_module<ModuleInput, ModuleTraits, OutputArchive>::
+    template <class ModuleTraits, class OutputArchive>
+    typename T_Union_of_balls_surface_volume_3_module<ModuleTraits, OutputArchive>::Union_of_balls_surface_volume_3&
+    T_Union_of_balls_surface_volume_3_module<ModuleTraits, OutputArchive>::
     get_surface_volume(void)
     {
       return this->m_surface_volume;
     }
 
-    template <class ModuleInput, class ModuleTraits, class OutputArchive>
+    template <class ModuleTraits, class OutputArchive>
+    void
+    T_Union_of_balls_surface_volume_3_module<ModuleTraits, OutputArchive>::
+    run(bool verbose, std::ostream& out)
+    {
+      if(this->get_boundary() != NULL)
+	this->run(*this->get_boundary());
+      else
+	this->run(*this->get_alpha_complex());
+	
+    }
+
+    template <class ModuleTraits, class OutputArchive>
+    bool
+    T_Union_of_balls_surface_volume_3_module<ModuleTraits, OutputArchive>::
+    is_runnable(void)const
+    {
+      return this->m_boundary != NULL || this->m_alpha_complex != NULL;	
+    }
+
+    template <class ModuleTraits, class OutputArchive>
+    void
+    T_Union_of_balls_surface_volume_3_module<ModuleTraits, OutputArchive>::
+    statistics(std::ostream& out)
+    {
+      if(this->m_surface_volume.exact == NULL && this->m_surface_volume.inexact == NULL)
+	return;
+
+      int i = out.precision();
+      out << std::setprecision(this->m_precision);
+      if(this->m_is_interval)
+	{
+	  if(this->m_is_exact)
+	    {
+	      out << "Total volume      : " << this->m_surface_volume.exact->volume() << std::endl;
+	      out << "Total surface area: " << this->m_surface_volume.exact->area() << std::endl;
+	    }
+	  else
+	    {
+	      out << "Total volume      : " << this->m_surface_volume.inexact->volume() << std::endl;
+	      out << "Total surface area: " << this->m_surface_volume.inexact->area() << std::endl;
+	    }
+	}
+      else
+	{
+	  if(this->m_is_exact)
+	    {
+	      out << "Total volume      : " << CGAL::to_double(this->m_surface_volume.exact->volume()) << std::endl;
+	      out << "Total surface area: " << CGAL::to_double(this->m_surface_volume.exact->area())<< std::endl;
+	    }
+	  else
+	    {
+	      out << "Total volume      : " << CGAL::to_double(this->m_surface_volume.inexact->volume()) << std::endl;
+	      out << "Total surface area: " << CGAL::to_double(this->m_surface_volume.inexact->area())<< std::endl;
+	    }
+	}
+      out << std::setprecision(i);
+    }
+
+    template <class ModuleTraits, class OutputArchive>
+    T_Union_of_balls_surface_volume_3_module<ModuleTraits, OutputArchive>*
+    T_Union_of_balls_surface_volume_3_module<ModuleTraits, OutputArchive>::
+    clone(void)const
+    {
+      return new Self(*this);
+    }
+
+    template <class ModuleTraits, class OutputArchive>
     std::string
-    T_Union_of_balls_surface_volume_3_module<ModuleInput, ModuleTraits, OutputArchive>::
+    T_Union_of_balls_surface_volume_3_module<ModuleTraits, OutputArchive>::
+    get_name(void)const
+    {
+      return "SBL::Modules::T_Union_of_balls_surface_volume_3_module";
+    }
+
+    template <class ModuleTraits, class OutputArchive>
+    const boost::program_options::options_description* 
+    T_Union_of_balls_surface_volume_3_module<ModuleTraits, OutputArchive>::
+    get_options(void)const
+    {
+      return Base::get_options();
+    }
+
+    template <class ModuleTraits, class OutputArchive>
+    boost::program_options::options_description*& 
+    T_Union_of_balls_surface_volume_3_module<ModuleTraits, OutputArchive>::
+    get_options(void)
+    {
+      return Base::get_options();
+    }
+
+    template <class ModuleTraits, class OutputArchive>
+    bool
+    T_Union_of_balls_surface_volume_3_module<ModuleTraits, OutputArchive>::
+    check_options(std::string& message)const
+    {
+      return Base::check_options(message);
+    }
+
+    template <class ModuleTraits, class OutputArchive>
+    std::string
+    T_Union_of_balls_surface_volume_3_module<ModuleTraits, OutputArchive>::
     get_output_prefix(void)const
     {
       std::string prefix = "";
@@ -351,10 +594,29 @@ namespace SBL
       return prefix;
     }
 
-    template <class ModuleInput, class ModuleTraits, class OutputArchive>
+    template <class ModuleTraits, class OutputArchive>
+    void
+    T_Union_of_balls_surface_volume_3_module<ModuleTraits, OutputArchive>::
+    report(const std::string& prefix)
+    {  
+      std::string f_name = prefix + "_surface_volumes.xml";
+      std::ofstream out_xml(f_name.c_str());
+      OutputArchive* xml = new OutputArchive(out_xml);
+      if(this->m_is_exact)
+	this->template report<Volume_restriction_oserialization_exact, 
+			      Volume_cavity_oserialization_exact>(*this->m_surface_volume.exact, *xml);
+      else
+	this->template report<Volume_restriction_oserialization_interval, 
+			      Volume_cavity_oserialization_interval>(*this->m_surface_volume.inexact, *xml);
+      delete xml;
+      out_xml.close();
+
+    }
+
+    template <class ModuleTraits, class OutputArchive>
     template <class VolumeInput>
     void
-    T_Union_of_balls_surface_volume_3_module<ModuleInput, ModuleTraits, OutputArchive>::
+    T_Union_of_balls_surface_volume_3_module<ModuleTraits, OutputArchive>::
     run(VolumeInput& input)
     {
       if(this->m_surface_volume.exact != NULL)
@@ -367,60 +629,10 @@ namespace SBL
 	  this->m_surface_volume.inexact = new Union_of_balls_surface_volume_3_SK_interval(input);
     }
 
-    template <class ModuleInput, class ModuleTraits, class OutputArchive>
-    void
-    T_Union_of_balls_surface_volume_3_module<ModuleInput, ModuleTraits, OutputArchive>::
-    run(Module_input& input, bool verbose, std::ostream& out)
-    {
-      ModuleInput& input_spe = (ModuleInput&)input;
-      this->run(input_spe.get_volume_input());
-	
-    }
-
-    template <class ModuleInput, class ModuleTraits, class OutputArchive>
-    void
-    T_Union_of_balls_surface_volume_3_module<ModuleInput, ModuleTraits, OutputArchive>::
-    statistics(std::ostream& out)
-    {
-      if(this->m_surface_volume.exact == NULL && this->m_surface_volume.inexact == NULL)
-	return;
-
-      out << "Statistics on the areas and volumes..."<< std::endl;
-      int i = out.precision();
-      out << std::setprecision(this->m_precision);
-      if(this->m_is_interval)
-	{
-	  if(this->m_is_exact)
-	    {
-	      out << "-- Total volume: " << this->m_surface_volume.exact->volume() << std::endl;
-	      out << "-- Total surface area: " << this->m_surface_volume.exact->area() << std::endl;
-	    }
-	  else
-	    {
-	      out << "-- Total volume: " << this->m_surface_volume.inexact->volume() << std::endl;
-	      out << "-- Total surface area: " << this->m_surface_volume.inexact->area() << std::endl;
-	    }
-	}
-      else
-	{
-	  if(this->m_is_exact)
-	    {
-	      out << "-- Total volume: " << CGAL::to_double(this->m_surface_volume.exact->volume()) << std::endl;
-	      out << "-- Total surface area: " << CGAL::to_double(this->m_surface_volume.exact->area())<< std::endl;
-	    }
-	  else
-	    {
-	      out << "-- Total volume: " << CGAL::to_double(this->m_surface_volume.inexact->volume()) << std::endl;
-	      out << "-- Total surface area: " << CGAL::to_double(this->m_surface_volume.inexact->area())<< std::endl;
-	    }
-	}
-      out << std::setprecision(i);
-    }
-
-    template <class ModuleInput, class ModuleTraits, class OutputArchive>
+    template <class ModuleTraits, class OutputArchive>
     template <class RestrictionSerialization, class CavitySerialization, class Volume>
     void
-    T_Union_of_balls_surface_volume_3_module<ModuleInput, ModuleTraits, OutputArchive>::
+    T_Union_of_balls_surface_volume_3_module<ModuleTraits, OutputArchive>::
     report(Volume& volume, OutputArchive& ar)
     {  
 
@@ -461,7 +673,7 @@ namespace SBL
 	    it = volume.get_alpha_complex().finite_vertices_begin(); 
 	  it != volume.get_alpha_complex().finite_vertices_end(); it++)
 	restrictions.push_back(RestrictionSerialization(&volume, it, this->m_is_interval, this->m_precision));
-
+      
       ar << boost::serialization::make_nvp("restrictions", restrictions);
 
       std::list<CavitySerialization> cavities;
@@ -488,26 +700,6 @@ namespace SBL
 
     }
 
-    template <class ModuleInput, class ModuleTraits, class OutputArchive>
-    void
-    T_Union_of_balls_surface_volume_3_module<ModuleInput, ModuleTraits, OutputArchive>::
-    report(const std::string& prefix)
-    {  
-      std::string f_name = prefix + "_surface_volumes.xml";
-      std::ofstream out_xml(f_name.c_str());
-      OutputArchive* xml = new OutputArchive(out_xml);
-      if(this->m_is_exact)
-	this->template report<Volume_restriction_oserialization_exact, 
-			      Volume_cavity_oserialization_exact>(*this->m_surface_volume.exact, *xml);
-      else
-	this->template report<Volume_restriction_oserialization_interval, 
-			      Volume_cavity_oserialization_interval>(*this->m_surface_volume.inexact, *xml);
-      delete xml;
-      out_xml.close();
-
-      
-
-    }
 
   }//end namespace Modules
 

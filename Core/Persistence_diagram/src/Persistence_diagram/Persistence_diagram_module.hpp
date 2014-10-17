@@ -32,14 +32,6 @@
 #include <SBL/IO/Persistence_diagram_drawer_eps.hpp>
 #endif
 
-#ifndef _SBL_IO_DISCONNECTIVITY_FOREST_DRAWER_EPS_HPP_
-#include <SBL/IO/Disconnectivity_forest_drawer_eps.hpp>
-#endif
-
-#ifndef _SBL_IO_DISCONNECTIVITY_FOREST_EMBEDDER_HPP_
-#include <SBL/IO/Disconnectivity_forest_embedder.hpp>
-#endif
-
 #ifndef _SBL_MODULES_MODULE_BASE_HPP_
 #include <SBL/Modules/Module_base.hpp>
 #endif
@@ -87,12 +79,20 @@ namespace SBL
     public:
 
       //! Type of the weight
-      typedef typename ModuleTraits::FT              FT;
+      typedef typename ModuleTraits::FT                              FT;
 
       //! Type of the index
-      typedef typename ModuleTraits::Index_type      Index_type;
+      typedef typename ModuleTraits::Index_type                      Index_type;
 
-      typedef typename ModuleTraits::Edge            Edge;
+      typedef typename ModuleTraits::Edge                            Edge;
+
+      typedef typename ModuleTraits::Graph                           Graph;
+
+      typedef typename ModuleTraits::Simplified_graph                Simplified_graph;
+
+      typedef typename ModuleTraits::Disconnectivity_forest_embedder Disconnectivity_forest_embedder;
+
+      typedef typename ModuleTraits::Disconnectivity_forest_drawer   Disconnectivity_forest_drawer;
       
       //! @}
       //! \name Internal Types
@@ -103,9 +103,6 @@ namespace SBL
       typedef SBL::CADS::T_Disconnectivity_forest_with_persistence_traits<FT, Index_type>   Disconnectivity_forest_traits;
 
       typedef typename Disconnectivity_forest_traits::Graph                                 Disconnectivity_forest;
-
-      typedef boost::adjacency_list<boost::vecS, boost::vecS, boost::bidirectionalS, Index_type, 
-				    boost::property<boost::edge_weight_t, FT> >                  Graph;
 
       typedef typename boost::graph_traits<Graph>::vertex_descriptor                             Graph_vertex;
 
@@ -382,6 +379,8 @@ namespace SBL
     run(Module_input& input, bool verbose, std::ostream& out)
     {
 
+      Disconnectivity_forest_traits::set_persistence_threshold(this->m_persistence_threshold, this->m_forest);
+
       ModuleInput& input_spe = (ModuleInput&)input;    
       std::multimap<FT, Index_type> sorted_vertices;
       std::copy(input_spe.new_events_begin(), input_spe.new_events_end(), std::inserter(sorted_vertices, sorted_vertices.begin()));
@@ -403,9 +402,6 @@ namespace SBL
 	{
 	  this->run(sorted_vertices.begin(), sorted_vertices.end(), filtered_edges.begin(), filtered_edges.end(), this->m_forest, verbose, out);
 	}
-
-      if(this->m_persistence_threshold >= 0)
-	Disconnectivity_forest_traits::set_persistence_threshold(this->m_persistence_threshold, this->m_forest);
 
       //compute the pair of critical weights for each point, i.e when it appears, and when it is merged to , or accrecated.
       this->m_critical_weights.clear();
@@ -477,20 +473,21 @@ namespace SBL
       std::copy(persistences.begin(), persistences.end(),std::ostream_iterator<std::pair<FT, FT> >(out2, "\n"));
       out2.close();
 
-      std::ofstream out3((prefix + "_connected_components_sizes.txt").c_str());
+      std::ofstream out3((prefix + "_beta0_evolution.txt").c_str());
       std::copy(this->m_cc_sizes.begin(), this->m_cc_sizes.end(),std::ostream_iterator<unsigned>(out3, "\n"));
       out3.close();
 
       //report the disconnectivity forest
       std::ofstream out4((prefix + "_disconnectivity_forest.eps").c_str());
-      Graph G;
-      Disconnectivity_forest_traits::copy(this->m_forest, G);
+      Simplified_graph G;
+      std::vector<typename Disconnectivity_forest_traits::Vertex> vertices_map;
+      Disconnectivity_forest_traits::copy(this->m_forest, G, 0, std::back_inserter(vertices_map));
       
-      SBL::IO::T_Disconnectivity_forest_embedder<Graph> embedder(G);
-      SBL::IO::T_Disconnectivity_forest_drawer_eps<Graph, SBL::IO::T_Disconnectivity_forest_embedder<Graph> >drawer_dt(embedder, out4);
-      for(typename boost::graph_traits<Graph>::edge_iterator it = boost::edges(G).first; it != boost::edges(G).second; it++)
+      Disconnectivity_forest_embedder embedder(G);
+      Disconnectivity_forest_drawer drawer_dt(embedder, out4);
+      for(typename boost::graph_traits<Simplified_graph>::edge_iterator it = boost::edges(G).first; it != boost::edges(G).second; it++)
 	drawer_dt(boost::source(*it, G), boost::target(*it, G), G);
-     
+
       out4.close();
       
       std::ofstream out5((prefix + "_connected_components.txt").c_str());

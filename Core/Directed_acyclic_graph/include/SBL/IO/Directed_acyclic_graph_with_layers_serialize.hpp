@@ -3,22 +3,18 @@
 
 /**
    \file Directed_acyclic_graph_with_layers_serialize.hpp
-   \brief Serialization of the eponym data structure.
-   \author Tom Dreyfus
+   \brief Serialization of the directed acyclic graph with layers.
+   \author Frederic Cazals and Tom Dreyfus
    \details
-   <b>Namespace</b>: SBL::IO\n
+   <b>Namespace</b>: boost/serialization\n
 
-   <b>Dependency level</b>: 1\n
+   <b>Dependency level</b>: 2\n
  
    <b>Dependency list</b> : \n
 
-   \li Directed_acyclic_graph_with_layers
+   \li SBL/CADS/Directed_acyclic_graph_with_layers.hpp
 
-   <b>External Dependency list</b> : 
-
-   \li boost/serialization
-   
-
+   \li SBL/CADS/Directed_acyclic_graph_serialize.hpp
 */
 
 #ifndef _SBL_CADS_DIRECTED_ACYCLIC_GRAPH_WITH_LAYERS_HPP_
@@ -36,58 +32,25 @@ namespace boost
   {
 
     template <class Archive, class VertexProperty, class EdgeProperty>
-    void save(Archive& ar, const SBL::CADS::T_Directed_acyclic_graph_with_layers<VertexProperty, EdgeProperty>& dag, const unsigned int version)
+    void serialize(Archive& ar, SBL::CADS::T_Directed_acyclic_graph_with_layers<VertexProperty, EdgeProperty>& G, const unsigned BOOST_PFTO int version)
     {
-      typename SBL::CADS::T_Directed_acyclic_graph_with_layers<VertexProperty, EdgeProperty>::Orientation_type orientation = dag.get_orientation();
-      ar << boost::serialization::make_nvp("orientation", orientation);
-      ar << boost::serialization::make_nvp("graph", dag.get_graph());
-      for(typename SBL::CADS::T_Directed_acyclic_graph_with_layers<VertexProperty, EdgeProperty>::Vertices_iterator 
-      	    it = dag.vertices_begin(); it != dag.vertices_end(); it++)
+      boost::serialization::serialize(ar, 
+				      boost::serialization::base_object<typename SBL::CADS::T_Directed_acyclic_graph_with_layers<VertexProperty, EdgeProperty>::Base>(G),
+				      version);
+      for(typename boost::graph_traits<typename SBL::CADS::T_Directed_acyclic_graph_with_layers<VertexProperty, EdgeProperty>::Graph>::vertex_iterator
+	    it = boost::vertices(G.get_graph()).first; it != boost::vertices(G.get_graph()).second; it++)
 	{
-	  unsigned height = dag.get_height(*it);
-	  ar << boost::serialization::make_nvp("height", height);
+	  unsigned h;
+	  if(G.has_height(*it))
+	    h = G.get_height(*it);
+	  ar & boost::serialization::make_nvp("height", h);
+	  if(!G.has_height(*it))
+	    G.set_height(*it, h);
 	}
     }
-	
 
-    template <class Archive, class VertexProperty, class EdgeProperty>
-    void load(Archive& ar, SBL::CADS::T_Directed_acyclic_graph_with_layers<VertexProperty, EdgeProperty>& dag, const unsigned int version)
-    {
+  }
 
-      typename SBL::CADS::T_Directed_acyclic_graph_with_layers<VertexProperty, EdgeProperty>::Orientation_type orientation;
-      typename SBL::CADS::T_Directed_acyclic_graph_with_layers<VertexProperty, EdgeProperty>::Graph graph;
-      std::map<typename SBL::CADS::T_Directed_acyclic_graph_with_layers<VertexProperty, EdgeProperty>::Vertex,
-	       typename SBL::CADS::T_Directed_acyclic_graph_with_layers<VertexProperty, EdgeProperty>::Vertex> vertex_to_vertex;
-
-      ar >> boost::serialization::make_nvp("orientation", orientation);
-      ar >> boost::serialization::make_nvp("graph", graph);
-
-
-      for(typename SBL::CADS::T_Directed_acyclic_graph_with_layers<VertexProperty, EdgeProperty>::Vertices_iterator 
-	    it = boost::vertices(graph).first; it != boost::vertices(graph).second; it++)
-	{
-	  unsigned height;
-	  ar >> boost::serialization::make_nvp("height", height);
-	  while(dag.get_number_of_layers() <= height)
-	    dag.increment_maximal_height();
-	  vertex_to_vertex.insert(std::make_pair(*it, dag.add_vertex(graph[*it], height)));
-	}
-
-      for(typename SBL::CADS::T_Directed_acyclic_graph_with_layers<VertexProperty, EdgeProperty>::Edges_iterator 
-	    it = boost::edges(graph).first; it != boost::edges(graph).second; it++)
-	dag.add_edge(vertex_to_vertex[boost::source(*it, graph)], vertex_to_vertex[boost::target(*it, graph)], graph[*it]);
-    }
-
-    template <class Archive, class VertexProperty, class EdgeProperty>
-    void serialize(Archive& ar, SBL::CADS::T_Directed_acyclic_graph_with_layers<VertexProperty, EdgeProperty>& dag, const unsigned int version)
-  
-    {
-      boost::serialization::split_free(ar, dag, version);
-    }
-  
-    
-  }//end namespace serialization
-  
-}//end namespace boost
+}
 
 #endif

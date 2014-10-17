@@ -36,11 +36,9 @@ namespace SBL
   {
 
     /**
-       \addPackageComponent{MolecularSystemLabelsTraits,
-   
-       \struct Water_label_traits
-
-       \brief Traits class defining mediators' labels for water.
+       \addPackageComponent{MolecularSystemLabelsTraits, Water_label_traits,
+       Traits class defining mediators' labels for water.,
+       Traits class defining mediators' labels for water.
        }
     */
     struct Water_label_traits
@@ -91,8 +89,9 @@ namespace SBL
       struct Primitive_label_classifier
       {
 
-	inline void set_options(boost::program_options::options_description& options)
+	inline bool set_options(boost::program_options::options_description& options)
 	{
+	  return false;
 	}
 
 	inline bool check_options(std::string& message)const

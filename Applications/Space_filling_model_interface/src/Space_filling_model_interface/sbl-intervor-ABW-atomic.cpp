@@ -4,7 +4,8 @@
 #include <SBL/Models/AB_label_traits.hpp>
 #include <SBL/Models/Water_label_traits.hpp>
 
-#include "Space_filling_model_interface_manager.hpp"
+#include "Space_filling_model_interface_traits.hpp"
+#include "Space_filling_model_interface_workflow.hpp"
 
 typedef SBL::Models::Default_atom_with_epick_traits                        Particle_traits_base;
 typedef SBL::Models::AB_label_traits                                       Partner_labels_traits;
@@ -12,18 +13,17 @@ typedef SBL::Models::Water_label_traits                                    Media
 typedef SBL::Models::Default_atom_with_epick_traits::Default_atoms_builder Particles_builder;
 
 typedef T_Space_filling_model_interface_traits<Particle_traits_base,
+					       Particles_builder,
 					       Partner_labels_traits,
-					       Mediator_labels_traits,
-					       Particles_builder>          Traits;
+					       Mediator_labels_traits>      Traits;
 
 
-typedef T_Space_filling_model_interface_manager<Traits>                    Manager;
+typedef T_Space_filling_model_interface_workflow<Traits>                    Workflow;
 
 int main(int argc, char *argv[])
 {
-  Manager manager("sbl-intervor-ABW-atomic", "");
-  manager.parse_command_line(argc, argv);
-  manager.run_application();
+  Workflow workflow("sbl-intervor-ABW-atomic", "");
+  workflow.start(argc, argv);
 
   return 0;
 }

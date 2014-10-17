@@ -9,52 +9,171 @@
 
 \tableofcontents
 
-Here, you should provide the User Manual of your package.
 
+\tored{as pict: put the inset prepared for BLN69}
+
+\section sec-disconnectivity-forest-traits-goals  Goals
+\comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+Consider a union-find process whose events are associated with a
+weight (a real number), as it is the case in Morse theory. That is,
+there are 3 types of events: creation (of cc), merge (of cc),
+accretion (one point and one cc). Because events come with a weight,
+c.c. have a birth date and a death date, and can be analyzed using
+topological persistence.
+
+This package provides the following functionalities:
+
+\li Build the <em> disconnectivity graph (DG)</em> coding the merge events
+associated with the UF process
+
+\li Simplify the previous tree using topological persistence. Recall
+that the persistence of a structure is the duration of its lifetime.
+In particular, all events are persistent with a null threshold
+\eql{\tau=0}, while increasing the threshold \eql{\tau} results in a
+simplification of the representation.  .
+
+\li Give access to the sub-level (or super-level) sets at a given
+height / weight.
+
+
+The following comments are in order:
+
+\li The DG build contains the information relative to all events. In
+particular, even if simplified with a given persistence threshold, it
+can be edited back so as to math the DG associated with a smaller
+persistence threshold.
+ 
+\li The simplification with a threshold \eql{\tau} and the selection
+of level sets with an elevation \eql{h} do not commute.
+
+\tored{Todo: if simplif done before level set selection, filter out nodes above the threshold
+in the outpu?}
+
+\anchor fig-persistence-and-selection-do-not-commute
+<center>
+<table  border="1" class="image">
+<tr><td>
+<IMG align="MIDDLE" src="../fig/persistence-and-selection-do-not-commute.jpg" height="300"/>
+</td></tr>
+<tr><td class="caption"> 
+<b> Simplification and  persistence do not commute  </b>
+(A) A DG with two local mins (nodes 1 and 2) and one saddle (node 3) 
+(B) Simplified landscape assuming that the persistence of the pair
+(2,3) is less than the threshold used for persistence.
+</td></tr>
+</table>
+</center>
+
+
+
+\section sec-disconnectivity-forest-traits-using Using disconnectivity-forest-traits
+\comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+\subsection sec-disconnectivity-forest-traits-using-prereqs Pre-requisites
+\comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+\subsection sec-disconnectivity-forest-traits-using-input Input: Specifications and File Types
+\comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+\subsection sec-disconnectivity-forest-traits-using-output Output: Specifications and File Types
+\comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+
+
+
+
+
+
+
+
+\section sec-disconnectivity-forest-traits-algos Algorithms and Methods
+\comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+\subsection sec-disconnectivity-forest-traits-overview Overview
+\comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+The algorithm maintains the following data structures:
+
+\li Forest (F): the forest of binary trees coding the merge events
+associated with UFg.
+
+\li UF global (UFg): a UF data structure to maintain the c.c., upon
+performing the union, find, merge operations.
+
+\li UF persistent basins (UFpb): a reversible UF data structures,
+whose c.c. correspond to the persistent basins which exist at a given
+height h.
+
+\li Coalescence map (CM): consider a pair (minimum m, saddle s),
+corresponding to the creation of a cc at a, and to its death at s. We
+map the pair (m,s) to the persistence of m, namely w(s)-w(m).
+
+
+The algorithm consists of three steps:
+
+\li Step one: construction of the DG.
+
+\li Step two: simplification via persistence --- if a threshold is passed.
+
+\li Step three: construction of sub-level (or super-level) sets.
+
+
+\subsection sec-disconnectivity-forest-traits-terminology Terminology
+\comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+\tored{Tom: for each notion, mention the DS it belong to, ie F or UFg or UFpb or CM}
 
 Terminology to represent a directed forest. Trees are directed, from
 the root to the leaves.
 
 \li vertex: a vertex in the disconnectivity forest
 
+\li weight : a real number used to order the vertices.  note that
+along an edge, the variation of the weight is monotonic (increases or
+decreases from parent to child, and vice versa).
+
 \li child : the target vertex of an edge outgoing from this vertex
 
 \li parent : the source vertex of an edge ingoing to this vertex
 
-\li descendant : any vertex that can be reached by recursively visiting all the children of this vertex
+\li descendant : any vertex that can be reached by recursively
+visiting all the children of this vertex
 
-\li ancestor : any vertex that can be reached by recursively visiting all the parents of this vertex
+\li ancestor : any vertex that can be reached by recursively visiting
+all the parents of this vertex
 
 \li root : a vertex with no parent
 
 \li leaf :  a vertex with no child
 
-
-
 \li connexion : a vertex with at least one child
-
-
-\li weight : a real number used to order the vertices.  note that
-along an edge, the variation of the weight is monotonic (increases or
-decreases from parent to child, and vice versa).
-
 
 
 
 \li persistence of two vertices: it is the absolute value of the difference between the date of the two vertices.
 
-\li persistence of a connexion: let l the leaf having this connexion as ancestor such that the persistence of l and this connexion is maximal: this persistence if the persistence of this connexion.
+\li persistence of a connexion: let l the leaf having this connexion
+as ancestor such that the persistence of l and this connexion is
+maximal: this persistence if the persistence of this connexion.
 
-\li persistent connexion: given a threshold, a connexion is said persistent if its persistence is larger than the threshold
+\li persistent connexion: given a threshold, a connexion is said
+persistent if its persistence is larger than the threshold
 
-\li persistent leaf: given a threshold, a leaf is said persistent if there is no connexion such that the persistence of the connexion is the persistence of the leaf with the connexion, or if the persistence of this connexion is over the threshold.
+\li persistent leaf: given a threshold, a leaf is said persistent if
+there is no connexion such that the persistence of the connexion is
+the persistence of the leaf with the connexion, or if the persistence
+of this connexion is over the threshold.
 
 
-Design:
 
-\li Step 1 : constructing the disconnectivity forest. This is done by
-updating in parallel a boost graph together with a union-find
-structure. While the boost graph gives the structure of the
+\subsection sec-disconnectivity-forest-traits-step-one Step One: construction of the DG
+\comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+\tored{todo here:mention the tags used for the 2 steps: is active, is selected?}
+
+This is done by updating in parallel a boost graph together with a
+union-find structure. While the boost graph gives the structure of the
 disconnectivity forest, the union-find structure gives a short access
 to the number of connected components and the composition of each
 component. In order to do so, a union-find structure is attached to
@@ -65,10 +184,10 @@ methods are used:
    set in the union-find structure.
 
 -- connect_leaves : it looks for the ancestor roots of the two input
-   leaves and creates a third vertex with outgoing edges to the two
-   roots; in addition, it makes a new set in the union-find data
-   structure corresponding to the new third vertex, and union the two
-   roots with this third vertex.
+   leaves and creates a third vertex with outgoing edges to the roots of
+   the input leaves; in addition, it makes a new set in the union-find
+   data structure corresponding to the third vertex, and union all the
+   roots with this new vertex.
 
 Two remarks:
 
@@ -76,13 +195,13 @@ Two remarks:
    following a monotonic way regarding to the date: the methods should
    check that this monotonicity is respected.
 
--- this structure leads to a binary forest, that might not be the
-   wanted data structure. For example, one may want to connect more
-   than two leaves at the same moment. This is done using the
-   connect_leaf method, allowing to attach the root of a leaf to a
-   given vertex.
+-- When connecting the leaves, it is possible that the two input
+   leaves have already a common ancestor: in such a case, a vertex is
+   created with only one outgoing edge incident to the common root of
+   the two input leaves.
 
-\li Step 2 : dealing with the persistence
+\subsection sec-disconnectivity-forest-traits-step-two Step Two: simplification via persistence
+\comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 We want to filter the disconnectivity forest following the persistence
 of the connexions. In order to do that, we first need to sort all
@@ -110,19 +229,94 @@ Then, the different accesses that are modified are:
 
 Note that the number of connected components remains unchanged.
 
+Algorithms for the second step:
+-------------------------------
 
-\li Step 3 : dealing with a threshold over the dates
+The persistence filter on the disconnectivity forest is constructed
+incrementally, based on two facts:
 
-Another wanted feature is to access to the forest data structure
-assuming that the forest is cut at a given date. In particular, this
-allows to build the so called basins (or clusters). The different
-features that we need for a given date threshold are:
+-- each step of the construction of the disconnectivity forest
+(creation of a leaf and connexion of leaves), the data structure is a
+disconnectivity forest.
 
-\li the number of connected components
+-- all the leaves and connexions are added in a monotonic way w.r.t
+   the date of the leaf or the connexion.
 
-\li the smallest / largest leaf for each connected component
+This ensures that at each step of the construction, the computed
+persistences of the existing connexions are well sorted and the tags
+(persistent / not-persistent) are correctly attributed. When inserting
+an internal vertex, the main question is: what are the leaves that are
+leaves ? More precisely, if the connexion is not persistent, which are
+the leaves that are affected ?
 
-\li the composition of each connected component
+We say that a leaf is available if it was not associated to an
+internal vertex during the construction until now: this means that
+there is no connexion whose persistence involve this leaf.
+
+Let w the internal vertex that we just inserted, and consider the set
+A of available leaves in the subtree rooted at w. 
+
+If w has only one out-going edge, w has no associated leaf, and we say
+that w is not persistent, whatever is the persistence threshold.
+
+Assume now that w has two out-going edges. By construction, A has at
+least two leaves: w connects two distinct trees, each of them having
+at least one available leaf. The leaf l in A for which w has the least
+persistence will be associated to w. By upgrading A with l, the new
+leaf in A for which w has the least persistence will be called the
+persistent basin of w.
+
+A union-find structure is maintained to know the persistent basins of
+the persistent internal vertices. Note that, as explained in
+\refPackage{Union_find}, the union-find structure has a rewind
+functionnality, allowing to reverse the process. In other words, it is
+possible to decrease the persistence threshold, and to revert the
+union-find structure to its state corresponding to the selected
+persistence.
+
+The whole algorithm requires a set of internal vertices sorted by
+persistences, that is updated at each insertion of an internal vertex
+in O(log(n)), where n is the number of leaves. All other operations
+are performed in a constant time. 
+
+\subsection sec-disconnectivity-forest-traits-step-three Step Three: construction of sub-level (or super-level) sets
+\comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+
+Consider a (simplified) DG. In using a threshold to select event
+occurring before or after that threshold, one wishes to access:
+
+\li the number of connected components of sub-level (or super-level) sets,
+
+\li the smallest / largest leaf for each connected component;
+
+\li the composition i.e. the of each connected component (one may call
+each c.c. a cluster).
+
+Given the DG, we  we proceed as follows to retrieve this information:
+
+\li We perform a postfix traversal of the DG. Upon processing the
+children of a node n, we check whether the edges connecting n to its
+left (and right) children cross the threshold or not. If so, node n is
+not selected.
+
+
+
+\section sec-disconnectivity-forest-traits-code Programmer's Workflow
+\comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+\subsection sec-disconnectivity-forest-traits-code-prereqs Pre-requisites
+\comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+\subsection sec-disconnectivity-forest-traits-code-workflow The Workflow Class
+\comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+\subsection sec-disconnectivity-forest-traits-code-traits The Traits Class
+\comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+
+
+
 
 
 \endPackageUserManual{Disconnectivity_forest_traits}

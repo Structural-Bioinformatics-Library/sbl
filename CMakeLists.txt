@@ -1,12 +1,6 @@
-project(SBL)
+project(sbl)
 
-cmake_minimum_required(VERSION 2.4.5)
-
-set(CMAKE_ALLOW_LOOSE_LOOP_CONSTRUCTS true)
-
-if ( COMMAND cmake_policy )
-  cmake_policy( SET CMP0003 NEW )
-endif()
+cmake_minimum_required(VERSION 2.6)
 
 #--------------------------------------------------------------------#
 #                            Installing Documentation                #
@@ -58,6 +52,7 @@ file(GLOB SBL_MODELS_CONFIGURED_PACKAGES RELATIVE "${CMAKE_CURRENT_SOURCE_DIR}/M
 foreach(dir ${SBL_MODELS_CONFIGURED_PACKAGES})
   if (EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/Models/${dir}/include) 
     install(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/Models/${dir}/include DESTINATION .)
+#    install(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/Models/${dir}/include DESTINATION share/doc/SBL/examples)
   endif()
   if (EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/Models/${dir}/doc) 
     install(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/Models/${dir}/doc DESTINATION share)
@@ -123,9 +118,14 @@ install(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/cmake DESTINATION share)
 #                            Generation of tar.gz and zip for the moment#
 #-----------------------------------------------------------------------#
 
-#include(InstallRequiredSystemLibraries)
-#set(CPACK_GENERATOR "TGZ" "ZIP")
-#include(CPack) 
+include(InstallRequiredSystemLibraries)
+set(CPACK_GENERATOR "TGZ" "ZIP")
+if (EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/VERSION) 
+   file (STRINGS ${CMAKE_CURRENT_SOURCE_DIR}/VERSION CPACK_PACKAGE_VERSION)
+else()
+   set(CPACK_PACKAGE_VERSION "1.0.0")
+endif()
+include(CPack) 
 
 #-------------------------------------------------#
 #                            Generation of tests  #
@@ -139,7 +139,7 @@ file(GLOB TESTS_DIR "${CMAKE_CURRENT_SOURCE_DIR}/Core/*")
 foreach(dir ${TESTS_DIR})
     file(GLOB REL_DIR RELATIVE "${dir}/tests" "${dir}/tests/*")
     if (EXISTS ${dir}/tests/${REL_DIR}/CMakeLists.txt) 
-      add_subdirectory(${dir}/tests/${REL_DIR}) 
+      add_subdirectory(${dir}/tests/${dir}/${REL_DIR}) 
     endif()
 endforeach()
 
@@ -160,15 +160,15 @@ file(GLOB APPLICATIONS_CORE_DIR "${CMAKE_CURRENT_SOURCE_DIR}/Core/*")
 #include CMakeLists.txt
 foreach(dir ${APPLICATIONS_DIR})
     file(GLOB REL_DIR RELATIVE "${dir}/src" "${dir}/src/*")
-    if(EXISTS ${dir}/src/CMakeLists.txt) 
-      add_subdirectory(${dir}/src)
+    if(EXISTS ${dir}/src/${REL_DIR}/CMakeLists.txt) 
+      add_subdirectory(${dir}/src/${REL_DIR})
     endif()
 endforeach()
 
 foreach(dir ${APPLICATIONS_CORE_DIR})
     file(GLOB REL_DIR RELATIVE "${dir}/src" "${dir}/src/*")
-    if(EXISTS ${dir}/src/CMakeLists.txt) 
-      add_subdirectory(${dir}/src)
+    if(EXISTS ${dir}/src/${REL_DIR}/CMakeLists.txt) 
+      add_subdirectory(${dir}/src/${REL_DIR})
     endif()
 endforeach()
 
@@ -186,8 +186,8 @@ file(GLOB EXAMPLES_DIR "${CMAKE_CURRENT_SOURCE_DIR}/Core/*")
 #include CMakeLists.txt
 foreach(dir ${EXAMPLES_DIR})
     file(GLOB REL_DIR RELATIVE "${dir}/examples" "${dir}/examples/*")
-    if(EXISTS ${dir}/examples/CMakeLists.txt) 
-      add_subdirectory(${dir}/examples)
+    if(EXISTS ${dir}/examples/${dir}/CMakeLists.txt) 
+      add_subdirectory(${dir}/examples/${dir})
     endif()
 endforeach()
 

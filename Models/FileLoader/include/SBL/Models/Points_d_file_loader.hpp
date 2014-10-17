@@ -52,7 +52,7 @@ namespace SBL
 
 
     /**
-       \addPackageComponent{FileLoader, T_Points_d_file_loader,
+       \addLoader{FileLoader, T_Points_d_file_loader,
        Loader for one or more txt files listing dD points,
 
        \tparam PointD  Representation of a points in dimension D.
@@ -110,6 +110,8 @@ namespace SBL
       //! @{
     
     public:
+
+      inline std::string get_name(void)const;
 
       //! Access to the output prefix of this loader.
       inline std::string get_output_prefix(void)const;
@@ -222,6 +224,14 @@ namespace SBL
     {
       assert(this->get_number_of_data() == 1);
       return this->m_points[0];
+    }
+
+    template <class PointD>
+    std::string
+    T_Points_d_file_loader<PointD>::
+    get_name(void)const
+    {
+      return "SBL::Models::T_Points_d_file_loader";
     }
 
     template <class PointD>

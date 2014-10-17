@@ -29,6 +29,10 @@
 #include <boost/tuple/tuple.hpp>
 #endif
 
+#ifndef _SBL_GT_TRIANGULATION_EXTENSION_3_HPP_
+#include <SBL/GT/Triangulation_extension_3.hpp>
+#endif
+
 
 namespace SBL
 {
@@ -115,6 +119,8 @@ namespace SBL
 
     public:
 
+      Alpha_complex& get_geometric_model(void);
+
       const Alpha_complex& get_geometric_model(void)const;
 
       template <class OutputIterator>
@@ -170,6 +176,14 @@ namespace SBL
     }
 
     template <class AlphaComplexOfMolecularModel>  
+    AlphaComplexOfMolecularModel&
+    T_Molecular_model_classifier_for_alpha_complex<AlphaComplexOfMolecularModel>::
+    get_geometric_model(void)
+    {
+      return this->m_Ac;
+    }
+
+    template <class AlphaComplexOfMolecularModel>  
     const AlphaComplexOfMolecularModel&
     T_Molecular_model_classifier_for_alpha_complex<AlphaComplexOfMolecularModel>::
     get_geometric_model(void)const
@@ -203,7 +217,6 @@ namespace SBL
 	  if(p_max < p_min)
 	    std::swap(p_min, p_max);
 	  *out = boost::make_tuple(*p_min, *p_max);
-	  out++;
 	}
 
       return out;

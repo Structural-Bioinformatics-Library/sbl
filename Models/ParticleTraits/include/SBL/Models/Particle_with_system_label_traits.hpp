@@ -43,6 +43,10 @@
 #include <SBL/IO/Hierarchical_serialization_xml_archive.hpp>
 #endif
 
+#ifndef _SBL_IO_VMD_DRAW_HPP_
+#include <SBL/IO/VMD_draw.hpp>
+#endif
+
 //! \cond
 using namespace boost::serialization;
 //! \endcond 
@@ -120,6 +124,8 @@ namespace SBL
       struct Particle_base : public ParticleTraitsBase::Particle_base
       {
 
+	typedef typename ParticleTraitsBase::Particle_base Base;
+
       private:
       
 	System_label    m_label;
@@ -128,12 +134,23 @@ namespace SBL
             
 	bool            m_is_mediator;
 
+	bool            m_is_init;
+
       public:
 
 	inline Particle_base(void)
 	  : ParticleTraitsBase::Particle_base(),
 	    m_is_partner(false),
-	    m_is_mediator(false)
+	    m_is_mediator(false),
+	    m_is_init(false)
+	{
+	}
+
+	inline Particle_base(const typename ParticleTraitsBase::Atom& particle)
+	  : ParticleTraitsBase::Particle_base(particle),
+	    m_is_partner(false),
+	    m_is_mediator(false),
+	    m_is_init(false)
 	{
 	}
 
@@ -149,7 +166,7 @@ namespace SBL
 
 	inline bool is_extra(void)const 
 	{
-	  return !this->is_partner() && !this->is_mediator();
+	  return this->m_is_init && !this->is_partner() && !this->is_mediator();
 	}
 
 	inline Partner_label get_partner_label(void)const
@@ -177,6 +194,7 @@ namespace SBL
 	  this->m_is_partner = true;
 	  this->m_is_mediator = false;
 	  this->m_label.partner = label;
+	  this->m_is_init = true;
 	}
 
 	void set_mediator_label(Mediator_label label)
@@ -184,6 +202,7 @@ namespace SBL
 	  this->m_is_partner = false;
 	  this->m_is_mediator = true;
 	  this->m_label.mediator = label;
+	  this->m_is_init = true;
 	}
 
 	void set_extra_label(Extra_label label)
@@ -191,6 +210,7 @@ namespace SBL
 	  this->m_is_partner = false;
 	  this->m_is_mediator = false;
 	  this->m_label.extra = label;
+	  this->m_is_init = true;
 	}
 
 	bool set_system_label(const  Primitive_partner_classifier& partner_classifier = Primitive_partner_classifier(),
@@ -226,54 +246,67 @@ namespace SBL
 	template<class Archive>
 	void serialize(Archive& ar, const unsigned int file_version)
 	{
-	  ar & boost::serialization::make_nvp("base", boost::serialization::base_object<typename ParticleTraitsBase::Particle_base>(*this));
+	  boost::serialization::serialize(ar, boost::serialization::base_object<typename ParticleTraitsBase::Particle_base>(*this), file_version);
+#warning("TD: todo, option for serializing the label")
+	  // bool is_partner;
+	  // bool is_mediator;
+	  // int label_num;
+	  // std::string label_str;
+	  // if(this->is_partner())
+	  //   {
+	  //     is_partner = true;
+	  //     is_mediator = false;
+	  //     label_num = (int)this->get_partner_label();
+	  //     label_str =
+	  // 	PartnerLabelsTraits::to_string(this->get_partner_label());
+	  //   }
+	  // else if(this->is_mediator())
+	  //   {
+	  //     is_partner = false;
+	  //     is_mediator = true;
+	  //     label_num = (int)this->get_mediator_label();
+	  //     label_str = 
+	  // 	MediatorLabelsTraits::to_string(this->get_mediator_label());
+	  //   }
+	  // else if(this->is_extra())
+	  //   {
+	  //     is_partner = false;
+	  //     is_mediator = false;
+	  //     label_num = (int)this->get_extra_label();
+	  //     label_str = 
+	  // 	ExtraLabelsTraits::to_string(this->get_extra_label());
+	  //   }
+	  // if(!SBL::IO::is_hierarchical_archive(ar))
+	  //   {
+	  //     ar & boost::serialization::make_nvp("is_partner", is_partner);
+	  //     this->m_is_partner = is_partner;
+	  //     ar & boost::serialization::make_nvp("is_mediator", is_mediator);
+	  //     this->m_is_mediator = is_mediator;
+	  //     ar & boost::serialization::make_nvp("label_str", label_str);
+	  //     ar & boost::serialization::make_nvp("label_num", label_num);
+	  //     if(this->m_is_partner)
+	  // 	this->set_partner_label((Partner_label)label_num);
+	  //     else if(this->m_is_mediator)
+	  // 	this->set_mediator_label((Mediator_label)label_num);
+	  //     else
+	  // 	this->set_extra_label((Extra_label)label_num);
+	  //   }
+	  // else
+	  //   ar & boost::serialization::make_nvp("label_str", label_str);
 
-	  bool is_partner;
-	  bool is_mediator;
-	  int label_num;
-	  std::string label_str;
-	  if(this->is_partner())
-	    {
-	      is_partner = true;
-	      is_mediator = false;
-	      label_num = (int)this->get_partner_label();
-	      label_str =
-		PartnerLabelsTraits::to_string(this->get_partner_label());
-	    }
-	  else if(this->is_mediator())
-	    {
-	      is_partner = false;
-	      is_mediator = true;
-	      label_num = (int)this->get_mediator_label();
-	      label_str = 
-		MediatorLabelsTraits::to_string(this->get_mediator_label());
-	    }
-	  else
-	    {
-	      is_partner = false;
-	      is_mediator = false;
-	      label_num = (int)this->get_extra_label();
-	      label_str = 
-		ExtraLabelsTraits::to_string(this->get_extra_label());
-	    }
-	  if(!SBL::IO::is_hierarchical_archive(ar))
-	    {
-	      ar & boost::serialization::make_nvp("is_partner", is_partner);
-	      this->m_is_partner = is_partner;
-	      ar & boost::serialization::make_nvp("is_mediator", is_mediator);
-	      this->m_is_mediator = is_mediator;
-	      ar & boost::serialization::make_nvp("label_str", label_str);
-	      ar & boost::serialization::make_nvp("label_num", label_num);
-	      if(this->m_is_partner)
-		this->set_partner_label((Partner_label)label_num);
-	      else if(this->m_is_mediator)
-		this->set_mediator_label((Mediator_label)label_num);
-	      else
-		this->set_extra_label((Extra_label)label_num);
-	    }
-	  else
-	    ar & boost::serialization::make_nvp("label_str", label_str);
 	    
+	}
+
+	template <class Drawer>
+	static inline void VMD_draw(Drawer& drawer, Particle_base& p)
+	{
+	  SBL::IO::VMD_draw<Drawer, Base>(drawer, p);
+	}
+
+	template <class Drawer, class InputIterator>
+	static inline void VMD_draw(Drawer& drawer, const std::pair<InputIterator, InputIterator>& range)
+	{
+	  SBL::IO::VMD_draw<Drawer, Base>(drawer, range);
 	}
 
       };//end struct Particle_base

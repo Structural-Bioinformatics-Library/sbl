@@ -431,7 +431,7 @@ SORT_MEMBER_DOCS       = YES
 # by member name. If set to NO (the default) the members will appear in
 # declaration order.
 
-SORT_BRIEF_DOCS        = YES
+SORT_BRIEF_DOCS        = NO
 
 # If the SORT_MEMBERS_CTORS_1ST tag is set to YES then doxygen
 # will sort the (brief and detailed) documentation of class members so that
@@ -639,7 +639,8 @@ EXCLUDE_SYMBOLS        = boost::serialization::*
 # directories that contain example code fragments that are included (see
 # the \include command).
 
-EXAMPLE_PATH           = "examples" "demos"
+#EXAMPLE_PATH           = "examples" "demos"
+EXAMPLE_PATH           = "examples" "demos" "../../../include/SBL/Models"
 
 # If the value of the EXAMPLE_PATH tag contains directories, you can use the
 # EXAMPLE_PATTERNS tag to specify one or more wildcard pattern (like *.cpp
@@ -1631,7 +1632,7 @@ DOT_PATH               =
 # contain dot files that are included in the documentation (see the
 # \dotfile command).
 
-DOTFILE_DIRS           =
+DOTFILE_DIRS           = "fig"
 
 # The MSCFILE_DIRS tag can be used to specify one or more directories that
 # contain msc files that are included in the documentation (see the
@@ -1841,7 +1842,7 @@ ALIASES                += newIOPackage{2}="\defReferenceManual{\1} \n \addtogrou
 
 ALIASES                += newModelsPackage{2}="\defReferenceManual{\1} \n \addtogroup sbl-models\n @{ \n \defPackage{\1, \2} \n @}"
 
-ALIASES                += newModulesPackage{2}="\defReferenceManual{\1} \n \addtogroup sbl-modules\n @{\n \defPackage{\1, \2} \n @}"
+ALIASES                += newModulesPackage{2}="\defReferenceManual{\1} \n \addtogroup sbl-workflow\n @{\n \defPackage{\1, \2} \n @}"
 
 ALIASES                += newSFMPackage{3}="\defReferenceManual{\1} \n \addtogroup sbl-applications-sfm \n @{ \n \defPackage{\1, \3, \2} \n @}"
 ALIASES                += newConformationalPackage{3}="\defReferenceManual{\1} \n \addtogroup sbl-applications-conf \n @{ \n \defPackage{\1, \3, \2} \n @}"
@@ -1863,6 +1864,9 @@ ALIASES                += "addMainClass{3}=\addtogroup \1-package \n @{ \n \li \
 #a main component). The arguments are: the name of the package, the
 #name of the component, a brief and the complete description.
 ALIASES                += "addPackageComponent{4}=\addtogroup \1-ref-manual \n @{ \n \class \2 \"\" \"\" \brief \3 \n \4 \n @} \n \addMainClass{\1,\2,\3} \n \nosubgrouping"
+ALIASES                += "addModule{4}=\ingroup sbl-workflow-modules \1-ref-manual \n @{ \n \class \2 \"\" \"\" \brief \3 \n \4 \n @} \n \addMainClass{\1,\2,\3} \n \nosubgrouping"
+ALIASES                += "addLoader{4}=\ingroup sbl-workflow-loaders \1-ref-manual \n @{ \n \class \2 \"\" \"\" \brief \3 \n \4 \n @} \n \addMainClass{\1,\2,\3} \n \nosubgrouping"
+ALIASES                += "addLoopSpecifier{4}=\ingroup sbl-workflow-loop \1-ref-manual \n @{ \n \class \2 \"\" \"\" \brief \3 \n \4 \n @} \n \addMainClass{\1,\2,\3} \n \nosubgrouping"
 
 #add an internal component into a package (the component will not be
 #listed as a main component but will be included in the reference
@@ -1924,32 +1928,31 @@ ALIASES                += vvnorm{1}="\mid\mid~{\1}~\mid\mid"
 ALIASES                += sfminterface="\refPackage{Space_filling_model_interface}"
 ALIASES                += intervorEabwatomic="intervor-ABW-atomic.exe"
 ALIASES                += intervorEigagwatomic="intervor-IGAgW-atomic.exe"
-ALIASES                += intervorEbif="sbl-bif-loaded-labels-atomic.exe"
 
+# bif
+########################################
+ALIASES                += sfmbif="\refPackage{Space_filling_model_interface_finder}"
+ALIASES                += bifEC="sbl-bif-chains-atomic.exe"
+ALIASES                += bifED="sbl-bif-domains-atomic.exe"
+
+# vorlume
+########################################
 ALIASES                += sfmvolume="\refPackage{Space_filling_model_surface_volume}"
 ALIASES                += "vorlumeEP=sbl-vorlume-pdb.exe"
 ALIASES                += "vorlumeET=sbl-vorlume-txt.exe"
 
+# vorshell
+########################################
 ALIASES                += sfmsdencoding="\refPackage{Space_filling_model_shelling_diagram_surface_encoding}"
 ALIASES                += "vorshellE=sbl-vorshell-bp.exe"
 
+# compatch
+########################################
 ALIASES                += sfmsdcomparison="\refPackage{Space_filling_model_shelling_diagram_comparison}"
 ALIASES                += "compatchE=sbl-compatch.exe"
 
-ALIASES                += confclust="\refPackage{Conformational_clustering}"
-
-
-
-ALIASES                += palseP="\refPackage{PALSE}"
-ALIASES                += palse="\refPackage{PALSE}"
-
 # ballcovor
 ########################################
-
-# ALIASES                += dtvs="DTV^{*}"
-# ALIASES                += dtb="DTB"
-# ALIASES                += dtbs="DTB^{*}"
-# ALIASES                += dtv="DTV"
 
 ALIASES                += sfmcoarsegrain="\refPackage{Space_filling_model_coarse_graining}"
 ALIASES                += ballcovorET="ballcovor-txt.exe"
@@ -1957,3 +1960,8 @@ ALIASES                += ballcovorEM="ballcovor-pdb-M.exe"
 ALIASES                += ballcovorEU="ballcovor-pdb-U.exe"
 ALIASES                += ballcovorEA="ballcovor-pdb-A.exe"
 ALIASES                += ballcovorEC="ballcovor-pdb-C.exe"
+
+# PALSE
+########################################
+ALIASES                += palseP="\refPackage{PALSE}"
+ALIASES                += palse="\refPackage{PALSE}"

@@ -162,15 +162,8 @@ Fig. \reffig{fig-vorshell-workflow, User's workflow}. An example run
 of \vorshellE is given as follows:
 
 \verbatim
-> sbl-vorshell-bp.exe -P AB -P C -f data/1vfb.pdb -w  -v -o -l
+> sbl-vorshell-bp-ABW-atomic.exe -f data/1vfb.pdb -P AB -P C -w -d results -v -o -l --is-tree
 \endverbatim
-
-The three options are as follows:
-<em>-v</em> for verbose;
-<em>-o</em>  sets an implicit prefix for the output files based on the command line options;
-<em>-l</em>  redirects the standard output into a log file.
-
-
 
 While the options <em> -P A -P BC </em> define the two sets of chains
 identifying the partners from the file passed from <em> -f
@@ -187,7 +180,7 @@ Note also that the radius of all atoms is increased by 1.4 by default
 
 <tr><td>File Name </td> <td> Description </td> </tr>
 
-<tr><td><a HREF="../demos/data/1vfb.pdb"> 1vfb.pdb </a></td> <td> IGAg example PDB file </td></tr>
+<tr><td><a HREF="../demos/data/1vfb.pdb"> 1vfb pdb file </a></td> <td> Immunoglobulin-antigen complex </td></tr>
 
 </table>
 <b> Input files for the run described in section \ref sec-vorshell-using-input .</b>
@@ -222,33 +215,36 @@ with the option <em> -l </em>.
 
 <tr><td>File Name </td> <td> Description </td></tr>
 
-<tr> <td> <a HREF="../demos/results/sbl-vorshell-bp__f_1vfb__w__P_AB__P_C__log.txt"> sbl-vorshell-bp__f_1vfb__w__P_AB__P_C__log.txt </a></td> <td> Log file containing high level information on the run of \vorshellE </td></tr>
+<tr> <td> <a HREF="../demos/results/sbl-vorshell-bp-ABW-atomic__f_1vfb__w__P_AB__P_C___alpha_0__is_tree_log.txt"> Log file </a></td> <td> Log file containing high level information on the run of \vorshellE </td></tr>
 
-<tr> <td>  <a HREF="../demos/results/sbl-vorshell-bp__f_1vfb__w__P_AB__P_C__atom_shelling_forest_A.xml"> sbl-vorshell-bp__f_1vfb__w__P_AB__P_C__atom_shelling_forest_A.xml </a></td> <td> XML file describing the Atom Shelling Tree of binding patches of partner A</td></tr>
+<tr> <td>  <a HREF="../demos/results/sbl-vorshell-bp-ABW-atomic__f_1vfb__w__P_AB__P_C___alpha_0__is_tree_A_AB__ball_shelling_forest.xml"> A Atom Shelling Forest xml file </a></td> <td> XML file describing the Atom Shelling Forest of binding patches of partner A</td></tr>
 
-<tr> <td>  <a HREF="../demos/results/sbl-vorshell-bp__f_1vfb__w__P_AB__P_C__atom_shelling_forest_B.xml"> sbl-vorshell-bp__f_1vfb__w__P_AB__P_C__atom_shelling_forest_B.xml </a></td> <td> XML file describing the Atom Shelling Tree of binding patches of partner B</td></tr>
+<tr> <td>  <a HREF="../demos/results/sbl-vorshell-bp-ABW-atomic__f_1vfb__w__P_AB__P_C___alpha_0__is_tree_A_AB__ball_shelling_forest.dot"> A Atom Shelling Forest dot file </a></td> <td> dot file to be used with Graphviz for visualizing the Atom Shelling Forest of binding patches of partner A</td></tr>
 
-<tr> <td>  <a HREF="../demos/results/sbl-vorshell-bp__f_1vfb__w__P_AB__P_C__atom_shelling_forest_A.dot"> sbl-vorshell-bp__f_1vfb__w__P_AB__P_C__atom_shelling_forest_A.dot </a></td> <td> dot file to be used with Graphviz for visualizing the Atom Shelling Tree of binding patches of partner A</td></tr>
+<tr> <td> <a HREF="../demos/results/sbl-vorshell-bp-ABW-atomic__f_1vfb__w__P_AB__P_C___alpha_0__is_tree_A_AB__ball_shelling_forest.vmd"> A Binding Patches VMD file </a></td> <td> Visualization state file of the binding patches of partner A colored by shelling orders</td></tr>
 
-<tr> <td>  <a HREF="../demos/results/sbl-vorshell-bp__f_1vfb__w__P_AB__P_C__atom_shelling_forest_B.dot"> sbl-vorshell-bp__f_1vfb__w__P_AB__P_C__atom_shelling_forest_B.dot </a></td> <td> dot file to be used with Graphviz for visualizing the Atom Shelling Tree of binding patches of partner B</td></tr>
+<tr> <td>  <a HREF="../demos/results/sbl-vorshell-bp-ABW-atomic__f_1vfb__w__P_AB__P_C___alpha_0__is_tree_B_BA__ball_shelling_forest.xml"> B Atom Shelling Forest xml file </a></td> <td> XML file describing the Atom Shelling Forest of binding patches of partner B</td></tr>
 
-<tr> <td> <a HREF="../demos/results/sbl-vorshell-bp__f_1vfb__w__P_AB__P_C__atom_shelling_forest_A.pdb"> sbl-vorshell-bp__f_1vfb__w__P_AB__P_C__atom_shelling_forest_A.pdb </a></td> <td> PDB file containing all the atoms of the Atom Shelling Tree of partner A</td></tr>
+<tr> <td>  <a HREF="../demos/results/sbl-vorshell-bp-ABW-atomic__f_1vfb__w__P_AB__P_C___alpha_0__is_tree_B_BA__ball_shelling_forest.dot"> B Atom Shelling Forest dot file </a></td> <td> dot file to be used with Graphviz for visualizing the Atom Shelling Forest of binding patches of partner B</td></tr>
 
-<tr> <td> <a HREF="../demos/results/sbl-vorshell-bp__f_1vfb__w__P_AB__P_C__atom_shelling_forest_B.pdb"> sbl-vorshell-bp__f_1vfb__w__P_AB__P_C__atom_shelling_forest_B.pdb </a></td> <td> PDB file containing all the atoms of the Atom Shelling Tree of partner B</td></tr>
-
-<tr> <td> <a HREF="../demos/results/sbl-vorshell-bp__f_1vfb__w__P_AB__P_C__atom_shells.vmd"> sbl-vorshell-bp__f_1vfb__w__P_AB__P_C__atom_shells.vmd </a></td> <td> VMD visualization state file for observing the shells with VMD</td></tr>
+<tr> <td> <a HREF="../demos/results/sbl-vorshell-bp-ABW-atomic__f_1vfb__w__P_AB__P_C___alpha_0__is_tree_B_BA__ball_shelling_forest.vmd"> B Binding Patches VMD file </a></td> <td> Visualization state file of the binding patches of partner B colored by shelling orders</td></tr>
 </table>
 <b> Output files for the run described in section \ref sec-vorshell-using-input .</b>
 </center>
 
-\anchor fig-vorshell-workflow
-<center>
-<table  border="1" class="image">
-<tr><td><IMG align="MIDDLE" src="../fig/vorshell-user-workflow.jpg" height="300"/></td></tr>
-<tr><td class="caption">
-<b> User's workflow: sbl-vorshell-bp.exe .</b></td></tr>
-</table>
-</center>
+For visualizing the shelling forests, we recommend you to install
+Graphviz (see the <a HREF="http://www.graphviz.org"> Graphviz web
+site</a>), and using the dot software for drawing the graph from a
+.dot file. Note that there are other software from the Graphviz
+library for drawing the graphs with different embedding.
+
+For visualizing the particles with their shelling orders, we recommend
+you to install VMD (see the <a
+HREF="http://www.ks.uiuc.edu/Research/vmd"> VMD web site</a>): first
+load the input PDB file, then load the output visualization state
+files. The loading of visualization state files may be long, but is a
+lot faster using the fastload VMD script delivered with the library
+(in the scripts/vmd directory).
 
 \section sec-algorithms-vorshell Algorithms and Methods
 \comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
@@ -650,34 +646,29 @@ This step requires sorting the sons of a node by increasing size.
 \section sec-vorshell-code-workflow Programmer's Workflow
 \comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-\comment{
-As should be clear from sections \ref sec-goals-vorshell and \ref
-sec-algorithms-vorshell, encoding a binding patch requires computing
-its HDS, identifying its boundaries, and running the shelling starting
-at these boundaries. While this process involves the ten aforementioned
-steps, the tasks are programmatically reparted over the seven following steps:}
+The applications of \sfmsdencoding  described above are based upon generic C++
+classes, so that additional versions can easily be developed.
+
+In order to derive such versions, there are two important ingredients,
+that are the workflow class, and its traits class.
+
+\subsection sec-vorshell-code-workflow-class The Workflow Class
 
 In this section, we explain how the 11 steps just described are
-implemented with the C++ classes of the library. The 11 steps actually
-resort to nine high level operations:
+implemented with the C++ classes of the library. These 11 steps actually
+resort to seven high level operations:
 
-\li T_Space_filling_model_shelling_diagram_surface_encoding_manager::step_1_load_particles_from_PDB_file: loads the atoms from the input file.
+T_Space_filling_model_shelling_diagram_surface_encoding_workflow:
 
-\li T_Space_filling_model_shelling_diagram_surface_encoding_manager::step_2_build_alpha_complex: builds the \eql{\alpha}-complex of the input molecular structure.
+\anchor fig-vorshell-workflow 
 
-\li T_Space_filling_model_shelling_diagram_surface_encoding_manager::step_3_identify_interface_particles: identifies the atoms at the interfaces between the two partners using the \eql{\alpha}-complex classifier.
+\dotfile "sbl-vorshell-bp-ABW-atomic__workflow.dot" 
 
-\li T_Space_filling_model_shelling_diagram_surface_encoding_manager::step_4_build_binding_patches_boundaries: builds the boundary data structure of the binding patche of each partner.
+\subsection sec-vorshell-code-workflow-traits The Traits Class
 
-\li T_Space_filling_model_shelling_diagram_surface_encoding_manager::step_5_compute_CCB_of_patches: computes the CCBS of binding patches of the two partners using Union-Find over the halfedges.
+T_Space_filling_model_shelling_diagram_surface_encoding_traits:
 
-\li T_Space_filling_model_shelling_diagram_surface_encoding_manager::step_6_compute_CC_of_patches: computes the CCS of binding patches of the two partners using Union-Find over the faces.
-
-\li T_Space_filling_model_shelling_diagram_surface_encoding_manager::step_7_mark_largest_CCB_per_connected_component: marks the largest CCB for each binding patch of the two partners.
-
-\li T_Space_filling_model_shelling_diagram_surface_encoding_manager::step_8_build_face_shelling_forests: builds the Face Shelling Forests of the two partners using the SBL::CADS::T_Cell_complex_shelling_diagram builder.
-
-\li T_Space_filling_model_shelling_diagram_surface_encoding_manager::step_9_build_atom_shelling_trees: builds the Atom Shelling Forests of the two partners by editing the corresponding Face Shelling Forests.
+\copydetails T_Space_filling_model_shelling_diagram_surface_encoding_traits
 
 
 \endPackageUserManual{Space_filling_model_shelling_diagram_surface_encoding}

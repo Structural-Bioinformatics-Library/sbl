@@ -1,14 +1,19 @@
-find_package(CGAL)
+message(STATUS "Looking for CGAL library...")
+
+find_package(CGAL COMPONENTS Core REQUIRED)
+
+
 if(CGAL_FOUND)
-  if(CMAKE_BUILD_TYPE)
-    set(SBL_CMAKE_BUILD_TYPE ${CMAKE_BUILD_TYPE})
+  
+  message(STATUS "CGAL library found: ${CGAL_DIR}")
+  include_directories("${CGAL_DIR}/../../include" "${CGAL_DIR}/include")
+  link_directories("${CGAL_DIR}/.." "${CGAL_DIR}/lib")
+  if(SBL_COMMON_LIBS)
+    set(SBL_COMMON_LIBS ${SBL_COMMON_LIBS} CGAL CGAL_Core)
   else()
-    set(SBL_CMAKE_BUILD_TYPE "Release")
+    set(SBL_COMMON_LIBS CGAL CGAL_Core)
   endif()
-  include( ${CGAL_USE_FILE} )
-  if(NOT ("${SBL_CMAKE_BUILD_TYPE}" STREQUAL "${CMAKE_BUILD_TYPE}"))
-     message(WARNING "Input build type is ${SBL_CMAKE_BUILD_TYPE} but CGAL sets it to ${CMAKE_BUILD_TYPE}:\nRerun cmake command for switching to ${SBL_CMAKE_BUILD_TYPE} build type")
-  endif()
+  set(SBL_WITH_CGAL ON)
 else()
   message(STATUS "This program requires the CGAL library, and will not be compiled.")
   set(SBL_WITH_CGAL OFF)
