@@ -49,6 +49,8 @@ struct T_Space_filling_model_surface_volume_traits;
 
    \tparam FileLoader It follows the concept \refPackage{FileLoader} and it can be either SBL::Models::T_PDB_file_loader when the input is a PDB file\, or SBL::Models::T_Spheres_3_file_loader when the input is a file listing spheres.
 
+   \tparam AnnotationLoaders It follows the concept \refPackage{ParticlesAnnotator}.
+
    \tparam ParticleType It can be either the Particle_base type defined in the concept of \refPackage{ParticleTraits}\, or a pure geometric type such as the class <a href="http://doc.cgal.org/latest/Triangulation_2/classCGAL_1_1Weighted__point.html"> Weighted_point </a> from the <a href="http://www.cgal.org">CGAL</a> library.
 
    \tparam AlphaComplex It can be either the class SBL::CSB::T_Alpha_complex_of_molecular_model\, or one of the models following the concept <a href="http://doc.cgal.org/latest/Alpha_shapes_3/index.html">AlphaShape3</a> of the <a href="http://www.cgal.org">CGAL</a> library.

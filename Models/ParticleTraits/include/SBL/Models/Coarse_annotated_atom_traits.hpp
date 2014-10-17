@@ -20,19 +20,14 @@
    \li boost/serialization
 */
 
-#ifndef _SBL_MODELS_COARSE_ANNOTATED_ATOM_TRAITS_HPP_
-#include <SBL/Models/Coarse_annotated_atom_traits.hpp>
+#ifndef _SBL_MODELS_COARSE_ATOM_TRAITS_HPP_
+#include <SBL/Models/Coarse_atom_traits.hpp>
 #endif
 
 #ifndef _CGAL_WEIGHTED_POINT_H_
 #define _CGAL_WEIGHTED_POINT_H_
 #include <CGAL/Weighted_point.h>
 #endif
-
-
-//! \cond
-using namespace boost::serialization;
-//! \endcond
 
 namespace SBL
 {
@@ -140,7 +135,7 @@ namespace SBL
 	friend class access;
       
       	template<class Archive>
-      	void serialize(Archive& ar, const unsigned version)
+      	void serialize(Archive& ar, const unsigned BOOST_PFTO int file_version)
       	{
 	  boost::serialization::serialize(ar, boost::serialization::base_object<typename Base::Particle_base>(*this), file_version);
 	  double radius = CGAL::to_double(this->m_radius);
@@ -173,6 +168,8 @@ namespace SBL
 	}
 
       };//end struct Get_weighted_point_from_particle
+
+    };//end class T_Coarse_annotated_atom_traits
 
     /**
        \addPackageComponent{ParticleTraits,

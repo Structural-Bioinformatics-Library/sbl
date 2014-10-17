@@ -56,7 +56,7 @@
 
 
 //List of classes
-template <class ParticleTraitsBase, class ParticlesBuilder, class PartnerLabelsTraits, class MediatorLabelsTraits>
+template <class AnnotationsLoader, class ParticleTraitsBase, class ParticlesBuilder, class PartnerLabelsTraits, class MediatorLabelsTraits>
 struct T_Space_filling_model_shelling_diagram_surface_encoding_traits;
 
 /**
@@ -82,6 +82,8 @@ struct T_Space_filling_model_shelling_diagram_surface_encoding_traits;
    SBL::Models::Extra_label_traits\, that provides one label for all
    the extra particles.
 
+   \tparam AnnotationLoaders It follows the concept \refPackage{ParticlesAnnotator}.
+
    \tparam ParticleTraitsBase Traits class defining the type of particles (atoms or pseudo-atoms) following the concept \refPackage{ParticleTraits}.
 
    \tparam ParticlesBuilder Functor building the particles to be used in the application from the atoms loaded from a PDB file (see \refPackage{ParticleTraits} for more details).
@@ -91,13 +93,16 @@ struct T_Space_filling_model_shelling_diagram_surface_encoding_traits;
    \tparam MediatorLabelsTraits Traits class defining the type of system's labels for the mediators following the concept \refPackage{MolecularSystemLabelsTraits}.
    }
 */
-template <class ParticleTraitsBase, class ParticlesBuilder, class PartnerLabelsTraits, class MediatorLabelsTraits>
+template <class AnnotationsLoader, class ParticleTraitsBase, class ParticlesBuilder, class PartnerLabelsTraits, class MediatorLabelsTraits>
 struct T_Space_filling_model_shelling_diagram_surface_encoding_traits
 {
      
   //! \copydoc SBL::Models::T_PDB_file_loader
   typedef SBL::Models::T_PDB_file_loader
   <typename ParticleTraitsBase::Molecular_system>                                 File_loader;
+     
+  //! Loader of annotations for the input particles.
+  typedef AnnotationsLoader                                                       Annotations_loader;
 
   //! \brief Functor building the particles to be used in the application from the atoms loaded from a PDB file.
   //! \details See \refPackage{ParticleTraits} for more details.
@@ -144,8 +149,8 @@ struct T_Space_filling_model_shelling_diagram_surface_encoding_traits
 //! SBL::Modules::T_Union_of_balls_boundary_patch_shelling_3 : a
 //! binding patch is defined as the particles in a partner that are at
 //! the interface with another partner.
-template <class ParticleTraitsBase, class ParticlesBuilder, class PartnerLabelsTraits, class MediatorLabelsTraits>
-struct T_Space_filling_model_shelling_diagram_surface_encoding_traits<ParticleTraitsBase, ParticlesBuilder, PartnerLabelsTraits, MediatorLabelsTraits>::
+template <class AnnotationsLoader, class ParticleTraitsBase, class ParticlesBuilder, class PartnerLabelsTraits, class MediatorLabelsTraits>
+struct T_Space_filling_model_shelling_diagram_surface_encoding_traits<AnnotationsLoader, ParticleTraitsBase, ParticlesBuilder, PartnerLabelsTraits, MediatorLabelsTraits>::
   Is_in_patch
 {
 private:

@@ -6,7 +6,6 @@
 #include <SBL/Models/Particle_annotator_collector.hpp>
 #include <SBL/Models/Radius_annotator_for_particles_with_annotated_name.hpp>
 #include <SBL/Models/Name_annotator_for_atoms.hpp>
-#include <SBL/Models/No_particle_annotator.hpp>
 
 #include <SBL/CSB/Alpha_complex_of_molecular_model.hpp>
 #include <SBL/IO/Alpha_complex_of_molecular_model_VMD_draw.hpp>

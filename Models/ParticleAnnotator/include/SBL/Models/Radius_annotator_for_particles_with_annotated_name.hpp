@@ -125,7 +125,7 @@ namespace SBL
       inline bool set_options(boost::program_options::options_description& options)
       {
 	options.add_options()
-	  ("aomtic-group-radii",boost::program_options::value<std::string>(&this->m_radii_file_name),"Atomic group radii file name");
+	  ("atomic-group-radii",boost::program_options::value<std::string>(&this->m_radii_file_name),"Atomic group radii file name");
 	return true;
       }
 

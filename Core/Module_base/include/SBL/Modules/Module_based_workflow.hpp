@@ -219,6 +219,10 @@ namespace SBL
 	//! Transformer from the in loader to the out module.
 	Loader_transformer    join_loader_to_module;
 	
+	Module_loop_specifier* module_loop_specifier;
+	
+	Loader_loop_specifier* loader_loop_specifier;
+
 	//! Tag checking that this edge is a loop edge.
 	bool            is_loop_edge;
 	
@@ -230,6 +234,8 @@ namespace SBL
 	    is_next_from_loader(Is_next_from_loader_default()),
 	    join_modules(join),
 	    join_loader_to_module(),
+	    module_loop_specifier(NULL),
+	    loader_loop_specifier(NULL),
 	    is_loop_edge(false),
 	    is_conditional_edge(false)
 	{
@@ -240,6 +246,8 @@ namespace SBL
 	    is_next_from_loader(next),
 	    join_modules(),
 	    join_loader_to_module(join),
+	    module_loop_specifier(NULL),
+	    loader_loop_specifier(NULL),
 	    is_loop_edge(false),
 	    is_conditional_edge(false)
 	{
@@ -250,6 +258,8 @@ namespace SBL
 	  is_next_from_loader(Is_next_from_loader_default()),
 	  join_modules(join),
 	  join_loader_to_module(),
+	  module_loop_specifier(NULL),
+	  loader_loop_specifier(NULL),
 	  is_loop_edge(false),
 	  is_conditional_edge(false)
 	{
@@ -260,6 +270,8 @@ namespace SBL
 	  is_next_from_loader(Is_next_from_loader_default()),
 	  join_modules(),
 	  join_loader_to_module(join),
+	  module_loop_specifier(NULL),
+	  loader_loop_specifier(NULL),
 	  is_loop_edge(false),
 	  is_conditional_edge(false)
 	{
@@ -270,6 +282,8 @@ namespace SBL
 	  is_next_from_loader(Is_next_from_loader_default()),
 	  join_modules(),
 	  join_loader_to_module(),
+	  module_loop_specifier(NULL),
+	  loader_loop_specifier(NULL),
 	  is_loop_edge(false),
 	  is_conditional_edge(false)
 	{
@@ -717,6 +731,8 @@ namespace SBL
       {
       }
 
+      inline bool is_initialized(void)const{return this->m_is_initialized;}
+
       virtual std::string name(void)const = 0;
 
       virtual bool is_continuing(Module_base&)const = 0;
@@ -729,6 +745,8 @@ namespace SBL
 
       virtual void increment(Module_base&) = 0;
 
+      virtual void finalize(Module_base&) {};
+
       inline std::string operator()(void)const
       {
 	return this->name();
@@ -736,7 +754,7 @@ namespace SBL
 
       inline bool operator()(Module_base& module)const
       {
-	return this->is_continuing(module);
+	return !this->m_is_initialized || this->is_continuing(module);
       }
 
       inline void operator()(Module_base& module_in, Module_base& module_out)
@@ -744,13 +762,18 @@ namespace SBL
 	if(!this->m_is_initialized)
 	  {
 	    this->initialize(module_in);
+	    std::cout << "INIT" << std::endl;
 	    this->m_is_initialized = true;
 	  }
 	this->update_value();
 	this->update_module(module_in, module_out);
 	this->increment(module_in);
 	if(!this->is_continuing(module_in))
-	  this->m_is_initialized = false;
+	  {
+	    this->finalize(module_in);
+	    std::cout << "UNINIT" << std::endl;
+	    this->m_is_initialized = false;
+	  }
       }
 
     };//end Module_loop_specifier
@@ -771,6 +794,8 @@ namespace SBL
       {
       }
 
+      inline bool is_initialized(void)const{return this->m_is_initialized;}
+
       virtual std::string name(void)const = 0;
 
       virtual bool is_continuing(Loader_base&)const = 0;
@@ -783,14 +808,16 @@ namespace SBL
 
       virtual void increment(Loader_base&) = 0;
 
+      virtual void finalize(Module_base&) {};
+
       inline std::string operator()(void)const
       {
 	return this->name();
       }
 
-      inline bool operator()(Loader_base& module)const
+      inline bool operator()(Loader_base& loader)const
       {
-	return this->is_continuing(module);
+	return !this->m_is_initialized || this->is_continuing(loader);
       }
 
       inline void operator()(Loader_base& module_in, Module_base& module_out)
@@ -804,7 +831,10 @@ namespace SBL
 	this->update_module(module_in, module_out);
 	this->increment(module_in);
 	if(!this->is_continuing(module_in))
-	  this->m_is_initialized = false;
+	  {
+	    this->finalize(module_in);
+	    this->m_is_initialized = false;
+	  }
       }
 
     };//end Loader_loop_specifier
@@ -912,6 +942,9 @@ namespace SBL
 	    
 	    out << ">, shape=rectangle, URL=\"\\ref " << this->m_self->get_loader(v).get_name() << "\"]";	
 	  }
+
+	else if(this->m_self->is_logical_module_vertex(v))
+	  out <<  ">, shape=triangle, fillcolor=gray, style=filled]";
 
 	else if(this->m_self->is_module_vertex(v))
 	  {
@@ -1047,10 +1080,25 @@ namespace SBL
 	  //necessary modules for updating its input.
 	  if(this->is_module_vertex(u) && !this->get_module(u).is_runnable())
 	    {
-	      num_not_runnable++;
-	      Vertex v = vertices.front();
-	      vertices.push_back(v);
-	      vertices.pop_front();
+	      std::cout << this->get_module(u).get_name() << std::endl;
+	      //if at start of a loop but not runnable, we first
+	      //update the loop until it is runnable or we reach the
+	      //end of the loop. If we reached the end of the loop, we
+	      //add it as not runnable.
+	      if(this->is_at_start_of_loop(u))
+		{
+		  std::cout << "before: " << vertices.size() << std::endl;
+		  vertices.pop_front();
+		  this->update_loop(u, vertices);
+		  std::cout << "after: " << vertices.size() << std::endl;
+		}
+	      else
+		{
+		  num_not_runnable++;
+		  Vertex v = vertices.front();
+		  vertices.push_back(vertices.front());
+		  vertices.pop_front();
+		}
 	      continue;
 	    }
 	    
@@ -1945,6 +1993,7 @@ namespace SBL
       Edge e = boost::add_edge(init, u, this->m_graph).first;
       this->m_graph[e] = Edge_property(Is_next_from_module(boost::ref(*new_join)), Module_transformer(boost::ref(*new_join)));
       this->m_graph[e].is_loop_edge = true;
+      this->m_graph[e].module_loop_specifier = new_join;
 
       if(!name.empty())
 	this->set_edge_name(e, name);
@@ -1967,6 +2016,7 @@ namespace SBL
       Edge e = boost::add_edge(init, u, this->m_graph).first;
       this->m_graph[e] = Edge_property(Is_next_from_loader(boost::ref(*new_join)), Loader_transformer(boost::ref(*new_join)));
       this->m_graph[e].is_loop_edge = true;
+      this->m_graph[e].module_loop_specifier = new_join;
 
       if(!name.empty())
 	this->set_edge_name(e, name);
@@ -1980,6 +2030,11 @@ namespace SBL
       for(typename Workflow_graph_traits::out_edge_iterator it = boost::out_edges(u, this->m_graph).first;
 	  it != boost::out_edges(u, this->m_graph).second; it++)
 	{
+	  if(this->is_module_vertex(u) && this->is_loop_edge(*it) && !this->m_graph[*it].module_loop_specifier->is_initialized())
+	    this->m_graph[*it].module_loop_specifier->initialize(this->get_module(u));
+	  if(this->is_loader_vertex(u) && this->is_loop_edge(*it) && !this->m_graph[*it].loader_loop_specifier->is_initialized())
+	    this->m_graph[*it].loader_loop_specifier->initialize(this->get_loader(u));
+
 	  Vertex v = boost::target(*it, this->m_graph);
 	  if(!this->is_end_vertex(v))
 	    {
@@ -1995,6 +2050,7 @@ namespace SBL
 		    continue;
 		}
 
+	      std::cout << "update stack from source" << std::endl;
 	      if(this->is_module_vertex(u) && this->is_module_vertex(v))
 		this->m_graph[*it].join_modules(this->get_module(u), this->get_module(v));
 	      else if(this->is_loader_vertex(u) && this->is_module_vertex(v))
@@ -2034,25 +2090,29 @@ namespace SBL
 	  if(!this->is_loop_edge(*it))
 	    continue;
 
-	  if(this->is_module_vertex(boost::source(*it, this->m_graph)) &&
-	     !this->m_graph[*it].is_next(this->get_module(boost::source(*it, this->m_graph))))
-	    continue;
-
-	  if(this->is_loader_vertex(boost::source(*it, this->m_graph)) &&
-	     !this->m_graph[*it].is_next(this->get_loader(boost::source(*it, this->m_graph))))
-	    continue;
-
-	  //when we found the loop edge, if it is not the end of the
-	  //loop, we set up the input values from the loop edge.
-	    
 	  Vertex v = boost::source(*it, this->m_graph);
-	  if(this->is_module_vertex(v))
-	    this->m_graph[*it].join_modules(this->get_module(v), this->get_module(u));
-	  else if(this->is_loader_vertex(v))
-	    this->m_graph[*it].join_loader_to_module(this->get_loader(v), this->get_module(u));
-	    
-	  vertices.push_back(u);
-	  return;
+	  if(this->is_module_vertex(v) && this->m_graph[*it].module_loop_specifier->is_initialized())
+	    {
+	      do
+		{
+		  this->m_graph[*it].join_modules(this->get_module(v), this->get_module(u));
+		}
+	      while(this->m_graph[*it].module_loop_specifier->is_initialized() &&
+		    !this->m_graph[*it].is_next(this->get_module(v)));
+	      vertices.push_back(u);
+	    }
+
+	  if(this->is_loader_vertex(v) && this->m_graph[*it].loader_loop_specifier->is_initialized())
+	    {
+	      do
+		{
+		  this->m_graph[*it].join_loader_to_module(this->get_loader(v), this->get_module(u));
+		}
+	      while(this->m_graph[*it].loader_loop_specifier->is_initialized() &&
+		    !this->m_graph[*it].is_next(this->get_loader(v)));
+	      vertices.push_back(u);
+	    }
+
 	}//end for all in edges
 
     }

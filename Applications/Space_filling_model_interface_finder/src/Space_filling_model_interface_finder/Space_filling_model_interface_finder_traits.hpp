@@ -76,7 +76,7 @@
 
 
 //List of classes
-template <class ParticleTraitsBase, class ParticlesBuilder, class PartnerLabelTraits>    
+template <class AnnotationsLoader, class ParticleTraitsBase, class ParticlesBuilder, class PartnerLabelTraits>    
 struct T_Space_filling_model_interface_finder_traits;
 
 
@@ -102,6 +102,8 @@ struct T_Space_filling_model_interface_finder_traits;
    or SBL::Models::Loaded_label_traits for representing the domain's
    level.
 
+   \tparam AnnotationLoaders It follows the concept \refPackage{ParticlesAnnotator}.
+
    \tparam ParticleTraitsBase Traits class defining the type of particles (atoms or pseudo-atoms) following the concept \refPackage{ParticleTraits}.
 
    \tparam ParticlesBuilder Functor building the particles to be used in the application from the atoms loaded from a PDB file (see \refPackage{ParticleTraits} for more details).
@@ -110,7 +112,7 @@ struct T_Space_filling_model_interface_finder_traits;
 
  }
 */
-template <class ParticleTraitsBase, class ParticlesBuilder, class PartnerLabelTraits>
+template <class AnnotationsLoader, class ParticleTraitsBase, class ParticlesBuilder, class PartnerLabelTraits>
 struct T_Space_filling_model_interface_finder_traits
 {
 
@@ -119,6 +121,9 @@ public:
   //! \copydoc SBL::Models::T_PDB_file_loader
   typedef SBL::Models::T_PDB_file_loader
   <typename ParticleTraitsBase::Molecular_system>                                 File_loader;
+     
+  //! Loader of annotations for the input particles.
+  typedef AnnotationsLoader                                                       Annotations_loader;
 
   //! \brief Functor building the particles to be used in the application from the atoms loaded from a PDB file.
   //! \details See \refPackage{ParticleTraits} for more details.
@@ -137,7 +142,7 @@ public:
 
   //! \brief Container for the input particles (atoms or pseudo-atoms).
   //! \details See \refPackage{ParticleTraits} for more details.
-  typedef std::vector<typename Particle_traits::Atom>                             Particles_container;
+  typedef std::vector<typename Particle_traits::Particle_base>                    Particles_container;
 
   //! \copydoc SBL::CSB::T_Alpha_complex_of_molecular_model
   typedef SBL::CSB::T_Alpha_complex_of_molecular_model<Particle_traits>           Alpha_complex;
@@ -166,8 +171,8 @@ public:
 //! identifier of its primitive label. The type of the identifier is
 //! named result_type and has to be a concatenable type (e.g a
 //! string).
-template <class ParticleTraitsBase, class ParticlesBuilder, class PartnerLabelTraits>
-struct T_Space_filling_model_interface_finder_traits<ParticleTraitsBase, ParticlesBuilder, PartnerLabelTraits>::
+template <class AnnotationsLoader, class ParticleTraitsBase, class ParticlesBuilder, class PartnerLabelTraits>
+struct T_Space_filling_model_interface_finder_traits<AnnotationsLoader, ParticleTraitsBase, ParticlesBuilder, PartnerLabelTraits>::
   Get_label_identifier
 {
 
@@ -217,8 +222,8 @@ public:
 };//end struct Get_label_identifier
 
 //! \brief Predicate checking that a particle is in a given partner.
-template <class ParticleTraitsBase, class ParticlesBuilder, class PartnerLabelTraits>
-struct T_Space_filling_model_interface_finder_traits<ParticleTraitsBase, ParticlesBuilder, PartnerLabelTraits>::
+template <class AnnotationsLoader, class ParticleTraitsBase, class ParticlesBuilder, class PartnerLabelTraits>
+struct T_Space_filling_model_interface_finder_traits<AnnotationsLoader, ParticleTraitsBase, ParticlesBuilder, PartnerLabelTraits>::
   Is_in_partner
 {
 
