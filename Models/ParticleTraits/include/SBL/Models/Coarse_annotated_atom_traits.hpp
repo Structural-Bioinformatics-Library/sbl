@@ -122,6 +122,11 @@ namespace SBL
 	  this->m_annotated_name = "";
 	}
 
+	inline void build(const typename Base::Atom& particle)
+	{
+	  Base::Particle_base::build(particle);
+	}
+
 	template <class ParticleBase>
 	void build(const ParticleBase& particle)
 	{
