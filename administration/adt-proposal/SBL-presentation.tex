@@ -1,0 +1,308 @@
+\documentclass{article}
+
+%% packages
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\usepackage{amssymb}
+\usepackage{amsmath}
+%%\usepackage{amsthm}
+\usepackage{algorithm}
+\usepackage[noend]{algorithmic}
+
+\usepackage{hyperref} %% inclusion after algorithm: mandatory
+\usepackage{url}
+
+\usepackage{boxedminipage}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{rotating}
+
+\usepackage{xspace}
+\usepackage{nicefrac}
+%\usepackage{lineno}
+%\usepackage{underscore}
+
+\usepackage{comment}
+\usepackage{soul}
+\usepackage{verbatim}%%block comment
+%% writing in French!
+%\usepackage[latin1]{inputenc}
+%warning:  Missing \endcsname inserted + \unhbox
+\usepackage[utf8]{inputenc}
+%\usepackage[french]{babel}
+\usepackage{csquotes} % 	extquote{}
+
+%% Misc 
+\usepackage{xcolor}
+%\usepackage{fp}       % floating point calculations: cf macro GanttLine
+\usepackage{xparse}   % \NewDocumentCommand
+%\usepackage{eurosym}  % \euro symbol
+
+
+
+
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\input{.latex_location_macros.sty}
+
+%\input{sty-abs/macros-envs.sty}
+\input{sty-abs/macros-proposals.sty}
+\input{sty-abs/macros-comments.sty}
+\input{sty-abs/macros-code.sty}
+\input{sty-abs/macros-symbols.sty}
+
+%\input{macros-local.sty}
+%\renewcommand{	ored}{color{black}}
+%\renewcommand{	oblue}{color{black}}
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\setlength{\voffset}{-1.5cm}
+\textheight 23cm
+\topmargin 0.5cm
+\textwidth 16cm
+\oddsidemargin 0.5cm
+\evensidemargin 0cm
+
+\restylefloat{figure}
+\restylefloat{table}
+
+\title{\absssuite: Activity Report, Second Year}
+\author{Tom.Dreyfus@inria.fr}
+\date{17/09/2014}
+
+\begin{document}
+\maketitle
+
+
+
+\paragraph{Prologue.}
+
+\vorlume (computing molecular surfaces and volumes),
+\intervor (modeling protein - protein interfaces),
+\ballcovor (designing coarse-grain approximations of molecules),
+\vorpatch (modeling protein binding patches),
+\compatch (comparing protein binding patches),
+\palse (python scripts to carry out analysis  of large scale experiments).
+%%
+The second release (end of 2014) will feature the applications from
+the \voratom suite (\dmapsegmenter, \tomdes, \hdengine,
+\graphmatcher), dedicated to the modeling of large protein assemblies.
+\medskip
+
+A laudatory assessment of \absssuite has been provided by the panel who
+evaluated the ABS EPI in October 2013 -- we ran a demo during the
+evaluation:
+
+\quotetext{The ABS software suite with its focus on various
+  computational geometry problems in structural biology is currently
+  unique of its kind, and should fill an important gap in the field of
+  analysis and modeling of biological molecules and their interactions \dots
+%%
+Software of the ABS group is developed to high professional
+  standards and offers a higher degree of accuracy in the calculation
+  of geometric properties \dots than software available elsewhere}
+\medskip
+
+With this library, \abs ambitions to take a firm lead on the broad
+topic of geometric and topological modeling in bio-physics and
+structural biology.
+
+
+
+
+\noindent{\bf Assessment provided by the evaluators of the project
+  team.} To stress the importance of our developments, we wish to
+report two comments raised by the panel who evaluated the ABS EPI in
+October 2013:
+%%
+\begin{itemize}
+\item 
+\quotetext{The ABS software suite with its focus on various
+  computational geometry problems in structural biology is currently
+  unique of its kind, and should fill an important gap in the field of
+  analysis and modeling of biological molecules and their interactions.}
+
+\item
+\quotetext{software of the ABS group is developed to high professional
+  standards and offers a higher degree of accuracy in the calculation
+  of geometric properties \dots than software available elsewhere}
+\end{itemize}
+
+
+\newpage
+
+\paragraph{The Structural Bioinformatics Library (SBL): overview.}
+The Structural Bioinformatics Library (\sbl) is a generic C++/python
+library that providing combinatorial, geometric and topological tools
+to solve problems in computational structural biology (CSB).
+%%
+Its design is meant to accommodate both the variety of variety of
+models and the variety of operations undertaken on this model.
+%%
+The models supported either consist of unions of balls (van der Waals
+models, solvent accessible models), or representations based on
+Cartesian or internal coordinates (distances and angles between the
+atoms).
+%%
+Software development in this context is especially challenging, due to
+the interactions between complex biophysical models (coding the
+physical and chemical properties) and the advanced algorithmic
+operations involved (geometric, topological, combinatorial
+operations).
+
+To accommodate this complexity, software components of the \sbl are
+organized into four main categories:
+
+\begin{itemize}
+\item 
+{\bf \sblapplis:} end-user applications solving specific applied
+problems;
+
+\item
+{\bf \sblcore:} low-level generic C++ classes, {\em \`a-la-CGAL}
+\footnote{\url{http://www.cgal.org}},
+each templated by a traits class specifying a C++ concept;
+
+\item
+{\bf \sblmodels:} C++ {\em models} matching the C++ concepts required
+by the classes from \sblcore. These models are used to instantiate the
+classes from the core to develop the applications.
+
+\item
+{\bf \sblmodules:} C++ template C++ class instantiating template
+classes from the \codec{Core}, with specific biophysical models from
+\codec{Models} (e.g. an atomic or a coarse grain protein model).  A
+module may be seen as a black box transforming an input into an
+output, so that combining modules into a {\em workflow} results into
+an application.
+\end{itemize}
+\medskip
+
+
+Equipped with the appropriate modules, designing an application boils
+down to connecting modules, the output of one module becoming the
+input of the module it is connected to.
+%%
+Practically,  the application is stored as a 
+BOOST graph, whose nodes are the modules, and whose edges
+correspond to the workflow.
+
+\paragraph{The Structural Bioinformatics Library for end-users.} End
+users will find in the \sbl portable applications running on Linux,
+MacOS, and Windows. These applications split into the following
+categories:
+
+\begin{itemize}
+\item {\bf Space Filling Model:} applications dealing with molecular
+  models defined by union of balls.
+%%
+An overview of these applications together with the underlying
+components is presented on Fig. \ref{fig:sfm-dependencies}, and the corresponding
+statistics are:
+%%
+\begin{itemize}
+\item \# classes: 151
+\item \# lines of C++/python: 65,000
+\item \# pages of documentation: $\sim$ 1000
+\end{itemize}
+
+\item {\bf Conformational Analysis:} applications dealing with
+  molecular flexibility.
+%%
+An overview of these applications together with the underlying
+components is presented on Fig. \ref{fig:sfm-dependencies}, and the corresponding
+statistics are:
+%%
+\begin{itemize}
+\item \# classes: 110
+\item \# lines of C++/python: 49,000
+\item \# pages of documentation: $\sim$ 800
+\end{itemize}
+
+\item {\bf Data Analysis:} applications used to handle input data and
+  results, using standard tools revolving around the XML file format
+  (in particular the XPath query language). These tools allow
+  automating data storage, parsing and retrieval, so that upon running
+  calculations with applications, statistical analysis and plots are
+  merely a handful of python lines away.
+
+\item {\bf Large assemblies:} applications dealing with
+  macro-molecular assemblies.
+\end{itemize}
+
+\paragraph{The Structural Bioinformatics Library for developers.}
+At the lowest level i.e. using classes from \sblcore and \sblmodels,
+developing novel with the \sbl is equivalent to using a
+state-of-the-art C++ library, such as CGAL
+(\url{http://www.cgal.org/}) or any boost library
+(\url{http://www.boost.org/}). In fact, the \sbl heavily relies on
+these two libraries.
+
+However, as opposed to CGAL and boost, the \sbl also features higher
+level classes, namely modules, which ease the development of a high
+level application. In fact, once modules are available, designing an
+application merely consists of connecting modules.
+
+
+\paragraph{Releases, distribution,  and licence.}
+The \sbl will be realized under a proprietary open source licence,
+similar to that of Rosetta and Rosetta commons 
+(\url{https://www.rosettacommons.org/}).
+%%
+In a nutshell, academic users can use and modify the code at their
+discretion, for private purposes. But distributing these changes or
+doing business is forbidden.
+
+The source code will be distributed from
+\url{http://structural-bioinformatics-library.org/}, as a tar ball and
+also via a git repository.
+
+The releases are scheduled as follows:
+\begin{itemize}
+\item November / December 2014: applications from the {\em space
+  filling model} group, and the accompanying low level classes.
+
+\item First trimester of 2015: applications from {\em conformational
+  analysis} group, and the accompanying low level classes.
+
+\item Second semester of 2015: applications from {\em large
+  assemblies} group, and the accompanying low level classes.
+\end{itemize}
+
+
+
+
+\begin{figure}
+\centerline{\includegraphics[height=10cm]{FIG/dependencies-space-filling-model}}
+\caption{{\bf Components involved in the \codec{Space Filling Models}
+    group of applications.} The components are displayed as follows:
+  (red) Applications; (purple) Modules (from \codec{Applications} and
+  \codec{Core}); (blue) \codec{Core}; (orange) \codec{Models}.}
+\label{fig:sfm-dependencies}
+\end{figure}
+
+% \begin{figure}
+% \centerline{\includegraphics[height=12.5cm]{FIG/sbl-vorlume-pdb__workflow}}
+% \caption{{\bf Workflow of the application sbl-vorlume-pdb.exe}. In the
+%   executable name, pdb stands for PDB file name, meaning that the
+%   application is designed for molecular models with PDB file
+%   format. The rectangle corresponds to a file loader, and the ellipses
+%   to modules. The start rhombus denotes the workflow origin; the
+%   modules incident to the terminal (end) dump the results into files.}
+% \label{fig:vorshell-workflow}
+% \end{figure}
+
+\begin{figure}
+\centerline{\includegraphics[height=10cm]{FIG/dependencies-conformational-analysis}}
+\caption{{\bf Components involved in the \codec{Conformational
+      analysis} group of applications.} The components are displayed
+  as follows: (red) Applications; (purple) Modules (from Applications
+  and \codec{Core}); (blue) \codec{Core}; (orange)
+  \codec{Models}. Note that the number shown may change a lot after a
+  redesign of this group.r}
+\label{fig:ca-dependencies}
+\end{figure}
+%% For journals like Proteins etc
+%\renewcommand{\figurename}{Figure S\hspace{-.05cm}~}
+%\renewcommand{\tablename}{Table S~}
+%\setcounter{figure}{0}
+%\setcounter{table}{0}
+\end{document}

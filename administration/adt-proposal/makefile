@@ -1,4 +1,7 @@
 
+pres:
+	pdflatex SBL-presentation.tex
+
 
 pro:
 
