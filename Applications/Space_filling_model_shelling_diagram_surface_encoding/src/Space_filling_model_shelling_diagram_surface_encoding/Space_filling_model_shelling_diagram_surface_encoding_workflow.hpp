@@ -234,19 +234,9 @@ struct T_Space_filling_model_shelling_diagram_surface_encoding_workflow<Traits>:
     Structure_classifier_and_boundary_module& and_module = (Structure_classifier_and_boundary_module&)module_in;
     Shelling_patch_module& shelling_module = (Shelling_patch_module&)module_out;
 
-    // //if the first partner label is not the label of particles at the boundary, do not update !
-    // if(and_module.get_conjunction_2()->get_boundary().faces_begin()->get_dual_simplex()->get_partner_label() != this->get_first_partner_label())
-    //   { 
-    // 	shelling_module.get_is_in_patch() = NULL;
-    // 	shelling_module.get_boundary() = NULL;
-    // 	return;
-    //   }
-
-    std::cout << "update loop: " << this->get_first_partner_label() << " " << this->get_second_partner_label() << std::endl;
     shelling_module.get_is_in_patch() = new Is_in_patch(&and_module.get_conjunction_1()->get_classifier(), 
 							this->get_first_partner_label(),
 							this->get_second_partner_label());  
-    std::cout << "label in boundary: " << and_module.get_conjunction_2()->get_boundary().faces_begin()->get_dual_simplex()->get_partner_label() << std::endl;
     shelling_module.get_boundary() = &and_module.get_conjunction_2()->get_boundary();  
   }
 

@@ -645,6 +645,16 @@ namespace SBL
 
     private:
 
+      inline void run_loader(Vertex u, bool verbose, std::ostream& out);
+
+      inline void run_module(Vertex u, bool verbose, std::ostream& out);
+
+      inline void run_vertex(Vertex u, bool verbose, std::ostream& out);
+
+      inline void update_stack(Edge e, std::deque<Vertex>& vertices);
+
+      inline void finalize_run(bool verbose, std::ostream& out);
+
       inline void update_stack_from_source(Vertex u, std::deque<Vertex>& vertices);
 
       //adds the target to the stack if it is possible to set up all
@@ -762,7 +772,6 @@ namespace SBL
 	if(!this->m_is_initialized)
 	  {
 	    this->initialize(module_in);
-	    std::cout << "INIT" << std::endl;
 	    this->m_is_initialized = true;
 	  }
 	this->update_value();
@@ -771,7 +780,6 @@ namespace SBL
 	if(!this->is_continuing(module_in))
 	  {
 	    this->finalize(module_in);
-	    std::cout << "UNINIT" << std::endl;
 	    this->m_is_initialized = false;
 	  }
       }
@@ -1055,150 +1063,385 @@ namespace SBL
       return "T_Module_based_workflow";
     }
 
+    // template <class Dummy>
+    // void T_Module_based_workflow<Dummy>::run(bool verbose, std::ostream& out)
+    // {
+    //   //Init the stack
+    //   std::deque<Vertex> vertices;
+    //   vertices.push_back(this->get_start_vertex());
+    //   unsigned num_not_runnable = 0;
+      
+    //   //While the stack is not empty
+    //   while(!vertices.empty() && vertices.size() != num_not_runnable)
+    // 	{
+    // 	  Vertex u = vertices.back();
+
+    // 	  //not runnable modules, how to update the stack ???
+
+
+    // 	  //1) we tag the edges that were visited after a run. 
+
+    // 	  //2) If the module was run, we untag the incident edges to
+    // 	  //this module.
+
+    // 	  //3) If a module is not runnable, we have to backtrack the
+    // 	  //necessary modules for updating its input.
+    // 	  if(this->is_module_vertex(u) && !this->get_module(u).is_runnable())
+    // 	    {
+    // 	      std::cout << this->get_module(u).get_name() << std::endl;
+    // 	      //if at start of a loop but not runnable, we first
+    // 	      //update the loop until it is runnable or we reach the
+    // 	      //end of the loop. If we reached the end of the loop, we
+    // 	      //add it as not runnable.
+    // 	      if(this->is_at_start_of_loop(u))
+    // 		{
+    // 		  std::cout << "before: " << vertices.size() << std::endl;
+    // 		  vertices.pop_front();
+    // 		  this->update_loop(u, vertices);
+    // 		  std::cout << "after: " << vertices.size() << std::endl;
+    // 		}
+    // 	      else
+    // 		{
+    // 		  num_not_runnable++;
+    // 		  Vertex v = vertices.front();
+    // 		  vertices.push_back(vertices.front());
+    // 		  vertices.pop_front();
+    // 		}
+    // 	      continue;
+    // 	    }
+	    
+    // 	  num_not_runnable = 0;
+    // 	  vertices.pop_back(); 
+
+    // 	  //update the name of the loop if any
+    // 	  if(this->is_at_start_of_loop(u))
+    // 	    this->m_loop_names[u].back() = this->m_graph[u].module_loop_name();
+
+    // 	  //run the loader / module in the vertex, dump statistics, and report if necessary
+    // 	  this->step_begin(u);
+    // 	  if(this->is_loader_vertex(u))
+    // 	    {
+    // 	      if(verbose)
+    // 		{
+    // 		  if(this->m_is_colored_log)
+    // 		    this->log() << "\x1b[32;4m";
+    // 		  this->log() << "Statistics";
+    // 		  if(this->m_is_colored_log)
+    // 		    this->log() << "\x1b[0m" << "\x1b[32m";
+    // 		  this->log() << ":"  << std::endl;
+		  
+    // 		}
+    // 	      this->get_loader(u).load(verbose, out);
+    // 	      if(verbose)
+    // 		{
+    // 		  if(this->m_is_colored_log)
+    // 		    this->log() << "\x1b[0m";
+    // 		  this->log() << std::endl;
+    // 		}
+    // 	    }
+    // 	  else if(this->is_module_vertex(u))
+    // 	    {
+    // 	      this->get_module(u).run(verbose, out);
+    // 	      if(!this->is_logical_module_vertex(u) && this->verbose())
+    // 		{
+    // 		  if(this->m_is_colored_log)
+    // 		    this->log() << "\x1b[32;4m";
+    // 		  this->log() << "Statistics";
+    // 		  if(this->m_is_colored_log)
+    // 		    this->log() << "\x1b[0m" << "\x1b[32m";
+    // 		  this->log() << ":"  << std::endl;
+    // 		  this->get_module(u).statistics(this->log());
+    // 		  if(this->m_is_colored_log)
+    // 		    this->log() << "\x1b[0m";
+    // 		  this->log() << std::endl;
+    // 		}
+    // 	      if(!this->is_logical_module_vertex(u) && this->is_to_be_reported(u))
+    // 		{
+    // 		  if(this->verbose())
+    // 		    {
+    // 		      if(this->m_is_colored_log)
+    // 			this->log() << "\x1b[34m";
+    // 		      this->log() << "Report";
+    // 		      if(this->m_is_colored_log)
+    // 			this->log() << "\x1b[0m" << "\x1b[0m";
+    // 		      this->log() << "..."  << std::endl << std::endl;
+    // 		    }
+    // 		  std::string loop_names_conc = "";
+    // 		  if(!this->m_loop_names[u].empty())
+    // 		    loop_names_conc = this->m_loop_names[u][0] + "_";
+    // 		  for(unsigned i = 1; i < this->m_loop_names[u].size(); i++)
+    // 		    loop_names_conc += this->m_loop_names[u][i] + "_";
+    // 		  this->get_module(u).report(this->get_output_prefix() + loop_names_conc);
+    // 		}
+		
+    // 	    }
+    // 	  this->step_end(u);
+	  
+    // 	  //if the top vertex is the start of a loop, update the loop
+    // 	  //(i.e update the input of the vertex, and if the loop is
+    // 	  //not terminated, repush the vertex on the stack)
+    // 	  if(this->is_at_start_of_loop(u))
+    // 	    this->update_loop(u, vertices);
+	    
+    // 	  //push on the stack all runnable vertices adjacent to the top vertex
+    // 	  this->update_stack_from_source(u, vertices);
+
+    // 	}//end while stack is not empty
+
+    //   if(this->verbose())
+    // 	{
+    // 	  if(this->m_is_colored_log)
+    // 	    this->log() << "\x1b[31;1m";
+    // 	  this->log() << "End Run";
+    // 	  if(this->m_is_colored_log)
+    // 	    this->log() << "\x1b[0m";
+    // 	  this->log() << std::endl << std::endl;
+    // 	  if(num_not_runnable > 0)
+    // 	    {
+    // 	      if(this->m_is_colored_log)
+    // 		this->log() << "\x1b[31;1m";
+    // 	      this->log() << "Warning: " << num_not_runnable << " step(s) were not runnable";
+    // 	      if(this->m_is_colored_log)
+    // 		this->log() << "\x1b[0m";
+    // 	      this->log() << std::endl << std::endl;
+    // 	    }
+    // 	}
+    // }
+
+    template <class Dummy>
+    void T_Module_based_workflow<Dummy>::run_loader(Vertex u, bool verbose, std::ostream& out)
+    {
+      assert(this->is_loader_vertex(u) && this->get_loader(u).is_runnable());
+	
+      if(verbose)
+	{
+	  if(this->m_is_colored_log)
+	    out << "\x1b[32;4m";
+	  out << "Statistics";
+	  if(this->m_is_colored_log)
+	    out << "\x1b[0m" << "\x1b[32m";
+	  out << ":"  << std::endl;
+	}
+      this->get_loader(u).load(verbose, out);
+      if(verbose)
+	{
+	  if(this->m_is_colored_log)
+	    out << "\x1b[0m";
+	  out << std::endl;
+	}
+    }
+
+    template <class Dummy>
+    void T_Module_based_workflow<Dummy>::run_module(Vertex u, bool verbose, std::ostream& out)
+    {
+      assert(this->is_module_vertex(u) && this->get_module(u).is_runnable());
+
+      this->get_module(u).run(verbose, out);
+      if(!this->is_logical_module_vertex(u) && verbose)
+	{
+	  if(this->m_is_colored_log)
+	    out << "\x1b[32;4m";
+	  out << "Statistics";
+	  if(this->m_is_colored_log)
+	    out << "\x1b[0m" << "\x1b[32m";
+	  out << ":"  << std::endl;
+	  this->get_module(u).statistics(out);
+	  if(this->m_is_colored_log)
+	    out << "\x1b[0m";
+	  out << std::endl;
+	}
+      if(!this->is_logical_module_vertex(u) && this->is_to_be_reported(u))
+	{
+	  if(verbose)
+	    {
+	      if(this->m_is_colored_log)
+		out << "\x1b[34m";
+	      out << "Report";
+	      if(this->m_is_colored_log)
+		out << "\x1b[0m" << "\x1b[0m";
+	      out << "..."  << std::endl << std::endl;
+	    }
+	  std::string loop_names_conc = "";
+	  if(!this->m_loop_names[u].empty())
+	    loop_names_conc = this->m_loop_names[u][0] + "_";
+	  for(unsigned i = 1; i < this->m_loop_names[u].size(); i++)
+	    loop_names_conc += this->m_loop_names[u][i] + "_";
+	  this->get_module(u).report(this->get_output_prefix() + loop_names_conc);
+	}
+    }
+
+    template <class Dummy>
+    void T_Module_based_workflow<Dummy>::run_vertex(Vertex u, bool verbose, std::ostream& out)
+    {
+       //update the name of the loop if any
+      if(this->is_at_start_of_loop(u))
+	this->m_loop_names[u].back() = this->m_graph[u].module_loop_name();
+
+      //run the loader / module in the vertex, dump statistics, and report if necessary
+      this->step_begin(u);
+      if(this->is_loader_vertex(u))
+	this->run_loader(u, verbose, out);
+      else
+	this->run_module(u, verbose, out);
+      this->step_end(u);
+
+    }
+
+    template <class Dummy>
+    void T_Module_based_workflow<Dummy>::update_stack(Edge e, std::deque<Vertex>& vertices)
+    {
+      Vertex u = boost::source(e, this->m_graph);
+      Vertex v = boost::target(e, this->m_graph);
+
+      //a loader is always runnable, push it directly. note that in
+      //this case, u is necessarily the start vertex.
+      if(this->is_loader_vertex(v))
+	{
+	  assert(this->is_start_vertex(u));
+	  vertices.push_back(v);
+	  return;
+	}
+
+      //If u is at that start of a loop, it has only one incident edge
+      //that is the loop edge. The loop has already started (since u
+      //was in the stack): if the loop is not ended (i.e it is
+      //initialized), we update the input of u and push again u in the
+      //stack if it is runnable. If it is not runnable, we iterate
+      //over the loop until we reach the end of the loop or u is
+      //runnable.
+      if(this->is_at_start_of_loop(u))
+	{
+	  assert(boost::in_degree(u, this->m_graph) == 1);
+	  assert(this->is_loop_edge(*boost::in_edges(u, this->m_graph).first));
+	  Edge f = *boost::in_edges(u, this->m_graph).first;
+	  bool is_runnable = false;
+	  if(this->is_loader_vertex(boost::source(f, this->m_graph)))
+	    {
+	      while(!is_runnable && this->m_graph[f].loader_loop_specifier->is_initialized())
+		{
+		  this->m_graph[f].join_loader_to_module(this->get_loader(boost::source(f, this->m_graph)), this->get_module(u));
+		  is_runnable = this->get_module(u).is_runnable();
+		}
+	    }
+	  else if(this->is_module_vertex(boost::source(f, this->m_graph)))
+	    {
+	      while(!is_runnable && this->m_graph[f].module_loop_specifier->is_initialized())
+		{
+		  this->m_graph[f].join_modules(this->get_module(boost::source(f, this->m_graph)), this->get_module(u));
+		  is_runnable = this->get_module(u).is_runnable();
+		}
+	    }
+	  if(is_runnable)
+	    {
+	      vertices.push_back(u);
+	      //update the loop names
+	      for(unsigned i = 0; i < this->m_loop_levels[boost::source(f, this->m_graph)]; i++)
+		this->m_loop_names[u][i] = this->m_loop_names[boost::source(f, this->m_graph)][i];
+	    }
+	}
+
+      //do not add end vertex
+      if(this->is_end_vertex(v))
+	return;
+
+      //at this point, all vertices should be modules
+      assert(this->is_module_vertex(v));
+
+      //if v is an optional module and the option was not selected, skip it
+      if(this->m_optional_modules_tags.find(v) != this->m_optional_modules_tags.end() &&
+	 !this->m_optional_modules_tags.find(v)->second)
+	return;
+
+      //update the module of v.
+      if(this->is_loader_vertex(u))
+	this->m_graph[e].join_loader_to_module(this->get_loader(u), this->get_module(v));
+      else if(this->is_module_vertex(u))
+	this->m_graph[e].join_modules(this->get_module(u), this->get_module(v));
+
+	
+      //push v if it is runnable
+      if(this->get_module(v).is_runnable())
+	{
+	  vertices.push_back(v);
+	  for(unsigned i = 0; i < this->m_loop_levels[u]; i++)
+	    this->m_loop_names[v][i] = this->m_loop_names[u][i];
+	}
+
+      //if v is not runnable but at the start of a loop, we should
+      //iterate over the loop until the end of loop or v is runnable.
+      else if(this->is_at_start_of_loop(v))
+	{
+    	  assert(boost::in_degree(v, this->m_graph) == 1);
+	  assert(this->is_loop_edge(e));
+	  bool is_runnable = false;
+	  if(this->is_loader_vertex(u))
+	    {
+	      while(!is_runnable && this->m_graph[e].loader_loop_specifier->is_initialized())
+		{
+		  this->m_graph[e].join_loader_to_module(this->get_loader(u), this->get_module(v));
+		  is_runnable = this->get_module(v).is_runnable();
+		}
+	    }
+	  else if(this->is_module_vertex(u))
+	    {
+	      while(!is_runnable && this->m_graph[e].module_loop_specifier->is_initialized())
+		{
+		  this->m_graph[e].join_modules(this->get_module(u), this->get_module(v));
+		  is_runnable = this->get_module(v).is_runnable();
+		}
+	    }
+	  if(is_runnable)
+	    {
+	      vertices.push_back(v);
+	      for(unsigned i = 0; i < this->m_loop_levels[u]; i++)
+		this->m_loop_names[v][i] = this->m_loop_names[u][i];
+	    }
+	}
+      
+    }
+
+    template <class Dummy>
+    void T_Module_based_workflow<Dummy>::finalize_run(bool verbose, std::ostream& out)
+    {
+      if(verbose)
+	{
+	  if(this->m_is_colored_log)
+	    out << "\x1b[31;1m";
+	  out << "End Run";
+	  if(this->m_is_colored_log)
+	    out << "\x1b[0m";
+	  out << std::endl << std::endl;
+	}
+    }
+    
     template <class Dummy>
     void T_Module_based_workflow<Dummy>::run(bool verbose, std::ostream& out)
     {
       //Init the stack
       std::deque<Vertex> vertices;
       vertices.push_back(this->get_start_vertex());
-      unsigned num_not_runnable = 0;
-      
+
       //While the stack is not empty
-      while(!vertices.empty() && vertices.size() != num_not_runnable)
+      while(!vertices.empty())
 	{
 	  Vertex u = vertices.back();
+	  vertices.pop_back();
 
-	  //not runnable modules, how to update the stack ???
+	  if(this->is_end_vertex(u))
+	    continue;
 
+	  if(!this->is_start_vertex(u))
+	    this->run_vertex(u, verbose, out);
 
-	  //1) we tag the edges that were visited after a run. 
-
-	  //2) If the module was run, we untag the incident edges to
-	  //this module.
-
-	  //3) If a module is not runnable, we have to backtrack the
-	  //necessary modules for updating its input.
-	  if(this->is_module_vertex(u) && !this->get_module(u).is_runnable())
-	    {
-	      std::cout << this->get_module(u).get_name() << std::endl;
-	      //if at start of a loop but not runnable, we first
-	      //update the loop until it is runnable or we reach the
-	      //end of the loop. If we reached the end of the loop, we
-	      //add it as not runnable.
-	      if(this->is_at_start_of_loop(u))
-		{
-		  std::cout << "before: " << vertices.size() << std::endl;
-		  vertices.pop_front();
-		  this->update_loop(u, vertices);
-		  std::cout << "after: " << vertices.size() << std::endl;
-		}
-	      else
-		{
-		  num_not_runnable++;
-		  Vertex v = vertices.front();
-		  vertices.push_back(vertices.front());
-		  vertices.pop_front();
-		}
-	      continue;
-	    }
-	    
-	  num_not_runnable = 0;
-	  vertices.pop_back(); 
-
-	  //update the name of the loop if any
-	  if(this->is_at_start_of_loop(u))
-	    this->m_loop_names[u].back() = this->m_graph[u].module_loop_name();
-
-	  //run the loader / module in the vertex, dump statistics, and report if necessary
-	  this->step_begin(u);
-	  if(this->is_loader_vertex(u))
-	    {
-	      if(verbose)
-		{
-		  if(this->m_is_colored_log)
-		    this->log() << "\x1b[32;4m";
-		  this->log() << "Statistics";
-		  if(this->m_is_colored_log)
-		    this->log() << "\x1b[0m" << "\x1b[32m";
-		  this->log() << ":"  << std::endl;
-		  
-		}
-	      this->get_loader(u).load(verbose, out);
-	      if(verbose)
-		{
-		  if(this->m_is_colored_log)
-		    this->log() << "\x1b[0m";
-		  this->log() << std::endl;
-		}
-	    }
-	  else if(this->is_module_vertex(u))
-	    {
-	      this->get_module(u).run(verbose, out);
-	      if(!this->is_logical_module_vertex(u) && this->verbose())
-		{
-		  if(this->m_is_colored_log)
-		    this->log() << "\x1b[32;4m";
-		  this->log() << "Statistics";
-		  if(this->m_is_colored_log)
-		    this->log() << "\x1b[0m" << "\x1b[32m";
-		  this->log() << ":"  << std::endl;
-		  this->get_module(u).statistics(this->log());
-		  if(this->m_is_colored_log)
-		    this->log() << "\x1b[0m";
-		  this->log() << std::endl;
-		}
-	      if(!this->is_logical_module_vertex(u) && this->is_to_be_reported(u))
-		{
-		  if(this->verbose())
-		    {
-		      if(this->m_is_colored_log)
-			this->log() << "\x1b[34m";
-		      this->log() << "Report";
-		      if(this->m_is_colored_log)
-			this->log() << "\x1b[0m" << "\x1b[0m";
-		      this->log() << "..."  << std::endl << std::endl;
-		    }
-		  std::string loop_names_conc = "";
-		  if(!this->m_loop_names[u].empty())
-		    loop_names_conc = this->m_loop_names[u][0] + "_";
-		  for(unsigned i = 1; i < this->m_loop_names[u].size(); i++)
-		    loop_names_conc += this->m_loop_names[u][i] + "_";
-		  this->get_module(u).report(this->get_output_prefix() + loop_names_conc);
-		}
-		
-	    }
-	  this->step_end(u);
-	  
-	  //if the top vertex is the start of a loop, update the loop
-	  //(i.e update the input of the vertex, and if the loop is
-	  //not terminated, repush the vertex on the stack)
-	  if(this->is_at_start_of_loop(u))
-	    this->update_loop(u, vertices);
-	    
-	  //push on the stack all runnable vertices adjacent to the top vertex
-	  this->update_stack_from_source(u, vertices);
-
-	}//end while stack is not empty
-
-      if(this->verbose())
-	{
-	  if(this->m_is_colored_log)
-	    this->log() << "\x1b[31;1m";
-	  this->log() << "End Run";
-	  if(this->m_is_colored_log)
-	    this->log() << "\x1b[0m";
-	  this->log() << std::endl << std::endl;
-	  if(num_not_runnable > 0)
-	    {
-	      if(this->m_is_colored_log)
-		this->log() << "\x1b[31;1m";
-	      this->log() << "Warning: " << num_not_runnable << " step(s) were not runnable";
-	      if(this->m_is_colored_log)
-		this->log() << "\x1b[0m";
-	      this->log() << std::endl << std::endl;
-	    }
+	  for(typename Workflow_graph_traits::out_edge_iterator it = boost::out_edges(u, this->m_graph).first;
+	      it != boost::out_edges(u, this->m_graph).second; it++)
+	    this->update_stack(*it, vertices);
 	}
+
+      this->finalize_run(verbose, out);
+      
     }
+
 
     template <class Dummy>
     bool 
@@ -2050,7 +2293,6 @@ namespace SBL
 		    continue;
 		}
 
-	      std::cout << "update stack from source" << std::endl;
 	      if(this->is_module_vertex(u) && this->is_module_vertex(v))
 		this->m_graph[*it].join_modules(this->get_module(u), this->get_module(v));
 	      else if(this->is_loader_vertex(u) && this->is_module_vertex(v))

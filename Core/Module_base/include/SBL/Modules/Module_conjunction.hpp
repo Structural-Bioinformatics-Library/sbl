@@ -185,11 +185,6 @@ namespace SBL
     T_Module_conjunction<ModuleOrLoader1, ModuleOrLoader2>::
     is_runnable(void)const
     {
-      std::cout << "runnable conjunction: " << (this->m_conjunction_1 != NULL) << " && " <<   (this->m_conjunction_2 != NULL)<< std::endl;
-      if(this->m_conjunction_1 != NULL)
-	std::cout << "runnable conjunction 1: " << this->m_conjunction_1->get_name() << std::endl;
-      if(this->m_conjunction_2 != NULL)
-	std::cout << "runnable conjunction 2: " << this->m_conjunction_2->get_name() << std::endl;
       return this->m_conjunction_1 != NULL && this->m_conjunction_2 != NULL;
     }
 
