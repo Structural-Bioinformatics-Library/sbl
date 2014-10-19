@@ -4,22 +4,25 @@ The Structural Bioinformatics Library (\sbl) is a generic C++/python
 library that providing combinatorial, geometric and topological tools
 to solve problems in computational structural biology (CSB).
 %%
-Its design is meant to accommodate both the variety of variety of
-models and the variety of operations undertaken on this model.
+Its design is meant to accommodate both the variety of models used in
+CSB and the variety of operations undertaken on this model.
 %%
 The models supported either consist of unions of balls (van der Waals
 models, solvent accessible models), or representations based on
 Cartesian or internal coordinates (distances and angles between the
 atoms).
 %%
-Software development in this context is especially challenging, due to
-the interactions between complex biophysical models (coding the
-physical and chemical properties) and the advanced algorithmic
-operations involved (geometric, topological, combinatorial
-operations).
+The operations revolve around the problem of understanding the
+relationship between the structure and function of macro-molecules and
+their complexes.
+%%
+Software development in this context is especially challenging due to
+the interactions between models coding the physical and chemical
+properties and the advanced algorithmic operations involved
+(geometric, topological, combinatorial operations).
 
 To accommodate this complexity, software components of the \sbl are
-organized into four main categories:
+organized into four categories:
 
 \begin{itemize}
 \item 
@@ -27,33 +30,24 @@ organized into four main categories:
 problems;
 
 \item
-{\bf \sblcore:} low-level generic C++ classes, {\em \`a-la-CGAL}
-\footnote{\url{http://www.cgal.org}},
-each templated by a traits class specifying a C++ concept;
+{\bf \sblcore:} low-level generic C++ classes
+templated by traits classes specifying C++ concepts
+\footnote{The design has
+been guided by that used in the Computational Geometry Algorithm
+Library (CGAL), see \url{http://www.cgal.org}}.
 
 \item
 {\bf \sblmodels:} C++ {\em models} matching the C++ concepts required
-by the classes from \sblcore. These models are used to instantiate the
-classes from the core to develop the applications.
+to instantiate the classes from \sblcore. These models are used to
+instantiate the classes from the core to develop the applications.
 
 \item
-{\bf \sblmodules:} C++ template C++ class instantiating template
-classes from the \codec{Core}, with specific biophysical models from
-\codec{Models} (e.g. an atomic or a coarse grain protein model).  A
-module may be seen as a black box transforming an input into an
-output, so that combining modules into a {\em workflow} results into
-an application.
+{\bf \sblmodules:} C++ template classes instantiating
+classes from the \codec{Core} with specific biophysical models from
+\codec{Models}. A module may be seen as a black box transforming an input into an
+output. With modules, an application workflow consists of
+interconnected modules.
 \end{itemize}
-\medskip
-
-
-Equipped with the appropriate modules, designing an application boils
-down to connecting modules, the output of one module becoming the
-input of the module it is connected to.
-%%
-Practically,  the application is stored as a 
-BOOST graph, whose nodes are the modules, and whose edges
-correspond to the workflow.
 
 \paragraph{The Structural Bioinformatics Library for end-users.} End
 users will find in the \sbl portable applications running on Linux,
@@ -61,17 +55,17 @@ MacOS, and Windows. These applications split into the following
 categories:
 
 \begin{itemize}
-\item {\bf Space Filling Model:} applications dealing with molecular
-  models defined by union of balls.
+\item {\bf Space Filling Models:} applications dealing with molecular
+  models defined by unions of balls.
 %%
 An overview of these applications together with the underlying
-components is presented on Fig. \ref{fig:sfm-dependencies}, and the corresponding
+components is presented on Fig. \ref{fig:sfm-dependencies}. The corresponding
 statistics are:
 %%
 \begin{itemize}
 \item \# classes: 151
 \item \# lines of C++/python: 65,000
-\item \# pages of documentation: $\sim$ 1000
+\item \# pages of documentation (user  + ref manuals): $\sim$ 1000
 \end{itemize}
 
 \item {\bf Conformational Analysis:} applications dealing with
@@ -84,7 +78,7 @@ statistics are:
 \begin{itemize}
 \item \# classes: 110
 \item \# lines of C++/python: 49,000
-\item \# pages of documentation: $\sim$ 800
+\item \# pages of documentation (user + ref manuals): $\sim$ 800
 \end{itemize}
 
 \item {\bf Data Analysis:} applications used to handle input data and
@@ -92,28 +86,48 @@ statistics are:
   (in particular the XPath query language). These tools allow
   automating data storage, parsing and retrieval, so that upon running
   calculations with applications, statistical analysis and plots are
-  merely a handful of python lines away.
+a handful of python lines away.
 
 \item {\bf Large assemblies:} applications dealing with
-  macro-molecular assemblies.
+  macro-molecular assemblies involving from tens to hundreds of
+  macro-molecules.
 \end{itemize}
 
 \paragraph{The Structural Bioinformatics Library for developers.}
+Development with the \sbl can occur at two levels.
+
 At the lowest level i.e. using classes from \sblcore and \sblmodels,
 developing novel with the \sbl is equivalent to using a
 state-of-the-art C++ library, such as CGAL
 (\url{http://www.cgal.org/}) or any boost library
 (\url{http://www.boost.org/}). In fact, the \sbl heavily relies on
-these two libraries.
+these two libraries. The \sblcore is organized into
+into four sub-sections:
 
-However, as opposed to CGAL and boost, the \sbl also features higher
-level classes, namely modules, which ease the development of a high
-level application. In fact, once modules are available, designing an
-application merely consists of connecting modules.
+\begin{itemize}
+\item CADS : Combinatorial Algorithms and Data Structures.
+
+\item GT : Computational geometry and computational topology.
+
+\item CSB : Computational Structural Biology.
+
+\item IO : Input / Output.
+\end{itemize}
+%%
+It should be stressed that these packages implement algorithms not
+available elsewhere. Due to the modular structure of the library,
+should more efficient implementation than ours be made available, 
+a substitution would occur.
+\medskip
+
+At the intermediate level, users may use modules to develop
+applications without the burden of instantiating low level classes.
+In fact, once modules are available, designing an application merely
+consists of connecting modules.
 
 
 \paragraph{Releases, distribution,  and licence.}
-The \sbl will be realized under a proprietary open source licence,
+The \sbl will be released  under a proprietary open source licence,
 similar to that of Rosetta and Rosetta commons 
 (\url{https://www.rosettacommons.org/}).
 %%
@@ -122,8 +136,10 @@ discretion, for private purposes. But distributing these changes or
 doing business is forbidden.
 
 The source code will be distributed from
-\url{http://structural-bioinformatics-library.org/}, as a tar ball and
-also via a git repository.
+\url{http://structural-bioinformatics-library.org/}, as a tarball and
+also via a git repository. Bugzilla will be used to handle user's
+feedback and bug tracking.
+\medskip
 
 The releases are scheduled as follows:
 \begin{itemize}
@@ -136,7 +152,6 @@ The releases are scheduled as follows:
 \item Second semester of 2015: applications from {\em large
   assemblies} group, and the accompanying low level classes.
 \end{itemize}
-
 
 
 
