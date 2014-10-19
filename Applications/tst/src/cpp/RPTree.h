@@ -701,6 +701,9 @@ public:
   //returns part of the statistic coming from subtree node_ptr 
   FT recursive_GTest(Tree_node* nodePtr,size_type & number_of_cells);
 
+
+  FT naturalPrune();
+  FT recursive_naturalPrune(Tree_node* node);
   
 
 };
@@ -2795,6 +2798,45 @@ void T_RPTree<TreeTraits>::recursive_logical_CTS_prune(Tree_node * node_ptr){
     recursive_logical_CTS_prune(node_ptr->left);
     recursive_logical_CTS_prune(node_ptr->right);
   }
+}
+
+
+template <class TreeTraits> 
+typename T_RPTree<TreeTraits>::FT T_RPTree<TreeTraits>::naturalPrune(){
+  CGAL_precondition(root!=NULL);
+  
+  return recursive_naturalPrune(root);
+}
+
+template <class TreeTraits> 
+typename T_RPTree<TreeTraits>::FT T_RPTree<TreeTraits>::recursive_naturalPrune(Tree_node * node_ptr){
+  CGAL_precondition(node_ptr!=NULL);
+  
+  typedef typename Point_cloud_slice::CountVec CountVec;
+  
+  CountVec cellCounts;
+  node_ptr->slice->getPopIdCounts(cellCounts);
+
+  FT leaf_cost = KTEstimator<CountVec,FT>(cellCounts, cellCounts.size()) + 1;
+  
+  if((node_ptr->left!=NULL)&&(node_ptr->right!=NULL)){
+    FT internal_cost = recursive_naturalPrune(node_ptr->left) +
+                       recursive_naturalPrune(node_ptr->right) + 1;
+    
+    if(leaf_cost<internal_cost){
+      node_ptr->pruned=true;
+      node_ptr->cost=leaf_cost;
+    }else{
+      node_ptr->pruned=false;
+      node_ptr->cost=internal_cost;
+    }
+  }else{
+    node_ptr->pruned=true;
+    node_ptr->cost=leaf_cost -1; //-1 because there is no choice: must be a leaf
+  }
+
+  return node_ptr->cost;
+ 
 }
 
 template <class TreeTraits> 

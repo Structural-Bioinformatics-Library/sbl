@@ -549,6 +549,77 @@ void Application_manager_blind::generate_output_expec_gain(string fname_base, bo
     }    
 }
 
+
+//get some info in resGtest and add the rest
+void Application_manager_blind::generate_outputGTest(string fname_base){//, string typestr){
+    
+    boost::filesystem::path file0 = (!if_name_mixed.empty()? if_name_mixed:if_name0);
+    boost::filesystem::path file1 = if_name1; 
+    
+    if(file0.is_relative())
+      resGtest.file0 = boost::filesystem::canonical(boost::filesystem::current_path() / 
+                           file0).string();
+    else
+      resGtest.file0 = file0.string();
+                           
+    if(file1.is_relative())
+      resGtest.file1 = boost::filesystem::canonical(boost::filesystem::current_path() / 
+                           file1).string();
+    else
+      resGtest.file1 = file1.string();
+                               
+    
+    resGtest.size_0 =  pc.getCounts()[0];
+    resGtest.size_1 =  pc.getCounts()[1];
+    
+//     resGtest.constant_c = constant_c;
+//     resGtest.proj_dir = proj_dir;
+//     resGtest.proportional_weights = proportional_weights;
+    
+    resGtest.rand_seed = rand_seed;
+//     resGtest.rand_seed2 = rand_seed2;
+    //resolution in linux for user/system times is 10000000ns=0.01s
+    resGtest.cpu_time=timerMDL.format(2, "%t");
+    
+    //XML result
+  
+    std::string extension=".xml";
+    
+    std::ofstream ofs2((boost::filesystem::path(xml_path) /  boost::filesystem::path( string("res_MDL_GTEST")+fname_base/*+typestr*/+extension)).string().c_str());
+    boost::archive::xml_oarchive xml(ofs2);
+    xml << boost::serialization::make_nvp("MDL_GTEST_RESULT",resGtest);
+  
+    for(unsigned p=0;p<pc.get_number_of_pops();p++){
+      Data_summary ds;
+      Point_cloud::pop_filtered_point_d_iterator beg=pc.get_begin_pop_filtered_point_d(p);
+      Point_cloud::pop_filtered_point_d_iterator end=pc.get_end_pop_filtered_point_d(p);
+      
+      //this doesn't make any sense here since population are sorted according to RP tree //ds.first_point=*beg;
+      ds.dim=pc.get_dim();
+      ds.n=pc.getCounts()[p];
+      ds.spec=pc.getSpec(p);
+      //dummy
+      //covariance;
+      T_barycenter_d<Kernel_d, Point_cloud::pop_filtered_point_d_iterator> barycentr;
+      ds.mean=barycentr(beg,end);
+      
+      stringstream ss;//create a stringstream
+      ss << "data"<<p;
+      
+      xml << boost::serialization::make_nvp(ss.str().c_str(),ds);
+      
+      //xml2 << boost::serialization::make_nvp(ss.str().c_str(),ds);
+      
+    }
+  
+
+
+ 
+  
+}
+
+
+
 //get some info in res and add the rest
 void Application_manager_blind::generate_output(string fname_base, bool rp){//, string typestr){
     
@@ -728,7 +799,7 @@ void Application_manager_blind::twopass_application(){
 
   stringstream ss;//create a stringstream for the base name
   ss<< fname0+"_"+fname1+ "_J" 
-    << iter_max << "_delta"<< delta ;
+    << iter_max ;//<< "_delta"<< delta ;
 
   std::string persistencefilename   = (makeProbGraph? (boost::filesystem::path(xml_path) / 
                              boost::filesystem::path( ss.str()+".persistence.csv" )).string() : "");
@@ -739,7 +810,7 @@ void Application_manager_blind::twopass_application(){
   
   T_CTW2<RPTree> ctw2;
   
-  ctw2.train_and_prune(res,pc,split_size_threshold,iter_max,delta,persistencefilename,pvalfilename);
+  ctw2.train_and_prune(resGtest,pc,split_size_threshold,iter_max,delta,persistencefilename,pvalfilename);
 
   std::string ofilename1 =(boost::filesystem::path(xml_path) /
                              boost::filesystem::path(  ss.str()+".avg_gains.csv" )).string();
@@ -757,7 +828,7 @@ void Application_manager_blind::twopass_application(){
         ofs2<<it->get<7>()<< " " << it->get<3>()<<" "<<it->get<6>()[0]<<endl; 
     }
 
-  
+    generate_outputGTest(ss.str());
   
 }
 

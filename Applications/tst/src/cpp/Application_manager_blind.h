@@ -99,6 +99,7 @@ protected:
   cpu_timer timerKNNSWS;
   
   RP_MDL_result res;
+  RP_MDL_GTest_result resGtest;
   MutInfo_result mutinfo_res;
   
   bool compute_expectedGain;
@@ -157,6 +158,7 @@ public:
   void mutinfo_application2(string typestr);*/
 
   void generate_output(std::string fname_base,bool rp=true);//, std::string typestr);
+  void generate_outputGTest(std::string fname_base);
   void generate_mutinfo_output(std::string fname_base);//, std::string typestr);
   void generate_output_expec_gain(std::string fname_base, bool rp, std::string header, bool nonseq, std::string graphFname);
 

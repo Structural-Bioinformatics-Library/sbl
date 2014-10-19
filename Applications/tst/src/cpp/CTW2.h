@@ -271,10 +271,11 @@ public:
 
 
     
-        void train_and_prune(RP_MDL_result & res,Point_Cloud & pc, int split_size_threshold,
+        void train_and_prune(RP_MDL_GTest_result & res,Point_Cloud & pc, int split_size_threshold,
                          int iter_max, double delta, std::string persistencefname, 
                          std::string pvalueFname) {
 
+      
         bool makeGraph=!persistencefname.empty();
 
         bool apost_weights= false;
@@ -310,7 +311,7 @@ public:
             }
             
              
-            double conditional_cost = tree.prune();
+            double conditional_cost = tree.naturalPrune();
             
             double nohyper_pvalue = std::min(1.,exp2(conditional_cost-uncond_cost));
          
@@ -323,6 +324,7 @@ public:
             
             pval_ofs<<gtest_pvalue<<endl;
             pvalues.insert(gtest_pvalue);
+            res.pvalues_list.push_back(gtest_pvalue);
             
 //             stringstream fname;
 //             fname << "tree" << i << ".xml";
@@ -352,8 +354,15 @@ public:
         int nalpha = sizeof(alpha) / sizeof(double);
         for(int i=0;i<nalpha;i++){
           unsigned accepted_hypothesis=combine_pvalues( alpha[i],pvalues);
+          res.alpha_hyp.push_back(std::pair<double,unsigned>(alpha[i],accepted_hypothesis));
           cout << "alpha: "<<  alpha[i] << " accepted_hypothesis: " << accepted_hypothesis<<endl;
+          if(alpha[i]==0.05)
+             res.accepted_hypothesis0_05 = accepted_hypothesis;
         }
+
+        res.max_iter=iter_max;
+        //res.delta = delta;
+        res.split_size_threshold = split_size_threshold;
         
         
         if(makeGraph) {

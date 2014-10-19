@@ -6,6 +6,7 @@
 #include "Instantiations.h"
 #include <boost/concept_check.hpp>
 #include <CGAL/Plane_3.h>
+#include <boost/serialization/utility.hpp>
 
 class Data_summary{
 public:
@@ -60,16 +61,19 @@ public:
 
 };
 
-class RP_MDL_result2{
+class RP_MDL_GTest_result{
 public:
   std::string file0, file1;
   int split_size_threshold;
+//  double delta;
+//  double constant_c;
   Point_cloud::size_type  size_0, size_1;
   unsigned int rand_seed;
   std::string cpu_time;
   int max_iter;
   std::vector<double> pvalues_list;
   std::vector<std::pair<double,unsigned > > alpha_hyp;
+  unsigned accepted_hypothesis0_05;
 
   
 };
@@ -192,6 +196,23 @@ void serialize(Archive & ar, MutInfo_result & r, const unsigned int version)
 }
 
 
+template<class Archive>
+void serialize(Archive & ar, RP_MDL_GTest_result & r, const unsigned int version)
+{
+    ar & boost::serialization::make_nvp("file0", r.file0);
+    ar & boost::serialization::make_nvp("file1", r.file1);
+    ar & boost::serialization::make_nvp("split_size_threshold", r.split_size_threshold);
+    ar & boost::serialization::make_nvp("size_0", r.size_0);
+    ar & boost::serialization::make_nvp("size_1", r.size_1);
+    ar & boost::serialization::make_nvp("rand_seed", r.rand_seed);
+    ar & boost::serialization::make_nvp("cpu_time", r.cpu_time);
+    ar & boost::serialization::make_nvp("iterations", r.max_iter);
+    ar & boost::serialization::make_nvp("pvalues_list", r.pvalues_list);
+    ar & boost::serialization::make_nvp("alpha_hyp", r.alpha_hyp);
+    ar & boost::serialization::make_nvp("accepted_hypothesis0_05", r.accepted_hypothesis0_05);
+
+  
+};
 
 template<class Archive>
 void serialize(Archive & ar, RP_MDL_result & r, const unsigned int version)
