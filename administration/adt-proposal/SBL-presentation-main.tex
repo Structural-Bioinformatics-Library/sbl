@@ -125,6 +125,25 @@ applications without the burden of instantiating low level classes.
 In fact, once modules are available, designing an application merely
 consists of connecting modules.
 
+\paragraph{Interoperability.} The \sbl is interoperable with existing
+molecular modeling systems, at several levels:
+\begin{itemize}
+\item 
+At the library level, our state-of-the-art algorithms (e.g. the
+computation of molecular surfaces and volumes) can be integrated
+within existing software (e.g. molecular dynamics software), by
+instantiating the required classes from \abscore.
+
+\item At the application level, our applications can easily be integrated
+within processing pipelines, since they take input formats (in
+particular the PDB file format), and generate outputs in XML format.
+
+\item Finally, for visualization purposes, our applications generate outputs
+fro the two reference molecular modeling environments, namely Visual
+Molecular Dynamics (\url{http://www.ks.uiuc.edu/Research/vmd/}) and
+Pymol (\url{http://www.pymol.org/}).
+\end{itemize}
+
 
 \paragraph{Releases, distribution,  and licence.}
 The \sbl will be released  under a proprietary open source licence,
