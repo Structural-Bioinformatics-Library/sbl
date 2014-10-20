@@ -387,6 +387,7 @@ initialize(void)
   Workflow_vertex shellingp = this->m_workflow.template register_module<Shelling_patch_module>("Shelling of Patch at Interface");
   this->m_workflow.make_module_loop_flow(classifier_and_boundary, shellingp, Set_is_in_patch_for_shelling_of_partner(), "boundary and interfaces");
 
+  //volume should be run before shelling for the packing settings: so we put it after the shelling.
   Workflow_vertex volume = this->m_workflow.template register_module<Surface_volume_module>("Surface / Volume");
   this->m_workflow.make_module_flow(acomplex, volume, &set_alpha_complex_for_volume, "alpha-complex");
 
