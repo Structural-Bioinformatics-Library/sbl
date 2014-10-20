@@ -2,8 +2,8 @@
 #define _SBL_GT_DELAUNAY_TRIANGULATION_EXTENSION_3_HPP_
 
 /** \file Delaunay_triangulation_extension_3.hpp
-   \brief Simple predicates and constructions for the CGAL 3D Delaunay Triangulation.
-   \author Tom Dreyfus
+   \brief Simple predicates and constructions for the 3D Delaunay triangulation.
+   \author Frederic Cazals and Tom Dreyfus
    \details 
    <b>Namespace</b>: GT\n
 

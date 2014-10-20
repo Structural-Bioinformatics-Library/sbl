@@ -7,9 +7,11 @@
    \details 
    <b>Namespace</b>: IO\n
 
-   <b>Dependency level</b>: 4\n
+   <b>Dependency level</b>: 1\n
 
    <b>Dependency list</b>:
+
+   \li SBL/IO/VMD_draw.hpp
  
    <b>External Dependency list</b> : 
 
@@ -31,6 +33,7 @@ namespace SBL
   namespace IO
   {
 
+    //! Draws in VMD format a 3D sphere represented by the input 3D weighted point.
     template <class Drawer, class Point, class Weight>
     struct VMD_draw<Drawer, CGAL::Weighted_point<Point, Weight> >
     {
@@ -52,6 +55,7 @@ namespace SBL
       }
     };
 
+    //! Draws in VMD format a 3D segment represented by the two input 3D weighted points.
     template <class Drawer, class Point, class Weight>
     struct VMD_draw<Drawer, std::pair<CGAL::Weighted_point<Point, Weight>, CGAL::Weighted_point<Point, Weight> > >
     {
@@ -61,6 +65,7 @@ namespace SBL
       }
     };
 
+    //! Draws in VMD format a 3D triangle represented by the three input 3D weighted points.
     template <class Drawer, class Point, class Weight>
     struct VMD_draw<Drawer, CGAL::Triple<CGAL::Weighted_point<Point, Weight>, CGAL::Weighted_point<Point, Weight>, CGAL::Weighted_point<Point, Weight> > >
     {

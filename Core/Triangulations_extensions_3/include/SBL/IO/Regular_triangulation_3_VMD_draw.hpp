@@ -2,16 +2,20 @@
 #define _SBL_GT_IO_REGULAR_TRIANGULATION_3_VMD_DRAW_HPP_
 
 /** \file Regular_triangulation_3_VMD_draw.hpp
-   \brief Enriched 3D Weighted alpha-complex with VMD draw.
-   \author Tom Dreyfus
+   \brief Drawer for simplices of a 3D regular triangulation in VMD format.
+   \author Frederic Cazals and Tom Dreyfus
    \details 
-   <b>Namespace</b>: GT\n
+   <b>Namespace</b>: IO\n
 
-   <b>Dependency level</b>: 4\n
+   <b>Dependency level</b>: 3\n
 
    <b>Dependency list</b>:
 
-   \li SBL/GT/Regular_triangulation_extension_3.hpp
+   \li SBL/IO/Triangulation_3_VMD_draw.hpp
+
+   \li SBL/IO/Weighted_point_VMD_draw.hpp
+
+   \li SBL/GT/Delaunay_triangulation_extension_3.hpp
  
    <b>External Dependency list</b> : 
 
@@ -41,6 +45,7 @@ namespace SBL
   namespace IO
   {
 
+    //! Draws in VMD format the segment represented by the input edge of a 3D regular triangulation.
     template <class Drawer, class Gt, class Cb, class Allocator, bool Const>
     struct VMD_draw<Drawer, CGAL::Triple<CGAL::internal::CC_iterator<CGAL::Compact_container<CGAL::Regular_triangulation_cell_base_3<Gt, Cb>, Allocator>, Const>, int, int> >
     {
@@ -51,6 +56,7 @@ namespace SBL
       }
     };
 
+    //! Draws in VMD format the triangle represented by the input facet of a 3D triangulation.
     template <class Drawer, class Gt, class Cb, class Allocator, bool Const>
     struct VMD_draw<Drawer, std::pair<CGAL::internal::CC_iterator<CGAL::Compact_container<CGAL::Regular_triangulation_cell_base_3<Gt, Cb>, Allocator>, Const>, int> >
     {
@@ -65,6 +71,7 @@ namespace SBL
     };
 
 
+    //! Draws in VMD format the edges and facets of the input 3D regular triangulation.
     template <class Drawer, class Gt, class Tds>
     struct VMD_draw<Drawer, CGAL::Regular_triangulation_3<Gt, Tds>*>
     {
@@ -80,7 +87,7 @@ namespace SBL
       }
     };
 
-    //drawing the dual of edges
+    //! Draws in VMD format the facet dual of the input edge of the input 3D regular triangulation.
     template <class Drawer, class Gt, class Tds>
     struct VMD_draw<Drawer, std::pair<const CGAL::Regular_triangulation_3<Gt, Tds>*, typename CGAL::Regular_triangulation_3<Gt, Tds>::Edge> >
     {
@@ -166,7 +173,7 @@ namespace SBL
       }
     };
 
-    //drawing the dual of facets
+    //! Draws in VMD format the edge dual of the input facet of the input 3D regular triangulation.
     template <class Drawer, class Gt, class Tds>
     struct VMD_draw<Drawer, std::pair<const CGAL::Regular_triangulation_3<Gt, Tds>*, typename CGAL::Regular_triangulation_3<Gt, Tds>::Facet> >
     {

@@ -10,13 +10,11 @@
 
 */
 
-
-#define VERSION "0.1047-3.6-Ic-107"
+//Modules
 
 #ifndef _SBL_MODULES_MODULE_BASED_WORKFLOW_HPP_
 #include <SBL/Modules/Module_based_workflow.hpp>
 #endif
-//Modules
 
 #ifndef _SBL_MODULES_ALPHA_COMPLEX_OF_MOLECULAR_MODEL_MODULE_HPP_
 #include <SBL/Modules/Alpha_complex_of_molecular_model_module.hpp>
