@@ -76,8 +76,8 @@ key should be unique)}.
 concept \refPackage{ParticleAnnotator}.
 
 \li Annotations are stored in instances of classes such as
-SBL::Models::Default_annotated_atom_with_epick_traits,
-SBL::Models::Coarse_annotated_atom_with_epick_traits etc...
+SBL::Models::Default_annotated_atom_with_epick_traits::Particle_base,
+SBL::Models::Coarse_annotated_atom_with_epick_traits::Particle_base etc...
 
 
 \section sec-particle-annotator-using Using Annotators
@@ -91,7 +91,7 @@ field to annotate. Note that the particle is required to have the
 corresponding field, and a method for setting this field. For example,
 the annotator SBL::Models::T_Name_annotator_for_atoms requires that
 the particle has the method
-SBL::Models::Default_annotated_atom_with_epick_traits::set_annotated_name. In
+SBL::Models::Default_annotated_atom_with_epick_traits::Particle_base::set_annotated_name. In
 this case, if one wants to use the annotator with a particle that does
 not have this method, it is possible to give as a template parameter
 its own setter (i.e, a functor that sets the corresponding field of
@@ -101,8 +101,8 @@ It is also possible that other methods are required for setting the
 field of a particle: in the case of
 SBL::Models::T_Name_annotator_for_atoms, setting the name of an atom
 requires also two methods:
-SBL::Models::Default_annotated_atom_with_epick_traits::residue_name
-and SBL::Models::Default_annotated_atom_with_epick_traits::atom_name. 
+SBL::Models::Default_annotated_atom_with_epick_traits::Particle_base::residue_name
+and SBL::Models::Default_annotated_atom_with_epick_traits::Particle_base::atom_name. 
 
 \subsection sec-particle-annotator-using-loader Loader and Annotator
 
@@ -117,8 +117,8 @@ input file and sets the key-values properties of the annotator.
 \subsection sec-particle-annotator-using-multiple Multiple Annotators
 
 It is possible to use multiple annotations using the class
-SBL::Models::T_Particle_annotator_collector\<\TParam{Annotator1},
-\TParam{Annotator2}\>, that is itself a model of the concept
+SBL::Models::T_Particle_annotator_collector\<\TParam{ParticleAnnotator1},
+\TParam{ParticleAnnotator2}\>, that is itself a model of the concept
 \refPackage{ParticleAnnotator}. The two template parameters are
 different models of the concept \refPackage{ParticleAnnotator}, and
 the class SBL::Models::T_Particle_annotator_collector aims to use the

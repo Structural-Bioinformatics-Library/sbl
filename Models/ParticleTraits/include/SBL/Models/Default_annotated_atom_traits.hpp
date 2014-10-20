@@ -108,21 +108,25 @@ namespace SBL
 
       public:
 
+	//! Sets the annotated name of the atom.
 	inline void set_annotated_name(const std::string& name)
 	{
 	  this->m_annotated_name = name;
 	}
 
+	//! Returns the annotated name of the atom.
 	inline const std::string& get_annotated_name()const
 	{
 	  return this->m_annotated_name;
 	}
 
+	//! Sets the radius of the atom.
 	inline void set_radius(const typename Base::FT& radius)
 	{
 	  this->m_radius = radius;
 	}
 
+	//! Returns the radius of the atom.
 	inline const typename Base::FT& get_radius()const
 	{
 	  return this->m_radius;
@@ -191,11 +195,9 @@ namespace SBL
     };//end struct T_Default_annotated_atom_traits
 
     /**
-       \addPackageComponent{ParticleTraits,
-   
-       \struct Default_annotated_atom_with_exact_traits
-
-       \brief Traits class defining atoms traits (biophysical and geometric properties).
+       \addPackageComponent{ParticleTraits, Default_annotated_atom_with_exact_traits,
+       Traits class defining atoms traits (biophysical and geometric properties).,
+       Traits class defining atoms traits (biophysical and geometric properties).
        }
     */
     struct Default_annotated_atom_with_exact_traits :
@@ -205,11 +207,9 @@ namespace SBL
     };
 
     /**
-       \addPackageComponent{ParticleTraits,
-   
-       \struct Default_annotated_atom_with_epeck_traits
-
-       \brief Traits class defining atoms traits (biophysical and geometric properties).
+       \addPackageComponent{ParticleTraits, Default_annotated_atom_with_epeck_traits,
+       Traits class defining atoms traits (biophysical and geometric properties).,
+       Traits class defining atoms traits (biophysical and geometric properties).
        }
     */
     struct Default_annotated_atom_with_epeck_traits :
@@ -219,11 +219,9 @@ namespace SBL
     };
 
     /**
-       \addPackageComponent{ParticleTraits,
-   
-       \struct Default_annotated_atom_with_epick_traits
-
-       \brief Traits class defining atoms traits (biophysical and geometric properties).
+       \addPackageComponent{ParticleTraits, Default_annotated_atom_with_epick_traits,
+       Traits class defining atoms traits (biophysical and geometric properties).,
+       Traits class defining atoms traits (biophysical and geometric properties).
        }
     */
     struct Default_annotated_atom_with_epick_traits :

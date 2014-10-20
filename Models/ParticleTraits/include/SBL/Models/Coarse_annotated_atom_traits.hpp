@@ -95,21 +95,25 @@ namespace SBL
 
       public:
 
+	//! Sets the annotated name of the pseudo-atom.
 	inline void set_annotated_name(const std::string& name)
 	{
 	  this->m_annotated_name = name;
 	}
 
+	//! Returns the annotated name of the pseudo-atom.
 	inline const std::string& get_annotated_name()const
 	{
 	  return this->m_annotated_name;
 	}
 
+	//! Sets the radius of the pseudo-atom.
 	inline void set_radius(const typename Base::FT& radius)
 	{
 	  this->m_radius = radius;
 	}
 
+	//! Returns the radius of the pseudo-atom.
 	inline const typename Base::FT& get_radius()const
 	{
 	  return this->m_radius;
@@ -177,11 +181,9 @@ namespace SBL
     };//end class T_Coarse_annotated_atom_traits
 
     /**
-       \addPackageComponent{ParticleTraits,
-
-       \struct Coarse_annotated_atom_with_epeck_traits
-
-       \brief Traits class defining pseudo-atoms traits (biophysical and geometric properties).
+       \addPackageComponent{ParticleTraits, Coarse_annotated_atom_with_epeck_traits,
+       Traits class defining pseudo-atoms traits (biophysical and geometric properties).,
+       Traits class defining pseudo-atoms traits (biophysical and geometric properties).
        }
     */
     struct Coarse_annotated_atom_with_epeck_traits
@@ -191,11 +193,9 @@ namespace SBL
     };
 
     /**
-       \addPackageComponent{ParticleTraits,
-
-       \struct Coarse_annotated_atom_with_epick_traits
-
-       \brief Traits class defining pseudo-atoms traits (biophysical and geometric properties).
+       \addPackageComponent{ParticleTraits, Coarse_annotated_atom_with_epick_traits,
+       Traits class defining pseudo-atoms traits (biophysical and geometric properties).,
+       Traits class defining pseudo-atoms traits (biophysical and geometric properties).
        }
     */
     struct Coarse_annotated_atom_with_epick_traits

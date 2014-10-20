@@ -46,11 +46,12 @@ namespace SBL
     struct T_Particle_annotator_collector;
 
     /**
-       \addPackageInternalComponent{ParticleAnnotator,
-   
-       \struct Particle_annotator_collector
-
-       \brief Collector for models of ParticleAnnotator.
+       \addPackageComponent{ParticleAnnotator, T_Particle_annotator_collector,
+       Collector for models of ParticleAnnotator.,
+       
+       \tparam ParticleAnnotator1 Annotator that will be called in first.
+       
+       \tparam ParticleAnnotator2 Annotator that will be called in second.
        }
     */
     template <class ParticleAnnotator1, class ParticleAnnotator2>

@@ -200,6 +200,7 @@ namespace SBL
 	  return this->m_atom_serial_number;
 	}
 
+	//! Returns the PDB name of the atom.
 	const std::string& atom_name(void)const
 	{
 	  assert(this->m_is_built && !this->m_is_fake);
@@ -212,6 +213,7 @@ namespace SBL
 	  return this->m_alternate_location;
 	}
 
+	//! Returns the name of the residue containing this atom.
 	const std::string& residue_name(void)const
 	{
 	  assert(this->m_is_built && !this->m_is_fake);
@@ -551,11 +553,9 @@ namespace SBL
     T_Default_atom_traits<GeometricKernel, SystemItems>::Particle_base::s_count = 0;
 
     /**
-       \addPackageComponent{ParticleTraits,
-   
-       \struct Default_atom_with_exact_traits
-
-       \brief Traits class defining atoms traits (biophysical and geometric properties).
+       \addPackageComponent{ParticleTraits, Default_atom_with_exact_traits,
+       Traits class defining atoms traits (biophysical and geometric properties).,
+       Traits class defining atoms traits (biophysical and geometric properties).
        }
     */
     struct Default_atom_with_exact_traits :
@@ -565,11 +565,9 @@ namespace SBL
     };
 
     /**
-       \addPackageComponent{ParticleTraits,
-   
-       \struct Default_atom_with_epeck_traits
-
-       \brief Traits class defining atoms traits (biophysical and geometric properties).
+       \addPackageComponent{ParticleTraits, Default_atom_with_epeck_traits,
+       Traits class defining atoms traits (biophysical and geometric properties).,
+       Traits class defining atoms traits (biophysical and geometric properties).
        }
     */
     struct Default_atom_with_epeck_traits :
@@ -579,11 +577,9 @@ namespace SBL
     };
 
     /**
-       \addPackageComponent{ParticleTraits,
-   
-       \struct Default_atom_with_epick_traits
-
-       \brief Traits class defining atoms traits (biophysical and geometric properties).
+       \addPackageComponent{ParticleTraits, Default_atom_with_epick_traits,
+       Traits class defining atoms traits (biophysical and geometric properties).,
+       Traits class defining atoms traits (biophysical and geometric properties).
        }
     */
     struct Default_atom_with_epick_traits :
