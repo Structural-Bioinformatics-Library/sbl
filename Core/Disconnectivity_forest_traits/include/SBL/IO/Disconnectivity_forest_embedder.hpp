@@ -92,6 +92,7 @@ namespace SBL
       bool            m_is_increasing_weights;
 
     public:
+
       
       inline T_Disconnectivity_forest_embedder(const Forest& forest, bool is_by_weight_ordering = false)
 	: m_is_by_weight_ordering(is_by_weight_ordering),
