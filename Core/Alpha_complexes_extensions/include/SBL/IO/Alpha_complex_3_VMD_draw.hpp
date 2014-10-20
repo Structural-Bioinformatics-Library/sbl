@@ -11,6 +11,8 @@
 
    <b>Dependency list</b>:
 
+   \li SBL/IO/Regular_triangulation_3_VMD_draw.hpp
+
    <b>External Dependency list</b> : 
 
    \li CGAL
@@ -46,6 +48,7 @@ namespace SBL
   namespace IO
   {
 
+    //! Uses the VMD drawer of the base vertex of the fixed 3D \eql{\alpha}-complex.
     template <class Drawer, class Gt, class Vb>
     struct VMD_draw<Drawer, CGAL::Fixed_alpha_shape_vertex_base_3<Gt, Vb> >
     {
@@ -62,6 +65,7 @@ namespace SBL
       }
     };
 
+    //! Draws in VMD format the segment represented by the input edge of a fixed 3D \eql{\alpha}-complex.
     template <class Drawer, class Gt, class Cb, class Allocator, bool Const>
     struct VMD_draw<Drawer, CGAL::Triple<CGAL::internal::CC_iterator<CGAL::Compact_container<CGAL::Fixed_alpha_shape_cell_base_3<Gt, Cb>, Allocator>, Const>, int, int> >
     {
@@ -73,6 +77,7 @@ namespace SBL
       }
     };
 
+    //! Draws in VMD format the triangle represented by the input facet of a fixed 3D \eql{\alpha}-complex.
     template <class Drawer, class Gt, class Cb, class Allocator, bool Const>
     struct VMD_draw<Drawer, std::pair<CGAL::internal::CC_iterator<CGAL::Compact_container<CGAL::Fixed_alpha_shape_cell_base_3<Gt, Cb>, Allocator>, Const>, int> >
     {
@@ -86,6 +91,7 @@ namespace SBL
       }
     };
 
+    //! Draws in VMD format the edges and facets of the input fixed 3D \eql{\alpha}-complex for its \eql{\alpha} value.
     template <class Drawer, class Dt>
     struct VMD_draw<Drawer, CGAL::Fixed_alpha_shape_3<Dt>*>
     {
@@ -103,7 +109,7 @@ namespace SBL
       }
     };
 
-    //drawing the dual of edges
+    //! Draws in VMD format the facet dual of the input edge of a fixed 3D \eql{\alpha}-complex, using the underlaying Delaunay triangulation.
     template <class Drawer, class Dt>
     struct VMD_draw<Drawer, std::pair<const CGAL::Fixed_alpha_shape_3<Dt>*, typename CGAL::Fixed_alpha_shape_3<Dt>::Edge> >
     {
@@ -121,7 +127,7 @@ namespace SBL
       }
     };
 
-    //drawing the dual of facets
+    //! Draws in VMD format the edge dual of the input facet of a fixed 3D \eql{\alpha}-complex, using the underlaying Delaunay triangulation.
     template <class Drawer, class Dt>
     struct VMD_draw<Drawer, std::pair<const CGAL::Fixed_alpha_shape_3<Dt>*, typename CGAL::Fixed_alpha_shape_3<Dt>::Facet> >
     {
@@ -139,6 +145,7 @@ namespace SBL
       }
     };
 
+    //! Uses the VMD drawer of the base vertex of the 3D \eql{\alpha}-complex.
     template <class Drawer, class Gt, class Vb, class ExactAlphaComparisonTag, class Weight_tag>
     struct VMD_draw<Drawer, CGAL::Alpha_shape_vertex_base_3<Gt, Vb, ExactAlphaComparisonTag, Weight_tag> >
     {
@@ -156,6 +163,7 @@ namespace SBL
 
     };
 
+    //! Draws in VMD format the segment represented by the input edge of a 3D \eql{\alpha}-complex.
     template <class Drawer, class Gt, class Cb, class ExactAlphaComparisonTag, class Weight_tag, class Allocator, bool Const>
     struct VMD_draw<Drawer, CGAL::Triple<CGAL::internal::CC_iterator<CGAL::Compact_container<CGAL::Alpha_shape_cell_base_3<Gt, Cb, ExactAlphaComparisonTag, Weight_tag>, Allocator>, Const>, int, int> >
     {
@@ -167,6 +175,7 @@ namespace SBL
       }
     };
 
+    //! Draws in VMD format the triangle represented by the input facet of a 3D \eql{\alpha}-complex.
     template <class Drawer, class Gt, class Cb, class ExactAlphaComparisonTag, class Weight_tag, class Allocator, bool Const>
     struct VMD_draw<Drawer, std::pair<CGAL::internal::CC_iterator<CGAL::Compact_container<CGAL::Alpha_shape_cell_base_3<Gt, Cb, ExactAlphaComparisonTag, Weight_tag>, Allocator>, Const>, int> >
     {
@@ -180,6 +189,7 @@ namespace SBL
       }
     };
 
+    //! Draws in VMD format the edges and facets of the input 3D \eql{\alpha}-complex for its \eql{\alpha} value.
     template <class Drawer, class Dt, class ExactAlphaComparisonTag>
     struct VMD_draw<Drawer, CGAL::Alpha_shape_3<Dt, ExactAlphaComparisonTag>*>
     {
@@ -198,7 +208,7 @@ namespace SBL
       }
     };
 
-    //drawing the dual of edges
+    //! Draws in VMD format the facet dual of the input edge of a 3D \eql{\alpha}-complex, using the underlaying Delaunay triangulation.
     template <class Drawer, class Dt, class ExactAlphaComparisonTag>
     struct VMD_draw<Drawer, std::pair<const CGAL::Alpha_shape_3<Dt, ExactAlphaComparisonTag>*, typename CGAL::Alpha_shape_3<Dt, ExactAlphaComparisonTag>::Edge> >
     {
@@ -216,7 +226,7 @@ namespace SBL
       }
     };
 
-    //drawing the dual of facets
+    //! Draws in VMD format the edge dual of the input facet of a 3D \eql{\alpha}-complex, using the underlaying Delaunay triangulation.
     template <class Drawer, class Dt, class ExactAlphaComparisonTag>
     struct VMD_draw<Drawer, std::pair<const CGAL::Alpha_shape_3<Dt, ExactAlphaComparisonTag>*, typename CGAL::Alpha_shape_3<Dt, ExactAlphaComparisonTag>::Facet> >
     {

@@ -5,13 +5,13 @@
    \brief Draw a 3D point in VMD format.
    \author Tom Dreyfus
    \details 
-   <b>Namespace</b>: GT\n
+   <b>Namespace</b>: IO\n
 
-   <b>Dependency level</b>: 4\n
+   <b>Dependency level</b>: 1\n
 
    <b>Dependency list</b>:
 
-   \li SBL/GT/Triangulation_extension_3.hpp
+   \li SBL/IO/VMD_draw.hpp
  
    <b>External Dependency list</b> : 
 
@@ -33,6 +33,7 @@ namespace SBL
   namespace IO
   {
 
+    //! Draws in VMD format a 3D point.
     template <class Drawer, class K>
     struct VMD_draw<Drawer, CGAL::Point_3<K> >
     {
@@ -54,6 +55,7 @@ namespace SBL
       }
     };
 
+    //! Draws in VMD format a 3D segment.
     template <class Drawer, class K>
     struct VMD_draw<Drawer, std::pair<CGAL::Point_3<K>, CGAL::Point_3<K> > >
     {
@@ -69,6 +71,7 @@ namespace SBL
       }
     };
 
+    //! Draws in VMD format a 3D triangle.
     template <class Drawer, class K>
     struct VMD_draw<Drawer, CGAL::Triple<CGAL::Point_3<K>, CGAL::Point_3<K>, CGAL::Point_3<K> > >
     {

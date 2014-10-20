@@ -31,6 +31,7 @@ namespace SBL
   namespace IO
   {
 
+    //! Draws in VMD format a 3D sphere..
     template <class Drawer, class K>
     struct VMD_draw<Drawer, CGAL::Sphere_3<K> >
     {

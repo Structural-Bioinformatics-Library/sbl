@@ -9,13 +9,13 @@
 
    <b>Dependency level</b>: 0\n
 
-   <b>Dependency list</b>:\n
+   <b>Dependency list</b>: None\n
  
    <b>External Dependency list</b> : 
 
    \li CGAL
 
-   \li boost_serialization
+   \li boost/serialization
 */
 
 #ifndef _CGAL_WEIGHTED_POINT_H_
@@ -54,6 +54,7 @@ namespace boost
   namespace serialization
   {
 
+    //! Saves the coordinates of a 3D point in an archive.
     template <class Archive, class K>
     void save(Archive& ar, const CGAL::Point_3<K>& p, const unsigned BOOST_PFTO int version)
     {
@@ -65,7 +66,7 @@ namespace boost
       ar & make_nvp("z", z);
     }
 
-
+    //! Loads the coordinates of a 3D point from an archive.
     template <class Archive, class K>
     void load(Archive& ar, CGAL::Point_3<K>& p, const unsigned BOOST_PFTO int version)
     {
@@ -76,18 +77,21 @@ namespace boost
       p = CGAL::Point_3<K>(x, y, z);
     }
 
+    //! Serializes the coordinates of a 3D point w.r.t an archive (const).
     template <class Archive, class K>
     void serialize(Archive& ar, const CGAL::Point_3<K>& p, const unsigned BOOST_PFTO int version)
     {
       split_free(ar, const_cast<CGAL::Point_3<K>&>(p), version);
     }
 
+    //! Serializes the coordinates of a 3D point w.r.t an archive.
     template <class Archive, class K>
     void serialize(Archive& ar, CGAL::Point_3<K>& p, const unsigned BOOST_PFTO int version)
     {
       split_free(ar, p, version);
     }
 
+    //! Saves the coordinates and the weight of a 3D weighted point in an archive.
     template <class Archive, class Point, class Weight>
     void save(Archive& ar, const CGAL::Weighted_point<Point, Weight>& wp, const unsigned BOOST_PFTO int version)
     {
@@ -96,6 +100,7 @@ namespace boost
       ar & boost::serialization::make_nvp("weight", w);
     }
 
+    //! Loads the coordinates and the weight of a 3D weighted point from an archive.
     template <class Archive, class Point, class Weight>
     void load(Archive& ar, CGAL::Weighted_point<Point, Weight>& wp, const unsigned BOOST_PFTO int version)
     {
@@ -106,18 +111,21 @@ namespace boost
       wp = CGAL::Weighted_point<Point, Weight>(p, w);
     }
 
+    //! Serializes the coordinates and the weight of a 3D weighted point w.r.t an archive (const).
     template <class Archive, class Point, class Weight>
     void serialize(Archive& ar, const CGAL::Weighted_point<Point, Weight>& wp, const unsigned BOOST_PFTO int version)
     {
       split_free(ar, const_cast<CGAL::Weighted_point<Point, Weight>&>(wp), version);
     }
 
+    //! Serializes the coordinates and the weight of a 3D weighted point w.r.t an archive.
     template <class Archive, class Point, class Weight>
     void serialize(Archive& ar, CGAL::Weighted_point<Point, Weight>& wp, const unsigned BOOST_PFTO int version)
     {
       split_free(ar, wp, version);
     }
 
+    //! Saves a vertex of a 3D triangulation in an archive by serializing the point it is representing.
     template <class Archive, class Gt, class Vb>
     void save(Archive& ar, 
 	      const CGAL::Triangulation_vertex_base_3<Gt, Vb>& v, 
@@ -125,6 +133,8 @@ namespace boost
     {
       boost::serialization::serialize(ar, v.point(), version);
     }
+
+    //! Forbids the loading of a vertex of a 3D triangulation.
     template <class Archive, class Gt, class Vb>
     void load(Archive& ar, 
 	      CGAL::Triangulation_vertex_base_3<Gt, Vb>& v, 
@@ -132,6 +142,8 @@ namespace boost
     {
       assert(false);
     }
+
+    //! Serializes a vertex of a 3D triangulation w.r.t an archive.
     template <class Archive, class Gt, class Vb>
     void serialize(Archive& ar, 
 		   CGAL::Triangulation_vertex_base_3<Gt, Vb>& v, 
@@ -140,6 +152,7 @@ namespace boost
       split_free(ar, v, version);
     }
 
+    //! Saves a vertex of a 3D triangulation and its attached info in an archive.
     template <class Archive, class Info, class Gt, class Vb>
     void save(Archive& ar, 
 	      const CGAL::Triangulation_vertex_base_with_info_3<Info, Gt, Vb>& v, 
@@ -148,6 +161,8 @@ namespace boost
       boost::serialization::serialize(ar, v.point(), version);
       ar & boost::serialization::make_nvp("info", v.info());
     }
+
+    //! Forbids the loading of a vertex of a 3D triangulation with its attached info.
     template <class Archive, class Info, class Gt, class Vb>
     void load(Archive& ar, 
 	      CGAL::Triangulation_vertex_base_with_info_3<Info, Gt, Vb>& v, 
@@ -155,6 +170,8 @@ namespace boost
     {
       assert(false);
     }
+
+    //! Serializes a vertex of a 3D triangulation with its attached info w.r.t an archive.
     template <class Archive, class Info, class Gt, class Vb>
     void serialize(Archive& ar, 
 		   CGAL::Triangulation_vertex_base_with_info_3<Info, Gt, Vb>& v, 

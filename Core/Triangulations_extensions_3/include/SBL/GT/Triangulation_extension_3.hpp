@@ -11,7 +11,9 @@
  
    <b>Dependency list</b> : None\n
  
-   <b>External Dependency list</b> : None
+   <b>External Dependency list</b> : 
+
+   \li boost/serialization
 */
 
 #ifndef _STL_ASSERT_H_
