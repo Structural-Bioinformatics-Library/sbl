@@ -205,6 +205,10 @@ namespace SBL
 
       inline unsigned get_number_of_roots(void)const;
 
+      inline unsigned get_internal_path_length(void)const;
+
+      inline unsigned get_external_path_length(void)const;
+
       //! @}
       //! \name Output
       //! @{
@@ -536,6 +540,50 @@ namespace SBL
 	  n++;
       return n;
     }
+    
+    template <class ModuleInput, class ModuleTraits, bool MaximumTag>
+    unsigned
+    T_Morse_theory_based_watershed_transform_module<ModuleInput, ModuleTraits, MaximumTag>::
+    get_internal_path_length(void)const
+    {
+      std::vector<unsigned> vertices_depth(boost::num_vertices(this->m_active_forest), 0);
+      std::stack<typename boost::graph_traits<Active_graph>::vertex_descriptor> vertices;
+      for(typename boost::graph_traits<Active_graph>::vertex_iterator it = boost::vertices(this->m_active_forest).first;
+	  it != boost::vertices(this->m_active_forest).second; it++)
+	if(boost::in_degree(*it, this->m_active_forest) == 0)
+	  vertices.push(*it);
+
+      while(!vertices.empty())
+	{
+	  typename boost::graph_traits<Active_graph>::vertex_descriptor v = vertices.top();
+	  vertices.pop();
+	  for(typename boost::graph_traits<Active_graph>::out_edge_iterator it = boost::out_edges(v, this->m_active_forest).first;
+	      it != boost::out_edges(v, this->m_active_forest).second; it++)
+	    if(boost::out_degree(boost::target(*it, this->m_active_forest), this->m_active_forest) > 0)
+	      {
+		vertices.push(boost::target(*it, this->m_active_forest));
+		vertices_depth[boost::target(*it, this->m_active_forest)] = vertices_depth[v] + 1;
+	      }
+	}
+
+      unsigned n = 0;
+      for(unsigned i = 0; i < vertices_depth.size(); i++)
+	n += vertices_depth[i];
+      return n;
+    }
+    
+    template <class ModuleInput, class ModuleTraits, bool MaximumTag>
+    unsigned
+    T_Morse_theory_based_watershed_transform_module<ModuleInput, ModuleTraits, MaximumTag>::
+    get_external_path_length(void)const
+    {
+      unsigned n = this->get_internal_path_length();
+      for(typename boost::graph_traits<Active_graph>::vertex_iterator it = boost::vertices(this->m_active_forest).first;
+	  it != boost::vertices(this->m_active_forest).second; it++)
+	if(boost::out_degree(*it, this->m_active_forest) > 0)
+	  n += 2;
+      return n;
+    }
 
     template <class ModuleInput, class ModuleTraits, bool MaximumTag>
     template <class InputIterator>
@@ -814,6 +862,11 @@ namespace SBL
 	out << "Number of minima: " << n << std::endl;
       n = this->get_number_of_roots();
       out << "Number of trees: " << n << std::endl;
+
+      n = this->get_internal_path_length();
+      out << "Internal Path Length: " << n << std::endl;
+      n = this->get_external_path_length();
+      out << "External Path Length: " << n << std::endl;
     }
 
     template <class ModuleInput, class ModuleTraits, bool MaximumTag>
