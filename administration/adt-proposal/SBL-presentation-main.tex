@@ -4,8 +4,9 @@ The Structural Bioinformatics Library (\sbl) is a generic C++/python
 library that providing combinatorial, geometric and topological tools
 to solve problems in computational structural biology (CSB).
 %%
-Its design is meant to accommodate both the variety of models used in
-CSB and the variety of operations undertaken on this model.
+Its design is meant to accommodate both the variety of models coding
+the physical and chemical properties of macro-molecular systems, and
+the variety of operations undertaken on these models.
 %%
 The models supported either consist of unions of balls (van der Waals
 models, solvent accessible models), or representations based on
@@ -13,13 +14,13 @@ Cartesian or internal coordinates (distances and angles between the
 atoms).
 %%
 The operations revolve around the problem of understanding the
-relationship between the structure and function of macro-molecules and
-their complexes.
+relationship between the structure and the function of macro-molecules
+and their complexes, and deal with complementary aspects, namely
+geometric, topological, and combinatorial aspects.
 %%
 Software development in this context is especially challenging due to
-the interactions between models coding the physical and chemical
-properties and the advanced algorithmic operations involved
-(geometric, topological, combinatorial operations).
+the interactions between these complex models and operations.
+\medskip
 
 To accommodate this complexity, software components of the \sbl are
 organized into four categories:
@@ -27,7 +28,7 @@ organized into four categories:
 \begin{itemize}
 \item 
 {\bf \sblapplis:} end-user applications solving specific applied
-problems;
+problems.
 
 \item
 {\bf \sblcore:} low-level generic C++ classes
@@ -38,13 +39,12 @@ Library (CGAL), see \url{http://www.cgal.org}}.
 
 \item
 {\bf \sblmodels:} C++ {\em models} matching the C++ concepts required
-to instantiate the classes from \sblcore. These models are used to
-instantiate the classes from the core to develop the applications.
+to instantiate  classes from \sblcore.
 
 \item
-{\bf \sblmodules:} C++ template classes instantiating
-classes from the \codec{Core} with specific biophysical models from
-\codec{Models}. A module may be seen as a black box transforming an input into an
+{\bf \sblmodules:} C++ classes instantiating classes from
+the \sblcore with specific biophysical models from
+\sblmodels. A module may be seen as a black box transforming an input into an
 output. With modules, an application workflow consists of
 interconnected modules.
 \end{itemize}
@@ -72,7 +72,7 @@ statistics are:
   molecular flexibility.
 %%
 An overview of these applications together with the underlying
-components is presented on Fig. \ref{fig:sfm-dependencies}, and the corresponding
+components is presented on Fig. \ref{fig:ca-dependencies}, and the corresponding
 statistics are:
 %%
 \begin{itemize}
@@ -81,7 +81,7 @@ statistics are:
 \item \# pages of documentation (user + reference manuals): $\sim$ 800
 \end{itemize}
 
-\item {\bf Data Analysis:} applications used to handle input data and
+\item {\bf Data Analysis:} applications to handle input data and
   results, using standard tools revolving around the XML file format
   (in particular the XPath query language). These tools allow
   automating data storage, parsing and retrieval, so that upon running
@@ -95,14 +95,14 @@ a handful of python lines away.
 
 \paragraph{The \sbl for developers.}
 Development with the \sbl can occur at two levels.
+\medskip
 
-At the lowest level i.e. using classes from \sblcore and \sblmodels,
-developing novel with the \sbl is equivalent to using a
-state-of-the-art C++ library, such as CGAL
-(\url{http://www.cgal.org/}) or any boost library
-(\url{http://www.boost.org/}). In fact, the \sbl heavily relies on
-these two libraries. The \sblcore is organized into
-into four sub-sections:
+Low level developments may use classes from \sblcore
+and \sblmodels. In fact, such developments are equivalent to those
+based upon C++ libraries such as CGAL (\url{http://www.cgal.org/}) or
+boost C++ libraries (\url{http://www.boost.org/}). It should be
+noticed that the \sbl heavily relies on these libraries. The \sblcore
+is organized into into four sub-sections:
 
 \begin{itemize}
 \item CADS : Combinatorial Algorithms and Data Structures.
@@ -117,13 +117,14 @@ into four sub-sections:
 It should be stressed that these packages implement algorithms not
 available elsewhere, or available in non-generic guise. Due to the
 modular structure of the library, should valuable implementations be
-made available (e.g. in CGAL or boost), a substitution may occur.
+made available outside the \sbl (e.g. in CGAL or boost), a
+substitution may occur.
 \medskip
 
-At the intermediate level, users may use modules to develop
-applications without the burden of instantiating low level classes.
-In fact, once modules are available, designing an application merely
-consists of connecting modules.
+Intermediate level developments should be based upon modules, since
+modules allow the development of applications without the burden of
+instantiating low level classes.  In fact, once modules are available,
+designing an application merely consists of connecting modules.
 
 \paragraph{Interoperability.} The \sbl is interoperable with existing
 molecular modeling systems, at several levels:
@@ -132,27 +133,33 @@ molecular modeling systems, at several levels:
 At the library level, our state-of-the-art algorithms (e.g. the
 computation of molecular surfaces and volumes) can be integrated
 within existing software (e.g. molecular dynamics software), by
-instantiating the required classes from \abscore.
+instantiating the required classes from \sblcore, or using the
+adequate modules.
 
 \item At the application level, our applications can easily be integrated
-within processing pipelines, since they take input formats (in
-particular the PDB file format), and generate outputs in XML format.
+within processing pipelines, since the format used for input and
+output are standard ones.  (For input, the PDB format can always be
+used. For output, our applications generate XML files.)
 
 \item Finally, for visualization purposes, our applications generate outputs
-fro the two reference molecular modeling environments, namely Visual
+for  the two reference molecular modeling environments, namely Visual
 Molecular Dynamics (\url{http://www.ks.uiuc.edu/Research/vmd/}) and
 Pymol (\url{http://www.pymol.org/}).
 \end{itemize}
 
 
 \paragraph{Releases, distribution,  and licence.}
-The \sbl will be released  under a proprietary open source licence,
-similar to that of Rosetta and Rosetta commons 
-(\url{https://www.rosettacommons.org/}).
+The \sbl will be released  under a proprietary open source licence.
+% similar to that of Rosetta and Rosetta commons 
+% (\url{https://www.rosettacommons.org/}).
 %%
 In a nutshell, academic users can use and modify the code at their
 discretion, for private purposes. But distributing these changes or
 doing business is forbidden.
+%%
+However, novel capabilities matching the design choices of the library
+will be welcome.
+
 
 The source code will be distributed from
 \url{http://structural-bioinformatics-library.org/}, as a tarball and
