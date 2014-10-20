@@ -102,7 +102,7 @@ struct T_Space_filling_model_interface_finder_traits;
    or SBL::Models::Loaded_label_traits for representing the domain's
    level.
 
-   \tparam AnnotationLoaders It follows the concept \refPackage{ParticlesAnnotator}.
+   \tparam AnnotationLoaders It follows the concept \refPackage{ParticleAnnotator}.
 
    \tparam ParticleTraitsBase Traits class defining the type of particles (atoms or pseudo-atoms) following the concept \refPackage{ParticleTraits}.
 

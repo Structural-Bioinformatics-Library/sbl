@@ -80,7 +80,7 @@ struct T_Space_filling_model_interface_traits;
    SBL::Models::Extra_label_traits\, that provides one label for all
    the extra particles.
 
-   \tparam AnnotationLoaders It follows the concept \refPackage{ParticlesAnnotator}.
+   \tparam AnnotationLoaders It follows the concept \refPackage{ParticleAnnotator}.
 
    \tparam ParticleTraitsBase Traits class defining the type of particles (atoms or pseudo-atoms) following the concept \refPackage{ParticleTraits}.
 
