@@ -27,6 +27,14 @@
 #include <SBL/Modules/Loader_base.hpp>
 #endif
 
+#ifndef _SBL_MODULES_MODULE_CONJUNCTION_HPP_
+#include <SBL/Modules/Module_conjunction.hpp>
+#endif
+
+#ifndef _SBL_MODULES_MODULE_DISJUNCTION_HPP_
+#include <SBL/Modules/Module_disjunction.hpp>
+#endif
+
 #ifndef _BOOST_GRAPH_ADJACENCY_LIST_HPP_
 #define _BOOST_GRAPH_ADJACENCY_LIST_HPP_
 #include <boost/graph/adjacency_list.hpp>
@@ -127,6 +135,9 @@ namespace SBL
 
     private:
 
+      template <class ModuleOrLoader1, class ModuleOrLoader2, bool IsConjunction, bool IsFirst>
+      struct T_Set_loader_or_module;
+
       struct Is_next_from_module_default;
 
       struct Is_next_from_loader_default;
@@ -208,6 +219,10 @@ namespace SBL
 	//! Transformer from the in loader to the out module.
 	Loader_transformer    join_loader_to_module;
 	
+	Module_loop_specifier* module_loop_specifier;
+	
+	Loader_loop_specifier* loader_loop_specifier;
+
 	//! Tag checking that this edge is a loop edge.
 	bool            is_loop_edge;
 	
@@ -219,6 +234,8 @@ namespace SBL
 	    is_next_from_loader(Is_next_from_loader_default()),
 	    join_modules(join),
 	    join_loader_to_module(),
+	    module_loop_specifier(NULL),
+	    loader_loop_specifier(NULL),
 	    is_loop_edge(false),
 	    is_conditional_edge(false)
 	{
@@ -229,6 +246,8 @@ namespace SBL
 	    is_next_from_loader(next),
 	    join_modules(),
 	    join_loader_to_module(join),
+	    module_loop_specifier(NULL),
+	    loader_loop_specifier(NULL),
 	    is_loop_edge(false),
 	    is_conditional_edge(false)
 	{
@@ -239,6 +258,8 @@ namespace SBL
 	  is_next_from_loader(Is_next_from_loader_default()),
 	  join_modules(join),
 	  join_loader_to_module(),
+	  module_loop_specifier(NULL),
+	  loader_loop_specifier(NULL),
 	  is_loop_edge(false),
 	  is_conditional_edge(false)
 	{
@@ -249,6 +270,8 @@ namespace SBL
 	  is_next_from_loader(Is_next_from_loader_default()),
 	  join_modules(),
 	  join_loader_to_module(join),
+	  module_loop_specifier(NULL),
+	  loader_loop_specifier(NULL),
 	  is_loop_edge(false),
 	  is_conditional_edge(false)
 	{
@@ -259,6 +282,8 @@ namespace SBL
 	  is_next_from_loader(Is_next_from_loader_default()),
 	  join_modules(),
 	  join_loader_to_module(),
+	  module_loop_specifier(NULL),
+	  loader_loop_specifier(NULL),
 	  is_loop_edge(false),
 	  is_conditional_edge(false)
 	{
@@ -530,6 +555,8 @@ namespace SBL
       inline bool is_end_vertex(Vertex u)const;
 
       inline bool is_module_vertex(Vertex u)const;
+
+      inline bool is_logical_module_vertex(Vertex u)const;
       
       inline bool is_loader_vertex(Vertex u)const;
 
@@ -562,6 +589,14 @@ namespace SBL
 
       //! Duplicate the module in another vertex: useful for avoiding duplication of the input options. 
       inline Vertex copy_module(Vertex u, const std::string& name = "");
+
+      //! Make a module that is the conjunction of the two input modules / loaders.
+      template <class ModuleOrLoader1, class ModuleOrLoader2>
+      inline Vertex make_conjunction(Vertex u, Vertex v);
+
+      //! Make a module that is the disjunction of the two input modules / loaders.
+      template <class ModuleOrLoader1, class ModuleOrLoader2>
+      inline Vertex make_disjunction(Vertex u, Vertex v);
 
       //! @}
       //! \name Flows
@@ -610,11 +645,15 @@ namespace SBL
 
     private:
 
-      inline void update_stack_from_source(Vertex u, std::deque<Vertex>& vertices);
+      inline void run_loader(Vertex u, bool verbose, std::ostream& out);
 
-      //adds the target to the stack if it is possible to set up all
-      //its input from the in edges. Used in a loop for pushing again the input module.
-      inline void update_loop(Vertex u, std::deque<Vertex>& vertices);
+      inline void run_module(Vertex u, bool verbose, std::ostream& out);
+
+      inline void run_vertex(Vertex u, bool verbose, std::ostream& out);
+
+      inline void update_stack(Edge e, std::deque<Vertex>& vertices);
+
+      inline void finalize_run(bool verbose, std::ostream& out);
 
       //! Goes through the graph and compute the loop level of each vertex, i.e the number of loops the vertex is.
       inline void compute_loop_levels(void);
@@ -696,6 +735,8 @@ namespace SBL
       {
       }
 
+      inline bool is_initialized(void)const{return this->m_is_initialized;}
+
       virtual std::string name(void)const = 0;
 
       virtual bool is_continuing(Module_base&)const = 0;
@@ -708,6 +749,8 @@ namespace SBL
 
       virtual void increment(Module_base&) = 0;
 
+      virtual void finalize(Module_base&) {};
+
       inline std::string operator()(void)const
       {
 	return this->name();
@@ -715,7 +758,7 @@ namespace SBL
 
       inline bool operator()(Module_base& module)const
       {
-	return this->is_continuing(module);
+	return !this->m_is_initialized || this->is_continuing(module);
       }
 
       inline void operator()(Module_base& module_in, Module_base& module_out)
@@ -729,7 +772,10 @@ namespace SBL
 	this->update_module(module_in, module_out);
 	this->increment(module_in);
 	if(!this->is_continuing(module_in))
-	  this->m_is_initialized = false;
+	  {
+	    this->finalize(module_in);
+	    this->m_is_initialized = false;
+	  }
       }
 
     };//end Module_loop_specifier
@@ -750,6 +796,8 @@ namespace SBL
       {
       }
 
+      inline bool is_initialized(void)const{return this->m_is_initialized;}
+
       virtual std::string name(void)const = 0;
 
       virtual bool is_continuing(Loader_base&)const = 0;
@@ -762,14 +810,16 @@ namespace SBL
 
       virtual void increment(Loader_base&) = 0;
 
+      virtual void finalize(Module_base&) {};
+
       inline std::string operator()(void)const
       {
 	return this->name();
       }
 
-      inline bool operator()(Loader_base& module)const
+      inline bool operator()(Loader_base& loader)const
       {
-	return this->is_continuing(module);
+	return !this->m_is_initialized || this->is_continuing(loader);
       }
 
       inline void operator()(Loader_base& module_in, Module_base& module_out)
@@ -783,10 +833,63 @@ namespace SBL
 	this->update_module(module_in, module_out);
 	this->increment(module_in);
 	if(!this->is_continuing(module_in))
-	  this->m_is_initialized = false;
+	  {
+	    this->finalize(module_in);
+	    this->m_is_initialized = false;
+	  }
       }
 
     };//end Loader_loop_specifier
+
+    //! Set the input loader or module of a conjunction or disjunction module.
+    template <class Dummy>
+    template <class ModuleOrLoader1, class ModuleOrLoader2, bool IsConjunction, bool IsFirst>
+    struct T_Module_based_workflow<Dummy>::T_Set_loader_or_module
+    {
+      inline void operator()(SBL::Modules::Module_base& module_in, SBL::Modules::Module_base& module_out)const
+      {
+	if(IsFirst)
+	  {
+	    ModuleOrLoader1* module_1 = dynamic_cast<ModuleOrLoader1*>(&module_in);
+	    assert(module_1 != NULL);
+	    if(IsConjunction)
+	      ((SBL::Modules::T_Module_conjunction<ModuleOrLoader1, ModuleOrLoader2>&)module_out).get_conjunction_1() = module_1;
+	    else
+	      ((SBL::Modules::T_Module_disjunction<ModuleOrLoader1, ModuleOrLoader2>&)module_out).get_disjunction_1() = module_1;
+	  }
+	else
+	  {
+	    ModuleOrLoader2* module_2 = dynamic_cast<ModuleOrLoader2*>(&module_in);
+	    assert(module_2 != NULL);
+	    if(IsConjunction)
+	      ((SBL::Modules::T_Module_conjunction<ModuleOrLoader1, ModuleOrLoader2>&)module_out).get_conjunction_2() = module_2;
+	    else
+	      ((SBL::Modules::T_Module_disjunction<ModuleOrLoader1, ModuleOrLoader2>&)module_out).get_disjunction_2() = module_2;
+	  }
+      }
+
+      inline void operator()(SBL::Modules::Loader_base& loader_in, SBL::Modules::Module_base& module_out)const
+      {
+	if(IsFirst)
+	  {
+	    ModuleOrLoader1* loader_1 = dynamic_cast<ModuleOrLoader1*>(&loader_in);
+	    assert(loader_1 != NULL);
+	    if(IsConjunction)
+	      ((SBL::Modules::T_Module_conjunction<ModuleOrLoader1, ModuleOrLoader2>&)module_out).get_conjunction_1() = loader_1;
+	    else
+	      ((SBL::Modules::T_Module_disjunction<ModuleOrLoader1, ModuleOrLoader2>&)module_out).get_disjunction_1() = loader_1;
+	  }
+	else
+	  {
+	    ModuleOrLoader2* loader_2 = dynamic_cast<ModuleOrLoader2*>(&loader_in);
+	    assert(loader_2 != NULL);
+	    if(IsConjunction)
+	      ((SBL::Modules::T_Module_conjunction<ModuleOrLoader1, ModuleOrLoader2>&)module_out).get_conjunction_2() = loader_2;
+	    else
+	      ((SBL::Modules::T_Module_disjunction<ModuleOrLoader1, ModuleOrLoader2>&)module_out).get_disjunction_2() = loader_2;
+	  }
+      }
+    };//end struct T_Set_loader_or_module
 
     //! Default predicate returning always true.
     template <class Dummy>
@@ -841,6 +944,9 @@ namespace SBL
 	    
 	    out << ">, shape=rectangle, URL=\"\\ref " << this->m_self->get_loader(v).get_name() << "\"]";	
 	  }
+
+	else if(this->m_self->is_logical_module_vertex(v))
+	  out <<  ">, shape=triangle, fillcolor=gray, style=filled]";
 
 	else if(this->m_self->is_module_vertex(v))
 	  {
@@ -952,134 +1058,239 @@ namespace SBL
     }
 
     template <class Dummy>
+    void T_Module_based_workflow<Dummy>::run_loader(Vertex u, bool verbose, std::ostream& out)
+    {
+      assert(this->is_loader_vertex(u) && this->get_loader(u).is_runnable());
+	
+      if(verbose)
+	{
+	  if(this->m_is_colored_log)
+	    out << "\x1b[32;4m";
+	  out << "Statistics";
+	  if(this->m_is_colored_log)
+	    out << "\x1b[0m" << "\x1b[32m";
+	  out << ":"  << std::endl;
+	}
+      this->get_loader(u).load(verbose, out);
+      if(verbose)
+	{
+	  if(this->m_is_colored_log)
+	    out << "\x1b[0m";
+	  out << std::endl;
+	}
+    }
+
+    template <class Dummy>
+    void T_Module_based_workflow<Dummy>::run_module(Vertex u, bool verbose, std::ostream& out)
+    {
+      assert(this->is_module_vertex(u) && this->get_module(u).is_runnable());
+
+      this->get_module(u).run(verbose, out);
+      if(!this->is_logical_module_vertex(u) && verbose)
+	{
+	  if(this->m_is_colored_log)
+	    out << "\x1b[32;4m";
+	  out << "Statistics";
+	  if(this->m_is_colored_log)
+	    out << "\x1b[0m" << "\x1b[32m";
+	  out << ":"  << std::endl;
+	  this->get_module(u).statistics(out);
+	  if(this->m_is_colored_log)
+	    out << "\x1b[0m";
+	  out << std::endl;
+	}
+      if(!this->is_logical_module_vertex(u) && this->is_to_be_reported(u))
+	{
+	  if(verbose)
+	    {
+	      if(this->m_is_colored_log)
+		out << "\x1b[34m";
+	      out << "Report";
+	      if(this->m_is_colored_log)
+		out << "\x1b[0m" << "\x1b[0m";
+	      out << "..."  << std::endl << std::endl;
+	    }
+	  std::string loop_names_conc = "";
+	  if(!this->m_loop_names[u].empty())
+	    loop_names_conc = this->m_loop_names[u][0] + "_";
+	  for(unsigned i = 1; i < this->m_loop_names[u].size(); i++)
+	    loop_names_conc += this->m_loop_names[u][i] + "_";
+	  this->get_module(u).report(this->get_output_prefix() + loop_names_conc);
+	}
+    }
+
+    template <class Dummy>
+    void T_Module_based_workflow<Dummy>::run_vertex(Vertex u, bool verbose, std::ostream& out)
+    {
+       //update the name of the loop if any
+      if(this->is_at_start_of_loop(u))
+	this->m_loop_names[u].back() = this->m_graph[u].module_loop_name();
+
+      //run the loader / module in the vertex, dump statistics, and report if necessary
+      this->step_begin(u);
+      if(this->is_loader_vertex(u))
+	this->run_loader(u, verbose, out);
+      else
+	this->run_module(u, verbose, out);
+      this->step_end(u);
+
+    }
+
+    template <class Dummy>
+    void T_Module_based_workflow<Dummy>::update_stack(Edge e, std::deque<Vertex>& vertices)
+    {
+      Vertex u = boost::source(e, this->m_graph);
+      Vertex v = boost::target(e, this->m_graph);
+
+      //a loader is always runnable, push it directly. note that in
+      //this case, u is necessarily the start vertex.
+      if(this->is_loader_vertex(v))
+	{
+	  assert(this->is_start_vertex(u));
+	  vertices.push_back(v);
+	  return;
+	}
+
+      //If u is at that start of a loop, it has only one incident edge
+      //that is the loop edge. The loop has already started (since u
+      //was in the stack): if the loop is not ended (i.e it is
+      //initialized), we update the input of u and push again u in the
+      //stack if it is runnable. If it is not runnable, we iterate
+      //over the loop until we reach the end of the loop or u is
+      //runnable.
+      if(this->is_at_start_of_loop(u))
+	{
+	  assert(boost::in_degree(u, this->m_graph) == 1);
+	  assert(this->is_loop_edge(*boost::in_edges(u, this->m_graph).first));
+	  Edge f = *boost::in_edges(u, this->m_graph).first;
+	  bool is_runnable = false;
+	  if(this->is_loader_vertex(boost::source(f, this->m_graph)))
+	    {
+	      while(!is_runnable && this->m_graph[f].loader_loop_specifier->is_initialized())
+		{
+		  this->m_graph[f].join_loader_to_module(this->get_loader(boost::source(f, this->m_graph)), this->get_module(u));
+		  is_runnable = this->get_module(u).is_runnable();
+		}
+	    }
+	  else if(this->is_module_vertex(boost::source(f, this->m_graph)))
+	    {
+	      while(!is_runnable && this->m_graph[f].module_loop_specifier->is_initialized())
+		{
+		  this->m_graph[f].join_modules(this->get_module(boost::source(f, this->m_graph)), this->get_module(u));
+		  is_runnable = this->get_module(u).is_runnable();
+		}
+	    }
+	  if(is_runnable)
+	    {
+	      vertices.push_back(u);
+	      //update the loop names
+	      for(unsigned i = 0; i < this->m_loop_levels[boost::source(f, this->m_graph)]; i++)
+		this->m_loop_names[u][i] = this->m_loop_names[boost::source(f, this->m_graph)][i];
+	    }
+	}
+
+      //do not add end vertex
+      if(this->is_end_vertex(v))
+	return;
+
+      //at this point, all vertices should be modules
+      assert(this->is_module_vertex(v));
+
+      //if v is an optional module and the option was not selected, skip it
+      if(this->m_optional_modules_tags.find(v) != this->m_optional_modules_tags.end() &&
+	 !this->m_optional_modules_tags.find(v)->second)
+	return;
+
+      //update the module of v.
+      if(this->is_loader_vertex(u))
+	this->m_graph[e].join_loader_to_module(this->get_loader(u), this->get_module(v));
+      else if(this->is_module_vertex(u))
+	this->m_graph[e].join_modules(this->get_module(u), this->get_module(v));
+
+	
+      //push v if it is runnable
+      if(this->get_module(v).is_runnable())
+	{
+	  vertices.push_back(v);
+	  for(unsigned i = 0; i < this->m_loop_levels[u]; i++)
+	    this->m_loop_names[v][i] = this->m_loop_names[u][i];
+	}
+
+      //if v is not runnable but at the start of a loop, we should
+      //iterate over the loop until the end of loop or v is runnable.
+      else if(this->is_at_start_of_loop(v))
+	{
+    	  assert(boost::in_degree(v, this->m_graph) == 1);
+	  assert(this->is_loop_edge(e));
+	  bool is_runnable = false;
+	  if(this->is_loader_vertex(u))
+	    {
+	      while(!is_runnable && this->m_graph[e].loader_loop_specifier->is_initialized())
+		{
+		  this->m_graph[e].join_loader_to_module(this->get_loader(u), this->get_module(v));
+		  is_runnable = this->get_module(v).is_runnable();
+		}
+	    }
+	  else if(this->is_module_vertex(u))
+	    {
+	      while(!is_runnable && this->m_graph[e].module_loop_specifier->is_initialized())
+		{
+		  this->m_graph[e].join_modules(this->get_module(u), this->get_module(v));
+		  is_runnable = this->get_module(v).is_runnable();
+		}
+	    }
+	  if(is_runnable)
+	    {
+	      vertices.push_back(v);
+	      for(unsigned i = 0; i < this->m_loop_levels[u]; i++)
+		this->m_loop_names[v][i] = this->m_loop_names[u][i];
+	    }
+	}
+      
+    }
+
+    template <class Dummy>
+    void T_Module_based_workflow<Dummy>::finalize_run(bool verbose, std::ostream& out)
+    {
+      if(verbose)
+	{
+	  if(this->m_is_colored_log)
+	    out << "\x1b[31;1m";
+	  out << "End Run";
+	  if(this->m_is_colored_log)
+	    out << "\x1b[0m";
+	  out << std::endl << std::endl;
+	}
+    }
+    
+    template <class Dummy>
     void T_Module_based_workflow<Dummy>::run(bool verbose, std::ostream& out)
     {
       //Init the stack
       std::deque<Vertex> vertices;
       vertices.push_back(this->get_start_vertex());
-      unsigned num_not_runnable = 0;
-      
+
       //While the stack is not empty
-      while(!vertices.empty() && vertices.size() != num_not_runnable)
+      while(!vertices.empty())
 	{
 	  Vertex u = vertices.back();
+	  vertices.pop_back();
 
-	  //not runnable modules, how to update the stack ???
+	  if(this->is_end_vertex(u))
+	    continue;
 
+	  if(!this->is_start_vertex(u))
+	    this->run_vertex(u, verbose, out);
 
-	  //1) we tag the edges that were visited after a run. 
-
-	  //2) If the module was run, we untag the incident edges to
-	  //this module.
-
-	  //3) If a module is not runnable, we have to backtrack the
-	  //necessary modules for updating its input.
-	  if(this->is_module_vertex(u) && !this->get_module(u).is_runnable())
-	    {
-	      num_not_runnable++;
-	      Vertex v = vertices.front();
-	      vertices.push_back(v);
-	      vertices.pop_front();
-	      continue;
-	    }
-	    
-	  num_not_runnable = 0;
-	  vertices.pop_back(); 
-
-	  //update the name of the loop if any
-	  if(this->is_at_start_of_loop(u))
-	    this->m_loop_names[u].back() = this->m_graph[u].module_loop_name();
-
-	  //run the loader / module in the vertex, dump statistics, and report if necessary
-	  this->step_begin(u);
-	  if(this->is_loader_vertex(u))
-	    {
-	      if(verbose)
-		{
-		  if(this->m_is_colored_log)
-		    this->log() << "\x1b[32;4m";
-		  this->log() << "Statistics";
-		  if(this->m_is_colored_log)
-		    this->log() << "\x1b[0m" << "\x1b[32m";
-		  this->log() << ":"  << std::endl;
-		  
-		}
-	      this->get_loader(u).load(verbose, out);
-	      if(verbose)
-		{
-		  if(this->m_is_colored_log)
-		    this->log() << "\x1b[0m";
-		  this->log() << std::endl;
-		}
-	    }
-	  else if(this->is_module_vertex(u))
-	    {
-	      this->get_module(u).run(verbose, out);
-	      if(this->verbose())
-		{
-		  if(this->m_is_colored_log)
-		    this->log() << "\x1b[32;4m";
-		  this->log() << "Statistics";
-		  if(this->m_is_colored_log)
-		    this->log() << "\x1b[0m" << "\x1b[32m";
-		  this->log() << ":"  << std::endl;
-		  this->get_module(u).statistics(this->log());
-		  if(this->m_is_colored_log)
-		    this->log() << "\x1b[0m";
-		  this->log() << std::endl;
-		}
-	      if(this->is_to_be_reported(u))
-		{
-		  if(this->verbose())
-		    {
-		      if(this->m_is_colored_log)
-			this->log() << "\x1b[34m";
-		      this->log() << "Report";
-		      if(this->m_is_colored_log)
-			this->log() << "\x1b[0m" << "\x1b[0m";
-		      this->log() << "..."  << std::endl << std::endl;
-		    }
-		  std::string loop_names_conc = "";
-		  if(!this->m_loop_names[u].empty())
-		    loop_names_conc = this->m_loop_names[u][0] + "_";
-		  for(unsigned i = 1; i < this->m_loop_names[u].size(); i++)
-		    loop_names_conc += this->m_loop_names[u][i] + "_";
-		  this->get_module(u).report(this->get_output_prefix() + loop_names_conc);
-		}
-		
-	    }
-	  this->step_end(u);
-	  
-	  //if the top vertex is the start of a loop, update the loop
-	  //(i.e update the input of the vertex, and if the loop is
-	  //not terminated, repush the vertex on the stack)
-	  if(this->is_at_start_of_loop(u))
-	    this->update_loop(u, vertices);
-	    
-	  //push on the stack all runnable vertices adjacent to the top vertex
-	  this->update_stack_from_source(u, vertices);
-
-	}//end while stack is not empty
-
-      if(this->verbose())
-	{
-	  if(this->m_is_colored_log)
-	    this->log() << "\x1b[31;1m";
-	  this->log() << "End Run";
-	  if(this->m_is_colored_log)
-	    this->log() << "\x1b[0m";
-	  this->log() << std::endl << std::endl;
-	  if(num_not_runnable > 0)
-	    {
-	      if(this->m_is_colored_log)
-		this->log() << "\x1b[31;1m";
-	      this->log() << "Warning: " << num_not_runnable << " step(s) were not runnable";
-	      if(this->m_is_colored_log)
-		this->log() << "\x1b[0m";
-	      this->log() << std::endl << std::endl;
-	    }
+	  for(typename Workflow_graph_traits::out_edge_iterator it = boost::out_edges(u, this->m_graph).first;
+	      it != boost::out_edges(u, this->m_graph).second; it++)
+	    this->update_stack(*it, vertices);
 	}
+
+      this->finalize_run(verbose, out);
+      
     }
+
 
     template <class Dummy>
     bool 
@@ -1401,7 +1612,7 @@ namespace SBL
     void 
     T_Module_based_workflow<Dummy>::step_begin(Vertex u)
     {
-      if(this->verbose() && !this->is_start_vertex(u) && !this->is_end_vertex(u))
+      if(!this->is_logical_module_vertex(u) && this->verbose() && !this->is_start_vertex(u) && !this->is_end_vertex(u))
 	{
 	  if(this->m_is_colored_log)
 	    this->log() << "\x1b[31;1m";
@@ -1483,7 +1694,7 @@ namespace SBL
       this->log() << "Times elapsed for computations (in seconds):" << std::endl;
       for(typename Workflow_graph_traits::vertex_iterator it = boost::vertices(this->m_graph).first;
 	  it != boost::vertices(this->m_graph).second; it++)
-	if(!this->is_start_vertex(*it) && !this->is_end_vertex(*it))
+	if(!this->is_logical_module_vertex(*it) && !this->is_start_vertex(*it) && !this->is_end_vertex(*it))
 	  if(this->m_optional_modules_tags.find(*it) == this->m_optional_modules_tags.end() || 
 	     this->m_optional_modules_tags.find(*it)->second)
 	    this->log() << "-- " << this->get_step_name(*it) << ": " << this->get_time(*it) << std::endl;
@@ -1537,6 +1748,13 @@ namespace SBL
     T_Module_based_workflow<Dummy>::is_module_vertex(Vertex u)const
     {
       return this->m_graph[u].module != NULL;
+    }
+      
+    template <class Dummy>   
+    bool
+    T_Module_based_workflow<Dummy>::is_logical_module_vertex(Vertex u)const
+    {
+      return this->is_module_vertex(u) && m_graph[u].module->is_logical_module();
     }
       
     template <class Dummy>   
@@ -1693,6 +1911,40 @@ namespace SBL
     }
 
     template <class Dummy> 
+    template <class ModuleOrLoader1, class ModuleOrLoader2>
+    typename T_Module_based_workflow<Dummy>::Vertex 
+    T_Module_based_workflow<Dummy>::make_conjunction(Vertex u, Vertex v)
+    {
+      Vertex w = this->template register_module<SBL::Modules::T_Module_conjunction<ModuleOrLoader1, ModuleOrLoader2> >("AND");
+      if(this->is_loader_vertex(u))
+	this->make_loader_flow(u, w, T_Set_loader_or_module<ModuleOrLoader1, ModuleOrLoader2, true, true>());
+      if(this->is_module_vertex(u))
+	this->make_module_flow(u, w, T_Set_loader_or_module<ModuleOrLoader1, ModuleOrLoader2, true, true>());
+      if(this->is_loader_vertex(v))
+	this->make_loader_flow(v, w, T_Set_loader_or_module<ModuleOrLoader1, ModuleOrLoader2, true, false>());
+      if(this->is_module_vertex(v))
+	this->make_module_flow(v, w, T_Set_loader_or_module<ModuleOrLoader1, ModuleOrLoader2, true, false>());
+      return w;
+    }
+
+    template <class Dummy> 
+    template <class ModuleOrLoader1, class ModuleOrLoader2>
+    typename T_Module_based_workflow<Dummy>::Vertex 
+    T_Module_based_workflow<Dummy>::make_disjunction(Vertex u, Vertex v)
+    {
+      Vertex w = this->template register_module<SBL::Modules::T_Module_disjunction<ModuleOrLoader1, ModuleOrLoader2> >("OR");
+      if(this->is_loader_vertex(u))
+	this->make_loader_flow(u, w, T_Set_loader_or_module<ModuleOrLoader1, ModuleOrLoader2, false, true>());
+      if(this->is_module_vertex(u))
+	this->make_module_flow(u, w, T_Set_loader_or_module<ModuleOrLoader1, ModuleOrLoader2, false, true>());
+      if(this->is_loader_vertex(v))
+	this->make_loader_flow(v, w, T_Set_loader_or_module<ModuleOrLoader1, ModuleOrLoader2, false, false>());
+      if(this->is_module_vertex(v))
+	this->make_module_flow(v, w, T_Set_loader_or_module<ModuleOrLoader1, ModuleOrLoader2, false, false>());
+      return w;
+    }
+
+    template <class Dummy> 
     bool
     T_Module_based_workflow<Dummy>::is_at_start_of_loop(Vertex u)const
     {
@@ -1833,6 +2085,7 @@ namespace SBL
       Edge e = boost::add_edge(init, u, this->m_graph).first;
       this->m_graph[e] = Edge_property(Is_next_from_module(boost::ref(*new_join)), Module_transformer(boost::ref(*new_join)));
       this->m_graph[e].is_loop_edge = true;
+      this->m_graph[e].module_loop_specifier = new_join;
 
       if(!name.empty())
 	this->set_edge_name(e, name);
@@ -1855,94 +2108,10 @@ namespace SBL
       Edge e = boost::add_edge(init, u, this->m_graph).first;
       this->m_graph[e] = Edge_property(Is_next_from_loader(boost::ref(*new_join)), Loader_transformer(boost::ref(*new_join)));
       this->m_graph[e].is_loop_edge = true;
+      this->m_graph[e].module_loop_specifier = new_join;
 
       if(!name.empty())
 	this->set_edge_name(e, name);
-    }
-
-    template <class Dummy>     
-    void
-    T_Module_based_workflow<Dummy>::update_stack_from_source(Vertex u, std::deque<Vertex>& vertices)
-    {
-
-      for(typename Workflow_graph_traits::out_edge_iterator it = boost::out_edges(u, this->m_graph).first;
-	  it != boost::out_edges(u, this->m_graph).second; it++)
-	{
-	  Vertex v = boost::target(*it, this->m_graph);
-	  if(!this->is_end_vertex(v))
-	    {
-	      if(this->is_module_vertex(v))
-		{
-		  if(this->is_module_vertex(u) && !this->m_graph[*it].is_next(this->get_module(u)))
-		    continue;
-		  if(this->is_loader_vertex(u) && !this->m_graph[*it].is_next(this->get_loader(u)))
-		    continue;
-
-		  if(this->m_optional_modules_tags.find(v) != this->m_optional_modules_tags.end() &&
-		     !this->m_optional_modules_tags.find(v)->second)
-		    continue;
-		}
-
-	      if(this->is_module_vertex(u) && this->is_module_vertex(v))
-		this->m_graph[*it].join_modules(this->get_module(u), this->get_module(v));
-	      else if(this->is_loader_vertex(u) && this->is_module_vertex(v))
-		this->m_graph[*it].join_loader_to_module(this->get_loader(u), this->get_module(v));
-
-	      //If v is in a loop, but not u, and v is not the start of a loop, let the loop discover v rather than u.
-	      if(this->m_loop_levels[v] > this->m_loop_levels[u] &&
-		 !this->is_at_start_of_loop(v))
-		continue;
-
-	      for(unsigned i = 0; i < this->m_loop_levels[u]; i++)
-		this->m_loop_names[v][i] = this->m_loop_names[u][i];
-
-	      //if v already exist in the stack, remove the old one and replace by the new fresh one.
-	      int already_exist = -1;
-	      for(unsigned i = 0; i < vertices.size(); i++)
-		if(vertices[i] == v)
-		  already_exist = i;
-
-	      if(already_exist >= 0)
-		vertices.erase((vertices.begin() + already_exist));
-	      vertices.push_back(v);
-	    }
-
-	}//end for all out edges
-
-    }
-
-    template <class Dummy>     
-    void
-    T_Module_based_workflow<Dummy>::update_loop(Vertex u, std::deque<Vertex>& vertices)
-    {
-      assert(this->is_module_vertex(u));
-      for(typename Workflow_graph_traits::in_edge_iterator it = boost::in_edges(u, this->m_graph).first;
-	  it != boost::in_edges(u, this->m_graph).second; it++)
-	{
-	  if(!this->is_loop_edge(*it))
-	    continue;
-
-	  if(this->is_module_vertex(boost::source(*it, this->m_graph)) &&
-	     !this->m_graph[*it].is_next(this->get_module(boost::source(*it, this->m_graph))))
-	    continue;
-
-	  if(this->is_loader_vertex(boost::source(*it, this->m_graph)) &&
-	     !this->m_graph[*it].is_next(this->get_loader(boost::source(*it, this->m_graph))))
-	    continue;
-
-	  //when we found the loop edge, if it is not the end of the
-	  //loop, we set up the input values from the loop edge.
-	    
-	  Vertex v = boost::source(*it, this->m_graph);
-	  if(this->is_module_vertex(v))
-	    this->m_graph[*it].join_modules(this->get_module(v), this->get_module(u));
-	  else if(this->is_loader_vertex(v))
-	    this->m_graph[*it].join_loader_to_module(this->get_loader(v), this->get_module(u));
-	    
-	  vertices.push_back(u);
-	  return;
-	}//end for all in edges
-
     }
 
     template <class Dummy>     

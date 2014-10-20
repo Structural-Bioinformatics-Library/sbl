@@ -182,8 +182,8 @@ namespace SBL
       //! When several models are in a PDB file, select one of them.
       unsigned                                    m_model_number;
 
-      //! Atomic Group Radii file defining new radii for the atoms.
-      std::string                                 m_atomic_group_radii_filename;
+      // //! Atomic Group Radii file defining new radii for the atoms.
+      // std::string                                 m_atomic_group_radii_filename;
 
       //! List of systems for each loaded PDB file.
       std::vector<std::vector<ESBTLMolecularSystem>*> m_systems;
@@ -248,8 +248,8 @@ namespace SBL
       //! Radius of the water probe in the Solvent Accessible Model.
       inline double get_radius_of_water_probe(void)const;
 
-      //! File name of the new Atomic Group Radii file.
-      inline const std::string& get_atomic_group_radii_filename(void)const;
+      // //! File name of the new Atomic Group Radii file.
+      // inline const std::string& get_atomic_group_radii_filename(void)const;
 
       //! Number of loaded PDB files.
       inline unsigned get_number_of_data(void)const;
@@ -429,9 +429,9 @@ namespace SBL
 	 boost::program_options::value<unsigned>(&this->m_model_number)->default_value(1), 
 	 "ID of the model to be loaded from the PDB file (default is 1).")
 
-      ("atomic-group-radii", 
-       boost::program_options::value<std::string>(&this->m_atomic_group_radii_filename)->default_value(""), 
-       "Filename defining the atomic group radii.")
+      // ("atomic-group-radii", 
+      //  boost::program_options::value<std::string>(&this->m_atomic_group_radii_filename)->default_value(""), 
+      //  "Filename defining the atomic group radii.")
 
       ("load-chains", 
        boost::program_options::value<std::string>(&this->m_loaded_chains)->default_value(""), 
@@ -482,13 +482,13 @@ namespace SBL
       return this->m_radius_water;
     }
 
-    template <class ESBTLMolecularSystem, class PDBLineSelector, class PDBLineFormat>
-    const std::string&
-    T_PDB_file_loader<ESBTLMolecularSystem, PDBLineSelector, PDBLineFormat>::
-    get_atomic_group_radii_filename(void)const
-    {
-      return this->m_atomic_group_radii_filename;
-    }
+    // template <class ESBTLMolecularSystem, class PDBLineSelector, class PDBLineFormat>
+    // const std::string&
+    // T_PDB_file_loader<ESBTLMolecularSystem, PDBLineSelector, PDBLineFormat>::
+    // get_atomic_group_radii_filename(void)const
+    // {
+    //   return this->m_atomic_group_radii_filename;
+    // }
 
     template <class ESBTLMolecularSystem, class PDBLineSelector, class PDBLineFormat>
     const std::string&
@@ -643,17 +643,17 @@ namespace SBL
 	  return false;
 	}
 
-      if(this->m_atomic_group_radii_filename.compare("") != 0)
-	{
-	  std::ifstream in(this->m_atomic_group_radii_filename.c_str());
-	  if(!in.is_open())
-	    {
-	      oss << "Cannot open " << this->m_atomic_group_radii_filename << " .";
-	      message = oss.str();
-	      return false;
-	    }
-	  in.close();
-	}
+      // if(this->m_atomic_group_radii_filename.compare("") != 0)
+      // 	{
+      // 	  std::ifstream in(this->m_atomic_group_radii_filename.c_str());
+      // 	  if(!in.is_open())
+      // 	    {
+      // 	      oss << "Cannot open " << this->m_atomic_group_radii_filename << " .";
+      // 	      message = oss.str();
+      // 	      return false;
+      // 	    }
+      // 	  in.close();
+      // 	}
   
       return true;
     }
@@ -729,16 +729,16 @@ namespace SBL
 	  prefix_oss << "_r_" << radius << "_";
 	}
 
-      if(this->m_atomic_group_radii_filename.compare("") != 0)
-	{
-	  int i = this->m_atomic_group_radii_filename.find_last_of('/');
-	  if(i == std::string::npos) i = 0;
-	  else i+=1;
-	  int j = this->m_atomic_group_radii_filename.find_last_of('.');
-	  if(j == std::string::npos)  j = this->m_atomic_group_radii_filename.size();
-	  std::string sub_file_name = this->m_atomic_group_radii_filename.substr(i, j - i);
-	  prefix_oss << "_atomic_group_radii_" << sub_file_name << "_";
-	}
+      // if(this->m_atomic_group_radii_filename.compare("") != 0)
+      // 	{
+      // 	  int i = this->m_atomic_group_radii_filename.find_last_of('/');
+      // 	  if(i == std::string::npos) i = 0;
+      // 	  else i+=1;
+      // 	  int j = this->m_atomic_group_radii_filename.find_last_of('.');
+      // 	  if(j == std::string::npos)  j = this->m_atomic_group_radii_filename.size();
+      // 	  std::string sub_file_name = this->m_atomic_group_radii_filename.substr(i, j - i);
+      // 	  prefix_oss << "_atomic_group_radii_" << sub_file_name << "_";
+      // 	}
 
       return prefix_oss.str();
     }

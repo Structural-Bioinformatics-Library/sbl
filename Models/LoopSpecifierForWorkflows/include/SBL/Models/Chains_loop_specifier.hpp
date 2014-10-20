@@ -28,7 +28,7 @@ namespace SBL
   {
 
     //List of classes
-    template <class Loader>
+    template <class Module>
     class T_Chains_loop_specifier;
     
     /**
@@ -41,8 +41,8 @@ namespace SBL
        \tparam SystemLabelsTraits Traits class defining the syste;'s labels
        } 
     */
-    template <class Loader>
-    class T_Chains_loop_specifier : public SBL::Modules::Module_based_workflow::Loader_loop_specifier
+    template <class Module>
+    class T_Chains_loop_specifier : public SBL::Modules::Module_based_workflow::Module_loop_specifier
     {
       
       //Attributes
@@ -85,7 +85,7 @@ namespace SBL
       }
       
       //Condition for starting and staying in the loop
-      inline bool is_continuing(SBL::Modules::Loader_base&)const
+      inline bool is_continuing(SBL::Modules::Module_base&)const
       {
 	return this->m_it != this->m_chains.end();
       }
@@ -98,17 +98,16 @@ namespace SBL
 	return out;
       }
       
-      inline void initialize(SBL::Modules::Loader_base& loader)
+      inline void initialize(SBL::Modules::Module_base& module_in)
       {
-	Loader& file_loader = (Loader&)loader;
-	this->initialize(file_loader.get_data().get_model(file_loader.get_model_number()).chains_begin(),
-			 file_loader.get_data().get_model(file_loader.get_model_number()).chains_end(),
+	Module& module = (Module&)module_in;
+	this->initialize(module.chains_begin(), module.chains_end(),
 			 std::inserter(this->m_chains, this->m_chains.begin()));
 	this->m_it = this->m_chains.begin();
 	this->m_chain = *this->m_it;
       }
 
-      inline void increment(SBL::Modules::Loader_base&)
+      inline void increment(SBL::Modules::Module_base&)
       { 
 	this->m_chain = *this->m_it;
 	this->m_it++;

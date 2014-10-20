@@ -33,11 +33,10 @@ Typical atomic annotations are the following ones:
 
 \li Solvation properties, for atoms or a.a.
 
-
 Note that annotations may depend upon one another, which we illustrate
 with atomic radii: the atom radius depends on the atom type, which
-itself depends on the PDB atom names. We show below how to handle such
-dependencies.
+itself depends on the PDB atom names. We show in section \ref
+sec-particle-annotator-using-multiple how to handle such dependencies.
 
 
 <b> User's standpoint: design principle.</b>
@@ -46,7 +45,9 @@ following principles:
 
 \li If possible, the basic processing carried out by a given
 executable depends on standard properties (such as those found in a
-PDB) file rather than on annotations.
+PDB file) rather than on annotations.
+
+\toblue{next is ambiguous}.
 
 \li However, the application may offer a post-processing of the data
 based upon particular properties. This post-processing is integrated
@@ -68,20 +69,74 @@ format, to ease processing with PALSE.
 Annotations are handled as follows:
 
 \li Annotations are specified in a text file, which contains
-properties, and for each property, the enumeration of values for the
-different  atoms.
+properties, \toblue{which are represented by a key and a value (the
+key should be unique)}.
 
 \li Annotations are parsed by a model class, compliant with the
-concept XXX.
+concept \refPackage{ParticleAnnotator}.
 
-\li Annotations are stored in instances of classes which inherit from
-Default_atom_traits or Default_amino_acid_model etc.
+\li Annotations are stored in instances of classes such as
+SBL::Models::Default_annotated_atom_with_epick_traits::Particle_base,
+SBL::Models::Coarse_annotated_atom_with_epick_traits::Particle_base etc...
 
 
-\section sec-particle-annotator-using Using particle-annotator
+\section sec-particle-annotator-using Using Annotators
 \comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
+\subsection sec-particle-annotator-using-simple Simple Annotator
 
+A model of \refPackage{ParticleAnnotator} is a functor that takes as
+input a particle, and modifies this particle corresponding to the
+field to annotate. Note that the particle is required to have the
+corresponding field, and a method for setting this field. For example,
+the annotator SBL::Models::T_Name_annotator_for_atoms requires that
+the particle has the method
+SBL::Models::Default_annotated_atom_with_epick_traits::Particle_base::set_annotated_name. In
+this case, if one wants to use the annotator with a particle that does
+not have this method, it is possible to give as a template parameter
+its own setter (i.e, a functor that sets the corresponding field of
+the particle).
+
+It is also possible that other methods are required for setting the
+field of a particle: in the case of
+SBL::Models::T_Name_annotator_for_atoms, setting the name of an atom
+requires also two methods:
+SBL::Models::Default_annotated_atom_with_epick_traits::Particle_base::residue_name
+and SBL::Models::Default_annotated_atom_with_epick_traits::Particle_base::atom_name. 
+
+\subsection sec-particle-annotator-using-loader Loader and Annotator
+
+Note that in the latter cases, no input file is required since default
+settings are used. In order to change the default settings, the
+annotators inherit from the class SBL::Modules::Loader_base which
+provides the base functionality for loading a file and processing
+it. In the case of SBL::Models::T_Name_annotator_for_atoms, the
+command-line option <em> --annotated-names \<file-name\> </em> loads the
+input file and sets the key-values properties of the annotator.
+
+\subsection sec-particle-annotator-using-multiple Multiple Annotators
+
+It is possible to use multiple annotations using the class
+SBL::Models::T_Particle_annotator_collector\<\TParam{ParticleAnnotator1},
+\TParam{ParticleAnnotator2}\>, that is itself a model of the concept
+\refPackage{ParticleAnnotator}. The two template parameters are
+different models of the concept \refPackage{ParticleAnnotator}, and
+the class SBL::Models::T_Particle_annotator_collector aims to use the
+functionality of both annotators (for annotating, and for loading). It
+is possible to compose with the class
+SBL::Models::T_Particle_annotator_collector itself for using more than
+two annotations at once.
+
+Note that some annotations have dependencies with other annotations,
+as for example the class
+SBL::Models::T_Radius_annotator_for_particles_with_annotated_name that
+requires that a particle has an annotated name. For this reason, there
+is an ordering induced by the order of the template parameters of the
+class SBL::Models::T_Particle_annotator_collector : the first
+annotator is always called before the second one. In the case of
+SBL::Models::T_Radius_annotator_for_particles_with_annotated_name, one
+should set first the annotated name (first template parameter), then
+the radius (second template parameter).
 
 \subsection sec-particle-annotator-using-prereqs Pre-requisites
 \comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}

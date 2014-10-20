@@ -63,7 +63,7 @@ namespace SBL
     private:
 
       Partner_labels_forest* m_forest;
-      
+     
       Label                 m_label_1;
       
       Label                 m_label_2;
@@ -116,7 +116,7 @@ namespace SBL
       //Condition for starting and staying in the loop
       inline bool is_continuing(SBL::Modules::Module_base&)const
       {
-	return this->m_forest == NULL || this->m_label_it != this->m_forest->root_labels_end();
+	return this->m_label_it != this->m_forest->root_labels_end();
       }
       
       inline void initialize(SBL::Modules::Module_base&)
@@ -148,6 +148,10 @@ namespace SBL
       {
 	this->m_label_1 = *this->m_label_it;
 	this->m_label_2 = *this->m_label_jt;
+      }
+
+      inline void finalize(SBL::Modules::Module_base&)
+      {
       }
   
     };//end struct Bicolor_interface_labels_loop_specifier

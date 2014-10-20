@@ -1,0 +1,131 @@
+#ifndef _SBL_MODELS_PARTICLE_ANNOTATOR_COLLECTOR_HPP_
+#define _SBL_MODELS_PARTICLE_ANNOTATOR_COLLECTOR_HPP_
+
+/** \file Particle_annotator_collector.hpp
+   \brief Collector for models of ParticleAnnotator.
+   \author Tom Dreyfus
+   \details 
+   <b>Namespace</b>: None\n
+
+   <b>Dependency level</b>: 0\n
+
+   <b>Dependency list</b>: None\n
+ 
+   <b>External Dependency list</b> :  
+
+   \li ESBTL
+
+   \li CGAL
+
+   \li boost/serialization
+*/
+
+#ifndef _SBL_MODULES_LOADER_BASE_HPP_
+#include <SBL/Modules/Loader_base.hpp>
+#endif
+
+#ifndef _BOOST_FILESYSTEM_HPP_
+#define _BOOST_FILESYSTEM_HPP_
+#include <boost/filesystem.hpp>
+#endif
+
+#ifndef _STL_STRING_
+#define _STL_STRING_
+#include <string>
+#endif
+
+namespace SBL
+{
+
+  namespace Models
+  {
+
+
+    //List of classes
+    template <class ParticleAnnotator1, class ParticleAnnotator2>
+    struct T_Particle_annotator_collector;
+
+    /**
+       \addPackageComponent{ParticleAnnotator, T_Particle_annotator_collector,
+       Collector for models of ParticleAnnotator.,
+       
+       \tparam ParticleAnnotator1 Annotator that will be called in first.
+       
+       \tparam ParticleAnnotator2 Annotator that will be called in second.
+       }
+    */
+    template <class ParticleAnnotator1, class ParticleAnnotator2>
+    struct T_Particle_annotator_collector : public SBL::Modules::Loader_base
+    {
+
+    public:
+
+      typedef T_Particle_annotator_collector<ParticleAnnotator1, ParticleAnnotator2> Self;
+
+      typedef SBL::Modules::Loader_base                                              Base;
+
+    private:
+
+      ParticleAnnotator1 m_annotator_1;
+
+      ParticleAnnotator2 m_annotator_2;
+
+    public:
+
+      inline T_Particle_annotator_collector(void)
+	: Base("Particle Annotator")
+      {
+	this->set_options(*Base::get_options());
+      }
+
+      inline ~T_Particle_annotator_collector(void)
+      {
+      }
+
+      inline bool set_options(boost::program_options::options_description& options)
+      {
+	bool b1 = this->m_annotator_1.set_options(options);
+	bool b2 = this->m_annotator_2.set_options(options);
+	return b1 || b2;
+      }
+
+      inline bool check_options(std::string& message)const
+      {
+	if(!this->m_annotator_1.check_options(message))
+	  return false;
+	if(!this->m_annotator_2.check_options(message))
+	  return false;
+	return true;
+      }
+
+      inline std::string get_output_prefix(void)const
+      {
+	return this->m_annotator_1.get_output_prefix() + this->m_annotator_2.get_output_prefix();
+      }
+
+      inline bool load(bool verbose, std::ostream& out)
+      { 
+	bool b1 = this->m_annotator_1.load(verbose, out);
+	bool b2 = this->m_annotator_2.load(verbose, out);
+	return b1 && b2;
+      }
+
+      inline std::string get_name(void)const
+      { 
+	return "SBL::Models::T_Particle_annotator_collector";
+      }
+
+      template <class Particle>
+      void operator()(Particle& p)const
+      {
+	this->m_annotator_1(p);
+	this->m_annotator_2(p);
+      }
+
+    };
+
+  }//end namespace Models
+
+}//end namespace SBL
+
+#endif

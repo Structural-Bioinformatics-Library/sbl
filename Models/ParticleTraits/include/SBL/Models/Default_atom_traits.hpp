@@ -25,11 +25,6 @@
 #include <ESBTL/default.h>
 #endif
 
-#ifndef _ESBTL_ATOM_CLASSIFIER_H_
-#define _ESBTL_ATOM_CLASSIFIER_H_
-#include <ESBTL/atom_classifier.h>
-#endif
-
 #ifndef _CGAL_EXACT_PREDICATES_INEXACT_CONSTRUCTIONS_KERNEL_H_
 #define _CGAL_EXACT_PREDICATES_INEXACT_CONSTRUCTIONS_KERNEL_H_
 #include <CGAL/Exact_predicates_inexact_constructions_kernel.h>
@@ -43,11 +38,6 @@
 #ifndef _CGAL_CARTESIAN_H_
 #define _CGAL_CARTESIAN_H_
 #include <CGAL/Cartesian.h>
-#endif
-
-#ifndef _CGAL_WEIGHTED_POINT_H_
-#define _CGAL_WEIGHTED_POINT_H_
-#include <CGAL/Weighted_point.h>
 #endif
 
 #ifndef _SBL_IO_HIERARCHICAL_SERIALIZATION_XML_ARCHIVE_HPP_
@@ -102,21 +92,6 @@ namespace SBL
       //! \brief Representation of an atom of a molecular system.
       typedef typename Molecular_system::Atom                      Atom;
 
-      typedef ESBTL::Generic_classifier
-      <ESBTL::Name_and_radius_of_atom<FT, Atom> >                  Atom_classifier;
-
-    private:
-
-
-      static Atom_classifier                                       s_atom_classifier;
-
-    public:
-
-      static inline void set_atomic_group_radii(const std::string& filename)
-      {
-	Self::s_atom_classifier = Atom_classifier(filename);
-      }
-
     public:
 
       //! \brief Wrapper representing the atom.
@@ -161,8 +136,6 @@ namespace SBL
 	int              m_charge;
 
 	int              m_system_index;
-
-	FT               m_radius;
 
 	static int       s_count;
 
@@ -227,6 +200,7 @@ namespace SBL
 	  return this->m_atom_serial_number;
 	}
 
+	//! Returns the PDB name of the atom.
 	const std::string& atom_name(void)const
 	{
 	  assert(this->m_is_built && !this->m_is_fake);
@@ -239,6 +213,7 @@ namespace SBL
 	  return this->m_alternate_location;
 	}
 
+	//! Returns the name of the residue containing this atom.
 	const std::string& residue_name(void)const
 	{
 	  assert(this->m_is_built && !this->m_is_fake);
@@ -311,12 +286,6 @@ namespace SBL
 	  return this->m_system_index;
 	}
 
-	const FT&  radius(void)const
-	{
-	  assert(this->m_is_built && !this->m_is_fake);
-	  return this->m_radius;
-	}
-
       public:
 
 	void build(const Atom& particle)
@@ -340,7 +309,6 @@ namespace SBL
 	  this->m_element = particle.element();
 	  this->m_charge = particle.charge();
 	  this->m_system_index = particle.system_index();
-	  this->m_radius = Self::s_atom_classifier.get_properties(particle).radius;
 	  this->m_is_built = true;
 	}
 
@@ -366,7 +334,6 @@ namespace SBL
 	  this->m_element = particle.element();
 	  this->m_charge = particle.charge();
 	  this->m_system_index = particle.system_index();
-	  this->m_radius = particle.radius();
 	  this->m_is_built = true;
 	}
 
@@ -533,9 +500,6 @@ namespace SBL
 		  double z = CGAL::to_double(this->m_z);
 		  ar & boost::serialization::make_nvp("z", z);
 		  if(this->m_z == 0) this->m_z = z;
-		  double radius = CGAL::to_double(this->m_radius);
-		  ar & boost::serialization::make_nvp("radius", radius);
-		  if(this->m_radius == 0) this->m_radius = radius;
 		  double occupancy = CGAL::to_double(this->m_occupancy);
 		  ar & boost::serialization::make_nvp("occupancy", occupancy);
 		  if(this->m_occupancy == 0) this->m_occupancy = occupancy;
@@ -569,37 +533,6 @@ namespace SBL
 
       };//end struct Particle_base
 
-      //! \brief Functor returning a weighted point representing the atom.
-      struct Get_weighted_point_from_particle
-      {
-
-      public:
-
-	typedef typename Geometric_kernel::Point_3          Point_3;
-
-	typedef typename Geometric_kernel::FT               FT;
-
-	typedef CGAL::Weighted_point<Point_3, FT>  Weighted_point;
-
-      public:
-
-	template <class ParticleBase>
-	inline Weighted_point operator()(const ParticleBase& A, const FT& added_weight)const
-	{	
-	  FT w = A.radius() + added_weight;
-	  w *= w;
-	  return Weighted_point(Point_3(A.x(), A.y(), A.z()), w);
-	}
-
-	inline Weighted_point operator()(const Atom& A, const FT& added_weight)const
-	{	
-	  FT w = Self::s_atom_classifier.get_properties(A).radius + added_weight;
-	  w *= w;
-	  return Weighted_point(Point_3(A.x(), A.y(), A.z()), w);
-	}
-
-      };//end struct Get_weighted_point_from_particle
-
       struct Default_atoms_builder
       {
     
@@ -619,16 +552,10 @@ namespace SBL
     int
     T_Default_atom_traits<GeometricKernel, SystemItems>::Particle_base::s_count = 0;
 
-    template <class GeometricKernel, class SystemItems> 
-    typename T_Default_atom_traits<GeometricKernel, SystemItems>::Atom_classifier
-    T_Default_atom_traits<GeometricKernel, SystemItems>::s_atom_classifier;
-
     /**
-       \addPackageComponent{ParticleTraits,
-   
-       \struct Default_atom_with_exact_traits
-
-       \brief Traits class defining atoms traits (biophysical and geometric properties).
+       \addPackageComponent{ParticleTraits, Default_atom_with_exact_traits,
+       Traits class defining atoms traits (biophysical and geometric properties).,
+       Traits class defining atoms traits (biophysical and geometric properties).
        }
     */
     struct Default_atom_with_exact_traits :
@@ -638,11 +565,9 @@ namespace SBL
     };
 
     /**
-       \addPackageComponent{ParticleTraits,
-   
-       \struct Default_atom_with_epeck_traits
-
-       \brief Traits class defining atoms traits (biophysical and geometric properties).
+       \addPackageComponent{ParticleTraits, Default_atom_with_epeck_traits,
+       Traits class defining atoms traits (biophysical and geometric properties).,
+       Traits class defining atoms traits (biophysical and geometric properties).
        }
     */
     struct Default_atom_with_epeck_traits :
@@ -652,11 +577,9 @@ namespace SBL
     };
 
     /**
-       \addPackageComponent{ParticleTraits,
-   
-       \struct Default_atom_with_epick_traits
-
-       \brief Traits class defining atoms traits (biophysical and geometric properties).
+       \addPackageComponent{ParticleTraits, Default_atom_with_epick_traits,
+       Traits class defining atoms traits (biophysical and geometric properties).,
+       Traits class defining atoms traits (biophysical and geometric properties).
        }
     */
     struct Default_atom_with_epick_traits :
@@ -679,16 +602,7 @@ namespace SBL
       }
       template <class InputIterator>
       inline VMD_draw(Drawer& drawer, const std::pair<InputIterator, InputIterator>& range)
-      {
-        std::map<std::pair<std::string, std::string>, double> name_to_radius;
-        for(InputIterator it = range.first; it != range.second; it++)
-          if(!(*it).is_fake())
-            name_to_radius.insert(std::make_pair(std::make_pair((*it).element(), (*it).atom_name()), CGAL::to_double((*it).radius())));
-	
-        for(typename std::map<std::pair<std::string, std::string>, double>::const_iterator 
-	      it = name_to_radius.begin(); it != name_to_radius.end(); it++)
-	  drawer << "set sel [atomselect top \"element " << it->first.first << " and name "  << it->first.second << "\"]\n$sel set radius " << CGAL::to_double(it->second + drawer.get_added_radius()) << "\n";
-
+      {	
 	drawer << "set numr [molinfo top get numreps]\n";
 	drawer << "set n [expr $numr -1]\n";
 
@@ -711,16 +625,6 @@ namespace SBL
       template <class InputIterator>
       inline VMD_draw(Drawer& drawer, const std::pair<InputIterator, InputIterator>& range)
       {
-        std::map<std::pair<std::string, std::string>, double> name_to_radius;
-        for(InputIterator it = range.first; it != range.second; it++)
-          if(!(*it).is_fake())
-            name_to_radius.insert(std::make_pair(std::make_pair((*it).element(), (*it).atom_name()), CGAL::to_double((*it).radius())));
-	
-        for(typename std::map<std::pair<std::string, std::string>, double>::const_iterator 
-	      it = name_to_radius.begin(); it != name_to_radius.end(); it++)
-	  drawer << "set sel [atomselect top \"element " << it->first.first << " and name "  << it->first.second << "\"]\n$sel set radius " << CGAL::to_double(it->second + drawer.get_added_radius()) << "\n";
-
-
 	drawer << "set numr [molinfo top get numreps]\n";
 	drawer << "set n [expr $numr -1]\n";
 

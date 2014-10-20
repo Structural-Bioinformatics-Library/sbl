@@ -50,6 +50,8 @@ namespace SBL
        \addModule{, T_Shelling_stats_by_label_module, Module computing
        and reporting the number of particles having a given shelling
        order for each label.,
+
+       Requires the ball shelling forest of the interfaces.
        
        }
     */
@@ -83,7 +85,6 @@ namespace SBL
 
     private:
 
-      //! Output Ball Shelling Forest
       Ball_shelling_forest*                         m_ball_shelling_forest;
 
 
@@ -111,7 +112,7 @@ namespace SBL
     
     public:
       
-      // reference to a pointer ober the ball shelling forest
+      // reference to a pointer to the ball shelling forest
       inline Ball_shelling_forest*& get_ball_shelling_forest(void);
       
     public:
@@ -224,8 +225,6 @@ namespace SBL
     T_Shelling_stats_by_label_module<ModuleTraits>::
     report(const std::string& prefix)
     {
-      std::cout << "############### IN THERE #################"<< std::endl;
-      std::cerr << "############### IN THERE #################"<< std::endl;
       std::map<std::string, std::vector<unsigned int> > shelling_order_by_label;
   
       // #1 Report the number of particles per shelling order for each label.
