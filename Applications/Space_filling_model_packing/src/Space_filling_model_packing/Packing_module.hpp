@@ -54,9 +54,9 @@ namespace SBL
 
     private:
 
-      BallShellingForest*            m_ball_shelling_forest;
+      BallShellingForest*  m_ball_shelling_forest;
 
-      Volume* m_volume;
+      Volume*              m_volume;
 
       //! @}
       //! \name Constructors
@@ -91,6 +91,8 @@ namespace SBL
 
       //! Report the alpha-complex in an output file.
       inline void report(const std::string& prefix);
+
+      inline std::string get_name(void)const;
 
       //! @}
     
@@ -306,6 +308,14 @@ namespace SBL
       
       delete xml;
       out.close();
+    }
+
+    template <class ModuleTraits, class BallShellingForest, class Volume>
+    std::string
+    T_Packing_module<ModuleTraits, BallShellingForest, Volume>::
+    get_name(void)const
+    {
+      return "T_Packing_module";
     }
 
   }
