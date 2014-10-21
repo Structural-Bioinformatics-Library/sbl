@@ -54,7 +54,7 @@ namespace SBL
 
     //List of classes
     template <class Cell, class IsLowerCell>
-    struct T_Shelling_diagram_vertex_property;
+    class T_Shelling_diagram_vertex_property;
     template <class Cell, class IsLowerCell>
     class T_Cell_complex_shelling_diagram;
 
@@ -67,7 +67,7 @@ namespace SBL
        }
     */
     template <class Cell, class IsLowerCell>
-    struct T_Shelling_diagram_vertex_property : public Directed_acyclic_graph_default_property
+    class T_Shelling_diagram_vertex_property : public Directed_acyclic_graph_default_property
     {
 
       //This class is serializable
@@ -81,8 +81,9 @@ namespace SBL
 
       typedef Directed_acyclic_graph_default_property                Base;
 
-      struct Cell_for_union_find
+      class Cell_for_union_find
       {
+      public:
 	IsLowerCell is_lower;
 	Cell        cell;
 	inline Cell_for_union_find(void): cell(){}
@@ -95,8 +96,9 @@ namespace SBL
 
       typedef typename Union_find::Vertex                          Union_find_vertex;
 
-      struct Get_cell_from_union_find_vertex
+      class Get_cell_from_union_find_vertex
       {
+      public:
 	typedef Cell result_type;
 	inline result_type operator()(const Union_find_vertex* v)const
 	{
@@ -282,8 +284,9 @@ namespace SBL
 
       typedef typename Union_find::Leaders_iterator                   Leaders_iterator;
 
-      struct Is_lower_cell
+      class Is_lower_cell
       {
+      public:
 	inline bool operator()(const Union_find_vertex* u, const Union_find_vertex* v)const
 	{
 	  return u->data() < v->data();
@@ -308,8 +311,9 @@ namespace SBL
 
     private:
 
-      struct Is_smaller_shell
+      class Is_smaller_shell
       {
+      public:
 	const Self* m_shelling_diagram;
 	inline Is_smaller_shell(const Self* shelling_diagram) 
 	  : m_shelling_diagram(shelling_diagram)

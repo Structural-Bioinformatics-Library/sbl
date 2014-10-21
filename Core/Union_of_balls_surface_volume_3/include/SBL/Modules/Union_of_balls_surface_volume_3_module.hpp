@@ -193,7 +193,7 @@ namespace SBL
       typedef typename Union_of_balls_surface_volume_3_SK_exact::
       Union_of_balls_boundary_3                                                 Union_of_balls_boundary_3;
 
-      struct Union_of_balls_surface_volume_3;
+      class Union_of_balls_surface_volume_3;
 
     private:
 
@@ -358,10 +358,12 @@ namespace SBL
     //! While the first mode is more precise, the second one is a lot
     //! faster.
     template <class ModuleTraits, class OutputArchive>
-    struct T_Union_of_balls_surface_volume_3_module<ModuleTraits, OutputArchive>::
+    class T_Union_of_balls_surface_volume_3_module<ModuleTraits, OutputArchive>::
       Union_of_balls_surface_volume_3
     {
 
+    public:
+      
       Union_of_balls_surface_volume_3_SK_interval* inexact;
 
       Union_of_balls_surface_volume_3_SK_exact*    exact;
@@ -382,7 +384,7 @@ namespace SBL
 	exact = NULL;
       }
 
-    };//end struct Union_of_balls_surface_volume_3
+    };//end class Union_of_balls_surface_volume_3
 
     //! \cond INTERNAL_PUBLIC_METHODS
 

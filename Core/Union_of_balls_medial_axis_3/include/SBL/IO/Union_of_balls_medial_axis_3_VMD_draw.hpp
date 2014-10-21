@@ -31,8 +31,11 @@ namespace SBL
   {
 
     template <class Drawer, class WeightedAlphaComplex3, class NTBoundary, class HalfedgeDSBase>  
-    struct VMD_draw<Drawer, SBL::GT::T_Union_of_balls_medial_axis_3_data_structure<WeightedAlphaComplex3, NTBoundary, HalfedgeDSBase>*>
+    class VMD_draw<Drawer, SBL::GT::T_Union_of_balls_medial_axis_3_data_structure<WeightedAlphaComplex3, NTBoundary, HalfedgeDSBase>*>
     {
+
+    public:
+
       typedef typename SBL::GT::T_Union_of_balls_medial_axis_3_data_structure<WeightedAlphaComplex3, NTBoundary, HalfedgeDSBase>::Vertex_handle Vertex_handle;
       typedef typename SBL::GT::T_Union_of_balls_medial_axis_3_data_structure<WeightedAlphaComplex3, NTBoundary, HalfedgeDSBase>::Halfedge_handle Halfedge_handle;
       typedef typename SBL::GT::T_Union_of_balls_medial_axis_3_data_structure<WeightedAlphaComplex3, NTBoundary, HalfedgeDSBase>::Halfedge_iterator Halfedge_iterator;

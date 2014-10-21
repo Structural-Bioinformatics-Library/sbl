@@ -67,14 +67,11 @@ namespace SBL
 
     //List of classes 
     template <class FT>
-    struct T_Point_cloud_rigid_registration_3;
+    class T_Point_cloud_rigid_registration_3;
 
     /**
-       \addPackageComponent{Point_cloud_rigid_registration_3,
-
-       \struct T_Point_cloud_rigid_registration_3
-
-       \brief  Model of Distances for defining distance between two point clouds
+       \addPackageComponent{Point_cloud_rigid_registration_3, T_Point_cloud_rigid_registration_3,
+       Model of Distances for defining distance between two point clouds,
 
        \details Computes the least-Root Mean Squared Distance between two
        conformations. We use the Kabsch algorithm for finding the optimal
@@ -90,7 +87,7 @@ namespace SBL
     */
 
     template <class FT = double>
-    struct T_Point_cloud_rigid_registration_3
+    class T_Point_cloud_rigid_registration_3
     {
 
     private:
@@ -109,7 +106,7 @@ namespace SBL
       inline FT operator()(InputIterator1 begin_1, InputIterator1 end_1,
 			   InputIterator2 begin_2, InputIterator2 end_2)const;
   
-    };//end struct T_Point_cloud_rigid_registration_3
+    };//end class T_Point_cloud_rigid_registration_3
 
     //Implementation
   

@@ -22,35 +22,37 @@ namespace SBL
 
       typedef typename GeometricIntervalKernel3::FT                                 FT;
 
-      struct FT_converter;
+      class FT_converter;
 
       typedef typename GeometricIntervalKernel3::Vector_3                           Vector_3;
 
-      struct Vector_3_converter;
+      class Vector_3_converter;
 
       typedef typename GeometricIntervalKernel3::Point_3                            Point_3;
 
-      struct Point_3_converter;
+      class Point_3_converter;
 
       typedef typename GeometricIntervalKernel3::Sphere_3                           Sphere_3;
 
-      struct Sphere_3_converter;
+      class Sphere_3_converter;
 
       typedef typename GeometricIntervalKernel3::Plane_3                            Plane_3;
 
-      struct Plane_3_converter;
+      class Plane_3_converter;
 
       typedef typename GeometricIntervalKernel3::Circle_3                           Circle_3;
 
-      struct Circle_3_converter;
+      class Circle_3_converter;
 
 
     };//end class Converter_geometric_objects_3_to_interval
 
     template <class GeometricIntervalKernel3>
-    struct T_Converter_geometric_objects_3_to_interval<GeometricIntervalKernel3>::
+    class T_Converter_geometric_objects_3_to_interval<GeometricIntervalKernel3>::
       FT_converter
     {
+
+    public:
 
       template <class NT>
       inline FT operator()(const NT& value)const
@@ -63,10 +65,10 @@ namespace SBL
 	return value;
       }
 
-    };//end struct FT_converter
+    };//end class FT_converter
 
     template <class GeometricIntervalKernel3>
-    struct T_Converter_geometric_objects_3_to_interval<GeometricIntervalKernel3>::
+    class T_Converter_geometric_objects_3_to_interval<GeometricIntervalKernel3>::
       Point_3_converter
     {
 
@@ -89,10 +91,10 @@ namespace SBL
 	return p;
       }
 
-    };//end struct Point_3_converter
+    };//end class Point_3_converter
 
     template <class GeometricIntervalKernel3>
-    struct T_Converter_geometric_objects_3_to_interval<GeometricIntervalKernel3>::
+    class T_Converter_geometric_objects_3_to_interval<GeometricIntervalKernel3>::
       Vector_3_converter
     {
 
@@ -115,10 +117,10 @@ namespace SBL
 	return v;
       }
 
-    };//end struct Vector_3_converter
+    };//end class Vector_3_converter
 
     template <class GeometricIntervalKernel3>
-    struct T_Converter_geometric_objects_3_to_interval<GeometricIntervalKernel3>::
+    class T_Converter_geometric_objects_3_to_interval<GeometricIntervalKernel3>::
       Sphere_3_converter
     {
 
@@ -142,10 +144,10 @@ namespace SBL
 	return s;
       }
 
-    };//end struct Sphere_3_converter
+    };//end class Sphere_3_converter
 
     template <class GeometricIntervalKernel3>
-    struct T_Converter_geometric_objects_3_to_interval<GeometricIntervalKernel3>::
+    class T_Converter_geometric_objects_3_to_interval<GeometricIntervalKernel3>::
       Plane_3_converter
     {
 
@@ -169,10 +171,10 @@ namespace SBL
 	return p;
       }
 
-    };//end struct Plane_3_converter
+    };//end class Plane_3_converter
 
     template <class GeometricIntervalKernel3>
-    struct T_Converter_geometric_objects_3_to_interval<GeometricIntervalKernel3>::
+    class T_Converter_geometric_objects_3_to_interval<GeometricIntervalKernel3>::
       Circle_3_converter
     {
 
@@ -199,7 +201,7 @@ namespace SBL
 	return c;
       }
 
-    };//end struct Circle_3_converter
+    };//end class Circle_3_converter
 
   }//end namespace GT
 

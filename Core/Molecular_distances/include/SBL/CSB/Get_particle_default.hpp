@@ -27,14 +27,11 @@ namespace SBL
 
     //List of classes 
     template <class Conformation, class ParticleRep>
-    struct T_Get_particle_default;
+    class T_Get_particle_default;
 
     /**
-       \addPackageComponent{Molecular_distances,
-
-       \struct T_Get_particle_default
-
-       \brief  Model of Distance for defining distance between two conformations
+       \addPackageComponent{Molecular_distances, T_Get_particle_default,
+       Model of Distance for defining distance between two conformations,
 
        NT: should be (double\, float\, or even complex)
 
@@ -42,7 +39,7 @@ namespace SBL
        }
     */
     template <class Conformation, class ParticleRep>
-    struct T_Get_particle_default
+    class T_Get_particle_default
     {
 
     public:
@@ -58,7 +55,7 @@ namespace SBL
 
       inline ParticleRep operator()(const Conformation& p, unsigned i)const;
   
-    };//end struct T_Get_particle_default
+    };//end class T_Get_particle_default
 
     //Implementation
   

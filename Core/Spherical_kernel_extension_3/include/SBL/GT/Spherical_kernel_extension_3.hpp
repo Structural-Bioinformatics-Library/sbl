@@ -119,27 +119,27 @@ namespace SBL
     public:
 
       //! Construct the vector between two 3D points with degree two algebraic coordinates.
-      struct Construct_circular_arc_vector_3;
+      class Construct_circular_arc_vector_3;
 
       //! Construct the cross product of two vectors with degree two algebraic coordinates.
-      struct Construct_cross_product_3;
+      class Construct_cross_product_3;
 
       //! Construct a tangent vector to the circle intersection of two spheres, at a point on the circle, oriented w.r.t the first sphere.
-      struct Construct_tangent_vector_3;
+      class Construct_tangent_vector_3;
 
       //! Construct the tangent plane to a sphere at a point on its boundary.
-      struct Construct_tangent_plane_3;
+      class Construct_tangent_plane_3;
 
       //! Construct the intersection point of three spheres
       //! that does not belong to the same side of the plane of the
       //! centers than a given point.
-      struct Construct_circular_arc_point_3;
+      class Construct_circular_arc_point_3;
 
       template <class InexactFT = double>
-      struct T_Construct_circular_arc_oriented_angle_3;
+      class T_Construct_circular_arc_oriented_angle_3;
 
       template <class InexactFT = double>
-      struct T_Construct_circular_arc_squared_length_3;
+      class T_Construct_circular_arc_squared_length_3;
 
       //! @}
       //! \name Predicates
@@ -148,16 +148,16 @@ namespace SBL
     public:
 
       //! Check that an oriented edge and a point on the circular arc represented by this edge defines a counter clockwise orientation.
-      struct Is_counter_clockwise_oriented;
+      class Is_counter_clockwise_oriented;
 
       //! Return the orientation of a point or a vector w.r.t a plane.
-      struct Side_of_plane_3;
+      class Side_of_plane_3;
 
       //! Orientation predicate allowing input numbers as Root_of_2.
-      struct Orientation_with_roots_3;
+      class Orientation_with_roots_3;
 
       //! Returns a sign that is negative if the input circular arc is the largest one, positive if its opposite, and 0 if its angle is PI.
-      struct Is_largest_circular_arc_3;
+      class Is_largest_circular_arc_3;
 
       //! @}
 
@@ -168,7 +168,7 @@ namespace SBL
     //! \internal
     //! \brief Construct the vector from the center of a sphere to the center of a second sphere.
     template<class Sphericalkernel>
-    struct T_Spherical_kernel_extension_3<Sphericalkernel>::Construct_circular_arc_vector_3
+    class T_Spherical_kernel_extension_3<Sphericalkernel>::Construct_circular_arc_vector_3
     {
 
       //! \name Public Types
@@ -200,12 +200,12 @@ namespace SBL
 
       //! @}
 
-    };//end  struct T_Spherical_kernel_extension_3::Construct_circular_arc_vector_3
+    };//end  class T_Spherical_kernel_extension_3::Construct_circular_arc_vector_3
 
     //! \internal
     //! \brief Construct the mixed product of two vectors with degree two algebraic coordinates.
     template<class Sphericalkernel>
-    struct T_Spherical_kernel_extension_3<Sphericalkernel>::Construct_cross_product_3
+    class T_Spherical_kernel_extension_3<Sphericalkernel>::Construct_cross_product_3
     {
 
       //! \name Public Types
@@ -236,12 +236,12 @@ namespace SBL
 
       //! @}
 
-    };//end  struct T_Spherical_kernel_extension_3::Construct_cross_product_3
+    };//end  class T_Spherical_kernel_extension_3::Construct_cross_product_3
 
     //! \internal
     //! \brief Construct a tangent vector to the circle intersection of two spheres, at a point on the circle, oriented w.r.t the first sphere.
     template<class SphericalKernel>
-    struct T_Spherical_kernel_extension_3<SphericalKernel>::Construct_tangent_vector_3
+    class T_Spherical_kernel_extension_3<SphericalKernel>::Construct_tangent_vector_3
     {
 
       //! \name Public Types
@@ -275,12 +275,12 @@ namespace SBL
 
       //! @}
 
-    };//end  struct T_Spherical_kernel_extension_3::Construct_tangent_vector_3
+    };//end  class T_Spherical_kernel_extension_3::Construct_tangent_vector_3
 
     //! \internal
     //! \brief Construct the plane orthogonal to a sphere S at a point p.
     template<class SphericalKernel>
-    struct T_Spherical_kernel_extension_3<SphericalKernel>::Construct_tangent_plane_3
+    class T_Spherical_kernel_extension_3<SphericalKernel>::Construct_tangent_plane_3
     {
 
       //! \name Public Types
@@ -312,12 +312,12 @@ namespace SBL
 
       //! @}
 
-    };//end  struct T_Spherical_kernel_extension_3::Construct_tangent_plane_3   
+    };//end  class T_Spherical_kernel_extension_3::Construct_tangent_plane_3   
 
     //! \internal
     //! \brief Construct the intersection point of three spheres that does not belong to the same side of the plane of the centers than a given a point.
     template<class SphericalKernel>
-    struct T_Spherical_kernel_extension_3<SphericalKernel>::Construct_circular_arc_point_3
+    class T_Spherical_kernel_extension_3<SphericalKernel>::Construct_circular_arc_point_3
     {
 
       //! \name Public Types
@@ -364,13 +364,13 @@ namespace SBL
 
       //! @}
 
-    };//end  struct T_Spherical_kernel_extension_3::Construct_circular_arc_point_3
+    };//end  class T_Spherical_kernel_extension_3::Construct_circular_arc_point_3
 
     //! \internal
     //! \brief Construct the oriented angle of an oriented circular arc.
     template<class SphericalKernel>
     template <class InexactFT>
-    struct T_Spherical_kernel_extension_3<SphericalKernel>::T_Construct_circular_arc_oriented_angle_3
+    class T_Spherical_kernel_extension_3<SphericalKernel>::T_Construct_circular_arc_oriented_angle_3
     {
 
       //! \name Public Types
@@ -428,13 +428,13 @@ namespace SBL
 
       //! @}
 
-    };//end  struct T_Spherical_kernel_extension_3::T_Construct_circular_arc_oriented_angle_3
+    };//end  class T_Spherical_kernel_extension_3::T_Construct_circular_arc_oriented_angle_3
 
     //! \internal
     //! \brief Construct the squared length of an oriented circular arc.
     template<class SphericalKernel>
     template <class InexactFT>
-    struct T_Spherical_kernel_extension_3<SphericalKernel>::T_Construct_circular_arc_squared_length_3
+    class T_Spherical_kernel_extension_3<SphericalKernel>::T_Construct_circular_arc_squared_length_3
     {
 
       //! \name Public Types
@@ -463,12 +463,12 @@ namespace SBL
 
       //! @}
 
-    };//end  struct T_Spherical_kernel_extension_3::T_Construct_circular_arc_squared_length_3
+    };//end  class T_Spherical_kernel_extension_3::T_Construct_circular_arc_squared_length_3
 
     //! \internal
     //! \brief Return the orientation of a point or a vector w.r.t a plane.
     template<class SphericalKernel>
-    struct T_Spherical_kernel_extension_3<SphericalKernel>::Side_of_plane_3
+    class T_Spherical_kernel_extension_3<SphericalKernel>::Side_of_plane_3
     {
 
       //! \name Public Types
@@ -499,11 +499,11 @@ namespace SBL
 
       //! @}
 
-    };//end  struct T_Spherical_kernel_extension_3::Side_of_plane_3  
+    };//end  class T_Spherical_kernel_extension_3::Side_of_plane_3  
 
     //! \brief Check that an oriented edge and a point on the circular arc represented by this edge defines a counter clockwise orientation.
     template<class SphericalKernel>
-    struct T_Spherical_kernel_extension_3<SphericalKernel>::Is_counter_clockwise_oriented
+    class T_Spherical_kernel_extension_3<SphericalKernel>::Is_counter_clockwise_oriented
     {
 
       //! \name Public Types
@@ -546,12 +546,14 @@ namespace SBL
 
       //! @}
 
-    };//end  struct T_Spherical_kernel_extension_3::Is_counter_clockwise_oriented  
+    };//end  class T_Spherical_kernel_extension_3::Is_counter_clockwise_oriented  
     
       //! Orientation predicate allowing input numbers as Root_of_2.
     template<class SphericalKernel>
-    struct T_Spherical_kernel_extension_3<SphericalKernel>::Orientation_with_roots_3
+    class T_Spherical_kernel_extension_3<SphericalKernel>::Orientation_with_roots_3
     {
+
+    public:
     
       template <class Point3>
       inline CGAL::Sign operator()(const Point3& p, const Point3& q, const Point3& r, const Point3& s)const
@@ -854,11 +856,11 @@ namespace SBL
 	return sign * sign_of_x * sign_of_syz; 
       }
 
-    };//end  struct T_Spherical_kernel_extension_3::Orientation_with_roots_3
+    };//end  class T_Spherical_kernel_extension_3::Orientation_with_roots_3
 
       //! Returns a sign that is negative if the input circular arc is the largest one, positive if its opposite, and 0 if its angle is PI.
     template<class SphericalKernel>
-    struct T_Spherical_kernel_extension_3<SphericalKernel>::Is_largest_circular_arc_3
+    class T_Spherical_kernel_extension_3<SphericalKernel>::Is_largest_circular_arc_3
     {
 
       //! \name Public Types
@@ -895,7 +897,7 @@ namespace SBL
 
       //! @}
 
-    };//end  struct T_Spherical_kernel_extension_3::Is_largest_circular_arc_3
+    };//end  class T_Spherical_kernel_extension_3::Is_largest_circular_arc_3
 
   }//end namespace GT
 

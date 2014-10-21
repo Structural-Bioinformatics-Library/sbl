@@ -115,7 +115,7 @@ namespace SBL
 
       //! @}
     
-    };//end struct T_Betti_numbers_2
+    };//end class T_Betti_numbers_2
     
     //Implementation
 

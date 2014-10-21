@@ -51,22 +51,18 @@ namespace SBL
 
     //List of classes 
     template <class ParticleWithSystemLabelTraits, class FT>
-    struct T_Buried_surface_area_with_labels;
+    class T_Buried_surface_area_with_labels;
     template <class ParticleTraits, class FT>
-    struct T_Buried_surface_area_without_label;
+    class T_Buried_surface_area_without_label;
 
     /**
-       \addPackageComponent{Buried_surface_area,
-
-       \struct T_Buried_surface_area_with_labels
-
-       \brief Compute the buried surface area of two given partners
-
-
+       \addPackageComponent{Buried_surface_area, T_Buried_surface_area_with_labels,
+       Compute the buried surface area of two given partners,
+       Compute the buried surface area of two given partners
        }
     */
     template <class ParticleWithSystemLabelTraits, class FT = CGAL::Interval_nt<false> >
-    struct T_Buried_surface_area_with_labels
+    class T_Buried_surface_area_with_labels
     {
 
     public:
@@ -138,20 +134,17 @@ namespace SBL
 
       inline void build(void);
   
-    };//end struct T_Buried_surface_area_with_labels
+    };//end class T_Buried_surface_area_with_labels
 
     /**
-       \addPackageComponent{Buried_surface_area,
-
-       \struct T_Buried_surface_area_without_label
-
-       \brief Compute the buried surface area of two given partners
-
+       \addPackageComponent{Buried_surface_area, T_Buried_surface_area_without_label,
+       Compute the buried surface area of two given partners,
+       Compute the buried surface area of two given partners
 
        }
     */
     template <class ParticleTraits, class FT = CGAL::Interval_nt<false> >
-    struct T_Buried_surface_area_without_label
+    class T_Buried_surface_area_without_label
     {
 
     public:
@@ -209,7 +202,7 @@ namespace SBL
       template <class IsInPartner>
       inline FT compute_buried_surface_area(const IsInPartner& is_in_partner = IsInPartner())const;
   
-    };//end struct T_Buried_surface_area_without_label
+    };//end class T_Buried_surface_area_without_label
 
     //Implementation
 

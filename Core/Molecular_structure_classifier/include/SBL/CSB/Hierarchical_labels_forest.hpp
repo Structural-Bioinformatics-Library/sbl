@@ -50,11 +50,8 @@ namespace SBL
     template <class HierarchicalLabelsTraits> class  T_Hierarchical_labels_forest;
 
     /**
-       \addPackageComponent{Molecular_structure_classifier,
-     
-       \struct T_Hierarchical_labels_forest
-
-       \brief Provides a forest structure associated to the labels defined in HierarchicalLabelsTraits .
+       \addPackageComponent{Molecular_structure_classifier, T_Hierarchical_labels_forest,
+       Provides a forest structure associated to the labels defined in HierarchicalLabelsTraits .,
 
        \tparam HierarchicalLabelsTraits Definition of types related to
        labels\, as the \refPackage{MolecularSystemLabelsTraits} concept.  
@@ -81,23 +78,23 @@ namespace SBL
 
       //! \internal
       //! \brief Representation of a label in the forest.
-      struct Label_property;
+      class Label_property;
 
       //! \internal
       //! \brief Predicate functor checking that an input label is a child of a specified label in the forest.
-      struct Is_child_of_label;
+      class Is_child_of_label;
 
       //! \internal
       //! \brief Predicate functor checking that an input label is the same or a child of a specified label in the forest.
-      struct Is_child_or_equal_label;
+      class Is_child_or_equal_label;
 
       //! \internal
       //! \brief Predicate functor checking that an input label is not a primitive label.
-      struct Is_hierarchical_label;
+      class Is_hierarchical_label;
 
       //! \internal
       //! \brief Simple functor returning the label associated to a vertex of the forest.
-      struct Get_label_of_vertex;
+      class Get_label_of_vertex;
 
       //! @}
       //! \internal
@@ -268,7 +265,7 @@ namespace SBL
     //! \internal
     //! \brief Representation of a label in the forest.
     template<typename HierarchicalLabelsTraits> 
-    struct T_Hierarchical_labels_forest<HierarchicalLabelsTraits>::Label_property
+    class T_Hierarchical_labels_forest<HierarchicalLabelsTraits>::Label_property
     {
 
     private:
@@ -307,26 +304,26 @@ namespace SBL
 	return out;
       }
 
-    };//end struct T_Hierarchical_labels_forest::Label_property
+    };//end class T_Hierarchical_labels_forest::Label_property
 
     //! \internal
     //! Predicate functor checking that an input label is a child of a specified label in the forest.
     template<typename HierarchicalLabelsTraits> 
-    struct T_Hierarchical_labels_forest<HierarchicalLabelsTraits>::Is_child_of_label
+    class T_Hierarchical_labels_forest<HierarchicalLabelsTraits>::Is_child_of_label
     {
-
+    public:
       //! Check that label of p_1 is an ancestor of label of p_1.
       inline bool operator()(const Label_property& p_1,
 			     const Label_property& p_2)const
       {
 	return p_2.get_label() == HierarchicalLabelsTraits::get_parent_of(p_1.get_label());
       }
-    };//end struct T_Hierarchical_labels_forest::Is_child_of_label
+    };//end class T_Hierarchical_labels_forest::Is_child_of_label
 
     //! \internal
     //! Predicate functor checking that an input label is the same or a child of a specified label in the forest.
     template<typename HierarchicalLabelsTraits> 
-    struct T_Hierarchical_labels_forest<HierarchicalLabelsTraits>::Is_child_or_equal_label
+    class T_Hierarchical_labels_forest<HierarchicalLabelsTraits>::Is_child_or_equal_label
     {
 
     private:
@@ -358,12 +355,12 @@ namespace SBL
 	return this->m_label == parent;
       }      
 
-    };//end struct T_Hierarchical_labels_forest::Is_child_or_equal_label
+    };//end class T_Hierarchical_labels_forest::Is_child_or_equal_label
 
     //! \internal
     //! Predicate functor checking that an input label is not a primitive label.
     template<typename HierarchicalLabelsTraits> 
-    struct T_Hierarchical_labels_forest<HierarchicalLabelsTraits>::Is_hierarchical_label
+    class T_Hierarchical_labels_forest<HierarchicalLabelsTraits>::Is_hierarchical_label
     {
     private:
 
@@ -386,12 +383,12 @@ namespace SBL
       {
 	return !this->m_dag.is_minimal_element(label);
       }      
-    };//end struct T_Hierarchical_labels_forest::Is_hierarchical_label
+    };//end class T_Hierarchical_labels_forest::Is_hierarchical_label
 
     //! \internal
     //! Simple functor returning the label associated to a vertex of the forest.
     template<typename HierarchicalLabelsTraits> 
-    struct T_Hierarchical_labels_forest<HierarchicalLabelsTraits>::Get_label_of_vertex
+    class T_Hierarchical_labels_forest<HierarchicalLabelsTraits>::Get_label_of_vertex
     {
 
     public:
@@ -424,7 +421,7 @@ namespace SBL
 	return (*this->m_dag)[v].get_label();
       }
 
-    };//end struct T_Hierarchical_labels_forest::Get_label_of_vertex
+    };//end class T_Hierarchical_labels_forest::Get_label_of_vertex
 
 
     template<typename HierarchicalLabelsTraits> 

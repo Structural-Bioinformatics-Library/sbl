@@ -52,15 +52,15 @@ namespace SBL
 
     public:
 
-      struct Get_intersection_with_R_plus;
+      class Get_intersection_with_R_plus;
 
-      struct Multiply_by_pi;
+      class Multiply_by_pi;
 
-      struct Get_arc_cosinus;
+      class Get_arc_cosinus;
 
     };//end class Trigonometric_interval_kernel;
 
-    struct Trigonometric_interval_kernel::Get_intersection_with_R_plus
+    class Trigonometric_interval_kernel::Get_intersection_with_R_plus
     {
 
       //Functors
@@ -83,9 +83,9 @@ namespace SBL
 	return value;
       }
 
-    };//end struct Multiply_by_pi
+    };//end class Multiply_by_pi
 
-    struct Trigonometric_interval_kernel::Multiply_by_pi
+    class Trigonometric_interval_kernel::Multiply_by_pi
     {
 
       //Functors
@@ -140,9 +140,9 @@ namespace SBL
 	return output;
       }
 
-    };//end struct Multiply_by_pi
+    };//end class Multiply_by_pi
 
-    struct Trigonometric_interval_kernel::Get_arc_cosinus
+    class Trigonometric_interval_kernel::Get_arc_cosinus
     {
 
       //Functors
@@ -197,7 +197,7 @@ namespace SBL
 
       }
 
-    };//end struct Get_arc_cosinus
+    };//end class Get_arc_cosinus
 
   }//end namespace GT
 

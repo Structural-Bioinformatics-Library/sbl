@@ -34,16 +34,13 @@ namespace SBL
 
     //List of classes 
     template <class Conformation, class GetParticle, class MolecularAlignment>
-    struct T_Least_RMSD_cartesian;
+    class T_Least_RMSD_cartesian;
     template <class Conformation, class GetParticle, class MolecularAlignment>
-    struct T_Least_RMSD_cartesian_with_chirality;
+    class T_Least_RMSD_cartesian_with_chirality;
 
     /**
-       \addPackageComponent{Molecular_distances,
-
-       \struct T_Least_RMSD_cartesian
-
-       \brief  Model of Distances for defining distance between two conformations
+       \addPackageComponent{Molecular_distances, T_Least_RMSD_cartesian,
+       Model of Distances for defining distance between two conformations,
 
        NT: should be (double\, float\, or even complex)
 
@@ -53,7 +50,7 @@ namespace SBL
     template <class Conformation, 
 	      class GetParticle = T_Get_particle_default<Conformation, CGAL::Cartesian<double>::Point_3 >,
 	      class MolecularAlignment = Molecular_alignment_default>
-    struct T_Least_RMSD_cartesian
+    class T_Least_RMSD_cartesian
     {
 
     public:
@@ -98,12 +95,12 @@ namespace SBL
 
       inline FT operator()(const Conformation& p, const Conformation& q)const;
   
-    };//end struct T_Least_RMSD_cartesian
+    };//end class T_Least_RMSD_cartesian
 
     /**
        \addPackageComponent{Molecular_distances,
 
-       \struct T_Least_RMSD_cartesian_with_chirality
+       \class T_Least_RMSD_cartesian_with_chirality
 
        \brief  Model of Distances for defining distance between two conformations
 
@@ -115,7 +112,7 @@ namespace SBL
     template <class Conformation, 
 	      class GetParticle = T_Get_particle_default<Conformation, CGAL::Cartesian<double>::Point_3 >,
 	      class MolecularAlignment = Molecular_alignment_default>
-    struct T_Least_RMSD_cartesian_with_chirality : public T_Least_RMSD_cartesian<Conformation, GetParticle, MolecularAlignment>
+    class T_Least_RMSD_cartesian_with_chirality : public T_Least_RMSD_cartesian<Conformation, GetParticle, MolecularAlignment>
     {
 
     public:
@@ -130,7 +127,7 @@ namespace SBL
 
       inline FT operator()(const Conformation& p, const Conformation& q)const;
   
-    };//end struct T_Least_RMSD_cartesian_with_chirality
+    };//end class T_Least_RMSD_cartesian_with_chirality
 
     //Implementation
   

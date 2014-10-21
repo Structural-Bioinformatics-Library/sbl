@@ -23,7 +23,7 @@ namespace SBL
   {
 
     //List of classes 
-    struct Molecular_alignment_default;
+    class Molecular_alignment_default;
 
     /**
        \addPackageComponent{Molecular_distances, Molecular_alignment_default,
@@ -31,7 +31,7 @@ namespace SBL
        \details Make an alignment between two molecules with the same numbers of atoms\, with the same order.
        }
     */
-    struct Molecular_alignment_default
+    class Molecular_alignment_default
     {
 
     public:

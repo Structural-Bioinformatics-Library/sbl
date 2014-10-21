@@ -87,13 +87,13 @@ namespace SBL
     
     //List of classes
     template <class WeightedAlphaComplex3, class Simplex>    class T_Union_of_balls_boundary_3_item_info;
-    template <typename Refs, typename WeightedAlphaComplex3> class T_Union_of_balls_boundary_3_vertex;
-    template <typename Refs, typename WeightedAlphaComplex3> class T_Union_of_balls_boundary_3_half_edge;
-    template <typename Refs, typename WeightedAlphaComplex3> class T_Union_of_balls_boundary_3_face;
-    template <typename WeightedAlphaComplex3>                class T_Union_of_balls_boundary_3_items;
-    template <typename WeightedAlphaComplex3, 
+    template <class Refs, class WeightedAlphaComplex3> class T_Union_of_balls_boundary_3_vertex;
+    template <class Refs, class WeightedAlphaComplex3> class T_Union_of_balls_boundary_3_half_edge;
+    template <class Refs, class WeightedAlphaComplex3> class T_Union_of_balls_boundary_3_face;
+    template <class WeightedAlphaComplex3>                class T_Union_of_balls_boundary_3_items;
+    template <class WeightedAlphaComplex3, 
 	      bool IS_CCW,
-	      typename HalfedgeDSBase>                       class T_Union_of_balls_boundary_3_data_structure;      
+	      class HalfedgeDSBase>                       class T_Union_of_balls_boundary_3_data_structure;      
 
     
     /**
@@ -202,7 +202,7 @@ namespace SBL
       
       //! @}
       
-    };//end struct T_Union_of_balls_boundary_3_item_info
+    };//end class T_Union_of_balls_boundary_3_item_info
     
     /**
        \addPackageInternalComponent{Union_of_balls_boundary_3,
@@ -467,20 +467,23 @@ namespace SBL
       <WeightedAlphaComplex3>                                                     Self;
 
       template <class Refs, class Traits>
-      struct Vertex_wrapper
+      class Vertex_wrapper
       {
+      public:
 	typedef T_Union_of_balls_boundary_3_vertex<Refs, WeightedAlphaComplex3>     Vertex;
       };
 
       template <class Refs, class Traits>
-      struct Halfedge_wrapper
+      class Halfedge_wrapper
       {
+      public:
 	typedef T_Union_of_balls_boundary_3_half_edge<Refs, WeightedAlphaComplex3>  Halfedge;
       };
 
       template <class Refs, class Traits>
-      struct Face_wrapper
+      class Face_wrapper
       {
+      public:
 	typedef T_Union_of_balls_boundary_3_face<Refs, WeightedAlphaComplex3>       Face;
       };
       
@@ -557,7 +560,7 @@ namespace SBL
       typedef 
       T_Triangulation_extension_3<WeightedAlphaComplex3>              Alpha_complex_extension_3;
 
-      struct Get_weighted_point_from_sphere;
+      class Get_weighted_point_from_sphere;
 
       typedef typename Alpha_complex_extension_3::
       Is_counter_clockwise_oriented                                   Is_counter_clockwise_oriented;
@@ -965,11 +968,12 @@ namespace SBL
     }
 
     template<class WeightedAlphaComplex3, bool IS_CCW, class HalfedgeDSBase>
-    struct
+    class
     T_Union_of_balls_boundary_3_data_structure<WeightedAlphaComplex3,
 					       IS_CCW, HalfedgeDSBase>::
     Get_weighted_point_from_sphere
     {
+    public:
       typedef Weighted_point result_type;
 
       template <class Sphere3>

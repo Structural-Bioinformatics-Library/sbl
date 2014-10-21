@@ -33,8 +33,11 @@ namespace SBL
 
     //! Draws in VMD format a 3D sphere..
     template <class Drawer, class K>
-    struct VMD_draw<Drawer, CGAL::Sphere_3<K> >
+    class VMD_draw<Drawer, CGAL::Sphere_3<K> >
     {
+
+    public:
+
       inline VMD_draw(Drawer& drawer, const CGAL::Sphere_3<K>& S)
       {
 	double x = CGAL::to_double(S.center().x());

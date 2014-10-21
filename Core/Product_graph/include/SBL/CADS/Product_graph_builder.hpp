@@ -31,8 +31,8 @@ namespace SBL
   { 
 
     //List of classes
-    struct Is_product_vertex_default;
-    struct Is_product_edge_default;
+    class Is_product_vertex_default;
+    class Is_product_edge_default;
     template <class ProductGraphTraits, class IsProductVertex, class IsProductEdge>
     class T_Product_graph_builder;
     template <class ProductGraphTraits, class IsProductVertex, class IsProductEdge>
@@ -48,9 +48,9 @@ namespace SBL
 
        }
     */
-    struct Is_product_vertex_default
+    class Is_product_vertex_default
     {  
-
+    public:
       template <class Element1, class Element2, class Graph1, class Graph2>
       inline bool operator()(Element1 e1, Element2 e2, const Graph1& G1, const Graph2& G2)const;
 
@@ -64,9 +64,9 @@ namespace SBL
 
        }
     */
-    struct Is_product_edge_default
+    class Is_product_edge_default
     {  
-
+    public:
       template <class Element1, class Element2, class Graph1, class Graph2>
       inline bool operator()(Element1 e11, Element1 e12, Element2 e21, Element2 e22, const Graph1& G1, const Graph2& G2)const;
 

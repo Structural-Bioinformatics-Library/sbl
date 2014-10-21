@@ -111,8 +111,11 @@ namespace SBL
       typedef Trigonometric_interval_kernel::Get_arc_cosinus   Get_arc_cosinus;
 
       template <class TempInputKernel, class TempSphericalKernel>
-      struct Point_builder
+      class Point_builder
       {
+	
+      public:
+
 	inline typename TempInputKernel::Point_3 operator()(Cell_handle c)const
 	{
 	  typename TempInputKernel::Point_3 p_1
@@ -222,7 +225,7 @@ namespace SBL
 
       };
 
-      struct Point_3_input
+      class Point_3_input
       {
 
 	//Attributes
@@ -332,7 +335,7 @@ namespace SBL
 	  return *this->m_output_point;
 	}
 
-      };//end struct Point_3_input
+      };//end class Point_3_input
 
       //<source of the edge, index of the target, is Voronoi segment, is positively oriented>
       typedef boost::tuple<Point_3_input, unsigned, bool, bool>Boundary_edge;
@@ -472,7 +475,7 @@ namespace SBL
       //or singular) facet needs to be handled.
       inline void build(void);
 
-    };//end struct T_Alpha_complex_3_edge_dual_restriction
+    };//end class T_Alpha_complex_3_edge_dual_restriction
 
     template <class AlphaComplex3, class SphericalKernel3, class LinearIntervalKernel3>
     T_Alpha_complex_3_edge_dual_restriction< AlphaComplex3, SphericalKernel3, LinearIntervalKernel3>::

@@ -172,7 +172,7 @@ namespace SBL
 
     private:
 
-      struct Is_less_data;
+      class Is_less_data;
 
       //! \name Attributes
       //! @{
@@ -402,7 +402,7 @@ namespace SBL
 
     //Simple predicate wrapping the natural order of DataType for pointers over DataType.
     template <class DataType, class OutputArchive, class IsLessData>
-    struct T_Hierarchical_serialization_xml_oarchive<DataType, OutputArchive, IsLessData>::
+    class T_Hierarchical_serialization_xml_oarchive<DataType, OutputArchive, IsLessData>::
       Is_less_data
     {
 
@@ -424,7 +424,7 @@ namespace SBL
 
       //! @}
 
-    };//end struct Is_less_data
+    };//end class Is_less_data
 
     template <class DataType, class OutputArchive, class IsLessData>
     T_Hierarchical_serialization_xml_oarchive<DataType, OutputArchive, IsLessData>::
