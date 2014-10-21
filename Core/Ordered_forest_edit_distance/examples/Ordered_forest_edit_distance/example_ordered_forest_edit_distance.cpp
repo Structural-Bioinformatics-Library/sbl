@@ -6,8 +6,9 @@
 typedef boost::adjacency_list<boost::vecS, boost::vecS, boost::bidirectionalS> Forest;
 typedef boost::graph_traits<Forest>::vertex_descriptor                         Vertex;
 
-struct Get_cost
+class Get_cost
 { 
+public:
   typedef int FT;
 
   FT operator()(Vertex u, const Forest& F)const{return 1;}

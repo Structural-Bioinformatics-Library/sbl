@@ -4,14 +4,15 @@
 #include <boost/serialization/list.hpp>
 
 //Simple structure with an index.
-struct Item
+class Item
 {
+public:
   int index;
  static int count;
 
   Item():index(count++) {}
 
-};//end struct Item
+};//end class Item
 
 int Item::count = 0;
 

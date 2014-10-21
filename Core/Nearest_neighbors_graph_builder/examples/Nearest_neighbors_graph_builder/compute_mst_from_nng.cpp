@@ -19,8 +19,9 @@ typedef boost::graph_traits<Graph>::edge_descriptor                             
 
 typedef SBL::CSB::T_Least_RMSD_cartesian<Point_d> Distance_base;
 
-struct Distance : Distance_base
+class Distance : Distance_base
 {
+public:
   typedef Vertex Point;
   Graph* graph_ptr;
   inline Distance(Graph* graph = NULL)
@@ -34,8 +35,9 @@ struct Distance : Distance_base
   }
 };
 
-struct Is_less_edge
+class Is_less_edge
 {
+public:
   Graph* graph_ptr;
   inline Is_less_edge(Graph* graph = NULL)
     : graph_ptr(graph)

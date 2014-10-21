@@ -197,10 +197,10 @@ namespace SBL
 	      template <class Traits, class Cb, class ExactAlphaComparisonTag, class WeightedTag> class TAlphaComplexCellBase>  
     class VMD_draw<Drawer, std::pair<const SBL::CSB::T_Triangulation_of_molecular_model<ParticleTraits, TAlphaComplexVertexBase, TAlphaComplexCellBase>*, typename SBL::CSB::T_Triangulation_of_molecular_model<ParticleTraits, TAlphaComplexVertexBase, TAlphaComplexCellBase>::Facet> >
     {
+    public:
       inline VMD_draw(Drawer& drawer, 
     		      const std::pair<const SBL::CSB::T_Triangulation_of_molecular_model<ParticleTraits, TAlphaComplexVertexBase, TAlphaComplexCellBase>*, typename SBL::CSB::T_Triangulation_of_molecular_model<ParticleTraits, TAlphaComplexVertexBase, TAlphaComplexCellBase>::Facet>& facet_dual)
       {	
-    public:
 	typename SBL::CSB::T_Triangulation_of_molecular_model<ParticleTraits, TAlphaComplexVertexBase, TAlphaComplexCellBase>::Base::Cell_handle c = facet_dual.second.first;
 	VMD_draw<Drawer, std::pair<const typename SBL::CSB::T_Triangulation_of_molecular_model<ParticleTraits, TAlphaComplexVertexBase, TAlphaComplexCellBase>::Base*, typename SBL::CSB::T_Triangulation_of_molecular_model<ParticleTraits, TAlphaComplexVertexBase, TAlphaComplexCellBase>::Base::Facet> >(drawer, std::make_pair(facet_dual.first, std::make_pair(c, facet_dual.second.second)));
       }

@@ -8,8 +8,9 @@ typedef std::string    Cell;
 typedef std::set<Cell> Arrangement;
 
 //Selection
-struct Get_overlap
+class Get_overlap
 {
+public:
   std::set<Arrangement> m_arrangements;
   template <class InputIterator>
   inline Get_overlap(InputIterator begin, InputIterator end)
@@ -32,8 +33,9 @@ struct Get_overlap
   }
 };//end Get_overlap
 
-struct Get_weight
+class Get_weight
 {
+public:
   typedef unsigned  FT;
   inline FT operator()(const Arrangement& A)const{return A.size();}
   template <class InputIterator>

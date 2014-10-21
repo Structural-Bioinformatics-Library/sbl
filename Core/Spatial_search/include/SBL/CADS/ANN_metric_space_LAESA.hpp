@@ -90,8 +90,9 @@ namespace SBL
 
       typedef std::pair<FT, unsigned>                               Lower_bound_pair;
 
-      struct Is_larger_lower_bound
+      class Is_larger_lower_bound
       {
+      public:
 	bool operator()(const Lower_bound_pair& p_1, const Lower_bound_pair& p_2)const
 	{
 	  return p_1.first > p_2.first;
@@ -110,8 +111,9 @@ namespace SBL
 
       typedef typename Index_vector::const_iterator                 Indices_iterator;
 
-      struct Get_point_from_index
+      class Get_point_from_index
       {
+      public:
 	typedef Point result_type;
 	const Self* m_engine;
 	Get_point_from_index(const Self* engine)

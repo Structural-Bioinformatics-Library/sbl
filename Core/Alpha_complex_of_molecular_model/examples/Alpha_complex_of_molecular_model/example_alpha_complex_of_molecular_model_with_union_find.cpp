@@ -17,8 +17,9 @@
 #include <SBL/CADS/Union_find.hpp>
 
 //Define a particle that is also a union-find vertex.
-struct Particle_traits : public SBL::Models::Default_annotated_atom_with_epick_traits
+class Particle_traits : public SBL::Models::Default_annotated_atom_with_epick_traits
 {
+public:
   typedef SBL::CADS::T_Union_find_specializes<Default_annotated_atom_with_epick_traits::Particle_base> Union_find;
   typedef Union_find::Vertex                                                                 Particle_base;
 };

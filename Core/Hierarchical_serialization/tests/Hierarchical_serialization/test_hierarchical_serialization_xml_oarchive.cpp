@@ -3,8 +3,9 @@
 #include <fstream>
 
 //Simple structure with an index.
-struct Item
+class Item
 {
+public:
   int index;
   static int count;
 

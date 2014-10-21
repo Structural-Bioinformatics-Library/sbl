@@ -1073,7 +1073,7 @@ namespace SBL
     template <class Dummy>
     void T_Module_based_workflow<Dummy>::run_loader(Vertex u, bool verbose, std::ostream& out)
     {
-      assert(this->is_loader_vertex(u) && this->get_loader(u).is_runnable());
+      assert(this->is_loader_vertex(u));
 	
       if(verbose)
 	{

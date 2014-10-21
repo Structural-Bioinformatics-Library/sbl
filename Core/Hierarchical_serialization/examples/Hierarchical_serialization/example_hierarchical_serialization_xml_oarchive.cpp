@@ -3,8 +3,9 @@
 #include <fstream>
 
 //Simple structure with an index.
-struct Item
+class Item
 {
+public:
   int index;
   static int count;
 
@@ -15,7 +16,7 @@ struct Item
   {
     return u.index < v.index;
   }
-};//end struct Item
+};//end class Item
 
 int Item::count = 0;
 

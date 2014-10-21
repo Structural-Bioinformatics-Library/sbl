@@ -17,8 +17,9 @@
 #include <SBL/IO/Alpha_complex_3_serialize.hpp>
 
 //Traits and Modules
-struct Traits
+class Traits
 {
+public:
   typedef CGAL::Exact_predicates_inexact_constructions_kernel                K;
   typedef SBL::Models::T_Spheres_3_file_loader
   <CGAL::Weighted_point<K::Point_3, K::FT>, K::Point_3>                      File_loader;
@@ -30,7 +31,7 @@ struct Traits
   typedef CGAL::Fixed_alpha_shape_3<Rt>                                      Alpha_complex;
   typedef std::vector<CGAL::Weighted_point<K::Point_3, K::FT> >              Particles_container;
   typedef SBL::GT::T_Union_of_balls_boundary_3_data_structure<Alpha_complex> Union_of_balls_boundary_3;
-};
+};//end class Traits
 typedef SBL::Modules::T_Alpha_complex_of_molecular_model_module<Traits>      Alpha_complex_module;
 typedef SBL::Modules::T_Union_of_balls_surface_volume_3_module<Traits>       Surface_volume_module;
 

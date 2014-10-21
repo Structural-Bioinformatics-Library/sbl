@@ -18,8 +18,9 @@ namespace std
 }
 
 //Partially ordered set.
-struct Is_included
+class Is_included
 {
+public:
   bool operator()(const std::set<std::string>& S_1, const std::set<std::string>& S_2)const
   {return std::includes(S_2.begin(), S_2.end(), S_1.begin(), S_1.end());}
 };

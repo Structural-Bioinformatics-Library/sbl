@@ -319,7 +319,7 @@ namespace SBL
     unsigned T_VMD_drawer<Dummy>::s_mol_id = 0;
 
     template <class Dummy> 
-    void T_VMD_Drawer<Dummy>:: 
+    T_VMD_drawer<Dummy>:: 
     T_VMD_drawer(std::ostream& out)
       : m_out(out),
 	m_color_id(0),
@@ -336,7 +336,7 @@ namespace SBL
     }
 
     template <class Dummy>
-    unsigned T_VMD_Drawer<Dummy>:: 
+    unsigned T_VMD_drawer<Dummy>:: 
     get_color_id(const std::string& color)const
     {
       if(color.compare("blue") == 0)
@@ -410,112 +410,112 @@ namespace SBL
     }
       
     template <class Dummy> 
-    unsigned T_VMD_Drawer<Dummy>:: 
+    unsigned T_VMD_drawer<Dummy>:: 
     get_color_id(void)const
     {
       return this->m_color_id;
     }
       
     template <class Dummy> 
-    void T_VMD_Drawer<Dummy>::
+    void T_VMD_drawer<Dummy>::
     set_color_id(unsigned color_id)
     {
       this->m_color_id = color_id;
     }
       
     template <class Dummy> 
-    bool T_VMD_Drawer<Dummy>:: 
+    bool T_VMD_drawer<Dummy>:: 
     is_transparent(void)const
     {
       return this->m_is_transparent;
     }
       
     template <class Dummy>
-    void T_VMD_Drawer<Dummy>:: 
+    void T_VMD_drawer<Dummy>:: 
     set_transparent(bool is_transparent)
     {
       this->m_is_transparent = is_transparent;
     }
       
     template <class Dummy> 
-    bool T_VMD_Drawer<Dummy>:: 
+    bool T_VMD_drawer<Dummy>:: 
     is_visible(void)const
     {
       return this->m_is_visible;
     }
       
     template <class Dummy>
-    void T_VMD_Drawer<Dummy>:: 
+    void T_VMD_drawer<Dummy>:: 
     set_visible(bool is_visible)
     {
       this->m_is_visible = is_visible;
     }
 
     template <class Dummy> 
-    bool T_VMD_Drawer<Dummy>:: 
+    bool T_VMD_drawer<Dummy>:: 
     is_cloning(void)const
     {
       return this->m_is_cloning;
     }
       
     template <class Dummy>
-    void T_VMD_Drawer<Dummy>:: 
+    void T_VMD_drawer<Dummy>:: 
     set_cloning(bool is_cloning)
     {
       this->m_is_cloning = is_cloning;
     }
       
     template <class Dummy> 
-    unsigned T_VMD_Drawer<Dummy>:: 
+    unsigned T_VMD_drawer<Dummy>:: 
     get_vertex_resolution(void)const
     {
       return this->m_vertex_resolution;
     }
       
     template <class Dummy>
-    void T_VMD_Drawer<Dummy>:: 
+    void T_VMD_drawer<Dummy>:: 
     set_vertex_resolution(unsigned resolution)
     {
       this->m_vertex_resolution = resolution;
     }
       
     template <class Dummy> 
-    unsigned T_VMD_Drawer<Dummy>:: 
+    unsigned T_VMD_drawer<Dummy>:: 
     get_circle_resolution(void)const
     {
       return this->m_circle_resolution;
     }
       
     template <class Dummy>
-    void T_VMD_Drawer<Dummy>:: 
+    void T_VMD_drawer<Dummy>:: 
     set_circle_resolution(unsigned resolution)
     {
       this->m_circle_resolution = resolution;
     }
       
     template <class Dummy> 
-    double T_VMD_Drawer<Dummy>:: 
+    double T_VMD_drawer<Dummy>:: 
     get_vertex_radius(void)const
     {
       return this->m_vertex_radius;
     }
       
     template <class Dummy> 
-    void T_VMD_Drawer<Dummy>:: 
+    void T_VMD_drawer<Dummy>:: 
     set_vertex_radius(double radius)
     {
       this->m_vertex_radius = radius;
     }
       
     template <class Dummy> 
-    double T_VMD_Drawer<Dummy>:: 
+    double T_VMD_drawer<Dummy>:: 
     get_edge_radius(void)const
     {
       return this->m_edge_radius;
     }
       
     template <class Dummy>
-    void T_VMD_Drawer<Dummy>:: 
+    void T_VMD_drawer<Dummy>:: 
     set_edge_radius(double radius)
     {
       this->m_edge_radius = radius;
@@ -523,35 +523,35 @@ namespace SBL
       
       
     template <class Dummy> 
-    double T_VMD_Drawer<Dummy>:: 
+    double T_VMD_drawer<Dummy>:: 
     get_added_radius(void)const
     {
       return this->m_added_radius;
     }
       
     template <class Dummy> 
-    void T_VMD_Drawer<Dummy>:: 
+    void T_VMD_drawer<Dummy>:: 
     set_added_radius(double radius)
     {
       this->m_added_radius = radius;
     }
 
     template <class Dummy> 
-    double T_VMD_Drawer<Dummy>:: 
+    double T_VMD_drawer<Dummy>:: 
     get_infinite_factor(void)const
     {
       return this->m_infinite_factor;
     }
       
     template <class Dummy> 
-    void T_VMD_Drawer<Dummy>:: 
+    void T_VMD_drawer<Dummy>:: 
     set_infinite_factor(double factor)
     {
       this->m_infinite_factor = factor;
     }
       
     template <class Dummy> 
-    void T_VMD_Drawer<Dummy>:: 
+    void T_VMD_drawer<Dummy>:: 
     add_new_representation(void)
     {
       this->m_out << "mol addrep top" << std::endl;
@@ -561,35 +561,35 @@ namespace SBL
     }
       
     template <class Dummy> 
-    void T_VMD_Drawer<Dummy>:: 
+    void T_VMD_drawer<Dummy>:: 
     delete_first_representation(void)
     {
       this->m_out << "mol delrep 0 top" << std::endl;
     }
       
     template <class Dummy>
-    void T_VMD_Drawer<Dummy>:: 
+    void T_VMD_drawer<Dummy>:: 
     set_default_representation(const std::string& rep)
     {
       this->m_out << "mol representation " << rep << std::endl;
     }
       
     template <class Dummy> 
-    void T_VMD_Drawer<Dummy>::
+    void T_VMD_drawer<Dummy>::
     set_default_color(const std::string& color)
     {
       this->m_out << "mol color \"ColorID " << this->get_color_id(color) << "\"" << std::endl;
     }
       
     template <class Dummy>
-    void T_VMD_Drawer<Dummy>::
+    void T_VMD_drawer<Dummy>::
     set_graphics_color(const std::string& color)
     {
       this->m_out << "graphics top color " << this->get_color_id(color) << std::endl;
     }
       
     template <class Dummy> 
-    void T_VMD_Drawer<Dummy>::
+    void T_VMD_drawer<Dummy>::
     set_graphics_transparent(bool is_transparent)
     {
       if(is_transparent)
@@ -599,7 +599,7 @@ namespace SBL
     }
       
     template <class Dummy> 
-    void T_VMD_Drawer<Dummy>::
+    void T_VMD_drawer<Dummy>::
     set_top_molecule(const std::string& mol_name)
     {
       this->m_out << "for {set id 0} {$id < [molinfo num]} {incr id} "
@@ -608,7 +608,7 @@ namespace SBL
     }
       
     template <class Dummy> 
-    void T_VMD_Drawer<Dummy>::
+    void T_VMD_drawer<Dummy>::
     make_new_molecule(const std::string& mol_name)
     {
       if(this->m_is_cloning) 

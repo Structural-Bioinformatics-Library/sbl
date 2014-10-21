@@ -3,26 +3,10 @@
 
 #include <CGAL/Simple_cartesian.h>
 #include <SBL/IO/VMD_drawer.hpp>
+#include <SBL/IO/Sphere_3_VMD_drawer.hpp>
 
 typedef CGAL::Simple_cartesian<double> K;
 typedef K::Sphere_3                    Sphere_3;
-
-//Draw a sphere in VMD format
-namespace SBL{
-  namespace IO{
-    template <class Drawer> struct VMD_draw<Drawer, Sphere_3>
-    {
-      inline VMD_draw(Drawer& drawer, const Sphere_3& S){
-	drawer << "graphics top sphere {" << S.center().x() << " " <<  S.center().y() << " " <<  S.center().z()
-	       << "} radius " << CGAL::sqrt(S.squared_radius()) + drawer.get_added_radius() << " resolution " << drawer.get_vertex_resolution()
-	       << "\n";}
-      template <class InputIterator>
-      inline VMD_draw(Drawer& drawer, const std::pair<InputIterator, InputIterator>& range){
-      	for(InputIterator it = range.first; it != range.second; it++)
-      	  VMD_draw(drawer, *it);}
-    };
-  }
-}
 
 int main(int argc, char *argv[])
 {

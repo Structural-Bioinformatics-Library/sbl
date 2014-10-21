@@ -22,15 +22,18 @@ typedef SBL::CSB::T_Buried_surface_area_without_label<Particle_traits>          
 typedef Buried_surface_area::Alpha_complex                                                Alpha_complex;
 typedef Alpha_complex::Triangulation                                                      Triangulation;
 
-struct Is_in_chain_A{
+class Is_in_chain_A{
+public:
   template <class Particle> bool operator()(Particle& p)const{return (p->chain_identifier() == 'A');}
 };
 
-struct Is_in_chain_B{
+class Is_in_chain_B{
+public:
   template <class Particle> bool operator()(Particle& p)const{return (p->chain_identifier() == 'B');}
 }; 
 
-struct Is_in_chain_C{
+class Is_in_chain_C{
+public:
   template <class Particle> bool operator()(Particle& p)const{return (p->chain_identifier() == 'C');}
 }; 
 

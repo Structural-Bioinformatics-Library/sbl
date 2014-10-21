@@ -24,8 +24,9 @@ typedef CGAL::Triangulation_data_structure_3<Vb, Cb>                       Tds;
 typedef CGAL::Regular_triangulation_3<RTraits, Tds>                        Regular_triangulation_3;
 typedef CGAL::Alpha_shape_3<Regular_triangulation_3>                       Alpha_complex;
 
-struct Cell_complex_2_traits
+class Cell_complex_2_traits
 {
+public:
   //The complex is a sub-complex of the alpha-complex.
   typedef Alpha_complex                                                     Cell_complex;
 
@@ -33,29 +34,33 @@ struct Cell_complex_2_traits
   typedef Alpha_complex::Vertex_handle                                      Cell_handle;
 
   //Access to the handle from the iterator
-  struct Get_vertex_handle_from_iterator
+  class Get_vertex_handle_from_iterator
   {
+  public:
     typedef Alpha_complex::Vertex_handle result_type;
     inline result_type operator()(const Alpha_complex::Finite_vertices_iterator& it)const{return it;}
   };
   //Iterate over pairs of Cell_handle rather than edges.
-  struct Get_vertices_pair_from_edge
+  class Get_vertices_pair_from_edge
   {
+  public:
     typedef std::pair<Alpha_complex::Vertex_handle, Alpha_complex::Vertex_handle> result_type;
     inline result_type operator()(const Alpha_complex::Edge& edge)const
     {return std::make_pair(edge.first->vertex(edge.second), edge.first->vertex(edge.third));}
   };
   //Check that a vertex is not exterior
-  struct Is_cell_of_complex
+  class Is_cell_of_complex
   {
+  public:
     const Alpha_complex* m_A;
     inline Is_cell_of_complex(const Alpha_complex* A = NULL) : m_A(A) {}
     inline bool operator()(Alpha_complex::Vertex_handle v)const
     {return this->m_A->classify(v) != Alpha_complex::EXTERIOR;}
   };
   //Check that an edge is not exterior and is in between two finite vertices.
-  struct Is_cell_boundary_of_complex
+  class Is_cell_boundary_of_complex
   {
+  public:
     const Alpha_complex* m_A;
     inline Is_cell_boundary_of_complex(const Alpha_complex* A = NULL) : m_A(A) {}
     inline bool operator()(const Alpha_complex::Edge& edge)const

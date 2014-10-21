@@ -518,7 +518,7 @@ namespace SBL
 	return base_operator(l, i);
       }
 
-    };//end struct Constuct_point_3
+    };//end class Constuct_point_3
 
     template <class Kernel, class BasicKernel, class SphereRep>  
     class T_Delaunay_triangulation_spherical_traits_3_base<Kernel, BasicKernel, SphereRep>::
@@ -542,7 +542,7 @@ namespace SBL
 		      X.second, Y.second, Z.second);
       }
     
-    };//end struct Constuct_bbox_3
+    };//end class Constuct_bbox_3
 
     template <class K, class BasicKernel, class SphereRep>  
     class T_Delaunay_triangulation_spherical_traits_3_base< K, BasicKernel, SphereRep>::
@@ -565,7 +565,7 @@ namespace SBL
 	return pyptr;
       }
     
-    };//end struct Construct_cartesian_const_iterator_3
+    };//end class Construct_cartesian_const_iterator_3
 
     template <class Kernel, class BasicKernel, class SphereRep>  
     class T_Delaunay_triangulation_spherical_traits_3_base<Kernel, BasicKernel, SphereRep>::
@@ -620,7 +620,7 @@ namespace SBL
 	return result; 
       }
     
-    };//end struct Side_of_oriented_sphere_3
+    };//end class Side_of_oriented_sphere_3
 
     template <class Kernel, class BasicKernel, class SphereRep>  
     class T_Delaunay_triangulation_spherical_traits_3_base<Kernel, BasicKernel, SphereRep>::
@@ -665,7 +665,7 @@ namespace SBL
 	return result; 
       }
     
-    };//end struct Orientation_3
+    };//end class Orientation_3
 
     template <class Kernel, class BasicKernel, class SphereRep>  
     class T_Delaunay_triangulation_spherical_traits_3_base<Kernel, BasicKernel, SphereRep>::
@@ -710,7 +710,7 @@ namespace SBL
 	return result; 
       }
     
-    };//end struct Coplanar_side_of_bounded_circle_3
+    };//end class Coplanar_side_of_bounded_circle_3
 
     template <class K, class BasicKernel, class SphereRep>  
     template < class Kernel2 >
@@ -722,7 +722,7 @@ namespace SBL
 
       typedef T_Delaunay_triangulation_spherical_traits_3_base<Kernel2, BasicKernel,SphereRep>  Type;     
 
-    };//end struct Base
+    };//end class Base
 
     template <class K, class BasicKernel, class SphereRep>  
     const typename T_Delaunay_triangulation_spherical_traits_3_base< K, BasicKernel, SphereRep>::BaseK&
