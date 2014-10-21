@@ -1,0 +1,132 @@
+
+CADS 
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+-> Various operations on the molecular models manipulated in the SBL
+require combinatorial data structures and operations on them. The CADS
+set of packages provides such data structures and algorithms. The
+former category provides representations for trees and forests,
+directed acyclic graphs, union find data structures, and shelling
+diagrams.  The latter category provides algorithms on these data
+structures.
+
+GT
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+-> The molecular models manipulated in the SBL have a geometric
+   representation, either as a collection of balls (van der Waals
+   models or solvent accessible models), or based upon internal
+   coordinates. The GT group of packages provides geometric and
+   topological operations on these representations, with in particular
+   extensions of Delaunay triangulations and relatives (spherical
+   kernel, alpha-shapes), operations on union of balls (medial axis,
+   boundary of the union), and elementary topological operations
+   (Betti numbers, 0-order topological persistence).
+
+CSB
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+-> This set of packages present specific algorithms used in
+   Computational Structural Biology, such as the classification of
+   molecular structures, the definition of molecular interfaces, and
+   the computation of buried surface areas.
+
+IO
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+-> To ease IO operations and the parsing of results, the SBL makes an
+   extensive use of the XML file format. The IO set of packages
+   provides classes implementing IO operators, in particular using the
+   serialization mechanisms proposed by BOOST libraries.
+
+Modules
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+-> Modules are C++ classes instantiating C++ from the SBL core, so as
+to transform an input into an output. In other words, a module gives
+access to high level processing without having to resort to low level
+operations, so that an application workflow consists of interconnected
+modules. The Modules set of packages defines one module for selected
+classes from CADS, GT and CSB.
+
+Models
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+-> Development in the SBL follows the usual C++ pattern consisting of
+   concepts and models. In a nutshell, concepts define specifications,
+   while models implement such specifications in various contexts. The
+   Models set of packages provide various models to represent
+   molecular systems, but also to perform IO operations.
+
+Space_filling_model_interface
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+-> Space_filling_model_interface is a package of applications to model
+interfaces within a macro-molecular assembly, at atomic or coarse
+grain resolution. The interface particles are reported, together with
+a number of geometric, topological and bio-physical statistics
+describing the interfaces.
+
+Space_filling_model_interface_finder
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+-> Space_filling_model_interface is a package proposing algorithms to
+   automatically identify all the interfaces present in a molecular
+   structure. Interfaces may be sought between different chains, or
+   between domains of different chains. The interface identified by
+   Space_filling_model_interface_finder may be further analyzed with
+   applications of the package Space_filling_model_interface.
+
+Space_filling_model_coarse_graining
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+-> Space_filling_model_coarse_graining is a package of applications
+   proposing various volume based geometric approximation schemes to
+   coarse grain molecular models defined by unions of balls.
+
+
+Space_filling_model_surface_volume
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+-> Space_filling_model_surface_volume is a package of applications
+   providing numerically certified estimates of the surface area and
+   of the volume of a model defined by a collection of balls, e.g. a
+   van der Waals or solvent accessible model. 
+
+Space_filling_model_shelling_diagram_surface_encoding
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+-> Consider a binding patch i.e.. the atoms of a complex directly in
+   contact with a
+   partner. Space_filling_model_shelling_diagram_surface_encoding is a
+   package providing several encodings of a binding patch, and notably
+   the atom shelling tree, which generalizes core-rim models. Binding
+   patches can be compared using the applications of
+   Space_filling_model_shelling_diagram_comparison.
+
+Space_filling_model_shelling_diagram_comparison
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+-> Space_filling_model_shelling_diagram_comparison is a package of
+   applications focusing on the comparison of binding patches as
+   computed in
+   Space_filling_model_shelling_diagram_surface_encoding. In
+   particular, the binding patches may be compared from a geometric of
+   topological standpoint, the latter being more lenient than the
+   former. 
+
+PALSE
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+-> PALSE is a python package providing tools for parsing XML files
+sharing the same structure. PALSE relies on the XPath query
+language. Using PALSE, plots and statistics are a few lines of python
+code away once the results have been generated.
+
+Batch_manager                                        
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+->
+
+This package provides tools to automate the execution of a given
+program on a collection of datasets, while varying parameters.
