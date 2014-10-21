@@ -10,10 +10,6 @@ directed acyclic graphs, union find data structures, and shelling
 diagrams.  The latter category provides algorithms on these data
 structures.
 
-TD: greedy selection ?
-
-TD: disconnectivity forest is not included ?
-
 GT
 %%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
@@ -24,10 +20,7 @@ GT
    topological operations on these representations, with in particular
    extensions of Delaunay triangulations and relatives (spherical
    kernel, alpha-shapes), operations on union of balls (medial axis,
-   boundary of the union), and elementary topological operations
-   (Betti numbers, 0-order topological persistence).
-
-TD: Morse is not included ?
+   boundary of the union), and elementary topological operations.
 
 CSB
 %%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -42,10 +35,9 @@ IO
 
 -> To ease IO operations and the parsing of results, the SBL makes an
    extensive use of the XML file format. The IO set of packages
-   provides classes implementing IO operators, in particular using the
-   serialization mechanisms proposed by BOOST libraries.
-
-TD: not only, also for VMD output
+   provides classes implementing IO operators. Of particular interest
+   are the serialization mechanisms borrowed from the BOOST libraries,
+   and the output for visualization systems (VMD, PyMol, etc..).
 
 Modules
 %%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -54,10 +46,8 @@ Modules
 to transform an input into an output. In other words, a module gives
 access to high level processing without having to resort to low level
 operations, so that an application workflow consists of interconnected
-modules. The Modules set of packages defines one module for selected
+modules. The Modules set of packages defines modules for selected
 classes from CADS, GT and CSB.
-
-TD: one module ?
 
 Models
 %%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
