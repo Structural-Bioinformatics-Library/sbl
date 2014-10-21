@@ -95,7 +95,12 @@ namespace SBL
 	  // Models/ParticleAnnotator/include/SBL/Models/default_atom_names.txt
 	  ANNOTATED_NAME_AND_SOLVATION_PARAMETER_FIELD_TYPE,
 	  // C, A, N ... as given in PDB files
-	  ELEMENT_AND_SOLVATION_PARAMETER_FIELD_TYPE
+	  ELEMENT_AND_SOLVATION_PARAMETER_FIELD_TYPE,
+	  // ARGOD1, LYSNZ, ... as specified in PDB files
+	  ATOM_NAME_AND_SOLVATION_PARAMETER_FIELD_TYPE
+	  //,
+	  // Can be either one or the other. 
+	  //ELEMENT_OR_ATOM_NAME_AND_SOLVATION_PARAMETER_FIELD_TYPE
 	};
 
     private:
@@ -203,6 +208,8 @@ namespace SBL
 	  {
 	  case ANNOTATED_NAME_AND_SOLVATION_PARAMETER_FIELD_TYPE: SetSolvationParameter()(p, (*this)[p.get_annotated_name()]);break;
 	  case ELEMENT_AND_SOLVATION_PARAMETER_FIELD_TYPE: SetSolvationParameter()(p, (*this)[p.element()]);break;
+	  case ATOM_NAME_AND_SOLVATION_PARAMETER_FIELD_TYPE: SetSolvationParameter()(p, (*this)[p.atom_name()]);break;
+	    // case ELEMENT_OR_ATOM_NAME_AND_SOLVATION_PARAMETER_FIELD_TYPE: SetSolvationParameter()(p, (*this)[p.atom_name()]); break;
 	  case NO_FIELD_TYPE              : assert(false); break;
 	  }
       }

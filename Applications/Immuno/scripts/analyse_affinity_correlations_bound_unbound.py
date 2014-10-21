@@ -55,7 +55,7 @@ def fill_matchings(matchings, directory):
 # packing value of the correponding atom.
 # NB: vorlume must use the full output instead of the condensed one to
 # get the atomic radii
-def fill_packing_volumes_and_bfactors_unbound(packings, volumes, bfactors, res_dir):
+def fetch_vorlume_data_unbound(packings, volumes, bfactors, res_dir):
     # get directories only
     dirs = os.walk(res_dir).next()[1]
     for d in dirs:
@@ -83,7 +83,7 @@ def fill_packing_volumes_and_bfactors_unbound(packings, volumes, bfactors, res_d
  # The data structures are dictionaries indexed by the serial number of
 # the bound partners which maps packing/shelling order of the
 # corresponding atom
-def fill_interface_so_packing_and_volume_bound(packing, shelling, volumes, res_dir):
+def fetch_vorpack_data_bound(packing, shelling, volumes, res_dir):
     db = utils.prepare_PALSE_database(res_dir, "sbl-vorpack-pdb__packing.xml") 
     # NB: this gives the stats for the A side (Ig here), for the B side, query BA_packing
     particles_packing = db.get_all_elements_from_database("AB_packing/particle_packing")[0]
@@ -99,8 +99,7 @@ def fill_interface_so_packing_and_volume_bound(packing, shelling, volumes, res_d
 
 # Reads the output of vorpack (which has called Vorlume) to get the
 # volume of all atoms in the complex. Their packing is also computed
-
-def fill_volumes_and_bfactors_bound(volumes, bfactors, res_dir):
+def fetch_vorlume_data_bound(volumes, bfactors, res_dir):
      db = utils.prepare_PALSE_database(res_dir, "sbl-vorlume-pdb-whole-output__surface_volumes.xml") 
      items = db.get_all_elements_from_database("restrictions/item")[0]
      for item in items:
@@ -209,13 +208,13 @@ for res_dir in sorted(os.listdir(".")):
     nb_atoms_matched = 0
 
     fill_matchings(matchings, res_dir)
-    fill_packing_volumes_and_bfactors_unbound(packing_all_unbound, 
+    fetch_vorlume_data_unbound(packing_all_unbound, 
                                               volume_all_unbound,
                                               b_factors_all_unbound, res_dir,)
-    fill_interface_so_packing_and_volume_bound(packing_interface_bound, 
+    fetch_vorpack_data_bound(packing_interface_bound, 
                                                shelling_interface_bound, 
                                                volume_interface_bound, res_dir)
-    fill_volumes_and_bfactors_bound(volume_all_bound, 
+    fetch_vorlume_data_bound(volume_all_bound, 
                                     b_factors_all_bound, res_dir)
 
     ipl = 0
