@@ -35,8 +35,9 @@
 #include <SBL/Models/Bicolor_interface_labels_loop_specifier.hpp>
 
 //Traits and Modules
-struct Traits
+class Traits
 {
+public:
   typedef SBL::Models::AB_label_traits                                            Partner_label_traits;
   typedef SBL::Models::Water_label_traits                                         Mediator_label_traits;
   typedef SBL::Models::No_label_traits                                            Extra_label_traits;
@@ -67,8 +68,9 @@ struct Traits
 
   typedef SBL::GT::T_Union_of_balls_boundary_3_data_structure<Alpha_complex>      Union_of_balls_boundary_3;
 
-  struct Is_in_patch
+  class Is_in_patch
   {
+  public:
     Partner_label_traits::Label    m_label;
     Partner_label_traits::Label    m_label_other;
     std::set<Molecular_structure_classifier::Particle_handle_with_order> m_interface;
@@ -93,8 +95,8 @@ struct Traits
     inline bool operator()(Union_of_balls_boundary_3::Face_handle face)const
     {return this->m_interface.find(face->get_dual_simplex()) != this->m_interface.end();}
     
-  };//end struct Is_in_patch
-};//end Traits
+  };//end class Is_in_patch
+};//end class Traits
 typedef SBL::Modules::T_Module_conjunction<Traits::File_loader, Traits::Annotations_loader>     Molecule_and_annotations_module;
 typedef SBL::Modules::T_Alpha_complex_of_molecular_model_module<Traits> Alpha_complex_module;
 typedef SBL::Modules::T_Module_conjunction<Alpha_complex_module, Traits::Labels_loader>         Alpha_complex_and_labels_module;
@@ -138,8 +140,9 @@ void set_acomplex_for_boundary(SBL::Modules::Module_base& module_in, SBL::Module
   boundary_module.get_alpha_complex() = &alpha_complex_module.get_alpha_complex();
 }
 
-struct Set_particles_for_acomplex_of_partner : SBL::Models::T_System_labels_loop_specifier<Alpha_complex_module, Traits::Partner_label_traits>
+class Set_particles_for_acomplex_of_partner : public SBL::Models::T_System_labels_loop_specifier<Alpha_complex_module, Traits::Partner_label_traits>
 {
+public:
   inline void update_module(SBL::Modules::Module_base& module_in, SBL::Modules::Module_base& module_out)
   {
     Structure_classifier_module& classifier_module = (Structure_classifier_module&)module_in;
@@ -156,10 +159,11 @@ struct Set_particles_for_acomplex_of_partner : SBL::Models::T_System_labels_loop
 	v->set_partner_label(particles[i]->get_partner_label());
       }    
   }
-};//end struct Set_particles_for_acomplex_of_partner
+};//end class Set_particles_for_acomplex_of_partner
 
-struct Set_is_in_patch_for_shelling_of_partner : SBL::Models::T_Bicolor_interface_labels_loop_specifier<Shelling_patch_module, Traits::Partner_label_traits>
+class Set_is_in_patch_for_shelling_of_partner : public: SBL::Models::T_Bicolor_interface_labels_loop_specifier<Shelling_patch_module, Traits::Partner_label_traits>
 { 
+public:
   inline void update_module(SBL::Modules::Module_base& module_in, SBL::Modules::Module_base& module_out)
   {
     Structure_classifier_and_boundary_module& and_module = (Structure_classifier_and_boundary_module&)module_in;

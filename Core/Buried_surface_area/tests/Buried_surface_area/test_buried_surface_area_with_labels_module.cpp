@@ -27,8 +27,9 @@
 #include <SBL/Modules/Module_based_workflow.hpp>
 
 //Traits and Modules
-struct Traits
+class Traits
 {
+public:
   typedef SBL::Models::Default_annotated_atom_with_epick_traits                   Particle_traits_base;
   typedef SBL::Models::T_Particle_with_system_label_traits
   <Particle_traits_base, SBL::Models::Chain_label_traits, 

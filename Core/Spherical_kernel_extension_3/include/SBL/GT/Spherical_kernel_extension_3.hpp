@@ -52,7 +52,7 @@ namespace SBL
   {
     
     //List of classes
-    template <typename SphericalKernel> class T_Spherical_kernel_extension_3;
+    template <class SphericalKernel> class T_Spherical_kernel_extension_3;
 
     /**
        \addPackageComponent{Spherical_kernel_extension_3,

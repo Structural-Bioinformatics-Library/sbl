@@ -17,14 +17,15 @@
 #include <SBL/Modules/Module_based_workflow.hpp>
 
 //Traits and Modules
-struct Traits
+class Traits
 {
+public:
   typedef SBL::Models::Default_annotated_atom_with_epick_traits                       Particle_traits;
-
-typedef SBL::Models::T_Name_annotator_for_atoms<>                                              Name_annotator;
-typedef SBL::Models::T_Radius_annotator_for_particles_with_annotated_name<Particle_traits::FT> Radius_annotator;
-typedef SBL::Models::T_Particle_annotator_collector<Name_annotator, Radius_annotator>          Annotations_loader;
-
+  
+  typedef SBL::Models::T_Name_annotator_for_atoms<>                                              Name_annotator;
+  typedef SBL::Models::T_Radius_annotator_for_particles_with_annotated_name<Particle_traits::FT> Radius_annotator;
+  typedef SBL::Models::T_Particle_annotator_collector<Name_annotator, Radius_annotator>          Annotations_loader;
+  
   typedef SBL::Models::T_PDB_file_loader<Particle_traits::Molecular_system> File_loader;
   typedef SBL::CSB::T_Alpha_complex_of_molecular_model<Particle_traits>     Alpha_complex;
   typedef std::vector<Particle_traits::Particle_base>                       Particles_container;

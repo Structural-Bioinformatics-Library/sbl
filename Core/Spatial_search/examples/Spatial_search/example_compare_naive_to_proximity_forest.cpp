@@ -8,8 +8,9 @@
 
 typedef CGAL::Cartesian_d<double> K;
 using namespace SBL;
-struct Is_lower_point
+class Is_lower_point
 {
+public:
   bool operator()(const K::Point_d& p, const K::Point_d& q)
   {
     for(unsigned i = 0; i < p.dimension(); i++)
@@ -24,7 +25,7 @@ struct Is_lower_point
 //Comparison
 typedef CADS::T_ANN_compare_algorithms<K> Compare;
 
-struct Distance
+class Distance
 {
 public:
   typedef double     FT;
@@ -51,8 +52,9 @@ public:
 };
 K::Squared_distance_d  Distance::s_dist;
 
-struct Get_point
+class Get_point
 {
+public:
   flann::Matrix<double> operator()(const K::Point_d& p)const
   {
     flann::Matrix<double> M(new double[p.dimension()], 1, p.dimension());

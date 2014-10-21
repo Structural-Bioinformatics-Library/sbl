@@ -31,8 +31,9 @@
 #include <SBL/Modules/Module_based_workflow.hpp>
 
 //Traits and Modules
-struct Traits
+class Traits
 {
+public:
   typedef SBL::Models::AB_label_traits                                            Partner_label_traits;
   typedef SBL::Models::Water_label_traits                                         Mediator_label_traits;
   typedef SBL::Models::No_label_traits                                            Extra_label_traits;

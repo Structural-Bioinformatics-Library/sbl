@@ -113,7 +113,7 @@ namespace SBL
     class T_Union_of_balls_boundary_3_item_info
     {
 
-      template <typename WAC3, bool IS_CCW, typename HalfedgeDSBase>
+      template <class WAC3, bool IS_CCW, class HalfedgeDSBase>
       friend class T_Union_of_balls_boundary_3_data_structure;
 
     public:
@@ -223,7 +223,7 @@ namespace SBL
 	public T_Union_of_balls_boundary_3_item_info<WeightedAlphaComplex3, 
 						     typename WeightedAlphaComplex3::Facet>
     {
-      template <typename WAC3, bool IS_CCW, typename HalfedgeDSBase>
+      template <class WAC3, bool IS_CCW, class HalfedgeDSBase>
       friend class T_Union_of_balls_boundary_3_data_structure;
       
     public:
@@ -295,7 +295,7 @@ namespace SBL
 	public T_Union_of_balls_boundary_3_item_info<WeightedAlphaComplex3, 
 						     typename WeightedAlphaComplex3::Edge>
     {
-      template <typename WAC3, bool IS_CCW, typename HalfedgeDSBase>
+      template <class WAC3, bool IS_CCW, class HalfedgeDSBase>
       friend class T_Union_of_balls_boundary_3_data_structure;
       
     public:
@@ -379,7 +379,7 @@ namespace SBL
       : public CGAL::HalfedgeDS_face_base<Refs>,
 	public T_Union_of_balls_boundary_3_item_info<WeightedAlphaComplex3, typename WeightedAlphaComplex3::Vertex_handle>
     {
-      template <typename WAC3, bool IS_CCW, typename HalfedgeDSBase>
+      template <class WAC3, bool IS_CCW, class HalfedgeDSBase>
       friend class T_Union_of_balls_boundary_3_data_structure;
       
     public:
