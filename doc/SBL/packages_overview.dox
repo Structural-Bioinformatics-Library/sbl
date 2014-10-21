@@ -50,6 +50,7 @@ sbl-workflow-modules.
 \defgroup sbl-core-cads CADS
 @{
 \brief Combinatorial Algorithms and Data Structures.
+
 @}
 
 \defgroup sbl-core-gt GT

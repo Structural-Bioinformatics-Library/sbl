@@ -10,6 +10,10 @@ directed acyclic graphs, union find data structures, and shelling
 diagrams.  The latter category provides algorithms on these data
 structures.
 
+TD: greedy selection ?
+
+TD: disconnectivity forest is not included ?
+
 GT
 %%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
@@ -22,6 +26,8 @@ GT
    kernel, alpha-shapes), operations on union of balls (medial axis,
    boundary of the union), and elementary topological operations
    (Betti numbers, 0-order topological persistence).
+
+TD: Morse is not included ?
 
 CSB
 %%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -39,6 +45,8 @@ IO
    provides classes implementing IO operators, in particular using the
    serialization mechanisms proposed by BOOST libraries.
 
+TD: not only, also for VMD output
+
 Modules
 %%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
@@ -48,6 +56,8 @@ access to high level processing without having to resort to low level
 operations, so that an application workflow consists of interconnected
 modules. The Modules set of packages defines one module for selected
 classes from CADS, GT and CSB.
+
+TD: one module ?
 
 Models
 %%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -70,7 +80,7 @@ describing the interfaces.
 Space_filling_model_interface_finder
 %%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
--> Space_filling_model_interface is a package proposing algorithms to
+-> Space_filling_model_interface_finder is a package proposing algorithms to
    automatically identify all the interfaces present in a molecular
    structure. Interfaces may be sought between different chains, or
    between domains of different chains. The interface identified by
@@ -111,7 +121,7 @@ Space_filling_model_shelling_diagram_comparison
    applications focusing on the comparison of binding patches as
    computed in
    Space_filling_model_shelling_diagram_surface_encoding. In
-   particular, the binding patches may be compared from a geometric of
+   particular, the binding patches may be compared from a geometric or
    topological standpoint, the latter being more lenient than the
    former. 
 
@@ -130,3 +140,5 @@ Batch_manager
 
 This package provides tools to automate the execution of a given
 program on a collection of datasets, while varying parameters.
+
+TD: Note integrated ?
