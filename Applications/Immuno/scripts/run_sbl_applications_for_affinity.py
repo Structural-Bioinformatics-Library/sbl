@@ -39,7 +39,7 @@ sbl_execs = ("sbl-vorpack-ABW.exe",
 align_exec = "align_PDB_sequences.exe"
 needle_path = sbl_dir + "Applications/Immuno/src/protein_sequence_alignment/EMBOSS-6.6.0/emboss/needle"
 id_matrix_path = sbl_dir + "Applications/Immuno/src/protein_sequence_alignment/id_matrix.txt"
-options = ("-P _PARTS1_ -P _PARTS2_ --hetatoms --no-boundary-shell -v -l", 
+options = ("-P _PARTS1_ -P _PARTS2_ --hetatoms --no-boundary-shell -v", 
            "--load-chains _PARTS1__PARTS2_ --hetatoms -v -l --solvation-parameters %s" % sys.argv[2] #,
            # "--load-chains _PARTS1__PARTS2_ --hetatoms -v -w -l" #,
            # "-P _PARTS1_ -P _PARTS2_ --extra-interfaces --hetatoms -v -w -l"
@@ -128,8 +128,8 @@ with open(sys.argv[1], "r") as fh:
             continue
 
         # DEBUG
-        #if not "1ezu" in line:
-        #    continue
+        if not "1a2k" in line:
+            sys.exit()
 
         elts = line.split("\t")
         complex_pdb_id = elts[0].upper()
