@@ -124,6 +124,8 @@ void Application_manager_blind::parse_command_line(int argc, char *argv[])
 
       ("twopass", "twopass algorithm performed on each tree.")
 
+      ("naturalHardClustering,N","Use natural weights for hard clustering (with -T option). Otherwise use uniform weights for creation,accretion,merge shapes.")
+
       ;
     
     //transfer command line to variable vm
@@ -440,6 +442,12 @@ void Application_manager_blind::parse_command_line(int argc, char *argv[])
       input_tree_fname = vm["input_tree_fname"].as<std::string>(); 
     
 
+    if (vm.count("naturalHardClustering"))  
+      hard_clustering_natural=true;
+    else
+      hard_clustering_natural=false;
+    
+    
     
     if(! (vm.count("filename0") || vm.count("filename_mixed") || vm.count("filenamez") || vm.count("input_tree_fname") )) {
       std::cerr << "No input filename; run with --help" << std::endl;
@@ -1608,9 +1616,14 @@ void Application_manager_blind::pruning_application(){
 
   FT uncond_cost=uncondCodelength<typename Point_cloud::CountVec,double, WP>(pc.getCounts(),pc.get_P0Dist());
 
- 
-  FT pruned_cost= t.prune();
-//   cout<<"size"<<pc.get_size()<<endl;
+ FT pruned_cost;
+ if(hard_clustering_natural)
+  pruned_cost = t.prune();
+ else
+  pruned_cost= t.DTPrune();
+
+  
+  //   cout<<"size"<<pc.get_size()<<endl;
 //   cout<<"uncond_cost: "<<uncond_cost<<endl;
 //   cout<<"pruned cost: "<<pruned_cost<<endl;
   cout<<"compression ratio: "<<pruned_cost/uncond_cost<<endl;

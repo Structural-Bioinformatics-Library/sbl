@@ -401,6 +401,7 @@ public:
   static unsigned bsize;//bucket size: size below which we do not split nodes
 
   
+  
 protected:
   Tree_node* root;
   
@@ -705,6 +706,8 @@ public:
   FT naturalPrune();
   FT recursive_naturalPrune(Tree_node* node);
   
+  FT DTPrune();
+  FT recursive_DTPrune(Tree_node* node);
 
 };
 
@@ -2800,6 +2803,70 @@ void T_RPTree<TreeTraits>::recursive_logical_CTS_prune(Tree_node * node_ptr){
   }
 }
 
+
+template <class TreeTraits> 
+typename T_RPTree<TreeTraits>::FT T_RPTree<TreeTraits>::DTPrune(){
+  CGAL_precondition(root!=NULL);
+
+  typedef typename Point_cloud_slice::CountVec CountVec;
+  CountVec cellCounts;
+  root->slice->getPopIdCounts(cellCounts);
+  FT leaf_cost = KTEstimator<CountVec,FT>(cellCounts, cellCounts.size()) + 1;
+  
+  if((root->left==NULL)&&(root->right==NULL)){
+    root->pruned = true;
+    return leaf_cost; //no tree description cost
+  }else{
+    FT internal_cost = recursive_DTPrune(root);
+    if(leaf_cost<internal_cost){
+      root->pruned = true;
+      return leaf_cost+1; //1 bit to describe if root is internal or not
+    }else{
+      root->pruned = false;
+      return internal_cost+1; //1 bit to describe if root is internal or not
+    }
+      
+  }
+}
+
+
+template <class TreeTraits> 
+typename T_RPTree<TreeTraits>::FT T_RPTree<TreeTraits>::recursive_DTPrune(Tree_node * node_ptr){
+  CGAL_precondition(node_ptr!=NULL);
+  CGAL_precondition(node_ptr->left!=NULL);
+  CGAL_precondition(node_ptr->right!=NULL);
+
+  FT total_cost;
+  bool left_is_terminal = (node_ptr->left->left==NULL)&&(node_ptr->left->right==NULL);
+  bool right_is_terminal = (node_ptr->right->left==NULL)&&(node_ptr->right->right==NULL);
+  if(left_is_terminal&&right_is_terminal)
+    total_cost=0; //no tree description cost
+  else if(left_is_terminal||right_is_terminal)
+    total_cost=1; // just 1 bit to say whether it is creation or accretion
+  else
+    total_cost=log2(3); // three possibilities creation, accreation or merge
+  
+  Tree_node * ptri = node_ptr->left;
+  for(int i=0;i<2;i++){
+    typedef typename Point_cloud_slice::CountVec CountVec;
+    CountVec cellCounts;
+    ptri->slice->getPopIdCounts(cellCounts);
+    FT leaf_cost_i = KTEstimator<CountVec,FT>(cellCounts, cellCounts.size());
+     
+    FT internal_cost_i=0;//0 is irrelevant, just to avoid undefined stuff 
+    bool ptri_is_terminal = (ptri->left==NULL)&&(ptri->right==NULL);
+    if(!ptri_is_terminal)
+      internal_cost_i= recursive_DTPrune(ptri);
+    
+    ptri->pruned = ptri_is_terminal || (leaf_cost_i < internal_cost_i);
+    total_cost+= (ptri->pruned?leaf_cost_i:internal_cost_i);
+    //process the other child
+    ptri = node_ptr->right;
+  }
+  
+  return total_cost;
+    
+}
 
 template <class TreeTraits> 
 typename T_RPTree<TreeTraits>::FT T_RPTree<TreeTraits>::naturalPrune(){

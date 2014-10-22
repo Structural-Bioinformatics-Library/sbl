@@ -115,6 +115,8 @@ protected:
 
   bool twopass;
   
+  bool hard_clustering_natural;
+  
 public:
 
   Application_manager_blind() {}
