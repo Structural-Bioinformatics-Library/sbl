@@ -50,7 +50,7 @@ The BSA associated with the partners \eql{a_i} verifies
 so that one has
 
 <center>
-\eql{BSA({\cal B} = BSA({\cal B}[a_i]) + BSA({\cal B}[b_i])}.
+\eql{BSA({\cal B}) = BSA({\cal B}[a_i]) + BSA({\cal B}[b_i])}.
 </center>
 
 This package provides tools for computing the BSA of one partner in a

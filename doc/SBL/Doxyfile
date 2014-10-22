@@ -1834,11 +1834,11 @@ ALIASES                += defPackage{2}="\defgroup \1-package \1 \n @{ \brief \2
 #used in newSOMETHINGPackage, arguments are: name of the package, brief, authors
 ALIASES                += defPackage{3}="\defgroup \1-package \1 \n @{ \brief \2 <br /> \refReferenceManual{\1} -- \refUserManual{\1}. \addAuthors{\3} <br /> \addLogo{\1} \n  Main classes:  \n  @}"
 
-ALIASES                += newCADSPackage{2}="\defReferenceManual{\1} \n \addtogroup sbl-core-cads\n @{\n \defPackage{\1, \2} \n @}"
-ALIASES                += newGTPackage{2}="\defReferenceManual{\1} \n \addtogroup sbl-core-gt\n @{\n \defPackage{\1, \2} \n @}"
-ALIASES                += newCSBPackage{2}="\defReferenceManual{\1} \n \addtogroup sbl-core-csb\n @{\n \defPackage{\1, \2} \n @}"
-ALIASES                += newSTATSPackage{2}="\defReferenceManual{\1} \n \addtogroup sbl-core-stats\n @{\n \defPackage{\1, \2} \n @}"
-ALIASES                += newIOPackage{2}="\defReferenceManual{\1} \n \addtogroup sbl-core-io\n @{\n \defPackage{\1, \2} \n @}"
+ALIASES                += "newCADSPackage{2} =\defReferenceManual{\1} \n \addtogroup sbl-core-cads \n @{\n \defPackage{\1, \2} \n @}"
+ALIASES                += "newGTPackage{2}   =\defReferenceManual{\1} \n \addtogroup sbl-core-gt   \n @{\n \defPackage{\1, \2} \n @}"
+ALIASES                += "newCSBPackage{2}  =\defReferenceManual{\1} \n \addtogroup sbl-core-csb  \n @{\n \defPackage{\1, \2} \n @}"
+ALIASES                += "newSTATSPackage{2}=\defReferenceManual{\1} \n \addtogroup sbl-core-stats\n @{\n \defPackage{\1, \2} \n @}"
+ALIASES                += "newIOPackage{2}   =\defReferenceManual{\1} \n \addtogroup sbl-core-io   \n @{\n \defPackage{\1, \2} \n @}"
 
 ALIASES                += newModelsPackage{2}="\defReferenceManual{\1} \n \addtogroup sbl-models\n @{ \n \defPackage{\1, \2} \n @}"
 

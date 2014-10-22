@@ -2,8 +2,8 @@
 #define _SBL_CSB_BURIED_SURFACE_AREA_HPP_
 
 /** \file Buried_surface_area.hpp
-   \brief Model of Distances for defining a distance between conformations.
-   \author F. Cazals
+   \brief todo
+   \author Frederic Cazals and Tom Dreyfus
    \details 
    <b>Namespace</b>: None\n
 
@@ -11,7 +11,7 @@
 
    <b>Dependency list</b>: None\n
  
-   <b>External Dependency list</b> :  
+   <b>External Dependency list</b> :  None\n
 */
 
 
@@ -56,7 +56,7 @@ namespace SBL
     class T_Buried_surface_area_without_label;
 
     /**
-       \addPackageComponent{Buried_surface_area,T_Buried_surface_area_with_labels, 
+       \addPackageComponent{Buried_surface_area, T_Buried_surface_area_with_labels, 
        Compute the buried surface area of two given partners,
 
        \details Compute the buried surface area of two given partners
@@ -70,6 +70,8 @@ namespace SBL
     template <class ParticleWithSystemLabelTraits, class FT = CGAL::Interval_nt<false> >
     class T_Buried_surface_area_with_labels
     {
+
+      //Types
 
     public:
     
@@ -163,7 +165,12 @@ namespace SBL
     /**
        \addPackageComponent{Buried_surface_area, T_Buried_surface_area_without_label,
        Compute the buried surface area of two given partners,
-       Compute the buried surface area of two given partners
+
+       \details Compute the buried surface area of two given partners
+
+       \tparam ParticleTraits Model of the concept \refPackage{ParticleTraits}.
+
+       \tparam FT Number type used for representing the buried surface area (default is intervals of double).
 
        }
     */
