@@ -76,8 +76,10 @@ namespace SBL
     class T_Molecular_interface_data_structure_base;
     
     /**
-       \addPackageInternalComponent{Molecular_interfaces, T_Molecular_interface_connected_component_data_structure,
-       Container for interfaces edges of the alpha-complex that are connected and share the same interface.,
+       \addPackageInternalComponent{Molecular_interfaces, 
+       \class T_Molecular_interface_connected_component_data_structure
+
+       \brief Container for interfaces edges of the alpha-complex that are connected and share the same interface.
 
        \details It is designed as a stl vector of edges of the alpha-complex.
 
@@ -469,7 +471,6 @@ namespace SBL
 
     /**
        \addPackageInternalComponent{Molecular_interfaces,
-     
        \class T_Molecular_interface_data_structure_base
 
        \brief Container for Molecular interface connected components that share the same interface.

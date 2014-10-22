@@ -140,8 +140,9 @@ elementary topological operations.
   gives access to high level processing without having to resort to
   low level operations, so that an application workflow consists of
   interconnected modules. The Modules set of packages defines modules
-  for selected classes from CADS, GT and CSB.  \defgroup
-  sbl-workflow-modules Modules
+  for selected classes from CADS, GT and CSB. 
+
+\defgroup sbl-workflow-modules Modules
 
 \brief Modules for workflow.
 

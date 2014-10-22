@@ -56,9 +56,15 @@ namespace SBL
     class T_Buried_surface_area_without_label;
 
     /**
-       \addPackageComponent{Buried_surface_area, T_Buried_surface_area_with_labels,
+       \addPackageComponent{Buried_surface_area,T_Buried_surface_area_with_labels, 
        Compute the buried surface area of two given partners,
-       Compute the buried surface area of two given partners
+
+       \details Compute the buried surface area of two given partners
+
+       \tparam ParticleWithSystemLabelTraits Model of the concept \refPackage{ParticleTraits} where each particle has a system's label.
+
+       \tparam FT Number type used for representing the buried surface area (default is intervals of double).
+
        }
     */
     template <class ParticleWithSystemLabelTraits, class FT = CGAL::Interval_nt<false> >
@@ -67,42 +73,45 @@ namespace SBL
 
     public:
     
-      typedef T_Buried_surface_area_with_labels<ParticleWithSystemLabelTraits, FT>          Self;
+      typedef T_Buried_surface_area_with_labels<ParticleWithSystemLabelTraits, FT> Self;
 
-      typedef T_Molecular_structure_traits<ParticleWithSystemLabelTraits>       Molecular_structure_traits;
+      typedef T_Molecular_structure_traits<ParticleWithSystemLabelTraits>          Molecular_structure_traits;
 
-      typedef typename Molecular_structure_traits::Partner_labels_traits        Partner_labels_traits;
+      typedef typename Molecular_structure_traits::Partner_labels_traits           Partner_labels_traits;
+   
+      typedef typename Partner_labels_traits::Label                                Partner_label;
 
-      typedef typename Partner_labels_traits::Label                             Partner_label;
-
-      typedef typename Molecular_structure_traits::Molecular_structure          Alpha_complex;
+      typedef typename Molecular_structure_traits::Molecular_structure             Alpha_complex;
 
     private:
 
-      typedef typename Molecular_structure_traits::Partner_labels_forest        Partner_labels_forest;
+      typedef typename Molecular_structure_traits::Partner_labels_forest           Partner_labels_forest;
 
-      typedef typename Molecular_structure_traits::Particle                     Particle;
+      typedef typename Molecular_structure_traits::Particle                        Particle;
 
-      typedef typename Molecular_structure_traits::Particle_handle              Particle_handle;
+      typedef typename Molecular_structure_traits::Particle_handle                 Particle_handle;
 
-      typedef typename Molecular_structure_traits::Particle_handle_with_order   Particle_handle_with_order;
+      typedef typename Molecular_structure_traits::Particle_handle_with_order      Particle_handle_with_order;
 
-      typedef typename Alpha_complex::Triangulation_of_molecular_model          Triangulation;
+      typedef typename Alpha_complex::Triangulation_of_molecular_model             Triangulation;
 
 #ifndef NDEBUG
-      typedef CGAL::Exact_spherical_kernel_3                                    Spherical_kernel_3;
+      typedef CGAL::Exact_spherical_kernel_3                                       Spherical_kernel_3;
 #else
-      typedef CGAL::Algebraic_kernel_for_spheres_2_3<FT>                        Algebraic_kernel_for_spheres_2_3;
+      typedef CGAL::Algebraic_kernel_for_spheres_2_3<FT>                           Algebraic_kernel_for_spheres_2_3;
 
       typedef CGAL::Spherical_kernel_3<CGAL::Simple_cartesian<FT>,
-				       Algebraic_kernel_for_spheres_2_3>        Spherical_kernel_3;
+				       Algebraic_kernel_for_spheres_2_3>           Spherical_kernel_3;
 #endif
 
-      typedef GT::T_Union_of_balls_volume_3<Alpha_complex, Spherical_kernel_3>  Union_of_balls_volume_3;
+      typedef GT::T_Union_of_balls_volume_3<Alpha_complex, Spherical_kernel_3>     Union_of_balls_volume_3;
 
-      typedef std::map<Partner_label, FT>                                       Partner_surfaces_map;
+      typedef std::map<Partner_label, FT>                                          Partner_surfaces_map;
 
-      typedef std::map<Particle_handle_with_order, Particle_handle>             Particles_map;
+      typedef std::map<Particle_handle_with_order, Particle_handle>                Particles_map;
+
+      //! \name Attributes
+      //! @{
 
     private:
 
@@ -114,15 +123,28 @@ namespace SBL
 
       Partner_surfaces_map       m_partner_surfaces;
 
+      //! @}
+      //! \name Constructors / Destructors
+      //! @{
+
     public:
 
       inline T_Buried_surface_area_with_labels(Alpha_complex& alpha_complex);
 
       inline ~T_Buried_surface_area_with_labels(void);
 
+      //! @}
+      //! \name Functors
+      //! @{
+
     public: 
 
+      //! Returns the buried surface area of the partner with the input label.
       inline FT operator()(Partner_label partner)const;
+
+      //! @}
+      //! \name Internal Methods
+      //! @{
 
     private:
 
@@ -133,6 +155,8 @@ namespace SBL
       inline void build_for_partner(Partner_label partner);
 
       inline void build(void);
+
+      //! @}
   
     };//end class T_Buried_surface_area_with_labels
 
