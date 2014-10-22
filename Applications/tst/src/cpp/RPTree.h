@@ -2811,7 +2811,7 @@ typename T_RPTree<TreeTraits>::FT T_RPTree<TreeTraits>::DTPrune(){
   typedef typename Point_cloud_slice::CountVec CountVec;
   CountVec cellCounts;
   root->slice->getPopIdCounts(cellCounts);
-  FT leaf_cost = KTEstimator<CountVec,FT>(cellCounts, cellCounts.size()) + 1;
+  FT leaf_cost = KTEstimator<CountVec,FT>(cellCounts, cellCounts.size());
   
   if((root->left==NULL)&&(root->right==NULL)){
     root->pruned = true;
