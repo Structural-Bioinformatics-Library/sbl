@@ -26,12 +26,17 @@ run_alignment(std::vector<std::string> &sequences)
   std::string params(params_ss.str());
   std::vector<std::string> tmp_fnames;
 
+  // clean previous temporary alignment files
+  std::remove(this->output_alignment_path.c_str());
+
   // create the sequence files
   for (unsigned i = 0; i < 2; i++)
     {
       std::stringstream ss;
       ss << tmp_sequence_file_prefix << i << tmp_sequence_file_extension;
       std::string fname = ss.str();
+      // delete previous temporary alignment files
+      std::remove(fname.c_str());
       tmp_fnames.push_back(fname);
       std::ofstream ofh(fname.c_str());
       assert(ofh.good());
@@ -46,8 +51,5 @@ run_alignment(std::vector<std::string> &sequences)
   std::cerr << "Running: " << command << std::endl;
   // run the commands line
   system(command.c_str());
-  // cleanup
-  //std::remove(tmp_fnames[0].c_str());
-  //std::remove(tmp_fnames[1].c_str());
 }
 

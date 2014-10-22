@@ -224,8 +224,26 @@ T_PDB_sequence_alignment<Alignment_traits>::_get_sequences_from_PDB(std::vector<
       std::stringstream ss;
       // get all data from the file
       Molecular_system::Model mol_mod = this->file_loader->get_data(i).get_model(this->file_loader->get_model_number());
+
       // get the chain we are interested in
+      /* TODO: ask support from ESBTL to either get an iterator on the chains, the list of chains or 
+      // to return something instead of dereferenceing the end() iterator.
+      // clunky but ESBTL does not provide a way to know which chains
+      // are in the file and get_chain() might dereference the end()
+      // iterator and return the undefined result
+      bool found = false;
+      for (Molecular_system::Chains_iterator cit = mol_mod.chains_begin(); cit != mol_mod.chains_end(); ++cit)
+	  if (cit->second.chain_identifier == this->chain_ids[i])
+	    found = true;
+      if (! found)
+	{
+	  std::cerr << "T_PDB_sequence_alignment<Alignment_traits>::_get_sequences_from_PDB: Error, chain " 
+		    <<  this->chain_ids[i] << " could not be found in file " << this->file_loader->get_input_file_name(i);
+	  exit(EXIT_FAILURE)
+	}
+      */
       Molecular_system::Chain mol_chain = mol_mod.get_chain(this->chain_ids[i]);
+      
       // iterators on the residues of the chain
       Molecular_system::Chain::Residues_iterator it = mol_chain.residues_begin(),
 	end = mol_chain.residues_end();  
