@@ -20,8 +20,8 @@ sbl_execs = ("sbl-vorpack-ABW.exe",
          "sbl-vorlume-pdb-whole-output.exe")#,
          #"sbl-intervor-ABW-atomic.exe")
 align_exec = "align_PDB_sequences.exe"
-needle_path = "/run/netsop/u/sop-nas2a/vol/home_abs/smarille/projects/proj-soft/sbl/Applications/Immuno/src/protein_sequence_alignment/EMBOSS-6.6.0/emboss/needle"
-id_matrix_path = "/run/netsop/u/sop-nas2a/vol/home_abs/smarille/projects/proj-soft/sbl/Applications/Immuno/src/protein_sequence_alignment/id_matrix.txt"
+needle_path = "/user/smarille/home/projects/proj-soft/sbl/Applications/Immuno/src/protein_sequence_alignment/EMBOSS-6.6.0/emboss/needle"
+id_matrix_path = "/user/smarille/home/projects/proj-soft/sbl/Applications/Immuno/src/protein_sequence_alignment/id_matrix.txt"
 options = ("-P _PARTS1_ -P _PARTS2_ --hetatoms --no-boundary-shell -v -w -l", 
            "--load-chains _PARTS1__PARTS2_ --hetatoms -v -w -l")#,
            #"-P _PARTS1_ -P _PARTS2_ --extra-interfaces --hetatoms -v -w -l")
