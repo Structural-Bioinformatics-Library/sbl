@@ -54,11 +54,8 @@ namespace SBL
     class T_Triangulation_extension_3;
     
     /**
-       \addPackageComponent{Triangulations_extensions_3,
-     
-       \class T_Triangulation_extension_3_base
-     
-       \brief Defines simple predicates and constructions structure over a triangulation.
+       \addPackageComponent{Triangulations_extensions_3, T_Triangulation_extension_3_base,
+       Defines simple predicates and constructions structure over a triangulation.,
 
        \details This base class is used for implementing all the
        structures that sould be in this extension. The main class
@@ -110,20 +107,20 @@ namespace SBL
       typedef typename Triangulation3::
       Facet                                        Facet;
 
-      struct Canonical_edge;
+      class Canonical_edge;
 
-      struct Canonical_facet;
+      class Canonical_facet;
 
-      struct Get_other_two_edges;
+      class Get_other_two_edges;
 
-      struct Get_common_facet;
+      class Get_common_facet;
 
-      struct Is_coface;
+      class Is_coface;
 
-      struct Is_counter_clockwise_oriented;
+      class Is_counter_clockwise_oriented;
 
       template <class IsLessVertex>
-      struct T_Vertex_handle_with_order;
+      class T_Vertex_handle_with_order;
 
       typedef T_Vertex_handle_with_order<std::less<typename Triangulation3::Vertex_handle> > Vertex_handle_with_order;
 
@@ -167,7 +164,7 @@ namespace SBL
     //! \details It is a pair of vertices such that the first vertex
     //! compare less than the second one.
     template<class Triangulation3>
-    struct 
+    class 
     T_Triangulation_extension_3_base<Triangulation3>::
     Canonical_edge
     {
@@ -271,14 +268,14 @@ namespace SBL
 
       //! @}
 
-    };// struct Canonical_edge
+    };// class Canonical_edge
 
     //! \brief Canonical representation of a facet in the 3D Triangulation.
     //! \details It is the same as Facet, but if the facet has two
     //! cofaces, its associated coface is the one that compares the
     //! lesser.
     template<class Triangulation3>
-    struct 
+    class 
     T_Triangulation_extension_3_base<Triangulation3>::
     Canonical_facet
     {
@@ -389,14 +386,16 @@ namespace SBL
 
       //! @}
 
-    };//end struct Canonical_facet
+    };//end class Canonical_facet
 
     //! \brief Given an edge and a facet bounding it, return the two other edges of the facet.
     template<class Triangulation3>
-    struct 
+    class 
     T_Triangulation_extension_3_base<Triangulation3>::
     Get_other_two_edges
     {
+
+    public:
 
       //! \name Functors
       //! @{
@@ -432,15 +431,17 @@ namespace SBL
 
       //! @}
 
-    };//end struct Get_other_two_edges
+    };//end class Get_other_two_edges
 
 
     //! \brief Given two cells, return the common facet of the two cells.
     template<class Triangulation3>
-    struct 
+    class 
     T_Triangulation_extension_3_base<Triangulation3>::
     Get_common_facet
     {
+
+    public:
 
       //! \name Functors
       //! @{
@@ -455,14 +456,17 @@ namespace SBL
 
       //! @}
 
-    };//end struct Get_common_facet
+    };//end class Get_common_facet
 
     //! \brief Check that a simplex is the coface of a second simplex.
     template<class Triangulation3>
-    struct 
+    class 
     T_Triangulation_extension_3_base<Triangulation3>::
     Is_coface
     {
+
+    public:
+
       //! \name Functors
       //! @{
 
@@ -526,11 +530,11 @@ namespace SBL
 
       //! @}
 
-    };//end struct Is_coface
+    };//end class Is_coface
 
     //! \brief Predicate checking that a facet of the 3D triangulation is counter-clockwise oriented.
     template<class Triangulation3>
-    struct 
+    class 
     T_Triangulation_extension_3_base<Triangulation3>::
     Is_counter_clockwise_oriented
     {
@@ -569,13 +573,13 @@ namespace SBL
 
       //! @}
 
-    };//end struct Is_counter_clockwise_oriented
+    };//end class Is_counter_clockwise_oriented
 
 
     //! \brief Check that a simplex is the coface of a second simplex.
     template<class Triangulation3>
     template <class IsLessVertex>
-    struct 
+    class 
     T_Triangulation_extension_3_base<Triangulation3>::
     T_Vertex_handle_with_order
     {
@@ -669,7 +673,7 @@ namespace SBL
             
       BOOST_SERIALIZATION_SPLIT_MEMBER();
 
-    };//end struct Vertex_handle_with_order
+    };//end class Vertex_handle_with_order
 
   }//end namespace GT
 

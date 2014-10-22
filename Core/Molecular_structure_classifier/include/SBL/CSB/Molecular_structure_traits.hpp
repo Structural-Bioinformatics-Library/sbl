@@ -4,7 +4,7 @@
 /**
    \file Molecular_structure_traits.hpp
    \brief Traits class defining constant-size objects, constructions and predicates used for Molecular systems.
-   \author Tom Dreyfus
+   \author Frederic Cazals and Tom Dreyfus
    \details
    <b>Namespace</b>: CSB\n
 
@@ -41,12 +41,11 @@ namespace SBL
   {
 
     template <class ParticleWithSystemLabelTraits,
-	      class MolecularModel>      struct T_Molecular_structure_traits;
+	      class MolecularModel>      class T_Molecular_structure_traits;
     
     /**
-       \addPackageComponent{Molecular_structure_classifier,
-
-       \struct T_Molecular_structure_traits
+       \addPackageComponent{Molecular_structure_classifier, T_Molecular_structure_traits,
+       Traits clas defining types used for the Molecular Structure Classifier,
 
        \tparam ParticleWithSystemLabelTraits Model of \refPackage{ParticleTraits} with system's labels information.
 
@@ -57,7 +56,7 @@ namespace SBL
 	      class MolecularStructure = 
 	      CSB::T_Alpha_complex_of_molecular_model<ParticleWithSystemLabelTraits> 
 	      >
-    struct T_Molecular_structure_traits
+    class T_Molecular_structure_traits
     {
 
     public:
@@ -102,7 +101,7 @@ namespace SBL
 
       //! @}
 
-    };//end struct T_Molecular_structure_traits
+    };//end class T_Molecular_structure_traits
 
   }//end namespace CSB
 

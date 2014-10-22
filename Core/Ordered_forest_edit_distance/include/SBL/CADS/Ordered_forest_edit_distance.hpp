@@ -100,8 +100,9 @@ namespace SBL
 
       typedef boost::tuple<unsigned, unsigned, unsigned, unsigned>  Cost_map_index_type;
 
-      struct Is_lower_index
+      class Is_lower_index
       {  
+      public:
 	bool operator()(const Cost_map_index_type& i1, const Cost_map_index_type& i2)const
 	{  
 	  if(i1.get<0>() < i2.get<0>())

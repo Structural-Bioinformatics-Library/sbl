@@ -12,10 +12,10 @@ namespace SBL
       template <class Map>
       inline void operator()(Map& solvation_parameters_map)const
       {
-	solvation_parameters_map["C"] = 0;
-	solvation_parameters_map["N"] = 0;
-	solvation_parameters_map["O"] = 0;
-	solvation_parameters_map["S"] = 0;	
+	solvation_parameters_map["C"] = 1;
+	solvation_parameters_map["N"] = 1;
+	solvation_parameters_map["O"] = 1;
+	solvation_parameters_map["S"] = 1;	
       }
     };
 

@@ -13,14 +13,16 @@
 typedef CGAL::Exact_predicates_inexact_constructions_kernel K;
 typedef CGAL::Delaunay_triangulation_2<K>                   Triangulation;
 
-struct Cell_complex_2_traits
+class Cell_complex_2_traits
 {
+public:
   typedef Triangulation                                                    Cell_complex;
 
   typedef Triangulation::Vertex_handle                                     Cell_handle;
 
-  struct Get_cell_handle_from_iterator
+  class Get_cell_handle_from_iterator
   {
+  public:
     typedef Cell_handle result_type;
     inline result_type operator()(const Triangulation::Finite_vertices_iterator& it)const{return it;}
   };
@@ -31,8 +33,9 @@ struct Cell_complex_2_traits
      boost::counting_iterator<Triangulation::Finite_vertices_iterator> >   Cells_iterator;
 
   //Iterate only over facets between finite Cell_handle.
-  struct Is_cell_boundary
+  class Is_cell_boundary
   {
+  public:
     const Cell_complex* m_complex;
     inline Is_cell_boundary(const Cell_complex* complex = NULL) : m_complex(complex) {}
     inline bool operator()(const Triangulation::Edge& edge)const
@@ -41,8 +44,9 @@ struct Cell_complex_2_traits
   typedef boost::filter_iterator<Is_cell_boundary,
 				 Triangulation::Finite_edges_iterator>     Cell_boundaries_iterator_base;
   //Iterate over pairs of Cell_handle rather than facets.
-  struct Get_cell_boundary_from_edge
+  class Get_cell_boundary_from_edge
   {
+  public:
     typedef std::pair<Cell_handle, Cell_handle> result_type;
     inline result_type operator()(const Triangulation::Edge& edge)const
     {return std::make_pair(edge.first->vertex((edge.second + 1) % 3), edge.first->vertex((edge.second + 2) % 3));}

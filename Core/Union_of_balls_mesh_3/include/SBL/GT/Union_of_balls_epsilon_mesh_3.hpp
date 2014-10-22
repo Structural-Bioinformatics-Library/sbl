@@ -145,8 +145,9 @@ namespace SBL
 
       typedef CGAL::Mesh_criteria_3<Mesh_triangulation>               Mesh_criteria;
 
-      struct Unit_sphere_side
+      class Unit_sphere_side
       {
+      public:
 	inline FT operator()(const Point_3& p)const
 	{
 	  return p.x()*p.x() + p.y()*p.y() + p.z()*p.z() - 1;

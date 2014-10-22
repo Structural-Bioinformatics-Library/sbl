@@ -65,7 +65,7 @@ namespace SBL
   {
 
     //List of classes
-    struct Directed_acyclic_graph_default_property;
+    class Directed_acyclic_graph_default_property;
     template <class VertexProperty, class EdgeProperty> class  T_Directed_acyclic_graph;
 
     /**
@@ -78,7 +78,7 @@ namespace SBL
        \details It defines a default operator << that does not print anything in the output stream.
        }
     */
-    struct Directed_acyclic_graph_default_property : public boost::no_property
+    class Directed_acyclic_graph_default_property : public boost::no_property
     {
 
       //This class is serializable
@@ -100,7 +100,7 @@ namespace SBL
 	return out;
       }
 
-    };//end struct Directed_acyclic_graph_default_property
+    };//end class Directed_acyclic_graph_default_property
  
     /**
        \addPackageComponent{Directed_acyclic_graph,
@@ -178,16 +178,16 @@ namespace SBL
     private:
  
       //! Functor accessing the target of an Edge.
-      struct Get_child_from_edge;
+      class Get_child_from_edge;
 
       //! Functor accessing the source of an Edge.
-      struct Get_parent_from_edge;
+      class Get_parent_from_edge;
 
       //! Functor checking that a Vertex corresponds to a maximal element of the corresponding partially ordered set.
-      struct Is_maximal_element;
+      class Is_maximal_element;
 
       //! Functor checking that a Vertex corresponds to a minimal element of the corresponding partially ordered set.
-      struct Is_minimal_element;
+      class Is_minimal_element;
 
     public:
 
@@ -591,7 +591,7 @@ namespace SBL
     //Implementation
 
     template <class VertexProperty, class EdgeProperty>
-    struct T_Directed_acyclic_graph<VertexProperty, EdgeProperty>::Get_parent_from_edge
+    class T_Directed_acyclic_graph<VertexProperty, EdgeProperty>::Get_parent_from_edge
     {
   
     public:
@@ -629,10 +629,10 @@ namespace SBL
 
       //! @}
   
-    };//end struct Get_parent_from_edge
+    };//end class Get_parent_from_edge
 
     template <class VertexProperty, class EdgeProperty>
-    struct T_Directed_acyclic_graph<VertexProperty, EdgeProperty>::Get_child_from_edge
+    class T_Directed_acyclic_graph<VertexProperty, EdgeProperty>::Get_child_from_edge
     {
   
     public:
@@ -670,10 +670,10 @@ namespace SBL
 
       //! @}
   
-    };//end struct Get_child_from_edge
+    };//end class Get_child_from_edge
 
     template <class VertexProperty, class EdgeProperty>
-    struct T_Directed_acyclic_graph<VertexProperty, EdgeProperty>::Is_maximal_element
+    class T_Directed_acyclic_graph<VertexProperty, EdgeProperty>::Is_maximal_element
     {
 
       //! \name Attributes
@@ -711,10 +711,10 @@ namespace SBL
 
       //! @}
       
-    };//end struct Is_maximal_element
+    };//end class Is_maximal_element
 
     template <class VertexProperty, class EdgeProperty>
-    struct T_Directed_acyclic_graph<VertexProperty, EdgeProperty>::Is_minimal_element
+    class T_Directed_acyclic_graph<VertexProperty, EdgeProperty>::Is_minimal_element
     {
       //! \name Attributes
       //! @{
@@ -750,7 +750,7 @@ namespace SBL
 
       //! @}
   
-    };//end struct Is_minimal_element
+    };//end class Is_minimal_element
 
     template <class VertexProperty, class EdgeProperty>
     T_Directed_acyclic_graph<VertexProperty, EdgeProperty>::

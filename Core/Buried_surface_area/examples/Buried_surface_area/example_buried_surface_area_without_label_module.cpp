@@ -20,8 +20,9 @@
 #include <SBL/Modules/Module_based_workflow.hpp>
 
 //Traits and Modules
-struct Traits
+class Traits
 {
+public:
   typedef SBL::Models::Default_annotated_atom_with_epick_traits                   Particle_traits;
   typedef SBL::Models::T_PDB_file_loader<Particle_traits::Molecular_system>       File_loader;
 
@@ -32,19 +33,21 @@ struct Traits
   typedef SBL::CSB::T_Alpha_complex_of_molecular_model<Particle_traits>           Alpha_complex;
   typedef std::vector<Particle_traits::Particle_base>                             Particles_container;
 
-  struct Is_in_partner
+  class Is_in_partner
   {
+  public:
     char m_chain;
     inline Is_in_partner() : m_chain(' '){}
     inline void set_chain(char chain){this->m_chain = chain;}
     template <class ParticleHandle> bool operator()(ParticleHandle p)const{return this->m_chain == p->chain_identifier();}
-  };//end struct Is_in_partner
+  };//end class Is_in_partner
 };
 
 typedef SBL::Modules::T_Module_conjunction<Traits::File_loader, Traits::Annotations_loader>     Molecule_and_annotations_module;
 typedef SBL::Modules::T_Alpha_complex_of_molecular_model_module<Traits>           Alpha_complex_module;
-struct File_and_alpha_complex_module : public SBL::Modules::T_Module_conjunction<Traits::File_loader, Alpha_complex_module> 
+class File_and_alpha_complex_module : public SBL::Modules::T_Module_conjunction<Traits::File_loader, Alpha_complex_module> 
 {
+public:
   inline Traits::Particle_traits::Molecular_system::Model::Chains_iterator chains_begin(void)
   {return this->get_conjunction_1()->get_data().get_model(this->get_conjunction_1()->get_model_number()).chains_begin();}
   inline Traits::Particle_traits::Molecular_system::Model::Chains_iterator chains_end(void)
@@ -68,9 +71,10 @@ void set_annotated_particles(SBL::Modules::Module_base& module_in, SBL::Modules:
     (*and_module.get_conjunction_2())(alpha_complex_module.get_particles()[i]);
 }
 
-struct Set_chain_for_BSA : 
+class Set_chain_for_BSA : 
   public SBL::Models::T_Chains_loop_specifier<File_and_alpha_complex_module>
 {
+public:
   inline void update_module(SBL::Modules::Module_base& module_in, SBL::Modules::Module_base& module_out)
   {
     File_and_alpha_complex_module& and_module = (File_and_alpha_complex_module&)module_in;
@@ -78,7 +82,7 @@ struct Set_chain_for_BSA :
     bsa_module.get_is_in_partner().set_chain(this->get_chain());
     bsa_module.get_alpha_complex() = &and_module.get_conjunction_2()->get_alpha_complex();
   }
-};//end struct Set_chain_for_BSA
+};//end class Set_chain_for_BSA
 
 int main(int argc, char *argv[]){
 

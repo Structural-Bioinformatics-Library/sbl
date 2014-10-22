@@ -31,9 +31,9 @@ namespace SBL
   {
 
     template <class Drawer, class ParticleTraits, class GT, class Vb>  
-    struct VMD_draw<Drawer, SBL::CSB::T_Particle_vertex_base<ParticleTraits, GT, Vb> >
+    class VMD_draw<Drawer, SBL::CSB::T_Particle_vertex_base<ParticleTraits, GT, Vb> >
     {
-
+    public:
       inline VMD_draw(Drawer& drawer, const SBL::CSB::T_Particle_vertex_base<ParticleTraits, GT, Vb>& v)
       {
 	VMD_draw<Drawer, typename ParticleTraits::Particle_base>(drawer, v);
@@ -48,9 +48,9 @@ namespace SBL
     };
 
     template <class Drawer, class Traits, class Vb, class ExactAlphaComparisonTag, class WeightedTag>  
-    struct VMD_draw<Drawer, SBL::CSB::T_Alpha_complex_vertex_base_3<Traits, Vb, ExactAlphaComparisonTag, WeightedTag> >
+    class VMD_draw<Drawer, SBL::CSB::T_Alpha_complex_vertex_base_3<Traits, Vb, ExactAlphaComparisonTag, WeightedTag> >
     {
-
+    public:
       inline VMD_draw(Drawer& drawer, const SBL::CSB::T_Alpha_complex_vertex_base_3<Traits, Vb, ExactAlphaComparisonTag, WeightedTag>& v)
       {
 	VMD_draw<Drawer, Vb>(drawer, v);
@@ -65,8 +65,9 @@ namespace SBL
     };
 
     template <class Drawer, class Traits, class Cb, class ExactAlphaComparisonTag, class WeightedTag, class Allocator, bool Const>  
-    struct VMD_draw<Drawer, CGAL::Triple<CGAL::internal::CC_iterator<CGAL::Compact_container<SBL::CSB::T_Alpha_complex_cell_base_3<Traits, Cb, ExactAlphaComparisonTag, WeightedTag>, Allocator>, Const>, int, int> >
+    class VMD_draw<Drawer, CGAL::Triple<CGAL::internal::CC_iterator<CGAL::Compact_container<SBL::CSB::T_Alpha_complex_cell_base_3<Traits, Cb, ExactAlphaComparisonTag, WeightedTag>, Allocator>, Const>, int, int> >
     {
+    public:
       inline VMD_draw(Drawer& drawer, 
 		      const CGAL::Triple<CGAL::internal::CC_iterator<CGAL::Compact_container<SBL::CSB::T_Alpha_complex_cell_base_3<Traits, Cb, ExactAlphaComparisonTag, WeightedTag>, Allocator>, Const>, int, int>& e)
       {
@@ -76,8 +77,9 @@ namespace SBL
     };
 
     template <class Drawer, class Traits, class Cb, class ExactAlphaComparisonTag, class WeightedTag, class Allocator, bool Const>  
-    struct VMD_draw<Drawer, std::pair<CGAL::internal::CC_iterator<CGAL::Compact_container<SBL::CSB::T_Alpha_complex_cell_base_3<Traits, Cb, ExactAlphaComparisonTag, WeightedTag>, Allocator>, Const>, int> >
+    class VMD_draw<Drawer, std::pair<CGAL::internal::CC_iterator<CGAL::Compact_container<SBL::CSB::T_Alpha_complex_cell_base_3<Traits, Cb, ExactAlphaComparisonTag, WeightedTag>, Allocator>, Const>, int> >
     {
+    public:
       inline VMD_draw(Drawer& drawer, 
 		      const std::pair<CGAL::internal::CC_iterator<CGAL::Compact_container<SBL::CSB::T_Alpha_complex_cell_base_3<Traits, Cb, ExactAlphaComparisonTag, WeightedTag>, Allocator>, Const>, int>& f)
       {
@@ -89,8 +91,9 @@ namespace SBL
     template <class Drawer, class ParticleTraits, 
 	      template <class Traits, class Vb, class ExactAlphaComparisonTag, class WeightedTag> class TAlphaComplexVertexBase, 
 	      template <class Traits, class Cb, class ExactAlphaComparisonTag, class WeightedTag> class TAlphaComplexCellBase>  
-    struct VMD_draw<Drawer, SBL::CSB::T_Triangulation_of_molecular_model<ParticleTraits, TAlphaComplexVertexBase, TAlphaComplexCellBase>*>
+    class VMD_draw<Drawer, SBL::CSB::T_Triangulation_of_molecular_model<ParticleTraits, TAlphaComplexVertexBase, TAlphaComplexCellBase>*>
     {
+    public:
       inline VMD_draw(Drawer& drawer, 
 		      const SBL::CSB::T_Triangulation_of_molecular_model<ParticleTraits, TAlphaComplexVertexBase, TAlphaComplexCellBase>* T)
       {
@@ -99,8 +102,9 @@ namespace SBL
     };
 
     template <class Drawer, class Dt, class AlphaExactComparisonTag>  
-    struct VMD_draw<Drawer, SBL::CSB::T_Alpha_complex_base_3<Dt, AlphaExactComparisonTag>*>
+    class VMD_draw<Drawer, SBL::CSB::T_Alpha_complex_base_3<Dt, AlphaExactComparisonTag>*>
     {
+    public:
       inline VMD_draw(Drawer& drawer, 
 		      const SBL::CSB::T_Alpha_complex_base_3<Dt, AlphaExactComparisonTag>* A)
       {
@@ -112,8 +116,9 @@ namespace SBL
 	      template <class Traits, class Vb, class ExactAlphaComparisonTag, class WeightedTag> class TAlphaComplexVertexBase, 
 	      template <class Traits, class Cb, class ExactAlphaComparisonTag, class WeightedTag> class TAlphaComplexCellBase,
 	      template <class Dt, class AlphaExactComparisonTag> class TAlphaComplexBase>  
-    struct VMD_draw<Drawer, SBL::CSB::T_Alpha_complex_of_molecular_model<ParticleTraits, TAlphaComplexVertexBase, TAlphaComplexCellBase, TAlphaComplexBase>*>
+    class VMD_draw<Drawer, SBL::CSB::T_Alpha_complex_of_molecular_model<ParticleTraits, TAlphaComplexVertexBase, TAlphaComplexCellBase, TAlphaComplexBase>*>
     {
+    public:
       inline VMD_draw(Drawer& drawer, 
 		      const SBL::CSB::T_Alpha_complex_of_molecular_model<ParticleTraits, TAlphaComplexVertexBase, TAlphaComplexCellBase, TAlphaComplexBase>* A)
       {
@@ -126,8 +131,9 @@ namespace SBL
     template <class Drawer, class ParticleTraits, 
 	      template <class Traits, class Vb, class ExactAlphaComparisonTag, class WeightedTag> class TAlphaComplexVertexBase, 
 	      template <class Traits, class Cb, class ExactAlphaComparisonTag, class WeightedTag> class TAlphaComplexCellBase>  
-    struct VMD_draw<Drawer, std::pair<const SBL::CSB::T_Triangulation_of_molecular_model<ParticleTraits, TAlphaComplexVertexBase, TAlphaComplexCellBase>*, typename SBL::CSB::T_Triangulation_of_molecular_model<ParticleTraits, TAlphaComplexVertexBase, TAlphaComplexCellBase>::Edge> >
+    class VMD_draw<Drawer, std::pair<const SBL::CSB::T_Triangulation_of_molecular_model<ParticleTraits, TAlphaComplexVertexBase, TAlphaComplexCellBase>*, typename SBL::CSB::T_Triangulation_of_molecular_model<ParticleTraits, TAlphaComplexVertexBase, TAlphaComplexCellBase>::Edge> >
     {
+    public:
       inline VMD_draw(Drawer& drawer, 
     		      const std::pair<const SBL::CSB::T_Triangulation_of_molecular_model<ParticleTraits, TAlphaComplexVertexBase, TAlphaComplexCellBase>*, typename SBL::CSB::T_Triangulation_of_molecular_model<ParticleTraits, TAlphaComplexVertexBase, TAlphaComplexCellBase>::Edge>& edge_dual)
       {	
@@ -144,8 +150,9 @@ namespace SBL
     };
 
     template <class Drawer, class Dt, class AlphaExactComparisonTag>  
-    struct VMD_draw<Drawer, std::pair<const SBL::CSB::T_Alpha_complex_base_3<Dt, AlphaExactComparisonTag>*, typename SBL::CSB::T_Alpha_complex_base_3<Dt, AlphaExactComparisonTag>::Edge> >
+    class VMD_draw<Drawer, std::pair<const SBL::CSB::T_Alpha_complex_base_3<Dt, AlphaExactComparisonTag>*, typename SBL::CSB::T_Alpha_complex_base_3<Dt, AlphaExactComparisonTag>::Edge> >
     {
+    public:
       inline VMD_draw(Drawer& drawer, 
     		      const std::pair<const SBL::CSB::T_Alpha_complex_base_3<Dt, AlphaExactComparisonTag>*, typename SBL::CSB::T_Alpha_complex_base_3<Dt, AlphaExactComparisonTag>::Edge>& edge_dual)
       {	
@@ -165,8 +172,9 @@ namespace SBL
 	      template <class Traits, class Vb, class ExactAlphaComparisonTag, class WeightedTag> class TAlphaComplexVertexBase, 
 	      template <class Traits, class Cb, class ExactAlphaComparisonTag, class WeightedTag> class TAlphaComplexCellBase,
 	      template <class Dt, class AlphaExactComparisonTag> class TAlphaComplexBase>  
-    struct VMD_draw<Drawer, std::pair<const SBL::CSB::T_Alpha_complex_of_molecular_model<ParticleTraits, TAlphaComplexVertexBase, TAlphaComplexCellBase, TAlphaComplexBase>*, typename SBL::CSB::T_Alpha_complex_of_molecular_model<ParticleTraits, TAlphaComplexVertexBase, TAlphaComplexCellBase, TAlphaComplexBase>::Edge> >
+    class VMD_draw<Drawer, std::pair<const SBL::CSB::T_Alpha_complex_of_molecular_model<ParticleTraits, TAlphaComplexVertexBase, TAlphaComplexCellBase, TAlphaComplexBase>*, typename SBL::CSB::T_Alpha_complex_of_molecular_model<ParticleTraits, TAlphaComplexVertexBase, TAlphaComplexCellBase, TAlphaComplexBase>::Edge> >
     {
+    public:
       inline VMD_draw(Drawer& drawer, 
     		      const std::pair<const SBL::CSB::T_Alpha_complex_of_molecular_model<ParticleTraits, TAlphaComplexVertexBase, TAlphaComplexCellBase, TAlphaComplexBase>*, typename SBL::CSB::T_Alpha_complex_of_molecular_model<ParticleTraits, TAlphaComplexVertexBase, TAlphaComplexCellBase, TAlphaComplexBase>::Edge>& edge_dual)
       {	
@@ -187,8 +195,9 @@ namespace SBL
     template <class Drawer, class ParticleTraits, 
 	      template <class Traits, class Vb, class ExactAlphaComparisonTag, class WeightedTag> class TAlphaComplexVertexBase, 
 	      template <class Traits, class Cb, class ExactAlphaComparisonTag, class WeightedTag> class TAlphaComplexCellBase>  
-    struct VMD_draw<Drawer, std::pair<const SBL::CSB::T_Triangulation_of_molecular_model<ParticleTraits, TAlphaComplexVertexBase, TAlphaComplexCellBase>*, typename SBL::CSB::T_Triangulation_of_molecular_model<ParticleTraits, TAlphaComplexVertexBase, TAlphaComplexCellBase>::Facet> >
+    class VMD_draw<Drawer, std::pair<const SBL::CSB::T_Triangulation_of_molecular_model<ParticleTraits, TAlphaComplexVertexBase, TAlphaComplexCellBase>*, typename SBL::CSB::T_Triangulation_of_molecular_model<ParticleTraits, TAlphaComplexVertexBase, TAlphaComplexCellBase>::Facet> >
     {
+    public:
       inline VMD_draw(Drawer& drawer, 
     		      const std::pair<const SBL::CSB::T_Triangulation_of_molecular_model<ParticleTraits, TAlphaComplexVertexBase, TAlphaComplexCellBase>*, typename SBL::CSB::T_Triangulation_of_molecular_model<ParticleTraits, TAlphaComplexVertexBase, TAlphaComplexCellBase>::Facet>& facet_dual)
       {	
@@ -205,8 +214,9 @@ namespace SBL
     };
 
     template <class Drawer, class Dt, class AlphaExactComparisonTag>  
-    struct VMD_draw<Drawer, std::pair<const SBL::CSB::T_Alpha_complex_base_3<Dt, AlphaExactComparisonTag>*, typename SBL::CSB::T_Alpha_complex_base_3<Dt, AlphaExactComparisonTag>::Facet> >
+    class VMD_draw<Drawer, std::pair<const SBL::CSB::T_Alpha_complex_base_3<Dt, AlphaExactComparisonTag>*, typename SBL::CSB::T_Alpha_complex_base_3<Dt, AlphaExactComparisonTag>::Facet> >
     {
+    public:
       inline VMD_draw(Drawer& drawer, 
     		      const std::pair<const SBL::CSB::T_Alpha_complex_base_3<Dt, AlphaExactComparisonTag>*, typename SBL::CSB::T_Alpha_complex_base_3<Dt, AlphaExactComparisonTag>::Facet>& facet_dual)
       {	
@@ -226,8 +236,9 @@ namespace SBL
 	      template <class Traits, class Vb, class ExactAlphaComparisonTag, class WeightedTag> class TAlphaComplexVertexBase, 
 	      template <class Traits, class Cb, class ExactAlphaComparisonTag, class WeightedTag> class TAlphaComplexCellBase,
 	      template <class Dt, class AlphaExactComparisonTag> class TAlphaComplexBase>  
-    struct VMD_draw<Drawer, std::pair<const SBL::CSB::T_Alpha_complex_of_molecular_model<ParticleTraits, TAlphaComplexVertexBase, TAlphaComplexCellBase, TAlphaComplexBase>*, typename SBL::CSB::T_Alpha_complex_of_molecular_model<ParticleTraits, TAlphaComplexVertexBase, TAlphaComplexCellBase, TAlphaComplexBase>::Facet> >
+    class VMD_draw<Drawer, std::pair<const SBL::CSB::T_Alpha_complex_of_molecular_model<ParticleTraits, TAlphaComplexVertexBase, TAlphaComplexCellBase, TAlphaComplexBase>*, typename SBL::CSB::T_Alpha_complex_of_molecular_model<ParticleTraits, TAlphaComplexVertexBase, TAlphaComplexCellBase, TAlphaComplexBase>::Facet> >
     {
+    public:
       inline VMD_draw(Drawer& drawer, 
     		      const std::pair<const SBL::CSB::T_Alpha_complex_of_molecular_model<ParticleTraits, TAlphaComplexVertexBase, TAlphaComplexCellBase, TAlphaComplexBase>*, typename SBL::CSB::T_Alpha_complex_of_molecular_model<ParticleTraits, TAlphaComplexVertexBase, TAlphaComplexCellBase, TAlphaComplexBase>::Facet>& facet_dual)
       {	

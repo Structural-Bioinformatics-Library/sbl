@@ -16,6 +16,19 @@
 */
 
 /**
+\addtogroup sbl-models
+@{
+
+\details Development in the SBL follows the usual C++ pattern
+   consisting of concepts and models. In a nutshell, concepts define
+   specifications, while models implement such specifications in
+   various contexts. The Models set of packages provide various models
+   to represent molecular systems, but also to perform IO operations.
+
+@}
+*/
+
+/**
 \addtogroup sbl-core
 @{
 
@@ -50,23 +63,69 @@ sbl-workflow-modules.
 \defgroup sbl-core-cads CADS
 @{
 \brief Combinatorial Algorithms and Data Structures.
+
+\details Various operations on the molecular models manipulated in the
+ SBL require combinatorial data structures and operations on them. The
+ CADS set of packages provides such data structures and
+ algorithms. The former category provides representations for trees
+ and forests, directed acyclic graphs, union find data structures, and
+ shelling diagrams.  The latter category provides algorithms on these
+ data structures.
+
 @}
 
 \defgroup sbl-core-gt GT
+@{
 
-\brief Geometry and Topology.
+\brief Geometry and Topology.  
 
-\defgroup sbl-core-csb CSB
+\details The molecular models manipulated in the SBL have a geometric
+representation, either as a collection of balls (van der Waals models
+or solvent accessible models), or based upon internal coordinates. The
+GT group of packages provides geometric and topological operations on
+these representations, with in particular extensions of Delaunay
+triangulations and relatives (spherical kernel, alpha-shapes),
+operations on union of balls (medial axis, boundary of the union), and
+elementary topological operations.
+
+@}
+
+ \defgroup sbl-core-csb CSB
+@{
 
 \brief Computational Structural Biology.
 
+\details This set of packages present specific algorithms used in
+   Computational Structural Biology, such as the classification of
+   molecular structures, the definition of molecular interfaces, and
+   the computation of buried surface areas.
+
+
+@}
+
 \defgroup sbl-core-stats STATS
+@{
 
 \brief Statistics.
 
+
+@}
+
 \defgroup sbl-core-io IO
 
+@{
+
 \brief Input / Output.
+
+\details To ease IO operations and the parsing of results, the SBL
+   makes an extensive use of the XML file format. The IO set of
+   packages provides classes implementing IO operators. Of particular
+   interest are the serialization mechanisms borrowed from the BOOST
+   libraries, and the output for visualization systems (VMD, PyMol,
+   etc..).
+
+
+@}
 
 @}
 
@@ -76,7 +135,13 @@ sbl-workflow-modules.
 \addtogroup sbl-workflow
 @{
 
-\defgroup sbl-workflow-modules Modules
+\details Modules are C++ classes instantiating C++ from the SBL core,
+  so as to transform an input into an output. In other words, a module
+  gives access to high level processing without having to resort to
+  low level operations, so that an application workflow consists of
+  interconnected modules. The Modules set of packages defines modules
+  for selected classes from CADS, GT and CSB.  \defgroup
+  sbl-workflow-modules Modules
 
 \brief Modules for workflow.
 

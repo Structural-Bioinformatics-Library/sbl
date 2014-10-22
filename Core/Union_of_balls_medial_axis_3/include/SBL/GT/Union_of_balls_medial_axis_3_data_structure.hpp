@@ -352,22 +352,31 @@ namespace SBL
       <WeightedAlphaComplex3, DelaunayTriangulation3>                            Self;
 
       template <class Refs, class Traits>
-      struct Vertex_wrapper
+      class Vertex_wrapper
       {
+
+      public:
+	
 	typedef T_Union_of_balls_medial_axis_3_vertex<Refs, WeightedAlphaComplex3,
 						      DelaunayTriangulation3>    Vertex;
       };
 
       template <class Refs, class Traits>
-      struct Halfedge_wrapper
+      class Halfedge_wrapper
       {
+
+      public:
+	
 	typedef T_Union_of_balls_medial_axis_3_halfedge<Refs, WeightedAlphaComplex3,
 							DelaunayTriangulation3> Halfedge;
       };
 
       template <class Refs, class Traits>
-      struct Face_wrapper
+      class Face_wrapper
       {
+
+      public:
+
 	typedef T_Union_of_balls_medial_axis_3_face<Refs, WeightedAlphaComplex3,
 						    DelaunayTriangulation3>      Face;
       };

@@ -97,7 +97,7 @@ namespace SBL
 
     private:
 
-      struct Arrangement_property;
+      class Arrangement_property;
 
       typedef boost::property
       <boost::edge_index_t, int, 
@@ -123,7 +123,7 @@ namespace SBL
       typedef typename Intersection_graph_traits::
       out_edge_iterator                                    Out_edges_iterator;
 
-      struct Is_larger_weight;
+      class Is_larger_weight;
 
       typedef std::set<Vertex, Is_larger_weight>           Priority_queue;
 
@@ -229,7 +229,7 @@ namespace SBL
     };//end class T_Greedy_selection_incremental
 
     template <class Arrangement, class GetWeightOfArrangement, class GetOverlappingArrangements>
-    struct T_Greedy_selection_incremental<Arrangement, GetWeightOfArrangement, GetOverlappingArrangements>::Arrangement_property
+    class T_Greedy_selection_incremental<Arrangement, GetWeightOfArrangement, GetOverlappingArrangements>::Arrangement_property
     {
 
     private:
@@ -318,10 +318,10 @@ namespace SBL
 	  return false;
       }
 
-    };//end struct Arrangement_property
+    };//end class Arrangement_property
 
     template <class Arrangement, class GetWeightOfArrangement, class GetOverlappingArrangements>
-    struct T_Greedy_selection_incremental<Arrangement, GetWeightOfArrangement, GetOverlappingArrangements>::Is_larger_weight
+    class T_Greedy_selection_incremental<Arrangement, GetWeightOfArrangement, GetOverlappingArrangements>::Is_larger_weight
     {
 
     private:
@@ -347,7 +347,7 @@ namespace SBL
 	  return v < u;
       }
 
-    };//end struct Is_larger_weight
+    };//end class Is_larger_weight
 
     template <class Arrangement, class GetWeightOfArrangement, class GetOverlappingArrangements>
     template <class InputIterator>

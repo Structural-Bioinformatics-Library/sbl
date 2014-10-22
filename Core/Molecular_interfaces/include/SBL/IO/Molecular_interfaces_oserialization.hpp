@@ -90,15 +90,15 @@ namespace SBL
 
       typedef typename MolecularInterface::Contact_order_3                Contact_order_3;
 
-      struct Contact_oserialization;
+      class Contact_oserialization;
 
-      struct Contact_order_3_oserialization;
+      class Contact_order_3_oserialization;
 
-      struct Particle_container_oserialization;
+      class Particle_container_oserialization;
 
-      struct Contact_container_oserialization;
+      class Contact_container_oserialization;
 
-      struct Contact_order_3_container_oserialization;
+      class Contact_order_3_container_oserialization;
 
       //! @}
       //! \name Attributes
@@ -390,7 +390,7 @@ namespace SBL
     //Implementation
 
     template <class MolecularInterface>
-    struct T_Molecular_interface_connected_component_oserialization<MolecularInterface>::
+    class T_Molecular_interface_connected_component_oserialization<MolecularInterface>::
       Contact_oserialization
     {
 
@@ -429,7 +429,7 @@ namespace SBL
     };
 
     template <class MolecularInterface>
-    struct T_Molecular_interface_connected_component_oserialization<MolecularInterface>::
+    class T_Molecular_interface_connected_component_oserialization<MolecularInterface>::
       Contact_order_3_oserialization
     {
 
@@ -470,7 +470,7 @@ namespace SBL
 
 
     template <class MolecularInterface>
-    struct T_Molecular_interface_connected_component_oserialization<MolecularInterface>::
+    class T_Molecular_interface_connected_component_oserialization<MolecularInterface>::
       Particle_container_oserialization
     {
 
@@ -513,7 +513,7 @@ namespace SBL
     };
 
     template <class MolecularInterface>
-    struct T_Molecular_interface_connected_component_oserialization<MolecularInterface>::
+    class T_Molecular_interface_connected_component_oserialization<MolecularInterface>::
       Contact_container_oserialization
     {
 
@@ -557,7 +557,7 @@ namespace SBL
     };
 
     template <class MolecularInterface>
-    struct T_Molecular_interface_connected_component_oserialization<MolecularInterface>::
+    class T_Molecular_interface_connected_component_oserialization<MolecularInterface>::
       Contact_order_3_container_oserialization
     {
 

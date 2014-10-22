@@ -129,22 +129,23 @@ namespace SBL
       //! Predicate type checking from the loader at the source of an edge that the target module will be inspected.
       typedef boost::function1<bool, Loader_base&>                              Is_next_from_loader;
 
-      struct Module_loop_specifier;
+      class Module_loop_specifier;
 
-      struct Loader_loop_specifier;
+      class Loader_loop_specifier;
 
     private:
 
       template <class ModuleOrLoader1, class ModuleOrLoader2, bool IsConjunction, bool IsFirst>
-      struct T_Set_loader_or_module;
+      class T_Set_loader_or_module;
 
-      struct Is_next_from_module_default;
+      class Is_next_from_module_default;
 
-      struct Is_next_from_loader_default;
+      class Is_next_from_loader_default;
 
       //! Bundle property attached to a vertex principally containing a module, or a loader, or nothing (as Start and End vertices).
-      struct Vertex_property
+      class Vertex_property
       {
+      public:
 	//! Check that the module or the loader was constructed in the workflow class.
 	bool             is_internal;
 	
@@ -201,12 +202,12 @@ namespace SBL
 	  loader = NULL;
 	}
 	
-      };//end struct Vertex_property;
+      };//end class Vertex_property;
       
       //! Bundled property attached to an edge principally containing the transformers from a module (or a loader) to another module.
-      struct Edge_property
+      class Edge_property
       {
-	
+      public:
 	//! Predicate checking that the incident module will be inspected.
 	Is_next_from_module  is_next_from_module;
 	
@@ -307,7 +308,7 @@ namespace SBL
 	    is_next_from_loader.clear();
 	}
 		
-      };//end struct Edge_property
+      };//end class Edge_property
       
       //! Representation of the workflow as a directed graph.
       typedef boost::adjacency_list<boost::vecS, boost::vecS,
@@ -329,11 +330,11 @@ namespace SBL
       typedef std::pair<std::string, std::pair<Vertex, unsigned> >
       Loop_name_with_vertex_stack_depth;
     
-      struct Vertex_property_label_writer;
+      class Vertex_property_label_writer;
       
-      struct Edge_property_label_writer;
+      class Edge_property_label_writer;
 
-      struct Graph_property_label_writer;
+      class Graph_property_label_writer;
 
       //! \name Attributes
       //! @{
@@ -721,7 +722,7 @@ namespace SBL
 
     //! Helper class for implementing a loop in the workflow with source a module
     template <class Dummy>
-    struct T_Module_based_workflow<Dummy>::Module_loop_specifier
+    class T_Module_based_workflow<Dummy>::Module_loop_specifier
     {
 
     private:
@@ -782,7 +783,7 @@ namespace SBL
 
     //! Helper class for implementing a loop in the workflow with source a module
     template <class Dummy>
-    struct T_Module_based_workflow<Dummy>::Loader_loop_specifier
+    class T_Module_based_workflow<Dummy>::Loader_loop_specifier
     {
 
     private:
@@ -844,8 +845,9 @@ namespace SBL
     //! Set the input loader or module of a conjunction or disjunction module.
     template <class Dummy>
     template <class ModuleOrLoader1, class ModuleOrLoader2, bool IsConjunction, bool IsFirst>
-    struct T_Module_based_workflow<Dummy>::T_Set_loader_or_module
+    class T_Module_based_workflow<Dummy>::T_Set_loader_or_module
     {
+    public:
       inline void operator()(SBL::Modules::Module_base& module_in, SBL::Modules::Module_base& module_out)const
       {
 	if(IsFirst)
@@ -889,32 +891,37 @@ namespace SBL
 	      ((SBL::Modules::T_Module_disjunction<ModuleOrLoader1, ModuleOrLoader2>&)module_out).get_disjunction_2() = loader_2;
 	  }
       }
-    };//end struct T_Set_loader_or_module
+    };//end class T_Set_loader_or_module
 
     //! Default predicate returning always true.
     template <class Dummy>
-    struct T_Module_based_workflow<Dummy>::Is_next_from_module_default
+    class T_Module_based_workflow<Dummy>::Is_next_from_module_default
     {
+    public:
       inline bool operator()(Module_base&)const
       {
 	return true;
       }
-    };//end struct Is_next_from_module_default
+    };//end class Is_next_from_module_default
 
     //! Default predicate returning always true.
     template <class Dummy>
-    struct T_Module_based_workflow<Dummy>::Is_next_from_loader_default
+    class T_Module_based_workflow<Dummy>::Is_next_from_loader_default
     {
+    public:
       inline bool operator()(Loader_base&)const
       {
 	return true;
       }
-    };//end struct Is_next_from_loader_default
+    };//end class Is_next_from_loader_default
       
     //! Writer of properties of a vertex of the graph in .dot format
     template <class Dummy>
-    struct T_Module_based_workflow<Dummy>::Vertex_property_label_writer
+    class T_Module_based_workflow<Dummy>::Vertex_property_label_writer
     {
+
+    private:
+
       Self* m_self;
       
     public:
@@ -964,8 +971,11 @@ namespace SBL
       
     //! Writer of properties of an edge of the graph in .dot format
     template <class Dummy>
-    struct T_Module_based_workflow<Dummy>::Edge_property_label_writer
+    class T_Module_based_workflow<Dummy>::Edge_property_label_writer
     {
+
+    private:
+
       Self* m_self;
 	
     public:
@@ -994,8 +1004,11 @@ namespace SBL
 
     //! Writer of properties of the graph in .dot format
     template <class Dummy>
-    struct T_Module_based_workflow<Dummy>::Graph_property_label_writer
+    class T_Module_based_workflow<Dummy>::Graph_property_label_writer
     {
+
+    private:
+
       Self* m_self;
 	
     public:
@@ -1060,7 +1073,7 @@ namespace SBL
     template <class Dummy>
     void T_Module_based_workflow<Dummy>::run_loader(Vertex u, bool verbose, std::ostream& out)
     {
-      assert(this->is_loader_vertex(u) && this->get_loader(u).is_runnable());
+      assert(this->is_loader_vertex(u));
 	
       if(verbose)
 	{

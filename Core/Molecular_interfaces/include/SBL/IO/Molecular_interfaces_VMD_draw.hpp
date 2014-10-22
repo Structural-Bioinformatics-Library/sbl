@@ -36,9 +36,9 @@ namespace SBL
 
 
     template <class Drawer, class MolecularInterfaceDataStructure>
-    struct VMD_draw<Drawer, SBL::CSB::T_Bicolor_interface_data_structure_base<MolecularInterfaceDataStructure> >
+    class VMD_draw<Drawer, SBL::CSB::T_Bicolor_interface_data_structure_base<MolecularInterfaceDataStructure> >
     {
-
+    public:
       inline VMD_draw(Drawer& drawer, const SBL::CSB::T_Bicolor_interface_data_structure_base<MolecularInterfaceDataStructure>& interface)
       {
 	typename SBL::CSB::T_Bicolor_interface_data_structure_base<MolecularInterfaceDataStructure>::Particles_of_label_iterator
@@ -75,9 +75,9 @@ namespace SBL
 
 
     template <class Drawer, class MolecularInterfaceDataStructure>
-    struct VMD_draw<Drawer, SBL::CSB::T_Mediated_interface_data_structure_base<MolecularInterfaceDataStructure> >
+    class VMD_draw<Drawer, SBL::CSB::T_Mediated_interface_data_structure_base<MolecularInterfaceDataStructure> >
     {
-
+    public:
       inline VMD_draw(Drawer& drawer, const SBL::CSB::T_Mediated_interface_data_structure_base<MolecularInterfaceDataStructure>& interface)
       {
 	typename SBL::CSB::T_Mediated_interface_data_structure_base<MolecularInterfaceDataStructure>::Particles_of_label_iterator
@@ -124,9 +124,9 @@ namespace SBL
 
 
     template <class Drawer, class MolecularInterfaceDataStructure>
-    struct VMD_draw<Drawer, SBL::CSB::T_Tricolor_interface_data_structure_base<MolecularInterfaceDataStructure> >
+    class VMD_draw<Drawer, SBL::CSB::T_Tricolor_interface_data_structure_base<MolecularInterfaceDataStructure> >
     {
-
+    public:
       inline VMD_draw(Drawer& drawer, const SBL::CSB::T_Tricolor_interface_data_structure_base<MolecularInterfaceDataStructure>& interface)
       {
 	typename SBL::CSB::T_Tricolor_interface_data_structure_base<MolecularInterfaceDataStructure>::Particles_of_label_iterator

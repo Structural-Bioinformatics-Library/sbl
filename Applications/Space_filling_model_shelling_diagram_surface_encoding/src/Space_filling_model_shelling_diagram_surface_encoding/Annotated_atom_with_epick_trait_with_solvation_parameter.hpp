@@ -26,15 +26,39 @@ namespace SBL
 	inline Particle_base(void):
 	  SBL::Models::Default_annotated_atom_with_epick_traits::Particle_base(),
 	  m_solvation_parameter(0)
-	{}
+	{
+	}
 
-	template <class Atom>
-	inline Particle_base(const Atom& atom):
+	inline Particle_base(const Particle_base& atom):
+	  SBL::Models::Default_annotated_atom_with_epick_traits::Particle_base(atom),
+	  m_solvation_parameter(atom.m_solvation_parameter)
+	{
+	}
+
+	inline Particle_base(const typename SBL::Models::Default_annotated_atom_with_epick_traits::Atom& atom):
 	  SBL::Models::Default_annotated_atom_with_epick_traits::Particle_base(atom),
 	  m_solvation_parameter(0)
-	{}
+	{
+	}
+
+	inline void build(void)
+	{
+	  SBL::Models::Default_annotated_atom_with_epick_traits::Particle_base::build();
+	  this->m_solvation_parameter = 0;
+	}
+
+	inline void build(const typename SBL::Models::Default_annotated_atom_with_epick_traits::Atom& particle)
+	{
+	  SBL::Models::Default_annotated_atom_with_epick_traits::Particle_base::build(particle);
+	}
+
+	inline void build(const Particle_base& atom)
+	{
+	  SBL::Models::Default_annotated_atom_with_epick_traits::Particle_base::build(atom);
+	  this->m_solvation_parameter = atom.get_solvation_parameter();
+	}
   
-	inline void set_solvation_parameter(double sp)
+	inline void set_solvation_parameter(const double sp)
 	{
 	  this->m_solvation_parameter = sp;
 	}
@@ -51,7 +75,7 @@ namespace SBL
       	template<class Archive>
       	void serialize(Archive& ar, const unsigned BOOST_PFTO int file_version)
       	{
-	  boost::serialization::serialize(ar, boost::serialization::base_object<typename Base::Particle_base>(*this), file_version);
+	  boost::serialization::serialize(ar, boost::serialization::base_object<typename SBL::Models::Default_annotated_atom_with_epick_traits::Particle_base>(*this), file_version);
 	  ar & boost::serialization::make_nvp("solvation_parameter", this->m_solvation_parameter);
       	}
       }; // end Particle_base

@@ -35,8 +35,11 @@ namespace SBL
 
     //! Draws in VMD format a 3D point.
     template <class Drawer, class K>
-    struct VMD_draw<Drawer, CGAL::Point_3<K> >
+    class VMD_draw<Drawer, CGAL::Point_3<K> >
     {
+
+    public:
+
       inline VMD_draw(Drawer& drawer, const CGAL::Point_3<K>& p)
       {
 	double x = CGAL::to_double(p.x());
@@ -57,8 +60,11 @@ namespace SBL
 
     //! Draws in VMD format a 3D segment.
     template <class Drawer, class K>
-    struct VMD_draw<Drawer, std::pair<CGAL::Point_3<K>, CGAL::Point_3<K> > >
+    class VMD_draw<Drawer, std::pair<CGAL::Point_3<K>, CGAL::Point_3<K> > >
     {
+
+    public:
+
       inline VMD_draw(Drawer& drawer, const std::pair<CGAL::Point_3<K>, CGAL::Point_3<K> >& p)
       {
     	double x1 = CGAL::to_double(p.first.x());
@@ -73,8 +79,11 @@ namespace SBL
 
     //! Draws in VMD format a 3D triangle.
     template <class Drawer, class K>
-    struct VMD_draw<Drawer, CGAL::Triple<CGAL::Point_3<K>, CGAL::Point_3<K>, CGAL::Point_3<K> > >
+    class VMD_draw<Drawer, CGAL::Triple<CGAL::Point_3<K>, CGAL::Point_3<K>, CGAL::Point_3<K> > >
     {
+
+    public:
+
       inline VMD_draw(Drawer& drawer, const CGAL::Triple<CGAL::Point_3<K>, CGAL::Point_3<K>, CGAL::Point_3<K> >& p)
       {
     	double x1 = CGAL::to_double(p.first.x());

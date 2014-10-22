@@ -96,11 +96,10 @@ namespace SBL
 	  ANNOTATED_NAME_AND_SOLVATION_PARAMETER_FIELD_TYPE,
 	  // C, A, N ... as given in PDB files
 	  ELEMENT_AND_SOLVATION_PARAMETER_FIELD_TYPE,
-	  // ARGOD1, LYSNZ, ... as specified in PDB files
-	  ATOM_NAME_AND_SOLVATION_PARAMETER_FIELD_TYPE
-	  //,
-	  // Can be either one or the other. 
-	  //ELEMENT_OR_ATOM_NAME_AND_SOLVATION_PARAMETER_FIELD_TYPE
+	  // OD1, NZ, ... as specified in PDB files
+	  ATOM_NAME_AND_SOLVATION_PARAMETER_FIELD_TYPE,
+	  // ARGOD1, LYSNZ, ... concatenation of the residue and atom names
+	  RESIDUE_NAME_ATOM_NAME_AND_SOLVATION_PARAMETER_FIELD_TYPE
 	};
 
     private:
@@ -171,6 +170,11 @@ namespace SBL
 	  this->m_field_type = ANNOTATED_NAME_AND_SOLVATION_PARAMETER_FIELD_TYPE;
 	else if (field.compare("element_and_solvation_parameter") == 0)
 	  this->m_field_type = ELEMENT_AND_SOLVATION_PARAMETER_FIELD_TYPE;
+	else if (field.compare("atom_name_and_solvation_parameter") == 0)
+	  this->m_field_type = ATOM_NAME_AND_SOLVATION_PARAMETER_FIELD_TYPE;
+	else if (field.compare("residue_name_atom_name_and_solvation_parameter") == 0)
+	  this->m_field_type = RESIDUE_NAME_ATOM_NAME_AND_SOLVATION_PARAMETER_FIELD_TYPE;
+
 	else
 	  assert(false);
 
@@ -195,8 +199,9 @@ namespace SBL
 
        double operator[](const std::string& annotated_name_or_element)const
       {
+	// unknown, return default value
 	if(this->m_solvation_parameters_map.find(annotated_name_or_element) == this->m_solvation_parameters_map.end())
-	  return 0;
+	  return 1;
 	else
 	  return this->m_solvation_parameters_map.find(annotated_name_or_element)->second;
       }
@@ -209,8 +214,8 @@ namespace SBL
 	  case ANNOTATED_NAME_AND_SOLVATION_PARAMETER_FIELD_TYPE: SetSolvationParameter()(p, (*this)[p.get_annotated_name()]);break;
 	  case ELEMENT_AND_SOLVATION_PARAMETER_FIELD_TYPE: SetSolvationParameter()(p, (*this)[p.element()]);break;
 	  case ATOM_NAME_AND_SOLVATION_PARAMETER_FIELD_TYPE: SetSolvationParameter()(p, (*this)[p.atom_name()]);break;
-	    // case ELEMENT_OR_ATOM_NAME_AND_SOLVATION_PARAMETER_FIELD_TYPE: SetSolvationParameter()(p, (*this)[p.atom_name()]); break;
-	  case NO_FIELD_TYPE              : assert(false); break;
+	  case RESIDUE_NAME_ATOM_NAME_AND_SOLVATION_PARAMETER_FIELD_TYPE: SetSolvationParameter()(p, (*this)[p.residue_name() + p.atom_name()]);break;
+	  case NO_FIELD_TYPE: assert(false); break;
 	  }
       }
 

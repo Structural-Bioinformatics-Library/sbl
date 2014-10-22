@@ -159,8 +159,9 @@ namespace SBL
 
       typedef std::pair<Point_container_const_iterator, FT> Priority_queue_element;
 
-      struct Is_larger_distance
+      class Is_larger_distance
       {
+      public:
 	inline bool operator()(const Priority_queue_element& x, const Priority_queue_element& y)const
 	{
 	  return y.second < x.second;

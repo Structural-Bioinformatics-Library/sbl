@@ -155,8 +155,10 @@ namespace SBL
       typedef typename std::map
       <Delaunay_cell_handle, Locate_type>           Delaunay_cell_to_locate_map;
    
-      struct Is_lower_facet
+      class Is_lower_facet
       {
+
+      public:
 
 	bool operator()(const Delaunay_facet& f, const Delaunay_facet& g)const
 	{

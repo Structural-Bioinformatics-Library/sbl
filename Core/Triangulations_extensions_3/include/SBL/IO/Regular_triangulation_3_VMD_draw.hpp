@@ -47,8 +47,9 @@ namespace SBL
 
     //! Draws in VMD format the segment represented by the input edge of a 3D regular triangulation.
     template <class Drawer, class Gt, class Cb, class Allocator, bool Const>
-    struct VMD_draw<Drawer, CGAL::Triple<CGAL::internal::CC_iterator<CGAL::Compact_container<CGAL::Regular_triangulation_cell_base_3<Gt, Cb>, Allocator>, Const>, int, int> >
+    class VMD_draw<Drawer, CGAL::Triple<CGAL::internal::CC_iterator<CGAL::Compact_container<CGAL::Regular_triangulation_cell_base_3<Gt, Cb>, Allocator>, Const>, int, int> >
     {
+    public:
       inline VMD_draw(Drawer& drawer, 
 		      const CGAL::Triple<CGAL::internal::CC_iterator<CGAL::Compact_container<CGAL::Regular_triangulation_cell_base_3<Gt, Cb>, Allocator>, Const>, int, int>& e)
       {
@@ -58,8 +59,9 @@ namespace SBL
 
     //! Draws in VMD format the triangle represented by the input facet of a 3D triangulation.
     template <class Drawer, class Gt, class Cb, class Allocator, bool Const>
-    struct VMD_draw<Drawer, std::pair<CGAL::internal::CC_iterator<CGAL::Compact_container<CGAL::Regular_triangulation_cell_base_3<Gt, Cb>, Allocator>, Const>, int> >
+    class VMD_draw<Drawer, std::pair<CGAL::internal::CC_iterator<CGAL::Compact_container<CGAL::Regular_triangulation_cell_base_3<Gt, Cb>, Allocator>, Const>, int> >
     {
+    public:
       inline VMD_draw(Drawer& drawer, 
 		      const std::pair<CGAL::internal::CC_iterator<CGAL::Compact_container<CGAL::Regular_triangulation_cell_base_3<Gt, Cb>, Allocator>, Const>, int>& f)
       {
@@ -73,8 +75,9 @@ namespace SBL
 
     //! Draws in VMD format the edges and facets of the input 3D regular triangulation.
     template <class Drawer, class Gt, class Tds>
-    struct VMD_draw<Drawer, CGAL::Regular_triangulation_3<Gt, Tds>*>
+    class VMD_draw<Drawer, CGAL::Regular_triangulation_3<Gt, Tds>*>
     {
+    public:
       inline VMD_draw(Drawer& drawer, const CGAL::Regular_triangulation_3<Gt, Tds>* triangulation)
       {
 	for(typename CGAL::Regular_triangulation_3<Gt, Tds>::Finite_edges_iterator it = triangulation->finite_edges_begin();
@@ -89,8 +92,9 @@ namespace SBL
 
     //! Draws in VMD format the facet dual of the input edge of the input 3D regular triangulation.
     template <class Drawer, class Gt, class Tds>
-    struct VMD_draw<Drawer, std::pair<const CGAL::Regular_triangulation_3<Gt, Tds>*, typename CGAL::Regular_triangulation_3<Gt, Tds>::Edge> >
+    class VMD_draw<Drawer, std::pair<const CGAL::Regular_triangulation_3<Gt, Tds>*, typename CGAL::Regular_triangulation_3<Gt, Tds>::Edge> >
     {
+    public:
       inline VMD_draw(Drawer& drawer, 
 		      const std::pair<const CGAL::Regular_triangulation_3<Gt, Tds>*, typename CGAL::Regular_triangulation_3<Gt, Tds>::Edge>& edge_dual)
       {	
@@ -175,8 +179,9 @@ namespace SBL
 
     //! Draws in VMD format the edge dual of the input facet of the input 3D regular triangulation.
     template <class Drawer, class Gt, class Tds>
-    struct VMD_draw<Drawer, std::pair<const CGAL::Regular_triangulation_3<Gt, Tds>*, typename CGAL::Regular_triangulation_3<Gt, Tds>::Facet> >
+    class VMD_draw<Drawer, std::pair<const CGAL::Regular_triangulation_3<Gt, Tds>*, typename CGAL::Regular_triangulation_3<Gt, Tds>::Facet> >
     {
+    public:
       inline VMD_draw(Drawer& drawer, 
 		      const std::pair<const CGAL::Regular_triangulation_3<Gt, Tds>*, typename CGAL::Regular_triangulation_3<Gt, Tds>::Facet>& facet_dual)
       {	

@@ -76,11 +76,8 @@ namespace SBL
     class T_Molecular_interface_data_structure_base;
     
     /**
-       \addPackageInternalComponent{Molecular_interfaces,
-     
-       \class T_Molecular_interface_connected_component_data_structure
-
-       \brief Container for interfaces edges of the alpha-complex that are connected and share the same interface.
+       \addPackageInternalComponent{Molecular_interfaces, T_Molecular_interface_connected_component_data_structure,
+       Container for interfaces edges of the alpha-complex that are connected and share the same interface.,
 
        \details It is designed as a stl vector of edges of the alpha-complex.
 
@@ -172,7 +169,7 @@ namespace SBL
     private:
 
       //! Predicate initialized with one or two labels, that checks that a vertex has an ancestor of or equal given label, or an edge has ancestors of or equal given pair of labels.
-      struct Have_labels;
+      class Have_labels;
       
     private:
 
@@ -211,8 +208,9 @@ namespace SBL
       //! Iterator over the interface edges of this connected component.
       typedef typename Base::const_iterator                                   Contacts_iterator;
 
-      struct Get_contact_order_3
+      class Get_contact_order_3
       {
+      public:
 	typedef const Contact_order_3& result_type;
 	inline result_type operator()(const std::pair<Contact_order_3, unsigned>& p)const
 	{
@@ -220,16 +218,18 @@ namespace SBL
 	}
       };
 
-      struct Is_frontier
+      class Is_frontier
       {
+      public:
 	inline bool operator()(const std::pair<Contact_order_3, unsigned>& p)const
 	{
 	  return p.second == 1;
 	}
       };
 
-      struct Is_not_frontier
+      class Is_not_frontier
       {
+      public:
 	inline bool operator()(const std::pair<Contact_order_3, unsigned>& p)const
 	{
 	  return p.second > 1;
@@ -525,7 +525,7 @@ namespace SBL
       //! Predicate initialized with one or two labels, that checks that a vertex has an ancestor of or equal given label, or an edge has ancestors of or equal given pair of labels.
       typedef typename MolecularInterfaceConnectedComponent::Have_labels          Have_labels;
 
-      struct Get_frontier;
+      class Get_frontier;
 
       typedef typename MolecularInterfaceConnectedComponent::Particle_set Particle_set;
     
@@ -791,7 +791,7 @@ namespace SBL
     
     //! \brief Predicate initialized with one or two labels, that checks that a vertex has an ancestor of or equal given label, or an edge has ancestors of or equal given pair of labels.
     template <class ParticleWithSystemLabelTraits, class MolecularModel>
-    struct 
+    class 
     T_Molecular_interface_connected_component_data_structure<ParticleWithSystemLabelTraits, MolecularModel>::Have_labels
     {
       
@@ -1448,7 +1448,7 @@ namespace SBL
     }
 
     template <class MolecularInterfaceConnectedComponent>
-    struct
+    class
     T_Molecular_interface_data_structure_base<MolecularInterfaceConnectedComponent>::
     Get_frontier
     {

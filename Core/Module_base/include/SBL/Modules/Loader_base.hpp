@@ -44,12 +44,6 @@ namespace SBL
 
       typedef Loader_base Self;
 
-      //!Structure collecting the input data of a module (empty by default)
-      struct Module_input
-      {
-	virtual void build(void) = 0;
-      };
-
       //Attributes
 
     protected:

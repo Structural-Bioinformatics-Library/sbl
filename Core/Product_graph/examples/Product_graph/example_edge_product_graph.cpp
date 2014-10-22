@@ -13,8 +13,9 @@ typedef Product_graph_traits::Product_graph              Product_graph;
 typedef SBL::CADS::Is_product_vertex_default             Is_product_vertex;
 
 //Is a product edge if two edges are adjacent in G1 <=> two edges are adjacent in G2
-struct Is_product_edge
+class Is_product_edge
 { 
+public:
   template <class Element1, class Element2>
   inline bool operator()(Element1 u1, Element1 v1, Element2 u2, Element2 v2, const Graph& G1, const Graph& G2)const
   { 

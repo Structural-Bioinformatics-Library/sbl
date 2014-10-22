@@ -151,7 +151,7 @@ namespace SBL
 
       //! \cond INTERNAL_PUBLIC_METHODS
 
-      struct Cell_complex_2_traits;
+      class Cell_complex_2_traits;
 
       //! \endcond
 
@@ -429,7 +429,7 @@ namespace SBL
 
     //! Traits class defining base types and static methods on a 2D cell complex representing a molecular interface (see \refPackage{Cell_complex_shelling_diagram}).
     template <class ModuleTraits>
-    struct T_Molecular_interfaces_module<ModuleTraits>::
+    class T_Molecular_interfaces_module<ModuleTraits>::
       Cell_complex_2_traits
     {
 
@@ -448,7 +448,7 @@ namespace SBL
       typedef Tricolor_interface                          Cell_complex;
 
       //! Wrapper for a contact, that is the cell of the cell complex, allowing to compare two contacts, and to serialize a contact.
-      struct Cell
+      class Cell
       {
 
 	//Types
@@ -526,7 +526,7 @@ namespace SBL
     
 	//! @}
 
-      };//end struct Cell
+      };//end class Cell
     
       //! @}
       //! \name Iterators
@@ -535,7 +535,7 @@ namespace SBL
     public:
 
       //! Functor creating a cell from a contact.
-      struct Get_cell_from_contact
+      class Get_cell_from_contact
       {
 
 	//Types
@@ -561,15 +561,15 @@ namespace SBL
     
 	//! @}
 
-      };//end struct Get_cell_from_contact
+      };//end class Get_cell_from_contact
 
       //! Iterator over the cells of the complex, i.e the contacts, or Voronoi faces, of the interface.
       typedef boost::transform_iterator<Get_cell_from_contact,
 					typename Cell_complex::Contacts_iterator>     Cells_iterator;
 
       //! Iterator over the boundaries of all cells in a complex, i.e the Voronoi edges bounding the Voronoi faces (or contacts) in the interface.
-      struct Cell_boundaries_iterator : public std::iterator<std::input_iterator_tag,
-							     std::pair<Cell, Cell> >
+      class Cell_boundaries_iterator : public std::iterator<std::input_iterator_tag,
+							    std::pair<Cell, Cell> >
       {
 
 	//Types
@@ -658,7 +658,7 @@ namespace SBL
     
 	//! @}
 
-      };//end struct Cell_boundaries_iterator
+      };//end class Cell_boundaries_iterator
     
       //! @}
       //! \name Static Methods
@@ -699,7 +699,7 @@ namespace SBL
       //! @}
 
 
-    };//end struct Cell_complex_2_traits
+    };//end class Cell_complex_2_traits
 
     template <class ModuleTraits>
     T_Molecular_interfaces_module<ModuleTraits>::

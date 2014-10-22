@@ -75,17 +75,17 @@ namespace SBL
     //List of classes
 
     template <class ParticleTraits, class GT, class Vb>
-    struct T_Particle_vertex_base;
+    class T_Particle_vertex_base;
     template <class Dt, class AlphaExactComparisonTag>
-    struct T_Alpha_complex_base_3;
+    class T_Alpha_complex_base_3;
     template <class Traits, class Vb, class ExactAlphaComparisonTag, class WeightedTag>
-    struct T_Alpha_complex_vertex_base_3;
+    class T_Alpha_complex_vertex_base_3;
     template <class Traits, class Cb, class ExactAlphaComparisonTag, class WeightedTag>
-    struct T_Alpha_complex_cell_base_3;
+    class T_Alpha_complex_cell_base_3;
     template <class ParticleTraits, 
 	      template <class Traits, class Vb, class ExactAlphaComparisonTag, class WeightedTag> class TAlphaComplexVertexBase, 
 	      template <class Traits, class Cb, class ExactAlphaComparisonTag, class WeightedTag> class TAlphaComplexCellBase>
-    struct T_Alpha_complex_of_molecular_model_traits;
+    class T_Alpha_complex_of_molecular_model_traits;
     template <class ParticleTraits, 
 	      template <class Traits, class Vb, class ExactAlphaComparisonTag, class WeightedTag> class TAlphaComplexVertexBase, 
 	      template <class Traits, class Cb, class ExactAlphaComparisonTag, class WeightedTag> class TAlphaComplexCellBase>
@@ -100,19 +100,20 @@ namespace SBL
     /**
        \addPackageInternalComponent{Alpha_complex_of_molecular_model,
      
-       \struct T_Particle_vertex_base
+       \class T_Particle_vertex_base
 
        \brief It requires a rebind structure as mentionned in the CGAL library.
 
        }
     */
     template <class ParticleTraits, class GT, class Vb = CGAL::Triangulation_ds_vertex_base_3<> >
-    struct T_Particle_vertex_base : public Vb, public ParticleTraits::Particle_base
+    class T_Particle_vertex_base : public Vb, public ParticleTraits::Particle_base
     {
     public:
       typedef T_Particle_vertex_base<ParticleTraits, GT, Vb> Self;
       template < class TDS2 >
-      struct Rebind_TDS {
+      class Rebind_TDS {
+      public:
 	typedef typename Vb::template Rebind_TDS<TDS2>::Other  Vb2;
 	typedef T_Particle_vertex_base<ParticleTraits, GT, Vb2>Other;
       };
@@ -146,12 +147,12 @@ namespace SBL
       {
 	return *this < other || other < *this;
       }
-    };//end struct T_Particle_vertex_base
+    };//end class T_Particle_vertex_base
     
     /**
        \addPackageInternalComponent{Alpha_complex_of_molecular_model,
      
-       \struct T_Alpha_complex_base_3
+       \class T_Alpha_complex_base_3
 
        \brief Class allowing to have identical template parameters for Alpha_shape and Fixed_alpha_shape classes.
 
@@ -159,17 +160,18 @@ namespace SBL
        }
     */
     template <class Dt, class AlphaExactComparisonTag>  
-    struct T_Alpha_complex_base_3 : public CGAL::Fixed_alpha_shape_3<Dt>
+    class T_Alpha_complex_base_3 : public CGAL::Fixed_alpha_shape_3<Dt>
     {
+    public:
       typedef CGAL::Fixed_alpha_shape_3<Dt> Base;
       inline T_Alpha_complex_base_3(const typename Dt::FT& alpha = 0.):CGAL::Fixed_alpha_shape_3<Dt>(alpha){}
       inline T_Alpha_complex_base_3(Dt& T, const typename Dt::FT& alpha = 0.):CGAL::Fixed_alpha_shape_3<Dt>(T, alpha){}
-    };//end struct T_Alpha_complex_base_3
+    };//end class T_Alpha_complex_base_3
     
     /**
        \addPackageInternalComponent{Alpha_complex_of_molecular_model,
      
-       \struct T_Alpha_complex_vertex_base_3
+       \class T_Alpha_complex_vertex_base_3
 
        \brief Class allowing to have identical template parameters for Alpha_shape and Fixed_alpha_shape classes.
 
@@ -177,14 +179,14 @@ namespace SBL
        }
     */
     template <class Traits, class Vb, class ExactAlphaComparisonTag, class WeightedTag>
-    struct T_Alpha_complex_vertex_base_3 : public CGAL::Fixed_alpha_shape_vertex_base_3<Traits, Vb>
+    class T_Alpha_complex_vertex_base_3 : public CGAL::Fixed_alpha_shape_vertex_base_3<Traits, Vb>
     {
-    };//end struct T_Alpha_complex_vertex_base_3
+    };//end class T_Alpha_complex_vertex_base_3
     
     /**
        \addPackageInternalComponent{Alpha_complex_of_molecular_model,
      
-       \struct T_Alpha_complex_cell_base_3
+       \class T_Alpha_complex_cell_base_3
 
        \brief Class allowing to have identical template parameters for Alpha_shape and Fixed_alpha_shape classes.
 
@@ -192,14 +194,14 @@ namespace SBL
        }
     */
     template <class Traits, class Cb, class ExactAlphaComparisonTag, class WeightedTag>
-    struct T_Alpha_complex_cell_base_3 : public CGAL::Fixed_alpha_shape_cell_base_3<Traits, Cb>
+    class T_Alpha_complex_cell_base_3 : public CGAL::Fixed_alpha_shape_cell_base_3<Traits, Cb>
     {
-    };//end struct T_Alpha_complex_cell_base_3
+    };//end class T_Alpha_complex_cell_base_3
     
     /**
        \addPackageInternalComponent{Alpha_complex_of_molecular_model,
      
-       \struct T_Alpha_complex_of_molecular_model_traits
+       \class T_Alpha_complex_of_molecular_model_traits
 
        \brief Class defining all the types related to the \f$\alpha\f$-complex of a molecular model.
 
@@ -214,7 +216,7 @@ namespace SBL
     template <class ParticleTraits,
 	      template <class Traits, class Vb, class ExactAlphaComparisonTag, class WeightedTag> class TAlphaComplexVertexBase = T_Alpha_complex_vertex_base_3, 
 	      template <class Traits, class Cb, class ExactAlphaComparisonTag, class WeightedTag> class TAlphaComplexCellBase = T_Alpha_complex_cell_base_3>
-    struct T_Alpha_complex_of_molecular_model_traits
+    class T_Alpha_complex_of_molecular_model_traits
     {
 
       // Public Types
@@ -279,7 +281,7 @@ namespace SBL
       typedef CGAL::Regular_triangulation_3
       <Triangulation_traits, Triangulation_DS>                  Regular_triangulation_3_base;
     
-    };//end struct T_Alpha_complex_of_molecular_model_traits
+    };//end class T_Alpha_complex_of_molecular_model_traits
         
   
     /**
@@ -575,25 +577,27 @@ namespace SBL
     template <class ParticleTraits, 
 	      template <class Traits, class Vb, class ExactAlphaComparisonTag, class WeightedTag> class TAlphaComplexVertexBase, 
 	      template <class Traits, class Cb, class ExactAlphaComparisonTag, class WeightedTag> class TAlphaComplexCellBase>
-    struct T_Triangulation_extension_3<SBL::CSB::T_Triangulation_of_molecular_model
+    class T_Triangulation_extension_3<SBL::CSB::T_Triangulation_of_molecular_model
 				       <ParticleTraits, TAlphaComplexVertexBase, TAlphaComplexCellBase> > : 
       public T_Triangulation_extension_3_base<SBL::CSB::T_Triangulation_of_molecular_model<ParticleTraits, 
 											   TAlphaComplexVertexBase,
 											   TAlphaComplexCellBase> 
 					      >
     {
+    public:
       typedef T_Triangulation_extension_3_base<SBL::CSB::T_Triangulation_of_molecular_model<ParticleTraits, 
 											    TAlphaComplexVertexBase,
 											    TAlphaComplexCellBase> 
 					       >                                                                         Base;
 
-      struct Is_less_vertex
+      class Is_less_vertex
       {
+      public:
 	inline bool operator()(const typename Base::Vertex_handle& u, const typename Base::Vertex_handle& v)const
 	{
 	  return *u < *v;
 	}
-      };//end struct Is_less_vertex
+      };//end class Is_less_vertex
 
       typedef typename Base::template T_Vertex_handle_with_order
       <Is_less_vertex> Vertex_handle_with_order;
@@ -604,7 +608,7 @@ namespace SBL
 	      template <class Traits, class Vb, class ExactAlphaComparisonTag, class WeightedTag> class TAlphaComplexVertexBase, 
 	      template <class Traits, class Cb, class ExactAlphaComparisonTag, class WeightedTag> class TAlphaComplexCellBase,
 	      template <class Dt, class AlphaExactComparisonTag> class TAlphaComplexBase>
-    struct T_Triangulation_extension_3<SBL::CSB::T_Alpha_complex_of_molecular_model
+    class T_Triangulation_extension_3<SBL::CSB::T_Alpha_complex_of_molecular_model
 				      <ParticleTraits, TAlphaComplexVertexBase, TAlphaComplexCellBase, TAlphaComplexBase> > :
       public T_Triangulation_extension_3_base<SBL::CSB::T_Alpha_complex_of_molecular_model<ParticleTraits, 
 											   TAlphaComplexVertexBase,
@@ -612,6 +616,7 @@ namespace SBL
 											   TAlphaComplexBase>  
 					      >
     {
+    public:
       typedef T_Triangulation_extension_3_base<SBL::CSB::T_Alpha_complex_of_molecular_model<ParticleTraits, 
 											    TAlphaComplexVertexBase,
 											    TAlphaComplexCellBase,
@@ -619,13 +624,14 @@ namespace SBL
 					       >                                                                         Base;
 
 
-      struct Is_less_vertex
+      class Is_less_vertex
       {
+      public:
 	inline bool operator()(const typename Base::Vertex_handle& u, const typename Base::Vertex_handle& v)const
 	{
 	  return *u < *v;
 	}
-      };//end struct Is_less_vertex
+      };//end class Is_less_vertex
       
       typedef typename Base::template T_Vertex_handle_with_order
       <Is_less_vertex> Vertex_handle_with_order;

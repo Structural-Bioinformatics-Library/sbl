@@ -380,11 +380,11 @@ namespace SBL
       typedef std::stack<Operation_entry>                        Operation_stack;
 
       //! Iterator type over the descendants of a Union-Find Vertex.
-      struct Descendants_iterator;
+      class Descendants_iterator;
 
       //! Iterator type over the independent set of a Union-Find Vertex.
       template <class Dummy>
-      struct T_Independent_set_iterator;
+      class T_Independent_set_iterator;
 
     public:
 
@@ -558,13 +558,13 @@ namespace SBL
 
       //! \brief  Reset the Union-Find data structure and union all the vertices that are in the same independent set related to a given comparator.
       //! \tparam UnionComparator Binary functor checking that two vertices are in the same independent set
-      template <typename UnionComparator> 
+      template <class UnionComparator> 
       inline void quadratic_union(const UnionComparator& comp = UnionComparator());
     
       //! \brief Reset the union-Find data structure and  union all the vertices that are in the same independent set related to the pairs of vertices in between [begin, end).
       //!
       //! \tparam InputIterator Iterator over a set of pairs of vertices.
-      template <typename InputIterator>
+      template <class InputIterator>
       inline void union_from_edges(InputIterator begin, InputIterator end);
 
       //! @}
@@ -1136,7 +1136,7 @@ namespace SBL
     //! class instantiated with the input iterator tag, and the Vertex
     //! as value type.
     template<class T, class VertexDS, bool InternalVertexTag>    
-    struct T_Union_find_base<T, VertexDS, InternalVertexTag>::Descendants_iterator 
+    class T_Union_find_base<T, VertexDS, InternalVertexTag>::Descendants_iterator 
       : public std::iterator<std::input_iterator_tag, 
 			     Vertex*>
     {
@@ -1179,7 +1179,7 @@ namespace SBL
       {
       }
 
-      //! Construct the iterator by initalizing the father, the engine and the range of children of father.
+      //! Constructs the iterator by initalizing the father, the engine and the range of children of father.
       Descendants_iterator(Vertex* father,
 			   Vertex_list_iterator begin, 
 			   Vertex_list_iterator end, 
@@ -1278,7 +1278,7 @@ namespace SBL
 
       //! @}
 
-    };//end struct Descendants_iterator
+    };//end class Descendants_iterator
 
     //! \internal
     //! \brief Iterator over a set containing a given vertex.
@@ -1287,7 +1287,7 @@ namespace SBL
     //! class instantiated with the input iterator tag, and the Vertex as value type.
     template<class T, class VertexDS, bool InternalVertexTag>    
     template<class Dummy>    
-    struct T_Union_find_base<T, VertexDS, InternalVertexTag>::T_Independent_set_iterator
+    class T_Union_find_base<T, VertexDS, InternalVertexTag>::T_Independent_set_iterator
       : public std::iterator<std::input_iterator_tag, 
 			     Vertex*>
     {
@@ -1331,7 +1331,7 @@ namespace SBL
       {
       }
 
-      //! Construct the iterator by initalizing the leader, the engine and the range of children of the leader.
+      //! Constructs the iterator by initalizing the leader, the engine and the range of children of the leader.
       T_Independent_set_iterator(Vertex* leader, 
 				 Vertex_list_iterator begin, 
 				 Vertex_list_iterator end,
@@ -1423,7 +1423,7 @@ namespace SBL
 
       //! @}
 
-    };//end struct Independent_set_iterator
+    };//end class Independent_set_iterator
 
     template <class T, class VertexDS, bool InternalVertexTag>
     T_Union_find_base<T, VertexDS, InternalVertexTag>::T_Union_find_base(void)
@@ -1691,7 +1691,7 @@ namespace SBL
     }  
 
     template <class T, class VertexDS, bool InternalVertexTag>
-    template <typename UnionComparator> 
+    template <class UnionComparator> 
     void
     T_Union_find_base<T, VertexDS, InternalVertexTag>::quadratic_union(const UnionComparator& comp)
     {
@@ -1703,7 +1703,7 @@ namespace SBL
     }
       
     template <class T, class VertexDS, bool InternalVertexTag>
-    template <typename InputIterator>
+    template <class InputIterator>
     void
     T_Union_find_base<T, VertexDS, InternalVertexTag>::union_from_edges(InputIterator begin,
 									InputIterator end)

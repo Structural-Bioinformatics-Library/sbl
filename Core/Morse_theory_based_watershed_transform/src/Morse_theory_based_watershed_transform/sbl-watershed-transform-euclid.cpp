@@ -24,7 +24,7 @@ namespace boost
 }
 
 
-struct Distance
+class Distance
 {
 public:
   typedef K::FT      FT;

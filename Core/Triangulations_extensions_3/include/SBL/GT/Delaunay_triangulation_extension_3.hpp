@@ -146,13 +146,13 @@ namespace SBL
 
     public:
 
-      struct Get_dual_of_edge;
+      class Get_dual_of_edge;
 
-      struct Get_area_of_dual_of_edge;
+      class Get_area_of_dual_of_edge;
 
-      struct Get_dual_of_facet;
+      class Get_dual_of_facet;
 
-      struct Get_squared_length_of_dual_of_facet;
+      class Get_squared_length_of_dual_of_facet;
 
       //! @}
       //! \name Inheritence
@@ -190,7 +190,7 @@ namespace SBL
     //! cell, its dual is not recorded and the is_infinite input parameter
     //! is set to true.
     template<class DelaunayTriangulation3>
-    struct 
+    class 
     T_Delaunay_triangulation_extension_3<DelaunayTriangulation3>::
     Get_dual_of_edge
     {
@@ -271,7 +271,7 @@ namespace SBL
     
       //! @}
     
-    };//end struct Get_dual_of_edge
+    };//end class Get_dual_of_edge
 
     //! \brief Given the dual of an edge, compute its area.
     //! \details It uses the Get_dual_of_edge fucntor for storing the
@@ -279,7 +279,7 @@ namespace SBL
     //! of the polygon. If the polygon is infinite, the infinite value
     //! (or a maximal value if no infinite value exists) is returned.
     template<class DelaunayTriangulation3>
-    struct 
+    class 
     T_Delaunay_triangulation_extension_3<DelaunayTriangulation3>::
     Get_area_of_dual_of_edge
     {
@@ -363,14 +363,14 @@ namespace SBL
 
       //! @}
 
-    };//end struct Get_area_of_dual_of_edge
+    };//end class Get_area_of_dual_of_edge
 
 
 
     //! \brief Given a facet, return its dual as a segment.
     //! \details It requires that the dual segment is finite.
     template<class DelaunayTriangulation3>
-    struct 
+    class 
     T_Delaunay_triangulation_extension_3<DelaunayTriangulation3>::
     Get_dual_of_facet
     {
@@ -438,13 +438,13 @@ namespace SBL
 
       //! @}
 
-    };//end struct Get_dual_of_facet
+    };//end class Get_dual_of_facet
 
     //! \brief Given a facet, return the squared length of its dual segment.
     //! \details It uses the Get_dual_of_facet functor for storing the
     //! dual as a segment, and then computes its length.
     template<class DelaunayTriangulation3>
-    struct 
+    class 
     T_Delaunay_triangulation_extension_3<DelaunayTriangulation3>::
     Get_squared_length_of_dual_of_facet
     {
@@ -529,7 +529,7 @@ namespace SBL
 
       //! @}
 
-    };//end struct Get_squared_length_of_dual_of_facet
+    };//end class Get_squared_length_of_dual_of_facet
 
   }//end namespace GT
 

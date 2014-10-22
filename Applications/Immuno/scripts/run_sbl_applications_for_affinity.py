@@ -29,8 +29,8 @@ home = os.environ["HOME"] + "/"
 
 
 # PDB_stucture_MAP_reordered_modif.out
-if len(sys.argv) < 2:
-    sys.exit("Usage: %s id_chains.tsv" % sys.argv[0])
+if len(sys.argv) < 3:
+    sys.exit("Usage: %s id_chains.tsv solvation_parameters_file_path.txt" % sys.argv[0])
 
 pdb_dir = home + "projects/proj-research/simon-papers/trunk/scripts/IMGT/affinity_flexibility/affinity/structures/"
 sbl_execs = ("sbl-vorpack-ABW.exe",
@@ -39,9 +39,22 @@ sbl_execs = ("sbl-vorpack-ABW.exe",
 align_exec = "align_PDB_sequences.exe"
 needle_path = sbl_dir + "Applications/Immuno/src/protein_sequence_alignment/EMBOSS-6.6.0/emboss/needle"
 id_matrix_path = sbl_dir + "Applications/Immuno/src/protein_sequence_alignment/id_matrix.txt"
-options = ("-P _PARTS1_ -P _PARTS2_ --hetatoms --no-boundary-shell -v -w -l", 
-           "--load-chains _PARTS1__PARTS2_ --hetatoms -v -w -l")#,
-           #"-P _PARTS1_ -P _PARTS2_ --extra-interfaces --hetatoms -v -w -l")
+options = ("-P _PARTS1_ -P _PARTS2_ --hetatoms --no-boundary-shell -v -l", 
+           "--load-chains _PARTS1__PARTS2_ --hetatoms -v -l --solvation-parameters %s" % sys.argv[2] #,
+           # "--load-chains _PARTS1__PARTS2_ --hetatoms -v -w -l" #,
+           # "-P _PARTS1_ -P _PARTS2_ --extra-interfaces --hetatoms -v -w -l"
+           )
+
+for exe in sbl_execs:
+    exe_path = exec_dir + exe
+    if not os.path.isfile(exe_path):
+        exit("Could not find executable %s" % exe_path)
+
+exe_path =  exec_dir + align_exec
+if not os.path.isfile(exe_path):
+    exit("Could not find executable %s" % exe_path)
+
+
 
 def run_align(pdb_id1, pdb_id2, chain1, chain2, outdir, fname):
     pdb_path_b = pdb_dir + pdb_id1 + ".pdb"

@@ -27,7 +27,7 @@ typedef SBL::Models::T_Particle_annotator_collector
 <Name_annotator, Radius_annotator>          Annotations_loader_base;
 
 typedef SBL::Models::T_Particle_annotator_collector
-<Solvation_parameter_annotator, Annotations_loader_base>          Annotations_loader;
+<Annotations_loader_base, Solvation_parameter_annotator>          Annotations_loader;
 
 // first template parameter: a patch consists in all atoms (not only at interface)
 typedef T_Space_filling_model_shelling_diagram_surface_encoding_traits_extra_stats<false,

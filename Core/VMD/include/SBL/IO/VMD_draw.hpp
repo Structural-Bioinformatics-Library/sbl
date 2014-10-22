@@ -35,8 +35,11 @@ namespace SBL
     //! If it fails to compile here, this probably means that you did not
     //! implement correctly the VMD_draw method or class.
     template <class Drawer, class DrawableObject>
-    struct VMD_draw
+    class VMD_draw
     {
+
+    public:
+
       inline VMD_draw(Drawer& drawer, DrawableObject object)
       {
 	DrawableObject::VMD_draw(drawer, object);

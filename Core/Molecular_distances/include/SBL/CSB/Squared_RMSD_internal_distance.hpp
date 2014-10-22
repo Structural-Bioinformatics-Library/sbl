@@ -35,14 +35,11 @@ namespace SBL
 
     //List of classes 
     template <class Conformation, class InternalDistance, class GetParticle, class MolecularAlignment>
-    struct T_Squared_RMSD_internal_distance;
+    class T_Squared_RMSD_internal_distance;
 
     /**
-       \addPackageComponent{Molecular_distances,
-
-       \struct T_Squared_RMSD_internal_distance
-
-       \brief  Model of Distance for defining distance between two conformations
+       \addPackageComponent{Molecular_distances, T_Squared_RMSD_internal_distance,
+       Model of Distance for defining distance between two conformations,
 
        NT: should be (double\, float\, or even complex)
 
@@ -52,7 +49,7 @@ namespace SBL
     template <class Conformation, class InternalDistance, 
 	      class GetParticle = T_Get_particle_default<Conformation, typename InternalDistance::Point>, 
 	      class MolecularAlignment = Molecular_alignment_default>
-    struct T_Squared_RMSD_internal_distance
+    class T_Squared_RMSD_internal_distance
     {
 
     public:
@@ -100,7 +97,7 @@ namespace SBL
 
       inline FT operator()(const Conformation& p, const Conformation& q)const;
   
-    };//end struct T_Squared_RMSD_internal_distance
+    };//end class T_Squared_RMSD_internal_distance
 
     //Implementation
   

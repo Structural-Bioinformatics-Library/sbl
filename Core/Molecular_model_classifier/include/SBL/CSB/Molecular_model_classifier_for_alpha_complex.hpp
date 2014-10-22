@@ -42,28 +42,23 @@ namespace SBL
 
     //List of classes
     template <class AlphaComplexOfMolecularModel>
-    struct T_Molecular_model_classifier_for_alpha_complex;
+    class T_Molecular_model_classifier_for_alpha_complex;
     
     /**
-       \addPackageComponent{Molecular_model_classifier,
-     
-       \struct T_Molecular_model_classifier_for_alpha_complex
-
-       \brief Functor returning true or false if a tupel of particles is represented in the alpha-complex of an input molecular model.
+       \addPackageComponent{Molecular_model_classifier, T_Molecular_model_classifier_for_alpha_complex,
+       Functor returning true or false if a tupel of particles is represented in the alpha-complex of an input molecular model.,
 
        \tparam AlphaComplexOfMolecularModel Model of an alpha-complex of a molecular model.
        }
     */
     template <class AlphaComplexOfMolecularModel>  
-    struct T_Molecular_model_classifier_for_alpha_complex
+    class T_Molecular_model_classifier_for_alpha_complex
     {
 
     public:
 
       typedef T_Molecular_model_classifier_for_alpha_complex
       <AlphaComplexOfMolecularModel>                           Self;
-
-    public:
 
       typedef AlphaComplexOfMolecularModel                     Molecular_model;
 
@@ -73,7 +68,7 @@ namespace SBL
       Particle                                                 Particle;
 
       typedef typename AlphaComplexOfMolecularModel::
-      Particle_handle                                                 Particle_handle;
+      Particle_handle                                          Particle_handle;
 
       typedef typename AlphaComplexOfMolecularModel::
       FT                                                       FT;
@@ -164,7 +159,7 @@ namespace SBL
 
       //! @}
 
-    };//end struct T_Molecular_model_classifier_for_alpha_complex
+    };//end class T_Molecular_model_classifier_for_alpha_complex
 
     //Implementation
 

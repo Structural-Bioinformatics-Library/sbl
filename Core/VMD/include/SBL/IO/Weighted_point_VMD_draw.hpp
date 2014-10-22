@@ -35,8 +35,11 @@ namespace SBL
 
     //! Draws in VMD format a 3D sphere represented by the input 3D weighted point.
     template <class Drawer, class Point, class Weight>
-    struct VMD_draw<Drawer, CGAL::Weighted_point<Point, Weight> >
+    class VMD_draw<Drawer, CGAL::Weighted_point<Point, Weight> >
     {
+
+    public:
+
       inline VMD_draw(Drawer& drawer, const CGAL::Weighted_point<Point, Weight>& p)
       {
 	double x = CGAL::to_double(p.point().x());
@@ -57,8 +60,11 @@ namespace SBL
 
     //! Draws in VMD format a 3D segment represented by the two input 3D weighted points.
     template <class Drawer, class Point, class Weight>
-    struct VMD_draw<Drawer, std::pair<CGAL::Weighted_point<Point, Weight>, CGAL::Weighted_point<Point, Weight> > >
+    class VMD_draw<Drawer, std::pair<CGAL::Weighted_point<Point, Weight>, CGAL::Weighted_point<Point, Weight> > >
     {
+      
+    public:
+
       inline VMD_draw(Drawer& drawer, const std::pair<CGAL::Weighted_point<Point, Weight>, CGAL::Weighted_point<Point, Weight> >& p)
       {
 	VMD_draw<Drawer, std::pair<Point, Point> >(drawer, std::make_pair(p.first.point(), p.second.point()));
@@ -67,8 +73,11 @@ namespace SBL
 
     //! Draws in VMD format a 3D triangle represented by the three input 3D weighted points.
     template <class Drawer, class Point, class Weight>
-    struct VMD_draw<Drawer, CGAL::Triple<CGAL::Weighted_point<Point, Weight>, CGAL::Weighted_point<Point, Weight>, CGAL::Weighted_point<Point, Weight> > >
+    class VMD_draw<Drawer, CGAL::Triple<CGAL::Weighted_point<Point, Weight>, CGAL::Weighted_point<Point, Weight>, CGAL::Weighted_point<Point, Weight> > >
     {
+
+    public:
+
       inline VMD_draw(Drawer& drawer, const CGAL::Triple<CGAL::Weighted_point<Point, Weight>, CGAL::Weighted_point<Point, Weight>, CGAL::Weighted_point<Point, Weight> >& p)
       {
 	VMD_draw<Drawer, CGAL::Triple<Point, Point, Point> >(drawer, CGAL::make_triple(p.first.point(), p.second.point(), p.third.point()));

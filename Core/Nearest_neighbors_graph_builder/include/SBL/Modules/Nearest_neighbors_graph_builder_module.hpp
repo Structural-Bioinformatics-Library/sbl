@@ -109,7 +109,7 @@ namespace SBL
 
       typedef typename std::vector<Point>                       Points_vector;
 
-      struct Distance;
+      class Distance;
 
       typedef typename ModuleTraits::template Nearest_neighbors_query<Distance> Nearest_neighbors_query;
 
@@ -215,7 +215,7 @@ namespace SBL
     //Implementation
 
     template <class ModuleTraits>
-    struct T_Nearest_neighbors_graph_builder_module<ModuleTraits>::
+    class T_Nearest_neighbors_graph_builder_module<ModuleTraits>::
       Distance : public Nearest_neighbors_distance
     {
 
