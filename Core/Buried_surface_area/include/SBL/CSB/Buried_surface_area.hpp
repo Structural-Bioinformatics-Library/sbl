@@ -77,12 +77,15 @@ namespace SBL
     
       typedef T_Buried_surface_area_with_labels<ParticleWithSystemLabelTraits, FT> Self;
 
+      //! \copydoc SBL::CSB::T_Molecular_structure_traits
       typedef T_Molecular_structure_traits<ParticleWithSystemLabelTraits>          Molecular_structure_traits;
 
+      //! \copydoc SBL::CSB::T_Molecular_structure_traits::Partner_labels_traits
       typedef typename Molecular_structure_traits::Partner_labels_traits           Partner_labels_traits;
    
       typedef typename Partner_labels_traits::Label                                Partner_label;
 
+      //! \copydoc SBL::CSB::T_Molecular_structure_traits::Molecular_structure
       typedef typename Molecular_structure_traits::Molecular_structure             Alpha_complex;
 
     private:
@@ -182,6 +185,7 @@ namespace SBL
     
       typedef T_Buried_surface_area_without_label<ParticleTraits, FT>          Self;
 
+      //! \copydoc SBL::CSB::T_Alpha_complex_of_molecular_model
       typedef T_Alpha_complex_of_molecular_model<ParticleTraits>               Alpha_complex;
 
     private:
