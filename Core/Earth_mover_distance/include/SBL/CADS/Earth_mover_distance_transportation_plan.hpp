@@ -12,19 +12,19 @@
 template<class Flow_cost_NT>
 class T_EMD_CC_stat_triple{
   Flow_cost_NT total_cost;
-  double total_flow;
-  unsigned num_of_edges;
+  double percentage_flow;
+  unsigned num_edges;
 
 public:
   T_EMD_CC_stat_triple(Flow_cost_NT m, double p, unsigned n):
-    total_cost(m), total_flow(p), num_of_edges(n) {}
+    total_cost(m), percentage_flow(p), num_edges(n) {}
 
   template<class Archive>
   void serialize(Archive & ar, const unsigned int version)
     {
       ar & boost::serialization::make_nvp("total_cost", total_cost);
-      ar & boost::serialization::make_nvp("total_flow", total_flow);
-      ar & boost::serialization::make_nvp("number_of_edges", num_of_edges);
+      ar & boost::serialization::make_nvp("percentage_flow", percentage_flow);
+      ar & boost::serialization::make_nvp("num_edges", num_edges);
     }
 
 };

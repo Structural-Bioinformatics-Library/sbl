@@ -62,7 +62,6 @@ namespace std
   {
     switch(algo)
       {
-      case AT_none : out << "none"; break;
       case AT_regular : out << "reg"; break;
       case AT_star : out << "star"; break;
       }
@@ -72,19 +71,18 @@ namespace std
   {
     std::string s;
     in >> s;
-    if(s.compare("one") == 0)
-      edge_sel = ESS_one;
-    else if(s.compare("two") == 0)
-      edge_sel = ESS_two;
+    if(s.compare("min-cost") == 0)
+      edge_sel = ESS_min_cost;
+    else if(s.compare("first-found") == 0)
+      edge_sel = ESS_first_found;
     return in;
   }
   inline std::ostream& operator<<(std::ostream& out, const Edge_selection_strategy& edge_sel)
   {
     switch(edge_sel)
       {
-      case ESS_none : out << "none"; break;
-      case ESS_one : out << "one"; break;
-      case ESS_two : out << "two"; break;
+      case ESS_min_cost : out << "min-cost"; break;
+      case ESS_first_found : out << "first-found"; break;
       }
     return out;
   }
@@ -92,19 +90,18 @@ namespace std
   {
     std::string s;
     in >> s;
-    if(s.compare("one") == 0)
-      rec_mode = RM_one;
-    else if(s.compare("two") == 0)
-      rec_mode = RM_two;
+    if(s.compare("coarse") == 0)
+      rec_mode = RM_coarse;
+    else if(s.compare("refined") == 0)
+      rec_mode = RM_refined;
     return in;
   }
   inline std::ostream& operator<<(std::ostream& out, const Recursion_mode& rec_mode)
   {
     switch(rec_mode)
       {
-      case RM_none : out << "none"; break;
-      case RM_one : out << "one"; break;
-      case RM_two : out << "two"; break;
+      case RM_coarse : out << "coarse"; break;
+      case RM_refined : out << "refined"; break;
       }
     return out;
   }
@@ -303,16 +300,16 @@ namespace SBL
 	m_info_target(NULL),
 	m_is_constrain(false),
 	m_algo_type(AT_regular),
-	m_edge_selection(ESS_one),
-	m_recursion_mode(RM_one),
+	m_edge_selection(ESS_min_cost),
+	m_recursion_mode(RM_refined),
 	m_symmetric_mode(false)
     {
       Base::get_options()->add_options()
 	("with-connectivity-constraints", boost::program_options::value<bool>(&this->m_is_constrain)->default_value(false)->implicit_value(true),"Run EMD-CC instead of EMD.")
-	//	("algorithm", boost::program_options::value<Algorithm_type>(&this->m_algo_type)->default_value(AT_regular), "Algorithm when constrained: reg for regular or star for star.")
-	//	("edge-selection", boost::program_options::value<Edge_selection_strategy>(&this->m_edge_selection)->default_value(ESS_one), "Edge selection when constrained: one or two.")
-	//	("recursion-mode", boost::program_options::value<Recursion_mode>(&this->m_recursion_mode)->default_value(RM_two), "When constrained, one or two -- default is two")
-	("symmetric-mode", boost::program_options::value<bool>(&this->m_symmetric_mode)->default_value(false)->implicit_value(true), "Compute EMD-CC both ways (EMD is symmetric).");
+	("algorithm", boost::program_options::value<Algorithm_type>(&this->m_algo_type)->default_value(AT_regular), "Algorithm when constrained: reg for regular or star for star.")
+	("edge-selection", boost::program_options::value<Edge_selection_strategy>(&this->m_edge_selection)->default_value(ESS_min_cost), "With connectivity constraints, edge selection: min-cost or first-found -- default is min-cost.")
+	("recursion-mode", boost::program_options::value<Recursion_mode>(&this->m_recursion_mode)->default_value(RM_refined), "With connectivity constraints, recursion mode: refined or coarse -- default is refined")
+	("symmetric-mode", boost::program_options::value<bool>(&this->m_symmetric_mode)->default_value(false)->implicit_value(true), "With connectivity constraints,  compute EMD-CC both ways (N.B: EMD is symmetric).");
     }
 
     template <class ModuleInput, class ModuleTraits>
