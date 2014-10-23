@@ -381,6 +381,8 @@ namespace SBL
     get_output_prefix(void)const
     {
       std::string prefix = "";
+
+      //xfc
       if(this->m_with_cc_constraints)
 	prefix += "_with_cc_constraints_";
       if(this->m_algo_type == 2)
