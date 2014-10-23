@@ -8,7 +8,7 @@
 #include <SBL/Modules/Earth_mover_distance_module.hpp>
 #include <boost/archive/xml_iarchive.hpp>
 
-struct Energy_landscape_comparison_traits
+struct EMD_traits
 {
   typedef CGAL::Cartesian_d<double>                                        Kernel_dD; 
   typedef CGAL::Cartesian_d<double>::Point_d                               Point_dD;
@@ -30,22 +30,22 @@ struct Energy_landscape_comparison_traits
 
   typedef T_EMD_vertex_info<Transition_graph_traits>                       EMD_vertex_info_accessor;
 
-};//end Energy_landscape_comparison_traits
+};//end EMD_traits
 
 namespace boost{
   namespace serialization{
     template <class Archive> 
-    void serialize(Archive& ar, Energy_landscape_comparison_traits::Point_dD& p, boost::serialization::version_type flags){
+    void serialize(Archive& ar, EMD_traits::Point_dD& p, boost::serialization::version_type flags){
 
       std::list<double> coords(p.cartesian_begin(), p.cartesian_end());
       ar & boost::serialization::make_nvp("coords", coords);
-      p = Energy_landscape_comparison_traits::Point_dD(coords.size(), coords.begin(), coords.end());
+      p = EMD_traits::Point_dD(coords.size(), coords.begin(), coords.end());
     }
   }
 }
 typedef SBL::Models::T_Transition_graph_loader
 <boost::archive::xml_iarchive,
- Energy_landscape_comparison_traits::Transition_graph_traits>  Transition_graph_loader;
+ EMD_traits::Transition_graph_traits>  Transition_graph_loader;
 
 class EMD_input : public SBL::Modules::Module_input
 {
@@ -58,12 +58,12 @@ public:
   {
   }
 
-  inline Energy_landscape_comparison_traits::EMD_graph&
+  inline EMD_traits::EMD_graph&
   get_source_graph(void)
   {
     return this->m_loader->get_data(0);
   }
-  inline Energy_landscape_comparison_traits::EMD_graph&
+  inline EMD_traits::EMD_graph&
   get_target_graph(void)
   {
     return this->m_loader->get_data(1);
@@ -71,7 +71,7 @@ public:
 }; 
 
 typedef SBL::Modules::T_Earth_mover_distance_module
-<EMD_input, Energy_landscape_comparison_traits>        EMD_module;
+<EMD_input, EMD_traits>        EMD_module;
 
 
 
@@ -95,10 +95,10 @@ public:
   EMD_module                       emd_module;
 
   My_manager() :
-    Base("sbl-energy-landscape-comparison"), 
+    Base("sbl-emd"), 
     transition_graph_loader("Transition Graph Loader", "Load the compressed transition graph from a XML archive.", "transition-graph")
   {
-    Base::add_helper("Compare two energy landscapes through their transition graphs using a Earth Mover Distance algorithm.\nThe input consists of two compressed transition graphs.");
+    Base::add_helper("Eart Mover Distance algorithm over two transition graphs.\nThe input consists of two compressed transition graphs.");
 
     Base::register_loader(transition_graph_loader);
 

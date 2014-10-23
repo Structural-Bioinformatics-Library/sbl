@@ -62,9 +62,9 @@ void dump_graph_archive(Graph_type& g, std::string ofname)
 //i===============================================================================
 //todo: remove these: should be initiazed from the constructor
 
-enum Algorithm_type {AT_none, AT_regular, AT_star};
-enum Edge_selection_strategy {ESS_none, ESS_one, ESS_two};
-enum Recursion_mode {RM_none, RM_one, RM_two};
+enum Algorithm_type { AT_regular, AT_star};
+enum Edge_selection_strategy {ESS_min_cost, ESS_first_found};
+enum Recursion_mode {RM_coarse, RM_refined};
 
   // Local types
   // This type defines the machinery to access the mass / static_mass / index of all vertices of input graphs
@@ -125,8 +125,9 @@ protected:
   int indiceSource; // record at each step the index of the candidate source
   int indiceDemande; // record at each step the index of the candidate demand
   int numberActiveEdges;
-  std::map<double,double> Total_cost_to_percentage_map; // 1: cost; % of associated flow
-  std::map<double,int> Total_cost_to_num_of_edges_map; // 1: cost; number of associated edges
+  std::map<double,double> Max_cost_to_percentage_map; // 1: max cost; % of associated flow
+  std::map<double,double> Total_cost_to_percentage_map; // 1: total cost; % of associated flow
+  std::map<double,int> Total_cost_to_num_of_edges_map; // 1: total cost; number of associated edges
 
   double sum_values_on_vertices(Graph& g, EMDVertexInfoAccessor& accessor); // internal function
   
@@ -143,15 +144,15 @@ public:
 #warning ("TD. new graph created but not deleted, waiting a cleaner solution")
   T_Earth_mover_distance_with_connectivity_constraints()
     : g_source(* new Graph()), g_demand(* new Graph()) {
-    algorithm_type = AT_none;
-    edge_selection_strategy = ESS_none;
-    recursion_mode = RM_one;
+    algorithm_type = AT_regular;
+    edge_selection_strategy = ESS_min_cost;
+    recursion_mode = RM_refined;
   }
   T_Earth_mover_distance_with_connectivity_constraints(Graph& source, Graph& demand)
     : g_source(source), g_demand(demand) {
-    algorithm_type = AT_none;
-    edge_selection_strategy = ESS_none;
-    recursion_mode = RM_one;
+    algorithm_type = AT_regular;
+    edge_selection_strategy = ESS_min_cost;
+    recursion_mode = RM_refined;
   }
   
   Graph& get_graph_source() {return g_source;}
@@ -159,8 +160,8 @@ public:
   Transportation_plan& get_transportation_plan() {return tplan;}
   
   // next edge which will receive flow
-  void greedy_edge_selection_option1();
-  void greedy_edge_selection_option2();
+  void greedy_edge_selection_min_cost();
+  void greedy_edge_selection_first_found();
   void updateBoolean_for_candidate_edges();
   void updateBooleanStar_for_candidate_edges();
   //void init_static_masses();
@@ -209,7 +210,7 @@ public:
 // next edge which will receive flow
 template<class Graph, class DistanceBetweenVertices, class EMDVertexInfoAccessor>
 void T_Earth_mover_distance_with_connectivity_constraints<Graph,DistanceBetweenVertices, EMDVertexInfoAccessor>::
-greedy_edge_selection_option1()
+greedy_edge_selection_min_cost()
 {
   int auMoinsUnCandidat = 0;
   indiceSource = -1;
@@ -252,7 +253,7 @@ greedy_edge_selection_option1()
 // next edge which will receive flow
 template<class Graph, class DistanceBetweenVertices, class EMDVertexInfoAccessor>
 void T_Earth_mover_distance_with_connectivity_constraints<Graph,DistanceBetweenVertices, EMDVertexInfoAccessor>::
-greedy_edge_selection_option2()
+greedy_edge_selection_first_found()
 {
   int auMoinsUnCandidat = 0;
   indiceSource = -1;
@@ -448,7 +449,7 @@ run_greedy_main(Algorithm_type algo_type, Edge_selection_strategy est, Recursion
   // Summarize of results
   if(verbose)
     out << boost::format("\n+++Running algo %s with edge selection %s\n\n")
-      % ((algo_type==AT_regular)?"regular":"star") % ((est==ESS_one)?"one":"two");
+      % ((algo_type==AT_regular)?"regular":"star") % ((est==ESS_min_cost)?"one":"two");
 
   timer.start();
   //this->init_static_masses(); //useless since the weight of the inisital vertices do not change
@@ -457,6 +458,7 @@ run_greedy_main(Algorithm_type algo_type, Edge_selection_strategy est, Recursion
   this->initialize_internal_machinery();
 
   // Clear the maps
+  Max_cost_to_percentage_map.clear();
   Total_cost_to_percentage_map.clear();
   Total_cost_to_num_of_edges_map.clear();
   
@@ -485,7 +487,7 @@ run_greedy_main(Algorithm_type algo_type, Edge_selection_strategy est, Recursion
     int num_edges = it_edges->second;
     if(value_flows > flotMaxAvant) {
       if(verbose)
-	out << boost::format("(Max Cost = %.1f ; Percentage of Flow = %.2f ; Number of Edges = %d)\n") % 
+	out << boost::format("(Total cost = %.2f ; Percentage of flow = %.2f ; Number of edges = %d)\n") % 
 	key % value_flows % num_edges;
       flotMaxAvant = value_flows;
       
@@ -512,8 +514,8 @@ _run_greedy(Flow_cost_NT cout_inf, Flow_cost_NT cout_sup)
     while(sommeDemandes > 0.0 && coutTotal <= coutMax) {
       // version of the edge selection algorithm
       //NB: sets indiceSource/sommetSource, and indiceDemande/sommetDemande
-      if(edge_selection_strategy == ESS_one) greedy_edge_selection_option1();
-      else                                   greedy_edge_selection_option2();
+      if(edge_selection_strategy == ESS_min_cost) greedy_edge_selection_min_cost();
+      else                                   greedy_edge_selection_first_found();
       
       //double valeurFlotIndiceSource = g_source[sommetSource].get_mass();
       //double valeurFlotIndiceDemande = g_demand[sommetDemande].get_mass();
@@ -546,15 +548,18 @@ _run_greedy(Flow_cost_NT cout_inf, Flow_cost_NT cout_sup)
       else  sommeDemandes = 0.0;
 
     }//while sommeDemandes>0 and coutTotal<=coutMax
-    Total_cost_to_percentage_map[coutMax] = (100.0 * ((flotTotal + 0.0) / (sommeDemandesFinalTheorique + 0.0)));
-    Total_cost_to_num_of_edges_map[coutMax] = numberActiveEdges;
+    Max_cost_to_percentage_map[coutMax] = (100.0 * ((flotTotal + 0.0) / (sommeDemandesFinalTheorique + 0.0)));
+    Total_cost_to_percentage_map[coutTotal] = (100.0 * ((flotTotal + 0.0) / (sommeDemandesFinalTheorique + 0.0)));
+    Total_cost_to_num_of_edges_map[coutTotal] = numberActiveEdges;
     
     // recursive calls
-    if(Total_cost_to_percentage_map[coutMax] != Total_cost_to_percentage_map[cout_inf]) {
+    if(Max_cost_to_percentage_map[coutMax] >
+       Max_cost_to_percentage_map[cout_inf]) {
       _run_greedy(cout_inf,coutMax);
     }
-    if(Total_cost_to_percentage_map[coutMax] != Total_cost_to_percentage_map[cout_sup]) {
-      if (recursion_mode == RM_two)
+    if(Max_cost_to_percentage_map[coutMax] <
+       Max_cost_to_percentage_map[cout_sup]) {
+      if (recursion_mode == RM_refined)
 	_run_greedy(coutMax, cout_sup);
     }
   }
