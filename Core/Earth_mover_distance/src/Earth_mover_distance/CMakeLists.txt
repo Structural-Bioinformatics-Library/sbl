@@ -18,7 +18,6 @@ if ( SBL_FOUND )
   set(SBL_COMMON_LIBS ${SBL_COMMON_LIBS} Base boost_program_options boost_regex boost_serialization boost_timer boost_filesystem)
 
   create_sbl_program(sbl-transition-graph-from-voronoi-diagram)  
-  create_sbl_program(sbl-emd-cc)
   create_sbl_program(sbl-emd)
   
 else()
