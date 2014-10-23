@@ -46,7 +46,7 @@ modules, an application workflow consists of interconnected modules.
 
 
 
-\subsection  home-introduction-end-user The SBL for end-users
+\section  home-introduction-end-user The SBL for end-users
 \comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 
@@ -75,7 +75,7 @@ flexibility.</li>
 </ul>
 
 
-\subsection  home-introduction-developers The SBL for developers
+\section  home-introduction-developers The SBL for developers
 \comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 
@@ -112,7 +112,7 @@ modules allow the development of applications without the burden of
 instantiating low level classes. In fact, once modules are available,
 designing an application merely consists of connecting modules.
 
-\subsection  home-introduction-interoperability Interoperability
+\section  home-introduction-interoperability Interoperability
 \comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 
@@ -140,7 +140,7 @@ Dynamics</a> and <a href="http://www.pymol.org">Pymol</a>.</li>
 </ul>
 
 
-\subsection  home-introduction-releases Releases, distribution, and licence
+\section  home-introduction-releases Releases, distribution, and licence
 \comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 
@@ -171,471 +171,31 @@ via a git repository updated at each patch. Bugzilla will be used to
 handle user's feedback and bug tracking.  
 
 
-\subsection  home-introduction-others Other Resources
+\section  home-introduction-others Other Resources
 \comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-Three important resources are the following ones:
+Six important resources are the following ones:
+
+\li The \ref sbl-installation-guide presents first a quick way to
+install the \SBL library, then discuss all the tips on the
+installation.
+
+\li The \ref sbl-end-user-tutorial explains how to use the
+ applications of the \SBL library and their documentation through
+ examples.
+
+\li The \ref sbl-devel-with-sbl-tutorial is a guide-line on the
+ development of applications using the \SBL library, from the use of
+ the \ref sbl-workflow to the compilation of an application using
+ cmake.
+
+\li The \ref sbl-devel-for-sbl-tutorial is a guide-line on how to
+ develop a package in \SBL, discussing from the architecture of the
+ library to the conventions used for developing the C++ classes and
+ its documentation.
 
 \li The \ref sbl-terminology "Terminology and Concepts page" presents basic concepts and terms used throughout the library;
 
-\li The
- \ref sbl-design "SBL-design" page discusses the design policy underlying the library;
-
-\li The \ref citelist "Bibliography" page gathers the references mentioned in all packages.
-
-
-\todo Tutorial ??? a pedagogic page presenting the library from the
-installation to the implementation of low level classes and their
-documentation. In a sense, it could replace the design ???
-
-
-\section home-install Quick Install
-\comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
-
-\subsection  home-install-third-party-libraries Third Party Libraries
-\comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
-
-A number of libraries are shipped with the SBL.
-
-\subsubsection sec-prerequisites-ESBTL ESBTL
-
-The <a HREF="http://esbtl.sourceforge.net"> Easy Structural Biology
-Template Library</a> is used to parse PDB files and represent
-molecular complexes. See also \cite lcb-estbl-10.
-
-\subsection home-install-prerequisites General Prerequisites
-\comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
-
-A number of generic packages rely on external dependencies, which have
-to be installed to use these packages. For a specific package, the
-dependencies are listed at the end of the implementation section of
-the User Manual. For the sake of a synthetic view, all such
-dependencices are summarized thereafter.
-
-\subsubsection home-install-prerequisites-Boost Boost
-
-The reference C++ Boost provides various tools used throughout the
-library --- see <a href="http://www.boost.org">Boost home page</a> for
-more details. 
-
-While the generic components of Boost are
-directly integrated in \SBLC, the following not generic packages of Boost are
-used in the applications:
-
-\li Boost Serialization: it provides tools for serializing the data
-structures, i.e to store them in an archive such that it is possible
-to reconstruct them from this archive. In \SBLA, an archive is a XML
-file, allowing to use PALSE for analyzing the output data of an
-application.
-
-\li Boost Program Options: it provides tools for generating the
-command line options of an application, and for parsing
-them.
-
-\li Boost Regex: it provides tools for manipulating regular
-expressions.
-
-\li Boost FileSystem: it provides tools for manipulating files, directories and paths.
-
-\li Boost Thread: it provides classes and functions for managing multiple threads.
-
-\li Boost System: it provides simple and light-weight tools for managing errors.
-
-If <a href="http://www.boost.org">Boost</a> is installed in a
-non-standard location, the BOOST_ROOT environment variable needs to
-point to the root directory of <a
-href="http://www.boost.org">Boost</a>.
-
-\subsubsection home-install-prerequisites-CGAL CGAL
-
-<a href="http://www.cgal.org"> Computational Geometry Algorithms
-Library (CGAL) </a> provides various central geometric constructions.
-In particular, it is used in large number of packages in \SBLC. If <a
-href="http://www.cgal.org">CGAL</a> is installed in a non standard
-location, the CGAL_DIR environment variable must point to the root
-directory of <a href="http://www.cgal.org">CGAL</a>.
-
-\subsubsection home-install-prerequisites-MPFI GMP, MPFR and MPFI
-
-These libraries provide classes and algorithms for arithmetic purposes:
-
-\li  <a href="http://gmplib.org>GMP</a> is a library for arbitrary precision arithmetic,
-
-\li <a href="http://www.mpfr.org/>MPFR</a> is a library for
-multiple-precision floating-point computations with correct rounding,
-
-\li <a
-href="http://perso.ens-lyon.fr/nathalie.revol/software.html">MPFI</a>
-is a l,ibrary for multi-precision interval arithmetic.
-
-For each library, if one of them is installed in a non-standard
-location, the <LIBRARY_NAME>_DIR environment variable needs to point
-to the root directory of the corresponding library.
-
-While <a href="http://gmplib.org>GMP</a> and <a
-href="http://www.mpfr.org/>MPFR</a> are mandatory for using <a
-href="http://www.cgal.org">CGAL</a>, <a
-href="http://perso.ens-lyon.fr/nathalie.revol/software.html">MPFI</a>
-is used only for volume computations in \SBL. However, it is
-recommended to install it since except \sfmsdcomparison, all
-applications in \ref sbl-applications-sfm requires <a
-href="http://perso.ens-lyon.fr/nathalie.revol/software.html">MPFI</a>.
-
-\subsubsection home-install-prerequisites-EIGEN EIGEN (optional)
-
-The <a href="http://eigen.tuxfamily.org/index.php?title=Main_Page">
-EIGEN library </a> is used for matrices' eigen values computation. It
-is used in particular to compute the rigid registration of two sets of
-3D points, as for example in the calculation ofthe least-RMSD betwwen
-two molecular conformations.
-
-
-\tored{above: GT, CSB used, but not mentioned before}
-
-\subsection sec-installation Installation on Linux, MacOS and Windows platforms
-\comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
-
-The \SBL being a generic library, all its sources files are headers,
-except the examples, the tests and the applications.
-
-\tored{mention cmake and doxygen as requirements}
-
-\tored{what about Qt for the GUI?}
-
-\tored{did we define what is a demo, an example?}
-
-
-To describe the installation procedure, based on cmake, we assume in
-the sequel that the tarball has been downloaded, and expanded into the
-directory \<distribution_dir\>. In that directory, one finds
-CMakeLists.txt file, together with four main directories:
-
-\li include: contains all the generic header files of the library,
-each header file containing the source code and the reference manual
-of the generic packages.
-
-\li examples: contains all the examples of the library, illustrate various
-functionalities of the  generic packages.
-
-\li tests: contains all the tests of the library, allowing one to check
-that all the generic packages execute satisfactorily on one's computer.
-
-\li applications: contains all the end-user applications of the library.
-
-
-\subsubsection sec-installation-unix Unix systems
-
-To  install the library on Unix and Windows systems, assume that
-the  working directory is \<distribution_dir\>.
-
-As root, the following commands install the generic packages into
- /usr/include directory:
-
-\verbatim
-> cmake .
-> make
-> make install
-\endverbatim
-
-The target directory can be changed using the CMAKE_INSTALL_PREFIX
-variable:
-
-\verbatim
-> cmake . -DCMAKE_INSTALL_PREFIX=/your/own/prefix
-> make
-> make install
-\endverbatim
-
-To compile the examples, the tests and the applications, one sets to
-True the variables SBL_TESTS, SBL_EXAMPLES and SBL_APPLICATIONS:
-
-
-\verbatim
-> cmake . -DSBL_EXAMPLES=True -DSBL_TESTS=True -DSBL_APPLICATIONS=True
-> make
-> make install
-\endverbatim
-
-Note that the make install command will install the applications in
-the /usr/bin directory (or /your/own/prefix/bin directory), while the
-examples and tests remain within the working directory.  To further
-run all the tests, proceed as follows:
-
-\verbatim
-> make test
-\endverbatim
-
-
-\tored{build type: Debug or release? mention the coherence with the build type
-of CGAL and others too}
-
-The library can be compiled in different modes called <em>build types</em>:
-while the Debug mode allows inspecting the programs with a debugger,
-the Release mode is optimized for run-time performances. This latter
-mode is the default one. The build type is adjusted thanks to the
-CMAKE_BUILD_TYPE variable:
-
-\verbatim
-> cmake . -DSBL_TESTS=True -CMAKE_BUILD_TYPE=Debug
-> make
-> make test
-> make install
-\endverbatim
-
-
-Static versions of the applications can also be compiled.  Assuming
-installation of the static versions of the libraries used (in
-particular CGAL and Boost), this is done by setting the option
-BUILD_STATIC_SBL to True:
-
-\verbatim
-> cmake . -DBUILD_STATIC_SBL=True -CMAKE_BUILD_TYPE=Release
-> make
-> make install
-\endverbatim
-
-
-\subsubsection sec-installation-windows Windows systems
-
-For the external dependencies, we refer to their own documentation:
-
-\li <a href="http://www.boost.org/doc/libs/1_35_0/more/getting_started/windows.html"> Boost installation</a>
-
-\li <a href="http://www.cgal.org/windows_installation.html"> CGAL installation</a>
-
-An installer is provided for compiling and installing the \SBL on
-Windows...  \todo explain how for Windows
-
-
-
-\section sec-using-the-lib Using the Library
-\comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
-
-
-Assuming a complete installation as just explained, we now explain how
-to exploit the three software categories provided within the library.
-
-\subsection home-documentation Documentation
-\comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
-
-The documentation of each package contains a user and a reference
-manual. Their structure depends on the package type.
-
-\subsubsection sec-doc-structure-applis Application packages
-\comment{%%iii--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%-}
-
-
-The user manual is articulated around the following sections:
-
-<ul>
-<li> <b>Goals</b>: a light and user friendly presentation of the functionalities provided
-by the application.</li>
-
-<li> <b>Using the Application</b></li>
-
-
-\li Pre-requisites: a formal presentation of the objects manipulated, either as input
-or output
-
-\li <em>Input: Specifications and File Types</em> description of the mandatory input objects,
-together with the file types involved, if any.
-
-\li <em> Output: Specifications and File Types</em>: description of the mandatory output objects,
-together with the file types involved, if any.
-
-<li> <b>Algorithms and Methods</b>: A concise description of the algorithms underlying the application, 
-and bibliographical pointers if appropriate.</li>
-
-<li> <b>Programmers's Workflow</b>: A concise description of the C++ classes
-(and their template parameters) used in the implementation of the
-application. This is meant to ease the development of twin
-applications, using different types (in C++ terminology: different
-models matching a given C++ concept),  or undertaking similar tasks.
-
-Programmer's workflows are represented using 
-UML-like diagrams.  add a link to the spec of such diagrams
-
-</li>
-</ul>
-
-
-\tored{ref for UML diagrams?}
-
-The <b> reference manual</b> is structured as follows:
-
-
-
-
-\subsubsection sec-doc-structure-core Core packages
-\comment{%%iii--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%-}
-
-\tored{todo}
-
-\subsubsection sec-doc-structure-models Model packages
-\comment{%%iii--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%-}
-
-toto
-
-\tored{todo}
-
-\subsection sec-using-the-applications Application packages i.e. packages from Applications
-\comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
-
-An application package defines a set of utilities i.e. computer programs
-solving related problems, or solving the same problems with different algorithms.
-We illustrate this on two examples:
-
-\li Package  \sfmvolume : Computing molecular surfaces and volumes for
-space filling models.  van der Waals or Solvent Accessible Models are
-space filling models defined by union of balls, and so are
-coarse-grain models whose balls represent pseudo-atoms. The programs
-computing the surface areas or the volume of such unions of balls rely
-on the same algorithms, and are grouped in the same package.
-
-\li Package \sfmcoarsegrain : Coarse graining molecular models. The
-specification of a coarse-graining task may vary: one may want to
-coarse-grain a protein as a whole, or may want to coarse grain the
-lysines independently from the other amino-acids (e.g. to model
-mass-spec cross link experiments), etc. Since all such tasks rely on
-the same algorithms, the corresponding programs are grouped in the
-same package.
-
-The following comments are also in order:
-
-\li Each application package is described in its user
-manual. 
-
-\li Furthermore, the command "--help" lists the mandatory optional
-options of the command-line application.
-
-\subsection sec-using-the-core Core
-\comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
-
-The  \SBLC category being  header-only, the classes provided 
-are accessible upon including the corresponding header files.
-
-However, some packages depend upon external libraries. If such a
-library is not header only, its functionalities must be made
-accessible during the link phase.  Users developing with cmake are
-referred to the CMakeLists.txt provided in the example directory of
-the package, as this file illustrates the linking commands used
-(target_link_libraries).
-
-\subsection sec-using-the-models Models
-\comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
-
-
-\comment{
-Practically, users willing to develop a novel application based on a
-low levels C++ class say C from  the core library need to provide a model 
---- for a specific biological object need to write a model complying with
-the concept -- models needed to develop one's applications, without entering core
-pacakges: only used to instantiate C++ classes.}
-
-
-As discussed above, \SBLM provides C++ models compliant with C++
-concepts.  These models, which carry some specific biological
-semantic, are grouped by biological concepts, the user manual of each
-biological concept explaining the specific requirements of that
-concept. 
-
-Aside from the models provides, one can naturally implement novel
-models, matching specific needs --- e.g. a new coarse-grain model.  To
-test such a model, it is sufficient to plug it in a class using
-another model of the same concept.  Such examples are typically found
-in the examples directory.
-
-\section sec-third-party-applications Third Party Applications
-\comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
-
-\subsection sec-VMD Visual Molecular Dynamics (VMD)
-\comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
-
-
-<b> Visual Molecular Dynamics (VMD) </b> The program <a
-href="http://www.ks.uiuc.edu/Research/vmd/"> VMD</a> is used to
-visualize various output results, be they collections of atoms
-extracted from PDB files, or geometric constructions related to the
-particular problem being solved (molecular interfaces, binding
-patches, coarse-grain approximations, etc). The vizualisation state
-format of VMD is used for storing the output. Note that two categories
-of objects are printed in a VMD output file:
-
-\li objects containing atoms directly loaded from a PDB file. These objects are amenable
-to the usual coloring and selection mechanisms provided by VMD.
-
-\li objects containing simple primitives (balls, line segments,
-polygons, etc) provided by VMD.
-
-Note that in representing atoms with balls, several sets of radii may
-be used:
-
-\li van der Waals radii provided by VMD (based on the element type);
-
-\li group radii,   as defined in section  \ref def-atomic-radii;
-
-\li expanded group radii used to represent solvent accessible models, 
-as defined in section \ref def-SAS-model.
-
-
-This multiplicity of choices imposes a specific processing to
-visualize an atom in its expanded solvent accessible
-representation. Consider for example \eql{C_{\alpha}} carbons to be
-visualized, upon being viewed identified by an application such as
-\sfminterface or \sfmsdencoding. The visualization instructions dumped by the
-application (\sfminterface or \sfmsdencoding) into the VMD file to be loaded by
-<em> Load state</em>, are as follows:
-
-\verbatim
-set sel [atomselect top "name CA"]
-$sel set radius 3.1
-\endverbatim
-
-The first line creates a selection with the proper atoms. The second
-one sets the proper radius, by adding the radius of a water probe to
-the group radius of a \eql{C_{\alpha}} atom. Note that this latter
-radius comes from the application itself (to be precise, from the PDB
-loader via the ESBTL library), rather than from VMD.
-
-
-\tored{fast load: status?}
-
-
-\subsection sec-pymol PyMOL
-\comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
-
-<b> PyMOL </b> The program <a href="http://www.pymol.org/"> PyMOL</a>
-is a molecular visualization system on an open-source foundation.  See
-<a href="http://pymol.sourceforge.net/newman/user/toc.html/">
-PyMOL User manuals </a> for more details.
-
-set radii of all atoms CA:
-
-\verbatim
-selection atomsCA, name CA
-alter atomsCA, vwd=3.1
-delete atomsCA
-rebuild
-\endverbatim
-
-The first line creates a selection with the proper atoms. The second
-one sets the proper radius, by adding the radius of a water probe to
-the group radius of a \eql{C_{\alpha}} atom. Note that this latter
-radius comes from the application itself (to be precise, from the PDB
-loader via the ESBTL library), rather than from PyMOL. The third
-operation remove the selection, and the last operation rebuild the
-visual objects so as to see the spheres with the new radii.
-
-
-\subsection sec-graphviz Graphviz
-\comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
-
-\tored{fc: is dot the file format?}
-
-<a href="http://www.graphviz.org/"> Graphviz</a> is a graph
-visualization software especially useful to plot <a
-href="http://www.graphviz.org/Gallery.php">various types of diagrams
-</a>. Input files follow the <em>dot</em> file format.
-
+\li The \ref citelist "Bibliography page" gathers the references mentioned in all packages.
 
 */

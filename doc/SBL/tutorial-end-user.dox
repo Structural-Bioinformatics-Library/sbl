@@ -1,0 +1,370 @@
+/**
+\page sbl-end-user-tutorial End-User Tutorial
+
+\brief Tutorial guiding an end-user for installing the library and using it.
+
+\details
+
+\tableofcontents
+
+
+\section end-use-tuto-intro Introduction
+\comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+Three parts:
+
+\li Installation
+
+\li 
+
+\tored{mention cmake and doxygen as requirements}
+
+\tored{what about Qt for the GUI?}
+
+\tored{did we define what is a demo, an example?}
+
+
+\subsection  home-install-third-party-libraries Third Party Libraries
+\comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+A number of libraries are shipped with the SBL.
+
+\subsubsection sec-prerequisites-ESBTL ESBTL
+
+The <a HREF="http://esbtl.sourceforge.net"> Easy Structural Biology
+Template Library</a> is used to parse PDB files and represent
+molecular complexes. See also \cite lcb-estbl-10.
+
+To describe the installation procedure, based on cmake, we assume in
+the sequel that the tarball has been downloaded, and expanded into the
+directory \<distribution_dir\>. In that directory, one finds
+CMakeLists.txt file, together with four main directories:
+
+\li include: contains all the generic header files of the library,
+each header file containing the source code and the reference manual
+of the generic packages.
+
+\li examples: contains all the examples of the library, illustrate various
+functionalities of the  generic packages.
+
+\li tests: contains all the tests of the library, allowing one to check
+that all the generic packages execute satisfactorily on one's computer.
+
+\li applications: contains all the end-user applications of the library.
+
+
+\subsubsection sec-installation-unix Unix systems
+
+To  install the library on Unix and Windows systems, assume that
+the  working directory is \<distribution_dir\>.
+
+As root, the following commands install the generic packages into
+ /usr/include directory:
+
+\verbatim
+> cmake .
+> make
+> make install
+\endverbatim
+
+The target directory can be changed using the CMAKE_INSTALL_PREFIX
+variable:
+
+\verbatim
+> cmake . -DCMAKE_INSTALL_PREFIX=/your/own/prefix
+> make
+> make install
+\endverbatim
+
+To compile the examples, the tests and the applications, one sets to
+True the variables SBL_TESTS, SBL_EXAMPLES and SBL_APPLICATIONS:
+
+
+\verbatim
+> cmake . -DSBL_EXAMPLES=True -DSBL_TESTS=True -DSBL_APPLICATIONS=True
+> make
+> make install
+\endverbatim
+
+Note that the make install command will install the applications in
+the /usr/bin directory (or /your/own/prefix/bin directory), while the
+examples and tests remain within the working directory.  To further
+run all the tests, proceed as follows:
+
+\verbatim
+> make test
+\endverbatim
+
+
+\tored{build type: Debug or release? mention the coherence with the build type
+of CGAL and others too}
+
+The library can be compiled in different modes called <em>build types</em>:
+while the Debug mode allows inspecting the programs with a debugger,
+the Release mode is optimized for run-time performances. This latter
+mode is the default one. The build type is adjusted thanks to the
+CMAKE_BUILD_TYPE variable:
+
+\verbatim
+> cmake . -DSBL_TESTS=True -CMAKE_BUILD_TYPE=Debug
+> make
+> make test
+> make install
+\endverbatim
+
+
+Static versions of the applications can also be compiled.  Assuming
+installation of the static versions of the libraries used (in
+particular CGAL and Boost), this is done by setting the option
+BUILD_STATIC_SBL to True:
+
+\verbatim
+> cmake . -DBUILD_STATIC_SBL=True -CMAKE_BUILD_TYPE=Release
+> make
+> make install
+\endverbatim
+
+
+\subsubsection sec-installation-windows Windows systems
+
+For the external dependencies, we refer to their own documentation:
+
+\li <a href="http://www.boost.org/doc/libs/1_35_0/more/getting_started/windows.html"> Boost installation</a>
+
+\li <a href="http://www.cgal.org/windows_installation.html"> CGAL installation</a>
+
+An installer is provided for compiling and installing the \SBL on
+Windows...  \todo explain how for Windows
+
+
+
+\section sec-using-the-lib Using the Library
+\comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+
+Assuming a complete installation as just explained, we now explain how
+to exploit the three software categories provided within the library.
+
+\subsection home-documentation Documentation
+\comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+The documentation of each package contains a user and a reference
+manual. Their structure depends on the package type.
+
+\subsubsection sec-doc-structure-applis Application packages
+\comment{%%iii--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%-}
+
+
+The user manual is articulated around the following sections:
+
+<ul>
+<li> <b>Goals</b>: a light and user friendly presentation of the functionalities provided
+by the application.</li>
+
+<li> <b>Using the Application</b></li>
+
+
+\li Pre-requisites: a formal presentation of the objects manipulated, either as input
+or output
+
+\li <em>Input: Specifications and File Types</em> description of the mandatory input objects,
+together with the file types involved, if any.
+
+\li <em> Output: Specifications and File Types</em>: description of the mandatory output objects,
+together with the file types involved, if any.
+
+<li> <b>Algorithms and Methods</b>: A concise description of the algorithms underlying the application, 
+and bibliographical pointers if appropriate.</li>
+
+<li> <b>Programmers's Workflow</b>: A concise description of the C++ classes
+(and their template parameters) used in the implementation of the
+application. This is meant to ease the development of twin
+applications, using different types (in C++ terminology: different
+models matching a given C++ concept),  or undertaking similar tasks.
+
+Programmer's workflows are represented using 
+UML-like diagrams.  add a link to the spec of such diagrams
+
+</li>
+</ul>
+
+
+\tored{ref for UML diagrams?}
+
+The <b> reference manual</b> is structured as follows:
+
+
+
+
+\subsubsection sec-doc-structure-core Core packages
+\comment{%%iii--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%-}
+
+\tored{todo}
+
+\subsubsection sec-doc-structure-models Model packages
+\comment{%%iii--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%-}
+
+toto
+
+\tored{todo}
+
+\subsection sec-using-the-applications Application packages i.e. packages from Applications
+\comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+An application package defines a set of utilities i.e. computer programs
+solving related problems, or solving the same problems with different algorithms.
+We illustrate this on two examples:
+
+\li Package  \sfmvolume : Computing molecular surfaces and volumes for
+space filling models.  van der Waals or Solvent Accessible Models are
+space filling models defined by union of balls, and so are
+coarse-grain models whose balls represent pseudo-atoms. The programs
+computing the surface areas or the volume of such unions of balls rely
+on the same algorithms, and are grouped in the same package.
+
+\li Package \sfmcoarsegrain : Coarse graining molecular models. The
+specification of a coarse-graining task may vary: one may want to
+coarse-grain a protein as a whole, or may want to coarse grain the
+lysines independently from the other amino-acids (e.g. to model
+mass-spec cross link experiments), etc. Since all such tasks rely on
+the same algorithms, the corresponding programs are grouped in the
+same package.
+
+The following comments are also in order:
+
+\li Each application package is described in its user
+manual. 
+
+\li Furthermore, the command "--help" lists the mandatory optional
+options of the command-line application.
+
+\subsection sec-using-the-core Core
+\comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+The  \SBLC category being  header-only, the classes provided 
+are accessible upon including the corresponding header files.
+
+However, some packages depend upon external libraries. If such a
+library is not header only, its functionalities must be made
+accessible during the link phase.  Users developing with cmake are
+referred to the CMakeLists.txt provided in the example directory of
+the package, as this file illustrates the linking commands used
+(target_link_libraries).
+
+\subsection sec-using-the-models Models
+\comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+
+\comment{
+Practically, users willing to develop a novel application based on a
+low levels C++ class say C from  the core library need to provide a model 
+--- for a specific biological object need to write a model complying with
+the concept -- models needed to develop one's applications, without entering core
+pacakges: only used to instantiate C++ classes.}
+
+
+As discussed above, \SBLM provides C++ models compliant with C++
+concepts.  These models, which carry some specific biological
+semantic, are grouped by biological concepts, the user manual of each
+biological concept explaining the specific requirements of that
+concept. 
+
+Aside from the models provides, one can naturally implement novel
+models, matching specific needs --- e.g. a new coarse-grain model.  To
+test such a model, it is sufficient to plug it in a class using
+another model of the same concept.  Such examples are typically found
+in the examples directory.
+
+\section sec-third-party-applications Third Party Applications
+\comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+\subsection sec-VMD Visual Molecular Dynamics (VMD)
+\comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+
+<b> Visual Molecular Dynamics (VMD) </b> The program <a
+href="http://www.ks.uiuc.edu/Research/vmd/"> VMD</a> is used to
+visualize various output results, be they collections of atoms
+extracted from PDB files, or geometric constructions related to the
+particular problem being solved (molecular interfaces, binding
+patches, coarse-grain approximations, etc). The vizualisation state
+format of VMD is used for storing the output. Note that two categories
+of objects are printed in a VMD output file:
+
+\li objects containing atoms directly loaded from a PDB file. These objects are amenable
+to the usual coloring and selection mechanisms provided by VMD.
+
+\li objects containing simple primitives (balls, line segments,
+polygons, etc) provided by VMD.
+
+Note that in representing atoms with balls, several sets of radii may
+be used:
+
+\li van der Waals radii provided by VMD (based on the element type);
+
+\li group radii,   as defined in section  \ref def-atomic-radii;
+
+\li expanded group radii used to represent solvent accessible models, 
+as defined in section \ref def-SAS-model.
+
+
+This multiplicity of choices imposes a specific processing to
+visualize an atom in its expanded solvent accessible
+representation. Consider for example \eql{C_{\alpha}} carbons to be
+visualized, upon being viewed identified by an application such as
+\sfminterface or \sfmsdencoding. The visualization instructions dumped by the
+application (\sfminterface or \sfmsdencoding) into the VMD file to be loaded by
+<em> Load state</em>, are as follows:
+
+\verbatim
+set sel [atomselect top "name CA"]
+$sel set radius 3.1
+\endverbatim
+
+The first line creates a selection with the proper atoms. The second
+one sets the proper radius, by adding the radius of a water probe to
+the group radius of a \eql{C_{\alpha}} atom. Note that this latter
+radius comes from the application itself (to be precise, from the PDB
+loader via the ESBTL library), rather than from VMD.
+
+
+\tored{fast load: status?}
+
+
+\subsection sec-pymol PyMOL
+\comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+<b> PyMOL </b> The program <a href="http://www.pymol.org/"> PyMOL</a>
+is a molecular visualization system on an open-source foundation.  See
+<a href="http://pymol.sourceforge.net/newman/user/toc.html/">
+PyMOL User manuals </a> for more details.
+
+set radii of all atoms CA:
+
+\verbatim
+selection atomsCA, name CA
+alter atomsCA, vwd=3.1
+delete atomsCA
+rebuild
+\endverbatim
+
+The first line creates a selection with the proper atoms. The second
+one sets the proper radius, by adding the radius of a water probe to
+the group radius of a \eql{C_{\alpha}} atom. Note that this latter
+radius comes from the application itself (to be precise, from the PDB
+loader via the ESBTL library), rather than from PyMOL. The third
+operation remove the selection, and the last operation rebuild the
+visual objects so as to see the spheres with the new radii.
+
+
+\subsection sec-graphviz Graphviz
+\comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+\tored{fc: is dot the file format?}
+
+<a href="http://www.graphviz.org/"> Graphviz</a> is a graph
+visualization software especially useful to plot <a
+href="http://www.graphviz.org/Gallery.php">various types of diagrams
+</a>. Input files follow the <em>dot</em> file format.
+
+*/
