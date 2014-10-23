@@ -236,13 +236,14 @@ int main(int argc, char *argv[])
   
   std::string ofname = concat_source_demand_fnames(source_fname, demand_fname) + ".xml";
 
-  checker.dump_xml_archive(ofname);
-  std::ofstream out((ofname + "_emd_engine.xml").c_str());
+
+  //checker.dump_xml_archive(ofname);
+  std::ofstream out((ofname + "_emd.xml").c_str());
   boost::archive::xml_oarchive* poa = new boost::archive::xml_oarchive(out);
   *poa << boost::serialization::make_nvp("engine", engine);
   *poa << boost::serialization::make_nvp("connectivity_checker", checker);
   delete poa;
   out.close();
-  
+
   return EXIT_SUCCESS;
 }
