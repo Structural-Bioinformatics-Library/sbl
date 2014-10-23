@@ -304,7 +304,7 @@ namespace SBL
 	m_is_constrain(false),
 	m_algo_type(AT_regular),
 	m_edge_selection(ESS_one),
-	m_recursion_mode(RM_one),
+	m_recursion_mode(RM_two),
 	m_symmetric_mode(false)
     {
       Base::get_options()->add_options()
