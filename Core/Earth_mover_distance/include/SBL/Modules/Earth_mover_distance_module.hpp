@@ -203,7 +203,7 @@ namespace SBL
 
       EMD_vertex_info_accessor*                    m_info_target;
 
-      bool                                         m_is_constrain;
+      bool                                         m_with_cc_constraints;
 
       Algorithm_type                               m_algo_type;
 
@@ -298,14 +298,14 @@ namespace SBL
 	m_emd_engine(),
 	m_info_source(NULL),
 	m_info_target(NULL),
-	m_is_constrain(false),
+	m_with_cc_constraints(false),
 	m_algo_type(AT_regular),
 	m_edge_selection(ESS_min_cost),
 	m_recursion_mode(RM_refined),
 	m_symmetric_mode(false)
     {
       Base::get_options()->add_options()
-	("with-connectivity-constraints", boost::program_options::value<bool>(&this->m_is_constrain)->default_value(false)->implicit_value(true),"Run EMD-CC instead of EMD.")
+	("with-connectivity-constraints", boost::program_options::value<bool>(&this->m_with_cc_constraints)->default_value(false)->implicit_value(true),"Run EMD-CC instead of EMD.")
 	("algorithm", boost::program_options::value<Algorithm_type>(&this->m_algo_type)->default_value(AT_regular), "Algorithm when constrained: reg for regular or star for star.")
 	("edge-selection", boost::program_options::value<Edge_selection_strategy>(&this->m_edge_selection)->default_value(ESS_min_cost), "With connectivity constraints, edge selection: min-cost or first-found -- default is min-cost.")
 	("recursion-mode", boost::program_options::value<Recursion_mode>(&this->m_recursion_mode)->default_value(RM_refined), "With connectivity constraints, recursion mode: refined or coarse -- default is refined")
@@ -319,7 +319,7 @@ namespace SBL
 	m_emd_engine(),
 	m_info_source(NULL),
 	m_info_target(NULL),
-	m_is_constrain(other.m_is_constrain),
+	m_with_cc_constraints(other.m_with_cc_constraints),
 	m_algo_type(other.m_algo_type),
 	m_edge_selection(other.m_edge_selection),
 	m_recursion_mode(other.m_recursion_mode),
@@ -381,14 +381,20 @@ namespace SBL
     get_output_prefix(void)const
     {
       std::string prefix = "";
-      if(this->m_is_constrain)
-	prefix += "_is_constrain_";
+      if(this->m_with_cc_constraints)
+	prefix += "_with_cc_constraints_";
       if(this->m_algo_type == 2)
 	prefix += "_algo_type_star_";
       if(this->m_edge_selection == 2)
 	prefix += "_edge_selection_two_";
-      if(this->m_recursion_mode == 1)
-	prefix += "_recursion_mode_one_";
+
+      //xfc
+      if(this->m_with_cc_constraints){
+	if(this->m_recursion_mode == RM_refined)
+	  prefix += "_recursion_mode_refined_";
+	else
+	   prefix += "_recursion_mode_coarse_";
+      }
       if(this->m_symmetric_mode)
 	prefix += "_symmetric_mode_";
       return prefix;
@@ -420,7 +426,7 @@ namespace SBL
       this->m_info_target = new EMD_vertex_info_accessor();
       this->m_info_target->init(&input_spe.get_target_graph());
 
-      if(this->m_is_constrain)
+      if(this->m_with_cc_constraints)
 	{
 
 	  //put the two input graph
