@@ -189,18 +189,10 @@ installation to the implementation of low level classes and their
 documentation. In a sense, it could replace the design ???
 
 
-
-
-
-
-
-
-
-
-\section home-install Installing the Library
+\section home-install Quick Install
 \comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-\subsection sec-third-party-libraries Third Party Libraries
+\subsection  home-install-third-party-libraries Third Party Libraries
 \comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 A number of libraries are shipped with the SBL.
@@ -211,14 +203,7 @@ The <a HREF="http://esbtl.sourceforge.net"> Easy Structural Biology
 Template Library</a> is used to parse PDB files and represent
 molecular complexes. See also \cite lcb-estbl-10.
 
-\subsubsection sec-prerequisites-PALSE PALSE
-
-\refPackage{PALSE} python library is used to parse the data produced
-by command line executables, and to perform statistical as well as
-graphical analysis. PALSE is based on XML documents and avoids using
-dedicated parsers to collect the statistics of interest.
-
-\subsection sec-general-prerequisites General Prerequisites
+\subsection home-install-prerequisites General Prerequisites
 \comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 A number of generic packages rely on external dependencies, which have
@@ -227,32 +212,14 @@ dependencies are listed at the end of the implementation section of
 the User Manual. For the sake of a synthetic view, all such
 dependencices are summarized thereafter.
 
-\subsubsection sec-prerequisites-MPFI MPFI
-
-The <a HREF="http://perso.ens-lyon.fr/nathalie.revol/software.html">
-MPFI library </a> is used for multi-precision interval arithmetic
-functionalities. It is used in particular to compute certified
-approximation of cosine functions, while computing molecular surface
-and volumes.
-
-\subsubsection sec-prerequisites-EIGEN EIGEN
-
-The <a HREF="http://eigen.tuxfamily.org/index.php?title=Main_Page">
-EIGEN library </a> is used for matrices' eigen values computation. It
-is used in particular to compute the rigid registration of two sets of
-3D points, as for example in the calculation ofthe least-RMSD betwwen
-two molecular conformations.
-
-\subsubsection sec-prerequisites-Boost Boost
-
-\tored{boost=cpp only? also: BOOST_ROOT or boost_dir???}
+\subsubsection home-install-prerequisites-Boost Boost
 
 The reference C++ Boost provides various tools used throughout the
 library --- see <a href="http://www.boost.org">Boost home page</a> for
 more details. 
 
 While the generic components of Boost are
-directly integrated in \SBLC, two not generic packages of Boost are
+directly integrated in \SBLC, the following not generic packages of Boost are
 used in the applications:
 
 \li Boost Serialization: it provides tools for serializing the data
@@ -265,24 +232,63 @@ application.
 command line options of an application, and for parsing
 them.
 
-When BOOST is installed as system library, no
-environment variable need to be set.  In the other cases, typically
-for an installation located in one's home directory, the BOOST_ROOT
-environment variable needs to point to the root directory of Boost.
+\li Boost Regex: it provides tools for manipulating regular
+expressions.
 
-\todo add some info on how to link in cmake for the libraries
+\li Boost FileSystem: it provides tools for manipulating files, directories and paths.
 
+\li Boost Thread: it provides classes and functions for managing multiple threads.
 
-\subsubsection sec-prerequisites-CGAL CGAL
+\li Boost System: it provides simple and light-weight tools for managing errors.
 
+If <a href="http://www.boost.org">Boost</a> is installed in a
+non-standard location, the BOOST_ROOT environment variable needs to
+point to the root directory of <a
+href="http://www.boost.org">Boost</a>.
 
-<a href="http://www.cgal.org"> Computational Geometry Algorithms Library (CGAL) </a>
-provides various
-central geometric constructions.  In particular, it
-is used in almost all GT packages, and so in almost all CSB and
-application packages. If CGAL is installed globally, no environment
-variable needs to be to set. If not, the CGAL_DIR environment variable
-must point to the root directory of CGAL.
+\subsubsection home-install-prerequisites-CGAL CGAL
+
+<a href="http://www.cgal.org"> Computational Geometry Algorithms
+Library (CGAL) </a> provides various central geometric constructions.
+In particular, it is used in large number of packages in \SBLC. If <a
+href="http://www.cgal.org">CGAL</a> is installed in a non standard
+location, the CGAL_DIR environment variable must point to the root
+directory of <a href="http://www.cgal.org">CGAL</a>.
+
+\subsubsection home-install-prerequisites-MPFI GMP, MPFR and MPFI
+
+These libraries provide classes and algorithms for arithmetic purposes:
+
+\li  <a href="http://gmplib.org>GMP</a> is a library for arbitrary precision arithmetic,
+
+\li <a href="http://www.mpfr.org/>MPFR</a> is a library for
+multiple-precision floating-point computations with correct rounding,
+
+\li <a
+href="http://perso.ens-lyon.fr/nathalie.revol/software.html">MPFI</a>
+is a l,ibrary for multi-precision interval arithmetic.
+
+For each library, if one of them is installed in a non-standard
+location, the <LIBRARY_NAME>_DIR environment variable needs to point
+to the root directory of the corresponding library.
+
+While <a href="http://gmplib.org>GMP</a> and <a
+href="http://www.mpfr.org/>MPFR</a> are mandatory for using <a
+href="http://www.cgal.org">CGAL</a>, <a
+href="http://perso.ens-lyon.fr/nathalie.revol/software.html">MPFI</a>
+is used only for volume computations in \SBL. However, it is
+recommended to install it since except \sfmsdcomparison, all
+applications in \ref sbl-applications-sfm requires <a
+href="http://perso.ens-lyon.fr/nathalie.revol/software.html">MPFI</a>.
+
+\subsubsection home-install-prerequisites-EIGEN EIGEN (optional)
+
+The <a href="http://eigen.tuxfamily.org/index.php?title=Main_Page">
+EIGEN library </a> is used for matrices' eigen values computation. It
+is used in particular to compute the rigid registration of two sets of
+3D points, as for example in the calculation ofthe least-RMSD betwwen
+two molecular conformations.
+
 
 \tored{above: GT, CSB used, but not mentioned before}
 
@@ -547,7 +553,7 @@ in the examples directory.
 
 
 <b> Visual Molecular Dynamics (VMD) </b> The program <a
-HREF="http://www.ks.uiuc.edu/Research/vmd/"> VMD</a> is used to
+href="http://www.ks.uiuc.edu/Research/vmd/"> VMD</a> is used to
 visualize various output results, be they collections of atoms
 extracted from PDB files, or geometric constructions related to the
 particular problem being solved (molecular interfaces, binding
@@ -598,9 +604,9 @@ loader via the ESBTL library), rather than from VMD.
 \subsection sec-pymol PyMOL
 \comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-<b> PyMOL </b> The program <a HREF="http://www.pymol.org/"> PyMOL</a>
+<b> PyMOL </b> The program <a href="http://www.pymol.org/"> PyMOL</a>
 is a molecular visualization system on an open-source foundation.  See
-<a HREF="http://pymol.sourceforge.net/newman/user/toc.html/">
+<a href="http://pymol.sourceforge.net/newman/user/toc.html/">
 PyMOL User manuals </a> for more details.
 
 set radii of all atoms CA:
@@ -626,9 +632,9 @@ visual objects so as to see the spheres with the new radii.
 
 \tored{fc: is dot the file format?}
 
-<a HREF="http://www.graphviz.org/"> Graphviz</a> is a graph
+<a href="http://www.graphviz.org/"> Graphviz</a> is a graph
 visualization software especially useful to plot <a
-HREF="http://www.graphviz.org/Gallery.php">various types of diagrams
+href="http://www.graphviz.org/Gallery.php">various types of diagrams
 </a>. Input files follow the <em>dot</em> file format.
 
 
