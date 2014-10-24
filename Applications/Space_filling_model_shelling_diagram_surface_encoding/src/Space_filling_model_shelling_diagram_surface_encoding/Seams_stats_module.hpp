@@ -253,8 +253,8 @@ namespace SBL
       Construct_circular_arc_squared_length_3 construct_squared_length;
 
       // number / length of edges  between a pair of labels
-      std::map<std::pair<std::string, std::string>, unsigned int> frontiers_between_cdr_counts;
-      std::map<std::pair<std::string, std::string>, double> frontiers_between_cdr_lengths;
+      std::map<std::pair<std::string, std::string>, unsigned int> frontiers_between_labels_counts;
+      std::map<std::pair<std::string, std::string>, double> frontiers_between_labels_lengths;
 
       // iterate over the boundary's halfedges
       for(it = start; it != end; ++it)
@@ -282,41 +282,41 @@ namespace SBL
 		  // std::cout << opposite->face()->get_dual_simplex()->atom_serial_number() << " (" << label2 << "): "
 		  // 	<< CGAL::sqrt(construct_squared_length(circular_arc))
 		  //        << std::endl;	      
-		  frontiers_between_cdr_counts[std::make_pair(label1, label2)] += 1;
-		  frontiers_between_cdr_lengths[std::make_pair(label1, label2)] += CGAL::sqrt(construct_squared_length(circular_arc));
+		  frontiers_between_labels_counts[std::make_pair(label1, label2)] += 1;
+		  frontiers_between_labels_lengths[std::make_pair(label1, label2)] += CGAL::sqrt(construct_squared_length(circular_arc));
 		}
 	    }
 	}
 
       // divide by 2 because we iterates over halfedges and
       // therefore counted halfedges instead of edges
-      for (std::map<std::pair<std::string, std::string>, unsigned int>::iterator it = frontiers_between_cdr_counts.begin(); 
-	   it != frontiers_between_cdr_counts.end(); ++it)
+      for (std::map<std::pair<std::string, std::string>, unsigned int>::iterator it = frontiers_between_labels_counts.begin(); 
+	   it != frontiers_between_labels_counts.end(); ++it)
 	{ it->second /=  2; }
-      for (std::map<std::pair<std::string, std::string>, double>::iterator it = frontiers_between_cdr_lengths.begin(); 
-	   it != frontiers_between_cdr_lengths.end(); ++it)
+      for (std::map<std::pair<std::string, std::string>, double>::iterator it = frontiers_between_labels_lengths.begin(); 
+	   it != frontiers_between_labels_lengths.end(); ++it)
 	{ it->second /=  2; }
 
       // output
       std::stringstream fss_count;
-      fss_count << prefix << "_frontiers_between_cdr_counts.xml";
+      fss_count << prefix << "_frontiers_between_labels_counts.xml";
       std::ofstream ofs_count(fss_count.str().c_str());
       assert(ofs_count.good());
       // scope to close the archive before the file handle
       {
 	boost::archive::xml_oarchive oa(ofs_count);
-	oa << boost::serialization::make_nvp("frontiers_between_cdr_counts", frontiers_between_cdr_counts);
+	oa << boost::serialization::make_nvp("frontiers_between_labels_counts", frontiers_between_labels_counts);
       }
       ofs_count.close();
 
       std::stringstream fss_length;
-      fss_length << prefix << "_frontiers_between_cdr_lengths.xml";
+      fss_length << prefix << "_frontiers_between_labels_lengths.xml";
       std::ofstream ofs_length(fss_length.str().c_str());
       assert(ofs_length.good());
       // scope to close the archive before the file handle
       {
 	boost::archive::xml_oarchive oa(ofs_length);
-	oa << boost::serialization::make_nvp("frontiers_between_cdr_lengths", frontiers_between_cdr_lengths);
+	oa << boost::serialization::make_nvp("frontiers_between_labels_lengths", frontiers_between_labels_lengths);
       }
       ofs_length.close(); 
     }
