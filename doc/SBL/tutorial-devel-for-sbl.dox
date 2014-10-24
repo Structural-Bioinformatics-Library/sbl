@@ -7,6 +7,16 @@
 
 \tableofcontents
 
+\section devel-for-sbl-intro Introduction
+
+\section devel-for-sbl-notations Notations and Terminology
+
+\section devel-for-sbl-lib-architecture Library Architecture
+
+\section devel-for-sbl-package Creating a Package
+
+\section devel-for-sbl-doc Documenting a Package
+
 \section sec-overview Overview
 
 The \SBL consists of three main \b parts:

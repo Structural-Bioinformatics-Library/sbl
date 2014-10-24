@@ -86,13 +86,40 @@ to the root directory of the corresponding library.
 
 \subsubsection install-quick-prerequisites-CGAL CGAL
 
-\todo{add comment with mpfr, mpfi gmp}
 <a href="http://www.cgal.org"> Computational Geometry Algorithms
 Library (CGAL) </a> provides various central geometric constructions.
-In particular, it is used in large number of packages in \SBLC. If <a
-href="http://www.cgal.org">CGAL</a> is installed in a non standard
-location, the CGAL_DIR environment variable must point to the root
-directory of <a href="http://www.cgal.org">CGAL</a>.
+In particular, it is used in large number of packages in \SBLC. A
+number of libraries are provided with the <a
+href="http://www.cgal.org">CGAL</a> library, as the <a
+href="http://gmplib.org">GMP</a> and <a
+href="http://www.mpfr.org">MPFR</a> libraries. Note that the <a
+href="http://perso.ens-lyon.fr/nathalie.revol/software.html">MPFI</a>
+is not provided with the <a href="http://www.cgal.org">CGAL</a>
+library, but is required for using the <a
+href="http://www.cgal.org">CGAL</a> library within the \SBL library. A
+detailed explanation on how to install the <a
+href="http://www.cgal.org">CGAL</a> library with <a
+href="http://perso.ens-lyon.fr/nathalie.revol/software.html">MPFI</a>
+is provided on the <a
+href="http://doc.cgal.org/latest/Manual/installation.html">CGAL
+installation guide</a>.
+
+Note that if the <a href="http://www.cgal.org">CGAL</a> library is
+installed in a non standard location, the CGAL_DIR environment
+variable must point to the root directory of <a
+href="http://www.cgal.org">CGAL</a>.
+
+\subsubsection install-quick-prerequisites-ESBTL ESBTL
+
+The ESBTL library ...
+
+embarked, third party
+
+easy parsing of PDB files
+
+no installation
+
+geometric representation based on CGAL
 
 \subsubsection install-quick-prerequisites-EIGEN Eigen (optional)
 
@@ -173,5 +200,33 @@ update your local git repository and to install it again.
 \section install-complete Complete Install
 \comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
+In this section, we show the various options for compiling the
+different parts of the library, and installing it.
+
+\subsection install-complete-directory Non Standard Installation Directory
+
+CMAKE_INSTALL_PREFIX
+
+\subsection install-complete-examples-tests Examples and Tests Compilation
+
+SBL_EXAMPLES and SBL_TESTS
+
+make test
+
+\subsection install-complete-compile-mode Debug vs Release
+
+CMAKE_BUILD_TYPE
+
+\subsection install-complete-static Static Applications
+
+all libraries should be available in static
+
+BUILD_STATIC_SBL
+
+\subsection install-complete-compile-doc Compiling Documentation
+
+doxygen
+
+sbl-doc-manager.py
 
 */

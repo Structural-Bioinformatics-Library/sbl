@@ -11,11 +11,27 @@
 \section end-use-tuto-intro Introduction
 \comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-Three parts:
+\section end-use-tuto-applis-run Execution of Applications
+\comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-\li Installation
+where are the applications ?
 
-\li 
+generalities: 
+
+-- o for output prefix
+
+-- v for verbose
+
+-- l for log
+
+-- d for directory
+
+-- h for help
+
+-- workflow for creating the workflow
+
+\section end-use-tuto-applis-doc Documentation of Applications
+\comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 \tored{mention cmake and doxygen as requirements}
 
