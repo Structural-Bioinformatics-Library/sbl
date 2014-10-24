@@ -11,8 +11,87 @@
 \section end-use-tuto-intro Introduction
 \comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-\section end-use-tuto-applis-run Execution of Applications
+This tutorial aims to explain how to use the applications developed
+within \SBL. It is organized as follows:
+
+\li the section \ref end-use-tuto-applis-run explains generalities on
+the run of an application, from the location of the programs to the
+meaning of the options common to all applications.
+
+\li the section \ref end-use-tuto-applis-post explains the different
+existing visualization and post-processing tools that are providing
+for analyzing the output of an application.
+
+\li the section \ref end-use-tuto-applis-doc explains how is organized
+the documentation of each application.
+
+Note that it is assumed that the \SBL library was installed as
+specified in the \ref sbl-installation-guide.
+
+\section end-use-tuto-applis-run Applications Run
 \comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+\subsection  end-use-tuto-applis-run-location Applications Location
+
+If the cmake variable SBL_APPLICATIONS was set to ON during the
+installation, all the \SBL applications have been compiled and copied
+in the target bin directory. If no target was specified, the standard
+path is assumed (e.g /usr/bin) such that the \SBL applications are
+automatically added to your path. If not, you can add the target bin
+directory to your path (i.e to add the path to your bin directory to
+the environment variable PATH).
+
+All \SBL applications start with the prefix <em>sbl-</em> such that
+you can visualize them in the shell using the completion or the
+<em>ls</em> command:
+
+\verbatim
+> ls </path/to/sbl/bin/directory>/sbl-*
+\endverbatim
+
+
+\subsection  end-use-tuto-applis-run-options General Options
+
+All the \SBL applications are based on \ref sbl-workflow "Workflow and
+Modules" and use a set of common useful options. The first of them is
+the option <em>--help</em> that prints on the standard output the list
+of all options of the application. All the options are grouped by module,
+with two exceptions:
+
+\li General Options: it lists all the options that are not contextual
+and common to all applications,
+
+\li Optional Modules: it lists tags for running modules that are
+optional, if any (an optional module will not be run by default).
+
+We now focus on the general options and describe their use:
+
+\li <em>--workflow</em> : a tag that reports the workflow of this
+    application into a file in .dot format. Such a file is the input
+    of <a href="http://www.graphviz.org/"> Graphviz</a> software, as
+    explained in the section \ref end-use-tuto-applis-post-graphviz :
+    it will produce an image containing the graph of the workflow. An
+    example run is:
+
+\verbatim
+> dot -Tjpg </path/to/workflow/dot/file> -o example_workflow.jpg
+\endverbatim
+
+\li <em>--log</em> : a tag redirecting the standard output of the
+application on to a plain text file. The name of this file is always
+terminated by __log.
+
+  -v [ --verbose ] [=arg(=1)] (=0)      Dumps high level statistics.
+
+  -c [ --colored-log ] [=arg(=1)] (=0)  Color the log (red for module and 
+                                        loader names, green for statistics, 
+                                        blue for report).
+
+  -d [ --directory-output ] arg (=.)    Output directory containing the output 
+                                        files (default is current).
+
+  -o [ --output-prefix ] [=arg(=IMPLICIT)]
+                                        Prefix to add to all output file names.
 
 where are the applications ?
 
@@ -30,271 +109,13 @@ generalities:
 
 -- workflow for creating the workflow
 
-\section end-use-tuto-applis-doc Documentation of Applications
+\section end-use-tuto-applis-post Visualization and Post-processing
 \comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-\tored{mention cmake and doxygen as requirements}
-
-\tored{what about Qt for the GUI?}
-
-\tored{did we define what is a demo, an example?}
-
-
-\subsection  home-install-third-party-libraries Third Party Libraries
+\subsection end-use-tuto-applis-post-PALSE PALSE (XML easy parsing)
 \comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-A number of libraries are shipped with the SBL.
-
-\subsubsection sec-prerequisites-ESBTL ESBTL
-
-The <a HREF="http://esbtl.sourceforge.net"> Easy Structural Biology
-Template Library</a> is used to parse PDB files and represent
-molecular complexes. See also \cite lcb-estbl-10.
-
-To describe the installation procedure, based on cmake, we assume in
-the sequel that the tarball has been downloaded, and expanded into the
-directory \<distribution_dir\>. In that directory, one finds
-CMakeLists.txt file, together with four main directories:
-
-\li include: contains all the generic header files of the library,
-each header file containing the source code and the reference manual
-of the generic packages.
-
-\li examples: contains all the examples of the library, illustrate various
-functionalities of the  generic packages.
-
-\li tests: contains all the tests of the library, allowing one to check
-that all the generic packages execute satisfactorily on one's computer.
-
-\li applications: contains all the end-user applications of the library.
-
-
-\subsubsection sec-installation-unix Unix systems
-
-To  install the library on Unix and Windows systems, assume that
-the  working directory is \<distribution_dir\>.
-
-As root, the following commands install the generic packages into
- /usr/include directory:
-
-\verbatim
-> cmake .
-> make
-> make install
-\endverbatim
-
-The target directory can be changed using the CMAKE_INSTALL_PREFIX
-variable:
-
-\verbatim
-> cmake . -DCMAKE_INSTALL_PREFIX=/your/own/prefix
-> make
-> make install
-\endverbatim
-
-To compile the examples, the tests and the applications, one sets to
-True the variables SBL_TESTS, SBL_EXAMPLES and SBL_APPLICATIONS:
-
-
-\verbatim
-> cmake . -DSBL_EXAMPLES=True -DSBL_TESTS=True -DSBL_APPLICATIONS=True
-> make
-> make install
-\endverbatim
-
-Note that the make install command will install the applications in
-the /usr/bin directory (or /your/own/prefix/bin directory), while the
-examples and tests remain within the working directory.  To further
-run all the tests, proceed as follows:
-
-\verbatim
-> make test
-\endverbatim
-
-
-\tored{build type: Debug or release? mention the coherence with the build type
-of CGAL and others too}
-
-The library can be compiled in different modes called <em>build types</em>:
-while the Debug mode allows inspecting the programs with a debugger,
-the Release mode is optimized for run-time performances. This latter
-mode is the default one. The build type is adjusted thanks to the
-CMAKE_BUILD_TYPE variable:
-
-\verbatim
-> cmake . -DSBL_TESTS=True -CMAKE_BUILD_TYPE=Debug
-> make
-> make test
-> make install
-\endverbatim
-
-
-Static versions of the applications can also be compiled.  Assuming
-installation of the static versions of the libraries used (in
-particular CGAL and Boost), this is done by setting the option
-BUILD_STATIC_SBL to True:
-
-\verbatim
-> cmake . -DBUILD_STATIC_SBL=True -CMAKE_BUILD_TYPE=Release
-> make
-> make install
-\endverbatim
-
-
-\subsubsection sec-installation-windows Windows systems
-
-For the external dependencies, we refer to their own documentation:
-
-\li <a href="http://www.boost.org/doc/libs/1_35_0/more/getting_started/windows.html"> Boost installation</a>
-
-\li <a href="http://www.cgal.org/windows_installation.html"> CGAL installation</a>
-
-An installer is provided for compiling and installing the \SBL on
-Windows...  \todo explain how for Windows
-
-
-
-\section sec-using-the-lib Using the Library
-\comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
-
-
-Assuming a complete installation as just explained, we now explain how
-to exploit the three software categories provided within the library.
-
-\subsection home-documentation Documentation
-\comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
-
-The documentation of each package contains a user and a reference
-manual. Their structure depends on the package type.
-
-\subsubsection sec-doc-structure-applis Application packages
-\comment{%%iii--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%-}
-
-
-The user manual is articulated around the following sections:
-
-<ul>
-<li> <b>Goals</b>: a light and user friendly presentation of the functionalities provided
-by the application.</li>
-
-<li> <b>Using the Application</b></li>
-
-
-\li Pre-requisites: a formal presentation of the objects manipulated, either as input
-or output
-
-\li <em>Input: Specifications and File Types</em> description of the mandatory input objects,
-together with the file types involved, if any.
-
-\li <em> Output: Specifications and File Types</em>: description of the mandatory output objects,
-together with the file types involved, if any.
-
-<li> <b>Algorithms and Methods</b>: A concise description of the algorithms underlying the application, 
-and bibliographical pointers if appropriate.</li>
-
-<li> <b>Programmers's Workflow</b>: A concise description of the C++ classes
-(and their template parameters) used in the implementation of the
-application. This is meant to ease the development of twin
-applications, using different types (in C++ terminology: different
-models matching a given C++ concept),  or undertaking similar tasks.
-
-Programmer's workflows are represented using 
-UML-like diagrams.  add a link to the spec of such diagrams
-
-</li>
-</ul>
-
-
-\tored{ref for UML diagrams?}
-
-The <b> reference manual</b> is structured as follows:
-
-
-
-
-\subsubsection sec-doc-structure-core Core packages
-\comment{%%iii--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%-}
-
-\tored{todo}
-
-\subsubsection sec-doc-structure-models Model packages
-\comment{%%iii--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%-}
-
-toto
-
-\tored{todo}
-
-\subsection sec-using-the-applications Application packages i.e. packages from Applications
-\comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
-
-An application package defines a set of utilities i.e. computer programs
-solving related problems, or solving the same problems with different algorithms.
-We illustrate this on two examples:
-
-\li Package  \sfmvolume : Computing molecular surfaces and volumes for
-space filling models.  van der Waals or Solvent Accessible Models are
-space filling models defined by union of balls, and so are
-coarse-grain models whose balls represent pseudo-atoms. The programs
-computing the surface areas or the volume of such unions of balls rely
-on the same algorithms, and are grouped in the same package.
-
-\li Package \sfmcoarsegrain : Coarse graining molecular models. The
-specification of a coarse-graining task may vary: one may want to
-coarse-grain a protein as a whole, or may want to coarse grain the
-lysines independently from the other amino-acids (e.g. to model
-mass-spec cross link experiments), etc. Since all such tasks rely on
-the same algorithms, the corresponding programs are grouped in the
-same package.
-
-The following comments are also in order:
-
-\li Each application package is described in its user
-manual. 
-
-\li Furthermore, the command "--help" lists the mandatory optional
-options of the command-line application.
-
-\subsection sec-using-the-core Core
-\comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
-
-The  \SBLC category being  header-only, the classes provided 
-are accessible upon including the corresponding header files.
-
-However, some packages depend upon external libraries. If such a
-library is not header only, its functionalities must be made
-accessible during the link phase.  Users developing with cmake are
-referred to the CMakeLists.txt provided in the example directory of
-the package, as this file illustrates the linking commands used
-(target_link_libraries).
-
-\subsection sec-using-the-models Models
-\comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
-
-
-\comment{
-Practically, users willing to develop a novel application based on a
-low levels C++ class say C from  the core library need to provide a model 
---- for a specific biological object need to write a model complying with
-the concept -- models needed to develop one's applications, without entering core
-pacakges: only used to instantiate C++ classes.}
-
-
-As discussed above, \SBLM provides C++ models compliant with C++
-concepts.  These models, which carry some specific biological
-semantic, are grouped by biological concepts, the user manual of each
-biological concept explaining the specific requirements of that
-concept. 
-
-Aside from the models provides, one can naturally implement novel
-models, matching specific needs --- e.g. a new coarse-grain model.  To
-test such a model, it is sufficient to plug it in a class using
-another model of the same concept.  Such examples are typically found
-in the examples directory.
-
-\section sec-third-party-applications Third Party Applications
-\comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
-
-\subsection sec-VMD Visual Molecular Dynamics (VMD)
+\subsection end-use-tuto-applis-post-VMD VMD (Visual Molecular Dynamics)
 \comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 
@@ -347,7 +168,7 @@ loader via the ESBTL library), rather than from VMD.
 \tored{fast load: status?}
 
 
-\subsection sec-pymol PyMOL
+\subsection end-use-tuto-applis-post-pymol PyMOL
 \comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 <b> PyMOL </b> The program <a href="http://www.pymol.org/"> PyMOL</a>
@@ -373,7 +194,7 @@ operation remove the selection, and the last operation rebuild the
 visual objects so as to see the spheres with the new radii.
 
 
-\subsection sec-graphviz Graphviz
+\subsection end-use-tuto-applis-post-graphviz Graphviz (Graph visualization)
 \comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 \tored{fc: is dot the file format?}
@@ -382,5 +203,125 @@ visual objects so as to see the spheres with the new radii.
 visualization software especially useful to plot <a
 href="http://www.graphviz.org/Gallery.php">various types of diagrams
 </a>. Input files follow the <em>dot</em> file format.
+
+\section end-use-tuto-applis-doc Documentation of Applications
+\comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+\tored{mention cmake and doxygen as requirements}
+
+\tored{what about Qt for the GUI?}
+
+\tored{did we define what is a demo, an example?}
+
+
+
+The user manual is articulated around the following sections:
+
+<ul>
+<li> <b>Goals</b>: a light and user friendly presentation of the functionalities provided
+by the application.</li>
+
+<li> <b>Using the Application</b></li>
+
+
+\li Pre-requisites: a formal presentation of the objects manipulated, either as input
+or output
+
+\li <em>Input: Specifications and File Types</em> description of the mandatory input objects,
+together with the file types involved, if any.
+
+\li <em> Output: Specifications and File Types</em>: description of the mandatory output objects,
+together with the file types involved, if any.
+
+<li> <b>Algorithms and Methods</b>: A concise description of the algorithms underlying the application, 
+and bibliographical pointers if appropriate.</li>
+
+<li> <b>Programmers's Workflow</b>: A concise description of the C++ classes
+(and their template parameters) used in the implementation of the
+application. This is meant to ease the development of twin
+applications, using different types (in C++ terminology: different
+models matching a given C++ concept),  or undertaking similar tasks.
+
+Programmer's workflows are represented using 
+UML-like diagrams.  add a link to the spec of such diagrams
+
+</li>
+</ul>
+
+
+\tored{ref for UML diagrams?}
+
+The <b> reference manual</b> is structured as follows:
+
+
+\subsection sec-using-the-applications Application packages i.e. packages from Applications
+\comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+An application package defines a set of utilities i.e. computer programs
+solving related problems, or solving the same problems with different algorithms.
+We illustrate this on two examples:
+
+\li Package  \sfmvolume : Computing molecular surfaces and volumes for
+space filling models.  van der Waals or Solvent Accessible Models are
+space filling models defined by union of balls, and so are
+coarse-grain models whose balls represent pseudo-atoms. The programs
+computing the surface areas or the volume of such unions of balls rely
+on the same algorithms, and are grouped in the same package.
+
+\li Package \sfmcoarsegrain : Coarse graining molecular models. The
+specification of a coarse-graining task may vary: one may want to
+coarse-grain a protein as a whole, or may want to coarse grain the
+lysines independently from the other amino-acids (e.g. to model
+mass-spec cross link experiments), etc. Since all such tasks rely on
+the same algorithms, the corresponding programs are grouped in the
+same package.
+
+The following comments are also in order:
+
+\li Each application package is described in its user
+manual. 
+
+\li Furthermore, the command "--help" lists the mandatory optional
+options of the command-line application.
+
+
+
+
+\subsection sec-using-the-core Core
+\comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+The  \SBLC category being  header-only, the classes provided 
+are accessible upon including the corresponding header files.
+
+However, some packages depend upon external libraries. If such a
+library is not header only, its functionalities must be made
+accessible during the link phase.  Users developing with cmake are
+referred to the CMakeLists.txt provided in the example directory of
+the package, as this file illustrates the linking commands used
+(target_link_libraries).
+
+\subsection sec-using-the-models Models
+\comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+
+\comment{
+Practically, users willing to develop a novel application based on a
+low levels C++ class say C from  the core library need to provide a model 
+--- for a specific biological object need to write a model complying with
+the concept -- models needed to develop one's applications, without entering core
+pacakges: only used to instantiate C++ classes.}
+
+
+As discussed above, \SBLM provides C++ models compliant with C++
+concepts.  These models, which carry some specific biological
+semantic, are grouped by biological concepts, the user manual of each
+biological concept explaining the specific requirements of that
+concept. 
+
+Aside from the models provides, one can naturally implement novel
+models, matching specific needs --- e.g. a new coarse-grain model.  To
+test such a model, it is sufficient to plug it in a class using
+another model of the same concept.  Such examples are typically found
+in the examples directory.
 
 */

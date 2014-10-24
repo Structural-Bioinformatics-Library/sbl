@@ -194,7 +194,7 @@ Three categories of output files are created from the last command line:
 
 \li two xml files representing the atom shelling trees for partner A and for partner B.
 
-\li two input files for Graphviz (see section \ref sec-graphviz) so as
+\li two input files for Graphviz (see section \ref end-use-tuto-applis-post-graphviz) so as
 to visualize the atom shelling trees. For the cases where Graphviz is
 not installed, the option <em> --eps-format </em> tells the program to
 also dump encapsulated postscript (eps) files.
@@ -294,6 +294,11 @@ consists of one or more curves made of circle arcs, called
 Note also that the faces and the circles arcs admit a <em>dual
 graph</em>, with one vertex per face, and one edge per circle
 arc. This graph can be used to visit the patch, as we shall see soon.
+
+\Remark{It has been shown in \cite cpj-rdppi-06 that it exits atoms at
+an interface that are buried within a partner, meaning that they have
+no accessible surface: such atoms are not represented in a binding
+patch.}
 
 \anchor fig-cell-complex-spherical-caps-hds
 <center>

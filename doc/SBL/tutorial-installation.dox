@@ -199,14 +199,29 @@ temporary directory where you will build the library:
 the installation, you can set the SBL_APPLICATIONS tag to ON.
 
 \verbatim
-> cmake \<path/to/your/local/sbl/directory\> -DSBL_APPLICATIONS=ON
+> cmake \<path/to/your/sbl/git/directory\> -DSBL_APPLICATIONS=ON
 \endverbatim
 
-\li 4) running the installation:
+\li 4) running the compilation and the installation:
 
 \verbatim
 > make; make install
 \endverbatim
+
+This last step will compile the applications (if SBL_APPLICATIONS is
+set to ON) and copy the following targets:
+
+\li the include directory of each package in \SBLM and \SBLC in the /usr/include directory,
+
+\li the include directory of the ESBTL library in the /usr/include directory,
+
+\li the Python source code of Python packages into /usr/lib/python,
+
+\li the compiled binaries and python scripts into /usr/bin,
+
+\li the cmake files of the library into /usr/share/cmake,
+
+\li the documentation, the demos of the applications and the source code of the examples into /usr/share/doc.
 
 Note that if a new version of the library is available, you have to
 update your local git repository and to install it again.
@@ -253,8 +268,8 @@ the following command:
 > make test
 \endverbatim
 
-Note that the examples and tests are only compiled locally and are not
-installed.
+Note that the examples and tests are only compiled locally and only
+the sources of the examples or installed (in /usr/share/doc).
 
 \subsection install-advanced-compile-mode Debug vs Release
 
@@ -301,37 +316,9 @@ with the following command-line:
 > doxygen \</path/to/installed/sbl/directory\>/share/doc/SBL/Doxyfile
 \endverbatim
 
-Note that some post-processing are done on the documentation, in
-particular for adding logos on the short description of the
-packages. The sbl-doc-manager.py Python script runs the documentation
-compilation and the post-processing:
-
-\verbatim
-> \</path/to/sbl/git/directory\>/scripts/sbl-doc-manager.py
-\endverbatim
-
-This command will create the sbl_doc directory in your /tmp directory,
-install a local version of the \SBL library (without compilation), and
-then run doxygen and add the logos on the short description of the
-packages. The place of the home page will be printed on the standard
-output at the end of the process. Different options are available for
-managing the documentation in different ways:
-
-\li <em>-w</em> \</path/to/sbl/git/directory\> : specifies the git directory to use as reference.
-
-\li <em>-d</em> \</path/to/doc/install/directory\> : specifies the directory where to compile and install the documentation.
-
-\li <em>-b</em> [f|g] : specifies a browser to run after the compilation for visualizing the documentation (f for firefox and g for google-chrome).
-
-\li <em>-i</em> : compiles the documentation with internal tags to have a more detailed documentation.
-
-\li <em>-p</em> \<package_name\>: compiles the documentation for only one package (links between packages may be broken).
-
-\li <em>-c</em> : cleans the directory where the documentation will be compiled and installed.
-
-Note that the first time you will compile the documentation, a number
-of images corresponding to LaTex formula have to be created, and the
-process could be long. This will also happen each time that you clean
-your documentation directory.
+Note that some optional post-processing are done internally on the
+documentation, in particular for adding logos on the short description
+of the packages. This is done using an internal python script, see the
+\ref sbl-devel-for-sbl-tutorial .
 
 */

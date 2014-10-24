@@ -798,4 +798,67 @@ the package, but not renaming the package in the content of the files
 
 Finally, the command -l will list all available packages.
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+\verbatim
+> \</path/to/sbl/git/directory\>/scripts/sbl-doc-manager.py
+\endverbatim
+
+This command will create the sbl_doc directory in your /tmp directory,
+install a local version of the \SBL library (without compilation), and
+then run doxygen and add the logos on the short description of the
+packages. The place of the home page will be printed on the standard
+output at the end of the process. Different options are available for
+managing the documentation in different ways:
+
+\li <em>-w</em> \</path/to/sbl/git/directory\> : specifies the git directory to use as reference.
+
+\li <em>-d</em> \</path/to/doc/install/directory\> : specifies the directory where to compile and install the documentation.
+
+\li <em>-b</em> [f|g] : specifies a browser to run after the compilation for visualizing the documentation (f for firefox and g for google-chrome).
+
+\li <em>-i</em> : compiles the documentation with internal tags to have a more detailed documentation.
+
+\li <em>-p</em> \<package_name\>: compiles the documentation for only one package (links between packages may be broken).
+
+\li <em>-c</em> : cleans the directory where the documentation will be compiled and installed.
+
+Note that the first time you will compile the documentation, a number
+of images corresponding to LaTex formula have to be created, and the
+process could be long. This will also happen each time that you clean
+your documentation directory.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 */

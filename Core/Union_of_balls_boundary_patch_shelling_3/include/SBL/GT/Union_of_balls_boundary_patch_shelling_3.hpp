@@ -455,7 +455,7 @@ namespace SBL
 		remaining_shells.push(*jt);
 	    }
 	}
-
+      
       //compute the set of mandatory shells, i.e the shells having at
       //least one particle that cannot be found in any other shell
       std::set<typename Ball_shelling_forest::Shell> mandatory_shells;
