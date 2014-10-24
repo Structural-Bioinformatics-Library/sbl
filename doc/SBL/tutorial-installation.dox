@@ -109,17 +109,20 @@ installed in a non standard location, the CGAL_DIR environment
 variable must point to the root directory of <a
 href="http://www.cgal.org">CGAL</a>.
 
-\subsubsection install-quick-prerequisites-ESBTL ESBTL
+\subsubsection install-quick-prerequisites-ESBTL ESBTL (Third party)
 
-The ESBTL library ...
+The <a href="http://esbtl.sourceforge.net">Easy Structural Biology
+Template Library (ESBTL)</a> library is a generic C++ library
+(header-only) for parsing and managing data in a PDB file. It also
+provides geometric representations of molecules using the <a
+href="http://www.cgal.org">CGAL</a> library. 
 
-embarked, third party
-
-easy parsing of PDB files
-
-no installation
-
-geometric representation based on CGAL
+The <a href="http://esbtl.sourceforge.net">ESBTL</a> library is
+provided with the \SBL library as third party, and no installation nor
+setting is necessary. However, if you want to use your own version of
+the <a href="http://esbtl.sourceforge.net">ESBTL</a> library, you can
+set the environment variable ESBTL_DIR to the root directory of your
+own version.
 
 \subsubsection install-quick-prerequisites-EIGEN Eigen (optional)
 
@@ -205,19 +208,62 @@ different parts of the library, and installing it.
 
 \subsection install-complete-directory Non Standard Installation Directory
 
-CMAKE_INSTALL_PREFIX
+When installing the \SBL library, it is possible that you do not have
+the root rights, or that you prefer to install it in a local
+directory. Doing so is simple by setting the cmake variable
+CMAKE_INSTALL_PREFIX to your local install directory when running cmake:
+
+\verbatim
+> cmake \</path/to/sbl/directory\> -DCMAKE_INSTALL_PREFIX=\</path/to/local/install/directory\>
+> make
+> make install
+\endverbatim
 
 \subsection install-complete-examples-tests Examples and Tests Compilation
 
-SBL_EXAMPLES and SBL_TESTS
+While examples are short programs that show the basic functionality
+provided by a package of the \SBLC part, the tests check that each
+package of the \SBLC part can be used on your platform by compiling
+and running short programs that tests the functionality of the
+packages. For compiling all the examples and the tests of the \SBL
+library at the installation, just turn ON the tags SBL_EXAMPLES and
+SBL_TESTS when running cmake:
 
-make test
+\verbatim
+> cmake \</path/to/sbl/directory\> -DSBL_EXAMPLES=ON -DSBL_TESTS=ON
+> make
+\endverbatim
+
+Then, for testing all the packages in \SBLC, just run the tests with
+the following command:
+
+\verbatim
+> make test
+\endverbatim
+
+Note that the examples and tests are only compiled locally and are not
+installed.
 
 \subsection install-complete-compile-mode Debug vs Release
 
-CMAKE_BUILD_TYPE
+It is possible to compile the binaries in Debug or in Release mode
+using the cmake variable CMAKE_BUILD_TYPE. However, since the \SBL
+library is only made of headers and programs, we recommend the Debug
+mode only for the developers. For compiling in Debug mode, one can run
+the following command:
+
+\verbatim
+> cmake \</path/to/sbl/directory\> -DCMAKE_BUILD_TYPE=Debug
+> make 
+\endverbatim
+
+Note that by default, the Release mode is used. Note also that if you
+want debug symbols from other libraries that are not header-only, you
+will have to compile them in Debug mode.
 
 \subsection install-complete-static Static Applications
+
+It is possible create static versions of the applications. 
 
 all libraries should be available in static
 
