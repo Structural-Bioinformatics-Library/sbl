@@ -11,12 +11,21 @@
 \section install-intro Introduction
 \comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
+Here, you will find all the information for compiling and installing
+the \SBL library and its documentation. It is organized as follows:
 
-\section install-quick Quick Install
+\li the section \ref install-dependencies shows all the common
+dependencies of the \SBL library with references to the main pages of
+the corresponding libraries,
+
+\li the section \ref install-quick shows two simple ways to use the
+\SBL library, without and with installation,
+
+\li the section \ref install-advanced shows different common options
+for compiling the library.
+
+\section install-dependencies Dependencies
 \comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
-
-\subsection install-quick-prerequisites Compilation Prerequisites
-\comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 A number of generic packages rely on external dependencies, which have
 to be installed to use these packages. For a specific package, the
@@ -24,7 +33,7 @@ optional dependencies are listed at the end of the implementation
 section of the User Manual. For the sake of a synthetic view, all
 dependencices are summarized thereafter.
 
-\subsubsection install-quick-prerequisites-Boost Boost
+\subsection install-dependencies-prerequisites-Boost Boost
 
 The reference C++ Boost provides various tools used throughout the
 library --- see <a href="http://www.boost.org">Boost home page</a> for
@@ -58,7 +67,7 @@ non-standard location, the BOOST_ROOT environment variable needs to
 point to the root directory of <a
 href="http://www.boost.org">Boost</a>.
 
-\subsubsection install-quick-prerequisites-MPFI GMP, MPFR and MPFI
+\subsection install-dependencies-prerequisites-MPFI GMP, MPFR and MPFI
 
 These libraries provide classes and algorithms for arithmetic purposes:
 
@@ -84,7 +93,7 @@ For each library, if one of them is installed in a non-standard
 location, the \<LIBRARY_NAME\>_DIR environment variable needs to point
 to the root directory of the corresponding library.
 
-\subsubsection install-quick-prerequisites-CGAL CGAL
+\subsection install-dependencies-prerequisites-CGAL CGAL
 
 <a href="http://www.cgal.org"> Computational Geometry Algorithms
 Library (CGAL) </a> provides various central geometric constructions.
@@ -109,7 +118,7 @@ installed in a non standard location, the CGAL_DIR environment
 variable must point to the root directory of <a
 href="http://www.cgal.org">CGAL</a>.
 
-\subsubsection install-quick-prerequisites-ESBTL ESBTL (Third party)
+\subsection install-dependencies-prerequisites-ESBTL ESBTL (Third party)
 
 The <a href="http://esbtl.sourceforge.net">Easy Structural Biology
 Template Library (ESBTL)</a> library is a generic C++ library
@@ -124,7 +133,7 @@ the <a href="http://esbtl.sourceforge.net">ESBTL</a> library, you can
 set the environment variable ESBTL_DIR to the root directory of your
 own version.
 
-\subsubsection install-quick-prerequisites-EIGEN Eigen (optional)
+\subsection install-dependencies-prerequisites-EIGEN Eigen (optional)
 
 The <a href="http://eigen.tuxfamily.org/index.php?title=Main_Page">
 Eigen </a> library is used for matrices' eigen values computation. It
@@ -139,6 +148,9 @@ variable needs to point to the root directory of the <a
 href="http://eigen.tuxfamily.org/index.php?title=Main_Page">Eigen</a>
 library.
 
+
+\section install-quick Quick Use
+\comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 \subsection install-quick-git-no-install Using SBL Without Installation
 \comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
@@ -200,13 +212,13 @@ Note that if a new version of the library is available, you have to
 update your local git repository and to install it again.
 
 
-\section install-complete Complete Install
+\section install-advanced Advanced Install
 \comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 In this section, we show the various options for compiling the
 different parts of the library, and installing it.
 
-\subsection install-complete-directory Non Standard Installation Directory
+\subsection install-advanced-directory Non Standard Installation Directory
 
 When installing the \SBL library, it is possible that you do not have
 the root rights, or that you prefer to install it in a local
@@ -219,7 +231,7 @@ CMAKE_INSTALL_PREFIX to your local install directory when running cmake:
 > make install
 \endverbatim
 
-\subsection install-complete-examples-tests Examples and Tests Compilation
+\subsection install-advanced-examples-tests Examples and Tests Compilation
 
 While examples are short programs that show the basic functionality
 provided by a package of the \SBLC part, the tests check that each
@@ -244,7 +256,7 @@ the following command:
 Note that the examples and tests are only compiled locally and are not
 installed.
 
-\subsection install-complete-compile-mode Debug vs Release
+\subsection install-advanced-compile-mode Debug vs Release
 
 It is possible to compile the binaries in Debug or in Release mode
 using the cmake variable CMAKE_BUILD_TYPE. However, since the \SBL
@@ -261,18 +273,65 @@ Note that by default, the Release mode is used. Note also that if you
 want debug symbols from other libraries that are not header-only, you
 will have to compile them in Debug mode.
 
-\subsection install-complete-static Static Applications
+\subsection install-advanced-static Static Applications
 
-It is possible create static versions of the applications. 
+It is possible to create static versions of the applications by
+setting to ON the cmake variable BUILD_STATIC_SBL:
 
-all libraries should be available in static
+\verbatim
+> cmake \</path/to/sbl/directory\> -DBUILD_STATIC_BUILD=ON
+> make 
+\endverbatim
 
-BUILD_STATIC_SBL
+Note that in order to have a "as most as possible static"
+applications, all the libraries that are used need to be compiled in
+static mode. Note also that only the applications are compiled in
+static mode since the examples and tests are not installed. If one
+wants to compile static examples or static tests, the compilation
+should be done locally for the desired examples or tests.
 
-\subsection install-complete-compile-doc Compiling Documentation
+\subsection install-advanced-compile-doc Documentation Compilation
 
-doxygen
+The documentation is written in <a
+href="http://www.stack.nl/~dimitri/doxygen">Doxygen</a>
+format. Compiling the documentation in your current directory is done
+with the following command-line:
 
-sbl-doc-manager.py
+\verbatim
+> doxygen \</path/to/installed/sbl/directory\>/share/doc/SBL/Doxyfile
+\endverbatim
+
+Note that some post-processing are done on the documentation, in
+particular for adding logos on the short description of the
+packages. The sbl-doc-manager.py Python script runs the documentation
+compilation and the post-processing:
+
+\verbatim
+> \</path/to/sbl/git/directory\>/scripts/sbl-doc-manager.py
+\endverbatim
+
+This command will create the sbl_doc directory in your /tmp directory,
+install a local version of the \SBL library (without compilation), and
+then run doxygen and add the logos on the short description of the
+packages. The place of the home page will be printed on the standard
+output at the end of the process. Different options are available for
+managing the documentation in different ways:
+
+\li <em>-w</em> \</path/to/sbl/git/directory\> : specifies the git directory to use as reference.
+
+\li <em>-d</em> \</path/to/doc/install/directory\> : specifies the directory where to compile and install the documentation.
+
+\li <em>-b</em> [f|g] : specifies a browser to run after the compilation for visualizing the documentation (f for firefox and g for google-chrome).
+
+\li <em>-i</em> : compiles the documentation with internal tags to have a more detailed documentation.
+
+\li <em>-p</em> \<package_name\>: compiles the documentation for only one package (links between packages may be broken).
+
+\li <em>-c</em> : cleans the directory where the documentation will be compiled and installed.
+
+Note that the first time you will compile the documentation, a number
+of images corresponding to LaTex formula have to be created, and the
+process could be long. This will also happen each time that you clean
+your documentation directory.
 
 */
