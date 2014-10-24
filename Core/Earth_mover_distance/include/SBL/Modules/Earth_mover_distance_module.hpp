@@ -6,7 +6,7 @@
 
    \brief Application's module instantiating the eartyh mover distance algorithm.
 
-   \author Tom Dreyfus
+   \author Frederic Cazals and Tom Dreyfus
 */
 
 #ifndef _STL_FSTREAM_
@@ -382,21 +382,26 @@ namespace SBL
     {
       std::string prefix = "";
 
-      //xfc
       if(this->m_with_cc_constraints)
-	prefix += "_with_cc_constraints_";
-      if(this->m_algo_type == 2)
-	prefix += "_algo_type_star_";
-      if(this->m_edge_selection == 2)
-	prefix += "_edge_selection_two_";
+	{
+	  prefix += "_with_cc_constraints_";
 
-      //xfc
-      if(this->m_with_cc_constraints){
-	if(this->m_recursion_mode == RM_refined)
-	  prefix += "_recursion_mode_refined_";
-	else
-	   prefix += "_recursion_mode_coarse_";
-      }
+	  if(this->m_algo_type == AT_star)
+	    prefix += "_algo_star_";
+	  else if(this->m_algo_type == AT_regular)
+	    prefix += "_algo_regular_";
+
+	  if(this->m_edge_selection == ESS_first_found)
+	    prefix += "_edge_selection_first_found_";
+	  else if(this->m_edge_selection == ESS_min_cost)
+	    prefix += "_edge_selection_min_cost_";
+
+	  if(this->m_recursion_mode == RM_refined)
+	    prefix += "_recursion_refined_";
+	  else if(this->m_recursion_mode == RM_coarse)
+	    prefix += "_recursion_coarse_";
+	}
+
       if(this->m_symmetric_mode)
 	prefix += "_symmetric_mode_";
       return prefix;
