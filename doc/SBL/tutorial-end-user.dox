@@ -14,6 +14,9 @@
 This tutorial aims to explain how to use the applications developed
 within \SBL. It is organized as follows:
 
+\li the section \ref end-use-tuto-applis-doc explains how is organized
+the documentation of each application.
+
 \li the section \ref end-use-tuto-applis-run explains generalities on
 the run of an application, from the location of the programs to the
 meaning of the options common to all applications.
@@ -22,16 +25,119 @@ meaning of the options common to all applications.
 existing visualization and post-processing tools that are providing
 for analyzing the output of an application.
 
-\li the section \ref end-use-tuto-applis-doc explains how is organized
-the documentation of each application.
-
 Note that it is assumed that the \SBL library was installed as
 specified in the \ref sbl-installation-guide.
+
+\section end-use-tuto-applis-doc Documentation of Applications
+\comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+The documentation of the applications is accessible from the \ref
+home_page "home page", in the section \ref home-introduction, or on
+the side bar by developing the <b>Structural Bioinformatics
+Library</b> item, then the <b>Packages</b> item, then by clicking on
+the <b>Applications</b> item. On the \SBLA resulting page, different
+categories are displayed, grouping the applications by context. Except
+the \ref sbl-applications-data category, each category corresponds to
+a major release of the \SBL library. Furthermore, all available
+binaries are listed under the categories.
+
+All the applications grouped in a category are accessible by clicking
+on the name of the corresponding category: this action shows a page
+listing all the applications, with a short description and a link to
+their reference and user manuals. While the user manual explains the
+problems solved by the applications and shows how to use the binaries,
+the reference manual lists the classes specifically used for the
+application with their detailed description.
+
+In the following, we explain how to navigate on:
+
+\li the user manual in section \ref end-use-tuto-applis-doc-user,
+
+\li the reference manual in section \ref end-use-tuto-applis-doc-ref.
+
+\subsection end-use-tuto-applis-doc-user Applications User Manual
+
+\todo discuss on the demos and examples, and how to access them
+
+The user manual is articulated around the following sections:
+
+<ul>
+<li> <b>Goals</b>: a light and user friendly presentation of the functionalities provided
+by the application.</li>
+
+<li> <b>Using the Application</b></li>
+
+
+\li Pre-requisites: a formal presentation of the objects manipulated, either as input
+or output
+
+\li <em>Input: Specifications and File Types</em> description of the mandatory input objects,
+together with the file types involved, if any.
+
+\li <em> Output: Specifications and File Types</em>: description of the mandatory output objects,
+together with the file types involved, if any.
+
+<li> <b>Algorithms and Methods</b>: A concise description of the algorithms underlying the application, 
+and bibliographical pointers if appropriate.</li>
+
+<li> <b>Programmers's Workflow</b>: A concise description of the C++ classes
+(and their template parameters) used in the implementation of the
+application. This is meant to ease the development of twin
+applications, using different types (in C++ terminology: different
+models matching a given C++ concept),  or undertaking similar tasks.
+
+Programmer's workflows are represented using 
+UML-like diagrams.  add a link to the spec of such diagrams
+
+</li>
+</ul>
+
+
+\subsection end-use-tuto-applis-doc-ref Applications Reference's Manual
+
+\tored{ref for UML diagrams?}
+
+The <b> reference manual</b> is structured as follows:
+
+
+\subsection sec-using-the-applications Application packages i.e. packages from Applications
+\comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+An application package defines a set of utilities i.e. computer programs
+solving related problems, or solving the same problems with different algorithms.
+We illustrate this on two examples:
+
+\li Package  \sfmvolume : Computing molecular surfaces and volumes for
+space filling models.  van der Waals or Solvent Accessible Models are
+space filling models defined by union of balls, and so are
+coarse-grain models whose balls represent pseudo-atoms. The programs
+computing the surface areas or the volume of such unions of balls rely
+on the same algorithms, and are grouped in the same package.
+
+\li Package \sfmcoarsegrain : Coarse graining molecular models. The
+specification of a coarse-graining task may vary: one may want to
+coarse-grain a protein as a whole, or may want to coarse grain the
+lysines independently from the other amino-acids (e.g. to model
+mass-spec cross link experiments), etc. Since all such tasks rely on
+the same algorithms, the corresponding programs are grouped in the
+same package.
+
+The following comments are also in order:
+
+\li Each application package is described in its user
+manual. 
+
+\li Furthermore, the command "--help" lists the mandatory optional
+options of the command-line application.
+
 
 \section end-use-tuto-applis-run Applications Run
 \comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-\subsection  end-use-tuto-applis-run-location Applications Location
+In the following, we describe where are located the applications and
+the basic options that are common to all the \SBL applications.
+
+\subsection  end-use-tuto-applis-run-location Applications Location and Name
 
 If the cmake variable SBL_APPLICATIONS was set to ON during the
 installation, all the \SBL applications have been compiled and copied
@@ -49,11 +155,25 @@ you can visualize them in the shell using the completion or the
 > ls </path/to/sbl/bin/directory>/sbl-*
 \endverbatim
 
+The name after <em>sbl-</em> corresponds to the generic name of the
+application: all the binaries starting with this same prefix solve the
+same problem. For example <em>sbl-vorlume-txt.exe</em> and
+<em>sbl-vorlume-pdb.exe</em> compute the surface area and the volume
+of the input. The suffix indicates for which model the application is
+made for (e.g <em>-txt</em> for a list of 3D balls in a plain text
+file, or <em>-pdb</em> for a molecule in a PDB file). For example, the
+application <em>sbl-intervor-ABW-atomic.exe</em> computes the
+interfaces between two partners mediated by water molecules (ABW)
+where the input is a family of atoms (atomic), while the application
+<em>sbl-intervor-IGAgW-coarse-grain-one-per-residue.exe</em> computes
+the interfaces found in antibody-antigen complex mediated by water
+molecules (IGAgW) where the input is a family of pseudo-atoms
+(coarse-grain), one per residue (one-per-residue).
 
-\subsection  end-use-tuto-applis-run-options General Options
+\subsection end-use-tuto-applis-run-options General Options
 
-All the \SBL applications are based on \ref sbl-workflow "Workflow and
-Modules" and use a set of common useful options. The first of them is
+All the \SBL applications are based on \ref sbl-workflow "Workflow and Modules"
+and use a set of common useful options. The first of them is
 the option <em>--help</em> that prints on the standard output the list
 of all options of the application. All the options are grouped by module,
 with two exceptions:
@@ -70,8 +190,9 @@ We now focus on the general options and describe their use:
     application into a file in .dot format. Such a file is the input
     of <a href="http://www.graphviz.org/"> Graphviz</a> software, as
     explained in the section \ref end-use-tuto-applis-post-graphviz :
-    it will produce an image containing the graph of the workflow. An
-    example run is:
+    it will produce an image containing the graph of the workflow. For
+    example, generating the JPEG image file example_workflow.jpg from
+    a workflow dot file is done as follows:
 
 \verbatim
 > dot -Tjpg </path/to/workflow/dot/file> -o example_workflow.jpg
@@ -81,36 +202,54 @@ We now focus on the general options and describe their use:
 application on to a plain text file. The name of this file is always
 terminated by __log.
 
-  -v [ --verbose ] [=arg(=1)] (=0)      Dumps high level statistics.
+\li <em>--verbose</em> : a tag for dumping the high level statistics
+associated to the different calculations and the details on the run of
+the application such as which module is currently running or the time
+spend in the calculations in a module. Usually, nothing is printed if
+the verbose tag is not set.
 
-  -c [ --colored-log ] [=arg(=1)] (=0)  Color the log (red for module and 
-                                        loader names, green for statistics, 
-                                        blue for report).
+\li <em>--colored-log</em> : a tag for coloring the log in the
+standard output, making it a lot more readable. Note that the
+coloration depends on the output and will work only on the standard
+output (e.g, it does not work with the option <em>--log</em>). The
+different steps of the application are shown in red, the statistics in
+green, and the report steps in blue.
 
-  -d [ --directory-output ] arg (=.)    Output directory containing the output 
-                                        files (default is current).
+\li <em>--directory-output</em> \</path/to/output/directory\> : an
+option for indicating the directory that will contain the output files
+of the application. By default, it is the current directory. Note that
+the input path has to correspond to an existing directory.
 
-  -o [ --output-prefix ] [=arg(=IMPLICIT)]
-                                        Prefix to add to all output file names.
-
-where are the applications ?
-
-generalities: 
-
--- o for output prefix
-
--- v for verbose
-
--- l for log
-
--- d for directory
-
--- h for help
-
--- workflow for creating the workflow
+\li <em>--output-prefix</em> [prefix] : an option for prefixing all
+the output files in a personalized manner. If not specified, all the
+output files will be prefixed only by the name of the
+application. However, when the same application is run multiple times,
+it could be necessary to identify to which run a file is
+associated. When using the option <em>--output-prefix</em> without any
+argument, a prefix composed by the name of the application and all
+options used that may change the calculations is automatically
+generated. If an input prefix is given, all the output files will be
+prefixed only by this input prefix. Note that if the input prefix is
+"IMPLICIT", the effect will be the same as using the option without
+any argument.
 
 \section end-use-tuto-applis-post Visualization and Post-processing
 \comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+Most of the \SBL applications produce XML files and / or visualization
+files for standard software. This section shows how to process these
+files:
+
+\li in section \ref end-use-tuto-applis-post-PALSE for using
+\refPackage{PALSE} scripts for parsing XML files and reporting
+specific statistics,
+
+\li in section \ref end-use-tuto-applis-post-VMD and \ref
+end-use-tuto-applis-post-pymol for visualizing the 3D outputs of an
+application,
+
+\li in section \ref end-use-tuto-applis-post-graphviz for visualizing
+output graphs of an application.
 
 \subsection end-use-tuto-applis-post-PALSE PALSE (XML easy parsing)
 \comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
@@ -204,124 +343,5 @@ visualization software especially useful to plot <a
 href="http://www.graphviz.org/Gallery.php">various types of diagrams
 </a>. Input files follow the <em>dot</em> file format.
 
-\section end-use-tuto-applis-doc Documentation of Applications
-\comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
-
-\tored{mention cmake and doxygen as requirements}
-
-\tored{what about Qt for the GUI?}
-
-\tored{did we define what is a demo, an example?}
-
-
-
-The user manual is articulated around the following sections:
-
-<ul>
-<li> <b>Goals</b>: a light and user friendly presentation of the functionalities provided
-by the application.</li>
-
-<li> <b>Using the Application</b></li>
-
-
-\li Pre-requisites: a formal presentation of the objects manipulated, either as input
-or output
-
-\li <em>Input: Specifications and File Types</em> description of the mandatory input objects,
-together with the file types involved, if any.
-
-\li <em> Output: Specifications and File Types</em>: description of the mandatory output objects,
-together with the file types involved, if any.
-
-<li> <b>Algorithms and Methods</b>: A concise description of the algorithms underlying the application, 
-and bibliographical pointers if appropriate.</li>
-
-<li> <b>Programmers's Workflow</b>: A concise description of the C++ classes
-(and their template parameters) used in the implementation of the
-application. This is meant to ease the development of twin
-applications, using different types (in C++ terminology: different
-models matching a given C++ concept),  or undertaking similar tasks.
-
-Programmer's workflows are represented using 
-UML-like diagrams.  add a link to the spec of such diagrams
-
-</li>
-</ul>
-
-
-\tored{ref for UML diagrams?}
-
-The <b> reference manual</b> is structured as follows:
-
-
-\subsection sec-using-the-applications Application packages i.e. packages from Applications
-\comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
-
-An application package defines a set of utilities i.e. computer programs
-solving related problems, or solving the same problems with different algorithms.
-We illustrate this on two examples:
-
-\li Package  \sfmvolume : Computing molecular surfaces and volumes for
-space filling models.  van der Waals or Solvent Accessible Models are
-space filling models defined by union of balls, and so are
-coarse-grain models whose balls represent pseudo-atoms. The programs
-computing the surface areas or the volume of such unions of balls rely
-on the same algorithms, and are grouped in the same package.
-
-\li Package \sfmcoarsegrain : Coarse graining molecular models. The
-specification of a coarse-graining task may vary: one may want to
-coarse-grain a protein as a whole, or may want to coarse grain the
-lysines independently from the other amino-acids (e.g. to model
-mass-spec cross link experiments), etc. Since all such tasks rely on
-the same algorithms, the corresponding programs are grouped in the
-same package.
-
-The following comments are also in order:
-
-\li Each application package is described in its user
-manual. 
-
-\li Furthermore, the command "--help" lists the mandatory optional
-options of the command-line application.
-
-
-
-
-\subsection sec-using-the-core Core
-\comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
-
-The  \SBLC category being  header-only, the classes provided 
-are accessible upon including the corresponding header files.
-
-However, some packages depend upon external libraries. If such a
-library is not header only, its functionalities must be made
-accessible during the link phase.  Users developing with cmake are
-referred to the CMakeLists.txt provided in the example directory of
-the package, as this file illustrates the linking commands used
-(target_link_libraries).
-
-\subsection sec-using-the-models Models
-\comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
-
-
-\comment{
-Practically, users willing to develop a novel application based on a
-low levels C++ class say C from  the core library need to provide a model 
---- for a specific biological object need to write a model complying with
-the concept -- models needed to develop one's applications, without entering core
-pacakges: only used to instantiate C++ classes.}
-
-
-As discussed above, \SBLM provides C++ models compliant with C++
-concepts.  These models, which carry some specific biological
-semantic, are grouped by biological concepts, the user manual of each
-biological concept explaining the specific requirements of that
-concept. 
-
-Aside from the models provides, one can naturally implement novel
-models, matching specific needs --- e.g. a new coarse-grain model.  To
-test such a model, it is sufficient to plug it in a class using
-another model of the same concept.  Such examples are typically found
-in the examples directory.
 
 */

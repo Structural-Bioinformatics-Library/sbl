@@ -850,6 +850,44 @@ your documentation directory.
 
 
 
+\subsection sec-using-the-core Core
+\comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+The  \SBLC category being  header-only, the classes provided 
+are accessible upon including the corresponding header files.
+
+However, some packages depend upon external libraries. If such a
+library is not header only, its functionalities must be made
+accessible during the link phase.  Users developing with cmake are
+referred to the CMakeLists.txt provided in the example directory of
+the package, as this file illustrates the linking commands used
+(target_link_libraries).
+
+\subsection sec-using-the-models Models
+\comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+
+\comment{
+Practically, users willing to develop a novel application based on a
+low levels C++ class say C from  the core library need to provide a model 
+--- for a specific biological object need to write a model complying with
+the concept -- models needed to develop one's applications, without entering core
+pacakges: only used to instantiate C++ classes.}
+
+
+As discussed above, \SBLM provides C++ models compliant with C++
+concepts.  These models, which carry some specific biological
+semantic, are grouped by biological concepts, the user manual of each
+biological concept explaining the specific requirements of that
+concept. 
+
+Aside from the models provides, one can naturally implement novel
+models, matching specific needs --- e.g. a new coarse-grain model.  To
+test such a model, it is sufficient to plug it in a class using
+another model of the same concept.  Such examples are typically found
+in the examples directory.
+
+
 
 
 
