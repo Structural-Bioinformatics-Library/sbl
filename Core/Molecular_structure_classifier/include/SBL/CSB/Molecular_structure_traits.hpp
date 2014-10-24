@@ -68,6 +68,7 @@ namespace SBL
 
       typedef ParticleWithSystemLabelTraits                       Particle_traits;
 
+      //! \copydoc SBL::Models::T_Particle_with_system_label_traits::Partner_labels_traits
       typedef typename ParticleWithSystemLabelTraits::
       Partner_labels_traits                                       Partner_labels_traits;
 
@@ -86,6 +87,7 @@ namespace SBL
       typedef T_Hierarchical_labels_forest
       <Extra_labels_traits>                                       Extra_labels_forest;
 
+      //! Geometric representation of a molecule where particles have a label.
       typedef MolecularStructure                                  Molecular_structure;
 
       typedef typename MolecularStructure::Particle               Particle;

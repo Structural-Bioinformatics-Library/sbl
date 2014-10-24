@@ -18,7 +18,14 @@ if(NOT CMAKE_BUILD_TYPE)
 endif()
 message(STATUS "Building in ${CMAKE_BUILD_TYPE} mode...")
 
-configure_file ("${SBL_DIR}/cmake/Modules/SBLConfig.h.in" "${PROJECT_BINARY_DIR}/SBLConfig.h")
+if(EXISTS ${SBL_DIR}/cmake/Modules/SBLConfig.h.in)
+  configure_file ("${SBL_DIR}/cmake/Modules/SBLConfig.h.in" "${PROJECT_BINARY_DIR}/SBLConfig.h")
+else()
+  if(EXISTS ${SBL_DIR}/share/cmake/Modules/SBLConfig.h.in)
+    configure_file ("${SBL_DIR}/share/cmake/Modules/SBLConfig.h.in" "${PROJECT_BINARY_DIR}/SBLConfig.h")
+  endif()
+endif()
+
 include_directories("${PROJECT_BINARY_DIR}")
 
 include(${SBL_CMAKE_DIR}/SBL_UseLibraries.cmake)

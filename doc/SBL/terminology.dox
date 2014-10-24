@@ -70,6 +70,24 @@ of the chains of an input protein, each polypeptide chain defines a
 molecular system.
 
 
+\section def-space-filling-model Space Filling Models
+
+\tored{Some talk about the representation of an atom with a ball, the
+different models, etc... May be, take the existing stuff on the main
+page ?}
+
+\toblue{A space filling model is a geometric model associated to a
+conformation where each atom is represented by a ball. A finite family
+of balls is denoted \eql{\balls}, the \eql{i}-th ball is denoted
+\eql{\balli}, and its bounding sphere \eql{\spherei}. The union of the
+balls in \eql{\balls} is the space filling model of \eql{\balls} and
+is denoted \eql{\sfmballs = \bigcup_\balls\balli}. The boundary
+operator is denoted \eql{\boundary{}}. For example,
+\eql{\boundary{\balli}} is exactly the sphere \eql{\spherei}. Also,
+the boundary of the space filling model of \eql{\balls} is denoted
+\eql{\boundary{\sfmballs}}.
+}
+
 \section def-atomic-radii Atomic Radii
 
 Atomic radii are manipulated using classes from SBL and ESBTL: 

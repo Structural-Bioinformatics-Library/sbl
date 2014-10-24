@@ -49,6 +49,9 @@ output. With modules, an application workflow consists of
 interconnected modules.
 \end{itemize}
 
+\td{for the moment, no portability on Windows: issue with MPFI library
+unsolved}
+
 \paragraph{The \sbl for end-users.} End
 users will find in the \sbl portable applications running on Linux,
 MacOS, and Windows. These applications split into the following
@@ -97,6 +100,8 @@ a handful of python lines away.
 Development with the \sbl can occur at two levels.
 \medskip
 
+\td{into four subsections: in fact, five with the modules}
+
 Low level developments may use classes from \sblcore
 and \sblmodels. In fact, such developments are equivalent to those
 based upon C++ libraries such as CGAL (\url{http://www.cgal.org/}) or
@@ -125,6 +130,9 @@ Intermediate level developments should be based upon modules, since
 modules allow the development of applications without the burden of
 instantiating low level classes.  In fact, once modules are available,
 designing an application merely consists of connecting modules.
+
+\td{pymol: for the moment, not available, but I can work on it
+(generalizing what was done with Romain)}
 
 \paragraph{Interoperability.} The \sbl is interoperable with existing
 molecular modeling systems, at several levels:

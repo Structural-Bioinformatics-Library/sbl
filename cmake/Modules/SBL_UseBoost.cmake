@@ -1,6 +1,7 @@
 message(STATUS "Looking for Boost library...")
 
 find_package(Boost COMPONENTS regex program_options filesystem serialization thread system REQUIRED)
+#find_package(Boost COMPONENTS regex program_options filesystem serialization thread system REQUIRED)
 
 if(Boost_FOUND)
 
@@ -17,6 +18,9 @@ if(Boost_FOUND)
     set(SBL_COMMON_LIBS "${SBL_COMMON_LIBS};${Boost_REGEX_LIBRARY};${Boost_PROGRAM_OPTIONS_LIBRARY};${Boost_FILESYSTEM_LIBRARY};${Boost_SERIALIZATION_LIBRARY};${Boost_THREAD_LIBRARY};${Boost_SYSTEM_LIBRARY}")
   else()
     set(SBL_COMMON_LIBS "${Boost_REGEX_LIBRARY};${Boost_PROGRAM_OPTIONS_LIBRARY};${Boost_FILESYSTEM_LIBRARY};${Boost_SERIALIZATION_LIBRARY};${Boost_THREAD_LIBRARY};${Boost_SYSTEM_LIBRARY}")
+#    set(SBL_COMMON_LIBS "${SBL_COMMON_LIBS};${Boost_REGEX_LIBRARY};${Boost_PROGRAM_OPTIONS_LIBRARY};${Boost_FILESYSTEM_LIBRARY};${Boost_SERIALIZATION_LIBRARY};${Boost_THREAD_LIBRARY};${Boost_SYSTEM_LIBRARY}")
+#  else()
+#    set(SBL_COMMON_LIBS "${Boost_REGEX_LIBRARY};${Boost_PROGRAM_OPTIONS_LIBRARY};${Boost_FILESYSTEM_LIBRARY};${Boost_SERIALIZATION_LIBRARY};${Boost_THREAD_LIBRARY};${Boost_SYSTEM_LIBRARY}")
   endif()
 else()
   message(STATUS "This program requires the Boost library, and will not be compiled.")
