@@ -284,7 +284,8 @@ namespace SBL
 		<< ratios_per_shelling_order[i].front() << " "
 		<< ratios_per_shelling_order[i][med_index] << " " 
 		<< ratios_per_shelling_order[i].back() << std::endl;
-	  else
+	  //	  else 
+	  else if(ratios_per_shelling_order[i].size() == 1)
 	    out << "-- shelling order " << (i+1) << " (min / median / max): " 
 		<< ratios_per_shelling_order[i].front() << " "
 		<< ratios_per_shelling_order[i].front() << " " 
