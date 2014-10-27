@@ -1,7 +1,7 @@
 /**
 \page sbl-end-user-tutorial End-User Tutorial
 
-\brief Tutorial guiding an end-user for installing the library and using it.
+\brief Tutorial guiding an end-user for using the \SBL applications.
 
 \details
 
@@ -28,6 +28,7 @@ for analyzing the output of an application.
 Note that it is assumed that the \SBL library was installed as
 specified in the \ref sbl-installation-guide.
 
+
 \section end-use-tuto-applis-doc Documentation of Applications
 \comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
@@ -49,65 +50,21 @@ problems solved by the applications and shows how to use the binaries,
 the reference manual lists the classes specifically used for the
 application with their detailed description.
 
-In the following, we explain how to navigate on:
+In the following, we explain what is:
 
-\li the user manual in section \ref end-use-tuto-applis-doc-user,
+\li an Application package in section \ref end-use-tuto-applis-doc-package,
 
-\li the reference manual in section \ref end-use-tuto-applis-doc-ref.
+\li the user manual of an application in section \ref end-use-tuto-applis-doc-user,
 
-\subsection end-use-tuto-applis-doc-user Applications User Manual
+\li the reference manual of an application in section \ref end-use-tuto-applis-doc-ref.
 
-\todo discuss on the demos and examples, and how to access them
+\subsection end-use-tuto-applis-doc-package Application packages i.e. packages from Applications
 
-The user manual is articulated around the following sections:
+An application package defines a set of utilities i.e. computer
+programs solving related problems, or solving the same problems with
+different algorithms.  We illustrate this on two examples:
 
-<ul>
-<li> <b>Goals</b>: a light and user friendly presentation of the functionalities provided
-by the application.</li>
-
-<li> <b>Using the Application</b></li>
-
-
-\li Pre-requisites: a formal presentation of the objects manipulated, either as input
-or output
-
-\li <em>Input: Specifications and File Types</em> description of the mandatory input objects,
-together with the file types involved, if any.
-
-\li <em> Output: Specifications and File Types</em>: description of the mandatory output objects,
-together with the file types involved, if any.
-
-<li> <b>Algorithms and Methods</b>: A concise description of the algorithms underlying the application, 
-and bibliographical pointers if appropriate.</li>
-
-<li> <b>Programmers's Workflow</b>: A concise description of the C++ classes
-(and their template parameters) used in the implementation of the
-application. This is meant to ease the development of twin
-applications, using different types (in C++ terminology: different
-models matching a given C++ concept),  or undertaking similar tasks.
-
-Programmer's workflows are represented using 
-UML-like diagrams.  add a link to the spec of such diagrams
-
-</li>
-</ul>
-
-
-\subsection end-use-tuto-applis-doc-ref Applications Reference's Manual
-
-\tored{ref for UML diagrams?}
-
-The <b> reference manual</b> is structured as follows:
-
-
-\subsection sec-using-the-applications Application packages i.e. packages from Applications
-\comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
-
-An application package defines a set of utilities i.e. computer programs
-solving related problems, or solving the same problems with different algorithms.
-We illustrate this on two examples:
-
-\li Package  \sfmvolume : Computing molecular surfaces and volumes for
+\li Package \sfmvolume : Computing molecular surfaces and volumes for
 space filling models.  van der Waals or Solvent Accessible Models are
 space filling models defined by union of balls, and so are
 coarse-grain models whose balls represent pseudo-atoms. The programs
@@ -122,13 +79,99 @@ mass-spec cross link experiments), etc. Since all such tasks rely on
 the same algorithms, the corresponding programs are grouped in the
 same package.
 
-The following comments are also in order:
+\subsection end-use-tuto-applis-doc-user Application User Manual
 
-\li Each application package is described in its user
-manual. 
+The <b> user manual </b> is articulated around the following sections:
 
-\li Furthermore, the command "--help" lists the mandatory optional
-options of the command-line application.
+<ul>
+<li> <b>Goal</b>: a light and user friendly presentation of the functionalities provided
+by the application.</li>
+
+<li> <b>Using the Application</b>: demonstrations of the use of the
+binaries, one subsection per binary. Each demonstration relies upon an
+execution of a binary with input files and options. All the
+demonstrations are accessible from the
+\<install_directory\>/share/doc/SBL/demos </li>
+
+\li Pre-requisites: a formal presentation of the objects manipulated, either as input
+or output
+
+\li <em>Input: Specifications and File Types</em> a description of the
+mandatory input objects, together with the file types involved, if
+any.
+
+\li <em> Output: Specifications and File Types</em>: a description of
+the mandatory output objects, together with the file types involved,
+if any.
+
+<li> <b>Algorithms and Methods</b>: a concise description of the algorithms underlying the application, 
+and bibliographical pointers if appropriate.</li>
+
+<li> <b>Programmers's Workflow</b>: a concise description of the C++ classes
+(and their template parameters) used in the implementation of the
+application. This is meant to ease the development of twin
+applications, using different types (in C++ terminology: different
+models matching a given C++ concept),  or undertaking similar tasks.
+
+Programmer's workflows are automatically generated by the binaries and
+are represented using <a href="http://www.uml.org">UML</a>-like
+diagrams. An example workflow for computing the volume and surface
+area of a molecule is presented on Fig. \ref fig-example-workflow. The
+gray rhombus represents the start and the end of the application:
+
+\li the out-going edges from the start indicates the first steps
+(without particular order) that will be processed. When some steps are
+optional, the options to set for processing these optional steps are
+indicated with the start rhombus.
+
+\li the in-going edges to the end indicates the steps for which there
+will be output files (low-level statistics, visualization files,
+serialized data structures, etc...)
+
+The white rectangles indicate the loaders, i.e steps that will allow
+to load from input files or from command-lines the input of the
+application. The white ellipses indicate the modules, i.e steps that
+will transform an input into an output. Note that modules have always
+only one input. If several inputs are required, one needs to use
+binary logical operators (and , or), that are represented by white
+triangles in the workflow: a logical operator has always two in-going
+edges and one out-going edge. When loaders and modules have options,
+these options are listed under the name of the step. Optional modules
+are indicated by a dashed white ellipse. It is possible that one or
+more steps have to be repeated a number of time, as these steps were
+in a loop. When a step is at the start of a loop, its in-going edge is
+represented with multiple arrows with different shades of gray. All
+the steps that are reachable from the start of the loop are also in
+the loop.
+
+\anchor fig-example-workflow 
+
+\dotfile "sbl-vorlume-pdb__workflow.dot" 
+
+  Note that the workflow is depending on the binary: an application
+  computing the surface area and the volume of the input does not
+  describe enough the input.
+
+</li>
+</ul>
+
+
+\subsection end-use-tuto-applis-doc-ref Applications Reference Manual
+
+
+The <b> reference manual</b> of the applications lists the classes
+specific to the corresponding application. One expect the following classes:
+
+\li The workflow class: it is the main class where the workflow of the
+application is designed as a graph connecting loaders and modules.
+
+\li The traits class: it is the class defining the types used in the
+workflow class.
+
+\li The specific modules and loaders: when calculations are specific
+to an application, the corresponding steps are encoded directly in the
+application. This leads to classes corresponding to modules or loaders
+that are in the reference manual of the application.
 
 
 \section end-use-tuto-applis-run Applications Run
