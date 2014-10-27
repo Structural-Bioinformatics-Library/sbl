@@ -274,8 +274,48 @@ refers to the concept it represents in the \SBLM documentation.
 
 \subsection devel-with-sbl-models-devel Developing SBL Models
 
+Developing a model consists to develop a C++ class that follows a C++
+concept described in one of the packages in \SBLM . For example, the
+concept \refPackage{ParticleTraits} defines types defining a
+particle. A model of this concept is the class
+SBL::Models::Default_atom_with_epick_traits, that represents an atom
+where the coordinates are represented with double number type. For
+adding a radius to an atom, one should use the class
+SBL::Models::Default_annotated_atom_with_epick_traits that adds to the
+atom an annotated name and an annotated radius. In practice, the class
+SBL::Models::Default_annotated_atom_with_epick_traits inherits from
+the class SBL::Models::Default_atom_with_epick_traits and redefine
+some types related to the atom.
+
+All the requirements of a concept is described in the user manual of
+the corresponding package in \SBLM. Furthermore, each time that a
+class has as template argument a concept represented by a package in
+\SBLM, this template argument is documented and reference the
+corresponding package in \SBLM.
+
 \section devel-with-sbl-workflow Creating a Workflow
 
+All \SBL applications are designed with a workflow class, that is a
+class that registers modules and loaders, and link them in a directed
+graph such that it describes how the calculations are run along the
+process. The main class to use is the class
+SBL::Modules::Module_based_workflow , that offers all the
+functionality for creating this graph. For a detailed description of
+the class SBL::Modules::Module_based_workflow, and its underlying
+mechanisms, we refer you to the user manual of the package
+\refPackage{Module_base}.
+
 \section devel-with-sbl-modules Creating Modules and Loaders
+
+As exposed in the section \ref devel-with-sbl-workflow, a wokrflow in
+\SBL is a graph connecting loaders and modules. If one wants to
+develop its own loaders and modules, it is possible by inheriting the
+base classes SBL::Modules::Loader_base and
+SBL::Modules::Module_base. These classes have pure virtual methods,
+meaning that some methods will have to be re-implemented in order to
+use them in the workflow. A complete description on how to create
+modules and loaders is provided in the user manual ofthe package
+\refPackage{Module_base}.
+
 
 */

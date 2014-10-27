@@ -343,15 +343,20 @@ $sel set radius 3.1
 The first line creates a selection with the proper atoms. The second
 one sets the proper radius, by adding the radius of a water probe to
 the group radius of a \eql{C_{\alpha}} atom. Note that this latter
-radius comes from the application itself (to be precise, from the PDB
-loader via the ESBTL library), rather than from VMD.
+radius comes from the application itself (to be precise, from the
+package \refPackage{ParticleAnnotator}), rather than from VMD.
 
-
-\tored{fast load: status?}
-
+Note also that using the loading state option of VMD may take a lot of
+time for loading our visualization state files, and particularly when
+these files contain geometric objects rather than selections. In order
+to speed-up the process, the \SBL library provides a VMD plugin called
+fast-load that can be found in the git repository, in the sub-directory
+<em>scripts/vmd</em>.
 
 \subsection end-use-tuto-applis-post-pymol PyMOL
 \comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+\todo the code is not yet prepared
 
 <b> PyMOL </b> The program <a href="http://www.pymol.org/"> PyMOL</a>
 is a molecular visualization system on an open-source foundation.  See
@@ -379,12 +384,17 @@ visual objects so as to see the spheres with the new radii.
 \subsection end-use-tuto-applis-post-graphviz Graphviz (Graph visualization)
 \comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-\tored{fc: is dot the file format?}
-
-<a href="http://www.graphviz.org/"> Graphviz</a> is a graph
+<a href="http://www.graphviz.org/">Graphviz</a> is a graph
 visualization software especially useful to plot <a
 href="http://www.graphviz.org/Gallery.php">various types of diagrams
-</a>. Input files follow the <em>dot</em> file format.
+</a>. Input files follow the <em>dot</em> file format, and different
+programs allow to generate pictures of the graphs such as <em>dot/em>
+(for a hierarchical embedding), <em>circo/em> (for a circular
+embedding), etc...  The <em>dot</em> file format is used in our
+applications when an output is a graph, and in particular for
+visualizing the workflow of an application.
+
+
 
 
 */
