@@ -9,9 +9,81 @@
 
 \section devel-with-sbl-intro Introduction
 
+This tutorial aims to help developers for programming using the \SBL
+library. Each section focus on a particular task:
+
+-- in section \ref devel-with-sbl-compile : compiling a program that uses the \SBL library,
+
+-- in section \ref devel-with-sbl-models : using the existing \SBLA with different \SBLM, or user-defined \SBLM ,
+
+-- in section \ref devel-with-sbl-workflow : creating its own application using the \ref sbl-workflow framework,
+
+-- in section \ref devel-with-sbl-modules : developing its own \ref sbl-workflow-loaders and \ref  sbl-workflow-modules .
+
 \section devel-with-sbl-compile Compiling with SBL
 
-cmake, SBL_COMMON_LIBS, SBL_USE_LIBS, create_sbl_program, etc...
+As mentioned in the \ref sbl-installation-guide , we use <a
+href="http://www.cmake.org/">CMake</a> for compiling programs based on
+the \SBL library : it works with a configuration file called
+<em>CMakeLists.txt</em> that creates the make file required for
+compiling all the programs configures in the <em>CMakeLists.txt</em>
+file. Here is an example configuration file:
+
+\include "Alpha_complex_of_molecular_model/CMakeLists.txt"
+
+The different functions used in the <em>CMakeLists.txt</em> file are:
+
+\verbatim
+cmake_minimum_required(VERSION 2.6)
+\endverbatim
+
+It checks that the current version of <a href="http://www.cmake.org/">CMake</a> is at least 2.6.
+
+\verbatim
+set(SBL_USE_LIBS ESBTL CGAL MPFR GMP Boost)
+\endverbatim
+
+It sets all the libraries used by the \SBL libraries for compiling the
+programs, as explained in section \ref devel-with-sbl-compile-libs .
+
+\verbatim
+find_package(SBL)
+\endverbatim
+
+It looks for a file <em>SBLConfig.cmake</em> on standard path of cmake,
+or on a directory pointed by the environment variable SBL_DIR, as
+explained in section \ref devel-with-sbl-compile-find . 
+
+\verbatim
+include(${SBL_USE_FILE}) 
+\endverbatim
+
+It sets a number of flags for including headers and linking to
+libraries during the compilation, as explained in section \ref
+devel-with-sbl-compile-use-file .
+
+\verbatim
+create_sbl_program(example_alpha_complex_of_molecular_model)
+\endverbatim
+
+It creates a target in the make file for compiling the cpp
+example_alpha_complex_of_molecular_model, as explained in section \ref
+devel-with-sbl-compile-create .
+
+
+\section devel-with-sbl-compile-libs Linking Libraries to SBL programs
+
+The \SBL library relies upon a number of libraries that needs to be
+included or linked during the compilation: the variable
+<em>SBL_USE_LIBS</em> lists all of them.
+
+SBL_COMMON_LIBS, SBL_USE_LIBS, create_sbl_program, etc...
+
+\section devel-with-sbl-compile-find Finding SBL location 
+
+\section devel-with-sbl-compile-use-file Setting Include and Link flags for SBL
+
+\section devel-with-sbl-compile-create Creating an executable
 
 \section devel-with-sbl-models Creating SBL Models
 
