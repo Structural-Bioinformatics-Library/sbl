@@ -71,19 +71,115 @@ example_alpha_complex_of_molecular_model, as explained in section \ref
 devel-with-sbl-compile-create .
 
 
-\section devel-with-sbl-compile-libs Linking Libraries to SBL programs
+\subsection devel-with-sbl-compile-libs Linking Libraries to SBL programs
 
 The \SBL library relies upon a number of libraries that needs to be
 included or linked during the compilation: the variable
-<em>SBL_USE_LIBS</em> lists all of them.
+<em>SBL_USE_LIBS</em> aims to list all of them. Note that the
+libraries listed in <em>SBL_USE_LIBS</em> needs to have an associated
+<em>SBL_Use\<LIB_NAME\>.cmake</em> file in a standard path or in a
+path <a href="http://www.cmake.org/">CMake</a> can find it. Such files
+are provided for all the libraries required for compiling a program
+that requires only the \SBL library. If the files are not the standard
+path, it is possible to indicate the directories that contain them
+using the cmake variable <em>CMAKE_MODULE_PATH</em>.
 
-SBL_COMMON_LIBS, SBL_USE_LIBS, create_sbl_program, etc...
+It is possible that one want to use other libraries. To do that, the
+following steps are required:
 
-\section devel-with-sbl-compile-find Finding SBL location 
+\li finds the library location, for example using the cmake function
+<em>find_package</em>, as explained in section \ref
+devel-with-sbl-compile-find (note that some libraries are using other
+software than <a href="http://www.cmake.org/">CMake</a> for
+configuring the make files: please check that it is supported by <a
+href="http://www.cmake.org/">CMake</a> on its documentation),
 
-\section devel-with-sbl-compile-use-file Setting Include and Link flags for SBL
+\li includes the directories containing the headers using the cmake
+function <em>include_directories</em>,
 
-\section devel-with-sbl-compile-create Creating an executable
+\li links the libraries (if necessary) by adding the flags to the cmake
+variable SBL_COMMON_LIBS (note that the cmake method
+<em>target_link_libraries</em> allows to link the libraries, but in
+order to have an homogeneous way to link all the libraries during the
+compilation, we recommend you to use the cmake variable
+SBL_COMMON_LIBS).
+
+All these steps may be directly included in your
+<em>CMakeLists.txt</em> file, or in a file called
+<em>SBL_Use\<LIB_NAME\>.cmake</em>. In the latter case, you can just
+use the cmake variable <em>SBL_USE_LIBS</em> in your
+<em>CMakeLists.txt</em> file for including and linking your
+library. Note that this latter case allows to use your libraries in
+different <em>CMakeLists.txt</em> file without duplicating the code.
+
+\subsection devel-with-sbl-compile-find Finding SBL location 
+
+In order to find the location of the \SBL library, we use the cmake
+method <em>find_package</em>: this method looks for a
+<em>SBLConfig.cmake</em> file (or eventually a <em>FindSBL.cmake</em>
+file) in the cmake path. As mentioned in section \ref
+devel-with-sbl-compile-libs , if your library is not in a standard
+path, the cmake variable <em>CMAKE_MODULE_PATH</em> lists all the
+directories where <a href="http://www.cmake.org/">CMake</a> should
+look for these files.
+
+When found, this file is processed and a cmake variable
+<em>SBL_FOUND</em> is created and set to <em>ON</em>, indicating that
+the library was correctly found. In addition, it sets a number of
+cmake variables for finding all other files used by <a
+href="http://www.cmake.org/">CMake</a> with the \SBL library. In
+particular, it sets the cmake variable SBL_USE_FILE to the location of
+the file <em>UseSBL.cmake</em> that will include all the dependencies
+of the \SBL library.
+
+\subsection devel-with-sbl-compile-use-file Setting Include and Link
+
+As mentioned in section \ref devel-with-sbl-compile-find, including
+the file pointed by the cmake variable <em>SBL_USE_FILE</em> will configure
+most of the other cmake variables required for compiling a program. In
+particular, it does the following tasks:
+
+\li setting the version number of the \SBL library,
+
+\li setting the compile mode to Release if no one has been given,
+
+\li including the header <em>SBLConfig.h</em> used in all applications,
+
+\li configuring all the external libraries by including and
+configuring the link to the programs,
+
+\li including all headers from the \SBLC and \SBLM parts of the \SBL
+library,
+
+\li including the cmake methods designed specially for the \SBL
+library,
+
+\li adding all the possible warnings (excepting the unused local
+typedefs warning) if compiling in debug mode,
+
+\li including the mandatory flags for compiling in static mode, if the
+cmake variable <em>BUILD_STATIC_TYPE</em> was defined and set to
+<em>ON</em>.
+
+\subsection devel-with-sbl-compile-create Creating an executable
+
+We provide two methods for creating a program using the \SBL library:
+
+\li <em>create_sbl_program</em> : it takes at least one argument, that
+is the name of the main source file (.cpp); all other optional
+arguments are other source files (.cpp) required for compiling the
+main source file. 
+
+\li <em>create_sbl_application</em> : it does the same, but in
+addition offers the possibility to install the resulting binary, i.e
+to copy it in a <em>bin</em> target directory.
+
+In both cases, a binary will be created with the name of the main
+source file, and the extension <em>.exe</em>. It is also in this
+method that all the libraries listed in <em>SBL_USE_LIBS</em> (or the
+flags in <em>SBL_COMMON_LIBS</em>) are linked.
+
+These methods are defined in the file <em>cmake/Modules/SBL_CreateSBLProgram.cmake</em>
 
 \section devel-with-sbl-models Creating SBL Models
 
