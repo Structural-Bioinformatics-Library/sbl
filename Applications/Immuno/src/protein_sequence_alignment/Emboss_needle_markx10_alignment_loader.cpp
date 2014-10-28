@@ -1,6 +1,9 @@
 // file Emboss_needle_markx10_alignment_loader.cpp
 
 #include "Emboss_needle_markx10_alignment_loader.hpp"
+// DEBUG
+#include <iostream>
+#include <fstream>
 
 void 
 Emboss_needle_markx10_alignment_loader::

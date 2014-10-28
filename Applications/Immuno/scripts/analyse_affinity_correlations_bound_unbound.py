@@ -95,11 +95,16 @@ def fetch_vorlume_data_unbound(packings, volumes, bfactors, solvent_accessible_s
             volumes[pdb_id] = {}
             bfactors[pdb_id] = {}
             solvent_accessible_surface[pdb_id] = {}
-        solvation_params[pdb_id] = {}
-        fetch_vorlume_data(packings[pdb_id], volumes[pdb_id], bfactors[pdb_id], 
-                           solvent_accessible_surface[pdb_id], solvation_params[pdb_id], 
-                           cur_dir, prefix, solvation_params_only)
-
+            solvation_params[pdb_id] = {}
+            fetch_vorlume_data(packings[pdb_id], volumes[pdb_id], bfactors[pdb_id], 
+                               solvent_accessible_surface[pdb_id], solvation_params[pdb_id], 
+                               cur_dir, prefix, solvation_params_only)
+        else:
+            solvation_params[pdb_id] = {}
+            fetch_vorlume_data(packings, volumes, bfactors, 
+                               solvent_accessible_surface, solvation_params[pdb_id], 
+                               cur_dir, prefix, solvation_params_only)
+            
         
 # Reads the output of corlume (which has called vorpack) to get the
 # volume of all atoms in the complex. Their packing is also computed
@@ -108,6 +113,8 @@ def fetch_vorlume_data(packings, volumes, bfactors, solvent_accessible_surface, 
     if(prefix == ""):
         db = utils.prepare_PALSE_database(res_dir, "sbl-vorlume-pdb-whole-output__surface_volumes.xml") 
     else:
+        # DEBUG
+        # print(res_dir, "%s__surface_volumes.xml" % prefix)
         db = utils.prepare_PALSE_database(res_dir, "%s__surface_volumes.xml" % prefix) 
         
     items = db.get_all_elements_from_database("restrictions/item")[0]
@@ -235,8 +242,8 @@ header =  "pdb_id " + \
           "p_ratio_log_vol_not_int " + \
           "s_diff_bfactors " + \
           "p_ratio_bfactors " + \
-          "solvation" + \
-          "solvation_eisen" + \
+          "solvation " + \
+          "solvation_eisen " + \
           "solvation_zhou" + \
           "\n"
 out_fh.write(header)
@@ -277,6 +284,7 @@ for res_dir in sorted(os.listdir(".")):
     nb_interface_atoms_matched = 0
     nb_atoms_not_at_interface_matched = 0
     nb_atoms_matched = 0
+    nb_missing_atoms = 0
 
     dummy = 0
 
@@ -297,13 +305,13 @@ for res_dir in sorted(os.listdir(".")):
     fetch_vorlume_data(packing_all_bound, volume_all_bound,
                        b_factors_all_bound,
                        solvent_accessible_surface_all_bound,
-                       solvation_parameters_all_bound, res_dir
+                       solvation_parameters_all_bound, res_dir,
                        "residue_dependent_atomic_hydrophobicity", False)
     fetch_vorlume_data(dummy, dummy, dummy, dummy,
-                       solvation_parameters_all_bound_eisen, res_dir
+                       solvation_parameters_all_bound_eisen, res_dir,
                        "eisenberg_solvation_parameters", True)
     fetch_vorlume_data(dummy, dummy, dummy, dummy,
-                       solvation_parameters_all_bound_zhou, res_dir
+                       solvation_parameters_all_bound_zhou, res_dir,
                        "zhou_solvation_parameters", True)
 
     fetch_vorpack_data_bound(packing_interface_bound,
@@ -380,11 +388,13 @@ for res_dir in sorted(os.listdir(".")):
             # the current partner was not found in the matchings (error
             # during the alignment)
             if not key in matchings:
+                print("Partner not found: %s" % key)
                 continue
             # the current atom serial number in the unbound structure
             # was not found in the matchings (misalignement, missing
             # residue / atom)
             if not u_ser_num in matchings[key]:
+                nb_missing_atoms += 1
                 continue
             b_ser_num = matchings[key][u_ser_num]
             
@@ -525,7 +535,7 @@ for res_dir in sorted(os.listdir(".")):
     # same for all atoms, not only interface
     # max of number of atoms in the complex vs number of atoms in each individual partner
     # print(pdb_id_and_chains, len(volume_all_bound), sum([len(volume_all_unbound[key]) for key in volume_all_unbound]))
-    nb_atoms = max(len(volume_all_bound), sum([len(volume_all_unbound[key]) for key in volume_all_unbound]))
+    nb_atoms = nb_missing_atoms + nb_atoms_not_at_interface_matched + nb_interface_atoms_matched
     ratio_matched = (nb_atoms_not_at_interface_matched + nb_interface_atoms_matched) / nb_atoms
     # print(ratio_matched)
 

@@ -36,7 +36,7 @@ run_alignment(std::vector<std::string> &sequences)
       ss << tmp_sequence_file_prefix << i << tmp_sequence_file_extension;
       std::string fname = ss.str();
       // delete previous temporary alignment files
-      std::remove(fname.c_str());
+      // std::remove(fname.c_str());
       tmp_fnames.push_back(fname);
       std::ofstream ofh(fname.c_str());
       assert(ofh.good());
