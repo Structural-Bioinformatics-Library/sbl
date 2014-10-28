@@ -279,9 +279,9 @@ any argument.
 \section end-use-tuto-applis-post Visualization and Post-processing
 \comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-Most of the \SBL applications produce XML files and / or visualization
-files for standard software. This section shows how to process these
-files:
+Most of the programs from the \SBL applications produce XML files and
+/ or visualization files for standard software. This section shows how
+to process these files:
 
 \li in section \ref end-use-tuto-applis-post-PALSE for using
 \refPackage{PALSE} scripts for parsing XML files and reporting
@@ -296,6 +296,17 @@ output graphs of an application.
 
 \subsection end-use-tuto-applis-post-PALSE PALSE (XML easy parsing)
 \comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+The XML output files of programs of \SBL applications can be parsed
+easily using the package \refPackage{PALSE} : it is a python package
+for loading XML files having the same hierarchy of tags, and
+collecting selected data with the possibility to use some graphical
+and statistical tools (2D plots, histograms, etc...). Using
+\refPackage{PALSE} reduces a possibly long python script for analyzing
+the results to few lines.
+
+A description of the package and an explanation on how to use it is
+provided in the user manual of \refPackage{PALSE}.
 
 \subsection end-use-tuto-applis-post-VMD VMD (Visual Molecular Dynamics)
 \comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
@@ -390,11 +401,9 @@ href="http://www.graphviz.org/Gallery.php">various types of diagrams
 </a>. Input files follow the <em>dot</em> file format, and different
 programs allow to generate pictures of the graphs such as <em>dot/em>
 (for a hierarchical embedding), <em>circo/em> (for a circular
-embedding), etc...  The <em>dot</em> file format is used in our
-applications when an output is a graph, and in particular for
-visualizing the workflow of an application.
-
-
+embedding), etc...  The <em>dot</em> file format is used in our \SBLA
+when an output is a graph, and in particular for visualizing the
+workflow of an application.
 
 
 */
