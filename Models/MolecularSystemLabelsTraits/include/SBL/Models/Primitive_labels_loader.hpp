@@ -108,6 +108,9 @@ namespace SBL
       //! Classifier for the extra.
       Primitive_extra_classifier    m_extra_classifier;
 
+      //! Tag for serializing the labels (default false)
+      bool                          m_serialize_labels;
+
       //! \cond INTERNAL_PUBLIC_METHODS
 
       //! @}
@@ -186,7 +189,8 @@ namespace SBL
     template <class PartnerLabelsTraits, class MediatorLabelsTraits, class ExtraLabelsTraits>
     T_Primitive_labels_loader<PartnerLabelsTraits, MediatorLabelsTraits, ExtraLabelsTraits>::
     T_Primitive_labels_loader(void)
-      : Base("System's Labels Loader")
+      : Base("System's Labels Loader"),
+	m_serialize_labels(false)
     {
       bool b1 = this->m_partner_classifier.set_options(*Base::get_options());
       bool b2 = this->m_mediator_classifier.set_options(*Base::get_options());
@@ -195,6 +199,11 @@ namespace SBL
 	{
 	  delete  Base::get_options();
 	  Base::get_options() = NULL;
+	}
+      else
+	{
+	  Base::get_options()->add_options()
+	    ("serialize-labels",boost::program_options::value<bool>(&this->m_serialize_labels)->default_value(false)->implicit_value(true),"Tag checking that labels are serialized with the particles.");
 	}
     }
 
