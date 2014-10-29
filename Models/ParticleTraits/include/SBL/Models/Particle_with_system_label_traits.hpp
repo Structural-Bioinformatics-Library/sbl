@@ -160,13 +160,16 @@ namespace SBL
 
 	bool            m_is_init;
 
+	bool            m_serialize_labels;
+
       public:
 
 	inline Particle_base(void)
 	  : ParticleTraitsBase::Particle_base(),
 	    m_is_partner(false),
 	    m_is_mediator(false),
-	    m_is_init(false)
+	    m_is_init(false),
+	    m_serialize_labels(false)
 	{
 	}
 
@@ -174,7 +177,8 @@ namespace SBL
 	  : ParticleTraitsBase::Particle_base(particle),
 	    m_is_partner(false),
 	    m_is_mediator(false),
-	    m_is_init(false)
+	    m_is_init(false),
+	    m_serialize_labels(false)
 	{
 	}
 
@@ -241,7 +245,7 @@ namespace SBL
 			      const  Primitive_mediator_classifier& mediator_classifier = Primitive_mediator_classifier(),
 			      const  Primitive_extra_classifier& extra_classifier = Primitive_extra_classifier())
 	{
-
+	  this->m_serialize_labels = partner_classifier.get_serialize_labels();
 	  std::pair<bool, Partner_label> p_pair = partner_classifier(*this);
 	  if(p_pair.first)
 	    this->set_partner_label(p_pair.second);
@@ -271,9 +275,8 @@ namespace SBL
 	void serialize(Archive& ar, const unsigned int file_version)
 	{
 	  boost::serialization::serialize(ar, boost::serialization::base_object<typename ParticleTraitsBase::Particle_base>(*this), file_version);
-#warning("TD: todo, option for serializing the label")
-	  // if(SerializedLabel)
-	  //   {
+	  if(this->m_serialize_labels)
+	    {
 	      bool is_partner;
 	      bool is_mediator;
 	      int label_num;
@@ -319,7 +322,7 @@ namespace SBL
 	        }
 	      else
 	        ar & boost::serialization::make_nvp("label_str", label_str);
-	    // }
+	    }
 
 	    
 	}

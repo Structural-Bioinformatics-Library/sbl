@@ -88,6 +88,12 @@ namespace SBL
       struct Primitive_label_classifier
       {
 
+      public:
+
+	inline void set_serialize_labels(bool b){}
+
+	inline bool get_serialize_labels(void)const{}
+
 	inline bool load(bool verbose, std::ostream& out){return true;}
 
 	inline bool set_options(boost::program_options::options_description& options){return false;}
