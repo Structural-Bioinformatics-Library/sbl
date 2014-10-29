@@ -39,7 +39,10 @@ sbl_execs = ("sbl-vorpack-ABW.exe",
          "sbl-vorlume-pdb-whole-output.exe"#,
          #"sbl-intervor-ABW-atomic.exe")
          )
-align_exec = "align_PDB_sequences_2.exe"
+
+#####################
+align_exec = "align_PDB_sequences.exe"
+#################
 needle_path = sbl_dir + "Applications/Immuno/src/protein_sequence_alignment/EMBOSS-6.6.0/emboss/needle"
 id_matrix_path = sbl_dir + "Applications/Immuno/src/protein_sequence_alignment/id_matrix.txt"
 #
@@ -160,8 +163,8 @@ with open(sys.argv[1], "r") as fh:
         for (ex, opts) in zip(sbl_execs, options):
             options_instance = opts.replace("_PARTS1_", bound_partner_r_chains).replace("_PARTS2_", bound_partner_l_chains)
             command = " ".join([exec_dir + ex, "-f", complex_pdb_path, options_instance, "-d", out_dir])
-            #print(command)
-            #subprocess.call(command, shell=True)
+            print(command)
+            subprocess.call(command, shell=True)
 
         # process unbound forms ("receptor" + "ligand")
         for (pdb_id, chains) in zip(unbound_partners_pdb_ids, unbound_partners_chains):
@@ -173,8 +176,8 @@ with open(sys.argv[1], "r") as fh:
                     os.makedirs(sub_out_dir)
                 command = " ".join([exec_dir + sbl_execs[i], "-f", pdb_path, options_instance, 
                                     "-d", sub_out_dir])
-                #print(command)
-                #subprocess.call(command, shell=True)
+                print(command)
+                subprocess.call(command, shell=True)
 
         # get the atom matchings between bound and unbound form
         # receptor
