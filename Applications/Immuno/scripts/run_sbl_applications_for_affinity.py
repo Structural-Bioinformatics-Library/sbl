@@ -8,6 +8,10 @@ import subprocess
 Runs various SBL programs to data to be analysed in the context of affinity prediction
 """
 
+
+#i################################################################################
+# Command-line, checks and globals
+
 # get an unbuffered stdout to cope with the unbuffered output of the
 # c++ code
 unbuffered_std_out = os.fdopen(sys.stdout.fileno(), 'w', 0)
@@ -27,7 +31,6 @@ else:
 home = os.environ["HOME"] + "/"
 
 
-
 # PDB_stucture_MAP_reordered_modif.out
 if len(sys.argv) < 5:
     sys.exit("Usage: %s id_chains.tsv solvation_parameters_file_path1.txt solvation_parameters_file_path2.txt solvation_parameters_file_path3.txt" % sys.argv[0])
@@ -40,9 +43,7 @@ sbl_execs = ("sbl-vorpack-ABW.exe",
          #"sbl-intervor-ABW-atomic.exe")
          )
 
-#####################
 align_exec = "align_PDB_sequences.exe"
-#################
 needle_path = sbl_dir + "Applications/Immuno/src/protein_sequence_alignment/EMBOSS-6.6.0/emboss/needle"
 id_matrix_path = sbl_dir + "Applications/Immuno/src/protein_sequence_alignment/id_matrix.txt"
 #
@@ -65,6 +66,8 @@ exe_path =  exec_dir + align_exec
 if not os.path.isfile(exe_path):
     exit("Could not find executable %s" % exe_path)
 
+#i################################################################################
+# functions
 def run_align(pdb_id1, pdb_id2, chain1, chain2, outdir, fname):
     pdb_path_b = pdb_dir + pdb_id1 + ".pdb"
     pdb_path_u = pdb_dir + pdb_id2 + ".pdb"
@@ -131,6 +134,8 @@ def run_combinations_align(pdb_id1, pdb_id2, chains1, chains2, outdir, fname):
             if "_tmp_" in fn:
                 os.remove(outdir + "/" + fn)
 
+#i################################################################################
+# main
 
 with open(sys.argv[1], "r") as fh:
     for line in fh:
@@ -179,7 +184,9 @@ with open(sys.argv[1], "r") as fh:
                 print(command)
                 subprocess.call(command, shell=True)
 
-        # get the atom matchings between bound and unbound form
+
+        ### get the atom matchings between bound and unbound form
+
         # receptor
         # easy case: only one chain in both bound and unbound files
         if len(bound_partner_r_chains) == len(unbound_partners_chains[0]):
