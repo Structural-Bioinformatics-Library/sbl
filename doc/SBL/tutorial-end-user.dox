@@ -399,8 +399,8 @@ visual objects so as to see the spheres with the new radii.
 visualization software especially useful to plot <a
 href="http://www.graphviz.org/Gallery.php">various types of diagrams
 </a>. Input files follow the <em>dot</em> file format, and different
-programs allow to generate pictures of the graphs such as <em>dot/em>
-(for a hierarchical embedding), <em>circo/em> (for a circular
+programs allow to generate pictures of the graphs such as <em>dot</em>
+(for a hierarchical embedding), <em>circo</em> (for a circular
 embedding), etc...  The <em>dot</em> file format is used in our \SBLA
 when an output is a graph, and in particular for visualizing the
 workflow of an application.

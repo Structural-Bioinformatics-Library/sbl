@@ -1,10 +1,10 @@
 /**
-\newSFMPackage{Space_filling_model_shelling_diagram_surface_encoding, F. Cazals and T. Dreyfus and N. Malod-Dognin, Consider a binding patch i.e.. the atoms of a complex directly in contact with a partner. Space_filling_model_shelling_diagram_surface_encoding is a package providing several encodings of a binding patch\, and notably the <em>atom shelling tree</em>\, which generalizes core-rim models. Binding patches can be compared using the applications of Space_filling_model_shelling_diagram_comparison.} */
+\newSFMPackage{Space_filling_model_shelling_diagram_surface_encoding, F. Cazals and T. Dreyfus, Consider a binding patch i.e.. the atoms of a complex directly in contact with a partner. Space_filling_model_shelling_diagram_surface_encoding is a package providing several encodings of a binding patch\, and notably the <em>atom shelling tree</em>\, which generalizes core-rim models. Binding patches can be compared using the applications of Space_filling_model_shelling_diagram_comparison.} */
 
 /**
 \startPackageUserManual{Space_filling_model_shelling_diagram_surface_encoding}
 
-\addAuthors{F. Cazals and T. Dreyfus and N. Malod-Dognin}
+\addAuthors{F. Cazals and T. Dreyfus}
 
 \addLogoLegend{Space_filling_model_shelling_diagram_surface_encoding}
 
