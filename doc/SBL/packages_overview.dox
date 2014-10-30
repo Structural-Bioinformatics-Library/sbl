@@ -5,7 +5,12 @@
 
 \defgroup sbl-applications Applications
 
-\brief Applications of the SBL libary.
+\brief Unsorted executable programs of the SBL library.
+
+\details This page lists all executable programs of the SBL library.
+These programs are either applications, or short programs associated
+with packages from the Core.
+
 
 \defgroup sbl-ref-manuals Reference Manuals
 

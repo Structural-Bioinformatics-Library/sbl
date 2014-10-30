@@ -40,12 +40,12 @@ organized into four categories:
 <li> \SBLM : C++ <em> models </em> matching the C++ concepts required
 to instantiate classes from \SBLC. </li>
 
-<li> \ref sbl-workflow : C++ classes instantiating classes from the
-\SBLC with specific biophysical models from \SBLM. A module may be
-seen as a black box transforming an input into an output. With
-modules, an application workflow consists of interconnected modules.
+\todo change to Modules
 
-
+<li> \ref sbl-workflow : a module may be seen as a black box
+transforming an input into an output. With modules, an application
+workflow consists of interconnected modules.  Modules are C++ classes
+parameterized by classes from the \SBLC and \SBLM.
 
 \section  home-introduction-end-user The SBL for end-users
 \comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
@@ -98,7 +98,7 @@ sbl-core is organized into five sub-sections:
 
 <li> \ref sbl-core-io : Input / Output </li>
 
-<li> \ref sbl-workflow : Modules and Workflow </li>
+<li> \ref sbl-workflow : Modules to define workflows </li>
 
 </ul>
 
@@ -145,12 +145,11 @@ Dynamics</a> and <a href="http://www.pymol.org">Pymol</a>.</li>
 \comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 
-The \SBL is released under a proprietary open source licence.  similar
-to that of <a href="http://www.rosettacommons.org">Rosetta and Rosetta
-commons</a>. In a nutshell, academic users can use and modify the code
-at their discretion, for private purposes. But distributing these
-changes or doing business is forbidden.  However, novel capabilities
-matching the design choices of the library will be welcome.
+The \SBL is released under a proprietary open source licence. In a
+nutshell, academic users can use and modify the code at their
+discretion, for private purposes. But distributing these changes or
+doing business is forbidden.  However, novel capabilities matching the
+design choices of the library will be welcome.
 
 The version of \SBL is made of three numbers:
 
@@ -167,9 +166,9 @@ fixing a bug).
 
 The source code will be distributed from the <a
 href="http://sbl.inria.fr/downloads">download page of the SBL
-web-site</a>, as a tarball updated at each minor revision, and also
-via a git repository updated at each patch. Bugzilla will be used to
-handle user's feedback and bug tracking.  
+web-site</a>.
+
+Bugzilla is used to handle user's feedback and bug tracking.  
 
 
 \section  home-introduction-others Other Resources
