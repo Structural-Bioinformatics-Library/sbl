@@ -20,6 +20,7 @@
 //
 // Author(s)     : Frédéric Cazals
 //                 Tom Dreyfus
+//                 Sébastien Loriot
 // Contact       : sbl-contact@inria.fr
 //                
 //                

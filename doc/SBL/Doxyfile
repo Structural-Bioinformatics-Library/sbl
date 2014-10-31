@@ -1893,10 +1893,12 @@ ALIASES                += addExecutableToCore{3}="\addtogroup sbl-applications \
 #-- blue
 #-- red
 #-- comment
+#-- todo: equation
 #For adding other environments, see the ones already done in Doxygen.css
 ALIASES                += "sbl_begin{1}=<div class=\"\1\">"
 ALIASES                += "sbl_end{1}=</div>"
 
+#Defining ref / label as latex style. Ideally, it puts the num of the section / fig / table, etc... 
 ALIASES                += "sbl_label{1}=\anchor \1"
 ALIASES                += "sbl_ref{1}=\ref \1"
 ALIASES                += "sbl_ref{2}=\ref \1 \2"

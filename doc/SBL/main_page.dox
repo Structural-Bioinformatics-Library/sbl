@@ -175,13 +175,6 @@ Bugzilla is used to handle user's feedback and bug tracking.
 \section  home-introduction-others Other Resources
 \comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-\sbl_begin{blue}
-command \\see for putting See Also and enumerating at the end of a paragraph all the sections to see.
-\sbl_end{blue}
-
-\tored{the fact that \\ref pulls back something is embarrassing: I would prefer the latex
-style, where \\ref pulls back a number. is this possible???}
-
 Six important resources are the following ones:
 
 \li The \ref sbl-installation-guide provides installation
