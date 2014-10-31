@@ -154,11 +154,13 @@ follows:
 > sbl-vorlume-txt.exe -f data/spheres.txt -d results -v -o -l
 \endverbatim
 
-\Remark{The option <em>-E</em> switches to a computation mode using an
-exact representation for the intersection points on the boundary of
-the union of balls -- instead of using a representation based on
-interval arithmetic. This results in more precise surface areas and
-volumes, but a more time consuming computation.}
+\sbl_begin{remark}
+The option <em>-E</em> switches to a computation mode using an exact
+representation for the intersection points on the boundary of the
+union of balls -- instead of using a representation based on interval
+arithmetic. This results in more precise surface areas and volumes,
+but a more time consuming computation.
+\sbl_end{remark}
 
 \anchor table-vorlume-txt-input-files
 <center>
@@ -233,13 +235,14 @@ launched as follows:
 > sbl-vorlume-pdb.exe -f data/1vfb.pdb -d results -v -o -l
 \endverbatim
 
-\Remark{In this case, the option <em>-r \<value\></em> adds a fixed
-value to all radii, that is of particular interest when processing a
-PDB file when one wants the \refdef{def-SAS-model, solvent accessible
-model} of a molecule. This is radically different from the option
-<em>--alpha \<value\></em> that add a fixed weight to the squared
-radius of all spheres during the computation of the
-\eql{\alpha}-complex.}
+\sbl_begin{remark}
+In this case, the option <em>-r \<value\></em> adds a fixed value to
+all radii, that is of particular interest when processing a PDB file
+when one wants the \refdef{def-SAS-model, solvent accessible model} of
+a molecule. This is radically different from the option <em>--alpha
+\<value\></em> that add a fixed weight to the squared radius of all
+spheres during the computation of the \eql{\alpha}-complex.
+\sbl_end{remark}
 
 \anchor table-pdb-txt-input-files
 <center>

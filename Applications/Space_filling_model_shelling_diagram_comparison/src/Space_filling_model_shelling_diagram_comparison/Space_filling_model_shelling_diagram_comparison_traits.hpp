@@ -18,8 +18,10 @@
 // You should have received a copy of the license along with SBL (see LICENSE.txt). 
 // If not, see <http://sbl.inria.fr/license>
 //
-// Author(s)     : Frédéric Cazals <frederic.cazals@inria.fr>
-//                 Tom Dreyfus <tom.dreyfus@inria.fr>
+// Author(s)     : Frédéric Cazals
+//                 Tom Dreyfus
+//                 Noel Malod-Dognin 
+// Contact       : sbl-contact@inria.fr  
 //                
 //                
 #ifndef _SPACE_FILLING_MODEL_SHELLING_DIAGRAM_COMPARISON_TRAITS_HPP_
@@ -29,8 +31,6 @@
    \file Space_filling_model_shelling_diagram_comparison_traits.hpp
 
    \brief  Traits class for instantiating the workflow T_Space_filling_model_shelling_diagram_comparison_workflow.
-
-   \author Frederic Cazals and Tom Dreyfus
 
  */
 

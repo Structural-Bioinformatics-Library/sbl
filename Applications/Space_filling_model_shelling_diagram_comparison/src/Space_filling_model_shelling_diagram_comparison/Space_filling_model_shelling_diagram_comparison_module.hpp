@@ -18,8 +18,10 @@
 // You should have received a copy of the license along with SBL (see LICENSE.txt). 
 // If not, see <http://sbl.inria.fr/license>
 //
-// Author(s)     : Frédéric Cazals <frederic.cazals@inria.fr>
-//                 Tom Dreyfus <tom.dreyfus@inria.fr>
+// Author(s)     : Frédéric Cazals
+//                 Tom Dreyfus
+//                 Noel Malod-Dognin 
+// Contact       : sbl-contact@inria.fr   
 //                
 //                
 #ifndef _SPACE_FILLING_MODEL_SHELLING_DIAGRAM_COMPARISON_MODULE_HPP_
@@ -31,7 +33,6 @@
 
    \brief Module comparing two input shelling forests using the ordered forest edit distance.
 
-   \author Frederic Cazals and Tom Dreyfus
    <b>Namespace</b>: Modules\n
 
    <b>Dependency level</b>: 0\n

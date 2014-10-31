@@ -16,9 +16,9 @@ library. Each section focus on a particular task:
 
 -- in section \ref devel-with-sbl-models : using the existing \SBLA with different \SBLM, or user-defined \SBLM ,
 
--- in section \ref devel-with-sbl-workflow : creating its own application using the \ref sbl-workflow framework,
+-- in section \ref devel-with-sbl-workflow : creating its own application using the \ref sbl-core-modules framework,
 
--- in section \ref devel-with-sbl-modules : developing its own \ref sbl-workflow-loaders and \ref  sbl-workflow-modules .
+-- in section \ref devel-with-sbl-modules : developing its own Loaders and Modules using the \ref sbl-core-modules framework .
 
 \section devel-with-sbl-compile Compiling with SBL
 

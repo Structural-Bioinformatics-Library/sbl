@@ -157,10 +157,12 @@ assigned labels.  In the sequel, we focus on edges of the
 \eql{0}-complex such that the two particles found at the endpoints of each
 such edge have different labels.
 
-\Definition{An <em>interface mediator particle</em> is a particle whose label
-is of the mediator type, and which is sandwiched in-between the
-partners, in the following sense: this particle makes at least one edge
-with each partner in the \eql{0}-complex.}
+\sbl_begin{definition} 
+An <em>interface mediator particle</em> is a particle whose label is
+of the mediator type, and which is sandwiched in-between the partners,
+in the following sense: this particle makes at least one edge with
+each partner in the \eql{0}-complex.
+\sbl_end{definition}
 
 The typical case is that of water molecules: while water molecules
 sandwiched in-between the partners at the interface are of interest to
@@ -169,12 +171,16 @@ Fig. \reffig{fig-intervor-bioinfo, Voronoi interfaces (b)}. Thus, in
 the sequel, <em>mediator</em> only refers to oxygen atom of a
 sandwiched water molecule, as just defined.
 
-\Definition{An <em>interface edge</em> is an edge of the \eql{0}-complex
+\sbl_begin{definition} 
+An <em>interface edge</em> is an edge of the \eql{0}-complex
 such that the labels of its two particles are different, and are either
-both partner labels, or partner label and mediator label.}
+both partner labels, or partner label and mediator label.
+\sbl_end{definition}
 
-\Definition{An <em> interface Voronoi facet</em> is the dual in the
-Voronoi diagram of an interface edge of two particles.}
+\sbl_begin{definition} 
+An <em> interface Voronoi facet</em> is the dual in the
+Voronoi diagram of an interface edge of two particles.
+\sbl_end{definition}
 
 The <em> Voronoi interface </em> associated to two labels is the set
 of Voronoi facets dual of the interface edges. Our focus is actually
@@ -194,15 +200,16 @@ on three types of interfaces:
    and mediated interfaces of the partners and mediator.  On our
    example, there is one such interface, namely \eql{ABW=AB\cup (AW-BW)}.
 
-\Example{These notions are illustrated on
-Fig. \reffig{fig-intervor-bioinfo, Voronoi interfaces}.  Note in
-particular that on the toy system of
+\sbl_begin{example}
+These notions are illustrated on Fig. \reffig{fig-intervor-bioinfo,
+Voronoi interfaces}.  Note in particular that on the toy system of
 Fig. \reffig{fig-intervor-bioinfo, Voronoi interfaces (a)}, there is
 only one mediator particle (in grey) at the interface, namely
 \eql{w_1}.  Note also that on the real IG-Ag complex of
 Fig. \reffig{fig-intervor-bioinfo, Voronoi interfaces (b c d)}, the
 interface \eql{AB} has three connected components, which get sealed by
-the interfaces involving the water molecules.}
+the interfaces involving the water molecules.
+\sbl_end{example}
 
 \anchor fig-intervor-bioinfo
 <center>
@@ -436,11 +443,13 @@ for the case of an IG-Ag complex:
    exploiting the hierarchy induced by the partners' forest and the
    mediators' forest. We illustrate this process for our IG-Ag complex.
 
-\Example{The previous mechanism is illustrated on the IG-Ag complex,
-which involves three primitive partner labels, namely \eql{H, L,
-Ag}. These labels result in three primitive bicolor and three
-primitive mediated interfaces, as represented on the matrices of
-Fig.  \reffig{fig-intervor-hierarchy-overview, Hierarchical interfaces}. 
+\sbl_begin{example}
+The previous mechanism is illustrated on the IG-Ag complex, which
+involves three primitive partner labels, namely \eql{H, L, Ag}.  These
+labels result in three primitive bicolor and three primitive mediated
+interfaces, as represented on the matrices of
+Fig. \reffig{fig-intervor-hierarchy-overview, Hierarchical interfaces.
+\sbl_end{example}
 
 Note that the interfaces provide information on
 intra-molecular contacts thanks to the interface \eql{LH}. Note also

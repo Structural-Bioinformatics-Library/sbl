@@ -41,9 +41,7 @@ organized into four categories:
 <li> \SBLM : C++ <em> models </em> matching the C++ concepts required
 to instantiate classes from \SBLC. </li>
 
-\tored{fc:change to Modules}
-
-<li> \ref sbl-workflow : a module is a black box transforming an input
+<li> \ref sbl-core-modules : a module is a black box transforming an input
 into an output. With modules, an application workflow consists of
 interconnected modules.  Modules are C++ classes parameterized by
 classes from the \SBLC and \SBLM.
@@ -100,7 +98,7 @@ sbl-core is organized into five sub-sections:
 
 <li> \ref sbl-core-io : Input / Output </li>
 
-<li> \ref sbl-workflow : Modules to define workflows </li>
+<li> \ref sbl-core-modules : Modules to define workflows </li>
 
 </ul>
 
@@ -177,8 +175,12 @@ Bugzilla is used to handle user's feedback and bug tracking.
 \section  home-introduction-others Other Resources
 \comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-\tored{the fact that \ref pulls back something is embarrassing: I would prefer the latex
-style, where \ref pulls back a number. is this possible???}
+\sbl_begin{blue}
+command \\see for putting See Also and enumerating at the end of a paragraph all the sections to see.
+\sbl_end{blue}
+
+\tored{the fact that \\ref pulls back something is embarrassing: I would prefer the latex
+style, where \\ref pulls back a number. is this possible???}
 
 Six important resources are the following ones:
 
@@ -192,7 +194,7 @@ documentation by means of examples.
 \li The \ref sbl-devel-with-sbl-tutorial is a guideline on the
  development of applications based upon the \SBL library. The aspects
  discussed span the range from the design of 
-\ref  sbl-workflow, to the compilation using cmake.
+\ref  sbl-core-modules, to the compilation using cmake.
 
 \li The \ref sbl-devel-for-sbl-tutorial explains how to develop a
  package within the \SBL. The tutorial discusses the library

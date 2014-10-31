@@ -18,8 +18,9 @@
 // You should have received a copy of the license along with SBL (see LICENSE.txt). 
 // If not, see <http://sbl.inria.fr/license>
 //
-// Author(s)     : Frédéric Cazals <frederic.cazals@inria.fr>
-//                 Tom Dreyfus <tom.dreyfus@inria.fr>
+// Author(s)     : Frédéric Cazals
+//                 Tom Dreyfus
+// Contact       : sbl-contact@inria.fr
 //                
 //                
 #ifndef _SBL_IO_VMD_DRAWER_HPP_
@@ -27,7 +28,6 @@
 
 /** \file VMD_drawer.hpp
    \brief Drawer writing in VMD file format.
-   \author Frederic Cazals and Tom Dreyfus
    \details 
    <b>Namespace</b>: IO\n
 

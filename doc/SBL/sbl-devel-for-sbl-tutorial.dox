@@ -277,7 +277,7 @@ architectures of \SBL on Windows and Unix systems.
 
 \subsection sec-internal-architecture Internal Library Architecture
 
-The released architecture just discussed in the \ref sec-architecture
+The released architecture just discussed in the \ref sec-internal-architecture
 section is an intermediate architecture of the \SBL library provided
 for the users, not for the developers.
 

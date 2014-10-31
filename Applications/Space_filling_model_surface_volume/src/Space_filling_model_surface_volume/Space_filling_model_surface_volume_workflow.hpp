@@ -18,8 +18,10 @@
 // You should have received a copy of the license along with SBL (see LICENSE.txt). 
 // If not, see <http://sbl.inria.fr/license>
 //
-// Author(s)     : Frédéric Cazals <frederic.cazals@inria.fr>
-//                 Tom Dreyfus <tom.dreyfus@inria.fr>
+// Author(s)     : Frédéric Cazals
+//                 Tom Dreyfus
+//                 Sébastien Loriot
+// Contact       : sbl-contact@inria.fr
 //                
 //                
 #ifndef _SPACE_FILLING_MODEL_SURFACE_VOLUME_WORKFLOW_HPP_
@@ -29,8 +31,6 @@
    \file Space_filling_model_surface_volume_workflow.hpp
 
    \brief Generic workflow of \refPackage{Space_filling_model_surface_volume} for reading the command line options of the applications and running the calculations. 
-
-   \author Frederic Cazals and Tom Dreyfus
  */
 
 #ifndef _SBL_MODULES_MODULE_BASED_WORKFLOW_HPP_

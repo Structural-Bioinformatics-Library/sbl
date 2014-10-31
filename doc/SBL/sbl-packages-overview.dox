@@ -14,9 +14,9 @@ with packages from the Core.
 
 \defgroup sbl-ref-manuals Reference Manuals
 
-\defgroup sbl-workflow Workflow Components
+\defgroup sbl-core-modules Modules
 
-\brief Components for defining a workflow.
+\brief Modules framework for defining a workflow for the applications.
 
 */
 
@@ -55,15 +55,15 @@ SBL name-space. In addition, there are two more name-spaces:
 \li \ref sbl-core-io : it groups all the data structures for input / output on
 files (e.g, serialization, output for VMD, etc),
 
-\li \ref sbl-workflow-modules : it groups all the data structures and algorithms
-for the \ref sbl-workflow.
+\li \ref sbl-core-modules : it groups all the data structures and algorithms
+for the Modules framework.
 
 For example, a package in \ref sbl-core-cads defines components in the
 name-space \ref sbl-core-cads. If in addition, this package defines
 components for input / output on files, these ones will be endowed in
 the name-space \ref sbl-core-io. If in addition, this package defines
 one or more modules, these ones will be endowed in the name-space \ref
-sbl-workflow-modules.
+sbl-core-modules.
 
 \defgroup sbl-core-cads CADS
 @{
@@ -137,7 +137,7 @@ elementary topological operations.
 */
 
 /**
-\addtogroup sbl-workflow
+\addtogroup sbl-core-modules
 @{
 
 \details Modules are C++ classes instantiating C++ from the SBL core,
@@ -145,19 +145,14 @@ elementary topological operations.
   gives access to high level processing without having to resort to
   low level operations, so that an application workflow consists of
   interconnected modules. The Modules set of packages defines modules
-  for selected classes from CADS, GT and CSB. 
+  for selected classes from CADS, GT and CSB. In the following, three
+  types of components are listed:
 
-\defgroup sbl-workflow-modules Modules
+\li the modules themselves, that are black boxes transforming an input into an output,
 
-\brief Modules for workflow.
+\li the loaders, that are C++ classes for loading files or parameters,
 
-\defgroup sbl-workflow-loaders Loaders
-
-\brief Loaders for workflow.
-
-\defgroup sbl-workflow-loop Loop Specifiers
-
-\brief Loop Specifiers for workflow.
+\li the loop specifiers, that are C++ classes for creating loops in a workflow.
 
 @}
 

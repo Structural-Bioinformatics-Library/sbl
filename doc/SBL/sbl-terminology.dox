@@ -249,7 +249,7 @@ and proceed accordingly.
 \comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 
-\toref{fc: we need to polish this together}
+\tored{fc: we need to polish this together}
 
 In dealing with flexible molecules, one faces the problem of loading
 multiples conformations. The conformation of a molecule involving
@@ -322,7 +322,7 @@ V_1}.
 \comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 
-\toref{fc: mis-placed???? into the tuto for programmers???}
+\tored{fc: mis-placed???? into the tuto for programmers???}
 
 As discussed above, for an overview of the biological concepts for
 which we provide C++ models, the reader is referred to the \ref

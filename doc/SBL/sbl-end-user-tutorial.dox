@@ -215,7 +215,7 @@ molecules (IGAgW) where the input is a family of pseudo-atoms
 
 \subsection end-use-tuto-applis-run-options General Options
 
-All the \SBL applications are based on \ref sbl-workflow "Workflow and Modules"
+All the \SBL applications are based on \ref sbl-core-modules
 and use a set of common useful options. The first of them is
 the option <em>--help</em> that prints on the standard output the list
 of all options of the application. All the options are grouped by module,
