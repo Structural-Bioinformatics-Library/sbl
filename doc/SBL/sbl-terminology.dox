@@ -8,38 +8,53 @@
 \tableofcontents
 
 We now introduce the general terminology used throughout the library.
-As discussed above, for an overview of the biological concepts for
-which we provide C++ models, the reader is referred to the \ref
-sbl-models "main page of Models".
 
-\section def-molecular-structure Molecular structure
+
+
+\comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+\comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+
+\comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+\section sec-SSM  Molecular Structures, Models and Systems
+\comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+\subsection def-molecular-structure Molecular structure
+\comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
 
 \tored{fc: we need to mention vdW models; indeed, we do not have much
 on internal coordinates. where is the topology of a molecule??? we may
 shift the def of the SAS here}
 
 A <em> molecular structure </em> is a representation of one or more
-molecules consisting of an ensemble of <em> particles </em>. For
-example, an atomic resolution structure represents one (or more)
-molecule(s) with atoms, while a coarse grain structure represents one
-(or more) molecule(s) with pseudo-atoms. Describing a molecular
-structure has two components: the \refdef{def-molecular-model} and the
+molecules.
+
+We assume that a  molecule consists of <em> particles </em>. For example,
+an atomic resolution structure represents one (or more) molecule(s)
+with atoms, while a coarse grain structure represents one (or more)
+molecule(s) with pseudo-atoms. 
+
+Describing a molecular structure has
+two components: the \refdef{def-molecular-model} and the
 \refdef{def-molecular-system, Molecular Systems}, as described below.
 
-\section def-molecular-model Molecular Model
+\subsection def-molecular-model Molecular Model
+\comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-The <em> molecular model </em> is an embedding of the structure in
-Cartesian 3D space. For example, the atomic structures solved by NMR
-typically have several models. \tored{Prosaically, the molecular model
-refers to the geometric representation.}
+By <em> molecular model </em> we refer to the geometric representation
+of the conformations of the molecules. Note that a given molecule may
+have several conformations --- e.g. the atomic structures solved by
+NMR typically have several models.
 
-\tored{mention vdW/SAS and models in internal coordinates}
+The geometry of a molecular can be specified in two ways: using
+Cartesian coordinates, or using internal coordinates.
 
 For the input / output operations on these models, see section 
 \ref def-loading-conformations .
 
-
-\section def-molecular-system Molecular System
+\subsection def-molecular-system Molecular System
+\comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 A <em> molecular system </em> is a grouping of the particles of a
 molecular structure. Given a molecular structure, a set of labels L,
@@ -70,25 +85,50 @@ of the chains of an input protein, each polypeptide chain defines a
 molecular system.
 
 
-\section def-space-filling-model Space Filling Models
 
-\tored{Some talk about the representation of an atom with a ball, the
-different models, etc... May be, take the existing stuff on the main
-page ?}
+\comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+\section sec-SFM Space Filling Models
+\comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-\toblue{A space filling model is a geometric model associated to a
-conformation where each atom is represented by a ball. A finite family
-of balls is denoted \eql{\balls}, the \eql{i}-th ball is denoted
-\eql{\balli}, and its bounding sphere \eql{\spherei}. The union of the
-balls in \eql{\balls} is the space filling model of \eql{\balls} and
-is denoted \eql{\sfmballs = \bigcup_\balls\balli}. The boundary
-operator is denoted \eql{\boundary{}}. For example,
-\eql{\boundary{\balli}} is exactly the sphere \eql{\spherei}. Also,
-the boundary of the space filling model of \eql{\balls} is denoted
-\eql{\boundary{\sfmballs}}.
-}
+A space filling model is a molecular model where each atom is
+represented by a ball.  Such models are of special interest to
+represent molecular surfaces and volumes, as well as interfaces.
 
-\section def-atomic-radii Atomic Radii
+
+\subsection def-space-filling-model Space Filling Models: Notations
+\comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+A finite family of balls is denoted \eql{\balls}, the \eql{i}-th ball
+is denoted \eql{\balli}, and its bounding sphere \eql{\spherei}. The
+union of the balls in \eql{\balls} is denoted \eql{\sfmballs}:
+
+<center>
+\eql{\sfmballs = \bigcup_\balls\balli}. 
+</center>
+
+The boundary operator is denoted
+\eql{\boundary{}}. For example, \eql{\boundary{\balli}} is exactly the
+sphere \eql{\spherei}. Also, the boundary of the space filling model
+of \eql{\balls} is denoted \eql{\boundary{\sfmballs}}.
+
+
+\subsection def-atomic-radii Atomic Radii and Group Radii
+\comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+In a space filling model, the radius of an atom typically depends on
+the atomic type and on its covalent environment.
+
+In dealing with crystal structures, the radii may be adapted, depend
+on the presence or not of hydrogen atoms. When all H atoms have not
+been reported, which is in general the case, a common strategy
+consists of using so-called <em> group radii</em>: the group radius of
+one heavy atom accounts for its own size together with that of the H
+atoms it is covalently bonded to, see \cite cj-pppr-75 .
+
+
+
+\tored{fc:I do not know what the status is here, since things are mingled with the annotations scheme we discussed recently. in any case, the following is too precise at this stage}
+
 
 Atomic radii are manipulated using classes from SBL and ESBTL: 
 
@@ -103,20 +143,9 @@ In ESBTL, various sets of radii are provided:
 
 \li From \cite gerstein-packing-99: include/ESBTL/properties/Tsai_jmb_99_radii.h : 
 
-<b> Group radii</b>
-In general, a crystal structure does not contain all the hydrogen
-atoms of the macro-molecules it contains. In studying packing
-properties and more generally geometric properties of such
-arrangements, the atoms are not represented with the van der Waals
-radii, but instead with their group radii: the group radius of one
-heavy atom accounts for its own size together with that of the H atoms
-it is covalently bonded to, see \cite cj-pppr-75 .
 
-<b> Atomic radii</b>
-\tored{fc: are the radii by Tsai groupe radii??? check}
-
-
-\section def-SAS-model Solvent Accessible Model
+\subsection def-SAS-model Solvent Accessible Model
+\comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 The <em> Solvent Accessible Model (SAM) </em> is a model of an atomic
 molecular structure where the atomic radii are expanded by the mean
@@ -132,8 +161,8 @@ polygons, circle arcs (found at the intersection of two spheres), and
 vertices (found at the intersection of three spheres). The area of the
 SAS is called the <em> Solvent Accessible Surface Area (SASA) </em>.
 
-\section def-bsa-core-rim-models Interfaces, Buried Surface Area,  and Core-rim Models
-  
+\subsection def-bsa-core-rim-models Interfaces, Buried Surface Area,  and Core-rim Models
+\comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 Consider two partners \eql{A} and \eql{B} forming a complex
 \eql{C=A\cup B}. One classical way to identify the interface atoms of
 this complex, using the SAM of \eql{C}, is the following:
@@ -168,82 +197,25 @@ at the interface.
 notion of depth (shelling order) which measures the distance to the
 boundary of the interface.
 
-\section def-rmsd Least Root Mean Square Deviation
-
-\eql{RMSD_d(V_1, V_2) = \sqrt{\sum_{i<j} (|d_{i.j} -
-d_{k.l}|^2)/\binom{n}{2}}}, where \eql{n = |V_1| = |V_2|}, and where \eql{k\in
-V_2} and \eql{l\in V_2} are the counterparts of \eql{i\in V_1} and \eql{j\in
-V_1}.
 
 
-\todo{fill this paragraph}
+\comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+\section sec-loading-structures-models Loading Structures and Models
+\comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-\section def-robust-geometric-software Robust Geometric Software, Predicates, Constructions
-
-Geometric calculations are based on coordinates, so that numerical
-difficulties may arise.  These two difficulties are in fact inherently
-coupled with the way numerical computations are carried out on a
-computer, in particular regarding fixed precision floating point (FP)
-calculations. (FP numbers are types whose mantissa and exponent have
-fixed size; for example \em float or \em double types in C/C++.)  On
-the one hand, FP calculations have been standardized by the IEEE 754
-norm.  On the other hand, this norm involves rounding operations:
-whenever the result of an operation cannot be represented exactly, a
-rounded version of this result is returned. These rounding steps may
-have dramatic consequences:
-
-\li On the logical side, geometric algorithms involving decisions for
-branching need to resort to certified such decisions. A wrong decision
-may indeed end up with a program crashing, looping, or terminating
-with an erroneous answer, a more pernicious situation. 
-
-\li On the numerical side, whenever a geometric quantity is computed, say
-a surface or volume, its  accuracy must be assessed.
+\subsection def-loading-PDB-files Loading PDB Files
+\comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 
-Examples in the geometric setting, the reader is referred to
-the classroom examples presented in 
-\cite kettner2008classroom .
+<a HREF="http://www.rcsb.org">The Protein Data Bank</a> is the
+reference resource for structures of macro-molecules and complexes.
+General information on the protein data bank (PDB) can be found at
 
-These difficulties motivated the development of the Computational
-Geometry Algorithms Library, with in particular the distinction
-between \em predicates and \em constructions.  In a nutshell:
-
-\toblue{ \li A predicate is a function of a set of input objects,
-whose output belongs to a finite set. A typical example is the
-so-called <em>in_circle</em> predicate, which we illustrate in 2D:
-given three points \eql{p_1,p_2,p_3}, locate a fourth point \eql{p}
-with respect to the circle \eql{C} circumscribing the triangle defined
-by \eql{p_1,p_2,p_3}. Here, the output set is the triple \eql{-1, 0,
-+1}, depending on whether point \eql{p} is located inside, outside, or
-on the circle \eql{C}.
-
-\li A \em construction is a function of a set of input objects, such
-that its output is a new geometric object. Reusing the previous
-example, the function returning the center of the circle
-circumscribing the triangle \eql{p_1,p_2,p_3} is a construction.
-
-Our library follows the design rules of CGAL, that is, we use \em
-kernels, namely C++ classes specifying geometric objects together with
-the predicates and constructions which apply to them. For example:
-
-\li A kernel whose name contains EPIC refers to the Exact Predicates Inexact Constructions from CGAL.
-
-\li A kernel whose name contains EPEC refers to the Exact Predicates
-Exact Constructions from CGAL.
-
-The reader is referred to <a HREF="http://www.cgal.org"> CGAL </a> for further details.
-}
-\section def-loading-PDB-files Loading PDB Files
-
-
-General information on the protein data bank (PDB) can be found at:
-
-
-<a HREF="http://www.rcsb.org/pdb/101/static101.do?p=education_discussion/Looking-at-Structures/bioassembly_tutorial.html">  Structural View of Biology</a>
-
+For general information on structures, one may consult:
 \li 
-<a HREF="http://www.rcsb.org/pdb/101/static101.do?p=education_discussion/Looking-at-Structures/bioassembly_tutorial.html"> Introduction to Biological Assemblies and the PDB Archive</a>
+<a
+HREF="http://www.rcsb.org/pdb/101/static101.do?p=education_discussion/Looking-at-Structures/bioassembly_tutorial.html">
+Introduction to Biological Assemblies and the PDB Archive</a>
 
 
 For information on the PDB file format, one may consult:
@@ -257,8 +229,7 @@ For information on the PDB file format, one may consult:
 \li <a HREF="http://deposit.rcsb.org/adit/docs/pdb_atom_format.html"> PDB format: Coordinate File Description</a>
 
 
-\tored{fc: possibly move this into the PDB loader appli??? on the
-other hand, this is critical and also has its place here. also mention
+\tored{fc: this is misplaced: loaders??? also mention
 loading/no loading for H and W atoms/ molecules}
 
 \li The classification of atoms used is such that hydrogen atoms are discarded, see
@@ -274,12 +245,18 @@ and proceed accordingly.
 \todo  proposition for epick and epeck
 
 
-\section def-loading-conformations Loading Conformations
+\subsection def-loading-conformations Loading Conformations
+\comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-To handle the IO operations of a large number of molecular
-conformations, say \eql{n} conformations over \eql{d=3N} Cartesian
-coordinates, we resort to binary files.  In doing so, we decouple two
-types of information:
+
+\toref{fc: we need to polish this together}
+
+In dealing with flexible molecules, one faces the problem of loading
+multiples conformations. The conformation of a molecule involving
+\eql{n} atoms can be described by \eql{d=3N} Cartesian coordinates.
+
+To represent conformations of such a molecule, we decouple the
+information information as follows:
 
 \li The coordinates.  These are typically stored as a matrix.
 
@@ -314,5 +291,106 @@ the tree example above.
 for each conformation -- instead of its full coordinates. 
 
 See the package Hierarchical_serialization for more details.
+
+\subsection def-decorating-models Decorating Models
+\comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+\tored{we need to comment on this}
+
+
+\comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+\section sec-CA Conformational Analysis
+\comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+\subsection def-rmsd Least Root Mean Square Deviation
+\comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+\eql{RMSD_d(V_1, V_2) = \sqrt{\sum_{i<j} (|d_{i.j} -
+d_{k.l}|^2)/\binom{n}{2}}}, where \eql{n = |V_1| = |V_2|}, and where \eql{k\in
+V_2} and \eql{l\in V_2} are the counterparts of \eql{i\in V_1} and \eql{j\in
+V_1}.
+
+
+
+\comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+\section sec-large-assemblies Large Assemblies
+\comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+
+\comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+\section sec-software Software Generalities
+\comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+
+\toref{fc: mis-placed???? into the tuto for programmers???}
+
+As discussed above, for an overview of the biological concepts for
+which we provide C++ models, the reader is referred to the \ref
+sbl-models "main page of Models".
+
+
+
+\subsection def-robust-geometric-software Robust Geometric Software, Predicates, Constructions
+\comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+Geometric calculations are based on coordinates, so that numerical
+difficulties may arise.  These two difficulties are in fact inherently
+coupled with the way numerical computations are carried out on a
+computer, in particular regarding fixed precision floating point (FP)
+calculations. (FP numbers are types whose mantissa and exponent have
+fixed size; for example \em float or \em double types in C/C++.)  On
+the one hand, FP calculations have been standardized by the IEEE 754
+norm.  On the other hand, this norm involves rounding operations:
+whenever the result of an operation cannot be represented exactly, a
+rounded version of this result is returned. These rounding steps may
+have dramatic consequences:
+
+\li On the logical side, geometric algorithms involving decisions for
+branching need to resort to certified such decisions. A wrong decision
+may indeed end up with a program crashing, looping, or terminating
+with an erroneous answer, a more pernicious situation. 
+
+\li On the numerical side, whenever a geometric quantity is computed, say
+a surface or volume, its  accuracy must be assessed.
+
+
+Examples in the geometric setting, the reader is referred to
+the classroom examples presented in 
+\cite kettner2008classroom .
+
+These difficulties motivated the development of the Computational
+Geometry Algorithms Library, with in particular the distinction
+between \em predicates and \em constructions.  In a nutshell:
+
+\li A predicate is a function of a set of input objects,
+whose output belongs to a finite set. A typical example is the
+so-called <em>in_circle</em> predicate, which we illustrate in 2D:
+given three points \eql{p_1,p_2,p_3}, locate a fourth point \eql{p}
+with respect to the circle \eql{C} circumscribing the triangle defined
+by \eql{p_1,p_2,p_3}. Here, the output set is the triple \eql{-1, 0,
++1}, depending on whether point \eql{p} is located inside, outside, or
+on the circle \eql{C}.
+
+\li A \em construction is a function of a set of input objects, such
+that its output is a new geometric object. Reusing the previous
+example, the function returning the center of the circle
+circumscribing the triangle \eql{p_1,p_2,p_3} is a construction.
+
+Our library follows the design rules of CGAL, that is, we use \em
+kernels, namely C++ classes specifying geometric objects together with
+the predicates and constructions which apply to them. For example:
+
+\li A kernel whose name contains EPIC refers to the Exact Predicates Inexact Constructions from CGAL.
+
+\li A kernel whose name contains EPEC refers to the Exact Predicates
+Exact Constructions from CGAL.
+
+The reader is referred to <a HREF="http://www.cgal.org"> CGAL </a> for further details.
+
+
+
+
+
+
 
 */
