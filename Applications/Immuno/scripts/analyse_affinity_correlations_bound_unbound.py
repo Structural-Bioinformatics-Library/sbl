@@ -48,7 +48,7 @@ def fill_matchings(matchings, directory):
 # and not the rest. This because it is the only thing that could
 # change between several runs due to several possible anntotations.
 def fetch_vorlume_data_unbound(packings, volumes, bfactors, solvent_accessible_surface, nis, solvation_params, 
-                               res_dir, prefix="", solvation_params_only=False):
+                               res_dir, prefix="", solvation_params_only=False, interface_atoms_dict = {}):
     # get directories only
     dirs = os.walk(res_dir).next()[1]
     for d in dirs:
@@ -63,21 +63,22 @@ def fetch_vorlume_data_unbound(packings, volumes, bfactors, solvent_accessible_s
             nis[pdb_id] = []
             fetch_vorlume_data(packings[pdb_id], volumes[pdb_id], bfactors[pdb_id], 
                                solvent_accessible_surface[pdb_id], nis[pdb_id], solvation_params[pdb_id], 
-                               cur_dir, prefix, solvation_params_only)
+                               cur_dir, prefix, solvation_params_only, interface_atoms_dict)
         else:
             solvation_params[pdb_id] = {}
             fetch_vorlume_data(packings, volumes, bfactors, 
                                solvent_accessible_surface, nis, solvation_params[pdb_id], 
-                               cur_dir, prefix, solvation_params_only)
+                               cur_dir, prefix, solvation_params_only, interface_atoms_dict)
             
 # Reads the output of vorlume's output file. To avoid reading several
 # times the same values, it is possible to only get the solvation
 # parameters per atom and not the rest.
 def fetch_vorlume_data(packings, volumes, bfactors, solvent_accessible_surface, nis, solvation_params, 
-                       res_dir, prefix="", solvation_params_only=False):
+                       res_dir, prefix="", solvation_params_only=False, interface_atoms_dict = {}):
     if(prefix == ""):
         db = utils.prepare_PALSE_database(res_dir, "sbl-vorlume-pdb-whole-output__surface_volumes.xml") 
     else:
+        #db = utils.prepare_PALSE_database(res_dir, "sbl-vorlume_%s__surface_volumes.xml" % prefix) 
         db = utils.prepare_PALSE_database(res_dir, "%s__surface_volumes.xml" % prefix) 
     items = db.get_all_elements_from_database("restrictions/item")[0]
     # residues exposed to solvent
@@ -105,11 +106,12 @@ def fetch_vorlume_data(packings, volumes, bfactors, solvent_accessible_surface, 
             solvent_accessible_surface[sernum] = sasa
             # Bonvin's stats
             if (seq_num != last_seq_num) and not is_buried:
-                if res_name in POLAR_RESIDUE_NAMES:
-                    nb_polar_residues += 1
-                elif res_name in CHARGED_RESIDUE_NAMES:
-                    nb_charged_residues += 1
-                nb_residues += 1
+                if not sernum in interface_atoms_dict:
+                    if res_name in POLAR_RESIDUE_NAMES:
+                        nb_polar_residues += 1
+                    elif res_name in CHARGED_RESIDUE_NAMES:
+                        nb_charged_residues += 1
+                    nb_residues += 1
                 last_seq_num = seq_num
             #
         solvation_params[sernum] = solvation
@@ -225,14 +227,16 @@ header =  "pdb_id " + \
           "s_diff_log_vol_not_int " + \
           "p_ratio_vol_not_int " + \
           "p_ratio_log_vol_not_int " + \
-          "s_diff_bfactors " + \
-          "p_ratio_bfactors " + \
           "solvation " + \
           "solvation_eisen " + \
           "solvation_zhou " + \
           "nb_interface_atoms " + \
+          "nb_interface_atoms_nw " + \
           "nis_polar " + \
-          "nis_charged" + \
+          "nis_charged " + \
+          "nis_ap_bound " + \
+          "nis_ap_diff " + \
+          "nis_ap_ratio" + \
           "\n"
 out_fh.write(header)
 
@@ -281,6 +285,11 @@ for res_dir in sorted(os.listdir(".")):
 
     fill_matchings(matchings, res_dir)
 
+    fetch_vorpack_data_bound(packing_interface_bound,
+                             shelling_interface_bound,
+                             volume_interface_bound,
+                             res_dir)
+
     # fill the basic descriptors container
     fetch_vorlume_data_unbound(packing_all_unbound, volume_all_unbound,
                                b_factors_all_unbound,
@@ -300,7 +309,7 @@ for res_dir in sorted(os.listdir(".")):
                        solvent_accessible_surface_all_bound,
                        nis_bound,
                        solvation_parameters_all_bound, res_dir,
-                       "residue_dependent_atomic_hydrophobicity", False)
+                       "residue_dependent_atomic_hydrophobicity", False, packing_interface_bound)
     fetch_vorlume_data(dummy, dummy, dummy, dummy, dummy,
                        solvation_parameters_all_bound_eisen, res_dir,
                        "eisenberg_solvation_parameters", True)
@@ -308,10 +317,13 @@ for res_dir in sorted(os.listdir(".")):
                        solvation_parameters_all_bound_zhou, res_dir,
                        "zhou_solvation_parameters", True)
 
-    fetch_vorpack_data_bound(packing_interface_bound,
-                             shelling_interface_bound,
-                             volume_interface_bound,
-                             res_dir)
+    
+
+    # number of particles at interface without water to compare with Bonvin's results
+    db = utils.prepare_PALSE_database(res_dir, "sbl-vorpack_no_water_A_AB__packing.xml")
+    nb_atoms_at_interface_no_water = len(db.get_all_elements_from_database("packing/particle_packing")[0])
+    db = utils.prepare_PALSE_database(res_dir, "sbl-vorpack_no_water_B_BA__packing.xml")
+    nb_atoms_at_interface_no_water += len(db.get_all_elements_from_database("packing/particle_packing")[0])
 
     # composite descriptors
     ipl = 0
@@ -375,6 +387,12 @@ for res_dir in sorted(os.listdir(".")):
     solvent_interaction = 0
     solvent_interaction_eisen = 0
     solvent_interaction_zhou = 0
+    #
+    nis_atomic_bsa_polar_bound = 0
+    nis_atomic_bsa_polar_unbound = 0
+    nis_atomic_bsa_polar_diff = 0
+    nis_atomic_bsa_polar_ratio = 0
+
 
     for b_ser_num in packing_all_bound:
         # the current atom serial number in the bound structure
@@ -404,7 +422,12 @@ for res_dir in sorted(os.listdir(".")):
                                         solvation_parameters_all_bound_zhou[b_ser_num] - \
                                         solvent_accessible_surface_all_unbound[unbound_pdb_id][u_ser_num] *  \
                                         solvation_parameters_all_unbound_zhou[unbound_pdb_id][u_ser_num]
-
+            
+            # total BSA of polar (according to the binary solvation parameters) atoms
+            if (solvation_parameters_all_bound[b_ser_num] == 1):
+                nis_atomic_bsa_polar_bound += solvent_accessible_surface_all_bound[b_ser_num]
+            if (solvation_parameters_all_unbound[unbound_pdb_id][u_ser_num] == 1):
+                nis_atomic_bsa_polar_unbound += solvent_accessible_surface_all_unbound[unbound_pdb_id][u_ser_num]
 
         # the current atom serial number in the bound structure is
         # not at the interface
@@ -504,7 +527,11 @@ for res_dir in sorted(os.listdir(".")):
             prod_ratio_log_volume_bu_sogt1 *=      log_volume_ratio
 
         sum_diff_bfactors_bu += b_factors_all_bound[b_ser_num] - b_factors_all_unbound[unbound_pdb_id][u_ser_num]
-        prod_ratio_bfactors_bu *= utils.safediv(b_factors_all_bound[b_ser_num], b_factors_all_unbound[unbound_pdb_id][u_ser_num])
+        if b_factors_all_unbound[unbound_pdb_id][u_ser_num] != 0:
+            prod_ratio_bfactors_bu *=  b_factors_all_bound[b_ser_num] / b_factors_all_unbound[unbound_pdb_id][u_ser_num]
+
+        nis_atomic_bsa_polar_diff = nis_atomic_bsa_polar_bound - nis_atomic_bsa_polar_unbound
+        nis_atomic_bsa_polar_ratio = utils.safediv(nis_atomic_bsa_polar_bound, nis_atomic_bsa_polar_unbound)
 
     # proportion of atoms at interface that could be found in the
     # unbound complexes. Misalignements, missing residues and missing
@@ -537,7 +564,7 @@ for res_dir in sorted(os.listdir(".")):
     # DEBUG
     # print(ratio_interface_matched, ratio_matched)
 
-    out_fh.write("%s %s %s %s %s %s %s %s %s %s %s %s %s %s %s %s %s %s %s %s %s %s %s %s %s %s %s %s %s %s %s %s %s %s %s %s %s %s %s %s %s %s %s %s %s %s %s %s %s %s %s %s %s %s %s %s %s %s %s %s %s %s %s %s\n" % 
+    out_fh.write("%s %s %s %s %s %s %s %s %s %s %s %s %s %s %s %s %s %s %s %s %s %s %s %s %s %s %s %s %s %s %s %s %s %s %s %s %s %s %s %s %s %s %s %s %s %s %s %s %s %s %s %s %s %s %s %s %s %s %s %s %s %s %s %s %s %s\n" % 
           (pdb_id,
            chains,
            kd, 
@@ -594,14 +621,16 @@ for res_dir in sorted(os.listdir(".")):
            sum_diff_log_volumes_not_at_interface,
            prod_ratio_volumes_not_at_interface,
            prod_ratio_log_volumes_not_at_interface,
-           sum_diff_bfactors_bu,
-           prod_ratio_bfactors_bu,
            solvent_interaction,
            solvent_interaction_eisen,
            solvent_interaction_zhou,
            nb_interface_atoms,
+           nb_atoms_at_interface_no_water,
            nis_bound[0],
-           nis_bound[1]
+           nis_bound[1],
+           nis_atomic_bsa_polar_bound,
+           nis_atomic_bsa_polar_diff,
+           nis_atomic_bsa_polar_ratio
            ))
 
 out_fh.close()
