@@ -75,9 +75,9 @@ namespace SBL
 
     private:
       void bwr_interpolate(double p,float & r,float & g, float & b)const{
-        float rcolor[]={1., .9, 0.};
+        float rcolor[]={0., .9, 1.};
         float gcolor[]={0., .9, 0.};
-        float bcolor[]={0., .9, 1.};
+        float bcolor[]={1., .9, 0.};
         
         int i;
         if(p<0.5){
