@@ -834,6 +834,7 @@ void Application_manager_blind::generate_mutinfo_output(string fname_base){//, s
 void Application_manager_blind::twopass_application(){
 #define RP
 #ifdef RP
+  //FIRST SPLIT AT UNIFORM POINT
   typedef T_RPMAX_splitter_functor<Point_cloud_slice> SplitType;
 #else
   std::cout<<"USING KD TREES"<<std::endl;

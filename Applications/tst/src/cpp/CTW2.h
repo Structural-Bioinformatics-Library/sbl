@@ -536,10 +536,13 @@ public:
 
 
             FT conditional_cost = tree.naturalPrune();
+            //cout<<"actual cost: "<<conditional_cost<<endl;
+            
             actualAvgCodelength += conditional_cost/iter_max;
 
-            ///TODO
-            //tree.computeGainContribution(iter_max);
+            ///TODO 
+            /// pass iter_max to computeGainContribution
+            tree.computeGainContribution();
 
             double pvalue = std::min(1.,exp2(conditional_cost-uncond_cost));
             cout<<i<<"\tcompression ratio: "<<conditional_cost/uncond_cost<<"\tno-hyper p-value: "<<pvalue  <<endl;
@@ -564,10 +567,9 @@ public:
                 for(int j=0; j<nperm; j++) {
                     //cout<<"shuffling ids"<<endl;
                     pc.shuffle_population_ids(gen);
-
-                    //shufflesCTW2_mean_prob=(CTW_perm_prob-shufflesCTW2[j])/i;
-                    shufflesAvgCodelength[j] += tree.naturalPrune()/iter_max;
-
+                    FT perm_cost = tree.naturalPrune();
+                    shufflesAvgCodelength[j] += perm_cost/iter_max;
+                    //cout<<"perm_cost: "<<perm_cost<<endl;
 
                 }
 
@@ -575,8 +577,10 @@ public:
 
             }
             
-            
-    
+            if(nperm>0){
+              FT perm_pvalue = computePermPvalue(shufflesAvgCodelength,actualAvgCodelength);
+              cout<<"(SLOW)current perm p-value: "<<perm_pvalue<<endl;
+            }
             
 
 //             stringstream fname;
@@ -598,8 +602,8 @@ public:
         }
 
         //now normalize to obtain the average gain contribution of each point
-        //for(typename Point_cloud::iterator it= pc.get_begin(); it!=pc.get_end(); it++)
-        //    it->template get<6>()[0] /= iter_max;
+        for(typename Point_cloud::iterator it= pc.get_begin(); it!=pc.get_end(); it++)
+            it->template get<6>()[0] /= iter_max;
 
 
         //compute p-value based on rank of actual avgCodelength vs permutations
