@@ -61,6 +61,24 @@ public:
 
 };
 
+class RP_MDL_perm_result{
+public:
+  std::string file0, file1;
+  int split_size_threshold;
+//  double delta;
+//  double constant_c;
+  Point_cloud::size_type  size_0, size_1;
+  unsigned int rand_seed;
+  unsigned int rand_seed2;
+  int nperm;
+  std::string cpu_time;
+  int max_iter;
+  double perm_pvalue;
+
+  
+};
+
+
 class RP_MDL_GTest_result{
 public:
   std::string file0, file1;
@@ -194,6 +212,25 @@ void serialize(Archive & ar, MutInfo_result & r, const unsigned int version)
     ar & boost::serialization::make_nvp("cpu_time", r.cpu_time);
 
 }
+
+
+template<class Archive>
+void serialize(Archive & ar, RP_MDL_perm_result & r, const unsigned int version)
+{
+    ar & boost::serialization::make_nvp("file0", r.file0);
+    ar & boost::serialization::make_nvp("file1", r.file1);
+    ar & boost::serialization::make_nvp("split_size_threshold", r.split_size_threshold);
+    ar & boost::serialization::make_nvp("size_0", r.size_0);
+    ar & boost::serialization::make_nvp("size_1", r.size_1);
+    ar & boost::serialization::make_nvp("rand_seed", r.rand_seed);
+    ar & boost::serialization::make_nvp("cpu_time", r.cpu_time);
+    ar & boost::serialization::make_nvp("iterations", r.max_iter);
+    ar & boost::serialization::make_nvp("nperm", r.nperm);
+    ar & boost::serialization::make_nvp("rand_seed2_perm", r.rand_seed2);
+    ar & boost::serialization::make_nvp("perm_pvalue", r.perm_pvalue);  
+
+  
+};
 
 
 template<class Archive>

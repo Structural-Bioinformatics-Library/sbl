@@ -100,6 +100,8 @@ protected:
   
   RP_MDL_result res;
   RP_MDL_GTest_result resGtest;
+  RP_MDL_perm_result resPerm;
+
   MutInfo_result mutinfo_res;
   
   bool compute_expectedGain;
@@ -165,6 +167,7 @@ public:
   void generate_output_expec_gain(std::string fname_base, bool rp, std::string header, bool nonseq, std::string graphFname);
 
   
+  void generate_outputPermTest(std::string fname_base);
 
 };
 

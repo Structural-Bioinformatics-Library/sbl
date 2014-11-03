@@ -34,6 +34,7 @@ class T_CTW2 {
     typedef typename RPTree::Point_cloud       Point_Cloud;
     typedef typename Point_cloud::Point_d       Point_d;
     typedef typename RPTree::WP       WP;
+    typedef typename RPTree::FT       FT;
 public:
     typedef TreeWeight<RPTree,WP>  TreeWeight_type;
     typedef vector<TreeWeight_type > MixtureType;
@@ -465,6 +466,156 @@ public:
     }
 
 
+    template <class StatCollection, class StatType>
+    double computePermPvalue(StatCollection & permStats, StatType stat){
+                int extreme_count=0;
+                
+                int nperm=0;
+                for(typename StatCollection::iterator it=permStats.begin();it!=permStats.end();it++) {
+                    nperm ++;
+                    //cout<<"perm CTW^2 codelength: "<<minuslog2(shufflesCTW2[i])<<endl;
+                    if(*it<=stat)
+                        extreme_count++;
+                }
+
+                //+1 suggested here: http://www.ncbi.nlm.nih.gov/pmc/articles/PMC379178/
+                //www.stat.cmu.edu/~cshalizi/402/lectures/08-bootstrap/lecture-08.pdf
+                //www.ncbi.nlm.nih.gov/pubmed/21044043
+                //The valid but conservative p-value pu has been recommended by a number of authors
+                //including Davison and Hinkley (1997), Manly (1997) and Ernst (2004).
+                double perm_pvalue= ((double)extreme_count+1)/((double)nperm+1);
+
+                return perm_pvalue;
+   }
+    
+    
+    
+    void train_and_prune_perm(RP_MDL_perm_result & res,Point_Cloud & pc, int split_size_threshold,
+                              int iter_max, int nperm, int seed_for_permutations, double delta,
+                              std::string persistencefname) {
+
+        bool makeGraph=!persistencefname.empty();
+
+        bool apost_weights= false;
+        Complete_weighted_graph<typename Point_Cloud::NodeIdType,WP> *cwg;
+        if(makeGraph) {
+            cout<<"Initializing Complete graph's structure"<<endl;
+            cout<<"USING UNIFORM TREE WEIGHTS FOR PERSISTENCE"<<endl;
+            cwg= new Complete_weighted_graph<typename Point_Cloud::NodeIdType,WP> (pc.get_size(),iter_max,apost_weights);
+        }
+        double uncond_cost=uncondCodelength<typename Point_Cloud::CountVec,double, WP>(pc.getCounts(),pc.get_P0Dist());
+
+        cout<<"delta(if >0 :kpotufe's tree): "<<delta<<endl;
+        cout<<"if >0 :standard kpotufe"<<endl;
+        //#else
+        //      cout<<"if >0 :kpotufe with noisy splits everytime"<<endl;
+        //#endif
+
+
+        vector<FT> shufflesAvgCodelength(nperm,0.);
+        FT actualAvgCodelength=0.;
+
+
+        //here we record the total gain contribution of each point
+        for(typename Point_cloud::iterator it= pc.get_begin(); it!=pc.get_end(); it++)
+            it->template get<6>().resize(1,0.);
+
+       
+
+        for(int i=0; i<iter_max; i++) {
+            RPTree tree;
+
+
+            // build the tree, kpotufe's style
+            if(delta>0.0)
+                tree.adaptiveRPtree(pc,delta);
+            else {
+                tree.bsize=split_size_threshold;
+                tree.recursive_split(pc);
+            }
+
+
+            FT conditional_cost = tree.naturalPrune();
+            actualAvgCodelength += conditional_cost/iter_max;
+
+            ///TODO
+            //tree.computeGainContribution(iter_max);
+
+            double pvalue = std::min(1.,exp2(conditional_cost-uncond_cost));
+            cout<<i<<"\tcompression ratio: "<<conditional_cost/uncond_cost<<"\tno-hyper p-value: "<<pvalue  <<endl;
+
+            
+            if(makeGraph) {
+                //just go to the leaves and consider all pairs there, addProb(1)
+                tree.compute_votes(*cwg);
+            }
+
+            
+            
+            if(nperm>0) {
+                //permutation test
+                //cout<<"SEED: "<<seed_for_permutations<<endl;
+                //I WANT THE SAME PERMUTATIONS FOR EACH TREE
+                boost::random::mt19937 gen(seed_for_permutations);
+
+                //we are going to shuffle ids, so we need to save its normal state in order to compute real codelengths in next iterations
+                pc.save_ids_state();
+
+                for(int j=0; j<nperm; j++) {
+                    //cout<<"shuffling ids"<<endl;
+                    pc.shuffle_population_ids(gen);
+
+                    //shufflesCTW2_mean_prob=(CTW_perm_prob-shufflesCTW2[j])/i;
+                    shufflesAvgCodelength[j] += tree.naturalPrune()/iter_max;
+
+
+                }
+
+                pc.restore_ids_state();
+
+            }
+            
+            
+    
+            
+
+//             stringstream fname;
+//             fname << "tree" << i << ".xml";
+//             ofstream ofs(fname.str().c_str());
+//             boost::archive::xml_oarchive xml(ofs);
+//             xml << boost::serialization::make_nvp("TREE",tree);
+
+
+#if 0
+            if(i<10) {
+                stringstream ss ;
+                ss << persistencefname << "_cc_J" << i << ".txt";
+                std::string s(ss.str());
+                tree.saveClusters(s);//s is passed by ref
+            }
+#endif
+
+        }
+
+        //now normalize to obtain the average gain contribution of each point
+        //for(typename Point_cloud::iterator it= pc.get_begin(); it!=pc.get_end(); it++)
+        //    it->template get<6>()[0] /= iter_max;
+
+
+        //compute p-value based on rank of actual avgCodelength vs permutations
+        res.perm_pvalue = computePermPvalue(shufflesAvgCodelength,actualAvgCodelength);
+        
+        
+        
+        if(makeGraph) {
+            std::ofstream ofs(persistencefname.c_str());
+            cwg->print(ofs,true);//true for votes
+        }
+        
+
+    }
+
+    
 
     ///returns PROBABILITY given by CTW^2 oR CTS^2
     ///also returns a vector of CTW^2 PROBABILITIES given by the label shuffles (nperm)
