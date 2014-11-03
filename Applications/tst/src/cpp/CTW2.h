@@ -604,7 +604,8 @@ public:
 
         //compute p-value based on rank of actual avgCodelength vs permutations
         res.perm_pvalue = computePermPvalue(shufflesAvgCodelength,actualAvgCodelength);
-        
+        if(nperm>0)
+        cout<<"perm p-value: "<<res.perm_pvalue<<endl;
         
         
         if(makeGraph) {
