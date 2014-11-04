@@ -150,6 +150,8 @@ public:
   void pruning_application();
 
   void twopass_application();
+
+  void twopass_application_perm();
   
   void switching_application();
   //void switching_application2(std::string typestr);

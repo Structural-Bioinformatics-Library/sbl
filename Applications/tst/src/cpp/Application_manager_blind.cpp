@@ -831,7 +831,7 @@ void Application_manager_blind::generate_mutinfo_output(string fname_base){//, s
   
 }
 
-void Application_manager_blind::twopass_application(){
+void Application_manager_blind::twopass_application_perm(){
 #define RP
 #ifdef RP
   //FIRST SPLIT AT UNIFORM POINT
@@ -908,6 +908,86 @@ void Application_manager_blind::twopass_application(){
     }
 
     generate_outputPermTest(ss.str());
+  
+}
+
+void Application_manager_blind::twopass_application(){
+#define RP
+#ifdef RP
+  //FIRST SPLIT AT UNIFORM POINT
+  typedef T_RPMAX_splitter_functor<Point_cloud_slice> SplitType;
+#else
+  std::cout<<"USING KD TREES"<<std::endl;
+  //be careful : KD can yield different results on the same data, if ties are present (and things are scrambled by a previous tree)
+  typedef T_KD_splitter_functor<Point_cloud_slice> SplitType;
+#endif  
+  
+  typedef T_Pruning_seqcodelength_functor<Point_cloud_slice,SplitType> Pruning_criterion;
+
+  typedef RPTree_traits_level0<SplitType, Pruning_criterion > TreeTraits;
+  typedef T_RPTree<TreeTraits> RPTree;
+  
+    //****************simple VERSION
+#ifdef RP
+  //CGAL::Random rng(rand_seed);
+  //for(int i=0;i<10;i++)
+  //  cout<<"i: "<<i<<" - "<<rng.uniform_real<double>()<<endl;
+  //CGAL::Random_points_on_sphere_d<typename Point_cloud::Point_d> random_unit_vec_gen(pc.get_dim(),1,rng);
+  //for(int i=0;i<10;i++)
+  //  cout<<"i: "<<i<<" - "<<*random_unit_vec_gen++<<endl;
+
+
+  SplitType::init_random_vec_gen(pc.get_dim(),rand_seed); 
+  if(delta>0){
+    RPTree::init_random_and_dim(pc.get_dim(), rand_seed);
+
+    cout<<"Allowed error for diameter estimation:"<<allowed_error_diam<<endl;
+    RPTree::set_allowed_error_diam(allowed_error_diam);
+   }
+
+#endif
+
+
+  std::string fname0,fname1;
+  if(!if_name_mixed.empty()){
+    fname0 = boost::filesystem::path(if_name_mixed).filename().string();
+  }else{
+    fname0 = boost::filesystem::path(if_name0).filename().string();
+    fname1 = boost::filesystem::path(if_name1).filename().string();
+  }
+
+  stringstream ss;//create a stringstream for the base name
+  ss<< fname0+"_"+fname1+ "_J" 
+    << iter_max ;//<< "_delta"<< delta ;
+
+  std::string persistencefilename   = (makeProbGraph? (boost::filesystem::path(xml_path) / 
+                             boost::filesystem::path( ss.str()+".persistence.csv" )).string() : "");
+
+ std::string pvalfilename   = (boost::filesystem::path(xml_path) / 
+                             boost::filesystem::path( ss.str()+".pvalues" )).string() ;
+
+  
+  T_CTW2<RPTree> ctw2;
+  
+  ctw2.train_and_prune_nohyper(res,pc,split_size_threshold,iter_max,delta,compute_expectedGain,persistencefilename,pvalfilename);
+
+  std::string ofilename1 =(boost::filesystem::path(xml_path) /
+                             boost::filesystem::path(  ss.str()+".avg_gains.csv" )).string();
+
+          
+   std::ofstream ofs(ofilename1.c_str());                         
+                             
+    std::string ofilename2 =(boost::filesystem::path(xml_path) /
+                             boost::filesystem::path(  ss.str()+".vertices" )).string();
+
+    std::ofstream ofs2(ofilename2.c_str());
+
+    for(typename Point_cloud::iterator it= pc.get_begin(); it!=pc.get_end(); it++) {
+        ofs <<it->get<0>()<< " " << it->get<3>()<<" "<<it->get<6>()[0]<<" "<<-1<<endl;
+        ofs2<<it->get<7>()<< " " << it->get<3>()<<" "<<it->get<6>()[0]<<endl; 
+    }
+
+    generate_output(ss.str());
   
 }
 
