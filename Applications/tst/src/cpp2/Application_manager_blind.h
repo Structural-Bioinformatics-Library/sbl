@@ -145,6 +145,8 @@ public:
 
   void switching_application(boost::archive::xml_oarchive & os);
   //void switching_application2(std::string typestr);
+  
+  void leave_one_out_application(boost::archive::xml_oarchive & os);
 
   //unsigned RP_KS_iter(double alpha, unsigned iter_max,std::vector<double> & pvalues, double & combined_pvalue);
   //void RP_KS_application(std::string typestr);

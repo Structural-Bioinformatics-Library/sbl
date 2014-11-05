@@ -33,6 +33,7 @@ typedef T_point_cloud_slice<Point_cloud>  Point_cloud_slice;
     typedef Point_cloud::P0Dist_T P0Dist_T;
     typedef Point_cloud::size_type size_type;
     typedef Point_cloud::point_d_iterator point_d_iterator;
+    typedef Point_cloud::sym_type_iterator sym_type_iterator;
 
 
 

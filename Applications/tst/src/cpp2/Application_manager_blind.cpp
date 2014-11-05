@@ -413,7 +413,7 @@ void Application_manager_blind::parse_command_line(int argc, char *argv[])
     if (vm.count("power-k-of-n"))  
       power_k_of_n = vm["power-k-of-n"].as<double>(); 
     else 
-      power_k_of_n =  2.0;
+      power_k_of_n =  0.5;
     
     
 /*    if (vm.count("twosample")){  
@@ -576,6 +576,52 @@ void Application_manager_blind::generate_output(boost::archive::xml_oarchive & x
  
 
 
+void Application_manager_blind::leave_one_out_application(boost::archive::xml_oarchive & xml) {
+      Kofn::setPower(power_k_of_n);
+      //Kofn::setConst(const_k_of_n);
+      
+      Kofn k_of_n;
+      int nTrees=iter_max;
+      ANN_proximity_tree::set_bucket_maximal_size(k_of_n(pc.get_size())+1);
+      ANN_proximity_tree::Splitter::set_random_seed(rand_seed2);
+      KNN knn(nTrees);
+      LKNN lknn(knn);
+      std::stringstream ss;
+      cout<<"random seed for knn_pfs proximity trees: "<<rand_seed2<<endl;
+      ss<<"ANN_proximity_tree: nTrees=" << nTrees << " bucket_maximal_size=" << ANN_proximity_tree::get_bucket_maximal_size();
+
+      ///train knn structure with all points
+      lknn.insert(pc.get_begin_sym_type(),pc.get_end_sym_type(), pc.get_begin_point_d(), pc.get_end_point_d() );
+      
+      typedef double FT;
+
+      Sym_type npops=pc.get_number_of_pops();
+      
+      std::vector< std::vector<FT> > pops_scores(npops);
+      
+      int k=k_of_n(pc.get_size()-1);
+
+      
+      sym_type_iterator sym_it=pc.get_begin_sym_type();
+      point_d_iterator ctxt_it=pc.get_begin_point_d();
+      for(;ctxt_it!= pc.get_end_point_d();sym_it++,ctxt_it++){
+        //std::cout <<   *sym_it;
+        pops_scores[*sym_it].push_back(lknn.predict1_without_querysample<FT>(*ctxt_it,*sym_it,k,npops));
+      }
+
+      std::cout << "scores for pop0 "<<std::endl;
+      for(std::vector<FT>::iterator it=pops_scores[0].begin();it!=pops_scores[0].end();it++)
+        std::cout << *it <<"," ;
+
+      std::cout << "\nscores for pop1 "<<std::endl;
+      for(std::vector<FT>::iterator it=pops_scores[1].begin();it!=pops_scores[1].end();it++)
+        std::cout << *it <<",";
+
+      std::cout<<std::endl;
+      //MW with pop_scores
+      
+}
+ 
 
 
 
@@ -1062,7 +1108,10 @@ void Application_manager_blind::run_application()
     if(1){
       //cout<<"shuffling point cloud (required for switching)..." <<endl;
       //pc.full_shuffle(gen);
-      switching_application(xml);
+      
+      //switching_application(xml);
+      
+      leave_one_out_application(xml);
     }
       
 

@@ -3,7 +3,7 @@
 #include <boost/concept_check.hpp>
 
 
-
+#include "Dim_d_tools.h"
 
 //KNN must be instantiated with pairs (Point_d*,Sym_type)
 //builds a cache structure that starts to be reused when use_cache is set to true
@@ -118,6 +118,34 @@ public:
       counts[*(i->second)]++;
   }
   
+  
+  template <class FT>
+  FT predict1_without_querysample (const Point_d & c, const Sym_type & x,  size_type k, Sym_type alphaCard){
+
+    CountVec counts(alphaCard);
+    
+    knn.set_number_of_neighbors(k+1);//x is going to come in the query, I need to remove it
+    std::vector<Pair> res;
+    Sym_type* dummy=0;//query point's label doesn't matter
+   
+    //query
+    knn(Pair(&c,dummy), std::back_inserter(res));
+    
+
+    //finally count labels of each type
+    // assume counts is of proper size.
+    bool removed=false;
+    for(typename std::vector<Pair>::iterator i=res.begin();i!=res.end();i++){
+      //cout<<*(i->first)<< "-------" << c<<endl;
+      if( (*(i->first)==c)&& (*(i->second)==x) && ! removed)      //remove the query sample (only once: might be repeated)
+        removed=true;
+      else
+        counts[*(i->second)]++;
+    }
+    return MLEstimator<FT>( counts , 1);
+    
+  }
+
   
   std::string toString(){
     std::stringstream ss;
