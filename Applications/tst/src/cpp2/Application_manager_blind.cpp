@@ -127,8 +127,8 @@ void Application_manager_blind::parse_command_line(int argc, char *argv[])
       ("no-knn","Don't do knn")
       //("svm","Do svm")
       ("lambda,l", boost_po::value<double>(), "lambda for knn. Default:0.9999 ")
-      ("const-k-of-n,c", boost_po::value<double>(), "constant C for k(n)=ceil(C log(n)^P). Default:1 ")
-      ("power-k-of-n,p", boost_po::value<double>(), "power P for k(n)=ceil(C log(n)^P). Default:2 ")
+      ("const-k-of-n,c", boost_po::value<double>(), (Kofn::toString()+" .constant C. Default:1 ").c_str() )
+      ("power-k-of-n,p", boost_po::value<double>(), (Kofn::toString()+" .power P. Default:0.66 ").c_str() )
 
       ;
     
@@ -413,7 +413,7 @@ void Application_manager_blind::parse_command_line(int argc, char *argv[])
     if (vm.count("power-k-of-n"))  
       power_k_of_n = vm["power-k-of-n"].as<double>(); 
     else 
-      power_k_of_n =  0.5;
+      power_k_of_n =  0.66;
     
     
 /*    if (vm.count("twosample")){  
@@ -584,15 +584,22 @@ void Application_manager_blind::leave_one_out_application(boost::archive::xml_oa
       //Kofn::setConst(const_k_of_n);
       
       Kofn k_of_n;
-      int nTrees=iter_max;
-      ANN_proximity_tree::set_bucket_maximal_size(k_of_n(pc.get_size())+1);
+//      int nTrees=iter_max;
+//      ANN_proximity_tree::set_bucket_maximal_size(k_of_n(pc.get_size())+1);
+
+      //EXACT KNN?
+      int nTrees=1;
+      ANN_proximity_tree::set_bucket_maximal_size(pc.get_size()+1);
+
       ANN_proximity_tree::Splitter::set_random_seed(rand_seed2);
       KNN knn(nTrees);
       LKNN lknn(knn);
       std::stringstream ss;
       cout<<"random seed for knn proximity trees: "<<rand_seed2<<endl;
       ss<<"ANN_proximity_tree: nTrees=" << nTrees << " bucket_maximal_size=" << ANN_proximity_tree::get_bucket_maximal_size();
-
+      ss<<" K_of_n="<<Kofn::toString();
+      
+      lknn.knnParams = ss.str();
       ///train knn structure with all points
       lknn.insert(pc.get_begin_sym_type(),pc.get_end_sym_type(), pc.get_begin_point_d(), pc.get_end_point_d() );
       
@@ -649,6 +656,7 @@ void Application_manager_blind::leave_one_out_application(boost::archive::xml_oa
     //std::string str1= "library(\"CvM2SL2Test\")";
     //R.parseEval(str1);
 
+  res.parameters = lknn.toString();
   res.p_value = Rcpp::as< double >(R.parseEval(str0));
 
   std::cout<<"MW p-value: "<<res.p_value<<std::endl;

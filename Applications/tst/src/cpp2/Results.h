@@ -72,7 +72,7 @@ public:
   bool use_random_device;
   double p_value;
   std::string cpu_time;
-
+  std::string parameters;
   
 };
 
@@ -164,6 +164,8 @@ void serialize(Archive & ar, MDL_result & r, const unsigned int version)
     ar & boost::serialization::make_nvp("p_value", r.p_value);
 
     ar & boost::serialization::make_nvp("cpu_time", r.cpu_time);
+
+    ar & boost::serialization::make_nvp("parameters", r.parameters);
 
 }
 
