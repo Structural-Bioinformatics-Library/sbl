@@ -103,7 +103,7 @@ void Application_manager_blind::parse_command_line(int argc, char *argv[])
       ("rand_seed,r",boost_po::value<unsigned int>(), "Seed for the RP tree random number generator ")
       //("nn,n","Predictive strategy based on k-Nearest Neighbors. Default is semi-predictive strategy based on RP Tree cells")
       //("max_k,K",boost_po::value<unsigned int>(),"max k for k-Nearest Neighbors. Default is 30.")
-      ("dontshuffle,S","Don't shuffle data before beginning. Default is shuffling (randomness depends on rand_seed2. )")
+      ("shuffle,S","Shuffle data before beginning. Default is no shuffling. (randomness depends on rand_seed2)")
       //("prop_weight,w","assigns to each sample of population p a weight total_num_of_samples/samples_in_p (e.g., for weighted median")
       ("nperm,m",boost_po::value<unsigned int>(),"Number of permutations to be done for a permutation test (with CTW^2). Default is 0=no permutation test.")
 
@@ -150,10 +150,10 @@ void Application_manager_blind::parse_command_line(int argc, char *argv[])
 //     else
 //       nearest_neighbors=false;
 
-    if (vm.count("dontshuffle"))  
-      shuffle=false; 
+    if (vm.count("shuffle"))  
+      shuffle=true; 
     else
-      shuffle=true;
+      shuffle=false;
 
 
 //     if (vm.count("sequential"))  
@@ -474,11 +474,11 @@ void Application_manager_blind::parse_command_line(int argc, char *argv[])
     cout<<"Coordinate filter, to "<<coord_to<<endl;
   }
   
-  if(!shuffle){
-    cout<<"###############################################################################"<<endl;
-    cout<<"############### WARNING : SWITCHING WITHOUT SHUFFLING  ########################"<<endl;
-    cout<<"###############################################################################"<<endl;
-  }
+//   if(!shuffle){
+//     cout<<"###############################################################################"<<endl;
+//     cout<<"############### WARNING : SWITCHING WITHOUT SHUFFLING  ########################"<<endl;
+//     cout<<"###############################################################################"<<endl;
+//   }
   
   if(randomize &&  !if_name_mixed.empty()){
     cout<<"###############################################################################"<<endl;
@@ -501,7 +501,7 @@ void Application_manager_blind::parse_command_line(int argc, char *argv[])
 
 
 //get some info in res and add the rest
-void Application_manager_blind::generate_output(boost::archive::xml_oarchive & xml, bool rp){//, string typestr){
+void Application_manager_blind::generate_output(boost::archive::xml_oarchive & xml){//, string typestr){
     
     boost::filesystem::path file0 = (!if_name_mixed.empty()? if_name_mixed:if_name0);
     boost::filesystem::path file1 = if_name1; 
@@ -536,7 +536,8 @@ void Application_manager_blind::generate_output(boost::archive::xml_oarchive & x
     res.theta0 = pc.get_P0Dist()[0].getWeightProb();
 
     
-    xml << boost::serialization::make_nvp("MDL_RESULT",res);
+    //xml << boost::serialization::make_nvp("MDL_RESULT",res);
+    xml << boost::serialization::make_nvp("KNNLOO_RESULT",res);
 
     
     
@@ -576,6 +577,9 @@ void Application_manager_blind::generate_output(boost::archive::xml_oarchive & x
 
 
 void Application_manager_blind::leave_one_out_application(boost::archive::xml_oarchive & xml) {
+  
+      timerSWS.start();
+
       Kofn::setPower(power_k_of_n);
       //Kofn::setConst(const_k_of_n);
       
@@ -586,7 +590,7 @@ void Application_manager_blind::leave_one_out_application(boost::archive::xml_oa
       KNN knn(nTrees);
       LKNN lknn(knn);
       std::stringstream ss;
-      cout<<"random seed for knn_pfs proximity trees: "<<rand_seed2<<endl;
+      cout<<"random seed for knn proximity trees: "<<rand_seed2<<endl;
       ss<<"ANN_proximity_tree: nTrees=" << nTrees << " bucket_maximal_size=" << ANN_proximity_tree::get_bucket_maximal_size();
 
       ///train knn structure with all points
@@ -608,17 +612,19 @@ void Application_manager_blind::leave_one_out_application(boost::archive::xml_oa
         pops_scores[*sym_it].push_back(lknn.predict1_without_querysample<FT>(*ctxt_it,*sym_it,k,npops));
       }
 
-      std::cout << "scores for pop0 "<<std::endl;
-      for(std::vector<FT>::iterator it=pops_scores[0].begin();it!=pops_scores[0].end();it++)
-        std::cout << *it <<"," ;
-
-      std::cout << "\nscores for pop1 "<<std::endl;
-      for(std::vector<FT>::iterator it=pops_scores[1].begin();it!=pops_scores[1].end();it++)
-        std::cout << *it <<",";
-
-      std::cout<<std::endl;
-      //MW with pop_scores
+//       std::cout << "scores for pop0 "<<std::endl;
+//       for(std::vector<FT>::iterator it=pops_scores[0].begin();it!=pops_scores[0].end();it++)
+//         std::cout << *it <<"," ;
+// 
+//       std::cout << "\nscores for pop1 "<<std::endl;
+//       for(std::vector<FT>::iterator it=pops_scores[1].begin();it!=pops_scores[1].end();it++)
+//         std::cout << *it <<",";
+// 
+//       std::cout<<std::endl;
       
+      
+      
+      //MW with pop_scores
       // Create the R instance that will be used throughout the application
       RInside R;          // create an embedded R instance
       
@@ -643,11 +649,15 @@ void Application_manager_blind::leave_one_out_application(boost::archive::xml_oa
     //std::string str1= "library(\"CvM2SL2Test\")";
     //R.parseEval(str1);
 
-  double pvalue = Rcpp::as< double >(R.parseEval(str0));
+  res.p_value = Rcpp::as< double >(R.parseEval(str0));
 
-  std::cout<<"MW p-value: "<<pvalue<<std::endl;
+  std::cout<<"MW p-value: "<<res.p_value<<std::endl;
 
-      
+
+  timerSWS.stop();
+  
+  generate_output(xml);
+
 }
  
 
@@ -923,7 +933,7 @@ void Application_manager_blind::switching_application(boost::archive::xml_oarchi
 //     }
 
     
-    generate_output(xml, false);
+    generate_output(xml);
     
 
     
@@ -1124,11 +1134,12 @@ void Application_manager_blind::run_application()
 
     std::string extension=".xml";
     stringstream ss2;//create a stringstream for the base name
-    ss2<< fname0+"_"+fname1+ "_SEQ_SWITCH" ;
+    //ss2<< fname0+"_"+fname1+ "_SEQ_SWITCH" ;
+    ss2<< fname0+"_"+fname1+ "_KNN" ;
     string fname_base = ss2.str();
     
     std::ofstream ofs2((boost::filesystem::path(xml_path) /  
-            boost::filesystem::path( string("res_MDL_")+fname_base/*+typestr*/+extension)).string().c_str());
+            boost::filesystem::path( string("res_")+fname_base/*+typestr*/+extension)).string().c_str());
     boost::archive::xml_oarchive xml(ofs2);
 
     
