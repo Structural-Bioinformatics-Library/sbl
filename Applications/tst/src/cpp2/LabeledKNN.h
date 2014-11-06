@@ -137,9 +137,10 @@ public:
     bool removed=false;
     for(typename std::vector<Pair>::iterator i=res.begin();i!=res.end();i++){
       //cout<<*(i->first)<< "-------" << c<<endl;
-      if( (*(i->first)==c)&& (*(i->second)==x) && ! removed)      //remove the query sample (only once: might be repeated)
+      if( (*(i->first)==c)&& (*(i->second)==x) && ! removed){      //remove the query sample (only once: might be repeated)
         removed=true;
-      else
+        cout<< "removed" << endl;
+      }else
         counts[*(i->second)]++;
     }
     return MLEstimator<FT>( counts , 1);

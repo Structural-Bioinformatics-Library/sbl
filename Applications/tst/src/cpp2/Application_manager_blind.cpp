@@ -572,8 +572,7 @@ void Application_manager_blind::generate_output(boost::archive::xml_oarchive & x
 
 
 
-
- 
+#include <RInside.h>                    // for the embedded R via RInside
 
 
 void Application_manager_blind::leave_one_out_application(boost::archive::xml_oarchive & xml) {
@@ -619,6 +618,35 @@ void Application_manager_blind::leave_one_out_application(boost::archive::xml_oa
 
       std::cout<<std::endl;
       //MW with pop_scores
+      
+      // Create the R instance that will be used throughout the application
+      RInside R;          // create an embedded R instance
+      
+      Rcpp::NumericVector v_scores0(pops_scores[0].begin(),pops_scores[0].end());
+      Rcpp::NumericVector v_scores1(pops_scores[1].begin(),pops_scores[1].end());
+
+
+      R["v_scores0"]=v_scores0;
+      R["v_scores1"]=v_scores1;
+  
+
+  std::string str0= 
+    //"cat('Showing v_indx0\n'); print(v_indx0); "
+    //"cat('Showing v_indx1\n'); print(v_indx1); "
+  //Kolmogorov-Smirnov test, two-sided, exact p-value for sample sizes smaller than 100, otherwise it uses the asymptotic formula, it can give p-value=0
+    //"ks.test(v_indx0,v_indx1,\"two-sided\")[2]$p.value";
+
+    //    "library(adk); adk.test(v_indx0,v_indx1)$adk[1,2]";
+    "wilcox.test(v_scores0,v_scores1)$p.value";
+
+    //"cvmts.pval(cvmts.test(v_indx0,v_indx1),length(v_indx0),length(v_indx1))[1]";  
+    //std::string str1= "library(\"CvM2SL2Test\")";
+    //R.parseEval(str1);
+
+  double pvalue = Rcpp::as< double >(R.parseEval(str0));
+
+  std::cout<<"MW p-value: "<<pvalue<<std::endl;
+
       
 }
  
