@@ -55,19 +55,19 @@ private:
   static typename Kernel::Squared_distance_d s_dist; //it's a functor, then I need an instance object
 public:
   inline FT operator()(const Pair& p, const Pair& q)const{return s_dist(*p.first, *q.first);}
-//   template <class U, class V>
-//   inline ResultType accum_dist(const U& a, const V& b, std::size_t)const
-//   {
-//     return (a-b)*(a-b);
-//   }
-//   template <class Iterator1, class Iterator2>
-//   inline ResultType operator()(Iterator1 a, Iterator2 b, std::size_t size, ResultType worst_dist = -1)const
-//   {
-//     ResultType res = 0;
-//     for(unsigned i = 0; i < size; i++, a++, b++)
-//       res += this->accum_dist(*a, *b, size);
-//     return res;
-//   }
+  template <class U, class V>
+  inline ResultType accum_dist(const U& a, const V& b, std::size_t)const
+  {
+    return (a-b)*(a-b);
+  }
+  template <class Iterator1, class Iterator2>
+  inline ResultType operator()(Iterator1 a, Iterator2 b, std::size_t size, ResultType worst_dist = -1)const
+  {
+    ResultType res = 0;
+    for(unsigned i = 0; i < size; i++, a++, b++)
+      res += this->accum_dist(*a, *b, size);
+    return res;
+  }
 };
 
 template <class Kernel, class Pair>
@@ -87,7 +87,7 @@ struct Is_lower_point
   }
 };
 
-#if 0
+#if 1
 #include "SBL/CADS/ANN_FLANN_wrapper.hpp"
 
 template <class Pair>
@@ -114,6 +114,8 @@ struct Get_point
   }
 };
 
+
+
 #endif
 
 template <class Point_d, class Sym_Type>
@@ -126,6 +128,7 @@ struct T_Pair{
   T_Pair(const Point_d* f,const Sym_Type* s):first(f),second(s){}
   T_Pair():first(NULL),second(NULL){}
 };
+
 
 
 #include "KNN_PFS.h"
@@ -198,9 +201,12 @@ double K_C_power_of_log_of_N<SizeType>::c;
 typedef Constant_PFS<Sym_type, Point_d, WP, P0Dist_T> ConstantPFS;
 
 
+#if 0
 typedef CADS::T_ANN_metric_space_proximity_tree<Distance<Kernel_d, Pair> >    ANN_proximity_tree;
-//typedef CADS::T_ANN_FLANN_wrapper<Distance<Kernel_d, Pair>, Get_point<Pair> >       KNN;
 typedef CADS::T_ANN_meta<ANN_proximity_tree, Is_lower_point<Pair> > KNN;
+#else
+typedef SBL::CADS::T_ANN_FLANN_wrapper<Distance<Kernel_d, Pair>, Get_point<Pair> >       KNN;
+#endif
 
 typedef Point_cloud::CountVec CountVec;
 

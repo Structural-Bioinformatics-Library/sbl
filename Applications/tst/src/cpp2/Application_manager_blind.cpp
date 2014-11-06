@@ -587,16 +587,24 @@ void Application_manager_blind::leave_one_out_application(boost::archive::xml_oa
 //      int nTrees=iter_max;
 //      ANN_proximity_tree::set_bucket_maximal_size(k_of_n(pc.get_size())+1);
 
+      std::stringstream ss;
+
+#if 0
       //EXACT KNN?
       int nTrees=1;
       ANN_proximity_tree::set_bucket_maximal_size(pc.get_size()+1);
-
       ANN_proximity_tree::Splitter::set_random_seed(rand_seed2);
       KNN knn(nTrees);
-      LKNN lknn(knn);
-      std::stringstream ss;
       cout<<"random seed for knn proximity trees: "<<rand_seed2<<endl;
       ss<<"ANN_proximity_tree: nTrees=" << nTrees << " bucket_maximal_size=" << ANN_proximity_tree::get_bucket_maximal_size();
+
+#else
+      KNN knn;
+      ss<<"FLANN Linear (exact)";
+#endif
+      
+
+      LKNN lknn(knn);
       ss<<" K_of_n="<<Kofn::toString();
       
       lknn.knnParams = ss.str();
@@ -619,18 +627,19 @@ void Application_manager_blind::leave_one_out_application(boost::archive::xml_oa
         pops_scores[*sym_it].push_back(lknn.predict1_without_querysample<FT>(*ctxt_it,*sym_it,k,npops));
       }
 
-//       std::cout << "scores for pop0 "<<std::endl;
-//       for(std::vector<FT>::iterator it=pops_scores[0].begin();it!=pops_scores[0].end();it++)
-//         std::cout << *it <<"," ;
-// 
-//       std::cout << "\nscores for pop1 "<<std::endl;
-//       for(std::vector<FT>::iterator it=pops_scores[1].begin();it!=pops_scores[1].end();it++)
-//         std::cout << *it <<",";
-// 
-//       std::cout<<std::endl;
+#ifndef NDEBUG
+      std::cout << "scores for pop0 "<<std::endl;
+      for(std::vector<FT>::iterator it=pops_scores[0].begin();it!=pops_scores[0].end();it++)
+        std::cout << *it <<"," ;
+
+      std::cout << "\nscores for pop1 "<<std::endl;
+      for(std::vector<FT>::iterator it=pops_scores[1].begin();it!=pops_scores[1].end();it++)
+        std::cout << *it <<",";
+
+      std::cout<<std::endl;
+#endif      
       
-      
-      
+#if 1      
       //MW with pop_scores
       // Create the R instance that will be used throughout the application
       RInside R;          // create an embedded R instance
@@ -645,7 +654,7 @@ void Application_manager_blind::leave_one_out_application(boost::archive::xml_oa
 
   std::string str0;
   
-  bool KS=true;
+  bool KS=false;
   if(KS)
     //Kolmogorov-Smirnov test, two-sided, exact p-value for sample sizes smaller than 100, otherwise it uses the asymptotic formula, it can give p-value=0
     str0="ks.test(v_scores0,v_scores1,\"two-sided\")[2]$p.value";
@@ -666,10 +675,12 @@ void Application_manager_blind::leave_one_out_application(boost::archive::xml_oa
 
   std::cout<<"p-value: "<<res.p_value<<std::endl;
 
-
+#endif
+  
   timerSWS.stop();
   
   generate_output(xml);
+
 
 }
  
@@ -677,7 +688,7 @@ void Application_manager_blind::leave_one_out_application(boost::archive::xml_oa
 
 
 
-
+#if 0
 void Application_manager_blind::switching_application(boost::archive::xml_oarchive & xml) {
         
     //typedef std::pair<const Point_d*,Sym_type> Pair;
@@ -977,7 +988,7 @@ void Application_manager_blind::switching_application(boost::archive::xml_oarchi
 }
 
 
-
+#endif
 
 void Application_manager_blind::run_application()
 {
@@ -1088,7 +1099,7 @@ void Application_manager_blind::run_application()
 
     boost::random::mt19937 gen(rand_seed2+9999);
 
-
+#if 1
     //random device
     if(randomize &&  if_name_mixed.empty()) {
         vector<Point_cloud::WP> * P0Dist=NULL;
@@ -1111,6 +1122,7 @@ void Application_manager_blind::run_application()
       pc.set_P0Dist_as_ML();
     }
     
+#endif
     //cout << "knownroot:"<<knownroot<<endl;
 
     if(pc0!=NULL)
