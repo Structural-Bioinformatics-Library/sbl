@@ -643,23 +643,28 @@ void Application_manager_blind::leave_one_out_application(boost::archive::xml_oa
       R["v_scores1"]=v_scores1;
   
 
-  std::string str0= 
+  std::string str0;
+  
+  bool KS=true;
+  if(KS)
+    //Kolmogorov-Smirnov test, two-sided, exact p-value for sample sizes smaller than 100, otherwise it uses the asymptotic formula, it can give p-value=0
+    str0="ks.test(v_scores0,v_scores1,\"two-sided\")[2]$p.value";
+  else
+    str0="wilcox.test(v_scores0,v_scores1)$p.value";
     //"cat('Showing v_indx0\n'); print(v_indx0); "
     //"cat('Showing v_indx1\n'); print(v_indx1); "
-  //Kolmogorov-Smirnov test, two-sided, exact p-value for sample sizes smaller than 100, otherwise it uses the asymptotic formula, it can give p-value=0
-    //"ks.test(v_indx0,v_indx1,\"two-sided\")[2]$p.value";
 
     //    "library(adk); adk.test(v_indx0,v_indx1)$adk[1,2]";
-    "wilcox.test(v_scores0,v_scores1)$p.value";
+    
 
     //"cvmts.pval(cvmts.test(v_indx0,v_indx1),length(v_indx0),length(v_indx1))[1]";  
     //std::string str1= "library(\"CvM2SL2Test\")";
     //R.parseEval(str1);
 
-  res.parameters = lknn.toString();
+  res.parameters = lknn.toString()+(KS?" KS":" MW");
   res.p_value = Rcpp::as< double >(R.parseEval(str0));
 
-  std::cout<<"MW p-value: "<<res.p_value<<std::endl;
+  std::cout<<"p-value: "<<res.p_value<<std::endl;
 
 
   timerSWS.stop();
