@@ -5,7 +5,7 @@
 
 #include "Dim_d_tools.h"
 
-//KNN must be instantiated with pairs (Point_d*,Sym_type)
+//KNN must be instantiated with pairs (Point_d*,Sym_type*)
 //builds a cache structure that starts to be reused when use_cache is set to true
 //the exact same queries in the same order need to be performed (a check is done anyway to avoid inconsistencies)
 //since we use pointers to sym_type, the current labels are seen, 

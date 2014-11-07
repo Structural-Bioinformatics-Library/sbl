@@ -681,6 +681,7 @@ void Application_manager_blind::leave_one_out_application(boost::archive::xml_oa
   
   generate_output(xml);
 
+  std::cout.flush();
 
 }
  
