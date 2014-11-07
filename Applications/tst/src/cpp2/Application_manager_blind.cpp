@@ -659,18 +659,23 @@ void Application_manager_blind::leave_one_out_application(boost::archive::xml_oa
     //Kolmogorov-Smirnov test, two-sided, exact p-value for sample sizes smaller than 100, otherwise it uses the asymptotic formula, it can give p-value=0
     str0="ks.test(v_scores0,v_scores1,\"two-sided\")[2]$p.value";
   else
-    str0="wilcox.test(v_scores0,v_scores1)$p.value";
+    str0="library(coin)\n";
+    str0+="df <- data.frame(s=c(v_scores0,v_scores1),label=c(rep(\"X\", length(v_scores0)),rep(\"Y\", length(v_scores1)))) \n";
+    str0+="wt <- wilcox_test(s~label,data=df,distribution=\"exact\") \n";
+    str0+="pvalue(wt) \n";
+    
+    std::cout<<str0;
+  
+    //str0="wilcox.test(v_scores0,v_scores1)$p.value";
     //"cat('Showing v_indx0\n'); print(v_indx0); "
     //"cat('Showing v_indx1\n'); print(v_indx1); "
 
-    //    "library(adk); adk.test(v_indx0,v_indx1)$adk[1,2]";
-    
 
     //"cvmts.pval(cvmts.test(v_indx0,v_indx1),length(v_indx0),length(v_indx1))[1]";  
     //std::string str1= "library(\"CvM2SL2Test\")";
     //R.parseEval(str1);
 
-  res.parameters = lknn.toString()+(KS?" KS":" MW");
+  res.parameters = lknn.toString()+(KS?" KS":" MW-coin");
   res.p_value = Rcpp::as< double >(R.parseEval(str0));
 
   std::cout<<"p-value: "<<res.p_value<<std::endl;

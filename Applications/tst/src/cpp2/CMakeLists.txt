@@ -189,6 +189,8 @@ endif()
 
 include_directories("~/PACKAGES/INSTALL/x86_64/dlib-18.9")
 
+INCLUDE_DIRECTORIES("~/PACKAGES/INSTALL/x86_64/flann-1.8.4/include")
+
 find_package(SBL)
 
 find_package(CGAL)
