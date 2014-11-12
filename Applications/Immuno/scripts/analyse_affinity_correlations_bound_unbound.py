@@ -180,14 +180,17 @@ if len(sys.argv) < 2:
 
 # binding affinity benchmark file
 bab_fname = sys.argv[1]
-out_fname = "data.txt"
-out_fh = open(out_fname, "w")
+out_fname_pack = "data_pack.txt"
+out_fname_vol = "data_vol.txt"
+out_fh_pack = open(out_fname_pack, "w")
+out_fh_vol = open(out_fname_vol, "w")
 
 # Kd, dG, IRMSD for each complex
 entry_infos = {}
 fill_entry_infos(bab_fname, entry_infos)
 
 # for the output table
+"""
 header =  "pdb_id " + \
           "chains " + \
           "kd " + \
@@ -197,58 +200,34 @@ header =  "pdb_id " + \
           "irmsd " + \
           "ipl " + \
           "ipwipl " + \
-          "ivwipl " + \
-          "s_pack " + \
-          "s_vol " + \
           "ipdwipl " + \
           "ilpdwipl " + \
-          "ivdwipl " + \
-          "ilvdwipl " + \
           "iprwipl " + \
           "ilprwipl " + \
-          "ivrwipl " + \
-          "ilvrwipl " + \
           "opdwipl " + \
           "olpdwipl " + \
-          "ovdwipl " + \
-          "olvdwipl " + \
           "oprwipl " + \
           "olprwipl " + \
-          "ovrwipl " + \
-          "olvrwipl " + \
           "s_diff_pack " + \
           "s_diff_log_pack " + \
-          "s_diff_vol "  + \
-          "s_diff_log_vol "  + \
           "p_ratio_pack " + \
           "p_ratio_log_pack " + \
-          "p_ratio_vol " + \
-          "p_ratio_log_vol " + \
           "s_diff_pack_so1 " + \
           "s_diff_log_pack_so1 " + \
-          "s_diff_vol_so1 " + \
-          "s_diff_log_vol_so1 " + \
           "p_ratio_pack_so1 " + \
           "p_ratio_log_pack_so1 " + \
-          "p_ratio_vol_so1 " + \
-          "p_ratio_log_vol_so1 " + \
           "s_diff_pack_sogt1 " + \
           "s_diff_log_pack_sogt1 " + \
-          "s_diff_vol_sogt1 " + \
-          "s_diff_log_vol_sogt1 " + \
           "p_ratio_pack_sogt1 " + \
           "p_ratio_log_pack_sogt1 " + \
-          "p_ratio_vol_sogt1 " + \
-          "p_ratio_log_vol_sogt1 " + \
-          "s_diff_vol_not_int " + \
-          "s_diff_log_vol_not_int " + \
-          "p_ratio_vol_not_int " + \
-          "p_ratio_log_vol_not_int " + \
+          "s_diff_pack_not_int " + \
+          "s_diff_log_pack_not_int " + \
+          "p_ratio_pack_not_int " + \
+          "p_ratio_log_pack_not_int " + \
           "solvation " + \
           "solvation_eisen " + \
           "solvation_zhou " + \
           "nb_interface_atoms " + \
-          "nb_interface_atoms_nw " + \
           "nis_polar " + \
           "nis_charged " + \
           "nis_polar_diff " + \
@@ -260,7 +239,110 @@ header =  "pdb_id " + \
           "nis_ap_diff " + \
           "nis_ap_ratio" + \
           "\n"
-out_fh.write(header)
+"""
+
+header_pack =  "pdb_id " + \
+          "chains " + \
+          "kd " + \
+          "delta_g " + \
+          "prop_interface_atoms_matched " + \
+          "prop_atoms_matched " + \
+          "irmsd " + \
+          "ipl " + \
+          "ipwipl " + \
+          "s_pack " + \
+          "ipdwipl " + \
+          "ilpdwipl " + \
+          "iprwipl " + \
+          "ilprwipl " + \
+          "opdwipl " + \
+          "olpdwipl " + \
+          "oprwipl " + \
+          "olprwipl " + \
+          "s_diff_pack " + \
+          "s_diff_log_pack " + \
+          "p_ratio_pack " + \
+          "p_ratio_log_pack " + \
+          "s_diff_pack_so1 " + \
+          "s_diff_log_pack_so1 " + \
+          "p_ratio_pack_so1 " + \
+          "p_ratio_log_pack_so1 " + \
+          "s_diff_pack_sogt1 " + \
+          "s_diff_log_pack_sogt1 " + \
+          "p_ratio_pack_sogt1 " + \
+          "p_ratio_log_pack_sogt1 " + \
+          "s_diff_pack_not_int " + \
+          "s_diff_log_pack_not_int " + \
+          "p_ratio_pack_not_int " + \
+          "p_ratio_log_pack_not_int " + \
+          "solvation " + \
+          "solvation_eisen " + \
+          "solvation_zhou " + \
+          "nb_interface_atoms " + \
+          "nis_polar " + \
+          "nis_charged " + \
+          "nis_polar_diff " + \
+          "nis_charged_diff " + \
+          "nis_polar_ratio " + \
+          "nis_charged_ratio " + \
+          "nis_charged_partners_mul " + \
+          "nis_ap_bound " + \
+          "nis_ap_diff " + \
+          "nis_ap_ratio" + \
+          "\n"
+
+header_vol =  "pdb_id " + \
+          "chains " + \
+          "kd " + \
+          "delta_g " + \
+          "prop_interface_atoms_matched " + \
+          "prop_atoms_matched " + \
+          "irmsd " + \
+          "ipl " + \
+          "ivwipl " + \
+          "s_vol " + \
+          "ivdwipl " + \
+          "ilvdwipl " + \
+          "ivrwipl " + \
+          "ilvrwipl " + \
+          "ovdwipl " + \
+          "olvdwipl " + \
+          "ovrwipl " + \
+          "olvrwipl " + \
+          "s_diff_vol "  + \
+          "s_diff_log_vol "  + \
+          "p_ratio_vol " + \
+          "p_ratio_log_vol " + \
+          "s_diff_vol_so1 " + \
+          "s_diff_log_vol_so1 " + \
+          "p_ratio_vol_so1 " + \
+          "p_ratio_log_vol_so1 " + \
+          "s_diff_vol_sogt1 " + \
+          "s_diff_log_vol_sogt1 " + \
+          "p_ratio_vol_sogt1 " + \
+          "p_ratio_log_vol_sogt1 " + \
+          "s_diff_vol_not_int " + \
+          "s_diff_log_vol_not_int " + \
+          "p_ratio_vol_not_int " + \
+          "p_ratio_log_vol_not_int " + \
+          "solvation " + \
+          "solvation_eisen " + \
+          "solvation_zhou " + \
+          "nb_interface_atoms " + \
+          "nis_polar " + \
+          "nis_charged " + \
+          "nis_polar_diff " + \
+          "nis_charged_diff " + \
+          "nis_polar_ratio " + \
+          "nis_charged_ratio " + \
+          "nis_charged_partners_mul " + \
+          "nis_ap_bound " + \
+          "nis_ap_diff " + \
+          "nis_ap_ratio" + \
+          "\n"
+
+out_fh_pack.write(header_pack)
+out_fh_vol.write(header_vol)
 
 # results for all entries
 for res_dir in sorted(os.listdir(".")):
@@ -372,6 +454,8 @@ for res_dir in sorted(os.listdir(".")):
     ipl = 0
     ipwipl = 0
     ivwipl = 0
+    opwipl = 0
+    ovwipl = 0
     sum_packing = 0
     sum_volume = 0
     #
@@ -418,6 +502,11 @@ for res_dir in sorted(os.listdir(".")):
     sum_difference_log_volume_bu_sogt1 = 0    
     prod_ratio_volume_bu_sogt1 = 1
     prod_ratio_log_volume_bu_sogt1 = 1
+    #
+    sum_diff_packing_not_at_interface = 0
+    sum_diff_log_packing_not_at_interface = 0
+    prod_ratio_packing_not_at_interface = 1
+    prod_ratio_log_packing_not_at_interface = 1
     #
     sum_diff_volumes_not_at_interface = 0
     sum_diff_log_volumes_not_at_interface = 0
@@ -475,10 +564,17 @@ for res_dir in sorted(os.listdir(".")):
         # the current atom serial number in the bound structure is
         # not at the interface
         if not b_ser_num in packing_interface_bound:
-            if b_ser_num in volume_all_bound and u_ser_num in volume_all_unbound[unbound_pdb_id]:
+            if b_ser_num in volume_all_bound and u_ser_num in volume_all_unbound[unbound_pdb_id] and \
+            u_ser_num in volume_all_unbound[unbound_pdb_id]:
                 nb_atoms_not_at_interface_matched += 1
+                sum_diff_packing_not_at_interface += packing_all_bound[b_ser_num] - packing_all_unbound[unbound_pdb_id][u_ser_num]
+                sum_diff_log_packing_not_at_interface += math.log(packing_all_bound[b_ser_num]) - math.log(packing_all_unbound[unbound_pdb_id][u_ser_num])
+                prod_ratio_packing_not_at_interface *= packing_all_bound[b_ser_num] / packing_all_unbound[unbound_pdb_id][u_ser_num]
+                prod_ratio_log_packing_not_at_interface *= math.log(packing_all_bound[b_ser_num]) / math.log(packing_all_unbound[unbound_pdb_id][u_ser_num])
                 sum_diff_volumes_not_at_interface += volume_all_bound[b_ser_num] - volume_all_unbound[unbound_pdb_id][u_ser_num]
                 sum_diff_log_volumes_not_at_interface += math.log(volume_all_bound[b_ser_num]) - math.log(volume_all_unbound[unbound_pdb_id][u_ser_num])
+                prod_ratio_volumes_not_at_interface *= volume_all_bound[b_ser_num] / volume_all_unbound[unbound_pdb_id][u_ser_num]
+                prod_ratio_log_volumes_not_at_interface *= math.log(volume_all_bound[b_ser_num]) / math.log(volume_all_unbound[unbound_pdb_id][u_ser_num])
             # DEBUG, buried atoms might occur
             elif b_ser_num not in volume_all_bound:
                 print("b_ser_num: %s - %s" % (u_ser_num, b_ser_num))
@@ -492,7 +588,11 @@ for res_dir in sorted(os.listdir(".")):
 
         ipl +=    shelling_interface_bound[b_ser_num]
         ipwipl += shelling_interface_bound[b_ser_num] / packing_interface_bound[b_ser_num]
-        ivwipl += shelling_interface_bound[b_ser_num] / volume_interface_bound[b_ser_num] 
+        ivwipl += shelling_interface_bound[b_ser_num] / volume_interface_bound[b_ser_num]
+        opwipl += shelling_interface_bound[b_ser_num] * -packing_interface_bound[b_ser_num]
+        ovwipl += shelling_interface_bound[b_ser_num] * -volume_interface_bound[b_ser_num]
+
+
 
         sum_packing += packing_interface_bound[b_ser_num]
         sum_volume += volume_interface_bound[b_ser_num]
@@ -516,13 +616,13 @@ for res_dir in sorted(os.listdir(".")):
         # inverse-log-packing-ratio-weighted SO
         ilprwipl += shelling_interface_bound[b_ser_num] / log_packing_ratio
         # opposite-packing-difference-weighted SO
-        opdwipl += shelling_interface_bound[b_ser_num] * (1 - packing_diff)
+        opdwipl += shelling_interface_bound[b_ser_num] * -packing_diff
         # opposite-log-packing-difference-weighted SO
-        olpdwipl += shelling_interface_bound[b_ser_num] * (1 - log_packing_diff)
+        olpdwipl += shelling_interface_bound[b_ser_num] * -log_packing_diff
         # opposite-packing-ratio-weighted SO
-        oprwipl += shelling_interface_bound[b_ser_num] * (1 - packing_ratio)
+        oprwipl += shelling_interface_bound[b_ser_num] * -packing_ratio
         # opposite-log-packing-ratio-weighted SO
-        olprwipl += shelling_interface_bound[b_ser_num] * (1 - log_packing_ratio)
+        olprwipl += shelling_interface_bound[b_ser_num] * -log_packing_ratio
 
         # inverse-volume-difference-weighted SO
         ivdwipl += shelling_interface_bound[b_ser_num] / volume_diff
@@ -533,13 +633,13 @@ for res_dir in sorted(os.listdir(".")):
         # inverse-log-volume-ratio-weighted SO
         ilvrwipl += shelling_interface_bound[b_ser_num] / log_volume_ratio
         # opposite-volume-difference-weighted SO
-        ovdwipl += shelling_interface_bound[b_ser_num] * (1 - volume_diff)
+        ovdwipl += shelling_interface_bound[b_ser_num] * -volume_diff
         # opposite-log-volume-difference-weighted SO
-        olvdwipl += shelling_interface_bound[b_ser_num] * (1 - log_volume_diff)
+        olvdwipl += shelling_interface_bound[b_ser_num] * -log_volume_diff
         # opposite-volume-ratio-weighted SO
-        ovrwipl += shelling_interface_bound[b_ser_num] * (1 - volume_ratio)
+        ovrwipl += shelling_interface_bound[b_ser_num] * -volume_ratio
         # opposite-log-volume-ratio-weighted SO
-        olvrwipl += shelling_interface_bound[b_ser_num] * (1 - log_volume_ratio)
+        olvrwipl += shelling_interface_bound[b_ser_num] * -log_volume_ratio
 
         sum_difference_packing_bu +=     packing_diff
         sum_difference_log_packing_bu += log_packing_diff
@@ -607,7 +707,7 @@ for res_dir in sorted(os.listdir(".")):
     # DEBUG
     # print(ratio_interface_matched, ratio_matched)
 
-    out_fh.write("%s %s %s %s %s %s %s %s %s %s %s %s %s %s %s %s %s %s %s %s %s %s %s %s %s %s %s %s %s %s %s %s %s %s %s %s %s %s %s %s %s %s %s %s %s %s %s %s %s %s %s %s %s %s %s %s %s %s %s %s %s %s %s %s %s %s %s %s %s %s %s\n" % 
+    out_fh_pack.write((" ".join(["%s"] * 48) + "\n") % 
           (pdb_id,
            chains,
            kd, 
@@ -617,58 +717,35 @@ for res_dir in sorted(os.listdir(".")):
            irmsd,
            ipl, 
            ipwipl,
-           ivwipl,
            sum_packing, 
-           sum_volume, 
            ipdwipl, 
            ilpdwipl, 
-           ivdwipl, 
-           ilvdwipl, 
            iprwipl, 
            ilprwipl, 
-           ivrwipl, 
-           ilvrwipl, 
            opdwipl, 
            olpdwipl, 
-           ovdwipl, 
-           olvdwipl, 
            oprwipl,
            olprwipl,
-           ovrwipl,
-           olvrwipl,
            sum_difference_packing_bu, 
            sum_difference_log_packing_bu, 
-           sum_difference_volume_bu, 
-           sum_difference_log_volume_bu, 
            prod_ratio_packing_bu,
            prod_ratio_log_packing_bu,
-           prod_ratio_volume_bu,
-           prod_ratio_log_volume_bu,
            sum_difference_packing_bu_so1,
            sum_difference_log_packing_bu_so1,
-           sum_difference_volume_bu_so1,
-           sum_difference_log_volume_bu_so1,
            prod_ratio_packing_bu_so1,
            prod_ratio_log_packing_bu_so1,
-           prod_ratio_volume_bu_so1,
-           prod_ratio_log_volume_bu_so1,
            sum_difference_packing_bu_sogt1, 
            sum_difference_log_packing_bu_sogt1, 
-           sum_difference_volume_bu_sogt1, 
-           sum_difference_log_volume_bu_sogt1, 
            prod_ratio_packing_bu_sogt1,
            prod_ratio_log_packing_bu_sogt1,
-           prod_ratio_volume_bu_sogt1,
-           prod_ratio_log_volume_bu_sogt1,
-           sum_diff_volumes_not_at_interface,
-           sum_diff_log_volumes_not_at_interface,
-           prod_ratio_volumes_not_at_interface,
-           prod_ratio_log_volumes_not_at_interface,
+           sum_diff_packing_not_at_interface,
+           sum_diff_log_packing_not_at_interface,
+           prod_ratio_packing_not_at_interface,
+           prod_ratio_log_packing_not_at_interface,
            solvent_interaction,
            solvent_interaction_eisen,
            solvent_interaction_zhou,
            nb_interface_atoms,
-           nb_atoms_at_interface_no_water,
            nis_bound[0],
            nis_bound[1],
            nis_diff[0],
@@ -681,4 +758,56 @@ for res_dir in sorted(os.listdir(".")):
            nis_atomic_bsa_polar_ratio
            ))
 
-out_fh.close()
+    out_fh_vol.write((" ".join(["%s"] * 48) + "\n") % 
+          (pdb_id,
+           chains,
+           kd, 
+           delta_g, 
+           ratio_interface_matched,
+           ratio_matched,
+           irmsd,
+           ipl, 
+           ivwipl,
+           sum_volume, 
+           ivdwipl, 
+           ilvdwipl, 
+           ivrwipl, 
+           ilvrwipl, 
+           ovdwipl, 
+           olvdwipl, 
+           ovrwipl,
+           olvrwipl,
+           sum_difference_volume_bu, 
+           sum_difference_log_volume_bu, 
+           prod_ratio_volume_bu,
+           prod_ratio_log_volume_bu,
+           sum_difference_volume_bu_so1,
+           sum_difference_log_volume_bu_so1,
+           prod_ratio_volume_bu_so1,
+           prod_ratio_log_volume_bu_so1,
+           sum_difference_volume_bu_sogt1, 
+           sum_difference_log_volume_bu_sogt1, 
+           prod_ratio_volume_bu_sogt1,
+           prod_ratio_log_volume_bu_sogt1,
+           sum_diff_volumes_not_at_interface,
+           sum_diff_log_volumes_not_at_interface,
+           prod_ratio_volumes_not_at_interface,
+           prod_ratio_log_volumes_not_at_interface,
+           solvent_interaction,
+           solvent_interaction_eisen,
+           solvent_interaction_zhou,
+           nb_interface_atoms,
+           nis_bound[0],
+           nis_bound[1],
+           nis_diff[0],
+           nis_diff[1],
+           nis_ratio[0],
+           nis_ratio[1],
+           nis_charged_partners_mul,
+           nis_atomic_bsa_polar_bound,
+           nis_atomic_bsa_polar_diff,
+           nis_atomic_bsa_polar_ratio
+           ))
+
+out_fh_pack.close()
+out_fh_vol.close()
