@@ -265,12 +265,12 @@ namespace SBL
 	double y = CGAL::to_double(p.y());
 	double z = CGAL::to_double(p.z());
 	double w = CGAL::to_double(p.get_radius() + drawer.get_added_radius());
-	drawer << "cgolist = [COLOR, " << drawer.get_default_color().template get<0>() << ", " << drawer.get_default_color().template get<1>() << ", " << drawer.get_default_color().template get<2>() << ", SPHERE, " << x << ", " << y << ", " << z << ", " << w << "]\n";
+	drawer << "cgolist.extend([COLOR, " << drawer.get_default_color().template get<0>() << ", " << drawer.get_default_color().template get<1>() << ", " << drawer.get_default_color().template get<2>() << ", SPHERE, " << x << ", " << y << ", " << z << ", " << w << "])\n";
       }
       template <class InputIterator>
       inline Molecular_draw(T_PyMOL_drawer<Dummy>& drawer, const std::pair<InputIterator, InputIterator>& range)
       {	
-	drawer << "cgolist = [COLOR, " << drawer.get_default_color().template get<0>() << ", " << drawer.get_default_color().template get<1>() << ", " << drawer.get_default_color().template get<2>();
+	drawer << "cgolist.extend([COLOR, " << drawer.get_default_color().template get<0>() << ", " << drawer.get_default_color().template get<1>() << ", " << drawer.get_default_color().template get<2>();
 	for(InputIterator it = range.first; it != range.second; it++)
 	  {
 	    double x = CGAL::to_double((*it).x());
@@ -279,7 +279,7 @@ namespace SBL
 	    double w = CGAL::to_double((*it).get_radius() + drawer.get_added_radius());
 	    drawer << ", SPHERE, " << x << ", " << y << ", " << z << ", " << w;
 	  }
-	drawer << "]\n";
+	drawer << "])\n";
       }
     };
 
@@ -312,12 +312,12 @@ namespace SBL
 	double y = CGAL::to_double(p.y());
 	double z = CGAL::to_double(p.z());
 	double w = CGAL::to_double(p.get_radius() + drawer.get_added_radius());
-	drawer << "cgolist = [COLOR, " << drawer.get_default_color().template get<0>() << ", " << drawer.get_default_color().template get<1>() << ", " << drawer.get_default_color().template get<2>() << ", SPHERE, " << x << ", " << y << ", " << z << ", " << w << "]\n";
+	drawer << "cgolist.extend([COLOR, " << drawer.get_default_color().template get<0>() << ", " << drawer.get_default_color().template get<1>() << ", " << drawer.get_default_color().template get<2>() << ", SPHERE, " << x << ", " << y << ", " << z << ", " << w << "])\n";
       }
       template <class InputIterator>
       inline Molecular_draw(T_PyMOL_drawer<Dummy>& drawer, const std::pair<InputIterator, InputIterator>& range)
       {	
-	drawer << "cgolist = [COLOR, " << drawer.get_default_color().template get<0>() << ", " << drawer.get_default_color().template get<1>() << ", " << drawer.get_default_color().template get<2>();
+	drawer << "cgolist.extend([COLOR, " << drawer.get_default_color().template get<0>() << ", " << drawer.get_default_color().template get<1>() << ", " << drawer.get_default_color().template get<2>();
 	for(InputIterator it = range.first; it != range.second; it++)
 	  {
 	    double x = CGAL::to_double((*it).x());
@@ -326,7 +326,7 @@ namespace SBL
 	    double w = CGAL::to_double((*it).get_radius() + drawer.get_added_radius());
 	    drawer << ", SPHERE, " << x << ", " << y << ", " << z << ", " << w;
 	  }
-	drawer << "]\n";
+	drawer << "])\n";
       }
     };    
 
