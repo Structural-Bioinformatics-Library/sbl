@@ -271,10 +271,14 @@ header_pack =  "pdb_id " + \
           "s_diff_log_pack_sogt1 " + \
           "p_ratio_pack_sogt1 " + \
           "p_ratio_log_pack_sogt1 " + \
-          "s_diff_pack_not_int " + \
-          "s_diff_log_pack_not_int " + \
-          "p_ratio_pack_not_int " + \
-          "p_ratio_log_pack_not_int " + \
+          "s_diff_pack_not_int_surf " + \
+          "s_diff_log_pack_not_int_surf " + \
+          "p_ratio_pack_not_int_surf " + \
+          "p_ratio_log_pack_not_int_surf " + \
+          "s_diff_pack_not_int_bur " + \
+          "s_diff_log_pack_not_int_bur " + \
+          "p_ratio_pack_not_int_bur " + \
+          "p_ratio_log_pack_not_int_bur " + \
           "solvation " + \
           "solvation_eisen " + \
           "solvation_zhou " + \
@@ -321,10 +325,14 @@ header_vol =  "pdb_id " + \
           "s_diff_log_vol_sogt1 " + \
           "p_ratio_vol_sogt1 " + \
           "p_ratio_log_vol_sogt1 " + \
-          "s_diff_vol_not_int " + \
-          "s_diff_log_vol_not_int " + \
-          "p_ratio_vol_not_int " + \
-          "p_ratio_log_vol_not_int " + \
+          "s_diff_vol_not_int_surf " + \
+          "s_diff_log_vol_not_int_surf " + \
+          "p_ratio_vol_not_int_surf " + \
+          "p_ratio_log_vol_not_int_surf " + \
+          "s_diff_vol_not_int_bur " + \
+          "s_diff_log_vol_not_int_bur " + \
+          "p_ratio_vol_not_int_bur " + \
+          "p_ratio_log_vol_not_int_bur " + \
           "solvation " + \
           "solvation_eisen " + \
           "solvation_zhou " + \
@@ -503,15 +511,23 @@ for res_dir in sorted(os.listdir(".")):
     prod_ratio_volume_bu_sogt1 = 1
     prod_ratio_log_volume_bu_sogt1 = 1
     #
-    sum_diff_packing_not_at_interface = 0
-    sum_diff_log_packing_not_at_interface = 0
-    prod_ratio_packing_not_at_interface = 1
-    prod_ratio_log_packing_not_at_interface = 1
+    sum_diff_packing_not_at_interface_surf = 0
+    sum_diff_log_packing_not_at_interface_surf = 0
+    prod_ratio_packing_not_at_interface_surf = 1
+    prod_ratio_log_packing_not_at_interface_surf = 1
+    sum_diff_packing_not_at_interface_bur = 0
+    sum_diff_log_packing_not_at_interface_bur = 0
+    prod_ratio_packing_not_at_interface_bur = 1
+    prod_ratio_log_packing_not_at_interface_bur = 1
     #
-    sum_diff_volumes_not_at_interface = 0
-    sum_diff_log_volumes_not_at_interface = 0
-    prod_ratio_volumes_not_at_interface = 1
-    prod_ratio_log_volumes_not_at_interface = 1
+    sum_diff_volumes_not_at_interface_surf = 0
+    sum_diff_log_volumes_not_at_interface_surf = 0
+    prod_ratio_volumes_not_at_interface_surf = 1
+    prod_ratio_log_volumes_not_at_interface_surf = 1
+    sum_diff_volumes_not_at_interface_bur = 0
+    sum_diff_log_volumes_not_at_interface_bur = 0
+    prod_ratio_volumes_not_at_interface_bur = 1
+    prod_ratio_log_volumes_not_at_interface_bur = 1
     # 
     sum_diff_bfactors_bu = 0
     prod_ratio_bfactors_bu = 1
@@ -567,14 +583,24 @@ for res_dir in sorted(os.listdir(".")):
             if b_ser_num in volume_all_bound and u_ser_num in volume_all_unbound[unbound_pdb_id] and \
             u_ser_num in volume_all_unbound[unbound_pdb_id]:
                 nb_atoms_not_at_interface_matched += 1
-                sum_diff_packing_not_at_interface += packing_all_bound[b_ser_num] - packing_all_unbound[unbound_pdb_id][u_ser_num]
-                sum_diff_log_packing_not_at_interface += math.log(packing_all_bound[b_ser_num]) - math.log(packing_all_unbound[unbound_pdb_id][u_ser_num])
-                prod_ratio_packing_not_at_interface *= packing_all_bound[b_ser_num] / packing_all_unbound[unbound_pdb_id][u_ser_num]
-                prod_ratio_log_packing_not_at_interface *= math.log(packing_all_bound[b_ser_num]) / math.log(packing_all_unbound[unbound_pdb_id][u_ser_num])
-                sum_diff_volumes_not_at_interface += volume_all_bound[b_ser_num] - volume_all_unbound[unbound_pdb_id][u_ser_num]
-                sum_diff_log_volumes_not_at_interface += math.log(volume_all_bound[b_ser_num]) - math.log(volume_all_unbound[unbound_pdb_id][u_ser_num])
-                prod_ratio_volumes_not_at_interface *= volume_all_bound[b_ser_num] / volume_all_unbound[unbound_pdb_id][u_ser_num]
-                prod_ratio_log_volumes_not_at_interface *= math.log(volume_all_bound[b_ser_num]) / math.log(volume_all_unbound[unbound_pdb_id][u_ser_num])
+                if (solvent_accessible_surface_all_bound[b_ser_num] > 0):
+                    sum_diff_packing_not_at_interface_surf += packing_all_bound[b_ser_num] - packing_all_unbound[unbound_pdb_id][u_ser_num]
+                    sum_diff_log_packing_not_at_interface_surf += math.log(packing_all_bound[b_ser_num]) - math.log(packing_all_unbound[unbound_pdb_id][u_ser_num])
+                    prod_ratio_packing_not_at_interface_surf *= packing_all_bound[b_ser_num] / packing_all_unbound[unbound_pdb_id][u_ser_num]
+                    prod_ratio_log_packing_not_at_interface_surf *= math.log(packing_all_bound[b_ser_num]) / math.log(packing_all_unbound[unbound_pdb_id][u_ser_num])
+                    sum_diff_volumes_not_at_interface_surf += volume_all_bound[b_ser_num] - volume_all_unbound[unbound_pdb_id][u_ser_num]
+                    sum_diff_log_volumes_not_at_interface_surf += math.log(volume_all_bound[b_ser_num]) - math.log(volume_all_unbound[unbound_pdb_id][u_ser_num])
+                    prod_ratio_volumes_not_at_interface_surf *= volume_all_bound[b_ser_num] / volume_all_unbound[unbound_pdb_id][u_ser_num]
+                    prod_ratio_log_volumes_not_at_interface_surf *= math.log(volume_all_bound[b_ser_num]) / math.log(volume_all_unbound[unbound_pdb_id][u_ser_num])
+                else:
+                    sum_diff_packing_not_at_interface_bur += packing_all_bound[b_ser_num] - packing_all_unbound[unbound_pdb_id][u_ser_num]
+                    sum_diff_log_packing_not_at_interface_bur += math.log(packing_all_bound[b_ser_num]) - math.log(packing_all_unbound[unbound_pdb_id][u_ser_num])
+                    prod_ratio_packing_not_at_interface_bur *= packing_all_bound[b_ser_num] / packing_all_unbound[unbound_pdb_id][u_ser_num]
+                    prod_ratio_log_packing_not_at_interface_bur *= math.log(packing_all_bound[b_ser_num]) / math.log(packing_all_unbound[unbound_pdb_id][u_ser_num])
+                    sum_diff_volumes_not_at_interface_bur += volume_all_bound[b_ser_num] - volume_all_unbound[unbound_pdb_id][u_ser_num]
+                    sum_diff_log_volumes_not_at_interface_bur += math.log(volume_all_bound[b_ser_num]) - math.log(volume_all_unbound[unbound_pdb_id][u_ser_num])
+                    prod_ratio_volumes_not_at_interface_bur *= volume_all_bound[b_ser_num] / volume_all_unbound[unbound_pdb_id][u_ser_num]
+                    prod_ratio_log_volumes_not_at_interface_bur *= math.log(volume_all_bound[b_ser_num]) / math.log(volume_all_unbound[unbound_pdb_id][u_ser_num])
             # DEBUG, buried atoms might occur
             elif b_ser_num not in volume_all_bound:
                 print("b_ser_num: %s - %s" % (u_ser_num, b_ser_num))
@@ -707,7 +733,7 @@ for res_dir in sorted(os.listdir(".")):
     # DEBUG
     # print(ratio_interface_matched, ratio_matched)
 
-    out_fh_pack.write((" ".join(["%s"] * 48) + "\n") % 
+    out_fh_pack.write((" ".join(["%s"] * 52) + "\n") % 
           (pdb_id,
            chains,
            kd, 
@@ -738,10 +764,14 @@ for res_dir in sorted(os.listdir(".")):
            sum_difference_log_packing_bu_sogt1, 
            prod_ratio_packing_bu_sogt1,
            prod_ratio_log_packing_bu_sogt1,
-           sum_diff_packing_not_at_interface,
-           sum_diff_log_packing_not_at_interface,
-           prod_ratio_packing_not_at_interface,
-           prod_ratio_log_packing_not_at_interface,
+           sum_diff_packing_not_at_interface_surf,
+           sum_diff_log_packing_not_at_interface_surf,
+           prod_ratio_packing_not_at_interface_surf,
+           prod_ratio_log_packing_not_at_interface_surf,
+           sum_diff_packing_not_at_interface_bur,
+           sum_diff_log_packing_not_at_interface_bur,
+           prod_ratio_packing_not_at_interface_bur,
+           prod_ratio_log_packing_not_at_interface_bur,
            solvent_interaction,
            solvent_interaction_eisen,
            solvent_interaction_zhou,
@@ -758,7 +788,7 @@ for res_dir in sorted(os.listdir(".")):
            nis_atomic_bsa_polar_ratio
            ))
 
-    out_fh_vol.write((" ".join(["%s"] * 48) + "\n") % 
+    out_fh_vol.write((" ".join(["%s"] * 52) + "\n") % 
           (pdb_id,
            chains,
            kd, 
@@ -789,10 +819,14 @@ for res_dir in sorted(os.listdir(".")):
            sum_difference_log_volume_bu_sogt1, 
            prod_ratio_volume_bu_sogt1,
            prod_ratio_log_volume_bu_sogt1,
-           sum_diff_volumes_not_at_interface,
-           sum_diff_log_volumes_not_at_interface,
-           prod_ratio_volumes_not_at_interface,
-           prod_ratio_log_volumes_not_at_interface,
+           sum_diff_volumes_not_at_interface_surf,
+           sum_diff_log_volumes_not_at_interface_surf,
+           prod_ratio_volumes_not_at_interface_surf,
+           prod_ratio_log_volumes_not_at_interface_surf,
+           sum_diff_volumes_not_at_interface_bur,
+           sum_diff_log_volumes_not_at_interface_bur,
+           prod_ratio_volumes_not_at_interface_bur,
+           prod_ratio_log_volumes_not_at_interface_bur,
            solvent_interaction,
            solvent_interaction_eisen,
            solvent_interaction_zhou,
