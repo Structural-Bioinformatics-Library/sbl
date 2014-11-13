@@ -68,8 +68,16 @@
 #include <SBL/IO/Hierarchical_serialization_xml_archive.hpp>
 #endif
 
-#ifndef _SBL_IO_VMD_DRAW_HPP_
-#include <SBL/IO/VMD_draw.hpp>
+#ifndef _SBL_IO_MOLECULAR_DRAW_HPP_
+#include <SBL/IO/Molecular_draw.hpp>
+#endif
+
+#ifndef _SBL_IO_VMD_DRAWER_HPP_
+#include <SBL/IO/VMD_drawer.hpp>
+#endif
+
+#ifndef _SBL_IO_PYMOL_DRAWER_HPP_
+#include <SBL/IO/PyMOL_drawer.hpp>
 #endif
 
 //! \cond
@@ -617,15 +625,15 @@ namespace SBL
   namespace IO
   {
 
-    template <class Drawer>
-    struct VMD_draw<Drawer, SBL::Models::Default_atom_with_epick_traits::Particle_base>
+    template <class Dummy>
+    struct Molecular_draw<T_VMD_drawer<Dummy>, SBL::Models::Default_atom_with_epick_traits::Particle_base>
     {
-      inline VMD_draw(Drawer& drawer, const SBL::Models::Default_atom_with_epick_traits::Particle_base& p)
+      inline Molecular_draw(T_VMD_drawer<Dummy>& drawer, const SBL::Models::Default_atom_with_epick_traits::Particle_base& p)
       {
 	drawer << "(chain " << p.chain_identifier() << " and resid " << p.residue_sequence_number() << " and name " << p.atom_name() << ")";
       }
       template <class InputIterator>
-      inline VMD_draw(Drawer& drawer, const std::pair<InputIterator, InputIterator>& range)
+      inline Molecular_draw(T_VMD_drawer<Dummy>& drawer, const std::pair<InputIterator, InputIterator>& range)
       {	
 	drawer << "set numr [molinfo top get numreps]\n";
 	drawer << "set n [expr $numr -1]\n";
@@ -639,15 +647,34 @@ namespace SBL
       }
     };
 
-    template <class Drawer>
-    struct VMD_draw<Drawer, SBL::Models::Default_atom_with_epeck_traits::Particle_base>
+    template <class Dummy>
+    struct Molecular_draw<T_PyMOL_drawer<Dummy>, SBL::Models::Default_atom_with_epick_traits::Particle_base>
     {
-      inline VMD_draw(Drawer& drawer, const SBL::Models::Default_atom_with_epeck_traits::Particle_base& p)
+      inline Molecular_draw(T_PyMOL_drawer<Dummy>& drawer, const SBL::Models::Default_atom_with_epick_traits::Particle_base& p)
       {
 	drawer << "(chain " << p.chain_identifier() << " and resid " << p.residue_sequence_number() << " and name " << p.atom_name() << ")";
       }
       template <class InputIterator>
-      inline VMD_draw(Drawer& drawer, const std::pair<InputIterator, InputIterator>& range)
+      inline Molecular_draw(T_PyMOL_drawer<Dummy>& drawer, const std::pair<InputIterator, InputIterator>& range)
+      {	
+	InputIterator it = range.first;
+	drawer << "cmd.select(\"" << (const SBL::Models::Default_atom_with_epick_traits::Particle_base&)(*it);
+	it++;
+	for(; it != range.second; it++)
+	  drawer << " or " <<  (const SBL::Models::Default_atom_with_epick_traits::Particle_base&)(*it);
+	drawer << "\")\n";
+      }
+    };
+
+    template <class Dummy>
+    struct Molecular_draw<T_VMD_drawer<Dummy>, SBL::Models::Default_atom_with_epeck_traits::Particle_base>
+    {
+      inline Molecular_draw(T_VMD_drawer<Dummy>& drawer, const SBL::Models::Default_atom_with_epeck_traits::Particle_base& p)
+      {
+	drawer << "(chain " << p.chain_identifier() << " and resid " << p.residue_sequence_number() << " and name " << p.atom_name() << ")";
+      }
+      template <class InputIterator>
+      inline Molecular_draw(T_VMD_drawer<Dummy>& drawer, const std::pair<InputIterator, InputIterator>& range)
       {
 	drawer << "set numr [molinfo top get numreps]\n";
 	drawer << "set n [expr $numr -1]\n";
@@ -658,6 +685,25 @@ namespace SBL
 	for(; it != range.second; it++)
 	  drawer << " or " <<  (const SBL::Models::Default_atom_with_epick_traits::Particle_base&)(*it);
 	drawer << " } \n";
+      }
+    };
+
+    template <class Dummy>
+    struct Molecular_draw<T_PyMOL_drawer<Dummy>, SBL::Models::Default_atom_with_epeck_traits::Particle_base>
+    {
+      inline Molecular_draw(T_PyMOL_drawer<Dummy>& drawer, const SBL::Models::Default_atom_with_epeck_traits::Particle_base& p)
+      {
+	drawer << "(chain " << p.chain_identifier() << " and resid " << p.residue_sequence_number() << " and name " << p.atom_name() << ")";
+      }
+      template <class InputIterator>
+      inline Molecular_draw(T_PyMOL_drawer<Dummy>& drawer, const std::pair<InputIterator, InputIterator>& range)
+      {
+	InputIterator it = range.first;
+	drawer << "cmd.select(\"" << (const SBL::Models::Default_atom_with_epick_traits::Particle_base&)(*it);
+	it++;
+	for(; it != range.second; it++)
+	  drawer << " or " <<  (const SBL::Models::Default_atom_with_epick_traits::Particle_base&)(*it);
+	drawer << "\")\n";
       }
     };
     

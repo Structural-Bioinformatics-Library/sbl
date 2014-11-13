@@ -22,11 +22,11 @@
 //                 Tom Dreyfus <tom.dreyfus@inria.fr>
 //                
 //                
-#ifndef _SBL_IO_MOLECULAR_INTERFACES_VMD_DRAW_HPP_
-#define _SBL_IO_MOLECULAR_INTERFACES_VMD_DRAW_HPP_
+#ifndef _SBL_IO_MOLECULAR_INTERFACES_MOLECULAR_DRAW_HPP_
+#define _SBL_IO_MOLECULAR_INTERFACES_MOLECULAR_DRAW_HPP_
 
-/** \file Molecular_interfaces_VMD_draw.hpp
-   \brief Draw a molecular interface on VMD
+/** \file Molecular_interfaces_molecular_draw.hpp
+   \brief Draw a molecular interface on molecular
    \author Frederic Cazals and Tom Dreyfus
    \details 
    <b>Namespace</b>: IO\n
@@ -60,10 +60,10 @@ namespace SBL
 
 
     template <class Drawer, class MolecularInterfaceDataStructure>
-    class VMD_draw<Drawer, SBL::CSB::T_Bicolor_interface_data_structure_base<MolecularInterfaceDataStructure> >
+    class Molecular_draw<Drawer, SBL::CSB::T_Bicolor_interface_data_structure_base<MolecularInterfaceDataStructure> >
     {
     public:
-      inline VMD_draw(Drawer& drawer, const SBL::CSB::T_Bicolor_interface_data_structure_base<MolecularInterfaceDataStructure>& interface)
+      inline Molecular_draw(Drawer& drawer, const SBL::CSB::T_Bicolor_interface_data_structure_base<MolecularInterfaceDataStructure>& interface)
       {
 	typename SBL::CSB::T_Bicolor_interface_data_structure_base<MolecularInterfaceDataStructure>::Particles_of_label_iterator
 	  it = interface.particles_begin(interface.get_first_partner());
@@ -99,10 +99,10 @@ namespace SBL
 
 
     template <class Drawer, class MolecularInterfaceDataStructure>
-    class VMD_draw<Drawer, SBL::CSB::T_Mediated_interface_data_structure_base<MolecularInterfaceDataStructure> >
+    class Molecular_draw<Drawer, SBL::CSB::T_Mediated_interface_data_structure_base<MolecularInterfaceDataStructure> >
     {
     public:
-      inline VMD_draw(Drawer& drawer, const SBL::CSB::T_Mediated_interface_data_structure_base<MolecularInterfaceDataStructure>& interface)
+      inline Molecular_draw(Drawer& drawer, const SBL::CSB::T_Mediated_interface_data_structure_base<MolecularInterfaceDataStructure>& interface)
       {
 	typename SBL::CSB::T_Mediated_interface_data_structure_base<MolecularInterfaceDataStructure>::Particles_of_label_iterator
 	  it = interface.particles_begin(interface.get_first_partner());
@@ -148,10 +148,10 @@ namespace SBL
 
 
     template <class Drawer, class MolecularInterfaceDataStructure>
-    class VMD_draw<Drawer, SBL::CSB::T_Tricolor_interface_data_structure_base<MolecularInterfaceDataStructure> >
+    class Molecular_draw<Drawer, SBL::CSB::T_Tricolor_interface_data_structure_base<MolecularInterfaceDataStructure> >
     {
     public:
-      inline VMD_draw(Drawer& drawer, const SBL::CSB::T_Tricolor_interface_data_structure_base<MolecularInterfaceDataStructure>& interface)
+      inline Molecular_draw(Drawer& drawer, const SBL::CSB::T_Tricolor_interface_data_structure_base<MolecularInterfaceDataStructure>& interface)
       {
 	typename SBL::CSB::T_Tricolor_interface_data_structure_base<MolecularInterfaceDataStructure>::Particles_of_label_iterator
 	  it = interface.particles_begin(interface.get_first_partner());

@@ -22,11 +22,11 @@
 //                 Tom Dreyfus <tom.dreyfus@inria.fr>
 //                
 //                
-#ifndef _SBL_IO_ALPHA_COMPLEX_3_VMD_DRAW_HPP_
-#define _SBL_IO_ALPHA_COMPLEX_3_VMD_DRAW_HPP_
+#ifndef _SBL_IO_ALPHA_COMPLEX_3_MOLECULAR_DRAW_HPP_
+#define _SBL_IO_ALPHA_COMPLEX_3_MOLECULAR_DRAW_HPP_
 
-/** \file Alpha_complex_3_VMD_draw.hpp
-   \brief Enriched 3D Weighted alpha-complex with VMD draw.
+/** \file Alpha_complex_3_molecular_draw.hpp
+   \brief Enriched 3D Weighted alpha-complex with molecular draw.
    \author Frederic Cazals and Tom Dreyfus
    \details 
    <b>Namespace</b>: IO\n
@@ -35,7 +35,7 @@
 
    <b>Dependency list</b>:
 
-   \li SBL/IO/Regular_triangulation_3_VMD_draw.hpp
+   \li SBL/IO/Regular_triangulation_3_molecular_draw.hpp
 
    <b>External Dependency list</b> : 
 
@@ -62,8 +62,8 @@
 #include <CGAL/Fixed_alpha_shape_cell_base_3.h>
 #endif
 
-#ifndef _SBL_IO_REGULAR_TRIANGULATION_3_VMD_DRAW_HPP_
-#include <SBL/IO/Regular_triangulation_3_VMD_draw.hpp>
+#ifndef _SBL_IO_REGULAR_TRIANGULATION_3_MOLECULAR_DRAW_HPP_
+#include <SBL/IO/Regular_triangulation_3_molecular_draw.hpp>
 #endif
 
 namespace SBL
@@ -72,208 +72,208 @@ namespace SBL
   namespace IO
   {
 
-    //! Uses the VMD drawer of the base vertex of the fixed 3D \eql{\alpha}-complex.
+    //! Uses the Molecular drawer of the base vertex of the fixed 3D \eql{\alpha}-complex.
     template <class Drawer, class Gt, class Vb>
-    class VMD_draw<Drawer, CGAL::Fixed_alpha_shape_vertex_base_3<Gt, Vb> >
+    class Molecular_draw<Drawer, CGAL::Fixed_alpha_shape_vertex_base_3<Gt, Vb> >
     {
     public:
 
-      inline VMD_draw(Drawer& drawer, const CGAL::Fixed_alpha_shape_vertex_base_3<Gt, Vb>& v)
+      inline Molecular_draw(Drawer& drawer, const CGAL::Fixed_alpha_shape_vertex_base_3<Gt, Vb>& v)
       {
-    	VMD_draw<Drawer, Vb>(drawer, v);
+    	Molecular_draw<Drawer, Vb>(drawer, v);
       }
 
       template <class InputIterator>
-      inline VMD_draw(Drawer& drawer, const std::pair<InputIterator, InputIterator>& range)
+      inline Molecular_draw(Drawer& drawer, const std::pair<InputIterator, InputIterator>& range)
       {
-    	VMD_draw<Drawer, Vb>(drawer, range);
+    	Molecular_draw<Drawer, Vb>(drawer, range);
       }
     };
 
-    //! Draws in VMD format the segment represented by the input edge of a fixed 3D \eql{\alpha}-complex.
+    //! Draws in Molecular format the segment represented by the input edge of a fixed 3D \eql{\alpha}-complex.
     template <class Drawer, class Gt, class Cb, class Allocator, bool Const>
-    class VMD_draw<Drawer, CGAL::Triple<CGAL::internal::CC_iterator<CGAL::Compact_container<CGAL::Fixed_alpha_shape_cell_base_3<Gt, Cb>, Allocator>, Const>, int, int> >
+    class Molecular_draw<Drawer, CGAL::Triple<CGAL::internal::CC_iterator<CGAL::Compact_container<CGAL::Fixed_alpha_shape_cell_base_3<Gt, Cb>, Allocator>, Const>, int, int> >
     {
     public:
-      inline VMD_draw(Drawer& drawer, 
+      inline Molecular_draw(Drawer& drawer, 
 		      const CGAL::Triple<CGAL::internal::CC_iterator<CGAL::Compact_container<CGAL::Fixed_alpha_shape_cell_base_3<Gt, Cb>, Allocator>, Const>, int, int>& e)
       {
-	VMD_draw<Drawer, std::pair<typename Gt::Point, typename Gt::Point> >(drawer, std::make_pair(e.first->vertex(e.second)->point(),
+	Molecular_draw<Drawer, std::pair<typename Gt::Point, typename Gt::Point> >(drawer, std::make_pair(e.first->vertex(e.second)->point(),
 												    e.first->vertex(e.third)->point()));
       }
     };
 
-    //! Draws in VMD format the triangle represented by the input facet of a fixed 3D \eql{\alpha}-complex.
+    //! Draws in Molecular format the triangle represented by the input facet of a fixed 3D \eql{\alpha}-complex.
     template <class Drawer, class Gt, class Cb, class Allocator, bool Const>
-    class VMD_draw<Drawer, std::pair<CGAL::internal::CC_iterator<CGAL::Compact_container<CGAL::Fixed_alpha_shape_cell_base_3<Gt, Cb>, Allocator>, Const>, int> >
+    class Molecular_draw<Drawer, std::pair<CGAL::internal::CC_iterator<CGAL::Compact_container<CGAL::Fixed_alpha_shape_cell_base_3<Gt, Cb>, Allocator>, Const>, int> >
     {
     public:
-      inline VMD_draw(Drawer& drawer, 
+      inline Molecular_draw(Drawer& drawer, 
 		      const std::pair<CGAL::internal::CC_iterator<CGAL::Compact_container<CGAL::Fixed_alpha_shape_cell_base_3<Gt, Cb>, Allocator>, Const>, int>& f)
       {
-	VMD_draw<Drawer, CGAL::Triple<typename Gt::Point, typename Gt::Point, typename Gt::Point> >
+	Molecular_draw<Drawer, CGAL::Triple<typename Gt::Point, typename Gt::Point, typename Gt::Point> >
 	  (drawer, CGAL::make_triple(f.first->vertex((f.second + 1) % 4)->point(),
 				     f.first->vertex((f.second + 2) % 4)->point(),
 				     f.first->vertex((f.second + 3) % 4)->point()));
       }
     };
 
-    //! Draws in VMD format the edges and facets of the input fixed 3D \eql{\alpha}-complex for its \eql{\alpha} value.
+    //! Draws in Molecular format the edges and facets of the input fixed 3D \eql{\alpha}-complex for its \eql{\alpha} value.
     template <class Drawer, class Dt>
-    class VMD_draw<Drawer, CGAL::Fixed_alpha_shape_3<Dt>*>
+    class Molecular_draw<Drawer, CGAL::Fixed_alpha_shape_3<Dt>*>
     {
     public:
-      inline VMD_draw(Drawer& drawer, const CGAL::Fixed_alpha_shape_3<Dt>* A)
+      inline Molecular_draw(Drawer& drawer, const CGAL::Fixed_alpha_shape_3<Dt>* A)
       {
 	for(typename CGAL::Fixed_alpha_shape_3<Dt>::Finite_edges_iterator it = A->finite_edges_begin();
 	    it != A->finite_edges_end(); it++)
      	  if(A->classify(*it) != CGAL::Fixed_alpha_shape_3<Dt>::EXTERIOR)
-	    VMD_draw<Drawer, typename CGAL::Fixed_alpha_shape_3<Dt>::Edge>(drawer, *it);
+	    Molecular_draw<Drawer, typename CGAL::Fixed_alpha_shape_3<Dt>::Edge>(drawer, *it);
 	
 	for(typename CGAL::Fixed_alpha_shape_3<Dt>::Finite_facets_iterator it = A->finite_facets_begin();
 	    it != A->finite_facets_end(); it++)
      	  if(A->classify(*it) != CGAL::Fixed_alpha_shape_3<Dt>::EXTERIOR)
-	    VMD_draw<Drawer, typename CGAL::Fixed_alpha_shape_3<Dt>::Facet>(drawer, *it);
+	    Molecular_draw<Drawer, typename CGAL::Fixed_alpha_shape_3<Dt>::Facet>(drawer, *it);
       }
     };
 
-    //! Draws in VMD format the facet dual of the input edge of a fixed 3D \eql{\alpha}-complex, using the underlaying Delaunay triangulation.
+    //! Draws in Molecular format the facet dual of the input edge of a fixed 3D \eql{\alpha}-complex, using the underlaying Delaunay triangulation.
     template <class Drawer, class Dt>
-    class VMD_draw<Drawer, std::pair<const CGAL::Fixed_alpha_shape_3<Dt>*, typename CGAL::Fixed_alpha_shape_3<Dt>::Edge> >
+    class Molecular_draw<Drawer, std::pair<const CGAL::Fixed_alpha_shape_3<Dt>*, typename CGAL::Fixed_alpha_shape_3<Dt>::Edge> >
     {
     public:
-      inline VMD_draw(Drawer& drawer, 
+      inline Molecular_draw(Drawer& drawer, 
 		      const std::pair<const CGAL::Fixed_alpha_shape_3<Dt>*, typename CGAL::Fixed_alpha_shape_3<Dt>::Edge>& edge_dual)
       {	
-	VMD_draw<Drawer, std::pair<const Dt*, typename Dt::Edge> >(drawer, std::make_pair(edge_dual.first, edge_dual.second));
+	Molecular_draw<Drawer, std::pair<const Dt*, typename Dt::Edge> >(drawer, std::make_pair(edge_dual.first, edge_dual.second));
       }
       
       template <class InputIterator>
-      inline VMD_draw(Drawer& drawer,  const std::pair<InputIterator, InputIterator>& range)
+      inline Molecular_draw(Drawer& drawer,  const std::pair<InputIterator, InputIterator>& range)
       {	
 	for(InputIterator it = range.first; it != range.second; it++)
 	  drawer << *it;
       }
     };
 
-    //! Draws in VMD format the edge dual of the input facet of a fixed 3D \eql{\alpha}-complex, using the underlaying Delaunay triangulation.
+    //! Draws in Molecular format the edge dual of the input facet of a fixed 3D \eql{\alpha}-complex, using the underlaying Delaunay triangulation.
     template <class Drawer, class Dt>
-    class VMD_draw<Drawer, std::pair<const CGAL::Fixed_alpha_shape_3<Dt>*, typename CGAL::Fixed_alpha_shape_3<Dt>::Facet> >
+    class Molecular_draw<Drawer, std::pair<const CGAL::Fixed_alpha_shape_3<Dt>*, typename CGAL::Fixed_alpha_shape_3<Dt>::Facet> >
     {
     public:
-      inline VMD_draw(Drawer& drawer, 
+      inline Molecular_draw(Drawer& drawer, 
 		      const std::pair<const CGAL::Fixed_alpha_shape_3<Dt>*, typename CGAL::Fixed_alpha_shape_3<Dt>::Facet>& facet_dual)
       {	
-	VMD_draw<Drawer, std::pair<const Dt*, typename Dt::Facet> >(drawer, std::make_pair(facet_dual.first, facet_dual.second));
+	Molecular_draw<Drawer, std::pair<const Dt*, typename Dt::Facet> >(drawer, std::make_pair(facet_dual.first, facet_dual.second));
       }
       
       template <class InputIterator>
-      inline VMD_draw(Drawer& drawer,  const std::pair<InputIterator, InputIterator>& range)
+      inline Molecular_draw(Drawer& drawer,  const std::pair<InputIterator, InputIterator>& range)
       {	
 	for(InputIterator it = range.first; it != range.second; it++)
 	  drawer << *it;
       }
     };
 
-    //! Uses the VMD drawer of the base vertex of the 3D \eql{\alpha}-complex.
+    //! Uses the Molecular drawer of the base vertex of the 3D \eql{\alpha}-complex.
     template <class Drawer, class Gt, class Vb, class ExactAlphaComparisonTag, class Weight_tag>
-    class VMD_draw<Drawer, CGAL::Alpha_shape_vertex_base_3<Gt, Vb, ExactAlphaComparisonTag, Weight_tag> >
+    class Molecular_draw<Drawer, CGAL::Alpha_shape_vertex_base_3<Gt, Vb, ExactAlphaComparisonTag, Weight_tag> >
     {
     public:
 
-      inline VMD_draw(Drawer& drawer, const CGAL::Alpha_shape_vertex_base_3<Gt, Vb, ExactAlphaComparisonTag, Weight_tag>& v)
+      inline Molecular_draw(Drawer& drawer, const CGAL::Alpha_shape_vertex_base_3<Gt, Vb, ExactAlphaComparisonTag, Weight_tag>& v)
       {
-	VMD_draw<Drawer, Vb>(drawer, v);
+	Molecular_draw<Drawer, Vb>(drawer, v);
       }
 
       template <class InputIterator>
-      inline VMD_draw(Drawer& drawer, const std::pair<InputIterator, InputIterator>& range)
+      inline Molecular_draw(Drawer& drawer, const std::pair<InputIterator, InputIterator>& range)
       {
-    	VMD_draw<Drawer, Vb>(drawer, range);
+    	Molecular_draw<Drawer, Vb>(drawer, range);
       }
 
     };
 
-    //! Draws in VMD format the segment represented by the input edge of a 3D \eql{\alpha}-complex.
+    //! Draws in Molecular format the segment represented by the input edge of a 3D \eql{\alpha}-complex.
     template <class Drawer, class Gt, class Cb, class ExactAlphaComparisonTag, class Weight_tag, class Allocator, bool Const>
-    class VMD_draw<Drawer, CGAL::Triple<CGAL::internal::CC_iterator<CGAL::Compact_container<CGAL::Alpha_shape_cell_base_3<Gt, Cb, ExactAlphaComparisonTag, Weight_tag>, Allocator>, Const>, int, int> >
+    class Molecular_draw<Drawer, CGAL::Triple<CGAL::internal::CC_iterator<CGAL::Compact_container<CGAL::Alpha_shape_cell_base_3<Gt, Cb, ExactAlphaComparisonTag, Weight_tag>, Allocator>, Const>, int, int> >
     {
     public:
-      inline VMD_draw(Drawer& drawer, 
+      inline Molecular_draw(Drawer& drawer, 
 		      const CGAL::Triple<CGAL::internal::CC_iterator<CGAL::Compact_container<CGAL::Alpha_shape_cell_base_3<Gt, Cb, ExactAlphaComparisonTag, Weight_tag>, Allocator>, Const>, int, int>& e)
       {
-	VMD_draw<Drawer, std::pair<typename Gt::Point, typename Gt::Point> >(drawer, std::make_pair(e.first->vertex(e.second)->point(),
+	Molecular_draw<Drawer, std::pair<typename Gt::Point, typename Gt::Point> >(drawer, std::make_pair(e.first->vertex(e.second)->point(),
 												    e.first->vertex(e.third)->point()));
       }
     };
 
-    //! Draws in VMD format the triangle represented by the input facet of a 3D \eql{\alpha}-complex.
+    //! Draws in Molecular format the triangle represented by the input facet of a 3D \eql{\alpha}-complex.
     template <class Drawer, class Gt, class Cb, class ExactAlphaComparisonTag, class Weight_tag, class Allocator, bool Const>
-    class VMD_draw<Drawer, std::pair<CGAL::internal::CC_iterator<CGAL::Compact_container<CGAL::Alpha_shape_cell_base_3<Gt, Cb, ExactAlphaComparisonTag, Weight_tag>, Allocator>, Const>, int> >
+    class Molecular_draw<Drawer, std::pair<CGAL::internal::CC_iterator<CGAL::Compact_container<CGAL::Alpha_shape_cell_base_3<Gt, Cb, ExactAlphaComparisonTag, Weight_tag>, Allocator>, Const>, int> >
     {
     public:
-      inline VMD_draw(Drawer& drawer, 
+      inline Molecular_draw(Drawer& drawer, 
 		      const std::pair<CGAL::internal::CC_iterator<CGAL::Compact_container<CGAL::Alpha_shape_cell_base_3<Gt, Cb, ExactAlphaComparisonTag, Weight_tag>, Allocator>, Const>, int>& f)
       {
-	VMD_draw<Drawer, CGAL::Triple<typename Gt::Point, typename Gt::Point, typename Gt::Point> >
+	Molecular_draw<Drawer, CGAL::Triple<typename Gt::Point, typename Gt::Point, typename Gt::Point> >
 	  (drawer, CGAL::make_triple(f.first->vertex((f.second + 1) % 4)->point(),
 				     f.first->vertex((f.second + 2) % 4)->point(),
 				     f.first->vertex((f.second + 3) % 4)->point()));
       }
     };
 
-    //! Draws in VMD format the edges and facets of the input 3D \eql{\alpha}-complex for its \eql{\alpha} value.
+    //! Draws in Molecular format the edges and facets of the input 3D \eql{\alpha}-complex for its \eql{\alpha} value.
     template <class Drawer, class Dt, class ExactAlphaComparisonTag>
-    class VMD_draw<Drawer, CGAL::Alpha_shape_3<Dt, ExactAlphaComparisonTag>*>
+    class Molecular_draw<Drawer, CGAL::Alpha_shape_3<Dt, ExactAlphaComparisonTag>*>
     {
     public:
-      inline VMD_draw(Drawer& drawer, 
+      inline Molecular_draw(Drawer& drawer, 
 		      const CGAL::Alpha_shape_3<Dt, ExactAlphaComparisonTag>* A)
       {
 	for(typename CGAL::Alpha_shape_3<Dt, ExactAlphaComparisonTag>::Finite_edges_iterator it = A->finite_edges_begin();
 	    it != A->finite_edges_end(); it++)
      	  if(A->classify(*it) != CGAL::Alpha_shape_3<Dt, ExactAlphaComparisonTag>::EXTERIOR)
-	    VMD_draw<Drawer, typename CGAL::Alpha_shape_3<Dt, ExactAlphaComparisonTag>::Edge>(drawer, *it);
+	    Molecular_draw<Drawer, typename CGAL::Alpha_shape_3<Dt, ExactAlphaComparisonTag>::Edge>(drawer, *it);
 
 	for(typename CGAL::Alpha_shape_3<Dt, ExactAlphaComparisonTag>::Finite_facets_iterator it = A->finite_facets_begin();
 	    it != A->finite_facets_end(); it++)
      	  if(A->classify(*it) != CGAL::Alpha_shape_3<Dt, ExactAlphaComparisonTag>::EXTERIOR)
-	    VMD_draw<Drawer, typename CGAL::Alpha_shape_3<Dt, ExactAlphaComparisonTag>::Facet>(drawer, *it);
+	    Molecular_draw<Drawer, typename CGAL::Alpha_shape_3<Dt, ExactAlphaComparisonTag>::Facet>(drawer, *it);
       }
     };
 
-    //! Draws in VMD format the facet dual of the input edge of a 3D \eql{\alpha}-complex, using the underlaying Delaunay triangulation.
+    //! Draws in Molecular format the facet dual of the input edge of a 3D \eql{\alpha}-complex, using the underlaying Delaunay triangulation.
     template <class Drawer, class Dt, class ExactAlphaComparisonTag>
-    class VMD_draw<Drawer, std::pair<const CGAL::Alpha_shape_3<Dt, ExactAlphaComparisonTag>*, typename CGAL::Alpha_shape_3<Dt, ExactAlphaComparisonTag>::Edge> >
+    class Molecular_draw<Drawer, std::pair<const CGAL::Alpha_shape_3<Dt, ExactAlphaComparisonTag>*, typename CGAL::Alpha_shape_3<Dt, ExactAlphaComparisonTag>::Edge> >
     {
     public:
-      inline VMD_draw(Drawer& drawer, 
+      inline Molecular_draw(Drawer& drawer, 
 		      const std::pair<const CGAL::Alpha_shape_3<Dt, ExactAlphaComparisonTag>*, typename CGAL::Alpha_shape_3<Dt, ExactAlphaComparisonTag>::Edge>& edge_dual)
       {	
-	VMD_draw<Drawer, std::pair<const Dt*, typename Dt::Edge> >(drawer, std::make_pair(edge_dual.first, edge_dual.second));
+	Molecular_draw<Drawer, std::pair<const Dt*, typename Dt::Edge> >(drawer, std::make_pair(edge_dual.first, edge_dual.second));
       }
       
       template <class InputIterator>
-      inline VMD_draw(Drawer& drawer, const std::pair<InputIterator, InputIterator>& range)
+      inline Molecular_draw(Drawer& drawer, const std::pair<InputIterator, InputIterator>& range)
       {	
 	for(InputIterator it = range.first; it != range.second; it++)
 	  drawer << *it;
       }
     };
 
-    //! Draws in VMD format the edge dual of the input facet of a 3D \eql{\alpha}-complex, using the underlaying Delaunay triangulation.
+    //! Draws in Molecular format the edge dual of the input facet of a 3D \eql{\alpha}-complex, using the underlaying Delaunay triangulation.
     template <class Drawer, class Dt, class ExactAlphaComparisonTag>
-    class VMD_draw<Drawer, std::pair<const CGAL::Alpha_shape_3<Dt, ExactAlphaComparisonTag>*, typename CGAL::Alpha_shape_3<Dt, ExactAlphaComparisonTag>::Facet> >
+    class Molecular_draw<Drawer, std::pair<const CGAL::Alpha_shape_3<Dt, ExactAlphaComparisonTag>*, typename CGAL::Alpha_shape_3<Dt, ExactAlphaComparisonTag>::Facet> >
     {
     public:
-      inline VMD_draw(Drawer& drawer, 
+      inline Molecular_draw(Drawer& drawer, 
 		      const std::pair<const CGAL::Alpha_shape_3<Dt, ExactAlphaComparisonTag>*, typename CGAL::Alpha_shape_3<Dt, ExactAlphaComparisonTag>::Facet>& facet_dual)
       {	
-	VMD_draw<Drawer, std::pair<const Dt*, typename Dt::Facet> >(drawer, std::make_pair(facet_dual.first, facet_dual.second));
+	Molecular_draw<Drawer, std::pair<const Dt*, typename Dt::Facet> >(drawer, std::make_pair(facet_dual.first, facet_dual.second));
       }
       
       template <class InputIterator>
-      inline VMD_draw(Drawer& drawer, const std::pair<InputIterator, InputIterator>& range)
+      inline Molecular_draw(Drawer& drawer, const std::pair<InputIterator, InputIterator>& range)
       {	
 	for(InputIterator it = range.first; it != range.second; it++)
 	  drawer << *it;

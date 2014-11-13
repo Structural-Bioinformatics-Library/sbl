@@ -23,11 +23,11 @@
 // Contact       : sbl-contact@inria.fr
 //                
 //                
-#ifndef _SBL_GT_IO_TRIANGULATION_3_VMD_DRAW_HPP_
-#define _SBL_GT_IO_TRIANGULATION_3_VMD_DRAW_HPP_
+#ifndef _SBL_GT_IO_TRIANGULATION_3_MOLECULAR_DRAW_HPP_
+#define _SBL_GT_IO_TRIANGULATION_3_MOLECULAR_DRAW_HPP_
 
-/** \file Triangulation_3_VMD_draw.hpp
-   \brief Drawer for simplices of a 3D triangulation in VMD format.
+/** \file Triangulation_3_molecular_draw.hpp
+   \brief Drawer for simplices of a 3D triangulation in Molecular format.
    \author Frederic Cazals and Tom Dreyfus
    \details 
    <b>Namespace</b>: IO\n
@@ -36,7 +36,7 @@
 
    <b>Dependency list</b>:
 
-   \li SBL/IO/Point_3_VMD_draw.hpp
+   \li SBL/IO/Point_3_molecular_draw.hpp
  
    <b>External Dependency list</b> : 
 
@@ -53,8 +53,8 @@
 #include <CGAL/Triangulation_vertex_base_with_info_3.h>
 #endif
 
-#ifndef _SBL_IO_POINT_3_VMD_DRAW_HPP_
-#include <SBL/IO/Point_3_VMD_draw.hpp>
+#ifndef _SBL_IO_POINT_3_MOLECULAR_DRAW_HPP_
+#include <SBL/IO/Point_3_molecular_draw.hpp>
 #endif
 
 namespace SBL
@@ -63,63 +63,63 @@ namespace SBL
   namespace IO
   {
 
-    //! Draws in VMD format the point represented by the input vertex of a 3D triangulation.
+    //! Draws in Molecular format the point represented by the input vertex of a 3D triangulation.
     template <class Drawer, class Gt, class Vb>
-    class VMD_draw<Drawer, CGAL::Triangulation_vertex_base_3<Gt, Vb> >
+    class Molecular_draw<Drawer, CGAL::Triangulation_vertex_base_3<Gt, Vb> >
     {
     public:
-      inline VMD_draw(Drawer& drawer, const CGAL::Triangulation_vertex_base_3<Gt, Vb>& v)
+      inline Molecular_draw(Drawer& drawer, const CGAL::Triangulation_vertex_base_3<Gt, Vb>& v)
       {
-	VMD_draw<Drawer, typename Gt::Point_3>(drawer, v.point());
+	Molecular_draw<Drawer, typename Gt::Point_3>(drawer, v.point());
       }
 
       template <class InputIterator>
-      inline VMD_draw(Drawer& drawer, const std::pair<InputIterator, InputIterator>& range)
+      inline Molecular_draw(Drawer& drawer, const std::pair<InputIterator, InputIterator>& range)
       {
 	for(InputIterator it = range.first; it != range.second; it++)
-	  VMD_draw<Drawer, typename InputIterator::value_type>(drawer, *it);
+	  Molecular_draw<Drawer, typename InputIterator::value_type>(drawer, *it);
       }
     };
 
-    //! Draws in VMD format the point represented by the input vertex of a 3D triangulation (when info is attached).
+    //! Draws in Molecular format the point represented by the input vertex of a 3D triangulation (when info is attached).
     template <class Drawer, class Info, class Gt, class Vb>
-    class VMD_draw<Drawer, CGAL::Triangulation_vertex_base_with_info_3<Info, Gt, Vb> >
+    class Molecular_draw<Drawer, CGAL::Triangulation_vertex_base_with_info_3<Info, Gt, Vb> >
     {
     public:
-      inline VMD_draw(Drawer& drawer, const CGAL::Triangulation_vertex_base_with_info_3<Info, Gt, Vb>& v)
+      inline Molecular_draw(Drawer& drawer, const CGAL::Triangulation_vertex_base_with_info_3<Info, Gt, Vb>& v)
       {
-	VMD_draw<Drawer, Vb>(drawer, v.point());
+	Molecular_draw<Drawer, Vb>(drawer, v.point());
       }
 
       template <class InputIterator>
-      inline VMD_draw(Drawer& drawer, const std::pair<InputIterator, InputIterator>& range)
+      inline Molecular_draw(Drawer& drawer, const std::pair<InputIterator, InputIterator>& range)
       {
 	for(InputIterator it = range.first; it != range.second; it++)
-	  VMD_draw<Drawer, typename InputIterator::value_type>(drawer, *it);
+	  Molecular_draw<Drawer, typename InputIterator::value_type>(drawer, *it);
       }
     };
  
-    //! Draws in VMD format the segment represented by the input edge of a 3D triangulation.
+    //! Draws in Molecular format the segment represented by the input edge of a 3D triangulation.
     template <class Drawer, class Gt, class Cb, class Allocator, bool Const>
-    class VMD_draw<Drawer, CGAL::Triple<CGAL::internal::CC_iterator<CGAL::Compact_container<CGAL::Triangulation_cell_base_3<Gt, Cb>, Allocator>, Const>, int, int> >
+    class Molecular_draw<Drawer, CGAL::Triple<CGAL::internal::CC_iterator<CGAL::Compact_container<CGAL::Triangulation_cell_base_3<Gt, Cb>, Allocator>, Const>, int, int> >
     {
     public:
-      inline VMD_draw(Drawer& drawer, 
+      inline Molecular_draw(Drawer& drawer, 
 		      const CGAL::Triple<CGAL::internal::CC_iterator<CGAL::Compact_container<CGAL::Triangulation_cell_base_3<Gt, Cb>, Allocator>, Const>, int, int>& e)
       {
-	VMD_draw<Drawer, std::pair<typename Gt::Point_3, typename Gt::Point_3> >(drawer, std::make_pair(e.first->vertex(e.second)->point(), e.first->vertex(e.third)->point()));
+	Molecular_draw<Drawer, std::pair<typename Gt::Point_3, typename Gt::Point_3> >(drawer, std::make_pair(e.first->vertex(e.second)->point(), e.first->vertex(e.third)->point()));
       }
     };
 
-    //! Draws in VMD format the triangle represented by the input facet of a 3D triangulation.
+    //! Draws in Molecular format the triangle represented by the input facet of a 3D triangulation.
     template <class Drawer, class Gt, class Cb, class Allocator, bool Const>
-    class VMD_draw<Drawer, std::pair<CGAL::internal::CC_iterator<CGAL::Compact_container<CGAL::Triangulation_cell_base_3<Gt, Cb>, Allocator>, Const>, int> >
+    class Molecular_draw<Drawer, std::pair<CGAL::internal::CC_iterator<CGAL::Compact_container<CGAL::Triangulation_cell_base_3<Gt, Cb>, Allocator>, Const>, int> >
     {
     public:
-      inline VMD_draw(Drawer& drawer, 
+      inline Molecular_draw(Drawer& drawer, 
 		      const std::pair<CGAL::internal::CC_iterator<CGAL::Compact_container<CGAL::Triangulation_cell_base_3<Gt, Cb>, Allocator>, Const>, int>& f)
       {
-	VMD_draw<Drawer, CGAL::Triple<typename Gt::Point_3, typename Gt::Point_3, typename Gt::Point_3> >
+	Molecular_draw<Drawer, CGAL::Triple<typename Gt::Point_3, typename Gt::Point_3, typename Gt::Point_3> >
 	  (drawer, CGAL::make_triple(f.first->vertex((f.second + 1) % 4)->point(),
 				     f.first->vertex((f.second + 2) % 4)->point(),
 				     f.first->vertex((f.second + 3) % 4)->point()));
@@ -127,20 +127,20 @@ namespace SBL
     };
 
 
-    //! Draws in VMD format the edges and facets of the input 3D triangulation.
+    //! Draws in Molecular format the edges and facets of the input 3D triangulation.
     template <class Drawer, class Gt, class Tds>
-    class VMD_draw<Drawer, CGAL::Triangulation_3<Gt, Tds>*>
+    class Molecular_draw<Drawer, CGAL::Triangulation_3<Gt, Tds>*>
     {
     public:
-      inline VMD_draw(Drawer& drawer, CGAL::Triangulation_3<Gt, Tds>* triangulation)
+      inline Molecular_draw(Drawer& drawer, CGAL::Triangulation_3<Gt, Tds>* triangulation)
       {
 	for(typename CGAL::Triangulation_3<Gt, Tds>::Finite_edges_iterator it = triangulation->finite_edges_begin();
 	    it != triangulation->finite_edges_end(); it++)
-	  VMD_draw<Drawer, typename CGAL::Triangulation_3<Gt, Tds>::Edge>(drawer, *it);
+	  Molecular_draw<Drawer, typename CGAL::Triangulation_3<Gt, Tds>::Edge>(drawer, *it);
 	
 	for(typename CGAL::Triangulation_3<Gt, Tds>::Finite_facets_iterator it = triangulation->finite_facets_begin();
 	    it != triangulation->finite_facets_end(); it++)
-	  VMD_draw<Drawer, typename CGAL::Triangulation_3<Gt, Tds>::Facet>(drawer, *it);
+	  Molecular_draw<Drawer, typename CGAL::Triangulation_3<Gt, Tds>::Facet>(drawer, *it);
       }
     };
 

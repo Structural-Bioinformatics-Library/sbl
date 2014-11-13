@@ -22,11 +22,11 @@
 //                 Tom Dreyfus <tom.dreyfus@inria.fr>
 //                
 //                
-#ifndef _SBL_IO_ALPHA_COMPLEX_OF_MOLECULAR_MODEL_VMD_DRAW_HPP_
-#define _SBL_IO_ALPHA_COMPLEX_OF_MOLECULAR_MODEL_VMD_DRAW_HPP_
+#ifndef _SBL_IO_ALPHA_COMPLEX_OF_MOLECULAR_MODEL_MOLECULAR_DRAW_HPP_
+#define _SBL_IO_ALPHA_COMPLEX_OF_MOLECULAR_MODEL_MOLECULAR_DRAW_HPP_
 
-/** \file Alpha_complex_of_molecular_model_VMD_draw.hpp
-   \brief Enriched 3D Weighted alpha-complex with VMD draw.
+/** \file Alpha_complex_of_molecular_model_molecular_draw.hpp
+   \brief Enriched 3D Weighted alpha-complex with molecular draw.
    \author Frederic Cazals and Tom Dreyfus
    \details 
    <b>Namespace</b>: IO\n
@@ -44,8 +44,8 @@
 #include <SBL/CSB/Alpha_complex_of_molecular_model.hpp>
 #endif
 
-#ifndef _SBL_IO_ALPHA_COMPLEX_3_VMD_DRAW_HPP_
-#include <SBL/IO/Alpha_complex_3_VMD_draw.hpp>
+#ifndef _SBL_IO_ALPHA_COMPLEX_3_MOLECULAR_DRAW_HPP_
+#include <SBL/IO/Alpha_complex_3_molecular_draw.hpp>
 #endif
 
 namespace SBL
@@ -55,59 +55,59 @@ namespace SBL
   {
 
     template <class Drawer, class ParticleTraits, class GT, class Vb>  
-    class VMD_draw<Drawer, SBL::CSB::T_Particle_vertex_base<ParticleTraits, GT, Vb> >
+    class Molecular_draw<Drawer, SBL::CSB::T_Particle_vertex_base<ParticleTraits, GT, Vb> >
     {
     public:
-      inline VMD_draw(Drawer& drawer, const SBL::CSB::T_Particle_vertex_base<ParticleTraits, GT, Vb>& v)
+      inline Molecular_draw(Drawer& drawer, const SBL::CSB::T_Particle_vertex_base<ParticleTraits, GT, Vb>& v)
       {
-	VMD_draw<Drawer, typename ParticleTraits::Particle_base>(drawer, v);
+	Molecular_draw<Drawer, typename ParticleTraits::Particle_base>(drawer, v);
       }
 
       template <class InputIterator>
-      inline VMD_draw(Drawer& drawer, const std::pair<InputIterator , InputIterator>& range)
+      inline Molecular_draw(Drawer& drawer, const std::pair<InputIterator , InputIterator>& range)
       {
-	VMD_draw<Drawer, typename ParticleTraits::Particle_base>(drawer, range);
+	Molecular_draw<Drawer, typename ParticleTraits::Particle_base>(drawer, range);
       }
 
     };
 
     template <class Drawer, class Traits, class Vb, class ExactAlphaComparisonTag, class WeightedTag>  
-    class VMD_draw<Drawer, SBL::CSB::T_Alpha_complex_vertex_base_3<Traits, Vb, ExactAlphaComparisonTag, WeightedTag> >
+    class Molecular_draw<Drawer, SBL::CSB::T_Alpha_complex_vertex_base_3<Traits, Vb, ExactAlphaComparisonTag, WeightedTag> >
     {
     public:
-      inline VMD_draw(Drawer& drawer, const SBL::CSB::T_Alpha_complex_vertex_base_3<Traits, Vb, ExactAlphaComparisonTag, WeightedTag>& v)
+      inline Molecular_draw(Drawer& drawer, const SBL::CSB::T_Alpha_complex_vertex_base_3<Traits, Vb, ExactAlphaComparisonTag, WeightedTag>& v)
       {
-	VMD_draw<Drawer, Vb>(drawer, v);
+	Molecular_draw<Drawer, Vb>(drawer, v);
       }
 
       template <class InputIterator>
-      inline VMD_draw(Drawer& drawer, const std::pair<InputIterator , InputIterator>& range)
+      inline Molecular_draw(Drawer& drawer, const std::pair<InputIterator , InputIterator>& range)
       {
-	VMD_draw<Drawer, Vb>(drawer, range);
+	Molecular_draw<Drawer, Vb>(drawer, range);
       }
 
     };
 
     template <class Drawer, class Traits, class Cb, class ExactAlphaComparisonTag, class WeightedTag, class Allocator, bool Const>  
-    class VMD_draw<Drawer, CGAL::Triple<CGAL::internal::CC_iterator<CGAL::Compact_container<SBL::CSB::T_Alpha_complex_cell_base_3<Traits, Cb, ExactAlphaComparisonTag, WeightedTag>, Allocator>, Const>, int, int> >
+    class Molecular_draw<Drawer, CGAL::Triple<CGAL::internal::CC_iterator<CGAL::Compact_container<SBL::CSB::T_Alpha_complex_cell_base_3<Traits, Cb, ExactAlphaComparisonTag, WeightedTag>, Allocator>, Const>, int, int> >
     {
     public:
-      inline VMD_draw(Drawer& drawer, 
+      inline Molecular_draw(Drawer& drawer, 
 		      const CGAL::Triple<CGAL::internal::CC_iterator<CGAL::Compact_container<SBL::CSB::T_Alpha_complex_cell_base_3<Traits, Cb, ExactAlphaComparisonTag, WeightedTag>, Allocator>, Const>, int, int>& e)
       {
-	VMD_draw<Drawer, CGAL::Triple<CGAL::internal::CC_iterator<CGAL::Compact_container<Cb, Allocator>, Const>, int, int> >
+	Molecular_draw<Drawer, CGAL::Triple<CGAL::internal::CC_iterator<CGAL::Compact_container<Cb, Allocator>, Const>, int, int> >
 	  (drawer, CGAL::make_triple(e.first, e.second, e.third));
       }
     };
 
     template <class Drawer, class Traits, class Cb, class ExactAlphaComparisonTag, class WeightedTag, class Allocator, bool Const>  
-    class VMD_draw<Drawer, std::pair<CGAL::internal::CC_iterator<CGAL::Compact_container<SBL::CSB::T_Alpha_complex_cell_base_3<Traits, Cb, ExactAlphaComparisonTag, WeightedTag>, Allocator>, Const>, int> >
+    class Molecular_draw<Drawer, std::pair<CGAL::internal::CC_iterator<CGAL::Compact_container<SBL::CSB::T_Alpha_complex_cell_base_3<Traits, Cb, ExactAlphaComparisonTag, WeightedTag>, Allocator>, Const>, int> >
     {
     public:
-      inline VMD_draw(Drawer& drawer, 
+      inline Molecular_draw(Drawer& drawer, 
 		      const std::pair<CGAL::internal::CC_iterator<CGAL::Compact_container<SBL::CSB::T_Alpha_complex_cell_base_3<Traits, Cb, ExactAlphaComparisonTag, WeightedTag>, Allocator>, Const>, int>& f)
       {
-	VMD_draw<Drawer, std::pair<CGAL::internal::CC_iterator<CGAL::Compact_container<Cb, Allocator>, Const>, int> >
+	Molecular_draw<Drawer, std::pair<CGAL::internal::CC_iterator<CGAL::Compact_container<Cb, Allocator>, Const>, int> >
 	  (drawer, std::make_pair(f.first, f.second));
       }
     };
@@ -115,24 +115,24 @@ namespace SBL
     template <class Drawer, class ParticleTraits, 
 	      template <class Traits, class Vb, class ExactAlphaComparisonTag, class WeightedTag> class TAlphaComplexVertexBase, 
 	      template <class Traits, class Cb, class ExactAlphaComparisonTag, class WeightedTag> class TAlphaComplexCellBase>  
-    class VMD_draw<Drawer, SBL::CSB::T_Triangulation_of_molecular_model<ParticleTraits, TAlphaComplexVertexBase, TAlphaComplexCellBase>*>
+    class Molecular_draw<Drawer, SBL::CSB::T_Triangulation_of_molecular_model<ParticleTraits, TAlphaComplexVertexBase, TAlphaComplexCellBase>*>
     {
     public:
-      inline VMD_draw(Drawer& drawer, 
+      inline Molecular_draw(Drawer& drawer, 
 		      const SBL::CSB::T_Triangulation_of_molecular_model<ParticleTraits, TAlphaComplexVertexBase, TAlphaComplexCellBase>* T)
       {
-	VMD_draw<Drawer, typename SBL::CSB::T_Triangulation_of_molecular_model<ParticleTraits, TAlphaComplexVertexBase, TAlphaComplexCellBase>::Base*>(drawer, T);
+	Molecular_draw<Drawer, typename SBL::CSB::T_Triangulation_of_molecular_model<ParticleTraits, TAlphaComplexVertexBase, TAlphaComplexCellBase>::Base*>(drawer, T);
       }
     };
 
     template <class Drawer, class Dt, class AlphaExactComparisonTag>  
-    class VMD_draw<Drawer, SBL::CSB::T_Alpha_complex_base_3<Dt, AlphaExactComparisonTag>*>
+    class Molecular_draw<Drawer, SBL::CSB::T_Alpha_complex_base_3<Dt, AlphaExactComparisonTag>*>
     {
     public:
-      inline VMD_draw(Drawer& drawer, 
+      inline Molecular_draw(Drawer& drawer, 
 		      const SBL::CSB::T_Alpha_complex_base_3<Dt, AlphaExactComparisonTag>* A)
       {
-	VMD_draw<Drawer, typename SBL::CSB::T_Alpha_complex_base_3<Dt, AlphaExactComparisonTag>::Base*>(drawer, A);
+	Molecular_draw<Drawer, typename SBL::CSB::T_Alpha_complex_base_3<Dt, AlphaExactComparisonTag>::Base*>(drawer, A);
       }
     };
 
@@ -140,13 +140,13 @@ namespace SBL
 	      template <class Traits, class Vb, class ExactAlphaComparisonTag, class WeightedTag> class TAlphaComplexVertexBase, 
 	      template <class Traits, class Cb, class ExactAlphaComparisonTag, class WeightedTag> class TAlphaComplexCellBase,
 	      template <class Dt, class AlphaExactComparisonTag> class TAlphaComplexBase>  
-    class VMD_draw<Drawer, SBL::CSB::T_Alpha_complex_of_molecular_model<ParticleTraits, TAlphaComplexVertexBase, TAlphaComplexCellBase, TAlphaComplexBase>*>
+    class Molecular_draw<Drawer, SBL::CSB::T_Alpha_complex_of_molecular_model<ParticleTraits, TAlphaComplexVertexBase, TAlphaComplexCellBase, TAlphaComplexBase>*>
     {
     public:
-      inline VMD_draw(Drawer& drawer, 
+      inline Molecular_draw(Drawer& drawer, 
 		      const SBL::CSB::T_Alpha_complex_of_molecular_model<ParticleTraits, TAlphaComplexVertexBase, TAlphaComplexCellBase, TAlphaComplexBase>* A)
       {
-	VMD_draw<Drawer, typename SBL::CSB::T_Alpha_complex_of_molecular_model<ParticleTraits, TAlphaComplexVertexBase, TAlphaComplexCellBase, TAlphaComplexBase>::Base*>(drawer, A);
+	Molecular_draw<Drawer, typename SBL::CSB::T_Alpha_complex_of_molecular_model<ParticleTraits, TAlphaComplexVertexBase, TAlphaComplexCellBase, TAlphaComplexBase>::Base*>(drawer, A);
       }
     };
 
@@ -155,18 +155,18 @@ namespace SBL
     template <class Drawer, class ParticleTraits, 
 	      template <class Traits, class Vb, class ExactAlphaComparisonTag, class WeightedTag> class TAlphaComplexVertexBase, 
 	      template <class Traits, class Cb, class ExactAlphaComparisonTag, class WeightedTag> class TAlphaComplexCellBase>  
-    class VMD_draw<Drawer, std::pair<const SBL::CSB::T_Triangulation_of_molecular_model<ParticleTraits, TAlphaComplexVertexBase, TAlphaComplexCellBase>*, typename SBL::CSB::T_Triangulation_of_molecular_model<ParticleTraits, TAlphaComplexVertexBase, TAlphaComplexCellBase>::Edge> >
+    class Molecular_draw<Drawer, std::pair<const SBL::CSB::T_Triangulation_of_molecular_model<ParticleTraits, TAlphaComplexVertexBase, TAlphaComplexCellBase>*, typename SBL::CSB::T_Triangulation_of_molecular_model<ParticleTraits, TAlphaComplexVertexBase, TAlphaComplexCellBase>::Edge> >
     {
     public:
-      inline VMD_draw(Drawer& drawer, 
+      inline Molecular_draw(Drawer& drawer, 
     		      const std::pair<const SBL::CSB::T_Triangulation_of_molecular_model<ParticleTraits, TAlphaComplexVertexBase, TAlphaComplexCellBase>*, typename SBL::CSB::T_Triangulation_of_molecular_model<ParticleTraits, TAlphaComplexVertexBase, TAlphaComplexCellBase>::Edge>& edge_dual)
       {	
 	typename SBL::CSB::T_Triangulation_of_molecular_model<ParticleTraits, TAlphaComplexVertexBase, TAlphaComplexCellBase>::Base::Cell_handle c = edge_dual.second.first;
-	VMD_draw<Drawer, std::pair<const typename SBL::CSB::T_Triangulation_of_molecular_model<ParticleTraits, TAlphaComplexVertexBase, TAlphaComplexCellBase>::Base*, typename SBL::CSB::T_Triangulation_of_molecular_model<ParticleTraits, TAlphaComplexVertexBase, TAlphaComplexCellBase>::Base::Edge> >(drawer, std::make_pair(edge_dual.first, CGAL::make_triple(c, edge_dual.second.second, edge_dual.second.third)));
+	Molecular_draw<Drawer, std::pair<const typename SBL::CSB::T_Triangulation_of_molecular_model<ParticleTraits, TAlphaComplexVertexBase, TAlphaComplexCellBase>::Base*, typename SBL::CSB::T_Triangulation_of_molecular_model<ParticleTraits, TAlphaComplexVertexBase, TAlphaComplexCellBase>::Base::Edge> >(drawer, std::make_pair(edge_dual.first, CGAL::make_triple(c, edge_dual.second.second, edge_dual.second.third)));
       }
       
       template <class InputIterator>
-      inline VMD_draw(Drawer& drawer,  const std::pair<InputIterator, InputIterator>& range)
+      inline Molecular_draw(Drawer& drawer,  const std::pair<InputIterator, InputIterator>& range)
       {	
     	for(InputIterator it = range.first; it != range.second; it++)
     	  drawer << *it;
@@ -174,18 +174,18 @@ namespace SBL
     };
 
     template <class Drawer, class Dt, class AlphaExactComparisonTag>  
-    class VMD_draw<Drawer, std::pair<const SBL::CSB::T_Alpha_complex_base_3<Dt, AlphaExactComparisonTag>*, typename SBL::CSB::T_Alpha_complex_base_3<Dt, AlphaExactComparisonTag>::Edge> >
+    class Molecular_draw<Drawer, std::pair<const SBL::CSB::T_Alpha_complex_base_3<Dt, AlphaExactComparisonTag>*, typename SBL::CSB::T_Alpha_complex_base_3<Dt, AlphaExactComparisonTag>::Edge> >
     {
     public:
-      inline VMD_draw(Drawer& drawer, 
+      inline Molecular_draw(Drawer& drawer, 
     		      const std::pair<const SBL::CSB::T_Alpha_complex_base_3<Dt, AlphaExactComparisonTag>*, typename SBL::CSB::T_Alpha_complex_base_3<Dt, AlphaExactComparisonTag>::Edge>& edge_dual)
       {	
 	typename Dt::Cell_handle c = edge_dual.second.first;
-	VMD_draw<Drawer, std::pair<const Dt*, typename Dt::Edge> >(drawer, std::make_pair(edge_dual.first, CGAL::make_triple(c, edge_dual.second.second, edge_dual.second.third)));
+	Molecular_draw<Drawer, std::pair<const Dt*, typename Dt::Edge> >(drawer, std::make_pair(edge_dual.first, CGAL::make_triple(c, edge_dual.second.second, edge_dual.second.third)));
       }
       
       template <class InputIterator>
-      inline VMD_draw(Drawer& drawer,  const std::pair<InputIterator, InputIterator>& range)
+      inline Molecular_draw(Drawer& drawer,  const std::pair<InputIterator, InputIterator>& range)
       {	
     	for(InputIterator it = range.first; it != range.second; it++)
     	  drawer << *it;
@@ -196,18 +196,18 @@ namespace SBL
 	      template <class Traits, class Vb, class ExactAlphaComparisonTag, class WeightedTag> class TAlphaComplexVertexBase, 
 	      template <class Traits, class Cb, class ExactAlphaComparisonTag, class WeightedTag> class TAlphaComplexCellBase,
 	      template <class Dt, class AlphaExactComparisonTag> class TAlphaComplexBase>  
-    class VMD_draw<Drawer, std::pair<const SBL::CSB::T_Alpha_complex_of_molecular_model<ParticleTraits, TAlphaComplexVertexBase, TAlphaComplexCellBase, TAlphaComplexBase>*, typename SBL::CSB::T_Alpha_complex_of_molecular_model<ParticleTraits, TAlphaComplexVertexBase, TAlphaComplexCellBase, TAlphaComplexBase>::Edge> >
+    class Molecular_draw<Drawer, std::pair<const SBL::CSB::T_Alpha_complex_of_molecular_model<ParticleTraits, TAlphaComplexVertexBase, TAlphaComplexCellBase, TAlphaComplexBase>*, typename SBL::CSB::T_Alpha_complex_of_molecular_model<ParticleTraits, TAlphaComplexVertexBase, TAlphaComplexCellBase, TAlphaComplexBase>::Edge> >
     {
     public:
-      inline VMD_draw(Drawer& drawer, 
+      inline Molecular_draw(Drawer& drawer, 
     		      const std::pair<const SBL::CSB::T_Alpha_complex_of_molecular_model<ParticleTraits, TAlphaComplexVertexBase, TAlphaComplexCellBase, TAlphaComplexBase>*, typename SBL::CSB::T_Alpha_complex_of_molecular_model<ParticleTraits, TAlphaComplexVertexBase, TAlphaComplexCellBase, TAlphaComplexBase>::Edge>& edge_dual)
       {	
 	typename SBL::CSB::T_Alpha_complex_of_molecular_model<ParticleTraits, TAlphaComplexVertexBase, TAlphaComplexCellBase, TAlphaComplexBase>::Base::Cell_handle c = edge_dual.second.first;
-	VMD_draw<Drawer, std::pair<const typename SBL::CSB::T_Alpha_complex_of_molecular_model<ParticleTraits, TAlphaComplexVertexBase, TAlphaComplexCellBase, TAlphaComplexBase>::Base*, typename SBL::CSB::T_Alpha_complex_of_molecular_model<ParticleTraits, TAlphaComplexVertexBase, TAlphaComplexCellBase, TAlphaComplexBase>::Base::Edge> >(drawer, std::make_pair(edge_dual.first, CGAL::make_triple(c, edge_dual.second.second, edge_dual.second.third)));
+	Molecular_draw<Drawer, std::pair<const typename SBL::CSB::T_Alpha_complex_of_molecular_model<ParticleTraits, TAlphaComplexVertexBase, TAlphaComplexCellBase, TAlphaComplexBase>::Base*, typename SBL::CSB::T_Alpha_complex_of_molecular_model<ParticleTraits, TAlphaComplexVertexBase, TAlphaComplexCellBase, TAlphaComplexBase>::Base::Edge> >(drawer, std::make_pair(edge_dual.first, CGAL::make_triple(c, edge_dual.second.second, edge_dual.second.third)));
       }
       
       template <class InputIterator>
-      inline VMD_draw(Drawer& drawer,  const std::pair<InputIterator, InputIterator>& range)
+      inline Molecular_draw(Drawer& drawer,  const std::pair<InputIterator, InputIterator>& range)
       {	
     	for(InputIterator it = range.first; it != range.second; it++)
     	  drawer << *it;
@@ -219,18 +219,18 @@ namespace SBL
     template <class Drawer, class ParticleTraits, 
 	      template <class Traits, class Vb, class ExactAlphaComparisonTag, class WeightedTag> class TAlphaComplexVertexBase, 
 	      template <class Traits, class Cb, class ExactAlphaComparisonTag, class WeightedTag> class TAlphaComplexCellBase>  
-    class VMD_draw<Drawer, std::pair<const SBL::CSB::T_Triangulation_of_molecular_model<ParticleTraits, TAlphaComplexVertexBase, TAlphaComplexCellBase>*, typename SBL::CSB::T_Triangulation_of_molecular_model<ParticleTraits, TAlphaComplexVertexBase, TAlphaComplexCellBase>::Facet> >
+    class Molecular_draw<Drawer, std::pair<const SBL::CSB::T_Triangulation_of_molecular_model<ParticleTraits, TAlphaComplexVertexBase, TAlphaComplexCellBase>*, typename SBL::CSB::T_Triangulation_of_molecular_model<ParticleTraits, TAlphaComplexVertexBase, TAlphaComplexCellBase>::Facet> >
     {
     public:
-      inline VMD_draw(Drawer& drawer, 
+      inline Molecular_draw(Drawer& drawer, 
     		      const std::pair<const SBL::CSB::T_Triangulation_of_molecular_model<ParticleTraits, TAlphaComplexVertexBase, TAlphaComplexCellBase>*, typename SBL::CSB::T_Triangulation_of_molecular_model<ParticleTraits, TAlphaComplexVertexBase, TAlphaComplexCellBase>::Facet>& facet_dual)
       {	
 	typename SBL::CSB::T_Triangulation_of_molecular_model<ParticleTraits, TAlphaComplexVertexBase, TAlphaComplexCellBase>::Base::Cell_handle c = facet_dual.second.first;
-	VMD_draw<Drawer, std::pair<const typename SBL::CSB::T_Triangulation_of_molecular_model<ParticleTraits, TAlphaComplexVertexBase, TAlphaComplexCellBase>::Base*, typename SBL::CSB::T_Triangulation_of_molecular_model<ParticleTraits, TAlphaComplexVertexBase, TAlphaComplexCellBase>::Base::Facet> >(drawer, std::make_pair(facet_dual.first, std::make_pair(c, facet_dual.second.second)));
+	Molecular_draw<Drawer, std::pair<const typename SBL::CSB::T_Triangulation_of_molecular_model<ParticleTraits, TAlphaComplexVertexBase, TAlphaComplexCellBase>::Base*, typename SBL::CSB::T_Triangulation_of_molecular_model<ParticleTraits, TAlphaComplexVertexBase, TAlphaComplexCellBase>::Base::Facet> >(drawer, std::make_pair(facet_dual.first, std::make_pair(c, facet_dual.second.second)));
       }
       
       template <class InputIterator>
-      inline VMD_draw(Drawer& drawer,  const std::pair<InputIterator, InputIterator>& range)
+      inline Molecular_draw(Drawer& drawer,  const std::pair<InputIterator, InputIterator>& range)
       {	
     	for(InputIterator it = range.first; it != range.second; it++)
     	  drawer << *it;
@@ -238,18 +238,18 @@ namespace SBL
     };
 
     template <class Drawer, class Dt, class AlphaExactComparisonTag>  
-    class VMD_draw<Drawer, std::pair<const SBL::CSB::T_Alpha_complex_base_3<Dt, AlphaExactComparisonTag>*, typename SBL::CSB::T_Alpha_complex_base_3<Dt, AlphaExactComparisonTag>::Facet> >
+    class Molecular_draw<Drawer, std::pair<const SBL::CSB::T_Alpha_complex_base_3<Dt, AlphaExactComparisonTag>*, typename SBL::CSB::T_Alpha_complex_base_3<Dt, AlphaExactComparisonTag>::Facet> >
     {
     public:
-      inline VMD_draw(Drawer& drawer, 
+      inline Molecular_draw(Drawer& drawer, 
     		      const std::pair<const SBL::CSB::T_Alpha_complex_base_3<Dt, AlphaExactComparisonTag>*, typename SBL::CSB::T_Alpha_complex_base_3<Dt, AlphaExactComparisonTag>::Facet>& facet_dual)
       {	
 	typename Dt::Cell_handle c = facet_dual.second.first;
-	VMD_draw<Drawer, std::pair<const Dt*, typename Dt::Facet> >(drawer, std::make_pair(facet_dual.first, std::make_pair(c, facet_dual.second.second)));
+	Molecular_draw<Drawer, std::pair<const Dt*, typename Dt::Facet> >(drawer, std::make_pair(facet_dual.first, std::make_pair(c, facet_dual.second.second)));
       }
       
       template <class InputIterator>
-      inline VMD_draw(Drawer& drawer,  const std::pair<InputIterator, InputIterator>& range)
+      inline Molecular_draw(Drawer& drawer,  const std::pair<InputIterator, InputIterator>& range)
       {	
     	for(InputIterator it = range.first; it != range.second; it++)
     	  drawer << *it;
@@ -260,18 +260,18 @@ namespace SBL
 	      template <class Traits, class Vb, class ExactAlphaComparisonTag, class WeightedTag> class TAlphaComplexVertexBase, 
 	      template <class Traits, class Cb, class ExactAlphaComparisonTag, class WeightedTag> class TAlphaComplexCellBase,
 	      template <class Dt, class AlphaExactComparisonTag> class TAlphaComplexBase>  
-    class VMD_draw<Drawer, std::pair<const SBL::CSB::T_Alpha_complex_of_molecular_model<ParticleTraits, TAlphaComplexVertexBase, TAlphaComplexCellBase, TAlphaComplexBase>*, typename SBL::CSB::T_Alpha_complex_of_molecular_model<ParticleTraits, TAlphaComplexVertexBase, TAlphaComplexCellBase, TAlphaComplexBase>::Facet> >
+    class Molecular_draw<Drawer, std::pair<const SBL::CSB::T_Alpha_complex_of_molecular_model<ParticleTraits, TAlphaComplexVertexBase, TAlphaComplexCellBase, TAlphaComplexBase>*, typename SBL::CSB::T_Alpha_complex_of_molecular_model<ParticleTraits, TAlphaComplexVertexBase, TAlphaComplexCellBase, TAlphaComplexBase>::Facet> >
     {
     public:
-      inline VMD_draw(Drawer& drawer, 
+      inline Molecular_draw(Drawer& drawer, 
     		      const std::pair<const SBL::CSB::T_Alpha_complex_of_molecular_model<ParticleTraits, TAlphaComplexVertexBase, TAlphaComplexCellBase, TAlphaComplexBase>*, typename SBL::CSB::T_Alpha_complex_of_molecular_model<ParticleTraits, TAlphaComplexVertexBase, TAlphaComplexCellBase, TAlphaComplexBase>::Facet>& facet_dual)
       {	
 	typename SBL::CSB::T_Alpha_complex_of_molecular_model<ParticleTraits, TAlphaComplexVertexBase, TAlphaComplexCellBase, TAlphaComplexBase>::Base::Cell_handle c = facet_dual.second.first;
-	VMD_draw<Drawer, std::pair<const typename SBL::CSB::T_Alpha_complex_of_molecular_model<ParticleTraits, TAlphaComplexVertexBase, TAlphaComplexCellBase, TAlphaComplexBase>::Base*, typename SBL::CSB::T_Alpha_complex_of_molecular_model<ParticleTraits, TAlphaComplexVertexBase, TAlphaComplexCellBase, TAlphaComplexBase>::Base::Facet> >(drawer, std::make_pair(facet_dual.first, std::make_pair(c, facet_dual.second.second)));
+	Molecular_draw<Drawer, std::pair<const typename SBL::CSB::T_Alpha_complex_of_molecular_model<ParticleTraits, TAlphaComplexVertexBase, TAlphaComplexCellBase, TAlphaComplexBase>::Base*, typename SBL::CSB::T_Alpha_complex_of_molecular_model<ParticleTraits, TAlphaComplexVertexBase, TAlphaComplexCellBase, TAlphaComplexBase>::Base::Facet> >(drawer, std::make_pair(facet_dual.first, std::make_pair(c, facet_dual.second.second)));
       }
       
       template <class InputIterator>
-      inline VMD_draw(Drawer& drawer,  const std::pair<InputIterator, InputIterator>& range)
+      inline Molecular_draw(Drawer& drawer,  const std::pair<InputIterator, InputIterator>& range)
       {	
     	for(InputIterator it = range.first; it != range.second; it++)
     	  drawer << *it;
