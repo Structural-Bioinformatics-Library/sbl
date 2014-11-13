@@ -27,6 +27,14 @@ namespace boost
 typedef SBL::CSB::T_Least_RMSD_cartesian<K::Point_d>                  Distance;
 typedef T_Morse_theory_based_watershed_transform_traits<K, Distance>  Traits;
 
+namespace std
+{
+  ostream& operator<<(ostream& out, const Traits::Elevated_point& p)
+  {
+    out << p.first << std::endl;
+  }
+}
+
 #include "Morse_theory_based_watershed_transform_manager.hpp"
 
 int main(int argc, char *argv[])
