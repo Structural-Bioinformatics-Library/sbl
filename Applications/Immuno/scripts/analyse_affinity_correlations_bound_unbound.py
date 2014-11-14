@@ -180,8 +180,11 @@ if len(sys.argv) < 2:
 
 # binding affinity benchmark file
 bab_fname = sys.argv[1]
-out_fname_pack = "data_pack.txt"
-out_fname_vol = "data_vol.txt"
+#out_fname_pack = "data_pack.txt"
+#out_fname_vol = "data_vol.txt"
+out_fname_pack = "test_pack.txt"
+out_fname_vol = "test_vol.txt"
+
 out_fh_pack = open(out_fname_pack, "w")
 out_fh_vol = open(out_fname_vol, "w")
 
@@ -365,6 +368,12 @@ for res_dir in sorted(os.listdir(".")):
     chains = res_dir[5:]
     pdb_id_and_chains = res_dir
     partners = [set(list(x)) for x in chains.split("_")]
+
+    # DEBUG
+    if (pdb_id not in ("1BJ1", "1IQD", "1KXQ", "1NCA", "1NSN", "2AQ3", "2JEL")):
+        continue
+    print("")
+    print(pdb_id)
 
     # basic descriptors container
     packing_all_unbound = {}
@@ -651,21 +660,26 @@ for res_dir in sorted(os.listdir(".")):
         olprwipl += shelling_interface_bound[b_ser_num] * -log_packing_ratio
 
         # inverse-volume-difference-weighted SO
-        ivdwipl += shelling_interface_bound[b_ser_num] / volume_diff
+        ivdwipl += shelling_interface_bound[b_ser_num] / volume_diff #(1 + volume_diff)?
+
+        # DEBUG
+        print(ivdwipl, shelling_interface_bound[b_ser_num], volume_diff,  
+              volume_interface_bound[b_ser_num], volume_all_unbound[unbound_pdb_id][u_ser_num])
+ 
         # inverse-log-volume-difference-weighted SO
-        ilvdwipl += shelling_interface_bound[b_ser_num] / log_volume_diff
+        ilvdwipl += shelling_interface_bound[b_ser_num] / log_volume_diff #(1 + log_volume_diff)?
         # inverse-volume-ratio-weighted SO
         ivrwipl += shelling_interface_bound[b_ser_num] / volume_ratio
         # inverse-log-volume-ratio-weighted SO
         ilvrwipl += shelling_interface_bound[b_ser_num] / log_volume_ratio
         # opposite-volume-difference-weighted SO
-        ovdwipl += shelling_interface_bound[b_ser_num] * -volume_diff
+        ovdwipl += shelling_interface_bound[b_ser_num] * -volume_diff #(1 - volume_diff)?
         # opposite-log-volume-difference-weighted SO
-        olvdwipl += shelling_interface_bound[b_ser_num] * -log_volume_diff
+        olvdwipl += shelling_interface_bound[b_ser_num] * -log_volume_diff #(1 - log_volume_diff)?
         # opposite-volume-ratio-weighted SO
-        ovrwipl += shelling_interface_bound[b_ser_num] * -volume_ratio
+        ovrwipl += shelling_interface_bound[b_ser_num] * -volume_ratio #(1 - volume_ratio)?
         # opposite-log-volume-ratio-weighted SO
-        olvrwipl += shelling_interface_bound[b_ser_num] * -log_volume_ratio
+        olvrwipl += shelling_interface_bound[b_ser_num] * -log_volume_ratio #(1 - log_volume_ratio)?
 
         sum_difference_packing_bu +=     packing_diff
         sum_difference_log_packing_bu += log_packing_diff
@@ -673,7 +687,7 @@ for res_dir in sorted(os.listdir(".")):
         prod_ratio_log_packing_bu *=     log_packing_ratio
         sum_difference_volume_bu +=      volume_diff
         sum_difference_log_volume_bu +=  log_volume_diff
-        prod_ratio_volume_bu *=          volume_ratio
+        prod_ratio_volume_bu *=          volume_ratio        
         prod_ratio_log_volume_bu *=      log_volume_ratio
 
         if (shelling_interface_bound[b_ser_num] == 1):
