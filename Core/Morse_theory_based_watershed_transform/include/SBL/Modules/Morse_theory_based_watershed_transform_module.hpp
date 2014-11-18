@@ -822,8 +822,8 @@ namespace SBL
 	  out_plot << "if(GPVAL_DATA_X_MIN > GPVAL_DATA_Y_MIN) minr = GPVAL_DATA_Y_MIN" << std::endl;
 	  out_plot << "maxr = GPVAL_DATA_X_MAX" << std::endl;
 	  out_plot << "if(GPVAL_DATA_X_MAX < GPVAL_DATA_Y_MAX) maxr = GPVAL_DATA_Y_MAX" << std::endl;
-	  out_plot << "set xrange [minr - 10 : maxr + 10]" << std::endl;
-	  out_plot << "set yrange [minr - 10 : maxr + 10]" << std::endl;
+	  out_plot << "set xrange [minr - (maxr - minr)/100. : maxr + (maxr - minr)/100.]" << std::endl;
+	  out_plot << "set yrange [minr - (maxr - minr)/100. : maxr + (maxr - minr)/100.]" << std::endl;
 	  out_plot << "replot x with lines notitle" << std::endl;
 	  out_plot.close();
 	  std::string cmd = "gnuplot -persist '" + out_filename_plot + "'; xpdf " + prefix + "_persistence_diagram.pdf&";
