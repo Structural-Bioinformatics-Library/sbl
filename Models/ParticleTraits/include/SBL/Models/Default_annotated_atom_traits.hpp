@@ -307,7 +307,7 @@ namespace SBL
         for(typename std::map<std::pair<std::string, std::string>, double>::const_iterator 
 	      it = name_to_radius.begin(); it != name_to_radius.end(); it++)
 	  {
-	    drawer << "cmd.select('sele', \"element " << it->first.first << " and name " << it->first.second << ")\n";
+	    drawer << "cmd.select('sele', \"element " << it->first.first << " and name " << it->first.second << " \")\n";
 	    drawer << "cmd.set('sphere_scale', " << CGAL::to_double(it->second + drawer.get_added_radius()) << ",'sele')\n";
 	  }
 
@@ -370,7 +370,7 @@ namespace SBL
         for(typename std::map<std::pair<std::string, std::string>, double>::const_iterator 
 	      it = name_to_radius.begin(); it != name_to_radius.end(); it++)
 	  {
-	    drawer << "cmd.select('sele', \"element " << it->first.first << " and name " << it->first.second << ")\n";
+	    drawer << "cmd.select('sele', \"element " << it->first.first << " and name " << it->first.second << " \")\n";
 	    drawer << "cmd.set('sphere_scale', " << CGAL::to_double(it->second + drawer.get_added_radius()) << ",'sele')\n";
 	  }
 

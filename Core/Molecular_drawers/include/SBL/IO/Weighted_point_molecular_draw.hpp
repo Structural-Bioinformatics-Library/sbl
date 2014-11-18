@@ -134,6 +134,13 @@ namespace SBL
       {
 	Molecular_draw<T_VMD_drawer<Dummy>, std::pair<Point, Point> >(drawer, std::make_pair(p.first.point(), p.second.point()));
       }
+
+      template <class InputIterator>
+      inline Molecular_draw(T_VMD_drawer<Dummy>& drawer, const std::pair<InputIterator, InputIterator>& range)
+      {
+	for(InputIterator it = range.first; it != range.second; it++)
+	  Molecular_draw(drawer, *it);
+      }
     };
 
     //! Draws in PyMOL format a 3D segment represented by the two input 3D weighted points.
@@ -146,6 +153,13 @@ namespace SBL
       inline Molecular_draw(T_PyMOL_drawer<Dummy>& drawer, const std::pair<CGAL::Weighted_point<Point, Weight>, CGAL::Weighted_point<Point, Weight> >& p)
       {
 	Molecular_draw<T_PyMOL_drawer<Dummy>, std::pair<Point, Point> >(drawer, std::make_pair(p.first.point(), p.second.point()));
+      }
+
+      template <class InputIterator>
+      inline Molecular_draw(T_PyMOL_drawer<Dummy>& drawer, const std::pair<InputIterator, InputIterator>& range)
+      {
+	for(InputIterator it = range.first; it != range.second; it++)
+	  Molecular_draw(drawer, *it);
       }
     };
 
