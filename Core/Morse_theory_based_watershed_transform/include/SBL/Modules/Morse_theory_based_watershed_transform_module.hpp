@@ -876,6 +876,13 @@ namespace SBL
       this->show_persistence_diagram(prefix, !this->m_no_popup);
       this->show_disconnectivity_forest(prefix, !this->m_no_popup);
 
+      std::string filename_df = prefix + "_disconnectivity_forest.xml";
+      std::ofstream out_df(filename_df.c_str());
+      boost::archive::xml_oarchive* xml_df = new boost::archive::xml_oarchive(out_df);
+      *xml_df << boost::serialization::make_nvp("forest", this->m_active_forest);
+      delete xml_df;
+      out_df.close();
+
       typename Disconnectivity_forest_traits::Graph* forest;
       if(MaximumTag)
 	forest = &this->m_watershed_transform_maxima.get_disconnectivity_forest();
