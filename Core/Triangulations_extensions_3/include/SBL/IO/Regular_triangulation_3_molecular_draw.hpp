@@ -185,7 +185,7 @@ namespace SBL
       inline Molecular_draw(Drawer& drawer, const std::pair<InputIterator, InputIterator>& range)
       {	
 	for(InputIterator it = range.first; it != range.second; it++)
-	  drawer << *it;
+	  Molecular_draw(drawer, *it);
       }
     };
 
@@ -225,17 +225,16 @@ namespace SBL
 	    z2 = CGAL::to_double(D.segment.target().z());
 	      
 	  }
-	drawer << "graphics top cylinder {" 
-	       << x1 << " " << y1 << " " << z1 << "} {" 
-	       << x2 << " " << y2 << " " << z2 
-	       << "} radius " << drawer.get_edge_radius() << "\n";
+
+	Molecular_draw<Drawer, std::pair<typename Gt::Bare_point, typename Gt::Bare_point> >(drawer, 
+											     std::make_pair(typename Gt::Bare_point(x1, y1, z1), typename Gt::Bare_point(x2, y2, z2)));
       }
       
       template <class InputIterator>
       inline Molecular_draw(Drawer& drawer, const std::pair<InputIterator, InputIterator>& range)
       {	
 	for(InputIterator it = range.first; it != range.second; it++)
-	  drawer << *it;
+	  Molecular_draw(drawer, *it);
       }
     };
 
