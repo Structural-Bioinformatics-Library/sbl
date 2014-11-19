@@ -229,6 +229,9 @@ namespace SBL
       
       //! Creates a new molecule in VMD.
       inline void make_new_molecule(const std::string& mol_name);
+      
+      //! Finalizes the molecule: here it does nothing.
+      inline void finalize_molecule(void);
 
       //! @}
       //! \name Output Stream Operators
@@ -656,6 +659,12 @@ namespace SBL
       this->m_out << "mol modselect 0 top  none" << std::endl;
       this->m_out << "graphics top color " << this->m_color_id << std::endl;
 
+    }
+      
+    template <class Dummy> 
+    void T_VMD_drawer<Dummy>::
+    finalize_molecule(void)
+    {
     }
 
 

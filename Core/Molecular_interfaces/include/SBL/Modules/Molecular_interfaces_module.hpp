@@ -68,10 +68,6 @@
 #include <SBL/IO/PyMOL_drawer.hpp>
 #endif
 
-#ifndef _SBL_IO_MOLECULAR_INTERFACES_MOLECULAR_DRAW_HPP_
-#include <SBL/IO/Molecular_interfaces_molecular_draw.hpp>
-#endif
-
 #ifndef _SBL_IO_ALPHA_COMPLEX_OF_MOLECULAR_MODEL_MOLECULAR_DRAW_HPP_
 #include <SBL/IO/Alpha_complex_of_molecular_model_molecular_draw.hpp>
 #endif
@@ -1574,6 +1570,7 @@ namespace SBL
       
       drawer.set_graphics_color("gray");
       drawer << std::make_pair(frontier.begin(), frontier.end());
+      drawer.finalize_molecule();
 
     }
       
@@ -1592,6 +1589,7 @@ namespace SBL
 			       std::make_pair(particles_1.begin(), particles_1.end()));
       drawer.set_representation("vdw");
       drawer.set_color("blue");
+      drawer.finalize_molecule();
 
     }
       
@@ -1610,6 +1608,7 @@ namespace SBL
 			       std::make_pair(particles_2.begin(), particles_2.end()));
       drawer.set_representation("vdw");
       drawer.set_color("red");
+      drawer.finalize_molecule();
 
     }
       
@@ -1628,6 +1627,7 @@ namespace SBL
 			       std::make_pair(particles_M.begin(), particles_M.end()));
       drawer.set_representation("vdw");
       drawer.set_color("gray");
+      drawer.finalize_molecule();
 
     }
       
@@ -1704,7 +1704,8 @@ namespace SBL
 					    typename Alpha_complex::Facet(c, 6 - (i + j + k))));
 	}
       drawer.set_graphics_color("gray");
-      drawer << std::make_pair(frontier.begin(), frontier.end());  
+      drawer << std::make_pair(frontier.begin(), frontier.end()); 
+      drawer.finalize_molecule(); 
     }
 
   }//end namespace Modules

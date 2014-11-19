@@ -121,6 +121,8 @@ namespace SBL
       //! Multiplicative factor for representing infinite object (e.g a line).
       double          m_infinite_factor;
 
+      std::string     m_molecule_name;
+
       //! @}
       //! \name Constructors / Destructors
       //! @{
@@ -223,6 +225,9 @@ namespace SBL
       
       //! Sets the molecule with the input name as the current molecule in PyMOL.
       inline void set_top_molecule(const std::string& mol_name);
+      
+      //! Finalizes the molecule: here, it prints the molecule.
+      inline void finalize_molecule(void);
 
       //! @}
       //! \name Output Stream Operators
@@ -235,9 +240,8 @@ namespace SBL
       friend inline Self& operator<<(Self& drawer, std::pair<const char*, DrawableObject> object)
       {
 	drawer << "cgolist = []\n";
+	drawer.m_molecule_name = object.first;
 	SBL::IO::Molecular_draw<Self, DrawableObject>(drawer, object.second);
-	drawer << "if len(cgolist) > 0:\n";
-	drawer << "   cmd.load_cgo(cgolist, '" << object.first << "',   1)\n";
 	return drawer;
       }
       
@@ -262,9 +266,8 @@ namespace SBL
       friend inline Self& operator<<(Self& drawer, std::pair<const char*, std::pair<InputIterator, InputIterator> > object)
       {
 	drawer << "cgolist = []\n";
+	drawer.m_molecule_name = object.first;
 	SBL::IO::Molecular_draw<Self, typename InputIterator::value_type>(drawer, object.second);
-	drawer << "if len(cgolist) > 0:\n";
-	drawer << "   cmd.load_cgo(cgolist, '" << object.first << "',   1)\n";
 	return drawer;
       }
 
@@ -598,25 +601,27 @@ namespace SBL
     void T_PyMOL_drawer<Dummy>::
     set_graphics_color(const std::string& color)
     {
+      this->m_default_color = this->get_color_rgb(color);
     }
       
     template <class Dummy> 
     void T_PyMOL_drawer<Dummy>::
     set_graphics_transparent(bool is_transparent)
     {
-      if(is_transparent)
-	this->m_out << "graphics top material Transparent" << std::endl;
-      else
-	this->m_out << "graphics top material Opaque" << std::endl;
     }
       
     template <class Dummy> 
     void T_PyMOL_drawer<Dummy>::
     set_top_molecule(const std::string& mol_name)
     {
-      this->m_out << "for {set id 0} {$id < [molinfo num]} {incr id} "
-		  << "{ if {[string compare [molinfo [molinfo index $id] get name] \"\\{" << mol_name << "\\}\"] == 0} "
-		  << "{mol top [molinfo index $id]} }" << std::endl;
+    }
+      
+    template <class Dummy> 
+    void T_PyMOL_drawer<Dummy>::
+    finalize_molecule(void)
+    {
+      this->m_out << "if len(cgolist) > 0:\n";
+      this->m_out << "   cmd.load_cgo(cgolist, '" << this->m_molecule_name << "',   1)\n";
     }
 
 
