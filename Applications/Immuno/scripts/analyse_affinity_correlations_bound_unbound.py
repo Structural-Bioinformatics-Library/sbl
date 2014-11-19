@@ -180,10 +180,8 @@ if len(sys.argv) < 2:
 
 # binding affinity benchmark file
 bab_fname = sys.argv[1]
-#out_fname_pack = "data_pack.txt"
-#out_fname_vol = "data_vol.txt"
-out_fname_pack = "test_pack.txt"
-out_fname_vol = "test_vol.txt"
+out_fname_pack = "data_pack.txt"
+out_fname_vol = "data_vol.txt"
 
 out_fh_pack = open(out_fname_pack, "w")
 out_fh_vol = open(out_fname_vol, "w")
@@ -253,6 +251,7 @@ header_pack =  "pdb_id " + \
           "irmsd " + \
           "ipl " + \
           "ipwipl " + \
+          "opwipl " + \
           "s_pack " + \
           "ipdwipl " + \
           "ilpdwipl " + \
@@ -307,6 +306,7 @@ header_vol =  "pdb_id " + \
           "irmsd " + \
           "ipl " + \
           "ivwipl " + \
+          "ovwipl " + \
           "s_vol " + \
           "ivdwipl " + \
           "ilvdwipl " + \
@@ -370,9 +370,6 @@ for res_dir in sorted(os.listdir(".")):
     partners = [set(list(x)) for x in chains.split("_")]
 
     # DEBUG
-    if (pdb_id not in ("1BJ1", "1IQD", "1KXQ", "1NCA", "1NSN", "2AQ3", "2JEL")):
-        continue
-    print("")
     print(pdb_id)
 
     # basic descriptors container
@@ -661,11 +658,6 @@ for res_dir in sorted(os.listdir(".")):
 
         # inverse-volume-difference-weighted SO
         ivdwipl += shelling_interface_bound[b_ser_num] / volume_diff #(1 + volume_diff)?
-
-        # DEBUG
-        print(ivdwipl, shelling_interface_bound[b_ser_num], volume_diff,  
-              volume_interface_bound[b_ser_num], volume_all_unbound[unbound_pdb_id][u_ser_num])
- 
         # inverse-log-volume-difference-weighted SO
         ilvdwipl += shelling_interface_bound[b_ser_num] / log_volume_diff #(1 + log_volume_diff)?
         # inverse-volume-ratio-weighted SO
@@ -747,7 +739,7 @@ for res_dir in sorted(os.listdir(".")):
     # DEBUG
     # print(ratio_interface_matched, ratio_matched)
 
-    out_fh_pack.write((" ".join(["%s"] * 52) + "\n") % 
+    out_fh_pack.write((" ".join(["%s"] * 53) + "\n") % 
           (pdb_id,
            chains,
            kd, 
@@ -757,6 +749,7 @@ for res_dir in sorted(os.listdir(".")):
            irmsd,
            ipl, 
            ipwipl,
+           opwipl,
            sum_packing, 
            ipdwipl, 
            ilpdwipl, 
@@ -802,7 +795,7 @@ for res_dir in sorted(os.listdir(".")):
            nis_atomic_bsa_polar_ratio
            ))
 
-    out_fh_vol.write((" ".join(["%s"] * 52) + "\n") % 
+    out_fh_vol.write((" ".join(["%s"] * 53) + "\n") % 
           (pdb_id,
            chains,
            kd, 
@@ -812,6 +805,7 @@ for res_dir in sorted(os.listdir(".")):
            irmsd,
            ipl, 
            ivwipl,
+           ovwipl,
            sum_volume, 
            ivdwipl, 
            ilvdwipl, 
