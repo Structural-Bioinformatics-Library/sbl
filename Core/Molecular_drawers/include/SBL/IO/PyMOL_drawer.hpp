@@ -207,10 +207,10 @@ namespace SBL
       inline void delete_first_representation(void);
       
       //! Sets the mode of the current representation of the current molecule in PyMOL.
-      inline void set_default_representation(const std::string& rep);
+      inline void set_representation(const std::string& rep);
       
       //! Sets the color of the current representation of the current molecule in PyMOL.
-      inline void set_default_color(const std::string& color);
+      inline void set_color(const std::string& color);
       
       //! Gets the color of the current representation of the current molecule in PyMOL.
       inline const boost::tuple<double, double, double>& get_default_color(void)const;
@@ -575,14 +575,14 @@ namespace SBL
       
     template <class Dummy>
     void T_PyMOL_drawer<Dummy>:: 
-    set_default_representation(const std::string& rep)
+    set_representation(const std::string& rep)
     {
       // this->m_out << "mol representation " << rep << std::endl;
     }
       
     template <class Dummy> 
     void T_PyMOL_drawer<Dummy>::
-    set_default_color(const std::string& color)
+    set_color(const std::string& color)
     {
       this->m_default_color = this->get_color_rgb(color);
     }

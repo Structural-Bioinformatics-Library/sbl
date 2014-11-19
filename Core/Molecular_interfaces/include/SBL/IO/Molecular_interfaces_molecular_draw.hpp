@@ -70,9 +70,9 @@ namespace SBL
 	if(it == interface.particles_end(interface.get_first_partner()))
 	  return;
 
-	drawer.set_default_representation("vdw");
-	drawer.set_default_color("blue");
-	drawer.set_graphics_color("blue");
+	// drawer.set_default_representation("vdw");
+	// drawer.set_default_color("blue");
+	// drawer.set_graphics_color("blue");
 	drawer.delete_first_representation();
 	drawer.add_new_representation();
 
@@ -85,8 +85,8 @@ namespace SBL
 	if(it == interface.particles_end(interface.get_second_partner()))
 	  return;
 	
-	drawer.set_default_color("red");
-	drawer.set_graphics_color("red");
+	// drawer.set_default_color("red");
+	// drawer.set_graphics_color("red");
 	drawer.add_new_representation();
 	std::list<typename MolecularInterfaceDataStructure::Molecular_structure_traits::Particle_traits::Particle_base> particles_B;
 	for(; it != interface.particles_end(interface.get_second_partner()); it++)
@@ -109,9 +109,9 @@ namespace SBL
 	if(it == interface.particles_end(interface.get_first_partner()))
 	  return;
 	
-	drawer.set_default_representation("vdw");
-	drawer.set_default_color("blue");
-	drawer.set_graphics_color("blue");
+	// drawer.set_default_representation("vdw");
+	// drawer.set_default_color("blue");
+	// drawer.set_graphics_color("blue");
 	drawer.delete_first_representation();
 	drawer.add_new_representation();
 	std::list<typename MolecularInterfaceDataStructure::Molecular_structure_traits::Particle_traits::Particle_base> particles_A;
@@ -123,8 +123,8 @@ namespace SBL
 	if(it == interface.particles_end(interface.get_second_partner()))
 	  return;
 	
-	drawer.set_default_color("red");
-	drawer.set_graphics_color("red");
+	// drawer.set_default_color("red");
+	// drawer.set_graphics_color("red");
 	drawer.add_new_representation();
 	std::list<typename MolecularInterfaceDataStructure::Molecular_structure_traits::Particle_traits::Particle_base> particles_B;
 	for(; it != interface.particles_end(interface.get_second_partner()); it++)
@@ -135,8 +135,8 @@ namespace SBL
 	if(it == interface.particles_end(interface.get_mediator()))
 	  return;
 	
-	drawer.set_default_color("gray");
-	drawer.set_graphics_color("gray");
+	// drawer.set_default_color("gray");
+	// drawer.set_graphics_color("gray");
 	drawer.add_new_representation();
 	std::list<typename MolecularInterfaceDataStructure::Molecular_structure_traits::Particle_traits::Particle_base> particles_W;
 	for(; it != interface.particles_end(interface.get_mediator()); it++)
@@ -158,9 +158,10 @@ namespace SBL
 	if(it == interface.particles_end(interface.get_first_partner()))
 	  return;
 	
-	drawer.set_default_representation("vdw");
-	drawer.set_default_color("blue");
-	drawer.set_graphics_color("blue");
+	// drawer.set_default_representation("vdw");
+	// drawer.set_default_color("blue");
+	// drawer.set_graphics_color("blue")
+	  ;
 	drawer.delete_first_representation();
 	drawer.add_new_representation();
 	std::list<typename MolecularInterfaceDataStructure::Molecular_structure_traits::Particle_traits::Particle_base> particles_A;
@@ -172,8 +173,8 @@ namespace SBL
 	if(it == interface.particles_end(interface.get_second_partner()))
 	  return;
 	
-	drawer.set_default_color("red");
-	drawer.set_graphics_color("red");
+	// drawer.set_default_color("red");
+	// drawer.set_graphics_color("red");
 	drawer.add_new_representation();
 	std::list<typename MolecularInterfaceDataStructure::Molecular_structure_traits::Particle_traits::Particle_base> particles_B;
 	for(; it != interface.particles_end(interface.get_second_partner()); it++)
@@ -184,8 +185,8 @@ namespace SBL
 	if(it == interface.particles_end(interface.get_mediator()))
 	  return;
 	
-	drawer.set_default_color("gray");
-	drawer.set_graphics_color("gray");
+	// drawer.set_default_color("gray");
+	// drawer.set_graphics_color("gray");
 	drawer.add_new_representation();
 	std::list<typename MolecularInterfaceDataStructure::Molecular_structure_traits::Particle_traits::Particle_base> particles_W;
 	for(; it != interface.particles_end(interface.get_mediator()); it++)

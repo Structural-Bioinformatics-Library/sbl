@@ -213,12 +213,12 @@ namespace SBL
       inline void delete_first_representation(void);
       
       //! Sets the mode of the current representation of the current molecule in VMD.
-      inline void set_default_representation(const std::string& rep);
+      inline void set_representation(const std::string& rep);
       
       //! Sets the color of the current representation of the current molecule in VMD.
-      inline void set_default_color(const std::string& color);
+      inline void set_color(const std::string& color);
       
-      //! Sets the color of geometric object for the current molecule in VMD.
+      //! Sets the color of the current representation of the current molecule in VMD.
       inline void set_graphics_color(const std::string& color);
       
       //! Sets the type of material to use (opaque or transparent) for the current molecule in VMD.
@@ -593,23 +593,25 @@ namespace SBL
       
     template <class Dummy>
     void T_VMD_drawer<Dummy>:: 
-    set_default_representation(const std::string& rep)
+    set_representation(const std::string& rep)
     {
-      this->m_out << "mol representation " << rep << std::endl;
+      this->m_out << "mol modstyle 0 top " << rep << std::endl;
     }
       
     template <class Dummy> 
     void T_VMD_drawer<Dummy>::
-    set_default_color(const std::string& color)
+    set_color(const std::string& color)
     {
-      this->m_out << "mol color \"ColorID " << this->get_color_id(color) << "\"" << std::endl;
+      this->m_out << "graphics top color " << this->get_color_id(color) << std::endl;
+      this->m_out << "mol modcolor 0 top \"ColorID " << this->get_color_id(color) << "\"" << std::endl;
     }
       
-    template <class Dummy>
+    template <class Dummy> 
     void T_VMD_drawer<Dummy>::
     set_graphics_color(const std::string& color)
     {
       this->m_out << "graphics top color " << this->get_color_id(color) << std::endl;
+      this->m_color_id = this->get_color_id(color);
     }
       
     template <class Dummy> 
@@ -635,6 +637,7 @@ namespace SBL
     void T_VMD_drawer<Dummy>::
     make_new_molecule(const std::string& mol_name)
     {
+      this->s_mol_id++;
       if(this->m_is_cloning) 
 	{
 	  this->m_out << "lassign [molinfo top get filename] fname" << std::endl;
@@ -650,7 +653,8 @@ namespace SBL
       if(!this->m_is_visible) 
 	this->m_out << "mol off $mol" << this->s_mol_id << std::endl;
       this->m_out << "mol rename top {" << mol_name << "}" << std::endl;
-      this->s_mol_id++;
+      this->m_out << "mol modselect 0 top  none" << std::endl;
+      this->m_out << "graphics top color " << this->m_color_id << std::endl;
 
     }
 
