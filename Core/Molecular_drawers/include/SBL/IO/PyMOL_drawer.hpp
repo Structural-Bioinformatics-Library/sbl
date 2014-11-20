@@ -580,13 +580,15 @@ namespace SBL
     void T_PyMOL_drawer<Dummy>:: 
     set_representation(const std::string& rep)
     {
-      // this->m_out << "mol representation " << rep << std::endl;
+      if(rep.compare("vdw") == 0)
+	this->m_out << "cmd.show(\"spheres\", '" << this->m_molecule_name << "')\n";
     }
       
     template <class Dummy> 
     void T_PyMOL_drawer<Dummy>::
     set_color(const std::string& color)
     {
+      this->m_out << "cmd.color(\"" << color << "\", '" << this->m_molecule_name << "')\n";
       this->m_default_color = this->get_color_rgb(color);
     }
 

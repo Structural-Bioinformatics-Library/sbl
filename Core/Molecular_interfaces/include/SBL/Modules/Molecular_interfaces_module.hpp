@@ -1237,9 +1237,19 @@ namespace SBL
 			}
 		    }
 
-		  delete vmd_out;
+		  if(vmd_out != NULL)
+		    {
+		      assert(vmd_out->is_open());
+		      delete vmd_out;
+		    }
 		  if(vmd_drawer != NULL)
 		    delete vmd_drawer;
+
+		  if(pymol_out != NULL)
+		    {
+		      assert(pymol_out->is_open());
+		      delete pymol_out;
+		    }
 		  else if(pymol_drawer != NULL)
 		    delete pymol_drawer;
 		  delete xml;
@@ -1585,11 +1595,12 @@ namespace SBL
 	it = interface.particles_begin(interface.get_first_partner());
       for(; it != interface.particles_end(interface.get_first_partner()); it++)
 	particles_1.push_back(**it);
+      drawer.set_graphics_color("blue");
       drawer << std::make_pair((label + ": Partner " + Partner_labels_traits::to_string(interface.get_first_partner())).c_str(),
 			       std::make_pair(particles_1.begin(), particles_1.end()));
+      drawer.finalize_molecule();
       drawer.set_representation("vdw");
       drawer.set_color("blue");
-      drawer.finalize_molecule();
 
     }
       
@@ -1604,11 +1615,12 @@ namespace SBL
 	it = interface.particles_begin(interface.get_second_partner());
       for(; it != interface.particles_end(interface.get_second_partner()); it++)
 	particles_2.push_back(**it);
+      drawer.set_graphics_color("red");
       drawer << std::make_pair((label + ": Partner " + Partner_labels_traits::to_string(interface.get_second_partner())).c_str(), 
 			       std::make_pair(particles_2.begin(), particles_2.end()));
+      drawer.finalize_molecule();
       drawer.set_representation("vdw");
       drawer.set_color("red");
-      drawer.finalize_molecule();
 
     }
       
@@ -1623,11 +1635,12 @@ namespace SBL
 	it = interface.particles_begin(interface.get_mediator());
       for(; it != interface.particles_end(interface.get_mediator()); it++)
 	particles_M.push_back(**it);
+      drawer.set_graphics_color("gray");
       drawer << std::make_pair((label + ": Mediator " + Mediator_labels_traits::to_string(interface.get_mediator())).c_str(),
 			       std::make_pair(particles_M.begin(), particles_M.end()));
+      drawer.finalize_molecule();
       drawer.set_representation("vdw");
       drawer.set_color("gray");
-      drawer.finalize_molecule();
 
     }
       
