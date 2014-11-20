@@ -41,6 +41,16 @@
 #include <iostream>
 #endif
 
+#ifndef _STL_BOOST_DATE_TIME_POSIX_TIME_POSIX_TIME_HPP_
+#define _STL_BOOST_DATE_TIME_POSIX_TIME_POSIX_TIME_HPP_
+#include <boost/date_time/posix_time/posix_time.hpp>
+#endif
+
+#ifndef _STL_BOOST_RANDOM_HPP_
+#define _STL_BOOST_RANDOM_HPP_
+#include <boost/random.hpp>
+#endif
+
 namespace SBL
 {
 
@@ -315,16 +325,22 @@ namespace SBL
 	      typename std::multimap<FT, unsigned>::const_iterator it = sorted_weights.begin(); 
 	      typename std::multimap<FT, unsigned>::const_iterator last = sorted_weights.begin(); 
 	      it++;
-	      FT interval = it->first - last->first;
+	      FT interval = 0;
 	      for(; it != sorted_weights.end(); it++, last++)
-		if(it->first - last->first > 0 && it->first - last->first < interval)
-		  interval = it->first - last->first;
+		{
+		  if(interval == 0 || (it->first - last->first > 0 && it->first - last->first < interval))
+		    interval = it->first - last->first;
+		}
+	      boost::posix_time::time_duration
+		diff(boost::posix_time::microsec_clock::local_time().time_of_day());
+	      boost::mt19937 rng(diff.total_microseconds());
+	      boost::uniform_real<FT> distribution(-interval/2, interval/2);
+	      boost::variate_generator< boost::mt19937, boost::uniform_real<FT> > dice(rng, distribution);
 	      if(verbose)
-		out << "Perturbation of all weights with delta: " << interval << std::endl;
+		out << "Perturbation of all weights with delta in range (" << -interval/2 << ", " << interval/2 << ")" << std::endl;
 	      for(unsigned j = 0; j < this->m_weights.back().size(); j++)
 		{
-		  double v = (((double)rand() / (double)RAND_MAX) / 2 - 0.5) * interval;
-		  this->m_weights.back()[j] += v;
+		  this->m_weights.back()[j] += dice();
 		}
 	    }
 	  

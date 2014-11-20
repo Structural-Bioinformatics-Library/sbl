@@ -893,7 +893,7 @@ namespace SBL
 	  Vertex u = *it;
 	  vertices.push(u);
 	  Vertex u_G = boost::add_vertex(G);
-	  G[u_G] = Self::get_date(u, F);
+	  G[u_G] = CGAL::to_double(Self::get_date(u, F));
 	  *out = u;
 	  vertices_map.insert(std::make_pair(u, u_G));
 	}
@@ -920,7 +920,7 @@ namespace SBL
 	      {
 		vertices.push(*jt);
 		Vertex child = boost::add_vertex(G);
-		G[child] = Self::get_date(*jt, F);
+		G[child] = CGAL::to_double(Self::get_date(*jt, F));
 		*out = *jt;
 		vertices_map.insert(std::make_pair(*jt, child));
 		boost::add_edge(v_G, child, G).second;
@@ -985,7 +985,29 @@ namespace SBL
 	  Self::merge_basins(children.front(), w, G);
 	  u = Self::merge_basins(children.back(), w, G);
 	}
-	  
+
+      //Debug: check that we have n == (m + nb_cc) independent sets after
+      //merging, where n is the number of remaining leaves, m the
+      //number of remaining internal vertices, and nb_cc the number of
+      //trees. In addition, it checks that each internal vertex is
+      //alone.
+      unsigned n = 0;
+      unsigned m = 0;
+      for(typename Union_find::Leaders_iterator it = Self::get_union_find_for_persistence(G).leaders_begin();
+	  it != Self::get_union_find_for_persistence(G).leaders_end(); it++)
+	{
+	  if(boost::out_degree(Self::get_anchor_of((*it)->get_union_find_index(), G), G) == 0)
+	    n++;
+	  else
+	    {
+	      m++;
+	      assert(Self::get_union_find_for_persistence(G).get_size_of_independent_set(*it) == 1);
+	    }
+	}
+      assert(n == 
+	     m + Self::get_union_find_for_connected_components(G).get_number_of_independent_sets());
+
+
       return u;
     }
 
