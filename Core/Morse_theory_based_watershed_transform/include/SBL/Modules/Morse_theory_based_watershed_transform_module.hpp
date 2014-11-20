@@ -99,7 +99,7 @@ namespace SBL
 
       typedef typename Watershed_transform_minima::Disconnectivity_forest_traits Disconnectivity_forest_traits;
 
-      typedef boost::adjacency_list<boost::vecS, boost::vecS, boost::bidirectionalS, FT>     Active_graph;
+      typedef boost::adjacency_list<boost::vecS, boost::vecS, boost::bidirectionalS, double>Active_graph;
 
       typedef SBL::IO::T_Disconnectivity_forest_embedder<Active_graph>                      Embedder;
 
@@ -921,6 +921,7 @@ namespace SBL
 	  unsigned n = this->get_number_of_leaves();
 	  *xml << boost::serialization::make_nvp("persistence_threshold", this->m_persistence_threshold);
 	  *xml << boost::serialization::make_nvp("number_of_basins", n);
+	  unsigned nb_basins = 0;
 	  for(typename boost::graph_traits<Active_graph>::vertex_iterator it = boost::vertices(this->m_active_forest).first; it != boost::vertices(this->m_active_forest).second; it++)
 	    if(boost::out_degree(*it, this->m_active_forest) == 0)
 	      {
@@ -929,14 +930,15 @@ namespace SBL
 		  this->m_watershed_transform_maxima.get_basin_of(Disconnectivity_forest_traits::get_data(this->m_active_vertices_map[*it], *forest).front(), std::back_inserter(basin));
 		else
 		  this->m_watershed_transform_minima.get_basin_of(Disconnectivity_forest_traits::get_data(this->m_active_vertices_map[*it], *forest).front(), std::back_inserter(basin));
+		nb_basins += basin.size();
 		*xml << boost::serialization::make_nvp("basin", basin);
 	      }
-      
+	  std::cout << "Number of points in basins: " << nb_basins << std::endl;
 	  delete xml;
 	  out.close();
 	}
 
-      std::multimap<double, Vertex> persistences;
+      std::multimap<FT, Vertex> persistences;
       for(typename boost::graph_traits<Active_graph>::vertex_iterator it = boost::vertices(this->m_active_forest).first; it != boost::vertices(this->m_active_forest).second; it++)
 	if(boost::out_degree(*it, this->m_active_forest) == 0)
 	  {
@@ -950,7 +952,7 @@ namespace SBL
 
       std::string filename = prefix + "_persistences.txt";
       std::ofstream out(filename.c_str());
-      for(typename std::multimap<double, Vertex>::const_reverse_iterator it = persistences.rbegin(); it != persistences.rend(); it++)
+      for(typename std::multimap<FT, Vertex>::const_reverse_iterator it = persistences.rbegin(); it != persistences.rend(); it++)
 	out << (*it).second << " " << (*it).first << std::endl;
       out.close();
     }

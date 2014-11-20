@@ -667,6 +667,11 @@ namespace SBL
 	      }
 	    while(v != neighbor);
 
+	    //patch: if height of u and neighbor are equal, it is
+	    //possible that neighbor has not been already processed :
+	    //in this case, we do not consider it as a minimum
+	    if(!(*this->m_is_lower_vertex)(neighbor, u) && !this->m_vertices_map[neighbor].second)
+	      continue;
 	    *out = neighbor;
 	  }
       

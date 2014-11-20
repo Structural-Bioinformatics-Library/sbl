@@ -1,20 +1,29 @@
 //! \addExecutableToApplications{sbl-watershed-transform.exe, Computes the watershed transform of an ensemble of d-dimensional points with a given weight, Morse_theory_based_watershed_transform}
 
 #include <CGAL/Cartesian_d.h>
+#include <CGAL/Gmpq.h>
 #include <SBL/CSB/Least_RMSD_cartesian.hpp>
 
 #include "Morse_theory_based_watershed_transform_traits.hpp"
 
 typedef CGAL::Cartesian_d<double>                                     K;
+//typedef CGAL::Cartesian_d<CGAL::Gmpq>                                 K;
 
 namespace boost
 {
   namespace serialization
   {
     template <class Archive>
+    void serialize(Archive& ar, K::FT& q, boost::serialization::version_type flags)
+    {
+      double d = CGAL::to_double(q);
+      ar & boost::serialization::make_nvp("value", d);
+      q = d;
+    }
+    template <class Archive>
     void serialize(Archive& ar, typename K::Point_d& p, boost::serialization::version_type flags)
     {
-      std::list<K::FT> coords(p.cartesian_begin(), p.cartesian_end());
+      std::list<typename K::FT> coords(p.cartesian_begin(), p.cartesian_end());
       unsigned dim = p.dimension();
       ar & boost::serialization::make_nvp("dimension", dim);
       ar & boost::serialization::make_nvp("coordinates", coords);
