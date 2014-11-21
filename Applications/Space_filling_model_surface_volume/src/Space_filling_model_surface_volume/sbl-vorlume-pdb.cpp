@@ -8,7 +8,7 @@
 #include <SBL/Models/Name_annotator_for_atoms.hpp>
 
 #include <SBL/CSB/Alpha_complex_of_molecular_model.hpp>
-#include <SBL/IO/Alpha_complex_of_molecular_model_VMD_draw.hpp>
+#include <SBL/IO/Alpha_complex_of_molecular_model_molecular_draw.hpp>
 
 #include "Space_filling_model_surface_volume_traits.hpp"
 #include "Space_filling_model_surface_volume_workflow.hpp"

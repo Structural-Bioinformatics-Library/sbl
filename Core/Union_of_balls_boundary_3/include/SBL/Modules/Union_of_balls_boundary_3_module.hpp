@@ -56,12 +56,16 @@
 #include <SBL/GT/Union_of_balls_boundary_3_builder.hpp>
 #endif
 
-#ifndef _SBL_IO_UNION_OF_BALLS_BOUNDARY_3_VMD_DRAW_HPP_
-#include <SBL/IO/Union_of_balls_boundary_3_VMD_draw.hpp>
+#ifndef _SBL_IO_UNION_OF_BALLS_BOUNDARY_3_MOLECULAR_DRAW_HPP_
+#include <SBL/IO/Union_of_balls_boundary_3_molecular_draw.hpp>
 #endif
 
 #ifndef _SBL_IO_VMD_DRAWER_HPP_
 #include <SBL/IO/VMD_drawer.hpp>
+#endif
+
+#ifndef _SBL_IO_PYMOL_DRAWER_HPP_
+#include <SBL/IO/PyMOL_drawer.hpp>
 #endif
 
 namespace SBL
@@ -161,6 +165,8 @@ namespace SBL
       
       //! Output boundary of  the union of the input 3D balls.
       Union_of_balls_boundary_3*    m_boundary;
+
+      std::string                   m_molecular_drawer_name;
     
       //! \cond INTERNAL_PUBLIC_METHODS
 
@@ -264,16 +270,22 @@ namespace SBL
     template <class ModuleTraits, class ExactNT>
     T_Union_of_balls_boundary_3_module<ModuleTraits, ExactNT>::
     T_Union_of_balls_boundary_3_module(void)
-      : m_alpha_complex(NULL),
-	m_boundary(NULL)
+      : Base("Union of Balls Boundary"),
+	m_alpha_complex(NULL),
+	m_boundary(NULL),
+	m_molecular_drawer_name("vmd")
     {
+      this->get_options()->add_options()
+	("boundary-drawer",
+	 boost::program_options::value<std::string>(&this->m_molecular_drawer_name)->default_value("vmd"), "Drawer for the boundary (vmd or pymol)");
     }
 
     template <class ModuleTraits, class ExactNT>
     T_Union_of_balls_boundary_3_module<ModuleTraits, ExactNT>::
     T_Union_of_balls_boundary_3_module(const Self& other)
       : m_alpha_complex(NULL),
-	m_boundary(NULL)
+	m_boundary(NULL),
+	m_molecular_drawer_name(other.m_molecular_drawer_name)
     {
     }
   
@@ -383,6 +395,11 @@ namespace SBL
     T_Union_of_balls_boundary_3_module<ModuleTraits, ExactNT>::
     check_options(std::string& message)const
     {
+      if(this->m_molecular_drawer_name.compare("vmd") != 0 && this->m_molecular_drawer_name.compare("pymol") != 0)
+	{
+	  message = "Error: molecular drawer should be vmd or pymol !";
+	  return false;
+	}
       return Base::check_options(message);
     }
 
@@ -399,16 +416,36 @@ namespace SBL
     T_Union_of_balls_boundary_3_module<ModuleTraits, ExactNT>::
     report(const std::string& prefix)
     {
-      std::ofstream out((prefix + "_boundary.vmd").c_str());
-      SBL::IO::VMD_drawer drawer(out);
-      drawer.make_new_molecule("Boundary Halfedges");
-      drawer.set_graphics_color("red");
-      drawer.delete_first_representation();
-      drawer.add_new_representation();
-      for(typename Union_of_balls_boundary_3::Halfedge_iterator it = this->m_boundary->halfedges_begin(); 
-	  it != this->m_boundary->halfedges_end(); it++)
-	drawer << std::make_pair((const Union_of_balls_boundary_3*)this->m_boundary, 
-				 (typename Union_of_balls_boundary_3::Halfedge_handle)it);
+      if(this->m_molecular_drawer_name.compare("vmd") == 0)
+	{
+	  std::ofstream out((prefix + "_boundary.vmd").c_str());
+	  SBL::IO::VMD_drawer drawer(out);
+	  drawer.set_graphics_color("red");
+	  for(typename Union_of_balls_boundary_3::Halfedge_iterator it = this->m_boundary->halfedges_begin(); 
+	      it != this->m_boundary->halfedges_end(); it++)
+	    if(it == this->m_boundary->halfedges_begin())
+	      drawer << std::make_pair("Boundary_Halfedges", std::make_pair((const Union_of_balls_boundary_3*)this->m_boundary, 
+									    (typename Union_of_balls_boundary_3::Halfedge_handle)it));
+	    else
+	      drawer << std::make_pair((const Union_of_balls_boundary_3*)this->m_boundary, 
+				       (typename Union_of_balls_boundary_3::Halfedge_handle)it);
+	  drawer.finalize_molecule();
+	}
+      else
+	{
+	  std::ofstream out((prefix + "_boundary.py").c_str());
+	  SBL::IO::PyMOL_drawer drawer(out);
+	  drawer.set_graphics_color("red");
+	  for(typename Union_of_balls_boundary_3::Halfedge_iterator it = this->m_boundary->halfedges_begin(); 
+	      it != this->m_boundary->halfedges_end(); it++)
+	    if(it == this->m_boundary->halfedges_begin())
+	      drawer << std::make_pair("Boundary_Halfedges", std::make_pair((const Union_of_balls_boundary_3*)this->m_boundary, 
+									    (typename Union_of_balls_boundary_3::Halfedge_handle)it));
+	    else
+	      drawer << std::make_pair((const Union_of_balls_boundary_3*)this->m_boundary, 
+				       (typename Union_of_balls_boundary_3::Halfedge_handle)it);
+	  drawer.finalize_molecule();
+	}
     }
 
     template <class ModuleTraits, class ExactNT>

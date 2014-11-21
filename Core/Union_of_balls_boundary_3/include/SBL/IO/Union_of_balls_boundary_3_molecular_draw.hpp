@@ -22,11 +22,11 @@
 //                 Tom Dreyfus
 // Contact       : sbl-contact@inria.fr
 //                
-#ifndef _SBL_IO_UNION_OF_BALLS_BOUNDARY_3_VMD_DRAW_HPP_
-#define _SBL_IO_UNION_OF_BALLS_BOUNDARY_3_VMD_DRAW_HPP_
+#ifndef _SBL_IO_UNION_OF_BALLS_BOUNDARY_3_MOLECULAR_DRAW_HPP_
+#define _SBL_IO_UNION_OF_BALLS_BOUNDARY_3_MOLECULAR_DRAW_HPP_
 
-/** \file Union_of_balls_boundary_3_VMD_draw.hpp
-   \brief Enriched boundary of 3D balls  with VMD draw.
+/** \file Union_of_balls_boundary_3_molecular_draw.hpp
+   \brief Enriched boundary of 3D balls  with molecular draw.
    \author Frederic Cazals and Tom Dreyfus
    \details 
    <b>Namespace</b>: IO\n
@@ -65,8 +65,8 @@ namespace SBL
   {
 
     template <class Drawer, class WeightedAlphaComplex3, bool IS_CCW, class HalfedgeDSBase>
-    class VMD_draw<Drawer, std::pair<const SBL::GT::T_Union_of_balls_boundary_3_data_structure<WeightedAlphaComplex3, IS_CCW, HalfedgeDSBase>*,
-				     typename SBL::GT::T_Union_of_balls_boundary_3_data_structure<WeightedAlphaComplex3, IS_CCW, HalfedgeDSBase>::Halfedge_handle> >
+    class Molecular_draw<Drawer, std::pair<const SBL::GT::T_Union_of_balls_boundary_3_data_structure<WeightedAlphaComplex3, IS_CCW, HalfedgeDSBase>*,
+					   typename SBL::GT::T_Union_of_balls_boundary_3_data_structure<WeightedAlphaComplex3, IS_CCW, HalfedgeDSBase>::Halfedge_handle> >
     {
 
     private:
@@ -106,9 +106,9 @@ namespace SBL
 
     public:
 
-      inline VMD_draw(Drawer& drawer, 
-		      const std::pair<const SBL::GT::T_Union_of_balls_boundary_3_data_structure<WeightedAlphaComplex3, IS_CCW, HalfedgeDSBase>*,
-		      typename SBL::GT::T_Union_of_balls_boundary_3_data_structure<WeightedAlphaComplex3, IS_CCW, HalfedgeDSBase>::Halfedge_handle>& p)
+      inline Molecular_draw(Drawer& drawer, 
+			    const std::pair<const SBL::GT::T_Union_of_balls_boundary_3_data_structure<WeightedAlphaComplex3, IS_CCW, HalfedgeDSBase>*,
+			    typename SBL::GT::T_Union_of_balls_boundary_3_data_structure<WeightedAlphaComplex3, IS_CCW, HalfedgeDSBase>::Halfedge_handle>& p)
       {
 	if(p.second->is_degenerated())
 	  return;
@@ -167,7 +167,7 @@ namespace SBL
 	Point_3 target = R(source - Vector_3(c.x(), c.y(), c.z())) + Vector_3(c.x(), c.y(), c.z());
 	for(unsigned i = 0; i < drawer.get_circle_resolution(); i++)
 	  {
-	    VMD_draw<Drawer, std::pair<Point_3, Point_3> >(drawer, std::make_pair(source, target));
+	    Molecular_draw<Drawer, std::pair<Point_3, Point_3> >(drawer, std::make_pair(source, target));
 	    source = target; 
 	    target = R(source - Vector_3(c.x(), c.y(), c.z())) + Vector_3(c.x(), c.y(), c.z());
 	  }
@@ -175,7 +175,7 @@ namespace SBL
       }
 
       template <class InputIterator>
-      inline VMD_draw(Drawer& drawer, const std::pair<InputIterator, InputIterator>& range)
+      inline Molecular_draw(Drawer& drawer, const std::pair<InputIterator, InputIterator>& range)
       {
 	for(InputIterator it = range.first; it != range.second; it++)
 	  drawer << *it;

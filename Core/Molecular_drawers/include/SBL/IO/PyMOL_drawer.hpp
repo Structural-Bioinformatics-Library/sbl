@@ -48,6 +48,11 @@
 #include <SBL/IO/Molecular_draw.hpp>
 #endif
 
+#ifndef _BOOST_TUPLE_TUPLE_HPP_
+#define _BOOST_TUPLE_TUPLE_HPP_
+#include <boost/tuple/tuple.hpp>
+#endif
+
 namespace SBL
 {
 
