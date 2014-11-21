@@ -182,9 +182,11 @@ if len(sys.argv) < 2:
 bab_fname = sys.argv[1]
 out_fname_pack = "data_pack.txt"
 out_fname_vol = "data_vol.txt"
+out_fname_bonvin = "data_bonvin.txt"
 
 out_fh_pack = open(out_fname_pack, "w")
 out_fh_vol = open(out_fname_vol, "w")
+out_fh_bonvin = open(out_fname_bonvin, "w")
 
 # Kd, dG, IRMSD for each complex
 entry_infos = {}
@@ -351,6 +353,16 @@ header_vol =  "pdb_id " + \
           "nis_ap_diff " + \
           "nis_ap_ratio" + \
           "\n"
+
+header_bonvin =  "pdb_id " + \
+                 "chains " + \
+                 "kd " + \
+                 "delta_g " + \
+                 "irmsd " + \
+                 "nis_polar " + \
+                 "nis_charged " + \
+                 "nb_interface_atoms " + \
+                 "nb_interface_atoms_nw"
 
 out_fh_pack.write(header_pack)
 out_fh_vol.write(header_vol)
@@ -851,5 +863,18 @@ for res_dir in sorted(os.listdir(".")):
            nis_atomic_bsa_polar_ratio
            ))
 
+    out_fh_bonvin.write((" ".join(["%s"] * 9) + "\n") %
+                        (pdb_id,
+                         chains,
+                         kd, 
+                         delta_g,
+                         irmsd,
+                         nis_bound[0],
+                         nis_bound[1],
+                         nb_interface_atoms,
+                         nb_atoms_at_interface_no_water
+                        ))
+
 out_fh_pack.close()
 out_fh_vol.close()
+out_fh_bonvin.close()
