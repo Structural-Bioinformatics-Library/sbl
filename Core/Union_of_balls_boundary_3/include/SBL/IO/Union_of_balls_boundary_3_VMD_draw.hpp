@@ -44,8 +44,8 @@
 #include <SBL/GT/Union_of_balls_boundary_3_data_structure.hpp>
 #endif
 
-#ifndef _SBL_IO_TRIANGULAIOTN_3_VMD_DRAW_HPP_
-#include <SBL/IO/Triangulation_3_VMD_draw.hpp>
+#ifndef _SBL_IO_TRIANGULAIOTN_3_MOLECULAR_DRAW_HPP_
+#include <SBL/IO/Triangulation_3_molecular_draw.hpp>
 #endif
 
 #ifndef  _CGAL_EXACT_SPHERICAL_KERNEL_3_H_

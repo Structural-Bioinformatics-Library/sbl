@@ -652,17 +652,19 @@ namespace SBL
     {
       inline Molecular_draw(T_PyMOL_drawer<Dummy>& drawer, const SBL::Models::Default_atom_with_epick_traits::Particle_base& p)
       {
-	drawer << "(chain " << p.chain_identifier() << " and resid " << p.residue_sequence_number() << " and name " << p.atom_name() << ")";
+	drawer << "selection = selection + \"(chain " << p.chain_identifier() << " and resid " << p.residue_sequence_number() << " and name " << p.atom_name() << ")\"\n";
       }
       template <class InputIterator>
       inline Molecular_draw(T_PyMOL_drawer<Dummy>& drawer, const std::pair<InputIterator, InputIterator>& range)
       {	
 	InputIterator it = range.first;
-	drawer << "cmd.select(\"" << (const SBL::Models::Default_atom_with_epick_traits::Particle_base&)(*it);
+	Molecular_draw(drawer, *it);
 	it++;
 	for(; it != range.second; it++)
-	  drawer << " or " <<  (const SBL::Models::Default_atom_with_epick_traits::Particle_base&)(*it);
-	drawer << "\")\n";
+	  {
+	    drawer << "selection = selection + \" or \"\n";
+	    Molecular_draw(drawer, *it);
+	  }
       }
     };
 
@@ -693,17 +695,19 @@ namespace SBL
     {
       inline Molecular_draw(T_PyMOL_drawer<Dummy>& drawer, const SBL::Models::Default_atom_with_epeck_traits::Particle_base& p)
       {
-	drawer << "(chain " << p.chain_identifier() << " and resid " << p.residue_sequence_number() << " and name " << p.atom_name() << ")";
+	drawer << "selection = selection + \"(chain " << p.chain_identifier() << " and resid " << p.residue_sequence_number() << " and name " << p.atom_name() << ")\" \n";
       }
       template <class InputIterator>
       inline Molecular_draw(T_PyMOL_drawer<Dummy>& drawer, const std::pair<InputIterator, InputIterator>& range)
       {
 	InputIterator it = range.first;
-	drawer << "cmd.select(\"" << (const SBL::Models::Default_atom_with_epick_traits::Particle_base&)(*it);
+	Molecular_draw(drawer, *it);
 	it++;
 	for(; it != range.second; it++)
-	  drawer << " or " <<  (const SBL::Models::Default_atom_with_epick_traits::Particle_base&)(*it);
-	drawer << "\")\n";
+	  {
+	    drawer << "selection = selection + \" or \"\n";
+	    Molecular_draw(drawer, *it);
+	  }
       }
     };
     

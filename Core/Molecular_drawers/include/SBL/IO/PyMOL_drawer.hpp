@@ -240,6 +240,7 @@ namespace SBL
       friend inline Self& operator<<(Self& drawer, std::pair<const char*, DrawableObject> object)
       {
 	drawer << "cgolist = []\n";
+	drawer << "selection = \"\"\n";
 	drawer.m_molecule_name = object.first;
 	SBL::IO::Molecular_draw<Self, DrawableObject>(drawer, object.second);
 	return drawer;
@@ -266,6 +267,7 @@ namespace SBL
       friend inline Self& operator<<(Self& drawer, std::pair<const char*, std::pair<InputIterator, InputIterator> > object)
       {
 	drawer << "cgolist = []\n";
+	drawer << "selection = \"\"\n";
 	drawer.m_molecule_name = object.first;
 	SBL::IO::Molecular_draw<Self, typename InputIterator::value_type>(drawer, object.second);
 	return drawer;
@@ -624,6 +626,8 @@ namespace SBL
     {
       this->m_out << "if len(cgolist) > 0:\n";
       this->m_out << "   cmd.load_cgo(cgolist, '" << this->m_molecule_name << "',   1)\n";
+      this->m_out << "if selection not in \"\":\n";
+      this->m_out << "   cmd.select('" << this->m_molecule_name << "', selection)\n";
     }
 
 

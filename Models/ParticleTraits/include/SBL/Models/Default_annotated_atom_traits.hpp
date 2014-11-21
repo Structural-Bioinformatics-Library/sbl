@@ -294,8 +294,7 @@ namespace SBL
     {
       inline Molecular_draw(T_PyMOL_drawer<Dummy>& drawer, const SBL::Models::Default_annotated_atom_with_epick_traits::Particle_base& p)
       {
-	std::cerr<< "(chain " << p.chain_identifier() << " and resid " << p.residue_sequence_number() << " and name " << p.atom_name() << ")" << std::endl;
-	drawer << "(chain " << p.chain_identifier() << " and resid " << p.residue_sequence_number() << " and name " << p.atom_name() << ")";
+	drawer << "selection = selection + \"(chain " << p.chain_identifier() << " and resid " << p.residue_sequence_number() << " and name " << p.atom_name() << ")\"\n";
       }
       template <class InputIterator>
       inline Molecular_draw(T_PyMOL_drawer<Dummy>& drawer, const std::pair<InputIterator, InputIterator>& range)
@@ -309,22 +308,19 @@ namespace SBL
 	      it = name_to_radius.begin(); it != name_to_radius.end(); it++)
 	  {
 	    drawer << "cmd.select('sele', \"element " << it->first.first << " and name " << it->first.second << " \")\n";
-	    drawer << "cmd.set('sphere_scale', " << CGAL::to_double(it->second + drawer.get_added_radius()) << ",'sele')\n";
+	    drawer << "cmd.alter('sele', \"vdw=" << CGAL::to_double(it->second + drawer.get_added_radius()) << "\")\n";
 	  }
+	drawer << "cmd.rebuild()\n";
 	drawer << "cmd.delete('sele')\n";
 
 	InputIterator it = range.first;
-	drawer << "selection = \"";
 	Molecular_draw(drawer, *it);
-	drawer << "\"\n";
 	it++;
 	for(; it != range.second; it++)
 	  {
-	    drawer << "selection = selection + \" or ";
+	    drawer << "selection = selection + \" or \"\n";
 	    Molecular_draw(drawer, *it);
-	    drawer << "\"\n";
 	  }
-	drawer << "cmd.select(selection)\n";
       }
     };
 
@@ -365,7 +361,7 @@ namespace SBL
     {
       inline Molecular_draw(T_PyMOL_drawer<Dummy>& drawer, const SBL::Models::Default_annotated_atom_with_epeck_traits::Particle_base& p)
       {
-	drawer << "(chain " << p.chain_identifier() << " and resid " << p.residue_sequence_number() << " and name " << p.atom_name() << ")";
+	drawer << "selection = selection + \"(chain " << p.chain_identifier() << " and resid " << p.residue_sequence_number() << " and name " << p.atom_name() << ")\"\n";
       }
       template <class InputIterator>
       inline Molecular_draw(T_PyMOL_drawer<Dummy>& drawer, const std::pair<InputIterator, InputIterator>& range)
@@ -379,22 +375,19 @@ namespace SBL
 	      it = name_to_radius.begin(); it != name_to_radius.end(); it++)
 	  {
 	    drawer << "cmd.select('sele', \"element " << it->first.first << " and name " << it->first.second << " \")\n";
-	    drawer << "cmd.set('sphere_scale', " << CGAL::to_double(it->second + drawer.get_added_radius()) << ",'sele')\n";
+	    drawer << "cmd.alter('sele', \"vdw=" << CGAL::to_double(it->second + drawer.get_added_radius()) << "\")\n";
 	  }
+	drawer << "cmd.rebuild()\n";
 	drawer << "cmd.delete('sele')\n";
 
 	InputIterator it = range.first;
-	drawer << "selection = \"";
 	Molecular_draw(drawer, *it);
-	drawer << "\"\n";
 	it++;
 	for(; it != range.second; it++)
 	  {
-	    drawer << "selection = selection + \" or ";
+	    drawer << "selection = selection + \" or \"\n";
 	    Molecular_draw(drawer, *it);
-	    drawer << "\"\n";
 	  }
-	drawer << "cmd.select(selection)\n";
       }
     };
     

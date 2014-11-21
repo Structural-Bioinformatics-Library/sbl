@@ -1575,7 +1575,7 @@ namespace SBL
 	}
       
       drawer.set_graphics_color("green");
-      drawer << std::make_pair((label + ": Interface").c_str(),
+      drawer << std::make_pair((label + "_Interface").c_str(),
 			       std::make_pair(contacts.begin(), contacts.end()));
       
       drawer.set_graphics_color("gray");
@@ -1596,7 +1596,7 @@ namespace SBL
       for(; it != interface.particles_end(interface.get_first_partner()); it++)
 	particles_1.push_back(**it);
       drawer.set_graphics_color("blue");
-      drawer << std::make_pair((label + ": Partner " + Partner_labels_traits::to_string(interface.get_first_partner())).c_str(),
+      drawer << std::make_pair((label + "_Partner_" + Partner_labels_traits::to_string(interface.get_first_partner())).c_str(),
 			       std::make_pair(particles_1.begin(), particles_1.end()));
       drawer.finalize_molecule();
       drawer.set_representation("vdw");
@@ -1616,7 +1616,7 @@ namespace SBL
       for(; it != interface.particles_end(interface.get_second_partner()); it++)
 	particles_2.push_back(**it);
       drawer.set_graphics_color("red");
-      drawer << std::make_pair((label + ": Partner " + Partner_labels_traits::to_string(interface.get_second_partner())).c_str(), 
+      drawer << std::make_pair((label + "_Partner_" + Partner_labels_traits::to_string(interface.get_second_partner())).c_str(), 
 			       std::make_pair(particles_2.begin(), particles_2.end()));
       drawer.finalize_molecule();
       drawer.set_representation("vdw");
@@ -1636,7 +1636,7 @@ namespace SBL
       for(; it != interface.particles_end(interface.get_mediator()); it++)
 	particles_M.push_back(**it);
       drawer.set_graphics_color("gray");
-      drawer << std::make_pair((label + ": Mediator " + Mediator_labels_traits::to_string(interface.get_mediator())).c_str(),
+      drawer << std::make_pair((label + "_Mediator_" + Mediator_labels_traits::to_string(interface.get_mediator())).c_str(),
 			       std::make_pair(particles_M.begin(), particles_M.end()));
       drawer.finalize_molecule();
       drawer.set_representation("vdw");
@@ -1702,7 +1702,7 @@ namespace SBL
 	    }
 	  drawer.set_graphics_color(shelling.get_color_of_shell(*it));
 	  if(it == shelling.shells_begin())
-	    drawer << std::make_pair((label + ": Shelling").c_str(), std::make_pair(contacts.begin(), contacts.end()));
+	    drawer << std::make_pair((label + "_Shelling").c_str(), std::make_pair(contacts.begin(), contacts.end()));
 	  else
 	    drawer << std::make_pair(contacts.begin(), contacts.end());
 	}
