@@ -313,13 +313,15 @@ namespace SBL
       //! \name Persistence
       //! @{  
 
+    public:
+
+      static inline Vertex merge_basins(Vertex u, Vertex v, Graph& G);
+
     private:
 
       static inline Union_find& get_union_find_for_persistence(Graph& G);
 
       static inline Vertex find_basin(Vertex u, Graph& G);
-
-      static inline Vertex merge_basins(Vertex u, Vertex v, Graph& G);
 
       static inline Vertex merge_basins(Internal_vertex w, Graph& G);
 
@@ -658,7 +660,6 @@ namespace SBL
 	  Vertex u = Self::get_root_from_vertex(*it, G);
 	  if(u == w)
 	    continue;
-
 	  boost::add_edge(w, u, G);
 
 	  Leaf anchor_u = Self::get_anchor_of(u, G);
@@ -682,7 +683,7 @@ namespace SBL
 
 	  if(persistence <= boost::get_property(G, boost::graph_name).persistence_threshold)
 	    {
-	      Self::merge_basins(w, G);
+	      // Self::merge_basins(w, G);
 	      G[l].is_persistent_leaf = false;
 	      G[w].is_persistent_internal_vertex = false;      
 	    }
@@ -691,7 +692,10 @@ namespace SBL
 
       //eliminate the persistence of saddles that do not connect different ccs.
       if(boost::out_degree(w, G) == 1)
-	G[w].is_persistent_internal_vertex = false;
+	{
+	  G[w].is_persistent_internal_vertex = false;
+	}
+
       return w;
     }
 
@@ -974,39 +978,18 @@ namespace SBL
       std::vector<Vertex> children;
       Self::incident_vertices(w, G, std::back_inserter(children));
       assert(children.size() == 2);
+
       Leaf u;
       if(Self::is_lower_vertex_date(children.front(), children.back(), G))
-	{
-	  Self::merge_basins(children.back(), w, G);
-	  u = Self::merge_basins(children.front(), w, G);
-	}
-      else
 	{
 	  Self::merge_basins(children.front(), w, G);
 	  u = Self::merge_basins(children.back(), w, G);
 	}
-
-      //Debug: check that we have n == (m + nb_cc) independent sets after
-      //merging, where n is the number of remaining leaves, m the
-      //number of remaining internal vertices, and nb_cc the number of
-      //trees. In addition, it checks that each internal vertex is
-      //alone.
-      unsigned n = 0;
-      unsigned m = 0;
-      for(typename Union_find::Leaders_iterator it = Self::get_union_find_for_persistence(G).leaders_begin();
-	  it != Self::get_union_find_for_persistence(G).leaders_end(); it++)
+      else
 	{
-	  if(boost::out_degree(Self::get_anchor_of((*it)->get_union_find_index(), G), G) == 0)
-	    n++;
-	  else
-	    {
-	      m++;
-	      assert(Self::get_union_find_for_persistence(G).get_size_of_independent_set(*it) == 1);
-	    }
+	  Self::merge_basins(children.back(), w, G);
+	  u = Self::merge_basins(children.front(), w, G);
 	}
-      assert(n == 
-	     m + Self::get_union_find_for_connected_components(G).get_number_of_independent_sets());
-
 
       return u;
     }
@@ -1085,6 +1068,8 @@ namespace SBL
 	for(typename std::multimap<DateType, Leaf>::const_iterator 
 	      it =  Self::leaves_by_persistence_lower_bound(G); it != Self::leaves_by_persistence_upper_bound(persistence, G); it++)
 	  {
+	    //Merge basins is not ok anymore !!!
+	    assert(false);
 	    Leaf u = (*it).second;
 	    Internal_vertex w = G[u].internal_vertex_merge;
 	    Self::merge_basins(w, G);

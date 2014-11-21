@@ -764,6 +764,14 @@ namespace SBL
 			is_connected = true;
 			this->m_vertices_map[u] = p;
 			Disconnectivity_forest_traits::get_data(this->m_vertices_map[u].first, this->m_forest).push_back(u); 
+			//Here, if p is not persistent, we should link
+			//it to the lowest incident minimum rather
+			//than another internal vertex, if any.
+			if(!this->m_forest[p.first].is_persistent_internal_vertex)
+			  {      
+			    Disconnectivity_forest_traits::merge_basins(*to_insert.begin(), p.first, this->m_forest);
+			    Disconnectivity_forest_traits::merge_basins(*it, p.first, this->m_forest);
+			  }
 		      }
 		  }
 	    }
@@ -1074,6 +1082,23 @@ namespace SBL
     T_Morse_theory_based_watershed_transform_for_minima<ElevatedGraphTraits>::
     get_basin_of(Vertex u, OutputIterator out)
     {
+      //the problem here is the following:
+      
+      //when merging by persistence, in the union-find structure some
+      //leaves may be blocked in persistent internal vertices. So
+      //visiting only the cc of u is not sufficient to obtain all the
+      //leaves in the basin of u.
+
+      //two possibilities:
+
+      //-- first, merge the non persistent leaves and internal
+      //vertices only with leaves. The problem here is to decide which
+      //leaf will receive the non persistent vertices
+
+      //-- second, find all the persistent saddles and decide the
+      //leaves that are in the basin of the input vertex: problem is
+      //same as before.
+
       std::vector<typename Disconnectivity_forest_traits::Vertex> leaves;
       Disconnectivity_forest_traits::get_leaves_gathered_with(this->m_vertices_map[u].first, this->m_forest, std::back_inserter(leaves));
       for(unsigned i = 0; i < leaves.size(); i++)
