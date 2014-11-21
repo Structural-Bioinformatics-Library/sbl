@@ -12,5 +12,108 @@ TODO: decoupler la creation du Morse_coalescence_tree de sa manipulation... ceci
 
 Here, you should provide the User Manual of your package.
 
+
+New architecture for the Persistence diagram and DG.
+
+We aim to separate as most as possible the different steps of the
+algorithms. The different objects that are manipulated are:
+
+-- the Morse_Smale_Witten_chain_complex : it is represented has a
+   layered Directed Acyclic Graph, where each layer represents a
+   dimension. This object should provide base functionality for
+   building or modifying such complex with assertions on the possible
+   operations. In particular, it should provide: a way to insert
+   critical points of dimension k, to connect critical points of
+   dimension k and k-1 (with an assertion on the number of out-edges),
+   to simplify the complex by removing a critical point, and modifying
+   the out-edges
+
+-- the Disconnectivity_forest (DF) : it is represented using a simple boost
+   graph. It should be as the actual active_graph with no particular
+   restriction, except that it is a binary forest.
+
+We need also classes for manipulating such objects (construction or others):
+
+-- Algorithms for constructing the chain_complex, e.g from a graph,
+   from an Elevated NNG. This algorithm should use the basic functions
+   of the chain_complex for constructing it.
+
+-- Algorithms for computing the ordered list of pairs (saddle,
+   minimum) that are not persistent, in particular Persistence_0
+
+-- (possibly a functionality that removes automatically the not
+   persistent pairs from the complex)
+
+-- Algorithms for computing the DF from the Morse_Smale_Witten_chain_complex, even with a levelset.
+
+
+The main classes:
+
+---------------------------------------------------------------------------------------------------------------
+
+T_Morse_Smale_Witten_chain_complex<PointType> .
+
+It contains a T_Directed_acyclic_graph_with_layers.
+
+It provides the following methods:
+
+-- Vertex add_critical_point(const PointType& p, unsigned k) : add to the complex a k-critical point p
+
+-- add_edge(Vertex u, Vertex v) : add an edge from u to v
+   (precondition: if u is dimension k, v is dimension k-1)
+   (precondition: there is at most k edges from u, without this one)
+
+-- std::pair<const PointType&, Vertex> cancel_pair(Vertex u, Vertex v)
+   : remove v from the complex, remove the incident edges to v, and
+   link them to the other critical points incident to u (precondition:
+   u is dimension k and v dimension k-1). Returns the canceled point
+   with the vertex where the canceled point is associated.
+
+-- OutputIterator cancel_pairs(InputIterator begin, InputIterator end,
+   OutputIterator out) : do the same as before, but for a list of
+   pairs. Store the canceled points in the output iterator with their
+   associated vertex. Note that if an order is defined over the
+   points, this can be used as a map from the points to their
+   associated vertex.
+
+-- OutputIterator boundary(Vertex u, OutputIterator out) :
+   (orientation of stable manifold) return the boundaries of u, that
+   are the faces of u positively oriented (we just need to sum all of
+   them). It uses simply the adjacent_vertices of boost.
+
+
+example on triangle ABC
+
+boundary_operator(ABC) = AB + BC - AC = AB + BC + CA
+boundary_operator(AB)  = A - B
+boundary_operator(BC)  = B - C
+boundary_operator(AC)  = A - C
+boundary_operator(boundary_operator(ABC)) = boundary_operator(AB + BC - AC) = 0
+
+(Defining + and - operator ?)
+
+NB: do we add a notion of height here ? is it mandatory ?
+
+NB: insertion of a critical point ? 
+
+---------------------------------------------------------------------------------------------------------------
+
+T_Persistence_0<HeightFunction>
+
+Two functors:
+
+-- std::pair<Height, Vertex> operator()(Vertex u,
+   MorseSmaleWittenChainComplex& complex) : return the persistence of
+   u together with the critical point that cancel it, using the input
+   HeighFunction.
+
+-- OutputIterator operator()(MorseSmaleWittenChainComplex& complex,
+   OutputIterator out) : return the list of pair (u, v) of vertices
+   ordered by persistences of u such that v is the critical point that
+   cancel u.
+
+---------------------------------------------------------------------------------------------------------------
+
+
 \endPackageUserManual{Morse_theory_based_watershed_transform}
 */
