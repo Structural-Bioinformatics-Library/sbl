@@ -102,8 +102,12 @@
 #include <SBL/IO/VMD_drawer.hpp>
 #endif
 
-#ifndef  _SBL_IO_SPHERE_3_VMD_DRAW_HPP_
-#include <SBL/IO/Sphere_3_VMD_draw.hpp>
+#ifndef  _SBL_IO_PYMOL_DRAWER_HPP_
+#include <SBL/IO/PyMOL_drawer.hpp>
+#endif
+
+#ifndef  _SBL_IO_SPHERE_3_MOLECULAR_DRAW_HPP_
+#include <SBL/IO/Sphere_3_molecular_draw.hpp>
 #endif
 
 namespace SBL

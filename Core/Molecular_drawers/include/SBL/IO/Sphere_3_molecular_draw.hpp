@@ -114,12 +114,12 @@ namespace SBL
 	    drawer << ", ";
 	    Molecular_draw(drawer, *it);
 	  }
-	drawer << "])\n"
+	drawer << "])\n";
       }
     };
-
+    
   }//end namespace IO
-
+  
 }//end namespace SBL
 
 #endif
