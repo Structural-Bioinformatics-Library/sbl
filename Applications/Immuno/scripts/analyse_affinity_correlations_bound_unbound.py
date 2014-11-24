@@ -112,25 +112,36 @@ def fetch_vorlume_data(packings, volumes, bfactors, solvent_accessible_surface, 
             solvent_accessible_surface[sernum] = sasa
             # Bonvin's stats
             if (seq_num != last_seq_num) and not is_buried:
+            # if not is_buried:
                 if not sernum in interface_atoms_dict:
                     if (not partners) or chain_id in partners[0]:
                         if res_name in POLAR_RESIDUE_NAMES:
                             nb_polar_residues_A += 1
+                            # nb_polar_residues_A += sasa
                         elif res_name in CHARGED_RESIDUE_NAMES:
                             nb_charged_residues_A += 1
+                            # nb_charged_residues_A += sasa
                         nb_residues_A += 1
-                    elif (not partners) or chain_id in partners[1]:
+                        # nb_residues_A += sasa
+                    elif chain_id in partners[1]:
                         if res_name in POLAR_RESIDUE_NAMES:
                             nb_polar_residues_B += 1
+                            # nb_polar_residues_B += sasa
                         elif res_name in CHARGED_RESIDUE_NAMES:
                             nb_charged_residues_B += 1
+                            # nb_charged_residues_B += sasa
                         nb_residues_B += 1
+                        # nb_residues_B += sasa
                     last_seq_num = seq_num
-            #
+        #
         solvation_params[sernum] = solvation
+    
     if not solvation_params_only:
-        nis.extend([(nb_polar_residues_A + nb_polar_residues_B) / (nb_residues_A + nb_residues_B), 
-                    (nb_charged_residues_A + nb_charged_residues_B) / (nb_residues_A + nb_residues_B)])
+        nb_residues = nb_residues_A + nb_residues_B
+        nis.extend([(nb_polar_residues_A + nb_polar_residues_B) / nb_residues, 
+                    (nb_charged_residues_A + nb_charged_residues_B) / nb_residues])
+        # DEBUG
+        print(nis)
         if (partners):
             nis_partners.extend([nb_polar_residues_A / nb_residues_A,  nb_polar_residues_B /  nb_residues_B,
                                  nb_charged_residues_A / nb_residues_A, nb_charged_residues_B / nb_residues_B])
@@ -362,10 +373,12 @@ header_bonvin =  "pdb_id " + \
                  "nis_polar " + \
                  "nis_charged " + \
                  "nb_interface_atoms " + \
-                 "nb_interface_atoms_nw"
+                 "nb_interface_atoms_nw" + \
+                 "\n"
 
 out_fh_pack.write(header_pack)
 out_fh_vol.write(header_vol)
+out_fh_bonvin.write(header_bonvin)
 
 # results for all entries
 for res_dir in sorted(os.listdir(".")):
