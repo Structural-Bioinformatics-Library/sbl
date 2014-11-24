@@ -63,18 +63,22 @@ It provides the following methods:
    (precondition: if u is dimension k, v is dimension k-1)
    (precondition: there is at most k edges from u, without this one)
 
--- std::pair<const PointType&, Vertex> cancel_pair(Vertex u, Vertex v)
+-- std::pair<const PointType&, Vertex> simplify(Vertex u, Vertex v)
    : remove v from the complex, remove the incident edges to v, and
    link them to the other critical points incident to u (precondition:
    u is dimension k and v dimension k-1). Returns the canceled point
    with the vertex where the canceled point is associated.
 
--- OutputIterator cancel_pairs(InputIterator begin, InputIterator end,
+-- OutputIterator simplify(InputIterator begin, InputIterator end,
    OutputIterator out) : do the same as before, but for a list of
    pairs. Store the canceled points in the output iterator with their
    associated vertex. Note that if an order is defined over the
    points, this can be used as a map from the points to their
    associated vertex.
+
+-- refine(Vertex u, Vertex v, Vertex a, Vertex b) : add the k critical
+   point u and the k+1 critical point v such that a and u are incident
+   to v, and b is incident to u.
 
 -- OutputIterator boundary(Vertex u, OutputIterator out) :
    (orientation of stable manifold) return the boundaries of u, that
@@ -113,6 +117,80 @@ Two functors:
    cancel u.
 
 ---------------------------------------------------------------------------------------------------------------
+
+Flow: example application:
+
+-- Creating the persistence diagram and the disconnectivity forest of
+a edge-weighted graph: the weight of a vertex is defined as the min
+weight among all its incident edges.
+
+1) Creates the T_Morse_Smale_Witten_chain_complex<PointType, WeightType>,
+
+2) Constructs it by adding the critical points : in this case, the
+layer 0 receive the vertices, the layer 1 receive the edges. At each
+step of the construction, we check that the complex is valid. This
+means that at each step of its construction, the complex remains a
+chain complex ! For example, adding a saddle_1 implies that its two
+saddle_0 (possibly identical) are indicated. Furthermore, the weight
+should be coherent (strictly increasing values following the edges).
+
+3) Computes the persistence of each critical point on layer 0. This
+could be done with the class T_Persistence_0<MSWChainComplex>. This
+class returns the pair of critical points corresponding to the
+persistence interval.
+
+4) Print the Persistence Diagram (nothing to do in particular)
+
+5) (Optional) For each pair of critical points with a persistence
+under a given threshold, simplify the complex. When simplified, the
+critical point that is removed is returned together with the critical
+point that should "receives it". This allows to store the basins since
+it should not be a property of the chain complex (storing only
+critical points)
+
+6) Draw the disconnectivity forest induced by the complex.
+
+---------------------------------------------------------------------------------------------------------------
+
+Flow: example application:
+
+-- Creating the persistence diagram and the disconnectivity forest of
+a NN graph with an elevating function:
+
+1) Same
+
+2) Computes the critical points as it was done before (sorts the
+points by increasing weight, and checks if it is a minimum or a
+saddle_1, and add the critical point to the complex). Note that in
+case of equality of weights, there is some troubles that we have to
+check.
+
+3) to 6) Same
+
+---------------------------------------------------------------------------------------------------------------
+
+Tomato: example application:
+
+-- Creating the persistence diagram and the disconnectivity forest of
+a NN graph with an elevating function:
+
+1) Create the Tomato data structure
+
+2) Computes the critical points as it was done before (sorts the
+points by increasing weight, and checks if it is a minimum or a
+saddle_1, and add the critical point to the tomato structure). Note
+that in case of equality of weights, there is some troubles that we
+have to check.
+
+3) Print the Persistence diagram (all persistences being already computed in Tomato)
+
+3) Draw the disconnectivity forest induced by the union-find structure
+in Tomato (the number of basins is the number of minima, the way to
+connect them is given by ...).
+
+
+
+
 
 
 \endPackageUserManual{Morse_theory_based_watershed_transform}
