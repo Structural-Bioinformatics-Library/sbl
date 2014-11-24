@@ -22,11 +22,11 @@
 //                 Tom Dreyfus
 // Contact       : sbl-contact@inria.fr
 //                
-#ifndef _SBL_IO_UNION_OF_BALLS_MEDIAL_AXIS_3_VMD_DRAW_HPP_
-#define _SBL_IO_UNION_OF_BALLS_MEDIAL_AXIS_3_VMD_DRAW_HPP_
+#ifndef _SBL_IO_UNION_OF_BALLS_MEDIAL_AXIS_3_MOLECULAR_DRAW_HPP_
+#define _SBL_IO_UNION_OF_BALLS_MEDIAL_AXIS_3_MOLECULAR_DRAW_HPP_
 
-/** \file Union_of_balls_medial_axis_3_VMD_draw.hpp
-   \brief VMD draw for the medial-axis of a union of 3D balls
+/** \file Union_of_balls_medial_axis_3_molecular_draw.hpp
+   \brief Molecular draw for the medial-axis of a union of 3D balls
    \author Frederic Cazals and Tom Dreyfus
    \details 
    <b>Namespace</b>: IO\n
@@ -44,8 +44,8 @@
 #include <SBL/GT/Union_of_balls_medial_axis_3_data_structure.hpp>
 #endif
 
-#ifndef _SBL_IO_ALPHA_COMPLEX_3_VMD_DRAW_HPP_
-#include <SBL/IO/Alpha_complex_3_VMD_draw.hpp>
+#ifndef _SBL_IO_ALPHA_COMPLEX_3_MOLECULAR_DRAW_HPP_
+#include <SBL/IO/Alpha_complex_3_molecular_draw.hpp>
 #endif
 
 namespace SBL
@@ -55,7 +55,7 @@ namespace SBL
   {
 
     template <class Drawer, class WeightedAlphaComplex3, class NTBoundary, class HalfedgeDSBase>  
-    class VMD_draw<Drawer, SBL::GT::T_Union_of_balls_medial_axis_3_data_structure<WeightedAlphaComplex3, NTBoundary, HalfedgeDSBase>*>
+    class Molecular_draw<Drawer, SBL::GT::T_Union_of_balls_medial_axis_3_data_structure<WeightedAlphaComplex3, NTBoundary, HalfedgeDSBase>*>
     {
 
     public:
@@ -66,7 +66,7 @@ namespace SBL
       typedef typename SBL::GT::T_Union_of_balls_medial_axis_3_data_structure<WeightedAlphaComplex3, NTBoundary, HalfedgeDSBase>::Face_iterator Face_iterator;
       typedef typename WeightedAlphaComplex3::Gt::Bare_point Point_3;
 
-      inline VMD_draw(Drawer& drawer, SBL::GT::T_Union_of_balls_medial_axis_3_data_structure<WeightedAlphaComplex3, NTBoundary, HalfedgeDSBase>* M)
+      inline Molecular_draw(Drawer& drawer, SBL::GT::T_Union_of_balls_medial_axis_3_data_structure<WeightedAlphaComplex3, NTBoundary, HalfedgeDSBase>* M)
       {
 
 	//Draw the halfedges:
@@ -78,7 +78,7 @@ namespace SBL
 	    Point_3 q(CGAL::to_double(it->opposite()->vertex()->get_maximal_sphere().center().x()),
 		      CGAL::to_double(it->opposite()->vertex()->get_maximal_sphere().center().y()),
 		      CGAL::to_double(it->opposite()->vertex()->get_maximal_sphere().center().z()));
-	    VMD_draw<Drawer, std::pair<Point_3, Point_3> >(drawer, std::make_pair(p, q));
+	    Molecular_draw<Drawer, std::pair<Point_3, Point_3> >(drawer, std::make_pair(p, q));
 	  }
 
 	//Draw the faces:
@@ -112,7 +112,7 @@ namespace SBL
 	    Point_3 r(CGAL::to_double((*next)->get_maximal_sphere().center().x()),
 		      CGAL::to_double((*next)->get_maximal_sphere().center().y()),
 		      CGAL::to_double((*next)->get_maximal_sphere().center().z()));
-	    VMD_draw<Drawer, CGAL::Triple<Point_3, Point_3, Point_3> >(drawer, CGAL::make_triple(p, q, r));
+	    Molecular_draw<Drawer, CGAL::Triple<Point_3, Point_3, Point_3> >(drawer, CGAL::make_triple(p, q, r));
 	    next++;
 	  }
       }

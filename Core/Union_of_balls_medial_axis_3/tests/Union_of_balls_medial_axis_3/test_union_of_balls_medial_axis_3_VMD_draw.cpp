@@ -21,7 +21,7 @@
 #include <SBL/GT/Union_of_balls_medial_axis_3_builder.hpp>
 
 #include <SBL/IO/VMD_drawer.hpp>
-#include <SBL/IO/Union_of_balls_medial_axis_3_VMD_draw.hpp>
+#include <SBL/IO/Union_of_balls_medial_axis_3_molecular_draw.hpp>
 
 
 //3 kernels: one for the input alpha-complex, one for the

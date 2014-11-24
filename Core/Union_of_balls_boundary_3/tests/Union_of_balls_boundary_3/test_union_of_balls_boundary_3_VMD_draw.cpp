@@ -12,7 +12,7 @@
 #include <iostream>
 #include <fstream>
 #include <SBL/IO/VMD_drawer.hpp>
-#include <SBL/IO/Union_of_balls_boundary_3_VMD_draw.hpp>
+#include <SBL/IO/Union_of_balls_boundary_3_molecular_draw.hpp>
 
 typedef CGAL::Exact_predicates_inexact_constructions_kernel      K;
 typedef CGAL::Regular_triangulation_euclidean_traits_3<K>        Traits;
