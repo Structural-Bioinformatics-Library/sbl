@@ -371,26 +371,31 @@ fast-load that can be found in the git repository, in the sub-directory
 
 <b> PyMOL </b> The program <a href="http://www.pymol.org/"> PyMOL</a>
 is a molecular visualization system on an open-source foundation.  See
-<a href="http://pymol.sourceforge.net/newman/user/toc.html/">
-PyMOL User manuals </a> for more details.
+<a href="http://pymol.sourceforge.net/newman/user/toc.html/"> PyMOL
+User manuals </a> for more details. 
 
-set radii of all atoms CA:
+\sbl_begin{blue} Usually, one can choose in between VMD or PyMOL for
+the output format of visualization files, and both are used in the
+same way. The visualization files for PyMOL are python scripts that
+can be run directly from PyMOL. As mentioned in the section \ref
+end-use-tuto-applis-post-VMD, the radii of the atoms may be adjusted,
+depending on the application. In PyMOL, this action corresponds to
+make a selection of all the atoms sharing the same radius, and to set
+to the new radius associated to the selection:
 
 \verbatim
-selection atomsCA, name CA
-alter atomsCA, vwd=3.1
-delete atomsCA
-rebuild
+cmd.select('sele', "element C and name CA")
+cmd.alter('sele', "vdw=3.1")
+cmd.rebuild()
+cmd.delete('sele')
 \endverbatim
 
 The first line creates a selection with the proper atoms. The second
 one sets the proper radius, by adding the radius of a water probe to
-the group radius of a \eql{C_{\alpha}} atom. Note that this latter
-radius comes from the application itself (to be precise, from the PDB
-loader via the ESBTL library), rather than from PyMOL. The third
-operation remove the selection, and the last operation rebuild the
-visual objects so as to see the spheres with the new radii.
-
+the group radius of a \eql{C_{\alpha}} atom. The third operation
+rebuilds the visual objects so as to see the spheres with the new
+radii, and the last operation removes the selection.
+\sbl_end{blue} 
 
 \subsection end-use-tuto-applis-post-graphviz Graphviz (Graph visualization)
 \comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
