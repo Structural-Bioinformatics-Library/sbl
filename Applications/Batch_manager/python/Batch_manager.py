@@ -701,21 +701,24 @@ class BM_NFO_set:
                 enum_str = string
                 is_enum = True
                 while is_enum:
-                        enum_rem = re.search(r'(%s)\s+(.*)' % regex, enum_str)
-                        if enum_rem:
-                                L.append(enum_rem.group(1))
-                                enum_str = enum_rem.group(2)
-
+                        if re.match(r'^\s*\n?$', enum_str):
+                                is_enum = False
                         else:
-                                enum_rem = re.search(r'(%s)' % regex, enum_str)
-                                #if found it is the last element of the enumeration
+                                enum_rem = re.search(r'(%s)\s+(.*)' % regex, enum_str)
                                 if enum_rem:
-                                        is_enum = False
                                         L.append(enum_rem.group(1))
-                                #it is an error otherwise
+                                        enum_str = enum_rem.group(2)
+                                        
                                 else:
-                                        print "Error at BM_NFO_set::_get_list_from_enumeration_as_string String does not represent an enumeration"
-                                        exit(1)
+                                        enum_rem = re.search(r'(%s)' % regex, enum_str)
+                                        #if found it is the last element of the enumeration
+                                        if enum_rem:
+                                                is_enum = False
+                                                L.append(enum_rem.group(1))
+                                        #it is an error otherwise
+                                        else:
+                                                print "Error at BM_NFO_set::_get_list_from_enumeration_as_string String does not represent an enumeration"
+                                                exit(1)
                 return L
 
         ##Parse a string for determining the name of the option and its values
