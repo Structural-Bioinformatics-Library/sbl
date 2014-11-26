@@ -51,70 +51,169 @@ The main classes:
 
 ---------------------------------------------------------------------------------------------------------------
 
-T_Morse_Smale_Witten_chain_complex<PointType> .
+T_Morse_Smale_Witten_chain_complex<PointType, HeightFunctor> .
+
+The PointType may be any type representing a point.
+
+The HeightFunctor should be a functor returning the height of a
+PointType. This is done so since the height may be given by a weighted
+point (in this case, the HeightFunctor just returns the weight of the
+point), or may be computed in the HeightFunctor itself.
+
+A Critical_vertex is a vertex in the complex representing a critical point.
 
 It contains a T_Directed_acyclic_graph_with_layers.
 
+Two possibilities for the representation of stable manifolds: 
+
+-- a list: their manipulation is done in constant time, so that
+simplifying the complex is done in constant time. However we cannot
+remove from the list points higher or lower than a given threshold in
+constant time. (this is done in a linear time related to the size of
+the list). A simple check can be done by storing the min and max of
+the heights of the stable manifolds: this allows to perform the linear
+time operation only if necessary. Even more, an attentive user will
+perform the simplification only at a level where the linear time
+operation is never required !
+
+
+The stable manifolds are represented by lists, allowing to concatenate
+them in constant time.
+
 It provides the following methods:
 
--- Vertex add_critical_point(const PointType& p, unsigned k) : add to the complex a k-critical point p
+////Combinatorial Construction
 
--- add_edge(Vertex u, Vertex v) : add an edge from u to v
-   (precondition: if u is dimension k, v is dimension k-1)
-   (precondition: there is at most k edges from u, without this one)
+-- Critical_vertex add_critical_point(const PointType& p, unsigned k) : add to the complex a k-critical point p
 
--- std::pair<const PointType&, Vertex> simplify(Vertex u, Vertex v)
-   : remove v from the complex, remove the incident edges to v, and
-   link them to the other critical points incident to u (precondition:
-   u is dimension k and v dimension k-1). Returns the canceled point
-   with the vertex where the canceled point is associated.
+-- void connect_critical_vertices(Critical_vertex u, Critical_vertex v) :
+   add an edge from u to v (precondition: if u is dimension k, then v
+   is dimension k-1) (precondition: there is at most k edges from u,
+   without this one)
 
--- OutputIterator simplify(InputIterator begin, InputIterator end,
+-- unsigned get_number_of_faces(Critical_vertex u) : number of faces of u.
+
+-- Faces_iterator faces_begin(Critical_vertex u) and faces_end(Critical_vertex u) :
+   iterator over the faces of u.
+
+-- unsigned get_number_of_co_faces(Critical_vertex u) : number of co-faces of u.
+
+-- Faces_iterator co_faces_begin(Critical_vertex u) and co_faces_end(Critical_vertex u) :
+   iterator over the co-faces of u.
+
+////Stable Manifolds
+
+-- FT get_height(Critical_vertex u) : returns the height of a critical vertex.
+
+-- void add_to_stable_manifold(const PointType& p, Critical_vertex u)
+   : add the point p to the stable manifold of the critical point
+   represented by u. (precondition: point p has a height larger than
+   u, and lower than the incident critical points).
+
+-- unsigned get_size_of_stable_manifold(Critical_vertex u) : returns
+   the number of points registered in the stable manifold of u.
+
+-- Stable_manifold_iterator stable_manifold_begin(Critical_vertex u) and 
+   Stable_manifold_iterator stable_manifold_end(Critical_vertex u)
+   : iterators over the stable manifold of a critical vertex.
+
+////Thresholds
+
+-- void cut_below(const FT& height): remove all the critical points
+   and their stable manifolds that are below the given height. Since
+   all critical vertices are checked, the min / max of their
+   associated stable manifold is also checked: if the cut is acting in
+   between the min and max, a linear-time parsing of the stable
+   manifold allows to remove the points that are cut in the stable
+   manifold.
+
+-- void cut_below_or_equal(const FT& height): same as before but below
+   or equal the given height.
+
+-- void cut_above(const FT& height): same as before but above the
+   given height.
+
+-- void cut_above_or_equal(const FT& height): same as before but above
+   or equal to the given height.
+
+////Simplification of the Complex
+
+-- std::pair<Critical_vertex, const PointType&>
+   cancel_pair(Critical_vertex u, Critical_vertex v) : remove u and v
+   from the complex, and add the stable manifolds to the corresponding
+   stable manifold. It also connect the critical vertices that should
+   be connected.
+
+-- OutputIterator
+   cancel_pairs(InputIterator begin, InputIterator end,
    OutputIterator out) : do the same as before, but for a list of
    pairs. Store the canceled points in the output iterator with their
-   associated vertex. Note that if an order is defined over the
-   points, this can be used as a map from the points to their
    associated vertex.
-
--- refine(Vertex u, Vertex v, Vertex a, Vertex b) : add the k critical
-   point u and the k+1 critical point v such that a and u are incident
-   to v, and b is incident to u.
-
--- OutputIterator boundary(Vertex u, OutputIterator out) :
-   (orientation of stable manifold) return the boundaries of u, that
-   are the faces of u positively oriented (we just need to sum all of
-   them). It uses simply the adjacent_vertices of boost.
-
-
-example on triangle ABC
-
-boundary_operator(ABC) = AB + BC - AC = AB + BC + CA
-boundary_operator(AB)  = A - B
-boundary_operator(BC)  = B - C
-boundary_operator(AC)  = A - C
-boundary_operator(boundary_operator(ABC)) = boundary_operator(AB + BC - AC) = 0
-
-(Defining + and - operator ?)
-
-NB: do we add a notion of height here ? is it mandatory ?
-
-NB: insertion of a critical point ? 
 
 ---------------------------------------------------------------------------------------------------------------
 
-T_Persistence_0<HeightFunction>
+Tomato : it should work either on a NNG, a MSW complex or a simple
+weighted graph.
 
-Two functors:
+The first idea is to sort all critical vertices by increasing order of
+height, and to have an operator that returns the faces of the critical
+vertices. With that, we should be able to reconstruct the Tomato algorithm.
 
--- std::pair<Height, Vertex> operator()(Vertex u,
-   MorseSmaleWittenChainComplex& complex) : return the persistence of
-   u together with the critical point that cancel it, using the input
-   HeighFunction.
+T_Persistence_0<VertexType, HeightFunction, GetIncidentExtrema>
 
--- OutputIterator operator()(MorseSmaleWittenChainComplex& complex,
-   OutputIterator out) : return the list of pair (u, v) of vertices
-   ordered by persistences of u such that v is the critical point that
-   cancel u.
+-- OutputIterator operator()(InputIterator begin, InputIterator end,
+   OutputIterator) : The input is a range of critical vertices that
+   should be sorted related to the height. The persistence of each
+   critical point for which their is no face (extremum) is computed
+   using an union-find algorithm. The returned value is a set
+   of pairs (extremum, saddle) sorted by increasing persistence.
+
+This could be used directly on MSW complex: VertexType is the
+Critical_vertex type of the MSW complex, the HeightFunction is the
+HeightFunction of the MSW complex, GetIncidentExtrema is made from the
+faces_begin / faces_end operator from the MSW complex.
+
+This could be used directly on a NNG: VertexType is the
+vertex_descriptor of the NNG, HeightFunction is the elevation function
+of the NNG, GetIncidentExtrema returns the minima associated to a
+vertex (no one if the vertex is an extremum, two possibly identical if
+it is a saddle, one if it is not an extremum nor a saddle)
+
+This could be used directly on a edge-weighted graph: VertexType is
+the vertex_descriptor / edge_descriptor of the graph, the
+HeightFunction returns the weight of an edge, or the min weight among
+all incident edges of a vertex, GetIncidentExtrema returns empty set
+for a vertex and the incident vertices for an edge.
+
+
+---------------------------------------------------------------------------------------------------------------
+
+Persistence_diagram:
+
+It is just a representation of the persistences as a diagram and
+should not be a class by itself. Just simply use module framework to
+plot persistence diagram, or add it as an option of T_Persistence_0
+
+
+---------------------------------------------------------------------------------------------------------------
+
+Disconnectivity_forest:
+
+It is constructed from the MSW complex as follows:
+
+-- each Critical_vertex of dimension 0 is a leaf in the disconnectivity forest.
+
+-- each Critical_vertex of dimension 1 is am internal vertex in the disconnectivity forest.
+
+-- the incidence is given by the face / coface relationship of
+   critical vertices.
+
+An option allows to group the vertices by layer of height.
+
+We keep the classes for embedding the disconnectivity forest and
+drawing it in a EPS file.
+
+
 
 ---------------------------------------------------------------------------------------------------------------
 
