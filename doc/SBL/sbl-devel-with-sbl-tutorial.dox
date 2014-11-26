@@ -312,7 +312,5 @@ SBL::Modules::Module_based_workflow, SBL::Modules::Loader_base and
 SBL::Modules::Module_base, and their underlying mechanisms, we refer
 you to the user manual of the package \refPackage{Module_base}.
 
-\refPackage{Module_base}.
-
 
 */
