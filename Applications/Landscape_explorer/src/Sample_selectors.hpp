@@ -518,6 +518,15 @@ public:
     else
       return Base_BH::is_existing(p);
   }
+  
+  inline const EL_sample& get_last_generated_sample(void)const
+  {
+    if(m_current_mode == RRT)
+      return Base_RRT::get_last_generated_sample();
+    else
+      return Base_BH::get_last_generated_sample();
+      
+  }
 
   inline EL_sample operator()(void){
 
