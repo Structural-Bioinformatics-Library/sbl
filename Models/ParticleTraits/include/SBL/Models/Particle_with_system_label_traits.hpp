@@ -103,12 +103,15 @@ namespace SBL
        \tparam MediatorLabelsTraits Model of \refPackage{MolecularSystemLabelsTraits} for mediators\' labels.
 
        \tparam ExtraLabelsTraits Model of \refPackage{MolecularSystemLabelsTraits} for extra labels.
+
+       \tparam IsSerializedLabel Boolean that checks that the labels are serialized in the output (default is false).
        }
     */
     template <class ParticleTraitsBase,
 	      class PartnerLabelsTraits,
 	      class MediatorLabelsTraits = SBL::Models::No_label_traits, 
-	      class ExtraLabelsTraits = SBL::Models::Extra_label_traits>
+	      class ExtraLabelsTraits = SBL::Models::Extra_label_traits,
+	      bool IsSerializedLabel = false>
     struct T_Particle_with_system_label_traits : public ParticleTraitsBase
     {
 
@@ -283,55 +286,57 @@ namespace SBL
 	void serialize(Archive& ar, const unsigned int file_version)
 	{
 	  boost::serialization::serialize(ar, boost::serialization::base_object<typename ParticleTraitsBase::Particle_base>(*this), file_version);
-	  if(this->m_serialize_labels)
+	  if(IsSerializedLabel)
 	    {
-	      bool is_partner;
-	      bool is_mediator;
-	      int label_num;
-	      std::string label_str;
-	      if(this->is_partner())
-	        {
-	          is_partner = true;
-	          is_mediator = false;
-	          label_num = (int)this->get_partner_label();
-	          label_str =
-		    PartnerLabelsTraits::to_string(this->get_partner_label());
-	        }
-	      else if(this->is_mediator())
-	        {
-	          is_partner = false;
-	          is_mediator = true;
-	          label_num = (int)this->get_mediator_label();
-	          label_str = 
-		    MediatorLabelsTraits::to_string(this->get_mediator_label());
-	        }
-	      else if(this->is_extra())
-	        {
-	          is_partner = false;
-	          is_mediator = false;
-	          label_num = (int)this->get_extra_label();
-	          label_str = 
-		    ExtraLabelsTraits::to_string(this->get_extra_label());
-	        }
-	      if(!SBL::IO::is_hierarchical_archive(ar))
-	        {
-	          ar & boost::serialization::make_nvp("is_partner", is_partner);
-	          this->m_is_partner = is_partner;
-	          ar & boost::serialization::make_nvp("is_mediator", is_mediator);
-	          this->m_is_mediator = is_mediator;
-	          ar & boost::serialization::make_nvp("label_str", label_str);
-	          ar & boost::serialization::make_nvp("label_num", label_num);
-	          if(this->m_is_partner)
-		    this->set_partner_label((Partner_label)label_num);
-	          else if(this->m_is_mediator)
-		    this->set_mediator_label((Mediator_label)label_num);
-	          else
-		    this->set_extra_label((Extra_label)label_num);
-	        }
-	      else
-	        ar & boost::serialization::make_nvp("label_str", label_str);
+	      if(this->m_serialize_labels)
+		{
+		  bool is_partner;
+		  bool is_mediator;
+		  int label_num;
+		  std::string label_str;
+		  if(this->is_partner())
+		    {
+		      is_partner = true;
+		      is_mediator = false;
+		      label_num = (int)this->get_partner_label();
+		      label_str =
+			PartnerLabelsTraits::to_string(this->get_partner_label());
+		    }
+		  else if(this->is_mediator())
+		    {
+		      is_partner = false;
+		      is_mediator = true;
+		      label_num = (int)this->get_mediator_label();
+		      label_str = 
+			MediatorLabelsTraits::to_string(this->get_mediator_label());
+		    }
+		  else if(this->is_extra())
+		    {
+		      is_partner = false;
+		      is_mediator = false;
+		      label_num = (int)this->get_extra_label();
+		      label_str = 
+			ExtraLabelsTraits::to_string(this->get_extra_label());
+		    }
+		  if(!SBL::IO::is_hierarchical_archive(ar))
+		    {
+		      ar & boost::serialization::make_nvp("is_partner", is_partner);
+		      this->m_is_partner = is_partner;
+		      ar & boost::serialization::make_nvp("is_mediator", is_mediator);
+		      this->m_is_mediator = is_mediator;
+		      ar & boost::serialization::make_nvp("label_str", label_str);
+		      ar & boost::serialization::make_nvp("label_num", label_num);
+		      if(this->m_is_partner)
+			this->set_partner_label((Partner_label)label_num);
+		      else if(this->m_is_mediator)
+			this->set_mediator_label((Mediator_label)label_num);
+		      else
+			this->set_extra_label((Extra_label)label_num);
+		    }
+		  else
+		    ar & boost::serialization::make_nvp("label_str", label_str);
+		}
 	    }
-
 	    
 	}
 
