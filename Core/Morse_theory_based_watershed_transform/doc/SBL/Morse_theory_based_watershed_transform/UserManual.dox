@@ -7,88 +7,107 @@
 
 \tableofcontents
 
+keywords: critical point, index, stable manifold, face, coface.
 
-TODO: decoupler la creation du Morse_coalescence_tree de sa manipulation... ceci permettra de manipuler des coalescence tree generer par d'autres methodes que NNG
+Goal:
 
-Here, you should provide the User Manual of your package.
+Given a height function over a graph, we wish to:
 
+-- have a representation of the incidence of critical points of index 0 and 1.
 
-New architecture for the Persistence diagram and DG.
+-- have the possibility to use persistence algorithms for simplifying this representation.
 
-We aim to separate as most as possible the different steps of the
-algorithms. The different objects that are manipulated are:
+This representation should be able to cluster easily the vertices of the graph.
 
--- the Morse_Smale_Witten_chain_complex : it is represented has a
-   layered Directed Acyclic Graph, where each layer represents a
-   dimension. This object should provide base functionality for
-   building or modifying such complex with assertions on the possible
-   operations. In particular, it should provide: a way to insert
-   critical points of dimension k, to connect critical points of
-   dimension k and k-1 (with an assertion on the number of out-edges),
-   to simplify the complex by removing a critical point, and modifying
-   the out-edges
+In order to that, we use Morse theory. We decouple the different steps as follow:
+
+-- (1) Computing the Morse Smale Witten Chain Complex from a graph
+   with a height function over it.
+
+-- (2) Computing the persistence of all critical points of index 1 on
+   the Morse Smale Witten Chain Complex, or over any graph with a
+   height function. At this step, possibly output the persistence
+   diagram.
+
+-- (3) Simplifying the Morse Smale Witten Chain Complex using the
+   computed persistences, or by using cutoffs on the height (level sets).
+
+-- (4) Computing the Morse Coalescence Forest corresponding to a Morse
+   Smale Witten Chain Complex, that possibly merges some critical
+   points of index 1 by layer of height.
+
+In order to achieve this goal, we need the following data structures:
+
+-- class T_Morse_Smale_Witten_chain_complex<PointType, HeightFunction>
+
+-- typedef std::vector<std::pair<Vertex, Vertex> > Persistence_diagram (defined where it is computed).
+
+-- typedef boost::adjacency_list<boost::vecS, boost::vecS, boost::bidirectionalS, FT> Morse_coalescence_forest (defined where it is computed).
+
+The different algorithms that are used are:
+
+-- class T_Morse_Smale_Witten_chain_complex_from_weighted_graph_builder<???>
+
+-- class T_Morse_Smale_Witten_chain_complex_from_NNG_builder<???>
+
+-- class T_Morse_theory_based_watershed_transform<???>
+
+-- class T_Morse_theory_based_watershed_transform<???>
+
+-- class T_Morse_coalescence_forest_builder<MorseSmaleWittenChainComplex>
 
 -- the Disconnectivity_forest (DF) : it is represented using a simple boost
    graph. It should be as the actual active_graph with no particular
    restriction, except that it is a binary forest.
 
-We need also classes for manipulating such objects (construction or others):
-
--- Algorithms for constructing the chain_complex, e.g from a graph,
-   from an Elevated NNG. This algorithm should use the basic functions
-   of the chain_complex for constructing it.
-
--- Algorithms for computing the ordered list of pairs (saddle,
-   minimum) that are not persistent, in particular Persistence_0
-
--- (possibly a functionality that removes automatically the not
-   persistent pairs from the complex)
-
--- Algorithms for computing the DF from the Morse_Smale_Witten_chain_complex, even with a levelset.
-
-
-The main classes:
-
+The different data structures (not the typedefs) and algorithms are detailed now.
 ---------------------------------------------------------------------------------------------------------------
 
-T_Morse_Smale_Witten_chain_complex<PointType, HeightFunctor> .
+T_Morse_Smale_Witten_chain_complex<PointType, HeightFunction> .
 
-The PointType may be any type representing a point.
+Template Parameters:
+-------------------
 
-The HeightFunctor should be a functor returning the height of a
+PointType: may be any type representing a point.
+
+HeightFunction: should be a functor returning the height of a
 PointType. This is done so since the height may be given by a weighted
-point (in this case, the HeightFunctor just returns the weight of the
-point), or may be computed in the HeightFunctor itself.
+point (in this case, the HeightFunction just returns the weight of the
+point), or may be computed in the HeightFunction itself.
 
-A Critical_vertex is a vertex in the complex representing a critical point.
+Important typedefs:
+------------------
 
-It contains a T_Directed_acyclic_graph_with_layers.
+Stable_manifold: it is a simple list of PointType representing the stable manifold associated to a critical point.
 
-Two possibilities for the representation of stable manifolds: 
+Directed_acyclic_graph_with_layers: it is the underlying DAG of the complex. The
+user will not access it directly, but will be able to manipulate its
+vertices. Note that the property of each vertex should contain a
+Stable_manifold, together with the upper bound and the lower bound of
+the heights of the stable manifold.
 
--- a list: their manipulation is done in constant time, so that
-simplifying the complex is done in constant time. However we cannot
-remove from the list points higher or lower than a given threshold in
-constant time. (this is done in a linear time related to the size of
-the list). A simple check can be done by storing the min and max of
-the heights of the stable manifolds: this allows to perform the linear
-time operation only if necessary. Even more, an attentive user will
-perform the simplification only at a level where the linear time
-operation is never required !
+Critical_vertex: it is a vertex of the underlying DAG, and it is representing a critical point in the complex.
+
+Index_type: the type of the index, that is the number of the layer in the DAG.
+
+Important attributes:
+--------------------
+
+The underlying DAG is the only one important attribute of the class.
 
 
-The stable manifolds are represented by lists, allowing to concatenate
-them in constant time.
+Functionality:
+--------------
 
-It provides the following methods:
+Combinatorial: it groups all the methods related to the combinatorial
+aspect of the complex, from its construction to its
+manipulation. These methods should be:
 
-////Combinatorial Construction
-
--- Critical_vertex add_critical_point(const PointType& p, unsigned k) : add to the complex a k-critical point p
+-- Critical_vertex add_critical_point(const PointType& p, Index_type k) : add to the complex a critical point p of index k
 
 -- void connect_critical_vertices(Critical_vertex u, Critical_vertex v) :
-   add an edge from u to v (precondition: if u is dimension k, then v
-   is dimension k-1) (precondition: there is at most k edges from u,
+   add an edge from u to v (precondition: if u is index k, then v
+   is index k-1) (precondition: there is at most k edges from u,
    without this one)
 
 -- unsigned get_number_of_faces(Critical_vertex u) : number of faces of u.
@@ -96,19 +115,21 @@ It provides the following methods:
 -- Faces_iterator faces_begin(Critical_vertex u) and faces_end(Critical_vertex u) :
    iterator over the faces of u.
 
--- unsigned get_number_of_co_faces(Critical_vertex u) : number of co-faces of u.
+-- unsigned get_number_of_cofaces(Critical_vertex u) : number of cofaces of u.
 
--- Faces_iterator co_faces_begin(Critical_vertex u) and co_faces_end(Critical_vertex u) :
-   iterator over the co-faces of u.
+-- Faces_iterator cofaces_begin(Critical_vertex u) and cofaces_end(Critical_vertex u) :
+   iterator over the cofaces of u.
 
-////Stable Manifolds
+Stable Manifold:
+
+-- FT get_height(const PointType& p) : returns the height of a point.
 
 -- FT get_height(Critical_vertex u) : returns the height of a critical vertex.
 
 -- void add_to_stable_manifold(const PointType& p, Critical_vertex u)
    : add the point p to the stable manifold of the critical point
    represented by u. (precondition: point p has a height larger than
-   u, and lower than the incident critical points).
+   u, and lower than the incident critical points, if any).
 
 -- unsigned get_size_of_stable_manifold(Critical_vertex u) : returns
    the number of points registered in the stable manifold of u.
@@ -117,7 +138,8 @@ It provides the following methods:
    Stable_manifold_iterator stable_manifold_end(Critical_vertex u)
    : iterators over the stable manifold of a critical vertex.
 
-////Thresholds
+
+Levelsets:
 
 -- void cut_below(const FT& height): remove all the critical points
    and their stable manifolds that are below the given height. Since
@@ -127,16 +149,16 @@ It provides the following methods:
    manifold allows to remove the points that are cut in the stable
    manifold.
 
--- void cut_below_or_equal(const FT& height): same as before but below
+-- void cut_below_eq(const FT& height): same as before but below
    or equal the given height.
 
 -- void cut_above(const FT& height): same as before but above the
    given height.
 
--- void cut_above_or_equal(const FT& height): same as before but above
+-- void cut_above_eq(const FT& height): same as before but above
    or equal to the given height.
 
-////Simplification of the Complex
+Simplification:
 
 -- std::pair<Critical_vertex, const PointType&>
    cancel_pair(Critical_vertex u, Critical_vertex v) : remove u and v
@@ -149,6 +171,70 @@ It provides the following methods:
    OutputIterator out) : do the same as before, but for a list of
    pairs. Store the canceled points in the output iterator with their
    associated vertex.
+
+---------------------------------------------------------------------------------------------------------------
+
+T_Morse_Smale_Witten_chain_complex_from_NNG_builder<FlowOperator>
+
+It is a functor that takes as argument a NNG and a MSWCC, and compute
+the MSWCC from the NNG using the input FlowOperator. Since the NNG and
+the MSWCC are arguments of the functor, there is no need to template
+the class with these types. The algorithm consists on:
+
+-- Create a Union Find structure where each vertex in Union Find is a vertex of NNG
+
+-- For each vertex u in NNG, sorted by increasing height, process its
+   lower star, meaning that we are looking for the vertices lower than
+   u in its neighborhood and looking for the lowest vertex in their
+   independent set in the Union Find structure:
+
+-- -- if there is no lower vertex, u is a critical point of index 0 and is inserted in the MSWCC.
+
+-- -- if there is only one resulting independent set, u is not a
+      critical point and is inserted in the stable manifold of the
+      critical point it flows to (either of index 0 or 1). The Union
+      Find structure is updated and the lowest vertex in the
+      independent set is remembered.
+
+-- -- if there are two independent sets, u is a critical point of
+      index 1 and is inserted in the MSWCC. The Union Find structure
+      is updated and the lowest vertex in the independent set is
+      remembered.
+
+-- -- if there are more than two independent sets, we do not handle
+      this case and say that it is degenerated.
+
+---------------------------------------------------------------------------------------------------------------
+
+Morse_Smale_Witten_chain_complex_from_weighted_graph_builder
+
+It is a functor that takes as argument a weighted graph and a MSWCC,
+and compute the MSWCC from the weighted graph. Since the weighted
+graph and the MSWCC are arguments of the functor, there is no need to
+template the class with these types. The algorithm consists on:
+
+-- Create a Union Find structure where each vertex in Union Find is a vertex of NNG
+
+-- For each vertex u in NNG, sorted by increasing height, process its
+   lower star, meaning that we are looking for the vertices lower than
+   u in its neighborhood and looking for the lowest vertex in their
+   independent set in the Union Find structure:
+
+-- -- if there is no lower vertex, u is a critical point of index 0 and is inserted in the MSWCC.
+
+-- -- if there is only one resulting independent set, u is not a
+      critical point and is inserted in the stable manifold of the
+      critical point it flows to (either of index 0 or 1). The Union
+      Find structure is updated and the lowest vertex in the
+      independent set is remembered.
+
+-- -- if there are two independent sets, u is a critical point of
+      index 1 and is inserted in the MSWCC. The Union Find structure
+      is updated and the lowest vertex in the independent set is
+      remembered.
+
+-- -- if there are more than two independent sets, we do not handle
+      this case and say that it is degenerated.
 
 ---------------------------------------------------------------------------------------------------------------
 
@@ -201,9 +287,9 @@ Disconnectivity_forest:
 
 It is constructed from the MSW complex as follows:
 
--- each Critical_vertex of dimension 0 is a leaf in the disconnectivity forest.
+-- each Critical_vertex of index 0 is a leaf in the disconnectivity forest.
 
--- each Critical_vertex of dimension 1 is am internal vertex in the disconnectivity forest.
+-- each Critical_vertex of index 1 is am internal vertex in the disconnectivity forest.
 
 -- the incidence is given by the face / coface relationship of
    critical vertices.
