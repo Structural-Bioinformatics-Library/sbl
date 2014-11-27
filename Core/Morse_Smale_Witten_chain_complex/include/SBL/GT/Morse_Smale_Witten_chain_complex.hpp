@@ -135,6 +135,8 @@ namespace SBL
 
     public:
 
+      inline Index_type get_index(Critical_vertex u)const;
+
       inline Critical_vertex add_critical_vertex(const Point& p, Index_type k);
 
       inline void connect_critical_vertices(Critical_vertex u, Critical_vertex v);
@@ -209,7 +211,7 @@ namespace SBL
     add_critical_vertex(const Point& p, Index_type k)
     {
       assert(k > 0);
-      while(this->m_dag.get_number_of_layers() <= k + 1)
+      while(this->m_dag.get_number_of_layers() < k)
 	this->m_dag.increment_maximal_height();
       return this->m_dag.add_vertex(k - 1);
     }
@@ -232,25 +234,25 @@ namespace SBL
       return this->m_dag.get_height(u) + 1;
     }
 
-      inline unsigned get_number_of_critical_vertices(void)const;
+    inline unsigned get_number_of_critical_vertices(void)const;
 
-      inline unsigned get_number_of_critical_vertices(Index_type k)const;
+    inline unsigned get_number_of_critical_vertices(Index_type k)const;
 
-      inline Critical_vertices_iterator critical_vertices_begin(void)const;
+    inline Critical_vertices_iterator critical_vertices_begin(void)const;
 
-      inline Critical_vertices_iterator critical_vertices_end(void)const;
+    inline Critical_vertices_iterator critical_vertices_end(void)const;
 
-      inline unsigned get_number_of_faces(Critical_vertex u);
+    inline unsigned get_number_of_faces(Critical_vertex u);
 
-      inline Faces_iterator faces_begin(Critical_vertex u)const;
+    inline Faces_iterator faces_begin(Critical_vertex u)const;
 
-      inline Faces_iterator faces_end(Critical_vertex u)const;
+    inline Faces_iterator faces_end(Critical_vertex u)const;
 
-      inline unsigned get_number_of_cofaces(Critical_vertex u);
+    inline unsigned get_number_of_cofaces(Critical_vertex u);
 
-      inline Cofaces_iterator cofaces_begin(Critical_vertex u)const;
+    inline Cofaces_iterator cofaces_begin(Critical_vertex u)const;
 
-      inline Cofaces_iterator cofaces_end(Critical_vertex u)const;
+    inline Cofaces_iterator cofaces_end(Critical_vertex u)const;
 
   }//end namespace GT
 
