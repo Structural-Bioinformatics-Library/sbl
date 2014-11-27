@@ -15,6 +15,7 @@
 #include "Sample_extenders.hpp"
 #include "Basins_hopping_pool.hpp"
 #include "Acceptance_tests.hpp"
+#include "Stop_criterions.hpp"
 
 #include <CGAL/Cartesian_d.h>
 #include <CGAL/Cartesian.h>
@@ -112,48 +113,54 @@ typedef T_BLN_energy_evaluator<EL_sample, NT>                                   
 typedef T_BLN_quencher<EL_sample, NT>                                             Quencher;
 
 typedef T_BLN_sample_with_energy_generator<EL_sample, NT>                         Sample_generator;
-typedef T_Sample_selector_for_RRT_BH<Sample_generator, NN_query>                            Sample_selector;
-typedef T_BH_sample_extender<EL_sample, Lrmsd_distance, Quencher>                 Sample_extender;
+typedef T_Sample_selector_for_RRT_BH<Kernel_d::Point_d,Sample_generator, NN_query>                            Sample_selector;
+typedef T_BH_sample_extender<EL_sample, Lrmsd_distance,Quencher,Height_evaluator>                 Sample_extender;
 typedef Metropolis_test_with_temperature_tuning<NT>                                          Acceptance_test;   
 
 typedef T_BHGraphTraits<EL_sample, NT>                                         BH_representation_graph_traits;
-typedef T_Basin_hopping_pool< BH_representation_graph_traits,Height_evaluator, Quencher>                                                Landscape_rep;                
-class Stop_criterion{
+typedef T_Basin_hopping_pool< BH_representation_graph_traits,Height_evaluator, Quencher>                                                Landscape_rep;
 
-protected:
-  unsigned int m_nb_samples;
-  unsigned int m_current_nb_samples;
-public:
+                
+typedef Stop_criterion_nb_samples         Stop_criterion_1;
+typedef T_Stop_criterion_with_check_points_with_quench<Kernel_d::Point_d, EL_sample, Quencher>  Stop_criterion_2;
+typedef T_Multitple_stop_criteria<Stop_criterion_1, Stop_criterion_2> Stop_criterion;
 
-  inline Stop_criterion(void): m_current_nb_samples(0){}
-  inline ~Stop_criterion(void){}
+// class Stop_criterion{
 
-  inline bool operator ()(){
-    return (m_current_nb_samples >= m_nb_samples);
+// protected:
+//   unsigned int m_nb_samples;
+//   unsigned int m_current_nb_samples;
+// public:
+
+//   inline Stop_criterion(void): m_current_nb_samples(0){}
+//   inline ~Stop_criterion(void){}
+
+//   inline bool operator ()(){
+//     return (m_current_nb_samples >= m_nb_samples);
     
-  }
-  inline void set_nb_samples(unsigned int nb_samples){
-    m_nb_samples = nb_samples;
-  }
-  inline void update(unsigned nb_samples){
-    m_current_nb_samples = nb_samples;
-  }
+//   }
+//   inline void set_nb_samples(unsigned int nb_samples){
+//     m_nb_samples = nb_samples;
+//   }
+//   inline void update(unsigned nb_samples){
+//     m_current_nb_samples = nb_samples;
+//   }
   
 
-    //Serialization
+//     //Serialization
       
-  public:
+//   public:
 
-  friend class access;
+//   friend class access;
 
-  template <class Archive>
-  inline void serialize(Archive& ar, const unsigned BOOST_PFTO int version)
-  {
-    ar & boost::serialization::make_nvp("nb_samples", m_nb_samples);
+//   template <class Archive>
+//   inline void serialize(Archive& ar, const unsigned BOOST_PFTO int version)
+//   {
+//     ar & boost::serialization::make_nvp("nb_samples", m_nb_samples);
 
-  }
+//   }
 
-};
+// };
 
 typedef T_Landscape_explorer_traits<Parameters_loader, Sample_generator, Sample_selector, Sample_extender, Acceptance_test, Stop_criterion, Landscape_rep, Output_archive> 
 Landscape_explorer_traits;

@@ -46,10 +46,10 @@ public:
   {
   }
 
-   inline void set_options(boost::program_options::options_description& options)
+  inline void set_options(boost::program_options::options_description& options)
   {
   }
-
+ 
   template <class InputIterator>
   void update(InputIterator begin, InputIterator end)
   {
@@ -117,6 +117,10 @@ public:
     m_dice(this->m_rng, this->m_distribution){
   }
   ~T_BLN_sample_with_energy_generator_bbox()
+  {
+  }
+
+  inline void set_options(boost::program_options::options_description& options)
   {
   }
   

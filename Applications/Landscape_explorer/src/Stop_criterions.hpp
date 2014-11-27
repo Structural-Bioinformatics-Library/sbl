@@ -196,8 +196,10 @@ public:
   template <class LandscapeRep>
   inline void update(LandscapeRep& landscape){
     m_current_nb_samples = landscape.number_of_samples();
+    std::cout<<"Nb od sampels: "<<  m_current_nb_samples<<m_nb_samples<<std::endl;
   }
   inline void force_stop(){
+    std::cout<<"force stop"<<std::endl;
     m_nb_samples = m_current_nb_samples;
   }
 

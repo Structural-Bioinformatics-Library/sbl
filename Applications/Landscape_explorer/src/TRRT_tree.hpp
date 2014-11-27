@@ -192,6 +192,8 @@ public:
     //if the point p hasnt been added to the tree than add it now
     if (!ELSampleConcept::get_sample(p).has_secondary_index()){
       record_sample(p);
+      select.update_query(p);
+      std::cout<<"updating with secondary index"<<std::endl;
       stop.update(*this);
     }
 
@@ -201,6 +203,8 @@ public:
       //u = record_sample(p);
       select.update_query(p);
       stop.update(*this);
+      std::cout<<"updating with init"<<std::endl;
+
 
     }
 

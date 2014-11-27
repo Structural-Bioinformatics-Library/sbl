@@ -24,7 +24,7 @@ if (SBL_FOUND)
 
  # include( ${CGAL_USE_FILE} )
   include( ${SBL_USE_FILE} )
-
+include_directories($ENV{SBL_DIR}/Applications/Landscape_explorer/src/BLN_cfortran)
  # include_directories(${EIGEN_INCLUDE_DIRS})
  # include_directories(.)
 
@@ -77,7 +77,7 @@ endif()
   target_link_libraries(trrt-BLN.exe ${SBL_COMMON_LIBS} Optimizer)
   target_link_libraries(stratified-trrt-BLN.exe ${SBL_COMMON_LIBS})
   target_link_libraries(bh-BLN.exe ${SBL_COMMON_LIBS})
-  target_link_libraries(hybrid-trrt-bh-BLN.exe ${SBL_COMMON_LIBS})
+  target_link_libraries(hybrid-trrt-bh-BLN.exe Optimizer ${SBL_COMMON_LIBS})
 #  target_link_libraries(assesment-landscape-explorer-BLN.exe ${LOCALLIBS})
 target_link_libraries(generate-energy-profiles.exe  Optimizer ${SBL_COMMON_LIBS})
 target_link_libraries(generate-random-points.exe ${SBL_COMMON_LIBS})
