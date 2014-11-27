@@ -1,0 +1,15 @@
+/**
+\newGTPackage{Morse_Smale_Witten_chain_complex, Here you should put an abstract of your package}
+*/
+
+/**
+\startPackageUserManual{Morse_Smale_Witten_chain_complex}
+
+\addLogoLegend{Morse_Smale_Witten_chain_complex}
+
+\tableofcontents
+
+Here, you should provide the User Manual of your package.
+
+\endPackageUserManual{Morse_Smale_Witten_chain_complex}
+*/
