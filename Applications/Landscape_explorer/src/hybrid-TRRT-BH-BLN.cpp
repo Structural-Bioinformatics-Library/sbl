@@ -112,7 +112,7 @@ typedef SBL::CADS::T_ANN_meta<ANN_proximity_tree>                            NN_
 typedef T_BLN_energy_evaluator<EL_sample, NT>                                   Height_evaluator;
 typedef T_BLN_quencher<EL_sample, NT>                                             Quencher;
 
-typedef T_BLN_sample_with_energy_generator<EL_sample, NT>                         Sample_generator;
+typedef T_BLN_sample_with_energy_generator_bbox<EL_sample, NT>                         Sample_generator;
 typedef T_Sample_selector_for_RRT_BH<Kernel_d::Point_d,Sample_generator, NN_query>                            Sample_selector;
 typedef T_BH_sample_extender<EL_sample, Lrmsd_distance,Quencher,Height_evaluator>                 Sample_extender;
 typedef Metropolis_test_with_temperature_tuning<NT>                                          Acceptance_test;   
