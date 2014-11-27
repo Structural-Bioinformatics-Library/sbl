@@ -54,8 +54,9 @@ class Landscape_explorer_stats_for_one_run:
         self.energy_median = 0
 
      #   self.db = Database(db = "%s.sqlite" % self.input_prefix)
+        self.output_dir = "%s/projects/proj-soft/sbl/Applications/Landscape_explorer/src" % self.getenv("HOME")
 
-        self.output_dir = "%s/projects/proj-research/andrea-papers/tex/critical-points-sampling/bln69-results" % self.getenv("HOME")
+   #     self.output_dir = "%s/projects/proj-research/andrea-papers/tex/critical-points-sampling/bln69-results" % self.getenv("HOME")
         self.latex_wrapper_fn = ""
         self.latex_main_fn = ""
     def getenv(self, name):
@@ -178,8 +179,7 @@ class Landscape_explorer_stats_for_one_run:
         Landscape_explorer_stats_for_one_run.energy_medians.append(np.median(energies_np))
         os.system("ps2pdf -dEPSCrop %s/%s/energy_profile.eps %s/%s/energy_profile.pdf" % (self.output_dir, self.input_prefix,self.output_dir, self.input_prefix))
         file_names.append("energy_profile")
-
-
+ 
     def store_accept_stats(self, accept_info):
 
         acceptances_metro = self.landscape_sampler_DB.get_leftmost_data_values_from_database_as_integer("accept/num_accepted_metro")

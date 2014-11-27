@@ -79,7 +79,7 @@ endif()
   target_link_libraries(bh-BLN.exe ${SBL_COMMON_LIBS})
   target_link_libraries(hybrid-trrt-bh-BLN.exe ${SBL_COMMON_LIBS})
 #  target_link_libraries(assesment-landscape-explorer-BLN.exe ${LOCALLIBS})
-target_link_libraries(generate-energy-profiles.exe ${SBL_COMMON_LIBS})
+target_link_libraries(generate-energy-profiles.exe  Optimizer ${SBL_COMMON_LIBS})
 target_link_libraries(generate-random-points.exe ${SBL_COMMON_LIBS})
 target_link_libraries(compare-acceptance-tests.exe ${SBL_COMMON_LIBS})
 
