@@ -172,8 +172,6 @@ namespace SBL
 	
 	std::string m_labels_file_name;
 
-	bool        m_serialize_labels;
-
       private:
 
 	//get the next line that is not a comment
@@ -491,21 +489,10 @@ namespace SBL
 
       public:
 
-	inline void set_serialize_labels(bool b)
-	{
-	  this->m_serialize_labels = b;
-	}
-
-	inline bool get_serialize_labels(void)const
-	{
-	  return this->m_serialize_labels;
-	}
-
 	inline bool set_options(boost::program_options::options_description& options)
 	{
 	  options.add_options()
-	    ("loaded-labels",boost::program_options::value<std::string>(&this->m_labels_file_name),"Specification file name for loaded labels")
-	    ("serialize-labels",boost::program_options::value<bool>(&this->m_serialize_labels)->default_value(false)->implicit_value(true),"Tag checking that labels are serialized with the particles.");
+	    ("loaded-labels",boost::program_options::value<std::string>(&this->m_labels_file_name),"Specification file name for loaded labels");
 	  return true;
 	}
 

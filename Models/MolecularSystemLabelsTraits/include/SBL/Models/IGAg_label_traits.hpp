@@ -129,27 +129,14 @@ namespace SBL
 
 	std::string                                 m_ag;
 
-	bool                                        m_serialize_labels;
-
       public:
-
-	inline void set_serialize_labels(bool b)
-	{
-	  this->m_serialize_labels = b;
-	}
-
-	inline bool get_serialize_labels(void)const
-	{
-	  return this->m_serialize_labels;
-	}
 
 	inline bool set_options(boost::program_options::options_description& options)
 	{
 	  options.add_options()
 	    ("igL",boost::program_options::value<std::string>(&this->m_igL),"Specifying the light chains of IG: regexp  [A-Z]+")
 	    ("igH",boost::program_options::value<std::string>(&this->m_igH),"Specifying the heavy chains of IG: regexp  [A-Z]+")
-	    ("ag",boost::program_options::value<std::string>(&this->m_ag),"Specifying Ag: regexp  [A-Z]+")
-	    ("serialize-labels",boost::program_options::value<bool>(&this->m_serialize_labels)->default_value(false)->implicit_value(true),"Tag checking that labels are serialized with the particles.");
+	    ("ag",boost::program_options::value<std::string>(&this->m_ag),"Specifying Ag: regexp  [A-Z]+");
 	  return true;
 	}
 
