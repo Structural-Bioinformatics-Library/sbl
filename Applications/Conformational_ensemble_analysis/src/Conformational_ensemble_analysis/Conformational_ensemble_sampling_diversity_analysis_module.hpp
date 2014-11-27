@@ -118,7 +118,7 @@ namespace SBL
     T_Conformational_ensemble_sampling_diversity_analysis_module<ModuleInput, ModuleTraits>::
     T_Conformational_ensemble_sampling_diversity_analysis_module(void) 
       : Base(),
-	m_mode(' '),
+	m_mode('c'),
 	m_rmsf()
     {
     }

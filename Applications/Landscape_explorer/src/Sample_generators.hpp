@@ -45,7 +45,11 @@ public:
   ~T_BLN_sample_with_energy_generator()
   {
   }
- 
+
+   inline void set_options(boost::program_options::options_description& options)
+  {
+  }
+
   template <class InputIterator>
   void update(InputIterator begin, InputIterator end)
   {

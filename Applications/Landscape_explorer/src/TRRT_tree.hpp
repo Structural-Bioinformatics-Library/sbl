@@ -225,13 +225,13 @@ public:
     if (t != u){
       Edge e = boost::add_edge(v,t, tree).first;
       //  std::cout<<"Merging trees"<<std::endl;
-      if (m_multi_tree){
-	int nb_ccs = nb_cc();
-	//	std::cout<<"Merging trees; nb cc: "<<nb_ccs<<std::endl;
-	if (nb_ccs == 1 && m_multi_tree) stop.force_stop();
+     //  if (m_multi_tree){
+    // 	int nb_ccs = nb_cc();
+    // 	//	std::cout<<"Merging trees; nb cc: "<<nb_ccs<<std::endl;
+    // 	if (nb_ccs == 1 && m_multi_tree) stop.force_stop();
 
 
-      }
+    //   }
 
     }
 
