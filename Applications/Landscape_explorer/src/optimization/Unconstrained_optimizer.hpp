@@ -2,8 +2,8 @@
 #define _UNCONSTRAINED_OPTIMIZER_HPP_
 
 #include "coin/IpTNLP.hpp"
-#include "BLN_cfortran/BLN_toolbox.hpp"
-#include "BLN_cfortran/MC_toolbox.hpp"
+#include "BLN_toolbox.hpp"
+#include "MC_toolbox.hpp"
 
 using namespace Ipopt;
 

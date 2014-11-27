@@ -25,10 +25,8 @@ endif()
   add_library (BLN STATIC ../BLN_cfortran/intcoords.f90 ../BLN_cfortran/BLN0.f90 ../BLN_cfortran/dprand.f) 
 
 
-  include_directories(/auto/sop-nas2a/u/sop-nas2a/vol/home_abs/croth/projects/proj-soft/abs-soft-suite/ABS-applications/TRRT_sampler/src/BLN_cfortran)
-  link_directories(/auto/sop-nas2a/u/sop-nas2a/vol/home_abs/croth/projects/proj-soft/abs-soft-suite/ABS-applications/TRRT_sampler/src/BLN_cfortran)
-
-
+  include_directories($ENV{SBL_DIR}/Applications/Landscape_explorer/src/BLN_cfortran)
+  link_directories($ENV{SBL_DIR}/Applications/Landscape_explorer/src/BLN_cfortran)
   include_directories($ENV{IPOPT_ROOT}/include)
   link_directories($ENV{IPOPT_ROOT}/lib)
   link_directories(/usr/local/lib)
