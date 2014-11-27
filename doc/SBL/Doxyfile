@@ -813,7 +813,7 @@ HTML_FOOTER            =
 # the style sheet file to the HTML output directory, so don't put your own
 # style sheet in the HTML output directory as well, or it will be erased!
 
-HTML_STYLESHEET        = "Doxygen.css"
+HTML_STYLESHEET        = "Doxygen.css" 
 
 # The HTML_EXTRA_FILES tag can be used to specify one or more extra images or
 # other source files which should be copied to the HTML output directory. Note
@@ -822,7 +822,7 @@ HTML_STYLESHEET        = "Doxygen.css"
 # files. In the HTML_STYLESHEET file, use the file name only. Also note that
 # the files will be copied as-is; there are no commands or markers available.
 
-HTML_EXTRA_FILES       =
+HTML_EXTRA_FILES       = 
 
 # The HTML_COLORSTYLE_HUE tag controls the color of the HTML output.
 # Doxygen will adjust the colors in the style sheet and background images
@@ -1842,7 +1842,7 @@ ALIASES                += "newIOPackage{2}   =\defReferenceManual{\1} \n \addtog
 
 ALIASES                += newModelsPackage{2}="\defReferenceManual{\1} \n \addtogroup sbl-models\n @{ \n \defPackage{\1, \2} \n @}"
 
-ALIASES                += newModulesPackage{2}="\defReferenceManual{\1} \n \addtogroup sbl-workflow\n @{\n \defPackage{\1, \2} \n @}"
+ALIASES                += newModulesPackage{2}="\defReferenceManual{\1} \n \addtogroup sbl-core-modules\n @{\n \defPackage{\1, \2} \n @}"
 
 ALIASES                += newSFMPackage{3}="\defReferenceManual{\1} \n \addtogroup sbl-applications-sfm \n @{ \n \defPackage{\1, \3, \2} \n @}"
 ALIASES                += newConformationalPackage{3}="\defReferenceManual{\1} \n \addtogroup sbl-applications-conf \n @{ \n \defPackage{\1, \3, \2} \n @}"
@@ -1864,9 +1864,9 @@ ALIASES                += "addMainClass{3}=\addtogroup \1-package \n @{ \n \li \
 #a main component). The arguments are: the name of the package, the
 #name of the component, a brief and the complete description.
 ALIASES                += "addPackageComponent{4}=\addtogroup \1-ref-manual \n @{ \n \class \2 \"\" \"\" \brief \3 \n \4 \n @} \n \addMainClass{\1,\2,\3} \n \nosubgrouping"
-ALIASES                += "addModule{4}=\ingroup sbl-workflow-modules \1-ref-manual \n @{ \n \class \2 \"\" \"\" \brief \3 \n \4 \n @} \n \addMainClass{\1,\2,\3} \n \nosubgrouping"
-ALIASES                += "addLoader{4}=\ingroup sbl-workflow-loaders \1-ref-manual \n @{ \n \class \2 \"\" \"\" \brief \3 \n \4 \n @} \n \addMainClass{\1,\2,\3} \n \nosubgrouping"
-ALIASES                += "addLoopSpecifier{4}=\ingroup sbl-workflow-loop \1-ref-manual \n @{ \n \class \2 \"\" \"\" \brief \3 \n \4 \n @} \n \addMainClass{\1,\2,\3} \n \nosubgrouping"
+ALIASES                += "addModule{4}=\ingroup sbl-core-modules \1-ref-manual \n @{ \n \class \2 \"\" \"\" \brief \3 \n \4 \n @} \n \addMainClass{\1,\2,\3} \n \nosubgrouping"
+ALIASES                += "addLoader{4}=\ingroup sbl-core-modules \1-ref-manual \n @{ \n \class \2 \"\" \"\" \brief \3 \n \4 \n @} \n \addMainClass{\1,\2,\3} \n \nosubgrouping"
+ALIASES                += "addLoopSpecifier{4}=\ingroup sbl-core-modules \1-ref-manual \n @{ \n \class \2 \"\" \"\" \brief \3 \n \4 \n @} \n \addMainClass{\1,\2,\3} \n \nosubgrouping"
 
 #add an internal component into a package (the component will not be
 #listed as a main component but will be included in the reference
@@ -1883,22 +1883,37 @@ ALIASES                += addExecutableToCore{3}="\addtogroup sbl-applications \
 # ALIASES FOR A DOCUMENTATION PAGE
 ########################################
 
+#Defining begin / end environments as in latex. We put an argument in
+#the end even if it is not used, for coherence with latex. The
+#existing environments are:
+#-- definition
+#-- example
+#-- remark
+#-- problem
+#-- blue
+#-- red
+#-- comment
+#-- todo: equation
+#For adding other environments, see the ones already done in Doxygen.css
+ALIASES                += "sbl_begin{1}=<div class=\"\1\">"
+ALIASES                += "sbl_end{1}=</div>"
+
+#Defining ref / label as latex style. Ideally, it puts the num of the section / fig / table, etc... 
+ALIASES                += "sbl_label{1}=\anchor \1"
+ALIASES                += "sbl_ref{1}=\ref \1"
+ALIASES                += "sbl_ref{2}=\ref \1 \2"
+
 #fc2tom: I removed the .jpg since we also have .png etc
-ALIASES                += deffig{2}="\anchor \1 \image html \"\1\" \"\2\""
+ALIASES                += "deffig{2}=\anchor \1 \image html \"\1\" \"\2\""
 
 # image, width, caption, tag-anchor
 # ATT: size only in latex http://www.stack.nl/~dimitri/doxygen/manual/commands.html
-ALIASES                += defFigWithSize{4}="\anchor \4 \image html \"\1\" \"\3\" width=6cm"
+ALIASES                += "defFigWithSize{4}=\anchor \4 \image html \"\1\" \"\3\" width=6cm"
 
-ALIASES                += reffig{1}="\ref \1"
-ALIASES                += reffig{2}="\ref \1 \"\2\""
-ALIASES                += refdef{1}="\ref \1"
-ALIASES                += refdef{2}="\ref \1 \"\2\""
-ALIASES                += Definition{1}="<div class=\"definition\">\1</div>"
-ALIASES                += Example{1}="<div class=\"example\">\1</div>"
-ALIASES                += Remark{1}="<div class=\"remark\">\1</div>"
-
-##ALIASES                += Problem{1}="<div class=\"problem\">\1</div>"
+ALIASES                += "reffig{1}=\ref \1"
+ALIASES                += "reffig{2}=\ref \1 \"\2\""
+ALIASES                += "refdef{1}=\ref \1"
+ALIASES                += "refdef{2}=\ref \1 \"\2\""
 
 # citation
 ########################################
@@ -1907,8 +1922,8 @@ ALIASES                += citeL{1}="\cite \1"
 
 # comments and colors
 ########################################
-ALIASES                += tored{1}="<div class=\"redcomment\"> \1 </div>"
-ALIASES                += toblue{1}="<div class=\"bluecomment\"> \1 </div>"
+ALIASES                += tored{1}="<div class=\"red\"> \1 </div>"
+ALIASES                += toblue{1}="<div class=\"blue\"> \1 </div>"
 
 ALIASES                += comment{1}=""
 

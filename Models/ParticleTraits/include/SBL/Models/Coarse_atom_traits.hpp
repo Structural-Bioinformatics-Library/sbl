@@ -1,3 +1,27 @@
+// Copyright (c) 2008-2014 Inria Sophia Antipolis - Méditerranée (France).
+// All rights reserved.
+//
+// This file is part of the STRUCTURAL BIOINFORMATICS LIBRARY (SBL, see http://sbl.inria.fr).
+// Inria freely grants, for the duration of the copyright, the worldwide non-exclusive right
+// to use this file for non-commercial research purposes only.
+// This file remains at your institution and is not published, distributed, 
+// or otherwise transferred or made available to other than institution employees
+// and students involved in research under your supervision.
+//
+// NO COMMERCIAL USE, EXPLOITATION NOR DISTRIBUTION IS AUTHORIZED BY THIS LICENSE. 
+// PLEASE CONTACT Inria IF SUCH USE IS DESIRED (sbl-contact@inria.fr).
+//
+// This file is provided "as is" and user undertakes to use the file on its own and entire liability. 
+// Any express or implied warranties, including, but not limited to, the implied warranties of merchantability 
+// and fitness for a particular purpose are disclaimed.
+//
+// You should have received a copy of the license along with SBL (see LICENSE.txt). 
+// If not, see <http://sbl.inria.fr/license>
+//
+// Author(s)     : Frédéric Cazals <frederic.cazals@inria.fr>
+//                 Tom Dreyfus <tom.dreyfus@inria.fr>
+//                
+//                
 #ifndef _SBL_MODELS_COARSE_ATOM_TRAITS_HPP_
 #define _SBL_MODELS_COARSE_ATOM_TRAITS_HPP_
 
@@ -497,10 +521,10 @@ namespace SBL
   namespace IO
   {
 
-    template <class Drawer>
-    struct VMD_draw<Drawer, SBL::Models::Coarse_atom_with_epick_traits::Particle_base>
+    template <class Dummy>
+    struct Molecular_draw<T_VMD_drawer<Dummy>, SBL::Models::Coarse_atom_with_epick_traits::Particle_base>
     {
-      inline VMD_draw(Drawer& drawer, const SBL::Models::Coarse_atom_with_epick_traits::Particle_base& p)
+      inline Molecular_draw(T_VMD_drawer<Dummy>& drawer, const SBL::Models::Coarse_atom_with_epick_traits::Particle_base& p)
       {
 	double x = CGAL::to_double(p.x());
 	double y = CGAL::to_double(p.y());
@@ -510,8 +534,8 @@ namespace SBL
 	       << "\n";
       }
       template <class InputIterator>
-      inline VMD_draw(Drawer& drawer, const std::pair<InputIterator, InputIterator>& range)
-      {
+      inline Molecular_draw(T_VMD_drawer<Dummy>& drawer, const std::pair<InputIterator, InputIterator>& range)
+      {	
 	drawer << "set numr [molinfo top get numreps]\n";
 	drawer << "set n [expr $numr -1]\n";
 	drawer << "mol modselect $n top none\n";
@@ -520,10 +544,35 @@ namespace SBL
       }
     };
 
-    template <class Drawer>
-    struct VMD_draw<Drawer, SBL::Models::Coarse_atom_with_epeck_traits::Particle_base>
+    template <class Dummy>
+    struct Molecular_draw<T_PyMOL_drawer<Dummy>, SBL::Models::Coarse_atom_with_epick_traits::Particle_base>
     {
-      inline VMD_draw(Drawer& drawer, const SBL::Models::Coarse_atom_with_epeck_traits::Particle_base& p)
+      inline Molecular_draw(T_PyMOL_drawer<Dummy>& drawer, const SBL::Models::Coarse_atom_with_epick_traits::Particle_base& p)
+      {
+	double x = CGAL::to_double(p.x());
+	double y = CGAL::to_double(p.y());
+	double z = CGAL::to_double(p.z());
+	drawer << "cgolist = [COLOR, " << drawer.get_default_color().template get<0>() << ", " << drawer.get_default_color().template get<1>() << ", " << drawer.get_default_color().template get<2>() << ", BEGIN, POINTS, VERTEX, " << x << ", " << y << ", " << z << ", END]\n";
+      }
+      template <class InputIterator>
+      inline Molecular_draw(T_PyMOL_drawer<Dummy>& drawer, const std::pair<InputIterator, InputIterator>& range)
+      {	
+	drawer << "cgolist = [COLOR, " << drawer.get_default_color().template get<0>() << ", " << drawer.get_default_color().template get<1>() << ", " << drawer.get_default_color().template get<2>()  << ", BEGIN, POINTS";
+	for(InputIterator it = range.first; it != range.second; it++)
+	  { 
+	    double x = CGAL::to_double((*it).x());
+	    double y = CGAL::to_double((*it).y());
+	    double z = CGAL::to_double((*it).z());
+	    drawer << ", VERTEX, " << x << ", " << y << ", " << z;
+	  }
+	drawer << ", END]\n";
+      }
+    };
+
+    template <class Dummy>
+    struct Molecular_draw<T_VMD_drawer<Dummy>, SBL::Models::Coarse_atom_with_epeck_traits::Particle_base>
+    {
+      inline Molecular_draw(T_VMD_drawer<Dummy>& drawer, const SBL::Models::Coarse_atom_with_epeck_traits::Particle_base& p)
       {
 	double x = CGAL::to_double(p.x());
 	double y = CGAL::to_double(p.y());
@@ -533,10 +582,35 @@ namespace SBL
 	       << "\n";
       }
       template <class InputIterator>
-      inline VMD_draw(Drawer& drawer, const std::pair<InputIterator, InputIterator>& range)
-      {
+      inline Molecular_draw(T_VMD_drawer<Dummy>& drawer, const std::pair<InputIterator, InputIterator>& range)
+      {	
 	for(InputIterator it = range.first; it != range.second; it++)
 	  drawer << *it;
+      }
+    };
+
+    template <class Dummy>
+    struct Molecular_draw<T_PyMOL_drawer<Dummy>, SBL::Models::Coarse_atom_with_epeck_traits::Particle_base>
+    {
+      inline Molecular_draw(T_PyMOL_drawer<Dummy>& drawer, const SBL::Models::Coarse_atom_with_epeck_traits::Particle_base& p)
+      {
+	double x = CGAL::to_double(p.x());
+	double y = CGAL::to_double(p.y());
+	double z = CGAL::to_double(p.z());
+	drawer << "cgolist = [COLOR, " << drawer.get_default_color().template get<0>() << ", " << drawer.get_default_color().template get<1>() << ", " << drawer.get_default_color().template get<2>() << ", BEGIN, POINTS, VERTEX, " << x << ", " << y << ", " << z << ", END]\n";
+      }
+      template <class InputIterator>
+      inline Molecular_draw(T_PyMOL_drawer<Dummy>& drawer, const std::pair<InputIterator, InputIterator>& range)
+      {	
+	drawer << "cgolist = [COLOR, " << drawer.get_default_color().template get<0>() << ", " << drawer.get_default_color().template get<1>() << ", " << drawer.get_default_color().template get<2>()  << ", BEGIN, POINTS";
+	for(InputIterator it = range.first; it != range.second; it++)
+	  { 
+	    double x = CGAL::to_double((*it).x());
+	    double y = CGAL::to_double((*it).y());
+	    double z = CGAL::to_double((*it).z());
+	    drawer << ", VERTEX, " << x << ", " << y << ", " << z;
+	  }
+	drawer << ", END]\n";
       }
     };
     

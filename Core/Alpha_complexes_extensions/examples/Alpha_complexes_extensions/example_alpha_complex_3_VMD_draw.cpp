@@ -6,7 +6,7 @@
 #include <CGAL/Regular_triangulation_3.h>
 #include <CGAL/Alpha_shape_3.h>
 #include <SBL/IO/VMD_drawer.hpp>
-#include <SBL/IO/Alpha_complex_3_VMD_draw.hpp>
+#include <SBL/IO/Alpha_complex_3_molecular_draw.hpp>
 
 //Instantiation of the 3D weighted alpha-complex with CGAL, using
 //rational number types.

@@ -24,9 +24,9 @@
 //VMD drawing
 #include <SBL/IO/VMD_drawer.hpp>
 //draw the particles at the interface
-#include <SBL/IO/Molecular_interfaces_VMD_draw.hpp>
+#include <SBL/IO/Molecular_interfaces_molecular_draw.hpp>
 //draw the Voronoi interface using knowledges on the alpha-complex
-#include <SBL/IO/Alpha_complex_of_molecular_model_VMD_draw.hpp>
+#include <SBL/IO/Alpha_complex_of_molecular_model_molecular_draw.hpp>
 
 typedef SBL::Models::AB_label_traits                                           Partner_label_traits;
 typedef SBL::Models::Water_label_traits                                        Mediator_label_traits;

@@ -1,3 +1,27 @@
+// Copyright (c) 2008-2014 Inria Sophia Antipolis - Méditerranée (France).
+// All rights reserved.
+//
+// This file is part of the STRUCTURAL BIOINFORMATICS LIBRARY (SBL, see http://sbl.inria.fr).
+// Inria freely grants, for the duration of the copyright, the worldwide non-exclusive right
+// to use this file for non-commercial research purposes only.
+// This file remains at your institution and is not published, distributed, 
+// or otherwise transferred or made available to other than institution employees
+// and students involved in research under your supervision.
+//
+// NO COMMERCIAL USE, EXPLOITATION NOR DISTRIBUTION IS AUTHORIZED BY THIS LICENSE. 
+// PLEASE CONTACT Inria IF SUCH USE IS DESIRED (sbl-contact@inria.fr).
+//
+// This file is provided "as is" and user undertakes to use the file on its own and entire liability. 
+// Any express or implied warranties, including, but not limited to, the implied warranties of merchantability 
+// and fitness for a particular purpose are disclaimed.
+//
+// You should have received a copy of the license along with SBL (see LICENSE.txt). 
+// If not, see <http://sbl.inria.fr/license>
+//
+// Author(s)     : Frédéric Cazals
+//                 Tom Dreyfus
+// Contact       : sbl-contact@inria.fr
+//                
 #ifndef _UNION_OF_BALLS_BOUNDARY_PATCH_SHELLING_3_MODULE_HPP_
 #define _UNION_OF_BALLS_BOUNDARY_PATCH_SHELLING_3_MODULE_HPP_
 
@@ -39,8 +63,12 @@
 #include <SBL/IO/VMD_drawer.hpp>
 #endif
 
-#ifndef _SBL_IO_UNION_OF_BALLS_BOUNDARY_3_VMD_DRAW_HPP_
-#include <SBL/IO/Union_of_balls_boundary_3_VMD_draw.hpp>
+#ifndef _SBL_IO_PYMOL_DRAWER_HPP_
+#include <SBL/IO/PyMOL_drawer.hpp>
+#endif
+
+#ifndef _SBL_IO_UNION_OF_BALLS_BOUNDARY_3_MOLECULAR_DRAW_HPP_
+#include <SBL/IO/Union_of_balls_boundary_3_molecular_draw.hpp>
 #endif
 
 namespace SBL
@@ -181,6 +209,8 @@ namespace SBL
 
       //! Parameter checking that the Face Shelling Forest will be also reported.
       bool                                         m_report_faces;
+
+      std::string                                  m_molecular_drawer_name;
     
       //! \cond INTERNAL_PUBLIC_METHODS
 
@@ -279,6 +309,10 @@ namespace SBL
       //! Runs the module by building the shelling forest of the input boundary and patch.
       inline void run(Union_of_balls_boundary_3& boundary, const Is_in_patch& is_in_patch = Is_in_patch());
 
+      //! Report the shelling for the drawer.
+      template <class Drawer>
+      inline void report_drawer(Drawer& drawer);
+
       //! @}
 
     };//end class T_Union_of_balls_boundary_patch_shelling_3_module
@@ -296,7 +330,8 @@ namespace SBL
 	m_no_boundary_shell(false),
 	m_is_tree(false),
 	m_treshold_remove_shells(0),
-	m_report_faces(false)
+	m_report_faces(false),
+	m_molecular_drawer_name("vmd")
     {
       Base::get_options()->add_options()
 	("no-boundary-shell",
@@ -310,7 +345,9 @@ namespace SBL
 	 "Treshold on the minimal size of a shell to be included in the ball shelling forest")
 	("report-face-shelling-forest",
 	 boost::program_options::value<bool>(&this->m_report_faces)->default_value(false)->implicit_value(true), 
-	 "Report the face shelling forest and do its statistics in addition");
+	 "Report the face shelling forest and do its statistics in addition")
+	("patch-drawer",
+	 boost::program_options::value<std::string>(&this->m_molecular_drawer_name)->default_value("vmd"), "Drawer for the patches (vmd or pymol)");
     }
 
     template <class ModuleTraits, class OutputArchive>
@@ -322,7 +359,8 @@ namespace SBL
 	m_no_boundary_shell(other.m_no_boundary_shell),
 	m_is_tree(other.m_is_tree),
 	m_treshold_remove_shells(other.m_treshold_remove_shells),
-	m_report_faces(other.m_report_faces)
+	m_report_faces(other.m_report_faces),
+	m_molecular_drawer_name(other.m_molecular_drawer_name)
     {
     }
 
@@ -482,6 +520,11 @@ namespace SBL
     T_Union_of_balls_boundary_patch_shelling_3_module<ModuleTraits, OutputArchive>::
     check_options(std::string& message)const
     {
+      if(this->m_molecular_drawer_name.compare("vmd") != 0 && this->m_molecular_drawer_name.compare("pymol") != 0)
+	{
+	  message = "Error: molecular drawer should be vmd or pymol !";
+	  return false;
+	}
       return Base::check_options(message);
     }
 
@@ -544,62 +587,27 @@ namespace SBL
       delete xml_balls;
       out_xml_balls.close();
 
-      std::ostringstream f_name_balls_vmd;
-      f_name_balls_vmd << prefix << "_ball_shelling_forest.vmd";
-      std::ofstream out_vmd_balls(f_name_balls_vmd.str().c_str());
-      SBL::IO::VMD_drawer drawer(out_vmd_balls);
-      drawer.set_cloning(true);
-	
-      for(unsigned i = 1; i <= this->m_ball_shelling_forest.get_maximal_shelling_order(); i++)
+      if(this->m_molecular_drawer_name.compare("vmd") == 0)
 	{
-	  //drawing particles with same shelling color
-	  for(typename Ball_shelling_forest::Shells_of_same_order_iterator 
-		it = this->m_ball_shelling_forest.shells_of_same_order_begin(i); it != this->m_ball_shelling_forest.shells_of_same_order_end(i); it++)
-	    {
-	      std::list<typename Union_of_balls_boundary_3::Weighted_alpha_complex_3::Vertex> particles;
-	      for(typename Ball_shelling_forest::Cells_of_shell_iterator 
-		    jt = this->m_ball_shelling_forest.cells_begin(*it); jt != this->m_ball_shelling_forest.cells_end(*it); jt++)
-		particles.push_back(***jt);
-
-	      if(it != this->m_ball_shelling_forest.shells_of_same_order_begin(i))
-		{
-		  drawer.add_new_representation();
-		}
-	      else
-		{
-		  std::ostringstream oss;
-		  oss << "Shells order " << i;
-		  drawer.make_new_molecule(oss.str());
-		  drawer.set_default_representation("vdw");
-		  drawer.set_default_color(this->m_ball_shelling_forest.get_color_of_shell(*it));
-		  drawer.set_graphics_color(this->m_ball_shelling_forest.get_color_of_shell(*it));
-		  drawer.set_added_radius(CGAL::to_double(this->get_boundary()->get_alpha_complex().get_added_radius()));
-		  drawer.delete_first_representation();
-		  drawer.add_new_representation();
-		}
-	      drawer << std::make_pair(particles.begin(), particles.end());
-	    }
-
-	  for(typename Face_shelling_forest::Shells_of_same_order_iterator 
-		it = this->m_face_shelling_forest.shells_of_same_order_begin(i); it != this->m_face_shelling_forest.shells_of_same_order_end(i); it++)
-	    {
-	      for(typename Face_shelling_forest::Cells_of_shell_iterator 
-		    jt = this->m_face_shelling_forest.cells_begin(*it); jt != this->m_face_shelling_forest.cells_end(*it); jt++)
-		{
-		  typename Union_of_balls_boundary_3::Halfedge_handle h = (**jt)->halfedge();
-		  typename Union_of_balls_boundary_3::Halfedge_handle end = h;
-		  drawer.set_graphics_color("green");
-
-		  do
-		    {
-		      drawer << std::make_pair((const Union_of_balls_boundary_3*)this->m_boundary, h);
-		      drawer << std::make_pair((const Union_of_balls_boundary_3*)this->m_boundary, h->opposite());
-		      h = h->next();
-		    }
-		  while(h != end);
-		}
-	    }
+	  std::ostringstream f_name_balls_vmd;
+	  f_name_balls_vmd << prefix << "_ball_shelling_forest.vmd";
+	  std::ofstream out_vmd_balls(f_name_balls_vmd.str().c_str());
+	  SBL::IO::VMD_drawer drawer(out_vmd_balls);
+	  drawer.set_cloning(true);
+	  this->report_drawer(drawer);
 	}
+      else if(this->m_molecular_drawer_name.compare("pymol") == 0)
+	{
+	  std::ostringstream f_name_balls_pymol;
+	  f_name_balls_pymol << prefix << "_ball_shelling_forest.py";
+	  std::ofstream out_pymol_balls(f_name_balls_pymol.str().c_str());
+	  SBL::IO::PyMOL_drawer drawer(out_pymol_balls);
+	  drawer.set_cloning(true);
+	  this->report_drawer(drawer);
+	}
+
+
+	
     }
 
     template <class ModuleTraits, class OutputArchive>
@@ -615,6 +623,58 @@ namespace SBL
       Union_of_balls_boundary_patch_shelling_3()(this->m_face_shelling_forest, 
 						 this->m_ball_shelling_forest, 
 						 this->m_is_tree, this->m_treshold_remove_shells);
+    }
+
+    template <class ModuleTraits, class OutputArchive>
+    template <class Drawer>
+    void
+    T_Union_of_balls_boundary_patch_shelling_3_module<ModuleTraits, OutputArchive>::
+    report_drawer(Drawer& drawer)
+    {
+      drawer.set_added_radius(CGAL::to_double(this->get_boundary()->get_alpha_complex().get_added_radius()));
+
+      std::list<std::pair<const Union_of_balls_boundary_3*, typename Union_of_balls_boundary_3::Halfedge_handle> > boundaries;
+      for(unsigned i = 1; i <= this->m_ball_shelling_forest.get_maximal_shelling_order(); i++)
+	{
+	  std::list<typename Union_of_balls_boundary_3::Weighted_alpha_complex_3::Vertex> particles;
+	  //drawing particles with same shelling color
+	  for(typename Ball_shelling_forest::Shells_of_same_order_iterator 
+		it = this->m_ball_shelling_forest.shells_of_same_order_begin(i); it != this->m_ball_shelling_forest.shells_of_same_order_end(i); it++)
+	    {
+	      for(typename Ball_shelling_forest::Cells_of_shell_iterator 
+		    jt = this->m_ball_shelling_forest.cells_begin(*it); jt != this->m_ball_shelling_forest.cells_end(*it); jt++)
+		particles.push_back(***jt);
+	    }
+
+	  std::ostringstream oss;
+	  oss << "Shells_order_" << i;
+	  drawer << std::make_pair(oss.str().c_str(), std::make_pair(particles.begin(), particles.end()));
+	  drawer.finalize_molecule();
+	  drawer.set_representation("vdw");
+	  drawer.set_color(this->m_ball_shelling_forest.get_color_of_shell(*this->m_ball_shelling_forest.shells_of_same_order_begin(i)));
+	  drawer.set_graphics_color(this->m_ball_shelling_forest.get_color_of_shell(*this->m_ball_shelling_forest.shells_of_same_order_begin(i)));
+	    
+	  for(typename Face_shelling_forest::Shells_of_same_order_iterator 
+		it = this->m_face_shelling_forest.shells_of_same_order_begin(i); it != this->m_face_shelling_forest.shells_of_same_order_end(i); it++)
+	    {
+	      for(typename Face_shelling_forest::Cells_of_shell_iterator 
+		    jt = this->m_face_shelling_forest.cells_begin(*it); jt != this->m_face_shelling_forest.cells_end(*it); jt++)
+		{
+		  typename Union_of_balls_boundary_3::Halfedge_handle h = (**jt)->halfedge();
+		  typename Union_of_balls_boundary_3::Halfedge_handle end = h;
+		  do
+		    {
+		      boundaries.push_back(std::make_pair((const Union_of_balls_boundary_3*)this->m_boundary, h));
+		      boundaries.push_back(std::make_pair((const Union_of_balls_boundary_3*)this->m_boundary, h->opposite()));
+		      h = h->next();
+		    }
+		  while(h != end);
+		}
+	    }
+	}
+      drawer.set_graphics_color("green");
+      drawer << std::make_pair("Shell_Boundaries", std::make_pair(boundaries.begin(), boundaries.end()));
+      drawer.finalize_molecule();
     }
 
   }//end namespace Modules

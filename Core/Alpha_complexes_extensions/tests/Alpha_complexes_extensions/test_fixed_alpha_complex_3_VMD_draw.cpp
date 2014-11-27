@@ -8,7 +8,7 @@
 #include <CGAL/Fixed_alpha_shape_cell_base_3.h>
 #include <CGAL/Fixed_alpha_shape_3.h>
 #include <SBL/IO/VMD_drawer.hpp>
-#include <SBL/IO/Alpha_complex_3_VMD_draw.hpp>
+#include <SBL/IO/Alpha_complex_3_molecular_draw.hpp>
 
 //Instantiation of the 3D weighted alpha-complex with CGAL, using
 //rational number types.

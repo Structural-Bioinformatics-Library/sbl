@@ -444,15 +444,17 @@ for b in batch.split_per_selected_options(["option-name-1", "option-name-2"]):
 In all cases, one output directory is created per batch with the
 convention of the section \ref sec-batch-manager-using-prereqs-batches
 
-\Remark{
+\sbl_begin{remark}
 Consider the case where the specification file contains NFO, e.g. NFO
 a a-one a-two, where the function split_per_NFO() is called, and where
 the executable called does not incorporate the values of the NFO
 options in the output filenames. In that case, the output directory
 does not contains the values of NFO, and the files found in that
-directory do not contain them either. In other words, the files produces are lost.
-To fix this issue, two options: either use split_per_NFO(), or make sure that
-the option values appear in the output filenames.}
+directory do not contain them either. In other words, the files
+produces are lost.  To fix this issue, two options: either use
+split_per_NFO(), or make sure that the option values appear in the
+output filenames.
+\sbl_end{remark}
 
 
 \subsection sec-batch-manager-using-examples Examples

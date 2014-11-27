@@ -1,3 +1,27 @@
+// Copyright (c) 2008-2014 Inria Sophia Antipolis - Méditerranée (France).
+// All rights reserved.
+//
+// This file is part of the STRUCTURAL BIOINFORMATICS LIBRARY (SBL, see http://sbl.inria.fr).
+// Inria freely grants, for the duration of the copyright, the worldwide non-exclusive right
+// to use this file for non-commercial research purposes only.
+// This file remains at your institution and is not published, distributed, 
+// or otherwise transferred or made available to other than institution employees
+// and students involved in research under your supervision.
+//
+// NO COMMERCIAL USE, EXPLOITATION NOR DISTRIBUTION IS AUTHORIZED BY THIS LICENSE. 
+// PLEASE CONTACT Inria IF SUCH USE IS DESIRED (sbl-contact@inria.fr).
+//
+// This file is provided "as is" and user undertakes to use the file on its own and entire liability. 
+// Any express or implied warranties, including, but not limited to, the implied warranties of merchantability 
+// and fitness for a particular purpose are disclaimed.
+//
+// You should have received a copy of the license along with SBL (see LICENSE.txt). 
+// If not, see <http://sbl.inria.fr/license>
+//
+// Author(s)     : Frédéric Cazals <frederic.cazals@inria.fr>
+//                 Tom Dreyfus <tom.dreyfus@inria.fr>
+//                
+//                
 #ifndef _SBL_MODULES_MOLECULAR_INTERFACES_MODULE_HPP_
 #define _SBL_MODULES_MOLECULAR_INTERFACES_MODULE_HPP_
 
@@ -40,12 +64,12 @@
 #include <SBL/IO/VMD_drawer.hpp>
 #endif
 
-#ifndef _SBL_IO_MOLECULAR_INTERFACES_VMD_DRAW_HPP_
-#include <SBL/IO/Molecular_interfaces_VMD_draw.hpp>
+#ifndef _SBL_IO_PYMOL_DRAWER_HPP_
+#include <SBL/IO/PyMOL_drawer.hpp>
 #endif
 
-#ifndef _SBL_IO_ALPHA_COMPLEX_OF_MOLECULAR_MODEL_VMD_DRAW_HPP_
-#include <SBL/IO/Alpha_complex_of_molecular_model_VMD_draw.hpp>
+#ifndef _SBL_IO_ALPHA_COMPLEX_OF_MOLECULAR_MODEL_MOLECULAR_DRAW_HPP_
+#include <SBL/IO/Alpha_complex_of_molecular_model_molecular_draw.hpp>
 #endif
 
 namespace SBL
@@ -117,7 +141,7 @@ namespace SBL
 
     public:
 
-      typedef T_Molecular_interfaces_module<ModuleTraits>                       Self;
+      typedef T_Molecular_interfaces_module<ModuleTraits>                              Self;
 
       typedef SBL::Modules::Module_base                                                Base;
 
@@ -248,6 +272,9 @@ namespace SBL
       
       //! Toolbox for computing high-level statistics overthe interfaces.
       Interface_statistics         m_statistics;
+
+
+      std::string                  m_molecular_drawer_name;
 
       //! \cond INTERNAL_PUBLIC_METHODS
       
@@ -408,16 +435,32 @@ namespace SBL
       inline void print_interface_shelling_statistics(const Interface_shelling_forest& shelling, std::ostream& out)const;
 
       //! Draw in a file the input bicolor interface (particles and Voronoi interface).
-      inline void report_VMD_interface(SBL::IO::VMD_drawer& drawer, Bicolor_interface& interface);
+      template <class Drawer, class Interface>
+      inline void report_molecular_interface_Voronoi(const std::string& label, Drawer& drawer, Interface& interface);
+
+      //! Draw in a file the input bicolor interface (particles and Voronoi interface).
+      template <class Drawer, class Interface>
+      inline void report_molecular_interface_partner_1(const std::string& label, Drawer& drawer, Interface& interface);
+
+      //! Draw in a file the input bicolor interface (particles and Voronoi interface).
+      template <class Drawer, class Interface>
+      inline void report_molecular_interface_partner_2(const std::string& label, Drawer& drawer, Interface& interface);
+
+      //! Draw in a file the input bicolor interface (particles and Voronoi interface).
+      template <class Drawer, class Interface>
+      inline void report_molecular_interface_mediator(const std::string& label, Drawer& drawer, Interface& interface);
+
+      //! Draw in a file the input bicolor interface (particles and Voronoi interface).
+      template <class Drawer>
+      inline void report_molecular_interface(Drawer& drawer, Bicolor_interface& interface);
 
       //! Draw in a file the input mediated interface (particles and Voronoi interface).
-      inline void report_VMD_interface(SBL::IO::VMD_drawer& drawer, Mediated_interface& interface);
-
-      //! Draw in a file the input tricolor interface (particles and Voronoi interface).
-      inline void report_VMD_interface(SBL::IO::VMD_drawer& drawer, Tricolor_interface& interface);
+      template <class Drawer>
+      inline void report_molecular_interface(Drawer& drawer, Mediated_interface& interface);
 
       //! Draw in a file the input tricolor interface (particles and Voronoi interface colored by the shelling order of its Voronoi faces).
-      inline void report_VMD_interface(SBL::IO::VMD_drawer& drawer, Tricolor_interface& interface, Interface_shelling_forest& shelling);
+      template <class Drawer>
+      inline void report_molecular_interface(Drawer& drawer, Tricolor_interface& interface, Interface_shelling_forest& shelling);
       
       //! @}
 
@@ -709,13 +752,16 @@ namespace SBL
 	m_extra_interfaces(false),
 	m_interface_shelling(false),
 	m_partners_forest(NULL),
-	m_mediators_forest(NULL)
+	m_mediators_forest(NULL),
+	m_molecular_drawer_name("vmd")
     {
       this->get_options()->add_options()
 	("extra-interfaces",
 	 boost::program_options::value<bool>(&this->m_extra_interfaces)->default_value(false)->implicit_value(true), "Report only interfaces between labels having no common ancestors")
 	("interface-shelling",
-	 boost::program_options::value<bool>(&this->m_interface_shelling)->default_value(false)->implicit_value(true), "Do the shelling of each non empty tricolor interface");
+	 boost::program_options::value<bool>(&this->m_interface_shelling)->default_value(false)->implicit_value(true), "Do the shelling of each non empty tricolor interface")
+	("interface-drawer",
+	 boost::program_options::value<std::string>(&this->m_molecular_drawer_name)->default_value("vmd"), "Drawer for the interfaces (vmd or pymol)");
     }
 
     template <class ModuleTraits>
@@ -726,7 +772,8 @@ namespace SBL
 	m_extra_interfaces(other.m_extra_interfaces),
 	m_interface_shelling(other.m_interface_shelling),
 	m_partners_forest(NULL),
-	m_mediators_forest(NULL)
+	m_mediators_forest(NULL),
+	m_molecular_drawer_name(other.m_molecular_drawer_name)
     {
     }
   
@@ -992,6 +1039,11 @@ namespace SBL
     T_Molecular_interfaces_module<ModuleTraits>::
     check_options(std::string& message)const
     {
+      if(this->m_molecular_drawer_name.compare("vmd") != 0 && this->m_molecular_drawer_name.compare("pymol") != 0)
+	{
+	  message = "Error: molecular drawer should be vmd or pymol !";
+	  return false;
+	}
       return Base::check_options(message);
     }
 
@@ -1027,7 +1079,14 @@ namespace SBL
 		Partner_labels_traits::to_string(partner_1) + Partner_labels_traits::to_string(partner_2) +
 		"__interfaces.vmd";
 	      std::ofstream* vmd_out = NULL;
-	      SBL::IO::VMD_drawer* drawer = NULL;
+	      SBL::IO::VMD_drawer* vmd_drawer = NULL;
+
+	      std::string f_name_pymol =
+		prefix + "_" + 
+		Partner_labels_traits::to_string(partner_1) + Partner_labels_traits::to_string(partner_2) +
+		"__interfaces.py";
+	      std::ofstream* pymol_out = NULL;
+	      SBL::IO::PyMOL_drawer* pymol_drawer = NULL;
 
 	      Partner_label it_root = partner_1;
 	      while(Partner_labels_traits::get_parent_of(it_root) != it_root && it_root != partner_2)
@@ -1078,11 +1137,23 @@ namespace SBL
 		      std::string bio_name = Partner_labels_traits::to_string(partner_1) + Partner_labels_traits::to_string(partner_2) + "_interface_output";
 		      *xml << boost::serialization::make_nvp(bio_name.c_str(), bio);
 		      
-		      vmd_out = new std::ofstream(f_name_vmd.c_str());
-		      drawer = new SBL::IO::VMD_drawer(*vmd_out);
-		      drawer->set_cloning(true);
-		      drawer->set_added_radius(CGAL::to_double(this->get_structure_classifier()->get_model_classifier().get_geometric_model().get_added_radius()));
-		      this->report_VMD_interface(*drawer, this->get_bicolor_interface(partner_1, partner_2));
+		      if(this->m_molecular_drawer_name.compare("vmd") == 0)
+			{
+			  vmd_out = new std::ofstream(f_name_vmd.c_str());
+			  vmd_drawer = new SBL::IO::VMD_drawer(*vmd_out);
+			  vmd_drawer->set_cloning(true);
+			  vmd_drawer->set_added_radius(CGAL::to_double(this->get_structure_classifier()->get_model_classifier().get_geometric_model().get_added_radius()));
+			  this->report_molecular_interface(*vmd_drawer, this->get_bicolor_interface(partner_1, partner_2));
+			}
+		      else if(this->m_molecular_drawer_name.compare("pymol") == 0)
+			{
+			  pymol_out = new std::ofstream(f_name_pymol.c_str());
+			  pymol_drawer = new SBL::IO::PyMOL_drawer(*pymol_out);
+			  pymol_drawer->set_cloning(true);
+			  pymol_drawer->set_added_radius(CGAL::to_double(this->get_structure_classifier()->get_model_classifier().get_geometric_model().get_added_radius()));
+			  this->report_molecular_interface(*pymol_drawer, this->get_bicolor_interface(partner_1, partner_2));
+
+			}
 		    }
 
 		  typename std::list<Mediated_interface_oserialization>::const_iterator mios_it = mios.begin();
@@ -1097,14 +1168,26 @@ namespace SBL
 			    "_interface_output";
 			  *xml << boost::serialization::make_nvp(mio_name.c_str(), *mios_it);
 
-			  if(vmd_out == NULL)
+			  if(this->m_molecular_drawer_name.compare("vmd") == 0 && vmd_out == NULL)
 			    {
 			      vmd_out = new std::ofstream(f_name_vmd.c_str());
-			      drawer = new SBL::IO::VMD_drawer(*vmd_out);
-			      drawer->set_cloning(true);
-			      drawer->set_added_radius(CGAL::to_double(this->get_structure_classifier()->get_model_classifier().get_geometric_model().get_added_radius()));
+			      vmd_drawer = new SBL::IO::VMD_drawer(*vmd_out);
+			      vmd_drawer->set_cloning(true);
+			      vmd_drawer->set_added_radius(CGAL::to_double(this->get_structure_classifier()->get_model_classifier().get_geometric_model().get_added_radius()));
 			    }
-			  this->report_VMD_interface(*drawer, mios_it->interface);
+			  else if(this->m_molecular_drawer_name.compare("pymol") == 0 && pymol_out == NULL)
+			    {
+			      pymol_out = new std::ofstream(f_name_pymol.c_str());
+			      pymol_drawer = new SBL::IO::PyMOL_drawer(*pymol_out);
+			      pymol_drawer->set_cloning(true);
+			      pymol_drawer->set_added_radius(CGAL::to_double(this->get_structure_classifier()->get_model_classifier().get_geometric_model().get_added_radius()));
+			    }
+			 
+			  if(vmd_drawer != NULL)
+			    this->report_molecular_interface(*vmd_drawer, mios_it->interface);
+			  else if(pymol_drawer != NULL)
+			    this->report_molecular_interface(*pymol_drawer, mios_it->interface);
+
 			}
 		      if(!tios_it->interface.is_empty())
 			{
@@ -1114,18 +1197,22 @@ namespace SBL
 			  std::string tio_name = ti_name + "_interface_output";
 			  *xml << boost::serialization::make_nvp(tio_name.c_str(), *tios_it);
 
-			  if(vmd_out == NULL)
+			  if(this->m_molecular_drawer_name.compare("vmd") == 0 && vmd_out == NULL)
 			    {
 			      vmd_out = new std::ofstream(f_name_vmd.c_str());
-			      drawer = new SBL::IO::VMD_drawer(*vmd_out);
-			      drawer->set_cloning(true);
+			      vmd_drawer = new SBL::IO::VMD_drawer(*vmd_out);
+			      vmd_drawer->set_cloning(true);
+			      vmd_drawer->set_added_radius(CGAL::to_double(this->get_structure_classifier()->get_model_classifier().get_geometric_model().get_added_radius()));
+			    }
+			  else if(this->m_molecular_drawer_name.compare("pymol") == 0 && pymol_out == NULL)
+			    {
+			      pymol_out = new std::ofstream(f_name_pymol.c_str());
+			      pymol_drawer = new SBL::IO::PyMOL_drawer(*pymol_out);
+			      pymol_drawer->set_cloning(true);
+			      pymol_drawer->set_added_radius(CGAL::to_double(this->get_structure_classifier()->get_model_classifier().get_geometric_model().get_added_radius()));
 			    }
 
-			  if(!this->m_interface_shelling)
-			    {
-			      this->report_VMD_interface(*drawer, tios_it->interface);
-			    }
-			  else
+			  if(this->m_interface_shelling)
 			    {
 			      std::string f_name_dot = prefix + ti_name + "_interface-shelling.dot";
 			      std::string f_name_so_xml = prefix + ti_name + "_interface-shelling.xml";
@@ -1141,14 +1228,30 @@ namespace SBL
 			      so_xml_out.close();
 			      dot_out.close();
 
-			      this->report_VMD_interface(*drawer, tios_it->interface, shelling);
+			      if(vmd_drawer != NULL)
+				this->report_molecular_interface(*vmd_drawer, tios_it->interface, shelling);
+			      else if(pymol_drawer != NULL)
+				this->report_molecular_interface(*pymol_drawer, tios_it->interface, shelling);
 			    }
 
 			}
 		    }
 
-		  delete vmd_out;
-		  delete drawer;
+		  if(vmd_out != NULL)
+		    {
+		      assert(vmd_out->is_open());
+		      delete vmd_out;
+		    }
+		  if(vmd_drawer != NULL)
+		    delete vmd_drawer;
+
+		  if(pymol_out != NULL)
+		    {
+		      assert(pymol_out->is_open());
+		      delete pymol_out;
+		    }
+		  else if(pymol_drawer != NULL)
+		    delete pymol_drawer;
 		  delete xml;
 		  xml_out.close();
 		}
@@ -1446,18 +1549,13 @@ namespace SBL
     }
       
     template <class ModuleTraits>
+    template <class Drawer, class Interface>
     void
     T_Molecular_interfaces_module<ModuleTraits>::
-    report_VMD_interface(SBL::IO::VMD_drawer& drawer, Bicolor_interface& interface)
+    report_molecular_interface_Voronoi(const std::string& label, Drawer& drawer, Interface& interface)
     {
-      std::string vmd_label =
-	Partner_labels_traits::to_string(interface.get_first_partner()) + 
-	Partner_labels_traits::to_string(interface.get_second_partner()) + 
-	" Interface";
-      drawer << std::make_pair(vmd_label.c_str(), interface);
-		      
       std::list<std::pair<const Alpha_complex*, typename Alpha_complex::Edge> > contacts;
-      for(typename Bicolor_interface::Contacts_iterator it = interface.contacts_begin(); it != interface.contacts_end(); it++)
+      for(typename Interface::Contacts_iterator it = interface.contacts_begin(); it != interface.contacts_end(); it++)
 	{
 	  typename Alpha_complex::Cell_handle c;
 	  int i, j;
@@ -1467,7 +1565,7 @@ namespace SBL
 	}
 
       std::list<std::pair<const Alpha_complex*, typename Alpha_complex::Facet> > frontier;
-      for(typename Bicolor_interface::Frontier_iterator it = interface.frontier_begin(); it != interface.frontier_end(); it++)
+      for(typename Interface::Frontier_iterator it = interface.frontier_begin(); it != interface.frontier_end(); it++)
 	{
 	  typename Alpha_complex::Cell_handle c;
 	  int i, j ,k;
@@ -1476,103 +1574,118 @@ namespace SBL
 					    typename Alpha_complex::Facet(c, 6 - (i + j + k))));
 	}
       
-      drawer.add_new_representation();
       drawer.set_graphics_color("green");
-      drawer << std::make_pair(contacts.begin(), contacts.end());
+      drawer << std::make_pair((label + "_Interface").c_str(),
+			       std::make_pair(contacts.begin(), contacts.end()));
       
       drawer.set_graphics_color("gray");
       drawer << std::make_pair(frontier.begin(), frontier.end());
+      drawer.finalize_molecule();
+
     }
       
     template <class ModuleTraits>
+    template <class Drawer, class Interface>
     void
     T_Molecular_interfaces_module<ModuleTraits>::
-    report_VMD_interface(SBL::IO::VMD_drawer& drawer, Mediated_interface& interface)
+    report_molecular_interface_partner_1(const std::string& label, Drawer& drawer, Interface& interface)
     {
-      std::string vmd_label = 
+      std::list<typename Particle_traits::Particle_base> particles_1;
+      typename Interface::Particles_of_label_iterator
+	it = interface.particles_begin(interface.get_first_partner());
+      for(; it != interface.particles_end(interface.get_first_partner()); it++)
+	particles_1.push_back(**it);
+      drawer.set_graphics_color("blue");
+      drawer << std::make_pair((label + "_Partner_" + Partner_labels_traits::to_string(interface.get_first_partner())).c_str(),
+			       std::make_pair(particles_1.begin(), particles_1.end()));
+      drawer.finalize_molecule();
+      drawer.set_representation("vdw");
+      drawer.set_color("blue");
+
+    }
+      
+    template <class ModuleTraits>
+    template <class Drawer, class Interface>
+    void
+    T_Molecular_interfaces_module<ModuleTraits>::
+    report_molecular_interface_partner_2(const std::string& label, Drawer& drawer, Interface& interface)
+    {
+      std::list<typename Particle_traits::Particle_base> particles_2;
+      typename Interface::Particles_of_label_iterator
+	it = interface.particles_begin(interface.get_second_partner());
+      for(; it != interface.particles_end(interface.get_second_partner()); it++)
+	particles_2.push_back(**it);
+      drawer.set_graphics_color("red");
+      drawer << std::make_pair((label + "_Partner_" + Partner_labels_traits::to_string(interface.get_second_partner())).c_str(), 
+			       std::make_pair(particles_2.begin(), particles_2.end()));
+      drawer.finalize_molecule();
+      drawer.set_representation("vdw");
+      drawer.set_color("red");
+
+    }
+      
+    template <class ModuleTraits>
+    template <class Drawer, class Interface>
+    void
+    T_Molecular_interfaces_module<ModuleTraits>::
+    report_molecular_interface_mediator(const std::string& label, Drawer& drawer, Interface& interface)
+    {
+      std::list<typename Particle_traits::Particle_base> particles_M;
+      typename Interface::Particles_of_label_iterator
+	it = interface.particles_begin(interface.get_mediator());
+      for(; it != interface.particles_end(interface.get_mediator()); it++)
+	particles_M.push_back(**it);
+      drawer.set_graphics_color("gray");
+      drawer << std::make_pair((label + "_Mediator_" + Mediator_labels_traits::to_string(interface.get_mediator())).c_str(),
+			       std::make_pair(particles_M.begin(), particles_M.end()));
+      drawer.finalize_molecule();
+      drawer.set_representation("vdw");
+      drawer.set_color("gray");
+
+    }
+      
+    template <class ModuleTraits>
+    template <class Drawer>
+    void
+    T_Molecular_interfaces_module<ModuleTraits>::
+    report_molecular_interface(Drawer& drawer, Bicolor_interface& interface)
+    {
+      std::string label =
+	Partner_labels_traits::to_string(interface.get_first_partner()) + 
+	Partner_labels_traits::to_string(interface.get_second_partner());
+
+      this->report_molecular_interface_Voronoi(label, drawer, interface);
+      this->report_molecular_interface_partner_1(label, drawer, interface);
+      this->report_molecular_interface_partner_2(label, drawer, interface);
+    }
+      
+    template <class ModuleTraits>
+    template <class Drawer>
+    void
+    T_Molecular_interfaces_module<ModuleTraits>::
+    report_molecular_interface(Drawer& drawer, Mediated_interface& interface)
+    {
+      std::string label = 
 	Partner_labels_traits::to_string(interface.get_first_partner()) + Mediator_labels_traits::to_string(interface.get_mediator()) + "-" +
-	Partner_labels_traits::to_string(interface.get_second_partner()) + Mediator_labels_traits::to_string(interface.get_mediator()) + " Interface";
-      drawer << std::make_pair(vmd_label.c_str(), interface);
-		      
-      std::list<std::pair<const Alpha_complex*, typename Alpha_complex::Edge> > contacts;
-      for(typename Mediated_interface::Contacts_iterator it = interface.contacts_begin(); it != interface.contacts_end(); it++)
-	{
-	  typename Alpha_complex::Cell_handle c;
-	  int i, j;
-	  this->get_structure_classifier()->get_model_classifier().get_geometric_model().is_edge((*it).get<0>(), (*it).get<1>(), c, i, j);
-	  contacts.push_back(std::make_pair(&this->get_structure_classifier()->get_model_classifier().get_geometric_model(),
-					    typename Alpha_complex::Edge(c, i, j)));
-	}
+	Partner_labels_traits::to_string(interface.get_second_partner()) + Mediator_labels_traits::to_string(interface.get_mediator());
 
-      std::list<std::pair<const Alpha_complex*, typename Alpha_complex::Facet> > frontier;
-      for(typename Mediated_interface::Frontier_iterator it = interface.frontier_begin(); it != interface.frontier_end(); it++)
-	{
-	  typename Alpha_complex::Cell_handle c;
-	  int i, j ,k;
-	  this->get_structure_classifier()->get_model_classifier().get_geometric_model().is_facet((*it).get<0>(), (*it).get<1>(), (*it).get<2>(), c, i, j, k);
-	  frontier.push_back(std::make_pair(&this->get_structure_classifier()->get_model_classifier().get_geometric_model(),
-					    typename Alpha_complex::Facet(c, 6 - (i + j + k))));
-	}
-      
-      drawer.add_new_representation();
-      drawer.set_graphics_color("green");
-      drawer << std::make_pair(contacts.begin(), contacts.end());
-
-      drawer.set_graphics_color("gray");
-      drawer << std::make_pair(frontier.begin(), frontier.end());
+      this->report_molecular_interface_Voronoi(label, drawer, interface);
+      this->report_molecular_interface_partner_1(label, drawer, interface);
+      this->report_molecular_interface_partner_2(label, drawer, interface);
+      this->report_molecular_interface_mediator(label, drawer, interface);
     }
       
     template <class ModuleTraits>
+    template <class Drawer>
     void
     T_Molecular_interfaces_module<ModuleTraits>::
-    report_VMD_interface(SBL::IO::VMD_drawer& drawer, Tricolor_interface& interface)
+    report_molecular_interface(Drawer& drawer, Tricolor_interface& interface, Interface_shelling_forest& shelling)
     {
-      std::string vmd_label = 
+      std::string label = 
 	Partner_labels_traits::to_string(interface.get_first_partner()) + 
 	Partner_labels_traits::to_string(interface.get_second_partner()) +
-	Mediator_labels_traits::to_string(interface.get_mediator()) + " Interface";
-      drawer << std::make_pair(vmd_label.c_str(), interface);
+	Mediator_labels_traits::to_string(interface.get_mediator());
 		      
-      std::list<std::pair<const Alpha_complex*, typename Alpha_complex::Edge> > contacts;
-      for(typename Tricolor_interface::Contacts_iterator it = interface.contacts_begin(); it != interface.contacts_end(); it++)
-	{
-	  typename Alpha_complex::Cell_handle c;
-	  int i, j;
-	  this->get_structure_classifier()->get_model_classifier().get_geometric_model().is_edge((*it).get<0>(), (*it).get<1>(), c, i, j);
-	  contacts.push_back(std::make_pair(&this->get_structure_classifier()->get_model_classifier().get_geometric_model(),
-					    typename Alpha_complex::Edge(c, i, j)));
-	}
-
-      std::list<std::pair<const Alpha_complex*, typename Alpha_complex::Facet> > frontier;
-      for(typename Tricolor_interface::Frontier_iterator it = interface.frontier_begin(); it != interface.frontier_end(); it++)
-	{
-	  typename Alpha_complex::Cell_handle c;
-	  int i, j ,k;
-	  this->get_structure_classifier()->get_model_classifier().get_geometric_model().is_facet((*it).get<0>(), (*it).get<1>(), (*it).get<2>(), c, i, j, k);
-	  frontier.push_back(std::make_pair(&this->get_structure_classifier()->get_model_classifier().get_geometric_model(),
-					    typename Alpha_complex::Facet(c, 6 - (i + j + k))));
-	}
-      
-      drawer.add_new_representation();
-      drawer.set_graphics_color("green");
-      drawer << std::make_pair(contacts.begin(), contacts.end());
-
-      drawer.set_graphics_color("gray");
-      drawer << std::make_pair(frontier.begin(), frontier.end());      
-    }
-      
-    template <class ModuleTraits>
-    void
-    T_Molecular_interfaces_module<ModuleTraits>::
-    report_VMD_interface(SBL::IO::VMD_drawer& drawer, Tricolor_interface& interface, Interface_shelling_forest& shelling)
-    {
-      std::string vmd_label = 
-	Partner_labels_traits::to_string(interface.get_first_partner()) + 
-	Partner_labels_traits::to_string(interface.get_second_partner()) +
-	Mediator_labels_traits::to_string(interface.get_mediator()) + " Interface";
-      drawer << std::make_pair(vmd_label.c_str(), interface);
-		      
-      drawer.add_new_representation();
       //drawing Voronoi interface with shelling colors
       for(typename Interface_shelling_forest::Shells_iterator it = shelling.shells_begin(); it != shelling.shells_end(); it++)
 	{
@@ -1588,7 +1701,10 @@ namespace SBL
 						typename Alpha_complex::Edge(c, i, j)));
 	    }
 	  drawer.set_graphics_color(shelling.get_color_of_shell(*it));
-	  drawer << std::make_pair(contacts.begin(), contacts.end());
+	  if(it == shelling.shells_begin())
+	    drawer << std::make_pair((label + "_Shelling").c_str(), std::make_pair(contacts.begin(), contacts.end()));
+	  else
+	    drawer << std::make_pair(contacts.begin(), contacts.end());
 	}
 
       std::list<std::pair<const Alpha_complex*, typename Alpha_complex::Facet> > frontier;
@@ -1601,7 +1717,8 @@ namespace SBL
 					    typename Alpha_complex::Facet(c, 6 - (i + j + k))));
 	}
       drawer.set_graphics_color("gray");
-      drawer << std::make_pair(frontier.begin(), frontier.end());  
+      drawer << std::make_pair(frontier.begin(), frontier.end()); 
+      drawer.finalize_molecule(); 
     }
 
   }//end namespace Modules

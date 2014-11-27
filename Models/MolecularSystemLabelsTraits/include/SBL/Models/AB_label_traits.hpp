@@ -1,3 +1,27 @@
+// Copyright (c) 2008-2014 Inria Sophia Antipolis - Méditerranée (France).
+// All rights reserved.
+//
+// This file is part of the STRUCTURAL BIOINFORMATICS LIBRARY (SBL, see http://sbl.inria.fr).
+// Inria freely grants, for the duration of the copyright, the worldwide non-exclusive right
+// to use this file for non-commercial research purposes only.
+// This file remains at your institution and is not published, distributed, 
+// or otherwise transferred or made available to other than institution employees
+// and students involved in research under your supervision.
+//
+// NO COMMERCIAL USE, EXPLOITATION NOR DISTRIBUTION IS AUTHORIZED BY THIS LICENSE. 
+// PLEASE CONTACT Inria IF SUCH USE IS DESIRED (sbl-contact@inria.fr).
+//
+// This file is provided "as is" and user undertakes to use the file on its own and entire liability. 
+// Any express or implied warranties, including, but not limited to, the implied warranties of merchantability 
+// and fitness for a particular purpose are disclaimed.
+//
+// You should have received a copy of the license along with SBL (see LICENSE.txt). 
+// If not, see <http://sbl.inria.fr/license>
+//
+// Author(s)     : Frédéric Cazals <frederic.cazals@inria.fr>
+//                 Tom Dreyfus <tom.dreyfus@inria.fr>
+//                
+//                
 #ifndef _SBL_MODELS_AB_LABEL_TRAITS_HPP_
 #define _SBL_MODELS_AB_LABEL_TRAITS_HPP_
 
@@ -100,6 +124,8 @@ namespace SBL
 
 	std::vector<std::string>                    m_partners;
 
+	bool                                        m_serialize_labels;
+
       public:
 
 	inline void add_partner(const std::string& partner)
@@ -109,10 +135,21 @@ namespace SBL
 
       public:
 
+	inline void set_serialize_labels(bool b)
+	{
+	  this->m_serialize_labels = b;
+	}
+
+	inline bool get_serialize_labels(void)const
+	{
+	  return this->m_serialize_labels;
+	}
+
 	inline bool set_options(boost::program_options::options_description& options)
 	{
 	  options.add_options()
-	    ("partners,P",boost::program_options::value<std::vector<std::string> >(&this->m_partners),"Specifying one of the two partners (AB): regexp  [A-Z]+");
+	    ("partners,P",boost::program_options::value<std::vector<std::string> >(&this->m_partners),"Specifying one of the two partners (AB): regexp  [A-Z]+")
+	    ("serialize-labels",boost::program_options::value<bool>(&this->m_serialize_labels)->default_value(false)->implicit_value(true),"Tag checking that labels are serialized with the particles.");
 	  return true;
 	}
 
@@ -170,7 +207,8 @@ namespace SBL
 	    return std::make_pair(false, A_LABEL);
 	}
       };
-  
+
+ 
     };
 
   }//end namespace Models

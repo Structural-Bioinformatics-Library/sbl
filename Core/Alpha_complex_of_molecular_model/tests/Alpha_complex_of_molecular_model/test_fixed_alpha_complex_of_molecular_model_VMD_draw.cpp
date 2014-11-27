@@ -14,7 +14,7 @@
 //Alpha-complex for particles
 #include <SBL/CSB/Alpha_complex_of_molecular_model.hpp>
 //VMD draw
-#include <SBL/IO/Alpha_complex_of_molecular_model_VMD_draw.hpp>
+#include <SBL/IO/Alpha_complex_of_molecular_model_molecular_draw.hpp>
 #include <SBL/IO/VMD_drawer.hpp>
 
 typedef SBL::Models::Default_annotated_atom_with_epick_traits                                  Particle_traits;
