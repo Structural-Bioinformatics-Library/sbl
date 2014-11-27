@@ -124,8 +124,6 @@ namespace SBL
 
 	std::vector<std::string>                    m_partners;
 
-	bool                                        m_serialize_labels;
-
       public:
 
 	inline void add_partner(const std::string& partner)
@@ -135,21 +133,10 @@ namespace SBL
 
       public:
 
-	inline void set_serialize_labels(bool b)
-	{
-	  this->m_serialize_labels = b;
-	}
-
-	inline bool get_serialize_labels(void)const
-	{
-	  return this->m_serialize_labels;
-	}
-
 	inline bool set_options(boost::program_options::options_description& options)
 	{
 	  options.add_options()
-	    ("partners,P",boost::program_options::value<std::vector<std::string> >(&this->m_partners),"Specifying one of the two partners (AB): regexp  [A-Z]+")
-	    ("serialize-labels",boost::program_options::value<bool>(&this->m_serialize_labels)->default_value(false)->implicit_value(true),"Tag checking that labels are serialized with the particles.");
+	    ("partners,P",boost::program_options::value<std::vector<std::string> >(&this->m_partners),"Specifying one of the two partners (AB): regexp  [A-Z]+");
 	  return true;
 	}
 
