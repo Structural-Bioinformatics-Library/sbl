@@ -231,6 +231,13 @@ vertices. With that, we should be able to reconstruct the Tomato algorithm.
    value is a set of pairs (cp index 0, cp index 1) sorted by
    increasing persistence.
 
+Each critical vertex is represented by a Union Find vertex. For each
+critical vertex of index 1, Union-Find is used to merge the incident
+critical vertices of index 0. At this step, the persistence is
+associated to the critical vertex with the highest height. All
+persistences are stored in the persistence diagram that will be
+returned.
+
 This could be used directly on MSW complex: VertexType is the
 Critical_vertex type of the MSW complex, the HeightFunction is the
 HeightFunction of the MSW complex, GetIncidentExtrema is made from the
