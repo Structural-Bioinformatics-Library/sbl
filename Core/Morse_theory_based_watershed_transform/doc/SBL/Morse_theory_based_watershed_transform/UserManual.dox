@@ -46,19 +46,13 @@ In order to achieve this goal, we need the following data structures:
 
 The different algorithms that are used are:
 
--- class T_Morse_Smale_Witten_chain_complex_from_weighted_graph_builder<???>
+-- class Morse_Smale_Witten_chain_complex_from_weighted_graph_builder
 
--- class T_Morse_Smale_Witten_chain_complex_from_NNG_builder<???>
+-- class T_Morse_Smale_Witten_chain_complex_from_NNG_builder<FlowOperator>
 
--- class T_Morse_theory_based_watershed_transform<???>
-
--- class T_Morse_theory_based_watershed_transform<???>
+-- class T_Morse_theory_based_watershed_transform<VertexType, HeightFunction, GetIncidentExtrema>
 
 -- class T_Morse_coalescence_forest_builder<MorseSmaleWittenChainComplex>
-
--- the Disconnectivity_forest (DF) : it is represented using a simple boost
-   graph. It should be as the actual active_graph with no particular
-   restriction, except that it is a binary forest.
 
 The different data structures (not the typedefs) and algorithms are detailed now.
 ---------------------------------------------------------------------------------------------------------------
@@ -213,46 +207,29 @@ and compute the MSWCC from the weighted graph. Since the weighted
 graph and the MSWCC are arguments of the functor, there is no need to
 template the class with these types. The algorithm consists on:
 
--- Create a Union Find structure where each vertex in Union Find is a vertex of NNG
+-- For each vertex u in the weighted graph, insert it as a critical point of index 0 in the MSWCC.
 
--- For each vertex u in NNG, sorted by increasing height, process its
-   lower star, meaning that we are looking for the vertices lower than
-   u in its neighborhood and looking for the lowest vertex in their
-   independent set in the Union Find structure:
-
--- -- if there is no lower vertex, u is a critical point of index 0 and is inserted in the MSWCC.
-
--- -- if there is only one resulting independent set, u is not a
-      critical point and is inserted in the stable manifold of the
-      critical point it flows to (either of index 0 or 1). The Union
-      Find structure is updated and the lowest vertex in the
-      independent set is remembered.
-
--- -- if there are two independent sets, u is a critical point of
-      index 1 and is inserted in the MSWCC. The Union Find structure
-      is updated and the lowest vertex in the independent set is
-      remembered.
-
--- -- if there are more than two independent sets, we do not handle
-      this case and say that it is degenerated.
+-- For each edge e in the weighted graph, insert it as a critical point of index 1 in the MSWCC.
 
 ---------------------------------------------------------------------------------------------------------------
 
-Tomato : it should work either on a NNG, a MSW complex or a simple
-weighted graph.
+T_Morse_theory_based_watershed_transform<VertexType, HeightFunction, GetIncidentExtrema>
+
+
+It should work either on a NNG, a MSW complex or a simple weighted
+graph.
 
 The first idea is to sort all critical vertices by increasing order of
 height, and to have an operator that returns the faces of the critical
 vertices. With that, we should be able to reconstruct the Tomato algorithm.
 
-T_Persistence_0<VertexType, HeightFunction, GetIncidentExtrema>
-
 -- OutputIterator operator()(InputIterator begin, InputIterator end,
    OutputIterator) : The input is a range of critical vertices that
-   should be sorted related to the height. The persistence of each
-   critical point for which their is no face (extremum) is computed
-   using an union-find algorithm. The returned value is a set
-   of pairs (extremum, saddle) sorted by increasing persistence.
+   should be sorted related to the height (or that will be). The
+   persistence of each critical point for which their is no face
+   (extremum) is computed using an union-find algorithm. The returned
+   value is a set of pairs (cp index 0, cp index 1) sorted by
+   increasing persistence.
 
 This could be used directly on MSW complex: VertexType is the
 Critical_vertex type of the MSW complex, the HeightFunction is the
@@ -271,19 +248,9 @@ HeightFunction returns the weight of an edge, or the min weight among
 all incident edges of a vertex, GetIncidentExtrema returns empty set
 for a vertex and the incident vertices for an edge.
 
-
 ---------------------------------------------------------------------------------------------------------------
 
-Persistence_diagram:
-
-It is just a representation of the persistences as a diagram and
-should not be a class by itself. Just simply use module framework to
-plot persistence diagram, or add it as an option of T_Persistence_0
-
-
----------------------------------------------------------------------------------------------------------------
-
-Disconnectivity_forest:
+T_Morse_coalescence_forest_builder<MorseSmaleWittenChainComplex>
 
 It is constructed from the MSW complex as follows:
 
