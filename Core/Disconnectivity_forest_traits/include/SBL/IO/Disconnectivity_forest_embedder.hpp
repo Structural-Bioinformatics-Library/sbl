@@ -104,7 +104,8 @@ namespace SBL
 	  m_y_dilatation(1),
 	  m_coordinates(boost::num_vertices(forest)),
 	  m_number_of_vertices_map(boost::num_vertices(forest), 0),
-	  m_number_of_leaves_map(boost::num_vertices(forest), 0)
+	  m_number_of_leaves_map(boost::num_vertices(forest), 0),
+	  m_is_increasing_weights(true)
       {	  
 	bool is_decided = false;
 	typename Forest_traits::edge_iterator it = boost::edges(forest).first;
