@@ -80,7 +80,7 @@ namespace SBL
        }
     */
     template <class HeightFunction, class StableManifoldTraits>
-    T_Morse_Smale_Witten_chain_complex
+    class T_Morse_Smale_Witten_chain_complex
     {
 
       //Types
@@ -102,6 +102,14 @@ namespace SBL
       typedef typename Directed_acyclic_graph::Vertex                                   Critical_vertex;
 
       typedef typename std::size_t                                                      Index_type;
+
+      typedef typename Directed_acyclic_graph::Vertices_iterator                        Critical_vertices_iterator;
+
+      typedef typename Directed_acyclic_graph::Layer_iterator                           Critical_vertices_of_same_index_iterator;
+
+      typedef typename Directed_acyclic_graph::Children_iterator                        Faces_iterator;
+
+      typedef typename Directed_acyclic_graph::Parents_iterator                         Cofaces_iterator;
 
       //! \name Attributes
       //! @{  
@@ -149,29 +157,54 @@ namespace SBL
 
       inline Critical_vertices_iterator critical_vertices_end(void)const;
 
-      inline unsigned get_number_of_faces(Critical_vertex u);
+      inline Critical_vertices_of_same_index_iterator critical_vertices_begin(Index_type k)const;
+
+      inline Critical_vertices_of_same_index_iterator critical_vertices_end(Index_type k)const;
+
+      inline unsigned get_number_of_faces(Critical_vertex u)const;
+
+      //! Checks that u is a face of v.
+      inline bool is_face_of(Critical_vertex u, Critical_vertex v)const;
 
       inline Faces_iterator faces_begin(Critical_vertex u)const;
 
       inline Faces_iterator faces_end(Critical_vertex u)const;
 
-      inline unsigned get_number_of_cofaces(Critical_vertex u);
+      inline unsigned get_number_of_cofaces(Critical_vertex u)const;
 
       inline Cofaces_iterator cofaces_begin(Critical_vertex u)const;
 
       inline Cofaces_iterator cofaces_end(Critical_vertex u)const;
 
       //! @}
-      //! \name Levelsets
+      //! \name Levelsets : cutting should be something related to stable manifolds, or Morse_coalescence_forest
       //! @{  
 
+    public:
 
+      //two problems to note:
+
+      //-- difference between sublevelset and cutoff: a sublevelset consists on merging all the basins until a level and to report all the points of basins that are under water; a cutoff consists only to remove all the points that are above a given height (in this sense, there is no merge at all)
+
+      //-- cut_below is not possible: by cutting below, we remove first the minima, so it is required to compute new minima, that is only possible with a specifica algorithm (for NNG or weighted graph for example)
+
+      //For these two reasons, we need the following:
+
+      //-- a cut_above function here that remove all the points below a given level. This has to update also the associated stable manifolds.
+
+      //-- the watershed transform returns two things: the persistences (computed from the first pass) and the clustering (done in the second pass). We can separate these two steps for running them totally independently (the main is the clustering, and it is possible to run the persistence before, or to run only the persistence)
+
+      //To discuss with Frederic.
+
+
+      inline FT get_height(Critical_vertex u);
 
       //! @}
       //! \name Simplification
       //! @{  
 
-
+      //! Simplifies the given pair of critical points by removing them. It returns the critical vertex that receives those.
+      inline Critical_vertex cancel_pairs(Critical_vertex u, Critical_vertex v);
 
       //! @}
 
@@ -210,10 +243,9 @@ namespace SBL
     T_Morse_Smale_Witten_chain_complex<HeightFunction, StableManifoldTraits>::
     add_critical_vertex(const Point& p, Index_type k)
     {
-      assert(k > 0);
-      while(this->m_dag.get_number_of_layers() < k)
+      while(this->m_dag.get_number_of_layers() <= k)
 	this->m_dag.increment_maximal_height();
-      return this->m_dag.add_vertex(k - 1);
+      return this->m_dag.add_vertex(k);
     }
 
     template <class HeightFunction, class StableManifoldTraits>
@@ -231,28 +263,139 @@ namespace SBL
     T_Morse_Smale_Witten_chain_complex<HeightFunction, StableManifoldTraits>::
     get_index(Critical_vertex u)const
     {
-      return this->m_dag.get_height(u) + 1;
+      return this->m_dag.get_height(u);
     }
 
-    inline unsigned get_number_of_critical_vertices(void)const;
+    template <class HeightFunction, class StableManifoldTraits>
+    unsigned
+    T_Morse_Smale_Witten_chain_complex<HeightFunction, StableManifoldTraits>::
+    get_number_of_critical_vertices(void)const
+    {
+      return this->m_dag.get_number_of_vertices();
+    }
 
-    inline unsigned get_number_of_critical_vertices(Index_type k)const;
+    template <class HeightFunction, class StableManifoldTraits>
+    unsigned
+    T_Morse_Smale_Witten_chain_complex<HeightFunction, StableManifoldTraits>::
+    get_number_of_critical_vertices(Index_type k)const
+    {
+      return this->m_dag.get_number_of_vertices(k);
+    }
 
-    inline Critical_vertices_iterator critical_vertices_begin(void)const;
+    template <class HeightFunction, class StableManifoldTraits>
+    typename T_Morse_Smale_Witten_chain_complex<HeightFunction, StableManifoldTraits>::Critical_vertices_iterator
+    T_Morse_Smale_Witten_chain_complex<HeightFunction, StableManifoldTraits>::
+    critical_vertices_begin(void)const
+    {
+      return this->m_dag.vertices_begin();
+    }
 
-    inline Critical_vertices_iterator critical_vertices_end(void)const;
+    template <class HeightFunction, class StableManifoldTraits>
+    typename T_Morse_Smale_Witten_chain_complex<HeightFunction, StableManifoldTraits>::Critical_vertices_iterator
+    T_Morse_Smale_Witten_chain_complex<HeightFunction, StableManifoldTraits>::
+    critical_vertices_end(void)const
+    {
+      return this->m_dag.vertices_end();
+    }
 
-    inline unsigned get_number_of_faces(Critical_vertex u);
+    template <class HeightFunction, class StableManifoldTraits>
+    typename T_Morse_Smale_Witten_chain_complex<HeightFunction, StableManifoldTraits>::Critical_vertices_of_same_index_iterator
+    T_Morse_Smale_Witten_chain_complex<HeightFunction, StableManifoldTraits>::
+    critical_vertices_begin(Index_type k)const
+    {
+      return this->m_dag.layer_begin(k);
+    }
 
-    inline Faces_iterator faces_begin(Critical_vertex u)const;
+    template <class HeightFunction, class StableManifoldTraits>
+    typename T_Morse_Smale_Witten_chain_complex<HeightFunction, StableManifoldTraits>::Critical_vertices_of_same_index_iterator
+    T_Morse_Smale_Witten_chain_complex<HeightFunction, StableManifoldTraits>::
+    critical_vertices_end(Index_type k)const
+    {
+      return this->m_dag.layer_end(k);
+    }
 
-    inline Faces_iterator faces_end(Critical_vertex u)const;
+    template <class HeightFunction, class StableManifoldTraits>
+    unsigned
+    T_Morse_Smale_Witten_chain_complex<HeightFunction, StableManifoldTraits>::
+    get_number_of_faces(Critical_vertex u)const
+    {
+      return this->m_dag.get_number_of_children(u);
+    }
 
-    inline unsigned get_number_of_cofaces(Critical_vertex u);
+    template <class HeightFunction, class StableManifoldTraits>
+    bool
+    T_Morse_Smale_Witten_chain_complex<HeightFunction, StableManifoldTraits>::
+    is_face_of(Critical_vertex u, Critical_vertex v)const
+    {
+      return this->m_dag.is_parent_of(v, u);
+    }
 
-    inline Cofaces_iterator cofaces_begin(Critical_vertex u)const;
+    template <class HeightFunction, class StableManifoldTraits>
+    typename T_Morse_Smale_Witten_chain_complex<HeightFunction, StableManifoldTraits>::Faces_iterator
+    T_Morse_Smale_Witten_chain_complex<HeightFunction, StableManifoldTraits>::
+    faces_begin(Critical_vertex u)const
+    {
+      return this->m_dag.children_begin(u);
+    }
 
-    inline Cofaces_iterator cofaces_end(Critical_vertex u)const;
+    template <class HeightFunction, class StableManifoldTraits>
+    typename T_Morse_Smale_Witten_chain_complex<HeightFunction, StableManifoldTraits>::Faces_iterator
+    T_Morse_Smale_Witten_chain_complex<HeightFunction, StableManifoldTraits>::
+    faces_end(Critical_vertex u)const
+    {
+      return this->m_dag.children_end(u);
+    }
+
+    template <class HeightFunction, class StableManifoldTraits>
+    unsigned
+    T_Morse_Smale_Witten_chain_complex<HeightFunction, StableManifoldTraits>::
+    get_number_of_cofaces(Critical_vertex u)const
+    {
+      return this->m_dag.get_number_of_parents(u);
+    }
+
+    template <class HeightFunction, class StableManifoldTraits>
+    typename T_Morse_Smale_Witten_chain_complex<HeightFunction, StableManifoldTraits>::Cofaces_iterator
+    T_Morse_Smale_Witten_chain_complex<HeightFunction, StableManifoldTraits>::
+    cofaces_begin(Critical_vertex u)const
+    {
+      return this->m_dag.parents_begin(u);
+    }
+
+    template <class HeightFunction, class StableManifoldTraits>
+    typename T_Morse_Smale_Witten_chain_complex<HeightFunction, StableManifoldTraits>::Cofaces_iterator
+    T_Morse_Smale_Witten_chain_complex<HeightFunction, StableManifoldTraits>::
+    cofaces_end(Critical_vertex u)const
+    {
+      return this->m_dag.parents_end(u);
+    }
+
+    template <class HeightFunction, class StableManifoldTraits>
+    typename T_Morse_Smale_Witten_chain_complex<HeightFunction, StableManifoldTraits>::FT    
+    T_Morse_Smale_Witten_chain_complex<HeightFunction, StableManifoldTraits>::
+    get_height(Critical_vertex u)
+    {
+      return (*this->m_height)(u);
+    }
+
+    template <class HeightFunction, class StableManifoldTraits>
+    typename T_Morse_Smale_Witten_chain_complex<HeightFunction, StableManifoldTraits>::Critical_vertex    
+    T_Morse_Smale_Witten_chain_complex<HeightFunction, StableManifoldTraits>::
+    cancel_pairs(Critical_vertex u, Critical_vertex v)
+    {
+      assert(this->get_index(u) == 0 && this->get_index(v) == 1);
+      assert(this->is_face_of(u, v));
+      std::vector<Critical_vertex> cofaces_of_u_not_v;
+      for(Cofaces_iterator it = this->cofaces_begin(u); it != this->cofaces_end(u); it++)
+	if(*it != v)
+	  cofaces_of_u_not_v.push_back(*it);
+      std::vector<Critical_vertex> faces_of_v_not_u;
+      for(Cofaces_iterator it = this->faces_begin(v); it != this->faces_end(v); it++)
+	if(*it != u)
+	  faces_of_v_not_u.push_back(*it);
+      assert(faces_of_v_not_u.size() < 2);
+      for(unsigned i = 0; i )
+    }
 
   }//end namespace GT
 
