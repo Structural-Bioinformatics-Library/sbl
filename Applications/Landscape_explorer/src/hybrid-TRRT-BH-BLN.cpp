@@ -115,7 +115,13 @@ typedef T_BLN_quencher<EL_sample, NT>                                           
 typedef T_BLN_sample_with_energy_generator_bbox<EL_sample, NT>                         Sample_generator;
 typedef T_Sample_selector_for_RRT_BH<Kernel_d::Point_d,Sample_generator, NN_query>                            Sample_selector;
 typedef T_BH_sample_extender<EL_sample, Lrmsd_distance,Quencher,Height_evaluator>                 Sample_extender;
-typedef Metropolis_test_with_temperature_tuning<NT>                                          Acceptance_test;   
+
+typedef Metropolis_test_with_temperature_tuning<NT>                                          Acceptance_test_1; 
+typedef Metropolis_test_with_temperature_tuning_based_on_energy_range<NT>                    Acceptance_test_2; 
+typedef BH_Metropolis_test_with_temperature_tuning<NT>                                       Acceptance_test_3; 
+
+typedef T_Multitple_acceptance_tests<Acceptance_test_1, Acceptance_test_2, Acceptance_test_3>                   Acceptance_test;
+
 
 typedef T_BHGraphTraits<EL_sample, NT>                                         BH_representation_graph_traits;
 typedef T_Basin_hopping_pool< BH_representation_graph_traits,Height_evaluator, Quencher>                                                Landscape_rep;
