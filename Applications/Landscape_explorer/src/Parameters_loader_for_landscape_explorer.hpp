@@ -700,7 +700,8 @@ template <class NumberType>
     this->m_description.add_options()
       ("filename,f",
        boost::program_options::value<std::string >(&this->m_config_file_name), 
-       "Input text file containing the parameters for the Landscape explorer");
+       "Input text file containing the parameters for the Landscape explorer")
+      ("extend-mode,e", boost::program_options::value<std::string>(&this->m_extend_mode), "Extend mode: interpolation vs moveset");
   }
 
 template <class NumberType>
@@ -725,6 +726,7 @@ template <class NumberType>
     extender.set_tau_Dmf(m_tau_Dmf);
     extender.set_nb_fails_delta_max(m_nb_fails_delta_max);
     extender.set_delta(m_delta);
+    extender.set_extend_mode(m_extend_mode);
 
   }
 template <class NumberType>
