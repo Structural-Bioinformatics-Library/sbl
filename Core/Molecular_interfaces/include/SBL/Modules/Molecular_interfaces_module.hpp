@@ -753,7 +753,7 @@ namespace SBL
 	m_interface_shelling(false),
 	m_partners_forest(NULL),
 	m_mediators_forest(NULL),
-	m_molecular_drawer_name("vmd")
+	m_molecular_drawer_name("none")
     {
       this->get_options()->add_options()
 	("extra-interfaces",
@@ -761,7 +761,7 @@ namespace SBL
 	("interface-shelling",
 	 boost::program_options::value<bool>(&this->m_interface_shelling)->default_value(false)->implicit_value(true), "Do the shelling of each non empty tricolor interface")
 	("interface-drawer",
-	 boost::program_options::value<std::string>(&this->m_molecular_drawer_name)->default_value("vmd"), "Drawer for the interfaces (vmd or pymol)");
+	 boost::program_options::value<std::string>(&this->m_molecular_drawer_name)->default_value("none"), "Drawer for the interfaces (vmd or pymol or none)");
     }
 
     template <class ModuleTraits>
@@ -1039,9 +1039,9 @@ namespace SBL
     T_Molecular_interfaces_module<ModuleTraits>::
     check_options(std::string& message)const
     {
-      if(this->m_molecular_drawer_name.compare("vmd") != 0 && this->m_molecular_drawer_name.compare("pymol") != 0)
+      if(this->m_molecular_drawer_name.compare("vmd") != 0 && this->m_molecular_drawer_name.compare("pymol") != 0 && this->m_molecular_drawer_name.compare("none") != 0)
 	{
-	  message = "Error: molecular drawer should be vmd or pymol !";
+	  message = "Error: molecular drawer should be vmd or pymol or none !";
 	  return false;
 	}
       return Base::check_options(message);
@@ -1250,7 +1250,7 @@ namespace SBL
 		      assert(pymol_out->is_open());
 		      delete pymol_out;
 		    }
-		  else if(pymol_drawer != NULL)
+		  if(pymol_drawer != NULL)
 		    delete pymol_drawer;
 		  delete xml;
 		  xml_out.close();

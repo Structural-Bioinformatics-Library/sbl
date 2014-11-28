@@ -9,6 +9,44 @@
 
 \tableofcontents
 
+Question:
+
+persistence, forest and sublevelsets
+
+When running persistence algorithm, we have to know where the stable
+manifolds are redistributed.
+
+For index 0 and 1, in the general case, there is only one possibility
+since there is only two minima incident to a 1-saddle, and so only one
+minimum adjacent to a pair (minimum, 1-saddle).
+
+This is not true for other indices, and for degenerate cases of index
+0 and 1 (example of monkey saddle). Then, we have to decouple the
+stable manifold from the MSW CC ?? 
+
+answer: in StableManifoldTraits: static method void
+redistribute(ManifoldToDestroy, ManifoldToFill1, ManifoldToFill2,
+etc...)  or something like that
+
+output: the clusters, the PD and the DG
+
+classes:
+
+StableManifoldTraits
+
+MorseSmaleWittenChainComplex
+
+MorseCoalescenceForest
+
+algorithms:
+
+building the MorseSmaleWittenChainComplex
+
+computing the persistences
+
+simplifying the Complex
+
+running the sublevelset algorithms
 
 keywords: critical point, index, stable manifold, face, coface.
 
@@ -33,7 +71,12 @@ In order to that, we use Morse theory. We decouple the different steps as follow
    diagram.
 
 -- (3) Simplifying the Morse Smale Witten Chain Complex using the
-   computed persistences, or by using cutoffs on the height (level sets).
+   computed persistences, or by using cutoffs on the height (level
+   sets). PROBLEM here: the simplification cannot be done with an
+   order over the persistences, but the functionality is provided by
+   the MSW CC. This workflow is not really clear and the
+   simplification of the MSW should be done separately from the data
+   structure itself.
 
 -- (4) Computing the Morse Coalescence Forest corresponding to a Morse
    Smale Witten Chain Complex, that possibly merges some critical
