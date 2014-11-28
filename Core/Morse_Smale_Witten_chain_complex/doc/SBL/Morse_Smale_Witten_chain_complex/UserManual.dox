@@ -9,49 +9,6 @@
 
 \tableofcontents
 
-Question:
-
-persistence, forest and sublevelsets
-
-When running persistence algorithm, we have to know where the stable
-manifolds are redistributed.
-
-For index 0 and 1, in the general case, there is only one possibility
-since there is only two minima incident to a 1-saddle, and so only one
-minimum adjacent to a pair (minimum, 1-saddle).
-
-This is not true for other indices, and for degenerate cases of index
-0 and 1 (example of monkey saddle). Then, we have to decouple the
-stable manifold from the MSW CC ?? 
-
-answer: in StableManifoldTraits: static method void
-redistribute(ManifoldToDestroy, ManifoldToFill1, ManifoldToFill2,
-etc...)  or something like that
-
-output: the clusters, the PD and the DG
-
-classes:
-
-StableManifoldTraits
-
-MorseSmaleWittenChainComplex
-
-MorseCoalescenceForest
-
-algorithms:
-
-building the MorseSmaleWittenChainComplex
-
-computing the persistences
-
-simplifying the Complex
-
-running the sublevelset algorithms
-
-keywords: critical point, index, stable manifold, face, coface.
-
-Goal:
-
 Given a height function over a graph, we wish to:
 
 -- have a representation of the incidence of critical points of index 0 and 1.
@@ -397,6 +354,52 @@ have to check.
 3) Draw the disconnectivity forest induced by the union-find structure
 in Tomato (the number of basins is the number of minima, the way to
 connect them is given by ...).
+
+---------------------------------------------------------------------------------------------------------------
+---------------------------------------------------------------------------------------------------------------
+---------------------------------------------------------------------------------------------------------------
+
+Question:
+
+persistence, forest and sublevelsets
+
+When running persistence algorithm, we have to know where the stable
+manifolds are redistributed.
+
+For index 0 and 1, in the general case, there is only one possibility
+since there is only two minima incident to a 1-saddle, and so only one
+minimum adjacent to a pair (minimum, 1-saddle).
+
+This is not true for other indices, and for degenerate cases of index
+0 and 1 (example of monkey saddle). Then, we have to decouple the
+stable manifold from the MSW CC ?? 
+
+answer: in StableManifoldTraits: static method void
+redistribute(list of minima, list of saddles) ???
+
+output: the clusters, the PD and the DG
+
+classes:
+
+StableManifoldTraits
+
+MorseSmaleWittenChainComplex
+
+MorseCoalescenceForest
+
+algorithms:
+
+building the MorseSmaleWittenChainComplex
+
+computing the persistences
+
+simplifying the Complex
+
+running the sublevelset algorithms
+
+keywords: critical point, index, stable manifold, face, coface.
+
+Goal:
 
 \endPackageUserManual{Morse_Smale_Witten_chain_complex}
 */
