@@ -111,6 +111,10 @@ namespace SBL
 
       typedef typename Directed_acyclic_graph::Parents_iterator                         Cofaces_iterator;
 
+    private:
+
+      typedef typename Directed_acyclic_graph::Edge                                     Edge;
+
       //! \name Attributes
       //! @{  
 
@@ -124,6 +128,11 @@ namespace SBL
 
       //! Functor returning the height of a point.
       Height_function*               m_height_function;
+
+      //! Only used in debug mode: check that when cancelling pairs, we only remove the one with the least persistence.
+#ifndef NDEBUG
+      std::multimap<FT, Edge>        m_delta_heights;
+#endif
     
       //! @}
       //! \name Constructors / Destructors
@@ -144,6 +153,8 @@ namespace SBL
     public:
 
       inline Index_type get_index(Critical_vertex u)const;
+
+      inline Critical_vertex add_critical_vertex(Index_type k);
 
       inline Critical_vertex add_critical_vertex(const Point& p, Index_type k);
 
@@ -177,6 +188,14 @@ namespace SBL
       inline Cofaces_iterator cofaces_end(Critical_vertex u)const;
 
       //! @}
+      //! \name Stable Manifolds
+      //! @{  
+
+    public:
+
+      inline Stable_manifold& get_stable_manifold(Critical_vertex u);
+
+      //! @}
       //! \name Levelsets : cutting should be something related to stable manifolds, or Morse_coalescence_forest
       //! @{  
 
@@ -204,7 +223,7 @@ namespace SBL
       //! @{  
 
       //! Simplifies the given pair of critical points by removing them. It returns the critical vertex that receives those.
-      inline Critical_vertex cancel_pairs(Critical_vertex u, Critical_vertex v);
+      inline void cancel_pairs(Critical_vertex u, Critical_vertex v);
 
       //! @}
 
@@ -241,11 +260,21 @@ namespace SBL
     template <class HeightFunction, class StableManifoldTraits>
     typename T_Morse_Smale_Witten_chain_complex<HeightFunction, StableManifoldTraits>::Critical_vertex
     T_Morse_Smale_Witten_chain_complex<HeightFunction, StableManifoldTraits>::
-    add_critical_vertex(const Point& p, Index_type k)
+    add_critical_vertex(Index_type k)
     {
       while(this->m_dag.get_number_of_layers() <= k)
 	this->m_dag.increment_maximal_height();
       return this->m_dag.add_vertex(k);
+    }
+
+    template <class HeightFunction, class StableManifoldTraits>
+    typename T_Morse_Smale_Witten_chain_complex<HeightFunction, StableManifoldTraits>::Critical_vertex
+    T_Morse_Smale_Witten_chain_complex<HeightFunction, StableManifoldTraits>::
+    add_critical_vertex(const Point& p, Index_type k)
+    {
+      Critical_vertex u = this->add_critical_vertex(k);
+      StableManifoldTraits::set_critical_point(p, this->get_stable_manifold(u));
+      return u;
     }
 
     template <class HeightFunction, class StableManifoldTraits>
@@ -255,7 +284,11 @@ namespace SBL
     {
       assert(this->get_index(u) == this->get_index(v) + 1);
       assert(this->get_number_of_faces(u) < this->get_index()== this->get_index(v) + 1);
-      this->m_dag.add_edge(u, v);
+      assert(this->get_height(v) > this->get_height(u));
+      Edge e = this->m_dag.add_edge(u, v);
+#ifndef NDEBUG
+      this->m_delta_heights.insert(std::make_pair(this->get_height(v) - this->get_height(u), e));
+#endif
     }
 
     template <class HeightFunction, class StableManifoldTraits>
@@ -371,6 +404,16 @@ namespace SBL
     }
 
     template <class HeightFunction, class StableManifoldTraits>
+    typename T_Morse_Smale_Witten_chain_complex<HeightFunction, StableManifoldTraits>::Stable_manifold&
+    T_Morse_Smale_Witten_chain_complex<HeightFunction, StableManifoldTraits>::
+    get_stable_manifold(Critical_vertex u)const
+    {
+      return this->m_dag[u];
+    }
+
+    inline Stable_manifold& get_stable_manifold(Critical_vertex u);
+
+    template <class HeightFunction, class StableManifoldTraits>
     typename T_Morse_Smale_Witten_chain_complex<HeightFunction, StableManifoldTraits>::FT    
     T_Morse_Smale_Witten_chain_complex<HeightFunction, StableManifoldTraits>::
     get_height(Critical_vertex u)
@@ -379,22 +422,68 @@ namespace SBL
     }
 
     template <class HeightFunction, class StableManifoldTraits>
-    typename T_Morse_Smale_Witten_chain_complex<HeightFunction, StableManifoldTraits>::Critical_vertex    
+    void
     T_Morse_Smale_Witten_chain_complex<HeightFunction, StableManifoldTraits>::
     cancel_pairs(Critical_vertex u, Critical_vertex v)
     {
       assert(this->get_index(u) == 0 && this->get_index(v) == 1);
       assert(this->is_face_of(u, v));
-      std::vector<Critical_vertex> cofaces_of_u_not_v;
+      assert(this->m_delta_heights.lower_bound(this->get_height(v) - this->get_height(u)) == this->m_delta_heights.begin());
+
+      //remove from the delta heights map all the values associated to edges involving u and v.
+#ifndef NDEBUG
+      typename std::multimap<FT, Edge>::iterator it = this->m_delta_heights.begin();
+      typename std::multimap<FT, Edge>::iterator remover;
+      while(it != this->m_delta_heights.end())
+	{
+	  remover = it;
+	  it++;
+	  if(this->m_dag.get_parent(remover->second) == u || this->m_dag.get_child(remover->second) == u ||
+	     this->m_dag.get_parent(remover->second) == v || this->m_dag.get_child(remover->second) == v)
+	    this->m_delta_heights.erase(remover);
+	}
+#endif
+
+      //See paper of Cazals and Cohen-Steiner Nov. 2010
+      //get all the cofaces C of u and all faces F of v:
+      //-- if c in C is a coface of f in F, we remove the edge between c and f,
+      //-- otherwise we add the edge.
+      //Finally, we remove u and v.
+
+      std::vector<Critical_vertex> C;
       for(Cofaces_iterator it = this->cofaces_begin(u); it != this->cofaces_end(u); it++)
-	if(*it != v)
-	  cofaces_of_u_not_v.push_back(*it);
-      std::vector<Critical_vertex> faces_of_v_not_u;
+	C.push_back(*it);
+
+      std::vector<Critical_vertex> F;
       for(Cofaces_iterator it = this->faces_begin(v); it != this->faces_end(v); it++)
-	if(*it != u)
-	  faces_of_v_not_u.push_back(*it);
-      assert(faces_of_v_not_u.size() < 2);
-      for(unsigned i = 0; i )
+	F.push_back(*it);	    
+
+      for(unsigned i = 0; i < C.size(); i++)
+	for(unsigned j = 0; j < F.size(); j++)
+	  if(this->is_face_of(F[j], C[i]))
+	    {
+	      //TEST DEBUG: be sure that all edges that are removed involve u or v.
+	      assert(F[j] == u || C[i] == v);
+	      this->m_dag.remove_edge(F[j], C[i]);
+	    }
+	  else
+	    {
+	      //Be sure that all edges that are added does not involve u and v.
+	      assert(F[j] != u && C[i] != v);
+	      Edge e = this->m_dag.add_edge(F[j], C[i]);
+#ifndef NDEBUG
+	      assert(this->get_height(C[i]) - this->get_height(F[j]) >= this->m_delta_heights.begin()->first);
+	      this->m_delta_heights.insert(std::make_pair(this->get_height(C[i]) - this->get_height(F[j]), e));
+#endif
+	    }
+
+      assert(this->get_number_of_cofaces(u) == 0);
+      assert(this->get_number_of_faces(v) == 0);
+
+      this->m_dag.clear_vertex(u);
+      this->m_dag.remove_vertex(u);
+      this->m_dag.clear_vertex(v);
+      this->m_dag.remove_vertex(v);
     }
 
   }//end namespace GT

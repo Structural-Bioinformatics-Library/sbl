@@ -9,7 +9,351 @@
 
 \tableofcontents
 
-Here, you should provide the User Manual of your package.
+
+keywords: critical point, index, stable manifold, face, coface.
+
+Goal:
+
+Given a height function over a graph, we wish to:
+
+-- have a representation of the incidence of critical points of index 0 and 1.
+
+-- have the possibility to use persistence algorithms for simplifying this representation.
+
+This representation should be able to cluster easily the vertices of the graph.
+
+In order to that, we use Morse theory. We decouple the different steps as follow:
+
+-- (1) Computing the Morse Smale Witten Chain Complex from a graph
+   with a height function over it.
+
+-- (2) Computing the persistence of all critical points of index 1 on
+   the Morse Smale Witten Chain Complex, or over any graph with a
+   height function. At this step, possibly output the persistence
+   diagram.
+
+-- (3) Simplifying the Morse Smale Witten Chain Complex using the
+   computed persistences, or by using cutoffs on the height (level sets).
+
+-- (4) Computing the Morse Coalescence Forest corresponding to a Morse
+   Smale Witten Chain Complex, that possibly merges some critical
+   points of index 1 by layer of height.
+
+In order to achieve this goal, we need the following data structures:
+
+-- class T_Morse_Smale_Witten_chain_complex<PointType, HeightFunction>
+
+-- typedef std::vector<std::pair<Vertex, Vertex> > Persistence_diagram (defined where it is computed).
+
+-- typedef boost::adjacency_list<boost::vecS, boost::vecS, boost::bidirectionalS, FT> Morse_coalescence_forest (defined where it is computed).
+
+The different algorithms that are used are:
+
+-- class Morse_Smale_Witten_chain_complex_from_weighted_graph_builder
+
+-- class T_Morse_Smale_Witten_chain_complex_from_NNG_builder<FlowOperator>
+
+-- class T_Morse_theory_based_watershed_transform<VertexType, HeightFunction, GetIncidentExtrema>
+
+-- class T_Morse_coalescence_forest_builder<MorseSmaleWittenChainComplex>
+
+The different data structures (not the typedefs) and algorithms are detailed now.
+---------------------------------------------------------------------------------------------------------------
+
+T_Morse_Smale_Witten_chain_complex<HeightFunction, StableManifoldTraits> .
+
+Template Parameters:
+-------------------
+
+PointType: may be any type representing a point.
+
+HeightFunction: should be a functor returning the height of a
+PointType. This is done so since the height may be given by a weighted
+point (in this case, the HeightFunction just returns the weight of the
+point), or may be computed in the HeightFunction itself.
+
+StableManifoldTraits: Traits class defining static methods and types
+related to a stable manifold.  The requirements should be described
+here. A basic representation may be a list of points, or a union-find
+structure, or even more a graph (as for the Morse Vector Field). As an
+extreme case, we can even imagine a stable manifold being described
+analytically rather than discretely.
+
+Important typedefs:
+------------------
+
+Directed_acyclic_graph_with_layers: it is the underlying DAG of the complex. The
+user will not access it directly, but will be able to manipulate its
+vertices. Note that the property of each vertex should contain a
+Stable_manifold, together with the upper bound and the lower bound of
+the heights of the stable manifold.
+
+Critical_vertex: it is a vertex of the underlying DAG, and it is representing a critical point in the complex.
+
+Index_type: the type of the index, that is the number of the layer in the DAG.
+
+Important attributes:
+--------------------
+
+The underlying DAG is the only one important attribute of the class.
+
+
+Functionality:
+--------------
+
+Combinatorial: it groups all the methods related to the combinatorial
+aspect of the complex, from its construction to its
+manipulation. These methods should be:
+
+-- Critical_vertex add_critical_point(const PointType& p, Index_type k) : add to the complex a critical point p of index k
+
+-- void connect_critical_vertices(Critical_vertex u, Critical_vertex v) :
+   add an edge from u to v (precondition: if u is index k, then v
+   is index k-1) (precondition: there is at most k edges from u,
+   without this one)
+
+-- unsigned get_number_of_faces(Critical_vertex u) : number of faces of u.
+
+-- Faces_iterator faces_begin(Critical_vertex u) and faces_end(Critical_vertex u) :
+   iterator over the faces of u.
+
+-- unsigned get_number_of_cofaces(Critical_vertex u) : number of cofaces of u.
+
+-- Faces_iterator cofaces_begin(Critical_vertex u) and cofaces_end(Critical_vertex u) :
+   iterator over the cofaces of u.
+
+Stable Manifold:
+
+-- FT get_height(const PointType& p) : returns the height of a point.
+
+-- FT get_height(Critical_vertex u) : returns the height of a critical vertex.
+
+-- void add_to_stable_manifold(const PointType& p, Critical_vertex u)
+   : add the point p to the stable manifold of the critical point
+   represented by u. (precondition: point p has a height larger than
+   u, and lower than the incident critical points, if any).
+
+-- unsigned get_size_of_stable_manifold(Critical_vertex u) : returns
+   the number of points registered in the stable manifold of u.
+
+-- Stable_manifold_iterator stable_manifold_begin(Critical_vertex u) and 
+   Stable_manifold_iterator stable_manifold_end(Critical_vertex u)
+   : iterators over the stable manifold of a critical vertex.
+
+
+Levelsets:
+
+-- void cut_below(const FT& height): remove all the critical points
+   and their stable manifolds that are below the given height. Since
+   all critical vertices are checked, the min / max of their
+   associated stable manifold is also checked: if the cut is acting in
+   between the min and max, a linear-time parsing of the stable
+   manifold allows to remove the points that are cut in the stable
+   manifold.
+
+-- void cut_below_eq(const FT& height): same as before but below
+   or equal the given height.
+
+-- void cut_above(const FT& height): same as before but above the
+   given height.
+
+-- void cut_above_eq(const FT& height): same as before but above
+   or equal to the given height.
+
+Simplification:
+
+-- std::pair<Critical_vertex, const PointType&>
+   cancel_pair(Critical_vertex u, Critical_vertex v) : remove u and v
+   from the complex, and add the stable manifolds to the corresponding
+   stable manifold. It also connect the critical vertices that should
+   be connected.
+
+-- OutputIterator
+   cancel_pairs(InputIterator begin, InputIterator end,
+   OutputIterator out) : do the same as before, but for a list of
+   pairs. Store the canceled points in the output iterator with their
+   associated vertex.
+
+---------------------------------------------------------------------------------------------------------------
+
+T_Morse_Smale_Witten_chain_complex_from_NNG_builder<FlowOperator>
+
+It is a functor that takes as argument a NNG and a MSWCC, and compute
+the MSWCC from the NNG using the input FlowOperator. Since the NNG and
+the MSWCC are arguments of the functor, there is no need to template
+the class with these types. The algorithm consists on:
+
+-- Create a Union Find structure where each vertex in Union Find is a vertex of NNG
+
+-- For each vertex u in NNG, sorted by increasing height, process its
+   lower star, meaning that we are looking for the vertices lower than
+   u in its neighborhood and looking for the lowest vertex in their
+   independent set in the Union Find structure:
+
+-- -- if there is no lower vertex, u is a critical point of index 0 and is inserted in the MSWCC.
+
+-- -- if there is only one resulting independent set, u is not a
+      critical point and is inserted in the stable manifold of the
+      critical point it flows to (either of index 0 or 1). The Union
+      Find structure is updated and the lowest vertex in the
+      independent set is remembered.
+
+-- -- if there are two independent sets, u is a critical point of
+      index 1 and is inserted in the MSWCC. The Union Find structure
+      is updated and the lowest vertex in the independent set is
+      remembered.
+
+-- -- if there are more than two independent sets, we do not handle
+      this case and say that it is degenerated.
+
+---------------------------------------------------------------------------------------------------------------
+
+Morse_Smale_Witten_chain_complex_from_weighted_graph_builder
+
+It is a functor that takes as argument a weighted graph and a MSWCC,
+and compute the MSWCC from the weighted graph. Since the weighted
+graph and the MSWCC are arguments of the functor, there is no need to
+template the class with these types. The algorithm consists on:
+
+-- For each vertex u in the weighted graph, insert it as a critical point of index 0 in the MSWCC.
+
+-- For each edge e in the weighted graph, insert it as a critical point of index 1 in the MSWCC.
+
+---------------------------------------------------------------------------------------------------------------
+
+T_Morse_theory_based_watershed_transform<VertexType, HeightFunction, GetIncidentExtrema>
+
+
+It should work either on a NNG, a MSW complex or a simple weighted
+graph.
+
+The first idea is to sort all critical vertices by increasing order of
+height, and to have an operator that returns the faces of the critical
+vertices. With that, we should be able to reconstruct the Tomato algorithm.
+
+-- OutputIterator operator()(InputIterator begin, InputIterator end,
+   OutputIterator) : The input is a range of critical vertices that
+   should be sorted related to the height (or that will be). The
+   persistence of each critical point for which their is no face
+   (extremum) is computed using an union-find algorithm. The returned
+   value is a set of pairs (cp index 0, cp index 1) sorted by
+   increasing persistence.
+
+Each critical vertex is represented by a Union Find vertex. For each
+critical vertex of index 1, Union-Find is used to merge the incident
+critical vertices of index 0. At this step, the persistence is
+associated to the critical vertex with the highest height. All
+persistences are stored in the persistence diagram that will be
+returned.
+
+This could be used directly on MSW complex: VertexType is the
+Critical_vertex type of the MSW complex, the HeightFunction is the
+HeightFunction of the MSW complex, GetIncidentExtrema is made from the
+faces_begin / faces_end operator from the MSW complex.
+
+This could be used directly on a NNG: VertexType is the
+vertex_descriptor of the NNG, HeightFunction is the elevation function
+of the NNG, GetIncidentExtrema returns the minima associated to a
+vertex (no one if the vertex is an extremum, two possibly identical if
+it is a saddle, one if it is not an extremum nor a saddle)
+
+This could be used directly on a edge-weighted graph: VertexType is
+the vertex_descriptor / edge_descriptor of the graph, the
+HeightFunction returns the weight of an edge, or the min weight among
+all incident edges of a vertex, GetIncidentExtrema returns empty set
+for a vertex and the incident vertices for an edge.
+
+---------------------------------------------------------------------------------------------------------------
+
+T_Morse_coalescence_forest_builder<MorseSmaleWittenChainComplex>
+
+It is constructed from the MSW complex as follows:
+
+-- each Critical_vertex of index 0 is a leaf in the disconnectivity forest.
+
+-- each Critical_vertex of index 1 is am internal vertex in the disconnectivity forest.
+
+-- the incidence is given by the face / coface relationship of
+   critical vertices.
+
+An option allows to group the vertices by layer of height.
+
+We keep the classes for embedding the disconnectivity forest and
+drawing it in a EPS file.
+
+
+
+---------------------------------------------------------------------------------------------------------------
+
+Flow: example application:
+
+-- Creating the persistence diagram and the disconnectivity forest of
+a edge-weighted graph: the weight of a vertex is defined as the min
+weight among all its incident edges.
+
+1) Creates the T_Morse_Smale_Witten_chain_complex<PointType, WeightType>,
+
+2) Constructs it by adding the critical points : in this case, the
+layer 0 receive the vertices, the layer 1 receive the edges. At each
+step of the construction, we check that the complex is valid. This
+means that at each step of its construction, the complex remains a
+chain complex ! For example, adding a saddle_1 implies that its two
+saddle_0 (possibly identical) are indicated. Furthermore, the weight
+should be coherent (strictly increasing values following the edges).
+
+3) Computes the persistence of each critical point on layer 0. This
+could be done with the class T_Persistence_0<MSWChainComplex>. This
+class returns the pair of critical points corresponding to the
+persistence interval.
+
+4) Print the Persistence Diagram (nothing to do in particular)
+
+5) (Optional) For each pair of critical points with a persistence
+under a given threshold, simplify the complex. When simplified, the
+critical point that is removed is returned together with the critical
+point that should "receives it". This allows to store the basins since
+it should not be a property of the chain complex (storing only
+critical points)
+
+6) Draw the disconnectivity forest induced by the complex.
+
+---------------------------------------------------------------------------------------------------------------
+
+Flow: example application:
+
+-- Creating the persistence diagram and the disconnectivity forest of
+a NN graph with an elevating function:
+
+1) Same
+
+2) Computes the critical points as it was done before (sorts the
+points by increasing weight, and checks if it is a minimum or a
+saddle_1, and add the critical point to the complex). Note that in
+case of equality of weights, there is some troubles that we have to
+check.
+
+3) to 6) Same
+
+---------------------------------------------------------------------------------------------------------------
+
+Tomato: example application:
+
+-- Creating the persistence diagram and the disconnectivity forest of
+a NN graph with an elevating function:
+
+1) Create the Tomato data structure
+
+2) Computes the critical points as it was done before (sorts the
+points by increasing weight, and checks if it is a minimum or a
+saddle_1, and add the critical point to the tomato structure). Note
+that in case of equality of weights, there is some troubles that we
+have to check.
+
+3) Print the Persistence diagram (all persistences being already computed in Tomato)
+
+3) Draw the disconnectivity forest induced by the union-find structure
+in Tomato (the number of basins is the number of minima, the way to
+connect them is given by ...).
 
 \endPackageUserManual{Morse_Smale_Witten_chain_complex}
 */
