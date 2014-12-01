@@ -85,20 +85,72 @@ namespace SBL
   namespace IO
   {
 
-    template <class Drawer>
-    struct VMD_draw<Drawer, SBL::Models::Annotated_atom_with_epick_traits_with_solvation_parameter::Particle_base>
+    template <class Dummy>
+    struct Molecular_draw<T_VMD_drawer<Dummy>, SBL::Models:: Annotated_atom_with_epick_traits_with_solvation_parameter::Particle_base>
     {
-      inline VMD_draw(Drawer& drawer, const SBL::Models::Annotated_atom_with_epick_traits_with_solvation_parameter::Particle_base& p)
+      inline Molecular_draw(T_VMD_drawer<Dummy>& drawer, const SBL::Models:: Annotated_atom_with_epick_traits_with_solvation_parameter::Particle_base& p)
       {
-	VMD_draw<Drawer, typename SBL::Models::Default_annotated_atom_with_epick_traits::Particle_base>(drawer, p);
+	drawer << "(chain " << p.chain_identifier() << " and resid " << p.residue_sequence_number() << " and name " << p.atom_name() << ")";
       }
       template <class InputIterator>
-      inline VMD_draw(Drawer& drawer, const std::pair<InputIterator, InputIterator>& range)
-      {
-	VMD_draw<Drawer, typename SBL::Models::Default_annotated_atom_with_epick_traits::Particle_base>(drawer, range);
+      inline Molecular_draw(T_VMD_drawer<Dummy>& drawer, const std::pair<InputIterator, InputIterator>& range)
+      {	
+        std::map<std::pair<std::string, std::string>, double> name_to_radius;
+        for(InputIterator it = range.first; it != range.second; it++)
+          if(!(*it).is_fake())
+            name_to_radius.insert(std::make_pair(std::make_pair((*it).element(), (*it).atom_name()), CGAL::to_double((*it).get_radius())));
+	
+        for(typename std::map<std::pair<std::string, std::string>, double>::const_iterator 
+	      it = name_to_radius.begin(); it != name_to_radius.end(); it++)
+	  drawer << "set sel [atomselect top \"element " << it->first.first << " and name "  << it->first.second << "\"]\n$sel set radius " << CGAL::to_double(it->second + drawer.get_added_radius()) << "\n";
+
+	drawer << "set numr [molinfo top get numreps]\n";
+	drawer << "set n [expr $numr -1]\n";
+
+	InputIterator it = range.first;
+	drawer << "mol modselect $n top  { " << (const SBL::Models:: Annotated_atom_with_epick_traits_with_solvation_parameter::Particle_base&)(*it);
+	it++;
+	for(; it != range.second; it++)
+	  drawer << " or " <<  (const SBL::Models:: Annotated_atom_with_epick_traits_with_solvation_parameter::Particle_base&)(*it);
+	drawer << " } \n";
       }
     };
-  }
+
+    template <class Dummy>
+    struct Molecular_draw<T_PyMOL_drawer<Dummy>, SBL::Models:: Annotated_atom_with_epick_traits_with_solvation_parameter::Particle_base>
+    {
+      inline Molecular_draw(T_PyMOL_drawer<Dummy>& drawer, const SBL::Models:: Annotated_atom_with_epick_traits_with_solvation_parameter::Particle_base& p)
+      {
+	drawer << "selection = selection + \"(chain " << p.chain_identifier() << " and resid " << p.residue_sequence_number() << " and name " << p.atom_name() << ")\"\n";
+      }
+      template <class InputIterator>
+      inline Molecular_draw(T_PyMOL_drawer<Dummy>& drawer, const std::pair<InputIterator, InputIterator>& range)
+      {	
+        std::map<std::pair<std::string, std::string>, double> name_to_radius;
+        for(InputIterator it = range.first; it != range.second; it++)
+          if(!(*it).is_fake())
+            name_to_radius.insert(std::make_pair(std::make_pair((*it).element(), (*it).atom_name()), CGAL::to_double((*it).get_radius())));
+
+        for(typename std::map<std::pair<std::string, std::string>, double>::const_iterator 
+	      it = name_to_radius.begin(); it != name_to_radius.end(); it++)
+	  {
+	    drawer << "cmd.select('sele', \"element " << it->first.first << " and name " << it->first.second << " \")\n";
+	    drawer << "cmd.alter('sele', \"vdw=" << CGAL::to_double(it->second + drawer.get_added_radius()) << "\")\n";
+	  }
+	drawer << "cmd.rebuild()\n";
+	drawer << "cmd.delete('sele')\n";
+
+	InputIterator it = range.first;
+	Molecular_draw(drawer, *it);
+	it++;
+	for(; it != range.second; it++)
+	  {
+	    drawer << "selection = selection + \" or \"\n";
+	    Molecular_draw(drawer, *it);
+	  }
+      }
+    };
+  }//end namespace IO
 } // end namespace SBL
 
 # endif

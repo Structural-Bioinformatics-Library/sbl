@@ -1,6 +1,5 @@
 //! \addExecutableToApplications{sbl-vorlume-pdb-whole-ouput.exe, Computes the volume of a molecular complex from a PDB file, Space_filling_model_surface_volume}
 
-// #include <SBL/Models/Default_atom_traits.hpp>
 #include "Annotated_atom_with_epick_trait_with_solvation_parameter.hpp"
 #include <SBL/Models/PDB_file_loader.hpp>
 #include <SBL/Models/Particle_annotator_collector.hpp>
@@ -9,7 +8,7 @@
 #include "Solvation_parameter_annotator_for_atoms.hpp"
 
 #include <SBL/CSB/Alpha_complex_of_molecular_model.hpp>
-#include <SBL/IO/Alpha_complex_of_molecular_model_VMD_draw.hpp>
+#include <SBL/IO/Alpha_complex_of_molecular_model_molecular_draw.hpp>
 
 #include "Space_filling_model_surface_volume_traits.hpp"
 #include "Space_filling_model_surface_volume_workflow.hpp"
