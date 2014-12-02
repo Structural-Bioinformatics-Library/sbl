@@ -359,6 +359,15 @@ connect them is given by ...).
 ---------------------------------------------------------------------------------------------------------------
 ---------------------------------------------------------------------------------------------------------------
 
+computing persistences: 2 operations:
+
+make_set : it creates a new set for a critical point
+
+union_sets : it merge two sets. At this point, there is height
+associated with the merge (the height of the saddle), and a height
+associated to the two sets. The persistence is the difference between
+the height of the saddle and the most elevated set.
+
 Question:
 
 persistence, forest and sublevelsets
