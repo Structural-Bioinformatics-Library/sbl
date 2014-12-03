@@ -7,6 +7,8 @@
 
 #include <boost/graph/kruskal_min_spanning_tree.hpp>
 
+#include <boost/serialization/nvp.hpp>
+
 namespace SBL
 {
   namespace Modules
@@ -65,6 +67,8 @@ namespace SBL
       //Reimplement the statistics method of the base class
       inline void statistics(std::ostream& out);
 
+      //Serialization
+      template <class Archive>inline void serialize(Archive& ar, const unsigned BOOST_PFTO int version);
     };//end T_Conformational_ensemble_MST_module
 
     //Implementation
@@ -150,6 +154,27 @@ namespace SBL
     }
 
     
+    template<class ModuleInput, class ModuleTraits>
+    template <class Archive>
+    inline void 
+    T_Conformational_ensemble_MST_module<ModuleInput,ModuleTraits>:: serialize(Archive& ar, const unsigned BOOST_PFTO int version)
+    {
+      if(!this->m_mst || this->m_spanning_tree == NULL)
+	return;
+      typename Spanning_tree::const_iterator it = this->m_spanning_tree->begin();
+      std::advance(it, this->m_spanning_tree->size()/2);
+      
+      double min = boost::get(boost::edge_weight, *this->m_G, *this->m_spanning_tree->rbegin());
+      double median =  boost::get(boost::edge_weight, *this->m_G, *it);
+      double max = boost::get(boost::edge_weight, *this->m_G, *this->m_spanning_tree->begin());
+      
+      ar & boost::serialization::make_nvp("min", min);
+      ar & boost::serialization::make_nvp("max", max);
+      ar & boost::serialization::make_nvp("median",median);
+    
+    }
+
+
   }//end namespace Modules
   
 }//end namespace SBL

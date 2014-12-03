@@ -64,6 +64,8 @@ namespace SBL
 
       inline void report(const std::string& prefix);
 
+      //Serialization
+      template <class Archive>inline void serialize(Archive& ar, const unsigned BOOST_PFTO int version);
     };//end T_Conformational_ensemble_reference_samples_module
 
     //Implementation
@@ -232,6 +234,36 @@ namespace SBL
 
       out.close();
       
+    }
+
+      template<class ModuleInput, class ModuleTraits>
+    template <class Archive>
+    inline void 
+    T_Conformational_ensemble_reference_samples_module<ModuleInput,ModuleTraits>:: serialize(Archive& ar, const unsigned BOOST_PFTO int version) 
+    {
+
+      if(this->m_reference_maxima_file.compare("") == 0)
+	return;
+
+      std::list<unsigned> indices;
+      // for(typename std::set<std::pair<unsigned, unsigned> >::const_iterator
+      // 	    it = this->m_matches.begin(); it != this->m_matches.end(); it++)
+      // 	first_indices.insert(it->first);
+      // std::set<unsigned> second_indices;
+      for(typename std::set<std::pair<unsigned, unsigned> >::const_iterator 
+      	    it = this->m_matches.begin(); it != this->m_matches.end(); it++)
+      	indices.push_back(it->second);
+
+      unsigned nb_matched = this->m_matches.size();
+      // out << "-- " << (this->m_nb_maxima - first_indices.size()) << " maxima not in references."<< std::endl;
+      // out << "-- " << (this->m_nb_references - second_indices.size()) << " references not in maxima."<< std::endl;
+
+      ar & boost::serialization::make_nvp("nb_visited_minima", m_nb_maxima);
+      ar & boost::serialization::make_nvp("nb_reference_minima", m_nb_references);
+      ar & boost::serialization::make_nvp("common_minima", nb_matched);
+      ar & boost::serialization::make_nvp("common_minima_indices", indices);
+
+
     }
 
     

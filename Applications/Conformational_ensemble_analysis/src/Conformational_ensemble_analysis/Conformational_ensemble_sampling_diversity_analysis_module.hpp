@@ -5,6 +5,8 @@
 
 #include <SBL/CSB/Least_RMSD_cartesian.hpp>
 
+#include <boost/serialization/nvp.hpp>
+
 namespace SBL
 {
 
@@ -63,6 +65,10 @@ namespace SBL
 
       //Reimplement the report
       inline void report(const std::string& prefix);
+  
+      //Serialization
+      template <class Archive>inline void serialize(Archive& ar, const unsigned BOOST_PFTO int version);
+      
 
       //Bounding Box Computations
 
@@ -184,12 +190,34 @@ namespace SBL
 	out << i+1 << " " << this->m_rmsf[i] << std::endl;
 
     }
-
     template <class ModuleInput, class ModuleTraits>
     void
-    T_Conformational_ensemble_sampling_diversity_analysis_module<ModuleInput, ModuleTraits>::
-    report(const std::string& prefix)
+    T_Conformational_ensemble_sampling_diversity_analysis_module<ModuleInput, ModuleTraits>::report(const std::string& prefix){
+    }
+
+    template<class ModuleInput, class ModuleTraits>
+    template <class Archive>
+    inline void 
+    T_Conformational_ensemble_sampling_diversity_analysis_module<ModuleInput,ModuleTraits>:: serialize(Archive& ar, const unsigned BOOST_PFTO int version) 
     {
+      std::list<double> bbox; 
+      std::list<double> rmsf;
+      
+      std::copy(m_rmsf.begin(), m_rmsf.end(), rmsf.begin());
+      typename std::multimap<double, unsigned>::const_iterator median = m_lengths_bb.begin();
+      std::advance(median, m_lengths_bb.size() / 2);
+
+      double mean = 0;
+      for(typename std::multimap<double, unsigned>::const_iterator it = m_lengths_bb.begin(); it != m_lengths_bb.end(); it++)
+        mean += it->first / m_lengths_bb.size();
+
+      bbox.push_back(m_lengths_bb.begin()->first);
+      bbox.push_back(m_lengths_bb.rbegin()->first);
+      bbox.push_back(median->first);
+      bbox.push_back(mean);
+
+      ar & boost::serialization::make_nvp("bbox", bbox);
+      ar & boost::serialization::make_nvp("rmsf", rmsf);
 
     }
 
