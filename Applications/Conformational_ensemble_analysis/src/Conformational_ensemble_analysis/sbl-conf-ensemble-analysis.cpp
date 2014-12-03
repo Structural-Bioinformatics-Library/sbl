@@ -41,6 +41,23 @@ public:
 			  "Compares the Maxima from the clustering to reference samples...", true);
 
   }
+
+  void dump_xml_summary(){
+
+    // m_output_prefix + 
+    std::string filename =  "test_conf_ea.xml";
+    std::ofstream out(filename.c_str());
+
+    boost::archive::xml_oarchive* ar_conf_ensemble_analysis  = new  typename boost::archive::xml_oarchive(out);
+
+    *ar_conf_ensemble_analysis << boost::serialization::make_nvp("sampling_diversity", sampling_diversity);
+    *ar_conf_ensemble_analysis << boost::serialization::make_nvp("mst_of_nng", mst_of_nng);
+    *ar_conf_ensemble_analysis << boost::serialization::make_nvp("maxima_to_ref", maxima_to_ref);
+ 
+    
+    delete ar_conf_ensemble_analysis;
+  }
+
 };//end My_manager
 
 
@@ -51,5 +68,7 @@ int main(int argc, char *argv[])
   My_manager manager;
   manager.parse_command_line(argc, argv);
   manager.run_application();
+  manager.dump_xml_summary();
+  
   return 0;
 }

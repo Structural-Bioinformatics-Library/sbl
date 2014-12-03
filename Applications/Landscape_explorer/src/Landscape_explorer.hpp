@@ -3,6 +3,8 @@
 
 #include <boost/progress.hpp>
 #include <boost/format.hpp>
+#include <boost/serialization/nvp.hpp>
+
 #include "Energy_landscape_sample.hpp"
 
 
