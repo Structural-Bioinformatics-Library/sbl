@@ -9,6 +9,134 @@
 
 \tableofcontents
 
+\section msw-goal Goals
+
+Let \eql{G = (V, E)} be a graph, and let \eql{f(V) = E} be a height
+function over the vertices of \eql{G}: the Morse Smale Witten chain
+complex is a topological complex representing the critical points of
+\eql{f}. This package provides a data structure representing such a
+complex, and algorithms for constructing it from different other data
+structures such as an elevated nearest neighbor graph, or a
+edge-weighted graph.
+
+We first present the design of the class
+SBL::GT::T_Morse_Smale_Witten_chain_complex, then the functionality it
+provides. Finally, we show the different algorithms for constructing
+it.
+
+
+\section msw-design Design
+
+The class SBL::GT::T_Morse_Smale_Witten_chain_complex has two template parameters:
+
+\li \TParam{HeightFunction} : it is a functor representing the height
+function \eql{f}. In particular, it takes as input a point of type
+<em> Point </em>, and returns a value of type <em> FT </em>. These two
+types are required to be defined in the model of the
+\TParam{HeightFunction}
+
+\li \TParam{StableManifoldTraits} : it is a class defining types and
+static methods related to the stable manifolds associated to the
+critical points of \eql{f}. It has to define the type <em>
+Stable_manifold</em>, that represents the stable manifold it self. In
+addition, three static methods are required for manipulating the
+stable manifold: <em> add_point(const Point& p, Stable_manifold&
+manifold) </em> that adds the point p to the input manifold, <em>
+get_points(Stable_manifold& manifold, OutputIterator out) </em> that
+fills the output iterator with the points of the input manifold, and
+<em> merge_in(Stable_manifold& man_1, Stable_manifold& man_2) </em>
+that moves all the points from man_1 to man_2. This is designed in
+this way since most of the applications will represent the stable
+manifolds discretely rather than analytically. However, this does not
+prevent from having an analytic data structure An example model of
+\TParam{StableManifoldTraits} is provided as
+SBL::GT::T_Stable_manifold_as_list_traits<\TParam{PointType}>, where a
+stable manifold is just a list of points, allowing to add a point or
+to merge stable manifolds in constant time.
+
+The class SBL::GT::T_Morse_Smale_Witten_chain_complex itself is
+represented as a directed acyclic graph where the vertices are the
+critical points of \eql{f}. Given an index \eql{k}, all critical
+points of this index are put together in a \eql{k}-layer. We use the
+class SBL::CADS::T_Directed_acyclic_graph_with_layers for representing
+this DAG. It follows that three information are stored for each vertex
+of the DAG:
+
+\li the critical point associated to the vertex,
+
+\li the stable manifold associated to the critical point,
+
+\li the upper bound on the height associated to the stable manifold of the critical point.
+
+Note that the lower bound is directly given by the height of the
+critical point it self, so that it is useless to store it. Note also
+that the upper bound may be updated each time a new point is added to
+the corresponding stabler manifold, so that updating the upper bound
+is done in constant time: this allows to have very simple data
+structures for the stable manifolds that does not even know the height
+of their points.
+
+
+\section msw-functionality Functionality
+
+The functionality are divided in the following pieces:
+
+\li the combinatorial construction of the complex: it groups all the
+methods that manipulates the underlying DAG from building it.
+
+\li the stable manifolds manipulation: it groups all the methods
+related to the direct manipulation of stable manifolds.
+
+\li Morse Function : it groups the methods related to the height, in
+particular the simplification of the complex using persistence
+algorithms, and the clustering of the points in the stable manifolds
+by sub-levelsets operations. For the two last operations, two versions
+exist: (i) a generic one taking as input the algorithm that performs
+the operations (computing the persistences of minima, clustering the
+points), (ii) and a specialized one with a built-in engine using Morse
+based theory watershed transform.
+
+
+
+\section msw-algos Algorithms
+
+
+We provide two algorithms for building the Morse Smale Witten chain complex:
+
+\li building from a weighted graph : it simply creates one critical
+  vertex of index 0 per vertex in the input graph, and one critical
+  vertex of index 1 per edge in the input graph. The height of each
+  critical vertex of index 1 is determined by the weight on the
+  corresponding edge, while the height of each critical vertex of
+  index 0 is determined from the weight of the associated vertex (if
+  such a weight exists) or from the minimal weight among the incident
+  edges. Note that the associated stable manifolds are empty (since
+  there is only critical points).
+
+\li building from an elevated nearest neighbor graph : using an input
+height function, it computes the minima and 1-saddles of the input
+graph and insert them in the chain complex. Each vertex of the input
+graph that is not a minimum nor a 1-saddle is added to the stable
+manifold of the minimum or 1-saddle it flows to.
+
+
+
+
+
+
+
+
+
+
+
+
+
+TODO: the following text has to be dispatched into here and Tomato package.
+
+
+
+
+
 Given a height function over a graph, we wish to:
 
 -- have a representation of the incidence of critical points of index 0 and 1.

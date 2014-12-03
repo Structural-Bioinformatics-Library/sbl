@@ -15,51 +15,7 @@ struct Get_height
   }
 };
 
-//Testing chain_complex
-class Stable_manifold_traits
-{
-public:
-  typedef std::list<Vertex> Stable_manifold;
-  static void add_point(const Vertex& v, Stable_manifold& manifold)
-  {
-    manifold.push_back(v);
-  }
-  template <class OutputIterator>
-  static OutputIterator get_points(Stable_manifold& manifold, OutputIterator out)
-  {
-    return std::copy(manifold.begin(), manifold.end(), out);
-  }
-  static void merge_in(Stable_manifold& man_1, Stable_manifold& man_2)
-  {
-    man_2.splice(man_2.end(), man_1);
-  }
-};
-
-typedef SBL::GT::T_Morse_Smale_Witten_chain_complex<Get_height, Stable_manifold_traits> MSW_CC;
-
-struct Get_adjacent_vertices
-{
-  MSW_CC* MSW;
-  template <class OutputIterator>
-  inline OutputIterator operator()(MSW_CC::Critical_vertex u, OutputIterator out)const
-  {
-    return std::copy(MSW->faces_begin(u), MSW->faces_end(u), out);
-  }
-};
-
-struct Get_height_from_critical_vertex
-{
-  MSW_CC* MSW;
-  typedef int    FT;
-  typedef Vertex Point;
-  int operator()(MSW_CC::Critical_vertex u)const
-  {
-    return MSW->get_height(u);
-  }
-};
-
-typedef SBL::GT::T_Morse_theory_based_watershed_transform
-<MSW_CC::Critical_vertex, Get_adjacent_vertices, Get_height_from_critical_vertex>                   Watershed_transform;
+typedef SBL::GT::T_Morse_Smale_Witten_chain_complex<Get_height> MSW_CC;
 
 int main(int argc, char *argv[]){
 
@@ -102,15 +58,11 @@ int main(int argc, char *argv[]){
   MSW.connect_critical_vertices(u_7, u_6);
   MSW.connect_critical_vertices(u_7, u_8);
 
-  Get_adjacent_vertices           get_adjacency; get_adjacency.MSW = &MSW;
-  Get_height_from_critical_vertex get_height;    get_height.MSW   = &MSW;
-  Watershed_transform             transform     (get_adjacency, get_height);
-
-  MSW.cancel_pairs(transform, n);
+  MSW.cancel_pairs(n);
 
   std::cout << "Number of remaining minima / saddles: " << MSW.get_number_of_critical_vertices(0) << " / " << MSW.get_number_of_critical_vertices(1) << std::endl;
   std::vector<std::vector<Vertex> > clusters;
-  MSW.get_sublevelsets(transform, m, std::back_inserter(clusters));
+  MSW.get_sublevelsets(m, std::back_inserter(clusters));
   for(unsigned i = 0; i < clusters.size(); i++)
     {
       std::cout << "Cluster:";

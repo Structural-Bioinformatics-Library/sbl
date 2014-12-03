@@ -48,6 +48,8 @@
 
 #include <SBL/CADS/Directed_acyclic_graph_with_layers.hpp>
 
+#include <SBL/GT/Morse_theory_based_watershed_transform_2.hpp>
+
 #include <boost/progress.hpp>
 
 namespace SBL
@@ -57,8 +59,51 @@ namespace SBL
   { 
 
     //List of classes
+    template <class Point>
+    class T_Stable_manifold_as_list_traits;
     template <class HeightFunction, class StableManifoldTraits>
     class T_Morse_Smale_Witten_chain_complex;
+  
+
+    /**
+       \addPackageComponent{Morse_Smale_Witten_chain_complex, T_Stable_manifold_as_list_traits,
+       Simple representation of a stable manifold as a list of points,
+
+       \details 
+
+       \tparam Point Type of points in the stable manifold. 
+       }
+    */
+    template <class Point>
+    class T_Stable_manifold_as_list_traits
+    {
+
+      //Types
+
+    public:
+
+      typedef T_Stable_manifold_as_list_traits<Point> Self;
+
+      typedef std::list<Point>                        Stable_manifold;
+
+      //! \name Requirements
+      //! @{
+
+    public:
+
+      //! Adds a point to the input manifold in constant time.
+      static inline void add_point(const Point& p, Stable_manifold& manifold);
+
+      //! Returns the list of points of the input manifold in the output iterator in linear time to the size of the input manifold
+      template <class OutputIterator>
+      static inline OutputIterator get_points(Stable_manifold& manifold, OutputIterator out);
+
+      //! Merges the manifold man_1 into man_2 by merging the lists in constant time (this reduces the size of man_1, and increases the size of man_2).
+      static inline void merge_in(Stable_manifold& man_1, Stable_manifold& man_2);
+
+      //! @}
+
+    };//end class T_Stable_manifold_as_list_traits
   
 
     /**
@@ -67,19 +112,16 @@ namespace SBL
 
        \details 
 
-       \tparam PointType type of point representing the critical
-       points. 
-
        \tparam HeightFunction is a functor that return the height of a
        sample and the gradient of two samples. Note that it has to
-       define the number type FT it uses for returning a value.
+       define the number type FT it uses for returning a value, and the type Point it uses as input.
 
        \tparam StableManifoldTraits Traits class defining types and
        static methods on a stable manifold.
 
        }
     */
-    template <class HeightFunction, class StableManifoldTraits>
+    template <class HeightFunction, class StableManifoldTraits = T_Stable_manifold_as_list_traits<typename HeightFunction::Point> >
     class T_Morse_Smale_Witten_chain_complex
     {
 
@@ -97,14 +139,7 @@ namespace SBL
 
       typedef typename StableManifoldTraits::Stable_manifold                            Stable_manifold;
 
-      struct Vertex_property
-      {
-	Stable_manifold stable_manifold;
-
-	Point           critical_point;
-
-	FT              upper_bound;
-      };
+      struct Vertex_property;
 
       typedef SBL::CADS::T_Directed_acyclic_graph_with_layers<Vertex_property>          Directed_acyclic_graph;
 
@@ -123,43 +158,19 @@ namespace SBL
     private:
 
       typedef typename Directed_acyclic_graph::Edge                                     Edge;
-      class Is_lower_than_threshold
-      {
-      private:
-	Self* m_self;
-	FT    m_threshold;
-      public:
-	inline Is_lower_than_threshold(Self* self, const FT& threshold)
-	  : m_self(self),
-	    m_threshold(threshold)
-	{
-	}
-	inline bool operator()(const Point& p)const
-	{
-	  return !(this->m_threshold < (*this->m_self->m_height_function)(p));
-	}
-      };
 
-      class Is_lower_vertices_pair
-      {
-      public:
-	Self*                 m_self;
-	inline Is_lower_vertices_pair(Self* self = NULL)
-	  : m_self(self)
-	{
-	  assert(m_self != NULL);
-	}
-	inline bool operator()(const std::pair<Critical_vertex, Critical_vertex>& p_1, 
-			       const std::pair<Critical_vertex, Critical_vertex>& p_2)const
-	{
-	  return
-	    this->m_self->get_height(p_1.second) + this->m_self->get_height(p_2.first) <
-	      this->m_self->get_height(p_2.second) + this->m_self->get_height(p_1.first);
-	}
-      };
+      class Is_lower_vertices_pair;
 
       typedef std::multiset<std::pair<Critical_vertex, Critical_vertex>, 
 			    Is_lower_vertices_pair>                                    Vertices_pair_set;
+
+      class Get_adjacent_vertices;
+      
+      class Get_height;
+
+      typedef T_Morse_theory_based_watershed_transform<Critical_vertex,
+						       Get_adjacent_vertices,
+						       Get_height>                     Watershed_transform;
 
       //! \name Attributes
       //! @{  
@@ -234,41 +245,157 @@ namespace SBL
 
     public:
 
+      inline void add_point_to_stable_manifold(const Point& p, Critical_vertex u);
+
       inline Stable_manifold& get_stable_manifold(Critical_vertex u);
 
       inline FT get_lower_bound_of_stable_manifold(Critical_vertex u);
 
       inline const FT& get_upper_bound_of_stable_manifold(Critical_vertex u);
 
-      inline void add_point_to_stable_manifold(const Point& p, Critical_vertex u);
-
       //! @}
-      //! \name Levelsets 
+      //! \name Morse Function
       //! @{  
-
-    public:
-
-      inline FT get_height(Critical_vertex u);
-
-      template <class SublevelsetEngine, class OutputIterator>
-      inline OutputIterator get_sublevelsets(SublevelsetEngine& engine, const FT& threshold, OutputIterator out);
-
-      //! @}
-      //! \name Simplification
-      //! @{  
-
-      //! Simplifies the given pair of critical points by removing them. It returns the critical vertex that receives those.
-      template <class Persistence0Engine>
-      inline void cancel_pairs(Persistence0Engine& engine, const FT& threshold);
 
     private:
 
       inline void cancel_pair(Critical_vertex u, Critical_vertex v);
 
+    public:
+
+      inline FT get_height(Critical_vertex u);
+
+      template <class OutputIterator>
+      inline OutputIterator get_sublevelsets(const FT& threshold, OutputIterator out);
+
+      template <class SublevelsetEngine, class OutputIterator>
+      inline OutputIterator get_sublevelsets(SublevelsetEngine& engine, const FT& threshold, OutputIterator out);
+
+      inline void cancel_pairs(const FT& threshold);
+
+      //! Simplifies the given pair of critical points by removing them. It returns the critical vertex that receives those.
+      template <class Persistence0Engine>
+      inline void cancel_pairs(Persistence0Engine& engine, const FT& threshold);
+
       //! @}
 
     };//end class T_Morse_Smale_Witten_chain_complex
 
+    //Implementation
+
+    template <class Point>
+    void
+    T_Stable_manifold_as_list_traits<Point>::
+    add_point(const Point& p, Stable_manifold& manifold)
+    {
+      manifold.push_back(p);
+    }
+
+    template <class Point>
+    template <class OutputIterator>
+    OutputIterator
+    T_Stable_manifold_as_list_traits<Point>::
+    get_points(Stable_manifold& manifold, OutputIterator out)
+    {
+      return std::copy(manifold.begin(), manifold.end(), out);
+    }
+
+    template <class Point>
+    void
+    T_Stable_manifold_as_list_traits<Point>::
+    merge_in(Stable_manifold& man_1, Stable_manifold& man_2)
+    {
+      man_2.splice(man_2.end(), man_1);
+    }
+    
+    template <class HeightFunction, class StableManifoldTraits>
+    struct T_Morse_Smale_Witten_chain_complex<HeightFunction, StableManifoldTraits>::
+      Vertex_property
+    {
+      Stable_manifold stable_manifold;
+      
+      Point           critical_point;
+      
+      FT              upper_bound;
+    }; // end struct Vertex_property
+
+    template <class HeightFunction, class StableManifoldTraits>
+    class T_Morse_Smale_Witten_chain_complex<HeightFunction, StableManifoldTraits>::
+    Is_lower_vertices_pair
+    {
+
+    private:
+
+      Self*                 m_self;
+
+    public:
+
+      inline Is_lower_vertices_pair(Self* self = NULL)
+	: m_self(self)
+      {
+	assert(this->m_self != NULL);
+      }
+
+      inline bool operator()(const std::pair<Critical_vertex, Critical_vertex>& p_1, 
+			     const std::pair<Critical_vertex, Critical_vertex>& p_2)const
+      {
+	return
+	  this->m_self->get_height(p_1.second) + this->m_self->get_height(p_2.first) <
+	    this->m_self->get_height(p_2.second) + this->m_self->get_height(p_1.first);
+      }
+    };//end class Is_lower_vertices_pair
+
+    template <class HeightFunction, class StableManifoldTraits>
+    class T_Morse_Smale_Witten_chain_complex<HeightFunction, StableManifoldTraits>::
+      Get_adjacent_vertices
+    {
+
+    private:
+
+      Self* m_self;
+
+    public:
+
+      inline Get_adjacent_vertices(Self* self = NULL)
+	: m_self(self)
+      {
+	assert(this->m_self != NULL);
+      }
+
+      template <class OutputIterator>
+      inline OutputIterator operator()(const Critical_vertex& u, OutputIterator out)const
+      {
+	return std::copy(this->m_self->faces_begin(u), this->m_self->faces_end(u), out);
+      }
+    };//end class Get_adjacent_vertices
+
+    template <class HeightFunction, class StableManifoldTraits>
+    class T_Morse_Smale_Witten_chain_complex<HeightFunction, StableManifoldTraits>::
+      Get_height : public HeightFunction
+    {
+
+    public:
+
+      typedef Critical_vertex Point;
+
+    private:
+
+      Self* m_self;
+
+    public:
+
+      inline Get_height(Self* self)
+	: m_self(self)
+      {
+	assert(this->m_self != NULL);
+      }
+
+      FT operator()(const Critical_vertex& u)const
+      {
+	return this->m_self->get_height(u);
+      }
+    };//end class Get_height
+    
     template <class HeightFunction, class StableManifoldTraits>
     T_Morse_Smale_Witten_chain_complex<HeightFunction, StableManifoldTraits>::
     T_Morse_Smale_Witten_chain_complex(void)
@@ -442,6 +569,19 @@ namespace SBL
     }
 
     template <class HeightFunction, class StableManifoldTraits>
+    void
+    T_Morse_Smale_Witten_chain_complex<HeightFunction, StableManifoldTraits>::
+    add_point_to_stable_manifold(const Point& p, Critical_vertex u)
+    {
+      assert(this->get_lower_bound_of_stable_manifold(u) <= (*this->m_height_function)(p));
+
+      FT upper_bound = (*this->m_height_function)(p);
+      StableManifoldTraits::add_point(p, this->get_stable_manifold(u));
+      if(this->m_dag[u].upper_bound < upper_bound)
+	this->m_dag[u].upper_bound = upper_bound;
+    }
+
+    template <class HeightFunction, class StableManifoldTraits>
     typename T_Morse_Smale_Witten_chain_complex<HeightFunction, StableManifoldTraits>::Stable_manifold&
     T_Morse_Smale_Witten_chain_complex<HeightFunction, StableManifoldTraits>::
     get_stable_manifold(Critical_vertex u)
@@ -463,80 +603,6 @@ namespace SBL
     get_upper_bound_of_stable_manifold(Critical_vertex u)
     {
       return this->m_dag[u].upper_bound;
-    }
-
-    template <class HeightFunction, class StableManifoldTraits>
-    void
-    T_Morse_Smale_Witten_chain_complex<HeightFunction, StableManifoldTraits>::
-    add_point_to_stable_manifold(const Point& p, Critical_vertex u)
-    {
-      assert(this->get_lower_bound_of_stable_manifold(u) <= (*this->m_height_function)(p));
-
-      FT upper_bound = (*this->m_height_function)(p);
-      StableManifoldTraits::add_point(p, this->get_stable_manifold(u));
-      if(this->m_dag[u].upper_bound < upper_bound)
-	this->m_dag[u].upper_bound = upper_bound;
-    }
-
-    template <class HeightFunction, class StableManifoldTraits>
-    typename T_Morse_Smale_Witten_chain_complex<HeightFunction, StableManifoldTraits>::FT    
-    T_Morse_Smale_Witten_chain_complex<HeightFunction, StableManifoldTraits>::
-    get_height(Critical_vertex u)
-    {
-      return (*this->m_height_function)(this->get_critical_point(u));
-    }
-
-
-    template <class HeightFunction, class StableManifoldTraits>
-    template <class SublevelsetEngine, class OutputIterator>
-    OutputIterator 
-    T_Morse_Smale_Witten_chain_complex<HeightFunction, StableManifoldTraits>::
-    get_sublevelsets(SublevelsetEngine& engine, const FT& threshold, OutputIterator out)
-    {
-      typename SublevelsetEngine::Cluster_engine clusters;
-      std::vector<Critical_vertex> critical_vertices;
-      std::copy(this->critical_vertices_begin(0), this->critical_vertices_end(0), std::back_inserter(critical_vertices));
-      std::copy(this->critical_vertices_begin(1), this->critical_vertices_end(1), std::back_inserter(critical_vertices));
-      engine(critical_vertices.begin(), critical_vertices.end(), clusters, threshold);
-
-      for(typename SublevelsetEngine::Cluster_engine::Anchors_iterator it = clusters.anchors_begin(); it != clusters.anchors_end(); it++)
-	{
-	  typename OutputIterator::container_type::value_type cluster_container;
-	  for(typename SublevelsetEngine::Cluster_engine::Cluster_iterator jt = clusters.cluster_begin(*it); jt != clusters.cluster_end(*it); jt++)
-	    {
-	      *std::inserter(cluster_container, cluster_container.begin()) = this->get_critical_point(*jt);
-	      if(this->get_upper_bound_of_stable_manifold(*jt) <= threshold)
-		StableManifoldTraits::get_points(this->get_stable_manifold(*jt), std::inserter(cluster_container, cluster_container.begin()));
-	      else
-		{
-		  std::list<Point> points;
-		  StableManifoldTraits::get_points(this->get_stable_manifold(*jt), std::back_inserter(points));
-		  for(typename std::list<Point>::const_iterator kt = points.begin(); kt != points.end(); kt++)
-		    if(!(threshold < (*this->m_height_function)(*kt)))
-		      *std::inserter(cluster_container, cluster_container.begin()) = *kt;
-		}
-	    }
-	  *out = cluster_container;
-	}
-      return out;
-    }
-
-    template <class HeightFunction, class StableManifoldTraits>
-    template <class Persistence0Engine>
-    void
-    T_Morse_Smale_Witten_chain_complex<HeightFunction, StableManifoldTraits>::
-    cancel_pairs(Persistence0Engine& engine, const FT& threshold)
-    {
-      Vertices_pair_set pairs(Is_lower_vertices_pair(this));
-      std::vector<Critical_vertex> critical_vertices;
-      std::copy(this->critical_vertices_begin(0), this->critical_vertices_end(0), std::back_inserter(critical_vertices));
-      std::copy(this->critical_vertices_begin(1), this->critical_vertices_end(1), std::back_inserter(critical_vertices));
-      engine(critical_vertices.begin(), critical_vertices.end(), std::inserter(pairs, pairs.begin()));
-
-      for(typename Vertices_pair_set::const_iterator it = pairs.begin(); 
-	  it != pairs.end() && !(threshold + this->get_height((*it).first) < this->get_height((*it).second)); 
-	  it++)    
-	this->cancel_pair((*it).first, (*it).second);
     }
 
     template <class HeightFunction, class StableManifoldTraits>
@@ -610,6 +676,89 @@ namespace SBL
       this->m_dag.remove_vertex(u);
       this->m_dag.clear_vertex(v);
       this->m_dag.remove_vertex(v);
+    }
+
+    template <class HeightFunction, class StableManifoldTraits>
+    typename T_Morse_Smale_Witten_chain_complex<HeightFunction, StableManifoldTraits>::FT    
+    T_Morse_Smale_Witten_chain_complex<HeightFunction, StableManifoldTraits>::
+    get_height(Critical_vertex u)
+    {
+      return (*this->m_height_function)(this->get_critical_point(u));
+    }
+
+    template <class HeightFunction, class StableManifoldTraits>
+    template <class SublevelsetEngine, class OutputIterator>
+    OutputIterator 
+    T_Morse_Smale_Witten_chain_complex<HeightFunction, StableManifoldTraits>::
+    get_sublevelsets(SublevelsetEngine& engine, const FT& threshold, OutputIterator out)
+    {
+      typename SublevelsetEngine::Cluster_engine clusters;
+      std::vector<Critical_vertex> critical_vertices;
+      std::copy(this->critical_vertices_begin(0), this->critical_vertices_end(0), std::back_inserter(critical_vertices));
+      std::copy(this->critical_vertices_begin(1), this->critical_vertices_end(1), std::back_inserter(critical_vertices));
+      engine(critical_vertices.begin(), critical_vertices.end(), clusters, threshold);
+
+      for(typename SublevelsetEngine::Cluster_engine::Anchors_iterator it = clusters.anchors_begin(); it != clusters.anchors_end(); it++)
+	{
+	  typename OutputIterator::container_type::value_type cluster_container;
+	  for(typename SublevelsetEngine::Cluster_engine::Cluster_iterator jt = clusters.cluster_begin(*it); jt != clusters.cluster_end(*it); jt++)
+	    {
+	      *std::inserter(cluster_container, cluster_container.begin()) = this->get_critical_point(*jt);
+	      if(this->get_upper_bound_of_stable_manifold(*jt) <= threshold)
+		StableManifoldTraits::get_points(this->get_stable_manifold(*jt), std::inserter(cluster_container, cluster_container.begin()));
+	      else
+		{
+		  std::list<Point> points;
+		  StableManifoldTraits::get_points(this->get_stable_manifold(*jt), std::back_inserter(points));
+		  for(typename std::list<Point>::const_iterator kt = points.begin(); kt != points.end(); kt++)
+		    if(!(threshold < (*this->m_height_function)(*kt)))
+		      *std::inserter(cluster_container, cluster_container.begin()) = *kt;
+		}
+	    }
+	  *out = cluster_container;
+	}
+      return out;
+    }
+
+    template <class HeightFunction, class StableManifoldTraits>
+    template <class OutputIterator>
+    OutputIterator 
+    T_Morse_Smale_Witten_chain_complex<HeightFunction, StableManifoldTraits>::
+    get_sublevelsets(const FT& threshold, OutputIterator out)
+    {
+      Get_adjacent_vertices get_adjacent_vertices_function(this);
+      Get_height get_height_function(this);
+      Watershed_transform engine(get_adjacent_vertices_function, get_height_function);
+      return this->get_sublevelsets(engine, threshold, out);
+    }
+
+    template <class HeightFunction, class StableManifoldTraits>
+    template <class Persistence0Engine>
+    void
+    T_Morse_Smale_Witten_chain_complex<HeightFunction, StableManifoldTraits>::
+    cancel_pairs(Persistence0Engine& engine, const FT& threshold)
+    {
+      Vertices_pair_set pairs(Is_lower_vertices_pair(this));
+      std::vector<Critical_vertex> critical_vertices;
+      std::copy(this->critical_vertices_begin(0), this->critical_vertices_end(0), std::back_inserter(critical_vertices));
+      std::copy(this->critical_vertices_begin(1), this->critical_vertices_end(1), std::back_inserter(critical_vertices));
+      engine(critical_vertices.begin(), critical_vertices.end(), std::inserter(pairs, pairs.begin()));
+
+      for(typename Vertices_pair_set::const_iterator it = pairs.begin(); 
+	  it != pairs.end() && !(threshold + this->get_height((*it).first) < this->get_height((*it).second)); 
+	  it++)    
+	this->cancel_pair((*it).first, (*it).second);
+    }
+
+    template <class HeightFunction, class StableManifoldTraits>
+    void
+    T_Morse_Smale_Witten_chain_complex<HeightFunction, StableManifoldTraits>::
+    cancel_pairs(const FT& threshold)
+    {
+      Get_adjacent_vertices get_adjacent_vertices_function(this);
+      Get_height get_height_function(this);
+      Watershed_transform engine(get_adjacent_vertices_function, get_height_function);
+      this->cancel_pairs(engine, threshold);
     }
 
   }//end namespace GT
