@@ -24,7 +24,6 @@ SBL::GT::T_Morse_Smale_Witten_chain_complex, then the functionality it
 provides. Finally, we show the different algorithms for constructing
 it.
 
-
 \section msw-design Design
 
 The class SBL::GT::T_Morse_Smale_Witten_chain_complex has two template parameters:

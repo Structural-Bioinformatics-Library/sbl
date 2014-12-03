@@ -187,6 +187,11 @@ namespace SBL
 			nb_saddles++;
 		      }
 		  assert(nb_saddles == 1);
+		  if(nb_saddles != 1)
+		    {
+		      std::cerr << "There are 1-saddles with more than two incident minima !!!" << std::endl;
+		      exit(EXIT_FAILURE);
+		    }
 		  uf_minima[uf.union_sets(saddle, uf_u)->get_union_find_index()] = uf_minima[saddle->get_union_find_index()];
 		  complex.add_point_to_stable_manifold(u, vertices_map[uf_minima[saddle->get_union_find_index()]]);
 		}
