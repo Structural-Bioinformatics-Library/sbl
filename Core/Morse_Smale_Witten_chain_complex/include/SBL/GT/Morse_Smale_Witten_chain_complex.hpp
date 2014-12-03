@@ -263,6 +263,12 @@ namespace SBL
 
     public:
 
+      //! \brief Sets the height function of the complex.
+      //! \pre Only callable if the underlying DAG is empty.
+      inline void set_height_function(Height_function& height_function);
+
+      inline FT get_height(const Point& p);
+
       inline FT get_height(Critical_vertex u);
 
       template <class OutputIterator>
@@ -676,6 +682,28 @@ namespace SBL
       this->m_dag.remove_vertex(u);
       this->m_dag.clear_vertex(v);
       this->m_dag.remove_vertex(v);
+    }
+
+    template <class HeightFunction, class StableManifoldTraits>
+    void
+    T_Morse_Smale_Witten_chain_complex<HeightFunction, StableManifoldTraits>::
+    set_height_function(Height_function& height_function)
+    {
+      assert(this->m_dag.get_number_of_vertices() == 0);
+      if(this->m_is_internal_height_function)
+	{
+	  delete this->m_height_function;
+	  this->m_is_internal_height_function = false;
+	}
+      this->m_height_function = &height_function;
+    }
+
+    template <class HeightFunction, class StableManifoldTraits>
+    typename T_Morse_Smale_Witten_chain_complex<HeightFunction, StableManifoldTraits>::FT    
+    T_Morse_Smale_Witten_chain_complex<HeightFunction, StableManifoldTraits>::
+    get_height(const Point& p)
+    {
+      return (*this->m_height_function)(p);
     }
 
     template <class HeightFunction, class StableManifoldTraits>

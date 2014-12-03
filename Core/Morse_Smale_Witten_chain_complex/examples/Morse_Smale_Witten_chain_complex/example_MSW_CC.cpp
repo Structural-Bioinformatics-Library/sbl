@@ -1,21 +1,24 @@
-#include <SBL/GT/Morse_theory_based_watershed_transform_2.hpp>
+#include <SBL/GT/Morse_Smale_Witten_chain_complex_from_NNG_builder.hpp>
 #include <SBL/GT/Morse_Smale_Witten_chain_complex.hpp>
 #include <boost/graph/adjacency_list.hpp>
 #include <iostream>
 
-typedef int Vertex;
+typedef boost::adjacency_list<boost::vecS, boost::vecS, boost::undirectedS, int> Graph;
+typedef boost::graph_traits<Graph>::vertex_descriptor                               Vertex;
 
 struct Get_height
 {
   typedef int    FT;
   typedef Vertex Point;
+  const Graph* G;
   int operator()(Vertex u)const
   {
-    return u;
+    return (*G)[u];
   }
 };
 
-typedef SBL::GT::T_Morse_Smale_Witten_chain_complex<Get_height> MSW_CC;
+typedef SBL::GT::T_Morse_Smale_Witten_chain_complex_from_NNG_builder<Graph, Get_height> MSW_builder;
+typedef MSW_builder::Morse_Smale_Witten_chain_complex  MSW_CC;
 
 int main(int argc, char *argv[]){
 
@@ -37,28 +40,51 @@ int main(int argc, char *argv[]){
 
   std::cout << "   0  1  2 3    4   5 6  7     8" << std::endl;
 
+  Graph G;
+  Get_height height; height.G = &G;
+
+  Vertex u_0 = boost::add_vertex(4, G);
+  Vertex u_1 = boost::add_vertex(6, G);
+  Vertex u_2 = boost::add_vertex(4, G);
+  Vertex u_3 = boost::add_vertex(5, G);
+  Vertex u_4 = boost::add_vertex(1, G);
+  Vertex u_5 = boost::add_vertex(4, G);
+  Vertex u_6 = boost::add_vertex(3, G);
+  Vertex u_7 = boost::add_vertex(5, G);
+  Vertex u_8 = boost::add_vertex(0, G);
+
+  boost::add_edge(u_0, u_1, G);
+  boost::add_edge(u_1, u_2, G);
+  boost::add_edge(u_2, u_3, G);
+  boost::add_edge(u_3, u_4, G);
+  boost::add_edge(u_4, u_5, G);
+  boost::add_edge(u_5, u_6, G);
+  boost::add_edge(u_6, u_7, G);
+  boost::add_edge(u_7, u_8, G);
+
+  MSW_builder builder;
   MSW_CC MSW;
 
-  MSW_CC::Critical_vertex u_0 = MSW.add_critical_vertex(4, 0);
-  MSW_CC::Critical_vertex u_1 = MSW.add_critical_vertex(6, 1);
-  MSW_CC::Critical_vertex u_2 = MSW.add_critical_vertex(4, 0);
-  MSW_CC::Critical_vertex u_3 = MSW.add_critical_vertex(5, 1);
-  MSW_CC::Critical_vertex u_4 = MSW.add_critical_vertex(1, 0);
-  MSW_CC::Critical_vertex u_5 = MSW.add_critical_vertex(4, 1);
-  MSW_CC::Critical_vertex u_6 = MSW.add_critical_vertex(3, 0);
-  MSW_CC::Critical_vertex u_7 = MSW.add_critical_vertex(5, 1);
-  MSW_CC::Critical_vertex u_8 = MSW.add_critical_vertex(0, 0);
-
-  MSW.connect_critical_vertices(u_1, u_0);
-  MSW.connect_critical_vertices(u_1, u_2);
-  MSW.connect_critical_vertices(u_3, u_2);
-  MSW.connect_critical_vertices(u_3, u_4);
-  MSW.connect_critical_vertices(u_5, u_4);
-  MSW.connect_critical_vertices(u_5, u_6);
-  MSW.connect_critical_vertices(u_7, u_6);
-  MSW.connect_critical_vertices(u_7, u_8);
+  builder(G, MSW, height);
+  for(MSW_CC::Critical_vertices_of_same_index_iterator it = MSW.critical_vertices_begin(1);  it != MSW.critical_vertices_end(1); it++)
+    {
+      std::cout << "Saddle " << MSW.get_critical_point(*it)  << " incident to minima:";
+      for(MSW_CC::Faces_iterator jt = MSW.faces_begin(*it);  jt != MSW.faces_end(*it); jt++)
+	std::cout << " " << MSW.get_critical_point(*jt);
+      std::cout << std::endl;
+    }
 
   MSW.cancel_pairs(n);
+
+  std::cout << "After simplification..." << std::endl;
+  for(MSW_CC::Critical_vertices_of_same_index_iterator it = MSW.critical_vertices_begin(1);  it != MSW.critical_vertices_end(1); it++)
+    {
+      std::cout << "Saddle " << MSW.get_critical_point(*it)  << " incident to minima:";
+      for(MSW_CC::Faces_iterator jt = MSW.faces_begin(*it);  jt != MSW.faces_end(*it); jt++)
+	std::cout << " " << MSW.get_critical_point(*jt);
+      std::cout << std::endl;
+    }
+
 
   std::cout << "Number of remaining minima / saddles: " << MSW.get_number_of_critical_vertices(0) << " / " << MSW.get_number_of_critical_vertices(1) << std::endl;
   std::vector<std::vector<Vertex> > clusters;
