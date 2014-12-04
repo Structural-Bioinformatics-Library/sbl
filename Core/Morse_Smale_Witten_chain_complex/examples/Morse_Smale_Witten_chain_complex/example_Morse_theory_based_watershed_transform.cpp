@@ -41,7 +41,7 @@ typedef SBL::GT::T_Morse_theory_based_watershed_transform
 <Vertex, Get_adjacent_vertices, Get_height>                   Watershed_transform_minima;
 typedef SBL::GT::T_Morse_theory_based_watershed_transform
 <Vertex, Get_adjacent_vertices, Get_reversed_height>          Watershed_transform_maxima;
-typedef Watershed_transform_minima::Cluster_engine            Cluster_engine;
+typedef Watershed_transform_minima::Vertex_set_partition      Vertex_set_partition;
 //typedef Watershed_transform_minima::Persistent_vertices_vector     Persistence_intervals;
 //typedef Watershed_transform_minima::Persistent_vertices_set        Persistence_intervals;
 typedef Watershed_transform_minima::Persistence_diagram             Persistence_intervals;
@@ -84,18 +84,18 @@ int main(int argc, char *argv[]){
 
   Watershed_transform_minima transform_minima(get_adjacency, get_height);
   Watershed_transform_maxima transform_maxima(get_adjacency, get_reversed_height);
-  Cluster_engine   cluster;
+  Vertex_set_partition   partitions;
   Persistence_intervals persistences_1(get_height);
 
   std::cout << "Watershed transform for Minima: " << std::endl;
   if(n > 0)
-    transform_minima(vertices.begin(), vertices.end(), cluster, std::inserter(persistences_1, persistences_1.begin()), n);
+    transform_minima(vertices.begin(), vertices.end(), partitions, std::inserter(persistences_1, persistences_1.begin()), n);
   else
-    transform_minima(vertices.begin(), vertices.end(), cluster, std::inserter(persistences_1, persistences_1.begin()));
-  std::cout << "Number of clusters: " << cluster.get_number_of_clusters() << std::endl;
-  for(Cluster_engine::Anchors_iterator it = cluster.anchors_begin(); it != cluster.anchors_end(); it++)
+    transform_minima(vertices.begin(), vertices.end(), partitions, std::inserter(persistences_1, persistences_1.begin()));
+  std::cout << "Number of partitions: " << partitions.get_number_of_partitions() << std::endl;
+  for(Vertex_set_partition::Anchors_iterator it = partitions.anchors_begin(); it != partitions.anchors_end(); it++)
     {
-      for(Cluster_engine::Cluster_iterator jt = cluster.cluster_begin(*it); jt != cluster.cluster_end(*it); jt++)
+      for(Vertex_set_partition::Partition_iterator jt = partitions.partition_begin(*it); jt != partitions.partition_end(*it); jt++)
   	std::cout << (*jt) << " " << std::flush;
       std::cout << std::endl;
     }
@@ -104,13 +104,13 @@ int main(int argc, char *argv[]){
   std::cout << "Watershed transform for Maxima: " << std::endl;
   Persistence_intervals persistences_2(get_reversed_height);
   if(n > 0)
-    transform_maxima(vertices.begin(), vertices.end(), cluster, std::inserter(persistences_2, persistences_2.begin()), -n);
+    transform_maxima(vertices.begin(), vertices.end(), partitions, std::inserter(persistences_2, persistences_2.begin()), -n);
   else
-    transform_maxima(vertices.begin(), vertices.end(), cluster, std::inserter(persistences_2, persistences_2.begin()));
-  std::cout << "Number of clusters: " << cluster.get_number_of_independent_sets() << std::endl;
-  for(Watershed_transform_minima::Cluster_engine::Anchors_iterator it = cluster.anchors_begin(); it != cluster.anchors_end(); it++)
+    transform_maxima(vertices.begin(), vertices.end(), partitions, std::inserter(persistences_2, persistences_2.begin()));
+  std::cout << "Number of partitions: " << partitions.get_number_of_independent_sets() << std::endl;
+  for(Watershed_transform_minima::Vertex_set_partition::Anchors_iterator it = partitions.anchors_begin(); it != partitions.anchors_end(); it++)
     {
-      for(Watershed_transform_minima::Cluster_engine::Cluster_iterator jt = cluster.cluster_begin(*it); jt != cluster.cluster_end(*it); jt++)
+      for(Watershed_transform_minima::Vertex_set_partition::Partition_iterator jt = partitions.partition_begin(*it); jt != partitions.partition_end(*it); jt++)
   	std::cout << (*jt) << " " << std::flush;
       std::cout << std::endl;
     }

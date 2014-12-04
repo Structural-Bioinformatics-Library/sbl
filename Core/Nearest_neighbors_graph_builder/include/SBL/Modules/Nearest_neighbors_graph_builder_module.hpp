@@ -180,11 +180,17 @@ namespace SBL
 
       inline T_Nearest_neighbors_graph_builder_module(void);
 
+      inline T_Nearest_neighbors_graph_builder_module(const Self& other);
+
       //! @}
       //! \name Requirements
       //! @{
     
     public:
+
+      inline Self* clone(void)const;
+
+      inline std::string get_name(void)const;
 
       //! Check that the input options' values are coherent.
       inline bool check_options(std::string& message)const;
@@ -293,6 +299,23 @@ namespace SBL
     }
 
     template <class ModuleTraits>
+    T_Nearest_neighbors_graph_builder_module<ModuleTraits>::
+    T_Nearest_neighbors_graph_builder_module(const Self& other)
+      : Base(),
+	m_graph(),
+	m_builder(),
+	m_number_of_neighbors(other.m_number_of_neighbors),
+	m_range_of_neighbors(other.m_range_of_neighbors),
+	m_is_connected(other.m_is_connected),
+	m_graph_file_name(other.m_graph_file_name),
+	m_distance(&this->m_graph),
+	m_nn_query(this->m_distance),
+	m_is_full_nn_query(false),
+	m_points(NULL)
+    {
+    }
+
+    template <class ModuleTraits>
     bool T_Nearest_neighbors_graph_builder_module<ModuleTraits>::
     check_options(std::string& message)const
     {
@@ -324,6 +347,21 @@ namespace SBL
 	}
 
       return true;
+    }
+
+    template <class ModuleTraits>
+    T_Nearest_neighbors_graph_builder_module<ModuleTraits>*
+    T_Nearest_neighbors_graph_builder_module<ModuleTraits>::
+    clone(void)const
+    {
+      return new Self(*this);
+    }
+
+    template <class ModuleTraits>
+    std::string T_Nearest_neighbors_graph_builder_module<ModuleTraits>::
+    get_name(void)const
+    {
+      return "SBL::Modules::T_Nearest_neighbors_graph_builder_module";
     }
 
     template <class ModuleTraits>
@@ -367,7 +405,7 @@ namespace SBL
     T_Nearest_neighbors_graph_builder_module<ModuleTraits>::
     is_runnable(void)const
     {
-      return this->get_points() != NULL || this->m_graph_file_name.compare("") != 0;
+      return this->m_points != NULL || this->m_graph_file_name.compare("") != 0;
     }
 
     template <class ModuleTraits>

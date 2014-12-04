@@ -36,8 +36,6 @@
 //List of classes
 template <class Kernel, class DistanceBase>
 struct T_Morse_theory_based_watershed_transform_traits;
-class NNG_input;
-class Watershed_transform_input;
 
 template <class Kernel, class DistanceBase>
 struct T_Morse_theory_based_watershed_transform_traits
@@ -67,40 +65,33 @@ struct T_Morse_theory_based_watershed_transform_traits
   };//end struct Nearest_neighbors_query 
   
   //For Watershed Transform Engine
-  struct Elevated_graph_traits
+  typedef typename boost::graph_traits<Nearest_neighbors_graph>::vertex_descriptor Graph_vertex;
+
+  class Get_adjacent_vertices
   {
-    
-    typedef Nearest_neighbors_graph   Graph;
-
-    struct Elevated_graph_function
+  public:
+    const Nearest_neighbors_graph* graph;
+    template <class OutputIterator>
+    OutputIterator operator()(Graph_vertex u, OutputIterator out)const
     {
+      return std::copy(boost::adjacent_vertices(u, *graph).first, boost::adjacent_vertices(u, *graph).second, out);
+    }
+  };
 
-      typedef typename Kernel::FT       FT;
-      static bool s_is_normalized;
+  class Height_function
+  {
+  public:
+    typedef typename Kernel::FT       FT;
+    typedef Graph_vertex              Point;
 
-      FT operator()(typename boost::graph_traits<Graph>::vertex_descriptor u, const Graph& G)const
-      {
-	return G[u].second;
-      }
-      FT operator()(typename boost::graph_traits<Graph>::edge_descriptor e, const Graph& G)const
-      {
-	typename boost::graph_traits<Graph>::vertex_descriptor u = boost::source(e, G);
-	typename boost::graph_traits<Graph>::vertex_descriptor v = boost::target(e, G);
-	//todo: option for normalization by edge length
-	if(s_is_normalized)
-	  return (operator()(v, G) - operator()(u, G));
-	else
-	  return (operator()(v, G) - operator()(u, G)) / boost::get(boost::edge_weight, G, e);
-      }
-    };//end struct  Elevated_graph_function
-  };//end struct  Elevated_graph_traits
+    const Nearest_neighbors_graph* graph;
+    const FT& operator()(Graph_vertex u)const
+    {
+      return (*graph)[u].second;
+    }
+  };
 
 };//end Morse_theory_based_watershed_transform_traits
-
-template <class Kernel, class DistanceBase>
-bool 
-T_Morse_theory_based_watershed_transform_traits<Kernel, DistanceBase>::
-Elevated_graph_traits::Elevated_graph_function::s_is_normalized = false;
 
 
 #endif

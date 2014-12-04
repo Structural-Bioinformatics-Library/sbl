@@ -4,6 +4,7 @@
 #include <SBL/CSB/Least_RMSD_cartesian.hpp>
 
 #include "Morse_theory_based_watershed_transform_traits.hpp"
+#include "Morse_theory_based_watershed_transform_workflow.hpp"
 
 typedef CGAL::Cartesian_d<double>                                     K;
 
@@ -25,15 +26,14 @@ namespace boost
 
 
 typedef SBL::CSB::T_Least_RMSD_cartesian<K::Point_d>                  Distance;
-typedef T_Morse_theory_based_watershed_transform_traits<K, Distance>  Traits;
 
-#include "Morse_theory_based_watershed_transform_manager.hpp"
+typedef T_Morse_theory_based_watershed_transform_traits<K, Distance>  Traits;
+typedef T_Morse_theory_based_watershed_transform_workflow<Traits, false>  Workflow;
 
 int main(int argc, char *argv[])
 {
-  Morse_theory_based_watershed_transform_manager manager;
-  manager.parse_command_line(argc, argv);
-  manager.run_application();
+  Workflow workflow("sbl-watershed-transform-euclid", "This application is designed for euclidean distance.");
+  workflow.start(argc, argv);
   return 0;
 }
 

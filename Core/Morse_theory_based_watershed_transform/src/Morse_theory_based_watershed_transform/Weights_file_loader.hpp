@@ -135,6 +135,12 @@ namespace SBL
     public:
 
       //! Access to the output prefix of this loader.
+      inline std::string get_name(void)const
+      {
+	return "SBL::Modules::T_Weights_file_loader";
+      }
+
+      //! Access to the output prefix of this loader.
       inline std::string get_output_prefix(void)const;
 
       //! @}

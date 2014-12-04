@@ -22,8 +22,8 @@
 //                 Tom Dreyfus <tom.dreyfus@inria.fr>
 //                
 //                
-#ifndef _DISCONNECTIVITY_FOREST_DRAWER_EPS_HPP_
-#define _DISCONNECTIVITY_FOREST_DRAWER_EPS_HPP_
+#ifndef _MORSE_THEORY_BASED_COALESCENCE_FOREST_DRAWER_EPS_HPP_
+#define _MORSE_THEORY_BASED_COALESCENCE_FOREST_DRAWER_EPS_HPP_
 
 #include<iostream>
 
@@ -35,8 +35,6 @@
 
 #include<boost/graph/adjacency_list.hpp>
 
-//how to select colors // how to select labels ???
-
 namespace SBL
 {
 
@@ -44,7 +42,7 @@ namespace SBL
   {
 
     template <class Forest, class GraphEmbedder>
-    class T_Disconnectivity_forest_drawer_eps
+    class T_Morse_theory_based_coalescence_forest_drawer_eps
     {
 
       //Attributes
@@ -63,8 +61,8 @@ namespace SBL
 
     public:
 
-      inline T_Disconnectivity_forest_drawer_eps(GraphEmbedder& embedder,
-					       std::ostream& out = std::cout)
+      inline T_Morse_theory_based_coalescence_forest_drawer_eps(GraphEmbedder& embedder,
+								std::ostream& out = std::cout)
 	: m_embedder(embedder),
 	  m_out(&out),
 	  m_is_straight_edge(true),
@@ -73,7 +71,7 @@ namespace SBL
 	this->initialize(this->m_embedder.coordinates_begin(), this->m_embedder.coordinates_end());
       }
 
-      inline ~T_Disconnectivity_forest_drawer_eps(void)
+      inline ~T_Morse_theory_based_coalescence_forest_drawer_eps(void)
       {
 	this->finalize();
       }

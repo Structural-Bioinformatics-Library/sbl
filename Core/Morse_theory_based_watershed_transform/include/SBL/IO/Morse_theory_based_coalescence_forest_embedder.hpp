@@ -22,8 +22,8 @@
 //                 Tom Dreyfus <tom.dreyfus@inria.fr>
 //                
 //                
-#ifndef _SBL_IO_DISCONNECTIVITY_FOREST_EMBEDDER_HPP_
-#define _SBL_IO_DISCONNECTIVITY_FOREST_EMBEDDER_HPP_
+#ifndef _SBL_IO_MORSE_THEORY_BASED_COALESCENCE_FOREST_EMBEDDER_HPP_
+#define _SBL_IO_MORSE_THEORY_BASED_COALESCENCE_FOREST_EMBEDDER_HPP_
 
 namespace SBL
 {
@@ -32,19 +32,19 @@ namespace SBL
   {
 
 
-    template <class Forest>
-    class T_Disconnectivity_forest_embedder
+    template <class Forest, class HeightFunction>
+    class T_Morse_theory_based_coalescence_forest_embedder
     {
 
     public:
 
-      typedef T_Disconnectivity_forest_embedder<Forest>     Self;
+      typedef T_Morse_theory_based_coalescence_forest_embedder<Forest, HeightFunction>  Self;
 
-      typedef boost::graph_traits<Forest>                   Forest_traits;
+      typedef boost::graph_traits<Forest>                                               Forest_traits;
       
-      typedef typename Forest_traits::vertex_descriptor     Vertex;
+      typedef typename Forest_traits::vertex_descriptor                                 Vertex;
 
-      typedef std::vector<std::pair<double, double> >       Coordinates_map;
+      typedef std::vector<std::pair<double, double> >                                   Coordinates_map;
 
       struct Is_less_subtree
       {
@@ -115,9 +115,13 @@ namespace SBL
 
       bool            m_is_increasing_weights;
 
+      bool            m_is_internal_height_function;
+
+      HeightFunction* m_get_height;
+
     public:
       
-      inline T_Disconnectivity_forest_embedder(const Forest& forest, bool is_by_weight_ordering = false)
+      inline T_Morse_theory_based_coalescence_forest_embedder(const Forest& forest, HeightFunction* get_height = NULL, bool is_by_weight_ordering = false)
 	: m_is_by_weight_ordering(is_by_weight_ordering),
 	  m_xmin(0),
 	  m_dx_per_min(1),
@@ -127,7 +131,9 @@ namespace SBL
 	  m_y_dilatation(1),
 	  m_coordinates(boost::num_vertices(forest)),
 	  m_number_of_vertices_map(boost::num_vertices(forest), 0),
-	  m_number_of_leaves_map(boost::num_vertices(forest), 0)
+	  m_number_of_leaves_map(boost::num_vertices(forest), 0),
+	  m_is_internal_height_function(get_height == NULL),
+	  m_get_height(get_height == NULL ? new HeightFunction() : get_height)
       {	  
 	bool is_decided = false;
 	typename Forest_traits::edge_iterator it = boost::edges(forest).first;
@@ -376,7 +382,7 @@ namespace SBL
       	    vertices.pop();
 
       	    unsigned nminima = this->number_of_vertices_in_subtree(forest, u);
-      	    this->m_coordinates[u] = std::make_pair(x + this->m_dx_per_min * nminima / 2, forest[u]);
+      	    this->m_coordinates[u] = std::make_pair(x + this->m_dx_per_min * nminima / 2, (*this->m_get_height)(forest[u]));
       	    if(this->m_coordinates[u].first > this->m_xmin)
       	      this->m_xmin = this->m_coordinates[u].first;
       	    std::vector<Vertex> subtrees; 

@@ -91,14 +91,14 @@ namespace SBL
 	}
       };
       typedef boost::transform_iterator<Get_vertex_from_vertex, typename Base::Leaders_iterator>             Anchors_iterator;
-      typedef boost::transform_iterator< Get_vertex_from_vertex, typename Base::Independent_set_iterator>    Partition_iterator;
+      typedef boost::transform_iterator< Get_vertex_from_vertex, typename Base::Independent_set_iterator>    Cluster_iterator;
 
-      inline unsigned get_number_of_partitions(void)const
+      inline unsigned get_number_of_clusters(void)const
       {
 	return Base::get_number_of_independent_sets();
       }
 
-      inline unsigned get_size_of_partition(const Vertex& u)const
+      inline unsigned get_size_of_cluster(const Vertex& u)
       {
 	return Base::get_size_of_independent_set(Base::find_set(Base::find_vertex(u)));
       }
@@ -113,14 +113,14 @@ namespace SBL
 	return Anchors_iterator(Base::leaders_end(), Get_vertex_from_vertex());
       }
 	
-      inline Partition_iterator partition_begin(const Vertex& u)
+      inline Cluster_iterator cluster_begin(const Vertex& u)
       {
-	return Partition_iterator(Base::independent_set_begin(Base::find_set(Base::find_vertex(u))), Get_vertex_from_vertex());
+	return Cluster_iterator(Base::independent_set_begin(Base::find_set(Base::find_vertex(u))), Get_vertex_from_vertex());
       }
 	
-      inline Partition_iterator partition_end(const Vertex& u)
+      inline Cluster_iterator cluster_end(const Vertex& u)
       {
-	return Partition_iterator(Base::independent_set_end(Base::find_set(Base::find_vertex(u))), Get_vertex_from_vertex());
+	return Cluster_iterator(Base::independent_set_end(Base::find_set(Base::find_vertex(u))), Get_vertex_from_vertex());
       }
 	
     };
@@ -174,7 +174,7 @@ namespace SBL
 
       typedef typename GetHeight::FT                                                            FT;
 
-      typedef T_Vertex_set_partition<Vertex>                                                          Vertex_set_partition;
+      typedef T_Vertex_set_partition<Vertex>                                                    Vertex_set_partition;
 
       //Different data structures for recording the output
       //persistences, from a simple container of pairs of vertices, to
@@ -219,9 +219,9 @@ namespace SBL
 
     private:
       
-      typedef typename boost::graph_traits<Morse_theory_based_coalescence_forest>::vertex_descriptor         Coalescence_vertex;
+      typedef typename boost::graph_traits<Morse_theory_based_coalescence_forest>::vertex_descriptor Coalescence_vertex;
 
-      typedef std::map<Vertex, Coalescence_vertex>                                              Coalescence_forest_map;
+      typedef std::map<Vertex, Coalescence_vertex>                                                   Coalescence_forest_map;
 
       //! \name Attributes
       //! @{  
