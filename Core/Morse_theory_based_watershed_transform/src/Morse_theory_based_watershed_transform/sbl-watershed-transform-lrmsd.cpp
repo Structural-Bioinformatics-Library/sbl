@@ -32,7 +32,7 @@ typedef T_Morse_theory_based_watershed_transform_workflow<Traits, false>  Workfl
 
 int main(int argc, char *argv[])
 {
-  Workflow workflow("sbl-watershed-transform-euclid", "This application is designed for euclidean distance.");
+  Workflow workflow("sbl-watershed-transform-lrmsd", "This application is designed for lRMSD distance.");
   workflow.start(argc, argv);
   return 0;
 }

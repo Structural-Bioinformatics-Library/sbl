@@ -194,7 +194,7 @@ namespace SBL
 	 "Input text file of weights ")
 	("perturb-weights",
 	 boost::program_options::value<bool>(&this->m_perturb_weights)->default_value(false)->implicit_value(true), 
-	 "Perturb the weights with the input value ");
+	 "Perturb the weights such that there is no identical weight, but the order remains the same for previously different weights (default is false) ");
     }
 
     template <class FT>

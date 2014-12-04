@@ -762,30 +762,30 @@ namespace SBL
     T_Morse_Smale_Witten_chain_complex<HeightFunction, StableManifoldTraits>::
     get_sublevelsets(SublevelsetEngine& engine, const FT& threshold, OutputIterator out)
     {
-      typename SublevelsetEngine::Vertex_set_partition partitions;
+      typename SublevelsetEngine::Vertex_set_partition partition;
       std::vector<Critical_vertex> critical_vertices;
       std::copy(this->critical_vertices_begin(0), this->critical_vertices_end(0), std::back_inserter(critical_vertices));
       std::copy(this->critical_vertices_begin(1), this->critical_vertices_end(1), std::back_inserter(critical_vertices));
-      engine(critical_vertices.begin(), critical_vertices.end(), partitions, threshold);
+      engine(critical_vertices.begin(), critical_vertices.end(), partition, threshold);
 
-      for(typename SublevelsetEngine::Vertex_set_partition::Anchors_iterator it = partitions.anchors_begin(); it != partitions.anchors_end(); it++)
+      for(typename SublevelsetEngine::Vertex_set_partition::Anchors_iterator it = partition.anchors_begin(); it != partition.anchors_end(); it++)
 	{
-	  typename OutputIterator::container_type::value_type partition_container;
-	  for(typename SublevelsetEngine::Vertex_set_partition::Partition_iterator jt = partitions.partition_begin(*it); jt != partitions.partition_end(*it); jt++)
+	  typename OutputIterator::container_type::value_type cluster;
+	  for(typename SublevelsetEngine::Vertex_set_partition::Cluster_iterator jt = partition.cluster_begin(*it); jt != partition.cluster_end(*it); jt++)
 	    {
-	      *std::inserter(partition_container, partition_container.begin()) = this->get_critical_point(*jt);
+	      *std::inserter(cluster, cluster.begin()) = this->get_critical_point(*jt);
 	      if(this->get_upper_bound_of_stable_manifold(*jt) <= threshold)
-		StableManifoldTraits::get_points(this->get_stable_manifold(*jt), std::inserter(partition_container, partition_container.begin()));
+		StableManifoldTraits::get_points(this->get_stable_manifold(*jt), std::inserter(cluster, cluster.begin()));
 	      else
 		{
 		  std::list<Point> points;
 		  StableManifoldTraits::get_points(this->get_stable_manifold(*jt), std::back_inserter(points));
 		  for(typename std::list<Point>::const_iterator kt = points.begin(); kt != points.end(); kt++)
 		    if(!(threshold < (*this->m_height_function)(*kt)))
-		      *std::inserter(partition_container, partition_container.begin()) = *kt;
+		      *std::inserter(cluster, cluster.begin()) = *kt;
 		}
 	    }
-	  *out = partition_container;
+	  *out = cluster;
 	}
       return out;
     }

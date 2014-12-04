@@ -1,0 +1,668 @@
+// Copyright (c) 2008-2014 Inria Sophia Antipolis - Méditerranée (France).
+// All rights reserved.
+//
+// This file is part of the STRUCTURAL BIOINFORMATICS LIBRARY (SBL, see http://sbl.inria.fr).
+// Inria freely grants, for the duration of the copyright, the worldwide non-exclusive right
+// to use this file for non-commercial research purposes only.
+// This file remains at your institution and is not published, distributed, 
+// or otherwise transferred or made available to other than institution employees
+// and students involved in research under your supervision.
+//
+// NO COMMERCIAL USE, EXPLOITATION NOR DISTRIBUTION IS AUTHORIZED BY THIS LICENSE. 
+// PLEASE CONTACT Inria IF SUCH USE IS DESIRED (sbl-contact@inria.fr).
+//
+// This file is provided "as is" and user undertakes to use the file on its own and entire liability. 
+// Any express or implied warranties, including, but not limited to, the implied warranties of merchantability 
+// and fitness for a particular purpose are disclaimed.
+//
+// You should have received a copy of the license along with SBL (see LICENSE.txt). 
+// If not, see <http://sbl.inria.fr/license>
+//
+// Author(s)     : Frédéric Cazals <frederic.cazals@inria.fr>
+//                 Tom Dreyfus <tom.dreyfus@inria.fr>
+//                
+//                
+#ifndef _SBL_MODULES_MORSE_SMALE_WITTEN_CHAIN_COMPLEX_MODULE_HPP_
+#define _SBL_MODULES_MORSE_SMALE_WITTEN_CHAIN_COMPLEX_MODULE_HPP_
+
+/**
+   \file Morse_Smale_Witten_chain_complex_module.hpp
+
+   \brief Generic manager for reading arguments of the program and running the calculations.
+
+   \author Tom Dreyfus
+ */
+
+#ifndef _STL_IOSTREAM_
+#define _STL_IOSTREAM_
+#include <iostream>
+#endif
+
+
+#ifndef _STL_FSTREAM_
+#define _STL_FSTREAM_
+#include <fstream>
+#endif
+
+#ifndef _SBL_GT_MORSE_SMALE_WITTEN_CHAIN_COMPLEX_FROM_NNG_BUILDER_HPP_
+#include <SBL/GT/Morse_Smale_Witten_chain_complex_from_NNG_builder.hpp>
+#endif
+
+#ifndef _SBL_MODULES_MODULE_BASE_HPP_
+#include <SBL/Modules/Module_base.hpp>
+#endif
+
+#ifndef _SBL_IO_MORSE_THEORY_BASED_COALESCENCE_FOREST_EMBEDDER_HPP_
+#include <SBL/IO/Morse_theory_based_coalescence_forest_embedder.hpp>
+#endif
+
+#ifndef _SBL_IO_MORSE_THEORY_BASED_COALESCENCE_FOREST_DRAWER_EPS_HPP_
+#include <SBL/IO/Morse_theory_based_coalescence_forest_drawer_eps.hpp>
+#endif
+
+#ifndef _BOOST_ARCHIVE_XML_OARCHIVE_HPP_
+#define _BOOST_ARCHIVE_XML_OARCHIVE_HPP_
+#include <boost/archive/xml_oarchive.hpp>
+#endif
+
+#ifndef _BOOST_ARCHIVE_XML_IARCHIVE_HPP_
+#define _BOOST_ARCHIVE_XML_IARCHIVE_HPP_
+#include <boost/archive/xml_iarchive.hpp>
+#endif
+
+#ifndef _BOOST_SERIALIZATION_LIST_HPP_
+#define _BOOST_SERIALIZATION_LIST_HPP_
+#include <boost/serialization/list.hpp>
+#endif
+
+namespace SBL
+{
+  
+  namespace Modules
+  {
+    
+    //List of classes
+    template <class ModuleTraits, bool MaximumTag> class T_Morse_Smale_Witten_chain_complex_module;
+
+
+    /**
+       \addPackageComponent{Morse_theory_based_watershed_transform, T_Morse_Smale_Witten_chain_complex_module,    
+       Generic manager for reading arguments of the program and run the calculations,
+
+       \tparam ModuleTraits Model of a traits class
+       defining the types used in the manager (see
+       T_Conformational_clustering_traits).
+
+       TODO: a faire revivire: la persistence (uniquement dans la
+       version MSW), le nb_trees et le delta_height
+
+       }
+    */
+    template <class ModuleTraits, bool MaximumTag = false>
+    class T_Morse_Smale_Witten_chain_complex_module : public SBL::Modules::Module_base
+    {
+
+      //Types
+
+    public:
+
+      typedef T_Morse_Smale_Witten_chain_complex_module<ModuleTraits, MaximumTag>                    Self;
+
+      typedef SBL::Modules::Module_base                                                              Base;
+
+      //! \name Traits Requirements
+      //! @{
+
+    public:
+
+      typedef typename ModuleTraits::Nearest_neighbors_graph                                         Nearest_neighbors_graph;
+
+      typedef typename ModuleTraits::Height_function                                                 Height_function;
+
+      //! @}
+      //! \name Other Types
+      //! @{
+
+    public:
+
+      typedef typename Height_function::Point                                                        Graph_vertex;
+
+      class Height_function_reversed : public Height_function
+      {
+      public:
+	typename Height_function::FT operator()(const typename Height_function::Point& p)const
+	{
+	  return -Height_function::operator()(p);
+	}
+      };
+
+      typedef SBL::GT::T_Morse_Smale_Witten_chain_complex_from_NNG_builder<Nearest_neighbors_graph,
+									   Height_function>          MSW_chain_complex_builder;
+
+      typedef typename MSW_chain_complex_builder::Morse_Smale_Witten_chain_complex                   MSW_chain_complex;
+ 
+      typedef SBL::GT::T_Morse_Smale_Witten_chain_complex_from_NNG_builder<Nearest_neighbors_graph,
+									   Height_function_reversed> MSW_chain_complex_reversed_builder;
+
+      typedef typename MSW_chain_complex_reversed_builder::Morse_Smale_Witten_chain_complex          MSW_chain_complex_reversed;
+
+      typedef typename MSW_chain_complex::Coalescence_forest                                         Coalescence_forest;
+
+      typedef std::list<std::list<Graph_vertex> >                                                    Vertex_set_partition;
+
+    private:
+
+      class Height_function_for_embedder : public Height_function
+      {
+      public:
+	MSW_chain_complex* MSW;
+	typename Height_function::FT operator()(const typename MSW_chain_complex::Critical_vertex& u)const
+	{
+	  return MSW->get_height(u);
+	}
+      };
+
+      class Height_function_reversed_for_embedder : public Height_function_reversed
+      {
+      public:
+	MSW_chain_complex_reversed* MSW;
+	typename Height_function::FT operator()(const typename MSW_chain_complex_reversed::Critical_vertex& u)const
+	{
+	  return MSW->get_height(u);
+	}
+      };
+
+      typedef SBL::IO::T_Morse_theory_based_coalescence_forest_embedder<Coalescence_forest, 
+									Height_function_for_embedder>          Embedder;
+
+      typedef SBL::IO::T_Morse_theory_based_coalescence_forest_embedder<Coalescence_forest, 
+									Height_function_reversed_for_embedder> Embedder_reversed;
+
+      typedef SBL::IO::T_Morse_theory_based_coalescence_forest_drawer_eps<Coalescence_forest,
+									  Embedder>                 Drawer;
+
+      typedef SBL::IO::T_Morse_theory_based_coalescence_forest_drawer_eps<Coalescence_forest,
+									  Embedder_reversed>        Drawer_reversed;
+
+      //! \name Attributes
+      //! @{
+
+    private:
+
+      //! Input graph
+      Nearest_neighbors_graph*                        m_graph;
+
+      //! Input height function (not mandatory if default constructible)
+      Height_function*                                m_get_height;
+
+      //! Input file for the MSW to load if any
+      std::string                                     m_MSW_filename;
+
+      //! Output MSW chain complex
+      MSW_chain_complex*                              m_MSW;
+      
+      //! Output MSW chain complex reversed
+      MSW_chain_complex_reversed*                     m_MSW_reversed;
+
+      //! Output partition of vertices.
+      Vertex_set_partition                            m_partition;
+
+      //! Output coalescence forest.
+      Coalescence_forest                              m_coalescence_forest;
+
+      //! Parameter for setting the persistence threshold.
+      double                                          m_persistence_threshold;
+
+      //! Parameter for setting the sublevelset threshold.
+      double                                          m_sublevelset_threshold;
+
+      //! Parameter for not poping graphic windows during the execution of the module.
+      bool                                            m_no_popup;
+
+      //! Parameter for reporting the clusters in different files.
+      bool                                            m_report_full_basins;
+
+      //! Parameter for adjusting the number of trees to show on the forest.
+      unsigned                                        m_show_trees;
+
+      //! \cond INTERNAL_PUBLIC_METHODS
+  
+      //! @}
+      //! \name Constructors / Destructors
+      //! @{
+    
+    public:
+
+      //! Constructs the module with default parameters, and no input / output..
+      inline T_Morse_Smale_Witten_chain_complex_module(void);
+
+      //! Constructs the module by cloning the parameters but not the input / output.
+      inline T_Morse_Smale_Witten_chain_complex_module(const Self& other);
+
+      //! Destructs the internal (if any) functors.
+      inline ~T_Morse_Smale_Witten_chain_complex_module(void);
+
+      //! \endcond
+
+      //! @}
+      //! \name Input Accessors
+      //! @{
+    
+    public:
+
+      inline Nearest_neighbors_graph*& get_nearest_neighbors_graph(void);
+
+      inline Height_function*& get_height_function_functor(void);
+
+      //! @}
+      //! \name Output Accessors
+      //! @{
+    
+    public:
+
+      inline const Vertex_set_partition& get_vertex_set_partition(void)const;
+
+      inline Vertex_set_partition& get_vertex_set_partition(void);
+
+      inline const Coalescence_forest& get_coalescence_forest(void)const;
+
+      inline Coalescence_forest& get_coalescence_forest(void);
+
+      //! @}
+      //! \name Mandatory Requirements
+      //! @{
+    
+    public:
+
+      //! \copydoc SBL::Modules::Module_base::run
+      inline void run(bool verbose, std::ostream& out);
+
+      //! \copydoc SBL::Modules::Module_base::is_runnable
+      inline bool is_runnable(void)const;
+
+      //! \copydoc SBL::Modules::Module_base::statistics
+      inline void statistics(std::ostream& out);
+
+      //! \copydoc SBL::Modules::Module_base::clone
+      inline Self* clone(void)const;
+
+      //! \copydoc SBL::Modules::Module_base::get_name
+      inline std::string get_name(void)const;
+
+      //! @}
+      //! \name Optional Requirements
+      //! @{
+    
+    public:
+
+      //! \copydoc SBL::Modules::Module_base::get_options(void)const
+      inline const boost::program_options::options_description* get_options(void)const;
+
+      //! \copydoc SBL::Modules::Module_base::get_options(void)
+      inline boost::program_options::options_description*& get_options(void);
+
+      //! \copydoc SBL::Modules::Module_base::check_options
+      inline bool check_options(std::string& message)const;
+
+      //! \copydoc SBL::Modules::Module_base::get_output_prefix
+      inline std::string get_output_prefix(void)const;
+
+      //! \copydoc SBL::Modules::Module_base::report
+      inline void report(const std::string& prefix);
+
+      //! @}
+      //! \name Internal Methods
+      //! @{
+
+    private:
+
+      template <class MSWChainComplex>
+      inline void load_MSW(MSWChainComplex*& MSW);
+
+      //! Print the coalescence forest into a eps file, and run xpdf for showing it.
+      inline void show_coalescence_forest(const std::string& prefix, bool show);
+
+      //! @}
+
+    };//end class T_Morse_Smale_Witten_chain_complex_module
+
+    //Implementation
+
+    template <class ModuleTraits, bool MaximumTag>
+    T_Morse_Smale_Witten_chain_complex_module<ModuleTraits, MaximumTag>::
+    T_Morse_Smale_Witten_chain_complex_module(void)
+      : Base(MaximumTag ? "Watershed Transform for Maxima" : "Watershed Transform for Minima"),
+	m_graph(NULL),
+	m_get_height(NULL),
+	m_MSW_filename(""),
+	m_MSW(NULL),
+	m_MSW_reversed(NULL),
+	m_persistence_threshold(-1),
+	m_sublevelset_threshold(0),
+	m_no_popup(false),
+	m_report_full_basins(false),
+	m_show_trees(0)
+    {
+      Base::get_options()->add_options()
+	("persistence-threshold", boost::program_options::value<double>(&this->m_sublevelset_threshold)->default_value(-1),"Persistence threshold (default -1, i.e no persistence).")
+	("sublevelset-threshold", boost::program_options::value<double>(&this->m_sublevelset_threshold)->default_value(0),"Sublevelset threshold (default 0, i.e no sublevelset).")
+	("no-popup", boost::program_options::value<bool>(&this->m_no_popup)->default_value(false)->implicit_value(true),"Prevent the graphical display of the persistence diagram and the disconnectivity forest.")
+	("show-trees", boost::program_options::value<unsigned>(&this->m_show_trees)->default_value(0),"Show only the n trees with the largest number of leaves in the disconnecitivty forest (default: show the whole forest).")
+	("split-basins", boost::program_options::value<bool>(&this->m_report_full_basins)->default_value(false)->implicit_value(true),"Report each persistent basin into a separate plain text file (default is: a single serialized xml file).")
+	("MSW-filename", boost::program_options::value<std::string>(&this->m_MSW_filename)->default_value(""),"Load the MSW chain complex instead of computing it.");
+    }
+
+    template <class ModuleTraits, bool MaximumTag>
+    T_Morse_Smale_Witten_chain_complex_module<ModuleTraits, MaximumTag>::
+    T_Morse_Smale_Witten_chain_complex_module(const Self& other)
+      : Base(),
+	m_graph(NULL),
+	m_get_height(NULL),
+	m_MSW_filename(""),
+	m_MSW(NULL),
+	m_MSW_reversed(NULL),
+	m_persistence_threshold(other.m_persistence_threshold),
+	m_sublevelset_threshold(other.m_sublevelset_threshold),
+	m_no_popup(other.m_no_popup),
+	m_report_full_basins(other.m_report_full_basins),
+	m_show_trees(other.m_show_trees)
+    {
+    }
+
+    template <class ModuleTraits, bool MaximumTag>
+    T_Morse_Smale_Witten_chain_complex_module<ModuleTraits, MaximumTag>::
+    ~T_Morse_Smale_Witten_chain_complex_module(void)
+    {
+    }
+
+    template <class ModuleTraits, bool MaximumTag>
+    typename T_Morse_Smale_Witten_chain_complex_module<ModuleTraits, MaximumTag>::Nearest_neighbors_graph*&
+    T_Morse_Smale_Witten_chain_complex_module<ModuleTraits, MaximumTag>::
+    get_nearest_neighbors_graph(void)
+    {
+      return this->m_graph;
+    }
+
+    template <class ModuleTraits, bool MaximumTag>
+    typename T_Morse_Smale_Witten_chain_complex_module<ModuleTraits, MaximumTag>::Height_function*&
+    T_Morse_Smale_Witten_chain_complex_module<ModuleTraits, MaximumTag>::
+    get_height_function_functor(void)
+    {
+      return this->m_get_height;
+    }
+
+    template <class ModuleTraits, bool MaximumTag>
+    typename T_Morse_Smale_Witten_chain_complex_module<ModuleTraits, MaximumTag>::Vertex_set_partition&
+    T_Morse_Smale_Witten_chain_complex_module<ModuleTraits, MaximumTag>::
+    get_vertex_set_partition(void)
+    {
+      return this->m_partition;
+    }
+
+    template <class ModuleTraits, bool MaximumTag>
+    const typename T_Morse_Smale_Witten_chain_complex_module<ModuleTraits, MaximumTag>::Vertex_set_partition&
+    T_Morse_Smale_Witten_chain_complex_module<ModuleTraits, MaximumTag>::
+    get_vertex_set_partition(void)const
+    {
+      return this->m_partition;
+    }
+
+    template <class ModuleTraits, bool MaximumTag>
+    typename T_Morse_Smale_Witten_chain_complex_module<ModuleTraits, MaximumTag>::Coalescence_forest&
+    T_Morse_Smale_Witten_chain_complex_module<ModuleTraits, MaximumTag>::
+    get_coalescence_forest(void)
+    {
+      return this->m_coalescence_forest;
+    }
+
+    template <class ModuleTraits, bool MaximumTag>
+    const typename T_Morse_Smale_Witten_chain_complex_module<ModuleTraits, MaximumTag>::Coalescence_forest&
+    T_Morse_Smale_Witten_chain_complex_module<ModuleTraits, MaximumTag>::
+    get_coalescence_forest(void)const
+    {
+      return this->m_coalescence_forest;
+    }
+
+    template <class ModuleTraits, bool MaximumTag>
+    void
+    T_Morse_Smale_Witten_chain_complex_module<ModuleTraits, MaximumTag>::
+    run(bool verbose, std::ostream& out)
+    {
+      assert(this->m_graph != NULL);
+      assert(this->m_get_height != NULL);
+
+      if(MaximumTag)
+	{
+	  if(this->m_MSW_filename.compare("") != 0)
+	    this->load_MSW(this->m_MSW_reversed);
+	  else
+	    {
+	      this->m_MSW_reversed = new MSW_chain_complex_reversed(*(Height_function_reversed*)this->m_get_height);
+	      MSW_chain_complex_reversed_builder builder;
+	      builder(*this->m_graph, *this->m_MSW_reversed, *(Height_function_reversed*)this->m_get_height);
+	    }
+	  if(this->m_persistence_threshold >= 0)
+	    this->m_MSW_reversed->cancel_pairs(this->m_persistence_threshold);
+	  if(this->m_sublevelset_threshold != 0)
+	    this->m_MSW_reversed->get_sublevelsets(this->m_sublevelset_threshold, std::back_inserter(this->m_partition));
+	  if(this->m_sublevelset_threshold != 0)
+	    this->m_MSW_reversed->build_coalescence_forest(this->m_coalescence_forest, this->m_sublevelset_threshold);
+	  else
+	    this->m_MSW_reversed->build_coalescence_forest(this->m_coalescence_forest);
+	    
+	}
+      else
+	{
+	  if(this->m_MSW_filename.compare("") != 0)
+	    this->load_MSW(this->m_MSW);
+	  else
+	    {
+	      this->m_MSW = new MSW_chain_complex(*this->m_get_height);
+	      MSW_chain_complex_builder builder;
+	      builder(*this->m_graph, *this->m_MSW, *this->m_get_height);
+	    }
+	  if(this->m_persistence_threshold >= 0)
+	    this->m_MSW->cancel_pairs(this->m_persistence_threshold);
+	  if(this->m_sublevelset_threshold != 0)
+	    this->m_MSW->get_sublevelsets(this->m_sublevelset_threshold, std::back_inserter(this->m_partition));
+	  if(this->m_sublevelset_threshold != 0)
+	    this->m_MSW->build_coalescence_forest(this->m_coalescence_forest, this->m_sublevelset_threshold);
+	  else
+	    this->m_MSW->build_coalescence_forest(this->m_coalescence_forest);
+	}
+    }
+
+    template <class ModuleTraits, bool MaximumTag>
+    bool
+    T_Morse_Smale_Witten_chain_complex_module<ModuleTraits, MaximumTag>::
+    is_runnable(void)const
+    {
+      return this->m_graph != NULL && this->m_get_height != NULL;
+    }
+
+    template <class ModuleTraits, bool MaximumTag>
+    void
+    T_Morse_Smale_Witten_chain_complex_module<ModuleTraits, MaximumTag>::
+    statistics(std::ostream& out)
+    {
+      out << "Number of clusters: " << this->m_partition.size() << std::endl;
+      out << "Size of clusters:";
+      for(typename Vertex_set_partition::const_iterator it = this->m_partition.begin(); it != this->m_partition.end(); it++)
+	out << " " << (*it).size();
+      out << std::endl;
+
+      if(!this->m_no_popup)
+	{
+	  this->show_coalescence_forest("tmp_", true);
+	}
+    }
+
+    template <class ModuleTraits, bool MaximumTag>
+    T_Morse_Smale_Witten_chain_complex_module<ModuleTraits, MaximumTag>*
+    T_Morse_Smale_Witten_chain_complex_module<ModuleTraits, MaximumTag>::
+    clone(void)const
+    {
+      return new Self(*this);
+    }
+
+    template <class ModuleTraits, bool MaximumTag>
+    std::string
+    T_Morse_Smale_Witten_chain_complex_module<ModuleTraits, MaximumTag>::
+    get_name(void)const
+    {
+      return "SBL::Modules::T_Morse_Smale_Witten_chain_complex_module";
+    }
+
+    template <class ModuleTraits, bool MaximumTag>
+    const boost::program_options::options_description*
+    T_Morse_Smale_Witten_chain_complex_module<ModuleTraits, MaximumTag>::
+    get_options(void)const
+    {
+      return Base::get_options();
+    }
+
+    template <class ModuleTraits, bool MaximumTag>
+    boost::program_options::options_description*&
+    T_Morse_Smale_Witten_chain_complex_module<ModuleTraits, MaximumTag>::
+    get_options(void)
+    {
+      return Base::get_options();
+    }
+
+    template <class ModuleTraits, bool MaximumTag>
+    bool 
+    T_Morse_Smale_Witten_chain_complex_module<ModuleTraits, MaximumTag>::
+    check_options(std::string& message)const
+    {
+      return Base::check_options(message);
+    }
+
+    template <class ModuleTraits, bool MaximumTag>
+    std::string
+    T_Morse_Smale_Witten_chain_complex_module<ModuleTraits, MaximumTag>::
+    get_output_prefix(void)const
+    {
+      std::string prefix = "";
+      
+      if(this->m_sublevelset_threshold != 0)
+	{
+	  std::ostringstream threshold_oss;
+	  threshold_oss << this->m_sublevelset_threshold;
+	  std::string threshold = threshold_oss.str();
+	  int i = threshold.find_first_of('.');
+	  if(i != std::string::npos)
+	    threshold = threshold.replace(i, 1, "_dot_");
+	  prefix += "_sublevelset_" + threshold + "_";
+	}
+      
+      if(this->m_persistence_threshold >= 0)
+	{
+	  std::ostringstream threshold_oss;
+	  threshold_oss << this->m_persistence_threshold;
+	  std::string threshold = threshold_oss.str();
+	  int i = threshold.find_first_of('.');
+	  if(i != std::string::npos)
+	    threshold = threshold.replace(i, 1, "_dot_");
+	  prefix += "_persistence_" + threshold + "_";
+	}
+      return prefix;
+    }
+
+    template <class ModuleTraits, bool MaximumTag>
+    void
+    T_Morse_Smale_Witten_chain_complex_module<ModuleTraits, MaximumTag>::
+    report(const std::string& prefix)
+    {
+      this->show_coalescence_forest(prefix, false);
+
+      if(this->m_report_full_basins)
+	{
+	  for(typename Vertex_set_partition::const_iterator it = this->m_partition.begin(); it != this->m_partition.end(); it++)
+	    {
+	      std::ostringstream filename;
+	      filename << prefix << "_basin_" << (*it).front() << ".txt";
+	      std::ofstream out(filename.str().c_str());
+	      
+	      for(typename std::list<Graph_vertex>::const_iterator jt = (*it).begin(); jt != (*it).end(); jt++)
+		out << *jt << std::endl;
+	      out.close();
+	    }
+	}
+      else
+	{
+	  std::string filename = prefix + "_basins.xml";
+	  std::ofstream out(filename.c_str());
+	  boost::archive::xml_oarchive* xml = new boost::archive::xml_oarchive(out);
+	  *xml << boost::serialization::make_nvp("number_of_clusters", this->m_partition);
+	  delete xml;
+	  out.close();
+	}
+
+      
+      std::string filename = prefix + "_MSW_chain_complex.xml";
+      std::ofstream out(filename.c_str());
+      boost::archive::xml_oarchive* xml = new boost::archive::xml_oarchive(out);
+      if(MaximumTag)
+	*xml << boost::serialization::make_nvp("MSW_chain_complex", this->m_MSW_reversed);
+      else
+	*xml << boost::serialization::make_nvp("MSW_chain_complex", this->m_MSW);
+
+      delete xml;
+      out.close();
+    }
+
+    template <class ModuleTraits, bool MaximumTag>
+    template <class MSWChainComplex>
+    void
+    T_Morse_Smale_Witten_chain_complex_module<ModuleTraits, MaximumTag>::
+    load_MSW(MSWChainComplex*& MSW)
+    {
+      std::ifstream in(this->m_MSW_filename.c_str());
+      boost::archive::xml_iarchive* xml = new boost::archive::xml_iarchive(in);
+      *xml >> boost::serialization::make_nvp("MSW_chain_complex", MSW);
+      delete xml;
+      in.close();
+    }
+
+    template <class ModuleTraits, bool MaximumTag>
+    void T_Morse_Smale_Witten_chain_complex_module<ModuleTraits, MaximumTag>::
+    show_coalescence_forest(const std::string& prefix, bool show)
+    {
+      std::ofstream out((prefix + "_coalescence_forest.eps").c_str());
+      
+      if(MaximumTag)
+	{ 
+	  Height_function_reversed_for_embedder get_height;
+	  get_height.MSW = this->m_MSW_reversed;
+	  Embedder_reversed embedder(this->m_coalescence_forest, &get_height);
+	  Drawer_reversed   drawer(embedder, out);
+	  for(typename boost::graph_traits<Coalescence_forest>::edge_iterator
+		it = boost::edges(this->m_coalescence_forest).first; it != boost::edges(this->m_coalescence_forest).second; it++)
+	    drawer(boost::source(*it, this->m_coalescence_forest), boost::target(*it, this->m_coalescence_forest), this->m_coalescence_forest);
+	}
+      else
+	{
+	  Height_function_for_embedder get_height;
+	  get_height.MSW = this->m_MSW;
+	  Embedder embedder(this->m_coalescence_forest, &get_height);
+	  Drawer   drawer(embedder, out);
+	  for(typename boost::graph_traits<Coalescence_forest>::edge_iterator
+		it = boost::edges(this->m_coalescence_forest).first; it != boost::edges(this->m_coalescence_forest).second; it++)
+	    drawer(boost::source(*it, this->m_coalescence_forest), boost::target(*it, this->m_coalescence_forest), this->m_coalescence_forest);
+	}
+	      
+      out.close();
+
+      if(show)
+	{
+	  std::string cmd = "ps2pdf " + prefix + "_coalescence_forest.eps; xpdf " + prefix + "_coalescence_forest.pdf&" ;
+	  std::system(cmd.c_str());
+	}
+    }
+
+  }//end Modules
+
+}//end SBL
+  
+
+#endif
