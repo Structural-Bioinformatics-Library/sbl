@@ -39,7 +39,7 @@ MUL_FIG_HEIGHT = 7
 # Filling the dataset
 #ii#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#
 
-col = igag.Igag_data_collector()# rsp="IMGT-1A")#, aid=True)
+col = igag.Igag_data_collector()# rsp="IMGT-3")#, aid=True)
 col.fill_dataset()
 if (len(col.dataset.entries) == 0):
     sys.exit("No files (or complete files) found")
@@ -417,26 +417,26 @@ for entry in col.dataset.entries:
         hierarchical_labels = entry.hierarchical_labels
 
     # output for affinity prediction
-    ipl = sum(this_atoms_shelling_ig_side)
-    avg_shelling = np.mean(this_atoms_shelling_ig_side)
-    avg_packing = np.mean(this_atoms_packing_ig_side)
-    sum_packing = sum(this_atoms_packing_ig_side)
-    shelling_weighted_by_packing = []
-    shelling_weighted_by_opposite_packing = []
-    shelling_weighted_by_inverse_packing = []
-    for i in range(len(this_atoms_shelling_ig_side)):
-        shelling_weighted_by_packing.append(this_atoms_shelling_ig_side[i] * this_atoms_packing_ig_side[i])
-        shelling_weighted_by_opposite_packing.append(this_atoms_shelling_ig_side[i] * (1 - this_atoms_packing_ig_side[i]))
-        shelling_weighted_by_inverse_packing.append(this_atoms_shelling_ig_side[i] * utils.safediv(1, this_atoms_packing_ig_side[i]))
-    avg_shelling_weighted_by_packing = np.mean(shelling_weighted_by_packing)
-    avg_shelling_weighted_by_opposite_packing = np.mean(shelling_weighted_by_opposite_packing)
-    avg_shelling_weighted_by_inverse_packing = np.mean(shelling_weighted_by_inverse_packing)
-    sum_shelling_weighted_by_packing = sum(shelling_weighted_by_packing)
-    sum_shelling_weighted_by_opposite_packing = sum(shelling_weighted_by_opposite_packing)
-    sum_shelling_weighted_by_inverse_packing = sum(shelling_weighted_by_inverse_packing)
+    # ipl = sum(this_atoms_shelling_ig_side)
+    # avg_shelling = np.mean(this_atoms_shelling_ig_side)
+    # avg_packing = np.mean(this_atoms_packing_ig_side)
+    # sum_packing = sum(this_atoms_packing_ig_side)
+    # shelling_weighted_by_packing = []
+    # shelling_weighted_by_opposite_packing = []
+    # shelling_weighted_by_inverse_packing = []
+    # for i in range(len(this_atoms_shelling_ig_side)):
+    #     shelling_weighted_by_packing.append(this_atoms_shelling_ig_side[i] * this_atoms_packing_ig_side[i])
+    #     shelling_weighted_by_opposite_packing.append(this_atoms_shelling_ig_side[i] * (1 - this_atoms_packing_ig_side[i]))
+    #     shelling_weighted_by_inverse_packing.append(this_atoms_shelling_ig_side[i] * utils.safediv(1, this_atoms_packing_ig_side[i]))
+    # avg_shelling_weighted_by_packing = np.mean(shelling_weighted_by_packing)
+    # avg_shelling_weighted_by_opposite_packing = np.mean(shelling_weighted_by_opposite_packing)
+    # avg_shelling_weighted_by_inverse_packing = np.mean(shelling_weighted_by_inverse_packing)
+    # sum_shelling_weighted_by_packing = sum(shelling_weighted_by_packing)
+    # sum_shelling_weighted_by_opposite_packing = sum(shelling_weighted_by_opposite_packing)
+    # sum_shelling_weighted_by_inverse_packing = sum(shelling_weighted_by_inverse_packing)
 
-    print("%s %s %s %s %s %s %s %s %s %s %s" % 
-          (entry.pdb_id, ipl, avg_shelling, avg_packing, sum_packing, avg_shelling_weighted_by_packing, avg_shelling_weighted_by_opposite_packing, avg_shelling_weighted_by_inverse_packing, sum_shelling_weighted_by_packing, sum_shelling_weighted_by_opposite_packing, sum_shelling_weighted_by_inverse_packing))
+    # print("%s %s %s %s %s %s %s %s %s %s %s" % 
+    #       (entry.pdb_id, ipl, avg_shelling, avg_packing, sum_packing, avg_shelling_weighted_by_packing, avg_shelling_weighted_by_opposite_packing, avg_shelling_weighted_by_inverse_packing, sum_shelling_weighted_by_packing, sum_shelling_weighted_by_opposite_packing, sum_shelling_weighted_by_inverse_packing))
 
 
 # output
@@ -496,7 +496,7 @@ ax = plots.prepare_boxplots(atoms_shelling_vs_packing_boxplot_ig_side, fig, "She
 fig.tight_layout()
 fig.savefig("all__shelling_vs_packing_boxplot.pdf", type="pdf")
 
-volume_ratio_with_without_ag = [x / y for x, y in zip(atoms_packing_ig_side, packing_without_ag)]
+volume_ratio_with_without_ag = [utils.safediv(x, y) for x, y in zip(atoms_packing_ig_side, packing_without_ag)]
 # ratio of atom volumes before and after removal of the ligand
 fig = plt.figure(figsize=(UNIT_FIG_WIDTH, UNIT_FIG_HEIGHT))
 ax = plots.prepare_hist(volume_ratio_with_without_ag,"", "Ratio", fig)

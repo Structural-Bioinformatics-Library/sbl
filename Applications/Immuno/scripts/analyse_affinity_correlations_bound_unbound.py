@@ -3,7 +3,6 @@ from __future__ import division
 import sys 
 import os
 import math
-import glob
 from PALSE import *
 import numpy as np
 import analysis_utils as utils
@@ -165,7 +164,7 @@ def fetch_vorpack_data_bound(packing, shelling, volumes, res_dir):
         shelling[sernum] = shelling_order
         volumes[sernum] = volume
 
-# Reads the information from the affinity_benchamrk.tsv file. Namely,
+# Reads the information from the affinity_benchmark.tsv file. Namely,
 # K_D, Delta_G and IRMSD for each entry
 def fill_entry_infos(fpath, data):
     fh = open(fpath, "r")
