@@ -159,7 +159,7 @@ namespace SBL
       typedef typename Directed_acyclic_graph::Parents_iterator                         Cofaces_iterator;
 
       typedef typename boost::adjacency_list<boost::vecS, boost::vecS, 
-					     boost::bidirectionalS, Critical_vertex>    Morse_coalescence_forest;
+					     boost::bidirectionalS, Critical_vertex>    Coalescence_forest;
 
     private:
 
@@ -291,18 +291,18 @@ namespace SBL
       inline void cancel_pairs(Persistence0Engine& engine, const FT& threshold);
 
       //! Builds the Morse coalescence forest associated to this complex with the input algorithm.
-      template <class MorseCoalescenceForestBuilder>
-      inline void build_Morse_coalescence_forest(MorseCoalescenceForestBuilder& engine, Morse_coalescence_forest& forest);
+      template <class CoalescenceForestBuilder>
+      inline void build_coalescence_forest(CoalescenceForestBuilder& engine, Coalescence_forest& forest);
 
       //! Builds the Morse coalescence forest associated to this complex with the input algorithm, up to the given threshold.
-      template <class MorseCoalescenceForestBuilder>
-      inline void build_Morse_coalescence_forest(MorseCoalescenceForestBuilder& engine, Morse_coalescence_forest& forest, const FT& threshold);
+      template <class CoalescenceForestBuilder>
+      inline void build_coalescence_forest(CoalescenceForestBuilder& engine, Coalescence_forest& forest, const FT& threshold);
 
       //! Builds the Morse coalescence forest associated to this complex with a default algorithm, up to the given threshold.
-      inline void build_Morse_coalescence_forest(Morse_coalescence_forest& forest);
+      inline void build_coalescence_forest(Coalescence_forest& forest);
 
       //! Builds the Morse coalescence forest associated to this complex with a default algorithm, up to the given threshold.
-      inline void build_Morse_coalescence_forest(Morse_coalescence_forest& forest, const FT& threshold);
+      inline void build_coalescence_forest(Coalescence_forest& forest, const FT& threshold);
 
       //! @}
       //! \name Serialization
@@ -762,30 +762,30 @@ namespace SBL
     T_Morse_Smale_Witten_chain_complex<HeightFunction, StableManifoldTraits>::
     get_sublevelsets(SublevelsetEngine& engine, const FT& threshold, OutputIterator out)
     {
-      typename SublevelsetEngine::Cluster_engine clusters;
+      typename SublevelsetEngine::Vertex_set_partition partitions;
       std::vector<Critical_vertex> critical_vertices;
       std::copy(this->critical_vertices_begin(0), this->critical_vertices_end(0), std::back_inserter(critical_vertices));
       std::copy(this->critical_vertices_begin(1), this->critical_vertices_end(1), std::back_inserter(critical_vertices));
-      engine(critical_vertices.begin(), critical_vertices.end(), clusters, threshold);
+      engine(critical_vertices.begin(), critical_vertices.end(), partitions, threshold);
 
-      for(typename SublevelsetEngine::Cluster_engine::Anchors_iterator it = clusters.anchors_begin(); it != clusters.anchors_end(); it++)
+      for(typename SublevelsetEngine::Vertex_set_partition::Anchors_iterator it = partitions.anchors_begin(); it != partitions.anchors_end(); it++)
 	{
-	  typename OutputIterator::container_type::value_type cluster_container;
-	  for(typename SublevelsetEngine::Cluster_engine::Cluster_iterator jt = clusters.cluster_begin(*it); jt != clusters.cluster_end(*it); jt++)
+	  typename OutputIterator::container_type::value_type partition_container;
+	  for(typename SublevelsetEngine::Vertex_set_partition::Partition_iterator jt = partitions.partition_begin(*it); jt != partitions.partition_end(*it); jt++)
 	    {
-	      *std::inserter(cluster_container, cluster_container.begin()) = this->get_critical_point(*jt);
+	      *std::inserter(partition_container, partition_container.begin()) = this->get_critical_point(*jt);
 	      if(this->get_upper_bound_of_stable_manifold(*jt) <= threshold)
-		StableManifoldTraits::get_points(this->get_stable_manifold(*jt), std::inserter(cluster_container, cluster_container.begin()));
+		StableManifoldTraits::get_points(this->get_stable_manifold(*jt), std::inserter(partition_container, partition_container.begin()));
 	      else
 		{
 		  std::list<Point> points;
 		  StableManifoldTraits::get_points(this->get_stable_manifold(*jt), std::back_inserter(points));
 		  for(typename std::list<Point>::const_iterator kt = points.begin(); kt != points.end(); kt++)
 		    if(!(threshold < (*this->m_height_function)(*kt)))
-		      *std::inserter(cluster_container, cluster_container.begin()) = *kt;
+		      *std::inserter(partition_container, partition_container.begin()) = *kt;
 		}
 	    }
-	  *out = cluster_container;
+	  *out = partition_container;
 	}
       return out;
     }
@@ -832,10 +832,10 @@ namespace SBL
     }
 
     template <class HeightFunction, class StableManifoldTraits>
-    template <class MorseCoalescenceForestBuilder>
+    template <class CoalescenceForestBuilder>
     void
     T_Morse_Smale_Witten_chain_complex<HeightFunction, StableManifoldTraits>::
-    build_Morse_coalescence_forest(MorseCoalescenceForestBuilder& engine, Morse_coalescence_forest& forest)
+    build_coalescence_forest(CoalescenceForestBuilder& engine, Coalescence_forest& forest)
     {
       std::vector<Critical_vertex> critical_vertices;
       std::copy(this->critical_vertices_begin(0), this->critical_vertices_end(0), std::back_inserter(critical_vertices));
@@ -844,10 +844,10 @@ namespace SBL
     }
 
     template <class HeightFunction, class StableManifoldTraits>
-    template <class MorseCoalescenceForestBuilder>
+    template <class CoalescenceForestBuilder>
     void
     T_Morse_Smale_Witten_chain_complex<HeightFunction, StableManifoldTraits>::
-    build_Morse_coalescence_forest(MorseCoalescenceForestBuilder& engine, Morse_coalescence_forest& forest, const FT& threshold)
+    build_coalescence_forest(CoalescenceForestBuilder& engine, Coalescence_forest& forest, const FT& threshold)
     {
       std::vector<Critical_vertex> critical_vertices;
       std::copy(this->critical_vertices_begin(0), this->critical_vertices_end(0), std::back_inserter(critical_vertices));
@@ -858,24 +858,24 @@ namespace SBL
     template <class HeightFunction, class StableManifoldTraits>
     void
     T_Morse_Smale_Witten_chain_complex<HeightFunction, StableManifoldTraits>::
-    build_Morse_coalescence_forest(Morse_coalescence_forest& forest)
+    build_coalescence_forest(Coalescence_forest& forest)
     {
       Get_adjacent_vertices get_adjacent_vertices_function(this);
       Get_height get_height_function(this);
       Watershed_transform engine(get_adjacent_vertices_function, get_height_function);
-      this->build_Morse_coalescence_forest(engine, forest);
+      this->build_coalescence_forest(engine, forest);
 
     }
 
     template <class HeightFunction, class StableManifoldTraits>
     void
     T_Morse_Smale_Witten_chain_complex<HeightFunction, StableManifoldTraits>::
-    build_Morse_coalescence_forest(Morse_coalescence_forest& forest, const FT& threshold)
+    build_coalescence_forest(Coalescence_forest& forest, const FT& threshold)
     {
       Get_adjacent_vertices get_adjacent_vertices_function(this);
       Get_height get_height_function(this);
       Watershed_transform engine(get_adjacent_vertices_function, get_height_function);
-      this->build_Morse_coalescence_forest(engine, forest, threshold);
+      this->build_coalescence_forest(engine, forest, threshold);
 
     }
 

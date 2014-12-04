@@ -62,16 +62,20 @@ namespace SBL
   namespace GT
   { 
 
+    //Morse_theory_based_coalescence_forest -> Morse_theory_based_coalescence_forest
+
+    //Vertex_set_partition -> Vertex_set_partition
+
     //List of classes
     template <class Vertex>
-    class T_Cluster_engine;
+    class T_Vertex_set_partition;
     template <class Vertex, class FT, class Container>
     class T_Persistence_diagram;
     template <class Vertex, class GetAdjacentVertices, class GetHeight>
     class T_Morse_theory_based_watershed_transform;
   
     template <class Vertex>
-    class T_Cluster_engine : public SBL::CADS::T_Union_find_contains_with_map<Vertex> 
+    class T_Vertex_set_partition : public SBL::CADS::T_Union_find_contains_with_map<Vertex> 
     {
     public:
 
@@ -87,14 +91,14 @@ namespace SBL
 	}
       };
       typedef boost::transform_iterator<Get_vertex_from_vertex, typename Base::Leaders_iterator>             Anchors_iterator;
-      typedef boost::transform_iterator< Get_vertex_from_vertex, typename Base::Independent_set_iterator>    Cluster_iterator;
+      typedef boost::transform_iterator< Get_vertex_from_vertex, typename Base::Independent_set_iterator>    Partition_iterator;
 
-      inline unsigned get_number_of_clusters(void)const
+      inline unsigned get_number_of_partitions(void)const
       {
 	return Base::get_number_of_independent_sets();
       }
 
-      inline unsigned get_size_of_cluster(const Vertex& u)const
+      inline unsigned get_size_of_partition(const Vertex& u)const
       {
 	return Base::get_size_of_independent_set(Base::find_set(Base::find_vertex(u)));
       }
@@ -109,14 +113,14 @@ namespace SBL
 	return Anchors_iterator(Base::leaders_end(), Get_vertex_from_vertex());
       }
 	
-      inline Cluster_iterator cluster_begin(const Vertex& u)
+      inline Partition_iterator partition_begin(const Vertex& u)
       {
-	return Cluster_iterator(Base::independent_set_begin(Base::find_set(Base::find_vertex(u))), Get_vertex_from_vertex());
+	return Partition_iterator(Base::independent_set_begin(Base::find_set(Base::find_vertex(u))), Get_vertex_from_vertex());
       }
 	
-      inline Cluster_iterator cluster_end(const Vertex& u)
+      inline Partition_iterator partition_end(const Vertex& u)
       {
-	return Cluster_iterator(Base::independent_set_end(Base::find_set(Base::find_vertex(u))), Get_vertex_from_vertex());
+	return Partition_iterator(Base::independent_set_end(Base::find_set(Base::find_vertex(u))), Get_vertex_from_vertex());
       }
 	
     };
@@ -144,7 +148,7 @@ namespace SBL
 
     /**
        \addPackageComponent{Morse_theory_based_watershed_transform, T_Morse_theory_based_watershed_transform,
-       Algorithm computing the persistences and clustering of an input graph.,
+       Algorithm computing the persistences and partitioning of an input graph.,
 
        \details 
 
@@ -170,7 +174,7 @@ namespace SBL
 
       typedef typename GetHeight::FT                                                            FT;
 
-      typedef T_Cluster_engine<Vertex>                                                          Cluster_engine;
+      typedef T_Vertex_set_partition<Vertex>                                                          Vertex_set_partition;
 
       //Different data structures for recording the output
       //persistences, from a simple container of pairs of vertices, to
@@ -211,11 +215,11 @@ namespace SBL
 	}
       };
 
-      typedef boost::adjacency_list<boost::vecS, boost::vecS, boost::bidirectionalS, Vertex>    Morse_coalescence_forest;
+      typedef boost::adjacency_list<boost::vecS, boost::vecS, boost::bidirectionalS, Vertex>    Morse_theory_based_coalescence_forest;
 
     private:
       
-      typedef typename boost::graph_traits<Morse_coalescence_forest>::vertex_descriptor         Coalescence_vertex;
+      typedef typename boost::graph_traits<Morse_theory_based_coalescence_forest>::vertex_descriptor         Coalescence_vertex;
 
       typedef std::map<Vertex, Coalescence_vertex>                                              Coalescence_forest_map;
 
@@ -258,11 +262,11 @@ namespace SBL
 
       //! Runs the watershed transform until the input levelset is reached and returns the persistence diagram in the output iterator.
       template <class InputIterator, class OutputIterator>
-      inline OutputIterator operator()(InputIterator begin, InputIterator end, Cluster_engine& uf, OutputIterator out, const FT& levelset);
+      inline OutputIterator operator()(InputIterator begin, InputIterator end, Vertex_set_partition& uf, OutputIterator out, const FT& levelset);
 
       //! Runs the watershed transform until the end and returns the persistence diagram in the output iterator.
       template <class InputIterator, class OutputIterator>
-      inline OutputIterator operator()(InputIterator begin, InputIterator end, Cluster_engine& uf, OutputIterator out);
+      inline OutputIterator operator()(InputIterator begin, InputIterator end, Vertex_set_partition& uf, OutputIterator out);
 
       //! Runs the watershed transform until the end and returns the persistence diagram in the output iterator.
       template <class InputIterator, class OutputIterator>
@@ -270,41 +274,41 @@ namespace SBL
 
       //! Runs the watershed transform until the input levelset is reached.
       template <class InputIterator>
-      inline void operator()(InputIterator begin, InputIterator end, Cluster_engine& uf, const FT& levelset);
+      inline void operator()(InputIterator begin, InputIterator end, Vertex_set_partition& uf, const FT& levelset);
 
       //! Runs the watershed transform until the end.
       template <class InputIterator>
-      inline void operator()(InputIterator begin, InputIterator end, Cluster_engine& uf);
+      inline void operator()(InputIterator begin, InputIterator end, Vertex_set_partition& uf);
 
 
 
       //! Constructs the Morse coalescence forest until the end.
       template <class InputIterator>
-      inline void operator()(InputIterator begin, InputIterator end, Morse_coalescence_forest& forest);
+      inline void operator()(InputIterator begin, InputIterator end, Morse_theory_based_coalescence_forest& forest);
 
       //! Constructs the Morse coalescence forest until a levelset.
       template <class InputIterator>
-      inline void operator()(InputIterator begin, InputIterator end, Morse_coalescence_forest& forest, const FT& levelset);
+      inline void operator()(InputIterator begin, InputIterator end, Morse_theory_based_coalescence_forest& forest, const FT& levelset);
       
       //! Runs the watershed transform and constructs the Morse coalescence forest until the end.
       template <class InputIterator>
-      inline void operator()(InputIterator begin, InputIterator end, Cluster_engine& uf, Morse_coalescence_forest& forest);
+      inline void operator()(InputIterator begin, InputIterator end, Vertex_set_partition& uf, Morse_theory_based_coalescence_forest& forest);
 
       //! Runs the watershed transform and constructs the Morse coalescence forest until a levelset.
       template <class InputIterator>
-      inline void operator()(InputIterator begin, InputIterator end, Cluster_engine& uf, Morse_coalescence_forest& forest, const FT& levelset);
+      inline void operator()(InputIterator begin, InputIterator end, Vertex_set_partition& uf, Morse_theory_based_coalescence_forest& forest, const FT& levelset);
 
       //! Runs the watershed transform until the input levelset is reached, constructs the Morse coalescence forest and returns the persistence diagram in the output iterator.
       template <class InputIterator, class OutputIterator>
-      inline OutputIterator operator()(InputIterator begin, InputIterator end, Cluster_engine& uf, Morse_coalescence_forest& forest, OutputIterator out, const FT& levelset);
+      inline OutputIterator operator()(InputIterator begin, InputIterator end, Vertex_set_partition& uf, Morse_theory_based_coalescence_forest& forest, OutputIterator out, const FT& levelset);
 
       //! Runs the watershed transform until the end, constructs the Morse coalescence forest and returns the persistence diagram in the output iterator.
       template <class InputIterator, class OutputIterator>
-      inline OutputIterator operator()(InputIterator begin, InputIterator end, Cluster_engine& uf, Morse_coalescence_forest& forest, OutputIterator out);
+      inline OutputIterator operator()(InputIterator begin, InputIterator end, Vertex_set_partition& uf, Morse_theory_based_coalescence_forest& forest, OutputIterator out);
 
       //! Runs the watershed transform until the end, constructs the Morse coalescence forest,  and returns the persistence diagram in the output iterator.
       template <class InputIterator, class OutputIterator>
-      inline OutputIterator operator()(InputIterator begin, InputIterator end, Morse_coalescence_forest& forest, OutputIterator out);
+      inline OutputIterator operator()(InputIterator begin, InputIterator end, Morse_theory_based_coalescence_forest& forest, OutputIterator out);
     
       //! @}
       //! \name Internal methods
@@ -313,14 +317,14 @@ namespace SBL
     private:
 
       template <class InputIterator, class OutputIterator>
-      inline OutputIterator process_vertices(InputIterator begin, InputIterator end, Cluster_engine& uf, Morse_coalescence_forest& forest, OutputIterator out);
+      inline OutputIterator process_vertices(InputIterator begin, InputIterator end, Vertex_set_partition& uf, Morse_theory_based_coalescence_forest& forest, OutputIterator out);
 
       template <class OutputIterator>
-      inline OutputIterator get_lower_star(const Vertex& u, OutputIterator out, Cluster_engine& uf);
+      inline OutputIterator get_lower_star(const Vertex& u, OutputIterator out, Vertex_set_partition& uf);
 
       template <class InputIterator, class OutputIterator>
-      inline OutputIterator process_lower_star(typename Cluster_engine::Vertex* u, InputIterator begin, InputIterator end, std::vector<Vertex>& uf_minima, 
-					       Cluster_engine& uf, Morse_coalescence_forest& forest, OutputIterator out);
+      inline OutputIterator process_lower_star(typename Vertex_set_partition::Vertex* u, InputIterator begin, InputIterator end, std::vector<Vertex>& uf_minima, 
+					       Vertex_set_partition& uf, Morse_theory_based_coalescence_forest& forest, OutputIterator out);
 
       //! @}
 
@@ -385,7 +389,7 @@ namespace SBL
     template <class InputIterator, class OutputIterator>
     OutputIterator
     T_Morse_theory_based_watershed_transform<Vertex, GetAdjacentVertices, GetHeight>::
-    operator()(InputIterator begin, InputIterator end, Cluster_engine& uf, OutputIterator out, const FT& levelset)
+    operator()(InputIterator begin, InputIterator end, Vertex_set_partition& uf, OutputIterator out, const FT& levelset)
     {
       uf.clear();
 
@@ -397,7 +401,7 @@ namespace SBL
 	    vertices.insert(std::make_pair(h, *it));
 	}
 
-      Morse_coalescence_forest forest;
+      Morse_theory_based_coalescence_forest forest;
       return this->process_vertices(vertices.begin(), vertices.end(), uf, forest, out);
 
     }
@@ -406,7 +410,7 @@ namespace SBL
     template <class InputIterator, class OutputIterator>
     OutputIterator
     T_Morse_theory_based_watershed_transform<Vertex, GetAdjacentVertices, GetHeight>::
-    operator()(InputIterator begin, InputIterator end, Cluster_engine& uf, OutputIterator out)
+    operator()(InputIterator begin, InputIterator end, Vertex_set_partition& uf, OutputIterator out)
     {
       uf.clear();
 
@@ -415,7 +419,7 @@ namespace SBL
 	vertices.insert(std::make_pair((*this->m_get_height)(*it), *it));
 	
 
-      Morse_coalescence_forest forest;
+      Morse_theory_based_coalescence_forest forest;
       return this->process_vertices(vertices.begin(), vertices.end(), uf, forest, out);
 
     }
@@ -426,13 +430,13 @@ namespace SBL
     T_Morse_theory_based_watershed_transform<Vertex, GetAdjacentVertices, GetHeight>::
     operator()(InputIterator begin, InputIterator end, OutputIterator out)
     {
-      Cluster_engine uf;
+      Vertex_set_partition uf;
 
       std::multimap<FT, Vertex> vertices;
       for(InputIterator it = begin; it != end; it++)
 	vertices.insert(std::make_pair((*this->m_get_height)(*it), *it));
 
-      Morse_coalescence_forest forest;
+      Morse_theory_based_coalescence_forest forest;
       return this->process_vertices(vertices.begin(), vertices.end(), uf, forest, out);
     }
 
@@ -440,7 +444,7 @@ namespace SBL
     template <class InputIterator>
     void
     T_Morse_theory_based_watershed_transform<Vertex, GetAdjacentVertices, GetHeight>::
-    operator()(InputIterator begin, InputIterator end, Cluster_engine& uf, const FT& levelset)
+    operator()(InputIterator begin, InputIterator end, Vertex_set_partition& uf, const FT& levelset)
     {
       uf.clear();
 
@@ -452,7 +456,7 @@ namespace SBL
 	    vertices.insert(std::make_pair(h, *it));
 	}
 
-      Morse_coalescence_forest forest;
+      Morse_theory_based_coalescence_forest forest;
       std::vector<std::pair<Vertex, Vertex> > pairs;
       this->process_vertices(vertices.begin(), vertices.end(), uf, forest, std::back_inserter(pairs));
     }
@@ -461,7 +465,7 @@ namespace SBL
     template <class InputIterator>
     void
     T_Morse_theory_based_watershed_transform<Vertex, GetAdjacentVertices, GetHeight>::
-    operator()(InputIterator begin, InputIterator end, Cluster_engine& uf)
+    operator()(InputIterator begin, InputIterator end, Vertex_set_partition& uf)
     {
       uf.clear();
 
@@ -469,7 +473,7 @@ namespace SBL
       for(InputIterator it = begin; it != end; it++)
 	vertices.insert(std::make_pair((*this->m_get_height)(*it), *it));
 
-      Morse_coalescence_forest forest;
+      Morse_theory_based_coalescence_forest forest;
       std::vector<std::pair<Vertex, Vertex> > pairs;
       this->process_vertices(vertices.begin(), vertices.end(), uf, forest, std::back_inserter(pairs));
     }
@@ -478,9 +482,9 @@ namespace SBL
     template <class InputIterator>
     void
     T_Morse_theory_based_watershed_transform<Vertex, GetAdjacentVertices, GetHeight>::
-    operator()(InputIterator begin, InputIterator end, Morse_coalescence_forest& forest)
+    operator()(InputIterator begin, InputIterator end, Morse_theory_based_coalescence_forest& forest)
     {
-      Cluster_engine uf;
+      Vertex_set_partition uf;
       forest.clear();
 
       std::multimap<FT, Vertex> vertices;
@@ -495,9 +499,9 @@ namespace SBL
     template <class InputIterator>
     void
     T_Morse_theory_based_watershed_transform<Vertex, GetAdjacentVertices, GetHeight>::
-    operator()(InputIterator begin, InputIterator end, Morse_coalescence_forest& forest, const FT& levelset)
+    operator()(InputIterator begin, InputIterator end, Morse_theory_based_coalescence_forest& forest, const FT& levelset)
     {
-      Cluster_engine uf;
+      Vertex_set_partition uf;
       forest.clear();
 
       std::multimap<FT, Vertex> vertices;
@@ -516,7 +520,7 @@ namespace SBL
     template <class InputIterator>
     void
     T_Morse_theory_based_watershed_transform<Vertex, GetAdjacentVertices, GetHeight>::
-    operator()(InputIterator begin, InputIterator end, Cluster_engine& uf, Morse_coalescence_forest& forest, const FT& levelset)
+    operator()(InputIterator begin, InputIterator end, Vertex_set_partition& uf, Morse_theory_based_coalescence_forest& forest, const FT& levelset)
     {
       uf.clear();
 
@@ -536,7 +540,7 @@ namespace SBL
     template <class InputIterator>
     void
     T_Morse_theory_based_watershed_transform<Vertex, GetAdjacentVertices, GetHeight>::
-    operator()(InputIterator begin, InputIterator end, Cluster_engine& uf, Morse_coalescence_forest& forest)
+    operator()(InputIterator begin, InputIterator end, Vertex_set_partition& uf, Morse_theory_based_coalescence_forest& forest)
     {
       uf.clear();
 
@@ -552,7 +556,7 @@ namespace SBL
     template <class InputIterator, class OutputIterator>
     OutputIterator
     T_Morse_theory_based_watershed_transform<Vertex, GetAdjacentVertices, GetHeight>::
-    operator()(InputIterator begin, InputIterator end, Cluster_engine& uf, Morse_coalescence_forest& forest, OutputIterator out, const FT& levelset)
+    operator()(InputIterator begin, InputIterator end, Vertex_set_partition& uf, Morse_theory_based_coalescence_forest& forest, OutputIterator out, const FT& levelset)
     {
       uf.clear();
 
@@ -572,7 +576,7 @@ namespace SBL
     template <class InputIterator, class OutputIterator>
     OutputIterator
     T_Morse_theory_based_watershed_transform<Vertex, GetAdjacentVertices, GetHeight>::
-    operator()(InputIterator begin, InputIterator end, Cluster_engine& uf, Morse_coalescence_forest& forest, OutputIterator out)
+    operator()(InputIterator begin, InputIterator end, Vertex_set_partition& uf, Morse_theory_based_coalescence_forest& forest, OutputIterator out)
     {
       uf.clear();
 
@@ -588,9 +592,9 @@ namespace SBL
     template <class InputIterator, class OutputIterator>
     OutputIterator
     T_Morse_theory_based_watershed_transform<Vertex, GetAdjacentVertices, GetHeight>::
-    operator()(InputIterator begin, InputIterator end, Morse_coalescence_forest& forest, OutputIterator out)
+    operator()(InputIterator begin, InputIterator end, Morse_theory_based_coalescence_forest& forest, OutputIterator out)
     {
-      Cluster_engine uf;
+      Vertex_set_partition uf;
 
       std::multimap<FT, Vertex> vertices;
       for(InputIterator it = begin; it != end; it++)
@@ -604,7 +608,7 @@ namespace SBL
     template <class InputIterator, class OutputIterator>
     OutputIterator
     T_Morse_theory_based_watershed_transform<Vertex, GetAdjacentVertices, GetHeight>::
-    process_vertices(InputIterator begin, InputIterator end, Cluster_engine& uf, Morse_coalescence_forest& forest, OutputIterator out)
+    process_vertices(InputIterator begin, InputIterator end, Vertex_set_partition& uf, Morse_theory_based_coalescence_forest& forest, OutputIterator out)
     {
       this->m_coalescence_forest_map.clear();
 
@@ -617,7 +621,7 @@ namespace SBL
       for(InputIterator it = begin; it != end; it++)
 	{
 	  //Inserts this vertex in the union find data structure, and records it as a minimum.
-	  typename Cluster_engine::Vertex* u = uf.make_set(it->second);
+	  typename Vertex_set_partition::Vertex* u = uf.make_set(it->second);
 	  uf_minima.push_back(it->second);
 
 	  //Gets the lower star of the vertex and processes it.
@@ -634,7 +638,7 @@ namespace SBL
     template <class OutputIterator>
     OutputIterator
     T_Morse_theory_based_watershed_transform<Vertex, GetAdjacentVertices, GetHeight>::
-    get_lower_star(const Vertex& u, OutputIterator out, Cluster_engine& uf)
+    get_lower_star(const Vertex& u, OutputIterator out, Vertex_set_partition& uf)
     {
       std::vector<Vertex> vertices;
       (*this->m_get_adjacent_vertices)(u, std::back_inserter(vertices));
@@ -654,8 +658,8 @@ namespace SBL
     template <class InputIterator, class OutputIterator>
     OutputIterator
     T_Morse_theory_based_watershed_transform<Vertex, GetAdjacentVertices, GetHeight>::
-    process_lower_star(typename Cluster_engine::Vertex* u, InputIterator begin, InputIterator end, std::vector<Vertex>& uf_minima, 
-		       Cluster_engine& uf, Morse_coalescence_forest& forest, OutputIterator out)
+    process_lower_star(typename Vertex_set_partition::Vertex* u, InputIterator begin, InputIterator end, std::vector<Vertex>& uf_minima, 
+		       Vertex_set_partition& uf, Morse_theory_based_coalescence_forest& forest, OutputIterator out)
     {
       //If lower star is empty, it is a minimum, we update the Morse coalescence forest
       if(begin == end)
@@ -665,7 +669,7 @@ namespace SBL
 	}
 
       //First, we find all the ccs of the lower star
-      std::set<typename Cluster_engine::Vertex*> ccs;
+      std::set<typename Vertex_set_partition::Vertex*> ccs;
       for(InputIterator it = begin; it != end; it++)
 	ccs.insert(uf.find_set(uf.find_vertex(*it)));
 
@@ -677,11 +681,11 @@ namespace SBL
 	{
 	  Coalescence_vertex cu = boost::add_vertex(u->data(), forest);
 	  this->m_coalescence_forest_map.insert(std::make_pair(u->data(), cu));
-	  typename Cluster_engine::Vertex* leader_u = uf.find_set(u);
-	  for(typename std::set<typename Cluster_engine::Vertex*>::iterator it = ccs.begin(); it != ccs.end(); it++)
+	  typename Vertex_set_partition::Vertex* leader_u = uf.find_set(u);
+	  for(typename std::set<typename Vertex_set_partition::Vertex*>::iterator it = ccs.begin(); it != ccs.end(); it++)
 	    {
-	      typename Cluster_engine::Vertex* v = uf.find_vertex(*it);
-	      typename Cluster_engine::Vertex* leader_v = uf.find_set(v);
+	      typename Vertex_set_partition::Vertex* v = uf.find_vertex(*it);
+	      typename Vertex_set_partition::Vertex* leader_v = uf.find_set(v);
 	      assert(leader_v != leader_u);
 
 	      //We find in the coalescence forest the highest critical

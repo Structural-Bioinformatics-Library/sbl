@@ -102,8 +102,8 @@ int main(int argc, char *argv[]){
       std::cout << std::endl;
     }
 
-  MSW_CC::Morse_coalescence_forest forest;
-  MSW.build_Morse_coalescence_forest(forest);
+  MSW_CC::Coalescence_forest forest;
+  MSW.build_coalescence_forest(forest, m);
   std::cout << "Number of vertices / edges in forest: " << boost::num_vertices(forest) << " / " << boost::num_edges(forest) << std::endl;
   
   std::ofstream out("forest.xml");
