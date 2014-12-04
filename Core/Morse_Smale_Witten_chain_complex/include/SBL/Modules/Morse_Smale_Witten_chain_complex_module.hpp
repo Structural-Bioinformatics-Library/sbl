@@ -344,7 +344,7 @@ namespace SBL
 	m_show_trees(0)
     {
       Base::get_options()->add_options()
-	("persistence-threshold", boost::program_options::value<double>(&this->m_sublevelset_threshold)->default_value(-1),"Persistence threshold (default -1, i.e no persistence).")
+	("persistence-threshold", boost::program_options::value<double>(&this->m_persistence_threshold)->default_value(-1),"Persistence threshold (default -1, i.e no persistence).")
 	("sublevelset-threshold", boost::program_options::value<double>(&this->m_sublevelset_threshold)->default_value(0),"Sublevelset threshold (default 0, i.e no sublevelset).")
 	("no-popup", boost::program_options::value<bool>(&this->m_no_popup)->default_value(false)->implicit_value(true),"Prevent the graphical display of the persistence diagram and the disconnectivity forest.")
 	("show-trees", boost::program_options::value<unsigned>(&this->m_show_trees)->default_value(0),"Show only the n trees with the largest number of leaves in the disconnecitivty forest (default: show the whole forest).")
@@ -485,6 +485,16 @@ namespace SBL
     T_Morse_Smale_Witten_chain_complex_module<ModuleTraits, MaximumTag>::
     statistics(std::ostream& out)
     {
+      if(MaximumTag)
+	{
+	  out << "Number of critical vertices of index 0: " << this->m_MSW_reversed->get_number_of_critical_vertices(0) << std::endl;
+	  out << "Number of critical vertices of index 1: " << this->m_MSW_reversed->get_number_of_critical_vertices(1) << std::endl;
+	}
+      else
+	{
+	  out << "Number of critical vertices of index 0: " << this->m_MSW->get_number_of_critical_vertices(0) << std::endl;
+	  out << "Number of critical vertices of index 1: " << this->m_MSW->get_number_of_critical_vertices(1) << std::endl;
+	}
       out << "Number of clusters: " << this->m_partition.size() << std::endl;
       out << "Size of clusters:";
       for(typename Vertex_set_partition::const_iterator it = this->m_partition.begin(); it != this->m_partition.end(); it++)
@@ -580,7 +590,7 @@ namespace SBL
 	  for(typename Vertex_set_partition::const_iterator it = this->m_partition.begin(); it != this->m_partition.end(); it++)
 	    {
 	      std::ostringstream filename;
-	      filename << prefix << "_basin_" << (*it).front() << ".txt";
+	      filename << prefix << "_cluster_" << (*it).front() << ".txt";
 	      std::ofstream out(filename.str().c_str());
 	      
 	      for(typename std::list<Graph_vertex>::const_iterator jt = (*it).begin(); jt != (*it).end(); jt++)
@@ -590,7 +600,7 @@ namespace SBL
 	}
       else
 	{
-	  std::string filename = prefix + "_basins.xml";
+	  std::string filename = prefix + "_clusters.xml";
 	  std::ofstream out(filename.c_str());
 	  boost::archive::xml_oarchive* xml = new boost::archive::xml_oarchive(out);
 	  *xml << boost::serialization::make_nvp("number_of_clusters", this->m_partition);
@@ -598,7 +608,6 @@ namespace SBL
 	  out.close();
 	}
 
-      
       std::string filename = prefix + "_MSW_chain_complex.xml";
       std::ofstream out(filename.c_str());
       boost::archive::xml_oarchive* xml = new boost::archive::xml_oarchive(out);

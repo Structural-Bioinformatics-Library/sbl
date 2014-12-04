@@ -125,6 +125,7 @@ namespace SBL
 	vertices.insert(std::make_pair(complex.get_height(*it), *it));
 	      
       Union_find uf;
+      Union_find uf_2;
       //records the minima associated to a vertex in UF: it is
       //required to find the minimum associated to a set before
       //merging this set.
@@ -136,6 +137,7 @@ namespace SBL
 	  const FT& height = it->first;
 	  Vertex u = it->second;
 	  typename Union_find::Vertex* uf_u = uf.make_set(u);
+	  uf_2.make_set(u);
 	  uf_minima.push_back(u);
 
 	  //Gets the lower star of the vertex. Note that when there
@@ -162,24 +164,20 @@ namespace SBL
 		{
 		  complex.add_point_to_stable_manifold(u, vertices_map[uf_minima[(*ccs.begin())->get_union_find_index()]]);
 		  uf_minima[uf.union_sets(*ccs.begin(), uf_u)->get_union_find_index()] = uf_minima[(*ccs.begin())->get_union_find_index()];
+		  uf_2.union_sets(uf_2[(*ccs.begin())->get_union_find_index()], uf_2[uf_u->get_union_find_index()]);
 		}
-	      //If there are only two c.c. that are minima, it is a
-	      //1-saddle. If one of the c.c. is not a minimum, it is
-	      //in a stable manifold.
-	      else if(ccs.size() == 2)
+	      //If there are more than one c.c., it is possibly a
+	      //1-saddle. To check that it is effectively a 1-saddle,
+	      //we check that all the incident minima are not already
+	      //connected in the secondary uf structure.
+	      else if(ccs.size() > 1)
 		{
-		  bool is_min_1 = (complex.get_index(vertices_map[uf_minima[(*ccs.begin())->get_union_find_index()]]) == 0);
-		  bool is_min_2 = (complex.get_index(vertices_map[uf_minima[(*ccs.rbegin())->get_union_find_index()]]) == 0);
-
-		  if(is_min_1 && is_min_2)
-		    {
-		      //we add the critical vertex and connect it to the incident minima.
-		      Critical_vertex saddle = complex.add_critical_vertex(u, 1);
-		      vertices_map.insert(std::make_pair(u, saddle));
-		      for(typename std::set<typename Union_find::Vertex*>::iterator jt = ccs.begin(); jt != ccs.end(); jt++)
-			complex.connect_critical_vertices(saddle, vertices_map[uf_minima[(*jt)->get_union_find_index()]]);
-		    }
-		  else
+		  bool all_connected = true;
+		  typename Union_find::Vertex* first_cc = uf_2.find_set(uf_2[(*ccs.begin())->get_union_find_index()]);
+		  for(typename std::set<typename Union_find::Vertex*>::iterator jt = ccs.begin(); jt != ccs.end() && all_connected; jt++)
+		    if(first_cc != uf_2.find_set(uf_2[(*jt)->get_union_find_index()]))
+		      all_connected = false;
+		  if(all_connected)
 		    {
 		      //we look for the lowest critical vertex  and the point to its stable manifold
 		      if(complex.get_height(vertices_map[uf_minima[(*ccs.begin())->get_union_find_index()]]) <
@@ -187,30 +185,29 @@ namespace SBL
 			{
 			  complex.add_point_to_stable_manifold(u, vertices_map[uf_minima[(*ccs.begin())->get_union_find_index()]]);
 			  uf_minima[uf.union_sets(*ccs.begin(), uf_u)->get_union_find_index()] = uf_minima[(*ccs.begin())->get_union_find_index()];
+			  uf_2.union_sets(uf_2[(*ccs.begin())->get_union_find_index()], uf_2[uf_u->get_union_find_index()]);
 			}
 		      else
 			{
 			  complex.add_point_to_stable_manifold(u, vertices_map[uf_minima[(*ccs.rbegin())->get_union_find_index()]]);
 			  uf_minima[uf.union_sets(*ccs.rbegin(), uf_u)->get_union_find_index()] = uf_minima[(*ccs.rbegin())->get_union_find_index()];
+			  uf_2.union_sets(uf_2[(*ccs.rbegin())->get_union_find_index()], uf_2[uf_u->get_union_find_index()]);
 			}
 		    }
-		}//end 2 cc.
-
-	      //If there are more c.c., at least one is a minimum: we
-	      //just pick the lowest minimum and add the point to
-	      //stable manifold of the lowest minimum. 
-	      else
-		{
-		  typename Union_find::Vertex* minimum = NULL;
-		  for(typename std::set<typename Union_find::Vertex*>::iterator jt = ccs.begin(); jt != ccs.end(); jt++)
-		    if(complex.get_index(vertices_map[uf_minima[(*jt)->get_union_find_index()]]) == 0 &&
-		       (minimum == NULL || 
-			(complex.get_height(vertices_map[uf_minima[(*jt)->get_union_find_index()]]) <
-			 complex.get_height(vertices_map[uf_minima[minimum->get_union_find_index()]]))))
-		      minimum = *jt;
-		  
-		  complex.add_point_to_stable_manifold(u, vertices_map[uf_minima[minimum->get_union_find_index()]]);
-		  uf_minima[uf.union_sets(minimum, uf_u)->get_union_find_index()] = uf_minima[minimum->get_union_find_index()];
+		  else
+		    {
+		      //we add the critical vertex and connect it to the incident minima.
+		      Critical_vertex saddle = complex.add_critical_vertex(u, 1);
+		      vertices_map.insert(std::make_pair(u, saddle));
+		      for(typename std::set<typename Union_find::Vertex*>::iterator jt = ccs.begin(); jt != ccs.end(); jt++)
+			{
+			  if(complex.get_index(vertices_map[uf_minima[(*jt)->get_union_find_index()]]) == 0)
+			    {
+			      complex.connect_critical_vertices(saddle, vertices_map[uf_minima[(*jt)->get_union_find_index()]]);
+			      uf_2.union_sets(uf_2[(*jt)->get_union_find_index()], uf_2[uf_u->get_union_find_index()]);
+			    }
+			}
+		    }
 		}
 	    }//end lower star is not empty
 	}//end iterate over the vertices of G

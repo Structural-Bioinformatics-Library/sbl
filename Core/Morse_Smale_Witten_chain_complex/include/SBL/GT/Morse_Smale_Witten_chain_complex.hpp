@@ -680,13 +680,13 @@ namespace SBL
 	  for(unsigned i = 0; i < C.size(); i++)
 	    if(this->is_face_of(F[j], C[i]))
 	      {
-		//Be sure that all edges that are removed involve u or v.
-		assert(F[j] == u || C[i] == v);
-		this->m_dag.remove_edge(C[i], F[j]);
+		////Be sure that all edges that are removed involve u or v.
+		//assert(F[j] == u || C[i] == v);
+		// this->m_dag.remove_edge(C[i], F[j]);
 	      }
 	    else
 	      {
-		//Be sure that all edges that are added do not involve u and v.
+		////Be sure that all edges that are added do not involve u and v.
 		assert(F[j] != u && C[i] != v);
 		Edge e = this->m_dag.add_edge(C[i], F[j]);
 	      }
@@ -717,8 +717,8 @@ namespace SBL
 	    this->m_dag[F[1]].upper_bound = this->get_upper_bound_of_stable_manifold(v);
 	}
 
-      assert(this->get_number_of_cofaces(u) == 0);
-      assert(this->get_number_of_faces(v) == 0);
+      //      assert(this->get_number_of_cofaces(u) == 0);
+      //      assert(this->get_number_of_faces(v) == 0);
 
       this->m_dag.clear_vertex(u);
       this->m_dag.remove_vertex(u);
