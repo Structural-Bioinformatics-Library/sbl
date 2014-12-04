@@ -321,13 +321,15 @@ namespace SBL
 		  if(in.eof())
 		    continue;
 		  if(sorted_weights.find(w) != sorted_weights.end())
-		    if(!this->m_perturb_weights)
-		      {
-			std::cerr << "Error: identical weights found, you should perturb your weights (option --perturb-weights)" << std::endl;
-			exit(EXIT_FAILURE);
-		      }
-		    else
-		      w += (double)rand() / (double)RAND_MAX * this->m_perturb_weights;
+		    {
+		      if(!this->m_perturb_weights)
+			{
+			  std::cerr << "Error: identical weights found, you should perturb your weights (option --perturb-weights)" << std::endl;
+			  exit(EXIT_FAILURE);
+			}
+		      else
+			w += (double)rand() / (double)RAND_MAX * this->m_perturb_weights;
+		    }
 
 		  sorted_weights.insert(std::make_pair(w, index));
 		  this->m_weights.back().push_back(w);

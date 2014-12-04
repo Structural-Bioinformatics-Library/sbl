@@ -369,7 +369,7 @@ namespace SBL
 
     template <class HeightFunction, class StableManifoldTraits>
     class T_Morse_Smale_Witten_chain_complex<HeightFunction, StableManifoldTraits>::
-    Is_lower_vertices_pair
+      Is_lower_vertices_pair
     {
 
     private:

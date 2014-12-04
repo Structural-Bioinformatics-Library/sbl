@@ -147,9 +147,11 @@ namespace SBL
 
     private:
 
-      //Input
+      //! Nearest neighbors graph.
+      Nearest_neighbors_graph        m_graph;
 
-      Points_vector*                 m_points;
+      //! Nearest neighbors graph builder.
+      NNG_builder                    m_builder;
 
       //! Number of nearest neighbors to search for building the neaerst neighbors graph.
       unsigned                       m_number_of_neighbors;
@@ -159,18 +161,16 @@ namespace SBL
       unsigned                       m_is_connected;
 
       std::string                    m_graph_file_name;
-
-      //! Nearest neighbors graph.
-      Nearest_neighbors_graph        m_graph;
-
-      //! Nearest neighbors graph builder.
-      NNG_builder                    m_builder;
   
       Distance                       m_distance;
 
       Nearest_neighbors_query        m_nn_query;
 
       bool                           m_is_full_nn_query;
+
+      //Input
+
+      Points_vector*                 m_points;
 
       //! @}
       //! \name Constructors / Destructors
@@ -469,10 +469,12 @@ namespace SBL
 	    }//end while
 
 	  if(verbose)
-	    if(i <= this->m_is_connected)
-		  out << "Connected !!" << std::endl; 
-	    else
-	      out << "Connexion failed !!" << std::endl; 
+	    {
+	      if(i <= this->m_is_connected)
+		out << "Connected !!" << std::endl; 
+	      else
+		out << "Connexion failed !!" << std::endl; 
+	    }
 	      
 	  if(i > this->m_is_connected)
 	    exit(EXIT_FAILURE);

@@ -92,12 +92,6 @@ namespace SBL
       };
 
     private:
-      
-      Coordinates_map m_coordinates;
-
-      std::vector<unsigned> m_number_of_vertices_map;
-
-      std::vector<unsigned> m_number_of_leaves_map;
 
       bool            m_is_by_weight_ordering;
 
@@ -112,6 +106,12 @@ namespace SBL
       double          m_x_dilatation;
 
       double          m_y_dilatation;
+      
+      Coordinates_map m_coordinates;
+
+      std::vector<unsigned> m_number_of_vertices_map;
+
+      std::vector<unsigned> m_number_of_leaves_map;
 
       bool            m_is_increasing_weights;
 

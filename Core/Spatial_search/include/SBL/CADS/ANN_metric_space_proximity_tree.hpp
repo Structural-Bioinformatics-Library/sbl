@@ -676,10 +676,12 @@ namespace SBL
       if(this->is_split_bucket() && this->m_parent == NULL && !this->is_balanced())
 	this->reset();
       if(this->is_split_bucket() && this->is_balanced())
-	if(!this->m_left_son->is_balanced())
-	  this->m_left_son->reset();
-	else if(!this->m_right_son->is_balanced())
-	  this->m_right_son->reset();
+	{
+	  if(!this->m_left_son->is_balanced())
+	    this->m_left_son->reset();
+	  else if(!this->m_right_son->is_balanced())
+	    this->m_right_son->reset();
+	}
     }
   
     //Constructing incrementally gives much more stable results than the

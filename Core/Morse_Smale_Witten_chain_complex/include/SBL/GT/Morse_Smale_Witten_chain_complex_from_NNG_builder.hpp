@@ -163,14 +163,37 @@ namespace SBL
 		  complex.add_point_to_stable_manifold(u, vertices_map[uf_minima[(*ccs.begin())->get_union_find_index()]]);
 		  uf_minima[uf.union_sets(*ccs.begin(), uf_u)->get_union_find_index()] = uf_minima[(*ccs.begin())->get_union_find_index()];
 		}
-	      //If there are only two c.c., it is a 1-saddle.
+	      //If there are only two c.c. that are minima, it is a
+	      //1-saddle. If one of the c.c. is not a minimum, it is
+	      //in a stable manifold.
 	      else if(ccs.size() == 2)
 		{
-		  //we add the critical vertex and connect it to the incident minima.
-		  Critical_vertex saddle = complex.add_critical_vertex(u, 1);
-		  vertices_map.insert(std::make_pair(u, saddle));
-		  for(typename std::set<typename Union_find::Vertex*>::iterator jt = ccs.begin(); jt != ccs.end(); jt++)
-		    complex.connect_critical_vertices(saddle, vertices_map[uf_minima[(*jt)->get_union_find_index()]]);
+		  bool is_min_1 = (complex.get_index(vertices_map[uf_minima[(*ccs.begin())->get_union_find_index()]]) == 0);
+		  bool is_min_2 = (complex.get_index(vertices_map[uf_minima[(*ccs.rbegin())->get_union_find_index()]]) == 0);
+
+		  if(is_min_1 && is_min_2)
+		    {
+		      //we add the critical vertex and connect it to the incident minima.
+		      Critical_vertex saddle = complex.add_critical_vertex(u, 1);
+		      vertices_map.insert(std::make_pair(u, saddle));
+		      for(typename std::set<typename Union_find::Vertex*>::iterator jt = ccs.begin(); jt != ccs.end(); jt++)
+			complex.connect_critical_vertices(saddle, vertices_map[uf_minima[(*jt)->get_union_find_index()]]);
+		    }
+		  else
+		    {
+		      //we look for the lowest critical vertex  and the point to its stable manifold
+		      if(complex.get_height(vertices_map[uf_minima[(*ccs.begin())->get_union_find_index()]]) <
+			 complex.get_height(vertices_map[uf_minima[(*ccs.rbegin())->get_union_find_index()]]))
+			{
+			  complex.add_point_to_stable_manifold(u, vertices_map[uf_minima[(*ccs.begin())->get_union_find_index()]]);
+			  uf_minima[uf.union_sets(*ccs.begin(), uf_u)->get_union_find_index()] = uf_minima[(*ccs.begin())->get_union_find_index()];
+			}
+		      else
+			{
+			  complex.add_point_to_stable_manifold(u, vertices_map[uf_minima[(*ccs.rbegin())->get_union_find_index()]]);
+			  uf_minima[uf.union_sets(*ccs.rbegin(), uf_u)->get_union_find_index()] = uf_minima[(*ccs.rbegin())->get_union_find_index()];
+			}
+		    }
 		}//end 2 cc.
 
 	      //If there are more c.c., at least one is a minimum: we
@@ -185,7 +208,7 @@ namespace SBL
 			(complex.get_height(vertices_map[uf_minima[(*jt)->get_union_find_index()]]) <
 			 complex.get_height(vertices_map[uf_minima[minimum->get_union_find_index()]]))))
 		      minimum = *jt;
-
+		  
 		  complex.add_point_to_stable_manifold(u, vertices_map[uf_minima[minimum->get_union_find_index()]]);
 		  uf_minima[uf.union_sets(minimum, uf_u)->get_union_find_index()] = uf_minima[minimum->get_union_find_index()];
 		}
