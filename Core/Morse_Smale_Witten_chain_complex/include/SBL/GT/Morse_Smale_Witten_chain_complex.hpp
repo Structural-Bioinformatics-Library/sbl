@@ -42,15 +42,18 @@
 
 #include<set>
 
-#include <limits>
-
 #include <algorithm>
 
-#include <SBL/CADS/Directed_acyclic_graph_with_layers.hpp>
+#include <SBL/GT/Morse_theory_based_watershed_transform.hpp>
 
-#include <SBL/GT/Morse_theory_based_watershed_transform_2.hpp>
+#include <SBL/IO/Directed_acyclic_graph_with_layers_serialize.hpp>
 
-#include <boost/progress.hpp>
+#include <boost/serialization/list.hpp>
+
+#ifndef _BOOST_SERIALIZATION_NVP_HPP_
+#define _BOOST_SERIALIZATION_NVP_HPP_
+#include <boost/serialization/nvp.hpp>
+#endif
 
 namespace SBL
 { 
@@ -302,6 +305,17 @@ namespace SBL
       inline void build_Morse_coalescence_forest(Morse_coalescence_forest& forest, const FT& threshold);
 
       //! @}
+      //! \name Serialization
+      //! @{  
+
+    private:
+
+      friend boost::serialization::access;
+
+      template <class Archive>
+      inline void serialize(Archive& ar, unsigned BOOST_PFTO int version);
+
+      //! @}
 
     };//end class T_Morse_Smale_Witten_chain_complex
 
@@ -341,6 +355,16 @@ namespace SBL
       Point           critical_point;
       
       FT              upper_bound;
+
+      friend boost::serialization::access;
+
+      template <class Archive>
+      inline void serialize(Archive& ar, const unsigned BOOST_PFTO int version)
+      {
+	ar & boost::serialization::make_nvp("stable_manifold", stable_manifold);
+	ar & boost::serialization::make_nvp("critical_point", critical_point);
+	ar & boost::serialization::make_nvp("upper_bound", upper_bound);
+      }
     }; // end struct Vertex_property
 
     template <class HeightFunction, class StableManifoldTraits>
@@ -853,6 +877,15 @@ namespace SBL
       Watershed_transform engine(get_adjacent_vertices_function, get_height_function);
       this->build_Morse_coalescence_forest(engine, forest, threshold);
 
+    }
+
+    template <class HeightFunction, class StableManifoldTraits>
+    template <class Archive>
+    void
+    T_Morse_Smale_Witten_chain_complex<HeightFunction, StableManifoldTraits>::
+    serialize(Archive& ar, unsigned BOOST_PFTO int version)
+    {
+      ar & boost::serialization::make_nvp("graph", this->m_dag);      
     }
 
   }//end namespace GT

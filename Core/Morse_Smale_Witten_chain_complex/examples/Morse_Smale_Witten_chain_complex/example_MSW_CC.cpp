@@ -2,6 +2,9 @@
 #include <SBL/GT/Morse_Smale_Witten_chain_complex.hpp>
 #include <boost/graph/adjacency_list.hpp>
 #include <iostream>
+#include <fstream>
+#include <boost/archive/xml_oarchive.hpp>
+#include <boost/archive/xml_iarchive.hpp>
 
 typedef boost::adjacency_list<boost::vecS, boost::vecS, boost::undirectedS, int> Graph;
 typedef boost::graph_traits<Graph>::vertex_descriptor                               Vertex;
@@ -103,6 +106,19 @@ int main(int argc, char *argv[]){
   MSW.build_Morse_coalescence_forest(forest);
   std::cout << "Number of vertices / edges in forest: " << boost::num_vertices(forest) << " / " << boost::num_edges(forest) << std::endl;
   
+  std::ofstream out("forest.xml");
+  boost::archive::xml_oarchive* xml_out = new boost::archive::xml_oarchive(out);
+  *xml_out << boost::serialization::make_nvp("msw_cc", MSW);
+  delete xml_out;
+  out.close();
+  
+  MSW_CC MSW_2;
+  std::ifstream in("forest.xml");
+  boost::archive::xml_iarchive* xml_in = new boost::archive::xml_iarchive(in);
+  *xml_in >> boost::serialization::make_nvp("msw_cc", MSW_2);
+  delete xml_in;
+  in.close();
+
   return 0;
 
 

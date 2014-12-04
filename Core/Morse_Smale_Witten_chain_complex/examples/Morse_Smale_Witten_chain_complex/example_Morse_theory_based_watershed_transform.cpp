@@ -1,5 +1,4 @@
-#include <SBL/GT/Morse_theory_based_watershed_transform_2.hpp>
-#include <SBL/GT/Morse_Smale_Witten_chain_complex.hpp>
+#include <SBL/GT/Morse_theory_based_watershed_transform.hpp>
 #include <boost/graph/adjacency_list.hpp>
 #include <iostream>
 
