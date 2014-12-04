@@ -434,7 +434,10 @@ namespace SBL
       if(MaximumTag)
 	{
 	  if(this->m_MSW_filename.compare("") != 0)
-	    this->load_MSW(this->m_MSW_reversed);
+	    {
+	      this->m_MSW_reversed = new MSW_chain_complex_reversed(*(Height_function_reversed*)this->m_get_height);
+	      this->load_MSW(this->m_MSW_reversed);
+	    }
 	  else
 	    {
 	      this->m_MSW_reversed = new MSW_chain_complex_reversed(*(Height_function_reversed*)this->m_get_height);
@@ -454,7 +457,10 @@ namespace SBL
       else
 	{
 	  if(this->m_MSW_filename.compare("") != 0)
-	    this->load_MSW(this->m_MSW);
+	    {
+	      this->m_MSW = new MSW_chain_complex(*this->m_get_height);
+	      this->load_MSW(this->m_MSW);
+	    }
 	  else
 	    {
 	      this->m_MSW = new MSW_chain_complex(*this->m_get_height);
@@ -612,9 +618,9 @@ namespace SBL
       std::ofstream out(filename.c_str());
       boost::archive::xml_oarchive* xml = new boost::archive::xml_oarchive(out);
       if(MaximumTag)
-	*xml << boost::serialization::make_nvp("MSW_chain_complex", this->m_MSW_reversed);
+	*xml << boost::serialization::make_nvp("MSW_chain_complex", *this->m_MSW_reversed);
       else
-	*xml << boost::serialization::make_nvp("MSW_chain_complex", this->m_MSW);
+	*xml << boost::serialization::make_nvp("MSW_chain_complex", *this->m_MSW);
 
       delete xml;
       out.close();
@@ -628,7 +634,7 @@ namespace SBL
     {
       std::ifstream in(this->m_MSW_filename.c_str());
       boost::archive::xml_iarchive* xml = new boost::archive::xml_iarchive(in);
-      *xml >> boost::serialization::make_nvp("MSW_chain_complex", MSW);
+      *xml >> boost::serialization::make_nvp("MSW_chain_complex", *MSW);
       delete xml;
       in.close();
     }

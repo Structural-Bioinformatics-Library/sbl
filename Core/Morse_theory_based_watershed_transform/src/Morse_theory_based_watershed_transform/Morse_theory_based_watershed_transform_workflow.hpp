@@ -67,6 +67,9 @@ public:
     Points_and_weights_module& and_module = (Points_and_weights_module&)module_in;
     NNG_module& nng_module = (NNG_module&)module_out;
 
+    if(and_module.get_conjunction_1()->get_number_of_data() == 0)
+      return;
+
     nng_module.get_points() = new typename NNG_module::Points_vector();
     for(unsigned i = 0; i != and_module.get_conjunction_1()->get_data().size(); i++)
       nng_module.get_points()->push_back(std::make_pair(and_module.get_conjunction_1()->get_data()[i], and_module.get_conjunction_2()->get_data()[i]));
