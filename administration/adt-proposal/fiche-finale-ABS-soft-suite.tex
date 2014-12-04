@@ -1,0 +1,188 @@
+\documentclass[11pt]{article}
+
+\usepackage{latexsym}
+\usepackage{amsmath,amssymb,amsfonts,mathrsfs}
+\usepackage[T1]{fontenc}
+%\usepackage{calligra}
+\usepackage{makeidx}
+\usepackage{graphicx}
+\usepackage{psfrag}
+\usepackage{multicol}
+%\usepackage{mypsboxit}
+%\usepackage{accents}
+\usepackage[colorlinks,linkcolor=blue,citecolor=blue,pagebackref]{hyperref}
+%\usepackage{cbtheorem}
+\usepackage{stmaryrd}
+\usepackage{eurosym}
+\usepackage{xfrac}
+\usepackage[usenames,dvipsnames]{color}
+
+\usepackage{comment}
+\usepackage{xspace}
+
+%-----------------------------------------------------------------------
+% 1in = 2.54cm, 1pc = 0.421751cm, 1cm = 2.37106pc, 1pt = 0.0351459cm
+\textwidth=15.25cm
+\textheight=21.0cm      %19.8cm
+\oddsidemargin=0.80cm   %0.97cm
+\topmargin=0.0cm        %0.8cm
+
+\numberwithin{equation}{section}
+\numberwithin{figure}{section}
+%\renewcommand{\theequation}{\thesection.\arabic{equation}}
+%\renewcommand{\thetable}{\thesection.\arabic{table}}
+
+%-----------------------------------------------------------------------
+% The following macros determine the part of the text that will actually
+% be compiled. When the paper is completed, set all the macros to 0.
+
+\def\withtoc{0}
+   % "with table of contents (TOC)"
+   % 0: without TOC
+   % 1: with TOC
+
+%-----------------------------------------------------------------------
+
+\newcommand{\CAD}{c.-\`a-d.}
+\newcommand{\PEX}{p.\,ex.}
+\newcommand{\tocvspace}{-2.0ex}
+
+%-----------------------------------------------------------------------
+
+
+\newcommand{\tcb}{\textcolor{blue}}
+\newcommand{\tcg}{\textcolor{OliveGreen}}
+\newcommand{\tcr}{\textcolor{red}}
+
+%-----------------------------------------------------------------------
+
+\input{.latex_location_macros.sty}
+\input{sty-abs/macros-code.sty}
+\input{sty-abs/macros-comments.sty}
+
+\input{sty-abs/macros-proposals.sty}
+\newcommand{\adtt}{\abssuite}
+
+
+
+
+\begin{document}
+
+\thispagestyle{empty}
+\pagestyle{myheadings}
+
+\markboth{\tcg{\abssuite}}{\tcg{\abssuite}}
+%\markboth{\abssuite: Algorithms-Biology-Structure:}{\abssuite}
+
+
+%\renewcommand{\thefootnote}{\fnsymbol{footnote}}
+%\setcounter{footnote}{1}
+%\renewcommand{\thefootnote}{\arabic{footnote}}
+%\setcounter{footnote}{0}
+
+\begin{center}
+{\Large\bf \tcg{\absssuite}}
+\\[1ex]
+\Large\bf
+Fiche finale d'ADT \\ \tcb{{(1 page max en tout)}
+}
+\end{center}
+
+
+
+%-----------------------------------------------------------------------
+%-----------------------------------------------------------------------
+\begin{list}{{\small$\bullet$}}{\topsep=1.0ex\parsep=1.0ex\itemsep=0.0ex
+ \settowidth{\labelwidth}{{\small$\bullet$}}
+ \setlength{\labelsep}{0.5em}%
+ \setlength{\leftmargin}{\labelwidth}%
+ \addtolength{\leftmargin}{\labelsep}%
+%\addtolength{\leftmargin}{1em}%
+}
+
+%********************
+\item 
+{\textbf{ADT acceptée en : 2013}}
+\\
+[1ex]
+\\
+
+%********************
+
+%********************
+\item
+{\textbf{Quels selon vous sont les 2 ou 3 apports les plus significatifs \tcr{de cette ADT}} ?}
+%********************
+
+
+\begin{itemize}
+\item L'ADT a permis de factoriser et remettre a plat des
+  developpements logiciels d'ampleur qui avaient ete conduits dans le
+  cadre de 4 theses. La librairie ainsi cree, la {\em Structural
+    Bioinformatics Library}, de par sa modularite et don etendue,
+  offre desormais la possibilite de tester des idees complexes en tres
+  peu de temps.
+
+\item De par la possibilite juste evoque, la librairie a permis
+  d'etablir des collaborations au meilleur niveau avec des biologistes
+  structuralistes / biophysiciens. Trois exemples: etude de la
+  flexibilte des proteins avec C. Robert (IBPC / CNRs Paris); etude de
+  complexes antigene - anticorps (); etude des proteines de fusion en
+  virologie structurale (F. Rey, Inst. Pasteur Paris).
+
+Notons que les applications en immunologie et virologie peuvent a
+terme, conduire a des transferts importants. 
+
+\item De facon plus generale, l'ADT nous a permis de prendre
+  conscience des exigences du design du code ambitionnant de repondre
+  a des besoins a plusieurs niveaux: des couches basses (style CGAL),
+  aux applications resolvant des problemes de biophysique precis.
+
+\end{itemize}
+
+% \tcg{
+% L'ouverture vers de nouvelles activités de recherche ou de développement grâce au résultat de l'ADT, les verrous technologiques levés, l'impact sociétal, les nouveaux utilisateurs, la communauté de développeurs, etc.
+% }
+% \\
+% [1ex]
+% \\
+
+%********************
+\item
+{\textbf{Quelles sont les perspectives \tcr{ liées à l'objet de l'ADT} ?}}
+%********************
+\\
+
+La premiere release etant en cours, il va s'agir dans le cadre de la
+3eme annee:
+
+de stabilier une communaute d'utilisateurs et de developpeurs.
+
+de tirer parti des collaborations engagees en immunologie et
+virologie.
+
+
+
+%********************
+\item
+{\textbf{Autres remarques (optionnel)} }
+%********************
+\\
+
+
+Nous avions mal evalue la necessite de placer les
+  developpements a plusierus niveaux, comme discute ci-dessus.
+Il est vrai que notre perspective etait biaisee par les packages CGAL.
+%%
+Ainsi, retrospectivement, il eut ete utilse d'etre sensibilise a la
+diversite des librairies, et aux specificites des developpements
+associes.
+
+Une proposition simple: organiser en debut de cyclde d'ADT, une
+apres-midi de partage d'experience, permettant a ceux qui ont conduit
+une ADT de faire un retour a ceux qui demarrent.
+
+En effet, les  reunions qui ont eu lieu ont ete breves, et n'ont pas
+vraiment donne lieu a des echanges approfondis.
+\end{list}
+\end{document}
