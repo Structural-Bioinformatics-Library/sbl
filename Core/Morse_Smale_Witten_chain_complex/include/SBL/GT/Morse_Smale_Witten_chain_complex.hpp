@@ -155,6 +155,9 @@ namespace SBL
 
       typedef typename Directed_acyclic_graph::Parents_iterator                         Cofaces_iterator;
 
+      typedef typename boost::adjacency_list<boost::vecS, boost::vecS, 
+					     boost::bidirectionalS, Critical_vertex>    Morse_coalescence_forest;
+
     private:
 
       typedef typename Directed_acyclic_graph::Edge                                     Edge;
@@ -279,9 +282,24 @@ namespace SBL
 
       inline void cancel_pairs(const FT& threshold);
 
+
       //! Simplifies the given pair of critical points by removing them. It returns the critical vertex that receives those.
       template <class Persistence0Engine>
       inline void cancel_pairs(Persistence0Engine& engine, const FT& threshold);
+
+      //! Builds the Morse coalescence forest associated to this complex with the input algorithm.
+      template <class MorseCoalescenceForestBuilder>
+      inline void build_Morse_coalescence_forest(MorseCoalescenceForestBuilder& engine, Morse_coalescence_forest& forest);
+
+      //! Builds the Morse coalescence forest associated to this complex with the input algorithm, up to the given threshold.
+      template <class MorseCoalescenceForestBuilder>
+      inline void build_Morse_coalescence_forest(MorseCoalescenceForestBuilder& engine, Morse_coalescence_forest& forest, const FT& threshold);
+
+      //! Builds the Morse coalescence forest associated to this complex with a default algorithm, up to the given threshold.
+      inline void build_Morse_coalescence_forest(Morse_coalescence_forest& forest);
+
+      //! Builds the Morse coalescence forest associated to this complex with a default algorithm, up to the given threshold.
+      inline void build_Morse_coalescence_forest(Morse_coalescence_forest& forest, const FT& threshold);
 
       //! @}
 
@@ -787,6 +805,54 @@ namespace SBL
       Get_height get_height_function(this);
       Watershed_transform engine(get_adjacent_vertices_function, get_height_function);
       this->cancel_pairs(engine, threshold);
+    }
+
+    template <class HeightFunction, class StableManifoldTraits>
+    template <class MorseCoalescenceForestBuilder>
+    void
+    T_Morse_Smale_Witten_chain_complex<HeightFunction, StableManifoldTraits>::
+    build_Morse_coalescence_forest(MorseCoalescenceForestBuilder& engine, Morse_coalescence_forest& forest)
+    {
+      std::vector<Critical_vertex> critical_vertices;
+      std::copy(this->critical_vertices_begin(0), this->critical_vertices_end(0), std::back_inserter(critical_vertices));
+      std::copy(this->critical_vertices_begin(1), this->critical_vertices_end(1), std::back_inserter(critical_vertices));
+      engine(critical_vertices.begin(), critical_vertices.end(), forest);
+    }
+
+    template <class HeightFunction, class StableManifoldTraits>
+    template <class MorseCoalescenceForestBuilder>
+    void
+    T_Morse_Smale_Witten_chain_complex<HeightFunction, StableManifoldTraits>::
+    build_Morse_coalescence_forest(MorseCoalescenceForestBuilder& engine, Morse_coalescence_forest& forest, const FT& threshold)
+    {
+      std::vector<Critical_vertex> critical_vertices;
+      std::copy(this->critical_vertices_begin(0), this->critical_vertices_end(0), std::back_inserter(critical_vertices));
+      std::copy(this->critical_vertices_begin(1), this->critical_vertices_end(1), std::back_inserter(critical_vertices));
+      engine(critical_vertices.begin(), critical_vertices.end(), forest, threshold);
+    }
+
+    template <class HeightFunction, class StableManifoldTraits>
+    void
+    T_Morse_Smale_Witten_chain_complex<HeightFunction, StableManifoldTraits>::
+    build_Morse_coalescence_forest(Morse_coalescence_forest& forest)
+    {
+      Get_adjacent_vertices get_adjacent_vertices_function(this);
+      Get_height get_height_function(this);
+      Watershed_transform engine(get_adjacent_vertices_function, get_height_function);
+      this->build_Morse_coalescence_forest(engine, forest);
+
+    }
+
+    template <class HeightFunction, class StableManifoldTraits>
+    void
+    T_Morse_Smale_Witten_chain_complex<HeightFunction, StableManifoldTraits>::
+    build_Morse_coalescence_forest(Morse_coalescence_forest& forest, const FT& threshold)
+    {
+      Get_adjacent_vertices get_adjacent_vertices_function(this);
+      Get_height get_height_function(this);
+      Watershed_transform engine(get_adjacent_vertices_function, get_height_function);
+      this->build_Morse_coalescence_forest(engine, forest, threshold);
+
     }
 
   }//end namespace GT

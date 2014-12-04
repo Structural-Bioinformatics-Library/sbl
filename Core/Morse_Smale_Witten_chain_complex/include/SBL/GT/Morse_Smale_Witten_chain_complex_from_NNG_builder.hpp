@@ -173,27 +173,21 @@ namespace SBL
 		    complex.connect_critical_vertices(saddle, vertices_map[uf_minima[(*jt)->get_union_find_index()]]);
 		}//end 2 cc.
 
-	      //If there are more c.c., it is either a
-	      //degenerated 1-saddle (monkey saddle) either in the
-	      //stable manifold of a 1-saddle. We skip all the degenerated cases.
+	      //If there are more c.c., at least one is a minimum: we
+	      //just pick the lowest minimum and add the point to
+	      //stable manifold of the lowest minimum. 
 	      else
 		{
-		  unsigned nb_saddles = 0;
-		  typename Union_find::Vertex* saddle;
+		  typename Union_find::Vertex* minimum = NULL;
 		  for(typename std::set<typename Union_find::Vertex*>::iterator jt = ccs.begin(); jt != ccs.end(); jt++)
-		    if(complex.get_index(vertices_map[uf_minima[(*jt)->get_union_find_index()]]) == 1)
-		      {
-			saddle = *jt;
-			nb_saddles++;
-		      }
-		  assert(nb_saddles == 1);
-		  if(nb_saddles != 1)
-		    {
-		      std::cerr << "There are 1-saddles with more than two incident minima !!!" << std::endl;
-		      exit(EXIT_FAILURE);
-		    }
-		  uf_minima[uf.union_sets(saddle, uf_u)->get_union_find_index()] = uf_minima[saddle->get_union_find_index()];
-		  complex.add_point_to_stable_manifold(u, vertices_map[uf_minima[saddle->get_union_find_index()]]);
+		    if(complex.get_index(vertices_map[uf_minima[(*jt)->get_union_find_index()]]) == 0 &&
+		       (minimum == NULL || 
+			(complex.get_height(vertices_map[uf_minima[(*jt)->get_union_find_index()]]) <
+			 complex.get_height(vertices_map[uf_minima[minimum->get_union_find_index()]]))))
+		      minimum = *jt;
+
+		  complex.add_point_to_stable_manifold(u, vertices_map[uf_minima[minimum->get_union_find_index()]]);
+		  uf_minima[uf.union_sets(minimum, uf_u)->get_union_find_index()] = uf_minima[minimum->get_union_find_index()];
 		}
 	    }//end lower star is not empty
 	}//end iterate over the vertices of G

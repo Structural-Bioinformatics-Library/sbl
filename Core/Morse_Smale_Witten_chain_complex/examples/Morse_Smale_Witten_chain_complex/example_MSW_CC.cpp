@@ -87,6 +87,8 @@ int main(int argc, char *argv[]){
 
 
   std::cout << "Number of remaining minima / saddles: " << MSW.get_number_of_critical_vertices(0) << " / " << MSW.get_number_of_critical_vertices(1) << std::endl;
+
+
   std::vector<std::vector<Vertex> > clusters;
   MSW.get_sublevelsets(m, std::back_inserter(clusters));
   for(unsigned i = 0; i < clusters.size(); i++)
@@ -97,6 +99,10 @@ int main(int argc, char *argv[]){
       std::cout << std::endl;
     }
 
+  MSW_CC::Morse_coalescence_forest forest;
+  MSW.build_Morse_coalescence_forest(forest);
+  std::cout << "Number of vertices / edges in forest: " << boost::num_vertices(forest) << " / " << boost::num_edges(forest) << std::endl;
+  
   return 0;
 
 
