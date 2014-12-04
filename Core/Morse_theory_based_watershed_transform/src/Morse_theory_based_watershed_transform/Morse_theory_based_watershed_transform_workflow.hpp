@@ -106,6 +106,7 @@ public:
     Workflow_vertex watershed = this->m_workflow.template register_module<Watershed_transform_module>("Watershed Transform");
     this->m_workflow.make_module_flow(nng, watershed, &set_NNG, "elevated NNG");
 
+    this->m_workflow.set_end_module(nng);
     this->m_workflow.set_end_module(watershed);
   }
 

@@ -100,6 +100,7 @@ public:
     Workflow_vertex MSW = this->m_workflow.template register_module<MSW_chain_complex_module>("Morse Smale Witten Chain Complex");
     this->m_workflow.make_module_flow(nng, MSW, &set_NNG, "elevated NNG");
 
+    this->m_workflow.set_end_module(nng);
     this->m_workflow.set_end_module(MSW);
   }
 
