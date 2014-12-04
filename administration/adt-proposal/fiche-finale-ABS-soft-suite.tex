@@ -19,13 +19,8 @@
 
 \usepackage{comment}
 \usepackage{xspace}
+\usepackage{fullpage}
 
-%-----------------------------------------------------------------------
-% 1in = 2.54cm, 1pc = 0.421751cm, 1cm = 2.37106pc, 1pt = 0.0351459cm
-\textwidth=15.25cm
-\textheight=21.0cm      %19.8cm
-\oddsidemargin=0.80cm   %0.97cm
-\topmargin=0.0cm        %0.8cm
 
 \numberwithin{equation}{section}
 \numberwithin{figure}{section}
@@ -84,51 +79,31 @@
 {\Large\bf \tcg{\absssuite}}
 \\[1ex]
 \Large\bf
-Fiche finale d'ADT \\ \tcb{{(1 page max en tout)}
-}
+Fiche finale d'ADT \\ 
 \end{center}
 
 
 
-%-----------------------------------------------------------------------
-%-----------------------------------------------------------------------
-\begin{list}{{\small$\bullet$}}{\topsep=1.0ex\parsep=1.0ex\itemsep=0.0ex
- \settowidth{\labelwidth}{{\small$\bullet$}}
- \setlength{\labelsep}{0.5em}%
- \setlength{\leftmargin}{\labelwidth}%
- \addtolength{\leftmargin}{\labelsep}%
-%\addtolength{\leftmargin}{1em}%
-}
 
-%********************
-\item 
-{\textbf{ADT acceptée en : 2013}}
-\\
-[1ex]
-\\
+\paragraph{ADT acceptée en : 2013.}
 
-%********************
-
-%********************
-\item
-{\textbf{Quels selon vous sont les 2 ou 3 apports les plus significatifs \tcr{de cette ADT}} ?}
-%********************
-
+\paragraph{Quels selon vous sont les 2 ou 3 apports les plus significatifs \tcr{de cette ADT}}
 
 \begin{itemize}
 \item L'ADT a permis de factoriser et remettre a plat des
   developpements logiciels d'ampleur qui avaient ete conduits dans le
-  cadre de 4 theses. La librairie ainsi cree, la {\em Structural
-    Bioinformatics Library}, de par sa modularite et don etendue,
+  cadre de 4 theses. La librairie ainsi cree, la {\bf Structural
+    Bioinformatics Library}, de par sa modularite et son etendue,
   offre desormais la possibilite de tester des idees complexes en tres
   peu de temps.
 
 \item De par la possibilite juste evoque, la librairie a permis
   d'etablir des collaborations au meilleur niveau avec des biologistes
   structuralistes / biophysiciens. Trois exemples: etude de la
-  flexibilte des proteins avec C. Robert (IBPC / CNRs Paris); etude de
-  complexes antigene - anticorps (); etude des proteines de fusion en
-  virologie structurale (F. Rey, Inst. Pasteur Paris).
+  flexibilte des proteins (avec C. Robert (IBPC / CNRs Paris); etude
+  de complexes antigene - anticorps (avec P. Boudinot, INRA, et MP
+  Lefranc, Montpellier); etude des proteines de fusion en virologie
+  structurale (avec F. Rey, Inst. Pasteur Paris).
 
 Notons que les applications en immunologie et virologie peuvent a
 terme, conduire a des transferts importants. 
@@ -137,44 +112,42 @@ terme, conduire a des transferts importants.
   conscience des exigences du design du code ambitionnant de repondre
   a des besoins a plusieurs niveaux: des couches basses (style CGAL),
   aux applications resolvant des problemes de biophysique precis.
-
+%%
+Ceci est critique pour la facon de mener les recherche et le
+developpement logiciel dans l'EPI.
 \end{itemize}
 
-% \tcg{
-% L'ouverture vers de nouvelles activités de recherche ou de développement grâce au résultat de l'ADT, les verrous technologiques levés, l'impact sociétal, les nouveaux utilisateurs, la communauté de développeurs, etc.
-% }
-% \\
-% [1ex]
-% \\
 
-%********************
-\item
-{\textbf{Quelles sont les perspectives \tcr{ liées à l'objet de l'ADT} ?}}
-%********************
-\\
-
+\paragraph{Quelles sont les perspectives \tcr{ liées à l'objet de l'ADT}}
 La premiere release etant en cours, il va s'agir dans le cadre de la
 3eme annee:
+%%
+\begin{itemize}
+\item 
+de stabilier une communaute d'utilisateurs et de
+developpeurs,
 
-de stabilier une communaute d'utilisateurs et de developpeurs.
+\item 
+ de tirer parti des collaborations engagees en
+immunologie et virologie,
 
-de tirer parti des collaborations engagees en immunologie et
-virologie.
+\item  de tacher de prendre le leadership
+sur le logiciel pour la modelisation geometrique / topologique en
+biologie structurale.
+\end{itemize}
+\medskip
+
+En passant: j'ai (F. Cazals) organise le 29 Janvier a Grenoble, une reunion des
+trois principaux acteurs oeuvrant dans ce registre: S. Regon (Inria
+Nano-D), J. Cortes (LAAS/CNRS), et nous-memes.
 
 
-
-%********************
-\item
-{\textbf{Autres remarques (optionnel)} }
-%********************
-\\
-
-
+\paragraph{Autres remarques (optionnel)}
 Nous avions mal evalue la necessite de placer les
   developpements a plusierus niveaux, comme discute ci-dessus.
 Il est vrai que notre perspective etait biaisee par les packages CGAL.
 %%
-Ainsi, retrospectivement, il eut ete utilse d'etre sensibilise a la
+Ainsi, retrospectivement, il eut ete utile d'etre sensibilise a la
 diversite des librairies, et aux specificites des developpements
 associes.
 
@@ -184,5 +157,5 @@ une ADT de faire un retour a ceux qui demarrent.
 
 En effet, les  reunions qui ont eu lieu ont ete breves, et n'ont pas
 vraiment donne lieu a des echanges approfondis.
-\end{list}
+
 \end{document}

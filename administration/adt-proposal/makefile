@@ -3,6 +3,10 @@ pres:
 	pdflatex SBL-presentation.tex
 
 
+
+ff:
+	pdflatex fiche-finale-ABS-soft-suite.tex 
+
 pro:
 
 	pdflatex adt-proposal.tex
