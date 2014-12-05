@@ -7,16 +7,63 @@
 
 \addLogoLegend{Morse_Smale_Witten_chain_complex}
 
+data structures and algorithms:
+
+T_Morse_theory_based_watershed_transform<...>
+
+At the construction, take exactly the vertices, the gradient and the
+adjacency relationship. 
+
+The methods are:
+
+-- build(vertices_begin, vertices_end, adjacency, gradient)
+
+-- set_persistence(), that sets the persistence threshold
+
+-- set_infinite_persistence(), that merge everything (originally used
+   at the construction).
+
+-- void get_persistence_diagram(OutputIterator out)
+
+-- const Morse_coalescence_forest& get_Morse_coalescence_forest()
+
+-- get_stable_manifold(Morse_coalescence_vertex, OutputIterator out):
+   return the stable manifold associated to the input minimum, or the
+   merge of the stable manifolds from the internal vertex)
+
+-- get_sublevelsets(const FT& sublevelset, OutputIterator out) (i.e rerun the algorithm for the current persistence but stop at the given threshold)
+
+
+
+
+
+
+
+
+It computes the Persistence Diagram and the
+Morse Coalescence Forest
+
+
+-> constructs the persistence diagram and the Morse_coalescence_forest
+   at the construction considering an infinite persistence threshold
+   (nothing is persistent). Then it sets the persistence to -1 ?
+
+-> 
+
+-> has the possibility to run union find until a threshold for returning the sublevelsets.
+
+-> has the possibility to run union find with a persistence threshold for returning a stable manifold partition ???
+
 \tableofcontents
 
 \section msw-goal Goals
 
-Let \eql{G = (V, E)} be a graph, and let \eql{f(V) = E} be a height
-function over the vertices of \eql{G}: the Morse Smale Witten chain
-complex is a topological complex representing the critical points of
-\eql{f}. This package provides a data structure representing such a
-complex, and algorithms for constructing it from different other data
-structures such as an elevated nearest neighbor graph, or a
+Let \eql{G = (V, E)} be a graph, and let \eql{f(V) = \cal E} be a
+height function over the vertices of \eql{G}: the Morse Smale Witten
+chain complex is a topological complex representing the critical
+points of \eql{f}. This package provides a data structure representing
+such a complex, and algorithms for constructing it from different
+other data structures such as an elevated nearest neighbor graph, or a
 edge-weighted graph.
 
 We first present the design of the class

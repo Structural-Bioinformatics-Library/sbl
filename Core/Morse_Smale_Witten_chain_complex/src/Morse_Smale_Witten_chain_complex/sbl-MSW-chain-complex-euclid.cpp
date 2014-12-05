@@ -6,8 +6,6 @@
 #include "Morse_Smale_Witten_chain_complex_traits.hpp"
 #include "Morse_Smale_Witten_chain_complex_workflow.hpp"
 
-//todo: visualiser un nombre donne d'arbres plutot que la foret entiere
-
 //todo: refaire le delta-height pour grouper les saddles distant de delta-height
 
 typedef CGAL::Cartesian_d<double>                                     K;

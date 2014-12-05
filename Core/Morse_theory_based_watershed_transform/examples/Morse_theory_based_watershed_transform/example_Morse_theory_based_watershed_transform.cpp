@@ -1,4 +1,4 @@
-#include <SBL/GT/Morse_theory_based_watershed_transform.hpp>
+#include <SBL/GT/Morse_theory_based_watershed_transform_2.hpp>
 #include <SBL/GT/Elevated_graph_traits.hpp>
 #include <boost/graph/adjacency_list.hpp>
 

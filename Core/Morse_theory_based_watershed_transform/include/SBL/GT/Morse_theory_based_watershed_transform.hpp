@@ -62,10 +62,6 @@ namespace SBL
   namespace GT
   { 
 
-    //Morse_theory_based_coalescence_forest -> Morse_theory_based_coalescence_forest
-
-    //Vertex_set_partition -> Vertex_set_partition
-
     //List of classes
     template <class Vertex>
     class T_Vertex_set_partition;
