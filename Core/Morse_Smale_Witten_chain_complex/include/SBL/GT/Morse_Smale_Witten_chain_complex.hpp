@@ -499,7 +499,8 @@ namespace SBL
     connect_critical_vertices(Critical_vertex u, Critical_vertex v)
     {
       assert(this->get_index(u) == this->get_index(v) + 1);
-      assert(this->get_number_of_faces(u) <= this->get_index(u) + 1);
+      //for monkey saddles, disable the assert
+      //      assert(this->get_number_of_faces(u) < this->get_index(u) + 1);
       assert(this->get_height(v) < this->get_height(u));
       Edge e = this->m_dag.add_edge(u, v);
     }
@@ -678,13 +679,7 @@ namespace SBL
       for(unsigned j = 0; j < F.size(); j++)
 	{	    
 	  for(unsigned i = 0; i < C.size(); i++)
-	    if(this->is_face_of(F[j], C[i]))
-	      {
-		////Be sure that all edges that are removed involve u or v.
-		//assert(F[j] == u || C[i] == v);
-		// this->m_dag.remove_edge(C[i], F[j]);
-	      }
-	    else
+	    if(!this->is_face_of(F[j], C[i]))
 	      {
 		////Be sure that all edges that are added do not involve u and v.
 		assert(F[j] != u && C[i] != v);
@@ -693,37 +688,36 @@ namespace SBL
 	}
 
       //N.B : this will have to be generalized in the case of Andreea
-      assert(F.size() == 2);
-      if(F[0] != u)
-	{
-	  this->add_point_to_stable_manifold(this->get_critical_point(u), F[0]);
-	  StableManifoldTraits::merge_in(this->get_stable_manifold(u), this->get_stable_manifold(F[0]));
-	  if(this->get_upper_bound_of_stable_manifold(F[0]) < this->get_upper_bound_of_stable_manifold(u))
-	    this->m_dag[F[0]].upper_bound = this->get_upper_bound_of_stable_manifold(u);
-	  this->add_point_to_stable_manifold(this->get_critical_point(v), F[0]);
-	  StableManifoldTraits::merge_in(this->get_stable_manifold(v), this->get_stable_manifold(F[0]));
-	  if(this->get_upper_bound_of_stable_manifold(F[0]) < this->get_upper_bound_of_stable_manifold(v))
-	    this->m_dag[F[0]].upper_bound = this->get_upper_bound_of_stable_manifold(v);
-	}
-      else
-	{
-	  this->add_point_to_stable_manifold(this->get_critical_point(u), F[1]);
-	  StableManifoldTraits::merge_in(this->get_stable_manifold(u), this->get_stable_manifold(F[1]));
-	  if(this->get_upper_bound_of_stable_manifold(F[1]) < this->get_upper_bound_of_stable_manifold(u))
-	    this->m_dag[F[1]].upper_bound = this->get_upper_bound_of_stable_manifold(u);
-	  this->add_point_to_stable_manifold(this->get_critical_point(v), F[1]);
-	  StableManifoldTraits::merge_in(this->get_stable_manifold(v), this->get_stable_manifold(F[1]));
-	  if(this->get_upper_bound_of_stable_manifold(F[1]) < this->get_upper_bound_of_stable_manifold(v))
-	    this->m_dag[F[1]].upper_bound = this->get_upper_bound_of_stable_manifold(v);
-	}
+      assert(1 < F.size());
+      //In case of monkey saddles, we merge the stable manifolds in the one of lowest minimum.
+      Critical_vertex lowest_minimum = F[0];
+      for(unsigned i = 1; i < F.size(); i++)
+	if(this->get_height(F[i]) < this->get_height(lowest_minimum))
+	  lowest_minimum = F[i];
 
-      //      assert(this->get_number_of_cofaces(u) == 0);
-      //      assert(this->get_number_of_faces(v) == 0);
+      assert(lowest_minimum != u);
+
+      this->add_point_to_stable_manifold(this->get_critical_point(u), lowest_minimum);
+      StableManifoldTraits::merge_in(this->get_stable_manifold(u), this->get_stable_manifold(lowest_minimum));
+      if(this->get_upper_bound_of_stable_manifold(lowest_minimum) < this->get_upper_bound_of_stable_manifold(u))
+	this->m_dag[lowest_minimum].upper_bound = this->get_upper_bound_of_stable_manifold(u);
 
       this->m_dag.clear_vertex(u);
       this->m_dag.remove_vertex(u);
-      this->m_dag.clear_vertex(v);
-      this->m_dag.remove_vertex(v);
+
+      //In case of monkey saddles, we do not remove the saddle: this
+      //saddle becomes a normal saddle.
+      if(F.size() < 3)
+	{
+	  this->add_point_to_stable_manifold(this->get_critical_point(v), lowest_minimum);
+	  StableManifoldTraits::merge_in(this->get_stable_manifold(v), this->get_stable_manifold(lowest_minimum));
+	  if(this->get_upper_bound_of_stable_manifold(lowest_minimum) < this->get_upper_bound_of_stable_manifold(v))
+	    this->m_dag[lowest_minimum].upper_bound = this->get_upper_bound_of_stable_manifold(v);
+
+
+	  this->m_dag.clear_vertex(v);
+	  this->m_dag.remove_vertex(v);
+	}
     }
 
     template <class HeightFunction, class StableManifoldTraits>
@@ -818,6 +812,7 @@ namespace SBL
 	  it != pairs.end() && !(threshold + this->get_height((*it).first) < this->get_height((*it).second)); 
 	  it++)    
 	this->cancel_pair((*it).first, (*it).second);
+	
     }
 
     template <class HeightFunction, class StableManifoldTraits>

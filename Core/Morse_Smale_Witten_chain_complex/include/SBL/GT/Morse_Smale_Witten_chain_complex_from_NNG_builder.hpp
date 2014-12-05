@@ -62,6 +62,22 @@ namespace SBL
 
        \details 
 
+       Algorithm: 
+
+       \li compute the pseudo gradient graph: create a map from
+       vertices to them selves. For each edge e, let u its highest
+       incident vertex, and v the vertex associated to u in the map:
+       if u == v or if (u,v) has a lower absolute gradient than e,
+       replace v by the other incident vertex of e.
+
+       \li we sort the vertices by increasing height, and associates
+       to each vertex the minimum it flows to. 
+
+       \li run tomato algorithm: when processing the lower star of a
+       vertex, each c.c to map each vertex to its associated cc. If more than one cc, we just check all
+       the different ccs, and map each vertex .  minima we associate
+       the minimum merging several ccs, check the minimum
+
        \tparam GraphType Graph from which the complex is constructed.
 
        \tparam HeightFunction Height function returning the height of a vertex of a given graph.
@@ -110,6 +126,17 @@ namespace SBL
       inline void operator()(const Graph& G, Morse_Smale_Witten_chain_complex& complex, Height_function& height_function)const;
 
       //! @}
+      //! \name Internal Methods
+      //! @{
+
+    private:  
+
+      inline void build_pseudo_gradient_graph(const Graph& G, Morse_Smale_Witten_chain_complex& complex, std::map<Vertex, Vertex>& PG)const;
+
+      template <class InputIterator>
+      inline void build_minima_map(InputIterator begin, InputIterator end, std::map<Vertex, Vertex>& PG, std::map<Vertex, Vertex>& minima)const;
+
+      //! @}
 
     };//end class T_Morse_Smale_Witten_chain_complex_from_weighted_graph_builder
 
@@ -120,34 +147,34 @@ namespace SBL
     T_Morse_Smale_Witten_chain_complex_from_NNG_builder<GraphType, HeightFunctionBase>::
     operator()(const Graph& G, Morse_Smale_Witten_chain_complex& complex)const
     {
-      std::multimap<FT, Vertex> vertices;
-      for(typename Graph_traits::vertex_iterator it = boost::vertices(G).first; it != boost::vertices(G).second; it++)
-	vertices.insert(std::make_pair(complex.get_height(*it), *it));
-	      
-      Union_find uf;
-      Union_find uf_2;
-      //records the minima associated to a vertex in UF: it is
-      //required to find the minimum associated to a set before
-      //merging this set.
-      std::vector<Vertex> uf_minima;
+      std::map<Vertex, Vertex> PG;
+      this->build_pseudo_gradient_graph(G, complex, PG);
 
+      std::multimap<FT, Vertex> sorted_vertices;
+      for(typename Graph_traits::vertex_iterator it = boost::vertices(G).first; it != boost::vertices(G).second; it++)
+	sorted_vertices.insert(std::make_pair(complex.get_height(*it), *it));
+
+      std::map<Vertex, Vertex> minima;
+      this->build_minima_map(sorted_vertices.begin(), sorted_vertices.end(), PG, minima);
+
+            
+      Union_find uf;
       std::map<Vertex, Critical_vertex> vertices_map;
-      for(typename std::multimap<FT, Vertex>::const_iterator it = vertices.begin(); it != vertices.end(); it++)
+      for(typename std::multimap<FT, Vertex>::const_iterator it = sorted_vertices.begin(); it != sorted_vertices.end(); it++)
 	{
 	  const FT& height = it->first;
 	  Vertex u = it->second;
 	  typename Union_find::Vertex* uf_u = uf.make_set(u);
-	  uf_2.make_set(u);
-	  uf_minima.push_back(u);
 
-	  //Gets the lower star of the vertex. Note that when there
-	  //are adjacent vertices with the same height, these verticesare in the
-	  //lower star iff they have been already processed.
-	  std::vector<Vertex> lower_star;
+	  //Gets the minima of the lower star of the vertex. Note that
+	  //when there are adjacent vertices with the same height,
+	  //these vertices are in the lower star iff they have been
+	  //already processed.
+	  std::multimap<FT, Vertex> lower_star;
 	  for(typename Graph_traits::adjacency_iterator jt = boost::adjacent_vertices(u, G).first; 
 	      jt != boost::adjacent_vertices(u, G).second; jt++)
 	    if(!(height < complex.get_height(*jt)) && uf.find_vertex(*jt) != NULL)
-	      lower_star.push_back(*jt);
+	      lower_star.insert(std::make_pair(complex.get_height(minima[*jt]), minima[*jt]));
 
 	  //If the lower star is empty, it is a minimum
 	  if(lower_star.empty())
@@ -156,56 +183,29 @@ namespace SBL
 	  else 
 	    {
 	      std::set<typename Union_find::Vertex*> ccs;
-	      for(unsigned i = 0; i < lower_star.size(); i++)
-		ccs.insert(uf.find_set(uf.find_vertex(lower_star[i])));
+	      for(typename std::multimap<FT, Vertex>::const_iterator jt = lower_star.begin(); jt != lower_star.end(); jt++)
+		{
+		  typename Union_find::Vertex* leader = uf.find_set(uf.find_vertex(jt->second));
+		  ccs.insert(leader);
+		}
 
 	      //If there is only one c.c., it is a point that flows to a minimum
 	      if(ccs.size() == 1)
 		{
-		  complex.add_point_to_stable_manifold(u, vertices_map[uf_minima[(*ccs.begin())->get_union_find_index()]]);
-		  uf_minima[uf.union_sets(*ccs.begin(), uf_u)->get_union_find_index()] = uf_minima[(*ccs.begin())->get_union_find_index()];
-		  uf_2.union_sets(uf_2[(*ccs.begin())->get_union_find_index()], uf_2[uf_u->get_union_find_index()]);
+		  complex.add_point_to_stable_manifold(u, vertices_map[minima[u]]);
+		  uf.union_sets(*ccs.begin(), uf_u);		  
 		}
-	      //If there are more than one c.c., it is possibly a
-	      //1-saddle. To check that it is effectively a 1-saddle,
-	      //we check that all the incident minima are not already
-	      //connected in the secondary uf structure.
+	      //If there are more than one c.c., it is a 1-saddle
 	      else if(ccs.size() > 1)
 		{
-		  bool all_connected = true;
-		  typename Union_find::Vertex* first_cc = uf_2.find_set(uf_2[(*ccs.begin())->get_union_find_index()]);
-		  for(typename std::set<typename Union_find::Vertex*>::iterator jt = ccs.begin(); jt != ccs.end() && all_connected; jt++)
-		    if(first_cc != uf_2.find_set(uf_2[(*jt)->get_union_find_index()]))
-		      all_connected = false;
-		  if(all_connected)
+		  Critical_vertex cu = complex.add_critical_vertex(u, 1);
+		  for(typename std::multimap<FT, Vertex>::const_iterator jt = lower_star.begin(); jt != lower_star.end(); jt++)
 		    {
-		      //we look for the lowest critical vertex  and the point to its stable manifold
-		      if(complex.get_height(vertices_map[uf_minima[(*ccs.begin())->get_union_find_index()]]) <
-			 complex.get_height(vertices_map[uf_minima[(*ccs.rbegin())->get_union_find_index()]]))
+		      typename Union_find::Vertex* leader = uf.find_set(uf.find_vertex(jt->second));
+		      if(leader != uf.find_set(uf_u))
 			{
-			  complex.add_point_to_stable_manifold(u, vertices_map[uf_minima[(*ccs.begin())->get_union_find_index()]]);
-			  uf_minima[uf.union_sets(*ccs.begin(), uf_u)->get_union_find_index()] = uf_minima[(*ccs.begin())->get_union_find_index()];
-			  uf_2.union_sets(uf_2[(*ccs.begin())->get_union_find_index()], uf_2[uf_u->get_union_find_index()]);
-			}
-		      else
-			{
-			  complex.add_point_to_stable_manifold(u, vertices_map[uf_minima[(*ccs.rbegin())->get_union_find_index()]]);
-			  uf_minima[uf.union_sets(*ccs.rbegin(), uf_u)->get_union_find_index()] = uf_minima[(*ccs.rbegin())->get_union_find_index()];
-			  uf_2.union_sets(uf_2[(*ccs.rbegin())->get_union_find_index()], uf_2[uf_u->get_union_find_index()]);
-			}
-		    }
-		  else
-		    {
-		      //we add the critical vertex and connect it to the incident minima.
-		      Critical_vertex saddle = complex.add_critical_vertex(u, 1);
-		      vertices_map.insert(std::make_pair(u, saddle));
-		      for(typename std::set<typename Union_find::Vertex*>::iterator jt = ccs.begin(); jt != ccs.end(); jt++)
-			{
-			  if(complex.get_index(vertices_map[uf_minima[(*jt)->get_union_find_index()]]) == 0)
-			    {
-			      complex.connect_critical_vertices(saddle, vertices_map[uf_minima[(*jt)->get_union_find_index()]]);
-			      uf_2.union_sets(uf_2[(*jt)->get_union_find_index()], uf_2[uf_u->get_union_find_index()]);
-			    }
+			  complex.connect_critical_vertices(cu, vertices_map[jt->second]);
+			  uf.union_sets(leader, uf_u);
 			}
 		    }
 		}
@@ -223,6 +223,41 @@ namespace SBL
       Self::operator()(G, complex);
     }
 
+    template <class GraphType, class HeightFunctionBase>
+    void
+    T_Morse_Smale_Witten_chain_complex_from_NNG_builder<GraphType, HeightFunctionBase>::
+    build_pseudo_gradient_graph(const Graph& G, Morse_Smale_Witten_chain_complex& complex, std::map<Vertex, Vertex>& PG)const
+    {
+      PG.clear();
+      for(typename Graph_traits::vertex_iterator it = boost::vertices(G).first; it != boost::vertices(G).second; it++)
+	PG.insert(std::make_pair(*it, *it));
+
+      for(typename Graph_traits::edge_iterator it = boost::edges(G).first; it != boost::edges(G).second; it++)
+	{
+	  Vertex u = boost::source(*it, G);
+	  Vertex v = boost::target(*it, G);
+	  if(complex.get_height(u) < complex.get_height(v))
+	    std::swap(u, v);
+
+	  if(complex.get_height(u) - complex.get_height(PG[u]) < complex.get_height(u) - complex.get_height(v))
+	    PG[u] = v;
+	}
+    }
+
+    template <class GraphType, class HeightFunctionBase>
+    template <class InputIterator>
+    void
+    T_Morse_Smale_Witten_chain_complex_from_NNG_builder<GraphType, HeightFunctionBase>::
+    build_minima_map(InputIterator begin, InputIterator end, std::map<Vertex, Vertex>& PG, std::map<Vertex, Vertex>& minima)const
+    {
+      minima.clear();
+
+      for(InputIterator it = begin; it != end; it++)
+	if(PG[it->second] == it->second)
+	  minima.insert(std::make_pair(it->second, it->second));
+	else
+	  minima.insert(std::make_pair(it->second, minima[PG[it->second]]));
+    }
 
   }//end namespace GT
 
