@@ -6,13 +6,9 @@
 #include "Morse_Smale_Witten_chain_complex_traits.hpp"
 #include "Morse_Smale_Witten_chain_complex_workflow.hpp"
 
-//todo: sens de l'arbre selon que MaximumTag = true or false
-
 //todo: visualiser un nombre donne d'arbres plutot que la foret entiere
 
 //todo: refaire le delta-height pour grouper les saddles distant de delta-height
-
-//todo: Sublevelset_partition -> given by sublevelsets with tomato and Stable_manifold_partition -> given by coalescence_forest
 
 typedef CGAL::Cartesian_d<double>                                     K;
 
