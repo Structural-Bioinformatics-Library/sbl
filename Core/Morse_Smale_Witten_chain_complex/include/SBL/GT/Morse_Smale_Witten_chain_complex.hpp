@@ -174,6 +174,8 @@ namespace SBL
       
       class Get_height;
 
+    public:
+
       typedef T_Morse_theory_based_watershed_transform<Critical_vertex,
 						       Get_adjacent_vertices,
 						       Get_height>                     Watershed_transform;
@@ -283,8 +285,10 @@ namespace SBL
       template <class SublevelsetEngine, class OutputIterator>
       inline OutputIterator get_sublevelsets(SublevelsetEngine& engine, const FT& threshold, OutputIterator out);
 
-      inline void cancel_pairs(const FT& threshold);
+      template <class OutputIterator>
+      inline OutputIterator get_persistence_diagram(OutputIterator out);
 
+      inline void cancel_pairs(const FT& threshold);
 
       //! Simplifies the given pair of critical points by removing them. It returns the critical vertex that receives those.
       template <class Persistence0Engine>
@@ -794,6 +798,21 @@ namespace SBL
       Get_height get_height_function(this);
       Watershed_transform engine(get_adjacent_vertices_function, get_height_function);
       return this->get_sublevelsets(engine, threshold, out);
+    }
+
+    template <class HeightFunction, class StableManifoldTraits>
+    template <class OutputIterator>
+    OutputIterator
+    T_Morse_Smale_Witten_chain_complex<HeightFunction, StableManifoldTraits>::
+    get_persistence_diagram(OutputIterator out)
+    {
+      Get_adjacent_vertices get_adjacent_vertices_function(this);
+      Get_height get_height_function(this);
+      Watershed_transform engine(get_adjacent_vertices_function, get_height_function);
+      std::vector<Critical_vertex> critical_vertices;
+      std::copy(this->critical_vertices_begin(0), this->critical_vertices_end(0), std::back_inserter(critical_vertices));
+      std::copy(this->critical_vertices_begin(1), this->critical_vertices_end(1), std::back_inserter(critical_vertices));
+      return engine(critical_vertices.begin(), critical_vertices.end(), out);
     }
 
     template <class HeightFunction, class StableManifoldTraits>

@@ -210,6 +210,10 @@ namespace SBL
       //! Output partition of vertices regarding to stable manifolds.
       Vertex_set_partition                            m_stable_manifold_partition;
 
+      //! Output persistence diagram
+      std::vector<std::pair<typename MSW_chain_complex::Critical_vertex,
+			    typename MSW_chain_complex::Critical_vertex> > m_persistence_diagram;
+
       //! Output coalescence forest.
       Coalescence_forest                              m_coalescence_forest;
 
@@ -331,6 +335,9 @@ namespace SBL
 
       template <class MSWChainComplex>
       inline void cut_coalescence_forest(MSWChainComplex& MSW);
+
+      //! Print the persistence diagram into a txt file, and run gnuplot for showing it.
+      inline void show_persistence_diagram(const std::string& prefix, bool show);
 
       //! Print the coalescence forest into a eps file, and run xpdf for showing it.
       inline void show_coalescence_forest(const std::string& prefix, bool show);
@@ -484,6 +491,7 @@ namespace SBL
 	  if(this->m_show_trees > 0)
 	    this->cut_coalescence_forest(*this->m_MSW_reversed);
 	  this->build_stable_manifold_partition(*this->m_MSW_reversed);
+	  this->m_MSW_reversed->get_persistence_diagram(std::back_inserter(this->m_persistence_diagram));
 	}
       else
 	{
@@ -509,6 +517,7 @@ namespace SBL
 	  if(this->m_show_trees > 0)
 	    this->cut_coalescence_forest(*this->m_MSW);
 	  this->build_stable_manifold_partition(*this->m_MSW);
+	  this->m_MSW->get_persistence_diagram(std::back_inserter(this->m_persistence_diagram));
 	}
 
     }
@@ -552,6 +561,7 @@ namespace SBL
 
       if(!this->m_no_popup)
 	{
+	  this->show_persistence_diagram("tmp_", true);
 	  this->show_coalescence_forest("tmp_", true);
 	}
     }
@@ -632,6 +642,7 @@ namespace SBL
     T_Morse_Smale_Witten_chain_complex_module<ModuleTraits, MaximumTag>::
     report(const std::string& prefix)
     {
+      this->show_persistence_diagram(prefix, false);
       this->show_coalescence_forest(prefix, false);
 
       //Report the stable manifold partition
@@ -816,6 +827,74 @@ namespace SBL
 	    it = boost::edges(temp_forest).first; it != boost::edges(temp_forest).second; it++)
 	boost::add_edge(vertices_map[boost::source(*it, temp_forest)],
 			vertices_map[boost::target(*it, temp_forest)], this->m_coalescence_forest);
+    }
+
+    template <class ModuleTraits, bool MaximumTag>
+    void
+    T_Morse_Smale_Witten_chain_complex_module<ModuleTraits, MaximumTag>::
+    show_persistence_diagram(const std::string& prefix, bool show)
+    {
+      std::vector<std::pair<typename Height_function::FT, typename Height_function::FT> > intervals;
+      for(unsigned i = 0; i < this->m_persistence_diagram.size(); i++)
+	if(MaximumTag)
+	  intervals.push_back(std::make_pair((*this->m_get_height)(this->m_MSW_reversed->get_critical_point(this->m_persistence_diagram[i].first)), 
+					     (*this->m_get_height)(this->m_MSW_reversed->get_critical_point(this->m_persistence_diagram[i].second))));
+	else
+	  intervals.push_back(std::make_pair((*this->m_get_height)(this->m_MSW->get_critical_point(this->m_persistence_diagram[i].first)), 
+					     (*this->m_get_height)(this->m_MSW->get_critical_point(this->m_persistence_diagram[i].second))));
+	  
+      std::string out_filename = prefix + "_persistence_diagram.txt";
+      std::ofstream out(out_filename.c_str());
+      for(unsigned i = 0; i < intervals.size(); i++)
+	out << intervals[i].first << " " << intervals[i].second << std::endl;
+      out.close();
+
+      if(show && intervals.size() < 2)
+	{
+	  std::cerr << "Warning: less than two persistence intervals in the diagram, no diagram will be shown" << std::endl;
+	  return;
+	}
+
+      std::string out_filename_plot = prefix + "_persistence_diagram.plot";
+      std::ofstream out_plot(out_filename_plot.c_str());
+      if(show)
+	{
+	  out_plot << "set nokey" << std::endl;
+	  out_plot << "set terminal pdf" << std::endl;
+	  out_plot << "set output \"" << prefix << "_persistence_diagram.pdf\"" << std::endl;
+	  out_plot << "plot \"" << out_filename << "\" notitle" << std::endl;
+	  out_plot << "set terminal pdf" << std::endl;
+	  out_plot << "set output \"" << prefix << "_persistence_diagram.pdf\"" << std::endl;
+	  out_plot << "minr = GPVAL_DATA_X_MIN" << std::endl;
+	  out_plot << "if(GPVAL_DATA_X_MIN > GPVAL_DATA_Y_MIN) minr = GPVAL_DATA_Y_MIN" << std::endl;
+	  out_plot << "maxr = GPVAL_DATA_X_MAX" << std::endl;
+	  out_plot << "if(GPVAL_DATA_X_MAX < GPVAL_DATA_Y_MAX) maxr = GPVAL_DATA_Y_MAX" << std::endl;
+	  out_plot << "set xrange [minr : maxr]" << std::endl;
+	  out_plot << "set yrange [minr : maxr]" << std::endl;
+	  out_plot << "replot x with lines notitle" << std::endl;
+	  out_plot.close();
+	  std::string cmd = "gnuplot -persist '" + out_filename_plot + "'; xpdf " + prefix + "_persistence_diagram.pdf&";
+	  std::system(cmd.c_str());
+	}
+      else
+	{
+	  out_plot << "set nokey" << std::endl;
+	  out_plot << "set terminal pdf" << std::endl;
+	  out_plot << "set output '/dev/null'" << std::endl;
+	  out_plot << "plot \"" << out_filename << "\" notitle" << std::endl;
+	  out_plot << "minr = GPVAL_DATA_X_MIN" << std::endl;
+	  out_plot << "if(GPVAL_DATA_X_MIN > GPVAL_DATA_Y_MIN) minr = GPVAL_DATA_Y_MIN" << std::endl;
+	  out_plot << "maxr = GPVAL_DATA_X_MAX" << std::endl;
+	  out_plot << "if(GPVAL_DATA_X_MAX < GPVAL_DATA_Y_MAX) maxr = GPVAL_DATA_Y_MAX" << std::endl;
+	  out_plot << "set xrange [minr : maxr]" << std::endl;
+	  out_plot << "set yrange [minr : maxr]" << std::endl;	  
+	  out_plot << "set terminal pdf" << std::endl;
+	  out_plot << "set output \"" << prefix << "_persistence_diagram.pdf\"" << std::endl;
+	  out_plot << "replot x with lines notitle" << std::endl;
+	  out_plot.close();
+	  std::string cmd = "gnuplot '" + out_filename_plot + "'" ;
+	  std::system(cmd.c_str());
+	}
     }
 
     template <class ModuleTraits, bool MaximumTag>
