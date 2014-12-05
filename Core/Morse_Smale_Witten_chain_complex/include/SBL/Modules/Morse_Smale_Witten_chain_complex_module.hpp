@@ -204,8 +204,11 @@ namespace SBL
       //! Output MSW chain complex reversed
       MSW_chain_complex_reversed*                     m_MSW_reversed;
 
-      //! Output partition of vertices.
-      Vertex_set_partition                            m_partition;
+      //! Output partition of vertices regarding to sublevelsets.
+      Vertex_set_partition                            m_sublevelset_partition;
+
+      //! Output partition of vertices regarding to stable manifolds.
+      Vertex_set_partition                            m_stable_manifold_partition;
 
       //! Output coalescence forest.
       Coalescence_forest                              m_coalescence_forest;
@@ -260,9 +263,13 @@ namespace SBL
     
     public:
 
-      inline const Vertex_set_partition& get_vertex_set_partition(void)const;
+      inline const Vertex_set_partition& get_sublevelset_partition(void)const;
 
-      inline Vertex_set_partition& get_vertex_set_partition(void);
+      inline Vertex_set_partition& get_sublevelset_partition(void);
+
+      inline const Vertex_set_partition& get_stable_manifold_partition(void)const;
+
+      inline Vertex_set_partition& get_stable_manifold_partition(void);
 
       inline const Coalescence_forest& get_coalescence_forest(void)const;
 
@@ -315,6 +322,9 @@ namespace SBL
       //! @{
 
     private:
+
+      template <class MSWChainComplex>
+      inline void build_stable_manifold_partition(MSWChainComplex& MSW);
 
       template <class MSWChainComplex>
       inline void load_MSW(MSWChainComplex*& MSW);
@@ -394,17 +404,33 @@ namespace SBL
     template <class ModuleTraits, bool MaximumTag>
     typename T_Morse_Smale_Witten_chain_complex_module<ModuleTraits, MaximumTag>::Vertex_set_partition&
     T_Morse_Smale_Witten_chain_complex_module<ModuleTraits, MaximumTag>::
-    get_vertex_set_partition(void)
+    get_sublevelset_partition(void)
     {
-      return this->m_partition;
+      return this->m_sublevelset_partition;
     }
 
     template <class ModuleTraits, bool MaximumTag>
     const typename T_Morse_Smale_Witten_chain_complex_module<ModuleTraits, MaximumTag>::Vertex_set_partition&
     T_Morse_Smale_Witten_chain_complex_module<ModuleTraits, MaximumTag>::
-    get_vertex_set_partition(void)const
+    get_sublevelset_partition(void)const
     {
-      return this->m_partition;
+      return this->m_sublevelset_partition;
+    }
+
+    template <class ModuleTraits, bool MaximumTag>
+    typename T_Morse_Smale_Witten_chain_complex_module<ModuleTraits, MaximumTag>::Vertex_set_partition&
+    T_Morse_Smale_Witten_chain_complex_module<ModuleTraits, MaximumTag>::
+    get_stable_manifold_partition(void)
+    {
+      return this->m_stable_manifold_partition;
+    }
+
+    template <class ModuleTraits, bool MaximumTag>
+    const typename T_Morse_Smale_Witten_chain_complex_module<ModuleTraits, MaximumTag>::Vertex_set_partition&
+    T_Morse_Smale_Witten_chain_complex_module<ModuleTraits, MaximumTag>::
+    get_stable_manifold_partition(void)const
+    {
+      return this->m_stable_manifold_partition;
     }
 
     template <class ModuleTraits, bool MaximumTag>
@@ -447,12 +473,12 @@ namespace SBL
 	  if(this->m_persistence_threshold >= 0)
 	    this->m_MSW_reversed->cancel_pairs(this->m_persistence_threshold);
 	  if(this->m_sublevelset_threshold != 0)
-	    this->m_MSW_reversed->get_sublevelsets(this->m_sublevelset_threshold, std::back_inserter(this->m_partition));
+	    this->m_MSW_reversed->get_sublevelsets(this->m_sublevelset_threshold, std::back_inserter(this->m_sublevelset_partition));
 	  if(this->m_sublevelset_threshold != 0)
 	    this->m_MSW_reversed->build_coalescence_forest(this->m_coalescence_forest, this->m_sublevelset_threshold);
 	  else
 	    this->m_MSW_reversed->build_coalescence_forest(this->m_coalescence_forest);
-	    
+	  this->build_stable_manifold_partition(*this->m_MSW_reversed);
 	}
       else
 	{
@@ -470,11 +496,12 @@ namespace SBL
 	  if(this->m_persistence_threshold >= 0)
 	    this->m_MSW->cancel_pairs(this->m_persistence_threshold);
 	  if(this->m_sublevelset_threshold != 0)
-	    this->m_MSW->get_sublevelsets(this->m_sublevelset_threshold, std::back_inserter(this->m_partition));
+	    this->m_MSW->get_sublevelsets(this->m_sublevelset_threshold, std::back_inserter(this->m_sublevelset_partition));
 	  if(this->m_sublevelset_threshold != 0)
 	    this->m_MSW->build_coalescence_forest(this->m_coalescence_forest, this->m_sublevelset_threshold);
 	  else
 	    this->m_MSW->build_coalescence_forest(this->m_coalescence_forest);
+	  this->build_stable_manifold_partition(*this->m_MSW);
 	}
     }
 
@@ -501,9 +528,17 @@ namespace SBL
 	  out << "Number of critical vertices of index 0: " << this->m_MSW->get_number_of_critical_vertices(0) << std::endl;
 	  out << "Number of critical vertices of index 1: " << this->m_MSW->get_number_of_critical_vertices(1) << std::endl;
 	}
-      out << "Number of clusters: " << this->m_partition.size() << std::endl;
-      out << "Size of clusters:";
-      for(typename Vertex_set_partition::const_iterator it = this->m_partition.begin(); it != this->m_partition.end(); it++)
+      if(this->m_sublevelset_threshold != 0)
+	{
+	  out << "Number of clusters for sublevelset partition: " << this->m_sublevelset_partition.size() << std::endl;
+	  out << "Size of clusters for sublevelset partition:";
+	  for(typename Vertex_set_partition::const_iterator it = this->m_sublevelset_partition.begin(); it != this->m_sublevelset_partition.end(); it++)
+	    out << " " << (*it).size();
+	  out << std::endl;
+	}
+      out << "Number of clusters for stable manifold partition: " << this->m_stable_manifold_partition.size() << std::endl;
+      out << "Size of clusters for stable manifold partition:";
+      for(typename Vertex_set_partition::const_iterator it = this->m_stable_manifold_partition.begin(); it != this->m_stable_manifold_partition.end(); it++)
 	out << " " << (*it).size();
       out << std::endl;
 
@@ -591,12 +626,13 @@ namespace SBL
     {
       this->show_coalescence_forest(prefix, false);
 
+      //Report the stable manifold partition
       if(this->m_report_full_basins)
 	{
-	  for(typename Vertex_set_partition::const_iterator it = this->m_partition.begin(); it != this->m_partition.end(); it++)
+	  for(typename Vertex_set_partition::const_iterator it = this->m_stable_manifold_partition.begin(); it != this->m_stable_manifold_partition.end(); it++)
 	    {
 	      std::ostringstream filename;
-	      filename << prefix << "_cluster_" << (*it).front() << ".txt";
+	      filename << prefix << "_stable_manifold_cluster_" << (*it).front() << ".txt";
 	      std::ofstream out(filename.str().c_str());
 	      
 	      for(typename std::list<Graph_vertex>::const_iterator jt = (*it).begin(); jt != (*it).end(); jt++)
@@ -606,14 +642,42 @@ namespace SBL
 	}
       else
 	{
-	  std::string filename = prefix + "_clusters.xml";
+	  std::string filename = prefix + "_stable_manifold_clusters.xml";
 	  std::ofstream out(filename.c_str());
 	  boost::archive::xml_oarchive* xml = new boost::archive::xml_oarchive(out);
-	  *xml << boost::serialization::make_nvp("number_of_clusters", this->m_partition);
+	  *xml << boost::serialization::make_nvp("number_of_clusters", this->m_stable_manifold_partition);
 	  delete xml;
 	  out.close();
 	}
 
+      //Report sublevelset partition, if any
+      if(this->m_sublevelset_threshold != 0)
+	{
+	  if(this->m_report_full_basins)
+	    {
+	      for(typename Vertex_set_partition::const_iterator it = this->m_sublevelset_partition.begin(); it != this->m_sublevelset_partition.end(); it++)
+		{
+		  std::ostringstream filename;
+		  filename << prefix << "_sublevelset_cluster_" << (*it).front() << ".txt";
+		  std::ofstream out(filename.str().c_str());
+	      
+		  for(typename std::list<Graph_vertex>::const_iterator jt = (*it).begin(); jt != (*it).end(); jt++)
+		    out << *jt << std::endl;
+		  out.close();
+		}
+	    }
+	  else
+	    {
+	      std::string filename = prefix + "_sublevelset_clusters.xml";
+	      std::ofstream out(filename.c_str());
+	      boost::archive::xml_oarchive* xml = new boost::archive::xml_oarchive(out);
+	      *xml << boost::serialization::make_nvp("number_of_clusters", this->m_sublevelset_partition);
+	      delete xml;
+	      out.close();
+	    }
+	}
+
+      //Report the MSW chain complex
       std::string filename = prefix + "_MSW_chain_complex.xml";
       std::ofstream out(filename.c_str());
       boost::archive::xml_oarchive* xml = new boost::archive::xml_oarchive(out);
@@ -624,6 +688,35 @@ namespace SBL
 
       delete xml;
       out.close();
+    }
+
+    template <class ModuleTraits, bool MaximumTag>
+    template <class MSWChainComplex>
+    void
+    T_Morse_Smale_Witten_chain_complex_module<ModuleTraits, MaximumTag>::
+    build_stable_manifold_partition(MSWChainComplex& MSW)
+    {
+
+      for(typename MSWChainComplex::Critical_vertices_of_same_index_iterator
+	    it = MSW.critical_vertices_begin(0); it != MSW.critical_vertices_end(0); it++)
+	{
+	  this->m_stable_manifold_partition.push_back(std::list<Graph_vertex>());
+	  this->m_stable_manifold_partition.back().push_back(MSW.get_critical_point(*it));
+	  std::copy(MSW.get_stable_manifold(*it).begin(), MSW.get_stable_manifold(*it).end(), 
+		    std::back_inserter(this->m_stable_manifold_partition.back()));
+
+	  for(typename MSWChainComplex::Cofaces_iterator
+		jt = MSW.cofaces_begin(*it); jt != MSW.cofaces_end(*it); jt++)
+	    {
+	      bool is_lowest_minimum = true;
+	      for(typename MSWChainComplex::Faces_iterator
+		    kt = MSW.faces_begin(*jt); kt != MSW.faces_end(*jt) && is_lowest_minimum; kt++)
+		if(MSW.get_lower_bound_of_stable_manifold(*kt) < MSW.get_lower_bound_of_stable_manifold(*it))
+		  is_lowest_minimum = false;
+	      if(is_lowest_minimum)
+		this->m_stable_manifold_partition.back().push_back(MSW.get_critical_point(*jt));
+	    }
+	}
     }
 
     template <class ModuleTraits, bool MaximumTag>

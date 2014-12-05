@@ -1,15 +1,14 @@
 message(STATUS "Looking for Boost library...")
 
+if(BUILD_STATIC_SBL)
+  set(Boost_USE_STATIC_LIBS ON)
+else()
+  add_definitions(-DBOOST_ALL_DYN_LINK)
+endif()
+
 find_package(Boost COMPONENTS regex program_options filesystem serialization thread system REQUIRED)
-#find_package(Boost COMPONENTS regex program_options filesystem serialization thread system REQUIRED)
 
 if(Boost_FOUND)
-
-  if(BUILD_STATIC_SBL)
-    set(Boost_USE_STATIC_LIBS ON)
-  else()
-    add_definitions(-DBOOST_ALL_DYN_LINK)
-  endif()
   
   message(STATUS "Boost library found: ${Boost_LIBRARY_DIRS}")
   include_directories(${Boost_INCLUDE_DIR})
