@@ -6,6 +6,8 @@
 #include "Morse_Smale_Witten_chain_complex_traits.hpp"
 #include "Morse_Smale_Witten_chain_complex_workflow.hpp"
 
+//todo: refaire le delta-height pour grouper les saddles distant de delta-height
+
 typedef CGAL::Cartesian_d<double>                                     K;
 
 namespace boost
@@ -25,14 +27,25 @@ namespace boost
 }
 
 
-typedef SBL::CSB::T_Least_RMSD_cartesian<K::Point_d>                  Distance;
+class Distance
+{
+public:
+  typedef K::FT      FT;
+  typedef K::Point_d Point;
+private:
+  static K::Squared_distance_d s_dist; //it's a functor, then I need an instance object
+public:
+  inline FT operator()(const Point& p, const Point& q)const{return s_dist(p, q);}
+};
+
+K::Squared_distance_d Distance::s_dist;
 
 typedef T_Morse_Smale_Witten_chain_complex_traits<K, Distance>  Traits;
-typedef T_Morse_Smale_Witten_chain_complex_workflow<Traits, true>  Workflow;
+typedef T_Morse_Smale_Witten_chain_complex_workflow<Traits, false> Workflow;
 
 int main(int argc, char *argv[])
 {
-  Workflow workflow("sbl-MSW-chain-complex-lrmsd", "This application is designed for lRMSD distance.");
+  Workflow workflow("sbl-Morse-theory-based-analyzer-euclid", "This application is designed for euclidean distance.");
   workflow.start(argc, argv);
   return 0;
 }

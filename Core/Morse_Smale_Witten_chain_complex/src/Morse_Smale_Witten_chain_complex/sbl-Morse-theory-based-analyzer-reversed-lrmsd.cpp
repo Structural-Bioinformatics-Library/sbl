@@ -25,25 +25,15 @@ namespace boost
 }
 
 
-class Distance
-{
-public:
-  typedef K::FT      FT;
-  typedef K::Point_d Point;
-private:
-  static K::Squared_distance_d s_dist; //it's a functor, then I need an instance object
-public:
-  inline FT operator()(const Point& p, const Point& q)const{return s_dist(p, q);}
-};
-
-K::Squared_distance_d Distance::s_dist;
+typedef SBL::CSB::T_Least_RMSD_cartesian<K::Point_d>                  Distance;
 
 typedef T_Morse_Smale_Witten_chain_complex_traits<K, Distance>  Traits;
-typedef T_Morse_Smale_Witten_chain_complex_workflow<Traits, true> Workflow;
+typedef T_Morse_Smale_Witten_chain_complex_workflow<Traits, true>  Workflow;
 
 int main(int argc, char *argv[])
 {
-  Workflow workflow("sbl-MSW-chain-complex-euclid", "This application is designed for euclidean distance.");
+
+  Workflow workflow("sbl-Morse-theory-based-analyzer-lrmsd", "This application is designed for lRMSD distance.");
   workflow.start(argc, argv);
   return 0;
 }
