@@ -969,7 +969,8 @@ void Application_manager_blind::twopass_application(){
   
   T_CTW2<RPTree> ctw2;
   
-  ctw2.train_and_prune_nohyper(res,pc,split_size_threshold,iter_max,delta,compute_expectedGain,persistencefilename,pvalfilename);
+  //ctw2.train_and_prune_nohyper(res,pc,split_size_threshold,iter_max,delta,compute_expectedGain,persistencefilename,pvalfilename);
+  ctw2.train_and_prune(resGtest,pc,split_size_threshold,iter_max,delta,persistencefilename,pvalfilename);
 
   std::string ofilename1 =(boost::filesystem::path(xml_path) /
                              boost::filesystem::path(  ss.str()+".avg_gains.csv" )).string();
@@ -987,7 +988,8 @@ void Application_manager_blind::twopass_application(){
         ofs2<<it->get<7>()<< " " << it->get<3>()<<" "<<it->get<6>()[0]<<endl; 
     }
 
-    generate_output(ss.str());
+    //generate_output(ss.str());
+    generate_outputGTest(ss.str());
   
 }
 

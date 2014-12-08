@@ -709,6 +709,9 @@ public:
   FT DTPrune();
   FT recursive_DTPrune(Tree_node* node);
 
+  FT fisherTest();
+  void recursive_makeFisherTable(Tree_node* node_ptr,std::list<typename Point_cloud_slice::CountVec> & table);
+  
 };
 
 
@@ -774,10 +777,61 @@ typename T_RPTree<TreeTraits>::FT T_RPTree<TreeTraits>::recursive_GTest(Tree_nod
 
 
 
+template <class TreeTraits> 
+typename T_RPTree<TreeTraits>::FT T_RPTree<TreeTraits>::fisherTest(){
+  CGAL_precondition(root!=NULL);
+  
+  typedef std::list<typename Point_cloud_slice::CountVec> Table;
+  Table t;
+  recursive_makeFisherTable(root,t);
+  
+
+  //iterate over t and put in R table
+  RInside & R=RInside::instance();
+  size_type nrows=t.size();
+  size_type ncols=t.front().size();
+
+  Rcpp::NumericVector deleteme(5);
+
+  Rcpp::NumericMatrix M(nrows,ncols);
+  
+  typename Table::iterator it=t.begin();
+  
+  for(size_type i=0;i<nrows;i++){
+    for(size_type j=0;j<ncols;j++)
+      M(i,j)=(*it)[j];
+      it++;
+  }
+  R["table"]=M;
+  
+  std::string str= "fisher.test(table)$p.value\n";
+  
+  double pvalue= Rcpp::as< double > (R.parseEval(str));
+
+    
+  return pvalue;
+  
+  
+}  
+
+template <class TreeTraits> 
+void T_RPTree<TreeTraits>::recursive_makeFisherTable(Tree_node* node_ptr,std::list<typename Point_cloud_slice::CountVec> & table){
+  CGAL_precondition(node_ptr!=NULL);
+  if(node_ptr->pruned){
+    
+    typename Point_cloud_slice::CountVec cellCounts;
+    
+    node_ptr->slice->getPopIdCounts(cellCounts);
+    
+    table.push_back(cellCounts);
+    
+  }else if((node_ptr->left!=NULL) && (node_ptr->right!=NULL)){
+    recursive_makeFisherTable(node_ptr->left,table);
+    recursive_makeFisherTable(node_ptr->right,table);
+  }
 
 
-
-
+}
 
 
 

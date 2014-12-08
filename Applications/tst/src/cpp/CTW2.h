@@ -316,16 +316,22 @@ public:
             
             double nohyper_pvalue = std::min(1.,exp2(conditional_cost-uncond_cost));
          
+            bool exact=true;
+              
             double gtest_pvalue = tree.GTest();
+            double exact_pvalue = tree.fisherTest();
+            double pvalue = (exact?exact_pvalue:gtest_pvalue);
 
             cout<<i<<"\tcompression ratio: "<<conditional_cost/uncond_cost
-                <<"\tno-hypercomp p-val: "<<nohyper_pvalue  
-                <<"\tg-test p-val: "<<gtest_pvalue <<endl;
+                <<"\tno-hypercomp p-val: "<<nohyper_pvalue 
+                <<(exact?"\tfisher p-val: ":"\tg-test p-val: ")<< pvalue <<endl;
+
 
             
-            pval_ofs<<gtest_pvalue<<endl;
-            pvalues.insert(gtest_pvalue);
-            res.pvalues_list.push_back(gtest_pvalue);
+            pval_ofs<<pvalue<<endl;
+            pvalues.insert(pvalue);
+            res.pvalues_list.push_back(pvalue);
+            res.exact_pvalue = exact;
             
 //             stringstream fname;
 //             fname << "tree" << i << ".xml";

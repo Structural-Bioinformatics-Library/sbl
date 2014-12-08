@@ -92,7 +92,7 @@ public:
   std::vector<double> pvalues_list;
   std::vector<std::pair<double,unsigned > > alpha_hyp;
   unsigned accepted_hypothesis0_05;
-
+  bool exact_pvalue;
   
 };
 
@@ -247,6 +247,7 @@ void serialize(Archive & ar, RP_MDL_GTest_result & r, const unsigned int version
     //ar & boost::serialization::make_nvp("pvalues_list", r.pvalues_list);
     ar & boost::serialization::make_nvp("alpha_hyp", r.alpha_hyp);
     ar & boost::serialization::make_nvp("accepted_hypothesis0_05", r.accepted_hypothesis0_05);
+    ar & boost::serialization::make_nvp("exact_pvalue", r.exact_pvalue);
 
   
 };
