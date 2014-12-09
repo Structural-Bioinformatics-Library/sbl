@@ -71,9 +71,9 @@ installed for using it)
 b) Create the inner approximation of 4OJC using different criteria for
 stopping the algorithm, and visualize the output files using VMD:
 
-> sbl-ballcovor-pdb-U.exe -v -c -d results -f data/4OJC-assembly.pdb --no-water --n-inner-balls 20
-> sbl-ballcovor-pdb-U.exe -v -c -d results -f data/4OJC-assembly.pdb --no-water --n-inner-balls 20 --cc-inner-balls
-> sbl-ballcovor-pdb-U.exe -v -c -d results -f data/4OJC-assembly.pdb --no-water --r-inner-balls 0.05
+> sbl-ballcovor-pdb-U.exe -v -c -d results -f data/4OJC-assembly.pdb --no-water --n-inner-balls 200
+> sbl-ballcovor-pdb-U.exe -v -c -d results -f data/4OJC-assembly.pdb --no-water --n-inner-balls 200 --cc-inner-balls
+> sbl-ballcovor-pdb-U.exe -v -c -d results -f data/4OJC-assembly.pdb --no-water --r-inner-balls 0.02
 > sbl-ballcovor-pdb-U.exe -v -c -d results -f data/4OJC-assembly.pdb --no-water --v-inner-balls 0.75
 
 ---------------------------------------------------------------
@@ -82,18 +82,17 @@ c) Create the outer and interpolated approximations by adjusting the
 epsilon values for the sampling and the interpolation, and visualize
 the output files using VMD:
 
-> sbl-ballcovor-pdb-U.exe -v -c -d results -f data/4OJC-assembly.pdb --no-water --n-inner-balls 20 --cc-inner-balls --outer --interpolated --epsilon-sampling 0.5 --epsilon-interpolation 0.0000001
+> sbl-ballcovor-pdb-U.exe -v -c -d results -f data/4OJC-assembly.pdb --no-water --r-inner-balls 0.02 --cc-inner-balls --outer --interpolated --epsilon-sampling 0.5 --epsilon-interpolation 0.0000001
 
 ---------------------------------------------------------------
 
 d) Constrain the approximations on some residues:
 
-> sbl-ballcovor-pdb-C.exe -v -c -d results -f data/4OJC-assembly.pdb --no-water --n-inner-balls 20 --cc-inner-balls -C LYS --constraint-n-inner-balls 3
+> sbl-ballcovor-pdb-C.exe -v -c -d results -f data/4OJC-assembly.pdb --no-water --r-inner-balls 0.02 --cc-inner-balls -C LYS --constraint-n-inner-balls 3
 
 ---------------------------------------------------------------
 
-e) Use sbl-ballcovor-pdb-U.exe or sbl-ballcovor-pdb-C.exe on other PDB
-files.
+e) Use sbl-ballcovor-pdb-U.exe or sbl-ballcovor-pdb-C.exe on other PDB files.
 
 
 ---------------------------------------------------------------
@@ -113,27 +112,27 @@ installed for using it)
 
 b) Run the analysis over a sampling of Gaussian function in 2D with a variable number of neighbors in the NNG:
 
-> sbl-Morse-theory-based-analyzer-euclid.exe -v -c -d results --points data/gauss6a-points.txt --weights data/gauss6a-heights.txt --perturb --num-neighbors 15
+> sbl-Morse-theory-based-analyzer-euclid.exe -v -c -d results --points data/gauss6a_1_points.txt --weights data/gauss6a_1_heights.txt --perturb --num-neighbors 15
 
 ---------------------------------------------------------------
 
 c) Use the persistence diagram for estimating a persistence threshold for eliminating not-significant minima:
 
-> sbl-Morse-theory-based-analyzer-euclid.exe -v -c -d results --nng-file results/sbl-Morse-theory-based-analyzer-euclid__nng.xml --persistence 0.1
+> sbl-Morse-theory-based-analyzer-euclid.exe -v -c -d results -o "gauss6a_1" --nng-file results/sbl-Morse-theory-based-analyzer-euclid__nng.xml --persistence 0.1
 
 ---------------------------------------------------------------
 
 d) Use the sublevelset threshold for grouping the basins that merge until a height estimated from the output Morse theory based coalescence forest:
 
-> sbl-Morse-theory-based-analyzer-euclid.exe -v -c -d results --nng-file results/sbl-Morse-theory-based-analyzer-euclid__nng.xml --sublevelset 1 
+> sbl-Morse-theory-based-analyzer-euclid.exe -v -c -d results -o "gauss6a_1" --nng-file results/sbl-Morse-theory-based-analyzer-euclid__nng.xml --sublevelset 1 
 
 ---------------------------------------------------------------
 
 e) Apply the same operations over a sampling of an energy landscape from BLN69:
 
-> sbl-Morse-theory-based-analyzer-lrmsd.exe -v -c -d results --points data/bln69-conformations.txt --weights data/bln69-heights.txt --perturb --num-neighbors 15
-> sbl-Morse-theory-based-analyzer-lrmsd.exe -v -c -d results --nng-file results/sbl-Morse-theory-based-analyzer-lrmsd__nng.xml --persistence 0.1
-> sbl-Morse-theory-based-analyzer-lrmsd.exe -v -c -d results --nng-file results/sbl-Morse-theory-based-analyzer-lrmsd__nng.xml --sublevelset 1
+> sbl-Morse-theory-based-analyzer-lrmsd.exe -v -c -d results -o "bln69_1" --points data/bln69_1_samples_points.txt --weights data/bln69_1_samples_heights.txt --perturb --num-neighbors 15
+> sbl-Morse-theory-based-analyzer-lrmsd.exe -v -c -d results -o "bln69_1" --nng-file results/bln69_1__nng.xml --persistence 0.1
+> sbl-Morse-theory-based-analyzer-lrmsd.exe -v -c -d results -o "bln69_1" --nng-file results/bln69_1__nng.xml --sublevelset 1
 
 ---------------------------------------------------------------
 4) Making the transition graph of an energy landscape
@@ -149,14 +148,14 @@ a) Run the command for printing the help of the application:
 b) Run the construction of the transition graph of the energy
 landscape of the Gaussian function from the NNG built before:
 
-> sbl-transition-graph-builder-from-sampled-energy-landscape-euclid.exe -v -d results --nng data/gauss6a-nng.xml
+> sbl-transition-graph-builder-from-sampled-energy-landscape-euclid.exe -v -d results -o "gauss6a_1" --nng data/gauss6a-nng.xml
 
 ---------------------------------------------------------------
 
 c) Run the construction of the transition graph of the energy
 landscape of BLN69 with minima file with an appropriate number of neighbors for NNG:
 
-> sbl-transition-graph-builder-from-sampled-energy-landscape-lrmsd.exe -v -d results --points data/bln69-points.txt --energies data/bln69-heights.txt --samples-to-local-mins data/samples2mins-bln69.txt --points data/local-mins-bln69-points.txt --energies data/local-mins-bln69-heights.txt --num-neighbors 10 --nng-connected 15
+> sbl-transition-graph-builder-from-sampled-energy-landscape-lrmsd.exe -v -d results -o "bln69_1" --points data/bln69_1_samples_points.txt --energies data/bln69_1_samples_heights.txt --samples-to-local-mins data/bln69_1_samples_to_minima.txt --points data/bln69_1_minima_points.txt --energies data/bln69_1_minima_heights.txt --num-neighbors 10 --nng-connected 15
 
 
 ---------------------------------------------------------------
@@ -172,16 +171,16 @@ a) Run the command for printing the help of the application:
 
 b) Compare two transition graphs computed from energy landscapes of a Gaussian function:
 
-> sbl-emd-euclid.exe --transition-graph -v -d results --transition-graph results/transition_graph_gauss6a_1.xml --transition-graph results/transition_graph_gauss6a_2.xml
+> sbl-emd-euclid.exe -v -d results --transition-graph results/gauss6a_1__transition_graph.xml --transition-graph results/gauss6a_2__transition_graph.xml
 
 ---------------------------------------------------------------
 
 c) Use connectivity constraints and symmetry for comparing the different outputs:
 
-> sbl-emd-euclid.exe --transition-graph -v -d results --transition-graph results/transition_graph_gauss6a_1.xml --transition-graph results/transition_graph_gauss6a_2.xml --with-connectivity --symmetric
+> sbl-emd-euclid.exe -v -d results --transition-graph results/gauss6a_1__transition_graph.xml --transition-graph results/gauss6a_2__transition_graph.xml --with-connectivity --symmetric
 
 ---------------------------------------------------------------
 
 d) Apply the same operations for comparing transition graphs from energy landscapes from BLN69:
 
-> sbl-emd-lrmsd.exe --transition-graph -v -d results --transition-graph results/transition_graph_bln69_1.xml --transition-graph results/transition_graph_bln69_2.xml
+> sbl-emd-lrmsd.exe -v -d results --transition-graph results/bln69_1__transition_graph.xml --transition-graph results/bln69_2__transition_graph.xml
