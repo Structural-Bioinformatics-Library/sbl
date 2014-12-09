@@ -27,7 +27,7 @@ struct Traits
   typedef Sample                                       Sample_rep;
   typedef EL_sample                                    EL_sample_rep;
 
-  typedef SBL::CSB::T_Transition_graph_traits_compressed<EL_sample_rep, double, boost::listS> Transition_graph_traits;
+  typedef SBL::CSB::T_Transition_graph_traits_compressed<Sample_rep, double, boost::listS> Transition_graph_traits;
   typedef Transition_graph_traits::Graph                                                                 Transition_graph;
 
 
@@ -260,7 +260,7 @@ public:
     std::vector<Traits::Nearest_neighbors_graph_vertex> vertices_to_minima(boost::num_vertices(build_nng.get_nearest_neighbors_graph()));
     for (unsigned i = 0 ; i < mins.size(); i++){
 
-      Traits::Transition_graph_traits::Minimum m = Traits::Transition_graph_traits::add_minimum( build_nng.get_nearest_neighbors_graph()[ mins[i] ],G);
+      Traits::Transition_graph_traits::Minimum m = Traits::Transition_graph_traits::add_minimum( build_nng.get_nearest_neighbors_graph()[ mins[i] ].first,G);
 
       minima_map.insert(std::make_pair(mins[i],m));
       
@@ -290,7 +290,7 @@ public:
 	    already_added = true;
 
 	if(!already_added)
-	  Traits::Transition_graph_traits::add_transition_state(minima_map[ vertices_to_minima[paths[j].get<0>()] ], minima_map[ vertices_to_minima[paths[j].get<2>()] ],build_nng.get_nearest_neighbors_graph()[ paths[j].get<1>() ], G);
+	  Traits::Transition_graph_traits::add_transition_state(minima_map[ vertices_to_minima[paths[j].get<0>()] ], minima_map[ vertices_to_minima[paths[j].get<2>()] ],build_nng.get_nearest_neighbors_graph()[ paths[j].get<1>() ].first, G);
 	
       }
 
