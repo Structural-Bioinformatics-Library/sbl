@@ -2,7 +2,10 @@ TODO: include in the doc as tutorial
 
 
 NB: public version of EFF-1 has only one chain, so we cannot look at
-interfaces between chains
+interfaces between chains. From the PDB, we can download the file
+4OJC.pdb1 that is an assembly file with three models of the same
+chain. I modify this file to have one model with three chains A, B and
+C. Is it right ?
 
 
 ---------------------------------------------------------------
