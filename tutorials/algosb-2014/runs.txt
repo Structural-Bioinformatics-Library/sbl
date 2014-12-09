@@ -1,5 +1,10 @@
 TODO: include in the doc as tutorial
 
+
+NB: public version of EFF-1 has only one chain, so we cannot look at
+interfaces between chains
+
+
 ---------------------------------------------------------------
 1) Investigating the possible inter-chain interactions within a
 protein complex.
@@ -16,11 +21,11 @@ installed for using it)
 
 ---------------------------------------------------------------
 
-b) Report the different inter-chain interactions of 1vfb, possibly
+b) Report the different inter-chain interactions of 4OJC, possibly
 with the BSA reported, and look at the Interfaces Graph using GraphViz
 with different algorithms :
 
-> sbl-bif-chains-atomic.exe -v -c -f data/1vfb.pdb --bsa
+> sbl-bif-chains-atomic.exe -v -c -f data/4OJC-assembly.pdb --bsa
 > dot -Tjpg results/sbl-bif-chains-atomic__interfaces_graph.dot -o interfaces_graph_dot.jpg
 > circo -Tjpg results/sbl-bif-chains-atomic__interfaces_graph.dot -o interfaces_graph_circo.jpg
 
@@ -29,20 +34,20 @@ with different algorithms :
 c) Use the PDB loader options for removing / adding water molecules,
 hydrogens, hetatoms.
 
-> sbl-bif-chains-atomic.exe -v -c -d results -f data/1vfb.pdb --no-water
+> sbl-bif-chains-atomic.exe -v -c -d results -f data/4OJC-assembly.pdb --no-water
 
 ---------------------------------------------------------------
 
 d) Use a threshold on the number of atoms at the interface for
 removing all not-significant interfaces from the output:
 
-> sbl-bif-chains-atomic.exe -v -c -d results -f data/1vfb.pdb --bif-threshold 20
+> sbl-bif-chains-atomic.exe -v -c -d results -f data/4OJC-assembly.pdb --bif-threshold 20
 
 ---------------------------------------------------------------
 
 e) Use sbl-bif-domains-atomic.exe for analyzing inter-domains contacts through different chains
 
-> sbl-bif-domains-atomic.exe -v -c -d results -f data/1vfb.pdb --bif-threshold 20 --interchains-contacts-only
+> sbl-bif-domains-atomic.exe -v -c -d results -f data/4OJC-assembly.pdb -loaded-labels data/4OJC-assembly-partners.txt --bif-threshold 20 --interchains-contacts-only
 
 
 ---------------------------------------------------------------
@@ -60,13 +65,13 @@ installed for using it)
 
 ---------------------------------------------------------------
 
-b) Create the inner approximation of 1vfb using different criteria for
+b) Create the inner approximation of 4OJC using different criteria for
 stopping the algorithm, and visualize the output files using VMD:
 
-> sbl-ballcovor-pdb-U.exe -v -c -d results -f data/1vfb.pdb --no-water --n-inner-balls 20
-> sbl-ballcovor-pdb-U.exe -v -c -d results -f data/1vfb.pdb --no-water --n-inner-balls 20 --cc-inner-balls
-> sbl-ballcovor-pdb-U.exe -v -c -d results -f data/1vfb.pdb --no-water --r-inner-balls 0.05
-> sbl-ballcovor-pdb-U.exe -v -c -d results -f data/1vfb.pdb --no-water --v-inner-balls 0.75
+> sbl-ballcovor-pdb-U.exe -v -c -d results -f data/4OJC-assembly.pdb --no-water --n-inner-balls 20
+> sbl-ballcovor-pdb-U.exe -v -c -d results -f data/4OJC-assembly.pdb --no-water --n-inner-balls 20 --cc-inner-balls
+> sbl-ballcovor-pdb-U.exe -v -c -d results -f data/4OJC-assembly.pdb --no-water --r-inner-balls 0.05
+> sbl-ballcovor-pdb-U.exe -v -c -d results -f data/4OJC-assembly.pdb --no-water --v-inner-balls 0.75
 
 ---------------------------------------------------------------
 
@@ -74,13 +79,13 @@ c) Create the outer and interpolated approximations by adjusting the
 epsilon values for the sampling and the interpolation, and visualize
 the output files using VMD:
 
-> sbl-ballcovor-pdb-U.exe -v -c -d results -f data/1vfb.pdb --no-water --n-inner-balls 20 --cc-inner-balls --outer --interpolated --epsilon-sampling 0.5 --epsilon-interpolation 0.0000001
+> sbl-ballcovor-pdb-U.exe -v -c -d results -f data/4OJC-assembly.pdb --no-water --n-inner-balls 20 --cc-inner-balls --outer --interpolated --epsilon-sampling 0.5 --epsilon-interpolation 0.0000001
 
 ---------------------------------------------------------------
 
 d) Constrain the approximations on some residues:
 
-> sbl-ballcovor-pdb-C.exe -v -c -d results -f data/1vfb.pdb --no-water --n-inner-balls 20 --cc-inner-balls -C LYS --constraint-n-inner-balls 3
+> sbl-ballcovor-pdb-C.exe -v -c -d results -f data/4OJC-assembly.pdb --no-water --n-inner-balls 20 --cc-inner-balls -C LYS --constraint-n-inner-balls 3
 
 ---------------------------------------------------------------
 
