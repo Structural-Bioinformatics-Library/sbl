@@ -154,6 +154,11 @@ struct Watershed_input : public SBL::Modules::Module_input
   {}
   inline void initialize()
   {
+    if(sample_to_quench_loader_ptr->get_number_of_data() == 0)
+      {
+	init = true;
+	return;
+      }
     if(!sample_to_quench_loader_ptr->get_data().empty() &&
        (file_loader_ptr->get_number_of_data() != 2 || energy_loader_ptr->get_number_of_data() != 2))
       {
@@ -165,11 +170,6 @@ struct Watershed_input : public SBL::Modules::Module_input
       {
 	std::cerr << "Error: you must provide the correspondency between samples andquenched samples." << std::endl;
 	exit(EXIT_FAILURE);
-      }
-    if(sample_to_quench_loader_ptr->get_data().empty())
-      {
-	init = true;
-	return;
       }
 
     std::map<unsigned , unsigned> sample_to_quench(sample_to_quench_loader_ptr->get_data().begin(),
