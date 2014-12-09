@@ -39,7 +39,7 @@ b) Report the different inter-chain interactions of 4OJC, possibly
 with the BSA reported, and look at the Interfaces Graph using GraphViz
 with different algorithms :
 
-> sbl-bif-chains-atomic.exe -v -c -f data/4OJC-trimer.pdb --bsa
+> sbl-bif-chains-atomic.exe -v -c -d results -f data/4OJC-trimer.pdb --bsa
 > dot -Tjpg results/sbl-bif-chains-atomic__interfaces_graph.dot -o interfaces_graph_dot.jpg
 > circo -Tjpg results/sbl-bif-chains-atomic__interfaces_graph.dot -o interfaces_graph_circo.jpg
 
@@ -49,6 +49,13 @@ Command line options:
 
 --bsa: runs the computation of the Buried Surface Area for each
   partner of the input molecular structure.
+
+Output files:
+
+-- one xml file storing the output Interfaces Graph
+
+-- one .dot file representing the output Interfaces Graph (to be
+   processed with GraphViz)
 
 ---------------------------------------------------------------
 
@@ -84,7 +91,6 @@ Command line options:
 
 --interchains-contacts-only : skips all the interfaces whose labels correspond to different domains of the same chain.
 
-
 ---------------------------------------------------------------
 2) Coarse graining a protein complex.
 ---------------------------------------------------------------
@@ -118,6 +124,11 @@ Command line options:
 
 --cc-inner-balls : enforces the number of connected components of the inner approximation to be equal to the number of connected components of the input domain, if possible, and only by adding supplemental balls.
 
+Output files:
+
+-- one text file listing the selected balls of the inner approximation
+
+-- one VMD file for visualizing the inner approximation using VMD.
 
 ---------------------------------------------------------------
 
@@ -136,6 +147,12 @@ Command line options:
 --epsilon-sampling <float>: epsilon value used for the sampling, ensuring that the geodesic distance between two points on the sampling is at most epsilon.
 
 --epsilon-interpolation <float>: epsilon value used for the interpolation, ensuring that the volume of the interpolated approximation has at most an error of epsilon w.r.t the volume of the input domain.
+
+Output files:
+
+-- two more text files listing the selected balls of the outer and interpolated approximations
+
+-- one VMD file for visualizing all the approximations using VMD.
 
 ---------------------------------------------------------------
 
@@ -183,6 +200,18 @@ Command line options:
 
 --num-neighbors <number> : minimal number of neighbors in the NNG
 
+Output files:
+
+-- a xml archive storing the output NNG.
+
+-- the persistence diagram as a plain text file, in plot format as input of gnuplot, and a pdf resulting from the execution of gnuplot.
+
+-- a representation of the Morse coalescence forest in .eps file
+
+-- a xml archive storing the Morse Smale Witten complex 
+
+-- a xml archive storing the partition in stable manifolds.
+
 ---------------------------------------------------------------
 
 c) Use the persistence diagram for estimating a persistence threshold for eliminating not-significant minima:
@@ -202,6 +231,10 @@ d) Use the sublevelset threshold for grouping the basins that merge until a heig
 > sbl-Morse-theory-based-analyzer-euclid.exe -v -c -d results -o "himmelblau_2" --nng-file results/himmelblau_2__nng.xml --persistence 6 --sublevelset 120
 
 --sublevelset <float> : groups the vertices of the NNG related to the input sublevelset threshold.
+
+Output files:
+
+-- in addition, a xml archive storing the grouping of vertices by sublevelsets.
 
 ---------------------------------------------------------------
 
@@ -226,6 +259,8 @@ b) Run the construction of the transition graph of the energy
 landscape of the Himmelblau function from the NNG built before:
 
 > sbl-transition-graph-builder-from-sampled-energy-landscape-euclid.exe -v -d results -o "himmelblau_1" --nng-file results/himmelblau_1__nng.xml
+
+Output files:
 
 ---------------------------------------------------------------
 
