@@ -148,7 +148,7 @@ a) Run the command for printing the help of the application:
 b) Run the construction of the transition graph of the energy
 landscape of the Himmelblau function from the NNG built before:
 
-> sbl-transition-graph-builder-from-sampled-energy-landscape-euclid.exe -v -d results -o "himmelblau_1" --nng-file data/himmelblau_1__nng.xml
+> sbl-transition-graph-builder-from-sampled-energy-landscape-euclid.exe -v -d results -o "himmelblau_1" --nng-file results/himmelblau_1__nng.xml
 
 ---------------------------------------------------------------
 

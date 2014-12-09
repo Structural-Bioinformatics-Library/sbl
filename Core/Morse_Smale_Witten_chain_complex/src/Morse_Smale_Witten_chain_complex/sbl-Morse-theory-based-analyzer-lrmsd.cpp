@@ -17,9 +17,8 @@ namespace boost
     {
       std::list<K::FT> coords(p.cartesian_begin(), p.cartesian_end());
       unsigned dim = p.dimension();
-      ar & boost::serialization::make_nvp("dimension", dim);
       ar & boost::serialization::make_nvp("coordinates", coords);
-      p = typename K::Point_d(dim, coords.begin(), coords.end());
+      p = typename K::Point_d(coords.size(), coords.begin(), coords.end());
     }
   }
 }
