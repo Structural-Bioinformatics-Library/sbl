@@ -38,7 +38,7 @@ namespace boost{
     void serialize(Archive& ar, EMD_traits::Point_dD& p, boost::serialization::version_type flags){
 
       std::list<double> coords(p.cartesian_begin(), p.cartesian_end());
-      ar & boost::serialization::make_nvp("coords", coords);
+      ar & boost::serialization::make_nvp("coordinates", coords);
       p = EMD_traits::Point_dD(coords.size(), coords.begin(), coords.end());
     }
   }
