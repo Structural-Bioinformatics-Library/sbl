@@ -23,9 +23,9 @@ struct Traits
   typedef double                                       NT;
   typedef CGAL::Cartesian_d<NT>                        Kernel_d;
   typedef SBL::Models::T_Sample_as_point_d<NT>         Sample;
-  typedef SBL::Models::T_Elevated_sample<Sample>       EL_sample;
-  typedef Sample*                                      Sample_rep;
-  typedef EL_sample*                                   EL_sample_rep;
+  typedef std::pair<Sample, NT>                        EL_sample;
+  typedef Sample                                       Sample_rep;
+  typedef EL_sample                                    EL_sample_rep;
 
   typedef SBL::CSB::T_Transition_graph_traits_compressed<EL_sample_rep, double, boost::listS> Transition_graph_traits;
   typedef Transition_graph_traits::Graph                                                                 Transition_graph;
@@ -42,10 +42,10 @@ struct Traits
   {
     typedef NT                                                         FT;
     typedef EL_sample_rep                                              Point;
-    typedef SBL::CSB::T_Least_RMSD_cartesian_with_chirality<EL_sample> lRMSD;
+    typedef SBL::CSB::T_Least_RMSD_cartesian_with_chirality<Sample>    lRMSD;
     inline FT operator()(const Point& p, const Point& q)const
     {    
-      return lRMSD()(SBL::Models::get_sample(p), SBL::Models::get_sample(q));
+      return lRMSD()(p.first, q.first);
     }
   };
 
@@ -64,7 +64,7 @@ struct Traits
       typedef double FT;
       inline const FT& operator()(const EL_sample_rep& sample)const
       {
-	return SBL::Models::get_sample(sample).get_height();
+	return sample.second;
       }
     };//end struct Get_energy
 
@@ -73,10 +73,16 @@ struct Traits
 
 };//end Traits
 
+std::ostream& operator<<(std::ostream& out, const Traits::EL_sample_rep& p)
+{
+  out << p.first << " " << p.second;
+  return out;
+}
+
 // Loadind the data used by the module
 //i===============================================================================
 
-typedef SBL::Models::T_Conformations_file_loader<Traits::EL_sample> File_loader;
+typedef SBL::Models::T_Conformations_file_loader<Traits::Sample> File_loader;
 typedef SBL::Models::T_Numbers_file_loader<Traits::NT>              Energy_loader;
 
 void operator>>(std::istream& in, std::pair<unsigned, unsigned>& p)
@@ -92,6 +98,7 @@ class NNG_builder_input : public SBL::Modules::Module_input
 {
   File_loader* file_loader_ptr;
   Energy_loader* energy_loader_ptr;
+  std::vector<Traits::EL_sample> samples;
   bool init;
   struct Iterator_to_pointer
   {typedef Traits::EL_sample_rep result_type;
@@ -108,27 +115,25 @@ public:
   void initialize()
   {
     for(unsigned i = 0; i < file_loader_ptr->get_data().size(); i++)
-      SBL::Models::get_sample(file_loader_ptr->get_data()[i]).set_height(energy_loader_ptr->get_data()[i]);
+      {
+	samples.push_back(Traits::EL_sample(file_loader_ptr->get_data()[i],
+					    energy_loader_ptr->get_data()[i]));
+      }
       
     init = true;
   }
 
-  boost::transform_iterator<Iterator_to_pointer, boost::counting_iterator<std::vector<Traits::EL_sample>::iterator> > 
+  std::vector<Traits::EL_sample>::iterator
   points_begin()
   {
-    if(!init)
-      this->initialize();
-    return boost::make_transform_iterator(boost::make_counting_iterator(file_loader_ptr->get_data().begin()), 
-					  Iterator_to_pointer());}
-  
-  boost::transform_iterator<Iterator_to_pointer, boost::counting_iterator<std::vector<Traits::EL_sample>::iterator> > 
+    return samples.begin();
+  }
+
+  std::vector<Traits::EL_sample>::iterator
   points_end()
   {
-    if(!init)
-      this->initialize();
-    return boost::make_transform_iterator(boost::make_counting_iterator(file_loader_ptr->get_data().end()), 
-					 Iterator_to_pointer());}
-    
+    return samples.end();
+  }
 };
 
 struct Watershed_input : public SBL::Modules::Module_input
@@ -172,11 +177,8 @@ struct Watershed_input : public SBL::Modules::Module_input
 	else
 	  {
 	    Traits::EL_sample_rep s;
-	    SBL::Models::default_sample(s);
-	    SBL::Models::make_sample(file_loader_ptr->get_data(1)[sample_to_quench[*it]].dimension(),
-				     file_loader_ptr->get_data(1)[sample_to_quench[*it]].cartesian_begin(),
-				     file_loader_ptr->get_data(1)[sample_to_quench[*it]].cartesian_end(), s);
-	    SBL::Models::get_sample(s).set_height(energy_loader_ptr->get_data(1)[sample_to_quench[*it]]);
+	    s.first  = file_loader_ptr->get_data(1)[sample_to_quench[*it]];
+	    s.second = energy_loader_ptr->get_data(1)[sample_to_quench[*it]];
 	    v = boost::add_vertex(s, nng_ptr->get_nearest_neighbors_graph());
 	  }
 	boost::add_edge(*it, v,
