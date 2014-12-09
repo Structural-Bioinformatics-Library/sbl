@@ -126,12 +126,16 @@ public:
   std::vector<Traits::EL_sample>::iterator
   points_begin()
   {
+    if(!init)
+      initialize();
     return samples.begin();
   }
 
   std::vector<Traits::EL_sample>::iterator
   points_end()
   {
+    if(!init)
+      initialize();
     return samples.end();
   }
 };
