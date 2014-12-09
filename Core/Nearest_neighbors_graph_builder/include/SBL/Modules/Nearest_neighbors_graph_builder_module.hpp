@@ -182,6 +182,8 @@ namespace SBL
 
       inline T_Nearest_neighbors_graph_builder_module(const Self& other);
 
+      inline ~T_Nearest_neighbors_graph_builder_module(void);
+
       //! @}
       //! \name Requirements
       //! @{
@@ -269,8 +271,9 @@ namespace SBL
 	assert(this->m_graph != NULL);
       }
       
-      FT operator()(Point u, Point v)
+      FT operator()(const Point& u, const Point& v)
       {
+	assert(this->m_graph != NULL);
 	return Nearest_neighbors_distance::operator()((*this->m_graph)[u], (*this->m_graph)[v]);
       }
 
@@ -313,6 +316,14 @@ namespace SBL
 	m_is_full_nn_query(false),
 	m_points(NULL)
     {
+    }
+
+    template <class ModuleTraits>
+    T_Nearest_neighbors_graph_builder_module<ModuleTraits>::
+    ~T_Nearest_neighbors_graph_builder_module()
+    {
+      this->m_points = NULL;
+      this->m_graph.clear();
     }
 
     template <class ModuleTraits>
@@ -504,6 +515,8 @@ namespace SBL
     void T_Nearest_neighbors_graph_builder_module<ModuleTraits>::
     report(const std::string& prefix)
     {
+      if(this->m_is_connected == 0 && this->m_graph_file_name.compare("") != 0)
+	return;
       if(this->m_number_of_neighbors <= 0 && this->m_range_of_neighbors <= 0  && this->m_graph_file_name.compare("") == 0)
 	return;
       std::string file_name = prefix + "_nng.xml";

@@ -174,7 +174,9 @@ namespace SBL
 	  for(typename Graph_traits::adjacency_iterator jt = boost::adjacent_vertices(u, G).first; 
 	      jt != boost::adjacent_vertices(u, G).second; jt++)
 	    if(!(height < complex.get_height(*jt)) && uf.find_vertex(*jt) != NULL)
-	      lower_star.insert(std::make_pair(complex.get_height(minima[*jt]), minima[*jt]));
+	      {
+		lower_star.insert(std::make_pair(complex.get_height(minima[*jt]), minima[*jt]));
+	      }
 
 	  //If the lower star is empty, it is a minimum
 	  if(lower_star.empty())
@@ -192,6 +194,8 @@ namespace SBL
 	      //If there is only one c.c., it is a point that flows to a minimum
 	      if(ccs.size() == 1)
 		{
+		  assert(minima.find(u) != minima.end());
+		  assert(vertices_map.find(minima[u]) != vertices_map.end());
 		  complex.add_point_to_stable_manifold(u, vertices_map[minima[u]]);
 		  uf.union_sets(*ccs.begin(), uf_u);		  
 		}
@@ -256,7 +260,10 @@ namespace SBL
 	if(PG[it->second] == it->second)
 	  minima.insert(std::make_pair(it->second, it->second));
 	else
-	  minima.insert(std::make_pair(it->second, minima[PG[it->second]]));
+	  {
+	    assert(minima.find(PG[it->second]) != minima.end());
+	    minima.insert(std::make_pair(it->second, minima[PG[it->second]]));
+	  }
     }
 
   }//end namespace GT

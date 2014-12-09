@@ -52,17 +52,19 @@ struct T_Morse_Smale_Witten_chain_complex_traits
   typedef boost::adjacency_list<boost::vecS, boost::vecS, boost::undirectedS, 
 				Elevated_point, Edge_property>                Nearest_neighbors_graph;
 
-  struct Nearest_neighbors_distance : public DistanceBase
+  class Nearest_neighbors_distance : public DistanceBase
   {
+  public:
     typedef Elevated_point Point;
     inline typename DistanceBase::FT operator()(const Point& p, const Point& q)const{return DistanceBase::operator()(p.first, q.first);}
-  };//end struct Distance
+  };//end class Distance
 
   template <class DistanceType>
-  struct Nearest_neighbors_query : public SBL::CADS::T_ANN_meta<SBL::CADS::T_ANN_metric_space_proximity_tree<DistanceType> >
+  class Nearest_neighbors_query : public SBL::CADS::T_ANN_meta<SBL::CADS::T_ANN_metric_space_proximity_tree<DistanceType> >
   {
+  public:
     inline Nearest_neighbors_query(DistanceType& dist) : SBL::CADS::T_ANN_meta<SBL::CADS::T_ANN_metric_space_proximity_tree<DistanceType> >(dist){}
-  };//end struct Nearest_neighbors_query 
+  };//end class Nearest_neighbors_query 
 
   class Height_function
   {
@@ -71,8 +73,13 @@ struct T_Morse_Smale_Witten_chain_complex_traits
     typedef typename boost::graph_traits<Nearest_neighbors_graph>::vertex_descriptor Point;
 
     const Nearest_neighbors_graph* graph;
-    const FT& operator()(const Point& u)const
+    inline Height_function(void)
+      : graph(NULL)
     {
+    }
+    inline const FT& operator()(const Point& u)const
+    {
+      assert(graph != NULL);
       return (*graph)[u].second;
     }
   };

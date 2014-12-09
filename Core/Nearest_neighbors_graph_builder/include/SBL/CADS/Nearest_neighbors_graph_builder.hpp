@@ -189,7 +189,7 @@ namespace SBL
     build_edges(Vertex u, InputIterator begin, InputIterator end, NearestNeighborsQuery& query, Graph& G)const
     {
       for(InputIterator it = begin; it != end; it++)
-	if(!boost::edge(u, *it, G).second && !boost::edge(*it, u, G).second)
+	if(u != *it && !boost::edge(u, *it, G).second && !boost::edge(*it, u, G).second)
 	  boost::add_edge(u, *it, G);
     }
 
@@ -231,7 +231,7 @@ namespace SBL
     build_edges(Vertex u, InputIterator begin, InputIterator end, NearestNeighborsQuery& query, Graph& G)const
     {
       for(InputIterator it = begin; it != end; it++)
-	if(!boost::edge(u, *it, G).second && !boost::edge(*it, u, G).second)
+	if(u != *it && !boost::edge(u, *it, G).second && !boost::edge(*it, u, G).second)
 	  {
 	    typename boost::graph_traits<Graph>::edge_descriptor e = boost::add_edge(u, *it, G).first;
 	    boost::put(boost::edge_weight, G, e, query.get_distance(u, *it));

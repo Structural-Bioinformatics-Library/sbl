@@ -215,7 +215,7 @@ namespace SBL
 			    typename MSW_chain_complex::Critical_vertex> > m_persistence_diagram;
 
       //! Output coalescence forest.
-      Coalescence_forest                              m_coalescence_forest;
+      Coalescence_forest*                             m_coalescence_forest;
 
       //! Parameter for setting the persistence threshold.
       double                                          m_persistence_threshold;
@@ -357,6 +357,7 @@ namespace SBL
 	m_MSW_filename(""),
 	m_MSW(NULL),
 	m_MSW_reversed(NULL),
+	m_coalescence_forest(NULL),
 	m_persistence_threshold(-1),
 	m_sublevelset_threshold(0),
 	m_no_popup(false),
@@ -381,6 +382,7 @@ namespace SBL
 	m_MSW_filename(""),
 	m_MSW(NULL),
 	m_MSW_reversed(NULL),
+	m_coalescence_forest(NULL),
 	m_persistence_threshold(other.m_persistence_threshold),
 	m_sublevelset_threshold(other.m_sublevelset_threshold),
 	m_no_popup(other.m_no_popup),
@@ -393,6 +395,17 @@ namespace SBL
     T_Morse_Smale_Witten_chain_complex_module<ModuleTraits, MaximumTag>::
     ~T_Morse_Smale_Witten_chain_complex_module(void)
     {
+      // if(this->m_coalescence_forest != NULL)
+      // 	delete this->m_coalescence_forest;
+      this->m_coalescence_forest = NULL;
+      this->m_graph = NULL;
+      this->m_get_height = NULL;
+      if(this->m_MSW != NULL)
+	delete this->m_MSW;
+      this->m_MSW = NULL;
+      if(this->m_MSW_reversed != NULL)
+	delete this->m_MSW_reversed;
+      this->m_MSW_reversed = NULL;
     }
 
     template <class ModuleTraits, bool MaximumTag>
@@ -448,7 +461,8 @@ namespace SBL
     T_Morse_Smale_Witten_chain_complex_module<ModuleTraits, MaximumTag>::
     get_coalescence_forest(void)
     {
-      return this->m_coalescence_forest;
+      assert(this->m_coalescence_forest != NULL);
+      return *this->m_coalescence_forest;
     }
 
     template <class ModuleTraits, bool MaximumTag>
@@ -456,7 +470,8 @@ namespace SBL
     T_Morse_Smale_Witten_chain_complex_module<ModuleTraits, MaximumTag>::
     get_coalescence_forest(void)const
     {
-      return this->m_coalescence_forest;
+      assert(this->m_coalescence_forest != NULL);
+      return *this->m_coalescence_forest;
     }
 
     template <class ModuleTraits, bool MaximumTag>
@@ -484,10 +499,13 @@ namespace SBL
 	    this->m_MSW_reversed->cancel_pairs(this->m_persistence_threshold);
 	  if(this->m_sublevelset_threshold != 0)
 	    this->m_MSW_reversed->get_sublevelsets(this->m_sublevelset_threshold, std::back_inserter(this->m_sublevelset_partition));
+	  if(this->m_coalescence_forest != NULL)
+	    delete this->m_coalescence_forest;
+	  this->m_coalescence_forest = new Coalescence_forest();
 	  if(this->m_sublevelset_threshold != 0)
-	    this->m_MSW_reversed->build_coalescence_forest(this->m_coalescence_forest, this->m_sublevelset_threshold);
+	    this->m_MSW_reversed->build_coalescence_forest(this->get_coalescence_forest(), this->m_sublevelset_threshold);
 	  else
-	    this->m_MSW_reversed->build_coalescence_forest(this->m_coalescence_forest);
+	    this->m_MSW_reversed->build_coalescence_forest(this->get_coalescence_forest());
 	  if(this->m_show_trees > 0)
 	    this->cut_coalescence_forest(*this->m_MSW_reversed);
 	  this->build_stable_manifold_partition(*this->m_MSW_reversed);
@@ -510,10 +528,13 @@ namespace SBL
 	    this->m_MSW->cancel_pairs(this->m_persistence_threshold);
 	  if(this->m_sublevelset_threshold != 0)
 	    this->m_MSW->get_sublevelsets(this->m_sublevelset_threshold, std::back_inserter(this->m_sublevelset_partition));
+	  if(this->m_coalescence_forest != NULL)
+	    delete this->m_coalescence_forest;
+	  this->m_coalescence_forest = new Coalescence_forest();
 	  if(this->m_sublevelset_threshold != 0)
-	    this->m_MSW->build_coalescence_forest(this->m_coalescence_forest, this->m_sublevelset_threshold);
+	    this->m_MSW->build_coalescence_forest(this->get_coalescence_forest(), this->m_sublevelset_threshold);
 	  else
-	    this->m_MSW->build_coalescence_forest(this->m_coalescence_forest);
+	    this->m_MSW->build_coalescence_forest(this->get_coalescence_forest());
 	  if(this->m_show_trees > 0)
 	    this->cut_coalescence_forest(*this->m_MSW);
 	  this->build_stable_manifold_partition(*this->m_MSW);
@@ -717,21 +738,21 @@ namespace SBL
     {
 
       for(typename boost::graph_traits<Coalescence_forest>::vertex_iterator
-	    it = boost::vertices(this->m_coalescence_forest).first; it != boost::vertices(this->m_coalescence_forest).second; it++)
-	if(boost::out_degree(*it, this->m_coalescence_forest) == 0)
+	    it = boost::vertices(this->get_coalescence_forest()).first; it != boost::vertices(this->get_coalescence_forest()).second; it++)
+	if(boost::out_degree(*it, this->get_coalescence_forest()) == 0)
 	  {
 	    this->m_stable_manifold_partition.push_back(std::list<Graph_vertex>());
-	    this->m_stable_manifold_partition.back().push_back(MSW.get_critical_point(this->m_coalescence_forest[*it]));
-	    std::copy(MSW.get_stable_manifold(this->m_coalescence_forest[*it]).begin(), MSW.get_stable_manifold(this->m_coalescence_forest[*it]).end(), 
+	    this->m_stable_manifold_partition.back().push_back(MSW.get_critical_point(this->get_coalescence_forest()[*it]));
+	    std::copy(MSW.get_stable_manifold(this->get_coalescence_forest()[*it]).begin(), MSW.get_stable_manifold(this->get_coalescence_forest()[*it]).end(), 
 		      std::back_inserter(this->m_stable_manifold_partition.back()));
 
 	    for(typename MSWChainComplex::Cofaces_iterator
-		  jt = MSW.cofaces_begin(this->m_coalescence_forest[*it]); jt != MSW.cofaces_end(this->m_coalescence_forest[*it]); jt++)
+		  jt = MSW.cofaces_begin(this->get_coalescence_forest()[*it]); jt != MSW.cofaces_end(this->get_coalescence_forest()[*it]); jt++)
 	      {
 		bool is_lowest_minimum = true;
 		for(typename MSWChainComplex::Faces_iterator
 		      kt = MSW.faces_begin(*jt); kt != MSW.faces_end(*jt) && is_lowest_minimum; kt++)
-		  if(MSW.get_lower_bound_of_stable_manifold(*kt) < MSW.get_lower_bound_of_stable_manifold(this->m_coalescence_forest[*it]))
+		  if(MSW.get_lower_bound_of_stable_manifold(*kt) < MSW.get_lower_bound_of_stable_manifold(this->get_coalescence_forest()[*it]))
 		    is_lowest_minimum = false;
 		if(is_lowest_minimum)
 		  this->m_stable_manifold_partition.back().push_back(MSW.get_critical_point(*jt));
@@ -761,19 +782,19 @@ namespace SBL
       //computes the number of points per tree of the forest.
       std::map<typename boost::graph_traits<Coalescence_forest>::vertex_descriptor, unsigned> roots_to_size;
       for(typename boost::graph_traits<Coalescence_forest>::vertex_iterator
-	    it = boost::vertices(this->m_coalescence_forest).first; it != boost::vertices(this->m_coalescence_forest).second; it++)
+	    it = boost::vertices(this->get_coalescence_forest()).first; it != boost::vertices(this->get_coalescence_forest()).second; it++)
 	{
 	  typename boost::graph_traits<Coalescence_forest>::vertex_descriptor root = *it;
-	  while(boost::in_degree(root, this->m_coalescence_forest) > 0)
-	    root = boost::source(*boost::in_edges(root, this->m_coalescence_forest).first, this->m_coalescence_forest);
+	  while(boost::in_degree(root, this->get_coalescence_forest()) > 0)
+	    root = boost::source(*boost::in_edges(root, this->get_coalescence_forest()).first, this->get_coalescence_forest());
 	  if(roots_to_size.find(root) == roots_to_size.end())
 	    {
-	      roots_to_size.insert(std::make_pair(root, MSW.get_stable_manifold(this->m_coalescence_forest[root]).size() + 1));
+	      roots_to_size.insert(std::make_pair(root, MSW.get_stable_manifold(this->get_coalescence_forest()[root]).size() + 1));
 	      if(root != *it)
-		roots_to_size.insert(std::make_pair(root, MSW.get_stable_manifold(this->m_coalescence_forest[*it]).size() + 1));
+		roots_to_size.insert(std::make_pair(root, MSW.get_stable_manifold(this->get_coalescence_forest()[*it]).size() + 1));
 	    }
 	  else
-	    roots_to_size[root] += MSW.get_stable_manifold(this->m_coalescence_forest[*it]).size() + 1;
+	    roots_to_size[root] += MSW.get_stable_manifold(this->get_coalescence_forest()[*it]).size() + 1;
 	}
 
       //sorts the trees by increasing number of points.
@@ -791,7 +812,7 @@ namespace SBL
 	    it = sorted_roots.rbegin(); it != sorted_roots.rend() && n < this->m_show_trees; it++, n++)
 	{
 	  typename boost::graph_traits<Coalescence_forest>::vertex_descriptor 
-	    u = boost::add_vertex(this->m_coalescence_forest[(*it).second], temp_forest);
+	    u = boost::add_vertex(this->get_coalescence_forest()[(*it).second], temp_forest);
 	  std::map<typename boost::graph_traits<Coalescence_forest>::vertex_descriptor, 
 		   typename boost::graph_traits<Coalescence_forest>::vertex_descriptor> vertices_map;
 	  vertices_map.insert(std::make_pair((*it).second, u));
@@ -804,11 +825,11 @@ namespace SBL
 	      typename boost::graph_traits<Coalescence_forest>::vertex_descriptor v = tree.top();
 	      tree.pop();
 	      for(typename boost::graph_traits<Coalescence_forest>::adjacency_iterator
-		    jt = boost::adjacent_vertices(v, this->m_coalescence_forest).first; 
-		  jt != boost::adjacent_vertices(v, this->m_coalescence_forest).second; jt++)
+		    jt = boost::adjacent_vertices(v, this->get_coalescence_forest()).first; 
+		  jt != boost::adjacent_vertices(v, this->get_coalescence_forest()).second; jt++)
 		{
 		  typename boost::graph_traits<Coalescence_forest>::vertex_descriptor 
-		    w = boost::add_vertex(this->m_coalescence_forest[*jt], temp_forest);
+		    w = boost::add_vertex(this->get_coalescence_forest()[*jt], temp_forest);
 		  boost::add_edge(vertices_map[v], w, temp_forest);
 		  vertices_map.insert(std::make_pair(*jt, w));
 		  tree.push(*jt);		  
@@ -817,16 +838,16 @@ namespace SBL
 	}
 
       //clear the coalescence forest and rebuilds it.
-      this->m_coalescence_forest.clear();
+      this->get_coalescence_forest().clear();
       std::map<typename boost::graph_traits<Coalescence_forest>::vertex_descriptor, 
 	       typename boost::graph_traits<Coalescence_forest>::vertex_descriptor> vertices_map;
       for(typename boost::graph_traits<Coalescence_forest>::vertex_iterator
 	    it = boost::vertices(temp_forest).first; it != boost::vertices(temp_forest).second; it++)
-	vertices_map.insert(std::make_pair(*it, boost::add_vertex(temp_forest[*it], this->m_coalescence_forest)));
+	vertices_map.insert(std::make_pair(*it, boost::add_vertex(temp_forest[*it], this->get_coalescence_forest())));
       for(typename boost::graph_traits<Coalescence_forest>::edge_iterator
 	    it = boost::edges(temp_forest).first; it != boost::edges(temp_forest).second; it++)
 	boost::add_edge(vertices_map[boost::source(*it, temp_forest)],
-			vertices_map[boost::target(*it, temp_forest)], this->m_coalescence_forest);
+			vertices_map[boost::target(*it, temp_forest)], this->get_coalescence_forest());
     }
 
     template <class ModuleTraits, bool MaximumTag>
@@ -907,21 +928,21 @@ namespace SBL
 	{ 
 	  Height_function_reversed_for_embedder get_height;
 	  get_height.MSW = this->m_MSW_reversed;
-	  Embedder_reversed embedder(this->m_coalescence_forest, &get_height);
+	  Embedder_reversed embedder(this->get_coalescence_forest(), &get_height);
 	  Drawer_reversed   drawer(embedder, out);
 	  for(typename boost::graph_traits<Coalescence_forest>::edge_iterator
-		it = boost::edges(this->m_coalescence_forest).first; it != boost::edges(this->m_coalescence_forest).second; it++)
-	    drawer(boost::source(*it, this->m_coalescence_forest), boost::target(*it, this->m_coalescence_forest), this->m_coalescence_forest);
+		it = boost::edges(this->get_coalescence_forest()).first; it != boost::edges(this->get_coalescence_forest()).second; it++)
+	    drawer(boost::source(*it, this->get_coalescence_forest()), boost::target(*it, this->get_coalescence_forest()), this->get_coalescence_forest());
 	}
       else
 	{
 	  Height_function_for_embedder get_height;
 	  get_height.MSW = this->m_MSW;
-	  Embedder embedder(this->m_coalescence_forest, &get_height);
+	  Embedder embedder(this->get_coalescence_forest(), &get_height);
 	  Drawer   drawer(embedder, out);
 	  for(typename boost::graph_traits<Coalescence_forest>::edge_iterator
-		it = boost::edges(this->m_coalescence_forest).first; it != boost::edges(this->m_coalescence_forest).second; it++)
-	    drawer(boost::source(*it, this->m_coalescence_forest), boost::target(*it, this->m_coalescence_forest), this->m_coalescence_forest);
+		it = boost::edges(this->get_coalescence_forest()).first; it != boost::edges(this->get_coalescence_forest()).second; it++)
+	    drawer(boost::source(*it, this->get_coalescence_forest()), boost::target(*it, this->get_coalescence_forest()), this->get_coalescence_forest());
 	}
 	      
       out.close();

@@ -28,7 +28,7 @@ b) Report the different inter-chain interactions of 4OJC, possibly
 with the BSA reported, and look at the Interfaces Graph using GraphViz
 with different algorithms :
 
-> sbl-bif-chains-atomic.exe -v -c -f data/4OJC-assembly.pdb --bsa
+> sbl-bif-chains-atomic.exe -v -c -f data/4OJC-trimer.pdb --bsa
 > dot -Tjpg results/sbl-bif-chains-atomic__interfaces_graph.dot -o interfaces_graph_dot.jpg
 > circo -Tjpg results/sbl-bif-chains-atomic__interfaces_graph.dot -o interfaces_graph_circo.jpg
 
@@ -37,20 +37,20 @@ with different algorithms :
 c) Use the PDB loader options for removing / adding water molecules,
 hydrogens, hetatoms.
 
-> sbl-bif-chains-atomic.exe -v -c -d results -f data/4OJC-assembly.pdb --no-water
+> sbl-bif-chains-atomic.exe -v -c -d results -f data/4OJC-trimer.pdb --no-water
 
 ---------------------------------------------------------------
 
 d) Use a threshold on the number of atoms at the interface for
 removing all not-significant interfaces from the output:
 
-> sbl-bif-chains-atomic.exe -v -c -d results -f data/4OJC-assembly.pdb --bif-threshold 20
+> sbl-bif-chains-atomic.exe -v -c -d results -f data/4OJC-trimer.pdb --bif-threshold 20
 
 ---------------------------------------------------------------
 
 e) Use sbl-bif-domains-atomic.exe for analyzing inter-domains contacts through different chains
 
-> sbl-bif-domains-atomic.exe -v -c -d results -f data/4OJC-assembly.pdb -loaded-labels data/4OJC-assembly-partners.txt --bif-threshold 20 --interchains-contacts-only
+> sbl-bif-domains-atomic.exe -v -c -d results -f data/4OJC-trimer.pdb -loaded-labels data/4OJC-trimer-chain-domains.txt --bif-threshold 20 --interchains-contacts-only
 
 
 ---------------------------------------------------------------
@@ -71,10 +71,10 @@ installed for using it)
 b) Create the inner approximation of 4OJC using different criteria for
 stopping the algorithm, and visualize the output files using VMD:
 
-> sbl-ballcovor-pdb-U.exe -v -c -d results -f data/4OJC-assembly.pdb --no-water --n-inner-balls 200
-> sbl-ballcovor-pdb-U.exe -v -c -d results -f data/4OJC-assembly.pdb --no-water --n-inner-balls 200 --cc-inner-balls
-> sbl-ballcovor-pdb-U.exe -v -c -d results -f data/4OJC-assembly.pdb --no-water --r-inner-balls 0.02
-> sbl-ballcovor-pdb-U.exe -v -c -d results -f data/4OJC-assembly.pdb --no-water --v-inner-balls 0.75
+> sbl-ballcovor-pdb-U.exe -v -c -d results -f data/4OJC-trimer.pdb --no-water --n-inner-balls 200
+> sbl-ballcovor-pdb-U.exe -v -c -d results -f data/4OJC-trimer.pdb --no-water --n-inner-balls 200 --cc-inner-balls
+> sbl-ballcovor-pdb-U.exe -v -c -d results -f data/4OJC-trimer.pdb --no-water --r-inner-balls 0.02
+> sbl-ballcovor-pdb-U.exe -v -c -d results -f data/4OJC-trimer.pdb --no-water --v-inner-balls 0.75
 
 ---------------------------------------------------------------
 
@@ -82,13 +82,13 @@ c) Create the outer and interpolated approximations by adjusting the
 epsilon values for the sampling and the interpolation, and visualize
 the output files using VMD:
 
-> sbl-ballcovor-pdb-U.exe -v -c -d results -f data/4OJC-assembly.pdb --no-water --r-inner-balls 0.02 --cc-inner-balls --outer --interpolated --epsilon-sampling 0.5 --epsilon-interpolation 0.0000001
+> sbl-ballcovor-pdb-U.exe -v -c -d results -f data/4OJC-trimer.pdb --no-water --r-inner-balls 0.02 --cc-inner-balls --outer --interpolated --epsilon-sampling 0.5 --epsilon-interpolation 0.0000001
 
 ---------------------------------------------------------------
 
 d) Constrain the approximations on some residues:
 
-> sbl-ballcovor-pdb-C.exe -v -c -d results -f data/4OJC-assembly.pdb --no-water --r-inner-balls 0.02 --cc-inner-balls -C LYS --constraint-n-inner-balls 3
+> sbl-ballcovor-pdb-C.exe -v -c -d results -f data/4OJC-trimer.pdb --no-water --r-inner-balls 0.02 --cc-inner-balls -C LYS --constraint-n-inner-balls 3
 
 ---------------------------------------------------------------
 
@@ -110,21 +110,21 @@ installed for using it)
 
 ---------------------------------------------------------------
 
-b) Run the analysis over a sampling of Gaussian function in 2D with a variable number of neighbors in the NNG:
+b) Run the analysis over a sampling of Himmelblau function in 2D with a variable number of neighbors in the NNG:
 
-> sbl-Morse-theory-based-analyzer-euclid.exe -v -c -d results --points data/gauss6a_1_points.txt --weights data/gauss6a_1_heights.txt --perturb --num-neighbors 15
+> sbl-Morse-theory-based-analyzer-euclid.exe -v -c -d results -o "himmelblau_2" --points data/himmelblau_2_points.txt --weights data/himmelblau_2_heights.txt --perturb --num-neighbors 8
 
 ---------------------------------------------------------------
 
 c) Use the persistence diagram for estimating a persistence threshold for eliminating not-significant minima:
 
-> sbl-Morse-theory-based-analyzer-euclid.exe -v -c -d results -o "gauss6a_1" --nng-file results/sbl-Morse-theory-based-analyzer-euclid__nng.xml --persistence 0.1
+> sbl-Morse-theory-based-analyzer-euclid.exe -v -c -d results -o "himmelblau_2" --nng-file results/himmelblau_2__nng.xml --persistence 6
 
 ---------------------------------------------------------------
 
 d) Use the sublevelset threshold for grouping the basins that merge until a height estimated from the output Morse theory based coalescence forest:
 
-> sbl-Morse-theory-based-analyzer-euclid.exe -v -c -d results -o "gauss6a_1" --nng-file results/sbl-Morse-theory-based-analyzer-euclid__nng.xml --sublevelset 1 
+> sbl-Morse-theory-based-analyzer-euclid.exe -v -c -d results -o "himmelblau_2" --nng-file results/himmelblau_2__nng.xml --persistence 6 --sublevelset 120
 
 ---------------------------------------------------------------
 
@@ -132,7 +132,7 @@ e) Apply the same operations over a sampling of an energy landscape from BLN69:
 
 > sbl-Morse-theory-based-analyzer-lrmsd.exe -v -c -d results -o "bln69_1" --points data/bln69_1_samples_points.txt --weights data/bln69_1_samples_heights.txt --perturb --num-neighbors 15
 > sbl-Morse-theory-based-analyzer-lrmsd.exe -v -c -d results -o "bln69_1" --nng-file results/bln69_1__nng.xml --persistence 0.1
-> sbl-Morse-theory-based-analyzer-lrmsd.exe -v -c -d results -o "bln69_1" --nng-file results/bln69_1__nng.xml --sublevelset 1
+> sbl-Morse-theory-based-analyzer-lrmsd.exe -v -c -d results -o "bln69_1" --nng-file results/bln69_1__nng.xml --persistence 0.1 --sublevelset 1
 
 ---------------------------------------------------------------
 4) Making the transition graph of an energy landscape
@@ -146,9 +146,9 @@ a) Run the command for printing the help of the application:
 ---------------------------------------------------------------
 
 b) Run the construction of the transition graph of the energy
-landscape of the Gaussian function from the NNG built before:
+landscape of the Himmelblau function from the NNG built before:
 
-> sbl-transition-graph-builder-from-sampled-energy-landscape-euclid.exe -v -d results -o "gauss6a_1" --nng data/gauss6a-nng.xml
+> sbl-transition-graph-builder-from-sampled-energy-landscape-euclid.exe -v -d results -o "himmelblau_1" --nng-file data/himmelblau_1__nng.xml
 
 ---------------------------------------------------------------
 
@@ -169,15 +169,15 @@ a) Run the command for printing the help of the application:
 
 ---------------------------------------------------------------
 
-b) Compare two transition graphs computed from energy landscapes of a Gaussian function:
+b) Compare two transition graphs computed from energy landscapes of a Himmelblau function:
 
-> sbl-emd-euclid.exe -v -d results --transition-graph results/gauss6a_1__transition_graph.xml --transition-graph results/gauss6a_2__transition_graph.xml
+> sbl-emd-euclid.exe -v -d results --transition-graph results/himmelblau_1__transition_graph.xml --transition-graph results/himmelblau_2__transition_graph.xml
 
 ---------------------------------------------------------------
 
 c) Use connectivity constraints and symmetry for comparing the different outputs:
 
-> sbl-emd-euclid.exe -v -d results --transition-graph results/gauss6a_1__transition_graph.xml --transition-graph results/gauss6a_2__transition_graph.xml --with-connectivity --symmetric
+> sbl-emd-euclid.exe -v -d results --transition-graph results/himmelblau_1__transition_graph.xml --transition-graph results/himmelblau_2__transition_graph.xml --with-connectivity --symmetric
 
 ---------------------------------------------------------------
 

@@ -100,7 +100,7 @@ public:
     Workflow_vertex nng = this->m_workflow.template register_module<NNG_module>("Nearest Neighbors Graph");
     this->m_workflow.make_module_flow(points_and_weights, nng, &set_points_for_graph, "points with weights");
 
-    Workflow_vertex MSW = this->m_workflow.template register_module<MSW_chain_complex_module>("Morse Smale Witten Chain Complex");
+    Workflow_vertex MSW = this->m_workflow.template register_module<MSW_chain_complex_module>("Morse Theory Based Analysis");
     this->m_workflow.make_module_flow(nng, MSW, &set_NNG, "elevated NNG");
 
     this->m_workflow.set_end_module(nng);
