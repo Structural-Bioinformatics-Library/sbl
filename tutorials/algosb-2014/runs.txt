@@ -73,7 +73,7 @@ Command line options:
 d) Use a threshold on the number of atoms at the interface for
 removing all not-significant interfaces from the output:
 
-> sbl-bif-chains-atomic.exe -v -c -d results -f data/4OJC-trimer.pdb --bif-threshold 20
+> sbl-bif-chains-atomic.exe -v -c -d results -f data/4OJC-trimer.pdb --bif-threshold 15
 
 Command line options:
 
@@ -83,7 +83,7 @@ Command line options:
 
 e) Use sbl-bif-domains-atomic.exe for analyzing inter-domains contacts through different chains
 
-> sbl-bif-domains-atomic.exe -v -c -d results -f data/4OJC-trimer.pdb --loaded-labels data/4OJC-trimer-chain-domains.txt --bif-threshold 20 --interchains-contacts-only
+> sbl-bif-domains-atomic.exe -v -c -d results -f data/4OJC-trimer.pdb --loaded-labels data/4OJC-trimer-chain-domains.txt --bif-threshold 15 --interchains-contacts-only
 
 Command line options:
 
@@ -94,6 +94,10 @@ Command line options:
 ---------------------------------------------------------------
 2) Coarse graining a protein complex.
 ---------------------------------------------------------------
+
+N.B: the computations here may vary from 30 seconds to several
+minutes, depending on the accuracy of the coarse grain model and the
+number of atoms in the input molecule.
 
 a) Run the two following commands for printing the help and
 visualizing the workflow of the application:
@@ -109,10 +113,9 @@ installed for using it)
 b) Create the inner approximation of 4OJC using different criteria for
 stopping the algorithm, and visualize the output files using VMD:
 
-> sbl-ballcovor-pdb-U.exe -v -c -d results -f data/4OJC-trimer.pdb --no-water --n-inner-balls 200
-> sbl-ballcovor-pdb-U.exe -v -c -d results -f data/4OJC-trimer.pdb --no-water --n-inner-balls 200 --cc-inner-balls
-> sbl-ballcovor-pdb-U.exe -v -c -d results -f data/4OJC-trimer.pdb --no-water --r-inner-balls 0.02
-> sbl-ballcovor-pdb-U.exe -v -c -d results -f data/4OJC-trimer.pdb --no-water --v-inner-balls 0.75
+> sbl-ballcovor-pdb-U.exe -v -c -d results -f data/3sgb.pdb --no-water --n-inner-balls 20 --cc-inner-balls
+> sbl-ballcovor-pdb-U.exe -v -c -d results -f data/3sgb.pdb --no-water --v-inner-balls 0.75 --cc-inner-balls
+> sbl-ballcovor-pdb-U.exe -v -c -d results -f data/3sgb.pdb --no-water --r-inner-balls 0.05 --cc-inner-balls
 
 Command line options:
 
@@ -136,7 +139,7 @@ c) Create the outer and interpolated approximations by adjusting the
 epsilon values for the sampling and the interpolation, and visualize
 the output files using VMD:
 
-> sbl-ballcovor-pdb-U.exe -v -c -d results -f data/4OJC-trimer.pdb --no-water --r-inner-balls 0.02 --cc-inner-balls --outer --interpolated --epsilon-sampling 0.5 --epsilon-interpolation 0.0000001
+> sbl-ballcovor-pdb-U.exe -v -c -d results -f data/3sgb.pdb --no-water --r-inner-balls 0.05 --cc-inner-balls --outer --interpolated --epsilon-sampling 0.5
 
 Command line options:
 
@@ -145,8 +148,6 @@ Command line options:
 --interpolated : runs the interpolated approximation (only if the outer was run).
 
 --epsilon-sampling <float>: epsilon value used for the sampling, ensuring that the geodesic distance between two points on the sampling is at most epsilon.
-
---epsilon-interpolation <float>: epsilon value used for the interpolation, ensuring that the volume of the interpolated approximation has at most an error of epsilon w.r.t the volume of the input domain.
 
 Output files:
 
@@ -238,6 +239,10 @@ Output files:
 
 ---------------------------------------------------------------
 
+N.B: the computations here may take several minutes for the
+computation of the NNG with the lRMSD. Once the NNG is computed, the
+calculations should take several seconds.
+
 e) Apply the same operations over a sampling of an energy landscape from BLN69:
 
 > sbl-Morse-theory-based-analyzer-lrmsd.exe -v -c -d results -o "bln69_1" --points data/bln69_1_samples_points.txt --weights data/bln69_1_samples_heights.txt --perturb --num-neighbors 15
@@ -265,6 +270,10 @@ Output files:
 -- a xml archive storing the transition graph of the input sampled energy landscape.
 
 ---------------------------------------------------------------
+
+N.B: the computations here may take several minutes for the
+computation of the NNG with the lRMSD. Once the NNG is computed, the
+calculations should take several seconds.
 
 c) Run the construction of the transition graph of the energy
 landscape of BLN69 with minima file with an appropriate number of neighbors for NNG:
