@@ -196,6 +196,17 @@ sbl-bif-domains-atomic.exe -v -c -d results -f data/4OJC-trimer.pdb
 --interchains-contacts-only
   \end{tutoC}
 
+\begin{figure}
+\centerline{ 
+\includegraphics[width=.8\linewidth]{figs/4OJC-trimer-interfaces-graph}}
+\caption{{\bf Interfaces graph of the trimer 4OJC where the chains are
+    divided on domains.} Each pair of domains of two different chains
+  having an interface is represented by an edge. The weights on the
+  edges are the number of atoms at the interface together with the
+  number of patches at the interface. The interfaces with 15 or less
+  atoms were removed.}
+\label{fig:40JC-trimer-interfaces-graph}
+\end{figure} 
 
 
 \newpage
@@ -267,6 +278,16 @@ sbl-ballcovor-pdb-C.exe -v -c -d results -f data/4OJC-trimer.pdb
 \end{tutoC}
 
 
+\begin{figure}
+\centerline{ 
+\includegraphics[width=1\linewidth]{figs/3sgb-coarse-grained}}
+\caption{{\bf Inner / Outer / Interpolated approximations of 3SGB
+    (1690 atoms).} Five percent of the number of atoms were used for
+  the inner approximation, leading to 86 balls representing 84\% of
+  the input volume.}
+\label{fig:3sgb-coarse-grained}
+\end{figure} 
+
 \newpage
 \section{Energy Landscapes and their Topography}
 %%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -311,6 +332,29 @@ sbl-Morse-theory-based-analyzer-euclid.exe -v -c -d results -o "himmelblau_2" --
 
 sbl-Morse-theory-based-analyzer-euclid.exe -v -c -d results -o "himmelblau_2" --nng-file results/himmelblau_2__nng.xml --persistence 6 --sublevelset 120
 \end{tutoC}
+
+
+\begin{figure}
+\centerline{ 
+\includegraphics[width=1\linewidth]{figs/himmelblau-example}}
+\caption{{\bf Height field analysis of the Himmelblau function
+    $f(x,y) = (x^2+y-11)^2 + (x+y^2-7)^2$.} The function has four local
+  minima, four index one saddles, and one local maximum.
+%%
+The left and right columns respectively represent the function as
+defined in the previous equation, and to a noisy version obtained by
+adding Gaussian noise (noisy Himmelblau).
+%%
+{\bf (Top row)} Plots of the function. The inset on the right side
+indicates the noise.
+%%
+{\bf (Bottom row)} Morse coalescence trees. While that of Himmelblau
+features three saddles corresponding to the merges between the four
+basin, that of noisy Himmelblau contains more events due its
+ruggedness.}
+\label{fig:himmelblau-example}
+\end{figure} 
+
 
 \subsection{A Simplified Protein Model: BLN69}
 %%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
