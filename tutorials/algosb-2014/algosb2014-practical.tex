@@ -135,7 +135,6 @@ generates the workflow of the application as a .dot file to be visualized with  
 as follow {\em dot -Tpdf input.dot -o output.pdf} or  {\em circo -Tpdf input.dot -o output.pdf}}
 
 
-
 \section{Mining Contacts within Macro-molecular Assemblies}
 %%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
 
@@ -148,7 +147,6 @@ as follow {\em dot -Tpdf input.dot -o output.pdf} or  {\em circo -Tpdf input.dot
 
 
 \begin{tutoC}{\help}
-
 sbl-bif-chains-atomic.exe -h
 sbl-bif-chains-atomic.exe --workflow
 \end{tutoC}
@@ -162,39 +160,43 @@ sbl-bif-chains-atomic.exe --workflow
     corresponding chains in the crystal.  Each edge of the graph
     generated contains two numbers: the number of patches at the
     interface, and the number of atoms involved at the interface.
-    This graph can be visualized with GraphViz commands such as dot
-    and circo.
+    This graph can be visualized with GraphViz commands such as circo.
 }
-
-sbl-bif-chains-atomic.exe -v -c -f data/4OJC-trimer.pdb --bsa
-dot -Tjpg results/sbl-bif-chains-atomic__interfaces_graph.dot -o interfaces_graph_dot.jpg
+sbl-bif-chains-atomic.exe -v -c -d results -f data/4OJC-trimer.pdb
 circo -Tjpg results/sbl-bif-chains-atomic__interfaces_graph.dot -o interfaces_graph_circo.jpg
 
-NB: for a bigger example (8 chains),you may try to run the executable
-on the data/4D10-COP9signalosome.pdb
+NB: for a bigger example (8 chains),you may try to run the executable on the
+data/4D10-COP9signalosome.pdb
 \end{tutoC}
 
 \begin{tutoC}{The PDB loader allows one to select/discard adding water
     molecules / hydrogens / hetatoms. For example, Investigate the changes on
-    contacts upon removing the crystal water molecules:}
+    contacts upon removing the crystal water molecules.}
 sbl-bif-chains-atomic.exe -v -c -d results -f data/4OJC-trimer.pdb --no-water
 \end{tutoC}
 
 \begin{tutoC}{Sometimes, tiny interfaces are observed. Filter them out
-    using a threshold on the number atoms, say 20:}
-sbl-bif-chains-atomic.exe -v -c -d results -f data/4OJC-trimer.pdb --bif-threshold 20
+    using a threshold on the number atoms, say 15.}
+sbl-bif-chains-atomic.exe -v -c -d results -f data/4OJC-trimer.pdb --bif-threshold 15
+\end{tutoC}
+
+\begin{tutoC}{
+It is also possible to print the Buried Surface Area (BSA) associated
+to each partner, that is the BSA of this partner with its
+complementary in the molecule.}
+sbl-bif-chains-atomic.exe -v -c -d results -f data/4OJC-trimer.pdb --bsa
 \end{tutoC}
 
 \begin{tutoC}{Finally, assume that the domains of the chain making up
-    pthe trimer have been specified, see file
+    the trimer have been specified, see file
     data/4OJC-trimer-chain-domains.txt. The contacts between these
     domains can be found, and one can further specify inter or intra
-    chain contacts.}
-
+    chain contacts.
+}
 sbl-bif-domains-atomic.exe -v -c -d results -f data/4OJC-trimer.pdb 
--loaded-labels data/4OJC-trimer-chain-domains.txt --bif-threshold 20 
---interchains-contacts-only
-  \end{tutoC}
+                           --loaded-labels data/4OJC-trimer-chain-domains.txt --bif-threshold 15 
+                           --interchains-contacts-only
+\end{tutoC}
 
 \begin{figure}
 \centerline{ 
@@ -233,48 +235,50 @@ generating the balls making up the approximation.
 
 
 \begin{tutoC}{\help}
-
 sbl-ballcovor-pdb-U.exe -h
 sbl-ballcovor-pdb-U.exe --workflow
 \end{tutoC}
 
-\begin{tutoC}{Create the inner approximation of 4OJC using different criteria for
-stopping the algorithm, and visualize the output files using VMD.
-
-The main parameters are:
-\begin{itemize}
-\item one
-\item two    
-\end{itemize}
-
-}
-
-sbl-ballcovor-pdb-U.exe -v -c -d results -f data/4OJC-trimer.pdb --no-water --n-inner-balls 200
-sbl-ballcovor-pdb-U.exe -v -c -d results -f data/4OJC-trimer.pdb --no-water --n-inner-balls 200 --cc-inner-balls
-sbl-ballcovor-pdb-U.exe -v -c -d results -f data/4OJC-trimer.pdb --no-water --r-inner-balls 0.02
-sbl-ballcovor-pdb-U.exe -v -c -d results -f data/4OJC-trimer.pdb --no-water --v-inner-balls 0.75
+\begin{tutoC}{
+Create the inner approximation of 3SGB with a given number of balls,
+and visualize the output files using VMD. You can enforce the
+connectivity of the inner approximation by automatically adding few
+balls to the inner approximation (option {\em --cc-inner}).  } 
+sbl-ballcovor-pdb-U.exe -v -c -d results -f data/3SGB.pdb --no-water --n-inner-balls 20 --cc-inner
 \end{tutoC}
 
-\begin{tutoC}{Create the outer and interpolated approximations by adjusting the
-epsilon values for the sampling and the interpolation, and visualize
-the output files using VMD}
-
-sbl-ballcovor-pdb-U.exe -v -c -d results -f data/4OJC-trimer.pdb --no-water 
---r-inner-balls 0.02 --cc-inner-balls --outer --interpolated 
---epsilon-sampling 0.5 --epsilon-interpolation 0.0000001
+\begin{tutoC}{
+Create the inner approximation of 3SGB with a target ratio of volume:
+the algorithm will stop when the volume of the inner approximation
+will reached a percentage of the volume of the input molecule.}
+sbl-ballcovor-pdb-U.exe -v -c -d results -f data/3SGB.pdb --no-water --v-inner-balls 0.75 --cc-inner
 \end{tutoC}
 
-\fc{the  0.0000001 is ugly: to be discussed :) }
+\begin{tutoC}{
+Create the inner approximation of 3SGB with a target ratio of number of balls:
+the algorithm will stop when the number of balls of the inner approximation
+will reached a percentage of the number of atoms of the input molecule.}
+sbl-ballcovor-pdb-U.exe -v -c -d results -f data/3SGB.pdb --no-water --r-inner-balls 0.05 --cc-inner
+\end{tutoC}
+
+\begin{tutoC}{
+Create the outer and interpolated approximations of 3SGB, and
+visualize the output files using VMD. To speed up the calculation of
+the outer approximation, it is possible to set an epsilon value acting
+on the precision of the approximation.}
+sbl-ballcovor-pdb-U.exe -v -c -d results -f data/3SGB.pdb --no-water --r-inner-balls 0.05 --cc-inner 
+                        --outer --interpolated --epsilon-sampling 0.5
+\end{tutoC}
 
 
 \begin{tutoC}{The CG model can be constrained. For example, LYS can be
-    processed on their own. We switch to \codec{sbl-ballcovor-pdb-C},
-    with C for constrained, to do so:}
-  
-sbl-ballcovor-pdb-C.exe -v -c -d results -f data/4OJC-trimer.pdb
---no-water 
---r-inner-balls 0.02 --cc-inner-balls -C LYS --constraint-n-inner-balls 3
-
+    processed on their own: while all LYS can be coarse grained with
+    an input number of balls (option {\em --constraint-n-inner-balls}),
+    all the remaining atoms constituting the complementary will be
+    coarse grained as a whole with the main criterion. We switch to
+    \codec{sbl-ballcovor-pdb-C}, with C for constrained, to do so. }
+sbl-ballcovor-pdb-C.exe -v -c -d results -f data/3SGB.pdb --no-water --r-inner-balls 0.05 --cc-inner
+                        -C LYS --constraint-n-inner-balls 3
 \end{tutoC}
 
 
@@ -310,27 +314,41 @@ their basins, saddles, etc?}
 
 
 \begin{tutoC}{\help}
-  
 sbl-Morse-theory-based-analyzer-euclid.exe  -h
 sbl-Morse-theory-based-analyzer-euclid.exe  --workflow
 \end{tutoC}
 
-\begin{tutoC}{Run the analysis over a sampling of Himmelblau function in 2D with a variable number of neighbors in the NNG}
-
-sbl-Morse-theory-based-analyzer-euclid.exe -v -c -d results -o
-"himmelblau_2" 
---points data/himmelblau_2_points.txt --weights data/himmelblau_2_heights.txt --perturb --num-neighbors 8
+\begin{tutoC}{
+Run the analysis over a sampling of Himmelblau function in 2D defined
+by a file of points (option {\em --points}) and a file listing the
+values of the Himmelblau function for each input point ({\em
+  --weights}). The persistence diagram and the Morse theory based coalescence
+forest should appear on the screen and stored in corresponding
+files. It is possible to perturb the input values such that they are
+all different but the order is preserved (option {\em --perturb}). It
+is also possible to vary the minimal number of neighbors for each
+vertex in the NNG (option {\em num-neighbors}).}
+sbl-Morse-theory-based-analyzer-euclid.exe -v -c -d results -o "himmelblau_2" 
+                                           --points data/himmelblau_2_points.txt 
+                                           --weights data/himmelblau_2_heights.txt 
+                                           --perturb --num-neighbors 8
 \end{tutoC}
 
-\begin{tutoC}{Use the persistence diagram for estimating a persistence threshold for eliminating not-significant minima:}
-
-sbl-Morse-theory-based-analyzer-euclid.exe -v -c -d results -o "himmelblau_2" --nng-file results/himmelblau_2__nng.xml --persistence 6
+\begin{tutoC}{Use the persistence diagram for estimating a persistence threshold for
+eliminating not-significant minima (option {\em --persistence}). Note
+that the computed NNG was stored in a xml archive that you can load to
+skip the previous calculations (option {\em --nng-file}).}
+sbl-Morse-theory-based-analyzer-euclid.exe -v -c -d results -o "himmelblau_2" 
+                                           --nng-file results/himmelblau_2__nng.xml 
+                                           --persistence 6
 \end{tutoC}
 
 
-\begin{tutoC}{Use the sublevelset threshold for grouping the basins that merge until a height estimated from the output Morse theory based coalescence forest:}
-
-sbl-Morse-theory-based-analyzer-euclid.exe -v -c -d results -o "himmelblau_2" --nng-file results/himmelblau_2__nng.xml --persistence 6 --sublevelset 120
+\begin{tutoC}{Use the sublevelset threshold for grouping the basins that merge until
+a height estimated from the output Morse theory based coalescence forest (option {\em --sublevelset}).}
+sbl-Morse-theory-based-analyzer-euclid.exe -v -c -d results -o "himmelblau_2" 
+                                           --nng-file results/himmelblau_2__nng.xml 
+                                           --persistence 6 --sublevelset 120
 \end{tutoC}
 
 
@@ -360,16 +378,20 @@ ruggedness.}
 %%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
 
 \begin{tutoC}{Replicate the previous analysis on conformations of a CG
-    protein model,namely BLN69:}
-  
+    protein model,namely BLN69. Note that the distance used for
+    conformations is the lRMSD rather than the euclidean distance.}
 sbl-Morse-theory-based-analyzer-lrmsd.exe -v -c -d results -o "bln69_1" 
---points data/bln69_1_samples_points.txt --weights data/bln69_1_samples_heights.txt --perturb --num-neighbors 15
+                                          --points data/bln69_1_samples_points.txt 
+                                          --weights data/bln69_1_samples_heights.txt 
+                                          --perturb --num-neighbors 15
 
 sbl-Morse-theory-based-analyzer-lrmsd.exe -v -c -d results -o "bln69_1" 
---nng-file results/bln69_1__nng.xml --persistence 0.1
+                                          --nng-file results/bln69_1__nng.xml 
+                                          --persistence 0.1
 
 sbl-Morse-theory-based-analyzer-lrmsd.exe -v -c -d results -o "bln69_1" 
---nng-file results/bln69_1__nng.xml --persistence 0.1 --sublevelset 1
+                                          --nng-file results/bln69_1__nng.xml 
+                                          --persistence 0.1 --sublevelset 1
 \end{tutoC}
 
 \newpage
@@ -383,28 +405,41 @@ sbl-Morse-theory-based-analyzer-lrmsd.exe -v -c -d results -o "bln69_1"
   local minima get linked if there is a {\em transition} (prosaically:
   a pass) between them?}
 %%
-{sbl-transition-graph-builder-from-sampled-energy-landscape*}
+{sbl-tg-builder-from-sampled-energy-landscape*}
 %%
 {These applications apply Morse theory to create such graphs. }
 
 
 \begin{tutoC}{\help}
-  
-sbl-transition-graph-builder-from-sampled-energy-landscape-euclid.exe -h
+ sbl-tg-builder-from-sampled-energy-landscape-euclid.exe -h
 \end{tutoC}
 
 
 \begin{tutoC}{Run the construction of the transition graph of the energy
-landscape of the Himmelblau function from the NNG built before:  }
-
-sbl-transition-graph-builder-from-sampled-energy-landscape-euclid.exe -v -d results -o "himmelblau_1" --nng-file results/himmelblau_1__nng.xml
+landscape of the Himmelblau function from the NNG built before:}
+sbl-tg-builder-from-sampled-energy-landscape-euclid.exe -v -d results -o "himmelblau_1" 
+                                                        --nng-file results/himmelblau_1__nng.xml
 \end{tutoC}
 
 
 \begin{tutoC}{Run the construction of the transition graph of the energy
-landscape of BLN69 with minima file with an appropriate number of neighbors for NNG:}
+landscape of BLN69 with minima files (second options {\em --points}
+and {\em --energies}) with an appropriate number of neighbors for
+NNG. Note that the algorithm cannot infer which minimum a sample
+should flow : this has to be specified in a file (option {\em
+  --samples-to-local}). Note also that the transition graph should be
+connected, that is a consequence of the connectivity of the NNG : the
+NNG connectivity can be forced (option {\em --nng-connected}); if NNG
+is not connected while the input minimal number of neighbors per
+vertex is reached, the application fails and stops.}
 
-sbl-transition-graph-builder-from-sampled-energy-landscape-lrmsd.exe -v -d results -o "bln69_1" --points data/bln69_1_samples_points.txt --energies data/bln69_1_samples_heights.txt --samples-to-local-mins data/bln69_1_samples_to_minima.txt --points data/bln69_1_minima_points.txt --energies data/bln69_1_minima_heights.txt --num-neighbors 10 --nng-connected 15
+sbl-tg-builder-from-sampled-energy-landscape-lrmsd.exe -v -d results -o "bln69_1" 
+                                                       --points data/bln69_1_samples_points.txt 
+                                                       --energies data/bln69_1_samples_heights.txt
+                                                       --samples-to-local data/bln69_1_samples2mins.txt
+                                                       --points data/bln69_1_minima_points.txt
+                                                       --energies data/bln69_1_minima_heights.txt 
+                                                       --num-neighbors 10 --nng-connected 15
 \end{tutoC}
 
 
@@ -433,25 +468,26 @@ These applications implement various Earth Mover Distance related
   any.}
 
 \begin{tutoC}{\help}
-
 sbl-emd-euclid.exe -h  
 \end{tutoC}
 
 
-\begin{tutoC}{Compare two transition graphs computed from energy landscapes of a Himmelblau function:}
-
-sbl-emd-euclid.exe -v -d results --transition-graph results/himmelblau_1__transition_graph.xml --transition-graph results/himmelblau_2__transition_graph.xml  
+\begin{tutoC}{Compare two transition graphs computed from energy landscapes of a
+Himmelblau function:}
+sbl-emd-euclid.exe -v -d results --transition-graph results/himmelblau_1__transition_graph.xml 
+                                 --transition-graph results/himmelblau_2__transition_graph.xml  
 \end{tutoC}
 
 
 \begin{tutoC}{Use connectivity constraints and symmetry for comparing the different outputs:}
-  
-sbl-emd-euclid.exe -v -d results --transition-graph results/himmelblau_1__transition_graph.xml --transition-graph results/himmelblau_2__transition_graph.xml --with-connectivity --symmetric
+  sbl-emd-euclid.exe -v -d results --transition-graph results/himmelblau_1__transition_graph.xml
+                                 --transition-graph results/himmelblau_2__transition_graph.xml
+                                 --with-connectivity --symmetric
 \end{tutoC}
 
 \begin{tutoC}{Apply the same operations for comparing transition graphs from energy landscapes from BLN69:}
-  
-sbl-emd-lrmsd.exe -v -d results --transition-graph results/bln69_1__transition_graph.xml --transition-graph results/bln69_2__transition_graph.xml
+sbl-emd-lrmsd.exe -v -d results --transition-graph results/bln69_1__transition_graph.xml
+                                --transition-graph results/bln69_2__transition_graph.xml
 \end{tutoC}
 
 
