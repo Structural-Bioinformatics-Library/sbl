@@ -262,6 +262,8 @@ landscape of the Himmelblau function from the NNG built before:
 
 Output files:
 
+-- a xml archive storing the transition graph of the input sampled energy landscape.
+
 ---------------------------------------------------------------
 
 c) Run the construction of the transition graph of the energy
@@ -297,6 +299,10 @@ b) Compare two transition graphs computed from energy landscapes of a Himmelblau
 Command line options:
 
 --transition-graph </path/to/file>: loads a transition graph from a xml archive.
+
+Output files:
+
+-- a xml archive storing the final transportation plan from the source to the demand.
 
 ---------------------------------------------------------------
 
