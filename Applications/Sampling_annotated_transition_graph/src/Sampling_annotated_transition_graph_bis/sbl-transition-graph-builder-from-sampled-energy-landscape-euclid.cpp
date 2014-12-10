@@ -241,7 +241,7 @@ public:
     Base::register_loader(sample_to_quench_loader);
 
     Base::register_module(build_nng, NNG_builder_input(file_loader, energy_loader), "Building the Nearest Neighbor Graph of the Conformation Ensemble...", true);
-    Base::register_module(watershed, Watershed_input(build_nng, file_loader, energy_loader, sample_to_quench_loader), "Making the transition graph from watershed transform...", true);
+    Base::register_module(watershed, Watershed_input(build_nng, file_loader, energy_loader, sample_to_quench_loader), "Making the transition graph from watershed transform...", false);
   }
 
   void dump_transition_graph(const std::string& filename, const Traits::Transition_graph& G){
