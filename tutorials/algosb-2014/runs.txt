@@ -281,6 +281,10 @@ Command line options:
 
 --nng-connected <number> : once the nng is computed, while the nng is not connected, increase the minimal number of neighbors by one; if the input number is reached before nng is connected, the applications fails.
 
+Output files:
+
+-- a xml archive storing the NNG of the samples and minima where each sample has an edge to its associated minimum.
+
 ---------------------------------------------------------------
 5) Comparing the transition graphs of two energy landscapes
 ---------------------------------------------------------------
