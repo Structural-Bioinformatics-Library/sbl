@@ -320,7 +320,7 @@ sbl-ballcovor-pdb-C.exe -v -c -d results -f data/3SGB.pdb --no-water --r-inner-b
 \begin{figure}
 \centerline{ 
 \includegraphics[width=1\linewidth]{figs/3sgb-coarse-grained}}
-\caption{{\bf Inner / Outer / Interpolated approximations of 3SGB
+\caption{{\bf Inner / Outer / Interpolated approximations for 3SGB
     (1690 atoms).} Five percent of the number of atoms were used for
   the inner approximation, leading to 86 balls representing 84\% of
   the input volume.}
@@ -335,10 +335,14 @@ sbl-ballcovor-pdb-C.exe -v -c -d results -f data/3SGB.pdb --no-water --r-inner-b
 %%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
 
 
-\tutoQ{Given a set of points (representing say conformations), each
-  point being endowed with an elevation (an energy, a score, \dots), how can I
-model the topography of that landscape, i.e. report local minima and
-their basins, saddles, etc?}
+\tutoQ{Given a set of points (a point may represent an individual, a
+  molecular conformation, etc), each point being endowed with an
+  elevation (the fitness of an individual, the energy or score of a
+  conformation,  \dots), how can I model the
+  topography of that landscape, i.e. report local minima and their
+attraction  basins (watersheds), saddles connecting basins (passes in
+a mountain range), etc?}  
+%%
 {sbl-Morse-theory-based-analyzer*}
 %%
 {These applications use Morse theory related ideas to describe the
@@ -354,25 +358,35 @@ sbl-Morse-theory-based-analyzer-euclid.exe  --workflow
 \end{tutoC}
 
 \begin{tutoC}{
+We consider a simple height function $z=f(x,y)$, the Himmelblau
+function
+(Fig. \ref{fig:himmelblau-example}).
+%%
 Run the analysis over a sampling of Himmelblau function in 2D defined
 by a file of points (option {\em --points}) and a file listing the
 values of the Himmelblau function for each input point ({\em
   --weights}). The persistence diagram and the Morse theory based coalescence
-forest should appear on the screen and stored in corresponding
-files. It is possible to perturb the input values such that they are
-all different but the order is preserved (option {\em --perturb}). It
-is also possible to vary the minimal number of neighbors for each
-vertex in the NNG (option {\em num-neighbors}).}
+forest appear on the screen and are also dumped into two files.
+%%
+In case neighboring points have equal values, ties must be broken,
+which is done by option {\em --perturb}. It is also possible to vary
+the minimal number of neighbors for each vertex in the NNG (option
+{\em num-neighbors}).}
+
 sbl-Morse-theory-based-analyzer-euclid.exe -v -c -d results -o "himmelblau_2" 
                                            --points data/himmelblau_2_points.txt 
                                            --weights data/himmelblau_2_heights.txt 
                                            --perturb --num-neighbors 8
 \end{tutoC}
 
-\begin{tutoC}{Use the persistence diagram for estimating a persistence threshold for
-eliminating not-significant minima (option {\em --persistence}). Note
-that the computed NNG was stored in a xml archive that you can load to
-skip the previous calculations (option {\em --nng-file}).}
+\begin{tutoC}{Persistence can be used to remove non significant local
+    minima. Use the persistence diagram for estimating a persistence threshold for
+eliminating not-significant minima (option {\em --persistence}). 
+
+We note in passing that the previous calculations resulted in storing
+the NNG within an xml archive. This NNG can be loaded with {\em
+  --nng-file}), so as to skip its calculation.}
+
 sbl-Morse-theory-based-analyzer-euclid.exe -v -c -d results -o "himmelblau_2" 
                                            --nng-file results/himmelblau_2__nng.xml 
                                            --persistence 6
