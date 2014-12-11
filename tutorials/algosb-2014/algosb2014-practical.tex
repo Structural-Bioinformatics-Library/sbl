@@ -265,10 +265,13 @@ sbl-ballcovor-pdb-U.exe --workflow
 \end{tutoC}
 
 \begin{tutoC}{
-Create the inner approximation of 3SGB with a prescribed number of balls,
-and visualize the output files using VMD. If too few balls are
-specified, the CG model may not be connected.
-To enforce connectivity, we use the option {\em --cc-inner}).  }
+Create the inner approximation of 3SGB with a prescribed number of
+balls, and visualize the output files using VMD. If too few balls are
+specified, the CG model may not be connected.  To enforce
+connectivity, we use the option {\em --cc-inner}). \toblue Note that
+the computation of the inner approximation may vary a lot depending on
+the number of balls to select, from few seconds to few
+minutes. \toblack}
  
 sbl-ballcovor-pdb-U.exe -v -c -d results -f data/3SGB.pdb --no-water --n-inner-balls 20 --cc-inner
 \end{tutoC}
@@ -276,7 +279,8 @@ sbl-ballcovor-pdb-U.exe -v -c -d results -f data/3SGB.pdb --no-water --n-inner-b
 \begin{tutoC}{
 Create the inner approximation of 3SGB with a target volume ratio:
 the algorithm halts when the volume of the inner approximation
-will reaches the prescribed  percentage of the volume of the input molecule.}
+will reaches the prescribed  percentage of the volume of the input
+molecule.}
 
 sbl-ballcovor-pdb-U.exe -v -c -d results -f data/3SGB.pdb --no-water --v-inner-balls 0.75 --cc-inner
 \end{tutoC}
@@ -364,7 +368,7 @@ function
 Run the analysis over a sampling of Himmelblau function in 2D defined
 by a file of points (option {\em --points}) and a file listing the
 values of the Himmelblau function for each input point ({\em
-  --weights}). The persistence diagram and the Morse theory based coalescence
+  --heights}). The persistence diagram and the Morse theory based coalescence
 forest appear on the screen and are also dumped into two files.
 %%
 In case neighboring points have equal values, ties must be broken,
@@ -374,7 +378,7 @@ the minimal number of neighbors for each vertex in the NNG (option
 
 sbl-Morse-theory-based-analyzer-euclid.exe -v -c -d results -o "himmelblau_2" 
                                            --points data/himmelblau_2_points.txt 
-                                           --weights data/himmelblau_2_heights.txt 
+                                           --heights data/himmelblau_2_heights.txt 
                                            --perturb --num-neighbors 8
 \end{tutoC}
 
@@ -432,12 +436,15 @@ ruggedness.}
 %%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
 
 \begin{tutoC}{Replicate the previous analysis on conformations of a
-    coarse grain  protein model, namely BLN69. Note that the distance used for
-    conformations is the \lrmsd rather than the euclidean distance.}
+    coarse grain protein model, namely BLN69. Note that the distance
+    used for conformations is the \lrmsd rather than the euclidean
+    distance. \toblue Note also that the computation of the NNG may
+    take few minutes due to the dimension of the points (207
+    coordinates) and the lRMSD metric. \toblack}
 
 sbl-Morse-theory-based-analyzer-lrmsd.exe -v -c -d results -o "bln69_1" 
                                           --points data/bln69_1_samples_points.txt 
-                                          --weights data/bln69_1_samples_heights.txt 
+                                          --heights data/bln69_1_samples_heights.txt 
                                           --perturb --num-neighbors 15
 
 sbl-Morse-theory-based-analyzer-lrmsd.exe -v -c -d results -o "bln69_1" 
@@ -503,7 +510,7 @@ landscape of BLN69 with minima files (second options {\em --points}
 and {\em --energies}) with an appropriate number of neighbors for
 NNG. 
 Due to the high dimensionality of the system, the quenched points are
-provided using the option {\em  --samples-to-local}). 
+provided using the option {\em  --samples-to-mins}). 
 %%
 Note also that the transition graph should be connected, that is a
 consequence of the connectivity of the NNG : the NNG connectivity can
@@ -514,7 +521,7 @@ application fails and stops.}
 sbl-tg-builder-from-sampled-energy-landscape-lrmsd.exe -v -d results -o "bln69_1" 
                                                        --points data/bln69_1_samples_points.txt 
                                                        --energies data/bln69_1_samples_heights.txt
-                                                       --samples-to-local data/bln69_1_samples2mins.txt
+                                                       --samples-to-mins data/bln69_1_samples2mins.txt
                                                        --points data/bln69_1_minima_points.txt
                                                        --energies data/bln69_1_minima_heights.txt 
                                                        --num-neighbors 10 --nng-connected 15
@@ -536,7 +543,7 @@ Likewise, assuming that the conformations in $P$ are connected and
 define a graph, and likewise in $Q$, how can I compare these two sets
 while taking the connectivity information into account?}
 %%
-{sb-emd*}
+{sbl-emd*}
 %%
 {Assume that each point codes one conformation, and that we have a
   distance between conformations, typically the \lrmsd.  The
