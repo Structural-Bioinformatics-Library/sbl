@@ -284,7 +284,7 @@ public:
     //already exist.
     for (unsigned j = 0 ; j < paths.size(); j++)
       {
-	if(paths[j].get<0>() == paths[j].get<2>())
+	if(minima_map[ vertices_to_minima[paths[j].get<0>()] ] == minima_map[ vertices_to_minima[paths[j].get<2>()] ])
 	  continue;
 	bool already_added = false;
 	for(Traits::Transition_graph_traits::Incident_transition_states_iterator it = Traits::Transition_graph_traits::transition_states(minima_map[vertices_to_minima[paths[j].get<0>()] ], G).first;
