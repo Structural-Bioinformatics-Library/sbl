@@ -739,12 +739,12 @@ namespace SBL
 	  //we record which are the minima really connected by this
 	  //saddle. If the mins are already connected, the
 	  //bifurcations are not saddles-1, so we do not insert them
-	  if(sorted_neighbors.size() > 1)
+	  if(sorted_neighbors.size() == 2)
 	    for(typename std::set<Vertex>::const_iterator it = sorted_neighbors.begin(); it != sorted_neighbors.end(); it++)
 	      for(typename std::set<Vertex>::const_iterator jt = it; jt != sorted_neighbors.end(); jt++)
-		if(it != jt && this->get_minimum_of(*it) != this->get_minimum_of(*jt))
+		if(it != jt)
 		  {
-		    this->m_bifurcations_1_to_minima->insert(std::make_pair(u, std::make_pair(this->get_minimum_of(*it), this->get_minimum_of(*jt))));
+		    this->m_bifurcations_1_to_minima->insert(std::make_pair(u, std::make_pair(*it,*jt)));
 		  }
 
 	  //If only one incident minimum, u is not a saddle_1. If more
@@ -1181,8 +1181,7 @@ namespace SBL
     get_paths(OutputIterator out)
     {
       for(typename std::multimap<Vertex, std::pair<Vertex, Vertex>, Is_lower_vertex>::const_iterator it = this->m_bifurcations_1_to_minima->begin(); it != this->m_bifurcations_1_to_minima->end(); it++)
-	if(this->m_forest[this->m_vertices_map[(*it).first].first].is_persistent_internal_vertex)
-	  *out = boost::make_tuple((*it).second.first, (*it).first, (*it).second.second);
+	*out = boost::make_tuple((*it).second.first, (*it).first, (*it).second.second);
       return out;
     }
 
