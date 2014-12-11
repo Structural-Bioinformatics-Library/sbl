@@ -50,6 +50,11 @@
 #include <boost/graph/graphviz.hpp>
 #endif
 
+#ifndef _BOOST_REGEX_HPP_
+#define _BOOST_REGEX_HPP_
+#include <boost/regex.hpp>
+#endif
+
 namespace std
 {
   inline std::istream& operator>>(std::istream& in, Algorithm_type& algo)
@@ -585,7 +590,7 @@ namespace SBL
       std::string dot_file_name = prefix + "_transportation_plan.dot";
       std::ofstream out(dot_file_name.c_str());
 
-      out << "digraph TransportationPlan {" << std::endl;
+      out << "graph TransportationPlan {" << std::endl;
       out << "rankdir=TB" << std::endl;
 
       std::ostringstream oss_source;
@@ -603,8 +608,12 @@ namespace SBL
 	  std::getline(iss_target, line);
 	  if(line.find("}") != std::string::npos)
 	    continue;
-	  if(line.find("V") != std::string::npos)
-	    out << line << std::endl;
+	  boost::regex re_vertex("(\\d+)");
+	  if(boost::regex_search(line, re_vertex))
+	    {
+	      std::string new_line = boost::regex_replace(line, re_vertex, "V\\1");
+	      out << new_line << std::endl;
+	    }
 	}
       while(line.find("}") == std::string::npos);
       out << "}" << std::endl;
@@ -616,11 +625,11 @@ namespace SBL
 	  std::getline(iss_source, line);
 	  if(line.find("}") != std::string::npos)
 	    continue;
-	  if(line.find("V") != std::string::npos)
+	  boost::regex re_vertex("(\\d+)");
+	  if(boost::regex_search(line, re_vertex))
 	    {
-	      while(line.find_first_of("V") != std::string::npos)
-		line = line.replace(line.find_first_of("V"), 1, "U");
-	      out << line << std::endl;
+	      std::string new_line = boost::regex_replace(line, re_vertex, "U\\1");
+	      out << new_line << std::endl;
 	    }
 	}
       while(line.find("}") == std::string::npos);
@@ -629,10 +638,10 @@ namespace SBL
       for(typename TransportationPlan::Edge_vv_to_flow::const_iterator 
 	    it = tplan.get_edge_to_flow_map().begin(); it != tplan.get_edge_to_flow_map().end(); it++)
 	{
-	  out << "U" << to_indices_source[it->first.first] << " -> "
+	  out << "U" << to_indices_source[it->first.first] << " -- "
 	      << "V" << to_indices_target[it->first.second] 
 	      << "[constraint=false, style=dashed, label=\"("
-	      << it->second << ", " <<  tplan.get_edge_to_cost_map()[it->first] << ")\"]" << std::endl;
+	      << it->second << ", " <<  tplan.get_edge_to_cost_map()[it->first] << ")\"];" << std::endl;
 	}
       
       out << "}" << std::endl;
