@@ -466,7 +466,7 @@ sbl-Morse-theory-based-analyzer-lrmsd.exe -v -c -d results -o "bln69_1"
 
 \item  two   local minima get linked if there is a {\em transition} (prosaically:
   a pass) between them.
-  \end{itemize}
+  \end{itemize}?
 }
 %%
 {sbl-tg-builder-from-sampled-energy-landscape*}
@@ -502,13 +502,15 @@ sbl-tg-builder-from-sampled-energy-landscape-euclid.exe -v -d results -o "himmel
 \begin{tutoC}{Run the construction of the transition graph of the energy
 landscape of BLN69 with minima files (second options {\em --points}
 and {\em --energies}) with an appropriate number of neighbors for
-NNG. Note that the algorithm cannot infer which minimum a sample
-should flow : this has to be specified in a file (option {\em
-  --samples-to-local}). Note also that the transition graph should be
-connected, that is a consequence of the connectivity of the NNG : the
-NNG connectivity can be forced (option {\em --nng-connected}); if NNG
-is not connected while the input minimal number of neighbors per
-vertex is reached, the application fails and stops.}
+NNG. 
+Due to the high dimensionality of the system, the quenched points are
+provided using the option {\em  --samples-to-local}). 
+%%
+Note also that the transition graph should be connected, that is a
+consequence of the connectivity of the NNG : the NNG connectivity can
+be forced (option {\em --nng-connected}); if NNG is not connected
+while the input minimal number of neighbors per vertex is reached, the
+application fails and stops.}
 
 sbl-tg-builder-from-sampled-energy-landscape-lrmsd.exe -v -d results -o "bln69_1" 
                                                        --points data/bln69_1_samples_points.txt 
@@ -525,14 +527,14 @@ sbl-tg-builder-from-sampled-energy-landscape-lrmsd.exe -v -d results -o "bln69_1
 %%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
 
-\tutoQ{How can I compare two sets of $m$ and $n$ conformations, each conformation
-  being endowed with a positive weight -- that is 
-$P=\{ (p_1, \wpq{p_1}), \dots, (p_J, \wpq{p_J})\}$ and 
-$Q=\{ (q_1, \wpq{q_1}), \dots, (q_K, \wpq{q_K})\}$?
-%%
+\tutoQ{How can I compare two sets of conformations
+$P=\{ (p_1, \wpq{p_1}), \dots, (p_J, \wpq{p_J})\}$ and \\
+$Q=\{ (q_1, \wpq{q_1}), \dots, (q_K, \wpq{q_K})\}$,
+where  the $\wpq{\cdot}$ are  positive weights representing say the
+relative {\em abundance} of the conformations?
 Likewise, assuming that the conformations in $P$ are connected and
 define a graph, and likewise in $Q$, how can I compare these two sets
-while taking the connectivity information into account?  } 
+while taking the connectivity information into account?}
 %%
 {sb-emd*}
 %%
@@ -542,7 +544,7 @@ These applications implement various Earth Mover Distance related
   metrics to compare collections of conformations. In particular the
   basic EMD just uses the weights, while EMD-CC (Connectivity
   Constraints) also takes into account connectivity information, if
-  any.}
+any.}
 
 \begin{tutoC}{\help}
 sbl-emd-euclid.exe -h  
