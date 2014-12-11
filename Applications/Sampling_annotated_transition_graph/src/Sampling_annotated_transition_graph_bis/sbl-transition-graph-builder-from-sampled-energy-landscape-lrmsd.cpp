@@ -230,7 +230,7 @@ public:
   SBL::Modules::T_Morse_theory_based_watershed_transform_module<Watershed_input, Traits, false>   watershed;
 
   // Initialize the manager by initializing the input of the MST for NNG _module class
-  My_manager() : Base("sbl-transition-graph-builder-from-sampled-energy-landscape-lrmsd"), energy_loader("Energy Loader", "File providing one energy per conformation of an ensemble (txt file).", "energies"), sample_to_quench_loader("Map Sample to Local Minimum Loader", "File listing the pairs of indices of (sample_i, local_min_i).", "samples-to-local-mins-map")
+  My_manager() : Base("sbl-transition-graph-builder-from-sampled-energy-landscape-lrmsd"), energy_loader("Energy Loader", "File providing one energy per conformation of an ensemble (txt file).", "energies"), sample_to_quench_loader("Map Sample to Local Minimum Loader", "File listing the pairs of indices of (sample_i, local_min_i).", "samples-to-mins")
   {
     Base::add_helper("Compute the compressed transition graph associated to a sampled energy landscape based on nearest neighbors and watershed tranform analysis.\nThe input consists of conformations in PDB or Point_d format.");
 
