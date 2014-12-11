@@ -221,6 +221,8 @@ namespace SBL
       Recursion_mode                               m_recursion_mode;
       
       bool                                         m_symmetric_mode;
+      
+      typename EMD_distance_base::FT               m_flow_threshold_dot;
 
       //! @}
       //! \name Constructors
@@ -316,14 +318,16 @@ namespace SBL
 	m_algo_type(AT_regular),
 	m_edge_selection(ESS_min_cost),
 	m_recursion_mode(RM_refined),
-	m_symmetric_mode(false)
+	m_symmetric_mode(false),
+	m_flow_threshold_dot(0)
     {
       Base::get_options()->add_options()
 	("with-connectivity-constraints", boost::program_options::value<bool>(&this->m_with_cc_constraints)->default_value(false)->implicit_value(true),"Run EMD-CC instead of EMD.")
 	("algorithm", boost::program_options::value<Algorithm_type>(&this->m_algo_type)->default_value(AT_regular), "Algorithm when constrained: reg for regular or star for star.")
 	("edge-selection", boost::program_options::value<Edge_selection_strategy>(&this->m_edge_selection)->default_value(ESS_min_cost), "With connectivity constraints, edge selection: min-cost or first-found -- default is min-cost.")
 	("recursion-mode", boost::program_options::value<Recursion_mode>(&this->m_recursion_mode)->default_value(RM_refined), "With connectivity constraints, recursion mode: refined or coarse -- default is refined")
-	("symmetric-mode", boost::program_options::value<bool>(&this->m_symmetric_mode)->default_value(false)->implicit_value(true), "With connectivity constraints,  compute EMD-CC both ways (N.B: EMD is symmetric).");
+	("symmetric-mode", boost::program_options::value<bool>(&this->m_symmetric_mode)->default_value(false)->implicit_value(true), "With connectivity constraints,  compute EMD-CC both ways (N.B: EMD is symmetric).")
+	("dot-flow-threshold", boost::program_options::value<typename EMD_distance_base::FT>(&this->m_flow_threshold_dot)->default_value(0), "Removes edges with smaller flow than the threhold from the dot file.");
     }
 
     template <class ModuleInput, class ModuleTraits>
@@ -337,7 +341,8 @@ namespace SBL
 	m_algo_type(other.m_algo_type),
 	m_edge_selection(other.m_edge_selection),
 	m_recursion_mode(other.m_recursion_mode),
-	m_symmetric_mode(other.m_symmetric_mode)
+	m_symmetric_mode(other.m_symmetric_mode),
+	m_flow_threshold_dot(other.m_flow_threshold_dot)
     {
     }
   
@@ -611,7 +616,7 @@ namespace SBL
 	  boost::regex re_vertex("(\\d+)");
 	  if(boost::regex_search(line, re_vertex))
 	    {
-	      std::string new_line = boost::regex_replace(line, re_vertex, "V\\1");
+	      std::string new_line = boost::regex_replace(line, re_vertex, "T\\1");
 	      out << new_line << std::endl;
 	    }
 	}
@@ -628,18 +633,19 @@ namespace SBL
 	  boost::regex re_vertex("(\\d+)");
 	  if(boost::regex_search(line, re_vertex))
 	    {
-	      std::string new_line = boost::regex_replace(line, re_vertex, "U\\1");
+	      std::string new_line = boost::regex_replace(line, re_vertex, "S\\1");
 	      out << new_line << std::endl;
 	    }
 	}
       while(line.find("}") == std::string::npos);
       out << "}" << std::endl;
-
+      out << std::setprecision(2);
       for(typename TransportationPlan::Edge_vv_to_flow::const_iterator 
 	    it = tplan.get_edge_to_flow_map().begin(); it != tplan.get_edge_to_flow_map().end(); it++)
+	if(this->m_flow_threshold_dot <= it->second)
 	{
-	  out << "U" << to_indices_source[it->first.first] << " -- "
-	      << "V" << to_indices_target[it->first.second] 
+	  out << "S" << to_indices_source[it->first.first] << " -- "
+	      << "T" << to_indices_target[it->first.second] 
 	      << "[constraint=false, style=dashed, label=\"("
 	      << it->second << ", " <<  tplan.get_edge_to_cost_map()[it->first] << ")\"];" << std::endl;
 	}
