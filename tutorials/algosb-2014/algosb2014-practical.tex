@@ -235,23 +235,29 @@ sbl-bif-domains-atomic.exe -v -c -d results -f data/4OJC-trimer.pdb
 \section{Designing Coarse Grain Models}
 %%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
+\fc{why do we only compute inner approx?}
+
 \tutoQ{Given a model represented as a collection of balls, typically a
   model in a PDB file, how can I
   design a coarse grain model, respecting as much as possible the
   volume of the input molecule?}
 {\codec{sbl-ballcovor*}}
 %%
-{These applications   design coarse grain model by approximating the
-  molecular volume by default or
-  by excess. Also, the user can specify a specific treatment for
+{These applications   design coarse grain models by approximating the
+  molecular volume: an {\em inner approximation} approximates it by
+  default; an {\em outer approximation} approximates it by excess; an
+  {\em interpolated approximation} is sandwiched between the inner and
+  outer approximations; a {\em volume preserving approximation} is a
+  particular interpolated approximation respecting the volume of the
+  input molecule or complex.
+%%
+Also, the user can specify a specific treatment for
   selected a.a., for LYS, when designing models for cross-linking
-  experiments. NB: the CG models do not embed 
-any connectivity, but such a connectivity can of course be added upon
-generating the balls making up the approximation.
-
-
-
-}
+  experiments.
+%%
+While the CG models produced do not embed any connectivity, a
+connectivity can of course be added upon generating the balls making
+up the approximation.  }
 
 
 \begin{tutoC}{\help}
@@ -260,10 +266,11 @@ sbl-ballcovor-pdb-U.exe --workflow
 \end{tutoC}
 
 \begin{tutoC}{
-Create the inner approximation of 3SGB with a given number of balls,
-and visualize the output files using VMD. You can enforce the
-connectivity of the inner approximation by automatically adding few
-balls to the inner approximation (option {\em --cc-inner}).  } 
+Create the inner approximation of 3SGB with a prescribed number of balls,
+and visualize the output files using VMD. If too few balls are
+specified, the CG model may not be connected.
+To enforce connectivity, we use the option {\em --cc-inner}).  }
+ 
 sbl-ballcovor-pdb-U.exe -v -c -d results -f data/3SGB.pdb --no-water --n-inner-balls 20 --cc-inner
 \end{tutoC}
 
