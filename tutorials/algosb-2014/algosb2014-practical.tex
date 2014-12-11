@@ -235,7 +235,6 @@ sbl-bif-domains-atomic.exe -v -c -d results -f data/4OJC-trimer.pdb
 \section{Designing Coarse Grain Models}
 %%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
-\fc{why do we only compute inner approx?}
 
 \tutoQ{Given a model represented as a collection of balls, typically a
   model in a PDB file, how can I
@@ -531,20 +530,21 @@ sbl-tg-builder-from-sampled-energy-landscape-lrmsd.exe -v -d results -o "bln69_1
 $P=\{ (p_1, \wpq{p_1}), \dots, (p_J, \wpq{p_J})\}$ and \\
 $Q=\{ (q_1, \wpq{q_1}), \dots, (q_K, \wpq{q_K})\}$,
 where  the $\wpq{\cdot}$ are  positive weights representing say the
-relative {\em abundance} of the conformations?
+{\em probabilities / propensities} of the conformations?
+%%
 Likewise, assuming that the conformations in $P$ are connected and
 define a graph, and likewise in $Q$, how can I compare these two sets
 while taking the connectivity information into account?}
 %%
 {sb-emd*}
 %%
-{Assume that each points codes one conformation, and that we have a
-  distance  between conformations, typically the \lrmsd. 
-These applications implement various Earth Mover Distance related
-  metrics to compare collections of conformations. In particular the
-  basic EMD just uses the weights, while EMD-CC (Connectivity
-  Constraints) also takes into account connectivity information, if
-any.}
+{Assume that each point codes one conformation, and that we have a
+  distance between conformations, typically the \lrmsd.  The
+  applications \codec{sbl-emd*} implement various Earth Mover Distance related metrics
+%%
+In particular the basic EMD just uses the weights, while EMD-CC
+(Connectivity Constraints) also takes into account connectivity
+information, if any.}
 
 \begin{tutoC}{\help}
 sbl-emd-euclid.exe -h  
@@ -553,18 +553,21 @@ sbl-emd-euclid.exe -h
 
 \begin{tutoC}{Compare two transition graphs computed from energy landscapes of a
 Himmelblau function. The final transportation plan is stored in a xml archive.}
+
 sbl-emd-euclid.exe -v -d results --transition-graph results/himmelblau_1__transition_graph.xml 
                                  --transition-graph results/himmelblau_2__transition_graph.xml  
 \end{tutoC}
 
 
 \begin{tutoC}{Use connectivity constraints and symmetry for comparing the different outputs:}
-  sbl-emd-euclid.exe -v -d results --transition-graph results/himmelblau_1__transition_graph.xml
+
+sbl-emd-euclid.exe -v -d results --transition-graph results/himmelblau_1__transition_graph.xml
                                  --transition-graph results/himmelblau_2__transition_graph.xml
                                  --with-connectivity --symmetric
 \end{tutoC}
 
 \begin{tutoC}{Apply the same operations for comparing transition graphs from energy landscapes from BLN69:}
+
 sbl-emd-lrmsd.exe -v -d results --transition-graph results/bln69_1__transition_graph.xml
                                 --transition-graph results/bln69_2__transition_graph.xml
 \end{tutoC}
