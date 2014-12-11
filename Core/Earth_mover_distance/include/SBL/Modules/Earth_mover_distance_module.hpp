@@ -45,6 +45,10 @@
 #include <boost/serialization/list.hpp>
 #endif
 
+#ifndef _BOOST_GRAPH_GRAPHVIZ_HPP_
+#define _BOOST_GRAPH_GRAPHVIZ_HPP_
+#include <boost/graph/graphviz.hpp>
+#endif
 
 namespace std
 {
@@ -256,6 +260,11 @@ namespace SBL
       inline void report(const std::string& prefix);
 
       inline void run(Module_input& input, bool verbose, std::ostream& out);
+
+    private:
+
+      template <class TransportationPlan>
+      inline void print_transportation_plan_graph(const std::string& prefix, TransportationPlan& tplan);
 
       //! @}
 
@@ -515,6 +524,7 @@ namespace SBL
 	  *poa << boost::serialization::make_nvp("connectivity_checker", checker);
 	  delete poa;
 	  out.close();
+	  this->print_transportation_plan_graph(prefix, tplan);
 	}
       else if(this->m_emd_engine.emd_cc != NULL)
 	{
@@ -523,6 +533,8 @@ namespace SBL
 	  *poa << boost::serialization::make_nvp("engine", *this->m_emd_engine.emd_cc);
 	  delete poa;
 	  out.close();
+	  Transportation_plan_with_cc& tplan = this->m_emd_engine.emd_cc->get_transportation_plan();
+	  this->print_transportation_plan_graph(prefix, tplan);
 	}
 	
 
@@ -536,6 +548,7 @@ namespace SBL
 	  *poa_sym << boost::serialization::make_nvp("connectivity_checker", checker);
 	  delete poa_sym;
 	  out_sym.close();
+	  this->print_transportation_plan_graph(prefix, tplan);
 	}
       else if(this->m_emd_engine.emd_cc_sym != NULL)
 	{
@@ -544,9 +557,89 @@ namespace SBL
 	  *poa_sym << boost::serialization::make_nvp("engine", *this->m_emd_engine.emd_cc_sym);
 	  delete poa_sym;
 	  out_sym.close();
+	  Transportation_plan_with_cc& tplan = this->m_emd_engine.emd_cc_sym->get_transportation_plan();
+	  this->print_transportation_plan_graph(prefix, tplan);
 	}
 	
+
     }
+
+    template <class ModuleInput, class ModuleTraits>
+    template <class TransportationPlan>
+    void
+    T_Earth_mover_distance_module<ModuleInput, ModuleTraits>::
+    print_transportation_plan_graph(const std::string& prefix, TransportationPlan& tplan)
+    {
+      //construct maps from vertices to their names in the dot graph
+      std::map<typename boost::graph_traits<EMD_graph>::vertex_descriptor, unsigned> to_indices_source;
+      std::map<typename boost::graph_traits<EMD_graph>::vertex_descriptor, unsigned> to_indices_target;
+      unsigned i = 0;
+      for(typename boost::graph_traits<EMD_graph>::vertex_iterator
+	    it = boost::vertices(this->m_info_source->get_graph()).first; it != boost::vertices(this->m_info_source->get_graph()).second; it++, i++)
+	to_indices_source.insert(std::make_pair(*it, i));
+      i = 0;
+      for(typename boost::graph_traits<EMD_graph>::vertex_iterator
+	    it = boost::vertices(this->m_info_target->get_graph()).first; it != boost::vertices(this->m_info_target->get_graph()).second; it++, i++)
+	to_indices_target.insert(std::make_pair(*it, i));
+
+      std::string dot_file_name = prefix + "_transportation_plan.dot";
+      std::ofstream out(dot_file_name.c_str());
+
+      out << "digraph TransportationPlan {" << std::endl;
+      out << "rankdir=TB" << std::endl;
+
+      std::ostringstream oss_source;
+      boost::write_graphviz(oss_source, this->m_info_source->get_graph());
+      std::istringstream iss_source(oss_source.str());
+      std::string line;
+
+      std::ostringstream oss_target;
+      boost::write_graphviz(oss_target, this->m_info_target->get_graph());
+      std::istringstream iss_target(oss_target.str());
+      out << "subgraph cluster_target {" << std::endl;
+      out << "label=\"target\"" << std::endl;
+      do
+	{
+	  std::getline(iss_target, line);
+	  if(line.find("}") != std::string::npos)
+	    continue;
+	  if(line.find("V") != std::string::npos)
+	    out << line << std::endl;
+	}
+      while(line.find("}") == std::string::npos);
+      out << "}" << std::endl;
+
+      out << "subgraph cluster_source {" << std::endl;
+      out << "label=\"source\"" << std::endl;
+      do
+	{
+	  std::getline(iss_source, line);
+	  if(line.find("}") != std::string::npos)
+	    continue;
+	  if(line.find("V") != std::string::npos)
+	    {
+	      while(line.find_first_of("V") != std::string::npos)
+		line = line.replace(line.find_first_of("V"), 1, "U");
+	      out << line << std::endl;
+	    }
+	}
+      while(line.find("}") == std::string::npos);
+      out << "}" << std::endl;
+
+      for(typename TransportationPlan::Edge_vv_to_flow::const_iterator 
+	    it = tplan.get_edge_to_flow_map().begin(); it != tplan.get_edge_to_flow_map().end(); it++)
+	{
+	  out << "U" << to_indices_source[it->first.first] << " -> "
+	      << "V" << to_indices_target[it->first.second] 
+	      << "[constraint=false, style=dashed, label=\"("
+	      << it->second << ", " <<  tplan.get_edge_to_cost_map()[it->first] << ")\"]" << std::endl;
+	}
+      
+      out << "}" << std::endl;
+
+      out.close();
+    }
+    //! \endcond
 
   }//end namespace Modules
 
