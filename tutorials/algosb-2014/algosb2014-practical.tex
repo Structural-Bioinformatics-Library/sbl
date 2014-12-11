@@ -249,7 +249,7 @@ sbl-bif-domains-atomic.exe -v -c -d results -f data/4OJC-trimer.pdb
   {\em interpolated approximation} is sandwiched between the inner and
   outer approximations; a {\em volume preserving approximation} is a
   particular interpolated approximation respecting the volume of the
-  input molecule or complex.
+  input molecule or complex (Fig. \ref{fig:3sgb-coarse-grained}).
 %%
 Also, the user can specify a specific treatment for
   selected a.a., for LYS, when designing models for cross-linking
@@ -275,33 +275,41 @@ sbl-ballcovor-pdb-U.exe -v -c -d results -f data/3SGB.pdb --no-water --n-inner-b
 \end{tutoC}
 
 \begin{tutoC}{
-Create the inner approximation of 3SGB with a target ratio of volume:
-the algorithm will stop when the volume of the inner approximation
-will reached a percentage of the volume of the input molecule.}
+Create the inner approximation of 3SGB with a target volume ratio:
+the algorithm halts when the volume of the inner approximation
+will reaches the prescribed  percentage of the volume of the input molecule.}
+
 sbl-ballcovor-pdb-U.exe -v -c -d results -f data/3SGB.pdb --no-water --v-inner-balls 0.75 --cc-inner
 \end{tutoC}
 
 \begin{tutoC}{
 Create the inner approximation of 3SGB with a target ratio of number of balls:
-the algorithm will stop when the number of balls of the inner approximation
-will reached a percentage of the number of atoms of the input molecule.}
+the algorithm stops when the number of balls of the inner approximation
+reaches the prescribed percentage of the number of atoms of the input molecule.}
+
 sbl-ballcovor-pdb-U.exe -v -c -d results -f data/3SGB.pdb --no-water --r-inner-balls 0.05 --cc-inner
 \end{tutoC}
 
 \begin{tutoC}{
 Create the outer and interpolated approximations of 3SGB, and
 visualize the output files using VMD. To speed up the calculation of
-the outer approximation, it is possible to set an epsilon value acting
-on the precision of the approximation.}
+the outer approximation, it is possible to set an epsilon value
+controlling the distance between the surface of the input model and
+that of the CG model produced --- recall that the criterion used by
+the algorithm is based on volumes and not distance between surfaces.}
+
 sbl-ballcovor-pdb-U.exe -v -c -d results -f data/3SGB.pdb --no-water --r-inner-balls 0.05 --cc-inner 
                         --outer --interpolated --epsilon-sampling 0.5
 \end{tutoC}
 
 
-\begin{tutoC}{The CG model can be constrained. For example, LYS can be
-    processed on their own: while all LYS can be coarse grained with
-    an input number of balls (option {\em --constraint-n-inner-balls}),
-    all the remaining atoms constituting the complementary will be
+\begin{tutoC}{The CG model can be constrained. An important type of
+    constraint consists of performing a specific processing for
+    selected amino acids. For example, in the context of cross linking
+    experiments, one may wish to process LYS independently from the
+    remaining a.a. That is, we wish to coarse grain
+LYS with dedicated balls  (option {\em --constraint-n-inner-balls}),
+    all the remaining atoms constituting the complementary being
     coarse grained as a whole with the main criterion. We switch to
     \codec{sbl-ballcovor-pdb-C}, with C for constrained, to do so. }
 sbl-ballcovor-pdb-C.exe -v -c -d results -f data/3SGB.pdb --no-water --r-inner-balls 0.05 --cc-inner
