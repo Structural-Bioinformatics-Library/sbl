@@ -559,10 +559,14 @@ sbl-emd-euclid.exe -h
 
 
 \begin{tutoC}{Compare two transition graphs computed from energy landscapes of a
-Himmelblau function. The final transportation plan is stored in a xml archive.}
+Himmelblau function. The final transportation plan is stored in a xml
+archive\toblue and in a dot file. For more visible results, it is
+possible to remove all edges from the dot file with a flow under a
+given threshold (option {\em --dot-flow}).}
 
 sbl-emd-euclid.exe -v -d results --transition-graph results/himmelblau_1__transition_graph.xml 
                                  --transition-graph results/himmelblau_2__transition_graph.xml  
+                                 --dot-flow 0.1
 \end{tutoC}
 
 
@@ -571,12 +575,14 @@ sbl-emd-euclid.exe -v -d results --transition-graph results/himmelblau_1__transi
 sbl-emd-euclid.exe -v -d results --transition-graph results/himmelblau_1__transition_graph.xml
                                  --transition-graph results/himmelblau_2__transition_graph.xml
                                  --with-connectivity --symmetric
+                                 --dot-flow 0.1
 \end{tutoC}
 
 \begin{tutoC}{Apply the same operations for comparing transition graphs from energy landscapes from BLN69:}
 
 sbl-emd-lrmsd.exe -v -d results --transition-graph results/bln69_1__transition_graph.xml
                                 --transition-graph results/bln69_2__transition_graph.xml
+                                 --dot-flow 0.1
 \end{tutoC}
 
 
