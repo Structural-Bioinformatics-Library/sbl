@@ -38,6 +38,7 @@
 \usepackage{wasysym}
 \usepackage{fancyvrb}
 \usepackage{pifont}
+\usepackage{marvosym}
 
 \usepackage{setspace}
 \usepackage{listings}
@@ -109,7 +110,7 @@ C. Is it right ?
 
 
 \newenvironment{tutoC}[1]{
-\noindent{\bf Command(s):} {#1}
+\noindent{\Bicycle\ \bf Command(s):} {#1}
 \VerbatimEnvironment
 \begin{Verbatim}[formatcom=\color{red}]}
 {\end{Verbatim}}
@@ -149,12 +150,17 @@ as follow {\em dot -Tpdf input.dot -o output.pdf} or  {\em circo -Tpdf input.dot
 \section{Mining Contacts within Macro-molecular Assemblies}
 %%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
 
-\tutoQ{Given the model of a macro-molecular assembly, how can I
-  automatically report all interfaces between sub-units, considering
-  that each chain defines a subunit?
-}
-{\codec{sbl-bif-*}}
-{These applications use a Voronoi based  model to report all pairwise interfaces  found in the structure.}
+\tutoQ{Given the model of a macro-molecular assembly, represented as a
+  collection of balls (van der Waals model, coarse grain model, etc),
+  how can I automatically report all interfaces between sub-units,
+  considering that each chain defines a subunit?  }
+%%
+{\codec{sbl-bif-*}} 
+%%
+{These applications use a Voronoi based model to report all pairwise
+  interfaces found in the structure. Both atomic resolution models and
+coarse grain models are accommodated. In the sequel, we illustrate the
+case of atomic models, using PDB files as entries.}
 
 
 \begin{tutoC}{\help}
@@ -170,18 +176,18 @@ sbl-bif-chains-atomic.exe --workflow
     between two vertices if there exists an interface between the
     corresponding chains in the crystal.  Each edge of the graph
     generated contains two numbers: the number of patches at the
-    interface, and the number of atoms involved at the interface.
+    interface, and the number of atoms involved at this interface.
     This graph can be visualized with GraphViz commands such as circo.
 }
 sbl-bif-chains-atomic.exe -v -c -d results -f data/4OJC-trimer.pdb
 circo -Tjpg results/sbl-bif-chains-atomic__interfaces_graph.dot -o interfaces_graph_circo.jpg
 
-NB: for a bigger example (8 chains),you may try to run the executable on the
+NB: for a bigger example (8 chains),you may try to run the executable on
 data/4D10-COP9signalosome.pdb
 \end{tutoC}
 
 \begin{tutoC}{The PDB loader allows one to select/discard adding water
-    molecules / hydrogens / hetatoms. For example, Investigate the changes on
+    molecules / hydrogens / hetatoms. For example, investigate the changes on
     contacts upon removing the crystal water molecules.}
 sbl-bif-chains-atomic.exe -v -c -d results -f data/4OJC-trimer.pdb --no-water
 \end{tutoC}
@@ -193,17 +199,19 @@ sbl-bif-chains-atomic.exe -v -c -d results -f data/4OJC-trimer.pdb --bif-thresho
 
 \begin{tutoC}{
 It is also possible to print the Buried Surface Area (BSA) associated
-to each partner, that is the BSA of this partner with its
-complementary in the molecule.}
+to each partner, that is the BSA of this partner buried by 
+the other chains in the assembly.}
+
 sbl-bif-chains-atomic.exe -v -c -d results -f data/4OJC-trimer.pdb --bsa
 \end{tutoC}
 
-\begin{tutoC}{Finally, assume that the domains of the chain making up
+\begin{tutoC}{Assume that the domains of the chain making up
     the trimer have been specified, see file
     data/4OJC-trimer-chain-domains.txt. The contacts between these
     domains can be found, and one can further specify inter or intra
-    chain contacts.
+    chain contacts (Fig. \ref{fig:40JC-trimer-interfaces-graph}).
 }
+
 sbl-bif-domains-atomic.exe -v -c -d results -f data/4OJC-trimer.pdb 
                            --loaded-labels data/4OJC-trimer-chain-domains.txt --bif-threshold 15 
                            --interchains-contacts-only
@@ -212,10 +220,11 @@ sbl-bif-domains-atomic.exe -v -c -d results -f data/4OJC-trimer.pdb
 \begin{figure}
 \centerline{ 
 \includegraphics[width=.8\linewidth]{figs/4OJC-trimer-interfaces-graph}}
-\caption{{\bf Interfaces graph of the trimer 4OJC where the chains are
-    divided on domains.} Each pair of domains of two different chains
-  having an interface is represented by an edge. The weights on the
-  edges are the number of atoms at the interface together with the
+\caption{{\bf Graph of contacts between domains within a homo-trimer.}
+  We consider a trimer assembled from the PDB entry 4OJC. Each chain
+  was divided into domains.  Each pair of domains of two different
+  chains having an interface is represented by an edge. The weights on
+  the edges are the number of atoms at the interface together with the
   number of patches at the interface. The interfaces with 15 or less
   atoms were removed.}
 \label{fig:40JC-trimer-interfaces-graph}
