@@ -268,10 +268,11 @@ sbl-ballcovor-pdb-U.exe --workflow
 Create the inner approximation of 3SGB with a prescribed number of
 balls, and visualize the output files using VMD. If too few balls are
 specified, the CG model may not be connected.  To enforce
-connectivity, we use the option {\em --cc-inner}). \toblue Note that
-the computation of the inner approximation may vary a lot depending on
-the number of balls to select, from few seconds to few
-minutes. \toblack}
+connectivity, we use the option {\em --cc-inner}). 
+%%
+Note that on this particular model, the computation of the inner
+approximation may require up to 2-3 minutes for $\sim 100$ balls.}
+
  
 sbl-ballcovor-pdb-U.exe -v -c -d results -f data/3SGB.pdb --no-water --n-inner-balls 20 --cc-inner
 \end{tutoC}
@@ -438,9 +439,8 @@ ruggedness.}
 \begin{tutoC}{Replicate the previous analysis on conformations of a
     coarse grain protein model, namely BLN69. Note that the distance
     used for conformations is the \lrmsd rather than the euclidean
-    distance. \toblue Note also that the computation of the NNG may
-    take few minutes due to the dimension of the points (207
-    coordinates) and the lRMSD metric. \toblack}
+    distance.  Note  that the NNG computation using the \lrmsd metric
+    may require a few minutes -- a point lives in a 207 dimensional space.}
 
 sbl-Morse-theory-based-analyzer-lrmsd.exe -v -c -d results -o "bln69_1" 
                                           --points data/bln69_1_samples_points.txt 
