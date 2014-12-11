@@ -185,16 +185,16 @@ namespace SBL
     template <class FT>
     T_Weights_file_loader<FT>::
     T_Weights_file_loader(void)
-      : Base("Weights loader"),
+      : Base("Heights loader"),
 	m_perturb_weights(false)
     {
       Base::get_options()->add_options()
-	("weights-file",
+	("heights-file",
 	 boost::program_options::value<std::vector<std::string> >(&this->m_file_names), 
-	 "Input text file of weights ")
-	("perturb-weights",
+	 "Input text file of heights ")
+	("perturb-heights",
 	 boost::program_options::value<bool>(&this->m_perturb_weights)->default_value(false)->implicit_value(true), 
-	 "Perturb the weights such that there is no identical weight, but the order remains the same for previously different weights (default is false) ");
+	 "Perturb the heights such that there is no identical heights, but the order remains the same for previously different heights (default is false) ");
     }
 
     template <class FT>

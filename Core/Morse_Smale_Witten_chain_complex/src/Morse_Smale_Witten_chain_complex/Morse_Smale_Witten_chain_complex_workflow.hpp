@@ -93,12 +93,12 @@ public:
 
     Workflow_vertex points_loader = this->m_workflow.template register_loader<Points_loader>("Points Loader");
 
-    Workflow_vertex weights_loader = this->m_workflow.template register_loader<Weights_loader>("Weights Loader");
+    Workflow_vertex weights_loader = this->m_workflow.template register_loader<Weights_loader>("Heights Loader");
 
     Workflow_vertex points_and_weights = this->m_workflow.template make_conjunction<Points_loader, Weights_loader>(points_loader, weights_loader);
 
     Workflow_vertex nng = this->m_workflow.template register_module<NNG_module>("Nearest Neighbors Graph");
-    this->m_workflow.make_module_flow(points_and_weights, nng, &set_points_for_graph, "points with weights");
+    this->m_workflow.make_module_flow(points_and_weights, nng, &set_points_for_graph, "points with heights");
 
     Workflow_vertex MSW = this->m_workflow.template register_module<MSW_chain_complex_module>("Morse Theory Based Analysis");
     this->m_workflow.make_module_flow(nng, MSW, &set_NNG, "elevated NNG");
