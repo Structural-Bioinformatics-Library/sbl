@@ -393,8 +393,14 @@ sbl-Morse-theory-based-analyzer-euclid.exe -v -c -d results -o "himmelblau_2"
 \end{tutoC}
 
 
-\begin{tutoC}{Use the sublevelset threshold for grouping the basins that merge until
-a height estimated from the output Morse theory based coalescence forest (option {\em --sublevelset}).}
+\begin{tutoC}{The sublevel set of a landscape is the portion located
+    below a given height. Note that a sublevel set consists in general
+    of several connected components, each of them consisting of basins
+    which merged before reaching the prescribed height.
+%%
+We use the sublevelset threshold to compute these connected
+components  (option {\em --sublevelset}).}
+
 sbl-Morse-theory-based-analyzer-euclid.exe -v -c -d results -o "himmelblau_2" 
                                            --nng-file results/himmelblau_2__nng.xml 
                                            --persistence 6 --sublevelset 120
@@ -426,9 +432,10 @@ ruggedness.}
 \subsection{A Simplified Protein Model: BLN69}
 %%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
 
-\begin{tutoC}{Replicate the previous analysis on conformations of a CG
-    protein model,namely BLN69. Note that the distance used for
-    conformations is the lRMSD rather than the euclidean distance.}
+\begin{tutoC}{Replicate the previous analysis on conformations of a
+    coarse grain  protein model, namely BLN69. Note that the distance used for
+    conformations is the \lrmsd rather than the euclidean distance.}
+
 sbl-Morse-theory-based-analyzer-lrmsd.exe -v -c -d results -o "bln69_1" 
                                           --points data/bln69_1_samples_points.txt 
                                           --weights data/bln69_1_samples_heights.txt 
@@ -449,15 +456,36 @@ sbl-Morse-theory-based-analyzer-lrmsd.exe -v -c -d results -o "bln69_1"
 
 \tutoQ{Given a set of conformations, having identified significant
   local minima, how can I create a {\em transition graph}, that is a
-  graph (i) whose nodes correspond to local minima, (ii) such that
-  each sample gets associated to its local minimum, and (iii) two
-  local minima get linked if there is a {\em transition} (prosaically:
-  a pass) between them?}
+  graph such that:
+%%
+\begin{itemize}
+\item nodes correspond to local minima, 
+\item each sample gets associated to the  local minimum found in the
+  basin containing that sample -- assigning a point to its local
+  minimum is an operation known as {\em quenching}.
+
+\item  two   local minima get linked if there is a {\em transition} (prosaically:
+  a pass) between them.
+  \end{itemize}
+}
 %%
 {sbl-tg-builder-from-sampled-energy-landscape*}
 %%
-{These applications apply Morse theory to create such graphs. }
+{These applications apply Morse theory to create such graphs. In any
+  case, the calculation resort to a nearest neighbor graph,
+which of  course requires specifying a metric between the samples.
+%%
+Two options are offered to quench samples ie to define the pairs
+(sample, its associated local minimum):
+%%
+\begin{itemize}
+\item quenching can be done by following edges on the NNG, an
+  operation akin to performing a gradient descent on the graph.
 
+\item if quenching has been done analytically, then, the pairs can be 
+provided in a file passed as input.
+\end{itemize}
+}
 
 \begin{tutoC}{\help}
  sbl-tg-builder-from-sampled-energy-landscape-euclid.exe -h
