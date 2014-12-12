@@ -614,7 +614,7 @@ namespace SBL
 	  to_indices_target.insert(std::make_pair(*it, i));
 	}
       for(unsigned j = 0; j + 1 < i; j++)
-	out << "S" << j << "--" << "S" << (j+1) << "[style=invis];" << std::endl;
+	out << "T" << j << "--" << "T" << (j+1) << "[style=invis];" << std::endl;
       out << "}" << std::endl;
 
       out << std::setprecision(2);
