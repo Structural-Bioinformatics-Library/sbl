@@ -268,10 +268,9 @@ sbl-ballcovor-pdb-U.exe --workflow
 Create the inner approximation of 3SGB with a prescribed number of
 balls, and visualize the output files using VMD. If too few balls are
 specified, the CG model may not be connected.  To enforce
-connectivity, we use the option {\em --cc-inner}). \toblue Note that
-the computation of the inner approximation may vary a lot depending on
-the number of balls to select, from few seconds to few
-minutes. \toblack}
+connectivity, we use the option {\em --cc-inner}). Note that the
+computation of the inner approximation may vary a lot depending on the
+number of balls to select, from few seconds to few minutes.}
  
 sbl-ballcovor-pdb-U.exe -v -c -d results -f data/3SGB.pdb --no-water --n-inner-balls 20 --cc-inner
 \end{tutoC}
@@ -438,9 +437,9 @@ ruggedness.}
 \begin{tutoC}{Replicate the previous analysis on conformations of a
     coarse grain protein model, namely BLN69. Note that the distance
     used for conformations is the \lrmsd rather than the euclidean
-    distance. \toblue Note also that the computation of the NNG may
+    distance. Note also that the computation of the NNG may
     take few minutes due to the dimension of the points (207
-    coordinates) and the lRMSD metric. \toblack}
+    coordinates) and the lRMSD metric.}
 
 sbl-Morse-theory-based-analyzer-lrmsd.exe -v -c -d results -o "bln69_1" 
                                           --points data/bln69_1_samples_points.txt 
@@ -560,7 +559,7 @@ sbl-emd-euclid.exe -h
 
 \begin{tutoC}{Compare two transition graphs computed from energy landscapes of a
 Himmelblau function. The final transportation plan is stored in a xml
-archive\toblue and in a dot file. For more visible results, it is
+archive and in a dot file. For more visible results, it is
 possible to remove all edges from the dot file with a flow under a
 given threshold (option {\em --dot-flow}).}
 
@@ -584,6 +583,20 @@ sbl-emd-lrmsd.exe -v -d results --transition-graph results/bln69_1__transition_g
                                 --transition-graph results/bln69_2__transition_graph.xml
                                  --dot-flow 0.1
 \end{tutoC}
+
+
+\begin{figure}
+\centerline{ 
+\includegraphics[width=1\linewidth]{figs/himmelblau-transportation-plan}}
+\caption{{\bf Transportation plan between two transition graphs of
+    sampled energy landscapes of the Himmelblau function.} Each
+  transition graph has four minima (the vertices) and four transition
+  states (the solid edges). The dashed edges show the flows from the
+  source vertices to the target vertices. Each dashed edge is
+  decorated by a pair indicating the ratio of the total flow and the
+  cost of this transport.  }
+\label{fig:himmelblau-example}
+\end{figure} 
 
 
 \bibliographystyle{alpha}
