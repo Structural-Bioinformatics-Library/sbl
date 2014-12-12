@@ -598,6 +598,8 @@ namespace SBL
 	  out << "S" << i << ";" << std::endl;
 	  to_indices_source.insert(std::make_pair(*it, i));
 	}
+      for(unsigned j = 0; j + 1 < i; j++)
+	out << "S" << j << "--" << "S" << (j+1) << "[style=invis];" << std::endl;
       out << "}" << std::endl;
 
 
@@ -611,6 +613,8 @@ namespace SBL
 	  out << "T" << i << ";" << std::endl;
 	  to_indices_target.insert(std::make_pair(*it, i));
 	}
+      for(unsigned j = 0; j + 1 < i; j++)
+	out << "S" << j << "--" << "S" << (j+1) << "[style=invis];" << std::endl;
       out << "}" << std::endl;
 
       out << std::setprecision(2);
