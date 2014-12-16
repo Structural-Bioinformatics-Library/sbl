@@ -1115,7 +1115,7 @@ namespace SBL
     template <class ModuleTraits, bool MaximumTag>
     typename T_Morse_theory_based_analyzer_for_weighted_graph_module<ModuleTraits, MaximumTag>::Graph*&
     T_Morse_theory_based_analyzer_for_weighted_graph_module<ModuleTraits, MaximumTag>::
-    get_graph(void)
+    get_weighted_graph(void)
     {
       return this->m_graph;
     }
