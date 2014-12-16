@@ -59,14 +59,6 @@ namespace SBL
     //This one is the base one taking the MSWCC in the constructor
     template <class MorseSmaleWittenChainComplex>
     class T_Morse_theory_based_analyzer;
-
-    //This one take a NNG in the constructor and constructs the MSWCC.
-    template <class GraphType, class MorseFunction, class DistanceFunction, class StableManifoldTraits>
-    class T_Morse_theory_based_analyzer_for_NNG;
-
-    //This one take a weighted graph in the constructor and constructs the MSWCC.
-    template <class GraphType, class MorseFunction, class StableManifoldTraits>
-    class T_Morse_theory_based_analyzer_for_weighted_graph;
   
     /**
        \addPackageComponent{Morse_theory_based_analyzer, T_Morse_theory_based_analyzer,
@@ -111,9 +103,9 @@ namespace SBL
       typedef boost::adjacency_list<boost::vecS, boost::vecS, 
 				    boost::bidirectionalS, Critical_vertex>            Disconnectivity_forest;
 
-      typedef std::vector<std::vector<Point> >                                         Stable_manifold_partition;
+      typedef std::list<std::list<Point> >                                             Stable_manifold_partition;
 
-      typedef std::vector<std::vector<Point> >                                         Sublevelsets_assignment;
+      typedef std::list<std::list<Point> >                                             Sublevelsets_assignment;
 
     private:
 
@@ -496,13 +488,13 @@ namespace SBL
 	      assignment.insert(assignment.begin(), this->m_complex->get_critical_point(*jt));
 	      //if the upper bound is lower than the threshold, put all the points
 	      if(this->m_complex->get_upper_bound_of_stable_manifold((*jt)->data()) <= threshold)
-		Stable_manifold_traits::get_points(this->m_complex.get_stable_manifold((*jt)->data()), 
+		Stable_manifold_traits::get_points(this->m_complex->get_stable_manifold((*jt)->data()), 
 						   std::inserter(assignment, assignment.begin()));
 	      //otherwise, just push the points lower than the threshold
 	      else
 		{
 		  std::vector<Point> stable_manifold;
-		  Stable_manifold_traits::get_points(this->m_complex.get_stable_manifold((*jt)->data()), 
+		  Stable_manifold_traits::get_points(this->m_complex->get_stable_manifold((*jt)->data()), 
 						     std::back_inserter(stable_manifold));
 		  for(unsigned i = 0; i < stable_manifold.size(); i++)
 		    if(this->m_complex->get_Morse_function_value(stable_manifold[i]) <= threshold)

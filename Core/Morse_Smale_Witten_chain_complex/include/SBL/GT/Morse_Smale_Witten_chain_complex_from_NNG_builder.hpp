@@ -54,7 +54,7 @@ namespace SBL
 
     //List of classes
     template <class GraphType, class HeightFunction>
-    class T_Morse_Smale_Witten_chain_complex_from_weighted_graph_builder;
+    class T_Morse_Smale_Witten_chain_complex_from_NNG_builder;
   
     /**
        \addPackageComponent{Morse_Smale_Witten_chain_complex, T_Morse_Smale_Witten_chain_complex_from_NNG_builder,
@@ -152,7 +152,7 @@ namespace SBL
 
       std::multimap<FT, Vertex> sorted_vertices;
       for(typename Graph_traits::vertex_iterator it = boost::vertices(G).first; it != boost::vertices(G).second; it++)
-	sorted_vertices.insert(std::make_pair(complex.get_height(*it), *it));
+	sorted_vertices.insert(std::make_pair(complex.get_Morse_function_value(*it), *it));
 
       std::map<Vertex, Vertex> minima;
       this->build_minima_map(sorted_vertices.begin(), sorted_vertices.end(), PG, minima);
@@ -173,9 +173,9 @@ namespace SBL
 	  std::multimap<FT, Vertex> lower_star;
 	  for(typename Graph_traits::adjacency_iterator jt = boost::adjacent_vertices(u, G).first; 
 	      jt != boost::adjacent_vertices(u, G).second; jt++)
-	    if(!(height < complex.get_height(*jt)) && uf.find_vertex(*jt) != NULL)
+	    if(!(height < complex.get_Morse_function_value(*jt)) && uf.find_vertex(*jt) != NULL)
 	      {
-		lower_star.insert(std::make_pair(complex.get_height(minima[*jt]), minima[*jt]));
+		lower_star.insert(std::make_pair(complex.get_Morse_function_value(minima[*jt]), minima[*jt]));
 	      }
 
 	  //If the lower star is empty, it is a minimum
@@ -240,10 +240,10 @@ namespace SBL
 	{
 	  Vertex u = boost::source(*it, G);
 	  Vertex v = boost::target(*it, G);
-	  if(complex.get_height(u) < complex.get_height(v))
+	  if(complex.get_Morse_function_value(u) < complex.get_Morse_function_value(v))
 	    std::swap(u, v);
 
-	  if(complex.get_height(u) - complex.get_height(PG[u]) < complex.get_height(u) - complex.get_height(v))
+	  if(complex.get_Morse_function_value(u) - complex.get_Morse_function_value(PG[u]) < complex.get_Morse_function_value(u) - complex.get_Morse_function_value(v))
 	    PG[u] = v;
 	}
     }

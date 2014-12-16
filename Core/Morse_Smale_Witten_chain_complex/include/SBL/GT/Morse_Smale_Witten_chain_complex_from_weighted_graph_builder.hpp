@@ -84,7 +84,7 @@ namespace SBL
 
       typedef typename Graph_traits::edge_descriptor                   Edge;
 
-      typedef boost::property_map<Graph, boost::edge_weight_t>::type   FT;
+      typedef typename boost::property_map<Graph, boost::edge_weight_t>::type FT;
 
       //! \name Functors
       //! @{
@@ -94,7 +94,7 @@ namespace SBL
 	return boost::get(boost::edge_weight, G, e);
       }
 
-      //! Does not work for isolted vertices.
+      //! Does not work for isolated vertices.
       inline const FT& operator()(Vertex u, Graph& G)const
       {
 	assert(boost::out_degree(u, G) > 0);
@@ -148,12 +148,12 @@ namespace SBL
 	bool   is_vertex;
       };//end struct Point_type
 
-      class Height_function : public Height_function_base
+      class Height_function : public HeightFunctionBase
       {
 
       public:
 
-	typedef Height_function_base              Base;
+	typedef HeightFunctionBase                Base;
 
 	typedef Point_type                        Point;
 
@@ -213,7 +213,7 @@ namespace SBL
     template <class GraphType, class HeightFunctionBase>
     void
     T_Morse_Smale_Witten_chain_complex_from_weighted_graph_builder<GraphType, HeightFunctionBase>::
-    operator()(const Graph& G, Morse_Smale_Witten_chain_complex& complex, Height_function& height_function)const
+    operator()(const Graph& G, Morse_Smale_Witten_chain_complex& complex, const Height_function& height_function)const
     {
       height_function.set_graph(G);
       complex.set_height_function(height_function);

@@ -247,7 +247,9 @@ namespace SBL
 
     public:
 
-      //! \brief Sets the height function of the complex.
+      inline Morse_function& get_Morse_function(void);
+
+      //! \brief Sets the Morse function of the complex.
       //! \pre Only callable if the underlying DAG is empty.
       inline void set_Morse_function(Morse_function& function);
 
@@ -542,6 +544,14 @@ namespace SBL
 	  this->m_is_internal_Morse_function = false;
 	}
       this->m_Morse_function = &function;
+    }
+
+    template <class MorseFunction, class StableManifoldTraits>
+    MorseFunction&
+    T_Morse_Smale_Witten_chain_complex<MorseFunction, StableManifoldTraits>::
+    get_Morse_function(void)
+    {
+      return *this->m_Morse_function;
     }
 
     template <class MorseFunction, class StableManifoldTraits>

@@ -139,7 +139,7 @@ namespace SBL
       }
 
       template <class Vertex>
-      inline void operator()(Vertex u, Vertex v, Forest& G)const
+      inline void operator()(Vertex u, Vertex v, const Forest& G)const
       {
 	*this->m_out <<"newpath"<<std::endl;
 	*this->m_out  << this->m_embedder(u).first << " " << this->m_embedder(u).second << " moveto" << std::endl;
@@ -155,7 +155,7 @@ namespace SBL
     private:   
 
       template <class Vertex>
-      inline bool get_bounding_box_of_subtrees_on_side_of_v(Vertex root, Vertex v, Forest& G, double& x, double& y)const
+      inline bool get_bounding_box_of_subtrees_on_side_of_v(Vertex root, Vertex v, const Forest& G, double& x, double& y)const
       {
 	x = this->m_embedder(v).first; 
 	y = this->m_embedder(v).second;
