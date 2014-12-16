@@ -107,6 +107,10 @@ namespace SBL
 
       typedef std::list<std::list<Point> >                                             Sublevelsets_assignment;
 
+      typedef boost::tuple<Critical_vertex, Critical_vertex, Critical_vertex>          Path_type;
+
+      typedef typename std::list<Path_type>                                            Paths_container;
+
     private:
 
       typedef typename boost::graph_traits<Disconnectivity_forest>::vertex_descriptor      Disconnectivity_vertex;
@@ -176,6 +180,9 @@ namespace SBL
 
       template <class OutputIterator>
       inline OutputIterator get_sublevelsets_assignment(const FT& threshold, OutputIterator out)const;
+
+      template <class OutputIterator>
+      inline OutputIterator get_paths(OutputIterator out)const;
   
       //! @}
       //! \name Simplifications
@@ -504,6 +511,24 @@ namespace SBL
 	  *out = assignment;
 	}//end for each leader
 
+      return out;
+    }
+
+    template <class MorseSmaleWittenChainComplex>
+    template <class OutputIterator>
+    OutputIterator
+    T_Morse_theory_based_analyzer<MorseSmaleWittenChainComplex>::
+    get_paths(OutputIterator out)const
+    {
+      //for each 1-saddle, record all the possible pairs of different incident minima:
+      for(typename MorseSmaleWittenChainComplex::Critical_vertices_of_same_index_iterator
+	    it = this->m_complex->critical_vertices_begin(1); it != this->m_complex->critical_vertices_end(1); it++)
+      for(typename MorseSmaleWittenChainComplex::Faces_iterator
+	    jt = this->m_complex->faces_begin(*it); jt != this->m_complex->faces_end(*it); jt++)
+	for(typename MorseSmaleWittenChainComplex::Faces_iterator
+	      kt = jt; kt != this->m_complex->faces_end(*it); kt++)
+	  if(jt != kt)
+	    *out = typename OutputIterator::container_type::value_type(*jt, *it, *kt);
       return out;
     }
 
