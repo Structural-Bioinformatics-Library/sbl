@@ -39,7 +39,7 @@ public:
 
   // typedef SBL::Models::T_Weights_file_loader<std::pair<unsigned, unsigned> >      Edges_loader;
 
-  typedef SBL::Models::T_Weights_file_loader<typename Traits::FT>                       Weights_loader;
+  typedef SBL::Models::T_Weights_file_loader<typename Traits::Morse_function::FT>      Weights_loader;
 
   //  typedef SBL::Modules::T_Module_conjunction<Edges_loader, Weights_loader>              Edges_and_weights_module;
 

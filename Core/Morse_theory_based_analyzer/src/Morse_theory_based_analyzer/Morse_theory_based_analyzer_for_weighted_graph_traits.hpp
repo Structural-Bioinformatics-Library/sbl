@@ -26,6 +26,7 @@
 #define _MORSE_THEORY_BASED_ANALYZER_FOR_WEIGHTED_GRAPH_TRAITS_HPP_
 
 #include <boost/serialization/utility.hpp>
+#include <boost/graph/adjacency_list.hpp>
 
 //List of classes
 template <class NT, bool IsReversedMorseFunction>
