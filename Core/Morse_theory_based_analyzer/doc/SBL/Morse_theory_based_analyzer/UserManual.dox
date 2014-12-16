@@ -10,42 +10,78 @@
 \tableofcontents
 
 
-\section morse-analyzer-goals Goals
 
-This package offers a set of topological analysis over the Morse Smale
-Witten chain complex. It provides the following analysis :
 
-\li the Persistence Diagram, that is a representation of the
-persistence of minima in Morse theory,
 
-\li the Stable Manifolds Partition, that is a partition of the input
-points that flow to different minima of the Morse function,
 
-\li the Sublevelsets Assignment, that is a grouping of the points of
-the stable manifolds having a Morse value function lower than a given
-threshold,
+\section sec-mtba-intro Introduction
+\comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-\li the Morse theory based Coalescence Forest, that is a forest
-representing how the stable manifolds merge when grouping them w.r.t
-the Morse function value of their points.
 
-In addition, the package offers the possibility to simplify the MSW
-chain complex using persistence algorithms, meaning that the less
-persistent minima will be removed from the MSW chain complex.
+This package offers a set of topological analysis inspired by Morse
+theory, namely the study of real valued function defined on a
+topological space.  While Morse theory is classically defined in the
+differential setting (\cite m-mt-63 and \cite bott1988morse), we are
+instead concerned with discrete structures, coded as graphs (details
+below). 
 
-This package provides also modules for analyzing Nearest Neighbors
-Graphs (NNG) and Weighted Graphs (WG). In particular, given an
-algorithm for computing the MSW chain complex from the input graph, it
-constructs the MSW chain complex, then builds the analyzer. Then, it
-offers the possibility to simplify the MSW chain complex and to
-produce the analysis mentioned just below.
+<p> The following <b>analysis</b> are provided:
 
-\section morse-analyzer-architecture Architecture of the code
+\li The critical points and their connexions.
+
+\li The Stable Manifolds Partition, that is a partition of the input
+points induced by the flow of non critical points toward critical
+points.
+
+
+\li The Persistence diagram of local minima when studying sub-level
+sets of the function.
+
+\li The sublevelsets assignment, that is the assignment of points
+whole heights is below a certain threshold to stable manifolds of
+minima whose critical value is below that threshold.
+
+\li The Disconnectivity Forest, namely the forest representing the
+ merge events observed when increasing the function value.
+
+
+<p> While the previous pieces of information can easily compute using
+a Unon-find data structure \cite eh-comptop-2010, we take a different
+route in this package. We indeed work with the Morse Smale Witten
+(MSW) chain complex, namely the bipartite graph connecting local
+minima and index one saddles \cite morse-homology-04.
+
+Working with the MSW complex instead of the initial graphs indeed
+yields several benefits:
+
+\li The MSW is an abstract structure whose complexity (size) depends
+on the number of critical points, instead of the number of
+samples. Thus, operations on sublevel sets are carried out more
+efficiently (e.g.  sublevelsets assignments for various thresholds).
+
+\li The MSW can easily be simplified to get rid of all local minima
+which are not persistent.
+
+
+<p> Practically, two types of inputs are supported:
+
+\li Nearest Neighbors Graph (NNG): a graph connecting points, each
+with a function value.
+
+\li Weighted Graph (WG): an edge valued graph, the edge weight being
+the function value.
+
+Upon building a MSW from one of these inputs, the previous analyis can
+be carried out.
+
+
+\section sec-mtba-archi Architecture
+\comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 There are two main packages :
 
-\li Morse_Smale_Witten_chain_complex : it provides the data structure
-for representing such a chain complex and algorithms for building it
+\li Morse_Smale_Witten_chain_complex : provides the data structure
+for representing the MSW chain complex, and algorithms to build it
 from a NNG or a WG.
 
 \li Morse_theory_based_analyzer : it is this package.
@@ -82,7 +118,7 @@ etc...),
 \li canceling the less persistent pairs of the complex.
 
 
-In addition to this data structure, two algorithms are provided for
+In addition to this data structure, two classes implement algorithms 
 constructing the MSW chain complex:
 
 \li
@@ -123,7 +159,7 @@ It offers the following functionality:
 
 \li accessing the persistence diagram and the coalescence forest,
 
-\li constructing the stable manifold partition,
+\li accessing the stable manifold partition,
 
 \li constructing the sublevelsets assignment for a given threshold,
 
@@ -166,6 +202,14 @@ Technically, these two modules will inherit from a more generic module
 SBL::Modules::T_Morse_theory_based_analyzer_for_graph that will also
 have as template parameter the builder of the MSW chain complex (the
 only difference between these two modules).
+
+
+
+\section sec-mtba-exples Examples
+\comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+
+
 
 \endPackageUserManual{Morse_theory_based_analyzer}
 */
