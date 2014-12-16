@@ -9,5 +9,6 @@ if(SBL_FOUND)
 
   include(${SBL_USE_FILE}) 
   create_sbl_application(sbl-Morse-theory-based-analyzer-nng-euclid) 
+  create_sbl_application(sbl-Morse-theory-based-analyzer-nng-euclid-reversed) 
 
 endif()

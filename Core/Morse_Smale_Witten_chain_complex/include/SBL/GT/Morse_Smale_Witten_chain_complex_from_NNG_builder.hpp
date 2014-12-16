@@ -53,7 +53,7 @@ namespace SBL
   { 
 
     //List of classes
-    template <class GraphType, class HeightFunction>
+    template <class GraphType, class MorseFunction>
     class T_Morse_Smale_Witten_chain_complex_from_NNG_builder;
   
     /**
@@ -80,11 +80,11 @@ namespace SBL
 
        \tparam GraphType Graph from which the complex is constructed.
 
-       \tparam HeightFunction Height function returning the height of a vertex of a given graph.
+       \tparam MorseFunction Height function returning the height of a vertex of a given graph.
 
        }
     */
-    template <class GraphType, class HeightFunction>
+    template <class GraphType, class MorseFunction>
     class T_Morse_Smale_Witten_chain_complex_from_NNG_builder
     {
 
@@ -92,13 +92,13 @@ namespace SBL
 
     public:
 
-      typedef T_Morse_Smale_Witten_chain_complex_from_NNG_builder<GraphType, HeightFunction> Self;
+      typedef T_Morse_Smale_Witten_chain_complex_from_NNG_builder<GraphType, MorseFunction>  Self;
 
       typedef GraphType                                                                      Graph;
 
-      typedef HeightFunction                                                                 Height_function;
+      typedef MorseFunction                                                                  Morse_function;
 
-      typedef typename Height_function::FT                                                   FT;
+      typedef typename Morse_function::FT                                                    FT;
 
       typedef boost::graph_traits<GraphType>                                                 Graph_traits;
 
@@ -106,7 +106,7 @@ namespace SBL
 
       typedef T_Stable_manifold_as_list_traits<Vertex>                                       Stable_manifold_traits;
 
-      typedef T_Morse_Smale_Witten_chain_complex<Height_function, Stable_manifold_traits>    Morse_Smale_Witten_chain_complex;
+      typedef T_Morse_Smale_Witten_chain_complex<Morse_function, Stable_manifold_traits>     Morse_Smale_Witten_chain_complex;
 
     private:
 
@@ -123,7 +123,7 @@ namespace SBL
 
       inline void operator()(const Graph& G, Morse_Smale_Witten_chain_complex& complex)const;
 
-      inline void operator()(const Graph& G, Morse_Smale_Witten_chain_complex& complex, Height_function& height_function)const;
+      inline void operator()(const Graph& G, Morse_Smale_Witten_chain_complex& complex, Morse_function& function)const;
 
       //! @}
       //! \name Internal Methods
@@ -142,9 +142,9 @@ namespace SBL
 
     //Implementation
 
-    template <class GraphType, class HeightFunctionBase>
+    template <class GraphType, class MorseFunction>
     void
-    T_Morse_Smale_Witten_chain_complex_from_NNG_builder<GraphType, HeightFunctionBase>::
+    T_Morse_Smale_Witten_chain_complex_from_NNG_builder<GraphType, MorseFunction>::
     operator()(const Graph& G, Morse_Smale_Witten_chain_complex& complex)const
     {
       std::map<Vertex, Vertex> PG;
@@ -218,18 +218,18 @@ namespace SBL
 
     }
 
-    template <class GraphType, class HeightFunctionBase>
+    template <class GraphType, class MorseFunction>
     void
-    T_Morse_Smale_Witten_chain_complex_from_NNG_builder<GraphType, HeightFunctionBase>::
-    operator()(const Graph& G, Morse_Smale_Witten_chain_complex& complex, Height_function& height_function)const
+    T_Morse_Smale_Witten_chain_complex_from_NNG_builder<GraphType, MorseFunction>::
+    operator()(const Graph& G, Morse_Smale_Witten_chain_complex& complex, Morse_function& function)const
     {
-      complex.set_height_function(height_function);
+      complex.set_Morse_function(function);
       Self::operator()(G, complex);
     }
 
-    template <class GraphType, class HeightFunctionBase>
+    template <class GraphType, class MorseFunction>
     void
-    T_Morse_Smale_Witten_chain_complex_from_NNG_builder<GraphType, HeightFunctionBase>::
+    T_Morse_Smale_Witten_chain_complex_from_NNG_builder<GraphType, MorseFunction>::
     build_pseudo_gradient_graph(const Graph& G, Morse_Smale_Witten_chain_complex& complex, std::map<Vertex, Vertex>& PG)const
     {
       PG.clear();
@@ -248,10 +248,10 @@ namespace SBL
 	}
     }
 
-    template <class GraphType, class HeightFunctionBase>
+    template <class GraphType, class MorseFunction>
     template <class InputIterator>
     void
-    T_Morse_Smale_Witten_chain_complex_from_NNG_builder<GraphType, HeightFunctionBase>::
+    T_Morse_Smale_Witten_chain_complex_from_NNG_builder<GraphType, MorseFunction>::
     build_minima_map(InputIterator begin, InputIterator end, std::map<Vertex, Vertex>& PG, std::map<Vertex, Vertex>& minima)const
     {
       minima.clear();

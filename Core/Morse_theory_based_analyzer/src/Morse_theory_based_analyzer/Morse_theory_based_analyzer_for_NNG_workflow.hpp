@@ -49,7 +49,7 @@ public:
 
   typedef SBL::Modules::T_Module_conjunction<Points_loader, Weights_loader>       Points_and_weights_module;
 
-  typedef SBL::Modules::T_Morse_theory_based_analyzer_for_NNG_module<Traits, false> MTB_analyzer_module;
+  typedef SBL::Modules::T_Morse_theory_based_analyzer_for_NNG_module<Traits>      MTB_analyzer_module;
 
 private:
 

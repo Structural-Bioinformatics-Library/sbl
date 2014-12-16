@@ -1,4 +1,4 @@
-//! \addExecutableToApplications{sbl-watershed-transform.exe, Computes the watershed transform of an ensemble of d-dimensional points with a given weight, Morse_Smale_Witten_chain_complex}
+//! \addExecutableToApplications{sbl-Morse-theory-based-analyzer-nng-euclid-reversed.exe, Computes the watershed transform of an ensemble of d-dimensional points with a given weight, Morse_Smale_Witten_chain_complex}
 
 #include <CGAL/Cartesian_d.h>
 #include <SBL/CSB/Least_RMSD_cartesian.hpp>
@@ -36,12 +36,12 @@ public:
 
 K::Squared_distance_d Distance::s_dist;
 
-typedef T_Morse_theory_based_analyzer_for_NNG_traits<K, Distance>  Traits;
-typedef T_Morse_theory_based_analyzer_for_NNG_workflow<Traits>     Workflow;
+typedef T_Morse_theory_based_analyzer_for_NNG_traits<K, Distance, false>  Traits;
+typedef T_Morse_theory_based_analyzer_for_NNG_workflow<Traits>            Workflow;
 
 int main(int argc, char *argv[])
 {
-  Workflow workflow("sbl-Morse-theory-based-analyzer-euclid", "This application is designed for euclidean distance.");
+  Workflow workflow("sbl-Morse-theory-based-analyzer-nng-euclid", "This application is designed for euclidean distance.");
   workflow.start(argc, argv);
   return 0;
 }

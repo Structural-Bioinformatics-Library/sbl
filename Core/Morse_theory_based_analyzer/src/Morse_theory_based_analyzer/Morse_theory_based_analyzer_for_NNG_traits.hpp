@@ -34,10 +34,10 @@
 #include <boost/serialization/utility.hpp>
 
 //List of classes
-template <class Kernel, class DistanceBase>
+template <class Kernel, class DistanceBase, bool IsReversedMorseFunction>
 struct T_Morse_theory_based_analyzer_for_NNG_traits;
 
-template <class Kernel, class DistanceBase>
+template <class Kernel, class DistanceBase, bool IsReversedMorseFunction = false>
 struct T_Morse_theory_based_analyzer_for_NNG_traits
 {
 
@@ -77,10 +77,13 @@ struct T_Morse_theory_based_analyzer_for_NNG_traits
       : graph(NULL)
     {
     }
-    inline const FT& operator()(const Point& u)const
+    inline FT operator()(const Point& u)const
     {
       assert(graph != NULL);
-      return (*graph)[u].second;
+      if(IsReversedMorseFunction)
+	return -(*graph)[u].second;
+      else
+	return (*graph)[u].second;
     }
   };
 

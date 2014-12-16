@@ -96,9 +96,9 @@ namespace SBL
     //List of classes
     template <class ModuleTraits, class MorseSmaleWittenChainComplex> 
     class T_Morse_theory_based_analyzer_module;
-    template <class ModuleTraits, bool MaximumTag> 
+    template <class ModuleTraits> 
     class T_Morse_theory_based_analyzer_for_NNG_module;
-    template <class ModuleTraits, bool MaximumTag> 
+    template <class ModuleTraits> 
     class T_Morse_theory_based_analyzer_for_weighted_graph_module;
 
     /**
@@ -314,7 +314,7 @@ namespace SBL
 
        }
     */
-    template <class ModuleTraits, bool MaximumTag = false>
+    template <class ModuleTraits>
     class T_Morse_theory_based_analyzer_for_NNG_module : 
       public T_Morse_theory_based_analyzer_module
     <ModuleTraits, 
@@ -326,7 +326,7 @@ namespace SBL
 
     public:
 
-      typedef T_Morse_theory_based_analyzer_for_NNG_module<ModuleTraits, MaximumTag>            Self;
+      typedef T_Morse_theory_based_analyzer_for_NNG_module<ModuleTraits>            Self;
 
       //! \name Traits Requirements
       //! @{
@@ -430,7 +430,7 @@ namespace SBL
 
        }
     */
-    template <class ModuleTraits, bool MaximumTag = false>
+    template <class ModuleTraits>
     class T_Morse_theory_based_analyzer_for_weighted_graph_module : 
       public T_Morse_theory_based_analyzer_module
     <ModuleTraits, 
@@ -442,7 +442,7 @@ namespace SBL
 
     public:
 
-      typedef T_Morse_theory_based_analyzer_for_weighted_graph_module<ModuleTraits, MaximumTag> Self;
+      typedef T_Morse_theory_based_analyzer_for_weighted_graph_module<ModuleTraits> Self;
 
       //! \name Traits Requirements
       //! @{
@@ -982,8 +982,8 @@ namespace SBL
 	}
     }
 
-    template <class ModuleTraits, bool MaximumTag>
-    T_Morse_theory_based_analyzer_for_NNG_module<ModuleTraits, MaximumTag>::
+    template <class ModuleTraits>
+    T_Morse_theory_based_analyzer_for_NNG_module<ModuleTraits>::
     T_Morse_theory_based_analyzer_for_NNG_module(void)
       : Base(),
 	m_nng(NULL),
@@ -991,8 +991,8 @@ namespace SBL
     {
     }
 
-    template <class ModuleTraits, bool MaximumTag>
-    T_Morse_theory_based_analyzer_for_NNG_module<ModuleTraits, MaximumTag>::
+    template <class ModuleTraits>
+    T_Morse_theory_based_analyzer_for_NNG_module<ModuleTraits>::
     T_Morse_theory_based_analyzer_for_NNG_module(const Self& other)
       : Base(other),
 	m_nng(NULL),
@@ -1000,8 +1000,8 @@ namespace SBL
     {
     }
 
-    template <class ModuleTraits, bool MaximumTag>
-    T_Morse_theory_based_analyzer_for_NNG_module<ModuleTraits, MaximumTag>::
+    template <class ModuleTraits>
+    T_Morse_theory_based_analyzer_for_NNG_module<ModuleTraits>::
     ~T_Morse_theory_based_analyzer_for_NNG_module(void)
     {
       this->m_nng = NULL;
@@ -1011,25 +1011,25 @@ namespace SBL
       this->get_Morse_Smale_Witten_chain_complex() = NULL;
     }
 
-    template <class ModuleTraits, bool MaximumTag>
-    typename T_Morse_theory_based_analyzer_for_NNG_module<ModuleTraits, MaximumTag>::Nearest_neighbors_graph*&
-    T_Morse_theory_based_analyzer_for_NNG_module<ModuleTraits, MaximumTag>::
+    template <class ModuleTraits>
+    typename T_Morse_theory_based_analyzer_for_NNG_module<ModuleTraits>::Nearest_neighbors_graph*&
+    T_Morse_theory_based_analyzer_for_NNG_module<ModuleTraits>::
     get_nearest_neighbors_graph(void)
     {
       return this->m_nng;
     }
 
-    template <class ModuleTraits, bool MaximumTag>
-    typename T_Morse_theory_based_analyzer_for_NNG_module<ModuleTraits, MaximumTag>::Morse_function*&
-    T_Morse_theory_based_analyzer_for_NNG_module<ModuleTraits, MaximumTag>::
+    template <class ModuleTraits>
+    typename T_Morse_theory_based_analyzer_for_NNG_module<ModuleTraits>::Morse_function*&
+    T_Morse_theory_based_analyzer_for_NNG_module<ModuleTraits>::
     get_Morse_function(void)
     {
       return this->m_Morse_function;
     }
 
-    template <class ModuleTraits, bool MaximumTag>
+    template <class ModuleTraits>
     void
-    T_Morse_theory_based_analyzer_for_NNG_module<ModuleTraits, MaximumTag>::
+    T_Morse_theory_based_analyzer_for_NNG_module<ModuleTraits>::
     run(bool verbose, std::ostream& out)
     {
       if(this->get_Morse_Smale_Witten_chain_complex_filename().compare("") == 0)
@@ -1041,33 +1041,33 @@ namespace SBL
       Base::run(verbose, out);
     }
 
-    template <class ModuleTraits, bool MaximumTag>
+    template <class ModuleTraits>
     bool
-    T_Morse_theory_based_analyzer_for_NNG_module<ModuleTraits, MaximumTag>::
+    T_Morse_theory_based_analyzer_for_NNG_module<ModuleTraits>::
     is_runnable(void)const
     {
       return Base::is_runnable() || (this->m_nng != NULL && this->m_Morse_function != NULL);
     }
 
-    template <class ModuleTraits, bool MaximumTag>
-    T_Morse_theory_based_analyzer_for_NNG_module<ModuleTraits, MaximumTag>*
-    T_Morse_theory_based_analyzer_for_NNG_module<ModuleTraits, MaximumTag>::
+    template <class ModuleTraits>
+    T_Morse_theory_based_analyzer_for_NNG_module<ModuleTraits>*
+    T_Morse_theory_based_analyzer_for_NNG_module<ModuleTraits>::
     clone(void)const
     {
       return new Self(*this);
     }
 
-    template <class ModuleTraits, bool MaximumTag>
+    template <class ModuleTraits>
     std::string
-    T_Morse_theory_based_analyzer_for_NNG_module<ModuleTraits, MaximumTag>::
+    T_Morse_theory_based_analyzer_for_NNG_module<ModuleTraits>::
     get_name(void)const
     {
       return "SBL::Modules::T_Morse_theory_based_analyzer_for_NNG_module";
     }
 
-    template <class ModuleTraits, bool MaximumTag>
+    template <class ModuleTraits>
     void
-    T_Morse_theory_based_analyzer_for_NNG_module<ModuleTraits, MaximumTag>::
+    T_Morse_theory_based_analyzer_for_NNG_module<ModuleTraits>::
     report(const std::string& prefix)
     {
       Base::report(prefix);
@@ -1083,8 +1083,8 @@ namespace SBL
 	}
     }
 
-    template <class ModuleTraits, bool MaximumTag>
-    T_Morse_theory_based_analyzer_for_weighted_graph_module<ModuleTraits, MaximumTag>::
+    template <class ModuleTraits>
+    T_Morse_theory_based_analyzer_for_weighted_graph_module<ModuleTraits>::
     T_Morse_theory_based_analyzer_for_weighted_graph_module(void)
       : Base(),
 	m_graph(NULL),
@@ -1092,8 +1092,8 @@ namespace SBL
     {
     }
 
-    template <class ModuleTraits, bool MaximumTag>
-    T_Morse_theory_based_analyzer_for_weighted_graph_module<ModuleTraits, MaximumTag>::
+    template <class ModuleTraits>
+    T_Morse_theory_based_analyzer_for_weighted_graph_module<ModuleTraits>::
     T_Morse_theory_based_analyzer_for_weighted_graph_module(const Self& other)
       : Base(other),
 	m_graph(NULL),
@@ -1101,8 +1101,8 @@ namespace SBL
     {
     }
 
-    template <class ModuleTraits, bool MaximumTag>
-    T_Morse_theory_based_analyzer_for_weighted_graph_module<ModuleTraits, MaximumTag>::
+    template <class ModuleTraits>
+    T_Morse_theory_based_analyzer_for_weighted_graph_module<ModuleTraits>::
     ~T_Morse_theory_based_analyzer_for_weighted_graph_module(void)
     {
       this->m_graph = NULL;
@@ -1112,25 +1112,25 @@ namespace SBL
       this->get_Morse_Smale_Witten_chain_complex() = NULL;
     }
 
-    template <class ModuleTraits, bool MaximumTag>
-    typename T_Morse_theory_based_analyzer_for_weighted_graph_module<ModuleTraits, MaximumTag>::Graph*&
-    T_Morse_theory_based_analyzer_for_weighted_graph_module<ModuleTraits, MaximumTag>::
+    template <class ModuleTraits>
+    typename T_Morse_theory_based_analyzer_for_weighted_graph_module<ModuleTraits>::Graph*&
+    T_Morse_theory_based_analyzer_for_weighted_graph_module<ModuleTraits>::
     get_weighted_graph(void)
     {
       return this->m_graph;
     }
 
-    template <class ModuleTraits, bool MaximumTag>
-    typename T_Morse_theory_based_analyzer_for_weighted_graph_module<ModuleTraits, MaximumTag>::Morse_function*&
-    T_Morse_theory_based_analyzer_for_weighted_graph_module<ModuleTraits, MaximumTag>::
+    template <class ModuleTraits>
+    typename T_Morse_theory_based_analyzer_for_weighted_graph_module<ModuleTraits>::Morse_function*&
+    T_Morse_theory_based_analyzer_for_weighted_graph_module<ModuleTraits>::
     get_Morse_function(void)
     {
       return this->m_Morse_function;
     }
 
-    template <class ModuleTraits, bool MaximumTag>
+    template <class ModuleTraits>
     void
-    T_Morse_theory_based_analyzer_for_weighted_graph_module<ModuleTraits, MaximumTag>::
+    T_Morse_theory_based_analyzer_for_weighted_graph_module<ModuleTraits>::
     run(bool verbose, std::ostream& out)
     {
       if(this->get_Morse_Smale_Witten_chain_complex_filename().compare("") == 0)
@@ -1142,33 +1142,33 @@ namespace SBL
       Base::run(verbose, out);
     }
 
-    template <class ModuleTraits, bool MaximumTag>
+    template <class ModuleTraits>
     bool
-    T_Morse_theory_based_analyzer_for_weighted_graph_module<ModuleTraits, MaximumTag>::
+    T_Morse_theory_based_analyzer_for_weighted_graph_module<ModuleTraits>::
     is_runnable(void)const
     {
       return Base::is_runnable() || (this->m_graph != NULL && this->m_Morse_function != NULL);
     }
 
-    template <class ModuleTraits, bool MaximumTag>
-    T_Morse_theory_based_analyzer_for_weighted_graph_module<ModuleTraits, MaximumTag>*
-    T_Morse_theory_based_analyzer_for_weighted_graph_module<ModuleTraits, MaximumTag>::
+    template <class ModuleTraits>
+    T_Morse_theory_based_analyzer_for_weighted_graph_module<ModuleTraits>*
+    T_Morse_theory_based_analyzer_for_weighted_graph_module<ModuleTraits>::
     clone(void)const
     {
       return new Self(*this);
     }
 
-    template <class ModuleTraits, bool MaximumTag>
+    template <class ModuleTraits>
     std::string
-    T_Morse_theory_based_analyzer_for_weighted_graph_module<ModuleTraits, MaximumTag>::
+    T_Morse_theory_based_analyzer_for_weighted_graph_module<ModuleTraits>::
     get_name(void)const
     {
       return "SBL::Modules::T_Morse_theory_based_analyzer_for_weighted_graph_module";
     }
 
-    template <class ModuleTraits, bool MaximumTag>
+    template <class ModuleTraits>
     void
-    T_Morse_theory_based_analyzer_for_weighted_graph_module<ModuleTraits, MaximumTag>::
+    T_Morse_theory_based_analyzer_for_weighted_graph_module<ModuleTraits>::
     report(const std::string& prefix)
     {
       Base::report(prefix);
