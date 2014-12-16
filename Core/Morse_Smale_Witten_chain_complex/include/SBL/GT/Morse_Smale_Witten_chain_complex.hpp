@@ -158,6 +158,8 @@ namespace SBL
 
       typedef typename Directed_acyclic_graph::Children_iterator                       Faces_iterator;
 
+      typedef typename Directed_acyclic_graph::Parents_iterator                        Cofaces_iterator;
+
       //! \name Attributes
       //! @{  
 
@@ -376,7 +378,7 @@ namespace SBL
       //for monkey saddles, disable the assert
       //      assert(this->get_number_of_faces(u) < this->get_Morse_index(u) + 1);
       assert(this->get_Morse_function_value(v) < this->get_Morse_function_value(u));
-      Edge e = this->m_dag.add_edge(u, v);
+      this->m_dag.add_edge(u, v);
     }
 
     template <class MorseFunction, class StableManifoldTraits>
@@ -587,7 +589,7 @@ namespace SBL
 	      {
 		////Be sure that all edges that are added do not involve u and v.
 		assert(F[j] != u && C[i] != v);
-		Edge e = this->m_dag.add_edge(C[i], F[j]);
+		this->m_dag.add_edge(C[i], F[j]);
 	      }
 	}
 

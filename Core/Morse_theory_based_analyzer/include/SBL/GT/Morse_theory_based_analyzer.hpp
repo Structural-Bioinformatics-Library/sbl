@@ -44,6 +44,10 @@
 
 #include <algorithm>
 
+#include <boost/graph/adjacency_list.hpp>
+
+#include <SBL/CADS/Union_find.hpp>
+
 namespace SBL
 { 
 
@@ -85,11 +89,21 @@ namespace SBL
 
       typedef MorseSmaleWittenChainComplex                                             Morse_Smale_Witten_chain_complex;
 
+      typedef typename MorseSmaleWittenChainComplex::Stable_manifold_traits            Stable_manifold_traits;
+
       typedef typename MorseSmaleWittenChainComplex::Critical_vertex                   Critical_vertex;
 
       typedef typename MorseSmaleWittenChainComplex::FT                                FT;
 
       typedef typename MorseSmaleWittenChainComplex::Point                             Point;
+
+    private:
+
+      class Is_lower_critical_vertex;
+
+      class Is_lower_pair_of_critical_vertices;
+
+    public:
 
       typedef std::multiset<std::pair<Critical_vertex, Critical_vertex>,
 			    Is_lower_pair_of_critical_vertices>                        Persistence_diagram;
@@ -108,10 +122,6 @@ namespace SBL
       typedef typename boost::graph_traits<Disconnectivity_forest>::vertex_iterator        Disconnectivity_vertices_iterator;
 
       typedef std::map<Critical_vertex, Disconnectivity_vertex>                            Disconnectivity_forest_map;
-
-      class Is_lower_critical_vertex;
-
-      class Is_lower_pair_of_critical_vertices;
 
       typedef SBL::CADS::T_Union_find_contains_with_map<Critical_vertex>                   Union_find;
 
@@ -150,10 +160,8 @@ namespace SBL
       template <class InputIterator>
       inline void process_vertices(InputIterator begin, InputIterator end);
 
-      inline void get_lower_star(const Vertex& u);
-
       template <class InputIterator>
-      inline void process_lower_star(typename Vertex_set_partition::Vertex* u, InputIterator begin, InputIterator end, std::vector<Vertex>& uf_minima);
+      inline void process_lower_star(typename Union_find::Vertex* u, InputIterator begin, InputIterator end, std::vector<Critical_vertex>& uf_minima, Union_find& uf);
   
       //! @}
       //! \name Analysis
@@ -276,8 +284,8 @@ namespace SBL
     build(void)
     {
       std::multiset<Critical_vertex, Is_lower_critical_vertex> vertices(this->m_complex);
-      std::copy(this->m_complex->critical_vertices_begin(0), this->m_complex->critical_vertices_end(0), std::back_inserter(vertices));
-      std::copy(this->m_complex->critical_vertices_begin(1), this->m_complex->critical_vertices_end(1), std::back_inserter(vertices));
+      std::copy(this->m_complex->critical_vertices_begin(0), this->m_complex->critical_vertices_end(0), std::inserter(vertices, vertices.begin()));
+      std::copy(this->m_complex->critical_vertices_begin(1), this->m_complex->critical_vertices_end(1), std::inserter(vertices, vertices.begin()));
       this->process_vertices(vertices.begin(), vertices.end());
     }
 
@@ -303,7 +311,7 @@ namespace SBL
 
 	  //Gets the lower star of the vertex and processes it.
 	  std::set<typename Union_find::Vertex*> lower_star;
-	  for(MorseSmaleWittenChainComplex::Faces_iterator 
+	  for(typename MorseSmaleWittenChainComplex::Faces_iterator 
 		jt = this->m_complex->faces_begin(*it); jt != this->m_complex->faces_end(*it); jt++)
 	    {
 	      assert(uf.find_vertex(*jt) != NULL);
@@ -318,13 +326,13 @@ namespace SBL
     template <class InputIterator>
     void
     T_Morse_theory_based_analyzer<MorseSmaleWittenChainComplex>::
-    process_lower_star(typename Union_find::Vertex* u, InputIterator begin, InputIterator end, std::vector<Vertex>& uf_minima, Union_find& uf)
+    process_lower_star(typename Union_find::Vertex* u, InputIterator begin, InputIterator end, std::vector<Critical_vertex>& uf_minima, Union_find& uf)
     {
       //If lower star is empty, it is a minimum, we update the Morse disconnectivity forest
       if(begin == end)
 	{
 	  this->m_disconnectivity_forest_map.insert(std::make_pair(u->data(), boost::add_vertex(u->data(), this->m_disconnectivity_forest)));
-	  return out;
+	  return;
 	}
 
       //If there is only one cc, it is not a saddle: we merge u in the cc and update the minimum of the cc.
@@ -423,7 +431,7 @@ namespace SBL
       std::set<Critical_vertex> visited_saddles;
 
       for(typename MorseSmaleWittenChainComplex::Critical_vertices_of_same_index_iterator
-	    it = this->m_complex->critical_vertices_begin(0); it != this->m_complex->critical_vertices_end(0))
+	    it = this->m_complex->critical_vertices_begin(0); it != this->m_complex->critical_vertices_end(0); it++)
 	{
 	  typename OutputIterator::container_type::value_type stable_manifold;
 	  stable_manifold.insert(stable_manifold.begin(), this->m_complex->get_critical_point(*it));
