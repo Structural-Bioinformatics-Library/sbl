@@ -22,16 +22,15 @@
 //                 Tom Dreyfus <tom.dreyfus@inria.fr>
 //                
 //                
-#ifndef _MORSE_SMALE_WITTEN_CHAIN_COMPLEX_TRAITS_HPP_
-#define _MORSE_SMALE_WITTEN_CHAIN_COMPLEX_TRAITS_HPP_
+#ifndef _MORSE_THEORY_BASED_ANALYZER_FOR_NNG_TRAITS_HPP_
+#define _MORSE_THEORY_BASED_ANALYZER_FOR_NNG_TRAITS_HPP_
 
 
 #include <SBL/CADS/ANN_metric_space_proximity_tree.hpp>
 #include <SBL/CADS/ANN_meta.hpp>
 
-#include <SBL/GT/Morse_Smale_Witten_chain_complex.hpp>
-
 #include <boost/serialization/utility.hpp>
+#include <boost/graph/adjacency_list.hpp>
 
 //List of classes
 template <class Kernel, class DistanceBase, bool IsReversedMorseFunction>
