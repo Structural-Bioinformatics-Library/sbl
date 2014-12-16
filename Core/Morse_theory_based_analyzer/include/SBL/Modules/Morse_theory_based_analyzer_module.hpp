@@ -98,8 +98,8 @@ namespace SBL
     class T_Morse_theory_based_analyzer_module;
     template <class ModuleTraits, bool MaximumTag> 
     class T_Morse_theory_based_analyzer_for_NNG_module;
-    // template <class ModuleTraits, bool MaximumTag> 
-    // class T_Morse_theory_based_analyzer_for_WG_module;
+    template <class ModuleTraits, bool MaximumTag> 
+    class T_Morse_theory_based_analyzer_for_weighted_graph_module;
 
     /**
        \addPackageComponent{Morse_theory_based_analyzer, T_Morse_theory_based_analyzer_module,    
@@ -435,7 +435,7 @@ namespace SBL
       public T_Morse_theory_based_analyzer_module
     <ModuleTraits, 
      typename SBL::GT::T_Morse_Smale_Witten_chain_complex_from_weighted_graph_builder
-     <typename ModuleTraits::Graph>::Morse_Smale_Witten_chain_complex>
+     <typename ModuleTraits::Graph, typename ModuleTraits::Morse_function>::Morse_Smale_Witten_chain_complex>
     {
 
       //Types
