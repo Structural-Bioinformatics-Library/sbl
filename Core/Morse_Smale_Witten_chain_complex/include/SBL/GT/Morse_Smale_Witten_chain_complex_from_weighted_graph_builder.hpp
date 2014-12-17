@@ -51,7 +51,7 @@ namespace SBL
   { 
 
     //List of classes
-    template <class GraphType, class GetWeight>
+    template <class GraphType, class GetWeight, bool IsAbstract1Saddle>
     class T_Morse_Smale_Witten_chain_complex_from_weighted_graph_builder;
   
     /**
@@ -66,7 +66,7 @@ namespace SBL
 
        }
     */
-    template <class GraphType, class GetWeight>
+    template <class GraphType, class GetWeight, bool IsAbstract1Saddle = true>
     class T_Morse_Smale_Witten_chain_complex_from_weighted_graph_builder
     {
 
@@ -74,7 +74,8 @@ namespace SBL
 
     public:
 
-      typedef T_Morse_Smale_Witten_chain_complex_from_weighted_graph_builder<GraphType, GetWeight>          Self;
+      typedef T_Morse_Smale_Witten_chain_complex_from_weighted_graph_builder<GraphType, GetWeight,
+									     IsAbstract1Saddle>             Self;
 
       typedef GraphType                                                                                     Graph;
 
@@ -140,9 +141,9 @@ namespace SBL
 
     //Implementation
 
-    template <class GraphType, class MorseFunctionBase>
+    template <class GraphType, class GetWeight, bool IsAbstract1Saddle>
     void
-    T_Morse_Smale_Witten_chain_complex_from_weighted_graph_builder<GraphType, MorseFunctionBase>::
+    T_Morse_Smale_Witten_chain_complex_from_weighted_graph_builder<GraphType, GetWeight, IsAbstract1Saddle>::
     operator()(const Graph& G, Morse_Smale_Witten_chain_complex& complex, const Morse_function& function)const
     {
       function.set_graph(&G);
@@ -164,9 +165,9 @@ namespace SBL
 	}
     }
 
-    template <class GraphType, class MorseFunctionBase>
+    template <class GraphType, class GetWeight, bool IsAbstract1Saddle>
     void
-    T_Morse_Smale_Witten_chain_complex_from_weighted_graph_builder<GraphType, MorseFunctionBase>::
+    T_Morse_Smale_Witten_chain_complex_from_weighted_graph_builder<GraphType, GetWeight, IsAbstract1Saddle>::
     operator()(const Graph& G, Morse_Smale_Witten_chain_complex& complex)const
     {
       complex.get_Morse_function().set_graph(&G);
