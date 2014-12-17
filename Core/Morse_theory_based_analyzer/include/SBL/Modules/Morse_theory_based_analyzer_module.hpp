@@ -196,8 +196,14 @@ namespace SBL
       //! Parameter for adjusting the number of trees to show on the forest.
       unsigned                                        m_show_trees;
 
-      //! Output cut disconnectivity forest only for display
+      //! Output cut disconnectivity forest only for display.
       Disconnectivity_forest                          m_cut_forest;
+
+      //! Parameter for clubing the 1-saddles within the given interval of height.
+      double                                          m_delta_height;
+
+      //! Output grouped 1-saddles disconnectivity forest only for display.
+      Disconnectivity_forest                          m_grouped_saddles_forest;
 
       //! \cond INTERNAL_PUBLIC_METHODS
   
@@ -293,6 +299,8 @@ namespace SBL
 
       template <class MSWChainComplex>
       inline void cut_disconnectivity_forest(MSWChainComplex& MSW);
+
+      inline void club_saddles_in_disconnectivity_forest(const Disconnectivity_forest& forest);
 
       //! Print the persistence diagram into a txt file, and run gnuplot for showing it.
       inline void show_persistence_diagram(const std::string& prefix, bool show);
@@ -556,13 +564,15 @@ namespace SBL
 	m_sublevelset_threshold(0),
 	m_no_popup(false),
 	m_report_full_basins(false),
-	m_show_trees(0)
+	m_show_trees(0),
+	m_delta_height(-1)
     {
       Base::get_options()->add_options()
 	("persistence-threshold", boost::program_options::value<double>(&this->m_persistence_threshold)->default_value(-1),"Persistence threshold (default -1, i.e no persistence).")
 	("sublevelset-threshold", boost::program_options::value<double>(&this->m_sublevelset_threshold)->default_value(0),"Sublevelset threshold (default 0, i.e no sublevelset).")
 	("no-popup", boost::program_options::value<bool>(&this->m_no_popup)->default_value(false)->implicit_value(true),"Prevent the graphical display of the persistence diagram and the disconnectivity forest.")
-	("show-trees", boost::program_options::value<unsigned>(&this->m_show_trees)->default_value(0),"Show only the n trees with the largest number of leaves in the disconnecitivty forest (default: show the whole forest).")
+	("show-trees", boost::program_options::value<unsigned>(&this->m_show_trees)->default_value(0),"Show only the n trees with the largest number of leaves in the disconnecitivity forest (default: show the whole forest).")
+	("delta-height", boost::program_options::value<double>(&this->m_delta_height)->default_value(-1),"Club the saddles in the displayed disconnectivity forest within intervals of the input size.")
 	("split-basins", boost::program_options::value<bool>(&this->m_report_full_basins)->default_value(false)->implicit_value(true),"Report each persistent basin into a separate plain text file (default is: a single serialized xml file).")
 	("MSW-filename", boost::program_options::value<std::string>(&this->m_MSW_filename)->default_value(""),"Load the MSW chain complex instead of computing it.");
     }
@@ -578,7 +588,8 @@ namespace SBL
 	m_sublevelset_threshold(other.m_sublevelset_threshold),
 	m_no_popup(other.m_no_popup),
 	m_report_full_basins(other.m_report_full_basins),
-	m_show_trees(other.m_show_trees)
+	m_show_trees(other.m_show_trees),
+	m_delta_height(-1)
     {
     }
 
@@ -651,6 +662,14 @@ namespace SBL
       if(this->m_show_trees > 0)
        	this->cut_disconnectivity_forest(*this->m_MSW);
 
+      if(this->m_delta_height > 0)
+	{
+	  if(this->m_show_trees > 0)
+	    this->club_saddles_in_disconnectivity_forest(this->m_cut_forest);
+	  else
+	    this->club_saddles_in_disconnectivity_forest(this->m_analyzer->get_disconnectivity_forest());
+	}
+
       this->m_analyzer->get_stable_manifold_partition(std::back_inserter(this->m_stable_manifold_partition));
       this->m_analyzer->get_persistence_intervals(std::back_inserter(this->m_persistence_intervals));
 
@@ -690,7 +709,9 @@ namespace SBL
       if(!this->m_no_popup)
 	{
 	  this->show_persistence_diagram("tmp_", true);
-	  if(this->m_show_trees > 0)
+	  if(this->m_delta_height > 0)
+	    this->show_disconnectivity_forest(this->m_grouped_saddles_forest, "tmp_", true);
+	  else if(this->m_show_trees > 0)
 	    this->show_disconnectivity_forest(this->m_cut_forest, "tmp_", true);
 	  else
 	    this->show_disconnectivity_forest(this->m_analyzer->get_disconnectivity_forest(), "tmp_", true);
@@ -774,7 +795,9 @@ namespace SBL
     report(const std::string& prefix)
     {
       this->show_persistence_diagram(prefix, false);
-      if(this->m_show_trees > 0)
+      if(this->m_delta_height > 0)
+	this->show_disconnectivity_forest(this->m_grouped_saddles_forest, prefix, false);
+      else if(this->m_show_trees > 0)
 	this->show_disconnectivity_forest(this->m_cut_forest, prefix, false);
       else
 	this->show_disconnectivity_forest(this->m_analyzer->get_disconnectivity_forest(), prefix, false);
@@ -909,6 +932,65 @@ namespace SBL
     		}
     	    }
     	}
+    }
+
+    template <class ModuleTraits, class MorseSmaleWittenChainComplex>
+    void
+    T_Morse_theory_based_analyzer_module<ModuleTraits, MorseSmaleWittenChainComplex>::
+    club_saddles_in_disconnectivity_forest(const Disconnectivity_forest& forest)
+    {
+      //first,  collect the roots that are not leaves.
+      std::map<typename boost::graph_traits<Disconnectivity_forest>::vertex_descriptor,
+	       typename boost::graph_traits<Disconnectivity_forest>::vertex_descriptor> old_vertex_to_new_vertex;
+      std::stack<typename boost::graph_traits<Disconnectivity_forest>::vertex_descriptor> vertices;
+      for(typename boost::graph_traits<Disconnectivity_forest>::vertex_iterator
+	    it = boost::vertices(forest).first;  it != boost::vertices(forest).second; it++)
+	if(boost::in_degree(*it, forest) == 0)
+	  vertices.push(*it);
+
+      //second, visit the vertices of the forest from roots to leaves:
+      while(!vertices.empty())
+	{
+	  typename boost::graph_traits<Disconnectivity_forest>::vertex_descriptor v = vertices.top();
+	  vertices.pop();
+
+	  //look for the parent of v in forest
+	  typename boost::graph_traits<Disconnectivity_forest>::vertex_descriptor parent;
+	  if(boost::in_degree(v, forest) == 0)
+	    parent = v;
+	  else
+	    parent = boost::source(*boost::in_edges(v, forest).first, forest);
+	  
+	  //if v is a root, add it in the new forest.
+	  if(parent == v)
+	    {
+	      old_vertex_to_new_vertex.insert(std::make_pair(v, boost::add_vertex(forest[v], this->m_grouped_saddles_forest)));
+	    }
+	  else
+	    {
+	      //if not, if the new saddle associated to its parent is
+	      //at a height less than delta_height, just map this old
+	      //saddle to the parent new saddle.
+	      if(this->m_MSW->get_Morse_function_value(this->m_grouped_saddles_forest[old_vertex_to_new_vertex[parent]]) <
+		 this->m_delta_height + this->m_MSW->get_Morse_function_value(forest[v]))
+		old_vertex_to_new_vertex.insert(std::make_pair(v, old_vertex_to_new_vertex[parent]));
+	      //otherwise, create a new saddle and add an edge from the new saddle of the parent to this saddle.
+	      else
+		{
+		  typename boost::graph_traits<Disconnectivity_forest>::vertex_descriptor
+		    u = boost::add_vertex(forest[v], this->m_grouped_saddles_forest);
+		  old_vertex_to_new_vertex.insert(std::make_pair(v, u));
+		  boost::add_edge(old_vertex_to_new_vertex[parent], u, this->m_grouped_saddles_forest);
+		}
+	    }//end v is not a root
+
+	  //finally, add all the incident saddles of v to the stack
+	  for(typename boost::graph_traits<Disconnectivity_forest>::adjacency_iterator
+		it = boost::adjacent_vertices(v, forest).first; it != boost::adjacent_vertices(v, forest).second; it++)
+	    vertices.push(*it);
+	}
+      
+
     }
 
     template <class ModuleTraits, class MorseSmaleWittenChainComplex>

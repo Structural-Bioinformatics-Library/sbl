@@ -274,6 +274,7 @@ namespace SBL
 
       inline unsigned number_of_leaves_in_subtree(const Forest& forest, Vertex root)
       {
+	assert(root < this->m_number_of_leaves_map.size());
 	if(this->m_number_of_leaves_map[root] > 0)
 	  return this->m_number_of_leaves_map[root];
 
