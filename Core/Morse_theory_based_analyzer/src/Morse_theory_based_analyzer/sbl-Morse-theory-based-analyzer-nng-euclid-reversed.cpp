@@ -38,7 +38,7 @@ public:
 K::Squared_distance_d Distance::s_dist;
 
 template <class Graph>
-class T_Morse_function : public T_Morse_function_for_elevated_NNG<Graph, K::FT, true>
+class T_Morse_function : public T_Morse_function_for_NNG_density_from_neighbors<Graph, K::FT, true>
 {
 };
 
