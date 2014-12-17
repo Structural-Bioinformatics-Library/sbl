@@ -53,8 +53,58 @@ namespace SBL
   { 
 
     //List of classes
-    template <class GraphType, class MorseFunction>
+    template <class GraphType, class NT>
+    class T_Distance_default_for_graph;
+    template <class GraphType, class MorseFunction, class DistanceFunction, class StableManifoldTraits>
     class T_Morse_Smale_Witten_chain_complex_from_NNG_builder;
+  
+    /**
+       \addPackageComponent{Morse_Smale_Witten_chain_complex, T_Distance_default_for_graph,
+       Base distance over vertices of a graph (1 if there is an edge, 0 otherwise)
+
+       }
+    */
+    template <class GraphType, class NT>
+    class T_Distance_default_for_graph
+    {
+
+      //Types
+
+    public:
+
+      typedef T_Distance_default_for_graph<GraphType, NT>                Self;
+
+      typedef typename boost::graph_traits<GraphType>::vertex_descriptor Point;
+
+      typedef NT                                                         FT;
+ 
+      //!\name Attributes
+      //! @{
+
+    private:
+
+      const GraphType* m_graph;
+
+      //! @}
+      //!\name Constructor
+      //! @{
+
+    public:
+
+      inline T_Distance_default_for_graph(const GraphType* graph = NULL);
+
+      //! @}
+      //!\name Functor
+      //! @{
+
+    public:
+
+      inline FT operator()(const Point& u, const Point& v)const;
+
+
+
+
+    };//end class T_Distance_default_for_graph
   
     /**
        \addPackageComponent{Morse_Smale_Witten_chain_complex, T_Morse_Smale_Witten_chain_complex_from_NNG_builder,
@@ -84,7 +134,9 @@ namespace SBL
 
        }
     */
-    template <class GraphType, class MorseFunction>
+    template <class GraphType, class MorseFunction, 
+	      class DistanceFunction = T_Distance_default_for_graph<GraphType, typename MorseFunction::FT>, 
+	      class StableManifoldTraits = T_Stable_manifold_as_list_traits<typename MorseFunction::Point> >
     class T_Morse_Smale_Witten_chain_complex_from_NNG_builder
     {
 
@@ -92,7 +144,9 @@ namespace SBL
 
     public:
 
-      typedef T_Morse_Smale_Witten_chain_complex_from_NNG_builder<GraphType, MorseFunction>  Self;
+      typedef T_Morse_Smale_Witten_chain_complex_from_NNG_builder<GraphType, MorseFunction, 
+								  DistanceFunction, 
+								  StableManifoldTraits>      Self;
 
       typedef GraphType                                                                      Graph;
 
@@ -104,9 +158,7 @@ namespace SBL
 
       typedef typename Graph_traits::vertex_descriptor                                       Vertex;
 
-      typedef T_Stable_manifold_as_list_traits<Vertex>                                       Stable_manifold_traits;
-
-      typedef T_Morse_Smale_Witten_chain_complex<Morse_function, Stable_manifold_traits>     Morse_Smale_Witten_chain_complex;
+      typedef T_Morse_Smale_Witten_chain_complex<Morse_function, StableManifoldTraits>       Morse_Smale_Witten_chain_complex;
 
     private:
 
@@ -142,9 +194,28 @@ namespace SBL
 
     //Implementation
 
-    template <class GraphType, class MorseFunction>
+    template <class GraphType, class NT>
+    T_Distance_default_for_graph<GraphType, NT>::
+    T_Distance_default_for_graph(const GraphType* graph)
+      : m_graph(graph)
+    {
+      assert(graph != NULL);
+    }
+
+    template <class GraphType, class NT>
+    NT
+    T_Distance_default_for_graph<GraphType, NT>::
+    operator()(const Point& u, const Point& v)const
+    {
+      if(boost::edge(u, v, *this->m_graph).second || boost::edge(v, u, *this->m_graph).second)
+	return 1;
+      else 
+	return 0; 
+    }
+
+    template <class GraphType, class MorseFunction, class DistanceFunction, class StableManifoldTraits>
     void
-    T_Morse_Smale_Witten_chain_complex_from_NNG_builder<GraphType, MorseFunction>::
+    T_Morse_Smale_Witten_chain_complex_from_NNG_builder<GraphType, MorseFunction, DistanceFunction, StableManifoldTraits>::
     operator()(const Graph& G, Morse_Smale_Witten_chain_complex& complex)const
     {
       std::map<Vertex, Vertex> PG;
@@ -218,20 +289,21 @@ namespace SBL
 
     }
 
-    template <class GraphType, class MorseFunction>
+    template <class GraphType, class MorseFunction, class DistanceFunction, class StableManifoldTraits>
     void
-    T_Morse_Smale_Witten_chain_complex_from_NNG_builder<GraphType, MorseFunction>::
+    T_Morse_Smale_Witten_chain_complex_from_NNG_builder<GraphType, MorseFunction, DistanceFunction, StableManifoldTraits>::
     operator()(const Graph& G, Morse_Smale_Witten_chain_complex& complex, Morse_function& function)const
     {
       complex.set_Morse_function(function);
       Self::operator()(G, complex);
     }
 
-    template <class GraphType, class MorseFunction>
+    template <class GraphType, class MorseFunction, class DistanceFunction, class StableManifoldTraits>
     void
-    T_Morse_Smale_Witten_chain_complex_from_NNG_builder<GraphType, MorseFunction>::
+    T_Morse_Smale_Witten_chain_complex_from_NNG_builder<GraphType, MorseFunction, DistanceFunction, StableManifoldTraits>::
     build_pseudo_gradient_graph(const Graph& G, Morse_Smale_Witten_chain_complex& complex, std::map<Vertex, Vertex>& PG)const
     {
+      DistanceFunction distance(&G);
       PG.clear();
       for(typename Graph_traits::vertex_iterator it = boost::vertices(G).first; it != boost::vertices(G).second; it++)
 	PG.insert(std::make_pair(*it, *it));
@@ -243,15 +315,22 @@ namespace SBL
 	  if(complex.get_Morse_function_value(u) < complex.get_Morse_function_value(v))
 	    std::swap(u, v);
 
-	  if(complex.get_Morse_function_value(u) - complex.get_Morse_function_value(PG[u]) < complex.get_Morse_function_value(u) - complex.get_Morse_function_value(v))
+	  //Here we have to use the distance function, but the problem
+	  //is the following: if P[u] = u, we do not know if it is a
+	  //minimum or a not initialized value.
+	  Vertex pu = PG[u];
+	  FT duv = distance(u, v);
+	  FT dupu = distance(u, pu);
+	  if(duv *complex.get_Morse_function_value(u) + dupu*complex.get_Morse_function_value(v) < 
+	     dupu*complex.get_Morse_function_value(u) + duv *complex.get_Morse_function_value(pu))
 	    PG[u] = v;
 	}
     }
 
-    template <class GraphType, class MorseFunction>
+    template <class GraphType, class MorseFunction, class DistanceFunction, class StableManifoldTraits>
     template <class InputIterator>
     void
-    T_Morse_Smale_Witten_chain_complex_from_NNG_builder<GraphType, MorseFunction>::
+    T_Morse_Smale_Witten_chain_complex_from_NNG_builder<GraphType, MorseFunction, DistanceFunction, StableManifoldTraits>::
     build_minima_map(InputIterator begin, InputIterator end, std::map<Vertex, Vertex>& PG, std::map<Vertex, Vertex>& minima)const
     {
       minima.clear();

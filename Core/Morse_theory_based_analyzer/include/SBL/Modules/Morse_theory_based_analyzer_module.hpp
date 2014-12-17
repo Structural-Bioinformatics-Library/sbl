@@ -319,7 +319,7 @@ namespace SBL
       public T_Morse_theory_based_analyzer_module
     <ModuleTraits, 
      typename SBL::GT::T_Morse_Smale_Witten_chain_complex_from_NNG_builder
-     <typename ModuleTraits::Nearest_neighbors_graph, typename ModuleTraits::Morse_function>::Morse_Smale_Witten_chain_complex>
+     <typename ModuleTraits::Nearest_neighbors_graph, typename ModuleTraits::Morse_function, typename ModuleTraits::Distance_graph_function>::Morse_Smale_Witten_chain_complex>
     {
 
       //Types
@@ -337,6 +337,8 @@ namespace SBL
 
       typedef typename ModuleTraits::Morse_function                                             Morse_function;
 
+      typedef typename ModuleTraits::Distance_graph_function                                    Distance_graph_function;
+
       //! @}
       //! \name Other Types
       //! @{
@@ -345,6 +347,9 @@ namespace SBL
 
       typedef SBL::GT::T_Morse_Smale_Witten_chain_complex_from_NNG_builder
       <Nearest_neighbors_graph, Morse_function>                                                 Morse_Smale_Witten_chain_complex_builder;
+
+      typedef SBL::GT::T_Morse_Smale_Witten_chain_complex_from_NNG_builder
+      <Nearest_neighbors_graph, Morse_function, Distance_graph_function>                        Morse_Smale_Witten_chain_complex_builder_normalized;
 
       typedef typename Morse_Smale_Witten_chain_complex_builder::
       Morse_Smale_Witten_chain_complex                                                          Morse_Smale_Witten_chain_complex;
@@ -361,7 +366,9 @@ namespace SBL
       Nearest_neighbors_graph* m_nng;
 
       Morse_function*          m_Morse_function;
-  
+      
+      bool                     m_normalize_gradient;
+
       //! @}
       //! \name Constructors / Destructors
       //! @{
@@ -987,8 +994,11 @@ namespace SBL
     T_Morse_theory_based_analyzer_for_NNG_module(void)
       : Base(),
 	m_nng(NULL),
-	m_Morse_function(NULL)
+	m_Morse_function(NULL),
+	m_normalize_gradient(false)
     {
+      Base::get_options()->add_options()
+	("normalize-gradient", boost::program_options::value<bool>(&this->m_normalize_gradient)->default_value(false)->implicit_value(true),"Normalize the gradient on the NNG by the distance between the vertices.");
     }
 
     template <class ModuleTraits>
@@ -1034,9 +1044,18 @@ namespace SBL
     {
       if(this->get_Morse_Smale_Witten_chain_complex_filename().compare("") == 0)
 	{
-	  Morse_Smale_Witten_chain_complex_builder builder;
-	  this->get_Morse_Smale_Witten_chain_complex() = new typename Base::Morse_Smale_Witten_chain_complex(*this->m_Morse_function);
-	  builder(*this->m_nng, *this->get_Morse_Smale_Witten_chain_complex());
+	  if(this->m_normalize_gradient)
+	    {
+	      Morse_Smale_Witten_chain_complex_builder_normalized builder;
+	      this->get_Morse_Smale_Witten_chain_complex() = new typename Base::Morse_Smale_Witten_chain_complex(*this->m_Morse_function);
+	      builder(*this->m_nng, *this->get_Morse_Smale_Witten_chain_complex());
+	    }
+	  else
+	    {
+	      Morse_Smale_Witten_chain_complex_builder builder;
+	      this->get_Morse_Smale_Witten_chain_complex() = new typename Base::Morse_Smale_Witten_chain_complex(*this->m_Morse_function);
+	      builder(*this->m_nng, *this->get_Morse_Smale_Witten_chain_complex());
+	    }
 	}
       Base::run(verbose, out);
     }

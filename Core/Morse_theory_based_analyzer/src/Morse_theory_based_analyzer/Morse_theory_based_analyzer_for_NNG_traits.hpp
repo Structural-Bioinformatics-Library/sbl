@@ -65,6 +65,25 @@ struct T_Morse_theory_based_analyzer_for_NNG_traits
     inline Nearest_neighbors_query(DistanceType& dist) : SBL::CADS::T_ANN_meta<SBL::CADS::T_ANN_metric_space_proximity_tree<DistanceType> >(dist){}
   };//end class Nearest_neighbors_query 
 
+  class Distance_graph_function
+  {
+  public:
+    typedef typename Kernel::FT FT;
+    typedef typename boost::graph_traits<Nearest_neighbors_graph>::vertex_descriptor Point;
+  private:
+    const Nearest_neighbors_graph* m_graph;
+  public:
+    inline Distance_graph_function(const Nearest_neighbors_graph* graph = NULL)
+      : m_graph(graph)
+    {
+      assert(graph != NULL);
+    }
+    inline FT operator()(const Point& u, const Point& v)const
+    {
+      return Nearest_neighbors_distance()((*this->m_graph)[u], (*this->m_graph)[v]);
+    } 
+  };
+
   class Morse_function
   {
   public:
