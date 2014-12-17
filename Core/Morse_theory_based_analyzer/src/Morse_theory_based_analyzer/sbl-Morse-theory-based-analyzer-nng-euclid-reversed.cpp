@@ -6,6 +6,8 @@
 #include "Morse_theory_based_analyzer_for_NNG_traits.hpp"
 #include "Morse_theory_based_analyzer_for_NNG_workflow.hpp"
 
+#include "Morse_functions.hpp"
+
 typedef CGAL::Cartesian_d<double>                                     K;
 
 namespace boost
@@ -35,8 +37,13 @@ public:
 
 K::Squared_distance_d Distance::s_dist;
 
-typedef T_Morse_theory_based_analyzer_for_NNG_traits<K, Distance, true>   Traits;
-typedef T_Morse_theory_based_analyzer_for_NNG_workflow<Traits>            Workflow;
+template <class Graph>
+class T_Morse_function : public T_Morse_function_for_elevated_NNG<Graph, K::FT, true>
+{
+};
+
+typedef T_Morse_theory_based_analyzer_for_NNG_traits<K, Distance, T_Morse_function>   Traits;
+typedef T_Morse_theory_based_analyzer_for_NNG_workflow<Traits>                        Workflow;
 
 int main(int argc, char *argv[])
 {

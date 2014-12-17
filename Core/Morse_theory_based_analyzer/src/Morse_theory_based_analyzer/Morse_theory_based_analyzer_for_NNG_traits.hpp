@@ -33,10 +33,10 @@
 #include <boost/graph/adjacency_list.hpp>
 
 //List of classes
-template <class Kernel, class DistanceBase, bool IsReversedMorseFunction>
+template <class Kernel, class DistanceBase, template <class Graph> class TMorseFunction>
 struct T_Morse_theory_based_analyzer_for_NNG_traits;
 
-template <class Kernel, class DistanceBase, bool IsReversedMorseFunction = false>
+template <class Kernel, class DistanceBase, template <class Graph> class TMorseFunction>
 struct T_Morse_theory_based_analyzer_for_NNG_traits
 {
 
@@ -84,26 +84,7 @@ struct T_Morse_theory_based_analyzer_for_NNG_traits
     } 
   };
 
-  class Morse_function
-  {
-  public:
-    typedef typename Kernel::FT                                                      FT;
-    typedef typename boost::graph_traits<Nearest_neighbors_graph>::vertex_descriptor Point;
-
-    const Nearest_neighbors_graph* graph;
-    inline Morse_function(void)
-      : graph(NULL)
-    {
-    }
-    inline FT operator()(const Point& u)const
-    {
-      assert(graph != NULL);
-      if(IsReversedMorseFunction)
-	return -(*graph)[u].second;
-      else
-	return (*graph)[u].second;
-    }
-  };
+  typedef TMorseFunction<Nearest_neighbors_graph>                                    Morse_function;
 
 };//end Morse_theory_based_analyzer_for_NNG_traits
 

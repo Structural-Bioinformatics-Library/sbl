@@ -1,10 +1,11 @@
 //! \addExecutableToApplications{sbl-Morse-theory-based-analyzer-nng-euclid-reversed.exe, Computes the watershed transform of an ensemble of d-dimensional points with a given weight, Morse_Smale_Witten_chain_complex}
 
 #include <CGAL/Cartesian_d.h>
-#include <SBL/CSB/Least_RMSD_cartesian.hpp>
 
 #include "Morse_theory_based_analyzer_for_NNG_traits.hpp"
 #include "Morse_theory_based_analyzer_for_NNG_workflow.hpp"
+
+#include "Morse_functions.hpp"
 
 typedef CGAL::Cartesian_d<double>                                     K;
 
@@ -35,8 +36,13 @@ public:
 
 K::Squared_distance_d Distance::s_dist;
 
-typedef T_Morse_theory_based_analyzer_for_NNG_traits<K, Distance, false>  Traits;
-typedef T_Morse_theory_based_analyzer_for_NNG_workflow<Traits>            Workflow;
+template <class Graph>
+class T_Morse_function : public T_Morse_function_for_elevated_NNG<Graph, K::FT, false>
+{
+};
+
+typedef T_Morse_theory_based_analyzer_for_NNG_traits<K, Distance, T_Morse_function>  Traits;
+typedef T_Morse_theory_based_analyzer_for_NNG_workflow<Traits>                       Workflow;
 
 int main(int argc, char *argv[])
 {
