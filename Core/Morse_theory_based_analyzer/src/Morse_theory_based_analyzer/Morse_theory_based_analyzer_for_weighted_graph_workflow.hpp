@@ -27,7 +27,7 @@
 
 #include <SBL/Modules/Morse_theory_based_analyzer_module.hpp>
 
-#include "Weights_file_loader.hpp"
+#include "Graph_loader.hpp"
 
 
 
@@ -37,11 +37,7 @@ class T_Morse_theory_based_analyzer_for_weighted_graph_workflow
 
 public:
 
-  // typedef SBL::Models::T_Weights_file_loader<std::pair<unsigned, unsigned> >      Edges_loader;
-
-  typedef SBL::Models::T_Weights_file_loader<typename Traits::Morse_function::FT>      Weights_loader;
-
-  //  typedef SBL::Modules::T_Module_conjunction<Edges_loader, Weights_loader>              Edges_and_weights_module;
+  typedef SBL::Models::T_Graph_loader<typename Traits::Graph, typename Traits::Get_weight::FT>  Graph_loader;
 
   typedef SBL::Modules::T_Morse_theory_based_analyzer_for_weighted_graph_module<Traits> MTB_analyzer_module;
 
@@ -55,14 +51,13 @@ private:
 
 public:
 
-  static inline void set_graph(SBL::Modules::Module_base& module_in, SBL::Modules::Module_base& module_out)
+  static inline void set_graph(SBL::Modules::Loader_base& loader, SBL::Modules::Module_base& module)
   {
-    // NNG_module& nng_module = (NNG_module&)module_in;
-    // MTB_analyzer_module& MSW_module = (MTB_analyzer_module&)module_out;
+    Graph_loader& graph_loader = (Graph_loader&)loader;
+    MTB_analyzer_module& MSW_module = (MTB_analyzer_module&)module;
 
-  //   MSW_module.get_nearest_neighbors_graph() = &nng_module.get_nearest_neighbors_graph();
-  //   MSW_module.get_Morse_function() = new typename Traits::Morse_function();
-  //   MSW_module.get_Morse_function()->graph = MSW_module.get_nearest_neighbors_graph();
+    MSW_module.get_weighted_graph() = &graph_loader.get_graph();
+    MSW_module.get_Morse_function() = new typename MTB_analyzer_module::Morse_function();
   }
 
   inline T_Morse_theory_based_analyzer_for_weighted_graph_workflow(const std::string& application_name, const std::string& specific_help) 
@@ -70,10 +65,10 @@ public:
   {
     this->m_workflow.add_helper(application_name + " is an application to make clusters of points from a computed weighted_graph.\n" + specific_help);
 
-    Workflow_vertex weights_loader = this->m_workflow.template register_loader<Weights_loader>("Weights Loader");
+    Workflow_vertex graph_loader = this->m_workflow.template register_loader<Graph_loader>("Graph Loader");
 
     Workflow_vertex MSW = this->m_workflow.template register_module<MTB_analyzer_module>("Morse Theory Based Analysis");
-    // this->m_workflow.make_module_flow(nng, MSW, &set_NNG, "elevated NNG");
+    this->m_workflow.make_loader_flow(graph_loader, MSW, &set_graph, "weighted graph");
 
     this->m_workflow.set_end_module(MSW);
   }

@@ -433,7 +433,8 @@ namespace SBL
 	    it = this->m_complex->critical_vertices_begin(0); it != this->m_complex->critical_vertices_end(0); it++)
 	{
 	  typename OutputIterator::container_type::value_type stable_manifold;
-	  stable_manifold.insert(stable_manifold.begin(), this->m_complex->get_critical_point(*it));
+	  if(!this->m_complex->is_abstract_critical_vertex(*it))
+	    stable_manifold.insert(stable_manifold.begin(), this->m_complex->get_critical_point(*it));
 	  Stable_manifold_traits::get_points(this->m_complex->get_stable_manifold(*it), std::inserter(stable_manifold, stable_manifold.begin()));
 
 	  //Be careful here: we put the saddles and their stable manifolds on the lowest incident minimum.
@@ -449,7 +450,8 @@ namespace SBL
 	      if(is_lowest_minimum)
 		{
 		  visited_saddles.insert(*jt);
-		  stable_manifold.insert(stable_manifold.begin(), this->m_complex->get_critical_point(*jt));
+		  if(!this->m_complex->is_abstract_critical_vertex(*jt))
+		    stable_manifold.insert(stable_manifold.begin(), this->m_complex->get_critical_point(*jt));
 		  Stable_manifold_traits::get_points(this->m_complex->get_stable_manifold(*jt), std::inserter(stable_manifold, stable_manifold.begin()));
 		}
 	    }
@@ -492,7 +494,8 @@ namespace SBL
 	  typename OutputIterator::container_type::value_type assignment;
 	  for(typename Union_find::Independent_set_iterator jt = uf.independent_set_begin(*it); jt !=  uf.independent_set_end(*it); jt++)
 	    {
-	      assignment.insert(assignment.begin(), this->m_complex->get_critical_point(*jt));
+	      if(!this->m_complex->is_abstract_critical_vertex(*jt))
+		assignment.insert(assignment.begin(), this->m_complex->get_critical_point(*jt));
 	      //if the upper bound is lower than the threshold, put all the points
 	      if(this->m_complex->get_upper_bound_of_stable_manifold((*jt)->data()) <= threshold)
 		Stable_manifold_traits::get_points(this->m_complex->get_stable_manifold((*jt)->data()), 

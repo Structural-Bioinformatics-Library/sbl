@@ -450,7 +450,7 @@ namespace SBL
       public T_Morse_theory_based_analyzer_module
     <ModuleTraits, 
      typename SBL::GT::T_Morse_Smale_Witten_chain_complex_from_weighted_graph_builder
-     <typename ModuleTraits::Graph, typename ModuleTraits::Morse_function>::Morse_Smale_Witten_chain_complex>
+     <typename ModuleTraits::Graph, typename ModuleTraits::Get_weight>::Morse_Smale_Witten_chain_complex>
     {
 
       //Types
@@ -466,7 +466,7 @@ namespace SBL
 
       typedef typename ModuleTraits::Graph                                                      Graph;
 
-      typedef typename ModuleTraits::Morse_function                                             Morse_function_base;
+      typedef typename ModuleTraits::Get_weight                                                 Get_weight;
 
       //! @}
       //! \name Other Types
@@ -475,7 +475,7 @@ namespace SBL
     public:
 
       typedef SBL::GT::T_Morse_Smale_Witten_chain_complex_from_weighted_graph_builder
-      <Graph, Morse_function_base>                                                              Morse_Smale_Witten_chain_complex_builder;
+      <Graph, Get_weight>                                                                       Morse_Smale_Witten_chain_complex_builder;
 
       typedef typename Morse_Smale_Witten_chain_complex_builder::Morse_function                 Morse_function;
 

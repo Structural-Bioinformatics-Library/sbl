@@ -143,6 +143,11 @@ template parameter \TParam{StableManifoldTraits}\> as a default type
 where the stable manifolds are simple chained lists of vertices of the
 NNG.
 
+For this last one, there is the following ambiguity:
+
+edges represent possibly abstract saddles, in the sense that there is
+not necessarily associated critical point. We first need to
+disambiguate that.
 
 \subsection morse-analyzer-architecture-analyzer Morse_theory_based_analyzer
 
