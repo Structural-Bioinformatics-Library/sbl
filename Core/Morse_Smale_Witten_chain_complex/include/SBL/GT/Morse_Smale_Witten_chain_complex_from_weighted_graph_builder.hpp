@@ -90,9 +90,9 @@ namespace SBL
 
       public:
 
-	typedef Vertex                 Point;
+	typedef typename GetWeight::value_type Point;
 	
-	typedef typename GetWeight::FT FT;
+	typedef typename GetWeight::FT         FT;
 
       private:
 

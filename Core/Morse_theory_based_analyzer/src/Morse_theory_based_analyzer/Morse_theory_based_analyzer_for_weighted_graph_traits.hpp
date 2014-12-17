@@ -112,6 +112,8 @@ struct T_Morse_theory_based_analyzer_for_weighted_graph_traits
     typedef typename Graph_traits::edge_descriptor                   Edge;
     
   public:
+
+    typedef Vertex                                                   value_type;
     
     typedef NT                                                       FT;
     
