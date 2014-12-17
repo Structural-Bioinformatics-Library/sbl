@@ -42,55 +42,37 @@ struct T_Morse_theory_based_analyzer_for_weighted_graph_traits
 
   class Morse_function
   {
+    
+    //Types
+    
   public:
-    typedef NT                                                      FT;
-    class Point
+    
+    typedef boost::graph_traits<Graph>                               Graph_traits;
+    
+    typedef typename Graph_traits::vertex_descriptor                 Vertex;
+    
+    typedef typename Graph_traits::edge_descriptor                   Edge;
+    
+    typedef NT                                                       FT;
+    
+    inline const FT& operator()(Edge e, const Graph& G)const
     {
-      typename boost::graph_traits<Graph>::vertex_descriptor m_vertex;
-      typename boost::graph_traits<Graph>::edge_descriptor   m_edge;
-      bool                                                   m_is_vertex;
-    public:
-      inline Point(typename boost::graph_traits<Graph>::vertex_descriptor vertex)
-	: m_vertex(vertex),
-	  m_edge(),
-	  m_is_vertex(true)
-      {
+      return boost::get(boost::edge_weight, G, e);
       }
-      inline Point(typename boost::graph_traits<Graph>::edge_descriptor edge)
-	: m_vertex(),
-	  m_edge(edge),
-	  m_is_vertex(false)
-      {
-      }
-    };
-
-    const Graph* graph;
-    inline Morse_function(void)
-      : graph(NULL)
+    
+    //! Does not work for isolated vertices.
+    inline const FT& operator()(Vertex u, const Graph& G)const
     {
+      assert(boost::out_degree(u, G) > 0);
+      const FT& min_height = 0;
+      for(typename Graph_traits::out_edge_iterator it = boost::out_edges(u, G).first; it != boost::out_edges(u, G).second; it++)
+	if(it == boost::out_edges(u, G).first || Morse_function::operator()(*it, G) < min_height)
+	  min_height = Morse_function::operator()(*it, G);
+      return min_height;
     }
-    inline FT operator()(const Point& u)const
-    {
-      assert(graph != NULL);
-
-      FT value;
-      if(!u.m_is_vertex)
-	value = boost::get(boost::edge_weight, *graph, u.m_edge);
-      else
-	{
-	  for(typename boost::graph_traits<Graph>::out_edge_iterator
-		it = boost::out_edges(u.m_vertex, *graph).first; it != boost::out_edges(u.m_vertex, *graph).second; it++)
-	    if(it == boost::out_edges(u.m_vertex, *graph).first || boost::get(boost::edge_weight, *graph, *it) < value)
-	      value = boost::get(boost::edge_weight, *graph, *it);
-	}
-
-      if(IsReversedMorseFunction)
-	return -value;
-      else
-	return value;
-    }
+    
   };
-
+  
 };//end Morse_theory_based_analyzer_for_NNG_traits
 
 

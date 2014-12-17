@@ -315,13 +315,16 @@ namespace SBL
 	  if(complex.get_Morse_function_value(u) < complex.get_Morse_function_value(v))
 	    std::swap(u, v);
 
-	  //Here we have to use the distance function, but the problem
-	  //is the following: if P[u] = u, we do not know if it is a
-	  //minimum or a not initialized value.
+	  //Normalization by the distance: note that if P[u] = u,
+	  //since f(v) < f(u), this means that u was not initialized
+	  //(since it is not a local minimum from f(v) < f(u)).
 	  Vertex pu = PG[u];
 	  FT duv = distance(u, v);
 	  FT dupu = distance(u, pu);
-	  if(duv *complex.get_Morse_function_value(u) + dupu*complex.get_Morse_function_value(v) < 
+	  assert(duv != 0);
+	  assert(u == pu || dupu != 0);
+	  if(u == PG[u] ||
+	     duv *complex.get_Morse_function_value(u) + dupu*complex.get_Morse_function_value(v) < 
 	     dupu*complex.get_Morse_function_value(u) + duv *complex.get_Morse_function_value(pu))
 	    PG[u] = v;
 	}

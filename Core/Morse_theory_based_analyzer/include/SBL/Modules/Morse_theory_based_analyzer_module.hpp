@@ -458,7 +458,7 @@ namespace SBL
 
       typedef typename ModuleTraits::Graph                                                      Graph;
 
-      typedef typename ModuleTraits::Morse_function                                             Morse_function;
+      typedef typename ModuleTraits::Morse_function                                             Morse_function_base;
 
       //! @}
       //! \name Other Types
@@ -467,7 +467,9 @@ namespace SBL
     public:
 
       typedef SBL::GT::T_Morse_Smale_Witten_chain_complex_from_weighted_graph_builder
-      <Graph, Morse_function>                                                                   Morse_Smale_Witten_chain_complex_builder;
+      <Graph, Morse_function_base>                                                              Morse_Smale_Witten_chain_complex_builder;
+
+      typedef typename Morse_Smale_Witten_chain_complex_builder::Morse_function                 Morse_function;
 
       typedef typename Morse_Smale_Witten_chain_complex_builder::
       Morse_Smale_Witten_chain_complex                                                          Morse_Smale_Witten_chain_complex;

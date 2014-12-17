@@ -52,12 +52,12 @@ namespace SBL
 
     //List of classes
     template <class GraphType>
-    class T_Height_function_for_weighted_graph_default;
-    template <class GraphType, class HeightFunctionBase>
+    class T_Morse_function_for_weighted_graph_default;
+    template <class GraphType, class MorseFunctionBase>
     class T_Morse_Smale_Witten_chain_complex_from_weighted_graph_builder;
   
     /**
-       \addPackageComponent{Morse_Smale_Witten_chain_complex, T_Height_function_for_weighted_graph_default,
+       \addPackageComponent{Morse_Smale_Witten_chain_complex, T_Morse_function_for_weighted_graph_default,
        Default height function for a edge-weighted graph returnind the weight of anedge or the min weight of the incident edges to a vertex.,
 
        \details 
@@ -67,14 +67,14 @@ namespace SBL
        }
     */
     template <class GraphType>
-    class T_Height_function_for_weighted_graph_default
+    class T_Morse_function_for_weighted_graph_default
     {
 
       //Types
 
     public:
 
-      typedef T_Height_function_for_weighted_graph_default<GraphType>  Self;
+      typedef T_Morse_function_for_weighted_graph_default<GraphType>  Self;
 
       typedef GraphType                                                Graph;
 
@@ -107,7 +107,7 @@ namespace SBL
 
       //! @}
 
-    };//end class T_Height_function_for_weighted_graph_default
+    };//end class T_Morse_function_for_weighted_graph_default
   
     /**
        \addPackageComponent{Morse_Smale_Witten_chain_complex, T_Morse_Smale_Witten_chain_complex_from_weighted_graph_builder,
@@ -117,11 +117,11 @@ namespace SBL
 
        \tparam GraphType Graph from which the complex is constructed.
 
-       \tparam HeightFunctionBase Base height function returning the height of a vertex or of an edge of a given graph.
+       \tparam MorseFunctionBase Base height function returning the height of a vertex or of an edge of a given graph.
 
        }
     */
-    template <class GraphType, class HeightFunctionBase = T_Height_function_for_weighted_graph_default<GraphType> >
+    template <class GraphType, class MorseFunctionBase = T_Morse_function_for_weighted_graph_default<GraphType> >
     class T_Morse_Smale_Witten_chain_complex_from_weighted_graph_builder
     {
 
@@ -129,7 +129,7 @@ namespace SBL
 
     public:
 
-      typedef T_Morse_Smale_Witten_chain_complex_from_weighted_graph_builder<GraphType, HeightFunctionBase> Self;
+      typedef T_Morse_Smale_Witten_chain_complex_from_weighted_graph_builder<GraphType, MorseFunctionBase> Self;
 
       typedef GraphType                                                                                     Graph;
 
@@ -146,14 +146,22 @@ namespace SBL
 	Edge   edge;
 
 	bool   is_vertex;
+
+	friend inline std::ostream& operator<<(std::ostream& out, const Point_type& p)
+	{
+	  if(p.is_vertex)
+	    return out << p.vertex;
+	  else
+	    return out << p.edge;
+	}
       };//end struct Point_type
 
-      class Height_function : public HeightFunctionBase
+      class Morse_function : public MorseFunctionBase
       {
 
       public:
 
-	typedef HeightFunctionBase                Base;
+	typedef MorseFunctionBase                Base;
 
 	typedef Point_type                        Point;
 
@@ -165,7 +173,7 @@ namespace SBL
 
       public:
 
-	inline Height_function(const Graph* graph = NULL)
+	inline Morse_function(const Graph* graph = NULL)
 	  : Base(),
 	    m_graph(graph)
 	{
@@ -185,11 +193,11 @@ namespace SBL
 	    return Base::operator()(p.edge, *this->m_graph);
 	}
 	
-      };//end class Height_function
+      };//end class Morse_function
 
       typedef T_Stable_manifold_as_list_traits<Point_type>                                Stable_manifold_traits;
 
-      typedef T_Morse_Smale_Witten_chain_complex<Height_function, Stable_manifold_traits> Morse_Smale_Witten_chain_complex;
+      typedef T_Morse_Smale_Witten_chain_complex<Morse_function, Stable_manifold_traits> Morse_Smale_Witten_chain_complex;
 
     private:
 
@@ -200,7 +208,7 @@ namespace SBL
 
     public:  
 
-      inline void operator()(const Graph& G, Morse_Smale_Witten_chain_complex& complex, const Height_function& height_function)const;
+      inline void operator()(const Graph& G, Morse_Smale_Witten_chain_complex& complex, const Morse_function& function)const;
 
       inline void operator()(const Graph& G, Morse_Smale_Witten_chain_complex& complex)const;
 
@@ -210,13 +218,13 @@ namespace SBL
 
     //Implementation
 
-    template <class GraphType, class HeightFunctionBase>
+    template <class GraphType, class MorseFunctionBase>
     void
-    T_Morse_Smale_Witten_chain_complex_from_weighted_graph_builder<GraphType, HeightFunctionBase>::
-    operator()(const Graph& G, Morse_Smale_Witten_chain_complex& complex, const Height_function& height_function)const
+    T_Morse_Smale_Witten_chain_complex_from_weighted_graph_builder<GraphType, MorseFunctionBase>::
+    operator()(const Graph& G, Morse_Smale_Witten_chain_complex& complex, const Morse_function& function)const
     {
-      height_function.set_graph(G);
-      complex.set_height_function(height_function);
+      function.set_graph(G);
+      complex.set_Morse_function(function);
 
       std::map<Vertex, Critical_vertex> vertices_map;
 
@@ -240,12 +248,12 @@ namespace SBL
 	}
     }
 
-    template <class GraphType, class HeightFunctionBase>
+    template <class GraphType, class MorseFunctionBase>
     void
-    T_Morse_Smale_Witten_chain_complex_from_weighted_graph_builder<GraphType, HeightFunctionBase>::
+    T_Morse_Smale_Witten_chain_complex_from_weighted_graph_builder<GraphType, MorseFunctionBase>::
     operator()(const Graph& G, Morse_Smale_Witten_chain_complex& complex)const
     {
-      complex.get_height_function().set_graph(G);
+      complex.get_Morse_function().set_graph(G);
 
       std::map<Vertex, Critical_vertex> vertices_map;
 

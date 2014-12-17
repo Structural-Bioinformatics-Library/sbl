@@ -16,7 +16,6 @@ namespace boost
     void serialize(Archive& ar, typename K::Point_d& p, boost::serialization::version_type flags)
     {
       std::list<K::FT> coords(p.cartesian_begin(), p.cartesian_end());
-      unsigned dim = p.dimension();
       ar & boost::serialization::make_nvp("coordinates", coords);
       p = typename K::Point_d(coords.size(), coords.begin(), coords.end());
     }
