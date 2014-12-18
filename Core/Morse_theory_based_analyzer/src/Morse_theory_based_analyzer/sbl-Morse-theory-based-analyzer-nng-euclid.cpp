@@ -37,9 +37,7 @@ public:
 K::Squared_distance_d Distance::s_dist;
 
 template <class Graph>
-class T_Morse_function : public T_Morse_function_for_elevated_NNG<Graph, K::FT, false>
-{
-};
+class T_Morse_function : public T_Morse_function_for_elevated_NNG<Graph, K::FT, false>{};
 
 typedef T_Morse_theory_based_analyzer_for_NNG_traits<K, Distance, T_Morse_function>  Traits;
 typedef T_Morse_theory_based_analyzer_for_NNG_workflow<Traits>                       Workflow;

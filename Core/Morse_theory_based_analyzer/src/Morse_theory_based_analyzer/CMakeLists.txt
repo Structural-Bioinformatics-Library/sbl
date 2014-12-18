@@ -8,6 +8,7 @@ find_package(SBL)
 if(SBL_FOUND)
 
   include(${SBL_USE_FILE}) 
+  create_sbl_application(sbl-Morse-theory-based-analyzer-nng-angular-density) 
   create_sbl_application(sbl-Morse-theory-based-analyzer-nng-euclid) 
   create_sbl_application(sbl-Morse-theory-based-analyzer-nng-euclid-reversed) 
   create_sbl_application(sbl-Morse-theory-based-analyzer-wg) 
