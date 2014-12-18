@@ -183,7 +183,7 @@ analyzing a NNG: in this case, the Traits class of the module should
 define the types for the Graph, the Morse function, and a
 Distance_function to be used when one wants normalized flows;
 
-\li SBL::Modules::T_Morse_theory_based_analyzer_for_WG_module, for
+\li SBL::Modules::T_Morse_theory_based_analyzer_for_weighted_graph_module, for
 analyzing a WG: in this case, the Traits class of the module should
 define the types for the Graph and the Morse function (how to access
 to the weights of the vertices and the edges).
