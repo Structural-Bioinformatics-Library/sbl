@@ -1,0 +1,23 @@
+Running:  ./build/sbl-compatch.exe --shelling-forest data/1vfb_atom_shelling_tree_A.xml --shelling-forest data/1vfb_atom_shelling_tree_B.xml -d results --comparison-mode g -v -o -l
+
+Atom Shelling Forests Loader
+Statistics:
+
+Shelling Forests Comparison
+Statistics:
+-- Dissimilarity Score: 0.940828
+-- Forest Edit Script: 
+-- -- 4 matching
+-- -- 0 insertions
+-- -- 1 deletions
+
+Report...
+
+End Run
+
+General Statistics:
+Times elapsed for computations (in seconds):
+-- Atom Shelling Forests Loader: 0.007
+-- Shelling Forests Comparison: 0.509
+Total: 0.516
+

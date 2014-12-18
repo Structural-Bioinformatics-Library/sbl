@@ -1,0 +1,612 @@
+\documentclass{article}
+%% packages
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\usepackage{amssymb}
+\usepackage{amsmath}
+%%\usepackage{amsthm}
+\usepackage{algorithm}
+\usepackage[noend]{algorithmic}
+
+\usepackage{hyperref} %% inclusion after algorithm: mandatory
+\usepackage{url}
+
+\usepackage{boxedminipage}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{rotating}
+
+\usepackage{xspace}
+\usepackage{nicefrac}
+%\usepackage{underscore}
+
+\usepackage{comment}
+\usepackage{soul}
+\usepackage{verbatim}%%block comment
+
+%% writing in French!
+\usepackage[utf8]{inputenc}
+\usepackage{csquotes} % \textquote{}
+
+%% Misc 
+\usepackage{xparse}   % \NewDocumentCommand
+%\usepackage{fp}       % floating point calculations: cf macro GanttLine
+%\usepackage{eurosym}  % \euro symbol
+%\usepackage{bibtopic}
+\usepackage[usenames,dvipsnames]{xcolor}
+
+\usepackage{fullpage}
+\usepackage{wasysym}
+\usepackage{fancyvrb}
+\usepackage{pifont}
+\usepackage{marvosym}
+
+\usepackage{setspace}
+\usepackage{listings}
+\usepackage{lstautogobble}
+
+
+%% macros
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\input{.latex_location_macros.sty}
+
+\input{sty-abs/macros-envs.sty}
+\input{sty-abs/macros-comments.sty}
+\input{sty-abs/macros-code.sty}
+\input{sty-abs/macros-symbols.sty}
+
+%\renewcommand{	ored}{\color{black}}
+%\renewcommand{	oblue}{\color{black}}
+
+\title{Modeling Contacts in Macro-molecular Assemblies: \\ Practical}
+\author{Frederic.Cazals@inria.fr, Tom.Dreyfus@inria.fr}
+
+%% Main
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\begin{document}
+\maketitle
+
+\begin{abstract}
+This tutorial aims at using several tools from the {\em Structural
+  Bioinformatics Library}\footnote{To be released soon.}, of interest
+for modeling large macro-molecular assemblies.
+
+The binaries provided can be found in practical/bin, and the data
+files in practical/data.  
+\end{abstract}
+
+\tableofcontents
+
+
+\newpage
+
+
+\begin{comment}
+NB: public version of EFF-1 has only one chain, so we cannot look at
+interfaces between chains. From the PDB, we can download the file
+4OJC.pdb1 that is an assembly file with three models of the same
+chain. I modify this file to have one model with three chains A, B and
+C. Is it right ?
+\end{comment}
+
+
+%\newcommand{\wpq}[1]{w_{#1}}
+%\smallskip
+
+\newcommand{\tutoQ}[3]{
+\noindent \ding{37}\ {\bf Goal:} #1
+\smallskip
+
+\noindent \ding{42}\ {\bf Application(s):} \underline{#2}
+\smallskip
+
+\noindent \ding{45}\ {\bf Rationale:} #3
+\medskip
+}
+
+\newcommand{\tutoA}[1]{
+\noindent{\bf Application(s):} #1
+\medskip
+}
+
+
+\newenvironment{tutoC}[1]{
+\noindent{\Bicycle\ \bf Command(s):} {#1}
+\VerbatimEnvironment
+\begin{Verbatim}[formatcom=\color{red}]}
+{\end{Verbatim}}
+
+
+
+
+\begin{comment}
+\lstnewenvironment{tutoC}[1]{
+% \lstset{
+%     autogobble,
+%     basicstyle=\ttfamily,
+%     columns=fullflexible,
+%     breaklines=true,
+%     keepspaces=true,}
+\noindent{\bf Command(s):} {#1}
+%%\makebox[\textwidth]{{\bf Command(s):} {#1}}
+{\singlespacing\lstset{language=sh}}}
+{}
+\end{comment}
+
+
+
+% \newenvironment{MyVerbatim}[1]{
+% \subsection*{#1}
+% \VerbatimEnvironment
+% \begin{Verbatim}[formatcom=\color{red}]
+% }
+% {\end{Verbatim}}
+
+\newcommand{\help}{The first command provides
+  the help of the application. The second one 
+generates the workflow of the application as a .dot file to be visualized with  GraphViz
+as follow {\em dot -Tpdf input.dot -o output.pdf} or  {\em circo -Tpdf input.dot -o output.pdf}}
+
+
+\section{Mining Contacts within Macro-molecular Assemblies}
+%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
+
+\tutoQ{Given the model of a macro-molecular assembly, represented as a
+  collection of balls (van der Waals model, coarse grain model, etc),
+  how can I automatically report all interfaces between sub-units,
+  considering that each chain defines a subunit?  }
+%%
+{\codec{sbl-bif-*}} 
+%%
+{These applications use a Voronoi based model to report all pairwise
+  interfaces found in the structure. Both atomic resolution models and
+coarse grain models are accommodated. In the sequel, we illustrate the
+case of atomic models, using PDB files as entries.}
+
+
+\begin{tutoC}{\help}
+sbl-bif-chains-atomic.exe -h
+sbl-bif-chains-atomic.exe --workflow
+\end{tutoC}
+
+
+\begin{tutoC}{Consider the PDB entry 4OJC, from which a trimer has
+    been built (data/4OJC-trimer.pdb). Using the following commands,
+    we investigate the interfaces between the chains. That is, we
+    report a graph whose vertices are the chains, with one edge
+    between two vertices if there exists an interface between the
+    corresponding chains in the crystal.  Each edge of the graph
+    generated contains two numbers: the number of patches at the
+    interface, and the number of atoms involved at this interface.
+    This graph can be visualized with GraphViz commands such as circo.
+}
+sbl-bif-chains-atomic.exe -v -c -d results -f data/4OJC-trimer.pdb
+circo -Tjpg results/sbl-bif-chains-atomic__interfaces_graph.dot -o interfaces_graph_circo.jpg
+
+NB: for a bigger example (8 chains),you may try to run the executable on
+data/4D10-COP9signalosome.pdb
+\end{tutoC}
+
+\begin{tutoC}{The PDB loader allows one to select/discard adding water
+    molecules / hydrogens / hetatoms. For example, investigate the changes on
+    contacts upon removing the crystal water molecules.}
+sbl-bif-chains-atomic.exe -v -c -d results -f data/4OJC-trimer.pdb --no-water
+\end{tutoC}
+
+\begin{tutoC}{Sometimes, tiny interfaces are observed. Filter them out
+    using a threshold on the number atoms, say 15.}
+sbl-bif-chains-atomic.exe -v -c -d results -f data/4OJC-trimer.pdb --bif-threshold 15
+\end{tutoC}
+
+\begin{tutoC}{
+It is also possible to print the Buried Surface Area (BSA) associated
+to each partner, that is the BSA of this partner buried by 
+the other chains in the assembly.}
+
+sbl-bif-chains-atomic.exe -v -c -d results -f data/4OJC-trimer.pdb --bsa
+\end{tutoC}
+
+\begin{tutoC}{Assume that the domains of the chain making up
+    the trimer have been specified, see file
+    data/4OJC-trimer-chain-domains.txt. The contacts between these
+    domains can be found, and one can further specify inter or intra
+    chain contacts (Fig. \ref{fig:40JC-trimer-interfaces-graph}).
+}
+
+sbl-bif-domains-atomic.exe -v -c -d results -f data/4OJC-trimer.pdb 
+                           --loaded-labels data/4OJC-trimer-chain-domains.txt --bif-threshold 15 
+                           --interchains-contacts-only
+\end{tutoC}
+
+\begin{figure}
+\centerline{ 
+\includegraphics[width=.8\linewidth]{figs/4OJC-trimer-interfaces-graph}}
+\caption{{\bf Graph of contacts between domains within a homo-trimer.}
+  We consider a trimer assembled from the PDB entry 4OJC. Each chain
+  was divided into domains.  Each pair of domains of two different
+  chains having an interface is represented by an edge. The weights on
+  the edges are the number of atoms at the interface together with the
+  number of patches at the interface. The interfaces with 15 or less
+  atoms were removed.}
+\label{fig:40JC-trimer-interfaces-graph}
+\end{figure} 
+
+
+\newpage
+\section{Designing Coarse Grain Models}
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+
+\tutoQ{Given a model represented as a collection of balls, typically a
+  model in a PDB file, how can I
+  design a coarse grain model, respecting as much as possible the
+  volume of the input molecule?}
+{\codec{sbl-ballcovor*}}
+%%
+{These applications   design coarse grain models by approximating the
+  molecular volume: an {\em inner approximation} approximates it by
+  default; an {\em outer approximation} approximates it by excess; an
+  {\em interpolated approximation} is sandwiched between the inner and
+  outer approximations; a {\em volume preserving approximation} is a
+  particular interpolated approximation respecting the volume of the
+  input molecule or complex (Fig. \ref{fig:3sgb-coarse-grained}).
+%%
+Also, the user can specify a specific treatment for
+  selected a.a., for LYS, when designing models for cross-linking
+  experiments.
+%%
+While the CG models produced do not embed any connectivity, a
+connectivity can of course be added upon generating the balls making
+up the approximation.  }
+
+
+\begin{tutoC}{\help}
+sbl-ballcovor-pdb-U.exe -h
+sbl-ballcovor-pdb-U.exe --workflow
+\end{tutoC}
+
+\begin{tutoC}{
+Create the inner approximation of 3SGB with a prescribed number of
+balls, and visualize the output files using VMD. If too few balls are
+specified, the CG model may not be connected.  To enforce
+connectivity, we use the option {\em --cc-inner}). 
+%%
+Note that on this particular model, the computation of the inner
+approximation may require up to 2-3 minutes for $\sim 100$ balls.} 
+sbl-ballcovor-pdb-U.exe -v -c -d results -f data/3SGB.pdb --no-water --n-inner-balls 20 --cc-inner
+\end{tutoC}
+
+\begin{tutoC}{
+Create the inner approximation of 3SGB with a target volume ratio:
+the algorithm halts when the volume of the inner approximation
+will reaches the prescribed  percentage of the volume of the input
+molecule.}
+
+sbl-ballcovor-pdb-U.exe -v -c -d results -f data/3SGB.pdb --no-water --v-inner-balls 0.75 --cc-inner
+\end{tutoC}
+
+\begin{tutoC}{
+Create the inner approximation of 3SGB with a target ratio of number of balls:
+the algorithm stops when the number of balls of the inner approximation
+reaches the prescribed percentage of the number of atoms of the input molecule.}
+
+sbl-ballcovor-pdb-U.exe -v -c -d results -f data/3SGB.pdb --no-water --r-inner-balls 0.05 --cc-inner
+\end{tutoC}
+
+\begin{tutoC}{
+Create the outer and interpolated approximations of 3SGB, and
+visualize the output files using VMD. To speed up the calculation of
+the outer approximation, it is possible to set an epsilon value
+controlling the distance between the surface of the input model and
+that of the CG model produced --- recall that the criterion used by
+the algorithm is based on volumes and not distance between surfaces.}
+
+sbl-ballcovor-pdb-U.exe -v -c -d results -f data/3SGB.pdb --no-water --r-inner-balls 0.05 --cc-inner 
+                        --outer --interpolated --epsilon-sampling 0.5
+\end{tutoC}
+
+
+\begin{tutoC}{The CG model can be constrained. An important type of
+    constraint consists of performing a specific processing for
+    selected amino acids. For example, in the context of cross linking
+    experiments, one may wish to process LYS independently from the
+    remaining a.a. That is, we wish to coarse grain
+LYS with dedicated balls  (option {\em --constraint-n-inner-balls}),
+    all the remaining atoms constituting the complementary being
+    coarse grained as a whole with the main criterion. We switch to
+    \codec{sbl-ballcovor-pdb-C}, with C for constrained, to do so. }
+sbl-ballcovor-pdb-C.exe -v -c -d results -f data/3SGB.pdb --no-water --r-inner-balls 0.05 --cc-inner
+                        -C LYS --constraint-n-inner-balls 3
+\end{tutoC}
+
+
+\begin{figure}
+\centerline{ 
+\includegraphics[width=1\linewidth]{figs/3sgb-coarse-grained}}
+\caption{{\bf Inner / Outer / Interpolated approximations for 3SGB
+    (1690 atoms).} Five percent of the number of atoms were used for
+  the inner approximation, leading to 86 balls representing 84\% of
+  the input volume.}
+\label{fig:3sgb-coarse-grained}
+\end{figure} 
+
+\newpage
+\section{Energy Landscapes and their Topography}
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\subsection{A Toy Example in 2D}
+%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
+
+
+\tutoQ{Given a set of points (a point may represent an individual, a
+  molecular conformation, etc), each point being endowed with an
+  elevation (the fitness of an individual, the energy or score of a
+  conformation,  \dots), how can I model the
+  topography of that landscape, i.e. report local minima and their
+attraction  basins (watersheds), saddles connecting basins (passes in
+a mountain range), etc?}  
+%%
+{sbl-Morse-theory-based-analyzer*}
+%%
+{These applications use Morse theory related ideas to describe the
+  topography of a sampled landscape. The first step consists of
+  building a Nearest Neighbor Graph (NNG) connecting each point to its
+  neighbor. In  a second step, this graph is used to  perform the analysis.
+}
+
+
+\begin{tutoC}{\help}
+sbl-Morse-theory-based-analyzer-euclid.exe  -h
+sbl-Morse-theory-based-analyzer-euclid.exe  --workflow
+\end{tutoC}
+
+\begin{tutoC}{
+We consider a simple height function $z=f(x,y)$, the Himmelblau
+function
+(Fig. \ref{fig:himmelblau-example}).
+%%
+Run the analysis over a sampling of Himmelblau function in 2D defined
+by a file of points (option {\em --points}) and a file listing the
+values of the Himmelblau function for each input point ({\em
+  --heights}). The persistence diagram and the Morse theory based coalescence
+forest appear on the screen and are also dumped into two files.
+%%
+In case neighboring points have equal values, ties must be broken,
+which is done by option {\em --perturb}. It is also possible to vary
+the minimal number of neighbors for each vertex in the NNG (option
+{\em num-neighbors}).}
+
+sbl-Morse-theory-based-analyzer-euclid.exe -v -c -d results -o "himmelblau_2" 
+                                           --points data/himmelblau_2_points.txt 
+                                           --heights data/himmelblau_2_heights.txt 
+                                           --perturb --num-neighbors 8
+\end{tutoC}
+
+\begin{tutoC}{Persistence can be used to remove non significant local
+    minima. Use the persistence diagram for estimating a persistence threshold for
+eliminating not-significant minima (option {\em --persistence}). 
+
+We note in passing that the previous calculations resulted in storing
+the NNG within an xml archive. This NNG can be loaded with {\em
+  --nng-file}), so as to skip its calculation.}
+
+sbl-Morse-theory-based-analyzer-euclid.exe -v -c -d results -o "himmelblau_2" 
+                                           --nng-file results/himmelblau_2__nng.xml 
+                                           --persistence 6
+\end{tutoC}
+
+
+\begin{tutoC}{The sublevel set of a landscape is the portion located
+    below a given height. Note that a sublevel set consists in general
+    of several connected components, each of them consisting of basins
+    which merged before reaching the prescribed height.
+%%
+We use the sublevelset threshold to compute these connected
+components  (option {\em --sublevelset}).}
+
+sbl-Morse-theory-based-analyzer-euclid.exe -v -c -d results -o "himmelblau_2" 
+                                           --nng-file results/himmelblau_2__nng.xml 
+                                           --persistence 6 --sublevelset 120
+\end{tutoC}
+
+
+\begin{figure}
+\centerline{ 
+\includegraphics[width=1\linewidth]{figs/himmelblau-example}}
+\caption{{\bf Height field analysis of the Himmelblau function
+    $f(x,y) = (x^2+y-11)^2 + (x+y^2-7)^2$.} The function has four local
+  minima, four index one saddles, and one local maximum.
+%%
+The left and right columns respectively represent the function as
+defined in the previous equation, and to a noisy version obtained by
+adding Gaussian noise (noisy Himmelblau).
+%%
+{\bf (Top row)} Plots of the function. The inset on the right side
+indicates the noise.
+%%
+{\bf (Bottom row)} Morse coalescence trees. While that of Himmelblau
+features three saddles corresponding to the merges between the four
+basin, that of noisy Himmelblau contains more events due its
+ruggedness.}
+\label{fig:himmelblau-example}
+\end{figure} 
+
+
+\subsection{A Simplified Protein Model: BLN69}
+%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
+
+\begin{tutoC}{Replicate the previous analysis on conformations of a
+    coarse grain protein model, namely BLN69. Note that the distance
+    used for conformations is the \lrmsd rather than the euclidean
+    distance.  Note  that the NNG computation using the \lrmsd metric
+    may require a few minutes -- a point lives in a 207 dimensional space.}
+sbl-Morse-theory-based-analyzer-lrmsd.exe -v -c -d results -o "bln69_1" 
+                                          --points data/bln69_1_samples_points.txt 
+                                          --heights data/bln69_1_samples_heights.txt 
+                                          --perturb --num-neighbors 15
+
+sbl-Morse-theory-based-analyzer-lrmsd.exe -v -c -d results -o "bln69_1" 
+                                          --nng-file results/bln69_1__nng.xml 
+                                          --persistence 0.1
+
+sbl-Morse-theory-based-analyzer-lrmsd.exe -v -c -d results -o "bln69_1" 
+                                          --nng-file results/bln69_1__nng.xml 
+                                          --persistence 0.1 --sublevelset 1
+\end{tutoC}
+
+\newpage
+\section{Sampled Energy Landscapes:  Transition Graphs}
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\tutoQ{Given a set of conformations, having identified significant
+  local minima, how can I create a {\em transition graph}, that is a
+  graph such that:
+%%
+\begin{itemize}
+\item nodes correspond to local minima, 
+\item each sample gets associated to the  local minimum found in the
+  basin containing that sample -- assigning a point to its local
+  minimum is an operation known as {\em quenching}.
+
+\item  two   local minima get linked if there is a {\em transition} (prosaically:
+  a pass) between them.
+  \end{itemize}?
+}
+%%
+{sbl-tg-builder-from-sampled-energy-landscape*}
+%%
+{These applications apply Morse theory to create such graphs. In any
+  case, the calculation resort to a nearest neighbor graph,
+which of  course requires specifying a metric between the samples.
+%%
+Two options are offered to quench samples ie to define the pairs
+(sample, its associated local minimum):
+%%
+\begin{itemize}
+\item quenching can be done by following edges on the NNG, an
+  operation akin to performing a gradient descent on the graph.
+
+\item if quenching has been done analytically, then, the pairs can be 
+provided in a file passed as input.
+\end{itemize}
+}
+
+\begin{tutoC}{\help}
+ sbl-tg-builder-from-sampled-energy-landscape-euclid.exe -h
+\end{tutoC}
+
+
+\begin{tutoC}{Run the construction of the transition graph of the energy
+landscape of the Himmelblau function from the NNG built before:}
+sbl-tg-builder-from-sampled-energy-landscape-euclid.exe -v -d results -o "himmelblau_1" 
+                                                        --nng-file results/himmelblau_1__nng.xml
+\end{tutoC}
+
+
+\begin{tutoC}{Run the construction of the transition graph of the energy
+landscape of BLN69 with minima files (second options {\em --points}
+and {\em --energies}) with an appropriate number of neighbors for
+NNG. 
+Due to the high dimensionality of the system, the quenched points are
+provided using the option {\em  --samples-to-mins}). 
+%%
+Note also that the transition graph should be connected, that is a
+consequence of the connectivity of the NNG : the NNG connectivity can
+be forced (option {\em --nng-connected}); if NNG is not connected
+while the input minimal number of neighbors per vertex is reached, the
+application fails and stops.}
+
+sbl-tg-builder-from-sampled-energy-landscape-lrmsd.exe -v -d results -o "bln69_1" 
+                                                       --points data/bln69_1_samples_points.txt 
+                                                       --energies data/bln69_1_samples_heights.txt
+                                                       --samples-to-mins data/bln69_1_samples2mins.txt
+                                                       --points data/bln69_1_minima_points.txt
+                                                       --energies data/bln69_1_minima_heights.txt 
+                                                       --num-neighbors 10 --nng-connected 15
+\end{tutoC}
+
+
+\newpage
+\section{Conformations Ensembles: Comparisons}
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+
+\tutoQ{How can I compare two sets of conformations
+$P=\{ (p_1, \wpq{p_1}), \dots, (p_J, \wpq{p_J})\}$ and \\
+$Q=\{ (q_1, \wpq{q_1}), \dots, (q_K, \wpq{q_K})\}$,
+where  the $\wpq{\cdot}$ are  positive weights representing say the
+{\em probabilities / propensities} of the conformations?
+%%
+Likewise, assuming that the conformations in $P$ are connected and
+define a graph, and likewise in $Q$, how can I compare these two sets
+while taking the connectivity information into account?}
+%%
+{sbl-emd*}
+%%
+{Assume that each point codes one conformation, and that we have a
+  distance between conformations, typically the \lrmsd.  The
+  applications \codec{sbl-emd*} implement various Earth Mover Distance related metrics
+%%
+In particular the basic EMD just uses the weights, while EMD-CC
+(Connectivity Constraints) also takes into account connectivity
+information, if any.}
+
+\begin{tutoC}{\help}
+sbl-emd-euclid.exe -h  
+\end{tutoC}
+
+
+\begin{tutoC}{Compare two transition graphs computed from energy landscapes of a
+Himmelblau function. The final transportation plan is stored in a xml
+archive and in a dot file. For more visible results, it is
+possible to remove all edges from the dot file with a flow under a
+given threshold (option {\em --dot-flow}).}
+
+sbl-emd-euclid.exe -v -d results --transition-graph results/himmelblau_1__transition_graph.xml 
+                                 --transition-graph results/himmelblau_2__transition_graph.xml  
+                                 --dot-flow 0.1
+\end{tutoC}
+
+
+\begin{tutoC}{Use connectivity constraints and symmetry for comparing the different outputs:}
+
+sbl-emd-euclid.exe -v -d results --transition-graph results/himmelblau_1__transition_graph.xml
+                                 --transition-graph results/himmelblau_2__transition_graph.xml
+                                 --with-connectivity --symmetric
+                                 --dot-flow 0.1
+\end{tutoC}
+
+\begin{tutoC}{Apply the same operations for comparing transition graphs from energy landscapes from BLN69:}
+
+sbl-emd-lrmsd.exe -v -d results --transition-graph results/bln69_1__transition_graph.xml
+                                --transition-graph results/bln69_2__transition_graph.xml
+                                 --dot-flow 0.1
+\end{tutoC}
+
+
+\begin{figure}
+\centerline{ 
+\includegraphics[width=1\linewidth]{figs/himmelblau-transportation-plan}}
+\caption{{\bf Transportation plan between two transition graphs of
+    sampled energy landscapes of the Himmelblau function.} Each
+  transition graph has four minima (the vertices) and four transition
+  states (the solid edges). The dashed edges show the flows from the
+  source vertices to the target vertices. Each dashed edge is
+  decorated by a pair indicating the ratio of the total flow and the
+  cost of this transport.  }
+\label{fig:himmelblau-example}
+\end{figure} 
+
+
+\bibliographystyle{alpha}
+\bibliographystyle{unsrt}
+\bibliography{}
+
+%% For journals like Proteins etc
+%\renewcommand{\figurename}{Figure S\hspace{-.05cm}~}
+%\renewcommand{\tablename}{Table S~}
+%\setcounter{figure}{0}
+%\setcounter{table}{0}
+\end{document}
+
+
+

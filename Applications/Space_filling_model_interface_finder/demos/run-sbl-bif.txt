@@ -1,2 +1,2 @@
-sbl-bif-atomic.exe -f data/1vfb.pdb -w -v -o -l -d results
-sbl-bif-loaded-labels-atomic.exe -f data/secret-C_elegans-EFF-1.pdb -P data/secret-C_elegans-EFF-1-partners.txt -w -v -o -l -d results
+sbl-bif-chains-atomic.exe -f data/1vfb.pdb -w -v -o -l -d results
+sbl-bif-domains-atomic.exe -f data/secret-C_elegans-EFF-1.pdb --loaded-labels data/secret-C_elegans-EFF-1-partners.txt -w -v -o -l -d results

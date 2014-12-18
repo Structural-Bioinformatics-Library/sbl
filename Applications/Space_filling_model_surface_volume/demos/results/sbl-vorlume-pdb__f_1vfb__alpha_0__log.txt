@@ -1,0 +1,46 @@
+Running:  ./build/sbl-vorlume-pdb.exe -f data/1vfb.pdb -d results -v -o -l
+
+Molecule File Loader
+Statistics:
+Number of loaded PDB files: 1
+Details for each file:
+-- file 1:
+-- -- Number of loaded atoms: 2731
+-- -- Number of discarded atoms: 0
+-- -- Number of discarded waters: 48
+-- -- Number of discarded hydrogens: 677
+-- -- Number of other discarded hetatoms: 0
+
+Alpha Complex
+Statistics:
+Triangulation: 
+-- number of finite simplices (from vertices to tetrahedra): 2731 20802 36061 17989
+Alpha-complex: 
+-- number of finite simplices (from vertices to tetrahedra): 2731 18227 29340 13837
+-- Betti numbers (d=0, 1, 2): 1 8 14
+-- Euler characteristic: 7
+
+Boundary
+Statistics:
+Number of items on the boundary: 
+-- (vertices / halfedges / faces): 3332 10006 1691
+
+Report...
+
+Surface / Volume
+Statistics:
+Total volume      : 64648
+Total surface area: 15211
+
+Report...
+
+End Run
+
+General Statistics:
+Times elapsed for computations (in seconds):
+-- Molecule File Loader: 0.025
+-- Alpha Complex: 0.155
+-- Boundary: 1.302
+-- Surface / Volume: 2.302
+Total: 3.784
+

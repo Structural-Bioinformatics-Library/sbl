@@ -56,11 +56,16 @@ this partner.}
    the <b>partners' forest</b>, and the one associated to the
    mediators is called the <b>mediators' forest</b>.
 
-   \Example{The simple case corresponds to a protein-protein
+   \sbl_begin{example}
+   The simple case corresponds to a protein-protein
    complex, with the partners' forest reduced to two trees, each
-   reduced to its root, which defines a primitive label.}
+   reduced to its root, which defines a primitive label.
+   \sbl_end{example}
 
-   \Example{An antibody (or immunoglobulin or IG) is a
+   \n
+
+   \sbl_begin{example}
+   An antibody (or immunoglobulin or IG) is a
    molecule from the immune system coming in several isotypes, see the <a
    HREF="http://en.wikipedia.org/wiki/Antibody"> Wikipedia Antibody </a>
    page.  Consider an antibody whose isotype is IgD or IgE or IgG --- the
@@ -72,18 +77,20 @@ this partner.}
    binding (FAB) regions, each involving one heavy and one light
    chain. This results in a partners' forest with five primitive labels
    (the Ag, the two heavy chains and the two light chains of IG), and
-   three hierarchical labels (the two FAB regions and the IG itself).
-   
+   three hierarchical labels (the two FAB regions and the IG itself).\n
    Note that the decomposition can even be refined, since the variable
    domain of each chain can be decomposed into three complementarity
-   determining regions (CDR) flanked by four framework regions.}
+   determining regions (CDR) flanked by four framework regions.
+   \sbl_end{example}
 
    \n
 
-   \Remark{Consider the situation where the mediators' forest is
+   \sbl_begin{remark}
+   Consider the situation where the mediators' forest is
    composed of several trees: one can add an abstract mediator as the
    root of all the mediators' trees, allowing to aggregate all the
-   mediators.}
+   mediators.
+   \sbl_end{remark}
 
 \section mol-system-label-traits-requirements Requirements
 

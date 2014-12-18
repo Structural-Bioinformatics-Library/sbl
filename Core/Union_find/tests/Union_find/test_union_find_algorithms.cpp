@@ -1,11 +1,16 @@
-#include <iostream>
-#include <cstdlib>
 #include <SBL/CADS/Union_find.hpp>
+#include <algorithm>
+#include <iostream>
+#include <fstream>
+#include <cstdlib>
 
-typedef CADS::T_Union_find_contains<unsigned> Union_find;
+typedef SBL::CADS::T_Union_find_contains<unsigned> Union_find;
+typedef Union_find::Vertex                         Vertex;
+typedef std::pair<Vertex*, Vertex*>                Edge;
 
-struct Are_in_same_cc
+class Are_in_same_cc
 {
+public:
   bool operator()(const Union_find::Vertex* u, const Union_find::Vertex* v)const
   {
     return (u->data() + v->data()) % 2 == 0;
@@ -14,14 +19,23 @@ struct Are_in_same_cc
 
 int main(int argv, char** argc)
 {
-
-  unsigned n = 100;
-  if(argv > 1)
-    n = atoi(argc[1]);
+  if(argv < 2) return -1;
 
   Union_find uf;
-  for(unsigned i = 0; i < n; i++)
-    uf.make_set(i);
+
+  std::ifstream in(argc[1]);
+  //Store all edges from the file. 
+  std::vector<Edge> edges;
+  while(!in.eof()){
+    unsigned u, v; 
+    in >> u;
+    if(in.eof()) continue;
+    in >> v;
+    if(in.eof()) continue;
+    while(uf.get_number_of_vertices() <= std::max(u, v))
+      uf.make_set(uf.get_number_of_vertices());
+    edges.push_back(Edge(uf[u], uf[v]));
+  }
 
   std::cout << "Testing quadratic_union... ";
   uf.quadratic_union(Are_in_same_cc());
@@ -29,10 +43,6 @@ int main(int argv, char** argc)
   std::cout << "passed." << std::endl;
 
   uf.reset();
-
-  std::list<std::pair<Union_find::Vertex*, Union_find::Vertex*> > edges;
-  for(unsigned i = 0; i < n - 2; i++)
-    edges.push_back(std::make_pair(uf[i], uf[i+2]));
 
   std::cout << "Testing union_from_edges... ";
   uf.union_from_edges(edges.begin(), edges.end());

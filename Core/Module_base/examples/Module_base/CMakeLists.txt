@@ -1,14 +1,16 @@
 cmake_minimum_required(VERSION 2.6)
 
-set(SBL_USE_LIBS CGAL)
+set(SBL_USE_LIBS CGAL MPFR GMP Boost)
 find_package(SBL)
 
 if ( SBL_FOUND )
 
   include(${SBL_USE_FILE}) 
 
-  create_single_source_sbl_program(example_module_simple)
-  create_single_source_sbl_program(example_module_with_file_loader)
-  create_single_source_sbl_program(example_module_with_multiples)
+  create_sbl_program(example_without_module)
+  create_sbl_program(example_module_simple)
+  create_sbl_program(example_module_optional)
+  create_sbl_program(example_module_with_file_loader)
+  create_sbl_program(example_module_with_loop_flow)
 
 endif()

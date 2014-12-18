@@ -10,59 +10,13 @@ body {
         counter-reset: remark;
 	counter-reset: example;
 	counter-reset: definition;
+	counter-reset: problem;
 }
 
 div {
         counter-reset: section; 
         counter-reset: sub-section; 
         counter-reset: sub-sub-section; 
-}
-
-div.redcomment {
-        color: red;
-	font-weight: bold;
-}
-
-div.bluecomment {
-        color: blue;
-	font-weight: bold;
-}
-
-div.definition {
-        counter-increment: definition;
-	font-weight: italic;
-	background-color: silver;
-}
-
-div.definition:before {
-	font-weight: bold;
-	text-decoration: underline;
-	content: "Definition " counter(definition) ".";
-}
-
-div.example {
-        counter-increment: example;
-	font-weight: italic;
-	background-color: silver;
-}
-
-div.example:before {
-	font-weight: bold;
-	text-decoration: underline;
-	content: "Example " counter(example) ".";
-}
-
-
-div.remark {
-        counter-increment: remark;
-	font-weight: italic;
-	background-color: silver;
-}
-
-div.remark:before {
-	font-weight: bold;
-	text-decoration: underline;
-	content: "Remark " counter(remark) ".";
 }
 
 /* @group Heading Levels */
@@ -72,6 +26,10 @@ h1 {
         counter-reset: sub-section; 
 	font-size: 150%;
 }
+
+h1 a.anchor:before  { 
+        content: counter(section) "."; 
+} 
 
 .title {
 	font-size: 150%;
@@ -85,14 +43,6 @@ h2 {
 	font-size: 120%;
 }
 
-h3 {
-	font-size: 100%;
-}
-
-h1 a.anchor:before  { 
-        content: counter(section) "."; 
-} 
-
 h2 a.anchor:before  { 
         content: counter(section) "." counter(sub-section) "."; 
 }
@@ -100,6 +50,10 @@ h2 a.anchor:before  {
 h3 a.anchor:before  { 
         counter-increment: sub-sub-section;
         content: counter(section) "." counter(sub-section) "." counter(sub-sub-section) "."; 
+}
+
+h3 {
+	font-size: 100%;
 }
 
 h1, h2, h3, h4, h5, h6 {
@@ -1235,4 +1189,71 @@ tr.heading h2 {
     overflow:inherit;
     display:inline;
   }
+}
+
+
+/* latex like environments */
+
+div.red {
+        color: red;
+	font-weight: bold;
+}
+
+div.blue {
+        color: blue;
+	font-weight: bold;
+}
+
+div.comment {
+        display: none
+}
+
+div.definition {
+        counter-increment: definition;
+	font-weight: italic;
+	background-color: silver;
+}
+
+div.definition:before {
+	font-weight: bold;
+	text-decoration: underline;
+	content: "Definition " counter(definition) ".";
+}
+
+div.example {
+        counter-increment: example;
+	font-weight: italic;
+	background-color: silver;
+}
+
+div.example:before {
+	font-weight: bold;
+	text-decoration: underline;
+	content: "Example " counter(example) ".";
+}
+
+
+div.remark {
+        counter-increment: remark;
+	font-weight: italic;
+	background-color: silver;
+}
+
+div.remark:before {
+	font-weight: bold;
+	text-decoration: underline;
+	content: "Remark " counter(remark) ".";
+}
+
+
+div.problem {
+        counter-increment: problem;
+	font-weight: italic;
+	background-color: silver;
+}
+
+div.problem:before {
+	font-weight: bold;
+	text-decoration: underline;
+	content: "Problem " counter(problem) ".";
 }

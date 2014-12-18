@@ -4,8 +4,9 @@
 #include <iostream>
  
 
-struct Point_type
+class Point_type
 {
+public:
   double x;
   double y;
   Point_type(void) : x(0), y(0){}
@@ -23,8 +24,9 @@ typedef boost::property<boost::edge_weight_t, double>                           
 typedef boost::adjacency_list<boost::vecS, boost::vecS, boost::undirectedS, Point_type, Edge_property> Graph;
 typedef boost::graph_traits<Graph>::vertex_descriptor                                             Vertex;
 
-struct Distance
+class Distance
 {
+public:
   typedef double FT;
   typedef Vertex Point;
   Graph* m_G;

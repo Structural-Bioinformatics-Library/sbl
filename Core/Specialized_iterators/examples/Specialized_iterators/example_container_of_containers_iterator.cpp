@@ -10,8 +10,8 @@ typedef std::vector<Index_set>   Index_set_vector;
 
 //The iterator is instantiated with a const iterator over the outer
 //container
-typedef CADS::T_Container_of_containers_const_iterator<Index_set_vector::const_iterator>  
-Container_of_containers_const_iterator;
+typedef SBL::CADS::T_Container_of_containers_const_iterator
+<Index_set_vector::const_iterator>                           Container_of_containers_const_iterator;
 
 int main()
 {

@@ -155,7 +155,7 @@ from CGAL. It reads a file containing three dimensional points and
 insert them in the triangulation. Then, it compute the area of the
 dual of all finite edges in the triangulation.
 
-\include "Triangulations_extensions_3/example_delaunay_triangulation_extension_3.cpp"
+\include "Triangulations_extensions_3/example_Delaunay_triangulation_extension_3.cpp"
 
 \subsection sec-triangulations-extensions_3-examples-regular Regular_triangulation_extension Example
 
@@ -166,7 +166,7 @@ spheres and insert them in a weighted \f$\alpha\f$-complex. Then, for
 each finite cell with a regular or singular facet, it checks the
 orientation of this facet.
 
-\include "Triangulations_extensions_3/example_regular_triangulation_extension_3.cpp"
+\include "Triangulations_extensions_3/example_regular_triangulation_3_VMD_draw.cpp"
 
 \endPackageUserManual{Triangulations_extensions_3}
 */
