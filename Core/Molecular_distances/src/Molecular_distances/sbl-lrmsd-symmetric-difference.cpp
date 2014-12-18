@@ -1,4 +1,4 @@
-//! \addExecutableToCore{sbl-lrmsd-symmetric-difference.exe, Compute the symmetric difference of two sets of conformations using the l-RMSD distance between the conformations (one least per input plain txt file), Least_RMSD}
+//! \addExecutableToCore{sbl-lrmsd-symmetric-difference.exe, Compute the symmetric difference of two sets of conformations using the l-RMSD distance between the conformations (one least per input plain txt file), Molecular_distances}
 
 #include "sbl_lrmsd.hpp"
 #include <SBL/Models/Points_d_file_loader.hpp>

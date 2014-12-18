@@ -1,3 +1,27 @@
+// Copyright (c) 2008-2014 Inria Sophia Antipolis - Méditerranée (France).
+// All rights reserved.
+//
+// This file is part of the STRUCTURAL BIOINFORMATICS LIBRARY (SBL, see http://sbl.inria.fr).
+// Inria freely grants, for the duration of the copyright, the worldwide non-exclusive right
+// to use this file for non-commercial research purposes only.
+// This file remains at your institution and is not published, distributed, 
+// or otherwise transferred or made available to other than institution employees
+// and students involved in research under your supervision.
+//
+// NO COMMERCIAL USE, EXPLOITATION NOR DISTRIBUTION IS AUTHORIZED BY THIS LICENSE. 
+// PLEASE CONTACT Inria IF SUCH USE IS DESIRED (sbl-contact@inria.fr).
+//
+// This file is provided "as is" and user undertakes to use the file on its own and entire liability. 
+// Any express or implied warranties, including, but not limited to, the implied warranties of merchantability 
+// and fitness for a particular purpose are disclaimed.
+//
+// You should have received a copy of the license along with SBL (see LICENSE.txt). 
+// If not, see <http://sbl.inria.fr/license>
+//
+// Author(s)     : Frédéric Cazals <frederic.cazals@inria.fr>
+//                 Tom Dreyfus <tom.dreyfus@inria.fr>
+//                
+//                
 #ifndef _SBL_MODELS_COARSE_ATOM_TRAITS_HPP_
 #define _SBL_MODELS_COARSE_ATOM_TRAITS_HPP_
 
@@ -25,11 +49,6 @@
 #include <ESBTL/default.h>
 #endif
 
-#ifndef _ESBTL_COARSE_CLASSIFIER_H_
-#define _ESBTL_COARSE_CLASSIFIER_H_
-#include <ESBTL/coarse_classifier.h>
-#endif
-
 #ifndef _ESBTL_COARSE_CREATORS_H_
 #define _ESBTL_COARSE_CREATORS_H_
 #include <ESBTL/coarse_creators.h>
@@ -45,18 +64,13 @@
 #include <CGAL/Exact_predicates_exact_constructions_kernel.h>
 #endif
 
-#ifndef _CGAL_WEIGHTED_POINT_H_
-#define _CGAL_WEIGHTED_POINT_H_
-#include <CGAL/Weighted_point.h>
-#endif
-
 #ifndef _BOOST_SERIALIZATION_NVP_HPP_
 #define _BOOST_SERIALIZATION_NVP_HPP_
 #include <boost/serialization/nvp.hpp>
 #endif
 
 #ifndef _SBL_MODELS_DEFAULT_ATOM_TRAITS_HPP_
-#include "Default_atom_traits.hpp"
+#include <SBL/Models/Default_atom_traits.hpp>
 #endif
 
 
@@ -106,13 +120,6 @@ namespace SBL
       //! \brief Rerpesentation of a coarse atom of a molecular system.
       typedef ESBTL::Coarse_atom<Atom_base, typename Geometric_kernel::Point_3>  Atom;
 
-    private:
-
-      typedef ESBTL::Generic_classifier
-      <ESBTL::Radius_of_coarse_atom<FT, Atom> >         Atom_classifier;
-
-      static Atom_classifier                              s_atom_classifier;
-
     public:
 
       static inline void set_atomic_group_radii(const std::string& filename)
@@ -126,11 +133,21 @@ namespace SBL
 
       private:
 
-	bool            m_is_built;
+	static unsigned s_count;
+
+	unsigned        m_instance_index;
 
 	bool            m_is_fake;
 
+	bool            m_is_built;
+
 	unsigned        m_index;
+
+	FT              m_x;
+
+	FT              m_y;
+
+	FT              m_z;
 
 	bool            m_is_hetatm;
 
@@ -144,18 +161,6 @@ namespace SBL
 
 	int             m_system_index;
 
-	FT              m_x;
-
-	FT              m_y;
-
-	FT              m_z;
-
-	FT              m_radius;
-
-	static unsigned s_count;
-
-	unsigned        m_instance_index;
-
       public:
 
 	Particle_base(void)
@@ -165,8 +170,20 @@ namespace SBL
 	    m_x(0),
 	    m_y(0),
 	    m_z(0),
-	    m_radius(0)
+	    m_is_hetatm(false)
 	{
+	}
+
+	Particle_base(const Atom& particle)
+	  : m_instance_index(Particle_base::s_count++),
+	    m_is_fake(false),
+	    m_is_built(false),
+	    m_x(0),
+	    m_y(0),
+	    m_z(0),
+	    m_is_hetatm(false)
+	{
+	  this->build(particle);
 	}
 
       public:
@@ -180,7 +197,7 @@ namespace SBL
 	bool is_hetatm(void)const
 	{
 	  assert(this->m_is_built && !this->m_is_fake);
-	  return this->is_hetatm();
+	  return this->m_is_hetatm;
 	}
 
 	unsigned index(void)const
@@ -243,12 +260,6 @@ namespace SBL
 	  return this->m_z;
 	}
 
-	const FT&  radius(void)const
-	{
-	  assert(this->m_is_built && !this->m_is_fake);
-	  return this->m_radius;
-	}
-
       public:
 
 	void build(const Atom& particle)
@@ -265,7 +276,6 @@ namespace SBL
 	  this->m_x = particle.x();
 	  this->m_y = particle.y();
 	  this->m_z = particle.z();
-	  this->m_radius = Self::s_atom_classifier.get_properties(particle).value();
 	  this->m_is_built = true;
 	}
 
@@ -284,7 +294,6 @@ namespace SBL
 	  this->m_x = particle.x();
 	  this->m_y = particle.y();
 	  this->m_z = particle.z();
-	  this->m_radius = particle.radius();
 	  this->m_is_built = true;
 	}
 
@@ -378,12 +387,19 @@ namespace SBL
 	{
 	  if(a.is_fake() == b.is_fake() && !a.is_fake())
 	    {
-	      if(a.residue_sequence_number() < b.residue_sequence_number())
+	      if(a.chain_identifier() < b.chain_identifier())
 		return true;
-	      else if(a.residue_sequence_number() > b.residue_sequence_number())
+	      else if(a.chain_identifier() > b.chain_identifier())
 		return false;
 	      else
-		return a.index() < b.index();
+		{
+		  if(a.residue_sequence_number() < b.residue_sequence_number())
+		    return true;
+		  else if(a.residue_sequence_number() > b.residue_sequence_number())
+		    return false;
+		  else
+		    return a.index() < b.index();
+		}
 	    }
 	  else if(a.is_fake() == b.is_fake() && a.is_fake())
 	    return a.get_instance_index() < b.get_instance_index();
@@ -419,9 +435,6 @@ namespace SBL
 	      double z = CGAL::to_double(this->m_z);
 	      ar & boost::serialization::make_nvp("z", z);
 	      if(this->m_z == 0) this->m_z = z;
-	      double radius = CGAL::to_double(this->m_radius);
-	      ar & boost::serialization::make_nvp("radius", radius);
-	      if(this->m_radius == 0) this->m_radius = radius;
 	      ar & boost::serialization::make_nvp("system_index", this->m_system_index);
 	      ar & boost::serialization::make_nvp("index", this->m_index);
 	    }
@@ -433,36 +446,6 @@ namespace SBL
 	}
 
       };//end struct Particle_base
-
-      //! \brief Functor returning a weighted point representing the coarse atom.
-      struct Get_weighted_point_from_particle
-      {
-    
-      public:
-    
-	typedef typename Geometric_kernel::Point_3        Point_3;
-    
-	typedef typename Geometric_kernel::FT             FT;
-    
-	typedef CGAL::Weighted_point<Point_3, FT>         Weighted_point;
-
-      public:
-
-	Weighted_point operator()(const Particle_base& P, const FT& added_weight)const
-	{
-	  FT w = P.radius() + added_weight;
-	  w *= w;
-	  return Weighted_point(Point_3(P.x(), P.y(), P.z()), w);
-	}
-
-	Weighted_point operator()(const Atom& P, const FT& added_weight)const
-	{
-	  FT w = Self::s_atom_classifier.get_properties(P).value() + added_weight;
-	  w *= w;
-	  return Weighted_point(Point_3(P.x(), P.y(), P.z()), w);
-	}
-
-      };//end struct Get_weighted_point_from_particle
 
       struct Coarse_atoms_one_barycenter_builder
       {
@@ -477,7 +460,8 @@ namespace SBL
 	  for(typename Molecular_system::Model::Residues_iterator 
 		it = model.residues_begin();
 	      it != model.residues_end(); it++)
-	    it->create_coarse_atoms(creator);
+	    if(it->residue_name().compare("HOH") != 0)
+	      it->create_coarse_atoms(creator);
 	  out = std::copy(ESBTL::coarse_atoms_begin(model), ESBTL::coarse_atoms_end(model), out);
 	  return out;
 	}
@@ -508,16 +492,10 @@ namespace SBL
     template <class GeometricKernel, class SystemItems>
     unsigned T_Coarse_atom_traits<GeometricKernel, SystemItems>::Particle_base::s_count = 0;
 
-    template <class GeometricKernel, class SystemItems> 
-    typename T_Coarse_atom_traits<GeometricKernel, SystemItems>::Atom_classifier
-    T_Coarse_atom_traits<GeometricKernel, SystemItems>::s_atom_classifier;
-
     /**
-       \addPackageComponent{ParticleTraits,
-
-       \struct Coarse_atom_with_epeck_traits
-
-       \brief Traits class defining pseudo-atoms traits (biophysical and geometric properties).
+       \addPackageComponent{ParticleTraits, Coarse_atom_with_epeck_traits,
+       Traits class defining pseudo-atoms traits (biophysical and geometric properties).,
+       Traits class defining pseudo-atoms traits (biophysical and geometric properties).
        }
     */
     struct Coarse_atom_with_epeck_traits
@@ -527,11 +505,9 @@ namespace SBL
     };
 
     /**
-       \addPackageComponent{ParticleTraits,
-
-       \struct Coarse_atom_with_epick_traits
-
-       \brief Traits class defining pseudo-atoms traits (biophysical and geometric properties).
+       \addPackageComponent{ParticleTraits, Coarse_atom_with_epick_traits,
+       Traits class defining pseudo-atoms traits (biophysical and geometric properties).,
+       Traits class defining pseudo-atoms traits (biophysical and geometric properties).
        }
     */
     struct Coarse_atom_with_epick_traits
@@ -541,6 +517,105 @@ namespace SBL
     };
 
   }//end namespace Models
+
+  namespace IO
+  {
+
+    template <class Dummy>
+    struct Molecular_draw<T_VMD_drawer<Dummy>, SBL::Models::Coarse_atom_with_epick_traits::Particle_base>
+    {
+      inline Molecular_draw(T_VMD_drawer<Dummy>& drawer, const SBL::Models::Coarse_atom_with_epick_traits::Particle_base& p)
+      {
+	double x = CGAL::to_double(p.x());
+	double y = CGAL::to_double(p.y());
+	double z = CGAL::to_double(p.z());
+	drawer << "graphics top sphere {" << x << " " << y << " " << z 
+	       << "} radius " << drawer.get_vertex_radius() << " resolution " << drawer.get_vertex_resolution()
+	       << "\n";
+      }
+      template <class InputIterator>
+      inline Molecular_draw(T_VMD_drawer<Dummy>& drawer, const std::pair<InputIterator, InputIterator>& range)
+      {	
+	drawer << "set numr [molinfo top get numreps]\n";
+	drawer << "set n [expr $numr -1]\n";
+	drawer << "mol modselect $n top none\n";
+	for(InputIterator it = range.first; it != range.second; it++)
+	  drawer << *it;
+      }
+    };
+
+    template <class Dummy>
+    struct Molecular_draw<T_PyMOL_drawer<Dummy>, SBL::Models::Coarse_atom_with_epick_traits::Particle_base>
+    {
+      inline Molecular_draw(T_PyMOL_drawer<Dummy>& drawer, const SBL::Models::Coarse_atom_with_epick_traits::Particle_base& p)
+      {
+	double x = CGAL::to_double(p.x());
+	double y = CGAL::to_double(p.y());
+	double z = CGAL::to_double(p.z());
+	drawer << "cgolist = [COLOR, " << drawer.get_default_color().template get<0>() << ", " << drawer.get_default_color().template get<1>() << ", " << drawer.get_default_color().template get<2>() << ", BEGIN, POINTS, VERTEX, " << x << ", " << y << ", " << z << ", END]\n";
+      }
+      template <class InputIterator>
+      inline Molecular_draw(T_PyMOL_drawer<Dummy>& drawer, const std::pair<InputIterator, InputIterator>& range)
+      {	
+	drawer << "cgolist = [COLOR, " << drawer.get_default_color().template get<0>() << ", " << drawer.get_default_color().template get<1>() << ", " << drawer.get_default_color().template get<2>()  << ", BEGIN, POINTS";
+	for(InputIterator it = range.first; it != range.second; it++)
+	  { 
+	    double x = CGAL::to_double((*it).x());
+	    double y = CGAL::to_double((*it).y());
+	    double z = CGAL::to_double((*it).z());
+	    drawer << ", VERTEX, " << x << ", " << y << ", " << z;
+	  }
+	drawer << ", END]\n";
+      }
+    };
+
+    template <class Dummy>
+    struct Molecular_draw<T_VMD_drawer<Dummy>, SBL::Models::Coarse_atom_with_epeck_traits::Particle_base>
+    {
+      inline Molecular_draw(T_VMD_drawer<Dummy>& drawer, const SBL::Models::Coarse_atom_with_epeck_traits::Particle_base& p)
+      {
+	double x = CGAL::to_double(p.x());
+	double y = CGAL::to_double(p.y());
+	double z = CGAL::to_double(p.z());
+	drawer << "graphics top sphere {" << x << " " << y << " " << z 
+	       << "} radius " << drawer.get_vertex_radius() << " resolution " << drawer.get_vertex_resolution()
+	       << "\n";
+      }
+      template <class InputIterator>
+      inline Molecular_draw(T_VMD_drawer<Dummy>& drawer, const std::pair<InputIterator, InputIterator>& range)
+      {	
+	for(InputIterator it = range.first; it != range.second; it++)
+	  drawer << *it;
+      }
+    };
+
+    template <class Dummy>
+    struct Molecular_draw<T_PyMOL_drawer<Dummy>, SBL::Models::Coarse_atom_with_epeck_traits::Particle_base>
+    {
+      inline Molecular_draw(T_PyMOL_drawer<Dummy>& drawer, const SBL::Models::Coarse_atom_with_epeck_traits::Particle_base& p)
+      {
+	double x = CGAL::to_double(p.x());
+	double y = CGAL::to_double(p.y());
+	double z = CGAL::to_double(p.z());
+	drawer << "cgolist = [COLOR, " << drawer.get_default_color().template get<0>() << ", " << drawer.get_default_color().template get<1>() << ", " << drawer.get_default_color().template get<2>() << ", BEGIN, POINTS, VERTEX, " << x << ", " << y << ", " << z << ", END]\n";
+      }
+      template <class InputIterator>
+      inline Molecular_draw(T_PyMOL_drawer<Dummy>& drawer, const std::pair<InputIterator, InputIterator>& range)
+      {	
+	drawer << "cgolist = [COLOR, " << drawer.get_default_color().template get<0>() << ", " << drawer.get_default_color().template get<1>() << ", " << drawer.get_default_color().template get<2>()  << ", BEGIN, POINTS";
+	for(InputIterator it = range.first; it != range.second; it++)
+	  { 
+	    double x = CGAL::to_double((*it).x());
+	    double y = CGAL::to_double((*it).y());
+	    double z = CGAL::to_double((*it).z());
+	    drawer << ", VERTEX, " << x << ", " << y << ", " << z;
+	  }
+	drawer << ", END]\n";
+      }
+    };
+    
+
+  }//end namespace IO
 
 }//end namespace SBL
 

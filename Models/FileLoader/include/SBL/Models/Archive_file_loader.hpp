@@ -1,3 +1,27 @@
+// Copyright (c) 2008-2014 Inria Sophia Antipolis - Méditerranée (France).
+// All rights reserved.
+//
+// This file is part of the STRUCTURAL BIOINFORMATICS LIBRARY (SBL, see http://sbl.inria.fr).
+// Inria freely grants, for the duration of the copyright, the worldwide non-exclusive right
+// to use this file for non-commercial research purposes only.
+// This file remains at your institution and is not published, distributed, 
+// or otherwise transferred or made available to other than institution employees
+// and students involved in research under your supervision.
+//
+// NO COMMERCIAL USE, EXPLOITATION NOR DISTRIBUTION IS AUTHORIZED BY THIS LICENSE. 
+// PLEASE CONTACT Inria IF SUCH USE IS DESIRED (sbl-contact@inria.fr).
+//
+// This file is provided "as is" and user undertakes to use the file on its own and entire liability. 
+// Any express or implied warranties, including, but not limited to, the implied warranties of merchantability 
+// and fitness for a particular purpose are disclaimed.
+//
+// You should have received a copy of the license along with SBL (see LICENSE.txt). 
+// If not, see <http://sbl.inria.fr/license>
+//
+// Author(s)     : Frédéric Cazals <frederic.cazals@inria.fr>
+//                 Tom Dreyfus <tom.dreyfus@inria.fr>
+//                
+//                
 #ifndef _SBL_MODELS_ARCHIVE_FILE_LOADER_HPP_
 #define _SBL_MODELS_ARCHIVE_FILE_LOADER_HPP_
 
@@ -66,7 +90,7 @@ namespace SBL
     template <class InputArchive, class SerializedData> class T_Archive_file_loader;
 
     /**
-       \addPackageComponent{FileLoader, T_Archive_file_loader,  
+       \addLoader{FileLoader, T_Archive_file_loader,  
         Loader for one or more boost archive files,     
        
        \tparam Sphere3  Representation of a 3D sphere.
@@ -87,7 +111,7 @@ namespace SBL
       typedef SBL::Modules::Loader_base                             Base;
 
       //! List of serialized data.
-      typedef std::vector<SerializedData>                           Data_vector;
+      typedef std::vector<SerializedData*>                          Data_vector;
 
       //! \name Attributes
       //! @{
@@ -110,6 +134,8 @@ namespace SBL
 
       //! Default constructor
       inline T_Archive_file_loader(const std::string& tag, const std::string& helper = "Archive file name", const std::string& option_name = "filename,f");
+
+      inline ~T_Archive_file_loader(void);
 
       //! @}
       //! \name Options Descriptions
@@ -156,11 +182,13 @@ namespace SBL
       //! Container of spheres (use only if one input file was provided).
       inline SerializedData& get_data(void);
 
+      inline std::string get_name(void)const;
+
       //! Once the command line options were parsed, build the containers of spheres from the input files.
       inline bool load(bool verbose = false, std::ostream& out = std::cout);
 
       //! Print high level statistics on the loaded spheres.
-      inline void statistics(std::ostream& out)const;
+      inline void statistics(std::ostream& out);
 
       //! @}
 
@@ -178,6 +206,15 @@ namespace SBL
 	(option_name.c_str(),
 	  boost::program_options::value<std::vector<std::string> >(&this->m_file_names), 
 	 helper.c_str());
+    }
+
+    template <class InputArchive, class SerializedData>
+    T_Archive_file_loader<InputArchive, SerializedData>::
+    ~T_Archive_file_loader(void)
+    {
+      for(unsigned i = 0; i < this->m_data.size(); i++)
+	delete this->m_data[i];
+      this->m_data.clear();
     }
 
     template <class InputArchive, class SerializedData>
@@ -210,7 +247,7 @@ namespace SBL
     get_data(unsigned i)const
     {
       assert(i < this->get_number_of_data());
-      return this->m_data[i];
+      return *this->m_data[i];
     }
 
     template <class InputArchive, class SerializedData>
@@ -219,7 +256,7 @@ namespace SBL
     get_data(unsigned i)
     {
       assert(i < this->get_number_of_data());
-      return this->m_data[i];
+      return *this->m_data[i];
     }
 
     template <class InputArchive, class SerializedData>
@@ -228,7 +265,7 @@ namespace SBL
     get_data(void)const
     {
       assert(this->get_number_of_data() == 1);
-      return this->m_data.front();
+      return *this->m_data.front();
     }
 
     template <class InputArchive, class SerializedData>
@@ -237,7 +274,7 @@ namespace SBL
     get_data(void)
     {
       assert(this->get_number_of_data() == 1);
-      return this->m_data.front();
+      return *this->m_data.front();
     }
 
     template <class InputArchive, class SerializedData>
@@ -283,24 +320,36 @@ namespace SBL
     }
 
     template <class InputArchive, class SerializedData>
+    std::string
+    T_Archive_file_loader<InputArchive, SerializedData>::
+    get_name(void)const
+    {
+      return "SBL::Models::T_Archive_file_loader";
+    }
+
+    template <class InputArchive, class SerializedData>
     bool
     T_Archive_file_loader<InputArchive, SerializedData>::
     load(bool verbose, std::ostream& out)
     {
+      for(unsigned i = 0; i < this->m_data.size(); i++)
+	delete this->m_data[i];
       this->m_data.clear();
+
       for(unsigned i = 0; i < this->m_file_names.size(); i++)
 	{
 	  try
 	    {
 	      std::ifstream in(this->m_file_names[i].c_str());
 	      InputArchive* ar = new InputArchive(in);
-	      this->m_data.push_back(SerializedData());
-	      *ar >> boost::serialization::make_nvp(this->m_tag.c_str(), this->m_data.back());
+	      this->m_data.push_back(new SerializedData());
+	      *ar >> boost::serialization::make_nvp(this->m_tag.c_str(), *this->m_data.back());
 	      delete ar;
 	      in.close();
 	    }
 	  catch(std::exception e)
 	    {
+	      std::cerr << "Error while parsing the input files" << std::endl;
 	      return false;
 	    }
 	}

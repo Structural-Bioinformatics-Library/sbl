@@ -1,0 +1,15 @@
+/**
+\newCADSPackage{Maximum_clique, Here you should put an abstract of your package}
+*/
+
+/**
+\startPackageUserManual{Maximum_clique}
+
+\addLogoLegend{Maximum_clique}
+
+\tableofcontents
+
+Here, you should provide the User Manual of your package.
+
+\endPackageUserManual{Maximum_clique}
+*/

@@ -1,0 +1,622 @@
+\documentclass{beamer}
+\usepackage{multimedia}
+\usepackage{hyperref}
+\usepackage{verbatim}
+\usepackage[latin1]{inputenc}
+
+\usepackage{nicefrac}
+\usepackage{boxedminipage}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{rotating}
+\usepackage{xspace}
+\usepackage{underscore}
+
+
+\newif\ifDRAFT
+\DRAFTtrue
+\DRAFTfalse
+
+\newif\ifLONG
+\LONGtrue
+\LONGfalse
+
+\newif\ifFCSLIDES
+\FCSLIDEStrue
+
+%\usetheme{Hannover}
+%\usetheme{Goettingen}
+%\usetheme{Malmoe} % sommaire vertical titre sur fond blanc +
+%\usetheme{Montpellier}
+%\usetheme{Singapore}
+%\usetheme{PaloAlto} %cool to click!
+%\usetheme{Pittsburgh}
+%\usetheme{default}
+
+%%%%%%%%%%%%%% FC's macros and stuff!
+% \newcommand{\wfchome}[0]{/home/fcazals}
+% \newcommand{\wfclatex}[0]{/home/fcazals/latex}
+% \newcommand{\fcb}[0]{\wfclatex/cvs50-bib}
+
+%\input{\wfclatex/sty/FCMacros-beamer.sty}
+%\input{\wfclatex/sty/FCWhere.sty}
+%\input{\wfclatex/sty/FCColors.sty}
+%\input{\wfclatex/sty/FCSymbols.sty}
+%\input{\wfclatex/cvs50-bib/FCSymbols-delvor.sty}
+
+%\input{\wfclatex/sty/interf-macros.sty}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\addtobeamertemplate{footline}{\hfill\insertframenumber /
+  \inserttotalframenumber}
+
+\input{../.latex_location_macros.sty}
+\input{../sty-abs/macros-proposals.sty}
+\input{../sty-abs/macros-comments.sty}
+\input{../sty-abs/macros-code.sty}
+
+%\newcommand{\wfdelvorpow}[0]{\wfchome/latex/50-FIG/FIG-DELVORPOW}
+%\newcommand{\wpmolsstolen}[0]{\wfchome/latex/50-FIG/PICT-MOLS-STOLEN}
+%\newcommand{\wpmcsstolen}[0]{\wfchome/latex/50-FIG/PICT-MCS-STOLEN}
+%\newcommand{\WTDnpc}[0]{\wfchome/projects/proj-research/td-papers/npc/trunk/tex}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+
+\title{ADT: \absssuite}
+
+\author{Engineer: Tom Dreyfus\\ PI: Frederic Cazals\\ Project-team: ABS}
+
+
+\begin{comment}
+TODOLIST:
+
+-- charts and figures help, in particular to see the timeline
+  
+\end{comment}
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\begin{document}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+% \begin{comment}
+% %%startslide 
+% \begin{frame}
+% \frametitle{Style to be used}
+% \small
+% %\footnotesize
+% \scriptsize
+% %\tiny
+
+% \stl{} \rred{Modeling with uncertainties}
+% \begin{tabbing}
+% \hspace{0.05\linewidth} \= \hspace{0.05\linewidth} \= \hspace{0.05\linewidth} \= \kill
+% \> -- fact one\\
+% \> -- fact two\\
+% \> \> more details
+% \end{tabbing} 
+
+% \begin{columns}[t]
+% \column{.45\textwidth}
+% \stl{} \rred{Column 1}
+
+% \column{.45\textwidth}
+% \stl{} \rred{Column 2}
+
+% \end{columns}
+
+
+
+% \end{frame}
+% %%endslide
+% \end{comment}
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+
+\begin{frame}
+  %\small
+  %\footnotesize
+  %\scriptsize
+  %\tiny
+
+  \maketitle
+
+\end{frame}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+
+\begin{frame}
+  \frametitle{Outline}
+  %\small
+  %\footnotesize
+  %\scriptsize
+  %\tiny
+
+  \tableofcontents
+
+\end{frame}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Introduction}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\begin{frame}
+  \frametitle{Outline}
+  \tableofcontents[currentsection]
+\end{frame}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\subsection{Computational Structural Biology and Biophysics}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+%%startslide
+\begin{frame}
+  \frametitle{Introduction: Computational Structural Biology and Biophysics}
+  \small
+
+  \sred{Biological Mechanisms rely on protein complexes:}
+    \begin{tabbing}
+      \hspace{0.05\linewidth} \= \hspace{0.05\linewidth} \= \hspace{0.05\linewidth} \= \kill
+      \> antibody-antigen complex $\rightarrow$ immune response\\
+      \> enzyme complex $\rightarrow$ metabolism
+    \end{tabbing}
+
+  \sred{Stability and Specificity of such interactions involve:}
+    \begin{tabbing}
+      \hspace{0.05\linewidth} \= \hspace{0.05\linewidth} \= \hspace{0.05\linewidth} \= \kill
+      \> {\bf biology} $\rightarrow$ understanding mechanisms at the cell scale,\\
+      \> {\bf biophysics} $\rightarrow$ understanding mechanisms at the molecular level,\\
+      \> {\bf applied mathematics} $\rightarrow$ modeling static or dynamic systems,\\
+      \> {\bf computer science} $\rightarrow$ solving well-defined problems with algorithms.
+    \end{tabbing}
+
+  \sred{\abs develops novel Geometric and
+    Topological\\ \hspace{0.05\linewidth} descriptors and algorithms
+    for modeling:}
+    \begin{tabbing}
+      \hspace{0.05\linewidth} \= \hspace{0.05\linewidth} \= \hspace{0.05\linewidth} \= \kill
+      \> atomic resolution protein complexes $\rightarrow$ {\bf static high} resolution models\\
+      \> large protein assemblies $\rightarrow$ {\bf static low} resolution models\\
+      \> flexibility of proteins $\rightarrow$ {\bf dynamic high} resolution models
+    \end{tabbing}
+
+\end{frame}
+%%endslide
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\subsection{Software and Challenges}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+%%startslide
+\begin{frame}
+  \frametitle{Introduction: Software and Challenges}
+  \small
+
+\sred{Molecular models are represented using:}
+\begin{tabbing}
+      \hspace{0.05\linewidth} \= \hspace{0.05\linewidth} \= \hspace{0.05\linewidth} \= \kill
+      \> union of balls (van der Waals models)\\
+      \> internal coordinates (distances and angles between atoms)
+\end{tabbing}
+
+\sred{Challenging software development due to:}
+\begin{tabbing}
+      \hspace{0.05\linewidth} \= \hspace{0.05\linewidth} \= \hspace{0.05\linewidth} \= \kill
+      \> complex biophysical models\\
+      \> \> $\rightarrow$ coding physical and chemical properties\\
+      \> advanced algorithms (geometric, topological, combinatorial)\\
+      \> \> $\rightarrow$ dealing with degenerate cases
+\end{tabbing}
+
+\sred{Most of the algorithms currently available in structural bioinformatics are:}
+\begin{tabbing}
+      \hspace{0.05\linewidth} \= \hspace{0.05\linewidth} \= \hspace{0.05\linewidth} \= \kill
+      \> {\bf not robust}:\\
+      \> \> no use of certified calculations nor interval arithmetic\\
+      \> {\bf not general}:\\
+      \> \> dedicated programs as opposed to generic ones (packages)
+\end{tabbing}
+
+\sred{Our goal:} {\bf unified} and {\bf robust} algorithms integrated
+within a single C++ library.
+
+\end{frame}
+%%endslide
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\subsection{Objectives of this ADT}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+%%startslide
+\begin{frame}
+\frametitle{\absssuite: Objectives of this ADT}
+  \small
+
+\sred{\abs applications:} \url{https://team.inria.fr/abs/software/}
+\vfill
+
+\sred{Repackaging \abs applications: three steps:}
+    \begin{tabbing}
+      \hspace{0.05\linewidth} \= \hspace{0.05\linewidth} \= \hspace{0.05\linewidth} \= \kill
+      \> \> \abscore \\
+      \> \> \> $\rightarrow$ low-level generic (templated) C++ code,\\
+      \> \> \absmodels\\
+      \> \> \> $\rightarrow$ C++ models of biophysical concepts to\\
+      \>\>\>instantiate classes from \abscore,\\
+      \> \> \absapplis \\
+      \> \> \> $\rightarrow$ redesigned \abs applications and associated plugins.\\
+      \> {\bf Deploying} \absssuite  on a continuous integration platform\\
+      \> \> $\rightarrow$ using Jenkins and the CI platform of Inria.\\
+      \> {\bf Releasing} sequentially \absssuite\\
+      \> \> after each new integrated application.
+    \end{tabbing}
+\end{frame}
+%%endslide
+
+%%startslide
+\begin{frame}
+\frametitle{\absssuite: Workflow}
+\small
+
+\center{\includegraphics[height=8cm]{FIG/absss-flow}}
+
+\end{frame}
+%%endslide
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Software Development: Methodology}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\begin{frame}
+  \frametitle{Outline}
+  \tableofcontents[currentsection]
+\end{frame}
+
+%%startslide
+\begin{frame}
+  \frametitle{Methodology}
+  \small
+
+  \sred{Methodology in-between predictive and adaptive sides:}
+    \begin{tabbing}
+      \hspace{0.05\linewidth} \= \hspace{0.05\linewidth} \= \hspace{0.05\linewidth} \= \kill
+      \> {\bf predictive}: precise schedule for developing the various   parts\\
+      \> {\bf adaptive}: package based library\\
+      \> \> $\rightarrow$ easy integration of a variety of new functionality\\
+    \end{tabbing}
+
+    \sred{Non linear development of the different parts of \absssuite:}
+    \begin{tabbing}
+      \hspace{0.05\linewidth} \= \hspace{0.05\linewidth} \= \hspace{0.05\linewidth} \= \kill
+      \> $\rightarrow$ internal use of packages before the release\\
+      \> $\rightarrow$ possible completions of already designed packages\\
+    \end{tabbing}
+
+\end{frame}
+%%endslide
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Reporting by Task}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\begin{frame}
+  \frametitle{Outline}
+  \tableofcontents[currentsection]
+\end{frame}
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\subsection{Effective Presence}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+%%startslide
+\begin{frame}
+  \frametitle{Reporting by Task:\\ Effective Presence}
+  \small
+
+  \sred{10 months from November 2012 to September 2013 with:}
+    \begin{tabbing}
+      \hspace{0.05\linewidth} \= \hspace{0.05\linewidth} \= \hspace{0.05\linewidth} \= \kill
+      \> 1/2 month of holidays in December\\
+      \> 1/2 month of medical leave in January\\
+      \> 1 month of medical leave in May\\
+      \> 1/2 month of holidays in August\\
+    \end{tabbing}
+
+    \sred{Work done using 8 months until now.}
+
+
+\end{frame}
+%%endslide
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\subsection{Task 0: Preparation of the Tools}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+%%startslide
+\begin{frame}
+  \frametitle{Reporting by Task:\\ Task 0, Preparation of the Tools}
+  \small
+
+  \sred{Initial plan (1/2 PM expected).}
+  \begin{tabbing}
+    \hspace{0.05\linewidth} \= \hspace{0.05\linewidth} \= \hspace{0.05\linewidth} \= \kill
+    \> Organization of the working environment:\\
+    \> \> creation of the git repository\\
+    \> \> creation of an account on the CI platform and Jenkins\\
+    \> \> creation of virtual machines\\
+    \> \> \> (RedHat / Fedora; Debian Ubuntu; MacOS)
+  \end{tabbing}
+
+  \sred{Work completed (100$\%$).} Done.
+  \medskip
+
+  \sred{Deviations and additions (1 PM used).}
+
+  \begin{tabbing}
+    \hspace{0.05\linewidth} \= \hspace{0.05\linewidth} \= \hspace{0.05\linewidth} \= \kill
+    \> 64 bits Fedora virtual machines not available\\
+    \> \> (now fixed).\\
+    \> MacOS virtual machine not yet available\\
+    \> \> (real machine used instead).\\
+    \> Creation of unitary packages\\
+    \> \> (instead of one package per application).\\
+    \> Portability to Windows \\
+    \> \> (not yet integrated to the CI platform)\\
+  \end{tabbing}
+
+\end{frame}
+%%endslide
+
+
+%%startslide 
+\begin{frame}
+\frametitle{Reporting by Task:\\ Overview of applications integration in \absssuite}
+%\small
+\footnotesize
+%\scriptsize
+%\tiny
+\vspace{-.2cm}
+\center{\includegraphics[height=6cm]{FIG/tasks-progress}}
+
+\end{frame}
+%%endslide
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\subsection{Task 1: \intervor}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+%%startslide
+\begin{frame}
+  \frametitle{Reporting by Task:\\ Task 1, \intervor}
+  \small
+
+  \sred{Initial plan (1 PM expected).}
+  \begin{tabbing}
+    \hspace{0.05\linewidth} \= \hspace{0.05\linewidth} \= \hspace{0.05\linewidth} \= \kill
+    \> Goal: implementation of Voronoi based model of protein interfaces\\
+    \> Todo: extracting two template classes:\\
+    \> \> identification of atoms defining the Voronoi interface\\
+    \> \> representation of the Voronoi interface\\
+  \end{tabbing}
+
+  \sred{Work completed (95$\%$).}\\
+  \hspace{0.05\linewidth} The documentation has not been fully reviewed.
+  \medskip
+
+  \sred{Deviations and additions (3 PM used).}
+
+  \begin{tabbing}
+    \hspace{0.05\linewidth} \= \hspace{0.05\linewidth} \= \hspace{0.05\linewidth} \= \kill
+    \> Major re-specification of the application:\\
+    \> \> possibility to handle any number of partners at the interface,\\
+    \> \> hierarchical representation of protein complexes.\\
+    \> Use of \intervor for setting up the methodology and the work-space:\\
+    \> \> for the fine architecture of the library,\\
+    \> \> for the documentation of an application.
+  \end{tabbing}
+
+\end{frame}
+%%endslide
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\subsection{Task 2: \vorlume}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+%%startslide
+\begin{frame}
+  \frametitle{Reporting by Task:\\ Task 2, \vorlume}
+  \small
+
+  \sred{Initial plan (1 PM expected).}
+  \begin{tabbing}
+    \hspace{0.05\linewidth} \= \hspace{0.05\linewidth} \= \hspace{0.05\linewidth} \= \kill
+    \> Goal: certified estimation of the volume of a union of balls\\
+    \> Todo: extracting two template classes:\\
+    \> \> representation of the boundary of a union of balls,\\
+    \> \> calculation of a certified surface area and volume.\\
+  \end{tabbing}
+
+  \sred{Work completed (66$\%$).}\\
+  \hspace{0.05\linewidth} Packages are already designed by not
+  integrated to \absssuite.
+  \medskip
+
+  \sred{Deviations and additions (1/2 PM used).}
+
+  \begin{tabbing}
+    \hspace{0.05\linewidth} \= \hspace{0.05\linewidth} \= \hspace{0.05\linewidth} \= \kill
+    \> The generic code of \vorlume was repacked earlier than expected.\\
+    \> 1 week required for finalizing its integration to \absssuite\\
+  \end{tabbing}
+
+\end{frame}
+%%endslide
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\subsection{Tasks 3 and 4: \vorpatch and \compatch}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+%%startslide
+\begin{frame}
+  \frametitle{Reporting by Task:\\ Tasks 3 and 4, \vorpatch and \compatch}
+  \small
+
+  \sred{Initial plan (2 PM expected).}
+  \begin{tabbing}
+    \hspace{0.05\linewidth} \= \hspace{0.05\linewidth} \= \hspace{0.05\linewidth} \= \kill
+    \> Goal: topological encoding of a protein binding patch and\\
+    \> \> comparison of such patches\\
+    \> Todo: extracting three template classes:\\
+    \> \> computation of the shelling order of a half-edge data structure,\\
+    \> \> representation of binding patches based on the shelling order,\\
+    \> \> comparison of the binding patches using dynamic programming.\\
+  \end{tabbing}
+
+  \sred{Work completed (30$\%$).}\\
+  \hspace{0.05\linewidth} The representation of a union of balls with
+  a half-edge data structure is done.
+  \medskip
+
+  \sred{Deviations and additions (0 PM used).}
+
+\end{frame}
+%%endslide
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\subsection{Tasks 5 to 8: \voratom}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+%%startslide
+\begin{frame}
+  \frametitle{Reporting by Task:\\ Tasks 5 to 8, \voratom}
+  \small
+
+  \sred{Initial plan (7 PM expected).}
+  \begin{tabbing}
+    \hspace{0.05\linewidth} \= \hspace{0.05\linewidth} \= \hspace{0.05\linewidth} \= \kill
+    \> Goal: handling molecular models plagued with uncertainties\\
+    \> Todo: \voratom is divided on four parts that has to be redesigned:\\
+    \> \> \dmapseg (2 PM)\\
+    \> \> \> segmentation of a molecular density map of a protein complex\\
+    \> \> \tomdes (2 PM)\\
+    \> \> \>  calculation of a TOleranced Model (TOM) from a density map\\
+    \> \> \hdengine (2 PM)\\
+    \> \> \>  calculation of the {\em protein contact history} of a TOM\\
+    \> \> \graphmat (1 PM)\\
+    \> \> \> search of known templates of protein complexes within a TOM\\
+  \end{tabbing}
+
+  \sred{Work completed (50$\%$).}\\
+  \hspace{0.05\linewidth} Excepting \hdengine, all other parts are
+  partially integrated\\
+  \hspace{0.05\linewidth} (collaboration with master student and Pasteur Institute) 
+  \medskip
+
+  \sred{Deviations and additions (3 + 1/2 PM used).}\\
+  \hspace{0.05\linewidth} It started earlier than expected.
+
+\end{frame}
+%%endslide
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Personal Contributions}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\begin{frame}
+  \frametitle{Outline}
+  \tableofcontents[currentsection]
+\end{frame}
+
+%%startslide
+\begin{frame}
+  \frametitle{Personal contributions}
+  \small
+
+  \sred{Improved and learned skills:}\\
+  \begin{tabbing}
+    \hspace{0.05\linewidth} \= \hspace{0.05\linewidth} \= \hspace{0.05\linewidth} \= \kill
+    \> documentation with doxygen,\\
+    \> the CI of Inria, the Jenkins dashboard and the Cloudstack,\\
+    \> the cmake, cpack and ctest software,\\
+    \> the use of Windows and MacOS machines\\
+    \> \> (for compilation of applications of \absssuite).\\
+  \end{tabbing}
+
+  \sred{Other positive experiences during this past year:}\\
+  \begin{tabbing}
+    \hspace{0.05\linewidth} \= \hspace{0.05\linewidth} \= \hspace{0.05\linewidth} \= \kill
+    \> I advised master students on software development,\\
+    \> I helped PhD students to debug and optimize their program.
+  \end{tabbing}
+
+\end{frame}
+%%endslide
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Conclusion and Perspectives}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\begin{frame}
+  \frametitle{Outline}
+  \tableofcontents[currentsection]
+\end{frame}
+
+%%startslide
+\begin{frame}
+  \frametitle{Conclusion and Perspectives}
+  \small
+
+  \sred{Points to be stressed.}
+    \begin{tabbing}
+      \hspace{0.05\linewidth} \= \hspace{0.05\linewidth} \= \hspace{0.05\linewidth} \= \kill
+      \> Challenging design for the library (c.f \intervor).\\
+      \> Development less linear than expected.\\
+      \> Time-line based on 12 PM, but only 8 PM were used until now.
+    \end{tabbing}
+
+    \sred{Perspectives for the next year.}
+    \begin{tabbing}
+      \hspace{0.05\linewidth} \= \hspace{0.05\linewidth} \= \hspace{0.05\linewidth} \= \kill
+      \> All mentioned software will be redesigned\\
+      \> Right after, release of \absssuite and wait for feedback.
+    \end{tabbing}
+
+\end{frame}
+%%endslide
+
+\end{document}

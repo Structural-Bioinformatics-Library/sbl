@@ -2,8 +2,9 @@
 #include<math.h>
 #include <SBL/CADS/ANN_metric_space_LAESA.hpp>
 
-struct Point_type
+class Point_type
 {
+public:
   double x;
   double y;
   Point_type(double i, double j) : x(i), y(j){}
@@ -15,8 +16,9 @@ struct Point_type
   }
 };
 
-struct Distance
+class Distance
 {
+public:
   typedef double FT;
   typedef Point_type Point;
 

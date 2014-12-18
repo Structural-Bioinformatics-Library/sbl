@@ -1,3 +1,27 @@
+// Copyright (c) 2008-2014 Inria Sophia Antipolis - Méditerranée (France).
+// All rights reserved.
+//
+// This file is part of the STRUCTURAL BIOINFORMATICS LIBRARY (SBL, see http://sbl.inria.fr).
+// Inria freely grants, for the duration of the copyright, the worldwide non-exclusive right
+// to use this file for non-commercial research purposes only.
+// This file remains at your institution and is not published, distributed, 
+// or otherwise transferred or made available to other than institution employees
+// and students involved in research under your supervision.
+//
+// NO COMMERCIAL USE, EXPLOITATION NOR DISTRIBUTION IS AUTHORIZED BY THIS LICENSE. 
+// PLEASE CONTACT Inria IF SUCH USE IS DESIRED (sbl-contact@inria.fr).
+//
+// This file is provided "as is" and user undertakes to use the file on its own and entire liability. 
+// Any express or implied warranties, including, but not limited to, the implied warranties of merchantability 
+// and fitness for a particular purpose are disclaimed.
+//
+// You should have received a copy of the license along with SBL (see LICENSE.txt). 
+// If not, see <http://sbl.inria.fr/license>
+//
+// Author(s)     : Frédéric Cazals <frederic.cazals@inria.fr>
+//                 Tom Dreyfus <tom.dreyfus@inria.fr>
+//                
+//                
 #ifndef _SBL_MODELS_POINTS_D_FILE_LOADER_HPP_
 #define _SBL_MODELS_POINTS_D_FILE_LOADER_HPP_
 
@@ -52,7 +76,7 @@ namespace SBL
 
 
     /**
-       \addPackageComponent{FileLoader, T_Points_d_file_loader,
+       \addLoader{FileLoader, T_Points_d_file_loader,
        Loader for one or more txt files listing dD points,
 
        \tparam PointD  Representation of a points in dimension D.
@@ -110,6 +134,8 @@ namespace SBL
       //! @{
     
     public:
+
+      inline std::string get_name(void)const;
 
       //! Access to the output prefix of this loader.
       inline std::string get_output_prefix(void)const;
@@ -228,6 +254,14 @@ namespace SBL
     {
       assert(this->get_number_of_data() == 1);
       return this->m_points[0];
+    }
+
+    template <class PointD>
+    std::string
+    T_Points_d_file_loader<PointD>::
+    get_name(void)const
+    {
+      return "SBL::Models::T_Points_d_file_loader";
     }
 
     template <class PointD>

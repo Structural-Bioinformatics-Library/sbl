@@ -1,9 +1,12 @@
 /**
-\newCADSPackage{Union_find, Enriched data structure for maintaining an Union-Find data structure over a set of data}
+\newCADSPackage{Union_find, Enriched Union-Find data structure for maintaining the number of connected components of a set of data}
 */
 
 /**
 \startPackageUserManual{Union_find}
+
+\addAuthors{F. Cazals and T. Dreyfus}
+\addLogoLegend{Union_find}
 
 \tableofcontents
 
@@ -15,7 +18,7 @@ the sequel, upon addition of new edges, thanks to a Union-Find data
 structure (UF DS). The vertices of this graph may carry a piece of
 information called the \b attribute in the sequel.
 
-Union-Find is based on following three operations:
+Union-Find is based on the following three operations:
 
 \li \b make_set: creates a new independent set with one vertex.
 
@@ -46,7 +49,7 @@ possibly triggering a union_set operation on the vertices of the edge.
 \li <b>Independent set iterators</b>: methods to maintain (and iterate
 on) the independent set containing a given vertex.
 
-\li \b Rewind (aka undo): methods revert one-by-one a list of operations.
+\li \b Rewind (aka undo): methods to revert one-by-one a list of operations.
 
 \subsection subsec-union-find-intro-algorithms Algorithms
 

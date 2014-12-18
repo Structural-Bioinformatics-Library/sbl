@@ -1,8 +1,10 @@
-#include <iostream>
-#include <cstdlib>
 #include <SBL/CADS/Union_find.hpp>
+#include <algorithm>
+#include <iostream>
+#include <fstream>
+#include <cstdlib>
 
-typedef CADS::Union_find_default Union_find;
+typedef SBL::CADS::Union_find_default Union_find;
 
 int main(int argv, char** argc)
 {
