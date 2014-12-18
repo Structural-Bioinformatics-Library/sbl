@@ -56,6 +56,8 @@ namespace SBL
     //List of classes 
     template <class Conformation, class NT, class MolecularAlignment>
     class T_Squared_angular_internal_distance;
+    template <class Conformation, class NT, class MolecularAlignment>
+    class T_Angular_internal_distance;
 
     /**
        \addPackageComponent{Molecular_distances, T_Squared_angular_internal_distance,
@@ -106,7 +108,38 @@ namespace SBL
 
       inline FT operator()(const Conformation& p, const Conformation& q)const;
   
-    };//end class T_Squared_RMSD_internal_distance
+    };//end class T_Squared_angular_internal_distance
+
+    /**
+       \addPackageComponent{Molecular_distances, T_Angular_internal_distance,
+       Model of Distance between angles of two conformations given with their internal coordinates,
+
+       \details 
+
+       Same as SBL::CSB::T_Squared_angular_internal_distance, but return the square root.
+
+       NT: should be (double\, float\)
+
+
+       }
+    */
+    template <class Conformation, 
+	      class NT = double,
+	      class MolecularAlignment = Molecular_alignment_default>
+    class T_Angular_internal_distance : public T_Squared_angular_internal_distance<Conformation, NT, MolecularAlignment>
+    {
+
+    public:
+    
+      typedef T_Angular_internal_distance<Conformation, NT, MolecularAlignment>            Self;
+
+      typedef T_Squared_angular_internal_distance<Conformation, NT, MolecularAlignment>    Base;
+
+    public: 
+
+      inline NT operator()(const Conformation& p, const Conformation& q)const;
+  
+    };//end class T_Angular_internal_distance
 
     //Implementation
   
@@ -160,6 +193,14 @@ namespace SBL
 	}
 
       return dist_cumul;
+    }
+  
+    template <class Conformation, class NT, class MolecularAlignment>
+    NT
+    T_Angular_internal_distance<Conformation, NT, MolecularAlignment>::
+    operator()(const Conformation& p, const Conformation& q)const
+    {
+      return CGAL::sqrt(Base::operator()(p, q));
     }
   
   }//end namespace CSB

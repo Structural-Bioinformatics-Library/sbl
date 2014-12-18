@@ -61,7 +61,8 @@ public:
   {
     Conformations_loader& confs = (Conformations_loader&)loader;
     NNG_module& nng_module = (NNG_module&)module;
-
+    if(confs.get_number_of_data() == 0)
+      return;
     nng_module.get_points() = new typename NNG_module::Points_vector();
     for(unsigned i = 0; i != confs.get_data().size(); i++)
       nng_module.get_points()->push_back(confs.get_data()[i]);

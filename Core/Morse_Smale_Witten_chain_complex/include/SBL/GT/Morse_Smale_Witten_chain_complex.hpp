@@ -168,7 +168,7 @@ namespace SBL
       //! DAG representing the complex.
       Directed_acyclic_graph         m_dag;
 
-      //! Tag to know if the heigh function is internal.
+      //! Tag to know if the height function is internal.
       bool                           m_is_internal_Morse_function;
 
       //! Functor returning the height of a point.

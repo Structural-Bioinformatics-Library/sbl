@@ -624,20 +624,20 @@ namespace SBL
     }
 
     template <class ModuleTraits, class MorseSmaleWittenChainComplex>
-    const std::string&
-    T_Morse_theory_based_analyzer_module<ModuleTraits, MorseSmaleWittenChainComplex>::
-    get_Morse_Smale_Witten_chain_complex_filename(void)const
-    {
-      return this->m_MSW_filename;
-    }
-
-    template <class ModuleTraits, class MorseSmaleWittenChainComplex>
     const typename T_Morse_theory_based_analyzer_module<ModuleTraits, MorseSmaleWittenChainComplex>::Morse_theory_based_analyzer&
     T_Morse_theory_based_analyzer_module<ModuleTraits, MorseSmaleWittenChainComplex>::
     get_Morse_theory_based_analyzer(void)const
     {
       assert(this->m_analyzer != NULL);
       return *this->m_analyzer;
+    }
+
+    template <class ModuleTraits, class MorseSmaleWittenChainComplex>
+    const std::string&
+    T_Morse_theory_based_analyzer_module<ModuleTraits, MorseSmaleWittenChainComplex>::
+    get_Morse_Smale_Witten_chain_complex_filename(void)const
+    {
+      return this->m_MSW_filename;
     }
 
     template <class ModuleTraits, class MorseSmaleWittenChainComplex>
@@ -648,7 +648,9 @@ namespace SBL
       if(this->m_MSW_filename.compare("") != 0)
 	{
 	  if(this->m_MSW == NULL)
-	    this->m_MSW = new MorseSmaleWittenChainComplex();
+	    {
+	      this->m_MSW = new MorseSmaleWittenChainComplex();
+	    }
 	  this->load_MSW(this->m_MSW);
 	}
 
@@ -864,7 +866,7 @@ namespace SBL
     {
       std::ifstream in(this->m_MSW_filename.c_str());
       boost::archive::xml_iarchive* xml = new boost::archive::xml_iarchive(in);
-      *xml >> boost::serialization::make_nvp("MSW_chain_complex", MSW);
+      *xml >> boost::serialization::make_nvp("MSW_chain_complex", *MSW);
       delete xml;
       in.close();
     }
@@ -1101,7 +1103,9 @@ namespace SBL
       this->m_nng = NULL;
       this->m_Morse_function = NULL;
       if(this->get_Morse_Smale_Witten_chain_complex_filename().compare("") == 0 && this->get_Morse_Smale_Witten_chain_complex() != NULL)
-	delete this->get_Morse_Smale_Witten_chain_complex();
+	{
+	  delete this->get_Morse_Smale_Witten_chain_complex();
+	}
       this->get_Morse_Smale_Witten_chain_complex() = NULL;
     }
 
@@ -1140,6 +1144,10 @@ namespace SBL
 	      this->get_Morse_Smale_Witten_chain_complex() = new typename Base::Morse_Smale_Witten_chain_complex(*this->m_Morse_function);
 	      builder(*this->m_nng, *this->get_Morse_Smale_Witten_chain_complex());
 	    }
+	}
+      else
+	{
+	  this->get_Morse_Smale_Witten_chain_complex() = new typename Base::Morse_Smale_Witten_chain_complex(*this->m_Morse_function);
 	}
       Base::run(verbose, out);
     }
@@ -1241,6 +1249,10 @@ namespace SBL
 	  Morse_Smale_Witten_chain_complex_builder builder;
 	  this->get_Morse_Smale_Witten_chain_complex() = new typename Base::Morse_Smale_Witten_chain_complex(*this->m_Morse_function);
 	  builder(*this->m_graph, *this->get_Morse_Smale_Witten_chain_complex());
+	}
+      else
+	{
+	  this->get_Morse_Smale_Witten_chain_complex() = new typename Base::Morse_Smale_Witten_chain_complex(*this->m_Morse_function);
 	}
       Base::run(verbose, out);
     }

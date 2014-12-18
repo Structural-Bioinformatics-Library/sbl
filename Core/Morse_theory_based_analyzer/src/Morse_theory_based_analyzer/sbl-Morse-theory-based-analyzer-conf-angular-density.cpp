@@ -24,7 +24,7 @@ namespace boost
   }
 }
 
-typedef SBL::CSB::T_Squared_angular_internal_distance<K::Point_d> Distance;
+typedef SBL::CSB::T_Angular_internal_distance<K::Point_d> Distance;
 
 template <class Graph>
 class T_Morse_function : public T_Morse_function_for_NNG_density_from_distance_to_neighbors<Graph, K::FT, true>{};
