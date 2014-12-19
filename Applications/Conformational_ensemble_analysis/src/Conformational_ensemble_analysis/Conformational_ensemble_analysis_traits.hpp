@@ -26,47 +26,70 @@ class MST_input;
 class Watershed_transform_input;
 class Maxima_to_reference_input;
 
-struct Conformational_ensemble_analysis_traits
+template <class Kernel, class DistanceFunction, template <class GraphType> class TDensityfunction>
+class T_Conformational_ensemble_analysis_traits
 {
+public:
 
-  //Required by all the modules
-  typedef SBL::Models::T_Elevated_sample<> Conformation;
+  typedef SBL::Models::T_Elevated_sample<Kernel>                              Conformation;
+
+  typedef DistanceFunction                                                    Distance;
+
+  typedef DistanceFunction                                                    Nearest_neighbors_distance;
+
+  typedef boost::property<boost::edge_weight_t, typename DistanceBase::FT>    Edge_property;
+
+  typedef boost::adjacency_list<boost::vecS, boost::vecS, boost::undirectedS, 
+				Point_d, Edge_property>                       Nearest_neighbors_graph;
+
+  template <class DistanceType>
+  class Nearest_neighbors_query : public SBL::CADS::T_ANN_meta<SBL::CADS::T_ANN_metric_space_proximity_tree<DistanceType> >
+  {
+  public:
+    inline Nearest_neighbors_query(DistanceType& dist) : SBL::CADS::T_ANN_meta<SBL::CADS::T_ANN_metric_space_proximity_tree<DistanceType> >(dist){}
+  };//end class Nearest_neighbors_query 
+
+  class Distance_graph_function
+  {
+  public:
+    typedef typename Kernel::FT FT;
+    typedef typename boost::graph_traits<Nearest_neighbors_graph>::vertex_descriptor Point;
+  private:
+    const Nearest_neighbors_graph* m_graph;
+  public:
+    inline Distance_graph_function(const Nearest_neighbors_graph* graph = NULL)
+      : m_graph(graph)
+    {
+      assert(graph != NULL);
+    }
+    inline FT operator()(const Point& u, const Point& v)const
+    {
+      return Nearest_neighbors_distance()((*this->m_graph)[u], (*this->m_graph)[v]);
+    } 
+  };
+
+  typedef TDensityFunction<Nearest_neighbors_graph>                           Morse_function;
 
   //Required by sampling diversity: representation of an atom of the conformation
-  typedef CGAL::Cartesian<double>::Point_3 Point_3;
+  typedef CGAL::Cartesian<typename Kernel::FT>::Point_3                       Point_3;
 
-  //Nearest Neighbors Graph definition:
-  typedef boost::property<boost::edge_weight_t, Conformation::Kernel::FT>                                    Edge_property;
-
-  typedef boost::adjacency_list<boost::vecS, boost::vecS, boost::undirectedS, Conformation, Edge_property>   Nearest_neighbors_graph;
-
-  // typedef SBL::CSB::T_External_distance<Conformation, double>                                                Nearest_neighbors_distance;
-
-   typedef SBL::CSB::T_Least_RMSD_cartesian<Conformation>                                                     Nearest_neighbors_distance;
-
-  typedef SBL::CSB::T_Least_RMSD_cartesian<Conformation>                                                     Distance;
+  // typedef SBL::CSB::T_Least_RMSD_cartesian<Conformation>                                                     Distance;
 
   template <class DistanceType>
   struct Nearest_neighbors_query : public SBL::CADS::T_ANN_meta<SBL::CADS::T_ANN_metric_space_proximity_tree<DistanceType> >
   {
     inline Nearest_neighbors_query(DistanceType& dist) : SBL::CADS::T_ANN_meta<SBL::CADS::T_ANN_metric_space_proximity_tree<DistanceType> >(dist){}
   };//end struct Nearest_neighbors_query 
-  
-  //For Watershed Transform Engine
-  struct Elevated_graph_traits
-  {
-
-    typedef Conformation::Kernel                                                        K;
-
-    typedef Nearest_neighbors_graph                                                     Graph;
-    
-    // typedef T_Conformational_ensemble_density_function_from_neighbors<K>              Elevated_graph_function;
-    // typedef T_Conformational_ensemble_density_function_from_distance_to_neighbors<K>  Elevated_graph_function;
-    typedef T_Conformational_ensemble_density_function_from_inverse_distance_to_neighbors<K>  Elevated_graph_function;
-    // typedef T_Conformational_ensemble_density_function_from_gaussian<K>               Elevated_graph_function;
-  };
 
 };//end Conformational_ensemble_analysis_traits
+
+  
+    
+// typedef T_Conformational_ensemble_density_function_from_neighbors<K>              Elevated_graph_function;
+// typedef T_Conformational_ensemble_density_function_from_distance_to_neighbors<K>  Elevated_graph_function;
+typedef T_Conformational_ensemble_density_function_from_inverse_distance_to_neighbors<K>  Elevated_graph_function;
+// typedef T_Conformational_ensemble_density_function_from_gaussian<K>               Elevated_graph_function;
+
 
 
 typedef SBL::Models::T_Conformations_file_loader
