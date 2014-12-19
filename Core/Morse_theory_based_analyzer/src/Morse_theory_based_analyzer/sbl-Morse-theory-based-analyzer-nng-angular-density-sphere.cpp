@@ -1,4 +1,4 @@
-//! \addExecutableToApplications{sbl-Morse-theory-based-analyzer-conf-angular-density.exe, Computes the watershed transform of an ensemble of d-dimensional points with a given weight, Morse_Smale_Witten_chain_complex}
+//! \addExecutableToApplications{sbl-Morse-theory-based-analyzer-nng-angular-density-sphere.exe, Computes the watershed transform of an ensemble of d-dimensional points with a given weight, Morse_Smale_Witten_chain_complex}
 
 #include <SBL/CSB/Squared_angular_internal_distance.hpp>
 #include <CGAL/Cartesian_d.h>
@@ -23,18 +23,17 @@ namespace boost
     }
   }
 }
-
 typedef SBL::CSB::T_Angular_internal_distance<K::Point_d> Distance;
 
 template <class Graph>
-class T_Morse_function : public T_Morse_function_for_NNG_density_from_distance_to_neighbors<Graph, K::FT, true>{};
+class T_Morse_function : public T_Morse_function_for_NNG_density_from_inverse_distance_to_neighbors<Graph, K::FT, true>{};
 
 typedef T_Morse_theory_based_analyzer_for_conformations_traits<K, Distance, T_Morse_function>  Traits;
 typedef T_Morse_theory_based_analyzer_for_conformations_workflow<Traits>                       Workflow;
 
 int main(int argc, char *argv[])
 {
-  Workflow workflow("sbl-Morse-theory-based-analyzer-conf-angular-density", "This application is designed for angular internal distances with density functions.");
+  Workflow workflow("sbl-Morse-theory-based-analyzer-nng-angular-density-sphere", "This application is designed for angular internal distances with density functions related to the volume of the sphere in dimension D.");
   workflow.start(argc, argv);
   return 0;
 }
