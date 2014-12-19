@@ -223,7 +223,9 @@ namespace SBL
 
       std::multimap<FT, Vertex> sorted_vertices;
       for(typename Graph_traits::vertex_iterator it = boost::vertices(G).first; it != boost::vertices(G).second; it++)
-	sorted_vertices.insert(std::make_pair(complex.get_Morse_function_value(*it), *it));
+	{
+	  sorted_vertices.insert(std::make_pair(complex.get_Morse_function_value(*it), *it));
+	}
 
       std::map<Vertex, Vertex> minima;
       this->build_minima_map(sorted_vertices.begin(), sorted_vertices.end(), PG, minima);
@@ -312,7 +314,8 @@ namespace SBL
 	{
 	  Vertex u = boost::source(*it, G);
 	  Vertex v = boost::target(*it, G);
-	  if(complex.get_Morse_function_value(u) < complex.get_Morse_function_value(v))
+	  if(complex.get_Morse_function_value(u) < complex.get_Morse_function_value(v) ||
+	     (complex.get_Morse_function_value(u) == complex.get_Morse_function_value(v) && u < v))
 	    std::swap(u, v);
 
 	  //Normalization by the distance: note that if P[u] = u,

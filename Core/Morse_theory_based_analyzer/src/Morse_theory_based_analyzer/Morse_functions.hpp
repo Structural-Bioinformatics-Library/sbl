@@ -89,7 +89,7 @@ public:
   {
     assert(graph != NULL);
 
-    FT dimension = (*graph)[u].first.dimension();
+    FT dimension = (*graph)[u].dimension();
     FT dimension_sum = 0;
     for(FT i = 1; i <= boost::out_degree(u, *graph); i++)
       dimension_sum += std::pow(i, ((FT)2)/dimension);

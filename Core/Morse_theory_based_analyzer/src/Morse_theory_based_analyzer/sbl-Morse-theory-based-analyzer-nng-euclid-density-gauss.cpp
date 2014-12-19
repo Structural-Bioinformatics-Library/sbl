@@ -1,7 +1,8 @@
-//! \addExecutableToApplications{sbl-Morse-theory-based-analyzer-conf-angular-density-gauss.exe, Computes the watershed transform of an ensemble of d-dimensional points with a given weight, Morse_Smale_Witten_chain_complex}
+//! \addExecutableToApplications{sbl-Morse-theory-based-analyzer-nng-euclid-density-gauss.exe, Computes the watershed transform of an ensemble of d-dimensional points with a given weight, Morse_Smale_Witten_chain_complex}
 
 #include <SBL/CSB/Squared_angular_internal_distance.hpp>
 #include <CGAL/Cartesian_d.h>
+#include <CGAL/utils.h>
 
 #include "Morse_theory_based_analyzer_for_conformations_traits.hpp"
 #include "Morse_theory_based_analyzer_for_conformations_workflow.hpp"
@@ -23,17 +24,27 @@ namespace boost
     }
   }
 }
-typedef SBL::CSB::T_Angular_internal_distance<K::Point_d> Distance;
+
+struct Distance
+{
+public:
+  typedef  K::Point_d Point;
+  typedef  K::FT      FT;
+  inline bool operator()(const Point& p, const Point& q)const
+  {
+    return CGAL::sqrt(K::Squared_distance_d()(p, q));
+  }
+};
 
 template <class Graph>
-class T_Morse_function : public T_Morse_function_for_NNG_density_from_gaussian<Graph, K::FT, true>{};
+class T_Morse_function : public T_Morse_function_for_NNG_density_from_inverse_distance_to_neighbors<Graph, K::FT, true>{};
 
 typedef T_Morse_theory_based_analyzer_for_conformations_traits<K, Distance, T_Morse_function>  Traits;
 typedef T_Morse_theory_based_analyzer_for_conformations_workflow<Traits>                       Workflow;
 
 int main(int argc, char *argv[])
 {
-  Workflow workflow("sbl-Morse-theory-based-analyzer-conf-angular-density-gauss", "This application is designed for angular internal distances with gaussian density functions.");
+  Workflow workflow("sbl-Morse-theory-based-analyzer-nng-euclid-density-gauss", "This application is designed for euclidean distances with Gaussian density functions.");
   workflow.start(argc, argv);
   return 0;
 }
