@@ -8,6 +8,7 @@ import subprocess
 Runs various SBL programs to data to be analysed in the context of affinity prediction
 """
 
+# DONOTRUN: check everything beforehands :)
 
 #i################################################################################
 # Command-line, checks and globals
@@ -35,12 +36,15 @@ home = os.environ["HOME"] + "/"
 if len(sys.argv) < 5:
     sys.exit("Usage: %s id_chains.tsv solvation_parameters_file_path1.txt solvation_parameters_file_path2.txt solvation_parameters_file_path3.txt" % sys.argv[0])
 
-pdb_dir = home + "projects/proj-research/simon-papers/trunk/scripts/IMGT/affinity_flexibility/affinity/structures/"
-sbl_execs = [# "sbl-vorpack-ABW.exe",
-             "sbl-vorpack-ABW.exe"#,
-             #"sbl-vorlume-pdb-whole-output.exe",
-             #"sbl-vorlume-pdb-whole-output.exe",
-             #"sbl-vorlume-pdb-whole-output.exe"
+if len(sys.argv) > 5:
+    pdb_dir = sys.argv[5] + "/"
+else:
+    pdb_dir = home + "projects/proj-research/simon-papers/trunk/scripts/IMGT/affinity_flexibility/affinity/structures/"
+
+sbl_execs = ["sbl-vorpack-ABW.exe",
+             "sbl-vorlume-pdb-whole-output.exe",
+             "sbl-vorlume-pdb-whole-output.exe",
+             "sbl-vorlume-pdb-whole-output.exe"
          ]
 
 align_exec = "align_PDB_sequences.exe"
@@ -50,11 +54,10 @@ id_matrix_path = sbl_dir + "Applications/Immuno/src/protein_sequence_alignment/i
 solv_fname1 = os.path.splitext(os.path.basename(sys.argv[2]))[0]
 solv_fname2 = os.path.splitext(os.path.basename(sys.argv[3]))[0]
 solv_fname3 = os.path.splitext(os.path.basename(sys.argv[4]))[0]
-options = [# "-P _PARTS1_ -P _PARTS2_ --hetatoms --no-boundary-shell -v -l", 
-           "-P _PARTS1_ -P _PARTS2_ --hetatoms --no-boundary-shell -v -l --no-water -o sbl-vorpack_no_water"# , 
-           # "--load-chains _PARTS1__PARTS2_ --hetatoms -v -l --solvation-parameters %s -o %s%s" % (sys.argv[2], "sbl-vorlume_", solv_fname1),
-           # "--load-chains _PARTS1__PARTS2_ --hetatoms -v -l --solvation-parameters %s -o %s%s" % (sys.argv[3], "sbl-vorlume_", solv_fname2),
-           # "--load-chains _PARTS1__PARTS2_ --hetatoms -v -l --solvation-parameters %s -o %s%s" % (sys.argv[4], "sbl-vorlume_", solv_fname3)
+options = [ "-P _PARTS1_ -P _PARTS2_ --hetatoms --no-boundary-shell -v -l", 
+            "--load-chains _PARTS1__PARTS2_ --hetatoms -v -l --no-water --solvation-parameters %s -o %s%s" % (sys.argv[2], "sbl-vorlume_", solv_fname1),
+            "--load-chains _PARTS1__PARTS2_ --hetatoms -v -l --no-water --solvation-parameters %s -o %s%s" % (sys.argv[3], "sbl-vorlume_", solv_fname2),
+            "--load-chains _PARTS1__PARTS2_ --hetatoms -v -l --no-water --solvation-parameters %s -o %s%s" % (sys.argv[4], "sbl-vorlume_", solv_fname3)
            ]
 
 for exe in sbl_execs:
@@ -154,11 +157,11 @@ with open(sys.argv[1], "r") as fh:
         ### process complex
         complex_pdb_path = pdb_dir + complex_pdb_id + ".pdb"        
         out_dir = "%s_%s_%s" % (complex_pdb_id, bound_partner_r_chains, bound_partner_l_chains)
-        # if os.path.exists(out_dir):
-        #    print("Directory %s already_exists. Skipped." % out_dir)
-        #    continue
-        #else:
-        #    os.makedirs(out_dir)
+        if os.path.exists(out_dir):
+            print("Directory %s already_exists. Skipped." % out_dir)
+            continue
+        else:
+            os.makedirs(out_dir)
 
         print("#i################################################################################")
         print(complex_pdb_id)
@@ -174,7 +177,7 @@ with open(sys.argv[1], "r") as fh:
         # process unbound forms ("receptor" + "ligand")
         for (pdb_id, chains) in zip(unbound_partners_pdb_ids, unbound_partners_chains):
             pdb_path = pdb_dir + pdb_id + ".pdb"
-            for i in range(3,len(sbl_execs)):
+            for i in range(1,len(sbl_execs)):
                 options_instance = options[i].replace("_PARTS1_", chains).replace("_PARTS2_", "")
                 sub_out_dir = "%s/%s_%s" % (out_dir, pdb_id, chains)
                 if not os.path.isdir(sub_out_dir):

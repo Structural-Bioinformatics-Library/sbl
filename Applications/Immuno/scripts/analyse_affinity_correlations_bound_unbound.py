@@ -5,6 +5,7 @@ import os
 import math
 from PALSE import *
 import numpy as np
+import glob
 import analysis_utils as utils
 
 """
@@ -482,11 +483,13 @@ for res_dir in sorted(os.listdir(".")):
     nis_charged_partners_mul = nis_partners_bound[2] * nis_partners_bound[3]
 
 
+    # TMP
+    nb_atoms_at_interface_no_water = 0
     # number of particles at interface without water to compare with Bonvin's results
     db = utils.prepare_PALSE_database(res_dir, "sbl-vorpack_no_water_A_AB__packing.xml")
-    nb_atoms_at_interface_no_water = len(db.get_all_elements_from_database("packing/particle_packing")[0])
+    # nb_atoms_at_interface_no_water = len(db.get_all_elements_from_database("packing/particle_packing")[0])
     db = utils.prepare_PALSE_database(res_dir, "sbl-vorpack_no_water_B_BA__packing.xml")
-    nb_atoms_at_interface_no_water += len(db.get_all_elements_from_database("packing/particle_packing")[0])
+    # nb_atoms_at_interface_no_water += len(db.get_all_elements_from_database("packing/particle_packing")[0])
 
     # composite descriptors
     ipl = 0
