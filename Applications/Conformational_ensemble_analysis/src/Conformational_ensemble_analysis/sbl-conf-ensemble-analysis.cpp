@@ -1,6 +1,15 @@
 #include "Conformational_ensemble_analysis_traits.hpp"
 #include <SBL/Modules/Module_manager_base.hpp>
 
+  
+    
+// // typedef T_Conformational_ensemble_density_function_from_neighbors<K>              Elevated_graph_function;
+// // typedef T_Conformational_ensemble_density_function_from_distance_to_neighbors<K>  Elevated_graph_function;
+// typedef T_Conformational_ensemble_density_function_from_inverse_distance_to_neighbors<K>  Elevated_graph_function;
+// // typedef T_Conformational_ensemble_density_function_from_gaussian<K>               Elevated_graph_function;
+
+
+
 // The manager
 //i===============================================================================
 // First, define the manager of this application, which uses a file
