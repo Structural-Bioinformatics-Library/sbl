@@ -9,9 +9,6 @@
 #include <SBL/CSB/Least_RMSD_cartesian.hpp>
 #include <SBL/CSB/External_distance.hpp>
 
-#include "Conformational_ensemble_density_functions.hpp"
-#include <SBL/GT/Morse_theory_based_watershed_transform.hpp>
-
 #include "Conformational_ensemble_sampling_diversity_analysis_module.hpp"
 #include <SBL/Modules/Nearest_neighbors_graph_builder_module.hpp>
 #include "Conformational_ensemble_MST_module.hpp"
@@ -19,12 +16,8 @@
 #include "Conformational_ensemble_reference_samples_module.hpp"
 
 //List of classes
-struct Conformational_ensemble_analysis_traits;
-class Sampling_diversity_input;
-class NNG_input;
-class MST_input;
-class Watershed_transform_input;
-class Maxima_to_reference_input;
+template <class Kernel, class DistanceFunction, template <class GraphType> class TDensityfunction>
+class T_Conformational_ensemble_analysis_traits;
 
 template <class Kernel, class DistanceFunction, template <class GraphType> class TDensityfunction>
 class T_Conformational_ensemble_analysis_traits
@@ -82,12 +75,5 @@ public:
   };//end struct Nearest_neighbors_query 
 
 };//end Conformational_ensemble_analysis_traits
-
-  
-    
-// typedef T_Conformational_ensemble_density_function_from_neighbors<K>              Elevated_graph_function;
-// typedef T_Conformational_ensemble_density_function_from_distance_to_neighbors<K>  Elevated_graph_function;
-typedef T_Conformational_ensemble_density_function_from_inverse_distance_to_neighbors<K>  Elevated_graph_function;
-// typedef T_Conformational_ensemble_density_function_from_gaussian<K>               Elevated_graph_function;
 
 #endif
