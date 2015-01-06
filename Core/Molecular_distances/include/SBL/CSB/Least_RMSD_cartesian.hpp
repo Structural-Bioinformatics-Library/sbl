@@ -233,7 +233,7 @@ namespace SBL
 
       std::vector<FT> coordinates;
       for(unsigned i = 0; i < q.dimension(); i++)
-	coordinates.push_back(q[i]);
+	coordinates.push_back(-q[i]);
       Conformation q_mirror(coordinates.size(), coordinates.begin(), coordinates.end());
 
       FT d_mirror = Base::operator()(p, q_mirror);
