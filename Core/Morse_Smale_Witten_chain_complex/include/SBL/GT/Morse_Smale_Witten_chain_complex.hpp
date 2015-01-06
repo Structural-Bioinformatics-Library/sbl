@@ -44,8 +44,6 @@
 
 #include <algorithm>
 
-#include <SBL/GT/Morse_theory_based_watershed_transform.hpp>
-
 #include <SBL/IO/Directed_acyclic_graph_with_layers_serialize.hpp>
 
 #include <boost/serialization/list.hpp>
