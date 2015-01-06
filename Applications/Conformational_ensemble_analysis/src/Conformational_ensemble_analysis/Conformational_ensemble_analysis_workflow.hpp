@@ -1,4 +1,3 @@
-#include "Conformational_ensemble_analysis_traits.hpp"
 #include <SBL/Modules/Module_based_workflow.hpp>
 
 //List of classes
