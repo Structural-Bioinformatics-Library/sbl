@@ -70,7 +70,7 @@ namespace SBL
     
     public:
 
-      inline std::vector<Conformation>& get_conformations(void);
+      inline std::vector<Conformation>*& get_conformations(void);
 
       //! @}
       //! \name Mandatory Requirements
@@ -173,7 +173,7 @@ namespace SBL
     T_Conformational_ensemble_sampling_diversity_analysis_module<ModuleTraits>::
     is_runnable(void)const
     {
-      return !this->m_conformations != NULL;
+      return this->m_conformations != NULL;
     }
 
     template <class ModuleTraits>

@@ -1,39 +1,39 @@
 #ifndef _CONFORMATIONAL_ENSEMBLE_ANALYSIS_TRAITS_HPP_
 #define _CONFORMATIONAL_ENSEMBLE_ANALYSIS_TRAITS_HPP_
 
-#include <SBL/Models/Elevated_sample.hpp>
-#include <SBL/Models/Conformations_file_loader.hpp>
+#include <SBL/Models/Sample_as_point_d.hpp>
 
 #include <SBL/CADS/ANN_metric_space_proximity_tree.hpp>
 #include <SBL/CADS/ANN_meta.hpp>
-#include <SBL/CSB/Least_RMSD_cartesian.hpp>
-#include <SBL/CSB/External_distance.hpp>
-
-#include "Conformational_ensemble_sampling_diversity_analysis_module.hpp"
-#include <SBL/Modules/Nearest_neighbors_graph_builder_module.hpp>
-#include "Conformational_ensemble_MST_module.hpp"
-#include <SBL/Modules/Morse_theory_based_analyzer_module.hpp>
-#include "Conformational_ensemble_reference_samples_module.hpp"
 
 //List of classes
-template <class Kernel, class DistanceFunction, template <class GraphType> class TDensityfunction>
+template <class Kernel, class DistanceFunction, template <class GraphType> class TDensityFunction>
 class T_Conformational_ensemble_analysis_traits;
 
-template <class Kernel, class DistanceFunction, template <class GraphType> class TDensityfunction>
+template <class Kernel, class DistanceFunction, template <class GraphType> class TDensityFunction>
 class T_Conformational_ensemble_analysis_traits
 {
 public:
 
-  typedef SBL::Models::T_Elevated_sample<Kernel>                              Conformation;
+  typedef SBL::Models::T_Sample_as_point_d<typename Kernel::FT>               Conformation;
 
-  typedef DistanceFunction                                                    Distance;
+  class Distance : public DistanceFunction
+  {
+  public:
+    typedef Conformation Point;
+    typename DistanceFunction::FT operator()(const Point& p, const Point& q)
+    {
+      return DistanceFunction::operator()(p, q);
+    }
 
-  typedef DistanceFunction                                                    Nearest_neighbors_distance;
+  };//end class Distance
 
-  typedef boost::property<boost::edge_weight_t, typename DistanceBase::FT>    Edge_property;
+  typedef Distance                                                            Nearest_neighbors_distance;
+
+  typedef boost::property<boost::edge_weight_t, typename Distance::FT>        Edge_property;
 
   typedef boost::adjacency_list<boost::vecS, boost::vecS, boost::undirectedS, 
-				Point_d, Edge_property>                       Nearest_neighbors_graph;
+				Conformation, Edge_property>                  Nearest_neighbors_graph;
 
   template <class DistanceType>
   class Nearest_neighbors_query : public SBL::CADS::T_ANN_meta<SBL::CADS::T_ANN_metric_space_proximity_tree<DistanceType> >
@@ -64,15 +64,10 @@ public:
   typedef TDensityFunction<Nearest_neighbors_graph>                           Morse_function;
 
   //Required by sampling diversity: representation of an atom of the conformation
-  typedef CGAL::Cartesian<typename Kernel::FT>::Point_3                       Point_3;
+  typedef typename CGAL::Cartesian<typename Kernel::FT>::Point_3              Point_3;
 
-  // typedef SBL::CSB::T_Least_RMSD_cartesian<Conformation>                                                     Distance;
+  typedef typename Kernel::FT                                                 FT;
 
-  template <class DistanceType>
-  struct Nearest_neighbors_query : public SBL::CADS::T_ANN_meta<SBL::CADS::T_ANN_metric_space_proximity_tree<DistanceType> >
-  {
-    inline Nearest_neighbors_query(DistanceType& dist) : SBL::CADS::T_ANN_meta<SBL::CADS::T_ANN_metric_space_proximity_tree<DistanceType> >(dist){}
-  };//end struct Nearest_neighbors_query 
 
 };//end Conformational_ensemble_analysis_traits
 
