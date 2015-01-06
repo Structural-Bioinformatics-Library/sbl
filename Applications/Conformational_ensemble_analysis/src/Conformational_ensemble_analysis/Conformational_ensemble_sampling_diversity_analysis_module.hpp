@@ -44,7 +44,7 @@ namespace SBL
     private:
 
       //! Input container of conformations
-      std::vector<Conformation>       m_points;
+      std::vector<Conformation>*      m_conformations;
 
       //! Output map from lengths to bounding box
       std::multimap<double, unsigned> m_lengths_bb;
@@ -135,20 +135,22 @@ namespace SBL
     template <class ModuleTraits>
     T_Conformational_ensemble_sampling_diversity_analysis_module<ModuleTraits>::
     T_Conformational_ensemble_sampling_diversity_analysis_module(void) 
-      : Base()
+      : Base(),
+	m_conformations(NULL)
     {
     }
 
     template <class ModuleTraits>
     T_Conformational_ensemble_sampling_diversity_analysis_module<ModuleTraits>::
     T_Conformational_ensemble_sampling_diversity_analysis_module(const Self& other) 
-      : Base(other)
+      : Base(),
+	m_conformations(NULL)
     {
     }
 
 
     template <class ModuleTraits>
-    std::vector<typename T_Conformational_ensemble_sampling_diversity_analysis_module<ModuleTraits>::Conformation>&
+    std::vector<typename T_Conformational_ensemble_sampling_diversity_analysis_module<ModuleTraits>::Conformation>*&
     T_Conformational_ensemble_sampling_diversity_analysis_module<ModuleTraits>::
     get_conformations(void)
     {
@@ -161,7 +163,7 @@ namespace SBL
     run(bool verbose, std::ostream& out)
     {
       std::list<Matrix> matrices;
-      this->compute_registered_matrices(this->m_conformations.begin(), this->m_conformations.end(), std::back_inserter(matrices));
+      this->compute_registered_matrices(this->m_conformations->begin(), this->m_conformations->end(), std::back_inserter(matrices));
       this->compute_bounding_box(matrices.begin(), matrices.end());
       this->compute_rmsf(matrices.begin(), matrices.end());
     }
@@ -171,7 +173,7 @@ namespace SBL
     T_Conformational_ensemble_sampling_diversity_analysis_module<ModuleTraits>::
     is_runnable(void)const
     {
-      return !this->m_conformations.empty();
+      return !this->m_conformations != NULL;
     }
 
     template <class ModuleTraits>
@@ -179,7 +181,7 @@ namespace SBL
     T_Conformational_ensemble_sampling_diversity_analysis_module<ModuleTraits>::
     clone(void)const
     {
-      return this;
+      return new Self(*this);
     }
 
     template <class ModuleTraits>
