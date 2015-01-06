@@ -1,6 +1,8 @@
 #ifndef _CONFORMATIONAL_ENSEMBLE_DENSITY_FUNCTIONS_HPP_
 #define _CONFORMATIONAL_ENSEMBLE_DENSITY_FUNCTIONS_HPP_
 
+#include <boost/graph/adjacency_list.hpp>
+
 template <class Graph, class NT, bool IsReversedMorseFunction = false>
 class T_Morse_function_for_elevated_NNG
 {

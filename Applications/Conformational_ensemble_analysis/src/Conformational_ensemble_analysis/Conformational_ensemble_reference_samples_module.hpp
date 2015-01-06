@@ -64,7 +64,7 @@ namespace SBL
     
     public:
 
-      inline std::vector<Conformation>& get_conformations(void);
+      inline std::map<unsigned, Conformation>& get_maxima(void);
 
       //! @}
       //! \name Mandatory Requirements
@@ -145,6 +145,14 @@ namespace SBL
     }
   
     template<class ModuleTraits>
+    std::map<unsigned, typename T_Conformational_ensemble_reference_samples_module<ModuleTraits>::Conformation>&
+    T_Conformational_ensemble_reference_samples_module<ModuleTraits>::
+    get_maxima(void)
+    {
+      return this->m_maxima;
+    }
+  
+    template<class ModuleTraits>
     void
     T_Conformational_ensemble_reference_samples_module<ModuleTraits>::
     run(bool verbose, std::ostream& out)
@@ -203,7 +211,7 @@ namespace SBL
     }
   
     template<class ModuleTraits>
-    T_Conformational_ensemble_reference_samples_module<ModuleTraits>*
+    std::string
     T_Conformational_ensemble_reference_samples_module<ModuleTraits>::
     get_name(void)const
     {
