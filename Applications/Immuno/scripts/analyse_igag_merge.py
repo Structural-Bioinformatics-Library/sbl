@@ -575,8 +575,6 @@ plots.make_fig_and_stats_general_correlations(ratio_IG, ratio_Ag, "BSA per atom,
                                               ag_type_list,
                                               colors_map=colors_map)
 
-sys.exit()
-
 fig = plt.figure(figsize=(UNIT_FIG_WIDTH, UNIT_FIG_HEIGHT))
 minval = min(ag_size)
 maxval = max(ag_size)
@@ -697,5 +695,4 @@ print("P | Ch %s" % confusion_matrix[0])
 print("r | Pe %s"% confusion_matrix[1])
 print("e | Pr %s" % confusion_matrix[2])
 print("d | Ot %s" % confusion_matrix[3])
-
 """
