@@ -40,9 +40,9 @@ private:
 
   SBL::Modules::Module_based_workflow         m_workflow;
 
-  Workflow_vertex                             m_mtb_module;
-
   Transition_graph_loader                     m_loader;
+
+  Workflow_vertex                             m_mtb_module;
 
   //! @}
   // \name Constructor
