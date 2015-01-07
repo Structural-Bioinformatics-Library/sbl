@@ -32,19 +32,19 @@ namespace SBL
   {
 
 
-    template <class Forest>
+    template <class Forest, class MorseSmaleWittenChainComplex>
     class T_Disconnectivity_forest_embedder
     {
 
     public:
 
-      typedef T_Disconnectivity_forest_embedder<Forest>     Self;
+      typedef T_Disconnectivity_forest_embedder<Forest, MorseSmaleWittenChainComplex>  Self;
 
-      typedef boost::graph_traits<Forest>                   Forest_traits;
+      typedef boost::graph_traits<Forest>                                Forest_traits;
       
-      typedef typename Forest_traits::vertex_descriptor     Vertex;
+      typedef typename Forest_traits::vertex_descriptor                  Vertex;
 
-      typedef std::vector<std::pair<double, double> >       Coordinates_map;
+      typedef std::vector<std::pair<double, double> >                    Coordinates_map;
 
       struct Is_less_subtree
       {
@@ -92,12 +92,6 @@ namespace SBL
       };
 
     private:
-      
-      Coordinates_map m_coordinates;
-
-      std::vector<unsigned> m_number_of_vertices_map;
-
-      std::vector<unsigned> m_number_of_leaves_map;
 
       bool            m_is_by_weight_ordering;
 
@@ -112,12 +106,20 @@ namespace SBL
       double          m_x_dilatation;
 
       double          m_y_dilatation;
+      
+      Coordinates_map m_coordinates;
+
+      std::vector<unsigned> m_number_of_vertices_map;
+
+      std::vector<unsigned> m_number_of_leaves_map;
 
       bool            m_is_increasing_weights;
 
+      MorseSmaleWittenChainComplex* m_msw_cc;
+
     public:
       
-      inline T_Disconnectivity_forest_embedder(const Forest& forest, bool is_by_weight_ordering = false)
+      inline T_Disconnectivity_forest_embedder(const Forest& forest, MorseSmaleWittenChainComplex& msw_cc, bool is_by_weight_ordering = false)
 	: m_is_by_weight_ordering(is_by_weight_ordering),
 	  m_xmin(0),
 	  m_dx_per_min(1),
@@ -127,7 +129,8 @@ namespace SBL
 	  m_y_dilatation(1),
 	  m_coordinates(boost::num_vertices(forest)),
 	  m_number_of_vertices_map(boost::num_vertices(forest), 0),
-	  m_number_of_leaves_map(boost::num_vertices(forest), 0)
+	  m_number_of_leaves_map(boost::num_vertices(forest), 0),
+	  m_msw_cc(&msw_cc)
       {	  
 	bool is_decided = false;
 	typename Forest_traits::edge_iterator it = boost::edges(forest).first;
@@ -145,7 +148,8 @@ namespace SBL
 	      }
 	    it++;
 	  }
-	assert(is_decided);
+
+	//if it is not decided, we do not care since this means that we can draw in any sense, the forest is flat...
 
 	std::set<Vertex> not_roots;
 	for(typename boost::graph_traits<Forest>::edge_iterator it = boost::edges(forest).first; it != boost::edges(forest).second; it++)
@@ -270,6 +274,7 @@ namespace SBL
 
       inline unsigned number_of_leaves_in_subtree(const Forest& forest, Vertex root)
       {
+	assert(root < this->m_number_of_leaves_map.size());
 	if(this->m_number_of_leaves_map[root] > 0)
 	  return this->m_number_of_leaves_map[root];
 
@@ -376,7 +381,7 @@ namespace SBL
       	    vertices.pop();
 
       	    unsigned nminima = this->number_of_vertices_in_subtree(forest, u);
-      	    this->m_coordinates[u] = std::make_pair(x + this->m_dx_per_min * nminima / 2, forest[u]);
+      	    this->m_coordinates[u] = std::make_pair(x + this->m_dx_per_min * nminima / 2, this->m_msw_cc->get_Morse_function_value(forest[u]));
       	    if(this->m_coordinates[u].first > this->m_xmin)
       	      this->m_xmin = this->m_coordinates[u].first;
       	    std::vector<Vertex> subtrees; 

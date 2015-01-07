@@ -25,7 +25,7 @@
 
 #include <SBL/Modules/Module_based_workflow.hpp>
 
-#include <SBL/Modules/Morse_Smale_Witten_chain_complex_module.hpp>
+#include <SBL/Modules/Morse_theory_based_analyzer_module.hpp>
 
 #include <SBL/Modules/Nearest_neighbors_graph_builder_module.hpp>
 
@@ -35,8 +35,8 @@
 
 
 
-template <class Traits, bool MaximumTag = false>
-class T_Morse_Smale_Witten_chain_complex_workflow
+template <class Traits>
+class T_Morse_theory_based_analyzer_for_NNG_workflow
 {
 
 public:
@@ -49,8 +49,7 @@ public:
 
   typedef SBL::Modules::T_Module_conjunction<Points_loader, Weights_loader>       Points_and_weights_module;
 
-  typedef SBL::Modules::T_Morse_Smale_Witten_chain_complex_module<Traits, 
-								  MaximumTag>     MSW_chain_complex_module;
+  typedef SBL::Modules::T_Morse_theory_based_analyzer_for_NNG_module<Traits>      MTB_analyzer_module;
 
 private:
 
@@ -78,15 +77,14 @@ public:
   static inline void set_NNG(SBL::Modules::Module_base& module_in, SBL::Modules::Module_base& module_out)
   {
     NNG_module& nng_module = (NNG_module&)module_in;
-    MSW_chain_complex_module& MSW_module = (MSW_chain_complex_module&)module_out;
+    MTB_analyzer_module& MSW_module = (MTB_analyzer_module&)module_out;
 
     MSW_module.get_nearest_neighbors_graph() = &nng_module.get_nearest_neighbors_graph();
-
-    MSW_module.get_height_function_functor() = new typename Traits::Height_function();
-    MSW_module.get_height_function_functor()->graph = &nng_module.get_nearest_neighbors_graph();
+    MSW_module.get_Morse_function() = new typename Traits::Morse_function();
+    MSW_module.get_Morse_function()->graph = MSW_module.get_nearest_neighbors_graph();
   }
 
-  inline T_Morse_Smale_Witten_chain_complex_workflow(const std::string& application_name, const std::string& specific_help) 
+  inline T_Morse_theory_based_analyzer_for_NNG_workflow(const std::string& application_name, const std::string& specific_help) 
     : m_workflow(application_name)
   {
     this->m_workflow.add_helper(application_name + " is an application to make clusters of points from a computed NNG.\n" + specific_help);
@@ -100,7 +98,7 @@ public:
     Workflow_vertex nng = this->m_workflow.template register_module<NNG_module>("Nearest Neighbors Graph");
     this->m_workflow.make_module_flow(points_and_weights, nng, &set_points_for_graph, "points with heights");
 
-    Workflow_vertex MSW = this->m_workflow.template register_module<MSW_chain_complex_module>("Morse Theory Based Analysis");
+    Workflow_vertex MSW = this->m_workflow.template register_module<MTB_analyzer_module>("Morse Theory Based Analysis");
     this->m_workflow.make_module_flow(nng, MSW, &set_NNG, "elevated NNG");
 
     this->m_workflow.set_end_module(nng);

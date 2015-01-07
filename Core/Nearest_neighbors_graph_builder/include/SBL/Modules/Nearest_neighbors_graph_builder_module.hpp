@@ -322,6 +322,7 @@ namespace SBL
     T_Nearest_neighbors_graph_builder_module<ModuleTraits>::
     ~T_Nearest_neighbors_graph_builder_module()
     {
+      this->m_nn_query.clear();
       this->m_points = NULL;
       this->m_graph.clear();
     }

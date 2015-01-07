@@ -1,12 +1,11 @@
-//! \addExecutableToApplications{sbl-watershed-transform.exe, Computes the watershed transform of an ensemble of d-dimensional points with a given weight, Morse_Smale_Witten_chain_complex}
+//! \addExecutableToApplications{sbl-Morse-theory-based-analyzer-nng-euclid-reversed.exe, Computes the watershed transform of an ensemble of d-dimensional points with a given weight, Morse_Smale_Witten_chain_complex}
 
 #include <CGAL/Cartesian_d.h>
-#include <SBL/CSB/Least_RMSD_cartesian.hpp>
 
-#include "Morse_Smale_Witten_chain_complex_traits.hpp"
-#include "Morse_Smale_Witten_chain_complex_workflow.hpp"
+#include "Morse_theory_based_analyzer_for_NNG_traits.hpp"
+#include "Morse_theory_based_analyzer_for_NNG_workflow.hpp"
 
-//todo: refaire le delta-height pour grouper les saddles distant de delta-height
+#include "Morse_functions.hpp"
 
 typedef CGAL::Cartesian_d<double>                                     K;
 
@@ -18,7 +17,6 @@ namespace boost
     void serialize(Archive& ar, typename K::Point_d& p, boost::serialization::version_type flags)
     {
       std::list<K::FT> coords(p.cartesian_begin(), p.cartesian_end());
-      unsigned dim = p.dimension();
       ar & boost::serialization::make_nvp("coordinates", coords);
       p = typename K::Point_d(coords.size(), coords.begin(), coords.end());
     }
@@ -38,12 +36,15 @@ public:
 
 K::Squared_distance_d Distance::s_dist;
 
-typedef T_Morse_Smale_Witten_chain_complex_traits<K, Distance>  Traits;
-typedef T_Morse_Smale_Witten_chain_complex_workflow<Traits, false> Workflow;
+template <class Graph>
+class T_Morse_function : public T_Morse_function_for_elevated_NNG<Graph, K::FT, false>{};
+
+typedef T_Morse_theory_based_analyzer_for_NNG_traits<K, Distance, T_Morse_function>  Traits;
+typedef T_Morse_theory_based_analyzer_for_NNG_workflow<Traits>                       Workflow;
 
 int main(int argc, char *argv[])
 {
-  Workflow workflow("sbl-Morse-theory-based-analyzer-euclid", "This application is designed for euclidean distance.");
+  Workflow workflow("sbl-Morse-theory-based-analyzer-nng-euclid", "This application is designed for euclidean distance.");
   workflow.start(argc, argv);
   return 0;
 }

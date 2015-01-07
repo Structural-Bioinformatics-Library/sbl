@@ -51,63 +51,8 @@ namespace SBL
   { 
 
     //List of classes
-    template <class GraphType>
-    class T_Height_function_for_weighted_graph_default;
-    template <class GraphType, class HeightFunctionBase>
+    template <class GraphType, class GetWeight, bool IsAbstract1Saddle>
     class T_Morse_Smale_Witten_chain_complex_from_weighted_graph_builder;
-  
-    /**
-       \addPackageComponent{Morse_Smale_Witten_chain_complex, T_Height_function_for_weighted_graph_default,
-       Default height function for a edge-weighted graph returnind the weight of anedge or the min weight of the incident edges to a vertex.,
-
-       \details 
-
-       \tparam GraphType Graph from which the height is returned.
-
-       }
-    */
-    template <class GraphType>
-    class T_Height_function_for_weighted_graph_default
-    {
-
-      //Types
-
-    public:
-
-      typedef T_Height_function_for_weighted_graph_default<GraphType>  Self;
-
-      typedef GraphType                                                Graph;
-
-      typedef boost::graph_traits<GraphType>                           Graph_traits;
-
-      typedef typename Graph_traits::vertex_descriptor                 Vertex;
-
-      typedef typename Graph_traits::edge_descriptor                   Edge;
-
-      typedef boost::property_map<Graph, boost::edge_weight_t>::type   FT;
-
-      //! \name Functors
-      //! @{
-
-      inline const FT& operator()(Edge e, Graph& G)const
-      {
-	return boost::get(boost::edge_weight, G, e);
-      }
-
-      //! Does not work for isolted vertices.
-      inline const FT& operator()(Vertex u, Graph& G)const
-      {
-	assert(boost::out_degree(u, G) > 0);
-	const FT& min_height = 0;
-	for(typename Graph_traits::out_edge_iterator it = boost::out_edges(u, G).first; it != boost::out_edges(u, G).second; it++)
-	  if(it == boost::out_edges(u, G).first || Self::operator()(*it, G) < min_height)
-	    min_height = Self::operator()(*it, G);
-	return min_height;
-      }
-
-      //! @}
-
-    };//end class T_Height_function_for_weighted_graph_default
   
     /**
        \addPackageComponent{Morse_Smale_Witten_chain_complex, T_Morse_Smale_Witten_chain_complex_from_weighted_graph_builder,
@@ -117,11 +62,11 @@ namespace SBL
 
        \tparam GraphType Graph from which the complex is constructed.
 
-       \tparam HeightFunctionBase Base height function returning the height of a vertex or of an edge of a given graph.
+       \tparam MorseFunctionBase Base height function returning the height of a vertex or of an edge of a given graph.
 
        }
     */
-    template <class GraphType, class HeightFunctionBase = T_Height_function_for_weighted_graph_default<GraphType> >
+    template <class GraphType, class GetWeight, bool IsAbstract1Saddle = true>
     class T_Morse_Smale_Witten_chain_complex_from_weighted_graph_builder
     {
 
@@ -129,7 +74,8 @@ namespace SBL
 
     public:
 
-      typedef T_Morse_Smale_Witten_chain_complex_from_weighted_graph_builder<GraphType, HeightFunctionBase> Self;
+      typedef T_Morse_Smale_Witten_chain_complex_from_weighted_graph_builder<GraphType, GetWeight,
+									     IsAbstract1Saddle>             Self;
 
       typedef GraphType                                                                                     Graph;
 
@@ -139,25 +85,14 @@ namespace SBL
 
       typedef typename Graph_traits::edge_descriptor                                                        Edge;
 
-      struct Point_type
-      {
-	Vertex vertex;
-
-	Edge   edge;
-
-	bool   is_vertex;
-      };//end struct Point_type
-
-      class Height_function : public Height_function_base
+      class Morse_function
       {
 
       public:
 
-	typedef Height_function_base              Base;
-
-	typedef Point_type                        Point;
-
-	typedef typename Base::FT                 FT;
+	typedef typename GetWeight::value_type Point;
+	
+	typedef typename GetWeight::FT         FT;
 
       private:
 
@@ -165,42 +100,38 @@ namespace SBL
 
       public:
 
-	inline Height_function(const Graph* graph = NULL)
-	  : Base(),
-	    m_graph(graph)
+	inline Morse_function(const Graph* graph = NULL)
+	  : m_graph(graph)
 	{
 	}
-	
-	inline void set_graph(const Graph& graph)
+
+	inline void set_graph(const Graph* graph)
 	{
-	  this->m_graph = &graph;
+	  this->m_graph = graph;
 	}
 
-	inline const FT& operator()(const Point& p)const
+	template <class VertexOrEdge>
+	inline FT operator()(const VertexOrEdge& p)const
 	{
-	  assert(this->m_graph != NULL);
-	  if(p.is_vertex)
-	    return Base::operator()(p.vertex, *this->m_graph);
-	  else
-	    return Base::operator()(p.edge, *this->m_graph);
+	  return GetWeight()(p, *this->m_graph);
 	}
-	
-      };//end class Height_function
 
-      typedef T_Stable_manifold_as_list_traits<Point_type>                                Stable_manifold_traits;
+      };
 
-      typedef T_Morse_Smale_Witten_chain_complex<Height_function, Stable_manifold_traits> Morse_Smale_Witten_chain_complex;
+      typedef T_Stable_manifold_as_list_traits<Vertex>                                                      Stable_manifold_traits;
+
+      typedef T_Morse_Smale_Witten_chain_complex<Morse_function, Stable_manifold_traits>                    Morse_Smale_Witten_chain_complex;
 
     private:
 
-      typedef typename Morse_Smale_Witten_chain_complex::Critical_vertex                 Critical_vertex;
+      typedef typename Morse_Smale_Witten_chain_complex::Critical_vertex                                    Critical_vertex;
 
       //! \name Functors
       //! @{
 
     public:  
 
-      inline void operator()(const Graph& G, Morse_Smale_Witten_chain_complex& complex, const Height_function& height_function)const;
+      inline void operator()(const Graph& G, Morse_Smale_Witten_chain_complex& complex, const Morse_function& function)const;
 
       inline void operator()(const Graph& G, Morse_Smale_Witten_chain_complex& complex)const;
 
@@ -210,60 +141,48 @@ namespace SBL
 
     //Implementation
 
-    template <class GraphType, class HeightFunctionBase>
+    template <class GraphType, class GetWeight, bool IsAbstract1Saddle>
     void
-    T_Morse_Smale_Witten_chain_complex_from_weighted_graph_builder<GraphType, HeightFunctionBase>::
-    operator()(const Graph& G, Morse_Smale_Witten_chain_complex& complex, Height_function& height_function)const
+    T_Morse_Smale_Witten_chain_complex_from_weighted_graph_builder<GraphType, GetWeight, IsAbstract1Saddle>::
+    operator()(const Graph& G, Morse_Smale_Witten_chain_complex& complex, const Morse_function& function)const
     {
-      height_function.set_graph(G);
-      complex.set_height_function(height_function);
+      function.set_graph(&G);
+      complex.set_Morse_function(function);
 
       std::map<Vertex, Critical_vertex> vertices_map;
 
       for(typename Graph_traits::vertex_iterator it = boost::vertices(G).first; it != boost::vertices(G).second; it++)
 	{
-	  Point_type p;
-	  p.is_vertex = true;
-	  p.vertex = *it;
-	  Critical_vertex u = complex.add_critical_vertex(p, 0);
+	  Critical_vertex u = complex.add_critical_vertex(*it, 0);
 	  vertices_map.insert(std::make_pair(*it, u));
 	}
       
       for(typename Graph_traits::edge_iterator it = boost::edges(G).first; it != boost::edges(G).second; it++)
 	{
-	  Point_type p;
-	  p.is_vertex = false;
-	  p.edge = *it;
-	  Critical_vertex v = complex.add_critical_vertex(p, 1);
+	  Critical_vertex v = complex.add_abstract_critical_vertex(function(*it), 1);
 	  complex.connect_critical_vertices(v, vertices_map[boost::source(*it, G)]);
 	  complex.connect_critical_vertices(v, vertices_map[boost::target(*it, G)]);
 	}
     }
 
-    template <class GraphType, class HeightFunctionBase>
+    template <class GraphType, class GetWeight, bool IsAbstract1Saddle>
     void
-    T_Morse_Smale_Witten_chain_complex_from_weighted_graph_builder<GraphType, HeightFunctionBase>::
+    T_Morse_Smale_Witten_chain_complex_from_weighted_graph_builder<GraphType, GetWeight, IsAbstract1Saddle>::
     operator()(const Graph& G, Morse_Smale_Witten_chain_complex& complex)const
     {
-      complex.get_height_function().set_graph(G);
+      complex.get_Morse_function().set_graph(&G);
 
       std::map<Vertex, Critical_vertex> vertices_map;
 
       for(typename Graph_traits::vertex_iterator it = boost::vertices(G).first; it != boost::vertices(G).second; it++)
 	{
-	  Point_type p;
-	  p.is_vertex = true;
-	  p.vertex = *it;
-	  Critical_vertex u = complex.add_critical_vertex(p, 0);
+	  Critical_vertex u = complex.add_critical_vertex(*it, 0);
 	  vertices_map.insert(std::make_pair(*it, u));
 	}
       
       for(typename Graph_traits::edge_iterator it = boost::edges(G).first; it != boost::edges(G).second; it++)
 	{
-	  Point_type p;
-	  p.is_vertex = false;
-	  p.edge = *it;
-	  Critical_vertex v = complex.add_critical_vertex(p, 1);
+	  Critical_vertex v = complex.add_abstract_critical_vertex(complex.get_Morse_function()(*it), 1);
 	  complex.connect_critical_vertices(v, vertices_map[boost::source(*it, G)]);
 	  complex.connect_critical_vertices(v, vertices_map[boost::target(*it, G)]);
 	}
