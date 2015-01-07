@@ -11,14 +11,16 @@ namespace SBL
   {
 
     //List of classes
-    template<class ModuleInput, class ModuleTraits>
+    template<class ModuleTraits>
     class T_Transition_graph_builder_from_DB_of_critical_points_module;
 
-    template<class ModuleInput, class ModuleTraits>
+    template<class ModuleTraits>
     class T_Transition_graph_builder_from_DB_of_critical_points_module: public SBL::Modules::Module_base
     {
 
     public:
+
+      typedef T_Transition_graph_builder_from_DB_of_critical_points_module<ModuleTraits> Self;
 
       typedef SBL::Modules::Module_base                        Base;
 
@@ -31,7 +33,16 @@ namespace SBL
       //Attributes
 
     private:
-  
+
+      //Input minima
+      std::vector<EL_sample_rep>* m_minima;
+
+      //Input transitions
+      std::vector<EL_sample_rep>* m_transitions;
+
+      //Input edges
+      std::vector<std::pair<unsigned, unsigned> >* m_edges;
+
       bool                       m_discard_loops;
 
       unsigned                   m_num_vertices;
@@ -44,14 +55,55 @@ namespace SBL
 
       inline T_Transition_graph_builder_from_DB_of_critical_points_module(void);
 
-      inline std::string get_output_prefix(void)const;
+      inline T_Transition_graph_builder_from_DB_of_critical_points_module(const Self& other);
 
-      inline void run(SBL::Modules::Module_input& input, bool verbose, std::ostream& out);
+      //! @}
+      //! \name Input Accessors
+      //! @{
+    
+    public:
 
+      inline std::vector<EL_sample_rep>*& get_minima(void);
+
+      inline std::vector<EL_sample_rep>*& get_transitions(void);
+
+      inline std::vector<std::pair<unsigned, unsigned> >*& get_edges(void);
+      
+      //! @}
+      //! \name Mandatory Requirements
+      //! @{
+    
+    public:
+
+      //! \copydoc SBL::Modules::Module_base::run
+      inline void run(bool verbose, std::ostream& out);
+
+      //! \copydoc SBL::Modules::Module_base::is_runnable
+      inline bool is_runnable(void)const;
+
+      //! \copydoc SBL::Modules::Module_base::statistics
       inline void statistics(std::ostream& out);
+
+      //! \copydoc SBL::Modules::Module_base::clone
+      inline Self* clone(void)const;
+
+      //! \copydoc SBL::Modules::Module_base::get_name
+      inline std::string get_name(void)const;
+
+      //! @}
+      //! \name Optional Requirements
+      //! @{
+    
+    public:
+
+      inline std::string get_output_prefix(void)const;
 
       inline void report(const std::string& prefix);
 
+      //! @}
+      //! \name Internal Methods
+      //! @{
+    
     private:
 
       template <class InputIterator>
@@ -67,10 +119,13 @@ namespace SBL
 
     //Implementation
 
-    template<class ModuleInput, class ModuleTraits>
-    T_Transition_graph_builder_from_DB_of_critical_points_module<ModuleInput, ModuleTraits>::
+    template<class ModuleTraits>
+    T_Transition_graph_builder_from_DB_of_critical_points_module<ModuleTraits>::
     T_Transition_graph_builder_from_DB_of_critical_points_module(void)  
       : Base("Transition Graph Builder from DB of Critical Points"),
+	m_minima(NULL),
+	m_transitions(NULL),
+	m_edges(NULL),
 	m_discard_loops(false),
 	m_num_vertices(0),
 	m_num_edges(0)
@@ -78,39 +133,72 @@ namespace SBL
       Base::get_options()->add_options()
 	("discard-loops", boost::program_options::value<bool>(&this->m_discard_loops)->default_value(false)->implicit_value(true), "Discard all the transition states incident to only one minimum.");
     }
-    
-    template<class ModuleInput, class ModuleTraits>
-    std::string
-    T_Transition_graph_builder_from_DB_of_critical_points_module<ModuleInput, ModuleTraits>::
-    get_output_prefix(void)const
-    {
-      if(this->m_discard_loops)
-	return "_dicard_loops_";
-      else
-	return "";
-    }    
-  
-    template<class ModuleInput, class ModuleTraits>
-    void
-    T_Transition_graph_builder_from_DB_of_critical_points_module<ModuleInput, ModuleTraits>::
-    run(SBL::Modules::Module_input& input, bool verbose, std::ostream& out)
-    {
-      ModuleInput& input_spe = (ModuleInput&)input;
-      this->m_graph.clear();
 
-      this->m_num_vertices = this->get_number_of_vertices(input_spe.edges().begin(), input_spe.edges().end());
-      this->m_num_edges = input_spe.edges().size();
-      if(verbose)
-	out << "Building vertices of the transition graph..." << std::endl;
-      this->build_minima(this->m_num_vertices, input_spe.minima_begin(), input_spe.minima_end());
-      if(verbose)
-	out << "Building edges of the transition graph..." << std::endl;
-      this->build_transitions(input_spe.edges(), input_spe.transitions_begin(), input_spe.transitions_end());
+    template<class ModuleTraits>
+    T_Transition_graph_builder_from_DB_of_critical_points_module<ModuleTraits>::
+    T_Transition_graph_builder_from_DB_of_critical_points_module(const Self& other)  
+      : Base(),
+	m_minima(NULL),
+	m_transitions(NULL),
+	m_edges(NULL),
+	m_discard_loops(other.m_discard_loops),
+	m_num_vertices(0),
+	m_num_edges(0)
+    {
+    }
+
+    template<class ModuleTraits>
+    std::vector<typename T_Transition_graph_builder_from_DB_of_critical_points_module<ModuleTraits>::EL_sample_rep>*& 
+    T_Transition_graph_builder_from_DB_of_critical_points_module<ModuleTraits>::
+    get_minima(void)
+    {
+      return this->m_minima;
+    }
+
+    template<class ModuleTraits>
+    std::vector<typename T_Transition_graph_builder_from_DB_of_critical_points_module<ModuleTraits>::EL_sample_rep>*& 
+    T_Transition_graph_builder_from_DB_of_critical_points_module<ModuleTraits>::
+    get_transitions(void)
+    {
+      return this->m_transitions;
+    }
+
+    template<class ModuleTraits>
+    std::vector<std::pair<unsigned, unsigned> >*&
+    T_Transition_graph_builder_from_DB_of_critical_points_module<ModuleTraits>::
+    get_edges(void)
+    {
+      return this->m_edges;
     }
   
-    template<class ModuleInput, class ModuleTraits>
+    template<class ModuleTraits>
     void
-    T_Transition_graph_builder_from_DB_of_critical_points_module<ModuleInput, ModuleTraits>::
+    T_Transition_graph_builder_from_DB_of_critical_points_module<ModuleTraits>::
+    run(bool verbose, std::ostream& out)
+    {
+      this->m_graph.clear();
+
+      this->m_num_vertices = this->get_number_of_vertices(this->m_edges->begin(), this->m_edges->end());
+      this->m_num_edges = this->m_edges->size();
+      if(verbose)
+	out << "Building vertices of the transition graph..." << std::endl;
+      this->build_minima(this->m_num_vertices, this->m_minima->begin(), this->m_minima->end());
+      if(verbose)
+	out << "Building edges of the transition graph..." << std::endl;
+      this->build_transitions(*this->m_edges, this->m_transitions->begin(), this->m_transitions->end());
+    }
+  
+    template<class ModuleTraits>
+    bool
+    T_Transition_graph_builder_from_DB_of_critical_points_module<ModuleTraits>::
+    is_runnable(void)const
+    {
+      return this->m_minima != NULL && this->m_edges != NULL;
+    }
+  
+    template<class ModuleTraits>
+    void
+    T_Transition_graph_builder_from_DB_of_critical_points_module<ModuleTraits>::
     statistics(std::ostream& out)
     {
       out << " Transition Graph Builder statistics..." << std::endl;
@@ -119,9 +207,36 @@ namespace SBL
       out <<  (this->m_num_edges - Transition_graph_traits::num_transition_states(this->m_graph)) << " discarded transition(s)." << std::endl;
     }
   
-    template<class ModuleInput, class ModuleTraits>
+    template<class ModuleTraits>
+    T_Transition_graph_builder_from_DB_of_critical_points_module<ModuleTraits>*
+    T_Transition_graph_builder_from_DB_of_critical_points_module<ModuleTraits>::
+    clone(void)const
+    {
+      return new Self(*this);
+    }
+  
+    template<class ModuleTraits>
+    std::string
+    T_Transition_graph_builder_from_DB_of_critical_points_module<ModuleTraits>::
+    get_name(void)const
+    {
+      return "SBL::Modules::T_Transition_graph_builder_from_DB_of_critical_points_module";
+    }
+    
+    template<class ModuleTraits>
+    std::string
+    T_Transition_graph_builder_from_DB_of_critical_points_module<ModuleTraits>::
+    get_output_prefix(void)const
+    {
+      if(this->m_discard_loops)
+	return "_dicard_loops_";
+      else
+	return "";
+    }    
+  
+    template<class ModuleTraits>
     void
-    T_Transition_graph_builder_from_DB_of_critical_points_module<ModuleInput, ModuleTraits>::
+    T_Transition_graph_builder_from_DB_of_critical_points_module<ModuleTraits>::
     report(const std::string& prefix)
     {
       std::ofstream out((prefix + "_tg.xml").c_str());
@@ -131,10 +246,10 @@ namespace SBL
       out.close();
     }
 
-    template<class ModuleInput, class ModuleTraits>
+    template<class ModuleTraits>
     template <class InputIterator>
     unsigned
-    T_Transition_graph_builder_from_DB_of_critical_points_module<ModuleInput, ModuleTraits>::
+    T_Transition_graph_builder_from_DB_of_critical_points_module<ModuleTraits>::
     get_number_of_vertices(InputIterator begin, InputIterator end)const
     {
       std::set<unsigned> vertices;
@@ -146,10 +261,10 @@ namespace SBL
       return *vertices.rbegin() + 1;
     }
 
-    template<class ModuleInput, class ModuleTraits>
+    template<class ModuleTraits>
     template <class InputIterator>
     void
-    T_Transition_graph_builder_from_DB_of_critical_points_module<ModuleInput, ModuleTraits>::
+    T_Transition_graph_builder_from_DB_of_critical_points_module<ModuleTraits>::
     build_minima(unsigned n, InputIterator begin, InputIterator end)
     {
       for(unsigned i = 0; i < n; i++)
@@ -170,10 +285,10 @@ namespace SBL
 	}
     }
 
-    template<class ModuleInput, class ModuleTraits>
+    template<class ModuleTraits>
     template <class EdgesContainer, class InputIterator>
     void
-    T_Transition_graph_builder_from_DB_of_critical_points_module<ModuleInput, ModuleTraits>::
+    T_Transition_graph_builder_from_DB_of_critical_points_module<ModuleTraits>::
     build_transitions(const EdgesContainer& edges, InputIterator begin, InputIterator end)
     {
       for(unsigned i = 0; i < edges.size(); i++)

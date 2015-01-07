@@ -114,6 +114,12 @@ namespace SBL
       //! Access to the output prefix of this loader.
       inline std::string get_output_prefix(void)const;
 
+      //! Access to the output prefix of this loader.
+      inline std::string get_name(void)const
+      {
+	return "SBL::Models::T_Numbers_file_loader";
+      }
+
       //! @}
       //! \name Data Management
       //! @{
