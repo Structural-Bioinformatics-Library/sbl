@@ -1,4 +1,4 @@
-#include "Conformational_clustering_density_functions.hpp"
+#include "Conformational_ensemble_density_functions.hpp"
 #include <SBL/CADS/ANN_metric_space_proximity_tree.hpp>
 #include <SBL/CADS/ANN_meta.hpp>
 #include <SBL/Models/Elevated_sample.hpp>
