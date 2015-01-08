@@ -1,0 +1,446 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0">
+ <class>MainWindow</class>
+ <widget class="QMainWindow" name="MainWindow">
+  <property name="geometry">
+   <rect>
+    <x>0</x>
+    <y>0</y>
+    <width>1103</width>
+    <height>699</height>
+   </rect>
+  </property>
+  <property name="windowTitle">
+   <string>SBL Application Maker</string>
+  </property>
+  <widget class="SBL_application_maker_manager" name="centralwidget">
+   <layout class="QHBoxLayout" name="horizontalLayout_5">
+    <item>
+     <widget class="QFileDialog" name="fileDialog_newModule" native="true"/>
+    </item>
+    <item>
+     <widget class="QFileDialog" name="fileDialog_newLoader" native="true"/>
+    </item>
+    <item>
+     <widget class="QFileDialog" name="fileDialog_loadModuleLoader" native="true"/>
+    </item>
+    <item>
+     <widget class="QGraphicsView" name="graphicsView"/>
+    </item>
+   </layout>
+  </widget>
+  <widget class="QMenuBar" name="menubar">
+   <property name="geometry">
+    <rect>
+     <x>0</x>
+     <y>0</y>
+     <width>1103</width>
+     <height>27</height>
+    </rect>
+   </property>
+   <widget class="QMenu" name="menuModules">
+    <property name="title">
+     <string>&amp;Modules</string>
+    </property>
+    <addaction name="action_New_Module"/>
+    <addaction name="action_Save_Module"/>
+    <addaction name="action_Load_Modules"/>
+   </widget>
+   <widget class="QMenu" name="menuLoaders">
+    <property name="title">
+     <string>&amp;Loaders</string>
+    </property>
+    <addaction name="action_New_Loader"/>
+    <addaction name="action_Save_Loader"/>
+    <addaction name="action_Load_Loaders"/>
+   </widget>
+   <widget class="QMenu" name="menuApplication">
+    <property name="title">
+     <string>&amp;Application</string>
+    </property>
+    <addaction name="action_New_Application"/>
+    <addaction name="action_Save_Application"/>
+    <addaction name="action_Load_Applocation"/>
+    <addaction name="action_Add_Loaders_Modules"/>
+   </widget>
+   <addaction name="menuApplication"/>
+   <addaction name="menuLoaders"/>
+   <addaction name="menuModules"/>
+  </widget>
+  <widget class="QStatusBar" name="statusbar"/>
+  <widget class="QDockWidget" name="dockWidgetModuleEditor">
+   <attribute name="dockWidgetArea">
+    <number>4</number>
+   </attribute>
+   <widget class="QWidget" name="dockWidgetContentsModuleEditor">
+    <layout class="QVBoxLayout" name="verticalLayout">
+     <item>
+      <widget class="QGroupBox" name="groupBoxModuleEditor">
+       <property name="title">
+        <string>Module / Loader Editor</string>
+       </property>
+       <layout class="QHBoxLayout" name="horizontalLayout_2">
+        <item>
+         <widget class="QTextEdit" name="textEditModuleEditor"/>
+        </item>
+       </layout>
+      </widget>
+     </item>
+    </layout>
+   </widget>
+  </widget>
+  <widget class="QDockWidget" name="dockWidgetJoinEditor">
+   <attribute name="dockWidgetArea">
+    <number>1</number>
+   </attribute>
+   <widget class="QWidget" name="dockWidgetContentsJoinEditor">
+    <layout class="QHBoxLayout" name="horizontalLayout_3">
+     <item>
+      <widget class="QGroupBox" name="groupBoxJoinEditor">
+       <property name="title">
+        <string>Join Editor</string>
+       </property>
+       <layout class="QHBoxLayout" name="horizontalLayout_4">
+        <item>
+         <widget class="QTextEdit" name="textEditJoinEditor"/>
+        </item>
+       </layout>
+      </widget>
+     </item>
+    </layout>
+   </widget>
+  </widget>
+  <widget class="QDockWidget" name="dockWidgetModuleList_2">
+   <attribute name="dockWidgetArea">
+    <number>2</number>
+   </attribute>
+   <widget class="QWidget" name="dockWidgetContentsModuleList_2">
+    <layout class="QHBoxLayout" name="horizontalLayout">
+     <item>
+      <widget class="QGroupBox" name="groupBoxModuleList">
+       <property name="title">
+        <string>Module / Loader List</string>
+       </property>
+       <layout class="QHBoxLayout" name="horizontalLayout_7">
+        <item>
+         <widget class="QTextEdit" name="textEditModuleList">
+          <property name="undoRedoEnabled">
+           <bool>false</bool>
+          </property>
+          <property name="readOnly">
+           <bool>true</bool>
+          </property>
+         </widget>
+        </item>
+       </layout>
+      </widget>
+     </item>
+    </layout>
+   </widget>
+  </widget>
+  <widget class="QDockWidget" name="dockWidgetApplicationEditor">
+   <attribute name="dockWidgetArea">
+    <number>8</number>
+   </attribute>
+   <widget class="QWidget" name="dockWidgetContentsApplicationEditor">
+    <layout class="QHBoxLayout" name="horizontalLayout_8">
+     <item>
+      <widget class="QGroupBox" name="groupBoxTraitsEditor">
+       <property name="title">
+        <string>Traits Editor</string>
+       </property>
+       <layout class="QHBoxLayout" name="horizontalLayout_9">
+        <item>
+         <widget class="QTextEdit" name="textEditTraitsEditor"/>
+        </item>
+       </layout>
+      </widget>
+     </item>
+     <item>
+      <widget class="QGroupBox" name="groupBoxWorkflowEditor">
+       <property name="title">
+        <string>Workflow Editor</string>
+       </property>
+       <layout class="QHBoxLayout" name="horizontalLayout_10">
+        <item>
+         <widget class="QTextEdit" name="textEditWorkflowEditor"/>
+        </item>
+       </layout>
+      </widget>
+     </item>
+    </layout>
+   </widget>
+  </widget>
+  <action name="action_New_Module">
+   <property name="text">
+    <string>&amp;New Module</string>
+   </property>
+  </action>
+  <action name="action_New_Loader">
+   <property name="text">
+    <string>&amp;New Loader</string>
+   </property>
+  </action>
+  <action name="action_New_Application">
+   <property name="text">
+    <string>&amp;New Application</string>
+   </property>
+  </action>
+  <action name="action_Load_Modules">
+   <property name="text">
+    <string>&amp;Load Module</string>
+   </property>
+  </action>
+  <action name="action_Save_Module">
+   <property name="text">
+    <string>&amp;Save Module</string>
+   </property>
+  </action>
+  <action name="action_Save_Loader">
+   <property name="text">
+    <string>&amp;Save Loader</string>
+   </property>
+  </action>
+  <action name="action_Load_Loaders">
+   <property name="text">
+    <string>&amp;Load Loader</string>
+   </property>
+  </action>
+  <action name="action_Load_Applocation">
+   <property name="text">
+    <string>&amp;Load Applocation</string>
+   </property>
+  </action>
+  <action name="action_Save_Application">
+   <property name="text">
+    <string>&amp;Save Application</string>
+   </property>
+  </action>
+  <action name="action_Add_Loaders_Modules">
+   <property name="text">
+    <string>&amp;Add Loaders / Modules</string>
+   </property>
+  </action>
+ </widget>
+ <customwidgets>
+  <customwidget>
+   <class>SBL_application_maker_manager</class>
+   <extends>QWidget</extends>
+   <header>SBL_application_maker_manager.hpp</header>
+   <container>1</container>
+   <slots>
+    <signal>module_created(QUrl)</signal>
+    <signal>loader_created(QUrl)</signal>
+    <signal>module_loader_loaded(QString)</signal>
+    <slot>create_new_module(QString)</slot>
+    <slot>create_new_loader(QString)</slot>
+    <slot>save_current_file()</slot>
+    <slot>load_module_loader(QString)</slot>
+   </slots>
+  </customwidget>
+  <customwidget>
+   <class>QFileDialog</class>
+   <extends>QWidget</extends>
+   <header location="global">QFileDialog.h</header>
+   <container>1</container>
+   <slots>
+    <signal>fileSelected(QString)</signal>
+   </slots>
+  </customwidget>
+ </customwidgets>
+ <resources/>
+ <connections>
+  <connection>
+   <sender>action_New_Module</sender>
+   <signal>activated()</signal>
+   <receiver>fileDialog_newModule</receiver>
+   <slot>show()</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>-1</x>
+     <y>-1</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>143</x>
+     <y>349</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>fileDialog_newModule</sender>
+   <signal>fileSelected(QString)</signal>
+   <receiver>centralwidget</receiver>
+   <slot>create_new_module(QString)</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>143</x>
+     <y>349</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>490</x>
+     <y>349</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>action_New_Loader</sender>
+   <signal>activated()</signal>
+   <receiver>fileDialog_newLoader</receiver>
+   <slot>show()</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>-1</x>
+     <y>-1</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>159</x>
+     <y>349</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>fileDialog_newLoader</sender>
+   <signal>fileSelected(QString)</signal>
+   <receiver>centralwidget</receiver>
+   <slot>create_new_loader(QString)</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>159</x>
+     <y>349</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>490</x>
+     <y>349</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>action_Save_Module</sender>
+   <signal>activated()</signal>
+   <receiver>centralwidget</receiver>
+   <slot>save_current_file()</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>-1</x>
+     <y>-1</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>510</x>
+     <y>349</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>action_Save_Loader</sender>
+   <signal>activated()</signal>
+   <receiver>centralwidget</receiver>
+   <slot>save_current_file()</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>-1</x>
+     <y>-1</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>510</x>
+     <y>349</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>centralwidget</sender>
+   <signal>module_created(QString)</signal>
+   <receiver>textEditModuleEditor</receiver>
+   <slot>setPlainText(QString)</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>472</x>
+     <y>349</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>966</x>
+     <y>217</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>centralwidget</sender>
+   <signal>loader_created(QString)</signal>
+   <receiver>textEditModuleEditor</receiver>
+   <slot>setPlainText(QString)</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>472</x>
+     <y>349</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>966</x>
+     <y>217</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>action_Load_Loaders</sender>
+   <signal>activated()</signal>
+   <receiver>fileDialog_loadModuleLoader</receiver>
+   <slot>show()</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>-1</x>
+     <y>-1</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>251</x>
+     <y>349</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>fileDialog_loadModuleLoader</sender>
+   <signal>fileSelected(QString)</signal>
+   <receiver>centralwidget</receiver>
+   <slot>load_module_loader(QString)</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>251</x>
+     <y>349</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>510</x>
+     <y>349</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>centralwidget</sender>
+   <signal>module_loader_loaded(QString)</signal>
+   <receiver>textEditModuleEditor</receiver>
+   <slot>setPlainText(QString)</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>510</x>
+     <y>349</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>966</x>
+     <y>217</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>action_Load_Modules</sender>
+   <signal>activated()</signal>
+   <receiver>fileDialog_loadModuleLoader</receiver>
+   <slot>show()</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>-1</x>
+     <y>-1</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>251</x>
+     <y>349</y>
+    </hint>
+   </hints>
+  </connection>
+ </connections>
+</ui>
