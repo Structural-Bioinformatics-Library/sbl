@@ -42,13 +42,16 @@
 
 #include<set>
 
-#include <limits>
-
 #include <algorithm>
 
-#include <SBL/CADS/Directed_acyclic_graph_with_layers.hpp>
+#include <SBL/IO/Directed_acyclic_graph_with_layers_serialize.hpp>
 
-#include <boost/progress.hpp>
+#include <boost/serialization/list.hpp>
+
+#ifndef _BOOST_SERIALIZATION_NVP_HPP_
+#define _BOOST_SERIALIZATION_NVP_HPP_
+#include <boost/serialization/nvp.hpp>
+#endif
 
 namespace SBL
 { 
@@ -57,8 +60,51 @@ namespace SBL
   { 
 
     //List of classes
-    template <class HeightFunction, class StableManifoldTraits>
-    T_Morse_Smale_Witten_chain_complex;
+    template <class Point>
+    class T_Stable_manifold_as_list_traits;
+    template <class MorseFunction, class StableManifoldTraits>
+    class T_Morse_Smale_Witten_chain_complex;
+  
+
+    /**
+       \addPackageComponent{Morse_Smale_Witten_chain_complex, T_Stable_manifold_as_list_traits,
+       Simple representation of a stable manifold as a list of points,
+
+       \details 
+
+       \tparam Point Type of points in the stable manifold. 
+       }
+    */
+    template <class Point>
+    class T_Stable_manifold_as_list_traits
+    {
+
+      //Types
+
+    public:
+
+      typedef T_Stable_manifold_as_list_traits<Point> Self;
+
+      typedef std::list<Point>                        Stable_manifold;
+
+      //! \name Requirements
+      //! @{
+
+    public:
+
+      //! Adds a point to the input manifold in constant time.
+      static inline void add_point(const Point& p, Stable_manifold& manifold);
+
+      //! Returns the list of points of the input manifold in the output iterator in linear time to the size of the input manifold
+      template <class OutputIterator>
+      static inline OutputIterator get_points(Stable_manifold& manifold, OutputIterator out);
+
+      //! Merges the manifold man_1 into man_2 by merging the lists in constant time (this reduces the size of man_1, and increases the size of man_2).
+      static inline void merge_in(Stable_manifold& man_1, Stable_manifold& man_2);
+
+      //! @}
+
+    };//end class T_Stable_manifold_as_list_traits
   
 
     /**
@@ -67,19 +113,16 @@ namespace SBL
 
        \details 
 
-       \tparam PointType type of point representing the critical
-       points. 
-
-       \tparam HeightFunction is a functor that return the height of a
+       \tparam MorseFunction is a functor that return the height of a
        sample and the gradient of two samples. Note that it has to
-       define the number type FT it uses for returning a value.
+       define the number type FT it uses for returning a value, and the type Point it uses as input.
 
        \tparam StableManifoldTraits Traits class defining types and
        static methods on a stable manifold.
 
        }
     */
-    template <class HeightFunction, class StableManifoldTraits>
+    template <class MorseFunction, class StableManifoldTraits = T_Stable_manifold_as_list_traits<typename MorseFunction::Point> >
     class T_Morse_Smale_Witten_chain_complex
     {
 
@@ -87,33 +130,33 @@ namespace SBL
 
     public:
 
-      typedef T_Morse_Smale_Witten_chain_complex<HeightFunction, StableManifoldTraits>  Self;
+      typedef T_Morse_Smale_Witten_chain_complex<MorseFunction, StableManifoldTraits>  Self;
 
-      typedef HeightFunction                                                            Height_function;
+      typedef MorseFunction                                                            Morse_function;
 
-      typedef typename HeightFunction::Point                                            Point;
+      typedef typename MorseFunction::Point                                            Point;
 
-      typedef typename HeightFunction::FT                                               FT;
+      typedef typename MorseFunction::FT                                               FT;
 
-      typedef typename StableManifoldTraits::Stable_manifold                            Stable_manifold;
+      typedef StableManifoldTraits                                                     Stable_manifold_traits;
 
-      typedef SBL::CADS::T_Directed_acyclic_graph_with_layers<Stable_manifold>          Directed_acyclic_graph;
+      typedef typename StableManifoldTraits::Stable_manifold                           Stable_manifold;
 
-      typedef typename Directed_acyclic_graph::Vertex                                   Critical_vertex;
+      struct Vertex_property;
 
-      typedef typename std::size_t                                                      Index_type;
+      typedef SBL::CADS::T_Directed_acyclic_graph_with_layers<Vertex_property>         Directed_acyclic_graph;
 
-      typedef typename Directed_acyclic_graph::Vertices_iterator                        Critical_vertices_iterator;
+      typedef typename Directed_acyclic_graph::Vertex                                  Critical_vertex;
 
-      typedef typename Directed_acyclic_graph::Layer_iterator                           Critical_vertices_of_same_index_iterator;
+      typedef typename std::size_t                                                     Morse_index_type;
 
-      typedef typename Directed_acyclic_graph::Children_iterator                        Faces_iterator;
+      typedef typename Directed_acyclic_graph::Vertices_iterator                       Critical_vertices_iterator;
 
-      typedef typename Directed_acyclic_graph::Parents_iterator                         Cofaces_iterator;
+      typedef typename Directed_acyclic_graph::Layer_iterator                          Critical_vertices_of_same_index_iterator;
 
-    private:
+      typedef typename Directed_acyclic_graph::Children_iterator                       Faces_iterator;
 
-      typedef typename Directed_acyclic_graph::Edge                                     Edge;
+      typedef typename Directed_acyclic_graph::Parents_iterator                        Cofaces_iterator;
 
       //! \name Attributes
       //! @{  
@@ -123,16 +166,11 @@ namespace SBL
       //! DAG representing the complex.
       Directed_acyclic_graph         m_dag;
 
-      //! Tag to know if the heigh function is internal.
-      bool                           m_is_internal_height_function;
+      //! Tag to know if the height function is internal.
+      bool                           m_is_internal_Morse_function;
 
       //! Functor returning the height of a point.
-      Height_function*               m_height_function;
-
-      //! Only used in debug mode: check that when cancelling pairs, we only remove the one with the least persistence.
-#ifndef NDEBUG
-      std::multimap<FT, Edge>        m_delta_heights;
-#endif
+      Morse_function*                m_Morse_function;
     
       //! @}
       //! \name Constructors / Destructors
@@ -142,7 +180,7 @@ namespace SBL
   
       inline T_Morse_Smale_Witten_chain_complex(void);
   
-      inline T_Morse_Smale_Witten_chain_complex(Height_function& height_function);
+      inline T_Morse_Smale_Witten_chain_complex(Morse_function& function);
   
       inline ~T_Morse_Smale_Witten_chain_complex(void);
     
@@ -152,25 +190,30 @@ namespace SBL
 
     public:
 
-      inline Index_type get_index(Critical_vertex u)const;
+      inline Morse_index_type get_Morse_index(Critical_vertex u)const;
 
-      inline Critical_vertex add_critical_vertex(Index_type k);
+      //! add a critical vertex that has no critical point.
+      inline Critical_vertex add_abstract_critical_vertex(const FT& lower_bound, Morse_index_type k);
 
-      inline Critical_vertex add_critical_vertex(const Point& p, Index_type k);
+      inline Critical_vertex add_critical_vertex(const Point& p, Morse_index_type k);
+
+      inline bool is_abstract_critical_vertex(Critical_vertex u)const;
+
+      inline const Point& get_critical_point(Critical_vertex u);
 
       inline void connect_critical_vertices(Critical_vertex u, Critical_vertex v);
 
       inline unsigned get_number_of_critical_vertices(void)const;
 
-      inline unsigned get_number_of_critical_vertices(Index_type k)const;
+      inline unsigned get_number_of_critical_vertices(Morse_index_type k)const;
 
       inline Critical_vertices_iterator critical_vertices_begin(void)const;
 
       inline Critical_vertices_iterator critical_vertices_end(void)const;
 
-      inline Critical_vertices_of_same_index_iterator critical_vertices_begin(Index_type k)const;
+      inline Critical_vertices_of_same_index_iterator critical_vertices_begin(Morse_index_type k)const;
 
-      inline Critical_vertices_of_same_index_iterator critical_vertices_end(Index_type k)const;
+      inline Critical_vertices_of_same_index_iterator critical_vertices_end(Morse_index_type k)const;
 
       inline unsigned get_number_of_faces(Critical_vertex u)const;
 
@@ -193,256 +236,385 @@ namespace SBL
 
     public:
 
+      inline void add_point_to_stable_manifold(const Point& p, Critical_vertex u);
+
       inline Stable_manifold& get_stable_manifold(Critical_vertex u);
 
+      inline FT get_lower_bound_of_stable_manifold(Critical_vertex u);
+
+      inline const FT& get_upper_bound_of_stable_manifold(Critical_vertex u);
+
       //! @}
-      //! \name Levelsets : cutting should be something related to stable manifolds, or Morse_coalescence_forest
+      //! \name Morse Function
       //! @{  
 
     public:
 
-      //two problems to note:
+      inline Morse_function& get_Morse_function(void);
 
-      //-- difference between sublevelset and cutoff: a sublevelset consists on merging all the basins until a level and to report all the points of basins that are under water; a cutoff consists only to remove all the points that are above a given height (in this sense, there is no merge at all)
+      //! \brief Sets the Morse function of the complex.
+      //! \pre Only callable if the underlying DAG is empty.
+      inline void set_Morse_function(Morse_function& function);
 
-      //-- cut_below is not possible: by cutting below, we remove first the minima, so it is required to compute new minima, that is only possible with a specifica algorithm (for NNG or weighted graph for example)
+      inline FT get_Morse_function_value(const Point& p);
 
-      //For these two reasons, we need the following:
+      inline FT get_Morse_function_value(Critical_vertex u);
 
-      //-- a cut_above function here that remove all the points below a given level. This has to update also the associated stable manifolds.
-
-      //-- the watershed transform returns two things: the persistences (computed from the first pass) and the clustering (done in the second pass). We can separate these two steps for running them totally independently (the main is the clustering, and it is possible to run the persistence before, or to run only the persistence)
-
-      //To discuss with Frederic.
-
-
-      inline FT get_height(Critical_vertex u);
+      inline void cancel_pair(Critical_vertex u, Critical_vertex v);
 
       //! @}
-      //! \name Simplification
+      //! \name Serialization
       //! @{  
 
-      //! Simplifies the given pair of critical points by removing them. It returns the critical vertex that receives those.
-      inline void cancel_pairs(Critical_vertex u, Critical_vertex v);
+    private:
+
+      friend boost::serialization::access;
+
+      template <class Archive>
+      inline void serialize(Archive& ar, unsigned BOOST_PFTO int version);
 
       //! @}
 
     };//end class T_Morse_Smale_Witten_chain_complex
 
-    template <class HeightFunction, class StableManifoldTraits>
-    T_Morse_Smale_Witten_chain_complex<HeightFunction, StableManifoldTraits>::
+    //Implementation
+
+    template <class Point>
+    void
+    T_Stable_manifold_as_list_traits<Point>::
+    add_point(const Point& p, Stable_manifold& manifold)
+    {
+      manifold.push_back(p);
+    }
+
+    template <class Point>
+    template <class OutputIterator>
+    OutputIterator
+    T_Stable_manifold_as_list_traits<Point>::
+    get_points(Stable_manifold& manifold, OutputIterator out)
+    {
+      return std::copy(manifold.begin(), manifold.end(), out);
+    }
+
+    template <class Point>
+    void
+    T_Stable_manifold_as_list_traits<Point>::
+    merge_in(Stable_manifold& man_1, Stable_manifold& man_2)
+    {
+      man_2.splice(man_2.end(), man_1);
+    }
+    
+    template <class MorseFunction, class StableManifoldTraits>
+    struct T_Morse_Smale_Witten_chain_complex<MorseFunction, StableManifoldTraits>::
+      Vertex_property
+    {
+      Stable_manifold stable_manifold;
+      
+      bool            has_critical_point;
+      
+      Point           critical_point;
+      
+      FT              lower_bound;
+      
+      FT              upper_bound;
+
+      friend boost::serialization::access;
+
+      template <class Archive>
+      inline void serialize(Archive& ar, const unsigned BOOST_PFTO int version)
+      {
+	ar & boost::serialization::make_nvp("stable_manifold", stable_manifold);
+	ar & boost::serialization::make_nvp("has_critical_point", has_critical_point);
+	if(has_critical_point)
+	  ar & boost::serialization::make_nvp("critical_point", critical_point);
+	ar & boost::serialization::make_nvp("lower_bound", lower_bound);
+	ar & boost::serialization::make_nvp("upper_bound", upper_bound);
+      }
+    }; // end struct Vertex_property
+    
+    template <class MorseFunction, class StableManifoldTraits>
+    T_Morse_Smale_Witten_chain_complex<MorseFunction, StableManifoldTraits>::
     T_Morse_Smale_Witten_chain_complex(void)
       : m_dag(),
-	m_is_internal_height_function(true),
-	m_height(new Height_function())	
+	m_is_internal_Morse_function(true),
+	m_Morse_function(new Morse_function())	
     {
     }
 
-    template <class HeightFunction, class StableManifoldTraits>
-    T_Morse_Smale_Witten_chain_complex<HeightFunction, StableManifoldTraits>::
-    T_Morse_Smale_Witten_chain_complex(Height_function& height_function)
+    template <class MorseFunction, class StableManifoldTraits>
+    T_Morse_Smale_Witten_chain_complex<MorseFunction, StableManifoldTraits>::
+    T_Morse_Smale_Witten_chain_complex(Morse_function& function)
       : m_dag(),
-	m_is_internal_height_function(false),
-	m_height_function(&height_function)
+	m_is_internal_Morse_function(false),
+	m_Morse_function(&function)
     {
     }
 
-    template <class HeightFunction, class StableManifoldTraits>
-    T_Morse_Smale_Witten_chain_complex<HeightFunction, StableManifoldTraits>::
+    template <class MorseFunction, class StableManifoldTraits>
+    T_Morse_Smale_Witten_chain_complex<MorseFunction, StableManifoldTraits>::
     ~T_Morse_Smale_Witten_chain_complex(void)
     {
-      if(this->m_is_internal_height_function)
-	delete this->m_height_function;
-      this->m_height_function = NULL;
+      if(this->m_is_internal_Morse_function)
+	delete this->m_Morse_function;
+      this->m_Morse_function = NULL;
       this->m_dag.clear();
     }
 
-    template <class HeightFunction, class StableManifoldTraits>
-    typename T_Morse_Smale_Witten_chain_complex<HeightFunction, StableManifoldTraits>::Critical_vertex
-    T_Morse_Smale_Witten_chain_complex<HeightFunction, StableManifoldTraits>::
-    add_critical_vertex(Index_type k)
+    template <class MorseFunction, class StableManifoldTraits>
+    typename T_Morse_Smale_Witten_chain_complex<MorseFunction, StableManifoldTraits>::Critical_vertex
+    T_Morse_Smale_Witten_chain_complex<MorseFunction, StableManifoldTraits>::
+    add_abstract_critical_vertex(const FT& lower_bound, Morse_index_type k)
     {
       while(this->m_dag.get_number_of_layers() <= k)
 	this->m_dag.increment_maximal_height();
-      return this->m_dag.add_vertex(k);
-    }
-
-    template <class HeightFunction, class StableManifoldTraits>
-    typename T_Morse_Smale_Witten_chain_complex<HeightFunction, StableManifoldTraits>::Critical_vertex
-    T_Morse_Smale_Witten_chain_complex<HeightFunction, StableManifoldTraits>::
-    add_critical_vertex(const Point& p, Index_type k)
-    {
-      Critical_vertex u = this->add_critical_vertex(k);
-      StableManifoldTraits::set_critical_point(p, this->get_stable_manifold(u));
+      Critical_vertex u = this->m_dag.add_vertex(k);
+      this->m_dag[u].has_critical_point = false;
+      this->m_dag[u].lower_bound = lower_bound;
+      this->m_dag[u].upper_bound = lower_bound;
       return u;
     }
 
-    template <class HeightFunction, class StableManifoldTraits>
-    void
-    T_Morse_Smale_Witten_chain_complex<HeightFunction, StableManifoldTraits>::
-    connect_critical_vertices(Critical_vertex u, Critical_vertex v)
+    template <class MorseFunction, class StableManifoldTraits>
+    typename T_Morse_Smale_Witten_chain_complex<MorseFunction, StableManifoldTraits>::Critical_vertex
+    T_Morse_Smale_Witten_chain_complex<MorseFunction, StableManifoldTraits>::
+    add_critical_vertex(const Point& p, Morse_index_type k)
     {
-      assert(this->get_index(u) == this->get_index(v) + 1);
-      assert(this->get_number_of_faces(u) < this->get_index()== this->get_index(v) + 1);
-      assert(this->get_height(v) > this->get_height(u));
-      Edge e = this->m_dag.add_edge(u, v);
-#ifndef NDEBUG
-      this->m_delta_heights.insert(std::make_pair(this->get_height(v) - this->get_height(u), e));
-#endif
+      while(this->m_dag.get_number_of_layers() <= k)
+	this->m_dag.increment_maximal_height();
+      Critical_vertex u = this->m_dag.add_vertex(k);
+      this->m_dag[u].has_critical_point = true;
+      this->m_dag[u].critical_point = p;
+      this->m_dag[u].lower_bound = this->get_Morse_function_value(p);
+      this->m_dag[u].upper_bound = this->m_dag[u].lower_bound;
+      return u;
     }
 
-    template <class HeightFunction, class StableManifoldTraits>
-    typename T_Morse_Smale_Witten_chain_complex<HeightFunction, StableManifoldTraits>::Index_type
-    T_Morse_Smale_Witten_chain_complex<HeightFunction, StableManifoldTraits>::
-    get_index(Critical_vertex u)const
+    template <class MorseFunction, class StableManifoldTraits>
+    bool
+    T_Morse_Smale_Witten_chain_complex<MorseFunction, StableManifoldTraits>::
+    is_abstract_critical_vertex(Critical_vertex u)const
+    {
+      return !this->m_dag[u].has_critical_point;
+    }
+
+    template <class MorseFunction, class StableManifoldTraits>
+    const typename T_Morse_Smale_Witten_chain_complex<MorseFunction, StableManifoldTraits>::Point&
+    T_Morse_Smale_Witten_chain_complex<MorseFunction, StableManifoldTraits>::
+    get_critical_point(Critical_vertex u)
+    {
+      assert(!this->is_abstract_critical_vertex(u));
+      return this->m_dag[u].critical_point;
+    }
+
+    template <class MorseFunction, class StableManifoldTraits>
+    void
+    T_Morse_Smale_Witten_chain_complex<MorseFunction, StableManifoldTraits>::
+    connect_critical_vertices(Critical_vertex u, Critical_vertex v)
+    {
+      assert(this->get_Morse_index(u) == this->get_Morse_index(v) + 1);
+      //for monkey saddles, disable the assert
+      //      assert(this->get_number_of_faces(u) < this->get_Morse_index(u) + 1);
+      assert(this->get_Morse_function_value(v) < this->get_Morse_function_value(u));
+      this->m_dag.add_edge(u, v);
+    }
+
+    template <class MorseFunction, class StableManifoldTraits>
+    typename T_Morse_Smale_Witten_chain_complex<MorseFunction, StableManifoldTraits>::Morse_index_type
+    T_Morse_Smale_Witten_chain_complex<MorseFunction, StableManifoldTraits>::
+    get_Morse_index(Critical_vertex u)const
     {
       return this->m_dag.get_height(u);
     }
 
-    template <class HeightFunction, class StableManifoldTraits>
+    template <class MorseFunction, class StableManifoldTraits>
     unsigned
-    T_Morse_Smale_Witten_chain_complex<HeightFunction, StableManifoldTraits>::
+    T_Morse_Smale_Witten_chain_complex<MorseFunction, StableManifoldTraits>::
     get_number_of_critical_vertices(void)const
     {
       return this->m_dag.get_number_of_vertices();
     }
 
-    template <class HeightFunction, class StableManifoldTraits>
+    template <class MorseFunction, class StableManifoldTraits>
     unsigned
-    T_Morse_Smale_Witten_chain_complex<HeightFunction, StableManifoldTraits>::
-    get_number_of_critical_vertices(Index_type k)const
+    T_Morse_Smale_Witten_chain_complex<MorseFunction, StableManifoldTraits>::
+    get_number_of_critical_vertices(Morse_index_type k)const
     {
       return this->m_dag.get_number_of_vertices(k);
     }
 
-    template <class HeightFunction, class StableManifoldTraits>
-    typename T_Morse_Smale_Witten_chain_complex<HeightFunction, StableManifoldTraits>::Critical_vertices_iterator
-    T_Morse_Smale_Witten_chain_complex<HeightFunction, StableManifoldTraits>::
+    template <class MorseFunction, class StableManifoldTraits>
+    typename T_Morse_Smale_Witten_chain_complex<MorseFunction, StableManifoldTraits>::Critical_vertices_iterator
+    T_Morse_Smale_Witten_chain_complex<MorseFunction, StableManifoldTraits>::
     critical_vertices_begin(void)const
     {
       return this->m_dag.vertices_begin();
     }
 
-    template <class HeightFunction, class StableManifoldTraits>
-    typename T_Morse_Smale_Witten_chain_complex<HeightFunction, StableManifoldTraits>::Critical_vertices_iterator
-    T_Morse_Smale_Witten_chain_complex<HeightFunction, StableManifoldTraits>::
+    template <class MorseFunction, class StableManifoldTraits>
+    typename T_Morse_Smale_Witten_chain_complex<MorseFunction, StableManifoldTraits>::Critical_vertices_iterator
+    T_Morse_Smale_Witten_chain_complex<MorseFunction, StableManifoldTraits>::
     critical_vertices_end(void)const
     {
       return this->m_dag.vertices_end();
     }
 
-    template <class HeightFunction, class StableManifoldTraits>
-    typename T_Morse_Smale_Witten_chain_complex<HeightFunction, StableManifoldTraits>::Critical_vertices_of_same_index_iterator
-    T_Morse_Smale_Witten_chain_complex<HeightFunction, StableManifoldTraits>::
-    critical_vertices_begin(Index_type k)const
+    template <class MorseFunction, class StableManifoldTraits>
+    typename T_Morse_Smale_Witten_chain_complex<MorseFunction, StableManifoldTraits>::Critical_vertices_of_same_index_iterator
+    T_Morse_Smale_Witten_chain_complex<MorseFunction, StableManifoldTraits>::
+    critical_vertices_begin(Morse_index_type k)const
     {
       return this->m_dag.layer_begin(k);
     }
 
-    template <class HeightFunction, class StableManifoldTraits>
-    typename T_Morse_Smale_Witten_chain_complex<HeightFunction, StableManifoldTraits>::Critical_vertices_of_same_index_iterator
-    T_Morse_Smale_Witten_chain_complex<HeightFunction, StableManifoldTraits>::
-    critical_vertices_end(Index_type k)const
+    template <class MorseFunction, class StableManifoldTraits>
+    typename T_Morse_Smale_Witten_chain_complex<MorseFunction, StableManifoldTraits>::Critical_vertices_of_same_index_iterator
+    T_Morse_Smale_Witten_chain_complex<MorseFunction, StableManifoldTraits>::
+    critical_vertices_end(Morse_index_type k)const
     {
       return this->m_dag.layer_end(k);
     }
 
-    template <class HeightFunction, class StableManifoldTraits>
+    template <class MorseFunction, class StableManifoldTraits>
     unsigned
-    T_Morse_Smale_Witten_chain_complex<HeightFunction, StableManifoldTraits>::
+    T_Morse_Smale_Witten_chain_complex<MorseFunction, StableManifoldTraits>::
     get_number_of_faces(Critical_vertex u)const
     {
       return this->m_dag.get_number_of_children(u);
     }
 
-    template <class HeightFunction, class StableManifoldTraits>
+    template <class MorseFunction, class StableManifoldTraits>
     bool
-    T_Morse_Smale_Witten_chain_complex<HeightFunction, StableManifoldTraits>::
+    T_Morse_Smale_Witten_chain_complex<MorseFunction, StableManifoldTraits>::
     is_face_of(Critical_vertex u, Critical_vertex v)const
     {
-      return this->m_dag.is_parent_of(v, u);
+      return this->m_dag.is_parent(v, u);
     }
 
-    template <class HeightFunction, class StableManifoldTraits>
-    typename T_Morse_Smale_Witten_chain_complex<HeightFunction, StableManifoldTraits>::Faces_iterator
-    T_Morse_Smale_Witten_chain_complex<HeightFunction, StableManifoldTraits>::
+    template <class MorseFunction, class StableManifoldTraits>
+    typename T_Morse_Smale_Witten_chain_complex<MorseFunction, StableManifoldTraits>::Faces_iterator
+    T_Morse_Smale_Witten_chain_complex<MorseFunction, StableManifoldTraits>::
     faces_begin(Critical_vertex u)const
     {
       return this->m_dag.children_begin(u);
     }
 
-    template <class HeightFunction, class StableManifoldTraits>
-    typename T_Morse_Smale_Witten_chain_complex<HeightFunction, StableManifoldTraits>::Faces_iterator
-    T_Morse_Smale_Witten_chain_complex<HeightFunction, StableManifoldTraits>::
+    template <class MorseFunction, class StableManifoldTraits>
+    typename T_Morse_Smale_Witten_chain_complex<MorseFunction, StableManifoldTraits>::Faces_iterator
+    T_Morse_Smale_Witten_chain_complex<MorseFunction, StableManifoldTraits>::
     faces_end(Critical_vertex u)const
     {
       return this->m_dag.children_end(u);
     }
 
-    template <class HeightFunction, class StableManifoldTraits>
+    template <class MorseFunction, class StableManifoldTraits>
     unsigned
-    T_Morse_Smale_Witten_chain_complex<HeightFunction, StableManifoldTraits>::
+    T_Morse_Smale_Witten_chain_complex<MorseFunction, StableManifoldTraits>::
     get_number_of_cofaces(Critical_vertex u)const
     {
       return this->m_dag.get_number_of_parents(u);
     }
 
-    template <class HeightFunction, class StableManifoldTraits>
-    typename T_Morse_Smale_Witten_chain_complex<HeightFunction, StableManifoldTraits>::Cofaces_iterator
-    T_Morse_Smale_Witten_chain_complex<HeightFunction, StableManifoldTraits>::
+    template <class MorseFunction, class StableManifoldTraits>
+    typename T_Morse_Smale_Witten_chain_complex<MorseFunction, StableManifoldTraits>::Cofaces_iterator
+    T_Morse_Smale_Witten_chain_complex<MorseFunction, StableManifoldTraits>::
     cofaces_begin(Critical_vertex u)const
     {
       return this->m_dag.parents_begin(u);
     }
 
-    template <class HeightFunction, class StableManifoldTraits>
-    typename T_Morse_Smale_Witten_chain_complex<HeightFunction, StableManifoldTraits>::Cofaces_iterator
-    T_Morse_Smale_Witten_chain_complex<HeightFunction, StableManifoldTraits>::
+    template <class MorseFunction, class StableManifoldTraits>
+    typename T_Morse_Smale_Witten_chain_complex<MorseFunction, StableManifoldTraits>::Cofaces_iterator
+    T_Morse_Smale_Witten_chain_complex<MorseFunction, StableManifoldTraits>::
     cofaces_end(Critical_vertex u)const
     {
       return this->m_dag.parents_end(u);
     }
 
-    template <class HeightFunction, class StableManifoldTraits>
-    typename T_Morse_Smale_Witten_chain_complex<HeightFunction, StableManifoldTraits>::Stable_manifold&
-    T_Morse_Smale_Witten_chain_complex<HeightFunction, StableManifoldTraits>::
-    get_stable_manifold(Critical_vertex u)const
-    {
-      return this->m_dag[u];
-    }
-
-    inline Stable_manifold& get_stable_manifold(Critical_vertex u);
-
-    template <class HeightFunction, class StableManifoldTraits>
-    typename T_Morse_Smale_Witten_chain_complex<HeightFunction, StableManifoldTraits>::FT    
-    T_Morse_Smale_Witten_chain_complex<HeightFunction, StableManifoldTraits>::
-    get_height(Critical_vertex u)
-    {
-      return (*this->m_height)(u);
-    }
-
-    template <class HeightFunction, class StableManifoldTraits>
+    template <class MorseFunction, class StableManifoldTraits>
     void
-    T_Morse_Smale_Witten_chain_complex<HeightFunction, StableManifoldTraits>::
-    cancel_pairs(Critical_vertex u, Critical_vertex v)
+    T_Morse_Smale_Witten_chain_complex<MorseFunction, StableManifoldTraits>::
+    add_point_to_stable_manifold(const Point& p, Critical_vertex u)
     {
-      assert(this->get_index(u) == 0 && this->get_index(v) == 1);
-      assert(this->is_face_of(u, v));
-      assert(this->m_delta_heights.lower_bound(this->get_height(v) - this->get_height(u)) == this->m_delta_heights.begin());
+      assert(!((*this->m_Morse_function)(p) < this->get_lower_bound_of_stable_manifold(u)));
 
-      //remove from the delta heights map all the values associated to edges involving u and v.
-#ifndef NDEBUG
-      typename std::multimap<FT, Edge>::iterator it = this->m_delta_heights.begin();
-      typename std::multimap<FT, Edge>::iterator remover;
-      while(it != this->m_delta_heights.end())
+      FT upper_bound = (*this->m_Morse_function)(p);
+      StableManifoldTraits::add_point(p, this->get_stable_manifold(u));
+      if(this->m_dag[u].upper_bound < upper_bound)
+	this->m_dag[u].upper_bound = upper_bound;
+    }
+
+    template <class MorseFunction, class StableManifoldTraits>
+    typename T_Morse_Smale_Witten_chain_complex<MorseFunction, StableManifoldTraits>::Stable_manifold&
+    T_Morse_Smale_Witten_chain_complex<MorseFunction, StableManifoldTraits>::
+    get_stable_manifold(Critical_vertex u)
+    {
+      return this->m_dag[u].stable_manifold;
+    }
+
+    template <class MorseFunction, class StableManifoldTraits>
+    typename T_Morse_Smale_Witten_chain_complex<MorseFunction, StableManifoldTraits>::FT
+    T_Morse_Smale_Witten_chain_complex<MorseFunction, StableManifoldTraits>::
+    get_lower_bound_of_stable_manifold(Critical_vertex u)
+    {
+      return this->get_Morse_function_value(u);
+    }
+
+    template <class MorseFunction, class StableManifoldTraits>
+    const typename T_Morse_Smale_Witten_chain_complex<MorseFunction, StableManifoldTraits>::FT&
+    T_Morse_Smale_Witten_chain_complex<MorseFunction, StableManifoldTraits>::
+    get_upper_bound_of_stable_manifold(Critical_vertex u)
+    {
+      return this->m_dag[u].upper_bound;
+    }
+
+    template <class MorseFunction, class StableManifoldTraits>
+    void
+    T_Morse_Smale_Witten_chain_complex<MorseFunction, StableManifoldTraits>::
+    set_Morse_function(Morse_function& function)
+    {
+      assert(this->m_dag.get_number_of_vertices() == 0);
+      if(this->m_is_internal_Morse_function)
 	{
-	  remover = it;
-	  it++;
-	  if(this->m_dag.get_parent(remover->second) == u || this->m_dag.get_child(remover->second) == u ||
-	     this->m_dag.get_parent(remover->second) == v || this->m_dag.get_child(remover->second) == v)
-	    this->m_delta_heights.erase(remover);
+	  delete this->m_Morse_function;
+	  this->m_is_internal_Morse_function = false;
 	}
-#endif
+      this->m_Morse_function = &function;
+    }
+
+    template <class MorseFunction, class StableManifoldTraits>
+    MorseFunction&
+    T_Morse_Smale_Witten_chain_complex<MorseFunction, StableManifoldTraits>::
+    get_Morse_function(void)
+    {
+      return *this->m_Morse_function;
+    }
+
+    template <class MorseFunction, class StableManifoldTraits>
+    typename T_Morse_Smale_Witten_chain_complex<MorseFunction, StableManifoldTraits>::FT    
+    T_Morse_Smale_Witten_chain_complex<MorseFunction, StableManifoldTraits>::
+    get_Morse_function_value(const Point& p)
+    {
+      return (*this->m_Morse_function)(p);
+    }
+
+    template <class MorseFunction, class StableManifoldTraits>
+    typename T_Morse_Smale_Witten_chain_complex<MorseFunction, StableManifoldTraits>::FT    
+    T_Morse_Smale_Witten_chain_complex<MorseFunction, StableManifoldTraits>::
+    get_Morse_function_value(Critical_vertex u)
+    {
+      if(this->is_abstract_critical_vertex(u))
+	return this->m_dag[u].lower_bound;
+      else
+	return (*this->m_Morse_function)(this->m_dag[u].critical_point);
+    }
+
+    template <class MorseFunction, class StableManifoldTraits>
+    void
+    T_Morse_Smale_Witten_chain_complex<MorseFunction, StableManifoldTraits>::
+    cancel_pair(Critical_vertex u, Critical_vertex v)
+    {
+      assert(this->get_Morse_index(u) == 0 && this->get_Morse_index(v) == 1);
+      assert(this->is_face_of(u, v));
 
       //See paper of Cazals and Cohen-Steiner Nov. 2010
       //get all the cofaces C of u and all faces F of v:
@@ -455,35 +627,62 @@ namespace SBL
 	C.push_back(*it);
 
       std::vector<Critical_vertex> F;
-      for(Cofaces_iterator it = this->faces_begin(v); it != this->faces_end(v); it++)
+      for(Faces_iterator it = this->faces_begin(v); it != this->faces_end(v); it++)
 	F.push_back(*it);	    
 
-      for(unsigned i = 0; i < C.size(); i++)
-	for(unsigned j = 0; j < F.size(); j++)
-	  if(this->is_face_of(F[j], C[i]))
-	    {
-	      //TEST DEBUG: be sure that all edges that are removed involve u or v.
-	      assert(F[j] == u || C[i] == v);
-	      this->m_dag.remove_edge(F[j], C[i]);
-	    }
-	  else
-	    {
-	      //Be sure that all edges that are added does not involve u and v.
-	      assert(F[j] != u && C[i] != v);
-	      Edge e = this->m_dag.add_edge(F[j], C[i]);
-#ifndef NDEBUG
-	      assert(this->get_height(C[i]) - this->get_height(F[j]) >= this->m_delta_heights.begin()->first);
-	      this->m_delta_heights.insert(std::make_pair(this->get_height(C[i]) - this->get_height(F[j]), e));
-#endif
-	    }
+      for(unsigned j = 0; j < F.size(); j++)
+	{	    
+	  for(unsigned i = 0; i < C.size(); i++)
+	    if(!this->is_face_of(F[j], C[i]))
+	      {
+		////Be sure that all edges that are added do not involve u and v.
+		assert(F[j] != u && C[i] != v);
+		this->m_dag.add_edge(C[i], F[j]);
+	      }
+	}
 
-      assert(this->get_number_of_cofaces(u) == 0);
-      assert(this->get_number_of_faces(v) == 0);
+      //N.B : this will have to be generalized in the case of Andreea
+      assert(1 < F.size());
+      //In case of monkey saddles, we merge the stable manifolds in the one of lowest minimum.
+      Critical_vertex lowest_minimum = F[0];
+      for(unsigned i = 1; i < F.size(); i++)
+	if(this->get_Morse_function_value(F[i]) < this->get_Morse_function_value(lowest_minimum))
+	  lowest_minimum = F[i];
+
+      assert(lowest_minimum != u);
+
+      if(!this->is_abstract_critical_vertex(u))
+	this->add_point_to_stable_manifold(this->get_critical_point(u), lowest_minimum);
+      StableManifoldTraits::merge_in(this->get_stable_manifold(u), this->get_stable_manifold(lowest_minimum));
+      if(this->get_upper_bound_of_stable_manifold(lowest_minimum) < this->get_upper_bound_of_stable_manifold(u))
+	this->m_dag[lowest_minimum].upper_bound = this->get_upper_bound_of_stable_manifold(u);
 
       this->m_dag.clear_vertex(u);
       this->m_dag.remove_vertex(u);
-      this->m_dag.clear_vertex(v);
-      this->m_dag.remove_vertex(v);
+
+      //In case of monkey saddles, we do not remove the saddle: this
+      //saddle becomes a normal saddle.
+      if(F.size() < 3)
+	{
+	  if(!this->is_abstract_critical_vertex(u))
+	    this->add_point_to_stable_manifold(this->get_critical_point(v), lowest_minimum);
+	  StableManifoldTraits::merge_in(this->get_stable_manifold(v), this->get_stable_manifold(lowest_minimum));
+	  if(this->get_upper_bound_of_stable_manifold(lowest_minimum) < this->get_upper_bound_of_stable_manifold(v))
+	    this->m_dag[lowest_minimum].upper_bound = this->get_upper_bound_of_stable_manifold(v);
+
+
+	  this->m_dag.clear_vertex(v);
+	  this->m_dag.remove_vertex(v);
+	}
+    }
+
+    template <class MorseFunction, class StableManifoldTraits>
+    template <class Archive>
+    void
+    T_Morse_Smale_Witten_chain_complex<MorseFunction, StableManifoldTraits>::
+    serialize(Archive& ar, unsigned BOOST_PFTO int version)
+    {
+      ar & boost::serialization::make_nvp("graph", this->m_dag);      
     }
 
   }//end namespace GT

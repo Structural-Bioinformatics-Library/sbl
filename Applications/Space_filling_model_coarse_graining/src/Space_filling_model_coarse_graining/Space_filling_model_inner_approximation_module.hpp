@@ -296,6 +296,8 @@ namespace SBL
       //! Parameter controlling the number of balls to be selected by the volume ratio of the number of selected balls.
       double            m_ratio;
 
+      int               m_constrained_index;
+
       //! \cond INTERNAL_PUBLIC_METHODS
 
       //! @}
@@ -612,7 +614,8 @@ namespace SBL
 	m_n_selection(-1),
 	m_constrained_n_selection(-1),
 	m_s_ratio(-1),
-	m_ratio(-1)
+	m_ratio(-1),
+	m_constrained_index(0)
     {
       Base::get_options()->add_options()
 	("n-inner-balls",boost::program_options::value<int>(&this->m_n_selection),"Select balls for inner selection until the input number of balls are selected")
@@ -634,7 +637,8 @@ namespace SBL
 	m_n_selection(other.m_n_selection),
 	m_constrained_n_selection(other.m_constrained_n_selection),
 	m_s_ratio(other.m_s_ratio),
-	m_ratio(other.m_ratio)
+	m_ratio(other.m_ratio),
+	m_constrained_index(other.m_constrained_index)
     {
     }
 
@@ -706,7 +710,7 @@ namespace SBL
 	delete this->m_greedy_selection;
       this->m_greedy_selection = new Greedy_selection(this->m_medial_axis->vertices_begin(), this->m_medial_axis->vertices_end());
      
-      if(this->m_constrained_n_selection > 0)
+      if(this->m_constrained_index > 0 && this->m_constrained_n_selection > 0)
 	for(unsigned j = 0; j < this->m_constrained_n_selection &&
 	      (*this->m_greedy_selection).number_of_remaining_arrangements() > 0; j++)
 	  {
@@ -758,6 +762,7 @@ namespace SBL
       
       if(verbose)
 	out << std::endl;
+      this->m_constrained_index++;
     }
 
     template<class ModuleTraits>

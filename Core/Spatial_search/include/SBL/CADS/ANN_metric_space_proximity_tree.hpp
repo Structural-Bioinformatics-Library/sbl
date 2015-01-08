@@ -122,6 +122,8 @@ namespace SBL
 
       inline T_ANN_splitter_default(const ANN_metric_space_proximity_tree* pt);
 
+      inline ~T_ANN_splitter_default(void);
+
       //Methods
 
     public:
@@ -362,6 +364,13 @@ namespace SBL
     }
 
     template<class DistanceFunction>
+    T_ANN_splitter_default<DistanceFunction>::
+    ~T_ANN_splitter_default(void) 
+    {
+      this->m_pt = NULL;
+    }
+
+    template<class DistanceFunction>
     void
     T_ANN_splitter_default<DistanceFunction>::
     set_random_seed(unsigned i)
@@ -491,7 +500,7 @@ namespace SBL
     T_ANN_metric_space_proximity_tree<DistanceFunction, SplitterFunction>::
     ~T_ANN_metric_space_proximity_tree(void) 
     {
-      if(this->m_is_internal_distance)
+      if(this->m_is_internal_distance && this->m_distance != NULL)
 	delete this->m_distance;
       this->m_distance = NULL;
       this->clear();
@@ -676,10 +685,12 @@ namespace SBL
       if(this->is_split_bucket() && this->m_parent == NULL && !this->is_balanced())
 	this->reset();
       if(this->is_split_bucket() && this->is_balanced())
-	if(!this->m_left_son->is_balanced())
-	  this->m_left_son->reset();
-	else if(!this->m_right_son->is_balanced())
-	  this->m_right_son->reset();
+	{
+	  if(!this->m_left_son->is_balanced())
+	    this->m_left_son->reset();
+	  else if(!this->m_right_son->is_balanced())
+	    this->m_right_son->reset();
+	}
     }
   
     //Constructing incrementally gives much more stable results than the

@@ -7,50 +7,181 @@
 
 \addLogoLegend{Morse_Smale_Witten_chain_complex}
 
+data structures and algorithms:
+
+T_Morse_theory_based_watershed_transform<...>
+
+At the construction, take exactly the vertices, the gradient and the
+adjacency relationship. 
+
+The methods are:
+
+-- build(vertices_begin, vertices_end, adjacency, gradient)
+
+-- set_persistence(), that sets the persistence threshold
+
+-- set_infinite_persistence(), that merge everything (originally used
+   at the construction).
+
+-- void get_persistence_diagram(OutputIterator out)
+
+-- const Morse_coalescence_forest& get_Morse_coalescence_forest()
+
+-- get_stable_manifold(Morse_coalescence_vertex, OutputIterator out):
+   return the stable manifold associated to the input minimum, or the
+   merge of the stable manifolds from the internal vertex)
+
+-- get_sublevelsets(const FT& sublevelset, OutputIterator out) (i.e rerun the algorithm for the current persistence but stop at the given threshold)
+
+
+
+
+
+
+
+
+It computes the Persistence Diagram and the
+Morse Coalescence Forest
+
+
+-> constructs the persistence diagram and the Morse_coalescence_forest
+   at the construction considering an infinite persistence threshold
+   (nothing is persistent). Then it sets the persistence to -1 ?
+
+-> 
+
+-> has the possibility to run union find until a threshold for returning the sublevelsets.
+
+-> has the possibility to run union find with a persistence threshold for returning a stable manifold partition ???
+
 \tableofcontents
 
-Question:
+\section msw-goal Goals
 
-persistence, forest and sublevelsets
+Let \eql{G = (V, E)} be a graph, and let \eql{f(V) = \cal E} be a
+height function over the vertices of \eql{G}: the Morse Smale Witten
+chain complex is a topological complex representing the critical
+points of \eql{f}. This package provides a data structure representing
+such a complex, and algorithms for constructing it from different
+other data structures such as an elevated nearest neighbor graph, or a
+edge-weighted graph.
 
-When running persistence algorithm, we have to know where the stable
-manifolds are redistributed.
+We first present the design of the class
+SBL::GT::T_Morse_Smale_Witten_chain_complex, then the functionality it
+provides. Finally, we show the different algorithms for constructing
+it.
 
-For index 0 and 1, in the general case, there is only one possibility
-since there is only two minima incident to a 1-saddle, and so only one
-minimum adjacent to a pair (minimum, 1-saddle).
+\section msw-design Design
 
-This is not true for other indices, and for degenerate cases of index
-0 and 1 (example of monkey saddle). Then, we have to decouple the
-stable manifold from the MSW CC ?? 
+The class SBL::GT::T_Morse_Smale_Witten_chain_complex has two template parameters:
 
-answer: in StableManifoldTraits: static method void
-redistribute(ManifoldToDestroy, ManifoldToFill1, ManifoldToFill2,
-etc...)  or something like that
+\li \TParam{HeightFunction} : it is a functor representing the height
+function \eql{f}. In particular, it takes as input a point of type
+<em> Point </em>, and returns a value of type <em> FT </em>. These two
+types are required to be defined in the model of the
+\TParam{HeightFunction}
 
-output: the clusters, the PD and the DG
+\li \TParam{StableManifoldTraits} : it is a class defining types and
+static methods related to the stable manifolds associated to the
+critical points of \eql{f}. It has to define the type <em>
+Stable_manifold</em>, that represents the stable manifold it self. In
+addition, three static methods are required for manipulating the
+stable manifold: <em> add_point(const Point& p, Stable_manifold&
+manifold) </em> that adds the point p to the input manifold, <em>
+get_points(Stable_manifold& manifold, OutputIterator out) </em> that
+fills the output iterator with the points of the input manifold, and
+<em> merge_in(Stable_manifold& man_1, Stable_manifold& man_2) </em>
+that moves all the points from man_1 to man_2. This is designed in
+this way since most of the applications will represent the stable
+manifolds discretely rather than analytically. However, this does not
+prevent from having an analytic data structure An example model of
+\TParam{StableManifoldTraits} is provided as
+SBL::GT::T_Stable_manifold_as_list_traits<\TParam{PointType}>, where a
+stable manifold is just a list of points, allowing to add a point or
+to merge stable manifolds in constant time.
 
-classes:
+The class SBL::GT::T_Morse_Smale_Witten_chain_complex itself is
+represented as a directed acyclic graph where the vertices are the
+critical points of \eql{f}. Given an index \eql{k}, all critical
+points of this index are put together in a \eql{k}-layer. We use the
+class SBL::CADS::T_Directed_acyclic_graph_with_layers for representing
+this DAG. It follows that three information are stored for each vertex
+of the DAG:
 
-StableManifoldTraits
+\li the critical point associated to the vertex,
 
-MorseSmaleWittenChainComplex
+\li the stable manifold associated to the critical point,
 
-MorseCoalescenceForest
+\li the upper bound on the height associated to the stable manifold of the critical point.
 
-algorithms:
+Note that the lower bound is directly given by the height of the
+critical point it self, so that it is useless to store it. Note also
+that the upper bound may be updated each time a new point is added to
+the corresponding stabler manifold, so that updating the upper bound
+is done in constant time: this allows to have very simple data
+structures for the stable manifolds that does not even know the height
+of their points.
 
-building the MorseSmaleWittenChainComplex
 
-computing the persistences
+\section msw-functionality Functionality
 
-simplifying the Complex
+The functionality are divided in the following pieces:
 
-running the sublevelset algorithms
+\li the combinatorial construction of the complex: it groups all the
+methods that manipulates the underlying DAG from building it.
 
-keywords: critical point, index, stable manifold, face, coface.
+\li the stable manifolds manipulation: it groups all the methods
+related to the direct manipulation of stable manifolds.
 
-Goal:
+\li Morse Function : it groups the methods related to the height, in
+particular the simplification of the complex using persistence
+algorithms, and the clustering of the points in the stable manifolds
+by sub-levelsets operations. For the two last operations, two versions
+exist: (i) a generic one taking as input the algorithm that performs
+the operations (computing the persistences of minima, clustering the
+points), (ii) and a specialized one with a built-in engine using Morse
+based theory watershed transform.
+
+
+
+\section msw-algos Algorithms
+
+
+We provide two algorithms for building the Morse Smale Witten chain complex:
+
+\li building from a weighted graph : it simply creates one critical
+  vertex of index 0 per vertex in the input graph, and one critical
+  vertex of index 1 per edge in the input graph. The height of each
+  critical vertex of index 1 is determined by the weight on the
+  corresponding edge, while the height of each critical vertex of
+  index 0 is determined from the weight of the associated vertex (if
+  such a weight exists) or from the minimal weight among the incident
+  edges. Note that the associated stable manifolds are empty (since
+  there is only critical points).
+
+\li building from an elevated nearest neighbor graph : using an input
+height function, it computes the minima and 1-saddles of the input
+graph and insert them in the chain complex. Each vertex of the input
+graph that is not a minimum nor a 1-saddle is added to the stable
+manifold of the minimum or 1-saddle it flows to.
+
+
+
+
+
+
+
+
+
+
+
+
+
+TODO: the following text has to be dispatched into here and Tomato package.
+
+
+
+
 
 Given a height function over a graph, we wish to:
 
@@ -397,6 +528,61 @@ have to check.
 3) Draw the disconnectivity forest induced by the union-find structure
 in Tomato (the number of basins is the number of minima, the way to
 connect them is given by ...).
+
+---------------------------------------------------------------------------------------------------------------
+---------------------------------------------------------------------------------------------------------------
+---------------------------------------------------------------------------------------------------------------
+
+computing persistences: 2 operations:
+
+make_set : it creates a new set for a critical point
+
+union_sets : it merge two sets. At this point, there is height
+associated with the merge (the height of the saddle), and a height
+associated to the two sets. The persistence is the difference between
+the height of the saddle and the most elevated set.
+
+Question:
+
+persistence, forest and sublevelsets
+
+When running persistence algorithm, we have to know where the stable
+manifolds are redistributed.
+
+For index 0 and 1, in the general case, there is only one possibility
+since there is only two minima incident to a 1-saddle, and so only one
+minimum adjacent to a pair (minimum, 1-saddle).
+
+This is not true for other indices, and for degenerate cases of index
+0 and 1 (example of monkey saddle). Then, we have to decouple the
+stable manifold from the MSW CC ?? 
+
+answer: in StableManifoldTraits: static method void
+redistribute(list of minima, list of saddles) ???
+
+output: the clusters, the PD and the DG
+
+classes:
+
+StableManifoldTraits
+
+MorseSmaleWittenChainComplex
+
+MorseCoalescenceForest
+
+algorithms:
+
+building the MorseSmaleWittenChainComplex
+
+computing the persistences
+
+simplifying the Complex
+
+running the sublevelset algorithms
+
+keywords: critical point, index, stable manifold, face, coface.
+
+Goal:
 
 \endPackageUserManual{Morse_Smale_Witten_chain_complex}
 */

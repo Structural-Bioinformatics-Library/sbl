@@ -147,9 +147,11 @@ namespace SBL
 
     private:
 
-      //Input
+      //! Nearest neighbors graph.
+      Nearest_neighbors_graph        m_graph;
 
-      Points_vector*                 m_points;
+      //! Nearest neighbors graph builder.
+      NNG_builder                    m_builder;
 
       //! Number of nearest neighbors to search for building the neaerst neighbors graph.
       unsigned                       m_number_of_neighbors;
@@ -159,18 +161,16 @@ namespace SBL
       unsigned                       m_is_connected;
 
       std::string                    m_graph_file_name;
-
-      //! Nearest neighbors graph.
-      Nearest_neighbors_graph        m_graph;
-
-      //! Nearest neighbors graph builder.
-      NNG_builder                    m_builder;
   
       Distance                       m_distance;
 
       Nearest_neighbors_query        m_nn_query;
 
       bool                           m_is_full_nn_query;
+
+      //Input
+
+      Points_vector*                 m_points;
 
       //! @}
       //! \name Constructors / Destructors
@@ -180,11 +180,19 @@ namespace SBL
 
       inline T_Nearest_neighbors_graph_builder_module(void);
 
+      inline T_Nearest_neighbors_graph_builder_module(const Self& other);
+
+      inline ~T_Nearest_neighbors_graph_builder_module(void);
+
       //! @}
       //! \name Requirements
       //! @{
     
     public:
+
+      inline Self* clone(void)const;
+
+      inline std::string get_name(void)const;
 
       //! Check that the input options' values are coherent.
       inline bool check_options(std::string& message)const;
@@ -263,8 +271,9 @@ namespace SBL
 	assert(this->m_graph != NULL);
       }
       
-      FT operator()(Point u, Point v)
+      FT operator()(const Point& u, const Point& v)
       {
+	assert(this->m_graph != NULL);
 	return Nearest_neighbors_distance::operator()((*this->m_graph)[u], (*this->m_graph)[v]);
       }
 
@@ -290,6 +299,32 @@ namespace SBL
 	("distance-range", boost::program_options::value<typename Nearest_neighbors_distance::FT>(&this->m_range_of_neighbors),"Distance range specification.")
 	("nng-connected", boost::program_options::value<unsigned>(&this->m_is_connected),"Attempt connecting the NNG by iteratively increasing the number of neighbors; halt if NNG is connected, or if the prescribed num of neighbors is reached.")
 	("nng-file", boost::program_options::value<std::string>(&this->m_graph_file_name),"Skip calculations by loading the NNG from a file.");
+    }
+
+    template <class ModuleTraits>
+    T_Nearest_neighbors_graph_builder_module<ModuleTraits>::
+    T_Nearest_neighbors_graph_builder_module(const Self& other)
+      : Base(),
+	m_graph(),
+	m_builder(),
+	m_number_of_neighbors(other.m_number_of_neighbors),
+	m_range_of_neighbors(other.m_range_of_neighbors),
+	m_is_connected(other.m_is_connected),
+	m_graph_file_name(other.m_graph_file_name),
+	m_distance(&this->m_graph),
+	m_nn_query(this->m_distance),
+	m_is_full_nn_query(false),
+	m_points(NULL)
+    {
+    }
+
+    template <class ModuleTraits>
+    T_Nearest_neighbors_graph_builder_module<ModuleTraits>::
+    ~T_Nearest_neighbors_graph_builder_module()
+    {
+      this->m_nn_query.clear();
+      this->m_points = NULL;
+      this->m_graph.clear();
     }
 
     template <class ModuleTraits>
@@ -324,6 +359,21 @@ namespace SBL
 	}
 
       return true;
+    }
+
+    template <class ModuleTraits>
+    T_Nearest_neighbors_graph_builder_module<ModuleTraits>*
+    T_Nearest_neighbors_graph_builder_module<ModuleTraits>::
+    clone(void)const
+    {
+      return new Self(*this);
+    }
+
+    template <class ModuleTraits>
+    std::string T_Nearest_neighbors_graph_builder_module<ModuleTraits>::
+    get_name(void)const
+    {
+      return "SBL::Modules::T_Nearest_neighbors_graph_builder_module";
     }
 
     template <class ModuleTraits>
@@ -367,7 +417,7 @@ namespace SBL
     T_Nearest_neighbors_graph_builder_module<ModuleTraits>::
     is_runnable(void)const
     {
-      return this->get_points() != NULL || this->m_graph_file_name.compare("") != 0;
+      return this->m_points != NULL || this->m_graph_file_name.compare("") != 0;
     }
 
     template <class ModuleTraits>
@@ -431,10 +481,12 @@ namespace SBL
 	    }//end while
 
 	  if(verbose)
-	    if(i <= this->m_is_connected)
-		  out << "Connected !!" << std::endl; 
-	    else
-	      out << "Connexion failed !!" << std::endl; 
+	    {
+	      if(i <= this->m_is_connected)
+		out << "Connected !!" << std::endl; 
+	      else
+		out << "Connexion failed !!" << std::endl; 
+	    }
 	      
 	  if(i > this->m_is_connected)
 	    exit(EXIT_FAILURE);
@@ -464,6 +516,8 @@ namespace SBL
     void T_Nearest_neighbors_graph_builder_module<ModuleTraits>::
     report(const std::string& prefix)
     {
+      if(this->m_is_connected == 0 && this->m_graph_file_name.compare("") != 0)
+	return;
       if(this->m_number_of_neighbors <= 0 && this->m_range_of_neighbors <= 0  && this->m_graph_file_name.compare("") == 0)
 	return;
       std::string file_name = prefix + "_nng.xml";

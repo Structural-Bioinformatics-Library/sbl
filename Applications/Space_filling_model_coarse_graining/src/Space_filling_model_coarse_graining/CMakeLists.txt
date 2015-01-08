@@ -5,6 +5,10 @@ cmake_minimum_required(VERSION 2.6)
 set(SBL_USE_LIBS ESBTL CGAL MPFI MPFR GMP Boost)
 find_package(SBL)
 
+if(SBL_INCREMENTAL_GREEDY)
+add_definitions(-DSBL_INCREMENTAL_GREEDY)
+endif()
+
 if (SBL_FOUND)
 
   include(${SBL_USE_FILE}) 
