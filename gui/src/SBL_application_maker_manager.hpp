@@ -4,6 +4,9 @@
 #include <QWidget>
 #include <QString>
 #include <QTextEdit>
+#include <QGroupBox>
+#include <QGraphicsEllipseItem>
+#include "QPushButtonModule.hpp"
 #include <fstream>
 #include <iostream>
 #include <sstream>
@@ -31,6 +34,14 @@ private:
 
   QTextEdit*  m_module_editor;
 
+  std::vector<std::string> m_module_files;
+
+  std::vector<QPushButtonModule*> m_module_buttons;
+
+  QVBoxLayout*  m_modules_list;
+
+  QGraphicsView*  m_graphics_view;
+
   //Constructor / Destructor
 
 public:
@@ -39,7 +50,9 @@ public:
     : QWidget(parent),
       m_workflow_editor(NULL),
       m_traits_editor(NULL),
-      m_module_editor(NULL)
+      m_module_editor(NULL),
+      m_modules_list(NULL),
+      m_graphics_view(NULL)
   {
   }
 
@@ -59,6 +72,16 @@ public:
   {
     this->m_module_editor = editor;
   }
+
+  inline void set_modules_list(QVBoxLayout* modules_list)
+  {
+    this->m_modules_list = modules_list;
+  }
+
+  inline void set_graphics_view(QGraphicsView* graphics_view)
+  {
+    this->m_graphics_view = graphics_view;
+  }
   
 
 signals:
@@ -72,6 +95,28 @@ signals:
   void module_loader_loaded(const QString& loader_content);
 
 public slots:
+
+  void add_module_to_list(const QString& file_name)
+  {
+    boost::filesystem::path p(file_name.toStdString());
+    if(!boost::filesystem::exists(p) || !boost::filesystem::is_regular_file(p))
+      {
+	std::cerr << "Workflow file does not exist !" << std::endl;
+	return;
+      }
+    QPushButtonModule* module_button = new QPushButtonModule(this->m_module_files.size(), p.stem().string().c_str());
+    this->m_modules_list->addWidget(module_button);
+    QObject::connect(module_button, SIGNAL(clicked(unsigned)), this, SLOT(module_pushed(unsigned)));
+
+    this->m_module_files.push_back(file_name.toStdString());
+    this->m_module_buttons.push_back(module_button);
+  }
+
+  void module_pushed(unsigned i)
+  {
+    this->m_graphics_view->setScene(new QGraphicsScene());
+    this->m_graphics_view->scene()->addEllipse(10, 10, 100, 50)->setFlag(QGraphicsItem::ItemIsMovable, true);
+  }
 
   void create_new_application(const QString& application_file_prefix)
   {
@@ -288,6 +333,7 @@ public slots:
     out.close();
     
 
+    this->add_module_to_list(module_file_name);
     emit(module_created(QString(module_content_oss.str().c_str())));
   }
 
@@ -375,6 +421,7 @@ public slots:
     out.close();
     
 
+    this->add_module_to_list(loader_file_name);
     emit(loader_created(QString(loader_content_oss.str().c_str())));
   }
 
@@ -452,6 +499,8 @@ public slots:
     std::ifstream in(this->m_current_module_file_name.c_str());
     std::copy(std::istreambuf_iterator<char>(in), std::istreambuf_iterator<char>(), std::ostreambuf_iterator<char>(content_oss));
     in.close();
+
+    this->add_module_to_list(file_name);
     emit(module_loader_loaded(QString(content_oss.str().c_str())));
   }
 
