@@ -1,5 +1,3 @@
-#include <fstream>
-
 #include "Appli_manager.hpp"
 
 namespace boost_po = boost::program_options;
@@ -9,7 +7,9 @@ using namespace std;
 //================================================================================
 // command line
 //================================================================================
-void Application_manager::parse_command_line(int argc, char *argv[])
+void 
+Application_manager::
+parse_command_line(int argc, char *argv[])
 {
   try{
     boost_po::options_description desc("Allowed options");
@@ -49,9 +49,12 @@ void Application_manager::parse_command_line(int argc, char *argv[])
   }  
 }
 
-Alphabet_map_char Application_manager::get_map_from_file(std::string fname)
+
+Application_manager::Alphabet_map 
+Application_manager::
+get_map_from_file(std::string fname)
 {
-  Alphabet_map_char map; 
+  Alphabet_map map; 
   std::ifstream ifs(fname.c_str());
   // scope to close the archive before the file handle
   {
@@ -59,20 +62,22 @@ Alphabet_map_char Application_manager::get_map_from_file(std::string fname)
     boost::archive::xml_iarchive ia(ifs);
     ia >> boost::serialization::make_nvp("alphabet_map", map);
     // DEBUG
-    std::cerr << map.size() << std::endl;
+    // std::cerr << map.size() << std::endl;
   }
   ifs.close();
   return map;
 }
 
 
-void Application_manager::run_application(void)
+void 
+Application_manager::
+run_application(void)
 {
   // parameters
   std::string fn(                               this->vm["input-file"].as<std::string>() );
   std::string file_alphabet_fname(              this->vm["file-alphabet"].as<std::string>() );
-  std::string analysis_alphabet_fname;
-  std::string alphabet_map_fname;
+  std::string analysis_alphabet_fname(          "None");
+  std::string alphabet_map_fname(                "None");
   unsigned int max_context_len =                this->vm["context-length"].as<unsigned int>();
   bool special_out_of_sequence_symbol =  (bool) this->vm.count("positional-info");
   unsigned int verbosity =                      this->vm["verbose"].as<unsigned int>();
@@ -90,10 +95,10 @@ void Application_manager::run_application(void)
 	    << "    Maximum context length: " << max_context_len << std::endl
 	    << "    Use a special symbol if out of the sequence: "
 	    << (special_out_of_sequence_symbol ? "yes" : "no") << std::endl
-	    << "    Verbosity level: " << verbosity 
-            << "    File alphabet file name: " << file_alphabet_fname
-            << "    Analysis alphabet file name: " << analysis_alphabet_fname
-            << "    Alphabet conversion map file name: " << alphabet_map_fname
+	    << "    Verbosity level: " << verbosity << std::endl
+            << "    File alphabet file name: " << file_alphabet_fname << std::endl
+            << "    Analysis alphabet file name: " << analysis_alphabet_fname << std::endl
+            << "    Alphabet conversion map file name: " << alphabet_map_fname << std::endl
             << std::endl;
   
   Line_parser lp(fn);
@@ -104,100 +109,119 @@ void Application_manager::run_application(void)
   else
     outfile = fn + "_npos.out";
   Sequence_analyzer sana(max_context_len, outfile);
-  Sequence_converter_char sequence_converter;
+  Sequence_converter sequence_converter;
   
   /*
-    Alphabet_char alphabet;
+    Alphabet alphabet;
   // Create the alphabet archive. Just for testing purpose, should not 
   // be part of the actual code
   char amino[] = {'a','c','d','e','f','g','h','i','k','l','m','n','p','q','r','s','t','v','w','y'};
   char special = 'X';
   std::string alpha_fname("amino_acid_alphabet_symbols.xml");
-  std::set<typename Alphabet_char::Symbol> a (amino, amino+20);
-  alphabet = Alphabet_char(a, special);
+  std::set<typename Alphabet::Symbol> a (amino, amino+20);
+  alphabet = Alphabet(a, special);
   std::cerr << "HI" <<std::endl;
   alphabet.save_to_xml(alpha_fname);
   std::cerr << "there" <<std::endl;
-  alphabet = Alphabet_char(alpha_fname);
+  alphabet = Alphabet(alpha_fname);
   std::cerr << "you" <<std::endl;
   Sequence::m_alphabet = alphabet;
   */
-
+  
+  /*
   //:::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::
-
-  Alphabet_map_char alphabet_map;
-  alphabet_map['a'] = 'a';
-  alphabet_map['c'] = 'a';
+  // classes
+  // h:small hydrophobic, H: large hydrophobic, P: polar, p:proline, a: acidic, b:basic
+  Alphabet_map alphabet_map;
+  alphabet_map['a'] = 'h';
+  alphabet_map['c'] = 'h';
   alphabet_map['d'] = 'a';
   alphabet_map['e'] = 'a';
-  alphabet_map['f'] = 'a';
-  alphabet_map['g'] = 'a';
-  alphabet_map['h'] = 'a';
-  alphabet_map['i'] = 'a';
-  alphabet_map['k'] = 'a';
-  alphabet_map['l'] = 'a';
-  alphabet_map['m'] = 'b';
-  alphabet_map['n'] = 'b';
-  alphabet_map['p'] = 'b';  
-  alphabet_map['q'] = 'b';  
+  alphabet_map['f'] = 'H';
+  alphabet_map['g'] = 'h';
+  alphabet_map['h'] = 'b';
+  alphabet_map['i'] = 'h';
+  alphabet_map['k'] = 'b';
+  alphabet_map['l'] = 'h';
+  alphabet_map['m'] = 'h';
+  alphabet_map['n'] = 'P';
+  alphabet_map['p'] = 'p';  
+  alphabet_map['q'] = 'P';  
   alphabet_map['r'] = 'b';  
-  alphabet_map['s'] = 'b';  
-  alphabet_map['t'] = 'b';  
-  alphabet_map['v'] = 'b';  
-  alphabet_map['w'] = 'b';  
-  alphabet_map['y'] = 'b';
+  alphabet_map['s'] = 'P';  
+  alphabet_map['t'] = 'P';  
+  alphabet_map['v'] = 'h';  
+  alphabet_map['w'] = 'H';  
+  alphabet_map['y'] = 'H';
   std::ofstream ofs("alphabet_conversion_map.xml");
   assert(ofs.good());
   boost::archive::xml_oarchive oa(ofs);
   oa << boost::serialization::make_nvp("alphabet_map", alphabet_map);
   ofs.close();
   exit(EXIT_SUCCESS);
-
+  
   //:::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::
+  */
 
   std::cout << "Building file alphabet from file " << file_alphabet_fname << " ..." << std::endl;
-  Alphabet_char file_alphabet(file_alphabet_fname);
-  Alphabet_char analysis_alphabet;
-  Alphabet_map_char alphabet_conversion_map;
-  Sequence::m_alphabet = file_alphabet;
-  std::cout << "    File alphabet size: " << file_alphabet.get_size() << std::endl;  
-  if (convert_alphabet){
-    std::cout << "Building analysis alphabet from file " << file_alphabet_fname << " ..." << std::endl;
-    analysis_alphabet = Alphabet_char(analysis_alphabet_fname);
-    std::map<char, char> alphabet_conversion_map = get_map_from_file(alphabet_map_fname);
-    std::cout << "    Analysis alphabet size: " << analysis_alphabet.get_size() << std::endl;
-  }
+  Alphabet file_alphabet(file_alphabet_fname);
+  Alphabet analysis_alphabet;
+  Alphabet_map alphabet_conversion_map;
+  unsigned analysis_alphabet_size;
+
+  std::cout << "    File alphabet size: " << file_alphabet.get_size() << std::endl; 
+  if (convert_alphabet)
+    {
+      std::cout << "Building analysis alphabet from file " << analysis_alphabet_fname << " ..." << std::endl;
+      analysis_alphabet = Alphabet(analysis_alphabet_fname);
+      alphabet_conversion_map = get_map_from_file(alphabet_map_fname);
+    } 
+  else 
+    {
+      analysis_alphabet = file_alphabet;
+    }
+  if (special_out_of_sequence_symbol)
+    analysis_alphabet_size = analysis_alphabet.get_size() + 1;
+  else
+    analysis_alphabet_size = analysis_alphabet.get_size();
+
+  Sequence::m_alphabet = analysis_alphabet;
+
+  std::cout << "    Analysis alphabet size: " << analysis_alphabet_size << std::endl;
 
   std::cout << "Computing sequence statistics ..." << std::endl;
-  while (lp.get_next_entry(line)){
-    Sequence seq(line.length());
-    if (special_out_of_sequence_symbol)
-      seq.set_completion_flag(Sequence::RCF_fixed_symbol);
-    else
-      seq.set_completion_flag(Sequence::RCF_random_symbol);
-    for (unsigned i = 0; i < line.length(); i++)
-      seq[i] = line[i];
-    // DEBUG
-    // std::cout << "Sequence:" << seq << std::endl;
-    bool is_valid_sequence = false;
-    if (convert_alphabet)
-      {
-	Sequence converted_sequence(seq);
-	sequence_converter(seq, converted_sequence, alphabet_conversion_map);
-	is_valid_sequence = sana.process_one_sequence(converted_sequence);
-      }
-    else 
-      {
-	is_valid_sequence = sana.process_one_sequence(seq);
-      }
-    // INFO: invalid character in sequence
-    if (! is_valid_sequence)
-      std::cerr << "Discarded: " << seq << std::endl;
-  }
+  while (lp.get_next_entry(line))
+    {
+      Sequence seq(line.length());
+      if (special_out_of_sequence_symbol)
+	seq.set_completion_flag(Sequence::RCF_fixed_symbol);
+      else
+	seq.set_completion_flag(Sequence::RCF_random_symbol);
+      for (unsigned i = 0; i < line.length(); i++)
+	seq[i] = line[i];
+      // DEBUG
+      // std::cout << "Sequence:" << seq << std::endl;
+      bool is_valid_sequence = false;
+      if (convert_alphabet)
+	{
+	  Sequence converted_sequence(seq);
+	  is_valid_sequence = sequence_converter(seq, converted_sequence, alphabet_conversion_map);
+	  // double check, probably paranoid
+	  if(is_valid_sequence)
+	    is_valid_sequence = sana.process_one_sequence(converted_sequence);
+	}
+      else 
+	{
+	  is_valid_sequence = sana.process_one_sequence(seq);
+	}
+      // INFO: invalid character in sequence
+      if (! is_valid_sequence)
+	std::cerr << "Discarded: " << seq << std::endl;
+    }
   
   std::cout << "Evaluating masks ..." << std::endl << std::endl;
-  sana.run_exhaustive_evaluation(analysis_alphabet.get_size(), verbosity);
-
+  sana.run_exhaustive_evaluation(analysis_alphabet_size, verbosity);
+  
   if (verbosity > 0)
     sana.dump_statistics();
 
