@@ -22,9 +22,9 @@ protected:
   LabeledKNN knn; // not a reference because cloning would be broken
   size_type n; //seen samples
   Kofn k_of_n;//functor object
-  bool kt;//if true use KT estimator otherwise ML
   WP lambda; //lambda mixture as in Algoet 92 but here with p0pfs
   ConstPFS p0pfs;
+  bool kt;//if true use KT estimator otherwise ML
 public:
 
   //be careful: knn structure is kept
@@ -47,7 +47,7 @@ public:
     
     CountVec counts(this->alphaCard);
     
-    size_type k=min(k_of_n(n),n);
+    size_type k=k_of_n(n);
     //std::cerr<<k<<std::endl;
     
     
@@ -76,6 +76,10 @@ public:
     return ss.str(); 
   }
 
+    std::string toSString(){
+      return "KNN";
+    }
+  
   template<class Archive>
 void serialize(Archive & ar, const unsigned int version)
 {

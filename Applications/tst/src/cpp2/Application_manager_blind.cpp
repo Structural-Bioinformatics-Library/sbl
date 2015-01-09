@@ -474,11 +474,11 @@ void Application_manager_blind::parse_command_line(int argc, char *argv[])
     cout<<"Coordinate filter, to "<<coord_to<<endl;
   }
   
-//   if(!shuffle){
-//     cout<<"###############################################################################"<<endl;
-//     cout<<"############### WARNING : SWITCHING WITHOUT SHUFFLING  ########################"<<endl;
-//     cout<<"###############################################################################"<<endl;
-//   }
+  if(!shuffle && !randomize){
+    cout<<"###############################################################################"<<endl;
+    cout<<"############### WARNING : SWITCHING WITHOUT SHUFFLING OR RANDOMIZING ##########"<<endl;
+    cout<<"###############################################################################"<<endl;
+  }
   
   if(randomize &&  !if_name_mixed.empty()){
     cout<<"###############################################################################"<<endl;
@@ -497,6 +497,43 @@ void Application_manager_blind::parse_command_line(int argc, char *argv[])
 //#include "CGAL/Cartesian.h"
 
 #include "Dim_d_tools.h" 
+
+
+// ATTENTION: this will use the last gains
+void Application_manager_blind::generate_output_expec_gain(string fname_base,double pval) {
+    
+    std::string fname0,fname1;
+    if(!if_name_mixed.empty()){
+      fname0 = boost::filesystem::path(if_name_mixed).filename().string();
+    }else{
+      fname0 = boost::filesystem::path(if_name0).filename().string();
+      fname1 = boost::filesystem::path(if_name1).filename().string();
+    }
+  
+  
+    string fnames= fname0 + "_" + fname0 + "_";
+//   if(nonseq)
+//     prefix="output_MUTINFO_";
+//   else 
+//     prefix="output_MDL_";
+  
+    std::string ofilename1 =(boost::filesystem::path(xml_path) /
+                             boost::filesystem::path(  fname_base + "_" + fnames +".expec_gains.csv" )).string();
+
+                             
+    //feedback: expected gain in each location stored in 6th element of point tuple
+    std::ofstream ofs(ofilename1.c_str());
+
+    
+    ofs<<"pvalue="<<pval<<", theta0="<<res.theta0<<endl;
+
+    //DO THIS FOR EACH SYMBOL: SHOWING ALL a posteriori probs GAINS :
+    // ATTENTION: this will use the last gains recorded in 6th record of tuples
+    for(typename Point_cloud::iterator it= pc.get_begin(); it!=pc.get_end(); it++) {
+        ofs <<it->get<0>()<< " " << it->get<3>()<<" "<<it->get<6>()[0]<<" "<<it->get<8>()<<endl;
+    }
+
+}
 
 
 
@@ -536,8 +573,8 @@ void Application_manager_blind::generate_output(boost::archive::xml_oarchive & x
     res.theta0 = pc.get_P0Dist()[0].getWeightProb();
 
     
-    //xml << boost::serialization::make_nvp("MDL_RESULT",res);
-    xml << boost::serialization::make_nvp("KNNLOO_RESULT",res);
+    xml << boost::serialization::make_nvp("MDL_RESULT",res);
+    //xml << boost::serialization::make_nvp("KNNLOO_RESULT",res);
 
     
     
@@ -576,6 +613,7 @@ void Application_manager_blind::generate_output(boost::archive::xml_oarchive & x
 #include <RInside.h>                    // for the embedded R via RInside
 
 
+#if 0
 void Application_manager_blind::leave_one_out_application(boost::archive::xml_oarchive & xml) {
   
       timerSWS.start();
@@ -690,11 +728,11 @@ void Application_manager_blind::leave_one_out_application(boost::archive::xml_oa
 
 }
  
+#endif
 
 
 
-
-#if 0
+#if 1
 void Application_manager_blind::switching_application(boost::archive::xml_oarchive & xml) {
         
     //typedef std::pair<const Point_d*,Sym_type> Pair;
@@ -710,13 +748,14 @@ void Application_manager_blind::switching_application(boost::archive::xml_oarchi
     PFSResult e; //used for inserting in all_experts
 
     
-    ExpResVec all_experts; //vector of pointers (PFS is abstract), but experts are cloned anyway when inserted (in the mixture?)
+    ExpResVec all_experts; //vector of pointers (PFS is abstract), but experts are cloned anyway when inserted in the mixture if cloned_experts = true (default value)
     PFSPtrVec experts_for_mixture; //new will be called for inserting 
 
     //// REFERENCE PFS (P0) ///////////////////
     cout<<"Creating Constant PFS"<<endl;
-    experts_for_mixture.push_back(new ConstantPFS(pc.get_P0Dist(),alphaCard));
-    e.pfs = experts_for_mixture.back();
+    ConstantPFS * const_pfs =new ConstantPFS(pc.get_P0Dist(),alphaCard);
+    experts_for_mixture.push_back(const_pfs);
+    e.pfs = const_pfs;
     all_experts.push_back(e);
     //// END REFERENCE PFS (P0) ///////////////////
 
@@ -926,10 +965,6 @@ void Application_manager_blind::switching_application(boost::archive::xml_oarchi
 //     }
 
     xml <<  boost::serialization::make_nvp("experts",all_experts);
-    for(PFSPtrVec::iterator it=experts_for_mixture.begin();it!=experts_for_mixture.end();it++)
-        delete(*it);
-
-    //now experts should be deleted
     
     
     
@@ -969,27 +1004,28 @@ void Application_manager_blind::switching_application(boost::archive::xml_oarchi
     
     //vector<WP::FT_Type> out_expec_gain(pc.get_size());
 
+    if(compute_expectedGain){
+      if(LKNN::use_cache){
+        cerr<<"compute_expectedGain not compatible with LKNN::use_cache==true"<<endl;
+        exit(1);
+      }
+      for(ExpResVec::iterator it=all_experts.begin();it!=all_experts.end();it++){
+      
+        it->pfs->compute_expectedGain(*const_pfs,
+                                      pc.get_begin_point_d(), pc.get_end_point_d(),
+                                      pc.get_begin_gain(), pc.get_end_gain(),
+                                      pc.get_begin_pcond(),pc.get_end_pcond());
     
-//////////////////////// THIS IS NOT COMPATIBLE WITH CACHED STRUCTURE SINCE here we are querying each point twice (once per symbol)
-// 
-//     if(compute_expectedGain){
-//       sws_pfs.compute_expectedGain(const_pfs,pc.get_begin_sym_type(),pc.get_end_sym_type(),pc.get_begin_point_d(),
-//                                  pc.get_end_point_d(), pc.get_begin_gain(), pc.get_end_gain());
-//     
-//       generate_output_expec_gain(fname0+"_"+fname1+ "_KNN_SW",false, "switch(theta0+knn)_pvalue=");
-// 
-//       bma_pfs.compute_expectedGain(const_pfs,pc.get_begin_sym_type(),pc.get_end_sym_type(),pc.get_begin_point_d(),
-//                                  pc.get_end_point_d(), pc.get_begin_gain(), pc.get_end_gain());
-//     
-//       generate_output_expec_gain(fname0+"_"+fname1+ "_KNN_BMA",false, "bma(theta0+knn)_pvalue=");
-// 
-// 
-//       knn_pfs.compute_expectedGain(const_pfs,pc.get_begin_sym_type(),pc.get_end_sym_type(),pc.get_begin_point_d(),
-//                                   pc.get_end_point_d(), pc.get_begin_gain(), pc.get_end_gain());
-//       
-//       generate_output_expec_gain(fname0+"_"+fname1+ "_KNN",false, "knn_pvalue=");
-//     }
-////////////////////////
+        generate_output_expec_gain(it->pfs->toSString(),it->pvalue );
+
+      }
+    }
+    
+    for(PFSPtrVec::iterator it=experts_for_mixture.begin();it!=experts_for_mixture.end();it++)
+       delete(*it);
+
+    //now experts should be deleted
+
     
 }
 
@@ -1179,9 +1215,9 @@ void Application_manager_blind::run_application()
       //cout<<"shuffling point cloud (required for switching)..." <<endl;
       //pc.full_shuffle(gen);
       
-      //switching_application(xml);
+      switching_application(xml);
       
-      leave_one_out_application(xml);
+      //leave_one_out_application(xml);
     }
       
 

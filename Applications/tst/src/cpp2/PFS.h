@@ -275,6 +275,9 @@ protected:
   //gives description and parameters of the PFS
   virtual std::string toString() = 0;
 
+  //gives short description of the PFS
+  virtual std::string toSString() = 0;
+
   
   // Ensures to invoke actual object destructor
   virtual ~PFS() { }
@@ -712,6 +715,10 @@ template <class Sym_type, class Ctxt, class WP>
     return ss.str(); 
   }
 
+    std::string toSString(){
+      return "BMA";
+    }
+  
   template<class Archive>
 void serialize(Archive & ar, const unsigned int version)
 {
@@ -797,6 +804,10 @@ template <class Sym_type, class Ctxt, class WP>
     std::stringstream ss;
     ss<<"SwitchDefault PFS" ;
     return ss.str(); 
+  }
+  
+  std::string toSString(){
+    return "SwitchDefault";
   }
 
 template<class Archive>
@@ -956,6 +967,11 @@ public:
     return ss.str(); 
   }
 
+  
+    std::string toSString(){
+      return "Constant";
+    }
+  
   Self * clone(){
     return new Self(*this); 
   }

@@ -742,7 +742,7 @@ void T_point_cloud<Kernel>::sampleFromPops(RNGType & rng,std::vector<T_point_clo
   }
   
   if(P0Dst!= NULL){
-    CGAL_precondition(npops==P0Dist.size());
+    CGAL_precondition(npops==P0Dst->size());
     P0Dist = *P0Dst;
   }else{
     //build ML dist

@@ -245,6 +245,10 @@ public:
     return ss.str(); 
   }
 
+  std::string toSString(){
+    return "SVM";
+  }
+  
   template<class Archive>
 void serialize(Archive & ar, const unsigned int version)
 {

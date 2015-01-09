@@ -161,7 +161,7 @@ void serialize(Archive & ar, MDL_result & r, const unsigned int version)
 
     ar & boost::serialization::make_nvp("rand_seed2_perm", r.rand_seed2);
 
-    ar & boost::serialization::make_nvp("p_value", r.p_value);
+    //ar & boost::serialization::make_nvp("p_value", r.p_value);
 
     ar & boost::serialization::make_nvp("cpu_time", r.cpu_time);
 
