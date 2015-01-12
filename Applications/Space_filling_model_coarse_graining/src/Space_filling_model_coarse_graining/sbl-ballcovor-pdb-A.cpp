@@ -1,15 +1,18 @@
 //! \addExecutableToApplications{sbl-ballcovor-pdb-A.exe, Coarse grain model of a molecule from an input PDB file (Amino Acids version), Space_filling_model_coarse_graining}
 
-#include <SBL/Models/Default_atom_traits.hpp>
+#include <SBL/Models/Default_annotated_atom_traits.hpp>
 #include <SBL/CSB/Alpha_complex_of_molecular_model.hpp>
 
 #include <SBL/Models/PDB_file_loader.hpp>
+#include <SBL/Models/Particle_annotator_collector.hpp>
+#include <SBL/Models/Radius_annotator_for_particles_with_annotated_name.hpp>
+#include <SBL/Models/Name_annotator_for_atoms.hpp>
 
 #include "Space_filling_model_coarse_graining_traits.hpp"
-#include "Space_filling_model_coarse_graining_manager.hpp"
+#include "Space_filling_model_coarse_graining_workflow.hpp"
 
 //Alpha complex definition
-typedef SBL::Models::Default_atom_with_epick_traits      Particle_traits;
+typedef SBL::Models::Default_annotated_atom_with_epick_traits  Particle_traits;
 typedef SBL::CSB::T_Alpha_complex_of_molecular_model
 <Particle_traits>                                        Alpha_complex;
 
@@ -31,35 +34,36 @@ private:
 
 public:
 
-  inline unsigned get_number_of_systems(void)const
+  inline unsigned get_number_of_data(void)const
   {
     return this->m_divided_systems.size();
   }
+  
+  using File_loader_base::get_name;
 
-  inline const std::string& get_ith_name(unsigned i)const
+  inline const std::string& get_name(unsigned i)const
   {
     return this->m_divided_systems[i].first;
   }
 
-  inline const std::vector<Particle_ESBTL>& get_ith_data(unsigned i)const
+  inline const std::vector<Particle_ESBTL>& get_data(unsigned i)const
   {
     return this->m_divided_systems[i].second;
   }
 
-  inline std::vector<Particle_ESBTL>& get_ith_data(unsigned i)
+  inline std::vector<Particle_ESBTL>& get_data(unsigned i)
   {
     return this->m_divided_systems[i].second;
   }
 
-  inline bool build(void)
+  inline bool load(bool verbose, std::ostream& out)
   {
-    bool b = File_loader_base::build();
+    bool b = File_loader_base::load(verbose, out);
 
-    for(unsigned i = 0; i < File_loader_base::get_data().size(); i++)
       for(Molecular_system::Model::Residues_iterator 
-	    it = File_loader_base::get_data()[i].get_or_create_model
+	    it = File_loader_base::get_data().get_or_create_model
 	    (File_loader_base::get_model_number()).residues_begin();
-	  it != File_loader_base::get_data()[i].get_or_create_model
+	  it != File_loader_base::get_data().get_or_create_model
 	    (File_loader_base::get_model_number()).residues_end(); it++)
 	{
 	  std::ostringstream oss;
@@ -70,46 +74,52 @@ public:
 	    this->m_divided_systems.back().second.push_back(*jt);
 	}
       
+    if(verbose)
+      this->statistics(out);
     return b;
   }
 
   inline void statistics(std::ostream& out)
   {
-    File_loader_base::statistics(out);
-    out << "Number of models to be approximated: " << this->get_number_of_systems() << std::endl;
-    for(unsigned i = 0; i < this->get_number_of_systems(); i++)
-      out << this->get_ith_name(i)
-	  << ": " << this->get_ith_data(i).size() << " particles." << std::endl;
+    out << "Number of models to be approximated: " << this->get_number_of_data() << std::endl;
+    for(unsigned i = 0; i < this->get_number_of_data(); i++)
+      out << this->get_name(i)
+	  << ": " << this->get_data(i).size() << " particles." << std::endl;
   }
 
 };
 
-//Construct the triangulation for particles
-struct Triangulation_builder
+typedef SBL::Models::T_Name_annotator_for_atoms<>                         Name_annotator;
+typedef SBL::Models::T_Radius_annotator_for_particles_with_annotated_name
+<Particle_traits::FT>                                                     Radius_annotator;
+typedef SBL::Models::T_Particle_annotator_collector
+<Name_annotator, Radius_annotator>                                        Annotations_loader;
+
+//Set the input of the alpha-complex
+struct Alpha_complex_input_builder
 {
-
-  void operator()(File_loader& file_loader, unsigned index, Alpha_complex::Triangulation& T)const
-  { 
-    SBL::Models::Default_atom_with_epick_traits::Default_atoms_builder particles_builder;
-    std::vector<Particle_traits::Atom> particles_ESBTL;
-    particles_builder(file_loader.get_data()[index].
-		      get_or_create_model(file_loader.get_model_number()),
-		      std::back_inserter(particles_ESBTL));
-    for(unsigned i = 0; i < particles_ESBTL.size(); i++)
-      T.insert(particles_ESBTL[i], file_loader.get_radius_of_water_probe());
+  template <class AlphaComplexModule>
+  inline void operator()(File_loader& file_loader, unsigned i, AlphaComplexModule& module)
+  {
+    module.get_triangulation().clear();
+    module.get_particles().clear();
+    std::copy(file_loader.get_data(i).begin(), file_loader.get_data(i).end(),
+	      std::back_inserter(module.get_particles()));
+    module.get_triangulation().set_added_radius(file_loader.get_radius_of_water_probe());  
   }
-  
-};//end struct Triangulation_builder
+};//end struct Alpha_complex_input_builder
 
-typedef T_Space_filling_model_coarse_graining_traits<Alpha_complex, File_loader, Triangulation_builder> Space_filling_model_coarse_graining_traits;
-typedef T_Space_filling_model_coarse_graining_manager<Space_filling_model_coarse_graining_traits>       Space_filling_model_coarse_graining_manager;
+typedef T_Space_filling_model_coarse_graining_traits<File_loader,
+						     Annotations_loader,
+						     Particle_traits::Particle_base,
+						     Alpha_complex, Alpha_complex_input_builder>  Traits;
+typedef T_Space_filling_model_coarse_graining_workflow<Traits, boost::archive::xml_oarchive>                   Workflow;
 
 int main(int argc, char *argv[])
 {
   std::string specific_help = "";
-  Space_filling_model_coarse_graining_manager app("sbl-ballcovor-pdb-A", specific_help);
-  app.parse_command_line(argc, argv);
-  app.run_application();
+  Workflow workflow("sbl-ballcovor-pdb-A", specific_help);
+  workflow.start(argc, argv);
 
   return 0;
 }

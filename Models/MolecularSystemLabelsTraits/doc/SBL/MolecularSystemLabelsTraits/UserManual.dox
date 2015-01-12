@@ -56,11 +56,16 @@ this partner.}
    the <b>partners' forest</b>, and the one associated to the
    mediators is called the <b>mediators' forest</b>.
 
-   \Example{The simple case corresponds to a protein-protein
+   \sbl_begin{example}
+   The simple case corresponds to a protein-protein
    complex, with the partners' forest reduced to two trees, each
-   reduced to its root, which defines a primitive label.}
+   reduced to its root, which defines a primitive label.
+   \sbl_end{example}
 
-   \Example{An antibody (or immunoglobulin or IG) is a
+   \n
+
+   \sbl_begin{example}
+   An antibody (or immunoglobulin or IG) is a
    molecule from the immune system coming in several isotypes, see the <a
    HREF="http://en.wikipedia.org/wiki/Antibody"> Wikipedia Antibody </a>
    page.  Consider an antibody whose isotype is IgD or IgE or IgG --- the
@@ -72,35 +77,39 @@ this partner.}
    binding (FAB) regions, each involving one heavy and one light
    chain. This results in a partners' forest with five primitive labels
    (the Ag, the two heavy chains and the two light chains of IG), and
-   three hierarchical labels (the two FAB regions and the IG itself).
-   
+   three hierarchical labels (the two FAB regions and the IG itself).\n
    Note that the decomposition can even be refined, since the variable
    domain of each chain can be decomposed into three complementarity
-   determining regions (CDR) flanked by four framework regions.}
+   determining regions (CDR) flanked by four framework regions.
+   \sbl_end{example}
 
    \n
 
-   \Remark{Consider the situation where the mediators' forest is
+   \sbl_begin{remark}
+   Consider the situation where the mediators' forest is
    composed of several trees: one can add an abstract mediator as the
    root of all the mediators' trees, allowing to aggregate all the
-   mediators.}
+   mediators.
+   \sbl_end{remark}
 
 \section mol-system-label-traits-requirements Requirements
 
-  The MolecularSystemLabelsTraits concept defines all the features
-  common to a system's labels forest of one of the three
-  aforementioned semantic (partner, mediator or extra). It has four
-  requirements:
+Conceptually, one may see a set of labels as a directed graph --
+possibly not connected, representing the systems label forest of this
+set.
 
-  \li the <em> System_label </em> enum type: it enumerates all the
+The MolecularSystemLabelsTraits concept defines all the requirements
+  common to a system's labels forest. These requirements are:
+
+  \li the <em> Label </em> type: it enumerates all the
   labels of the forest; in particular, it enumerates first the
   primitive labels, and then the hierarchical labels, with consecutive
   increasing integers starting at 1,
 
-  \li the <em> get_number_of_systems_labels </em> static method: it
+  \li the <em> get_number_of_labels </em> static method: it
   returns the number of labels in the forest,
 
-  \li the <em> get_number_of_primitive_systems_labels </em> static
+  \li the <em> get_number_of_primitive_labels </em> static
   method: it returns the number of primitive labels in the forest,
 
   \li the <em> get_parent_of </em> static method: given a label of the
@@ -108,6 +117,59 @@ this partner.}
 
   \li the <em> to_string </em> static method: given a label of the
   forest, it returns its string version.
+
+  \li \toblue{the <em> Primitive_label_classifier </em> structure: it
+  is a functor that, given a particle, returns a pair (boolean, Label)
+  stating if the input particle has one of the primitive label defined
+  in this class, and if it is the case, this primitive label. Note
+  that the classification of particles following the labels may depend
+  on user-defined data : the Primitive_label_classifier structure
+  follows the <b>Loader</b> concept, as explained in the package
+  \refPackage{Module_base}.}
+
+
+\todo{Explain the Loader Role and the class SBL::Models::T_Primitive_labels_loader}
+
+\section mol-system-label-traits-examples Examples
+
+This section aims to provide three different examples of models of
+\refPackage{MolecularSystemLabelsTraits} to show how to make such a
+model.
+
+\subsection mol-system-label-traits-examples-one-label One label
+
+The model SBL::Models::One_label_traits provides one simple label. It
+does not call for any comment.
+
+\snippet "SBL/Models/One_label_traits.hpp" MolecularSystemLabelsTraits
+
+\subsection mol-system-label-traits-examples-ig-label Hierarchy of labels
+
+The model SBL::Models::IG_label_traits provides a simple decomposition
+of an immunoglobulin onto its heavy and light chains. Note that the
+enumeration of the labels starts with the two primitive labels with
+consecutive numbers starting at 1. Note also that the attribution of a
+primitive label to a particle is depending on the input
+immunoglobulin, since the light and heavy chains may be named
+differently in different PDB files: in such a case, the structure
+SBL::Models::IG_label_traits::Primitive_label_classifier defines the
+requirements of the Loader concept, as explained in the package
+\refPackage{Module_base}, allowing to define command line options for
+defining which are the chains in the input PDB file corresponding to
+the light and heavy chains.
+
+\snippet "SBL/Models/IG_label_traits.hpp" MolecularSystemLabelsTraits
+
+\subsection mol-system-label-traits-examples-loaded-label Loaded labels
+
+The model SBL::Models::Loaded_label_traits provides a way to load from
+a file user-defined labels corresponding to domains in a protein. In
+this case, the structure
+SBL::Models::T_Loaded_label_traits::Primitive_label_classifier allows
+to load a configuration file defining the domains of the chains of the
+protein to label. See the reference manual of
+SBL::Models::Loaded_label_traits for more details on these
+configuration files.
 
 \endPackageUserManual{MolecularSystemLabelsTraits}
 */

@@ -1,10 +1,35 @@
+// Copyright (c) 2008-2014 Inria Sophia Antipolis - Méditerranée (France).
+// All rights reserved.
+//
+// This file is part of the STRUCTURAL BIOINFORMATICS LIBRARY (SBL, see http://sbl.inria.fr).
+// Inria freely grants, for the duration of the copyright, the worldwide non-exclusive right
+// to use this file for non-commercial research purposes only.
+// This file remains at your institution and is not published, distributed, 
+// or otherwise transferred or made available to other than institution employees
+// and students involved in research under your supervision.
+//
+// NO COMMERCIAL USE, EXPLOITATION NOR DISTRIBUTION IS AUTHORIZED BY THIS LICENSE. 
+// PLEASE CONTACT Inria IF SUCH USE IS DESIRED (sbl-contact@inria.fr).
+//
+// This file is provided "as is" and user undertakes to use the file on its own and entire liability. 
+// Any express or implied warranties, including, but not limited to, the implied warranties of merchantability 
+// and fitness for a particular purpose are disclaimed.
+//
+// You should have received a copy of the license along with SBL (see LICENSE.txt). 
+// If not, see <http://sbl.inria.fr/license>
+//
+// Author(s)     : Frédéric Cazals
+//                 Tom Dreyfus
+// Contact       : sbl-contact@inria.fr
+//                
+//                
 #ifndef _SBL_CADS_UNION_FIND_HPP_
 #define _SBL_CADS_UNION_FIND_HPP_
 
 /**
    \file Union_find.hpp
    \brief Generic Union-Find data structure.
-   \author Tom Dreyfus
+   \author Frederic Cazals and Tom Dreyfus
    \details
    <b>Namespace</b>: CADS\n
 
@@ -14,11 +39,6 @@
  
    <b>External Dependency list</b> : None
 */
-
-#ifndef _STDLIB_H_
-#define _STDLIB_H_
-#include <stdlib.h> 
-#endif
 
 #ifndef _STL_STACK_
 #define _STL_STACK_
@@ -43,6 +63,11 @@
 #ifndef _STL_MAP_
 #define _STL_MAP_
 #include <map>
+#endif
+
+#ifndef _STDLIB_H_
+#define _STDLIB_H_
+#include <stdlib.h> 
 #endif
 
 namespace SBL
@@ -82,7 +107,11 @@ namespace SBL
       typedef Union_find_vertex_data_structure_base Self;
 
       //! Index type representing a vertex in the Union-Find data structure.
-      typedef int                                   UF_index_type;
+      typedef std::size_t                           UF_index_type;
+
+      //! The Union-Find data structure needs to access the index.
+      template <class T, class Vertex, bool InternalVertexTag> 
+      friend class T_Union_find_base;
     
       //! @}
       //! \name Attributes
@@ -93,9 +122,8 @@ namespace SBL
       //! Union-Find index.
       UF_index_type        m_uf_index;
 
-      //! The Union-Find data structure needs to access the index.
-      template <class T, class Vertex, bool InternalVertexTag> 
-      friend class T_Union_find_base;
+      //! Check that the index of the vertex has been initialized.
+      bool                 m_is_initialized;
 
       //! @}
       //! \name Constructors
@@ -103,7 +131,7 @@ namespace SBL
 
     public:
 
-      //! Default constructor initializing the Union-Find index at -1.
+      //! Default constructor if uninitalized index.
       inline Union_find_vertex_data_structure_base(void);
     
       //! @}
@@ -112,10 +140,11 @@ namespace SBL
 
     public:
 
+      //! \brief check that the index of the vertex has been initialized
       inline bool is_valid_union_find_index(void)const;
 
       //! \brief Access to the Union-Find index.
-      //! \pre The index is non-negative.
+      //! \pre The index is valid.
       inline UF_index_type get_union_find_index(void)const;
     
       //! @}
@@ -127,7 +156,7 @@ namespace SBL
       //! \brief Set the index used by the Union-Find algorithm.
       //! \details This method should be called only by the Union-Find
       //! data structure when inserting a new vertex.
-      //! \pre index is non-negative.
+      //! \pre index is valid.
       inline void set_union_find_index(UF_index_type index);
     
       //! @}
@@ -335,7 +364,7 @@ namespace SBL
       typedef std::vector<Rank>                                  Rank_vector;
 
       //! Representation of the size of the independent set containing any Union-Find vertex.
-      typedef std::vector<unsigned>                              Size_vector;
+      typedef std::vector<std::size_t>                           Size_vector;
 
       //! Representation of the leaders of the Union-Find data structure, and of the children of a Union-Find Vertex.
       typedef std::list<Vertex*>                                 Vertex_list;
@@ -376,11 +405,11 @@ namespace SBL
       typedef std::stack<Operation_entry>                        Operation_stack;
 
       //! Iterator type over the descendants of a Union-Find Vertex.
-      struct Descendants_iterator;
+      class Descendants_iterator;
 
       //! Iterator type over the independent set of a Union-Find Vertex.
       template <class Dummy>
-      struct T_Independent_set_iterator;
+      class T_Independent_set_iterator;
 
     public:
 
@@ -455,15 +484,15 @@ namespace SBL
     public:
 
       //! Number of vertices in the Union-Find data structure.
-      inline unsigned get_number_of_vertices(void)const;
+      inline std::size_t get_number_of_vertices(void)const;
 
       //! \brief Access to the ith inserted vertex in the Union-Find data structrure.
       //! \pre i < get_number_of_vertices().
-      inline Vertex* operator[](unsigned i);
+      inline Vertex* operator[](std::size_t i);
     
       //! \brief Const access to the ith inserted vertex in the Union-Find data structrure.
       //! \pre i < get_number_of_vertices().
-      inline const Vertex* operator[](unsigned i)const;
+      inline const Vertex* operator[](std::size_t i)const;
 
       //! Check that there is no Vertex in the Union-Find data structure.
       inline bool is_empty(void)const;
@@ -554,13 +583,13 @@ namespace SBL
 
       //! \brief  Reset the Union-Find data structure and union all the vertices that are in the same independent set related to a given comparator.
       //! \tparam UnionComparator Binary functor checking that two vertices are in the same independent set
-      template <typename UnionComparator> 
+      template <class UnionComparator> 
       inline void quadratic_union(const UnionComparator& comp = UnionComparator());
     
       //! \brief Reset the union-Find data structure and  union all the vertices that are in the same independent set related to the pairs of vertices in between [begin, end).
       //!
       //! \tparam InputIterator Iterator over a set of pairs of vertices.
-      template <typename InputIterator>
+      template <class InputIterator>
       inline void union_from_edges(InputIterator begin, InputIterator end);
 
       //! @}
@@ -572,10 +601,10 @@ namespace SBL
     public:
 
       //! Access to the number of independent sets in the Union-Find data structure.
-      inline unsigned get_number_of_independent_sets(void)const; 
+      inline std::size_t get_number_of_independent_sets(void)const; 
 
       //! Access to the size of an independent set containing a Union-Find Vertex.
-      inline unsigned get_size_of_independent_set(const Vertex* v)const;  
+      inline std::size_t get_size_of_independent_set(const Vertex* v)const;  
 
       //Modifiers
 
@@ -871,13 +900,13 @@ namespace SBL
     public:
 
       //! \copydoc CADS::T_Union_find_base::get_number_of_vertices
-      inline unsigned get_number_of_vertices(void)const;
+      inline std::size_t get_number_of_vertices(void)const;
 
-      //! \copydoc CADS::T_Union_find_base::operator[](unsigned i)
-      inline Vertex* operator[](unsigned i);
+      //! \copydoc CADS::T_Union_find_base::operator[](std::size_t i)
+      inline Vertex* operator[](std::size_t i);
     
-      //! \copydoc CADS::T_Union_find_base::operator[](unsigned i)const
-      inline const Vertex* operator[](unsigned i)const;
+      //! \copydoc CADS::T_Union_find_base::operator[](std::size_t i)const
+      inline const Vertex* operator[](std::size_t i)const;
 
       //! \copydoc CADS::T_Union_find_base::is_empty
       inline bool is_empty(void)const;
@@ -949,13 +978,13 @@ namespace SBL
     public:
 
       //! \copydoc CADS::T_Union_find_base::get_number_of_independent_sets
-      inline unsigned get_number_of_independent_sets(void)const; 
+      inline std::size_t get_number_of_independent_sets(void)const; 
 
       //! \copydoc CADS::T_Union_find_base::get_size_of_independent_set
-      inline unsigned get_size_of_independent_set(const Vertex* v)const;
+      inline std::size_t get_size_of_independent_set(const Vertex* v)const;
 
       //! \copydoc CADS::T_Union_find_base::get_size_of_independent_set
-      inline unsigned get_size_of_independent_set(T data)const;
+      inline std::size_t get_size_of_independent_set(T data)const;
 
       //! \copydoc CADS::T_Union_find_base::leaders_begin
       inline Leaders_iterator leaders_begin(void);
@@ -1061,14 +1090,15 @@ namespace SBL
 
     Union_find_vertex_data_structure_base::
     Union_find_vertex_data_structure_base(void)
-      : m_uf_index(-1)
+      : m_uf_index(0),
+	    m_is_initialized(false)
     {
     }
 
     bool
     Union_find_vertex_data_structure_base::is_valid_union_find_index(void)const
     {
-      return this->m_uf_index >= 0;
+      return this->m_is_initialized;
     }
 
 
@@ -1084,6 +1114,7 @@ namespace SBL
     {
       assert(index >= 0);
       this->m_uf_index = index;
+	  this->m_is_initialized = true;
     }
 
     template <class T>
@@ -1130,7 +1161,7 @@ namespace SBL
     //! class instantiated with the input iterator tag, and the Vertex
     //! as value type.
     template<class T, class VertexDS, bool InternalVertexTag>    
-    struct T_Union_find_base<T, VertexDS, InternalVertexTag>::Descendants_iterator 
+    class T_Union_find_base<T, VertexDS, InternalVertexTag>::Descendants_iterator 
       : public std::iterator<std::input_iterator_tag, 
 			     Vertex*>
     {
@@ -1173,7 +1204,7 @@ namespace SBL
       {
       }
 
-      //! Construct the iterator by initalizing the father, the engine and the range of children of father.
+      //! Constructs the iterator by initalizing the father, the engine and the range of children of father.
       Descendants_iterator(Vertex* father,
 			   Vertex_list_iterator begin, 
 			   Vertex_list_iterator end, 
@@ -1272,7 +1303,7 @@ namespace SBL
 
       //! @}
 
-    };//end struct Descendants_iterator
+    };//end class Descendants_iterator
 
     //! \internal
     //! \brief Iterator over a set containing a given vertex.
@@ -1281,7 +1312,7 @@ namespace SBL
     //! class instantiated with the input iterator tag, and the Vertex as value type.
     template<class T, class VertexDS, bool InternalVertexTag>    
     template<class Dummy>    
-    struct T_Union_find_base<T, VertexDS, InternalVertexTag>::T_Independent_set_iterator
+    class T_Union_find_base<T, VertexDS, InternalVertexTag>::T_Independent_set_iterator
       : public std::iterator<std::input_iterator_tag, 
 			     Vertex*>
     {
@@ -1325,7 +1356,7 @@ namespace SBL
       {
       }
 
-      //! Construct the iterator by initalizing the leader, the engine and the range of children of the leader.
+      //! Constructs the iterator by initalizing the leader, the engine and the range of children of the leader.
       T_Independent_set_iterator(Vertex* leader, 
 				 Vertex_list_iterator begin, 
 				 Vertex_list_iterator end,
@@ -1417,7 +1448,7 @@ namespace SBL
 
       //! @}
 
-    };//end struct Independent_set_iterator
+    };//end class Independent_set_iterator
 
     template <class T, class VertexDS, bool InternalVertexTag>
     T_Union_find_base<T, VertexDS, InternalVertexTag>::T_Union_find_base(void)
@@ -1446,7 +1477,7 @@ namespace SBL
     }
 
     template <class T, class VertexDS, bool InternalVertexTag>
-    unsigned
+    std::size_t
     T_Union_find_base<T, VertexDS, InternalVertexTag>::get_number_of_vertices(void)const 
     {
       return this->m_vertices.size();
@@ -1454,7 +1485,7 @@ namespace SBL
 
     template <class T, class VertexDS, bool InternalVertexTag>
     typename T_Union_find_base<T, VertexDS, InternalVertexTag>::Vertex*
-    T_Union_find_base<T, VertexDS, InternalVertexTag>::operator[](unsigned i)
+    T_Union_find_base<T, VertexDS, InternalVertexTag>::operator[](std::size_t i)
     {
       assert(i < this->get_number_of_vertices());
       return this->m_vertices[i];
@@ -1462,7 +1493,7 @@ namespace SBL
 
     template <class T, class VertexDS, bool InternalVertexTag>
     const typename T_Union_find_base<T, VertexDS, InternalVertexTag>::Vertex*
-    T_Union_find_base<T, VertexDS, InternalVertexTag>::operator[](unsigned i)const
+    T_Union_find_base<T, VertexDS, InternalVertexTag>::operator[](std::size_t i)const
     {
       assert(i < this->get_number_of_vertices());
       return this->m_vertices[i];
@@ -1500,7 +1531,7 @@ namespace SBL
     void
     T_Union_find_base<T, VertexDS, InternalVertexTag>::reset(void) 
     {
-      for(unsigned i = 0; i < this->get_number_of_vertices(); i++)
+      for(std::size_t i = 0; i < this->get_number_of_vertices(); i++)
 	this->reset_independent_set(this->m_vertices[i]);
 
       this->reset_leaders();
@@ -1599,7 +1630,7 @@ namespace SBL
     template <class T, class VertexDS, bool InternalVertexTag>
     typename T_Union_find_base<T, VertexDS, InternalVertexTag>::Vertex*
     T_Union_find_base<T, VertexDS, InternalVertexTag>::const_find_set(Vertex* v)const
-    {
+    {	
       if(this->is_leader(v))
 	return v;
       else
@@ -1685,19 +1716,19 @@ namespace SBL
     }  
 
     template <class T, class VertexDS, bool InternalVertexTag>
-    template <typename UnionComparator> 
+    template <class UnionComparator> 
     void
     T_Union_find_base<T, VertexDS, InternalVertexTag>::quadratic_union(const UnionComparator& comp)
     {
       this->reset();
-      for(unsigned i = 0; i < this->get_number_of_vertices(); i++)
-	for(unsigned j = i+1; j < this->get_number_of_vertices(); j++)
+      for(std::size_t i = 0; i < this->get_number_of_vertices(); i++)
+	for(std::size_t j = i+1; j < this->get_number_of_vertices(); j++)
 	  if(comp(this->m_vertices[i], this->m_vertices[j]))
 	    this->union_sets(this->m_vertices[i], this->m_vertices[j]);
     }
       
     template <class T, class VertexDS, bool InternalVertexTag>
-    template <typename InputIterator>
+    template <class InputIterator>
     void
     T_Union_find_base<T, VertexDS, InternalVertexTag>::union_from_edges(InputIterator begin,
 									InputIterator end)
@@ -1708,14 +1739,14 @@ namespace SBL
     }    
 
     template <class T, class VertexDS, bool InternalVertexTag>
-    unsigned
+    std::size_t
     T_Union_find_base<T, VertexDS, InternalVertexTag>::get_number_of_independent_sets(void)const 
     {
       return this->m_leaders.size();
     }
 
     template <class T, class VertexDS, bool InternalVertexTag>
-    unsigned
+    std::size_t
     T_Union_find_base<T, VertexDS, InternalVertexTag>::
     get_size_of_independent_set(const Vertex* v)const 
     {
@@ -1789,7 +1820,7 @@ namespace SBL
 
       this->m_leaders.clear();
       this->m_leader_iterators.clear();
-      for(unsigned i = 0; i < this->get_number_of_vertices(); i++)
+      for(std::size_t i = 0; i < this->get_number_of_vertices(); i++)
 	{
 	  this->m_leaders.push_front(this->m_vertices[i]);
 	  this->m_leader_iterators.push_back(this->m_leaders.begin());
@@ -1852,7 +1883,7 @@ namespace SBL
 	return;
 
 #ifndef NDEBUG
-      unsigned n = this->m_children[father->get_union_find_index()]->size();
+      std::size_t n = this->m_children[father->get_union_find_index()]->size();
 #endif
 
       this->m_children[father->get_union_find_index()]->push_front(child);
@@ -1878,7 +1909,7 @@ namespace SBL
       assert(*child == **this->m_children_of[child->get_union_find_index()]);
 
 #ifndef NDEBUG
-      unsigned n = this->m_children[father->get_union_find_index()]->size();
+      std::size_t n = this->m_children[father->get_union_find_index()]->size();
 #endif
 
       this->m_children[father->get_union_find_index()]->
@@ -1953,7 +1984,7 @@ namespace SBL
       while(!this->m_operation_stack.empty())
 	this->pop_back_rewind();
 
-      for(unsigned i = 0; i < this->get_number_of_vertices(); i++)
+      for(std::size_t i = 0; i < this->get_number_of_vertices(); i++)
 	this->m_operation_stack.push(std::make_pair(std::make_pair(MAKE_SET_OPERATION, true),
 						    std::make_pair(Self::operator[](i),
 								   Self::operator[](i))));
@@ -2032,7 +2063,7 @@ namespace SBL
     T_Union_find_base<T, VertexDS, InternalVertexTag>::
     rewind_before_make_set(Vertex* v)
     {
-      unsigned i = v->get_union_find_index();
+      std::size_t i = v->get_union_find_index();
       while(!this->m_operation_stack.empty() && i < this->get_number_of_vertices())
 	this->rewind_to_last_make_set();
     }
@@ -2124,7 +2155,7 @@ namespace SBL
     }
 
     template <class T>
-    unsigned
+    std::size_t
     T_Union_find_contains_with_map<T>::
     get_number_of_vertices(void)const
     {
@@ -2134,7 +2165,7 @@ namespace SBL
     template <class T>
     typename T_Union_find_contains_with_map<T>::Vertex*
     T_Union_find_contains_with_map<T>::
-    operator[](unsigned i)
+    operator[](std::size_t i)
     {
       return Base::operator[](i);
     }
@@ -2142,7 +2173,7 @@ namespace SBL
     template <class T>
     const typename T_Union_find_contains_with_map<T>::Vertex*
     T_Union_find_contains_with_map<T>::
-    operator[](unsigned i)const
+    operator[](std::size_t i)const
     {
       return Base::operator[](i);
     }
@@ -2280,7 +2311,7 @@ namespace SBL
     }
 
     template <class T>
-    unsigned
+    std::size_t
     T_Union_find_contains_with_map<T>::
     get_number_of_independent_sets(void)const
     {
@@ -2288,7 +2319,7 @@ namespace SBL
     }
 
     template <class T>
-    unsigned
+    std::size_t
     T_Union_find_contains_with_map<T>::
     get_size_of_independent_set(const Vertex* v)const
     {
@@ -2296,7 +2327,7 @@ namespace SBL
     }
 
     template <class T>
-    unsigned
+    std::size_t
     T_Union_find_contains_with_map<T>::
     get_size_of_independent_set(T data)const
     {
@@ -2381,7 +2412,7 @@ namespace SBL
     T_Union_find_contains_with_map<T>::
     rewind_before_make_set(Vertex* v)
     {      
-      for(unsigned i = v->get_union_find_index(); i < Base::get_number_of_vertices(); i++)
+      for(std::size_t i = v->get_union_find_index(); i < Base::get_number_of_vertices(); i++)
 	{
 	  Vertex* u = Base::operator[](i);
 	  this->m_data_to_vertices.erase(u->data());

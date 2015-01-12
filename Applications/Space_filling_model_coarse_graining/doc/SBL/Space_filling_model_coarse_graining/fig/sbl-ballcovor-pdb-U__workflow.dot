@@ -1,0 +1,27 @@
+digraph G {
+rankdir=LR;
+graph [label=< <font color="black"><b>sbl-ballcovor-pdb-U: Workflow</b></font> >];
+graph [overlap=false];
+graph [ratio=0.5];
+0[fontsize=10, label=< <font color="black"><b>Start</b></font><br/><font color="black">--outer<br align="left"/>--interpolated<br align="left"/></font> >, shape=diamond, fillcolor=gray, style=filled];
+1[fontsize=10, label=< <font color="black"><b>End</b></font>>, shape=diamond, fillcolor=gray, style=filled];
+2[fontsize=10, label=< <font color="black"><b>Molecule File Loader</b></font><br/><font color="black">--filename<br align="left"/>--filename-list<br align="left"/>--water<br align="left"/>--hetatoms<br align="left"/>--hydrogens<br align="left"/>--alternate<br align="left"/>--occupancy-policy<br align="left"/>--B-factor-limit<br align="left"/>--radius-water<br align="left"/>--model-number<br align="left"/>--atomic-group-radii<br align="left"/>--load-chains<br align="left"/></font> >, shape=rectangle, URL="\ref SBL::Models::T_PDB_file_loader"];
+3[fontsize=10, label=< <font color="black"><b>Alpha Complex</b></font><br/><font color="black">--alpha<br align="left"/></font> >, URL="\ref SBL::Modules::T_Alpha_complex_of_molecular_model_module"];
+4[fontsize=10, label=< <font color="black"><b>Boundary</b></font>>, URL="\ref SBL::Modules::T_Union_of_balls_boundary_3_module"];
+5[fontsize=10, label=< <font color="black"><b>Surface / Volume</b></font><br/><font color="black">--exact<br align="left"/>--interval<br align="left"/>--precision<br align="left"/></font> >, URL="\ref SBL::Modules::T_Union_of_balls_surface_volume_3_module"];
+6[fontsize=10, label=< <font color="black"><b>Inner Approximation</b></font><br/><font color="black">--n-inner-balls<br align="left"/>--r-inner-balls<br align="left"/>--v-inner-balls<br align="left"/>--cc-inner-balls<br align="left"/>--constraint-n-inner-balls<br align="left"/></font> >, URL="\ref SBL::Modules::T_Space_filling_model_inner_approximation_module"];
+7[fontsize=10, label=< <font color="black"><b>Outer Approximation</b></font><br/><font color="black">--epsilon-sampling<br align="left"/></font> >, style="dashed", URL="\ref SBL::Modules::T_Space_filling_model_outer_approximation_module"];
+8[fontsize=10, label=< <font color="black"><b>Interpolated Approximation</b></font><br/><font color="black">--epsilon-interpolation<br align="left"/></font> >, style="dashed", URL="\ref SBL::Modules::T_Space_filling_model_interpolated_approximation_module"];
+0->2 ;
+2->3 [fontsize=10, label="set particles", color="#000000:#333333:#666666:#999999"];
+3->4 [fontsize=10, label="alpha-complex"];
+4->6 [fontsize=10, label="boundary"];
+5->6 [fontsize=10, label="volume"];
+6->1 ;
+4->5 [fontsize=10, label="boundary"];
+6->7 [fontsize=10, label="boundary and inner approximation"];
+7->1 ;
+7->8 [fontsize=10, label="inner and outer approximations"];
+5->8 [fontsize=10, label="volume"];
+8->1 ;
+}

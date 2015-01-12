@@ -18,6 +18,9 @@ int main (int argc, char **argv)
   std::cout << "# Identity: " <<  float(match) / total<< std::endl;
   std::cout << std::endl << "# Atom matches" << std::endl;
   std::vector<std::pair<unsigned, unsigned> > atom_matches = alignment.get_atom_matches();
+
+  // std::vector<char> chains_ids = alignment.get_chain_ids();
+  // std::cout << "# " << chains_ids[0] << " " << chains_ids[1]  << std::endl;
   for (unsigned i = 0; i < atom_matches.size(); i++)
     {
       std::pair<unsigned, unsigned> p = atom_matches[i];

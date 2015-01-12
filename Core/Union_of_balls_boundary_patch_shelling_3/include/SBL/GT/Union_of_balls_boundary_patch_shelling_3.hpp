@@ -1,3 +1,27 @@
+// Copyright (c) 2008-2014 Inria Sophia Antipolis - Méditerranée (France).
+// All rights reserved.
+//
+// This file is part of the STRUCTURAL BIOINFORMATICS LIBRARY (SBL, see http://sbl.inria.fr).
+// Inria freely grants, for the duration of the copyright, the worldwide non-exclusive right
+// to use this file for non-commercial research purposes only.
+// This file remains at your institution and is not published, distributed, 
+// or otherwise transferred or made available to other than institution employees
+// and students involved in research under your supervision.
+//
+// NO COMMERCIAL USE, EXPLOITATION NOR DISTRIBUTION IS AUTHORIZED BY THIS LICENSE. 
+// PLEASE CONTACT Inria IF SUCH USE IS DESIRED (sbl-contact@inria.fr).
+//
+// This file is provided "as is" and user undertakes to use the file on its own and entire liability. 
+// Any express or implied warranties, including, but not limited to, the implied warranties of merchantability 
+// and fitness for a particular purpose are disclaimed.
+//
+// You should have received a copy of the license along with SBL (see LICENSE.txt). 
+// If not, see <http://sbl.inria.fr/license>
+//
+// Author(s)     : Frédéric Cazals
+//                 Tom Dreyfus
+// Contact       : sbl-contact@inria.fr
+//                
 #ifndef _UNION_OF_BALLS_BOUNDARY_PATCH_SHELLING_3_HPP_
 #define _UNION_OF_BALLS_BOUNDARY_PATCH_SHELLING_3_HPP_
 
@@ -35,10 +59,12 @@ namespace SBL
        \addPackageComponent{Union_of_balls_boundary_patch_shelling_3, T_Union_of_balls_boundary_patch_shelling_3,
        Shelling diagram of a patch on the boundary of the union of 3D balls,
 
-       \tparam UnionOfBallsBoundary3 Representation of the boundary of a union of 3D balls
+       \details  Shelling diagram of a patch on the boundary of the union of 3D balls.
+
+       \tparam UnionOfBallsBoundary3 Representation of the boundary of a union of 3D balls.
 
        \tparam IsInPatch Simple predicate checking that a face or a halfedge of the boundary is in a patch.
-     
+     }
     */
     template <class UnionOfBallsBoundary3, class IsInPatch> 
     class T_Union_of_balls_boundary_patch_shelling_3
@@ -53,14 +79,13 @@ namespace SBL
 
       typedef typename UnionOfBallsBoundary3::Face_handle                Face_handle;
 
-      struct Face_complex_traits;
+      class Face_complex_traits;
 
       //! Shelling forest of the faces (i.e. spherical caps) of the spheres involved in a patch (see \refPackage{Cell_complex_shelling_diagram}).
       typedef SBL::CADS::T_Cell_complex_shelling_diagram
       <typename Face_complex_traits::Cell_handle>                        Face_shelling_forest;
 
       typedef typename GT::template T_Triangulation_extension_3<typename UnionOfBallsBoundary3::Weighted_alpha_complex_3>::Vertex_handle_with_order Ball_representation;
-      //      struct Ball_representation;
 
       //! Shelling forest of the vertices of the alpha-complex involved in a patch (see \refPackage{Cell_complex_shelling_diagram}).
       typedef SBL::CADS::T_Cell_complex_shelling_diagram
@@ -74,7 +99,7 @@ namespace SBL
 
       typedef SBL::CADS::T_Union_find_contains_with_map<Halfedge_handle> Union_find_halfedges;
 
-      struct Is_less_vertex;
+      class Is_less_vertex;
 
       typedef std::map<typename Union_find_faces::Vertex*, 
 		       typename Union_find_halfedges::Vertex*, 
@@ -131,7 +156,7 @@ namespace SBL
     //Implementation
 
     template <class UnionOfBallsBoundary3, class IsInPatch>
-    struct T_Union_of_balls_boundary_patch_shelling_3<UnionOfBallsBoundary3, IsInPatch>::
+    class T_Union_of_balls_boundary_patch_shelling_3<UnionOfBallsBoundary3, IsInPatch>::
       Face_complex_traits
     {
  
@@ -143,7 +168,7 @@ namespace SBL
       typedef UnionOfBallsBoundary3                                Cell_complex;
 
       //! Wrapper for the faces of the boundary in the cell complex shelling diagram.
-      struct Cell_handle
+      class Cell_handle
       {
 
       private:
@@ -172,20 +197,21 @@ namespace SBL
 	  return c1.m_face < c2.m_face;
 	}
 
-	friend class boost::serialization::access;
+	friend class access;
+
 	template <class Archive>
-	inline void serialize(Archive& ar, const unsigned BOOST_PFTO int version)
+	inline void serialize(Archive& ar, const BOOST_PFTO unsigned int version)
 	{
 	  ar & boost::serialization::make_nvp("face_representation", *this->m_face->get_dual_simplex());
 	}
 
-      };//end struct Cell_handle
+      };//end class Cell_handle
 
       //! Boundary of a cell, that is a pair of adjacent faces.
       typedef typename std::pair<Cell_handle, Cell_handle>         Cell_boundary;
 
       //! Predicate checking that a cell or the boundary of a cell is at an interface, i.e in a binding patch.
-      struct Is_in_cell_complex
+      class Is_in_cell_complex
       {
 
       private:
@@ -209,18 +235,24 @@ namespace SBL
 	{
 	  return (*this->m_is_in_patch)(*cell.first) && (*this->m_is_in_patch)(*cell.second);
 	} 
-      };//end struct Is_in_cell_complex
+      };//end class Is_in_cell_complex
 
       //! Functor casting a face of the boundary to a cell of the cell complex.
-      struct Get_cell_from_face
+      class Get_cell_from_face
       {
+
+      public:
+
 	typedef Cell_handle result_type;
 	inline result_type operator()(typename Cell_complex::Face& f)const {return Cell_complex::face_handle(&f);} 
       };
 
       //! Functor casting a halfedge of the boundary to a cell's boundary of the cell complex.
-      struct Get_cell_boundary_from_halfedge
+      class Get_cell_boundary_from_halfedge
       {
+
+      public:
+
 	typedef Cell_boundary result_type;
 	inline result_type operator()(typename Cell_complex::Halfedge& h)const {return std::make_pair(h.face(), h.opposite()->face());} 
       };
@@ -348,62 +380,22 @@ namespace SBL
 
       //! @}
 
-    };//end struct Face_complex_traits
-
-    // //! Wrapper for the vertices of the alpha-complex in the cell complex shelling diagram.
-    // template <class UnionOfBallsBoundary3, class IsInPatch>
-    // struct 
-    // T_Union_of_balls_boundary_patch_shelling_3<UnionOfBallsBoundary3, IsInPatch>::
-    // Ball_representation
-    // {
-
-    // private:
-    //   typedef typename GT::T_Triangulation_extension_3<UnionOfBallsBoundary3::Weighted_alpha_complex_3>::Vertex_handle_with_order Vertex_handle_with_order;
-
-    //   Vertex_handle_with_order m_vertex;
-
-    // public:
-
-    //   inline Ball_representation(typename UnionOfBallsBoundary3::Weighted_alpha_complex_3::Vertex_handle vertex)
-    // 	: m_vertex(vertex)
-    //   {
-    //   }
-
-    //   inline Vertex_handle_with_order operator*(void)
-    //   {
-    // 	return this->m_vertex;
-    //   }
-
-    //   inline const Vertex_handle_with_order operator*(void)const
-    //   {
-    // 	return this->m_vertex;
-    //   }
-
-    //   friend inline bool operator<(const Ball_representation& B1, const Ball_representation& B2)
-    //   {
-    // 	return B1.m_vertex < B2.m_vertex;
-    //   }
-
-    //   friend class boost::serialization::access;
-    //   template <class Archive>
-    //   inline void serialize(Archive& ar, const unsigned BOOST_PFTO int version)
-    //   {
-    // 	ar & boost::serialization::make_nvp("ball_representation", *this->m_vertex);
-    //   }
-
-    // };//end struct Ball_representation
+    };//end class Face_complex_traits
 
     template <class UnionOfBallsBoundary3, class IsInPatch>
-    struct 
+    class
     T_Union_of_balls_boundary_patch_shelling_3<UnionOfBallsBoundary3, IsInPatch>::
     Is_less_vertex
     {
+    
+    public:
+    
       template <class Vertex>
       inline bool operator()(Vertex u, Vertex v)const
       {
 	return *u < *v;
       }
-    };//end struct Is_less_vertex
+    };//end class Is_less_vertex
 
 
     template <class UnionOfBallsBoundary3, class IsInPatch>
@@ -487,7 +479,7 @@ namespace SBL
 		remaining_shells.push(*jt);
 	    }
 	}
-
+      
       //compute the set of mandatory shells, i.e the shells having at
       //least one particle that cannot be found in any other shell
       std::set<typename Ball_shelling_forest::Shell> mandatory_shells;
@@ -649,11 +641,18 @@ namespace SBL
 	if(is_in_patch(it))
 	  uf_faces.make_set(it);
 
-      //connect them
+      //connect them by halfedges
       for(typename UnionOfBallsBoundary3::Halfedge_iterator it = boundary.halfedges_begin();
 	  it != boundary.halfedges_end(); it++)
 	if(is_in_patch(it->face()) && is_in_patch(it->opposite()->face()))
 	  uf_faces.union_sets(it->face(), it->opposite()->face());
+
+      //connect them by balls (two faces of the same ball will be in the same CC ??)
+      for(typename UnionOfBallsBoundary3::Face_iterator it = boundary.faces_begin(); it != boundary.faces_end(); it++)
+	for(typename UnionOfBallsBoundary3::Face_iterator jt = it; jt != boundary.faces_end(); jt++)
+	  if(it != jt && *it->get_dual_simplex() == *jt->get_dual_simplex())
+	    uf_faces.union_sets(it, jt);
+
     }
     template <class UnionOfBallsBoundary3, class IsInPatch>
     template <class OutputIterator>

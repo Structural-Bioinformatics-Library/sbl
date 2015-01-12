@@ -8,6 +8,11 @@ import subprocess
 Runs various SBL programs to data to be analysed in the context of affinity prediction
 """
 
+# DONOTRUN: check everything beforehands :)
+
+#i################################################################################
+# Command-line, checks and globals
+
 # get an unbuffered stdout to cope with the unbuffered output of the
 # c++ code
 unbuffered_std_out = os.fdopen(sys.stdout.fileno(), 'w', 0)
@@ -27,22 +32,45 @@ else:
 home = os.environ["HOME"] + "/"
 
 
-
 # PDB_stucture_MAP_reordered_modif.out
-if len(sys.argv) < 2:
-    sys.exit("Usage: %s id_chains.tsv" % sys.argv[0])
+if len(sys.argv) < 5:
+    sys.exit("Usage: %s id_chains.tsv solvation_parameters_file_path1.txt solvation_parameters_file_path2.txt solvation_parameters_file_path3.txt" % sys.argv[0])
 
-pdb_dir = home + "projects/proj-research/simon-papers/trunk/scripts/IMGT/affinity_flexibility/affinity/structures/"
-sbl_execs = ("sbl-vorpack-ABW.exe",
-         "sbl-vorlume-pdb-whole-output.exe")#,
-         #"sbl-intervor-ABW-atomic.exe")
+if len(sys.argv) > 5:
+    pdb_dir = sys.argv[5] + "/"
+else:
+    pdb_dir = home + "projects/proj-research/simon-papers/trunk/scripts/IMGT/affinity_flexibility/affinity/structures/"
+
+sbl_execs = ["sbl-vorpack-ABW.exe",
+             "sbl-vorlume-pdb-whole-output.exe",
+             "sbl-vorlume-pdb-whole-output.exe",
+             "sbl-vorlume-pdb-whole-output.exe"
+         ]
+
 align_exec = "align_PDB_sequences.exe"
 needle_path = sbl_dir + "Applications/Immuno/src/protein_sequence_alignment/EMBOSS-6.6.0/emboss/needle"
 id_matrix_path = sbl_dir + "Applications/Immuno/src/protein_sequence_alignment/id_matrix.txt"
-options = ("-P _PARTS1_ -P _PARTS2_ --hetatoms --no-boundary-shell -v -w -l", 
-           "--load-chains _PARTS1__PARTS2_ --hetatoms -v -w -l")#,
-           #"-P _PARTS1_ -P _PARTS2_ --extra-interfaces --hetatoms -v -w -l")
+#
+solv_fname1 = os.path.splitext(os.path.basename(sys.argv[2]))[0]
+solv_fname2 = os.path.splitext(os.path.basename(sys.argv[3]))[0]
+solv_fname3 = os.path.splitext(os.path.basename(sys.argv[4]))[0]
+options = [ "-P _PARTS1_ -P _PARTS2_ --hetatoms --no-boundary-shell -v -l", 
+            "--load-chains _PARTS1__PARTS2_ --hetatoms -v -l --no-water --solvation-parameters %s -o %s%s" % (sys.argv[2], "sbl-vorlume_", solv_fname1),
+            "--load-chains _PARTS1__PARTS2_ --hetatoms -v -l --no-water --solvation-parameters %s -o %s%s" % (sys.argv[3], "sbl-vorlume_", solv_fname2),
+            "--load-chains _PARTS1__PARTS2_ --hetatoms -v -l --no-water --solvation-parameters %s -o %s%s" % (sys.argv[4], "sbl-vorlume_", solv_fname3)
+           ]
 
+for exe in sbl_execs:
+    exe_path = exec_dir + exe
+    if not os.path.isfile(exe_path):
+        exit("Could not find executable %s" % exe_path)
+
+exe_path =  exec_dir + align_exec
+if not os.path.isfile(exe_path):
+    exit("Could not find alignment executable %s" % exe_path)
+
+#i################################################################################
+# functions
 def run_align(pdb_id1, pdb_id2, chain1, chain2, outdir, fname):
     pdb_path_b = pdb_dir + pdb_id1 + ".pdb"
     pdb_path_u = pdb_dir + pdb_id2 + ".pdb"
@@ -93,6 +121,7 @@ def run_combinations_align(pdb_id1, pdb_id2, chains1, chains2, outdir, fname):
                 # DEBUG
                 # print(used_complex_chains)
                 break
+        # DEBUG
         print(identities_sorted)
         print("MATCHED CHAINS: %s " % max_fpath)
         
@@ -108,32 +137,30 @@ def run_combinations_align(pdb_id1, pdb_id2, chains1, chains2, outdir, fname):
             if "_tmp_" in fn:
                 os.remove(outdir + "/" + fn)
 
+#i################################################################################
+# main
 
 with open(sys.argv[1], "r") as fh:
     for line in fh:
         if line.strip() == "" or  line[0] == "#":
             continue
 
-        # DEBUG
-        #if not "1ezu" in line:
-        #    continue
-
         elts = line.split("\t")
         complex_pdb_id = elts[0].upper()
+
         bound_partner_r_chains = elts[1]
         bound_partner_l_chains = elts[3]
         # (receptor, ligand)
         unbound_partners_pdb_ids = (elts[6], elts[9])
         unbound_partners_chains = (elts[7], elts[10])
 
-        # process complex
+        ### process complex
         complex_pdb_path = pdb_dir + complex_pdb_id + ".pdb"        
         out_dir = "%s_%s_%s" % (complex_pdb_id, bound_partner_r_chains, bound_partner_l_chains)
         if os.path.exists(out_dir):
             print("Directory %s already_exists. Skipped." % out_dir)
             continue
         else:
-            #pass
             os.makedirs(out_dir)
 
         print("#i################################################################################")
@@ -144,22 +171,24 @@ with open(sys.argv[1], "r") as fh:
         for (ex, opts) in zip(sbl_execs, options):
             options_instance = opts.replace("_PARTS1_", bound_partner_r_chains).replace("_PARTS2_", bound_partner_l_chains)
             command = " ".join([exec_dir + ex, "-f", complex_pdb_path, options_instance, "-d", out_dir])
-            # print(command)
+            print(command)
             subprocess.call(command, shell=True)
 
         # process unbound forms ("receptor" + "ligand")
         for (pdb_id, chains) in zip(unbound_partners_pdb_ids, unbound_partners_chains):
             pdb_path = pdb_dir + pdb_id + ".pdb"
-            options_instance = options[1].replace("_PARTS1_", chains).replace("_PARTS2_", "")
-            sub_out_dir = "%s/%s_%s" % (out_dir, pdb_id, chains)
-            if not os.path.isdir(sub_out_dir):
-                os.makedirs(sub_out_dir)
-            command = " ".join([exec_dir + sbl_execs[1], "-f", pdb_path, options_instance, 
-                                "-d", sub_out_dir])
-            # print(command)
-            subprocess.call(command, shell=True)
+            for i in range(1,len(sbl_execs)):
+                options_instance = options[i].replace("_PARTS1_", chains).replace("_PARTS2_", "")
+                sub_out_dir = "%s/%s_%s" % (out_dir, pdb_id, chains)
+                if not os.path.isdir(sub_out_dir):
+                    os.makedirs(sub_out_dir)
+                command = " ".join([exec_dir + sbl_execs[i], "-f", pdb_path, options_instance, 
+                                    "-d", sub_out_dir])
+                print(command)
+                subprocess.call(command, shell=True)
 
-        # get the atom matchings between bound and unbound form
+        ### get the atom matchings between bound and unbound form
+
         # receptor
         # easy case: only one chain in both bound and unbound files
         if len(bound_partner_r_chains) == len(unbound_partners_chains[0]):

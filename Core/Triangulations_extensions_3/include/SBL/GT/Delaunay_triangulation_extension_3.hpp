@@ -1,9 +1,33 @@
+// Copyright (c) 2008-2014 Inria Sophia Antipolis - Méditerranée (France).
+// All rights reserved.
+//
+// This file is part of the STRUCTURAL BIOINFORMATICS LIBRARY (SBL, see http://sbl.inria.fr).
+// Inria freely grants, for the duration of the copyright, the worldwide non-exclusive right
+// to use this file for non-commercial research purposes only.
+// This file remains at your institution and is not published, distributed, 
+// or otherwise transferred or made available to other than institution employees
+// and students involved in research under your supervision.
+//
+// NO COMMERCIAL USE, EXPLOITATION NOR DISTRIBUTION IS AUTHORIZED BY THIS LICENSE. 
+// PLEASE CONTACT Inria IF SUCH USE IS DESIRED (sbl-contact@inria.fr).
+//
+// This file is provided "as is" and user undertakes to use the file on its own and entire liability. 
+// Any express or implied warranties, including, but not limited to, the implied warranties of merchantability 
+// and fitness for a particular purpose are disclaimed.
+//
+// You should have received a copy of the license along with SBL (see LICENSE.txt). 
+// If not, see <http://sbl.inria.fr/license>
+//
+// Author(s)     : Frédéric Cazals
+//                 Tom Dreyfus
+// Contact       : sbl-contact@inria.fr
+//                
 #ifndef _SBL_GT_DELAUNAY_TRIANGULATION_EXTENSION_3_HPP_
 #define _SBL_GT_DELAUNAY_TRIANGULATION_EXTENSION_3_HPP_
 
 /** \file Delaunay_triangulation_extension_3.hpp
-   \brief Simple predicates and constructions for the CGAL 3D Delaunay Triangulation.
-   \author Tom Dreyfus
+   \brief Simple predicates and constructions for the 3D Delaunay triangulation.
+   \author Frederic Cazals and Tom Dreyfus
    \details 
    <b>Namespace</b>: GT\n
 
@@ -127,17 +151,17 @@ namespace SBL
       //! Representation of a 3D segment.
       typedef typename Kernel::Segment_3                     Segment_3;
 
-      //! \copydoc T_Triangulation_extension_3::Vertex_handle
+      //! \copydoc T_Triangulation_extension_3_base::Vertex_handle
       typedef typename DelaunayTriangulation3::Vertex_handle Vertex_handle;
 
-      //! \copydoc T_Triangulation_extension_3::Cell_handle
+      //! \copydoc T_Triangulation_extension_3_base::Cell_handle
       typedef typename DelaunayTriangulation3::
       Cell_handle                                             Cell_handle;
 
-      //! \copydoc T_Triangulation_extension_3::Edge
+      //! \copydoc T_Triangulation_extension_3_base::Edge
       typedef typename DelaunayTriangulation3::Edge           Edge;
 
-      //! \copydoc T_Triangulation_extension_3::Facet
+      //! \copydoc T_Triangulation_extension_3_base::Facet
       typedef typename DelaunayTriangulation3::Facet          Facet;
 
       //! @}
@@ -146,13 +170,13 @@ namespace SBL
 
     public:
 
-      struct Get_dual_of_edge;
+      class Get_dual_of_edge;
 
-      struct Get_area_of_dual_of_edge;
+      class Get_area_of_dual_of_edge;
 
-      struct Get_dual_of_facet;
+      class Get_dual_of_facet;
 
-      struct Get_squared_length_of_dual_of_facet;
+      class Get_squared_length_of_dual_of_facet;
 
       //! @}
       //! \name Inheritence
@@ -160,20 +184,23 @@ namespace SBL
 
     public:
 
-      //! \copydoc T_Triangulation_extension_3::Canonical_edge
+      //! \copydoc T_Triangulation_extension_3_base::Canonical_edge
       typedef typename Base::Canonical_edge      Canonical_edge;
 
-      //! \copydoc T_Triangulation_extension_3::Canonical_facet
+      //! \copydoc T_Triangulation_extension_3_base::Canonical_facet
       typedef typename Base::Canonical_facet     Canonical_facet;
 
-      //! \copydoc T_Triangulation_extension_3::Get_other_two_edges
+      //! \copydoc T_Triangulation_extension_3_base::Get_other_two_edges
       typedef typename Base::Get_other_two_edges Get_other_two_edges;
 
-      //! \copydoc T_Triangulation_extension_3::Get_common_facet 
+      //! \copydoc T_Triangulation_extension_3_base::Get_common_facet 
       typedef typename Base::Get_common_facet    Get_common_facet;
 
-      //! \copydoc T_Triangulation_extension_3::Is_coface
+      //! \copydoc T_Triangulation_extension_3_base::Is_coface
       typedef typename Base::Is_coface           Is_coface;
+
+      //! \copydoc T_Triangulation_extension_3_base::Is_counter_clockwise_oriented
+      typedef typename Base::Is_counter_clockwise_oriented           Is_counter_clockwise_oriented;
 
       //! @}
 
@@ -187,7 +214,7 @@ namespace SBL
     //! cell, its dual is not recorded and the is_infinite input parameter
     //! is set to true.
     template<class DelaunayTriangulation3>
-    struct 
+    class 
     T_Delaunay_triangulation_extension_3<DelaunayTriangulation3>::
     Get_dual_of_edge
     {
@@ -268,7 +295,7 @@ namespace SBL
     
       //! @}
     
-    };//end struct Get_dual_of_edge
+    };//end class Get_dual_of_edge
 
     //! \brief Given the dual of an edge, compute its area.
     //! \details It uses the Get_dual_of_edge fucntor for storing the
@@ -276,7 +303,7 @@ namespace SBL
     //! of the polygon. If the polygon is infinite, the infinite value
     //! (or a maximal value if no infinite value exists) is returned.
     template<class DelaunayTriangulation3>
-    struct 
+    class 
     T_Delaunay_triangulation_extension_3<DelaunayTriangulation3>::
     Get_area_of_dual_of_edge
     {
@@ -360,14 +387,14 @@ namespace SBL
 
       //! @}
 
-    };//end struct Get_area_of_dual_of_edge
+    };//end class Get_area_of_dual_of_edge
 
 
 
     //! \brief Given a facet, return its dual as a segment.
     //! \details It requires that the dual segment is finite.
     template<class DelaunayTriangulation3>
-    struct 
+    class 
     T_Delaunay_triangulation_extension_3<DelaunayTriangulation3>::
     Get_dual_of_facet
     {
@@ -435,13 +462,13 @@ namespace SBL
 
       //! @}
 
-    };//end struct Get_dual_of_facet
+    };//end class Get_dual_of_facet
 
     //! \brief Given a facet, return the squared length of its dual segment.
     //! \details It uses the Get_dual_of_facet functor for storing the
     //! dual as a segment, and then computes its length.
     template<class DelaunayTriangulation3>
-    struct 
+    class 
     T_Delaunay_triangulation_extension_3<DelaunayTriangulation3>::
     Get_squared_length_of_dual_of_facet
     {
@@ -526,7 +553,7 @@ namespace SBL
 
       //! @}
 
-    };//end struct Get_squared_length_of_dual_of_facet
+    };//end class Get_squared_length_of_dual_of_facet
 
   }//end namespace GT
 

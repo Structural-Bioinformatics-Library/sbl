@@ -19,14 +19,14 @@
 
 #include <algorithm>    // std::lexicographical_compare
 
-#include "gsl/gsl_sf_gamma.h"
-
 #include <boost/progress.hpp>
 #include <boost/format.hpp>
 #include <boost/unordered_map.hpp>
 #include <boost/archive/xml_oarchive.hpp>
 #include <boost/archive/xml_iarchive.hpp>
 #include <boost/serialization/set.hpp>
+
+#include "gsl/gsl_sf_gamma.h"
 
 /* 
  * Note: We use  boost::unordered_map (aka hash table) for the context counters
@@ -64,6 +64,9 @@ class T_Sequence_on_alphabet;
 template<class SequenceOne, class SequenceTwo, class MapSymbolOneToSymbolTwo>
 class T_Sequence_converter;
 
+template<class Alphabet>
+class KT_estimator;
+
 template<class Alphabet, class CompletionFunctor>
 class T_Sequence_context_based_analyzer;
 
@@ -99,7 +102,7 @@ public:
     return this->m_special_symbol;
   }
 
-  unsigned get_card(void) const 
+  unsigned get_size(void) const 
   {
     return this->m_symbols.size();
   }
@@ -132,9 +135,9 @@ T_Alphabet_as_set<SymbolType>::
 T_Alphabet_as_set(std::string& fname)
 {
   std::ifstream ifs(fname.c_str());
+  assert(ifs.good());
   // scope to close the archive before the file handle
   {
-    assert(ifs.good());
     boost::archive::xml_iarchive ia(ifs);
     ia >> boost::serialization::make_nvp("m_symbols", this->m_symbols);
     ia >> boost::serialization::make_nvp("m_special_symbol", this->m_special_symbol);
@@ -153,9 +156,13 @@ save_to_xml(std::string& fname) const
 {
   std::ofstream ofs(fname.c_str());
   assert(ofs.good());
-  boost::archive::xml_oarchive oa(ofs);
-  oa << boost::serialization::make_nvp("m_symbols", this->m_symbols);
-  oa << boost::serialization::make_nvp("m_special_symbol", this->m_special_symbol);
+  // scope to close the archive before the file handle
+  {
+    boost::archive::xml_oarchive oa(ofs);
+    oa << boost::serialization::make_nvp("m_symbols", this->m_symbols);
+    oa << boost::serialization::make_nvp("m_special_symbol", this->m_special_symbol);
+  }
+  ofs.close();
 }
 
 template <class SymbolType>
@@ -191,12 +198,12 @@ public:
  * For instance, (1,0,0,1,0,1) applied to DGTRCK results in DRK.
  */
 class Mask{
-
+  
   friend class Masks_generator;
-
+  
 private:
   std::vector<unsigned char> m_mask;
-
+  
   unsigned char& operator[] (unsigned pos)
   {
     assert(pos < this->m_mask.size());
@@ -208,7 +215,7 @@ public:
   Mask(std::vector<unsigned char>& m);
   unsigned int order(void) const;
   unsigned int width(void) const;
-
+  
   unsigned int size(void) const
   {
     return this->m_mask.size();
@@ -235,6 +242,7 @@ public:
 
 // implementation
 
+inline 
 Mask::
 Mask(std::vector<unsigned char>& m):
   m_mask(m.size())
@@ -249,8 +257,10 @@ Mask(std::vector<unsigned char>& m):
 }
   
 // number of positions set to 1
+inline 
 unsigned int 
-Mask::order(void) const
+Mask::
+order(void) const
 {
   unsigned int count = 0;
   for (unsigned int i = 0; i < this->m_mask.size(); i++)
@@ -260,8 +270,10 @@ Mask::order(void) const
 
 // distance from first to last 1
 // by definition, 0 for the empty mask ( = 00...0)
+inline 
 unsigned int 
-Mask::width(void) const
+Mask::
+width(void) const
 {
   int first = -1, last = -1;;
   for (unsigned int i = 0; i < this->m_mask.size(); i++)
@@ -289,7 +301,7 @@ class Masks_generator
    * (number of bits equal to 1). 
    *
    * Note: for speed issues, is_done() does not compare the current mask
-   * with the last mask generated mask (11...1) but instead keeps
+   * with the last possible  mask (11...1) but instead keeps
    * track of current mask index and compares it to the maximum index
    * which is 2^s - 1. This avoid O(s) comparisons at for each mask
    * but makes the generation of masks of length >= 64 impossible
@@ -321,13 +333,14 @@ public:
 
 // implementation
 
+inline 
 Masks_generator::
 Masks_generator(unsigned int s, int ord):
   m_size(s), 
   m_order(ord), 
   m_mask_index(0),
   m_max_index((1UL << s) - 1),
-  m_show_progress(m_max_index)
+  m_show_progress(m_max_index + 1)
 {
   if (this->m_order != -1){
     std::cerr << "Masks_generator::next(): "
@@ -345,18 +358,22 @@ Masks_generator(unsigned int s, int ord):
 }
 
 // Next mask following the lexicographic order
+inline 
 void 
-Masks_generator::next(void)
-{    
-  for (unsigned int i = this->m_curr_mask.size(); i > 0; i--){
-    unsigned int indx = i - 1;
-    if (this->m_curr_mask[indx] == 0){
-      this->m_curr_mask[indx] = 1;
-      break;
-    }      
-    else
-      this->m_curr_mask[indx] = 0;
-  }
+Masks_generator::
+next(void)
+{
+  assert(this->m_mask_index <= this->m_max_index);
+  for (unsigned int i = this->m_curr_mask.size(); i > 0; i--)
+    {
+      unsigned int indx = i - 1;
+      if (this->m_curr_mask[indx] == 0){
+	this->m_curr_mask[indx] = 1;
+	break;
+      }      
+      else
+	this->m_curr_mask[indx] = 0;
+    }
   this->m_mask_index++;
   ++this->m_show_progress;
 }
@@ -434,7 +451,7 @@ T_Context_on_alphabet<Alphabet>::
 T_Context_on_alphabet(unsigned size):m_context(size){}
 
 // upon applying a mask
-// note: positions set to 0 in the mask are removed
+// note: positions set to 0 in the mask are removed in the new context
 template<class Alphabet>
 typename T_Context_on_alphabet<Alphabet>::Context 
 T_Context_on_alphabet<Alphabet>::apply_mask(const Mask& mask) const
@@ -453,7 +470,7 @@ T_Context_on_alphabet<Alphabet>::apply_mask(const Mask& mask) const
   return cont;
 }
   
-// comparison operator for boost:hash
+// comparison operator for boost::hash
 template<class Alphabet>
 bool
 T_Context_on_alphabet<Alphabet>::operator==(T_Context_on_alphabet<Alphabet>::Context other_context) const
@@ -474,7 +491,7 @@ T_Context_on_alphabet<Alphabet>::operator==(T_Context_on_alphabet<Alphabet>::Con
 }
 
 
-// xsm: currently unused becasue std::map has been replaced by boost::unordered_map
+// xsm: currently unused because std::map has been replaced by boost::unordered_map
 //i===============================================================================
 // Lexicographical comparison of context for std::map
 //i===============================================================================
@@ -542,8 +559,8 @@ public:
 // implementation
 
 // Add all the counts from another counter. Used when combining the
-// counters from two context that yield the same result when a mask
-// is applied to them,  e.g. SKLGRF and SKIHRH with mask 110010.
+// counters from two context that yield the same result when a mask is
+// applied to them, e.g. SKLGRF and SKIHRH with mask 110010 (=> SKR).
 template<class Alphabet>
 void
 T_Symbol_counter<Alphabet>::add(const Symbol_counter* const c)
@@ -591,8 +608,7 @@ public:
   }
 
    Symbol& operator[](unsigned pos) 
-  {
-    assert(pos < this->m_sequence.size());
+  {    assert(pos < this->m_sequence.size());
     return this->m_sequence[pos];
   }
   
@@ -645,26 +661,33 @@ get_width_k_context(unsigned size, unsigned pos) const
   return cont;
 }
 
-/*
+
+// xsm: unused so far
 //i===============================================================================
 // A functor to convert a seq on one alphabet into a seq with a second alphabet
 //i===============================================================================
- template<class SequenceOne, class SequenceTwo, class MapSymbolOneToSymbolTwo>
+template<class SequenceOne, class SequenceTwo, class MapSymbolOneToSymbolTwo>
 class T_Sequence_converter
 {
 public:
-  void operator()(const SequenceOne& one, SequenceTwo& two, const MapSymbolOneToSymbolTwo& map){
-    two.resize( one.size() );
-    for(int i = 0; i<one.size(); i++)  {
-      assert(map.find(one[i]) != map.end());
-      two[i] = map( one[i] );
-    }
+  bool operator()(const SequenceOne& one, SequenceTwo& two, const MapSymbolOneToSymbolTwo& map)
+  {
+    two.resize(one.size());
+    for(int i = 0; i < one.size(); i++)  
+      {
+	if (map.find(one[i]) == map.end()){
+	  return false;
+	}
+	// two[i] = map[one[i]];
+	two[i] = map.find(one[i])->second;
+      }
+    return true;
   }
 };
-*/
+
 
 //i===============================================================================
-// Krichevsky–Trofimov code length estimation
+// Krichevsky - Trofimov code length estimation
 //i===============================================================================
 template<class Alphabet>
 class KT_estimator
@@ -713,16 +736,35 @@ KT_estimator<Alphabet>::code_length_estimate(Context_to_counter& masked_context_
       for (typename Symbol_counter::Symbol_counter_map::const_iterator jt = sc->iter_begin(); 
 	   jt != sc->iter_end(); ++jt)
 	{
-	  total_counts += jt->second;
-	  nb_occurring_symbols++;;
-	  acc -= lgamma(jt->second + 0.5);
+	  unsigned current_counts = jt->second;
+	  total_counts += current_counts;
+	  nb_occurring_symbols++;
+	  acc -= lgamma(current_counts + 0.5);
+	  // DEBUG
+	  /*
+	  std::cerr << current_counts << " "
+		    << total_counts << " "
+		    << nb_occurring_symbols << " "  
+		    << acc << std::endl;
+	  */
 	}
+      
+      // DEBUG
+      /*
+      std::cerr << halpha << " " 
+		<< lgamma(halpha) << " "
+		<< total_counts + halpha << " "
+		<< lgamma(total_counts + halpha) << " "
+		<< std::endl;
+      std::cerr << acc << " ";
+      */
       acc -= (alphabet_size - nb_occurring_symbols) * 0.5 * M_LNPI
 	+ lgamma(halpha) - lgamma(total_counts + halpha) - halpha * M_LNPI;
-      // convert log from base e to base 2
-      acc_total += acc / M_LN2;
+      // std::cerr << acc << std::endl;
+      acc_total += acc;
     }
-  return acc_total;
+  // convert log from base e to base 2
+  return acc_total / M_LN2;
 }
 
 
@@ -799,12 +841,9 @@ get_counter(Context_to_counter& c2c, const Context& c)
 template<class Alphabet, class CompletionFunctor>
 bool T_Sequence_context_based_analyzer<Alphabet,CompletionFunctor>::
 process_one_sequence(Sequence& seq){
-  
   for (unsigned int i = 0; i < seq.size(); i++)
     if (! Sequence::m_alphabet.is_valid(seq[i]))
-      {
 	return false;
-      }    
   for(unsigned int i = 0; i < seq.size(); i++)
     {
       Context c = seq.get_width_k_context(this->m_max_context_size, i);
@@ -830,6 +869,7 @@ run_exhaustive_evaluation(unsigned int alphabet_size, unsigned int verbosity)
       Context_to_counter masked_context_to_counter;
       // get the current mask
       Mask mask = mask_generator.current_mask();
+
       // all the contexts encountered in the data
       for (typename Context_to_counter::iterator i = this->m_context_to_counter.begin(); 
 	   i != this->m_context_to_counter.end(); ++i)
@@ -840,11 +880,12 @@ run_exhaustive_evaluation(unsigned int alphabet_size, unsigned int verbosity)
 	  // take only the positions allowed by the mask
 	  Context key = c.apply_mask(mask);
 	  Symbol_counter* counter = get_counter(masked_context_to_counter, key);
-	  counter->add(sc);      
+	  counter->add(sc);
 	}
 
+
       typename Context_to_counter::const_iterator mitb =  masked_context_to_counter.begin(), 
-	mite =  masked_context_to_counter.end();
+	                                          mite =  masked_context_to_counter.end();
       if (verbosity > 1)
 	{
 	  this->m_out_fs << "Statistics for all masked contexts: " << std::endl;
@@ -862,7 +903,7 @@ run_exhaustive_evaluation(unsigned int alphabet_size, unsigned int verbosity)
 		   << std::endl;
       mask_generator.next();
     
-      // delete the Context countera
+      // delete the masked Context counter
       // for (typename std::map<Context, Symbol_counter*>::iterator it = masked_context_to_counter.begin(); 
       for (typename boost::unordered_map<Context, Symbol_counter*>::iterator it = masked_context_to_counter.begin(); 
 	   it != masked_context_to_counter.end(); ++ it)

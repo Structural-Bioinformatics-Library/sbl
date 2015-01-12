@@ -1,5 +1,11 @@
 /**
-\newSFMPackage{Space_filling_model_interface_finder, F. Cazals and T. Dreyfus, Create the graph of binary interfaces reporting all non empty binary interfaces within a molecular complex.}
+\newSFMPackage{Space_filling_model_interface_finder, F. Cazals and T. Dreyfus, 
+Space_filling_model_interface is a package proposing algorithms to
+   automatically identify all the interfaces present in a molecular
+   structure. Interfaces may be sought between different chains or
+   between domains of different chains. The interface identified by
+   Space_filling_model_interface_finder may be further analyzed with
+   applications of the package Space_filling_model_interface.}
 */
 
 /**
@@ -27,10 +33,10 @@ pairwise interfaces observed.
 \li Given a protein complex, be it a homomer or a multimer, report the
 contact between the domains of the proteins involved. 
 
-The application \intervorEbif, for Binary Interfaces Finder, automates
-this task. The information returned is twofold, namely: 
+The applications \b \bifEC and \b \bifED, for Binary Interfaces Finder,
+automate this task. The information returned is twofold, namely:
 
-\li The number of atoms involved  at each interface.
+\li The number of particles involved at each interface.
 
 \li The number of connected components of each interface.
 
@@ -47,124 +53,148 @@ contributed by a sub-unit strongly correlates with the interface area
 average 10 squared Angstroms \cite jbc-ppiqs-08.}
 
 
-\section sec-bif-using Using \intervorEbif
+\section sec-bif-using-chains Using \bifEC
 \comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-\subsection sec-bif-using-prereqs Pre-requisites
-
-\tored{link with primitive labels? loaded-labels???}
-
+\subsection sec-bif-using-chains-prereqs Pre-requisites
 \comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 Consider a model in a PDB file. This model consists of chains, and the
 residues within a chain are unique. We assume (details below), that each
-particle has been assigned a primitive label. 
+particle has been assigned a primitive label, 
+as defined in the concept \refPackage{MolecularSystemLabelsTraits}.
 
 Consider the \eql{\alpha}-complex of the solvent accessible
-representation of the atoms of the model, and term an edge <em>
-bicolor</em> provided that its endpoints carry two different labels.
+representation of the particles of the model, and term an edge <em>
+bicolor</em> provided that its endpoints carry two different primitive
+labels. \toblue{Futhermore, if a particle in a mediator is sandwiched
+in between two particles with different primitive labels (i.e, there
+is an edge from both partners' particles to the mediator's particle),
+we say that there is a <em> mediated </em> contact between the two partners'
+particles}
 
-\intervorEbif collects all bicolor edges, groups them by pair of
-labels. Such a group defines an interface, for which two parameters
-are reported: first, the number of atoms involved, and second, the
+In the case of \b \bifEC, the labels are defined from the class
+SBL::Models::T_Chain_label_traits, which defines one primitive label
+per chain, without any hierarchy.
+
+\b \bifEC collects all bicolor and mediated contacts, groups them by pair
+of labels. Such a group defines an interface, for which two parameters
+are reported: first, the number of particles involved, and second, the
 number of connected components.
 
-Primitive labels can be specified in two ways.
-
-<b>Specification by chain</b>. This is the default mode. One label is
-created for each chain, so that \intervorEbif reports all contacts
-observed between any two chains.
-
-<b>Specification by domain</b>. Let a <em>split template</em> of a chain be
- specification of a partitioning of this chain  into domains. This template
-can be used to split several chains using the same pattern. 
+\sbl_begin{remark}
+The bicolor and mediated edges correspond to tricolor interfaces as
+defined in \sfminterface.
+\sbl_end{remark}
 
 
-
-
-\tored{Example 1: contacts within chains.}
-
-The example 1 GGI used in immuno with Simon.
-
-\include "../demos/data/secret-C_elegans-EFF-1-partners.txt"
-
-
-\tored{Example 2: contacts within domains within a homo-trimer.}
-
-The example EFF-1 from Felix Rey
-
-\include "../demos/data/secret-C_elegans-EFF-1-partners.txt"
- 
-We define a template splitting a chain into 5 domains, and apply it to a list of chains:
-
-\verbatim
-# split template specification
-resid-template-begin template-one
-domain1 10-50 70-100
-etc
-end
-
-# splitting a list of chains: yields 10 labels here
-template-one A,C,E
-label-by-chain D,E
-\endverbatim
-
-
-
-The following comments are in order:
-
-\li There are 3 ways to instantiate a split pattern:
-\verbatim
-# splitting every chain in a list possibly reduced to a singleton
-split-template A, D, E
-
-# splitting all chains: yields 5n labels if n chains
-split-template *
-\endverbatim
-
-
-\li  For a chain instantiated using a split template: 
-
--- a label is created for each domain of that chain.
-
--- a default label for  residues not covered by the specification (typically: coil loops).
-
--- NB: if a specified domain is absent from a chain (this happens if
-the crystallographer could not reconstruct that region), the label is
-created. But the absence of particle means that no interface using
-this label will be found.
-
-\li If a model contains a chain for which no split template is provided, 
-a label is created for the whole chain.
-
-
-
-
-<b> Specification by atom serial number</b>. The serial numbers are
-unique within a model.  Thus, one label is created for each list of
-ranges of atoms -- no need to specify the chains.
-
-
-
-\subsection sec-bif-using-input Input: Specifications and File Types
+\subsection sec-bif-using-chains-input Input: Specifications and File Types
 \comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-\anchor table-bif-input-files
+Running \bifEC requires only one input file, that is the input PDB
+file. Note that \bifEC works with water molecules but these are not
+loaded by default: this is done using the options <em> -w </em>. The
+following command runs \bifEC over the immunoglobulin-antigen complex 1vfb :
+
+\verbatim
+sbl-bif-chains-atomic.exe -f data/1vfb.pdb -w -v -o -l -d results
+\endverbatim
+
+\anchor table-bif-chains-input-files
 <center>
 <table  border="1" class="image">
 
 <tr><td>File Name </td> <td> Description </td> </tr>
 
-<tr><td><a HREF="../demos/data/secret-C_elegans-EFF-1.pdb"> secret-C_elegans-EFF-1.pdb </a></td> <td> Homotrimer </td></tr>
-
-<tr><td><a HREF="../demos/data/secret-C_elegans-EFF-1-partners.txt"> secret-C_elegans-EFF-1-partners.txt </a></td> <td> Specification file defining the domains of molecules in secret-C_elegans-EFF-1.pdb </td></tr>
+<tr><td><a HREF="../demos/data/1vfb.pdb"> 1vfb pdb file </a></td> <td> Immunoglobulin-antigen complex </td></tr>
 
 </table>
-<b> Input files for the run described in section \ref sec-bif-using-input .</b>
+<b> Input files for the run described in section \ref sec-bif-using-chains-input .</b>
 </center>
 
 
-\subsection sec-bif-using-output Output: Binary Interfaces Graph
+\subsection sec-bif-using-chains-output Output: Binary Interfaces Graph
+\comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+\anchor table-bif-chains-output-files
+<center>
+<table  border="1" class="image">
+
+<tr><td>File Name </td> <td> Description </td></tr>
+
+<tr> <td> <a HREF="../demos/results/sbl-bif-chains-atomic__f_1vfb__w__log.txt"> Log file </a></td> <td> Log file containing high level information on the run of \b \bifEC </td></tr>
+
+<tr> <td> <a HREF="../demos/results/sbl-bif-chains-atomic__f_1vfb__w__interfaces_graph.xml"> Interfaces Graph xml file </a></td> <td> XML archive containing the serialized binary interfaces graph </td></tr>
+
+<tr> <td> <a HREF="../demos/results/sbl-bif-chains-atomic__f_1vfb__w__interfaces_graph.dot"> Interfaces Graph dot file </a></td> <td> dot file for visualizing the binary interfaces graph using Graphviz</tr>
+
+</table>
+<b> Output files for the runs described in section \ref sec-bif-using-chains-input .</b>
+</center>
+
+For visualizing the Interfaces Graph, we recommend you to install
+Graphviz (see the <a HREF="http://www.graphviz.org"> Graphviz web
+site</a>), and using the circo software for drawing the graph from a
+.dot file. Note that there are other software from the Graphviz
+library for drawing the graphs with different embedding.
+
+
+\section sec-bif-using-domains Using \bifED
+\comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+\subsection sec-bif-using-domains-prereqs Pre-requisites
+\comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+
+In the case of \b \bifED, the labels are defined from the class
+SBL::Models::T_Loaded_label_traits, which allows a user to specify his
+own labels. These labels typically define domains within a protein.
+\toblue{The specification file allows to describe a template for
+dissecting any chain onto domains, each domain resulting on a
+primitive label. Then, the template is attributed to selected chains,
+each selected chain being a hierarchical label.}
+
+See the class SBL::Models::T_Loaded_label_traits for the detailed
+specification of such labels.
+
+\sbl_begin{remark}
+If one defines an incomplete template that is attributed to a chain,
+i.e there are atoms of this chain that are not included in any domain
+defined by the template, the atoms are attributed to the chain. This
+may lead to uncontrolled behaviors: an extra virtual domain
+representing all the remaining atoms of a chain should always be
+defined.
+\sbl_end{remark}
+
+
+\subsection sec-bif-using-domains-input Input: Specifications and File Types
+\comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+Running \bifED requires two input files: the input PDB file, and the
+labels specification file. The following command runs \bifED over the
+homotrimer secret-C_elegans-EFF-1, dividing its three chains onto
+their domains:
+
+\verbatim
+sbl-bif-domains-atomic.exe -f data/secret-C_elegans-EFF-1.pdb --loaded-labels data/secret-C_elegans-EFF-1-partners.txt -w -v -o -l -d results
+\endverbatim
+
+\anchor table-bif-domains-input-files
+<center>
+<table  border="1" class="image">
+
+<tr><td>File Name </td> <td> Description </td> </tr>
+
+<tr><td><a HREF="../demos/data/secret-C_elegans-EFF-1.pdb"> secret-C_elegans-EFF-1 pdb file </a></td> <td> Homotrimer </td></tr>
+
+<tr><td><a HREF="../demos/data/secret-C_elegans-EFF-1-partners.txt"> secret-C_elegans-EFF-1 labels file </a></td> <td> Specification file defining the domains of molecules in secret-C_elegans-EFF-1.pdb </td></tr>
+
+</table>
+<b> Input files for the run described in section \ref sec-bif-using-domains-input .</b>
+</center>
+
+
+\subsection sec-bif-using-domains-output Output: Binary Interfaces Graph
 \comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 \anchor table-bif-output-files
@@ -173,30 +203,14 @@ ranges of atoms -- no need to specify the chains.
 
 <tr><td>File Name </td> <td> Description </td></tr>
 
-<tr> <td> <a HREF="../demos/results/sbl-bif-loaded-labels-label__f_secret-C_elegans-EFF-1__w__P_secret-C_elegans-EFF-1-partners__log.txt"> sbl-bif-loaded-labels-label__f_secret-C_elegans-EFF-1__w__P_secret-C_elegans-EFF-1-partners__log.txt </a></td> <td> Log file containing high level information on the run of \intervorEbif </td></tr>
+<tr> <td> <a HREF="../demos/results/sbl-bif-domains-atomic__f_secret-C_elegans-EFF-1__w__loaded_labels_secret-C_elegans-EFF-1-partners__log.txt"> Log file </a></td> <td> Log file containing high level information on the run of \b \bifED </td></tr>
 
-<tr> <td> <a HREF="../demos/results/sbl-bif-loaded-labels-label__f_secret-C_elegans-EFF-1__w__P_secret-C_elegans-EFF-1-partners__graph.xml"> sbl-bif-loaded-labels-label__f_secret-C_elegans-EFF-1__w__P_secret-C_elegans-EFF-1-partners__graph.xml </a></td> <td> XML archive containing the serialized binary interfaces graph </td></tr>
+<tr> <td> <a HREF="../demos/results/sbl-bif-domains-atomic__f_secret-C_elegans-EFF-1__w__loaded_labels_secret-C_elegans-EFF-1-partners__interfaces_graph.xml"> Interfaces Graph xml file </a></td> <td> XML archive containing the serialized binary interfaces graph </td></tr>
 
-<tr> <td> <a HREF="../demos/results/sbl-bif-loaded-labels-label__f_secret-C_elegans-EFF-1__w__P_secret-C_elegans-EFF-1-partners__graph.dot"> sbl-bif-loaded-labels-label__f_secret-C_elegans-EFF-1__w__P_secret-C_elegans-EFF-1-partners__graph.dot </a></td> <td> dot file for visualizing the binary interfaces graph using Graphviz></tr>
+<tr> <td> <a HREF="../demos/results/sbl-bif-domains-atomic__f_secret-C_elegans-EFF-1__w__loaded_labels_secret-C_elegans-EFF-1-partners__interfaces_graph.dot"> Interfaces Graph dot file </a></td> <td> dot file for visualizing the binary interfaces graph using Graphviz</tr>
 
 </table>
-<b> Output files for the runs described in section \ref sec-bif-using-output .</b>
-</center>
-
-
-
-\anchor fig-bif-user-workflow
-<center>
-<table  border="1" class="image">
-<tr><td>
-<IMG align="MIDDLE" src="../fig/bif-user-workflow.jpg" height="300"/>
-</td></tr>
-<tr><td class="caption"> 
-
-<b>User's workflow: \intervorEbif.</b>
-
-</td></tr>
-</table>
+<b> Output files for the runs described in section \ref sec-bif-using-domains-output .</b>
 </center>
 
 
@@ -205,14 +219,14 @@ ranges of atoms -- no need to specify the chains.
 
 \tored{fc: to make this self-contained, I will explain briefly what a mediated interface is}
 
-To see how \intervorEbif proceeds,  assume that:
+To see how the applications proceed,  assume that:
 
 \li one molecular system has been created for each label,
 
 \li and that the water molecules sandwiched between any pair of these
 chains have been identified.
 
-The  application \intervorEbif performs two tasks:
+The  applications perform two tasks:
 
 \li First, for each primitive and mediated interface (by the water
 molecules), the following pieces of information are reported: the
@@ -223,32 +237,42 @@ molecules sandwiched, and the number of contacts of the three types.
 so as to identify the connected components between the previous
 interfaces.
 
-
-
 \section sec-bif-code Programmer's Workflow
 \comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-The applications of \refPackage{Space_filling_model_interface_finder} described above are based upon generic C++
-classes, so that additional versions can easily be developed for...
+The applications of \sfmbif described above are based upon generic C++
+classes, so that additional versions can easily be developed for
+protein or nucleic acids, both at atomic or coarse-grain resolution.
 
-In this section, we show how to derive such versions, by sketching the
-three steps which are involved. These steps are:
+In order to derive such versions, there are two important ingredients, that are the workflow class, and its traits class.
 
-\li T_Space_filling_model_interface_finder_manager::step_1_load_particles_from_PDB_file: loads the particles from the input file. 
+\subsection sec-bif-code-prereqs Pre-requisites
 
-\li T_Space_filling_model_interface_finder_manager::step_2_find_interfaces: finds the mediated interfaces defined by the primitive labels.
+These applications require the following libraries to be installed:
 
-\li T_Space_filling_model_interface_finder_manager::step_3_compute_buried_surface_areas: computes the Buried Surface Area for each reported mediated interface. 
+\li <a
+href="http://perso.ens-lyon.fr/nathalie.revol/software.html">MPFI</a>
+: for using interval arithmetic, used for the computation of the
+buried surface area. Note that the <a
+href="http://www.cgal.org">CGAL</a> library should be installed with
+the <a
+href="http://perso.ens-lyon.fr/nathalie.revol/software.html">MPFI</a>
+library, see the <a
+href="http://doc.cgal.org/latest/Manual/installation.html#title24">Installation guide</a>.
 
+\subsection sec-bif-code-workflow-class The Workflow Class
 
-\section sec-bif-depend  External dependencies
-\comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+T_Space_filling_model_interface_finder_workflow:
 
-For visualizing the Interface Graph, we recommend you to install
-Graphviz (see the <a HREF="http://www.graphviz.org"> Graphviz web
-site</a>), and using the circo software for drawing the graph from a
-.dot file. Note that there are other software from the Graphviz
-library for drawing the graphs with different embedding.
+\anchor fig-bif-workflow 
+
+\dotfile "sbl-bif-domains-atomic__workflow.dot" 
+
+\subsection sec-bif-code-workflow-traits The Traits Class
+
+T_Space_filling_model_interface_finder_traits:
+
+\copydetails T_Space_filling_model_interface_finder_traits
 
 \endPackageUserManual{Space_filling_model_interface_finder}
 */

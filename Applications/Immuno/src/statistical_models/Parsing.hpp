@@ -9,6 +9,12 @@
 #include <boost/algorithm/string.hpp>
 
 
+/*
+ * Reads either fasta files or files containing one sequence per line.
+ * All returned sequences are in lower case.
+ *
+ */
+
 class Fasta_parser{
 
 private:

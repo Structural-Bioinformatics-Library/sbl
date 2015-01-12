@@ -6,8 +6,9 @@
 #include <fstream>
 
 
-struct Item
+class Item
 {
+public:
   int               index;
   std::list<double> weights;
 
@@ -34,7 +35,7 @@ private:
   
   //Boost macro generating the code for splitting the serialization
   BOOST_SERIALIZATION_SPLIT_MEMBER()
-};//end struct Item
+};//end class Item
 
 int main()
 {

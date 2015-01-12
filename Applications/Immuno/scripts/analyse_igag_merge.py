@@ -19,10 +19,6 @@ import analysis_utils as utils
 RND_CONST = 1
 RND_PRCT_CONST = 1
 
-"""
-mpl.rcParams["axes.labelsize"] = 20
-mpl.rcParams["xtick.labelsize"] = "large"
-"""
 font = {'size': 20}
 mpl.rc('font', **font)
 
@@ -43,7 +39,7 @@ MUL_FIG_HEIGHT = 7
 # Filling the dataset
 #ii#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#
 
-col = igag.Igag_data_collector()# rsp="IMGT-1A")#, aid=True)
+col = igag.Igag_data_collector()# rsp="IMGT-3")#, aid=True)
 col.fill_dataset()
 if (len(col.dataset.entries) == 0):
     sys.exit("No files (or complete files) found")
@@ -196,9 +192,6 @@ for entry in col.dataset.entries:
     if entry_key not in meta:
         meta[entry_key] = 0
     meta[entry_key] += 1        
-
-    #boube
-    """
 
     # H vs L area 
     # only one check because they are updated together
@@ -355,7 +348,6 @@ for entry in col.dataset.entries:
         for i in range(len(entry.cdr_shelling_order_at_interface[key]), len(shelling_order_by_cdr_at_interface[entry_key][key])):
             shelling_order_by_cdr_at_interface[entry_key][key][i].append(0)
   
-    """
     # frontiers
     if not entry_key in frontiers_lengths_at_interface: # or frontiers_lengths, same stuff
         frontiers_lengths_at_interface[entry_key] = {}
@@ -378,7 +370,6 @@ for entry in col.dataset.entries:
         frontiers_lengths_at_interface_all[key].append(entry.frontiers_between_cdr_lengths_at_interface[key])
         frontiers_lengths_all[key].append(entry.frontiers_between_cdr_lengths[key])
 
-    """
         # only compute the ratio if there are frontiers
         if entry.frontiers_between_cdr_lengths[key] != 0:
             frontiers_lengths_ratio[entry_key][key].append(
@@ -426,29 +417,27 @@ for entry in col.dataset.entries:
         hierarchical_labels = entry.hierarchical_labels
 
     # output for affinity prediction
-    ipl = sum(this_atoms_shelling_ig_side)
-    avg_shelling = np.mean(this_atoms_shelling_ig_side)
-    avg_packing = np.mean(this_atoms_packing_ig_side)
-    sum_packing = sum(this_atoms_packing_ig_side)
-    shelling_weighted_by_packing = []
-    shelling_weighted_by_opposite_packing = []
-    shelling_weighted_by_inverse_packing = []
-    for i in range(len(this_atoms_shelling_ig_side)):
-        shelling_weighted_by_packing.append(this_atoms_shelling_ig_side[i] * this_atoms_packing_ig_side[i])
-        shelling_weighted_by_opposite_packing.append(this_atoms_shelling_ig_side[i] * (1 - this_atoms_packing_ig_side[i]))
-        shelling_weighted_by_inverse_packing.append(this_atoms_shelling_ig_side[i] * utils.safediv(1, this_atoms_packing_ig_side[i]))
-    avg_shelling_weighted_by_packing = np.mean(shelling_weighted_by_packing)
-    avg_shelling_weighted_by_opposite_packing = np.mean(shelling_weighted_by_opposite_packing)
-    avg_shelling_weighted_by_inverse_packing = np.mean(shelling_weighted_by_inverse_packing)
-    sum_shelling_weighted_by_packing = sum(shelling_weighted_by_packing)
-    sum_shelling_weighted_by_opposite_packing = sum(shelling_weighted_by_opposite_packing)
-    sum_shelling_weighted_by_inverse_packing = sum(shelling_weighted_by_inverse_packing)
+    # ipl = sum(this_atoms_shelling_ig_side)
+    # avg_shelling = np.mean(this_atoms_shelling_ig_side)
+    # avg_packing = np.mean(this_atoms_packing_ig_side)
+    # sum_packing = sum(this_atoms_packing_ig_side)
+    # shelling_weighted_by_packing = []
+    # shelling_weighted_by_opposite_packing = []
+    # shelling_weighted_by_inverse_packing = []
+    # for i in range(len(this_atoms_shelling_ig_side)):
+    #     shelling_weighted_by_packing.append(this_atoms_shelling_ig_side[i] * this_atoms_packing_ig_side[i])
+    #     shelling_weighted_by_opposite_packing.append(this_atoms_shelling_ig_side[i] * (1 - this_atoms_packing_ig_side[i]))
+    #     shelling_weighted_by_inverse_packing.append(this_atoms_shelling_ig_side[i] * utils.safediv(1, this_atoms_packing_ig_side[i]))
+    # avg_shelling_weighted_by_packing = np.mean(shelling_weighted_by_packing)
+    # avg_shelling_weighted_by_opposite_packing = np.mean(shelling_weighted_by_opposite_packing)
+    # avg_shelling_weighted_by_inverse_packing = np.mean(shelling_weighted_by_inverse_packing)
+    # sum_shelling_weighted_by_packing = sum(shelling_weighted_by_packing)
+    # sum_shelling_weighted_by_opposite_packing = sum(shelling_weighted_by_opposite_packing)
+    # sum_shelling_weighted_by_inverse_packing = sum(shelling_weighted_by_inverse_packing)
 
-    print("%s %s %s %s %s %s %s %s %s %s %s" % 
-          (entry.pdb_id, ipl, avg_shelling, avg_packing, sum_packing, avg_shelling_weighted_by_packing, avg_shelling_weighted_by_opposite_packing, avg_shelling_weighted_by_inverse_packing, sum_shelling_weighted_by_packing, sum_shelling_weighted_by_opposite_packing, sum_shelling_weighted_by_inverse_packing))
+    # print("%s %s %s %s %s %s %s %s %s %s %s" % 
+    #       (entry.pdb_id, ipl, avg_shelling, avg_packing, sum_packing, avg_shelling_weighted_by_packing, avg_shelling_weighted_by_opposite_packing, avg_shelling_weighted_by_inverse_packing, sum_shelling_weighted_by_packing, sum_shelling_weighted_by_opposite_packing, sum_shelling_weighted_by_inverse_packing))
 
-    #boube
-    """
 
 # output
 #i################################################################################
@@ -466,7 +455,6 @@ plots.make_stats_isotypes_families(isotypes, "Isotypes")
 plots.make_stats_isotypes_families(vh_family, "VH families")
 plots.make_stats_isotypes_families(vl_family, "VL families")
 
-"""
 plots.make_fig_ligands_size(ag_size_distrib)
 
 plots.make_stats_common_ligand_names_between_species(lname_count, allowed_species)
@@ -508,7 +496,7 @@ ax = plots.prepare_boxplots(atoms_shelling_vs_packing_boxplot_ig_side, fig, "She
 fig.tight_layout()
 fig.savefig("all__shelling_vs_packing_boxplot.pdf", type="pdf")
 
-volume_ratio_with_without_ag = [x / y for x, y in zip(atoms_packing_ig_side, packing_without_ag)]
+volume_ratio_with_without_ag = [utils.safediv(x, y) for x, y in zip(atoms_packing_ig_side, packing_without_ag)]
 # ratio of atom volumes before and after removal of the ligand
 fig = plt.figure(figsize=(UNIT_FIG_WIDTH, UNIT_FIG_HEIGHT))
 ax = plots.prepare_hist(volume_ratio_with_without_ag,"", "Ratio", fig)
@@ -536,11 +524,9 @@ plots.make_fig_and_print_stats_frontier_length_marginalized_over_the_keys(fronti
 plots.make_tables_of_frontier_lengths_marginalized_over_the_keys(frontiers_lengths_at_interface, "Interface")
 plots.make_tables_of_frontier_lengths_marginalized_over_the_keys(frontiers_lengths, "All")
 
-"""
 plots.make_tables_of_frontier_lengths(frontiers_lengths_at_interface, "Interface")
 plots.make_tables_of_frontier_lengths(frontiers_lengths, "All")
 
-"""
 # for each pair of labels, plot frontier length vs ag size
 for key in frontiers_lengths_at_interface_all:
     if sum(frontiers_lengths_at_interface_all[key]) != 0:
@@ -588,8 +574,6 @@ plots.make_fig_and_stats_general_correlations(ratio_IG, ratio_Ag, "BSA per atom,
                                               "area_per_atom_IGside_vs_Agside_color", 
                                               ag_type_list,
                                               colors_map=colors_map)
-
-sys.exit()
 
 fig = plt.figure(figsize=(UNIT_FIG_WIDTH, UNIT_FIG_HEIGHT))
 minval = min(ag_size)
@@ -661,6 +645,7 @@ plots.make_fig_and_stats_general_correlations(ratio_IG, curvature_IG, r"Average 
                                               ag_type_list,
                                               markers_map=markers_map)
 
+"""
 # output for R and classification trees
 print("\ndata.frame:")
 print("avg_BSA_Ag_side Avg_BSA_IG_side ligand_type")
@@ -710,5 +695,4 @@ print("P | Ch %s" % confusion_matrix[0])
 print("r | Pe %s"% confusion_matrix[1])
 print("e | Pr %s" % confusion_matrix[2])
 print("d | Ot %s" % confusion_matrix[3])
-
 """

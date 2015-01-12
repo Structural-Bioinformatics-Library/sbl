@@ -183,6 +183,7 @@ public:
         candidate_list.push_back( &(*at_it) );
       }
     }
+    std::cout << candidate_list.size() << std::endl;
     assert(X_c_atm[3]!=0);
     Atom barycenter=Atom(X_c_atm[0]/X_c_atm[3],X_c_atm[1]/X_c_atm[3],X_c_atm[2]/X_c_atm[3]);
     FT min_dist=std::numeric_limits<FT>::max();

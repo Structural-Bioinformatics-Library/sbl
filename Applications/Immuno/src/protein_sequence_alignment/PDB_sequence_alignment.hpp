@@ -80,6 +80,9 @@ public:
       ("chain-id,c", 
        boost::program_options::value<std::vector<char> >(&this->chain_ids)->composing(), 
        "Chains to be aligned (one per PDB file)");
+    // TODO: Does not work, see with Tom
+    this->file_loader->set_loaded_water(false);
+
   }
   
   ~T_PDB_sequence_alignment(void)
@@ -92,6 +95,8 @@ public:
   void align(void);
 
   // accessors
+  const std::vector<char> get_chain_ids(void)const{return this->chain_ids;}
+
   std::vector<std::pair<char, char> >& get_residue_matches(void){return this->residue_matches;}
   const std::vector<std::pair<char, char> >& get_residue_matches(void) const{return this->residue_matches;}
   unsigned get_number_of_residue_matches(){return this->residue_matches.size();}
@@ -163,6 +168,9 @@ T_PDB_sequence_alignment<Alignment_traits>::parse_command_line(int argc, char **
       std::cerr << "\n";
       exit(EXIT_FAILURE);
     }
+  
+  // get_options() sets load_water to true, so we set it off here
+  this->file_loader->set_loaded_water(false);
 }
 
 
@@ -174,7 +182,7 @@ T_PDB_sequence_alignment<Alignment_traits>::align(void)
   std::vector<std::string> sequences;
   std::vector<std::string> aligned_sequences;
   std::map<std::string, float> stats;
-  this->file_loader->load();
+  this->file_loader->load(false, std::cerr);
   this->_get_sequences_from_PDB(sequences);
   this->aligner->run_alignment(sequences);
   this->align_loader.set_alignment_file_path(this->aligner->get_output_alignment_path());
@@ -245,8 +253,7 @@ T_PDB_sequence_alignment<Alignment_traits>::_get_sequences_from_PDB(std::vector<
       Molecular_system::Chain mol_chain = mol_mod.get_chain(this->chain_ids[i]);
       
       // iterators on the residues of the chain
-      Molecular_system::Chain::Residues_iterator it = mol_chain.residues_begin(),
-	end = mol_chain.residues_end();  
+      Molecular_system::Chain::Residues_iterator it = mol_chain.residues_begin(), end = mol_chain.residues_end();  
       // convert and store the sequence
       for (; it != end; ++it)
 	ss << this->_three_letters_to_one_letter_aa_code((*it).residue_name());
@@ -325,14 +332,16 @@ T_PDB_sequence_alignment<Alignment_traits>::_match_residues_and_atoms(std::vecto
       else if (aligned_sequences[0][i] == this->align_loader.get_gap_symbol())
 	{
 	  assert(rit2 != mol_chain_2.residues_end());
-	  this->residue_gap_mismatches.push_back(std::make_pair<char, char>(this->gap_symbol, this->_three_letters_to_one_letter_aa_code(rit2->residue_name())));
+	  this->residue_gap_mismatches.push_back(std::make_pair<char, char>(this->gap_symbol, 
+									    this->_three_letters_to_one_letter_aa_code(rit2->residue_name())));
 	  ++rit2;
 	}
       // gap in sequence 1: only move to the next residue in the PBD of sequence 0
       else if (aligned_sequences[1][i] == this->align_loader.get_gap_symbol())
 	{
 	  assert(rit1 != mol_chain_1.residues_end());
-	  this->residue_gap_mismatches.push_back(std::make_pair<char, char>(this->_three_letters_to_one_letter_aa_code(rit1->residue_name()), this->gap_symbol));
+	  this->residue_gap_mismatches.push_back(std::make_pair<char, char>(this->_three_letters_to_one_letter_aa_code(rit1->residue_name()), 
+									    this->gap_symbol));
 	  ++rit1;
 	}
       // mismatch: go to next residue in the PDB
@@ -349,6 +358,26 @@ T_PDB_sequence_alignment<Alignment_traits>::_match_residues_and_atoms(std::vecto
 	  ++rit2;
 	}	 
     }
+
+  /*
+  // DEBUG  
+  // compute the total number of atoms in the first chain (should be the bound partner here)
+  unsigned nb_atoms = 0;
+  for(Molecular_system::Chain::Residues_iterator rit = mol_chain_1.residues_begin();
+      rit != mol_chain_1.residues_end(); ++rit)
+	for(Molecular_system::Residue::Atoms_iterator ait = rit->atoms_begin(); 
+	    ait != rit->atoms_end(); ++ait)
+	  nb_atoms++;
+
+  // if ((static_cast<double>(this->atom_matches.size()) / nb_atoms) < 0.5){
+    std::cerr << "Reported atoms" << static_cast<double>(this->atom_matches.size()) / nb_atoms << std::endl;
+    // std::fstream ofs("low_id_seqs.txt", std::ios::app);
+    std::cerr << this->chain_ids[0] << ": " <<  aligned_sequences[0] << std::endl;
+    std::cerr << this->chain_ids[1] << ": " <<  aligned_sequences[1] << std::endl
+	<< std::endl;
+    // ofs.close();
+    // }
+    */
 }
 
 
