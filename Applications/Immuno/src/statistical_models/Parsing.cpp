@@ -2,51 +2,59 @@
 
 // Fasta_parser
 //i===============================================================================
-Fasta_parser::Fasta_parser(std::string &file_name){
+Fasta_parser::Fasta_parser(std::string &file_name)
+{
   this->fn = file_name;
   this->fs.open(this->fn.c_str());
-  if (! this->fs.is_open()){
-    std::cerr << "Fasta_parser: Could not open file \"" 
-	      <<file_name << "\""<< std::endl;
-    exit(EXIT_FAILURE);
-  }
+  if (! this->fs.is_open())
+    {
+      std::cerr << "Fasta_parser: Could not open file \"" 
+		<<file_name << "\""<< std::endl;
+      exit(EXIT_FAILURE);
+    }
 }
 
-Fasta_parser::~Fasta_parser(){
+Fasta_parser::~Fasta_parser()
+{
   this->fs.close();
 }
 
-bool Fasta_parser::get_next_entry(std::pair<std::string, std::string> &result, bool sra_header){
+bool Fasta_parser::get_next_entry(std::pair<std::string, std::string> &result, bool sra_header)
+{
   static bool start = true;     // first reading?
   static std::string line = ""; // remember the last read line
   std::string header = line, seq = "";
   
-  // read first line
-  if (start){
-    getline(this->fs, line);
-    boost::algorithm::trim(line);
-    header = line;
-    start = false;
-    // next line contains the sequence
-    getline(this->fs, line);
-  }
-  // find a header if it is not the current line 
-  else{
-    while (!this->fs.eof() && line[0] != '>'){
+  // read the first line
+  if (start)
+    {
       getline(this->fs, line);
       boost::algorithm::trim(line);
       header = line;
+      start = false;
+      // next line contains the sequence
+      getline(this->fs, line);
     }
-    // next line contains the sequence
-    getline(this->fs, line);
-  }
+  // find a header if it is not already in the current line 
+  else
+    {
+      while (!this->fs.eof() && line[0] != '>')
+	{
+	  getline(this->fs, line);
+	  boost::algorithm::trim(line);
+	  header = line;
+	}
+      // next line contains the sequence
+      getline(this->fs, line);
+    }
   // get the sequence and stop on blank or header line
-  while (!this->fs.eof() && line.length() > 0 && line[0] != '>'){
-    boost::algorithm::trim(line);
-    boost::algorithm::to_lower(line);
-    seq += line; 
-    getline(this->fs, line);
-  }
+  while (!this->fs.eof() && line.length() > 0 && line[0] != '>')
+    {
+      boost::algorithm::trim(line);
+      boost::algorithm::to_lower(line);
+      seq += line; 
+      getline(this->fs, line);
+    }
  
   if (header.length() == 0 || seq.length() == 0)
     return false;
@@ -59,17 +67,20 @@ bool Fasta_parser::get_next_entry(std::pair<std::string, std::string> &result, b
   return true;
 }
 
-unsigned long int Fasta_parser::get_all_entries(std::vector< std::pair<std::string, std::string> > &result, bool sra_header){
+unsigned long int Fasta_parser::get_all_entries(std::vector< std::pair<std::string, std::string> > &result, bool sra_header)
+{
   std::pair<std::string, std::string> entry;
   unsigned long int total_length = 0;
-  while (this->get_next_entry(entry, sra_header)){
-    result.push_back(entry);
-    total_length += entry.second.length();
-  }
+  while (this->get_next_entry(entry, sra_header))
+    {
+      result.push_back(entry);
+      total_length += entry.second.length();
+    }
   return total_length;
 }
 
-std::string Fasta_parser::get_seq_id_from_SRA_fasta_header(std::string &header){
+std::string Fasta_parser::get_seq_id_from_SRA_fasta_header(std::string &header)
+{
   std::vector<std::string> result;
   // split with space separators
   boost::split(result, header, boost::is_any_of(" "));
@@ -83,21 +94,25 @@ std::string Fasta_parser::get_seq_id_from_SRA_fasta_header(std::string &header){
 
 // Line_parser
 //i===============================================================================
-Line_parser::Line_parser(std::string &file_name){
+Line_parser::Line_parser(std::string &file_name)
+{
   this->fn = file_name;
   this->fs.open(this->fn.c_str());
-  if (! this->fs.is_open()){
-    std::cerr << "Line_parser: Could not open file \"" 
-	      <<file_name << "\""<< std::endl;
-    exit(EXIT_FAILURE);
-  }
+  if (! this->fs.is_open())
+    {
+      std::cerr << "Line_parser: Could not open file \"" 
+		<<file_name << "\""<< std::endl;
+      exit(EXIT_FAILURE);
+    }
 }
 
-Line_parser::~Line_parser(){
+Line_parser::~Line_parser()
+{
   this->fs.close();
 }
 
-bool Line_parser::get_next_entry(std::string& seq){
+bool Line_parser::get_next_entry(std::string& seq)
+{
   std::string line;
   getline(this->fs, line);
   if (this->fs.eof())
@@ -108,12 +123,14 @@ bool Line_parser::get_next_entry(std::string& seq){
   return true;
 }
 
-unsigned long int Line_parser::get_all_entries(std::vector<std::string>& seqs){
+unsigned long int Line_parser::get_all_entries(std::vector<std::string>& seqs)
+{
   std::string line;
   unsigned long int total_len = 0;
-  while(this->get_next_entry(line)){
-    seqs.push_back(line);
-    total_len += line.size();
-  }
+  while(this->get_next_entry(line))
+    {
+      seqs.push_back(line);
+      total_len += line.size();
+    }
   return total_len;
 }

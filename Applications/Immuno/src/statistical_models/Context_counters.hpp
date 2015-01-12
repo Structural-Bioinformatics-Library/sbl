@@ -78,9 +78,8 @@ template <class SymbolType>
 class T_Alphabet_as_set{
   /*
    * Represents an alphabet as a collection of symbols stored in an std::set
-   * and an extra "special" symbol describing the event "outside the sequence."
-   * It can be saved to and initialized from a boost xml archive.
-   * 
+   * and an extra "special" symbol describing the event "out-of-sequence."
+   * It can be saved to, and initialized from, a boost xml archive.
    */
 public:
   typedef T_Alphabet_as_set<SymbolType>  Alphabet;
@@ -91,17 +90,19 @@ private:
   Symbol m_special_symbol;
   
 public:
-  T_Alphabet_as_set(void); 
+  T_Alphabet_as_set(void){} 
   T_Alphabet_as_set(std::set<Symbol>& s, Symbol& special);
   T_Alphabet_as_set(std::string& fname);
   void save_to_xml(std::string& fname)const;
   Symbol get_random_symbol(void) const;
  
+  // out-of-sequence symbol
   Symbol  get_special_symbol(void) const 
   {
     return this->m_special_symbol;
   }
 
+  // number of symbols (without the out-of-sequence symbol )
   unsigned get_size(void) const 
   {
     return this->m_symbols.size();
@@ -114,10 +115,6 @@ public:
 };
 
 // implementation
-
-template <class SymbolType>
-T_Alphabet_as_set<SymbolType>::
-T_Alphabet_as_set(void){}
 
 // construction from a symbol set
 template <class SymbolType>
@@ -194,7 +191,7 @@ public:
 // Mask
 //i===============================================================================
 /*
- * Pattern of positions to be considered in a context represented by a bit string.
+ * Pattern of positions to be considered in a context, represented by a bit string.
  * For instance, (1,0,0,1,0,1) applied to DGTRCK results in DRK.
  */
 class Mask{
@@ -250,8 +247,7 @@ Mask(std::vector<unsigned char>& m):
   //this->m_mask.resize(m.size());
   for (unsigned int i = 0; i < this->m_mask.size(); i++)
     {
-      assert(m[i] >= 0);
-      assert(m[i] <= 1);
+      assert(m[i] == 0 || m[i] == 1);
       this->m_mask[i] = m[i];
     }
 }
@@ -293,6 +289,7 @@ width(void) const
 //i===============================================================================
 // Lexicographic generation of masks
 //i===============================================================================
+// TODO: implement an efficient way to get all fixed-order masks
 class Masks_generator
 {
   /*
@@ -342,18 +339,20 @@ Masks_generator(unsigned int s, int ord):
   m_max_index((1UL << s) - 1),
   m_show_progress(m_max_index + 1)
 {
-  if (this->m_order != -1){
-    std::cerr << "Masks_generator::next(): "
-	      << "Masks generation of specific order not implemented" 
-	      << std::endl;
-    exit(EXIT_FAILURE);
+  if (this->m_order != -1)
+    {
+      std::cerr << "Masks_generator::next(): "
+		<< "Masks generation of specific order not implemented" 
+		<< std::endl;
+      exit(EXIT_FAILURE);
   }
-  if (s >= 64){
-    std::cerr << "Mask_generator::Mask_generator(): "
-	      <<" context size >= 64 will result in overflow" 
-	      << std::endl;
+  if (s >= 64)
+    {
+      std::cerr << "Mask_generator::Mask_generator(): "
+		<<" context size >= 64 will result in overflow" 
+		<< std::endl;
     exit(EXIT_FAILURE);
-  }
+    }
   this->m_curr_mask.resize(s);
 }
 
@@ -367,10 +366,11 @@ next(void)
   for (unsigned int i = this->m_curr_mask.size(); i > 0; i--)
     {
       unsigned int indx = i - 1;
-      if (this->m_curr_mask[indx] == 0){
-	this->m_curr_mask[indx] = 1;
-	break;
-      }      
+      if (this->m_curr_mask[indx] == 0)
+	{
+	  this->m_curr_mask[indx] = 1;
+	  break;
+	}      
       else
 	this->m_curr_mask[indx] = 0;
     }
@@ -490,7 +490,6 @@ T_Context_on_alphabet<Alphabet>::operator==(T_Context_on_alphabet<Alphabet>::Con
     }
 }
 
-
 // xsm: currently unused because std::map has been replaced by boost::unordered_map
 //i===============================================================================
 // Lexicographical comparison of context for std::map
@@ -580,7 +579,7 @@ class T_Sequence_on_alphabet
   /*
    * Can be accessed, mutated, sliced (get_width_k_context) and
    * resized. It also implements a strategy defining the action when
-   * trying to slice outside of the sequence.
+   * trying to slice out of bounds.
    */
 public:
   typedef typename Alphabet::Symbol        Symbol;
@@ -606,9 +605,10 @@ public:
   {
     symbol_completion_flag = f;
   }
-
+  
    Symbol& operator[](unsigned pos) 
-  {    assert(pos < this->m_sequence.size());
+  {    
+    assert(pos < this->m_sequence.size());
     return this->m_sequence[pos];
   }
   
@@ -628,7 +628,7 @@ public:
     return this->m_sequence.size();
   }
 
-  friend std::ostream& operator << (std::ostream &out, const Sequence& s)
+  friend std::ostream& operator <<(std::ostream &out, const Sequence& s)
   {
     for(int i = 0;  i < s.m_sequence.size(); i++) 
       out << s.m_sequence[i];
@@ -650,11 +650,12 @@ get_width_k_context(unsigned size, unsigned pos) const
   assert(pos < this->m_sequence.size());
   assert(symbol_completion_flag != RCF_undef);
   T_Sequence_on_alphabet<Alphabet, CompletionFunctor>::Context cont(size);
+  Completion_functor completion_ft;
   for(int i = 0; i < size; i++) 
     {
       int indx = pos - size + i;
       if (indx < 0)
-	cont[i] = Completion_functor()(m_alphabet, symbol_completion_flag == RCF_random_symbol);
+	cont[i] = completion_ft(m_alphabet, symbol_completion_flag == RCF_random_symbol);
       else
 	cont[i] = this->m_sequence[indx];
     }
@@ -662,7 +663,6 @@ get_width_k_context(unsigned size, unsigned pos) const
 }
 
 
-// xsm: unused so far
 //i===============================================================================
 // A functor to convert a seq on one alphabet into a seq with a second alphabet
 //i===============================================================================
@@ -678,7 +678,6 @@ public:
 	if (map.find(one[i]) == map.end()){
 	  return false;
 	}
-	// two[i] = map[one[i]];
 	two[i] = map.find(one[i])->second;
       }
     return true;
@@ -740,27 +739,10 @@ KT_estimator<Alphabet>::code_length_estimate(Context_to_counter& masked_context_
 	  total_counts += current_counts;
 	  nb_occurring_symbols++;
 	  acc -= lgamma(current_counts + 0.5);
-	  // DEBUG
-	  /*
-	  std::cerr << current_counts << " "
-		    << total_counts << " "
-		    << nb_occurring_symbols << " "  
-		    << acc << std::endl;
-	  */
 	}
       
-      // DEBUG
-      /*
-      std::cerr << halpha << " " 
-		<< lgamma(halpha) << " "
-		<< total_counts + halpha << " "
-		<< lgamma(total_counts + halpha) << " "
-		<< std::endl;
-      std::cerr << acc << " ";
-      */
       acc -= (alphabet_size - nb_occurring_symbols) * 0.5 * M_LNPI
 	+ lgamma(halpha) - lgamma(total_counts + halpha) - halpha * M_LNPI;
-      // std::cerr << acc << std::endl;
       acc_total += acc;
     }
   // convert log from base e to base 2
@@ -853,7 +835,9 @@ process_one_sequence(Sequence& seq){
   return true;
 }
 
-// Evaluate the code length needed to encode the sequence for every Mask
+// Evaluate the code length needed to encode the sequence for every
+// Mask.  this->m_context_to_counter must have been filled through
+// prior calls to process_one_sequence()
 template<class Alphabet, class CompletionFunctor>
 void T_Sequence_context_based_analyzer<Alphabet,CompletionFunctor>::
 run_exhaustive_evaluation(unsigned int alphabet_size, unsigned int verbosity)
@@ -863,7 +847,7 @@ run_exhaustive_evaluation(unsigned int alphabet_size, unsigned int verbosity)
   KT_estimator<Alphabet> estimator;
  
   // for all possible masks of maximum order this->m_max_context_size
-  while(!mask_generator.is_done())
+  while(! mask_generator.is_done())
     {
       // records the number of occurences of symbols with masked contexts
       Context_to_counter masked_context_to_counter;
@@ -882,7 +866,6 @@ run_exhaustive_evaluation(unsigned int alphabet_size, unsigned int verbosity)
 	  Symbol_counter* counter = get_counter(masked_context_to_counter, key);
 	  counter->add(sc);
 	}
-
 
       typename Context_to_counter::const_iterator mitb =  masked_context_to_counter.begin(), 
 	                                          mite =  masked_context_to_counter.end();

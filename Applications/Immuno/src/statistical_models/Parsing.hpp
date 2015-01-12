@@ -24,20 +24,25 @@ private:
 public:
   Fasta_parser(std::string& file_name);
   ~Fasta_parser();
+
   /* Reads a fasta file entry by entry. Fills the std::pair with the
-     header and the sequence.  <sra_header> is used for SRA files
-     whose header contain several information. Returns the completion status.
-  */
+   *  header and the sequence.  <sra_header> is used for SRA files
+   *  whose header contain several informations. Returns the completion
+   *  status.
+   */
   bool get_next_entry(std::pair<std::string, std::string> &result, bool sra_header = false);
-  /* Fills the data structure in argument with the content of the whole file
-     and returns the number of characters read
-  */
+
+  /* Fills the data structure in argument with the content of the
+   *  whole file and returns the number of characters read
+   */
   unsigned long int get_all_entries(std::vector< std::pair<std::string, std::string> > &result, bool sra_header = false);
-  /* Get the sequence ID from a SRA header.  Headers are formatted as
-     follows: 
-     SRR017328.2 000463_1049_1253 length=103 
-     and we want the middle part: 000463_1049_1253
-  */
+
+  /* Gets the sequence ID from a SRA header.  Headers are formatted as
+   *  follows: 
+   *  SRR017328.2 000463_1049_1253 length=103 
+   *  and we want the middle part: 
+   *  000463_1049_1253
+   */
   std::string get_seq_id_from_SRA_fasta_header(std::string &header);
 };
 
@@ -50,14 +55,16 @@ private:
 public:
   Line_parser(std::string& filename);
   ~Line_parser();
+
   /*
    * Reads a file consisting of one sequence per line, one sequence at a time.
-   * Returns the conpletion status.
+   * Returns the completion status.
    */
   bool get_next_entry(std::string& seq);
+
   /* Fills the data structure in argument with the content of the whole file
-     and returns the number of characters read
-  */
+   * and returns the number of characters read
+   */
   unsigned long int get_all_entries(std::vector<std::string>& seqs);
 };
 
