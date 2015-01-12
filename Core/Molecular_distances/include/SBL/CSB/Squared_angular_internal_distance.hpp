@@ -61,17 +61,11 @@ namespace SBL
 
     /**
        \addPackageComponent{Molecular_distances, T_Squared_angular_internal_distance,
-       Model of Distance between angles of two conformations given with their internal coordinates,
+       Model of distance between angles of two conformations given with their internal coordinates,
 
-       \details 
-
-       The smallest difference between aligned angles of the two
-       conformations are computed, and the squared distance is defined
-       as the summ of the square of the differences.
-
-       NT: should be (double\, float\, or even complex)
-
-
+       \details The smallest difference between aligned angles of the two
+       conformations are computed\, and the squared distance is defined
+       as the sum of the square of the differences.
        }
     */
     template <class Conformation, 
@@ -114,13 +108,7 @@ namespace SBL
        \addPackageComponent{Molecular_distances, T_Angular_internal_distance,
        Model of Distance between angles of two conformations given with their internal coordinates,
 
-       \details 
-
-       Same as SBL::CSB::T_Squared_angular_internal_distance, but return the square root.
-
-       NT: should be (double\, float\)
-
-
+       \details Same as SBL::CSB::T_Squared_angular_internal_distance\, but return the square root.
        }
     */
     template <class Conformation, 

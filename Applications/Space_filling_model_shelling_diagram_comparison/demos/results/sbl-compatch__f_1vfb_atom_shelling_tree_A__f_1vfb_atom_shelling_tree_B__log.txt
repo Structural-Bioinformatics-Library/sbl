@@ -1,15 +1,15 @@
-Running:  ./build/sbl-compatch.exe --shelling-forest data/1vfb_atom_shelling_tree_A.xml --shelling-forest data/1vfb_atom_shelling_tree_B.xml -d results --comparison-mode g -v -o -l
+Running:  ../src/Space_filling_model_shelling_diagram_comparison/build/sbl-compatch.exe --shelling-forest data/1vfb_atom_shelling_tree_A.xml --shelling-forest data/1vfb_atom_shelling_tree_B.xml -d results --comparison-mode g -v -o -l
 
 Atom Shelling Forests Loader
 Statistics:
 
 Shelling Forests Comparison
 Statistics:
--- Dissimilarity Score: 0.940828
+-- Dissimilarity Score: 0.938224
 -- Forest Edit Script: 
--- -- 4 matching
--- -- 0 insertions
--- -- 1 deletions
+-- -- 6 matching
+-- -- 1 insertions
+-- -- 0 deletions
 
 Report...
 
@@ -17,7 +17,7 @@ End Run
 
 General Statistics:
 Times elapsed for computations (in seconds):
--- Atom Shelling Forests Loader: 0.007
--- Shelling Forests Comparison: 0.509
-Total: 0.516
+-- Atom Shelling Forests Loader: 0.014
+-- Shelling Forests Comparison: 0.661
+Total: 0.675
 
