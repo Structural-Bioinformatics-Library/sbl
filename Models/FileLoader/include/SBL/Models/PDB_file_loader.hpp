@@ -127,6 +127,8 @@ namespace SBL
 
       typedef SBL::Modules::Loader_base                                                Base;
 
+      typedef ESBTLMolecularSystem                                                     ESBTL_molecular_system;
+
       //! \name Other Types
       //! @{
 

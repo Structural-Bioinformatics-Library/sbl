@@ -377,6 +377,8 @@ namespace SBL
       
       bool                     m_normalize_gradient;
 
+      //! \cond INTERNAL_PUBLIC_METHODS
+
       //! @}
       //! \name Constructors / Destructors
       //! @{
@@ -494,6 +496,8 @@ namespace SBL
       Graph*              m_graph;
 
       Morse_function*     m_Morse_function;
+
+    //! \cond INTERNAL_PUBLIC_METHODS
   
       //! @}
       //! \name Constructors / Destructors
@@ -553,6 +557,8 @@ namespace SBL
 
     //Implementation
 
+    //! \cond INTERNAL_PUBLIC_METHODS
+
     template <class ModuleTraits, class MorseSmaleWittenChainComplex>
     T_Morse_theory_based_analyzer_module<ModuleTraits, MorseSmaleWittenChainComplex>::
     T_Morse_theory_based_analyzer_module(void)
@@ -605,6 +611,8 @@ namespace SBL
 	delete this->m_MSW;
       this->m_MSW = NULL;
     }
+
+    //! \endcond
 
     template <class ModuleTraits, class MorseSmaleWittenChainComplex>
     MorseSmaleWittenChainComplex*&
@@ -1075,6 +1083,8 @@ namespace SBL
 	}
     }
 
+    //! \cond INTERNAL_PUBLIC_METHODS
+
     template <class ModuleTraits>
     T_Morse_theory_based_analyzer_for_NNG_module<ModuleTraits>::
     T_Morse_theory_based_analyzer_for_NNG_module(void)
@@ -1108,6 +1118,8 @@ namespace SBL
 	}
       this->get_Morse_Smale_Witten_chain_complex() = NULL;
     }
+
+    //! \endcond
 
     template <class ModuleTraits>
     typename T_Morse_theory_based_analyzer_for_NNG_module<ModuleTraits>::Nearest_neighbors_graph*&
@@ -1194,6 +1206,8 @@ namespace SBL
 	}
     }
 
+    //! \cond INTERNAL_PUBLIC_METHODS
+
     template <class ModuleTraits>
     T_Morse_theory_based_analyzer_for_weighted_graph_module<ModuleTraits>::
     T_Morse_theory_based_analyzer_for_weighted_graph_module(void)
@@ -1222,6 +1236,8 @@ namespace SBL
 	delete this->get_Morse_Smale_Witten_chain_complex();
       this->get_Morse_Smale_Witten_chain_complex() = NULL;
     }
+
+    //! \endcond
 
     template <class ModuleTraits>
     typename T_Morse_theory_based_analyzer_for_weighted_graph_module<ModuleTraits>::Graph*&

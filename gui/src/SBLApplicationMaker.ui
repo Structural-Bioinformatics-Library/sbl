@@ -31,6 +31,9 @@
      <widget class="QFileDialog" name="fileDialog_loadApplication" native="true"/>
     </item>
     <item>
+     <widget class="QFileDialog" name="fileDialog_addModule" native="true"/>
+    </item>
+    <item>
      <widget class="QGraphicsView" name="graphicsView"/>
     </item>
    </layout>
@@ -138,18 +141,7 @@
        <property name="title">
         <string>Module / Loader List</string>
        </property>
-       <layout class="QHBoxLayout" name="horizontalLayout_7">
-        <item>
-         <widget class="QTextEdit" name="textEditModuleList">
-          <property name="undoRedoEnabled">
-           <bool>false</bool>
-          </property>
-          <property name="readOnly">
-           <bool>true</bool>
-          </property>
-         </widget>
-        </item>
-       </layout>
+       <layout class="QVBoxLayout" name="verticalLayout_2"/>
       </widget>
      </item>
      <item>
@@ -326,6 +318,7 @@
     <slot>create_new_application(QString)</slot>
     <slot>load_application(QString)</slot>
     <slot>build_current_application()</slot>
+    <slot>add_module_to_list(QString)</slot>
    </slots>
   </customwidget>
   <customwidget>
@@ -813,6 +806,38 @@
     <hint type="sourcelabel">
      <x>-1</x>
      <y>-1</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>407</x>
+     <y>349</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>action_Add_Loaders_Modules</sender>
+   <signal>activated()</signal>
+   <receiver>fileDialog_addModule</receiver>
+   <slot>show()</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>-1</x>
+     <y>-1</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>399</x>
+     <y>349</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>fileDialog_addModule</sender>
+   <signal>fileSelected(QString)</signal>
+   <receiver>centralwidget</receiver>
+   <slot>add_module_to_list(QString)</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>399</x>
+     <y>349</y>
     </hint>
     <hint type="destinationlabel">
      <x>407</x>

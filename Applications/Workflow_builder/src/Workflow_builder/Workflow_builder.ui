@@ -1,0 +1,795 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0">
+ <class>MainWindow</class>
+ <widget class="QMainWindow" name="MainWindow">
+  <property name="geometry">
+   <rect>
+    <x>0</x>
+    <y>0</y>
+    <width>1061</width>
+    <height>1054</height>
+   </rect>
+  </property>
+  <property name="windowTitle">
+   <string>Workflow Builder</string>
+  </property>
+  <widget class="QWidget" name="centralwidget">
+   <layout class="QHBoxLayout" name="horizontalLayout_7">
+    <item>
+     <widget class="QFileDialog" name="fileDIalog_New_Module" native="true"/>
+    </item>
+   </layout>
+   <zorder>scrollArea_Modules_list</zorder>
+   <zorder>fileDIalog_New_Module</zorder>
+  </widget>
+  <widget class="QMenuBar" name="menubar">
+   <property name="geometry">
+    <rect>
+     <x>0</x>
+     <y>0</y>
+     <width>1061</width>
+     <height>27</height>
+    </rect>
+   </property>
+   <widget class="QMenu" name="menu_Modules">
+    <property name="title">
+     <string>&amp;Modules</string>
+    </property>
+    <addaction name="action_New_Module"/>
+    <addaction name="action_Save_Module"/>
+    <addaction name="action_Save_Module_as"/>
+    <addaction name="action_Import_Module"/>
+   </widget>
+   <widget class="QMenu" name="menu_View">
+    <property name="title">
+     <string>&amp;View</string>
+    </property>
+    <addaction name="action_Modules"/>
+   </widget>
+   <addaction name="menu_View"/>
+   <addaction name="menu_Modules"/>
+  </widget>
+  <widget class="QStatusBar" name="statusbar"/>
+  <widget class="Workflow_builder_modules_manager" name="dockWidget_Modules">
+   <attribute name="dockWidgetArea">
+    <number>1</number>
+   </attribute>
+   <widget class="QWidget" name="dockWidgetContents_Modules">
+    <layout class="QHBoxLayout" name="horizontalLayout">
+     <item>
+      <widget class="QGroupBox" name="groupBox_Modules">
+       <property name="title">
+        <string>Modules</string>
+       </property>
+       <layout class="QHBoxLayout" name="horizontalLayout_3">
+        <item>
+         <widget class="QGroupBox" name="groupBox_Modules_list">
+          <property name="title">
+           <string>List:</string>
+          </property>
+          <layout class="QHBoxLayout" name="horizontalLayout_2">
+           <item>
+            <widget class="QListView" name="listView_Modules_list"/>
+           </item>
+          </layout>
+         </widget>
+        </item>
+        <item>
+         <widget class="QScrollArea" name="scrollArea_Modules_editor">
+          <property name="widgetResizable">
+           <bool>true</bool>
+          </property>
+          <widget class="QWidget" name="scrollAreaWidgetContents_Modules_editor">
+           <property name="geometry">
+            <rect>
+             <x>0</x>
+             <y>-55</y>
+             <width>416</width>
+             <height>1710</height>
+            </rect>
+           </property>
+           <layout class="QHBoxLayout" name="horizontalLayout_15">
+            <item>
+             <widget class="QGroupBox" name="groupBox_Modules_editor">
+              <property name="title">
+               <string>Editor:</string>
+              </property>
+              <layout class="QVBoxLayout" name="verticalLayout">
+               <item>
+                <layout class="QHBoxLayout" name="horizontalLayout_Modules_editor_name">
+                 <item>
+                  <widget class="QLabel" name="label_Modules_editor_name">
+                   <property name="text">
+                    <string>Name:</string>
+                   </property>
+                  </widget>
+                 </item>
+                 <item>
+                  <widget class="QLineEdit" name="lineEdit_Modules_editor_name">
+                   <property name="readOnly">
+                    <bool>true</bool>
+                   </property>
+                  </widget>
+                 </item>
+                </layout>
+               </item>
+               <item>
+                <widget class="QGroupBox" name="groupBox_Modules_editor_includes">
+                 <property name="title">
+                  <string>Includes</string>
+                 </property>
+                 <layout class="QHBoxLayout" name="horizontalLayout_16">
+                  <item>
+                   <layout class="QVBoxLayout" name="verticalLayout_Modules_editor_includes_edit">
+                    <item>
+                     <layout class="QHBoxLayout" name="horizontalLayout_Modules_editor_includes_edit_type">
+                      <item>
+                       <widget class="QLabel" name="label_Modules_editor_includes_edit_type">
+                        <property name="text">
+                         <string>Name:</string>
+                        </property>
+                       </widget>
+                      </item>
+                      <item>
+                       <widget class="QLineEdit" name="lineEdit_Modules_editor_includes_edit_type"/>
+                      </item>
+                     </layout>
+                    </item>
+                    <item>
+                     <layout class="QHBoxLayout" name="horizontalLayout_Modules_editor_includes_edit">
+                      <item>
+                       <widget class="QPushButton" name="pushButton_Modules_editor_includes_add">
+                        <property name="text">
+                         <string>Add</string>
+                        </property>
+                       </widget>
+                      </item>
+                      <item>
+                       <widget class="QPushButton" name="pushButton_Modules_editor_includes_delete">
+                        <property name="text">
+                         <string>Delete</string>
+                        </property>
+                       </widget>
+                      </item>
+                     </layout>
+                    </item>
+                   </layout>
+                  </item>
+                  <item>
+                   <widget class="QListView" name="listView_Modules_editor_includes_list"/>
+                  </item>
+                 </layout>
+                </widget>
+               </item>
+               <item>
+                <widget class="QGroupBox" name="groupBox_Modules_editor_types">
+                 <property name="title">
+                  <string>Traits Types</string>
+                 </property>
+                 <layout class="QHBoxLayout" name="horizontalLayout_4">
+                  <item>
+                   <layout class="QVBoxLayout" name="verticalLayout_Modules_editor_types_edit">
+                    <item>
+                     <layout class="QHBoxLayout" name="horizontalLayout_Modules_editor_types_edit_type">
+                      <item>
+                       <widget class="QLabel" name="label_Modules_editor_types_edit_type">
+                        <property name="text">
+                         <string>Type:</string>
+                        </property>
+                       </widget>
+                      </item>
+                      <item>
+                       <widget class="QLineEdit" name="lineEdit_Modules_editor_types_edit_type"/>
+                      </item>
+                     </layout>
+                    </item>
+                    <item>
+                     <layout class="QHBoxLayout" name="horizontalLayout_Modules_editor_types_edit">
+                      <item>
+                       <widget class="QPushButton" name="pushButton_Modules_editor_types_add">
+                        <property name="text">
+                         <string>Add</string>
+                        </property>
+                       </widget>
+                      </item>
+                      <item>
+                       <widget class="QPushButton" name="pushButton_Modules_editor_types_delete">
+                        <property name="text">
+                         <string>Delete</string>
+                        </property>
+                       </widget>
+                      </item>
+                     </layout>
+                    </item>
+                   </layout>
+                  </item>
+                  <item>
+                   <widget class="QListView" name="listView_Modules_editor_types_list"/>
+                  </item>
+                 </layout>
+                </widget>
+               </item>
+               <item>
+                <widget class="QGroupBox" name="groupBox_Modules_editor_input">
+                 <property name="title">
+                  <string>Input</string>
+                 </property>
+                 <layout class="QHBoxLayout" name="horizontalLayout_12">
+                  <item>
+                   <layout class="QVBoxLayout" name="verticalLayout_Modules_editor_input_edit">
+                    <item>
+                     <layout class="QHBoxLayout" name="horizontalLayout_Modules_editor_input_edit_type">
+                      <item>
+                       <widget class="QLabel" name="label_Modules_editor_input_edit_type">
+                        <property name="text">
+                         <string>Type :</string>
+                        </property>
+                       </widget>
+                      </item>
+                      <item>
+                       <widget class="QLineEdit" name="lineEdit_Modules_editor_input_edit_type"/>
+                      </item>
+                     </layout>
+                    </item>
+                    <item>
+                     <layout class="QHBoxLayout" name="horizontalLayout_Modules_editor_input_edit_name">
+                      <item>
+                       <widget class="QLabel" name="label_Modules_editor_input_edit_name">
+                        <property name="text">
+                         <string>Name:</string>
+                        </property>
+                       </widget>
+                      </item>
+                      <item>
+                       <widget class="QLineEdit" name="lineEdit_Modules_editor_input_edit_name"/>
+                      </item>
+                     </layout>
+                    </item>
+                    <item>
+                     <layout class="QHBoxLayout" name="horizontalLayout_Modules_editor_input_edit_default">
+                      <item>
+                       <widget class="QLabel" name="label_Modules_editor_input_edit_default">
+                        <property name="text">
+                         <string>Default</string>
+                        </property>
+                       </widget>
+                      </item>
+                      <item>
+                       <widget class="QLineEdit" name="lineEdit_Modules_editor_input_edit_default"/>
+                      </item>
+                     </layout>
+                    </item>
+                    <item>
+                     <layout class="QHBoxLayout" name="horizontalLayout_Modules_editor_input_edit">
+                      <item>
+                       <widget class="QPushButton" name="pushButton_Modules_editor_input_add">
+                        <property name="text">
+                         <string>Add</string>
+                        </property>
+                       </widget>
+                      </item>
+                      <item>
+                       <widget class="QPushButton" name="pushButton_Modules_editor_input_delete">
+                        <property name="text">
+                         <string>Delete</string>
+                        </property>
+                       </widget>
+                      </item>
+                     </layout>
+                    </item>
+                   </layout>
+                  </item>
+                  <item>
+                   <widget class="QListView" name="listView_Modules_editor_input_list"/>
+                  </item>
+                 </layout>
+                </widget>
+               </item>
+               <item>
+                <widget class="QGroupBox" name="groupBox_Modules_editor_output">
+                 <property name="title">
+                  <string>Output</string>
+                 </property>
+                 <layout class="QHBoxLayout" name="horizontalLayout_13">
+                  <item>
+                   <layout class="QVBoxLayout" name="verticalLayout_Modules_editor_output_edit">
+                    <item>
+                     <layout class="QHBoxLayout" name="horizontalLayout_Modules_editor_output_edit_type">
+                      <item>
+                       <widget class="QLabel" name="label_Modules_editor_output_edit_type">
+                        <property name="text">
+                         <string>Type :</string>
+                        </property>
+                       </widget>
+                      </item>
+                      <item>
+                       <widget class="QLineEdit" name="lineEdit_Modules_editor_output_edit_type"/>
+                      </item>
+                     </layout>
+                    </item>
+                    <item>
+                     <layout class="QHBoxLayout" name="horizontalLayout_Modules_editor_output_edit_name">
+                      <item>
+                       <widget class="QLabel" name="label_Modules_editor_output_edit_name">
+                        <property name="text">
+                         <string>Name:</string>
+                        </property>
+                       </widget>
+                      </item>
+                      <item>
+                       <widget class="QLineEdit" name="lineEdit_Modules_editor_output_edit_name"/>
+                      </item>
+                     </layout>
+                    </item>
+                    <item>
+                     <layout class="QHBoxLayout" name="horizontalLayout_Modules_editor_output_edit_default">
+                      <item>
+                       <widget class="QLabel" name="label_Modules_editor_output_edit_default">
+                        <property name="text">
+                         <string>Default</string>
+                        </property>
+                       </widget>
+                      </item>
+                      <item>
+                       <widget class="QLineEdit" name="lineEdit_Modules_editor_output_edit_default"/>
+                      </item>
+                     </layout>
+                    </item>
+                    <item>
+                     <layout class="QHBoxLayout" name="horizontalLayout_Modules_editor_output_edit">
+                      <item>
+                       <widget class="QPushButton" name="pushButton_Modules_editor_output_add">
+                        <property name="text">
+                         <string>Add</string>
+                        </property>
+                       </widget>
+                      </item>
+                      <item>
+                       <widget class="QPushButton" name="pushButton_Modules_editor_output_delete">
+                        <property name="text">
+                         <string>Delete</string>
+                        </property>
+                       </widget>
+                      </item>
+                     </layout>
+                    </item>
+                   </layout>
+                  </item>
+                  <item>
+                   <widget class="QListView" name="listView_Modules_editor_output_list"/>
+                  </item>
+                 </layout>
+                </widget>
+               </item>
+               <item>
+                <widget class="QGroupBox" name="groupBox_Modules_editor_parameters">
+                 <property name="title">
+                  <string>Parameters</string>
+                 </property>
+                 <layout class="QHBoxLayout" name="horizontalLayout_14">
+                  <item>
+                   <layout class="QVBoxLayout" name="verticalLayout_Modules_editor_parameters_edit">
+                    <item>
+                     <layout class="QHBoxLayout" name="horizontalLayout_Modules_editor_parameters_edit_type">
+                      <item>
+                       <widget class="QLabel" name="label_Modules_editor_parameters_edit_type">
+                        <property name="text">
+                         <string>Type    :</string>
+                        </property>
+                       </widget>
+                      </item>
+                      <item>
+                       <widget class="QLineEdit" name="lineEdit_Modules_editor_parameters_edit_type"/>
+                      </item>
+                     </layout>
+                    </item>
+                    <item>
+                     <layout class="QHBoxLayout" name="horizontalLayout_Modules_editor_parameters_edit_name">
+                      <item>
+                       <widget class="QLabel" name="label_Modules_editor_parameters_edit_name">
+                        <property name="text">
+                         <string>Name  :</string>
+                        </property>
+                       </widget>
+                      </item>
+                      <item>
+                       <widget class="QLineEdit" name="lineEdit_Modules_editor_parameters_edit_name"/>
+                      </item>
+                     </layout>
+                    </item>
+                    <item>
+                     <layout class="QHBoxLayout" name="horizontalLayout_Modules_editor_parameters_edit_option">
+                      <item>
+                       <widget class="QLabel" name="label_Modules_editor_parameters_edit_option">
+                        <property name="text">
+                         <string>Option:</string>
+                        </property>
+                       </widget>
+                      </item>
+                      <item>
+                       <widget class="QLineEdit" name="lineEdit_Modules_editor_parameters_edit_option"/>
+                      </item>
+                     </layout>
+                    </item>
+                    <item>
+                     <layout class="QHBoxLayout" name="horizontalLayout_Modules_editor_parameters_edit_help">
+                      <item>
+                       <widget class="QLabel" name="label_Modules_editor_parameters_edit_help">
+                        <property name="text">
+                         <string>Help   :</string>
+                        </property>
+                       </widget>
+                      </item>
+                      <item>
+                       <widget class="QLineEdit" name="lineEdit_Modules_editor_parameters_edit_help"/>
+                      </item>
+                     </layout>
+                    </item>
+                    <item>
+                     <layout class="QHBoxLayout" name="horizontalLayout_Modules_editor_parameters_edit">
+                      <item>
+                       <widget class="QPushButton" name="pushButton_Modules_editor_parameters_add">
+                        <property name="text">
+                         <string>Add</string>
+                        </property>
+                       </widget>
+                      </item>
+                      <item>
+                       <widget class="QPushButton" name="pushButton_Modules_editor_parameters_delete">
+                        <property name="text">
+                         <string>Delete</string>
+                        </property>
+                       </widget>
+                      </item>
+                     </layout>
+                    </item>
+                   </layout>
+                  </item>
+                  <item>
+                   <widget class="QListView" name="listView_Modules_editor_parameters_list"/>
+                  </item>
+                 </layout>
+                </widget>
+               </item>
+               <item>
+                <widget class="QGroupBox" name="groupBox_Modules_editor_mandatory_requirements">
+                 <property name="title">
+                  <string>Mandatory Requirements</string>
+                 </property>
+                 <layout class="QVBoxLayout" name="verticalLayout_2">
+                  <item>
+                   <widget class="QGroupBox" name="groupBox_Modules_editor_mandatory_requirements_run">
+                    <property name="title">
+                     <string>void run(bool verbose, std::ostream out)</string>
+                    </property>
+                    <layout class="QHBoxLayout" name="horizontalLayout_5">
+                     <item>
+                      <widget class="QPlainTextEdit" name="plainTextEdit_Modules_editor_mandatory_requirements_run"/>
+                     </item>
+                    </layout>
+                   </widget>
+                  </item>
+                  <item>
+                   <widget class="QGroupBox" name="groupBox_Modules_editor_mandatory_requirements_is_runnable">
+                    <property name="title">
+                     <string>bool is_runnable(void)const</string>
+                    </property>
+                    <layout class="QHBoxLayout" name="horizontalLayout_6">
+                     <item>
+                      <widget class="QPlainTextEdit" name="plainTextEdit_Modules_editor_mandatory_requirements_is_runnable"/>
+                     </item>
+                    </layout>
+                   </widget>
+                  </item>
+                  <item>
+                   <widget class="QGroupBox" name="groupBox_Modules_editor_mandatory_requirements_statistics">
+                    <property name="title">
+                     <string>void statistics(std::ostream out)</string>
+                    </property>
+                    <layout class="QHBoxLayout" name="horizontalLayout_8">
+                     <item>
+                      <widget class="QPlainTextEdit" name="plainTextEdit_Modules_editor_mandatory_requirements_statistics"/>
+                     </item>
+                    </layout>
+                   </widget>
+                  </item>
+                 </layout>
+                </widget>
+               </item>
+               <item>
+                <widget class="QGroupBox" name="groupBox_Modules_editor_optional_requirements">
+                 <property name="title">
+                  <string>Optional Requirements</string>
+                 </property>
+                 <layout class="QVBoxLayout" name="verticalLayout_3">
+                  <item>
+                   <widget class="QGroupBox" name="groupBox_Modules_editor_optional_requirements_check_options">
+                    <property name="title">
+                     <string>bool check_options(std::string message)const</string>
+                    </property>
+                    <layout class="QHBoxLayout" name="horizontalLayout_9">
+                     <item>
+                      <widget class="QPlainTextEdit" name="plainTextEdit_Modules_editor_optional_requirements_check_options"/>
+                     </item>
+                    </layout>
+                   </widget>
+                  </item>
+                  <item>
+                   <widget class="QGroupBox" name="groupBox_Modules_editor_optional_requirements_output_prefix">
+                    <property name="title">
+                     <string>std::string get_output_prefix(void)const</string>
+                    </property>
+                    <layout class="QHBoxLayout" name="horizontalLayout_10">
+                     <item>
+                      <widget class="QPlainTextEdit" name="plainTextEdit_Modules_editor_optional_requirements_output_prefix"/>
+                     </item>
+                    </layout>
+                   </widget>
+                  </item>
+                  <item>
+                   <widget class="QGroupBox" name="groupBox_Modules_editor_optional_requirements_report">
+                    <property name="title">
+                     <string>void report(std::string prefix)</string>
+                    </property>
+                    <layout class="QHBoxLayout" name="horizontalLayout_11">
+                     <item>
+                      <widget class="QPlainTextEdit" name="plainTextEdit_Modules_editor_optional_requirements_report"/>
+                     </item>
+                    </layout>
+                   </widget>
+                  </item>
+                 </layout>
+                </widget>
+               </item>
+              </layout>
+             </widget>
+            </item>
+           </layout>
+          </widget>
+         </widget>
+        </item>
+       </layout>
+      </widget>
+     </item>
+    </layout>
+   </widget>
+  </widget>
+  <action name="action_New_Module">
+   <property name="text">
+    <string>&amp;New Module</string>
+   </property>
+  </action>
+  <action name="action_Save_Module">
+   <property name="text">
+    <string>&amp;Save Module</string>
+   </property>
+  </action>
+  <action name="action_Save_Module_as">
+   <property name="text">
+    <string>Save Module as</string>
+   </property>
+  </action>
+  <action name="action_Import_Module">
+   <property name="text">
+    <string>&amp;Import Module(s)</string>
+   </property>
+  </action>
+  <action name="action_Modules">
+   <property name="checkable">
+    <bool>true</bool>
+   </property>
+   <property name="checked">
+    <bool>true</bool>
+   </property>
+   <property name="text">
+    <string>&amp;Modules</string>
+   </property>
+  </action>
+ </widget>
+ <customwidgets>
+  <customwidget>
+   <class>Workflow_builder_modules_manager</class>
+   <extends>QDockWidget</extends>
+   <header>Workflow_builder_modules_manager.hpp</header>
+   <container>1</container>
+   <slots>
+    <signal>name_updated(QString)</signal>
+    <signal>run_content_updated(QString)</signal>
+    <signal>is_runnable_content_updated(QString)</signal>
+    <signal>statistics_content_updated(QString)</signal>
+    <signal>check_options_content_updated(QString)</signal>
+    <signal>get_output_prefix_content_updated(QString)</signal>
+    <signal>report_content_updated(QString)</signal>
+    <slot>create_new_module(QString)</slot>
+   </slots>
+  </customwidget>
+  <customwidget>
+   <class>QFileDialog</class>
+   <extends>QWidget</extends>
+   <header location="global">QFileDialog</header>
+   <container>1</container>
+   <slots>
+    <signal>fileSelected(QString)</signal>
+   </slots>
+  </customwidget>
+ </customwidgets>
+ <resources/>
+ <connections>
+  <connection>
+   <sender>action_Modules</sender>
+   <signal>toggled(bool)</signal>
+   <receiver>dockWidget_Modules</receiver>
+   <slot>setVisible(bool)</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>-1</x>
+     <y>-1</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>228</x>
+     <y>527</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>dockWidget_Modules</sender>
+   <signal>visibilityChanged(bool)</signal>
+   <receiver>action_Modules</receiver>
+   <slot>setChecked(bool)</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>228</x>
+     <y>527</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>-1</x>
+     <y>-1</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>action_New_Module</sender>
+   <signal>activated()</signal>
+   <receiver>fileDIalog_New_Module</receiver>
+   <slot>show()</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>-1</x>
+     <y>-1</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>762</x>
+     <y>527</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>fileDIalog_New_Module</sender>
+   <signal>fileSelected(QString)</signal>
+   <receiver>dockWidget_Modules</receiver>
+   <slot>create_new_module(QString)</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>762</x>
+     <y>527</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>228</x>
+     <y>527</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>dockWidget_Modules</sender>
+   <signal>check_options_content_updated(QString)</signal>
+   <receiver>plainTextEdit_Modules_editor_optional_requirements_check_options</receiver>
+   <slot>setPlainText(QString)</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>228</x>
+     <y>527</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>522</x>
+     <y>1288</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>dockWidget_Modules</sender>
+   <signal>get_output_prefix_content_updated(QString)</signal>
+   <receiver>plainTextEdit_Modules_editor_optional_requirements_output_prefix</receiver>
+   <slot>setPlainText(QString)</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>228</x>
+     <y>527</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>522</x>
+     <y>1405</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>dockWidget_Modules</sender>
+   <signal>is_runnable_content_updated(QString)</signal>
+   <receiver>plainTextEdit_Modules_editor_mandatory_requirements_is_runnable</receiver>
+   <slot>setPlainText(QString)</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>228</x>
+     <y>527</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>522</x>
+     <y>1018</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>dockWidget_Modules</sender>
+   <signal>name_updated(QString)</signal>
+   <receiver>lineEdit_Modules_editor_name</receiver>
+   <slot>setText(QString)</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>228</x>
+     <y>527</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>538</x>
+     <y>137</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>dockWidget_Modules</sender>
+   <signal>report_content_updated(QString)</signal>
+   <receiver>plainTextEdit_Modules_editor_optional_requirements_report</receiver>
+   <slot>setPlainText(QString)</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>228</x>
+     <y>527</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>522</x>
+     <y>1522</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>dockWidget_Modules</sender>
+   <signal>run_content_updated(QString)</signal>
+   <receiver>plainTextEdit_Modules_editor_mandatory_requirements_run</receiver>
+   <slot>setPlainText(QString)</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>228</x>
+     <y>527</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>522</x>
+     <y>901</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>dockWidget_Modules</sender>
+   <signal>statistics_content_updated(QString)</signal>
+   <receiver>plainTextEdit_Modules_editor_mandatory_requirements_statistics</receiver>
+   <slot>setPlainText(QString)</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>228</x>
+     <y>527</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>522</x>
+     <y>1135</y>
+    </hint>
+   </hints>
+  </connection>
+ </connections>
+</ui>

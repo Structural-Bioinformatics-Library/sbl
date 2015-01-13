@@ -60,7 +60,13 @@ namespace SBL
   
     /**
        \addPackageComponent{Morse_Smale_Witten_chain_complex, T_Distance_default_for_graph,
-       Base distance over vertices of a graph (1 if there is an edge, 0 otherwise)
+       Base distance over vertices of a graph,
+
+       \details It is 1 if there is an edge between two vertices\, 0 otherwise.
+
+       \tparam GraphType Type for the input graph.
+
+       \tparam NT Number type.
 
        }
     */
@@ -115,18 +121,18 @@ namespace SBL
        Algorithm: 
 
        \li compute the pseudo gradient graph: create a map from
-       vertices to them selves. For each edge e, let u its highest
-       incident vertex, and v the vertex associated to u in the map:
-       if u == v or if (u,v) has a lower absolute gradient than e,
+       vertices to them selves. For each edge e\, let u its highest
+       incident vertex\, and v the vertex associated to u in the map:
+       if u == v or if (u\,v) has a lower absolute gradient than e\,
        replace v by the other incident vertex of e.
 
-       \li we sort the vertices by increasing height, and associates
+       \li we sort the vertices by increasing height\, and associates
        to each vertex the minimum it flows to. 
 
        \li run tomato algorithm: when processing the lower star of a
-       vertex, each c.c to map each vertex to its associated cc. If more than one cc, we just check all
-       the different ccs, and map each vertex .  minima we associate
-       the minimum merging several ccs, check the minimum
+       vertex\, each c.c to map each vertex to its associated cc. If more than one cc\, we just check all
+       the different ccs\, and map each vertex .  minima we associate
+       the minimum merging several ccs\, check the minimum
 
        \tparam GraphType Graph from which the complex is constructed.
 
