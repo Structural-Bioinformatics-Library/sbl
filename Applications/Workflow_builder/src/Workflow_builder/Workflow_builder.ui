@@ -16,11 +16,15 @@
   <widget class="QWidget" name="centralwidget">
    <layout class="QHBoxLayout" name="horizontalLayout_7">
     <item>
-     <widget class="QFileDialog" name="fileDIalog_New_Module" native="true"/>
+     <widget class="QFileDialog" name="fileDialog_Import_Module" native="true"/>
+    </item>
+    <item>
+     <widget class="QFileDialog" name="fileDialog_Module_Save_as" native="true"/>
+    </item>
+    <item>
+     <widget class="QFileDialog" name="fileDialog_New_Module" native="true"/>
     </item>
    </layout>
-   <zorder>scrollArea_Modules_list</zorder>
-   <zorder>fileDIalog_New_Module</zorder>
   </widget>
   <widget class="QMenuBar" name="menubar">
    <property name="geometry">
@@ -69,7 +73,7 @@
           </property>
           <layout class="QHBoxLayout" name="horizontalLayout_2">
            <item>
-            <widget class="QListView" name="listView_Modules_list"/>
+            <widget class="QListWidget" name="listWidget_Modules_list"/>
            </item>
           </layout>
          </widget>
@@ -83,8 +87,8 @@
            <property name="geometry">
             <rect>
              <x>0</x>
-             <y>-55</y>
-             <width>416</width>
+             <y>-252</y>
+             <width>510</width>
              <height>1710</height>
             </rect>
            </property>
@@ -156,7 +160,7 @@
                    </layout>
                   </item>
                   <item>
-                   <widget class="QListView" name="listView_Modules_editor_includes_list"/>
+                   <widget class="QListWidget" name="listWidget_Modules_editor_includes_list"/>
                   </item>
                  </layout>
                 </widget>
@@ -204,7 +208,7 @@
                    </layout>
                   </item>
                   <item>
-                   <widget class="QListView" name="listView_Modules_editor_types_list"/>
+                   <widget class="QListWidget" name="listWidget_Modules_editor_types_list"/>
                   </item>
                  </layout>
                 </widget>
@@ -280,7 +284,7 @@
                    </layout>
                   </item>
                   <item>
-                   <widget class="QListView" name="listView_Modules_editor_input_list"/>
+                   <widget class="QListWidget" name="listWidget_Modules_editor_input_list"/>
                   </item>
                  </layout>
                 </widget>
@@ -356,7 +360,7 @@
                    </layout>
                   </item>
                   <item>
-                   <widget class="QListView" name="listView_Modules_editor_output_list"/>
+                   <widget class="QListWidget" name="listWidget_Modules_editor_output_list"/>
                   </item>
                  </layout>
                 </widget>
@@ -446,7 +450,7 @@
                    </layout>
                   </item>
                   <item>
-                   <widget class="QListView" name="listView_Modules_editor_parameters_list"/>
+                   <widget class="QListWidget" name="listWidget_Modules_editor_parameters_list"/>
                   </item>
                  </layout>
                 </widget>
@@ -600,7 +604,15 @@
     <signal>check_options_content_updated(QString)</signal>
     <signal>get_output_prefix_content_updated(QString)</signal>
     <signal>report_content_updated(QString)</signal>
+    <signal>added_module_include(QString)</signal>
+    <signal>deleted_module_include(QListWidgetItem*)</signal>
     <slot>create_new_module(QString)</slot>
+    <slot>save_module_as(QString)</slot>
+    <slot>import_modules(QString)</slot>
+    <slot>update_current_module_include_name(QString)</slot>
+    <slot>add_module_include()</slot>
+    <slot>delete_module_include()</slot>
+    <slot>select_module(QListWidgetItem*)</slot>
    </slots>
   </customwidget>
   <customwidget>
@@ -650,7 +662,7 @@
   <connection>
    <sender>action_New_Module</sender>
    <signal>activated()</signal>
-   <receiver>fileDIalog_New_Module</receiver>
+   <receiver>fileDialog_New_Module</receiver>
    <slot>show()</slot>
    <hints>
     <hint type="sourcelabel">
@@ -664,7 +676,7 @@
    </hints>
   </connection>
   <connection>
-   <sender>fileDIalog_New_Module</sender>
+   <sender>fileDialog_New_Module</sender>
    <signal>fileSelected(QString)</signal>
    <receiver>dockWidget_Modules</receiver>
    <slot>create_new_module(QString)</slot>
@@ -788,6 +800,134 @@
     <hint type="destinationlabel">
      <x>522</x>
      <y>1135</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>action_Save_Module_as</sender>
+   <signal>activated()</signal>
+   <receiver>fileDialog_Module_Save_as</receiver>
+   <slot>show()</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>-1</x>
+     <y>-1</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>915</x>
+     <y>527</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>fileDialog_Module_Save_as</sender>
+   <signal>fileSelected(QString)</signal>
+   <receiver>dockWidget_Modules</receiver>
+   <slot>save_module_as(QString)</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>915</x>
+     <y>527</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>428</x>
+     <y>527</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>action_Import_Module</sender>
+   <signal>activated()</signal>
+   <receiver>fileDialog_Import_Module</receiver>
+   <slot>show()</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>-1</x>
+     <y>-1</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>899</x>
+     <y>527</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>fileDialog_Import_Module</sender>
+   <signal>fileSelected(QString)</signal>
+   <receiver>dockWidget_Modules</receiver>
+   <slot>import_modules(QString)</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>899</x>
+     <y>527</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>428</x>
+     <y>527</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>lineEdit_Modules_editor_includes_edit_type</sender>
+   <signal>textChanged(QString)</signal>
+   <receiver>dockWidget_Modules</receiver>
+   <slot>update_current_module_include_name(QString)</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>471</x>
+     <y>202</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>428</x>
+     <y>527</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>pushButton_Modules_editor_includes_add</sender>
+   <signal>clicked()</signal>
+   <receiver>dockWidget_Modules</receiver>
+   <slot>add_module_include()</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>402</x>
+     <y>242</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>428</x>
+     <y>527</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>pushButton_Modules_editor_includes_delete</sender>
+   <signal>clicked()</signal>
+   <receiver>dockWidget_Modules</receiver>
+   <slot>delete_module_include()</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>493</x>
+     <y>242</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>428</x>
+     <y>527</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>listWidget_Modules_list</sender>
+   <signal>itemClicked(QListWidgetItem*)</signal>
+   <receiver>dockWidget_Modules</receiver>
+   <slot>select_module(QListWidgetItem*)</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>170</x>
+     <y>553</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>428</x>
+     <y>527</y>
     </hint>
    </hints>
   </connection>

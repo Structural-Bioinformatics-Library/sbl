@@ -10,8 +10,10 @@
 #include <fstream>
 #include <iostream>
 #include <sstream>
+#include <set>
 #include <boost/filesystem.hpp>
 #include <boost/algorithm/string.hpp>
+#include <boost/regex.hpp>
 
 class Workflow_builder_modules_manager : public QDockWidget
 {
@@ -25,8 +27,8 @@ public:
   {
     std::string                         name;
     boost::filesystem::path             path;
-    std::list<std::string>              includes;
-    std::list<std::string>              traits_types;
+    std::set<std::string>               includes;
+    std::set<std::string>               traits_types;
     std::map<std::string, std::string>  input_name_to_type;
     std::map<std::string, std::string>  input_name_to_default;
     std::map<std::string, std::string>  output_name_to_type;
@@ -46,8 +48,12 @@ public:
 
 private:
 
+  std::string                           m_current_include_name;
   std::string                           m_current_module_name;
   std::map<std::string, Module_content> m_name_to_content;
+  
+  QListWidget*                          m_listWidget_Modules_list;
+  QListWidget*                          m_listWidget_Modules_editor_includes_list;
 
   //Constructor / Destructor
 
@@ -56,6 +62,15 @@ public:
   inline Workflow_builder_modules_manager(QWidget* parent)
     : QDockWidget(parent)
   {
+  }
+
+public:
+
+  template <class Viewer>
+  void initialize_widgets(Viewer& viewer)
+  {
+    this->m_listWidget_Modules_editor_includes_list = viewer.listWidget_Modules_editor_includes_list;
+    this->m_listWidget_Modules_list = viewer.listWidget_Modules_list;
   }
   
 
@@ -71,28 +86,6 @@ signals:
 
 public slots:
 
-  // void add_module_to_list(const QString& file_name)
-  // {
-  //   boost::filesystem::path p(file_name.toStdString());
-  //   if(!boost::filesystem::exists(p) || !boost::filesystem::is_regular_file(p))
-  //     {
-  // 	std::cerr << "Workflow file does not exist !" << std::endl;
-  // 	return;
-  //     }
-  //   QPushButtonModule* module_button = new QPushButtonModule(this->m_module_files.size(), p.stem().string().c_str());
-  //   this->m_modules_list->addWidget(module_button);
-  //   QObject::connect(module_button, SIGNAL(clicked(unsigned)), this, SLOT(module_pushed(unsigned)));
-
-  //   this->m_module_files.push_back(file_name.toStdString());
-  //   this->m_module_buttons.push_back(module_button);
-  // }
-
-  // void module_pushed(unsigned i)
-  // {
-  //   this->m_graphics_view->setScene(new QGraphicsScene());
-  //   this->m_graphics_view->scene()->addEllipse(10, 10, 100, 50)->setFlag(QGraphicsItem::ItemIsMovable, true);
-  // }
-
   void create_new_module(const QString& file_name)
   {
     //Check that the file does not exist
@@ -102,7 +95,7 @@ public slots:
 	std::cerr << "File exists !" << std::endl;
 	return;
       }
-    
+
     //Create default content
     this->m_name_to_content.insert(std::make_pair(p.stem().string(), Module_content()));
     Module_content& content = this->m_name_to_content.find(p.stem().string())->second;
@@ -119,6 +112,9 @@ public slots:
 
     //Set current module
     this->m_current_module_name = content.name;
+    this->m_current_include_name = "";
+
+    this->m_listWidget_Modules_list->addItem(QString(this->m_current_module_name.c_str()));
 
     //create the file
     this->save_module();
@@ -136,7 +132,8 @@ public slots:
 
   void save_module(void)
   {
-    if(this->m_name_to_content.find(this->m_current_module_name) == this->m_name_to_content.end());
+    if(this->m_name_to_content.find(this->m_current_module_name) == this->m_name_to_content.end())
+      return;
 
     Module_content& content = this->m_name_to_content.find(this->m_current_module_name)->second;
     std::ofstream out(content.path.string().c_str());
@@ -148,8 +145,8 @@ public slots:
     //includes
     out << std::endl;
     out << "#include <SBL/Modules/Module_base.hpp>" << std::endl;
-    for(std::list<std::string>::const_iterator it = content.includes.begin(); it != content.includes.end(); it++)
-      out << "#include <" << *it << ">" << std::endl;
+    for(std::set<std::string>::const_iterator it = content.includes.begin(); it != content.includes.end(); it++)
+      out << "#include " << *it << std::endl;
     
     //namespaces
     out << std::endl;
@@ -170,7 +167,7 @@ public slots:
     out << "    public:" << std::endl << std::endl;
     out << "      typedef T_" << content.name << "<ModuleTraits>  Self;" << std::endl << std::endl;
     out << "      typedef SBL::Modules::Module_base Base;" << std::endl << std::endl;
-    for(std::list<std::string>::const_iterator it = content.includes.begin(); it != content.includes.end(); it++)
+    for(std::set<std::string>::const_iterator it = content.includes.begin(); it != content.includes.end(); it++)
       out << "      typedef typename ModuleTraits::" << *it << "  " << *it << std::endl << std::endl;
 
     //input
@@ -238,27 +235,27 @@ public slots:
     out << "      inline void run(bool verbose, std::ostream& out)" << std::endl;
     out << "      {" << std::endl;
     out << content.run_content << std::endl;
-    out << "      }" << std::endl << std::endl;
+    out << "      }//end method" << std::endl << std::endl;
 
     out << "      inline bool is_runnable(void)const" << std::endl;
     out << "      {" << std::endl;
     out << content.is_runnable_content << std::endl;
-    out << "      }" << std::endl << std::endl;
+    out << "      }//end method" << std::endl << std::endl;
 
     out << "      inline void statistics(std::ostream& out)" << std::endl;
     out << "      {" << std::endl;
     out << content.statistics_content << std::endl;
-    out << "      }" << std::endl << std::endl;
+    out << "      }//end method" << std::endl << std::endl;
 
     out << "      inline Self* clone(void)const" << std::endl;
     out << "      {" << std::endl;
     out << "        return new Self(*this);" << std::endl;
-    out << "      }" << std::endl << std::endl;
+    out << "      }//end method" << std::endl << std::endl;
 
     out << "      inline std::string get_name(void)const" << std::endl;
     out << "      {" << std::endl;
     out << "        return \"SBL::Modules::T_" << content.name << "\";" << std::endl;
-    out << "      }" << std::endl << std::endl;
+    out << "      }//end method" << std::endl << std::endl;
 
     //optional requirements
     out << "      //Optional Requirements" << std::endl << std::endl;
@@ -267,32 +264,32 @@ public slots:
     out << "      virtual inline const boost::program_options::options_description* get_options(void)const" << std::endl;
     out << "      {" << std::endl;
     out << "        return Base::get_options();" << std::endl;
-    out << "      }" << std::endl << std::endl;
+    out << "      }//end method" << std::endl << std::endl;
 
     out << "      virtual inline boost::program_options::options_description* get_options(void)" << std::endl;
     out << "      {" << std::endl;
     out << "        return Base::get_options();" << std::endl;
-    out << "      }" << std::endl << std::endl;
+    out << "      }//end method" << std::endl << std::endl;
 
     out << "      virtual inline bool check_options(std::string& message)const" << std::endl;
     out << "      {" << std::endl;
     out << content.check_options_content << std::endl;
-    out << "      }" << std::endl << std::endl;
+    out << "      }//end method" << std::endl << std::endl;
 
     out << "      virtual inline std::string get_output_prefix(void)const" << std::endl;
     out << "      {" << std::endl;
     out << content.get_output_prefix_content << std::endl;
-    out << "      }" << std::endl << std::endl;
+    out << "      }//end method" << std::endl << std::endl;
 
     out << "      virtual inline void report(const std::string& prefix)" << std::endl;
     out << "      {" << std::endl;
     out << content.report_content << std::endl;
-    out << "      }" << std::endl << std::endl;
+    out << "      }//end method" << std::endl << std::endl;
 
     out << "      virtual inline bool is_logical_module(void)const" << std::endl;
     out << "      {" << std::endl;
     out << "        return Base::is_logical_module();" << std::endl;
-    out << "      }" << std::endl << std::endl;
+    out << "      }//end method" << std::endl << std::endl;
 
       
     //end
@@ -305,94 +302,225 @@ public slots:
     out.close();
   }
 
-  // void create_new_module(const QString& file_name)
-  // {
-  //   boost::filesystem::path p(file_name.toStdString());
-  //   if(boost::filesystem::exists(p))
-  //     {
-  // 	std::cerr << "File exists !" << std::endl;
-  // 	return;
-  //     }
+  void save_module_as(const QString& file_name)
+  {
+    if(this->m_name_to_content.find(this->m_current_module_name) == this->m_name_to_content.end())
+      return;
+
+    Module_content& content = this->m_name_to_content.find(this->m_current_module_name)->second;
+    content.path = boost::filesystem::path(file_name.toStdString());
+    this->save_module();
+  }
+
+  void import_modules(const QString& path_name)
+  {
+    //Check that path exists and is a file
+    boost::filesystem::path p(path_name.toStdString());
+    if(!boost::filesystem::exists(p) || !boost::filesystem::is_regular_file(p))
+      {
+	std::cerr << "File does not exist !" << std::endl;
+	return;
+      }
     
-  //   std::ofstream out_creation(file_name.toStdString().c_str());
-  //   out_creation.close();
-  //   assert(boost::filesystem::exists(p) && boost::filesystem::is_regular_file(p));
-
-  //   this->m_current_file_name =  p.string();
-
-  //   std::string module_name = p.stem().string();
-
-  //   std::ostringstream module_content_oss;  
-  //   module_content_oss << "#ifndef _SBL_MODULES_" << boost::to_upper_copy(module_name) << "_HPP_" << std::endl;
-  //   module_content_oss << "#define _SBL_MODULES_" << boost::to_upper_copy(module_name) << "_HPP_" << std::endl;
-
-  //   module_content_oss << std::endl;
-
-  //   module_content_oss << "template <class ModuleTraits>" << std::endl;
-  //   module_content_oss << "class T_" << module_name << " : public SBL::Modules::Module_base" << std::endl;
-  //   module_content_oss << "{" << std::endl;
-
-  //   module_content_oss << std::endl;
-
-  //   module_content_oss << "  //Types" << std::endl << std::endl;
-  //   module_content_oss << "public:" << std::endl << std::endl;
-  //   module_content_oss << "  typedef T_" << module_name << "<ModuleTraits>  Self;" << std::endl << std::endl;
-  //   module_content_oss << "  typedef SBL::Modules::Module_base Base;" << std::endl << std::endl;
-
-  //   module_content_oss << "  //Attributes" << std::endl << std::endl;
-  //   module_content_oss << "private:" << std::endl << std::endl;
-
-  //   module_content_oss << "  //Constructors" << std::endl << std::endl;
-  //   module_content_oss << "public:" << std::endl << std::endl;
-  //   module_content_oss << "  inline T_" << module_name << "(void)" << std::endl;
-  //   module_content_oss << "  : Base()" << std::endl;
-  //   module_content_oss << "  {" << std::endl;
-  //   module_content_oss << "  }" << std::endl << std::endl;
-  //   module_content_oss << "  inline T_" << module_name << "(const Self& other)" << std::endl;
-  //   module_content_oss << "  : Base()" << std::endl;
-  //   module_content_oss << "  {" << std::endl;
-  //   module_content_oss << "  }" << std::endl << std::endl;
-
-
-  //   module_content_oss << "};//end class T_" << module_name << std::endl << std::endl;
-  //   module_content_oss << "#endif" << std::endl;
-
-  //   std::ofstream out(file_name.toStdString().c_str());
-  //   out << module_content_oss.str();
-  //   out.close();
+    //try to parse the file and to file the content.
+    Module_content content;
+    content.path = p;
     
-
-  //   this->add_module_to_list(file_name);
-  //   emit(module_created(QString(module_content_oss.str().c_str())));
-  // }
-
-  // void save_current_file(void)
-  // {
-  //   std::ofstream out(this->m_current_file_name.c_str());
-  //   out << this->m_module_editor->toPlainText().toStdString();
-  //   out.close();
+    std::ifstream in(content.path.string().c_str());
     
-  // }
+    while(!in.eof())
+      {
+	try
+	  {
+	    std::string line;
+	    std::getline(in, line);
 
-  // void module_loader(const QString& file_name)
-  // {
-  //   boost::filesystem::path p(file_name.toStdString());
-  //   if(!boost::filesystem::exists(p))
-  //     {
-  // 	std::cerr << "File does not exist !" << std::endl;
-  // 	return;
-  //     }
-    
-  //   this->m_current_file_name =  p.string();
+	    //catch the includes
+	    boost::regex include_regex("#include\\s([<\\\"].*[>\\\"])\\s*\\n");
+	    boost::match_results<std::string::const_iterator> include_results;
+	    if(boost::regex_search(line, include_results, include_regex))
+	      {
+		if(include_results.str().compare("<SBL/Modules/Module_base.hpp>") != 0)
+		  content.includes.insert(std::string(include_results[1].first, include_results[1].second));
+		continue;
+	      }
 
-  //   std::ostringstream content_oss;
-  //   std::ifstream in(this->m_current_file_name.c_str());
-  //   std::copy(std::istreambuf_iterator<char>(in), std::istreambuf_iterator<char>(), std::ostreambuf_iterator<char>(content_oss));
-  //   in.close();
+	    //catch the name
+	    boost::regex name_regex("class\\sT_([_\\w]+)");
+	    boost::match_results<std::string::const_iterator> name_results;
+	    if(boost::regex_search(line, name_results, name_regex))
+	      {
+		content.name = std::string(name_results[1].first, name_results[1].second);
+		continue;
+	      }
 
-  //   this->add_module_to_list(file_name);
-  //   emit(module_loader_loaded(QString(content_oss.str().c_str())));
-  // }
+	    //catch the typedefs
+	    boost::regex typedef_regex("typedef typename ModuleTraits::([_\\w]+)\\s+");
+	    boost::match_results<std::string::const_iterator> typedef_results;
+	    if(boost::regex_search(line, typedef_results, typedef_regex))
+	      {
+		content.traits_types.insert(std::string(typedef_results[1].first, typedef_results[1].second));
+		continue;
+	      }
+
+	    //catch the input
+
+	    //catch the output
+
+	    //catch the parameters
+
+	    //catch the requirements
+	    boost::regex end_method_regex("\\}//end\\smethod");
+
+	    boost::regex run_regex("inline\\svoid\\srun\\(bool\\sverbose\\,\\sstd::ostream\\&\\sout\\)");
+	    if(boost::regex_search(line, run_regex))
+	      {
+		std::getline(in, line);
+		std::getline(in, line);
+		while(!boost::regex_search(line, end_method_regex))
+		  {
+		    content.run_content += line;
+		    std::getline(in, line);
+		  }
+		continue;
+	      }
+
+	    boost::regex is_runnable_regex("inline\\sbool\\sis_runnable\\(void\\)const");
+	    if(boost::regex_search(line, is_runnable_regex))
+	      {
+		std::getline(in, line);
+		std::getline(in, line);
+		while(!boost::regex_search(line, end_method_regex))
+		  {
+		    content.is_runnable_content += line;
+		    std::getline(in, line);
+		  }
+		continue;
+	      }
+
+	    boost::regex statistics_regex("inline\\svoid\\sstatistics\\(std::ostream\\&\\sout\\)");
+	    if(boost::regex_search(line, statistics_regex))
+	      {
+		std::getline(in, line);
+		std::getline(in, line);
+		while(!boost::regex_search(line, end_method_regex))
+		  {
+		    content.statistics_content += line;
+		    std::getline(in, line);
+		  }
+		continue;
+	      }
+
+	    boost::regex check_options_regex("inline\\sbool\\scheck_options\\(std::string\\&\\smessage\\)const");
+	    if(boost::regex_search(line, check_options_regex))
+	      {
+		std::getline(in, line);
+		std::getline(in, line);
+		while(!boost::regex_search(line, end_method_regex))
+		  {
+		    content.check_options_content += line;
+		    std::getline(in, line);
+		  }
+		continue;
+	      }
+
+	    boost::regex get_output_prefix_regex("inline\\sstd::string\\sget_output_prefix\\(void\\)const");
+	    if(boost::regex_search(line, get_output_prefix_regex))
+	      {
+		std::getline(in, line);
+		std::getline(in, line);
+		while(!boost::regex_search(line, end_method_regex))
+		  {
+		    content.get_output_prefix_content += line;
+		    std::getline(in, line);
+		  }
+		continue;
+	      }
+
+	    boost::regex report_regex("inline\\svoid\\sreport\\(const\\sstd::string\\&\\sprefix\\)");
+	    if(boost::regex_search(line, report_regex))
+	      {
+		std::getline(in, line);
+		std::getline(in, line);
+		while(!boost::regex_search(line, end_method_regex))
+		  {
+		    content.report_content += line;
+		    std::getline(in, line);
+		  }
+		continue;
+	      }
+
+
+	  }
+	catch(std::exception e)
+	  {
+	    std::cerr << "This file does not contain a module produced by this software !" << std::endl;	
+	    in.close();
+	    return;
+	  }
+	
+      }
+    in.close();
+    this->m_name_to_content.insert(std::make_pair(content.name, content));
+    this->m_listWidget_Modules_list->addItem(QString(content.name.c_str()));
+
+  }
+
+  void select_module(QListWidgetItem* item)
+  {
+    this->m_current_module_name = item->text().toStdString();
+    Module_content& content = this->m_name_to_content.find(this->m_current_module_name)->second;
+
+    //emit the updates
+    emit(name_updated(content.name.c_str()));
+    emit(run_content_updated(content.run_content.c_str()));
+    emit(is_runnable_content_updated(content.is_runnable_content.c_str()));
+    emit(statistics_content_updated(content.statistics_content.c_str()));
+    emit(check_options_content_updated(content.check_options_content.c_str()));
+    emit(get_output_prefix_content_updated(content.get_output_prefix_content.c_str()));
+    emit(report_content_updated(content.report_content.c_str()));    
+  }
+
+  void update_current_module_include_name(const QString& include_name)
+  {
+    this->m_current_include_name = include_name.toStdString();
+  }
+
+  void add_module_include(void)
+  {
+    if(this->m_name_to_content.find(this->m_current_module_name) == this->m_name_to_content.end())
+      return;
+
+    Module_content& content = this->m_name_to_content.find(this->m_current_module_name)->second;
+    unsigned n = content.includes.size();
+    content.includes.insert(this->m_current_include_name);
+
+    if(content.includes.size() > n)
+      {
+	this->m_listWidget_Modules_editor_includes_list->addItem(QString(this->m_current_include_name.c_str()));
+      }
+  }
+
+  void delete_module_include(void)
+  {
+    if(this->m_name_to_content.find(this->m_current_module_name) == this->m_name_to_content.end())
+      return;
+
+    Module_content& content = this->m_name_to_content.find(this->m_current_module_name)->second;
+    unsigned n = content.includes.size();
+    if(content.includes.find(this->m_current_include_name) != content.includes.end())
+      content.includes.erase(this->m_current_include_name);
+
+    if(content.includes.size() < n)
+      {
+	QList<QListWidgetItem *> items = this->m_listWidget_Modules_editor_includes_list->findItems(QString(this->m_current_include_name.c_str()), 
+												    Qt::MatchExactly);
+	assert(items.size() == 1);
+	delete items.front();
+      }
+
+  }
+
 
 };//end Workflow_builder_modules_manager
 
