@@ -33,7 +33,7 @@ typedef std::list<qpoint_k_knn> cacheType;
 typedef typename cacheType::iterator cacheIterator;
 cacheType cache;
 cacheIterator cachePtr;
-bool training;
+//bool training;
 
 public:
 
@@ -45,7 +45,7 @@ public:
   LabeledKNN(){}//needed for boost serialization...
   
   LabeledKNN(KNN & _knn):knn(_knn){
-    training = true;
+    //training = true;
     cachePtr = cache.end();
     //Iterators are not invalidated after inserts. http://stackoverflow.com/questions/13080013/does-the-value-of-stdlisttend-change-after-modifying-list
     //but in fact end() iterator seems to change...

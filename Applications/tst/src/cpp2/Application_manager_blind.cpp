@@ -803,11 +803,59 @@ void Application_manager_blind::switching_application(boost::archive::xml_oarchi
 //       all_experts.push_back(e);
       
 
+      ////SIMPLE SWITCH 
+
+      if(1){
+        cout<<"SIMPLE SWITCH"<<endl;
+        //USE CACHE: knn_pfs trained it 
+        KNNPFS knn_pfs(lknn,alphaCard,lambda,p0PFS,false);
+          
+        cout<<"random seed for knn_pfs proximity trees: "<<rand_seed2<<endl;
+        ANN_proximity_tree::Splitter::set_random_seed(rand_seed2);
+        WP total_prob_knn = knn_pfs.predict_and_process(pc.get_begin_sym_type(),pc.get_end_sym_type(),pc.get_begin_point_d(), pc.get_end_point_d() );
+          
+        double CL=-log2(total_prob_knn);
+        cout<<"CL: "<<CL<<endl;
+//         double pvalue= BasePFS::no_hypercompression_pvalue(p0_prob,total_prob_knn);
+//         cout<<"pvalue: "<<pvalue<<endl;     
+
+        LKNN::use_cache = true;
+ 
+       
+        Point_cloud::sym_type_iterator sym_it=pc.get_begin_sym_type();
+        Point_cloud::point_d_iterator ctxt_it=pc.get_begin_point_d();
+        long s=1;
+        WP total_prob_ssw(0);
+        //note that this necessarily switches
+        for(;sym_it!=pc.get_end_sym_type();sym_it++,ctxt_it++){
+          WP total_prob_one_ssw(1);
+          knn_pfs.reset_n(); //but n has to be reset, for a proper calculation of k
+          total_prob_one_ssw *= const_pfs->predict_and_process(pc.get_begin_sym_type(),sym_it+1,pc.get_begin_point_d(), ctxt_it+1 );
+          total_prob_one_ssw *= knn_pfs.predict_and_process_skip(s,pc.get_begin_sym_type(),pc.get_end_sym_type(),pc.get_begin_point_d(), pc.get_end_point_d());
+          
+          std::cout<< -log2(total_prob_one_ssw) << std::endl;
+          WP pi_s = 1./(s*(s+1));
+          std::cout<< "pi(s)="<<pi_s<<std::endl;
+          total_prob_one_ssw *= pi_s;
+          total_prob_ssw+=total_prob_one_ssw;
+          //std::cout.flush();
+          s++;
+
+        }
+        std::cout<<"CL SIMPLE SWITCH: "<< -log2(total_prob_ssw) << std::endl;
+        
+        LKNN::use_cache = false;
+
+      }
+
+      
+      
     }
     ///////  END KNN STUFF ////////////
 
 
-    
+
+   
    
 
     /////// SVM STUFF /////////////////
