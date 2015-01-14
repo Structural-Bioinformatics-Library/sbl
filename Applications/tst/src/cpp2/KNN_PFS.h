@@ -49,16 +49,17 @@ public:
     
     size_type k=k_of_n(n);
     //std::cerr<<k<<std::endl;
+   
     
     
-    knn.get_knn_counts(counts, &c,k);
-    
-    if(kt)
+    if(kt){
+      knn.get_knn_counts(counts, &c,k);
       return seqKTEstimator<WP>( counts , x);
-    else
-      if(n>0)
+    }else
+      if(n>0){
+        knn.get_knn_counts(counts, &c,k);
         return (WP(1)-lambda)*p0pfs.predict(x,c) + lambda*MLEstimator<WP>( counts , x);
-      else
+      }else
         return p0pfs.predict(x,c);
   }
 

@@ -767,14 +767,21 @@ void Application_manager_blind::switching_application(boost::archive::xml_oarchi
       //Kofn::setConst(const_k_of_n);
       
       Kofn k_of_n;
+#ifdef PROXTREES
       int nTrees=iter_max;
       ANN_proximity_tree::set_bucket_maximal_size(k_of_n(pc.get_size())+1);
       ANN_proximity_tree::Splitter::set_random_seed(rand_seed2);
       KNN knn(nTrees);
+#else
+      KNN knn;
+#endif
+      
       LKNN lknn(knn);
       std::stringstream ss;
+#ifdef PROXTREES
       cout<<"random seed for knn_pfs proximity trees: "<<rand_seed2<<endl;
       ss<<"ANN_proximity_tree: nTrees=" << nTrees << " bucket_maximal_size=" << ANN_proximity_tree::get_bucket_maximal_size();
+#endif
 
       lknn.knnParams = ss.str();
       cout<<"Creating KNN PFS with k(n)="<<k_of_n.toString()<<" "<<ss.str()<<endl;
@@ -810,8 +817,11 @@ void Application_manager_blind::switching_application(boost::archive::xml_oarchi
         //USE CACHE: knn_pfs trained it 
         KNNPFS knn_pfs(lknn,alphaCard,lambda,p0PFS,false);
           
+#ifdef PROXTREES
         cout<<"random seed for knn_pfs proximity trees: "<<rand_seed2<<endl;
         ANN_proximity_tree::Splitter::set_random_seed(rand_seed2);
+#endif
+        
         WP total_prob_knn = knn_pfs.predict_and_process(pc.get_begin_sym_type(),pc.get_end_sym_type(),pc.get_begin_point_d(), pc.get_end_point_d() );
           
         double CL=-log2(total_prob_knn);
@@ -908,7 +918,10 @@ void Application_manager_blind::switching_application(boost::archive::xml_oarchi
       for(ExpResVec::iterator it=all_experts.begin();it!=all_experts.end();it++){
         cout<<"Predicting and processing for "<<it->pfs->toString()<<endl;
         cout<<"random seed for knn_pfs proximity trees: "<<rand_seed2<<endl;
+#ifdef PROXTREES       
         ANN_proximity_tree::Splitter::set_random_seed(rand_seed2);
+#endif
+        
         it->total_prob = it->pfs->predict_and_process(pc.get_begin_sym_type(),pc.get_end_sym_type(),pc.get_begin_point_d(), pc.get_end_point_d() );
         WP p0_prob = all_experts.begin()->total_prob;
           

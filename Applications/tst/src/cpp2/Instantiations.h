@@ -87,7 +87,6 @@ struct Is_lower_point
   }
 };
 
-#if 1
 #include "SBL/CADS/ANN_FLANN_wrapper.hpp"
 
 template <class Pair>
@@ -116,7 +115,6 @@ struct Get_point
 
 
 
-#endif
 
 template <class Point_d, class Sym_Type>
 struct T_Pair{
@@ -201,8 +199,9 @@ double K_C_power_of_log_of_N<SizeType>::c;
 typedef Constant_PFS<Sym_type, Point_d, WP, P0Dist_T> ConstantPFS;
 
 
-#if 1
 typedef CADS::T_ANN_metric_space_proximity_tree<Distance<Kernel_d, Pair> >    ANN_proximity_tree;
+//#define PROXTREES 
+#if PROXTREES
 typedef CADS::T_ANN_meta<ANN_proximity_tree, Is_lower_point<Pair> > KNN;
 #else
 typedef SBL::CADS::T_ANN_FLANN_wrapper<Distance<Kernel_d, Pair>, Get_point<Pair> >       KNN;
