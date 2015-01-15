@@ -844,7 +844,8 @@ void Application_manager_blind::switching_application(boost::archive::xml_oarchi
           total_prob_one_ssw *= knn_pfs.predict_and_process_skip(s,pc.get_begin_sym_type(),pc.get_end_sym_type(),pc.get_begin_point_d(), pc.get_end_point_d());
           
           std::cout<< -log2(total_prob_one_ssw) << std::endl;
-          WP pi_s = 1./(s*(s+1));
+          //WP pi_s = 1./(s*(s+1));
+          WP pi_s = 1./pc.get_size();
           std::cout<< "pi(s)="<<pi_s<<std::endl;
           total_prob_one_ssw *= pi_s;
           total_prob_ssw+=total_prob_one_ssw;
@@ -917,8 +918,8 @@ void Application_manager_blind::switching_application(boost::archive::xml_oarchi
     
       for(ExpResVec::iterator it=all_experts.begin();it!=all_experts.end();it++){
         cout<<"Predicting and processing for "<<it->pfs->toString()<<endl;
-        cout<<"random seed for knn_pfs proximity trees: "<<rand_seed2<<endl;
 #ifdef PROXTREES       
+        cout<<"random seed for knn_pfs proximity trees: "<<rand_seed2<<endl;
         ANN_proximity_tree::Splitter::set_random_seed(rand_seed2);
 #endif
         
