@@ -19,6 +19,8 @@ int main(int argc, char** argv)
   //show the main window
   mainWindow->show();
 
+  viewer.dockWidget_Modules->initialize_widgets(viewer);
+
   // Run main loop.
   return application.exec();
 }
