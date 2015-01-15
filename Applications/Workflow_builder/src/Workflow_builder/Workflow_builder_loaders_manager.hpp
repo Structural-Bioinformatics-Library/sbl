@@ -585,22 +585,22 @@ public slots:
     this->m_current_output_default = output_default.toStdString();
   }
 
-  void update_current_loader_parameters_type(const QString& parameters_type)
+  void update_current_loader_parameter_type(const QString& parameters_type)
   {
     this->m_current_parameter_type = parameters_type.toStdString();
   }
 
-  void update_current_loader_parameters_name(const QString& parameters_name)
+  void update_current_loader_parameter_name(const QString& parameters_name)
   {
     this->m_current_parameter_name = parameters_name.toStdString();
   }
 
-  void update_current_loader_parameters_help(const QString& parameters_help)
+  void update_current_loader_parameter_help(const QString& parameters_help)
   {
     this->m_current_parameter_help = parameters_help.toStdString();
   }
 
-  void update_current_loader_parameters_option(const QString& parameters_option)
+  void update_current_loader_parameter_option(const QString& parameters_option)
   {
     this->m_current_parameter_option = parameters_option.toStdString();
   }
