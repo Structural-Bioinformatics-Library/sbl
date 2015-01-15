@@ -171,7 +171,7 @@ public slots:
       out << "      typedef typename ModuleTraits::" << *it << "  " << *it << std::endl << std::endl;
 
     //input
-    out << "      //Input" << std::endl << std::endl;
+    out << "      //sbl-tag\\sInput" << std::endl << std::endl;
     for(std::map<std::string, std::string>::const_iterator it = content.input_name_to_type.begin(); it != content.input_name_to_type.end(); it++)
       {
 	out << "    private:" << std::endl << std::endl;
@@ -179,10 +179,10 @@ public slots:
 	out << "    public:" << std::endl << std::endl;
 	out << "inline " << (*it).second << "& get_" << (*it).first << "(void) {return this->m_" <<(*it).first << ";}" << std::endl << std::endl;
       }
-    out << "      //end input" << std::endl << std::endl;
+    out << "      //sbl-tag\\send input" << std::endl << std::endl;
 
     //output
-    out << "      //Output" << std::endl << std::endl;
+    out << "      //sbl-tag\\sOutput" << std::endl << std::endl;
     for(std::map<std::string, std::string>::const_iterator it = content.output_name_to_type.begin(); it != content.output_name_to_type.end(); it++)
       {
 	out << "    private:" << std::endl << std::endl;
@@ -191,22 +191,23 @@ public slots:
 	out << "inline " << (*it).second << "& get_" << (*it).first << "(void) {return this->m_" <<(*it).first << ";}" << std::endl << std::endl;
 	out << "inline const " << (*it).second << "& get_" << (*it).first << "(void)const {return this->m_" <<(*it).first << ";}" << std::endl << std::endl;
       }
-    out << "      //end output" << std::endl << std::endl;
+    out << "      //sbl-tag\\send output" << std::endl << std::endl;
 
     //parameters
-    out << "      //Parameters" << std::endl << std::endl;
+    out << "      //sbl-tag\\sParameters" << std::endl << std::endl;
     out << "    private:" << std::endl << std::endl;
     for(std::map<std::string, std::string>::const_iterator it = content.parameters_name_to_type.begin(); it != content.parameters_name_to_type.end(); it++)
       {
 	out << "      " << (*it).second << " m_" <<(*it).first << std::endl << std::endl;
       }
-    out << "      //end parameters" << std::endl << std::endl;
+    out << "      //sbl-tag\\send parameters" << std::endl << std::endl;
 
     //constructors
     out << "      //Constructors" << std::endl << std::endl;
+    out << "      //sbl-tag\\sdefault constructor" << std::endl << std::endl;
     out << "    public:" << std::endl << std::endl;
     out << "      inline T_" << content.name << "(void)" << std::endl;
-    out << "      : Base()" << std::endl;
+    out << "      : Base(\"" << content.name << "\")" << std::endl;
     for(std::map<std::string, std::string>::const_iterator it = content.input_name_to_default.begin(); it != content.input_name_to_default.end(); it++)
       out << ",\n        m_" << (*it).first << "(" <<(*it).second << ")";
     for(std::map<std::string, std::string>::const_iterator it = content.output_name_to_default.begin(); it != content.output_name_to_default.end(); it++)
@@ -220,6 +221,8 @@ public slots:
 	out << ";" << std::endl;
       }
     out << "      }" << std::endl << std::endl;
+    out << "      //sbl-tag\\send default constructor" << std::endl << std::endl;
+
     out << "      inline T_" << content.name << "(const Self& other)" << std::endl;
     out << "      : Base()" << std::endl;
     for(std::map<std::string, std::string>::const_iterator it = content.input_name_to_default.begin(); it != content.input_name_to_default.end(); it++)
@@ -238,27 +241,27 @@ public slots:
     out << "      inline void run(bool verbose, std::ostream& out)" << std::endl;
     out << "      {" << std::endl;
     out << content.run_content << std::endl;
-    out << "      }//end method" << std::endl << std::endl;
+    out << "      }//sbl-tag\\send method" << std::endl << std::endl;
 
     out << "      inline bool is_runnable(void)const" << std::endl;
     out << "      {" << std::endl;
     out << content.is_runnable_content << std::endl;
-    out << "      }//end method" << std::endl << std::endl;
+    out << "      }//sbl-tag\\send method" << std::endl << std::endl;
 
     out << "      inline void statistics(std::ostream& out)" << std::endl;
     out << "      {" << std::endl;
     out << content.statistics_content << std::endl;
-    out << "      }//end method" << std::endl << std::endl;
+    out << "      }//sbl-tag\\send method" << std::endl << std::endl;
 
     out << "      inline Self* clone(void)const" << std::endl;
     out << "      {" << std::endl;
     out << "        return new Self(*this);" << std::endl;
-    out << "      }//end method" << std::endl << std::endl;
+    out << "      }//sbl-tag\\send method" << std::endl << std::endl;
 
     out << "      inline std::string get_name(void)const" << std::endl;
     out << "      {" << std::endl;
     out << "        return \"SBL::Modules::T_" << content.name << "\";" << std::endl;
-    out << "      }//end method" << std::endl << std::endl;
+    out << "      }//sbl-tag\\send method" << std::endl << std::endl;
 
     //optional requirements
     out << "      //Optional Requirements" << std::endl << std::endl;
@@ -267,32 +270,32 @@ public slots:
     out << "      virtual inline const boost::program_options::options_description* get_options(void)const" << std::endl;
     out << "      {" << std::endl;
     out << "        return Base::get_options();" << std::endl;
-    out << "      }//end method" << std::endl << std::endl;
+    out << "      }//sbl-tag\\send method" << std::endl << std::endl;
 
     out << "      virtual inline boost::program_options::options_description* get_options(void)" << std::endl;
     out << "      {" << std::endl;
     out << "        return Base::get_options();" << std::endl;
-    out << "      }//end method" << std::endl << std::endl;
+    out << "      }//sbl-tag\\send method" << std::endl << std::endl;
 
     out << "      virtual inline bool check_options(std::string& message)const" << std::endl;
     out << "      {" << std::endl;
     out << content.check_options_content << std::endl;
-    out << "      }//end method" << std::endl << std::endl;
+    out << "      }//sbl-tag\\send method" << std::endl << std::endl;
 
     out << "      virtual inline std::string get_output_prefix(void)const" << std::endl;
     out << "      {" << std::endl;
     out << content.get_output_prefix_content << std::endl;
-    out << "      }//end method" << std::endl << std::endl;
+    out << "      }//sbl-tag\\send method" << std::endl << std::endl;
 
     out << "      virtual inline void report(const std::string& prefix)" << std::endl;
     out << "      {" << std::endl;
     out << content.report_content << std::endl;
-    out << "      }//end method" << std::endl << std::endl;
+    out << "      }//sbl-tag\\send method" << std::endl << std::endl;
 
     out << "      virtual inline bool is_logical_module(void)const" << std::endl;
     out << "      {" << std::endl;
     out << "        return Base::is_logical_module();" << std::endl;
-    out << "      }//end method" << std::endl << std::endl;
+    out << "      }//sbl-tag\\send method" << std::endl << std::endl;
 
       
     //end
@@ -339,17 +342,21 @@ public slots:
 	    std::getline(in, line);
 
 	    //skip comment lines
-	    boost::regex comment_regex("^\\s*//");
-	    if(boost::regex_search(line, comment_regex))
-	      continue;
-
-	    //skip comment paragraphs
-	    boost::regex long_comment_begin_regex("^\\s*/\\*");
-	    boost::regex long_comment_end_regex("\\*/\\s*$");
-	    if(boost::regex_search(line, long_comment_begin_regex))
+	    boost::regex sbl_tag_regex("//sbl-tag");
+	    if(!boost::regex_search(line, sbl_tag_regex))
 	      {
-		while(!in.eof() && !boost::regex_search(line, long_comment_end_regex))
-		  std::getline(in, line);
+		boost::regex comment_regex("^\\s*//");
+		if(boost::regex_search(line, comment_regex))
+		  continue;
+		
+		//skip comment paragraphs
+		boost::regex long_comment_begin_regex("^\\s*/\\*");
+		boost::regex long_comment_end_regex("\\*/\\s*$");
+		if(boost::regex_search(line, long_comment_begin_regex))
+		  {
+		    while(!in.eof() && !boost::regex_search(line, long_comment_end_regex))
+		      std::getline(in, line);
+		  }
 	      }
 
 	    //catch the includes
@@ -381,39 +388,104 @@ public slots:
 	      }
 
 	    //catch the input
-	    boost::regex input_regex("//Input");
-	    boost::regex end_input_regex("//end\\sinput");
-	    boost::match_results<std::string::const_iterator> typedef_results;
+	    boost::regex input_regex("//sbl-tag\\sInput");
+	    boost::regex end_input_regex("//sbl-tag\\send\\sinput");
+	    boost::match_results<std::string::const_iterator> input_variable_results;
 	    if(boost::regex_search(line, input_regex))
 	      {
-		boost::regex input_variable_regex("^\\s*(\\w.*)\\s(m_.+);\\s*$");
-		boost::regex input_default_regex("(m_.+)\\(\\)");
+		boost::regex input_variable_regex("^\\s*(\\w.*)\\sm_(.+);\\s*$");
 		while(!boost::regex_search(line, end_input_regex))
 		  {
 		    std::getline(in, line);
 		    boost::match_results<std::string::const_iterator> input_variable_results;
 		    if(boost::regex_search(line, input_variable_results, input_variable_regex))
 		      {
-			input_name_to_type
+			content.input_name_to_type.insert(std::make_pair(std::string(input_variable_results[1].first, input_variable_results[1].second),
+									 std::string(input_variable_results[2].first, input_variable_results[2].second)));
 		      }
 
 		  }
-		std::getline(in, line);
-		while(!boost::regex_search(line, end_method_regex))
-		  {
-		    content.run_content += line;
-		    std::getline(in, line);
-		  }
-		continue;
 	      }
 
-
 	    //catch the output
+	    boost::regex output_regex("//sbl-tag\\sOutput");
+	    boost::regex end_output_regex("//sbl-tag\\send\\soutput");
+	    boost::match_results<std::string::const_iterator> output_variable_results;
+	    if(boost::regex_search(line, output_regex))
+	      {
+		boost::regex output_variable_regex("^\\s*(\\w.*)\\sm_(.+);\\s*$");
+		while(!boost::regex_search(line, end_output_regex))
+		  {
+		    std::getline(in, line);
+		    boost::match_results<std::string::const_iterator> output_variable_results;
+		    if(boost::regex_search(line, output_variable_results, output_variable_regex))
+		      {
+			content.output_name_to_type.insert(std::make_pair(std::string(output_variable_results[1].first, output_variable_results[1].second),
+									  std::string(output_variable_results[2].first, output_variable_results[2].second)));
+		      }
+
+		  }
+	      }
 
 	    //catch the parameters
+	    boost::regex parameters_regex("//sbl-tag\\sParameters");
+	    boost::regex end_parameters_regex("//sbl-tag\\send\\sparameters");
+	    boost::match_results<std::string::const_iterator> parameters_variable_results;
+	    if(boost::regex_search(line, parameters_regex))
+	      {
+		boost::regex parameters_variable_regex("^\\s*(\\w.*)\\sm_(.+);\\s*$");
+		while(!boost::regex_search(line, end_parameters_regex))
+		  {
+		    std::getline(in, line);
+		    boost::match_results<std::string::const_iterator> parameters_variable_results;
+		    if(boost::regex_search(line, parameters_variable_results, parameters_variable_regex))
+		      {
+			content.parameters_name_to_type.insert(std::make_pair(std::string(parameters_variable_results[1].first, parameters_variable_results[1].second),
+									      std::string(parameters_variable_results[2].first, parameters_variable_results[2].second)));
+		      }
+
+		  }
+	      }
+
+	    //catch default values
+	    boost::regex begin_attribute_default_regex("//sbl-tag\\sdefault\\sconstructor");
+	    boost::regex end_attribute_default_regex("//sbl-tag\\send\\sdefault\\sconstructor");
+	    if(boost::regex_search(line, begin_attribute_default_regex))
+	      {
+		boost::regex attribute_default_regex("m_(.+)\\((.*)\\)");
+		boost::regex parameter_option_regex("\"(.+)\",\\sboost::program_options::value.+&this->m_(.+),\\s\"(.+)\"\\)");
+		while(!boost::regex_search(line, end_attribute_default_regex))
+		  {
+		    std::getline(in, line);
+		    boost::match_results<std::string::const_iterator> attribute_default_results;
+		    if(boost::regex_search(line, attribute_default_results, attribute_default_regex))
+		      {
+			if(content.input_name_to_type.find(std::string(attribute_default_results[1].first, attribute_default_results[1].second)) != content.input_name_to_type.end())
+			  content.input_name_to_default.insert(std::make_pair(std::string(attribute_default_results[1].first, attribute_default_results[1].second),
+									      std::string(attribute_default_results[2].first, attribute_default_results[2].second)));
+
+			if(content.output_name_to_type.find(std::string(attribute_default_results[1].first, attribute_default_results[1].second)) != content.output_name_to_type.end())
+			  content.output_name_to_default.insert(std::make_pair(std::string(attribute_default_results[1].first, attribute_default_results[1].second),
+									      std::string(attribute_default_results[2].first, attribute_default_results[2].second)));
+			  
+		      }
+
+		    boost::match_results<std::string::const_iterator> parameter_option_results;
+		    if(boost::regex_search(line, parameter_option_results, parameter_option_regex))
+		      {
+			content.parameters_name_to_option.insert(std::make_pair(std::string(parameter_option_results[2].first, parameter_option_results[2].second),
+										std::string(parameter_option_results[1].first, parameter_option_results[1].second)));
+			content.parameters_name_to_help.insert(std::make_pair(std::string(parameter_option_results[2].first, parameter_option_results[2].second),
+									      std::string(parameter_option_results[3].first, parameter_option_results[3].second)));
+			
+		      }
+		    
+		  }
+	      }
+	    
 
 	    //catch the requirements
-	    boost::regex end_method_regex("\\}//end\\smethod");
+	    boost::regex end_method_regex("\\}//sbl-tag\\send\\smethod");
 
 	    boost::regex run_regex("inline\\svoid\\srun\\(bool\\sverbose\\,\\sstd::ostream\\&\\sout\\)");
 	    if(boost::regex_search(line, run_regex))
