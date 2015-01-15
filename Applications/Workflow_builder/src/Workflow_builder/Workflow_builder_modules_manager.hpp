@@ -179,6 +179,7 @@ public slots:
 	out << "    public:" << std::endl << std::endl;
 	out << "inline " << (*it).second << "& get_" << (*it).first << "(void) {return this->m_" <<(*it).first << ";}" << std::endl << std::endl;
       }
+    out << "      //end input" << std::endl << std::endl;
 
     //output
     out << "      //Output" << std::endl << std::endl;
@@ -190,6 +191,7 @@ public slots:
 	out << "inline " << (*it).second << "& get_" << (*it).first << "(void) {return this->m_" <<(*it).first << ";}" << std::endl << std::endl;
 	out << "inline const " << (*it).second << "& get_" << (*it).first << "(void)const {return this->m_" <<(*it).first << ";}" << std::endl << std::endl;
       }
+    out << "      //end output" << std::endl << std::endl;
 
     //parameters
     out << "      //Parameters" << std::endl << std::endl;
@@ -198,6 +200,7 @@ public slots:
       {
 	out << "      " << (*it).second << " m_" <<(*it).first << std::endl << std::endl;
       }
+    out << "      //end parameters" << std::endl << std::endl;
 
     //constructors
     out << "      //Constructors" << std::endl << std::endl;
@@ -335,6 +338,20 @@ public slots:
 	    std::string line;
 	    std::getline(in, line);
 
+	    //skip comment lines
+	    boost::regex comment_regex("^\\s*//");
+	    if(boost::regex_search(line, comment_regex))
+	      continue;
+
+	    //skip comment paragraphs
+	    boost::regex long_comment_begin_regex("^\\s*/\\*");
+	    boost::regex long_comment_end_regex("\\*/\\s*$");
+	    if(boost::regex_search(line, long_comment_begin_regex))
+	      {
+		while(!in.eof() && !boost::regex_search(line, long_comment_end_regex))
+		  std::getline(in, line);
+	      }
+
 	    //catch the includes
 	    boost::regex include_regex("#include\\s([<\\\"].*[>\\\"])\\s*\\n");
 	    boost::match_results<std::string::const_iterator> include_results;
@@ -364,6 +381,32 @@ public slots:
 	      }
 
 	    //catch the input
+	    boost::regex input_regex("//Input");
+	    boost::regex end_input_regex("//end\\sinput");
+	    boost::match_results<std::string::const_iterator> typedef_results;
+	    if(boost::regex_search(line, input_regex))
+	      {
+		boost::regex input_variable_regex("^\\s*(\\w.*)\\s(m_.+);\\s*$");
+		boost::regex input_default_regex("(m_.+)\\(\\)");
+		while(!boost::regex_search(line, end_input_regex))
+		  {
+		    std::getline(in, line);
+		    boost::match_results<std::string::const_iterator> input_variable_results;
+		    if(boost::regex_search(line, input_variable_results, input_variable_regex))
+		      {
+			input_name_to_type
+		      }
+
+		  }
+		std::getline(in, line);
+		while(!boost::regex_search(line, end_method_regex))
+		  {
+		    content.run_content += line;
+		    std::getline(in, line);
+		  }
+		continue;
+	      }
+
 
 	    //catch the output
 
