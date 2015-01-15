@@ -87,7 +87,7 @@
            <property name="geometry">
             <rect>
              <x>0</x>
-             <y>-252</y>
+             <y>0</y>
              <width>510</width>
              <height>1710</height>
             </rect>
@@ -604,8 +604,19 @@
     <signal>check_options_content_updated(QString)</signal>
     <signal>get_output_prefix_content_updated(QString)</signal>
     <signal>report_content_updated(QString)</signal>
-    <signal>added_module_include(QString)</signal>
     <signal>deleted_module_include(QListWidgetItem*)</signal>
+    <signal>current_module_include_updated(QString)</signal>
+    <signal>current_module_traits_type_updated(QString)</signal>
+    <signal>current_module_input_name_updated(QString)</signal>
+    <signal>current_module_input_type_updated(QString)</signal>
+    <signal>current_module_input_default_updated(QString)</signal>
+    <signal>current_module_output_name_updated(QString)</signal>
+    <signal>current_module_output_type_updated(QString)</signal>
+    <signal>current_module_output_default_updated(QString)</signal>
+    <signal>current_module_parameter_name_updated(QString)</signal>
+    <signal>current_module_parameter_type_updated(QString)</signal>
+    <signal>current_module_parameter_option_updated(QString)</signal>
+    <signal>current_module_parameter_help_updated(QString)</signal>
     <slot>create_new_module(QString)</slot>
     <slot>save_module_as(QString)</slot>
     <slot>import_modules(QString)</slot>
@@ -613,6 +624,31 @@
     <slot>add_module_include()</slot>
     <slot>delete_module_include()</slot>
     <slot>select_module(QListWidgetItem*)</slot>
+    <slot>update_current_module_traits_type(QString)</slot>
+    <slot>update_current_module_input_type(QString)</slot>
+    <slot>update_current_module_input_name(QString)</slot>
+    <slot>update_current_module_input_default(QString)</slot>
+    <slot>update_current_module_output_type(QString)</slot>
+    <slot>update_current_module_output_name(QString)</slot>
+    <slot>update_current_module_output_default(QString)</slot>
+    <slot>update_current_module_parameters_name(QString)</slot>
+    <slot>update_current_module_parameters_type(QString)</slot>
+    <slot>update_current_module_parameters_option(QString)</slot>
+    <slot>update_current_module_parameters_help(QString)</slot>
+    <slot>add_module_traits_type()</slot>
+    <slot>add_module_input()</slot>
+    <slot>add_module_output()</slot>
+    <slot>add_module_parameter()</slot>
+    <slot>delete_module_traits_type()</slot>
+    <slot>delete_module_input()</slot>
+    <slot>delete_module_output()</slot>
+    <slot>delete_module_parameter()</slot>
+    <slot>save_module()</slot>
+    <slot>select_current_include(QListWidgetItem*)</slot>
+    <slot>select_current_traits_type(QListWidgetItem*)</slot>
+    <slot>select_current_input(QListWidgetItem*)</slot>
+    <slot>select_current_output(QListWidgetItem*)</slot>
+    <slot>select_current_parameter(QListWidgetItem*)</slot>
    </slots>
   </customwidget>
   <customwidget>
@@ -928,6 +964,598 @@
     <hint type="destinationlabel">
      <x>428</x>
      <y>527</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>lineEdit_Modules_editor_input_edit_default</sender>
+   <signal>textChanged(QString)</signal>
+   <receiver>dockWidget_Modules</receiver>
+   <slot>update_current_module_input_default(QString)</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>477</x>
+     <y>-85</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>428</x>
+     <y>527</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>lineEdit_Modules_editor_input_edit_name</sender>
+   <signal>textChanged(QString)</signal>
+   <receiver>dockWidget_Modules</receiver>
+   <slot>update_current_module_input_name(QString)</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>473</x>
+     <y>-124</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>428</x>
+     <y>527</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>lineEdit_Modules_editor_input_edit_type</sender>
+   <signal>textChanged(QString)</signal>
+   <receiver>dockWidget_Modules</receiver>
+   <slot>update_current_module_input_type(QString)</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>472</x>
+     <y>-163</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>428</x>
+     <y>527</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>lineEdit_Modules_editor_output_edit_default</sender>
+   <signal>textChanged(QString)</signal>
+   <receiver>dockWidget_Modules</receiver>
+   <slot>update_current_module_output_default(QString)</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>477</x>
+     <y>107</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>428</x>
+     <y>527</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>lineEdit_Modules_editor_output_edit_name</sender>
+   <signal>textChanged(QString)</signal>
+   <receiver>dockWidget_Modules</receiver>
+   <slot>update_current_module_output_name(QString)</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>473</x>
+     <y>68</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>428</x>
+     <y>527</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>lineEdit_Modules_editor_output_edit_type</sender>
+   <signal>textChanged(QString)</signal>
+   <receiver>dockWidget_Modules</receiver>
+   <slot>update_current_module_output_type(QString)</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>472</x>
+     <y>29</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>428</x>
+     <y>527</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>lineEdit_Modules_editor_parameters_edit_help</sender>
+   <signal>textChanged(QString)</signal>
+   <receiver>dockWidget_Modules</receiver>
+   <slot>update_current_module_parameters_help(QString)</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>476</x>
+     <y>338</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>428</x>
+     <y>527</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>lineEdit_Modules_editor_parameters_edit_name</sender>
+   <signal>textChanged(QString)</signal>
+   <receiver>dockWidget_Modules</receiver>
+   <slot>update_current_module_parameters_name(QString)</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>477</x>
+     <y>260</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>428</x>
+     <y>527</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>lineEdit_Modules_editor_parameters_edit_option</sender>
+   <signal>textChanged(QString)</signal>
+   <receiver>dockWidget_Modules</receiver>
+   <slot>update_current_module_parameters_option(QString)</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>477</x>
+     <y>299</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>428</x>
+     <y>527</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>lineEdit_Modules_editor_parameters_edit_type</sender>
+   <signal>textChanged(QString)</signal>
+   <receiver>dockWidget_Modules</receiver>
+   <slot>update_current_module_parameters_type(QString)</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>478</x>
+     <y>221</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>428</x>
+     <y>527</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>lineEdit_Modules_editor_types_edit_type</sender>
+   <signal>textChanged(QString)</signal>
+   <receiver>dockWidget_Modules</receiver>
+   <slot>update_current_module_traits_type(QString)</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>468</x>
+     <y>-280</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>428</x>
+     <y>527</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>pushButton_Modules_editor_input_add</sender>
+   <signal>clicked()</signal>
+   <receiver>dockWidget_Modules</receiver>
+   <slot>add_module_input()</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>403</x>
+     <y>552</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>428</x>
+     <y>527</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>pushButton_Modules_editor_input_delete</sender>
+   <signal>clicked()</signal>
+   <receiver>dockWidget_Modules</receiver>
+   <slot>delete_module_input()</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>495</x>
+     <y>552</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>428</x>
+     <y>527</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>pushButton_Modules_editor_output_add</sender>
+   <signal>clicked()</signal>
+   <receiver>dockWidget_Modules</receiver>
+   <slot>add_module_output()</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>403</x>
+     <y>744</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>428</x>
+     <y>527</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>pushButton_Modules_editor_output_delete</sender>
+   <signal>clicked()</signal>
+   <receiver>dockWidget_Modules</receiver>
+   <slot>delete_module_output()</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>495</x>
+     <y>744</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>428</x>
+     <y>527</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>pushButton_Modules_editor_parameters_add</sender>
+   <signal>clicked()</signal>
+   <receiver>dockWidget_Modules</receiver>
+   <slot>add_module_parameter()</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>403</x>
+     <y>975</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>428</x>
+     <y>527</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>pushButton_Modules_editor_parameters_delete</sender>
+   <signal>clicked()</signal>
+   <receiver>dockWidget_Modules</receiver>
+   <slot>delete_module_parameter()</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>496</x>
+     <y>975</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>428</x>
+     <y>527</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>pushButton_Modules_editor_types_add</sender>
+   <signal>clicked()</signal>
+   <receiver>dockWidget_Modules</receiver>
+   <slot>add_module_traits_type()</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>402</x>
+     <y>359</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>428</x>
+     <y>527</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>pushButton_Modules_editor_types_delete</sender>
+   <signal>clicked()</signal>
+   <receiver>dockWidget_Modules</receiver>
+   <slot>delete_module_traits_type()</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>493</x>
+     <y>359</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>428</x>
+     <y>527</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>action_Save_Module</sender>
+   <signal>activated()</signal>
+   <receiver>dockWidget_Modules</receiver>
+   <slot>save_module()</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>-1</x>
+     <y>-1</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>428</x>
+     <y>527</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>listWidget_Modules_editor_includes_list</sender>
+   <signal>itemClicked(QListWidgetItem*)</signal>
+   <receiver>dockWidget_Modules</receiver>
+   <slot>select_current_include(QListWidgetItem*)</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>670</x>
+     <y>222</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>428</x>
+     <y>527</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>listWidget_Modules_editor_input_list</sender>
+   <signal>itemClicked(QListWidgetItem*)</signal>
+   <receiver>dockWidget_Modules</receiver>
+   <slot>select_current_input(QListWidgetItem*)</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>672</x>
+     <y>493</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>428</x>
+     <y>527</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>listWidget_Modules_editor_output_list</sender>
+   <signal>itemClicked(QListWidgetItem*)</signal>
+   <receiver>dockWidget_Modules</receiver>
+   <slot>select_current_output(QListWidgetItem*)</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>672</x>
+     <y>685</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>428</x>
+     <y>527</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>listWidget_Modules_editor_parameters_list</sender>
+   <signal>itemClicked(QListWidgetItem*)</signal>
+   <receiver>dockWidget_Modules</receiver>
+   <slot>select_current_parameter(QListWidgetItem*)</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>672</x>
+     <y>897</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>428</x>
+     <y>527</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>listWidget_Modules_editor_types_list</sender>
+   <signal>itemClicked(QListWidgetItem*)</signal>
+   <receiver>dockWidget_Modules</receiver>
+   <slot>select_current_traits_type(QListWidgetItem*)</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>670</x>
+     <y>339</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>428</x>
+     <y>527</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>dockWidget_Modules</sender>
+   <signal>current_module_include_updated(QString)</signal>
+   <receiver>lineEdit_Modules_editor_includes_edit_type</receiver>
+   <slot>setText(QString)</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>428</x>
+     <y>527</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>471</x>
+     <y>202</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>dockWidget_Modules</sender>
+   <signal>current_module_traits_type_updated(QString)</signal>
+   <receiver>lineEdit_Modules_editor_types_edit_type</receiver>
+   <slot>setText(QString)</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>428</x>
+     <y>527</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>468</x>
+     <y>319</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>dockWidget_Modules</sender>
+   <signal>current_module_input_default_updated(QString)</signal>
+   <receiver>lineEdit_Modules_editor_input_edit_default</receiver>
+   <slot>setText(QString)</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>428</x>
+     <y>527</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>477</x>
+     <y>514</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>dockWidget_Modules</sender>
+   <signal>current_module_input_name_updated(QString)</signal>
+   <receiver>lineEdit_Modules_editor_input_edit_name</receiver>
+   <slot>setText(QString)</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>428</x>
+     <y>527</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>473</x>
+     <y>475</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>dockWidget_Modules</sender>
+   <signal>current_module_input_type_updated(QString)</signal>
+   <receiver>lineEdit_Modules_editor_input_edit_type</receiver>
+   <slot>setText(QString)</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>428</x>
+     <y>527</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>472</x>
+     <y>436</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>dockWidget_Modules</sender>
+   <signal>current_module_output_default_updated(QString)</signal>
+   <receiver>lineEdit_Modules_editor_output_edit_default</receiver>
+   <slot>setText(QString)</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>428</x>
+     <y>527</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>477</x>
+     <y>706</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>dockWidget_Modules</sender>
+   <signal>current_module_output_name_updated(QString)</signal>
+   <receiver>lineEdit_Modules_editor_output_edit_name</receiver>
+   <slot>setText(QString)</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>428</x>
+     <y>527</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>473</x>
+     <y>667</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>dockWidget_Modules</sender>
+   <signal>current_module_output_type_updated(QString)</signal>
+   <receiver>lineEdit_Modules_editor_output_edit_type</receiver>
+   <slot>setText(QString)</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>428</x>
+     <y>527</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>472</x>
+     <y>628</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>dockWidget_Modules</sender>
+   <signal>current_module_parameter_help_updated(QString)</signal>
+   <receiver>lineEdit_Modules_editor_parameters_edit_help</receiver>
+   <slot>setText(QString)</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>428</x>
+     <y>527</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>476</x>
+     <y>937</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>dockWidget_Modules</sender>
+   <signal>current_module_parameter_name_updated(QString)</signal>
+   <receiver>lineEdit_Modules_editor_parameters_edit_name</receiver>
+   <slot>setText(QString)</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>428</x>
+     <y>527</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>477</x>
+     <y>859</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>dockWidget_Modules</sender>
+   <signal>current_module_parameter_option_updated(QString)</signal>
+   <receiver>lineEdit_Modules_editor_parameters_edit_option</receiver>
+   <slot>setText(QString)</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>428</x>
+     <y>527</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>477</x>
+     <y>898</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>dockWidget_Modules</sender>
+   <signal>current_module_parameter_type_updated(QString)</signal>
+   <receiver>lineEdit_Modules_editor_parameters_edit_type</receiver>
+   <slot>setText(QString)</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>428</x>
+     <y>527</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>478</x>
+     <y>820</y>
     </hint>
    </hints>
   </connection>
