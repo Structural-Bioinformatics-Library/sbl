@@ -5,7 +5,7 @@
 #include <CGAL/Triangulation_3.h>
 
 #include <SBL/IO/VMD_drawer.hpp>
-#include <SBL/IO/Triangulation_3_VMD_draw.hpp>
+#include <SBL/IO/Triangulation_3_molecular_draw.hpp>
 
 typedef CGAL::Exact_predicates_inexact_constructions_kernel      K;
 typedef CGAL::Triangulation_3<K>                                 Triangulation_3;

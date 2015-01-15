@@ -1,9 +1,33 @@
+// Copyright (c) 2008-2014 Inria Sophia Antipolis - Méditerranée (France).
+// All rights reserved.
+//
+// This file is part of the STRUCTURAL BIOINFORMATICS LIBRARY (SBL, see http://sbl.inria.fr).
+// Inria freely grants, for the duration of the copyright, the worldwide non-exclusive right
+// to use this file for non-commercial research purposes only.
+// This file remains at your institution and is not published, distributed, 
+// or otherwise transferred or made available to other than institution employees
+// and students involved in research under your supervision.
+//
+// NO COMMERCIAL USE, EXPLOITATION NOR DISTRIBUTION IS AUTHORIZED BY THIS LICENSE. 
+// PLEASE CONTACT Inria IF SUCH USE IS DESIRED (sbl-contact@inria.fr).
+//
+// This file is provided "as is" and user undertakes to use the file on its own and entire liability. 
+// Any express or implied warranties, including, but not limited to, the implied warranties of merchantability 
+// and fitness for a particular purpose are disclaimed.
+//
+// You should have received a copy of the license along with SBL (see LICENSE.txt). 
+// If not, see <http://sbl.inria.fr/license>
+//
+// Author(s)     : Frédéric Cazals <frederic.cazals@inria.fr>
+//                 Tom Dreyfus <tom.dreyfus@inria.fr>
+//                
+//                
 #ifndef _SBL_CSB_BURIED_SURFACE_AREA_HPP_
 #define _SBL_CSB_BURIED_SURFACE_AREA_HPP_
 
 /** \file Buried_surface_area.hpp
-   \brief Model of Distances for defining a distance between conformations.
-   \author F. Cazals
+   \brief todo
+   \author Frederic Cazals and Tom Dreyfus
    \details 
    <b>Namespace</b>: None\n
 
@@ -11,7 +35,7 @@
 
    <b>Dependency list</b>: None\n
  
-   <b>External Dependency list</b> :  
+   <b>External Dependency list</b> :  None\n
 */
 
 
@@ -51,62 +75,72 @@ namespace SBL
 
     //List of classes 
     template <class ParticleWithSystemLabelTraits, class FT>
-    struct T_Buried_surface_area_with_labels;
+    class T_Buried_surface_area_with_labels;
     template <class ParticleTraits, class FT>
-    struct T_Buried_surface_area_without_label;
+    class T_Buried_surface_area_without_label;
 
     /**
-       \addPackageComponent{Buried_surface_area,
+       \addPackageComponent{Buried_surface_area, T_Buried_surface_area_with_labels, 
+       Compute the buried surface area of two given partners,
 
-       \struct T_Buried_surface_area_with_labels
+       \details Compute the buried surface area of two given partners
 
-       \brief Compute the buried surface area of two given partners
+       \tparam ParticleWithSystemLabelTraits Model of the concept \refPackage{ParticleTraits} where each particle has a system's label.
 
+       \tparam FT Number type used for representing the buried surface area (default is intervals of double).
 
        }
     */
     template <class ParticleWithSystemLabelTraits, class FT = CGAL::Interval_nt<false> >
-    struct T_Buried_surface_area_with_labels
+    class T_Buried_surface_area_with_labels
     {
+
+      //Types
 
     public:
     
-      typedef T_Buried_surface_area_with_labels<ParticleWithSystemLabelTraits, FT>          Self;
+      typedef T_Buried_surface_area_with_labels<ParticleWithSystemLabelTraits, FT> Self;
 
-      typedef T_Molecular_structure_traits<ParticleWithSystemLabelTraits>       Molecular_structure_traits;
+      //! \copydoc SBL::CSB::T_Molecular_structure_traits
+      typedef T_Molecular_structure_traits<ParticleWithSystemLabelTraits>          Molecular_structure_traits;
 
-      typedef typename Molecular_structure_traits::Partner_labels_traits        Partner_labels_traits;
+      //! \copydoc SBL::CSB::T_Molecular_structure_traits::Partner_labels_traits
+      typedef typename Molecular_structure_traits::Partner_labels_traits           Partner_labels_traits;
+   
+      typedef typename Partner_labels_traits::Label                                Partner_label;
 
-      typedef typename Partner_labels_traits::Label                             Partner_label;
-
-      typedef typename Molecular_structure_traits::Molecular_structure          Alpha_complex;
+      //! \copydoc SBL::CSB::T_Molecular_structure_traits::Molecular_structure
+      typedef typename Molecular_structure_traits::Molecular_structure             Alpha_complex;
 
     private:
 
-      typedef typename Molecular_structure_traits::Partner_labels_forest        Partner_labels_forest;
+      typedef typename Molecular_structure_traits::Partner_labels_forest           Partner_labels_forest;
 
-      typedef typename Molecular_structure_traits::Particle                     Particle;
+      typedef typename Molecular_structure_traits::Particle                        Particle;
 
-      typedef typename Molecular_structure_traits::Particle_handle              Particle_handle;
+      typedef typename Molecular_structure_traits::Particle_handle                 Particle_handle;
 
-      typedef typename Molecular_structure_traits::Particle_handle_with_order   Particle_handle_with_order;
+      typedef typename Molecular_structure_traits::Particle_handle_with_order      Particle_handle_with_order;
 
-      typedef typename Alpha_complex::Triangulation_of_molecular_model          Triangulation;
+      typedef typename Alpha_complex::Triangulation_of_molecular_model             Triangulation;
 
 #ifndef NDEBUG
-      typedef CGAL::Exact_spherical_kernel_3                                    Spherical_kernel_3;
+      typedef CGAL::Exact_spherical_kernel_3                                       Spherical_kernel_3;
 #else
-      typedef CGAL::Algebraic_kernel_for_spheres_2_3<FT>                        Algebraic_kernel_for_spheres_2_3;
+      typedef CGAL::Algebraic_kernel_for_spheres_2_3<FT>                           Algebraic_kernel_for_spheres_2_3;
 
       typedef CGAL::Spherical_kernel_3<CGAL::Simple_cartesian<FT>,
-				       Algebraic_kernel_for_spheres_2_3>        Spherical_kernel_3;
+				       Algebraic_kernel_for_spheres_2_3>           Spherical_kernel_3;
 #endif
 
-      typedef GT::T_Union_of_balls_volume_3<Alpha_complex, Spherical_kernel_3>  Union_of_balls_volume_3;
+      typedef GT::T_Union_of_balls_volume_3<Alpha_complex, Spherical_kernel_3>     Union_of_balls_volume_3;
 
-      typedef std::map<Partner_label, FT>                                       Partner_surfaces_map;
+      typedef std::map<Partner_label, FT>                                          Partner_surfaces_map;
 
-      typedef std::map<Particle_handle_with_order, Particle_handle>             Particles_map;
+      typedef std::map<Particle_handle_with_order, Particle_handle>                Particles_map;
+
+      //! \name Attributes
+      //! @{
 
     private:
 
@@ -118,15 +152,28 @@ namespace SBL
 
       Partner_surfaces_map       m_partner_surfaces;
 
+      //! @}
+      //! \name Constructors / Destructors
+      //! @{
+
     public:
 
       inline T_Buried_surface_area_with_labels(Alpha_complex& alpha_complex);
 
       inline ~T_Buried_surface_area_with_labels(void);
 
+      //! @}
+      //! \name Functors
+      //! @{
+
     public: 
 
+      //! Returns the buried surface area of the partner with the input label.
       inline FT operator()(Partner_label partner)const;
+
+      //! @}
+      //! \name Internal Methods
+      //! @{
 
     private:
 
@@ -137,27 +184,32 @@ namespace SBL
       inline void build_for_partner(Partner_label partner);
 
       inline void build(void);
+
+      //! @}
   
-    };//end struct T_Buried_surface_area_with_labels
+    };//end class T_Buried_surface_area_with_labels
 
     /**
-       \addPackageComponent{Buried_surface_area,
+       \addPackageComponent{Buried_surface_area, T_Buried_surface_area_without_label,
+       Compute the buried surface area of two given partners,
 
-       \struct T_Buried_surface_area_without_label
+       \details Compute the buried surface area of two given partners
 
-       \brief Compute the buried surface area of two given partners
+       \tparam ParticleTraits Model of the concept \refPackage{ParticleTraits}.
 
+       \tparam FT Number type used for representing the buried surface area (default is intervals of double).
 
        }
     */
     template <class ParticleTraits, class FT = CGAL::Interval_nt<false> >
-    struct T_Buried_surface_area_without_label
+    class T_Buried_surface_area_without_label
     {
 
     public:
     
       typedef T_Buried_surface_area_without_label<ParticleTraits, FT>          Self;
 
+      //! \copydoc SBL::CSB::T_Alpha_complex_of_molecular_model
       typedef T_Alpha_complex_of_molecular_model<ParticleTraits>               Alpha_complex;
 
     private:
@@ -209,7 +261,7 @@ namespace SBL
       template <class IsInPartner>
       inline FT compute_buried_surface_area(const IsInPartner& is_in_partner = IsInPartner())const;
   
-    };//end struct T_Buried_surface_area_without_label
+    };//end class T_Buried_surface_area_without_label
 
     //Implementation
 

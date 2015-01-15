@@ -1,12 +1,36 @@
+// Copyright (c) 2008-2014 Inria Sophia Antipolis - Méditerranée (France).
+// All rights reserved.
+//
+// This file is part of the STRUCTURAL BIOINFORMATICS LIBRARY (SBL, see http://sbl.inria.fr).
+// Inria freely grants, for the duration of the copyright, the worldwide non-exclusive right
+// to use this file for non-commercial research purposes only.
+// This file remains at your institution and is not published, distributed, 
+// or otherwise transferred or made available to other than institution employees
+// and students involved in research under your supervision.
+//
+// NO COMMERCIAL USE, EXPLOITATION NOR DISTRIBUTION IS AUTHORIZED BY THIS LICENSE. 
+// PLEASE CONTACT Inria IF SUCH USE IS DESIRED (sbl-contact@inria.fr).
+//
+// This file is provided "as is" and user undertakes to use the file on its own and entire liability. 
+// Any express or implied warranties, including, but not limited to, the implied warranties of merchantability 
+// and fitness for a particular purpose are disclaimed.
+//
+// You should have received a copy of the license along with SBL (see LICENSE.txt). 
+// If not, see <http://sbl.inria.fr/license>
+//
+// Author(s)     : Frédéric Cazals <frederic.cazals@inria.fr>
+//                 Tom Dreyfus <tom.dreyfus@inria.fr>
+//                
+//                
 #ifndef _SPACE_FILLING_MODEL_PACKING_TRAITS_HPP_
 #define _SPACE_FILLING_MODEL_PACKING_TRAITS_HPP_
 
 /**
 \file Space_filling_model_packing_traits.hpp
 
-   \brief Instantiations of the types in Core with types in Models for using Space_filling_model_packing.
+   \brief Traits class for instantiating the workflow T_Space_filling_model_packing_workflow.
 
-   \author Tom Dreyfus
+   \author Frederic Cazals and Tom Dreyfus
 
  */
 
@@ -30,7 +54,7 @@
 
 //Requirements for modules
 
-#ifndef _SBL_CSB_ALPHA_COMPLEX8OF_MOLECULAR_MODEL_HPP_
+#ifndef _SBL_CSB_ALPHA_COMPLEX_OF_MOLECULAR_MODEL_HPP_
 #include <SBL/CSB/Alpha_complex_of_molecular_model.hpp>
 #endif
 
@@ -50,68 +74,107 @@
 #include <SBL/GT/Union_of_balls_boundary_patch_shelling_3.hpp>
 #endif
 
+#ifndef _SBL_IO_ALPHA_COMPLEX_OF_MOLECULAR_MODEL_MOLECULAR_DRAW_HPP_
+#include <SBL/IO/Alpha_complex_of_molecular_model_molecular_draw.hpp>
+#endif
+
 //List of classes
-template <class ParticleTraitsBase, class PartnerLabelsTraits, class MediatorLabelsTraits, class ParticlesBuilder>
+template <class AnnotationsLoader, class ParticleTraitsBase, class ParticlesBuilder, class PartnerLabelsTraits, class MediatorLabelsTraits>
 struct T_Space_filling_model_packing_traits;
 
 // template <class Traits> struct T_Packing_particle_oserialization;
 // template <class Traits> struct T_Packing_oserialization;
 
 /**
-   \addPackageComponent{Space_filling_model_packing, T_Space_filling_model_packing_traits
-   ,
-   Traits class defining the types used in the package,
+   \addPackageComponent{Space_filling_model_packing, T_Space_filling_model_packing_traits,
+   Traits class for instantiating the workflow T_Space_filling_model_packing_workflow.,
 
-   \tparam PartnerLabelsTraits Traits class defining the partners' labels (see \refPackage{MolecularSystemLabelsTraits}).
+   \details The three main features that are parametrized are:
+
+   \li the type of the input particles (atoms or pseudo-atoms\, see
+   \refPackage{ParticleTraits})\, defined by the first template
+   argument\,
+
+   \li the way to build the input particles from a collection of atoms
+   (in particular when the particles' type is pseudo-atom\, see
+   \refPackage{ParticleTraits})\, defined by the second template
+   argument\,
+
+   \li the types of system's labels for the partners and the mediators
+   (see \refPackage{MolecularSystemLabelsTraits})\, defined by the two last
+   template arguments.
+
+   Note that the extra labels are always represented using the model
+   SBL::Models::Extra_label_traits\, that provides one label for all
+   the extra particles.
+
+   \tparam AnnotationLoaders It follows the concept \refPackage{ParticleAnnotator}.
+
+   \tparam ParticleTraitsBase Traits class defining the type of particles (atoms or pseudo-atoms) following the concept \refPackage{ParticleTraits}.
+
+   \tparam ParticlesBuilder Functor building the particles to be used in the application from the atoms loaded from a PDB file (see \refPackage{ParticleTraits} for more details).
+
+   \tparam PartnerLabelsTraits Traits class defining the type of system's labels for the partners following the concept \refPackage{MolecularSystemLabelsTraits}.
+
+   \tparam MediatorLabelsTraits Traits class defining the type of system's labels for the mediators following the concept \refPackage{MolecularSystemLabelsTraits}.
  }
 */
-template <class ParticleTraitsBase, class PartnerLabelsTraits, class MediatorLabelsTraits, class ParticlesBuilder>
+template <class AnnotationsLoader, class ParticleTraitsBase, class ParticlesBuilder, class PartnerLabelsTraits, class MediatorLabelsTraits>
 struct T_Space_filling_model_packing_traits
 {
      
-  //File loader for PDB files.
+  //! \copydoc SBL::Models::T_PDB_file_loader
   typedef SBL::Models::T_PDB_file_loader
   <typename ParticleTraitsBase::Molecular_system>                                 File_loader;
+     
+  //! Loader of annotations for the input particles.
+  typedef AnnotationsLoader                                                       Annotations_loader;
 
-  //Loader for primitive labels.
+  //! \brief Functor building the particles to be used in the application from the atoms loaded from a PDB file.
+  //! \details See \refPackage{ParticleTraits} for more details.
+  typedef ParticlesBuilder                                                        Particles_builder;
+
+  //! \copydoc SBL::Models::T_Primitive_labels_loader
   typedef SBL::Models::T_Primitive_labels_loader
   <PartnerLabelsTraits, MediatorLabelsTraits>                                     Labels_loader;
 
-  typedef ParticlesBuilder                                                        Particles_builder;
-
+  //! Traits class defining the type of system's labels for the partners following the concept \refPackage{MolecularSystemLabelsTraits}.
   typedef PartnerLabelsTraits                                                     Partner_labels_traits;
 
-  //Output of Partner_label_traits_module
+  //! \copydoc SBL::Models::T_Particle_with_system_label_traits
   typedef SBL::Models::T_Particle_with_system_label_traits
   <ParticleTraitsBase, PartnerLabelsTraits, MediatorLabelsTraits>                 Particle_traits;
 
-  //Requirements of Alpha_complex_of_molecular_model module
-  typedef typename std::vector<typename Particle_traits::Atom>                    Particles_container;
+  //! \brief Container for the input particles (atoms or pseudo-atoms).
+  //! \details See \refPackage{ParticleTraits} for more details.
+  typedef typename std::vector<typename Particle_traits::Particle_base>           Particles_container;
 
-  //Requirements of Alpha_complex_of_molecular_model module
+  //! \copydoc SBL::CSB::T_Alpha_complex_of_molecular_model
   typedef SBL::CSB::T_Alpha_complex_of_molecular_model<Particle_traits>           Alpha_complex;
 
-  //Requirements of Molecular_structure_classifier module
+  //! \copydoc SBL::CSB::T_Molecular_model_classifier_for_alpha_complex
   typedef SBL::CSB::T_Molecular_model_classifier_for_alpha_complex<Alpha_complex> Molecular_model_classifier;
 
-  //Requirements of Molecular_structure_classifier module
+  //! \copydoc SBL::CSB::T_Molecular_structure_classifier
   typedef SBL::CSB::T_Molecular_structure_classifier<Particle_traits,
 						     Molecular_model_classifier>  Molecular_structure_classifier;
 
-  //Requirements for Partner_boundaries_module
-  typedef SBL::GT::T_Union_of_balls_boundary_3_data_structure<Alpha_complex>     Union_of_balls_boundary_3;
+  //! \copydoc SBL::GT::T_Union_of_balls_boundary_3_data_structure
+  typedef SBL::GT::T_Union_of_balls_boundary_3_data_structure<Alpha_complex>      Union_of_balls_boundary_3;
 
-  //Requirements of Partner_shellers_module
   struct Is_in_patch;
-
-  //! @}
     
 };//end struct T_Space_filling_model_packing_traits
 
 //Implementation
 
-template <class ParticleTraitsBase, class PartnerLabelsTraits, class MediatorLabelsTraits, class ParticlesBuilder>
-struct T_Space_filling_model_packing_traits<ParticleTraitsBase, PartnerLabelsTraits, MediatorLabelsTraits, ParticlesBuilder>::
+//! \brief Predicate checking that an input particle is in a given patch.
+//! \details It is used for defining binding patches for the module
+//! SBL::Modules::T_Union_of_balls_boundary_patch_shelling_3 : a
+//! binding patch is defined as the particles in a partner that are at
+//! the interface with another partner.
+template <class AnnotationsLoader, class ParticleTraitsBase, class ParticlesBuilder, class PartnerLabelsTraits, class MediatorLabelsTraits>
+struct T_Space_filling_model_packing_traits<AnnotationsLoader, ParticleTraitsBase, ParticlesBuilder, PartnerLabelsTraits, MediatorLabelsTraits>::
   Is_in_patch
 {
 private:
@@ -121,8 +184,6 @@ private:
   typename PartnerLabelsTraits::Label    m_label_other;
   
   std::set<typename Molecular_structure_classifier::Particle_handle_with_order> m_interface;
-
-  typename Molecular_structure_classifier::Partner_labels_forest m_partner_forest;
 
 public:
 
@@ -142,21 +203,16 @@ public:
   {
     classifier.get_particles_at_interface(label, label_other,
 					  std::inserter(this->m_interface, this->m_interface.begin()));
-    for(unsigned i = 1; i < MediatorLabelsTraits::get_number_of_primitive_labels(); i++)
+    for(unsigned i = 1; i <= MediatorLabelsTraits::get_number_of_primitive_labels(); i++)
       classifier.get_particles_at_interface(label, label_other, typename MediatorLabelsTraits::Label(i),
 					    std::inserter(this->m_interface, this->m_interface.begin()));
   }
   
   inline bool operator()(typename Union_of_balls_boundary_3::Face_handle face)const
   {
-    if(!face->get_dual_simplex()->is_partner() || 
-       (face->get_dual_simplex()->get_partner_label() != this->m_label &&
-	this->m_partner_forest.is_ancestor(this->m_label, face->get_dual_simplex()->get_partner_label())))
-      return false;
-
     return this->m_interface.find(face->get_dual_simplex()) != this->m_interface.end();
   }
-    
+  
 };//end struct Is_in_patch
 
 

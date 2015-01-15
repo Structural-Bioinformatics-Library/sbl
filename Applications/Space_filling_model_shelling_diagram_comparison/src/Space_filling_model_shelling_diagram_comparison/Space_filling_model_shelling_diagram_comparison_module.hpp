@@ -1,3 +1,29 @@
+// Copyright (c) 2008-2014 Inria Sophia Antipolis - Méditerranée (France).
+// All rights reserved.
+//
+// This file is part of the STRUCTURAL BIOINFORMATICS LIBRARY (SBL, see http://sbl.inria.fr).
+// Inria freely grants, for the duration of the copyright, the worldwide non-exclusive right
+// to use this file for non-commercial research purposes only.
+// This file remains at your institution and is not published, distributed, 
+// or otherwise transferred or made available to other than institution employees
+// and students involved in research under your supervision.
+//
+// NO COMMERCIAL USE, EXPLOITATION NOR DISTRIBUTION IS AUTHORIZED BY THIS LICENSE. 
+// PLEASE CONTACT Inria IF SUCH USE IS DESIRED (sbl-contact@inria.fr).
+//
+// This file is provided "as is" and user undertakes to use the file on its own and entire liability. 
+// Any express or implied warranties, including, but not limited to, the implied warranties of merchantability 
+// and fitness for a particular purpose are disclaimed.
+//
+// You should have received a copy of the license along with SBL (see LICENSE.txt). 
+// If not, see <http://sbl.inria.fr/license>
+//
+// Author(s)     : Frédéric Cazals
+//                 Tom Dreyfus
+//                 Noel Malod-Dognin 
+// Contact       : sbl-contact@inria.fr   
+//                
+//                
 #ifndef _SPACE_FILLING_MODEL_SHELLING_DIAGRAM_COMPARISON_MODULE_HPP_
 #define _SPACE_FILLING_MODEL_SHELLING_DIAGRAM_COMPARISON_MODULE_HPP_
 
@@ -7,7 +33,6 @@
 
    \brief Module comparing two input shelling forests using the ordered forest edit distance.
 
-   \author Frederic Cazals and Tom Dreyfus
    <b>Namespace</b>: Modules\n
 
    <b>Dependency level</b>: 0\n
@@ -593,23 +618,27 @@ namespace SBL
       //! Inerstion / Deltion cost.
       FT operator()(Shell u, const Graph& G)const
       { 
+	FT cost = 0;
 	switch(Get_cost::mode)
 	  { 
-	  case 't': return t_cost(u, G);
-	  case 'g': return g_cost(u, G);
+	  case 't': cost = t_cost(u, G);break;
+	  case 'g': cost = g_cost(u, G);break;
 	  default : assert(false);
 	  }
+	return cost;
       }
 
       //! Morphing cost from u to v.
       FT operator()(Shell u, Shell v, const Graph& G1, const Graph& G2)const
       { 
+	FT cost = 0;
 	switch(Get_cost::mode)
 	  { 
-	  case 't': return t_cost(u, v, G1, G2);
-	  case 'g': return g_cost(u, v, G1, G2);
+	  case 't': cost = t_cost(u, v, G1, G2);break;
+	  case 'g': cost = g_cost(u, v, G1, G2);break;
 	  default : assert(false);
 	  }
+	return cost;
       }
 
       //! @}

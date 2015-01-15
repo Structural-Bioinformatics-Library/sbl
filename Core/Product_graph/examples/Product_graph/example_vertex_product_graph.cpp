@@ -9,8 +9,9 @@ typedef boost::graph_traits<Graph>::vertex_descriptor                       Vert
 typedef SBL::CADS::T_Vertex_product_graph_traits<Graph>  Product_graph_traits;
 typedef Product_graph_traits::Product_graph              Product_graph;
 
-struct Is_product_vertex
+class Is_product_vertex
 { 
+public:
   template <class Element1, class Element2>
   inline bool operator()(Element1 u, Element2 v, const Graph& G1, const Graph& G2)const
   { 
@@ -18,8 +19,9 @@ struct Is_product_vertex
   }
 };
 
-struct Is_product_edge
+class Is_product_edge
 { 
+public:
   template <class Element1, class Element2>
   inline bool operator()(Element1 u1, Element1 v1, Element2 u2, Element2 v2, const Graph& G1, const Graph& G2)const
   { 

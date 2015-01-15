@@ -1,6 +1,7 @@
 //! \addExecutableToApplications{sbl-vorlume-txt.exe, Computes the volume of a molecular complex from a txt file listing 3D spheres, Space_filling_model_surface_volume}
 
 #include <SBL/Models/Spheres_3_file_loader.hpp>
+#include <SBL/Models/No_particle_annotator.hpp>
 
 #include <CGAL/Exact_predicates_inexact_constructions_kernel.h>
 #include <CGAL/Regular_triangulation_euclidean_traits_3.h>
@@ -9,7 +10,7 @@
 #include <CGAL/Fixed_alpha_shape_cell_base_3.h>
 #include <CGAL/Fixed_alpha_shape_3.h>
 
-#include <SBL/IO/Alpha_complex_3_VMD_draw.hpp>
+#include <SBL/IO/Alpha_complex_3_molecular_draw.hpp>
 #include <SBL/IO/Alpha_complex_3_serialize.hpp>
 
 #include "Space_filling_model_surface_volume_traits.hpp"
@@ -21,6 +22,7 @@ typedef CGAL::Exact_predicates_inexact_constructions_kernel                K;
 
 typedef CGAL::Weighted_point<K::Point_3, K::FT>                            Weighted_point;
 typedef SBL::Models::T_Spheres_3_file_loader<Weighted_point, K::Point_3>   File_loader;
+typedef SBL::Models::No_particle_annotator                                 Annotations_loader;
 
 typedef CGAL::Regular_triangulation_euclidean_traits_3<K>                  RTraits;
 typedef CGAL::Fixed_alpha_shape_vertex_base_3<RTraits>                     Vb; 
@@ -40,7 +42,7 @@ struct Alpha_complex_input_builder
   }
 };
 
-typedef T_Space_filling_model_surface_volume_traits<File_loader, Weighted_point, 
+typedef T_Space_filling_model_surface_volume_traits<File_loader, Annotations_loader, Weighted_point, 
 						    Alpha_complex, Alpha_complex_input_builder> Traits;
 typedef T_Space_filling_model_surface_volume_workflow<Traits, boost::archive::xml_oarchive>     Workflow;
 

@@ -1,3 +1,27 @@
+// Copyright (c) 2008-2014 Inria Sophia Antipolis - Méditerranée (France).
+// All rights reserved.
+//
+// This file is part of the STRUCTURAL BIOINFORMATICS LIBRARY (SBL, see http://sbl.inria.fr).
+// Inria freely grants, for the duration of the copyright, the worldwide non-exclusive right
+// to use this file for non-commercial research purposes only.
+// This file remains at your institution and is not published, distributed, 
+// or otherwise transferred or made available to other than institution employees
+// and students involved in research under your supervision.
+//
+// NO COMMERCIAL USE, EXPLOITATION NOR DISTRIBUTION IS AUTHORIZED BY THIS LICENSE. 
+// PLEASE CONTACT Inria IF SUCH USE IS DESIRED (sbl-contact@inria.fr).
+//
+// This file is provided "as is" and user undertakes to use the file on its own and entire liability. 
+// Any express or implied warranties, including, but not limited to, the implied warranties of merchantability 
+// and fitness for a particular purpose are disclaimed.
+//
+// You should have received a copy of the license along with SBL (see LICENSE.txt). 
+// If not, see <http://sbl.inria.fr/license>
+//
+// Author(s)     : Frédéric Cazals <frederic.cazals@inria.fr>
+//                 Tom Dreyfus <tom.dreyfus@inria.fr>
+//                
+//                
 #ifndef _SPACE_FILLING_MODEL_COARSE_GRAINING_WORKFLOW_HPP_
 #define _SPACE_FILLING_MODEL_COARSE_GRAINING_WORKFLOW_HPP_
 
@@ -42,8 +66,8 @@
 #include "Space_filling_model_interpolated_approximation_module.hpp"
 #endif
 
-#ifndef _SBL_MODELS_LOADED_DATA_INDEX_LOOP_SPECIFIER_HPP_
-#include <SBL/Models/Loaded_data_index_loop_specifier.hpp>
+#ifndef _SBL_MODELS_INDEX_LOOP_SPECIFIER_HPP_
+#include <SBL/Models/Index_loop_specifier.hpp>
 #endif
 
 //List of classes
@@ -84,8 +108,20 @@ class T_Space_filling_model_coarse_graining_workflow
 
 public:
 
+  //! \copydoc T_Space_filling_model_coarse_graining_traits::Annotations_loader  
+  typedef typename Traits::Annotations_loader                                             Annotations_loader;
+
   //! \copydoc T_Space_filling_model_coarse_graining_traits::File_loader  
   typedef typename Traits::File_loader                                                    File_loader;
+
+  //! \brief Conjunction module enriched with a method to return the number of iterations over the input data.
+  struct Annotations_and_molecule_module : public SBL::Modules::T_Module_conjunction<Annotations_loader, File_loader>  
+  {
+    inline unsigned get_end_index(void)
+    {
+      return this->get_conjunction_2()->get_number_of_data();
+    }
+  };
 
   //! \copydoc SBL::Modules::T_Alpha_complex_of_molecular_model_module
   typedef SBL::Modules::T_Alpha_complex_of_molecular_model_module<Traits>                 Alpha_complex_module;
@@ -96,11 +132,18 @@ public:
   //! \copydoc SBL::Modules::T_Union_of_balls_surface_volume_3_module
   typedef SBL::Modules::T_Union_of_balls_surface_volume_3_module<Traits, OutputArchive>   Surface_volume_module;
 
+  //! \copydoc SBL::Modules::T_Module_conjunction
+  typedef SBL::Modules::T_Module_conjunction<Boundary_module, Surface_volume_module>      Boundary_and_volume_module;
+
   //! \copydoc SBL::Modules::T_Space_filling_model_inner_approximation_module
   typedef SBL::Modules::T_Space_filling_model_inner_approximation_module<Traits>          Inner_approximation_module;
 
   //! \copydoc SBL::Modules::T_Space_filling_model_outer_approximation_module
   typedef SBL::Modules::T_Space_filling_model_outer_approximation_module<Traits>          Outer_approximation_module;
+
+  //! \copydoc SBL::Modules::T_Module_conjunction
+  typedef SBL::Modules::T_Module_conjunction<Surface_volume_module, 
+					     Outer_approximation_module>                  Volume_and_outer_module;
 
   //! \copydoc SBL::Modules::T_Space_filling_model_interpolated_approximation_module
   typedef SBL::Modules::T_Space_filling_model_interpolated_approximation_module<Traits>   Interpolated_approximation_module;
@@ -159,25 +202,17 @@ private :
 					     SBL::Modules::Module_base& module_out);
 
   //! Sets the boundary for the inner approximation module.
-  static inline void set_boundary_for_inner_approximation(SBL::Modules::Module_base& module_in, 
-							  SBL::Modules::Module_base& module_out);
-
-  //! Sets the volume for the inner approximation module.
-  static inline void set_volume_for_inner_approximation(SBL::Modules::Module_base& module_in, 
-							SBL::Modules::Module_base& module_out);
+  static inline void set_boundary_and_volume_for_inner_approximation(SBL::Modules::Module_base& module_in, 
+								     SBL::Modules::Module_base& module_out);
 
   //! Sets the boundary and the inner approximation for the outer approximation module.
   static inline void set_boundary_and_inner_approximation_for_outer_approximation(SBL::Modules::Module_base& module_in, 
 										  SBL::Modules::Module_base& module_out);
   
   //! Sets the inner and outer approximations for the interpolated approximation module.
-  static inline void set_inner_and_outer_approximation_for_interpolated_approximation(SBL::Modules::Module_base& module_in, 
-										      SBL::Modules::Module_base& module_out);
-
-  //! Sets the volume for the interpolated approximation module.
-  static inline void set_volume_for_interpolated_approximation(SBL::Modules::Module_base& module_in, 
-							       SBL::Modules::Module_base& module_out);
- 
+  static inline void set_volume_inner_and_outer_approximation_for_interpolated_approximation(SBL::Modules::Module_base& module_in, 
+											     SBL::Modules::Module_base& module_out);
+  
   //! Initializes the workflow by adding loaders, modules, and flows.
   inline void initialize(void);
 
@@ -193,14 +228,16 @@ private :
 //! \details It is used when approximations are done independently for several sets of particles within the whole input set of particles.
 template <class Traits, class OutputArchive>
 struct T_Space_filling_model_coarse_graining_workflow<Traits, OutputArchive>::
-  Set_particles_for_acomplex : public SBL::Models::T_Loaded_data_index_loop_specifier<File_loader>
+  Set_particles_for_acomplex : public SBL::Models::T_Index_loop_specifier<Annotations_and_molecule_module>
 {
-  inline void update_module(SBL::Modules::Loader_base& loader, SBL::Modules::Module_base& module)
+  inline void update_module(SBL::Modules::Module_base& module_in, SBL::Modules::Module_base& module_out)
   {
-    File_loader& file_loader = (File_loader&)loader;
-    Alpha_complex_module& alpha_complex_module = (Alpha_complex_module&)module;
+    Annotations_and_molecule_module& and_module = (Annotations_and_molecule_module&)module_in;
+    Alpha_complex_module& alpha_complex_module = (Alpha_complex_module&)module_out;
 
-    Alpha_complex_input_builder()(file_loader, this->get_index(), alpha_complex_module);
+    Alpha_complex_input_builder()(*and_module.get_conjunction_2(), this->get_index(), alpha_complex_module);
+    for(unsigned i = 0; i < alpha_complex_module.get_particles().size(); i++)
+      (*and_module.get_conjunction_1())(alpha_complex_module.get_particles()[i]);
   }
 };//end struct Set_particles_for_acomplex
 
@@ -252,28 +289,18 @@ set_boundary_for_volume(SBL::Modules::Module_base& module_in,
 template <class Traits, class OutputArchive>
 void
 T_Space_filling_model_coarse_graining_workflow<Traits, OutputArchive>::
-set_boundary_for_inner_approximation(SBL::Modules::Module_base& module_in, 
-				     SBL::Modules::Module_base& module_out)
+set_boundary_and_volume_for_inner_approximation(SBL::Modules::Module_base& module_in, 
+						SBL::Modules::Module_base& module_out)
 {
-  Boundary_module& boundary_module = (Boundary_module&)module_in;
+  Boundary_and_volume_module& and_module = (Boundary_and_volume_module&)module_in;
   Inner_approximation_module& inner_module = (Inner_approximation_module&)module_out;
   
-  inner_module.get_boundary() = &boundary_module.get_boundary();
-}
+  inner_module.get_boundary() = &and_module.get_conjunction_1()->get_boundary();
 
-template <class Traits, class OutputArchive>
-void
-T_Space_filling_model_coarse_graining_workflow<Traits, OutputArchive>::
-set_volume_for_inner_approximation(SBL::Modules::Module_base& module_in, 
-				   SBL::Modules::Module_base& module_out)
-{
-  Surface_volume_module& volume_module = (Surface_volume_module&)module_in;
-  Inner_approximation_module& inner_module = (Inner_approximation_module&)module_out;
-
-  if(volume_module.get_surface_volume().exact != NULL)
-    inner_module.get_volume() = volume_module.get_surface_volume().exact->volume();
+  if(and_module.get_conjunction_2()->get_surface_volume().exact != NULL)
+    inner_module.get_volume() = and_module.get_conjunction_2()->get_surface_volume().exact->volume();
   else
-    inner_module.get_volume() = volume_module.get_surface_volume().inexact->volume();
+    inner_module.get_volume() = and_module.get_conjunction_2()->get_surface_volume().inexact->volume();
 }
 
 template <class Traits, class OutputArchive>
@@ -300,36 +327,26 @@ set_boundary_and_inner_approximation_for_outer_approximation(SBL::Modules::Modul
 template <class Traits, class OutputArchive>
 void
 T_Space_filling_model_coarse_graining_workflow<Traits, OutputArchive>::
-set_inner_and_outer_approximation_for_interpolated_approximation(SBL::Modules::Module_base& module_in, 
-								 SBL::Modules::Module_base& module_out)
+set_volume_inner_and_outer_approximation_for_interpolated_approximation(SBL::Modules::Module_base& module_in, 
+									SBL::Modules::Module_base& module_out)
 {
-  Outer_approximation_module& outer_module = (Outer_approximation_module&)module_in;
+  Volume_and_outer_module& and_module = (Volume_and_outer_module&)module_in;
   Interpolated_approximation_module& interpolated_module = (Interpolated_approximation_module&)module_out;
 
   interpolated_module.get_inner_approximation().clear();
-  std::copy(outer_module.get_inner_approximation().begin(),
-	    outer_module.get_inner_approximation().end(),
+  std::copy(and_module.get_conjunction_2()->get_inner_approximation().begin(),
+	    and_module.get_conjunction_2()->get_inner_approximation().end(),
 	    std::back_inserter(interpolated_module.get_inner_approximation()));
 
   interpolated_module.get_outer_approximation().clear();
-  std::copy(outer_module.get_outer_approximation().begin(),
-	    outer_module.get_outer_approximation().end(),
+  std::copy(and_module.get_conjunction_2()->get_outer_approximation().begin(),
+	    and_module.get_conjunction_2()->get_outer_approximation().end(),
 	    std::back_inserter(interpolated_module.get_outer_approximation()));
-}
 
-template <class Traits, class OutputArchive>
-void
-T_Space_filling_model_coarse_graining_workflow<Traits, OutputArchive>::
-set_volume_for_interpolated_approximation(SBL::Modules::Module_base& module_in, 
-					  SBL::Modules::Module_base& module_out)
-{
-  Surface_volume_module& volume_module = (Surface_volume_module&)module_in;
-  Interpolated_approximation_module& interpolated_module = (Interpolated_approximation_module&)module_out;
-
-  if(volume_module.get_surface_volume().exact != NULL)
-    interpolated_module.get_volume() = CGAL::to_double(volume_module.get_surface_volume().exact->volume());
+  if(and_module.get_conjunction_1()->get_surface_volume().exact != NULL)
+    interpolated_module.get_volume() = CGAL::to_double(and_module.get_conjunction_1()->get_surface_volume().exact->volume());
   else
-    interpolated_module.get_volume() = CGAL::to_double(volume_module.get_surface_volume().inexact->volume());
+    interpolated_module.get_volume() = CGAL::to_double(and_module.get_conjunction_1()->get_surface_volume().inexact->volume());
 }
 
 template <class Traits, class OutputArchive>
@@ -337,38 +354,37 @@ void
 T_Space_filling_model_coarse_graining_workflow<Traits, OutputArchive>::
 initialize(void)
 {
-  Workflow_vertex mol_loader = this->m_workflow. template register_loader<File_loader>("Molecule File Loader");
-  
+  Workflow_vertex annotations_loader = this->m_workflow.template register_loader<Annotations_loader>("Annotations Loader");
+  Workflow_vertex mol_loader = this->m_workflow.template register_loader<File_loader>("Molecule File Loader");
+
+  Workflow_vertex annotations_and_mol = this->m_workflow.template make_conjunction<Annotations_loader, File_loader>(annotations_loader, mol_loader);
+
   Workflow_vertex acomplex = this->m_workflow. template register_module<Alpha_complex_module>("Alpha Complex");
-  this->m_workflow.make_loader_loop_flow(mol_loader, acomplex, Set_particles_for_acomplex(), "set particles");
+  this->m_workflow.make_module_loop_flow(annotations_and_mol, acomplex, Set_particles_for_acomplex(), "set annotated particles");
 
   Workflow_vertex boundary = this->m_workflow. template register_module<Boundary_module>("Boundary");
   this->m_workflow.make_module_flow(acomplex, boundary, &set_acomplex_for_boundary, "alpha-complex");
 
   Workflow_vertex volume = this->m_workflow. template register_module<Surface_volume_module>("Surface / Volume");
+  this->m_workflow.make_module_flow(boundary, volume, &set_boundary_for_volume, "boundary");
+
+  Workflow_vertex boundary_and_volume = this->m_workflow. template make_conjunction<Boundary_module, Surface_volume_module>(boundary, volume);
 
   Workflow_vertex inner = this->m_workflow. template register_module<Inner_approximation_module>("Inner Approximation");
+  this->m_workflow.make_module_flow(boundary_and_volume, inner, &set_boundary_and_volume_for_inner_approximation, "boundary and volume");
+  this->m_workflow.set_end_module(inner);
 
   Workflow_vertex outer = this->m_workflow. template register_module<Outer_approximation_module>("Outer Approximation");
   this->m_workflow.make_optional_module(outer, "outer", "Run the outer approximation");
   this->m_workflow.make_module_flow(inner, outer, &set_boundary_and_inner_approximation_for_outer_approximation, "boundary and inner approximation");
-
   this->m_workflow.set_end_module(outer);
+
+  Workflow_vertex volume_and_outer = this->m_workflow. template make_conjunction<Surface_volume_module, Outer_approximation_module>(volume, outer);
 
   Workflow_vertex interpolated = this->m_workflow. template register_module<Interpolated_approximation_module>("Interpolated Approximation");
   this->m_workflow.make_optional_module(interpolated, "interpolated", "Run the interpolated approximation");
-  this->m_workflow.make_module_flow(outer, interpolated, &set_inner_and_outer_approximation_for_interpolated_approximation, "inner and outer approximations");
-#warning("when the volume is set, outer and inner approximations are previous one, but there is a risk that this module is runnable...")
-  this->m_workflow.make_module_flow(volume, interpolated, &set_volume_for_interpolated_approximation, "volume");
-
+  this->m_workflow.make_module_flow(volume_and_outer, interpolated, &set_volume_inner_and_outer_approximation_for_interpolated_approximation, "volume, inner and outer approximations");
   this->m_workflow.set_end_module(interpolated);
-
-  this->m_workflow.make_module_flow(boundary, inner, &set_boundary_for_inner_approximation, "boundary");
-  this->m_workflow.make_module_flow(volume, inner, &set_volume_for_inner_approximation, "volume");
-
-  this->m_workflow.set_end_module(inner);
-
-  this->m_workflow.make_module_flow(boundary, volume, &set_boundary_for_volume, "boundary");
 }
 
 #endif

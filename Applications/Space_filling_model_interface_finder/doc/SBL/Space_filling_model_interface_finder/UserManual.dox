@@ -1,5 +1,11 @@
 /**
-\newSFMPackage{Space_filling_model_interface_finder, F. Cazals and T. Dreyfus, Create the graph of binary interfaces reporting all non empty binary interfaces within a molecular complex.}
+\newSFMPackage{Space_filling_model_interface_finder, F. Cazals and T. Dreyfus, 
+Space_filling_model_interface is a package proposing algorithms to
+   automatically identify all the interfaces present in a molecular
+   structure. Interfaces may be sought between different chains or
+   between domains of different chains. The interface identified by
+   Space_filling_model_interface_finder may be further analyzed with
+   applications of the package Space_filling_model_interface.}
 */
 
 /**
@@ -76,20 +82,23 @@ of labels. Such a group defines an interface, for which two parameters
 are reported: first, the number of particles involved, and second, the
 number of connected components.
 
-\Remark{The bicolor and mediated edges correspond to tricolor
-interfaces as defined in \sfminterface.}
+\sbl_begin{remark}
+The bicolor and mediated edges correspond to tricolor interfaces as
+defined in \sfminterface.
+\sbl_end{remark}
 
 
 \subsection sec-bif-using-chains-input Input: Specifications and File Types
 \comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 Running \bifEC requires only one input file, that is the input PDB
-file. Note that \bifEC works with water molecules but these are not
-loaded by default: this is done using the options <em> -w </em>. The
-following command runs \bifEC over the immunoglobulin-antigen complex 1vfb :
+file. Note that \bifEC works with water molecules that are loaded by
+default: removing them is done using the options <em> --no-water
+</em>. The following command runs \bifEC over the
+immunoglobulin-antigen complex 1vfb :
 
 \verbatim
-sbl-bif-chains-atomic.exe -f data/1vfb.pdb -w -v -o -l -d results
+sbl-bif-chains-atomic.exe -f data/1vfb.pdb -v -o -l -d results
 \endverbatim
 
 \anchor table-bif-chains-input-files
@@ -114,11 +123,11 @@ sbl-bif-chains-atomic.exe -f data/1vfb.pdb -w -v -o -l -d results
 
 <tr><td>File Name </td> <td> Description </td></tr>
 
-<tr> <td> <a HREF="../demos/results/sbl-bif-chains-atomic__f_1vfb__w__log.txt"> Log file </a></td> <td> Log file containing high level information on the run of \b \bifEC </td></tr>
+<tr> <td> <a HREF="../demos/results/sbl-bif-chains-atomic__annotated_names___atomic_group_radii___f_1vfb__log.txt"> Log file </a></td> <td> Log file containing high level information on the run of \b \bifEC </td></tr>
 
-<tr> <td> <a HREF="../demos/results/sbl-bif-chains-atomic__f_1vfb__w__interfaces_graph.xml"> Interfaces Graph xml file </a></td> <td> XML archive containing the serialized binary interfaces graph </td></tr>
+<tr> <td> <a HREF="../demos/results/sbl-bif-chains-atomic__annotated_names___atomic_group_radii___f_1vfb__interfaces_graph.xml"> Interfaces Graph xml file </a></td> <td> XML archive containing the serialized binary interfaces graph </td></tr>
 
-<tr> <td> <a HREF="../demos/results/sbl-bif-chains-atomic__f_1vfb__w__interfaces_graph.dot"> Interfaces Graph dot file </a></td> <td> dot file for visualizing the binary interfaces graph using Graphviz</tr>
+<tr> <td> <a HREF="../demos/results/sbl-bif-chains-atomic__annotated_names___atomic_group_radii___f_1vfb__interfaces_graph.dot"> Interfaces Graph dot file </a></td> <td> dot file for visualizing the binary interfaces graph using Graphviz</tr>
 
 </table>
 <b> Output files for the runs described in section \ref sec-bif-using-chains-input .</b>
@@ -149,12 +158,14 @@ each selected chain being a hierarchical label.}
 See the class SBL::Models::T_Loaded_label_traits for the detailed
 specification of such labels.
 
-\Remark{ If one defines an incomplete template that is attributed to a
-chain, i.e there are atoms of this chain that are not included in any
-domain defined by the template, the atoms are attributed to the
-chain. This may lead to uncontrolled behaviors: an extra virtual
-domain representing all the remaining atoms of a chain should always
-be defined.}
+\sbl_begin{remark}
+If one defines an incomplete template that is attributed to a chain,
+i.e there are atoms of this chain that are not included in any domain
+defined by the template, the atoms are attributed to the chain. This
+may lead to uncontrolled behaviors: an extra virtual domain
+representing all the remaining atoms of a chain should always be
+defined.
+\sbl_end{remark}
 
 
 \subsection sec-bif-using-domains-input Input: Specifications and File Types
@@ -166,7 +177,7 @@ homotrimer secret-C_elegans-EFF-1, dividing its three chains onto
 their domains:
 
 \verbatim
-sbl-bif-domains-atomic.exe -f data/secret-C_elegans-EFF-1.pdb --loaded-labels data/secret-C_elegans-EFF-1-partners.txt -w -v -o -l -d results
+sbl-bif-domains-atomic.exe -f data/secret-C_elegans-EFF-1.pdb --loaded-labels data/secret-C_elegans-EFF-1-partners.txt -v -o -l -d results
 \endverbatim
 
 \anchor table-bif-domains-input-files
@@ -193,11 +204,11 @@ sbl-bif-domains-atomic.exe -f data/secret-C_elegans-EFF-1.pdb --loaded-labels da
 
 <tr><td>File Name </td> <td> Description </td></tr>
 
-<tr> <td> <a HREF="../demos/results/sbl-bif-domains-atomic__f_secret-C_elegans-EFF-1__w__loaded_labels_secret-C_elegans-EFF-1-partners__log.txt"> Log file </a></td> <td> Log file containing high level information on the run of \b \bifED </td></tr>
+<tr> <td> <a HREF="../demos/results/sbl-bif-domains-atomic__annotated_names___atomic_group_radii___f_secret-C_elegans-EFF-1__loaded_labels_secret-C_elegans-EFF-1-partners__log.txt"> Log file </a></td> <td> Log file containing high level information on the run of \b \bifED </td></tr>
 
 <tr> <td> <a HREF="../demos/results/sbl-bif-domains-atomic__f_secret-C_elegans-EFF-1__w__loaded_labels_secret-C_elegans-EFF-1-partners__interfaces_graph.xml"> Interfaces Graph xml file </a></td> <td> XML archive containing the serialized binary interfaces graph </td></tr>
 
-<tr> <td> <a HREF="../demos/results/sbl-bif-domains-atomic__f_secret-C_elegans-EFF-1__w__loaded_labels_secret-C_elegans-EFF-1-partners__interfaces_graph.dot"> Interfaces Graph dot file </a></td> <td> dot file for visualizing the binary interfaces graph using Graphviz</tr>
+<tr> <td> <a HREF="../demos/results/sbl-bif-domains-atomic__annotated_names___atomic_group_radii___f_secret-C_elegans-EFF-1__loaded_labels_secret-C_elegans-EFF-1-partners__interfaces_graph.dot"> Interfaces Graph dot file </a></td> <td> dot file for visualizing the binary interfaces graph using Graphviz</tr>
 
 </table>
 <b> Output files for the runs described in section \ref sec-bif-using-domains-output .</b>

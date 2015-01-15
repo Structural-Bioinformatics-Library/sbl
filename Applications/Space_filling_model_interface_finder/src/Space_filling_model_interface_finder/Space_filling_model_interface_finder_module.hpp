@@ -1,3 +1,27 @@
+// Copyright (c) 2008-2014 Inria Sophia Antipolis - Méditerranée (France).
+// All rights reserved.
+//
+// This file is part of the STRUCTURAL BIOINFORMATICS LIBRARY (SBL, see http://sbl.inria.fr).
+// Inria freely grants, for the duration of the copyright, the worldwide non-exclusive right
+// to use this file for non-commercial research purposes only.
+// This file remains at your institution and is not published, distributed, 
+// or otherwise transferred or made available to other than institution employees
+// and students involved in research under your supervision.
+//
+// NO COMMERCIAL USE, EXPLOITATION NOR DISTRIBUTION IS AUTHORIZED BY THIS LICENSE. 
+// PLEASE CONTACT Inria IF SUCH USE IS DESIRED (sbl-contact@inria.fr).
+//
+// This file is provided "as is" and user undertakes to use the file on its own and entire liability. 
+// Any express or implied warranties, including, but not limited to, the implied warranties of merchantability 
+// and fitness for a particular purpose are disclaimed.
+//
+// You should have received a copy of the license along with SBL (see LICENSE.txt). 
+// If not, see <http://sbl.inria.fr/license>
+//
+// Author(s)     : Frédéric Cazals <frederic.cazals@inria.fr>
+//                 Tom Dreyfus <tom.dreyfus@inria.fr>
+//                
+//                
 #ifndef _SPACE_FILLING_MODEL_INTERFACE_FINDER_MODULE_HPP_
 #define _SPACE_FILLING_MODEL_INTERFACE_FINDER_MODULE_HPP_
 
@@ -456,7 +480,7 @@ public:
 //! Functor allowing to write two properties associated to a vertex or an edge into a dot file representing a graph.
 template <class ModuleTraits>
 template <class Name1, class Name2>
-struct T_Space_filling_model_interface_finder_module<ModuleTraits>::
+class  T_Space_filling_model_interface_finder_module<ModuleTraits>::
   T_Double_label_writer
 {
   //Type
@@ -553,8 +577,8 @@ T_Space_filling_model_interface_finder_module<ModuleTraits>::
 T_Space_filling_model_interface_finder_module(void)
   : Base("Binary Interfaces Finder"),
     m_only_interchains_contacts(false),
-    m_added_radius(0),
     m_threshold(0),
+    m_added_radius(0),
     m_alpha_complex(NULL)
 {
   this->get_options()->add_options()
@@ -568,8 +592,8 @@ T_Space_filling_model_interface_finder_module<ModuleTraits>::
 T_Space_filling_model_interface_finder_module(const Self& other)
   : Base(other),
     m_only_interchains_contacts(other.m_only_interchains_contacts),
-    m_added_radius(1.4),
     m_threshold(0),
+    m_added_radius(1.4),
     m_alpha_complex(NULL)
 {
 }

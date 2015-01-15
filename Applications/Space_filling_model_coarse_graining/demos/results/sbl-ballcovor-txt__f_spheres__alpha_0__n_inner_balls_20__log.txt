@@ -6,6 +6,9 @@ Spheres 3 File Loader statistics:
 Number of loaded data: 1
 -- Number of loaded spheres: 718
 
+Annotations Loader
+Statistics:
+
 Alpha Complex(1)
 Statistics:
 Triangulation: 
@@ -46,12 +49,13 @@ End Run
 
 General Statistics:
 Times elapsed for computations (in seconds):
+-- Annotations Loader: 0
 -- Molecule File Loader: 0.001
--- Alpha Complex: 0.048
--- Boundary: 0.078
--- Surface / Volume: 1.202
--- Inner Approximation: 1.683
--- Outer Approximation: 16.842
--- Interpolated Approximation: 0.169
-Total: 20.023
+-- Alpha Complex: 0.039
+-- Boundary: 0.066
+-- Surface / Volume: 0.81
+-- Inner Approximation: 0.719
+-- Outer Approximation: 17.279
+-- Interpolated Approximation: 0.138
+Total: 19.052
 

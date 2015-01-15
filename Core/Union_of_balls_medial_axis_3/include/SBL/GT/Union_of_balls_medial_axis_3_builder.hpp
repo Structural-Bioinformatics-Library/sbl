@@ -1,3 +1,28 @@
+// Copyright (c) 2008-2014 Inria Sophia Antipolis - Méditerranée (France).
+// All rights reserved.
+//
+// This file is part of the STRUCTURAL BIOINFORMATICS LIBRARY (SBL, see http://sbl.inria.fr).
+// Inria freely grants, for the duration of the copyright, the worldwide non-exclusive right
+// to use this file for non-commercial research purposes only.
+// This file remains at your institution and is not published, distributed, 
+// or otherwise transferred or made available to other than institution employees
+// and students involved in research under your supervision.
+//
+// NO COMMERCIAL USE, EXPLOITATION NOR DISTRIBUTION IS AUTHORIZED BY THIS LICENSE. 
+// PLEASE CONTACT Inria IF SUCH USE IS DESIRED (sbl-contact@inria.fr).
+//
+// This file is provided "as is" and user undertakes to use the file on its own and entire liability. 
+// Any express or implied warranties, including, but not limited to, the implied warranties of merchantability 
+// and fitness for a particular purpose are disclaimed.
+//
+// You should have received a copy of the license along with SBL (see LICENSE.txt). 
+// If not, see <http://sbl.inria.fr/license>
+//
+// Author(s)     : Frédéric Cazals
+//                 Tom Dreyfus
+// Contact       : sbl-contact@inria.fr
+//                
+//                
 #ifndef _SBL_GT_UNION_OF_BALLS_MEDIAL_AXIS_3_BUILDER_HPP_
 #define _SBL_GT_UNION_OF_BALLS_MEDIAL_AXIS_3_BUILDER_HPP_
 
@@ -155,8 +180,10 @@ namespace SBL
       typedef typename std::map
       <Delaunay_cell_handle, Locate_type>           Delaunay_cell_to_locate_map;
    
-      struct Is_lower_facet
+      class Is_lower_facet
       {
+
+      public:
 
 	bool operator()(const Delaunay_facet& f, const Delaunay_facet& g)const
 	{
@@ -180,7 +207,7 @@ namespace SBL
       };
 
       //Map the Delaunay facets dual of crossing edges to the alpha-shape
-      //vertex that is incident to the corssing-edge.
+      //vertex that is incident to the crossing-edge.
       typedef typename std::map
       <Delaunay_facet, 
        Weighted_alpha_complex_vertex_handle,
@@ -277,7 +304,7 @@ namespace SBL
 	//If dt has no tetrahedron, it is finished
 	if(medial_axis.get_Delaunay_triangulation().dimension() < 3)
 	  return;
-      
+
 	this->collect_crossing_and_alpha_complex_edges
 	  (medial_axis.get_Delaunay_triangulation(),
 	   medial_axis.get_Delaunay_triangulation().finite_facets_begin(),
@@ -689,7 +716,7 @@ namespace SBL
       (Delaunay_vertex_handle u, Weighted_alpha_complex_vertex_handle v)const
       {      
 	Weighted_alpha_complex_vertex_handle_set vertices;
-	this->collect_alpha_complex_vertices_of_delaunay_vertex(u, vertices);
+	this->collect_alpha_complex_vertices_of_delaunay_vertex(u, std::inserter(vertices, vertices.begin()));
 	return vertices.find(v) != vertices.end();
       }
 
@@ -750,7 +777,6 @@ namespace SBL
       (InputIterator begin, InputIterator end, Delaunay_cell_handle& c,
        const Delaunay_triangulation_3& delaunay)const
       {
-    
 	for(InputIterator it = begin; it != end; it++)
 	  if(this->is_located(*it, delaunay))
 	    if(!this->has_incident_alpha_complex_edge(*it) &&
@@ -914,7 +940,10 @@ namespace SBL
 	      this->insert_edge_in_medial_axis(boost::make_tuple(u, w), false, medial_axis);
 	    Medial_axis_halfedge_handle h3 =
 	      this->insert_edge_in_medial_axis(boost::make_tuple(v, w), false, medial_axis);
-	    medial_axis.faces_push_back(*it);
+	    Medial_axis_face_handle f = medial_axis.faces_push_back(*it);
+	    f->add_vertex(u);
+	    f->add_vertex(v);
+	    f->add_vertex(w);
 	  }
       }
 
@@ -947,12 +976,11 @@ namespace SBL
       //////////////////////////////////////////////////////////////////////////////
       //////////////////////////////////////////////////////////////////////////////
 
-      inline void collect_alpha_complex_vertices_of_delaunay_vertex
-      (Delaunay_vertex_handle v, 
-       Weighted_alpha_complex_vertex_handle_set& vertices)const
+      template <class OutputIterator>
+      inline OutputIterator collect_alpha_complex_vertices_of_delaunay_vertex
+      (Delaunay_vertex_handle v, OutputIterator out)const
       {
-	v->point().get_spheres(std::inserter(vertices, vertices.end()));
-	assert(!vertices.empty());
+	return v->point().get_spheres(out);
       }
 
       //////////////////////////////////////////////////////////
@@ -971,13 +999,12 @@ namespace SBL
 	Weighted_alpha_complex_vertex_handle_set vertices_of_v1;
 	Weighted_alpha_complex_vertex_handle_set vertices_of_v2;
 	Weighted_alpha_complex_vertex_handle_set vertices_of_v3;
-
 	this->collect_alpha_complex_vertices_of_delaunay_vertex
-	  (v1, vertices_of_v1);
+	  (v1, std::inserter(vertices_of_v1, vertices_of_v1.begin()));
 	this->collect_alpha_complex_vertices_of_delaunay_vertex
-	  (v2, vertices_of_v2);
+	  (v2, std::inserter(vertices_of_v2, vertices_of_v2.begin()));
 	this->collect_alpha_complex_vertices_of_delaunay_vertex
-	  (v3, vertices_of_v3);
+	  (v3, std::inserter(vertices_of_v3, vertices_of_v3.begin()));
             
 	Weighted_alpha_complex_vertex_handle_set common_vertices_v1_v2;
 	std::set_intersection(vertices_of_v1.begin(),
@@ -1005,7 +1032,7 @@ namespace SBL
 	assert(!delaunay.is_infinite(c));
 
 	this->collect_alpha_complex_vertices_of_delaunay_vertex
-	  (c->vertex(0), common_vertices_1);
+	  (c->vertex(0), std::inserter(common_vertices_1, common_vertices_1.begin()));
 
 	this->collect_alpha_complex_vertices_of_delaunay_facet
 	  (Delaunay_facet(c, 0), std::inserter(common_vertices_2, common_vertices_2.end()));
@@ -1029,15 +1056,15 @@ namespace SBL
 	    this->collect_alpha_complex_vertices_of_delaunay_facet
 	      (*it, std::back_inserter(common_vertices));
 	    assert(common_vertices.size() <= 2);
-
 	    if(common_vertices.size() == 1)
 	      this->insert_crossing_edge(*it, common_vertices.front());
 
 	    //see Amenta: when there are two common input balls (alias
 	    //vertices of alpha-complex), the center of one of them
 	    //possibly does not bound the dual edge, so its not an
-	    //alpha-complex edge but a crossing edge. Question: is it
-	    //possible to have none bounding the dual edge ?
+	    //alpha-complex edge but a crossing edge. Note that it is
+	    //not possible that none of the centers of the input ball
+	    //bounds the dual edge.
 	    else if(common_vertices.size() == 2)
 	      {
 		bool is_Voronoi_u = 
@@ -1057,8 +1084,10 @@ namespace SBL
 		  this->insert_crossing_edge(*it, common_vertices.front());
 		else if(is_Voronoi_v)
 		  this->insert_crossing_edge(*it, common_vertices.back());
-		// else
-		//   assert(false);
+		else
+		  {
+		    assert(false);
+		  }
 	      
 	      }
 	  }
@@ -1190,10 +1219,9 @@ namespace SBL
 	Delaunay_cell_handle start;
 	if(!this->has_a_not_boundary_located_Voronoi_vertex(delaunay, v, start))
 	  return false;
-
 	Delaunay_cell_set cells;
 	this->collect_Voronoi_vertices_from(start, v, cells);
-
+	
 	bool b1 = this->tag_same_all_unlabel_Voronoi_vertices_in_set(delaunay, 
 								     cells.begin(), cells.end(), start);
       
@@ -1269,7 +1297,7 @@ namespace SBL
 	    Delaunay_cell_handle c = this->get_common_cell(f, *it);
 	    Weighted_alpha_complex_vertex_handle v;
 	    Medial_axis_vertex_handle vh;
-
+	    
 	    //if the dual of f is a crossing edge, we store the
 	    //alpha-complex vertex stoping the dual of f.
 	    if(this->is_crossing_edge(f))
@@ -1279,13 +1307,12 @@ namespace SBL
 		if(vh != added_vh)
 		  {
 		    *out = vh;
-		    out++;
 		    added_vh = vh;
 		  }
 		nb_crossing_edges++;
 	      }
-
-	    //if the dual of f is a alpha-complex vertex, we cehck that
+	    
+	    //if the dual of f is a alpha-complex vertex, we check that
 	    //the Voronoi center is inside the alpha-complex.
 	    if(this->is_inside(c, medial_axis.get_Delaunay_triangulation()))
 	      {
@@ -1299,15 +1326,17 @@ namespace SBL
 		if(vh != added_vh)
 		  {
 		    *out = vh;
-		    out++;
 		    added_vh = vh;
 		  }
 	      }
-      
+	      
 	    f = *it; 
 	    it++;
 	  }
 	while(it != end);
+
+	//I do not know if in some cases, we can have a odd number of crossing edges ?
+	// assert(nb_crossing_edges % 2 == 0);
 	return nb_crossing_edges;
       }
     
@@ -1337,6 +1366,9 @@ namespace SBL
 	    else
 	      f->set_clipped_Voronoi_facet();
 
+	    for(unsigned i = 0; i < vertices.size(); i++)
+	      f->add_vertex(vertices[i]);
+	    
 	    //add the halfedges
 	    for(unsigned i = 0; i < vertices.size() - 1; i++)
 	      if(vertices[i] < vertices[i+1])

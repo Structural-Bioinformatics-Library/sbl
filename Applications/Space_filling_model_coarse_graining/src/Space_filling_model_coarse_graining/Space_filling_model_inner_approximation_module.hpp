@@ -1,3 +1,27 @@
+// Copyright (c) 2008-2014 Inria Sophia Antipolis - Méditerranée (France).
+// All rights reserved.
+//
+// This file is part of the STRUCTURAL BIOINFORMATICS LIBRARY (SBL, see http://sbl.inria.fr).
+// Inria freely grants, for the duration of the copyright, the worldwide non-exclusive right
+// to use this file for non-commercial research purposes only.
+// This file remains at your institution and is not published, distributed, 
+// or otherwise transferred or made available to other than institution employees
+// and students involved in research under your supervision.
+//
+// NO COMMERCIAL USE, EXPLOITATION NOR DISTRIBUTION IS AUTHORIZED BY THIS LICENSE. 
+// PLEASE CONTACT Inria IF SUCH USE IS DESIRED (sbl-contact@inria.fr).
+//
+// This file is provided "as is" and user undertakes to use the file on its own and entire liability. 
+// Any express or implied warranties, including, but not limited to, the implied warranties of merchantability 
+// and fitness for a particular purpose are disclaimed.
+//
+// You should have received a copy of the license along with SBL (see LICENSE.txt). 
+// If not, see <http://sbl.inria.fr/license>
+//
+// Author(s)     : Frédéric Cazals <frederic.cazals@inria.fr>
+//                 Tom Dreyfus <tom.dreyfus@inria.fr>
+//                
+//                
 #ifndef _SPACE_FILLING_MODEL_INNER_APPROXIMATION_MODULE_HPP_
 #define _SPACE_FILLING_MODEL_INNER_APPROXIMATION_MODULE_HPP_
 
@@ -78,8 +102,12 @@
 #include <SBL/IO/VMD_drawer.hpp>
 #endif
 
-#ifndef  _SBL_IO_REGULAR_TRIANGULATION_3_VMD_DRAW_HPP_
-#include <SBL/IO/Regular_triangulation_3_VMD_draw.hpp>
+#ifndef  _SBL_IO_PYMOL_DRAWER_HPP_
+#include <SBL/IO/PyMOL_drawer.hpp>
+#endif
+
+#ifndef  _SBL_IO_SPHERE_3_MOLECULAR_DRAW_HPP_
+#include <SBL/IO/Sphere_3_molecular_draw.hpp>
 #endif
 
 namespace SBL
@@ -267,6 +295,8 @@ namespace SBL
 
       //! Parameter controlling the number of balls to be selected by the volume ratio of the number of selected balls.
       double            m_ratio;
+
+      int               m_constrained_index;
 
       //! \cond INTERNAL_PUBLIC_METHODS
 
@@ -584,7 +614,8 @@ namespace SBL
 	m_n_selection(-1),
 	m_constrained_n_selection(-1),
 	m_s_ratio(-1),
-	m_ratio(-1)
+	m_ratio(-1),
+	m_constrained_index(0)
     {
       Base::get_options()->add_options()
 	("n-inner-balls",boost::program_options::value<int>(&this->m_n_selection),"Select balls for inner selection until the input number of balls are selected")
@@ -606,7 +637,8 @@ namespace SBL
 	m_n_selection(other.m_n_selection),
 	m_constrained_n_selection(other.m_constrained_n_selection),
 	m_s_ratio(other.m_s_ratio),
-	m_ratio(other.m_ratio)
+	m_ratio(other.m_ratio),
+	m_constrained_index(other.m_constrained_index)
     {
     }
 
@@ -678,7 +710,7 @@ namespace SBL
 	delete this->m_greedy_selection;
       this->m_greedy_selection = new Greedy_selection(this->m_medial_axis->vertices_begin(), this->m_medial_axis->vertices_end());
      
-      if(this->m_constrained_n_selection > 0)
+      if(this->m_constrained_index > 0 && this->m_constrained_n_selection > 0)
 	for(unsigned j = 0; j < this->m_constrained_n_selection &&
 	      (*this->m_greedy_selection).number_of_remaining_arrangements() > 0; j++)
 	  {
@@ -730,6 +762,7 @@ namespace SBL
       
       if(verbose)
 	out << std::endl;
+      this->m_constrained_index++;
     }
 
     template<class ModuleTraits>
@@ -871,11 +904,7 @@ namespace SBL
       drawer.set_graphics_transparent(false);
       
       for(unsigned j = 0; j < this->m_selection.size(); j++)
-      	drawer << typename Alpha_complex::Point
-	  (typename AC_kernel::Point_3(this->m_selection[j]->get_maximal_sphere().center().x(),
-				       this->m_selection[j]->get_maximal_sphere().center().y(),
-				       this->m_selection[j]->get_maximal_sphere().center().z()),
-	   this->m_selection[j]->get_maximal_sphere().squared_radius());
+      	drawer << this->m_selection[j]->get_maximal_sphere();
      
       out2.close();
     }

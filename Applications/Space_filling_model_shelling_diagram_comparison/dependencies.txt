@@ -5,7 +5,7 @@ Dependencies (from Space_filling_model_shelling_diagram_comparison):
       Core/Cell_complex_shelling_diagram
       Core/Directed_acyclic_graph
       Core/Hierarchical_serialization
-      Core/Maximal_clique_finder
+      Core/Maximum_clique
       Core/Module_base
       Core/Ordered_forest_edit_distance
       Core/Product_graph

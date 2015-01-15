@@ -15,8 +15,9 @@
 #include <SBL/Modules/Module_based_workflow.hpp>
 
 //Traits and Modules
-struct Traits
+class Traits
 {
+public:
   typedef CGAL::Exact_predicates_inexact_constructions_kernel                K;
   typedef SBL::Models::T_Spheres_3_file_loader
   <CGAL::Weighted_point<K::Point_3, K::FT>, K::Point_3>                      File_loader;

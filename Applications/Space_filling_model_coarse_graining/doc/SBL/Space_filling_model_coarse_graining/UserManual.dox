@@ -120,30 +120,34 @@ The following pieces of notation are used in the sequel: if
  \eql{\calX} refers to a collection of balls, \eql{\domain{\calX}}
  refers to the corresponding domain i.e. \eql{\domain{\calX} = \cup_{B_i\in \calX} B_i}.
 
-\Definition{ \anchor pb-inner-coverering <b> Inner approximation </b>
+\sbl_begin{definition}
+\anchor pb-inner-coverering <b> Inner approximation </b> Given a 3D
+model \eql{\domainO} consisting of the union of \eql{n} balls
+\eql{\calO}, find a domain \eql{\domainS \subset \domainO}, defined by
+the union of \eql{k<n} balls \eql{\calS}, such that the volume of
+\eql{\domainO \backslash \domainS} is minimized.
+\sbl_end{definition}
+
+\sbl_begin{definition}
+\anchor pb-outer-covering <b>(Concentric) Outer approximation</b>
 Given a 3D model \eql{\domainO} consisting of the union of \eql{n}
-balls \eql{\calO}, find a domain \eql{\domainS \subset \domainO},
-defined by the union of \eql{k<n} balls \eql{\calS}, such that the
-volume of \eql{\domainO \backslash \domainS} is minimized.}
+balls \eql{\calO}, find a domain \eql{\domainS\supset \domainO},
+defined by the union of \eql{k<n} balls \eql{\calS}, derived from an
+inner approximation.  The approximation is termed \em concentric if
+the balls used to define \eql{\domainS} are concentric with those of
+an inner approximation.
+\sbl_end{definition}
 
-\Definition{ \anchor pb-outer-covering
-<b>(Concentric) Outer approximation</b> 
-Given a 3D model \eql{\domainO} consisting of the
-union of \eql{n} balls \eql{\calO}, find a domain \eql{\domainS\supset \domainO},
-defined by the union of \eql{k<n} balls
-\eql{\calS}, derived from an inner approximation.  The approximation
-is termed \em concentric if the balls used to define \eql{\domainS}
-are concentric with those of an inner approximation.}
-
-\Definition{ 
-\anchor pb-interp-coverering 
-<b> (Concentric) Interpolated approximation</b> Given a 3D model \eql{\domainO} consisting of the
-union of \eql{n} balls \eql{\calO}, find a domain \eql{\domainS} sandwiched
-between an inner approximation and the associated concentric outer
-approximation. The approximation is called <em> volume preserving</em>
-provided that \eql{V(\domainS) = V(\domainO)}.  It is termed {\em
-concentric} if the balls used to define \eql{\domainS} are concentric
-with those of an inner approximation.}
+\sbl_begin{definition}
+\anchor pb-interp-coverering <b> (Concentric) Interpolated
+approximation</b> Given a 3D model \eql{\domainO} consisting of the
+union of \eql{n} balls \eql{\calO}, find a domain \eql{\domainS}
+sandwiched between an inner approximation and the associated
+concentric outer approximation. The approximation is called <em>
+volume preserving</em> provided that \eql{V(\domainS) = V(\domainO)}.
+It is termed {\em concentric} if the balls used to define
+\eql{\domainS} are concentric with those of an inner approximation.
+\sbl_end{definition}
 
 \anchor fig-1fin-montage-v2
 <center>
@@ -259,15 +263,15 @@ file. A basic calculation is launched as follows:
 
 <tr><td>File Name </td> <td> Description </td></tr>
 
-<tr> <td> <a HREF="../demos/results/sbl-ballcovor-pdb-U__f_1vfb__alpha_0__n_inner_balls_20__log.txt"> Log file </a></td> <td> Log file containing high level information on the run of \ballcovorEU </td></tr>
+<tr> <td> <a HREF="../demos/results/sbl-ballcovor-pdb-U__annotated_names___atomic_group_radii___f_1vfb__alpha_0__n_inner_balls_20__log.txt"> Log file </a></td> <td> Log file containing high level information on the run of \ballcovorEU </td></tr>
 
-<tr> <td> <a HREF="../demos/results/sbl-ballcovor-pdb-U__f_1vfb__alpha_0__n_inner_balls_20__inner_approximation.txt"> Inner approximation text file </a></td> <td> Text file listing the balls in the inner approximation </td></tr>
+<tr> <td> <a HREF="../demos/results/sbl-ballcovor-pdb-U__annotated_names___atomic_group_radii___f_1vfb__alpha_0__n_inner_balls_20__inner_approximation.txt"> Inner approximation text file </a></td> <td> Text file listing the balls in the inner approximation </td></tr>
 
-<tr> <td> <a HREF="../demos/results/sbl-ballcovor-pdb-U__f_1vfb__alpha_0__n_inner_balls_20__outer_approximation.txt"> Outer approximation text file </a></td> <td> Text file listing the balls in the outer approximation </td></tr>
+<tr> <td> <a HREF="../demos/results/sbl-ballcovor-pdb-U__annotated_names___atomic_group_radii___f_1vfb__alpha_0__n_inner_balls_20__outer_approximation.txt"> Outer approximation text file </a></td> <td> Text file listing the balls in the outer approximation </td></tr>
 
-<tr> <td> <a HREF="../demos/results/sbl-ballcovor-pdb-U__f_1vfb__alpha_0__n_inner_balls_20__interpolated_approximation.txt"> Interpolated approximation text file </a></td> <td> Text file listing the balls in the interpolated approximation </td></tr>
+<tr> <td> <a HREF="../demos/results/sbl-ballcovor-pdb-U__annotated_names___atomic_group_radii___f_1vfb__alpha_0__n_inner_balls_20__interpolated_approximation.txt"> Interpolated approximation text file </a></td> <td> Text file listing the balls in the interpolated approximation </td></tr>
 
-<tr> <td> <a HREF="../demos/results/sbl-ballcovor-pdb-U__f_1vfb__alpha_0__n_inner_balls_20__approximations.vmd"> Approximations VMD file </a></td> <td> VMD visualization state file of inner, outer and interpolated covers </td></tr>
+<tr> <td> <a HREF="../demos/results/sbl-ballcovor-pdb-U__annotated_names___atomic_group_radii___f_1vfb__alpha_0__n_inner_balls_20__approximations.vmd"> Approximations VMD file </a></td> <td> VMD visualization state file of inner, outer and interpolated covers </td></tr>
 
 </table>
 <b> Output files for the run described in section \ref sec-ballcovor-using-pdb-input .</b>

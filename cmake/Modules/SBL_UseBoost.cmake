@@ -1,18 +1,26 @@
 message(STATUS "Looking for Boost library...")
 
-find_package(Boost)
+if(BUILD_STATIC_SBL)
+  set(Boost_USE_STATIC_LIBS ON)
+else()
+  add_definitions(-DBOOST_ALL_DYN_LINK)
+endif()
+
+find_package(Boost COMPONENTS regex program_options filesystem serialization thread system REQUIRED)
 
 if(Boost_FOUND)
-
-  if(BUILD_STATIC_SBL)
-    set(Boost_USE_STATIC_LIBS ON)
-  endif()
   
-  message(STATUS "Boost library found: $ENV{Boost_DIR}")
-  include_directories($ENV{Boost_DIR}/include)
-  link_directories($ENV{Boost_DIR}/lib)
-  set(SBL_COMMON_LIBS ${SBL_COMMON_LIBS} boost_regex boost_program_options boost_filesystem boost_serialization boost_thread boost_system)
-
+  message(STATUS "Boost library found: ${Boost_LIBRARY_DIRS}")
+  include_directories(${Boost_INCLUDE_DIR})
+  link_directories(${Boost_LIBRARY_DIRS})
+  if(SBL_COMMON_LIBS)
+    set(SBL_COMMON_LIBS "${SBL_COMMON_LIBS};${Boost_REGEX_LIBRARY};${Boost_PROGRAM_OPTIONS_LIBRARY};${Boost_FILESYSTEM_LIBRARY};${Boost_SERIALIZATION_LIBRARY};${Boost_THREAD_LIBRARY};${Boost_SYSTEM_LIBRARY}")
+  else()
+    set(SBL_COMMON_LIBS "${Boost_REGEX_LIBRARY};${Boost_PROGRAM_OPTIONS_LIBRARY};${Boost_FILESYSTEM_LIBRARY};${Boost_SERIALIZATION_LIBRARY};${Boost_THREAD_LIBRARY};${Boost_SYSTEM_LIBRARY}")
+#    set(SBL_COMMON_LIBS "${SBL_COMMON_LIBS};${Boost_REGEX_LIBRARY};${Boost_PROGRAM_OPTIONS_LIBRARY};${Boost_FILESYSTEM_LIBRARY};${Boost_SERIALIZATION_LIBRARY};${Boost_THREAD_LIBRARY};${Boost_SYSTEM_LIBRARY}")
+#  else()
+#    set(SBL_COMMON_LIBS "${Boost_REGEX_LIBRARY};${Boost_PROGRAM_OPTIONS_LIBRARY};${Boost_FILESYSTEM_LIBRARY};${Boost_SERIALIZATION_LIBRARY};${Boost_THREAD_LIBRARY};${Boost_SYSTEM_LIBRARY}")
+  endif()
 else()
   message(STATUS "This program requires the Boost library, and will not be compiled.")
   set(SBL_WITH_Boost OFF)

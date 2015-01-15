@@ -701,21 +701,24 @@ class BM_NFO_set:
                 enum_str = string
                 is_enum = True
                 while is_enum:
-                        enum_rem = re.search(r'(%s)\s+(.*)' % regex, enum_str)
-                        if enum_rem:
-                                L.append(enum_rem.group(1))
-                                enum_str = enum_rem.group(2)
-
+                        if re.match(r'^\s*\n?$', enum_str):
+                                is_enum = False
                         else:
-                                enum_rem = re.search(r'(%s)' % regex, enum_str)
-                                #if found it is the last element of the enumeration
+                                enum_rem = re.search(r'(%s)\s+(.*)' % regex, enum_str)
                                 if enum_rem:
-                                        is_enum = False
                                         L.append(enum_rem.group(1))
-                                #it is an error otherwise
+                                        enum_str = enum_rem.group(2)
+                                        
                                 else:
-                                        print "Error at BM_NFO_set::_get_list_from_senumartion_as_tring String does not represent an enumeration"
-                                        exit(1)
+                                        enum_rem = re.search(r'(%s)' % regex, enum_str)
+                                        #if found it is the last element of the enumeration
+                                        if enum_rem:
+                                                is_enum = False
+                                                L.append(enum_rem.group(1))
+                                        #it is an error otherwise
+                                        else:
+                                                print "Error at BM_NFO_set::_get_list_from_enumeration_as_string String does not represent an enumeration"
+                                                exit(1)
                 return L
 
         ##Parse a string for determining the name of the option and its values
@@ -1255,8 +1258,10 @@ class BM_Batch:
                 short_dir_rem = re.search("([^/]+)$", self.output_directory)
                 i = 0
                 for cmd in self.run_specifications.build_run_commands():
-                        f = open("%s/run_%s_%d.py" % (self.output_directory, short_dir_rem.group(1), i))
+                        os.system("mkdir -p %s" % self.output_directory)
+                        f = open("%s/run_%s_%d.py" % (self.output_directory, short_dir_rem.group(1), i), "w")
                         f.write("#!/usr/bin/python\n")
+                        f.write("import os\n")
                         f.write("os.system(\"%s\")\n" % cmd)
                         f.close()
                         os.system("chmod u+x %s/run_%s_%d.py" % (self.output_directory, short_dir_rem.group(1), i))

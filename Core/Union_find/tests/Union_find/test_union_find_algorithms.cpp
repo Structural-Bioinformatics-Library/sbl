@@ -1,14 +1,16 @@
+#include <SBL/CADS/Union_find.hpp>
+#include <algorithm>
 #include <iostream>
 #include <fstream>
 #include <cstdlib>
-#include <SBL/CADS/Union_find.hpp>
 
 typedef SBL::CADS::T_Union_find_contains<unsigned> Union_find;
 typedef Union_find::Vertex                         Vertex;
 typedef std::pair<Vertex*, Vertex*>                Edge;
 
-struct Are_in_same_cc
+class Are_in_same_cc
 {
+public:
   bool operator()(const Union_find::Vertex* u, const Union_find::Vertex* v)const
   {
     return (u->data() + v->data()) % 2 == 0;

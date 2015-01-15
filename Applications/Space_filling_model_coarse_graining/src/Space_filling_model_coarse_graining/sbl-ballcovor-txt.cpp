@@ -8,6 +8,7 @@
 #include <CGAL/Fixed_alpha_shape_3.h>
 #include <SBL/IO/Alpha_complex_3_serialize.hpp>
 #include <SBL/Models/Spheres_3_file_loader.hpp>
+#include <SBL/Models/No_particle_annotator.hpp>
 #include "Space_filling_model_coarse_graining_traits.hpp"
 #include "Space_filling_model_coarse_graining_workflow.hpp"
 
@@ -23,6 +24,7 @@ typedef CGAL::Fixed_alpha_shape_3<Rt>                        Alpha_complex;
 //File loader definition
 typedef CGAL::Weighted_point<K::Point_3, K::FT>                          Weighted_point;
 typedef SBL::Models::T_Spheres_3_file_loader<Weighted_point, K::Point_3> File_loader;
+typedef SBL::Models::No_particle_annotator                                 Annotations_loader;
 
 //Set the input of the alpha-complex
 struct Alpha_complex_input_builder
@@ -37,7 +39,7 @@ struct Alpha_complex_input_builder
 };//end struct Alpha_complex_input_builder
 
 //Instantiation of the application
-typedef T_Space_filling_model_coarse_graining_traits<File_loader, Weighted_point, Alpha_complex, Alpha_complex_input_builder> Traits;
+typedef T_Space_filling_model_coarse_graining_traits<File_loader, Annotations_loader, Weighted_point, Alpha_complex, Alpha_complex_input_builder> Traits;
 typedef T_Space_filling_model_coarse_graining_workflow<Traits, boost::archive::xml_oarchive>                                               Workflow;
 
 int main(int argc, char *argv[])

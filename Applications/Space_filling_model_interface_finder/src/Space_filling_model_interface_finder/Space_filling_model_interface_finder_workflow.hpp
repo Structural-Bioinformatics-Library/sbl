@@ -1,3 +1,27 @@
+// Copyright (c) 2008-2014 Inria Sophia Antipolis - Méditerranée (France).
+// All rights reserved.
+//
+// This file is part of the STRUCTURAL BIOINFORMATICS LIBRARY (SBL, see http://sbl.inria.fr).
+// Inria freely grants, for the duration of the copyright, the worldwide non-exclusive right
+// to use this file for non-commercial research purposes only.
+// This file remains at your institution and is not published, distributed, 
+// or otherwise transferred or made available to other than institution employees
+// and students involved in research under your supervision.
+//
+// NO COMMERCIAL USE, EXPLOITATION NOR DISTRIBUTION IS AUTHORIZED BY THIS LICENSE. 
+// PLEASE CONTACT Inria IF SUCH USE IS DESIRED (sbl-contact@inria.fr).
+//
+// This file is provided "as is" and user undertakes to use the file on its own and entire liability. 
+// Any express or implied warranties, including, but not limited to, the implied warranties of merchantability 
+// and fitness for a particular purpose are disclaimed.
+//
+// You should have received a copy of the license along with SBL (see LICENSE.txt). 
+// If not, see <http://sbl.inria.fr/license>
+//
+// Author(s)     : Frédéric Cazals <frederic.cazals@inria.fr>
+//                 Tom Dreyfus <tom.dreyfus@inria.fr>
+//                
+//                
 #ifndef _SPACE_FILLING_MODEL_INTERFACE_FINDER_WORKFLOW_HPP_
 #define _SPACE_FILLING_MODEL_INTERFACE_FINDER_WORKFLOW_HPP_
 
@@ -61,11 +85,21 @@ class T_Space_filling_model_interface_finder_workflow
 
 public:
 
+  //! \copydoc T_Space_filling_model_interface_finder_traits::Annotations_loader  
+  typedef typename Traits::Annotations_loader                              Annotations_loader;
+
   //! \copydoc T_Space_filling_model_interface_finder_traits::File_loader  
   typedef typename Traits::File_loader                                     File_loader;
 
+  //! \copydoc SBL::Modules::T_Module_conjunction
+  typedef SBL::Modules::T_Module_conjunction<Annotations_loader, File_loader> Annotations_and_molecule_module;
+
   //! \copydoc T_Space_filling_model_interface_finder_traits::Labels_loader  
   typedef typename Traits::Labels_loader                                   Labels_loader;
+
+  //! \copydoc SBL::Modules::T_Module_conjunction
+  typedef SBL::Modules::T_Module_conjunction<Annotations_and_molecule_module,
+					     Labels_loader>                Annotations_and_molecule_and_labels_module;
 
   //! \copydoc T_Space_filling_model_interface_finder_module 
   typedef T_Space_filling_model_interface_finder_module<Traits>            BIF_module;
@@ -120,14 +154,8 @@ public:
 
 private :
 
-  //! Sets the input particles for the alpha-complex.
-  static inline void set_particles(SBL::Modules::Loader_base& loader, SBL::Modules::Module_base& module);
-
-  //! Sets the water probe radius.
-  static inline void set_added_radius(SBL::Modules::Loader_base& loader, SBL::Modules::Module_base& module);
-
   //! Sets the label identifier of the BIF module.
-  static inline void set_label_identifier(SBL::Modules::Loader_base& loader, SBL::Modules::Module_base& module);
+  static inline void set_annotated_molecule_and_label_identifier(SBL::Modules::Module_base& module_in, SBL::Modules::Module_base& module_out);
 
   //! Initializes the workflow by adding loaders, modules, and flows.
   inline void initialize(void);
@@ -179,35 +207,20 @@ start(int argc, char *argv[])
 template <class Traits>
 void
 T_Space_filling_model_interface_finder_workflow<Traits>::
-set_particles(SBL::Modules::Loader_base& loader, SBL::Modules::Module_base& module)
+set_annotated_molecule_and_label_identifier(SBL::Modules::Module_base& module_in, SBL::Modules::Module_base& module_out)
 {
-  File_loader& file_loader = (File_loader&)loader;
-  BIF_module&  bif_module  = (BIF_module&)module;
+  Annotations_and_molecule_and_labels_module& and_module = (Annotations_and_molecule_and_labels_module&)module_in;
+  BIF_module&  bif_module  = (BIF_module&)module_out;
 
-  Particles_builder()(file_loader.get_data().get_model(file_loader.get_model_number()),
+  Particles_builder()(and_module.get_conjunction_1()->get_conjunction_2()->get_data().get_model
+		      (and_module.get_conjunction_1()->get_conjunction_2()->get_model_number()),
 		      std::back_inserter(bif_module.get_particles()));
-}
+  bif_module.get_added_radius() = and_module.get_conjunction_1()->get_conjunction_2()->get_radius_of_water_probe();
 
-template <class Traits>
-void
-T_Space_filling_model_interface_finder_workflow<Traits>::
-set_added_radius(SBL::Modules::Loader_base& loader, SBL::Modules::Module_base& module)
-{
-  File_loader& file_loader = (File_loader&)loader;
-  BIF_module&  bif_module  = (BIF_module&)module;
+  for(unsigned i = 0; i < bif_module.get_particles().size(); i++)
+    (*and_module.get_conjunction_1()->get_conjunction_1())(bif_module.get_particles()[i]);
 
-  bif_module.get_added_radius() = file_loader.get_radius_of_water_probe();
-}
-
-template <class Traits>
-void
-T_Space_filling_model_interface_finder_workflow<Traits>::
-set_label_identifier(SBL::Modules::Loader_base& loader, SBL::Modules::Module_base& module)
-{
-  Labels_loader& labels_loader = (Labels_loader&)loader;
-  BIF_module&  bif_module  = (BIF_module&)module;
-
-  bif_module.get_label_identifier().set_label_classifier(labels_loader.get_partner_classifier());
+  bif_module.get_label_identifier().set_label_classifier(and_module.get_conjunction_2()->get_partner_classifier());
 }
 
 template <class Traits>
@@ -215,13 +228,17 @@ void
 T_Space_filling_model_interface_finder_workflow<Traits>::
 initialize(void)
 {
-  Workflow_vertex pdb_loader = this->m_workflow.template register_loader<File_loader>("PDB File Loader");
+  Workflow_vertex annotations_loader = this->m_workflow.template register_loader<Annotations_loader>("Annotations Loader");
+  Workflow_vertex mol_loader = this->m_workflow.template register_loader<File_loader>("Molecule File Loader");
+
+  Workflow_vertex annotations_and_mol = this->m_workflow.template make_conjunction<Annotations_loader, File_loader>(annotations_loader, mol_loader);
+
   Workflow_vertex labels_loader = this->m_workflow.template register_loader<Labels_loader>("Labels Loader");
 
+  Workflow_vertex annotations_and_mol_and_labels = this->m_workflow.template make_conjunction<Annotations_and_molecule_module, Labels_loader>(annotations_and_mol, labels_loader);
+
   Workflow_vertex bif = this->m_workflow.template register_module<BIF_module>("BIF");
-  this->m_workflow.make_loader_flow(pdb_loader, bif, &set_particles, "particles");
-  this->m_workflow.make_loader_flow(pdb_loader, bif, &set_added_radius, "water probe radius");
-  this->m_workflow.make_loader_flow(labels_loader, bif, &set_label_identifier, "label identifier");
+  this->m_workflow.make_module_flow(annotations_and_mol_and_labels, bif, &set_annotated_molecule_and_label_identifier, "particles, annotations and labels");
 
   Workflow_vertex bsa = this->m_workflow.template register_module<BSA_module>("BSA");
   this->m_workflow.make_optional_module(bsa, "bsa", "Run BSA calculations");

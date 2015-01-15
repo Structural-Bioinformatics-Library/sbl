@@ -1,3 +1,27 @@
+// Copyright (c) 2008-2014 Inria Sophia Antipolis - Méditerranée (France).
+// All rights reserved.
+//
+// This file is part of the STRUCTURAL BIOINFORMATICS LIBRARY (SBL, see http://sbl.inria.fr).
+// Inria freely grants, for the duration of the copyright, the worldwide non-exclusive right
+// to use this file for non-commercial research purposes only.
+// This file remains at your institution and is not published, distributed, 
+// or otherwise transferred or made available to other than institution employees
+// and students involved in research under your supervision.
+//
+// NO COMMERCIAL USE, EXPLOITATION NOR DISTRIBUTION IS AUTHORIZED BY THIS LICENSE. 
+// PLEASE CONTACT Inria IF SUCH USE IS DESIRED (sbl-contact@inria.fr).
+//
+// This file is provided "as is" and user undertakes to use the file on its own and entire liability. 
+// Any express or implied warranties, including, but not limited to, the implied warranties of merchantability 
+// and fitness for a particular purpose are disclaimed.
+//
+// You should have received a copy of the license along with SBL (see LICENSE.txt). 
+// If not, see <http://sbl.inria.fr/license>
+//
+// Author(s)     : Frédéric Cazals <frederic.cazals@inria.fr>
+//                 Tom Dreyfus <tom.dreyfus@inria.fr>
+//                
+//                
 #ifndef _SPACE_FILLING_MODEL_OUTER_APPROXIMATION_MODULE_HPP_
 #define _SPACE_FILLING_MODEL_OUTER_APPROXIMATION_MODULE_HPP_
 
@@ -27,8 +51,8 @@
 
 //Mandatory to put this header here for compiling using both CGAL
 //mesher and boost dijkstra shortest path
-#ifndef _SBL_GT_UNION_OF_BALLS_EPSILON_SAMPLER_3_HPP_
-#include <SBL/GT/Union_of_balls_epsilon_sampler_3.hpp>
+#ifndef _SBL_GT_UNION_OF_BALLS_EPSILON_MESH_3_HPP_
+#include <SBL/GT/Union_of_balls_epsilon_mesh_3.hpp>
 #endif
 
 #ifndef _SPACE_FILLING_MODEL_COARSE_GRAINING_OUTER_COVER_HPP_
@@ -67,8 +91,12 @@
 #include <SBL/IO/VMD_drawer.hpp>
 #endif
 
-#ifndef  _SBL_IO_REGULAR_TRIANGULATION_3_VMD_DRAW_HPP_
-#include <SBL/IO/Regular_triangulation_3_VMD_draw.hpp>
+#ifndef  _SBL_IO_PYMOL_DRAWER_HPP_
+#include <SBL/IO/PyMOL_drawer.hpp>
+#endif
+
+#ifndef  _SBL_IO_SPHERE_3_MOLECULAR_DRAW_HPP_
+#include <SBL/IO/Sphere_3_molecular_draw.hpp>
 #endif
 
 namespace SBL
@@ -452,11 +480,7 @@ namespace SBL
       drawer.set_graphics_color("green");
 
       for(unsigned j = 0; j < this->m_outer_approximation.size(); j++)
-      	drawer << Weighted_point
-	  (Point_3(this->m_outer_approximation[j].center().x(),
-		   this->m_outer_approximation[j].center().y(),
-		   this->m_outer_approximation[j].center().z()),
-	   this->m_outer_approximation[j].squared_radius());
+      	drawer << this->m_outer_approximation[j];
    
       out2.close();
     }

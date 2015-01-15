@@ -1,3 +1,29 @@
+// Copyright (c) 2008-2014 Inria Sophia Antipolis - Méditerranée (France).
+// All rights reserved.
+//
+// This file is part of the STRUCTURAL BIOINFORMATICS LIBRARY (SBL, see http://sbl.inria.fr).
+// Inria freely grants, for the duration of the copyright, the worldwide non-exclusive right
+// to use this file for non-commercial research purposes only.
+// This file remains at your institution and is not published, distributed, 
+// or otherwise transferred or made available to other than institution employees
+// and students involved in research under your supervision.
+//
+// NO COMMERCIAL USE, EXPLOITATION NOR DISTRIBUTION IS AUTHORIZED BY THIS LICENSE. 
+// PLEASE CONTACT Inria IF SUCH USE IS DESIRED (sbl-contact@inria.fr).
+//
+// This file is provided "as is" and user undertakes to use the file on its own and entire liability. 
+// Any express or implied warranties, including, but not limited to, the implied warranties of merchantability 
+// and fitness for a particular purpose are disclaimed.
+//
+// You should have received a copy of the license along with SBL (see LICENSE.txt). 
+// If not, see <http://sbl.inria.fr/license>
+//
+// Author(s)     : Frédéric Cazals
+//                 Tom Dreyfus
+//                 Sébastien Loriot
+// Contact       : sbl-contact@inria.fr
+//                
+//                
 #ifndef _SBL_GT_UNION_OF_BALLS_BOUNDARY_3_DATA_STRUCTURE_HPP_
 #define _SBL_GT_UNION_OF_BALLS_BOUNDARY_3_DATA_STRUCTURE_HPP_
 
@@ -87,13 +113,13 @@ namespace SBL
     
     //List of classes
     template <class WeightedAlphaComplex3, class Simplex>    class T_Union_of_balls_boundary_3_item_info;
-    template <typename Refs, typename WeightedAlphaComplex3> class T_Union_of_balls_boundary_3_vertex;
-    template <typename Refs, typename WeightedAlphaComplex3> class T_Union_of_balls_boundary_3_half_edge;
-    template <typename Refs, typename WeightedAlphaComplex3> class T_Union_of_balls_boundary_3_face;
-    template <typename WeightedAlphaComplex3>                class T_Union_of_balls_boundary_3_items;
-    template <typename WeightedAlphaComplex3, 
+    template <class Refs, class WeightedAlphaComplex3> class T_Union_of_balls_boundary_3_vertex;
+    template <class Refs, class WeightedAlphaComplex3> class T_Union_of_balls_boundary_3_half_edge;
+    template <class Refs, class WeightedAlphaComplex3> class T_Union_of_balls_boundary_3_face;
+    template <class WeightedAlphaComplex3>                class T_Union_of_balls_boundary_3_items;
+    template <class WeightedAlphaComplex3, 
 	      bool IS_CCW,
-	      typename HalfedgeDSBase>                       class T_Union_of_balls_boundary_3_data_structure;      
+	      class HalfedgeDSBase>                       class T_Union_of_balls_boundary_3_data_structure;      
 
     
     /**
@@ -110,10 +136,10 @@ namespace SBL
      
     */
     template<class WeightedAlphaComplex3, class Simplex>
-    struct T_Union_of_balls_boundary_3_item_info
+    class T_Union_of_balls_boundary_3_item_info
     {
 
-      template <typename WAC3, bool IS_CCW, typename HalfedgeDSBase>
+      template <class WAC3, bool IS_CCW, class HalfedgeDSBase>
       friend class T_Union_of_balls_boundary_3_data_structure;
 
     public:
@@ -202,7 +228,7 @@ namespace SBL
       
       //! @}
       
-    };//end struct T_Union_of_balls_boundary_3_item_info
+    };//end class T_Union_of_balls_boundary_3_item_info
     
     /**
        \addPackageInternalComponent{Union_of_balls_boundary_3,
@@ -223,7 +249,7 @@ namespace SBL
 	public T_Union_of_balls_boundary_3_item_info<WeightedAlphaComplex3, 
 						     typename WeightedAlphaComplex3::Facet>
     {
-      template <typename WAC3, bool IS_CCW, typename HalfedgeDSBase>
+      template <class WAC3, bool IS_CCW, class HalfedgeDSBase>
       friend class T_Union_of_balls_boundary_3_data_structure;
       
     public:
@@ -295,7 +321,7 @@ namespace SBL
 	public T_Union_of_balls_boundary_3_item_info<WeightedAlphaComplex3, 
 						     typename WeightedAlphaComplex3::Edge>
     {
-      template <typename WAC3, bool IS_CCW, typename HalfedgeDSBase>
+      template <class WAC3, bool IS_CCW, class HalfedgeDSBase>
       friend class T_Union_of_balls_boundary_3_data_structure;
       
     public:
@@ -379,7 +405,7 @@ namespace SBL
       : public CGAL::HalfedgeDS_face_base<Refs>,
 	public T_Union_of_balls_boundary_3_item_info<WeightedAlphaComplex3, typename WeightedAlphaComplex3::Vertex_handle>
     {
-      template <typename WAC3, bool IS_CCW, typename HalfedgeDSBase>
+      template <class WAC3, bool IS_CCW, class HalfedgeDSBase>
       friend class T_Union_of_balls_boundary_3_data_structure;
       
     public:
@@ -467,20 +493,23 @@ namespace SBL
       <WeightedAlphaComplex3>                                                     Self;
 
       template <class Refs, class Traits>
-      struct Vertex_wrapper
+      class Vertex_wrapper
       {
+      public:
 	typedef T_Union_of_balls_boundary_3_vertex<Refs, WeightedAlphaComplex3>     Vertex;
       };
 
       template <class Refs, class Traits>
-      struct Halfedge_wrapper
+      class Halfedge_wrapper
       {
+      public:
 	typedef T_Union_of_balls_boundary_3_half_edge<Refs, WeightedAlphaComplex3>  Halfedge;
       };
 
       template <class Refs, class Traits>
-      struct Face_wrapper
+      class Face_wrapper
       {
+      public:
 	typedef T_Union_of_balls_boundary_3_face<Refs, WeightedAlphaComplex3>       Face;
       };
       
@@ -557,7 +586,7 @@ namespace SBL
       typedef 
       T_Triangulation_extension_3<WeightedAlphaComplex3>              Alpha_complex_extension_3;
 
-      struct Get_weighted_point_from_sphere;
+      class Get_weighted_point_from_sphere;
 
       typedef typename Alpha_complex_extension_3::
       Is_counter_clockwise_oriented                                   Is_counter_clockwise_oriented;
@@ -965,11 +994,12 @@ namespace SBL
     }
 
     template<class WeightedAlphaComplex3, bool IS_CCW, class HalfedgeDSBase>
-    struct
+    class
     T_Union_of_balls_boundary_3_data_structure<WeightedAlphaComplex3,
 					       IS_CCW, HalfedgeDSBase>::
     Get_weighted_point_from_sphere
     {
+    public:
       typedef Weighted_point result_type;
 
       template <class Sphere3>

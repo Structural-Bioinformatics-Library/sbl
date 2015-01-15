@@ -3,8 +3,9 @@
 #include <SBL/CADS/ANN_metric_space_proximity_tree.hpp>
 #include <SBL/CADS/ANN_meta.hpp>
 
-struct Point_type
+class Point_type
 {
+public:
   int x;
   int y;
   Point_type(int i = 0, int j = 0) : x(i), y(j){}
@@ -22,8 +23,9 @@ struct Point_type
 
 };
 
-struct Distance
+class Distance
 {
+public:
   typedef int     FT;
   typedef Point_type Point;
 

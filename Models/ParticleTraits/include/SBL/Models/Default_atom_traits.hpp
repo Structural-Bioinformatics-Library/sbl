@@ -1,3 +1,27 @@
+// Copyright (c) 2008-2014 Inria Sophia Antipolis - Méditerranée (France).
+// All rights reserved.
+//
+// This file is part of the STRUCTURAL BIOINFORMATICS LIBRARY (SBL, see http://sbl.inria.fr).
+// Inria freely grants, for the duration of the copyright, the worldwide non-exclusive right
+// to use this file for non-commercial research purposes only.
+// This file remains at your institution and is not published, distributed, 
+// or otherwise transferred or made available to other than institution employees
+// and students involved in research under your supervision.
+//
+// NO COMMERCIAL USE, EXPLOITATION NOR DISTRIBUTION IS AUTHORIZED BY THIS LICENSE. 
+// PLEASE CONTACT Inria IF SUCH USE IS DESIRED (sbl-contact@inria.fr).
+//
+// This file is provided "as is" and user undertakes to use the file on its own and entire liability. 
+// Any express or implied warranties, including, but not limited to, the implied warranties of merchantability 
+// and fitness for a particular purpose are disclaimed.
+//
+// You should have received a copy of the license along with SBL (see LICENSE.txt). 
+// If not, see <http://sbl.inria.fr/license>
+//
+// Author(s)     : Frédéric Cazals <frederic.cazals@inria.fr>
+//                 Tom Dreyfus <tom.dreyfus@inria.fr>
+//                
+//                
 #ifndef _SBL_MODELS_DEFAULT_ATOM_TRAITS_HPP_
 #define _SBL_MODELS_DEFAULT_ATOM_TRAITS_HPP_
 
@@ -25,11 +49,6 @@
 #include <ESBTL/default.h>
 #endif
 
-#ifndef _ESBTL_ATOM_CLASSIFIER_H_
-#define _ESBTL_ATOM_CLASSIFIER_H_
-#include <ESBTL/atom_classifier.h>
-#endif
-
 #ifndef _CGAL_EXACT_PREDICATES_INEXACT_CONSTRUCTIONS_KERNEL_H_
 #define _CGAL_EXACT_PREDICATES_INEXACT_CONSTRUCTIONS_KERNEL_H_
 #include <CGAL/Exact_predicates_inexact_constructions_kernel.h>
@@ -45,17 +64,20 @@
 #include <CGAL/Cartesian.h>
 #endif
 
-#ifndef _CGAL_WEIGHTED_POINT_H_
-#define _CGAL_WEIGHTED_POINT_H_
-#include <CGAL/Weighted_point.h>
-#endif
-
 #ifndef _SBL_IO_HIERARCHICAL_SERIALIZATION_XML_ARCHIVE_HPP_
 #include <SBL/IO/Hierarchical_serialization_xml_archive.hpp>
 #endif
 
-#ifndef _SBL_IO_VMD_DRAW_HPP_
-#include <SBL/IO/VMD_draw.hpp>
+#ifndef _SBL_IO_MOLECULAR_DRAW_HPP_
+#include <SBL/IO/Molecular_draw.hpp>
+#endif
+
+#ifndef _SBL_IO_VMD_DRAWER_HPP_
+#include <SBL/IO/VMD_drawer.hpp>
+#endif
+
+#ifndef _SBL_IO_PYMOL_DRAWER_HPP_
+#include <SBL/IO/PyMOL_drawer.hpp>
 #endif
 
 //! \cond
@@ -102,21 +124,6 @@ namespace SBL
       //! \brief Representation of an atom of a molecular system.
       typedef typename Molecular_system::Atom                      Atom;
 
-      typedef ESBTL::Generic_classifier
-      <ESBTL::Name_and_radius_of_atom<FT, Atom> >                  Atom_classifier;
-
-    private:
-
-
-      static Atom_classifier                                       s_atom_classifier;
-
-    public:
-
-      static inline void set_atomic_group_radii(const std::string& filename)
-      {
-	Self::s_atom_classifier = Atom_classifier(filename);
-      }
-
     public:
 
       //! \brief Wrapper representing the atom.
@@ -161,8 +168,6 @@ namespace SBL
 	int              m_charge;
 
 	int              m_system_index;
-
-	FT               m_radius;
 
 	static int       s_count;
 
@@ -227,6 +232,7 @@ namespace SBL
 	  return this->m_atom_serial_number;
 	}
 
+	//! Returns the PDB name of the atom.
 	const std::string& atom_name(void)const
 	{
 	  assert(this->m_is_built && !this->m_is_fake);
@@ -239,6 +245,7 @@ namespace SBL
 	  return this->m_alternate_location;
 	}
 
+	//! Returns the name of the residue containing this atom.
 	const std::string& residue_name(void)const
 	{
 	  assert(this->m_is_built && !this->m_is_fake);
@@ -311,12 +318,6 @@ namespace SBL
 	  return this->m_system_index;
 	}
 
-	const FT&  radius(void)const
-	{
-	  assert(this->m_is_built && !this->m_is_fake);
-	  return this->m_radius;
-	}
-
       public:
 
 	void build(const Atom& particle)
@@ -340,7 +341,6 @@ namespace SBL
 	  this->m_element = particle.element();
 	  this->m_charge = particle.charge();
 	  this->m_system_index = particle.system_index();
-	  this->m_radius = Self::s_atom_classifier.get_properties(particle).radius;
 	  this->m_is_built = true;
 	}
 
@@ -366,7 +366,6 @@ namespace SBL
 	  this->m_element = particle.element();
 	  this->m_charge = particle.charge();
 	  this->m_system_index = particle.system_index();
-	  this->m_radius = particle.radius();
 	  this->m_is_built = true;
 	}
 
@@ -533,9 +532,6 @@ namespace SBL
 		  double z = CGAL::to_double(this->m_z);
 		  ar & boost::serialization::make_nvp("z", z);
 		  if(this->m_z == 0) this->m_z = z;
-		  double radius = CGAL::to_double(this->m_radius);
-		  ar & boost::serialization::make_nvp("radius", radius);
-		  if(this->m_radius == 0) this->m_radius = radius;
 		  double occupancy = CGAL::to_double(this->m_occupancy);
 		  ar & boost::serialization::make_nvp("occupancy", occupancy);
 		  if(this->m_occupancy == 0) this->m_occupancy = occupancy;
@@ -569,37 +565,6 @@ namespace SBL
 
       };//end struct Particle_base
 
-      //! \brief Functor returning a weighted point representing the atom.
-      struct Get_weighted_point_from_particle
-      {
-
-      public:
-
-	typedef typename Geometric_kernel::Point_3          Point_3;
-
-	typedef typename Geometric_kernel::FT               FT;
-
-	typedef CGAL::Weighted_point<Point_3, FT>  Weighted_point;
-
-      public:
-
-	template <class ParticleBase>
-	inline Weighted_point operator()(const ParticleBase& A, const FT& added_weight)const
-	{	
-	  FT w = A.radius() + added_weight;
-	  w *= w;
-	  return Weighted_point(Point_3(A.x(), A.y(), A.z()), w);
-	}
-
-	inline Weighted_point operator()(const Atom& A, const FT& added_weight)const
-	{	
-	  FT w = Self::s_atom_classifier.get_properties(A).radius + added_weight;
-	  w *= w;
-	  return Weighted_point(Point_3(A.x(), A.y(), A.z()), w);
-	}
-
-      };//end struct Get_weighted_point_from_particle
-
       struct Default_atoms_builder
       {
     
@@ -619,16 +584,10 @@ namespace SBL
     int
     T_Default_atom_traits<GeometricKernel, SystemItems>::Particle_base::s_count = 0;
 
-    template <class GeometricKernel, class SystemItems> 
-    typename T_Default_atom_traits<GeometricKernel, SystemItems>::Atom_classifier
-    T_Default_atom_traits<GeometricKernel, SystemItems>::s_atom_classifier;
-
     /**
-       \addPackageComponent{ParticleTraits,
-   
-       \struct Default_atom_with_exact_traits
-
-       \brief Traits class defining atoms traits (biophysical and geometric properties).
+       \addPackageComponent{ParticleTraits, Default_atom_with_exact_traits,
+       Traits class defining atoms traits (biophysical and geometric properties).,
+       Traits class defining atoms traits (biophysical and geometric properties).
        }
     */
     struct Default_atom_with_exact_traits :
@@ -638,11 +597,9 @@ namespace SBL
     };
 
     /**
-       \addPackageComponent{ParticleTraits,
-   
-       \struct Default_atom_with_epeck_traits
-
-       \brief Traits class defining atoms traits (biophysical and geometric properties).
+       \addPackageComponent{ParticleTraits, Default_atom_with_epeck_traits,
+       Traits class defining atoms traits (biophysical and geometric properties).,
+       Traits class defining atoms traits (biophysical and geometric properties).
        }
     */
     struct Default_atom_with_epeck_traits :
@@ -652,11 +609,9 @@ namespace SBL
     };
 
     /**
-       \addPackageComponent{ParticleTraits,
-   
-       \struct Default_atom_with_epick_traits
-
-       \brief Traits class defining atoms traits (biophysical and geometric properties).
+       \addPackageComponent{ParticleTraits, Default_atom_with_epick_traits,
+       Traits class defining atoms traits (biophysical and geometric properties).,
+       Traits class defining atoms traits (biophysical and geometric properties).
        }
     */
     struct Default_atom_with_epick_traits :
@@ -670,25 +625,16 @@ namespace SBL
   namespace IO
   {
 
-    template <class Drawer>
-    struct VMD_draw<Drawer, SBL::Models::Default_atom_with_epick_traits::Particle_base>
+    template <class Dummy>
+    struct Molecular_draw<T_VMD_drawer<Dummy>, SBL::Models::Default_atom_with_epick_traits::Particle_base>
     {
-      inline VMD_draw(Drawer& drawer, const SBL::Models::Default_atom_with_epick_traits::Particle_base& p)
+      inline Molecular_draw(T_VMD_drawer<Dummy>& drawer, const SBL::Models::Default_atom_with_epick_traits::Particle_base& p)
       {
 	drawer << "(chain " << p.chain_identifier() << " and resid " << p.residue_sequence_number() << " and name " << p.atom_name() << ")";
       }
       template <class InputIterator>
-      inline VMD_draw(Drawer& drawer, const std::pair<InputIterator, InputIterator>& range)
-      {
-        std::map<std::pair<std::string, std::string>, double> name_to_radius;
-        for(InputIterator it = range.first; it != range.second; it++)
-          if(!(*it).is_fake())
-            name_to_radius.insert(std::make_pair(std::make_pair((*it).element(), (*it).atom_name()), CGAL::to_double((*it).radius())));
-	
-        for(typename std::map<std::pair<std::string, std::string>, double>::const_iterator 
-	      it = name_to_radius.begin(); it != name_to_radius.end(); it++)
-	  drawer << "set sel [atomselect top \"element " << it->first.first << " and name "  << it->first.second << "\"]\n$sel set radius " << CGAL::to_double(it->second + drawer.get_added_radius()) << "\n";
-
+      inline Molecular_draw(T_VMD_drawer<Dummy>& drawer, const std::pair<InputIterator, InputIterator>& range)
+      {	
 	drawer << "set numr [molinfo top get numreps]\n";
 	drawer << "set n [expr $numr -1]\n";
 
@@ -701,26 +647,37 @@ namespace SBL
       }
     };
 
-    template <class Drawer>
-    struct VMD_draw<Drawer, SBL::Models::Default_atom_with_epeck_traits::Particle_base>
+    template <class Dummy>
+    struct Molecular_draw<T_PyMOL_drawer<Dummy>, SBL::Models::Default_atom_with_epick_traits::Particle_base>
     {
-      inline VMD_draw(Drawer& drawer, const SBL::Models::Default_atom_with_epeck_traits::Particle_base& p)
+      inline Molecular_draw(T_PyMOL_drawer<Dummy>& drawer, const SBL::Models::Default_atom_with_epick_traits::Particle_base& p)
+      {
+	drawer << "selection = selection + \"(chain " << p.chain_identifier() << " and resid " << p.residue_sequence_number() << " and name " << p.atom_name() << ")\"\n";
+      }
+      template <class InputIterator>
+      inline Molecular_draw(T_PyMOL_drawer<Dummy>& drawer, const std::pair<InputIterator, InputIterator>& range)
+      {	
+	InputIterator it = range.first;
+	Molecular_draw(drawer, *it);
+	it++;
+	for(; it != range.second; it++)
+	  {
+	    drawer << "selection = selection + \" or \"\n";
+	    Molecular_draw(drawer, *it);
+	  }
+      }
+    };
+
+    template <class Dummy>
+    struct Molecular_draw<T_VMD_drawer<Dummy>, SBL::Models::Default_atom_with_epeck_traits::Particle_base>
+    {
+      inline Molecular_draw(T_VMD_drawer<Dummy>& drawer, const SBL::Models::Default_atom_with_epeck_traits::Particle_base& p)
       {
 	drawer << "(chain " << p.chain_identifier() << " and resid " << p.residue_sequence_number() << " and name " << p.atom_name() << ")";
       }
       template <class InputIterator>
-      inline VMD_draw(Drawer& drawer, const std::pair<InputIterator, InputIterator>& range)
+      inline Molecular_draw(T_VMD_drawer<Dummy>& drawer, const std::pair<InputIterator, InputIterator>& range)
       {
-        std::map<std::pair<std::string, std::string>, double> name_to_radius;
-        for(InputIterator it = range.first; it != range.second; it++)
-          if(!(*it).is_fake())
-            name_to_radius.insert(std::make_pair(std::make_pair((*it).element(), (*it).atom_name()), CGAL::to_double((*it).radius())));
-	
-        for(typename std::map<std::pair<std::string, std::string>, double>::const_iterator 
-	      it = name_to_radius.begin(); it != name_to_radius.end(); it++)
-	  drawer << "set sel [atomselect top \"element " << it->first.first << " and name "  << it->first.second << "\"]\n$sel set radius " << CGAL::to_double(it->second + drawer.get_added_radius()) << "\n";
-
-
 	drawer << "set numr [molinfo top get numreps]\n";
 	drawer << "set n [expr $numr -1]\n";
 
@@ -730,6 +687,27 @@ namespace SBL
 	for(; it != range.second; it++)
 	  drawer << " or " <<  (const SBL::Models::Default_atom_with_epick_traits::Particle_base&)(*it);
 	drawer << " } \n";
+      }
+    };
+
+    template <class Dummy>
+    struct Molecular_draw<T_PyMOL_drawer<Dummy>, SBL::Models::Default_atom_with_epeck_traits::Particle_base>
+    {
+      inline Molecular_draw(T_PyMOL_drawer<Dummy>& drawer, const SBL::Models::Default_atom_with_epeck_traits::Particle_base& p)
+      {
+	drawer << "selection = selection + \"(chain " << p.chain_identifier() << " and resid " << p.residue_sequence_number() << " and name " << p.atom_name() << ")\" \n";
+      }
+      template <class InputIterator>
+      inline Molecular_draw(T_PyMOL_drawer<Dummy>& drawer, const std::pair<InputIterator, InputIterator>& range)
+      {
+	InputIterator it = range.first;
+	Molecular_draw(drawer, *it);
+	it++;
+	for(; it != range.second; it++)
+	  {
+	    drawer << "selection = selection + \" or \"\n";
+	    Molecular_draw(drawer, *it);
+	  }
       }
     };
     

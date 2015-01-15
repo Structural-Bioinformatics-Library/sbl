@@ -1,7 +1,8 @@
+#include <SBL/CADS/Union_find.hpp>
+#include <algorithm>
 #include <iostream>
 #include <fstream>
 #include <cstdlib>
-#include <SBL/CADS/Union_find.hpp>
 
 typedef SBL::CADS::Union_find_default              Union_find;
 typedef Union_find::Vertex                         Vertex;
@@ -23,7 +24,7 @@ int main(int argv, char** argc)
     in >> v;
     if(in.eof()) continue;
     while(uf.get_number_of_vertices() <= std::max(u, v))
-      uf.make_set(uf.get_number_of_vertices());
+      uf.make_set();
     edges.push_back(Edge(uf[u], uf[v]));
   }
 

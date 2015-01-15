@@ -47,11 +47,13 @@
    We assume now that the particles are classified with the aforementioned
    primitive labels (partners, mediators and remaining particles).
 
-   \Example{On the Fig. \ref fig-intervor "1(a, b)": partners (\f$A\f$
-   with particle \f$a_1\f$ in blue and \f$B\f$ with particle \f$b_1\f$
-   in red), mediators (water molecule \f$W\f$ with particles \f$w_1\f$
-   and \f$w_2\f$ in gray) or remaining particles (\f$X\f$, not
-   represented).}
+   \sbl_begin{example}
+    On the Fig. \ref fig-intervor "1(a, b)": partners (\f$A\f$ with
+    particle \f$a_1\f$ in blue and \f$B\f$ with particle \f$b_1\f$ in
+    red), mediators (water molecule \f$W\f$ with particles \f$w_1\f$
+    and \f$w_2\f$ in gray) or remaining particles (\f$X\f$, not
+    represented).
+   \sbl_end{example}
 
    We define three types of primitive interfaces as follows:
 
@@ -65,10 +67,14 @@
    from the merge of a primitive bicolor interface and a mediated
    interface involving the same primitive partners.
 
-   \Example{Examples:
-Primitive bicolor interface, Fig. \ref fig-intervor "1(a, c)":  \f$AB\f$.
-Primitive mediated interface, Fig. \ref fig-intervor "1(a)": \f$AW-BW\f$.
-Primitive tricolor interface, Fig-intervor "1(a,d)":  \f$ABW\f$.}
+   \sbl_begin{example}
+   Examples:
+   <ul>
+   <li>Primitive bicolor interface, Fig. \ref fig-intervor "1(a, c)":  \f$AB\f$.</li>
+   <li>Primitive mediated interface, Fig. \ref fig-intervor "1(a)": \f$AW-BW\f$.</li>
+   <li>Primitive tricolor interface, Fig-intervor "1(a,d)":  \f$ABW\f$.</li>
+   </ul>
+   \sbl_end{example}
 
    From a topological standpoint, the primitive bicolor and mediated
    interfaces are so-called manifold interfaces 
@@ -92,18 +98,22 @@ Primitive tricolor interface, Fig-intervor "1(a,d)":  \f$ABW\f$.}
    \f$l\f$, the corresponding information corresponds to contacts within
    the \f$l\f$-system .
 
-   \Example{In the IG-Ag molecular complex, one may wish to study the
-   contacts between one heavy and one light chain, or in-between the 3
-   CDR of a given variable domain.}
+   \sbl_begin{example}
+   In the IG-Ag molecular complex, one may wish to study the contacts
+   between one heavy and one light chain, or in-between the 3 CDR of a
+   given variable domain.
+   \sbl_end{example}
 
    \li To provide multi-scale information, exploiting the hierarchical
    structure of each hierarchical label.
 
-   \Example{In the IG-Ag molecular complex, we can dissect the
-   interface between the immunoglobulin and its antigen into the
-   interfaces between the antigen and the heavy and light chains; for
-   each chain, we may further dissect the interface into those
-   associated to the antigen versus the CDR and framework regions.}
+   \sbl_begin{example}
+   In the IG-Ag molecular complex, we can dissect the interface
+   between the immunoglobulin and its antigen into the interfaces
+   between the antigen and the heavy and light chains; for each chain,
+   we may further dissect the interface into those associated to the
+   antigen versus the CDR and framework regions.
+   \sbl_end{example}
 
    The three kind of primitive interfaces (bicolor, mediated, tricolor)
    can also be defined for the hierarchical labels, exploiting the
@@ -113,21 +123,29 @@ Primitive tricolor interface, Fig-intervor "1(a,d)":  \f$ABW\f$.}
 
    \li <b>Hierarchical bicolor interface</b>:
 
-   \Example{\f$C_LB = (L_1 \cup H_1)B = L_1B \cup H_1B\f$}
+   \sbl_begin{example}
+   \f$C_LB = (L_1 \cup H_1)B = L_1B \cup H_1B\f$
+   \sbl_end{example}
 
    \li <b>Hierarchical mediated interface</b>:
 
-   \Example{\f$C_LW-BW =(L_1 \cup H_1)W-BW = L_1W-BW \cup H_1W-BW\f$}
+   \sbl_begin{example}
+   \f$C_LW-BW =(L_1 \cup H_1)W-BW = L_1W-BW \cup H_1W-BW\f$
+   \sbl_end{example}
 
    \li <b>Hierarchical tricolor interface</b>:
 
-   \Example{\f$C_LBW = C_LB \cup C_LW-BW\f$}
+   \sbl_begin{example}
+   \f$C_LBW = C_LB \cup C_LW-BW\f$
+   \sbl_end{example}
 
-   \Remark{A hierarchical bicolor interface remains manifold: the
-   primitive manifold interface of \f$C_LB\f$ obtained by considering
-   \f$C_L\f$ as a primitive partner is exactly the same than the
-   hierarchical manifold interface of \f$C_LB\f$. This is also true
-   for the hierarchical mediated interface.}
+   \sbl_begin{remark}
+   A hierarchical bicolor interface remains manifold: the primitive
+   manifold interface of \f$C_LB\f$ obtained by considering \f$C_L\f$
+   as a primitive partner is exactly the same than the hierarchical
+   manifold interface of \f$C_LB\f$. This is also true for the
+   hierarchical mediated interface.
+   \sbl_end{remark}
 
    \anchor fig-intervor-hierarchy
    \image html "intervor-hierarchy-overview.jpg" 

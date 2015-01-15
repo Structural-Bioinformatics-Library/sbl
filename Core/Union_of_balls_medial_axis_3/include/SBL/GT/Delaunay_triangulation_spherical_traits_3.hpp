@@ -1,3 +1,27 @@
+// Copyright (c) 2008-2014 Inria Sophia Antipolis - Méditerranée (France).
+// All rights reserved.
+//
+// This file is part of the STRUCTURAL BIOINFORMATICS LIBRARY (SBL, see http://sbl.inria.fr).
+// Inria freely grants, for the duration of the copyright, the worldwide non-exclusive right
+// to use this file for non-commercial research purposes only.
+// This file remains at your institution and is not published, distributed, 
+// or otherwise transferred or made available to other than institution employees
+// and students involved in research under your supervision.
+//
+// NO COMMERCIAL USE, EXPLOITATION NOR DISTRIBUTION IS AUTHORIZED BY THIS LICENSE. 
+// PLEASE CONTACT Inria IF SUCH USE IS DESIRED (sbl-contact@inria.fr).
+//
+// This file is provided "as is" and user undertakes to use the file on its own and entire liability. 
+// Any express or implied warranties, including, but not limited to, the implied warranties of merchantability 
+// and fitness for a particular purpose are disclaimed.
+//
+// You should have received a copy of the license along with SBL (see LICENSE.txt). 
+// If not, see <http://sbl.inria.fr/license>
+//
+// Author(s)     : Frédéric Cazals
+//                 Tom Dreyfus
+// Contact       : sbl-contact@inria.fr
+//                
 #ifndef _SBL_GT_DELAUNAY_TRIANGULATION_SPHERICAL_TRAITS_3_HPP_
 #define _SBL_GT_DELAUNAY_TRIANGULATION_SPHERICAL_TRAITS_3_HPP_
 
@@ -34,9 +58,9 @@ namespace SBL
   {
 
     //List of classes
-    template <typename K, typename BasicKernel, class SphereRep>  
+    template <class K, class BasicKernel, class SphereRep>  
     class T_Delaunay_triangulation_spherical_traits_3_base;
-    template <typename FT, class SphereRep>  
+    template <class FT, class SphereRep>  
     class T_Delaunay_triangulation_spherical_traits_3;
 
     /**
@@ -59,7 +83,7 @@ namespace SBL
        \brief Model of a sphere.
        }
     */
-    template < typename Kernel, typename BasicKernel, class SphereRep>
+    template < class Kernel, class BasicKernel, class SphereRep>
     class T_Delaunay_triangulation_spherical_traits_3_base
       : public BasicKernel::template Base<Kernel>::Type{
     
@@ -84,28 +108,28 @@ namespace SBL
       typedef const RT*                                          Cartesian_const_iterator_3;
 
       //! Model for a 3D point in the Kernel.
-      struct Point_3;
+      class Point_3;
 
       //! Model of a functor constructing a 3D point.
-      struct Construct_point_3;
+      class Construct_point_3;
 
       //! Model of a functor constructing the bounding box a 3D point.
-      struct Construct_bbox_3;
+      class Construct_bbox_3;
 
       //! Model for constructing an iterator over coordinates of a 3D point.
-      struct Construct_cartesian_const_iterator_3;
+      class Construct_cartesian_const_iterator_3;
 
       //! Model for finding the side of a 3D oriented sphere containing a 3D point.
-      struct Side_of_oriented_sphere_3;
+      class Side_of_oriented_sphere_3;
 
       //! Model for finding the orientation of a 3D circle w.r.t a 3D point.
-      struct Orientation_3;
+      class Orientation_3;
   
       //! Model for finding the side of a 3D circle w.r.t containing a 3D point.
-      struct Coplanar_side_of_bounded_circle_3;
+      class Coplanar_side_of_bounded_circle_3;
 
       //! Base for the kernel.
-      template < typename Kernel2 > struct Base;
+      template < class Kernel2 > class Base;
 
       //! \name Attributes
       //! @{
@@ -157,8 +181,8 @@ namespace SBL
 
        }
     */
-    template < typename FT,class SphereRep>
-    struct T_Delaunay_triangulation_spherical_traits_3
+    template < class FT,class SphereRep>
+    class T_Delaunay_triangulation_spherical_traits_3
       : public CGAL::Type_equality_wrapper<
       T_Delaunay_triangulation_spherical_traits_3_base<T_Delaunay_triangulation_spherical_traits_3<FT, SphereRep>, 
 						       CGAL::Cartesian<FT>,
@@ -169,8 +193,8 @@ namespace SBL
 
     //Implementation
 
-    template <typename K, typename BasicKernel, class SphereRep>  
-    struct T_Delaunay_triangulation_spherical_traits_3_base< K, BasicKernel, SphereRep>::
+    template <class K, class BasicKernel, class SphereRep>  
+    class T_Delaunay_triangulation_spherical_traits_3_base< K, BasicKernel, SphereRep>::
       Point_3
     {
 
@@ -362,7 +386,8 @@ namespace SBL
       inline static int number_of_common_spheres(const Point_3& p, const Point_3& q, const Point_3& r)
       {
 
-	Sphere_list set1, set2; 
+	Sphere_list set1;
+	Sphere_list set2; 
 	std::set_intersection(p.spheres_begin(),p.spheres_end(),
 			      q.spheres_begin(),q.spheres_end(),
 			      std::back_inserter(set1));
@@ -378,7 +403,9 @@ namespace SBL
 						 const Point_3& r, const Point_3& s)
       {
       
-	Sphere_list set1, set2, set3; 
+	Sphere_list set1;
+	Sphere_list set2;
+	Sphere_list set3; 
 	std::set_intersection(p.spheres_begin(),p.spheres_end(),
 			      q.spheres_begin(),q.spheres_end(),
 			      std::back_inserter(set1));
@@ -398,7 +425,10 @@ namespace SBL
 						 const Point_3& t)
       {
   
-	Sphere_list set1, set2, set3, set4; 
+	Sphere_list set1; 
+	Sphere_list set2; 
+	Sphere_list set3; 
+	Sphere_list set4; 
 	std::set_intersection(p.spheres_begin(),p.spheres_end(),
 			      q.spheres_begin(),q.spheres_end(),
 			      std::back_inserter(set1));
@@ -417,12 +447,14 @@ namespace SBL
 
       //! @}
 
-    };//end struct Point_3
+    };//end class Point_3
 
-    template <typename K, typename BasicKernel, class SphereRep>  
-    struct T_Delaunay_triangulation_spherical_traits_3_base< K, BasicKernel, SphereRep>::
+    template <class K, class BasicKernel, class SphereRep>  
+    class T_Delaunay_triangulation_spherical_traits_3_base< K, BasicKernel, SphereRep>::
       Construct_point_3
     {
+
+    public:
 
       //! Model of number type from the Kernel.
       typedef typename K::RT                              RT;
@@ -442,37 +474,37 @@ namespace SBL
       //! Model of a 3D line in the Kernel.
       typedef typename K::Line_3                          Line_3;
     
-      //! Construct the origin point.
+      //! Constructs the origin point.
       inline result_type operator()(Return_base_tag, const Origin& o)const
       { 
 	return Rep(o); 
       }
 
-      //! Construct a 2D point.
+      //! Constructs a 2D point.
       inline result_type operator()(Return_base_tag, const RT& x, const RT& y)const
       { 
 	return Rep(x, y); 
       }
 
-      //! Construct a 2D point with a homogeneous coordinate.
+      //! Constructs a 2D point with a homogeneous coordinate.
       inline result_type operator()(Return_base_tag, const RT& x, const RT& y, const RT& w)const
       { 
 	return Rep(x, y, w); 
       }
 
-      //! Construct the origin point.
+      //! Constructs the origin point.
       inline result_type operator()(const Origin& o)const
       { 
 	return Point_3(0, 0, 0); 
       }
 
-      //! Construct a 3D point.
+      //! Constructs a 3D point.
       inline result_type operator()(const RT& x, const RT& y, const RT& z)const
       {
 	return Point_3(x, y, z);
       }
 
-      //! Construct a 3D point with homogeneous coordinates.
+      //! Constructs a 3D point with homogeneous coordinates.
       inline result_type operator()(const RT& x, const RT& y, const RT& z, const RT& w)const
       {
 	if(w != 1)
@@ -481,21 +513,21 @@ namespace SBL
 	  return Point_3(x,y,z);
       }  
 
-      //! Construct a 3D point.
+      //! Constructs a 3D point.
       template<class T1, class T2, class T3>
       inline result_type operator()(const T1& x, const T2& y, const T3& z)const
       { 
 	return Point_3(x, y, z); 
       }
 
-      //! Construct a 3D point.
+      //! Constructs a 3D point.
       template<class NT>
       inline result_type operator()(const NT& x, const NT& y, const NT& z)const
       { 
 	return Point_3(x, y, z); 
       }
 
-      //! Construct a 3D point from a 3D line.
+      //! Constructs a 3D point from a 3D line.
       inline result_type operator()(const Line_3& l)const
       {
 	typename BaseK::Construct_point_3 base_operator;
@@ -503,19 +535,21 @@ namespace SBL
 	return p;
       }
 
-      //! Construct the ith 3D point from a 3D line.
+      //! Constructs the ith 3D point from a 3D line.
       inline result_type operator()(const Line_3& l, int i)const
       {
 	typename BaseK::Construct_point_3 base_operator;
 	return base_operator(l, i);
       }
 
-    };//end struct Constuct_point_3
+    };//end class Constuct_point_3
 
-    template <typename Kernel, typename BasicKernel, class SphereRep>  
-    struct T_Delaunay_triangulation_spherical_traits_3_base<Kernel, BasicKernel, SphereRep>::
+    template <class Kernel, class BasicKernel, class SphereRep>  
+    class T_Delaunay_triangulation_spherical_traits_3_base<Kernel, BasicKernel, SphereRep>::
       Construct_bbox_3 : public BaseK::Construct_bbox_3
     {
+
+    public:
 
       //! Model of bounding box in 3D.
       typedef CGAL::Bbox_3             Bbox_3;
@@ -532,20 +566,22 @@ namespace SBL
 		      X.second, Y.second, Z.second);
       }
     
-    };//end struct Constuct_bbox_3
+    };//end class Constuct_bbox_3
 
-    template <typename K, typename BasicKernel, class SphereRep>  
-    struct T_Delaunay_triangulation_spherical_traits_3_base< K, BasicKernel, SphereRep>::
+    template <class K, class BasicKernel, class SphereRep>  
+    class T_Delaunay_triangulation_spherical_traits_3_base< K, BasicKernel, SphereRep>::
       Construct_cartesian_const_iterator_3
     {
 
-      //! Construct an iterator pointing to the x coordinate.
+    public:
+
+      //! Constructs an iterator pointing to the x coordinate.
       inline const RT* operator()(const Point_3& p)const
       {
 	return &p.x();
       }
 
-      //! Construct an iterator pointing to one coordinate of p.
+      //! Constructs an iterator pointing to one coordinate of p.
       inline const RT* operator()(const Point_3& p, int)const
       {
 	const RT* pyptr = &p.y();
@@ -553,12 +589,14 @@ namespace SBL
 	return pyptr;
       }
     
-    };//end struct Construct_cartesian_const_iterator_3
+    };//end class Construct_cartesian_const_iterator_3
 
-    template <typename Kernel, typename BasicKernel, class SphereRep>  
-    struct T_Delaunay_triangulation_spherical_traits_3_base<Kernel, BasicKernel, SphereRep>::
+    template <class Kernel, class BasicKernel, class SphereRep>  
+    class T_Delaunay_triangulation_spherical_traits_3_base<Kernel, BasicKernel, SphereRep>::
       Side_of_oriented_sphere_3
     {
+
+    public:
 
       //! Result type of the base functor.
       typedef CGAL::Oriented_side                              result_type;
@@ -606,12 +644,14 @@ namespace SBL
 	return result; 
       }
     
-    };//end struct Side_of_oriented_sphere_3
+    };//end class Side_of_oriented_sphere_3
 
-    template <typename Kernel, typename BasicKernel, class SphereRep>  
-    struct T_Delaunay_triangulation_spherical_traits_3_base<Kernel, BasicKernel, SphereRep>::
+    template <class Kernel, class BasicKernel, class SphereRep>  
+    class T_Delaunay_triangulation_spherical_traits_3_base<Kernel, BasicKernel, SphereRep>::
       Orientation_3
     {
+
+    public:
 
       //! Result type of the base functor.
       typedef typename BasicKernel::Orientation_3::result_type result_type;
@@ -645,16 +685,18 @@ namespace SBL
 	  result = CGAL::ZERO; 
 	else
 	  result = this->m_K.old_kernel().orientation_3_object()(p,q,r,s);
-      
+	
 	return result; 
       }
     
-    };//end struct Orientation_3
+    };//end class Orientation_3
 
-    template <typename Kernel, typename BasicKernel, class SphereRep>  
-    struct T_Delaunay_triangulation_spherical_traits_3_base<Kernel, BasicKernel, SphereRep>::
+    template <class Kernel, class BasicKernel, class SphereRep>  
+    class T_Delaunay_triangulation_spherical_traits_3_base<Kernel, BasicKernel, SphereRep>::
       Coplanar_side_of_bounded_circle_3
     {
+
+    public:
 
       //! Result type of the base functor.
       typedef typename BasicKernel::Coplanar_side_of_bounded_circle_3::result_type result_type;
@@ -692,17 +734,21 @@ namespace SBL
 	return result; 
       }
     
-    };//end struct Coplanar_side_of_bounded_circle_3
+    };//end class Coplanar_side_of_bounded_circle_3
 
-    template <typename K, typename BasicKernel, class SphereRep>  
-    template < typename Kernel2 >
-    struct T_Delaunay_triangulation_spherical_traits_3_base< K, BasicKernel, SphereRep>::
+    template <class K, class BasicKernel, class SphereRep>  
+    template < class Kernel2 >
+    class T_Delaunay_triangulation_spherical_traits_3_base< K, BasicKernel, SphereRep>::
       Base
     {
-      typedef T_Delaunay_triangulation_spherical_traits_3_base<Kernel2, BasicKernel,SphereRep>  Type;     
-    };//end struct Base
 
-    template <typename K, typename BasicKernel, class SphereRep>  
+    public:
+
+      typedef T_Delaunay_triangulation_spherical_traits_3_base<Kernel2, BasicKernel,SphereRep>  Type;     
+
+    };//end class Base
+
+    template <class K, class BasicKernel, class SphereRep>  
     const typename T_Delaunay_triangulation_spherical_traits_3_base< K, BasicKernel, SphereRep>::BaseK&
     T_Delaunay_triangulation_spherical_traits_3_base< K, BasicKernel, SphereRep>::
     old_kernel(void)const
@@ -710,7 +756,7 @@ namespace SBL
       return this->m_old_kernel;
     }
 
-    template <typename K, typename BasicKernel, class SphereRep>  
+    template <class K, class BasicKernel, class SphereRep>  
     typename T_Delaunay_triangulation_spherical_traits_3_base< K, BasicKernel, SphereRep>::Construct_point_3
     T_Delaunay_triangulation_spherical_traits_3_base< K, BasicKernel, SphereRep>::
     construct_point_3_object(void)const
@@ -718,7 +764,7 @@ namespace SBL
       return Construct_point_3();
     }
 
-    template <typename K, typename BasicKernel, class SphereRep>  
+    template <class K, class BasicKernel, class SphereRep>  
     typename T_Delaunay_triangulation_spherical_traits_3_base< K, BasicKernel, SphereRep>::Construct_bbox_3
     T_Delaunay_triangulation_spherical_traits_3_base< K, BasicKernel, SphereRep>::
     construct_bbox_3_object(void)const
@@ -726,7 +772,7 @@ namespace SBL
       return Construct_bbox_3(); 
     }
   
-    template <typename K, typename BasicKernel, class SphereRep>  
+    template <class K, class BasicKernel, class SphereRep>  
     typename T_Delaunay_triangulation_spherical_traits_3_base< K, BasicKernel, SphereRep>:: 
     Construct_cartesian_const_iterator_3
     T_Delaunay_triangulation_spherical_traits_3_base< K, BasicKernel, SphereRep>::
@@ -735,7 +781,7 @@ namespace SBL
       return Construct_cartesian_const_iterator_3(); 
     }
 
-    template <typename K, typename BasicKernel, class SphereRep>  
+    template <class K, class BasicKernel, class SphereRep>  
     typename T_Delaunay_triangulation_spherical_traits_3_base< K, BasicKernel, SphereRep>:: 
     Side_of_oriented_sphere_3
     T_Delaunay_triangulation_spherical_traits_3_base< K, BasicKernel, SphereRep>::
@@ -744,7 +790,7 @@ namespace SBL
       return Side_of_oriented_sphere_3(*this); 
     }
   
-    template <typename K, typename BasicKernel, class SphereRep>  
+    template <class K, class BasicKernel, class SphereRep>  
     typename T_Delaunay_triangulation_spherical_traits_3_base< K, BasicKernel, SphereRep>::Orientation_3
     T_Delaunay_triangulation_spherical_traits_3_base< K, BasicKernel, SphereRep>::
     orientation_3_object(void)const
@@ -752,7 +798,7 @@ namespace SBL
       return Orientation_3(*this); 
     }
 
-    template <typename K, typename BasicKernel, class SphereRep>  
+    template <class K, class BasicKernel, class SphereRep>  
     typename T_Delaunay_triangulation_spherical_traits_3_base< K, BasicKernel, SphereRep>::
     Coplanar_side_of_bounded_circle_3 
     T_Delaunay_triangulation_spherical_traits_3_base< K, BasicKernel, SphereRep>::

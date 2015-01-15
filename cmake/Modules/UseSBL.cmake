@@ -18,7 +18,14 @@ if(NOT CMAKE_BUILD_TYPE)
 endif()
 message(STATUS "Building in ${CMAKE_BUILD_TYPE} mode...")
 
-configure_file ("${SBL_DIR}/cmake/Modules/SBLConfig.h.in" "${PROJECT_BINARY_DIR}/SBLConfig.h")
+if(EXISTS ${SBL_DIR}/cmake/Modules/SBLConfig.h.in)
+  configure_file ("${SBL_DIR}/cmake/Modules/SBLConfig.h.in" "${PROJECT_BINARY_DIR}/SBLConfig.h")
+else()
+  if(EXISTS ${SBL_DIR}/share/cmake/Modules/SBLConfig.h.in)
+    configure_file ("${SBL_DIR}/share/cmake/Modules/SBLConfig.h.in" "${PROJECT_BINARY_DIR}/SBLConfig.h")
+  endif()
+endif()
+
 include_directories("${PROJECT_BINARY_DIR}")
 
 include(${SBL_CMAKE_DIR}/SBL_UseLibraries.cmake)
@@ -28,6 +35,8 @@ include(${SBL_CMAKE_DIR}/SBL_CreateSBLProgram.cmake)
 
 if("${CMAKE_BUILD_TYPE}" STREQUAL "Debug")
 #Traits class defines types that are not used locally, so we desactive these warnings
+#In the CGAL mesher, there are unused variables ?
+#add_definitions(-Wall -Wno-unused-local-typedefs -Wno-unused-variable)
 add_definitions(-Wall -Wno-unused-local-typedefs)
 endif()
 

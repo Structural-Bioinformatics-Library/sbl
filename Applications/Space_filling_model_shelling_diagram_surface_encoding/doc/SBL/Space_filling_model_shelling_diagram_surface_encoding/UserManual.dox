@@ -1,10 +1,10 @@
 /**
-\newSFMPackage{Space_filling_model_shelling_diagram_surface_encoding, F. Cazals and T. Dreyfus and N. Malod-Dognin, Consider a binding patch i.e.. the atoms of a complex directly in contact with a partner. Space_filling_model_shelling_diagram_surface_encoding is a package providing several encodings of a binding patch\, and notably the <em>atom shelling tree</em>\, which generalizes core-rim models. Binding patches can be compared using the applications of Space_filling_model_shelling_diagram_comparison.} */
+\newSFMPackage{Space_filling_model_shelling_diagram_surface_encoding, F. Cazals and T. Dreyfus, Consider a binding patch i.e.. the atoms of a complex directly in contact with a partner. Space_filling_model_shelling_diagram_surface_encoding is a package providing several encodings of a binding patch\, and notably the <em>atom shelling tree</em>\, which generalizes core-rim models. Binding patches can be compared using the applications of Space_filling_model_shelling_diagram_comparison.} */
 
 /**
 \startPackageUserManual{Space_filling_model_shelling_diagram_surface_encoding}
 
-\addAuthors{F. Cazals and T. Dreyfus and N. Malod-Dognin}
+\addAuthors{F. Cazals and T. Dreyfus}
 
 \addLogoLegend{Space_filling_model_shelling_diagram_surface_encoding}
 
@@ -162,13 +162,12 @@ Fig. \reffig{fig-vorshell-workflow, User's workflow}. An example run
 of \vorshellE is given as follows:
 
 \verbatim
-> sbl-vorshell-bp-ABW-atomic.exe -f data/1vfb.pdb -P AB -P C -w -d results -v -o -l
+> sbl-vorshell-bp-ABW-atomic.exe -f data/1vfb.pdb -P AB -P C -d results -v -o -l --is-tree --patch-drawer vmd
 \endverbatim
 
 While the options <em> -P A -P BC </em> define the two sets of chains
 identifying the partners from the file passed from <em> -f
-data/1vfb.pdb</em>, the option <em>-w</em> indicates that
-water molecules are loaded.  See the class
+data/1vfb.pdb</em>. See the class
 T_PDB_file_loader for more details.
 
 Note also that the radius of all atoms is increased by 1.4 by default
@@ -194,7 +193,7 @@ Three categories of output files are created from the last command line:
 
 \li two xml files representing the atom shelling trees for partner A and for partner B.
 
-\li two input files for Graphviz (see section \ref sec-graphviz) so as
+\li two input files for Graphviz (see section \ref end-use-tuto-applis-post-graphviz) so as
 to visualize the atom shelling trees. For the cases where Graphviz is
 not installed, the option <em> --eps-format </em> tells the program to
 also dump encapsulated postscript (eps) files.
@@ -215,19 +214,19 @@ with the option <em> -l </em>.
 
 <tr><td>File Name </td> <td> Description </td></tr>
 
-<tr> <td> <a HREF="../demos/results/sbl-vorshell-bp-ABW-atomic__f_1vfb__w__P_AB__P_C___alpha_0__log.txt"> Log file </a></td> <td> Log file containing high level information on the run of \vorshellE </td></tr>
+<tr> <td> <a HREF="../demos/results/sbl-vorshell-bp-ABW-atomic__annotated_names___atomic_group_radii___f_1vfb__P_AB__P_C___alpha_0__is_tree__log.txt"> Log file </a></td> <td> Log file containing high level information on the run of \vorshellE </td></tr>
 
-<tr> <td>  <a HREF="../demos/results/sbl-vorshell-bp-ABW-atomic__f_1vfb__w__P_AB__P_C___alpha_0_A_AB__ball_shelling_forest.xml"> A Atom Shelling Forest xml file </a></td> <td> XML file describing the Atom Shelling Forest of binding patches of partner A</td></tr>
+<tr> <td>  <a HREF="../demos/results/sbl-vorshell-bp-ABW-atomic__annotated_names___atomic_group_radii___f_1vfb__P_AB__P_C___alpha_0__is_tree_A_AB__ball_shelling_forest.xml"> A Atom Shelling Forest xml file </a></td> <td> XML file describing the Atom Shelling Forest of binding patches of partner A</td></tr>
 
-<tr> <td>  <a HREF="../demos/results/sbl-vorshell-bp-ABW-atomic__f_1vfb__w__P_AB__P_C___alpha_0_A_AB__ball_shelling_forest.dot"> A Atom Shelling Forest dot file </a></td> <td> dot file to be used with Graphviz for visualizing the Atom Shelling Forest of binding patches of partner A</td></tr>
+<tr> <td>  <a HREF="../demos/results/sbl-vorshell-bp-ABW-atomic__annotated_names___atomic_group_radii___f_1vfb__P_AB__P_C___alpha_0__is_tree_A_AB__ball_shelling_forest.dot"> A Atom Shelling Forest dot file </a></td> <td> dot file to be used with Graphviz for visualizing the Atom Shelling Forest of binding patches of partner A</td></tr>
 
-<tr> <td> <a HREF="../demos/results/sbl-vorshell-bp-ABW-atomic__f_1vfb__w__P_AB__P_C___alpha_0_A_AB__ball_shelling_forest.vmd"> A Binding Patches VMD file </a></td> <td> Visualization state file of the binding patches of partner A colored by shelling orders</td></tr>
+<tr> <td> <a HREF="../demos/results/sbl-vorshell-bp-ABW-atomic__annotated_names___atomic_group_radii___f_1vfb__P_AB__P_C___alpha_0__is_tree_A_AB__ball_shelling_forest.vmd"> A Binding Patches VMD file </a></td> <td> Visualization state file of the binding patches of partner A colored by shelling orders</td></tr>
 
-<tr> <td>  <a HREF="../demos/results/sbl-vorshell-bp-ABW-atomic__f_1vfb__w__P_AB__P_C___alpha_0_B_BA__ball_shelling_forest.xml"> B Atom Shelling Forest xml file </a></td> <td> XML file describing the Atom Shelling Forest of binding patches of partner B</td></tr>
+<tr> <td>  <a HREF="../demos/results/sbl-vorshell-bp-ABW-atomic__annotated_names___atomic_group_radii___f_1vfb__P_AB__P_C___alpha_0__is_tree_B_BA__ball_shelling_forest.xml"> B Atom Shelling Forest xml file </a></td> <td> XML file describing the Atom Shelling Forest of binding patches of partner B</td></tr>
 
-<tr> <td>  <a HREF="../demos/results/sbl-vorshell-bp-ABW-atomic__f_1vfb__w__P_AB__P_C___alpha_0_B_BA__ball_shelling_forest.dot"> B Atom Shelling Forest dot file </a></td> <td> dot file to be used with Graphviz for visualizing the Atom Shelling Forest of binding patches of partner B</td></tr>
+<tr> <td>  <a HREF="../demos/results/sbl-vorshell-bp-ABW-atomic__annotated_names___atomic_group_radii___f_1vfb__P_AB__P_C___alpha_0__is_tree_B_BA__ball_shelling_forest.dot"> B Atom Shelling Forest dot file </a></td> <td> dot file to be used with Graphviz for visualizing the Atom Shelling Forest of binding patches of partner B</td></tr>
 
-<tr> <td> <a HREF="../demos/results/sbl-vorshell-bp-ABW-atomic__f_1vfb__w__P_AB__P_C___alpha_0_B_BA__ball_shelling_forest.vmd"> B Binding Patches VMD file </a></td> <td> Visualization state file of the binding patches of partner B colored by shelling orders</td></tr>
+<tr> <td> <a HREF="../demos/results/sbl-vorshell-bp-ABW-atomic__annotated_names___atomic_group_radii___f_1vfb__P_AB__P_C___alpha_0__is_tree_B_BA__ball_shelling_forest.vmd"> B Binding Patches VMD file </a></td> <td> Visualization state file of the binding patches of partner B colored by shelling orders</td></tr>
 </table>
 <b> Output files for the run described in section \ref sec-vorshell-using-input .</b>
 </center>
@@ -270,10 +269,12 @@ to interfacial water molecules.
 Having identified the interface atoms, we process the two subunits
 separately, and define:
 
-\Definition{ The <em>binding patch</em> of a subunit is defined as the
-solvent accessible surface of this partner \em restricted to its
-interface atoms.  The atoms of a partner that do not belong to the
-binding patch constitute its <em>background</em>.} 
+\sbl_begin{definition}
+The <em>binding patch</em> of a subunit is defined as the solvent
+accessible surface of this partner \em restricted to its interface
+atoms.  The atoms of a partner that do not belong to the binding patch
+constitute its <em>background</em>.
+\sbl_end{definition}
 
 A binding patch is a so-called <em> cell complex</em>
 (Fig. \reffig{fig-cell-complex-spherical-caps-hds, Spherical cell complex}) 
@@ -294,6 +295,13 @@ consists of one or more curves made of circle arcs, called
 Note also that the faces and the circles arcs admit a <em>dual
 graph</em>, with one vertex per face, and one edge per circle
 arc. This graph can be used to visit the patch, as we shall see soon.
+
+\sbl_begin{remark}
+It has been shown in \cite cpj-rdppi-06 that it exits atoms at an
+interface that are buried within a partner, meaning that they have no
+accessible surface: such atoms are not represented in a binding
+patch.
+\sbl_end{remark}
 
 \anchor fig-cell-complex-spherical-caps-hds
 <center>
@@ -323,9 +331,11 @@ graph are the faces; two nodes are connected by an edge provided that
 the associated faces share a circle-arc.
 \comment{%%}
 
-\Definition{ The <em>shelling order</em> or SO of a two dimensional
-face of the binding patch is its shortest distance to a  two dimensional
-face of the background in the dual graph.}
+\sbl_begin{definition}
+The <em>shelling order</em> or SO of a two dimensional face of the
+binding patch is its shortest distance to a two dimensional face of
+the background in the dual graph.
+\sbl_end{definition}
 
 Note that the contribution of an atom to the patch may consist of
 several faces with different SO.
@@ -336,17 +346,20 @@ is a non negative integer, typically in the range 1..10.
 The SO and the dual graph are used to compute a following
 topological encoding, based on <em> shells </em>:
 
-\Definition{ A <em>shell</em> of a binding patch is a maximal connected
+\sbl_begin{definition}
+A <em>shell</em> of a binding patch is a maximal connected
 component of the dual graph involving faces with the same shelling
 order.  The size of a shell is its number of faces. Two shells are
 called <em>incident</em> provided that there exist faces, on each
-shell, sharing a circle arc in the patch.}
+shell, sharing a circle arc in the patch.
+\sbl_end{definition}
 
 
 Shells define a partition of the patch, and their relative position is used
 to define a tree:
 
-\Definition{ The <em>face shelling tree</em> of a patch is the tree
+\sbl_begin{definition}
+The <em>face shelling tree</em> of a patch is the tree
 defined as follows:
 \li <em>Nodes.</em> Each shell \eql{s} yields a node \eql{\sgnode{s}} in the tree.
 \li <em>Edges.</em> Consider two incident faces whose SO differ of one
@@ -357,7 +370,8 @@ number of outgoing arcs of a node is called its <em> arity</em>.
 
 Thus, the face shelling tree merely encodes the relative positions of the
 shells.  It can be converted into an <em>ordered shelling tree</em> by
-sorting the descendant of a given node by decreasing size.}
+sorting the descendant of a given node by decreasing size.
+\sbl_end{definition}
 
 \subsection sec-atom-shelling-tree Atom Shelling Tree
 \comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}

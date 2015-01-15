@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 2.6)
 
-set(SBL_USE_LIBS CGAL)
+set(SBL_USE_LIBS ESBTL CGAL MPFR GMP Boost)
 find_package(SBL)
 if(SBL_FOUND)
 
@@ -17,10 +17,10 @@ if(SBL_FOUND)
     file(STRINGS "${CMAKE_CURRENT_SOURCE_DIR}/data/${PARTNERS_FILE}" PDB_PARTNERS)
     list(GET PDB_PARTNERS 0 PDB_PARTNER_A)
     list(GET PDB_PARTNERS 1 PDB_PARTNER_B)
-    add_test(test_molecular_interfaces_builder_${f}_${PDB_PARTNER_A}_{PDB_PARTNER_B} test_molecular_interfaces_builder.exe "${CMAKE_CURRENT_SOURCE_DIR}/data/${f}" "${PDB_PARTNER_A}" "${PDB_PARTNER_B}")
-    add_test(test_molecular_interfaces_VMD_draw_${f}_${PDB_PARTNER_A}_{PDB_PARTNER_B} test_molecular_interfaces_VMD_draw.exe "${CMAKE_CURRENT_SOURCE_DIR}/data/${f}" "${PDB_PARTNER_A}" "${PDB_PARTNER_B}")
-    add_test(test_molecular_interfaces_serialize_${f}_${PDB_PARTNER_A}_{PDB_PARTNER_B} test_molecular_interfaces_serialize.exe "${CMAKE_CURRENT_SOURCE_DIR}/data/${f}" "${PDB_PARTNER_A}" "${PDB_PARTNER_B}")
-    add_test(test_molecular_interfaces_module_${f}_${PDB_PARTNER_A}_{PDB_PARTNER_B} test_molecular_interfaces_module.exe -f "${CMAKE_CURRENT_SOURCE_DIR}/data/${f}" -P "${PDB_PARTNER_A}" -P "${PDB_PARTNER_B}" -v -o -l)
+    add_test(test_molecular_interfaces_builder_${f}_${PDB_PARTNER_A}_${PDB_PARTNER_B} test_molecular_interfaces_builder.exe "${CMAKE_CURRENT_SOURCE_DIR}/data/${f}" "${PDB_PARTNER_A}" "${PDB_PARTNER_B}")
+    add_test(test_molecular_interfaces_VMD_draw_${f}_${PDB_PARTNER_A}_${PDB_PARTNER_B} test_molecular_interfaces_VMD_draw.exe "${CMAKE_CURRENT_SOURCE_DIR}/data/${f}" "${PDB_PARTNER_A}" "${PDB_PARTNER_B}")
+    add_test(test_molecular_interfaces_serialize_${f}_${PDB_PARTNER_A}_${PDB_PARTNER_B} test_molecular_interfaces_serialize.exe "${CMAKE_CURRENT_SOURCE_DIR}/data/${f}" "${PDB_PARTNER_A}" "${PDB_PARTNER_B}")
+    add_test(test_molecular_interfaces_module_${f}_${PDB_PARTNER_A}_${PDB_PARTNER_B} test_molecular_interfaces_module.exe -f "${CMAKE_CURRENT_SOURCE_DIR}/data/${f}" -P "${PDB_PARTNER_A}" -P "${PDB_PARTNER_B}" -v -o -l)
   endforeach()
 
   include(CTest)

@@ -1,3 +1,27 @@
+// Copyright (c) 2008-2014 Inria Sophia Antipolis - Méditerranée (France).
+// All rights reserved.
+//
+// This file is part of the STRUCTURAL BIOINFORMATICS LIBRARY (SBL, see http://sbl.inria.fr).
+// Inria freely grants, for the duration of the copyright, the worldwide non-exclusive right
+// to use this file for non-commercial research purposes only.
+// This file remains at your institution and is not published, distributed, 
+// or otherwise transferred or made available to other than institution employees
+// and students involved in research under your supervision.
+//
+// NO COMMERCIAL USE, EXPLOITATION NOR DISTRIBUTION IS AUTHORIZED BY THIS LICENSE. 
+// PLEASE CONTACT Inria IF SUCH USE IS DESIRED (sbl-contact@inria.fr).
+//
+// This file is provided "as is" and user undertakes to use the file on its own and entire liability. 
+// Any express or implied warranties, including, but not limited to, the implied warranties of merchantability 
+// and fitness for a particular purpose are disclaimed.
+//
+// You should have received a copy of the license along with SBL (see LICENSE.txt). 
+// If not, see <http://sbl.inria.fr/license>
+//
+// Author(s)     : Frédéric Cazals <frederic.cazals@inria.fr>
+//                 Tom Dreyfus <tom.dreyfus@inria.fr>
+//                
+//                
 #ifndef _SBL_CSB_MOLECULAR_INTERFACE_DATA_STRUCTURE_BASE_HPP_
 #define _SBL_CSB_MOLECULAR_INTERFACE_DATA_STRUCTURE_BASE_HPP_
 
@@ -76,8 +100,7 @@ namespace SBL
     class T_Molecular_interface_data_structure_base;
     
     /**
-       \addPackageInternalComponent{Molecular_interfaces,
-     
+       \addPackageInternalComponent{Molecular_interfaces, 
        \class T_Molecular_interface_connected_component_data_structure
 
        \brief Container for interfaces edges of the alpha-complex that are connected and share the same interface.
@@ -172,7 +195,7 @@ namespace SBL
     private:
 
       //! Predicate initialized with one or two labels, that checks that a vertex has an ancestor of or equal given label, or an edge has ancestors of or equal given pair of labels.
-      struct Have_labels;
+      class Have_labels;
       
     private:
 
@@ -211,8 +234,9 @@ namespace SBL
       //! Iterator over the interface edges of this connected component.
       typedef typename Base::const_iterator                                   Contacts_iterator;
 
-      struct Get_contact_order_3
+      class Get_contact_order_3
       {
+      public:
 	typedef const Contact_order_3& result_type;
 	inline result_type operator()(const std::pair<Contact_order_3, unsigned>& p)const
 	{
@@ -220,16 +244,18 @@ namespace SBL
 	}
       };
 
-      struct Is_frontier
+      class Is_frontier
       {
+      public:
 	inline bool operator()(const std::pair<Contact_order_3, unsigned>& p)const
 	{
 	  return p.second == 1;
 	}
       };
 
-      struct Is_not_frontier
+      class Is_not_frontier
       {
+      public:
 	inline bool operator()(const std::pair<Contact_order_3, unsigned>& p)const
 	{
 	  return p.second > 1;
@@ -469,7 +495,6 @@ namespace SBL
 
     /**
        \addPackageInternalComponent{Molecular_interfaces,
-     
        \class T_Molecular_interface_data_structure_base
 
        \brief Container for Molecular interface connected components that share the same interface.
@@ -525,7 +550,7 @@ namespace SBL
       //! Predicate initialized with one or two labels, that checks that a vertex has an ancestor of or equal given label, or an edge has ancestors of or equal given pair of labels.
       typedef typename MolecularInterfaceConnectedComponent::Have_labels          Have_labels;
 
-      struct Get_frontier;
+      class Get_frontier;
 
       typedef typename MolecularInterfaceConnectedComponent::Particle_set Particle_set;
     
@@ -791,7 +816,7 @@ namespace SBL
     
     //! \brief Predicate initialized with one or two labels, that checks that a vertex has an ancestor of or equal given label, or an edge has ancestors of or equal given pair of labels.
     template <class ParticleWithSystemLabelTraits, class MolecularModel>
-    struct 
+    class 
     T_Molecular_interface_connected_component_data_structure<ParticleWithSystemLabelTraits, MolecularModel>::Have_labels
     {
       
@@ -1063,14 +1088,16 @@ namespace SBL
     make_contact_order_3_from_contact(const Contact_order_3_with_order& contact_order_3, const Contact_with_order& contact)const
     {
       assert(!(contact.get<0>() == contact.get<1>()));
+      Contact_order_3 c;
       if(!(contact.get<0>() == contact_order_3.get<0>() || contact.get<1>() == contact_order_3.get<0>()))
-	return Contact_order_3(*contact.get<0>(), *contact.get<1>(), *contact_order_3.get<0>());
+	c = Contact_order_3(*contact.get<0>(), *contact.get<1>(), *contact_order_3.get<0>());
       else if(!(contact.get<0>() == contact_order_3.get<1>() || contact.get<1>() == contact_order_3.get<1>()))
-	return Contact_order_3(*contact.get<0>(), *contact.get<1>(), *contact_order_3.get<1>());
+	c = Contact_order_3(*contact.get<0>(), *contact.get<1>(), *contact_order_3.get<1>());
       else if(!(contact.get<0>() == contact_order_3.get<2>() || contact.get<1>() == contact_order_3.get<2>()))
-	return Contact_order_3(*contact.get<0>(), *contact.get<1>(), *contact_order_3.get<2>());
+	c = Contact_order_3(*contact.get<0>(), *contact.get<1>(), *contact_order_3.get<2>());
       else
 	assert(false);
+      return c;
     }
 
     template <class ParticleWithSystemLabelTraits, class MolecularModel>
@@ -1078,28 +1105,30 @@ namespace SBL
     T_Molecular_interface_connected_component_data_structure<ParticleWithSystemLabelTraits, MolecularModel>::
     make_contact_order_3_from_contacts(const Contact_with_order& contact_1, const Contact_with_order& contact_2)const
     {
+      Contact_order_3 c;
       if(contact_1.get<0>() == contact_2.get<0>())
 	{
 	  assert(!(contact_1.get<1>() == contact_1.get<0>()) && !(contact_1.get<1>() == contact_2.get<1>()) && !(contact_1.get<0>() == contact_2.get<1>()));
-	  return Contact_order_3(*contact_1.get<1>(), *contact_1.get<0>(), *contact_2.get<1>());
+	  c = Contact_order_3(*contact_1.get<1>(), *contact_1.get<0>(), *contact_2.get<1>());
 	}
       else if(contact_1.get<1>() == contact_2.get<0>())
 	{
 	  assert(!(contact_1.get<0>() == contact_1.get<1>()) && !(contact_1.get<0>() == contact_2.get<1>()) && !(contact_1.get<1>() == contact_2.get<1>()));
-	  return Contact_order_3(*contact_1.get<0>(), *contact_1.get<1>(), *contact_2.get<1>());
+	  c = Contact_order_3(*contact_1.get<0>(), *contact_1.get<1>(), *contact_2.get<1>());
 	}
       else if(contact_1.get<0>() == contact_2.get<1>())
 	{
 	  assert(!(contact_1.get<1>() == contact_1.get<0>()) && !(contact_1.get<1>() == contact_2.get<0>()) && !(contact_1.get<0>() == contact_2.get<0>()));
-	  return Contact_order_3(*contact_1.get<1>(), *contact_1.get<0>(), *contact_2.get<0>());
+	  c = Contact_order_3(*contact_1.get<1>(), *contact_1.get<0>(), *contact_2.get<0>());
 	}
       else if(contact_1.get<1>() == contact_2.get<1>())
 	{
 	  assert(!(contact_1.get<0>() == contact_1.get<1>()) && !(contact_1.get<0>() == contact_2.get<0>()) && !(contact_1.get<1>() == contact_2.get<0>()));
-	  return Contact_order_3(*contact_1.get<0>(), *contact_1.get<1>(), *contact_2.get<0>());
+	  c = Contact_order_3(*contact_1.get<0>(), *contact_1.get<1>(), *contact_2.get<0>());
 	}
       else
 	assert(false);
+      return c;
     }
 
     template <class ParticleWithSystemLabelTraits, class MolecularModel>
@@ -1444,7 +1473,7 @@ namespace SBL
     }
 
     template <class MolecularInterfaceConnectedComponent>
-    struct
+    class
     T_Molecular_interface_data_structure_base<MolecularInterfaceConnectedComponent>::
     Get_frontier
     {

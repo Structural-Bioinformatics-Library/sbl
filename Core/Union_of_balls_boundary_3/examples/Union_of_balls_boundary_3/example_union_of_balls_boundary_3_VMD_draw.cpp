@@ -12,7 +12,7 @@
 #include <iostream>
 #include <fstream>
 #include <SBL/IO/VMD_drawer.hpp>
-#include <SBL/IO/Union_of_balls_boundary_3_VMD_draw.hpp>
+#include <SBL/IO/Union_of_balls_boundary_3_molecular_draw.hpp>
 
 typedef CGAL::Exact_predicates_inexact_constructions_kernel      K;
 typedef CGAL::Regular_triangulation_euclidean_traits_3<K>        Traits;
@@ -57,8 +57,11 @@ int main(int argc, char *argv[])
   drawer.set_graphics_color("red");
   drawer.delete_first_representation();
   drawer.add_new_representation();
-  for(Boundary::Halfedge_iterator it = boundary.halfedges_begin(); it != boundary.halfedges_end(); it++)
-    drawer << std::make_pair((const Boundary*)(&boundary), (Boundary::Halfedge_handle)it);
+  for(Boundary::Halfedge_iterator it = boundary.halfedges_begin(); it != boundary.halfedges_end(); (it++)++)
+    {
+      drawer << std::make_pair((const Boundary*)(&boundary), (Boundary::Halfedge_handle)it);
+      out << std::endl;
+    }
   
   out.close();
 

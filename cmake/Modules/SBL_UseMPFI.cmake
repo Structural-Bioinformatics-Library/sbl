@@ -1,21 +1,17 @@
 message(STATUS "Looking for MPFI library...")
 
-if("$ENV{MPFI_DIR}" STREQUAL "")
-  if(EXISTS /usr/include/mpfi.h)
-     set(MPFI_DIR /usr)
+find_package(MPFI)
+
+if(MPFI_FOUND)
+
+  message(STATUS "MPFI library found: ${MPFI_LIBRARIES_DIR}")
+  include_directories("${MPFI_INCLUDE_DIR}")
+  link_directories("${MPFI_LIBRARIES_DIR}")
+  if(SBL_COMMON_LIBS)
+    set(SBL_COMMON_LIBS ${SBL_COMMON_LIBS} mpfi)
   else()
-     set(MPFI_DIR OFF)
+    set(SBL_COMMON_LIBS mpfi)
   endif()
-else()
-     set(MPFI_DIR $ENV{MPFI_DIR})
-endif()
-
-if(MPFI_DIR)
-
-  message(STATUS "MPFI library found: ${MPFI_DIR}")
-  include_directories("${MPFI_DIR}/include")
-  link_directories("${MPFI_DIR}/lib")
-  set(SBL_COMMON_LIBS ${SBL_COMMON_LIBS} mpfi)
 
   set(SBL_WITH_MPFI ON)
 else()

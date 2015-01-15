@@ -151,14 +151,16 @@ text file listing the balls. A basic calculation is launched as
 follows:
 
 \verbatim
-> sbl-vorlume-txt.exe -f data/spheres.txt -d results -v -o -l
+> sbl-vorlume-txt.exe -f data/spheres.txt -d results -v -o -l --boundary-drawer vmd
 \endverbatim
 
-\Remark{The option <em>-E</em> switches to a computation mode using an
-exact representation for the intersection points on the boundary of
-the union of balls -- instead of using a representation based on
-interval arithmetic. This results in more precise surface areas and
-volumes, but a more time consuming computation.}
+\sbl_begin{remark}
+The option <em>-E</em> switches to a computation mode using an exact
+representation for the intersection points on the boundary of the
+union of balls -- instead of using a representation based on interval
+arithmetic. This results in more precise surface areas and volumes,
+but a more time consuming computation.
+\sbl_end{remark}
 
 \anchor table-vorlume-txt-input-files
 <center>
@@ -230,16 +232,17 @@ the class SBL::Models::T_PDB_file_loader). A basic calculation is
 launched as follows:
 
 \verbatim
-> sbl-vorlume-pdb.exe -f data/1vfb.pdb -d results -v -o -l
+> sbl-vorlume-pdb.exe -f data/1vfb.pdb -d results -v -o -l --boundary-drawer vmd
 \endverbatim
 
-\Remark{In this case, the option <em>-r \<value\></em> adds a fixed
-value to all radii, that is of particular interest when processing a
-PDB file when one wants the \refdef{def-SAS-model, solvent accessible
-model} of a molecule. This is radically different from the option
-<em>--alpha \<value\></em> that add a fixed weight to the squared
-radius of all spheres during the computation of the
-\eql{\alpha}-complex.}
+\sbl_begin{remark}
+In this case, the option <em>-r \<value\></em> adds a fixed value to
+all radii, that is of particular interest when processing a PDB file
+when one wants the \refdef{def-SAS-model, solvent accessible model} of
+a molecule. This is radically different from the option <em>--alpha
+\<value\></em> that add a fixed weight to the squared radius of all
+spheres during the computation of the \eql{\alpha}-complex.
+\sbl_end{remark}
 
 \anchor table-pdb-txt-input-files
 <center>
@@ -264,11 +267,11 @@ classified by particle.
 
 <tr><td>File Name </td> <td> Description </td></tr>
 
-<tr> <td> <a HREF="../demos/results/sbl-vorlume-pdb__f_1vfb__alpha_0__log.txt"> Log file </a></td> <td> Log file containing high level information on the run of \vorlumeEP </td></tr>
+<tr> <td> <a HREF="../demos/results/sbl-vorlume-pdb__annotated_names___atomic_group_radii___f_1vfb__alpha_0__log.txt"> Log file </a></td> <td> Log file containing high level information on the run of \vorlumeEP </td></tr>
 
-<tr> <td> <a HREF="../demos/results/sbl-vorlume-pdb__f_1vfb__alpha_0__boundary.vmd">  Boundary vmd file </a></td> <td> Visualization state file of VMD for halfedges of the boundary of the input 3D particles </td></tr>
+<tr> <td> <a HREF="../demos/results/sbl-vorlume-pdb__annotated_names___atomic_group_radii___f_1vfb__alpha_0__boundary.vmd">  Boundary vmd file </a></td> <td> Visualization state file of VMD for halfedges of the boundary of the input 3D particles </td></tr>
 
-<tr> <td> <a HREF="../demos/results/sbl-vorlume-pdb__f_1vfb__alpha_0__surface_volumes.xml"> Surface-Volumes XML file </a></td> <td> Description of volumes and surface areas of the input PDB file </td></tr>
+<tr> <td> <a HREF="../demos/results/sbl-vorlume-pdb__annotated_names___atomic_group_radii___f_1vfb__alpha_0__surface_volumes.xml"> Surface-Volumes XML file </a></td> <td> Description of volumes and surface areas of the input PDB file </td></tr>
 
 </table>
 <b> Output files for the runs described in section \ref sec-vorlume-using-pdb-input .</b>

@@ -2,26 +2,38 @@
 
 //Load a PDB file
 #include <SBL/Models/PDB_file_loader.hpp>
+
+//Annotations as radius
+#include <SBL/Models/Particle_annotator_collector.hpp>
+#include <SBL/Models/Radius_annotator_for_particles_with_annotated_name.hpp>
+#include <SBL/Models/Name_annotator_for_atoms.hpp>
+
 //Particles definition: a simple atom
-#include <SBL/Models/Default_atom_traits.hpp>
+#include <SBL/Models/Default_annotated_atom_traits.hpp>
 //BSA engine
 #include <SBL/CSB/Buried_surface_area.hpp>
 
-typedef SBL::Models::Default_atom_with_epick_traits                                       Particle_traits;
+typedef SBL::Models::Default_annotated_atom_with_epick_traits                                  Particle_traits;
 typedef SBL::Models::T_PDB_file_loader<Particle_traits::Molecular_system>                 PDB_file_loader;
+typedef SBL::Models::T_Name_annotator_for_atoms<>                                              Name_annotator;
+typedef SBL::Models::T_Radius_annotator_for_particles_with_annotated_name<Particle_traits::FT> Radius_annotator;
+typedef SBL::Models::T_Particle_annotator_collector<Name_annotator, Radius_annotator>          Annotations_loader;
 typedef SBL::CSB::T_Buried_surface_area_without_label<Particle_traits>                    Buried_surface_area;
 typedef Buried_surface_area::Alpha_complex                                                Alpha_complex;
 typedef Alpha_complex::Triangulation                                                      Triangulation;
 
-struct Is_in_chain_A{
+class Is_in_chain_A{
+public:
   template <class Particle> bool operator()(Particle& p)const{return (p->chain_identifier() == 'A');}
 };
 
-struct Is_in_chain_B{
+class Is_in_chain_B{
+public:
   template <class Particle> bool operator()(Particle& p)const{return (p->chain_identifier() == 'B');}
 }; 
 
-struct Is_in_chain_C{
+class Is_in_chain_C{
+public:
   template <class Particle> bool operator()(Particle& p)const{return (p->chain_identifier() == 'C');}
 }; 
 
@@ -35,13 +47,19 @@ int main(int argc, char *argv[]){
   loader.add_input_file_name(argv[1]);
   loader.load(true, std::cout);
 
+  //Annotates the loaded atoms.
+  Annotations_loader annotator;
+  std::vector<Particle_traits::Particle_base> atoms(loader.get_data().get_model(loader.get_model_number()).atoms_begin(),
+						    loader.get_data().get_model(loader.get_model_number()).atoms_end());
+  for(unsigned i = 0; i < atoms.size(); i++)
+    annotator(atoms[i]);
+
   //Construct the alpha-complex from the atoms in the first molecular
   //system, with an expanded radius of 1.4 A, corresponding to the
   //Solvent Accessible Surface model.
   Triangulation T;
   T.set_added_radius(loader.get_radius_of_water_probe());
-  T.insert(loader.get_data().get_model(loader.get_model_number()).atoms_begin(),
-	   loader.get_data().get_model(loader.get_model_number()).atoms_end());
+  T.insert(atoms.begin(), atoms.end());
   Alpha_complex A(T);
 
   //Compute BSA  

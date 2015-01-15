@@ -3,8 +3,9 @@
 
 // Loading the data used by the module
 //i===============================================================================
-struct Numbers_file_loader : public SBL::Modules::Loader_base
+class Numbers_file_loader : public SBL::Modules::Loader_base
 {
+public:
   typedef SBL::Modules::Loader_base Base;  // First, define required types
   std::string       m_file_name;                       // Name of the file to load
   std::vector<unsigned> m_numbers;                    // Output type: vector of natural numbers
@@ -39,8 +40,9 @@ struct Numbers_file_loader : public SBL::Modules::Loader_base
 };
 
 //Joint linking the loader to the module by setting up the input number of the factorial module.
-struct Set_input_number_for_factorial : SBL::Modules::Module_based_workflow::Loader_loop_specifier
+class Set_input_number_for_factorial : SBL::Modules::Module_based_workflow::Loader_loop_specifier
 {
+public:
   int i;//variable used to update the values in the module
   int it;//variable to increment
   int max;//maximal value of the increment
