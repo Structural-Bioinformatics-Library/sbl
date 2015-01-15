@@ -24,6 +24,15 @@
     <item>
      <widget class="QFileDialog" name="fileDialog_New_Module" native="true"/>
     </item>
+    <item>
+     <widget class="QFileDialog" name="fileDialog_Import_Loader" native="true"/>
+    </item>
+    <item>
+     <widget class="QFileDialog" name="fileDialog_Loader_Save_as" native="true"/>
+    </item>
+    <item>
+     <widget class="QFileDialog" name="fileDialog_New_Loader" native="true"/>
+    </item>
    </layout>
   </widget>
   <widget class="QMenuBar" name="menubar">
@@ -49,9 +58,20 @@
      <string>&amp;View</string>
     </property>
     <addaction name="action_Modules"/>
+    <addaction name="action_Loaders"/>
+   </widget>
+   <widget class="QMenu" name="menuLoaders">
+    <property name="title">
+     <string>&amp;Loaders</string>
+    </property>
+    <addaction name="action_New_Loader"/>
+    <addaction name="action_Save_Loader"/>
+    <addaction name="actionSave_Loader_as"/>
+    <addaction name="action_Import_Loader_s"/>
    </widget>
    <addaction name="menu_View"/>
    <addaction name="menu_Modules"/>
+   <addaction name="menuLoaders"/>
   </widget>
   <widget class="QStatusBar" name="statusbar"/>
   <widget class="Workflow_builder_modules_manager" name="dockWidget_Modules">
@@ -87,8 +107,8 @@
            <property name="geometry">
             <rect>
              <x>0</x>
-             <y>0</y>
-             <width>510</width>
+             <y>-790</y>
+             <width>391</width>
              <height>1710</height>
             </rect>
            </property>
@@ -558,6 +578,389 @@
     </layout>
    </widget>
   </widget>
+  <widget class="Workflow_builder_loaders_manager" name="dockWidget_Loaders">
+   <attribute name="dockWidgetArea">
+    <number>2</number>
+   </attribute>
+   <widget class="QWidget" name="dockWidgetContents_Loaders">
+    <layout class="QHBoxLayout" name="horizontalLayout_17">
+     <item>
+      <widget class="QGroupBox" name="groupBox_Loaders">
+       <property name="title">
+        <string>Loaders</string>
+       </property>
+       <layout class="QHBoxLayout" name="horizontalLayout_18">
+        <item>
+         <widget class="QGroupBox" name="groupBox_Loaders_list">
+          <property name="title">
+           <string>List:</string>
+          </property>
+          <layout class="QHBoxLayout" name="horizontalLayout_19">
+           <item>
+            <widget class="QListWidget" name="listWidget_Loaders_list"/>
+           </item>
+          </layout>
+         </widget>
+        </item>
+        <item>
+         <widget class="QScrollArea" name="scrollArea_Loaders_editor">
+          <property name="widgetResizable">
+           <bool>true</bool>
+          </property>
+          <widget class="QWidget" name="scrollAreaWidgetContents_Loaders_editor">
+           <property name="geometry">
+            <rect>
+             <x>0</x>
+             <y>-211</y>
+             <width>391</width>
+             <height>1131</height>
+            </rect>
+           </property>
+           <layout class="QHBoxLayout" name="horizontalLayout_20">
+            <item>
+             <widget class="QGroupBox" name="groupBox_Loaders_editor">
+              <property name="title">
+               <string>Editor:</string>
+              </property>
+              <layout class="QVBoxLayout" name="verticalLayout_4">
+               <item>
+                <layout class="QHBoxLayout" name="horizontalLayout_Loaders_editor_name">
+                 <item>
+                  <widget class="QLabel" name="label_Loaders_editor_name">
+                   <property name="text">
+                    <string>Name:</string>
+                   </property>
+                  </widget>
+                 </item>
+                 <item>
+                  <widget class="QLineEdit" name="lineEdit_Loaders_editor_name">
+                   <property name="readOnly">
+                    <bool>true</bool>
+                   </property>
+                  </widget>
+                 </item>
+                </layout>
+               </item>
+               <item>
+                <widget class="QGroupBox" name="groupBox_Loaders_editor_includes">
+                 <property name="title">
+                  <string>Includes</string>
+                 </property>
+                 <layout class="QHBoxLayout" name="horizontalLayout_21">
+                  <item>
+                   <layout class="QVBoxLayout" name="verticalLayout_Loaders_editor_includes_edit">
+                    <item>
+                     <layout class="QHBoxLayout" name="horizontalLayout_Loaders_editor_includes_edit_type">
+                      <item>
+                       <widget class="QLabel" name="label_Loaders_editor_includes_edit_type">
+                        <property name="text">
+                         <string>Name:</string>
+                        </property>
+                       </widget>
+                      </item>
+                      <item>
+                       <widget class="QLineEdit" name="lineEdit_Loaders_editor_includes_edit_type"/>
+                      </item>
+                     </layout>
+                    </item>
+                    <item>
+                     <layout class="QHBoxLayout" name="horizontalLayout_Loaders_editor_includes_edit">
+                      <item>
+                       <widget class="QPushButton" name="pushButton_Loaders_editor_includes_add">
+                        <property name="text">
+                         <string>Add</string>
+                        </property>
+                       </widget>
+                      </item>
+                      <item>
+                       <widget class="QPushButton" name="pushButton_Loaders_editor_includes_delete">
+                        <property name="text">
+                         <string>Delete</string>
+                        </property>
+                       </widget>
+                      </item>
+                     </layout>
+                    </item>
+                   </layout>
+                  </item>
+                  <item>
+                   <widget class="QListWidget" name="listWidget_Loaders_editor_includes_list"/>
+                  </item>
+                 </layout>
+                </widget>
+               </item>
+               <item>
+                <widget class="QGroupBox" name="groupBox_Loaders_editor_types">
+                 <property name="title">
+                  <string>Traits Types</string>
+                 </property>
+                 <layout class="QHBoxLayout" name="horizontalLayout_22">
+                  <item>
+                   <layout class="QVBoxLayout" name="verticalLayout_Loaders_editor_types_edit">
+                    <item>
+                     <layout class="QHBoxLayout" name="horizontalLayout_Loaders_editor_types_edit_type">
+                      <item>
+                       <widget class="QLabel" name="label_Loaders_editor_types_edit_type">
+                        <property name="text">
+                         <string>Type:</string>
+                        </property>
+                       </widget>
+                      </item>
+                      <item>
+                       <widget class="QLineEdit" name="lineEdit_Loaders_editor_types_edit_type"/>
+                      </item>
+                     </layout>
+                    </item>
+                    <item>
+                     <layout class="QHBoxLayout" name="horizontalLayout_Loaders_editor_types_edit">
+                      <item>
+                       <widget class="QPushButton" name="pushButton_Loaders_editor_types_add">
+                        <property name="text">
+                         <string>Add</string>
+                        </property>
+                       </widget>
+                      </item>
+                      <item>
+                       <widget class="QPushButton" name="pushButton_Loaders_editor_types_delete">
+                        <property name="text">
+                         <string>Delete</string>
+                        </property>
+                       </widget>
+                      </item>
+                     </layout>
+                    </item>
+                   </layout>
+                  </item>
+                  <item>
+                   <widget class="QListWidget" name="listWidget_Loaders_editor_types_list"/>
+                  </item>
+                 </layout>
+                </widget>
+               </item>
+               <item>
+                <widget class="QGroupBox" name="groupBox_Loaders_editor_output">
+                 <property name="title">
+                  <string>Output</string>
+                 </property>
+                 <layout class="QHBoxLayout" name="horizontalLayout_23">
+                  <item>
+                   <layout class="QVBoxLayout" name="verticalLayout_Loaders_editor_output_edit">
+                    <item>
+                     <layout class="QHBoxLayout" name="horizontalLayout_Loaders_editor_output_edit_type">
+                      <item>
+                       <widget class="QLabel" name="label_Loaders_editor_output_edit_type">
+                        <property name="text">
+                         <string>Type :</string>
+                        </property>
+                       </widget>
+                      </item>
+                      <item>
+                       <widget class="QLineEdit" name="lineEdit_Loaders_editor_output_edit_type"/>
+                      </item>
+                     </layout>
+                    </item>
+                    <item>
+                     <layout class="QHBoxLayout" name="horizontalLayout_Loader_editor_output_edit_name">
+                      <item>
+                       <widget class="QLabel" name="label_Loaders_editor_output_edit_name">
+                        <property name="text">
+                         <string>Name:</string>
+                        </property>
+                       </widget>
+                      </item>
+                      <item>
+                       <widget class="QLineEdit" name="lineEdit_Loaders_editor_output_edit_name"/>
+                      </item>
+                     </layout>
+                    </item>
+                    <item>
+                     <layout class="QHBoxLayout" name="horizontalLayout_Loaders_editor_output_edit_default">
+                      <item>
+                       <widget class="QLabel" name="label_Loaders_editor_output_edit_default">
+                        <property name="text">
+                         <string>Default</string>
+                        </property>
+                       </widget>
+                      </item>
+                      <item>
+                       <widget class="QLineEdit" name="lineEdit_Loaders_editor_output_edit_default"/>
+                      </item>
+                     </layout>
+                    </item>
+                    <item>
+                     <layout class="QHBoxLayout" name="horizontalLayout_Loaders_editor_output_edit">
+                      <item>
+                       <widget class="QPushButton" name="pushButton_Loaders_editor_output_add">
+                        <property name="text">
+                         <string>Add</string>
+                        </property>
+                       </widget>
+                      </item>
+                      <item>
+                       <widget class="QPushButton" name="pushButton_Loaders_editor_output_delete">
+                        <property name="text">
+                         <string>Delete</string>
+                        </property>
+                       </widget>
+                      </item>
+                     </layout>
+                    </item>
+                   </layout>
+                  </item>
+                  <item>
+                   <widget class="QListWidget" name="listWidget_Loaders_editor_output_list"/>
+                  </item>
+                 </layout>
+                </widget>
+               </item>
+               <item>
+                <widget class="QGroupBox" name="groupBox_Loaders_editor_parameters">
+                 <property name="title">
+                  <string>Parameters</string>
+                 </property>
+                 <layout class="QHBoxLayout" name="horizontalLayout_24">
+                  <item>
+                   <layout class="QVBoxLayout" name="verticalLayout_Loaders_editor_parameters_edit">
+                    <item>
+                     <layout class="QHBoxLayout" name="horizontalLayout_Loaders_editor_parameters_edit_type">
+                      <item>
+                       <widget class="QLabel" name="label_Loaders_editor_parameters_edit_type">
+                        <property name="text">
+                         <string>Type    :</string>
+                        </property>
+                       </widget>
+                      </item>
+                      <item>
+                       <widget class="QLineEdit" name="lineEdit_Loaders_editor_parameters_edit_type"/>
+                      </item>
+                     </layout>
+                    </item>
+                    <item>
+                     <layout class="QHBoxLayout" name="horizontalLayout_Loaders_editor_parameters_edit_name">
+                      <item>
+                       <widget class="QLabel" name="label_Loaders_editor_parameters_edit_name">
+                        <property name="text">
+                         <string>Name  :</string>
+                        </property>
+                       </widget>
+                      </item>
+                      <item>
+                       <widget class="QLineEdit" name="lineEdit_Loaders_editor_parameters_edit_name"/>
+                      </item>
+                     </layout>
+                    </item>
+                    <item>
+                     <layout class="QHBoxLayout" name="horizontalLayout_Loaders_editor_parameters_edit_option">
+                      <item>
+                       <widget class="QLabel" name="label_Loaders_editor_parameters_edit_option">
+                        <property name="text">
+                         <string>Option:</string>
+                        </property>
+                       </widget>
+                      </item>
+                      <item>
+                       <widget class="QLineEdit" name="lineEdit_Loaders_editor_parameters_edit_option"/>
+                      </item>
+                     </layout>
+                    </item>
+                    <item>
+                     <layout class="QHBoxLayout" name="horizontalLayout_Loaders_editor_parameters_edit_help">
+                      <item>
+                       <widget class="QLabel" name="label_Loaders_editor_parameters_edit_help">
+                        <property name="text">
+                         <string>Help   :</string>
+                        </property>
+                       </widget>
+                      </item>
+                      <item>
+                       <widget class="QLineEdit" name="lineEdit_Loaders_editor_parameters_edit_help"/>
+                      </item>
+                     </layout>
+                    </item>
+                    <item>
+                     <layout class="QHBoxLayout" name="horizontalLayout_Loaders_editor_parameters_edit">
+                      <item>
+                       <widget class="QPushButton" name="pushButton_Loaders_editor_parameters_add">
+                        <property name="text">
+                         <string>Add</string>
+                        </property>
+                       </widget>
+                      </item>
+                      <item>
+                       <widget class="QPushButton" name="pushButton_Loaders_editor_parameters_delete">
+                        <property name="text">
+                         <string>Delete</string>
+                        </property>
+                       </widget>
+                      </item>
+                     </layout>
+                    </item>
+                   </layout>
+                  </item>
+                  <item>
+                   <widget class="QListWidget" name="listWidget_Loaders_editor_parameters_list"/>
+                  </item>
+                 </layout>
+                </widget>
+               </item>
+               <item>
+                <widget class="QGroupBox" name="groupBox_Loaders_editor_mandatory_requirements">
+                 <property name="title">
+                  <string>Mandatory Requirements</string>
+                 </property>
+                 <layout class="QVBoxLayout" name="verticalLayout_5">
+                  <item>
+                   <widget class="QGroupBox" name="groupBox_Loaders_editor_mandatory_requirements_load">
+                    <property name="title">
+                     <string>bool load(bool verbose, std::ostream out)</string>
+                    </property>
+                    <layout class="QHBoxLayout" name="horizontalLayout_26">
+                     <item>
+                      <widget class="QPlainTextEdit" name="plainTextEdit_Loaders_editor_mandatory_requirements_load"/>
+                     </item>
+                    </layout>
+                   </widget>
+                  </item>
+                  <item>
+                   <widget class="QGroupBox" name="groupBox_Loaders_editor_mandatory_requirements_check_options">
+                    <property name="title">
+                     <string>bool check_options(std::string message)const</string>
+                    </property>
+                    <layout class="QHBoxLayout" name="horizontalLayout_25">
+                     <item>
+                      <widget class="QPlainTextEdit" name="plainTextEdit_Loaders_editor_mandatory_requirements_check_options"/>
+                     </item>
+                    </layout>
+                   </widget>
+                  </item>
+                  <item>
+                   <widget class="QGroupBox" name="groupBox_Loaders_editor_mandatory_requirements_get_output_prefix">
+                    <property name="title">
+                     <string>std::string get_output_prefix(void)const</string>
+                    </property>
+                    <layout class="QHBoxLayout" name="horizontalLayout_27">
+                     <item>
+                      <widget class="QPlainTextEdit" name="plainTextEdit_Loaders_editor_mandatory_requirements_get_output_prefix"/>
+                     </item>
+                    </layout>
+                   </widget>
+                  </item>
+                 </layout>
+                </widget>
+               </item>
+              </layout>
+             </widget>
+            </item>
+           </layout>
+          </widget>
+         </widget>
+        </item>
+       </layout>
+      </widget>
+     </item>
+    </layout>
+   </widget>
+  </widget>
   <action name="action_New_Module">
    <property name="text">
     <string>&amp;New Module</string>
@@ -587,6 +990,37 @@
    </property>
    <property name="text">
     <string>&amp;Modules</string>
+   </property>
+  </action>
+  <action name="action_New_Loader">
+   <property name="text">
+    <string>&amp;New Loader</string>
+   </property>
+  </action>
+  <action name="action_Save_Loader">
+   <property name="text">
+    <string>&amp;Save Loader</string>
+   </property>
+  </action>
+  <action name="actionSave_Loader_as">
+   <property name="text">
+    <string>Save Loader as</string>
+   </property>
+  </action>
+  <action name="action_Import_Loader_s">
+   <property name="text">
+    <string>&amp;Import Loader(s)</string>
+   </property>
+  </action>
+  <action name="action_Loaders">
+   <property name="checkable">
+    <bool>true</bool>
+   </property>
+   <property name="checked">
+    <bool>true</bool>
+   </property>
+   <property name="text">
+    <string>&amp;Loaders</string>
    </property>
   </action>
  </widget>
@@ -659,6 +1093,12 @@
    <slots>
     <signal>fileSelected(QString)</signal>
    </slots>
+  </customwidget>
+  <customwidget>
+   <class>Workflow_builder_loaders_manager</class>
+   <extends>QDockWidget</extends>
+   <header>Workflow_builder_loaders_manager.hpp</header>
+   <container>1</container>
   </customwidget>
  </customwidgets>
  <resources/>
@@ -1556,6 +1996,86 @@
     <hint type="destinationlabel">
      <x>478</x>
      <y>820</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>action_Loaders</sender>
+   <signal>toggled(bool)</signal>
+   <receiver>dockWidget_Loaders</receiver>
+   <slot>setVisible(bool)</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>-1</x>
+     <y>-1</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>813</x>
+     <y>527</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>dockWidget_Loaders</sender>
+   <signal>visibilityChanged(bool)</signal>
+   <receiver>action_Loaders</receiver>
+   <slot>setChecked(bool)</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>813</x>
+     <y>527</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>-1</x>
+     <y>-1</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>action_New_Loader</sender>
+   <signal>activated()</signal>
+   <receiver>fileDialog_New_Loader</receiver>
+   <slot>show()</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>-1</x>
+     <y>-1</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>569</x>
+     <y>527</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>actionSave_Loader_as</sender>
+   <signal>activated()</signal>
+   <receiver>fileDialog_Loader_Save_as</receiver>
+   <slot>show()</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>-1</x>
+     <y>-1</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>553</x>
+     <y>527</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>action_Import_Loader_s</sender>
+   <signal>activated()</signal>
+   <receiver>fileDialog_Import_Loader</receiver>
+   <slot>show()</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>-1</x>
+     <y>-1</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>537</x>
+     <y>527</y>
     </hint>
    </hints>
   </connection>
