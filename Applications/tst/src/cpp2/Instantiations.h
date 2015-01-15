@@ -227,6 +227,9 @@ typedef BMA < Sym_type, Point_d, WP> BMAPFS;
 
 typedef SwitchDefault< Sym_type, Point_d, WP > SWITCHPFS;
 
+typedef SimpleSwitch< Sym_type, Point_d, WP > SSWITCH;
+
+
 typedef PFS<Sym_type, Point_d, WP> BasePFS; 
 
 typedef typename BasePFS::PFSResult PFSResult;

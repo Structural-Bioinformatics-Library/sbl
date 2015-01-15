@@ -288,6 +288,9 @@ protected:
   /// "freezing" strategies for the slow and fast switch distributions.
   virtual PFS *clone() = 0;
 
+  //this is used in knn_pfs to reset k(n) when using cache
+  virtual void reset_n() = 0;
+  
   WP predict_and_process(const Sym_type & x, const Ctxt & c){
     WP p = this->predict(x,c);
     this->process(x,c);
@@ -296,14 +299,16 @@ protected:
 
   
   template <class Sym_iterator, class Ctxt_iterator>
-  WP predict_and_process(Sym_iterator sym_begin, Sym_iterator sym_end, Ctxt_iterator ctxt_begin, Ctxt_iterator ctxt_end){
+  WP predict_and_process(Sym_iterator sym_begin, Sym_iterator sym_end, Ctxt_iterator ctxt_begin, Ctxt_iterator ctxt_end, bool verbose=true){
     if(sym_end-sym_begin!=ctxt_end-ctxt_begin){
       std::cerr<<"PFS::predict_and_process : Lists of different size."<<std::endl;
       exit(1);
     }
     WP total_prob(1);
     
-    boost::progress_display show_progress(sym_end - sym_begin); 
+    boost::progress_display* show_progress=NULL;
+    if(verbose)
+      show_progress= new boost::progress_display(sym_end - sym_begin); 
     
     Sym_iterator sym_it=sym_begin;
     Ctxt_iterator ctxt_it=ctxt_begin;
@@ -311,20 +316,27 @@ protected:
       total_prob *= predict_and_process(*sym_it,*ctxt_it);
       //std::cout<< total_prob << std::endl;
       //std::cout.flush();
-      ++show_progress;
+      if(show_progress!=NULL)
+        ++(*show_progress);
     }
-    return total_prob;
+   if(show_progress!=NULL)
+    delete(show_progress);
+   
+   return total_prob;
   }
 
   template <class Sym_iterator, class Ctxt_iterator>
-  WP predict_and_process_skip(unsigned long skip, Sym_iterator sym_begin, Sym_iterator sym_end, Ctxt_iterator ctxt_begin, Ctxt_iterator ctxt_end){
+  WP predict_and_process_skip(unsigned long skip, Sym_iterator sym_begin, Sym_iterator sym_end, Ctxt_iterator ctxt_begin, Ctxt_iterator ctxt_end, bool verbose=true){
     if(sym_end-sym_begin!=ctxt_end-ctxt_begin){
       std::cerr<<"PFS::predict_and_process : Lists of different size."<<std::endl;
       exit(1);
     }
     WP total_prob(1);
     
-    boost::progress_display show_progress(sym_end - sym_begin); 
+    boost::progress_display* show_progress=NULL;
+    if(verbose)
+      show_progress= new boost::progress_display(sym_end - sym_begin); 
+
     
     Sym_iterator sym_it=sym_begin;
     Ctxt_iterator ctxt_it=ctxt_begin;
@@ -336,8 +348,12 @@ protected:
       processed++;
       //std::cout<< total_prob << std::endl;
       //std::cout.flush();
-      ++show_progress;
+      if(show_progress!=NULL)
+        ++(*show_progress);
     }
+    if(show_progress!=NULL)
+      delete(show_progress);
+    
     return total_prob;
   }
 
@@ -565,7 +581,10 @@ template <class Sym_type, class Ctxt, class WP>
  public:
     typedef PFS_mixture<Sym_type, Ctxt, WP> Self;
   typedef PFS<Sym_type,Ctxt, WP> Parent;
- 
+
+  //nothing to do here
+  void reset_n(){}
+  
   PFS_mixture(){}
   
   PFS_mixture(Sym_type alphaCard):Parent(alphaCard){
@@ -968,6 +987,8 @@ class Constant_PFS: public PFS<Sym_type, Point_d, WP>{
   typedef Constant_PFS<Sym_type,Point_d,WP,P0Dist_T> Self;
   typedef PFS<Sym_type,Point_d, WP> Parent;
 public:
+  void reset_n(){}
+  
   Constant_PFS(){}
   Constant_PFS(const P0Dist_T & p0dist,Sym_type alphaCard):Parent(alphaCard),P0Dist(p0dist){}
   
@@ -1242,6 +1263,113 @@ class CtxtCounts{
 */
 
 
+
+//NOT PREQUENTIAL?
+//be careful: this class doesn't clone experts (it could be done...)
+template <class Sym_type, class Ctxt, class WP>
+class SimpleSwitch : public PFS<Sym_type, Ctxt, WP>{
+  
+  typedef SimpleSwitch<Sym_type, Ctxt, WP> Self;
+  typedef PFS<Sym_type,Ctxt, WP> Parent;
+  
+  Parent* pfs0;
+  Parent* pfs1;
+  bool uniform_prior;
+
+public:  
+  
+   //default constructor is needed for boost serialization. BOOST_CLASS_EXPORT uses it
+  SimpleSwitch():pfs0(NULL),pfs1(NULL),uniform_prior(false){}
+
+  
+  SimpleSwitch(Parent* _pfs0,Parent* _pfs1,bool unifPrior):pfs0(_pfs0),pfs1(_pfs1),uniform_prior(unifPrior){}
+  
+  void reset_n(){}
+  
+  WP predict (const Sym_type & x, const Ctxt & c){
+    std::cerr<<"cant use SimpleSwitch sequentially"<<std::endl;
+    exit(1);
+  }
+
+  void process (const Sym_type & x, const Ctxt & c){
+    std::cerr<<"cant use SimpleSwitch sequentially"<<std::endl;
+    exit(1);
+  }
+
+  std::string toString(){
+    std::stringstream ss;
+    ss<<"SimpleSwitch pfs0:"<<pfs0->toString()<<" pfs1:"<<pfs1->toString()<<(uniform_prior?" unifPrior":" stdPrior");
+    return  ss.str();
+  }
+
+  std::string toSString(){
+    std::stringstream ss;
+    ss<<"SimpleSwitch_"<<pfs0->toSString()<<"_"<<pfs1->toSString()<<(uniform_prior?" unifPrior":" stdPrior");
+    return  ss.str();
+  }
+
+  
+  template <class Sym_iterator, class Ctxt_iterator>
+  WP predict_and_process(Sym_iterator sym_begin, Sym_iterator sym_end, Ctxt_iterator ctxt_begin, Ctxt_iterator ctxt_end){
+
+    if(sym_end-sym_begin!=ctxt_end-ctxt_begin){
+      std::cerr<<"PFS::predict_and_process : Lists of different size."<<std::endl;
+      exit(1);
+    }
+    
+    boost::progress_display show_progress(sym_end - sym_begin); 
+    
+    //std::cout<<"SIMPLE SWITCH"<<std::endl;
+
+    Point_cloud::sym_type_iterator sym_it=sym_begin;
+    Point_cloud::point_d_iterator ctxt_it=ctxt_begin;
+    unsigned long s=1;
+    WP total_prob_ssw(0);
+    //note that this necessarily switches
+    for(; sym_it!=sym_end; sym_it++,ctxt_it++) {
+        WP total_prob_one_ssw(1);
+        pfs0->reset_n(); //but n has to be reset, for a proper calculation of k
+        pfs1->reset_n(); //but n has to be reset, for a proper calculation of k
+        total_prob_one_ssw *= pfs0->predict_and_process(sym_begin,sym_it+1,ctxt_begin, ctxt_it+1,false );
+        total_prob_one_ssw *= pfs1->predict_and_process_skip(s,sym_begin,sym_end,ctxt_begin, ctxt_end, false);
+
+        //std::cout<< -log2(total_prob_one_ssw) << std::endl;
+        WP pi_s;
+        if(!uniform_prior)
+          pi_s = 1./(s*(s+1));
+        else
+          pi_s = 1./(sym_end-sym_begin);
+        
+        //std::cout<< "pi(s)="<<pi_s<<std::endl;
+        total_prob_one_ssw *= pi_s;
+        total_prob_ssw+=total_prob_one_ssw;
+        //std::cout.flush();
+        s++;
+        ++show_progress;
+
+    }
+
+    
+    
+    return total_prob_ssw;
+  }
+
+   PFS<Sym_type, Ctxt, WP> * clone(){
+      return new SimpleSwitch(*this);
+   }
+
+   template<class Archive>
+    void serialize(Archive & ar, const unsigned int version)
+    {
+        //boost::serialization::void_cast_register<Self, Parent>();
+        ar & BOOST_SERIALIZATION_BASE_OBJECT_NVP(Parent);
+        std::string aux(toString());
+        ar & boost::serialization::make_nvp("SIMPLESWITCH_PFS",aux);
+    }
+
+  
+  
+};
 
 
 

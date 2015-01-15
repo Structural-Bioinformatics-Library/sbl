@@ -38,6 +38,7 @@ BOOST_CLASS_EXPORT(SVMPFS)
 BOOST_CLASS_EXPORT(KNNPFS)
 BOOST_CLASS_EXPORT(BMAPFS)
 BOOST_CLASS_EXPORT(SWITCHPFS)
+BOOST_CLASS_EXPORT(SSWITCH)
 //BOOST_CLASS_TRACKING(BasePFS, boost::serialization::track_always)
 
 //================================================================================
@@ -124,7 +125,7 @@ void Application_manager_blind::parse_command_line(int argc, char *argv[])
 //      ("startAt,A", boost_po::value<double>(), "Learn until index<n*A and use P0, then start using learned stuff.")
       ("trainEvery,Y", boost_po::value<double>(), "train every. Default:1 (every sample)")
       ("svmCostList,C",boost_po::value< vector<double> >(&svmCostList)->multitoken(), "One SVM_PFS will be build for each cost given. Default: --svmCostList=empty:no svm.")
-      ("no-knn","Don't do knn")
+      //("no-knn","Don't do knn")
       //("svm","Do svm")
       ("lambda,l", boost_po::value<double>(), "lambda for knn. Default:0.9999 ")
       ("const-k-of-n,c", boost_po::value<double>(), (Kofn::toString()+" .constant C. Default:1 ").c_str() )
@@ -761,7 +762,7 @@ void Application_manager_blind::switching_application(boost::archive::xml_oarchi
 
     
     ///////  KNN STUFF /////////////
-    if(!no_knn){
+    //if(!no_knn){
 
       Kofn::setPower(power_k_of_n);
       //Kofn::setConst(const_k_of_n);
@@ -787,6 +788,8 @@ void Application_manager_blind::switching_application(boost::archive::xml_oarchi
       cout<<"Creating KNN PFS with k(n)="<<k_of_n.toString()<<" "<<ss.str()<<endl;
       cout<<"lambda="<<lambda<<endl;
       ConstantPFS p0PFS(pc.get_P0Dist(),alphaCard);
+      //KNNPFS * knn_pfs=new KNNPFS(lknn,alphaCard,lambda,p0PFS,false);
+      //experts_for_mixture.push_back(knn_pfs);
       experts_for_mixture.push_back(new KNNPFS(lknn,alphaCard,lambda,p0PFS,false));
       e.pfs = experts_for_mixture.back();
       all_experts.push_back(e);
@@ -812,11 +815,11 @@ void Application_manager_blind::switching_application(boost::archive::xml_oarchi
 
       ////SIMPLE SWITCH 
 
-      if(1){
+      if(0){
         cout<<"SIMPLE SWITCH"<<endl;
         //USE CACHE: knn_pfs trained it 
         KNNPFS knn_pfs(lknn,alphaCard,lambda,p0PFS,false);
-          
+     
 #ifdef PROXTREES
         cout<<"random seed for knn_pfs proximity trees: "<<rand_seed2<<endl;
         ANN_proximity_tree::Splitter::set_random_seed(rand_seed2);
@@ -829,7 +832,7 @@ void Application_manager_blind::switching_application(boost::archive::xml_oarchi
 //         double pvalue= BasePFS::no_hypercompression_pvalue(p0_prob,total_prob_knn);
 //         cout<<"pvalue: "<<pvalue<<endl;     
 
-        LKNN::use_cache = true;
+        //LKNN::use_cache = true;
  
        
         Point_cloud::sym_type_iterator sym_it=pc.get_begin_sym_type();
@@ -855,13 +858,14 @@ void Application_manager_blind::switching_application(boost::archive::xml_oarchi
         }
         std::cout<<"CL SIMPLE SWITCH: "<< -log2(total_prob_ssw) << std::endl;
         
-        LKNN::use_cache = false;
+        //LKNN::use_cache = false;
 
       }
 
       
       
-    }
+      
+    //}
     ///////  END KNN STUFF ////////////
 
 
@@ -890,8 +894,13 @@ void Application_manager_blind::switching_application(boost::archive::xml_oarchi
     /////// END SVM STUFF /////////////////
     
     //// MIXTURES
-    cout<<"Creating BMA PFS"<<endl;
-    BMAPFS bma_pfs(experts_for_mixture.begin(),experts_for_mixture.end(), alphaCard);
+    if(0){
+      cout<<"Creating BMA PFS"<<endl;
+      BMAPFS bma_pfs(experts_for_mixture.begin(),experts_for_mixture.end(), alphaCard);
+      e.pfs = &bma_pfs;
+      all_experts.push_back(e);
+    }
+    
     cout<<"Creating SWITCH PFS"<<endl;
     SWITCHPFS sws_pfs(experts_for_mixture.begin(),experts_for_mixture.end(), alphaCard);
     //SwitchSlow< Sym_type, Point_d, WP > sws_pfs(experts_for_mixture.begin(),experts_for_mixture.end(), alphaCard);
@@ -899,8 +908,6 @@ void Application_manager_blind::switching_application(boost::archive::xml_oarchi
     ////if we use a randomized knn, it can happen that gain(bma)<gain(knn_pfs)-1
     ////since the experts are cloned, the random sequence will be different for the "same" expert
     
-    e.pfs = &bma_pfs;
-    all_experts.push_back(e);
     e.pfs = &sws_pfs;
     all_experts.push_back(e);
 
@@ -916,14 +923,41 @@ void Application_manager_blind::switching_application(boost::archive::xml_oarchi
 //                                           pc.get_begin_sym_type(),pc.get_end_sym_type(),
 //                                           pc.get_begin_point_d(), pc.get_end_point_d() );
     
+    
+/////////// SIMPLE SWITCH
+        KNNPFS knn_pfs(lknn,alphaCard,lambda,p0PFS,false);
+#ifdef PROXTREES
+        cout<<"random seed for knn_pfs proximity trees: "<<rand_seed2<<endl;
+        ANN_proximity_tree::Splitter::set_random_seed(rand_seed2);
+#endif
+        //train it to fill the cache
+        cout<<"Filling the cache for SimpleSwitch"<<endl;
+        knn_pfs.predict_and_process(pc.get_begin_sym_type(),pc.get_end_sym_type(),pc.get_begin_point_d(), pc.get_end_point_d() );
+        
+        knn_pfs.set_cache(true);
+        SSWITCH ss_pfsU(const_pfs,&knn_pfs,true);
+        e.pfs = &ss_pfsU;
+        all_experts.push_back(e);
+
+        SSWITCH ss_pfsS(const_pfs,&knn_pfs,false);
+        e.pfs = &ss_pfsS;
+        all_experts.push_back(e);
+
+        
+    
+    
       for(ExpResVec::iterator it=all_experts.begin();it!=all_experts.end();it++){
         cout<<"Predicting and processing for "<<it->pfs->toString()<<endl;
 #ifdef PROXTREES       
         cout<<"random seed for knn_pfs proximity trees: "<<rand_seed2<<endl;
         ANN_proximity_tree::Splitter::set_random_seed(rand_seed2);
 #endif
+
+        if(SSWITCH* sspfs = dynamic_cast<SSWITCH*>(it->pfs)){
+          it->total_prob = sspfs->predict_and_process(pc.get_begin_sym_type(),pc.get_end_sym_type(),pc.get_begin_point_d(), pc.get_end_point_d() );      
+        }else
+          it->total_prob = it->pfs->predict_and_process(pc.get_begin_sym_type(),pc.get_end_sym_type(),pc.get_begin_point_d(), pc.get_end_point_d() );
         
-        it->total_prob = it->pfs->predict_and_process(pc.get_begin_sym_type(),pc.get_end_sym_type(),pc.get_begin_point_d(), pc.get_end_point_d() );
         WP p0_prob = all_experts.begin()->total_prob;
           
         it->cum_gain=log2(it->total_prob)-log2(p0_prob);
@@ -935,6 +969,13 @@ void Application_manager_blind::switching_application(boost::archive::xml_oarchi
           svmpfs->deleteSamples();
         }
       }
+      
+
+     
+      
+   
+      
+      
       
 //     }else{
 //    
@@ -1067,10 +1108,10 @@ void Application_manager_blind::switching_application(boost::archive::xml_oarchi
     //vector<WP::FT_Type> out_expec_gain(pc.get_size());
 
     if(compute_expectedGain){
-      if(LKNN::use_cache){
-        cerr<<"compute_expectedGain not compatible with LKNN::use_cache==true"<<endl;
-        exit(1);
-      }
+//       if(LKNN::use_cache){
+//         cerr<<"compute_expectedGain not compatible with LKNN::use_cache==true"<<endl;
+//         exit(1);
+//       }
       for(ExpResVec::iterator it=all_experts.begin();it!=all_experts.end();it++){
       
         it->pfs->compute_expectedGain(*const_pfs,

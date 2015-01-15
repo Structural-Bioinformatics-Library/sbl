@@ -35,16 +35,19 @@ cacheType cache;
 cacheIterator cachePtr;
 //bool training;
 
+bool use_cache;//use_cache=false: means cache not filled yet
+
 public:
 
   static std::string knnParams;
   
-  static bool use_cache;//use_cache=false: means cache not filled yet
+  void set_cache(bool _use_cache){
+    use_cache=_use_cache;
+  }
   
+  LabeledKNN():use_cache(false){}//needed for boost serialization...
   
-  LabeledKNN(){}//needed for boost serialization...
-  
-  LabeledKNN(KNN & _knn):knn(_knn){
+  LabeledKNN(KNN & _knn):knn(_knn),use_cache(false){
     //training = true;
     cachePtr = cache.end();
     //Iterators are not invalidated after inserts. http://stackoverflow.com/questions/13080013/does-the-value-of-stdlisttend-change-after-modifying-list
@@ -155,8 +158,8 @@ public:
   }
 };
 
-template<class Count_Vec, class KNN> 
-bool LabeledKNN<Count_Vec, KNN>::use_cache = false;
+//template<class Count_Vec, class KNN> 
+//bool LabeledKNN<Count_Vec, KNN>::use_cache = false;
 
 template<class Count_Vec, class KNN> 
 std::string LabeledKNN<Count_Vec, KNN>::knnParams;

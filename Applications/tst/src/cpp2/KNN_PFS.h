@@ -29,8 +29,12 @@ public:
 
   //be careful: knn structure is kept
   void reset_n(){
-    std::cout<<"reseting n in KNN_PFS"<<std::endl;
+    //std::cout<<"reseting n in KNN_PFS"<<std::endl;
     n=0;
+  }
+  
+  void set_cache(bool _use_cache){
+    knn.set_cache(_use_cache);
   }
   
   KNN_PFS(){}

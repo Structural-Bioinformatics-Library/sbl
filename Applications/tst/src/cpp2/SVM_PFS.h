@@ -100,6 +100,8 @@ public:
     SVM_PFS(){}
   
   
+    void reset_n(){}
+  
     template<class Point_d_iterator>
     SVM_PFS(Sym_type _alphaCard,bool _kt, size_type _train_every, double _c,
              Point_d_iterator beg,Point_d_iterator end ):
