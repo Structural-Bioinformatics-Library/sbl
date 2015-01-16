@@ -38,13 +38,11 @@ public:
 
   ~Application_manager(void) {}
 
-  //read command line
   void parse_command_line(int argc, char*argv[]);
 
-  //get a alphabet conversion map from a boost xml serialized file
+  //get an alphabet conversion map from a boost xml serialized file
   Alphabet_map get_map_from_file(std::string fname);
   
-  //run the application
   void run_application(void);
 };
 

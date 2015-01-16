@@ -660,6 +660,8 @@ namespace SBL
 	      for(typename Face_shelling_forest::Cells_of_shell_iterator 
 		    jt = this->m_face_shelling_forest.cells_begin(*it); jt != this->m_face_shelling_forest.cells_end(*it); jt++)
 		{
+		  if((**jt)->is_full_sphere())
+		    continue;
 		  typename Union_of_balls_boundary_3::Halfedge_handle h = (**jt)->halfedge();
 		  typename Union_of_balls_boundary_3::Halfedge_handle end = h;
 		  do

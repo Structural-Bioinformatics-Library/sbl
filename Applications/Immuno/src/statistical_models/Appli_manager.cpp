@@ -11,7 +11,7 @@ void
 Application_manager::
 parse_command_line(int argc, char *argv[])
 {
-  try{
+  try {
     boost_po::options_description desc("Allowed options");
     desc.add_options()
       ("help,h", "Produce this help message")
@@ -28,25 +28,28 @@ parse_command_line(int argc, char *argv[])
       ("verbose,v", boost_po::value<unsigned int>()->default_value(0), "Verbosity level in {0,1,2}")
       ;
       
-    //transfer command line to variable this->vm
+    //transfer command line arguments to variable this->vm
     boost_po::store(boost_po::parse_command_line(argc, argv, desc), this->vm);
     boost_po::notify(this->vm); 
     if (this->vm.count("help") || 
 	! this->vm.count("input-file") ||
-	! this->vm.count("context-length")){
-      std::cerr << desc << std::endl; 
-      exit(EXIT_FAILURE);
-    }
+	! this->vm.count("context-length"))
+      {
+	std::cerr << desc << std::endl; 
+	exit(EXIT_FAILURE);
+      }
     // if an alphabet for analysis is supplied, the map must be as well
-    if (this->vm.count("analysis-alphabet") && ! this->vm.count("alphabet-conversion-map")){
-      std::cerr << "Please provided a map from file-alphabet to analysis-alphabet (-m)" << std::endl; 
-      exit(EXIT_FAILURE);
-    }
+    if (this->vm.count("analysis-alphabet") && ! this->vm.count("alphabet-conversion-map"))
+      {
+	std::cerr << "Please provided a map from file-alphabet to analysis-alphabet (-m)" << std::endl; 
+	exit(EXIT_FAILURE);
+      }
   }
-  catch(std::exception& e) {
-    std::cerr << "Error: " << e.what() << "\n";
-    std::exit(1);
-  }  
+  catch(std::exception& e) 
+    {
+      std::cerr << "Error: " << e.what() << "\n";
+      std::exit(1);
+    }  
 }
 
 
@@ -83,6 +86,8 @@ run_application(void)
   unsigned int verbosity =                      this->vm["verbose"].as<unsigned int>();
   bool convert_alphabet = false;
   
+  // take the alphabet_map and analysis_alphabet file names only if
+  // there is an alternative alphabet for the analysis
   if(this->vm.count("analysis-alphabet")){
     assert(this->vm.count("alphabet-conversion-map"));
     analysis_alphabet_fname = this->vm["analysis-alphabet"].as<std::string>();	
@@ -164,12 +169,12 @@ run_application(void)
   */
 
   std::cout << "Building file alphabet from file " << file_alphabet_fname << " ..." << std::endl;
-  Alphabet file_alphabet(file_alphabet_fname);
-  Alphabet analysis_alphabet;
-  Alphabet_map alphabet_conversion_map;
-  unsigned analysis_alphabet_size;
-
+  Alphabet file_alphabet(file_alphabet_fname); // to read the file
   std::cout << "    File alphabet size: " << file_alphabet.get_size() << std::endl; 
+
+  Alphabet analysis_alphabet;                  // for the analysis
+  Alphabet_map alphabet_conversion_map;
+  unsigned analysis_alphabet_size;             // also depends on special_out_of_sequence_symbol
   if (convert_alphabet)
     {
       std::cout << "Building analysis alphabet from file " << analysis_alphabet_fname << " ..." << std::endl;
@@ -184,10 +189,9 @@ run_application(void)
     analysis_alphabet_size = analysis_alphabet.get_size() + 1;
   else
     analysis_alphabet_size = analysis_alphabet.get_size();
-
-  Sequence::m_alphabet = analysis_alphabet;
-
   std::cout << "    Analysis alphabet size: " << analysis_alphabet_size << std::endl;
+
+  Sequence::m_alphabet = analysis_alphabet; // set the alphabet which will be used by the Sequence_analyzer
 
   std::cout << "Computing sequence statistics ..." << std::endl;
   while (lp.get_next_entry(line))
@@ -214,7 +218,7 @@ run_application(void)
 	{
 	  is_valid_sequence = sana.process_one_sequence(seq);
 	}
-      // INFO: invalid character in sequence
+      // invalid character in the sequence
       if (! is_valid_sequence)
 	std::cerr << "Discarded: " << seq << std::endl;
     }

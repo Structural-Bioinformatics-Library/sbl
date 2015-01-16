@@ -1,0 +1,41 @@
+/**
+\newDataPackage{Workflow_builder, F. Cazals and T.Dreyfus, Here you should put an abstract of your package}
+*/
+
+/**
+\startPackageUserManual{Workflow_builder}
+
+\addAuthors{F. Cazals and T.Dreyfus}
+
+\addLogoLegend{Workflow_builder}
+
+\tableofcontents
+
+Here, you should provide the User Manual of your package.
+
+\section sec-Workflow_builder-goals  Goals: bla bla
+\comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+\section sec-Workflow_builder-using  Using Workflow_builder
+\comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+\subsection sec-Workflow_builder-using-prereqs Pre-requisites
+\comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+\subsection sec-Workflow_builder-using-input Input: Specifications and File Types
+\comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+\subsection sec-Workflow_builder-using-output Output: Specifications and File Types
+\comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+\section sec-Workflow_builder-algos   Algorithms and Methods
+\comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+\section sec-Workflow_builder-code  Programmer's Workflow
+\comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+\section sec-Workflow_builder-depend  External dependencies
+\comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+\endPackageUserManual{Workflow_builder}
+*/

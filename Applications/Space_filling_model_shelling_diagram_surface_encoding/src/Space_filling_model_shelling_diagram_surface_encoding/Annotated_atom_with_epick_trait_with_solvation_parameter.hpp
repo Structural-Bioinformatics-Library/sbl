@@ -84,7 +84,7 @@ namespace SBL
   
   namespace IO
   {
-
+    /*
     template <class Drawer>
     struct VMD_draw<Drawer, SBL::Models::Annotated_atom_with_epick_traits_with_solvation_parameter::Particle_base>
     {
@@ -98,7 +98,36 @@ namespace SBL
 	VMD_draw<Drawer, typename SBL::Models::Default_annotated_atom_with_epick_traits::Particle_base>(drawer, range);
       }
     };
-  }
+    */
+
+    template <class Dummy>
+    struct Molecular_draw<T_VMD_drawer<Dummy>, SBL::Models::Annotated_atom_with_epick_traits_with_solvation_parameter::Particle_base>
+    {
+      inline Molecular_draw(T_VMD_drawer<Dummy>& drawer, const SBL::Models::Annotated_atom_with_epick_traits_with_solvation_parameter::Particle_base& p)
+      {
+	Molecular_draw<T_VMD_drawer<Dummy>, SBL::Models::Default_annotated_atom_with_epick_traits::Particle_base>(drawer, p);
+      }
+      template <class InputIterator>
+      inline Molecular_draw(T_VMD_drawer<Dummy>& drawer, const std::pair<InputIterator, InputIterator>& range)
+      {	
+	Molecular_draw<T_VMD_drawer<Dummy>, SBL::Models::Default_annotated_atom_with_epick_traits::Particle_base>(drawer, range);
+      }
+    };
+
+    template <class Dummy>
+    struct Molecular_draw<T_PyMOL_drawer<Dummy>, SBL::Models::Annotated_atom_with_epick_traits_with_solvation_parameter::Particle_base>
+    {
+      inline Molecular_draw(T_PyMOL_drawer<Dummy>& drawer, const SBL::Models::Annotated_atom_with_epick_traits_with_solvation_parameter::Particle_base& p)
+      {
+	Molecular_draw<T_PyMOL_drawer<Dummy>, SBL::Models::Default_annotated_atom_with_epick_traits::Particle_base>(drawer, p);
+      }
+      template <class InputIterator>
+      inline Molecular_draw(T_PyMOL_drawer<Dummy>& drawer, const std::pair<InputIterator, InputIterator>& range)
+      {	
+	Molecular_draw<T_PyMOL_drawer<Dummy>, SBL::Models::Default_annotated_atom_with_epick_traits::Particle_base>(drawer, range);
+      }
+    };
+  } // end namespace IO
 } // end namespace SBL
 
 # endif
