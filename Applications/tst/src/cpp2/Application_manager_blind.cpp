@@ -610,11 +610,11 @@ void Application_manager_blind::generate_output(boost::archive::xml_oarchive & x
 }
 
 
+#if 0
 
 #include <RInside.h>                    // for the embedded R via RInside
 
 
-#if 0
 void Application_manager_blind::leave_one_out_application(boost::archive::xml_oarchive & xml) {
   
       timerSWS.start();
