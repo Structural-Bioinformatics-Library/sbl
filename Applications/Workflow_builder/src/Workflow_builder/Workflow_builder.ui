@@ -13,8 +13,11 @@
   <property name="windowTitle">
    <string>Workflow Builder</string>
   </property>
-  <widget class="QWidget" name="centralwidget">
+  <widget class="Workflow_builder_manager" name="centralwidget">
    <layout class="QHBoxLayout" name="horizontalLayout_7">
+    <item>
+     <widget class="Graphics_workflow_view" name="graphicsView_Workflow"/>
+    </item>
     <item>
      <widget class="QFileDialog" name="fileDialog_Import_Module" native="true"/>
     </item>
@@ -69,9 +72,22 @@
     <addaction name="actionSave_Loader_as"/>
     <addaction name="action_Import_Loader_s"/>
    </widget>
+   <widget class="QMenu" name="menu_Workflow">
+    <property name="title">
+     <string>&amp;Workflow</string>
+    </property>
+    <widget class="QMenu" name="menu_Edges">
+     <property name="title">
+      <string>&amp;Edges</string>
+     </property>
+     <addaction name="action_Edge_add"/>
+    </widget>
+    <addaction name="menu_Edges"/>
+   </widget>
    <addaction name="menu_View"/>
    <addaction name="menu_Modules"/>
    <addaction name="menuLoaders"/>
+   <addaction name="menu_Workflow"/>
   </widget>
   <widget class="QStatusBar" name="statusbar"/>
   <widget class="Workflow_builder_modules_manager" name="dockWidget_Modules">
@@ -1023,6 +1039,14 @@
     <string>&amp;Loaders</string>
    </property>
   </action>
+  <action name="action_Edge_add">
+   <property name="checkable">
+    <bool>true</bool>
+   </property>
+   <property name="text">
+    <string>&amp;Add</string>
+   </property>
+  </action>
  </widget>
  <customwidgets>
   <customwidget>
@@ -1139,6 +1163,22 @@
     <slot>delete_loader_parameter()</slot>
     <slot>delete_loader_traits_type()</slot>
     <slot>add_loader_traits_type()</slot>
+   </slots>
+  </customwidget>
+  <customwidget>
+   <class>Workflow_builder_manager</class>
+   <extends>QWidget</extends>
+   <header>Workflow_builder_manager.hpp</header>
+   <container>1</container>
+  </customwidget>
+  <customwidget>
+   <class>Graphics_workflow_view</class>
+   <extends>QGraphicsView</extends>
+   <header>Graphics_workflow_view.hpp</header>
+   <slots>
+    <slot>add_edge_select_mode(bool)</slot>
+    <slot>add_module_item(QListWidgetItem*)</slot>
+    <slot>add_loader_item(QListWidgetItem*)</slot>
    </slots>
   </customwidget>
  </customwidgets>
@@ -2740,6 +2780,54 @@
     </hint>
     <hint type="destinationlabel">
      <x>825</x>
+     <y>527</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>listWidget_Modules_list</sender>
+   <signal>itemDoubleClicked(QListWidgetItem*)</signal>
+   <receiver>graphicsView_Workflow</receiver>
+   <slot>add_module_item(QListWidgetItem*)</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>80</x>
+     <y>367</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>720</x>
+     <y>527</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>listWidget_Loaders_list</sender>
+   <signal>itemDoubleClicked(QListWidgetItem*)</signal>
+   <receiver>graphicsView_Workflow</receiver>
+   <slot>add_loader_item(QListWidgetItem*)</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>80</x>
+     <y>871</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>720</x>
+     <y>527</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>action_Edge_add</sender>
+   <signal>toggled(bool)</signal>
+   <receiver>graphicsView_Workflow</receiver>
+   <slot>add_edge_select_mode(bool)</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>-1</x>
+     <y>-1</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>720</x>
      <y>527</y>
     </hint>
    </hints>
