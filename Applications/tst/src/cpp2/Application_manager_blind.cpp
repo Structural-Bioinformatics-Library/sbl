@@ -60,7 +60,7 @@ void Application_manager_blind::parse_command_line(int argc, char *argv[])
       ("max_z_samples", boost_po::value<Point_cloud::size_type>(), "Max number of unlabeled samples to be used. default is max")
 
       
-      ("randomize,Z","Use the random device. otherwise use ML for theta0")
+      ("dont_randomize","Dont use the random device. otherwise use ML for theta0")
       ("theta0,t", boost_po::value<double>(), "parameter for the random device sampling with distributiob Bernoulli(theta0), ignored if a mixed population file is provided or if not using the random device. ")
       ("maxnsamples,n", boost_po::value<Point_cloud::size_type>(), "Max number of samples to be used for all the point cloud. default is max")
 
@@ -226,10 +226,10 @@ void Application_manager_blind::parse_command_line(int argc, char *argv[])
     else 
       theta0 = -1.0;
 
-    if (vm.count("randomize"))  
-      randomize = true; 
+    if (vm.count("dont_randomize"))  
+      randomize = false; 
     else 
-      randomize = false;
+      randomize = true;
     
     
     
