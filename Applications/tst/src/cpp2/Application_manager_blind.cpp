@@ -1304,8 +1304,8 @@ void Application_manager_blind::run_application()
 
     std::string extension=".xml";
     stringstream ss2;//create a stringstream for the base name
-    //ss2<< fname0+"_"+fname1+ "_SEQ_SWITCH" ;
-    ss2<< fname0+"_"+fname1+ "_KNN" ;
+    ss2<< fname0+"_"+fname1+ "_SEQ_SWITCH" ;
+    //ss2<< fname0+"_"+fname1+ "_KNN" ;
     string fname_base = ss2.str();
     
     std::ofstream ofs2((boost::filesystem::path(xml_path) /  
