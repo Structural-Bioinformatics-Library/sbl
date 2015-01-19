@@ -61,11 +61,11 @@ namespace SBL
 
     /**
        \addPackageComponent{FileLoader, T_Conformations_file_loader,
-       Application allowing to load conformations from a list of PDB files using ESBTL, or from a plain txt file listing the conformations as Point_d.,
+       Application allowing to load conformations from a list of PDB files using ESBTL\, or from a plain txt file listing the conformations as Point_d.,
 
         It combines the options from the SBL::Models::T_PDB_file_loader and the SBL::Models::T_Points_d_file_loader
 
-       \tparam ConformationType Representation of a conformation as a point in dimension D, where D is three times the number of particles in the conformation.
+       \tparam ConformationType Representation of a conformation as a point in dimension D\, where D is three times the number of particles in the conformation.
 
        \tparam ESBTLMolecularSystem Representation of a molecular system in ESBTL (default is ESBTL::Default_system)
 

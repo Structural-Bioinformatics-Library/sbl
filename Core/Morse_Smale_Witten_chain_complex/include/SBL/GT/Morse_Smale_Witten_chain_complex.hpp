@@ -115,7 +115,7 @@ namespace SBL
 
        \tparam MorseFunction is a functor that return the height of a
        sample and the gradient of two samples. Note that it has to
-       define the number type FT it uses for returning a value, and the type Point it uses as input.
+       define the number type FT it uses for returning a value\, and the type Point it uses as input.
 
        \tparam StableManifoldTraits Traits class defining types and
        static methods on a stable manifold.
@@ -268,7 +268,11 @@ namespace SBL
 
     private:
 
-      friend boost::serialization::access;
+      //! \cond INTERNAL_PUBLIC_METHODS
+
+      friend class boost::serialization::access;
+
+      //! \endcond
 
       template <class Archive>
       inline void serialize(Archive& ar, unsigned BOOST_PFTO int version);
@@ -318,7 +322,11 @@ namespace SBL
       
       FT              upper_bound;
 
-      friend boost::serialization::access;
+      //! \cond INTERNAL_PUBLIC_METHODS
+
+      friend class boost::serialization::access;
+
+      //! \endcond
 
       template <class Archive>
       inline void serialize(Archive& ar, const unsigned BOOST_PFTO int version)
