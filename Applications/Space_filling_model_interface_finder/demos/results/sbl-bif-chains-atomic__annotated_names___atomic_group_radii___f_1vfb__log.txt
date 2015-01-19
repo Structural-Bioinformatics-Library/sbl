@@ -1,4 +1,4 @@
-Running:  ../src/Space_filling_model_interface_finder/build/sbl-bif-chains-atomic.exe -f data/1vfb.pdb -v -o -l -d results
+Running:  sbl-bif-chains-atomic.exe -f data/1vfb.pdb -v -o -l -d results
 
 Labels Loader
 Statistics:
@@ -32,8 +32,8 @@ End Run
 General Statistics:
 Times elapsed for computations (in seconds):
 -- Annotations Loader: 0
--- Molecule File Loader: 0.031
+-- Molecule File Loader: 0.028
 -- Labels Loader: 0
--- BIF: 0.222
-Total: 0.253
+-- BIF: 0.242
+Total: 0.27
 

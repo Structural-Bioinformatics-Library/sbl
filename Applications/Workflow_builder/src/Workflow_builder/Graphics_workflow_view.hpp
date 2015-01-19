@@ -60,6 +60,12 @@ public:
 	    if(item->type() == label.type())
 	      item = item->parentItem();
 	    this->m_selected_edge_source = item;
+	    Graphics_module_item module;
+	    if(this->m_selected_edge_source->type() == module.type())
+	      ((Graphics_module_item*)this->m_selected_edge_source)->set_selected(true);
+	    Graphics_loader_item loader;
+	    if(this->m_selected_edge_source->type() == loader.type())
+	      ((Graphics_loader_item*)this->m_selected_edge_source)->set_selected(true);
 	  }
 	return;
       }
@@ -111,6 +117,11 @@ public:
 	    
 	  }
 	
+
+	if(this->m_selected_edge_source->type() == module.type())
+	  ((Graphics_loader_item*)this->m_selected_edge_source)->set_selected(false);
+	if(this->m_selected_edge_source->type() == loader.type())
+	  ((Graphics_loader_item*)this->m_selected_edge_source)->set_selected(false);
 
 	this->m_selected_edge_source = NULL;
 	this->m_selected_edge_target = NULL;

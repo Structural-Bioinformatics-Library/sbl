@@ -43,6 +43,14 @@ public:
 
 public:
 
+  void set_selected(bool b)
+  {
+    QPen pen;
+    if(b)
+      pen.setWidth(10);
+    Base::setPen(pen);
+  }
+
   void add_in_edge(QGraphicsLineItem* line)
   {
     this->m_in_edges.push_back(line);
