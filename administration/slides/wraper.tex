@@ -1,0 +1,152 @@
+\documentclass{beamer}
+%% packages
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\usepackage{amssymb}
+\usepackage{amsmath}
+%%\usepackage{amsthm}
+\usepackage{algorithm}
+\usepackage[noend]{algorithmic}
+
+\usepackage{hyperref} %% inclusion after algorithm: mandatory
+\usepackage{url}
+
+\usepackage{boxedminipage}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{rotating}
+
+\usepackage{xspace}
+\usepackage{nicefrac}
+%\usepackage{underscore}
+
+\usepackage{comment}
+\usepackage{soul}
+\usepackage{verbatim}%%block comment
+
+%% writing in French!
+\usepackage[utf8]{inputenc}
+\usepackage{csquotes} % \textquote{}
+
+%% Misc 
+\usepackage{xparse}   % \NewDocumentCommand
+%\usepackage{fp}       % floating point calculations: cf macro GanttLine
+%\usepackage{eurosym}  % \euro symbol
+%\usepackage{bibtopic}
+% beamer
+\usepackage{multimedia} % beamer: yes
+
+%% If for macros
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%% if  and control structures for talk-include
+\newif\ifSLIDES
+\SLIDEStrue
+
+\newif\iflongTalk
+\longTalkfalse
+%\longTalktrue
+
+\newif\ifshortTalk
+\shortTalkfalse
+%\shortTalktrue
+
+\newif\ifevalTalk
+\evalTalkfalse
+%\evalTalktrue
+
+\newcommand{\talkTitle}{Test}
+\input{sty-abs/macros-beamer.sty}
+
+%% macros
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\input{.latex_location_macros.sty}
+
+%\input{sty-abs/macros-envs.sty}
+\input{sty-abs/macros-comments.sty}
+\input{sty-abs/macros-code.sty}
+\input{sty-abs/macros-symbols.sty}
+
+%%\input{macros-local.sty}
+%\renewcommand{	ored}{\color{black}}
+%\renewcommand{	oblue}{\color{black}}
+
+
+
+%\setbeamertemplate{navigation symbols}{}
+%% Main
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\begin{document}
+
+\input{dico-include}
+
+%\input{talk-include}
+
+\section{Overview}
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+
+5 slides
+
+\section{The SBL for End-users}
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+%%startslide 
+\begin{frame}
+\frametitle{}
+%\small
+\footnotesize
+%\scriptsize
+%\tiny
+
+End-user: ~3 slides + 1 video for each application (7 applications in Space Filling Model)
+\end{frame}
+%%endslide
+
+
+
+
+
+\section{The SBL for Developpers}
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+%%startslide 
+\begin{frame}
+\frametitle{}
+%\small
+\footnotesize
+%\scriptsize
+%\tiny
+
+Developper: ~ 10 slides
+\end{frame}
+%%endslide
+
+
+
+
+
+
+\section{The SBL for Contributors}
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+
+%%startslide 
+\begin{frame}
+\frametitle{}
+%\small
+\footnotesize
+%\scriptsize
+%\tiny
+
+Contributor: ~ 10 slides
+\end{frame}
+%%endslide
+
+
+\section{Misc: a handful of slides to be squeezed in Talks on
+  different topics}
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\input{dico-include.tex}
+
+\end{document}
+
