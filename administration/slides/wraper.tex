@@ -1,0 +1,342 @@
+\documentclass{beamer}
+%% packages
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\usepackage{amssymb}
+\usepackage{amsmath}
+%%\usepackage{amsthm}
+\usepackage{algorithm}
+\usepackage[noend]{algorithmic}
+
+\usepackage{hyperref} %% inclusion after algorithm: mandatory
+\usepackage{url}
+
+\usepackage{boxedminipage}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{rotating}
+
+\usepackage{xspace}
+\usepackage{nicefrac}
+%\usepackage{underscore}
+
+\usepackage{comment}
+\usepackage{soul}
+\usepackage{verbatim}%%block comment
+
+%% writing in French!
+\usepackage[utf8]{inputenc}
+\usepackage{csquotes} % \textquote{}
+
+%% Misc 
+\usepackage{xparse}   % \NewDocumentCommand
+%\usepackage{fp}       % floating point calculations: cf macro GanttLine
+%\usepackage{eurosym}  % \euro symbol
+%\usepackage{bibtopic}
+% beamer
+\usepackage{multimedia} % beamer: yes
+
+%% If for macros
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%% if  and control structures for talk-include
+\newif\ifSLIDES
+\SLIDEStrue
+
+\newif\iflongTalk
+\longTalkfalse
+%\longTalktrue
+
+\newif\ifshortTalk
+\shortTalkfalse
+%\shortTalktrue
+
+\newif\ifevalTalk
+\evalTalkfalse
+%\evalTalktrue
+
+\newcommand{\talkTitle}{Test}
+\input{sty-abs/macros-beamer.sty}
+
+%% macros
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\input{.latex_location_macros.sty}
+
+%\input{sty-abs/macros-envs.sty}
+\input{sty-abs/macros-comments.sty}
+\input{sty-abs/macros-code.sty}
+\input{sty-abs/macros-symbols.sty}
+
+%%\input{macros-local.sty}
+%\renewcommand{	ored}{\color{black}}
+%\renewcommand{	oblue}{\color{black}}
+
+
+
+%\setbeamertemplate{navigation symbols}{}
+%% Main
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\begin{document}
+
+%%startslide 
+\begin{frame}
+\frametitle{The Structural Bioinformatics Library: the SBL}
+%\small
+\footnotesize
+%\scriptsize
+%\tiny
+
+\tableofcontents
+
+\end{frame}
+%%endslide
+
+
+
+\section{Overview}
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+
+%%startslide 
+\begin{frame}
+\frametitle{The Structural Bioinformatics Library: the SBL}
+
+%\small
+\footnotesize
+%\scriptsize
+%\tiny
+
+Front page: NICE PICT + OUR LOGO 
+
+\end{frame}
+%%endslide
+
+
+%%startslide 
+\begin{frame}
+\frametitle{The Structural Bioinformatics Library (SBL): 101}
+%\small
+\footnotesize
+%\scriptsize
+%\tiny
+
+ONE SLIDE WITH THE MAIN PIECES OF INFORMATION
+
+\sred{What:}
+
+\sred{Who for:}
+\begin{tabbing}
+\hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \kill
+-- The SBL for For End-Users\\
+
+-- The SBL for For Developpers\\
+
+-- The SBL for Contributors\\
+\end{tabbing} 
+
+\sred{Platforms:}
+
+\sred{License:} list key features
+
+\sred{Getting it:}
+\end{frame}
+%%endslide
+
+
+%%startslide 
+\begin{frame}
+\frametitle{The SBL: Dissemination and Infrastructure}
+%\small
+\footnotesize
+%\scriptsize
+%\tiny
+
+comment on:
+\begin{itemize}
+\item git  / web site / bug tracker
+
+\item tutorials etc
+\end{itemize}
+
+
+\end{frame}
+%%endslide
+
+
+
+%%startslide 
+\begin{frame}
+\frametitle{The SBL for For End-Users}
+%\small
+\footnotesize
+%\scriptsize
+%\tiny
+
+1 slide on applications: key features
+
+\end{frame}
+%%endslide
+
+
+%%startslide 
+\begin{frame}
+\frametitle{The SBL for For Developpers}
+%\small
+\footnotesize
+%\scriptsize
+%\tiny
+
+1 slide on applications: key features : instantiating classes and connecting modules?
+
+\end{frame}
+%%endslide
+
+
+
+%%startslide 
+\begin{frame}
+\frametitle{The SBL for Contributors}
+%\small
+\footnotesize
+%\scriptsize
+%\tiny
+
+define a package + mention CGAL: the dvpt spirit
+
+
+\end{frame}
+%%endslide
+
+
+
+
+
+
+
+
+\section{The SBL for End-users}
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+%%startslide 
+\begin{frame}
+\frametitle{}
+%\small
+\footnotesize
+%\scriptsize
+%\tiny
+
+End-user: ~3 slides + 1 video for each application (7 applications in Space Filling Model)
+
+
+\end{frame}
+%%endslide
+
+
+\subsection{Space Filling Models}
+%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
+
+%%startslide 
+\begin{frame}
+\frametitle{\codec{Space Filling Model} dependencies}
+%\small
+\footnotesize
+%\scriptsize
+%\tiny
+
+\centerline{\includegraphics[height=6cm]{\wsbladmintex/FIG/dependencies-space-filling-model}}
+\end{frame}
+%%endslide
+
+
+\subsection{Conformational Analysis}
+%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
+
+%%startslide 
+\begin{frame}
+\frametitle{\codec{Conformational Analysis} dependencies}
+%\small
+\footnotesize
+%\scriptsize
+%\tiny
+
+\centerline{\includegraphics[height=6cm]{\wsbladmintex/FIG/dependencies-conformational-analysis}}
+\end{frame}
+%%endslide
+
+
+
+\subsection{Large Assemblies}
+%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
+
+
+\section{The SBL for Developers}
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+%%startslide 
+\begin{frame}
+\frametitle{}
+%\small
+\footnotesize
+%\scriptsize
+%\tiny
+
+Developper: ~ 10 slides
+
+slide 1: design difficulties: slides 4 from slides-adt-reporting-2014.pdf
+slide 2: slides 5 from adt
+
+modules and workflows: slides 9 from adt-reporting
+
+\end{frame}
+%%endslide
+
+
+
+
+
+
+\section{The SBL for Contributors}
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+
+%%startslide 
+\begin{frame}
+\frametitle{}
+%\small
+\footnotesize
+%\scriptsize
+%\tiny
+
+Contributor: ~ 10 slides
+\end{frame}
+%%endslide
+
+
+\section{Applications: SBL / Space Filling Models}
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\subsection{Appli 1}
+%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
+
+\subsection{Appli 2}
+%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
+
+
+\subsection{Appli 3}
+%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
+
+\section{Applications: SBL / Conformational Analysis}
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\section{Applications: SBL / Large Assemblies}
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+
+
+
+\section{Misc: a handful of slides to be squeezed in Talks on
+  different topics}
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\input{dico-include.tex}
+
+\end{document}
+
