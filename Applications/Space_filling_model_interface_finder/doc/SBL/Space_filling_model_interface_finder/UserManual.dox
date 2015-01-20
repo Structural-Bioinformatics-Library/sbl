@@ -140,6 +140,18 @@ site</a>), and using the circo software for drawing the graph from a
 library for drawing the graphs with different embedding.
 
 
+\anchor fig-bif-example
+<center>
+<table  border="1" class="image">
+<tr><td>
+<IMG align="MIDDLE" src="../fig/4D10-COP9signalosome-bif-montage.jpg" height="500"/>
+</td></tr>
+<tr><td class="caption"> 
+<b>Binary Interfaces Graph of the signalosome (4D10-COP9)</b> (left) The complex contains ?? chains (right) the binary interfaces graph where interfaces with less than 15 atoms were removed.
+</td></tr>
+</table>
+</center>
+
 \section sec-bif-using-domains Using \bifED
 \comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 

@@ -244,23 +244,23 @@ define a package + mention CGAL: the dvpt spirit
 
 %%startslide 
 \begin{frame}
-\frametitle{\codec{sbl-bif}: Goals}
+\frametitle{\codec{sbl-bif-*}: Goals}
 %\small
 \footnotesize
 %\scriptsize
 %\tiny
 
-\sred{Terminology:} 
 \begin{tabbing}
 \hspace{0.03\linewidth} \= \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
+\sred{Terminology:} \\
 -- {\bf Partner}: a family of atoms (e.g, a chain in a molecular structure)\\
--- {\bf Contact}: two particles (atom or pseudo-atoms) of $\neq$ partners that intersect\\
+-- {\bf Contact}: two atoms of $\neq$ partners making a contact\\
 -- {\bf Interface}: set of contacts between two $\neq$ partners
 \end{tabbing} 
 
-\sred{Problem:} 
 \begin{tabbing}
 \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \kill
+\sred{Problem:} \\
 -- Given a molecular structure with its partners:\\
 \>  What are {\bf all the interfaces} ?\\
 \>  What is their geometry / topology ? (e.g, {\bf \# particles}, {\bf \# c.c.s}, {\bf BSA})
@@ -273,7 +273,7 @@ define a package + mention CGAL: the dvpt spirit
 
 %%startslide 
 \begin{frame}
-\frametitle{\codec{sbl-bif}: I / O}
+\frametitle{\codec{sbl-bif-*}: I / O}
 %\small
 \footnotesize
 %\scriptsize
@@ -281,33 +281,35 @@ define a package + mention CGAL: the dvpt spirit
 
 {\underline {\bf Input:} }
 
-\sred{Molecule:} 
 \begin{tabbing}
 \hspace{0.03\linewidth} \= \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
--- {\bf PDB entry}: molecule loaded using {\bf ESBTL}\\
+\sred{Molecule:} \\
+-- {\bf PDB}: file with options (load water, hetero-atoms, etc...)\\
 -- {\bf Atomic group radii}: model for the radii of atoms (e.g, default is vdW model)
 \end{tabbing} 
 
-\sred{Partners:} 
 \begin{tabbing}
 \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \kill
--- Two possibilities:\\
-\> {\bf chain decomposition:} one partner per chain\\
-\> {\bf domain decomposition:} input file describing the decomposition of the chains
+\sred{Partners:}\\
+-- {\bf chain decomposition:} one partner per chain\\
+\> $\rightarrow$ sbl-bif-chains-atomic.exe\\
+-- {\bf domain decomposition:} chains are decomposed onto domains\\
+\> $\rightarrow$ sbl-bif-domains-atomic.exe\\
+\> \> requires an input file describing the decomposition
 \end{tabbing} 
 
 \vspace{-0.5cm}
 \hrulefill
 
-{\underline {\bf Output:} }
 
 \begin{columns}
 \column{.45\textwidth}
 
-\sred{Binary Interfaces Graph:} 
+{\underline {\bf Output:} }
 \begin{tabbing}
 \hspace{0.03\linewidth}
 \= \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
+\sred{Binary Interfaces Graph:} \\
 -- {\bf vertex}: chain or domain\\
 -- {\bf edge}  : interface between two partners\\
 \> with number of atoms\\
@@ -315,8 +317,8 @@ define a package + mention CGAL: the dvpt spirit
 \end{tabbing} 
 
 \column{.45\textwidth}
-\vspace{-0.5cm}
-\centerline{\includegraphics[width=4cm]{FIG/4D10-COP9signalosome-bif}}
+%\vspace{-0.5cm}
+\centerline{\includegraphics[width=3.5cm]{FIG/4D10-COP9signalosome-bif}}
 \end{columns}
 
 \end{frame}
@@ -325,7 +327,7 @@ define a package + mention CGAL: the dvpt spirit
 
 %%startslide 
 \begin{frame}
-\frametitle{\codec{sbl-bif}: Methods}
+\frametitle{\codec{sbl-bif-*}: Methods}
 %\small
 \footnotesize
 %\scriptsize
