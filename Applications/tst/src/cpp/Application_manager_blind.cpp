@@ -468,9 +468,9 @@ void Application_manager_blind::parse_command_line(int argc, char *argv[])
     cout<<"Coordinate filter, to "<<coord_to<<endl;
   }
   
-  if(do_switch && !shuffle){
+  if(do_switch && !shuffle && !randomize){
     cout<<"###############################################################################"<<endl;
-    cout<<"############### WARNING : SWITCHING WITHOUT SHUFFLING  ########################"<<endl;
+    cout<<"############### WARNING : SWITCHING WITHOUT SHUFFLING OR RANDOMIZING ##########"<<endl;
     cout<<"###############################################################################"<<endl;
   }
   
