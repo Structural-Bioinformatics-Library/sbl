@@ -249,20 +249,17 @@ define a package + mention CGAL: the dvpt spirit
 
 %%startslide 
 \begin{frame}
-\frametitle{\codec{sbl-bif}: Space\_filling\_model\_interface\_finder}
+\frametitle{\codec{sbl-bif}: Goals}
 %\small
 \footnotesize
 %\scriptsize
 %\tiny
 
-{\underline {\bf Goals:} }
-
 \sred{Terminology:} 
 \begin{tabbing}
 \hspace{0.03\linewidth} \= \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
 -- {\bf Partner}: a family of atoms (e.g, a chain in a molecular structure)\\
--- {\bf Particle}: representation of an atom or a pseudo-atom\\
--- {\bf Contact}: two particles of $\neq$ partners that intersect\\
+-- {\bf Contact}: two particles (atom or pseudo-atoms) of $\neq$ partners that intersect\\
 -- {\bf Interface}: set of contacts between two $\neq$ partners
 \end{tabbing} 
 
@@ -274,28 +271,14 @@ define a package + mention CGAL: the dvpt spirit
 \>  What is their geometry / topology ? (e.g, {\bf \# particles}, {\bf \# c.c.s}, {\bf BSA})
 \end{tabbing} 
 
-\hrulefill
-
-{\underline {\bf Methods:} }
-
-\sred{Computing Interfaces:} 
-\begin{tabbing}
-\hspace{0.03\linewidth}
-\= \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
--- {\bf Decomposition} of partners\\
-\> e.g, antibody / antigen\\
-\> e.g, (heavy, light chains) / antigen\\
--- Particles represented with {\bf 3D spheres} (e.g, radius set from vdW model)\\
--- Contacts classified from the {\bf $\alpha$-complex}\\
--- {\bf Connected components} of interfaces computed using Union-Find
-\end{tabbing} 
+\centerline{\includegraphics[width=4cm]{FIG/4D10-COP9signalosome}\hfill\includegraphics[width=4cm]{FIG/4D10-COP9signalosome-bif}}
 
 \end{frame}
 %%endslide
 
 %%startslide 
 \begin{frame}
-\frametitle{\codec{sbl-bif}: Space\_filling\_model\_interface\_finder}
+\frametitle{\codec{sbl-bif}: I / O}
 %\small
 \footnotesize
 %\scriptsize
@@ -318,13 +301,13 @@ define a package + mention CGAL: the dvpt spirit
 \> {\bf domain decomposition:} input file describing the decomposition of the chains
 \end{tabbing} 
 
+\vspace{-0.5cm}
 \hrulefill
 
-\begin{columns}[t]
-
-\column{.45\textwidth}
-
 {\underline {\bf Output:} }
+
+\begin{columns}
+\column{.45\textwidth}
 
 \sred{Binary Interfaces Graph:} 
 \begin{tabbing}
@@ -338,8 +321,32 @@ define a package + mention CGAL: the dvpt spirit
 
 \column{.45\textwidth}
 \vspace{-0.5cm}
-\center{\includegraphics[width=3.1cm]{FIG/Space_filling_model_interface_finder_logo}}
+\centerline{\includegraphics[width=4cm]{FIG/4D10-COP9signalosome-bif}}
 \end{columns}
+
+\end{frame}
+%%endslide
+
+
+%%startslide 
+\begin{frame}
+\frametitle{\codec{sbl-bif}: Methods}
+%\small
+\footnotesize
+%\scriptsize
+%\tiny
+
+\sred{Computing Interfaces:} 
+\begin{tabbing}
+\hspace{0.03\linewidth}
+\= \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
+-- {\bf Decomposition} of partners\\
+\> e.g, antibody / antigen\\
+\> e.g, (heavy, light chains) / antigen\\
+-- Particles represented with {\bf 3D spheres} (e.g, radius set from vdW model)\\
+-- Contacts classified from the {\bf $\alpha$-complex}\\
+-- {\bf Connected components} of interfaces computed using Union-Find
+\end{tabbing} 
 
 \end{frame}
 %%endslide
