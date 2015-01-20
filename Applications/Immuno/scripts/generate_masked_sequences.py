@@ -51,31 +51,31 @@ description_list.append("Proportion and probabilities must be in [0,1] except sh
 description_str = "".join(description_list)
 
 parser = argparse.ArgumentParser(description=description_str)
-parser.add_argument("-m", "--masks", help="List of masks, separated by commas, e.g. 10110,10010", default="101010")
-parser.add_argument("-p", "--props", help="List of masks proportions, separated by commas, e.g. 0.1,0.9", default="1")
+parser.add_argument("-m", "--masks", help="List of masks, separated by underscores, e.g. 10110_10010", default="101010")
+parser.add_argument("-p", "--props", help="List of masks proportions, separated by semicolons, e.g. 0.1_0.9", default="1")
 parser.add_argument("-b", "--nb-base-seq", help="Number of base sequences", default=1)
 parser.add_argument("-e", "--nb-each-seq", help="Number of sequences to be generated through mutation from one base sequence", default=100)
 parser.add_argument("-u", "--mutation-proba", help="Probability to mutate any position independently of the masks (noise)", default=0.1)
 parser.add_argument("-a", "--apply-mask-proba", help="Probability to apply a mask to a given sequence", default=0.8)
-parser.add_argument("-s", "--shift-proba", help="Probability to add random postition at the beginning or the end of a sequence", default=0.05)
+parser.add_argument("-s", "--shift-proba", help="Probability to add random postition at the beginning or the end of a sequence", default=0.1)
 args = parser.parse_args()
 
-# retrieve masks. Convert from "010001,010100" to [(0,1,0,0,0,1),(0,1,0,1,0,0)]
-masks_str = args.masks.split(",")
+# retrieve masks. Convert from "010001_010100" to [(0,1,0,0,0,1),(0,1,0,1,0,0)]
+masks_str = args.masks.split("_")
 masks_char = map(tuple, masks_str)
 masks = []
 last_mask_len = -1
 for m in masks_char:
-    cur_mask = []
-    for e in m:
-        cur_mask.append(int(e))
-    masks.append(tuple(cur_mask))
-    if (len(cur_mask) != last_mask_len) and last_mask_len != -1:
-        sys.exit("Error: all masks must have the same length")
-    last_mask_len = len(cur_mask)
+   cur_mask = []
+   for e in m:
+      cur_mask.append(int(e))
+   masks.append(tuple(cur_mask))
+   if (len(cur_mask) != last_mask_len) and last_mask_len != -1:
+      sys.exit("Error: all masks must have the same length")
+   last_mask_len = len(cur_mask)
 
 # retrieve proportions
-masks_proportions = map(float, args.props.split(","))
+masks_proportions = map(float, args.props.split("_"))
 if not sum(masks_proportions) == 1:
     sys.exit("Error: masks_proportions must sum to 1")
 

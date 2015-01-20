@@ -20,11 +20,11 @@ parse_command_line(int argc, char *argv[])
       // ("output-file,o", boost_po::value<std::string>()->default_value("out.txt"), "Name of the output file")
       ("file-alphabet,a", boost_po::value<std::string>()->default_value("amino_acid_alphabet_symbols.xml"), 
                                                                         "Name of the file containing the alphabet used to read the sequences.")
-      ("analysis-alphabet,b", boost_po::value<std::string>(), 
+      ("analysis-alphabet,b", boost_po::value<std::string>()->default_value("None"), 
                                                          "Name of the file containing the alphabet used for analysis.")
-      ("alphabet-conversion-map,m", boost_po::value<std::string>(), 
+      ("alphabet-conversion-map,m", boost_po::value<std::string>()->default_value("None"), 
                                                          "Name of the file containing the map from file-alphabet to analysis-alphabet.")
-      ("positional-info,p", "Uses a special symbol when the context is out of the sequence")
+      ("positional-info,p", boost_po::value<bool>()->default_value(false)->implicit_value(true), "Uses a special symbol when the context is out of the sequence")
       ("verbose,v", boost_po::value<unsigned int>()->default_value(0), "Verbosity level in {0,1,2}")
       ;
       
@@ -79,19 +79,17 @@ run_application(void)
   // parameters
   std::string fn(                               this->vm["input-file"].as<std::string>() );
   std::string file_alphabet_fname(              this->vm["file-alphabet"].as<std::string>() );
-  std::string analysis_alphabet_fname(          "None");
-  std::string alphabet_map_fname(                "None");
+  std::string analysis_alphabet_fname(          this->vm["analysis-alphabet"].as<std::string>() );
+  std::string alphabet_map_fname(               this->vm["alphabet-conversion-map"].as<std::string>() );
   unsigned int max_context_len =                this->vm["context-length"].as<unsigned int>();
-  bool special_out_of_sequence_symbol =  (bool) this->vm.count("positional-info");
+  bool special_out_of_sequence_symbol =         this->vm["positional-info"].as<bool>();
   unsigned int verbosity =                      this->vm["verbose"].as<unsigned int>();
   bool convert_alphabet = false;
   
   // take the alphabet_map and analysis_alphabet file names only if
   // there is an alternative alphabet for the analysis
-  if(this->vm.count("analysis-alphabet")){
-    assert(this->vm.count("alphabet-conversion-map"));
-    analysis_alphabet_fname = this->vm["analysis-alphabet"].as<std::string>();	
-    alphabet_map_fname = this->vm["alphabet-conversion-map"].as<std::string>();
+  if(analysis_alphabet_fname != "None"){
+    assert(alphabet_map_fname != "None");
     convert_alphabet = true;
   }
   
