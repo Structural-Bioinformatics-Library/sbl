@@ -3,22 +3,24 @@
 import random
 import sys
 import os
+import argparse
 
 """ 
-File names nomenclature:
-mpr: masks proportions, i.e. proba that a mask is going to be used for a sequence
-nbs: number of base sequences, i.e. sequences to be mutated
-nes: number of mutated variants to be generated from one base sequence
-mup: mutation probability i.e. probability to mutate one position independently of the mask (noise)
-map: probability that a sequence is muatated using a mask
-shp: probability to add one random position at the beginning or at the end of the sequence
+Output file name nomenclature:
+  mpr: masks proportions, i.e. proba that a mask is going to be used for a sequence
+  nbs: number of base sequences, i.e. sequences to be mutated
+  nes: number of mutated variants to be generated from one base sequence
+  mup: mutation probability i.e. probability to mutate one position independently of the mask (noise)
+  map: probability that a sequence is muatated using a mask
+  shp: probability to add one random position at the beginning or at the end of the sequence
+Values are separated by dashes, section by underscores
 """
 
 ## functions
 #i################################################################################
 
 # From a weight vector {w_0, w_1, ..., w_{n-1}} whose sum is 1,
-# returns i \in {0, .., n-1} with probability wi.  
+# returns i \in {0, .., n-1} with probability w_i.  
 # Usefull to get the index of an item in a set of items with
 # associated proportions
 def weighted_choice(weights):
@@ -40,18 +42,26 @@ alphabet = ('A','C','D','E','F','G','H','I','K','L','M','N','P','Q','R','S','T',
 # Command line stuff
 #ii#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#
 
-if len(sys.argv) != 8:
-    print("Usage: %s mask1,maks2,...,maskn prop1,prop2,...,propn \\" % os.path.basename(sys.argv[0]))
-    print("                                nb_base_seq nb_each_seq mut_proba masked_proba shift_proba")
-    print("   - All masks must have the same length")
-    print("   - Masks proportions must sum to one")
-    print("   - There must be as many proportions as masks")
-    print("   - Proportion and probabilities must be in [0,1] except shift proba which must be < 1")
-    print(" - Example: %s 001,010,011 0.2,0.3,0.5 50 100 0.2 0.8 0.2" % os.path.basename(sys.argv[0]))
-    sys.exit()
+description_list = ["Generate sequences with commons positional amino-acid patterns given by masks. "]
+description_list.append("Conditions: ")
+description_list.append("All masks must have the same length; ")
+description_list.append("Masks proportions must sum to one; ")
+description_list.append("There must be as many proportions as there are masks; ")
+description_list.append("Proportion and probabilities must be in [0,1] except shift-proba which must be < 1")
+description_str = "".join(description_list)
+
+parser = argparse.ArgumentParser(description=description_str)
+parser.add_argument("-m", "--masks", help="List of masks, separated by commas, e.g. 10110,10010", default="101010")
+parser.add_argument("-p", "--props", help="List of masks proportions, separated by commas, e.g. 0.1,0.9", default="1")
+parser.add_argument("-b", "--nb-base-seq", help="Number of base sequences", default=1)
+parser.add_argument("-e", "--nb-each-seq", help="Number of sequences to be generated through mutation from one base sequence", default=100)
+parser.add_argument("-u", "--mutation-proba", help="Probability to mutate any position independently of the masks (noise)", default=0.1)
+parser.add_argument("-a", "--apply-mask-proba", help="Probability to apply a mask to a given sequence", default=0.8)
+parser.add_argument("-s", "--shift-proba", help="Probability to add random postition at the beginning or the end of a sequence", default=0.05)
+args = parser.parse_args()
 
 # retrieve masks. Convert from "010001,010100" to [(0,1,0,0,0,1),(0,1,0,1,0,0)]
-masks_str = sys.argv[1].split(",")
+masks_str = args.masks.split(",")
 masks_char = map(tuple, masks_str)
 masks = []
 last_mask_len = -1
@@ -65,21 +75,30 @@ for m in masks_char:
     last_mask_len = len(cur_mask)
 
 # retrieve proportions
-masks_proportions = map(float, sys.argv[2].split(","))
+masks_proportions = map(float, args.props.split(","))
 if not sum(masks_proportions) == 1:
     sys.exit("Error: masks_proportions must sum to 1")
 
 if len(masks) != len(masks_proportions):
     sys.exit("Error: number of masks and number of proportions do not match")
 
-nb_base_seq = int(sys.argv[3])
-nb_each_seq = int(sys.argv[4])
-mut_proba = float(sys.argv[5])
-masked_proba = float(sys.argv[6])
-shift_proba =  float(sys.argv[7])
+# other parameters
+nb_base_seq = int(args.nb_base_seq)
+nb_each_seq = int(args.nb_each_seq)
+mut_proba = float(args.mutation_proba)
+masked_proba = float(args.apply_mask_proba)
+shift_proba =  float(args.shift_proba)
 
-if (shift_proba >= 1):
-    sys.exit("error: shift_proba must be strictly smaller than one (< 1)")
+if (mut_proba > 1 or mut_proba < 0 or 
+    masked_proba > 1 or masked_proba < 0):
+    sys.exit("Error: mutaiton_proba and apply_mask_proba must be in [0,1]")
+
+if (shift_proba >= 1 or shift_proba < 0):
+    sys.exit("Error: shift_proba must be in [0,1)")
+
+
+
+#ii#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#
 
 nb_masks = len(masks)
 base_seq_len = len(masks[0])
@@ -96,7 +115,6 @@ params.append("shp-%s" % shift_proba)
 filename = "sequences_" + "_".join(params) + ".seq"
 outfile = open(filename, "w")
 
-#ii#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#
 
 # prepare base sequence
 base_seqs = []
