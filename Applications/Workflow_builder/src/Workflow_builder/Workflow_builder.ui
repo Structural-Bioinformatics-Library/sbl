@@ -19,6 +19,9 @@
      <widget class="Graphics_workflow_view" name="graphicsView_Workflow"/>
     </item>
     <item>
+     <widget class="QFileDialog" name="fileDialog_Workflow_Save_as" native="true"/>
+    </item>
+    <item>
      <widget class="QFileDialog" name="fileDialog_Import_Module" native="true"/>
     </item>
     <item>
@@ -81,8 +84,10 @@
       <string>&amp;Edges</string>
      </property>
      <addaction name="action_Edge_add"/>
+     <addaction name="action_Edge_Remove"/>
     </widget>
     <addaction name="menu_Edges"/>
+    <addaction name="action_Workflow_Save_as"/>
    </widget>
    <addaction name="menu_View"/>
    <addaction name="menu_Modules"/>
@@ -124,7 +129,7 @@
             <rect>
              <x>0</x>
              <y>0</y>
-             <width>391</width>
+             <width>507</width>
              <height>1710</height>
             </rect>
            </property>
@@ -628,7 +633,7 @@
             <rect>
              <x>0</x>
              <y>0</y>
-             <width>391</width>
+             <width>507</width>
              <height>1131</height>
             </rect>
            </property>
@@ -1047,6 +1052,19 @@
     <string>&amp;Add</string>
    </property>
   </action>
+  <action name="action_Workflow_Save_as">
+   <property name="text">
+    <string>&amp;Save as</string>
+   </property>
+  </action>
+  <action name="action_Edge_Remove">
+   <property name="checkable">
+    <bool>true</bool>
+   </property>
+   <property name="text">
+    <string>&amp;Remove</string>
+   </property>
+  </action>
  </widget>
  <customwidgets>
   <customwidget>
@@ -1170,6 +1188,9 @@
    <extends>QWidget</extends>
    <header>Workflow_builder_manager.hpp</header>
    <container>1</container>
+   <slots>
+    <slot>save_as(QString)</slot>
+   </slots>
   </customwidget>
   <customwidget>
    <class>Graphics_workflow_view</class>
@@ -1179,6 +1200,7 @@
     <slot>add_edge_select_mode(bool)</slot>
     <slot>add_module_item(QListWidgetItem*)</slot>
     <slot>add_loader_item(QListWidgetItem*)</slot>
+    <slot>remove_edge_select_mode(bool)</slot>
    </slots>
   </customwidget>
  </customwidgets>
@@ -2828,6 +2850,86 @@
     </hint>
     <hint type="destinationlabel">
      <x>720</x>
+     <y>527</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>action_Workflow_Save_as</sender>
+   <signal>activated()</signal>
+   <receiver>fileDialog_Workflow_Save_as</receiver>
+   <slot>show()</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>-1</x>
+     <y>-1</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>950</x>
+     <y>527</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>fileDialog_Workflow_Save_as</sender>
+   <signal>fileSelected(QString)</signal>
+   <receiver>centralwidget</receiver>
+   <slot>save_as(QString)</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>950</x>
+     <y>527</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>958</x>
+     <y>527</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>action_Edge_add</sender>
+   <signal>toggled(bool)</signal>
+   <receiver>action_Edge_Remove</receiver>
+   <slot>setDisabled(bool)</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>-1</x>
+     <y>-1</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>-1</x>
+     <y>-1</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>action_Edge_Remove</sender>
+   <signal>toggled(bool)</signal>
+   <receiver>action_Edge_add</receiver>
+   <slot>setDisabled(bool)</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>-1</x>
+     <y>-1</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>-1</x>
+     <y>-1</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>action_Edge_Remove</sender>
+   <signal>toggled(bool)</signal>
+   <receiver>graphicsView_Workflow</receiver>
+   <slot>remove_edge_select_mode(bool)</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>-1</x>
+     <y>-1</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>902</x>
      <y>527</y>
     </hint>
    </hints>

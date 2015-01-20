@@ -150,7 +150,7 @@ namespace SBL
 
       typedef typename Morse_theory_based_analyzer::Stable_manifold_partition                   Stable_manifold_partition;
 
-      typedef typename Morse_theory_based_analyzer::Sublevelsets_assignment                     Sublevelsets_assignment;
+      typedef typename Morse_theory_based_analyzer::Sublevelsets_connected_components                     Sublevelsets_connected_components;
 
       typedef SBL::IO::T_Disconnectivity_forest_embedder<Disconnectivity_forest, 
 							 Morse_Smale_Witten_chain_complex>      Embedder;
@@ -173,7 +173,7 @@ namespace SBL
       Morse_theory_based_analyzer*                    m_analyzer;
 
       //! Output sublevelsets
-      Sublevelsets_assignment                         m_sublevelsets_assignment;
+      Sublevelsets_connected_components                         m_sublevelsets_connected_components;
 
       //! Output partition
       Stable_manifold_partition                       m_stable_manifold_partition;
@@ -667,7 +667,7 @@ namespace SBL
 	this->m_analyzer->simplify(this->m_persistence_threshold);
 
       if(this->m_sublevelset_threshold != 0)
-	this->m_analyzer->get_sublevelsets_assignment(this->m_sublevelset_threshold, std::back_inserter(this->m_sublevelsets_assignment));
+	this->m_analyzer->get_sublevelsets_connected_components(this->m_sublevelset_threshold, std::back_inserter(this->m_sublevelsets_connected_components));
 
       if(this->m_show_trees > 0)
        	this->cut_disconnectivity_forest(*this->m_MSW);
@@ -702,10 +702,10 @@ namespace SBL
       out << "Number of critical vertices of index 1: " << this->m_MSW->get_number_of_critical_vertices(1) << std::endl;
       if(this->m_sublevelset_threshold != 0)
 	{
-	  out << "Number of clusters for sublevelsets assignment: " << this->m_sublevelsets_assignment.size() << std::endl;
-	  out << "Size of clusters for sublevelsets assignment:";
-	  for(typename Sublevelsets_assignment::const_iterator
-		it = this->m_sublevelsets_assignment.begin(); it != this->m_sublevelsets_assignment.end(); it++)
+	  out << "Number of clusters for sublevelsets connected_components: " << this->m_sublevelsets_connected_components.size() << std::endl;
+	  out << "Size of clusters for sublevelsets connected components:";
+	  for(typename Sublevelsets_connected_components::const_iterator
+		it = this->m_sublevelsets_connected_components.begin(); it != this->m_sublevelsets_connected_components.end(); it++)
 	    out << " " << (*it).size();
 	  out << std::endl;
 	}
@@ -842,24 +842,24 @@ namespace SBL
 	{
 	  if(this->m_report_full_basins)
 	    {
-	      for(typename Sublevelsets_assignment::const_iterator
-		    it = this->m_sublevelsets_assignment.begin(); it != this->m_sublevelsets_assignment.end(); it++)
+	      for(typename Sublevelsets_connected_components::const_iterator
+		    it = this->m_sublevelsets_connected_components.begin(); it != this->m_sublevelsets_connected_components.end(); it++)
 		{
 		  std::ostringstream filename;
 		  filename << prefix << "_sublevelset_cluster_" << (*it).front() << ".txt";
 		  std::ofstream out(filename.str().c_str());
 	      
-		  for(typename Sublevelsets_assignment::value_type::const_iterator jt = (*it).begin(); jt != (*it).end(); jt++)
+		  for(typename Sublevelsets_connected_components::value_type::const_iterator jt = (*it).begin(); jt != (*it).end(); jt++)
 		    out << *jt << std::endl;
 		  out.close();
 		}
 	    }
 	  else
 	    {
-	      std::string filename = prefix + "_sublevelsets_assignment.xml";
+	      std::string filename = prefix + "_sublevelsets_connected_components.xml";
 	      std::ofstream out(filename.c_str());
 	      boost::archive::xml_oarchive* xml = new boost::archive::xml_oarchive(out);
-	      *xml << boost::serialization::make_nvp("sublevelsets_assignment", this->m_sublevelsets_assignment);
+	      *xml << boost::serialization::make_nvp("sublevelsets_connected_components", this->m_sublevelsets_connected_components);
 	      delete xml;
 	      out.close();
 	    }

@@ -52,6 +52,11 @@ signals:
 
 public slots:
 
+  void save_as(const QString& filename)
+  {
+    
+  }
+
 };//end Workflow_builder_manager
 
 #endif

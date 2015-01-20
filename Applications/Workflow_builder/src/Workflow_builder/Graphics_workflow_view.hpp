@@ -24,7 +24,8 @@ public:
   enum Graphics_mode
     {
       NONE_GRAPHICS_MODE,
-      ADD_EDGE_SELECT_GRAPHICS_MODE
+      ADD_EDGE_SELECT_GRAPHICS_MODE,
+      REMOVE_EDGE_SELECT_GRAPHICS_MODE
     };
 
   //Attribute
@@ -51,7 +52,7 @@ public:
 
   void mousePressEvent(QMouseEvent * event)
   {
-    if(this->m_mode == ADD_EDGE_SELECT_GRAPHICS_MODE)
+    if(this->m_mode == ADD_EDGE_SELECT_GRAPHICS_MODE || this->m_mode == REMOVE_EDGE_SELECT_GRAPHICS_MODE)
       { 
 	QGraphicsItem* item = Base::scene()->itemAt(Base::mapToScene(event->pos()));
 	if(item != NULL)
@@ -74,8 +75,13 @@ public:
 
   void mouseReleaseEvent(QMouseEvent * event)
   {
-    if(this->m_mode == ADD_EDGE_SELECT_GRAPHICS_MODE && this->m_selected_edge_source != NULL)
+    if((this->m_mode == ADD_EDGE_SELECT_GRAPHICS_MODE || this->m_mode == REMOVE_EDGE_SELECT_GRAPHICS_MODE) && 
+       this->m_selected_edge_source != NULL)
       {
+	    
+	Graphics_module_item module;
+	Graphics_loader_item loader;
+
 	QGraphicsItem* item =  Base::scene()->itemAt(Base::mapToScene(event->pos()));
 	if(item != NULL)
 	  {
@@ -83,9 +89,6 @@ public:
 	    if(item->type() == label.type())
 	      item = item->parentItem();
 	    this->m_selected_edge_target = item;
-	    
-	    Graphics_module_item module;
-	    Graphics_loader_item loader;
 	    
 	    if(this->m_selected_edge_source->type() == module.type() &&
 	       this->m_selected_edge_target->type() == module.type())
@@ -177,6 +180,14 @@ public slots:
   {
     if(b)
       this->m_mode = ADD_EDGE_SELECT_GRAPHICS_MODE;
+    else
+      this->m_mode = NONE_GRAPHICS_MODE;
+  }
+
+  void remove_edge_select_mode(bool b)
+  {
+    if(b)
+      this->m_mode = REMOVE_EDGE_SELECT_GRAPHICS_MODE;
     else
       this->m_mode = NONE_GRAPHICS_MODE;
   }
