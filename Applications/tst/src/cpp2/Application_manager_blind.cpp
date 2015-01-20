@@ -756,7 +756,7 @@ void Application_manager_blind::switching_application(boost::archive::xml_oarchi
     //// REFERENCE PFS (P0) ///////////////////
     cout<<"Creating Constant PFS"<<endl;
     ConstantPFS * const_pfs =new ConstantPFS(pc.get_P0Dist(),alphaCard);
-    //experts_for_mixture.push_back(const_pfs);
+    experts_for_mixture.push_back(const_pfs);
     e.pfs = const_pfs;
     all_experts.push_back(e);
     //// END REFERENCE PFS (P0) ///////////////////
@@ -789,9 +789,9 @@ void Application_manager_blind::switching_application(boost::archive::xml_oarchi
       cout<<"Creating KNN PFS with k(n)="<<k_of_n.toString()<<" "<<ss.str()<<endl;
       cout<<"lambda="<<lambda<<endl;
       ConstantPFS p0PFS(pc.get_P0Dist(),alphaCard);
-      //KNNPFS * knn_pfs=new KNNPFS(lknn,alphaCard,lambda,p0PFS,false);
-      //experts_for_mixture.push_back(knn_pfs);
-      e.pfs = new KNNPFS(lknn,alphaCard,lambda,p0PFS,false);
+      KNNPFS * knn_pfs1=new KNNPFS(lknn,alphaCard,lambda,p0PFS,false);
+      experts_for_mixture.push_back(knn_pfs1);
+      e.pfs = knn_pfs1;
       all_experts.push_back(e);
       
 
@@ -885,9 +885,10 @@ void Application_manager_blind::switching_application(boost::archive::xml_oarchi
       
       for(vector<double>::iterator it=svmCostList.begin();it!=svmCostList.end();it++){
         cout<<"Creating SVM PFS with C="<<*it<<endl;
-        experts_for_mixture.push_back(new SVMPFS( alphaCard, true, train_every, *it,
-                                        pc.get_begin_point_d(),pc.get_end_point_d()  ));
-        e.pfs = experts_for_mixture.back();
+        SVMPFS * svm_pfs = new SVMPFS( alphaCard, true, train_every, *it,
+                                        pc.get_begin_point_d(),pc.get_end_point_d()  );
+        //experts_for_mixture.push_back(svm_pfs);
+        e.pfs = svm_pfs;
         all_experts.push_back(e);
 
       }
