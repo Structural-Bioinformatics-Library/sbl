@@ -104,8 +104,14 @@
 %\scriptsize
 %\tiny
 
-Front page: NICE PICT + OUR LOGO 
+\begin{columns}[t]
+\column{.15\textwidth}
+\includegraphics[width=1cm]{FIG/sbl_logo}
+\column{.75\textwidth}
+\vspace{-1.2cm}
+\includegraphics[width=8.3cm]{FIG/1vfb-analysis}
 
+\end{columns}
 \end{frame}
 %%endslide
 
@@ -118,25 +124,40 @@ Front page: NICE PICT + OUR LOGO
 %\scriptsize
 %\tiny
 
-ONE SLIDE WITH THE MAIN PIECES OF INFORMATION
+\sred{What:} 
+\begin{tabbing}
+\hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \kill
+-- Generic {\bf C++ / Python library} for Structural Bioinformatics\\
 
-\sred{What:}
+-- Provides low level {\bf combinatorial, topological and geometric} algorithms
+\end{tabbing} 
 
 \sred{Who for:}
 \begin{tabbing}
 \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \kill
--- The SBL for For End-Users\\
+-- {\bf End-Users} : $\sim 20$ compiled binaries solving specific problems\\
 
--- The SBL for For Developpers\\
+-- {\bf Developpers} : create your own application using the
+Workflow framework\\
 
--- The SBL for Contributors\\
+-- {\bf Contributors} : create generic packages "a la" CGAL
 \end{tabbing} 
 
 \sred{Platforms:}
+\begin{tabbing}
+\hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \kill
+--  {\bf Unix} (Linux and MacOS)
+\end{tabbing} 
 
-\sred{License:} list key features
+\sred{License:}
+\begin{tabbing}
+\hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \kill
+-- Academic : {\bf open source} like\\
+-- Research : mention SBL in articles\\
+-- Industries : agreement required
+\end{tabbing} 
 
-\sred{Getting it:}
+\sred{Getting it:} \url{http://sbl.inria.fr/downloads}
 \end{frame}
 %%endslide
 

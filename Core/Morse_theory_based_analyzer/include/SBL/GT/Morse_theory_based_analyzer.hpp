@@ -115,6 +115,8 @@ namespace SBL
 
     private:
 
+      typedef typename Stable_manifold_traits::Stable_manifold::const_iterator             Stable_manifold_iterator;
+
       typedef typename boost::graph_traits<Disconnectivity_forest>::vertex_iterator        Disconnectivity_vertices_iterator;
 
       typedef typename boost::graph_traits<Disconnectivity_forest>::adjacency_iterator     Disconnectivity_adjacency_iterator;
@@ -183,20 +185,21 @@ namespace SBL
       template <class OutputIterator>
       inline OutputIterator get_sublevelsets_connected_components(const FT& threshold, OutputIterator out)const;
 
-      //get in the output iterator all the connected components that
-      //were born exactly at birth, and that were dead exactly at death.
-      template <class OutputIterator>
-      inline OutputIterator get_sublevelsets_connected_component(const FT& birth, const FT& death, OutputIterator out)const;
-
-      //Fills the output iterator with the points making a connected component in the subtree of the disconnectivity forest rooted at u.
-      template <class OutputIterator>
-      inline OutputIterator get_connected_component(Disconnectivity_vertex u, OutputIterator out)const;
-
       //Fills the output iterator with the points making a connected
       //component in the subtree of the disconnectivity forest rooted
-      //at the child of v that is an ancestor of u.
+      //at u. The threshold allows to includes in the connected
+      //component all the points in the stable manifold of u that are
+      //under or equal to the threshold.
       template <class OutputIterator>
-      inline OutputIterator get_connected_component_dying_at(Disconnectivity_vertex u, Disconnectivity_vertex v, OutputIterator out)const;
+      inline OutputIterator get_connected_component(Disconnectivity_vertex u, const FT& threshold, OutputIterator out)const;
+
+      //Same as before but the threshold is set to the lower bound of the stable manifold of u.
+      template <class OutputIterator>
+      inline OutputIterator get_connected_component_at_birth(Disconnectivity_vertex u, OutputIterator out)const;
+
+      //Same as before but the threshold is set to the upper bound of the stable manifold of u.
+      template <class OutputIterator>
+      inline OutputIterator get_connected_component_before_death(Disconnectivity_vertex u, OutputIterator out)const;
 
       template <class OutputIterator>
       inline OutputIterator get_paths(OutputIterator out)const;
@@ -545,10 +548,11 @@ namespace SBL
     template <class OutputIterator>
     OutputIterator
     T_Morse_theory_based_analyzer<MorseSmaleWittenChainComplex>::
-    get_connected_component(Disconnectivity_vertex u, OutputIterator out)const
+    get_connected_component(Disconnectivity_vertex u, const FT& threshold, OutputIterator out)const
     {      
-      //fill the output iterator with the corresponding connected
-      //component, that is represented by the subtree rooted at u.
+      assert(!(threshold < this->m_complex->get_lower_bound(this->m_disconnectivity_forest[u])));
+
+      //fill the output iterator with the connected component that is born at u.
       std::stack<Disconnectivity_vertex> vertices;
       vertices.push(u);
       while(!vertices.empty())
@@ -561,9 +565,19 @@ namespace SBL
 
 	  if(!this->m_complex->is_abstract_critical_vertex(this->m_disconnectivity_forest[v]))
 	    *out = this->m_complex->get_critical_point(this->m_disconnectivity_forest[v]);
-	  out = std::copy(this->m_complex->get_stable_manifold(this->m_disconnectivity_forest[v]).begin(),
-			  this->m_complex->get_stable_manifold(this->m_disconnectivity_forest[v]).end(),
-			  out);
+
+	  //if at the root of the subtree, take only the points under the threshold, otherwise take them all.
+	  if(u == v)
+	    {
+	      for(Stable_manifold_iterator it = this->m_complex->get_stable_manifold(this->m_disconnectivity_forest[v]).begin();
+		  it != this->m_complex->get_stable_manifold(this->m_disconnectivity_forest[v]).end(); it++)
+		if(!(threshold < this->m_complex->get_Morse_function_value(*it)))
+		  *out = *it;
+	    }
+	  else
+	    out = std::copy(this->m_complex->get_stable_manifold(this->m_disconnectivity_forest[v]).begin(),
+			    this->m_complex->get_stable_manifold(this->m_disconnectivity_forest[v]).end(),
+			    out);
 	}
 
       return out;
@@ -573,23 +587,19 @@ namespace SBL
     template <class OutputIterator>
     OutputIterator
     T_Morse_theory_based_analyzer<MorseSmaleWittenChainComplex>::
-    get_connected_component_dying_at(Disconnectivity_vertex u, Disconnectivity_vertex v, OutputIterator out)const
-    {
-      assert(boost::out_degree(u, this->m_disconnectivity_forest) == 0);
-      assert(boost::out_degree(v, this->m_disconnectivity_forest) > 0);
-
-      //find the ancestor of u that is a child of v, if it exists.
-      Disconnectivity_vertex ancestor = u;
-      while(boost::in_degree(ancestor, this->m_disconnectivity_forest) > 0 && 
-	    boost::source(boost::in_edges(ancestor, this->m_disconnectivity_forest).first, this->m_disconnectivity_forest) != v)
-	ancestor = boost::source(boost::in_edges(ancestor, this->m_disconnectivity_forest).first, this->m_disconnectivity_forest);
-
-      //this ancestor has to exist.
-      assert(boost::in_degree(ancestor, this->m_disconnectivity_forest) > 0);
-
-      return this->get_connected_component(ancestor, out);
+    get_connected_component_at_birth(Disconnectivity_vertex u, OutputIterator out)const
+    {      
+      return this->get_connected_component(u, this->m_complex->get_lower_bound(this->m_disconnectivity_forest[u]), out);
     }
 
+    template <class MorseSmaleWittenChainComplex>
+    template <class OutputIterator>
+    OutputIterator
+    T_Morse_theory_based_analyzer<MorseSmaleWittenChainComplex>::
+    get_connected_component_before_death(Disconnectivity_vertex u, OutputIterator out)const
+    {      
+      return this->get_connected_component(u, this->m_complex->get_upper_bound(this->m_disconnectivity_forest[u]), out);
+    }
 
     template <class MorseSmaleWittenChainComplex>
     template <class OutputIterator>
