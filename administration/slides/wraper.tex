@@ -249,14 +249,97 @@ define a package + mention CGAL: the dvpt spirit
 
 %%startslide 
 \begin{frame}
-\frametitle{}
+\frametitle{\codec{sbl-bif}: Space\_filling\_model\_interface\_finder}
 %\small
 \footnotesize
 %\scriptsize
 %\tiny
 
-End-user: ~3 slides + 1 video for each application (7 applications in Space Filling Model)
+{\underline {\bf Goals:} }
 
+\sred{Terminology:} 
+\begin{tabbing}
+\hspace{0.03\linewidth} \= \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
+-- {\bf Partner}: a family of atoms (e.g, a chain in a molecular structure)\\
+-- {\bf Particle}: representation of an atom or a pseudo-atom\\
+-- {\bf Contact}: two particles of $\neq$ partners that intersect\\
+-- {\bf Interface}: set of contacts between two $\neq$ partners
+\end{tabbing} 
+
+\sred{Problem:} 
+\begin{tabbing}
+\hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \kill
+-- Given a molecular structure with its partners:\\
+\>  What are {\bf all the interfaces} ?\\
+\>  What is their geometry / topology ? (e.g, {\bf \# particles}, {\bf \# c.c.s}, {\bf BSA})
+\end{tabbing} 
+
+\hrulefill
+
+{\underline {\bf Methods:} }
+
+\sred{Computing Interfaces:} 
+\begin{tabbing}
+\hspace{0.03\linewidth}
+\= \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
+-- {\bf Decomposition} of partners\\
+\> e.g, antibody / antigen\\
+\> e.g, (heavy, light chains) / antigen\\
+-- Particles represented with {\bf 3D spheres} (e.g, radius set from vdW model)\\
+-- Contacts classified from the {\bf $\alpha$-complex}\\
+-- {\bf Connected components} of interfaces computed using Union-Find
+\end{tabbing} 
+
+\end{frame}
+%%endslide
+
+%%startslide 
+\begin{frame}
+\frametitle{\codec{sbl-bif}: Space\_filling\_model\_interface\_finder}
+%\small
+\footnotesize
+%\scriptsize
+%\tiny
+
+{\underline {\bf Input:} }
+
+\sred{Molecule:} 
+\begin{tabbing}
+\hspace{0.03\linewidth} \= \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
+-- {\bf PDB entry}: molecule loaded using {\bf ESBTL}\\
+-- {\bf Atomic group radii}: model for the radii of atoms (e.g, default is vdW model)
+\end{tabbing} 
+
+\sred{Partners:} 
+\begin{tabbing}
+\hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \kill
+-- Two possibilities:\\
+\> {\bf chain decomposition:} one partner per chain\\
+\> {\bf domain decomposition:} input file describing the decomposition of the chains
+\end{tabbing} 
+
+\hrulefill
+
+\begin{columns}[t]
+
+\column{.45\textwidth}
+
+{\underline {\bf Output:} }
+
+\sred{Binary Interfaces Graph:} 
+\begin{tabbing}
+\hspace{0.03\linewidth}
+\= \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
+-- {\bf vertex}: chain or domain\\
+-- {\bf edge}  : interface between two partners\\
+\> with number of atoms\\
+\> with number of c.c.\\
+\end{tabbing} 
+
+\column{.45\textwidth}
+\vspace{-0.5cm}
+\center{\includegraphics[width=3.1cm]{FIG/Space_filling_model_interface_finder_logo}}
+\end{columns}
 
 \end{frame}
 %%endslide
