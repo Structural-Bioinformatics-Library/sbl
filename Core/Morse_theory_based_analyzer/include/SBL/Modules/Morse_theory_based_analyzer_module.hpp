@@ -1195,7 +1195,8 @@ namespace SBL
     {
       Base::report(prefix);
       //Report the MSW chain complex if it was computed
-      if(this->m_nng != NULL)
+      if(this->get_Morse_Smale_Witten_chain_complex() != NULL && 
+	 this->get_Morse_Smale_Witten_chain_complex_filename().compare("") == 0)
 	{
 	  std::string filename = prefix + "_MSW_chain_complex.xml";
 	  std::ofstream out(filename.c_str());
@@ -1304,7 +1305,8 @@ namespace SBL
     {
       Base::report(prefix);
       //Report the MSW chain complex if it was computed
-      if(this->m_graph != NULL)
+      if(this->get_Morse_Smale_Witten_chain_complex() != NULL && 
+	 this->get_Morse_Smale_Witten_chain_complex_filename().compare("") == 0)
 	{
 	  std::string filename = prefix + "_MSW_chain_complex.xml";
 	  std::ofstream out(filename.c_str());
