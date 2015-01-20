@@ -389,7 +389,8 @@ void Application_manager_blind::parse_command_line(int argc, char *argv[])
 //       svmCostList.push_back(10);
 //       svmCostList.push_back(10000);
         no_svm = true;
-    }
+    }else
+      no_svm = false;
   
     if(vm.count("no-knn"))
       no_knn = true;
@@ -755,7 +756,7 @@ void Application_manager_blind::switching_application(boost::archive::xml_oarchi
     //// REFERENCE PFS (P0) ///////////////////
     cout<<"Creating Constant PFS"<<endl;
     ConstantPFS * const_pfs =new ConstantPFS(pc.get_P0Dist(),alphaCard);
-    experts_for_mixture.push_back(const_pfs);
+    //experts_for_mixture.push_back(const_pfs);
     e.pfs = const_pfs;
     all_experts.push_back(e);
     //// END REFERENCE PFS (P0) ///////////////////
@@ -790,9 +791,9 @@ void Application_manager_blind::switching_application(boost::archive::xml_oarchi
       ConstantPFS p0PFS(pc.get_P0Dist(),alphaCard);
       //KNNPFS * knn_pfs=new KNNPFS(lknn,alphaCard,lambda,p0PFS,false);
       //experts_for_mixture.push_back(knn_pfs);
-      experts_for_mixture.push_back(new KNNPFS(lknn,alphaCard,lambda,p0PFS,false));
-      e.pfs = experts_for_mixture.back();
+      e.pfs = new KNNPFS(lknn,alphaCard,lambda,p0PFS,false);
       all_experts.push_back(e);
+      
 
       
 //       KPowofn::setPower(2.0/3.0);
