@@ -164,6 +164,16 @@ namespace SBL
       inline void process_lower_star(typename Union_find::Vertex* u, InputIterator begin, InputIterator end, std::vector<Critical_vertex>& uf_minima, Union_find& uf);
   
       //! @}
+      //! \name Disconnectivity Forest Methods
+      //! @{  
+
+    public:
+
+      inline const FT& get_Morse_function_value(Disconnectivity_vertex u)const;
+
+      inline const Point& get_point(Disconnectivity_vertex u)const;
+  
+      //! @}
       //! \name Analysis
       //! @{  
 
@@ -198,11 +208,11 @@ namespace SBL
       //the connected component all the points in the stable manifold
       //of u that are under or equal to the threshold.
       template <class OutputIterator>
-      inline OutputIterator get_connected_component(Disconnectivity_vertex u, Disconnectivity_forest v, const FT& threshold, OutputIterator out)const;
+      inline OutputIterator get_connected_component(Disconnectivity_vertex u, Disconnectivity_vertex v, const FT& threshold, OutputIterator out)const;
 
       //Same as before but the threshold is set to the upper bound of the stable manifold of u.
       template <class OutputIterator>
-      inline OutputIterator get_connected_component_before_death(Disconnectivity_vertex u, Disconnectivity_forest v, OutputIterator out)const;
+      inline OutputIterator get_connected_component_before_death(Disconnectivity_vertex u, Disconnectivity_vertex v, OutputIterator out)const;
 
       template <class OutputIterator>
       inline OutputIterator get_paths(OutputIterator out)const;
@@ -414,6 +424,23 @@ namespace SBL
     }
 
     template <class MorseSmaleWittenChainComplex>
+    const typename T_Morse_theory_based_analyzer<MorseSmaleWittenChainComplex>::Point&
+    T_Morse_theory_based_analyzer<MorseSmaleWittenChainComplex>::
+    get_point(Disconnectivity_vertex u)const
+    {
+      assert(!this->m_complex->is_abstract_critical_vertex(this->m_disconnectivity_forest[u]));
+      return this->m_complex->get_critical_point(this->m_disconnectivity_forest[u]);
+    }
+
+    template <class MorseSmaleWittenChainComplex>
+    const typename T_Morse_theory_based_analyzer<MorseSmaleWittenChainComplex>::FT&
+    T_Morse_theory_based_analyzer<MorseSmaleWittenChainComplex>::
+    get_Morse_function_value(Disconnectivity_vertex u)const
+    {
+      return this->m_complex->get_Morse_function_value(this->m_disconnectivity_forest[u]);
+    }
+
+    template <class MorseSmaleWittenChainComplex>
     const typename T_Morse_theory_based_analyzer<MorseSmaleWittenChainComplex>::Persistence_diagram&
     T_Morse_theory_based_analyzer<MorseSmaleWittenChainComplex>::
     get_persistence_diagram(void)const
@@ -609,7 +636,7 @@ namespace SBL
     template <class OutputIterator>
     OutputIterator
     T_Morse_theory_based_analyzer<MorseSmaleWittenChainComplex>::
-    get_connected_component_before_death(Disconnectivity_vertex u, Disconnectivity_forest v, OutputIterator out)const
+    get_connected_component_before_death(Disconnectivity_vertex u, Disconnectivity_vertex v, OutputIterator out)const
     {      
       return this->get_connected_component(u, v, this->m_complex->get_lower_bound(this->m_disconnectivity_forest[v]), out);
     }

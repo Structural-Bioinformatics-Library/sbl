@@ -458,18 +458,18 @@ $\rightarrow$ stored as XML archive\\
 \begin{tabbing}
 \hspace{0.03\linewidth} \= \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
 \sred{Terminology:} \\
--- {\bf Boundary}: what do I mean ?\\
--- {\bf Cavity}: what do I mean ?
+-- {\bf Inner approximation}: what do I mean ?\\
+-- {\bf Outer approximation}: what do I mean ?\\
+-- {\bf Interpolated approximation}: what do I mean ?
 \end{tabbing} 
 
 \begin{tabbing}
 \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \kill
 \sred{Problem:} \\
 -- Given a molecular structure or a family of 3D balls:\\
-\>  What is the {\bf surface area / volume} of the union of the atoms / 3D balls ?\\
-\>  What is the surface area / volume of the {\bf cavities} ?\\
-\>  What are the atoms / 3D balls that are {\bf buried} (i.e with no surface
-area) ?
+\>  How to set $n$ balls covering as most as possible the initial volume ?\\
+\>  How to set $n$ balls whose union contains the initial volume ?\\
+\>  How to set $n$ balls whose union best fits the initial volume ?
 \end{tabbing} 
 
 \centerline{\includegraphics[width=7cm]{FIG/1fin-montage-v2}}
@@ -490,21 +490,18 @@ area) ?
 \begin{tabbing}
 \hspace{0.03\linewidth} \= \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
 \sred{Collection of 3D balls:} \\
--- from a {\bf text file} listing the 3D balls\\
-\> \> $\rightarrow$ sbl-ballcovor-txt.exe\\
--- from a {\bf PDB file} defining a molecule \\
-\> $+$ an {\bf atomic group radii} file defining the radii of atoms\\
-\> \> $\rightarrow$ sbl-ballcovor-pdb-*
+-- from a {\bf text file} listing the 3D balls $\rightarrow$ \codec{sbl-ballcovor-txt.exe}\\
+-- from a {\bf PDB file} defining a molecule $+$ {\bf atomic group radii} file $\rightarrow$ \codec{sbl-ballcovor-pdb-*}
 \end{tabbing} 
 
 \begin{tabbing}
 \hspace{0.03\linewidth} \= \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
-\sred{Collection of 3D balls:} \\
--- from a {\bf text file} listing the 3D balls\\
-\> \> $\rightarrow$ sbl-ballcovor-txt.exe\\
--- from a {\bf PDB file} defining a molecule \\
-\> $+$ an {\bf atomic group radii} file defining the radii of atoms\\
-\> \> $\rightarrow$ sbl-ballcovor-pdb-*
+\sred{Restraining Residues:} \\
+-- {\bf no restriction:} uniform approximation $\rightarrow$ \codec{sbl-ballcovor-pdb-U.exe}\\
+-- {\bf restriction on all residues:} approximation over amino-acids\\
+\> \> $\rightarrow$ \codec{sbl-ballcovor-pdb-A.exe}\\
+-- {\bf restriction on selected residues:} constrained approximation\\
+\> \> $\rightarrow$ \codec{sbl-ballcovor-pdb-C.exe}
 \end{tabbing} 
 
 \hrulefill
@@ -516,18 +513,11 @@ area) ?
 \begin{tabbing}
 \hspace{0.03\linewidth}
 \= \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
-\sred{Boundary of Union of Balls:} \\
-$\rightarrow$ stored as XML archive\\
-$\rightarrow$ stored as visualization file\\
+\sred{Approximations:} \\
+$\rightarrow$ each approximation stored as text file\\
+$\rightarrow$ all approximations stored as one XML file\\
+$\rightarrow$ all approximations store as visualization file\\
 \> for VMD / PyMOL
-\end{tabbing} 
-
-\begin{tabbing}
-\hspace{0.03\linewidth}
-\= \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
-\sred{Volume and Surface areas:} \\
-$\rightarrow$ stored as XML archive\\
-\> decomposed by atom / 3D ball
 \end{tabbing} 
 
 \column{.45\textwidth}
