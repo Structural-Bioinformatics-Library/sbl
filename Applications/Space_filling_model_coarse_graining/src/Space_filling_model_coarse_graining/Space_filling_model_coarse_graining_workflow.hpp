@@ -321,7 +321,7 @@ set_acomplex_for_boundary(SBL::Modules::Module_base& module_in,
 			  SBL::Modules::Module_base& module_out)
 {
   Alpha_complex_module& alpha_complex_module = (Alpha_complex_module&)module_in;
-  Boundary_module& boundary_module = (Boundary_module&)module_out;
+  Boundary_module& boundary_module = (Boundary_module&)module_out;  
 
   boundary_module.get_alpha_complex() = &alpha_complex_module.get_alpha_complex();
 }

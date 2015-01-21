@@ -157,6 +157,9 @@ private :
   //! Sets the label identifier of the BIF module.
   static inline void set_annotated_molecule_and_label_identifier(SBL::Modules::Module_base& module_in, SBL::Modules::Module_base& module_out);
 
+  //! Sets the label identifier from BIF to BSA module.
+  static inline void set_label_identifier_for_BSA(SBL::Modules::Module_base& module_in, SBL::Modules::Module_base& module_out);
+
   //! Initializes the workflow by adding loaders, modules, and flows.
   inline void initialize(void);
 
@@ -226,6 +229,37 @@ set_annotated_molecule_and_label_identifier(SBL::Modules::Module_base& module_in
 template <class Traits>
 void
 T_Space_filling_model_interface_finder_workflow<Traits>::
+set_label_identifier_for_BSA(SBL::Modules::Module_base& module_in, SBL::Modules::Module_base& module_out)
+{
+  BIF_module&  bif_module  = (BIF_module&)module_in;
+  BSA_module&  bsa_module  = (BSA_module&)module_out;
+
+  SBL::CSB::T_Hierarchical_labels_forest<typename Traits::Partner_label_traits> forest;
+
+  std::vector<Label> labels;
+  typename SBL::CSB::T_Hierarchical_labels_forest<typename Traits::Partner_label_traits>::Primitive_labels_iterator
+    it = forest.primitive_labels_begin();
+
+  BSA_module* next = &bsa_module;
+  next->get_is_in_partner().set_identifier(Traits::Partner_label_traits::to_string(*it));
+  next->get_alpha_complex() = bif_module.get_alpha_complex();
+  next->get_is_in_partner().set_label_identifier(bif_module.get_label_identifier());
+  next->set_module_instance_name(Traits::Partner_label_traits::to_string(*it));
+
+  it++;
+  for(; it != forest.primitive_labels_end(); it++)
+    {
+      next = (BSA_module*)next->add_next_module();
+      next->get_alpha_complex() = bif_module.get_alpha_complex();
+      next->get_is_in_partner().set_label_identifier(bif_module.get_label_identifier());
+      next->get_is_in_partner().set_identifier(Traits::Partner_label_traits::to_string(*it));
+      next->set_module_instance_name(Traits::Partner_label_traits::to_string(*it));
+    }
+}
+
+template <class Traits>
+void
+T_Space_filling_model_interface_finder_workflow<Traits>::
 initialize(void)
 {
   Workflow_vertex annotations_loader = this->m_workflow.template register_loader<Annotations_loader>("Annotations Loader");
@@ -242,7 +276,8 @@ initialize(void)
 
   Workflow_vertex bsa = this->m_workflow.template register_module<BSA_module>("BSA");
   this->m_workflow.make_optional_module(bsa, "bsa", "Run BSA calculations");
-  this->m_workflow.make_module_loop_flow(bif, bsa, Set_label_identifier_for_BSA(), "alpha-complex and partner's labels");
+  this->m_workflow.make_module_flow(bif, bsa, &set_label_identifier_for_BSA, "alpha-complex and partner's labels");
+  //  this->m_workflow.make_module_loop_flow(bif, bsa, Set_label_identifier_for_BSA(), "alpha-complex and partner's labels");
 
   this->m_workflow.set_end_module(bif);
   this->m_workflow.set_end_module(bsa);

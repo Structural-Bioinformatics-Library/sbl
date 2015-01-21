@@ -230,45 +230,46 @@ combinatorial.
 
 \include example_module_optional.cpp
 
-\subsection sec-application-module-base-using-repeated Example with a loop
+\subsection sec-application-module-base-using-repeated Example with a repeated module
 
+\toblue{
 We will see now how to repeat the calculations of one module with
 different input data. 
 
-Remind that the workflow is a directed graph where the vertices are
-visited with a depth-first search algorithm. Given a vertex that we
-visit, first its module / loader is run, then the adjacent vertices
-are pushed in a stack. At the next step, the top vertex on the stack
-is popped and we process this one.
+This is done using the class
+SBL::Modules::Modules_collection\<\TParam{ModuleBase},
+\TParam{SetVariableInput}\> : this class contains an array
+of\TParam{ModuleBase}, the type of the module to repeat.
 
-Creating a loop consists on pushing again into the stack the vertex
-that was just popped, with updating its input. Three ingredients are
-required:
+The initialization of the input data of a Module collection is done as
+for the \TParam{ModuleBase} type, except two things:
 
-\li (i) checking whether the loop is beginning or is terminated,
+\li first, the methods related to the input data are accessible
+through a template module :
+SBL::Modules::Modules_collection::get_template_module . This module
+will be used for creating different instantiations of the module of
+type \TParam{ModuleBase} that share the same input data. For example,
+if an input data of \TParam{ModuleBase} is accessible through the
+method get_input_data(), then ones will have to call the method
+SBL::Modules::Modules_collection::get_template_module().get_input_data()
+to access this input data.
 
-\li (ii) updating the input of the module, and updating the increment of the loop,
+\li second, the input data that varies are set using the method
+SBL::Modules::Modules_collection::set_variable_input : this method
+takes a range of data (an iterator begin and an iterator end) and (i)
+creates one module \TParam{ModuleBase} per item in the range by
+copying the template module, (ii) call the functor
+\TParam{SetVariableInput} over each created module to set the variable
+data. The functor \TParam{SetVariableInput} just takes as arguments an
+item corresponding to the variable input data, and a module of type
+\TParam{ModuleBase}, and sets the input data of this module.
 
-\li (iii) characterizing a step of the loop with a name.
 
-The class SBL::Modules::Module_based_workflow defines the methods
-SBL::Modules::Module_based_workflow::make_loader_loop_flow and
-SBL::Modules::Module_based_workflow::make_module_loop_flow for
-creating such loops. In particular, it takes as argument a functor
-that implements the three conditions mentioned just before.
-
-In addition, the class SBL::Modules::Module_based_workflow provides
-two helper structures
-SBL::Modules::Module_based_workflow::Module_loop_specifier and
-SBL::Modules::Module_based_workflow::Loader_loop_specifier for
-specifying the different steps in the loop (the name, the continue
-condition, the initialization of the loop, the updating of the input
-and the iteration over the loop)
-
-In this example, the method
-SBL::Modules::Module_based_workflow::make_loader_flow was just
-replace by SBL::Modules::Module_based_workflow::make_loader__loop_flow,
-with a new functor.
+When an object of the class SBL::Modules::Modules_collection will be
+run, it will iterate over all the modules it contains and run them in
+the order they were created. The same operations will be done for the
+statistics and report methods.
+}
 
 \include example_module_with_loop_flow.cpp
 

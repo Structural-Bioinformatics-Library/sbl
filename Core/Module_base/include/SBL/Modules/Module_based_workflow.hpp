@@ -1122,7 +1122,23 @@ namespace SBL
     {
       assert(this->is_module_vertex(u) && this->get_module(u).is_runnable());
 
-      this->get_module(u).run(verbose, out);
+      SBL::Modules::Module_base* next_module = &this->get_module(u);
+      do
+	{
+	  if(verbose && next_module->get_module_instance_name().compare("") != 0)
+	    {
+	      if(this->m_is_colored_log)
+		out << "\x1b[31;1m";
+	      out << "Running instance " << next_module->get_module_instance_name() << " :";
+	      if(this->m_is_colored_log)
+		out << "\x1b[0m";
+	      out << std::endl << std::endl;
+	    }
+	  next_module->run(verbose, out);
+	  next_module = next_module->get_next_module();
+	}
+      while(next_module != NULL);
+
       if(!this->is_logical_module_vertex(u) && verbose)
 	{
 	  if(this->m_is_colored_log)
@@ -1131,7 +1147,15 @@ namespace SBL
 	  if(this->m_is_colored_log)
 	    out << "\x1b[0m" << "\x1b[32m";
 	  out << ":"  << std::endl;
-	  this->get_module(u).statistics(out);
+	  next_module = &this->get_module(u);
+	  do
+	    {
+	      if(next_module->get_module_instance_name().compare("") != 0)
+		out << "Statistics for instance " << next_module->get_module_instance_name() << " :" << std::endl << std::endl;
+	      next_module->statistics(out);
+	      next_module = next_module->get_next_module();
+	    }
+	  while(next_module != NULL);
 	  if(this->m_is_colored_log)
 	    out << "\x1b[0m";
 	  out << std::endl;
@@ -1152,7 +1176,13 @@ namespace SBL
 	    loop_names_conc = this->m_loop_names[u][0] + "_";
 	  for(unsigned i = 1; i < this->m_loop_names[u].size(); i++)
 	    loop_names_conc += this->m_loop_names[u][i] + "_";
-	  this->get_module(u).report(this->get_output_prefix() + loop_names_conc);
+	  next_module = &this->get_module(u);
+	  do
+	    {
+	      next_module->report(this->get_output_prefix() + "_" + next_module->get_module_instance_name());
+	      next_module = next_module->get_next_module();
+	    }
+	  while(next_module != NULL);
 	}
     }
 
