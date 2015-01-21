@@ -77,7 +77,7 @@ Application_manager::
 run_application(void)
 {
   // parameters
-  std::string fn(                               this->vm["input-file"].as<std::string>() );
+  std::string fname(                               this->vm["input-file"].as<std::string>() );
   std::string file_alphabet_fname(              this->vm["file-alphabet"].as<std::string>() );
   std::string analysis_alphabet_fname(          this->vm["analysis-alphabet"].as<std::string>() );
   std::string alphabet_map_fname(               this->vm["alphabet-conversion-map"].as<std::string>() );
@@ -94,7 +94,7 @@ run_application(void)
   }
   
   std::cout << "Parameters:" << std::endl
-	    << "    Processed file: " << fn << std::endl
+	    << "    Processed file: " << fname << std::endl
 	    << "    Maximum context length: " << max_context_len << std::endl
 	    << "    Use a special symbol if out of the sequence: "
 	    << (special_out_of_sequence_symbol ? "yes" : "no") << std::endl
@@ -104,13 +104,23 @@ run_application(void)
             << "    Alphabet conversion map file name: " << alphabet_map_fname << std::endl
             << std::endl;
   
-  Line_parser lp(fn);
+  Line_parser lp(fname);
   std::string line;
   std::string outfile;
-  if (special_out_of_sequence_symbol)
-    outfile = fn + "_pos.out";
+  // remove extension
+  unsigned last_index = fname.find_last_of(".");
+  if (last_index != std::string::npos)
+    outfile = fname.substr(0, last_index);
   else
-    outfile = fn + "_npos.out";
+    outfile = fname;
+  // specify some parameters in the file name
+  if (convert_alphabet)
+    outfile += "_alpha_conv";
+  if (special_out_of_sequence_symbol)
+    outfile += "_pos.out";
+  else
+    outfile += "_npos.out";  
+
   Sequence_analyzer sana(max_context_len, outfile);
   Sequence_converter sequence_converter;
   
