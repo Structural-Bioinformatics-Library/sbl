@@ -252,7 +252,7 @@ class T_Space_filling_model_coarse_graining_workflow<Traits, OutputArchive>::
   Is_continuing
 {
 public:
-  inline bool operator()(SBL::Modules::Module_base& module, const unsigned& index)
+  inline bool operator()(SBL::Modules::Module_base& module, const unsigned& index)const
   {
     Annotations_and_molecule_module& and_module = (Annotations_and_molecule_module&)module;
     return index < and_module.get_conjunction_2()->get_number_of_data();
