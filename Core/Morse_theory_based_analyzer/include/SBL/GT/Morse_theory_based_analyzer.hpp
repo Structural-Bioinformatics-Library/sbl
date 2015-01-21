@@ -193,13 +193,16 @@ namespace SBL
       template <class OutputIterator>
       inline OutputIterator get_connected_component(Disconnectivity_vertex u, const FT& threshold, OutputIterator out)const;
 
-      //Same as before but the threshold is set to the lower bound of the stable manifold of u.
+      //Fills the output iterator with the connected component that is
+      //born at u and dead at v. The threshold allows to includes in
+      //the connected component all the points in the stable manifold
+      //of u that are under or equal to the threshold.
       template <class OutputIterator>
-      inline OutputIterator get_connected_component_at_birth(Disconnectivity_vertex u, OutputIterator out)const;
+      inline OutputIterator get_connected_component(Disconnectivity_vertex u, Disconnectivity_forest v, const FT& threshold, OutputIterator out)const;
 
       //Same as before but the threshold is set to the upper bound of the stable manifold of u.
       template <class OutputIterator>
-      inline OutputIterator get_connected_component_before_death(Disconnectivity_vertex u, OutputIterator out)const;
+      inline OutputIterator get_connected_component_before_death(Disconnectivity_vertex u, Disconnectivity_forest v, OutputIterator out)const;
 
       template <class OutputIterator>
       inline OutputIterator get_paths(OutputIterator out)const;
@@ -587,18 +590,28 @@ namespace SBL
     template <class OutputIterator>
     OutputIterator
     T_Morse_theory_based_analyzer<MorseSmaleWittenChainComplex>::
-    get_connected_component_at_birth(Disconnectivity_vertex u, OutputIterator out)const
+    get_connected_component(Disconnectivity_vertex u, Disconnectivity_vertex v, const FT& threshold, OutputIterator out)const
     {      
-      return this->get_connected_component(u, this->m_complex->get_lower_bound(this->m_disconnectivity_forest[u]), out);
+      assert(boost::out_degree(u, this->m_disconnectivity_forest) == 0);
+      assert(boost::out_degree(v, this->m_disconnectivity_forest) > 0);
+
+      Disconnectivity_forest w = u;
+      while(boost::in_degree(w, this->m_disconnectivity_forest) > 0 &&
+	    v != boost::source(*boost::in_edges(w, this->m_disconnectivity_forest).first, this->m_disconnectivity_forest))
+	w = boost::source(*boost::in_edges(w, this->m_disconnectivity_forest).first, this->m_disconnectivity_forest);
+      
+      assert(boost::in_degree(w, this->m_disconnectivity_forest) > 0);
+      
+      return this->get_connected_component(w, threshold, out);
     }
 
     template <class MorseSmaleWittenChainComplex>
     template <class OutputIterator>
     OutputIterator
     T_Morse_theory_based_analyzer<MorseSmaleWittenChainComplex>::
-    get_connected_component_before_death(Disconnectivity_vertex u, OutputIterator out)const
+    get_connected_component_before_death(Disconnectivity_vertex u, Disconnectivity_forest v, OutputIterator out)const
     {      
-      return this->get_connected_component(u, this->m_complex->get_upper_bound(this->m_disconnectivity_forest[u]), out);
+      return this->get_connected_component(u, v, this->m_complex->get_lower_bound(this->m_disconnectivity_forest[v]), out);
     }
 
     template <class MorseSmaleWittenChainComplex>

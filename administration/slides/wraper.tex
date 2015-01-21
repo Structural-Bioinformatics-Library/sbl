@@ -345,6 +345,210 @@ define a package + mention CGAL: the dvpt spirit
 \end{frame}
 %%endslide
 
+%%startslide 
+\begin{frame}
+\frametitle{\codec{sbl-vorlume-*}: Goals}
+%\small
+\footnotesize
+%\scriptsize
+%\tiny
+
+\begin{tabbing}
+\hspace{0.03\linewidth} \= \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
+\sred{Terminology:} \\
+-- {\bf Boundary}: what do I mean ?\\
+-- {\bf Cavity}: what do I mean ?
+\end{tabbing} 
+
+\begin{tabbing}
+\hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \kill
+\sred{Problem:} \\
+-- Given a molecular structure or a family of 3D balls:\\
+\>  What is the {\bf surface area / volume} of the union of the atoms / 3D balls ?\\
+\>  What is the surface area / volume of the {\bf cavities} ?\\
+\>  What are the atoms / 3D balls that are {\bf buried} (i.e with no surface
+area) ?
+\end{tabbing} 
+
+\centerline{\includegraphics[width=4cm]{FIG/vorlume-restrictions}}
+
+\end{frame}
+%%endslide
+
+%%startslide 
+\begin{frame}
+\frametitle{\codec{sbl-vorlume-*}: I / O}
+%\small
+\footnotesize
+%\scriptsize
+%\tiny
+
+{\underline {\bf Input:} }
+
+\begin{tabbing}
+\hspace{0.03\linewidth} \= \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
+\sred{Collection of 3D balls:} \\
+-- from a {\bf text file} listing the 3D balls\\
+\> \> $\rightarrow$ sbl-vorlume-txt.exe\\
+-- from a {\bf PDB file} defining a molecule \\
+\> $+$ an {\bf atomic group radii} file defining the radii of atoms\\
+\> \> $\rightarrow$ sbl-vorlume-pdb.exe
+\end{tabbing} 
+
+\hrulefill
+
+\begin{columns}
+\column{.45\textwidth}
+
+{\underline {\bf Output:} }
+\begin{tabbing}
+\hspace{0.03\linewidth}
+\= \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
+\sred{Boundary of Union of Balls:} \\
+$\rightarrow$ stored as XML archive\\
+$\rightarrow$ stored as visualization file\\
+\> for VMD / PyMOL
+\end{tabbing} 
+
+\begin{tabbing}
+\hspace{0.03\linewidth}
+\= \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
+\sred{Volume and Surface areas:} \\
+$\rightarrow$ stored as XML archive\\
+\> decomposed by atom / 3D ball
+\end{tabbing} 
+
+\column{.45\textwidth}
+%\vspace{-0.5cm}
+\centerline{\includegraphics[width=3.5cm]{FIG/Space_filling_model_surface_volume_logo}}
+\end{columns}
+
+\end{frame}
+%%endslide
+
+
+%%startslide 
+\begin{frame}
+\frametitle{\codec{sbl-vorlume-*}: Methods}
+%\small
+\footnotesize
+%\scriptsize
+%\tiny
+\centerline{\includegraphics[width=12cm]{FIG/sbl-vorlume-pdb__workflow}}
+
+\begin{tabbing}
+\hspace{0.03\linewidth}
+\= \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
+\sred{Key algorithms:} \\
+-- {\bf Computing the $\alpha$-complex} of the input atoms\\
+-- {\bf Computing the boundary} of  the union of the input atoms\\
+-- {\bf Computing the volume} of each restriction of input atoms to its Voronoi cell
+\end{tabbing} 
+\end{frame}
+%%endslide
+
+%%startslide 
+\begin{frame}
+\frametitle{\codec{sbl-ballcovor-*}: Goals}
+%\small
+\footnotesize
+%\scriptsize
+%\tiny
+
+\begin{tabbing}
+\hspace{0.03\linewidth} \= \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
+\sred{Terminology:} \\
+-- {\bf Boundary}: what do I mean ?\\
+-- {\bf Cavity}: what do I mean ?
+\end{tabbing} 
+
+\begin{tabbing}
+\hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \kill
+\sred{Problem:} \\
+-- Given a molecular structure or a family of 3D balls:\\
+\>  What is the {\bf surface area / volume} of the union of the atoms / 3D balls ?\\
+\>  What is the surface area / volume of the {\bf cavities} ?\\
+\>  What are the atoms / 3D balls that are {\bf buried} (i.e with no surface
+area) ?
+\end{tabbing} 
+
+\centerline{\includegraphics[width=4cm]{FIG/ballcovor-restrictions}}
+
+\end{frame}
+%%endslide
+
+%%startslide 
+\begin{frame}
+\frametitle{\codec{sbl-ballcovor-*}: I / O}
+%\small
+\footnotesize
+%\scriptsize
+%\tiny
+
+{\underline {\bf Input:} }
+
+\begin{tabbing}
+\hspace{0.03\linewidth} \= \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
+\sred{Collection of 3D balls:} \\
+-- from a {\bf text file} listing the 3D balls\\
+\> \> $\rightarrow$ sbl-ballcovor-txt.exe\\
+-- from a {\bf PDB file} defining a molecule \\
+\> $+$ an {\bf atomic group radii} file defining the radii of atoms\\
+\> \> $\rightarrow$ sbl-ballcovor-pdb.exe
+\end{tabbing} 
+
+\hrulefill
+
+\begin{columns}
+\column{.45\textwidth}
+
+{\underline {\bf Output:} }
+\begin{tabbing}
+\hspace{0.03\linewidth}
+\= \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
+\sred{Boundary of Union of Balls:} \\
+$\rightarrow$ stored as XML archive\\
+$\rightarrow$ stored as visualization file\\
+\> for VMD / PyMOL
+\end{tabbing} 
+
+\begin{tabbing}
+\hspace{0.03\linewidth}
+\= \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
+\sred{Volume and Surface areas:} \\
+$\rightarrow$ stored as XML archive\\
+\> decomposed by atom / 3D ball
+\end{tabbing} 
+
+\column{.45\textwidth}
+%\vspace{-0.5cm}
+\centerline{\includegraphics[width=3.5cm]{FIG/Space_filling_model_surface_volume_logo}}
+\end{columns}
+
+\end{frame}
+%%endslide
+
+
+%%startslide 
+\begin{frame}
+\frametitle{\codec{sbl-ballcovor-*}: Methods}
+%\small
+\footnotesize
+%\scriptsize
+%\tiny
+\centerline{\includegraphics[width=12cm]{FIG/sbl-ballcovor-pdb__workflow}}
+
+\begin{tabbing}
+\hspace{0.03\linewidth}
+\= \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
+\sred{Key algorithms:} \\
+-- {\bf Computing the $\alpha$-complex} of the input atoms\\
+-- {\bf Computing the boundary} of  the union of the input atoms\\
+-- {\bf Computing the volume} of each restriction of input atoms to its Voronoi cell
+\end{tabbing} 
+\end{frame}
+%%endslide
+
 
 
 
