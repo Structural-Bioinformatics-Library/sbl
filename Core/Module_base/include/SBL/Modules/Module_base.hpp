@@ -81,14 +81,11 @@ namespace SBL
 
       std::string                                  m_module_instance_name;
 
-      Self*                                        m_next_module;
-
     public:
 
       inline Module_base(const std::string& module_display_name = "")
 	: m_description(NULL),
-	  m_module_instance_name(""),
-	  m_next_module(NULL)
+	  m_module_instance_name("")
       {
 	if(module_display_name.compare("") != 0)
 	  m_description = new boost::program_options::options_description(module_display_name);
@@ -99,9 +96,6 @@ namespace SBL
 	if(m_description != NULL) 
 	  delete m_description;
 	this->m_description = NULL;
-	if(this->m_next_module != NULL)
-	  delete this->m_next_module;
-	this->m_next_module = NULL;
       }
 
       //! \name Next Modules Management
@@ -119,24 +113,6 @@ namespace SBL
 	return this->m_module_instance_name;
       }
 
-      bool has_next_module(void)const
-      {
-	return this->m_next_module != NULL;
-      }
-
-      Self* add_next_module(void)
-      {
-	Self* other = this->clone();
-	this->m_next_module = other;
-	other->m_next_module = NULL;
-	return other;
-      }
-
-      Self* get_next_module(void)
-      {
-	return this->m_next_module;
-      }
-
       //! @}
       //! \name Mandatory Requirements
       //! @{
@@ -145,9 +121,6 @@ namespace SBL
 
       //! Runs the module following the input options.
       virtual void run(bool verbose = true, std::ostream& out = std::cout) = 0;
-
-      //! Checks that all the input options were set
-      virtual bool is_runnable(void)const = 0;
 
       //! Reports high-level statistics on the module.
       virtual void statistics(std::ostream& out) = 0;
@@ -179,8 +152,14 @@ namespace SBL
       //! Reports the output and statistics in output files.
       virtual void report(const std::string& prefix) {}
 
-      //! Checks that this module defiens a logical operator.
+      //! Checks that all the input options were set
+      virtual bool is_runnable(void)const {return true;}
+
+      //! Checks that this module defines a logical operator.
       virtual bool is_logical_module(void)const {return false;}
+
+      //! Checks that this module defines a collection of modules.
+      virtual bool is_modules_collection(void)const {return false;}
 
       //! @}
 

@@ -592,9 +592,9 @@ T_Space_filling_model_interface_finder_module<ModuleTraits>::
 T_Space_filling_model_interface_finder_module(const Self& other)
   : Base(other),
     m_only_interchains_contacts(other.m_only_interchains_contacts),
-    m_threshold(0),
-    m_added_radius(1.4),
-    m_alpha_complex(NULL)
+    m_threshold(other.m_threshold),
+    m_added_radius(other.m_added_radius),
+    m_alpha_complex(other.m_alpha_complex)
 {
 }
 

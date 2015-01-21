@@ -230,39 +230,47 @@ combinatorial.
 
 \include example_module_optional.cpp
 
-\subsection sec-application-module-base-using-repeated Example with a repeated module
+\subsection sec-application-module-base-using-repeated Example with multiple instances of a module
+
+
+
+
 
 \toblue{
+
+TODO : shared input vs individual input
+
+
 We will see now how to repeat the calculations of one module with
 different input data. 
 
 This is done using the class
-SBL::Modules::Modules_collection\<\TParam{ModuleBase},
-\TParam{SetVariableInput}\> : this class contains an array
-of\TParam{ModuleBase}, the type of the module to repeat.
+SBL::Modules::T_Modules_collection\<\TParam{Module},
+\TParam{SetIndividualInput}\> : this class contains an array
+of\TParam{Module}, the type of the module to repeat.
 
 The initialization of the input data of a Module collection is done as
-for the \TParam{ModuleBase} type, except two things:
+for the \TParam{Module} type, except two things:
 
 \li first, the methods related to the input data are accessible
 through a template module :
 SBL::Modules::Modules_collection::get_template_module . This module
-will be used for creating different instantiations of the module of
-type \TParam{ModuleBase} that share the same input data. For example,
-if an input data of \TParam{ModuleBase} is accessible through the
+will be used by the copy constructor creating the instances of the module of
+type \TParam{Module} that share the same input data. For example,
+if an input data of \TParam{Module} is accessible through the
 method get_input_data(), then ones will have to call the method
 SBL::Modules::Modules_collection::get_template_module().get_input_data()
 to access this input data.
 
 \li second, the input data that varies are set using the method
-SBL::Modules::Modules_collection::set_variable_input : this method
+SBL::Modules::Modules_collection::set_individual_inputs : this method
 takes a range of data (an iterator begin and an iterator end) and (i)
-creates one module \TParam{ModuleBase} per item in the range by
+creates one module \TParam{Module} per item in the range by
 copying the template module, (ii) call the functor
-\TParam{SetVariableInput} over each created module to set the variable
-data. The functor \TParam{SetVariableInput} just takes as arguments an
-item corresponding to the variable input data, and a module of type
-\TParam{ModuleBase}, and sets the input data of this module.
+\TParam{SetIndividualInput} over each created module to set the individual
+data. The functor \TParam{SetIndividualInput} just takes as arguments an
+item corresponding to the individual input data, and a module of type
+\TParam{Module}, and sets the input data of this module.
 
 
 When an object of the class SBL::Modules::Modules_collection will be
@@ -270,6 +278,10 @@ run, it will iterate over all the modules it contains and run them in
 the order they were created. The same operations will be done for the
 statistics and report methods.
 }
+
+
+
+
 
 \include example_module_with_loop_flow.cpp
 

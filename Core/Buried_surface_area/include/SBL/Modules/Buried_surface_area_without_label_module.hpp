@@ -143,9 +143,6 @@ namespace SBL
       //! Parameter checking that the output number type is interval.
       bool                 m_is_interval;
 
-      //! Tag checking that this object was cloned (used in the destructor)
-      bool                 m_is_cloned;
-
       //! \cond INTERNAL_PUBLIC_METHODS
 
       //! @}
@@ -244,8 +241,7 @@ namespace SBL
     T_Buried_surface_area_without_label_module(void)
       : Base("Buried Surface Area"),
 	m_buried_surface_area(NULL),
-	m_is_interval(false),
-	m_is_cloned(false)
+	m_is_interval(false)
     {
       this->get_options()->add_options()
 	("bsa-intervals",
@@ -256,10 +252,10 @@ namespace SBL
     T_Buried_surface_area_without_label_module<ModuleTraits>::
     T_Buried_surface_area_without_label_module(const Self& other)
       : Base(),
+	m_is_in_partner(other.m_is_in_partner),
 	m_alpha_complex(other.m_alpha_complex),
-	m_buried_surface_area(other.m_buried_surface_area),
-	m_is_interval(other.m_is_interval),
-	m_is_cloned(true)
+	m_buried_surface_area(NULL),
+	m_is_interval(other.m_is_interval)
     {
     }
   
@@ -267,7 +263,7 @@ namespace SBL
     T_Buried_surface_area_without_label_module<ModuleTraits>::
     ~T_Buried_surface_area_without_label_module(void)
     {
-      if(!this->m_is_cloned && this->m_buried_surface_area != NULL) 
+      if(this->m_buried_surface_area != NULL) 
 	delete this->m_buried_surface_area;
       this->m_buried_surface_area = NULL;
     }
@@ -312,8 +308,7 @@ namespace SBL
     T_Buried_surface_area_without_label_module<ModuleTraits>::
     run(bool verbose, std::ostream& out)
     {
-      if(this->m_buried_surface_area == NULL)
-	this->m_buried_surface_area = new Buried_surface_area(*this->get_alpha_complex());
+      this->m_buried_surface_area = new Buried_surface_area(*this->get_alpha_complex());
     }
 
 
