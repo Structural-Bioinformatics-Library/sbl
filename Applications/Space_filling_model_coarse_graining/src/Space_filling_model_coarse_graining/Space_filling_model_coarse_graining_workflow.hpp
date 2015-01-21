@@ -66,8 +66,12 @@
 #include "Space_filling_model_interpolated_approximation_module.hpp"
 #endif
 
-#ifndef _SBL_MODELS_INDEX_LOOP_SPECIFIER_HPP_
-#include <SBL/Models/Index_loop_specifier.hpp>
+// #ifndef _SBL_MODELS_INDEX_LOOP_SPECIFIER_HPP_
+// #include <SBL/Models/Index_loop_specifier.hpp>
+// #endif
+
+#ifndef _SBL_MODELS_FOR_LOOP_SPECIFIER_HPP_
+#include <SBL/Models/For_loop_specifier.hpp>
 #endif
 
 //List of classes
@@ -114,14 +118,17 @@ public:
   //! \copydoc T_Space_filling_model_coarse_graining_traits::File_loader  
   typedef typename Traits::File_loader                                                    File_loader;
 
+  // //! \brief Conjunction module enriched with a method to return the number of iterations over the input data.
+  // struct Annotations_and_molecule_module : public SBL::Modules::T_Module_conjunction<Annotations_loader, File_loader>  
+  // {
+  //   inline unsigned get_end_index(void)
+  //   {
+  //     return this->get_conjunction_2()->get_number_of_data();
+  //   }
+  // };
+
   //! \brief Conjunction module enriched with a method to return the number of iterations over the input data.
-  struct Annotations_and_molecule_module : public SBL::Modules::T_Module_conjunction<Annotations_loader, File_loader>  
-  {
-    inline unsigned get_end_index(void)
-    {
-      return this->get_conjunction_2()->get_number_of_data();
-    }
-  };
+  typedef SBL::Modules::T_Module_conjunction<Annotations_loader, File_loader>             Annotations_and_molecule_module;
 
   //! \copydoc SBL::Modules::T_Alpha_complex_of_molecular_model_module
   typedef SBL::Modules::T_Alpha_complex_of_molecular_model_module<Traits>                 Alpha_complex_module;
@@ -156,7 +163,12 @@ private:
   //! \copydoc T_Space_filling_model_surface_volume_traits::Alpha_complex_input_builder
   typedef typename Traits::Alpha_complex_input_builder                     Alpha_complex_input_builder;
 
+
   //! \cond INTERNAL_PUBLIC_METHODS
+
+  class Get_begin_iterator;
+
+  class Is_continuing;
 
   struct Set_particles_for_acomplex;
 
@@ -224,22 +236,62 @@ private :
 
 //! \cond INTERNAL_PUBLIC_METHODS
 
+template <class Traits, class OutputArchive>
+class T_Space_filling_model_coarse_graining_workflow<Traits, OutputArchive>::
+  Get_begin_iterator
+{
+public:
+  inline void operator()(SBL::Modules::Module_base& module, unsigned& index)
+  {
+    index = 0;
+  }
+};//end class Get_begin_iterator
+
+template <class Traits, class OutputArchive>
+class T_Space_filling_model_coarse_graining_workflow<Traits, OutputArchive>::
+  Is_continuing
+{
+public:
+  inline bool operator()(SBL::Modules::Module_base& module, const unsigned& index)
+  {
+    Annotations_and_molecule_module& and_module = (Annotations_and_molecule_module&)module;
+    return index < and_module.get_conjunction_2()->get_number_of_data();
+  }
+};//end class Is_continuing
+
 //! \brief Loop specifier for setting the input particles of the alpha-complex module.
 //! \details It is used when approximations are done independently for several sets of particles within the whole input set of particles.
 template <class Traits, class OutputArchive>
 struct T_Space_filling_model_coarse_graining_workflow<Traits, OutputArchive>::
-  Set_particles_for_acomplex : public SBL::Models::T_Index_loop_specifier<Annotations_and_molecule_module>
+  Set_particles_for_acomplex : public SBL::Models::T_For_loop_specifier<unsigned, Get_begin_iterator, Is_continuing>
 {
   inline void update_module(SBL::Modules::Module_base& module_in, SBL::Modules::Module_base& module_out)
   {
     Annotations_and_molecule_module& and_module = (Annotations_and_molecule_module&)module_in;
     Alpha_complex_module& alpha_complex_module = (Alpha_complex_module&)module_out;
 
-    Alpha_complex_input_builder()(*and_module.get_conjunction_2(), this->get_index(), alpha_complex_module);
+    Alpha_complex_input_builder()(*and_module.get_conjunction_2(), this->get_iterator(), alpha_complex_module);
     for(unsigned i = 0; i < alpha_complex_module.get_particles().size(); i++)
       (*and_module.get_conjunction_1())(alpha_complex_module.get_particles()[i]);
   }
 };//end struct Set_particles_for_acomplex
+
+// //! \brief Loop specifier for setting the input particles of the alpha-complex module.
+// //! \details It is used when approximations are done independently for several sets of particles within the whole input set of particles.
+// template <class Traits, class OutputArchive>
+// struct T_Space_filling_model_coarse_graining_workflow<Traits, OutputArchive>::
+//   Set_particles_for_acomplex : public SBL::Models::T_Index_loop_specifier<Annotations_and_molecule_module>
+// {
+//   inline void update_module(SBL::Modules::Module_base& module_in, SBL::Modules::Module_base& module_out)
+//   {
+//     Annotations_and_molecule_module& and_module = (Annotations_and_molecule_module&)module_in;
+//     Alpha_complex_module& alpha_complex_module = (Alpha_complex_module&)module_out;
+
+//     Alpha_complex_input_builder()(*and_module.get_conjunction_2(), this->get_index(), alpha_complex_module);
+//     for(unsigned i = 0; i < alpha_complex_module.get_particles().size(); i++)
+//       (*and_module.get_conjunction_1())(alpha_complex_module.get_particles()[i]);
+//   }
+// };//end struct Set_particles_for_acomplex
 
 template <class Traits, class OutputArchive>
 T_Space_filling_model_coarse_graining_workflow<Traits, OutputArchive>::
