@@ -155,11 +155,17 @@ namespace SBL
       //! Runs the module following the input options.
       void run(bool verbose = true, std::ostream& out = std::cout)
       {
-	for(unsigned i = 0; i < this->get_number_of_modules(); i++)
+	int n = this->get_number_of_modules();
+#pragma omp parallel for
+	for(int i = 0; i < n; i++)
 	  {
-	    if(verbose)
-	      out << "Running instance " << this->get_module(i)->get_module_instance_name() << std::endl;
-	    this->get_module(i)->run(verbose, out);
+// #pragma omp master
+// 	    {
+	      if(verbose)
+		out << "Running instance " << this->m_modules[i]->get_module_instance_name() << std::endl;
+// 	    }
+// #pragma omp atomic
+	    this->m_modules[i]->run(verbose, out);
 	  }
       }
 
@@ -192,15 +198,9 @@ namespace SBL
     public:
 
       //! Const access to the options' description of the module.
-      const boost::program_options::options_description* get_options(void)const 
+      boost::program_options::options_description add_options(void)const 
       {
-	return this->get_template_module()->get_options();
-      }
-
-      //! Access to the options' description of the module.
-      boost::program_options::options_description*& get_options(void)
-      {
-	return this->get_template_module()->get_options();
+      	return this->get_template_module()->add_options();
       }
 
       //! Checks that the input options' values are coherent.

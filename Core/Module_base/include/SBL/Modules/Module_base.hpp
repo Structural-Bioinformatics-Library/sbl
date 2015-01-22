@@ -55,7 +55,68 @@ namespace SBL
   {
 
     //List of classes
+    template <class Dummy>
+    class T_Module_option_description;
+
+    //List of classes
     class Module_base;
+
+    /**
+       \addPackageInternalComponent{Module_base, T_Module_option_description,
+       \brief Base module from which any module should inherit.
+       
+       \details
+       Requirements are...
+       }
+    */
+    template <class Dummy = void>
+    class T_Module_option_description
+    {
+
+    public:
+
+      typedef T_Module_option_description<Dummy> Self;
+
+    private:
+
+      static boost::program_options::options_description* s_description;
+
+    public:
+
+      //! Access to the options' description of the module.
+      static boost::program_options::options_description*& get_options(void) 
+      {
+	return Self::s_description;
+      }
+
+      static bool has_options(void) 
+      {
+	return Self::get_options() != NULL;
+      }
+
+      static void delete_options(void) 
+      {
+	if(Self::has_options())
+	  delete Self::get_options();
+	Self::get_options() = NULL;
+      }
+
+      static void initialize_options(const std::string& caption) 
+      {
+	if(!Self::has_options())
+	  Self::get_options() = new boost::program_options::options_description(caption);
+      }
+
+      virtual boost::program_options::options_description add_options(void)const 
+      {
+	return boost::program_options::options_description();
+      }
+    };
+
+    template <class Dummy>
+    boost::program_options::options_description*
+    T_Module_option_description<Dummy>::s_description = NULL;
+    
 
     /**
        \addPackageComponent{Module_base, Module_base,
@@ -64,38 +125,33 @@ namespace SBL
        Requirements are...
        }
     */
-    class  Module_base
+    class  Module_base : public T_Module_option_description<>
     {
 
       //Types
 
     public:
 
-      typedef Module_base Self;
+      typedef Module_base                   Self;
+
+      typedef T_Module_option_description<> Base;
 
       //Attributes
 
     private:
 
-      boost::program_options::options_description* m_description;
-
-      std::string                                  m_module_instance_name;
+      std::string  m_module_instance_name;
 
     public:
 
-      inline Module_base(const std::string& module_display_name = "")
-	: m_description(NULL),
+      inline Module_base(void)
+	: Base(),
 	  m_module_instance_name("")
       {
-	if(module_display_name.compare("") != 0)
-	  m_description = new boost::program_options::options_description(module_display_name);
       }
 
       inline virtual ~Module_base(void)
       {
-	if(m_description != NULL) 
-	  delete m_description;
-	this->m_description = NULL;
       }
 
       //! \name Next Modules Management
@@ -136,12 +192,6 @@ namespace SBL
       //! @{
 
     public:
-
-      //! Const access to the options' description of the module.
-      virtual const boost::program_options::options_description* get_options(void)const {return this->m_description;}
-
-      //! Access to the options' description of the module.
-      virtual boost::program_options::options_description*& get_options(void) {return this->m_description;}
 
       //! Checks that the input options' values are coherent.
       virtual bool check_options(std::string& message)const {return true;}

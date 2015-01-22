@@ -33,6 +33,10 @@
    \author Frederic Cazals and Tom Dreyfus
  */
 
+#ifndef _SBL_MODULES_MODULE_BASE_HPP_
+#include <SBL/Modules/Module_base.hpp>
+#endif
+
 #ifndef _BOOST_PROGRAM_OPTIONS_HPP_
 #define _BOOST_PROGRAM_OPTIONS_HPP_
 #include <boost/program_options.hpp>
@@ -59,35 +63,26 @@ namespace SBL
        Requirements are...
        }
     */
-    class  Loader_base
+    class  Loader_base : public T_Module_option_description<>
     {
 
       //Types
 
     public:
 
-      typedef Loader_base Self;
+      typedef Loader_base                   Self;
 
-      //Attributes
-
-    protected:
-
-      boost::program_options::options_description* m_description;
+      typedef T_Module_option_description<> Base;
 
     public:
 
-      inline Loader_base(const std::string& module_display_name = "")
-	: m_description(NULL)
+      inline Loader_base(void)
       {
-	if(module_display_name.compare("") != 0)
-	  m_description = new boost::program_options::options_description(module_display_name);
       }
 
 
       inline virtual ~Loader_base(void)
       {
-	if(m_description != NULL)
-	  delete m_description;
       }
 
       //! \name Mandatory Requirements
@@ -106,18 +101,6 @@ namespace SBL
 
       //! Return the name of the class itself.
       virtual std::string get_name(void)const = 0;
-
-      //! @}
-      //! \name Optional Requirements
-      //! @{
-
-    public:
-
-      //! Const access to the options' description of the module.
-      virtual const boost::program_options::options_description* get_options(void)const {return this->m_description;}
-
-      //! Access to the options' description of the module.
-      virtual boost::program_options::options_description*& get_options(void) {return this->m_description;}
 
       //! @}
 

@@ -193,11 +193,8 @@ namespace SBL
 
     public:
 
-      //! \copydoc SBL::Modules::Loader_base::get_options(void)const
-      inline const boost::program_options::options_description* get_options(void)const;
-
-      //! \copydoc SBL::Modules::Loader_base::get_options(void)
-      inline boost::program_options::options_description*& get_options(void);
+      //! \copydoc SBL::Modules::Loader_base::add_options(void)const
+      inline boost::program_options::options_description add_options(void)const;
 
       //! @}
       
@@ -210,16 +207,8 @@ namespace SBL
     template <class PartnerLabelsTraits, class MediatorLabelsTraits, class ExtraLabelsTraits>
     T_Primitive_labels_loader<PartnerLabelsTraits, MediatorLabelsTraits, ExtraLabelsTraits>::
     T_Primitive_labels_loader(void)
-      : Base("System's Labels Loader")
+      : Base()
     {
-      bool b1 = this->m_partner_classifier.set_options(*Base::get_options());
-      bool b2 = this->m_mediator_classifier.set_options(*Base::get_options());
-      bool b3 = this->m_extra_classifier.set_options(*Base::get_options());
-      if(!b1 && !b2 && !b3)
-	{
-	  delete  Base::get_options();
-	  Base::get_options() = NULL;
-	}
     }
 
     //! \endcond
@@ -318,19 +307,15 @@ namespace SBL
     }
   
     template <class PartnerLabelsTraits, class MediatorLabelsTraits, class ExtraLabelsTraits>
-    const boost::program_options::options_description*  
+    boost::program_options::options_description
     T_Primitive_labels_loader<PartnerLabelsTraits, MediatorLabelsTraits, ExtraLabelsTraits>::
-    get_options(void)const
+    add_options(void)const
     {
-      return Base::get_options();
-    }
-  
-    template <class PartnerLabelsTraits, class MediatorLabelsTraits, class ExtraLabelsTraits>
-    boost::program_options::options_description*&
-    T_Primitive_labels_loader<PartnerLabelsTraits, MediatorLabelsTraits, ExtraLabelsTraits>::
-    get_options(void)
-    {
-      return Base::get_options();
+      boost::program_options::options_description options("System's Labels Loader");
+      this->m_partner_classifier.set_options(options);
+      this->m_mediator_classifier.set_options(options);
+      this->m_extra_classifier.set_options(options);
+      return options;
     }
 
   }//end namespace Models

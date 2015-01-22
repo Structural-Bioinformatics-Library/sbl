@@ -109,6 +109,12 @@
 
 #include<boost/function.hpp>
 
+//TODO: add an option for showing over what is the collection !
+
+//TODO: every module should have its parameters accessible !
+
+//TODO: add the openmp parallel over the collections ! 
+
 namespace SBL
 {
 
@@ -363,7 +369,7 @@ namespace SBL
 
       std::set<Vertex>                                                  m_reports;
 
-      boost::program_options::options_description*                      m_optional_modules_description;
+      static boost::program_options::options_description                s_optional_modules_description;
 
       std::map<Vertex, bool>                                            m_optional_modules_tags;
 
@@ -472,8 +478,8 @@ namespace SBL
 
       inline std::string get_option_names_list(Vertex u);
 
-      template <class InputIterator>
-      inline std::string get_option_names_list(InputIterator begin, InputIterator end);
+      template <class OptionsVector>
+      inline std::string get_option_names_list(const OptionsVector& options);
 
       //! Starts a new step with the given name by starting the timer.
       inline void step_begin(Vertex u);
@@ -557,9 +563,6 @@ namespace SBL
 
       //! Registers a module with an input: note that modules are executed in a FIFO manner.
       inline void make_optional_module(Vertex u, const std::string& option_name, const std::string& option_helper);
-
-      //! Duplicate the module in another vertex: useful for avoiding duplication of the input options. 
-      inline Vertex copy_module(Vertex u, const std::string& name = "");
 
       //! Make a module that is the conjunction of the two input modules / loaders.
       template <class ModuleOrLoader1, class ModuleOrLoader2>
@@ -759,9 +762,8 @@ namespace SBL
 	out << "[fontsize=10, label=< <font color=\"black\"><b>" << this->m_self->get_step_name(v) << "</b></font>";	  
 	if(this->m_self->is_start_vertex(v))
 	  {
-	    if(this->m_self->m_optional_modules_description != NULL)
-	      out << "<br/><font color=\"black\">" << this->m_self->get_option_names_list(this->m_self->m_optional_modules_description->options().begin(),
-											  this->m_self->m_optional_modules_description->options().end()) << "</font> ";
+	    if(!T_Module_based_workflow<Dummy>::s_optional_modules_description.options().empty())
+	      out << "<br/><font color=\"black\">" << this->m_self->get_option_names_list(T_Module_based_workflow<Dummy>::s_optional_modules_description.options()) << "</font> ";
 	    out <<  ">, shape=diamond, fillcolor=gray, style=filled]"; 
 	  }
 
@@ -781,7 +783,7 @@ namespace SBL
 
 	else if(this->m_self->is_module_vertex(v))
 	  {
-	    if(this->m_self->get_module(v).get_options() != NULL && this->m_self->get_option_names_list(v).compare("") != 0)
+	    if(this->m_self->get_option_names_list(v).compare("") != 0)
 	      out << "<br/><font color=\"black\">" << this->m_self->get_option_names_list(v)  << "</font> ";
 	    out << ">";
 	    if(this->m_self->m_optional_modules_tags.find(v) != this->m_self->m_optional_modules_tags.end())
@@ -848,6 +850,9 @@ namespace SBL
       }
     };//end class Graph_property_label_writer
 
+    template <class Dummy>
+    boost::program_options::options_description
+    T_Module_based_workflow<Dummy>::s_optional_modules_description("Optional Modules");
 
     template <class Dummy>
     T_Module_based_workflow<Dummy>::T_Module_based_workflow(const std::string& application_name)
@@ -860,8 +865,7 @@ namespace SBL
 	m_log_file(NULL),
 	m_default_output_prefix(""),
 	m_output_directory("."),
-	m_optional_modules_description(NULL),
-	m_is_colored_log(false)
+      m_is_colored_log(false)
 
     {
       this->make_start_vertex();
@@ -882,9 +886,7 @@ namespace SBL
 	    it = boost::edges(this->m_graph).first; it != boost::edges(this->m_graph).second; it++)
 	this->m_graph[*it].clear();
 
-      if(this->m_optional_modules_description != NULL)
-	delete this->m_optional_modules_description;
-     
+      Self::delete_options() ;
     }
 
     template <class Dummy>
@@ -1240,9 +1242,8 @@ namespace SBL
     void 
     T_Module_based_workflow<Dummy>::make_default_options(void)
     { 
-
-      Base::get_options() = new boost::program_options::options_description("General Options");
-      Base::get_options()->add_options()
+      Self::initialize_options("General Options");
+      Self::get_options()->add_options()
 	("help,h",
 	 boost::program_options::value<bool>(&this->m_is_help)->implicit_value(true)->default_value(false), 
 	 "Print this help message.")
@@ -1271,28 +1272,22 @@ namespace SBL
     void 
     T_Module_based_workflow<Dummy>::make_options(void)
     { 
-      if(this->m_optional_modules_description != NULL)
-	Base::get_options()->add(*this->m_optional_modules_description);
+      if(!Self::s_optional_modules_description.options().empty())
+	Self::get_options()->add(Self::s_optional_modules_description);
 
       for(typename Workflow_graph_traits::vertex_iterator
 	    it = boost::vertices(this->m_graph).first; it != boost::vertices(this->m_graph).second; it++)
-	if(this->m_graph[*it].loader != NULL && this->m_graph[*it].loader->get_options() != NULL)
-	  if(Base::get_options() != NULL)
-	    Base::get_options()->add(*this->m_graph[*it].loader->get_options());
-	  else
-	    {
-	      Base::get_options() = new boost::program_options::options_description("Automaton");
-	      Base::get_options()->add(*this->m_graph[*it].loader->get_options());
-	    }
-	else if(this->m_graph[*it].module != NULL && this->m_graph[*it].module->get_options() != NULL)
+	if(this->m_graph[*it].loader != NULL)
 	  {
-	    if(Base::get_options() != NULL)
-	      Base::get_options()->add(*this->m_graph[*it].module->get_options());
-	    else
-	      {
-		Base::get_options() = new boost::program_options::options_description("Automaton");
-		Base::get_options()->add(*this->m_graph[*it].module->get_options());
-	      }
+	    boost::program_options::options_description options = this->m_graph[*it].loader->add_options();
+	    if(!options.options().empty())
+	      Self::get_options()->add(options);
+	  }
+	else if(this->m_graph[*it].module != NULL)
+	  {
+	    boost::program_options::options_description options = this->m_graph[*it].module->add_options();
+	    if(!options.options().empty())
+	      Self::get_options()->add(options);
 	  }
 
     }
@@ -1338,13 +1333,15 @@ namespace SBL
     }
 
     template <class Dummy>
-    template <class InputIterator>
+    template <class OptionsVector>
     std::string 
-    T_Module_based_workflow<Dummy>::get_option_names_list(InputIterator begin, InputIterator end)
+    T_Module_based_workflow<Dummy>::get_option_names_list(const OptionsVector& options)
     {
       std::string option_names;
-      for(InputIterator it = begin; it != end; it++)
-	option_names += "--" + (*it)->long_name() + "<br align=\"left\"/>";
+      for(unsigned i = 0; i < options.size(); i++)
+	{
+	  option_names += "--" + options[i]->long_name() + "<br align=\"left\"/>";
+	}
 
       return option_names;
     }
@@ -1355,12 +1352,14 @@ namespace SBL
     {
       assert(!this->is_start_vertex(u) && !this->is_end_vertex(u));
       
-      if(this->is_module_vertex(u) && this->get_module(u).get_options() != NULL)
-	return this->get_option_names_list(this->get_module(u).get_options()->options().begin(),
-					   this->get_module(u).get_options()->options().end());
-      else if(this->is_loader_vertex(u) && this->get_loader(u).get_options() != NULL)
-	return this->get_option_names_list(this->get_loader(u).get_options()->options().begin(),
-					   this->get_loader(u).get_options()->options().end());
+      if(this->is_module_vertex(u) && !this->get_module(u).add_options().options().empty())
+	{
+	  return this->get_option_names_list(this->get_module(u).add_options().options());
+	}
+      else if(this->is_loader_vertex(u) && !this->get_loader(u).add_options().options().empty())
+	{
+	  return this->get_option_names_list(this->get_loader(u).add_options().options());
+	}
       else
 	return "";
     }
@@ -1640,32 +1639,10 @@ namespace SBL
     {
       this->m_optional_modules_tags.insert(std::make_pair(u, false));
 
-      if(this->m_optional_modules_description == NULL)
-	this->m_optional_modules_description = new boost::program_options::options_description("Optional Modules");
-      this->m_optional_modules_description->add_options()
+      Self::s_optional_modules_description.add_options()
 	(option_name.c_str(),  
 	 boost::program_options::value<bool>(&this->m_optional_modules_tags[u])->implicit_value(true)->default_value(false), 
 	 option_helper.c_str());
-    }
-
-    template <class Dummy> 
-    typename T_Module_based_workflow<Dummy>::Vertex 
-    T_Module_based_workflow<Dummy>::copy_module(Vertex u, const std::string& name)
-    {
-      assert(this->is_module_vertex(u));
-      
-      Vertex v = boost::add_vertex(this->m_graph);
-      this->m_graph[v].module = this->get_module(u).clone();
-      this->m_graph[v].is_internal = true;
-
-      std::ostringstream oss;
-      if(name.empty())
-	oss << "Step " << (this->m_step_names.size() + 1);
-      else
-	oss << name;
-      this->set_step_name(v, oss.str());
-
-      return v;
     }
 
     template <class Dummy> 
@@ -1860,7 +1837,7 @@ namespace SBL
       this->make_options();
 
       boost::program_options::command_line_parser parser(argc,argv);
-      parser.allow_unregistered().options(*Base::get_options());
+      parser.allow_unregistered().options(*Self::get_options());
       boost::program_options::parsed_options parsed = parser.run();
       boost::program_options::variables_map vm;   
       boost::program_options::store(parsed, vm);
@@ -1878,14 +1855,14 @@ namespace SBL
       if(argc < 2 || this->is_help())
 	{ 
 	  std::cout << this->get_helper() << std::endl;
-	  std::cout << *Base::get_options() << std::endl;
+	  std::cout << *Self::get_options() << std::endl;
 	  exit(EXIT_SUCCESS);
 	}
       
       if(this->m_print_workflow)
 	{
 	  this->report(this->m_application_name + "_");
-	  std::cout << "run: dot -Tpdf " << this->m_application_name << "__workflow.dot -o " << this->m_application_name << "__workflow.pdf" << std::endl;
+	  std::cout << "For the workflow as pdf, run:\ndot -Tpdf " << this->m_application_name << "__workflow.dot -o " << this->m_application_name << "__workflow.pdf" << std::endl;
 	  exit(EXIT_SUCCESS);
 	}
 

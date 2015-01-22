@@ -152,7 +152,7 @@ namespace SBL
 
       public:
 
-	inline bool set_options(boost::program_options::options_description& options)
+	inline bool set_options(boost::program_options::options_description& options)const
 	{
 	  return false;
 	}

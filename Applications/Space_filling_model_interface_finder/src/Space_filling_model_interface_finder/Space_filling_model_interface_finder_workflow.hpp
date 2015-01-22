@@ -252,7 +252,7 @@ initialize(void)
   Workflow_vertex bif = this->m_workflow.template register_module<BIF_module>("BIF");
   this->m_workflow.make_module_flow(annotations_and_mol_and_labels, bif, &set_annotated_molecule_and_label_identifier, "particles, annotations and labels");
 
-  Workflow_vertex bsas = this->m_workflow.template register_module<BSA_modules_collection>("BSA modules");
+  Workflow_vertex bsas = this->m_workflow.template register_module<BSA_modules_collection>("BSA modules (loop over root partner labels)");
   this->m_workflow.make_optional_module(bsas, "bsa", "Run BSA calculations");
   this->m_workflow.make_module_flow(bif, bsas, &set_label_identifier_for_BSA, "alpha-complex and partner's labels");
 

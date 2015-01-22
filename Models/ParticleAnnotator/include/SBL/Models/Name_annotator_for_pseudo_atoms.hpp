@@ -121,7 +121,7 @@ namespace SBL
 
     private:
 
-      std::string                        m_annotated_names_file_name;
+      static std::string                 s_annotated_names_file_name;
 
       std::map<std::string, std::string> m_annotated_names_map;
 
@@ -130,31 +130,37 @@ namespace SBL
     public:
 
       inline T_Name_annotator_for_pseudo_atoms(void)
-	: Base("Name Annotator"),
+	: Base(),
 	  m_field_type(NO_FIELD_TYPE)
       {
-	this->set_options(*Base::get_options());
       }
 
       inline ~T_Name_annotator_for_pseudo_atoms(void)
       {
       }
 
-      inline bool set_options(boost::program_options::options_description& options)
+      inline bool set_options(boost::program_options::options_description& options)const
       {
 	options.add_options()
-	  ("annotated-names",boost::program_options::value<std::string>(&this->m_annotated_names_file_name),"Annotated names file name");
+	  ("annotated-names",boost::program_options::value<std::string>(&Self::s_annotated_names_file_name),"Annotated names file name");
 	return true;
+      }
+
+      inline boost::program_options::options_description add_options(void)const
+      {
+	boost::program_options::options_description options("Name Annotator");
+	this->set_options(options);
+	return options;
       }
 
       inline bool check_options(std::string& message)const
       {
-	if(this->m_annotated_names_file_name.compare("") == 0)
+	if(Self::s_annotated_names_file_name.compare("") == 0)
 	  return true;
-	std::ifstream in(this->m_annotated_names_file_name.c_str());
+	std::ifstream in(Self::s_annotated_names_file_name.c_str());
 	if(!in.is_open())
 	  {
-	    message = "Error: cannot open annotated names file: " + this->m_annotated_names_file_name;
+	    message = "Error: cannot open annotated names file: " + Self::s_annotated_names_file_name;
 	    return false;
 	  }
 	else
@@ -164,7 +170,7 @@ namespace SBL
 
       inline std::string get_output_prefix(void)const
       {
-	boost::filesystem::path path(this->m_annotated_names_file_name);
+	boost::filesystem::path path(Self::s_annotated_names_file_name);
 	std::ostringstream prefix_oss;
 	prefix_oss << "_annotated_names_"  << path.stem().string() << "_";
 	return prefix_oss.str();
@@ -172,14 +178,14 @@ namespace SBL
 
       inline bool load(bool verbose, std::ostream& out)
       {
-	if(this->m_annotated_names_file_name.compare("") == 0)
+	if(Self::s_annotated_names_file_name.compare("") == 0)
 	  {
 	    this->m_field_type = RESIDUE_FIELD_TYPE;
 	    Default_annotated_name_for_pseudo_atoms()(this->m_annotated_names_map);
 	    return true;
 	  }
 
-	std::ifstream in(this->m_annotated_names_file_name.c_str());
+	std::ifstream in(Self::s_annotated_names_file_name.c_str());
 
 	std::string field;
 	in >> field;
@@ -226,6 +232,9 @@ namespace SBL
       }
 
     };
+
+    template <class SetAnnotatedName>
+    std::string T_Name_annotator_for_pseudo_atoms<SetAnnotatedName>::s_annotated_names_file_name = "";
 
   }//end namespace Models
 

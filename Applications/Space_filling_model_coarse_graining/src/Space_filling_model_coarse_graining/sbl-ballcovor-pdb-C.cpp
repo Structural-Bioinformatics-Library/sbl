@@ -156,7 +156,7 @@ typedef T_Space_filling_model_coarse_graining_workflow<Traits, boost::archive::x
 int main(int argc, char *argv[])
 {
   std::string specific_help = "";
-  Workflow workflow("sbl-ballcovor-pdb-C", specific_help);
+  Workflow workflow("sbl-ballcovor-pdb-C", specific_help, "loop over the constraints");
   workflow.start(argc, argv);
 
   return 0;

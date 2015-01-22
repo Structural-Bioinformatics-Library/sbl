@@ -280,23 +280,23 @@ namespace SBL
 
       //! Output inner approximation that is a selection of balls given by the greedy selection engine.
       std::vector<typename Medial_axis::Vertex_handle> m_selection;
-      
-      //! Parameter checkign that the number of connected components in the inner approximation has to be at most the one in the input domain.
-      bool              m_cc_enforced;
-
-      //! Parameter controlling the number of balls to be selected in the inner approximation.
-      int               m_n_selection;
-
-      //! Parameter controlling the number of balls to be selected in the inner approximation when using constraints.
-      int               m_constrained_n_selection;
-
-      //! Parameter controlling the number of balls to be selected by the ratio of the number of selected balls.
-      double            m_s_ratio;
-
-      //! Parameter controlling the number of balls to be selected by the volume ratio of the number of selected balls.
-      double            m_ratio;
 
       int               m_constrained_index;
+      
+      //! Parameter checkign that the number of connected components in the inner approximation has to be at most the one in the input domain.
+      static bool              s_cc_enforced;
+
+      //! Parameter controlling the number of balls to be selected in the inner approximation.
+      static int               s_n_selection;
+
+      //! Parameter controlling the number of balls to be selected in the inner approximation when using constraints.
+      static int               s_constrained_n_selection;
+
+      //! Parameter controlling the number of balls to be selected by the ratio of the number of selected balls.
+      static double            s_s_ratio;
+
+      //! Parameter controlling the number of balls to be selected by the volume ratio of the number of selected balls.
+      static double            s_ratio;
 
       //! \cond INTERNAL_PUBLIC_METHODS
 
@@ -368,11 +368,8 @@ namespace SBL
     
     public:
 
-      //! \copydoc SBL::Modules::Module_base::get_options(void)const
-      inline const boost::program_options::options_description* get_options(void)const;
-
-      //! \copydoc SBL::Modules::Module_base::get_options(void)
-      inline boost::program_options::options_description*& get_options(void);
+      //! \copydoc SBL::Modules::Module_base::add_options(void)const
+      inline boost::program_options::options_description add_options(void)const;
 
       //! \copydoc SBL::Modules::Module_base::check_options
       inline bool check_options(std::string& message)const;
@@ -396,6 +393,21 @@ namespace SBL
     };//end struct T_Space_filling_model_inner_approximation_module
 
     //Implementation
+
+    template <class ModuleTraits>
+    bool T_Space_filling_model_inner_approximation_module<ModuleTraits>::s_cc_enforced = false;
+
+    template <class ModuleTraits>
+    int T_Space_filling_model_inner_approximation_module<ModuleTraits>::s_n_selection = -1;
+
+    template <class ModuleTraits>
+    int T_Space_filling_model_inner_approximation_module<ModuleTraits>::s_constrained_n_selection = -1;
+
+    template <class ModuleTraits>
+    double T_Space_filling_model_inner_approximation_module<ModuleTraits>::s_s_ratio = -1;
+
+    template <class ModuleTraits>
+    double T_Space_filling_model_inner_approximation_module<ModuleTraits>::s_ratio = -1;
 
     //! \cond INTERNAL_PUBLIC_METHODS
 
@@ -605,24 +617,13 @@ namespace SBL
     template<class ModuleTraits>
     T_Space_filling_model_inner_approximation_module<ModuleTraits>::
     T_Space_filling_model_inner_approximation_module(void)
-      : Base("Inner Approximation"),
+      : Base(),
 	m_volume(-1),
 	m_boundary(NULL),
 	m_medial_axis(NULL),
 	m_greedy_selection(NULL),
-	m_cc_enforced(false),
-	m_n_selection(-1),
-	m_constrained_n_selection(-1),
-	m_s_ratio(-1),
-	m_ratio(-1),
 	m_constrained_index(0)
     {
-      Base::get_options()->add_options()
-	("n-inner-balls",boost::program_options::value<int>(&this->m_n_selection),"Select balls for inner selection until the input number of balls are selected")
-	("r-inner-balls",boost::program_options::value<double>(&this->m_s_ratio),"Select balls for inner selection until the input ratio of number of balls is reached")
-	("v-inner-balls",boost::program_options::value<double>(&this->m_ratio),"Select balls for inner selection until the input ratio of volumes is reached")
-	("cc-inner-balls",boost::program_options::value<bool>(&this->m_cc_enforced)->default_value(false)->implicit_value(true),"Enforce the maximal number of connected components of the inner selection to be identical to the input domain")
-	("constraint-n-inner-balls",boost::program_options::value<int>(&this->m_constrained_n_selection),"Select balls for inner selection until the input number of balls are selected for the constraints");
     }
 
     template<class ModuleTraits>
@@ -633,12 +634,7 @@ namespace SBL
 	m_boundary(NULL),
 	m_medial_axis(NULL),
 	m_greedy_selection(NULL),
-	m_cc_enforced(other.m_cc_enforced),
-	m_n_selection(other.m_n_selection),
-	m_constrained_n_selection(other.m_constrained_n_selection),
-	m_s_ratio(other.m_s_ratio),
-	m_ratio(other.m_ratio),
-	m_constrained_index(other.m_constrained_index)
+	m_constrained_index(0)
     {
     }
 
@@ -710,16 +706,16 @@ namespace SBL
 	delete this->m_greedy_selection;
       this->m_greedy_selection = new Greedy_selection(this->m_medial_axis->vertices_begin(), this->m_medial_axis->vertices_end());
      
-      if(this->m_constrained_index > 0 && this->m_constrained_n_selection > 0)
-	for(unsigned j = 0; j < this->m_constrained_n_selection &&
+      if(this->m_constrained_index > 0 && Self::s_constrained_n_selection > 0)
+	for(unsigned j = 0; j < Self::s_constrained_n_selection &&
 	      (*this->m_greedy_selection).number_of_remaining_arrangements() > 0; j++)
 	  {
 	    this->m_selection.push_back((*this->m_greedy_selection)());
 	    if(verbose)
 	      this->print_statistics_during_run(out);
 	  }
-      else if(this->m_n_selection > 0)
-	for(unsigned j = 0; j < this->m_n_selection &&
+      else if(Self::s_n_selection > 0)
+	for(unsigned j = 0; j < Self::s_n_selection &&
 	      (*this->m_greedy_selection).number_of_remaining_arrangements() > 0; j++)
 	  {
 	    this->m_selection.push_back((*this->m_greedy_selection)());
@@ -727,16 +723,16 @@ namespace SBL
 	      this->print_statistics_during_run(out);
 	  }
 
-      else if(this->m_ratio > 0)
-	while((*this->m_greedy_selection).weight_of_selection() / this->m_volume < this->m_ratio)
+      else if(Self::s_ratio > 0)
+	while((*this->m_greedy_selection).weight_of_selection() / this->m_volume < Self::s_ratio)
 	  {
 	    this->m_selection.push_back((*this->m_greedy_selection)());
 	    this->print_statistics_during_run(out);
 	  }
 
-      else if(this->m_s_ratio > 0)
+      else if(Self::s_s_ratio > 0)
       	while((double)(*this->m_greedy_selection).size_of_selection() / 
-      	      (double)(this->m_boundary->get_alpha_complex().number_of_vertices()) < this->m_s_ratio)
+      	      (double)(this->m_boundary->get_alpha_complex().number_of_vertices()) < Self::s_s_ratio)
       	  {
       	    this->m_selection.push_back((*this->m_greedy_selection)());
       	    this->print_statistics_during_run(out);
@@ -749,7 +745,7 @@ namespace SBL
 	    this->print_statistics_during_run(out);
 	  }
 
-      if(this->m_cc_enforced)
+      if(Self::s_cc_enforced)
 	{
 	  boost::tuple<unsigned, unsigned, unsigned> Betti = Get_Betti_numbers()(this->m_boundary->get_alpha_complex());	
 
@@ -770,7 +766,7 @@ namespace SBL
     T_Space_filling_model_inner_approximation_module<ModuleTraits>::
     is_runnable(void)const
     {
-      return this->m_volume > 0 && this->m_boundary != NULL;
+      return true;
     }
 
     template<class ModuleTraits>
@@ -799,19 +795,18 @@ namespace SBL
     }
 
     template<class ModuleTraits>
-    const boost::program_options::options_description*
+    boost::program_options::options_description
     T_Space_filling_model_inner_approximation_module<ModuleTraits>::
-    get_options(void)const
+    add_options(void)const
     {
-      return Base::get_options();
-    }
-
-    template<class ModuleTraits>
-    boost::program_options::options_description*&
-    T_Space_filling_model_inner_approximation_module<ModuleTraits>::
-    get_options(void)
-    {
-      return Base::get_options();
+      boost::program_options::options_description options("Inner Approximation");
+      options.add_options()
+	("n-inner-balls",boost::program_options::value<int>(&Self::s_n_selection),"Select balls for inner selection until the input number of balls are selected")
+	("r-inner-balls",boost::program_options::value<double>(&Self::s_s_ratio),"Select balls for inner selection until the input ratio of number of balls is reached")
+	("v-inner-balls",boost::program_options::value<double>(&Self::s_ratio),"Select balls for inner selection until the input ratio of volumes is reached")
+	("cc-inner-balls",boost::program_options::value<bool>(&Self::s_cc_enforced)->default_value(false)->implicit_value(true),"Enforce the maximal number of connected components of the inner selection to be identical to the input domain")
+	("constraint-n-inner-balls",boost::program_options::value<int>(&Self::s_constrained_n_selection),"Select balls for inner selection until the input number of balls are selected for the constraints");
+      return options;
     }
 
     template<class ModuleTraits>
@@ -819,27 +814,27 @@ namespace SBL
     T_Space_filling_model_inner_approximation_module<ModuleTraits>::
     check_options(std::string& message)const
     {
-      if(this->m_n_selection == 0)
+      if(Self::s_n_selection == 0)
 	{
 	  message = "Error: the number of selected balls inthe inner approximation should be strictely positive";
 	  return false;
 	}
-      if(this->m_s_ratio > 1)
+      if(Self::s_s_ratio > 1)
 	{
 	  message = "Error: the ratio of selected balls should be in between 0 and 1";
 	  return false;
 	}
-      if(this->m_ratio > 1)
+      if(Self::s_ratio > 1)
 	{
 	  message = "Error: the volume ratio should be in between 0 and 1";
 	  return false;
 	}
-      if((this->m_ratio >= 0) + (this->m_s_ratio >= 0) + (this->m_n_selection >= 0) > 1)
+      if((Self::s_ratio >= 0) + (Self::s_s_ratio >= 0) + (Self::s_n_selection >= 0) > 1)
 	{
 	  message = "Error: only one method is allowed for limiting the number of selected balls";
 	  return false;
 	}
-      if(this->m_constrained_n_selection == 0)
+      if(Self::s_constrained_n_selection == 0)
 	{
 	  message = "Error: number of selected balls in constraints should be strictely positive.";
 	  return false;
@@ -854,16 +849,16 @@ namespace SBL
     {
       std::string prefix = Base::get_output_prefix();
       std::ostringstream oss;
-      if(this->m_cc_enforced)
+      if(Self::s_cc_enforced)
 	oss << "_cc_inner_balls_";
-      if(this->m_n_selection > 0)
-	oss << "_n_inner_balls_" << this->m_n_selection << "_";
-      if(this->m_s_ratio > 0)
-	oss << "_r_inner_balls_" << this->m_s_ratio << "_";
-      if(this->m_ratio > 0)
-	oss << "_v_inner_balls_" << this->m_ratio << "_";
-      if(this->m_constrained_n_selection > 0)
-	oss << "_constraint_n_inner_balls_" << this->m_constrained_n_selection << "_";
+      if(Self::s_n_selection > 0)
+	oss << "_n_inner_balls_" << Self::s_n_selection << "_";
+      if(Self::s_s_ratio > 0)
+	oss << "_r_inner_balls_" << Self::s_s_ratio << "_";
+      if(Self::s_ratio > 0)
+	oss << "_v_inner_balls_" << Self::s_ratio << "_";
+      if(Self::s_constrained_n_selection > 0)
+	oss << "_constraint_n_inner_balls_" << Self::s_constrained_n_selection << "_";
 	
       prefix += oss.str();
       return prefix;
