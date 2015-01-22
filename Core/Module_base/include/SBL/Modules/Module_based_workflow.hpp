@@ -109,8 +109,6 @@
 
 #include<boost/function.hpp>
 
-//TODO: add an option for showing over what is the collection !
-
 //TODO: every module should have its parameters accessible !
 
 //TODO: add the openmp parallel over the collections ! 
