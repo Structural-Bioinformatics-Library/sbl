@@ -77,7 +77,8 @@ Application_manager::
 run_application(void)
 {
   // parameters
-  std::string fname(                               this->vm["input-file"].as<std::string>() );
+  std::string fpath(                            this->vm["input-file"].as<std::string>() );
+  std::string fname =                           boost::filesystem::path(fpath).stem().string();
   std::string file_alphabet_fname(              this->vm["file-alphabet"].as<std::string>() );
   std::string analysis_alphabet_fname(          this->vm["analysis-alphabet"].as<std::string>() );
   std::string alphabet_map_fname(               this->vm["alphabet-conversion-map"].as<std::string>() );
@@ -104,18 +105,12 @@ run_application(void)
             << "    Alphabet conversion map file name: " << alphabet_map_fname << std::endl
             << std::endl;
   
-  Line_parser lp(fname);
+  Line_parser lp(fpath);
   std::string line;
-  std::string outfile;
-  // remove extension
-  unsigned last_index = fname.find_last_of(".");
-  if (last_index != std::string::npos)
-    outfile = fname.substr(0, last_index);
-  else
-    outfile = fname;
+  std::string outfile = fname;
   // specify some parameters in the file name
   if (convert_alphabet)
-    outfile += "_alpha_conv";
+    outfile += "_alpha-conv";
   if (special_out_of_sequence_symbol)
     outfile += "_pos.out";
   else

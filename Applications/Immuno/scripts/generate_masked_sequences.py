@@ -131,8 +131,8 @@ for i in range(nb_seq):
     end_seq = list(base_seq)
 
     # DEBUG
-    #print("".join(base_seq))
-    #print("".join(map(str, mask)))
+    # print("".join(base_seq))
+    # print("".join(map(str, mask)))
 
     # random positions before, chosen uniformly at random
     prefix = []
@@ -156,7 +156,7 @@ for i in range(nb_seq):
         # mutate masked positions:
         # choose a symbol uniformly at random in the masked positions
         masked_value = end_seq[random.choice(masked_pos)]
-        # and apply it to all the others
+        # and assign it to all the others
         for j in masked_pos:
             end_seq[j] = masked_value
 

@@ -21,7 +21,7 @@ if (SBL_FOUND)
 
   add_executable(test.exe test.cpp)
   
-  set(LIBS boost_program_options mpfr boost_serialization boost_timer boost_system) 
+  set(LIBS boost_program_options mpfr boost_serialization boost_timer boost_system boost_filesystem) 
 
   target_link_libraries(test.exe SBase CBase ${LIBS})
 
