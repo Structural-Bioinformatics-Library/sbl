@@ -882,7 +882,6 @@ get_minimal_code_length_from_frequencies(void)
       // -log(prod_i (p_i ^ n_i)) in log space. with p_i frequency of symbol i and
       // n_i number of occurences of symbol i
       acc += -log2(count / this->total_data_length) * count;
-      std::cerr << acc << std::endl;
     }
   return(acc);
 }
