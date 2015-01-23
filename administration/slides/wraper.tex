@@ -277,17 +277,16 @@ define a package + mention CGAL: the dvpt spirit
 \begin{tabbing}
 \hspace{0.03\linewidth} \= \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
 \sred{Terminology:} \\
--- {\bf Partner}: a family of atoms (e.g, a chain in a molecular structure)\\
--- {\bf Contact}: two atoms of $\neq$ partners making a contact\\
+-- {\bf Partner}: a collection of atoms (e.g: polypeptide chain, domain)\\
+-- {\bf Contact}: two atoms of $\neq$ partners making a {\em contact}\\
 -- {\bf Interface}: set of contacts between two $\neq$ partners
 \end{tabbing} 
 
 \begin{tabbing}
 \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \kill
-\sred{Problem:} \\
--- Given a molecular structure with its partners:\\
-\>  What are {\bf all the interfaces} ?\\
-\>  What are their geometry / topology ? (e.g, {\bf \# particles}, {\bf \# c.c.s})
+\sred{Problem:} given partners defining a molecular structure:\\
+-- List all interfaces between partners\\
+-- Report simple statistics for each interface: \# particles, \# c.c.s
 \end{tabbing} 
 
 \centerline{\includegraphics[width=4cm]{FIG/4D10-COP9signalosome}\hfill\includegraphics[width=4cm]{FIG/4D10-COP9signalosome-bif}}
@@ -314,7 +313,8 @@ define a package + mention CGAL: the dvpt spirit
 
 \begin{tabbing}
 \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \kill
-\sred{Partners definition:}\\
+\sred{Specification of partners:}\\
+todo: default???\\
 -- {\bf partners decomposition:} file describing the partners\\
 \> the chains for each partner\\
 \> the domains for each chain
@@ -332,8 +332,8 @@ define a package + mention CGAL: the dvpt spirit
 \hspace{0.03\linewidth}
 \= \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
 \sred{Binary Interfaces Graph:} \\
--- {\bf vertex}: chain / domain\\
--- {\bf edge}  : interface between chains / domains with\\
+-- {\bf vertex}: partner id\\
+-- {\bf edge}  : interface between partners\\
 \> \# atoms\\
 \> \# c.c.\\
 \end{tabbing} 
@@ -359,10 +359,14 @@ define a package + mention CGAL: the dvpt spirit
 \begin{tabbing}
 \hspace{0.03\linewidth}
 \= \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
+\sred{Key notions:} \\
+--{\bf Solvent Accessible Model (SAM):} van der Waals model with radius expansion\\
+--{\bf Contact:} atoms whose Voronoi restrictions intersect in the SAM\\
+\\
 \sred{Key steps:} \\
 -- {\bf Computing the $\alpha$-complex} of the input atoms\\
 -- {\bf Classifying the contacts} between $\neq$ chains / domains\\
--- {\bf Computing the c.cs} of non-empty interfaces\\
+-- {\bf Computing the connected components} of non-empty interfaces\\
 -- {\bf Computing the binary interfaces graph}\\
 -- Optionally : {\bf computing the BSA} for each partner \\
 \> Buried Surface Area of the partner against its complementary
@@ -487,23 +491,25 @@ define a package + mention CGAL: the dvpt spirit
 \begin{tabbing}
 \hspace{0.03\linewidth} \= \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
 \sred{Terminology:} \\
-Given a molecular structure:\\
-\> -- {\bf nested balls}: two 3D balls with the same center but different radii\\
-\> -- {\bf inner approximation}: a set of 3D balls included in the molecule\\
-\> -- {\bf outer approximation}: a set of 3D balls including the molecule\\
-\> -- {\bf volume-preserving approximation}: a set of 3D balls that best fits the molecule
+\> -- {\bf Molecule: } the molecule or complex to be approximated\\
+\> -- {\bf Concentric balls}: two 3D balls with the same center but different radii\\
+\> -- {\bf Inner approximation}: a set of 3D balls included in the molecule\\
+\>\> missed volume should be minimized\\
+\> -- {\bf outer approximation}: a set of 3D balls containing the molecule\\
+\>\> extra volume should be minimized\\
+\> -- {\bf volume preserving approximation}:\\
+\>\>  a set of 3D balls whose volume matches that of the molecule
 \end{tabbing} 
 
 \begin{tabbing}
 \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \kill
-\sred{Problem:} \\
--- Given a molecular structure and an integer $n$:\\
-\> How to find the $n$ balls that makes the best inner approximation of the molecule ?\\
-\> How to find $n$ nested balls with the inner ones to make an outer approximation ?\\
-\> How to deduce a volume-preserving approximation from the inner and outer approximations ?
+\sred{Problems:} given a budget of $n$ balls\\
+-- Find the best inner approximation with $n$ balls\\
+-- Find the best concentric outer approximation with $n$ balls\\
+-- Combine the inner/outer approximations to define a volume preserving approximation
 \end{tabbing} 
 
-\centerline{\includegraphics[width=7cm]{FIG/1fin-montage-v2}}
+\centerline{\includegraphics[width=6cm]{FIG/1fin-montage-v2}}
 
 \end{frame}
 %%endslide
@@ -534,10 +540,10 @@ Given a molecular structure:\\
 \begin{tabbing}
 \hspace{0.03\linewidth}
 \= \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
-\sred{Approximations:} \\
--- list of 3D balls of the inner approximation\\
--- list of 3D balls of the outer approximation\\
--- list of 3D balls of the volume-preserved approximation
+\sred{List of balls defining the approximations:} \\
+-- inner\\
+-- outer\\
+-- volume preserving
 \end{tabbing} 
 
 \column{.45\textwidth}
@@ -567,9 +573,9 @@ Given a molecular structure:\\
 -- {\bf Computing the medial-axis} of the union of the input atoms\\
 -- {\bf Computing the inner approximation}\\
 \> using a greedy strategy for selecting balls centered on the vertices of the medial-axis\\
--- optionnaly: {\bf computing the outer approximation}\\
+-- optional: {\bf computing the outer approximation}\\
 \> by growing the balls of the inner approximation\\
--- optionnaly: {\bf computing the volume-preserving approximation}\\
+-- Optional: {\bf computing the volume preserving approximation}\\
 \> by computing a linear interpolation of the radii of inner and outer balls
 \end{tabbing} 
 
@@ -716,7 +722,25 @@ $\rightarrow$ stored as XML archive\\
 
 Developper: ~ 10 slides
 
+
+slide 0: install and compilation: for end-users
+
 slide 1: design difficulties: slides 4 from slides-adt-reporting-2014.pdf
+
+slide 2: architecture of the code: core / models / applications
+
+slide 3: dependencies: boost / stl  / bla bla
+list and explain how to handle
+
+slide 4: doc = ???
+
+slide 5: applications and workflows and traits
+
+slides 6: traits?
+
+
+slide 7-8-9: developing an application
+
 slide 2: slides 5 from adt
 
 modules and workflows: slides 9 from adt-reporting
