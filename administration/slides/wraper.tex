@@ -188,6 +188,18 @@ comment on:
 
 1 slide on applications: key features
 
+-> 1 application $=$ executables solving the same problem with different data types
+
+e.g : volume of a union of balls or of a molecule
+
+e.g: interfaces within a binary complex or involved in an antibody / antigen complex
+
+-> demo examples provided (how to make a run) + --help option spirit + --workflow option spirit
+
+-> documentation $=$ user's manual describing goals and how to use applications
+
+-> tutorial on web-site
+
 \end{frame}
 %%endslide
 
@@ -201,6 +213,18 @@ comment on:
 %\tiny
 
 1 slide on applications: key features : instantiating classes and connecting modules?
+
+how to develop its own program using the SBL ?\\
+
+Three solutions:
+
+-- using an existing application with different input types -> traits
+
+-- replacing algorithms in existing applications -> modules
+
+-- assembling algorithms that already exist -> workflow 
+
+-> tutorial on web-site
 
 \end{frame}
 %%endslide
@@ -832,10 +856,176 @@ slide 2: slides 5 from adt
 
 modules and workflows: slides 9 from adt-reporting
 
+...
+
+how to develop an application using the SBL ?
+
+-- using an existing application, with different models
+
+-- -- using existing models
+
+-- -- creating its own models 
+
+-- creating an application using the workflow framework
+
+-- -- instantiating modules
+
+-- -- connecting them
+
+-- creating a program using modules
+
+-- -- using existing modules
+
+-- -- creating its own modules
+
+
 \end{frame}
 %%endslide
 
 
+%%startslide 
+\begin{frame}
+\frametitle{Development Difficulties}
+\small
+%\footnotesize
+%\scriptsize
+%\tiny
+
+\begin{tabbing}
+  \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \kill
+  \sred{Software re-usability and software documentation.}\\
+  \> Code duplication between applications.\\
+  \> Workflow for complex (of the order of 10 steps) applications.\\\\
+  \> {\bf Solution : modules}\\
+  \> \> $\rightarrow$ black box transforming an input onto an output,\\
+  \> \> $\rightarrow$ workflow connecting the modules within an application.\\\\
+%%
+  \sred{Internal use of the library within ABS.}\\
+  \>  Library deliberately {\bf tested internally} prior to the release\\
+  \>  Five PhD thesis started to use it.
+\end{tabbing} 
+
+\end{frame}
+%%endslide
+
+%%startslide
+\begin{frame}
+  \frametitle{Modules and Workflows}
+  \small
+
+
+  \begin{columns}[t]
+    \column{.55\textwidth}
+
+    \sred{Framework:}
+    \begin{tabbing}
+      \hspace{0.05\linewidth} \= \hspace{0.05\linewidth} \= \hspace{0.05\linewidth} \= \kill
+      \> {\bf Module}:\\
+      \> \> $\rightarrow$ acts like a black box with in /out\\
+      \> \> $\rightarrow$ has few requirements\\\\
+      \> {\bf Workflow}: graph $G$ connecting modules\\
+      \> \> $\rightarrow$ vertices $V:$ modules\\
+      \> \> $\rightarrow$ edges $E:$ functors\\
+      \> \> \> -- from output of a module\\
+      \> \> \> -- to input of another module\\\\
+      \> {\bf Traits}:\\
+      \> \> $\rightarrow$ defines the context\\
+      \> \> $\rightarrow$ uses models for instantiating modules\\
+    \end{tabbing}
+
+    \column{.35\textwidth}
+
+    \centerline{\includegraphics[height=7cm]{FIG/sbl-hierarchy}}
+
+  \end{columns}
+
+\end{frame}
+%%endslide
+
+%%startslide
+\begin{frame}
+  \frametitle{Modules}
+  \small
+
+ more on modules ?
+
+\end{frame}
+%%endslide
+
+%%startslide
+\begin{frame}
+  \frametitle{Workflow}
+  \small
+ more on workflows ?
+
+\end{frame}
+%%endslide
+
+%%startslide
+\begin{frame}
+  \frametitle{Traits}
+  \small
+
+    \sred{Goals:}
+    \begin{tabbing}
+      \hspace{0.05\linewidth} \= \hspace{0.05\linewidth} \= \hspace{0.05\linewidth} \= \kill
+      \> Ideally: One application $=$ One workflow\\
+      \> Problem: Same algorithms apply to different input\\
+      \> \> e.g: computing the volume of a set of 3D balls or of a molecule\\
+      \> Solution: Workflow parametrized by input type $\rightarrow$ Traits class
+    \end{tabbing}
+
+    \sred{Modules and Concepts:}
+    \begin{tabbing}
+      \hspace{0.05\linewidth} \= \hspace{0.05\linewidth} \= \hspace{0.05\linewidth} \= \kill
+      \> SBL concept: a package defining data structures representing the same concept\\
+      \> \> e.g: FileLoader, defines how to load a particular data structure\\
+      \> SBL model: a data structure following a SBL concept\\
+      \> \> e.g: PDB\_file\_loader, defines how to load a PDB file.\\ 
+      \> \> e.g: Sphere\_3\_file_loader, defines how to load a text file listing 3D spheres
+    \end{tabbing}
+
+    \sred{Example:}
+    \begin{tabbing}
+      \hspace{0.05\linewidth} \= \hspace{0.05\linewidth} \= \hspace{0.05\linewidth} \= \kill
+      \> Vorlume can be used over 3D spheres or molecules:\\
+      \> \> Traits class parametrized by FileLoader that could be\\
+      \> \> \> PDB\_file\_loader\\
+      \> \> \> Sphere\_3\_file\_loader
+    \end{tabbing}
+
+\end{frame}
+%%endslide
+
+%%startslide
+\begin{frame}
+  \frametitle{Compilation}
+  \small
+
+here, an example CMakeLIsts.txt
+
+comment on the  different lines
+
+\end{frame}
+%%endslide
+
+%%startslide
+\begin{frame}
+  \frametitle{Documentation}
+  \small
+
+link to the documentation:
+
+-- tutorial on development
+
+-- where to find the user manuals
+
+-- where to find the doc on modules
+
+-- where to find the models
+
+\end{frame}
+%%endslide
 
 
 
@@ -853,6 +1043,19 @@ modules and workflows: slides 9 from adt-reporting
 %\tiny
 
 Contributor: ~ 10 slides
+
+1) architecture of the Core library (include / examples / tests/ doc/ src)
+
+2) generic programing paradigm
+
+3) documentation using doxygen
+a) architecture
+b) macros
+
+4) scripts for managing packages and documentation
+
+5) link to tutorials
+
 \end{frame}
 %%endslide
 
