@@ -311,7 +311,7 @@ define a package + mention CGAL: the dvpt spirit
 -- {\bf vertex}: chain / domain\\
 -- {\bf edge}  : interface between chains / domains with\\
 \> \# atoms\\
-\> \# c.c.
+\> \# c.c.\\
 \end{tabbing} 
 
 \column{.45\textwidth}
@@ -360,9 +360,9 @@ define a package + mention CGAL: the dvpt spirit
 \sred{Terminology:} \\
 -- {\bf Partner}: a family of atoms (e.g, a chain in a molecular structure)\\
 -- {\bf Mediator}: molecules / atoms in between two partners (e.g, interfacial water)\\
--- {\bf Contact}: two atoms of $\neq$ partners making a contact, even through a mediator (mediated contact)\\
+-- {\bf Contact}: two atoms of $\neq$ partners in contact, even through a mediator\\
 -- {\bf Interface}: set of contacts between two $\neq$ partners\\ 
-\> {\bf bicolor} interface if no mediated contact, {\bf mediated} if only mediated contacts, {\bf tricolor} if all contacts. 
+\>{\bf bicolor} (without mediator), {\bf mediated} (only with mediator), {\bf tricolor} (all) 
 \end{tabbing} 
 
 \begin{tabbing}
@@ -412,7 +412,7 @@ define a package + mention CGAL: the dvpt spirit
 \begin{tabbing}
 \hspace{0.03\linewidth}
 \= \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
-\sred{Interfaces:} 
+\sred{Interfaces:}\\ 
 -- bicolor, mediated and tricolor\\
 -- decomposed by c.c.
 \end{tabbing} 
@@ -451,6 +451,107 @@ define a package + mention CGAL: the dvpt spirit
 
 \end{frame}
 %%endslide
+
+%%startslide 
+\begin{frame}
+\frametitle{\codec{sbl-ballcovor-pdb-U.exe}: Goals}
+%\small
+\footnotesize
+%\scriptsize
+%\tiny
+
+\begin{tabbing}
+\hspace{0.03\linewidth} \= \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
+\sred{Terminology:} \\
+Given a molecular structure:\\
+\> -- {\bf nested balls}: two 3D balls with the same center but different radii\\
+\> -- {\bf inner approximation}: a set of 3D balls included in the molecule\\
+\> -- {\bf outer approximation}: a set of 3D balls including the molecule\\
+\> -- {\bf volume-preserving approximation}: a set of 3D balls that best fits the molecule
+\end{tabbing} 
+
+\begin{tabbing}
+\hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \kill
+\sred{Problem:} \\
+-- Given a molecular structure and an integer $n$:\\
+\> How to find the $n$ balls that makes the best inner approximation of the molecule ?\\
+\> How to find $n$ nested balls with the inner ones to make an outer approximation ?\\
+\> How to deduce a volume-preserving approximation from the inner and outer approximations ?
+\end{tabbing} 
+
+\centerline{\includegraphics[width=7cm]{FIG/1fin-montage-v2}}
+
+\end{frame}
+%%endslide
+
+%%startslide 
+\begin{frame}
+\frametitle{\codec{sbl-ballcovor-pdb-U.exe}: I / O}
+%\small
+\footnotesize
+%\scriptsize
+%\tiny
+
+{\underline {\bf Input:} }
+
+\begin{tabbing}
+\hspace{0.03\linewidth} \= \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
+\sred{Molecular structure:} \\
+-- {\bf PDB}: file with options (load water, hetero-atoms, etc...)\\
+-- {\bf Atomic group radii}: model for the radii of atoms (e.g, default is vdW model)
+\end{tabbing} 
+
+\hrulefill
+
+\begin{columns}
+\column{.45\textwidth}
+
+{\underline {\bf Output:} }
+\begin{tabbing}
+\hspace{0.03\linewidth}
+\= \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
+\sred{Approximations:} \\
+-- list of 3D balls of the inner approximation\\
+-- list of 3D balls of the outer approximation\\
+-- list of 3D balls of the volume-preserved approximation
+\end{tabbing} 
+
+\column{.45\textwidth}
+%\vspace{-0.5cm}
+\centerline{\includegraphics[width=3.5cm]{FIG/Space_filling_model_coarse_graining_logo}}
+\end{columns}
+
+\end{frame}
+%%endslide
+
+
+%%startslide 
+\begin{frame}
+\frametitle{\codec{sbl-ballcovor-pdb-U.exe}: Methods}
+%\small
+\footnotesize
+%\scriptsize
+%\tiny
+%\centerline{\includegraphics[width=12cm]{FIG/sbl-ballcovor-pdb-U__workflow}}
+
+\begin{tabbing}
+\hspace{0.03\linewidth}
+\= \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
+\sred{Key steps:} \\
+-- {\bf Computing the $\alpha$-complex} of the input atoms\\
+-- {\bf Computing the boundary} of the union of the input atoms\\
+-- {\bf Computing the medial-axis} of the union of the input atoms\\
+-- {\bf Computing the inner approximation}\\
+\> using a greedy strategy for selecting balls centered on the vertices of the medial-axis\\
+-- optionnaly: {\bf computing the outer approximation}\\
+\> by growing the balls of the inner approximation\\
+-- optionnaly: {\bf computing the volume-preserving approximation}\\
+\> by computing a linear interpolation of the radii of inner and outer balls
+\end{tabbing} 
+
+\end{frame}
+%%endslide
+
 
 %%startslide 
 \begin{frame}
@@ -553,111 +654,6 @@ $\rightarrow$ stored as XML archive\\
 \end{tabbing} 
 \end{frame}
 %%endslide
-
-%%startslide 
-\begin{frame}
-\frametitle{\codec{sbl-ballcovor-*}: Goals}
-%\small
-\footnotesize
-%\scriptsize
-%\tiny
-
-\begin{tabbing}
-\hspace{0.03\linewidth} \= \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
-\sred{Terminology:} \\
-Given a family of input 3D balls / atoms:\\
-\> -- {\bf inner approximation}: a set of 3D balls included in the union of the input\\
-\> -- {\bf outer approximation}: a set of 3D balls including the union of the input\\
-\> -- {\bf volume-preserving approximation}: a set of 3D balls that best fits the union of the input
-\end{tabbing} 
-
-\begin{tabbing}
-\hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \kill
-\sred{Problem:} \\
--- Given a molecular structure or a family of 3D balls, and an integer $n$:\\
-\> How to find the $n$ balls that makes the best inner approximation of the input ?\\
-\> How to minimally grow the radii of those $n$ balls to make an outer approximation of the input ?\\
-\> How to deduce a volume-preserving approximation from the inner and outer approximations ?
-\end{tabbing} 
-
-\centerline{\includegraphics[width=7cm]{FIG/1fin-montage-v2}}
-
-\end{frame}
-%%endslide
-
-%%startslide 
-\begin{frame}
-\frametitle{\codec{sbl-ballcovor-*}: I / O}
-%\small
-\footnotesize
-%\scriptsize
-%\tiny
-
-{\underline {\bf Input:} }
-
-\begin{tabbing}
-\hspace{0.03\linewidth} \= \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
-\sred{Collection of 3D balls:} \\
--- from a {\bf text file} listing the 3D balls $\rightarrow$ \codec{sbl-ballcovor-txt.exe}\\
--- from a {\bf PDB file} defining a molecule $+$ {\bf atomic group radii} file $\rightarrow$ \codec{sbl-ballcovor-pdb-*}
-\end{tabbing} 
-
-\begin{tabbing}
-\hspace{0.03\linewidth} \= \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
-\sred{Restraining Residues:} \\
--- {\bf no restriction:} uniform approximation $\rightarrow$ \codec{sbl-ballcovor-pdb-U.exe}\\
--- {\bf restriction on all residues:} approximation over amino-acids\\
-\> \> $\rightarrow$ \codec{sbl-ballcovor-pdb-A.exe}\\
--- {\bf restriction on selected residues:} constrained approximation\\
-\> \> $\rightarrow$ \codec{sbl-ballcovor-pdb-C.exe}
-\end{tabbing} 
-
-\hrulefill
-
-\begin{columns}
-\column{.45\textwidth}
-
-{\underline {\bf Output:} }
-\begin{tabbing}
-\hspace{0.03\linewidth}
-\= \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
-\sred{Approximations:} \\
-$\rightarrow$ each approximation stored as text file\\
-$\rightarrow$ all approximations stored as one XML file\\
-$\rightarrow$ all approximations store as visualization file\\
-\> for VMD / PyMOL
-\end{tabbing} 
-
-\column{.45\textwidth}
-%\vspace{-0.5cm}
-\centerline{\includegraphics[width=3.5cm]{FIG/Space_filling_model_coarse_graining_logo}}
-\end{columns}
-
-\end{frame}
-%%endslide
-
-
-%%startslide 
-\begin{frame}
-\frametitle{\codec{sbl-ballcovor-*}: Methods}
-%\small
-\footnotesize
-%\scriptsize
-%\tiny
-\centerline{\includegraphics[width=12cm]{FIG/sbl-ballcovor-pdb-U__workflow}}
-
-\begin{tabbing}
-\hspace{0.03\linewidth}
-\= \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
-\sred{Key algorithms:} \\
--- {\bf Computing the medial-axis} of the union of the input atoms\\
--- {\bf Selecting $n$ balls} centered on the vertices of the media-axis\\
--- {\bf Growing the $n$ balls} such that their union contains the input atoms\\
--- {\bf Computing a linear interpolation} between inner and outer approximations that best fits the initial volume
-\end{tabbing} 
-\end{frame}
-%%endslide
-
 
 
 
