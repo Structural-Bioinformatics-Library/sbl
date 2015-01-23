@@ -542,9 +542,10 @@ $\rightarrow$ all approximations store as visualization file\\
 \hspace{0.03\linewidth}
 \= \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
 \sred{Key algorithms:} \\
--- {\bf Computing the $\alpha$-complex} of the input atoms\\
--- {\bf Computing the boundary} of  the union of the input atoms\\
--- {\bf Computing the volume} of each restriction of input atoms to its Voronoi cell
+-- {\bf Computing the medial-axis} of the union of the input atoms\\
+-- {\bf Selecting $n$ balls} centered on the vertices of the media-axis\\
+-- {\bf Growing the $n$ balls} such that their union contains the input atoms\\
+-- {\bf Computing a linear interpolation} between inner and outer approximations that best fits the initial volume
 \end{tabbing} 
 \end{frame}
 %%endslide
