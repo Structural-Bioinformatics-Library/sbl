@@ -255,8 +255,7 @@ define a package + mention CGAL: the dvpt spirit
 \sred{Terminology:} \\
 -- {\bf Partner}: a family of atoms (e.g, a chain in a molecular structure)\\
 -- {\bf Contact}: two atoms of $\neq$ partners making a contact\\
--- {\bf Interface}: set of contacts between two $\neq$ partners\\
--- {\bf Buried Surface Area (BSA)}: BSA of one partner against its complementary 
+-- {\bf Interface}: set of contacts between two $\neq$ partners
 \end{tabbing} 
 
 \begin{tabbing}
@@ -264,7 +263,7 @@ define a package + mention CGAL: the dvpt spirit
 \sred{Problem:} \\
 -- Given a molecular structure with its partners:\\
 \>  What are {\bf all the interfaces} ?\\
-\>  What is their geometry / topology ? (e.g, {\bf \# particles}, {\bf \# c.c.s}, {\bf BSA})
+\>  What are their geometry / topology ? (e.g, {\bf \# particles}, {\bf \# c.c.s})
 \end{tabbing} 
 
 \centerline{\includegraphics[width=4cm]{FIG/4D10-COP9signalosome}\hfill\includegraphics[width=4cm]{FIG/4D10-COP9signalosome-bif}}
@@ -326,7 +325,7 @@ define a package + mention CGAL: the dvpt spirit
 
 %%startslide 
 \begin{frame}
-\frametitle{\codec{sbl-bif-domains-atomix.exe}: Methods}
+\frametitle{\codec{sbl-bif-domains-atomic.exe}: Methods}
 %\small
 \footnotesize
 %\scriptsize
@@ -341,7 +340,8 @@ define a package + mention CGAL: the dvpt spirit
 -- {\bf Classifying the contacts} between $\neq$ chains / domains\\
 -- {\bf Computing the c.cs} of non-empty interfaces\\
 -- {\bf Computing the binary interfaces graph}\\
--- Optionally : {\bf computing the BSA} for each partner
+-- Optionally : {\bf computing the BSA} for each partner \\
+\> Buried Surface Area of the partner against its complementary
 \end{tabbing} 
 \end{frame}
 %%endslide
@@ -349,7 +349,7 @@ define a package + mention CGAL: the dvpt spirit
 
 %%startslide 
 \begin{frame}
-\frametitle{\codec{sbl-intervor-*}: Goals}
+\frametitle{\codec{sbl-intervor-ABW-atomic.exe}: Goals}
 %\small
 \footnotesize
 %\scriptsize
@@ -359,16 +359,18 @@ define a package + mention CGAL: the dvpt spirit
 \hspace{0.03\linewidth} \= \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
 \sred{Terminology:} \\
 -- {\bf Partner}: a family of atoms (e.g, a chain in a molecular structure)\\
--- {\bf Contact}: two atoms of $\neq$ partners making a contact\\
--- {\bf Interface}: set of contacts between two $\neq$ partners
+-- {\bf Mediator}: molecules / atoms in between two partners (e.g, interfacial water)\\
+-- {\bf Contact}: two atoms of $\neq$ partners making a contact, even through a mediator (mediated contact)\\
+-- {\bf Interface}: set of contacts between two $\neq$ partners\\ 
+\> {\bf bicolor} interface if no mediated contact, {\bf mediated} if only mediated contacts, {\bf tricolor} if all contacts. 
 \end{tabbing} 
 
 \begin{tabbing}
 \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \kill
 \sred{Problem:} \\
 -- Given a molecular structure with its partners:\\
-\>  What are {\bf all the interfaces} ?\\
-\>  What is their geometry / topology ? (e.g, {\bf \# particles}, {\bf \# c.c.s}, {\bf BSA})
+\>  What are the bicolor, mediated and tricolor {\bf interfaces} ?\\
+\>  What are their geometry / topology ? (e.g, {\bf \# particles}, {\bf \# c.c.s})
 \end{tabbing} 
 
 \centerline{\includegraphics[width=4cm]{FIG/4D10-COP9signalosome}\hfill\includegraphics[width=4cm]{FIG/4D10-COP9signalosome-bif}}
@@ -378,7 +380,7 @@ define a package + mention CGAL: the dvpt spirit
 
 %%startslide 
 \begin{frame}
-\frametitle{\codec{sbl-intervor-*}: I / O}
+\frametitle{\codec{sbl-intervor-atomic-ABW.exe}: I / O}
 %\small
 \footnotesize
 %\scriptsize
@@ -388,20 +390,15 @@ define a package + mention CGAL: the dvpt spirit
 
 \begin{tabbing}
 \hspace{0.03\linewidth} \= \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
-\sred{Molecule:} \\
+\sred{Molecular structure:} \\
 -- {\bf PDB}: file with options (load water, hetero-atoms, etc...)\\
 -- {\bf Atomic group radii}: model for the radii of atoms (e.g, default is vdW model)
 \end{tabbing} 
 
 \begin{tabbing}
 \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \kill
-\sred{Partners:}\\
--- {\bf binary:}  a molecular complex with two partners A and B\\
-\> $\rightarrow$ sbl-intervor-ABW-atomic.exe\\
-\> \> requires to define which chains are in A and B\\
--- {\bf simple antibody/antigen:} \\
-\> $\rightarrow$ sbl-intervorIGAgW-atomic.exe\\
-\> \> requires to define which chains are in Ag, heavy and light chains of IG
+\sred{Partners definition:}\\
+-- specification of chains of partner A and partner B
 \end{tabbing} 
 
 \vspace{-0.5cm}
@@ -416,6 +413,8 @@ define a package + mention CGAL: the dvpt spirit
 \hspace{0.03\linewidth}
 \= \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
 \sred{Interfaces:} 
+-- bicolor, mediated and tricolor\\
+-- decomposed by c.c.
 \end{tabbing} 
 
 \column{.45\textwidth}
@@ -429,21 +428,27 @@ define a package + mention CGAL: the dvpt spirit
 
 %%startslide 
 \begin{frame}
-\frametitle{\codec{sbl-intervor-*}: Methods}
+\frametitle{\codec{sbl-intervor-ABW-atomic.exe}: Methods}
 %\small
 \footnotesize
 %\scriptsize
 %\tiny
-\centerline{\includegraphics[width=12cm]{FIG/sbl-bif-domains-atomic__workflow}}
+%\centerline{\includegraphics[width=12cm]{FIG/sbl-bif-domains-atomic__workflow}}
 
 \begin{tabbing}
 \hspace{0.03\linewidth}
 \= \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
-\sred{Key algorithms:} \\
--- {\bf Computing the contacts} between atoms with the $\alpha$-complex\\
--- {\bf Classifying the contacts} w.r.t the partners\\
--- {\bf Computing the connected components} of the binary interfaces
+\sred{Key steps:} \\
+-- {\bf Computing the $\alpha$-complex} of the input atoms\\
+-- {\bf Classifying the contacts} between $\neq$ chains / domains\\
+-- {\bf Computing the c.cs} of non-empty interfaces\\
+-- {\bf Computing the interfaces} (bicolor, mediated and tricolor)\\
+-- Optionally : {\bf computing the BSA} for each partner\\
+\> Buried Surface Area of the partner against its complementary\\
+-- Optionally : {\bf computing the shelling order} of each c.c. of tricolor interface\\
+\> Ordering of the contacts following their depth in the interface
 \end{tabbing} 
+
 \end{frame}
 %%endslide
 
