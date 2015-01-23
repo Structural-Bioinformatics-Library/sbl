@@ -458,18 +458,19 @@ $\rightarrow$ stored as XML archive\\
 \begin{tabbing}
 \hspace{0.03\linewidth} \= \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
 \sred{Terminology:} \\
--- {\bf Inner approximation}: what do I mean ?\\
--- {\bf Outer approximation}: what do I mean ?\\
--- {\bf Interpolated approximation}: what do I mean ?
+Given a family of input 3D balls / atoms:\\
+\> -- {\bf inner approximation}: a set of 3D balls included in the union of the input\\
+\> -- {\bf outer approximation}: a set of 3D balls including the union of the input\\
+\> -- {\bf volume-preserving approximation}: a set of 3D balls that best fits the union of the input
 \end{tabbing} 
 
 \begin{tabbing}
 \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \kill
 \sred{Problem:} \\
--- Given a molecular structure or a family of 3D balls:\\
-\>  How to set $n$ balls covering as most as possible the initial volume ?\\
-\>  How to set $n$ balls whose union contains the initial volume ?\\
-\>  How to set $n$ balls whose union best fits the initial volume ?
+-- Given a molecular structure or a family of 3D balls, and an integer $n$:\\
+\> How to find the $n$ balls that makes the best inner approximation of the input ?\\
+\> How to minimally grow the radii of those $n$ balls to make an outer approximation of the input ?\\
+\> How to deduce a volume-preserving approximation from the inner and outer approximations ?
 \end{tabbing} 
 
 \centerline{\includegraphics[width=7cm]{FIG/1fin-montage-v2}}
