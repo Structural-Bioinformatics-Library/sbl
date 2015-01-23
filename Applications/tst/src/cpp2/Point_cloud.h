@@ -214,6 +214,8 @@ public:
 
   void set_P0Dist(std::vector<WP> & P0Dst){P0Dist=P0Dst;}
   std::vector<WP> get_P0Dist(){return P0Dist;}
+  void set_P0Dist_from_theta0(double theta0);
+
   
   iterator get_begin() {return points.begin();}
   iterator get_end() {return points.end();}
@@ -710,6 +712,17 @@ void T_point_cloud<Kernel>::set_P0Dist_as_ML()
 
   
 }
+
+template <class Kernel>
+void T_point_cloud<Kernel>::set_P0Dist_from_theta0(double theta0)
+{
+  
+  P0Dist.resize(counts.size());
+  P0Dist[0]=theta0;
+  P0Dist[1]=1-theta0;
+  
+}
+
 
 
 #include <boost/random/discrete_distribution.hpp>
