@@ -140,13 +140,16 @@ namespace SBL
 
     private:
 
-      std::string  m_module_instance_name;
+      std::string              m_module_instance_name;
+
+      std::ios_base::open_mode m_report_mode;
 
     public:
 
       inline Module_base(void)
 	: Base(),
-	  m_module_instance_name("")
+	  m_module_instance_name(""),
+	  m_report_mode(std::ios_base::out)
       {
       }
 
@@ -154,7 +157,7 @@ namespace SBL
       {
       }
 
-      //! \name Next Modules Management
+      //! \name Modules Management
       //! @{
 
     public:
@@ -167,6 +170,16 @@ namespace SBL
       const std::string& get_module_instance_name(void)const
       {
 	return this->m_module_instance_name;
+      }
+
+      void set_open_mode(std::ios_base::open_mode open_mode)
+      {
+	this->m_open_mode = open_mode;
+      }
+
+      const std::ios_base::open_mode get_open_mode(void)const
+      {
+	return this->m_open_mode;
       }
 
       //! @}

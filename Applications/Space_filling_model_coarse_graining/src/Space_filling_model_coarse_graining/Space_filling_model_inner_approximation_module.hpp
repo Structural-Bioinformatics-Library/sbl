@@ -281,7 +281,9 @@ namespace SBL
       //! Output inner approximation that is a selection of balls given by the greedy selection engine.
       std::vector<typename Medial_axis::Vertex_handle> m_selection;
 
-      int               m_constrained_index;
+      int                      m_constrained_index;
+
+      static int               s_constrained_count;
       
       //! Parameter checkign that the number of connected components in the inner approximation has to be at most the one in the input domain.
       static bool              s_cc_enforced;
@@ -399,6 +401,9 @@ namespace SBL
 
     template <class ModuleTraits>
     int T_Space_filling_model_inner_approximation_module<ModuleTraits>::s_n_selection = -1;
+
+    template <class ModuleTraits>
+    int T_Space_filling_model_inner_approximation_module<ModuleTraits>::s_constrained_count = 0;
 
     template <class ModuleTraits>
     int T_Space_filling_model_inner_approximation_module<ModuleTraits>::s_constrained_n_selection = -1;
@@ -622,7 +627,7 @@ namespace SBL
 	m_boundary(NULL),
 	m_medial_axis(NULL),
 	m_greedy_selection(NULL),
-	m_constrained_index(0)
+	m_constrained_index(Self::s_constrained_count++)
     {
     }
 
@@ -634,7 +639,7 @@ namespace SBL
 	m_boundary(NULL),
 	m_medial_axis(NULL),
 	m_greedy_selection(NULL),
-	m_constrained_index(0)
+	m_constrained_index(Self::s_constrained_count++)
     {
     }
 
@@ -705,7 +710,6 @@ namespace SBL
       if(this->m_greedy_selection != NULL)
 	delete this->m_greedy_selection;
       this->m_greedy_selection = new Greedy_selection(this->m_medial_axis->vertices_begin(), this->m_medial_axis->vertices_end());
-     
       if(this->m_constrained_index > 0 && Self::s_constrained_n_selection > 0)
 	for(unsigned j = 0; j < Self::s_constrained_n_selection &&
 	      (*this->m_greedy_selection).number_of_remaining_arrangements() > 0; j++)
@@ -758,7 +762,6 @@ namespace SBL
       
       if(verbose)
 	out << std::endl;
-      this->m_constrained_index++;
     }
 
     template<class ModuleTraits>
@@ -869,15 +872,8 @@ namespace SBL
     T_Space_filling_model_inner_approximation_module<ModuleTraits>::
     report(const std::string& prefix)
     { 
-      boost::regex re("(.*)_(\\d+)_$");
-      boost::cmatch matches;
-      bool b = boost::regex_match(prefix.c_str(), matches, re);
-      assert(b);
-      std::string new_prefix(matches[1].first, matches[1].second);
-      std::istringstream iss(std::string(matches[2].first, matches[2].second));
-      unsigned index;
-      iss >> index;
-      std::string f_name1 = new_prefix + "__inner_approximation.txt";
+      std::string f_name1 = prefix + "__inner_approximation.txt";
+      std::ofstream out1(f_name1.c_str(), Base::get_open_mode());
       std::ofstream out1(f_name1.c_str(), index == 1 ? std::ios_base::out : std::ios_base::app);
       for(unsigned i = 0; i < this->m_selection.size(); i++)
 	out1 << this->m_selection[i]->get_maximal_sphere().center().x() << " " 
@@ -886,8 +882,8 @@ namespace SBL
 	     << this->m_selection[i]->get_maximal_sphere().squared_radius() << std::endl;
       out1.close();
 
-      std::string f_name2 = new_prefix + "__approximations.vmd";
-      std::ofstream out2(f_name2.c_str(), index == 1 ? std::ios_base::out : std::ios_base::app);
+      std::string f_name2 = prefix + "__approximations.vmd";
+      std::ofstream out2(f_name2.c_str(), Base::get_open_mode());
 
       SBL::IO::VMD_drawer drawer(out2);
       if(index == 1)

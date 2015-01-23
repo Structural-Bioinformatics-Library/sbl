@@ -146,6 +146,15 @@ namespace SBL
 	  }
       }
 
+      void set_open_mode(std::ios_base::open_mode open_mode)
+      {
+	Base::set_open_mode(open_mode);
+	for(unsigned i = 0; i < this->get_number_of_modules(); i++)
+	  {
+	    this->get_module(i)->set_open_mode(open_mode);
+	  }
+      }
+
       //! @}
       //! \name Mandatory Requirements
       //! @{
@@ -156,7 +165,9 @@ namespace SBL
       void run(bool verbose = true, std::ostream& out = std::cout)
       {
 	int n = this->get_number_of_modules();
+#ifdef SBL_OPENMP
 #pragma omp parallel for
+#endif
 	for(int i = 0; i < n; i++)
 	  {
 // #pragma omp master
@@ -220,7 +231,10 @@ namespace SBL
       {
 	for(unsigned i = 0; i < this->get_number_of_modules(); i++)
 	  {
-	    this->get_module(i)->report(prefix + "_" + this->get_module(i)->get_module_instance_name());
+	    if(Base::get_open_mode() == std::ios_base::app)
+	      this->get_module(i)->report(prefix);
+	    else
+	      this->get_module(i)->report(prefix + "_" + this->get_module(i)->get_module_instance_name());
 	  }
       }
 

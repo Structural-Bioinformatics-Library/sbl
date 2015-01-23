@@ -156,8 +156,8 @@ operator()
 
   assert(lower_volume <= volume && volume <= upper_volume);
 
-  while(volume - lower_volume >= epsilon ||
-	upper_volume - volume >= epsilon)
+  std::cout << "start while with: " << lower_volume << " < " << volume << " < " << upper_volume << std::endl;
+  while(volume >= epsilon + lower_volume || upper_volume >= epsilon + volume)
     {
       std::vector<Sphere_3> spheres_interpolated;
       for(unsigned i = 0; i < spheres_lower.size(); i++)
@@ -184,7 +184,9 @@ operator()
 	    upper_volume = interpolated_volume;
 	    spheres_upper[i] = spheres_interpolated[i];
 	  }
+      std::cout << "while with: " << lower_volume << " < " << volume << " < " << upper_volume << std::endl;
     }
+  std::cout << "end while" << std::endl;
 
   for(unsigned i = 0; i < spheres_lower.size(); i++)
     {

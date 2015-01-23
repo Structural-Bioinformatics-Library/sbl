@@ -126,7 +126,7 @@ Then, there are three steps:
 
 \li defining the input and output types,
 
-\li defining the command line options, if any,	
+\li defining the parameters (command line options), if any,	
 
 \li re-implementing the virtual methods of SBL::Modules::Module_base.
 

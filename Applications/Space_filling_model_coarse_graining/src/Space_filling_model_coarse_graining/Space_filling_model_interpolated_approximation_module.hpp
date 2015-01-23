@@ -441,22 +441,14 @@ namespace SBL
     T_Space_filling_model_interpolated_approximation_module<ModuleTraits>::
     report(const std::string& prefix)
     { 
-      boost::regex re("(.*)_(\\d+)_$");
-      boost::cmatch matches;
-      bool b = boost::regex_match(prefix.c_str(), matches, re);
-      assert(b);
-      std::string new_prefix(matches[1].first, matches[1].second);
-      std::istringstream iss(std::string(matches[2].first, matches[2].second));
-      unsigned index;
-      iss >> index;
-      std::string f_name1 = new_prefix + "__interpolated_approximation.txt";
-      std::ofstream out1(f_name1.c_str(), index == 1 ? std::ios_base::out : std::ios_base::app);
+      std::string f_name1 = prefix + "__interpolated_approximation.txt";
+      std::ofstream out1(f_name1.c_str(), Base::get_open_mode());
       for(unsigned i = 0; i < this->m_interpolated_approximation.size(); i++)
 	out1 << this->m_interpolated_approximation[i] << std::endl;
       out1.close();
 
-      std::string f_name2 = new_prefix + "__approximations.vmd";
-      std::ofstream out2(f_name2.c_str(), std::ios_base::app);
+      std::string f_name2 = prefix + "__approximations.vmd";
+      std::ofstream out2(f_name2.c_str(), Base::get_open_mode());
 
       SBL::IO::VMD_drawer drawer(out2);
       if(index == 1)
