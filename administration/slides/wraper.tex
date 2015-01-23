@@ -244,7 +244,112 @@ define a package + mention CGAL: the dvpt spirit
 
 %%startslide 
 \begin{frame}
-\frametitle{\codec{sbl-bif-*}: Goals}
+\frametitle{\codec{sbl-bif-domains-atomic.exe}: Goals}
+%\small
+\footnotesize
+%\scriptsize
+%\tiny
+
+\begin{tabbing}
+\hspace{0.03\linewidth} \= \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
+\sred{Terminology:} \\
+-- {\bf Partner}: a family of atoms (e.g, a chain in a molecular structure)\\
+-- {\bf Contact}: two atoms of $\neq$ partners making a contact\\
+-- {\bf Interface}: set of contacts between two $\neq$ partners\\
+-- {\bf Buried Surface Area (BSA)}: BSA of one partner against its complementary 
+\end{tabbing} 
+
+\begin{tabbing}
+\hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \kill
+\sred{Problem:} \\
+-- Given a molecular structure with its partners:\\
+\>  What are {\bf all the interfaces} ?\\
+\>  What is their geometry / topology ? (e.g, {\bf \# particles}, {\bf \# c.c.s}, {\bf BSA})
+\end{tabbing} 
+
+\centerline{\includegraphics[width=4cm]{FIG/4D10-COP9signalosome}\hfill\includegraphics[width=4cm]{FIG/4D10-COP9signalosome-bif}}
+
+\end{frame}
+%%endslide
+
+%%startslide 
+\begin{frame}
+\frametitle{\codec{sbl-bif-domains-atomic.exe}: I / O}
+%\small
+\footnotesize
+%\scriptsize
+%\tiny
+
+{\underline {\bf Input:} }
+
+\begin{tabbing}
+\hspace{0.03\linewidth} \= \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
+\sred{Molecular structure:} \\
+-- {\bf PDB}: file with options (load water, hetero-atoms, etc...)\\
+-- {\bf Atomic group radii}: model for the radii of atoms (e.g, default is vdW model)
+\end{tabbing} 
+
+\begin{tabbing}
+\hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \kill
+\sred{Partners definition:}\\
+-- {\bf partners decomposition:} file describing the partners\\
+\> the chains for each partner\\
+\> the domains for each chain
+\end{tabbing} 
+
+\vspace{-0.5cm}
+\hrulefill
+
+
+\begin{columns}
+\column{.45\textwidth}
+
+{\underline {\bf Output:} }
+\begin{tabbing}
+\hspace{0.03\linewidth}
+\= \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
+\sred{Binary Interfaces Graph:} \\
+-- {\bf vertex}: chain / domain\\
+-- {\bf edge}  : interface between chains / domains with\\
+\> \# atoms\\
+\> \# c.c.
+\end{tabbing} 
+
+\column{.45\textwidth}
+%\vspace{-0.5cm}
+\centerline{\includegraphics[width=3.5cm]{FIG/4D10-COP9signalosome-bif}}
+\end{columns}
+
+\end{frame}
+%%endslide
+
+
+%%startslide 
+\begin{frame}
+\frametitle{\codec{sbl-bif-domains-atomix.exe}: Methods}
+%\small
+\footnotesize
+%\scriptsize
+%\tiny
+%\centerline{\includegraphics[width=12cm]{FIG/sbl-bif-domains-atomic__workflow}}
+
+\begin{tabbing}
+\hspace{0.03\linewidth}
+\= \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
+\sred{Key steps:} \\
+-- {\bf Computing the $\alpha$-complex} of the input atoms\\
+-- {\bf Classifying the contacts} between $\neq$ chains / domains\\
+-- {\bf Computing the c.cs} of non-empty interfaces\\
+-- {\bf Computing the binary interfaces graph}\\
+-- Optionally : {\bf computing the BSA} for each partner
+\end{tabbing} 
+\end{frame}
+%%endslide
+
+
+%%startslide 
+\begin{frame}
+\frametitle{\codec{sbl-intervor-*}: Goals}
 %\small
 \footnotesize
 %\scriptsize
@@ -273,7 +378,7 @@ define a package + mention CGAL: the dvpt spirit
 
 %%startslide 
 \begin{frame}
-\frametitle{\codec{sbl-bif-*}: I / O}
+\frametitle{\codec{sbl-intervor-*}: I / O}
 %\small
 \footnotesize
 %\scriptsize
@@ -291,11 +396,12 @@ define a package + mention CGAL: the dvpt spirit
 \begin{tabbing}
 \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \kill
 \sred{Partners:}\\
--- {\bf chain decomposition:} one partner per chain\\
-\> $\rightarrow$ sbl-bif-chains-atomic.exe\\
--- {\bf domain decomposition:} chains are decomposed onto domains\\
-\> $\rightarrow$ sbl-bif-domains-atomic.exe\\
-\> \> requires an input file describing the decomposition
+-- {\bf binary:}  a molecular complex with two partners A and B\\
+\> $\rightarrow$ sbl-intervor-ABW-atomic.exe\\
+\> \> requires to define which chains are in A and B\\
+-- {\bf simple antibody/antigen:} \\
+\> $\rightarrow$ sbl-intervorIGAgW-atomic.exe\\
+\> \> requires to define which chains are in Ag, heavy and light chains of IG
 \end{tabbing} 
 
 \vspace{-0.5cm}
@@ -309,11 +415,7 @@ define a package + mention CGAL: the dvpt spirit
 \begin{tabbing}
 \hspace{0.03\linewidth}
 \= \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
-\sred{Binary Interfaces Graph:} \\
--- {\bf vertex}: chain or domain\\
--- {\bf edge}  : interface between two partners\\
-\> with number of atoms\\
-\> with number of c.c.
+\sred{Interfaces:} 
 \end{tabbing} 
 
 \column{.45\textwidth}
@@ -327,7 +429,7 @@ define a package + mention CGAL: the dvpt spirit
 
 %%startslide 
 \begin{frame}
-\frametitle{\codec{sbl-bif-*}: Methods}
+\frametitle{\codec{sbl-intervor-*}: Methods}
 %\small
 \footnotesize
 %\scriptsize
@@ -347,7 +449,7 @@ define a package + mention CGAL: the dvpt spirit
 
 %%startslide 
 \begin{frame}
-\frametitle{\codec{sbl-vorlume-*}: Goals}
+\frametitle{\codec{sbl-vorlume-pdb.exe}: Goals}
 %\small
 \footnotesize
 %\scriptsize
