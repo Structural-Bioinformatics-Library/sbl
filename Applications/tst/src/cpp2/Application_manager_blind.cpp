@@ -60,7 +60,7 @@ void Application_manager_blind::parse_command_line(int argc, char *argv[])
       ("max_z_samples", boost_po::value<Point_cloud::size_type>(), "Max number of unlabeled samples to be used. default is max")
 
       
-      ("randomize","Use the random device. otherwise use ML or specified theta0 for theta0")
+      ("dont_randomize","Dont Use the random device. use ML or specified theta0 for theta0")
       ("theta0,t", boost_po::value<double>(), "parameter for the random device sampling with distributiob Bernoulli(theta0), ignored if a mixed population file is provided or if not using the random device. ")
       ("maxnsamples,n", boost_po::value<Point_cloud::size_type>(), "Max number of samples to be used for all the point cloud. default is max")
 
@@ -104,7 +104,7 @@ void Application_manager_blind::parse_command_line(int argc, char *argv[])
       ("rand_seed,r",boost_po::value<unsigned int>(), "Seed for the RP tree random number generator ")
       //("nn,n","Predictive strategy based on k-Nearest Neighbors. Default is semi-predictive strategy based on RP Tree cells")
       //("max_k,K",boost_po::value<unsigned int>(),"max k for k-Nearest Neighbors. Default is 30.")
-      ("dont_shuffle,S","dont Shuffle data before beginning. Default is shuffling. (randomness depends on rand_seed2)")
+      ("shuffle,S","Shuffle data before beginning. Default is no shuffling. (randomness depends on rand_seed2)")
       //("prop_weight,w","assigns to each sample of population p a weight total_num_of_samples/samples_in_p (e.g., for weighted median")
       ("nperm,m",boost_po::value<unsigned int>(),"Number of permutations to be done for a permutation test (with CTW^2). Default is 0=no permutation test.")
 
@@ -151,10 +151,10 @@ void Application_manager_blind::parse_command_line(int argc, char *argv[])
 //     else
 //       nearest_neighbors=false;
 
-    if (vm.count("dont_shuffle"))  
-      shuffle=false; 
+    if (vm.count("shuffle"))  
+      shuffle=true; 
     else
-      shuffle=true;
+      shuffle=false;
 
 
 //     if (vm.count("sequential"))  
@@ -226,10 +226,10 @@ void Application_manager_blind::parse_command_line(int argc, char *argv[])
     else 
       theta0 = -1.0;
 
-    if (vm.count("randomize"))  
-      randomize = true; 
+    if (vm.count("dont_randomize"))  
+      randomize = false; 
     else 
-      randomize = false;
+      randomize = true;
     
     
     
@@ -790,7 +790,7 @@ void Application_manager_blind::switching_application(boost::archive::xml_oarchi
       cout<<"lambda="<<lambda<<endl;
       ConstantPFS p0PFS(pc.get_P0Dist(),alphaCard);
       KNNPFS * knn_pfs1=new KNNPFS(lknn,alphaCard,lambda,p0PFS,false);
-      experts_for_mixture.push_back(knn_pfs1);
+      //experts_for_mixture.push_back(knn_pfs1);
       e.pfs = knn_pfs1;
       all_experts.push_back(e);
       
@@ -887,7 +887,7 @@ void Application_manager_blind::switching_application(boost::archive::xml_oarchi
         cout<<"Creating SVM PFS with C="<<*it<<endl;
         SVMPFS * svm_pfs = new SVMPFS( alphaCard, true, train_every, *it,
                                         pc.get_begin_point_d(),pc.get_end_point_d()  );
-        //experts_for_mixture.push_back(svm_pfs);
+        experts_for_mixture.push_back(svm_pfs);
         e.pfs = svm_pfs;
         all_experts.push_back(e);
 
