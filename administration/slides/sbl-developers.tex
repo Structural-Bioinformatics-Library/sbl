@@ -1,5 +1,5 @@
 
-\section{The SBL for Developers (max 10 slides)}
+\section{The SBL for Developers}
 %%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
 %%startslide 
@@ -44,6 +44,36 @@ modules and workflows: slides 9 from adt-reporting
 \end{frame}
 %%endslide
 
+%%startslide 
+\begin{frame}
+\frametitle{Installed Library Architecture}
+\small
+%\footnotesize
+%\scriptsize
+%\tiny
+
+\begin{tabbing}
+  \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \kill
+  \sred{Applications.}\\
+  -- executables installed in the target \codec{bin} directory:\\
+  \> all the programs from the applications\\
+  \> some scripts for managing the library and its documentation\\
+  -- python packages installed in the target \codec{lib/python} directory\\
+  \> if standard path, already in the python path\\
+  \sred{Models and Core.}\\
+  -- installed in the target \codec{include/SBL} directory\\
+  -- repartition of the files in subdirectories depending on their use:\\
+  \> {\bf Models} : models\\
+  \> {\bf CADS} : combinatorial algorithms and data structures\\
+  \> {\bf GT} : geometry and toplogy\\
+  \> {\bf CSB}: computational structural biology\\
+  \sred{Documentation and CMake files.}\\
+  -- installed in the target \codec{share} directory\\
+  \> if standard path, cmake files are already on the standard path of CMake.
+\end{tabbing}
+
+\end{frame}
+%%endslide 
 
 
 %%startslide 
