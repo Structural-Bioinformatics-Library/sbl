@@ -1110,10 +1110,12 @@ how to develop an application using the SBL ?
   -- Compile your own program with \codec{cmake .; make}
 \end{tabbing} 
 
-\codec{set(SBL\_USE\_LIBS CGAL MPFI MPFR GMP Boost)}\\
+Example for compiling \codec{sbl-vorlume-pdb.exe}:\\
+
+\codec{set(SBL\_USE\_LIBS ESBTL CGAL MPFI MPFR GMP Boost)}\\
 \codec{find\_package(SBL)}\\
 \codec{include(\$\{SBL\_USE\_FILE\})}\\ 
-\codec{create\_sbl\_program(sbl-vorlume-txt)}\\
+\codec{create\_sbl\_program(sbl-vorlume-pdb)}\\
 
 \end{frame}
 %%endslide
