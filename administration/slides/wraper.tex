@@ -940,7 +940,25 @@ how to develop an application using the SBL ?
 
 %%startslide 
 \begin{frame}
-\frametitle{Libary Architecture}
+\frametitle{Documentation}
+\small
+%\footnotesize
+%\scriptsize
+%\tiny
+
+\begin{tabbing}
+  \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \kill
+  \sred{Interface.}\\
+  \sred{Reference Manuals}\\
+  \sred{User's Manuals}\\
+\end{tabbing} 
+
+\end{frame}
+%%endslide
+
+%%startslide 
+\begin{frame}
+\frametitle{Library Architecture}
 \small
 %\footnotesize
 %\scriptsize
@@ -967,7 +985,7 @@ how to develop an application using the SBL ?
 \end{tabbing} 
 
 \end{frame}
-%%endslide
+%%endslide 
 
 %%startslide 
 \begin{frame}
@@ -1030,7 +1048,7 @@ how to develop an application using the SBL ?
 
 %%startslide
 \begin{frame}
-  \frametitle{Modules}
+  \frametitle{Developping Applications: Using existing Workflows}
   \small
 
  more on modules ?
@@ -1040,80 +1058,23 @@ how to develop an application using the SBL ?
 
 %%startslide
 \begin{frame}
-  \frametitle{Workflow}
+  \frametitle{Developping Applications: Creating Modules}
   \small
- more on workflows ?
+
+ more on modules ?
 
 \end{frame}
 %%endslide
 
 %%startslide
 \begin{frame}
-  \frametitle{Traits}
+  \frametitle{Developping Applications: CMake Framework}
   \small
 
-    \sred{Goals:}
-    \begin{tabbing}
-      \hspace{0.05\linewidth} \= \hspace{0.05\linewidth} \= \hspace{0.05\linewidth} \= \kill
-      \> Ideally: One application $=$ One workflow\\
-      \> Problem: Same algorithms apply to different input\\
-      \> \> e.g: computing the volume of a set of 3D balls or of a molecule\\
-      \> Solution: Workflow parametrized by input type $\rightarrow$ Traits class
-    \end{tabbing}
-
-    \sred{Modules and Concepts:}
-    \begin{tabbing}
-      \hspace{0.05\linewidth} \= \hspace{0.05\linewidth} \= \hspace{0.05\linewidth} \= \kill
-      \> SBL concept: a package defining data structures representing the same concept\\
-      \> \> e.g: FileLoader, defines how to load a particular data structure\\
-      \> SBL model: a data structure following a SBL concept\\
-      \> \> e.g: PDB\_file\_loader, defines how to load a PDB file.\\ 
-      \> \> e.g: Sphere\_3\_file\_loader, defines how to load a text file listing 3D spheres
-    \end{tabbing}
-
-    \sred{Example:}
-    \begin{tabbing}
-      \hspace{0.05\linewidth} \= \hspace{0.05\linewidth} \= \hspace{0.05\linewidth} \= \kill
-      \> Vorlume can be used over 3D spheres or molecules:\\
-      \> \> Traits class parametrized by FileLoader that could be\\
-      \> \> \> PDB\_file\_loader\\
-      \> \> \> Sphere\_3\_file\_loader
-    \end{tabbing}
+ more on modules ?
 
 \end{frame}
 %%endslide
-
-%%startslide
-\begin{frame}
-  \frametitle{Compilation}
-  \small
-
-here, an example CMakeLIsts.txt
-
-comment on the  different lines
-
-\end{frame}
-%%endslide
-
-%%startslide
-\begin{frame}
-  \frametitle{Documentation}
-  \small
-
-link to the documentation:
-
--- tutorial on development
-
--- where to find the user manuals
-
--- where to find the doc on modules
-
--- where to find the models
-
-\end{frame}
-%%endslide
-
-
 
 
 \section{The SBL for Contributors (max 10 slides)}
