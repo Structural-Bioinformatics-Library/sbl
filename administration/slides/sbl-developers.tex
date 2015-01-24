@@ -1,0 +1,178 @@
+
+\section{The SBL for Developers (max 10 slides)}
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+%%startslide 
+\begin{frame}
+\frametitle{}
+%\small
+\footnotesize
+%\scriptsize
+%\tiny
+
+Developper: ~ 10 slides
+
+
+slide 0: install and compilation: for end-users
+
+slide 1: design difficulties: slides 4 from slides-adt-reporting-2014.pdf
+
+slide 2: architecture of the code: core / models / applications
+
+slide 3: dependencies: boost / stl  / bla bla
+list and explain how to handle
+
+slide 4: doc = ???
+
+slide 5: applications and workflows and traits
+
+slides 6: traits?
+
+
+slide 7-8-9: developing an application
+
+slide 2: slides 5 from adt
+
+modules and workflows: slides 9 from adt-reporting
+
+
+
+\end{frame}
+%%endslide
+
+
+
+%%startslide 
+\begin{frame}
+\frametitle{Development Difficulties}
+\small
+%\footnotesize
+%\scriptsize
+%\tiny
+
+\begin{tabbing}
+  \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \kill
+  \sred{Software re-usability and software documentation.}\\
+  \> Code duplication between applications.\\
+  \> Workflow for complex (of the order of 10 steps) applications.\\\\
+%%
+  \sred{Internal use of the library within the team.}\\
+  \>  Library deliberately {\bf tested internally} prior to the release\\
+  \>  Five PhD thesis started to use it.\\\\
+%%
+  \> {\bf Solution : modules}\\
+  \> \> $\rightarrow$ black box transforming an input onto an output,\\
+  \> \> $\rightarrow$ workflow connecting the modules within an application.
+\end{tabbing} 
+
+\end{frame}
+%%endslide 
+
+%%startslide
+\begin{frame}
+  \frametitle{Modules and Workflows}
+  \small
+
+  \begin{columns}[t]
+    \column{.55\textwidth}
+
+    \sred{Framework:}
+    \begin{tabbing}
+      \hspace{0.05\linewidth} \= \hspace{0.05\linewidth} \= \hspace{0.05\linewidth} \= \kill
+      \> {\bf Module}:\\
+      \> \> $\rightarrow$ acts like a black box with in /out\\
+      \> \> $\rightarrow$ has few requirements\\\\
+      \> {\bf Workflow}: graph $G$ connecting modules\\
+      \> \> $\rightarrow$ vertices $V:$ modules\\
+      \> \> $\rightarrow$ edges $E:$ functors\\
+      \> \> \> -- from output of a module\\
+      \> \> \> -- to input of another module\\\\
+      \> {\bf Traits}:\\
+      \> \> $\rightarrow$ defines the context\\
+      \> \> $\rightarrow$ uses models for instantiating modules\\
+    \end{tabbing}
+
+    \column{.35\textwidth}
+
+    \centerline{\includegraphics[height=7cm]{FIG/sbl-hierarchy}}
+
+  \end{columns}
+
+\end{frame}
+%%endslides
+\begin{frame}
+  \frametitle{Modules and Workflows}
+
+  \centerline{\includegraphics[height=7cm]{FIG/sbl-vorlume-pdb-workflow}}
+  \centerline{N.B: Vertices are clickable $\rightarrow$ C++ reference
+    manuals }
+\end{frame}
+
+%%startslide
+\begin{frame}
+  \frametitle{Developping Applications: Managing Workflows}
+  \small
+
+\begin{tabbing}
+  \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \kill
+  \sred{Using existing workflows.}\\
+  -- Copy an existing source file (\codec{.cpp}) of an Application package\\
+  -- Switch the models used as parameters of the Traits class\\
+  -- Create your own models\\
+  \> $\rightarrow$ requirements described in the corresponding Concept User's Manual\\
+  \sred{Creating your own workflow.}\\
+  -- Instantiate the required modules with a common Traits class\\
+  -- Create your Traits class listing the types required by the modules\\
+  -- Create the workflow by registering the modules and connecting them\\
+  \> $\rightarrow$ \codec{register\_module} and \codec{make\_module\_flow}
+\end{tabbing} 
+
+\end{frame}
+%%endslide
+
+%%startslide
+\begin{frame}
+  \frametitle{Developping Applications: Managing Modules}
+  \small
+
+\begin{tabbing}
+  \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \kill
+  \sred{Using existing modules.}\\
+  -- Modules are independent:\\
+  \> $\rightarrow$ can be used directly or in a workflow\\
+  \sred{Creating your own module.}\\
+  -- Few requirements such as:\\
+  \> $\rightarrow$ \codec{run} : instructions to run\\
+  \> $\rightarrow$ \codec{statistics} : high-level statistics to show after the run\\
+  \> $\rightarrow$ \codec{report} : store some output into files\\
+  -- Parameters handled using Boost Program Options
+\end{tabbing} 
+
+\end{frame}
+%%endslide
+
+%%startslide
+\begin{frame}
+  \frametitle{Developping Applications: CMake Framework}
+  \small
+
+\begin{tabbing}
+  \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \kill
+  \sred{CMakeLists.txt Configuration File.}\\
+  -- List all your external dependencies: \codec{SBL\_USE\_LIBS}\\
+  -- Add configuration files for the SBL library: \codec{find\_package(SBL)}\\
+  -- Add the sources of your program: \codec{create\_sbl\_program}\\
+  -- Compile your own program with \codec{cmake .; make}
+\end{tabbing} 
+
+Example for compiling \codec{sbl-vorlume-pdb.exe}:\\
+\medskip
+
+\codec{set(SBL\_USE\_LIBS ESBTL CGAL MPFI MPFR GMP Boost)}\\
+\codec{find\_package(SBL)}\\
+\codec{include(\$\{SBL\_USE\_FILE\})}\\ 
+\codec{create\_sbl\_program(sbl-vorlume-pdb)}\\
+
+\end{frame}
+%%endslide 
+
