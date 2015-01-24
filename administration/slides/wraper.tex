@@ -894,19 +894,19 @@ how to develop an application using the SBL ?
 \begin{tabbing}
   \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \kill
   \sred{Generic Library Installation.}\\
-  -- Generic library $\rightarrow$ no compilation\\
-  -- CMake frameworks for installing (as root):\\
+  -- Generic library $\rightarrow$ {\bf no compilation}\\
+  -- {\bf CMake} framework for installing (as root):\\
   \> \codec{cd \$SBL\_DIR}\\
   \> \codec{mkdir build; cd build}\\
   \> \codec{cmake ..; make install; }\\
--- Effect: add all include files into the standard include path (e.g /usr/include)\\
+-- Effect: {\bf add all include files} into the standard include path (e.g /usr/include)\\
 %%
   \sred{Applications Compilation.}\\
-  -- For installing the binaries in the standard bin path (e.g /usr/bin)\\
-  -- All applications at once at the library installation:\\
+  -- {\bf All applications at once} at the library installation:\\
   \> add the option \codec{-DSBL\_APPLICATION$=$ON} to the cmake command\\
-  -- Static compilation:\\
-  \> add the option \codec{-DBUILD\_STATIC\_SBL$=$ON} to the cmake command
+  -- {\bf Static} compilation:\\
+  \> add the option \codec{-DBUILD\_STATIC\_SBL$=$ON} to the cmake command\\
+  -- Effect: {\bf add all the binaries} in the standard bin path (e.g /usr/bin)
 \end{tabbing} 
 
 \end{frame}
@@ -918,6 +918,23 @@ how to develop an application using the SBL ?
 %\footnotesize
 %\scriptsize
 %\tiny
+
+\begin{tabbing}
+  \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \kill
+  \sred{To be installed.}\\
+  -- {\bf Boost}: utilities and combinatorial algorithms used in every packages\\
+  \> \url{http://www.boost.org}\\
+  -- {\bf CGAL} : computational geometric algorithms library\\
+  \> \url{http://www.cgal.org}\\
+  \> contains third party libraries: {\bf Gmp} and {\bf Mpfr}\\
+  -- {\bf Mpfi} : multiple precision interval arithmetic library\\
+  \> \url{http://perso.ens-lyon.fr/nathalie.revol/software.html}\\
+  -- All these libraries are {\bf avalaible from yum} in Fedora\\
+  \sred{Third Party Libraries.}\\
+  -- {\bf ESBTL} : data structures for parsing and visiting PDB files\\
+  \> \url{http://esbtl.sourceforge.net}
+\end{tabbing} 
+
 \end{frame}
 %%endslide 
 
@@ -932,21 +949,21 @@ how to develop an application using the SBL ?
 \begin{tabbing}
   \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \kill
   \sred{Applications.}\\
-  -- A package provides programs solving a given problem:\\
-  \> $\rightarrow$ \codec{src} directory with sources, reference manual and cmake file\\
-  \> $\rightarrow$ \codec{doc} directory with the user manual of the application \\
-  \> $\rightarrow$ \codec{demos} directory with example executions, data and results \\
-  \> $\rightarrow$ \codec{dependencies.txt} file listing used SBL packages and external libraries\\
+  -- A package provides {\bf programs solving a given problem}:\\
+  \> $\rightarrow$ \codec{src} directory with {\bf sources}, reference manual and cmake file\\
+  \> $\rightarrow$ \codec{doc} directory with the {\bf user manual} of the application \\
+  \> $\rightarrow$ \codec{demos} directory with {\bf example executions}, data and results \\
+  \> $\rightarrow$ \codec{dependencies.txt} file listing used SBL {\bf packages and external libraries}\\
   \sred{Models.}\\
-  -- A package provides C++ models following the same concept:\\
-  \> $\rightarrow$ \codec{include} directory with C++ models (\codec{.hpp} files) and reference manual\\
-  \> $\rightarrow$ \codec{doc} directory with the user manual of the package\\
+  -- A package provides {\bf C++ models} following the same concept:\\
+  \> $\rightarrow$ \codec{include} directory with {\bf C++ models} (\codec{.hpp} files) and reference manual\\
+  \> $\rightarrow$ \codec{doc} directory with the {\bf user manual} of the package\\
   \sred{Core.}\\
-  -- A package provides generic C++ algorithms and data structures:\\
-  \> $\rightarrow$ \codec{include} directory with C++ generic components (\codec{.hpp} files) and reference manual\\
-  \> $\rightarrow$ \codec{doc} directory with the user manual of the package\\
-  \> $\rightarrow$ \codec{examples} directory with example sources and cmake file\\
-  \> $\rightarrow$ \codec{tests} directory with test sources and cmake file
+  -- A package provides generic C++ {\bf algorithms and data structures}:\\
+  \> $\rightarrow$ \codec{include} directory with {\bf template classes} (\codec{.hpp} files) and reference manual\\
+  \> $\rightarrow$ \codec{doc} directory with the {\bf user manual} of the package\\
+  \> $\rightarrow$ \codec{examples} directory with {\bf example sources} and cmake file\\
+  \> $\rightarrow$ \codec{tests} directory with {\bf test sources} and cmake file
 \end{tabbing} 
 
 \end{frame}
