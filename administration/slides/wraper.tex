@@ -841,7 +841,7 @@ slides on PALSE ?
 
 %%startslide 
 \begin{frame}
-\frametitle{Installing and Compiling}
+\frametitle{Documentation}
 \small
 %\footnotesize
 %\scriptsize
@@ -849,27 +849,23 @@ slides on PALSE ?
 
 \begin{tabbing}
   \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \kill
-  \sred{Downloading the Library.}\\
-  -- using git or downloading a tarball:\\
-\> \url{http://www.sbl.inria.fr/downloads} (available soon)\\
-  \sred{Generic Library Installation.}\\
-  -- Generic library $\rightarrow$ {\bf no compilation}\\
-  -- {\bf CMake} framework for installing (as root):\\
-  \> \codec{cd \$SBL\_DIR}\\
-  \> \codec{mkdir build; cd build}\\
-  \> \codec{cmake ..; make install; }\\
--- Effect: {\bf add all include files} into the standard include path (e.g /usr/include)\\
-%%
-  \sred{Applications Compilation.}\\
-  -- {\bf All applications at once} at the library installation:\\
-  \> add the option \codec{-DSBL\_APPLICATION$=$ON} to the cmake command\\
-  -- {\bf Static} compilation:\\
-  \> add the option \codec{-DBUILD\_STATIC\_SBL$=$ON} to the cmake command\\
-  -- Effect: {\bf add all the binaries} in the standard bin path (e.g /usr/bin)
+  \sred{Online Documentation.}\\
+  \> \url{http://www.sbl.inria.fr/doc} (available soon)\\
+  \sred{Package Based Documentation.}\\
+  -- Accessible from:\\
+  \> the main page through the parts ({\bf Applications, Core, Models})\\
+  \> the left side bar ({\bf Packages})\\
+  -- Composition of a package documentation:\\
+  \> the {\bf user's manual}, explaning how to use the package\\
+  \> the {\bf reference manual}, listing the contents of the package\\
+  \sred{List of available features.}\\
+  -- {\bf Binaries} repertoried on the Applications page\\
+  -- {\bf Terminology / Bibliography} accessible from the main page
 \end{tabbing} 
 
 \end{frame}
-%%endslide 
+%%endslide
+
 %%startslide 
 \begin{frame}
 \frametitle{External Dependencies}
@@ -899,6 +895,38 @@ slides on PALSE ?
 
 %%startslide 
 \begin{frame}
+\frametitle{Installing and Compiling}
+\small
+%\footnotesize
+%\scriptsize
+%\tiny
+
+\begin{tabbing}
+  \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \kill
+  \sred{Downloading the Library.}\\
+  -- using git or downloading a tarball:\\
+\> \url{http://www.sbl.inria.fr/downloads} (available soon)\\
+  \sred{Generic Library Installation.}\\
+  -- Generic library $\rightarrow$ {\bf no compilation}\\
+  -- {\bf CMake} framework for installing (as root):\\
+  \> \codec{cd \$SBL\_DIR}\\
+  \> \codec{mkdir build; cd build}\\
+  \> \codec{cmake ..; make install; }\\
+-- Effect: {\bf add all include files} into the standard include path (e.g /usr/include)\\
+%%
+  \sred{Applications Compilation.}\\
+  -- {\bf All applications at once} at the library installation:\\
+  \> add the option \codec{-DSBL\_APPLICATION$=$ON} to the cmake command\\
+  -- {\bf Static} compilation:\\
+  \> add the option \codec{-DBUILD\_STATIC\_SBL$=$ON} to the cmake command\\
+  -- Effect: {\bf add all the binaries} in the standard bin path (e.g /usr/bin)
+\end{tabbing} 
+
+\end{frame}
+%%endslide 
+
+%%startslide 
+\begin{frame}
 \frametitle{Installed Library Architecture}
 \small
 %\footnotesize
@@ -918,33 +946,6 @@ slides on PALSE ?
 \end{frame}
 %%endslide 
 
-%%startslide 
-\begin{frame}
-\frametitle{Documentation}
-\small
-%\footnotesize
-%\scriptsize
-%\tiny
-
-\begin{tabbing}
-  \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \kill
-  \sred{Online Documentation.}\\
-  \> \url{http://www.sbl.inria.fr/doc} (available soon)\\
-  \sred{Package Based Documentation.}\\
-  -- Accessible from:\\
-  \> the main page through the parts ({\bf Applications, Core, Models})\\
-  \> the left side bar ({\bf Packages})\\
-  -- Composition of a package documentation:\\
-  \> the {\bf user's manual}, explaning how to use the package\\
-  \> the {\bf reference manual}, listing the contents of the package\\
-  \sred{List of available features.}\\
-  -- {\bf Binaries} repertoried on the Applications page\\
-  -- {\bf Modules} repertoried on the Modules page\\
-  -- {\bf Terminology / Bibliography} accessible from the main page
-\end{tabbing} 
-
-\end{frame}
-%%endslide
 
 
 \section{The SBL for Developers (max 10 slides)}
