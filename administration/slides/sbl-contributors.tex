@@ -43,8 +43,17 @@
 \begin{tabbing}
   \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \kill
   \sred{Listing packages.}\\
+  \> \codec{sbl-package-manager.py -l}\\
   \sred{Show dependencies.}\\
-  \sred{Creating package architecture.}
+  -- listing the dependencies of one package\\
+  \> \codec{sbl-package-manager.py -d $<$package-name$>$}\\
+  -- listing the dependencies of all packages\\
+  \> \codec{sbl-package-manager.py -D}\\
+  \sred{Creating package architecture.}\\
+  -- create the directories architecture and initialize the user's manual\\
+  \> \codec{sbl-package-manager.py -t $<$package-type$>$ -p $<$package-name$>$}\\
+  -- for applications, specify the authors an the groupe of applications\\
+  \> e.g, "Space Filling Model''
 \end{tabbing} 
 
 \end{frame}
@@ -57,6 +66,15 @@
 %\footnotesize
 %\scriptsize
 
+\begin{tabbing}
+  \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \kill
+  \sred{Workflow class.}\\
+  -- ideally there is one workflow class implementing the graph\\
+  \sred{Traits class.}\\
+  -- ideally, there is one traits class defining all the types\\
+  \sred{source files.}\\
+  -- ideally, each instantiation of the workflow leads to one executable
+\end{tabbing} 
 
 \end{frame}
 %%endslide 
@@ -69,6 +87,15 @@
 %\footnotesize
 %\scriptsize
 
+\begin{tabbing}
+  \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \kill
+  \sred{Adding a model of a concept.}\\
+  -- in the include directory, add a new file\\
+  -- see in the user's manual wht are the requirements of the concept\\
+  \sred{Creating a new concept.}\\
+  -- first, put the requirements in the user's manual\\
+  -- second, each model leads to one file
+\end{tabbing} 
 
 \end{frame}
 %%endslide 
@@ -82,6 +109,19 @@
 %\scriptsize
 
 
+\begin{tabbing}
+  \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \kill
+  \sred{Generic C++ classes a la CGAL.}\\
+  -- add the files in the include file, in the corresponding namespace\\
+  \sred{Examples}\\
+  -- develop elementary examples, ideally one per functionality\\
+  -- these examples should be included in the user's manual\\
+  \sred{Tests}\\
+  -- add unitary programs testing the functionality of the package\\
+  -- use CMakeTest for driving the tests over a set of data
+\end{tabbing} 
+
+
 \end{frame}
 %%endslide 
 
@@ -91,6 +131,26 @@
 \small
 %\footnotesize
 %\scriptsize
+
+
+\begin{tabbing}
+  \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \kill
+  \sred{Generating the Documentation.}\\
+  -- fully based on Doxygen, with post-processes for:\\
+  \> adding logos to packages\\
+  \> listing modules and binaries of applications and the corresponding pages\\
+  -- generating a local documentation:\\
+  \> \codec{sbl-doc-manager.py}\\
+  -- adding internal classes:\\
+  \> \codec{sbl-doc-manager.py - i}\\
+  \sred{Making a user's manual.}\\
+  -- skeleton is automatically generated\\
+  \sred{Documenting a class.}\\
+  -- the class is a main class of the package:\\
+  \>  use \codec{addPackageComponent}\\
+  -- the class should only appear in the reference manual:\\
+  \> use \codec{addInternalPackageComponent}
+\end{tabbing} 
 
 
 \end{frame}
