@@ -248,7 +248,7 @@ define a package + mention CGAL: the dvpt spirit
 
 
 
-\section{The SBL for End-users (2 slides + 1 video for each appli)}
+\section{Applications (2 slides + 1 video for each appli)}
 %%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
 \subsection{Space Filling Models}
@@ -834,49 +834,10 @@ $\rightarrow$ stored as XML archive\\
 slides on PALSE ?
 
 \end{frame}
-%%endslide
+%%endslide 
 
-
-\section{The SBL for Developers (max 10 slides)}
+\section{The SBL for End-users}
 %%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-
-%%startslide 
-\begin{frame}
-\frametitle{}
-%\small
-\footnotesize
-%\scriptsize
-%\tiny
-
-Developper: ~ 10 slides
-
-
-slide 0: install and compilation: for end-users
-
-slide 1: design difficulties: slides 4 from slides-adt-reporting-2014.pdf
-
-slide 2: architecture of the code: core / models / applications
-
-slide 3: dependencies: boost / stl  / bla bla
-list and explain how to handle
-
-slide 4: doc = ???
-
-slide 5: applications and workflows and traits
-
-slides 6: traits?
-
-
-slide 7-8-9: developing an application
-
-slide 2: slides 5 from adt
-
-modules and workflows: slides 9 from adt-reporting
-
-
-
-\end{frame}
-%%endslide
 
 %%startslide 
 \begin{frame}
@@ -959,36 +920,74 @@ modules and workflows: slides 9 from adt-reporting
 
 %%startslide 
 \begin{frame}
-\frametitle{Library Architecture}
+\frametitle{Documentation}
 \small
 %\footnotesize
 %\scriptsize
 %\tiny
-\td{to be moved in contributors}
+
 \begin{tabbing}
   \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \kill
-  \sred{Packages.}\\
-  -- {\bf Independent set of files} (C++ / Python) solving a particular problem\\
-  \sred{Applications Packages.}\\
-  -- A package provides {\bf programs solving a given problem}:\\
-  \> $\rightarrow$ \codec{src} directory with sources, reference manual and cmake file\\
-  \> $\rightarrow$ \codec{doc} directory with the user manual of the application \\
-  \> $\rightarrow$ \codec{demos} directory with example executions, data and results \\
-  \> $\rightarrow$ \codec{dependencies.txt} file listing used SBL packages and external libraries\\
-  \sred{Models Packages.}\\
-  -- A package provides {\bf C++ models} following the same concept:\\
-  \> $\rightarrow$ \codec{include} directory with C++ models and reference manual\\
-  \> $\rightarrow$ \codec{doc} directory with the user manual of the package\\
-  \sred{Core Packages.}\\
-  -- A package provides generic C++ {\bf algorithms and data structures}:\\
-  \> $\rightarrow$ \codec{include} directory with template classes and reference manual\\
-  \> $\rightarrow$ \codec{doc} directory with the user manual of the package\\
-  \> $\rightarrow$ \codec{examples} directory with example sources and cmake file\\
-  \> $\rightarrow$ \codec{tests} directory with test sources and cmake file
+  \sred{Online Documentation.}\\
+  \> \url{http://www.sbl.inria.fr/doc} (available soon)\\
+  \sred{Package Based Documentation.}\\
+  -- Accessible from:\\
+  \> the main page through the parts ({\bf Applications, Core, Models})\\
+  \> the left side bar ({\bf Packages})\\
+  -- Composition of a package documentation:\\
+  \> the {\bf user's manual}, explaning how to use the package\\
+  \> the {\bf reference manual}, listing the contents of the package\\
+  \sred{List of available features.}\\
+  -- {\bf Binaries} repertoried on the Applications page\\
+  -- {\bf Modules} repertoried on the Modules page\\
+  -- {\bf Terminology / Bibliography} accessible from the main page
 \end{tabbing} 
 
 \end{frame}
-%%endslide 
+%%endslide
+
+
+\section{The SBL for Developers (max 10 slides)}
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+%%startslide 
+\begin{frame}
+\frametitle{}
+%\small
+\footnotesize
+%\scriptsize
+%\tiny
+
+Developper: ~ 10 slides
+
+
+slide 0: install and compilation: for end-users
+
+slide 1: design difficulties: slides 4 from slides-adt-reporting-2014.pdf
+
+slide 2: architecture of the code: core / models / applications
+
+slide 3: dependencies: boost / stl  / bla bla
+list and explain how to handle
+
+slide 4: doc = ???
+
+slide 5: applications and workflows and traits
+
+slides 6: traits?
+
+
+slide 7-8-9: developing an application
+
+slide 2: slides 5 from adt
+
+modules and workflows: slides 9 from adt-reporting
+
+
+
+\end{frame}
+%%endslide
+
 
 
 %%startslide 
@@ -1056,34 +1055,6 @@ modules and workflows: slides 9 from adt-reporting
   \centerline{N.B: Vertices are clickable $\rightarrow$ C++ reference
     manuals }
 \end{frame}
-
-%%startslide 
-\begin{frame}
-\frametitle{Documentation}
-\small
-%\footnotesize
-%\scriptsize
-%\tiny
-
-\begin{tabbing}
-  \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \kill
-  \sred{Online Documentation.}\\
-  \> \url{http://www.sbl.inria.fr/doc} (available soon)\\
-  \sred{Package Based Documentation.}\\
-  -- Accessible from:\\
-  \> the main page through the parts ({\bf Applications, Core, Models})\\
-  \> the left side bar ({\bf Packages})\\
-  -- Composition of a package documentation:\\
-  \> the {\bf user's manual}, explaning how to use the package\\
-  \> the {\bf reference manual}, listing the contents of the package\\
-  \sred{List of available features.}\\
-  -- {\bf Binaries} repertoried on the Applications page\\
-  -- {\bf Modules} repertoried on the Modules page\\
-  -- {\bf Terminology / Bibliography} accessible from the main page
-\end{tabbing} 
-
-\end{frame}
-%%endslide
 
 %%startslide
 \begin{frame}
@@ -1197,16 +1168,36 @@ architecture of Core
 
 %%startslide 
 \begin{frame}
-\frametitle{}
-%\small
-\footnotesize
+\frametitle{Library Architecture}
+\small
+%\footnotesize
 %\scriptsize
 %\tiny
-
+\td{to be moved in contributors}
+\begin{tabbing}
+  \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \kill
+  \sred{Packages.}\\
+  -- {\bf Independent set of files} (C++ / Python) solving a particular problem\\
+  \sred{Applications Packages.}\\
+  -- A package provides {\bf programs solving a given problem}:\\
+  \> $\rightarrow$ \codec{src} directory with sources, reference manual and cmake file\\
+  \> $\rightarrow$ \codec{doc} directory with the user manual of the application \\
+  \> $\rightarrow$ \codec{demos} directory with example executions, data and results \\
+  \> $\rightarrow$ \codec{dependencies.txt} file listing used SBL packages and external libraries\\
+  \sred{Models Packages.}\\
+  -- A package provides {\bf C++ models} following the same concept:\\
+  \> $\rightarrow$ \codec{include} directory with C++ models and reference manual\\
+  \> $\rightarrow$ \codec{doc} directory with the user manual of the package\\
+  \sred{Core Packages.}\\
+  -- A package provides generic C++ {\bf algorithms and data structures}:\\
+  \> $\rightarrow$ \codec{include} directory with template classes and reference manual\\
+  \> $\rightarrow$ \codec{doc} directory with the user manual of the package\\
+  \> $\rightarrow$ \codec{examples} directory with example sources and cmake file\\
+  \> $\rightarrow$ \codec{tests} directory with test sources and cmake file
+\end{tabbing} 
 
 \end{frame}
-%%endslide
-
+%%endslide 
 
 \section{Misc: a handful of slides to be squeezed in Talks on
   different topics}
