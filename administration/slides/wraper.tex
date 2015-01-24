@@ -799,6 +799,93 @@ how to develop an application using the SBL ?
 
 %%startslide 
 \begin{frame}
+\frametitle{Installing and Compiling}
+\small
+%\footnotesize
+%\scriptsize
+%\tiny
+
+\begin{tabbing}
+  \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \kill
+  \sred{Generic Library Installation.}\\
+  -- Generic library $\rightarrow$ no compilation\\
+  -- CMake frameworks for installing (as root):\\
+  \> \codec{cd \$SBL\_DIR}\\
+  \> \codec{mkdir build; cd build}\\
+  \> \codec{cmake ..; make install; }\\
+-- Effect: add all include files into the standard include path (e.g /usr/include)\\
+%%
+  \sred{Applications Compilation.}\\
+  -- For installing the binaries in the standard bin path (e.g /usr/bin)\\
+  -- All applications at once at the library installation:\\
+  \> add the option \codec{-DSBL\_APPLICATION$=$ON} to the cmake command\\
+  -- Static compilation:\\
+  \> add the option \codec{-DBUILD\_STATIC\_SBL$=$ON} to the cmake command
+\end{tabbing} 
+
+\end{frame}
+%%endslide 
+
+%%startslide 
+\begin{frame}
+\frametitle{External Dependencies}
+\small
+%\footnotesize
+%\scriptsize
+%\tiny
+
+\begin{tabbing}
+  \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \kill
+  \sred{To be installed.}\\
+  -- Boost: utilities and combinatorial algorithms used in every packages\\
+  \> \url{http://www.boost.org}\\
+  -- CGAL : computational geometric algorithms library\\
+  \> \url{http://www.cgal.org}\\
+  \> contains third party libraries: Gmp and Mpfr\\
+  -- Mpfi : multiple precision interval arithmetic library\\
+  \> \url{http://perso.ens-lyon.fr/nathalie.revol/software.html#MPFI_outline}\\
+  -- All these libraries are {\bf avalaible from yum} in Fedora\\
+  \sred{Third Party Libraries.}\\
+  -- ESBTL : data structures for parsing and visiting PDB files\\
+  \> \url{http://esbtl.sourceforge.net}
+\end{tabbing} 
+
+\end{frame}
+%%endslide 
+
+%%startslide 
+\begin{frame}
+\frametitle{Libary Architecture}
+\small
+%\footnotesize
+%\scriptsize
+%\tiny
+
+\begin{tabbing}
+  \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \kill
+  \sred{Applications.}\\
+  -- A package provides programs solving a given problem:\\
+  \> $\rightarrow$ \codec{src} directory with sources, reference manual and cmake file\\
+  \> $\rightarrow$ \codec{doc} directory with the user manual of the application \\
+  \> $\rightarrow$ \codec{demos} directory with example executions, data and results \\
+  \> $\rightarrow$ \codec{dependencies.txt} file listing used SBL packages and external libraries\\
+  \sred{Models.}\\
+  -- A package provides C++ models following the same concept:\\
+  \> $\rightarrow$ \codec{include} directory with C++ models (\codec{.hpp} files) and reference manual\\
+  \> $\rightarrow$ \codec{doc} directory with the user manual of the package\\
+  \sred{Core.}\\
+  -- A package provides generic C++ algorithms and data structures:\\
+  \> $\rightarrow$ \codec{include} directory with C++ generic components (\codec{.hpp} files) and reference manual\\
+  \> $\rightarrow$ \codec{doc} directory with the user manual of the package\\
+  \> $\rightarrow$ \codec{examples} directory with example sources and cmake file\\
+  \> $\rightarrow$ \codec{tests} directory with test sources and cmake file
+\end{tabbing} 
+
+\end{frame}
+%%endslide
+
+%%startslide 
+\begin{frame}
 \frametitle{Development Difficulties}
 \small
 %\footnotesize
@@ -814,13 +901,13 @@ how to develop an application using the SBL ?
   \> \> $\rightarrow$ black box transforming an input onto an output,\\
   \> \> $\rightarrow$ workflow connecting the modules within an application.\\\\
 %%
-  \sred{Internal use of the library within ABS.}\\
+  \sred{Internal use of the library within the team.}\\
   \>  Library deliberately {\bf tested internally} prior to the release\\
   \>  Five PhD thesis started to use it.
 \end{tabbing} 
 
 \end{frame}
-%%endslide
+%%endslide 
 
 %%startslide
 \begin{frame}
@@ -854,7 +941,7 @@ how to develop an application using the SBL ?
   \end{columns}
 
 \end{frame}
-%%endslide
+%%endslides
 
 %%startslide
 \begin{frame}
