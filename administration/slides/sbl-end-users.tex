@@ -1,0 +1,112 @@
+
+\section{The SBL for End-users}
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+%%startslide 
+\begin{frame}
+\frametitle{Documentation}
+\small
+%\footnotesize
+%\scriptsize
+%\tiny
+
+\begin{tabbing}
+  \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \kill
+  \sred{Online Documentation.}\\
+  \> \url{http://www.sbl.inria.fr/doc} (available soon)\\
+  \sred{Package Based Documentation.}\\
+  -- Accessible from:\\
+  \> the main page through the parts ({\bf Applications, Core, Models})\\
+  \> the left side bar ({\bf Packages})\\
+  -- Composition of a package documentation:\\
+  \> the {\bf user's manual}, explaning how to use the package\\
+  \> the {\bf reference manual}, listing the contents of the package\\
+  \sred{List of available features.}\\
+  -- {\bf Binaries} repertoried on the Applications page\\
+  -- {\bf Terminology / Bibliography} accessible from the main page
+\end{tabbing} 
+
+\end{frame}
+%%endslide
+
+%%startslide 
+\begin{frame}
+\frametitle{External Dependencies}
+\small
+%\footnotesize
+%\scriptsize
+%\tiny
+
+\begin{tabbing}
+  \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \kill
+  \sred{To be installed.}\\
+  -- {\bf Boost}: utilities and combinatorial algorithms used in every packages\\
+  \> \url{http://www.boost.org}\\
+  -- {\bf CGAL} : computational geometric algorithms library\\
+  \> \url{http://www.cgal.org}\\
+  \> contains third party libraries: {\bf Gmp} and {\bf Mpfr}\\
+  -- {\bf Mpfi} : multiple precision interval arithmetic library\\
+  \> \url{http://perso.ens-lyon.fr/nathalie.revol/software.html}\\
+  -- All these libraries are {\bf avalaible from yum} in Fedora\\
+  \sred{Third Party Libraries.}\\
+  -- {\bf ESBTL} : data structures for parsing and visiting PDB files\\
+  \> \url{http://esbtl.sourceforge.net}
+\end{tabbing} 
+
+\end{frame}
+%%endslide 
+
+%%startslide 
+\begin{frame}
+\frametitle{Installing and Compiling}
+\small
+%\footnotesize
+%\scriptsize
+%\tiny
+
+\begin{tabbing}
+  \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \kill
+  \sred{Downloading the Library.}\\
+  -- using git or downloading a tarball:\\
+\> \url{http://www.sbl.inria.fr/downloads} (available soon)\\
+  \sred{Generic Library Installation.}\\
+  -- Generic library $\rightarrow$ {\bf no compilation}\\
+  -- {\bf CMake} framework for installing (as root):\\
+  \> \codec{cd \$SBL\_DIR}\\
+  \> \codec{mkdir build; cd build}\\
+  \> \codec{cmake ..; make install; }\\
+-- Effect: {\bf add all include files} into the standard include path (e.g /usr/include)\\
+%%
+  \sred{Applications Compilation.}\\
+  -- {\bf All applications at once} at the library installation:\\
+  \> add the option \codec{-DSBL\_APPLICATION$=$ON} to the cmake command\\
+  -- {\bf Static} compilation:\\
+  \> add the option \codec{-DBUILD\_STATIC\_SBL$=$ON} to the cmake command\\
+  -- Effect: {\bf add all the binaries} in the standard bin path (e.g /usr/bin)
+\end{tabbing} 
+
+\end{frame}
+%%endslide 
+
+%%startslide 
+\begin{frame}
+\frametitle{Installed Library Architecture}
+\small
+%\footnotesize
+%\scriptsize
+%\tiny
+
+-- include (Models, CADS, CSB, GT, IO, Modules)
+
+-- bin (programs from the applications)
+
+-- share/cmake cmake configuration files of the SBL
+
+-- share/doc doxygen documentation
+
+-- include/python ?
+
+\end{frame}
+%%endslide 
+
+

@@ -1,0 +1,588 @@
+
+\section{Applications (2 slides + 1 video for each appli)}
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\subsection{Space Filling Models}
+%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
+
+
+%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
+%% Bundle BIF
+%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
+
+%%startslide 
+\begin{frame}
+\frametitle{\codec{Space Filling Model} dependencies}
+%\small
+\footnotesize
+%\scriptsize
+%\tiny
+
+\centerline{\includegraphics[height=6cm]{\wsbladmintex/FIG/dependencies-space-filling-model}}
+\end{frame}
+%%endslide
+
+
+
+%%startslide 
+\begin{frame}
+\frametitle{Bundle: Binary Interfaces Finder}
+%\small
+\footnotesize
+%\scriptsize
+%\tiny
+
+\sred{Executables:}
+\begin{itemize}
+\item one
+\item two
+\end{itemize}
+\medskip
+
+PICTURE
+
+\end{frame}
+%%endslide
+
+
+
+
+%%startslide 
+\begin{frame}
+\frametitle{\codec{sbl-bif-domains-atomic.exe}: Goals}
+%\small
+\footnotesize
+%\scriptsize
+%\tiny
+
+\begin{tabbing}
+\hspace{0.03\linewidth} \= \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
+\sred{Terminology:} \\
+-- {\bf Partner}: a collection of atoms (e.g: polypeptide chain, domain)\\
+-- {\bf Contact}: two atoms of $\neq$ partners making a {\em contact}\\
+-- {\bf Interface}: set of contacts between two $\neq$ partners
+\end{tabbing} 
+
+\begin{tabbing}
+\hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \kill
+\sred{Problem:} given partners defining a molecular structure:\\
+-- List all interfaces between partners\\
+-- Report simple statistics for each interface: \# particles, \# c.c.s
+\end{tabbing} 
+
+\centerline{\includegraphics[width=4cm]{FIG/4D10-COP9signalosome}\hfill\includegraphics[width=4cm]{FIG/4D10-COP9signalosome-bif}}
+
+\end{frame}
+%%endslide
+
+%%startslide 
+\begin{frame}
+\frametitle{\codec{sbl-bif-domains-atomic.exe}: I / O}
+%\small
+\footnotesize
+%\scriptsize
+%\tiny
+
+{\underline {\bf Input:} }
+
+\begin{tabbing}
+\hspace{0.03\linewidth} \= \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
+\sred{Molecular structure:} \\
+-- {\bf PDB}: file with options (load water, hetero-atoms, etc...)\\
+-- {\bf Atomic group radii}: model for the radii of atoms (e.g, default is vdW model)
+\end{tabbing} 
+
+\begin{tabbing}
+\hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \kill
+\sred{Specification of partners:}\\
+todo: default???\\
+-- {\bf partners decomposition:} file describing the partners\\
+\> the chains for each partner\\
+\> the domains for each chain
+\end{tabbing} 
+
+\vspace{-0.5cm}
+\hrulefill
+
+
+\begin{columns}
+\column{.45\textwidth}
+
+{\underline {\bf Output:} }
+\begin{tabbing}
+\hspace{0.03\linewidth}
+\= \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
+\sred{Binary Interfaces Graph:} \\
+-- {\bf vertex}: partner id\\
+-- {\bf edge}  : interface between partners\\
+\> \# atoms\\
+\> \# c.c.\\
+\end{tabbing} 
+
+\column{.45\textwidth}
+%\vspace{-0.5cm}
+\centerline{\includegraphics[width=3.5cm]{FIG/4D10-COP9signalosome-bif}}
+\end{columns}
+
+\end{frame}
+%%endslide
+
+
+%%startslide 
+\begin{frame}
+\frametitle{\codec{sbl-bif-domains-atomic.exe}: Methods}
+%\small
+\footnotesize
+%\scriptsize
+%\tiny
+%\centerline{\includegraphics[width=12cm]{FIG/sbl-bif-domains-atomic__workflow}}
+
+\begin{tabbing}
+\hspace{0.03\linewidth}
+\= \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
+\sred{Key notions:} \\
+--{\bf Solvent Accessible Model (SAM):} van der Waals model with radius expansion\\
+--{\bf Contact:} atoms whose Voronoi restrictions intersect in the SAM\\
+\\
+\sred{Key steps:} \\
+-- {\bf Computing the $\alpha$-complex} of the input atoms\\
+-- {\bf Classifying the contacts} between $\neq$ chains / domains\\
+-- {\bf Computing the connected components} of non-empty interfaces\\
+-- {\bf Computing the binary interfaces graph}\\
+-- Optionally : {\bf computing the BSA} for each partner \\
+\> Buried Surface Area of the partner against its complementary
+\end{tabbing} 
+\end{frame}
+%%endslide
+
+%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
+%% Bundle Intervor
+%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
+
+
+%%startslide 
+\begin{frame}
+\frametitle{Bundle: Intervor}
+%\small
+\footnotesize
+%\scriptsize
+%\tiny
+
+\sred{Executables:}
+\begin{itemize}
+\item one
+\item two
+\end{itemize}
+\medskip
+
+PICTURE
+
+\end{frame}
+%%endslide
+
+
+%%startslide 
+\begin{frame}
+\frametitle{\codec{sbl-intervor-ABW-atomic.exe}: Goals}
+%\small
+\footnotesize
+%\scriptsize
+%\tiny
+
+\begin{tabbing}
+\hspace{0.03\linewidth} \= \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
+\sred{Terminology:} \\
+-- {\bf Partner}: a family of atoms (e.g, a chain in a molecular structure)\\
+-- {\bf Mediator}: molecules / atoms in between two partners (e.g, interfacial water)\\
+-- {\bf Contact}: two atoms of $\neq$ partners in contact, even through a mediator\\
+-- {\bf Interface}: set of contacts between two $\neq$ partners\\ 
+\>{\bf bicolor} (without mediator), {\bf mediated} (only with mediator), {\bf tricolor} (all) 
+\end{tabbing} 
+
+\begin{tabbing}
+\hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \kill
+\sred{Problem:} \\
+-- Given a molecular structure with its partners:\\
+\>  What are the bicolor, mediated and tricolor {\bf interfaces} ?\\
+\>  What are their geometry / topology ? (e.g, {\bf \# particles}, {\bf \# c.c.s})
+\end{tabbing} 
+
+\centerline{\includegraphics[width=4cm]{FIG/4D10-COP9signalosome}\hfill\includegraphics[width=4cm]{FIG/4D10-COP9signalosome-bif}}
+
+\end{frame}
+%%endslide
+
+%%startslide 
+\begin{frame}
+\frametitle{\codec{sbl-intervor-atomic-ABW.exe}: I / O}
+%\small
+\footnotesize
+%\scriptsize
+%\tiny
+
+{\underline {\bf Input:} }
+
+\begin{tabbing}
+\hspace{0.03\linewidth} \= \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
+\sred{Molecular structure:} \\
+-- {\bf PDB}: file with options (load water, hetero-atoms, etc...)\\
+-- {\bf Atomic group radii}: model for the radii of atoms (e.g, default is vdW model)
+\end{tabbing} 
+
+\begin{tabbing}
+\hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \kill
+\sred{Partners definition:}\\
+-- specification of chains of partner A and partner B
+\end{tabbing} 
+
+\vspace{-0.5cm}
+\hrulefill
+
+
+\begin{columns}
+\column{.45\textwidth}
+
+{\underline {\bf Output:} }
+\begin{tabbing}
+\hspace{0.03\linewidth}
+\= \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
+\sred{Interfaces:}\\ 
+-- bicolor, mediated and tricolor\\
+-- decomposed by c.c.
+\end{tabbing} 
+
+\column{.45\textwidth}
+%\vspace{-0.5cm}
+\centerline{\includegraphics[width=3.5cm]{FIG/4D10-COP9signalosome-bif}}
+\end{columns}
+
+\end{frame}
+%%endslide
+
+
+%%startslide 
+\begin{frame}
+\frametitle{\codec{sbl-intervor-ABW-atomic.exe}: Methods}
+%\small
+\footnotesize
+%\scriptsize
+%\tiny
+%\centerline{\includegraphics[width=12cm]{FIG/sbl-bif-domains-atomic__workflow}}
+
+\begin{tabbing}
+\hspace{0.03\linewidth}
+\= \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
+\sred{Key steps:} \\
+-- {\bf Computing the $\alpha$-complex} of the input atoms\\
+-- {\bf Classifying the contacts} between $\neq$ chains / domains\\
+-- {\bf Computing the c.cs} of non-empty interfaces\\
+-- {\bf Computing the interfaces} (bicolor, mediated and tricolor)\\
+-- Optionally : {\bf computing the BSA} for each partner\\
+\> Buried Surface Area of the partner against its complementary\\
+-- Optionally : {\bf computing the shelling order} of each c.c. of tricolor interface\\
+\> Ordering of the contacts following their depth in the interface
+\end{tabbing} 
+
+\end{frame}
+%%endslide
+
+
+%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
+%% Bundle Ballcovor
+%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
+
+
+
+%%startslide 
+\begin{frame}
+\frametitle{Bundle: Ballcovor}
+%\small
+\footnotesize
+%\scriptsize
+%\tiny
+
+\sred{Executables:}
+\begin{itemize}
+\item one
+\item two
+\end{itemize}
+\medskip
+
+PICTURE
+
+\end{frame}
+%%endslide
+
+
+%%startslide 
+\begin{frame}
+\frametitle{\codec{sbl-ballcovor-pdb-U.exe}: Goals}
+%\small
+\footnotesize
+%\scriptsize
+%\tiny
+
+\begin{tabbing}
+\hspace{0.03\linewidth} \= \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
+\sred{Terminology:} \\
+\> -- {\bf Molecule: } the molecule or complex to be approximated\\
+\> -- {\bf Concentric balls}: two 3D balls with the same center but different radii\\
+\> -- {\bf Inner approximation}: a set of 3D balls included in the molecule\\
+\>\> missed volume should be minimized\\
+\> -- {\bf outer approximation}: a set of 3D balls containing the molecule\\
+\>\> extra volume should be minimized\\
+\> -- {\bf volume preserving approximation}:\\
+\>\>  a set of 3D balls whose volume matches that of the molecule
+\end{tabbing} 
+
+\begin{tabbing}
+\hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \kill
+\sred{Problems:} given a budget of $n$ balls\\
+-- Find the best inner approximation with $n$ balls\\
+-- Find the best concentric outer approximation with $n$ balls\\
+-- Combine the inner/outer approximations into a volume preserving approximation
+\end{tabbing} 
+
+\centerline{\includegraphics[width=6cm]{FIG/1fin-montage-v2}}
+
+\end{frame}
+%%endslide
+
+%%startslide 
+\begin{frame}
+\frametitle{\codec{sbl-ballcovor-pdb-U.exe}: I / O}
+%\small
+\footnotesize
+%\scriptsize
+%\tiny
+
+{\underline {\bf Input:} }
+
+\begin{tabbing}
+\hspace{0.03\linewidth} \= \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
+\sred{Molecular structure:} \\
+-- {\bf PDB}: file with options (load water, hetero-atoms, etc...)\\
+-- {\bf Atomic group radii}: model for the radii of atoms (e.g, default is vdW model)
+\end{tabbing} 
+
+\hrulefill
+
+\begin{columns}
+\column{.45\textwidth}
+
+{\underline {\bf Output:} }
+\begin{tabbing}
+\hspace{0.03\linewidth}
+\= \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
+\sred{List of balls defining the approximations:} \\
+-- inner\\
+-- outer\\
+-- volume preserving
+\end{tabbing} 
+
+\column{.45\textwidth}
+%\vspace{-0.5cm}
+\centerline{\includegraphics[width=3.5cm]{FIG/Space_filling_model_coarse_graining_logo}}
+\end{columns}
+
+\end{frame}
+%%endslide
+
+
+%%startslide 
+\begin{frame}
+\frametitle{\codec{sbl-ballcovor-pdb-U.exe}: Methods}
+%\small
+\footnotesize
+%\scriptsize
+%\tiny
+%\centerline{\includegraphics[width=12cm]{FIG/sbl-ballcovor-pdb-U__workflow}}
+
+\begin{tabbing}
+\hspace{0.03\linewidth}
+\= \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
+\sred{Key steps:} \\
+-- {\bf Computing the $\alpha$-complex} of the input atoms\\
+-- {\bf Computing the boundary} of the union of the input atoms\\
+-- {\bf Computing the medial-axis} of the union of the input atoms\\
+-- {\bf Computing the inner approximation}\\
+\> using a greedy strategy for selecting balls centered on the vertices of the medial-axis\\
+-- optional: {\bf computing the outer approximation}\\
+\> by growing the balls of the inner approximation\\
+-- Optional: {\bf computing the volume preserving approximation}\\
+\> by computing a linear interpolation of the radii of inner and outer balls
+\end{tabbing} 
+
+\end{frame}
+%%endslide
+
+
+%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
+%% Bundle Vorlume
+%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
+
+
+
+%%startslide 
+\begin{frame}
+\frametitle{Bundle: Ballcovor}
+%\small
+\footnotesize
+%\scriptsize
+%\tiny
+
+\sred{Executables:}
+\begin{itemize}
+\item one
+\item two
+\end{itemize}
+\medskip
+
+PICTURE
+
+\end{frame}
+%%endslide
+
+
+
+%%startslide 
+\begin{frame}
+\frametitle{\codec{sbl-vorlume-pdb.exe}: Goals}
+%\small
+\footnotesize
+%\scriptsize
+%\tiny
+
+\begin{tabbing}
+\hspace{0.03\linewidth} \= \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
+\sred{Terminology:} \\
+-- {\bf Boundary}: what do I mean ?\\
+-- {\bf Cavity}: what do I mean ?
+\end{tabbing} 
+
+\begin{tabbing}
+\hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \kill
+\sred{Problem:} \\
+-- Given a molecular structure or a family of 3D balls:\\
+\>  What is the {\bf surface area / volume} of the union of the atoms / 3D balls ?\\
+\>  What is the surface area / volume of the {\bf cavities} ?\\
+\>  What are the atoms / 3D balls that are {\bf buried} (i.e with no surface
+area) ?
+\end{tabbing} 
+
+\centerline{\includegraphics[width=4cm]{FIG/vorlume-restrictions}}
+
+\end{frame}
+%%endslide
+
+%%startslide 
+\begin{frame}
+\frametitle{\codec{sbl-vorlume-*}: I / O}
+%\small
+\footnotesize
+%\scriptsize
+%\tiny
+
+{\underline {\bf Input:} }
+
+\begin{tabbing}
+\hspace{0.03\linewidth} \= \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
+\sred{Collection of 3D balls:} \\
+-- from a {\bf text file} listing the 3D balls\\
+\> \> $\rightarrow$ sbl-vorlume-txt.exe\\
+-- from a {\bf PDB file} defining a molecule \\
+\> $+$ an {\bf atomic group radii} file defining the radii of atoms\\
+\> \> $\rightarrow$ sbl-vorlume-pdb.exe
+\end{tabbing} 
+
+\hrulefill
+
+\begin{columns}
+\column{.45\textwidth}
+
+{\underline {\bf Output:} }
+\begin{tabbing}
+\hspace{0.03\linewidth}
+\= \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
+\sred{Boundary of Union of Balls:} \\
+$\rightarrow$ stored as XML archive\\
+$\rightarrow$ stored as visualization file\\
+\> for VMD / PyMOL
+\end{tabbing} 
+
+\begin{tabbing}
+\hspace{0.03\linewidth}
+\= \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
+\sred{Volume and Surface areas:} \\
+$\rightarrow$ stored as XML archive\\
+\> decomposed by atom / 3D ball
+\end{tabbing} 
+
+\column{.45\textwidth}
+%\vspace{-0.5cm}
+\centerline{\includegraphics[width=3.5cm]{FIG/Space_filling_model_surface_volume_logo}}
+\end{columns}
+
+\end{frame}
+%%endslide
+
+
+%%startslide 
+\begin{frame}
+\frametitle{\codec{sbl-vorlume-*}: Methods}
+%\small
+\footnotesize
+%\scriptsize
+%\tiny
+\centerline{\includegraphics[width=12cm]{FIG/sbl-vorlume-pdb__workflow}}
+
+\begin{tabbing}
+\hspace{0.03\linewidth}
+\= \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
+\sred{Key algorithms:} \\
+-- {\bf Computing the $\alpha$-complex} of the input atoms\\
+-- {\bf Computing the boundary} of  the union of the input atoms\\
+-- {\bf Computing the volume} of each restriction of input atoms to its Voronoi cell
+\end{tabbing} 
+\end{frame}
+%%endslide
+
+
+
+
+\subsection{Conformational Analysis}
+%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
+
+%%startslide 
+\begin{frame}
+\frametitle{\codec{Conformational Analysis} dependencies}
+%\small
+\footnotesize
+%\scriptsize
+%\tiny
+
+\centerline{\includegraphics[height=6cm]{\wsbladmintex/FIG/dependencies-conformational-analysis}}
+\end{frame}
+%%endslide
+
+
+
+\subsection{Large Assemblies}
+%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
+
+
+\subsection{Data Analysis}
+%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
+
+%%startslide 
+\begin{frame}
+\frametitle{\codec{PALSE}}
+%\small
+\footnotesize
+%\scriptsize
+%\tiny
+
+slides on PALSE ?
+
+\end{frame}
+%%endslide 
