@@ -953,11 +953,11 @@ how to develop an application using the SBL ?
   \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \kill
   \sred{Online Documentation.}\\
   \> \url{http://www.sbl.inria.fr/doc} (available soon)\\
-  \sred{Documentation of a package.}\\
-  -- Access from:\\
+  \sred{Package Based Documentation.}\\
+  -- Accessible from:\\
   \> the main page through the parts ({\bf Applications, Core, Models})\\
   \> the left side bar ({\bf Packages})\\
-  -- Composition:\\
+  -- Composition of a package documentation:\\
   \> the {\bf user's manual}, explaning how to use the package\\
   \> the {\bf reference manual}, listing the contents of the package\\
   \sred{List of available features.}\\
@@ -979,17 +979,19 @@ how to develop an application using the SBL ?
 
 \begin{tabbing}
   \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \kill
-  \sred{Applications.}\\
+  \sred{Packages.}\\
+  -- {\bf Independent set of files} (C++ / Python) solving a particular problem\\
+  \sred{Applications Packages.}\\
   -- A package provides {\bf programs solving a given problem}:\\
   \> $\rightarrow$ \codec{src} directory with sources, reference manual and cmake file\\
   \> $\rightarrow$ \codec{doc} directory with the user manual of the application \\
   \> $\rightarrow$ \codec{demos} directory with example executions, data and results \\
   \> $\rightarrow$ \codec{dependencies.txt} file listing used SBL packages and external libraries\\
-  \sred{Models.}\\
+  \sred{Models Packages.}\\
   -- A package provides {\bf C++ models} following the same concept:\\
   \> $\rightarrow$ \codec{include} directory with C++ models and reference manual\\
   \> $\rightarrow$ \codec{doc} directory with the user manual of the package\\
-  \sred{Core.}\\
+  \sred{Core Packages.}\\
   -- A package provides generic C++ {\bf algorithms and data structures}:\\
   \> $\rightarrow$ \codec{include} directory with template classes and reference manual\\
   \> $\rightarrow$ \codec{doc} directory with the user manual of the package\\
@@ -1013,13 +1015,14 @@ how to develop an application using the SBL ?
   \sred{Software re-usability and software documentation.}\\
   \> Code duplication between applications.\\
   \> Workflow for complex (of the order of 10 steps) applications.\\\\
-  \> {\bf Solution : modules}\\
-  \> \> $\rightarrow$ black box transforming an input onto an output,\\
-  \> \> $\rightarrow$ workflow connecting the modules within an application.\\\\
 %%
   \sred{Internal use of the library within the team.}\\
   \>  Library deliberately {\bf tested internally} prior to the release\\
-  \>  Five PhD thesis started to use it.
+  \>  Five PhD thesis started to use it.\\\\
+%%
+  \> {\bf Solution : modules}\\
+  \> \> $\rightarrow$ black box transforming an input onto an output,\\
+  \> \> $\rightarrow$ workflow connecting the modules within an application.
 \end{tabbing} 
 
 \end{frame}
