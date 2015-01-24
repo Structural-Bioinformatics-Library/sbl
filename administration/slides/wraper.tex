@@ -1045,23 +1045,53 @@ how to develop an application using the SBL ?
 
 \end{frame}
 %%endslides
+\begin{frame}
+  \frametitle{Modules and Workflows}
+
+  \centerline{\includegraphics[height=7cm]{FIG/sbl-vorlume-pdb-workflow}}
+  \centerline{N.B: Vertices are clickable $\rightarrow$ C++ reference
+    manuals }
+\end{frame}
 
 %%startslide
 \begin{frame}
-  \frametitle{Developping Applications: Using existing Workflows}
+  \frametitle{Developping Applications: Managing Workflows}
   \small
 
- more on modules ?
+\begin{tabbing}
+  \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \kill
+  \sred{Using existing workflows.}\\
+  -- Copy an existing source file (\codec{.cpp}) of an Application package\\
+  -- Switch the models used as parameters of the Traits class\\
+  -- Create your own models\\
+  \> $\rightarrow$ requirements described in the corresponding Concept User's Manual\\
+  \sred{Creating your own workflow.}\\
+  -- Instantiate the required modules with a common Traits class\\
+  -- Create your Traits class listing the types required by the modules\\
+  -- Create the workflow by registering the modules and connecting them\\
+  \> $\rightarrow$ \codec{register\_module} and \codec{make\_module\_flow}
+\end{tabbing} 
 
 \end{frame}
 %%endslide
 
 %%startslide
 \begin{frame}
-  \frametitle{Developping Applications: Creating Modules}
+  \frametitle{Developping Applications: Managing Modules}
   \small
 
- more on modules ?
+\begin{tabbing}
+  \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \kill
+  \sred{Using existing modules.}\\
+  -- Modules are independent:\\
+  \> $\rightarrow$ can be used directly or in a workflow\\
+  \sred{Creating your own module.}\\
+  -- Few requirements such as:\\
+  \> $\rightarrow$ \codec{run} : instructions to run\\
+  \> $\rightarrow$ \codec{statistics} : high-level statistics to show after the run\\
+  \> $\rightarrow$ \codec{report} : store some output into files\\
+  -- Parameters handled using Boost Program Options
+\end{tabbing} 
 
 \end{frame}
 %%endslide
@@ -1071,7 +1101,22 @@ how to develop an application using the SBL ?
   \frametitle{Developping Applications: CMake Framework}
   \small
 
- more on modules ?
+\begin{tabbing}
+  \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \kill
+  \sred{CMakeLists.txt Configuration File.}\\
+  -- List all your external dependencies: \codec{SBL\_USE\_LIBS}\\
+  -- Add configuration files for the SBL library: \codec{find\_package\{SBL\}}\\
+  -- Add the sources of your program: \codec{create\_sbl\_program}\\
+  -- Compile your own program with \codec{cmake .; make}
+\end{tabbing} 
+
+\begin{verbatim}
+set(SBL_USE_LIBS CGAL MPFI MPFR GMP Boost)
+find_package(SBL)
+include(${SBL_USE_FILE}) 
+create_sbl_program(sbl-vorlume-txt)
+endif()
+\end{verbatim}
 
 \end{frame}
 %%endslide
