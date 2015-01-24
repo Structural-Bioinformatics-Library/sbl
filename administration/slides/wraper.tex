@@ -1101,20 +1101,11 @@ how to develop an application using the SBL ?
   \frametitle{Developping Applications: CMake Framework}
   \small
 
-\begin{tabbing}
-  \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \kill
-  \sred{CMakeLists.txt Configuration File.}\\
-  -- List all your external dependencies: \codec{SBL\_USE\_LIBS}\\
-  -- Add configuration files for the SBL library: \codec{find\_package\{SBL\}}\\
-  -- Add the sources of your program: \codec{create\_sbl\_program}\\
-  -- Compile your own program with \codec{cmake .; make}
-\end{tabbing} 
-
 \begin{verbatim}
-set(SBL\_USE\_LIBS CGAL MPFI MPFR GMP Boost)
-find\_package(SBL)
-include(\${SBL\_USE\_FILE}) 
-create\_sbl\_program(sbl-vorlume-txt)
+set(SBL_USE_LIBS CGAL MPFI MPFR GMP Boost)
+find_package(SBL)
+include(${SBL_USE_FILE}) 
+create_sbl_program(sbl-vorlume-txt)
 endif()
 \end{verbatim}
 
