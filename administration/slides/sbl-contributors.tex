@@ -54,7 +54,7 @@
   \> \codec{sbl-package-manager.py -t $<$package-type$>$ -p $<$package-name$>$}\\
   \> \> \codec{package-type} could be Applications, Models, etc...\\
   \> \> for Applications, one should specifies the authors (-a) and the group (-g)\\
-  \> \> \> e.g, \codec{-g "Space Filling Model"}\\
+  \> \> \> e.g, \codec{-a "J. Doe" -g "Space Filling Model"}\\
   -- {\bf Rename} an existing package:\\
   \> \codec{sbl-package-manager.py -t $<$type$>$ -p $<$old$>$ -r $<$new$>$}\\
   \> \> this renames the directories only.
@@ -72,12 +72,19 @@
 
 \begin{tabbing}
   \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \kill
-  \sred{Workflow class.}\\
-  -- ideally there is one workflow class implementing the graph\\
-  \sred{Traits class.}\\
-  -- ideally, there is one traits class defining all the types\\
-  \sred{source files.}\\
-  -- ideally, each instantiation of the workflow leads to one executable
+  \sred{Workflow and executables.}\\
+  -- \\
+  \sred{Demos.}\\
+  -- one text file describing one example run per line\\
+  -- all input data should be available in the \codec{data} directory\\
+  -- output files of example runs should be available in the \codec{results} directory\\
+  \sred{User's Manual.}\\
+  -- Four sections to fill:\\
+  \> Goals : introduction and problem solved by the package\\
+  \> Using : pre-requisites, input and output of selected executables\\
+  \> \> possible reference to input and output data from the \codec{demos} directory\\
+  \> Algorithms and Methods : precise description of the used algorithms\\
+  \> Programmer's Workflow : reference to the workflow graph and to the traits class reference manual
 \end{tabbing} 
 
 \end{frame}
@@ -112,17 +119,22 @@
 %\footnotesize
 %\scriptsize
 
-
 \begin{tabbing}
   \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \kill
   \sred{Generic C++ classes a la CGAL.}\\
-  -- add the files in the include file, in the corresponding namespace\\
+  -- header files put in the subdirectory corresponding to their namespace\\
+  \> e.g, if the namespace is CADS, the path is \codec{include/SBL/CADS}\\
+  -- template classes ideally parametrized by two types:\\
+  \> concepts whose models are found in the Models part (e.g, ParticleTraits)\\
+  \> concepts having a default model (e.g, NumberType = double)\\
+  -- reference manual with the code:\\
+  \> doxygen comments with each class and public methods\\
   \sred{Examples}\\
-  -- develop elementary examples, ideally one per functionality\\
-  -- these examples should be included in the user's manual\\
+  -- one example for each functionnality of the package\\
+  -- each example should be included in the User's Manual\\
   \sred{Tests}\\
-  -- add unitary programs testing the functionality of the package\\
-  -- use CMakeTest for driving the tests over a set of data
+  -- one unitary program for each functionnality of the package\\
+  -- use of CMakeTest framework for driving the tests over a set of data
 \end{tabbing} 
 
 
