@@ -885,7 +885,7 @@ void Application_manager_blind::switching_application(boost::archive::xml_oarchi
       
       for(vector<double>::iterator it=svmCostList.begin();it!=svmCostList.end();it++){
         cout<<"Creating SVM PFS with C="<<*it<<endl;
-        SVMPFS * svm_pfs = new SVMPFS( alphaCard, true, train_every, *it,
+        SVMPFS * svm_pfs = new SVMPFS( alphaCard, false, train_every, *it,
                                         pc.get_begin_point_d(),pc.get_end_point_d()  );
         experts_for_mixture.push_back(svm_pfs);
         e.pfs = svm_pfs;

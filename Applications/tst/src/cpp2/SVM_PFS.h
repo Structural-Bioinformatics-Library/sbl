@@ -218,6 +218,8 @@ public:
           exit(1);
         }
 
+        //std::cerr << prob1 << endl;
+        
         if(kt) {
             CountVec votes(2);
             votes[1] = round(prob1*n) ;
@@ -248,7 +250,7 @@ public:
             trainer.train(samples, labels); // perform the actual SVM training and save the results
 
             //learned_pfunct.function = dlib::train_probabilistic_decision_function(trainer, samples, labels, 3);
-            learned_pfunct = dlib::train_probabilistic_decision_function(trainer, samples, labels, 3);
+            learned_pfunct = dlib::train_probabilistic_decision_function(trainer, samples, labels, 10);
             // Now we have a function that returns the probability that a given sample is of the +1 class.
         }
 
@@ -261,7 +263,9 @@ public:
     
   std::string toString(){
     std::stringstream ss;
-    ss<<"norm-SVM PFS C="<<c<<" sq_sigma=median_sqdist of first 100 samples KT="<<kt<<" train_every="<<train_every;
+    ss<<"norm-SVM PFS C="<<c<<
+      //" sq_sigma=median_sqdist of first 100 samples " <<
+      " KT="<<kt<<" train_every="<<train_every;
     return ss.str(); 
   }
 
