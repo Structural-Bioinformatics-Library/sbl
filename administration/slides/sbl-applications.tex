@@ -474,8 +474,8 @@ PICTURE
 \begin{tabbing}
 \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \kill
 \sred{Problem:} \\
--- Given a molecular structure or a family of 3D balls:\\
-\>  What is the {\bf surface area / volume} of the union of the atoms / 3D balls ?\\
+-- Given a molecular structure:\\
+\>  What is the {\bf surface area / volume} of the union of the atoms ?\\
 \>  What is the surface area / volume of the {\bf cavities} ?\\
 \>  What are the atoms / 3D balls that are {\bf buried} (i.e with no surface
 area) ?
@@ -543,7 +543,7 @@ area) ?
 \begin{tabbing}
 \hspace{0.03\linewidth}
 \= \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
---{\bf Restriction:} intersection of a ball with its Voronoi cell
+--{\bf Restriction:} intersection of an atom with its Voronoi cell
 \end{tabbing} 
 
 \sred{Key steps:} 
@@ -556,6 +556,267 @@ area) ?
 -- {\bf Computing the volume} of each restriction of input atoms to its Voronoi cell\\
 \> based on decomposition of restrictions onto pyramids
 \end{tabbing} 
+\end{frame}
+%%endslide
+
+
+
+%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
+%% Bundle Vorshell
+%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
+
+
+
+%%startslide 
+\begin{frame}
+\frametitle{Bundle:Vorshell}
+%\small
+\footnotesize
+%\scriptsize
+%\tiny 
+\sred{Executables:}
+\begin{tabbing}
+\hspace{0.03\linewidth} \= \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
+-- \codec{sbl-vorshell-ABW-atomic.exe}\\
+-- \codec{sbl-vorshell-IGAgW-atomic.exe}
+\end{tabbing} 
+\medskip
+
+\end{frame}
+%%endslide
+
+
+
+%%startslide 
+\begin{frame}
+\frametitle{\codec{sbl-vorshell-ABW-atomic.exe}: Goals}
+%\small
+\footnotesize
+%\scriptsize
+%\tiny
+
+\begin{tabbing}
+\hspace{0.03\linewidth} \= \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
+\sred{Terminology:} \\
+-- {\bf Partner}: a family of atoms (e.g, a chain in a molecular structure)\\
+-- {\bf Contact}: two atoms of $\neq$ partners in contact\\
+-- {\bf Interface}: set of contacts between two $\neq$ partners\\
+-- {\bf Patch}: c.c. of atoms of one partner at the same interface
+\end{tabbing} 
+
+\begin{tabbing}
+\hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \kill
+\sred{Problem:} \\
+-- Given a molecular structure with two partners sharing an interface:\\
+\>  What is the deph of each atom within its interface patch ?\\
+\>  How to define a partial ordering over the atoms related to depth ?\\
+\end{tabbing} 
+
+\centerline{\includegraphics[width=4cm]{FIG/vorlume-restrictions}}
+
+\end{frame}
+%%endslide
+
+%%startslide 
+\begin{frame}
+\frametitle{\codec{sbl-vorshell-ABW-atomic.exe}: I / O}
+%\small
+\footnotesize
+%\scriptsize
+%\tiny
+
+
+{\underline {\bf Input:} }
+
+\begin{tabbing}
+\hspace{0.03\linewidth} \= \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
+\sred{Molecular structure:} \\
+-- {\bf PDB}: file with options (load water, hetero-atoms, etc...)\\
+-- {\bf Atomic group radii}: model for the radii of atoms (e.g, default is vdW model)
+\end{tabbing} 
+
+\begin{tabbing}
+\hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \kill
+\sred{Partners definition:}\\
+-- specification of chains of partner A and partner B
+\end{tabbing} 
+
+\hrulefill
+
+\begin{columns}
+\column{.45\textwidth}
+
+{\underline {\bf Output:} }
+
+\sred{Atom shelling tree:} \\
+\begin{tabbing}
+\hspace{0.03\linewidth}
+\= \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
+ -- vertex $=$ shell\\
+\>  $\rightarrow$ c.c. of atoms with same depth\\
+ -- edge : non empty intersection of shells\\
+\end{tabbing} 
+
+\column{.45\textwidth}
+%\vspace{-0.5cm}
+\centerline{\includegraphics[width=3.5cm]{FIG/Space_filling_model_surface_volume_logo}}
+\end{columns}
+
+\end{frame}
+%%endslide
+
+
+%%startslide 
+\begin{frame}
+\frametitle{\codec{sbl-vorshell-ABW-atomic.exe}: Methods}
+%\small
+\footnotesize
+%\scriptsize
+%\tiny 
+
+\sred{Key steps:} 
+\begin{tabbing}
+\hspace{0.03\linewidth}
+\= \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
+-- {\bf Computing the $\alpha$-complex} of the input atoms\\
+-- {\bf Computing the interface} between the two partners\\
+-- For each partner:\\
+\> \> {\bf Computing the $\alpha$-complex}\\
+\> \> {\bf Computing the boundary} of atoms at interface\\
+\> \> {\bf Computing the depth} of each atom\\
+\> \> {\bf Building the Atom Shelling Forest}\\
+\end{tabbing} 
+\end{frame}
+%%endslide
+
+%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
+%% Bundle Compatch
+%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
+
+
+
+%%startslide 
+\begin{frame}
+\frametitle{Bundle: Compatch}
+%\small
+\footnotesize
+%\scriptsize
+%\tiny 
+\sred{Executables:}
+\begin{tabbing}
+\hspace{0.03\linewidth} \= \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
+-- \codec{sbl-compatch.exe}\\
+\end{tabbing} 
+\medskip
+
+\end{frame}
+%%endslide
+
+
+
+%%startslide 
+\begin{frame}
+\frametitle{\codec{sbl-compatch.exe}: Goals}
+%\small
+\footnotesize
+%\scriptsize
+%\tiny
+
+\begin{tabbing}
+\hspace{0.03\linewidth} \= \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
+\sred{Terminology:} \\
+-- {\bf Partner}: a family of atoms (e.g, a chain in a molecular structure)\\
+-- {\bf Contact}: two atoms of $\neq$ partners in contact\\
+-- {\bf Interface}: set of contacts between two $\neq$ partners\\
+-- {\bf Patch}: c.c. of atoms of one partner at the same interface\\
+-- {\bf Shell}: c.c. of atoms of a patch sharing the same depth in the patch
+\end{tabbing} 
+
+\begin{tabbing}
+\hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \kill
+\sred{Problem:} \\
+-- Given two patches from $\neq$ interfaces of $\neq$ molecular structures:\\
+\>  How to compare those patches ?\\
+\> \> geometrically ?\\
+\> \> topologically ?
+\end{tabbing} 
+
+\centerline{\includegraphics[width=4cm]{FIG/vorlume-restrictions}}
+
+\end{frame}
+%%endslide
+
+%%startslide 
+\begin{frame}
+\frametitle{\codec{sbl-compatch.exe}: I / O}
+%\small
+\footnotesize
+%\scriptsize
+%\tiny
+
+
+{\underline {\bf Input:} }
+
+\begin{tabbing}
+\hspace{0.03\linewidth} \= \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
+\sred{Patches:} \\
+-- {\bf Atom Shelling Trees}: each patch is represented by a tree\\
+\>  encoded as a XML archive.
+\end{tabbing} 
+
+\hrulefill
+
+\begin{columns}
+\column{.45\textwidth}
+
+{\underline {\bf Output:} }
+
+\sred{Match and Scores:} \\
+\begin{tabbing}
+\hspace{0.03\linewidth}
+\= \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
+ -- bipartite graph containing:\\
+ \> the two original trees\\
+ \> weighted edges between vertices of trees\\
+ \> \> $\rightarrow$ match between the shells\\
+ -- score for matching the two patches
+\end{tabbing} 
+
+\column{.45\textwidth}
+%\vspace{-0.5cm}
+\centerline{\includegraphics[width=3.5cm]{FIG/Space_filling_model_surface_volume_logo}}
+\end{columns}
+
+\end{frame}
+%%endslide
+
+
+%%startslide 
+\begin{frame}
+\frametitle{\codec{sbl-compatch.exe}: Methods}
+%\small
+\footnotesize
+%\scriptsize
+%\tiny 
+
+\sred{Key notions:} 
+\begin{tabbing}
+\hspace{0.03\linewidth}
+\= \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
+-- {\bf Tree Edit Distance}: algorithm for comparing two trees\\
+\> based on score for morphing source vertices to target vertices\\
+-- {\bf Topological Score}: difference of size of the shells\\
+-- {\bf Geometric Score}: distance between atoms of the shells
+\end{tabbing} 
+
+\sred{Key steps:} 
+\begin{tabbing}
+\hspace{0.03\linewidth}
+\= \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
+-- {\bf Computing the Tree Edit Distance} between the two patches\\
+-- {\bf Building the match} between the two patches
+\end{tabbing} 
+
 \end{frame}
 %%endslide
 
