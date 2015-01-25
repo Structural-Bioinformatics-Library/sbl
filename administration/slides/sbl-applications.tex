@@ -1,5 +1,5 @@
 
-\section{Applications (2 slides + 1 video for each appli)}
+\section{Applications}
 %%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
 \subsection{Space Filling Models}
@@ -33,10 +33,11 @@
 %\tiny
 
 \sred{Executables:}
-\begin{itemize}
-\item one
-\item two
-\end{itemize}
+\begin{tabbing}
+\hspace{0.03\linewidth} \= \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
+-- \codec{sbl-bif-domains-atomic.exe}\\
+-- \codec{sbl-bif-chains-atomic.exe}\\
+\end{tabbing} 
 \medskip
 
 PICTURE
@@ -95,7 +96,6 @@ PICTURE
 \begin{tabbing}
 \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \kill
 \sred{Specification of partners:}\\
-todo: default???\\
 -- {\bf partners decomposition:} file describing the partners\\
 \> the chains for each partner\\
 \> the domains for each chain
@@ -137,14 +137,18 @@ todo: default???\\
 %\tiny
 %\centerline{\includegraphics[width=12cm]{FIG/sbl-bif-domains-atomic__workflow}}
 
+\sred{Key notions:}
 \begin{tabbing}
 \hspace{0.03\linewidth}
 \= \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
-\sred{Key notions:} \\
 --{\bf Solvent Accessible Model (SAM):} van der Waals model with radius expansion\\
---{\bf Contact:} atoms whose Voronoi restrictions intersect in the SAM\\
-\\
-\sred{Key steps:} \\
+--{\bf Contact:} atoms whose Voronoi restrictions intersect in the SAM
+\end{tabbing} 
+
+\sred{Key steps:} 
+\begin{tabbing}
+\hspace{0.03\linewidth}
+\= \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
 -- {\bf Computing the $\alpha$-complex} of the input atoms\\
 -- {\bf Classifying the contacts} between $\neq$ chains / domains\\
 -- {\bf Computing the connected components} of non-empty interfaces\\
@@ -169,10 +173,16 @@ todo: default???\\
 %\tiny
 
 \sred{Executables:}
-\begin{itemize}
-\item one
-\item two
-\end{itemize}
+\begin{tabbing}
+\hspace{0.03\linewidth} \= \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
+-- \codec{sbl-intervor-ABW-atomic.exe}\\
+-- \codec{sbl-intervor-ABW-coarse-grain-one-per-residue.exe}\\
+-- \codec{sbl-intervor-ABW-coarse-grain-two-per-residue.exe}\\
+-- \codec{sbl-intervor-IGAgW-atomic.exe}\\
+-- \codec{sbl-intervor-IGAgW-coarse-grain-one-per-residue.exe}\\
+-- \codec{sbl-intervor-IGAgW-coarse-grain-two-per-residue.exe}\\
+-- \codec{sbl-intervor-loaded-labels-atomic.exe}
+\end{tabbing} 
 \medskip
 
 PICTURE
@@ -269,10 +279,10 @@ PICTURE
 %\tiny
 %\centerline{\includegraphics[width=12cm]{FIG/sbl-bif-domains-atomic__workflow}}
 
+\sred{Key steps:} 
 \begin{tabbing}
 \hspace{0.03\linewidth}
 \= \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
-\sred{Key steps:} \\
 -- {\bf Computing the $\alpha$-complex} of the input atoms\\
 -- {\bf Classifying the contacts} between $\neq$ chains / domains\\
 -- {\bf Computing the c.cs} of non-empty interfaces\\
@@ -302,10 +312,13 @@ PICTURE
 %\tiny
 
 \sred{Executables:}
-\begin{itemize}
-\item one
-\item two
-\end{itemize}
+\begin{tabbing}
+\hspace{0.03\linewidth} \= \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
+-- \codec{sbl-ballcovor-txt.exe}\\
+-- \codec{sbl-ballcovor-pdb-U.exe}\\
+-- \codec{sbl-ballcovor-pdb-A.exe}\\
+-- \codec{sbl-ballcovor-pdb-C.exe}
+\end{tabbing} 
 \medskip
 
 PICTURE
@@ -336,7 +349,7 @@ PICTURE
 \end{tabbing} 
 
 \begin{tabbing}
-\hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \kill
+\ace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \kill
 \sred{Problems:} given a budget of $n$ balls\\
 -- Find the best inner approximation with $n$ balls\\
 -- Find the best concentric outer approximation with $n$ balls\\
@@ -398,10 +411,10 @@ PICTURE
 %\tiny
 %\centerline{\includegraphics[width=12cm]{FIG/sbl-ballcovor-pdb-U__workflow}}
 
+\sred{Key steps:} 
 \begin{tabbing}
 \hspace{0.03\linewidth}
 \= \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
-\sred{Key steps:} \\
 -- {\bf Computing the $\alpha$-complex} of the input atoms\\
 -- {\bf Computing the boundary} of the union of the input atoms\\
 -- {\bf Computing the medial-axis} of the union of the input atoms\\
@@ -425,20 +438,18 @@ PICTURE
 
 %%startslide 
 \begin{frame}
-\frametitle{Bundle: Ballcovor}
+\frametitle{Bundle: Vorlume}
 %\small
 \footnotesize
 %\scriptsize
-%\tiny
-
+%\tiny 
 \sred{Executables:}
-\begin{itemize}
-\item one
-\item two
-\end{itemize}
+\begin{tabbing}
+\hspace{0.03\linewidth} \= \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
+-- \codec{sbl-vorlume-txt.exe}\\
+-- \codec{sbl-vorlume-pdb.exe}
+\end{tabbing} 
 \medskip
-
-PICTURE
 
 \end{frame}
 %%endslide
@@ -477,22 +488,20 @@ area) ?
 
 %%startslide 
 \begin{frame}
-\frametitle{\codec{sbl-vorlume-*}: I / O}
+\frametitle{\codec{sbl-vorlume-pdb.exe}: I / O}
 %\small
 \footnotesize
 %\scriptsize
 %\tiny
 
+
 {\underline {\bf Input:} }
 
 \begin{tabbing}
 \hspace{0.03\linewidth} \= \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
-\sred{Collection of 3D balls:} \\
--- from a {\bf text file} listing the 3D balls\\
-\> \> $\rightarrow$ sbl-vorlume-txt.exe\\
--- from a {\bf PDB file} defining a molecule \\
-\> $+$ an {\bf atomic group radii} file defining the radii of atoms\\
-\> \> $\rightarrow$ sbl-vorlume-pdb.exe
+\sred{Molecular structure:} \\
+-- {\bf PDB}: file with options (load water, hetero-atoms, etc...)\\
+-- {\bf Atomic group radii}: model for the radii of atoms (e.g, default is vdW model)
 \end{tabbing} 
 
 \hrulefill
@@ -505,17 +514,12 @@ area) ?
 \hspace{0.03\linewidth}
 \= \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
 \sred{Boundary of Union of Balls:} \\
-$\rightarrow$ stored as XML archive\\
-$\rightarrow$ stored as visualization file\\
-\> for VMD / PyMOL
-\end{tabbing} 
-
-\begin{tabbing}
-\hspace{0.03\linewidth}
-\= \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
+ -- spherical caps\\
+ -- circular arcs (intersection of 2 spheres)\\
+ -- vertices (intersection of 3 spheres)\\
+%%
 \sred{Volume and Surface areas:} \\
-$\rightarrow$ stored as XML archive\\
-\> decomposed by atom / 3D ball
+-- decomposition per atom 
 \end{tabbing} 
 
 \column{.45\textwidth}
@@ -529,20 +533,28 @@ $\rightarrow$ stored as XML archive\\
 
 %%startslide 
 \begin{frame}
-\frametitle{\codec{sbl-vorlume-*}: Methods}
+\frametitle{\codec{sbl-vorlume-pdb.exe}: Methods}
 %\small
 \footnotesize
 %\scriptsize
-%\tiny
-\centerline{\includegraphics[width=12cm]{FIG/sbl-vorlume-pdb__workflow}}
+%\tiny 
 
+\sred{Key notions:}
 \begin{tabbing}
 \hspace{0.03\linewidth}
 \= \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
-\sred{Key algorithms:} \\
+--{\bf Restriction:} intersection of a ball with its Voronoi cell
+\end{tabbing} 
+
+\sred{Key steps:} 
+\begin{tabbing}
+\hspace{0.03\linewidth}
+\= \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
 -- {\bf Computing the $\alpha$-complex} of the input atoms\\
 -- {\bf Computing the boundary} of  the union of the input atoms\\
--- {\bf Computing the volume} of each restriction of input atoms to its Voronoi cell
+-- {\bf Computing the surface area} of each restriction of input atoms to its Voronoi cell\\
+-- {\bf Computing the volume} of each restriction of input atoms to its Voronoi cell\\
+\> based on decomposition of restrictions onto pyramids
 \end{tabbing} 
 \end{frame}
 %%endslide
