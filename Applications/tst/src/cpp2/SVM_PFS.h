@@ -26,8 +26,10 @@ public:
     // Or if you don't know how many features you want until runtime then you can put a 0
     // here and use the matrix.set_size() member function)
 
-    //typedef std::map<unsigned long,double> sample_type;
-    typedef dlib::matrix<FT, 0, 1> sample_type; //<double, 2, 1>
+    typedef std::map<unsigned long,double> sample_type;
+    
+    //i was using this one
+    //typedef dlib::matrix<FT, 0, 1> sample_type; //<double, 2, 1>
 
     typedef double label_type;
 
@@ -43,27 +45,32 @@ public:
     // In this case I have selected the radial basis kernel that can operate on our
     // 2D sample_type objects
     //typedef dlib::sigmoid_kernel<sample_type> kernel_type;
-    //typedef dlib::sparse_linear_kernel<sample_type> kernel_type;
-    typedef dlib::radial_basis_kernel<sample_type> kernel_type;
+    typedef dlib::sparse_linear_kernel<sample_type> kernel_type;
+    
+    //i was using this one
+    //typedef dlib::radial_basis_kernel<sample_type> kernel_type;
     
 
     // We can also train a decision function that reports a well conditioned probability
     // instead of just a number > 0 for the +1 class and < 0 for the -1 class.
     typedef dlib::probabilistic_decision_function<kernel_type> probabilistic_funct_type;
-    typedef dlib::normalized_function<probabilistic_funct_type> pfunct_type;
+    //typedef dlib::normalized_function<probabilistic_funct_type> pfunct_type;
     
     // Here we normalize all the samples by subtracting their mean and dividing by their
     // standard deviation.  This is generally a good idea since it often heads off
     // numerical stability problems and also prevents one large feature from smothering
     // others.  Doing this doesn't matter much in this example so I'm just doing this here
     // so you can see an easy way to accomplish this with the library.  
-    dlib::vector_normalizer<sample_type> normalizer;
+    //dlib::vector_normalizer<sample_type> normalizer;
 
 protected:
     // Here we create an instance of the pegasos svm trainer object we will be using.
     //dlib::svm_nu_trainer<kernel_type> trainer;
-    //dlib::svm_c_linear_trainer<kernel_type> trainer;
-    dlib::svm_c_ekm_trainer <kernel_type> trainer; 
+    dlib::svm_c_linear_trainer<kernel_type> trainer;
+    
+  //I was using this one
+    //dlib::svm_c_ekm_trainer <kernel_type> trainer; 
+    
     //dlib::svm_c_trainer <kernel_type> trainer; 
     //dlib::svm_pegasos<kernel_type> trainer; 
     
@@ -85,17 +92,17 @@ protected:
     samples_type samples;
     labels_type labels;
 
-    //probabilistic_funct_type learned_pfunct;
-    pfunct_type learned_pfunct; 
+    probabilistic_funct_type learned_pfunct;
+    //pfunct_type learned_pfunct; 
 
 public:
  
-    struct SqDist{
-      typedef sample_type::type FT;
-      FT operator()(sample_type & i,sample_type & j){
-        return dlib::length_squared(i-j);
-      }
-    };
+//     struct SqDist{
+//       typedef sample_type::type FT;
+//       FT operator()(sample_type & i,sample_type & j){
+//         return dlib::length_squared(i-j);
+//       }
+//     };
   
     SVM_PFS(){}
   
@@ -124,24 +131,24 @@ public:
           samples.push_back(z);
         }
         
-        normalizer.train(samples);
+//         normalizer.train(samples);
+// 
+//         learned_pfunct.normalizer = normalizer;
+//         
+//         // now normalize each sample
+//         for (unsigned long i = 0; i < samples.size(); ++i)
+//           samples[i] = normalizer(samples[i]); 
 
-        learned_pfunct.normalizer = normalizer;
-        
-        // now normalize each sample
-        for (unsigned long i = 0; i < samples.size(); ++i)
-          samples[i] = normalizer(samples[i]); 
-
-        //Set kernel size to MEAN (median would be better) distance between points in aggregate sample
-        //must be done on normalized samples!
-        T_median_dist<samples_type::iterator,SqDist> median_sqdist;
-        
-#ifndef NDEBUG
-        sq_sigma = dlib::compute_mean_squared_distance(samples);
-#endif
-        //take the 100 first samples only (should be pooled x,y samples)
-        //as in Gretton's code for mmd_boot
-        sq_sigma = median_sqdist(samples.begin(),(samples.size()<=100?samples.end():samples.begin()+100));
+//         //Set kernel size to MEAN (median would be better) distance between points in aggregate sample
+//         //must be done on normalized samples!
+//         T_median_dist<samples_type::iterator,SqDist> median_sqdist;
+//         
+// #ifndef NDEBUG
+//         sq_sigma = dlib::compute_mean_squared_distance(samples);
+// #endif
+//         //take the 100 first samples only (should be pooled x,y samples)
+//         //as in Gretton's code for mmd_boot
+//         sq_sigma = median_sqdist(samples.begin(),(samples.size()<=100?samples.end():samples.begin()+100));
         
         
         samples.clear();
@@ -154,7 +161,8 @@ public:
         //gamma = - gamma_in_wikipedia_page : http://en.wikipedia.org/wiki/Radial_basis_function_kernel
         double gamma= 1.0/(2.0*sq_sigma);
         
-        trainer.set_kernel(kernel_type(gamma));
+        //i was using this
+        //trainer.set_kernel(kernel_type(gamma));
         
         trainer.set_c(c);
         
@@ -172,13 +180,21 @@ public:
     }
 
 
+//     void point_d_to_sample_type(const Point_d & c,sample_type & z) {
+//         z.set_size(dim);
+//         for(unsigned i=0; i<dim; i++)
+//           z(i) = c[i];
+//           //z[i] = c[i];
+//     }
+
     void point_d_to_sample_type(const Point_d & c,sample_type & z) {
-        z.set_size(dim);
+        //z.set_size(dim);
         for(unsigned i=0; i<dim; i++)
-          z(i) = c[i];
-          //z[i] = c[i];
+          //z(i) = c[i];
+          z[i] = c[i];
     }
 
+    
     label_type sym_type_to_label_type(const Sym_type & x) {
         return(x==1?1:-1);
     }
@@ -222,7 +238,8 @@ public:
         label_type l=sym_type_to_label_type(x);
 
         //learn with normalized samples
-        samples.push_back(normalizer(z));
+        //samples.push_back(normalizer(z));
+        samples.push_back(z);
         labels.push_back(l);
 
 
@@ -230,7 +247,8 @@ public:
 
             trainer.train(samples, labels); // perform the actual SVM training and save the results
 
-            learned_pfunct.function = dlib::train_probabilistic_decision_function(trainer, samples, labels, 3);
+            //learned_pfunct.function = dlib::train_probabilistic_decision_function(trainer, samples, labels, 3);
+            learned_pfunct = dlib::train_probabilistic_decision_function(trainer, samples, labels, 3);
             // Now we have a function that returns the probability that a given sample is of the +1 class.
         }
 
