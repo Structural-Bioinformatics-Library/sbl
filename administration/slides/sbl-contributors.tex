@@ -35,25 +35,29 @@
 
 %%startslide 
 \begin{frame}
-\frametitle{Managing Packages}
+\frametitle{Managing Packages : \codec{sbl-package-manager.py}}
 \small
 %\footnotesize
 %\scriptsize
 %\tiny
 \begin{tabbing}
   \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \kill
-  \sred{Listing packages.}\\
+  \sred{Listing existing packages.}\\
+  -- Simply list of the packages in Applications, Models and Core:\\
   \> \codec{sbl-package-manager.py -l}\\
-  \sred{Show dependencies.}\\
-  -- listing the dependencies of one package\\
+  -- Show dependencies of each executable of a package in Applications:\\
   \> \codec{sbl-package-manager.py -d $<$package-name$>$}\\
-  -- listing the dependencies of all packages\\
-  \> \codec{sbl-package-manager.py -D}\\
-  \sred{Creating package architecture.}\\
-  -- create the directories architecture and initialize the user's manual\\
+  -- Show all dependencies of a package in Applications:\\
+  \> \codec{sbl-package-manager.py -D $<$package-name$>$}\\
+  \sred{Creating new packages.}\\
+  -- Build the architecture of a package and initialize the user's manual\\
   \> \codec{sbl-package-manager.py -t $<$package-type$>$ -p $<$package-name$>$}\\
-  -- for applications, specify the authors an the groupe of applications\\
-  \> e.g, "Space Filling Model''
+  \> \> \codec{package-type} could be Applications, Models, Core::CADS, Core::GT, etc...\\
+  \> \> for Applications, one should specifies the authors (-a) and the group (-g)\\
+  \> \> \> e.g, \codec{-g "Space Filling Model''}\\
+  -- Rename an existing package:\\
+  \> \codec{sbl-package-manager.py -t $<$package-type$>$ -p $<$old-name$>$ -r $<$new-name$>$}\\
+  \> \> this renames the directories only.
 \end{tabbing} 
 
 \end{frame}
