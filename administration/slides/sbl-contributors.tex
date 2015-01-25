@@ -153,19 +153,20 @@
 \begin{tabbing}
   \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \kill
   \sred{Generating the Documentation.}\\
-  -- fully based on Doxygen, with post-processes for:\\
+  -- Fully based on Doxygen, with post-processes for:\\
   \> adding logos to packages\\
-  \> listing modules and binaries of applications and the corresponding pages\\
-  -- generating a local documentation:\\
+  \> listing modules and binaries of applications on the corresponding pages\\
+  -- Generating a local documentation:\\
   \> \codec{sbl-doc-manager.py}\\
-  -- adding internal classes:\\
+  -- Adding internal classes documentation:\\
   \> \codec{sbl-doc-manager.py - i}\\
-  \sred{Making a user's manual.}\\
-  -- skeleton is automatically generated\\
-  \sred{Documenting a class.}\\
-  -- the class is a main class of the package:\\
+  \sred{Documenting the user's manual.}\\
+  -- Skeleton automatically generated with \codec{sbl-package-manager.py}\\
+  \sred{Documenting the reference manual.}\\
+  -- Documentation directly in the header files\\
+  -- The class is a main class of the package:\\
   \>  use \codec{addPackageComponent}\\
-  -- the class should only appear in the reference manual:\\
+  -- The class should only appear in the reference manual:\\
   \> use \codec{addInternalPackageComponent}
 \end{tabbing} 
 
