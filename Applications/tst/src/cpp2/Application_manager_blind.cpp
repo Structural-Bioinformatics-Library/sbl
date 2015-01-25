@@ -756,7 +756,7 @@ void Application_manager_blind::switching_application(boost::archive::xml_oarchi
     //// REFERENCE PFS (P0) ///////////////////
     cout<<"Creating Constant PFS"<<endl;
     ConstantPFS * const_pfs =new ConstantPFS(pc.get_P0Dist(),alphaCard);
-    experts_for_mixture.push_back(const_pfs);
+    //experts_for_mixture.push_back(const_pfs);
     e.pfs = const_pfs;
     all_experts.push_back(e);
     //// END REFERENCE PFS (P0) ///////////////////
@@ -790,7 +790,7 @@ void Application_manager_blind::switching_application(boost::archive::xml_oarchi
       cout<<"lambda="<<lambda<<endl;
       ConstantPFS p0PFS(pc.get_P0Dist(),alphaCard);
       KNNPFS * knn_pfs1=new KNNPFS(lknn,alphaCard,lambda,p0PFS,false);
-      //experts_for_mixture.push_back(knn_pfs1);
+      experts_for_mixture.push_back(knn_pfs1);
       e.pfs = knn_pfs1;
       all_experts.push_back(e);
       
@@ -816,53 +816,53 @@ void Application_manager_blind::switching_application(boost::archive::xml_oarchi
 
       ////SIMPLE SWITCH 
 
-      if(0){
-        cout<<"SIMPLE SWITCH"<<endl;
-        //USE CACHE: knn_pfs trained it 
-        KNNPFS knn_pfs(lknn,alphaCard,lambda,p0PFS,false);
-     
-#ifdef PROXTREES
-        cout<<"random seed for knn_pfs proximity trees: "<<rand_seed2<<endl;
-        ANN_proximity_tree::Splitter::set_random_seed(rand_seed2);
-#endif
-        
-        WP total_prob_knn = knn_pfs.predict_and_process(pc.get_begin_sym_type(),pc.get_end_sym_type(),pc.get_begin_point_d(), pc.get_end_point_d() );
-          
-        double CL=-log2(total_prob_knn);
-        cout<<"CL: "<<CL<<endl;
-//         double pvalue= BasePFS::no_hypercompression_pvalue(p0_prob,total_prob_knn);
-//         cout<<"pvalue: "<<pvalue<<endl;     
-
-        //LKNN::use_cache = true;
- 
-       
-        Point_cloud::sym_type_iterator sym_it=pc.get_begin_sym_type();
-        Point_cloud::point_d_iterator ctxt_it=pc.get_begin_point_d();
-        long s=1;
-        WP total_prob_ssw(0);
-        //note that this necessarily switches
-        for(;sym_it!=pc.get_end_sym_type();sym_it++,ctxt_it++){
-          WP total_prob_one_ssw(1);
-          knn_pfs.reset_n(); //but n has to be reset, for a proper calculation of k
-          total_prob_one_ssw *= const_pfs->predict_and_process(pc.get_begin_sym_type(),sym_it+1,pc.get_begin_point_d(), ctxt_it+1 );
-          total_prob_one_ssw *= knn_pfs.predict_and_process_skip(s,pc.get_begin_sym_type(),pc.get_end_sym_type(),pc.get_begin_point_d(), pc.get_end_point_d());
-          
-          std::cout<< -log2(total_prob_one_ssw) << std::endl;
-          //WP pi_s = 1./(s*(s+1));
-          WP pi_s = 1./pc.get_size();
-          std::cout<< "pi(s)="<<pi_s<<std::endl;
-          total_prob_one_ssw *= pi_s;
-          total_prob_ssw+=total_prob_one_ssw;
-          //std::cout.flush();
-          s++;
-
-        }
-        std::cout<<"CL SIMPLE SWITCH: "<< -log2(total_prob_ssw) << std::endl;
-        
-        //LKNN::use_cache = false;
-
-      }
-
+//       if(0){
+//         cout<<"SIMPLE SWITCH"<<endl;
+//         //USE CACHE: knn_pfs trained it 
+//         KNNPFS knn_pfs(lknn,alphaCard,lambda,p0PFS,false);
+//      
+// #ifdef PROXTREES
+//         cout<<"random seed for knn_pfs proximity trees: "<<rand_seed2<<endl;
+//         ANN_proximity_tree::Splitter::set_random_seed(rand_seed2);
+// #endif
+//         
+//         WP total_prob_knn = knn_pfs.predict_and_process(pc.get_begin_sym_type(),pc.get_end_sym_type(),pc.get_begin_point_d(), pc.get_end_point_d() );
+//           
+//         double CL=-log2(total_prob_knn);
+//         cout<<"CL: "<<CL<<endl;
+// //         double pvalue= BasePFS::no_hypercompression_pvalue(p0_prob,total_prob_knn);
+// //         cout<<"pvalue: "<<pvalue<<endl;     
+// 
+//         //LKNN::use_cache = true;
+//  
+//        
+//         Point_cloud::sym_type_iterator sym_it=pc.get_begin_sym_type();
+//         Point_cloud::point_d_iterator ctxt_it=pc.get_begin_point_d();
+//         long s=1;
+//         WP total_prob_ssw(0);
+//         //note that this necessarily switches
+//         for(;sym_it!=pc.get_end_sym_type();sym_it++,ctxt_it++){
+//           WP total_prob_one_ssw(1);
+//           knn_pfs.reset_n(); //but n has to be reset, for a proper calculation of k
+//           total_prob_one_ssw *= const_pfs->predict_and_process(pc.get_begin_sym_type(),sym_it+1,pc.get_begin_point_d(), ctxt_it+1 );
+//           total_prob_one_ssw *= knn_pfs.predict_and_process_skip(s,pc.get_begin_sym_type(),pc.get_end_sym_type(),pc.get_begin_point_d(), pc.get_end_point_d());
+//           
+//           std::cout<< -log2(total_prob_one_ssw) << std::endl;
+//           //WP pi_s = 1./(s*(s+1));
+//           WP pi_s = 1./pc.get_size();
+//           std::cout<< "pi(s)="<<pi_s<<std::endl;
+//           total_prob_one_ssw *= pi_s;
+//           total_prob_ssw+=total_prob_one_ssw;
+//           //std::cout.flush();
+//           s++;
+// 
+//         }
+//         std::cout<<"CL SIMPLE SWITCH: "<< -log2(total_prob_ssw) << std::endl;
+//         
+//         //LKNN::use_cache = false;
+// 
+//       }
+// 
       
       
       
@@ -896,22 +896,23 @@ void Application_manager_blind::switching_application(boost::archive::xml_oarchi
     /////// END SVM STUFF /////////////////
     
     //// MIXTURES
-    if(0){
+    //if(1){
       cout<<"Creating BMA PFS"<<endl;
+      cout<<"Mixing "<<experts_for_mixture.size()<<" experts"<<endl;
       BMAPFS bma_pfs(experts_for_mixture.begin(),experts_for_mixture.end(), alphaCard);
       e.pfs = &bma_pfs;
       all_experts.push_back(e);
-    }
+    //}
     
-    cout<<"Creating SWITCH PFS"<<endl;
-    SWITCHPFS sws_pfs(experts_for_mixture.begin(),experts_for_mixture.end(), alphaCard);
+    //cout<<"Creating SWITCH PFS"<<endl;
+    //SWITCHPFS sws_pfs(experts_for_mixture.begin(),experts_for_mixture.end(), alphaCard);
     //SwitchSlow< Sym_type, Point_d, WP > sws_pfs(experts_for_mixture.begin(),experts_for_mixture.end(), alphaCard);
 
     ////if we use a randomized knn, it can happen that gain(bma)<gain(knn_pfs)-1
     ////since the experts are cloned, the random sequence will be different for the "same" expert
     
-    e.pfs = &sws_pfs;
-    all_experts.push_back(e);
+    //e.pfs = &sws_pfs;
+    //all_experts.push_back(e);
 
     //WP p0_prob = experts_for_mixture[0]->predict_and_process(pc.get_begin_sym_type(),pc.get_end_sym_type(),pc.get_begin_point_d(), pc.get_end_point_d() );
     
@@ -926,17 +927,18 @@ void Application_manager_blind::switching_application(boost::archive::xml_oarchi
 //                                           pc.get_begin_point_d(), pc.get_end_point_d() );
     
     
-/////////// SIMPLE SWITCH
+/////////// SIMPLE SWITCH P0+KNN
         KNNPFS knn_pfs(lknn,alphaCard,lambda,p0PFS,false);
 #ifdef PROXTREES
         cout<<"random seed for knn_pfs proximity trees: "<<rand_seed2<<endl;
         ANN_proximity_tree::Splitter::set_random_seed(rand_seed2);
 #endif
-        //train it to fill the cache
-        cout<<"Filling the cache for SimpleSwitch"<<endl;
-        knn_pfs.predict_and_process(pc.get_begin_sym_type(),pc.get_end_sym_type(),pc.get_begin_point_d(), pc.get_end_point_d() );
-        
-        knn_pfs.set_cache(true);
+//         //train it to fill the cache
+//         cout<<"Filling the cache for SimpleSwitch"<<endl;
+//         knn_pfs.predict_and_process(pc.get_begin_sym_type(),pc.get_end_sym_type(),pc.get_begin_point_d(), pc.get_end_point_d() );
+//         
+//         knn_pfs.set_cache(true);
+
         SSWITCH ss_pfsU(const_pfs,&knn_pfs,true);
         e.pfs = &ss_pfsU;
         all_experts.push_back(e);
@@ -945,7 +947,15 @@ void Application_manager_blind::switching_application(boost::archive::xml_oarchi
         e.pfs = &ss_pfsS;
         all_experts.push_back(e);
 
+/////////// SIMPLE SWITCH P0+BMA
         
+      SSWITCH ss_bmaU(const_pfs,&bma_pfs,true);
+      e.pfs = &ss_bmaU;
+      all_experts.push_back(e);
+        
+      SSWITCH ss_bmaS(const_pfs,&bma_pfs,false);
+      e.pfs = &ss_bmaS;
+      all_experts.push_back(e);
     
     
       for(ExpResVec::iterator it=all_experts.begin();it!=all_experts.end();it++){

@@ -1282,7 +1282,7 @@ public:
   SimpleSwitch():pfs0(NULL),pfs1(NULL),uniform_prior(false){}
 
   
-  SimpleSwitch(Parent* _pfs0,Parent* _pfs1,bool unifPrior):pfs0(_pfs0),pfs1(_pfs1),uniform_prior(unifPrior){}
+  SimpleSwitch(Parent* _pfs0,Parent* _pfs1,bool unifPrior):pfs0(_pfs0->clone()),pfs1(_pfs1->clone()),uniform_prior(unifPrior){}
   
   void reset_n(){}
   
@@ -1309,7 +1309,52 @@ public:
   }
 
   
-  template <class Sym_iterator, class Ctxt_iterator>
+//   template <class Sym_iterator, class Ctxt_iterator>
+//   WP inefficient_predict_and_process(Sym_iterator sym_begin, Sym_iterator sym_end, Ctxt_iterator ctxt_begin, Ctxt_iterator ctxt_end){
+// 
+//     if(sym_end-sym_begin!=ctxt_end-ctxt_begin){
+//       std::cerr<<"PFS::predict_and_process : Lists of different size."<<std::endl;
+//       exit(1);
+//     }
+//     
+//     boost::progress_display show_progress(sym_end - sym_begin); 
+//     
+//     //std::cout<<"SIMPLE SWITCH"<<std::endl;
+// 
+//     Point_cloud::sym_type_iterator sym_it=sym_begin;
+//     Point_cloud::point_d_iterator ctxt_it=ctxt_begin;
+//     unsigned long s=1;
+//     WP total_prob_ssw(0);
+//     //note that this necessarily switches
+//     for(; sym_it!=sym_end; sym_it++,ctxt_it++) {
+//         WP total_prob_one_ssw(1);
+//         pfs0->reset_n(); //but n has to be reset, for a proper calculation of k
+//         pfs1->reset_n(); //but n has to be reset, for a proper calculation of k
+//         total_prob_one_ssw *= pfs0->predict_and_process(sym_begin,sym_it+1,ctxt_begin, ctxt_it+1,false );
+//         total_prob_one_ssw *= pfs1->predict_and_process_skip(s,sym_begin,sym_end,ctxt_begin, ctxt_end, false);
+// 
+//         //std::cout<< -log2(total_prob_one_ssw) << std::endl;
+//         WP pi_s;
+//         if(!uniform_prior)
+//           pi_s = 1./(s*(s+1));
+//         else
+//           pi_s = 1./(sym_end-sym_begin);
+//         
+//         //std::cout<< "pi(s)="<<pi_s<<std::endl;
+//         total_prob_one_ssw *= pi_s;
+//         total_prob_ssw+=total_prob_one_ssw;
+//         //std::cout.flush();
+//         s++;
+//         ++show_progress;
+// 
+//     }
+// 
+//     
+//     
+//     return total_prob_ssw;
+//   }
+
+    template <class Sym_iterator, class Ctxt_iterator>
   WP predict_and_process(Sym_iterator sym_begin, Sym_iterator sym_end, Ctxt_iterator ctxt_begin, Ctxt_iterator ctxt_end){
 
     if(sym_end-sym_begin!=ctxt_end-ctxt_begin){
@@ -1323,37 +1368,48 @@ public:
 
     Point_cloud::sym_type_iterator sym_it=sym_begin;
     Point_cloud::point_d_iterator ctxt_it=ctxt_begin;
-    unsigned long s=1;
-    WP total_prob_ssw(0);
-    //note that this necessarily switches
-    for(; sym_it!=sym_end; sym_it++,ctxt_it++) {
-        WP total_prob_one_ssw(1);
-        pfs0->reset_n(); //but n has to be reset, for a proper calculation of k
-        pfs1->reset_n(); //but n has to be reset, for a proper calculation of k
-        total_prob_one_ssw *= pfs0->predict_and_process(sym_begin,sym_it+1,ctxt_begin, ctxt_it+1,false );
-        total_prob_one_ssw *= pfs1->predict_and_process_skip(s,sym_begin,sym_end,ctxt_begin, ctxt_end, false);
 
-        //std::cout<< -log2(total_prob_one_ssw) << std::endl;
-        WP pi_s;
-        if(!uniform_prior)
-          pi_s = 1./(s*(s+1));
-        else
-          pi_s = 1./(sym_end-sym_begin);
-        
-        //std::cout<< "pi(s)="<<pi_s<<std::endl;
-        total_prob_one_ssw *= pi_s;
-        total_prob_ssw+=total_prob_one_ssw;
-        //std::cout.flush();
-        s++;
-        ++show_progress;
+   
+    typename std::vector< WP>::size_type n=ctxt_end-ctxt_begin;
+    
+    //each element represent the total probability for a switch 
+    //element i: switch after element i
+    //element n-1: never switches
+    std::vector< WP> total_prob_ssw(n); 
+    for(typename std::vector< WP>::iterator it=total_prob_ssw.begin(); it!=total_prob_ssw.end();it++ )
+      *it=1;
+
+    pfs0->reset_n(); //but n has to be reset, for a proper calculation of k
+    pfs1->reset_n(); //but n has to be reset, for a proper calculation of k
+
+    //index in the sequence
+    Point_cloud::size_type i=0;
+    
+    //note that this necessarily switches
+    for(; sym_it!=sym_end; sym_it++,ctxt_it++,i++) {
+      //predict with each experts and multiply the prob depending on the index
+      
+      WP p0=pfs0->predict_and_process(*sym_it,*ctxt_it);
+      WP p1=pfs1->predict_and_process(*sym_it,*ctxt_it);
+
+      for(typename std::vector< WP>::size_type s=0;s<total_prob_ssw.size();s++)  
+         // s means to switch after s
+         total_prob_ssw[s]*=(i>s?p1:p0);
+
+      ++show_progress;
 
     }
-
     
+    //add up
+    WP total(0);
+    for(typename std::vector< WP>::size_type s=0;s<total_prob_ssw.size();s++)  
+         total+=total_prob_ssw[s]*(uniform_prior?1./n : 1./((s+1)*(s+2)));
     
-    return total_prob_ssw;
+            
+    return total;
   }
 
+  
    PFS<Sym_type, Ctxt, WP> * clone(){
       return new SimpleSwitch(*this);
    }
