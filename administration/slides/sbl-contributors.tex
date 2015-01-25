@@ -43,20 +43,20 @@
 \begin{tabbing}
   \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \kill
   \sred{Listing existing packages.}\\
-  -- Simply list of the packages in Applications, Models and Core:\\
+  -- {\bf List the packages} in Applications, Models and Core:\\
   \> \codec{sbl-package-manager.py -l}\\
-  -- Show dependencies of each executable of a package in Applications:\\
+  -- {\bf Show dependencies} of each executable of a package in Applications:\\
   \> \codec{sbl-package-manager.py -d $<$package-name$>$}\\
-  -- Show all dependencies of a package in Applications:\\
+  -- {\bf Show all dependencies} of a package in Applications:\\
   \> \codec{sbl-package-manager.py -D $<$package-name$>$}\\
   \sred{Creating new packages.}\\
-  -- Build the architecture of a package and initialize the user's manual\\
+  -- Build the {\bf architecture of a package} and initialize the user's manual\\
   \> \codec{sbl-package-manager.py -t $<$package-type$>$ -p $<$package-name$>$}\\
-  \> \> \codec{package-type} could be Applications, Models, Core::CADS, Core::GT, etc...\\
+  \> \> \codec{package-type} could be Applications, Models, etc...\\
   \> \> for Applications, one should specifies the authors (-a) and the group (-g)\\
-  \> \> \> e.g, \codec{-g "Space Filling Model''}\\
-  -- Rename an existing package:\\
-  \> \codec{sbl-package-manager.py -t $<$package-type$>$ -p $<$old-name$>$ -r $<$new-name$>$}\\
+  \> \> \> e.g, \codec{-g "Space Filling Model"}\\
+  -- {\bf Rename} an existing package:\\
+  \> \codec{sbl-package-manager.py -t $<$type$>$ -p $<$old$>$ -r $<$new$>$}\\
   \> \> this renames the directories only.
 \end{tabbing} 
 
