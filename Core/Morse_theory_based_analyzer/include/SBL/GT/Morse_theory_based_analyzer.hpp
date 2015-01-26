@@ -622,7 +622,7 @@ namespace SBL
       assert(boost::out_degree(u, this->m_disconnectivity_forest) == 0);
       assert(boost::out_degree(v, this->m_disconnectivity_forest) > 0);
 
-      Disconnectivity_forest w = u;
+      Disconnectivity_vertex w = u;
       while(boost::in_degree(w, this->m_disconnectivity_forest) > 0 &&
 	    v != boost::source(*boost::in_edges(w, this->m_disconnectivity_forest).first, this->m_disconnectivity_forest))
 	w = boost::source(*boost::in_edges(w, this->m_disconnectivity_forest).first, this->m_disconnectivity_forest);

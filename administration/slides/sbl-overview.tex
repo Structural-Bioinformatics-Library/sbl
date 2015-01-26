@@ -138,6 +138,20 @@ Workflow framework\\
 -- CMake framework for compiling and installing\\
 \> done with two command lines : \codec{cmake . -DSBL\_APPLICATIONS=ON; make install}\\
 -- All binaries start with \codec{sbl-*}:\\
+\> list them all with \codec{ls sbl-*}
+-- All binaries have a helper:\\
+\> show the help with option \codec{--help}
+\end{tabbing} 
+%%
+
+\sred{Applications vs Binaries}\\
+\begin{tabbing}
+\hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \kill 
+-- 1 application $=$ binaries solving the same problem with different data types\\
+\> e.g : computing the volume of the union of 3D balls or of a molecule.
+
+\> done with three command lines\\
+-- All binaries start with \codec{sbl-*}:\\
 \> list them with \codec{ls sbl-*}
 -- All binaries have a helper:\\
 \> show the help with option \codec{-- help}
