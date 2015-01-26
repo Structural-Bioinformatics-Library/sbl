@@ -146,12 +146,14 @@ namespace SBL
 	  }
       }
 
-      void set_open_mode(std::ios_base::open_mode open_mode)
+      void set_report_mode(std::ios_base::open_mode report_mode)
       {
-	Base::set_open_mode(open_mode);
-	for(unsigned i = 0; i < this->get_number_of_modules(); i++)
+	Base::set_report_mode(report_mode);
+	if(report_mode == std::ios_base::app)
+	  this->get_module(0)->set_report_mode(std::ios_base::out);
+	for(unsigned i = 1; i < this->get_number_of_modules(); i++)
 	  {
-	    this->get_module(i)->set_open_mode(open_mode);
+	    this->get_module(i)->set_report_mode(report_mode);
 	  }
       }
 
@@ -231,7 +233,7 @@ namespace SBL
       {
 	for(unsigned i = 0; i < this->get_number_of_modules(); i++)
 	  {
-	    if(Base::get_open_mode() == std::ios_base::app)
+	    if(Base::get_report_mode() == std::ios_base::app)
 	      this->get_module(i)->report(prefix);
 	    else
 	      this->get_module(i)->report(prefix + "_" + this->get_module(i)->get_module_instance_name());

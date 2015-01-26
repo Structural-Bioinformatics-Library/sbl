@@ -527,13 +527,13 @@ initialize(void)
   Workflow_vertex inners = this->m_workflow. template register_module<Inner_approximation_modules_collection>("Inner Approximation (" + this->m_loop_name + ")");
   this->m_workflow.make_module_flow(volumes, inners, &set_boundary_and_volume_for_inner_approximation, "boundary and volume");
   this->m_workflow.set_end_module(inners);
-  this->m_workflow.get_module(inners)->set_open_mode(std::ios_base::app);
+  this->m_workflow.get_module(inners).set_report_mode(std::ios_base::app);
 
   Workflow_vertex outers = this->m_workflow. template register_module<Outer_approximation_modules_collection>("Outer Approximation (" + this->m_loop_name + ")");
   this->m_workflow.make_optional_module(outers, "outer", "Run the outer approximation");
   this->m_workflow.make_module_flow(inners, outers, &set_boundary_and_inner_approximation_for_outer_approximation, "boundary and inner approximation");
   this->m_workflow.set_end_module(outers);
-  this->m_workflow.get_module(outer)->set_open_mode(std::ios_base::app);
+  this->m_workflow.get_module(outers).set_report_mode(std::ios_base::app);
 
   Workflow_vertex volume_and_outers = this->m_workflow. template make_conjunction<Surface_volume_modules_collection, Outer_approximation_modules_collection>(volumes, outers);
 
@@ -541,7 +541,7 @@ initialize(void)
   this->m_workflow.make_optional_module(interpolateds, "interpolated", "Run the interpolated approximation");
   this->m_workflow.make_module_flow(volume_and_outers, interpolateds, &set_volume_inner_and_outer_approximation_for_interpolated_approximation, "volume, inner and outer approximations");
   this->m_workflow.set_end_module(interpolateds);
-  this->m_workflow.get_module(interpolateds)->set_open_mode(std::ios_base::app);
+  this->m_workflow.get_module(interpolateds).set_report_mode(std::ios_base::app);
 }
 
 #endif

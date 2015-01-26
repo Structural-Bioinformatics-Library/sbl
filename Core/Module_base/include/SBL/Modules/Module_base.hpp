@@ -142,7 +142,7 @@ namespace SBL
 
       std::string              m_module_instance_name;
 
-      std::ios_base::open_mode m_report_mode;
+      std::ios_base::openmode m_report_mode;
 
     public:
 
@@ -172,14 +172,14 @@ namespace SBL
 	return this->m_module_instance_name;
       }
 
-      void set_open_mode(std::ios_base::open_mode open_mode)
+      void set_report_mode(std::ios_base::openmode report_mode)
       {
-	this->m_open_mode = open_mode;
+	this->m_report_mode = report_mode;
       }
 
-      const std::ios_base::open_mode get_open_mode(void)const
+      const std::ios_base::openmode get_report_mode(void)const
       {
-	return this->m_open_mode;
+	return this->m_report_mode;
       }
 
       //! @}

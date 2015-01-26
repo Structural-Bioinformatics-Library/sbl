@@ -444,19 +444,19 @@ namespace SBL
     report(const std::string& prefix)
     { 
       std::string f_name1 = prefix + "__outer_approximation.txt";
-      std::ofstream out1(f_name1.c_str(), Base::get_open_mode());
+      std::ofstream out1(f_name1.c_str(), Base::get_report_mode());
       for(unsigned i = 0; i < this->m_outer_approximation.size(); i++)
 	out1 << this->m_outer_approximation[i] << std::endl;
       out1.close();
 
       std::string f_name2 = prefix + "__approximations.vmd";
-      std::ofstream out2(f_name2.c_str(), Base::get_open_mode());
+      std::ofstream out2(f_name2.c_str(), Base::get_report_mode());
 
       SBL::IO::VMD_drawer drawer(out2);
-      if(index == 1)
-	drawer.make_new_molecule("Outer Approximation");
-      else
+      if(Base::get_report_mode() == std::ios_base::app)
 	drawer.set_top_molecule("Outer Approximation");
+      else
+	drawer.make_new_molecule("Outer Approximation");
       
       drawer.set_graphics_transparent(true);
       drawer.set_graphics_color("green");
