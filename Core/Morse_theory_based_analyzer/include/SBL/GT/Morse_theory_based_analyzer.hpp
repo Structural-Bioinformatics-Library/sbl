@@ -590,7 +590,7 @@ namespace SBL
 	  Disconnectivity_vertex v = vertices.top();
 	  vertices.pop();
 	  for(Disconnectivity_adjacency_iterator it = boost::adjacent_vertices(v, this->m_disconnectivity_forest).first;
-	      it = boost::adjacent_vertices(v, this->m_disconnectivity_forest).second; it++)
+	      it != boost::adjacent_vertices(v, this->m_disconnectivity_forest).second; it++)
 	    vertices.push(*it);
 
 	  if(!this->m_complex->is_abstract_critical_vertex(this->m_disconnectivity_forest[v]))
