@@ -453,13 +453,14 @@ namespace SBL
       out1.close();
 
       std::string f_name2 = prefix + "_approximations.vmd";
-      std::ofstream out2(f_name2.c_str(), Base::get_report_mode());
+      // std::ofstream out2(f_name2.c_str(), Base::get_report_mode());
+      std::ofstream out2(f_name2.c_str(), std::ios_base::app);
 
       SBL::IO::VMD_drawer drawer(out2);
-      if(Base::get_report_mode() == std::ios_base::app)
-	drawer.set_top_molecule("Outer Approximation");
-      else
-	drawer.make_new_molecule("Outer Approximation");
+      // if(Base::get_report_mode() == std::ios_base::app)
+      drawer.set_top_molecule("Outer Approximation");
+      // else
+      // 	drawer.make_new_molecule("Outer Approximation");
       
       drawer.set_graphics_transparent(true);
       drawer.set_graphics_color("green");
