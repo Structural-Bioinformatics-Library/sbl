@@ -29,8 +29,46 @@
 \end{frame}
 %%endslide 
 
+%%startslide 
+\begin{frame}
+\frametitle{Core Packages}
+%\small
+\footnotesize
+%\scriptsize
+%\tiny
 
+\sred{Template Classes}
+\begin{tabbing}
+\hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \kill
+-- in one of the sub-directories of \codec{include/SBL}\\
+-- sub-directory corresponding to the namespace of the class\\
+-- classes documented with Doxygen $\rightarrow$ reference manual
+\end{tabbing} 
+%%
+\sred{User's Manual}
+\begin{tabbing}
+\hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \kill
+-- in \codec{doc/SBL/$<$package-name$>$}\\
+-- provide context, methods and examples on the package
+\end{tabbing} 
+%%
+\sred{Examples}
+\begin{tabbing}
+\hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \kill
+-- in \codec{examples/$<$package-name$>$}\\
+-- unitary examples of all the functionality of the package\\
+-- should be included in the User's Manual
+\end{tabbing} 
+%%
+\sred{Tests}
+\begin{tabbing}
+\hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \kill
+-- in \codec{tests/$<$package-name$>$}\\
+-- unitary programs testing individual functionality using the CTest framework
+\end{tabbing} 
 
+\end{frame}
+%%endslide
 
 
 %%startslide 
@@ -41,36 +79,23 @@
 %\scriptsize
 %\tiny
 
+\sred{C++ Models}
 \begin{tabbing}
 \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \kill
- \sred{Models Packages.}\\
-  -- A package provides {\bf C++ models} following the same concept:\\
-  \> $\rightarrow$ \codec{include} directory with C++ models and reference manual\\
-  \> $\rightarrow$ \codec{doc} directory with the user manual of the
-  package\\
+-- in \codec{include/SBL/Models}\\
+-- should be embedded in the namespace \codec{Models}\\
+-- classes documented with Doxygen $\rightarrow$ reference manual
 \end{tabbing} 
-
-
-\end{frame}
-%%endslide
-
-%%startslide 
-\begin{frame}
-\frametitle{}
-%\small
-\footnotesize
-%\scriptsize
-%\tiny
-
+%%
+\sred{User's Manual}
 \begin{tabbing}
 \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \kill
-  \sred{Core Packages.}\\
-  -- A package provides generic C++ {\bf algorithms and data structures}:\\
-  \> $\rightarrow$ \codec{include} directory with template classes and reference manual\\
-  \> $\rightarrow$ \codec{doc} directory with the user manual of the package\\
-  \> $\rightarrow$ \codec{examples} directory with example sources and cmake file\\
-  \> $\rightarrow$ \codec{tests} directory with test sources and cmake file
+-- in \codec{doc/SBL/$<$package-name$>$}\\
+-- explain the context of the corresponding concept\\
+-- list the requirements of the concept\\
+\> how to implement a model following the concept
 \end{tabbing} 
+%%
 
 \end{frame}
 %%endslide
@@ -85,23 +110,39 @@
 %\scriptsize
 %\tiny
 
-
+\sred{Sources}
 \begin{tabbing}
-  \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \kill
-  \sred{Applications Packages.}\\
-  -- A package provides {\bf programs solving a given problem}:\\
-  \> $\rightarrow$ \codec{src} directory with sources, reference manual and cmake file\\
-  \> $\rightarrow$ \codec{doc} directory with the user manual of the application \\
-  \> $\rightarrow$ \codec{demos} directory with example executions, data and results \\
-  \> $\rightarrow$ \codec{dependencies.txt} file listing used SBL packages and external libraries
+\hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \kill
+-- in \codec{src/$<$package-name$>$}\\
+-- contains implementation of the workflow, its traits class and one .cpp per binary\\
+-- classes documented with Doxygen $\rightarrow$ reference manual
 \end{tabbing} 
+%%
+\sred{User's Manual}
+\begin{tabbing}
+\hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \kill
+-- in \codec{doc/SBL/$<$package-name$>$}\\
+-- Four sections:\\
+\> Goals : introduction and problem solved by the package\\
+\> Using : pre-requisites, input and output of selected executables\\
+\> \> possible reference to input and output data from the \codec{demos} directory\\
+\> Algorithms and Methods : precise description of the used algorithms\\
+\> Programmer's Workflow : reference to the workflow graph
+\end{tabbing} 
+%%
+\sred{Demonstrations}
+\begin{tabbing}
+\hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \kill
+-- in \codec{demos}, contains:\\
+\> a text file listing executions\\
+\> the required data for the input of the executions\\
+\> the output results of the executions
+\end{tabbing} 
+%%
 
 
 \end{frame}
 %%endslide
-
-
-
 
 
 
@@ -135,88 +176,10 @@
 \end{frame}
 %%endslide 
 
-%%startslide 
-\begin{frame}
-\frametitle{Creating an Applications Package}
-\small
-%\footnotesize
-%\scriptsize
-
-\begin{tabbing}
-  \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \kill
-  \sred{Workflow and executables.}\\
-  -- \\
-  \sred{Demos.}\\
-  -- one text file describing one example run per line\\
-  -- all input data should be available in the \codec{data} directory\\
-  -- output files of example runs should be available in the \codec{results} directory\\
-  \sred{User's Manual.}\\
-  -- Four sections to fill:\\
-  \> Goals : introduction and problem solved by the package\\
-  \> Using : pre-requisites, input and output of selected executables\\
-  \> \> possible reference to input and output data from the \codec{demos} directory\\
-  \> Algorithms and Methods : precise description of the used algorithms\\
-  \> Programmer's Workflow : reference to the workflow graph and to the traits class reference manual
-\end{tabbing} 
-
-\end{frame}
-%%endslide 
-
 
 %%startslide 
 \begin{frame}
-\frametitle{Creating a Models Package}
-\small
-%\footnotesize
-%\scriptsize
-
-\begin{tabbing}
-  \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \kill
-  \sred{Adding a model of a concept.}\\
-  -- All models belongs to the directory \codec{include/SBL/Models}\\
-  -- All the requirements for a model are described in the user's manual\\
-  \sred{Creating a new concept.}\\
-  -- The user's manual should described all the requirements\\
-  -- The reference manual automatically lists all the models\\
-  -- Each model should be coded in separate header files
-\end{tabbing} 
-
-\end{frame}
-%%endslide 
-
-
-%%startslide 
-\begin{frame}
-\frametitle{Creating a Core Package}
-\small
-%\footnotesize
-%\scriptsize
-
-\begin{tabbing}
-  \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \kill
-  \sred{Generic C++ classes a la CGAL.}\\
-  -- header files put in the subdirectory corresponding to their namespace\\
-  \> e.g, if the namespace is CADS, the path is \codec{include/SBL/CADS}\\
-  -- template classes ideally parametrized by two types:\\
-  \> concepts whose models are found in the Models part (e.g, ParticleTraits)\\
-  \> concepts having a default model (e.g, NumberType = double)\\
-  -- reference manual with the code:\\
-  \> doxygen comments with each class and public methods\\
-  \sred{Examples}\\
-  -- one example for each functionnality of the package\\
-  -- each example should be included in the User's Manual\\
-  \sred{Tests}\\
-  -- one unitary program for each functionnality of the package\\
-  -- use of CMakeTest framework for driving the tests over a set of data
-\end{tabbing} 
-
-
-\end{frame}
-%%endslide 
-
-%%startslide 
-\begin{frame}
-\frametitle{Managing Documentation}
+\frametitle{Managing Documentation : \codec{sbl-doc-manager.py}}
 \small
 %\footnotesize
 %\scriptsize

@@ -1278,13 +1278,13 @@ namespace SBL
 	if(this->m_graph[*it].loader != NULL)
 	  {
 	    boost::program_options::options_description options = this->m_graph[*it].loader->add_options();
-	    if(!options.options().empty())
+	    if(!options.options().empty() && Self::get_options()->find_nothrow((*options.options().begin())->long_name(), false) == NULL)
 	      Self::get_options()->add(options);
 	  }
 	else if(this->m_graph[*it].module != NULL)
 	  {
 	    boost::program_options::options_description options = this->m_graph[*it].module->add_options();
-	    if(!options.options().empty())
+	    if(!options.options().empty() && Self::get_options()->find_nothrow((*options.options().begin())->long_name(), false) == NULL)
 	      Self::get_options()->add(options);
 	  }
 

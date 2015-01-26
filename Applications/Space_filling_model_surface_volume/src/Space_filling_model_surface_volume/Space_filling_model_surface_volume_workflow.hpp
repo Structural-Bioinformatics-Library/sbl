@@ -234,6 +234,9 @@ initialize(void)
   
   Workflow_vertex acomplex = this->m_workflow.template register_module<Alpha_complex_module>("Alpha Complex");
   this->m_workflow.make_module_flow(annotations_and_mol, acomplex, &set_annotated_molecule_for_acomplex, "annotated molecule");
+
+  Workflow_vertex acomplex2 = this->m_workflow.template register_module<Alpha_complex_module>("Alpha Complex");
+  this->m_workflow.make_module_flow(annotations_and_mol, acomplex2, &set_annotated_molecule_for_acomplex, "annotated molecule");
   
   Workflow_vertex boundary = this->m_workflow.template register_module<Boundary_module>("Boundary");
   this->m_workflow.make_module_flow(acomplex, boundary, &set_acomplex_for_boundary, "alpha-complex");
