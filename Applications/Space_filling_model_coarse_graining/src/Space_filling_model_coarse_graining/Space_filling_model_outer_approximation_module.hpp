@@ -457,10 +457,10 @@ namespace SBL
       std::ofstream out2(f_name2.c_str(), std::ios_base::app);
 
       SBL::IO::VMD_drawer drawer(out2);
-      // if(Base::get_report_mode() == std::ios_base::app)
+      if(Base::get_report_mode() == std::ios_base::app)
       drawer.set_top_molecule("Outer Approximation");
-      // else
-      // 	drawer.make_new_molecule("Outer Approximation");
+      else
+       	drawer.make_new_molecule("Outer Approximation");
       
       drawer.set_graphics_transparent(true);
       drawer.set_graphics_color("green");
