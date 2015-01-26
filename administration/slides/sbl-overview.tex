@@ -132,11 +132,11 @@ Workflow framework\\
 %\scriptsize
 %\tiny
 
-\sred{Compile, Install, Enjoy}\\
+\sred{Compile, Install, Enjoy}
 \begin{tabbing}
 \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \kill 
 -- CMake framework for compiling and installing\\
-\> done with two command lines : \codec{cmake . -DSBL\_APPLICATIONS=ON; make install}\\
+\> \codec{cmake . -DSBL\_APPLICATIONS=ON; make install}\\
 -- All binaries start with \codec{sbl-*}:\\
 \> list them all with \codec{ls sbl-*}
 -- All binaries have a helper:\\
@@ -144,45 +144,24 @@ Workflow framework\\
 \end{tabbing} 
 %%
 
-\sred{Applications vs Binaries}\\
+\sred{Applications vs Binaries}
 \begin{tabbing}
 \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \kill 
 -- 1 application $=$ binaries solving the same problem with different data types\\
-\> e.g : computing the volume of the union of 3D balls or of a molecule.
-
-\> done with three command lines\\
--- All binaries start with \codec{sbl-*}:\\
-\> list them with \codec{ls sbl-*}
--- All binaries have a helper:\\
-\> show the help with option \codec{-- help}
+\> e.g : computing the volume of the union of 3D balls or of a molecule.\\
+\> e.g : visiting the interface of binary complex or antibody / antigen complex.\\
 \end{tabbing} 
 %%
 
-\sred{Documentation}\\
+\sred{Documentation}
 \begin{tabbing}
 \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \kill 
--- CMake framework for compiling and installing\\
-\> done with three command lines\\
--- All binaries start with \codec{sbl-*}:\\
-\> list them with \codec{ls sbl-*}
--- All binaries have a helper:\\
-\> show the help with option \codec{-- help}
+-- Each application has its own User's Manual\\
+\> how to use the application through examples\\
+\> methods and algorithms used for solving the problem\\
+\> interactive workflow of the application with the key steps
 \end{tabbing} 
 %%
-
-1 slide on applications: key features
-
--> 1 application $=$ executables solving the same problem with different data types
-
-e.g : volume of a union of balls or of a molecule
-
-e.g: interfaces within a binary complex or involved in an antibody / antigen complex
-
--> demo examples provided (how to make a run) + --help option spirit
-
--> documentation $=$ user's manual describing goals and how to use applications
-
--> tutorial on web-site
 
 \end{frame}
 %%endslide
@@ -196,19 +175,16 @@ e.g: interfaces within a binary complex or involved in an antibody / antigen com
 %\scriptsize
 %\tiny
 
+\sred{Applications architecture}
+\begin{tabbing}
+\hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \kill 
+-- applications created from their workflow
+\end{tabbing} 
+%%
 1 slide on applications: key features : instantiating classes and connecting modules?
 
 how to develop its own program using the SBL ?\\
 
-Three solutions:
-
--- using an existing application with different input types -> traits
-
--- replacing algorithms in existing applications -> modules
-
--- assembling algorithms that already exist -> workflow 
-
--> tutorial on web-site
 
 \end{frame}
 %%endslide
@@ -223,7 +199,33 @@ Three solutions:
 %\scriptsize
 %\tiny
 
-define a package + mention CGAL: the dvpt spirit
+
+\sred{Package Based Library}
+\begin{tabbing}
+\hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \kill 
+-- Package: independent part of the library solving a given problem\\
+\> allows parallel developments of different packages in the SBL
+\end{tabbing} 
+%%
+
+\sred{Library Architecture}
+\begin{tabbing}
+\hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \kill 
+-- Applications: a package solved a given problem and leads to binaries\\
+-- Models: a package is a concept offering a set of C++ models\\
+-- Core: a package offers generic C++ algorithms and data structures
+\end{tabbing} 
+%%
+
+\sred{Core Packages}
+\begin{tabbing}
+\hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \kill 
+-- Development "a la" CGAL\\
+-- Full use of template programming\\
+-- Ideally, C++ classes are templated by concepts available in Models packages\\
+-- Documentation in the headers using doxygen $\rightarrow$ reference manual
+\end{tabbing} 
+%%
 
 
 \end{frame}
