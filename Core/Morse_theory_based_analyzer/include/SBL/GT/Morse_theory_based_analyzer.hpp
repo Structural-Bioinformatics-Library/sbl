@@ -580,7 +580,7 @@ namespace SBL
     T_Morse_theory_based_analyzer<MorseSmaleWittenChainComplex>::
     get_connected_component(Disconnectivity_vertex u, const FT& threshold, OutputIterator out)const
     {      
-      assert(!(threshold < this->m_complex->get_lower_bound(this->m_disconnectivity_forest[u])));
+      assert(!(threshold < this->m_complex->get_lower_bound_of_stable_manifold(this->m_disconnectivity_forest[u])));
 
       //fill the output iterator with the connected component that is born at u.
       std::stack<Disconnectivity_vertex> vertices;
