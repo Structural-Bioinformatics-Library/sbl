@@ -1,0 +1,25 @@
+
+BIF
+
+-- take a small piece of proteasome, say 4 proteins, and 
+paint the corresponds nodes in the complex graph
+
+logo: complex graph + inset
+
+-- I / O -> IO
+
+-- slide 27: CR
+
+-- compiling: SBL_APPLICATION S
+
+-- developers: add tree to see the hierarchy
+
+-- in the 3 levels hierarchy: we need 3 colors everywhere
+
+
+%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
+
+
+Landscapes: those from the JCC paper
+
+comment out Large assembles for now

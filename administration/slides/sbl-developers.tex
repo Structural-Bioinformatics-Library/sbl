@@ -11,6 +11,8 @@
 %\scriptsize
 %\tiny
 
+REPLACE BY TREE OF DIRS
+
 \begin{tabbing}
   \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \kill
   \sred{Applications.}\\
@@ -37,7 +39,7 @@
 
 %%startslide 
 \begin{frame}
-\frametitle{Development Difficulties}
+\frametitle{Software Development: Rationale}
 \small
 %\footnotesize
 %\scriptsize
@@ -45,17 +47,28 @@
 
 \begin{tabbing}
   \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \kill
-  \sred{Software re-usability and software documentation.}\\
-  \> Code duplication between applications.\\
-  \> Workflow for complex (of the order of 10 steps) applications.\\\\
+ \sred{Wish list prompting generic C++ developments:}\\
+\>versatility (accommodating various biophysical models)\\
+\>robustness (numeric)\\
+\>execution efficiency\\
+\> Code re-usability\\
+\>\> code duplication between applications.\\
+\> Workflow management\\
+\\
+\sred{The three levels:}\\
+\>low level C++ classes: algorithms and models\\
+\>end-user applications\\
+\>intermediate: {\em modules}\\
+\> \> $\rightarrow$ black box transforming an input onto an output,\\
+\> \> $\rightarrow$ workflow connecting the modules within an application.
+\\
+%%\sred{Software re-usability and software documentation.}\\
 %%
-  \sred{Internal use of the library within the team.}\\
-  \>  Library deliberately {\bf tested internally} prior to the release\\
-  \>  Five PhD thesis started to use it.\\\\
 %%
-  \> {\bf Solution : modules}\\
-  \> \> $\rightarrow$ black box transforming an input onto an output,\\
-  \> \> $\rightarrow$ workflow connecting the modules within an application.
+\\
+\sred{Developing an application:}\\
+\> Instantiating low level classes (burdensome)\\
+\> Connecting modules to define a workflow
 \end{tabbing} 
 
 \end{frame}
@@ -63,7 +76,7 @@
 
 %%startslide
 \begin{frame}
-  \frametitle{Modules and Workflows}
+  \frametitle{Modules and Workflows: Example}
   \small
 
   \begin{columns}[t]
