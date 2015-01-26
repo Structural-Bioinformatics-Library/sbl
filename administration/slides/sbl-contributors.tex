@@ -4,15 +4,27 @@
 
 
 %%startslide 
-\begin{frame}
+\begin{frame}[t]
 \frametitle{Packages Architecture}
 \small
 %\footnotesize
 %\scriptsize
 %\tiny
 
-TREE / ARCHITECTURE : 3 columns
-
+\begin{columns}[t]
+\column{.3\textwidth}
+\centerline{Core}
+\centerline{{\tiny \codec{Alpha\_complex\_of\_molecular\_model}}}
+\centerline{\includegraphics[width=3.5cm]{FIG/sbl-core-package-architecture}}
+\column{.3\textwidth}
+\centerline{Models}
+\centerline{{\tiny \codec{ParticleTraits}}}
+\centerline{\includegraphics[width=3.5cm]{FIG/sbl-models-package-architecture}}
+\column{.3\textwidth}
+\centerline{Applications}
+\centerline{{\tiny \codec{Space\_filling\_model\_surface\_volume}}}
+\centerline{\includegraphics[width=3.5cm]{FIG/sbl-applications-package-architecture}}
+\end{columns}
 
 \end{frame}
 %%endslide 

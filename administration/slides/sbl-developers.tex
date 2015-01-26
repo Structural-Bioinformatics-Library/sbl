@@ -11,27 +11,7 @@
 %\scriptsize
 %\tiny
 
-REPLACE BY TREE OF DIRS
-
-\begin{tabbing}
-  \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \kill
-  \sred{Applications.}\\
-  -- executables installed in the target {\bf bin} directory:\\
-  \> all the programs from the applications\\
-  \> some scripts for managing the library and its documentation\\
-  -- python packages installed in the target {\bf lib/python} directory\\
-  \> if standard path, already in the python path\\
-  \sred{Models and Core.}\\
-  -- installed in the target {\bf include/SBL} directory\\
-  -- repartition of the files in subdirectories depending on their use:\\
-  \> {\bf Models} : models\\
-  \> {\bf CADS} : combinatorial algorithms and data structures\\
-  \> {\bf GT} : geometry and toplogy\\
-  \> {\bf CSB}: computational structural biology\\
-  \sred{Documentation and CMake files.}\\
-  -- installed in the target {\bf share} directory\\
-  \> if standard path, cmake files are already on the standard path of CMake.
-\end{tabbing}
+\centerline{\includegraphics[height=7cm]{FIG/sbl-installed-library-architecture}}
 
 \end{frame}
 %%endslide 
@@ -76,7 +56,7 @@ REPLACE BY TREE OF DIRS
 
 %%startslide
 \begin{frame}
-  \frametitle{Modules and Workflows: Example}
+  \frametitle{Modules and Workflows}
   \small
 
   \begin{columns}[t]
@@ -107,7 +87,7 @@ REPLACE BY TREE OF DIRS
 \end{frame}
 %%endslides
 \begin{frame}
-  \frametitle{Modules and Workflows}
+  \frametitle{Modules and Workflows: Example}
 
   \centerline{\includegraphics[height=7cm]{FIG/sbl-vorlume-pdb-workflow}}
   \centerline{N.B: Vertices are clickable $\rightarrow$ C++ reference
