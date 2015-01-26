@@ -149,12 +149,6 @@ namespace SBL
       void set_report_mode(std::ios_base::open_mode report_mode)
       {
 	Base::set_report_mode(report_mode);
-	if(report_mode == std::ios_base::app)
-	  this->get_module(0)->set_report_mode(std::ios_base::out);
-	for(unsigned i = 1; i < this->get_number_of_modules(); i++)
-	  {
-	    this->get_module(i)->set_report_mode(report_mode);
-	  }
       }
 
       //! @}
