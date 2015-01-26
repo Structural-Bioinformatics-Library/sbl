@@ -156,17 +156,23 @@ operator()
 
   assert(lower_volume <= volume && volume <= upper_volume);
 
-  std::cout << "start while with: " << lower_volume << " < " << volume << " < " << upper_volume << std::endl;
-  while(volume >= epsilon + lower_volume || upper_volume >= epsilon + volume)
+  bool radii_not_evolving_anymore = false;
+  while(!radii_not_evolving_anymore && (volume >= epsilon + lower_volume || upper_volume >= epsilon + volume))
     {
+      radii_not_evolving_anymore = true;
       std::vector<Sphere_3> spheres_interpolated;
       for(unsigned i = 0; i < spheres_lower.size(); i++)
 	{
 	  assert(spheres_lower[i].squared_radius() <= spheres_upper[i].squared_radius());
+	  if(spheres_upper[i].squared_radius() >= spheres_lower[i].squared_radius() + epsilon*epsilon*epsilon)
+	    radii_not_evolving_anymore = false;
+
 	  spheres_interpolated.push_back(Sphere_3(spheres_lower[i].center(),
 						  (spheres_upper[i].squared_radius() + 
 						   spheres_lower[i].squared_radius())/2));
 	}
+      if(radii_not_evolving_anymore)
+	continue;
 
       Union_of_balls_volume_3 volume_interpolated(spheres_interpolated.begin(), 
 						  spheres_interpolated.end());
@@ -184,9 +190,10 @@ operator()
 	    upper_volume = interpolated_volume;
 	    spheres_upper[i] = spheres_interpolated[i];
 	  }
-      std::cout << "while with: " << lower_volume << " < " << volume << " < " << upper_volume << std::endl;
     }
-  std::cout << "end while" << std::endl;
+
+  if(radii_not_evolving_anymore)
+    std::cerr << "Warning: target volume impossible to reach !!!" << std::endl;
 
   for(unsigned i = 0; i < spheres_lower.size(); i++)
     {

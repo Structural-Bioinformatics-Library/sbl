@@ -441,13 +441,16 @@ namespace SBL
     T_Space_filling_model_interpolated_approximation_module<ModuleTraits>::
     report(const std::string& prefix)
     { 
-      std::string f_name1 = prefix + "__interpolated_approximation.txt";
+      std::string f_name1 = prefix + "_interpolated_approximation.txt";
       std::ofstream out1(f_name1.c_str(), Base::get_report_mode());
       for(unsigned i = 0; i < this->m_interpolated_approximation.size(); i++)
-	out1 << this->m_interpolated_approximation[i] << std::endl;
+	out1 << this->m_interpolated_approximation[i].center().x() << " " 
+	     << this->m_interpolated_approximation[i].center().y() << " " 
+	     << this->m_interpolated_approximation[i].center().z() << " " 
+	     << this->m_interpolated_approximation[i].squared_radius() << std::endl;
       out1.close();
 
-      std::string f_name2 = prefix + "__approximations.vmd";
+      std::string f_name2 = prefix + "_approximations.vmd";
       std::ofstream out2(f_name2.c_str(), Base::get_report_mode());
 
       SBL::IO::VMD_drawer drawer(out2);

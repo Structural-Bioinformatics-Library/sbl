@@ -234,7 +234,13 @@ namespace SBL
 	for(unsigned i = 0; i < this->get_number_of_modules(); i++)
 	  {
 	    if(Base::get_report_mode() == std::ios_base::app)
-	      this->get_module(i)->report(prefix);
+	      {
+		if(i == 0)
+		  this->get_module(0)->set_report_mode(std::ios_base::out);
+		else
+		  this->get_module(i)->set_report_mode(std::ios_base::app);
+		this->get_module(i)->report(prefix);
+	      }
 	    else
 	      this->get_module(i)->report(prefix + "_" + this->get_module(i)->get_module_instance_name());
 	  }

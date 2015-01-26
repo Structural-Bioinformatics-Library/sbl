@@ -872,7 +872,7 @@ namespace SBL
     T_Space_filling_model_inner_approximation_module<ModuleTraits>::
     report(const std::string& prefix)
     { 
-      std::string f_name1 = prefix + "__inner_approximation.txt";
+      std::string f_name1 = prefix + "_inner_approximation.txt";
       std::ofstream out1(f_name1.c_str(), Base::get_report_mode());
       for(unsigned i = 0; i < this->m_selection.size(); i++)
 	out1 << this->m_selection[i]->get_maximal_sphere().center().x() << " " 
@@ -881,7 +881,7 @@ namespace SBL
 	     << this->m_selection[i]->get_maximal_sphere().squared_radius() << std::endl;
       out1.close();
 
-      std::string f_name2 = prefix + "__approximations.vmd";
+      std::string f_name2 = prefix + "_approximations.vmd";
       std::ofstream out2(f_name2.c_str(), Base::get_report_mode());
 
       SBL::IO::VMD_drawer drawer(out2);
