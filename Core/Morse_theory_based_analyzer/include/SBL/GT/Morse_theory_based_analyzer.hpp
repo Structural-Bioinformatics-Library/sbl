@@ -638,7 +638,7 @@ namespace SBL
     T_Morse_theory_based_analyzer<MorseSmaleWittenChainComplex>::
     get_connected_component_before_death(Disconnectivity_vertex u, Disconnectivity_vertex v, OutputIterator out)const
     {      
-      return this->get_connected_component(u, v, this->m_complex->get_lower_bound(this->m_disconnectivity_forest[v]), out);
+      return this->get_connected_component(u, v, this->m_complex->get_lower_bound_of_stable_manifold(this->m_disconnectivity_forest[v]), out);
     }
 
     template <class MorseSmaleWittenChainComplex>
