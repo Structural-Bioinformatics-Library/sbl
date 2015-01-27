@@ -744,6 +744,7 @@ area) ?
 \end{frame}
 %%endslide
 
+
 %%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
 %% Bundle Compatch
 %%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
@@ -899,6 +900,274 @@ area) ?
 \centerline{\includegraphics[height=6cm]{\wsbladmintex/FIG/dependencies-conformational-analysis}}
 \end{frame}
 %%endslide
+
+%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
+%% Bundle Conformational Ensemble Analysis
+%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
+
+
+
+
+%%startslide
+{
+\setbeamercolor{background canvas}{bg=lightgray}
+\begin{frame}
+\frametitle{Bundle: Conformational Ensemble Analysis}
+%\small
+\footnotesize
+%\scriptsize
+%\tiny
+
+\vspace{-2.cm}
+\centerline{\hfill \includegraphics[width=0.3\textheight]{FIG/Space_filling_model_shelling_diagram_comparison_logo}}
+
+\sred{Executables}
+\begin{tabbing}
+\hspace{0.03\linewidth} = \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
+\> -- \codec{sbl-conf-ensemble-analysis.exe}
+\end{tabbing}
+\medskip
+
+\end{frame}
+%%endslide
+}
+
+%%startslide 
+\begin{frame}
+\frametitle{sbl-conf-ensemble-analysis.exe: Goals}
+%\small
+\footnotesize
+%\scriptsize
+%\tiny
+
+\sred{Terminology}
+\begin{tabbing}
+\hspace{0.03\linewidth} \= \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
+\> -- {\bf Conformation}: representation of a molecule as a $d$-dimensional point\\
+\> \> using internal coordinates of atoms\\
+\> \> using Cartesian coordinates of atoms\\
+\> -- {\bf Conformation ensemble}: family of conformations of the same molecule
+\end{tabbing} 
+
+\sred{Problem:} given a conformation ensemble of a molecule
+\begin{tabbing}
+\hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \kill
+\> -- How to assess the {\bf diversity} and the {\bf quality} of this ensemble ?
+\end{tabbing} 
+
+\centerline{\includegraphics[width=7.5cm]{FIG/compatch-1vfb-patch-comparison}}
+
+\end{frame}
+%%endslide
+
+%%startslide 
+\begin{frame}
+\frametitle{sbl-conf-ensemble-analysis.exe: IO}
+%\small
+\footnotesize
+%\scriptsize
+%\tiny
+
+
+{\underline {\bf Input:} }\\
+\medskip
+
+\sred{Conformation ensemble}
+\begin{tabbing}
+\hspace{0.03\linewidth} \= \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
+\> -- {\bf Conformations file(s)}: two file formats are possible\\
+\> \> a text file listing $d$-dimensional points (one per line, starting with the dimension)\\
+\> \> a text file listing PDB files, one PDB file per conformation
+\end{tabbing} 
+
+\hrulefill
+
+\begin{columns}
+\column{.45\textwidth}
+
+{\underline {\bf Output:} }\\
+\medskip
+
+\sred{Nearest Neighbors Graph}
+\begin{tabbing}
+\hspace{0.03\linewidth}
+\= \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
+ \> -- Metric based on the lRMSD
+\end{tabbing} 
+
+\sred{Analysis}
+\begin{tabbing}
+\hspace{0.03\linewidth}
+\= \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
+ \> -- Sampling diversity analysis\\
+ \> -- Clustering based on density\\
+ \> -- Comparison to known critical points
+\end{tabbing} 
+
+\column{.45\textwidth}
+%\vspace{-0.5cm}
+\centerline{\includegraphics[width=4cm]{FIG/compatch-1vfb-A-B-comparison}}
+\end{columns}
+
+\end{frame}
+%%endslide
+
+
+%%startslide 
+\begin{frame}
+\frametitle{sbl-conf-ensemble-analysis.exe: Methods}
+%\small
+\footnotesize
+%\scriptsize
+%\tiny 
+
+\sred{Key notions} 
+\begin{tabbing}
+\hspace{0.03\linewidth}
+\= \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
+\> -- Todo
+\end{tabbing} 
+
+\sred{Key steps} 
+\begin{tabbing}
+\hspace{0.03\linewidth}
+\= \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
+\> -- Todo
+\end{tabbing} 
+
+\end{frame}
+%%endslide
+
+
+%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
+%% Bundle Conformational Ensemble Comparison
+%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
+
+
+
+
+%%startslide
+{
+\setbeamercolor{background canvas}{bg=lightgray}
+\begin{frame}
+\frametitle{Bundle: Conformational Ensemble Comparison}
+%\small
+\footnotesize
+%\scriptsize
+%\tiny
+
+\vspace{-2.cm}
+\centerline{\hfill \includegraphics[width=0.3\textheight]{FIG/Space_filling_model_shelling_diagram_comparison_logo}}
+
+\sred{Executables}
+\begin{tabbing}
+\hspace{0.03\linewidth} = \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
+\> -- \codec{sbl-conf-ensemble-comparison.exe}
+\end{tabbing}
+\medskip
+
+\end{frame}
+%%endslide
+}
+
+%%startslide 
+\begin{frame}
+\frametitle{sbl-conf-ensemble-comparison.exe: Goals}
+%\small
+\footnotesize
+%\scriptsize
+%\tiny
+
+\sred{Terminology}
+\begin{tabbing}
+\hspace{0.03\linewidth} \= \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
+\> -- {\bf Conformation}: representation of a molecule as a $d$-dimensional point\\
+\> \> using internal coordinates of atoms\\
+\> \> using Cartesian coordinates of atoms\\
+\> -- {\bf Conformation ensemble}: family of conformations of the same molecule
+\end{tabbing} 
+
+\sred{Problem:} given two conformation ensembles of two molecules
+\begin{tabbing}
+\hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \kill
+\> -- How to compare the two ensembles ?
+\end{tabbing} 
+
+\centerline{\includegraphics[width=7.5cm]{FIG/compatch-1vfb-patch-comparison}}
+
+\end{frame}
+%%endslide
+
+%%startslide 
+\begin{frame}
+\frametitle{sbl-conf-ensemble-comparison.exe: IO}
+%\small
+\footnotesize
+%\scriptsize
+%\tiny
+
+
+{\underline {\bf Input:} }\\
+\medskip
+
+\sred{Conformation ensemble}
+\begin{tabbing}
+\hspace{0.03\linewidth} \= \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
+\> -- {\bf Conformations file(s)}: two file formats are possible\\
+\> \> a text file listing $d$-dimensional points (one per line, starting with the dimension)\\
+\> \> a text file listing PDB files, one PDB file per conformation
+\end{tabbing} 
+
+\hrulefill
+
+\begin{columns}
+\column{.45\textwidth}
+
+{\underline {\bf Output:} }\\
+\medskip
+
+\sred{Hausdorff Distance}
+\begin{tabbing}
+\hspace{0.03\linewidth}
+\= \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
+ \> -- Two sided Hausdorff distances\\
+ \> -- Minimum of Hausdorff distances
+\end{tabbing} 
+
+\column{.45\textwidth}
+%\vspace{-0.5cm}
+\centerline{\includegraphics[width=4cm]{FIG/compatch-1vfb-A-B-comparison}}
+\end{columns}
+
+\end{frame}
+%%endslide
+
+
+%%startslide 
+\begin{frame}
+\frametitle{sbl-conf-ensemble-comparison.exe: Methods}
+%\small
+\footnotesize
+%\scriptsize
+%\tiny 
+
+\sred{Key notions} 
+\begin{tabbing}
+\hspace{0.03\linewidth}
+\= \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
+\> -- todo
+\end{tabbing} 
+
+\sred{Key steps} 
+\begin{tabbing}
+\hspace{0.03\linewidth}
+\= \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
+\> -- todo
+\end{tabbing} 
+
+\end{frame}
+%%endslide
+
 
 
 \begin{comment}
