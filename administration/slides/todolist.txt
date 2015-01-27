@@ -1,10 +1,41 @@
 
-slide on developer in overview : take the main stuffs from the
-rationals + data analysis using PALSE ?
+
+Picts for applis of the Conformational analysis group
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+ 8.2.1 sbl-conf-ensemble-analysis.exe
+\includegraphics[width=12cm]{\WALandscapesELA/FIG/bln69-landscape-sketch-with-lRMSD-v2}\\
 
 
+ 8.2.2 sbl-conf-ensemble-comparison.exe
+NB: run svn up to get this one:
+\includegraphics[width=12cm]{\WALandscapesELA/FIG/conformational-ensembles-comparison.pdf}
 
 
+ 8.2.3 sbl-transition-graph-builder-from-DB-of-critical-points.exe
+prendre l'image suivante et mettre une petit graph a cote, avec 2
+couches
+(slice 01 de Morse-Smale-Witten): minima (slice 0) - saddles (slice 1)
+\includegraphics[height=.6\linewidth]{\WALandscapesELA/FIG/flow-both-montage}
+
+
+ 8.2.4 sbl-transition-graph-builder-from-sampled-energy-landscape.exe
+la meme image que ci-dessus: avec des samples ie des petits points
+noirs en plus
+
+
+ 8.2.5 sbl-landscape–analysis.exe
+l'ideal serait d'utiliser les 3 images suivantes:
+
+\includegraphics[height=6cm]{\WALandscapesELA/FIG/himmelblau-matlab-noisy-cropped-montage}
+\includegraphics[height=4cm]{\WALandscapesELA/FIG/sbl-modeclust-euclid-2d__f_himmelblau_a_noisy_2dim_grid_10000samples__number_neighbors_9__nng_connected_20__disconnectivity_forest.jpg}}
+\includegraphics[height=4cm]{\WALandscapesELA/FIG/sbl-modeclust-euclid-2d__f_himmelblau_a_noisy_2dim_grid_10000samples__number_neighbors_9__nng_connected_20__persistence_diagram.jpg}
+
+ 8.2.6 sbl-landscape-comparison.exe
+\includegraphics[width=\textwidth]{\WALandscapes/FIG/graphical-TOC-comparison-of-basins-energy-landscapes}
+
+
+Misc
 %%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
 
 

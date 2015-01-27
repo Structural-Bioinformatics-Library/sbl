@@ -3,20 +3,7 @@
 %%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
 
-%%startslide 
-\begin{frame}
-\frametitle{The Structural Bioinformatics Library: the SBL}
 
-%\small
-\footnotesize
-%\scriptsize
-%\tiny
-
-
-\centerline{\includegraphics[width=7cm]{FIG/1vfb-analysis}}
-
-\end{frame}
-%%endslide
 
 
 %%startslide 
@@ -138,6 +125,8 @@
 \sred{Compile, Install, Enjoy}
 \begin{tabbing}
 \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \kill 
+\> -- \textbf{Problem centric approach:} binaries targeting a specific problem\\
+\\
 \> -- {\bf CMake} framework for compiling and installing\\
 \> \> \beamercodec{cmake . -DSBL\_APPLICATIONS=ON; make install}\\
 \> -- All binaries start with \beamercodec{sbl-*}: \beamercodec{ls sbl-*}\\
@@ -145,12 +134,12 @@
 \end{tabbing} 
 %%
 
-\sred{Applications vs Binaries}
+\sred{Bundled applications vs Binaries}
 \begin{tabbing}
 \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \kill 
-\> -- 1 application $=$ binaries solving the {\bf same problem with different data types}\\
-\> \> e.g : computing the volume of the union of 3D balls or of a molecule\\
-\> \> e.g : visiting the interface of binary complex or antibody / antigen complex
+\> -- 1 application $=$ binaries solving the {\bf same problem with different data types}
+% \> \> e.g : computing the volume of the union of 3D balls or of a molecule\\
+% \> \> e.g : visiting the interface of binary complex or antibody / antigen complex
 \end{tabbing} 
 %%
 
@@ -184,11 +173,13 @@
 %\scriptsize
 %\tiny
 
-TODO ????
 
-add 
 \begin{tabbing}
   \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \kill
+\sred{Versatile \textbf{library}  for non trivial modeling purposes}\\
+\> First stage: focus on geometric,  topological, and combinatorial modeling\\
+\> Second stage: towards dynamics and thermodynamics\\
+\\
  \sred{Wish list prompting generic C++ developments}\\
 \>versatility (accommodating various biophysical models)\\
 \>robustness (numeric)\\
@@ -197,7 +188,7 @@ add
 \>\> code duplication between applications.\\
 \> Workflow management\\
 \\
-\sred{The three levels}\\
+\sred{The three levels in the library}\\
 \>low level C++ classes: algorithms and models\\
 \>end-user applications\\
 \>intermediate: {\em modules}\\
