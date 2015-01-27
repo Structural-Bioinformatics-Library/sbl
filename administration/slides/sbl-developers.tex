@@ -5,20 +5,6 @@
 
 %%startslide 
 \begin{frame}
-\frametitle{Installed Library Architecture}
-\small
-%\footnotesize
-%\scriptsize
-%\tiny
-
-\centerline{\includegraphics[height=7cm]{FIG/sbl-installed-library-architecture}}
-
-\end{frame}
-%%endslide 
-
-
-%%startslide 
-\begin{frame}
 \frametitle{Software Development: Rationale}
 \small
 %\footnotesize
@@ -102,7 +88,7 @@
 \begin{tabbing}
   \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \kill
   \sred{Using existing workflows.}\\
-  -- Copy an existing source file (\codec{.cpp}) of an Application package\\
+  -- Copy an existing source file (\beamercodec{.cpp}) of an Application package\\
   -- Switch the models used as parameters of the Traits class\\
   -- Create your own models\\
   \> $\rightarrow$ requirements described in the corresponding Concept User's Manual\\
@@ -110,7 +96,7 @@
   -- Instantiate the required modules with a common Traits class\\
   -- Create your Traits class listing the types required by the modules\\
   -- Create the workflow by registering the modules and connecting them\\
-  \> $\rightarrow$ \codec{register\_module} and \codec{make\_module\_flow}
+  \> $\rightarrow$ \beamercodec{register\_module} and \beamercodec{make\_module\_flow}
 \end{tabbing} 
 
 \end{frame}
@@ -128,9 +114,9 @@
   \> $\rightarrow$ can be used directly or in a workflow\\
   \sred{Creating your own module.}\\
   -- Few requirements such as:\\
-  \> $\rightarrow$ \codec{run} : instructions to run\\
-  \> $\rightarrow$ \codec{statistics} : high-level statistics to show after the run\\
-  \> $\rightarrow$ \codec{report} : store some output into files\\
+  \> $\rightarrow$ \beamercodec{run} : instructions to run\\
+  \> $\rightarrow$ \beamercodec{statistics} : high-level statistics to show after the run\\
+  \> $\rightarrow$ \beamercodec{report} : store some output into files\\
   -- Parameters handled using Boost Program Options
 \end{tabbing} 
 
@@ -145,19 +131,18 @@
 \begin{tabbing}
   \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \kill
   \sred{CMakeLists.txt Configuration File.}\\
-  -- List all your external dependencies: \codec{SBL\_USE\_LIBS}\\
-  -- Add configuration files for the SBL library: \codec{find\_package(SBL)}\\
-  -- Add the sources of your program: \codec{create\_sbl\_program}\\
-  -- Compile your own program with \codec{cmake .; make}
+  -- List all your external dependencies: \beamercodec{SBL\_USE\_LIBS}\\
+  -- Add configuration files for the SBL library: \beamercodec{find\_package(SBL)}\\
+  -- Add the sources of your program: \beamercodec{create\_sbl\_program}\\
+  -- Compile your own program with \beamercodec{cmake .; make}
 \end{tabbing} 
 
-Example for compiling \codec{sbl-vorlume-pdb.exe}:\\
-\medskip
-
-\codec{set(SBL\_USE\_LIBS ESBTL CGAL MPFI MPFR GMP Boost)}\\
-\codec{find\_package(SBL)}\\
-\codec{include(\$\{SBL\_USE\_FILE\})}\\ 
-\codec{create\_sbl\_program(sbl-vorlume-pdb)}\\
+\begin{example}[compiling \codec{sbl-vorlume-pdb.exe}]
+\beamercodec{set(SBL\_USE\_LIBS ESBTL CGAL MPFI MPFR GMP Boost)}\\
+\beamercodec{find\_package(SBL)}\\
+\beamercodec{include(\$\{SBL\_USE\_FILE\})}\\ 
+\beamercodec{create\_sbl\_program(sbl-vorlume-pdb)}\\
+\end{example}
 
 \end{frame}
 %%endslide 

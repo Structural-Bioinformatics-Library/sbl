@@ -40,6 +40,8 @@
 %\usepackage{outline}
 %\renewcommand*\familydefault{ocmss}
 
+%theme for blocks
+%\usetheme{Madrid}
 
 
 %% If for macros
@@ -59,6 +61,8 @@
 \newif\ifevalTalk
 \evalTalkfalse
 %\evalTalktrue
+
+\newcommand{\beamercodec}[1]{{\color{lightgray}\codec{#1}}}
 
 \newcommand{\talkTitle}{The Structural Bioinformatics Library}
 \input{sty-abs/macros-beamer.sty}
@@ -98,9 +102,10 @@
 
 
 \input{sbl-overview.tex}
+\input{sbl-getting-started.tex}
+
 \input{sbl-applications.tex}
 
-\input{sbl-getting-started.tex}
 
 \input{sbl-developers.tex}
 \input{sbl-contributors.tex}

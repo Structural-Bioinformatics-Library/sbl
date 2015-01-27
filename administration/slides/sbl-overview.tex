@@ -136,11 +136,9 @@ Workflow framework\\
 \begin{tabbing}
 \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \kill 
 -- CMake framework for compiling and installing\\
-\> \codec{cmake . -DSBL\_APPLICATIONS=ON; make install}\\
--- All binaries start with \codec{sbl-*}:\\
-\> list them all with \codec{ls sbl-*}
--- All binaries have a helper:\\
-\> show the help with option \codec{--help}
+\> \beamercodec{cmake . -DSBL\_APPLICATIONS=ON; make install}\\
+-- All binaries start with \beamercodec{sbl-*}: \beamercodec{ls sbl-*}\\
+-- All binaries have a helper: option \beamercodec{--help}
 \end{tabbing} 
 %%
 
@@ -149,7 +147,15 @@ Workflow framework\\
 \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \kill 
 -- 1 application $=$ binaries solving the same problem with different data types\\
 \> e.g : computing the volume of the union of 3D balls or of a molecule.\\
-\> e.g : visiting the interface of binary complex or antibody / antigen complex.\\
+\> e.g : visiting the interface of binary complex or antibody / antigen complex.
+\end{tabbing} 
+%%
+
+\sred{Data Analysis}
+\begin{tabbing}
+\hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \kill 
+-- {\bf PALSE} : plot statistics, histograms and graphs from output data\\
+\> short Python scripts based on XML file parsing
 \end{tabbing} 
 %%
 
@@ -169,16 +175,19 @@ Workflow framework\\
 
 %%startslide 
 \begin{frame}
-\frametitle{The SBL for For Developpers}
+\frametitle{The SBL for Developpers}
 %\small
 \footnotesize
 %\scriptsize
 %\tiny
 
-\sred{Applications architecture}
+\sred{Applications and Workflow}
 \begin{tabbing}
 \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \kill 
--- applications created from their workflow
+-- {\bf Workflow} : directed graph where vertices are the key steps of the application\\
+-- Applications defined from their workflow by:\\
+\> defining types used by algorithms and data structures (Traits class)\\
+\> defining the directed graph\\
 \end{tabbing} 
 %%
 1 slide on applications: key features : instantiating classes and connecting modules?

@@ -71,33 +71,31 @@
   \sred{Generic Library Installation.}\\
   -- Generic library $\rightarrow$ {\bf no compilation}\\
   -- {\bf CMake} framework for installing (e.g. as root):\\
-  \> \codec{cd \$SBL\_DIR}\\
-  \> \codec{mkdir build; cd build}\\
-  \> \codec{cmake ..; make install; }\\
--- Effect: {\bf add all include files} into the standard include path (e.g /usr/include)\\
+  \> \beamercodec{cd \$SBL\_DIR}\\
+  \> \beamercodec{mkdir build; cd build}\\
+  \> \beamercodec{cmake ..; make install;}\\
 %%
   \sred{Applications Compilation.}\\
   -- {\bf All applications at once} at the library installation:\\
-  \> add the option \codec{-DSBL\_APPLICATIONS$=$ON} to the cmake command\\
+  \> add the option \beamercodec{-DSBL\_APPLICATIONS$=$ON} to the cmake command\\
   -- {\bf Static} compilation:\\
-  \> add the option \codec{-DBUILD\_STATIC\_SBL$=$ON} to the cmake command\\
-  -- Effect: {\bf add all the binaries} in the standard bin path (e.g /usr/bin)
+  \> add the option \beamercodec{-DBUILD\_STATIC\_SBL$=$ON} to the cmake command
 \end{tabbing} 
 
 \end{frame}
 %%endslide 
 
-\begin{comment}
+
 %%startslide 
 \begin{frame}
-\frametitle{Sketch of tree upon running the installation}
-%\small
-\footnotesize
+\frametitle{Installed Library Architecture}
+\small
+%\footnotesize
 %\scriptsize
 %\tiny
 
+\centerline{\includegraphics[height=7cm]{FIG/sbl-installed-library-architecture}}
 
 \end{frame}
-%%endslide
-\end{comment}
+%%endslide 
 
