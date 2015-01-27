@@ -13,7 +13,7 @@
 %\scriptsize
 %\tiny
 
-\centerline{\includegraphics[height=6cm]{\wsbladmintex/FIG/dependencies-space-filling-model}}
+\centerline{\includegraphics[height=5.8cm]{\wsbladmintex/FIG/dependencies-space-filling-model}}
 \end{frame}
 %%endslide
 
@@ -897,7 +897,49 @@ area) ?
 %\scriptsize
 %\tiny
 
-slides on PALSE ?
+\sred{Large-scale experiments}
+\begin{tabbing}
+\hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \kill 
+-- Execution of the same analysis over different data\\
+\> e.g, computing the volume of molecules in a protein dataset\\
+-- How to sum-up the results ?\\
+-- How to extract particular statistics ?\\
+\> e.g, mean volume of lysines\\
+\> e.g, number of buried atoms per protein
+\end{tabbing} 
+
+\sred{XML Archives}
+\begin{tabbing}
+\hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \kill 
+-- Low-level statistics of applications stored in XML files\\
+\> using Boost.Serialization library\\
+\> e.g, volumes and surfaces of restrictions of atoms\\
+-- XML files with identical data structure for multiple runs of an application
+\end{tabbing}
+
+\sred{Parsing and Analysis}
+\begin{tabbing}
+\hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \kill 
+-- Make a database of XML files using PALSE\\
+\> e.g, \beamercodec{PALSE\_xml\_DB.load\_from\_directory}\\
+-- Store in a list all data values w.r.t a path query\\
+\> e.g, \beamercodec{PALSE\_xml\_DB.get\_all\_data\_values\_from\_database}\\
+-- Make basic statistics, 2D plots or histograms from data values lists\\
+\> e.g, \beamercodec{PALSE\_statistic\_handle.Rhist2d}
+\end{tabbing} 
+
+\end{frame}
+%%endslide 
+
+%%startslide 
+\begin{frame}
+\frametitle{PALSE : Workflow}
+%\small
+\footnotesize
+%\scriptsize
+%\tiny
+
+\centerline{\includegraphics[height=7.8cm]{FIG/PALSE-workflow}}
 
 \end{frame}
 %%endslide 

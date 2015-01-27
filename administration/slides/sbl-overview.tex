@@ -155,7 +155,7 @@ Workflow framework\\
 \begin{tabbing}
 \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \kill 
 -- {\bf PALSE} : plot statistics, histograms and graphs from output data\\
-\> short Python scripts based on XML file parsing
+\> short Python scripts based on databases of output XML files
 \end{tabbing} 
 %%
 
@@ -180,6 +180,28 @@ Workflow framework\\
 \footnotesize
 %\scriptsize
 %\tiny
+
+\begin{tabbing}
+  \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \kill
+ \sred{Wish list prompting generic C++ developments:}\\
+\>versatility (accommodating various biophysical models)\\
+\>robustness (numeric)\\
+\>execution efficiency\\
+\> Code re-usability\\
+\>\> code duplication between applications.\\
+\> Workflow management\\
+\\
+\sred{The three levels:}\\
+\>low level C++ classes: algorithms and models\\
+\>end-user applications\\
+\>intermediate: {\em modules}\\
+\> \> $\rightarrow$ black box transforming an input onto an output,\\
+\> \> $\rightarrow$ workflow connecting the modules within an application.
+\\
+\sred{Developing an application:}\\
+\> Instantiating low level classes (burdensome)\\
+\> Connecting modules to define a workflow
+\end{tabbing} 
 
 \sred{Applications and Workflow}
 \begin{tabbing}
