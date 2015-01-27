@@ -40,29 +40,29 @@
 \sred{\codec{include/SBL}}
 \begin{tabbing}
 \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \kill
--- Template C++ classes\\
- \> in the sub-directory corresponding to the namespace of the class\\
- \> documented with Doxygen $\rightarrow$ reference manual
+\> -- {\bf Template C++ classes}\\
+ \> \> in the sub-directory corresponding to the namespace of the class\\
+ \> \> documented with Doxygen $\rightarrow$ reference manual
 \end{tabbing} 
 %%
 \sred{\codec{doc/SBL/$<$package-name$>$}}
 \begin{tabbing}
 \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \kill
--- User's Manual\\
-\> provide context, methods and examples on the package
+\> -- {\bf User's Manual}\\
+\> \> provide context, methods and examples on the package
 \end{tabbing} 
 %%
 \sred{\codec{examples/$<$package-name$>$}}
 \begin{tabbing}
 \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \kill
--- Unitary examples of all the functionality of the package\\
-\> should be included in the User's Manual
+\> -- {\bf Unitary examples} of all the functionality of the package\\
+\> \> should be included in the User's Manual
 \end{tabbing} 
 %%
 \sred{\codec{tests/$<$package-name$>$}}
 \begin{tabbing}
 \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \kill
--- Unitary programs testing individual functionality using the CTest framework
+\> -- Unitary programs {\bf testing individual functionality} using the CTest framework
 \end{tabbing} 
 
 \end{frame}
@@ -80,18 +80,18 @@
 \sred{\codec{include/SBL/Models}}
 \begin{tabbing}
 \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \kill
--- C++ Models following the given concept \\
-\> should be embedded in the namespace \beamercodec{Models}\\
-\> classes documented with Doxygen $\rightarrow$ reference manual
+\> -- {\bf C++ Models} following the given concept \\
+\> \> should be embedded in the namespace \beamercodec{Models}\\
+\> \> classes documented with Doxygen $\rightarrow$ reference manual
 \end{tabbing} 
 %%
 \sred{\codec{doc/SBL/$<$package-name$>$}}
 \begin{tabbing}
 \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \kill
--- User's Manual\\
-\> explain the context of the corresponding concept\\
-\> list the requirements of the concept\\
-\>\> how to implement a model following the concept
+\> -- {\bf User's Manual}\\
+\> \> explain the context of the corresponding concept\\
+\> \> list the requirements of the concept\\
+\>\> \> how to implement a model following the concept
 \end{tabbing} 
 %%
 
@@ -111,29 +111,29 @@
 \sred{\codec{src/$<$package-name$>$}}
 \begin{tabbing}
 \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \kill
--- sources of the application\\
-\> contains implementation of the workflow, its traits class and one .cpp per binary\\
-\> classes documented with Doxygen $\rightarrow$ reference manual
+\> -- {\bf C++ sources} of the application\\
+\> \> contains implementation of the workflow, its traits class and one .cpp per binary\\
+\> \> classes documented with Doxygen $\rightarrow$ reference manual
 \end{tabbing} 
 %%
 \sred{\codec{doc/SBL/$<$package-name$>$}}
 \begin{tabbing}
 \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \kill
--- User's Manual with four mandatory sections:\\
-\> {\bf Goals} : introduction and problem solved by the package\\
-\> {\bf Using} : pre-requisites, input and output of selected executables\\
-\> \> possible reference to input and output data from the \beamercodec{demos} directory\\
-\> {\bf Algorithms and Methods} : precise description of the used algorithms\\
-\> {\bf Programmer's Workflow} : reference to the workflow graph
+\> -- {\bf User's Manual} with four mandatory sections:\\
+\> \> {\bf Goals} : introduction and problem solved by the package\\
+\> \> {\bf Using} : pre-requisites, input and output of selected executables\\
+\> \> \> possible reference to input and output data from the \beamercodec{demos} directory\\
+\> \> {\bf Algorithms and Methods} : precise description of the used algorithms\\
+\> \> {\bf Programmer's Workflow} : reference to the workflow graph
 \end{tabbing} 
 %%
 \sred{\codec{demos}}
 \begin{tabbing}
 \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \kill
--- Examples of run containing:\\
-\> a text file listing executions\\
-\> the required data for the input of the executions\\
-\> the output results of the executions
+\> -- {\bf Examples of run} containing:\\
+\> \> a text file listing executions\\
+\> \> the required data for the input of the executions\\
+\> \> the output results of the executions
 \end{tabbing} 
 %%
 
@@ -150,24 +150,29 @@
 %\footnotesize
 %\scriptsize
 %\tiny
+
+\sred{Listing existing packages}
 \begin{tabbing}
   \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \kill
-  \sred{Listing existing packages.}\\
-  -- {\bf List the packages} in Applications, Models and Core:\\
-  \> \beamercodec{sbl-package-manager.py -l}\\
-  -- {\bf Show dependencies} of each executable of a package in Applications:\\
-  \> \beamercodec{sbl-package-manager.py -d $<$package-name$>$}\\
-  -- {\bf Show all dependencies} of a package in Applications:\\
-  \> \beamercodec{sbl-package-manager.py -D $<$package-name$>$}\\
-  \sred{Creating new packages.}\\
-  -- Build the {\bf architecture of a package} and initialize the user's manual\\
-  \> \beamercodec{sbl-package-manager.py -t $<$package-type$>$ -p $<$package-name$>$}\\
-  \> \> \beamercodec{package-type} could be Applications, Models, etc...\\
-  \> \> for Applications, one should specifies the authors (-a) and the group (-g)\\
+  \> -- {\bf List the packages} in Applications, Models and Core:\\
+  \> \> \beamercodec{sbl-package-manager.py -l}\\
+  \> -- {\bf Show dependencies} of each executable of a package in Applications:\\
+  \> \> \beamercodec{sbl-package-manager.py -d $<$package-name$>$}\\
+  \> -- {\bf Show all dependencies} of a package in Applications:\\
+  \> \> \beamercodec{sbl-package-manager.py -D $<$package-name$>$}
+\end{tabbing} 
+
+\sred{Creating new packages}
+\begin{tabbing}
+  \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \kill
+  \> -- Build the {\bf architecture of a package} and initialize the user's manual\\
+  \> \> \beamercodec{sbl-package-manager.py -t $<$package-type$>$ -p $<$package-name$>$}\\
+  \> \> \> \beamercodec{package-type} could be Applications, Models, etc...\\
+  \> \> \> for Applications, one should specifies authors (-a) and group (-g)\\
   \> \> \> e.g, \beamercodec{-a "J. Doe" -g "Space Filling Model"}\\
-  -- {\bf Rename} an existing package:\\
-  \> \beamercodec{sbl-package-manager.py -t $<$type$>$ -p $<$old$>$ -r $<$new$>$}\\
-  \> \> this renames the directories only.
+  \> -- {\bf Rename} an existing package:\\
+  \> \> \beamercodec{sbl-package-manager.py -t $<$type$>$ -p $<$old$>$ -r $<$new$>$}\\
+  \> \> \> this renames the directories only.
 \end{tabbing} 
 
 \end{frame}
@@ -182,24 +187,32 @@
 %\scriptsize
 
 
+\sred{Generating the Documentation}
 \begin{tabbing}
   \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \kill
-  \sred{Generating the Documentation.}\\
-  -- Fully based on Doxygen, with post-processes for:\\
-  \> adding logos to packages\\
-  \> listing modules and binaries of applications on the corresponding pages\\
-  -- Generating a local documentation:\\
-  \> \beamercodec{sbl-doc-manager.py}\\
-  -- Adding internal classes documentation:\\
-  \> \beamercodec{sbl-doc-manager.py - i}\\
-  \sred{Documenting the user's manual.}\\
-  -- Skeleton automatically generated with \beamercodec{sbl-package-manager.py}\\
-  \sred{Documenting the reference manual.}\\
-  -- Documentation directly in the header files\\
-  -- The class is a main class of the package:\\
-  \>  use \beamercodec{addPackageComponent}\\
-  -- The class should only appear in the reference manual:\\
-  \> use \beamercodec{addInternalPackageComponent}
+  \> -- Fully based on {\bf Doxygen}, with post-processes for:\\
+  \> \> adding logos to packages\\
+  \> \> listing modules and binaries of applications on the corresponding pages\\
+  \> -- Generating a local documentation:\\
+  \> \> \beamercodec{sbl-doc-manager.py}\\
+  \> -- Adding internal classes documentation:\\
+  \> \> \beamercodec{sbl-doc-manager.py - i}
+\end{tabbing} 
+
+\sred{Documenting the user's manual}
+\begin{tabbing}
+  \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \kill
+  \> -- {\bf Skeleton automatically generated} with \beamercodec{sbl-package-manager.py}
+\end{tabbing} 
+
+\sred{Documenting the reference manual}
+\begin{tabbing}
+  \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \kill
+  \> -- Documentation directly {\bf in the header files}\\
+  \> -- The class is a main class of the package:\\
+  \> \>  use \beamercodec{addPackageComponent}\\
+  \> -- The class should only appear in the reference manual:\\
+  \> \> use \beamercodec{addInternalPackageComponent}
 \end{tabbing} 
 
 

@@ -38,8 +38,8 @@
 \sred{Executables}
 \begin{tabbing}
 \hspace{0.03\linewidth} = \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
--- \codec{sbl-bif-domains-atomic.exe}\\
--- \codec{sbl-bif-chains-atomic.exe}
+\> -- \codec{sbl-bif-domains-atomic.exe}\\
+\> -- \codec{sbl-bif-chains-atomic.exe}
 \end{tabbing}
 \medskip
 
@@ -55,19 +55,19 @@
 %\scriptsize
 %\tiny
 
+\sred{Terminology}
 \begin{tabbing}
 \hspace{0.03\linewidth} \= \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
-\sred{Terminology:} \\
--- {\bf Partner}: a collection of atoms (e.g: polypeptide chain, domain)\\
--- {\bf Contact}: two atoms of $\neq$ partners making a {\em contact}\\
--- {\bf Interface}: set of contacts between two $\neq$ partners
+\> -- {\bf Partner}: a collection of atoms (e.g: polypeptide chain, domain)\\
+\> -- {\bf Contact}: two atoms of $\neq$ partners making a {\em contact}\\
+\> -- {\bf Interface}: set of contacts between two $\neq$ partners
 \end{tabbing} 
 
+\sred{Problem:} given partners defining a molecular structure
 \begin{tabbing}
 \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \kill
-\sred{Problem:} given partners defining a molecular structure:\\
--- List all interfaces between partners\\
--- Report simple statistics for each interface: \# particles, \# c.c.s
+\> -- {\bf List all interfaces} between partners\\
+\> -- Report simple statistics for each interface: {\bf \# particles, \# c.c.s}
 \end{tabbing} 
 
 \centerline{\includegraphics[width=8cm]{FIG/4D10-COP9signalosome-bif-montage}}
@@ -83,39 +83,42 @@
 %\scriptsize
 %\tiny
 
-{\underline {\bf Input:} }
+{\underline {\bf Input:} }\\
+\medskip
 
+\sred{Molecular structure}
 \begin{tabbing}
 \hspace{0.03\linewidth} \= \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
-\sred{Molecular structure:} \\
--- {\bf PDB}: file with options (load water, hetero-atoms, etc...)\\
--- {\bf Atomic group radii}: model for the radii of atoms (e.g, default is vdW model)
+\> -- {\bf PDB}: file with options (load water, hetero-atoms, etc...)\\
+\> -- {\bf Atomic group radii}: model for the radii of atoms (e.g, default is vdW model)
 \end{tabbing} 
 
+\sred{Specification of partners}
 \begin{tabbing}
 \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \kill
-\sred{Specification of partners:}\\
--- {\bf partners decomposition:} file describing the partners\\
-\> the chains for each partner\\
-\> the domains for each chain
+\> -- {\bf Partners decomposition:} file describing the partners\\
+\> \> the chains for each partner\\
+\> \> the domains for each chain
 \end{tabbing} 
 
-\vspace{-0.5cm}
+%\vspace{-0.5cm}
 \hrulefill
 
 
 \begin{columns}
 \column{.45\textwidth}
 
-{\underline {\bf Output:} }
+{\underline {\bf Output:} }\\
+\medskip
+
+\sred{Binary Interfaces Graph}
 \begin{tabbing}
 \hspace{0.03\linewidth}
 \= \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
-\sred{Binary Interfaces Graph:} \\
--- {\bf vertex}: partner id\\
--- {\bf edge}  : interface between partners\\
-\> \# atoms\\
-\> \# c.c.\\
+\> -- {\bf Vertex}: partner id\\
+\> -- {\bf Edge}  : interface between partners\\
+\> \> \# atoms\\
+\> \> \# c.c.\\
 \end{tabbing} 
 
 \column{.45\textwidth}
@@ -139,21 +142,23 @@
 \begin{tabbing}
 \hspace{0.03\linewidth}
 \= \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
---{\bf $\alpha$-complex:} simplicial complex included in the Delaunay (regular) triangulation\\
---{\bf Solvent Accessible Model (SAM):} van der Waals model with radius expansion\\
---{\bf Contact:} atoms whose Voronoi restrictions intersect in the SAM
+\> --{\bf Voronoi cell:} portion of the space closer to an atom than any other atom\\
+\> --{\bf $\alpha$-complex:} simplicial complex included in the Delaunay (regular) triangulation\\
+\> --{\bf Voronoi restriction:} intersection of an atom with its Voronoi cell\\
+\> --{\bf Solvent Accessible Model (SAM):} van der Waals model with radius expansion\\
+\> --{\bf Contact:} atoms whose Voronoi restrictions intersect in the SAM\\
+\> --{\bf BSA of a partner:} Buried Surface Area of the partner against its complementary
 \end{tabbing} 
 
 \sred{Key steps} 
 \begin{tabbing}
 \hspace{0.03\linewidth}
 \= \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
--- {\bf Computing the $\alpha$-complex} of the input atoms\\
--- {\bf Classifying the contacts} between $\neq$ chains / domains\\
--- {\bf Computing the connected components} of non-empty interfaces\\
--- {\bf Computing the binary interfaces graph}\\
--- Optionally : {\bf computing the BSA} for each partner \\
-\> Buried Surface Area of the partner against its complementary
+\> -- Computing the {\bf $\alpha$-complex} of the input atoms\\
+\> -- Classifying the {\bf contacts} between $\neq$ chains / domains\\
+\> -- Computing the {\bf connected components} of non-empty interfaces\\
+\> -- Computing the {\bf binary interfaces graph}\\
+\> -- Optionally : computing the {\bf BSA} for each partner 
 \end{tabbing} 
 \end{frame}
 %%endslide
@@ -176,16 +181,16 @@
 \vspace{-2.cm}
 \centerline{\hfill \includegraphics[width=0.3\textheight]{FIG/Space_filling_model_interface_logo}}%
 
-\sred{Executables:}
+\sred{Executables}
 \begin{tabbing}
 \hspace{0.03\linewidth} \= \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
--- \codec{sbl-intervor-ABW-atomic.exe}\\
--- \codec{sbl-intervor-ABW-coarse-grain-one-per-residue.exe}\\
--- \codec{sbl-intervor-ABW-coarse-grain-two-per-residue.exe}\\
--- \codec{sbl-intervor-IGAgW-atomic.exe}\\
--- \codec{sbl-intervor-IGAgW-coarse-grain-one-per-residue.exe}\\
--- \codec{sbl-intervor-IGAgW-coarse-grain-two-per-residue.exe}\\
--- \codec{sbl-intervor-loaded-labels-atomic.exe}
+\> -- \codec{sbl-intervor-ABW-atomic.exe}\\
+\> -- \codec{sbl-intervor-ABW-coarse-grain-one-per-residue.exe}\\
+\> -- \codec{sbl-intervor-ABW-coarse-grain-two-per-residue.exe}\\
+\> -- \codec{sbl-intervor-IGAgW-atomic.exe}\\
+\> -- \codec{sbl-intervor-IGAgW-coarse-grain-one-per-residue.exe}\\
+\> -- \codec{sbl-intervor-IGAgW-coarse-grain-two-per-residue.exe}\\
+\> -- \codec{sbl-intervor-loaded-labels-atomic.exe}
 \end{tabbing} 
 \medskip
 
@@ -201,22 +206,21 @@
 %\scriptsize
 %\tiny
 
+\sred{Terminology}
 \begin{tabbing}
 \hspace{0.03\linewidth} \= \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
-\sred{Terminology:} \\
--- {\bf Partner}: a family of atoms (e.g, a chain in a molecular structure)\\
--- {\bf Mediator}: molecules / atoms in between two partners (e.g, interfacial water)\\
--- {\bf Contact}: two atoms of $\neq$ partners in contact, even through a mediator\\
--- {\bf Interface}: set of contacts between two $\neq$ partners\\ 
-\>{\bf bicolor} (without mediator), {\bf mediated} (only with mediator), {\bf tricolor} (all) 
+\> -- {\bf Partner}: a family of atoms (e.g, a chain in a molecular structure)\\
+\> -- {\bf Mediator}: molecules / atoms in between two partners (e.g, interfacial water)\\
+\> -- {\bf Contact}: two atoms of $\neq$ partners in contact, even through a mediator\\
+\> -- {\bf Interface}: set of contacts between two $\neq$ partners\\ 
+\> \>{\bf bicolor} (without mediator), {\bf mediated} (only with mediator), {\bf tricolor} (all) 
 \end{tabbing} 
 
+\sred{Problem:} given a molecular structure with its partners
 \begin{tabbing}
 \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \kill
-\sred{Problem:} \\
--- Given a molecular structure with its partners:\\
-\>  What are the bicolor, mediated and tricolor {\bf interfaces} ?\\
-\>  What are their geometry / topology ? (e.g, {\bf \# particles}, {\bf \# c.c.s})
+\> -- What are the bicolor, mediated and tricolor {\bf interfaces} ?\\
+\> -- What are their geometry / topology ? (e.g, {\bf \# particles}, {\bf \# c.c.s})
 \end{tabbing} 
 
 \centerline{\includegraphics[width=9cm]{FIG/fig_intervor_bioinfo-v2-horizontal}}
@@ -226,42 +230,44 @@
 
 %%startslide 
 \begin{frame}
-\frametitle{sbl-intervor-atomic-ABW.exe: IO}
+\frametitle{sbl-intervor-ABW-atomic.exe: IO}
 %\small
 \footnotesize
 %\scriptsize
 %\tiny
 
-{\underline {\bf Input:} }
+{\underline {\bf Input:} }\\
+\medskip
 
+\sred{Molecular structure}
 \begin{tabbing}
 \hspace{0.03\linewidth} \= \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
-\sred{Molecular structure:} \\
--- {\bf PDB}: file with options (load water, hetero-atoms, etc...)\\
--- {\bf Atomic group radii}: model for the radii of atoms (e.g, default is vdW model)
+\> -- {\bf PDB}: file with options (load water, hetero-atoms, etc...)\\
+\> -- {\bf Atomic group radii}: model for the radii of atoms (e.g, default is vdW model)
 \end{tabbing} 
 
+\sred{Partners definition}
 \begin{tabbing}
 \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \kill
-\sred{Partners definition:}\\
--- specification of chains of partner A and partner B
+\> -- Specification of chains of partner {\bf A} and partner {\bf B}
 \end{tabbing} 
 
-\vspace{-0.5cm}
 \hrulefill
 
 
 \begin{columns}
 \column{.45\textwidth}
 
-{\underline {\bf Output:} }
+{\underline {\bf Output:} }\\
+\medskip
+
+\sred{Interfaces}
 \begin{tabbing}
 \hspace{0.03\linewidth}
 \= \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
-\sred{Interfaces:}\\ 
--- bicolor, mediated and tricolor\\
--- decomposed by c.c.\\
--- colored by depth
+\> -- Bicolor, mediated and tricolor\\
+\> -- Decomposed by c.c.\\
+\> -- Colored by depth
 \end{tabbing} 
 
 \column{.45\textwidth}
@@ -285,164 +291,25 @@
 \begin{tabbing}
 \hspace{0.03\linewidth}
 \= \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
---{\bf $\alpha$-complex:} simplicial complex included in the Delaunay (regular) triangulation\\
---{\bf Solvent Accessible Model (SAM):} van der Waals model with radius expansion\\
---{\bf Contact:} atoms whose Voronoi restrictions intersect in the SAM
+\> --{\bf Voronoi cell:} portion of the space closer to an atom than any other atom\\
+\> --{\bf $\alpha$-complex:} simplicial complex included in the Delaunay (regular) triangulation\\
+\> --{\bf Voronoi restriction:} intersection of an atom with its Voronoi cell\\
+\> --{\bf Solvent Accessible Model (SAM):} van der Waals model with radius expansion\\
+\> --{\bf Contact:} atoms whose Voronoi restrictions intersect in the SAM\\
+\> --{\bf BSA of a partner:} Buried Surface Area of the partner against its complementary\\
+\> --{\bf Shelling order:} depth of the Voronoi face dual of a contact in its interface
 \end{tabbing} 
 
 \sred{Key steps} 
 \begin{tabbing}
 \hspace{0.03\linewidth}
 \= \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
--- {\bf Computing the $\alpha$-complex} of the input atoms\\
--- {\bf Classifying the contacts} between $\neq$ chains / domains\\
--- {\bf Computing the c.cs} of non-empty interfaces\\
--- {\bf Computing the interfaces} (bicolor, mediated and tricolor)\\
--- Optionally : {\bf computing the BSA} for each partner\\
-\> Buried Surface Area of the partner against its complementary\\
--- Optionally : {\bf computing the shelling order} of each c.c. of tricolor interface\\
-\> Ordering of the contacts following their depth in the interface
-\end{tabbing} 
-
-\end{frame}
-%%endslide
-
-
-%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
-%% Bundle Ballcovor
-%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
-
-%%startslide
-{
-\setbeamercolor{background canvas}{bg=lightgray}
-\begin{frame}
-\frametitle{Bundle: Ballcovor}
-%\small
-\footnotesize
-%\scriptsize
-%\tiny
-
-\vspace{-2.cm}
-\centerline{\hfill \includegraphics[width=0.3\textheight]{FIG/Space_filling_model_coarse_graining_logo}}
-
-\sred{Executables}
-\begin{tabbing}
-\hspace{0.03\linewidth} = \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
--- \codec{sbl-ballcovor-txt.exe}\\
--- \codec{sbl-ballcovor-pdb-U.exe}\\
--- \codec{sbl-ballcovor-pdb-A.exe}\\
--- \codec{sbl-ballcovor-pdb-C.exe}
-\end{tabbing}
-\medskip
-
-\end{frame}
-%%endslide
-}
-
-
-%%startslide 
-\begin{frame}
-\frametitle{sbl-ballcovor-pdb-U.exe: Goals}
-%\small
-\footnotesize
-%\scriptsize
-%\tiny
-
-\begin{tabbing}
-\hspace{0.03\linewidth} \= \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
-\sred{Terminology:} \\
-\> -- {\bf Molecule: } the molecule or complex to be approximated\\
-\> -- {\bf Concentric balls}: two 3D balls with the same center but different radii\\
-\> -- {\bf Inner approximation}: a set of 3D balls included in the molecule\\
-\>\> missed volume should be minimized\\
-\> -- {\bf outer approximation}: a set of 3D balls containing the molecule\\
-\>\> extra volume should be minimized\\
-\> -- {\bf volume preserving approximation}:\\
-\>\>  a set of 3D balls whose volume matches that of the molecule
-\end{tabbing} 
-
-\begin{tabbing}
-\hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \kill
-\sred{Problems:} given a budget of $n$ balls\\
--- Find the best inner approximation with $n$ balls\\
--- Find the best concentric outer approximation with $n$ balls\\
--- Combine the inner/outer approximations into a volume preserving approximation
-\end{tabbing} 
-
-\centerline{\includegraphics[width=6cm]{FIG/1fin-montage-v2}}
-
-\end{frame}
-%%endslide
-
-%%startslide 
-\begin{frame}
-\frametitle{sbl-ballcovor-pdb-U.exe: IO}
-%\small
-\footnotesize
-%\scriptsize
-%\tiny
-
-{\underline {\bf Input:} }
-
-\begin{tabbing}
-\hspace{0.03\linewidth} \= \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
-\sred{Molecular structure:} \\
--- {\bf PDB}: file with options (load water, hetero-atoms, etc...)\\
--- {\bf Atomic group radii}: model for the radii of atoms (e.g, default is vdW model)
-\end{tabbing} 
-
-\hrulefill
-
-\begin{columns}
-\column{.45\textwidth}
-
-{\underline {\bf Output:} }
-\begin{tabbing}
-\hspace{0.03\linewidth}
-\= \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
-\sred{List of balls defining the approximations:} \\
--- inner\\
--- outer\\
--- volume preserving
-\end{tabbing} 
-
-\column{.45\textwidth}
-%\vspace{-0.5cm}
-\centerline{\includegraphics[width=3.5cm]{FIG/Space_filling_model_coarse_graining_logo}}
-\end{columns}
-
-\end{frame}
-%%endslide
-
-
-%%startslide 
-\begin{frame}
-\frametitle{sbl-ballcovor-pdb-U.exe: Methods}
-%\small
-\footnotesize
-%\scriptsize
-%\tiny
-
-\sred{Key notions}
-\begin{tabbing}
-\hspace{0.03\linewidth}
-\= \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
---{\bf $\alpha$-complex:} simplicial complex included in the Delaunay (regular) triangulation
-\end{tabbing} 
-
-\sred{Key steps} 
-\begin{tabbing}
-\hspace{0.03\linewidth}
-\= \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
--- {\bf Computing the $\alpha$-complex} of the input atoms\\
--- {\bf Computing the boundary} of the union of the input atoms\\
--- {\bf Computing the medial-axis} of the union of the input atoms\\
--- {\bf Computing the inner approximation}\\
-\> using a greedy strategy for selecting balls centered on the vertices of the medial-axis\\
--- optional: {\bf computing the outer approximation}\\
-\> by growing the balls of the inner approximation\\
--- Optional: {\bf computing the volume preserving approximation}\\
-\> by computing a linear interpolation of the radii of inner and outer balls
+\> -- Computing the {\bf $\alpha$-complex} of the input atoms\\
+\> -- Classifying the {\bf contacts} between $\neq$ chains / domains\\
+\> -- Computing the {\bf c.cs} of non-empty interfaces\\
+\> -- Computing the {\bf interfaces} (bicolor, mediated and tricolor)\\
+\> -- Optionally : computing the {\bf BSA} for each partner\\
+\> -- Optionally : computing the {\bf shelling order} of each c.c. of tricolor interface
 \end{tabbing} 
 
 \end{frame}
@@ -469,8 +336,8 @@
 \sred{Executables}
 \begin{tabbing}
 \hspace{0.03\linewidth} = \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
--- \codec{sbl-vorlume-txt.exe}\\
--- \codec{sbl-vorlume-pdb.exe}
+\> -- \codec{sbl-vorlume-txt.exe}\\
+\> -- \codec{sbl-vorlume-pdb.exe}
 \end{tabbing}
 \medskip
 
@@ -486,20 +353,19 @@
 %\scriptsize
 %\tiny
 
-\begin{tabbing}
-\hspace{0.03\linewidth} \= \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
-\sred{Terminology:} \\
--- {\bf Boundary}: what do I mean ?\\
--- {\bf Cavity}: what do I mean ?
-\end{tabbing} 
+%\sred{Terminology}
+%\begin{tabbing}
+%\hspace{0.03\linewidth} \= \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
+%\> -- {\bf Boundary}: what do I mean ?\\
+%\> -- {\bf Cavity}: what do I mean ?
+%\end{tabbing} 
 
+\sred{Problem:} given a molecular structure
 \begin{tabbing}
 \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \kill
-\sred{Problem:} \\
--- Given a molecular structure:\\
-\>  What is the {\bf surface area / volume} of the union of the atoms ?\\
-\>  What is the surface area / volume of the {\bf cavities} ?\\
-\>  What are the atoms / 3D balls that are {\bf buried} (i.e with no surface
+\> -- What is the {\bf surface area / volume} of the union of the atoms ?\\
+%\> \>  What is the surface area / volume of the {\bf cavities} ?\\
+\> -- What are the atoms that are {\bf buried} (i.e with no surface
 area) ?
 \end{tabbing} 
 
@@ -517,13 +383,14 @@ area) ?
 %\tiny
 
 
-{\underline {\bf Input:} }
+{\underline {\bf Input:} }\\
+\medskip
 
+\sred{Molecular structure}
 \begin{tabbing}
 \hspace{0.03\linewidth} \= \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
-\sred{Molecular structure:} \\
--- {\bf PDB}: file with options (load water, hetero-atoms, etc...)\\
--- {\bf Atomic group radii}: model for the radii of atoms (e.g, default is vdW model)
+\> -- {\bf PDB}: file with options (load water, hetero-atoms, etc...)\\
+\> -- {\bf Atomic group radii}: model for the radii of atoms (e.g, default is vdW model)
 \end{tabbing} 
 
 \hrulefill
@@ -531,17 +398,23 @@ area) ?
 \begin{columns}
 \column{.45\textwidth}
 
-{\underline {\bf Output:} }
+{\underline {\bf Output:} }\\
+\medskip
+
+\sred{Boundary of Union of Balls}
 \begin{tabbing}
 \hspace{0.03\linewidth}
 \= \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
-\sred{Boundary of Union of Balls:} \\
- -- spherical caps\\
- -- circular arcs (intersection of 2 spheres)\\
- -- vertices (intersection of 3 spheres)\\
-%%
-\sred{Volume and Surface areas:} \\
--- decomposition per atom 
+ \> -- Spherical caps\\
+ \> -- Circular arcs (intersection of 2 atoms)\\
+ \> -- Vertices (intersection of 3 atoms)
+\end{tabbing}
+
+\sred{Volume and Surface areas}
+\begin{tabbing}
+\hspace{0.03\linewidth}
+\= \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
+\> -- Decomposition per atom 
 \end{tabbing} 
 
 \column{.45\textwidth}
@@ -565,20 +438,166 @@ area) ?
 \begin{tabbing}
 \hspace{0.03\linewidth}
 \= \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
---{\bf $\alpha$-complex:} simplicial complex included in the Delaunay (regular) triangulation\\
---{\bf Restriction:} intersection of an atom with its Voronoi cell
+\> --{\bf Voronoi cell:} portion of the space closer to an atom than any other atom\\
+\> --{\bf $\alpha$-complex:} simplicial complex included in the Delaunay (regular) triangulation\\
+\> --{\bf Voronoi restriction:} intersection of an atom with its Voronoi cell
 \end{tabbing} 
 
 \sred{Key steps} 
 \begin{tabbing}
 \hspace{0.03\linewidth}
 \= \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
--- {\bf Computing the $\alpha$-complex} of the input atoms\\
--- {\bf Computing the boundary} of  the union of the input atoms\\
--- {\bf Computing the surface area} of each restriction of input atoms to its Voronoi cell\\
--- {\bf Computing the volume} of each restriction of input atoms to its Voronoi cell\\
-\> based on decomposition of restrictions onto pyramids
+\> -- Computing the {\bf $\alpha$-complex} of the atoms\\
+\> -- Computing the {\bf boundary} of  the union of the atoms\\
+\> -- Computing the {\bf surface area} of each restriction of the atoms to its Voronoi cell\\
+\> -- Computing the {\bf volume} of each restriction of the atoms to its Voronoi cell\\
+\> \> based on decomposition of restrictions onto pyramids
 \end{tabbing} 
+\end{frame}
+%%endslide
+
+
+%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
+%% Bundle Ballcovor
+%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
+
+%%startslide
+{
+\setbeamercolor{background canvas}{bg=lightgray}
+\begin{frame}
+\frametitle{Bundle: Ballcovor}
+%\small
+\footnotesize
+%\scriptsize
+%\tiny
+
+\vspace{-2.cm}
+\centerline{\hfill \includegraphics[width=0.3\textheight]{FIG/Space_filling_model_coarse_graining_logo}}
+
+\sred{Executables}
+\begin{tabbing}
+\hspace{0.03\linewidth} = \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
+\> -- \codec{sbl-ballcovor-txt.exe}\\
+\> -- \codec{sbl-ballcovor-pdb-U.exe}\\
+\> -- \codec{sbl-ballcovor-pdb-A.exe}\\
+\> -- \codec{sbl-ballcovor-pdb-C.exe}
+\end{tabbing}
+\medskip
+
+\end{frame}
+%%endslide
+}
+
+
+%%startslide 
+\begin{frame}
+\frametitle{sbl-ballcovor-pdb-U.exe: Goals}
+%\small
+\footnotesize
+%\scriptsize
+%\tiny
+
+\sred{Terminology}
+\begin{tabbing}
+\hspace{0.03\linewidth} \= \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
+\> -- {\bf Molecule: } the molecule or complex to be approximated\\
+\> -- {\bf Concentric balls}: two 3D balls with the same center but different radii\\
+\> -- {\bf Inner approximation}: a set of 3D balls included in the molecule\\
+\>\> missed volume should be minimized\\
+\> -- {\bf Outer approximation}: a set of 3D balls containing the molecule\\
+\>\> extra volume should be minimized\\
+\> -- {\bf Volume preserving approximation}:\\
+\>\>  a set of 3D balls whose volume matches that of the molecule
+\end{tabbing} 
+
+\sred{Problems:} given a budget of $n$ balls
+\begin{tabbing}
+\hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \kill
+\> -- Find the {\bf best inner} approximation with $n$ balls\\
+\> -- Find the {\bf best concentric outer} approximation with $n$ balls\\
+\> -- Combine inner/outer approximations into {\bf volume preserving} approximation
+\end{tabbing} 
+
+\centerline{\includegraphics[width=6cm]{FIG/1fin-montage-v2}}
+
+\end{frame}
+%%endslide
+
+%%startslide 
+\begin{frame}
+\frametitle{sbl-ballcovor-pdb-U.exe: IO}
+%\small
+\footnotesize
+%\scriptsize
+%\tiny
+
+{\underline {\bf Input:} }\\
+\medskip
+
+\sred{Molecular structure}
+\begin{tabbing}
+\hspace{0.03\linewidth} \= \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
+\> -- {\bf PDB}: file with options (load water, hetero-atoms, etc...)\\
+\> -- {\bf Atomic group radii}: model for the radii of atoms (e.g, default is vdW model)
+\end{tabbing} 
+
+\hrulefill
+
+\begin{columns}
+\column{.45\textwidth}
+
+{\underline {\bf Output:} }\\
+\medskip
+
+\sred{Balls defining the approximations}
+\begin{tabbing}
+\hspace{0.03\linewidth}
+\= \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
+\> -- Inner\\
+\> -- Outer\\
+\> -- Volume preserving
+\end{tabbing} 
+
+\column{.45\textwidth}
+%\vspace{-0.5cm}
+\centerline{\includegraphics[width=3.5cm]{FIG/Space_filling_model_coarse_graining_logo}}
+\end{columns}
+
+\end{frame}
+%%endslide
+
+
+%%startslide 
+\begin{frame}
+\frametitle{sbl-ballcovor-pdb-U.exe: Methods}
+%\small
+\footnotesize
+%\scriptsize
+%\tiny
+
+\sred{Key notions}
+\begin{tabbing}
+\hspace{0.03\linewidth}
+\= \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
+\> --{\bf $\alpha$-complex:} simplicial complex included in the Delaunay (regular) triangulation\\
+\> --{\bf Medial-axis:} set of loci of centers of maximal balls included in the union of balls
+\end{tabbing} 
+
+\sred{Key steps} 
+\begin{tabbing}
+\hspace{0.03\linewidth}
+\= \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
+\> -- Computing the {\bf $\alpha$-complex} of the input atoms\\
+\> -- Computing the {\bf boundary} of the union of the input atoms\\
+\> -- Computing the {\bf medial-axis} of the union of the input atoms\\
+\> -- Computing the {\bf inner approximation}\\
+\> \> using greedy strategy selecting the balls centered on vertices of the medial-axis\\
+\> -- Optional: computing the {\bf outer approximation}\\
+\> \> by growing the balls of the inner approximation\\
+\> -- Optional: computing the {\bf volume preserving approximation}\\
+\> \> by computing a linear interpolation of the radii of inner and outer balls
+\end{tabbing} 
+
 \end{frame}
 %%endslide
 
@@ -605,8 +624,8 @@ area) ?
 \sred{Executables}
 \begin{tabbing}
 \hspace{0.03\linewidth} = \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
--- \codec{sbl-vorshell-ABW-atomic.exe}\\
--- \codec{sbl-vorshell-IGAgW-atomic.exe}
+\> -- \codec{sbl-vorshell-ABW-atomic.exe}\\
+\> -- \codec{sbl-vorshell-IGAgW-atomic.exe}
 \end{tabbing}
 \medskip
 
@@ -623,21 +642,20 @@ area) ?
 %\scriptsize
 %\tiny
 
+\sred{Terminology}
 \begin{tabbing}
 \hspace{0.03\linewidth} \= \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
-\sred{Terminology:} \\
--- {\bf Partner}: a family of atoms (e.g, a chain in a molecular structure)\\
--- {\bf Contact}: two atoms of $\neq$ partners in contact\\
--- {\bf Interface}: set of contacts between two $\neq$ partners\\
--- {\bf Patch}: c.c. of atoms of one partner at the same interface
+\> -- {\bf Partner}: a family of atoms (e.g, a chain in a molecular structure)\\
+\> -- {\bf Contact}: two atoms of $\neq$ partners in contact\\
+\> -- {\bf Interface}: set of contacts between two $\neq$ partners\\
+\> -- {\bf Patch}: c.c. of atoms of one partner at the same interface
 \end{tabbing} 
 
+\sred{Problem:} given a molecular structure with two partners sharing an interface
 \begin{tabbing}
 \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \kill
-\sred{Problem:} \\
--- Given a molecular structure with two partners sharing an interface:\\
-\>  What is the deph of each atom within its interface patch ?\\
-\>  How to define a partial ordering over the atoms related to depth ?\\
+\> -- What is the {\bf depth of each atom} within its interface patch ?\\
+\> -- How to define a {\bf partial ordering} over the atoms related to depth ?\\
 \end{tabbing} 
 
 \centerline{\includegraphics[width=9cm]{FIG/vorshell-1vfb-interfaces-atom-shelling-tree}}
@@ -654,19 +672,20 @@ area) ?
 %\tiny
 
 
-{\underline {\bf Input:} }
+{\underline {\bf Input:} }\\
+\medskip
 
+\sred{Molecular structure}
 \begin{tabbing}
 \hspace{0.03\linewidth} \= \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
-\sred{Molecular structure:} \\
--- {\bf PDB}: file with options (load water, hetero-atoms, etc...)\\
--- {\bf Atomic group radii}: model for the radii of atoms (e.g, default is vdW model)
+\> -- {\bf PDB}: file with options (load water, hetero-atoms, etc...)\\
+\> -- {\bf Atomic group radii}: model for the radii of atoms (e.g, default is vdW model)
 \end{tabbing} 
 
+\sred{Partners definition}
 \begin{tabbing}
 \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \kill
-\sred{Partners definition:}\\
--- specification of chains of partner A and partner B
+\> -- Specification of chains of partner {\bf A} and partner {\bf B}
 \end{tabbing} 
 
 \hrulefill
@@ -674,15 +693,16 @@ area) ?
 \begin{columns}
 \column{.45\textwidth}
 
-{\underline {\bf Output:} }
+{\underline {\bf Output:} }\\
+\medskip
 
-\sred{Atom shelling tree:} \\
+\sred{Atom shelling tree}
 \begin{tabbing}
 \hspace{0.03\linewidth}
 \= \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
- -- vertex $=$ shell\\
-\>  $\rightarrow$ c.c. of atoms with same depth\\
- -- edge : non empty intersection of shells\\
+ \> -- Vertex $=$ {\bf shell}\\
+\> \>  $\rightarrow$ c.c. of atoms with same depth\\
+ \> -- Edge : non empty intersection of shells\\
 \end{tabbing} 
 
 \column{.45\textwidth}
@@ -706,20 +726,20 @@ area) ?
 \begin{tabbing}
 \hspace{0.03\linewidth}
 \= \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
---{\bf $\alpha$-complex:} simplicial complex included in the Delaunay (regular) triangulation
+\> --{\bf $\alpha$-complex:} simplicial complex included in the Delaunay (regular) triangulation
 \end{tabbing} 
 
 \sred{Key steps} 
 \begin{tabbing}
 \hspace{0.03\linewidth}
 \= \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
--- {\bf Computing the $\alpha$-complex} of the input atoms\\
--- {\bf Computing the interface} between the two partners\\
--- For each partner:\\
-\> \> {\bf Computing the $\alpha$-complex}\\
-\> \> {\bf Computing the boundary} of atoms at interface\\
-\> \> {\bf Computing the depth} of each atom\\
-\> \> {\bf Building the Atom Shelling Forest}\\
+\> -- Computing the {\bf $\alpha$-complex} of the input atoms\\
+\> -- Computing the {\bf interface} between the two partners\\
+\> -- For each partner:\\
+\> \> computing the {\bf $\alpha$-complex of the partner}\\
+\> \> computing the {\bf boundary} of atoms at interface\\
+\> \> computing the {\bf depth} of each atom\\
+\> \> building the {\bf Atom Shelling Forest}
 \end{tabbing} 
 \end{frame}
 %%endslide
@@ -747,7 +767,7 @@ area) ?
 \sred{Executables}
 \begin{tabbing}
 \hspace{0.03\linewidth} = \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
--- \codec{sbl-compatch.exe}
+\> -- \codec{sbl-compatch.exe}
 \end{tabbing}
 \medskip
 
@@ -763,21 +783,20 @@ area) ?
 %\scriptsize
 %\tiny
 
+\sred{Terminology}
 \begin{tabbing}
 \hspace{0.03\linewidth} \= \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
-\sred{Terminology:} \\
--- {\bf Partner}: a family of atoms (e.g, a chain in a molecular structure)\\
--- {\bf Contact}: two atoms of $\neq$ partners in contact\\
--- {\bf Interface}: set of contacts between two $\neq$ partners\\
--- {\bf Patch}: c.c. of atoms of one partner at the same interface\\
--- {\bf Shell}: c.c. of atoms of a patch sharing the same depth in the patch
+\> -- {\bf Partner}: a family of atoms (e.g, a chain in a molecular structure)\\
+\> -- {\bf Contact}: two atoms of $\neq$ partners in contact\\
+\> -- {\bf Interface}: set of contacts between two $\neq$ partners\\
+\> -- {\bf Patch}: c.c. of atoms of one partner at the same interface\\
+\> -- {\bf Shell}: c.c. of atoms of a patch sharing the same depth in the patch
 \end{tabbing} 
 
+\sred{Problem:} given two patches from $\neq$ interfaces of $\neq$ molecular structures
 \begin{tabbing}
 \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \kill
-\sred{Problem:} \\
--- Given two patches from $\neq$ interfaces of $\neq$ molecular structures:\\
-\>  How to compare those patches ?\\
+\> -- How to {\bf compare those patches} ?\\
 \> \> geometrically ?\\
 \> \> topologically ?
 \end{tabbing} 
@@ -796,13 +815,14 @@ area) ?
 %\tiny
 
 
-{\underline {\bf Input:} }
+{\underline {\bf Input:} }\\
+\medskip
 
+\sred{Patches}
 \begin{tabbing}
 \hspace{0.03\linewidth} \= \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
-\sred{Patches:} \\
--- {\bf Atom Shelling Trees}: each patch is represented by a tree\\
-\>  encoded as a XML archive.
+\> -- {\bf Atom Shelling Trees}: each patch is represented by a tree\\
+\> \>  encoded as a XML archive
 \end{tabbing} 
 
 \hrulefill
@@ -810,17 +830,18 @@ area) ?
 \begin{columns}
 \column{.45\textwidth}
 
-{\underline {\bf Output:} }
+{\underline {\bf Output:} }\\
+\medskip
 
-\sred{Match and Scores:} \\
+\sred{Match and Scores}
 \begin{tabbing}
 \hspace{0.03\linewidth}
 \= \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
- -- bipartite graph containing:\\
- \> the two original trees\\
- \> weighted edges between vertices of trees\\
- \> \> $\rightarrow$ match between the shells\\
- -- score for matching the two patches
+ \> -- Bipartite graph containing:\\
+ \> \> the two original trees\\
+ \> \> weighted edges between vertices of trees\\
+ \> \> \> $\rightarrow$ {\bf match between the shells}\\
+ \> -- {\bf Score} for matching the two patches
 \end{tabbing} 
 
 \column{.45\textwidth}
@@ -844,18 +865,18 @@ area) ?
 \begin{tabbing}
 \hspace{0.03\linewidth}
 \= \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
--- {\bf Tree Edit Distance}: algorithm for comparing two trees\\
-\> based on score for morphing source vertices to target vertices\\
--- {\bf Topological Score}: difference of size of the shells\\
--- {\bf Geometric Score}: distance between atoms of the shells
+\> -- {\bf Tree Edit Distance}: algorithm for comparing two trees\\
+\> \> based on score for morphing source vertices to target vertices\\
+\> -- {\bf Topological Score}: difference of size of the shells\\
+\> -- {\bf Geometric Score}: distance between atoms of the shells
 \end{tabbing} 
 
 \sred{Key steps} 
 \begin{tabbing}
 \hspace{0.03\linewidth}
 \= \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
--- {\bf Computing the Tree Edit Distance} between the two patches\\
--- {\bf Building the match} between the two patches
+\> -- Computing the {\bf Tree Edit Distance} between the two patches\\
+\> -- Building the {\bf match} between the two patches
 \end{tabbing} 
 
 \end{frame}
@@ -900,32 +921,32 @@ area) ?
 \sred{Large-scale experiments}
 \begin{tabbing}
 \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \kill 
--- Execution of the same analysis over different data\\
-\> e.g, computing the volume of molecules in a protein dataset\\
--- How to sum-up the results ?\\
--- How to extract particular statistics ?\\
-\> e.g, mean volume of lysines\\
-\> e.g, number of buried atoms per protein
+\> -- Execution of the {\bf same analysis over different data}\\
+\> \> e.g, computing the volume of molecules in a protein dataset\\
+\> -- How to sum-up the results ?\\
+\> -- How to extract particular statistics ?\\
+\> \> e.g, mean volume of lysines\\
+\> \> e.g, number of buried atoms per protein
 \end{tabbing} 
 
 \sred{XML Archives}
 \begin{tabbing}
 \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \kill 
--- Low-level statistics of applications stored in XML files\\
-\> using Boost.Serialization library\\
-\> e.g, volumes and surfaces of restrictions of atoms\\
--- XML files with identical data structure for multiple runs of an application
+\> -- Low-level statistics of applications stored in XML files\\
+\> \> using {\bf Boost.Serialization} library\\
+\> \> e.g, volumes and surfaces of restrictions of atoms\\
+\> -- XML files with {\bf identical data structure} for multiple runs of an application
 \end{tabbing}
 
 \sred{Parsing and Analysis}
 \begin{tabbing}
 \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \kill 
--- Make a database of XML files using PALSE\\
-\> e.g, \beamercodec{PALSE\_xml\_DB.load\_from\_directory}\\
--- Store in a list all data values w.r.t a path query\\
-\> e.g, \beamercodec{PALSE\_xml\_DB.get\_all\_data\_values\_from\_database}\\
--- Make basic statistics, 2D plots or histograms from data values lists\\
-\> e.g, \beamercodec{PALSE\_statistic\_handle.Rhist2d}
+\> -- Make a database of XML files using PALSE\\
+\> \> e.g, \beamercodec{PALSE\_xml\_DB.load\_from\_directory}\\
+\> -- Store in a list all data values w.r.t a path query\\
+\> \> e.g, \beamercodec{PALSE\_xml\_DB.get\_all\_data\_values\_from\_database}\\
+\> -- Make basic statistics, 2D plots or histograms from data values lists\\
+\> \> e.g, \beamercodec{PALSE\_statistic\_handle.Rhist2d}
 \end{tabbing} 
 
 \end{frame}
