@@ -1034,12 +1034,12 @@ area) ?
 \begin{tabbing}
 \hspace{0.03\linewidth}
 \= \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
-\> -- Computation of the {\bf Nearest Neighbors Graph}\\
+\> -- Computing of the {\bf Nearest Neighbors Graph}\\
 \> \> using a Spatial Search Engine as proximity forest\\
-\> -- Analysis of {\bf distances} between neighbors\\
-\> -- Analysis of {\bf the density} of the conformation ensemble\\
+\> -- Analysing {\bf distances} between neighbors\\
+\> -- Analysing {\bf the density} of the conformation ensemble\\
 \> \> using Morse Theory Based Analysis\\
-\> -- Comparison of conformations to a set of {\bf known critical points}
+\> -- Comparing conformations to a set of {\bf known critical points}
 \end{tabbing} 
 
 \end{frame}
@@ -1171,7 +1171,7 @@ area) ?
 \begin{tabbing}
 \hspace{0.03\linewidth}
 \= \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
-\> -- Computation of the {\bf sided discrete Hausdorff distances}
+\> -- Computing the {\bf sided discrete Hausdorff distances}
 \end{tabbing} 
 
 \end{frame}
@@ -1223,8 +1223,7 @@ area) ?
 \begin{tabbing}
 \hspace{0.03\linewidth} \= \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
 \> -- {\bf Conformation}: representation of a molecule as a $d$-dimensional point\\
-\> \> using internal coordinates of atoms\\
-\> \> using Cartesian coordinates of atoms\\
+\> \> using internal / Cartesian coordinates of atoms\\
 \> -- {\bf Elevated sample}: conformation elevated with its potential energy\\
 \> -- {\bf Sampled energy landscape}: set of elevated samples from the same molecule\\
 \> -- {\bf Transition graph}: graph such that:\\
@@ -1235,10 +1234,10 @@ area) ?
 \sred{Problem:} given a data base of critical points of a sampled energy landscape
 \begin{tabbing}
 \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \kill
-\> -- How to {\bf build the transition graph} of the corresponding sampled energy landscape ?
+\> -- How to {\bf build the transition graph} of this sampled energy landscape ?
 \end{tabbing} 
 
-\centerline{\includegraphics[width=4.2cm]{FIG/sbl-transition-graph-builder-montage}}
+\centerline{\includegraphics[width=4cm]{FIG/sbl-transition-graph-builder-montage}}
 
 \end{frame}
 %%endslide
@@ -1255,33 +1254,46 @@ area) ?
 {\underline {\bf Input:} }\\
 \medskip
 
-\sred{Conformation ensemble}
+\sred{Critical Points of Energy Landscape}
 \begin{tabbing}
 \hspace{0.03\linewidth} \= \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
-\> -- {\bf Conformations file(s)}: two file formats are possible\\
-\> \> a text file listing $d$-dimensional points (one per line, starting with the dimension)\\
-\> \> a text file listing PDB files, one PDB file per conformation
+\> -- {\bf Conformations files}: text file listing $d$-dimensional points
+\end{tabbing}
+
+\sred{Potential Energies}
+\begin{tabbing}
+\hspace{0.03\linewidth} \= \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
+\> -- {\bf Energies files}: a text file listing the energies of a conformational ensemble\\
+\> \> the ith line of the file is the energy of the ith conformation
+\end{tabbing} 
+
+\sred{Incidences between Critical Points}
+\begin{tabbing}
+\hspace{0.03\linewidth} \= \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
+\> -- {\bf Edges file}: a text file listing the incidences between minima and $1$-saddles\\
+\> \> critical points represented by their index, i.e number of the line in their file
 \end{tabbing} 
 
 \hrulefill
 
 \begin{columns}
-\column{.45\textwidth}
+\column{.6\textwidth}
 
 {\underline {\bf Output:} }\\
 \medskip
 
-\sred{Hausdorff Distance}
+\sred{Transition Graph}
 \begin{tabbing}
 \hspace{0.03\linewidth}
 \= \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
- \> -- Two sided Hausdorff distances\\
- \> -- Minimum of Hausdorff distances
+ \> -- {\bf Simplified}\\
+\> \> by grouping not-persistent minima\\
+ \> -- {\bf Vertex weighted} by the number of grouped minima
 \end{tabbing} 
 
-\column{.45\textwidth}
+\column{.3\textwidth}
 %\vspace{-0.5cm}
-\centerline{\includegraphics[width=4cm]{FIG/sbl-transition-graph-builder-montage}}
+\centerline{\includegraphics[width=2.5cm]{FIG/sbl-transition-graph-builder-montage}}
 \end{columns}
 
 \end{frame}
@@ -1300,14 +1312,19 @@ area) ?
 \begin{tabbing}
 \hspace{0.03\linewidth}
 \= \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
-\> -- todo
+\> -- {\bf Spatial Search Engine:} locating the nearest points to a given point\\
+\> -- {\bf Morse Theory Based Analysis:} Morse persistent homology tools
 \end{tabbing} 
 
 \sred{Key steps} 
 \begin{tabbing}
 \hspace{0.03\linewidth}
 \= \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
-\> -- todo
+\> -- Computing of the {\bf Nearest Neighbors Graph}\\
+\> \> using a Spatial Search Engine as proximity forest\\
+\> -- Simplifying {\bf not-persistent minima}\\
+\> \> using Morse Theory Based Analysis\\
+\> -- Computing the {\bf Transition Graph}
 \end{tabbing} 
 
 \end{frame}
