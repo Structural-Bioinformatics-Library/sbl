@@ -1026,19 +1026,19 @@ area) ?
 \begin{tabbing}
 \hspace{0.03\linewidth}
 \= \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
-\> -- {\bf Spatial Search Engine:} locating the nearest points to a given point\\
-\> -- {\bf Morse Theory Based Analysis:} Morse persistent homology tools
+\> -- {\bf Spatial search engine:} locating the nearest points to a given point\\
+\> -- {\bf Morse theory based analysis:} Morse persistent homology tools
 \end{tabbing} 
 
 \sred{Key steps} 
 \begin{tabbing}
 \hspace{0.03\linewidth}
 \= \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
-\> -- Computing of the {\bf Nearest Neighbors Graph}\\
-\> \> using a Spatial Search Engine as proximity forest\\
-\> -- Analysing {\bf distances} between neighbors\\
-\> -- Analysing {\bf the density} of the conformation ensemble\\
-\> \> using Morse Theory Based Analysis\\
+\> -- Computing of the {\bf nearest neighbors graph}\\
+\> \> using a spatial search engine as proximity forest\\
+\> -- Analyzing {\bf distances} between neighbors\\
+\> -- Analyzing {\bf the density} of the conformation ensemble\\
+\> \> using Morse theory based analysis\\
 \> -- Comparing conformations to a set of {\bf known critical points}
 \end{tabbing} 
 
@@ -1312,19 +1312,19 @@ area) ?
 \begin{tabbing}
 \hspace{0.03\linewidth}
 \= \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
-\> -- {\bf Spatial Search Engine:} locating the nearest points to a given point\\
-\> -- {\bf Morse Theory Based Analysis:} Morse persistent homology tools
+\> -- {\bf Spatial search engine:} locating the nearest points to a given point\\
+\> -- {\bf Morse theory based analysis:} Morse persistence homology tools
 \end{tabbing} 
 
 \sred{Key steps} 
 \begin{tabbing}
 \hspace{0.03\linewidth}
 \= \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
-\> -- Computing of the {\bf Nearest Neighbors Graph}\\
-\> \> using a Spatial Search Engine as proximity forest\\
+\> -- Computing of the {\bf nearest neighbors graph}\\
+\> \> using a spatial search engine as proximity forest\\
 \> -- Simplifying {\bf not-persistent minima}\\
-\> \> using Morse Theory Based Analysis\\
-\> -- Computing the {\bf Transition Graph}
+\> \> using Morse theory based analysis\\
+\> -- Computing the {\bf transition graph}
 \end{tabbing} 
 
 \end{frame}
@@ -1374,18 +1374,23 @@ area) ?
 \begin{tabbing}
 \hspace{0.03\linewidth} \= \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
 \> -- {\bf Conformation}: representation of a molecule as a $d$-dimensional point\\
-\> \> using internal coordinates of atoms\\
-\> \> using Cartesian coordinates of atoms\\
-\> -- {\bf Conformation ensemble}: family of conformations of the same molecule
+\> \> using internal / Cartesian coordinates of atoms\\
+\> -- {\bf Elevated sample}: conformation elevated with its potential energy\\
+\> -- {\bf Sampled energy landscape}: set of elevated samples from the same molecule\\
+\> -- {\bf Transition graph}: graph such that:\\
+\> \> vertices are minima and $1$-saddles of a sampled energy landscape\\
+\> \> edges connect incident minima and $1$-saddles 
 \end{tabbing} 
 
-\sred{Problem:} given two conformation ensembles of two molecules
+\sred{Problem:} given the transition graph of a sampled energy landscape
 \begin{tabbing}
 \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \kill
-\> -- How to compare the two ensembles ?
+\> -- How to analyse:\\
+\> \>  its topology ?\\
+\> \>  persistence of its critical points ?
 \end{tabbing} 
 
-\centerline{\includegraphics[width=9cm]{FIG/sbl-landscape-analysis-horizontal}}
+\centerline{\includegraphics[width=6cm]{FIG/sbl-landscape-analysis-horizontal}}
 
 \end{frame}
 %%endslide
@@ -1402,12 +1407,10 @@ area) ?
 {\underline {\bf Input:} }\\
 \medskip
 
-\sred{Conformation ensemble}
+\sred{Transition graph}
 \begin{tabbing}
 \hspace{0.03\linewidth} \= \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
-\> -- {\bf Conformations file(s)}: two file formats are possible\\
-\> \> a text file listing $d$-dimensional points (one per line, starting with the dimension)\\
-\> \> a text file listing PDB files, one PDB file per conformation
+\> -- {\bf Transition graph XML file}: a XML archive built by SBL programs
 \end{tabbing} 
 
 \hrulefill
@@ -1418,12 +1421,21 @@ area) ?
 {\underline {\bf Output:} }\\
 \medskip
 
-\sred{Hausdorff Distance}
+\sred{Landmark Paths}
 \begin{tabbing}
 \hspace{0.03\linewidth}
 \= \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
- \> -- Two sided Hausdorff distances\\
- \> -- Minimum of Hausdorff distances
+ \> -- Shortest paths between input landmarks
+\end{tabbing} 
+
+\sred{Persistence Homology Analysis}
+\begin{tabbing}
+\hspace{0.03\linewidth}
+\= \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
+ \> -- Persistence diagram of minima\\
+ \> -- Disconnectivity Forest\\
+ \> -- Stable Manifold Partition\\
+ \> -- Sublevelset assignments\\
 \end{tabbing} 
 
 \column{.45\textwidth}
@@ -1447,14 +1459,21 @@ area) ?
 \begin{tabbing}
 \hspace{0.03\linewidth}
 \= \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
-\> -- todo
+\> -- {\bf Morse theory based analysis:} Morse persistence homology tools:\\
+\> \> {\bf persistence diagram} : 2D plot representing birth and death of c.c.s\\
+\> \> {\bf disconnectivity forest}: graph representation of merge of c.c.s\\
+\> \> {\bf stable manifold partition}: basin-based partition of points\\
+\> \> {\bf sublevelset assignments}: watershed-based assignment of points
 \end{tabbing} 
 
 \sred{Key steps} 
 \begin{tabbing}
 \hspace{0.03\linewidth}
 \= \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
-\> -- todo
+\> -- Computing of the {\bf landmark paths} of the transition graph\\
+\> \> loading a file listing the landmarks\\
+\> -- Analyzing {\bf persistence homology} of the transition graph\\
+\> \> using Morse theory based analysis
 \end{tabbing} 
 
 \end{frame}
@@ -1503,53 +1522,22 @@ area) ?
 \begin{tabbing}
 \hspace{0.03\linewidth} \= \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
 \> -- {\bf Conformation}: representation of a molecule as a $d$-dimensional point\\
-\> \> using internal coordinates of atoms\\
-\> \> using Cartesian coordinates of atoms\\
-\> -- {\bf Conformation ensemble}: family of conformations of the same molecule
+\> \> using internal / Cartesian coordinates of atoms\\
+\> -- {\bf Elevated sample}: conformation elevated with its potential energy\\
+\> -- {\bf Sampled energy landscape}: set of elevated samples from the same molecule\\
+\> -- {\bf Transition graph}: graph such that:\\
+\> \> vertices are minima and $1$-saddles of a sampled energy landscape\\
+\> \> edges connect incident minima and $1$-saddles 
 \end{tabbing} 
 
-\sred{Problem:} given two conformation ensembles of two molecules
+\sred{Problem:} given two transition graphs of two sampled energy landscapes
 \begin{tabbing}
 \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \kill
-\> -- How to compare the two ensembles ?
+\> -- How to {\bf compare the two transition graphs} ?\\
+\> -- How to compare them if {\bf vertices are weighted} by the size of their basin ?
 \end{tabbing} 
 
-\centerline{\includegraphics[width=4.2cm]{FIG/sbl-landscape-comparison}}
-
-\sred{Executables}
-\begin{tabbing}
-\hspace{0.03\linewidth} = \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
-\> -- \codec{sbl-energy-landscape-comparison.exe}
-\end{tabbing}
-\medskip
-
-\end{frame}
-%%endslide
-
-%%startslide 
-\begin{frame}
-\frametitle{sbl-energy-landscape-comparison.exe: Goals}
-%\small
-\footnotesize
-%\scriptsize
-%\tiny
-
-\sred{Terminology}
-\begin{tabbing}
-\hspace{0.03\linewidth} \= \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
-\> -- {\bf Conformation}: representation of a molecule as a $d$-dimensional point\\
-\> \> using internal coordinates of atoms\\
-\> \> using Cartesian coordinates of atoms\\
-\> -- {\bf Conformation ensemble}: family of conformations of the same molecule
-\end{tabbing} 
-
-\sred{Problem:} given two conformation ensembles of two molecules
-\begin{tabbing}
-\hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \kill
-\> -- How to compare the two ensembles ?
-\end{tabbing} 
-
-\centerline{\includegraphics[width=4.2cm]{FIG/sbl-landscape-comparison}}
+\centerline{\includegraphics[width=3.6cm]{FIG/sbl-landscape-comparison}}
 
 \end{frame}
 %%endslide
@@ -1566,12 +1554,11 @@ area) ?
 {\underline {\bf Input:} }\\
 \medskip
 
-\sred{Conformation ensemble}
+
+\sred{Transition graphs}
 \begin{tabbing}
 \hspace{0.03\linewidth} \= \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
-\> -- {\bf Conformations file(s)}: two file formats are possible\\
-\> \> a text file listing $d$-dimensional points (one per line, starting with the dimension)\\
-\> \> a text file listing PDB files, one PDB file per conformation
+\> -- {\bf Transition graph XML files}: XML archives built by SBL programs
 \end{tabbing} 
 
 \hrulefill
@@ -1582,12 +1569,12 @@ area) ?
 {\underline {\bf Output:} }\\
 \medskip
 
-\sred{Hausdorff Distance}
+\sred{Transportation Plan}
 \begin{tabbing}
 \hspace{0.03\linewidth}
 \= \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
- \> -- Two sided Hausdorff distances\\
- \> -- Minimum of Hausdorff distances
+ \> -- {\bf Cost for transporting} vertices\\
+ \> \> from source to target transition graph
 \end{tabbing} 
 
 \column{.45\textwidth}
@@ -1611,14 +1598,20 @@ area) ?
 \begin{tabbing}
 \hspace{0.03\linewidth}
 \= \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
-\> -- todo
+\> -- {\bf Earth mover distance}: algorithm for transporting weights\\
+\> \> from source vertices\\
+\> \> to target vertices\\
+\> -- {\bf Earth mover distance with connectivity constraints}: same but also\\
+\> \> checking connectivity of transported vertices between source and target graphs 
 \end{tabbing} 
 
 \sred{Key steps} 
 \begin{tabbing}
 \hspace{0.03\linewidth}
 \= \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
-\> -- todo
+\> -- Computing the {\bf transportation plan} using:\\
+\> \> earth mover distance\\
+\> \> earth mover distance with connectivity constraints
 \end{tabbing} 
 
 \end{frame}
