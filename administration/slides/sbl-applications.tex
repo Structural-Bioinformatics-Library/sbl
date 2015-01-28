@@ -918,8 +918,8 @@ area) ?
 %\scriptsize
 %\tiny
 
-\vspace{-2.cm}
-\centerline{\hfill \includegraphics[width=0.3\textheight]{FIG/Space_filling_model_shelling_diagram_comparison_logo}}
+\vspace{-3.cm}
+\centerline{\hfill \includegraphics[width=0.3\textheight]{FIG/sbl-conformational-analysis-bln69-landscape-sketch-with-lRMSD-v2}}
 
 \sred{Executables}
 \begin{tabbing}
@@ -955,7 +955,7 @@ area) ?
 \> -- How to assess the {\bf diversity} and the {\bf quality} of this ensemble ?
 \end{tabbing} 
 
-\centerline{\includegraphics[width=7.5cm]{FIG/compatch-1vfb-patch-comparison}}
+\centerline{\includegraphics[width=4.2cm]{FIG/sbl-conformational-analysis-bln69-landscape-sketch-with-lRMSD-v2}}
 
 \end{frame}
 %%endslide
@@ -1006,7 +1006,7 @@ area) ?
 
 \column{.45\textwidth}
 %\vspace{-0.5cm}
-\centerline{\includegraphics[width=4cm]{FIG/compatch-1vfb-A-B-comparison}}
+\centerline{\includegraphics[width=4cm]{FIG/sbl-conformational-analysis-bln69-landscape-sketch-with-lRMSD-v2}}
 \end{columns}
 
 \end{frame}
@@ -1056,8 +1056,8 @@ area) ?
 %\scriptsize
 %\tiny
 
-\vspace{-2.cm}
-\centerline{\hfill \includegraphics[width=0.3\textheight]{FIG/Space_filling_model_shelling_diagram_comparison_logo}}
+\vspace{-3.cm}
+\centerline{\hfill \includegraphics[width=0.3\textheight]{FIG/sbl-conformational-ensembles-comparison}}
 
 \sred{Executables}
 \begin{tabbing}
@@ -1093,7 +1093,7 @@ area) ?
 \> -- How to compare the two ensembles ?
 \end{tabbing} 
 
-\centerline{\includegraphics[width=7.5cm]{FIG/compatch-1vfb-patch-comparison}}
+\centerline{\includegraphics[width=4.2cm]{FIG/sbl-conformational-ensembles-comparison}}
 
 \end{frame}
 %%endslide
@@ -1136,7 +1136,7 @@ area) ?
 
 \column{.45\textwidth}
 %\vspace{-0.5cm}
-\centerline{\includegraphics[width=4cm]{FIG/compatch-1vfb-A-B-comparison}}
+\centerline{\includegraphics[width=4cm]{FIG/sbl-conformational-ensembles-comparison}}
 \end{columns}
 
 \end{frame}
@@ -1167,6 +1167,435 @@ area) ?
 
 \end{frame}
 %%endslide
+
+
+
+%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
+%% Bundle Transition Graph Builder
+%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
+
+
+
+
+%%startslide
+{
+\setbeamercolor{background canvas}{bg=lightgray}
+\begin{frame}
+\frametitle{Bundle: Transition Graph Builder}
+%\small
+\footnotesize
+%\scriptsize
+%\tiny
+
+\vspace{-3.cm}
+\centerline{\hfill \includegraphics[width=0.3\textheight]{FIG/sbl-transition-graph-builder-montage}}
+
+\sred{Executables}
+\begin{tabbing}
+\hspace{0.03\linewidth} = \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
+\> -- \codec{sbl-transition-graph-builder-from-DB-of-critical-points.exe}\\
+\> -- \codec{sbl-transition-graph-builder-from-sampled-energy-landscape.exe}
+\end{tabbing}
+\medskip
+
+\end{frame}
+%%endslide
+}
+
+%%startslide 
+\begin{frame}
+\frametitle{sbl-transition-graph-builder-from-DB-of-critical-points.exe: Goals}
+%\small
+\footnotesize
+%\scriptsize
+%\tiny
+
+\sred{Terminology}
+\begin{tabbing}
+\hspace{0.03\linewidth} \= \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
+\> -- {\bf Conformation}: representation of a molecule as a $d$-dimensional point\\
+\> \> using internal coordinates of atoms\\
+\> \> using Cartesian coordinates of atoms\\
+\> -- {\bf Conformation ensemble}: family of conformations of the same molecule
+\end{tabbing} 
+
+\sred{Problem:} given two conformation ensembles of two molecules
+\begin{tabbing}
+\hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \kill
+\> -- How to compare the two ensembles ?
+\end{tabbing} 
+
+\centerline{\includegraphics[width=4.2cm]{FIG/sbl-transition-graph-builder-montage}}
+
+\end{frame}
+%%endslide
+
+%%startslide 
+\begin{frame}
+\frametitle{sbl-transition-graph-builder-from-DB-of-critical-points.exe: IO}
+%\small
+\footnotesize
+%\scriptsize
+%\tiny
+
+
+{\underline {\bf Input:} }\\
+\medskip
+
+\sred{Conformation ensemble}
+\begin{tabbing}
+\hspace{0.03\linewidth} \= \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
+\> -- {\bf Conformations file(s)}: two file formats are possible\\
+\> \> a text file listing $d$-dimensional points (one per line, starting with the dimension)\\
+\> \> a text file listing PDB files, one PDB file per conformation
+\end{tabbing} 
+
+\hrulefill
+
+\begin{columns}
+\column{.45\textwidth}
+
+{\underline {\bf Output:} }\\
+\medskip
+
+\sred{Hausdorff Distance}
+\begin{tabbing}
+\hspace{0.03\linewidth}
+\= \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
+ \> -- Two sided Hausdorff distances\\
+ \> -- Minimum of Hausdorff distances
+\end{tabbing} 
+
+\column{.45\textwidth}
+%\vspace{-0.5cm}
+\centerline{\includegraphics[width=4cm]{FIG/sbl-transition-graph-builder-montage}}
+\end{columns}
+
+\end{frame}
+%%endslide
+
+
+%%startslide 
+\begin{frame}
+\frametitle{sbl-transition-graph-builder-from-DB-of-critical-points.exe: Methods}
+%\small
+\footnotesize
+%\scriptsize
+%\tiny 
+
+\sred{Key notions} 
+\begin{tabbing}
+\hspace{0.03\linewidth}
+\= \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
+\> -- todo
+\end{tabbing} 
+
+\sred{Key steps} 
+\begin{tabbing}
+\hspace{0.03\linewidth}
+\= \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
+\> -- todo
+\end{tabbing} 
+
+\end{frame}
+%%endslide
+
+
+%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
+%% Bundle Energy Landscape Analysis
+%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
+
+
+
+
+%%startslide
+{
+\setbeamercolor{background canvas}{bg=lightgray}
+\begin{frame}
+\frametitle{Bundle: Energy Landscape Analysis}
+%\small
+\footnotesize
+%\scriptsize
+%\tiny
+
+\vspace{-3.cm}
+\centerline{\hfill \includegraphics[width=0.3\textheight]{FIG/sbl-landscape-analysis}}
+
+\sred{Executables}
+\begin{tabbing}
+\hspace{0.03\linewidth} = \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
+\> -- \codec{sbl-energy-landscape-analysis.exe}
+\end{tabbing}
+\medskip
+
+\end{frame}
+%%endslide
+}
+
+%%startslide 
+\begin{frame}
+\frametitle{sbl-energy-landscape-analysis.exe: Goals}
+%\small
+\footnotesize
+%\scriptsize
+%\tiny
+
+\sred{Terminology}
+\begin{tabbing}
+\hspace{0.03\linewidth} \= \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
+\> -- {\bf Conformation}: representation of a molecule as a $d$-dimensional point\\
+\> \> using internal coordinates of atoms\\
+\> \> using Cartesian coordinates of atoms\\
+\> -- {\bf Conformation ensemble}: family of conformations of the same molecule
+\end{tabbing} 
+
+\sred{Problem:} given two conformation ensembles of two molecules
+\begin{tabbing}
+\hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \kill
+\> -- How to compare the two ensembles ?
+\end{tabbing} 
+
+\centerline{\includegraphics[width=9cm]{FIG/sbl-landscape-analysis-horizontal}}
+
+\end{frame}
+%%endslide
+
+%%startslide 
+\begin{frame}
+\frametitle{sbl-energy-landscape-analysis.exe: IO}
+%\small
+\footnotesize
+%\scriptsize
+%\tiny
+
+
+{\underline {\bf Input:} }\\
+\medskip
+
+\sred{Conformation ensemble}
+\begin{tabbing}
+\hspace{0.03\linewidth} \= \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
+\> -- {\bf Conformations file(s)}: two file formats are possible\\
+\> \> a text file listing $d$-dimensional points (one per line, starting with the dimension)\\
+\> \> a text file listing PDB files, one PDB file per conformation
+\end{tabbing} 
+
+\hrulefill
+
+\begin{columns}
+\column{.45\textwidth}
+
+{\underline {\bf Output:} }\\
+\medskip
+
+\sred{Hausdorff Distance}
+\begin{tabbing}
+\hspace{0.03\linewidth}
+\= \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
+ \> -- Two sided Hausdorff distances\\
+ \> -- Minimum of Hausdorff distances
+\end{tabbing} 
+
+\column{.45\textwidth}
+%\vspace{-0.5cm}
+\centerline{\includegraphics[width=6cm]{FIG/sbl-landscape-analysis}}
+\end{columns}
+
+\end{frame}
+%%endslide
+
+
+%%startslide 
+\begin{frame}
+\frametitle{sbl-energy-landscape-analysis.exe: Methods}
+%\small
+\footnotesize
+%\scriptsize
+%\tiny 
+
+\sred{Key notions} 
+\begin{tabbing}
+\hspace{0.03\linewidth}
+\= \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
+\> -- todo
+\end{tabbing} 
+
+\sred{Key steps} 
+\begin{tabbing}
+\hspace{0.03\linewidth}
+\= \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
+\> -- todo
+\end{tabbing} 
+
+\end{frame}
+%%endslide
+
+%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
+%% Bundle Energy Landscape Comparison
+%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
+
+
+
+
+%%startslide
+{
+\setbeamercolor{background canvas}{bg=lightgray}
+\begin{frame}
+\frametitle{Bundle: Energy Landscape Comparison}
+%\small
+\footnotesize
+%\scriptsize
+%\tiny
+
+\vspace{-3.cm}
+\centerline{\hfill \includegraphics[width=0.3\textheight]{FIG/sbl-landscape-comparison}}
+
+\sred{Executables}
+\begin{tabbing}
+\hspace{0.03\linewidth} = \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
+\> -- \codec{sbl-energy-landscape-comparison.exe}
+\end{tabbing}
+\medskip
+
+\end{frame}
+%%endslide
+}
+
+%%startslide 
+\begin{frame}
+\frametitle{sbl-energy-landscape-comparison.exe: Goals}
+%\small
+\footnotesize
+%\scriptsize
+%\tiny
+
+\sred{Terminology}
+\begin{tabbing}
+\hspace{0.03\linewidth} \= \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
+\> -- {\bf Conformation}: representation of a molecule as a $d$-dimensional point\\
+\> \> using internal coordinates of atoms\\
+\> \> using Cartesian coordinates of atoms\\
+\> -- {\bf Conformation ensemble}: family of conformations of the same molecule
+\end{tabbing} 
+
+\sred{Problem:} given two conformation ensembles of two molecules
+\begin{tabbing}
+\hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \kill
+\> -- How to compare the two ensembles ?
+\end{tabbing} 
+
+\centerline{\includegraphics[width=4.2cm]{FIG/sbl-landscape-comparison}}
+
+\sred{Executables}
+\begin{tabbing}
+\hspace{0.03\linewidth} = \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
+\> -- \codec{sbl-energy-landscape-comparison.exe}
+\end{tabbing}
+\medskip
+
+\end{frame}
+%%endslide
+
+%%startslide 
+\begin{frame}
+\frametitle{sbl-energy-landscape-comparison.exe: Goals}
+%\small
+\footnotesize
+%\scriptsize
+%\tiny
+
+\sred{Terminology}
+\begin{tabbing}
+\hspace{0.03\linewidth} \= \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
+\> -- {\bf Conformation}: representation of a molecule as a $d$-dimensional point\\
+\> \> using internal coordinates of atoms\\
+\> \> using Cartesian coordinates of atoms\\
+\> -- {\bf Conformation ensemble}: family of conformations of the same molecule
+\end{tabbing} 
+
+\sred{Problem:} given two conformation ensembles of two molecules
+\begin{tabbing}
+\hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \kill
+\> -- How to compare the two ensembles ?
+\end{tabbing} 
+
+\centerline{\includegraphics[width=4.2cm]{FIG/sbl-landscape-comparison}}
+
+\end{frame}
+%%endslide
+
+%%startslide 
+\begin{frame}
+\frametitle{sbl-energy-landscape-comparison.exe: IO}
+%\small
+\footnotesize
+%\scriptsize
+%\tiny
+
+
+{\underline {\bf Input:} }\\
+\medskip
+
+\sred{Conformation ensemble}
+\begin{tabbing}
+\hspace{0.03\linewidth} \= \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
+\> -- {\bf Conformations file(s)}: two file formats are possible\\
+\> \> a text file listing $d$-dimensional points (one per line, starting with the dimension)\\
+\> \> a text file listing PDB files, one PDB file per conformation
+\end{tabbing} 
+
+\hrulefill
+
+\begin{columns}
+\column{.45\textwidth}
+
+{\underline {\bf Output:} }\\
+\medskip
+
+\sred{Hausdorff Distance}
+\begin{tabbing}
+\hspace{0.03\linewidth}
+\= \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
+ \> -- Two sided Hausdorff distances\\
+ \> -- Minimum of Hausdorff distances
+\end{tabbing} 
+
+\column{.45\textwidth}
+%\vspace{-0.5cm}
+\centerline{\includegraphics[width=4cm]{FIG/sbl-landscape-comparison}}
+\end{columns}
+
+\end{frame}
+%%endslide
+
+
+%%startslide 
+\begin{frame}
+\frametitle{sbl-energy-landscape-comparison.exe: Methods}
+%\small
+\footnotesize
+%\scriptsize
+%\tiny 
+
+\sred{Key notions} 
+\begin{tabbing}
+\hspace{0.03\linewidth}
+\= \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
+\> -- todo
+\end{tabbing} 
+
+\sred{Key steps} 
+\begin{tabbing}
+\hspace{0.03\linewidth}
+\= \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
+\> -- todo
+\end{tabbing} 
+
+\end{frame}
+%%endslide
+
+
+
 
 
 
