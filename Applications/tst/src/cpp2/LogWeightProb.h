@@ -112,8 +112,14 @@ public:
 	ret.log_wp=y.log_wp;
       else if(y.zero)
 	ret.log_wp=this->log_wp;
-      else
-	ret.log_wp=this->log_wp + my_log(1.0 + my_exp(y.log_wp - this->log_wp));
+      else{   
+        ret.log_wp=y.log_wp - this->log_wp;
+        // only replace log(1+exp(log(y)-log(x))) with log(y)-log(x)
+        // if the the difference is small enough to be meaningful
+        if(ret.log_wp < 100)
+          ret.log_wp= my_log(1.0 + my_exp(ret.log_wp));
+        ret.log_wp+=this->log_wp;
+      }
     }
     return ret;
   }

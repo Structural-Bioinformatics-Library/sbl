@@ -128,8 +128,9 @@ void Application_manager_blind::parse_command_line(int argc, char *argv[])
       //("no-knn","Don't do knn")
       //("svm","Do svm")
       ("lambda,l", boost_po::value<double>(), "lambda for knn. Default:0.9999 ")
-      ("const-k-of-n,c", boost_po::value<double>(), (Kofn::toString()+" .constant C. Default:1 ").c_str() )
-      ("power-k-of-n,p", boost_po::value<double>(), (Kofn::toString()+" .power P. Default:0.66 ").c_str() )
+      //("const-k-of-n,c", boost_po::value<double>(), (Kofn::toString()+" .constant for kofn. Default:1 ").c_str() )
+      //("power-k-of-n,p", boost_po::value<double>(), (Kofn::toString()+" .power P. Default:0.66 ").c_str() )
+      ("kofnPowList,p",boost_po::value< vector<double> >(&kofnPowList)->multitoken(), "Kofn power list. Default: 0.66")
 
       ;
     
@@ -391,7 +392,19 @@ void Application_manager_blind::parse_command_line(int argc, char *argv[])
         no_svm = true;
     }else
       no_svm = false;
-  
+
+    if (!vm.count("kofnPowList")) {
+      kofnPowList.push_back(0.1);
+      kofnPowList.push_back(0.2);
+      kofnPowList.push_back(0.3);
+      kofnPowList.push_back(0.4);
+      kofnPowList.push_back(0.5);
+      kofnPowList.push_back(0.6);
+      kofnPowList.push_back(0.7);
+      kofnPowList.push_back(0.8);
+      kofnPowList.push_back(0.9);
+    }
+    
     if(vm.count("no-knn"))
       no_knn = true;
     else
@@ -412,10 +425,10 @@ void Application_manager_blind::parse_command_line(int argc, char *argv[])
     else 
       const_k_of_n =  1.0;
     
-    if (vm.count("power-k-of-n"))  
-      power_k_of_n = vm["power-k-of-n"].as<double>(); 
-    else 
-      power_k_of_n =  0.66;
+//     if (vm.count("power-k-of-n"))  
+//       power_k_of_n = vm["power-k-of-n"].as<double>(); 
+//     else 
+//       power_k_of_n =  0.66;
     
     
 /*    if (vm.count("twosample")){  
@@ -765,10 +778,11 @@ void Application_manager_blind::switching_application(boost::archive::xml_oarchi
     ///////  KNN STUFF /////////////
     //if(!no_knn){
 
-      Kofn::setPower(power_k_of_n);
+    for(vector<double>::iterator it=kofnPowList.begin();it!=kofnPowList.end();it++){
+      //Kofn::setPower(power_k_of_n);
       //Kofn::setConst(const_k_of_n);
       
-      Kofn k_of_n;
+      Kofn k_of_n(*it);
 #ifdef PROXTREES
       int nTrees=iter_max;
       ANN_proximity_tree::set_bucket_maximal_size(k_of_n(pc.get_size())+1);
@@ -789,11 +803,11 @@ void Application_manager_blind::switching_application(boost::archive::xml_oarchi
       cout<<"Creating KNN PFS with k(n)="<<k_of_n.toString()<<" "<<ss.str()<<endl;
       cout<<"lambda="<<lambda<<endl;
       ConstantPFS p0PFS(pc.get_P0Dist(),alphaCard);
-      KNNPFS * knn_pfs1=new KNNPFS(lknn,alphaCard,lambda,p0PFS,false);
+      KNNPFS * knn_pfs1=new KNNPFS(lknn,alphaCard,lambda,p0PFS,k_of_n,false);
       experts_for_mixture.push_back(knn_pfs1);
       e.pfs = knn_pfs1;
       all_experts.push_back(e);
-      
+    }      
 
       
 //       KPowofn::setPower(2.0/3.0);
@@ -875,9 +889,9 @@ void Application_manager_blind::switching_application(boost::archive::xml_oarchi
    
 
     /////// SVM STUFF /////////////////
-    if(!no_svm){
-      size_type train_every;
-      train_every = trainEvery;
+    //if(!no_svm){
+      //size_type train_every;
+      //train_every = trainEvery;
       //if(trainEvery>0)
       //  train_every = pc.get_size() * trainEvery;
       //else
@@ -885,14 +899,14 @@ void Application_manager_blind::switching_application(boost::archive::xml_oarchi
       
       for(vector<double>::iterator it=svmCostList.begin();it!=svmCostList.end();it++){
         cout<<"Creating SVM PFS with C="<<*it<<endl;
-        SVMPFS * svm_pfs = new SVMPFS( alphaCard, false, train_every, *it,
+        SVMPFS * svm_pfs = new SVMPFS( alphaCard, false, trainEvery, *it,
                                         pc.get_begin_point_d(),pc.get_end_point_d()  );
         experts_for_mixture.push_back(svm_pfs);
         e.pfs = svm_pfs;
         all_experts.push_back(e);
 
       }
-    }    
+    //}    
     /////// END SVM STUFF /////////////////
     
     //// MIXTURES
@@ -927,25 +941,25 @@ void Application_manager_blind::switching_application(boost::archive::xml_oarchi
 //                                           pc.get_begin_point_d(), pc.get_end_point_d() );
     
     
-/////////// SIMPLE SWITCH P0+KNN
-        KNNPFS knn_pfs(lknn,alphaCard,lambda,p0PFS,false);
-#ifdef PROXTREES
-        cout<<"random seed for knn_pfs proximity trees: "<<rand_seed2<<endl;
-        ANN_proximity_tree::Splitter::set_random_seed(rand_seed2);
-#endif
-//         //train it to fill the cache
-//         cout<<"Filling the cache for SimpleSwitch"<<endl;
-//         knn_pfs.predict_and_process(pc.get_begin_sym_type(),pc.get_end_sym_type(),pc.get_begin_point_d(), pc.get_end_point_d() );
-//         
-//         knn_pfs.set_cache(true);
-
-        SSWITCH ss_pfsU(const_pfs,&knn_pfs,true);
-        e.pfs = &ss_pfsU;
-        all_experts.push_back(e);
-
-        SSWITCH ss_pfsS(const_pfs,&knn_pfs,false);
-        e.pfs = &ss_pfsS;
-        all_experts.push_back(e);
+// /////////// SIMPLE SWITCH P0+KNN
+//         KNNPFS knn_pfs(lknn,alphaCard,lambda,p0PFS,false);
+// #ifdef PROXTREES
+//         cout<<"random seed for knn_pfs proximity trees: "<<rand_seed2<<endl;
+//         ANN_proximity_tree::Splitter::set_random_seed(rand_seed2);
+// #endif
+// //         //train it to fill the cache
+// //         cout<<"Filling the cache for SimpleSwitch"<<endl;
+// //         knn_pfs.predict_and_process(pc.get_begin_sym_type(),pc.get_end_sym_type(),pc.get_begin_point_d(), pc.get_end_point_d() );
+// //         
+// //         knn_pfs.set_cache(true);
+// 
+//         SSWITCH ss_pfsU(const_pfs,&knn_pfs,true);
+//         e.pfs = &ss_pfsU;
+//         all_experts.push_back(e);
+// 
+//         SSWITCH ss_pfsS(const_pfs,&knn_pfs,false);
+//         e.pfs = &ss_pfsS;
+//         all_experts.push_back(e);
 
 /////////// SIMPLE SWITCH P0+BMA
         

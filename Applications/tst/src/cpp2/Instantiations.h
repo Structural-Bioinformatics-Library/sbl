@@ -141,24 +141,32 @@ using namespace SBL;
 
 template <class SizeType>
 class K_power_of_N{
-  static double power;
+  double power;
 public:
-  static void setPower(double _power){power=_power;}
-  
-  SizeType operator()(SizeType n){
-    return std::max(floor(pow(n,power)),1.0);
+  K_power_of_N(){}
+  K_power_of_N(double _power):power(_power){}
+  K_power_of_N(K_power_of_N & kpwn){
+    this->power = kpwn.power;
   }
   
-  static std::string toString(){
+  void setPower(double _power){power=_power;}
+  
+  SizeType operator()(SizeType n){
+    //return std::max(floor(pow(n,power)),1.0);
+    return ceil(pow(n,power));
+  }
+  
+  std::string toString(){
     std::ostringstream s;
     s << power;
-    return std::string("max_floor_n^")+s.str()+"_1";
+    //return std::string("max_floor_n^")+s.str()+"_1";
+    return std::string("ceil_n^")+s.str();
   }
   
 };
 
-template <class SizeType>
-double K_power_of_N<SizeType>::power;   
+//template <class SizeType>
+//double K_power_of_N<SizeType>::power;   
 
 template <class SizeType>
 class K_C_power_of_log_of_N{

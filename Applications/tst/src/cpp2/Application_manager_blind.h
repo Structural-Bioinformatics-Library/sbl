@@ -109,6 +109,7 @@ protected:
   double startAt;
   double trainEvery;
   vector<double> svmCostList;
+  vector<double> kofnPowList;
   bool no_svm, no_knn;
   
   double lambda; //lambda for knn

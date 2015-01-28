@@ -39,8 +39,8 @@ public:
   
   KNN_PFS(){}
   
-  KNN_PFS(LabeledKNN & _knn,Sym_type _alphaCard,WP _lambda, ConstPFS & _p0pfs,bool _kt=false):Parent(_alphaCard),
-  knn(_knn),n(0),lambda(_lambda),p0pfs(_p0pfs), kt(_kt){}
+  KNN_PFS(LabeledKNN & _knn,Sym_type _alphaCard,WP _lambda, ConstPFS & _p0pfs,Kofn & _kofn,bool _kt=false):Parent(_alphaCard),
+  knn(_knn),n(0),lambda(_lambda),p0pfs(_p0pfs), kt(_kt),k_of_n(_kofn){}
   
   bool isValid(const Sym_type & x){
     return (x<this->alphaCard) && (x>=0);
@@ -77,7 +77,7 @@ public:
   std::string toString(){
 
     std::stringstream ss;
-    ss<<"KNN PFS k(n)="<<Kofn::toString()<<" "<<knn.toString()<<" kt="<<kt<<" lambda="<<lambda ;
+    ss<<"KNN PFS k(n)="<<k_of_n.toString()<<" "<<knn.toString()<<" kt="<<kt<<" lambda="<<lambda ;
     return ss.str(); 
   }
 
