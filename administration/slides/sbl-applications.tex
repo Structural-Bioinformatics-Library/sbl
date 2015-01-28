@@ -992,7 +992,8 @@ area) ?
 \begin{tabbing}
 \hspace{0.03\linewidth}
 \= \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
- \> -- Metric based on the lRMSD
+\> -- Vertices $=$ conformations\\
+\> -- Edges $=$ nearest neighbors w.r.t lRMSD
 \end{tabbing} 
 
 \sred{Analysis}
@@ -1025,14 +1026,20 @@ area) ?
 \begin{tabbing}
 \hspace{0.03\linewidth}
 \= \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
-\> -- Todo
+\> -- {\bf Spatial Search Engine:} locating the nearest points to a given point\\
+\> -- {\bf Morse Theory Based Analysis:} Morse persistent homology tools
 \end{tabbing} 
 
 \sred{Key steps} 
 \begin{tabbing}
 \hspace{0.03\linewidth}
 \= \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
-\> -- Todo
+\> -- Computation of the {\bf Nearest Neighbors Graph}\\
+\> \> using a Spatial Search Engine as proximity forest\\
+\> -- Analysis of {\bf distances} between neighbors\\
+\> -- Analysis of {\bf the density} of the conformation ensemble\\
+\> \> using Morse Theory Based Analysis\\
+\> -- Comparison of conformations to a set of {\bf known critical points}
 \end{tabbing} 
 
 \end{frame}
@@ -1126,12 +1133,14 @@ area) ?
 {\underline {\bf Output:} }\\
 \medskip
 
-\sred{Hausdorff Distance}
+\sred{Discrete Hausdorff Distance}
 \begin{tabbing}
 \hspace{0.03\linewidth}
 \= \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
- \> -- Two sided Hausdorff distances\\
- \> -- Minimum of Hausdorff distances
+ \> -- {\bf sided} discrete Hausdorff distances:\\
+ \> \>  $\max_{a\in A}\{\min_{b\in B}\{lRMSD(a, b)\}\}$\\
+ \> -- discrete Hausdorff distance:\\
+ \> \> {\bf maximum of sided} distances
 \end{tabbing} 
 
 \column{.45\textwidth}
@@ -1151,18 +1160,18 @@ area) ?
 %\scriptsize
 %\tiny 
 
-\sred{Key notions} 
-\begin{tabbing}
-\hspace{0.03\linewidth}
-\= \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
-\> -- todo
-\end{tabbing} 
+%\sred{Key notions} 
+%\begin{tabbing}
+%\hspace{0.03\linewidth}
+%\= \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
+%\> -- todo
+%\end{tabbing} 
 
 \sred{Key steps} 
 \begin{tabbing}
 \hspace{0.03\linewidth}
 \= \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
-\> -- todo
+\> -- Computation of the {\bf sided discrete Hausdorff distances}
 \end{tabbing} 
 
 \end{frame}
@@ -1216,13 +1225,17 @@ area) ?
 \> -- {\bf Conformation}: representation of a molecule as a $d$-dimensional point\\
 \> \> using internal coordinates of atoms\\
 \> \> using Cartesian coordinates of atoms\\
-\> -- {\bf Conformation ensemble}: family of conformations of the same molecule
+\> -- {\bf Elevated sample}: conformation elevated with its potential energy\\
+\> -- {\bf Sampled energy landscape}: set of elevated samples from the same molecule\\
+\> -- {\bf Transition graph}: graph such that:\\
+\> \> vertices are minima and $1$-saddles of a sampled energy landscape\\
+\> \> edges connect incident minima and $1$-saddles 
 \end{tabbing} 
 
-\sred{Problem:} given two conformation ensembles of two molecules
+\sred{Problem:} given a data base of critical points of a sampled energy landscape
 \begin{tabbing}
 \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \kill
-\> -- How to compare the two ensembles ?
+\> -- How to {\bf build the transition graph} of the corresponding sampled energy landscape ?
 \end{tabbing} 
 
 \centerline{\includegraphics[width=4.2cm]{FIG/sbl-transition-graph-builder-montage}}
