@@ -394,14 +394,14 @@ void Application_manager_blind::parse_command_line(int argc, char *argv[])
       no_svm = false;
 
     if (!vm.count("kofnPowList")) {
-      kofnPowList.push_back(0.1);
-      kofnPowList.push_back(0.2);
+      //kofnPowList.push_back(0.1);
+      //kofnPowList.push_back(0.2);
       kofnPowList.push_back(0.3);
-      kofnPowList.push_back(0.4);
+      //kofnPowList.push_back(0.4);
       kofnPowList.push_back(0.5);
-      kofnPowList.push_back(0.6);
+      //kofnPowList.push_back(0.6);
       kofnPowList.push_back(0.7);
-      kofnPowList.push_back(0.8);
+      //kofnPowList.push_back(0.8);
       kofnPowList.push_back(0.9);
     }
     
