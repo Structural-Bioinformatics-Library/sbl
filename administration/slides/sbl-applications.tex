@@ -97,8 +97,8 @@
 \begin{tabbing}
 \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \kill
 \> -- {\bf Partners decomposition:} file describing the partners\\
-\> \> the chains for each partner\\
-\> \> the domains for each chain
+\> \> partners specified by chains\\
+\> \> partners specified by domains within chains
 \end{tabbing} 
 
 %\vspace{-0.5cm}
@@ -142,12 +142,13 @@
 \begin{tabbing}
 \hspace{0.03\linewidth}
 \= \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
-\> --{\bf Voronoi cell:} portion of the space closer to an atom than any other atom\\
+\> --{\bf Voronoi diagram:} spatial partition induced by the atoms\\
 \> --{\bf $\alpha$-complex:} simplicial complex included in the Delaunay (regular) triangulation\\
 \> --{\bf Voronoi restriction:} intersection of an atom with its Voronoi cell\\
 \> --{\bf Solvent Accessible Model (SAM):} van der Waals model with radius expansion\\
 \> --{\bf Contact:} atoms whose Voronoi restrictions intersect in the SAM\\
-\> --{\bf BSA of a partner:} Buried Surface Area of the partner against its complementary
+\> --{\bf BSA of a partner:} Buried Surface Area for this partner,
+w.r.t. its complement
 \end{tabbing} 
 
 \sred{Key steps} 
@@ -155,7 +156,7 @@
 \hspace{0.03\linewidth}
 \= \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
 \> -- Computing the {\bf $\alpha$-complex} of the input atoms\\
-\> -- Classifying the {\bf contacts} between $\neq$ chains / domains\\
+\> -- Classifying the {\bf contacts} between different partners\\
 \> -- Computing the {\bf connected components} of non-empty interfaces\\
 \> -- Computing the {\bf binary interfaces graph}\\
 \> -- Optionally : computing the {\bf BSA} for each partner 
@@ -249,7 +250,9 @@
 \sred{Partners definition}
 \begin{tabbing}
 \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \kill
-\> -- Specification of chains of partner {\bf A} and partner {\bf B}
+\> -- From chains specifying the partners {\bf A} and partner {\bf
+  B}\\
+\> -- From a forest of trees representing a hierarchy of labels
 \end{tabbing} 
 
 \hrulefill
@@ -291,13 +294,13 @@
 \begin{tabbing}
 \hspace{0.03\linewidth}
 \= \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
-\> --{\bf Voronoi cell:} portion of the space closer to an atom than any other atom\\
+\> --{\bf Voronoi diagram:} spatial partition induced by the atoms\\
 \> --{\bf $\alpha$-complex:} simplicial complex included in the Delaunay (regular) triangulation\\
 \> --{\bf Voronoi restriction:} intersection of an atom with its Voronoi cell\\
 \> --{\bf Solvent Accessible Model (SAM):} van der Waals model with radius expansion\\
 \> --{\bf Contact:} atoms whose Voronoi restrictions intersect in the SAM\\
-\> --{\bf BSA of a partner:} Buried Surface Area of the partner against its complementary\\
-\> --{\bf Shelling order:} depth of the Voronoi face dual of a contact in its interface
+\> --{\bf BSA of a partner:} Buried Surface Area of the partner w.r.t. its complement\\
+\> --{\bf Shelling order:} depth of the Voronoi face dual of a contact in the interface
 \end{tabbing} 
 
 \sred{Key steps} 
@@ -306,7 +309,7 @@
 \= \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
 \> -- Computing the {\bf $\alpha$-complex} of the input atoms\\
 \> -- Classifying the {\bf contacts} between $\neq$ chains / domains\\
-\> -- Computing the {\bf c.cs} of non-empty interfaces\\
+\> -- Computing the {\bf connected components} of non-empty interfaces\\
 \> -- Computing the {\bf interfaces} (bicolor, mediated and tricolor)\\
 \> -- Optionally : computing the {\bf BSA} for each partner\\
 \> -- Optionally : computing the {\bf shelling order} of each c.c. of tricolor interface
@@ -364,8 +367,10 @@
 \begin{tabbing}
 \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \kill
 \> -- What is the {\bf surface area / volume} of the union of the atoms ?\\
+\> -- What are the surface areas and volumes contributed by the
+individual atoms?\\
 %\> \>  What is the surface area / volume of the {\bf cavities} ?\\
-\> -- What are the atoms that are {\bf buried} (i.e with no surface
+\> -- What are the atoms which  are {\bf buried} (i.e with no surface
 area) ?
 \end{tabbing} 
 
@@ -396,28 +401,28 @@ area) ?
 \hrulefill
 
 \begin{columns}
-\column{.45\textwidth}
+\column{.55\textwidth}
 
 {\underline {\bf Output:} }\\
 \medskip
 
-\sred{Boundary of Union of Balls}
+\sred{Boundary of the Union of Balls}
 \begin{tabbing}
 \hspace{0.03\linewidth}
 \= \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
  \> -- Spherical caps\\
- \> -- Circular arcs (intersection of 2 atoms)\\
- \> -- Vertices (intersection of 3 atoms)
+ \> -- Circular arcs (intersection of 2 atomic spheres)\\
+ \> -- Vertices (intersection of 3 atomic spheres)
 \end{tabbing}
 
 \sred{Volume and Surface areas}
 \begin{tabbing}
 \hspace{0.03\linewidth}
 \= \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
-\> -- Decomposition per atom 
+\> -- Decomposition per atom, using restrictions
 \end{tabbing} 
 
-\column{.45\textwidth}
+\column{.35\textwidth}
 %\vspace{-0.5cm}
 \centerline{\includegraphics[width=3.5cm]{FIG/Space_filling_model_surface_volume_logo}}
 \end{columns}
@@ -438,7 +443,7 @@ area) ?
 \begin{tabbing}
 \hspace{0.03\linewidth}
 \= \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
-\> --{\bf Voronoi cell:} portion of the space closer to an atom than any other atom\\
+\> --{\bf Voronoi diagram:} spatial partition induced by the atoms\\
 \> --{\bf $\alpha$-complex:} simplicial complex included in the Delaunay (regular) triangulation\\
 \> --{\bf Voronoi restriction:} intersection of an atom with its Voronoi cell
 \end{tabbing} 
@@ -450,8 +455,8 @@ area) ?
 \> -- Computing the {\bf $\alpha$-complex} of the atoms\\
 \> -- Computing the {\bf boundary} of  the union of the atoms\\
 \> -- Computing the {\bf surface area} of each restriction of the atoms to its Voronoi cell\\
-\> -- Computing the {\bf volume} of each restriction of the atoms to its Voronoi cell\\
-\> \> based on decomposition of restrictions onto pyramids
+\> -- Computing the {\bf volume} of each atomic restriction,\\
+\> \> using its partition into pyramids
 \end{tabbing} 
 \end{frame}
 %%endslide
@@ -501,12 +506,14 @@ area) ?
 \begin{tabbing}
 \hspace{0.03\linewidth} \= \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
 %\> -- {\bf Concentric balls}: two 3D balls with the same center but different radii\\
-\> -- {\bf Inner approximation}: a set of 3D balls included in the molecule\\
-\>\> missed volume should be minimized\\
-\> -- {\bf Outer approximation}: a set of 3D balls containing the molecule\\
-\>\> extra volume should be minimized\\
+\> -- {\bf Inner approximation}: a set of 3D balls included in the
+input molecule\\
+\>\> nb: missed volume should be minimized\\
+\> -- {\bf Outer approximation}: a set of 3D balls containing the
+input molecule\\
+\>\> nb: extra volume should be minimized\\
 \> -- {\bf Volume preserving approximation}:\\
-\>\>  a set of 3D balls whose volume matches that of the molecule
+\>\>  a set of 3D balls whose volume matches that of the input molecule
 \end{tabbing} 
 
 \sred{Problems:} given a budget of $n$ balls
@@ -549,13 +556,13 @@ area) ?
 {\underline {\bf Output:} }\\
 \medskip
 
-\sred{Balls defining the approximations}
+\sred{Balls defining the} 
 \begin{tabbing}
 \hspace{0.03\linewidth}
 \= \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
-\> -- Inner\\
-\> -- Outer\\
-\> -- Volume preserving
+\> -- Inner approximations\\
+\> -- Outer approximations\\
+\> -- Volume preserving approximations
 \end{tabbing} 
 
 \column{.45\textwidth}
@@ -580,7 +587,8 @@ area) ?
 \hspace{0.03\linewidth}
 \= \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
 \> --{\bf $\alpha$-complex:} simplicial complex included in the Delaunay (regular) triangulation\\
-\> --{\bf Medial-axis:} set of loci of centers of maximal balls included in the union of balls
+\> --{\bf Medial-axis:} points in $\mathbb{R}^3$ equidistant from at
+least two points from the boundary
 \end{tabbing} 
 
 \sred{Key steps} 
@@ -589,6 +597,7 @@ area) ?
 \= \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
 \> -- Computing the {\bf $\alpha$-complex} of the input atoms\\
 \> -- Computing the {\bf boundary} of the union of the input atoms\\
+ -- Computing the {\bf Voronoi diagram} of vertices of the boundary   the union\\
 \> -- Computing the {\bf medial-axis} of the union of the input atoms\\
 \> -- Computing the {\bf inner approximation}\\
 \> \> using greedy strategy selecting the balls centered on vertices of the medial-axis\\
@@ -648,14 +657,16 @@ area) ?
 \> -- {\bf Partner}: a family of atoms (e.g, a chain in a molecular structure)\\
 \> -- {\bf Contact}: two atoms of $\neq$ partners in contact\\
 \> -- {\bf Interface}: set of contacts between two $\neq$ partners\\
-\> -- {\bf Patch}: c.c. of atoms of one partner at the same interface
+\> -- {\bf Patch}: connected component of atoms on the boundary of one partner\\
+\>\> nb: typically: a binding patch at the interface of a complex\\
+\> -- {\bf Depth:} integer distance of one atom to the boundary of its patch
 \end{tabbing} 
 
 \sred{Problem:} given a molecular structure with two partners sharing an interface
 \begin{tabbing}
 \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \kill
-\> -- What is the {\bf depth of each atom} within its interface patch ?\\
-\> -- How to define a {\bf partial ordering} over the atoms related to depth ?\\
+\> -- What is the {\bf depth of each atom} within its patch?\\
+\> -- How can one define a {\bf partial order} over the atoms related to depth ?\\
 \end{tabbing} 
 
 \centerline{\includegraphics[width=9cm]{FIG/vorshell-1vfb-interfaces-atom-shelling-tree}}
@@ -691,7 +702,7 @@ area) ?
 \hrulefill
 
 \begin{columns}
-\column{.45\textwidth}
+\column{.5\textwidth}
 
 {\underline {\bf Output:} }\\
 \medskip
@@ -701,11 +712,12 @@ area) ?
 \hspace{0.03\linewidth}
 \= \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
  \> -- Vertex $=$ {\bf shell}\\
-\> \>  $\rightarrow$ c.c. of atoms with same depth\\
+\> \>  $\rightarrow$ connected component of atoms\\
+\>\> with same depth\\
  \> -- Edge : non empty intersection of shells\\
 \end{tabbing} 
 
-\column{.45\textwidth}
+\column{.4\textwidth}
 %\vspace{-0.5cm}
 \centerline{\includegraphics[width=4cm]{FIG/vorshell-1vfb-atom-shelling-tree-B}}
 \end{columns}
@@ -738,6 +750,7 @@ area) ?
 \> -- For each partner:\\
 \> \> computing the {\bf $\alpha$-complex of the partner}\\
 \> \> computing the {\bf boundary} of atoms at interface\\
+\> \> computing the {\bf connected components} of the interfacial atoms\\
 \> \> computing the {\bf depth} of each atom\\
 \> \> building the {\bf Atom Shelling Forest}
 \end{tabbing} 

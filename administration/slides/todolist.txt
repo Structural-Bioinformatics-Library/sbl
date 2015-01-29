@@ -4,6 +4,11 @@ compil windows
 libs used: mention also yum / apt-get etc
 integrate esbtl
 
+applis: on the 1st page, copy the 1 sentence description from the user manual
+
+
+vorshell and compatch: is a patch connected or not !?? fix the slides
+
 
 Picts for applis of the Conformational analysis group
 %%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
