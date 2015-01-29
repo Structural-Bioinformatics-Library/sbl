@@ -956,16 +956,15 @@ least two points from the boundary
 \sred{Terminology}
 \begin{tabbing}
 \hspace{0.03\linewidth} \= \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
-\> -- {\bf Conformation}: representation of a molecule as a $d$-dimensional point\\
-\> \> using internal coordinates of atoms\\
-\> \> using Cartesian coordinates of atoms\\
-\> -- {\bf Conformation ensemble}: family of conformations of the same molecule
+\> -- {\bf Conformation}: configuration of a molecular system (internal/Cartesian coords)\\
+\> -- {\bf Conformation ensemble}: collection of conformations
 \end{tabbing} 
 
-\sred{Problem:} given a conformation ensemble of a molecule
+\sred{Problem:} given a conformation ensemble
 \begin{tabbing}
 \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \kill
-\> -- How to assess the {\bf diversity} and the {\bf quality} of this ensemble ?
+\> -- How can one  assess the {\bf diversity} of this ensemble?\\
+\> -- How can one {\em portray it} in a lower dimensional space?
 \end{tabbing} 
 
 \centerline{\includegraphics[width=4.2cm]{FIG/sbl-conformational-analysis-bln69-landscape-sketch-with-lRMSD-v2}}
@@ -988,7 +987,7 @@ least two points from the boundary
 \sred{Conformation ensemble}
 \begin{tabbing}
 \hspace{0.03\linewidth} \= \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
-\> -- {\bf Conformations file(s)}: two file formats are possible\\
+\> -- {\bf Conformations file(s)}: supported file formats:\\
 \> \> a text file listing $d$-dimensional points (one per line, starting with the dimension)\\
 \> \> a text file listing PDB files, one PDB file per conformation
 \end{tabbing} 
@@ -996,7 +995,7 @@ least two points from the boundary
 \hrulefill
 
 \begin{columns}
-\column{.45\textwidth}
+\column{.5\textwidth}
 
 {\underline {\bf Output:} }\\
 \medskip
@@ -1013,14 +1012,17 @@ least two points from the boundary
 \begin{tabbing}
 \hspace{0.03\linewidth}
 \= \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
- \> -- Sampling diversity analysis\\
- \> -- Clustering based on density\\
- \> -- Comparison to known critical points
+\> -- Sampling diversity assessment (bounding box)\\
+\> -- Density based clustering\\
+\> -- \tored Comparison to reference set of conformations???\\
+\> -- Distance matrix computation\\
+\>\>  for low dimensional embedding (MDS, Isomap)
+
 \end{tabbing} 
 
-\column{.45\textwidth}
+\column{.4\textwidth}
 %\vspace{-0.5cm}
-\centerline{\includegraphics[width=4cm]{FIG/sbl-conformational-analysis-bln69-landscape-sketch-with-lRMSD-v2}}
+\centerline{\includegraphics[width=3cm]{FIG/sbl-conformational-analysis-bln69-landscape-sketch-with-lRMSD-v2}}
 \end{columns}
 
 \end{frame}
@@ -1039,20 +1041,23 @@ least two points from the boundary
 \begin{tabbing}
 \hspace{0.03\linewidth}
 \= \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
-\> -- {\bf Spatial search engine:} locating the nearest points to a given point\\
-\> -- {\bf Morse theory based analysis:} Morse persistent homology tools
+\> -- {\bf Spatial search engine:} algorithm to locate (approximate) nearest neighbors\\
+\>\> in a Euclidean or metric space\\
+\> -- {\bf Morse/persistence theories:} concepts and algorithms to analyze height fields\\
+\>\> and their {\em ruggedness / frustration}
 \end{tabbing} 
 
 \sred{Key steps} 
 \begin{tabbing}
 \hspace{0.03\linewidth}
 \= \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
-\> -- Computing of the {\bf nearest neighbors graph}\\
-\> \> using a spatial search engine as proximity forest\\
+\> -- Computing of the {\bf nearest neighbors graph} of the ensemble\\
+\> \> using a spatial search engine (e.g. proximity forests)\\
 \> -- Analyzing {\bf distances} between neighbors\\
-\> -- Analyzing {\bf the density} of the conformation ensemble\\
-\> \> using Morse theory based analysis\\
-\> -- Comparing conformations to a set of {\bf known critical points}
+\> -- Estimating the {\bf density} of conformations\\
+\> -- Analyzing {\bf the density} height field using Morse and
+persistence theories\\
+\>\tored  -- Comparing conformations to a set of {\bf known reference conformations}
 \end{tabbing} 
 
 \end{frame}
@@ -1101,16 +1106,15 @@ least two points from the boundary
 \sred{Terminology}
 \begin{tabbing}
 \hspace{0.03\linewidth} \= \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
-\> -- {\bf Conformation}: representation of a molecule as a $d$-dimensional point\\
-\> \> using internal coordinates of atoms\\
-\> \> using Cartesian coordinates of atoms\\
-\> -- {\bf Conformation ensemble}: family of conformations of the same molecule
+\> -- {\bf Conformation}: configuration of a molecular system (internal/Cartesian coords)\\
+\> -- {\bf Conformation ensemble}: collection of conformations
 \end{tabbing} 
 
 \sred{Problem:} given two conformation ensembles of two molecules
 \begin{tabbing}
 \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \kill
-\> -- How to compare the two ensembles ?
+\> -- How can one compare two such ensembles?\\
+\> -- \tored more questions??? we are a bit weak here
 \end{tabbing} 
 
 \centerline{\includegraphics[width=4.2cm]{FIG/sbl-conformational-ensembles-comparison}}
@@ -1133,7 +1137,7 @@ least two points from the boundary
 \sred{Conformation ensemble}
 \begin{tabbing}
 \hspace{0.03\linewidth} \= \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
-\> -- {\bf Conformations file(s)}: two file formats are possible\\
+\> -- {\bf Conformations file(s)}: supported file formats\\
 \> \> a text file listing $d$-dimensional points (one per line, starting with the dimension)\\
 \> \> a text file listing PDB files, one PDB file per conformation
 \end{tabbing} 
@@ -1150,9 +1154,9 @@ least two points from the boundary
 \begin{tabbing}
 \hspace{0.03\linewidth}
 \= \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
- \> -- {\bf sided} discrete Hausdorff distances:\\
+ \> -- {\bf one sided} Hausdorff distances:\\
  \> \>  $\max_{a\in A}\{\min_{b\in B}\{lRMSD(a, b)\}\}$\\
- \> -- discrete Hausdorff distance:\\
+ \> -- Hausdorff distance:\\
  \> \> {\bf maximum of sided} distances
 \end{tabbing} 
 
@@ -1184,7 +1188,8 @@ least two points from the boundary
 \begin{tabbing}
 \hspace{0.03\linewidth}
 \= \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
-\> -- Computing the {\bf sided discrete Hausdorff distances}
+\> -- Computing the {\bf sided discrete Hausdorff distances}\\
+\>\> using a spatial search engine (e.g. proximity forests)
 \end{tabbing} 
 
 \end{frame}
@@ -1235,19 +1240,19 @@ least two points from the boundary
 \sred{Terminology}
 \begin{tabbing}
 \hspace{0.03\linewidth} \= \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
-\> -- {\bf Conformation}: representation of a molecule as a $d$-dimensional point\\
-\> \> using internal / Cartesian coordinates of atoms\\
+\> -- {\bf Conformation}: configuration of a molecular system (internal/Cartesian coords)\\
 \> -- {\bf Elevated sample}: conformation elevated with its potential energy\\
 \> -- {\bf Sampled energy landscape}: set of elevated samples from the same molecule\\
-\> -- {\bf Transition graph}: graph such that:\\
+\> -- {\bf Transition graph (TG)}: graph whose\dots\\
 \> \> vertices are minima and $1$-saddles of a sampled energy landscape\\
 \> \> edges connect incident minima and $1$-saddles 
 \end{tabbing} 
 
-\sred{Problem:} given a data base of critical points of a sampled energy landscape
+\sred{Problem:} 
 \begin{tabbing}
 \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \kill
-\> -- How to {\bf build the transition graph} of this sampled energy landscape ?
+\> -- building a {\bf TG} from a database of critical points /  paths\\
+\> -- building a {\bf TG} from a collection of elevated  samples (possibly quenched)
 \end{tabbing} 
 
 \centerline{\includegraphics[width=4cm]{FIG/sbl-transition-graph-builder-montage}}
@@ -1262,6 +1267,9 @@ least two points from the boundary
 \footnotesize
 %\scriptsize
 %\tiny
+
+{
+\tored unclear which crit pts we need as input}
 
 
 {\underline {\bf Input:} }\\
@@ -1299,9 +1307,9 @@ least two points from the boundary
 \begin{tabbing}
 \hspace{0.03\linewidth}
 \= \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
- \> -- {\bf Simplified}\\
-\> \> by grouping not-persistent minima\\
- \> -- {\bf Vertex weighted} by the number of grouped minima
+\> -- {\bf un-processed}\\
+\> -- {\bf simplified} upon canceling non not-persistent minima\\
+\> -- \tored {\bf Vertex weighted} by the number of grouped minima???
 \end{tabbing} 
 
 \column{.3\textwidth}
@@ -1325,8 +1333,9 @@ least two points from the boundary
 \begin{tabbing}
 \hspace{0.03\linewidth}
 \= \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
-\> -- {\bf Spatial search engine:} locating the nearest points to a given point\\
-\> -- {\bf Morse theory based analysis:} Morse persistence homology tools
+\> -- {\bf Spatial search engine:} algorithm to locate (approximate) nearest neighbors\\
+\> -- {\bf Morse/persistence theories:} concepts and algorithms to analyze height fields\\
+\>\> and their {\em ruggedness / frustration}
 \end{tabbing} 
 
 \sred{Key steps} 
@@ -1334,10 +1343,10 @@ least two points from the boundary
 \hspace{0.03\linewidth}
 \= \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
 \> -- Computing of the {\bf nearest neighbors graph}\\
-\> \> using a spatial search engine as proximity forest\\
+\> \> using a spatial search engine (e.g. proximity forest)\\
 \> -- Simplifying {\bf not-persistent minima}\\
 \> \> using Morse theory based analysis\\
-\> -- Computing the {\bf transition graph}
+\> -- Computing the {\bf (simplified) transition graph}
 \end{tabbing} 
 
 \end{frame}
@@ -1386,8 +1395,7 @@ least two points from the boundary
 \sred{Terminology}
 \begin{tabbing}
 \hspace{0.03\linewidth} \= \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
-\> -- {\bf Conformation}: representation of a molecule as a $d$-dimensional point\\
-\> \> using internal / Cartesian coordinates of atoms\\
+\> -- {\bf Conformation}: configuration of a molecular system (internal/Cartesian coords)\\
 \> -- {\bf Elevated sample}: conformation elevated with its potential energy\\
 \> -- {\bf Sampled energy landscape}: set of elevated samples from the same molecule\\
 \> -- {\bf Transition graph}: graph such that:\\
@@ -1398,9 +1406,9 @@ least two points from the boundary
 \sred{Problem:} given the transition graph of a sampled energy landscape
 \begin{tabbing}
 \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \kill
-\> -- How to analyse:\\
-\> \>  its topology ?\\
-\> \>  persistence of its critical points ?
+\> -- Analyze its topology (\# cycles)\\
+\> -- Analyze the persistence of its basins\\
+\> -- Assign weights to the basins (requires samples to be quenched)
 \end{tabbing} 
 
 \centerline{\includegraphics[width=6cm]{FIG/sbl-landscape-analysis-horizontal}}
@@ -1438,7 +1446,8 @@ least two points from the boundary
 \begin{tabbing}
 \hspace{0.03\linewidth}
 \= \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
- \> -- Shortest paths between input landmarks
+\> -- Shortest paths between {\bf landmarks}\\
+\>\> i.e. conformations of special interest
 \end{tabbing} 
 
 \sred{Persistence Homology Analysis}
@@ -1447,13 +1456,13 @@ least two points from the boundary
 \= \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
  \> -- Persistence diagram of minima\\
  \> -- Disconnectivity Forest\\
- \> -- Stable Manifold Partition\\
- \> -- Sublevelset assignments\\
+ \> -- Assignment of samples to (persistent) minima\\
+ \> -- Extraction of sublevelsets
 \end{tabbing} 
 
 \column{.45\textwidth}
 %\vspace{-0.5cm}
-\centerline{\includegraphics[width=6cm]{FIG/sbl-landscape-analysis}}
+\centerline{\includegraphics[width=5cm]{FIG/sbl-landscape-analysis}}
 \end{columns}
 
 \end{frame}
@@ -1472,11 +1481,15 @@ least two points from the boundary
 \begin{tabbing}
 \hspace{0.03\linewidth}
 \= \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
-\> -- {\bf Morse theory based analysis:} Morse persistence homology tools:\\
-\> \> {\bf persistence diagram} : 2D plot representing birth and death of c.c.s\\
-\> \> {\bf disconnectivity forest}: graph representation of merge of c.c.s\\
-\> \> {\bf stable manifold partition}: basin-based partition of points\\
-\> \> {\bf sublevelset assignments}: watershed-based assignment of points
+\> -- {\bf Morse/persistence theories:} concepts and algorithms to analyze height fields\\
+\>\> and their {\em ruggedness / frustration}\\
+\> \> {\bf persistence diagram} : 2D plot representing the {\bf   stability} of basins\\
+\> \> {\bf disconnectivity forest}: graph representation of merge
+events between basins\\
+\> \> {\bf stable manifolds:} attraction basins of critical points\\
+\>\> (local minima in this context)\\
+\> \> {\bf sublevelset assignments}: attraction basins expurgated of
+high energy samples
 \end{tabbing} 
 
 \sred{Key steps} 
@@ -1485,7 +1498,8 @@ least two points from the boundary
 \= \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
 \> -- Computing of the {\bf landmark paths} of the transition graph\\
 \> \> loading a file listing the landmarks\\
-\> -- Analyzing {\bf persistence homology} of the transition graph\\
+\> -- Assigning samples to {\bf stable manifolds}\\
+\> -- Performing the  {\bf persistence analysis} from the transition graph\\
 \> \> using Morse theory based analysis
 \end{tabbing} 
 
@@ -1534,8 +1548,7 @@ least two points from the boundary
 \sred{Terminology}
 \begin{tabbing}
 \hspace{0.03\linewidth} \= \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
-\> -- {\bf Conformation}: representation of a molecule as a $d$-dimensional point\\
-\> \> using internal / Cartesian coordinates of atoms\\
+\> -- {\bf Conformation}: configuration of a molecular system (internal/Cartesian coords)\\
 \> -- {\bf Elevated sample}: conformation elevated with its potential energy\\
 \> -- {\bf Sampled energy landscape}: set of elevated samples from the same molecule\\
 \> -- {\bf Transition graph}: graph such that:\\
@@ -1546,8 +1559,8 @@ least two points from the boundary
 \sred{Problem:} given two transition graphs of two sampled energy landscapes
 \begin{tabbing}
 \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \kill
-\> -- How to {\bf compare the two transition graphs} ?\\
-\> -- How to compare them if {\bf vertices are weighted} by the size of their basin ?
+\> -- How can one  {\bf compare two transition graphs} ?\\
+\> -- How can one take into account the {\bf connectivity of basins} in the comparison?
 \end{tabbing} 
 
 \centerline{\includegraphics[width=3.6cm]{FIG/sbl-landscape-comparison}}
@@ -1586,8 +1599,9 @@ least two points from the boundary
 \begin{tabbing}
 \hspace{0.03\linewidth}
 \= \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
- \> -- {\bf Cost for transporting} vertices\\
- \> \> from source to target transition graph
+\> -- {\bf mapping between the vertices} of the landscapes\\
+\> \> with amount of mass transported\\
+\>\> from one basin to the other
 \end{tabbing} 
 
 \column{.45\textwidth}
@@ -1611,11 +1625,10 @@ least two points from the boundary
 \begin{tabbing}
 \hspace{0.03\linewidth}
 \= \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
-\> -- {\bf Earth mover distance}: algorithm for transporting weights\\
-\> \> from source vertices\\
-\> \> to target vertices\\
-\> -- {\bf Earth mover distance with connectivity constraints}: same but also\\
-\> \> checking connectivity of transported vertices between source and target graphs 
+\> -- {\bf Earth Mover Distance (EMD)}: metric associated with a linear program\\
+\> \> minimizing a transport cost from source to demand vertices\\
+\> -- {\bf Earth mover distance with connectivity constraints}: \\
+\>\> EMD type cost embedding connectivity constraints in the transport plan
 \end{tabbing} 
 
 \sred{Key steps} 
@@ -1623,8 +1636,8 @@ least two points from the boundary
 \hspace{0.03\linewidth}
 \= \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
 \> -- Computing the {\bf transportation plan} using:\\
-\> \> earth mover distance\\
-\> \> earth mover distance with connectivity constraints
+\> \> the earth mover distance, or\\
+\> \> the earth mover distance with connectivity constraints
 \end{tabbing} 
 
 \end{frame}
@@ -1655,31 +1668,29 @@ least two points from the boundary
 \sred{Large-scale experiments}
 \begin{tabbing}
 \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \kill 
-\> -- Execution of the {\bf same analysis over different data}\\
-\> \> e.g, computing the volume of molecules in a protein dataset\\
-\> -- How to sum-up the results ?\\
-\> -- How to extract particular statistics ?\\
-\> \> e.g, mean volume of lysines\\
-\> \> e.g, number of buried atoms per protein
+\> -- Repeating the {\bf same analysis over different data}\\
+\> \> e.g, computing the volume of molecules in a protein database\\
+\> -- How can one easily extract specific statistics\\
+\> \> (e.g: mean volume of lysines, \# buried atoms per protein, \dots)
 \end{tabbing} 
 
 \sred{XML Archives}
 \begin{tabbing}
 \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \kill 
-\> -- Low-level statistics of applications stored in XML files\\
+\> -- Statistics reported by binaries from the \sbl dumped into XML files\\
 \> \> using {\bf Boost.Serialization} library\\
-\> \> e.g, volumes and surfaces of restrictions of atoms\\
-\> -- XML files with {\bf identical data structure} for multiple runs of an application
+\> -- XML files have an {\bf identical data structure} for multiple runs of an application\\
+\> -- They can be queried using e.g. the XPath query language
 \end{tabbing}
 
-\sred{Parsing and Analysis}
+\sred{Parsing and Analysis of a collection of XML files:}
 \begin{tabbing}
 \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \kill 
-\> -- Make a database of XML files using PALSE\\
+\> -- Build a database of XML files using PALSE\\
 \> \> e.g, \beamercodec{PALSE\_xml\_DB.load\_from\_directory}\\
-\> -- Store in a list all data values w.r.t a path query\\
+\> -- Collect specific values of interest in lists, using an XML path query\\
 \> \> e.g, \beamercodec{PALSE\_xml\_DB.get\_all\_data\_values\_from\_database}\\
-\> -- Make basic statistics, 2D plots or histograms from data values lists\\
+\> -- Perform statistical / graphical analysis (plots, histograms)  from these lists\\
 \> \> e.g, \beamercodec{PALSE\_statistic\_handle.Rhist2d}
 \end{tabbing} 
 
