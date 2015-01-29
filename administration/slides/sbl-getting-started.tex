@@ -1,5 +1,5 @@
 
-\section{SBL: Getting Started}
+\section{\sbl: Getting Started}
 %%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
 %%startslide 
@@ -10,7 +10,7 @@
 %\scriptsize
 %\tiny
 
-\sred{Online Documentation:} \url{http://www.sbl.inria.fr/doc} (soon!)\\
+\sred{Online Documentation:} \url{http://www.sbl.inria.fr/doc}\\
 \medskip
 
 \sred{Package Based Documentation}
@@ -20,14 +20,14 @@
   \> \> the main page through the parts ({\bf Applications, Core, Models})\\
   \> \> the left side bar ({\bf Packages})\\
   \> -- Composition of a package documentation:\\
-  \> \> the {\bf User's Manual}, explaning how to use the package\\
-  \> \> the {\bf Reference Manual}, listing the contents of the package
+  \> \> the {\bf User's Manual}, high level presentation -- using the package\\
+  \> \> the {\bf Reference Manual}, low level presentation  --  content of the package
 \end{tabbing} 
 
 \sred{List of available features}
 \begin{tabbing}
   \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \kill
-  \> -- {\bf Binaries} repertoried on the Applications page\\
+  \> -- {\bf Binaries} listed from the \textbf{Applications} page\\
   \> -- {\bf Terminology / Bibliography} accessible from the main page
 \end{tabbing} 
 
@@ -45,14 +45,15 @@
 \sred{To be installed}
 \begin{tabbing}
   \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \kill
-  \> -- {\bf Boost}: utilities and combinatorial algorithms used in every packages\\
+  \> -- {\bf Boost}: utilities and combinatorial algorithms used in
+  several packages\\
   \> \> \url{http://www.boost.org}\\
-  \> -- {\bf CGAL} : computational geometric algorithms library\\
+  \> -- {\bf CGAL} : the Computational Geometry Algorithms Library\\
   \> \> \url{http://www.cgal.org}\\
   \> \> contains third party libraries: {\bf Gmp} and {\bf Mpfr}\\
   \> -- {\bf Mpfi} : multiple precision interval arithmetic library\\
   \> \> \url{http://perso.ens-lyon.fr/nathalie.revol/software.html}\\
-  \> -- All these libraries are {\bf avalaible from yum} in Fedora
+  \> -- All these libraries are {\bf available from yum} in Fedora
 \end{tabbing} 
 
 \sred{Third Party Libraries}
@@ -83,7 +84,7 @@
 \sred{Generic Library Installation}
 \begin{tabbing}
   \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \kill
-  \> -- Generic library $\rightarrow$ {\bf no compilation}\\
+  \> -- Generic C++ library $\rightarrow$ {\bf no compilation while installing}\\
   \> -- {\bf CMake} framework for installing (e.g. as root):\\
   \> \> \beamercodec{cd \$SBL\_DIR}\\
   \> \> \beamercodec{mkdir build; cd build}\\

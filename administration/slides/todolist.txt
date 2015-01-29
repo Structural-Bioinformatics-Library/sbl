@@ -1,4 +1,8 @@
 
+mention tutos in slides
+compil windows
+libs used: mention also yum / apt-get etc
+integrate esbtl
 
 
 Picts for applis of the Conformational analysis group

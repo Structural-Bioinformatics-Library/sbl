@@ -8,7 +8,7 @@
 
 %%startslide 
 \begin{frame}
-\frametitle{The Structural Bioinformatics Library (SBL): 101}
+\frametitle{The Structural Bioinformatics Library (\sbl): 101}
 %\small
 \footnotesize
 %\scriptsize
@@ -25,17 +25,18 @@
 \sred{Who for}
 \begin{tabbing}
 \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \kill
-\> -- {\bf End-Users} : $\sim 20$ compiled binaries solving specific problems\\
+\> -- {\bf End-Users} : compiled binaries solving specific problems\\
 %%
-\> -- {\bf Developpers} : create your own application using the Workflow framework\\
+\> -- {\bf Developers} : creating applications using\\
+\>\> \sbl C++ classes and the Workflow framework\\
 %%
-\> -- {\bf Contributors} : create generic packages "a la" CGAL
+\> -- {\bf Contributors} : create generic C++ packages "a la" CGAL
 \end{tabbing} 
 
 \sred{Platforms}
 \begin{tabbing}
 \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \kill
-\> --  {\bf Unix} (Linux and MacOS)
+\> --  {\bf Unix} (Linux and MacOS) and Windows
 \end{tabbing} 
 
 \sred{License}
@@ -43,7 +44,7 @@
 \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \kill
 \> -- Academic : {\bf open source} like\\
 %%
-\> -- Research : mention SBL in articles\\
+\> -- Research : mention \sbl in articles\\
 %%
 \> -- Industries : agreement required
 \end{tabbing} 
@@ -55,7 +56,7 @@
 
 %%startslide 
 \begin{frame}
-\frametitle{The SBL: Dissemination and Infrastructure}
+\frametitle{The \sbl: Dissemination and Infrastructure}
 %\small
 \footnotesize
 %\scriptsize
@@ -65,21 +66,23 @@
 \medskip
 %\begin{tabbing}
 %\hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \kill 
-%\> -- Access to sources and ressources linked to the SBL
+%\> -- Access to sources and ressources linked to the \sbl
 %\end{tabbing} 
 %%
 \sred{Downloads:} \url{http://sbl.inria.fr/downloads}
 \begin{tabbing}
 \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \kill 
-\> -- {\bf tarball} at each minor release of the SBL\\
+\> -- {\bf tarball} at each minor release of the \sbl\\
 \> -- {\bf git repository} in read-only access
 \end{tabbing} 
 %%
 \sred{Online Documentation:} \url{http://sbl.inria.fr/doc}
 \begin{tabbing}
 \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \kill 
-\> -- {\bf User's Manual} for a description of the use of the SBL\\
-\> -- {\bf Reference Manual} for a description of the classes of the SBL
+\> -- {\bf User's Manual} for a high level description on how to use
+the \sbl\\
+\> -- {\bf Reference Manual} for a low level description of the
+classes from the \sbl
 \end{tabbing} 
 %%
 \sred{Tutorials:} \url{http://sbl.inria.fr/tutorials}\\
@@ -116,7 +119,7 @@
 
 %%startslide 
 \begin{frame}
-\frametitle{The SBL for End-Users}
+\frametitle{The \sbl for End-Users}
 %\small
 \footnotesize
 %\scriptsize
@@ -155,9 +158,10 @@
 \begin{tabbing}
 \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \kill 
 \> -- Each application has its own {\bf User's Manual}\\
-\> \> how to use the application through {\bf examples}\\
-\> \> {\bf methods and algorithms} used for solving the problem\\
-\> \> interactive {\em workflow} of the application with the key steps
+\> \> {\bf Illustrative examples:} input, output\\
+\> \> {\bf Methods and algorithms} used to solve the problem\\
+\> \> {\bf Interactive workflow:} key steps and references to
+(C++,python) classes
 \end{tabbing} 
 %%
 
@@ -167,7 +171,7 @@
 
 %%startslide 
 \begin{frame}
-\frametitle{The SBL for Developpers}
+\frametitle{The \sbl for Developers}
 %\small
 \footnotesize
 %\scriptsize
@@ -177,18 +181,17 @@
 \sred{Versatile \textbf{library}  for non trivial modeling purposes}
 \begin{tabbing}
   \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \kill
-  \> -- First stage: focus on geometric,  topological, and combinatorial modeling\\
-  \> -- Second stage: towards dynamics and thermodynamics
+  \> -- Linking geometric,  topological, and combinatorial properties with\\
+  \>\> biological and bio-physical (dynamics, thermodynamics) properties
 \end{tabbing} 
 
 \sred{Wish list prompting generic C++ developments}
 \begin{tabbing}
   \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \kill
-  \> -- Versatility (accommodating various biophysical models)\\
-  \> -- Robustness (numeric)\\
+  \> -- Versatility: accommodating various biophysical models\\
+  \> -- Robustness, in particular numeric\\
   \> -- Execution efficiency\\
-  \> -- Code re-usability\\
-  \>  \> code duplication between applications.\\
+  \> -- Code re-usability: avoiding code duplication between applications\\
   \> -- Workflow management
 \end{tabbing} 
 
@@ -199,7 +202,7 @@
   \> -- End-user applications\\
   \> -- Intermediate: {\em modules}\\
   \> \> $\rightarrow$ black box transforming an input onto an output,\\
-  \> \> $\rightarrow$ workflow connecting the modules within an application.
+  \> \> $\rightarrow$ workflow connecting the modules within an application
 \end{tabbing}
  
 \sred{Developing an application}
@@ -216,7 +219,7 @@
 
 %%startslide 
 \begin{frame}
-\frametitle{The SBL for Contributors}
+\frametitle{The \sbl for Contributors}
 %\small
 \footnotesize
 %\scriptsize
@@ -226,17 +229,18 @@
 \sred{Package Based Library}
 \begin{tabbing}
 \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \kill 
-\> -- Package: {\bf independent part} of the library solving a given problem\\
-\> \> allows parallel developments of different packages in the SBL
+\> -- Package: {\bf independent part} of the library solving a
+specific problem,\\
+\> \> allowing parallel developments of different packages in the \sbl
 \end{tabbing} 
 %%
 
 \sred{Library Architecture}
 \begin{tabbing}
 \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \kill 
-\> -- {\bf Applications}: a package solved a given problem and leads to binaries\\
-\> -- {\bf Models}: a package is a concept offering a set of C++ models\\
-\> -- {\bf Core}: a package offers generic C++ algorithms and data structures
+\> -- {\bf Application package}: provides binaries solving  a specific problem\\
+\> -- {\bf Model package}: offers C++ models matching a C++ concept\\
+\> -- {\bf Core package:} implements generic C++ algorithms and data structures
 \end{tabbing} 
 %%
 
@@ -244,6 +248,7 @@
 \begin{tabbing}
 \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \kill 
 \> -- Development "a la" {\bf CGAL}\\
+\>\>  Computational Geometry Algorithms Library, see \url{www.cgal.org}\\
 \> -- Ideally, C++ classes are {\bf templated by}\\
 \> \> concepts available in Models packages\\
 \> \> concepts with default types\\
