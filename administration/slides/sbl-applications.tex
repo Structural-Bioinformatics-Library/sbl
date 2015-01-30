@@ -803,7 +803,7 @@ least two points from the boundary
 \> -- {\bf Partner}: a family of atoms (e.g, a chain in a molecular structure)\\
 \> -- {\bf Contact}: two atoms of $\neq$ partners in contact\\
 \> -- {\bf Interface}: set of contacts between two $\neq$ partners\\
-\> -- {\bf Patch}: c.c. of atoms of one partner at the same interface\\
+\> -- {\bf Patch}: connected component (c.c.) of interfacial atoms of one partner\\
 \> -- {\bf Shell}: c.c. of atoms of a patch sharing the same depth in the patch
 \end{tabbing} 
 
@@ -812,7 +812,7 @@ least two points from the boundary
 \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \kill
 \> -- How to {\bf compare those patches} ?\\
 \> \> geometrically ?\\
-\> \> topologically ?
+\> \> topologically (conservation of neighbors regardless of positions)?
 \end{tabbing} 
 
 \centerline{\includegraphics[width=7.5cm]{FIG/compatch-1vfb-patch-comparison}}
@@ -1408,7 +1408,8 @@ persistence theories\\
 \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \kill
 \> -- Analyze its topology (\# cycles)\\
 \> -- Analyze the persistence of its basins\\
-\> -- Assign weights to the basins (requires samples to be quenched)
+\> -- Assign weights to the basins (requires samples to be quenched,
+or eigenvalues)
 \end{tabbing} 
 
 \centerline{\includegraphics[width=6cm]{FIG/sbl-landscape-analysis-horizontal}}

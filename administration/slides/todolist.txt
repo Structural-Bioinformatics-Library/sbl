@@ -1,14 +1,41 @@
 
-mention tutos in slides
-compil windows
-libs used: mention also yum / apt-get etc
-integrate esbtl
-
-applis: on the 1st page, copy the 1 sentence description from the user manual
 
 
-vorshell and compatch: is a patch connected or not !?? fix the slides
+-- compil windows:
+* 
 
+#ifdef WINDOWS
+
+
+#endif
+
+-- libs used: mention also yum / apt-get / port (mac)
+
+-- integrate esbtl: later
+
+-- applis: on the 1st page, copy the 1 sentence description from the user manual
+
+-- vorshell and compatch: is a patch connected or not !?? fix the slides
+
+-- conf-sensemble analysis: how do we output the matrix of pairwise
+   distances (to be used by MDS / Isomap)?
+
+-- TG builder, estimating the volumes for the basins:
+
+* num samples if samples
+
+* if not, harmonic approx -> requires the list of eigenvalues for
+   each local min: option -H eigenfile
+
+* if simplif: volumes added
+
+
+-- conf ensemble analysis / cmp: all comparisons into sbl-cmp
+
+* boolean comparison: is present or not? output is a set of indices
+* cmp on distances; output is a number
+
+-- EL analysis: stats on path lengths
 
 Picts for applis of the Conformational analysis group
 %%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
