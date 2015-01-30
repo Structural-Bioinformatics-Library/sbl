@@ -2,6 +2,7 @@
 #define INSTANTIATIONS_H_
 
 #include <boost/serialization/export.hpp>
+#include <boost/graph/graph_concepts.hpp>
 
 // Points in d-dimenions, and point cloud
 //i===============================================================================
@@ -43,7 +44,7 @@ typedef T_point_cloud_slice<Point_cloud>  Point_cloud_slice;
 #include "LogWeightProb.h"
     
 
-template <class Kernel, class Pair>
+template <class Kernel, class Pair, class DistFunctor=typename Kernel::Squared_distance_d>
 struct Distance
 {
 public:
@@ -52,7 +53,7 @@ public:
   typedef FT         ElementType;
   typedef FT         ResultType;
 private:
-  static typename Kernel::Squared_distance_d s_dist; //it's a functor, then I need an instance object
+  DistFunctor s_dist; //it's a functor, then I need an instance object
 public:
   inline FT operator()(const Pair& p, const Pair& q)const{return s_dist(*p.first, *q.first);}
   template <class U, class V>
@@ -70,8 +71,70 @@ public:
   }
 };
 
+// template <class Kernel, class Pair>
+// typename Kernel::Squared_distance_d  Distance<Kernel, Pair>::s_dist;
+
+#include <math.h>    
+
 template <class Kernel, class Pair>
-typename Kernel::Squared_distance_d  Distance<Kernel, Pair>::s_dist;
+struct MinkowskiDistance
+{
+public:
+  typedef typename Kernel::FT     FT;
+  typedef Pair Point;
+  typedef FT         ElementType;
+  typedef FT         ResultType;
+
+  template <class U, class V>
+  inline ResultType accum_dist(const U& a, const V& b, std::size_t)const
+  {
+    FT power=1./3.;
+    return std::pow(a-b,power);
+  }
+  template <class Iterator1, class Iterator2>
+  inline ResultType operator()(Iterator1 a, Iterator2 b, std::size_t size, ResultType worst_dist = -1)const
+  {
+    ResultType res = 0;
+    for(unsigned i = 0; i < size; i++, a++, b++)
+      res += this->accum_dist(*a, *b, size);
+    return res;
+  }
+};
+
+
+
+
+
+
+#include <CGAL/Weighted_Minkowski_distance.h>
+
+// template <class Kernel>
+// class MinkowskiDistance{
+// public:
+//   typedef typename Kernel::FT     FT;
+//   typedef typename Kernel::Point_d     Point_d;
+// 
+// 
+//   FT operator()(Point_d p, Point_d q){
+//     std::vector<FT> weights(1.,p.dimension());
+// 
+//     FT power = 1./3.;
+//     
+//     std::cout<<"computing minkowski for "<<p<<" and "<<std::endl<<q<<std::endl;
+//     std::cout<<"power: "<<power<<std::endl;
+//     
+// 
+//     CGAL::Weighted_Minkowski_distance<Kernel> mink(power,p.dimension(),weights);
+//     FT res= mink.transformed_distance(p,q);
+//     
+//     std::cout<<"result: "<< res << std::endl;
+//     
+//     return res;
+//   }
+//   
+// };
+
+
 
 template <class Pair>
 struct Is_lower_point
@@ -206,13 +269,17 @@ double K_C_power_of_log_of_N<SizeType>::c;
 
 typedef Constant_PFS<Sym_type, Point_d, WP, P0Dist_T> ConstantPFS;
 
+//default sqDistance
+//typedef Distance<Kernel_d, Pair> DistanceT;
 
-typedef CADS::T_ANN_metric_space_proximity_tree<Distance<Kernel_d, Pair> >    ANN_proximity_tree;
+typedef MinkowskiDistance<Kernel_d, Pair > DistanceT;
+
+typedef CADS::T_ANN_metric_space_proximity_tree<DistanceT >    ANN_proximity_tree;
 //#define PROXTREES 
-#if PROXTREES
+#ifdef PROXTREES
 typedef CADS::T_ANN_meta<ANN_proximity_tree, Is_lower_point<Pair> > KNN;
 #else
-typedef SBL::CADS::T_ANN_FLANN_wrapper<Distance<Kernel_d, Pair>, Get_point<Pair> >       KNN;
+typedef SBL::CADS::T_ANN_FLANN_wrapper<DistanceT, Get_point<Pair> >       KNN;
 #endif
 
 typedef Point_cloud::CountVec CountVec;
