@@ -89,7 +89,7 @@ public:
   inline ResultType accum_dist(const U& a, const V& b, std::size_t)const
   {
     FT power=1./3.;
-    return std::pow(a-b,power);
+    return std::pow(std::abs(a-b),power);
   }
   template <class Iterator1, class Iterator2>
   inline ResultType operator()(Iterator1 a, Iterator2 b, std::size_t size, ResultType worst_dist = -1)const
