@@ -9,18 +9,12 @@
 
 #endif
 
--- libs used: mention also yum / apt-get / port (mac)
-
 -- integrate esbtl: later
 
--- applis: on the 1st page, copy the 1 sentence description from the user manual
-
--- vorshell and compatch: is a patch connected or not !?? fix the slides
-
 -- conf-sensemble analysis: how do we output the matrix of pairwise
-   distances (to be used by MDS / Isomap)?
+   distances (to be used by MDS / Isomap)? DONE in slides, to be done in C++
 
--- TG builder, estimating the volumes for the basins:
+-- TG builder, estimating the volumes for the basins:DONE in slides, to be done in C++
 
 * num samples if samples
 
@@ -29,13 +23,13 @@
 
 * if simplif: volumes added
 
+LATTER TO BE MOVED IN EL ANALYSIS ????
 
--- conf ensemble analysis / cmp: all comparisons into sbl-cmp
+-- conf ensemble analysis / cmp: all comparisons into sbl-cmp DONE in slides, to be done in C++
 
 * boolean comparison: is present or not? output is a set of indices
 * cmp on distances; output is a number
 
--- EL analysis: stats on path lengths
 
 Picts for applis of the Conformational analysis group
 %%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
