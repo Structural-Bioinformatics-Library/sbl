@@ -270,9 +270,9 @@ double K_C_power_of_log_of_N<SizeType>::c;
 typedef Constant_PFS<Sym_type, Point_d, WP, P0Dist_T> ConstantPFS;
 
 //default sqDistance
-//typedef Distance<Kernel_d, Pair> DistanceT;
+typedef Distance<Kernel_d, Pair> DistanceT;
 
-typedef MinkowskiDistance<Kernel_d, Pair > DistanceT;
+//typedef MinkowskiDistance<Kernel_d, Pair > DistanceT;
 
 typedef CADS::T_ANN_metric_space_proximity_tree<DistanceT >    ANN_proximity_tree;
 //#define PROXTREES 
