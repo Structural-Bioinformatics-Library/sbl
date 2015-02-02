@@ -1,0 +1,17 @@
+Front page:
+
+-- What is the SBL ? abstract of the SBL
+
+-- How to get the SBL ? short explanation of the different ways to
+   download (git) + link to the web page for the downloads (page
+   listing the bundles, 1 per minor release, order is most recent
+   first)
+
+-- Documentation. short explanation on the structure of the
+   documentation + link to the main documentation (user + ref
+   ?) + links to main tutorials
+
+-- SBL Community. short explanation on the contents + contact adresses
+   + links to the bugzilla page, FAQ page and media page (slides,
+   videos, articles)
+

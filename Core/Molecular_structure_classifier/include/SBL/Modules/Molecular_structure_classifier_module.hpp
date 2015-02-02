@@ -238,12 +238,6 @@ namespace SBL
     
     public:
 
-      //! \copydoc SBL::Modules::Module_base::get_options(void)const
-      inline const boost::program_options::options_description* get_options(void)const;
-
-      //! \copydoc SBL::Modules::Module_base::get_options(void)
-      inline boost::program_options::options_description*& get_options(void);
-
       //! \copydoc SBL::Modules::Module_base::check_options
       inline bool check_options(std::string& message)const;
 
@@ -367,11 +361,7 @@ namespace SBL
     T_Molecular_structure_classifier_module<ModuleTraits>::
     is_runnable(void)const
     {
-      return
-	this->m_molecular_model != NULL &&
-	this->m_partner_classifier != NULL &&
-	this->m_mediator_classifier != NULL &&
-	this->m_extra_classifier != NULL;
+      return true;
     }
 
     template <class ModuleTraits>
@@ -440,22 +430,6 @@ namespace SBL
     get_name(void)const
     {
       return "SBL::Modules::T_Molecular_structure_classifier_module";
-    }
-
-    template <class ModuleTraits>
-    const boost::program_options::options_description*
-    T_Molecular_structure_classifier_module<ModuleTraits>::
-    get_options(void)const
-    {
-      return Base::get_options();
-    }
-
-    template <class ModuleTraits>
-    boost::program_options::options_description*&
-    T_Molecular_structure_classifier_module<ModuleTraits>::
-    get_options(void)
-    {
-      return Base::get_options();
     }
 
     template <class ModuleTraits>

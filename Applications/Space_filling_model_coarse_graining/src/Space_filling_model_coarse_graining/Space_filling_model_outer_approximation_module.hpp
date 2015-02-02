@@ -178,7 +178,7 @@ namespace SBL
 
       //! \copydoc Outer_approximation_builder::Sphere_3
       typedef typename Outer_approximation_builder::Sphere_3                              Sphere_3;
-
+      
     private:
 
       //! \copydoc Outer_approximation_builder::Point_3
@@ -203,7 +203,7 @@ namespace SBL
       std::vector<Sphere_3>        m_outer_approximation;
 
       //! Parameter controlling the precision of the sampling.
-      double                       m_epsilon_sampling;
+      static double                s_epsilon_sampling;
 
       //! \cond INTERNAL_PUBLIC_METHODS
 
@@ -272,11 +272,8 @@ namespace SBL
     
     public:
 
-      //! \copydoc SBL::Modules::Module_base::get_options(void)const
-      inline const boost::program_options::options_description* get_options(void)const;
-
-      //! \copydoc SBL::Modules::Module_base::get_options(void)
-      inline boost::program_options::options_description*& get_options(void);
+      //! \copydoc SBL::Modules::Module_base::add_options(void)const
+      inline boost::program_options::options_description add_options(void)const;
 
       //! \copydoc SBL::Modules::Module_base::check_options
       inline bool check_options(std::string& message)const;
@@ -296,22 +293,21 @@ namespace SBL
     //! \cond INTERNAL_PUBLIC_METHODS
 
     template<class ModuleTraits>
+    double T_Space_filling_model_outer_approximation_module<ModuleTraits>::s_epsilon_sampling = 0.1;
+
+    template<class ModuleTraits>
     T_Space_filling_model_outer_approximation_module<ModuleTraits>::
     T_Space_filling_model_outer_approximation_module(void)
-      : Base("Outer Approximation"),
-	m_boundary(NULL),
-	m_epsilon_sampling(0.1)
+      : Base(),
+	m_boundary(NULL)
     {
-      Base::get_options()->add_options()
-	("epsilon-sampling",boost::program_options::value<double>(&this->m_epsilon_sampling)->default_value(0.1),"epsilon value for the sampling");
     }
 
     template<class ModuleTraits>
     T_Space_filling_model_outer_approximation_module<ModuleTraits>::
     T_Space_filling_model_outer_approximation_module(const Self& other)
       : Base(),
-	m_boundary(NULL),
-	m_epsilon_sampling(other.m_epsilon_sampling)
+	m_boundary(NULL)
     {
     }
 
@@ -354,7 +350,6 @@ namespace SBL
     T_Space_filling_model_outer_approximation_module<ModuleTraits>::
     run(bool verbose, std::ostream& out)
     {
-
       this->m_outer_approximation.clear();
 
       Sampler sampler;
@@ -365,7 +360,7 @@ namespace SBL
 	input_spheres.push_back(Sphere_3(it->point().point(), it->point().weight()));
 
       std::vector<Point_3> sampling;
-      sampler(*this->m_boundary, this->m_epsilon_sampling, std::back_inserter(sampling));
+      sampler(*this->m_boundary, Self::s_epsilon_sampling, std::back_inserter(sampling));
   
       Outer_approximation_builder builder;
       builder(this->m_inner_approximation.begin(), this->m_inner_approximation.end(), 
@@ -378,7 +373,7 @@ namespace SBL
     T_Space_filling_model_outer_approximation_module<ModuleTraits>::
     is_runnable(void)const
     {
-      return this->m_boundary != NULL && !this->m_inner_approximation.empty();
+      return true;
     }
 
     template<class ModuleTraits>
@@ -405,19 +400,14 @@ namespace SBL
     }
 
     template<class ModuleTraits>
-    const boost::program_options::options_description*
+    boost::program_options::options_description
     T_Space_filling_model_outer_approximation_module<ModuleTraits>::
-    get_options(void)const
+    add_options(void)const
     {
-      return Base::get_options();
-    }
-
-    template<class ModuleTraits>
-    boost::program_options::options_description*&
-    T_Space_filling_model_outer_approximation_module<ModuleTraits>::
-    get_options(void)
-    {
-      return Base::get_options();
+      boost::program_options::options_description options("Outer Approximation");
+      options.add_options()
+	("epsilon-sampling",boost::program_options::value<double>(&Self::s_epsilon_sampling)->default_value(0.1),"epsilon value for the sampling");
+      return options;
     }
 
     template<class ModuleTraits>
@@ -434,10 +424,10 @@ namespace SBL
     get_output_prefix(void)const
     {
       std::string prefix = Base::get_output_prefix();
-      if(this->m_epsilon_sampling != 0.1)
+      if(Self::s_epsilon_sampling != 0.1)
 	{
 	  std::ostringstream oss;
-	  oss << "_epsilon_sampling_" << this->m_epsilon_sampling << "_";
+	  oss << "_epsilon_sampling_" << Self::s_epsilon_sampling << "_";
 	  std::string str = oss.str();
 	  std::size_t pos = str.find_first_of('.');
 	  if(pos != std::string::npos)
@@ -453,28 +443,24 @@ namespace SBL
     T_Space_filling_model_outer_approximation_module<ModuleTraits>::
     report(const std::string& prefix)
     { 
-      boost::regex re("(.*)_(\\d+)_$");
-      boost::cmatch matches;
-      bool b = boost::regex_match(prefix.c_str(), matches, re);
-      assert(b);
-      std::string new_prefix(matches[1].first, matches[1].second);
-      std::istringstream iss(std::string(matches[2].first, matches[2].second));
-      unsigned index;
-      iss >> index;
-      std::string f_name1 = new_prefix + "__outer_approximation.txt";
-      std::ofstream out1(f_name1.c_str(), index == 1 ? std::ios_base::out : std::ios_base::app);
+      std::string f_name1 = prefix + "_outer_approximation.txt";
+      std::ofstream out1(f_name1.c_str(), Base::get_report_mode());
       for(unsigned i = 0; i < this->m_outer_approximation.size(); i++)
-	out1 << this->m_outer_approximation[i] << std::endl;
+	out1 << this->m_outer_approximation[i].center().x() << " " 
+	     << this->m_outer_approximation[i].center().y() << " " 
+	     << this->m_outer_approximation[i].center().z() << " " 
+	     << this->m_outer_approximation[i].squared_radius() << std::endl;
       out1.close();
 
-      std::string f_name2 = new_prefix + "__approximations.vmd";
+      std::string f_name2 = prefix + "_approximations.vmd";
+      // std::ofstream out2(f_name2.c_str(), Base::get_report_mode());
       std::ofstream out2(f_name2.c_str(), std::ios_base::app);
 
       SBL::IO::VMD_drawer drawer(out2);
-      if(index == 1)
-	drawer.make_new_molecule("Outer Approximation");
+      if(Base::get_report_mode() == std::ios_base::app)
+      drawer.set_top_molecule("Outer Approximation");
       else
-	drawer.set_top_molecule("Outer Approximation");
+       	drawer.make_new_molecule("Outer Approximation");
       
       drawer.set_graphics_transparent(true);
       drawer.set_graphics_color("green");

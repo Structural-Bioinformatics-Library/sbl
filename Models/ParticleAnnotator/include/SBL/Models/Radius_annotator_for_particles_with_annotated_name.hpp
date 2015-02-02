@@ -122,7 +122,7 @@ namespace SBL
 
     private:
 
-      std::string               m_radii_file_name;
+      static std::string        s_radii_file_name;
 
       std::map<std::string, FT> m_radii_map;
 
@@ -131,31 +131,37 @@ namespace SBL
     public:
 
       inline T_Radius_annotator_for_particles_with_annotated_name(void)
-	: Base("Radius Annotator"),
+	: Base(),
 	  m_field_type(NO_FIELD_TYPE)
       {
-	this->set_options(*Base::get_options());
       }
 
       inline ~T_Radius_annotator_for_particles_with_annotated_name(void)
       {
       }
 
-      inline bool set_options(boost::program_options::options_description& options)
+      inline bool set_options(boost::program_options::options_description& options)const
       {
 	options.add_options()
-	  ("atomic-group-radii",boost::program_options::value<std::string>(&this->m_radii_file_name),"Atomic group radii file name");
+	  ("atomic-group-radii",boost::program_options::value<std::string>(&Self::s_radii_file_name),"Atomic group radii file name");
 	return true;
+      }
+
+      inline boost::program_options::options_description add_options(void)const
+      {
+	boost::program_options::options_description options("Radius Annotator");
+	this->set_options(options);
+	return options;
       }
 
       inline bool check_options(std::string& message)const
       {
-	if(this->m_radii_file_name.compare("") == 0)
+	if(Self::s_radii_file_name.compare("") == 0)
 	  return true;
-	std::ifstream in(this->m_radii_file_name.c_str());
+	std::ifstream in(Self::s_radii_file_name.c_str());
 	if(!in.is_open())
 	  {
-	    message = "Error: cannot open atomic group radii file: " + this->m_radii_file_name;
+	    message = "Error: cannot open atomic group radii file: " + Self::s_radii_file_name;
 	    return false;
 	  }
 	else
@@ -165,7 +171,7 @@ namespace SBL
 
       inline std::string get_output_prefix(void)const
       {
-	boost::filesystem::path path(this->m_radii_file_name);
+	boost::filesystem::path path(Self::s_radii_file_name);
 	std::ostringstream prefix_oss;
 	prefix_oss << "_atomic_group_radii_"  << path.stem().string() << "_";
 	return prefix_oss.str();
@@ -173,14 +179,14 @@ namespace SBL
 
       inline bool load(bool verbose, std::ostream& out)
       {
-	if(this->m_radii_file_name.compare("") == 0)
+	if(Self::s_radii_file_name.compare("") == 0)
 	  {
 	    this->m_field_type = ANNOTATED_NAME_FIELD_TYPE;
 	    Default_radii_for_particles_with_annotated_name()(this->m_radii_map);
 	    return true;
 	  }
 
-	std::ifstream in(this->m_radii_file_name.c_str());
+	std::ifstream in(Self::s_radii_file_name.c_str());
 	std::string field;
 	in >> field;
 	if(field.compare("annotated_name") == 0)
@@ -225,6 +231,10 @@ namespace SBL
       }
 
     };
+    
+    template <class NT, class SetRadius>
+    std::string
+    T_Radius_annotator_for_particles_with_annotated_name<NT, SetRadius>::s_radii_file_name = "";
 
   }//end namespace Models
 

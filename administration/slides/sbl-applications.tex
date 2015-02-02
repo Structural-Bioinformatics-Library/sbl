@@ -1,0 +1,1819 @@
+
+\section{The SBL for End-users: Applications}
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\subsection{Space Filling Models}
+%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
+
+%%startslide 
+\begin{frame}
+\frametitle{Space Filling Model dependencies}
+%\small
+\footnotesize
+%\scriptsize
+%\tiny
+
+\centerline{\includegraphics[height=5.8cm]{\wsbladmintex/FIG/dependencies-space-filling-model}}
+\end{frame}
+%%endslide
+
+%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
+%% Bundle BIF
+
+%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
+
+%%startslide
+{
+\setbeamercolor{background canvas}{bg=lightgray}
+\begin{frame}
+\frametitle{Bundle: Binary Interfaces Finder}
+%\small
+\footnotesize
+%\scriptsize
+%\tiny
+
+\vspace{-1.cm}
+\centerline{\hfill \includegraphics[width=0.3\textheight]{FIG/Space_filling_model_interface_finder_logo}}
+
+\sred{Brief}
+\begin{tabbing}
+\hspace{0.03\linewidth} = \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
+\> -- Create the graph of binary interfaces\\
+\> \> reporting all non empty binary interfaces within a molecular complex
+\end{tabbing}
+
+\sred{Executables}
+\begin{tabbing}
+\hspace{0.03\linewidth} = \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
+\> -- \codec{sbl-bif-domains-atomic.exe}\\
+\> -- \codec{sbl-bif-chains-atomic.exe}
+\end{tabbing}
+\medskip
+
+\end{frame}
+%%endslide
+}
+
+%%startslide 
+\begin{frame}
+\frametitle{sbl-bif-domains-atomic.exe: Goals}
+%\small
+\footnotesize
+%\scriptsize
+%\tiny
+
+\sred{Terminology}
+\begin{tabbing}
+\hspace{0.03\linewidth} \= \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
+\> -- {\bf Partner}: a collection of atoms (e.g: polypeptide chain, domain)\\
+\> -- {\bf Contact}: two atoms of $\neq$ partners making a {\em contact}\\
+\> -- {\bf Interface}: set of contacts between two $\neq$ partners
+\end{tabbing} 
+
+\sred{Problem:} given partners defining a molecular structure
+\begin{tabbing}
+\hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \kill
+\> -- {\bf List all interfaces} between partners\\
+\> -- Report simple statistics for each interface: {\bf \# particles, \# c.c.s}
+\end{tabbing} 
+
+\centerline{\includegraphics[width=8cm]{FIG/4D10-COP9signalosome-bif-montage}}
+
+\end{frame}
+%%endslide
+
+%%startslide 
+\begin{frame}
+\frametitle{sbl-bif-domains-atomic.exe: IO}
+%\small
+\footnotesize
+%\scriptsize
+%\tiny
+
+{\underline {\bf Input:} }\\
+\medskip
+
+\sred{Molecular structure}
+\begin{tabbing}
+\hspace{0.03\linewidth} \= \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
+\> -- {\bf PDB}: file with options (load water, hetero-atoms, etc...)\\
+\> -- {\bf Atomic group radii}: model for the radii of atoms (e.g, default is vdW model)
+\end{tabbing} 
+
+\sred{Specification of partners}
+\begin{tabbing}
+\hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \kill
+\> -- {\bf Partners decomposition:} file describing the partners\\
+\> \> partners specified by chains\\
+\> \> partners specified by domains within chains
+\end{tabbing} 
+
+%\vspace{-0.5cm}
+\hrulefill
+
+
+\begin{columns}
+\column{.45\textwidth}
+
+{\underline {\bf Output:} }\\
+\medskip
+
+\sred{Binary Interfaces Graph}
+\begin{tabbing}
+\hspace{0.03\linewidth}
+\= \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
+\> -- {\bf Vertex}: partner id\\
+\> -- {\bf Edge}  : interface between partners\\
+\> \> \# atoms\\
+\> \> \# c.c.\\
+\end{tabbing} 
+
+\column{.45\textwidth}
+%\vspace{-0.5cm}
+\centerline{\includegraphics[width=3.5cm]{FIG/Space_filling_model_interface_finder_logo}}
+\end{columns}
+
+\end{frame}
+%%endslide
+
+
+%%startslide 
+\begin{frame}
+\frametitle{sbl-bif-domains-atomic.exe: Methods}
+%\small
+\footnotesize
+%\scriptsize
+%\tiny
+
+\sred{Key notions}
+\begin{tabbing}
+\hspace{0.03\linewidth}
+\= \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
+\> --{\bf Voronoi diagram:} spatial partition induced by the atoms\\
+\> --{\bf $\alpha$-complex:} simplicial complex included in the Delaunay (regular) triangulation\\
+\> --{\bf Voronoi restriction:} intersection of an atom with its Voronoi cell\\
+\> --{\bf Solvent Accessible Model (SAM):} van der Waals model with radius expansion\\
+\> --{\bf Contact:} atoms whose Voronoi restrictions intersect in the SAM\\
+\> --{\bf BSA of a partner:} Buried Surface Area for this partner,
+w.r.t. its complement
+\end{tabbing} 
+
+\sred{Key steps} 
+\begin{tabbing}
+\hspace{0.03\linewidth}
+\= \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
+\> -- Computing the {\bf $\alpha$-complex} of the input atoms\\
+\> -- Classifying the {\bf contacts} between different partners\\
+\> -- Computing the {\bf connected components} of non-empty interfaces\\
+\> -- Computing the {\bf binary interfaces graph}\\
+\> -- Optionally : computing the {\bf BSA} for each partner 
+\end{tabbing} 
+\end{frame}
+%%endslide
+
+%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
+%% Bundle Intervor
+%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
+
+
+%%startslide
+{
+\setbeamercolor{background canvas}{bg=lightgray}
+\begin{frame}
+\frametitle{Bundle: Intervor}
+%\small
+\footnotesize
+%\scriptsize
+%\tiny
+
+\vspace{-0.5cm}
+\centerline{\hfill \includegraphics[width=0.3\textheight]{FIG/Space_filling_model_interface_logo}}%
+
+\sred{Brief}
+\begin{tabbing}
+\hspace{0.03\linewidth} = \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
+\> -- Model interfaces within a macro-molecular assembly,\\
+\> \>  at atomic or coarse grain resolution\\
+\> -- The interface particles are reported, together with a number of\\
+\> \> geometric, topological and bio-physical statistics describing the interface
+\end{tabbing}
+
+\sred{Executables}
+\begin{tabbing}
+\hspace{0.03\linewidth} \= \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
+\> -- \codec{sbl-intervor-ABW-atomic.exe}\\
+\> -- \codec{sbl-intervor-ABW-coarse-grain-one-per-residue.exe}\\
+\> -- \codec{sbl-intervor-ABW-coarse-grain-two-per-residue.exe}\\
+\> -- \codec{sbl-intervor-IGAgW-atomic.exe}\\
+\> -- \codec{sbl-intervor-IGAgW-coarse-grain-one-per-residue.exe}\\
+\> -- \codec{sbl-intervor-IGAgW-coarse-grain-two-per-residue.exe}\\
+\> -- \codec{sbl-intervor-loaded-labels-atomic.exe}
+\end{tabbing} 
+\medskip
+
+\end{frame}
+%%endslide
+}
+
+%%startslide 
+\begin{frame}
+\frametitle{sbl-intervor-ABW-atomic.exe: Goals}
+%\small
+\footnotesize
+%\scriptsize
+%\tiny
+
+\sred{Terminology}
+\begin{tabbing}
+\hspace{0.03\linewidth} \= \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
+\> -- {\bf Partner}: a family of atoms (e.g, a chain in a molecular structure)\\
+\> -- {\bf Mediator}: molecules / atoms in between two partners (e.g, interfacial water)\\
+\> -- {\bf Contact}: two atoms of $\neq$ partners in contact, even through a mediator\\
+\> -- {\bf Interface}: set of contacts between two $\neq$ partners\\ 
+\> \>{\bf bicolor} (without mediator), {\bf mediated} (only with mediator), {\bf tricolor} (all) 
+\end{tabbing} 
+
+\sred{Problem:} given a molecular structure with its partners
+\begin{tabbing}
+\hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \kill
+\> -- What are the bicolor, mediated and tricolor {\bf interfaces} ?\\
+\> -- What are their geometry / topology ? (e.g, {\bf \# particles}, {\bf \# c.c.s})
+\end{tabbing} 
+
+\centerline{\includegraphics[width=9cm]{FIG/fig_intervor_bioinfo-v2-horizontal}}
+
+\end{frame}
+%%endslide
+
+%%startslide 
+\begin{frame}
+\frametitle{sbl-intervor-ABW-atomic.exe: IO}
+%\small
+\footnotesize
+%\scriptsize
+%\tiny
+
+{\underline {\bf Input:} }\\
+\medskip
+
+\sred{Molecular structure}
+\begin{tabbing}
+\hspace{0.03\linewidth} \= \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
+\> -- {\bf PDB}: file with options (load water, hetero-atoms, etc...)\\
+\> -- {\bf Atomic group radii}: model for the radii of atoms (e.g, default is vdW model)
+\end{tabbing} 
+
+\sred{Partners definition}
+\begin{tabbing}
+\hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \kill
+\> -- From chains specifying the partners {\bf A} and partner {\bf
+  B}\\
+\> -- From a forest of trees representing a hierarchy of labels
+\end{tabbing} 
+
+\hrulefill
+
+
+\begin{columns}
+\column{.45\textwidth}
+
+{\underline {\bf Output:} }\\
+\medskip
+
+\sred{Interfaces}
+\begin{tabbing}
+\hspace{0.03\linewidth}
+\= \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
+\> -- Bicolor, mediated and tricolor\\
+\> -- Decomposed by c.c.\\
+\> -- Colored by depth
+\end{tabbing} 
+
+\column{.45\textwidth}
+%\vspace{-0.5cm}
+\centerline{\includegraphics[width=6cm]{FIG/fig_intervor_bioinfo-results}}
+\end{columns}
+
+\end{frame}
+%%endslide
+
+
+%%startslide 
+\begin{frame}
+\frametitle{sbl-intervor-ABW-atomic.exe: Methods}
+%\small
+\footnotesize
+%\scriptsize
+%\tiny
+
+\sred{Key notions}
+\begin{tabbing}
+\hspace{0.03\linewidth}
+\= \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
+\> --{\bf Voronoi diagram:} spatial partition induced by the atoms\\
+\> --{\bf $\alpha$-complex:} simplicial complex included in the Delaunay (regular) triangulation\\
+\> --{\bf Voronoi restriction:} intersection of an atom with its Voronoi cell\\
+\> --{\bf Solvent Accessible Model (SAM):} van der Waals model with radius expansion\\
+\> --{\bf Contact:} atoms whose Voronoi restrictions intersect in the SAM\\
+\> --{\bf BSA of a partner:} Buried Surface Area of the partner w.r.t. its complement\\
+\> --{\bf Shelling order:} depth of the Voronoi face dual of a contact in the interface
+\end{tabbing} 
+
+\sred{Key steps} 
+\begin{tabbing}
+\hspace{0.03\linewidth}
+\= \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
+\> -- Computing the {\bf $\alpha$-complex} of the input atoms\\
+\> -- Classifying the {\bf contacts} between $\neq$ chains / domains\\
+\> -- Computing the {\bf connected components} of non-empty interfaces\\
+\> -- Computing the {\bf interfaces} (bicolor, mediated and tricolor)\\
+\> -- Optionally : computing the {\bf BSA} for each partner\\
+\> -- Optionally : computing the {\bf shelling order} of each c.c. of tricolor interface
+\end{tabbing} 
+
+\end{frame}
+%%endslide
+
+
+%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
+%% Bundle Vorlume
+%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
+
+%%startslide
+{
+\setbeamercolor{background canvas}{bg=lightgray}
+\begin{frame}
+\frametitle{Bundle: Vorlume}
+%\small
+\footnotesize
+%\scriptsize
+%\tiny
+
+\vspace{-1.cm}
+\centerline{\hfill \includegraphics[width=0.3\textheight]{FIG/Space_filling_model_surface_volume_logo}}
+
+
+\sred{Brief}
+\begin{tabbing}
+\hspace{0.03\linewidth} = \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
+\> -- Numerically certified estimates of the surface area and volume of a model:\\
+\> \> collection of balls, e.g. van der Waals or solvent accessible model
+\end{tabbing}
+
+\sred{Executables}
+\begin{tabbing}
+\hspace{0.03\linewidth} = \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
+\> -- \codec{sbl-vorlume-txt.exe}\\
+\> -- \codec{sbl-vorlume-pdb.exe}
+\end{tabbing}
+\medskip
+
+\end{frame}
+%%endslide
+}
+
+%%startslide 
+\begin{frame}
+\frametitle{sbl-vorlume-pdb.exe: Goals}
+%\small
+\footnotesize
+%\scriptsize
+%\tiny
+
+%\sred{Terminology}
+%\begin{tabbing}
+%\hspace{0.03\linewidth} \= \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
+%\> -- {\bf Boundary}: what do I mean ?\\
+%\> -- {\bf Cavity}: what do I mean ?
+%\end{tabbing} 
+
+\sred{Problem:} given a molecular structure
+\begin{tabbing}
+\hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \kill
+\> -- What is the {\bf surface area / volume} of the union of the atoms ?\\
+\> -- What are the surface areas and volumes contributed by the
+individual atoms?\\
+%\> \>  What is the surface area / volume of the {\bf cavities} ?\\
+\> -- What are the atoms which  are {\bf buried} (i.e with no surface
+area) ?
+\end{tabbing} 
+
+\centerline{\includegraphics[width=4cm]{FIG/vorlume-restrictions}}
+
+\end{frame}
+%%endslide
+
+%%startslide 
+\begin{frame}
+\frametitle{sbl-vorlume-pdb.exe: IO}
+%\small
+\footnotesize
+%\scriptsize
+%\tiny
+
+
+{\underline {\bf Input:} }\\
+\medskip
+
+\sred{Molecular structure}
+\begin{tabbing}
+\hspace{0.03\linewidth} \= \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
+\> -- {\bf PDB}: file with options (load water, hetero-atoms, etc...)\\
+\> -- {\bf Atomic group radii}: model for the radii of atoms (e.g, default is vdW model)
+\end{tabbing} 
+
+\hrulefill
+
+\begin{columns}
+\column{.55\textwidth}
+
+{\underline {\bf Output:} }\\
+\medskip
+
+\sred{Boundary of the Union of Balls}
+\begin{tabbing}
+\hspace{0.03\linewidth}
+\= \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
+ \> -- Spherical caps\\
+ \> -- Circular arcs (intersection of 2 atomic spheres)\\
+ \> -- Vertices (intersection of 3 atomic spheres)
+\end{tabbing}
+
+\sred{Volume and Surface areas}
+\begin{tabbing}
+\hspace{0.03\linewidth}
+\= \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
+\> -- Decomposition per atom, using restrictions
+\end{tabbing} 
+
+\column{.35\textwidth}
+%\vspace{-0.5cm}
+\centerline{\includegraphics[width=3.5cm]{FIG/Space_filling_model_surface_volume_logo}}
+\end{columns}
+
+\end{frame}
+%%endslide
+
+
+%%startslide 
+\begin{frame}
+\frametitle{sbl-vorlume-pdb.exe: Methods}
+%\small
+\footnotesize
+%\scriptsize
+%\tiny 
+
+\sred{Key notions}
+\begin{tabbing}
+\hspace{0.03\linewidth}
+\= \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
+\> --{\bf Voronoi diagram:} spatial partition induced by the atoms\\
+\> --{\bf $\alpha$-complex:} simplicial complex included in the Delaunay (regular) triangulation\\
+\> --{\bf Voronoi restriction:} intersection of an atom with its Voronoi cell
+\end{tabbing} 
+
+\sred{Key steps} 
+\begin{tabbing}
+\hspace{0.03\linewidth}
+\= \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
+\> -- Computing the {\bf $\alpha$-complex} of the atoms\\
+\> -- Computing the {\bf boundary} of  the union of the atoms\\
+\> -- Computing the {\bf surface area} of each restriction of the atoms to its Voronoi cell\\
+\> -- Computing the {\bf volume} of each atomic restriction,\\
+\> \> using its partition into pyramids
+\end{tabbing} 
+\end{frame}
+%%endslide
+
+
+%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
+%% Bundle Ballcovor
+%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
+
+%%startslide
+{
+\setbeamercolor{background canvas}{bg=lightgray}
+\begin{frame}
+\frametitle{Bundle: Ballcovor}
+%\small
+\footnotesize
+%\scriptsize
+%\tiny
+
+\vspace{-1.cm}
+\centerline{\hfill
+  \includegraphics[width=0.3\textheight]{FIG/Space_filling_model_coarse_graining_logo}}
+
+\sred{Brief}
+\begin{tabbing}
+\hspace{0.03\linewidth} = \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
+\> -- Various volume based geometric approximation schemes\\
+\> \>  to coarse grain molecular models defined by unions of balls
+\end{tabbing}
+
+\sred{Executables}
+\begin{tabbing}
+\hspace{0.03\linewidth} = \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
+\> -- \codec{sbl-ballcovor-txt.exe}\\
+\> -- \codec{sbl-ballcovor-pdb-U.exe}\\
+\> -- \codec{sbl-ballcovor-pdb-A.exe}\\
+\> -- \codec{sbl-ballcovor-pdb-C.exe}
+\end{tabbing}
+\medskip
+
+\end{frame}
+%%endslide
+}
+
+
+%%startslide 
+\begin{frame}
+\frametitle{sbl-ballcovor-pdb-U.exe: Goals}
+%\small
+\footnotesize
+%\scriptsize
+%\tiny
+
+\sred{Terminology}
+\begin{tabbing}
+\hspace{0.03\linewidth} \= \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
+%\> -- {\bf Concentric balls}: two 3D balls with the same center but different radii\\
+\> -- {\bf Inner approximation}: a set of 3D balls included in the
+input molecule\\
+\>\> nb: missed volume should be minimized\\
+\> -- {\bf Outer approximation}: a set of 3D balls containing the
+input molecule\\
+\>\> nb: extra volume should be minimized\\
+\> -- {\bf Volume preserving approximation}:\\
+\>\>  a set of 3D balls whose volume matches that of the input molecule
+\end{tabbing} 
+
+\sred{Problems:} given a budget of $n$ balls
+\begin{tabbing}
+\hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \kill
+\> -- Find the {\bf best inner} approximation with $n$ balls\\
+\> -- Find the {\bf best concentric outer} approximation with $n$ balls\\
+\> -- Combine inner/outer approximations into {\bf volume preserving} approximation
+\end{tabbing} 
+
+\vspace{-0.4cm}
+\centerline{\includegraphics[width=6.4cm]{FIG/1fin-montage-v2}}
+
+\end{frame}
+%%endslide
+
+%%startslide 
+\begin{frame}
+\frametitle{sbl-ballcovor-pdb-U.exe: IO}
+%\small
+\footnotesize
+%\scriptsize
+%\tiny
+
+{\underline {\bf Input:} }\\
+\medskip
+
+\sred{Molecular structure}
+\begin{tabbing}
+\hspace{0.03\linewidth} \= \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
+\> -- {\bf PDB}: file with options (load water, hetero-atoms, etc...)\\
+\> -- {\bf Atomic group radii}: model for the radii of atoms (e.g, default is vdW model)
+\end{tabbing} 
+
+\hrulefill
+
+\begin{columns}
+\column{.45\textwidth}
+
+{\underline {\bf Output:} }\\
+\medskip
+
+\sred{Balls defining the} 
+\begin{tabbing}
+\hspace{0.03\linewidth}
+\= \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
+\> -- Inner approximations\\
+\> -- Outer approximations\\
+\> -- Volume preserving approximations
+\end{tabbing} 
+
+\column{.45\textwidth}
+%\vspace{-0.5cm}
+\centerline{\includegraphics[width=3.5cm]{FIG/Space_filling_model_coarse_graining_logo}}
+\end{columns}
+
+\end{frame}
+%%endslide
+
+
+%%startslide 
+\begin{frame}
+\frametitle{sbl-ballcovor-pdb-U.exe: Methods}
+%\small
+\footnotesize
+%\scriptsize
+%\tiny
+
+\sred{Key notions}
+\begin{tabbing}
+\hspace{0.03\linewidth}
+\= \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
+\> --{\bf $\alpha$-complex:} simplicial complex included in the Delaunay (regular) triangulation\\
+\> --{\bf Medial-axis:} points in $\mathbb{R}^3$ equidistant from at
+least two points from the boundary
+\end{tabbing} 
+
+\sred{Key steps} 
+\begin{tabbing}
+\hspace{0.03\linewidth}
+\= \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
+\> -- Computing the {\bf $\alpha$-complex} of the input atoms\\
+\> -- Computing the {\bf boundary} of the union of the input atoms\\
+ -- Computing the {\bf Voronoi diagram} of vertices of the boundary   the union\\
+\> -- Computing the {\bf medial-axis} of the union of the input atoms\\
+\> -- Computing the {\bf inner approximation}\\
+\> \> using greedy strategy selecting the balls centered on vertices of the medial-axis\\
+\> -- Optional: computing the {\bf outer approximation}\\
+\> \> by growing the balls of the inner approximation\\
+\> -- Optional: computing the {\bf volume preserving approximation}\\
+\> \> by computing a linear interpolation of the radii of inner and outer balls
+\end{tabbing} 
+
+\end{frame}
+%%endslide
+
+
+
+%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
+%% Bundle Vorshell
+%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
+
+
+%%startslide
+{
+\setbeamercolor{background canvas}{bg=lightgray}
+\begin{frame}
+\frametitle{Bundle: Vorshell}
+%\small
+\footnotesize
+%\scriptsize
+%\tiny
+
+\vspace{-1.cm}
+\centerline{\hfill \includegraphics[width=0.3\textheight]{FIG/Space_filling_model_shelling_diagram_surface_encoding_logo}}
+
+
+\sred{Brief}
+\begin{tabbing}
+\hspace{0.03\linewidth} = \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
+\> -- Provide several encodings of a binding patch, and notably the atom shelling tree\\
+\> \> generalizes core-rim models\\
+\> -- Binding patches can be compared using Compatch
+\end{tabbing}
+
+\sred{Executables}
+\begin{tabbing}
+\hspace{0.03\linewidth} = \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
+\> -- \codec{sbl-vorshell-ABW-atomic.exe}\\
+\> -- \codec{sbl-vorshell-IGAgW-atomic.exe}
+\end{tabbing}
+\medskip
+
+\end{frame}
+%%endslide
+}
+
+
+%%startslide 
+\begin{frame}
+\frametitle{sbl-vorshell-ABW-atomic.exe: Goals}
+%\small
+\footnotesize
+%\scriptsize
+%\tiny
+
+\sred{Terminology}
+\begin{tabbing}
+\hspace{0.03\linewidth} \= \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
+\> -- {\bf Partner}: a family of atoms (e.g, a chain in a molecular structure)\\
+\> -- {\bf Contact}: two atoms of $\neq$ partners in contact\\
+\> -- {\bf Interface}: set of contacts between two $\neq$ partners\\
+\> -- {\bf Patch}: connected component (c.c.) of atoms on the boundary of one partner\\
+\>\> nb: typically: a binding patch at the interface of a complex\\
+\> -- {\bf Depth:} integer distance of one atom to the boundary of its patch
+\end{tabbing} 
+
+\sred{Problem:} given a molecular structure with two partners sharing an interface
+\begin{tabbing}
+\hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \kill
+\> -- What is the {\bf depth of each atom} within its patch?\\
+\> -- How can one define a {\bf partial order} over the atoms related to depth ?\\
+\end{tabbing} 
+
+\centerline{\includegraphics[width=9cm]{FIG/vorshell-1vfb-interfaces-atom-shelling-tree}}
+
+\end{frame}
+%%endslide
+
+%%startslide 
+\begin{frame}
+\frametitle{sbl-vorshell-ABW-atomic.exe: IO}
+%\small
+\footnotesize
+%\scriptsize
+%\tiny
+
+
+{\underline {\bf Input:} }\\
+\medskip
+
+\sred{Molecular structure}
+\begin{tabbing}
+\hspace{0.03\linewidth} \= \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
+\> -- {\bf PDB}: file with options (load water, hetero-atoms, etc...)\\
+\> -- {\bf Atomic group radii}: model for the radii of atoms (e.g, default is vdW model)
+\end{tabbing} 
+
+\sred{Partners definition}
+\begin{tabbing}
+\hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \kill
+\> -- Specification of chains of partner {\bf A} and partner {\bf B}
+\end{tabbing} 
+
+\hrulefill
+
+\begin{columns}
+\column{.5\textwidth}
+
+{\underline {\bf Output:} }\\
+\medskip
+
+\sred{Atom shelling tree}
+\begin{tabbing}
+\hspace{0.03\linewidth}
+\= \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
+ \> -- Vertex $=$ {\bf shell}\\
+\> \>  $\rightarrow$ connected component of atoms\\
+\>\> with same depth\\
+ \> -- Edge : non empty intersection of shells\\
+\end{tabbing} 
+
+\column{.4\textwidth}
+%\vspace{-0.5cm}
+\centerline{\includegraphics[width=4cm]{FIG/vorshell-1vfb-atom-shelling-tree-B}}
+\end{columns}
+
+\end{frame}
+%%endslide
+
+
+%%startslide 
+\begin{frame}
+\frametitle{sbl-vorshell-ABW-atomic.exe: Methods}
+%\small
+\footnotesize
+%\scriptsize
+%\tiny 
+
+\sred{Key notions}
+\begin{tabbing}
+\hspace{0.03\linewidth}
+\= \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
+\> --{\bf $\alpha$-complex:} simplicial complex included in the Delaunay (regular) triangulation
+\end{tabbing} 
+
+\sred{Key steps} 
+\begin{tabbing}
+\hspace{0.03\linewidth}
+\= \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
+\> -- Computing the {\bf $\alpha$-complex} of the input atoms\\
+\> -- Computing the {\bf interface} between the two partners\\
+\> -- For each partner:\\
+\> \> computing the {\bf $\alpha$-complex of the partner}\\
+\> \> computing the {\bf boundary} of atoms at interface\\
+\> \> computing the {\bf connected components} of the interfacial atoms\\
+\> \> computing the {\bf depth} of each atom\\
+\> \> building the {\bf Atom Shelling Forest}
+\end{tabbing} 
+\end{frame}
+%%endslide
+
+
+%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
+%% Bundle Compatch
+%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
+
+
+
+
+%%startslide
+{
+\setbeamercolor{background canvas}{bg=lightgray}
+\begin{frame}
+\frametitle{Bundle: Compatch}
+%\small
+\footnotesize
+%\scriptsize
+%\tiny
+
+\vspace{-1.cm}
+\centerline{\hfill \includegraphics[width=0.3\textheight]{FIG/Space_filling_model_shelling_diagram_comparison_logo}}
+
+
+\sred{Brief}
+\begin{tabbing}
+\hspace{0.03\linewidth} = \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
+\> -- Comparison of binding patches as computed in Vorshell\\
+\> -- The binding patches may be compared from\\
+\> \> a geometric standpoint\\
+\> \> a topological standpoint: more lenient
+\end{tabbing}
+
+\sred{Executables}
+\begin{tabbing}
+\hspace{0.03\linewidth} = \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
+\> -- \codec{sbl-compatch.exe}
+\end{tabbing}
+\medskip
+
+\end{frame}
+%%endslide
+}
+
+%%startslide 
+\begin{frame}
+\frametitle{sbl-compatch.exe: Goals}
+%\small
+\footnotesize
+%\scriptsize
+%\tiny
+
+\sred{Terminology}
+\begin{tabbing}
+\hspace{0.03\linewidth} \= \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
+\> -- {\bf Partner}: a family of atoms (e.g, a chain in a molecular structure)\\
+\> -- {\bf Contact}: two atoms of $\neq$ partners in contact\\
+\> -- {\bf Interface}: set of contacts between two $\neq$ partners\\
+\> -- {\bf Patch}: connected component (c.c.) of interfacial atoms of one partner\\
+\> -- {\bf Shell}: c.c. of atoms of a patch sharing the same depth in the patch
+\end{tabbing} 
+
+\sred{Problem:} given two patches from $\neq$ interfaces of $\neq$ molecular structures
+\begin{tabbing}
+\hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \kill
+\> -- How to {\bf compare those patches} ?\\
+\> \> geometrically ?\\
+\> \> topologically (conservation of neighbors regardless of positions)?
+\end{tabbing} 
+
+\centerline{\includegraphics[width=7.5cm]{FIG/compatch-1vfb-patch-comparison}}
+
+\end{frame}
+%%endslide
+
+%%startslide 
+\begin{frame}
+\frametitle{sbl-compatch.exe: IO}
+%\small
+\footnotesize
+%\scriptsize
+%\tiny
+
+
+{\underline {\bf Input:} }\\
+\medskip
+
+\sred{Patches}
+\begin{tabbing}
+\hspace{0.03\linewidth} \= \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
+\> -- {\bf Atom Shelling Trees}: each patch is represented by a tree\\
+\> \>  encoded as a XML archive
+\end{tabbing} 
+
+\hrulefill
+
+\begin{columns}
+\column{.45\textwidth}
+
+{\underline {\bf Output:} }\\
+\medskip
+
+\sred{Match and Scores}
+\begin{tabbing}
+\hspace{0.03\linewidth}
+\= \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
+ \> -- Bipartite graph containing:\\
+ \> \> the two original trees\\
+ \> \> weighted edges between vertices of trees\\
+ \> \> \> $\rightarrow$ {\bf match between the shells}\\
+ \> -- {\bf Score} for matching the two patches
+\end{tabbing} 
+
+\column{.45\textwidth}
+%\vspace{-0.5cm}
+\centerline{\includegraphics[width=4cm]{FIG/compatch-1vfb-A-B-comparison}}
+\end{columns}
+
+\end{frame}
+%%endslide
+
+
+%%startslide 
+\begin{frame}
+\frametitle{sbl-compatch.exe: Methods}
+%\small
+\footnotesize
+%\scriptsize
+%\tiny 
+
+\sred{Key notions} 
+\begin{tabbing}
+\hspace{0.03\linewidth}
+\= \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
+\> -- {\bf Tree Edit Distance}: algorithm for comparing two trees\\
+\> \> based on score for morphing source vertices to target vertices\\
+\> -- {\bf Topological Score}: difference of size of the shells\\
+\> -- {\bf Geometric Score}: distance between atoms of the shells
+\end{tabbing} 
+
+\sred{Key steps} 
+\begin{tabbing}
+\hspace{0.03\linewidth}
+\= \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
+\> -- Computing the {\bf Tree Edit Distance} between the two patches\\
+\> -- Building the {\bf match} between the two patches
+\end{tabbing} 
+
+\end{frame}
+%%endslide
+
+
+
+
+\subsection{Conformational Analysis}
+%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
+
+%%startslide 
+\begin{frame}
+\frametitle{Conformational Analysis dependencies}
+%\small
+\footnotesize
+%\scriptsize
+%\tiny
+
+\centerline{\includegraphics[height=6cm]{\wsbladmintex/FIG/dependencies-conformational-analysis}}
+\end{frame}
+%%endslide
+
+%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
+%% Bundle Conformational Ensemble Analysis
+%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
+
+
+
+
+%%startslide
+{
+\setbeamercolor{background canvas}{bg=lightgray}
+\begin{frame}
+\frametitle{Bundle: Conformational Ensemble Analysis}
+%\small
+\footnotesize
+%\scriptsize
+%\tiny
+
+\vspace{-1.cm}
+\centerline{\hfill \includegraphics[width=0.3\textheight]{FIG/sbl-conformational-analysis-bln69-landscape-sketch-with-lRMSD-v2}}
+
+
+\sred{Brief}
+\begin{tabbing}
+\hspace{0.03\linewidth} = \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
+\> -- Various analysis on conformational ensembles:\\
+\> \>  sampling diversity\\
+\> \> density-based clustering
+\end{tabbing}
+
+\sred{Executables}
+\begin{tabbing}
+\hspace{0.03\linewidth} = \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
+\> -- \codec{sbl-conf-ensemble-analysis.exe}
+\end{tabbing}
+\medskip
+
+\end{frame}
+%%endslide
+}
+
+%%startslide 
+\begin{frame}
+\frametitle{sbl-conf-ensemble-analysis.exe: Goals}
+%\small
+\footnotesize
+%\scriptsize
+%\tiny
+
+\sred{Terminology}
+\begin{tabbing}
+\hspace{0.03\linewidth} \= \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
+\> -- {\bf Conformation}: configuration of a molecular system (internal/Cartesian coords)\\
+\> -- {\bf Conformation ensemble}: collection of conformations
+\end{tabbing} 
+
+\sred{Problem:} given a conformation ensemble
+\begin{tabbing}
+\hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \kill
+\> -- How can one  assess the {\bf diversity} of this ensemble?\\
+\> -- How can one {\em portray it} in a lower dimensional space?
+\end{tabbing} 
+
+\centerline{\includegraphics[width=4.2cm]{FIG/sbl-conformational-analysis-bln69-landscape-sketch-with-lRMSD-v2}}
+
+\end{frame}
+%%endslide
+
+%%startslide 
+\begin{frame}
+\frametitle{sbl-conf-ensemble-analysis.exe: IO}
+%\small
+\footnotesize
+%\scriptsize
+%\tiny
+
+
+{\underline {\bf Input:} }\\
+\medskip
+
+\sred{Conformation ensemble}
+\begin{tabbing}
+\hspace{0.03\linewidth} \= \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
+\> -- {\bf Conformations file(s)}: supported file formats:\\
+\> \> a text file listing $d$-dimensional points (one per line, starting with the dimension)\\
+\> \> a text file listing PDB files, one PDB file per conformation
+\end{tabbing} 
+
+\hrulefill
+
+\begin{columns}
+\column{.5\textwidth}
+
+{\underline {\bf Output:} }\\
+\medskip
+
+\sred{Nearest Neighbors Graph}
+\begin{tabbing}
+\hspace{0.03\linewidth}
+\= \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
+\> -- Vertices $=$ conformations\\
+\> -- Edges $=$ nearest neighbors w.r.t lRMSD
+\end{tabbing} 
+
+\sred{Analysis}
+\begin{tabbing}
+\hspace{0.03\linewidth}
+\= \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
+\> -- Sampling diversity assessment (bounding box)\\
+\> -- Density based clustering\\
+\> -- Distance matrix computation\\
+\>\>  for low dimensional embedding (MDS, Isomap)
+
+\end{tabbing} 
+
+\column{.4\textwidth}
+%\vspace{-0.5cm}
+\centerline{\includegraphics[width=3cm]{FIG/sbl-conformational-analysis-bln69-landscape-sketch-with-lRMSD-v2}}
+\end{columns}
+
+\end{frame}
+%%endslide
+
+
+%%startslide 
+\begin{frame}
+\frametitle{sbl-conf-ensemble-analysis.exe: Methods}
+%\small
+\footnotesize
+%\scriptsize
+%\tiny 
+
+\sred{Key notions} 
+\begin{tabbing}
+\hspace{0.03\linewidth}
+\= \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
+\> -- {\bf Spatial search engine:} algorithm to locate (approximate) nearest neighbors\\
+\>\> in a Euclidean or metric space\\
+\> -- {\bf Morse/persistence theories:} concepts and algorithms to analyze height fields\\
+\>\> and their {\em ruggedness / frustration}
+\end{tabbing} 
+
+\sred{Key steps} 
+\begin{tabbing}
+\hspace{0.03\linewidth}
+\= \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
+\> -- Computing of the {\bf nearest neighbors graph} of the ensemble\\
+\> \> using a spatial search engine (e.g. proximity forests)\\
+\> -- Analyzing {\bf distances} between neighbors\\
+\> -- Estimating the {\bf density} of conformations\\
+\> -- Analyzing {\bf the density} height field using Morse and
+persistence theories
+\end{tabbing} 
+
+\end{frame}
+%%endslide
+
+
+%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
+%% Bundle Conformational Ensemble Comparison
+%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
+
+
+
+
+%%startslide
+{
+\setbeamercolor{background canvas}{bg=lightgray}
+\begin{frame}
+\frametitle{Bundle: Conformational Ensemble Comparison}
+%\small
+\footnotesize
+%\scriptsize
+%\tiny
+
+\vspace{-1.cm}
+\centerline{\hfill \includegraphics[width=0.3\textheight]{FIG/sbl-conformational-ensembles-comparison}}
+
+
+\sred{Brief}
+\begin{tabbing}
+\hspace{0.03\linewidth} = \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
+\> -- Create the graph of binary interfaces\\
+\> \> reporting all non empty binary interfaces within a molecular complex
+\end{tabbing}
+
+\sred{Executables}
+\begin{tabbing}
+\hspace{0.03\linewidth} = \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
+\> -- \codec{sbl-conf-ensemble-comparison.exe}
+\end{tabbing}
+\medskip
+
+\end{frame}
+%%endslide
+}
+
+%%startslide 
+\begin{frame}
+\frametitle{sbl-conf-ensemble-comparison.exe: Goals}
+%\small
+\footnotesize
+%\scriptsize
+%\tiny
+
+\sred{Terminology}
+\begin{tabbing}
+\hspace{0.03\linewidth} \= \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
+\> -- {\bf Conformation}: configuration of a molecular system (internal/Cartesian coords)\\
+\> -- {\bf Conformation ensemble}: collection of conformations
+\end{tabbing} 
+
+\sred{Problem:} given two conformation ensembles of two molecules
+\begin{tabbing}
+\hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \kill
+\> -- How can one compare two such ensembles?\\
+\> -- \toblue How to find common conformations in both ensembles ? \toblack
+\end{tabbing} 
+
+\centerline{\includegraphics[width=4.2cm]{FIG/sbl-conformational-ensembles-comparison}}
+
+\end{frame}
+%%endslide
+
+%%startslide 
+\begin{frame}
+\frametitle{sbl-conf-ensemble-comparison.exe: IO}
+%\small
+\footnotesize
+%\scriptsize
+%\tiny
+
+
+{\underline {\bf Input:} }\\
+\medskip
+
+\sred{Conformation ensemble}
+\begin{tabbing}
+\hspace{0.03\linewidth} \= \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
+\> -- {\bf Conformations file(s)}: supported file formats\\
+\> \> a text file listing $d$-dimensional points (one per line, starting with the dimension)\\
+\> \> a text file listing PDB files, one PDB file per conformation
+\end{tabbing} 
+
+\hrulefill
+
+\begin{columns}
+\column{.45\textwidth}
+
+{\underline {\bf Output:} }\\
+\medskip
+
+\sred{Discrete Hausdorff Distance}
+\begin{tabbing}
+\hspace{0.03\linewidth}
+\= \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
+ \> -- {\bf one sided} Hausdorff distances:\\
+ \> \>  $\max_{a\in A}\{\min_{b\in B}\{lRMSD(a, b)\}\}$\\
+ \> -- Hausdorff distance:\\
+ \> \> {\bf maximum of sided} distances
+\end{tabbing} 
+
+\sred{List of common conformations}
+\begin{tabbing}
+\hspace{0.03\linewidth}
+\= \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
+ \> -- list of pairs of indices
+\end{tabbing} 
+
+\column{.45\textwidth}
+%\vspace{-0.5cm}
+\centerline{\includegraphics[width=4cm]{FIG/sbl-conformational-ensembles-comparison}}
+\end{columns}
+
+\end{frame}
+%%endslide
+
+
+%%startslide 
+\begin{frame}
+\frametitle{sbl-conf-ensemble-comparison.exe: Methods}
+%\small
+\footnotesize
+%\scriptsize
+%\tiny 
+
+%\sred{Key notions} 
+%\begin{tabbing}
+%\hspace{0.03\linewidth}
+%\= \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
+%\> -- todo
+%\end{tabbing} 
+
+\sred{Key steps} 
+\begin{tabbing}
+\hspace{0.03\linewidth}
+\= \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
+\> -- Computing the {\bf sided discrete Hausdorff distances}\\
+\> -- \toblue Comparing conformations to a set of {\bf reference conformations}\toblack
+\end{tabbing} 
+
+\end{frame}
+%%endslide
+
+
+
+%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
+%% Bundle Transition Graph Builder
+%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
+
+
+
+
+%%startslide
+{
+\setbeamercolor{background canvas}{bg=lightgray}
+\begin{frame}
+\frametitle{Bundle: Transition Graph Builder}
+%\small
+\footnotesize
+%\scriptsize
+%\tiny
+
+\vspace{-1.cm}
+\centerline{\hfill \includegraphics[width=0.3\textheight]{FIG/sbl-transition-graph-builder-montage}}
+
+
+\sred{Brief}
+\begin{tabbing}
+\hspace{0.03\linewidth} = \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
+\> -- Compare two conformational ensembles\\
+\> \> computing the Hausdorff distance between the two ensembles\\
+\> \> finding the common conformations in the two ensembles
+\end{tabbing}
+
+\sred{Executables}
+\begin{tabbing}
+\hspace{0.03\linewidth} = \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
+\> -- \codec{sbl-transition-graph-builder-from-DB-of-critical-points.exe}\\
+\> -- \codec{sbl-transition-graph-builder-from-sampled-energy-landscape.exe}
+\end{tabbing}
+\medskip
+
+\end{frame}
+%%endslide
+}
+
+%%startslide 
+\begin{frame}
+\frametitle{sbl-transition-graph-builder-from-DB-of-critical-points.exe: Goals}
+%\small
+\footnotesize
+%\scriptsize
+%\tiny
+
+\sred{Terminology}
+\begin{tabbing}
+\hspace{0.03\linewidth} \= \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
+\> -- {\bf Conformation}: configuration of a molecular system (internal/Cartesian coords)\\
+\> -- {\bf Elevated sample}: conformation elevated with its potential energy\\
+\> -- {\bf Sampled energy landscape}: set of elevated samples from the same molecule\\
+\> -- {\bf Transition graph (TG)}: graph whose\dots\\
+\> \> vertices are minima and $1$-saddles of a sampled energy landscape\\
+\> \> edges connect incident minima and $1$-saddles 
+\end{tabbing} 
+
+\sred{Problem:} 
+\begin{tabbing}
+\hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \kill
+\> -- building a {\bf TG} from a database of critical points /  paths\\
+\> -- building a {\bf TG} from a collection of elevated  samples (possibly quenched)
+\end{tabbing} 
+
+\centerline{\includegraphics[width=4cm]{FIG/sbl-transition-graph-builder-montage}}
+
+\end{frame}
+%%endslide
+
+%%startslide 
+\begin{frame}
+\frametitle{sbl-transition-graph-builder-from-DB-of-critical-points.exe: IO}
+%\small
+\footnotesize
+%\scriptsize
+%\tiny
+
+{\underline {\bf Input:} }\\
+\medskip
+
+\sred{Critical Points of Energy Landscape}
+\begin{tabbing}
+\hspace{0.03\linewidth} \= \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
+\> -- {\bf Conformations files}: text file listing $d$-dimensional points
+\end{tabbing}
+
+\sred{Potential Energies}
+\begin{tabbing}
+\hspace{0.03\linewidth} \= \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
+\> -- {\bf Energies files}: a text file listing the energies of a conformational ensemble\\
+\> \> the ith line of the file is the energy of the ith conformation
+\end{tabbing} 
+
+\sred{Incidences between Critical Points}
+\begin{tabbing}
+\hspace{0.03\linewidth} \= \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
+\> -- {\bf Edges file}: a text file listing the incidences between minima and $1$-saddles\\
+\> \> critical points represented by their index, i.e number of the line in their file
+\end{tabbing} 
+
+\hrulefill
+
+\begin{columns}
+\column{.6\textwidth}
+
+{\underline {\bf Output:} }\\
+\medskip
+
+\sred{Transition Graph}
+\begin{tabbing}
+\hspace{0.03\linewidth}
+\= \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
+\> -- {\bf Un-processed}\\
+\> -- {\bf Simplified} upon canceling non not-persistent minima
+\end{tabbing} 
+
+\column{.3\textwidth}
+%\vspace{-0.5cm}
+\centerline{\includegraphics[width=2.5cm]{FIG/sbl-transition-graph-builder-montage}}
+\end{columns}
+
+\end{frame}
+%%endslide
+
+
+%%startslide 
+\begin{frame}
+\frametitle{sbl-transition-graph-builder-from-DB-of-critical-points.exe: Methods}
+%\small
+\footnotesize
+%\scriptsize
+%\tiny 
+
+\sred{Key notions} 
+\begin{tabbing}
+\hspace{0.03\linewidth}
+\= \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
+\> -- {\bf Spatial search engine:} algorithm to locate (approximate) nearest neighbors\\
+\> -- {\bf Morse/persistence theories:} concepts and algorithms to analyze height fields\\
+\>\> and their {\em ruggedness / frustration}
+\end{tabbing} 
+
+\sred{Key steps} 
+\begin{tabbing}
+\hspace{0.03\linewidth}
+\= \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
+\> -- Computing of the {\bf nearest neighbors graph}\\
+\> \> using a spatial search engine (e.g. proximity forest)\\
+\> -- Simplifying {\bf not-persistent minima}\\
+\> \> using Morse theory based analysis\\
+\> -- Computing the {\bf (simplified) transition graph}
+\end{tabbing} 
+
+\end{frame}
+%%endslide
+
+
+%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
+%% Bundle Energy Landscape Analysis
+%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
+
+
+
+
+%%startslide
+{
+\setbeamercolor{background canvas}{bg=lightgray}
+\begin{frame}
+\frametitle{Bundle: Energy Landscape Analysis}
+%\small
+\footnotesize
+%\scriptsize
+%\tiny
+
+\vspace{-1.cm}
+\centerline{\hfill \includegraphics[width=0.3\textheight]{FIG/sbl-landscape-analysis}}
+
+\sred{Brief}
+\begin{tabbing}
+\hspace{0.03\linewidth} = \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
+\> -- Various analysis on energy landscapes\\
+\> \> graph topology\\
+\> \> landmark paths\\
+\> \> persistence homology
+\end{tabbing}
+
+\sred{Executables}
+\begin{tabbing}
+\hspace{0.03\linewidth} = \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
+\> -- \codec{sbl-energy-landscape-analysis.exe}
+\end{tabbing}
+\medskip
+
+\end{frame}
+%%endslide
+}
+
+%%startslide 
+\begin{frame}
+\frametitle{sbl-energy-landscape-analysis.exe: Goals}
+%\small
+\footnotesize
+%\scriptsize
+%\tiny
+
+\sred{Terminology}
+\begin{tabbing}
+\hspace{0.03\linewidth} \= \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
+\> -- {\bf Conformation}: configuration of a molecular system (internal/Cartesian coords)\\
+\> -- {\bf Elevated sample}: conformation elevated with its potential energy\\
+\> -- {\bf Sampled energy landscape}: set of elevated samples from the same molecule\\
+\> -- {\bf Transition graph}: graph such that:\\
+\> \> vertices are minima and $1$-saddles of a sampled energy landscape\\
+\> \> edges connect incident minima and $1$-saddles 
+\end{tabbing} 
+
+\sred{Problem:} given the transition graph of a sampled energy landscape
+\begin{tabbing}
+\hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \kill
+\> -- Analyze its topology (\# cycles)\\
+\> -- Analyze the length of paths\\
+\> -- Analyze the persistence of its basins\\
+\> -- Assign weights to the basins (requires samples to be quenched,
+or eigenvalues)
+\end{tabbing} 
+
+\centerline{\includegraphics[width=6cm]{FIG/sbl-landscape-analysis-horizontal}}
+
+\end{frame}
+%%endslide
+
+%%startslide 
+\begin{frame}
+\frametitle{sbl-energy-landscape-analysis.exe: IO}
+%\small
+\footnotesize
+%\scriptsize
+%\tiny
+
+
+{\underline {\bf Input:} }\\
+\medskip
+
+\sred{Transition graph}
+\begin{tabbing}
+\hspace{0.03\linewidth} \= \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
+\> -- {\bf Transition graph XML file}: a XML archive built by SBL programs
+\end{tabbing} 
+
+\hrulefill
+
+\begin{columns}
+\column{.45\textwidth}
+
+{\underline {\bf Output:} }\\
+\medskip
+
+\sred{Landmark Paths}
+\begin{tabbing}
+\hspace{0.03\linewidth}
+\= \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
+\> -- Shortest paths between {\bf landmarks}\\
+\>\> i.e. conformations of special interest
+\end{tabbing} 
+
+\sred{Persistence Homology Analysis}
+\begin{tabbing}
+\hspace{0.03\linewidth}
+\= \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
+ \> -- Persistence diagram of minima\\
+ \> -- Disconnectivity Forest\\
+ \> -- Assignment of samples to (persistent) minima\\
+ \> -- Extraction of sublevelsets
+\end{tabbing} 
+
+\sred{Lenght of Paths}
+\begin{tabbing}
+\hspace{0.03\linewidth}
+\= \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
+\> -- Internal and external length paths
+\end{tabbing}
+
+\column{.45\textwidth}
+%\vspace{-0.5cm}
+\centerline{\includegraphics[width=5cm]{FIG/sbl-landscape-analysis}}
+\end{columns}
+
+\end{frame}
+%%endslide
+
+
+%%startslide 
+\begin{frame}
+\frametitle{sbl-energy-landscape-analysis.exe: Methods}
+%\small
+\footnotesize
+%\scriptsize
+%\tiny 
+
+\sred{Key notions} 
+\begin{tabbing}
+\hspace{0.03\linewidth}
+\= \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
+\> -- {\bf Morse/persistence theories:} concepts and algorithms to analyze height fields\\
+\>\> and their {\em ruggedness / frustration}\\
+\> \> {\bf persistence diagram} : 2D plot representing the {\bf   stability} of basins\\
+\> \> {\bf disconnectivity forest}: graph representation of merge
+events between basins\\
+\> \> {\bf stable manifolds:} attraction basins of critical points\\
+\>\> (local minima in this context)\\
+\> \> {\bf sublevelset assignments}: attraction basins expurgated of
+high energy samples\\
+\> -- {\bf Lenght path:} over a tree\\
+\> \> internal (ILP): sum of all path lengths from the root to internal vertices\\
+\> \> external (ELP): sum of all path lengths from the root to leaves
+\end{tabbing} 
+
+\sred{Key steps} 
+\begin{tabbing}
+\hspace{0.03\linewidth}
+\= \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
+\> -- Computing of the {\bf landmark paths} of the transition graph\\
+\> \> loading a file listing the landmarks\\
+\> -- Assigning samples to {\bf stable manifolds}\\
+\> -- Performing the  {\bf persistence analysis} from the transition graph\\
+\> \> using Morse theory based analysis\\
+\> -- Computing of the {\bf ILP and ELP} over the disconnectivity forest
+\end{tabbing} 
+
+\end{frame}
+%%endslide
+
+%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
+%% Bundle Energy Landscape Comparison
+%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
+
+
+
+
+%%startslide
+{
+\setbeamercolor{background canvas}{bg=lightgray}
+\begin{frame}
+\frametitle{Bundle: Energy Landscape Comparison}
+%\small
+\footnotesize
+%\scriptsize
+%\tiny
+
+\vspace{-1.cm}
+\centerline{\hfill \includegraphics[width=0.3\textheight]{FIG/sbl-landscape-comparison}}
+
+
+\sred{Brief}
+\begin{tabbing}
+\hspace{0.03\linewidth} = \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
+\> -- Compare two energy landscapes through their transition graphs\\
+\> \> using a Earth Mover Distance algorithm
+\end{tabbing}
+
+
+\sred{Executables}
+\begin{tabbing}
+\hspace{0.03\linewidth} = \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
+\> -- \codec{sbl-energy-landscape-comparison.exe}
+\end{tabbing}
+\medskip
+
+\end{frame}
+%%endslide
+}
+
+%%startslide 
+\begin{frame}
+\frametitle{sbl-energy-landscape-comparison.exe: Goals}
+%\small
+\footnotesize
+%\scriptsize
+%\tiny
+
+\sred{Terminology}
+\begin{tabbing}
+\hspace{0.03\linewidth} \= \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
+\> -- {\bf Conformation}: configuration of a molecular system (internal/Cartesian coords)\\
+\> -- {\bf Elevated sample}: conformation elevated with its potential energy\\
+\> -- {\bf Sampled energy landscape}: set of elevated samples from the same molecule\\
+\> -- {\bf Transition graph}: graph such that:\\
+\> \> vertices are minima and $1$-saddles of a sampled energy landscape\\
+\> \> edges connect incident minima and $1$-saddles 
+\end{tabbing} 
+
+\sred{Problem:} given two transition graphs of two sampled energy landscapes
+\begin{tabbing}
+\hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \kill
+\> -- How can one  {\bf compare two transition graphs} ?\\
+\> -- How can one take into account the {\bf connectivity of basins} in the comparison?
+\end{tabbing} 
+
+\centerline{\includegraphics[width=3.6cm]{FIG/sbl-landscape-comparison}}
+
+\end{frame}
+%%endslide
+
+%%startslide 
+\begin{frame}
+\frametitle{sbl-energy-landscape-comparison.exe: IO}
+%\small
+\footnotesize
+%\scriptsize
+%\tiny
+
+
+{\underline {\bf Input:} }\\
+\medskip
+
+
+\sred{Transition graphs}
+\begin{tabbing}
+\hspace{0.03\linewidth} \= \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
+\> -- {\bf Transition graph XML files}: XML archives built by SBL programs
+\end{tabbing} 
+
+\hrulefill
+
+\begin{columns}
+\column{.45\textwidth}
+
+{\underline {\bf Output:} }\\
+\medskip
+
+\sred{Transportation Plan}
+\begin{tabbing}
+\hspace{0.03\linewidth}
+\= \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
+\> -- {\bf mapping between the vertices} of the landscapes\\
+\> \> with amount of mass transported\\
+\>\> from one basin to the other
+\end{tabbing} 
+
+\column{.45\textwidth}
+%\vspace{-0.5cm}
+\centerline{\includegraphics[width=4cm]{FIG/sbl-landscape-comparison}}
+\end{columns}
+
+\end{frame}
+%%endslide
+
+
+%%startslide 
+\begin{frame}
+\frametitle{sbl-energy-landscape-comparison.exe: Methods}
+%\small
+\footnotesize
+%\scriptsize
+%\tiny 
+
+\sred{Key notions} 
+\begin{tabbing}
+\hspace{0.03\linewidth}
+\= \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
+\> -- {\bf Earth Mover Distance (EMD)}: metric associated with a linear program\\
+\> \> minimizing a transport cost from source to demand vertices\\
+\> -- {\bf Earth mover distance with connectivity constraints}: \\
+\>\> EMD type cost embedding connectivity constraints in the transport plan
+\end{tabbing} 
+
+\sred{Key steps} 
+\begin{tabbing}
+\hspace{0.03\linewidth}
+\= \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
+\> -- Computing the {\bf transportation plan} using:\\
+\> \> the earth mover distance, or\\
+\> \> the earth mover distance with connectivity constraints
+\end{tabbing} 
+
+\end{frame}
+%%endslide
+
+
+
+
+
+
+\begin{comment}
+\subsection{Large Assemblies}
+%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
+\end{comment}
+
+
+\subsection{Data Analysis}
+%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
+
+%%startslide 
+\begin{frame}
+\frametitle{PALSE}
+%\small
+\footnotesize
+%\scriptsize
+%\tiny
+
+\sred{Large-scale experiments}
+\begin{tabbing}
+\hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \kill 
+\> -- Repeating the {\bf same analysis over different data}\\
+\> \> e.g, computing the volume of molecules in a protein database\\
+\> -- How can one easily extract specific statistics\\
+\> \> (e.g: mean volume of lysines, \# buried atoms per protein, \dots)
+\end{tabbing} 
+
+\sred{XML Archives}
+\begin{tabbing}
+\hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \kill 
+\> -- Statistics reported by binaries from the \sbl dumped into XML files\\
+\> \> using {\bf Boost.Serialization} library\\
+\> -- XML files have an {\bf identical data structure} for multiple runs of an application\\
+\> -- They can be queried using e.g. the XPath query language
+\end{tabbing}
+
+\sred{Parsing and Analysis of a collection of XML files:}
+\begin{tabbing}
+\hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \kill 
+\> -- Build a database of XML files using PALSE\\
+\> \> e.g, \beamercodec{PALSE\_xml\_DB.load\_from\_directory}\\
+\> -- Collect specific values of interest in lists, using an XML path query\\
+\> \> e.g, \beamercodec{PALSE\_xml\_DB.get\_all\_data\_values\_from\_database}\\
+\> -- Perform statistical / graphical analysis (plots, histograms)  from these lists\\
+\> \> e.g, \beamercodec{PALSE\_statistic\_handle.Rhist2d}
+\end{tabbing} 
+
+\end{frame}
+%%endslide 
+
+%%startslide 
+\begin{frame}
+\frametitle{PALSE : Workflow}
+%\small
+\footnotesize
+%\scriptsize
+%\tiny
+
+\centerline{\includegraphics[height=7.8cm]{FIG/PALSE-workflow}}
+
+\end{frame}
+%%endslide 
