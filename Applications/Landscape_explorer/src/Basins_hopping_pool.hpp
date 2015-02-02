@@ -100,7 +100,9 @@ public:
   
   Quencher quench;
 
+  bool m_verbose;
 
+  std::ostream* m_log;
 
 protected:
   
@@ -115,6 +117,9 @@ public:
     for (Vertex_iterator it = boost::vertices(m_minima_graph).first; it != boost::vertices(m_minima_graph).second; it++)
       ELSampleConcept::delete_sample(m_minima_graph[*it].sample);
   }
+
+  inline void set_log(bool verbose, std::ostream& log){m_verbose = verbose; m_log = &log;}
+
   friend class access;
   template <class Archive>
   inline void serialize(Archive& ar, const unsigned BOOST_PFTO int version)
@@ -148,11 +153,11 @@ public:
     accept.update();
     
 
-    // std::cout << "update extend" << std::endl;
+    // (*this->m_log) << "update extend" << std::endl;
 
     extend.update(select.get_delta());
 
-    // std::cout << "update stop" << std::endl;
+    // (*this->m_log) << "update stop" << std::endl;
     
     stop.update(nb_of_samples());
     
@@ -167,7 +172,7 @@ public:
    if(select.is_existing(q))
 	return false; 
 
-   std::cout<<"recording sample with energy : "<<get_energy(p) << get_energy(q)<<std::endl;
+   (*this->m_log)<<"recording sample with energy : "<<get_energy(p) << get_energy(q)<<std::endl;
     Vertex u,v;
     //if first node add p to the minima graph as well
     if (init()){

@@ -27,6 +27,10 @@ protected:
 
   EL_sample q_last_gen;
 
+  bool    m_verbose;
+
+  std::ostream* m_log;
+
 public:           
 
   T_BLN_sample_extender(){
@@ -35,6 +39,12 @@ public:
   }
   ~T_BLN_sample_extender()
   {
+  }
+
+  inline void set_log(bool verbose, std::ostream& log)
+  {
+    m_verbose = verbose;
+    m_log = &log;
   }
 
   void set_extend_mode(std::string& extend_mode){
@@ -55,13 +65,16 @@ public:
   inline EL_sample operator()(const EL_sample& p){
 
     double nb_atoms_norm = sqrt( double(ELSampleConcept::get_sample(p).get_point().dimension() / 3) );
-    //    std::cout<<"NB atoms "<<nb_atoms_norm<<std::endl;
+    //    (*this->m_log)<<"NB atoms "<<nb_atoms_norm<<std::endl;
     if (m_extend_mode == "g") return get_next_sample_moveset_g(p,nb_atoms_norm* m_displace_delta);
     else if (m_extend_mode == "a") return get_next_sample_moveset_a(p, m_displace_delta);
     else if (m_extend_mode == "i") return get_next_sample_moveset_i(p, nb_atoms_norm * m_displace_delta);
 
     else
-      assert(false);
+      {
+	std::cerr << "Error: not valid extend mode !!!! " << m_extend_mode << std::endl;
+	assert(false);
+      }
   }
 
     inline EL_sample get_next_sample_moveset_i(const EL_sample& qnear, const FT& delta){
@@ -85,24 +98,24 @@ public:
 
   
       unsigned nb_atoms = ELSampleConcept::get_sample(p).get_point().dimension()/3 ;
-    FT p_arr[3*nb_atoms];
-
-    //the sample and its coordinates
-    std::vector<FT> coords;
-   
-    //transform coords in appropriate format in order to perform uniform displace
-    for ( unsigned i = 0; i < ELSampleConcept::get_sample(p).dimension();i++ ) p_arr[i] = ELSampleConcept::get_sample(p).cartesian(i);
-    // std::cout<<"Delta"<<delta<<std::endl;
-    m_mc_toolbox.uniform_displace(delta, p_arr, nb_atoms);
-
-    //reconvert to match constructor of point_d
-    for ( unsigned i = 0; i < 3*nb_atoms;i++ ) coords.push_back(p_arr[i]) ;
-    
-    //create the sample
-    EL_sample p_ext;
-    ELSampleConcept::default_sample(p_ext);
-    ELSampleConcept::make_sample(3*nb_atoms, coords.begin(), coords.end(), p_ext);
-    return p_ext;
+      FT p_arr[3*nb_atoms];
+      
+      //the sample and its coordinates
+      std::vector<FT> coords;
+      
+      //transform coords in appropriate format in order to perform uniform displace
+      for ( unsigned i = 0; i < ELSampleConcept::get_sample(p).dimension();i++ ) p_arr[i] = ELSampleConcept::get_sample(p).cartesian(i);
+      // (*this->m_log)<<"Delta"<<delta<<std::endl;
+      m_mc_toolbox.uniform_displace(delta, p_arr, nb_atoms);
+      
+      //reconvert to match constructor of point_d
+      for ( unsigned i = 0; i < 3*nb_atoms;i++ ) coords.push_back(p_arr[i]) ;
+      
+      //create the sample
+      EL_sample p_ext;
+      ELSampleConcept::default_sample(p_ext);
+      ELSampleConcept::make_sample(3*nb_atoms, coords.begin(), coords.end(), p_ext);
+      return p_ext;
     }
 
 // returns the extended sample of qnear: qext; 
@@ -132,7 +145,7 @@ public:
 
     inline  EL_sample get_next_sample_moveset_g(const EL_sample& p, const FT& delta)
   {
-    //  std::cout<<delta<<"of delta"<<std::endl;
+    //  (*this->m_log)<<delta<<"of delta"<<std::endl;
     unsigned nb_atoms = ELSampleConcept::get_sample(p).get_point().dimension()/3 ;
     FT p_arr[3*nb_atoms];
 
@@ -144,7 +157,7 @@ public:
 
     m_mc_toolbox.uniform_displace_on_sphere(delta, p_arr, nb_atoms);
     //reconvert to match constructor of point_d
-    for ( unsigned i = 0; i < 3*nb_atoms;i++ ){ coords.push_back(p_arr[i]) ;// std::cout<<coords[i]<<" "<<qnear->cartesian(i) <<"&";
+    for ( unsigned i = 0; i < 3*nb_atoms;i++ ){ coords.push_back(p_arr[i]) ;// (*this->m_log)<<coords[i]<<" "<<qnear->cartesian(i) <<"&";
     }
     
     //create the sample
@@ -195,7 +208,7 @@ public:
   //   qext = new EL_sample(3*nb_atoms, coords.begin(), coords.end());
   //   generated_points.push_back(qext);
 
-  //   // std::cout<<"DistanceFunction : "<<dist(qext, qnear)<<std::endl;
+  //   // (*this->m_log)<<"DistanceFunction : "<<dist(qext, qnear)<<std::endl;
     
   //   return generated_points.back();
   // }
@@ -227,7 +240,7 @@ public:
 //       for ( unsigned i = 0; i < 3*nb_atoms;i++ ){ coords.push_back(qsol_arr[i]); }
     
 //     q_quenched = new EL_sample(3*nb_atoms, coords.begin(), coords.end());
-//     // std::cout << "Size of generated pts vector: "<<generated_points.size()<<" "<<generated_points.capacity()<<std::endl;
+//     // (*this->m_log) << "Size of generated pts vector: "<<generated_points.size()<<" "<<generated_points.capacity()<<std::endl;
 //     generated_points.push_back(q_quenched);
 
 //     return generated_points.back();
@@ -285,6 +298,11 @@ protected:
 
   unsigned m_interval_check_stepsize;
 
+  bool    m_verbose;
+
+  std::ostream* m_log;
+
+
 public:
 
   inline T_BH_sample_extender(void)
@@ -298,6 +316,13 @@ public:
       m_interval_check_stepsize(30)
   {
   }
+
+  inline void set_log(bool verbose, std::ostream& log)
+  {
+    m_verbose = verbose;
+    m_log = &log;
+  }
+
 
   inline void set_tau_Dmf(const FT& d)
   {
@@ -316,9 +341,9 @@ public:
     unsigned i = 0;
     while(!quenched_q.first)
       {
-	std::cout<< "Displace delta" <<Base::m_displace_delta<<std::endl;
+	(*this->m_log)<< "Displace delta" <<Base::m_displace_delta<<std::endl;
 	unsigned nb_atoms = ELSampleConcept::get_sample(p).get_point().dimension()/3 ;
-	//	std::cout<<"rmsd at distance : "<<nb_atoms_norm*Base::m_displace_delta<<std::endl;
+	//	(*this->m_log)<<"rmsd at distance : "<<nb_atoms_norm*Base::m_displace_delta<<std::endl;
 	ELSample q = Base::get_next_sample_moveset_a(p,Base::m_displace_delta);
 	//	ELSample q2 = Base::get_next_sample_moveset_g(p,Base::m_displace_delta);
 
@@ -327,13 +352,13 @@ public:
 
 	m_nb_attempts++;
 
-	//	std::cout << "try to quench with: " << Base::m_displace_delta  << std::endl;
+	//	(*this->m_log) << "try to quench with: " << Base::m_displace_delta  << std::endl;
 	quenched_q = m_quench(q);
 
-	//	std::cout<<"Distance: p, q"<<(*Base::m_dist)(p, q)<< (*Base::m_dist)(p, q)/nb_atoms_norm <<std::endl;
+	//	(*this->m_log)<<"Distance: p, q"<<(*Base::m_dist)(p, q)<< (*Base::m_dist)(p, q)/nb_atoms_norm <<std::endl;
 	if(!quenched_q.first)
 	  {
-	    //std::cout << "bad quench" << std::endl;
+	    //(*this->m_log) << "bad quench" << std::endl;
 	    m_nb_quench_fails++;
 	  }
 	//	else if ((*Base::m_dist)(p,quenched_q.second)< m_epsilon)
@@ -343,7 +368,7 @@ public:
 	  if (std::abs(ELSampleConcept::get_sample(p).get_energy()- energy_q) < m_epsilon)
 	  {
 	    m_nb_fails_delta++;
-	    //   std::cout << "same point: " << Base::m_displace_delta << std::endl;
+	    //   (*this->m_log) << "same point: " << Base::m_displace_delta << std::endl;
 	    if (m_nb_attempts % m_interval_check_stepsize == 0)
 	      adjust_delta();
 	    quenched_q.first = false;
@@ -356,14 +381,14 @@ public:
   }
   //Serialization
   inline void adjust_delta(){
-    std::cout<<"nb fails /attempts"<< (double) m_nb_fails_delta/ (double) m_nb_attempts<<std::endl;
+    (*this->m_log)<<"nb fails /attempts"<< (double) m_nb_fails_delta/ (double) m_nb_attempts<<std::endl;
     
     FT proba = 1. - (double) m_nb_fails_delta / (double) m_nb_attempts;
     if (proba < m_target_proba_min)
       Base::m_displace_delta /= m_tau_Dmf;
     else Base::m_displace_delta *= m_tau_Dmf;
-    //	std::cout << "proba vs target_proba_min: " << proba << " " << m_target_proba_min << std::endl; 
-    //	std::cout << "adjust delta: " << Base::m_displace_delta << std::endl;
+    //	(*this->m_log) << "proba vs target_proba_min: " << proba << " " << m_target_proba_min << std::endl; 
+    //	(*this->m_log) << "adjust delta: " << Base::m_displace_delta << std::endl;
   }
   public:
 
@@ -409,6 +434,10 @@ protected:
 
   unsigned m_interval_check_stepsize;
 
+  bool    m_verbose;
+
+  std::ostream* m_log;
+
 public:
 
   inline T_Adaptative_stepsize_sample_extender(void)
@@ -421,6 +450,12 @@ public:
       m_nb_attempts(0),
       m_interval_check_stepsize(30)
   {
+  }
+
+  inline void set_log(bool verbose, std::ostream& log)
+  {
+    m_verbose = verbose;
+    m_log = &log;
   }
 
   inline void set_tau_Dmf(const FT& d)
@@ -443,7 +478,7 @@ public:
 
     while(!quenched_q.first)
       {
-	//	std::cout<< "Displace delta" <<Base::m_displace_delta<<std::endl;
+	//	(*this->m_log)<< "Displace delta" <<Base::m_displace_delta<<std::endl;
 	double nb_atoms = ELSampleConcept::get_sample(p).get_point().dimension()/3 ;
 	double nb_atoms_norm = sqrt(nb_atoms);
 	q = Base::operator()(p);
@@ -454,7 +489,7 @@ public:
 
 	quenched_q = m_quench(q);
 
-	std::cout<<"Distance: p, q"<<(*Base::m_dist)(p, q)<<" "<< (*Base::m_dist)(p, q)/nb_atoms_norm <<std::endl;
+	(*this->m_log)<<"Distance: p, q"<<(*Base::m_dist)(p, q)<<" "<< (*Base::m_dist)(p, q)/nb_atoms_norm <<std::endl;
 	if(!quenched_q.first)
 	  {
 	    m_nb_quench_fails++;
@@ -465,7 +500,7 @@ public:
 	  if (std::abs(ELSampleConcept::get_sample(p).get_energy()- energy_q) < m_epsilon)
 	  {
 	    m_nb_fails_delta++;
-	    //   std::cout << "same point: " << Base::m_displace_delta << std::endl;
+	    //   (*this->m_log) << "same point: " << Base::m_displace_delta << std::endl;
 	    if (m_nb_attempts % m_interval_check_stepsize == 0)
 	      adjust_delta();
 	    quenched_q.first = false;
@@ -477,14 +512,14 @@ public:
   }
   //Serialization
   inline void adjust_delta(){
-    std::cout<<"nb fails /attempts"<< (double) m_nb_fails_delta/ (double) m_nb_attempts<<std::endl;
+    (*this->m_log)<<"nb fails /attempts"<< (double) m_nb_fails_delta/ (double) m_nb_attempts<<std::endl;
     
     FT proba = 1. - (double) m_nb_fails_delta / (double) m_nb_attempts;
     if (proba < m_target_proba_min)
       Base::m_displace_delta /= m_tau_Dmf;
     else Base::m_displace_delta *= m_tau_Dmf;
-    //	std::cout << "proba vs target_proba_min: " << proba << " " << m_target_proba_min << std::endl; 
-    //	std::cout << "adjust delta: " << Base::m_displace_delta << std::endl;
+    //	(*this->m_log) << "proba vs target_proba_min: " << proba << " " << m_target_proba_min << std::endl; 
+    //	(*this->m_log) << "adjust delta: " << Base::m_displace_delta << std::endl;
   }
   public:
 
@@ -561,18 +596,18 @@ public:
 //     while(!quenched_q.first)
 //       {
 // 	ELSample q = Base::get_next_sample_moveset_g(p, Base::m_displace_delta);
-// 		std::cout << "try to quench with: " << Base::m_displace_delta  << std::endl;
+// 		(*this->m_log) << "try to quench with: " << Base::m_displace_delta  << std::endl;
 // 	quenched_q = m_quench(q);
-// 	std::cout<< (*Base::m_dist)(p, quenched_q.second) <<std::endl;
+// 	(*this->m_log)<< (*Base::m_dist)(p, quenched_q.second) <<std::endl;
 // 	if(!quenched_q.first)
 // 	  {
-// 	       std::cout << "bad quench" << std::endl;
+// 	       (*this->m_log) << "bad quench" << std::endl;
 // 	    m_nb_quench_fails++;
 // 	  }
 // 	else if((*Base::m_dist)(p, quenched_q.second) < m_epsilon)
 // 	  {
 // 	    m_nb_fails_delta++;
-// 	    std::cout << "same point: " << m_tau_Dmf << std::endl;
+// 	    (*this->m_log) << "same point: " << m_tau_Dmf << std::endl;
 // 	    if(m_nb_fails_delta >= m_nb_fails_delta_max)
 // 	      {
 // 		m_nb_fails_delta = 0;

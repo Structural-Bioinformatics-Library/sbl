@@ -32,7 +32,9 @@ protected:
   RNGType                          m_rng;
   boost::uniform_real<>            m_distribution;
   boost::variate_generator< RNGType, boost::uniform_real<> > m_dice;
-  
+
+  bool m_verbose;
+  std::ostream* m_log;  
 
 public:
 
@@ -45,6 +47,8 @@ public:
   ~T_BLN_sample_with_energy_generator()
   {
   }
+
+  inline void set_log(bool verbose, std::ostream& log) {m_verbose = verbose; m_log = &log;}
 
   inline void set_options(boost::program_options::options_description& options)
   {
@@ -105,6 +109,8 @@ protected:
   boost::uniform_real<>            m_distribution;
   boost::variate_generator< RNGType, boost::uniform_real<> > m_dice;
   
+  bool m_verbose;
+  std::ostream* m_log;
 
 public:
 
@@ -119,6 +125,8 @@ public:
   ~T_BLN_sample_with_energy_generator_bbox()
   {
   }
+
+  inline void set_log(bool verbose, std::ostream& log) {m_verbose = verbose; m_log = &log;}
 
   inline void set_options(boost::program_options::options_description& options)
   {
@@ -150,7 +158,7 @@ public:
     ELSampleConcept::default_sample(p);
     ELSampleConcept::make_sample(3*n, coords.begin(), coords.end(), p);
 
-    //  std::cout<<"First coord of sample"<<*coords.begin()<<std::endl;
+    //  (*this->m_log)<<"First coord of sample"<<*coords.begin()<<std::endl;
     return p;
   }
 
@@ -204,6 +212,8 @@ protected:
   unsigned                      m_current_random_point;
 
    std::set<ELSample>    m_random_points;
+  bool m_verbose;
+  std::ostream* m_log;
 
 public:
 
@@ -214,6 +224,7 @@ public:
   {
   }
 
+  inline void set_log(bool verbose, std::ostream& log) {m_verbose = verbose; m_log = &log;}
 
   inline void set_options(boost::program_options::options_description& options)
   {
@@ -244,7 +255,7 @@ public:
 
 	this->m_random_points.insert(p);
       }
-    std::cout<<"Loaded random points: "<<this->m_random_points.size()<<std::endl;
+    (*this->m_log)<<"Loaded random points: "<<this->m_random_points.size()<<std::endl;
 
     this->m_is_initialized = true;
 
@@ -257,7 +268,7 @@ public:
       load_random_points();
     m_current_random_point++;
     typename std::set<EL_sample>::iterator it = this->m_random_points.begin();
-    //   std::cout<<"nb of points generated: "<<m_current_random_point<<" "<<this->m_random_points.size()<<std::endl;
+    //   (*this->m_log)<<"nb of points generated: "<<m_current_random_point<<" "<<this->m_random_points.size()<<std::endl;
 
     if (m_current_random_point == this->m_random_points.size()) m_current_random_point = 1;
     std::advance(it,m_current_random_point-1);
@@ -336,7 +347,7 @@ public:
     double energy;
     //retrieve the energy: internal coords needed
     bln_toolbox.get_energy(bond_angle, tor_angle, radii, costor, rk_r, rk_theta, energy);
-    // std::cout << "Energy is " << energy << "\n";
+    //    std::cout << "Energy is " << energy << "\n";
     return FT(energy);
   }
 };
