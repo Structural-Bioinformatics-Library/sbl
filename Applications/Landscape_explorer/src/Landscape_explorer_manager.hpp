@@ -143,6 +143,11 @@ void T_Landscape_explorer_manager<LandscapeExplorerTraits>::parse_command_line(i
 	exit(EXIT_FAILURE);
       }
 
+  if(Default_application::is_log())
+    {
+      Default_application::open_log();
+    }
+
   // if( !vm.count("landscape-filename"))
   //     {
   // 	std::cerr << "You have to provide a configuration file (-f)" << std::endl;
@@ -159,28 +164,39 @@ void T_Landscape_explorer_manager<LandscapeExplorerTraits>::run_application()
   m_extend = new typename LandscapeExplorerTraits::Sample_extender();
   m_landscape = new typename LandscapeExplorerTraits::Landscape_rep();
 
+  m_accept->set_log(Default_application::verbose(), Default_application::log());
+  m_stop->set_log(Default_application::verbose(), Default_application::log());
+  m_params_loader->set_log(Default_application::verbose(), Default_application::log());
+  m_select->set_log(Default_application::verbose(), Default_application::log());
+  m_extend->set_log(Default_application::verbose(), Default_application::log());
+  m_sample_gen->set_log(Default_application::verbose(), Default_application::log());
+  m_landscape->set_log(Default_application::verbose(), Default_application::log());
+
   m_params_loader->build(*m_select, *m_extend, *m_accept, *m_stop);
   
-  std::cout << "parameters built"<< std::endl;
+  Default_application::log() << "parameters built"<< std::endl;
   m_landscape_explorer = new typename LandscapeExplorerTraits::Landscape_explorer(*m_select, *m_extend, *m_accept,*m_stop, *m_landscape);
-  std::cout << "explorer created"<< std::endl;
+  Default_application::log() << "explorer created"<< std::endl;
+  m_landscape_explorer->set_log(Default_application::verbose(), Default_application::log());
+
   //do it all
   // m_landscape_explorer->explore_landscape();
-  boost::progress_display show_progress(m_params_loader->get_nb_samples());
+  boost::progress_display show_progress(m_params_loader->get_nb_samples(), Default_application::log());
   CGAL::Timer	t;
   t.start () ;
-
   while(!m_landscape_explorer->is_stopping())
     {
       unsigned nb_samples = m_landscape->number_of_samples();
       if(m_landscape_explorer->explore_landscape_unit())
-	for(unsigned i = nb_samples; i < m_landscape->number_of_samples(); i++)
-	  ++show_progress;
+	{
+	  for(unsigned i = nb_samples; i < m_landscape->number_of_samples(); i++)
+	    ++show_progress;
+	}
     }
   
   t.stop();
   m_landscape_explore_time = t.time()/m_params_loader->get_nb_samples();
-  std::cout << "exploration done"<< std::endl;
+  Default_application::log() << "exploration done"<< std::endl;
   // if (m_quench == "all") m_landscape->quench_samples();
 
 }

@@ -31,6 +31,14 @@ class Always_accept_test
 
   typedef double FT;
 
+private:
+  bool          m_verbose;
+  std::ostream* m_log;
+
+public:
+
+  inline void set_log(bool verbose, std::ostream& log){m_verbose = verbose; m_log = &log;}
+
   template <class ELSample> inline bool operator()(const ELSample& p, const ELSample& q){return true;}
 
   inline boost::program_options::options_description* get_options(void){return NULL;}
@@ -111,6 +119,15 @@ public:
   inline boost::program_options::options_description* get_options(void)
   {
     return &this->m_options;
+  }
+
+  inline void set_log(bool verbose, std::ostream& log)
+  {
+    this->m_test_1.set_log(verbose, log);  
+    this->m_test_2.set_log(verbose, log);
+    this->m_test_3.set_log(verbose, log);
+    this->m_test_4.set_log(verbose, log);
+    this->m_test_5.set_log(verbose, log);
   }
   
   template <class ELSample>
@@ -263,6 +280,9 @@ protected:
   boost::variate_generator< RNGType, boost::uniform_real<> >*
   dice;
     
+  bool          m_verbose;
+  std::ostream* m_log;
+
 public:
 
 
@@ -285,6 +305,8 @@ public:
   {
     return NULL;
   }
+
+  inline void set_log(bool verbose, std::ostream& log){m_verbose = verbose; m_log = &log;}
   
 
   inline std::string get_name(void)const
@@ -330,9 +352,10 @@ public:
     FT expo = delta_h / (m_Boltz_K*m_T);
     FT metro = exp ( -expo );
 
+    
     assert(metro >= 0 && metro <= 1);
     FT random  = (*dice)();
-    // std::cout<< "Random accept: "<<random<<std::endl;
+    //    (*this->m_log) << "Random accept: "<<random<<std::endl;
     bool accept_metro = metro > random;
 
     // energy increases, but moderate climb accepted
@@ -350,7 +373,7 @@ public:
       m_nb_rejected++;
       m_nb_fails++;           
       if(m_nb_fails >= m_nb_fails_max){
-	  m_T *= m_lambda_Tmf; // increase temp	  
+       	m_T *= m_lambda_Tmf; // increase temp	  
 	  Tmf_multiplications += 1;
 	  m_nb_fails = 0;
 	}
@@ -428,6 +451,10 @@ protected:
   boost::uniform_real<>* distribution;
   boost::variate_generator< RNGType, boost::uniform_real<> >*
   dice;
+
+
+  bool          m_verbose;
+  std::ostream* m_log;
     
 public:
 
@@ -451,6 +478,8 @@ public:
   {
     return NULL;
   }
+
+  inline void set_log(bool verbose, std::ostream& log){m_verbose = verbose; m_log = &log;}
 
   inline std::string get_name(void)const
   {
@@ -502,8 +531,8 @@ public:
     FT h_q = ELSampleConcept::get_sample(q).get_energy();
     //
     if  (m_curr_max_energy == std::numeric_limits<double>::max()) update_bounds(h_p);
-    //  std::cout<<"Energy range: "<<m_curr_max_energy << " " << m_curr_min_energy<<std::endl;
-    // std::cout<<"energies p & q: "<<h_p<<" " <<h_q<<std::endl;
+    //  (*this->m_log)<<"Energy range: "<<m_curr_max_energy << " " << m_curr_min_energy<<std::endl;
+    // (*this->m_log)<<"energies p & q: "<<h_p<<" " <<h_q<<std::endl;
 
 
   if (h_q > h_p){
@@ -515,7 +544,7 @@ public:
 
     assert(metro >= 0 && metro <= 1);
     FT random  = (*dice)();
-    // std::cout<< "Random accept: "<<random<<std::endl;
+    // (*this->m_log)<< "Random accept: "<<random<<std::endl;
     bool accept_metro = metro > 0.5;
 
     // energy increases, but moderate climb accepted
@@ -591,6 +620,9 @@ public:
 protected:
   std::vector<Metropolis_T*>         m_metropolis_tests;
   unsigned int m_current_layer;
+
+  bool          m_verbose;
+  std::ostream* m_log;
   
 public:
 
@@ -616,6 +648,8 @@ public:
   {
     return NULL;
   }
+
+  inline void set_log(bool verbose, std::ostream& log){m_verbose = verbose; m_log = &log;}
 
   inline std::string get_name(void)const
   {
@@ -701,6 +735,9 @@ protected:
   boost::uniform_real<>* distribution;
   boost::variate_generator< RNGType, boost::uniform_real<> >*
   dice;
+
+  bool          m_verbose;
+  std::ostream* m_log;
     
 public:
 
@@ -719,6 +756,8 @@ public:
     delete distribution;
     delete dice;
   }
+
+  inline void set_log(bool verbose, std::ostream& log){m_verbose = verbose; m_log = &log;}
 
   inline boost::program_options::options_description* get_options(void)
   {
@@ -757,7 +796,7 @@ public:
     FT h_p = ELSampleConcept::get_sample(p).get_energy();
     FT h_q = ELSampleConcept::get_sample(q).get_energy();
   
-std::cout << "energies: " << h_q << " " << h_p << std::endl;
+(*this->m_log) << "energies: " << h_q << " " << h_p << std::endl;
   if (h_q > h_p){
     //FT expo = (h_new - h_near) / (m_Boltz_K*m_T);
 
@@ -769,7 +808,7 @@ std::cout << "energies: " << h_q << " " << h_p << std::endl;
     FT random  = (*dice)();
     
     bool accept_metro = metro > random;
-std::cout << "metro vs random: " << metro << " " << random << std::endl;
+(*this->m_log) << "metro vs random: " << metro << " " << random << std::endl;
     // energy increases, but moderate climb accepted
     if (accept_metro)   res = true;
 
@@ -788,7 +827,7 @@ std::cout << "metro vs random: " << metro << " " << random << std::endl;
     }
   
   if (res) m_nb_accepted++;
- std::cout << "accepted ? " << res << std::endl;
+ (*this->m_log) << "accepted ? " << res << std::endl;
   if ((m_nb_rejected + m_nb_accepted) % m_interval_check_temp == 0)
     adjust_temperature();
   
@@ -801,8 +840,8 @@ std::cout << "metro vs random: " << metro << " " << random << std::endl;
       m_T *=  m_lambda_Tmf;
     else m_T /=  m_lambda_Tmf;
 
-    std::cout << "proba vs proba_accept: " << proba << " " << m_proba_accept << std::endl;	
-    std::cout << "adjusting temperature: " << m_T << std::endl;
+    (*this->m_log) << "proba vs proba_accept: " << proba << " " << m_proba_accept << std::endl;	
+    (*this->m_log) << "adjusting temperature: " << m_T << std::endl;
   }
 
     //Serialization

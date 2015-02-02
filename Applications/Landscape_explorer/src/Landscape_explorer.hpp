@@ -40,6 +40,10 @@ protected:
 
   //DS containing the output: this has to be serializable
   Landscape_rep&   m_landscape;
+
+  bool             m_verbose;
+
+  std::ostream*    m_log;
   
 public:
   
@@ -51,6 +55,8 @@ public:
   {}
   inline ~T_Landscape_explorer(void)
   {}
+
+  inline void set_log(bool verbose, std::ostream& log){m_verbose = verbose; m_log = &log;}
 
   inline bool is_stopping(void)const
   {
@@ -65,22 +71,27 @@ public:
 
 
       EL_sample p_new = m_select();
-      m_landscape.set_energy(p_new);  
+      m_landscape.set_energy(p_new);       
+
 
       // if(CGAL::Uncertain<bool>(ELSampleConcept::get_sample(p_new).get_energy() < -100).is_certain() &&
       // 	 ELSampleConcept::get_sample(p_new).get_energy() < -100)
-      // 	std::cout<<"point of energy : "<<ELSampleConcept::get_sample(p_new).get_energy()<<std::endl;
+      //      (*this->m_log)<<"point of energy : "<<ELSampleConcept::get_sample(p_new).get_energy()<<std::endl;
 
       //p_ext : extension of p_new 
+
       m_extend.set_last_generated_sample(m_select.get_last_generated_sample());
+
       EL_sample p_ext = m_extend(p_new);
+
+
       m_landscape.set_energy(p_ext);
       // if(CGAL::Uncertain<bool>(ELSampleConcept::get_sample(p_ext).get_energy() < -100).is_certain() &&
       // 	 ELSampleConcept::get_sample(p_ext).get_energy() < -100)
-      // std::cout<<"extended to energy: "<<ELSampleConcept::get_sample(p_ext).get_energy()<<std::endl;
+      //      (*this->m_log)<<"extended to energy: "<<ELSampleConcept::get_sample(p_ext).get_energy()<<std::endl;
       //if the extended point is accepted than record it into the ds
     if(m_accept(p_new, p_ext))
-      { 
+      {  
 	return
 	  m_landscape.record_samples_and_update_params(p_new, p_ext, 
 						       m_select,
@@ -89,8 +100,9 @@ public:
 						       m_stop);
       }
     else
-      {
-	//	std::cout<<"rejected"<<std::endl;
+      {   
+
+	//(*this->m_log)<<"rejected"<<std::endl;
 	ELSampleConcept::delete_sample(p_ext);
 	// else m_landscape.update_params(m_select, m_extend, m_accept, m_stop);
 	return false;
