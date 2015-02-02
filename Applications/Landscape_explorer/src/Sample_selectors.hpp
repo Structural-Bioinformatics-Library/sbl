@@ -480,7 +480,7 @@ protected:
   unsigned m_nb_select_bh;
 
 public:
-  T_Sample_selector_for_RRT_BH(): m_nb_select_bh(0),m_nb_switch_rrt(2), m_current_mode(BH)  {
+  T_Sample_selector_for_RRT_BH(): m_nb_select_bh(0),m_nb_switch_rrt(10), m_current_mode(BH)  {
   }
   
   inline void update_query(EL_sample& p){

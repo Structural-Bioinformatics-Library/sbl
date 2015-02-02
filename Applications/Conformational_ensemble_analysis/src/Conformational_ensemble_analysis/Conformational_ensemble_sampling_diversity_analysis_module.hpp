@@ -203,8 +203,10 @@ namespace SBL
       std::list<double> bbox; 
       std::list<double> rmsf;
       
-      std::copy(m_rmsf.begin(), m_rmsf.end(), rmsf.begin());
-      typename std::multimap<double, unsigned>::const_iterator median = m_lengths_bb.begin();
+      std::copy(m_rmsf.begin(), m_rmsf.end(), std::back_inserter(rmsf));
+
+      std::cout<<"RMSF" << m_rmsf.size() << rmsf.size()<<std::endl;
+	             typename std::multimap<double, unsigned>::const_iterator median = m_lengths_bb.begin();
       std::advance(median, m_lengths_bb.size() / 2);
 
       double mean = 0;
