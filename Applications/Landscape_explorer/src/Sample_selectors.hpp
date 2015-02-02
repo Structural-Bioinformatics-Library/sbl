@@ -43,6 +43,10 @@ protected:
   EL_sample m_p_rand;
 
   boost::posix_time::ptime ref_time;
+
+  bool          m_verbose;
+  std::ostream* m_log;
+
 public:
 
   unsigned debug_index;
@@ -68,6 +72,7 @@ public:
     ELSampleConcept::delete_sample(m_init_point);
   }
 
+  inline void set_log(bool verbose, std::ostream& log) {m_verbose = verbose; m_log = & log;}
 
   inline void set_options(boost::program_options::options_description& options)
   {
@@ -90,10 +95,10 @@ public:
     CGAL::Uncertain<bool> b2(delta <= 1e-3);
     // if(!((b1.is_certain() && b1) || (b2.is_certain() && b2)))
     //   {
-    // 	std::cout << "compare energies: " << std::setprecision(10) << ELSampleConcept::get_sample(p).get_energy() << " vs " << ELSampleConcept::get_sample(q).get_energy() << std::endl;
-    // 	std::cout << "delta: " << delta << " vs " << 1e-3 << std::endl;
-    // 	std::cout << "is existing related to energy ? " << (b2.is_certain() && b2) << std::endl;
-    // 	std::cout << "is existing ? " << ((b1.is_certain() && b1) || (b2.is_certain() && b2)) << std::endl;
+    // 	(*this->m_log) << "compare energies: " << std::setprecision(10) << ELSampleConcept::get_sample(p).get_energy() << " vs " << ELSampleConcept::get_sample(q).get_energy() << std::endl;
+    // 	(*this->m_log) << "delta: " << delta << " vs " << 1e-3 << std::endl;
+    // 	(*this->m_log) << "is existing related to energy ? " << (b2.is_certain() && b2) << std::endl;
+    // 	(*this->m_log) << "is existing ? " << ((b1.is_certain() && b1) || (b2.is_certain() && b2)) << std::endl;
     //   }
     
    
@@ -121,7 +126,7 @@ public:
     m_displace_delta = delta;
   }  
   inline void set_init_point(const std::vector<FT>& coords){
-    std::cout<<"InitPoint dimension: " <<coords.size()<<std::endl;
+    (*this->m_log)<<"InitPoint dimension: " <<coords.size()<<std::endl;
     ELSampleConcept::make_sample(coords.size(), coords.begin(), coords.end(), m_init_point);
     assert(m_nn_query != NULL);
     if(!coords.empty())
@@ -131,7 +136,7 @@ public:
       }
   } 
   inline const FT& get_delta()const{
-    // std::cout<<"get delta: " <<m_displace_delta<<std::endl;
+    // (*this->m_log)<<"get delta: " <<m_displace_delta<<std::endl;
     return m_displace_delta;
   }
 
@@ -154,11 +159,11 @@ public:
 
     // for (unsigned i = 0; i< neighbours.size(); i++){
     //   FT distance = m_nn_query->get_distance(p_rand, neighbours[i]);
-    //   std::cout<<"Distance from rand to selected point"<<distance<<std::endl;
+    //   (*this->m_log)<<"Distance from rand to selected point"<<distance<<std::endl;
 
     // }
     FT distance = m_nn_query->get_distance(p_rand, nn);
-    // std::cout<<"Distance from rand to selected point"<<distance<<std::endl;
+    // (*this->m_log)<<"Distance from rand to selected point"<<distance<<std::endl;
     CGAL::Uncertain<bool> b(distance > m_displace_delta);
     dist_ok = b.is_certain() && b;
     
@@ -186,7 +191,8 @@ inline EL_sample operator()(){
     while (!dist_ok){
       
       this->m_p_rand = (*m_sample_gen)();
-      //  std::cout<<ELSampleConcept::get_sample(this->m_p_rand).get_point()<<std::endl;
+
+      //  (*this->m_log)<<ELSampleConcept::get_sample(this->m_p_rand).get_point()<<std::endl;
 
       EL_sample p_select = get_nearest_neighbour(this->m_p_rand, dist_ok);
       //ELSampleConcept::delete_sample(this->m_p_rand);
@@ -199,7 +205,7 @@ inline EL_sample operator()(){
 // inline EL_sample operator()(){
 
 //   unsigned nb_points = m_nn_query->get_number_of_points();
-//   // std::cout<<"Nb of points in the selector : " << nb_points ;
+//   // (*this->m_log)<<"Nb of points in the selector : " << nb_points ;
 
 //   boost::posix_time::time_duration diff = boost::posix_time::microsec_clock::local_time().time_of_day();
 
@@ -211,7 +217,7 @@ inline EL_sample operator()(){
 
 //   unsigned int rand =  (*dice)();  
 
-//   //  std::cout << " selected point :"  << rand <<std::endl;
+//   //  (*this->m_log) << " selected point :"  << rand <<std::endl;
 
 //   delete distribution;
 //   delete dice;
@@ -279,6 +285,8 @@ protected:
 
   Sample_generator* m_sample_gen;
   
+  bool          m_verbose;
+  std::ostream* m_log;
 
 
 public:
@@ -299,6 +307,9 @@ public:
     m_sample_selectors.clear();
   }
 
+  inline void set_log(bool verbose, std::ostream& log) {m_verbose = verbose; m_log = & log;}
+
+
   inline FT get_delta(){
     assert(m_current_layer < m_sample_selectors.size());
     return m_sample_selectors[m_current_layer]->get_delta();
@@ -318,22 +329,22 @@ public:
   // inline void update(EL_sample& p_quenched, unsigned layer  EL_sample& p){
   //   assert(m_current_layer < m_sample_selectors.size());
   //   m_sample_selectors[m_current_layer].update(p);
-  //   std::cout << p_quenched.get_point() << std::endl;
+  //   (*this->m_log) << p_quenched.get_point() << std::endl;
   //   m_sample_selectors[0].update(p_quenched);
   //   if (m_current_layer + 1 < m_sample_selectors.size()) m_current_layer ++;
   //   else m_current_layer = 0;
 
-  //   std::cout<<"Current layer"<<m_current_layer<<std::endl;
+  //   (*this->m_log)<<"Current layer"<<m_current_layer<<std::endl;
   // }
 
   inline bool is_existing(EL_sample& p)const{
-    // std::cout << "LAYER: " << m_current_layer << std::endl;
+    // (*this->m_log) << "LAYER: " << m_current_layer << std::endl;
     return m_sample_selectors[m_current_layer]->is_existing(p);
   }
 
   inline bool is_existing(EL_sample& p, unsigned layer)const{
     assert(layer < m_sample_selectors.size());
-    // std::cout << "LAYER: " << layer << std::endl;
+    // (*this->m_log) << "LAYER: " << layer << std::endl;
     return m_sample_selectors[layer]->is_existing(p);
   }
 
@@ -348,7 +359,7 @@ public:
   }
   inline Sample_selector_for_RRT& operator[](unsigned i){
     assert(i < m_sample_selectors.size());
-    // std::cout<<"get delta current layer: " <<i<<std::endl;
+    // (*this->m_log)<<"get delta current layer: " <<i<<std::endl;
     //TODO: constructe the sample selectors before (as we said, with a vector of pointers, or with a list of selectors...)
     return *m_sample_selectors[i];
   }
@@ -385,6 +396,8 @@ protected:
   EL_sample  m_last_sample;
   Sample_generator* m_sample_gen;
   bool initialized;
+  bool          m_verbose;
+  std::ostream* m_log;
 
 
 public:
@@ -401,6 +414,9 @@ public:
     ELSampleConcept::delete_sample(m_last_sample);
   }
 
+  inline void set_log(bool verbose, std::ostream& log) {m_verbose = verbose; m_log = & log;}
+
+
   inline void set_sample_gen(Sample_generator& sample_gen){
     m_sample_gen = &sample_gen;
   }
@@ -415,6 +431,7 @@ public:
   }   
   inline const EL_sample& get_last_generated_sample(void)const
   {
+    return this->m_last_sample;
   }
 
   inline void update(EL_sample& p){
@@ -436,7 +453,7 @@ public:
     assert(m_sample_gen != NULL);
     if (!initialized){
       m_last_sample = (*m_sample_gen)();
-      std::cout<<ELSampleConcept::get_sample(m_last_sample).get_point()<<std::endl;
+      (*this->m_log)<<ELSampleConcept::get_sample(m_last_sample).get_point()<<std::endl;
       initialized = true;
     }
     return m_last_sample;
@@ -482,7 +499,9 @@ protected:
 public:
   T_Sample_selector_for_RRT_BH(): m_nb_select_bh(0),m_nb_switch_rrt(10), m_current_mode(BH)  {
   }
-  
+
+  inline void set_log(bool verbose, std::ostream& log) {Base_BH::set_log(verbose, log); Base_RRT::set_log(verbose, log);}
+
   inline void update_query(EL_sample& p){
     Base_RRT::update_query(p);
   }
@@ -532,7 +551,7 @@ public:
 
     if (m_current_mode == RRT){
 
-      //    std::cout<<"Switching to TRRT"<<std::endl;
+      //    (*this->m_log)<<"Switching to TRRT"<<std::endl;
       update_mode(BH);
       return Base_RRT::operator()();
     }

@@ -377,8 +377,8 @@ void get_energy(
   int i;
   for ( i = 2; i < NATOMS; i++ ) { bond_angle0[i-1] = bond_angle[i]; }
   for ( i = 3; i < NATOMS; i++ ) { tor_angle0[i-2] = tor_angle[i]; }
-  // Call BLN.f90 routine
 
+  // Call BLN.f90 routine
   calc_energybln(qo, energy, NATOMS, ljrep_bln, ljatt_bln, a_bln, b_bln, c_bln, d_bln, x, y, z, xr, yr, zr, dot_prod, x_prod, bond_angle0, tor_angle0, radii, NATOMS, rk_r, rk_theta, costor);
 }
  double get_energy_i( double int_coords[3*NATOMS]){

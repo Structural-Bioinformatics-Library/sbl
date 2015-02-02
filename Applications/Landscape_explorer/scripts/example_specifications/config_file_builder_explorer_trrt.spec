@@ -10,7 +10,7 @@ NFO delta 0.1
 NFO Boltzmann 1
 NFO temp-init 1
 NFO fails-temp 10
-NFO lambda-temp 0.1
+NFO lambda-temp 1.05
 NFO tau-delta 0.95
 NFO fails-delta 5
 NFO points-file "$MOLS_ARCHIVES_REF/landscapes/bln/oakley_wales_data/pathsample-mins-ordered-10-lowest.pointd"

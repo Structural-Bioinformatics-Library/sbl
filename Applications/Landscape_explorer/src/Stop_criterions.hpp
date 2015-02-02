@@ -13,6 +13,14 @@ class Never_stop_criterion{
 
 public:
 
+private:
+  bool          m_verbose;
+  std::ostream* m_log;
+
+public:
+
+  inline void set_log(bool verbose, std::ostream& log){m_verbose = verbose; m_log = &log;}
+
   inline bool operator ()(){return false;}
   inline void set_options(boost::program_options::options_description& options){}
   inline std::string get_name(void)const{return "none";}
@@ -92,6 +100,18 @@ public:
     this->m_criterion_4.set_options(options);
     this->m_criterion_5.set_options(options);
   }
+
+
+
+  inline void set_log(bool verbose, std::ostream& log)
+  {
+    this->m_criterion_1.set_log(verbose, log);
+    this->m_criterion_2.set_log(verbose, log);
+    this->m_criterion_3.set_log(verbose, log);
+    this->m_criterion_4.set_log(verbose, log);
+    this->m_criterion_5.set_log(verbose, log);
+  }
+
   
   inline bool operator()()
   {
@@ -173,12 +193,17 @@ class Stop_criterion_nb_samples{
 protected:
   unsigned int m_nb_samples;
   unsigned int m_current_nb_samples;
+  bool          m_verbose;
+  std::ostream* m_log;
+
 public:
 
   inline Stop_criterion_nb_samples(void): m_current_nb_samples(0){}
   inline ~Stop_criterion_nb_samples(void){}
 
   inline void set_options(boost::program_options::options_description& options){}
+
+  inline void set_log(bool verbose, std::ostream& log){m_verbose = verbose; m_log = &log;}
 
 
   inline std::string get_name(void)const
@@ -196,10 +221,10 @@ public:
   template <class LandscapeRep>
   inline void update(LandscapeRep& landscape){
     m_current_nb_samples = landscape.number_of_samples();
-    std::cout<<"Nb od sampels: "<<  m_current_nb_samples<<m_nb_samples<<std::endl;
+    (*this->m_log)<<"Nb od sampels: "<<  m_current_nb_samples<<m_nb_samples<<std::endl;
   }
   inline void force_stop(){
-    std::cout<<"force stop"<<std::endl;
+    (*this->m_log)<<"force stop"<<std::endl;
     m_nb_samples = m_current_nb_samples;
   }
 
@@ -250,7 +275,8 @@ protected:
   unsigned int                  m_nb_check_points;
   unsigned int                  m_current_nb_samples;
 
-
+  bool          m_verbose;
+  std::ostream* m_log;
 
 public:
 
@@ -265,6 +291,8 @@ public:
   inline ~T_Stop_criterion_with_check_points(void)
   {
   }
+
+  inline void set_log(bool verbose, std::ostream& log){m_verbose = verbose; m_log = &log;}
 
   inline void set_options(boost::program_options::options_description& options)
   {
@@ -297,14 +325,14 @@ public:
       this->load_check_points();
 
     typename EL_sample_set_with_energy_cmp::iterator it = this->m_check_points.find(landscape.get_last_sample());
-    //  std::cout<<landscape.get_energy(landscape.get_last_sample())<<std::endl;
+    //  (*this->m_log)<<landscape.get_energy(landscape.get_last_sample())<<std::endl;
 
 
     
     if (it != this->m_check_points.end())
       {
 	m_nb_check_points--;
-	std::cerr << "UPDATE: removing one check point, " << m_nb_check_points << " remaining check point(s)." << std::endl;
+	(*this->m_log) << "UPDATE: removing one check point, " << m_nb_check_points << " remaining check point(s)." << std::endl;
 	this->m_check_points.erase(it);
       }
     m_current_nb_samples++;
@@ -331,7 +359,7 @@ public:
 	ELSampleConcept::default_sample(p);
 	ELSampleConcept::make_sample(file_loader.get_data()[i], p);
 
-	std::cout<<"Loading check point: "<<std::endl;
+	(*this->m_log)<<"Loading check point: "<<std::endl;
 
 	this->m_check_points.insert(p);
       }
@@ -388,7 +416,8 @@ protected:
   unsigned int                  m_current_nb_samples;
   Quencher quench;
 
-
+  bool          m_verbose;
+  std::ostream* m_log;
 
 public:
 
@@ -403,6 +432,8 @@ public:
   inline ~T_Stop_criterion_with_check_points_with_quench(void)
   {
   }
+
+  inline void set_log(bool verbose, std::ostream& log){m_verbose = verbose; m_log = &log;}
 
   inline void set_options(boost::program_options::options_description& options)
   {
@@ -436,27 +467,27 @@ public:
     if(!this->m_is_initialized){
 
       this->load_check_points(landscape);
-      std::cout<<"Stop criterion with checkpoints; nb checkpoints: "<< m_nb_check_points<<std::endl;
+      (*this->m_log)<<"Stop criterion with checkpoints; nb checkpoints: "<< m_nb_check_points<<std::endl;
       m_is_initialized = true;
 
     }
       
     std::pair<bool, ELSample> p_quenched = quench(landscape.get_last_sample());
-    //  std::cout<<"quench succes"<<p_quenched.first<<std::endl;
+    //  (*this->m_log)<<"quench succes"<<p_quenched.first<<std::endl;
     if (p_quenched.first ){
       landscape.set_energy(p_quenched.second);
-      //    std::cout<<"quench energy "<<landscape.get_energy(p_quenched.second)<<std::endl;
+      //    (*this->m_log)<<"quench energy "<<landscape.get_energy(p_quenched.second)<<std::endl;
 
     typename EL_sample_set_with_energy_cmp::iterator it = this->m_check_points.find(p_quenched.second);
 
-    //  std::cout<<landscape.get_energy(p_quenched.second)<<std::endl;
+    //  (*this->m_log)<<landscape.get_energy(p_quenched.second)<<std::endl;
 
 
     
     if (it != this->m_check_points.end())
       {
 	m_nb_check_points--;
-	std::cerr << "UPDATE: removing one check point, " << m_nb_check_points << " remaining check point(s)." << std::endl;
+	(*this->m_log) << "UPDATE: removing one check point, " << m_nb_check_points << " remaining check point(s)." << std::endl;
 	this->m_check_points.erase(it);
       }
 
@@ -476,17 +507,17 @@ public:
   inline void load_check_points(LandscapRep& landscape)
   {
     File_loader file_loader;
-    std::cout << "LOADING" << std::endl;
+    (*this->m_log) << "LOADING" << std::endl;
     file_loader.get_file_names().push_back(m_check_point_file_name.c_str());
     file_loader.load();
-    std::cout << "LOADED" << std::endl;
+    (*this->m_log) << "LOADED" << std::endl;
     for(unsigned i = 0; i < file_loader.get_data().size(); i++)
       {
 	ELSample p;
 	ELSampleConcept::default_sample(p);
 	ELSampleConcept::make_sample(file_loader.get_data()[i], p);
 	landscape.set_energy(p);
-	std::cout<<"Loading check point: "<<std::endl;
+	(*this->m_log)<<"Loading check point: "<<std::endl;
 
 	this->m_check_points.insert(p);
       }
@@ -518,11 +549,15 @@ class Stop_connected_tree_criterion{
   
   bool m_connected;
   unsigned int m_current_nb_samples;
+  bool          m_verbose;
+  std::ostream* m_log;
+
 public:
     
   inline Stop_connected_tree_criterion(void): m_current_nb_samples(0), m_connected(false){}
     inline ~Stop_connected_tree_criterion(void){}
 
+  inline void set_log(bool verbose, std::ostream& log){m_verbose = verbose; m_log = &log;}
 
   inline void set_options(boost::program_options::options_description& options)
   {
@@ -547,7 +582,7 @@ public:
   }
   inline void force_stop(){
     m_connected = true;
-    std::cout<<"Number of samples for which the tree is connected:"<< m_current_nb_samples<< std::endl;
+    (*this->m_log)<<"Number of samples for which the tree is connected:"<< m_current_nb_samples<< std::endl;
   }
     //Serialization
       
