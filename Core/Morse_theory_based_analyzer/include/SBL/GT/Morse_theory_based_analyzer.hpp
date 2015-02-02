@@ -62,7 +62,7 @@ namespace SBL
   
     /**
        \addPackageComponent{Morse_theory_based_analyzer, T_Morse_theory_based_analyzer,
-       Analysis of a Morse Smale Witten chain complex
+       Analysis of a Morse Smale Witten chain complex,
 
        \details 
 
@@ -93,19 +93,21 @@ namespace SBL
 
       class Is_lower_critical_vertex;
 
-      class Is_lower_pair_of_critical_vertices;
+      class Is_lower_pair_of_disconnectivity_vertices;
 
     public:
-
-      typedef std::multiset<std::pair<Critical_vertex, Critical_vertex>,
-			    Is_lower_pair_of_critical_vertices>                        Persistence_diagram;
 
       typedef boost::adjacency_list<boost::vecS, boost::vecS, 
 				    boost::bidirectionalS, Critical_vertex>            Disconnectivity_forest;
 
+      typedef typename boost::graph_traits<Disconnectivity_forest>::vertex_descriptor  Disconnectivity_vertex;
+
+      typedef std::multiset<std::pair<Disconnectivity_vertex, Disconnectivity_vertex>,
+			    Is_lower_pair_of_disconnectivity_vertices>                 Persistence_diagram;
+
       typedef std::list<std::list<Point> >                                             Stable_manifold_partition;
 
-      typedef std::list<std::list<Point> >                                             Sublevelsets_assignment;
+      typedef std::list<std::list<Point> >                                             Sublevelsets_connected_components;
 
       typedef boost::tuple<Critical_vertex, Critical_vertex, Critical_vertex>          Path_type;
 
@@ -113,9 +115,11 @@ namespace SBL
 
     private:
 
-      typedef typename boost::graph_traits<Disconnectivity_forest>::vertex_descriptor      Disconnectivity_vertex;
+      typedef typename Stable_manifold_traits::Stable_manifold::const_iterator             Stable_manifold_iterator;
 
       typedef typename boost::graph_traits<Disconnectivity_forest>::vertex_iterator        Disconnectivity_vertices_iterator;
+
+      typedef typename boost::graph_traits<Disconnectivity_forest>::adjacency_iterator     Disconnectivity_adjacency_iterator;
 
       typedef std::map<Critical_vertex, Disconnectivity_vertex>                            Disconnectivity_forest_map;
 
@@ -130,14 +134,14 @@ namespace SBL
       //! Pointer to the MSW chain complex.
       MorseSmaleWittenChainComplex*         m_complex;
     
-      //! Stores the persistences of the minima of the complex.
-      Persistence_diagram                   m_persistence_diagram;
-    
       //! Representation of the merge of the stable manifolds when growing the sublevelset threshold.
       Disconnectivity_forest                m_disconnectivity_forest;
     
       //! Stores the vertex in the disconnectivity forest associated to a critical vertex.
       Disconnectivity_forest_map            m_disconnectivity_forest_map;
+    
+      //! Stores the persistences of the minima of the complex.
+      Persistence_diagram                   m_persistence_diagram;
       
       //! @}
       //! \name Constructors / Destructors
@@ -160,6 +164,16 @@ namespace SBL
       inline void process_lower_star(typename Union_find::Vertex* u, InputIterator begin, InputIterator end, std::vector<Critical_vertex>& uf_minima, Union_find& uf);
   
       //! @}
+      //! \name Disconnectivity Forest Methods
+      //! @{  
+
+    public:
+
+      inline const FT& get_Morse_function_value(Disconnectivity_vertex u)const;
+
+      inline const Point& get_point(Disconnectivity_vertex u)const;
+  
+      //! @}
       //! \name Analysis
       //! @{  
 
@@ -171,7 +185,7 @@ namespace SBL
       inline OutputIterator get_persistence_diagram(OutputIterator out)const;
 
       template <class OutputIterator>
-      inline OutputIterator get_persistence_intervals(OutputIterator out)const;
+      inline OutputIterator get_persistence_intervals(OutputIterator out);
 
       inline const Disconnectivity_forest& get_disconnectivity_forest(void)const;
 
@@ -179,7 +193,26 @@ namespace SBL
       inline OutputIterator get_stable_manifold_partition(OutputIterator out)const;
 
       template <class OutputIterator>
-      inline OutputIterator get_sublevelsets_assignment(const FT& threshold, OutputIterator out)const;
+      inline OutputIterator get_sublevelsets_connected_components(const FT& threshold, OutputIterator out)const;
+
+      //Fills the output iterator with the points making a connected
+      //component in the subtree of the disconnectivity forest rooted
+      //at u. The threshold allows to includes in the connected
+      //component all the points in the stable manifold of u that are
+      //under or equal to the threshold.
+      template <class OutputIterator>
+      inline OutputIterator get_connected_component(Disconnectivity_vertex u, const FT& threshold, OutputIterator out)const;
+
+      //Fills the output iterator with the connected component that is
+      //born at u and dead at v. The threshold allows to includes in
+      //the connected component all the points in the stable manifold
+      //of u that are under or equal to the threshold.
+      template <class OutputIterator>
+      inline OutputIterator get_connected_component(Disconnectivity_vertex u, Disconnectivity_vertex v, const FT& threshold, OutputIterator out)const;
+
+      //Same as before but the threshold is set to the upper bound of the stable manifold of u.
+      template <class OutputIterator>
+      inline OutputIterator get_connected_component_before_death(Disconnectivity_vertex u, Disconnectivity_vertex v, OutputIterator out)const;
 
       template <class OutputIterator>
       inline OutputIterator get_paths(OutputIterator out)const;
@@ -231,38 +264,43 @@ namespace SBL
 
     template <class MorseSmaleWittenChainComplex>
     class T_Morse_theory_based_analyzer<MorseSmaleWittenChainComplex>::
-      Is_lower_pair_of_critical_vertices
+      Is_lower_pair_of_disconnectivity_vertices
     {
 
     private:
 
       MorseSmaleWittenChainComplex* m_complex;
 
+      Disconnectivity_forest*       m_forest;
+
     public:
 
-      inline Is_lower_pair_of_critical_vertices(MorseSmaleWittenChainComplex* complex = NULL)
-	: m_complex(complex)
+      inline Is_lower_pair_of_disconnectivity_vertices(MorseSmaleWittenChainComplex* complex = NULL,
+						       Disconnectivity_forest* forest = NULL)
+	: m_complex(complex),
+	  m_forest(forest)
       {
 	assert(complex != NULL);
+	assert(forest != NULL);
       }
 
       //p_1 is lower than p_2 iff the persistence of p_1 is lower than the persistence of p_2
-      inline bool operator()(const std::pair<Critical_vertex, Critical_vertex>& p_1, 
-			     const std::pair<Critical_vertex, Critical_vertex>& p_2)
+      inline bool operator()(const std::pair<Disconnectivity_vertex, Disconnectivity_vertex>& p_1, 
+			     const std::pair<Disconnectivity_vertex, Disconnectivity_vertex>& p_2)
       {
 	return
-	  (this->m_complex->get_Morse_function_value(p_1.second) + this->m_complex->get_Morse_function_value(p_2.first))  <
-	    (this->m_complex->get_Morse_function_value(p_2.second) + this->m_complex->get_Morse_function_value(p_1.first));
+	  (this->m_complex->get_Morse_function_value((*this->m_forest)[p_1.second]) + this->m_complex->get_Morse_function_value((*this->m_forest)[p_2.first]))  <
+	    (this->m_complex->get_Morse_function_value((*this->m_forest)[p_2.second]) + this->m_complex->get_Morse_function_value((*this->m_forest)[p_1.first]));
       }
 
 
-    };//end class Is_lower_critical_vertex
+    };//end class Is_lower_pair_of_disconnectivity_vertices
 
     template <class MorseSmaleWittenChainComplex>
     T_Morse_theory_based_analyzer<MorseSmaleWittenChainComplex>::
     T_Morse_theory_based_analyzer(MorseSmaleWittenChainComplex& complex)
       : m_complex(&complex),
-	m_persistence_diagram(&complex)
+	m_persistence_diagram(Is_lower_pair_of_disconnectivity_vertices(&complex, &this->m_disconnectivity_forest))
     {
       this->build();
     }
@@ -366,14 +404,16 @@ namespace SBL
 		{
 		  //do not record the (saddle, saddle) that appears at the beginning
 		  if(it != begin)
-		    this->m_persistence_diagram.insert(std::make_pair(uf_minima[leader_u->get_union_find_index()], u->data()));
+		    this->m_persistence_diagram.insert(std::make_pair(this->m_disconnectivity_forest_map[uf_minima[leader_u->get_union_find_index()]],
+								      this->m_disconnectivity_forest_map[u->data()]));
 		  uf_minima[leader_u->get_union_find_index()] = uf_minima[v->get_union_find_index()];
 		}
 	      else
 		{
 		  //do not record the (saddle, saddle) that appears at the beginning
 		  if(it != begin)
-		    this->m_persistence_diagram.insert(std::make_pair(uf_minima[v->get_union_find_index()], u->data()));
+		    this->m_persistence_diagram.insert(std::make_pair(this->m_disconnectivity_forest_map[uf_minima[v->get_union_find_index()]],
+								      this->m_disconnectivity_forest_map[u->data()]));
 		  uf_minima[v->get_union_find_index()] = uf_minima[leader_u->get_union_find_index()];
 		}
 		  
@@ -381,6 +421,23 @@ namespace SBL
 	    }
 	  
 	} 
+    }
+
+    template <class MorseSmaleWittenChainComplex>
+    const typename T_Morse_theory_based_analyzer<MorseSmaleWittenChainComplex>::Point&
+    T_Morse_theory_based_analyzer<MorseSmaleWittenChainComplex>::
+    get_point(Disconnectivity_vertex u)const
+    {
+      assert(!this->m_complex->is_abstract_critical_vertex(this->m_disconnectivity_forest[u]));
+      return this->m_complex->get_critical_point(this->m_disconnectivity_forest[u]);
+    }
+
+    template <class MorseSmaleWittenChainComplex>
+    const typename T_Morse_theory_based_analyzer<MorseSmaleWittenChainComplex>::FT&
+    T_Morse_theory_based_analyzer<MorseSmaleWittenChainComplex>::
+    get_Morse_function_value(Disconnectivity_vertex u)const
+    {
+      return this->m_complex->get_Morse_function_value(this->m_disconnectivity_forest[u]);
     }
 
     template <class MorseSmaleWittenChainComplex>
@@ -404,11 +461,11 @@ namespace SBL
     template <class OutputIterator>
     OutputIterator
     T_Morse_theory_based_analyzer<MorseSmaleWittenChainComplex>::
-    get_persistence_intervals(OutputIterator out)const
+    get_persistence_intervals(OutputIterator out)
     {
       for(typename Persistence_diagram::const_iterator it = this->m_persistence_diagram.begin(); it != this->m_persistence_diagram.end(); it++)
-	*out = std::make_pair(this->m_complex->get_Morse_function_value((*it).first),
-			      this->m_complex->get_Morse_function_value((*it).second));
+	*out = std::make_pair(this->m_complex->get_Morse_function_value(this->m_disconnectivity_forest[(*it).first]),
+			      this->m_complex->get_Morse_function_value(this->m_disconnectivity_forest[(*it).second]));
       return out;
     }
 
@@ -465,7 +522,7 @@ namespace SBL
     template <class OutputIterator>
     OutputIterator
     T_Morse_theory_based_analyzer<MorseSmaleWittenChainComplex>::
-    get_sublevelsets_assignment(const FT& threshold, OutputIterator out)const
+    get_sublevelsets_connected_components(const FT& threshold, OutputIterator out)const
     {
       Union_find uf;
 
@@ -486,20 +543,20 @@ namespace SBL
 	      uf.union_sets(u, uf.find_vertex(*jt));
 	  }
 	  
-      //third, for each independent set, create an assignment, and
+      //third, for each independent set, create an connected_components, and
       //fill it with the points on the stable manifolds that are below
       //the threshold.
       for(typename Union_find::Leaders_iterator it = uf.leaders_begin(); it != uf.leaders_end(); it++)
 	{
-	  typename OutputIterator::container_type::value_type assignment;
+	  typename OutputIterator::container_type::value_type connected_component;
 	  for(typename Union_find::Independent_set_iterator jt = uf.independent_set_begin(*it); jt !=  uf.independent_set_end(*it); jt++)
 	    {
 	      if(!this->m_complex->is_abstract_critical_vertex(*jt))
-		assignment.insert(assignment.begin(), this->m_complex->get_critical_point(*jt));
+		connected_component.insert(connected_component.begin(), this->m_complex->get_critical_point(*jt));
 	      //if the upper bound is lower than the threshold, put all the points
 	      if(this->m_complex->get_upper_bound_of_stable_manifold((*jt)->data()) <= threshold)
 		Stable_manifold_traits::get_points(this->m_complex->get_stable_manifold((*jt)->data()), 
-						   std::inserter(assignment, assignment.begin()));
+						   std::inserter(connected_component, connected_component.begin()));
 	      //otherwise, just push the points lower than the threshold
 	      else
 		{
@@ -508,13 +565,80 @@ namespace SBL
 						     std::back_inserter(stable_manifold));
 		  for(unsigned i = 0; i < stable_manifold.size(); i++)
 		    if(this->m_complex->get_Morse_function_value(stable_manifold[i]) <= threshold)
-		      assignment.insert(assignment.begin(), stable_manifold[i]);		  
+		      connected_component.insert(connected_component.begin(), stable_manifold[i]);		  
 		}
 	    }//end for each vertex in independent set
-	  *out = assignment;
+	  *out = connected_component;
 	}//end for each leader
 
       return out;
+    }
+
+    template <class MorseSmaleWittenChainComplex>
+    template <class OutputIterator>
+    OutputIterator
+    T_Morse_theory_based_analyzer<MorseSmaleWittenChainComplex>::
+    get_connected_component(Disconnectivity_vertex u, const FT& threshold, OutputIterator out)const
+    {      
+      assert(!(threshold < this->m_complex->get_lower_bound_of_stable_manifold(this->m_disconnectivity_forest[u])));
+
+      //fill the output iterator with the connected component that is born at u.
+      std::stack<Disconnectivity_vertex> vertices;
+      vertices.push(u);
+      while(!vertices.empty())
+	{
+	  Disconnectivity_vertex v = vertices.top();
+	  vertices.pop();
+	  for(Disconnectivity_adjacency_iterator it = boost::adjacent_vertices(v, this->m_disconnectivity_forest).first;
+	      it != boost::adjacent_vertices(v, this->m_disconnectivity_forest).second; it++)
+	    vertices.push(*it);
+
+	  if(!this->m_complex->is_abstract_critical_vertex(this->m_disconnectivity_forest[v]))
+	    *out = this->m_complex->get_critical_point(this->m_disconnectivity_forest[v]);
+
+	  //if at the root of the subtree, take only the points under the threshold, otherwise take them all.
+	  if(u == v)
+	    {
+	      for(Stable_manifold_iterator it = this->m_complex->get_stable_manifold(this->m_disconnectivity_forest[v]).begin();
+		  it != this->m_complex->get_stable_manifold(this->m_disconnectivity_forest[v]).end(); it++)
+		if(!(threshold < this->m_complex->get_Morse_function_value(*it)))
+		  *out = *it;
+	    }
+	  else
+	    out = std::copy(this->m_complex->get_stable_manifold(this->m_disconnectivity_forest[v]).begin(),
+			    this->m_complex->get_stable_manifold(this->m_disconnectivity_forest[v]).end(),
+			    out);
+	}
+
+      return out;
+    }
+
+    template <class MorseSmaleWittenChainComplex>
+    template <class OutputIterator>
+    OutputIterator
+    T_Morse_theory_based_analyzer<MorseSmaleWittenChainComplex>::
+    get_connected_component(Disconnectivity_vertex u, Disconnectivity_vertex v, const FT& threshold, OutputIterator out)const
+    {      
+      assert(boost::out_degree(u, this->m_disconnectivity_forest) == 0);
+      assert(boost::out_degree(v, this->m_disconnectivity_forest) > 0);
+
+      Disconnectivity_vertex w = u;
+      while(boost::in_degree(w, this->m_disconnectivity_forest) > 0 &&
+	    v != boost::source(*boost::in_edges(w, this->m_disconnectivity_forest).first, this->m_disconnectivity_forest))
+	w = boost::source(*boost::in_edges(w, this->m_disconnectivity_forest).first, this->m_disconnectivity_forest);
+      
+      assert(boost::in_degree(w, this->m_disconnectivity_forest) > 0);
+      
+      return this->get_connected_component(w, threshold, out);
+    }
+
+    template <class MorseSmaleWittenChainComplex>
+    template <class OutputIterator>
+    OutputIterator
+    T_Morse_theory_based_analyzer<MorseSmaleWittenChainComplex>::
+    get_connected_component_before_death(Disconnectivity_vertex u, Disconnectivity_vertex v, OutputIterator out)const
+    {      
+      return this->get_connected_component(u, v, this->m_complex->get_lower_bound_of_stable_manifold(this->m_disconnectivity_forest[v]), out);
     }
 
     template <class MorseSmaleWittenChainComplex>
@@ -543,9 +667,14 @@ namespace SBL
       //first, do the simplification
       for(typename Persistence_diagram::const_iterator it = this->m_persistence_diagram.begin();
 	  it != this->m_persistence_diagram.end() && 
-	    this->m_complex->get_Morse_function_value(it->second) <= persistence + this->m_complex->get_Morse_function_value(it->first);
+	    this->m_complex->get_Morse_function_value(this->m_disconnectivity_forest[it->second]) <=
+	    persistence + this->m_complex->get_Morse_function_value(this->m_disconnectivity_forest[it->first]);
 	  it++)
-	this->m_complex->cancel_pair(it->first, it->second);
+	{
+	  Critical_vertex u = this->m_disconnectivity_forest[it->first];
+	  Critical_vertex v = this->m_disconnectivity_forest[it->second];
+	  this->m_complex->cancel_pair(u, v);
+	}
 
       //second, clear the data structures
       this->clear();

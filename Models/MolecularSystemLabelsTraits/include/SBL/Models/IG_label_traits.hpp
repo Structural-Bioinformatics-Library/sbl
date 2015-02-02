@@ -66,8 +66,11 @@ namespace SBL
        Traits class defining  hierarchical partners' labels for immunoglobulin (IG).
        }
     */
-    struct IG_label_traits
+    template <class Dummy = void>
+    struct T_IG_label_traits
     {
+
+      typedef T_IG_label_traits<Dummy> Self;
 
       //! \brief Enumerate the hierarchical labels in IG.
       enum Label
@@ -115,29 +118,29 @@ namespace SBL
 
       private:
 
-	std::string                                 m_igL;
+	static std::string                                 s_igL;
 
-	std::string                                 m_igH;
+	static std::string                                 s_igH;
 
       public:
 
 
-	inline bool set_options(boost::program_options::options_description& options)
+	inline bool set_options(boost::program_options::options_description& options)const
 	{
 	  options.add_options()
-	    ("igL",boost::program_options::value<std::string>(&this->m_igL),"Specifying the light chains of IG: regexp  [A-Z]+")
-	    ("igH",boost::program_options::value<std::string>(&this->m_igH),"Specifying the heavy chains of IG: regexp  [A-Z]+");
+	    ("igL",boost::program_options::value<std::string>(&Primitive_label_classifier::s_igL),"Specifying the light chains of IG: regexp  [A-Z]+")
+	    ("igH",boost::program_options::value<std::string>(&Primitive_label_classifier::_igH),"Specifying the heavy chains of IG: regexp  [A-Z]+");
 	  return true;
 	}
 
 	inline bool check_options(std::string& message)const
 	{
-	  if(this->m_igL.compare("") == 0)
+	  if(Primitive_label_classifier::s_igL.compare("") == 0)
 	    {
 	      message = "Error: you have to specify the light chains of IG.";
 	      return false;
 	    }
-	  else if(this->m_igH.compare("") == 0)
+	  else if(Primitive_label_classifier::s_igH.compare("") == 0)
 	    {
 	      message = "Error: you have to specify the heavy chains of IG.";
 	      return false;
@@ -148,8 +151,8 @@ namespace SBL
 	inline std::string get_output_prefix(void)const
 	{
 	  std::string prefix;
-	  prefix += "_igL_" + this->m_igL + "_";
-	  prefix += "_igH_" + this->m_igH + "_";
+	  prefix += "_igL_" + Primitive_label_classifier::s_igL + "_";
+	  prefix += "_igH_" + Primitive_label_classifier::s_igH + "_";
 	  return prefix;
 	}
 
@@ -159,12 +162,12 @@ namespace SBL
 	    {
 	      out << "Attribution of labels:" << std::endl;
 	      out << "-- chains in light chains of IG:";
-	      for(unsigned i = 0; i < this->m_igL.size(); i++)
-		out << " " << this->m_igL.at(i);
+	      for(unsigned i = 0; i < Primitive_label_classifier::s_igL.size(); i++)
+		out << " " << Primitive_label_classifier::s_igL.at(i);
 	      out << std::endl;
 	      out << "-- chains in heavy chains of IG:";
-	      for(unsigned i = 0; i < this->m_igH.size(); i++)
-		out << " " << this->m_igH.at(i);
+	      for(unsigned i = 0; i < Primitive_label_classifier::s_igH.size(); i++)
+		out << " " << Primitive_label_classifier::s_igH.at(i);
 	      out << std::endl;
 	    }
 	  return true;
@@ -176,9 +179,9 @@ namespace SBL
 	  if(p.is_hetatm())
 	    return std::make_pair(false, L_LABEL);
 	    
-	  if(this->m_igL.find_first_of(p.chain_identifier()) != std::string::npos)
+	  if(Primitive_label_classifier::s_igL.find_first_of(p.chain_identifier()) != std::string::npos)
 	    return std::make_pair(true, L_LABEL);
-	  else if(this->m_igH.find_first_of(p.chain_identifier()) != std::string::npos)
+	  else if(Primitive_label_classifier::s_igH.find_first_of(p.chain_identifier()) != std::string::npos)
 	    return std::make_pair(true, H_LABEL);
 	  else
 	    return std::make_pair(false, L_LABEL);
@@ -186,6 +189,14 @@ namespace SBL
       };
 
     };
+
+    template <class Dummy>
+    std::string T_IG_label_traits<Dummy>::Primitive_label_classifier::s_igL = "";
+
+    template <class Dummy>
+    std::string T_IG_label_traits<Dummy>::Primitive_label_classifier::s_igH = "";
+
+    struct IG_label_traits : public T_IG_label_traits<>{};
 
   }//end namespace Models
 

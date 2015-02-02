@@ -118,7 +118,7 @@ namespace SBL
     private:
 
       //! File names listing the 3D spheres.
-      std::vector<std::string>                    m_file_names;
+      static std::vector<std::string>             s_file_names;
 
       //! Containers for the 3D spheres, one per file.
       std::vector<Sphere_3_vector>                m_spheres;
@@ -167,6 +167,9 @@ namespace SBL
     
     public:
 
+      //! \copydoc SBL::Modules::Loader_base::add_options
+      inline boost::program_options::options_description add_options(void)const;
+
       //! \copydoc SBL::Modules::Loader_base::load
       inline bool load(bool verbose, std::ostream& out);
 
@@ -178,18 +181,6 @@ namespace SBL
 
       //! \copydoc SBL::Modules::Loader_base::get_name
       inline std::string get_name(void)const;
-
-      //! @}
-      //! \name Optional Requirements
-      //! @{
-    
-    public:
-
-      //! \copydoc SBL::Modules::Loader_base::get_options(void)const
-      inline const boost::program_options::options_description* get_options(void)const;
-
-      //! \copydoc SBL::Modules::Loader_base::get_options(void)
-      inline boost::program_options::options_description*& get_options(void);
 
       //! @}
       //! \name Internal Methods
@@ -209,14 +200,13 @@ namespace SBL
     //! \cond INTERNAL_PUBLIC_METHODS
 
     template <class Sphere3, class Point3>
+    std::vector<std::string> T_Spheres_3_file_loader<Sphere3, Point3>::s_file_names;
+
+    template <class Sphere3, class Point3>
     T_Spheres_3_file_loader<Sphere3, Point3>::
     T_Spheres_3_file_loader(void)
-      : Base("3D spheres loader")
+      : Base()
     {
-      this->get_options()->add_options()
-	("filename,f",
-	  boost::program_options::value<std::vector<std::string> >(&this->m_file_names), 
-	 "Input text file of 3D spheres (center + radius)");
     }
 
     //! \endcond
@@ -266,14 +256,27 @@ namespace SBL
     }
 
     template <class Sphere3, class Point3>
+    boost::program_options::options_description
+    T_Spheres_3_file_loader<Sphere3, Point3>::
+    add_options(void)const
+    {
+      boost::program_options::options_description options("3D spheres loader");
+      options.add_options()
+	("filename,f",
+	 boost::program_options::value<std::vector<std::string> >(&Self::s_file_names), 
+	 "Input text file of 3D spheres (center + radius)");
+      return options;
+    }
+
+    template <class Sphere3, class Point3>
     bool
     T_Spheres_3_file_loader<Sphere3, Point3>::
     load(bool verbose, std::ostream& out)
     {
       this->m_spheres.clear();
-      for(unsigned i = 0; i < this->m_file_names.size(); i++)
+      for(unsigned i = 0; i < Self::s_file_names.size(); i++)
 	{
-	  std::ifstream in(this->m_file_names[i].c_str());
+	  std::ifstream in(Self::s_file_names[i].c_str());
 	  this->m_spheres.push_back(Sphere_3_vector());
 	  while(!in.eof())
 	    {
@@ -308,19 +311,19 @@ namespace SBL
     T_Spheres_3_file_loader<Sphere3, Point3>::
     check_options(std::string& message)const
     {
-      if(this->m_file_names.empty())
+      if(Self::s_file_names.empty())
 	{
 	  message = "Error: You have to provide at least one file name.";
 	  return false;
 	}
       std::ostringstream oss;
       oss << "Error: ";
-      for(unsigned i = 0; i < this->m_file_names.size(); i++)
+      for(unsigned i = 0; i < Self::s_file_names.size(); i++)
 	{
-	  std::ifstream in(this->m_file_names[i].c_str());
+	  std::ifstream in(Self::s_file_names[i].c_str());
 	  if(!in.is_open())
 	    {
-	      oss << "Cannot open " << this->m_file_names[i] << " .";
+	      oss << "Cannot open " << Self::s_file_names[i] << " .";
 	      message = oss.str();
 	      return false;
 	    }
@@ -336,14 +339,14 @@ namespace SBL
     get_output_prefix(void)const
     {
       std::ostringstream prefix_oss;
-      for(unsigned index = 0; index < this->m_file_names.size(); index++)
+      for(unsigned index = 0; index < Self::s_file_names.size(); index++)
 	{
-	  int i = this->m_file_names[index].find_last_of('/');
+	  int i = Self::s_file_names[index].find_last_of('/');
 	  if(i == std::string::npos) i = 0;
 	  else i+=1;
-	  int j = this->m_file_names[index].find_last_of('.');
-	  if(j == std::string::npos)  j = this->m_file_names[index].size();
-	  std::string sub_file_name = this->m_file_names[index].substr(i, j - i);
+	  int j = Self::s_file_names[index].find_last_of('.');
+	  if(j == std::string::npos)  j = Self::s_file_names[index].size();
+	  std::string sub_file_name = Self::s_file_names[index].substr(i, j - i);
 	  prefix_oss << "_f_" << sub_file_name << "_";
 	}
 
@@ -356,22 +359,6 @@ namespace SBL
     get_name(void)const
     {
       return "SBL::Models::T_Spheres_3_file_loader";
-    }
-
-    template <class Sphere3, class Point3>
-    const boost::program_options::options_description*
-    T_Spheres_3_file_loader<Sphere3, Point3>::
-    get_options(void)const
-    {
-      return Base::get_options();
-    }
-
-    template <class Sphere3, class Point3>
-    boost::program_options::options_description*&
-    T_Spheres_3_file_loader<Sphere3, Point3>::
-    get_options(void)
-    {
-      return Base::get_options();
     }
 
     template <class Sphere3, class Point3>

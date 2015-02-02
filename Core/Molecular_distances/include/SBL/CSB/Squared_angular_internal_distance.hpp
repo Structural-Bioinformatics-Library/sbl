@@ -61,17 +61,11 @@ namespace SBL
 
     /**
        \addPackageComponent{Molecular_distances, T_Squared_angular_internal_distance,
-       Model of Distance between angles of two conformations given with their internal coordinates,
+       Model of distance between angles of two conformations given with their internal coordinates,
 
-       \details 
-
-       The smallest difference between aligned angles of the two
-       conformations are computed, and the squared distance is defined
-       as the summ of the square of the differences.
-
-       NT: should be (double\, float\, or even complex)
-
-
+       \details The smallest difference between aligned angles of the two
+       conformations are computed\, and the squared distance is defined
+       as the sum of the square of the differences.
        }
     */
     template <class Conformation, 
@@ -114,13 +108,7 @@ namespace SBL
        \addPackageComponent{Molecular_distances, T_Angular_internal_distance,
        Model of Distance between angles of two conformations given with their internal coordinates,
 
-       \details 
-
-       Same as SBL::CSB::T_Squared_angular_internal_distance, but return the square root.
-
-       NT: should be (double\, float\)
-
-
+       \details Same as SBL::CSB::T_Squared_angular_internal_distance\, but return the square root.
        }
     */
     template <class Conformation, 
@@ -184,11 +172,17 @@ namespace SBL
       for(unsigned i = 0; i < p.dimension(); i++)
 	{
 	  FT dist = p[i] - q[(*this->m_alignment)(i)];
-	  while(dist < -CGAL_PI/2)
-	    dist += CGAL_PI;
-	  while(CGAL_PI/2 < dist)
-	    dist -= CGAL_PI;
 
+	  //use modulo 2PI for setting the distance right in between -PI and PI
+	  while(dist < -CGAL_PI)
+	    dist += 2*CGAL_PI;
+	  while(CGAL_PI < dist)
+	    dist -= 2*CGAL_PI;
+
+	  //Now, the distances are in between -PI and PI, the absolute
+	  //value gives the shortest distance
+	  
+	  //we cumulate the squared distances
 	  dist_cumul += dist*dist;
 	}
 

@@ -176,7 +176,7 @@ namespace SBL
       Alpha_complex*                               m_alpha_complex;
 
       //! Parameter \eql{\alpha} of the \eql{\alpha}-complex (default is 0).
-      typename Alpha_complex::FT                   m_alpha;
+      static typename Alpha_complex::FT            s_alpha;
 
       //! \cond INTERNAL_PUBLIC_METHODS
 
@@ -248,11 +248,7 @@ namespace SBL
     
     public:
 
-      //! \copydoc SBL::Modules::Module_base::get_options(void)const
-      inline const boost::program_options::options_description* get_options(void)const;
-
-      //! \copydoc SBL::Modules::Module_base::get_options(void)
-      inline boost::program_options::options_description*& get_options(void);
+      inline boost::program_options::options_description add_options(void)const;
 
       //! \copydoc SBL::Modules::Module_base::check_options
       inline bool check_options(std::string& message)const;
@@ -286,24 +282,22 @@ namespace SBL
     //! \cond INTERNAL_PUBLIC_METHODS
 
     template <class ModuleTraits>
+    typename T_Alpha_complex_of_molecular_model_module<ModuleTraits>::Alpha_complex::FT
+    T_Alpha_complex_of_molecular_model_module<ModuleTraits>::s_alpha = 0;
+
+    template <class ModuleTraits>
     T_Alpha_complex_of_molecular_model_module<ModuleTraits>::
     T_Alpha_complex_of_molecular_model_module(void)
-      : Base("Alpha-complex"),
-	m_alpha_complex(NULL),
-	m_alpha(0)
+      : Base(),
+	m_alpha_complex(NULL)
     {
-      this->get_options()->add_options()
-	("alpha",
-	 boost::program_options::value<typename Alpha_complex::FT>(&this->m_alpha)->default_value(0), "alpha value for the alpha-complex");
     }
 
     template <class ModuleTraits>
     T_Alpha_complex_of_molecular_model_module<ModuleTraits>::
     T_Alpha_complex_of_molecular_model_module(const Self& other)
       : Base(),
-	m_alpha_complex(NULL),
-	m_alpha(((Self&)other).m_alpha)
-	
+	m_alpha_complex(NULL)	
     {
     }
   
@@ -368,7 +362,7 @@ namespace SBL
     T_Alpha_complex_of_molecular_model_module<ModuleTraits>::
     is_runnable(void)const
     {
-      return this->m_triangulation.number_of_vertices() > 0 || !this->m_particles.empty();
+      return true;
     }
 
     template <class ModuleTraits>
@@ -434,19 +428,15 @@ namespace SBL
     }
 
     template <class ModuleTraits>
-    const boost::program_options::options_description*
+    boost::program_options::options_description
     T_Alpha_complex_of_molecular_model_module<ModuleTraits>::
-    get_options(void)const
+    add_options(void)const
     {
-      return Base::get_options();
-    }
-
-    template <class ModuleTraits>
-    boost::program_options::options_description*&
-    T_Alpha_complex_of_molecular_model_module<ModuleTraits>::
-    get_options(void)
-    {
-      return Base::get_options();
+      boost::program_options::options_description options("Alpha-complex");
+      options.add_options()
+	("alpha",
+	 boost::program_options::value<typename Alpha_complex::FT>(&Self::s_alpha)->default_value(0), "alpha value for the alpha-complex");
+      return options;
     }
 
     template <class ModuleTraits>
@@ -462,12 +452,12 @@ namespace SBL
     T_Alpha_complex_of_molecular_model_module<ModuleTraits>::
     get_output_prefix(void)const
     {
-      if(this->get_options() == NULL)
+      if(!Base::has_options())
 	return "";
       else
 	{
 	  std::ostringstream oss;
-	  oss << this->m_alpha;
+	  oss << Self::s_alpha;
 	  std::string alpha = oss.str();
 	  int i = alpha.find_first_of('.');
 	  if(i != std::string::npos)
@@ -493,7 +483,7 @@ namespace SBL
 	delete this->m_alpha_complex;
       this->m_alpha_complex = NULL;
 
-      this->m_alpha_complex = new Alpha_complex(T, this->m_alpha);
+      this->m_alpha_complex = new Alpha_complex(T, Self::s_alpha);
     }
 
     template <class ModuleTraits>

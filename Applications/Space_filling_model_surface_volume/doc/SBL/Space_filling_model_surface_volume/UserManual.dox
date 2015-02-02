@@ -151,7 +151,7 @@ text file listing the balls. A basic calculation is launched as
 follows:
 
 \verbatim
-> sbl-vorlume-txt.exe -f data/spheres.txt -d results -v -o -l
+> sbl-vorlume-txt.exe -f data/spheres.txt -d results -v -o -l --boundary-drawer vmd
 \endverbatim
 
 \sbl_begin{remark}
@@ -232,7 +232,7 @@ the class SBL::Models::T_PDB_file_loader). A basic calculation is
 launched as follows:
 
 \verbatim
-> sbl-vorlume-pdb.exe -f data/1vfb.pdb -d results -v -o -l
+> sbl-vorlume-pdb.exe -f data/1vfb.pdb -d results -v -o -l --boundary-drawer vmd
 \endverbatim
 
 \sbl_begin{remark}
@@ -267,11 +267,11 @@ classified by particle.
 
 <tr><td>File Name </td> <td> Description </td></tr>
 
-<tr> <td> <a HREF="../demos/results/sbl-vorlume-pdb__f_1vfb__alpha_0__log.txt"> Log file </a></td> <td> Log file containing high level information on the run of \vorlumeEP </td></tr>
+<tr> <td> <a HREF="../demos/results/sbl-vorlume-pdb__annotated_names___atomic_group_radii___f_1vfb__alpha_0__log.txt"> Log file </a></td> <td> Log file containing high level information on the run of \vorlumeEP </td></tr>
 
-<tr> <td> <a HREF="../demos/results/sbl-vorlume-pdb__f_1vfb__alpha_0__boundary.vmd">  Boundary vmd file </a></td> <td> Visualization state file of VMD for halfedges of the boundary of the input 3D particles </td></tr>
+<tr> <td> <a HREF="../demos/results/sbl-vorlume-pdb__annotated_names___atomic_group_radii___f_1vfb__alpha_0__boundary.vmd">  Boundary vmd file </a></td> <td> Visualization state file of VMD for halfedges of the boundary of the input 3D particles </td></tr>
 
-<tr> <td> <a HREF="../demos/results/sbl-vorlume-pdb__f_1vfb__alpha_0__surface_volumes.xml"> Surface-Volumes XML file </a></td> <td> Description of volumes and surface areas of the input PDB file </td></tr>
+<tr> <td> <a HREF="../demos/results/sbl-vorlume-pdb__annotated_names___atomic_group_radii___f_1vfb__alpha_0__surface_volumes.xml"> Surface-Volumes XML file </a></td> <td> Description of volumes and surface areas of the input PDB file </td></tr>
 
 </table>
 <b> Output files for the runs described in section \ref sec-vorlume-using-pdb-input .</b>

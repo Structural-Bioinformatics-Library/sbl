@@ -1,0 +1,50 @@
+Running:  ../src/Space_filling_model_surface_volume/build/sbl-vorlume-pdb.exe -f data/1vfb.pdb -d results -v -o -l --boundary-drawer vmd
+
+Molecule File Loader
+Statistics:
+Number of loaded PDB files: 1
+Details for each file:
+-- file 1:
+-- -- Number of loaded atoms: 2779
+-- -- Number of discarded atoms: 0
+-- -- Number of discarded waters: 0
+-- -- Number of discarded hydrogens: 677
+-- -- Number of other discarded hetatoms: 0
+
+Annotations Loader
+Statistics:
+
+Alpha Complex
+Statistics:
+Triangulation: 
+-- number of finite simplices (from vertices to tetrahedra): 2779 21162 36685 18301
+Alpha-complex: 
+-- number of finite simplices (from vertices to tetrahedra): 2779 18725 30359 14405
+-- Betti numbers (d=0, 1, 2): 1 7 14
+-- Euler characteristic: 8
+
+Boundary
+Statistics:
+Number of items on the boundary: 
+-- (vertices / halfedges / faces): 3098 9306 1578
+
+Report...
+
+Surface / Volume
+Statistics:
+Total volume      : 65431
+Total surface area: 14863
+
+Report...
+
+End Run
+
+General Statistics:
+Times elapsed for computations (in seconds):
+-- Annotations Loader: 0
+-- Molecule File Loader: 0.033
+-- Alpha Complex: 0.174
+-- Boundary: 1.032
+-- Surface / Volume: 1.668
+Total: 2.907
+

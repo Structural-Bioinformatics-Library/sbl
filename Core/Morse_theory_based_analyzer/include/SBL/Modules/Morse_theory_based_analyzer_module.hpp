@@ -150,7 +150,7 @@ namespace SBL
 
       typedef typename Morse_theory_based_analyzer::Stable_manifold_partition                   Stable_manifold_partition;
 
-      typedef typename Morse_theory_based_analyzer::Sublevelsets_assignment                     Sublevelsets_assignment;
+      typedef typename Morse_theory_based_analyzer::Sublevelsets_connected_components           Sublevelsets_connected_components;
 
       typedef SBL::IO::T_Disconnectivity_forest_embedder<Disconnectivity_forest, 
 							 Morse_Smale_Witten_chain_complex>      Embedder;
@@ -163,9 +163,6 @@ namespace SBL
 
     private:
 
-      //! Input file for the MSW to load if any
-      std::string                                     m_MSW_filename;
-
       //! Input MSW chain complex
       Morse_Smale_Witten_chain_complex*               m_MSW;
 
@@ -173,7 +170,7 @@ namespace SBL
       Morse_theory_based_analyzer*                    m_analyzer;
 
       //! Output sublevelsets
-      Sublevelsets_assignment                         m_sublevelsets_assignment;
+      Sublevelsets_connected_components               m_sublevelsets_connected_components;
 
       //! Output partition
       Stable_manifold_partition                       m_stable_manifold_partition;
@@ -181,29 +178,32 @@ namespace SBL
       //! Output persistence diagram
       Persistence_intervals_container                 m_persistence_intervals;
 
-      //! Parameter for setting the persistence threshold.
-      double                                          m_persistence_threshold;
-
-      //! Parameter for setting the sublevelset threshold.
-      double                                          m_sublevelset_threshold;
-
-      //! Parameter for not poping graphic windows during the execution of the module.
-      bool                                            m_no_popup;
-
-      //! Parameter for reporting the clusters in different files.
-      bool                                            m_report_full_basins;
-
-      //! Parameter for adjusting the number of trees to show on the forest.
-      unsigned                                        m_show_trees;
-
       //! Output cut disconnectivity forest only for display.
       Disconnectivity_forest                          m_cut_forest;
 
-      //! Parameter for clubing the 1-saddles within the given interval of height.
-      double                                          m_delta_height;
-
       //! Output grouped 1-saddles disconnectivity forest only for display.
       Disconnectivity_forest                          m_grouped_saddles_forest;
+
+      //! Input file for the MSW to load if any
+      static std::string                              s_MSW_filename;
+
+      //! Parameter for setting the persistence threshold.
+      static double                                   s_persistence_threshold;
+
+      //! Parameter for setting the sublevelset threshold.
+      static double                                   s_sublevelset_threshold;
+
+      //! Parameter for not poping graphic windows during the execution of the module.
+      static bool                                     s_no_popup;
+
+      //! Parameter for reporting the clusters in different files.
+      static bool                                     s_report_full_basins;
+
+      //! Parameter for adjusting the number of trees to show on the forest.
+      static unsigned                                 s_show_trees;
+
+      //! Parameter for clubing the 1-saddles within the given interval of height.
+      static double                                   s_delta_height;
 
       //! \cond INTERNAL_PUBLIC_METHODS
   
@@ -234,7 +234,7 @@ namespace SBL
 
     protected:
 
-      inline const std::string& get_Morse_Smale_Witten_chain_complex_filename(void)const;
+      static inline const std::string& get_Morse_Smale_Witten_chain_complex_filename(void);
 
       //! @}
       //! \name Output Accessors
@@ -273,11 +273,8 @@ namespace SBL
     
     public:
 
-      //! \copydoc SBL::Modules::Module_base::get_options(void)const
-      inline const boost::program_options::options_description* get_options(void)const;
-
-      //! \copydoc SBL::Modules::Module_base::get_options(void)
-      inline boost::program_options::options_description*& get_options(void);
+      //! \copydoc SBL::Modules::Module_base::add_options(void)const
+      inline boost::program_options::options_description add_options(void)const;
 
       //! \copydoc SBL::Modules::Module_base::check_options
       inline bool check_options(std::string& message)const;
@@ -375,7 +372,9 @@ namespace SBL
 
       Morse_function*          m_Morse_function;
       
-      bool                     m_normalize_gradient;
+      static bool              s_normalize_gradient;
+
+      //! \cond INTERNAL_PUBLIC_METHODS
 
       //! @}
       //! \name Constructors / Destructors
@@ -430,6 +429,8 @@ namespace SBL
 
       //! \copydoc SBL::Modules::Module_base::report
       inline void report(const std::string& prefix);
+
+      inline boost::program_options::options_description add_options()const;
 
       //! @}
 
@@ -494,6 +495,8 @@ namespace SBL
       Graph*              m_graph;
 
       Morse_function*     m_Morse_function;
+
+    //! \cond INTERNAL_PUBLIC_METHODS
   
       //! @}
       //! \name Constructors / Destructors
@@ -554,42 +557,43 @@ namespace SBL
     //Implementation
 
     template <class ModuleTraits, class MorseSmaleWittenChainComplex>
+    std::string T_Morse_theory_based_analyzer_module<ModuleTraits, MorseSmaleWittenChainComplex>::s_MSW_filename = "";
+
+    template <class ModuleTraits, class MorseSmaleWittenChainComplex>
+    double T_Morse_theory_based_analyzer_module<ModuleTraits, MorseSmaleWittenChainComplex>::s_persistence_threshold = -1;
+
+    template <class ModuleTraits, class MorseSmaleWittenChainComplex>
+    double T_Morse_theory_based_analyzer_module<ModuleTraits, MorseSmaleWittenChainComplex>::s_sublevelset_threshold = 0;
+
+    template <class ModuleTraits, class MorseSmaleWittenChainComplex>
+    bool T_Morse_theory_based_analyzer_module<ModuleTraits, MorseSmaleWittenChainComplex>::s_no_popup = false;
+
+    template <class ModuleTraits, class MorseSmaleWittenChainComplex>
+    bool T_Morse_theory_based_analyzer_module<ModuleTraits, MorseSmaleWittenChainComplex>::s_report_full_basins = false;
+
+    template <class ModuleTraits, class MorseSmaleWittenChainComplex>
+    unsigned T_Morse_theory_based_analyzer_module<ModuleTraits, MorseSmaleWittenChainComplex>::s_show_trees = 0;
+
+    template <class ModuleTraits, class MorseSmaleWittenChainComplex>
+    double T_Morse_theory_based_analyzer_module<ModuleTraits, MorseSmaleWittenChainComplex>::s_delta_height = -1;
+
+    //! \cond INTERNAL_PUBLIC_METHODS
+
+    template <class ModuleTraits, class MorseSmaleWittenChainComplex>
     T_Morse_theory_based_analyzer_module<ModuleTraits, MorseSmaleWittenChainComplex>::
     T_Morse_theory_based_analyzer_module(void)
-      : Base("Morse Theory Based Analyzer"),
-	m_MSW_filename(""),
+      : Base(),
 	m_MSW(NULL),
-	m_analyzer(NULL),
-	m_persistence_threshold(-1),
-	m_sublevelset_threshold(0),
-	m_no_popup(false),
-	m_report_full_basins(false),
-	m_show_trees(0),
-	m_delta_height(-1)
+	m_analyzer(NULL)
     {
-      Base::get_options()->add_options()
-	("persistence-threshold", boost::program_options::value<double>(&this->m_persistence_threshold)->default_value(-1),"Persistence threshold (default -1, i.e no persistence).")
-	("sublevelset-threshold", boost::program_options::value<double>(&this->m_sublevelset_threshold)->default_value(0),"Sublevelset threshold (default 0, i.e no sublevelset).")
-	("no-popup", boost::program_options::value<bool>(&this->m_no_popup)->default_value(false)->implicit_value(true),"Prevent the graphical display of the persistence diagram and the disconnectivity forest.")
-	("show-trees", boost::program_options::value<unsigned>(&this->m_show_trees)->default_value(0),"Show only the n trees with the largest number of leaves in the disconnecitivity forest (default: show the whole forest).")
-	("delta-height", boost::program_options::value<double>(&this->m_delta_height)->default_value(-1),"Club the saddles in the displayed disconnectivity forest within intervals of the input size.")
-	("split-basins", boost::program_options::value<bool>(&this->m_report_full_basins)->default_value(false)->implicit_value(true),"Report each persistent basin into a separate plain text file (default is: a single serialized xml file).")
-	("MSW-filename", boost::program_options::value<std::string>(&this->m_MSW_filename)->default_value(""),"Load the MSW chain complex instead of computing it.");
     }
 
     template <class ModuleTraits, class MorseSmaleWittenChainComplex>
     T_Morse_theory_based_analyzer_module<ModuleTraits, MorseSmaleWittenChainComplex>::
     T_Morse_theory_based_analyzer_module(const Self& other)
       : Base(),
-	m_MSW_filename(""),
 	m_MSW(NULL),
-	m_analyzer(NULL),
-	m_persistence_threshold(other.m_persistence_threshold),
-	m_sublevelset_threshold(other.m_sublevelset_threshold),
-	m_no_popup(other.m_no_popup),
-	m_report_full_basins(other.m_report_full_basins),
-	m_show_trees(other.m_show_trees),
-	m_delta_height(-1)
+	m_analyzer(NULL)
     {
     }
 
@@ -601,10 +605,12 @@ namespace SBL
 	delete this->m_analyzer;
       this->m_analyzer = NULL;
 
-      if(this->m_MSW_filename.compare("") != 0 && this->m_MSW != NULL)
+      if(Self::s_MSW_filename.compare("") != 0 && this->m_MSW != NULL)
 	delete this->m_MSW;
       this->m_MSW = NULL;
     }
+
+    //! \endcond
 
     template <class ModuleTraits, class MorseSmaleWittenChainComplex>
     MorseSmaleWittenChainComplex*&
@@ -635,9 +641,9 @@ namespace SBL
     template <class ModuleTraits, class MorseSmaleWittenChainComplex>
     const std::string&
     T_Morse_theory_based_analyzer_module<ModuleTraits, MorseSmaleWittenChainComplex>::
-    get_Morse_Smale_Witten_chain_complex_filename(void)const
+    get_Morse_Smale_Witten_chain_complex_filename(void)
     {
-      return this->m_MSW_filename;
+      return Self::s_MSW_filename;
     }
 
     template <class ModuleTraits, class MorseSmaleWittenChainComplex>
@@ -645,7 +651,7 @@ namespace SBL
     T_Morse_theory_based_analyzer_module<ModuleTraits, MorseSmaleWittenChainComplex>::
     run(bool verbose, std::ostream& out)
     {
-      if(this->m_MSW_filename.compare("") != 0)
+      if(Self::s_MSW_filename.compare("") != 0)
 	{
 	  if(this->m_MSW == NULL)
 	    {
@@ -655,18 +661,18 @@ namespace SBL
 	}
 
       this->m_analyzer = new Morse_theory_based_analyzer(*this->m_MSW);
-      if(this->m_persistence_threshold >= 0)
-	this->m_analyzer->simplify(this->m_persistence_threshold);
+      if(Self::s_persistence_threshold >= 0)
+	this->m_analyzer->simplify(Self::s_persistence_threshold);
 
-      if(this->m_sublevelset_threshold != 0)
-	this->m_analyzer->get_sublevelsets_assignment(this->m_sublevelset_threshold, std::back_inserter(this->m_sublevelsets_assignment));
+      if(Self::s_sublevelset_threshold != 0)
+	this->m_analyzer->get_sublevelsets_connected_components(Self::s_sublevelset_threshold, std::back_inserter(this->m_sublevelsets_connected_components));
 
-      if(this->m_show_trees > 0)
+      if(Self::s_show_trees > 0)
        	this->cut_disconnectivity_forest(*this->m_MSW);
 
-      if(this->m_delta_height > 0)
+      if(Self::s_delta_height > 0)
 	{
-	  if(this->m_show_trees > 0)
+	  if(Self::s_show_trees > 0)
 	    this->club_saddles_in_disconnectivity_forest(this->m_cut_forest);
 	  else
 	    this->club_saddles_in_disconnectivity_forest(this->m_analyzer->get_disconnectivity_forest());
@@ -682,7 +688,7 @@ namespace SBL
     T_Morse_theory_based_analyzer_module<ModuleTraits, MorseSmaleWittenChainComplex>::
     is_runnable(void)const
     {
-      return this->m_MSW != NULL || this->m_MSW_filename.compare("") != 0;
+      return true;
     }
 
     template <class ModuleTraits, class MorseSmaleWittenChainComplex>
@@ -692,12 +698,12 @@ namespace SBL
     {
       out << "Number of critical vertices of index 0: " << this->m_MSW->get_number_of_critical_vertices(0) << std::endl;
       out << "Number of critical vertices of index 1: " << this->m_MSW->get_number_of_critical_vertices(1) << std::endl;
-      if(this->m_sublevelset_threshold != 0)
+      if(Self::s_sublevelset_threshold != 0)
 	{
-	  out << "Number of clusters for sublevelsets assignment: " << this->m_sublevelsets_assignment.size() << std::endl;
-	  out << "Size of clusters for sublevelsets assignment:";
-	  for(typename Sublevelsets_assignment::const_iterator
-		it = this->m_sublevelsets_assignment.begin(); it != this->m_sublevelsets_assignment.end(); it++)
+	  out << "Number of clusters for sublevelsets connected_components: " << this->m_sublevelsets_connected_components.size() << std::endl;
+	  out << "Size of clusters for sublevelsets connected components:";
+	  for(typename Sublevelsets_connected_components::const_iterator
+		it = this->m_sublevelsets_connected_components.begin(); it != this->m_sublevelsets_connected_components.end(); it++)
 	    out << " " << (*it).size();
 	  out << std::endl;
 	}
@@ -708,12 +714,12 @@ namespace SBL
 	out << " " << (*it).size();
       out << std::endl;
 
-      if(!this->m_no_popup)
+      if(!Self::s_no_popup)
 	{
 	  this->show_persistence_diagram("tmp_", true);
-	  if(this->m_delta_height > 0)
+	  if(Self::s_delta_height > 0)
 	    this->show_disconnectivity_forest(this->m_grouped_saddles_forest, "tmp_", true);
-	  else if(this->m_show_trees > 0)
+	  else if(Self::s_show_trees > 0)
 	    this->show_disconnectivity_forest(this->m_cut_forest, "tmp_", true);
 	  else
 	    this->show_disconnectivity_forest(this->m_analyzer->get_disconnectivity_forest(), "tmp_", true);
@@ -737,19 +743,20 @@ namespace SBL
     }
 
     template <class ModuleTraits, class MorseSmaleWittenChainComplex>
-    const boost::program_options::options_description*
+    boost::program_options::options_description
     T_Morse_theory_based_analyzer_module<ModuleTraits, MorseSmaleWittenChainComplex>::
-    get_options(void)const
-    {
-      return Base::get_options();
-    }
-
-    template <class ModuleTraits, class MorseSmaleWittenChainComplex>
-    boost::program_options::options_description*&
-    T_Morse_theory_based_analyzer_module<ModuleTraits, MorseSmaleWittenChainComplex>::
-    get_options(void)
-    {
-      return Base::get_options();
+    add_options(void)const
+    { 
+      boost::program_options::options_description options("Morse Theory Based Analyzer");
+      options.add_options()
+	("persistence-threshold", boost::program_options::value<double>(&Self::s_persistence_threshold)->default_value(-1),"Persistence threshold (default -1, i.e no persistence).")
+	("sublevelset-threshold", boost::program_options::value<double>(&Self::s_sublevelset_threshold)->default_value(0),"Sublevelset threshold (default 0, i.e no sublevelset).")
+	("no-popup", boost::program_options::value<bool>(&Self::s_no_popup)->default_value(false)->implicit_value(true),"Prevent the graphical display of the persistence diagram and the disconnectivity forest.")
+	("show-trees", boost::program_options::value<unsigned>(&Self::s_show_trees)->default_value(0),"Show only the n trees with the largest number of leaves in the disconnecitivity forest (default: show the whole forest).")
+	("delta-height", boost::program_options::value<double>(&Self::s_delta_height)->default_value(-1),"Club the saddles in the displayed disconnectivity forest within intervals of the input size.")
+	("split-basins", boost::program_options::value<bool>(&Self::s_report_full_basins)->default_value(false)->implicit_value(true),"Report each persistent basin into a separate plain text file (default is: a single serialized xml file).")
+	("MSW-filename", boost::program_options::value<std::string>(&Self::s_MSW_filename)->default_value(""),"Load the MSW chain complex instead of computing it.");
+      return options;
     }
 
     template <class ModuleTraits, class MorseSmaleWittenChainComplex>
@@ -767,10 +774,10 @@ namespace SBL
     {
       std::string prefix = "";
       
-      if(this->m_sublevelset_threshold != 0)
+      if(Self::s_sublevelset_threshold != 0)
 	{
 	  std::ostringstream threshold_oss;
-	  threshold_oss << this->m_sublevelset_threshold;
+	  threshold_oss << Self::s_sublevelset_threshold;
 	  std::string threshold = threshold_oss.str();
 	  int i = threshold.find_first_of('.');
 	  if(i != std::string::npos)
@@ -778,10 +785,10 @@ namespace SBL
 	  prefix += "_sublevelset_" + threshold + "_";
 	}
       
-      if(this->m_persistence_threshold >= 0)
+      if(Self::s_persistence_threshold >= 0)
 	{
 	  std::ostringstream threshold_oss;
-	  threshold_oss << this->m_persistence_threshold;
+	  threshold_oss << Self::s_persistence_threshold;
 	  std::string threshold = threshold_oss.str();
 	  int i = threshold.find_first_of('.');
 	  if(i != std::string::npos)
@@ -797,21 +804,21 @@ namespace SBL
     report(const std::string& prefix)
     {
       this->show_persistence_diagram(prefix, false);
-      if(this->m_delta_height > 0)
+      if(Self::s_delta_height > 0)
 	this->show_disconnectivity_forest(this->m_grouped_saddles_forest, prefix, false);
-      else if(this->m_show_trees > 0)
+      else if(Self::s_show_trees > 0)
 	this->show_disconnectivity_forest(this->m_cut_forest, prefix, false);
       else
 	this->show_disconnectivity_forest(this->m_analyzer->get_disconnectivity_forest(), prefix, false);
 
       //Report the stable manifold partition
-      if(this->m_report_full_basins)
+      if(Self::s_report_full_basins)
 	{
 	  for(typename Stable_manifold_partition::const_iterator
 		it = this->m_stable_manifold_partition.begin(); it != this->m_stable_manifold_partition.end(); it++)
 	    {
 	      std::ostringstream filename;
-	      filename << prefix << "_stable_manifold_cluster_" << (*it).front() << ".txt";
+	      filename << prefix << "_stable_manifold_cluster_" << *(*it).begin() << ".txt";
 	      std::ofstream out(filename.str().c_str());
 	      
 	      for(typename Stable_manifold_partition::value_type::const_iterator jt = (*it).begin(); jt != (*it).end(); jt++)
@@ -830,28 +837,28 @@ namespace SBL
 	}
 
       //Report sublevelset partition, if any
-      if(this->m_sublevelset_threshold != 0)
+      if(Self::s_sublevelset_threshold != 0)
 	{
-	  if(this->m_report_full_basins)
+	  if(Self::s_report_full_basins)
 	    {
-	      for(typename Sublevelsets_assignment::const_iterator
-		    it = this->m_sublevelsets_assignment.begin(); it != this->m_sublevelsets_assignment.end(); it++)
+	      for(typename Sublevelsets_connected_components::const_iterator
+		    it = this->m_sublevelsets_connected_components.begin(); it != this->m_sublevelsets_connected_components.end(); it++)
 		{
 		  std::ostringstream filename;
 		  filename << prefix << "_sublevelset_cluster_" << (*it).front() << ".txt";
 		  std::ofstream out(filename.str().c_str());
 	      
-		  for(typename Sublevelsets_assignment::value_type::const_iterator jt = (*it).begin(); jt != (*it).end(); jt++)
+		  for(typename Sublevelsets_connected_components::value_type::const_iterator jt = (*it).begin(); jt != (*it).end(); jt++)
 		    out << *jt << std::endl;
 		  out.close();
 		}
 	    }
 	  else
 	    {
-	      std::string filename = prefix + "_sublevelsets_assignment.xml";
+	      std::string filename = prefix + "_sublevelsets_connected_components.xml";
 	      std::ofstream out(filename.c_str());
 	      boost::archive::xml_oarchive* xml = new boost::archive::xml_oarchive(out);
-	      *xml << boost::serialization::make_nvp("sublevelsets_assignment", this->m_sublevelsets_assignment);
+	      *xml << boost::serialization::make_nvp("sublevelsets_connected_components", this->m_sublevelsets_connected_components);
 	      delete xml;
 	      out.close();
 	    }
@@ -864,7 +871,7 @@ namespace SBL
     T_Morse_theory_based_analyzer_module<ModuleTraits, MorseSmaleWittenChainComplex>::
     load_MSW(MSWChainComplex*& MSW)
     {
-      std::ifstream in(this->m_MSW_filename.c_str());
+      std::ifstream in(Self::s_MSW_filename.c_str());
       boost::archive::xml_iarchive* xml = new boost::archive::xml_iarchive(in);
       *xml >> boost::serialization::make_nvp("MSW_chain_complex", *MSW);
       delete xml;
@@ -907,7 +914,7 @@ namespace SBL
       unsigned n = 0;
       this->m_cut_forest.clear();
       for(typename std::multimap<unsigned, typename boost::graph_traits<Disconnectivity_forest>::vertex_descriptor>::const_reverse_iterator
-    	    it = sorted_roots.rbegin(); it != sorted_roots.rend() && n < this->m_show_trees; it++, n++)
+    	    it = sorted_roots.rbegin(); it != sorted_roots.rend() && n < Self::s_show_trees; it++, n++)
     	{
     	  typename boost::graph_traits<Disconnectivity_forest>::vertex_descriptor 
     	    u = boost::add_vertex(this->m_analyzer->get_disconnectivity_forest()[(*it).second], this->m_cut_forest);
@@ -974,7 +981,7 @@ namespace SBL
 	      //at a height less than delta_height, just map this old
 	      //saddle to the parent new saddle.
 	      if(this->m_MSW->get_Morse_function_value(this->m_grouped_saddles_forest[old_vertex_to_new_vertex[parent]]) <
-		 this->m_delta_height + this->m_MSW->get_Morse_function_value(forest[v]))
+		 Self::s_delta_height + this->m_MSW->get_Morse_function_value(forest[v]))
 		old_vertex_to_new_vertex.insert(std::make_pair(v, old_vertex_to_new_vertex[parent]));
 	      //otherwise, create a new saddle and add an edge from the new saddle of the parent to this saddle.
 	      else
@@ -1075,16 +1082,18 @@ namespace SBL
 	}
     }
 
+    //! \cond INTERNAL_PUBLIC_METHODS
+
+    template <class ModuleTraits>
+    bool T_Morse_theory_based_analyzer_for_NNG_module<ModuleTraits>::s_normalize_gradient = false;
+
     template <class ModuleTraits>
     T_Morse_theory_based_analyzer_for_NNG_module<ModuleTraits>::
     T_Morse_theory_based_analyzer_for_NNG_module(void)
       : Base(),
 	m_nng(NULL),
-	m_Morse_function(NULL),
-	m_normalize_gradient(false)
+	m_Morse_function(NULL)
     {
-      Base::get_options()->add_options()
-	("normalize-gradient", boost::program_options::value<bool>(&this->m_normalize_gradient)->default_value(false)->implicit_value(true),"Normalize the gradient on the NNG by the distance between the vertices.");
     }
 
     template <class ModuleTraits>
@@ -1102,12 +1111,14 @@ namespace SBL
     {
       this->m_nng = NULL;
       this->m_Morse_function = NULL;
-      if(this->get_Morse_Smale_Witten_chain_complex_filename().compare("") == 0 && this->get_Morse_Smale_Witten_chain_complex() != NULL)
+      if(Base::get_Morse_Smale_Witten_chain_complex_filename().compare("") == 0 && this->get_Morse_Smale_Witten_chain_complex() != NULL)
 	{
 	  delete this->get_Morse_Smale_Witten_chain_complex();
 	}
       this->get_Morse_Smale_Witten_chain_complex() = NULL;
     }
+
+    //! \endcond
 
     template <class ModuleTraits>
     typename T_Morse_theory_based_analyzer_for_NNG_module<ModuleTraits>::Nearest_neighbors_graph*&
@@ -1130,9 +1141,9 @@ namespace SBL
     T_Morse_theory_based_analyzer_for_NNG_module<ModuleTraits>::
     run(bool verbose, std::ostream& out)
     {
-      if(this->get_Morse_Smale_Witten_chain_complex_filename().compare("") == 0)
+      if(Base::get_Morse_Smale_Witten_chain_complex_filename().compare("") == 0)
 	{
-	  if(this->m_normalize_gradient)
+	  if(Self::s_normalize_gradient)
 	    {
 	      Morse_Smale_Witten_chain_complex_builder_normalized builder;
 	      this->get_Morse_Smale_Witten_chain_complex() = new typename Base::Morse_Smale_Witten_chain_complex(*this->m_Morse_function);
@@ -1157,7 +1168,7 @@ namespace SBL
     T_Morse_theory_based_analyzer_for_NNG_module<ModuleTraits>::
     is_runnable(void)const
     {
-      return Base::is_runnable() || (this->m_nng != NULL && this->m_Morse_function != NULL);
+      return true;
     }
 
     template <class ModuleTraits>
@@ -1176,6 +1187,18 @@ namespace SBL
       return "SBL::Modules::T_Morse_theory_based_analyzer_for_NNG_module";
     }
 
+
+    template <class ModuleTraits>
+    boost::program_options::options_description
+    T_Morse_theory_based_analyzer_for_NNG_module<ModuleTraits>::
+    add_options()const
+    {
+      boost::program_options::options_description options = Base::add_options();
+      options.add_options()
+	("normalize-gradient", boost::program_options::value<bool>(&Self::s_normalize_gradient)->default_value(false)->implicit_value(true),"Normalize the gradient on the NNG by the distance between the vertices.");
+      return options;
+    }
+
     template <class ModuleTraits>
     void
     T_Morse_theory_based_analyzer_for_NNG_module<ModuleTraits>::
@@ -1183,7 +1206,8 @@ namespace SBL
     {
       Base::report(prefix);
       //Report the MSW chain complex if it was computed
-      if(this->m_nng != NULL)
+      if(this->get_Morse_Smale_Witten_chain_complex() != NULL && 
+	 Base::get_Morse_Smale_Witten_chain_complex_filename().compare("") == 0)
 	{
 	  std::string filename = prefix + "_MSW_chain_complex.xml";
 	  std::ofstream out(filename.c_str());
@@ -1193,6 +1217,8 @@ namespace SBL
 	  out.close();
 	}
     }
+
+    //! \cond INTERNAL_PUBLIC_METHODS
 
     template <class ModuleTraits>
     T_Morse_theory_based_analyzer_for_weighted_graph_module<ModuleTraits>::
@@ -1218,10 +1244,12 @@ namespace SBL
     {
       this->m_graph = NULL;
       this->m_Morse_function = NULL;
-      if(this->get_Morse_Smale_Witten_chain_complex_filename().compare("") == 0 && this->get_Morse_Smale_Witten_chain_complex() != NULL)
+      if(Base::get_Morse_Smale_Witten_chain_complex_filename().compare("") == 0 && this->get_Morse_Smale_Witten_chain_complex() != NULL)
 	delete this->get_Morse_Smale_Witten_chain_complex();
       this->get_Morse_Smale_Witten_chain_complex() = NULL;
     }
+
+    //! \endcond
 
     template <class ModuleTraits>
     typename T_Morse_theory_based_analyzer_for_weighted_graph_module<ModuleTraits>::Graph*&
@@ -1244,7 +1272,7 @@ namespace SBL
     T_Morse_theory_based_analyzer_for_weighted_graph_module<ModuleTraits>::
     run(bool verbose, std::ostream& out)
     {
-      if(this->get_Morse_Smale_Witten_chain_complex_filename().compare("") == 0)
+      if(Base::get_Morse_Smale_Witten_chain_complex_filename().compare("") == 0)
 	{
 	  Morse_Smale_Witten_chain_complex_builder builder;
 	  this->get_Morse_Smale_Witten_chain_complex() = new typename Base::Morse_Smale_Witten_chain_complex(*this->m_Morse_function);
@@ -1262,7 +1290,7 @@ namespace SBL
     T_Morse_theory_based_analyzer_for_weighted_graph_module<ModuleTraits>::
     is_runnable(void)const
     {
-      return Base::is_runnable() || (this->m_graph != NULL && this->m_Morse_function != NULL);
+      return true;
     }
 
     template <class ModuleTraits>
@@ -1288,7 +1316,8 @@ namespace SBL
     {
       Base::report(prefix);
       //Report the MSW chain complex if it was computed
-      if(this->m_graph != NULL)
+      if(this->get_Morse_Smale_Witten_chain_complex() != NULL && 
+	 Base::get_Morse_Smale_Witten_chain_complex_filename().compare("") == 0)
 	{
 	  std::string filename = prefix + "_MSW_chain_complex.xml";
 	  std::ofstream out(filename.c_str());
