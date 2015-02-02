@@ -150,7 +150,7 @@ namespace SBL
 
       typedef typename Morse_theory_based_analyzer::Stable_manifold_partition                   Stable_manifold_partition;
 
-      typedef typename Morse_theory_based_analyzer::Sublevelsets_connected_components                     Sublevelsets_connected_components;
+      typedef typename Morse_theory_based_analyzer::Sublevelsets_connected_components           Sublevelsets_connected_components;
 
       typedef SBL::IO::T_Disconnectivity_forest_embedder<Disconnectivity_forest, 
 							 Morse_Smale_Witten_chain_complex>      Embedder;
@@ -818,7 +818,7 @@ namespace SBL
 		it = this->m_stable_manifold_partition.begin(); it != this->m_stable_manifold_partition.end(); it++)
 	    {
 	      std::ostringstream filename;
-	      filename << prefix << "_stable_manifold_cluster_" << (*it).front() << ".txt";
+	      filename << prefix << "_stable_manifold_cluster_" << *(*it).begin() << ".txt";
 	      std::ofstream out(filename.str().c_str());
 	      
 	      for(typename Stable_manifold_partition::value_type::const_iterator jt = (*it).begin(); jt != (*it).end(); jt++)
