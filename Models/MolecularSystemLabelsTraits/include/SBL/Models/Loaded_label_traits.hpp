@@ -149,7 +149,7 @@ namespace SBL
       static std::string to_string(Label label)
       {
 	assert(0 < label && label <=  Self::get_number_of_labels());
-	return "(" + Self::s_strings[label - 1] + ")";
+	return Self::s_strings[label - 1];
       }
 
       //! \brief Functor returning a pair classifying a particle.
@@ -170,7 +170,7 @@ namespace SBL
 
       private:
 	
-	std::string m_labels_file_name;
+	static std::string s_labels_file_name;
 
       private:
 
@@ -364,7 +364,7 @@ namespace SBL
 		  jt_end = template_to_domains.upper_bound(it->second);
 		for(typename std::multimap<std::string, std::pair<std::string, std::vector<int> > >::const_iterator
 		      jt = template_to_domains.lower_bound(it->second);  jt != jt_end; jt++)
-		  this->create_primitive_label(it->first + "/" + jt->second.first, name_to_label);
+		  this->create_primitive_label(it->first + "_" + jt->second.first, name_to_label);
 	      }
 	
 	}
@@ -401,7 +401,7 @@ namespace SBL
 		  jt_end = template_to_domains.upper_bound(it->second);
 		for(typename std::multimap<std::string, std::pair<std::string, std::vector<int> > >::const_iterator
 		      jt = template_to_domains.lower_bound(it->second);  jt != jt_end; jt++)
-		  this->make_hierarchy(it->first, it->first  + "/" + jt->second.first, name_to_label);
+		  this->make_hierarchy(it->first, it->first  + "_" + jt->second.first, name_to_label);
 	      }
 	    else
 	      {
@@ -436,7 +436,7 @@ namespace SBL
 		  {
 		    std::pair<std::string, std::vector<int> > p = jt->second;
 		    for(unsigned i = 0; i < p.second.size(); i++)
-		      Self::s_residue_id_to_label.insert(std::make_pair(p.second[i], std::make_pair(it->first, name_to_label[it->first  + "/" + p.first])));
+		      Self::s_residue_id_to_label.insert(std::make_pair(p.second[i], std::make_pair(it->first, name_to_label[it->first  + "_" + p.first])));
 		  }
 	      }
 	    
@@ -489,19 +489,19 @@ namespace SBL
 
       public:
 
-	inline bool set_options(boost::program_options::options_description& options)
+	inline bool set_options(boost::program_options::options_description& options)const
 	{
 	  options.add_options()
-	    ("loaded-labels",boost::program_options::value<std::string>(&this->m_labels_file_name),"Specification file name for loaded labels");
+	    ("loaded-labels",boost::program_options::value<std::string>(&Primitive_label_classifier::s_labels_file_name),"Specification file name for loaded labels");
 	  return true;
 	}
 
 	inline bool check_options(std::string& message)const
 	{
-	  std::ifstream in(this->m_labels_file_name.c_str());
+	  std::ifstream in(Primitive_label_classifier::s_labels_file_name.c_str());
 	  if(!in.is_open())
 	    {
-	      message = "Error: cannot open specification file for labels: " + this->m_labels_file_name;
+	      message = "Error: cannot open specification file for labels: " + Primitive_label_classifier::s_labels_file_name;
 	      return false;
 	    }
 	  else
@@ -511,7 +511,7 @@ namespace SBL
 
 	inline std::string get_output_prefix(void)const
 	{
-	  boost::filesystem::path path(this->m_labels_file_name);
+	  boost::filesystem::path path(Primitive_label_classifier::s_labels_file_name);
 	  std::ostringstream prefix_oss;
 	  prefix_oss << "_loaded_labels_"  << path.stem().string() << "_";
 	  return prefix_oss.str();
@@ -519,7 +519,7 @@ namespace SBL
 
 	inline bool load(bool verbose, std::ostream& out)
 	{
-	  this->load_labels_from_file(this->m_labels_file_name);
+	  this->load_labels_from_file(Primitive_label_classifier::s_labels_file_name);
 	  if(verbose)
 	    {
 	      out << "Attribution of labels:" << std::endl;
@@ -587,6 +587,10 @@ namespace SBL
     template <class Dummy>
     std::map<std::string, typename T_Loaded_label_traits<Dummy>::Label>
     T_Loaded_label_traits<Dummy>::s_chain_id_to_label;
+
+    template <class Dummy>
+    std::string
+    T_Loaded_label_traits<Dummy>::Primitive_label_classifier::s_labels_file_name = "";
 
     /**
        \addPackageComponent{MolecularSystemLabelsTraits, Loaded_label_traits,

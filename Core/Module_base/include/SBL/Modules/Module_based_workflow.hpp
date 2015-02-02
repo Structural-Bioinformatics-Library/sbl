@@ -109,6 +109,10 @@
 
 #include<boost/function.hpp>
 
+//TODO: every module should have its parameters accessible !
+
+//TODO: add the openmp parallel over the collections ! 
+
 namespace SBL
 {
 
@@ -144,18 +148,11 @@ namespace SBL
       //! Representation of the transformer from a loader to a module: it may be a function or a functor.
       typedef boost::function2<void, Loader_base&, Module_base&>                Loader_transformer;
 
-      //! Function or functor returning a short name identifying a step of a loop
-      typedef boost::function0<std::string>                                     Module_loop_name;
-
       //! Predicate type checking from the module at the source of an edge that the target module will be inspected.
       typedef boost::function1<bool, Module_base&>                              Is_next_from_module;
 
       //! Predicate type checking from the loader at the source of an edge that the target module will be inspected.
       typedef boost::function1<bool, Loader_base&>                              Is_next_from_loader;
-
-      class Module_loop_specifier;
-
-      class Loader_loop_specifier;
 
     private:
 
@@ -178,37 +175,25 @@ namespace SBL
 	
 	//! Loader representation
 	Loader_base*     loader;
-
-	//! If the vertex is incident to a loop edge, it is at the start of a loop.
-	bool             is_at_start_of_loop;
-	
-	//! If the vertex is incident to a loop edge, this returns for each step of the loop an associated name.
-	Module_loop_name module_loop_name;
 	
 	inline Vertex_property(void)
 	: is_internal(false),
 	  module(NULL),
-	  loader(NULL),
-	  is_at_start_of_loop(false),
-	  module_loop_name()
+	  loader(NULL)
 	{
 	}
 	
 	inline Vertex_property(Module_base* m)
 	: is_internal(false),
 	  module(m),
-	  loader(NULL),
-	  is_at_start_of_loop(false),
-	  module_loop_name()
+	  loader(NULL)
 	{
 	}
 	
 	inline Vertex_property(Loader_base* l)
 	: is_internal(false),
 	  module(NULL),
-	  loader(l),
-	  is_at_start_of_loop(false),
-	  module_loop_name()
+	  loader(l)
 	{
 	}
 	
@@ -244,25 +229,11 @@ namespace SBL
 	//! Transformer from the in loader to the out module.
 	Loader_transformer    join_loader_to_module;
 	
-	Module_loop_specifier* module_loop_specifier;
-	
-	Loader_loop_specifier* loader_loop_specifier;
-
-	//! Tag checking that this edge is a loop edge.
-	bool            is_loop_edge;
-	
-	//! Tag checking that this edge is a loop edge.
-	bool            is_conditional_edge;
-	
 	inline Edge_property(const Is_next_from_module& next, const Module_transformer& join)
 	  : is_next_from_module(next),
 	    is_next_from_loader(Is_next_from_loader_default()),
 	    join_modules(join),
-	    join_loader_to_module(),
-	    module_loop_specifier(NULL),
-	    loader_loop_specifier(NULL),
-	    is_loop_edge(false),
-	    is_conditional_edge(false)
+	    join_loader_to_module()
 	{
 	}
 	
@@ -270,11 +241,7 @@ namespace SBL
 	  : is_next_from_module(Is_next_from_module_default()),
 	    is_next_from_loader(next),
 	    join_modules(),
-	    join_loader_to_module(join),
-	    module_loop_specifier(NULL),
-	    loader_loop_specifier(NULL),
-	    is_loop_edge(false),
-	    is_conditional_edge(false)
+	    join_loader_to_module(join)
 	{
 	}
 	
@@ -282,11 +249,7 @@ namespace SBL
 	: is_next_from_module(Is_next_from_module_default()),
 	  is_next_from_loader(Is_next_from_loader_default()),
 	  join_modules(join),
-	  join_loader_to_module(),
-	  module_loop_specifier(NULL),
-	  loader_loop_specifier(NULL),
-	  is_loop_edge(false),
-	  is_conditional_edge(false)
+	  join_loader_to_module()
 	{
 	}
 	
@@ -294,11 +257,7 @@ namespace SBL
 	: is_next_from_module(Is_next_from_module_default()),
 	  is_next_from_loader(Is_next_from_loader_default()),
 	  join_modules(),
-	  join_loader_to_module(join),
-	  module_loop_specifier(NULL),
-	  loader_loop_specifier(NULL),
-	  is_loop_edge(false),
-	  is_conditional_edge(false)
+	  join_loader_to_module(join)
 	{
 	}
 	
@@ -306,11 +265,7 @@ namespace SBL
 	: is_next_from_module(Is_next_from_module_default()),
 	  is_next_from_loader(Is_next_from_loader_default()),
 	  join_modules(),
-	  join_loader_to_module(),
-	  module_loop_specifier(NULL),
-	  loader_loop_specifier(NULL),
-	  is_loop_edge(false),
-	  is_conditional_edge(false)
+	  join_loader_to_module()
 	{
 	}
 
@@ -350,9 +305,6 @@ namespace SBL
       typedef typename Workflow_graph_traits::edge_descriptor                   Edge;
 
     private:
-
-      typedef std::pair<std::string, std::pair<Vertex, unsigned> >
-      Loop_name_with_vertex_stack_depth;
     
       class Vertex_property_label_writer;
       
@@ -415,11 +367,7 @@ namespace SBL
 
       std::set<Vertex>                                                  m_reports;
 
-      std::vector<unsigned>                                             m_loop_levels;
-
-      std::vector<std::vector<std::string> >                            m_loop_names;
-
-      boost::program_options::options_description*                      m_optional_modules_description;
+      static boost::program_options::options_description                s_optional_modules_description;
 
       std::map<Vertex, bool>                                            m_optional_modules_tags;
 
@@ -528,8 +476,8 @@ namespace SBL
 
       inline std::string get_option_names_list(Vertex u);
 
-      template <class InputIterator>
-      inline std::string get_option_names_list(InputIterator begin, InputIterator end);
+      template <class OptionsVector>
+      inline std::string get_option_names_list(const OptionsVector& options);
 
       //! Starts a new step with the given name by starting the timer.
       inline void step_begin(Vertex u);
@@ -582,6 +530,8 @@ namespace SBL
       inline bool is_module_vertex(Vertex u)const;
 
       inline bool is_logical_module_vertex(Vertex u)const;
+
+      inline bool is_modules_collection_vertex(Vertex u)const;
       
       inline bool is_loader_vertex(Vertex u)const;
 
@@ -612,9 +562,6 @@ namespace SBL
       //! Registers a module with an input: note that modules are executed in a FIFO manner.
       inline void make_optional_module(Vertex u, const std::string& option_name, const std::string& option_helper);
 
-      //! Duplicate the module in another vertex: useful for avoiding duplication of the input options. 
-      inline Vertex copy_module(Vertex u, const std::string& name = "");
-
       //! Make a module that is the conjunction of the two input modules / loaders.
       template <class ModuleOrLoader1, class ModuleOrLoader2>
       inline Vertex make_conjunction(Vertex u, Vertex v);
@@ -628,12 +575,6 @@ namespace SBL
       //! @{
 
     private:
-
-      inline bool is_at_start_of_loop(Vertex u)const;
-
-      inline bool is_conditional_edge(Edge e)const;
-
-      inline bool is_loop_edge(Edge e)const;
 
       inline void set_edge_name(Edge e, const std::string& name);
 
@@ -651,18 +592,6 @@ namespace SBL
     
       template <class Transformer>
       inline void make_loader_flow(Vertex u, Vertex v, const Transformer& join, const std::string& name = "");
-    
-      template <class ConditionalTransformer>
-      inline void make_module_conditional_flow(Vertex init, Vertex u, const ConditionalTransformer& join, const std::string& name = "");
-    
-      template <class ConditionalTransformer>
-      inline void make_loader_conditional_flow(Vertex init, Vertex u, const ConditionalTransformer& join, const std::string& name = "");
-    
-      template <class LoopTransformer>
-      inline void make_module_loop_flow(Vertex init, Vertex u, const LoopTransformer& join, const std::string& name = "");
-    
-      template <class LoopTransformer>
-      inline void make_loader_loop_flow(Vertex init, Vertex u, const LoopTransformer& join, const std::string& name = "");
 
       //! @}
       //! \name Running the workflow
@@ -680,17 +609,11 @@ namespace SBL
 
       inline void finalize_run(bool verbose, std::ostream& out);
 
-      //! Goes through the graph and compute the loop level of each vertex, i.e the number of loops the vertex is.
-      inline void compute_loop_levels(void);
-
       //! Checks that the workflow is connected from start to end vertex
       inline bool is_connected_workflow(unsigned& n)const;
 
       //! Checks that theloaders are only incident to the start vertex
       inline bool is_connected_loaders_to_start_vertex(Vertex& v)const;
-
-      //! Checks that each module that is the start of a loop is the start of one loop
-      inline bool is_start_of_atmost_1_loop(Vertex& v)const;
 
     public:
 
@@ -743,128 +666,6 @@ namespace SBL
     };//end class Module_based_workflow;
 
     //Implementation
-
-    //! Helper class for implementing a loop in the workflow with source a module
-    template <class Dummy>
-    class T_Module_based_workflow<Dummy>::Module_loop_specifier
-    {
-
-    private:
-
-      bool m_is_initialized;
-
-    public:
-
-      inline Module_loop_specifier(void)
-	: m_is_initialized(false)
-      {
-      }
-
-      inline bool is_initialized(void)const{return this->m_is_initialized;}
-
-      virtual std::string name(void)const = 0;
-
-      virtual bool is_continuing(Module_base&)const = 0;
-
-      virtual void initialize(Module_base&) = 0;
-
-      virtual void update_value(void) {}
-
-      virtual void update_module(Module_base&, Module_base&) = 0;
-
-      virtual void increment(Module_base&) = 0;
-
-      virtual void finalize(Module_base&) {};
-
-      inline std::string operator()(void)const
-      {
-	return this->name();
-      }
-
-      inline bool operator()(Module_base& module)const
-      {
-	return !this->m_is_initialized || this->is_continuing(module);
-      }
-
-      inline void operator()(Module_base& module_in, Module_base& module_out)
-      {
-	if(!this->m_is_initialized)
-	  {
-	    this->initialize(module_in);
-	    this->m_is_initialized = true;
-	  }
-	this->update_value();
-	this->update_module(module_in, module_out);
-	this->increment(module_in);
-	if(!this->is_continuing(module_in))
-	  {
-	    this->finalize(module_in);
-	    this->m_is_initialized = false;
-	  }
-      }
-
-    };//end Module_loop_specifier
-
-    //! Helper class for implementing a loop in the workflow with source a module
-    template <class Dummy>
-    class T_Module_based_workflow<Dummy>::Loader_loop_specifier
-    {
-
-    private:
-
-      bool m_is_initialized;
-
-    public:
-
-      inline Loader_loop_specifier(void)
-	: m_is_initialized(false)
-      {
-      }
-
-      inline bool is_initialized(void)const{return this->m_is_initialized;}
-
-      virtual std::string name(void)const = 0;
-
-      virtual bool is_continuing(Loader_base&)const = 0;
-
-      virtual void initialize(Loader_base&) = 0;
-
-      virtual void update_value(void) {}
-
-      virtual void update_module(Loader_base&, Module_base&) = 0;
-
-      virtual void increment(Loader_base&) = 0;
-
-      virtual void finalize(Module_base&) {};
-
-      inline std::string operator()(void)const
-      {
-	return this->name();
-      }
-
-      inline bool operator()(Loader_base& loader)const
-      {
-	return !this->m_is_initialized || this->is_continuing(loader);
-      }
-
-      inline void operator()(Loader_base& module_in, Module_base& module_out)
-      {
-	if(!this->m_is_initialized)
-	  {
-	    this->initialize(module_in);
-	    this->m_is_initialized = true;
-	  }
-	this->update_value();
-	this->update_module(module_in, module_out);
-	this->increment(module_in);
-	if(!this->is_continuing(module_in))
-	  {
-	    this->finalize(module_in);
-	    this->m_is_initialized = false;
-	  }
-      }
-
-    };//end Loader_loop_specifier
 
     //! Set the input loader or module of a conjunction or disjunction module.
     template <class Dummy>
@@ -959,9 +760,8 @@ namespace SBL
 	out << "[fontsize=10, label=< <font color=\"black\"><b>" << this->m_self->get_step_name(v) << "</b></font>";	  
 	if(this->m_self->is_start_vertex(v))
 	  {
-	    if(this->m_self->m_optional_modules_description != NULL)
-	      out << "<br/><font color=\"black\">" << this->m_self->get_option_names_list(this->m_self->m_optional_modules_description->options().begin(),
-											  this->m_self->m_optional_modules_description->options().end()) << "</font> ";
+	    if(!T_Module_based_workflow<Dummy>::s_optional_modules_description.options().empty())
+	      out << "<br/><font color=\"black\">" << this->m_self->get_option_names_list(T_Module_based_workflow<Dummy>::s_optional_modules_description.options()) << "</font> ";
 	    out <<  ">, shape=diamond, fillcolor=gray, style=filled]"; 
 	  }
 
@@ -981,11 +781,15 @@ namespace SBL
 
 	else if(this->m_self->is_module_vertex(v))
 	  {
-	    if(this->m_self->get_module(v).get_options() != NULL && this->m_self->get_option_names_list(v).compare("") != 0)
+	    if(this->m_self->get_option_names_list(v).compare("") != 0)
 	      out << "<br/><font color=\"black\">" << this->m_self->get_option_names_list(v)  << "</font> ";
 	    out << ">";
 	    if(this->m_self->m_optional_modules_tags.find(v) != this->m_self->m_optional_modules_tags.end())
 	      out << ", style=\"dashed\"";
+
+	    if(this->m_self->is_modules_collection_vertex(v))
+	      out << "shape=\"tripleoctagon\"";
+
 	    out << ", URL=\"\\ref " << this->m_self->get_module(v).get_name() << "\"]";	
 	  }
 	else
@@ -1014,12 +818,7 @@ namespace SBL
 	  {
 	    if(!this->m_self->get_edge_name(e).empty())
 	      {
-		if(this->m_self->is_loop_edge(e))
-		  out << "[fontsize=10, label=\"" << this->m_self->get_edge_name(e) << "\", color=\"#000000:#333333:#666666:#999999\"]";
-		else if(this->m_self->is_conditional_edge(e))
-		  out << "[fontsize=10, label=\"" << this->m_self->get_edge_name(e) << "\", style=\"dashed\"]";
-		else
-		  out << "[fontsize=10, label=\"" << this->m_self->get_edge_name(e) << "\"]";
+		out << "[fontsize=10, label=\"" << this->m_self->get_edge_name(e) << "\"]";
 	      }
 		  
 	  }
@@ -1049,6 +848,9 @@ namespace SBL
       }
     };//end class Graph_property_label_writer
 
+    template <class Dummy>
+    boost::program_options::options_description
+    T_Module_based_workflow<Dummy>::s_optional_modules_description("Optional Modules");
 
     template <class Dummy>
     T_Module_based_workflow<Dummy>::T_Module_based_workflow(const std::string& application_name)
@@ -1061,8 +863,7 @@ namespace SBL
 	m_log_file(NULL),
 	m_default_output_prefix(""),
 	m_output_directory("."),
-	m_optional_modules_description(NULL),
-	m_is_colored_log(false)
+      m_is_colored_log(false)
 
     {
       this->make_start_vertex();
@@ -1083,9 +884,7 @@ namespace SBL
 	    it = boost::edges(this->m_graph).first; it != boost::edges(this->m_graph).second; it++)
 	this->m_graph[*it].clear();
 
-      if(this->m_optional_modules_description != NULL)
-	delete this->m_optional_modules_description;
-     
+      Self::delete_options() ;
     }
 
     template <class Dummy>
@@ -1123,6 +922,7 @@ namespace SBL
       assert(this->is_module_vertex(u) && this->get_module(u).is_runnable());
 
       this->get_module(u).run(verbose, out);
+
       if(!this->is_logical_module_vertex(u) && verbose)
 	{
 	  if(this->m_is_colored_log)
@@ -1147,22 +947,13 @@ namespace SBL
 		out << "\x1b[0m" << "\x1b[0m";
 	      out << "..."  << std::endl << std::endl;
 	    }
-	  std::string loop_names_conc = "";
-	  if(!this->m_loop_names[u].empty())
-	    loop_names_conc = this->m_loop_names[u][0] + "_";
-	  for(unsigned i = 1; i < this->m_loop_names[u].size(); i++)
-	    loop_names_conc += this->m_loop_names[u][i] + "_";
-	  this->get_module(u).report(this->get_output_prefix() + loop_names_conc);
+	  this->get_module(u).report(this->get_output_prefix());
 	}
     }
 
     template <class Dummy>
     void T_Module_based_workflow<Dummy>::run_vertex(Vertex u, bool verbose, std::ostream& out)
     {
-       //update the name of the loop if any
-      if(this->is_at_start_of_loop(u))
-	this->m_loop_names[u].back() = this->m_graph[u].module_loop_name();
-
       //run the loader / module in the vertex, dump statistics, and report if necessary
       this->step_begin(u);
       if(this->is_loader_vertex(u))
@@ -1188,44 +979,6 @@ namespace SBL
 	  return;
 	}
 
-      //If u is at that start of a loop, it has only one incident edge
-      //that is the loop edge. The loop has already started (since u
-      //was in the stack): if the loop is not ended (i.e it is
-      //initialized), we update the input of u and push again u in the
-      //stack if it is runnable. If it is not runnable, we iterate
-      //over the loop until we reach the end of the loop or u is
-      //runnable.
-      if(this->is_at_start_of_loop(u))
-	{
-	  assert(boost::in_degree(u, this->m_graph) == 1);
-	  assert(this->is_loop_edge(*boost::in_edges(u, this->m_graph).first));
-	  Edge f = *boost::in_edges(u, this->m_graph).first;
-	  bool is_runnable = false;
-	  if(this->is_loader_vertex(boost::source(f, this->m_graph)))
-	    {
-	      while(!is_runnable && this->m_graph[f].loader_loop_specifier->is_initialized())
-		{
-		  this->m_graph[f].join_loader_to_module(this->get_loader(boost::source(f, this->m_graph)), this->get_module(u));
-		  is_runnable = this->get_module(u).is_runnable();
-		}
-	    }
-	  else if(this->is_module_vertex(boost::source(f, this->m_graph)))
-	    {
-	      while(!is_runnable && this->m_graph[f].module_loop_specifier->is_initialized())
-		{
-		  this->m_graph[f].join_modules(this->get_module(boost::source(f, this->m_graph)), this->get_module(u));
-		  is_runnable = this->get_module(u).is_runnable();
-		}
-	    }
-	  if(is_runnable)
-	    {
-	      vertices.push_back(u);
-	      //update the loop names
-	      for(unsigned i = 0; i < this->m_loop_levels[boost::source(f, this->m_graph)]; i++)
-		this->m_loop_names[u][i] = this->m_loop_names[boost::source(f, this->m_graph)][i];
-	    }
-	}
-
       //do not add end vertex
       if(this->is_end_vertex(v))
 	return;
@@ -1249,39 +1002,6 @@ namespace SBL
       if(this->get_module(v).is_runnable())
 	{
 	  vertices.push_back(v);
-	  for(unsigned i = 0; i < this->m_loop_levels[u]; i++)
-	    this->m_loop_names[v][i] = this->m_loop_names[u][i];
-	}
-
-      //if v is not runnable but at the start of a loop, we should
-      //iterate over the loop until the end of loop or v is runnable.
-      else if(this->is_at_start_of_loop(v))
-	{
-    	  assert(boost::in_degree(v, this->m_graph) == 1);
-	  assert(this->is_loop_edge(e));
-	  bool is_runnable = false;
-	  if(this->is_loader_vertex(u))
-	    {
-	      while(!is_runnable && this->m_graph[e].loader_loop_specifier->is_initialized())
-		{
-		  this->m_graph[e].join_loader_to_module(this->get_loader(u), this->get_module(v));
-		  is_runnable = this->get_module(v).is_runnable();
-		}
-	    }
-	  else if(this->is_module_vertex(u))
-	    {
-	      while(!is_runnable && this->m_graph[e].module_loop_specifier->is_initialized())
-		{
-		  this->m_graph[e].join_modules(this->get_module(u), this->get_module(v));
-		  is_runnable = this->get_module(v).is_runnable();
-		}
-	    }
-	  if(is_runnable)
-	    {
-	      vertices.push_back(v);
-	      for(unsigned i = 0; i < this->m_loop_levels[u]; i++)
-		this->m_loop_names[v][i] = this->m_loop_names[u][i];
-	    }
 	}
       
     }
@@ -1520,9 +1240,8 @@ namespace SBL
     void 
     T_Module_based_workflow<Dummy>::make_default_options(void)
     { 
-
-      Base::get_options() = new boost::program_options::options_description("General Options");
-      Base::get_options()->add_options()
+      Self::initialize_options("General Options");
+      Self::get_options()->add_options()
 	("help,h",
 	 boost::program_options::value<bool>(&this->m_is_help)->implicit_value(true)->default_value(false), 
 	 "Print this help message.")
@@ -1551,28 +1270,22 @@ namespace SBL
     void 
     T_Module_based_workflow<Dummy>::make_options(void)
     { 
-      if(this->m_optional_modules_description != NULL)
-	Base::get_options()->add(*this->m_optional_modules_description);
+      if(!Self::s_optional_modules_description.options().empty())
+	Self::get_options()->add(Self::s_optional_modules_description);
 
       for(typename Workflow_graph_traits::vertex_iterator
 	    it = boost::vertices(this->m_graph).first; it != boost::vertices(this->m_graph).second; it++)
-	if(this->m_graph[*it].loader != NULL && this->m_graph[*it].loader->get_options() != NULL)
-	  if(Base::get_options() != NULL)
-	    Base::get_options()->add(*this->m_graph[*it].loader->get_options());
-	  else
-	    {
-	      Base::get_options() = new boost::program_options::options_description("Automaton");
-	      Base::get_options()->add(*this->m_graph[*it].loader->get_options());
-	    }
-	else if(this->m_graph[*it].module != NULL && this->m_graph[*it].module->get_options() != NULL)
+	if(this->m_graph[*it].loader != NULL)
 	  {
-	    if(Base::get_options() != NULL)
-	      Base::get_options()->add(*this->m_graph[*it].module->get_options());
-	    else
-	      {
-		Base::get_options() = new boost::program_options::options_description("Automaton");
-		Base::get_options()->add(*this->m_graph[*it].module->get_options());
-	      }
+	    boost::program_options::options_description options = this->m_graph[*it].loader->add_options();
+	    if(!options.options().empty() && Self::get_options()->find_nothrow((*options.options().begin())->long_name(), false) == NULL)
+	      Self::get_options()->add(options);
+	  }
+	else if(this->m_graph[*it].module != NULL)
+	  {
+	    boost::program_options::options_description options = this->m_graph[*it].module->add_options();
+	    if(!options.options().empty() && Self::get_options()->find_nothrow((*options.options().begin())->long_name(), false) == NULL)
+	      Self::get_options()->add(options);
 	  }
 
     }
@@ -1618,13 +1331,15 @@ namespace SBL
     }
 
     template <class Dummy>
-    template <class InputIterator>
+    template <class OptionsVector>
     std::string 
-    T_Module_based_workflow<Dummy>::get_option_names_list(InputIterator begin, InputIterator end)
+    T_Module_based_workflow<Dummy>::get_option_names_list(const OptionsVector& options)
     {
       std::string option_names;
-      for(InputIterator it = begin; it != end; it++)
-	option_names += "--" + (*it)->long_name() + "<br align=\"left\"/>";
+      for(unsigned i = 0; i < options.size(); i++)
+	{
+	  option_names += "--" + options[i]->long_name() + "<br align=\"left\"/>";
+	}
 
       return option_names;
     }
@@ -1635,12 +1350,14 @@ namespace SBL
     {
       assert(!this->is_start_vertex(u) && !this->is_end_vertex(u));
       
-      if(this->is_module_vertex(u) && this->get_module(u).get_options() != NULL)
-	return this->get_option_names_list(this->get_module(u).get_options()->options().begin(),
-					   this->get_module(u).get_options()->options().end());
-      else if(this->is_loader_vertex(u) && this->get_loader(u).get_options() != NULL)
-	return this->get_option_names_list(this->get_loader(u).get_options()->options().begin(),
-					   this->get_loader(u).get_options()->options().end());
+      if(this->is_module_vertex(u) && !this->get_module(u).add_options().options().empty())
+	{
+	  return this->get_option_names_list(this->get_module(u).add_options().options());
+	}
+      else if(this->is_loader_vertex(u) && !this->get_loader(u).add_options().options().empty())
+	{
+	  return this->get_option_names_list(this->get_loader(u).add_options().options());
+	}
       else
 	return "";
     }
@@ -1654,12 +1371,6 @@ namespace SBL
 	  if(this->m_is_colored_log)
 	    this->log() << "\x1b[31;1m";
 	  this->log() << this->get_step_name(u);
-	  if(!this->m_loop_names[u].empty())
-	    this->log() << "(" << this->m_loop_names[u][0];
-	  for(unsigned i = 1; i < this->m_loop_names[u].size(); i++)
-	    this->log() << ", " << this->m_loop_names[u][i];
-	  if(!this->m_loop_names[u].empty())
-	    this->log() << ")";
 	  if(this->m_is_colored_log)
 	    this->log() << "\x1b[0m";
 	  this->log() << std::endl;
@@ -1796,6 +1507,13 @@ namespace SBL
       
     template <class Dummy>   
     bool
+    T_Module_based_workflow<Dummy>::is_modules_collection_vertex(Vertex u)const
+    {
+      return this->is_module_vertex(u) && m_graph[u].module->is_modules_collection();
+    }
+      
+    template <class Dummy>   
+    bool
     T_Module_based_workflow<Dummy>::is_loader_vertex(Vertex u)const
     {
       return this->m_graph[u].loader != NULL;
@@ -1919,32 +1637,10 @@ namespace SBL
     {
       this->m_optional_modules_tags.insert(std::make_pair(u, false));
 
-      if(this->m_optional_modules_description == NULL)
-	this->m_optional_modules_description = new boost::program_options::options_description("Optional Modules");
-      this->m_optional_modules_description->add_options()
+      Self::s_optional_modules_description.add_options()
 	(option_name.c_str(),  
 	 boost::program_options::value<bool>(&this->m_optional_modules_tags[u])->implicit_value(true)->default_value(false), 
 	 option_helper.c_str());
-    }
-
-    template <class Dummy> 
-    typename T_Module_based_workflow<Dummy>::Vertex 
-    T_Module_based_workflow<Dummy>::copy_module(Vertex u, const std::string& name)
-    {
-      assert(this->is_module_vertex(u));
-      
-      Vertex v = boost::add_vertex(this->m_graph);
-      this->m_graph[v].module = this->get_module(u).clone();
-      this->m_graph[v].is_internal = true;
-
-      std::ostringstream oss;
-      if(name.empty())
-	oss << "Step " << (this->m_step_names.size() + 1);
-      else
-	oss << name;
-      this->set_step_name(v, oss.str());
-
-      return v;
     }
 
     template <class Dummy> 
@@ -1979,27 +1675,6 @@ namespace SBL
       if(this->is_module_vertex(v))
 	this->make_module_flow(v, w, T_Set_loader_or_module<ModuleOrLoader1, ModuleOrLoader2, false, false>());
       return w;
-    }
-
-    template <class Dummy> 
-    bool
-    T_Module_based_workflow<Dummy>::is_at_start_of_loop(Vertex u)const
-    {
-      return this->m_graph[u].is_at_start_of_loop;
-    }
-
-    template <class Dummy> 
-    bool
-    T_Module_based_workflow<Dummy>::is_loop_edge(Edge e)const
-    {
-      return this->m_graph[e].is_loop_edge;
-    }
-
-    template <class Dummy> 
-    bool
-    T_Module_based_workflow<Dummy>::is_conditional_edge(Edge e)const
-    {
-      return this->m_graph[e].is_conditional_edge;
     }
 
     template <class Dummy> 
@@ -2068,132 +1743,6 @@ namespace SBL
 	this->set_edge_name(e, name);
     }
 
-    template <class Dummy>     
-    template <class ConditionalTransformer>
-    void
-    T_Module_based_workflow<Dummy>::make_module_conditional_flow(Vertex init, Vertex u, const ConditionalTransformer& join, const std::string& name)
-    {
-      assert(this->is_module_vertex(init));
-      assert(this->is_module_vertex(u));
-
-      ConditionalTransformer* new_join = new ConditionalTransformer(join);
-
-      Edge e = boost::add_edge(init, u, this->m_graph).first;
-      this->m_graph[e] = Edge_property(Is_next_from_module(boost::ref(*new_join)), Module_transformer(boost::ref(*new_join)));
-      this->m_graph[e].is_conditional_edge = true;
-
-      if(!name.empty())
-	this->set_edge_name(e, name);
-
-    }
-
-    template <class Dummy>     
-    template <class ConditionalTransformer>
-    void
-    T_Module_based_workflow<Dummy>::make_loader_conditional_flow(Vertex init, Vertex u, const ConditionalTransformer& join, const std::string& name)
-    {
-      assert(this->is_loader_vertex(init));
-      assert(this->is_module_vertex(u));
-
-      ConditionalTransformer* new_join = new ConditionalTransformer(join);
-
-      Edge e = boost::add_edge(init, u, this->m_graph).first;
-      this->m_graph[e] = Edge_property(Is_next_from_loader(boost::ref(*new_join)), Loader_transformer(boost::ref(*new_join)));
-      this->m_graph[e].is_conditional_edge = true;
-
-      if(!name.empty())
-	this->set_edge_name(e, name);
-
-    }
-
-    template <class Dummy>     
-    template <class LoopTransformer>
-    void 
-    T_Module_based_workflow<Dummy>::make_module_loop_flow(Vertex init, Vertex u, const LoopTransformer& join, const std::string& name)
-    {
-      assert(this->is_module_vertex(init));
-      assert(this->is_module_vertex(u));
-
-      LoopTransformer* new_join = new LoopTransformer(join);
-
-      this->m_graph[u].module_loop_name = Module_loop_name(boost::ref(*new_join));
-      this->m_graph[u].is_at_start_of_loop = true;
-
-      Edge e = boost::add_edge(init, u, this->m_graph).first;
-      this->m_graph[e] = Edge_property(Is_next_from_module(boost::ref(*new_join)), Module_transformer(boost::ref(*new_join)));
-      this->m_graph[e].is_loop_edge = true;
-      this->m_graph[e].module_loop_specifier = new_join;
-
-      if(!name.empty())
-	this->set_edge_name(e, name);
-
-    }
-
-    template <class Dummy>     
-    template <class LoopTransformer>
-    void 
-    T_Module_based_workflow<Dummy>::make_loader_loop_flow(Vertex init, Vertex u, const LoopTransformer& join, const std::string& name)
-    {
-      assert(this->is_loader_vertex(init));
-      assert(this->is_module_vertex(u));
-
-      LoopTransformer* new_join = new LoopTransformer(join);
-
-      this->m_graph[u].module_loop_name = Module_loop_name(boost::ref(*new_join));
-      this->m_graph[u].is_at_start_of_loop = true;
-
-      Edge e = boost::add_edge(init, u, this->m_graph).first;
-      this->m_graph[e] = Edge_property(Is_next_from_loader(boost::ref(*new_join)), Loader_transformer(boost::ref(*new_join)));
-      this->m_graph[e].is_loop_edge = true;
-      this->m_graph[e].module_loop_specifier = new_join;
-
-      if(!name.empty())
-	this->set_edge_name(e, name);
-    }
-
-    template <class Dummy>     
-    void
-    T_Module_based_workflow<Dummy>::compute_loop_levels(void)
-    {
-      std::deque<Vertex> vertices;
-      std::set<Vertex>   visited;
-      vertices.push_back(this->get_start_vertex());
-      visited.insert(vertices.back());
-      this->m_loop_levels.reserve(boost::num_vertices(this->m_graph));
-      this->m_loop_levels.resize(boost::num_vertices(this->m_graph), 0);
-      this->m_loop_names.reserve(boost::num_vertices(this->m_graph));
-      this->m_loop_names.resize(boost::num_vertices(this->m_graph));
-      while(!vertices.empty())
-	{
-	  Vertex u = vertices.back();
-	  vertices.pop_back();
-
-	  for(typename Workflow_graph_traits::out_edge_iterator it = boost::out_edges(u, this->m_graph).first;
-	      it != boost::out_edges(u, this->m_graph).second; it++)
-	    {
-	      Vertex v = boost::target(*it, this->m_graph);
-	      bool changed_value = false;
-	      int loop_level_from_u = this->m_loop_levels[u];
-	      if(this->is_at_start_of_loop(v))
-		loop_level_from_u++;
-	      if(loop_level_from_u > this->m_loop_levels[v])
-		{
-		  this->m_loop_levels[v] = loop_level_from_u;
-		  this->m_loop_names[v].resize(loop_level_from_u);
-		  this->m_loop_names[v].reserve(loop_level_from_u);
-		  changed_value = true;
-		}
-	      if(visited.find(v) == visited.end() ||
-		 changed_value)
-		{
-		  visited.insert(v);
-		  vertices.push_back(v);
-		}
-	    }
-	}
-
-    }
-
     template <class Dummy>    
     bool
     T_Module_based_workflow<Dummy>::
@@ -2241,30 +1790,6 @@ namespace SBL
       return true;
     }
 
-    template <class Dummy>    
-    bool
-    T_Module_based_workflow<Dummy>::
-    is_start_of_atmost_1_loop(Vertex& v)const
-    {  
-
-      for(typename Workflow_graph_traits::vertex_iterator it = boost::vertices(this->m_graph).first;
-	  it != boost::vertices(this->m_graph).second; it++)
-	{
-	  unsigned n = 0;
-	  for(typename Workflow_graph_traits::in_edge_iterator jt = boost::in_edges(*it, this->m_graph).first;
-	      jt != boost::in_edges(*it, this->m_graph).second; jt++)
-	    if(this->is_loop_edge(*jt))
-	      n++;
-	  if(n > 1)
-	    {
-	      v = *it;
-	      return false;
-	    }
-	}
-
-      return true;
-    }
-
     //! Check the following properties :
     //! -- the workflow is connected
     //! -- loaders are only incident to the start vertex
@@ -2294,12 +1819,6 @@ namespace SBL
 	    out << "Error: flow passing through a loader not from the start vertex, or more than once ! (" << this->get_step_name(v) << ")" << std::endl;
 	  return false;
 	}
-      if(!this->is_start_of_atmost_1_loop(v))
-	{
-	  if(verbose)
-	    out << "Error: module is the start of more than one loop ! (" << this->get_step_name(v) << ")" << std::endl;
-	  return false;
-	}
 
       return true;
     }
@@ -2316,7 +1835,7 @@ namespace SBL
       this->make_options();
 
       boost::program_options::command_line_parser parser(argc,argv);
-      parser.allow_unregistered().options(*Base::get_options());
+      parser.allow_unregistered().options(*Self::get_options());
       boost::program_options::parsed_options parsed = parser.run();
       boost::program_options::variables_map vm;   
       boost::program_options::store(parsed, vm);
@@ -2334,14 +1853,14 @@ namespace SBL
       if(argc < 2 || this->is_help())
 	{ 
 	  std::cout << this->get_helper() << std::endl;
-	  std::cout << *Base::get_options() << std::endl;
+	  std::cout << *Self::get_options() << std::endl;
 	  exit(EXIT_SUCCESS);
 	}
       
       if(this->m_print_workflow)
 	{
 	  this->report(this->m_application_name + "_");
-	  std::cout << "run: dot -Tpdf " << this->m_application_name << "__workflow.dot -o " << this->m_application_name << "__workflow.pdf" << std::endl;
+	  std::cout << "For the workflow as pdf, run:\ndot -Tpdf " << this->m_application_name << "__workflow.dot -o " << this->m_application_name << "__workflow.pdf" << std::endl;
 	  exit(EXIT_SUCCESS);
 	}
 
@@ -2366,7 +1885,6 @@ namespace SBL
     void 
     T_Module_based_workflow<Dummy>::start(void)
     {
-      this->compute_loop_levels();
       if(!this->is_valid_workflow(true, std::cerr))
 	return;
       this->run(this->verbose(), this->log());

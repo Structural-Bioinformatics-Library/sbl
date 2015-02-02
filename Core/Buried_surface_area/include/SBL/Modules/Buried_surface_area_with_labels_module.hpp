@@ -134,7 +134,7 @@ namespace SBL
       Buried_surface_area* m_buried_surface_area;
 
       //! Parameter checking that the output number type is interval.
-      bool                 m_is_interval;
+      static bool          s_is_interval;
 
       //! \cond INTERNAL_PUBLIC_METHODS
 
@@ -203,11 +203,8 @@ namespace SBL
     
     public:
 
-      //! \copydoc SBL::Modules::Module_base::get_options(void)const
-      inline const boost::program_options::options_description* get_options(void)const;
-
-      //! \copydoc SBL::Modules::Module_base::get_options(void)
-      inline boost::program_options::options_description*& get_options(void);
+      //! \copydoc SBL::Modules::Module_base::add_options(void)const
+      inline boost::program_options::options_description add_options(void)const;
 
       //! \copydoc SBL::Modules::Module_base::check_options
       inline bool check_options(std::string& message)const;
@@ -227,15 +224,14 @@ namespace SBL
     //! \cond INTERNAL_PUBLIC_METHODS
 
     template <class ModuleTraits>
+    bool T_Buried_surface_area_with_labels_module<ModuleTraits>::s_is_interval = false;
+
+    template <class ModuleTraits>
     T_Buried_surface_area_with_labels_module<ModuleTraits>::
     T_Buried_surface_area_with_labels_module(void)
-      : Base("Buried Surface Area"),
-	m_buried_surface_area(NULL),
-	m_is_interval(false)
+      : Base(),
+	m_buried_surface_area(NULL)
     {
-      this->get_options()->add_options()
-	("bsa-intervals",
-	 boost::program_options::value<bool>(&this->m_is_interval)->default_value(false)->implicit_value(true), "The BSA is returned as an interval");
     }
 
     template <class ModuleTraits>
@@ -243,8 +239,7 @@ namespace SBL
     T_Buried_surface_area_with_labels_module(const Self& other)
       : Base(),
 	m_alpha_complex(NULL),
-	m_buried_surface_area(NULL),
-	m_is_interval(other.m_is_interval)
+	m_buried_surface_area(NULL)
     {
     }
 
@@ -300,7 +295,7 @@ namespace SBL
     T_Buried_surface_area_with_labels_module<ModuleTraits>::
     is_runnable(void)const
     {
-      return this->m_alpha_complex != NULL;
+      return true;
     }
 
     template <class ModuleTraits>
@@ -316,7 +311,7 @@ namespace SBL
       out << "Buried Surface Areas for each partner (in squared Angstrom): " << std::endl;
       for(typename Partner_labels_forest::Labels_iterator 
 	    it = partners_forest.labels_begin(); it != partners_forest.labels_end(); it++)
-	if(this->m_is_interval)
+	if(Self::s_is_interval)
 	  out << Partner_labels_traits::to_string(*it) << ": " << (*this->m_buried_surface_area)(*it) << std::endl;
 	else
 	  out << Partner_labels_traits::to_string(*it) << ": " << CGAL::to_double((*this->m_buried_surface_area)(*it)) << std::endl;
@@ -340,19 +335,16 @@ namespace SBL
     }
 
     template <class ModuleTraits>
-    const boost::program_options::options_description*
+    boost::program_options::options_description
     T_Buried_surface_area_with_labels_module<ModuleTraits>::
-    get_options(void)const
+    add_options(void)const
     {
-      return Base::get_options();
-    }
+      boost::program_options::options_description options("Buried Surface Area");
+      options.add_options()
+	("bsa-intervals",
+	 boost::program_options::value<bool>(&Self::s_is_interval)->default_value(false)->implicit_value(true), "The BSA is returned as an interval");
 
-    template <class ModuleTraits>
-    boost::program_options::options_description*&
-    T_Buried_surface_area_with_labels_module<ModuleTraits>::
-    get_options(void)
-    {
-      return Base::get_options();
+      return options;
     }
 
     template <class ModuleTraits>
@@ -384,7 +376,7 @@ namespace SBL
       for(typename Partner_labels_forest::Labels_iterator 
 	    it = partners_forest.labels_begin(); it != partners_forest.labels_end(); it++)
 	{
-	  if(this->m_is_interval)
+	  if(Self::s_is_interval)
 	    {
 	      double inf = (*this->m_buried_surface_area)(*it).inf();
 	      double sup = (*this->m_buried_surface_area)(*it).sup();

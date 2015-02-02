@@ -166,7 +166,7 @@ namespace SBL
       //! Output boundary of  the union of the input 3D balls.
       Union_of_balls_boundary_3*    m_boundary;
 
-      std::string                   m_molecular_drawer_name;
+      static std::string            s_molecular_drawer_name;
     
       //! \cond INTERNAL_PUBLIC_METHODS
 
@@ -235,11 +235,8 @@ namespace SBL
     
     public:
 
-      //! \copydoc SBL::Modules::Module_base::get_options(void)const
-      inline const boost::program_options::options_description* get_options(void)const;
-
-      //! \copydoc SBL::Modules::Module_base::get_options(void)
-      inline boost::program_options::options_description*& get_options(void);
+      //! \copydoc SBL::Modules::Module_base::add_options
+      inline boost::program_options::options_description add_options(void)const;
 
       //! \copydoc SBL::Modules::Module_base::check_options
       inline bool check_options(std::string& message)const;
@@ -265,27 +262,25 @@ namespace SBL
   
     //Implementation
 
+    template <class ModuleTraits, class ExactNT>
+    std::string T_Union_of_balls_boundary_3_module<ModuleTraits, ExactNT>::s_molecular_drawer_name = "none";
+
     //! \cond INTERNAL_PUBLIC_METHODS
 
     template <class ModuleTraits, class ExactNT>
     T_Union_of_balls_boundary_3_module<ModuleTraits, ExactNT>::
     T_Union_of_balls_boundary_3_module(void)
-      : Base("Union of Balls Boundary"),
+      : Base(),
 	m_alpha_complex(NULL),
-	m_boundary(NULL),
-	m_molecular_drawer_name("none")
+	m_boundary(NULL)
     {
-      this->get_options()->add_options()
-	("boundary-drawer",
-	 boost::program_options::value<std::string>(&this->m_molecular_drawer_name)->default_value("none"), "Drawer for the boundary (vmd or pymol or none)");
     }
 
     template <class ModuleTraits, class ExactNT>
     T_Union_of_balls_boundary_3_module<ModuleTraits, ExactNT>::
     T_Union_of_balls_boundary_3_module(const Self& other)
       : m_alpha_complex(NULL),
-	m_boundary(NULL),
-	m_molecular_drawer_name(other.m_molecular_drawer_name)
+	m_boundary(NULL)
     {
     }
   
@@ -339,7 +334,7 @@ namespace SBL
     T_Union_of_balls_boundary_3_module<ModuleTraits, ExactNT>::
     is_runnable(void)const
     {
-      return this->m_alpha_complex != NULL;
+      return true;
     }
 
     template <class ModuleTraits, class ExactNT>
@@ -373,21 +368,16 @@ namespace SBL
     {
       return "SBL::Modules::T_Union_of_balls_boundary_3_module";
     }
-
     template <class ModuleTraits, class ExactNT>
-    const boost::program_options::options_description*
+    boost::program_options::options_description
     T_Union_of_balls_boundary_3_module<ModuleTraits, ExactNT>::
-    get_options(void)const
+    add_options(void)const
     {
-      return Base::get_options();
-    }
-
-    template <class ModuleTraits, class ExactNT>
-    boost::program_options::options_description*&
-    T_Union_of_balls_boundary_3_module<ModuleTraits, ExactNT>::
-    get_options(void)
-    {
-      return Base::get_options();
+      boost::program_options::options_description options("Union of Balls Boundary");
+      options.add_options()
+	("boundary-drawer",
+	 boost::program_options::value<std::string>(&Self::s_molecular_drawer_name)->default_value("none"), "Drawer for the boundary (vmd or pymol or none)");
+      return options;
     }
 
     template <class ModuleTraits, class ExactNT>
@@ -395,7 +385,7 @@ namespace SBL
     T_Union_of_balls_boundary_3_module<ModuleTraits, ExactNT>::
     check_options(std::string& message)const
     {
-      if(this->m_molecular_drawer_name.compare("none") != 0 && this->m_molecular_drawer_name.compare("vmd") != 0 && this->m_molecular_drawer_name.compare("pymol") != 0)
+      if(Self::s_molecular_drawer_name.compare("none") != 0 && Self::s_molecular_drawer_name.compare("vmd") != 0 && Self::s_molecular_drawer_name.compare("pymol") != 0)
 	{
 	  message = "Error: molecular drawer should be none, vmd or pymol !";
 	  return false;
@@ -416,7 +406,7 @@ namespace SBL
     T_Union_of_balls_boundary_3_module<ModuleTraits, ExactNT>::
     report(const std::string& prefix)
     {
-      if(this->m_molecular_drawer_name.compare("vmd") == 0)
+      if(Self::s_molecular_drawer_name.compare("vmd") == 0)
 	{
 	  std::ofstream out((prefix + "_boundary.vmd").c_str());
 	  SBL::IO::VMD_drawer drawer(out);
@@ -431,7 +421,7 @@ namespace SBL
 				       (typename Union_of_balls_boundary_3::Halfedge_handle)it);
 	  drawer.finalize_molecule();
 	}
-      else if(this->m_molecular_drawer_name.compare("pymol") == 0)
+      else if(Self::s_molecular_drawer_name.compare("pymol") == 0)
 	{
 	  std::ofstream out((prefix + "_boundary.py").c_str());
 	  SBL::IO::PyMOL_drawer drawer(out);

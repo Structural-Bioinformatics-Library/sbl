@@ -310,11 +310,8 @@ namespace SBL
     
     public:
 
-      //! \copydoc SBL::Modules::Module_base::get_options(void)const
-      inline const boost::program_options::options_description* get_options(void)const;
-
-      //! \copydoc SBL::Modules::Module_base::get_options(void)
-      inline boost::program_options::options_description*& get_options(void);
+      //! \copydoc SBL::Modules::Module_base::add_options(void)const
+      inline boost::program_options::options_description add_options(void)const;
 
       //! \copydoc SBL::Modules::Module_base::check_options
       inline bool check_options(std::string& message)const;
@@ -738,13 +735,10 @@ namespace SBL
     template<class ModuleTraits>
     T_Space_filling_model_shelling_diagram_comparison_module<ModuleTraits>::
     T_Space_filling_model_shelling_diagram_comparison_module(void)
-      : Base("Atom Shelling Forests Comparison"),
+      : Base(),
 	m_source(NULL),
 	m_target(NULL)
     {
-      Base::get_options()->add_options()
-	("comparison-mode",boost::program_options::value<char>(&Get_cost::mode)->default_value('t'),"Mode for the cost calculation: t for topological (default) and g for geometric")
-	("comparison-epsilon",boost::program_options::value<double>(&Is_product_edge::epsilon)->default_value(Get_geometric_cost::get_equal_distance_threshold()),"For geometric comparisons, error on the distance comparison");
     }
 
     template<class ModuleTraits>
@@ -807,7 +801,7 @@ namespace SBL
     T_Space_filling_model_shelling_diagram_comparison_module<ModuleTraits>::
     is_runnable(void)const
     {
-      return this->m_source != NULL && this->m_target != NULL;
+      return true;
     }
 
     template<class ModuleTraits>
@@ -865,19 +859,16 @@ namespace SBL
     }
 
     template<class ModuleTraits>
-    const boost::program_options::options_description*
+    boost::program_options::options_description
     T_Space_filling_model_shelling_diagram_comparison_module<ModuleTraits>::
-    get_options(void)const
-    {
-      return Base::get_options();
-    }
+    add_options(void)const
+    {    
+      boost::program_options::options_description options("Atom Shelling Forests Comparison");
+      options.add_options()
+	("comparison-mode",boost::program_options::value<char>(&Get_cost::mode)->default_value('t'),"Mode for the cost calculation: t for topological (default) and g for geometric")
+	("comparison-epsilon",boost::program_options::value<double>(&Is_product_edge::epsilon)->default_value(Get_geometric_cost::get_equal_distance_threshold()),"For geometric comparisons, error on the distance comparison");
 
-    template<class ModuleTraits>
-    boost::program_options::options_description*&
-    T_Space_filling_model_shelling_diagram_comparison_module<ModuleTraits>::
-    get_options(void)
-    {
-      return Base::get_options();
+      return options;
     }
 
     template<class ModuleTraits>

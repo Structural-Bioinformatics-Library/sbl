@@ -92,6 +92,8 @@
 #include <SBL/IO/Sphere_3_molecular_draw.hpp>
 #endif
 
+//TODO bug avec sbl-ballcovor-pdb-A.exe
+
 namespace SBL
 {
 
@@ -195,7 +197,7 @@ namespace SBL
       std::vector<Sphere_3> m_interpolated_approximation;
 
       //! Parameter controlling the precision of the volume matching.
-      double                m_epsilon_interpolation;
+      static double         s_epsilon_interpolation;
 
       //! \cond INTERNAL_PUBLIC_METHODS
 
@@ -267,11 +269,8 @@ namespace SBL
     
     public:
 
-      //! \copydoc SBL::Modules::Module_base::get_options(void)const
-      inline const boost::program_options::options_description* get_options(void)const;
-
-      //! \copydoc SBL::Modules::Module_base::get_options(void)
-      inline boost::program_options::options_description*& get_options(void);
+      //! \copydoc SBL::Modules::Module_base::add_options(void)const
+      inline boost::program_options::options_description add_options(void)const;
 
       //! \copydoc SBL::Modules::Module_base::check_options
       inline bool check_options(std::string& message)const;
@@ -291,22 +290,21 @@ namespace SBL
     //! \cond INTERNAL_PUBLIC_METHODS
 
     template<class ModuleTraits>
+    double T_Space_filling_model_interpolated_approximation_module<ModuleTraits>::s_epsilon_interpolation = 0.00001;
+
+    template<class ModuleTraits>
     T_Space_filling_model_interpolated_approximation_module<ModuleTraits>::
     T_Space_filling_model_interpolated_approximation_module(void)
-      : Base("Interpolated Approximation"),
-	m_volume(-1),
-	m_epsilon_interpolation(0.00001)
+      : Base(),
+	m_volume(-1)
     {
-      Base::get_options()->add_options()
-	("epsilon-interpolation",boost::program_options::value<double>(&this->m_epsilon_interpolation)->default_value(0.00001),"epsilon value for the interpolation");
     }
 
     template<class ModuleTraits>
     T_Space_filling_model_interpolated_approximation_module<ModuleTraits>::
     T_Space_filling_model_interpolated_approximation_module(const Self& other)
       : Base(),
-	m_volume(-1),
-	m_epsilon_interpolation(other.m_epsilon_interpolation)
+	m_volume(-1)
     {
     }
 
@@ -364,7 +362,7 @@ namespace SBL
       builder(this->m_inner_approximation.begin(), this->m_inner_approximation.end(), 
 	      this->m_outer_approximation.begin(), this->m_outer_approximation.end(),
 	      this->m_volume,
-	      this->m_epsilon_interpolation,
+	      Self::s_epsilon_interpolation,
 	      std::back_inserter(this->m_interpolated_approximation));
     }
 
@@ -373,7 +371,7 @@ namespace SBL
     T_Space_filling_model_interpolated_approximation_module<ModuleTraits>::
     is_runnable(void)const
     {
-      return !this->m_inner_approximation.empty() && !this->m_outer_approximation.empty() && this->m_volume > 0;
+      return true;
     }
 
     template<class ModuleTraits>
@@ -400,19 +398,14 @@ namespace SBL
     }
 
     template<class ModuleTraits>
-    const boost::program_options::options_description*
+    boost::program_options::options_description
     T_Space_filling_model_interpolated_approximation_module<ModuleTraits>::
-    get_options(void)const
+    add_options(void)const
     {
-      return Base::get_options();
-    }
-
-    template<class ModuleTraits>
-    boost::program_options::options_description*&
-    T_Space_filling_model_interpolated_approximation_module<ModuleTraits>::
-    get_options(void)
-    {
-      return Base::get_options();
+      boost::program_options::options_description options("Interpolated Approximation");
+      options.add_options()
+	("epsilon-interpolation",boost::program_options::value<double>(&Self::s_epsilon_interpolation)->default_value(0.00001),"epsilon value for the interpolation");
+      return options;
     }
 
     template<class ModuleTraits>
@@ -429,10 +422,10 @@ namespace SBL
     get_output_prefix(void)const
     {
       std::string prefix = Base::get_output_prefix();
-      if(this->m_epsilon_interpolation != 0.00001)
+      if(Self::s_epsilon_interpolation != 0.00001)
 	{
 	  std::ostringstream oss;
-	  oss << "_epsilon_interpolation_" << this->m_epsilon_interpolation << "_";
+	  oss << "_epsilon_interpolation_" << Self::s_epsilon_interpolation << "_";
 	  std::string str = oss.str();
 	  std::size_t pos = str.find_first_of('.');
 	  if(pos != std::string::npos)
@@ -448,28 +441,24 @@ namespace SBL
     T_Space_filling_model_interpolated_approximation_module<ModuleTraits>::
     report(const std::string& prefix)
     { 
-      boost::regex re("(.*)_(\\d+)_$");
-      boost::cmatch matches;
-      bool b = boost::regex_match(prefix.c_str(), matches, re);
-      assert(b);
-      std::string new_prefix(matches[1].first, matches[1].second);
-      std::istringstream iss(std::string(matches[2].first, matches[2].second));
-      unsigned index;
-      iss >> index;
-      std::string f_name1 = new_prefix + "__interpolated_approximation.txt";
-      std::ofstream out1(f_name1.c_str(), index == 1 ? std::ios_base::out : std::ios_base::app);
+      std::string f_name1 = prefix + "_interpolated_approximation.txt";
+      std::ofstream out1(f_name1.c_str(), Base::get_report_mode());
       for(unsigned i = 0; i < this->m_interpolated_approximation.size(); i++)
-	out1 << this->m_interpolated_approximation[i] << std::endl;
+	out1 << this->m_interpolated_approximation[i].center().x() << " " 
+	     << this->m_interpolated_approximation[i].center().y() << " " 
+	     << this->m_interpolated_approximation[i].center().z() << " " 
+	     << this->m_interpolated_approximation[i].squared_radius() << std::endl;
       out1.close();
 
-      std::string f_name2 = new_prefix + "__approximations.vmd";
+      std::string f_name2 = prefix + "_approximations.vmd";
+      //      std::ofstream out2(f_name2.c_str(), Base::get_report_mode());
       std::ofstream out2(f_name2.c_str(), std::ios_base::app);
 
       SBL::IO::VMD_drawer drawer(out2);
-      if(index == 1)
-	drawer.make_new_molecule("Interpolated Approximation");
-      else
+      if(Base::get_report_mode() == std::ios_base::app)
 	drawer.set_top_molecule("Interpolated Approximation");
+      else
+	drawer.make_new_molecule("Interpolated Approximation");
 
       drawer.set_graphics_color("cyan");
       drawer.set_graphics_transparent(true);

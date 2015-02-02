@@ -258,13 +258,13 @@ namespace SBL
       Union_of_balls_surface_volume_3              m_surface_volume;
 
       //! Parameter checking that the computation is performed in the most exact way. 
-      bool                                         m_is_exact;
+      static bool                                  s_is_exact;
 
       //! Parameter checking that the output volumes and surface areas are returned as intervals.
-      bool                                         m_is_interval;
+      static bool                                  s_is_interval;
 
       //! Parameter for the number of digits to show for output volumes and surface areas.
-      unsigned                                     m_precision;
+      static unsigned                              s_precision;
     
       //! \cond INTERNAL_PUBLIC_METHODS
 
@@ -336,11 +336,8 @@ namespace SBL
     
     public:
 
-      //! \copydoc SBL::Modules::Module_base::get_options(void)const
-      inline const boost::program_options::options_description* get_options(void)const;
-
-      //! \copydoc SBL::Modules::Module_base::get_options(void)
-      inline boost::program_options::options_description*& get_options(void);
+      //! \copydoc SBL::Modules::Module_base::add_options
+      inline boost::program_options::options_description add_options(void)const;
 
       //! \copydoc SBL::Modules::Module_base::check_options
       inline bool check_options(std::string& message)const;
@@ -409,43 +406,26 @@ namespace SBL
 	exact = NULL;
       }
 
-    };//end class Union_of_balls_surface_volume_3
+    };//end class Union_of_balls_surface_volume_3,
+
+    template <class ModuleTraits, class OutputArchive>
+    bool T_Union_of_balls_surface_volume_3_module<ModuleTraits, OutputArchive>::s_is_exact = false;
+
+    template <class ModuleTraits, class OutputArchive>
+    bool T_Union_of_balls_surface_volume_3_module<ModuleTraits, OutputArchive>::s_is_interval = false;
+
+    template <class ModuleTraits, class OutputArchive>
+    unsigned T_Union_of_balls_surface_volume_3_module<ModuleTraits, OutputArchive>::s_precision = 5;
 
     //! \cond INTERNAL_PUBLIC_METHODS
 
     template <class ModuleTraits, class OutputArchive>
     T_Union_of_balls_surface_volume_3_module<ModuleTraits, OutputArchive>::
     T_Union_of_balls_surface_volume_3_module(void)
-      : Base("Surface Area and Volume"),
+      : Base(),
 	m_alpha_complex(NULL),
-	m_boundary(NULL),
-	m_is_exact(false),
-	m_is_interval(false),
-	m_precision(5)
+	m_boundary(NULL)
     {
-
-      //In debug mode, the use of the exact spherical kernel is mandatory for checking all the assertions.
-#ifndef NDEBUG
-      this->m_is_exact = true;  
-      Base::get_options()->add_options()
-	("interval",
-	 boost::program_options::value<bool>(&this->m_is_interval)->default_value(false)->implicit_value(true), 
-	 "Areas and Volumes are reported as intervals")
-	("precision",
-	 boost::program_options::value<unsigned>(&this->m_precision)->default_value(5), 
-	 "Number of decimals for the output areas and volumes");
-#else    
-      Base::get_options()->add_options()
-	("exact",
-	 boost::program_options::value<bool>(&this->m_is_exact)->default_value(false)->implicit_value(true), 
-	 "Areas and Volumes are computed with an exact representation of the objects over a 3D sphere")
-	("interval",
-	 boost::program_options::value<bool>(&this->m_is_interval)->default_value(false)->implicit_value(true), 
-	 "Areas and Volumes are reported as intervals")
-	("precision",
-	 boost::program_options::value<unsigned>(&this->m_precision)->default_value(5), 
-	 "Number of decimals for the output areas and volumes");
-#endif
     }
     
     template <class ModuleTraits, class OutputArchive>
@@ -453,10 +433,7 @@ namespace SBL
     T_Union_of_balls_surface_volume_3_module(const Self& other)
       : Base(),
 	m_alpha_complex(NULL),
-	m_boundary(NULL),
-	m_is_exact(other.m_is_exact),
-	m_is_interval(other.m_is_interval),
-	m_precision(other.m_precision)
+	m_boundary(NULL)
     {
     }
   
@@ -517,7 +494,7 @@ namespace SBL
     T_Union_of_balls_surface_volume_3_module<ModuleTraits, OutputArchive>::
     is_runnable(void)const
     {
-      return this->m_boundary != NULL || this->m_alpha_complex != NULL;	
+      return true;
     }
 
     template <class ModuleTraits, class OutputArchive>
@@ -529,10 +506,10 @@ namespace SBL
 	return;
 
       int i = out.precision();
-      out << std::setprecision(this->m_precision);
-      if(this->m_is_interval)
+      out << std::setprecision(Self::s_precision);
+      if(Self::s_is_interval)
 	{
-	  if(this->m_is_exact)
+	  if(Self::s_is_exact)
 	    {
 	      out << "Total volume      : " << this->m_surface_volume.exact->volume() << std::endl;
 	      out << "Total surface area: " << this->m_surface_volume.exact->area() << std::endl;
@@ -545,7 +522,7 @@ namespace SBL
 	}
       else
 	{
-	  if(this->m_is_exact)
+	  if(Self::s_is_exact)
 	    {
 	      out << "Total volume      : " << CGAL::to_double(this->m_surface_volume.exact->volume()) << std::endl;
 	      out << "Total surface area: " << CGAL::to_double(this->m_surface_volume.exact->area())<< std::endl;
@@ -576,19 +553,34 @@ namespace SBL
     }
 
     template <class ModuleTraits, class OutputArchive>
-    const boost::program_options::options_description* 
+    boost::program_options::options_description 
     T_Union_of_balls_surface_volume_3_module<ModuleTraits, OutputArchive>::
-    get_options(void)const
+    add_options(void)const
     {
-      return Base::get_options();
-    }
-
-    template <class ModuleTraits, class OutputArchive>
-    boost::program_options::options_description*& 
-    T_Union_of_balls_surface_volume_3_module<ModuleTraits, OutputArchive>::
-    get_options(void)
-    {
-      return Base::get_options();
+      boost::program_options::options_description options("Surface Area and Volume");
+      //In debug mode, the use of the exact spherical kernel is mandatory for checking all the assertions.
+#ifndef NDEBUG
+      Self::s_is_exact = true;  
+      options.add_options()
+	("interval",
+	 boost::program_options::value<bool>(&Self::s_is_interval)->default_value(false)->implicit_value(true), 
+	 "Areas and Volumes are reported as intervals")
+	("precision",
+	 boost::program_options::value<unsigned>(&Self::s_precision)->default_value(5), 
+	 "Number of decimals for the output areas and volumes");
+#else    
+      options.add_options()
+	("exact",
+	 boost::program_options::value<bool>(&Self::s_is_exact)->default_value(false)->implicit_value(true), 
+	 "Areas and Volumes are computed with an exact representation of the objects over a 3D sphere")
+	("interval",
+	 boost::program_options::value<bool>(&Self::s_is_interval)->default_value(false)->implicit_value(true), 
+	 "Areas and Volumes are reported as intervals")
+	("precision",
+	 boost::program_options::value<unsigned>(&Self::s_precision)->default_value(5), 
+	 "Number of decimals for the output areas and volumes");
+#endif
+      return options;
     }
 
     template <class ModuleTraits, class OutputArchive>
@@ -605,16 +597,16 @@ namespace SBL
     get_output_prefix(void)const
     {
       std::string prefix = "";
-      if(this->get_options() != NULL)
+      if(Base::has_options())
 	{
-	  if(this->m_is_exact)
+	  if(Self::s_is_exact)
 	    prefix += "_is_exact_";
-	  if(this->m_is_interval)
+	  if(Self::s_is_interval)
 	    prefix += "_is_interval_";
-	  if(this->m_precision != 5)
+	  if(Self::s_precision != 5)
 	    {
 	      std::ostringstream precision;
-	      precision << this->m_precision;
+	      precision << Self::s_precision;
 	      prefix += "_precision_" + precision.str() + "_";
 	    }
 	}
@@ -629,7 +621,7 @@ namespace SBL
       std::string f_name = prefix + "_surface_volumes.xml";
       std::ofstream out_xml(f_name.c_str());
       OutputArchive* xml = new OutputArchive(out_xml);
-      if(this->m_is_exact)
+      if(Self::s_is_exact)
 	this->template report<Volume_restriction_oserialization_exact, 
 			      Volume_cavity_oserialization_exact>(*this->m_surface_volume.exact, *xml);
       else
@@ -650,7 +642,7 @@ namespace SBL
 	delete this->m_surface_volume.exact;
       if(this->m_surface_volume.inexact != NULL)
 	delete this->m_surface_volume.inexact;
-      if(this->m_is_exact)
+      if(Self::s_is_exact)
 	  this->m_surface_volume.exact = new Union_of_balls_surface_volume_3_SK_exact(input);
       else
 	  this->m_surface_volume.inexact = new Union_of_balls_surface_volume_3_SK_interval(input);
@@ -676,7 +668,7 @@ namespace SBL
       ar <<  boost::serialization::make_nvp("buried_particles", nb);
       ar <<  boost::serialization::make_nvp("exposed_particles", ne);
   
-      if(this->m_is_interval)
+      if(Self::s_is_interval)
 	{
 	  double inf = volume.volume().inf();
 	  double sup = volume.volume().sup();
@@ -699,7 +691,7 @@ namespace SBL
       for(typename Alpha_complex::Finite_vertices_iterator 
 	    it = volume.get_alpha_complex().finite_vertices_begin(); 
 	  it != volume.get_alpha_complex().finite_vertices_end(); it++)
-	restrictions.push_back(RestrictionSerialization(&volume, it, this->m_is_interval, this->m_precision));
+	restrictions.push_back(RestrictionSerialization(&volume, it, Self::s_is_interval, Self::s_precision));
       
       ar << boost::serialization::make_nvp("restrictions", restrictions);
 
@@ -707,10 +699,10 @@ namespace SBL
       typename Volume::FT_output area = 0;
       for(unsigned i = 0; i < volume.get_number_of_cavities(); i++)
 	{
-	  cavities.push_back(CavitySerialization(&volume, i, this->m_is_interval, this->m_precision));
+	  cavities.push_back(CavitySerialization(&volume, i, Self::s_is_interval, Self::s_precision));
 	  area += volume.get_area_of_cavity(i);
 	}
-      if(this->m_is_interval)
+      if(Self::s_is_interval)
 	{
 	  double inf = area.inf();
 	  double sup = area.sup();
