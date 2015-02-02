@@ -329,7 +329,7 @@ namespace SBL
     bool T_Union_of_balls_boundary_patch_shelling_3_module<ModuleTraits, OutputArchive>::s_report_faces = false;
 
     template <class ModuleTraits, class OutputArchive>
-    std::string T_Union_of_balls_boundary_patch_shelling_3_module<ModuleTraits, OutputArchive>::s_molecular_drawer_name = "vmd";
+    std::string T_Union_of_balls_boundary_patch_shelling_3_module<ModuleTraits, OutputArchive>::s_molecular_drawer_name = "none";
 
     //! \cond INTERNAL_PUBLIC_METHODS
 
@@ -495,7 +495,7 @@ namespace SBL
 	 boost::program_options::value<bool>(&Self::s_report_faces)->default_value(false)->implicit_value(true), 
 	 "Report the face shelling forest and do its statistics in addition")
 	("patch-drawer",
-	 boost::program_options::value<std::string>(&Self::s_molecular_drawer_name)->default_value("vmd"), "Drawer for the patches (vmd or pymol)");
+	 boost::program_options::value<std::string>(&Self::s_molecular_drawer_name)->default_value("none"), "Drawer for the patches (none, vmd or pymol)");
       return options;
     }
 
@@ -504,9 +504,9 @@ namespace SBL
     T_Union_of_balls_boundary_patch_shelling_3_module<ModuleTraits, OutputArchive>::
     check_options(std::string& message)const
     {
-      if(Self::s_molecular_drawer_name.compare("vmd") != 0 && Self::s_molecular_drawer_name.compare("pymol") != 0)
+      if(Self::s_molecular_drawer_name.compare("none") != 0 && Self::s_molecular_drawer_name.compare("vmd") != 0 && Self::s_molecular_drawer_name.compare("pymol") != 0)
 	{
-	  message = "Error: molecular drawer should be vmd or pymol !";
+	  message = "Error: molecular drawer should be none, vmd or pymol !";
 	  return false;
 	}
       return Base::check_options(message);
@@ -629,6 +629,8 @@ namespace SBL
 		    jt = this->m_ball_shelling_forest.cells_begin(*it); jt != this->m_ball_shelling_forest.cells_end(*it); jt++)
 		particles.push_back(***jt);
 	    }
+	  if(particles.empty())
+	    continue;
 
 	  std::ostringstream oss;
 	  oss << "Shells_order_" << i;

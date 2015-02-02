@@ -265,6 +265,7 @@ public:
   void operator()(Boundary_module& boundary_module, typename Traits::Alpha_complex* alpha_complex)const
   {
     boundary_module.get_alpha_complex() = alpha_complex;
+
     typename Traits::Partner_labels_traits::Label root = alpha_complex->finite_vertices_begin()->get_partner_label();
     while(Traits::Partner_labels_traits::get_parent_of(root) != root)
       root = Traits::Partner_labels_traits::get_parent_of(root);
