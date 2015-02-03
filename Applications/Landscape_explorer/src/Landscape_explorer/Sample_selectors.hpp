@@ -57,7 +57,7 @@ public:
   T_Sample_selector_for_RRT()
     : m_is_initialized(false),
       m_sample_gen(NULL),
-      m_nn_query(NULL),
+      m_nn_query(new NN_query()),
       m_displace_delta(0)
   {
     SBL::Models::default_sample(m_init_point);
