@@ -43,8 +43,7 @@ public:
   }
 
   void dump_xml_summary(){
-
-    // m_output_prefix + 
+      // m_output_prefix + 
     std::string filename =  "test_conf_ea.xml";
     std::ofstream out(filename.c_str());
 

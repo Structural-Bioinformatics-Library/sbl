@@ -62,6 +62,10 @@ public:
 
   unsigned m_nb_fails_exploration;
   
+  bool          m_verbose;
+
+  std::ostream* m_log;
+
 protected:
   
 
@@ -76,6 +80,8 @@ public:
     for (Vertex_iterator it = boost::vertices(tree).first; it != boost::vertices(tree).second; it++)
       ELSampleConcept::delete_sample(tree[*it].sample);
   }
+
+  inline void set_log(bool verbose, std::ostream& log){m_verbose = verbose; m_log = &log;}
 
   friend class access;
   template <class Archive>
@@ -116,7 +122,7 @@ public:
 
   //   //add the q node in the tree
   //   v = boost::add_vertex(tree);
-  //   // std::cout << "nb recorded samples: " << boost::num_vertices(tree) << std::endl;
+  //   // (*this->m_log) << "nb recorded samples: " << boost::num_vertices(tree) << std::endl;
   //   q.set_secondary_index(v);
   //   tree[v].sample = q;
 	
@@ -160,7 +166,7 @@ public:
   inline bool record_samples_and_update_params(EL_sample& p, EL_sample& q, SampleSelector& select, AcceptTest& accept, SampleExtender& extend, StopCriterion& stop){
     //if already added sample then return 
     if(select.is_existing(q)){
-      //  std::cout<<"exists already "<<std::endl;
+      //  (*this->m_log)<<"exists already "<<std::endl;
       return false;
 
       
@@ -192,10 +198,10 @@ public:
 
     if (t != u){
       Edge e = boost::add_edge(v,t, tree).first;
-      //  std::cout<<"Merging trees"<<std::endl;
+      //  (*this->m_log)<<"Merging trees"<<std::endl;
       if (m_multi_tree){
 	int nb_ccs = nb_cc();
-	//	std::cout<<"Merging trees; nb cc: "<<nb_ccs<<std::endl;
+	//	(*this->m_log)<<"Merging trees; nb cc: "<<nb_ccs<<std::endl;
 	if (nb_ccs == 1 && m_multi_tree) stop.force_stop();
 	
 
@@ -237,7 +243,7 @@ public:
     std::pair<bool, EL_sample> p_quenched = quench(p);
     
     if (p_quenched.first ){
-      std::cout<<"Minimized sample of energy "<< ELSampleConcept::get_sample(p).get_energy()
+      (*this->m_log)<<"Minimized sample of energy "<< ELSampleConcept::get_sample(p).get_energy()
       this->set_energy(p_quenched.second);
       
       typename EL_sample_set_with_energy_cmp::iterator it = m_ref_minima.find(p_quenched.second);
@@ -267,14 +273,14 @@ public:
       this->set_energy(*it);
       m_ref_minima.insert(*it);
     }
-    std::cout <<  "reference minima recorded: " << m_ref_minima.size() << std::endl;
+    (*this->m_log) <<  "reference minima recorded: " << m_ref_minima.size() << std::endl;
  }
     inline Vertex record_sample(EL_sample& p){
       Vertex u;
       u = boost::add_vertex(tree);
       ELSampleConcept::get_sample(p).set_secondary_index(u);
       tree[u].sample = p;
-      //   std::cout << "nb recorded samples in record_sample: " << boost::num_vertices(tree) << std::endl;
+      //   (*this->m_log) << "nb recorded samples in record_sample: " << boost::num_vertices(tree) << std::endl;
       return u;
     }
 
