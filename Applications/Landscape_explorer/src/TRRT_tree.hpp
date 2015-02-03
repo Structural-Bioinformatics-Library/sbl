@@ -86,6 +86,9 @@ public:
   
   bool m_multi_tree;
 
+  bool m_verbose;
+
+  std::ostream* m_log;
 
 protected:
   
@@ -100,6 +103,8 @@ public:
     for (Vertex_iterator it = boost::vertices(tree).first; it != boost::vertices(tree).second; it++)
       ELSampleConcept::delete_sample(tree[*it].sample);
   }
+
+  inline void set_log(bool verbose, std::ostream& log){m_verbose = verbose; m_log = &log;}
 
   friend class access;
   template <class Archive>
@@ -140,7 +145,7 @@ public:
 
   //   //add the q node in the tree
   //   v = boost::add_vertex(tree);
-  //   // std::cout << "nb recorded samples: " << boost::num_vertices(tree) << std::endl;
+  //   // (*this->m_log) << "nb recorded samples: " << boost::num_vertices(tree) << std::endl;
   //   q.set_secondary_index(v);
   //   tree[v].sample = q;
 	
@@ -184,7 +189,7 @@ public:
   inline bool record_samples_and_update_params(EL_sample& p, EL_sample& q, SampleSelector& select, AcceptTest& accept, SampleExtender& extend, StopCriterion& stop){
     //if already added sample then return 
     if(select.is_existing(q)){
-      //  std::cout<<"exists already "<<std::endl;
+      //  (*this->m_log)<<"exists already "<<std::endl;
       return false;
 
       
@@ -193,7 +198,7 @@ public:
     if (!ELSampleConcept::get_sample(p).has_secondary_index()){
       record_sample(p);
       select.update_query(p);
-      std::cout<<"updating with secondary index"<<std::endl;
+      (*this->m_log)<<"updating with secondary index"<<std::endl;
       stop.update(*this);
     }
 
@@ -203,7 +208,7 @@ public:
       //u = record_sample(p);
       select.update_query(p);
       stop.update(*this);
-      std::cout<<"updating with init"<<std::endl;
+      (*this->m_log)<<"updating with init"<<std::endl;
 
 
     }
@@ -221,17 +226,17 @@ public:
     EL_sample nn = select.get_nearest_neighbour(q, dist_ok);
 
     Vertex t =  ELSampleConcept::get_sample(nn).get_secondary_index();
-    //  std::cout<<"Index t: "<<t<<" and u"<<u<<std::endl;
+    //  (*this->m_log)<<"Index t: "<<t<<" and u"<<u<<std::endl;
 
-    // std::cout<<"Number of ccs: "<<nb_cc()<<std::endl;
+    // (*this->m_log)<<"Number of ccs: "<<nb_cc()<<std::endl;
 
 
     if (t != u){
       Edge e = boost::add_edge(v,t, tree).first;
-      //  std::cout<<"Merging trees"<<std::endl;
+      //  (*this->m_log)<<"Merging trees"<<std::endl;
      //  if (m_multi_tree){
     // 	int nb_ccs = nb_cc();
-    // 	//	std::cout<<"Merging trees; nb cc: "<<nb_ccs<<std::endl;
+    // 	//	(*this->m_log)<<"Merging trees; nb cc: "<<nb_ccs<<std::endl;
     // 	if (nb_ccs == 1 && m_multi_tree) stop.force_stop();
 
 
@@ -259,7 +264,7 @@ public:
       u = boost::add_vertex(tree);
       ELSampleConcept::get_sample(p).set_secondary_index(u);
       tree[u].sample = p;
-      //  std::cout << "nb recorded samples in record_sample: " << boost::num_vertices(tree) << std::endl;
+      //  (*this->m_log) << "nb recorded samples in record_sample: " << boost::num_vertices(tree) << std::endl;
       return u;
     }
 
