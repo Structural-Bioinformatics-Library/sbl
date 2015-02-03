@@ -470,7 +470,7 @@ namespace SBL
 	  Distance_on_Point_dD_for_graph dist(input_spe.get_source_graph(), input_spe.get_target_graph());
 	  this->m_emd_engine.emd_wcc = new EMD_WCC_engine(*this->m_info_source, *this->m_info_target, dist);
 	
-	  this->m_emd_engine.emd_wcc->dump_LP_into_MPS_file("linear_program_solver_input.mps", 0, out, verbose);
+	  this->m_emd_engine.emd_wcc->dump_LP_into_MPS_file("linear_program_solver_input.mps", out, verbose);
 	  this->m_emd_engine.emd_wcc->process_with_lp_solve("linear_program_solver_input.mps", out, verbose);
 	  
 	  Transportation_plan& tplan = this->m_emd_engine.emd_wcc->get_transportation_plan();
@@ -483,7 +483,7 @@ namespace SBL
 		out << std::endl;
 	      this->m_emd_engine.emd_wcc_sym = new EMD_WCC_engine(*this->m_info_target, *this->m_info_source, dist_sym);
 	
-	      this->m_emd_engine.emd_wcc_sym->dump_LP_into_MPS_file("linear_program_solver_input_sym.mps", 0, out, verbose);
+	      this->m_emd_engine.emd_wcc_sym->dump_LP_into_MPS_file("linear_program_solver_input_sym.mps", out, verbose);
 	      this->m_emd_engine.emd_wcc_sym->process_with_lp_solve("linear_program_solver_input_sym.mps", out, verbose);
 	  
 	      Transportation_plan& tplan_sym = this->m_emd_engine.emd_wcc_sym->get_transportation_plan();
