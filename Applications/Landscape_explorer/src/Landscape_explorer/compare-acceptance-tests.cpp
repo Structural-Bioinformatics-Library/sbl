@@ -1,10 +1,10 @@
 #include <SBL/Models/BLN_conformation.hpp>
-#include "BLN_cfortran/BLN_toolbox.hpp"
+#include <BLN/BLN_toolbox.hpp>
 #include <SBL/CADS/NN_naive.hpp>
 #include <SBL/CADS/ANN_metric_space_proximity_tree.hpp>
 #include <SBL/CADS/ANN_meta.hpp>
 #include <SBL/CSB/Least_RMSD_cartesian.hpp>
-#include "BLN_cfortran/MC_toolbox.hpp"
+#include <BLN/MC_toolbox.hpp>
 
 #include "Landscape_explorer_traits.hpp"
 #include "Landscape_explorer_manager.hpp"

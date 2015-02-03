@@ -1,5 +1,5 @@
-#include "BLN_cfortran/MC_toolbox.hpp"
-#include "BLN_cfortran/BLN_toolbox.hpp"
+#include <BLN/MC_toolbox.hpp>
+#include <BLN/BLN_toolbox.hpp>
 #include "Energy_landscape_sample.hpp"
 #include <SBL/CADS/ANN_metric_space_proximity_tree.hpp>
 #include <SBL/CADS/ANN_meta.hpp>
