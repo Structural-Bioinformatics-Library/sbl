@@ -5,7 +5,7 @@
 #include <boost/format.hpp>
 #include <boost/serialization/nvp.hpp>
 
-#include "Energy_landscape_sample.hpp"
+#include <SBL/Models/Sample_manipulators.hpp>
 
 
 template <class LandscapeExplorerTraits>
@@ -74,9 +74,9 @@ public:
       m_landscape.set_energy(p_new);       
 
 
-      // if(CGAL::Uncertain<bool>(ELSampleConcept::get_sample(p_new).get_energy() < -100).is_certain() &&
-      // 	 ELSampleConcept::get_sample(p_new).get_energy() < -100)
-      //      (*this->m_log)<<"point of energy : "<<ELSampleConcept::get_sample(p_new).get_energy()<<std::endl;
+      // if(CGAL::Uncertain<bool>(SBL::Models::get_sample(p_new).get_energy() < -100).is_certain() &&
+      // 	 SBL::Models::get_sample(p_new).get_energy() < -100)
+      //      (*this->m_log)<<"point of energy : "<<SBL::Models::get_sample(p_new).get_energy()<<std::endl;
 
       //p_ext : extension of p_new 
 
@@ -86,9 +86,9 @@ public:
 
 
       m_landscape.set_energy(p_ext);
-      // if(CGAL::Uncertain<bool>(ELSampleConcept::get_sample(p_ext).get_energy() < -100).is_certain() &&
-      // 	 ELSampleConcept::get_sample(p_ext).get_energy() < -100)
-      //      (*this->m_log)<<"extended to energy: "<<ELSampleConcept::get_sample(p_ext).get_energy()<<std::endl;
+      // if(CGAL::Uncertain<bool>(SBL::Models::get_sample(p_ext).get_energy() < -100).is_certain() &&
+      // 	 SBL::Models::get_sample(p_ext).get_energy() < -100)
+      //      (*this->m_log)<<"extended to energy: "<<SBL::Models::get_sample(p_ext).get_energy()<<std::endl;
       //if the extended point is accepted than record it into the ds
     if(m_accept(p_new, p_ext))
       {  
@@ -103,7 +103,7 @@ public:
       {   
 
 	//(*this->m_log)<<"rejected"<<std::endl;
-	ELSampleConcept::delete_sample(p_ext);
+	SBL::Models::delete_sample(p_ext);
 	// else m_landscape.update_params(m_select, m_extend, m_accept, m_stop);
 	return false;
       }

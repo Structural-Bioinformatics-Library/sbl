@@ -9,7 +9,7 @@
 #include <boost/format.hpp>
 #include <boost/serialization/nvp.hpp>
 #include <boost/graph/adj_list_serialize.hpp>
-#include "Energy_landscape_sample.hpp"
+#include <SBL/Models/Sample_manipulators.hpp>
 
 template <class ELSample, class NumberType = double>
 class T_RRTGraphTraits{
@@ -101,7 +101,7 @@ public:
   inline ~T_TRRT_tree(void)
   {
     for (Vertex_iterator it = boost::vertices(tree).first; it != boost::vertices(tree).second; it++)
-      ELSampleConcept::delete_sample(tree[*it].sample);
+      SBL::Models::delete_sample(tree[*it].sample);
   }
 
   inline void set_log(bool verbose, std::ostream& log){m_verbose = verbose; m_log = &log;}
@@ -126,13 +126,13 @@ public:
   
 
   inline void set_energy(EL_sample& p){
-    if(!ELSampleConcept::get_sample(p).has_energy())
-      ELSampleConcept::get_sample(p).set_energy(m_eval_h(p));
-    assert(ELSampleConcept::get_sample(p).has_energy());
+    if(!SBL::Models::get_sample(p).has_energy())
+      SBL::Models::get_sample(p).set_energy(m_eval_h(p));
+    assert(SBL::Models::get_sample(p).has_energy());
   }
   inline const FT& get_energy(EL_sample& p){
     this->set_energy(p);
-    return ELSampleConcept::get_sample(p).get_energy();
+    return SBL::Models::get_sample(p).get_energy();
   }
   // inline bool record_samples_and_update_params(EL_sample& p, EL_sample& q){
   //   Vertex u,v;
@@ -174,7 +174,7 @@ public:
     v = record_sample(q);
 	
     //add the edge
-    u = ELSampleConcept::get_sample(p).get_secondary_index();
+    u = SBL::Models::get_sample(p).get_secondary_index();
     Edge e = boost::add_edge(v,u, tree).first;
 
     // add the delta energy weight to the edge
@@ -195,7 +195,7 @@ public:
       
     }
     //if the point p hasnt been added to the tree than add it now
-    if (!ELSampleConcept::get_sample(p).has_secondary_index()){
+    if (!SBL::Models::get_sample(p).has_secondary_index()){
       record_sample(p);
       select.update_query(p);
       (*this->m_log)<<"updating with secondary index"<<std::endl;
@@ -217,7 +217,7 @@ public:
     v = record_sample(q);
 	
     //add the edge
-    u = ELSampleConcept::get_sample(p).get_secondary_index();
+    u = SBL::Models::get_sample(p).get_secondary_index();
     Edge e = boost::add_edge(v,u, tree).first;
 
 
@@ -225,7 +225,7 @@ public:
     bool dist_ok = true;
     EL_sample nn = select.get_nearest_neighbour(q, dist_ok);
 
-    Vertex t =  ELSampleConcept::get_sample(nn).get_secondary_index();
+    Vertex t =  SBL::Models::get_sample(nn).get_secondary_index();
     //  (*this->m_log)<<"Index t: "<<t<<" and u"<<u<<std::endl;
 
     // (*this->m_log)<<"Number of ccs: "<<nb_cc()<<std::endl;
@@ -262,7 +262,7 @@ public:
     inline Vertex record_sample(EL_sample& p){
       Vertex u;
       u = boost::add_vertex(tree);
-      ELSampleConcept::get_sample(p).set_secondary_index(u);
+      SBL::Models::get_sample(p).set_secondary_index(u);
       tree[u].sample = p;
       //  (*this->m_log) << "nb recorded samples in record_sample: " << boost::num_vertices(tree) << std::endl;
       return u;

@@ -21,7 +21,7 @@
 #include <boost/graph/adjacency_iterator.hpp>
 #include <boost/progress.hpp>
 #include "Sample_generators.hpp"
-#include "Energy_landscape_sample.hpp"
+#include <SBL/Models/Sample_manipulators.hpp>
 #include <boost/filesystem/path.hpp> 
 #include <SBL/CSB/Least_RMSD_cartesian.hpp>
 #include "Sample_extenders.hpp"
@@ -67,8 +67,8 @@ private:
 public:
   inline FT operator()(const EL_sample& p, const EL_sample& q)const
   {
-     return CGAL::sqrt(this->m_squared_distance(ELSampleConcept::get_sample(p).get_point(), 
-						ELSampleConcept::get_sample(q).get_point()));
+     return CGAL::sqrt(this->m_squared_distance(SBL::Models::get_sample(p).get_point(), 
+						SBL::Models::get_sample(q).get_point()));
   }
 }; 
      
@@ -98,9 +98,9 @@ typedef T_Points_d_file_loader<Kernel_d::Point_d>                             Fi
 struct Energy_cmp{
   public:
    bool operator()(EL_sample s, EL_sample t){
-      return ELSampleConcept::get_sample(s).get_energy() - 0.01 >
+      return SBL::Models::get_sample(s).get_energy() - 0.01 >
 
-	ELSampleConcept::get_sample(t).get_energy() ;
+	SBL::Models::get_sample(t).get_energy() ;
       
    }
   };
@@ -155,7 +155,7 @@ void parse_command_line(int argc, char *argv[], Options& options)
 //       double energy = e_eval(s);
 //       if (energy <=  options.emax)
 // 	{
-// 	  ELSampleConcept::get_sample(s).set_energy(energy);
+// 	  SBL::Models::get_sample(s).set_energy(energy);
 // 	  *out = s;
 // 	  out++;
 // 	  nb_samples_generated++;
@@ -179,14 +179,14 @@ OutputIterator load_points(const Options& options, OutputIterator out)
     for(unsigned i = 0; i < file_loader.get_data().size(); i++)
       {
 	EL_sample p;
-	ELSampleConcept::default_sample(p);
-	ELSampleConcept::make_sample(file_loader.get_data()[i], p);
+	SBL::Models::default_sample(p);
+	SBL::Models::make_sample(file_loader.get_data()[i], p);
  
 	double energy = e_eval(p);
-	ELSampleConcept::get_sample(p).set_energy(energy);
+	SBL::Models::get_sample(p).set_energy(energy);
 	*out = p;
 	out++;
-	//	std::cout<<"Loading point: "<<ELSampleConcept::get_sample(p).get_point()<<std::endl;
+	//	std::cout<<"Loading point: "<<SBL::Models::get_sample(p).get_point()<<std::endl;
       }
 
 
@@ -255,7 +255,7 @@ OutputIterator load_points(const Options& options, OutputIterator out)
 
 //       out_a << e_eval(q_a)<<" ";
 
-//       double nb_atoms_norm = sqrt(ELSampleConcept::get_sample(samples[i]).dimension()/3);
+//       double nb_atoms_norm = sqrt(SBL::Models::get_sample(samples[i]).dimension()/3);
 //       options.extend_mode = "g";
 
 //       extend.set_extend_mode(options.extend_mode);
@@ -364,9 +364,9 @@ int main(int argc, char *argv[])
 		  
 	}
 
-      out_a << ELSampleConcept::get_sample(q_a).get_point()<<std::endl;
+      out_a << SBL::Models::get_sample(q_a).get_point()<<std::endl;
 
-      double nb_atoms_norm = sqrt(ELSampleConcept::get_sample(samples[i]).dimension()/3);
+      double nb_atoms_norm = sqrt(SBL::Models::get_sample(samples[i]).dimension()/3);
       options.extend_mode = "g";
 
       extend.set_extend_mode(options.extend_mode);
@@ -388,7 +388,7 @@ int main(int argc, char *argv[])
 	  same_basin_cond =  e_eval(quench_g) - energy_min < 0.01;
 	  
 	}
-      out_g << ELSampleConcept::get_sample(q_g).get_point()<<std::endl;
+      out_g << SBL::Models::get_sample(q_g).get_point()<<std::endl;
 
       
 	//e_eval(q_g) <<std::endl;

@@ -3,10 +3,10 @@
 
 #include <boost/format.hpp>
 #include <boost/serialization/nvp.hpp>
-#include "Energy_landscape_sample.hpp"
+#include <SBL/Models/Sample_manipulators.hpp>
 
-#include "boost/random.hpp"
-#include "boost/generator_iterator.hpp"
+#include <boost/random.hpp>
+#include <boost/generator_iterator.hpp>
 #include <limits>
 
 
@@ -336,13 +336,13 @@ public:
   }
   template<class ELSample>
   inline bool operator()(const ELSample& p, const ELSample& q){
-    assert(ELSampleConcept::get_sample(p).has_energy());
-    assert(ELSampleConcept::get_sample(q).has_energy());
+    assert(SBL::Models::get_sample(p).has_energy());
+    assert(SBL::Models::get_sample(q).has_energy());
     
     bool res = false; // result
 
-    FT h_p = ELSampleConcept::get_sample(p).get_energy();
-    FT h_q = ELSampleConcept::get_sample(q).get_energy();
+    FT h_p = SBL::Models::get_sample(p).get_energy();
+    FT h_q = SBL::Models::get_sample(q).get_energy();
   
 
   if (h_q > h_p){
@@ -522,13 +522,13 @@ public:
   template<class ELSample>
   inline bool operator()(const ELSample& p, const ELSample& q){
 
-    assert(ELSampleConcept::get_sample(p).has_energy());
-    assert(ELSampleConcept::get_sample(q).has_energy());
+    assert(SBL::Models::get_sample(p).has_energy());
+    assert(SBL::Models::get_sample(q).has_energy());
     
     bool res = false; // result
 
-    FT h_p = ELSampleConcept::get_sample(p).get_energy();
-    FT h_q = ELSampleConcept::get_sample(q).get_energy();
+    FT h_p = SBL::Models::get_sample(p).get_energy();
+    FT h_q = SBL::Models::get_sample(q).get_energy();
     //
     if  (m_curr_max_energy == std::numeric_limits<double>::max()) update_bounds(h_p);
     //  (*this->m_log)<<"Energy range: "<<m_curr_max_energy << " " << m_curr_min_energy<<std::endl;
@@ -788,13 +788,13 @@ public:
   }
   template<class ELSample>
   inline bool operator()(const ELSample& p, const ELSample& q){
-    assert(ELSampleConcept::get_sample(p).has_energy());
-    assert(ELSampleConcept::get_sample(q).has_energy());
+    assert(SBL::Models::get_sample(p).has_energy());
+    assert(SBL::Models::get_sample(q).has_energy());
     
     bool res = false; // result
 
-    FT h_p = ELSampleConcept::get_sample(p).get_energy();
-    FT h_q = ELSampleConcept::get_sample(q).get_energy();
+    FT h_p = SBL::Models::get_sample(p).get_energy();
+    FT h_q = SBL::Models::get_sample(q).get_energy();
   
 (*this->m_log) << "energies: " << h_q << " " << h_p << std::endl;
   if (h_q > h_p){

@@ -9,7 +9,7 @@
 #include <boost/graph/adj_list_serialize.hpp>
 #include "TRRT_tree.hpp"
 #include <limits>
-#include "Energy_landscape_sample.hpp"
+#include <SBL/Models/Sample_manipulators.hpp>
 
 
 template <class RRTGraphTraits, class HeightEvaluator, class Quencher>
@@ -105,13 +105,13 @@ public:
   }
 
   inline void set_energy(EL_sample& p){
-    if(!ELSampleConcept::get_sample(p).has_energy())
-      ELSampleConcept::get_sample(p).set_energy(m_eval_h(p));
-    assert(ELSampleConcept::get_sample(p).has_energy());
+    if(!SBL::Models::get_sample(p).has_energy())
+      SBL::Models::get_sample(p).set_energy(m_eval_h(p));
+    assert(SBL::Models::get_sample(p).has_energy());
   }
   inline const FT& get_energy(EL_sample& p){
     this->set_energy(p);
-    return ELSampleConcept::get_sample(p).get_energy();
+    return SBL::Models::get_sample(p).get_energy();
   }
   template<class SampleSelector, class SampleExtender, class AcceptTest, class StopCriterion>
   inline void update_params(SampleSelector& select, SampleExtender& extend, AcceptTest& accept, StopCriterion& stop){
@@ -146,8 +146,8 @@ public:
 
   template<class SampleSelector, class SampleExtender, class AcceptTest, class StopCriterion>
   inline bool record_samples_and_update_params(EL_sample& p, EL_sample& q, SampleSelector& select, AcceptTest& accept, SampleExtender& extend, StopCriterion& stop){
-    assert(ELSampleConcept::get_sample(p).has_energy());
-    assert(ELSampleConcept::get_sample(q).has_energy());
+    assert(SBL::Models::get_sample(p).has_energy());
+    assert(SBL::Models::get_sample(q).has_energy());
 
     
     if(select.is_existing(q, get_layer(q)))
@@ -165,7 +165,7 @@ public:
 
       unsigned layer_q = record_sample(q);
 
-      //(*this->m_log)<<"Layer of q "<< layer_q<<" "<<ELSampleConcept::get_sample(q).get_point()<<std::endl;
+      //(*this->m_log)<<"Layer of q "<< layer_q<<" "<<SBL::Models::get_sample(q).get_point()<<std::endl;
       // (*this->m_log)<<"Layer of q"<< layer_q;
       select.update_query(q, layer_q);
      
@@ -174,7 +174,7 @@ public:
       
     bool quench_ok =  q_quenched_with_info.second.first;
     // if(quench_ok)
-    //   (*this->m_log)<<"quenched extended : "<< ELSampleConcept::get_sample(q_quenched_with_info.second.second) <<std::endl;
+    //   (*this->m_log)<<"quenched extended : "<< SBL::Models::get_sample(q_quenched_with_info.second.second) <<std::endl;
     if (quench_ok) 
       select.update_query(q_quenched_with_info.second.second, q_quenched_with_info.first);
 

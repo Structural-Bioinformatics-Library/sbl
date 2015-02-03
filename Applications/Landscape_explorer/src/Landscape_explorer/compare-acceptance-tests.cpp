@@ -5,6 +5,7 @@
 #include <SBL/CADS/ANN_meta.hpp>
 #include <SBL/CSB/Least_RMSD_cartesian.hpp>
 #include <BLN/MC_toolbox.hpp>
+#include <SBL/Models/Sample_manipulators.hpp>
 
 #include "Landscape_explorer_traits.hpp"
 #include "Landscape_explorer_manager.hpp"
@@ -76,8 +77,8 @@ typedef Kernel_d::Squared_distance_d      Squared_distance;
 // public:
 //   inline FT operator()(const EL_sample& p, const EL_sample& q)const
 //   {
-//      return CGAL::sqrt(this->m_squared_distance(ELSampleConcept::get_sample(p).get_point(), 
-// 						ELSampleConcept::get_sample(q).get_point()));
+//      return CGAL::sqrt(this->m_squared_distance(SBL::Models::get_sample(p).get_point(), 
+// 						SBL::Models::get_sample(q).get_point()));
 //   }
 // };
 
@@ -98,8 +99,8 @@ private:
 public:
   inline FT operator()(const Point& p, const Point& q)const
   {
-    return CGAL::sqrt(this->m_squared_distance(ELSampleConcept::get_sample(p).get_point(),
-					       ELSampleConcept::get_sample(q).get_point()));
+    return CGAL::sqrt(this->m_squared_distance(SBL::Models::get_sample(p).get_point(),
+					       SBL::Models::get_sample(q).get_point()));
   }
 };   
 
