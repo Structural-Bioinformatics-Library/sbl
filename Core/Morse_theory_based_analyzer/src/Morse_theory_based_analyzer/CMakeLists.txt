@@ -8,6 +8,7 @@ find_package(SBL)
 if(SBL_FOUND)
 
   include(${SBL_USE_FILE}) 
+  create_sbl_application(sbl-Morse-theory-based-analyzer-nng-angular-density-neighbors) 
   create_sbl_application(sbl-Morse-theory-based-analyzer-nng-angular-density-gauss) 
   create_sbl_application(sbl-Morse-theory-based-analyzer-nng-angular-density-sphere) 
   create_sbl_application(sbl-Morse-theory-based-analyzer-nng-angular-density-distance) 
