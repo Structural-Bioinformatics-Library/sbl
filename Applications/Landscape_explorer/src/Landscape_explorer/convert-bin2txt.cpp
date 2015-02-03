@@ -1,7 +1,7 @@
 #include <SBL/IO/Archive_converter.hpp>
 #include <SBL/Models/BLN_conformation.hpp>
 #include <CGAL/Cartesian_d.h>
-#include "Energy_landscape_sample.hpp"
+#include <SBL/Models/Sample_manipulators.hpp>
 #include <iostream>
 #include <fstream>
 //typedef double NT;

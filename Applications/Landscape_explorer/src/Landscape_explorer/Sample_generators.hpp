@@ -3,10 +3,10 @@
 
 #include <BLN/MC_toolbox.hpp>
 #include <BLN/BLN_toolbox.hpp>
-#include "Energy_landscape_sample.hpp"
+#include <SBL/Models/Sample_manipulators.hpp>
 #include <CGAL/Box_intersection_d/Box_d.h>
 
-#include "boost/date_time/posix_time/posix_time.hpp" //include all types plus i/o
+#include <boost/date_time/posix_time/posix_time.hpp> //include all types plus i/o
 template <class ELSample, class NumberType = double>
 class T_BLN_sample_with_energy_generator{
 public:
@@ -76,8 +76,8 @@ public:
     }
   
     EL_sample p;
-    ELSampleConcept::default_sample(p);
-    ELSampleConcept::make_sample(3*n, coords.begin(), coords.end(), p);
+    SBL::Models::default_sample(p);
+    SBL::Models::make_sample(3*n, coords.begin(), coords.end(), p);
     return p;
   }
 
@@ -154,8 +154,8 @@ public:
 	coords.push_back((b - a + 1)*x + a);  
       }
     EL_sample p;
-    ELSampleConcept::default_sample(p);
-    ELSampleConcept::make_sample(3*n, coords.begin(), coords.end(), p);
+    SBL::Models::default_sample(p);
+    SBL::Models::make_sample(3*n, coords.begin(), coords.end(), p);
 
     //  (*this->m_log)<<"First coord of sample"<<*coords.begin()<<std::endl;
     return p;
@@ -183,8 +183,8 @@ public:
     }
   
     EL_sample p;
-    ELSampleConcept::default_sample(p);
-    ELSampleConcept::make_sample(3*n, coords.begin(), coords.end(), p);
+    SBL::Models::default_sample(p);
+    SBL::Models::make_sample(3*n, coords.begin(), coords.end(), p);
     return p;
   }
 
@@ -249,8 +249,8 @@ public:
     for(unsigned i = 0; i < file_loader.get_data().size(); i++)
       {
 	ELSample p;
-	ELSampleConcept::default_sample(p);
-	ELSampleConcept::make_sample(file_loader.get_data()[i], p);
+	SBL::Models::default_sample(p);
+	SBL::Models::make_sample(file_loader.get_data()[i], p);
 
 	this->m_random_points.insert(p);
       }
@@ -302,7 +302,7 @@ public:
 
 
     //fill in the array of coordinates (internal)
-    for(unsigned i = 0; i < 3*n; i++ ) q[i] = CGAL::to_double(ELSampleConcept::get_sample(p).cartesian(i));
+    for(unsigned i = 0; i < 3*n; i++ ) q[i] = CGAL::to_double(SBL::Models::get_sample(p).cartesian(i));
 
     //get the internal coordinates
     bln_toolbox.get_int_coords(q, dist_prev, bond_angle, tor_angle, radii, costor);

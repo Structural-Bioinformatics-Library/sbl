@@ -20,7 +20,7 @@
 #include <boost/graph/adjacency_iterator.hpp>
 #include <boost/progress.hpp>
 #include "Sample_generators.hpp"
-#include "Energy_landscape_sample.hpp"
+#include <SBL/Models/Sample_manipulators.hpp>
 #include <boost/filesystem/path.hpp> 
 #include <SBL/CSB/Least_RMSD_cartesian.hpp>
 
@@ -74,8 +74,8 @@ private:
 public:
   inline FT operator()(const EL_sample& p, const EL_sample& q)const
   {
-     return CGAL::sqrt(this->m_squared_distance(ELSampleConcept::get_sample(p).get_point(), 
-						ELSampleConcept::get_sample(q).get_point()));
+     return CGAL::sqrt(this->m_squared_distance(SBL::Models::get_sample(p).get_point(), 
+						SBL::Models::get_sample(q).get_point()));
   }
 };
 // struct Lrmsd_distance{
@@ -94,15 +94,15 @@ public:
 //   FT operator()(const EL_sample& p1, const EL_sample& p2)const{
 
 //     Point_3_list struct_3n1, struct_3n2;
-//     for( unsigned int i=0; i < ELSampleConcept::get_sample(p1).dimension(); i+=3)
-//       struct_3n1.push_back(Point_3(ELSampleConcept::get_sample(p1).cartesian(i),
-// 				   ELSampleConcept::get_sample(p1).cartesian(i+1),
-// 				   ELSampleConcept::get_sample(p1).cartesian(i+2)));
+//     for( unsigned int i=0; i < SBL::Models::get_sample(p1).dimension(); i+=3)
+//       struct_3n1.push_back(Point_3(SBL::Models::get_sample(p1).cartesian(i),
+// 				   SBL::Models::get_sample(p1).cartesian(i+1),
+// 				   SBL::Models::get_sample(p1).cartesian(i+2)));
 
-//     for( unsigned int i=0; i < ELSampleConcept::get_sample(p2).dimension(); i+=3)
-//       struct_3n2.push_back(Point_3(ELSampleConcept::get_sample(p2).cartesian(i),
-// 				   ELSampleConcept::get_sample(p2).cartesian(i+1),
-// 				   ELSampleConcept::get_sample(p2).cartesian(i+2))); 
+//     for( unsigned int i=0; i < SBL::Models::get_sample(p2).dimension(); i+=3)
+//       struct_3n2.push_back(Point_3(SBL::Models::get_sample(p2).cartesian(i),
+// 				   SBL::Models::get_sample(p2).cartesian(i+1),
+// 				   SBL::Models::get_sample(p2).cartesian(i+2))); 
 
 //     return lrmsd(struct_3n1,struct_3n2);
 //   }
@@ -120,8 +120,8 @@ public:
 //   L_rmsd lrmsd;
 //   //computes the lrmsd distance btw to samples
 //   FT operator()(const EL_sample& p1, const EL_sample& p2)const{
-//     return lrmsd(ELSampleConcept::get_sample(p1).get_point(),
-// 		 ELSampleConcept::get_sample(p2).get_point());
+//     return lrmsd(SBL::Models::get_sample(p1).get_point(),
+// 		 SBL::Models::get_sample(p2).get_point());
 //   }
 // };    
 
@@ -211,7 +211,7 @@ OutputIterator generate_probes(const Options& options, BLN_sample_generator& s_g
       double energy = e_eval(s);
       if (energy <=  options.emax)
 	{
-	  ELSampleConcept::get_sample(s).set_energy(energy);
+	  SBL::Models::get_sample(s).set_energy(energy);
 	  *out = s;
 	  out++;
 	  nb_samples_generated++;
@@ -238,8 +238,8 @@ void save_probes(const Options& options, InputIterator begin, InputIterator end)
   for(InputIterator it = begin; it != end; it++)
     {
       EL_sample p = *it;
-      unsigned dim = ELSampleConcept::get_sample(p).dimension();
-      for (unsigned i = 0; i< dim; i++) out<< ELSampleConcept::get_sample(p).cartesian(i) <<" ";
+      unsigned dim = SBL::Models::get_sample(p).dimension();
+      for (unsigned i = 0; i< dim; i++) out<< SBL::Models::get_sample(p).cartesian(i) <<" ";
       out<<std::endl;
     }
 
@@ -265,7 +265,7 @@ OutputIterator load_probes(const Options& options, OutputIterator out)
   for(unsigned i =0; i< samples.size(); i++)
     {
       double energy = e_eval(samples[i]);
-      ELSampleConcept::get_sample(samples[i]).set_energy(energy);
+      SBL::Models::get_sample(samples[i]).set_energy(energy);
       *out = samples[i];
       out++;
     }
@@ -306,7 +306,7 @@ OutputIterator load_from_bin(const Options& options, OutputIterator out)
       double energy = e_eval(*it);
 
       if (energy <=  options.emax){
-	ELSampleConcept::get_sample(*it).set_energy(energy);
+	SBL::Models::get_sample(*it).set_energy(energy);
 	*out = *it;
 	out++;}
     }
@@ -332,8 +332,8 @@ OutputIterator load_from_samples(const Options& options, OutputIterator out)
   for(unsigned i = 0; i < file_loader.get_data().size(); i++)
     {
       EL_sample p;
-      ELSampleConcept::default_sample(p);
-      ELSampleConcept::make_sample(file_loader.get_data()[i], p);
+      SBL::Models::default_sample(p);
+      SBL::Models::make_sample(file_loader.get_data()[i], p);
       samples.push_back(p);
     }
   for(unsigned i =0; i< samples.size(); i++)
@@ -345,7 +345,7 @@ OutputIterator load_from_samples(const Options& options, OutputIterator out)
       if (energy <=  options.emax)
 	{
 	  // out_wales_100 << samples[i].get_point()<<std::endl;
-	  ELSampleConcept::get_sample(samples[i]).set_energy(energy);
+	  SBL::Models::get_sample(samples[i]).set_energy(energy);
 	  *out = samples[i];
 	  //std::cout<<"Wales energy under 100"<<energy<<std::endl;
 	  out++;
@@ -422,15 +422,15 @@ int main(int argc, char *argv[])
 	EL_sample p =  nng(*it);
 
 	EL_sample mirror;
-	ELSampleConcept::default_sample(mirror);
-	ELSampleConcept::make_sample(ELSampleConcept::get_sample(*it).get_mirror_point(), mirror);
+	SBL::Models::default_sample(mirror);
+	SBL::Models::make_sample(SBL::Models::get_sample(*it).get_mirror_point(), mirror);
 	EL_sample p_mirror =  nng(mirror);
 	// out_comp << dist(*it, p) << " " << it->get_energy() << " " << p.get_energy() <<std::endl;
 	typename std::set<EL_sample>::iterator found = matched_minima.find(p);
 	double dista = nng.get_distance(*it, p);
 	double dist_mirror = nng.get_distance(mirror, p_mirror);
-	std::cout<< ELSampleConcept::get_sample(*it)<<std::endl<< ELSampleConcept::get_sample(mirror)<< std::endl<< "dist : "<< nng.get_distance(mirror, *it)<<" " << dist(p_mirror, p)<<std::endl;
-	out_comp << dista << " " << dist_mirror<<" "<< ELSampleConcept::get_sample(*it).get_energy() << " " << ELSampleConcept::get_sample(p).get_energy() <<std::endl;
+	std::cout<< SBL::Models::get_sample(*it)<<std::endl<< SBL::Models::get_sample(mirror)<< std::endl<< "dist : "<< nng.get_distance(mirror, *it)<<" " << dist(p_mirror, p)<<std::endl;
+	out_comp << dista << " " << dist_mirror<<" "<< SBL::Models::get_sample(*it).get_energy() << " " << SBL::Models::get_sample(p).get_energy() <<std::endl;
 
 	if ((dista <= 1e-3 || dist_mirror <= 1e-3) && found == matched_minima.end()){
 	  cont_common++;
@@ -439,7 +439,7 @@ int main(int argc, char *argv[])
 	}
 	std::cout<< dista << " " << dist(*it, p)<<" "<< dist_mirror<<" "<<dist(mirror, p_mirror)<<std::endl;
 
-	ELSampleConcept::delete_sample(mirror);
+	SBL::Models::delete_sample(mirror);
       }   
 
     out_comp << cont_common<<" "<<  sample2energy_map_samples.size() - cont_common << " " << sample2energy_map_probes.size() - cont_common ;

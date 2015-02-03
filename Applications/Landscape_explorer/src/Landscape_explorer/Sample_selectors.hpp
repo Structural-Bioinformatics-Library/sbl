@@ -1,6 +1,6 @@
 #include <BLN/MC_toolbox.hpp>
 #include <BLN/BLN_toolbox.hpp>
-#include "Energy_landscape_sample.hpp"
+#include <SBL/Models/Sample_manipulators.hpp>
 #include <SBL/CADS/ANN_metric_space_proximity_tree.hpp>
 #include <SBL/CADS/ANN_meta.hpp>
 //#include <BLN_sample_generator.hpp>
@@ -8,7 +8,7 @@
 
 #include <CGAL/Random.h>
 
-#include "boost/date_time/posix_time/posix_time.hpp" //include all types plus i/o
+#include <boost/date_time/posix_time/posix_time.hpp> //include all types plus i/o
 
 //List of classes
 
@@ -60,7 +60,7 @@ public:
       m_nn_query(new NN_query()),
       m_displace_delta(0)
   {
-    ELSampleConcept::default_sample(m_init_point);
+    SBL::Models::default_sample(m_init_point);
 
   }
 
@@ -69,7 +69,7 @@ public:
     if(m_nn_query != NULL)
       delete m_nn_query;
     m_nn_query = NULL;
-    ELSampleConcept::delete_sample(m_init_point);
+    SBL::Models::delete_sample(m_init_point);
   }
 
   inline void set_log(bool verbose, std::ostream& log) {m_verbose = verbose; m_log = & log;}
@@ -86,16 +86,16 @@ public:
       return false;
 
     EL_sample q = (*m_nn_query)(p);
-    assert(ELSampleConcept::get_sample(p).has_energy());
-    assert(ELSampleConcept::get_sample(q).has_energy());
+    assert(SBL::Models::get_sample(p).has_energy());
+    assert(SBL::Models::get_sample(q).has_energy());
     CGAL::Uncertain<bool> b1(m_nn_query->get_distance(p, (*m_nn_query)(p)) <= 0);
-    FT delta = ELSampleConcept::get_sample(p).get_energy() - ELSampleConcept::get_sample(q).get_energy();
+    FT delta = SBL::Models::get_sample(p).get_energy() - SBL::Models::get_sample(q).get_energy();
     if(CGAL::Uncertain<bool>(delta < 0).is_certain() && CGAL::Uncertain<bool>(delta < 0))
       delta *= -1;
     CGAL::Uncertain<bool> b2(delta <= 1e-3);
     // if(!((b1.is_certain() && b1) || (b2.is_certain() && b2)))
     //   {
-    // 	(*this->m_log) << "compare energies: " << std::setprecision(10) << ELSampleConcept::get_sample(p).get_energy() << " vs " << ELSampleConcept::get_sample(q).get_energy() << std::endl;
+    // 	(*this->m_log) << "compare energies: " << std::setprecision(10) << SBL::Models::get_sample(p).get_energy() << " vs " << SBL::Models::get_sample(q).get_energy() << std::endl;
     // 	(*this->m_log) << "delta: " << delta << " vs " << 1e-3 << std::endl;
     // 	(*this->m_log) << "is existing related to energy ? " << (b2.is_certain() && b2) << std::endl;
     // 	(*this->m_log) << "is existing ? " << ((b1.is_certain() && b1) || (b2.is_certain() && b2)) << std::endl;
@@ -113,7 +113,7 @@ public:
       this->load_init_points();
 
     m_nn_query->insert(p);
-    m_sample_gen->update(ELSampleConcept::get_sample(p).cartesian_begin(), ELSampleConcept::get_sample(p).cartesian_end());
+    m_sample_gen->update(SBL::Models::get_sample(p).cartesian_begin(), SBL::Models::get_sample(p).cartesian_end());
   }
     // inline void set_query(NN_query& nn_query){
   //   m_nn_query = &nn_query;}
@@ -127,7 +127,7 @@ public:
   }  
   inline void set_init_point(const std::vector<FT>& coords){
     (*this->m_log)<<"InitPoint dimension: " <<coords.size()<<std::endl;
-    ELSampleConcept::make_sample(coords.size(), coords.begin(), coords.end(), m_init_point);
+    SBL::Models::make_sample(coords.size(), coords.begin(), coords.end(), m_init_point);
     assert(m_nn_query != NULL);
     if(!coords.empty())
       {
@@ -192,10 +192,10 @@ inline EL_sample operator()(){
       
       this->m_p_rand = (*m_sample_gen)();
 
-      //  (*this->m_log)<<ELSampleConcept::get_sample(this->m_p_rand).get_point()<<std::endl;
+      //  (*this->m_log)<<SBL::Models::get_sample(this->m_p_rand).get_point()<<std::endl;
 
       EL_sample p_select = get_nearest_neighbour(this->m_p_rand, dist_ok);
-      //ELSampleConcept::delete_sample(this->m_p_rand);
+      //SBL::Models::delete_sample(this->m_p_rand);
       if(dist_ok)
 	return p_select;
     }
@@ -243,10 +243,10 @@ inline EL_sample operator()(){
     for(unsigned i = 0; i < file_loader.get_data().size(); i++)
       {
 	EL_sample p;
-	ELSampleConcept::default_sample(p);
-	ELSampleConcept::make_sample(file_loader.get_data()[i], p);
+	SBL::Models::default_sample(p);
+	SBL::Models::make_sample(file_loader.get_data()[i], p);
 	m_nn_query->insert(p);
-	m_sample_gen->update(ELSampleConcept::get_sample(p).cartesian_begin(), ELSampleConcept::get_sample(p).cartesian_end());
+	m_sample_gen->update(SBL::Models::get_sample(p).cartesian_begin(), SBL::Models::get_sample(p).cartesian_end());
       }
 
   }
@@ -406,12 +406,12 @@ public:
   inline T_Sample_selector_for_BH()
     : m_sample_gen(NULL)
   {
-    ELSampleConcept::default_sample(m_last_sample);
+    SBL::Models::default_sample(m_last_sample);
     initialized = false;
   }
   inline ~T_Sample_selector_for_BH()
   {
-    ELSampleConcept::delete_sample(m_last_sample);
+    SBL::Models::delete_sample(m_last_sample);
   }
 
   inline void set_log(bool verbose, std::ostream& log) {m_verbose = verbose; m_log = & log;}
@@ -422,7 +422,7 @@ public:
   }
 
   inline void set_init_point(const std::vector<FT>& coords){
-    ELSampleConcept::make_sample(coords.size(), coords.begin(), coords.end(), m_last_sample);
+    SBL::Models::make_sample(coords.size(), coords.begin(), coords.end(), m_last_sample);
     initialized = true;
   } 
 
@@ -440,9 +440,9 @@ public:
 
   inline bool is_existing(EL_sample& p){
     //  EL_sample q = (*this)();
-    //   assert(ELSampleConcept::get_sample(p).has_energy());
-    //   assert(ELSampleConcept::get_sample(q).has_energy());
-    //   FT delta = ELSampleConcept::get_sample(p).get_energy() - ELSampleConcept::get_sample(q).get_energy();
+    //   assert(SBL::Models::get_sample(p).has_energy());
+    //   assert(SBL::Models::get_sample(q).has_energy());
+    //   FT delta = SBL::Models::get_sample(p).get_energy() - SBL::Models::get_sample(q).get_energy();
     //   if(CGAL::Uncertain<bool>(delta < 0).is_certain() && CGAL::Uncertain<bool>(delta < 0))
     //     delta *= -1;
     //   CGAL::Uncertain<bool> b2(delta <= 1e-3);
@@ -453,7 +453,7 @@ public:
     assert(m_sample_gen != NULL);
     if (!initialized){
       m_last_sample = (*m_sample_gen)();
-      (*this->m_log)<<ELSampleConcept::get_sample(m_last_sample).get_point()<<std::endl;
+      (*this->m_log)<<SBL::Models::get_sample(m_last_sample).get_point()<<std::endl;
       initialized = true;
     }
     return m_last_sample;

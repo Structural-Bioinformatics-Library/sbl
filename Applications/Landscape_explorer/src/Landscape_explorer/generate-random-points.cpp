@@ -21,7 +21,7 @@
 #include <boost/graph/adjacency_iterator.hpp>
 #include <boost/progress.hpp>
 #include "Sample_generators.hpp"
-#include "Energy_landscape_sample.hpp"
+#include <SBL/Models/Sample_manipulators.hpp>
 #include <boost/filesystem/path.hpp> 
 #include <SBL/CSB/Least_RMSD_cartesian.hpp>
 #include "Sample_extenders.hpp"
@@ -96,9 +96,9 @@ typedef T_Points_d_file_loader<Kernel_d::Point_d>                             Fi
 struct Energy_cmp{
   public:
    bool operator()(EL_sample s, EL_sample t){
-      return ELSampleConcept::get_sample(s).get_energy() - 0.01 >
+      return SBL::Models::get_sample(s).get_energy() - 0.01 >
 
-	ELSampleConcept::get_sample(t).get_energy() ;
+	SBL::Models::get_sample(t).get_energy() ;
       
    }
   };
@@ -132,7 +132,7 @@ void generate_points(const Options& options, BLN_sample_generator& s_gen)
     {
       EL_sample s = s_gen();
 
-      out<< ELSampleConcept::get_sample(s).get_point()<<std::endl;
+      out<< SBL::Models::get_sample(s).get_point()<<std::endl;
       
       nb_samples_generated++;
     }

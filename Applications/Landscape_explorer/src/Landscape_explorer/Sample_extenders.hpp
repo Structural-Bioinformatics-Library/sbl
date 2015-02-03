@@ -1,5 +1,5 @@
 #include <BLN/MC_toolbox.hpp>
-#include "Energy_landscape_sample.hpp"
+#include <SBL/Models/Sample_manipulators.hpp>
 #include <CGAL/Cartesian_d.h>
 template <class ELSample, class DistanceFunction>
 class T_BLN_sample_extender{
@@ -64,7 +64,7 @@ public:
 
   inline EL_sample operator()(const EL_sample& p){
 
-    double nb_atoms_norm = sqrt( double(ELSampleConcept::get_sample(p).get_point().dimension() / 3) );
+    double nb_atoms_norm = sqrt( double(SBL::Models::get_sample(p).get_point().dimension() / 3) );
     //    (*this->m_log)<<"NB atoms "<<nb_atoms_norm<<std::endl;
     if (m_extend_mode == "g") return get_next_sample_moveset_g(p,nb_atoms_norm* m_displace_delta);
     else if (m_extend_mode == "a") return get_next_sample_moveset_a(p, m_displace_delta);
@@ -78,17 +78,17 @@ public:
   }
 
     inline EL_sample get_next_sample_moveset_i(const EL_sample& qnear, const FT& delta){
-      assert(qnear->get_point().dimension() == ELSampleConcept::get_sample(this->q_last_gen).get_point().dimension() );
+      assert(qnear->get_point().dimension() == SBL::Models::get_sample(this->q_last_gen).get_point().dimension() );
       double distance = (*m_dist)(qnear, this->q_last_gen);
 
       assert(distance > 0);
-      typename CGAL::Cartesian_d<double>::Vector_d v = ( ELSampleConcept::get_sample(this->q_last_gen).get_point()- ELSampleConcept::get_sample(qnear).get_point())/ (distance / delta);
-      typename CGAL::Cartesian_d<double>::Point_d point_new = ELSampleConcept::get_sample(qnear).get_point() + v;
+      typename CGAL::Cartesian_d<double>::Vector_d v = ( SBL::Models::get_sample(this->q_last_gen).get_point()- SBL::Models::get_sample(qnear).get_point())/ (distance / delta);
+      typename CGAL::Cartesian_d<double>::Point_d point_new = SBL::Models::get_sample(qnear).get_point() + v;
 
     //create the sample
     EL_sample p_ext;
-    ELSampleConcept::default_sample(p_ext);
-    ELSampleConcept::make_sample(point_new.dimension(), point_new.cartesian_begin(), point_new.cartesian_end(),p_ext);
+    SBL::Models::default_sample(p_ext);
+    SBL::Models::make_sample(point_new.dimension(), point_new.cartesian_begin(), point_new.cartesian_end(),p_ext);
     return p_ext;
     }
   
@@ -97,14 +97,14 @@ public:
     {
 
   
-      unsigned nb_atoms = ELSampleConcept::get_sample(p).get_point().dimension()/3 ;
+      unsigned nb_atoms = SBL::Models::get_sample(p).get_point().dimension()/3 ;
       FT p_arr[3*nb_atoms];
       
       //the sample and its coordinates
       std::vector<FT> coords;
       
       //transform coords in appropriate format in order to perform uniform displace
-      for ( unsigned i = 0; i < ELSampleConcept::get_sample(p).dimension();i++ ) p_arr[i] = ELSampleConcept::get_sample(p).cartesian(i);
+      for ( unsigned i = 0; i < SBL::Models::get_sample(p).dimension();i++ ) p_arr[i] = SBL::Models::get_sample(p).cartesian(i);
       // (*this->m_log)<<"Delta"<<delta<<std::endl;
       m_mc_toolbox.uniform_displace(delta, p_arr, nb_atoms);
       
@@ -113,8 +113,8 @@ public:
       
       //create the sample
       EL_sample p_ext;
-      ELSampleConcept::default_sample(p_ext);
-      ELSampleConcept::make_sample(3*nb_atoms, coords.begin(), coords.end(), p_ext);
+      SBL::Models::default_sample(p_ext);
+      SBL::Models::make_sample(3*nb_atoms, coords.begin(), coords.end(), p_ext);
       return p_ext;
     }
 
@@ -123,14 +123,14 @@ public:
     {
 
   
-      unsigned nb_atoms = ELSampleConcept::get_sample(p).get_point().dimension()/3 ;
+      unsigned nb_atoms = SBL::Models::get_sample(p).get_point().dimension()/3 ;
     FT p_arr[3*nb_atoms];
 
     //the sample and its coordinates
     std::vector<FT> coords;
    
     //transform coords in appropriate format in order to perform uniform displace
-    for ( unsigned i = 0; i < ELSampleConcept::get_sample(p).dimension();i++ ) p_arr[i] = ELSampleConcept::get_sample(p).cartesian(i);
+    for ( unsigned i = 0; i < SBL::Models::get_sample(p).dimension();i++ ) p_arr[i] = SBL::Models::get_sample(p).cartesian(i);
     m_mc_toolbox.uniform_displace(delta, p_arr, nb_atoms);
 
     //reconvert to match constructor of point_d
@@ -138,22 +138,22 @@ public:
     
     //create the sample
     EL_sample p_ext;
-    ELSampleConcept::default_sample(p_ext);
-    ELSampleConcept::make_sample(3*nb_atoms, coords.begin(), coords.end(), p_ext);
+    SBL::Models::default_sample(p_ext);
+    SBL::Models::make_sample(3*nb_atoms, coords.begin(), coords.end(), p_ext);
     return p_ext;
     }
 
     inline  EL_sample get_next_sample_moveset_g(const EL_sample& p, const FT& delta)
   {
     //  (*this->m_log)<<delta<<"of delta"<<std::endl;
-    unsigned nb_atoms = ELSampleConcept::get_sample(p).get_point().dimension()/3 ;
+    unsigned nb_atoms = SBL::Models::get_sample(p).get_point().dimension()/3 ;
     FT p_arr[3*nb_atoms];
 
     //the  coordinates of the p_ext
     std::vector<FT> coords;
    
     //transform coords in appropriate format in order to perform uniform displace
-    for ( unsigned i = 0; i < ELSampleConcept::get_sample(p).dimension();i++ ) p_arr[i] = ELSampleConcept::get_sample(p).cartesian(i); 
+    for ( unsigned i = 0; i < SBL::Models::get_sample(p).dimension();i++ ) p_arr[i] = SBL::Models::get_sample(p).cartesian(i); 
 
     m_mc_toolbox.uniform_displace_on_sphere(delta, p_arr, nb_atoms);
     //reconvert to match constructor of point_d
@@ -162,8 +162,8 @@ public:
     
     //create the sample
     EL_sample p_ext;
-    ELSampleConcept::default_sample(p_ext);
-    ELSampleConcept::make_sample(3*nb_atoms, coords.begin(), coords.end(), p_ext);
+    SBL::Models::default_sample(p_ext);
+    SBL::Models::make_sample(3*nb_atoms, coords.begin(), coords.end(), p_ext);
     return p_ext;
   }
   // EL_sample* get_next_sample_moveset_ipopt(EL_sample* qnear, EL_sample*  qrand, double delta)
@@ -342,7 +342,7 @@ public:
     while(!quenched_q.first)
       {
 	(*this->m_log)<< "Displace delta" <<Base::m_displace_delta<<std::endl;
-	unsigned nb_atoms = ELSampleConcept::get_sample(p).get_point().dimension()/3 ;
+	unsigned nb_atoms = SBL::Models::get_sample(p).get_point().dimension()/3 ;
 	//	(*this->m_log)<<"rmsd at distance : "<<nb_atoms_norm*Base::m_displace_delta<<std::endl;
 	ELSample q = Base::get_next_sample_moveset_a(p,Base::m_displace_delta);
 	//	ELSample q2 = Base::get_next_sample_moveset_g(p,Base::m_displace_delta);
@@ -365,7 +365,7 @@ public:
 	else{
 	  FT energy_q = eval_energy(quenched_q.second);
 
-	  if (std::abs(ELSampleConcept::get_sample(p).get_energy()- energy_q) < m_epsilon)
+	  if (std::abs(SBL::Models::get_sample(p).get_energy()- energy_q) < m_epsilon)
 	  {
 	    m_nb_fails_delta++;
 	    //   (*this->m_log) << "same point: " << Base::m_displace_delta << std::endl;
@@ -479,7 +479,7 @@ public:
     while(!quenched_q.first)
       {
 	//	(*this->m_log)<< "Displace delta" <<Base::m_displace_delta<<std::endl;
-	double nb_atoms = ELSampleConcept::get_sample(p).get_point().dimension()/3 ;
+	double nb_atoms = SBL::Models::get_sample(p).get_point().dimension()/3 ;
 	double nb_atoms_norm = sqrt(nb_atoms);
 	q = Base::operator()(p);
 
@@ -497,7 +497,7 @@ public:
 	else{
 	  FT energy_q = eval_energy(quenched_q.second);
 
-	  if (std::abs(ELSampleConcept::get_sample(p).get_energy()- energy_q) < m_epsilon)
+	  if (std::abs(SBL::Models::get_sample(p).get_energy()- energy_q) < m_epsilon)
 	  {
 	    m_nb_fails_delta++;
 	    //   (*this->m_log) << "same point: " << Base::m_displace_delta << std::endl;

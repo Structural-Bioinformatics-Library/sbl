@@ -3,10 +3,10 @@
 
 #include <boost/format.hpp>
 #include <boost/serialization/nvp.hpp>
-#include "Energy_landscape_sample.hpp"
+#include <SBL/Models/Sample_manipulators.hpp>
 
-#include "boost/random.hpp"
-#include "boost/generator_iterator.hpp"
+#include <boost/random.hpp>
+#include <boost/generator_iterator.hpp>
 #include <limits>
 
 class Never_stop_criterion{
@@ -256,9 +256,9 @@ private:
  struct Energy_cmp{
   public:
     bool operator()(ELSample s, ELSample t){
-      return ELSampleConcept::get_sample(s).get_energy() - ELSampleConcept::get_delta_energy_threshold(s) >
+      return SBL::Models::get_sample(s).get_energy() - SBL::Models::get_delta_energy_threshold(s) >
 
-	ELSampleConcept::get_sample(t).get_energy() ;
+	SBL::Models::get_sample(t).get_energy() ;
       
     }
   };
@@ -356,8 +356,8 @@ public:
     for(unsigned i = 0; i < file_loader.get_data().size(); i++)
       {
 	ELSample p;
-	ELSampleConcept::default_sample(p);
-	ELSampleConcept::make_sample(file_loader.get_data()[i], p);
+	SBL::Models::default_sample(p);
+	SBL::Models::make_sample(file_loader.get_data()[i], p);
 
 	(*this->m_log)<<"Loading check point: "<<std::endl;
 
@@ -396,9 +396,9 @@ private:
  struct Energy_cmp{
   public:
     bool operator()(ELSample s, ELSample t){
-      return ELSampleConcept::get_sample(s).get_energy() - ELSampleConcept::get_delta_energy_threshold(s) >
+      return SBL::Models::get_sample(s).get_energy() - SBL::Models::get_delta_energy_threshold(s) >
 
-	ELSampleConcept::get_sample(t).get_energy() ;
+	SBL::Models::get_sample(t).get_energy() ;
       
     }
   };
@@ -514,8 +514,8 @@ public:
     for(unsigned i = 0; i < file_loader.get_data().size(); i++)
       {
 	ELSample p;
-	ELSampleConcept::default_sample(p);
-	ELSampleConcept::make_sample(file_loader.get_data()[i], p);
+	SBL::Models::default_sample(p);
+	SBL::Models::make_sample(file_loader.get_data()[i], p);
 	landscape.set_energy(p);
 	(*this->m_log)<<"Loading check point: "<<std::endl;
 

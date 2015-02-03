@@ -5,6 +5,7 @@
 #include <SBL/CSB/Least_RMSD_cartesian.hpp>
 #include <BLN/MC_toolbox.hpp>
 #include <SBL/Models/BLN_quencher_with_unconstrained_optimization.hpp>
+#include <SBL/Models/Sample_manipulators.hpp>
 
 #include "Landscape_explorer_traits.hpp"
 #include "Landscape_explorer_manager.hpp"
@@ -72,8 +73,8 @@ private:
 public:
   inline FT operator()(const EL_sample& p, const EL_sample& q)const
   {
-    return CGAL::sqrt(this->m_squared_distance(ELSampleConcept::get_sample(p).get_point(),
-					       ELSampleConcept::get_sample(q).get_point()));
+    return CGAL::sqrt(this->m_squared_distance(SBL::Models::get_sample(p).get_point(),
+					       SBL::Models::get_sample(q).get_point()));
   }
 
 };                          
@@ -95,8 +96,8 @@ public:
   L_rmsd lrmsd;
   //computes the lrmsd distance btw to samples
   FT operator()(const EL_sample& p1, const EL_sample& p2)const{
-    return lrmsd(ELSampleConcept::get_sample(p1).get_point(),
-		 ELSampleConcept::get_sample(p2).get_point());
+    return lrmsd(SBL::Models::get_sample(p1).get_point(),
+		 SBL::Models::get_sample(p2).get_point());
   }
 };
 
