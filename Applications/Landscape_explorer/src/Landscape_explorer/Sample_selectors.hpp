@@ -57,7 +57,7 @@ public:
   T_Sample_selector_for_RRT()
     : m_is_initialized(false),
       m_sample_gen(NULL),
-      m_nn_query(new NN_query()),
+      m_nn_query(NULL),
       m_displace_delta(0)
   {
     SBL::Models::default_sample(m_init_point);
@@ -126,7 +126,6 @@ public:
     m_displace_delta = delta;
   }  
   inline void set_init_point(const std::vector<FT>& coords){
-    (*this->m_log)<<"InitPoint dimension: " <<coords.size()<<std::endl;
     SBL::Models::make_sample(coords.size(), coords.begin(), coords.end(), m_init_point);
     assert(m_nn_query != NULL);
     if(!coords.empty())

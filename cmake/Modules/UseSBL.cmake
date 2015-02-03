@@ -56,3 +56,8 @@ if(SBL_OPENMP)
     message(STATUS "OpenMP not found !")
   endif()
 endif()
+
+if(SBL_PROFILING)
+  set(CMAKE_EXE_LINKER_FLAGS "${CMAKE_EXE_LINKER_FLAGS} -pg")  
+  add_definitions(-pg -g)
+endif()

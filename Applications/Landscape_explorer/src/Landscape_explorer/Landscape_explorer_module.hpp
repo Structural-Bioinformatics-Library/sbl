@@ -141,6 +141,11 @@ namespace SBL
 	return this->m_stop;
       }
 
+      inline unsigned& get_maximal_number_of_samples(void)
+      {
+	return this->m_nb_samples;
+      }
+
     };//end T_Landscape_explorer_module
 
     //Implementation
@@ -278,7 +283,7 @@ namespace SBL
     T_Landscape_explorer_module<ModuleTraits>::
     check_options(std::string& message)const
     {
-      assert(false);
+      //      assert(false);
       return true;
     }
     
