@@ -7,7 +7,7 @@
 #include <boost/format.hpp>
 #include <boost/serialization/nvp.hpp>
 #include <boost/graph/adj_list_serialize.hpp>
-#include "TRRT_tree.hpp"
+#include "TRRT_tree_with_quench.hpp"
 #include <limits>
 #include <SBL/Models/Sample_manipulators.hpp>
 
@@ -18,7 +18,7 @@ class T_Stratified_TRRT_tree{
   // Types used in the sequel
 public:
 
-  typedef T_TRRT_tree<RRTGraphTraits, HeightEvaluator, Quencher>                                TRRT_tree;
+  typedef T_TRRT_tree_with_quench<RRTGraphTraits, HeightEvaluator, Quencher>                                TRRT_tree;
   typedef typename RRTGraphTraits::EL_sample                      EL_sample;
   typedef typename RRTGraphTraits::Vertex                          Vertex;
   typedef typename RRTGraphTraits::Tree                            Tree;

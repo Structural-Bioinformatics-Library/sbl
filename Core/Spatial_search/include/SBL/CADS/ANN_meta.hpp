@@ -338,6 +338,15 @@ namespace SBL
     }
 
     template<class RandomizedANN, class IsLowerPoint>
+    unsigned
+    T_ANN_meta<RandomizedANN, IsLowerPoint>::
+    get_number_of_points(unsigned i)const
+    {
+      assert(i < this->m_anns.size());
+      return this->m_anns[i]->get_number_of_points();
+    }
+
+    template<class RandomizedANN, class IsLowerPoint>
     const typename T_ANN_meta<RandomizedANN, IsLowerPoint>::Point& 
     T_ANN_meta<RandomizedANN, IsLowerPoint>::
     operator()(const Point& p)const

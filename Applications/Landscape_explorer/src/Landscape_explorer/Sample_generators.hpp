@@ -4,6 +4,7 @@
 #include <BLN/MC_toolbox.hpp>
 #include <BLN/BLN_toolbox.hpp>
 #include <SBL/Models/Sample_manipulators.hpp>
+#include <SBL/Models/Points_d_file_loader.hpp>
 #include <CGAL/Box_intersection_d/Box_d.h>
 
 #include <boost/date_time/posix_time/posix_time.hpp> //include all types plus i/o
@@ -49,7 +50,7 @@ public:
 
   inline void set_log(bool verbose, std::ostream& log) {m_verbose = verbose; m_log = &log;}
 
-  inline void set_options(boost::program_options::options_description& options)
+  inline void set_options(boost::program_options::options_description& options)const
   {
   }
  
@@ -127,7 +128,7 @@ public:
 
   inline void set_log(bool verbose, std::ostream& log) {m_verbose = verbose; m_log = &log;}
 
-  inline void set_options(boost::program_options::options_description& options)
+  inline void set_options(boost::program_options::options_description& options)const
   {
   }
   
@@ -193,6 +194,9 @@ template <class PointD, class ELSample, class NumberType = double>
 class T_BLN_sample_with_energy_generator_from_file{
 
 public:
+
+  typedef T_BLN_sample_with_energy_generator_from_file<PointD, ELSample, NumberType> Self;
+
   typedef ELSample          EL_sample;  
   typedef NumberType        FT;
   const static int n = NATOMS;
@@ -207,7 +211,7 @@ protected:
   //an instance of MC toolbox, (MC.cpp wrapped in a class)
 
   bool      m_is_initialized;
-  std::string                   m_random_points_file_name;
+  static std::string                   s_random_points_file_name;
   unsigned                      m_current_random_point;
 
    std::set<ELSample>    m_random_points;
@@ -225,10 +229,10 @@ public:
 
   inline void set_log(bool verbose, std::ostream& log) {m_verbose = verbose; m_log = &log;}
 
-  inline void set_options(boost::program_options::options_description& options)
+  inline void set_options(boost::program_options::options_description& options)const
   {
     options.add_options()
-      ("random-points-file,r", boost::program_options::value<std::string>(&this->m_random_points_file_name), 
+      ("random-points-file,r", boost::program_options::value<std::string>(&Self::s_random_points_file_name), 
        "Precomputed sequence of random points from a file");
   }
   inline std::string get_name(void)const
@@ -243,14 +247,17 @@ public:
   inline void load_random_points(void)
   {
     File_loader file_loader;
-    file_loader.get_file_names().push_back(m_random_points_file_name.c_str());
+    file_loader.get_file_names().push_back(Self::s_random_points_file_name.c_str());
     file_loader.load();
   
     for(unsigned i = 0; i < file_loader.get_data().size(); i++)
       {
 	ELSample p;
 	SBL::Models::default_sample(p);
-	SBL::Models::make_sample(file_loader.get_data()[i], p);
+	SBL::Models::make_sample(file_loader.get_data()[i].dimension(),
+				 file_loader.get_data()[i].cartesian_begin(),
+				 file_loader.get_data()[i].cartesian_end(),
+				 p);
 
 	this->m_random_points.insert(p);
       }
@@ -276,6 +283,10 @@ public:
   }
 
 };
+
+template <class PointD, class ELSample, class NumberType>
+std::string T_BLN_sample_with_energy_generator_from_file<PointD, ELSample, NumberType>::s_random_points_file_name = "";
+
 
 template <class ELSample, class NumberType = double>
 class T_BLN_energy_evaluator{

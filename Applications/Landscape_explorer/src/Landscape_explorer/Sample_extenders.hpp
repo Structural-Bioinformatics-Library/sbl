@@ -365,7 +365,7 @@ public:
 	else{
 	  FT energy_q = eval_energy(quenched_q.second);
 
-	  if (std::abs(SBL::Models::get_sample(p).get_energy()- energy_q) < m_epsilon)
+	  if (std::abs(SBL::Models::get_sample(p).get_height()- energy_q) < m_epsilon)
 	  {
 	    m_nb_fails_delta++;
 	    //   (*this->m_log) << "same point: " << Base::m_displace_delta << std::endl;
@@ -497,7 +497,7 @@ public:
 	else{
 	  FT energy_q = eval_energy(quenched_q.second);
 
-	  if (std::abs(SBL::Models::get_sample(p).get_energy()- energy_q) < m_epsilon)
+	  if (std::abs(SBL::Models::get_sample(p).get_height()- energy_q) < m_epsilon)
 	  {
 	    m_nb_fails_delta++;
 	    //   (*this->m_log) << "same point: " << Base::m_displace_delta << std::endl;

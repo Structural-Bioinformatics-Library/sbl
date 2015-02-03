@@ -1,11 +1,10 @@
 #ifndef _PARAMETERS_LOADER_FOR_LANDSCAPE_EXPLORER_
 #define _PARAMETERS_LOADER_FOR_LANDSCAPE_EXPLORER_
 
-#include <boost/program_options.hpp>
+#include <SBL/Modules/Loader_base.hpp>
 
 #include <assert.h>
 #include <vector>
-
 
 template <class NumberType>
 class Parameters_loader_for_TRRT;
@@ -15,7 +14,11 @@ template <class NumberType>
 class Parameters_loader_for_BH;
 
 template <class NumberType = double>
-class Parameters_loader_for_TRRT{
+class Parameters_loader_for_TRRT : public SBL::Modules::Loader_base{
+
+public:
+
+  typedef Parameters_loader_for_TRRT<NumberType> Self;
 
   typedef NumberType FT;
 
@@ -26,9 +29,7 @@ public:
 
   //input
 
-  boost::program_options::options_description m_description;
-
-  std::string                   m_config_file_name;
+  static std::string                   s_config_file_name;
 
   std::string                    m_output_prefix;
 
@@ -55,11 +56,7 @@ public:
   std::vector<FT> m_coords;
 
   //goes to SampleExtender
-  std::string m_extend_mode;
-
-  std::ostream* m_log;
-
-  bool          m_verbose;
+  static std::string s_extend_mode;
 
   //! @}
 
@@ -71,17 +68,13 @@ public:
 
   inline Parameters_loader_for_TRRT<NumberType>(void);
 
-  inline void set_log(bool verbose, std::ostream& log) {m_verbose = verbose; m_log = &log;}
-
   //! @}
   //! \name Accessors
   //! @{
 
 public:
   
-  inline const boost::program_options::options_description& get_options_description(void)const;
-
-  inline boost::program_options::options_description& get_options_description(void);
+  inline boost::program_options::options_description add_options(void)const;
 
   inline std::string get_output_prefix(void)const;
 
@@ -92,7 +85,7 @@ public:
   //! @{
 
   inline void set_file_name(std::string& str){
-    m_config_file_name = str;
+    Self::s_config_file_name = str;
   }
 
   template<class Sample_selector>
@@ -115,7 +108,9 @@ public:
     
 public:
 
-  inline bool is_valid_options(std::string& message)const;
+  inline bool check_options(std::string& message)const;
+
+  inline std::string get_name(void)const {return "Parameters_loader_for_TRRT";}
 
   //! @}
   //! \name Builder
@@ -132,7 +127,7 @@ public:
   //! @{
     
 
-  void load_config_file(void);
+  bool load(bool verbose, std::ostream& out);
 
   void load_nb_samples(const std::string& str);
 
@@ -153,37 +148,42 @@ public:
 
   void load_prefix(const std::string& str);
 
-
-};
   //! @}
 
+};
 
   //Implementation
+
+template <class NumberType>
+std::string Parameters_loader_for_TRRT<NumberType>::s_config_file_name = "";
+
+template <class NumberType>
+std::string Parameters_loader_for_TRRT<NumberType>::s_extend_mode = "i";
+
 template <class NumberType>
 Parameters_loader_for_TRRT<NumberType>::
   Parameters_loader_for_TRRT(void)
-    : m_description("Parameters loader for TRRT"),
-      m_nb_samples(1000),
+    : m_nb_samples(1000),
       m_T(70), 
       m_lambda_Tmf(1.1),
       m_nb_fails_mode_trans(100),
       m_nb_fails_mode_min(10),
       m_delta(0.1),
       m_Boltz_K(3.297*pow(10, -27)),
-      m_output_prefix("test"),
-      m_extend_mode("i")
+      m_output_prefix("test")
   {
-    this->m_description.add_options()
-      ("filename,f",
-       boost::program_options::value<std::string >(&this->m_config_file_name), 
-       "Input text file containing the parameters for the Landscape explorer")
-      ("extend-mode,e", boost::program_options::value<std::string>(&this->m_extend_mode), "Extend mode: interpolation vs moveset")    ;
   }
 
 template <class NumberType>
-  boost::program_options::options_description&
-  Parameters_loader_for_TRRT<NumberType>::get_options_description(){
-    return m_description;
+  boost::program_options::options_description
+  Parameters_loader_for_TRRT<NumberType>::add_options()const{
+  boost::program_options::options_description options("Parameters loader for TRRT");
+  options.add_options()
+    ("filename,f",
+     boost::program_options::value<std::string >(&Self::s_config_file_name), 
+     "Input text file containing the parameters for the Landscape explorer")
+    ("extend-mode,e", boost::program_options::value<std::string>(&Self::s_extend_mode), "Extend mode: interpolation vs moveset");
+    return options;
   }
 
 template <class NumberType>
@@ -203,8 +203,7 @@ template <class NumberType>
   set_params_for_the_extender(Sample_extender& extender){
     //set the delta of the layer of the initial point; the delta parameter will be updated at each iteration when changing the layer
     extender.set_delta(m_delta);
-    (*this->m_log)<<"Extend mode "<<m_extend_mode<<std::endl;
-    extender.set_extend_mode(m_extend_mode);
+    extender.set_extend_mode(s_extend_mode);
 
   }
 
@@ -236,7 +235,6 @@ bool  Parameters_loader_for_TRRT<NumberType>:: build(
 					   Sample_extender& extender, 
 					   Acceptance_test& accept, 
 					   Stop_criterion& stop){
-  load_config_file();
   set_params_for_the_selector(selector);
   set_params_for_the_extender(extender);
   set_params_for_the_accept_test(accept);
@@ -262,14 +260,14 @@ Parameters_loader_for_TRRT<NumberType>::get_nb_samples(void)const
 
 
 template <class NumberType>
-bool Parameters_loader_for_TRRT<NumberType>::is_valid_options(std::string& message)const
+bool Parameters_loader_for_TRRT<NumberType>::check_options(std::string& message)const
 {
   std::ostringstream oss;
   oss << "Error: ";
-  std::ifstream in(this->m_config_file_name.c_str());
+  std::ifstream in(Self::s_config_file_name.c_str());
       if(!in.is_open())
 	{
-	  oss << "Cannot open " << this->m_config_file_name << " .";
+	  oss << "Cannot open " << Self::s_config_file_name << " .";
 	  message = oss.str();
 	  return false;
 	}
@@ -337,9 +335,9 @@ void Parameters_loader_for_TRRT<NumberType>::load_prefix(const std::string& str)
 }
 
 template <class NumberType>
-void Parameters_loader_for_TRRT<NumberType>::load_config_file()
+bool Parameters_loader_for_TRRT<NumberType>::load(bool verbose, std::ostream& out)
 {
-  std::ifstream in(this->m_config_file_name.c_str());
+  std::ifstream in(Self::s_config_file_name.c_str());
 
   //each line of a config file should contain two fields: the argument
   //name and its value, separated by a space character
@@ -380,7 +378,8 @@ void Parameters_loader_for_TRRT<NumberType>::load_config_file()
       if(str1.compare("prefix") == 0){
 	in >> str2;
 	load_prefix(str2);
-	(*this->m_log)<<"prefix "<<str2<<std::endl;
+	if(verbose)
+	out <<"prefix "<<str2<<std::endl;
       }
  
       if(str1.compare("InitPoint") == 0){
@@ -398,11 +397,14 @@ void Parameters_loader_for_TRRT<NumberType>::load_config_file()
     }
 
   in.close();
+  return true;
 }
 
 template <class NumberType = double>
-class Parameters_loader_for_stratified_TRRT{
+class Parameters_loader_for_stratified_TRRT : public SBL::Modules::Loader_base{
 
+public:
+  typedef Parameters_loader_for_stratified_TRRT<NumberType> Self;
   typedef NumberType FT;
 
   //! \name Attributes
@@ -414,9 +416,9 @@ public:
 
   boost::program_options::options_description m_description;
 
-  std::vector<std::string>                    m_config_file_names;
+  static std::vector<std::string>             s_config_file_names;
 
-  std::list<Parameters_loader_for_TRRT<FT>*>      m_parameters_loaders;
+  std::list<Parameters_loader_for_TRRT<FT>*>  m_parameters_loaders;
 
   //! @}
 
@@ -430,22 +432,14 @@ public:
 
   inline ~Parameters_loader_for_stratified_TRRT(void);
 
-  inline void set_log(bool verbose, std::ostream& log) 
-  {
-    for(typename std::list<Parameters_loader_for_TRRT<NumberType>*>::const_iterator
-	  it = m_parameters_loaders.begin(); it != m_parameters_loaders.end(); it++)
-      (*it)->set_log(verbose, log);
-  }
-
   //! @}
   //! \name Accessors
   //! @{
 
 public:
   
-  inline const boost::program_options::options_description& get_options_description(void)const;
-
-  inline boost::program_options::options_description& get_options_description(void);
+  
+  inline boost::program_options::options_description add_options(void)const;
 
   inline std::string get_output_prefix(void)const;
 
@@ -459,7 +453,17 @@ public:
     
 public:
 
-  inline bool is_valid_options(std::string& message)const;
+  inline bool load(bool verbose, std::ostream& out)
+  {
+
+  }
+
+  inline bool check_options(std::string& message)const
+  {
+    return true;
+  }
+
+  inline std::string get_name(void)const {return "Parameters_loader_for_stratified_TRRT";}
 
   //! @}
   //! \name Builder
@@ -477,22 +481,20 @@ public:
     
   
 
-};
-
  //! @}
+
+};
 
 
 //Implementation
 
 template <class NumberType>
+std::vector<std::string> Parameters_loader_for_stratified_TRRT<NumberType>::s_config_file_names;
+
+template <class NumberType>
 Parameters_loader_for_stratified_TRRT<NumberType>::
 Parameters_loader_for_stratified_TRRT(void)
-  : m_description("Parameters loader for stratified TRRT")
 {
-  this->m_description.add_options()
-    ("filenames,f",
-     boost::program_options::value<std::vector <std::string> >(&this->m_config_file_names), 
-     "Input text files containing the parameters for the Landscape explorer");
 }
 
 template <class NumberType>
@@ -526,10 +528,15 @@ Parameters_loader_for_stratified_TRRT<NumberType>::get_nb_samples(void)const
 }
 
 template <class NumberType>
- boost::program_options::options_description& 
+ boost::program_options::options_description
  Parameters_loader_for_stratified_TRRT<NumberType>::
- get_options_description(void){
-   return m_description;
+ add_options(void)const{
+  boost::program_options::options_description options("Parameters loader for stratified TRRT");
+  options.add_options()
+    ("filenames,f",
+     boost::program_options::value<std::vector <std::string> >(&Self::s_config_file_names), 
+     "Input text files containing the parameters for the Landscape explorer");
+    return options;
  }
 
 template <class NumberType>
@@ -543,18 +550,22 @@ build(Sample_selector& selector,
       Stop_criterion& stop)
 {
   //for the moment we only handle 2 layers
-  assert(this->m_config_file_names.size() == 2);
-  for(unsigned i = 0; i < this->m_config_file_names.size(); i++)
+  assert(Self::s_config_file_names.size() == 2);
+  for(unsigned i = 0; i < Self::s_config_file_names.size(); i++)
     {
       m_parameters_loaders.push_back(new Parameters_loader_for_TRRT<NumberType>());
-      m_parameters_loaders.back()->set_file_name(this->m_config_file_names[i]);
+      m_parameters_loaders.back()->set_file_name(Self::s_config_file_names[i]);
       m_parameters_loaders.back()->build(selector[i], extender, accept[i], stop);
     }
   return true;
 }
 
 template <class NumberType = double>
-class Parameters_loader_for_BH {
+class Parameters_loader_for_BH  : public SBL::Modules::Loader_base{
+
+public:
+
+  typedef Parameters_loader_for_BH<NumberType> Self;
 
   typedef NumberType FT;
   //! \name Attributes
@@ -566,7 +577,7 @@ public:
 
   boost::program_options::options_description m_description;
 
-  std::string                   m_config_file_name;
+  static std::string             s_config_file_name;
 
   std::string                    m_output_prefix;
 
@@ -588,17 +599,13 @@ public:
 
   FT m_delta;
 
-  std::string m_extend_mode;
+  static std::string s_extend_mode;
 
   FT m_tau_Dmf;
 
   unsigned m_nb_fails_temp_max;
 
   unsigned m_nb_fails_delta_max;
-  
-  bool          m_verbose;
-
-  std::ostream* m_log;
 
   //! @}
 
@@ -610,17 +617,13 @@ public:
 
   inline Parameters_loader_for_BH(void);
 
-  inline void set_log(bool verbose, std::ostream& log){m_verbose = verbose; m_log = &log;}
-
   //! @}
   //! \name Accessors
   //! @{
 
 public:
   
-  inline const boost::program_options::options_description& get_options_description(void)const;
-
-  inline boost::program_options::options_description& get_options_description(void);
+  inline boost::program_options::options_description add_options(void)const;
 
   inline std::string get_output_prefix(void)const;
 
@@ -631,7 +634,7 @@ public:
   //! @{
 
   inline void set_file_name(std::string& str){
-    m_config_file_name = str;
+    Self::s_config_file_name = str;
   }
 
   template<class Sample_selector>
@@ -654,7 +657,9 @@ public:
     
 public:
 
-  inline bool is_valid_options(std::string& message)const;
+  inline bool check_options(std::string& message)const;
+
+  inline std::string get_name(void)const {return "Parameters_loader_for_BH";}
 
   //! @}
   //! \name Builder
@@ -671,7 +676,7 @@ public:
   //! @{
     
 
-  void load_config_file(void);
+  bool load(bool verbose, std::ostream& out);
 
   void load_nb_samples(const std::string& str);
 
@@ -699,10 +704,15 @@ public:
 //Implementation
 
 template <class NumberType>
+std::string Parameters_loader_for_BH<NumberType>::s_config_file_name = "";
+
+template <class NumberType>
+std::string Parameters_loader_for_BH<NumberType>::s_extend_mode = "g";
+
+template <class NumberType>
   Parameters_loader_for_BH<NumberType>::
   Parameters_loader_for_BH(void)
-    : m_description("Parameters loader for Basin Hopping"),
-      m_nb_samples(1000),
+    : m_nb_samples(1000),
       m_T(70), 
       m_lambda_Tmf(1.1),
       m_delta(0.1),
@@ -710,21 +720,21 @@ template <class NumberType>
       m_nb_fails_temp_max(10),
       m_nb_fails_delta_max(10),
       m_Boltz_K(3.297*pow(10, -27)),
-      m_output_prefix("test"),
-      m_extend_mode("g")
+      m_output_prefix("test")
   {
-    this->m_description.add_options()
-      ("filename,f",
-       boost::program_options::value<std::string >(&this->m_config_file_name), 
-       "Input text file containing the parameters for the Landscape explorer")
-      ("extend-mode,e", boost::program_options::value<std::string>(&this->m_extend_mode), "Extend mode: interpolation vs moveset");
   }
 
 template <class NumberType>
-  boost::program_options::options_description&
-  Parameters_loader_for_BH<NumberType>::get_options_description(){
-    return m_description;
-  }
+boost::program_options::options_description
+  Parameters_loader_for_BH<NumberType>::add_options()const{
+  boost::program_options::options_description options("Parameters loader for Basin Hopping");
+  options.add_options()
+    ("filename,f",
+     boost::program_options::value<std::string >(&Self::s_config_file_name), 
+     "Input text file containing the parameters for the Landscape explorer")
+    ("extend-mode,e", boost::program_options::value<std::string>(&Self::s_extend_mode), "Extend mode: interpolation vs moveset");
+  return options;
+}
 
 template <class NumberType>
   template<class Sample_selector>
@@ -742,7 +752,7 @@ template <class NumberType>
     extender.set_tau_Dmf(m_tau_Dmf);
     extender.set_nb_fails_delta_max(m_nb_fails_delta_max);
     extender.set_delta(m_delta);
-    extender.set_extend_mode(m_extend_mode);
+    extender.set_extend_mode(s_extend_mode);
 
   }
 template <class NumberType>
@@ -773,11 +783,11 @@ bool  Parameters_loader_for_BH<NumberType>:: build(
 					   Sample_extender& extender, 
 					   Acceptance_test& accept, 
 					   Stop_criterion& stop){
-  load_config_file();
   set_params_for_the_selector(selector);
   set_params_for_the_extender(extender);
   set_params_for_the_accept_test(accept);
   set_params_for_the_stop_criterion(stop);
+  return true;
 
   }
 template <class NumberType>
@@ -798,14 +808,14 @@ Parameters_loader_for_BH<NumberType>::get_nb_samples(void)const
  
 
 template <class NumberType>
-bool Parameters_loader_for_BH<NumberType>::is_valid_options(std::string& message)const
+bool Parameters_loader_for_BH<NumberType>::check_options(std::string& message)const
 {
   std::ostringstream oss;
   oss << "Error: ";
-  std::ifstream in(this->m_config_file_name.c_str());
+  std::ifstream in(Self::s_config_file_name.c_str());
       if(!in.is_open())
 	{
-	  oss << "Cannot open " << this->m_config_file_name << " .";
+	  oss << "Cannot open " << Self::s_config_file_name << " .";
 	  message = oss.str();
 	  return false;
 	}
@@ -880,9 +890,9 @@ void Parameters_loader_for_BH<NumberType>::load_prefix(const std::string& str)
 }
 
 template <class NumberType>
-void Parameters_loader_for_BH<NumberType>::load_config_file()
+bool Parameters_loader_for_BH<NumberType>::load(bool verbose, std::ostream& out)
 {
-  std::ifstream in(this->m_config_file_name.c_str());
+  std::ifstream in(Self::s_config_file_name.c_str());
 
   //each line of a config file should contain two fields: the argument
   //name and its value, separated by a space character
@@ -927,7 +937,8 @@ void Parameters_loader_for_BH<NumberType>::load_config_file()
       if(str1.compare("prefix") == 0){
 	in >> str2;
 	load_prefix(str2);
-	(*this->m_log)<<"prefix "<<str2<<std::endl;
+	if(verbose)
+	  out <<"prefix "<<str2<<std::endl;
       }
  
       if(str1.compare("InitPoint") == 0){
@@ -945,6 +956,7 @@ void Parameters_loader_for_BH<NumberType>::load_config_file()
     }
 
   in.close();
+  return true;
 }
 
 #endif

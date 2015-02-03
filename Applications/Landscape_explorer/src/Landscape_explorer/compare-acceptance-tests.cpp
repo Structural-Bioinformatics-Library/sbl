@@ -1,4 +1,3 @@
-#include <SBL/Models/BLN_conformation.hpp>
 #include <BLN/BLN_toolbox.hpp>
 #include <SBL/CADS/NN_naive.hpp>
 #include <SBL/CADS/ANN_metric_space_proximity_tree.hpp>
@@ -6,9 +5,11 @@
 #include <SBL/CSB/Least_RMSD_cartesian.hpp>
 #include <BLN/MC_toolbox.hpp>
 #include <SBL/Models/Sample_manipulators.hpp>
+#include <SBL/Models/BLN_conformation.hpp>
+#include <SBL/Models/Elevated_sample.hpp>
 
 #include "Landscape_explorer_traits.hpp"
-#include "Landscape_explorer_manager.hpp"
+#include "Landscape_explorer_workflow.hpp"
 
 
 #include "Parameters_loader_for_landscape_explorer.hpp"
@@ -52,10 +53,10 @@ namespace boost
 typedef CGAL::Cartesian_d<NT>             Kernel_d; 
 
 typedef T_BLN_conformation<Kernel_d>      Sample_rep; 
-typedef T_EL_sample<Sample_rep>*          EL_sample;
+typedef SBL::Models::T_Elevated_sample<Sample_rep>*          EL_sample;
 
 
-typedef SBL::IO::T_Hierarchical_serialization_xml_oarchive<T_EL_sample<Sample_rep>, boost::archive::binary_oarchive> Output_archive;
+typedef SBL::IO::T_Hierarchical_serialization_xml_oarchive<SBL::Models::T_Elevated_sample<Sample_rep>, boost::archive::binary_oarchive> Output_archive;
 
 typedef Kernel_d::Squared_distance_d      Squared_distance;
         
@@ -148,33 +149,23 @@ Landscape_explorer_traits_2;
 typedef T_Landscape_explorer_traits<Parameters_loader, Sample_generator, Sample_selector, Sample_extender, Acceptance_test_3, Stop_criterion, Landscape_rep, Output_archive> 
 Landscape_explorer_traits_3;
 
-typedef T_Landscape_explorer_manager<Landscape_explorer_traits_1>                             Landscape_explorer_manager1;
-typedef T_Landscape_explorer_manager<Landscape_explorer_traits_2>                             Landscape_explorer_manager2;
-typedef T_Landscape_explorer_manager<Landscape_explorer_traits_3>                             Landscape_explorer_manager3;
+typedef T_Landscape_explorer_workflow<Landscape_explorer_traits_1>                             Landscape_explorer_workflow1;
+typedef T_Landscape_explorer_workflow<Landscape_explorer_traits_2>                             Landscape_explorer_workflow2;
+typedef T_Landscape_explorer_workflow<Landscape_explorer_traits_3>                             Landscape_explorer_workflow3;
 
 int main(int argc, char *argv[])
 {
 
-  Landscape_explorer_manager1 app_a1;
-  app_a1.parse_command_line(argc, argv);
-  std::string s_a1("_a1");
-  app_a1.run_application();
-  app_a1.dump_xml_summary(s_a1);
+  Landscape_explorer_workflow1 workflow1("compare-acceptance-tests-1", "");
+  workflow1.start(argc, argv);
   std::cout<<"End Acceptance 1"<<std::endl;
-  Landscape_explorer_manager2 app_a2;
-  app_a2.parse_command_line(argc, argv);
-  app_a2.run_application();
-  std::string s_a2("_a2");
-
-  app_a2.dump_xml_summary(s_a2);
+  
+  Landscape_explorer_workflow2 workflow2("compare-acceptance-tests-2", "");
+  workflow2.start(argc, argv);
   std::cout<<"End Acceptance 2"<<std::endl;
 
-  Landscape_explorer_manager3 app_a3;
-  app_a3.parse_command_line(argc, argv);
-  app_a3.run_application();
-  std::string s_a3("_a3");
-
-  app_a3.dump_xml_summary(s_a3);
+  Landscape_explorer_workflow3 workflow3("compare-acceptance-tests-3", "");
+  workflow3.start(argc, argv);
   std::cout<<"End Acceptance 3"<<std::endl;
 
   return 0;

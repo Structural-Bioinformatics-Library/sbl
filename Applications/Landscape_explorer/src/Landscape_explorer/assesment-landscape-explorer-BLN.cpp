@@ -2,6 +2,8 @@
 #include <CGAL/Cartesian.h>
 
 #include <SBL/Models/BLN_conformation.hpp>
+#include <SBL/Models/Elevated_sample.hpp>
+#include <SBL/Models/Sample_manipulators.hpp>
 #include <SBL/Models/File_loader_for_points_d_with_energy.hpp>
 #include <SBL/Models/Points_d_file_loader.hpp>
 
@@ -20,7 +22,6 @@
 #include <boost/graph/adjacency_iterator.hpp>
 #include <boost/progress.hpp>
 #include "Sample_generators.hpp"
-#include <SBL/Models/Sample_manipulators.hpp>
 #include <boost/filesystem/path.hpp> 
 #include <SBL/CSB/Least_RMSD_cartesian.hpp>
 
@@ -51,7 +52,7 @@ namespace boost
 typedef CGAL::Cartesian_d<NT>          Kernel_d; 
 
 typedef T_BLN_conformation<Kernel_d>      Sample_rep; 
-typedef T_EL_sample<Sample_rep>*          EL_sample;
+typedef T_Elevated_sample<Sample_rep>*          EL_sample;
 
 
 typedef Kernel_d::Squared_distance_d      Squared_distance;      
@@ -333,7 +334,10 @@ OutputIterator load_from_samples(const Options& options, OutputIterator out)
     {
       EL_sample p;
       SBL::Models::default_sample(p);
-      SBL::Models::make_sample(file_loader.get_data()[i], p);
+      SBL::Models::make_sample(file_loader.get_data()[i].dimension(),
+			       file_loader.get_data()[i].cartesian_begin(),
+			       file_loader.get_data()[i].cartesian_end(),
+			       p);
       samples.push_back(p);
     }
   for(unsigned i =0; i< samples.size(); i++)
@@ -423,7 +427,10 @@ int main(int argc, char *argv[])
 
 	EL_sample mirror;
 	SBL::Models::default_sample(mirror);
-	SBL::Models::make_sample(SBL::Models::get_sample(*it).get_mirror_point(), mirror);
+	SBL::Models::make_sample(SBL::Models::get_sample(*it).get_mirror_point().dimension(),
+				 SBL::Models::get_sample(*it).get_mirror_point().cartesian_begin(), 
+				 SBL::Models::get_sample(*it).get_mirror_point().cartesian_end(), 
+				 mirror);
 	EL_sample p_mirror =  nng(mirror);
 	// out_comp << dist(*it, p) << " " << it->get_energy() << " " << p.get_energy() <<std::endl;
 	typename std::set<EL_sample>::iterator found = matched_minima.find(p);

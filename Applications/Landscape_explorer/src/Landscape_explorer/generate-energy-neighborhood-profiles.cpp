@@ -1,7 +1,6 @@
 #include <CGAL/Cartesian_d.h>
 #include <CGAL/Cartesian.h>
 
-#include <SBL/Models/BLN_conformation.hpp>
 #include <SBL/Models/File_loader_for_points_d_with_energy.hpp>
 #include <SBL/Models/Points_d_file_loader.hpp>
 
@@ -21,10 +20,12 @@
 #include <boost/graph/adjacency_iterator.hpp>
 #include <boost/progress.hpp>
 #include "Sample_generators.hpp"
-#include <SBL/Models/Sample_manipulators.hpp>
 #include <boost/filesystem/path.hpp> 
 #include <SBL/CSB/Least_RMSD_cartesian.hpp>
 #include "Sample_extenders.hpp"
+#include <SBL/Models/BLN_conformation.hpp>
+#include <SBL/Models/Elevated_sample.hpp>
+#include <SBL/Models/Sample_manipulators.hpp>
 
 #include<boost/format.hpp>
 #include<boost/progress.hpp>
@@ -37,7 +38,7 @@ typedef double NT;
 typedef CGAL::Cartesian_d<NT>          Kernel_d; 
 
 typedef T_BLN_conformation<Kernel_d>      Sample_rep; 
-typedef T_EL_sample<Sample_rep>           EL_sample_rep;
+typedef SBL::Models::T_Elevated_sample<Sample_rep>           EL_sample_rep;
 typedef EL_sample_rep*                    EL_sample;
 
 
@@ -98,9 +99,9 @@ typedef T_Points_d_file_loader<Kernel_d::Point_d>                             Fi
 struct Energy_cmp{
   public:
    bool operator()(EL_sample s, EL_sample t){
-      return SBL::Models::get_sample(s).get_energy() - 0.01 >
+      return SBL::Models::get_sample(s).get_height() - 0.01 >
 
-	SBL::Models::get_sample(t).get_energy() ;
+	SBL::Models::get_sample(t).get_height() ;
       
    }
   };
@@ -155,7 +156,7 @@ void parse_command_line(int argc, char *argv[], Options& options)
 //       double energy = e_eval(s);
 //       if (energy <=  options.emax)
 // 	{
-// 	  SBL::Models::get_sample(s).set_energy(energy);
+// 	  SBL::Models::get_sample(s).set_height(energy);
 // 	  *out = s;
 // 	  out++;
 // 	  nb_samples_generated++;
@@ -180,10 +181,13 @@ OutputIterator load_points(const Options& options, OutputIterator out)
       {
 	EL_sample p;
 	SBL::Models::default_sample(p);
-	SBL::Models::make_sample(file_loader.get_data()[i], p);
+	SBL::Models::make_sample(file_loader.get_data()[i].dimension(),
+				 file_loader.get_data()[i].cartesian_begin(),
+				 file_loader.get_data()[i].cartesian_end(),
+				 p);
  
 	double energy = e_eval(p);
-	SBL::Models::get_sample(p).set_energy(energy);
+	SBL::Models::get_sample(p).set_height(energy);
 	*out = p;
 	out++;
 	//	std::cout<<"Loading point: "<<SBL::Models::get_sample(p).get_point()<<std::endl;

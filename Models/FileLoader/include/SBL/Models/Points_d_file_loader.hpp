@@ -151,7 +151,7 @@ namespace SBL
       //! Access to all the containers of points (const).
       inline std::vector<std::string>& get_file_names(void)
       {
-	return this->m_file_names;
+	return Self::s_file_names;
       }
 
       //! Access to all the containers of points (const).
