@@ -14,6 +14,7 @@
 
 
 // max so far: 6.2386
+// 2nd run:    6.2021
 
 typedef CGAL::Cartesian_d<double>                            K;
 
