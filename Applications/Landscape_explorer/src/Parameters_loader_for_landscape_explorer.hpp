@@ -1,5 +1,5 @@
-#ifndef _PARAMETERS_LOADERS_FOR_LANDSCAPE_EXPLORER_
-#define _PARAMETERS_LOADERS_FOR_LANDSCAPE_EXPLORER_
+#ifndef _PARAMETERS_LOADER_FOR_LANDSCAPE_EXPLORER_
+#define _PARAMETERS_LOADER_FOR_LANDSCAPE_EXPLORER_
 
 #include <boost/program_options.hpp>
 
@@ -57,7 +57,9 @@ public:
   //goes to SampleExtender
   std::string m_extend_mode;
 
-  
+  std::ostream* m_log;
+
+  bool          m_verbose;
 
   //! @}
 
@@ -68,6 +70,8 @@ public:
 public:
 
   inline Parameters_loader_for_TRRT<NumberType>(void);
+
+  inline void set_log(bool verbose, std::ostream& log) {m_verbose = verbose; m_log = &log;}
 
   //! @}
   //! \name Accessors
@@ -199,7 +203,7 @@ template <class NumberType>
   set_params_for_the_extender(Sample_extender& extender){
     //set the delta of the layer of the initial point; the delta parameter will be updated at each iteration when changing the layer
     extender.set_delta(m_delta);
-    std::cout<<"Extend mode "<<m_extend_mode<<std::endl;
+    (*this->m_log)<<"Extend mode "<<m_extend_mode<<std::endl;
     extender.set_extend_mode(m_extend_mode);
 
   }
@@ -376,7 +380,7 @@ void Parameters_loader_for_TRRT<NumberType>::load_config_file()
       if(str1.compare("prefix") == 0){
 	in >> str2;
 	load_prefix(str2);
-	std::cout<<"prefix "<<str2<<std::endl;
+	(*this->m_log)<<"prefix "<<str2<<std::endl;
       }
  
       if(str1.compare("InitPoint") == 0){
@@ -425,6 +429,13 @@ public:
   inline Parameters_loader_for_stratified_TRRT(void);
 
   inline ~Parameters_loader_for_stratified_TRRT(void);
+
+  inline void set_log(bool verbose, std::ostream& log) 
+  {
+    for(typename std::list<Parameters_loader_for_TRRT<NumberType>*>::const_iterator
+	  it = m_parameters_loaders.begin(); it != m_parameters_loaders.end(); it++)
+      (*it)->set_log(verbose, log);
+  }
 
   //! @}
   //! \name Accessors
@@ -585,6 +596,9 @@ public:
 
   unsigned m_nb_fails_delta_max;
   
+  bool          m_verbose;
+
+  std::ostream* m_log;
 
   //! @}
 
@@ -595,6 +609,8 @@ public:
 public:
 
   inline Parameters_loader_for_BH(void);
+
+  inline void set_log(bool verbose, std::ostream& log){m_verbose = verbose; m_log = &log;}
 
   //! @}
   //! \name Accessors
@@ -911,7 +927,7 @@ void Parameters_loader_for_BH<NumberType>::load_config_file()
       if(str1.compare("prefix") == 0){
 	in >> str2;
 	load_prefix(str2);
-	std::cout<<"prefix "<<str2<<std::endl;
+	(*this->m_log)<<"prefix "<<str2<<std::endl;
       }
  
       if(str1.compare("InitPoint") == 0){

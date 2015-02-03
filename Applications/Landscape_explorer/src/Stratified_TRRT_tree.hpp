@@ -49,6 +49,10 @@ public:
 
   std::map<FT, unsigned int> m_energy_thresholds; 
 
+  bool m_verbose;
+
+  std::ostream* m_log;
+
 protected:
   
 
@@ -84,6 +88,14 @@ public:
 
   }
 
+  inline void set_log(bool verbose, std::ostream& log)
+  {
+    m_verbose = verbose;
+    m_log = &log;
+    for(unsigned i = 0; i < m_trees.size(); i++)
+      m_trees[i].set_log(verbose, log);
+  }
+
   inline unsigned number_of_samples(void)const
   {
     unsigned n = 0;
@@ -109,11 +121,11 @@ public:
     accept.update(l);
     
 
-    // std::cout << "update extend" << std::endl;
+    // (*this->m_log) << "update extend" << std::endl;
 
     extend.update(select[l].get_delta());
 
-    // std::cout << "update stop" << std::endl;
+    // (*this->m_log) << "update stop" << std::endl;
     
     stop.update(this->number_of_samples());
     
@@ -146,15 +158,15 @@ public:
       unsigned layer_p = record_sample(p);
 
       select.update_query(p, m_current_layer);
-      // std::cout<<"Layer of p "<< layer_p<<" "<<p.get_energy()<<std::endl;
+      // (*this->m_log)<<"Layer of p "<< layer_p<<" "<<p.get_energy()<<std::endl;
 
 
     }
 
       unsigned layer_q = record_sample(q);
 
-      //std::cout<<"Layer of q "<< layer_q<<" "<<ELSampleConcept::get_sample(q).get_point()<<std::endl;
-      // std::cout<<"Layer of q"<< layer_q;
+      //(*this->m_log)<<"Layer of q "<< layer_q<<" "<<ELSampleConcept::get_sample(q).get_point()<<std::endl;
+      // (*this->m_log)<<"Layer of q"<< layer_q;
       select.update_query(q, layer_q);
      
       
@@ -162,7 +174,7 @@ public:
       
     bool quench_ok =  q_quenched_with_info.second.first;
     // if(quench_ok)
-    //   std::cout<<"quenched extended : "<< ELSampleConcept::get_sample(q_quenched_with_info.second.second) <<std::endl;
+    //   (*this->m_log)<<"quenched extended : "<< ELSampleConcept::get_sample(q_quenched_with_info.second.second) <<std::endl;
     if (quench_ok) 
       select.update_query(q_quenched_with_info.second.second, q_quenched_with_info.first);
 
@@ -171,13 +183,13 @@ public:
     select.update_layer(l);
     accept.update(l);
     
-    // std::cout<<" current delta: " << select[m_current_layer].get_delta();
-    // std::cout<<" current delta: " <<m_current_layer<<" " << select[m_current_layer].get_delta();
+    // (*this->m_log)<<" current delta: " << select[m_current_layer].get_delta();
+    // (*this->m_log)<<" current delta: " <<m_current_layer<<" " << select[m_current_layer].get_delta();
 
-    // std::cout << "update extend" << std::endl;
+    // (*this->m_log) << "update extend" << std::endl;
     extend.update(select[l].get_delta());
 
-    // std::cout << "update stop" << std::endl;
+    // (*this->m_log) << "update stop" << std::endl;
     
     stop.update(this->number_of_samples());
 
