@@ -282,7 +282,6 @@ public:
     //Warning: there are duplicated paths. Since they are sorted by
     //increasing value of saddles , we just check that the path
     //already exist.
-    std::cout << "paths: " << paths.size() << std::endl;
     for (unsigned j = 0 ; j < paths.size(); j++)
       {
 	if(minima_map[ vertices_to_minima[paths[j].get<0>()] ] == minima_map[ vertices_to_minima[paths[j].get<2>()] ])
