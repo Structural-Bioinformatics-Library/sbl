@@ -5,13 +5,14 @@
 #include <SBL/Models/File_loader_for_points_d_with_energy.hpp>
 #include <SBL/Models/Points_d_file_loader.hpp>
 
-#include "BLN_cfortran/BLN_toolbox.hpp"
+#include <BLN/BLN_toolbox.hpp>
 #include <SBL/CADS/ANN_metric_space_proximity_tree.hpp>
 #include <SBL/CADS/ANN_meta.hpp>
 #include <SBL/CADS/NN_naive.hpp>
 #include <SBL/CSB/Least_RMSD_cartesian.hpp>
 
-#include "BLN_cfortran/MC_toolbox.hpp"
+#include <BLN/MC_toolbox.hpp>
+#include <SBL/Models/BLN_quencher_with_unconstrained_optimization.hpp>
 #include <boost/archive/binary_iarchive.hpp>
 #include <boost/archive/binary_oarchive.hpp>
 #include <boost/archive/xml_iarchive.hpp>
@@ -46,7 +47,7 @@ typedef SBL::CSB::T_Least_RMSD_cartesian<EL_sample_rep>            LRMSD;
 
 typedef double NT;
 
-typedef T_BLN_quencher<EL_sample, NT>                                             Quencher;
+typedef SBL::Models::BLN_quencher_with_unconstrained_optimization               Quencher;
 
 
 struct Euclidean_distance

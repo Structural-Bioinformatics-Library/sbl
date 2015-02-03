@@ -5,13 +5,13 @@
 #include <SBL/Models/File_loader_for_points_d_with_energy.hpp>
 #include <SBL/Models/Points_d_file_loader.hpp>
 
-#include "BLN_cfortran/BLN_toolbox.hpp"
+#include <BLN/BLN_toolbox.hpp>
 #include <SBL/CADS/ANN_metric_space_proximity_tree.hpp>
 #include <SBL/CADS/ANN_meta.hpp>
 #include <SBL/CADS/NN_naive.hpp>
 #include <SBL/CSB/Least_RMSD_cartesian.hpp>
 
-#include "BLN_cfortran/MC_toolbox.hpp"
+#include <BLN/MC_toolbox.hpp>
 #include <boost/archive/binary_iarchive.hpp>
 #include <boost/archive/binary_oarchive.hpp>
 #include <boost/archive/xml_iarchive.hpp>

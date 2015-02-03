@@ -1,9 +1,10 @@
 #include <SBL/Models/BLN_conformation.hpp>
-#include "BLN_cfortran/BLN_toolbox.hpp"
+#include <BLN/BLN_toolbox.hpp>
 #include <SBL/CADS/ANN_metric_space_proximity_tree.hpp>
 #include <SBL/CADS/ANN_meta.hpp>
 #include <SBL/CSB/Least_RMSD_cartesian.hpp>
-#include "BLN_cfortran/MC_toolbox.hpp"
+#include <BLN/MC_toolbox.hpp>
+#include <SBL/Models/BLN_quencher_with_unconstrained_optimization.hpp>
 
 #include "Landscape_explorer_traits.hpp"
 #include "Landscape_explorer_manager.hpp"
@@ -19,9 +20,6 @@
 
 #include <CGAL/Cartesian_d.h>
 #include <CGAL/Cartesian.h>
-
-//#include "optimization/Spherical_optimization_algo.hpp"
-//#include "optimization/Unconstrained_optimization_algo.hpp"
 
 
 using namespace SBL;
@@ -110,7 +108,7 @@ typedef SBL::CADS::T_ANN_metric_space_proximity_tree<Euclidean_distance>     ANN
 typedef SBL::CADS::T_ANN_meta<ANN_proximity_tree>                            NN_query;
 
 typedef T_BLN_energy_evaluator<EL_sample, NT>                                   Height_evaluator;
-typedef T_BLN_quencher<EL_sample, NT>                                             Quencher;
+typedef SBL::Models::BLN_quencher_with_unconstrained_optimization               Quencher;
 
 typedef T_BLN_sample_with_energy_generator_bbox<EL_sample, NT>                         Sample_generator;
 typedef T_Sample_selector_for_RRT_BH<Kernel_d::Point_d,Sample_generator, NN_query>                            Sample_selector;

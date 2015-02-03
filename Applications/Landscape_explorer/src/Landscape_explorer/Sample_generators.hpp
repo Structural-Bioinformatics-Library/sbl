@@ -1,9 +1,8 @@
 #ifndef _SAMPLE_GENERATORS_HPP_
 #define _SAMPLE_GENERATORS_HPP_
 
-#include "BLN_cfortran/MC_toolbox.hpp"
-#include "BLN_cfortran/BLN_toolbox.hpp"
-#include "optimization/Unconstrained_optimization_algo.hpp"
+#include <BLN/MC_toolbox.hpp>
+#include <BLN/BLN_toolbox.hpp>
 #include "Energy_landscape_sample.hpp"
 #include <CGAL/Box_intersection_d/Box_d.h>
 
@@ -274,42 +273,6 @@ public:
     std::advance(it,m_current_random_point-1);
   return (*it);
     
-  }
-
-};
-template <class EL_sample, class NumberType = double>
-
-  class T_BLN_quencher{
-
-    typedef NumberType FT;
-
-  public:
-   inline std::pair<bool, EL_sample> operator()(const EL_sample& p)
-  {
-    double p_arr[ELSampleConcept::get_sample(p).get_point().dimension()];
-
-    std::vector<FT> coords;
-    
-    //transform coords in appropriate format in order to perform uniform displace
-    for ( unsigned i = 0; i < ELSampleConcept::get_sample(p).get_point().dimension();i++ ) {
-      p_arr[i] = CGAL::to_double(ELSampleConcept::get_sample(p).get_point().cartesian(i)); 
-    }
-        
-    Unconstrained_optimization_algo quench;
-    double* psol_arr = quench(p_arr);
-    EL_sample p_quenched;
-    ELSampleConcept::default_sample(p_quenched);
-    if (psol_arr != NULL) {
-
-      //reconvert to match constructor of point_d
-      for ( unsigned i = 0; i < ELSampleConcept::get_sample(p).get_point().dimension();i++ ){ coords.push_back(psol_arr[i]); }
-      ELSampleConcept::make_sample(ELSampleConcept::get_sample(p).get_point().dimension(), coords.begin(), coords.end(), p_quenched);
-      return std::make_pair(true, p_quenched);
-    }
-    else 
-      {
-	return std::make_pair(false, p_quenched);
-      }
   }
 
 };
