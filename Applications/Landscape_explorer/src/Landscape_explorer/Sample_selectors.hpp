@@ -22,6 +22,7 @@ class T_Sample_selector_for_RRT{
 
 public:
 
+  typedef T_Sample_selector_for_RRT<PointD, SampleGenerator, NNQuery> Self;
   typedef NNQuery                                           NN_query;
   typedef SampleGenerator                                   Sample_generator;
   typedef typename Sample_generator::EL_sample        EL_sample;
@@ -31,7 +32,7 @@ public:
 
 protected: 
   
-  std::string m_multi_init_point_file_name;
+  static std::string s_multi_init_point_file_name;
   bool        m_is_initialized;
 
   Sample_generator* m_sample_gen;
@@ -54,8 +55,7 @@ public:
 
   
   T_Sample_selector_for_RRT()
-    : m_multi_init_point_file_name(""),
-      m_is_initialized(false),
+    : m_is_initialized(false),
       m_sample_gen(NULL),
       m_nn_query(new NN_query()),
       m_displace_delta(0)
@@ -74,10 +74,10 @@ public:
 
   inline void set_log(bool verbose, std::ostream& log) {m_verbose = verbose; m_log = & log;}
 
-  inline void set_options(boost::program_options::options_description& options)
+  inline void set_options(boost::program_options::options_description& options)const
   {
     options.add_options()
-      ("multi-init,i", boost::program_options::value<std::string>(&this->m_multi_init_point_file_name), "Start from a set of initial points instead of one: provide the file");
+      ("multi-init,i", boost::program_options::value<std::string>(&Self::s_multi_init_point_file_name), "Start from a set of initial points instead of one: provide the file");
   }
 
   inline bool is_existing(EL_sample& p)const{
@@ -86,16 +86,16 @@ public:
       return false;
 
     EL_sample q = (*m_nn_query)(p);
-    assert(SBL::Models::get_sample(p).has_energy());
-    assert(SBL::Models::get_sample(q).has_energy());
+    assert(SBL::Models::get_sample(p).has_height());
+    assert(SBL::Models::get_sample(q).has_height());
     CGAL::Uncertain<bool> b1(m_nn_query->get_distance(p, (*m_nn_query)(p)) <= 0);
-    FT delta = SBL::Models::get_sample(p).get_energy() - SBL::Models::get_sample(q).get_energy();
+    FT delta = SBL::Models::get_sample(p).get_height() - SBL::Models::get_sample(q).get_height();
     if(CGAL::Uncertain<bool>(delta < 0).is_certain() && CGAL::Uncertain<bool>(delta < 0))
       delta *= -1;
     CGAL::Uncertain<bool> b2(delta <= 1e-3);
     // if(!((b1.is_certain() && b1) || (b2.is_certain() && b2)))
     //   {
-    // 	(*this->m_log) << "compare energies: " << std::setprecision(10) << SBL::Models::get_sample(p).get_energy() << " vs " << SBL::Models::get_sample(q).get_energy() << std::endl;
+    // 	(*this->m_log) << "compare energies: " << std::setprecision(10) << SBL::Models::get_sample(p).get_height() << " vs " << SBL::Models::get_sample(q).get_height() << std::endl;
     // 	(*this->m_log) << "delta: " << delta << " vs " << 1e-3 << std::endl;
     // 	(*this->m_log) << "is existing related to energy ? " << (b2.is_certain() && b2) << std::endl;
     // 	(*this->m_log) << "is existing ? " << ((b1.is_certain() && b1) || (b2.is_certain() && b2)) << std::endl;
@@ -233,18 +233,21 @@ inline EL_sample operator()(){
   {
     this->m_is_initialized = true;
 
-    if(this->m_multi_init_point_file_name.compare("") == 0)
+    if(Self::s_multi_init_point_file_name.compare("") == 0)
       return;
 
     File_loader file_loader;
-    file_loader.get_file_names().push_back(this->m_multi_init_point_file_name.c_str());
+    file_loader.get_file_names().push_back(Self::s_multi_init_point_file_name.c_str());
     file_loader.load();
   
     for(unsigned i = 0; i < file_loader.get_data().size(); i++)
       {
 	EL_sample p;
 	SBL::Models::default_sample(p);
-	SBL::Models::make_sample(file_loader.get_data()[i], p);
+	SBL::Models::make_sample(file_loader.get_data()[i].dimension(), 
+				 file_loader.get_data()[i].cartesian_begin(),
+				 file_loader.get_data()[i].cartesian_end(),
+				 p);
 	m_nn_query->insert(p);
 	m_sample_gen->update(SBL::Models::get_sample(p).cartesian_begin(), SBL::Models::get_sample(p).cartesian_end());
       }
@@ -267,6 +270,10 @@ inline EL_sample operator()(){
 
 
 };
+
+template <class PointD, class SampleGenerator, class NNQuery>
+std::string T_Sample_selector_for_RRT<PointD, SampleGenerator, NNQuery>::s_multi_init_point_file_name = "";
+
 template <class PointD, class SampleGenerator, class NNQuery>
 class T_Sample_selector_for_stratified_RRT{
 public:
@@ -322,7 +329,7 @@ public:
     m_sample_gen = &sample_gen;
     for (unsigned i = 0; i < m_sample_selectors.size(); i++) m_sample_selectors[i]->set_sample_gen(*m_sample_gen);
   }
-  inline void set_options(boost::program_options::options_description& options)
+  inline void set_options(boost::program_options::options_description& options)const
   {
     m_sample_selectors[0]->set_options(options);
   }
@@ -426,7 +433,7 @@ public:
     initialized = true;
   } 
 
-  inline void set_options(boost::program_options::options_description& options)
+  inline void set_options(boost::program_options::options_description& options)const
   {
   }   
   inline const EL_sample& get_last_generated_sample(void)const
@@ -440,9 +447,9 @@ public:
 
   inline bool is_existing(EL_sample& p){
     //  EL_sample q = (*this)();
-    //   assert(SBL::Models::get_sample(p).has_energy());
-    //   assert(SBL::Models::get_sample(q).has_energy());
-    //   FT delta = SBL::Models::get_sample(p).get_energy() - SBL::Models::get_sample(q).get_energy();
+    //   assert(SBL::Models::get_sample(p).has_height());
+    //   assert(SBL::Models::get_sample(q).has_height());
+    //   FT delta = SBL::Models::get_sample(p).get_height() - SBL::Models::get_sample(q).get_height();
     //   if(CGAL::Uncertain<bool>(delta < 0).is_certain() && CGAL::Uncertain<bool>(delta < 0))
     //     delta *= -1;
     //   CGAL::Uncertain<bool> b2(delta <= 1e-3);
@@ -527,7 +534,7 @@ public:
     Base_RRT::set_init_point(coords);
 
   }
-  inline void set_options(boost::program_options::options_description& options)
+  inline void set_options(boost::program_options::options_description& options)const
   {
     Base_RRT::set_options(options);
   }

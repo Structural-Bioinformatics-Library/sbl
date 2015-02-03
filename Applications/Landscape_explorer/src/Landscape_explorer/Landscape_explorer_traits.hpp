@@ -1,4 +1,3 @@
-#include "Landscape_explorer.hpp"
 // #include <string>
 #include <iostream>
 #include <fstream>
@@ -27,20 +26,6 @@ public:
   typedef typename Sample_generator::EL_sample                      EL_sample;
 
   typedef typename Sample_extender::Distance          Distance_function;
-  struct Explorer_traits{
-  public:
-  
-    typedef typename Sample_generator::EL_sample     EL_sample;
-    typedef LandscapeRep                   Landscape_rep;
-    typedef SampleSelector                Sample_selector;
-    typedef SampleExtender                Sample_extender;
-    typedef AcceptanceTest                Acceptance_test;
-    typedef StopCriterion                 Stop_criterion;
-
-    
-  };
-  typedef T_Landscape_explorer<Explorer_traits>                      Landscape_explorer;
-
 
 };
 

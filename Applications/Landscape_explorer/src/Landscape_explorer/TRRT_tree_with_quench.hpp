@@ -21,7 +21,7 @@ class T_TRRT_tree_with_quench{
   // Types used in the sequel
 public:
 
-  typedef T_TRRT_tree<RRTGraphTraits, HeightEvaluator, Quencher>                                TRRT_tree;
+  typedef T_TRRT_tree<RRTGraphTraits, HeightEvaluator>             TRRT_tree;
   typedef typename RRTGraphTraits::EL_sample                      EL_sample;
   typedef typename RRTGraphTraits::Vertex                          Vertex;
   typedef typename RRTGraphTraits::Tree                            Tree;
@@ -33,9 +33,9 @@ public:
   struct Energy_cmp{
   public:
     bool operator()(EL_sample s, EL_sample t){
-      return SBL::Models::get_sample(s).get_energy() - SBL::Models::get_delta_energy_threshold(s) >
+      return SBL::Models::get_sample(s).get_height() - SBL::Models::get_sample(s).get_delta_height_threshold(s) >
 
-	SBL::Models::get_sample(t).get_energy() ;
+	SBL::Models::get_sample(t).get_height() ;
       
     }
   };
@@ -103,13 +103,13 @@ public:
   
 
   inline void set_energy(EL_sample& p){
-    if(!SBL::Models::get_sample(p).has_energy())
-      SBL::Models::get_sample(p).set_energy(m_eval_h(p));
-    assert(SBL::Models::get_sample(p).has_energy());
+    if(!SBL::Models::get_sample(p).has_height())
+      SBL::Models::get_sample(p).set_height(m_eval_h(p));
+    assert(SBL::Models::get_sample(p).has_height());
   }
   inline const FT& get_energy(EL_sample& p){
     this->set_energy(p);
-    return SBL::Models::get_sample(p).get_energy();
+    return SBL::Models::get_sample(p).get_height();
   }
   // inline bool record_samples_and_update_params(EL_sample& p, EL_sample& q){
   //   Vertex u,v;
@@ -131,10 +131,10 @@ public:
   //   Edge e = boost::add_edge(v,u, tree).first;
 
   //   // add the delta energy weight to the edge
-  //   if(tree[v].sample.get_energy() > tree[u].sample.get_energy())
-  //     tree[e].delta_energy = tree[v].sample.get_energy() - tree[u].sample.get_energy();
+  //   if(tree[v].sample.get_height() > tree[u].sample.get_height())
+  //     tree[e].delta_energy = tree[v].sample.get_height() - tree[u].sample.get_height();
   //   else
-  //     tree[e].delta_energy = tree[u].sample.get_energy() - tree[v].sample.get_energy(); 
+  //     tree[e].delta_energy = tree[u].sample.get_height() - tree[v].sample.get_height(); 
 
   //   return true;
   // }
@@ -220,7 +220,7 @@ public:
 
     unsigned nb_fails_refinement = 100;
     unsigned nb_fails_exploration = 10;
-    stop.update(landscape);
+    stop.update(*this);
 
     if (m_nb_fails_exploration != 0){
       if ( m_nb_fails_exploration < 300) m_nb_fails_exploration++;
@@ -243,7 +243,7 @@ public:
     std::pair<bool, EL_sample> p_quenched = quench(p);
     
     if (p_quenched.first ){
-      (*this->m_log)<<"Minimized sample of energy "<< SBL::Models::get_sample(p).get_energy()
+      (*this->m_log)<<"Minimized sample of energy "<< SBL::Models::get_sample(p).get_height()
       this->set_energy(p_quenched.second);
       
       typename EL_sample_set_with_energy_cmp::iterator it = m_ref_minima.find(p_quenched.second);

@@ -1,14 +1,15 @@
-#include <SBL/Models/BLN_conformation.hpp>
 #include <BLN/BLN_toolbox.hpp>
 #include <SBL/CADS/ANN_metric_space_proximity_tree.hpp>
 #include <SBL/CADS/ANN_meta.hpp>
 #include <SBL/CSB/Least_RMSD_cartesian.hpp>
 #include <BLN/MC_toolbox.hpp>
 #include <SBL/Models/BLN_quencher_with_unconstrained_optimization.hpp>
+#include <SBL/Models/BLN_conformation.hpp>
+#include <SBL/Models/Elevated_sample.hpp>
 #include <SBL/Models/Sample_manipulators.hpp>
 
 #include "Landscape_explorer_traits.hpp"
-#include "Landscape_explorer_manager.hpp"
+#include "Landscape_explorer_workflow.hpp"
 
 
 #include "Parameters_loader_for_landscape_explorer.hpp"
@@ -48,10 +49,10 @@ namespace boost
 typedef CGAL::Cartesian_d<NT>          Kernel_d; 
 
 typedef T_BLN_conformation<Kernel_d>      Sample_rep; 
-typedef T_EL_sample<Sample_rep>*          EL_sample;
+typedef SBL::Models::T_Elevated_sample<Sample_rep>*          EL_sample;
 
 
-typedef SBL::IO::T_Hierarchical_serialization_xml_oarchive<T_EL_sample<Sample_rep>, boost::archive::binary_oarchive> Output_archive;
+typedef SBL::IO::T_Hierarchical_serialization_xml_oarchive<SBL::Models::T_Elevated_sample<Sample_rep>, boost::archive::binary_oarchive> Output_archive;
 
 typedef Kernel_d::Squared_distance_d      Squared_distance;
         
@@ -170,15 +171,13 @@ typedef T_Multitple_stop_criteria<Stop_criterion_1, Stop_criterion_2> Stop_crite
 typedef T_Landscape_explorer_traits<Parameters_loader, Sample_generator, Sample_selector, Sample_extender, Acceptance_test, Stop_criterion, Landscape_rep, Output_archive> 
 Landscape_explorer_traits;
 
-typedef T_Landscape_explorer_manager<Landscape_explorer_traits>                             Landscape_explorer_manager;
+typedef T_Landscape_explorer_workflow<Landscape_explorer_traits>                             Workflow;
 
 int main(int argc, char *argv[])
 {
 
-  Landscape_explorer_manager app;
-  app.parse_command_line(argc, argv);
-  app.run_application();
-  app.dump_xml_summary();
+  Workflow workflow("hybrid-TRRT-BH-BLN", "");
+  workflow.start(argc, argv);
 
   return 0;
 }

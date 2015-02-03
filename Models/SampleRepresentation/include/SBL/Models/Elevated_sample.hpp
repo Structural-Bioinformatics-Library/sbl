@@ -31,7 +31,11 @@ namespace SBL
 
     private:
 
+      bool       m_has_height;
+
       HeightType m_height;
+
+      static HeightType s_delta_height_threshold;
 
     public:
 
@@ -51,19 +55,38 @@ namespace SBL
 
     public:
 
+      inline bool has_height(void)const
+      {
+	return this->m_has_height;
+      }
+
       inline const HeightType& get_height(void)const;
 
       inline void set_height(const HeightType& height);
+
+      inline static const HeightType& get_delta_height_threshold(void)
+      {
+	return Self::s_delta_height_threshold;
+      }
+
+      inline static void set_delta_height_threshold(const HeightType& threshold)
+      {
+	Self::s_delta_height_threshold = threshold;
+      }
 
     };//end class T_Elevated_sample
 
     //Implementation
 
     template <class SampleRep, class HeightType> 
+    HeightType T_Elevated_sample<SampleRep, HeightType>::s_delta_height_threshold = 0.01;
+
+    template <class SampleRep, class HeightType> 
     T_Elevated_sample<SampleRep, HeightType>::
     T_Elevated_sample(void)
     : Base(),
-      m_height(0)
+      m_height(0),
+      m_has_height(false)
     {
     }
 
@@ -71,7 +94,8 @@ namespace SBL
     T_Elevated_sample<SampleRep, HeightType>::
     T_Elevated_sample(const Self& other)
     : Base(other),
-      m_height(other.get_height())
+      m_height(other.get_height()),
+      m_has_height(other.has_height())
     {
     }
 
@@ -79,7 +103,8 @@ namespace SBL
     T_Elevated_sample<SampleRep, HeightType>::
     T_Elevated_sample(const Base& other)
     : Base(other),
-      m_height(0)
+      m_height(0),
+      m_has_height(false)
     {
     }
 
@@ -87,7 +112,8 @@ namespace SBL
     T_Elevated_sample<SampleRep, HeightType>::
     T_Elevated_sample(const Base& other, const HeightType& height)
     : Base(other),
-      m_height(height)
+      m_height(height),
+      m_has_height(true)
     {
     }
 
@@ -96,7 +122,8 @@ namespace SBL
     T_Elevated_sample<SampleRep, HeightType>::
     T_Elevated_sample(unsigned dim, InputIterator begin, InputIterator end)
     : Base(dim, begin, end),
-      m_height(0)
+      m_height(0),
+      m_has_height(false)
     {
     }
 
@@ -105,7 +132,8 @@ namespace SBL
     T_Elevated_sample<SampleRep, HeightType>::
     T_Elevated_sample(unsigned dim, InputIterator begin, InputIterator end, const HeightType& height)
     : Base(dim, begin, end),
-      m_height(height)
+      m_height(height),
+      m_has_height(true)
     {
     }
 
@@ -114,6 +142,7 @@ namespace SBL
     T_Elevated_sample<SampleRep, HeightType>::
     get_height(void)const
     {
+      assert(this->has_height());
       return this->m_height;
     }
 
@@ -122,6 +151,7 @@ namespace SBL
     T_Elevated_sample<SampleRep, HeightType>::
     set_height(const HeightType& height)
     {
+      this->m_has_height = true;;
       this->m_height = height;
     }
 

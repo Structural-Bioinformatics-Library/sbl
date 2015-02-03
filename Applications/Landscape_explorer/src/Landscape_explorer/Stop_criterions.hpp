@@ -22,7 +22,7 @@ public:
   inline void set_log(bool verbose, std::ostream& log){m_verbose = verbose; m_log = &log;}
 
   inline bool operator ()(){return false;}
-  inline void set_options(boost::program_options::options_description& options){}
+  inline void set_options(boost::program_options::options_description& options)const{}
   inline std::string get_name(void)const{return "none";}
   inline void set_nb_samples(unsigned int nb_samples){}
   template <class LandscapeRep>
@@ -31,7 +31,7 @@ public:
   friend class access;
   template <class Archive>
   inline void serialize(Archive& ar, const unsigned BOOST_PFTO int version){}
-};
+}; 
 
 template <class StopCriterion1, 
 	  class StopCriterion2,
@@ -41,6 +41,8 @@ template <class StopCriterion1,
 class T_Multitple_stop_criteria
 {
 
+public:
+  typedef T_Multitple_stop_criteria<StopCriterion1, StopCriterion2, StopCriterion3, StopCriterion4, StopCriterion5> Self;
 private:
 
   StopCriterion1                              m_criterion_1;
@@ -49,51 +51,61 @@ private:
   StopCriterion4                              m_criterion_4;
   StopCriterion5                              m_criterion_5;
 
-  unsigned                                    m_criterion_number;
+  static unsigned                             s_criterion_number;
   unsigned                                    m_number_of_criteria;
-
-  boost::program_options::options_description m_options;
 
 public:
 
   inline T_Multitple_stop_criteria(void)
-    : m_criterion_number(1),
-      m_number_of_criteria(0),
-      m_options("Stop Criteria")      
+    : m_number_of_criteria(0)      
   {
-  }
-
-  inline void set_options(boost::program_options::options_description& options)
-  {
-    std::string option_names = "Number of the stop criterion:\n";
-    unsigned nb_criteria = 0;
     if(this->m_criterion_1.get_name().compare("none") != 0)
       {
-	option_names += "1: " + this->m_criterion_1.get_name() + " (default)\n";
 	this->m_number_of_criteria++;
       }
     if(this->m_criterion_2.get_name().compare("none") != 0)
       {
-	option_names += "2: " + this->m_criterion_2.get_name() + "\n";
 	this->m_number_of_criteria++;
       }
     if(this->m_criterion_3.get_name().compare("none") != 0)
       {
-	option_names += "3: " + this->m_criterion_3.get_name() + "\n";
 	this->m_number_of_criteria++;
       }
     if(this->m_criterion_4.get_name().compare("none") != 0)
       {
-	option_names += "4: " + this->m_criterion_4.get_name() + "\n";
 	this->m_number_of_criteria++;
       }
     if(this->m_criterion_5.get_name().compare("none") != 0)
       {
-	option_names += "5: " + this->m_criterion_5.get_name() + "\n";
 	this->m_number_of_criteria++;
       }
+  }
+
+  inline void set_options(boost::program_options::options_description& options)const
+  {
+    std::string option_names = "Number of the stop criterion:\n";
+    if(this->m_criterion_1.get_name().compare("none") != 0)
+      {
+	option_names += "1: " + this->m_criterion_1.get_name() + " (default)\n";
+      }
+    if(this->m_criterion_2.get_name().compare("none") != 0)
+      {
+	option_names += "2: " + this->m_criterion_2.get_name() + "\n";
+      }
+    if(this->m_criterion_3.get_name().compare("none") != 0)
+      {
+	option_names += "3: " + this->m_criterion_3.get_name() + "\n";
+      }
+    if(this->m_criterion_4.get_name().compare("none") != 0)
+      {
+	option_names += "4: " + this->m_criterion_4.get_name() + "\n";
+      }
+    if(this->m_criterion_5.get_name().compare("none") != 0)
+      {
+	option_names += "5: " + this->m_criterion_5.get_name() + "\n";
+      }
     options.add_options()
-      ("criterion-number", boost::program_options::value<unsigned>(&this->m_criterion_number)->default_value(1), option_names.c_str());
+      ("criterion-number", boost::program_options::value<unsigned>(&Self::s_criterion_number)->default_value(1), option_names.c_str());
     this->m_criterion_1.set_options(options);
     this->m_criterion_2.set_options(options);
     this->m_criterion_3.set_options(options);
@@ -115,8 +127,8 @@ public:
   
   inline bool operator()()
   {
-    assert(this->m_criterion_number > 0 && this->m_criterion_number <= this->m_number_of_criteria);
-    switch(this->m_criterion_number)
+    assert(Self::s_criterion_number > 0 && Self::s_criterion_number <= this->m_number_of_criteria);
+    switch(Self::s_criterion_number)
       {
       case 1: return this->m_criterion_1();
       case 2: return this->m_criterion_2();
@@ -128,8 +140,8 @@ public:
   }
 
   inline void set_nb_samples(unsigned int nb_samples){
-    assert(this->m_criterion_number > 0 && this->m_criterion_number <= this->m_number_of_criteria);
-    switch(this->m_criterion_number)
+    assert(Self::s_criterion_number > 0 && Self::s_criterion_number <= this->m_number_of_criteria);
+    switch(Self::s_criterion_number)
       {
       case 1: this->m_criterion_1.set_nb_samples(nb_samples); break;
       case 2: this->m_criterion_2.set_nb_samples(nb_samples); break;
@@ -142,8 +154,8 @@ public:
 
   template <class LandscapeRep>
   inline void  update(LandscapeRep& landscape){
-    assert(this->m_criterion_number > 0 && this->m_criterion_number <= this->m_number_of_criteria);
-    switch(this->m_criterion_number)
+    assert(Self::s_criterion_number > 0 && Self::s_criterion_number <= this->m_number_of_criteria);
+    switch(Self::s_criterion_number)
       {
       case 1: this->m_criterion_1.update(landscape); break;
       case 2: this->m_criterion_2.update(landscape); break;
@@ -155,8 +167,8 @@ public:
   }
 
   inline void force_stop(){
-    assert(this->m_criterion_number > 0 && this->m_criterion_number <= this->m_number_of_criteria);
-    switch(this->m_criterion_number)
+    assert(Self::s_criterion_number > 0 && Self::s_criterion_number <= this->m_number_of_criteria);
+    switch(Self::s_criterion_number)
       {
       case 1: this->m_criterion_1.force_stop(); break;
       case 2: this->m_criterion_2.force_stop(); break;
@@ -170,8 +182,8 @@ public:
   template <class Archive>
   inline void serialize(Archive& ar, const unsigned BOOST_PFTO int version)
   {
-    assert(this->m_criterion_number > 0 && this->m_criterion_number <= this->m_number_of_criteria);
-    switch(this->m_criterion_number)
+    assert(Self::s_criterion_number > 0 && Self::s_criterion_number <= this->m_number_of_criteria);
+    switch(Self::s_criterion_number)
       {
       case 1: boost::serialization::serialize(ar, this->m_criterion_1, version); break;
       case 2: boost::serialization::serialize(ar, this->m_criterion_2, version); break;
@@ -183,6 +195,14 @@ public:
   }
 
 };
+
+
+template <class StopCriterion1, 
+	  class StopCriterion2,
+	  class StopCriterion3,
+	  class StopCriterion4,
+	  class StopCriterion5>
+unsigned T_Multitple_stop_criteria<StopCriterion1, StopCriterion2, StopCriterion3, StopCriterion4, StopCriterion5>::s_criterion_number = 1;
 
 //////////////////////////////////////////////////////////////////////
 
@@ -201,7 +221,7 @@ public:
   inline Stop_criterion_nb_samples(void): m_current_nb_samples(0){}
   inline ~Stop_criterion_nb_samples(void){}
 
-  inline void set_options(boost::program_options::options_description& options){}
+  inline void set_options(boost::program_options::options_description& options)const{}
 
   inline void set_log(bool verbose, std::ostream& log){m_verbose = verbose; m_log = &log;}
 
@@ -256,9 +276,9 @@ private:
  struct Energy_cmp{
   public:
     bool operator()(ELSample s, ELSample t){
-      return SBL::Models::get_sample(s).get_energy() - SBL::Models::get_delta_energy_threshold(s) >
+      return SBL::Models::get_sample(s).get_height() - SBL::Models::get_sample(s).get_delta_height_threshold() >
 
-	SBL::Models::get_sample(t).get_energy() ;
+	SBL::Models::get_sample(t).get_height() ;
       
     }
   };
@@ -266,7 +286,7 @@ private:
 
 protected:
 
-  std::string                   m_check_point_file_name;
+  static std::string                   s_check_point_file_name;
   bool                          m_is_initialized;
 
   EL_sample_set_with_energy_cmp m_check_points;
@@ -294,10 +314,10 @@ public:
 
   inline void set_log(bool verbose, std::ostream& log){m_verbose = verbose; m_log = &log;}
 
-  inline void set_options(boost::program_options::options_description& options)
+  inline void set_options(boost::program_options::options_description& options)const
   {
     options.add_options()
-      ("multi-check-point,c", boost::program_options::value<std::string>(&this->m_check_point_file_name), 
+      ("multi-check-point,c", boost::program_options::value<std::string>(&Self::s_check_point_file_name), 
        "Stop the algo when the check points basins have been visited");
   }
 
@@ -350,14 +370,16 @@ public:
   inline void load_check_points(void)
   {
     File_loader file_loader;
-    file_loader.get_file_names().push_back(m_check_point_file_name.c_str());
+    file_loader.get_file_names().push_back(Self::s_check_point_file_name.c_str());
     file_loader.load();
   
     for(unsigned i = 0; i < file_loader.get_data().size(); i++)
       {
 	ELSample p;
 	SBL::Models::default_sample(p);
-	SBL::Models::make_sample(file_loader.get_data()[i], p);
+	SBL::Models::make_sample(file_loader.get_data()[i].dimension(),
+				 file_loader.get_data()[i].cartesian_begin(),
+				 file_loader.get_data()[i].cartesian_end(), p);
 
 	(*this->m_log)<<"Loading check point: "<<std::endl;
 
@@ -371,18 +393,21 @@ public:
 
   //Serialization
       
-  public:
+public:
 
   friend class access;
 
   template <class Archive>
-    inline void serialize(Archive& ar, const unsigned BOOST_PFTO int version)
+  inline void serialize(Archive& ar, const unsigned BOOST_PFTO int version)
   {
     ar & boost::serialization::make_nvp("nb_samples", m_nb_samples);
 
   }
 
 }; 
+
+template<class PointD, class ELSample>
+std::string T_Stop_criterion_with_check_points<PointD, ELSample>::s_check_point_file_name = "";
 
 template<class PointD, class ELSample, class Quencher>
 class T_Stop_criterion_with_check_points_with_quench{
@@ -396,9 +421,9 @@ private:
  struct Energy_cmp{
   public:
     bool operator()(ELSample s, ELSample t){
-      return SBL::Models::get_sample(s).get_energy() - SBL::Models::get_delta_energy_threshold(s) >
+      return SBL::Models::get_sample(s).get_height() - SBL::Models::get_sample(s).get_delta_height_threshold() >
 
-	SBL::Models::get_sample(t).get_energy() ;
+	SBL::Models::get_sample(t).get_height() ;
       
     }
   };
@@ -406,7 +431,7 @@ private:
 
 protected:
 
-  std::string                   m_check_point_file_name;
+  static std::string                   s_check_point_file_name;
   bool                          m_is_initialized;
 
   EL_sample_set_with_energy_cmp m_check_points;
@@ -435,10 +460,10 @@ public:
 
   inline void set_log(bool verbose, std::ostream& log){m_verbose = verbose; m_log = &log;}
 
-  inline void set_options(boost::program_options::options_description& options)
+  inline void set_options(boost::program_options::options_description& options)const
   {
     options.add_options()
-      ("multi-check-point,c", boost::program_options::value<std::string>(&this->m_check_point_file_name), 
+      ("multi-check-point,c", boost::program_options::value<std::string>(&Self::s_check_point_file_name), 
        "Stop the algo when the check points basins have been visited");
   }
 
@@ -508,14 +533,17 @@ public:
   {
     File_loader file_loader;
     (*this->m_log) << "LOADING" << std::endl;
-    file_loader.get_file_names().push_back(m_check_point_file_name.c_str());
+    file_loader.get_file_names().push_back(Self::s_check_point_file_name.c_str());
     file_loader.load();
     (*this->m_log) << "LOADED" << std::endl;
     for(unsigned i = 0; i < file_loader.get_data().size(); i++)
       {
 	ELSample p;
 	SBL::Models::default_sample(p);
-	SBL::Models::make_sample(file_loader.get_data()[i], p);
+	SBL::Models::make_sample(file_loader.get_data()[i].dimension(),
+				 file_loader.get_data()[i].cartesian_begin(),
+				 file_loader.get_data()[i].cartesian_end(),
+				 p);
 	landscape.set_energy(p);
 	(*this->m_log)<<"Loading check point: "<<std::endl;
 
@@ -542,6 +570,8 @@ public:
 
 };         
 
+  template<class PointD, class ELSample, class Quencher>
+  std::string T_Stop_criterion_with_check_points_with_quench<PointD, ELSample, Quencher>::s_check_point_file_name = "";
 
 class Stop_connected_tree_criterion{
   
@@ -559,7 +589,7 @@ public:
 
   inline void set_log(bool verbose, std::ostream& log){m_verbose = verbose; m_log = &log;}
 
-  inline void set_options(boost::program_options::options_description& options)
+  inline void set_options(boost::program_options::options_description& options)const
   {
   }
 

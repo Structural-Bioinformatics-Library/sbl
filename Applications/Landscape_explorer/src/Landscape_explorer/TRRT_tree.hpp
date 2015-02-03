@@ -126,13 +126,13 @@ public:
   
 
   inline void set_energy(EL_sample& p){
-    if(!SBL::Models::get_sample(p).has_energy())
-      SBL::Models::get_sample(p).set_energy(m_eval_h(p));
-    assert(SBL::Models::get_sample(p).has_energy());
+    if(!SBL::Models::get_sample(p).has_height())
+      SBL::Models::get_sample(p).set_height(m_eval_h(p));
+    assert(SBL::Models::get_sample(p).has_height());
   }
   inline const FT& get_energy(EL_sample& p){
     this->set_energy(p);
-    return SBL::Models::get_sample(p).get_energy();
+    return SBL::Models::get_sample(p).get_height();
   }
   // inline bool record_samples_and_update_params(EL_sample& p, EL_sample& q){
   //   Vertex u,v;
@@ -154,10 +154,10 @@ public:
   //   Edge e = boost::add_edge(v,u, tree).first;
 
   //   // add the delta energy weight to the edge
-  //   if(tree[v].sample.get_energy() > tree[u].sample.get_energy())
-  //     tree[e].delta_energy = tree[v].sample.get_energy() - tree[u].sample.get_energy();
+  //   if(tree[v].sample.get_height() > tree[u].sample.get_height())
+  //     tree[e].delta_energy = tree[v].sample.get_height() - tree[u].sample.get_height();
   //   else
-  //     tree[e].delta_energy = tree[u].sample.get_energy() - tree[v].sample.get_energy(); 
+  //     tree[e].delta_energy = tree[u].sample.get_height() - tree[v].sample.get_height(); 
 
   //   return true;
   // }

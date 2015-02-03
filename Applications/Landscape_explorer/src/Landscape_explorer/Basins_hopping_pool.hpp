@@ -83,7 +83,7 @@ public:
   struct Energy_cmp{
   public:
     bool operator()(EL_sample s, EL_sample t){
-      return SBL::Models::get_sample(s).get_energy() - SBL::Models::get_delta_energy_threshold(s) >
+      return SBL::Models::get_sample(s).get_energy() - SBL::Models::get_sample(s).get_delta_energy_threshold() >
 
 	SBL::Models::get_sample(t).get_energy() ;
       
@@ -138,13 +138,13 @@ public:
 
 
   inline void set_energy(EL_sample& p){
-    if(!SBL::Models::get_sample(p).has_energy())
-      SBL::Models::get_sample(p).set_energy(m_eval_h(p));
-    assert(SBL::Models::get_sample(p).has_energy());
+    if(!SBL::Models::get_sample(p).has_height())
+      SBL::Models::get_sample(p).set_height(m_eval_h(p));
+    assert(SBL::Models::get_sample(p).has_height());
   }
   inline const FT& get_energy(EL_sample& p){
     this->set_energy(p);
-    return SBL::Models::get_sample(p).get_energy();
+    return SBL::Models::get_sample(p).get_height();
   }
 
   template<class SampleSelector, class SampleExtender, class AcceptTest, class StopCriterion>

@@ -27,30 +27,33 @@ class BH_Metropolis_test_with_temperature_tuning;
 
 class Always_accept_test
 { 
- public:
+public:
 
-  typedef double FT;
+typedef double FT;
 
 private:
-  bool          m_verbose;
-  std::ostream* m_log;
+bool          m_verbose;
+std::ostream* m_log;
 
 public:
 
-  inline void set_log(bool verbose, std::ostream& log){m_verbose = verbose; m_log = &log;}
+inline void set_log(bool verbose, std::ostream& log){m_verbose = verbose; m_log = &log;}
 
-  template <class ELSample> inline bool operator()(const ELSample& p, const ELSample& q){return true;}
+template <class ELSample> inline bool operator()(const ELSample& p, const ELSample& q){return true;}
 
-  inline boost::program_options::options_description* get_options(void){return NULL;}
-  inline std::string get_name(void)const{return "none";}
-  inline std::string  get_params_string(void){return "";}
-  inline void set_kB(const FT& kB){}
-  inline void set_nb_fails_max(long int nb_fails_max){}
-  inline void set_T_init(const FT& T){}
-  inline void set_lambda(const FT& lambda){}
-  inline void update(unsigned nb_fails_max){}
-  friend class access;
-  template <class Archive>inline void serialize(Archive& ar, const unsigned BOOST_PFTO int version){}
+inline void set_options(boost::program_options::options_description& options)const
+{
+}
+
+inline std::string get_name(void)const{return "none";}
+inline std::string  get_params_string(void){return "";}
+inline void set_kB(const FT& kB){}
+inline void set_nb_fails_max(long int nb_fails_max){}
+inline void set_T_init(const FT& T){}
+inline void set_lambda(const FT& lambda){}
+inline void update(unsigned nb_fails_max){}
+friend class access;
+template <class Archive>inline void serialize(Archive& ar, const unsigned BOOST_PFTO int version){}
 
 };
 
@@ -63,62 +66,73 @@ class T_Multitple_acceptance_tests
 {
 public:
 
- typedef typename AcceptanceTest1::FT FT;
+  typedef T_Multitple_acceptance_tests<AcceptanceTest1, AcceptanceTest2, AcceptanceTest3, AcceptanceTest4, AcceptanceTest5> Self;
+  typedef typename AcceptanceTest1::FT FT;
 
 private:
-
+  
   AcceptanceTest1                             m_test_1;
   AcceptanceTest2                             m_test_2;
   AcceptanceTest3                             m_test_3;
   AcceptanceTest4                             m_test_4;
   AcceptanceTest5                             m_test_5;
 
-  unsigned                                    m_test_number;
+  static unsigned                             s_test_number;
   unsigned                                    m_number_of_tests;
 
-  boost::program_options::options_description m_options;
-
 public:
-
+  
   inline T_Multitple_acceptance_tests(void)
-    : m_test_number(1),
-      m_number_of_tests(0),
-      m_options("Acceptance Tests")      
+    : m_number_of_tests(0)   
   {
-    std::string option_names = "Number of the acceptance test:\n";
     unsigned nb_tests = 0;
     if(this->m_test_1.get_name().compare("none") != 0)
       {
-	option_names += "1: " + this->m_test_1.get_name() + " (default)\n";
 	this->m_number_of_tests++;
       }
     if(this->m_test_2.get_name().compare("none") != 0)
       {
-	option_names += "2: " + this->m_test_2.get_name() + "\n";
 	this->m_number_of_tests++;
       }
     if(this->m_test_3.get_name().compare("none") != 0)
       {
-	option_names += "3: " + this->m_test_3.get_name() + "\n";
 	this->m_number_of_tests++;
       }
     if(this->m_test_4.get_name().compare("none") != 0)
       {
-	option_names += "4: " + this->m_test_4.get_name() + "\n";
 	this->m_number_of_tests++;
       }
     if(this->m_test_5.get_name().compare("none") != 0)
       {
-	option_names += "5: " + this->m_test_5.get_name() + "\n";
 	this->m_number_of_tests++;
       }
-    this->m_options.add_options()
-      ("test-number", boost::program_options::value<unsigned>(&this->m_test_number)->default_value(1), option_names.c_str());
   }
 
-  inline boost::program_options::options_description* get_options(void)
+  inline void set_options(boost::program_options::options_description& options)const
   {
-    return &this->m_options;
+    std::string option_names = "Number of the acceptance test:\n";
+    if(this->m_test_1.get_name().compare("none") != 0)
+      {
+	option_names += "1: " + this->m_test_1.get_name() + " (default)\n";
+      }
+    if(this->m_test_2.get_name().compare("none") != 0)
+      {
+	option_names += "2: " + this->m_test_2.get_name() + "\n";
+      }
+    if(this->m_test_3.get_name().compare("none") != 0)
+      {
+	option_names += "3: " + this->m_test_3.get_name() + "\n";
+      }
+    if(this->m_test_4.get_name().compare("none") != 0)
+      {
+	option_names += "4: " + this->m_test_4.get_name() + "\n";
+      }
+    if(this->m_test_5.get_name().compare("none") != 0)
+      {
+	option_names += "5: " + this->m_test_5.get_name() + "\n";
+      }
+    options.add_options()
+      ("test-number", boost::program_options::value<unsigned>(&Self::s_test_number)->default_value(1), option_names.c_str());
   }
 
   inline void set_log(bool verbose, std::ostream& log)
@@ -133,8 +147,8 @@ public:
   template <class ELSample>
   inline bool operator()(const ELSample& p, const ELSample& q)
   {
-    assert(this->m_test_number > 0 && this->m_test_number <= this->m_number_of_tests);
-    switch(this->m_test_number)
+    assert(Self::s_test_number > 0 && Self::s_test_number <= this->m_number_of_tests);
+    switch(Self::s_test_number)
       {
       case 1: return this->m_test_1(p, q);
       case 2: return this->m_test_2(p, q);
@@ -146,8 +160,8 @@ public:
   }
 
   inline std::string  get_params_string(void){
-    assert(this->m_test_number > 0 && this->m_test_number <= this->m_number_of_tests);
-    switch(this->m_test_number)
+    assert(Self::s_test_number > 0 && Self::s_test_number <= this->m_number_of_tests);
+    switch(Self::s_test_number)
       {
       case 1: return this->m_test_1.get_params_string();
       case 2: return this->m_test_2.get_params_string();
@@ -158,8 +172,8 @@ public:
       }
   }
   inline void set_kB(const FT& kB){
-    assert(this->m_test_number > 0 && this->m_test_number <= this->m_number_of_tests);
-    switch(this->m_test_number)
+    assert(Self::s_test_number > 0 && Self::s_test_number <= this->m_number_of_tests);
+    switch(Self::s_test_number)
       {
       case 1: this->m_test_1.set_kB(kB); break;
       case 2: this->m_test_2.set_kB(kB); break;
@@ -170,8 +184,8 @@ public:
       }
   }
   inline void set_nb_fails_max(long int nb_fails_max){
-    assert(this->m_test_number > 0 && this->m_test_number <= this->m_number_of_tests);
-    switch(this->m_test_number)
+    assert(Self::s_test_number > 0 && Self::s_test_number <= this->m_number_of_tests);
+    switch(Self::s_test_number)
       {
       case 1: this->m_test_1.set_nb_fails_max(nb_fails_max); break;
       case 2: this->m_test_2.set_nb_fails_max(nb_fails_max); break;
@@ -182,8 +196,8 @@ public:
       }
   }
   inline void set_T_init(const FT& T){
-    assert(this->m_test_number > 0 && this->m_test_number <= this->m_number_of_tests);
-    switch(this->m_test_number)
+    assert(Self::s_test_number > 0 && Self::s_test_number <= this->m_number_of_tests);
+    switch(Self::s_test_number)
       {
       case 1: this->m_test_1.set_T_init(T); break;
       case 2: this->m_test_2.set_T_init(T); break;
@@ -194,8 +208,8 @@ public:
       }
   }
   inline void set_lambda(const FT& lambda){
-    assert(this->m_test_number > 0 && this->m_test_number <= this->m_number_of_tests);
-    switch(this->m_test_number)
+    assert(Self::s_test_number > 0 && Self::s_test_number <= this->m_number_of_tests);
+    switch(Self::s_test_number)
       {
       case 1: this->m_test_1.set_lambda(lambda); break;
       case 2: this->m_test_2.set_lambda(lambda); break;
@@ -206,8 +220,8 @@ public:
       }
   }
   inline void update(unsigned nb_fails_max){
-    assert(this->m_test_number > 0 && this->m_test_number <= this->m_number_of_tests);
-    switch(this->m_test_number)
+    assert(Self::s_test_number > 0 && Self::s_test_number <= this->m_number_of_tests);
+    switch(Self::s_test_number)
       {
       case 1: this->m_test_1.update(); break;
       case 2: this->m_test_2.update(); break;
@@ -221,8 +235,8 @@ public:
   template <class Archive>
   inline void serialize(Archive& ar, const unsigned BOOST_PFTO int version)
   {
-    assert(this->m_test_number > 0 && this->m_test_number <= this->m_number_of_tests);
-    switch(this->m_test_number)
+    assert(Self::s_test_number > 0 && Self::s_test_number <= this->m_number_of_tests);
+    switch(Self::s_test_number)
       {
       case 1: boost::serialization::serialize(ar, this->m_test_1, version); break;
       case 2: boost::serialization::serialize(ar, this->m_test_2, version); break;
@@ -234,6 +248,13 @@ public:
   }
 
 };
+
+template <class AcceptanceTest1, 
+	  class AcceptanceTest2,
+	  class AcceptanceTest3,
+	  class AcceptanceTest4,
+	  class AcceptanceTest5>
+unsigned T_Multitple_acceptance_tests<AcceptanceTest1, AcceptanceTest2, AcceptanceTest3, AcceptanceTest4, AcceptanceTest5>::s_test_number = 1;
 
 //////////////////////////////////////////////////////////////////////
 
@@ -249,7 +270,7 @@ class Metropolis_test_with_temperature_tuning{
 
 public:
   typedef NumberType FT;
-typedef boost::mt19937 RNGType;
+  typedef boost::mt19937 RNGType;
   
 protected:
   
@@ -301,9 +322,8 @@ public:
     delete dice;
   }
 
-  inline boost::program_options::options_description* get_options(void)
+  inline void set_options(boost::program_options::options_description& options)const
   {
-    return NULL;
   }
 
   inline void set_log(bool verbose, std::ostream& log){m_verbose = verbose; m_log = &log;}
@@ -336,66 +356,66 @@ public:
   }
   template<class ELSample>
   inline bool operator()(const ELSample& p, const ELSample& q){
-    assert(SBL::Models::get_sample(p).has_energy());
-    assert(SBL::Models::get_sample(q).has_energy());
+    assert(SBL::Models::get_sample(p).has_height());
+    assert(SBL::Models::get_sample(q).has_height());
     
     bool res = false; // result
 
-    FT h_p = SBL::Models::get_sample(p).get_energy();
-    FT h_q = SBL::Models::get_sample(q).get_energy();
+    FT h_p = SBL::Models::get_sample(p).get_height();
+    FT h_q = SBL::Models::get_sample(q).get_height();
   
 
-  if (h_q > h_p){
-    //FT expo = (h_new - h_near) / (m_Boltz_K*m_T);
+    if (h_q > h_p){
+      //FT expo = (h_new - h_near) / (m_Boltz_K*m_T);
 
-    FT delta_h = h_q - h_p;
-    FT expo = delta_h / (m_Boltz_K*m_T);
-    FT metro = exp ( -expo );
+      FT delta_h = h_q - h_p;
+      FT expo = delta_h / (m_Boltz_K*m_T);
+      FT metro = exp ( -expo );
 
     
-    assert(metro >= 0 && metro <= 1);
-    FT random  = (*dice)();
-    //    (*this->m_log) << "Random accept: "<<random<<std::endl;
-    bool accept_metro = metro > random;
+      assert(metro >= 0 && metro <= 1);
+      FT random  = (*dice)();
+      //    (*this->m_log) << "Random accept: "<<random<<std::endl;
+      bool accept_metro = metro > random;
 
-    // energy increases, but moderate climb accepted
-    if (accept_metro){
-      // decrease temp
-      m_T  /= m_lambda_Tmf; 
-      // reset failure counter
-      m_nb_fails = 0;              
-      Tmf_divisions += 1;
-      res = true;
-    }
-    // climb faile: increase the temperature
-    else{
-      // increment the failure counter and the overall rejection counter
-      m_nb_rejected++;
-      m_nb_fails++;           
-      if(m_nb_fails >= m_nb_fails_max){
-       	m_T *= m_lambda_Tmf; // increase temp	  
+      // energy increases, but moderate climb accepted
+      if (accept_metro){
+	// decrease temp
+	m_T  /= m_lambda_Tmf; 
+	// reset failure counter
+	m_nb_fails = 0;              
+	Tmf_divisions += 1;
+	res = true;
+      }
+      // climb faile: increase the temperature
+      else{
+	// increment the failure counter and the overall rejection counter
+	m_nb_rejected++;
+	m_nb_fails++;           
+	if(m_nb_fails >= m_nb_fails_max){
+	  m_T *= m_lambda_Tmf; // increase temp	  
 	  Tmf_multiplications += 1;
 	  m_nb_fails = 0;
 	}
+      }
     }
-  }
-  // energy decreases: always accept
-  else 
-    {
-      res = true;
-      m_decrease_energy++;
-    }
+    // energy decreases: always accept
+    else 
+      {
+	res = true;
+	m_decrease_energy++;
+      }
 
-  return res;
+    return res;
 
   }
 
   
 
 
-    //Serialization
+  //Serialization
       
-  public:
+public:
 
   friend class access;
 
@@ -419,7 +439,7 @@ class Metropolis_test_with_temperature_tuning_based_on_energy_range{
 
 public:
   typedef NumberType FT;
-typedef boost::mt19937 RNGType;
+  typedef boost::mt19937 RNGType;
   
 protected:
   
@@ -474,9 +494,8 @@ public:
     delete dice;
   }
 
-  inline boost::program_options::options_description* get_options(void)
+  inline void set_options(boost::program_options::options_description& options)const
   {
-    return NULL;
   }
 
   inline void set_log(bool verbose, std::ostream& log){m_verbose = verbose; m_log = &log;}
@@ -511,8 +530,8 @@ public:
   inline void update_bounds(FT energy){
 
     if  (m_curr_max_energy == std::numeric_limits<double>::max()){
-       m_curr_min_energy =  energy;
-       m_curr_max_energy =  energy;
+      m_curr_min_energy =  energy;
+      m_curr_max_energy =  energy;
     }
     else {  
       if (energy < m_curr_min_energy ) m_curr_min_energy =  energy;
@@ -522,53 +541,53 @@ public:
   template<class ELSample>
   inline bool operator()(const ELSample& p, const ELSample& q){
 
-    assert(SBL::Models::get_sample(p).has_energy());
-    assert(SBL::Models::get_sample(q).has_energy());
+    assert(SBL::Models::get_sample(p).has_height());
+    assert(SBL::Models::get_sample(q).has_height());
     
     bool res = false; // result
 
-    FT h_p = SBL::Models::get_sample(p).get_energy();
-    FT h_q = SBL::Models::get_sample(q).get_energy();
+    FT h_p = SBL::Models::get_sample(p).get_height();
+    FT h_q = SBL::Models::get_sample(q).get_height();
     //
     if  (m_curr_max_energy == std::numeric_limits<double>::max()) update_bounds(h_p);
     //  (*this->m_log)<<"Energy range: "<<m_curr_max_energy << " " << m_curr_min_energy<<std::endl;
     // (*this->m_log)<<"energies p & q: "<<h_p<<" " <<h_q<<std::endl;
 
 
-  if (h_q > h_p){
-    //FT expo = (h_new - h_near) / (m_Boltz_K*m_T);
+    if (h_q > h_p){
+      //FT expo = (h_new - h_near) / (m_Boltz_K*m_T);
 
-    FT delta_h = h_q - h_p;
-    FT expo = delta_h / (m_Boltz_K*m_T);
-    FT metro = exp ( -expo );
+      FT delta_h = h_q - h_p;
+      FT expo = delta_h / (m_Boltz_K*m_T);
+      FT metro = exp ( -expo );
 
-    assert(metro >= 0 && metro <= 1);
-    FT random  = (*dice)();
-    // (*this->m_log)<< "Random accept: "<<random<<std::endl;
-    bool accept_metro = metro > 0.5;
+      assert(metro >= 0 && metro <= 1);
+      FT random  = (*dice)();
+      // (*this->m_log)<< "Random accept: "<<random<<std::endl;
+      bool accept_metro = metro > 0.5;
 
-    // energy increases, but moderate climb accepted
-    if (accept_metro){
+      // energy increases, but moderate climb accepted
+      if (accept_metro){
 
-      FT cost_range = m_curr_max_energy - m_curr_min_energy;
-      if (cost_range == 0) cost_range = 1;
+	FT cost_range = m_curr_max_energy - m_curr_min_energy;
+	if (cost_range == 0) cost_range = 1;
 				    
-      // decrease temp
+	// decrease temp
 
-      FT cost_var = (h_q - h_p)/(0.1 * cost_range);
-      m_T  = m_T / pow(2,  cost_var); 
-      // reset failure counter
-      m_nb_fails = 0;              
-      Tmf_divisions += 1;
-      res = true;
-    }
-    // climb faile: increase the temperature
-    else{
-      // increment the failure counter and the overall rejection counter
-      m_nb_rejected++;
+	FT cost_var = (h_q - h_p)/(0.1 * cost_range);
+	m_T  = m_T / pow(2,  cost_var); 
+	// reset failure counter
+	m_nb_fails = 0;              
+	Tmf_divisions += 1;
+	res = true;
+      }
+      // climb faile: increase the temperature
+      else{
+	// increment the failure counter and the overall rejection counter
+	m_nb_rejected++;
 	m_T = m_T * pow(2, m_lambda_Tmf); // increase temp	  
-	  Tmf_multiplications += 1;
-	}
+	Tmf_multiplications += 1;
+      }
     }
     
     // energy decreases: always accept
@@ -578,18 +597,18 @@ public:
 	m_decrease_energy++;
       }
 
-  if (res) update_bounds(h_q);
+    if (res) update_bounds(h_q);
 
-  return res;
+    return res;
 
   }
 
   
 
 
-    //Serialization
+  //Serialization
       
-  public:
+public:
 
   friend class access;
 
@@ -644,9 +663,9 @@ public:
 
 public:
 
-  inline boost::program_options::options_description* get_options(void)
+
+  inline void set_options(boost::program_options::options_description& options)const
   {
-    return NULL;
   }
 
   inline void set_log(bool verbose, std::ostream& log){m_verbose = verbose; m_log = &log;}
@@ -682,9 +701,9 @@ public:
     return str;
   }
 
-   //Serialization
+  //Serialization
       
-  public:
+public:
 
   friend class access;
 
@@ -701,7 +720,7 @@ class BH_Metropolis_test_with_temperature_tuning{
 
 public:
   typedef NumberType FT;
-typedef boost::mt19937 RNGType;
+  typedef boost::mt19937 RNGType;
   
 protected:
   
@@ -759,9 +778,9 @@ public:
 
   inline void set_log(bool verbose, std::ostream& log){m_verbose = verbose; m_log = &log;}
 
-  inline boost::program_options::options_description* get_options(void)
+
+  inline void set_options(boost::program_options::options_description& options)const
   {
-    return NULL;
   }
 
   inline std::string get_name(void)const
@@ -788,50 +807,50 @@ public:
   }
   template<class ELSample>
   inline bool operator()(const ELSample& p, const ELSample& q){
-    assert(SBL::Models::get_sample(p).has_energy());
-    assert(SBL::Models::get_sample(q).has_energy());
+    assert(SBL::Models::get_sample(p).has_height());
+    assert(SBL::Models::get_sample(q).has_height());
     
     bool res = false; // result
 
-    FT h_p = SBL::Models::get_sample(p).get_energy();
-    FT h_q = SBL::Models::get_sample(q).get_energy();
+    FT h_p = SBL::Models::get_sample(p).get_height();
+    FT h_q = SBL::Models::get_sample(q).get_height();
   
-(*this->m_log) << "energies: " << h_q << " " << h_p << std::endl;
-  if (h_q > h_p){
-    //FT expo = (h_new - h_near) / (m_Boltz_K*m_T);
+    (*this->m_log) << "energies: " << h_q << " " << h_p << std::endl;
+    if (h_q > h_p){
+      //FT expo = (h_new - h_near) / (m_Boltz_K*m_T);
 
-    FT delta_h = h_q - h_p;
-    FT expo = delta_h / (m_Boltz_K*m_T);
-    FT metro = exp ( -expo );
+      FT delta_h = h_q - h_p;
+      FT expo = delta_h / (m_Boltz_K*m_T);
+      FT metro = exp ( -expo );
 
-    assert(metro >= 0 && metro <= 1);
-    FT random  = (*dice)();
+      assert(metro >= 0 && metro <= 1);
+      FT random  = (*dice)();
     
-    bool accept_metro = metro > random;
-(*this->m_log) << "metro vs random: " << metro << " " << random << std::endl;
-    // energy increases, but moderate climb accepted
-    if (accept_metro)   res = true;
+      bool accept_metro = metro > random;
+      (*this->m_log) << "metro vs random: " << metro << " " << random << std::endl;
+      // energy increases, but moderate climb accepted
+      if (accept_metro)   res = true;
 
-    // climb faile: increase the temperature
-    else{
-      // increment the failure counter and the overall rejection counter
-      m_nb_rejected++;
+      // climb faile: increase the temperature
+      else{
+	// increment the failure counter and the overall rejection counter
+	m_nb_rejected++;
 
+      }
     }
-  }
-  // energy decreases: always accept
-  else 
-    {
-      res = true;
-      m_decrease_energy++;
-    }
+    // energy decreases: always accept
+    else 
+      {
+	res = true;
+	m_decrease_energy++;
+      }
   
-  if (res) m_nb_accepted++;
- (*this->m_log) << "accepted ? " << res << std::endl;
-  if ((m_nb_rejected + m_nb_accepted) % m_interval_check_temp == 0)
-    adjust_temperature();
+    if (res) m_nb_accepted++;
+    (*this->m_log) << "accepted ? " << res << std::endl;
+    if ((m_nb_rejected + m_nb_accepted) % m_interval_check_temp == 0)
+      adjust_temperature();
   
-  return res;
+    return res;
 
   }
   inline void adjust_temperature(){
@@ -844,9 +863,9 @@ public:
     (*this->m_log) << "adjusting temperature: " << m_T << std::endl;
   }
 
-    //Serialization
+  //Serialization
       
-  public:
+public:
 
   friend class access;
 
