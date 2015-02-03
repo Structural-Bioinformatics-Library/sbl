@@ -72,6 +72,7 @@ set_parameters_for_landscape(SBL::Modules::Loader_base& loader, SBL::Modules::Mo
 		      explorer_module.get_extender(),
 		      explorer_module.get_acceptor(),
 		      explorer_module.get_stopper());
+  explorer_module.get_maximal_number_of_samples() = params_loader.get_nb_samples();
 }
 
 template <class Traits>

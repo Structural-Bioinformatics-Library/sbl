@@ -241,7 +241,6 @@ public:
   template <class LandscapeRep>
   inline void update(LandscapeRep& landscape){
     m_current_nb_samples = landscape.number_of_samples();
-    (*this->m_log)<<"Nb od sampels: "<<  m_current_nb_samples<<m_nb_samples<<std::endl;
   }
   inline void force_stop(){
     (*this->m_log)<<"force stop"<<std::endl;
@@ -317,7 +316,7 @@ public:
   inline void set_options(boost::program_options::options_description& options)const
   {
     options.add_options()
-      ("multi-check-point,c", boost::program_options::value<std::string>(&Self::s_check_point_file_name), 
+      ("multi-check-point", boost::program_options::value<std::string>(&Self::s_check_point_file_name), 
        "Stop the algo when the check points basins have been visited");
   }
 
@@ -463,7 +462,7 @@ public:
   inline void set_options(boost::program_options::options_description& options)const
   {
     options.add_options()
-      ("multi-check-point,c", boost::program_options::value<std::string>(&Self::s_check_point_file_name), 
+      ("multi-check-point", boost::program_options::value<std::string>(&Self::s_check_point_file_name), 
        "Stop the algo when the check points basins have been visited");
   }
 

@@ -194,11 +194,13 @@ public:
 
       
     }
+
     //if the point p hasnt been added to the tree than add it now
     if (!SBL::Models::get_sample(p).has_secondary_index()){
       record_sample(p);
-      select.update_query(p);
-      (*this->m_log)<<"updating with secondary index"<<std::endl;
+      if(!select.is_existing(p))
+	select.update_query(p);
+      //	(*this->m_log)<<"updating with secondary index"<<std::endl;
       stop.update(*this);
     }
 
@@ -208,7 +210,7 @@ public:
       //u = record_sample(p);
       select.update_query(p);
       stop.update(*this);
-      (*this->m_log)<<"updating with init"<<std::endl;
+      //      (*this->m_log)<<"updating with init"<<std::endl;
 
 
     }
@@ -217,6 +219,7 @@ public:
     v = record_sample(q);
 	
     //add the edge
+    assert(SBL::Models::get_sample(p).has_secondary_index());
     u = SBL::Models::get_sample(p).get_secondary_index();
     Edge e = boost::add_edge(v,u, tree).first;
 

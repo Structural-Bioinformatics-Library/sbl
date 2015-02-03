@@ -196,7 +196,7 @@ namespace SBL
       : m_anns(n, NULL)
     {
       for(unsigned i = 0; i < n; i++)
-	this->m_anns.push_back(new RandomizedANN(ann));
+	this->m_anns[i] = new RandomizedANN(ann);
     }
 
     template<class RandomizedANN, class IsLowerPoint>
