@@ -105,13 +105,13 @@ public:
   }
 
   inline void set_energy(EL_sample& p){
-    if(!SBL::Models::get_sample(p).has_energy())
-      SBL::Models::get_sample(p).set_energy(m_eval_h(SBL::Models::get_sample(p)));
-    assert(SBL::Models::get_sample(p).has_energy());
+    if(!SBL::Models::get_sample(p).has_height())
+      SBL::Models::get_sample(p).set_height(m_eval_h(SBL::Models::get_sample(p)));
+    assert(SBL::Models::get_sample(p).has_height());
   }
   inline const FT& get_energy(EL_sample& p){
     this->set_energy(p);
-    return SBL::Models::get_sample(p).get_energy();
+    return SBL::Models::get_sample(p).get_height();
   }
   template<class SampleSelector, class SampleExtender, class AcceptTest, class StopCriterion>
   inline void update_params(SampleSelector& select, SampleExtender& extend, AcceptTest& accept, StopCriterion& stop){
@@ -148,8 +148,8 @@ public:
 
   template<class SampleSelector, class SampleExtender, class AcceptTest, class StopCriterion>
   inline bool record_samples_and_update_params(EL_sample& p, EL_sample& q, SampleSelector& select, AcceptTest& accept, SampleExtender& extend, StopCriterion& stop){
-    assert(SBL::Models::get_sample(p).has_energy());
-    assert(SBL::Models::get_sample(q).has_energy());
+    assert(SBL::Models::get_sample(p).has_height());
+    assert(SBL::Models::get_sample(q).has_height());
 
     
     if(select.is_existing(q, get_layer(q)))
@@ -157,10 +157,10 @@ public:
 
     if (init() && !select.is_existing(p, get_layer(p)))
       {
-      unsigned layer_p = record_sample(p);
+      // unsigned layer_p = record_sample(p);
 
       select.update_query(p, m_current_layer);
-      // (*this->m_log)<<"Layer of p "<< layer_p<<" "<<p.get_energy()<<std::endl;
+      // (*this->m_log)<<"Layer of p "<< layer_p<<" "<<p.get_height()<<std::endl;
 
 
     }

@@ -82,7 +82,7 @@ public:
   }
 
     inline EL_sample get_next_sample_moveset_i(const EL_sample& qnear, const FT& delta){
-      assert(qnear->get_point().dimension() == SBL::Models::get_sample(this->q_last_gen).get_point().dimension() );
+      assert(SBL::Models::get_sample(qnear).get_point().dimension() == SBL::Models::get_sample(this->q_last_gen).get_point().dimension() );
       double distance = (*m_dist)(qnear, this->q_last_gen);
 
       assert(distance > 0);

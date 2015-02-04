@@ -1,3 +1,4 @@
+#include <SBL/Models/Points_d_file_loader.hpp>
 #include <SBL/Models/Sample_manipulators.hpp>
 #include <CGAL/Random.h>
 
@@ -294,8 +295,9 @@ public:
 
   T_Sample_selector_for_stratified_RRT(unsigned nb_selectors = 2)
     : m_sample_selectors(nb_selectors, NULL),
-      m_sample_gen(NULL),
-      m_current_layer(1)
+      m_current_layer(1),
+      m_sample_gen(NULL)
+      
   { 
     for(unsigned i = 0; i < m_sample_selectors.size(); i++)
       m_sample_selectors[i] = new Sample_selector_for_RRT();
@@ -322,6 +324,12 @@ public:
   inline void set_sample_gen(Sample_generator& sample_gen){
     m_sample_gen = &sample_gen;
     for (unsigned i = 0; i < m_sample_selectors.size(); i++) m_sample_selectors[i]->set_sample_gen(*m_sample_gen);
+  }
+  inline const EL_sample& get_last_generated_sample(void)const
+  {
+    //Is it right ????
+    assert(false);
+    return m_sample_selectors[m_current_layer]->get_last_generated_sample();
   }
   inline void set_options(boost::program_options::options_description& options)const
   {

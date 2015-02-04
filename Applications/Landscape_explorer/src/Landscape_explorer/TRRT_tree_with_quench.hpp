@@ -228,6 +228,9 @@ public:
       
     } 
 
+    //this variable was not declared: what to do ????
+    assert(false);
+    bool check_point_reached = false;
     if (check_point_reached) {
       accept.update(nb_fails_refinement);
       m_nb_fails_exploration++;
@@ -243,7 +246,7 @@ public:
     std::pair<bool, EL_sample> p_quenched = quench(p);
     
     if (p_quenched.first ){
-      (*this->m_log)<<"Minimized sample of energy "<< SBL::Models::get_sample(p).get_height()
+      (*this->m_log)<<"Minimized sample of energy "<< SBL::Models::get_sample(p).get_height() << std::endl;
       this->set_energy(p_quenched.second);
       
       typename EL_sample_set_with_energy_cmp::iterator it = m_ref_minima.find(p_quenched.second);

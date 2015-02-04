@@ -4,6 +4,7 @@
 
 //BLN Model
 #include <SBL/Models/BLN_conformation.hpp>
+#include <BLN/BLN_energy_evaluator.hpp>
 #include "BLN_sample_generators.hpp"
 
 //Sample representation
@@ -62,10 +63,28 @@ typedef T_Elevated_sample<Sample_rep>*          EL_sample;
 
 typedef Kernel_d::Squared_distance_d      Squared_distance;      
 
-typedef SBL::CSB::T_Least_RMSD_cartesian<Sample_rep>            LRMSD;
 
 
                      
+struct LRMSD
+{
+
+  typedef Kernel_d                Kernel;
+  typedef Squared_distance::FT    FT;
+  typedef EL_sample               Point;
+  typedef SBL::CSB::T_Least_RMSD_cartesian<Sample_rep>  Base_distance;
+
+private:
+  Squared_distance m_squared_distance;
+
+  
+public:
+  inline FT operator()(const EL_sample& p, const EL_sample& q)const
+  {
+    return Base_distance()(SBL::Models::get_sample(p), SBL::Models::get_sample(q));
+  }
+};
+
 struct Euclidean_distance
 {
 
@@ -85,7 +104,7 @@ public:
   }
 };
 
-typedef T_BLN_energy_evaluator<EL_sample, NT>              BLN_energy_evaluator;
+typedef T_BLN_energy_evaluator<NT>                         BLN_energy_evaluator;
 typedef T_BLN_sample_with_energy_generator<EL_sample, NT>  BLN_sample_generator;
 
 
@@ -133,7 +152,7 @@ void parse_command_line(int argc, char *argv[], Options& options)
     ("energy-max,e", boost::program_options::value<double>(&options.emax)->default_value(-1), "Treshold for energy")
     ("delta-displace,d", boost::program_options::value<double>(&options.delta_displace)->default_value(-1), "Delta distance for generating energetic profile ")
     ("histograms-of-energies,h", boost::program_options::value<unsigned>(&options.nb_neighbours)->default_value(0), "Plots the histograms of energies around the samples; Precise the number of random points around a sample")
-    ("extend-mode,m", boost::program_options::value<std::string>(&options.extend_mode)->default_value("a"), "Plots the histograms of energies around the samples; Precise the number of random points around a sample");
+    ("extend-mode,m", boost::program_options::value<std::string>(&options.extend_mode)->default_value("a"), "Plots the histograms of energies around the samples; Precise the number of random points around a sample")
     ("mirror-mode,M", boost::program_options::value<bool>(&options.mirror_test)->default_value(true), "Consider the mirror point also when comparing with wales minima, default true");
 
   boost::program_options::variables_map vm; 
@@ -168,10 +187,10 @@ OutputIterator generate_probes(const Options& options, BLN_sample_generator& s_g
   while(nb_samples_generated < options.generate)
     {
       EL_sample s = s_gen();
-      double energy = e_eval(s);
+      double energy = e_eval(SBL::Models::get_sample(s));
       if (energy <=  options.emax)
 	{
-	  SBL::Models::get_sample(s).set_energy(energy);
+	  SBL::Models::get_sample(s).set_height(energy);
 	  *out = s;
 	  out++;
 	  nb_samples_generated++;
@@ -224,8 +243,8 @@ OutputIterator load_probes(const Options& options, OutputIterator out)
   std::cout<<"Samples : "<<samples.size()<<std::endl;
   for(unsigned i =0; i< samples.size(); i++)
     {
-      double energy = e_eval(samples[i]);
-      SBL::Models::get_sample(samples[i]).set_energy(energy);
+      double energy = e_eval(SBL::Models::get_sample(samples[i]));
+      SBL::Models::get_sample(samples[i]).set_height(energy);
       *out = samples[i];
       out++;
     }
@@ -263,10 +282,10 @@ OutputIterator load_from_bin(const Options& options, OutputIterator out)
   for(typename std::list<EL_sample>::const_iterator 
 	it = samples.begin(); it != samples.end(); it++)
     {
-      double energy = e_eval(*it);
+      double energy = e_eval(SBL::Models::get_sample(*it));
 
       if (energy <=  options.emax){
-	SBL::Models::get_sample(*it).set_energy(energy);
+	SBL::Models::get_sample(*it).set_height(energy);
 	*out = *it;
 	out++;}
     }
@@ -284,7 +303,7 @@ OutputIterator load_from_samples(const Options& options, OutputIterator out)
   // std::ofstream out_wales_100(wales_100.c_str());
 
   File_loader file_loader;
-  file_loader.m_file_names.push_back(options.wales_filename_sample.c_str());
+  file_loader.get_file_names().push_back(options.wales_filename_sample.c_str());
   file_loader.load();
 
   std::vector<EL_sample> samples;
@@ -301,14 +320,14 @@ OutputIterator load_from_samples(const Options& options, OutputIterator out)
     }
   for(unsigned i =0; i< samples.size(); i++)
     {
-      double energy = e_eval(samples[i]);
+      double energy = e_eval(SBL::Models::get_sample(samples[i]));
 
       //   std::cout<<"Wales energy"<<energy<< "of point"<<samples[i].get_point()<< std::endl;
 
       if (energy <=  options.emax)
 	{
 	  // out_wales_100 << samples[i].get_point()<<std::endl;
-	  SBL::Models::get_sample(samples[i]).set_energy(energy);
+	  SBL::Models::get_sample(samples[i]).set_height(energy);
 	  *out = samples[i];
 	  //std::cout<<"Wales energy under 100"<<energy<<std::endl;
 	  out++;
@@ -391,12 +410,12 @@ int main(int argc, char *argv[])
 				 SBL::Models::get_sample(*it).get_mirror_point().cartesian_end(), 
 				 mirror);
 	EL_sample p_mirror =  nng(mirror);
-	// out_comp << dist(*it, p) << " " << it->get_energy() << " " << p.get_energy() <<std::endl;
+	// out_comp << dist(*it, p) << " " << it->get_height() << " " << p.get_height() <<std::endl;
 	typename std::set<EL_sample>::iterator found = matched_minima.find(p);
 	double dista = nng.get_distance(*it, p);
 	double dist_mirror = nng.get_distance(mirror, p_mirror);
 	std::cout<< SBL::Models::get_sample(*it)<<std::endl<< SBL::Models::get_sample(mirror)<< std::endl<< "dist : "<< nng.get_distance(mirror, *it)<<" " << dist(p_mirror, p)<<std::endl;
-	out_comp << dista << " " << dist_mirror<<" "<< SBL::Models::get_sample(*it).get_energy() << " " << SBL::Models::get_sample(p).get_energy() <<std::endl;
+	out_comp << dista << " " << dist_mirror<<" "<< SBL::Models::get_sample(*it).get_height() << " " << SBL::Models::get_sample(p).get_height() <<std::endl;
 
 	if ((dista <= 1e-3 || dist_mirror <= 1e-3) && found == matched_minima.end()){
 	  cont_common++;
@@ -434,7 +453,7 @@ int main(int argc, char *argv[])
   //samples to compare work
   Euclidean_distance dist;
   NNG_query knn;
-  unsigned nb_pivots = 10;
+  //  unsigned nb_pivots = 10;
   std::cout << "number of samples: " << sample2energy_map_samples.size() << std::endl;
   std::cout << "number of probes: " << sample2energy_map_probes.size() << std::endl;
   if (options.delta_displace != -1){
