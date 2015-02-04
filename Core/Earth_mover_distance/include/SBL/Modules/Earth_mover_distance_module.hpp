@@ -470,7 +470,7 @@ namespace SBL
 	  Distance_on_Point_dD_for_graph dist(input_spe.get_source_graph(), input_spe.get_target_graph());
 	  this->m_emd_engine.emd_wcc = new EMD_WCC_engine(*this->m_info_source, *this->m_info_target, dist);
 	
-	  this->m_emd_engine.emd_wcc->dump_LP_into_MPS_file("linear_program_solver_input.mps", 0, out, verbose);
+	  this->m_emd_engine.emd_wcc->dump_LP_into_MPS_file("linear_program_solver_input.mps", out, verbose);
 	  this->m_emd_engine.emd_wcc->process_with_lp_solve("linear_program_solver_input.mps", out, verbose);
 	  
 	  Transportation_plan& tplan = this->m_emd_engine.emd_wcc->get_transportation_plan();
@@ -483,7 +483,7 @@ namespace SBL
 		out << std::endl;
 	      this->m_emd_engine.emd_wcc_sym = new EMD_WCC_engine(*this->m_info_target, *this->m_info_source, dist_sym);
 	
-	      this->m_emd_engine.emd_wcc_sym->dump_LP_into_MPS_file("linear_program_solver_input_sym.mps", 0, out, verbose);
+	      this->m_emd_engine.emd_wcc_sym->dump_LP_into_MPS_file("linear_program_solver_input_sym.mps", out, verbose);
 	      this->m_emd_engine.emd_wcc_sym->process_with_lp_solve("linear_program_solver_input_sym.mps", out, verbose);
 	  
 	      Transportation_plan& tplan_sym = this->m_emd_engine.emd_wcc_sym->get_transportation_plan();
@@ -580,17 +580,6 @@ namespace SBL
     T_Earth_mover_distance_module<ModuleInput, ModuleTraits>::
     print_transportation_plan_graph(const std::string& prefix, TransportationPlan& tplan)
     {
-      //construct maps from vertices to their names in the dot graph
-      std::map<typename boost::graph_traits<EMD_graph>::vertex_descriptor, unsigned> to_indices_source;
-      std::map<typename boost::graph_traits<EMD_graph>::vertex_descriptor, unsigned> to_indices_target;
-      unsigned i = 0;
-      for(typename boost::graph_traits<EMD_graph>::vertex_iterator
-	    it = boost::vertices(this->m_info_source->get_graph()).first; it != boost::vertices(this->m_info_source->get_graph()).second; it++, i++)
-	to_indices_source.insert(std::make_pair(*it, i));
-      i = 0;
-      for(typename boost::graph_traits<EMD_graph>::vertex_iterator
-	    it = boost::vertices(this->m_info_target->get_graph()).first; it != boost::vertices(this->m_info_target->get_graph()).second; it++, i++)
-	to_indices_target.insert(std::make_pair(*it, i));
 
       std::string dot_file_name = prefix + "_transportation_plan.dot";
       std::ofstream out(dot_file_name.c_str());
@@ -598,47 +587,36 @@ namespace SBL
       out << "graph TransportationPlan {" << std::endl;
       out << "rankdir=TB" << std::endl;
 
-      std::ostringstream oss_source;
-      boost::write_graphviz(oss_source, this->m_info_source->get_graph());
-      std::istringstream iss_source(oss_source.str());
-      std::string line;
 
-      std::ostringstream oss_target;
-      boost::write_graphviz(oss_target, this->m_info_target->get_graph());
-      std::istringstream iss_target(oss_target.str());
-      out << "subgraph cluster_target {" << std::endl;
-      out << "label=\"target\"" << std::endl;
-      do
-	{
-	  std::getline(iss_target, line);
-	  if(line.find("}") != std::string::npos)
-	    continue;
-	  boost::regex re_vertex("(\\d+)");
-	  if(boost::regex_search(line, re_vertex))
-	    {
-	      std::string new_line = boost::regex_replace(line, re_vertex, "T\\1");
-	      out << new_line << std::endl;
-	    }
-	}
-      while(line.find("}") == std::string::npos);
-      out << "}" << std::endl;
-
+      std::map<typename boost::graph_traits<EMD_graph>::vertex_descriptor, unsigned> to_indices_source;
+      unsigned i = 0;
       out << "subgraph cluster_source {" << std::endl;
       out << "label=\"source\"" << std::endl;
-      do
+      for(typename boost::graph_traits<EMD_graph>::vertex_iterator
+	    it = boost::vertices(this->m_info_source->get_graph()).first; it != boost::vertices(this->m_info_source->get_graph()).second; it++, i++)
 	{
-	  std::getline(iss_source, line);
-	  if(line.find("}") != std::string::npos)
-	    continue;
-	  boost::regex re_vertex("(\\d+)");
-	  if(boost::regex_search(line, re_vertex))
-	    {
-	      std::string new_line = boost::regex_replace(line, re_vertex, "S\\1");
-	      out << new_line << std::endl;
-	    }
+	  out << "S" << i << ";" << std::endl;
+	  to_indices_source.insert(std::make_pair(*it, i));
 	}
-      while(line.find("}") == std::string::npos);
+      for(unsigned j = 0; j + 1 < i; j++)
+	out << "S" << j << "--" << "S" << (j+1) << "[style=invis];" << std::endl;
       out << "}" << std::endl;
+
+
+      std::map<typename boost::graph_traits<EMD_graph>::vertex_descriptor, unsigned> to_indices_target;
+      i = 0;
+      out << "subgraph cluster_target {" << std::endl;
+      out << "label=\"target\"" << std::endl;
+      for(typename boost::graph_traits<EMD_graph>::vertex_iterator
+	    it = boost::vertices(this->m_info_target->get_graph()).first; it != boost::vertices(this->m_info_target->get_graph()).second; it++, i++)
+	{
+	  out << "T" << i << ";" << std::endl;
+	  to_indices_target.insert(std::make_pair(*it, i));
+	}
+      for(unsigned j = 0; j + 1 < i; j++)
+	out << "T" << j << "--" << "T" << (j+1) << "[style=invis];" << std::endl;
+      out << "}" << std::endl;
+
       out << std::setprecision(2);
       for(typename TransportationPlan::Edge_vv_to_flow::const_iterator 
 	    it = tplan.get_edge_to_flow_map().begin(); it != tplan.get_edge_to_flow_map().end(); it++)

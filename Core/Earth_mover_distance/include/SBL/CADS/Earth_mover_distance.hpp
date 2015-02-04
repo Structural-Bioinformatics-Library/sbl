@@ -98,7 +98,8 @@ public:
   // http://en.wikipedia.org/wiki/MPS_%28format%29  : MPS file format for LP
   //void set_LP(std::list<Vertex_info>& source, std::list<Vertex_info>& demand);
   // void compute_flow_unit_costs();
-  void dump_LP_into_MPS_file(std::string ofname, Flow_cost_NT reference_flow, std::ostream& out_stats, bool verbose);
+  // void dump_LP_into_MPS_file(std::string ofname, Flow_cost_NT reference_flow, std::ostream& out_stats, bool verbose);
+  void dump_LP_into_MPS_file(std::string ofname, std::ostream& out_stats, bool verbose);
   void solve_LP(std::string mps_fname, std::ostream& out_stats, bool verbose);
   void process_with_lp_solve(std::string ifname, std::ostream& out_stats, bool verbose);
   
@@ -122,7 +123,8 @@ public:
 // NB: the source and demand nodes are identified by their indices
 template<class VertexInfoAccessor, class DistanceBetweenVertices>
 void T_Earth_mover_distance<VertexInfoAccessor,DistanceBetweenVertices>::
-dump_LP_into_MPS_file(std::string ofname, Flow_cost_NT reference_flow, std::ostream& out_stats = std::cout, bool verbose = true)
+// dump_LP_into_MPS_file(std::string ofname, Flow_cost_NT reference_flow, std::ostream& out_stats = std::cout, bool verbose = true)
+dump_LP_into_MPS_file(std::string ofname, std::ostream& out_stats = std::cout, bool verbose = true)
 {
   Vertex_iterator   sib, sie, dib, die; // iterator on the vertices of the source and demand
   double cumulative_mass_source = 0;
@@ -136,19 +138,29 @@ dump_LP_into_MPS_file(std::string ofname, Flow_cost_NT reference_flow, std::ostr
   for( ; dib != die; dib++)
     cumulative_mass_demand+= m_info_demand.get_mass_static(*dib);
 
-  if(cumulative_mass_source < cumulative_mass_demand)
-    {
-      double epsilon = 2*(cumulative_mass_demand - cumulative_mass_source) / boost::num_vertices(m_info_source.get_graph());
-      m_info_source.correct_static_mass_by_epsilon(epsilon);
-    }
+  //TODO:
+
+  //This epsilon correction is not anymore used since source can be
+  //lower than demand However, do we keep the epsilon correction in
+  //cases of precision errors ? (e.g, demand should be equal to
+  //source, but errors give source < demand)
+
+  // if(cumulative_mass_source < cumulative_mass_demand)
+  //   {
+  //     double epsilon = 2*(cumulative_mass_demand - cumulative_mass_source) / boost::num_vertices(m_info_source.get_graph());
+  //     m_info_source.correct_static_mass_by_epsilon(epsilon);
+  //   }
 
 
 
-  bool yesno = true;
-  if(reference_flow > 0) {
-    yesno = false;
-  }
-  Flow_cost_NT lower_bound_parameter = reference_flow;
+  //compute the volume of sources and demands: if sources is greater
+  //or equal to demands, use simplest version; otherwise use general
+  //LP.
+  bool is_source_geq_demand = !(cumulative_mass_source < cumulative_mass_demand);
+  // if(reference_flow > 0) {
+  //   is_source_geq_demand = false;
+  // }
+  Flow_cost_NT lower_bound_parameter = std::min(cumulative_mass_source, cumulative_mass_demand);
   // Flow_cost_NT upper_bound_parameter = reference_flow + 1.0;
 
   if(verbose)
@@ -177,7 +189,7 @@ dump_LP_into_MPS_file(std::string ofname, Flow_cost_NT reference_flow, std::ostr
   for( ; dib != die; dib++){
     v_d = *dib;
     int j = m_info_demand.get_index(v_d);
-    if(yesno) {
+    if(is_source_geq_demand) {
       // demand nodes: equality for each vertex
       std::string def_bound_demand_constraints = boost::str(boost::format(" E EQN%d") % j);
       out << def_bound_demand_constraints << "\n";
@@ -188,7 +200,7 @@ dump_LP_into_MPS_file(std::string ofname, Flow_cost_NT reference_flow, std::ostr
     }
   }
 
-  if(!yesno) {
+  if(!is_source_geq_demand) {
     std::string def_global_lower_bound = boost::str(boost::format(" G LIMC1"));
     out << def_global_lower_bound << "\n";
     // std::string def_global_upper_bound = boost::str(boost::format(" L LIMD1"));
@@ -210,6 +222,7 @@ dump_LP_into_MPS_file(std::string ofname, Flow_cost_NT reference_flow, std::ostr
     for(; dib != die; dib++){
       v_d = *dib;
       int j = m_info_demand.get_index(v_d);
+
       // Flow_cost_NT c = Distance_between_vertices() ( g_source[*sib], g_demand[*dib] );
       Flow_cost_NT c = m_dist_calc( *sib, *dib );
       
@@ -221,7 +234,7 @@ dump_LP_into_MPS_file(std::string ofname, Flow_cost_NT reference_flow, std::ostr
       std::string var_production = boost::str(boost::format(" source_%d_demand_%d LIM%d 1") % i % j % i);
       out << var_production << "\n";
 
-      if(yesno) {
+      if(is_source_geq_demand) {
 	// constraint on this variable wrt demand node
 	std::string var_demand = boost::str(boost::format(" source_%d_demand_%d EQN%d 1") % i % j % j);
 	out << var_demand << "\n";
@@ -257,7 +270,7 @@ dump_LP_into_MPS_file(std::string ofname, Flow_cost_NT reference_flow, std::ostr
     v_d = *dib;
     int j = m_info_demand.get_index(v_d);
     double dem = m_info_demand.get_mass_static(v_d);
-    if(yesno) {
+    if(is_source_geq_demand) {
       std::string bound_demand_constraints = boost::str(boost::format(" RHS1 EQN%d %.20f") % j % dem);
       out << bound_demand_constraints << "\n";
     } else {
