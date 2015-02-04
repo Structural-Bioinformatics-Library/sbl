@@ -238,8 +238,8 @@ namespace SBL
     T_Buried_surface_area_with_labels_module<ModuleTraits>::
     T_Buried_surface_area_with_labels_module(const Self& other)
       : Base(),
-	m_alpha_complex(NULL),
-	m_buried_surface_area(NULL)
+	m_alpha_complex(other.m_alpha_complex),
+	m_buried_surface_area(other.m_buried_surface_area)
     {
     }
 

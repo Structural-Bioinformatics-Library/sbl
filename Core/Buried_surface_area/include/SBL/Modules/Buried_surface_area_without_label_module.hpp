@@ -252,7 +252,7 @@ namespace SBL
       : Base(),
 	m_alpha_complex(other.m_alpha_complex),
 	m_is_in_partner(other.m_is_in_partner),
-	m_buried_surface_area(NULL)
+	m_buried_surface_area(other.m_buried_surface_area)
     {
     }
   

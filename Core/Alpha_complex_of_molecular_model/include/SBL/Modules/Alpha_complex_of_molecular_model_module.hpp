@@ -297,7 +297,9 @@ namespace SBL
     T_Alpha_complex_of_molecular_model_module<ModuleTraits>::
     T_Alpha_complex_of_molecular_model_module(const Self& other)
       : Base(),
-	m_alpha_complex(NULL)	
+	m_particles(other.m_particles),
+	m_triangulation(other.m_triangulation),
+	m_alpha_complex(other.m_alpha_complex)	
     {
     }
   
