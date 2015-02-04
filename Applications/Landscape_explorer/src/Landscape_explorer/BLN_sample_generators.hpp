@@ -1,7 +1,6 @@
-#ifndef _SAMPLE_GENERATORS_HPP_
-#define _SAMPLE_GENERATORS_HPP_
+#ifndef _BLN_SAMPLE_GENERATORS_HPP_
+#define _BLN_SAMPLE_GENERATORS_HPP_
 
-#include <BLN/MC_toolbox.hpp>
 #include <BLN/BLN_toolbox.hpp>
 #include <SBL/Models/Sample_manipulators.hpp>
 #include <SBL/Models/Points_d_file_loader.hpp>
@@ -23,8 +22,6 @@ public:
 protected: 
   //an instance of BLN toolbox, (BLN.cpp wrapped in a class)
   BLN_toolbox m_bln_toolbox;
-  //an instance of MC toolbox, (MC.cpp wrapped in a class)
-  MC_toolbox m_mc_toolbox;
 
   Bounding_box_d m_bbox;
 
@@ -98,8 +95,6 @@ public:
 protected: 
   //an instance of BLN toolbox, (BLN.cpp wrapped in a class)
   BLN_toolbox m_bln_toolbox;
-  //an instance of MC toolbox, (MC.cpp wrapped in a class)
-  MC_toolbox m_mc_toolbox;
 
   Bounding_box_d m_bbox;
   unsigned       m_is_init_bbox;
@@ -206,9 +201,6 @@ private:
              
 
 protected: 
-  //an instance of BLN toolbox, (BLN.cpp wrapped in a class)
-  BLN_toolbox m_bln_toolbox;
-  //an instance of MC toolbox, (MC.cpp wrapped in a class)
 
   bool      m_is_initialized;
   static std::string                   s_random_points_file_name;
@@ -286,46 +278,5 @@ public:
 
 template <class PointD, class ELSample, class NumberType>
 std::string T_BLN_sample_with_energy_generator_from_file<PointD, ELSample, NumberType>::s_random_points_file_name = "";
-
-
-template <class ELSample, class NumberType = double>
-class T_BLN_energy_evaluator{
-
-public:
-  typedef NumberType FT;
-private:
-  static BLN_toolbox bln_toolbox;
-  
-  // Chain conformation variables
-  const static int n = NATOMS;
-     
-  double q[3*n]; 
-  double radii[n][n];
-  double dist_prev[n];
-  double x_prod[n], bond_angle[n], tor_angle[n];
-  double costor[n], sinbond[n];
-  // Calculate energy
-  static const double rk_r = 231.2;
-  static const double rk_theta = 20.0;
-
-public:
-  FT operator()(const ELSample& p){
-
-
-    //fill in the array of coordinates (internal)
-    for(unsigned i = 0; i < 3*n; i++ ) q[i] = CGAL::to_double(SBL::Models::get_sample(p).cartesian(i));
-
-    //get the internal coordinates
-    bln_toolbox.get_int_coords(q, dist_prev, bond_angle, tor_angle, radii, costor);
-
-    double energy;
-    //retrieve the energy: internal coords needed
-    bln_toolbox.get_energy(bond_angle, tor_angle, radii, costor, rk_r, rk_theta, energy);
-    //    std::cout << "Energy is " << energy << "\n";
-    return FT(energy);
-  }
-};
-template <class ELSample, class NumberType> 
-BLN_toolbox T_BLN_energy_evaluator<ELSample, NumberType>::bln_toolbox;
 
 #endif

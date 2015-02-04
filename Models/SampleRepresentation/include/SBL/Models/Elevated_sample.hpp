@@ -31,9 +31,9 @@ namespace SBL
 
     private:
 
-      bool       m_has_height;
-
       HeightType m_height;
+
+      bool       m_has_height;
 
       static HeightType s_delta_height_threshold;
 

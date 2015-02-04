@@ -1,28 +1,33 @@
-#include <BLN/BLN_toolbox.hpp>
+//Geometry
+#include <CGAL/Cartesian_d.h>
+#include <CGAL/Cartesian.h>
+#include <SBL/CSB/Least_RMSD_cartesian.hpp>
+
+//BLN Model
+#include <SBL/Models/BLN_conformation.hpp>
+#include <BLN/BLN_energy_evaluator.hpp>
+#include "BLN_sample_generators.hpp"
+#include "BLN_sample_extenders.hpp"
+
+//Sample representation
+#include <SBL/Models/Elevated_sample.hpp>
+#include <SBL/Models/Sample_manipulators.hpp>
+
+//Spatial Search
 #include <SBL/CADS/NN_naive.hpp>
 #include <SBL/CADS/ANN_metric_space_proximity_tree.hpp>
 #include <SBL/CADS/ANN_meta.hpp>
-#include <SBL/CSB/Least_RMSD_cartesian.hpp>
-#include <BLN/MC_toolbox.hpp>
-#include <SBL/Models/Sample_manipulators.hpp>
-#include <SBL/Models/BLN_conformation.hpp>
-#include <SBL/Models/Elevated_sample.hpp>
 
-#include "Landscape_explorer_traits.hpp"
-#include "Landscape_explorer_workflow.hpp"
-
-
-#include "Parameters_loader_for_landscape_explorer.hpp"
-#include "Sample_generators.hpp"
-#include "Sample_selectors.hpp"
-#include "Sample_extenders.hpp"
+//Explorer
 #include "TRRT_tree.hpp"
-
+#include "Parameters_loader_for_landscape_explorer.hpp"
 #include "Acceptance_tests.hpp"
+#include "Sample_selectors.hpp"
 #include "Stop_criterions.hpp"
 
-#include <CGAL/Cartesian_d.h>
-#include <CGAL/Cartesian.h>
+//Workflow
+#include "Landscape_explorer_traits.hpp"
+#include "Landscape_explorer_workflow.hpp"
 
 
 
@@ -114,7 +119,7 @@ typedef SBL::CADS::T_ANN_meta<ANN_proximity_tree>                            NNG
 
 typedef Parameters_loader_for_TRRT<NT>                                Parameters_loader;
 
-typedef T_BLN_energy_evaluator<EL_sample, NT>                                   Height_evaluator;
+typedef T_BLN_energy_evaluator<NT>                                    Height_evaluator;
 
 typedef T_BLN_sample_with_energy_generator_from_file<Kernel_d::Point_d, EL_sample, double>                         Sample_generator;
 

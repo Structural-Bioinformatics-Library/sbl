@@ -85,7 +85,6 @@ public:
   inline T_Multitple_acceptance_tests(void)
     : m_number_of_tests(0)   
   {
-    unsigned nb_tests = 0;
     if(this->m_test_1.get_name().compare("none") != 0)
       {
 	this->m_number_of_tests++;
@@ -307,7 +306,7 @@ protected:
 public:
 
 
-  Metropolis_test_with_temperature_tuning(): m_nb_fails(0), m_nb_rejected(0), m_decrease_energy(0),  Tmf_multiplications(0), Tmf_divisions(0) 
+  Metropolis_test_with_temperature_tuning(): m_nb_fails(0), Tmf_multiplications(0), Tmf_divisions(0) , m_nb_rejected(0), m_decrease_energy(0)
   {
     rng = new RNGType(time(NULL));
 
@@ -479,7 +478,7 @@ protected:
 public:
 
 
-  Metropolis_test_with_temperature_tuning_based_on_energy_range(): m_nb_fails(0), m_nb_rejected(0), m_decrease_energy(0),  Tmf_multiplications(0), Tmf_divisions(0),m_curr_min_energy(std::numeric_limits<double>::min()) ,m_curr_max_energy(std::numeric_limits<double>::max())
+  Metropolis_test_with_temperature_tuning_based_on_energy_range(): m_nb_fails(0), m_curr_max_energy(std::numeric_limits<double>::max()), m_curr_min_energy(std::numeric_limits<double>::min()) ,  Tmf_multiplications(0), Tmf_divisions(0), m_nb_rejected(0), m_decrease_energy(0)
   {
     rng = new RNGType(time(NULL));
 
@@ -761,7 +760,15 @@ protected:
 public:
 
 
-  BH_Metropolis_test_with_temperature_tuning(): m_nb_fails(0), m_nb_rejected(0), m_nb_accepted(0), m_decrease_energy(0),  Tmf_multiplications(0), Tmf_divisions(0), m_interval_check_temp(30), m_proba_accept(0.3) 
+  BH_Metropolis_test_with_temperature_tuning():
+    m_nb_fails(0),
+    m_proba_accept(0.3), 
+    m_interval_check_temp(30), 
+    Tmf_multiplications(0),
+    Tmf_divisions(0), 
+    m_nb_rejected(0), 
+    m_nb_accepted(0), 
+    m_decrease_energy(0)
   {
     rng = new RNGType(time(NULL));
 

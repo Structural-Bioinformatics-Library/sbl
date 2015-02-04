@@ -107,8 +107,7 @@ double *random_vecn(int n)
   void uniform_displace(const FT& stepsize, FT q[], int n)
 {
   double *dr;
-  int i, j;
-  for (i = 0; i < n; i++)
+  for(int i = 0; i < n; i++)
   {
     dr = random_vec3();
     q[3*i] += stepsize * dr[0];
@@ -121,40 +120,40 @@ double *random_vecn(int n)
   void uniform_displace_on_sphere(const FT& stepsize, FT q[], int n)
 {
   double *dr;
-  int i, j;
-
   dr = random_vecn(3*n);
 
-  for (i = 0; i <3*n; i++)
+  for (int i = 0; i <3*n; i++)
     q[i] += stepsize * dr[i];
 
 }
 
-int main()
-
-{
-  double *a;
-  a = random_vec3();
-  for (int i = 0; i < 3; i++)
+  int main()
   {
-    std::cout << a[i] << " ";
-  }
-  std::cout << "\n";
+    double *a;
+    a = random_vec3();
+    for (int i = 0; i < 3; i++)
+      {
+	std::cout << a[i] << " ";
+      }
+    std::cout << "\n";
 
-  // Test coords q for 2 atom molecule
-  int n = 2;
-  double q[] = {1.0, 2.0, 3.0, 4.0, 5.0, 6.0};
-  for (int i=0; i<3*n; i++){std::printf("%8.3f", q[i]);}
-  std::printf("\n");
-
-  int num_trials = 100;
-  for (int k = 0; k < num_trials; k++)
-  {
-    uniform_displace(0.2, q, n);
+    // Test coords q for 2 atom molecule
+    int n = 2;
+    double q[] = {1.0, 2.0, 3.0, 4.0, 5.0, 6.0};
     for (int i=0; i<3*n; i++){std::printf("%8.3f", q[i]);}
     std::printf("\n");
+
+    int num_trials = 100;
+    for (int k = 0; k < num_trials; k++)
+      {
+	uniform_displace(0.2, q, n);
+	for (int i=0; i<3*n; i++){std::printf("%8.3f", q[i]);}
+	std::printf("\n");
+      }
+
+    return 0;
   }
-}
+
 };
 
 #endif

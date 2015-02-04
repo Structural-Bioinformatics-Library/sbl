@@ -1,29 +1,34 @@
+//Geometry
 #include <CGAL/Cartesian_d.h>
-#include <CGAL/Cartesian.h>
+#include <SBL/CSB/Least_RMSD_cartesian.hpp>
 
+//BLN Model
 #include <SBL/Models/BLN_conformation.hpp>
+#include "BLN_sample_generators.hpp"
+
+//Sample representation
 #include <SBL/Models/Elevated_sample.hpp>
 #include <SBL/Models/Sample_manipulators.hpp>
+
+//Loading samples
 #include <SBL/Models/File_loader_for_points_d_with_energy.hpp>
 #include <SBL/Models/Points_d_file_loader.hpp>
 
-#include <BLN/BLN_toolbox.hpp>
+//Spatial Search
 #include <SBL/CADS/ANN_metric_space_proximity_tree.hpp>
 #include <SBL/CADS/ANN_meta.hpp>
 #include <SBL/CADS/NN_naive.hpp>
-#include <SBL/CSB/Least_RMSD_cartesian.hpp>
 
-#include <BLN/MC_toolbox.hpp>
+//Serialization and Archives
 #include <boost/archive/binary_iarchive.hpp>
 #include <boost/archive/binary_oarchive.hpp>
 #include <boost/archive/xml_iarchive.hpp>
 #include <boost/archive/xml_oarchive.hpp>
-// #include <boost/serialization/list.hpp>
+
+//Utils
 #include <boost/graph/adjacency_iterator.hpp>
 #include <boost/progress.hpp>
-#include "Sample_generators.hpp"
 #include <boost/filesystem/path.hpp> 
-#include <SBL/CSB/Least_RMSD_cartesian.hpp>
 
 using namespace SBL;
 using namespace Models;
@@ -79,52 +84,6 @@ public:
 						SBL::Models::get_sample(q).get_point()));
   }
 };
-// struct Lrmsd_distance{
-// public:
-
-//   typedef Kernel_d::FT                                             FT;
-//   typedef typename CGAL::Cartesian<FT>                             Kernel_3;
-//   typedef typename Kernel_3::Point_3                               Point_3;
-//   typedef std::list<Point_3>                                       Point_3_list;
-//   typedef T_lRMSD<Kernel_d,Point_3_list,Kernel_3>                  L_rmsd;
-//   typedef EL_sample                                            Point;
-
-  
-//   L_rmsd lrmsd;
-//   //computes the lrmsd distance btw to samples
-//   FT operator()(const EL_sample& p1, const EL_sample& p2)const{
-
-//     Point_3_list struct_3n1, struct_3n2;
-//     for( unsigned int i=0; i < SBL::Models::get_sample(p1).dimension(); i+=3)
-//       struct_3n1.push_back(Point_3(SBL::Models::get_sample(p1).cartesian(i),
-// 				   SBL::Models::get_sample(p1).cartesian(i+1),
-// 				   SBL::Models::get_sample(p1).cartesian(i+2)));
-
-//     for( unsigned int i=0; i < SBL::Models::get_sample(p2).dimension(); i+=3)
-//       struct_3n2.push_back(Point_3(SBL::Models::get_sample(p2).cartesian(i),
-// 				   SBL::Models::get_sample(p2).cartesian(i+1),
-// 				   SBL::Models::get_sample(p2).cartesian(i+2))); 
-
-//     return lrmsd(struct_3n1,struct_3n2);
-//   }
-// };
-// struct Lrmsd_distance{
-// public:
-
-//   typedef Kernel_d             Kernel;
-//   typedef EL_sample                                            Point;
-//   typedef Kernel_d::FT                                         FT;
-//   typedef SBL::CSB::T_Least_RMSD_cartesian<Kernel_d::Point_d>  L_rmsd;
- 
-
-  
-//   L_rmsd lrmsd;
-//   //computes the lrmsd distance btw to samples
-//   FT operator()(const EL_sample& p1, const EL_sample& p2)const{
-//     return lrmsd(SBL::Models::get_sample(p1).get_point(),
-// 		 SBL::Models::get_sample(p2).get_point());
-//   }
-// };    
 
 typedef T_BLN_energy_evaluator<EL_sample, NT>              BLN_energy_evaluator;
 typedef T_BLN_sample_with_energy_generator<EL_sample, NT>  BLN_sample_generator;

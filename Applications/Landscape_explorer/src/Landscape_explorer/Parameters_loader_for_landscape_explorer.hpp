@@ -163,14 +163,14 @@ std::string Parameters_loader_for_TRRT<NumberType>::s_extend_mode = "i";
 template <class NumberType>
 Parameters_loader_for_TRRT<NumberType>::
   Parameters_loader_for_TRRT(void)
-    : m_nb_samples(1000),
-      m_T(70), 
+    : m_output_prefix("test"),
+      m_nb_samples(1000),
       m_lambda_Tmf(1.1),
-      m_nb_fails_mode_trans(100),
+      m_T(70), 
       m_nb_fails_mode_min(10),
-      m_delta(0.1),
+      m_nb_fails_mode_trans(100),
       m_Boltz_K(3.297*pow(10, -27)),
-      m_output_prefix("test")
+      m_delta(0.1)
   {
   }
 
@@ -239,7 +239,7 @@ bool  Parameters_loader_for_TRRT<NumberType>:: build(
   set_params_for_the_extender(extender);
   set_params_for_the_accept_test(accept);
   set_params_for_the_stop_criterion(stop);
-
+  return true;
   }
 template <class NumberType>
 std::string 
@@ -455,7 +455,15 @@ public:
 
   inline bool load(bool verbose, std::ostream& out)
   {
-
+    for(unsigned i = 0; i < Self::s_config_file_names.size(); i++)
+      {
+	this->m_parameters_loaders.push_back(new Parameters_loader_for_TRRT<NumberType>());
+	this->m_parameters_loaders.back()->set_file_name(Self::s_config_file_names[i]);
+	bool b = this->m_parameters_loaders.back()->load(verbose, out);
+	if(!b)
+	  return false;
+    }
+    return true;
   }
 
   inline bool check_options(std::string& message)const
@@ -587,9 +595,9 @@ public:
 
   //goes to AcceptanceTest
 
-  FT m_lambda_Tmf;
-
   FT m_T;
+
+  FT m_lambda_Tmf;
 
   FT m_Boltz_K;
 
@@ -712,15 +720,15 @@ std::string Parameters_loader_for_BH<NumberType>::s_extend_mode = "g";
 template <class NumberType>
   Parameters_loader_for_BH<NumberType>::
   Parameters_loader_for_BH(void)
-    : m_nb_samples(1000),
+    : m_output_prefix("test"),
+      m_nb_samples(1000),
       m_T(70), 
       m_lambda_Tmf(1.1),
+      m_Boltz_K(3.297*pow(10, -27)),
       m_delta(0.1),
       m_tau_Dmf(1.01),
       m_nb_fails_temp_max(10),
-      m_nb_fails_delta_max(10),
-      m_Boltz_K(3.297*pow(10, -27)),
-      m_output_prefix("test")
+      m_nb_fails_delta_max(10)
   {
   }
 
