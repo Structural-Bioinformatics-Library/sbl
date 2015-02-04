@@ -172,7 +172,7 @@ public:
    if(select.is_existing(q))
 	return false; 
 
-   (*this->m_log)<<"recording sample with energy : "<<get_energy(p) << get_energy(q)<<std::endl;
+   (*this->m_log)<<"recording sample with energy : "<<get_energy(p) << " " << get_energy(q)<<std::endl;
     Vertex u,v;
     //if first node add p to the minima graph as well
     if (init()){
@@ -211,6 +211,7 @@ public:
 
     }
   inline EL_sample& get_last_sample(void){
+    assert(nb_of_samples() > 0);
     return m_minima_graph[nb_of_samples() - 1].sample;
 
     }

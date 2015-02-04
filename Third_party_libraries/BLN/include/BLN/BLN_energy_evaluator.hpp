@@ -33,7 +33,7 @@ public:
   template <class BLNSample>
   FT operator()(const BLNSample& p)
   {
-    assert(p.dimension() % 3 == NATOMS);
+    assert(p.dimension() / 3 == NATOMS);
 
     // Chain conformation variables
     double q[3*NATOMS]; 

@@ -211,7 +211,7 @@ namespace SBL
       if(verbose)
 	show_progress = new boost::progress_display(this->m_nb_samples, out);
       
-      while(!this->m_landscape_explorer.is_stopping())
+      do
 	{
 	  unsigned nb_samples = this->m_landscape.number_of_samples();
 	  if(this->m_landscape_explorer.explore_landscape_unit())
@@ -222,6 +222,7 @@ namespace SBL
 		  ++(*show_progress);
 	    }
 	}
+      while(!this->m_landscape_explorer.is_stopping());
     }
   
     template<class ModuleTraits>
@@ -300,20 +301,20 @@ namespace SBL
     T_Landscape_explorer_module<ModuleTraits>::
     report(const std::string& prefix)
     {
-      std::string filename_txt = prefix + "__samples.txt";
-      std::ofstream out_txt(filename_txt.c_str());
+      std::string filename_bin = prefix + "_samples.bin";
+      std::ofstream out_bin(filename_bin.c_str(), std::ios_base::binary);
   
-      std::string filename_min_bin = prefix + "__minima.bin";
+      std::string filename_min_bin = prefix + "_minima.bin";
       std::ofstream out_min_bin(filename_min_bin.c_str(), std::ios_base::binary);
 
-      std::string filename_land = prefix + "__landscape_sampler.xml";
+      std::string filename_land = prefix + "_landscape_sampler.xml";
       std::ofstream out_land(filename_land.c_str());
 
 
       boost::archive::binary_oarchive* ar_mins = new boost::archive::binary_oarchive(out_min_bin);
       this->m_landscape.dump_mins_to_binary(*ar_mins);
 
-      typename ModuleTraits::Output_archive* ar_landscape = new  typename ModuleTraits::Output_archive(out_land, out_txt);
+      typename ModuleTraits::Output_archive* ar_landscape = new  typename ModuleTraits::Output_archive(out_land, out_bin);
       this->m_landscape.dump_xml(*ar_landscape);
       *ar_landscape << boost::serialization::make_nvp("extend", this->m_extend);
       *ar_landscape << boost::serialization::make_nvp("stop",   this->m_stop);
@@ -324,7 +325,7 @@ namespace SBL
       delete ar_mins;
       out_land.close();
       out_min_bin.close();
-      out_txt.close();
+      out_bin.close();
     }
 
   }//end namespace Modules
