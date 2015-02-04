@@ -73,6 +73,20 @@ public:
     options.add_options()
       ("multi-init,i", boost::program_options::value<std::string>(&Self::s_multi_init_point_file_name), "Start from a set of initial points instead of one: provide the file");
   }
+  inline bool check_options(std::string& message)const
+  {
+    std::ostringstream oss;
+    oss << "Error: ";
+    std::ifstream in(Self::s_multi_init_point_file_name.c_str());
+    if(!in.is_open())
+      {
+	oss << "Cannot open " << Self::s_multi_init_point_file_name << " .";
+	message = oss.str();
+	return false;
+      }
+    in.close();
+    return true;
+  }
 
   inline bool is_existing(EL_sample& p)const{
 
@@ -335,6 +349,10 @@ public:
   {
     m_sample_selectors[0]->set_options(options);
   }
+  inline bool check_options(std::string& message)const
+  {
+    return m_sample_selectors[0]->check_options(message);
+  }
   // inline void update(EL_sample& p_quenched, unsigned layer  EL_sample& p){
   //   assert(m_current_layer < m_sample_selectors.size());
   //   m_sample_selectors[m_current_layer].update(p);
@@ -438,6 +456,10 @@ public:
   inline void set_options(boost::program_options::options_description& options)const
   {
   }   
+  inline bool check_options(std::string& message)const
+  {
+    return true;
+  }
   inline const EL_sample& get_last_generated_sample(void)const
   {
     return this->m_last_sample;
@@ -539,6 +561,11 @@ public:
   inline void set_options(boost::program_options::options_description& options)const
   {
     Base_RRT::set_options(options);
+    Base_BH::set_options(options);
+  }
+  inline bool check_options(std::string& message)const
+  {
+    return Base_RRT::check_options(message) && Base_BH::check_options(message);
   }
   inline bool is_existing(EL_sample& p){
     if(m_current_mode == RRT)

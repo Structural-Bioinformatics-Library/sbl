@@ -45,6 +45,10 @@ inline void set_options(boost::program_options::options_description& options)con
 {
 }
 
+inline bool check_options(std::string& message)const
+{
+}
+
 inline std::string get_name(void)const{return "none";}
 inline std::string  get_params_string(void){return "";}
 inline void set_kB(const FT& kB){}
@@ -132,6 +136,21 @@ public:
       }
     options.add_options()
       ("test-number", boost::program_options::value<unsigned>(&Self::s_test_number)->default_value(1), option_names.c_str());
+  }
+
+  inline bool check_options(std::string& message)const
+  {
+    switch(Self::s_test_number)
+      {
+      case 1 : return this->m_test_1.check_options(message);
+      case 2 : return this->m_test_2.check_options(message);
+      case 3 : return this->m_test_3.check_options(message);
+      case 4 : return this->m_test_4.check_options(message);
+      case 5 : return this->m_test_5.check_options(message);
+      default: message = "Test number should in between 1 and 5 included";
+      }
+
+    return false;
   }
 
   inline void set_log(bool verbose, std::ostream& log)
@@ -325,6 +344,11 @@ public:
   {
   }
 
+  inline bool check_options(std::string& message)const
+  {
+    return true;
+  }
+
   inline void set_log(bool verbose, std::ostream& log){m_verbose = verbose; m_log = &log;}
   
 
@@ -497,6 +521,11 @@ public:
   {
   }
 
+  inline bool check_options(std::string& message)const
+  {
+    return true;
+  }
+
   inline void set_log(bool verbose, std::ostream& log){m_verbose = verbose; m_log = &log;}
 
   inline std::string get_name(void)const
@@ -667,6 +696,11 @@ public:
   {
   }
 
+  inline bool check_options(std::string& message)const
+  {
+    return true;
+  }
+
   inline void set_log(bool verbose, std::ostream& log){m_verbose = verbose; m_log = &log;}
 
   inline std::string get_name(void)const
@@ -788,6 +822,11 @@ public:
 
   inline void set_options(boost::program_options::options_description& options)const
   {
+  }
+
+  inline bool check_options(std::string& message)const
+  {
+    return true;
   }
 
   inline std::string get_name(void)const

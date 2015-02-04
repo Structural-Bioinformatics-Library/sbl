@@ -284,7 +284,19 @@ namespace SBL
     T_Landscape_explorer_module<ModuleTraits>::
     check_options(std::string& message)const
     {
-      //      assert(false);
+      if(!this->m_select.check_options(message))
+	return false;
+
+      if(!this->m_sample_gen.check_options(message))
+	return false;
+
+      if(!this->m_stop.check_options(message))
+	return false;
+
+      if(!this->m_accept.check_options(message))
+	return false;
+
+
       return true;
     }
     
