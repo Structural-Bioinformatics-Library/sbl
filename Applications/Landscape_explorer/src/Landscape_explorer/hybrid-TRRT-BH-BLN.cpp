@@ -119,8 +119,8 @@ typedef T_BLN_energy_evaluator<NT>                                           Hei
 typedef SBL::Models::BLN_quencher_with_unconstrained_optimization               Quencher;
 
 typedef T_BLN_sample_with_energy_generator_bbox<EL_sample, NT>                         Sample_generator;
-typedef T_Sample_selector_for_RRT_BH<Kernel_d::Point_d,Sample_generator, NN_query>                            Sample_selector;
-typedef T_BH_sample_extender<EL_sample, Lrmsd_distance,Quencher,Height_evaluator>                 Sample_extender;
+typedef T_Sample_selector_for_RRT_BH<Kernel_d::Point_d,Sample_generator, NN_query>     Sample_selector;
+typedef T_BH_sample_extender<EL_sample, Lrmsd_distance,Quencher,Height_evaluator>      Sample_extender;
 
 typedef Metropolis_test_with_temperature_tuning<NT>                                          Acceptance_test_1; 
 typedef Metropolis_test_with_temperature_tuning_based_on_energy_range<NT>                    Acceptance_test_2; 
