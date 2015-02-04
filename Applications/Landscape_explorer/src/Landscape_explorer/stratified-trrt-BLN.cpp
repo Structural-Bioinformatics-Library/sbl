@@ -152,6 +152,7 @@ public:
     m_current_nb_samples = nb_samples;
   }
   inline void set_options(boost::program_options::options_description& options)const{}
+  inline bool check_options(std::string& message)const{return true;}
   inline void set_log(bool verbose, std::ostream& out){}
   
 
