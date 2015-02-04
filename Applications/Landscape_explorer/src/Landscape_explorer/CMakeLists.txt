@@ -15,6 +15,7 @@ if (SBL_FOUND)
 
   include( ${SBL_USE_FILE} )
 
+  create_single_source_sbl_application(assesment-landscape-explorer-BLN)
   create_single_source_sbl_application(convert-bin2txt)
   create_single_source_sbl_application(trrt-BLN)
   create_single_source_sbl_application(stratified-trrt-BLN)

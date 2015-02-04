@@ -17,6 +17,7 @@
 //Spatial Search
 #include <SBL/CADS/ANN_metric_space_proximity_tree.hpp>
 #include <SBL/CADS/ANN_meta.hpp>
+#include <SBL/CADS/NN_naive.hpp>
 
 //Explorer
 #include "Stratified_TRRT_tree.hpp"
@@ -35,8 +36,8 @@ using namespace ::CADS;
 
 
 
-//typedef double NT;
-typedef CGAL::Interval_nt<> NT;
+typedef double NT;
+//typedef CGAL::Interval_nt<> NT;
 
 namespace boost
 {
@@ -123,13 +124,13 @@ typedef Parameters_loader_for_stratified_TRRT<NT>                               
 typedef T_BLN_energy_evaluator<NT>                                              Height_evaluator;
 typedef SBL::Models::BLN_quencher_with_unconstrained_optimization               Quencher;
 
-typedef T_BLN_sample_with_energy_generator<EL_sample, NT>                         Sample_generator;
-typedef T_Sample_selector_for_stratified_RRT<Sample_generator, NNG_query>     Sample_selector;
-typedef T_BLN_sample_extender<EL_sample, Euclidean_distance>                 Sample_extender;
-typedef Stratified_metropolis_test_with_temperature_tuning<NT>                                          Acceptance_test;   
+typedef T_BLN_sample_with_energy_generator<EL_sample, NT>                                 Sample_generator;
+typedef T_Sample_selector_for_stratified_RRT<Sample_rep, Sample_generator, NNG_query>     Sample_selector;
+typedef T_BLN_sample_extender<EL_sample, Euclidean_distance>                              Sample_extender;
+typedef Stratified_metropolis_test_with_temperature_tuning<NT>                            Acceptance_test;   
 
 typedef T_RRTGraphTraits<EL_sample, NT>                                         RRT_representation_graph_traits;
-typedef T_Stratified_TRRT_tree< RRT_representation_graph_traits, Height_evaluator, Quencher>                                                Landscape_rep;                
+typedef T_Stratified_TRRT_tree< RRT_representation_graph_traits, Height_evaluator, Quencher>  Landscape_rep;                
 class Stop_criterion{
 
 protected:
@@ -150,6 +151,8 @@ public:
   inline void update(unsigned nb_samples){
     m_current_nb_samples = nb_samples;
   }
+  inline void set_options(boost::program_options::options_description& options)const{}
+  inline void set_log(bool verbose, std::ostream& out){}
   
 
     //Serialization
@@ -167,10 +170,16 @@ public:
 
 };
 
-typedef T_Landscape_explorer_traits<Parameters_loader, Sample_generator, Sample_selector, Sample_extender, Acceptance_test, Stop_criterion, Landscape_rep, Output_archive> 
-Landscape_explorer_traits;
+typedef T_Landscape_explorer_traits<Parameters_loader, 
+				    Sample_generator, 
+				    Sample_selector, 
+				    Sample_extender, 
+				    Acceptance_test, 
+				    Stop_criterion, 
+				    Landscape_rep, 
+				    Output_archive>                Landscape_explorer_traits;
 
-typedef T_Landscape_explorer_workflow<Landscape_explorer_traits>                             Workflow;
+typedef T_Landscape_explorer_workflow<Landscape_explorer_traits>   Workflow;
 
 int main(int argc, char *argv[])
 {
