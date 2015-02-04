@@ -50,6 +50,11 @@ public:
   inline void set_options(boost::program_options::options_description& options)const
   {
   }
+
+  inline bool check_options(std::string& message)const
+  {
+    return true;
+  }
  
   template <class InputIterator>
   void update(InputIterator begin, InputIterator end)
@@ -126,6 +131,12 @@ public:
   inline void set_options(boost::program_options::options_description& options)const
   {
   }
+
+  inline bool check_options(std::string& message)const
+  {
+    return true;
+  }
+ 
   
   template <class InputIterator>
   void update(InputIterator begin, InputIterator end)
@@ -227,6 +238,22 @@ public:
       ("random-points-file,r", boost::program_options::value<std::string>(&Self::s_random_points_file_name), 
        "Precomputed sequence of random points from a file");
   }
+
+  inline bool check_options(std::string& message)const
+  {
+    std::ostringstream oss;
+    oss << "Error: ";
+    std::ifstream in(Self::s_random_points_file_name.c_str());
+    if(!in.is_open())
+      {
+	oss << "Cannot open " << Self::s_random_points_file_name << " .";
+	message = oss.str();
+	return false;
+      }
+    in.close();
+    return true;
+  }
+ 
   inline std::string get_name(void)const
   {
     return "Generator random points by reading from file";

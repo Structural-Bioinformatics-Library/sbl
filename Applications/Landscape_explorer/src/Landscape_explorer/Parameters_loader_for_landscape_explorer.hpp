@@ -475,30 +475,30 @@ public:
 
   inline bool check_options(std::string& message)const
   {
-  std::ostringstream oss;
-  oss << "Error: ";
-  for(unsigned i = 0; i < Self::s_config_file_names.size(); i++)
-    {
-      std::ifstream in(Self::s_config_file_names[i].c_str());
-      if(!in.is_open())
-	{
-	  oss << "Cannot open " << Self::s_config_file_names[i] << " .";
-	  message = oss.str();
-	  return false;
-	}
-      in.close();
-    }
+    std::ostringstream oss;
+    oss << "Error: ";
+    for(unsigned i = 0; i < Self::s_config_file_names.size(); i++)
+      {
+	std::ifstream in(Self::s_config_file_names[i].c_str());
+	if(!in.is_open())
+	  {
+	    oss << "Cannot open " << Self::s_config_file_names[i] << " .";
+	    message = oss.str();
+	    return false;
+	  }
+	in.close();
+      }
   
-  if(Parameters_loader_for_TRRT::s_extend_mode.compare("g") != 0 && 
-     Parameters_loader_for_TRRT::s_extend_mode.compare("a") != 0 && 
-     Parameters_loader_for_TRRT::s_extend_mode.compare("i") != 0)
-    {
-      oss << "Extend mode should be g, i or a.";
-      message = oss.str();
-      return false;
-    }
+    if(Parameters_loader_for_TRRT<FT>::s_extend_mode.compare("g") != 0 && 
+       Parameters_loader_for_TRRT<FT>::s_extend_mode.compare("a") != 0 && 
+       Parameters_loader_for_TRRT<FT>::s_extend_mode.compare("i") != 0)
+      {
+	oss << "Extend mode should be g, i or a.";
+	message = oss.str();
+	return false;
+      }
 
-  return true;
+    return true;
   }
 
   inline std::string get_name(void)const {return "Parameters_loader_for_stratified_TRRT";}

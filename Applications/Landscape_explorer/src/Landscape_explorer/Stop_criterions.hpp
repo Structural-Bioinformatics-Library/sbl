@@ -116,12 +116,17 @@ public:
 
   inline bool check_options(std::string& message)const
   {
-    return
-      this->m_criterion_1.check_options(message) &&
-      this->m_criterion_2.check_options(message) &&
-      this->m_criterion_3.check_options(message) &&
-      this->m_criterion_4.check_options(message) &&
-      this->m_criterion_5.check_options(message);
+    switch(Self::s_criterion_number)
+      {
+      case 1 : return this->m_criterion_1.check_options(message);
+      case 2 : return this->m_criterion_2.check_options(message);
+      case 3 : return this->m_criterion_3.check_options(message);
+      case 4 : return this->m_criterion_4.check_options(message);
+      case 5 : return this->m_criterion_5.check_options(message);
+      default: message = "Criterion number should in between 1 and 5 included";
+      }
+
+    return false;
   }
 
 
@@ -338,12 +343,12 @@ public:
     std::ifstream in(Self::s_check_point_file_name.c_str());
     if(!in.is_open())
       {
-	oss << "Cannot open " << Self::s_config_file_name << " .";
+	oss << "Cannot open " << Self::s_check_point_file_name << " .";
 	message = oss.str();
 	return false;
       }
     in.close();
-
+    return true;
   }
 
   inline std::string get_name(void)const
@@ -492,6 +497,21 @@ public:
        "Stop the algo when the check points basins have been visited");
   }
 
+  inline bool check_options(std::string& message)const
+  {
+    std::ostringstream oss;
+    oss << "Error: ";
+    std::ifstream in(Self::s_check_point_file_name.c_str());
+    if(!in.is_open())
+      {
+	oss << "Cannot open " << Self::s_check_point_file_name << " .";
+	message = oss.str();
+	return false;
+      }
+    in.close();
+    return true;
+  }
+
   inline std::string get_name(void)const
   {
     return "Criterion with check points";
@@ -616,6 +636,10 @@ public:
 
   inline void set_options(boost::program_options::options_description& options)const
   {
+  }
+  inline bool check_options(std::string& message)const
+  {
+    return true;
   }
 
 
