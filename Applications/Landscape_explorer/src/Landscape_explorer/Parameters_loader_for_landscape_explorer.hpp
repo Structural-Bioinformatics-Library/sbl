@@ -29,9 +29,9 @@ public:
 
   //input
 
-  static std::string                   s_config_file_name;
+  static std::string   s_config_file_name;
 
-  std::string                    m_output_prefix;
+  std::string          m_output_prefix;
 
   //goes the StopCriterion
 
@@ -265,14 +265,21 @@ bool Parameters_loader_for_TRRT<NumberType>::check_options(std::string& message)
   std::ostringstream oss;
   oss << "Error: ";
   std::ifstream in(Self::s_config_file_name.c_str());
-      if(!in.is_open())
-	{
-	  oss << "Cannot open " << Self::s_config_file_name << " .";
-	  message = oss.str();
-	  return false;
-	}
-      in.close();
+  if(!in.is_open())
+    {
+      oss << "Cannot open " << Self::s_config_file_name << " .";
+      message = oss.str();
+      return false;
+    }
+  in.close();
       
+  if(Self::s_extend_mode.compare("g") != 0 && Self::s_extend_mode.compare("a") != 0 && Self::s_extend_mode.compare("i") != 0)
+    {
+      oss << "Extend mode should be g, i or a.";
+      message = oss.str();
+      return false;
+    }
+    
 
   return true;
 }
@@ -468,7 +475,30 @@ public:
 
   inline bool check_options(std::string& message)const
   {
-    return true;
+  std::ostringstream oss;
+  oss << "Error: ";
+  for(unsigned i = 0; i < Self::s_config_file_names.size(); i++)
+    {
+      std::ifstream in(Self::s_config_file_names[i].c_str());
+      if(!in.is_open())
+	{
+	  oss << "Cannot open " << Self::s_config_file_names[i] << " .";
+	  message = oss.str();
+	  return false;
+	}
+      in.close();
+    }
+  
+  if(Parameters_loader_for_TRRT::s_extend_mode.compare("g") != 0 && 
+     Parameters_loader_for_TRRT::s_extend_mode.compare("a") != 0 && 
+     Parameters_loader_for_TRRT::s_extend_mode.compare("i") != 0)
+    {
+      oss << "Extend mode should be g, i or a.";
+      message = oss.str();
+      return false;
+    }
+
+  return true;
   }
 
   inline std::string get_name(void)const {return "Parameters_loader_for_stratified_TRRT";}
@@ -821,14 +851,21 @@ bool Parameters_loader_for_BH<NumberType>::check_options(std::string& message)co
   std::ostringstream oss;
   oss << "Error: ";
   std::ifstream in(Self::s_config_file_name.c_str());
-      if(!in.is_open())
-	{
-	  oss << "Cannot open " << Self::s_config_file_name << " .";
-	  message = oss.str();
-	  return false;
-	}
-      in.close();
+  if(!in.is_open())
+    {
+      oss << "Cannot open " << Self::s_config_file_name << " .";
+      message = oss.str();
+      return false;
+    }
+  in.close();
       
+      
+  if(Self::s_extend_mode.compare("g") != 0 && Self::s_extend_mode.compare("a") != 0 && Self::s_extend_mode.compare("i") != 0)
+    {
+      oss << "Extend mode should be g, i or a.";
+      message = oss.str();
+      return false;
+    }
 
   return true;
 }

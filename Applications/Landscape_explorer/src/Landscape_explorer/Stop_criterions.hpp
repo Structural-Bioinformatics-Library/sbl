@@ -23,6 +23,7 @@ public:
 
   inline bool operator ()(){return false;}
   inline void set_options(boost::program_options::options_description& options)const{}
+  inline bool check_options(std::string& message)const{return true;}
   inline std::string get_name(void)const{return "none";}
   inline void set_nb_samples(unsigned int nb_samples){}
   template <class LandscapeRep>
@@ -113,6 +114,15 @@ public:
     this->m_criterion_5.set_options(options);
   }
 
+  inline bool check_options(std::string& message)const
+  {
+    return
+      this->m_criterion_1.check_options(message) &&
+      this->m_criterion_2.check_options(message) &&
+      this->m_criterion_3.check_options(message) &&
+      this->m_criterion_4.check_options(message) &&
+      this->m_criterion_5.check_options(message);
+  }
 
 
   inline void set_log(bool verbose, std::ostream& log)
@@ -222,6 +232,7 @@ public:
   inline ~Stop_criterion_nb_samples(void){}
 
   inline void set_options(boost::program_options::options_description& options)const{}
+  inline bool check_options(std::string& message)const{ return true;}
 
   inline void set_log(bool verbose, std::ostream& log){m_verbose = verbose; m_log = &log;}
 
@@ -318,6 +329,21 @@ public:
     options.add_options()
       ("multi-check-point", boost::program_options::value<std::string>(&Self::s_check_point_file_name), 
        "Stop the algo when the check points basins have been visited");
+  }
+
+  inline bool check_options(std::string& message)const
+  {
+    std::ostringstream oss;
+    oss << "Error: ";
+    std::ifstream in(Self::s_check_point_file_name.c_str());
+    if(!in.is_open())
+      {
+	oss << "Cannot open " << Self::s_config_file_name << " .";
+	message = oss.str();
+	return false;
+      }
+    in.close();
+
   }
 
   inline std::string get_name(void)const

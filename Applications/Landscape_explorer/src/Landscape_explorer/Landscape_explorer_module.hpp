@@ -266,7 +266,7 @@ namespace SBL
 
       boost::program_options::options_description gen_options("Sample Generator");
       this->m_sample_gen.set_options(gen_options);
-      options.add(select_options);
+      options.add(gen_options);
   
       boost::program_options::options_description stop_options("Stop Criterion");
       this->m_stop.set_options(stop_options);
