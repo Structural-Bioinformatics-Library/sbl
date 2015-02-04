@@ -106,7 +106,7 @@ public:
 
   inline void set_energy(EL_sample& p){
     if(!SBL::Models::get_sample(p).has_energy())
-      SBL::Models::get_sample(p).set_energy(m_eval_h(p));
+      SBL::Models::get_sample(p).set_energy(m_eval_h(SBL::Models::get_sample(p)));
     assert(SBL::Models::get_sample(p).has_energy());
   }
   inline const FT& get_energy(EL_sample& p){
@@ -137,10 +137,12 @@ public:
 
   inline unsigned change_layer(void){
     if(number_of_samples() > m_change_layer_after_n_samples)
-      if(m_current_layer + 1 == m_nb_layers)
-	m_current_layer = 0;
-      else
-	m_current_layer++;
+      {
+	if(m_current_layer + 1 == m_nb_layers)
+	  m_current_layer = 0;
+	else
+	  m_current_layer++;
+      }
     return m_current_layer;
   }
 

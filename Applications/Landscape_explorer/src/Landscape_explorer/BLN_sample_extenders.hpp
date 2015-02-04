@@ -1,3 +1,7 @@
+#ifndef _BLN_SAMPLE_EXTENDERS_HPP_
+#define _BLN_SAMPLE_EXTENDERS_HPP_
+
+ 
 #include <BLN/MC_toolbox.hpp>
 #include <SBL/Models/Sample_manipulators.hpp>
 #include <CGAL/Cartesian_d.h>
@@ -309,9 +313,9 @@ public:
     : m_nb_fails_delta(0),
       m_nb_fails_delta_max(10),
       m_nb_quench_fails(0), 
+      m_target_proba_min(0.8),
       m_epsilon(1e-3),
       m_tau_Dmf(0.95),
-      m_target_proba_min(0.8),
       m_nb_attempts(0),
       m_interval_check_stepsize(30)
   {
@@ -338,11 +342,11 @@ public:
 
     std::pair<bool, ELSample> quenched_q; 
     quenched_q.first = false;
-    unsigned i = 0;
+    // unsigned i = 0;
     while(!quenched_q.first)
       {
 	(*this->m_log)<< "Displace delta" <<Base::m_displace_delta<<std::endl;
-	unsigned nb_atoms = SBL::Models::get_sample(p).get_point().dimension()/3 ;
+	//unsigned nb_atoms = SBL::Models::get_sample(p).get_point().dimension()/3 ;
 	//	(*this->m_log)<<"rmsd at distance : "<<nb_atoms_norm*Base::m_displace_delta<<std::endl;
 	ELSample q = Base::get_next_sample_moveset_a(p,Base::m_displace_delta);
 	//	ELSample q2 = Base::get_next_sample_moveset_g(p,Base::m_displace_delta);
@@ -363,7 +367,7 @@ public:
 	  }
 	//	else if ((*Base::m_dist)(p,quenched_q.second)< m_epsilon)
 	else{
-	  FT energy_q = eval_energy(quenched_q.second);
+	  FT energy_q = eval_energy(SBL::Models::get_sample(quenched_q.second));
 
 	  if (std::abs(SBL::Models::get_sample(p).get_height()- energy_q) < m_epsilon)
 	  {
@@ -632,3 +636,6 @@ public:
 //   }
 
 // };
+
+
+#endif

@@ -1,11 +1,4 @@
-#include <BLN/MC_toolbox.hpp>
-#include <BLN/BLN_toolbox.hpp>
 #include <SBL/Models/Sample_manipulators.hpp>
-#include <SBL/CADS/ANN_metric_space_proximity_tree.hpp>
-#include <SBL/CADS/ANN_meta.hpp>
-//#include <BLN_sample_generator.hpp>
-
-
 #include <CGAL/Random.h>
 
 #include <boost/date_time/posix_time/posix_time.hpp> //include all types plus i/o
@@ -185,6 +178,8 @@ inline EL_sample operator()(){
    
     
     bool dist_ok = false;
+    EL_sample p_select;
+    SBL::Models::default_sample(p_select);
     
     //return the nearest neighbour restricted to the current bucket of a random sample only if the distance btw the latter two is superior to the stepsize of the bucket
     while (!dist_ok){
@@ -193,11 +188,11 @@ inline EL_sample operator()(){
 
       //  (*this->m_log)<<SBL::Models::get_sample(this->m_p_rand).get_point()<<std::endl;
 
-      EL_sample p_select = get_nearest_neighbour(this->m_p_rand, dist_ok);
+      p_select = get_nearest_neighbour(this->m_p_rand, dist_ok);
       //SBL::Models::delete_sample(this->m_p_rand);
-      if(dist_ok)
-	return p_select;
     }
+
+    return p_select;
 }
 
 // #warning ("Warning:  temporary random selection of point in the query for RRT selector")
@@ -503,7 +498,7 @@ protected:
   unsigned m_nb_select_bh;
 
 public:
-  T_Sample_selector_for_RRT_BH(): m_nb_select_bh(0),m_nb_switch_rrt(2), m_current_mode(BH)  {
+  T_Sample_selector_for_RRT_BH(): m_current_mode(BH),m_nb_switch_rrt(2), m_nb_select_bh(0)  {
   }
 
   inline void set_log(bool verbose, std::ostream& log) {Base_BH::set_log(verbose, log); Base_RRT::set_log(verbose, log);}
@@ -555,11 +550,13 @@ public:
 
   inline EL_sample operator()(void){
 
+    EL_sample p;
+    SBL::Models::default_sample(p);
     if (m_current_mode == RRT){
 
       //    (*this->m_log)<<"Switching to TRRT"<<std::endl;
       update_mode(BH);
-      return Base_RRT::operator()();
+      p = Base_RRT::operator()();
     }
 
     if (m_current_mode == BH){
@@ -568,9 +565,11 @@ public:
 	update_mode(RRT);
 	m_nb_select_bh = 0 ;
       }
-      return Base_BH::operator()();
+      p = Base_BH::operator()();
 
       }
+
+    return p;
   }
 
    //Serialization

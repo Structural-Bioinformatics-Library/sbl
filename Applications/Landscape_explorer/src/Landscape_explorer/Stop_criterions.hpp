@@ -583,7 +583,7 @@ class Stop_connected_tree_criterion{
 
 public:
     
-  inline Stop_connected_tree_criterion(void): m_current_nb_samples(0), m_connected(false){}
+  inline Stop_connected_tree_criterion(void): m_connected(false), m_current_nb_samples(0) {}
     inline ~Stop_connected_tree_criterion(void){}
 
   inline void set_log(bool verbose, std::ostream& log){m_verbose = verbose; m_log = &log;}

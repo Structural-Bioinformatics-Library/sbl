@@ -127,7 +127,7 @@ public:
 
   inline void set_energy(EL_sample& p){
     if(!SBL::Models::get_sample(p).has_height())
-      SBL::Models::get_sample(p).set_height(m_eval_h(p));
+      SBL::Models::get_sample(p).set_height(m_eval_h(SBL::Models::get_sample(p)));
     assert(SBL::Models::get_sample(p).has_height());
   }
   inline const FT& get_energy(EL_sample& p){

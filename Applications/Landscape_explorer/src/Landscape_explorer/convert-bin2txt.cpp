@@ -1,10 +1,13 @@
-#include <SBL/IO/Archive_converter.hpp>
 #include <CGAL/Cartesian_d.h>
+
 #include <iostream>
 #include <fstream>
+#include <SBL/IO/Archive_converter.hpp>
+
 #include <SBL/Models/BLN_conformation.hpp>
 #include <SBL/Models/Elevated_sample.hpp>
 #include <SBL/Models/Sample_manipulators.hpp>
+
 typedef double NT;
 //typedef CGAL::Interval_nt<> NT;
 typedef CGAL::Cartesian_d<NT>             Kernel_d; 

@@ -1,35 +1,40 @@
+//Geometry
 #include <CGAL/Cartesian_d.h>
 #include <CGAL/Cartesian.h>
+#include <SBL/CSB/Least_RMSD_cartesian.hpp>
 
+//BLN Model
 #include <SBL/Models/BLN_conformation.hpp>
+#include <SBL/Models/BLN_quencher_with_unconstrained_optimization.hpp>
+#include "BLN_sample_generators.hpp"
+#include "BLN_sample_extenders.hpp"
+
+//Sample representation
 #include <SBL/Models/Elevated_sample.hpp>
 #include <SBL/Models/Sample_manipulators.hpp>
+
+//Sample loading
 #include <SBL/Models/File_loader_for_points_d_with_energy.hpp>
 #include <SBL/Models/Points_d_file_loader.hpp>
 
-#include <BLN/BLN_toolbox.hpp>
+//Spatial Search
+#include <SBL/CADS/NN_naive.hpp>
 #include <SBL/CADS/ANN_metric_space_proximity_tree.hpp>
 #include <SBL/CADS/ANN_meta.hpp>
-#include <SBL/CADS/NN_naive.hpp>
-#include <SBL/CSB/Least_RMSD_cartesian.hpp>
 
-#include <SBL/Models/BLN_quencher_with_unconstrained_optimization.hpp>
-#include <BLN/MC_toolbox.hpp>
+//Serialization and Archives
 #include <boost/archive/binary_iarchive.hpp>
 #include <boost/archive/binary_oarchive.hpp>
 #include <boost/archive/xml_iarchive.hpp>
 #include <boost/archive/xml_oarchive.hpp>
 // #include <boost/serialization/list.hpp>
+
+//Utils
 #include <boost/graph/adjacency_iterator.hpp>
 #include <boost/progress.hpp>
-#include "Sample_generators.hpp"
 #include <boost/filesystem/path.hpp> 
-#include <SBL/CSB/Least_RMSD_cartesian.hpp>
-#include "Sample_extenders.hpp"
-
-#include<boost/format.hpp>
-
-#include<boost/program_options.hpp>
+#include <boost/format.hpp>
+#include <boost/program_options.hpp>
 
 using namespace SBL;
 using namespace Models;
@@ -73,7 +78,7 @@ public:
 };
 typedef T_BLN_sample_extender<EL_sample,Euclidean_distance >                 Sample_extender;
 
-typedef T_BLN_energy_evaluator<EL_sample, NT>              BLN_energy_evaluator;
+// typedef T_BLN_energy_evaluator<NT>                         BLN_energy_evaluator;
 typedef T_BLN_sample_with_energy_generator<EL_sample, NT>  BLN_sample_generator;
 
 
@@ -127,7 +132,7 @@ void parse_command_line(int argc, char *argv[], Options& options)
 void generate_points(const Options& options, BLN_sample_generator& s_gen)
 {
   std::ofstream out(options.filename_points.c_str());
-  BLN_energy_evaluator e_eval;
+  // BLN_energy_evaluator e_eval;
   unsigned nb_samples_generated = 0;
   while(nb_samples_generated < options.nb_points)
     {
