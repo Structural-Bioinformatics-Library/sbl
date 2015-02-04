@@ -327,8 +327,7 @@ public:
 
   inline bool operator()()
   {
-    if(!this->m_is_initialized)
-      this->load_check_points();
+    assert(this->m_is_initialized);
     return m_nb_check_points == 0 || m_nb_samples == m_current_nb_samples;
   }
 
@@ -341,7 +340,7 @@ public:
     inline void update(LandscapeExplorer& landscape)
   {
     if(!this->m_is_initialized)
-      this->load_check_points();
+      this->load_check_points(landscape);
 
     typename EL_sample_set_with_energy_cmp::iterator it = this->m_check_points.find(landscape.get_last_sample());
     //  (*this->m_log)<<landscape.get_energy(landscape.get_last_sample())<<std::endl;
@@ -366,7 +365,8 @@ public:
 
   private:
 
-  inline void load_check_points(void)
+  template <class LandscapeExplorer>
+  inline void load_check_points(LandscapeExplorer& landscape)
   {
     File_loader file_loader;
     file_loader.get_file_names().push_back(Self::s_check_point_file_name.c_str());
@@ -379,9 +379,9 @@ public:
 	SBL::Models::make_sample(file_loader.get_data()[i].dimension(),
 				 file_loader.get_data()[i].cartesian_begin(),
 				 file_loader.get_data()[i].cartesian_end(), p);
-
+	
 	(*this->m_log)<<"Loading check point: "<<std::endl;
-
+	landscape.set_energy(p);
 	this->m_check_points.insert(p);
       }
 

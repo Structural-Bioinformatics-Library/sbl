@@ -111,9 +111,11 @@ public:
   
   inline void explore_landscape(void){
 
-    while(!this->is_stopping()){
-      this->explore_landscape_unit();
-    }//end while
+    do
+      {
+	this->explore_landscape_unit();
+      }
+    while(!this->is_stopping());//end while
 
   }
 
