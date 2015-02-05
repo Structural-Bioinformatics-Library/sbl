@@ -122,8 +122,9 @@ typedef BH_Metropolis_test_with_temperature_tuning<NT>                          
 
 typedef T_BHGraphTraits<EL_sample, NT>                                         BH_representation_graph_traits;
 typedef T_Basin_hopping_pool< BH_representation_graph_traits,Height_evaluator, Quencher>                                                Landscape_rep;                
-
-typedef T_Stop_criterion_with_check_points<Kernel_d::Point_d, EL_sample> Stop_criterion;
+typedef Stop_criterion_nb_samples                                        Stop_criterion_1;
+typedef T_Stop_criterion_with_check_points<Kernel_d::Point_d, EL_sample> Stop_criterion_2;
+typedef T_Multitple_stop_criteria<Stop_criterion_1, Stop_criterion_2> Stop_criterion;
 
 typedef T_Landscape_explorer_traits<Parameters_loader, 
 				    Sample_generator, 

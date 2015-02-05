@@ -55,8 +55,13 @@ public:
     m_extend_mode = extend_mode;
   }
 
+
   inline void set_delta(const FT& delta){
     m_displace_delta = delta;
+
+  }
+  inline double get_displace_delta(){
+    return m_displace_delta;
 
   }
   inline void set_last_generated_sample(const EL_sample& q){
@@ -345,7 +350,7 @@ public:
     // unsigned i = 0;
     while(!quenched_q.first)
       {
-	(*this->m_log)<< "Displace delta" <<Base::m_displace_delta<<std::endl;
+	// (*this->m_log)<< "Displace delta" <<Base::m_displace_delta<<std::endl;
 	//unsigned nb_atoms = SBL::Models::get_sample(p).get_point().dimension()/3 ;
 	//	(*this->m_log)<<"rmsd at distance : "<<nb_atoms_norm*Base::m_displace_delta<<std::endl;
 	ELSample q = Base::get_next_sample_moveset_a(p,Base::m_displace_delta);
@@ -385,7 +390,7 @@ public:
   }
   //Serialization
   inline void adjust_delta(){
-    (*this->m_log)<<"nb fails /attempts"<< (double) m_nb_fails_delta/ (double) m_nb_attempts<<std::endl;
+    // (*this->m_log)<<"nb fails /attempts"<< (double) m_nb_fails_delta/ (double) m_nb_attempts<<std::endl;
     
     FT proba = 1. - (double) m_nb_fails_delta / (double) m_nb_attempts;
     if (proba < m_target_proba_min)
@@ -493,7 +498,7 @@ public:
 
 	quenched_q = m_quench(q);
 
-	(*this->m_log)<<"Distance: p, q"<<(*Base::m_dist)(p, q)<<" "<< (*Base::m_dist)(p, q)/nb_atoms_norm <<std::endl;
+	// (*this->m_log)<<"Distance: p, q"<<(*Base::m_dist)(p, q)<<" "<< (*Base::m_dist)(p, q)/nb_atoms_norm <<std::endl;
 	if(!quenched_q.first)
 	  {
 	    m_nb_quench_fails++;
@@ -516,7 +521,7 @@ public:
   }
   //Serialization
   inline void adjust_delta(){
-    (*this->m_log)<<"nb fails /attempts"<< (double) m_nb_fails_delta/ (double) m_nb_attempts<<std::endl;
+    // (*this->m_log)<<"nb fails /attempts"<< (double) m_nb_fails_delta/ (double) m_nb_attempts<<std::endl;
     
     FT proba = 1. - (double) m_nb_fails_delta / (double) m_nb_attempts;
     if (proba < m_target_proba_min)

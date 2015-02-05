@@ -60,6 +60,8 @@ public:
 
   EL_sample_set_with_energy_cmp m_ref_minima;
 
+  EL_sample_set_with_energy_cmp m_quenched_samples;
+
   unsigned m_nb_fails_exploration;
   
   bool          m_verbose;
@@ -246,9 +248,9 @@ public:
     std::pair<bool, EL_sample> p_quenched = quench(p);
     
     if (p_quenched.first ){
-      (*this->m_log)<<"Minimized sample of energy "<< SBL::Models::get_sample(p).get_height() << std::endl;
+      // (*this->m_log)<<"Minimized sample of energy "<< SBL::Models::get_sample(p).get_height() << std::endl;
       this->set_energy(p_quenched.second);
-      
+      this->m_quenched_samples.insert(p_quenched.second);
       typename EL_sample_set_with_energy_cmp::iterator it = m_ref_minima.find(p_quenched.second);
       if (it != m_ref_minima.end())
 	{
@@ -276,7 +278,7 @@ public:
       this->set_energy(*it);
       m_ref_minima.insert(*it);
     }
-    (*this->m_log) <<  "reference minima recorded: " << m_ref_minima.size() << std::endl;
+    // (*this->m_log) <<  "reference minima recorded: " << m_ref_minima.size() << std::endl;
  }
     inline Vertex record_sample(EL_sample& p){
       Vertex u;
@@ -314,13 +316,10 @@ public:
   }
 
   
-  template <class OutputArchive>
-  inline void dump_mins_to_binary(OutputArchive& ar)
+  inline void dump_mins(std::ostream& out)
   {
-    std::list<EL_sample> samples;
-    for (Vertex_iterator it = boost::vertices(tree).first; it != boost::vertices(tree).second; it++)
-      samples.push_back(get_sample(*it));
-    ar & samples;
+    for(typename EL_sample_set_with_energy_cmp::const_iterator it = this->m_quenched_samples.begin(); it != this->m_quenched_samples.end(); it++)
+      out << SBL::Models::get_sample(*it).get_point() << std::endl;
   }
 
 };

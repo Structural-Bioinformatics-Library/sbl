@@ -299,13 +299,10 @@ public:
   }
 
   
-  template <class OutputArchive>
-  inline void dump_mins_to_binary(OutputArchive& ar)
+  inline void dump_mins(std::ostream& out)
   {
-    std::list<EL_sample> samples;
     for (Vertex_iterator it = boost::vertices(tree).first; it != boost::vertices(tree).second; it++)
-      samples.push_back(get_sample(*it));
-    ar & samples;
+      out << SBL::Models::get_sample(this->get_sample(*it)).get_point() << std::endl;
   }
 
 };
