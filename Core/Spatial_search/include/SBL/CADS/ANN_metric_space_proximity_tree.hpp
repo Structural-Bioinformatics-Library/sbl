@@ -1,3 +1,27 @@
+// Copyright (c) 2008-2014 Inria Sophia Antipolis - Méditerranée (France).
+// All rights reserved.
+//
+// This file is part of the STRUCTURAL BIOINFORMATICS LIBRARY (SBL, see http://sbl.inria.fr).
+// Inria freely grants, for the duration of the copyright, the worldwide non-exclusive right
+// to use this file for non-commercial research purposes only.
+// This file remains at your institution and is not published, distributed, 
+// or otherwise transferred or made available to other than institution employees
+// and students involved in research under your supervision.
+//
+// NO COMMERCIAL USE, EXPLOITATION NOR DISTRIBUTION IS AUTHORIZED BY THIS LICENSE. 
+// PLEASE CONTACT Inria IF SUCH USE IS DESIRED (sbl-contact@inria.fr).
+//
+// This file is provided "as is" and user undertakes to use the file on its own and entire liability. 
+// Any express or implied warranties, including, but not limited to, the implied warranties of merchantability 
+// and fitness for a particular purpose are disclaimed.
+//
+// You should have received a copy of the license along with SBL (see LICENSE.txt). 
+// If not, see <http://sbl.inria.fr/license>
+//
+// Author(s)     : Frédéric Cazals
+//                 Tom Dreyfus
+// Contact       : sbl-contact@inria.fr
+//                
 #ifndef _SBL_CADS_ANN_METRIC_SPACE_PROXIMITY_FOREST_HPP_
 #define _SBL_CADS_ANN_METRIC_SPACE_PROXIMITY_FOREST_HPP_
 
@@ -113,6 +137,8 @@ namespace SBL
 
       inline T_ANN_splitter_default(const ANN_metric_space_proximity_tree* pt);
 
+      inline ~T_ANN_splitter_default(void);
+
       //Methods
 
     public:
@@ -174,8 +200,9 @@ namespace SBL
 
       typedef std::pair<Point_container_const_iterator, FT> Priority_queue_element;
 
-      struct Is_larger_distance
+      class Is_larger_distance
       {
+      public:
 	inline bool operator()(const Priority_queue_element& x, const Priority_queue_element& y)const
 	{
 	  CGAL::Uncertain<bool> b(y.second < x.second);
@@ -353,6 +380,13 @@ namespace SBL
     }
 
     template<class DistanceFunction>
+    T_ANN_splitter_default<DistanceFunction>::
+    ~T_ANN_splitter_default(void) 
+    {
+      this->m_pt = NULL;
+    }
+
+    template<class DistanceFunction>
     void
     T_ANN_splitter_default<DistanceFunction>::
     set_random_seed(unsigned i)
@@ -486,7 +520,7 @@ namespace SBL
     T_ANN_metric_space_proximity_tree<DistanceFunction, SplitterFunction>::
     ~T_ANN_metric_space_proximity_tree(void) 
     {
-      if(this->m_is_internal_distance)
+      if(this->m_is_internal_distance && this->m_distance != NULL)
 	delete this->m_distance;
       this->m_distance = NULL;
       this->clear();
@@ -676,10 +710,12 @@ namespace SBL
       if(this->is_split_bucket() && this->m_parent == NULL && !this->is_balanced())
 	this->reset();
       if(this->is_split_bucket() && this->is_balanced())
-	if(!this->m_left_son->is_balanced())
-	  this->m_left_son->reset();
-	else if(!this->m_right_son->is_balanced())
-	  this->m_right_son->reset();
+	{
+	  if(!this->m_left_son->is_balanced())
+	    this->m_left_son->reset();
+	  else if(!this->m_right_son->is_balanced())
+	    this->m_right_son->reset();
+	}
     }
   
     //Constructing incrementally gives much more stable results than the

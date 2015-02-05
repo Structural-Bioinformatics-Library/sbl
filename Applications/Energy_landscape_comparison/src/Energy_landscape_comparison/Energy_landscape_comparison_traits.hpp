@@ -2,7 +2,6 @@
 #define _ENERGY_LANDSCAPE_COMPARISON_TRAITS_HPP_
 
 #include <SBL/Models/Elevated_sample.hpp>
-#include "Transition_graph_loader.hpp"
 #include "Earth_mover_distance_vertex_info.hpp"
 
 #include <SBL/CSB/Transition_graph_traits_standard.hpp>
@@ -11,24 +10,25 @@
 
 
 #include <SBL/CSB/Least_RMSD_cartesian.hpp>
-#include <SBL/Modules/Earth_mover_distance_module.hpp>
 
 
 
 
 //List of classes
-struct Energy_landscape_comparison_traits;
-class EMD_input;
+template <class Kernel>
+class T_Energy_landscape_comparison_traits;
 
-struct Energy_landscape_comparison_traits
+template <class Kernel>
+class T_Energy_landscape_comparison_traits
 {
 
-  typedef SBL::Models::T_Elevated_sample<>                               EL_sample;
+public:
+
+  typedef SBL::Models::T_Elevated_sample<SBL::Models::T_Sample_as_point_d<typename Kernel::FT> >            EL_sample;
 
   typedef EL_sample*                                                     EL_sample_rep;
 
   typedef SBL::CSB::T_Least_RMSD_cartesian_with_chirality<EL_sample>     Least_RMSD;
-  //  typedef SBL::CSB::T_Least_RMSD_cartesian<EL_sample>                    Least_RMSD;
 
   struct EMD_distance_base
   {
@@ -48,39 +48,7 @@ struct Energy_landscape_comparison_traits
 
   typedef T_EMD_vertex_info<Transition_graph_traits>                    EMD_vertex_info_accessor;
 
-};//end Energy_landscape_comparison_traits
+};//end class T_Energy_landscape_comparison_traits
 
-
-typedef SBL::Models::T_Transition_graph_loader
-<boost::archive::xml_iarchive,
- Energy_landscape_comparison_traits::Transition_graph_traits>  Transition_graph_loader;
-
-// Sampling Diversity Module
-//i===============================================================================
-class EMD_input : public SBL::Modules::Module_input
-{
-
-public:
-  Transition_graph_loader* m_loader;
-  
-  inline EMD_input(Transition_graph_loader* loader)
-    : m_loader(loader)
-  {
-  }
-
-  inline Energy_landscape_comparison_traits::EMD_graph&
-  get_source_graph(void)
-  {
-    return this->m_loader->get_data(0);
-  }
-  inline Energy_landscape_comparison_traits::EMD_graph&
-  get_target_graph(void)
-  {
-    return this->m_loader->get_data(1);
-  }
-}; 
-
-typedef SBL::Modules::T_Earth_mover_distance_module
-<EMD_input, Energy_landscape_comparison_traits>        EMD_module;
 
 #endif

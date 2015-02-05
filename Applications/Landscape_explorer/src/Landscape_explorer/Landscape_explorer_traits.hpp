@@ -1,0 +1,34 @@
+// #include <string>
+#include <iostream>
+#include <fstream>
+#include <stdlib.h>     /* srand, rand */
+#include <time.h> 
+#include <SBL/IO/Hierarchical_serialization_xml_archive.hpp>
+
+
+using namespace SBL;
+using namespace SBL::CADS;
+using namespace ::CADS;
+
+template <class ParameterLoaderForLandscapeExplorer, class SampleGenerator, class SampleSelector, class SampleExtender, class AcceptanceTest, class StopCriterion, class LandscapeRep, class OutputArchive>
+class T_Landscape_explorer_traits
+{
+public:
+  typedef ParameterLoaderForLandscapeExplorer                       Parameters_loader;
+  typedef SampleGenerator                                           Sample_generator;
+  typedef SampleSelector                                            Sample_selector;
+  typedef SampleExtender                                            Sample_extender;
+  typedef AcceptanceTest                                            Acceptance_test;
+  typedef LandscapeRep                                              Landscape_rep;
+  typedef StopCriterion                                             Stop_criterion;
+  typedef OutputArchive                                             Output_archive;
+
+  typedef typename Sample_generator::EL_sample                      EL_sample;
+
+  typedef typename Sample_extender::Distance          Distance_function;
+
+};
+
+
+
+

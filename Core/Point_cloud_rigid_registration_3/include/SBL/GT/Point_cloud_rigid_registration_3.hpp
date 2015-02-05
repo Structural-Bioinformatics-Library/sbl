@@ -1,3 +1,27 @@
+// Copyright (c) 2008-2014 Inria Sophia Antipolis - Méditerranée (France).
+// All rights reserved.
+//
+// This file is part of the STRUCTURAL BIOINFORMATICS LIBRARY (SBL, see http://sbl.inria.fr).
+// Inria freely grants, for the duration of the copyright, the worldwide non-exclusive right
+// to use this file for non-commercial research purposes only.
+// This file remains at your institution and is not published, distributed, 
+// or otherwise transferred or made available to other than institution employees
+// and students involved in research under your supervision.
+//
+// NO COMMERCIAL USE, EXPLOITATION NOR DISTRIBUTION IS AUTHORIZED BY THIS LICENSE. 
+// PLEASE CONTACT Inria IF SUCH USE IS DESIRED (sbl-contact@inria.fr).
+//
+// This file is provided "as is" and user undertakes to use the file on its own and entire liability. 
+// Any express or implied warranties, including, but not limited to, the implied warranties of merchantability 
+// and fitness for a particular purpose are disclaimed.
+//
+// You should have received a copy of the license along with SBL (see LICENSE.txt). 
+// If not, see <http://sbl.inria.fr/license>
+//
+// Author(s)     : Frédéric Cazals
+//                 Tom Dreyfus
+// Contact       : sbl-contact@inria.fr
+//                
 #ifndef _SBL_GT_POINT_CLOUD_RIGID_REGISTRATION_3_HPP_
 #define _SBL_GT_POINT_CLOUD_RIGID_REGISTRATION_3_HPP_
 
@@ -67,14 +91,11 @@ namespace SBL
 
     //List of classes 
     template <class FT>
-    struct T_Point_cloud_rigid_registration_3;
+    class T_Point_cloud_rigid_registration_3;
 
     /**
-       \addPackageComponent{Point_cloud_rigid_registration_3,
-
-       \struct T_Point_cloud_rigid_registration_3
-
-       \brief  Model of Distances for defining distance between two point clouds
+       \addPackageComponent{Point_cloud_rigid_registration_3, T_Point_cloud_rigid_registration_3,
+       Model of Distances for defining distance between two point clouds,
 
        \details Computes the least-Root Mean Squared Distance between two
        conformations. We use the Kabsch algorithm for finding the optimal
@@ -90,7 +111,7 @@ namespace SBL
     */
 
     template <class FT = double>
-    struct T_Point_cloud_rigid_registration_3
+    class T_Point_cloud_rigid_registration_3
     {
 
     private:
@@ -109,7 +130,7 @@ namespace SBL
       inline FT operator()(InputIterator1 begin_1, InputIterator1 end_1,
 			   InputIterator2 begin_2, InputIterator2 end_2)const;
   
-    };//end struct T_Point_cloud_rigid_registration_3
+    };//end class T_Point_cloud_rigid_registration_3
 
     //Implementation
   

@@ -1,0 +1,30 @@
+digraph G {
+rankdir=LR;
+graph [label=< <font color="black"><b>sbl-intervor-ABW-atomic: Workflow</b></font> >];
+graph [overlap=false];
+graph [ratio=0.5];
+0[fontsize=10, label=< <font color="black"><b>Start</b></font><br/><font color="black">--bsa<br align="left"/></font> >, shape=diamond, fillcolor=gray, style=filled];
+1[fontsize=10, label=< <font color="black"><b>End</b></font>>, shape=diamond, fillcolor=gray, style=filled];
+2[fontsize=10, label=< <font color="black"><b>Annotations Loader</b></font><br/><font color="black">--annotated-names<br align="left"/>--atomic-group-radii<br align="left"/></font> >, shape=rectangle, URL="\ref SBL::Models::T_Particle_annotator_collector"];
+3[fontsize=10, label=< <font color="black"><b>Molecule File Loader</b></font><br/><font color="black">--filename<br align="left"/>--filename-list<br align="left"/>--no-water<br align="left"/>--hetatoms<br align="left"/>--hydrogens<br align="left"/>--alternate<br align="left"/>--occupancy-policy<br align="left"/>--B-factor-limit<br align="left"/>--radius-water<br align="left"/>--model-number<br align="left"/>--load-chains<br align="left"/></font> >, shape=rectangle, URL="\ref SBL::Models::T_PDB_file_loader"];
+4[fontsize=10, label=< <font color="black"><b>AND</b></font>>, shape=triangle, fillcolor=gray, style=filled];
+5[fontsize=10, label=< <font color="black"><b>Labels Loader</b></font><br/><font color="black">--partners<br align="left"/></font> >, shape=rectangle, URL="\ref SBL::Models::T_Primitive_labels_loader"];
+6[fontsize=10, label=< <font color="black"><b>Alpha Complex</b></font><br/><font color="black">--alpha<br align="left"/></font> >, URL="\ref SBL::Modules::T_Alpha_complex_of_molecular_model_module"];
+7[fontsize=10, label=< <font color="black"><b>AND</b></font>>, shape=triangle, fillcolor=gray, style=filled];
+8[fontsize=10, label=< <font color="black"><b>Structure Classifier</b></font>>, URL="\ref SBL::Modules::T_Molecular_structure_classifier_module"];
+9[fontsize=10, label=< <font color="black"><b>Buried Surface Area</b></font><br/><font color="black">--bsa-intervals<br align="left"/></font> >, style="dashed", URL="\ref SBL::Modules::T_Buried_surface_area_with_labels_module"];
+10[fontsize=10, label=< <font color="black"><b>Molecular Interfaces Builder</b></font><br/><font color="black">--extra-interfaces<br align="left"/>--interface-shelling<br align="left"/>--interface-drawer<br align="left"/></font> >, URL="\ref SBL::Modules::T_Molecular_interfaces_module"];
+0->2 ;
+0->3 ;
+2->4 ;
+3->4 ;
+0->5 ;
+4->6 [fontsize=10, label="annotated molecule"];
+5->7 ;
+6->7 ;
+7->8 [fontsize=10, label="labels and molecular model"];
+8->9 [fontsize=10, label="molecular structure"];
+9->1 ;
+8->10 [fontsize=10, label="classifier"];
+10->1 ;
+}

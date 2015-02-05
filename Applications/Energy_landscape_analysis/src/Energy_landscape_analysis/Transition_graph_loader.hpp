@@ -131,6 +131,11 @@ namespace SBL
       //! Access to the output prefix of this loader.
       inline std::string get_output_prefix(void)const;
 
+      inline std::string get_name(void)const
+      {
+	return "SBL::Models::T_Transition_graph_loader";
+      }
+
       //! @}
       //! \name Data Management
       //! @{

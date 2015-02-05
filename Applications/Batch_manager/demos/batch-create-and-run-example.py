@@ -3,12 +3,14 @@ from Batch_manager import *
 #1) Generates random 3D balls.
 batch_data = BM_Batch()
 batch_data.load_run_specification("batch-generate-balls-3.spec")
-output_dirs = []     
+output_dirs = []
 for b in  batch_data.split_per_NFO():
     #Repeat an execution 10 times; nb: the files created contains _instance_i, i=0..9.
     b.repeat(10)
     #Record the directory name of the dataset.
     output_dirs.append(b.get_output_directory())
+
+exit(1)  
 
 #2) For each generated output directory, create a batch computing the volume of files generated in this output directory.
 batches = []

@@ -15,14 +15,16 @@ namespace SBL
   {
 
     //List of classes
-    template<class ModuleInput, class ModuleTraits>
+    template<class ModuleTraits>
     class T_Conformational_ensemble_MST_module;
 
-    template<class ModuleInput, class ModuleTraits>
-    class T_Conformational_ensemble_MST_module: public SBL::Modules::Module_base
+    template<class ModuleTraits>
+    class T_Conformational_ensemble_MST_module : public SBL::Modules::Module_base
     {
 
     public:
+
+      typedef T_Conformational_ensemble_MST_module<ModuleTraits>                       Self;
 
       typedef SBL::Modules::Module_base                                                Base;
 
@@ -47,8 +49,6 @@ namespace SBL
 
       Nearest_neighbors_graph*   m_G;
 
-      bool                       m_mst;
-
     public:
 
       // Third, re-implement the required functions, which are virtual in the base class
@@ -57,24 +57,55 @@ namespace SBL
       //the constructor of the base class, meaning that there is no command line option associated to this module
       inline T_Conformational_ensemble_MST_module(void);
 
+      inline T_Conformational_ensemble_MST_module(const Self& other);
+
       inline ~T_Conformational_ensemble_MST_module(void);
 
-      inline std::string get_output_prefix(void)const;
+      //! @}
+      //! \name Input Accessors
+      //! @{
+    
+    public:
 
-      //Reimplement the run method of the base class: the input argument has to be cast to the input type of this module.
-      inline void run(SBL::Modules::Module_input& input, bool verbose, std::ostream& out);
+      inline Nearest_neighbors_graph*& get_nearest_neighbors_graph(void);
 
-      //Reimplement the statistics method of the base class
+      //! @}
+      //! \name Mandatory Requirements
+      //! @{
+    
+    public:
+
+      //! \copydoc SBL::Modules::Module_base::run
+      inline void run(bool verbose, std::ostream& out);
+
+      //! \copydoc SBL::Modules::Module_base::is_runnable
+      inline bool is_runnable(void)const;
+
+      //! \copydoc SBL::Modules::Module_base::statistics
       inline void statistics(std::ostream& out);
 
-      //Serialization
+      //! \copydoc SBL::Modules::Module_base::clone
+      inline Self* clone(void)const;
+
+      //! \copydoc SBL::Modules::Module_base::get_name
+      inline std::string get_name(void)const;
+
+      //! @}
+      //! \name Serialization
+      //! @{
+    
+    public:
+
       template <class Archive>inline void serialize(Archive& ar, const unsigned BOOST_PFTO int version);
+
+      //! @}
+
     };//end T_Conformational_ensemble_MST_module
 
     //Implementation
 
-    template<class ModuleInput, class ModuleTraits>
-    struct T_Conformational_ensemble_MST_module<ModuleInput, ModuleTraits>::
+    template<class ModuleTraits>
+    struct T_Conformational_ensemble_MST_module<ModuleTraits>::
       Is_less_edge
     {
       Nearest_neighbors_graph* graph_ptr;
@@ -89,84 +120,106 @@ namespace SBL
       } 
     };//end struct Is_less_edge
   
-    template<class ModuleInput, class ModuleTraits>
-    T_Conformational_ensemble_MST_module<ModuleInput, ModuleTraits>::
+    template<class ModuleTraits>
+    T_Conformational_ensemble_MST_module<ModuleTraits>::
     T_Conformational_ensemble_MST_module(void)  
       : Base("Minimal Spanning Tree"), 
 	m_spanning_tree(NULL), 
-	m_G(NULL),
-	m_mst(false)
+	m_G(NULL)
     {
-      Base::get_options()->add_options()
-	("mst", boost::program_options::value<bool>(&this->m_mst)->default_value(false)->implicit_value(true), "Compute the Minimal Spanning Tree of the NNG, if any.");
     }
   
-    template<class ModuleInput, class ModuleTraits>
-    T_Conformational_ensemble_MST_module<ModuleInput, ModuleTraits>::
+    template<class ModuleTraits>
+    T_Conformational_ensemble_MST_module<ModuleTraits>::
+    T_Conformational_ensemble_MST_module(const Self& other)  
+      : Base(), 
+	m_spanning_tree(NULL), 
+	m_G(NULL)
+    {
+    }
+  
+    template<class ModuleTraits>
+    T_Conformational_ensemble_MST_module<ModuleTraits>::
     ~T_Conformational_ensemble_MST_module(void)
     {
       if(this->m_spanning_tree != NULL)
 	delete this->m_spanning_tree;
     }
-    
-    template<class ModuleInput, class ModuleTraits>
-    std::string
-    T_Conformational_ensemble_MST_module<ModuleInput, ModuleTraits>::
-    get_output_prefix(void)const
-    {
-      if(this->m_mst)
-	return "_mst_";
-      else
-	return "";
-    }    
-  
-    template<class ModuleInput, class ModuleTraits>
-    void
-    T_Conformational_ensemble_MST_module<ModuleInput, ModuleTraits>::
-    run(SBL::Modules::Module_input& input, bool verbose, std::ostream& out)
-    {
-      if(!this->m_mst)
-	return;
 
-      this->m_G = &((ModuleInput&)input).get_nearest_neighbors_graph();
+    template<class ModuleTraits>
+    typename T_Conformational_ensemble_MST_module<ModuleTraits>::Nearest_neighbors_graph*&
+    T_Conformational_ensemble_MST_module<ModuleTraits>::
+    get_nearest_neighbors_graph(void)
+    {
+      return this->m_G;
+    }  
+
+    template<class ModuleTraits>
+    void
+    T_Conformational_ensemble_MST_module<ModuleTraits>::
+    run(bool verbose, std::ostream& out)
+    {
       if(this->m_spanning_tree != NULL)
 	delete this->m_spanning_tree;
       this->m_spanning_tree = new Spanning_tree(this->m_G);
       
       boost::kruskal_minimum_spanning_tree(*this->m_G, std::inserter(*this->m_spanning_tree, this->m_spanning_tree->begin()));
     }
+
+    template<class ModuleTraits>
+    bool
+    T_Conformational_ensemble_MST_module<ModuleTraits>::
+    is_runnable(void)const
+    {
+      return this->m_G != NULL;
+    }
+
+    template<class ModuleTraits>
+    T_Conformational_ensemble_MST_module<ModuleTraits>*
+    T_Conformational_ensemble_MST_module<ModuleTraits>::
+    clone(void)const
+    {
+      return new Self(*this);
+    }
+
+    template<class ModuleTraits>
+    std::string
+    T_Conformational_ensemble_MST_module<ModuleTraits>::
+    get_name(void)const
+    {
+      return "SBL::Modules::T_Conformational_ensemble_MST_module";
+    }
   
-    template<class ModuleInput, class ModuleTraits>
+    template<class ModuleTraits>
     void
-    T_Conformational_ensemble_MST_module<ModuleInput, ModuleTraits>::
+    T_Conformational_ensemble_MST_module<ModuleTraits>::
     statistics(std::ostream& out)
     {
-      if(!this->m_mst || this->m_spanning_tree == NULL)
+      if(this->m_spanning_tree == NULL)
 	return;
       
       out << "Statistics over the MST of NNG" << std::endl;
 
       typename Spanning_tree::const_iterator it = this->m_spanning_tree->begin();
       std::advance(it, this->m_spanning_tree->size()/2);
-      out<< "Min LRMSD over edges of the MST is: " << boost::get(boost::edge_weight, *this->m_G, *this->m_spanning_tree->rbegin()) << std::endl;
+      out<< "Min LRMSD over edges of the MST is: " << boost::get(boost::edge_weight, *this->m_G, *this->m_spanning_tree->begin()) << std::endl;
       out<< "Median LRMSD over edges of the MST is: " << boost::get(boost::edge_weight, *this->m_G, *it) << std::endl;
-      out << "Max LRMSD over edges of the MST is: " << boost::get(boost::edge_weight, *this->m_G, *this->m_spanning_tree->begin()) << std::endl;
+      out << "Max LRMSD over edges of the MST is: " << boost::get(boost::edge_weight, *this->m_G, *this->m_spanning_tree->rbegin()) << std::endl;
     }
 
-    
-    template<class ModuleInput, class ModuleTraits>
+    template<class ModuleTraits>
     template <class Archive>
     inline void 
-    T_Conformational_ensemble_MST_module<ModuleInput,ModuleTraits>:: serialize(Archive& ar, const unsigned BOOST_PFTO int version)
+    T_Conformational_ensemble_MST_module<ModuleTraits>:: serialize(Archive& ar, const unsigned BOOST_PFTO int version)
     {
-      if(!this->m_mst || this->m_spanning_tree == NULL)
+      if(this->m_spanning_tree == NULL)
 	return;
       typename Spanning_tree::const_iterator it = this->m_spanning_tree->begin();
       std::advance(it, this->m_spanning_tree->size()/2);
       
-      double min = boost::get(boost::edge_weight, *this->m_G, *this->m_spanning_tree->rbegin());
+      double min = boost::get(boost::edge_weight, *this->m_G, *this->m_spanning_tree->begin());
       double median =  boost::get(boost::edge_weight, *this->m_G, *it);
-      double max = boost::get(boost::edge_weight, *this->m_G, *this->m_spanning_tree->begin());
+      double max = boost::get(boost::edge_weight, *this->m_G, *this->m_spanning_tree->rbegin());
       
       ar & boost::serialization::make_nvp("min", min);
       ar & boost::serialization::make_nvp("max", max);

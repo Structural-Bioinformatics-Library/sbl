@@ -1,9 +1,33 @@
+// Copyright (c) 2008-2014 Inria Sophia Antipolis - Méditerranée (France).
+// All rights reserved.
+//
+// This file is part of the STRUCTURAL BIOINFORMATICS LIBRARY (SBL, see http://sbl.inria.fr).
+// Inria freely grants, for the duration of the copyright, the worldwide non-exclusive right
+// to use this file for non-commercial research purposes only.
+// This file remains at your institution and is not published, distributed, 
+// or otherwise transferred or made available to other than institution employees
+// and students involved in research under your supervision.
+//
+// NO COMMERCIAL USE, EXPLOITATION NOR DISTRIBUTION IS AUTHORIZED BY THIS LICENSE. 
+// PLEASE CONTACT Inria IF SUCH USE IS DESIRED (sbl-contact@inria.fr).
+//
+// This file is provided "as is" and user undertakes to use the file on its own and entire liability. 
+// Any express or implied warranties, including, but not limited to, the implied warranties of merchantability 
+// and fitness for a particular purpose are disclaimed.
+//
+// You should have received a copy of the license along with SBL (see LICENSE.txt). 
+// If not, see <http://sbl.inria.fr/license>
+//
+// Author(s)     : Frédéric Cazals
+//                 Tom Dreyfus
+// Contact       : sbl-contact@inria.fr
+//                
 #ifndef _SBL_GT_UNION_OF_BALLS_EPSILON_MESH_3_HPP_
 #define _SBL_GT_UNION_OF_BALLS_EPSILON_MESH_3_HPP_
 
 /** \file Union_of_balls_epsilon_mesh_3.hpp
    \brief Construction of the mesh of the union of 3D balls such that any point at the surface of the union of balls has a point of the mesh in its epsilon-neighborhood.
-   \author Tom Dreyfus
+   \author Frederic Cazals and Tom Dreyfus
    \details 
    <b>Namespace</b>: GT\n
 
@@ -145,16 +169,20 @@ namespace SBL
 
       typedef CGAL::Mesh_criteria_3<Mesh_triangulation>               Mesh_criteria;
 
-      struct Unit_sphere_side
+      class Unit_sphere_side
       {
-	inline CGAL::Sign operator()(const Point_3& p)const
+      public:
+	inline FT operator()(const Point_3& p)const
 	{
-	  return CGAL::sign(p.x()*p.x() + p.y()*p.y() + p.z()*p.z() - 1);
+	  return p.x()*p.x() + p.y()*p.y() + p.z()*p.z() - 1;
 	}
       };
 
       typedef CGAL::Implicit_mesh_domain_3
       <Unit_sphere_side, GeometricKernel>                             Mesh_domain_unit_sphere;
+
+      typedef typename CGAL::Mesh_triangulation_3
+      <Mesh_domain_unit_sphere, GeometricKernel>::type                Mesh_triangulation_unit_sphere;
 
       typedef CGAL::Mesh_complex_3_in_triangulation_3
       <Mesh_triangulation_unit_sphere>                                C3t3_unit_sphere;
@@ -198,8 +226,6 @@ namespace SBL
 
     public:
 
-      inline C3t3 operator()(UnionOfBallsBoundary3& boundary, const FT& epsilon)const;
-
       template <class OutputIterator>
       inline OutputIterator operator()(UnionOfBallsBoundary3& boundary, const FT& epsilon,
 				       OutputIterator out)const;
@@ -208,6 +234,18 @@ namespace SBL
 
       template <class OutputIterator>
       inline OutputIterator mesh_unit_sphere(const FT& epsilon, OutputIterator out)const;
+
+      //! \brief Translates each input point on the boundary of the sphere of v and check that it is in the Voronoi cell dual of v.
+      //! \details More precisely, a point on the boundary of v is in
+      //! its Voronoi region iff it is on the boundary of the union of
+      //! all balls. Note that the translation is done by translating
+      //! the center of the unit sphere and by dilatation w.r.t the
+      //! radius of v.
+      template <class InputIterator, class OutputIterator>
+      inline OutputIterator add_sampling_of_sphere(InputIterator begin, InputIterator end, 
+						   const typename UnionOfBallsBoundary3::Weighted_alpha_complex_3& alpha_complex, 
+						   typename UnionOfBallsBoundary3::Weighted_alpha_complex_3::Vertex_handle v,
+						   OutputIterator out)const;
 
       inline void add_features_to_domain(UnionOfBallsBoundary3& boundary, const FT& epsilon, 
 					 Mesh_domain& domain)const;
@@ -255,7 +293,6 @@ namespace SBL
     {
       Unit_sphere_side side;
       Sphere_3 S(Point_3(0, 0, 0), 1);
-  
       Mesh_domain_unit_sphere domain(side, S);
     
       //facet size is the radius of the surface Delaunay ball of a facet:
@@ -273,11 +310,37 @@ namespace SBL
 	    it = c3t3.triangulation().finite_vertices_begin(); 
 	  it != c3t3.triangulation().finite_vertices_end(); it++)
 	{
-	  *out = typename OutputIterator::container_type::value_type
-	    (CGAL::to_double(it->point().point().x()),
-	     CGAL::to_double(it->point().point().y()),
-	     CGAL::to_double(it->point().point().z()));
+	  *out = it->point().point();
 	  out++;
+	}
+
+      return out;
+    }
+
+    //! \todo Do a version using the boundary: for each face, find the points on the right side of the oriented planes of the bounding circular arcs.
+    template <class UnionOfBallsBoundary3, bool EXTERIOR_TAG>
+    template <class InputIterator, class OutputIterator>
+    OutputIterator
+    T_Union_of_balls_epsilon_mesh_3<UnionOfBallsBoundary3, EXTERIOR_TAG>::
+    add_sampling_of_sphere(InputIterator begin, InputIterator end, 
+			   const typename UnionOfBallsBoundary3::Weighted_alpha_complex_3& alpha_complex, 
+			   typename UnionOfBallsBoundary3::Weighted_alpha_complex_3::Vertex_handle v,
+			   OutputIterator out)const
+    {
+      unsigned n = 0;
+      unsigned accepted = 0;
+      double r = CGAL::sqrt(CGAL::to_double((v->point().weight() + alpha_complex.get_alpha())));
+      for(InputIterator it = begin; it != end; it++)
+	{
+	  n++;
+	  Point_3 p(v->point().point().x() + it->x()*r, v->point().point().y() + it->y()*r, v->point().point().z() + it->z()*r);
+	  if(v == alpha_complex.nearest_power_vertex(typename UnionOfBallsBoundary3::Weighted_alpha_complex_3::Weighted_point(p, 0), v->cell()))
+	    {
+	      *out = typename OutputIterator::container_type::value_type
+		(CGAL::to_double(p.x()), CGAL::to_double(p.y()), CGAL::to_double(p.z()));
+	      out++;
+	      accepted++;
+	    }
 	}
       return out;
     }
@@ -325,6 +388,8 @@ namespace SBL
       //angle between the two vectors defining the circular arc
       double cosine = (s.x() - c.x())*(t.x() - c.x()) + (s.y() - c.y())*(t.y() - c.y()) + (s.z() - c.z())*(t.z() - c.z());
       cosine /= CGAL::to_double(C.supporting_circle().squared_radius());
+      //Here I have to determine when angle is larger or lower than PI
+      assert(false);
       double angle = std::acos(cosine);
 
       //number of points to generate on the circular arc
@@ -339,23 +404,21 @@ namespace SBL
 		 CGAL::to_double(C.supporting_plane().b()),
 		 CGAL::to_double(C.supporting_plane().c()));
       V = V / CGAL::sqrt(CGAL::to_double(V.squared_length()));
-      double new_cos = std::cos(1/n*angle);
-      double new_sin = std::sin(1/n*angle);
+      double new_cos = std::cos(1./n*angle);
+      double new_sin = std::sin(1./n*angle);
 
       //Rotation matrix on the circular arc
+      double a00 = V.x()*V.x() + new_cos*(1 - V.x()*V.x());
+      double a01 = V.x()*V.y()*(1 - new_cos) - V.z()*new_sin;
+      double a02 = V.x()*V.z()*(1 - new_cos) + V.y()*new_sin;
+      double a10 = V.x()*V.y()*(1 - new_cos) + V.z()*new_sin;
+      double a11 = V.y()*V.y() + new_cos*(1 - V.y()*V.y());
+      double a12 = V.y()*V.z()*(1 - new_cos) - V.x()*new_sin;
+      double a20 = V.x()*V.z()*(1 - new_cos) - V.y()*new_sin;
+      double a21 = V.y()*V.z()*(1 - new_cos) + V.x()*new_sin;
+      double a22 = V.z()*V.z() + new_cos*(1 - V.z()*V.z());
       CGAL::Aff_transformation_3<K> 
-	R(V.x()*V.x() + new_cos*(1 - V.x()*V.x()), 
-	  V.x()*V.y()*(1 - new_cos) - V.z()*new_sin,
-	  V.x()*V.z()*(1 - new_cos) - V.y()*new_sin,
-	  0.,
-	  V.x()*V.y()*(1 - new_cos) - V.z()*new_sin,
-	  V.y()*V.y() + new_cos*(1 - V.y()*V.y()), 
-	  V.y()*V.z()*(1 - new_cos) - V.x()*new_sin,
-	  0.,
-	  V.x()*V.z()*(1 - new_cos) - V.y()*new_sin,
-	  V.y()*V.z()*(1 - new_cos) - V.x()*new_sin,
-	  V.z()*V.z() + new_cos*(1 - V.z()*V.z()), 
-	  0.);
+	R(a00, a01, a02, a10, a11, a12, a20, a21, a22);
 
       //generate n points using the rotation matrix of the circular arc,
       //from the source to the target
@@ -391,55 +454,8 @@ namespace SBL
 		    typename UnionOfBallsBoundary3::Halfedge_handle h, 
 		    const FT& epsilon, OutputIterator out)const
     {
-      return this->add_circular_1_feature(boundary.template get_supporting_circle<Spherical_kernel>(h),
+      return this->add_circular_1_feature(Circular_arc_3(boundary.template get_supporting_circle<Spherical_kernel>(h)),
 					  epsilon, out);
-    }
-
-    template <class UnionOfBallsBoundary3, bool EXTERIOR_TAG>
-    typename T_Union_of_balls_epsilon_mesh_3<UnionOfBallsBoundary3, EXTERIOR_TAG>::C3t3
-    T_Union_of_balls_epsilon_mesh_3<UnionOfBallsBoundary3, EXTERIOR_TAG>::
-    operator()(UnionOfBallsBoundary3& boundary, const FT& epsilon)const
-    {
-      assert(boundary.size_of_faces() > 0);
-
-      //Construct the smallest sphere containing all the balls
-      Min_sphere min_sphere;
-      for(typename Alpha_complex::Finite_vertices_iterator
-	    it = boundary.get_alpha_complex().finite_vertices_begin();
-	  it != boundary.get_alpha_complex().finite_vertices_end(); it++)
-	min_sphere.insert(std::make_pair(it->point().point(),
-					 CGAL::sqrt(it->point().weight())));
-
-      //Construct the bounding sphere of the domain using center of min_sphere
-      typename Min_sphere::Cartesian_const_iterator x = min_sphere.center_cartesian_begin();
-      typename Min_sphere::Cartesian_const_iterator y = x; y++;
-      typename Min_sphere::Cartesian_const_iterator z = y; z++;
-      Point_3 center(*x, *y, *z);
-
-      Union_of_balls_boundary_3_side side(boundary.get_alpha_complex());
-      bool is_center_inside = (side(center) < 0);
-      //If the center lies inside the boundary, take it. Otherwise, take
-      //any ball of the boundary and take as radius the diameter of the
-      //smallest sphere containing all the balls.
-      Sphere_3 S(is_center_inside ? 
-		 center : 
-		 boundary.get_alpha_complex().finite_vertices_begin()->point().point(),
-		 (is_center_inside ? 1 : 4)  * min_sphere.radius()*min_sphere.radius());
-  
-      Mesh_domain domain(side, S);
-    
-      //facet size is the radius of the surface Delaunay ball of a facet:
-      //in the worst case, the facet is on a planar surface patch
-      //containing the center of the surface Delaunay ball. It follows
-      //that the size of the edges of the facet is at most twice the
-      //radius of the surface Delaunay ball. Then we set the radius to epsilon.
-      Mesh_criteria criteria(CGAL::parameters::facet_size = epsilon);
-      return CGAL::make_mesh_3<C3t3>(domain, criteria, 
-				     CGAL::parameters::no_lloyd(), 
-				     CGAL::parameters::no_odt(), 
-				     CGAL::parameters::no_perturb(), 
-				     CGAL::parameters::no_exude());
-    
     }
 
     template <class UnionOfBallsBoundary3, bool EXTERIOR_TAG>
@@ -448,29 +464,47 @@ namespace SBL
     T_Union_of_balls_epsilon_mesh_3<UnionOfBallsBoundary3, EXTERIOR_TAG>::
     operator()(UnionOfBallsBoundary3& boundary, const FT& epsilon, OutputIterator out)const
     {
-      //since we use the unit sphere for creating the epsilon sampling, we need 
+      // //add features to output
+      // std::set<typename UnionOfBallsBoundary3::Halfedge_handle> visited_edges;
+      // for(typename UnionOfBallsBoundary3::Halfedge_iterator 
+      // 	  it = boundary.halfedges_begin(); it != boundary.halfedges_end(); it++)
+      //   {
+      // 	if(it->is_degenerated())
+      // 	  continue;
+
+      // 	if(visited_edges.find(it->opposite()) != visited_edges.end())
+      // 	  continue;
+
+      // 	visited_edges.insert(it);
+
+      // 	if(it->is_full_circle())
+      // 	  out = this->add_full_circle(boundary, it, epsilon, out);
+      // 	else
+      // 	  out = this->add_circular_arc(boundary, it, epsilon, out);
+      //   }
+
+      //since we use the unit sphere for creating the epsilon sampling,
+      //we need to use a custom epsilon for ensuring the epsilon-sampling
       FT largest_radius = 0;
       for(typename UnionOfBallsBoundary3::Weighted_alpha_complex_3::Finite_vertices_iterator
 	    it = boundary.get_alpha_complex().finite_vertices_begin(); 
 	  it != boundary.get_alpha_complex().finite_vertices_end(); it++)
-	if(it->point().weight() > largest_radius)
-	  largest_radius = it->point().weight();
+	if(it->point().weight() + boundary.get_alpha_complex().get_alpha() > largest_radius)
+	  largest_radius = it->point().weight() + boundary.get_alpha_complex().get_alpha();
 
-    
-      std::list<Point_3> unit_sphere_mesh;
-      this->mesh_unit_sphere(epsilon/largest_radius, std::back_inserter(unit_sphere_mesh));
+      std::vector<Point_3> unit_sphere_sampling;
+      FT unit_epsilon = epsilon/CGAL::sqrt(CGAL::to_double(largest_radius));
+      this->mesh_unit_sphere(unit_epsilon, std::back_inserter(unit_sphere_sampling));
 
-      C3t3 c3t3 = (*this)(boundary, epsilon);
-      for(typename C3t3::Triangulation::Finite_vertices_iterator
-	    it = c3t3.triangulation().finite_vertices_begin(); 
-	  it != c3t3.triangulation().finite_vertices_end(); it++)
-	{
-	  *out = typename OutputIterator::container_type::value_type
-	    (CGAL::to_double(it->point().point().x()),
-	     CGAL::to_double(it->point().point().y()),
-	     CGAL::to_double(it->point().point().z()));
-	  out++;
-	}
+      for(typename UnionOfBallsBoundary3::Weighted_alpha_complex_3::Finite_vertices_iterator
+	    it = boundary.get_alpha_complex().finite_vertices_begin(); 
+	  it != boundary.get_alpha_complex().finite_vertices_end(); it++)
+	if(boundary.get_alpha_complex().classify(it) != UnionOfBallsBoundary3::Weighted_alpha_complex_3::INTERIOR &&
+	   boundary.get_alpha_complex().classify(it) != UnionOfBallsBoundary3::Weighted_alpha_complex_3::EXTERIOR)
+	  {
+	    out = this->add_sampling_of_sphere(unit_sphere_sampling.begin(), unit_sphere_sampling.end(), 
+					       boundary.get_alpha_complex(), it, out);
+	  }
     
       return out;
     }

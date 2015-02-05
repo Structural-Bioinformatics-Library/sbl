@@ -5,7 +5,9 @@ import sys #misc system
 import os
 from optparse import OptionParser
 import pdb
-
+import time
+import subprocess
+import signal
 
 class SBL_package_creator:
 
@@ -22,6 +24,9 @@ class SBL_package_creator:
             self.package_type = options.package_type
         else:
             self.package_type = False
+
+        self.dependencies = options.dependencies
+        self.Dependencies = options.Dependencies
 
         if options.package_rename:
             self.package_rename = options.package_rename
@@ -47,7 +52,138 @@ class SBL_package_creator:
         if not(name in os.environ.keys()):
             sys.exit("%s is not defined !" % name)
         else:
-            return os.environ.get(name)
+            return os.environ.get(name)       
+
+#i################################################################################
+    def list_dependencies_of_package(self, package_name):
+
+        if not self.package_type:
+            sys.exit("Error: You have to provide a package type !")
+        if self.package_type in "Models":
+            sys.exit("Error: Models cannot be compiled and cannot be parsed for dependencies !")
+            
+        package_dir = self.get_package_directory(package_name, self.package_type)
+        if "Core" in self.package_type:
+            package_dir = "%s/examples/%s" % (package_dir, package_name)
+        elif "Applications" in self.package_type:
+            package_dir = "%s/src/%s" %  (package_dir, package_name)
+
+        
+        os.system("rm -rf build_for_dependencies")
+        os.system("mkdir -p build_for_dependencies") 
+        os.chdir("build_for_dependencies")
+        os.system("cmake %s > out 2> err" % package_dir)
+
+        module_list = []
+        total_dependencies_list_core = []
+        total_dependencies_list_models = []
+        total_dependencies_list_external = []
+
+        dirs = os.listdir("CMakeFiles")
+        for directory in dirs:
+            if os.path.isdir("CMakeFiles/%s" % directory):
+                rem_dir = re.search(r'(.+)\.dir$', directory)
+                if rem_dir:
+                    if self.dependencies:
+                        print "\nDependencies (from %s):\n" % rem_dir.group(1)
+
+                    fp = open("output.txt","w")
+                    proc = subprocess.Popen(['make', rem_dir.group(1)], stdout = fp, stderr = fp, preexec_fn=os.setsid)
+                    while not os.path.isfile("CMakeFiles/%s/depend.internal" % directory):
+                        time.sleep(0.5)
+                    os.kill(proc.pid, signal.SIGTERM)
+                    fp.close()
+
+                    dependencies_file = open("CMakeFiles/%s/depend.internal" % directory)
+                    dependencies_list_core = []
+                    dependencies_list_models = []
+                    dependencies_list_external = []
+                    for line in dependencies_file:
+
+                        if re.search(r'boost', line):
+                            dependencies_list_external.append("Boost")
+                        if re.search(r'CGAL', line):
+                            dependencies_list_external.append("CGAL")
+                        if re.search(r'mpfi', line):
+                            dependencies_list_external.append("mpfi")
+                        if re.search(r'eigen', line):
+                            dependencies_list_external.append("Eigen")
+                        if re.search(r'ESBTL', line):
+                            dependencies_list_external.append("ESBTL")
+                        if re.search(r'ipopt', line):
+                            dependencies_list_external.append("Ipopt")
+                        if re.search(r'BLN', line):
+                            dependencies_list_external.append("BLN")
+
+                        rem_sbl_module = re.search(r'/([^/]+_module).hpp$', line)
+                        if rem_sbl_module :
+                            module_list.append(rem_sbl_module.group(1))
+
+                        rem_sbl_core = re.search(r'sbl/Core/(.+)/include/SBL/(.+)/.+\.hpp', line)
+                        if rem_sbl_core and (rem_sbl_core.group(1) not in package_name) :
+                            dependencies_list_core.append(rem_sbl_core.group(1))
+                        rem_sbl_models = re.search(r'sbl/Models/(.+)/include/SBL/Models/.+\.hpp$', line)
+                        if rem_sbl_models and (rem_sbl_models.group(1) not in package_name) :
+                            dependencies_list_models.append(rem_sbl_models.group(1))
+                    dependencies_file.close()
+
+                    dependencies_list_core = sorted(set(dependencies_list_core))
+                    dependencies_list_models = sorted(set(dependencies_list_models))
+                    dependencies_list_external = sorted(set(dependencies_list_external))
+
+                    total_dependencies_list_core.extend(dependencies_list_core)
+                    total_dependencies_list_models.extend(dependencies_list_models)
+                    total_dependencies_list_external.extend(dependencies_list_external)
+
+                    if self.dependencies: 
+
+                        if(len(dependencies_list_core) == 0 and len(dependencies_list_models) == 0 and len(dependencies_list_external) == 0):
+                            print "No dependency"
+
+                        if(len(dependencies_list_core) > 0):
+                            print "-- in Core: "
+                            for dep in dependencies_list_core:
+                                print "      Core/%s" % dep
+
+                        if(len(dependencies_list_models) > 0):
+                            print "-- in Models: "
+                            for dep in dependencies_list_models:
+                                print "      Models/%s" % dep
+
+                        if(len(dependencies_list_external) > 0):
+                            print "-- external: "
+                            for dep in dependencies_list_external:
+                                print "      %s" % dep
+
+        if self.Dependencies:
+            print "\nDependencies (from %s):\n" % self.package_name
+            total_dependencies_list_core = sorted(set(total_dependencies_list_core))
+            total_dependencies_list_models = sorted(set(total_dependencies_list_models))
+            total_dependencies_list_external = sorted(set(total_dependencies_list_external))
+
+            if(len(total_dependencies_list_core) == 0 and len(total_dependencies_list_models) == 0 and len(total_dependencies_list_external) == 0):
+                print "No dependency"
+
+            if(len(total_dependencies_list_core) > 0):
+                print "-- in Core: "
+                for dep in total_dependencies_list_core:
+                    print "      Core/%s" % dep
+
+            if(len(total_dependencies_list_models) > 0):
+                print "-- in Models: "
+                for dep in total_dependencies_list_models:
+                    print "      Models/%s" % dep
+
+            if(len(total_dependencies_list_external) > 0):
+                print "-- external: "
+                for dep in total_dependencies_list_external:
+                    print "      %s" % dep
+
+            module_list = sorted(set(module_list))
+            if(len(module_list) > 0):
+                print "\nList of Modules:\n"
+                for module in module_list:
+                    print "      %s" % module
 
 #i################################################################################
     def list_part_packages(self, part_name):
@@ -92,6 +228,7 @@ class SBL_package_creator:
         print "#Applications packages#"
         print "###########################\n"
         self.list_part_packages("Applications")
+
 
 
 #i################################################################################
@@ -370,6 +507,12 @@ class SBL_package_creator:
 
     def run(self):
 
+        if (self.dependencies or self.Dependencies) and self.package_name:
+            self.list_dependencies_of_package(self.package_name)
+            return
+#        elif self.dependencies:
+#            self.list_all_dependencies()
+            return
         if self.list_packages:
             self.list_all_packages()
         elif self.package_rename:
@@ -394,13 +537,17 @@ parser.add_option("-l", action="store_true", dest="list_packages", default=False
 
 parser.add_option("-r", dest="package_rename", type="string", help="Rename an existing package")
 
+parser.add_option("-d", dest="dependencies", action="store_true", default=False, help="List the dependencies of a given package, listing them for each executable")
+
+parser.add_option("-D", dest="Dependencies", action="store_true", default=False, help="List the dependencies of a given package, listing them for the whole")
+
 (options, args) = parser.parse_args()
 
-if not options.list_packages and not options.package_rename:
+if not options.dependencies and not options.Dependencies and not options.list_packages and not options.package_rename:
     if options.package_type in "Applications" and (not options.application_group or not options.authors):
         sys.exit("For applications, you have to provide a group of applications (-g) and the authors (-a) !")
 
-if (options.package_type and options.package_name) or options.list_packages:
+if (options.package_type and options.package_name) or options.list_packages or options.dependencies or options.Dependencies:
     manager = SBL_package_creator(options)
     manager.run()
 else:

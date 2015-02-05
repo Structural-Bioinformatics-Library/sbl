@@ -1,3 +1,27 @@
+// Copyright (c) 2008-2014 Inria Sophia Antipolis - Méditerranée (France).
+// All rights reserved.
+//
+// This file is part of the STRUCTURAL BIOINFORMATICS LIBRARY (SBL, see http://sbl.inria.fr).
+// Inria freely grants, for the duration of the copyright, the worldwide non-exclusive right
+// to use this file for non-commercial research purposes only.
+// This file remains at your institution and is not published, distributed, 
+// or otherwise transferred or made available to other than institution employees
+// and students involved in research under your supervision.
+//
+// NO COMMERCIAL USE, EXPLOITATION NOR DISTRIBUTION IS AUTHORIZED BY THIS LICENSE. 
+// PLEASE CONTACT Inria IF SUCH USE IS DESIRED (sbl-contact@inria.fr).
+//
+// This file is provided "as is" and user undertakes to use the file on its own and entire liability. 
+// Any express or implied warranties, including, but not limited to, the implied warranties of merchantability 
+// and fitness for a particular purpose are disclaimed.
+//
+// You should have received a copy of the license along with SBL (see LICENSE.txt). 
+// If not, see <http://sbl.inria.fr/license>
+//
+// Author(s)     : Frédéric Cazals <frederic.cazals@inria.fr>
+//                 Tom Dreyfus <tom.dreyfus@inria.fr>
+//                
+//                
 #ifndef _SBL_MODELS_AB_LABEL_TRAITS_HPP_
 #define _SBL_MODELS_AB_LABEL_TRAITS_HPP_
 
@@ -46,8 +70,11 @@ namespace SBL
        Traits class defining partners' labels for binary molecular complexes A and B.
        }
     */
-    struct AB_label_traits
+    template <class Dummy = void>
+    struct T_AB_label_traits
     {
+
+      typedef T_AB_label_traits<Dummy> Self; 
 
       //! \brief Enumerate the two possible labels A and B.
       enum Label
@@ -98,22 +125,30 @@ namespace SBL
 
       private:
 
-	std::vector<std::string>                    m_partners;
+	static std::vector<std::string>                    s_partners;
 
       public:
 
-	inline void set_options(boost::program_options::options_description& options)
+	inline void add_partner(const std::string& partner)
+	{
+	  Self::s_partners.push_back(partner);
+	}
+
+      public:
+
+	inline bool set_options(boost::program_options::options_description& options)const
 	{
 	  options.add_options()
-	    ("partners,P",boost::program_options::value<std::vector<std::string> >(&this->m_partners),"Specifying one of the two partners (AB): regexp  [A-Z]+");
+	    ("partners,P",boost::program_options::value<std::vector<std::string> >(&Primitive_label_classifier::s_partners),"Specifying one of the two partners (AB): regexp  [A-Z]+");
+	  return true;
 	}
 
 	inline bool check_options(std::string& message)const
 	{
-	  if(this->m_partners.size() != 2)
+	  if(Primitive_label_classifier::s_partners.size() != 2)
 	    {
 	      std::ostringstream oss;
-	      oss << "Invalid number of partners: should be 2 but is " << this->m_partners.size();
+	      oss << "Invalid number of partners: should be 2 but is " << Primitive_label_classifier::s_partners.size();
 	      message = oss.str();
 	      return false;
 	    }
@@ -123,8 +158,8 @@ namespace SBL
 	inline std::string get_output_prefix(void)const
 	{
 	  std::string prefix;
-	  for(unsigned i = 0; i < this->m_partners.size(); i++)
-	    prefix += "_P_" + this->m_partners[i] + "_";
+	  for(unsigned i = 0; i < Primitive_label_classifier::s_partners.size(); i++)
+	    prefix += "_P_" + Primitive_label_classifier::s_partners[i] + "_";
 	  prefix += "_";
 	  return prefix;
 	}
@@ -133,14 +168,15 @@ namespace SBL
 	{
 	  if(verbose)
 	    {
+	      out << "Attribution of labels:" << std::endl;
 	      out << "-- chains in partner A:";
-	      for(unsigned i = 0; i < this->m_partners[0].size(); i++)
-		out << " " << this->m_partners[0].at(i);
+	      for(unsigned i = 0; i < Primitive_label_classifier::s_partners[0].size(); i++)
+		out << " " << Primitive_label_classifier::s_partners[0].at(i);
 	      out << std::endl;
 	      
 	      out << "-- chains in partner B:";
-	      for(unsigned i = 0; i < this->m_partners[1].size(); i++)
-		out << " " << this->m_partners[1].at(i);
+	      for(unsigned i = 0; i < Primitive_label_classifier::s_partners[1].size(); i++)
+		out << " " << Primitive_label_classifier::s_partners[1].at(i);
 	      out << std::endl;
 	    }
 	  return true;
@@ -149,20 +185,26 @@ namespace SBL
 	template <class Particle>
 	inline std::pair<bool, Label> operator()(const Particle& p)const
 	{
-	  assert(this->m_partners.size() == 2);
+	  assert(Primitive_label_classifier::s_partners.size() == 2);
 	  if(p.residue_name().compare("HOH") == 0)
 	    return std::make_pair(false, A_LABEL);
 	    
-	  if(this->m_partners[0].find_first_of(p.chain_identifier()) != std::string::npos)
+	  if(Primitive_label_classifier::s_partners[0].find_first_of(p.chain_identifier()) != std::string::npos)
 	    return std::make_pair(true, A_LABEL);
-	  else if(this->m_partners[1].find_first_of(p.chain_identifier()) != std::string::npos)
+	  else if(Primitive_label_classifier::s_partners[1].find_first_of(p.chain_identifier()) != std::string::npos)
 	    return std::make_pair(true, B_LABEL);
 	  else
 	    return std::make_pair(false, A_LABEL);
 	}
       };
-  
+
+ 
     };
+
+    template <class Dummy>
+    std::vector<std::string> T_AB_label_traits<Dummy>::Primitive_label_classifier::s_partners;
+
+    struct AB_label_traits : public T_AB_label_traits<>{};
 
   }//end namespace Models
 

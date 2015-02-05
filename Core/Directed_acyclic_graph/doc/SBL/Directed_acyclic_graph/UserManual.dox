@@ -34,13 +34,15 @@ is <em> maximal-root oriented </em>,
 By default, the DAG is maximal-root oriented, but it can be reverted
 to the minimal-root orientation one thanks to a tag in the class.
 
-\Example{Consider the following set of 5 sorted sets of integers:
+\sbl_begin{example}
+Consider the following set of 5 sorted sets of integers:
 \f$\{\{0\},\{1\},\{2\},\{0, 1\},\{0, 1, 2\}\}\f$. If we associate to
 this set the partial order \f$\subset\f$, we obtain the DAG of
 Fig. \ref image-dag-max-poset-example "1" (maximal-root
 orientation). For example we have \f$\{\{0\}\subset\{0, 1, 2\}\}\f$,
 and we observe in the DAG that \f$\{0, 1, 2\}\f$ is an ancestor of
-\f$\{0\}\f$.}
+\f$\{0\}\f$.
+\sbl_end{example}
 
 \anchor image-dag-max-poset-example 
 \image html "dag-max-poset-example.jpg"
@@ -164,7 +166,7 @@ corresponding graph is printed on the standard output in the Dot file
 format. Note that the DAG is maximal-root oriented, meaning that the
 largest sets of proteins or at the roots of the DAG.
 
- \include example_directed_acyclic_graph_with_layers.cpp
+ \include example_directed_acyclic_graph_with_layers_partially_ordered_set.cpp
 
 \endPackageUserManual{Directed_acyclic_graph}
 */
