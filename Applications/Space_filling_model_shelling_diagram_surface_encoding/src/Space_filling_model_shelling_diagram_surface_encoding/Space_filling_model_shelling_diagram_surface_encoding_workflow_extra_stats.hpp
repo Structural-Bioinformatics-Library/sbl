@@ -291,6 +291,8 @@ class T_Space_filling_model_shelling_diagram_surface_encoding_workflow_extra_sta
 public:
   void operator()(Alpha_complex_module& alpha_complex_module, const std::vector<typename Traits::Alpha_complex::Particle_handle>& particles)const
   {
+    alpha_complex_module.get_triangulation().clear();
+    alpha_complex_module.get_particles().clear();
     for(unsigned i = 0; i < particles.size(); i++)
       {
 	typename Traits::Alpha_complex::Vertex_handle v = alpha_complex_module.get_triangulation().insert(*particles[i]);
@@ -578,79 +580,4 @@ initialize(void)
   this->m_workflow.set_end_module(shelling_statsp);
 }
 
-
-
 #endif
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// template <class Traits>
-// void
-// T_Space_filling_model_shelling_diagram_surface_encoding_workflow_extra_stats<Traits>::
-// set_shelling_for_CDR_stats(SBL::Modules::Module_base& module_in, SBL::Modules::Module_base& module_out)
-// {
-//   Shelling_patch_module& shelling_module = (Shelling_patch_module&)module_in;
-//   Shelling_stats_by_label_module& label_module = (Shelling_stats_by_label_module&)module_out;
-//   label_module.get_ball_shelling_forest() = &shelling_module.get_ball_shelling_forest();
-// }
-
-
-// template <class Traits>
-// void
-// T_Space_filling_model_shelling_diagram_surface_encoding_workflow_extra_stats<Traits>::
-// initialize(void)
-// {
-//   Workflow_vertex annotations_loader = this->m_workflow.template register_loader<Annotations_loader>("Annotations Loader");
-//   Workflow_vertex mol_loader = this->m_workflow.template register_loader<File_loader>("Molecule File Loader");
-
-//   Workflow_vertex annotations_and_mol = this->m_workflow.template make_conjunction<Annotations_loader, File_loader>(annotations_loader, mol_loader);
-
-//   Workflow_vertex labels_loader = this->m_workflow.template register_loader<Labels_loader>("Labels Loader");
-
-//   Workflow_vertex acomplex = this->m_workflow.template register_module<Alpha_complex_module>("Alpha Complex");
-//   this->m_workflow.make_module_flow(annotations_and_mol, acomplex, &set_annotated_molecule_for_acomplex, "annotated molecule");
-
-//   Workflow_vertex labels_and_alpha_complex = this->m_workflow.template make_conjunction<Labels_loader, Alpha_complex_module>(labels_loader, acomplex);
-
-//   Workflow_vertex sclassifier = this->m_workflow.template register_module<Structure_classifier_module>("Structure Classifier");
-//   this->m_workflow.make_module_flow(labels_and_alpha_complex, sclassifier, &set_labels_and_geometric_model_for_structure_classifier, "labels and molecular model");
-
-//   Workflow_vertex acomplexp = this->m_workflow.copy_module(acomplex, "Alpha Complex of Partner");
-//   this->m_workflow.make_module_loop_flow(sclassifier, acomplexp, Set_particles_for_acomplex_of_partner(), "root partners");
-
-//   Workflow_vertex boundaryp = this->m_workflow.template register_module<Boundary_module>("Boundary of Partner");
-//   this->m_workflow.make_module_flow(acomplexp, boundaryp, &set_acomplex_for_boundary, "alpha-complex of partner");
-
-//   Workflow_vertex classifier_and_boundary = this->m_workflow.template make_conjunction<Structure_classifier_module, Boundary_module>(sclassifier, boundaryp);
-    
-//   Workflow_vertex shellingp = this->m_workflow.template register_module<Shelling_patch_module>("Shelling of Patch at Interface");
-//   this->m_workflow.make_module_loop_flow(classifier_and_boundary, shellingp, Set_is_in_patch_for_shelling_of_partner(), "boundary and interfaces");
-//   this->m_workflow.set_end_module(shellingp);
-  
-//   Workflow_vertex seams_statsp = this->m_workflow.template register_module<Seams_stats_module>("Seams stats by label");
-//   this->m_workflow.make_module_loop_flow(classifier_and_boundary, seams_statsp, Set_is_in_patch_for_stats_of_seams(), "boundary and interfaces");
-//   this->m_workflow.set_end_module(seams_statsp);
-
-//   Workflow_vertex shelling_statsp = this->m_workflow.template register_module<Shelling_stats_by_label_module>("Shelling stats by label");
-//   this->m_workflow.make_module_flow(shellingp, shelling_statsp, &set_shelling_for_CDR_stats, "Shelling stats by label");
-//   this->m_workflow.set_end_module(shelling_statsp);
-// }
