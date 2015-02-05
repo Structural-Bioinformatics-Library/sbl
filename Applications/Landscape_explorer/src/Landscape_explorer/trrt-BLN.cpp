@@ -129,7 +129,7 @@ typedef T_BLN_sample_extender<EL_sample, Euclidean_distance>                 Sam
 
 typedef Metropolis_test_with_temperature_tuning<NT>                                          Acceptance_test_1; 
 typedef Metropolis_test_with_temperature_tuning_based_on_energy_range<NT>                    Acceptance_test_2; 
-typedef BH_Metropolis_test_with_temperature_tuning<NT>                    Acceptance_test_3; 
+typedef BH_Metropolis_test_with_temperature_tuning<NT>                                       Acceptance_test_3; 
 
 typedef T_Multitple_acceptance_tests<Acceptance_test_1, Acceptance_test_2, Acceptance_test_3>                   Acceptance_test;
 

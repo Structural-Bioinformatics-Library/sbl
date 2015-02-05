@@ -1,7 +1,5 @@
-nb_samples 50
-prefix bln69_50_delta_0_08_lambda_1_001_moveset_g
-R_gas 8.31 
-#kb 3.297e-27 8.31  3.297e-27
+nb_samples 100
+prefix bln69_100_delta_0_08_lambda_1_001_moveset_g
 FailsMin 10
 FailsTrans 100
 LambdaTmf 1.001

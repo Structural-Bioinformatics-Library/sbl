@@ -404,7 +404,7 @@ public:
       // energy increases, but moderate climb accepted
       if (accept_metro){
 	// decrease temp
-	m_T  /= m_lambda_Tmf; 
+	m_T  *= m_lambda_Tmf; 
 	// reset failure counter
 	m_nb_fails = 0;              
 	Tmf_divisions += 1;
@@ -416,7 +416,7 @@ public:
 	m_nb_rejected++;
 	m_nb_fails++;           
 	if(m_nb_fails >= m_nb_fails_max){
-	  m_T *= m_lambda_Tmf; // increase temp	  
+	  m_T /= m_lambda_Tmf; // increase temp	  
 	  Tmf_multiplications += 1;
 	  m_nb_fails = 0;
 	}
@@ -902,8 +902,9 @@ public:
   inline void adjust_temperature(){
     FT proba =(double) m_nb_accepted/(double)(m_nb_rejected + m_nb_accepted);
     if (proba > m_proba_accept)
+      m_T /=  m_lambda_Tmf;
+    else 
       m_T *=  m_lambda_Tmf;
-    else m_T /=  m_lambda_Tmf;
 
     (*this->m_log) << "proba vs proba_accept: " << proba << " " << m_proba_accept << std::endl;	
     (*this->m_log) << "adjusting temperature: " << m_T << std::endl;
