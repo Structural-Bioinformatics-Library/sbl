@@ -105,8 +105,6 @@ namespace SBL
     
     public:
 
-      inline bool is_runnable(void)const;
-
       inline void run(bool verbose, std::ostream& out);
 
       inline void statistics(std::ostream& out);
@@ -227,8 +225,8 @@ namespace SBL
     T_Packing_module<ModuleTraits, BallShellingForest, Volume>::
     T_Packing_module(const Self& other)
       : Base(),
-	m_ball_shelling_forest(NULL),
-	m_volume(NULL)
+	m_ball_shelling_forest(other.m_ball_shelling_forest),
+	m_volume(other.m_volume)
     {
     }
 
@@ -259,14 +257,6 @@ namespace SBL
     T_Packing_module<ModuleTraits, BallShellingForest, Volume>::
     run(bool verbose, std::ostream& out)
     {
-    }
-
-    template <class ModuleTraits, class BallShellingForest, class Volume>
-    bool
-    T_Packing_module<ModuleTraits, BallShellingForest, Volume>::
-    is_runnable(void)const
-    {
-      return this->m_ball_shelling_forest != NULL && this->m_volume != NULL;
     }
 
     template <class ModuleTraits, class BallShellingForest, class Volume>

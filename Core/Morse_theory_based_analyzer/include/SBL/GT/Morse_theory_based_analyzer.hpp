@@ -404,17 +404,42 @@ namespace SBL
 		{
 		  //do not record the (saddle, saddle) that appears at the beginning
 		  if(it != begin)
-		    this->m_persistence_diagram.insert(std::make_pair(this->m_disconnectivity_forest_map[uf_minima[leader_u->get_union_find_index()]],
-								      this->m_disconnectivity_forest_map[u->data()]));
+		    {
+		      Disconnectivity_vertex min_dying = this->m_disconnectivity_forest_map[uf_minima[leader_u->get_union_find_index()]];
+		      Disconnectivity_vertex saddle_merging = this->m_disconnectivity_forest_map[u->data()];
+		      assert(boost::out_degree(min_dying, this->m_disconnectivity_forest) == 0);
+		      assert(boost::out_degree(saddle_merging, this->m_disconnectivity_forest) > 0);
+
+		      this->m_persistence_diagram.insert(std::make_pair(min_dying, saddle_merging));
+		    }
 		  uf_minima[leader_u->get_union_find_index()] = uf_minima[v->get_union_find_index()];
 		}
 	      else
 		{
 		  //do not record the (saddle, saddle) that appears at the beginning
 		  if(it != begin)
-		    this->m_persistence_diagram.insert(std::make_pair(this->m_disconnectivity_forest_map[uf_minima[v->get_union_find_index()]],
-								      this->m_disconnectivity_forest_map[u->data()]));
-		  uf_minima[v->get_union_find_index()] = uf_minima[leader_u->get_union_find_index()];
+		    {
+		      Disconnectivity_vertex min_dying = this->m_disconnectivity_forest_map[uf_minima[v->get_union_find_index()]];
+		      Disconnectivity_vertex saddle_merging = this->m_disconnectivity_forest_map[u->data()];
+		      assert(boost::out_degree(min_dying, this->m_disconnectivity_forest) == 0);
+		      assert(boost::out_degree(saddle_merging, this->m_disconnectivity_forest) > 0);
+
+		      this->m_persistence_diagram.insert(std::make_pair(min_dying, saddle_merging));
+		    }
+
+		  //Warning: v is always a minimum, but not
+		  //necessarily leader_u. If both have the same Morse
+		  //function value (degenerate case), we have to
+		  //update carefully the minima associated to these
+		  //vertices. We have the three following cases:
+
+		  //-- leader_u is a min : since leader_u <= v, we update the min of v as the min of leader u
+
+		  //-- leader_u is not a min : we update the min of leader_u as the min of v
+		  if(this->m_complex->get_Morse_index(leader_u->data()) == 0)
+		    uf_minima[v->get_union_find_index()] = uf_minima[leader_u->get_union_find_index()];
+		  else
+		    uf_minima[leader_u->get_union_find_index()] = uf_minima[v->get_union_find_index()];
 		}
 		  
 	      leader_u = uf.union_sets(leader_u, v);
