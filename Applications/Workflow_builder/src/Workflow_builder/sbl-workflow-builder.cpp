@@ -1,6 +1,9 @@
 #include "ui_Workflow_builder.h"
 
+#include "Graphics_workflow_view.moc"
 #include "Workflow_builder_modules_manager.moc"
+#include "Workflow_builder_loaders_manager.moc"
+#include "Workflow_builder_manager.moc"
 
 int main(int argc, char** argv)
 {
@@ -18,6 +21,8 @@ int main(int argc, char** argv)
 
   //show the main window
   mainWindow->show();
+
+  viewer.centralwidget->initialize_widgets(viewer);
 
   // Run main loop.
   return application.exec();

@@ -258,12 +258,6 @@ namespace SBL
       //! Output tricolor interfaces.
       Tricolor_interfaces_map      m_tricolor_interfaces;
 
-      //! Parameter checking that only interfaces between labels with no common ancestors are constructed.
-      bool                         m_extra_interfaces;
-
-      //! Parameter checking that the shelling of the interfaces will be computed.
-      bool                         m_interface_shelling;
-
       //! Hierarchy of partners' labels (constructed when the module is run).
       Partner_labels_forest*       m_partners_forest;
 
@@ -273,8 +267,13 @@ namespace SBL
       //! Toolbox for computing high-level statistics overthe interfaces.
       Interface_statistics         m_statistics;
 
+      //! Parameter checking that only interfaces between labels with no common ancestors are constructed.
+      static bool                  s_extra_interfaces;
 
-      std::string                  m_molecular_drawer_name;
+      //! Parameter checking that the shelling of the interfaces will be computed.
+      static bool                  s_interface_shelling;
+
+      static std::string           s_molecular_drawer_name;
 
       //! \cond INTERNAL_PUBLIC_METHODS
       
@@ -365,11 +364,8 @@ namespace SBL
     
     public:
 
-      //! \copydoc SBL::Modules::Module_base::get_options(void)const
-      inline const boost::program_options::options_description* get_options(void)const;
-
-      //! \copydoc SBL::Modules::Module_base::get_options(void)
-      inline boost::program_options::options_description*& get_options(void);
+      //! \copydoc SBL::Modules::Module_base::add_options(void)const
+      inline boost::program_options::options_description add_options(void)const;
 
       //! \copydoc SBL::Modules::Module_base::check_options
       inline bool check_options(std::string& message)const;
@@ -745,23 +741,22 @@ namespace SBL
     };//end class Cell_complex_2_traits
 
     template <class ModuleTraits>
+    bool T_Molecular_interfaces_module<ModuleTraits>::s_extra_interfaces = false;
+
+    template <class ModuleTraits>
+    bool T_Molecular_interfaces_module<ModuleTraits>::s_interface_shelling = false;
+
+    template <class ModuleTraits>
+    std::string T_Molecular_interfaces_module<ModuleTraits>::s_molecular_drawer_name = "none";
+
+    template <class ModuleTraits>
     T_Molecular_interfaces_module<ModuleTraits>::
     T_Molecular_interfaces_module(void)
-      : Base("Molecular Interface Builder"),
+      : Base(),
 	m_interfaces_builder(NULL),
-	m_extra_interfaces(false),
-	m_interface_shelling(false),
 	m_partners_forest(NULL),
-	m_mediators_forest(NULL),
-	m_molecular_drawer_name("none")
+	m_mediators_forest(NULL)
     {
-      this->get_options()->add_options()
-	("extra-interfaces",
-	 boost::program_options::value<bool>(&this->m_extra_interfaces)->default_value(false)->implicit_value(true), "Report only interfaces between labels having no common ancestors")
-	("interface-shelling",
-	 boost::program_options::value<bool>(&this->m_interface_shelling)->default_value(false)->implicit_value(true), "Do the shelling of each non empty tricolor interface")
-	("interface-drawer",
-	 boost::program_options::value<std::string>(&this->m_molecular_drawer_name)->default_value("none"), "Drawer for the interfaces (vmd or pymol or none)");
     }
 
     template <class ModuleTraits>
@@ -769,11 +764,8 @@ namespace SBL
     T_Molecular_interfaces_module(const Self& other)
       : Base(),
 	m_interfaces_builder(NULL),
-	m_extra_interfaces(other.m_extra_interfaces),
-	m_interface_shelling(other.m_interface_shelling),
 	m_partners_forest(NULL),
-	m_mediators_forest(NULL),
-	m_molecular_drawer_name(other.m_molecular_drawer_name)
+	m_mediators_forest(NULL)
     {
     }
   
@@ -942,7 +934,7 @@ namespace SBL
     T_Molecular_interfaces_module<ModuleTraits>::
     is_runnable(void)const
     {
-      return this->m_structure_classifier != NULL;
+      return true;
     }
 
     template <class ModuleTraits>
@@ -978,7 +970,7 @@ namespace SBL
 	      if(jt_root == partner_1)
 		continue;
 	  
-	      if(this->m_extra_interfaces && it_root == jt_root)
+	      if(Self::s_extra_interfaces && it_root == jt_root)
 		continue;
 
 	      this->print_bicolor_interface_statistics(this->get_bicolor_interface(partner_1, partner_2), out);
@@ -990,7 +982,7 @@ namespace SBL
 
 		  this->print_mediated_interface_statistics(this->get_mediated_interface(partner_1, partner_2, mediator), out);
 		  this->print_tricolor_interface_statistics(this->get_tricolor_interface(partner_1, partner_2, mediator), out);
-		  if(this->m_interface_shelling && !this->get_tricolor_interface(partner_1, partner_2, mediator).is_empty())
+		  if(Self::s_interface_shelling && !this->get_tricolor_interface(partner_1, partner_2, mediator).is_empty())
 		    {
 		      Interface_shelling_forest shelling;
 		      shelling.template build<Cell_complex_2_traits>(this->get_tricolor_interface(partner_1, partner_2, mediator));
@@ -1019,19 +1011,19 @@ namespace SBL
     }
 
     template <class ModuleTraits>
-    const boost::program_options::options_description*
+    boost::program_options::options_description
     T_Molecular_interfaces_module<ModuleTraits>::
-    get_options(void)const
+    add_options(void)const
     {
-      return Base::get_options();
-    }
-
-    template <class ModuleTraits>
-    boost::program_options::options_description*&
-    T_Molecular_interfaces_module<ModuleTraits>::
-    get_options(void)
-    {
-      return Base::get_options();
+      boost::program_options::options_description options("Molecular Interface Builder");
+      options.add_options()
+	("extra-interfaces",
+	 boost::program_options::value<bool>(&Self::s_extra_interfaces)->default_value(false)->implicit_value(true), "Report only interfaces between labels having no common ancestors")
+	("interface-shelling",
+	 boost::program_options::value<bool>(&Self::s_interface_shelling)->default_value(false)->implicit_value(true), "Do the shelling of each non empty tricolor interface")
+	("interface-drawer",
+	 boost::program_options::value<std::string>(&Self::s_molecular_drawer_name)->default_value("none"), "Drawer for the interfaces (vmd or pymol or none)");
+      return options;
     }
 
     template <class ModuleTraits>
@@ -1039,7 +1031,7 @@ namespace SBL
     T_Molecular_interfaces_module<ModuleTraits>::
     check_options(std::string& message)const
     {
-      if(this->m_molecular_drawer_name.compare("vmd") != 0 && this->m_molecular_drawer_name.compare("pymol") != 0 && this->m_molecular_drawer_name.compare("none") != 0)
+      if(Self::s_molecular_drawer_name.compare("vmd") != 0 && Self::s_molecular_drawer_name.compare("pymol") != 0 && Self::s_molecular_drawer_name.compare("none") != 0)
 	{
 	  message = "Error: molecular drawer should be vmd or pymol or none !";
 	  return false;
@@ -1102,7 +1094,7 @@ namespace SBL
 	      if(jt_root == partner_1)
 		continue;
 	  
-	      if(this->m_extra_interfaces && it_root == jt_root)
+	      if(Self::s_extra_interfaces && it_root == jt_root)
 		continue;
 	      
 	      Bicolor_interface_oserialization bio(this->get_bicolor_interface(partner_1, partner_2), alpha_complex);
@@ -1137,7 +1129,7 @@ namespace SBL
 		      std::string bio_name = Partner_labels_traits::to_string(partner_1) + Partner_labels_traits::to_string(partner_2) + "_interface_output";
 		      *xml << boost::serialization::make_nvp(bio_name.c_str(), bio);
 		      
-		      if(this->m_molecular_drawer_name.compare("vmd") == 0)
+		      if(Self::s_molecular_drawer_name.compare("vmd") == 0)
 			{
 			  vmd_out = new std::ofstream(f_name_vmd.c_str());
 			  vmd_drawer = new SBL::IO::VMD_drawer(*vmd_out);
@@ -1145,7 +1137,7 @@ namespace SBL
 			  vmd_drawer->set_added_radius(CGAL::to_double(this->get_structure_classifier()->get_model_classifier().get_geometric_model().get_added_radius()));
 			  this->report_molecular_interface(*vmd_drawer, this->get_bicolor_interface(partner_1, partner_2));
 			}
-		      else if(this->m_molecular_drawer_name.compare("pymol") == 0)
+		      else if(Self::s_molecular_drawer_name.compare("pymol") == 0)
 			{
 			  pymol_out = new std::ofstream(f_name_pymol.c_str());
 			  pymol_drawer = new SBL::IO::PyMOL_drawer(*pymol_out);
@@ -1168,14 +1160,14 @@ namespace SBL
 			    "_interface_output";
 			  *xml << boost::serialization::make_nvp(mio_name.c_str(), *mios_it);
 
-			  if(this->m_molecular_drawer_name.compare("vmd") == 0 && vmd_out == NULL)
+			  if(Self::s_molecular_drawer_name.compare("vmd") == 0 && vmd_out == NULL)
 			    {
 			      vmd_out = new std::ofstream(f_name_vmd.c_str());
 			      vmd_drawer = new SBL::IO::VMD_drawer(*vmd_out);
 			      vmd_drawer->set_cloning(true);
 			      vmd_drawer->set_added_radius(CGAL::to_double(this->get_structure_classifier()->get_model_classifier().get_geometric_model().get_added_radius()));
 			    }
-			  else if(this->m_molecular_drawer_name.compare("pymol") == 0 && pymol_out == NULL)
+			  else if(Self::s_molecular_drawer_name.compare("pymol") == 0 && pymol_out == NULL)
 			    {
 			      pymol_out = new std::ofstream(f_name_pymol.c_str());
 			      pymol_drawer = new SBL::IO::PyMOL_drawer(*pymol_out);
@@ -1197,14 +1189,14 @@ namespace SBL
 			  std::string tio_name = ti_name + "_interface_output";
 			  *xml << boost::serialization::make_nvp(tio_name.c_str(), *tios_it);
 
-			  if(this->m_molecular_drawer_name.compare("vmd") == 0 && vmd_out == NULL)
+			  if(Self::s_molecular_drawer_name.compare("vmd") == 0 && vmd_out == NULL)
 			    {
 			      vmd_out = new std::ofstream(f_name_vmd.c_str());
 			      vmd_drawer = new SBL::IO::VMD_drawer(*vmd_out);
 			      vmd_drawer->set_cloning(true);
 			      vmd_drawer->set_added_radius(CGAL::to_double(this->get_structure_classifier()->get_model_classifier().get_geometric_model().get_added_radius()));
 			    }
-			  else if(this->m_molecular_drawer_name.compare("pymol") == 0 && pymol_out == NULL)
+			  else if(Self::s_molecular_drawer_name.compare("pymol") == 0 && pymol_out == NULL)
 			    {
 			      pymol_out = new std::ofstream(f_name_pymol.c_str());
 			      pymol_drawer = new SBL::IO::PyMOL_drawer(*pymol_out);
@@ -1212,7 +1204,7 @@ namespace SBL
 			      pymol_drawer->set_added_radius(CGAL::to_double(this->get_structure_classifier()->get_model_classifier().get_geometric_model().get_added_radius()));
 			    }
 
-			  if(this->m_interface_shelling)
+			  if(Self::s_interface_shelling)
 			    {
 			      std::string f_name_dot = prefix + ti_name + "_interface-shelling.dot";
 			      std::string f_name_so_xml = prefix + ti_name + "_interface-shelling.xml";

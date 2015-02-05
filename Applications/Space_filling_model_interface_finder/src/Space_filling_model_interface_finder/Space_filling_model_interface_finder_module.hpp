@@ -275,12 +275,6 @@ private:
     
 private:
 
-  //! Parameter checking that the inter-chains computation mode is on.
-  bool                  m_only_interchains_contacts;
-
-  //! Parameter for skipping all interfaces with less than a number of particles.
-  unsigned              m_threshold;
-
   //! Input container of particles.
   Particles_container   m_particles;
 
@@ -295,6 +289,12 @@ private:
 
   //! Output Interfaces Graph.
   Interfaces_graph      m_graph;
+
+  //! Parameter checking that the inter-chains computation mode is on.
+  static bool                  s_only_interchains_contacts;
+
+  //! Parameter for skipping all interfaces with less than a number of particles.
+  static unsigned              s_threshold;
 
   //! \cond INTERNAL_PUBLIC_METHODS
 
@@ -375,11 +375,8 @@ public:
     
 public:
 
-  //! \copydoc SBL::Modules::Module_base::get_options(void)const
-  inline const boost::program_options::options_description* get_options(void)const;
-
-  //! \copydoc SBL::Modules::Module_base::get_options(void)
-  inline boost::program_options::options_description*& get_options(void);
+  //! \copydoc SBL::Modules::Module_base::add_options(void)const
+  inline boost::program_options::options_description add_options(void)const;
 
   //! \copydoc SBL::Modules::Module_base::check_options
   inline bool check_options(std::string& message)const;
@@ -429,6 +426,13 @@ private:
 //Implementation
 
 //!   \cond INTERNAL_PUBLIC_METHODS
+
+template <class ModuleTraits>
+bool T_Space_filling_model_interface_finder_module<ModuleTraits>::s_only_interchains_contacts = false;
+
+template <class ModuleTraits>
+unsigned T_Space_filling_model_interface_finder_module<ModuleTraits>::s_threshold = 0;
+
 
 //! Wrapper for a particle for Union-Find
 template <class ModuleTraits>
@@ -575,26 +579,18 @@ public:
 template <class ModuleTraits>
 T_Space_filling_model_interface_finder_module<ModuleTraits>::
 T_Space_filling_model_interface_finder_module(void)
-  : Base("Binary Interfaces Finder"),
-    m_only_interchains_contacts(false),
-    m_threshold(0),
+  : Base(),
     m_added_radius(0),
     m_alpha_complex(NULL)
 {
-  this->get_options()->add_options()
-    ("interchains-contacts-only",
-     boost::program_options::value<bool>(&this->m_only_interchains_contacts)->default_value(false)->implicit_value(true), "Inspect only  interfaces involving different chains")
-    ("bif-threshold",boost::program_options::value<unsigned>(&this->m_threshold)->default_value(0),"Threshold on the number of atoms at an interface");
 }
 
 template <class ModuleTraits>
 T_Space_filling_model_interface_finder_module<ModuleTraits>::
 T_Space_filling_model_interface_finder_module(const Self& other)
   : Base(other),
-    m_only_interchains_contacts(other.m_only_interchains_contacts),
-    m_threshold(0),
-    m_added_radius(1.4),
-    m_alpha_complex(NULL)
+    m_added_radius(other.m_added_radius),
+    m_alpha_complex(other.m_alpha_complex)
 {
 }
 
@@ -671,7 +667,7 @@ T_Space_filling_model_interface_finder_module<ModuleTraits>::
 run(bool verbose, std::ostream& out)
 {
   this->m_graph.clear();
-  this->run(this->m_particles.begin(), this->m_particles.end(), this->m_added_radius, this->m_graph, this->m_threshold);
+  this->run(this->m_particles.begin(), this->m_particles.end(), this->m_added_radius, this->m_graph, Self::s_threshold);
 }
 
 template <class ModuleTraits>
@@ -726,19 +722,16 @@ get_name(void)const
 }
 
 template <class ModuleTraits>
-const boost::program_options::options_description* 
+boost::program_options::options_description
 T_Space_filling_model_interface_finder_module<ModuleTraits>::
-get_options(void)const
+add_options(void)const
 {
-  return Base::get_options();
-}
-
-template <class ModuleTraits>
-boost::program_options::options_description*&
-T_Space_filling_model_interface_finder_module<ModuleTraits>::
-get_options(void)
-{
-  return Base::get_options();
+  boost::program_options::options_description options("Binary Interfaces Finder");
+  options.add_options()
+    ("interchains-contacts-only",
+     boost::program_options::value<bool>(&Self::s_only_interchains_contacts)->default_value(false)->implicit_value(true), "Inspect only  interfaces involving different chains")
+    ("bif-threshold",boost::program_options::value<unsigned>(&Self::s_threshold)->default_value(0),"Threshold on the number of atoms at an interface");
+  return options;
 }
 
 template <class ModuleTraits>
@@ -755,12 +748,12 @@ T_Space_filling_model_interface_finder_module<ModuleTraits>::
 get_output_prefix(void)const
 {
   std::string prefix = "";
-  if(this->m_only_interchains_contacts)
+  if(Self::s_only_interchains_contacts)
     prefix += "_only_interchains_contacts_";
-  if(this->m_threshold > 0)
+  if(Self::s_threshold > 0)
     {
       std::ostringstream oss;
-      oss << this->m_threshold;
+      oss << Self::s_threshold;
       prefix += "_bif_threshold_" + oss.str() + "_";
     }
   return prefix;
@@ -821,7 +814,7 @@ record_mediated_contact(Particle_handle p, Particle_handle q, const Model_classi
     if(incident_particles[i]->is_partner() &&
        this->m_identifier(incident_particles[i]) != this->m_identifier(p) &&
        classifier(incident_particles[i], q))
-      if(!this->m_only_interchains_contacts || p->chain_identifier() != incident_particles[i]->chain_identifier())
+      if(!Self::s_only_interchains_contacts || p->chain_identifier() != incident_particles[i]->chain_identifier())
 	this->record_contact(p, incident_particles[i], interfaces);
 }
 
@@ -862,7 +855,7 @@ T_Space_filling_model_interface_finder_module<ModuleTraits>::
 is_contact(Particle_handle p, Particle_handle q)const
 { 
   if(p->is_partner() && q->is_partner())
-    if(!this->m_only_interchains_contacts || p->chain_identifier() != q->chain_identifier())
+    if(!Self::s_only_interchains_contacts || p->chain_identifier() != q->chain_identifier())
       return this->m_identifier(p) != this->m_identifier(q);
     else
       return false;

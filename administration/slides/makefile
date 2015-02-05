@@ -1,0 +1,3 @@
+
+sli:
+	pdflatex wraper

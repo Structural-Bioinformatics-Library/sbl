@@ -28,6 +28,7 @@
 
 #include <SBL/CADS/ANN_metric_space_proximity_tree.hpp>
 #include <SBL/CADS/ANN_meta.hpp>
+#include <SBL/CADS/ANN_metric_space_LAESA.hpp>
 
 #include <boost/serialization/utility.hpp>
 #include <boost/graph/adjacency_list.hpp>
@@ -52,11 +53,18 @@ struct T_Morse_theory_based_analyzer_for_conformations_traits
   typedef DistanceBase Nearest_neighbors_distance;
 
   template <class DistanceType>
-  class Nearest_neighbors_query : public SBL::CADS::T_ANN_meta<SBL::CADS::T_ANN_metric_space_proximity_tree<DistanceType> >
+  class Nearest_neighbors_query : public SBL::CADS::T_ANN_metric_space_LAESA<DistanceType>
   {
   public:
-    inline Nearest_neighbors_query(DistanceType& dist) : SBL::CADS::T_ANN_meta<SBL::CADS::T_ANN_metric_space_proximity_tree<DistanceType> >(dist){}
+    inline Nearest_neighbors_query(DistanceType& dist) : SBL::CADS::T_ANN_metric_space_LAESA<DistanceType>(dist){}
   };//end class Nearest_neighbors_query 
+
+  // template <class DistanceType>
+  // class Nearest_neighbors_query : public SBL::CADS::T_ANN_meta<SBL::CADS::T_ANN_metric_space_proximity_tree<DistanceType> >
+  // {
+  // public:
+  //   inline Nearest_neighbors_query(DistanceType& dist) : SBL::CADS::T_ANN_meta<SBL::CADS::T_ANN_metric_space_proximity_tree<DistanceType> >(dist){}
+  // };//end class Nearest_neighbors_query 
 
   class Distance_graph_function
   {

@@ -42,7 +42,8 @@ namespace SBL
        \brief Traits class defining  hierarchical partners' labels for immunoglobulin (IG) with an antigen (Ag).
        }
     */
-    struct IGAg_fine_grained_label_traits
+    template <class Dummy = void>
+    struct T_IGAg_fine_grained_label_traits
     {
 
       //! \brief Enumerate the hierarchical labels in a IG-Ag complex.
@@ -180,36 +181,47 @@ namespace SBL
 
       private:
 	  
-	std::string                                 m_igL;
+	static std::string                                 s_igL;
 	  
-	std::string                                 m_igH;
+	static std::string                                 s_igH;
 	  
-	std::string                                 m_ag;
+	static std::string                                 s_ag;
 	  
       public:
 	  
-	inline bool set_options(boost::program_options::options_description& options)
+	inline boost::program_options::options_description add_options()const
+	{
+	  boost::program_options::options_description options;
+	  options.add_options()
+	    ("igL",boost::program_options::value<std::string>(&Primitive_label_classifier::s_igL),"Specifying the light chain of IG: regexp  [A-Z]+")
+	    ("igH",boost::program_options::value<std::string>(&Primitive_label_classifier::s_igH),"Specifying the heavy chain of IG: regexp  [A-Z]+")
+	    ("ag",boost::program_options::value<std::string>(&Primitive_label_classifier::s_ag),"Specifying Ag: regexp  [A-Z]+");
+	  return options;
+	}
+
+	  
+	inline bool set_options(boost::program_options::options_description& options)const
 	{
 	  options.add_options()
-	    ("igL",boost::program_options::value<std::string>(&this->m_igL),"Specifying the light chain of IG: regexp  [A-Z]+")
-	    ("igH",boost::program_options::value<std::string>(&this->m_igH),"Specifying the heavy chain of IG: regexp  [A-Z]+")
-	    ("ag",boost::program_options::value<std::string>(&this->m_ag),"Specifying Ag: regexp  [A-Z]+");
+	    ("igL",boost::program_options::value<std::string>(&Primitive_label_classifier::s_igL),"Specifying the light chain of IG: regexp  [A-Z]+")
+	    ("igH",boost::program_options::value<std::string>(&Primitive_label_classifier::s_igH),"Specifying the heavy chain of IG: regexp  [A-Z]+")
+	    ("ag",boost::program_options::value<std::string>(&Primitive_label_classifier::s_ag),"Specifying Ag: regexp  [A-Z]+");
 	  return true;
 	}
 
 	inline bool check_options(std::string& message)const
 	{
-	  if(this->m_igL.compare("") == 0)
+	  if(Primitive_label_classifier::s_igL.compare("") == 0)
 	    {
 	      message = "Error: you have to specify the light chains of IG.";
 	      return false;
 	    }
-	  else if(this->m_igH.compare("") == 0)
+	  else if(Primitive_label_classifier::s_igH.compare("") == 0)
 	    {
 	      message = "Error: you have to specify the heavy chains of IG.";
 	      return false;
 	    }
-	  else if(this->m_ag.compare("") == 0)
+	  else if(Primitive_label_classifier::s_ag.compare("") == 0)
 	    {
 	      message = "Error: you have to specify Ag.";
 	      return false;
@@ -220,9 +232,9 @@ namespace SBL
 	inline std::string get_output_prefix(void)const
 	{
 	  std::string prefix;
-	  prefix += "_igL_" + this->m_igL + "_";
-	  prefix += "_igH_" + this->m_igH + "_";
-	  prefix += "_ag_" + this->m_ag + "_";
+	  prefix += "_igL_" + Primitive_label_classifier::s_igL + "_";
+	  prefix += "_igH_" + Primitive_label_classifier::s_igH + "_";
+	  prefix += "_ag_" + Primitive_label_classifier::s_ag + "_";
 	  return prefix;
 	}
 
@@ -231,16 +243,16 @@ namespace SBL
 	  if(verbose)
 	    {
 	      out << "-- chains in light chains of IG:";
-	      for(unsigned i = 0; i < this->m_igL.size(); i++)
-		out << " " << this->m_igL.at(i);
+	      for(unsigned i = 0; i < Primitive_label_classifier::s_igL.size(); i++)
+		out << " " << Primitive_label_classifier::s_igL.at(i);
 	      out << std::endl;
 	      out << "-- chains in heavy chains of IG:";
-	      for(unsigned i = 0; i < this->m_igH.size(); i++)
-		out << " " << this->m_igH.at(i);
+	      for(unsigned i = 0; i < Primitive_label_classifier::s_igH.size(); i++)
+		out << " " << Primitive_label_classifier::s_igH.at(i);
 	      out << std::endl;
 	      out << "-- chains in AG:";
-	      for(unsigned i = 0; i < this->m_ag.size(); i++)
-		out << " " << this->m_ag.at(i);
+	      for(unsigned i = 0; i < Primitive_label_classifier::s_ag.size(); i++)
+		out << " " << Primitive_label_classifier::s_ag.at(i);
 	      out << std::endl;
 	    }
 	  return true;
@@ -261,7 +273,7 @@ namespace SBL
 	  int residue_number = p.residue_sequence_number();
 	  
 	  // is in the light chain
-	  if (this->m_igL.find_first_of(p.chain_identifier()) != std::string::npos)
+	  if (Primitive_label_classifier::s_igL.find_first_of(p.chain_identifier()) != std::string::npos)
 	    {	      
 	      // is a partner
 	      type_and_label.first = true;
@@ -285,7 +297,7 @@ namespace SBL
 		type_and_label.second = L_OTHER_LABEL;
 	    }
 	  // is in the heavy chain
-	  else if (this->m_igH.find_first_of(p.chain_identifier()) != std::string::npos) 
+	  else if (Primitive_label_classifier::s_igH.find_first_of(p.chain_identifier()) != std::string::npos) 
 	    {	      
 	      // is a partner
 	      type_and_label.first = true;
@@ -309,7 +321,7 @@ namespace SBL
 		type_and_label.second = H_OTHER_LABEL;
 	    }
 	  // is in the Ag
-	  else if (this->m_ag.find_first_of(p.chain_identifier()) != std::string::npos)
+	  else if (Primitive_label_classifier::s_ag.find_first_of(p.chain_identifier()) != std::string::npos)
 	    {
 	      // is a partner
 	      type_and_label.first = true;
@@ -327,6 +339,17 @@ namespace SBL
       };
   
     };
+    
+    template <class Dummy>
+    std::string T_IGAg_fine_grained_label_traits<Dummy>::Primitive_label_classifier::s_ag = "";
+    
+    template <class Dummy>
+    std::string T_IGAg_fine_grained_label_traits<Dummy>::Primitive_label_classifier::s_igL = "";
+    
+    template <class Dummy>
+    std::string T_IGAg_fine_grained_label_traits<Dummy>::Primitive_label_classifier::s_igH = "";
+
+    struct IGAg_fine_grained_label_traits : public T_IGAg_fine_grained_label_traits<>{};
 
   }//end namespace Models
 

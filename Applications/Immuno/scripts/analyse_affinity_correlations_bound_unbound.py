@@ -588,33 +588,40 @@ for res_dir in sorted(os.listdir(".")):
         # solvation params by area exposed to solvent to model solvation of the whole complex
         # only for solvent-accessible atoms (otherwise, SAS = 0)
         if (b_ser_num in solvent_accessible_surface_all_bound and 
-            b_ser_num in solvation_parameters_all_bound and
-            u_ser_num in solvent_accessible_surface_all_unbound[unbound_pdb_id] and
-            u_ser_num in solvation_parameters_all_unbound[unbound_pdb_id]):
+            b_ser_num in solvation_parameters_all_bound):
             solvent_interaction += solvent_accessible_surface_all_bound[b_ser_num] *  \
-                                   solvation_parameters_all_bound[b_ser_num] - \
-                                   solvent_accessible_surface_all_unbound[unbound_pdb_id][u_ser_num] *  \
-                                   solvation_parameters_all_unbound[unbound_pdb_id][u_ser_num]
+                                   solvation_parameters_all_bound[b_ser_num] 
             solvent_interaction_eisen += solvent_accessible_surface_all_bound[b_ser_num] *  \
-                                         solvation_parameters_all_bound_eisen[b_ser_num] - \
-                                         solvent_accessible_surface_all_unbound[unbound_pdb_id][u_ser_num] *  \
-                                         solvation_parameters_all_unbound_eisen[unbound_pdb_id][u_ser_num]
+                                         solvation_parameters_all_bound_eisen[b_ser_num]
             solvent_interaction_zhou += solvent_accessible_surface_all_bound[b_ser_num] *  \
-                                        solvation_parameters_all_bound_zhou[b_ser_num] - \
-                                        solvent_accessible_surface_all_unbound[unbound_pdb_id][u_ser_num] *  \
-                                        solvation_parameters_all_unbound_zhou[unbound_pdb_id][u_ser_num]
-            
-            # total BSA of polar (according to the binary solvation parameters) atoms
-            if (solvation_parameters_all_bound[b_ser_num] == 1):
-                nis_atomic_bsa_polar_bound += solvent_accessible_surface_all_bound[b_ser_num]
-            if (solvation_parameters_all_unbound[unbound_pdb_id][u_ser_num] == 1):
-                nis_atomic_bsa_polar_unbound += solvent_accessible_surface_all_unbound[unbound_pdb_id][u_ser_num]
-
+                                        solvation_parameters_all_bound_zhou[b_ser_num]
+            if (u_ser_num in solvent_accessible_surface_all_unbound[unbound_pdb_id] and
+                u_ser_num in solvation_parameters_all_unbound[unbound_pdb_id]):
+                """
+                ATT: This is the difference !                
+                solvent_interaction += solvent_accessible_surface_all_bound[b_ser_num] *  \
+                                       solvation_parameters_all_bound[b_ser_num] - \
+                                       solvent_accessible_surface_all_unbound[unbound_pdb_id][u_ser_num] *  \
+                                       solvation_parameters_all_unbound[unbound_pdb_id][u_ser_num]
+                solvent_interaction_eisen += solvent_accessible_surface_all_bound[b_ser_num] *  \
+                                             solvation_parameters_all_bound_eisen[b_ser_num] - \
+                                             solvent_accessible_surface_all_unbound[unbound_pdb_id][u_ser_num] *  \
+                                             solvation_parameters_all_unbound_eisen[unbound_pdb_id][u_ser_num]
+                solvent_interaction_zhou += solvent_accessible_surface_all_bound[b_ser_num] *  \
+                                            solvation_parameters_all_bound_zhou[b_ser_num] - \
+                                            solvent_accessible_surface_all_unbound[unbound_pdb_id][u_ser_num] *  \
+                                            solvation_parameters_all_unbound_zhou[unbound_pdb_id][u_ser_num]
+                """
+                # total BSA of polar (according to the binary solvation parameters) atoms
+                if (solvation_parameters_all_bound[b_ser_num] == 1):
+                    nis_atomic_bsa_polar_bound += solvent_accessible_surface_all_bound[b_ser_num]
+                if (solvation_parameters_all_unbound[unbound_pdb_id][u_ser_num] == 1):
+                    nis_atomic_bsa_polar_unbound += solvent_accessible_surface_all_unbound[unbound_pdb_id][u_ser_num]
+                
         # the current atom serial number in the bound structure is
         # not at the interface
         if not b_ser_num in packing_interface_bound:
-            if b_ser_num in volume_all_bound and u_ser_num in volume_all_unbound[unbound_pdb_id] and \
-            u_ser_num in volume_all_unbound[unbound_pdb_id]:
+            if b_ser_num in volume_all_bound and u_ser_num in volume_all_unbound[unbound_pdb_id]:
                 nb_atoms_not_at_interface_matched += 1
                 if (solvent_accessible_surface_all_bound[b_ser_num] > 0):
                     sum_diff_packing_not_at_interface_surf += packing_all_bound[b_ser_num] - packing_all_unbound[unbound_pdb_id][u_ser_num]

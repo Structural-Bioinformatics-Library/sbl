@@ -40,6 +40,10 @@
 #include <SBL/Modules/Module_based_workflow.hpp>
 #endif
 
+#ifndef _SBL_MODULES_MODULES_COLLECTION_HPP_
+#include <SBL/Modules/Modules_collection.hpp>
+#endif
+
 //Modules
 
 #ifndef _SBL_MODULES_BURIED_SURFACE_AREA_WITHOUT_LABEL_MODULE_HPP_
@@ -49,11 +53,6 @@
 #ifndef _SPACE_FILLING_MODEL_INTERFACE_FINDER_MODULE_HPP_
 #include "Space_filling_model_interface_finder_module.hpp"
 #endif
-
-#ifndef _SBL_MODELS_SYSTEM_PRIMITIVE_LABELS_LOOP_SPECIFIER_HPP_
-#include <SBL/Models/System_primitive_labels_loop_specifier.hpp>
-#endif
-
 
 //List of classes
 template <class Traits>
@@ -107,11 +106,11 @@ public:
   //! \copydoc SBL::Modules::T_Buried_surface_area_without_label_module
   typedef SBL::Modules::T_Buried_surface_area_without_label_module<Traits> BSA_module;
 
-private:
+  class Set_individual_label_for_bsa_module;
 
-  //! \cond INTERNAL_PUBLIC_METHODS
-  struct Set_label_identifier_for_BSA;
-  //! \endcond
+  typedef SBL::Modules::T_Modules_collection<BSA_module, Set_individual_label_for_bsa_module> BSA_modules_collection;
+
+private:
 
   //! \copydoc SBL::Modules::Module_based_workflow::Vertex
   typedef typename SBL::Modules::Module_based_workflow::Vertex             Workflow_vertex;
@@ -157,6 +156,9 @@ private :
   //! Sets the label identifier of the BIF module.
   static inline void set_annotated_molecule_and_label_identifier(SBL::Modules::Module_base& module_in, SBL::Modules::Module_base& module_out);
 
+  //! Sets the label identifier from BIF to BSA module.
+  static inline void set_label_identifier_for_BSA(SBL::Modules::Module_base& module_in, SBL::Modules::Module_base& module_out);
+
   //! Initializes the workflow by adding loaders, modules, and flows.
   inline void initialize(void);
 
@@ -166,24 +168,19 @@ private :
 
 //Implementation
 
-//! \cond INTERNAL_PUBLIC_METHODS
-//! \brief Module loop specifier for iterating over primitive labels, and setting the input of the BSA_module.
 template <class Traits>
-struct T_Space_filling_model_interface_finder_workflow<Traits>::
-  Set_label_identifier_for_BSA : SBL::Models::T_System_primitive_labels_loop_specifier<BSA_module, typename Traits::Partner_label_traits>
+class
+T_Space_filling_model_interface_finder_workflow<Traits>::Set_individual_label_for_bsa_module
 {
-  inline void update_module(SBL::Modules::Module_base& module_in, SBL::Modules::Module_base& module_out)
+public:
+  void operator()(BSA_module& bsa_module, typename Traits::Partner_label_traits::Label label)const
   {
-    BIF_module&  bif_module  = (BIF_module&)module_in;
-    BSA_module&  bsa_module  = (BSA_module&)module_out;
-
-    bsa_module.get_alpha_complex() = bif_module.get_alpha_complex();
-    bsa_module.get_is_in_partner().set_label_identifier(bif_module.get_label_identifier());
-    bsa_module.get_is_in_partner().set_identifier(Traits::Partner_label_traits::to_string(this->get_system_label()));
+    bsa_module.get_is_in_partner().set_identifier(Traits::Partner_label_traits::to_string(label));
+    bsa_module.set_module_instance_name(Traits::Partner_label_traits::to_string(label));
   }
-};//end struct Set_label_identifier_for_BSA
+};
 
-
+//! \cond INTERNAL_PUBLIC_METHODS
 template <class Traits>
 T_Space_filling_model_interface_finder_workflow<Traits>::
 T_Space_filling_model_interface_finder_workflow(const std::string& application_name, const std::string& specific_help)
@@ -226,6 +223,21 @@ set_annotated_molecule_and_label_identifier(SBL::Modules::Module_base& module_in
 template <class Traits>
 void
 T_Space_filling_model_interface_finder_workflow<Traits>::
+set_label_identifier_for_BSA(SBL::Modules::Module_base& module_in, SBL::Modules::Module_base& module_out)
+{
+  BIF_module&  bif_module  = (BIF_module&)module_in;
+  BSA_modules_collection&  bsa_modules  = (BSA_modules_collection&)module_out;
+
+  bsa_modules.get_template_module()->get_alpha_complex() = bif_module.get_alpha_complex();
+  bsa_modules.get_template_module()->get_is_in_partner().set_label_identifier(bif_module.get_label_identifier());
+
+  SBL::CSB::T_Hierarchical_labels_forest<typename Traits::Partner_label_traits> forest;
+  bsa_modules.set_individual_inputs(forest.primitive_labels_begin(), forest.primitive_labels_end());
+}
+
+template <class Traits>
+void
+T_Space_filling_model_interface_finder_workflow<Traits>::
 initialize(void)
 {
   Workflow_vertex annotations_loader = this->m_workflow.template register_loader<Annotations_loader>("Annotations Loader");
@@ -240,12 +252,12 @@ initialize(void)
   Workflow_vertex bif = this->m_workflow.template register_module<BIF_module>("BIF");
   this->m_workflow.make_module_flow(annotations_and_mol_and_labels, bif, &set_annotated_molecule_and_label_identifier, "particles, annotations and labels");
 
-  Workflow_vertex bsa = this->m_workflow.template register_module<BSA_module>("BSA");
-  this->m_workflow.make_optional_module(bsa, "bsa", "Run BSA calculations");
-  this->m_workflow.make_module_loop_flow(bif, bsa, Set_label_identifier_for_BSA(), "alpha-complex and partner's labels");
+  Workflow_vertex bsas = this->m_workflow.template register_module<BSA_modules_collection>("BSA modules (loop over root partner labels)");
+  this->m_workflow.make_optional_module(bsas, "bsa", "Run BSA calculations");
+  this->m_workflow.make_module_flow(bif, bsas, &set_label_identifier_for_BSA, "alpha-complex and partner's labels");
 
   this->m_workflow.set_end_module(bif);
-  this->m_workflow.set_end_module(bsa);
+  this->m_workflow.set_end_module(bsas);
 }
 
 

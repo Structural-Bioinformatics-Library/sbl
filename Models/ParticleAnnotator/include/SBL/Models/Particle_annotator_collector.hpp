@@ -97,20 +97,26 @@ namespace SBL
     public:
 
       inline T_Particle_annotator_collector(void)
-	: Base("Particle Annotator")
+	: Base()
       {
-	this->set_options(*Base::get_options());
       }
 
       inline ~T_Particle_annotator_collector(void)
       {
       }
 
-      inline bool set_options(boost::program_options::options_description& options)
+      inline bool set_options(boost::program_options::options_description& options)const
       {
 	bool b1 = this->m_annotator_1.set_options(options);
 	bool b2 = this->m_annotator_2.set_options(options);
 	return b1 || b2;
+      }
+
+      inline boost::program_options::options_description add_options(void)const
+      {
+	boost::program_options::options_description options("Particle Annotator");
+	this->set_options(options);
+	return options;
       }
 
       inline bool check_options(std::string& message)const

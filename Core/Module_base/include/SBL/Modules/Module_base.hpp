@@ -55,7 +55,68 @@ namespace SBL
   {
 
     //List of classes
+    template <class Dummy>
+    class T_Module_option_description;
+
+    //List of classes
     class Module_base;
+
+    /**
+       \addPackageInternalComponent{Module_base, T_Module_option_description,
+       \brief Base module from which any module should inherit.
+       
+       \details
+       Requirements are...
+       }
+    */
+    template <class Dummy = void>
+    class T_Module_option_description
+    {
+
+    public:
+
+      typedef T_Module_option_description<Dummy> Self;
+
+    private:
+
+      static boost::program_options::options_description* s_description;
+
+    public:
+
+      //! Access to the options' description of the module.
+      static boost::program_options::options_description*& get_options(void) 
+      {
+	return Self::s_description;
+      }
+
+      static bool has_options(void) 
+      {
+	return Self::get_options() != NULL;
+      }
+
+      static void delete_options(void) 
+      {
+	if(Self::has_options())
+	  delete Self::get_options();
+	Self::get_options() = NULL;
+      }
+
+      static void initialize_options(const std::string& caption) 
+      {
+	if(!Self::has_options())
+	  Self::get_options() = new boost::program_options::options_description(caption);
+      }
+
+      virtual boost::program_options::options_description add_options(void)const 
+      {
+	return boost::program_options::options_description();
+      }
+    };
+
+    template <class Dummy>
+    boost::program_options::options_description*
+    T_Module_option_description<Dummy>::s_description = NULL;
+    
 
     /**
        \addPackageComponent{Module_base, Module_base,
@@ -64,36 +125,64 @@ namespace SBL
        Requirements are...
        }
     */
-    class  Module_base
+    class  Module_base : public T_Module_option_description<>
     {
 
       //Types
 
     public:
 
-      typedef Module_base Self;
+      typedef Module_base                   Self;
+
+      typedef T_Module_option_description<> Base;
 
       //Attributes
 
     private:
 
-      boost::program_options::options_description* m_description;
+      std::string              m_module_instance_name;
+
+      std::ios_base::openmode m_report_mode;
 
     public:
 
-      inline Module_base(const std::string& module_display_name = "")
-	: m_description(NULL)
+      inline Module_base(void)
+	: Base(),
+	  m_module_instance_name(""),
+	  m_report_mode(std::ios_base::out)
       {
-	if(module_display_name.compare("") != 0)
-	  m_description = new boost::program_options::options_description(module_display_name);
       }
 
       inline virtual ~Module_base(void)
       {
-	if(m_description != NULL) 
-	  delete m_description;
       }
 
+      //! \name Modules Management
+      //! @{
+
+    public:
+
+      void set_module_instance_name(const std::string& module_instance_name)
+      {
+	this->m_module_instance_name = module_instance_name;
+      }
+
+      const std::string& get_module_instance_name(void)const
+      {
+	return this->m_module_instance_name;
+      }
+
+      void set_report_mode(std::ios_base::openmode report_mode)
+      {
+	this->m_report_mode = report_mode;
+      }
+
+      const std::ios_base::openmode get_report_mode(void)const
+      {
+	return this->m_report_mode;
+      }
+
+      //! @}
       //! \name Mandatory Requirements
       //! @{
 
@@ -101,9 +190,6 @@ namespace SBL
 
       //! Runs the module following the input options.
       virtual void run(bool verbose = true, std::ostream& out = std::cout) = 0;
-
-      //! Checks that al the input options were set
-      virtual bool is_runnable(void)const = 0;
 
       //! Reports high-level statistics on the module.
       virtual void statistics(std::ostream& out) = 0;
@@ -120,12 +206,6 @@ namespace SBL
 
     public:
 
-      //! Const access to the options' description of the module.
-      virtual const boost::program_options::options_description* get_options(void)const {return this->m_description;}
-
-      //! Access to the options' description of the module.
-      virtual boost::program_options::options_description*& get_options(void) {return this->m_description;}
-
       //! Checks that the input options' values are coherent.
       virtual bool check_options(std::string& message)const {return true;}
 
@@ -135,8 +215,14 @@ namespace SBL
       //! Reports the output and statistics in output files.
       virtual void report(const std::string& prefix) {}
 
-      //! Checks that this module defiens a logical operator.
+      //! Checks that all the input options were set
+      virtual bool is_runnable(void)const {return true;}
+
+      //! Checks that this module defines a logical operator.
       virtual bool is_logical_module(void)const {return false;}
+
+      //! Checks that this module defines a collection of modules.
+      virtual bool is_modules_collection(void)const {return false;}
 
       //! @}
 

@@ -540,6 +540,18 @@ for key in frontiers_lengths_at_interface_all:
                                                       "Length of %s-%s frontier ( " % key +  r"$\AA$)", 
                                                       "frontier_%s-%s_length_vs_ag_size" % key)
 
+    if sum(frontiers_lengths_at_interface_all[key]) != 0:
+        plots.make_fig_and_stats_general_correlations(curvature_IG, frontiers_lengths_at_interface_all[key], 
+                                                      "Curvature, IG side (atoms)",
+                                                      "Length of %s-%s frontier ( " % key +  r"$\AA$)", 
+                                                      "frontier_%s-%s_length_at_interface_vs_curvature" % key)
+    if sum(frontiers_lengths_all[key]) != 0:
+        plots.make_fig_and_stats_general_correlations( curvature_Ag, frontiers_lengths_all[key],
+                                                       "Curvature, Ag side (atoms)", 
+                                                      "Length of %s-%s frontier ( " % key +  r"$\AA$)", 
+                                                      "frontier_%s-%s_length_vs_curvature" % key)
+
+
 # number of connected components at interface
 plots.make_fig_number_of_connected_components_marginalized_over_the_key(nb_cc, key_names)
 

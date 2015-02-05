@@ -92,7 +92,7 @@ namespace SBL
 
 	inline bool load(bool verbose, std::ostream& out){return true;}
 
-	inline bool set_options(boost::program_options::options_description& options){return false;}
+	inline bool set_options(boost::program_options::options_description& options)const{return false;}
 
 	inline bool check_options(std::string& message)const{return true;}
 

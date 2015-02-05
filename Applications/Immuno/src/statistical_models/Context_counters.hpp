@@ -83,15 +83,16 @@ class T_Alphabet_as_set{
    */
 public:
   typedef T_Alphabet_as_set<SymbolType>  Alphabet;
-  typedef SymbolType Symbol;
-  
+  typedef SymbolType                     Symbol;
+  typedef std::set<Symbol>               Symbols_container;
+
 private:
-  std::set<Symbol> m_symbols;
+  Symbols_container m_symbols;
   Symbol m_special_symbol;
   
 public:
   T_Alphabet_as_set(void){} 
-  T_Alphabet_as_set(std::set<Symbol>& s, Symbol& special);
+  T_Alphabet_as_set(Symbols_container& s, Symbol& special);
   T_Alphabet_as_set(std::string& fname);
   void save_to_xml(std::string& fname)const;
   Symbol get_random_symbol(void) const;
@@ -112,14 +113,22 @@ public:
   {
     return this->m_symbols.find(s) != this->m_symbols.end();
   }
+
+  typename Symbols_container::const_iterator iter_begin(void){
+    return (this->m_symbols.begin());
+  }
+
+  typename Symbols_container::const_iterator iter_end(void){
+    return (this->m_symbols.end());
+  }
 };
 
 // implementation
 
 // construction from a symbol set
-template <class SymbolType>
-T_Alphabet_as_set<SymbolType>::
-T_Alphabet_as_set(std::set<SymbolType>& s, SymbolType& special)
+template <class Symbol>
+T_Alphabet_as_set<Symbol>::
+T_Alphabet_as_set(Symbols_container& s, Symbol& special)
 {
   this->m_symbols = s;
   this->m_special_symbol = special;
@@ -127,8 +136,8 @@ T_Alphabet_as_set(std::set<SymbolType>& s, SymbolType& special)
 }
   
 // construction from a boost xml archive
-template <class SymbolType>
-T_Alphabet_as_set<SymbolType>::
+template <class Symbol>
+T_Alphabet_as_set<Symbol>::
 T_Alphabet_as_set(std::string& fname)
 {
   std::ifstream ifs(fname.c_str());
@@ -146,9 +155,9 @@ T_Alphabet_as_set(std::string& fname)
 }
 
 // save to a boost xml archive
-template <class SymbolType>
+template <class Symbol>
 void
-T_Alphabet_as_set<SymbolType>::
+T_Alphabet_as_set<Symbol>::
 save_to_xml(std::string& fname) const
 {
   std::ofstream ofs(fname.c_str());
@@ -162,12 +171,12 @@ save_to_xml(std::string& fname) const
   ofs.close();
 }
 
-template <class SymbolType>
-SymbolType
-T_Alphabet_as_set<SymbolType>::
+template <class Symbol>
+Symbol
+T_Alphabet_as_set<Symbol>::
 get_random_symbol(void) const 
 {
-  typename std::set<SymbolType>::const_iterator it(this->m_symbols.begin());
+  typename Symbols_container::const_iterator it(this->m_symbols.begin());
   unsigned pos = rand() % this->m_symbols.size();   
   advance(it, pos); 
   return *it;
@@ -210,15 +219,15 @@ private:
 public:
   Mask(void):m_mask(std::vector<unsigned char>()){}
   Mask(std::vector<unsigned char>& m);
-  unsigned int order(void) const;
-  unsigned int width(void) const;
+  unsigned order(void) const;
+  unsigned width(void) const;
   
-  unsigned int size(void) const
+  unsigned size(void) const
   {
     return this->m_mask.size();
   }
 
-  void resize(unsigned int new_size)
+  void resize(unsigned new_size)
   {
     this->m_mask.resize(new_size, 0);
   }
@@ -231,7 +240,7 @@ public:
 
   friend std::ostream& operator<< (std::ostream &out, const Mask& m)
   {
-    for (unsigned int i = 0; i < m.size(); i++)
+    for (unsigned i = 0; i < m.size(); i++)
       out << (int)m[i];
     return out;
   }
@@ -245,7 +254,7 @@ Mask(std::vector<unsigned char>& m):
   m_mask(m.size())
 {
   //this->m_mask.resize(m.size());
-  for (unsigned int i = 0; i < this->m_mask.size(); i++)
+  for (unsigned i = 0; i < this->m_mask.size(); i++)
     {
       assert(m[i] == 0 || m[i] == 1);
       this->m_mask[i] = m[i];
@@ -254,12 +263,12 @@ Mask(std::vector<unsigned char>& m):
   
 // number of positions set to 1
 inline 
-unsigned int 
+unsigned 
 Mask::
 order(void) const
 {
-  unsigned int count = 0;
-  for (unsigned int i = 0; i < this->m_mask.size(); i++)
+  unsigned count = 0;
+  for (unsigned i = 0; i < this->m_mask.size(); i++)
     count += this->m_mask[i];
   return count;
 }
@@ -267,12 +276,12 @@ order(void) const
 // distance from first to last 1
 // by definition, 0 for the empty mask ( = 00...0)
 inline 
-unsigned int 
+unsigned 
 Mask::
 width(void) const
 {
   int first = -1, last = -1;;
-  for (unsigned int i = 0; i < this->m_mask.size(); i++)
+  for (unsigned i = 0; i < this->m_mask.size(); i++)
     if (this->m_mask[i])
       {
 	if(first == -1)
@@ -307,14 +316,14 @@ class Masks_generator
   
 private:
   Mask m_curr_mask;
-  unsigned int m_size;
+  unsigned m_size;
   int m_order;
   unsigned long m_mask_index;
   unsigned long m_max_index;
   boost::progress_display m_show_progress;
 
 public:
-  Masks_generator(unsigned int s, int ord = -1);
+  Masks_generator(unsigned s, int ord = -1);
   void next(void);
 
   Mask current_mask(void)
@@ -332,7 +341,7 @@ public:
 
 inline 
 Masks_generator::
-Masks_generator(unsigned int s, int ord):
+Masks_generator(unsigned s, int ord):
   m_size(s), 
   m_order(ord), 
   m_mask_index(0),
@@ -363,9 +372,9 @@ Masks_generator::
 next(void)
 {
   assert(this->m_mask_index <= this->m_max_index);
-  for (unsigned int i = this->m_curr_mask.size(); i > 0; i--)
+  for (unsigned i = this->m_curr_mask.size(); i > 0; i--)
     {
-      unsigned int indx = i - 1;
+      unsigned indx = i - 1;
       if (this->m_curr_mask[indx] == 0)
 	{
 	  this->m_curr_mask[indx] = 1;
@@ -392,17 +401,18 @@ class T_Context_on_alphabet
    */
 public:
   typedef T_Context_on_alphabet<Alphabet> Context;
-  typedef typename Alphabet::Symbol Symbol;
+  typedef typename Alphabet::Symbol       Symbol;
+  typedef std::vector<Symbol>             Symbols_container;
 
 private:
-  std::vector<Symbol> m_context;
+  Symbols_container m_context;
 
 public:
   T_Context_on_alphabet(unsigned size);
   Context apply_mask(const Mask& mask) const;
   bool operator==(Context other_context) const;
 
-  unsigned int length(void)
+  unsigned length(void)
   {
     return this->m_context.size();
   }
@@ -422,16 +432,16 @@ public:
   // For boost::hash
   friend std::size_t hash_value(Context const& c)
   {
-    boost::hash<std::vector<Symbol> > hasher;
+    boost::hash<Symbols_container> hasher;
     return hasher(c.m_context);
   }
   
-  typename std::vector<Symbol>::const_iterator iter_begin(void) const 
+  typename Symbols_container::const_iterator iter_begin(void) const 
   {
     return this->m_context.begin();
   }
   
-  typename std::vector<Symbol>::const_iterator iter_end(void) const 
+  typename Symbols_container::const_iterator iter_end(void) const 
   {
     return this->m_context.end();
   }
@@ -458,8 +468,8 @@ T_Context_on_alphabet<Alphabet>::apply_mask(const Mask& mask) const
 {
   assert(mask.size() == this->m_context.size());
   T_Context_on_alphabet<Alphabet>::Context cont(mask.order());
-  unsigned int curr_indx = 0;
-  for (unsigned int i = 0; i < this->m_context.size(); i++)
+  unsigned curr_indx = 0;
+  for (unsigned i = 0; i < this->m_context.size(); i++)
     {
       if (mask[i])
 	{
@@ -475,17 +485,18 @@ template<class Alphabet>
 bool
 T_Context_on_alphabet<Alphabet>::operator==(T_Context_on_alphabet<Alphabet>::Context other_context) const
 {
-  unsigned int this_context_len = this->m_context.size();
-  unsigned int other_context_len = other_context.length();
+  unsigned this_context_len = this->m_context.size();
+  unsigned other_context_len = other_context.length();
   if (this_context_len < other_context_len || 
       this_context_len > other_context_len)
     return false;
   else
     {
-      for (unsigned int i = 0; i < this_context_len; i++){
-	if (other_context[i] != this->m_context[i])
-	  return false;
-      }
+      for (unsigned i = 0; i < this_context_len; i++)
+	{
+	  if (other_context[i] != this->m_context[i])
+	    return false;
+	}
       return true;
     }
 }
@@ -519,7 +530,7 @@ class T_Symbol_counter
 public:
   typedef T_Symbol_counter<Alphabet>         Symbol_counter;
   typedef typename Alphabet::Symbol          Symbol;
-  typedef std::map<Symbol, unsigned>         Symbol_counter_map;
+  typedef std::map<Symbol, unsigned long>    Symbol_counter_map;
 
 private:
   Symbol_counter_map m_counter;
@@ -675,9 +686,8 @@ public:
     two.resize(one.size());
     for(int i = 0; i < one.size(); i++)  
       {
-	if (map.find(one[i]) == map.end()){
-	  return false;
-	}
+	if (map.find(one[i]) == map.end())
+	    return false;
 	two[i] = map.find(one[i])->second;
       }
     return true;
@@ -709,7 +719,7 @@ private:
 public:
   KT_estimator(void){};
   double code_length_estimate(Context_to_counter& masked_context_counters, 
-			      unsigned int alphabet_size);
+			      unsigned alphabet_size);
 };
 
 // implementation
@@ -717,9 +727,9 @@ public:
 template<class Alphabet>
 double 
 KT_estimator<Alphabet>::code_length_estimate(Context_to_counter& masked_context_counters, 
-		     unsigned int alphabet_size)
+		     unsigned alphabet_size)
 {
-  unsigned int total_counts = 0, nb_occurring_symbols = 0;
+  unsigned long total_counts = 0, nb_occurring_symbols = 0;
   double halpha = static_cast<double>(alphabet_size) / 2, acc_total = 0, acc = 0;
   
   // for all masked contexts
@@ -735,7 +745,7 @@ KT_estimator<Alphabet>::code_length_estimate(Context_to_counter& masked_context_
       for (typename Symbol_counter::Symbol_counter_map::const_iterator jt = sc->iter_begin(); 
 	   jt != sc->iter_end(); ++jt)
 	{
-	  unsigned current_counts = jt->second;
+	  unsigned long current_counts = jt->second;
 	  total_counts += current_counts;
 	  nb_occurring_symbols++;
 	  acc -= lgamma(current_counts + 0.5);
@@ -770,22 +780,35 @@ public:
   typedef boost::unordered_map<Context, Symbol_counter*> Context_to_counter;
 
 private:
-  unsigned int m_max_context_size;
+  unsigned m_max_context_size;
   std::ofstream m_out_fs;
   Context_to_counter m_context_to_counter;
+  Symbol_counter m_symbol_counter;
+  unsigned long total_data_length;
+  
 
 public:
-  T_Sequence_context_based_analyzer(void):m_max_context_size(0), m_out_fs(){}
+  T_Sequence_context_based_analyzer(void):
+    m_max_context_size(0), 
+    m_out_fs(), 
+    m_context_to_counter(), 
+    m_symbol_counter(), 
+    total_data_length(0)
+  {}
   
-  T_Sequence_context_based_analyzer(unsigned int mcs, std::string& out_fname):
+  T_Sequence_context_based_analyzer(unsigned mcs, std::string& out_fname):
     m_max_context_size(mcs),
-    m_out_fs(out_fname.c_str())
+    m_out_fs(out_fname.c_str()),
+    m_context_to_counter(), 
+    m_symbol_counter(), 
+    total_data_length(0)
   {}
   
   ~T_Sequence_context_based_analyzer(void)
   {
     // typename std::map<Context, Symbol_counter*>::iterator itb = this->m_context_to_counter.begin(), ite = this->m_context_to_counter.end();
-    typename boost::unordered_map<Context, Symbol_counter*>::iterator itb = this->m_context_to_counter.begin(), ite = this->m_context_to_counter.end();
+    // typename boost::unordered_map<Context, Symbol_counter*>::iterator itb = this->m_context_to_counter.begin(), ite = this->m_context_to_counter.end();
+    typename Context_to_counter::iterator itb = this->m_context_to_counter.begin(), ite = this->m_context_to_counter.end();
     for(; itb != ite; itb++) 
       delete (*itb).second;
     this->m_out_fs.close();
@@ -793,10 +816,11 @@ public:
 
   Symbol_counter* get_counter(Context_to_counter& c2c, const Context& c);
   bool process_one_sequence(Sequence& seq);
-  void run_exhaustive_evaluation(unsigned int alphabet_size, unsigned int verbosity);
+  double get_minimal_code_length_from_frequencies(void);
+  void run_exhaustive_evaluation(unsigned alphabet_size, unsigned verbosity);
   void dump_statistics(void);
  
-  void set_max_context_size(unsigned int s)
+  void set_max_context_size(unsigned s)
   {
     this->m_max_context_size = s;
   }
@@ -811,7 +835,8 @@ T_Sequence_context_based_analyzer<Alphabet,CompletionFunctor>::
 get_counter(Context_to_counter& c2c, const Context& c)
 {
   // typename std::map<Context, Symbol_counter*, Context_cmp>::const_iterator itf = c2c.find(c);
-  typename boost::unordered_map<Context, Symbol_counter*>::const_iterator itf = c2c.find(c);
+  // typename boost::unordered_map<Context, Symbol_counter*>::const_iterator itf = c2c.find(c);
+  typename Context_to_counter::const_iterator itf = c2c.find(c);
   if (itf != c2c.end()) 
     return (*itf).second;  
   Symbol_counter* counter = new Symbol_counter;  
@@ -821,31 +846,65 @@ get_counter(Context_to_counter& c2c, const Context& c)
 
 // Update the statistics for one sequence
 template<class Alphabet, class CompletionFunctor>
-bool T_Sequence_context_based_analyzer<Alphabet,CompletionFunctor>::
-process_one_sequence(Sequence& seq){
-  for (unsigned int i = 0; i < seq.size(); i++)
+bool 
+T_Sequence_context_based_analyzer<Alphabet,CompletionFunctor>::
+process_one_sequence(Sequence& seq)
+{
+  for (unsigned i = 0; i < seq.size(); i++)
     if (! Sequence::m_alphabet.is_valid(seq[i]))
 	return false;
-  for(unsigned int i = 0; i < seq.size(); i++)
+  for(unsigned i = 0; i < seq.size(); i++)
     {
       Context c = seq.get_width_k_context(this->m_max_context_size, i);
       Symbol_counter* counter = get_counter(this->m_context_to_counter, c);
       counter->increment(seq[i]);
+      this->m_symbol_counter.increment(seq[i]);
+      total_data_length++;
     }
   return true;
 }
+
+
+// Returns the minimum code length achievable with full knowledge of
+// the characters frequencies adn assuming no masks have been
+// used. Essentially, all masks with a code length below this value
+// have picked up some information
+template<class Alphabet, class CompletionFunctor>
+double 
+T_Sequence_context_based_analyzer<Alphabet,CompletionFunctor>::
+get_minimal_code_length_from_frequencies(void)
+{
+  double acc = 0;
+  for (typename Symbol_counter::Symbol_counter_map::const_iterator it = this->m_symbol_counter.iter_begin(); 
+       it != this->m_symbol_counter.iter_end(); ++it)
+    {
+      double count = static_cast<double>(it->second);
+      // -log(prod_i (p_i ^ n_i)) in log space. with p_i frequency of symbol i and
+      // n_i number of occurences of symbol i
+      acc += -log2(count / this->total_data_length) * count;
+    }
+  return(acc);
+}
+
 
 // Evaluate the code length needed to encode the sequence for every
 // Mask.  this->m_context_to_counter must have been filled through
 // prior calls to process_one_sequence()
 template<class Alphabet, class CompletionFunctor>
-void T_Sequence_context_based_analyzer<Alphabet,CompletionFunctor>::
-run_exhaustive_evaluation(unsigned int alphabet_size, unsigned int verbosity)
+void 
+T_Sequence_context_based_analyzer<Alphabet,CompletionFunctor>::
+run_exhaustive_evaluation(unsigned alphabet_size, unsigned verbosity)
 {
   // masks generated by lexicographic order
   Masks_generator mask_generator(this->m_max_context_size);
   KT_estimator<Alphabet> estimator;
  
+  // minimal code length
+  this->m_out_fs << "Min" << " " 
+		 << this->get_minimal_code_length_from_frequencies() << " " 
+		 << "-1" << " " << "-1" 
+		 << std::endl;
+
   // for all possible masks of maximum order this->m_max_context_size
   while(! mask_generator.is_done())
     {
@@ -855,7 +914,7 @@ run_exhaustive_evaluation(unsigned int alphabet_size, unsigned int verbosity)
       Mask mask = mask_generator.current_mask();
 
       // all the contexts encountered in the data
-      for (typename Context_to_counter::iterator i = this->m_context_to_counter.begin(); 
+      for (typename Context_to_counter::const_iterator i = this->m_context_to_counter.begin(); 
 	   i != this->m_context_to_counter.end(); ++i)
 	{
 	  Context c = i->first;
@@ -872,11 +931,12 @@ run_exhaustive_evaluation(unsigned int alphabet_size, unsigned int verbosity)
       if (verbosity > 1)
 	{
 	  this->m_out_fs << "Statistics for all masked contexts: " << std::endl;
-	  for(; mitb != mite; mitb++){
-	    Context context = mitb->first;
-	    Symbol_counter* counter = mitb->second;
-	    this->m_out_fs << context << " : " << *counter << std::endl;
-	  }
+	  for(; mitb != mite; mitb++)
+	    {
+	      Context context = mitb->first;
+	      Symbol_counter* counter = mitb->second;
+	      this->m_out_fs << context << " : " << *counter << std::endl;
+	    }
 	}
     
       // code length estimation of the current mask
@@ -888,24 +948,28 @@ run_exhaustive_evaluation(unsigned int alphabet_size, unsigned int verbosity)
     
       // delete the masked Context counter
       // for (typename std::map<Context, Symbol_counter*>::iterator it = masked_context_to_counter.begin(); 
-      for (typename boost::unordered_map<Context, Symbol_counter*>::iterator it = masked_context_to_counter.begin(); 
+      // for (typename boost::unordered_map<Context, Symbol_counter*>::iterator it = masked_context_to_counter.begin(); 
+      for (typename Context_to_counter::iterator it = masked_context_to_counter.begin(); 
 	   it != masked_context_to_counter.end(); ++ it)
 	delete it->second;
     }
 }
 
 template<class Alphabet, class CompletionFunctor>
-void T_Sequence_context_based_analyzer<Alphabet, CompletionFunctor>::dump_statistics(void)
+void 
+T_Sequence_context_based_analyzer<Alphabet, CompletionFunctor>::
+dump_statistics(void)
 {
   typename Context_to_counter::const_iterator itb =  this->m_context_to_counter.begin(), ite =  this->m_context_to_counter.end();
 
   this->m_out_fs << "\nStatistics for all contexts found:\n";
-  for(; itb != ite; itb++){
-    Context context = (*itb).first;
-    Symbol_counter* counter = (*itb).second;
-    
-    this->m_out_fs << context << " : " << *counter << "\n";
-  }
+  for(; itb != ite; itb++)
+    {
+      Context context = (*itb).first;
+      Symbol_counter* counter = (*itb).second;
+      
+      this->m_out_fs << context << " : " << *counter << "\n";
+    }
 }
 
 #endif
