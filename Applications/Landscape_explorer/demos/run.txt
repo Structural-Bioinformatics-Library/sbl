@@ -1,1 +1,0 @@
-./stratified-trrt-BLN.exe -f /root/projects/proj-soft/sbl/Applications/Landscape_explorer/demos/data/bln69_config_file.txt -f /root/projects/proj-soft/sbl/Applications/Landscape_explorer/demos/data/bln69_config_file.txt

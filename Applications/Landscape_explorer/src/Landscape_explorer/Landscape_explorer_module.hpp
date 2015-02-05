@@ -258,7 +258,7 @@ namespace SBL
 	("landscape-filename,L", boost::program_options::value<std::string>(&Self::s_landscape_sampler_file_name), "Load a landscape rep from file to perform analysis")
 	("quench,q", boost::program_options::value<std::string>(&Self::s_quench), "Quench all points issued from a sampling")
 	("mode,m", boost::program_options::value<std::string>(&Self::s_mode), "Operating mode: explore or connect")
-	("delta-energy-threshold,d", boost::program_options::value<double>(&Self::s_delta_energy_threshold)->default_value(0.01), "Threshold under which two energies are compared equal");
+	("delta-energy-threshold", boost::program_options::value<double>(&Self::s_delta_energy_threshold)->default_value(0.01), "Threshold under which two energies are compared equal");
   
       boost::program_options::options_description select_options("Sample Selector");
       this->m_select.set_options(select_options);

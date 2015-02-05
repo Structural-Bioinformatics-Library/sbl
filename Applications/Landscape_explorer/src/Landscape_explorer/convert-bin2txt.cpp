@@ -35,7 +35,6 @@ int main(int argv, char** argc)
 	{
 	  double d = CGAL::to_double((**it)[i]);
 	  out << " " << d;
-	  std::cout<<" "<<d;
 	}
       out << std::endl;
     }
