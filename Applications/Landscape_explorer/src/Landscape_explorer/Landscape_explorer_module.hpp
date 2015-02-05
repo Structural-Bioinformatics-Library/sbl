@@ -207,22 +207,32 @@ namespace SBL
       this->m_landscape.set_log(verbose, out);   
       this->m_landscape_explorer.set_log(verbose, out);
 
-      boost::progress_display* show_progress = NULL;
-      if(verbose)
-	show_progress = new boost::progress_display(this->m_nb_samples, out);
+      EL_sample p;
+      SBL::Models::default_sample(p);
+      SBL::Models::make_sample(p);
+      SBL::Models::get_sample(p).set_delta_height_threshold(Self::s_delta_energy_threshold);
+      SBL::Models::delete_sample(p);
       
+
+
       do
 	{
 	  unsigned nb_samples = this->m_landscape.number_of_samples();
 	  if(this->m_landscape_explorer.explore_landscape_unit())
 	    {
-	      
-	      if(show_progress != NULL)
-		for(unsigned i = nb_samples; i < this->m_landscape.number_of_samples(); i++)
-		  ++(*show_progress);
+	      if(verbose)
+		{
+		  out << "\33[2K\r#samples: " << this->m_landscape.number_of_samples() 
+		      << ", last energy: " << SBL::Models::get_sample(this->m_landscape.get_last_sample()).get_height() 
+		      << ", temperature: " << this->m_accept.get_temperature()
+		      << ", displace delta: " << this->m_extend.get_displace_delta()
+		      << std::flush;
+		}
 	    }
 	}
       while(!this->m_landscape_explorer.is_stopping());
+      if(verbose)
+	out << std::endl;
     }
   
     template<class ModuleTraits>
@@ -312,31 +322,31 @@ namespace SBL
     void
     T_Landscape_explorer_module<ModuleTraits>::
     report(const std::string& prefix)
-    {
-      std::string filename_bin = prefix + "_samples.bin";
-      std::ofstream out_bin(filename_bin.c_str(), std::ios_base::binary);
-  
-      std::string filename_min_bin = prefix + "_minima.bin";
-      std::ofstream out_min_bin(filename_min_bin.c_str(), std::ios_base::binary);
+    { 
+      std::string filename_min = prefix + "_minima.txt";
+      std::ofstream out_min(filename_min.c_str());
+      this->m_landscape.dump_mins(out_min);
+      out_min.close();
+
+
+
+      std::string filename_bin = prefix + "_samples.txt";
+      std::ofstream out_bin(filename_bin.c_str());
 
       std::string filename_land = prefix + "_landscape_sampler.xml";
       std::ofstream out_land(filename_land.c_str());
 
 
-      boost::archive::binary_oarchive* ar_mins = new boost::archive::binary_oarchive(out_min_bin);
-      this->m_landscape.dump_mins_to_binary(*ar_mins);
-
       typename ModuleTraits::Output_archive* ar_landscape = new  typename ModuleTraits::Output_archive(out_land, out_bin);
       this->m_landscape.dump_xml(*ar_landscape);
+
       *ar_landscape << boost::serialization::make_nvp("extend", this->m_extend);
       *ar_landscape << boost::serialization::make_nvp("stop",   this->m_stop);
       *ar_landscape << boost::serialization::make_nvp("accept", this->m_accept);
       *ar_landscape << boost::serialization::make_nvp("select", this->m_select);
 
       delete ar_landscape;
-      delete ar_mins;
       out_land.close();
-      out_min_bin.close();
       out_bin.close();
     }
 

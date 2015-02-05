@@ -75,16 +75,6 @@ public:
   }
   inline bool check_options(std::string& message)const
   {
-    std::ostringstream oss;
-    oss << "Error: ";
-    std::ifstream in(Self::s_multi_init_point_file_name.c_str());
-    if(!in.is_open())
-      {
-	oss << "Cannot open " << Self::s_multi_init_point_file_name << " .";
-	message = oss.str();
-	return false;
-      }
-    in.close();
     return true;
   }
 
@@ -484,7 +474,7 @@ public:
     assert(m_sample_gen != NULL);
     if (!initialized){
       m_last_sample = (*m_sample_gen)();
-      (*this->m_log)<<SBL::Models::get_sample(m_last_sample).get_point()<<std::endl;
+      // (*this->m_log)<<SBL::Models::get_sample(m_last_sample).get_point()<<std::endl;
       initialized = true;
     }
     return m_last_sample;
@@ -528,7 +518,7 @@ protected:
   unsigned m_nb_select_bh;
 
 public:
-  T_Sample_selector_for_RRT_BH(): m_current_mode(BH),m_nb_switch_rrt(2), m_nb_select_bh(0)  {
+  T_Sample_selector_for_RRT_BH(): m_current_mode(BH),m_nb_switch_rrt(10), m_nb_select_bh(0)  {
   }
 
   inline void set_log(bool verbose, std::ostream& log) {Base_BH::set_log(verbose, log); Base_RRT::set_log(verbose, log);}

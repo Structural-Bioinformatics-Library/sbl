@@ -54,6 +54,7 @@ inline std::string  get_params_string(void){return "";}
 inline void set_kB(const FT& kB){}
 inline void set_nb_fails_max(long int nb_fails_max){}
 inline void set_T_init(const FT& T){}
+  inline FT get_temperature(void)const{return 0;}
 inline void set_lambda(const FT& lambda){}
 inline void update(unsigned nb_fails_max){}
 friend class access;
@@ -225,6 +226,19 @@ public:
       default: assert(false);
       }
   }
+  inline FT  get_temperature(void)const{
+    assert(Self::s_test_number > 0 && Self::s_test_number <= this->m_number_of_tests);
+    switch(Self::s_test_number)
+      {
+      case 1: return this->m_test_1.get_temperature(); break;
+      case 2: return this->m_test_2.get_temperature(); break;
+      case 3: return this->m_test_3.get_temperature(); break;
+      case 4: return this->m_test_4.get_temperature(); break;
+      case 5: return this->m_test_5.get_temperature(); break;
+      default: assert(false);
+      }
+    return 0;
+  }
   inline void set_lambda(const FT& lambda){
     assert(Self::s_test_number > 0 && Self::s_test_number <= this->m_number_of_tests);
     switch(Self::s_test_number)
@@ -371,6 +385,7 @@ public:
   inline void set_T_init(const FT& T){
     m_T = T;
   }
+  inline FT get_temperature(void)const{return m_T;}
   inline void set_lambda(const FT& lambda){
     m_lambda_Tmf = lambda;
   }
@@ -547,6 +562,7 @@ public:
   inline void set_T_init(const FT& T){
     m_T = T;
   }
+  inline FT get_temperature(void)const{return m_T;}
   inline void set_lambda(const FT& lambda){
     m_lambda_Tmf = lambda;
   }
@@ -603,7 +619,8 @@ public:
 	// decrease temp
 
 	FT cost_var = (h_q - h_p)/(0.1 * cost_range);
-	m_T  = m_T / pow(2,  cost_var); 
+	//	if(m_T / pow(2,  cost_var) > 0)
+	m_T /= pow(2,  cost_var); 
 	// reset failure counter
 	m_nb_fails = 0;              
 	Tmf_divisions += 1;
@@ -713,6 +730,7 @@ public:
     return *m_metropolis_tests[i];
   }
 
+  inline FT get_temperature(void)const{return (*m_metropolis_tests[m_current_layer]).get_temperature();}
 
   inline void update(unsigned current_layer){
     assert(current_layer < m_metropolis_tests.size());
@@ -848,6 +866,7 @@ public:
   inline void set_T_init(const FT& T){
     m_T = T;
   }
+  inline FT get_temperature(void)const{return m_T;}
   inline void set_lambda(const FT& lambda){
     m_lambda_Tmf = lambda;
   }
@@ -861,7 +880,7 @@ public:
     FT h_p = SBL::Models::get_sample(p).get_height();
     FT h_q = SBL::Models::get_sample(q).get_height();
   
-    (*this->m_log) << "energies: " << h_q << " " << h_p << std::endl;
+    // (*this->m_log) << "energies: " << h_q << " " << h_p << std::endl;
     if (h_q > h_p){
       //FT expo = (h_new - h_near) / (m_Boltz_K*m_T);
 
@@ -873,7 +892,7 @@ public:
       FT random  = (*dice)();
     
       bool accept_metro = metro > random;
-      (*this->m_log) << "metro vs random: " << metro << " " << random << std::endl;
+      // (*this->m_log) << "metro vs random: " << metro << " " << random << std::endl;
       // energy increases, but moderate climb accepted
       if (accept_metro)   res = true;
 
@@ -892,7 +911,7 @@ public:
       }
   
     if (res) m_nb_accepted++;
-    (*this->m_log) << "accepted ? " << res << std::endl;
+     // (*this->m_log) << "accepted ? " << res << std::endl;
     if ((m_nb_rejected + m_nb_accepted) % m_interval_check_temp == 0)
       adjust_temperature();
   
@@ -906,8 +925,8 @@ public:
     else 
       m_T *=  m_lambda_Tmf;
 
-    (*this->m_log) << "proba vs proba_accept: " << proba << " " << m_proba_accept << std::endl;	
-    (*this->m_log) << "adjusting temperature: " << m_T << std::endl;
+    // (*this->m_log) << "proba vs proba_accept: " << proba << " " << m_proba_accept << std::endl;	
+    // (*this->m_log) << "adjusting temperature: " << m_T << std::endl;
   }
 
   //Serialization

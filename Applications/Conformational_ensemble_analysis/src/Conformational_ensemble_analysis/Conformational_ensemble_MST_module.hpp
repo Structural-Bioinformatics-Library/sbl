@@ -202,9 +202,9 @@ namespace SBL
 
       typename Spanning_tree::const_iterator it = this->m_spanning_tree->begin();
       std::advance(it, this->m_spanning_tree->size()/2);
-      out<< "Min LRMSD over edges of the MST is: " << boost::get(boost::edge_weight, *this->m_G, *this->m_spanning_tree->rbegin()) << std::endl;
+      out<< "Min LRMSD over edges of the MST is: " << boost::get(boost::edge_weight, *this->m_G, *this->m_spanning_tree->begin()) << std::endl;
       out<< "Median LRMSD over edges of the MST is: " << boost::get(boost::edge_weight, *this->m_G, *it) << std::endl;
-      out << "Max LRMSD over edges of the MST is: " << boost::get(boost::edge_weight, *this->m_G, *this->m_spanning_tree->begin()) << std::endl;
+      out << "Max LRMSD over edges of the MST is: " << boost::get(boost::edge_weight, *this->m_G, *this->m_spanning_tree->rbegin()) << std::endl;
     }
 
     template<class ModuleTraits>
@@ -217,9 +217,9 @@ namespace SBL
       typename Spanning_tree::const_iterator it = this->m_spanning_tree->begin();
       std::advance(it, this->m_spanning_tree->size()/2);
       
-      double min = boost::get(boost::edge_weight, *this->m_G, *this->m_spanning_tree->rbegin());
+      double min = boost::get(boost::edge_weight, *this->m_G, *this->m_spanning_tree->begin());
       double median =  boost::get(boost::edge_weight, *this->m_G, *it);
-      double max = boost::get(boost::edge_weight, *this->m_G, *this->m_spanning_tree->begin());
+      double max = boost::get(boost::edge_weight, *this->m_G, *this->m_spanning_tree->rbegin());
       
       ar & boost::serialization::make_nvp("min", min);
       ar & boost::serialization::make_nvp("max", max);

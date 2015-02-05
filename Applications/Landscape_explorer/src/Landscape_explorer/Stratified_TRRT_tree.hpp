@@ -244,6 +244,9 @@ public:
       return layer;
       
   }
+  inline EL_sample get_last_sample(void){
+    return m_trees[m_current_layer].get_last_sample();
+  }
   // inline bool record(EL_sample& p, EL_sample& q, unsigned layer){
       
   //   m_trees[layer].record(p, q);
@@ -259,11 +262,9 @@ public:
   }
 
   
-  
-  template <class OutputArchive>
-  inline void dump_mins_to_binary(OutputArchive& ar)
-  {    
-    m_trees[0].dump_mins_to_binary(ar);
+  inline void dump_mins(std::ostream& out)
+  {
+    m_trees[0].dump_mins(out);
   }
 
 

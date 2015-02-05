@@ -83,7 +83,7 @@ public:
   struct Energy_cmp{
   public:
     bool operator()(EL_sample s, EL_sample t){
-      return SBL::Models::get_sample(s).get_energy() - SBL::Models::get_sample(s).get_delta_energy_threshold() >
+      return SBL::Models::get_sample(s).get_energy() - SBL::Models::get_sample(s).get_delta_height_threshold() >
 
 	SBL::Models::get_sample(t).get_energy() ;
       
@@ -172,7 +172,7 @@ public:
    if(select.is_existing(q))
 	return false; 
 
-   (*this->m_log)<<"recording sample with energy : "<<get_energy(p) << " " << get_energy(q)<<std::endl;
+   // (*this->m_log)<<"recording sample with energy : "<<get_energy(p) << " " << get_energy(q)<<std::endl;
     Vertex u,v;
     //if first node add p to the minima graph as well
     if (init()){
@@ -226,13 +226,11 @@ public:
   } 
   
   
-  template <class OutputArchive>
-  inline void dump_mins_to_binary(OutputArchive& ar)
+  
+  inline void dump_mins(std::ostream& out)
   {
-    std::list<EL_sample> samples;
     for (Vertex_iterator it = boost::vertices(m_minima_graph).first; it != boost::vertices(m_minima_graph).second; it++)
-      samples.push_back(get_sample(*it));
-    ar & samples;
+      out << SBL::Models::get_sample(this->get_sample(*it)).get_point() << std::endl;
   }
 
 
