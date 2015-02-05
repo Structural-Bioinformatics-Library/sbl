@@ -19,17 +19,16 @@ namespace SBL
   {
 
     //List of classes
-    template<class ModuleInput, class ModuleTraits>
+    template<class ModuleTraits>
     class T_Energy_landscape_transition_graph_landmarks_paths_module;
 
-    template<class ModuleInput, class ModuleTraits>
+    template<class ModuleTraits>
     class T_Energy_landscape_transition_graph_landmarks_paths_module: public SBL::Modules::Module_base
     {
 
     public:
 
-      typedef T_Energy_landscape_transition_graph_landmarks_paths_module<ModuleInput, 
-									 ModuleTraits> Self;
+      typedef T_Energy_landscape_transition_graph_landmarks_paths_module<ModuleTraits> Self;
 
       typedef SBL::Modules::Module_base                                                Base;
 
@@ -74,22 +73,30 @@ namespace SBL
 
       struct Landmark_path_oserialization;
 
-      //Attributes
+      //! \name Attributes
+      //! @{
+
 
     private:
 
       //Input Graph
       Transition_graph* m_G;
 
+      //Predicate checking that a vertex of the input graph is a landmark
       Is_landmark* m_is_landmark;
-  
-      std::string  m_landmarks_file_name;
 
-
-      //Output: lrmsdsd for edges and the paths
+      //Output: lrmsd for edges and the paths
       Edge_weight_map                 m_edge_weights;
 
+      //Output paths
       std::vector<std::vector<Edge> > m_paths;
+  
+      //Parameter setting the name of the file containing the landmarks
+      std::string  m_landmarks_file_name;
+
+      //! @}
+      //! \name Constructors / Destructors
+      //! @{
       
 
     public:
@@ -100,27 +107,66 @@ namespace SBL
       //the constructor of the base class, meaning that there is no command line option associated to this module
       inline T_Energy_landscape_transition_graph_landmarks_paths_module(void);
 
-      inline std::string get_output_prefix(void)const;
+      inline T_Energy_landscape_transition_graph_landmarks_paths_module(const Self& other);
 
-      //Reimplement the run method of the base class: the input argument has to be cast to the input type of this module.
-      inline void run(SBL::Modules::Module_input& input, bool verbose, std::ostream& out);
+      //! @}
+      //! \name Input Accessors
+      //! @{
+    
+    public:
+  
+      inline Transition_graph*& get_transition_graph(void);
 
-      //Reimplement the statistics method of the base class
+      //! @}
+      //! \name Mandatory Requirements
+      //! @{
+    
+    public:
+
+      //! \copydoc SBL::Modules::Module_base::run
+      inline void run(bool verbose, std::ostream& out);
+
+      //! \copydoc SBL::Modules::Module_base::is_runnable
+      inline bool is_runnable(void)const;
+
+      //! \copydoc SBL::Modules::Module_base::statistics
       inline void statistics(std::ostream& out);
+
+      //! \copydoc SBL::Modules::Module_base::clone
+      inline Self* clone(void)const;
+
+      //! \copydoc SBL::Modules::Module_base::get_name
+      inline std::string get_name(void)const;
+
+      //! @}
+      //! \name Optional Requirements
+      //! @{    
+    
+    public:
+
+      inline std::string get_output_prefix(void)const;
 
       //Reimplement the report method of the base class
       inline void report(const std::string& prefix);
 
+
+      //! @}
+      //! \name Internal Methods
+      //! @{    
+    
+    private:
       inline void load_landmarks(bool verbose, std::ostream& out);
 
       inline void build_edge_weights(bool verbose, std::ostream& out);
 
-    };//end T_Energy_landscape_transition_graph_landmarks_paths_module
+      //! @}
+
+    };//end class T_Energy_landscape_transition_graph_landmarks_paths_module
 
     //Implementation
 
-    template<class ModuleInput, class ModuleTraits>
-    struct T_Energy_landscape_transition_graph_landmarks_paths_module<ModuleInput, ModuleTraits>::
+    template<class ModuleTraits>
+    struct T_Energy_landscape_transition_graph_landmarks_paths_module<ModuleTraits>::
     Landmark_path_oserialization
     {
 
@@ -176,8 +222,8 @@ namespace SBL
 
     };
 
-    template<class ModuleInput, class ModuleTraits>
-    T_Energy_landscape_transition_graph_landmarks_paths_module<ModuleInput, ModuleTraits>::
+    template<class ModuleTraits>
+    T_Energy_landscape_transition_graph_landmarks_paths_module<ModuleTraits>::
     T_Energy_landscape_transition_graph_landmarks_paths_module(void)  
       : Base("Transition Graph Landmarks Paths"), 
 	m_G(NULL), 
@@ -187,73 +233,35 @@ namespace SBL
       Base::get_options()->add_options()
 	("landmarks", boost::program_options::value<std::string>(&this->m_landmarks_file_name), "File listing vertices in a graph that are landmarks");
     }
-    
-    template<class ModuleInput, class ModuleTraits>
-    std::string
-    T_Energy_landscape_transition_graph_landmarks_paths_module<ModuleInput, ModuleTraits>::
-    get_output_prefix(void)const
+
+    template<class ModuleTraits>
+    T_Energy_landscape_transition_graph_landmarks_paths_module<ModuleTraits>::
+    T_Energy_landscape_transition_graph_landmarks_paths_module(const Self& other)  
+      : Base(), 
+	m_G(NULL), 
+	m_is_landmark(NULL),
+	m_landmarks_file_name(other.m_landmarks_file_name)
+
     {
-      boost::filesystem::path path(this->m_landmarks_file_name);
-      return "_landmarks_" + path.stem().string() + "_";
-    }   
-    
-    template<class ModuleInput, class ModuleTraits>
-    void
-    T_Energy_landscape_transition_graph_landmarks_paths_module<ModuleInput, ModuleTraits>::
-    load_landmarks(bool verbose, std::ostream& out)
-    {
-      if(verbose)
-	out << "Loading the landmark's indices..." << std::endl;
-      std::ifstream in(this->m_landmarks_file_name.c_str());
-      assert(in.is_open());
-      std::vector<Vertex> landmarks;
-      std::copy(std::istream_iterator<Vertex>(in), std::istream_iterator<Vertex>(), std::back_inserter(landmarks));
-      this->m_is_landmark = new Is_landmark(landmarks.begin(), landmarks.end());
-      in.close();
-     
     }  
-    
-    template<class ModuleInput, class ModuleTraits>
-    void
-    T_Energy_landscape_transition_graph_landmarks_paths_module<ModuleInput, ModuleTraits>::
-    build_edge_weights(bool verbose, std::ostream& out)
-    {
-      if(verbose)
-	{
-	  out << "Computing the edge weights..." << std::endl;
-	  boost::progress_display show_progress_weights(boost::num_edges(*this->m_G), out);
-	  for(typename boost::graph_traits<Transition_graph>::edge_iterator it = boost::edges(*this->m_G).first;
-	      it != boost::edges(*this->m_G).second; it++)
-	    {
-	      this->m_edge_weights.insert(std::make_pair(*it,
-							 Distance()(SBL::Models::get_sample((*this->m_G)[boost::source(*it, *this->m_G)]),
-								    SBL::Models::get_sample((*this->m_G)[boost::target(*it, *this->m_G)]))));
-	      ++show_progress_weights;
-	    }
-	}
-      else
-	{
-	  for(typename boost::graph_traits<Transition_graph>::edge_iterator it = boost::edges(*this->m_G).first;
-	      it != boost::edges(*this->m_G).second; it++)
-	    this->m_edge_weights.insert(std::make_pair(*it,
-						       Distance()(SBL::Models::get_sample((*this->m_G)[boost::source(*it, *this->m_G)]),
-								  SBL::Models::get_sample((*this->m_G)[boost::target(*it, *this->m_G)]))));
-	}
-    }    
   
-    template<class ModuleInput, class ModuleTraits>
+    template<class ModuleTraits>
+    typename T_Energy_landscape_transition_graph_landmarks_paths_module<ModuleTraits>::Transition_graph*&
+    T_Energy_landscape_transition_graph_landmarks_paths_module<ModuleTraits>::
+    get_transition_graph(void)
+    {
+      return this->m_G;
+    }
+
+    template<class ModuleTraits>
     void
-    T_Energy_landscape_transition_graph_landmarks_paths_module<ModuleInput, ModuleTraits>::
-    run(SBL::Modules::Module_input& input, bool verbose, std::ostream& out)
+    T_Energy_landscape_transition_graph_landmarks_paths_module<ModuleTraits>::
+    run(bool verbose, std::ostream& out)
     {
       this->m_paths.clear();
       if(this->m_is_landmark != NULL)
 	delete this->m_is_landmark;
       this->m_edge_weights.clear();
-
-      this->m_G = ((ModuleInput&)input).get_graph();
-      if(this->m_G == NULL)
-	return;
       
       this->build_edge_weights(verbose, out);
 
@@ -286,9 +294,33 @@ namespace SBL
 	}
     }
   
-    template<class ModuleInput, class ModuleTraits>
+    template<class ModuleTraits>
+    bool
+    T_Energy_landscape_transition_graph_landmarks_paths_module<ModuleTraits>::
+    is_runnable(void)const
+    {
+      return this->m_G != NULL;
+    }
+  
+    template<class ModuleTraits>
+    T_Energy_landscape_transition_graph_landmarks_paths_module<ModuleTraits>*
+    T_Energy_landscape_transition_graph_landmarks_paths_module<ModuleTraits>::
+    clone(void)const
+    {
+      return new Self(*this);
+    }
+  
+    template<class ModuleTraits>
+    std::string
+    T_Energy_landscape_transition_graph_landmarks_paths_module<ModuleTraits>::
+    get_name(void)const
+    {
+      return "SBL::Modules::T_Energy_landscape_transition_graph_landmarks_paths_module";
+    }
+  
+    template<class ModuleTraits>
     void
-    T_Energy_landscape_transition_graph_landmarks_paths_module<ModuleInput, ModuleTraits>::
+    T_Energy_landscape_transition_graph_landmarks_paths_module<ModuleTraits>::
     statistics(std::ostream& out)
     {
       
@@ -315,10 +347,19 @@ namespace SBL
 	}
       
     }
+    
+    template<class ModuleTraits>
+    std::string
+    T_Energy_landscape_transition_graph_landmarks_paths_module<ModuleTraits>::
+    get_output_prefix(void)const
+    {
+      boost::filesystem::path path(this->m_landmarks_file_name);
+      return "_landmarks_" + path.stem().string() + "_";
+    }  
   
-    template<class ModuleInput, class ModuleTraits>
+    template<class ModuleTraits>
     void
-    T_Energy_landscape_transition_graph_landmarks_paths_module<ModuleInput, ModuleTraits>::
+    T_Energy_landscape_transition_graph_landmarks_paths_module<ModuleTraits>::
     report(const std::string& prefix)
     {
       
@@ -333,7 +374,51 @@ namespace SBL
       delete xml;
       out.close();
       
-    }
+    } 
+    
+    template<class ModuleTraits>
+    void
+    T_Energy_landscape_transition_graph_landmarks_paths_module<ModuleTraits>::
+    load_landmarks(bool verbose, std::ostream& out)
+    {
+      if(verbose)
+	out << "Loading the landmark's indices..." << std::endl;
+      std::ifstream in(this->m_landmarks_file_name.c_str());
+      assert(in.is_open());
+      std::vector<Vertex> landmarks;
+      std::copy(std::istream_iterator<Vertex>(in), std::istream_iterator<Vertex>(), std::back_inserter(landmarks));
+      this->m_is_landmark = new Is_landmark(landmarks.begin(), landmarks.end());
+      in.close();
+     
+    }  
+    
+    template<class ModuleTraits>
+    void
+    T_Energy_landscape_transition_graph_landmarks_paths_module<ModuleTraits>::
+    build_edge_weights(bool verbose, std::ostream& out)
+    {
+      if(verbose)
+	{
+	  out << "Computing the edge weights..." << std::endl;
+	  boost::progress_display show_progress_weights(boost::num_edges(*this->m_G), out);
+	  for(typename boost::graph_traits<Transition_graph>::edge_iterator it = boost::edges(*this->m_G).first;
+	      it != boost::edges(*this->m_G).second; it++)
+	    {
+	      this->m_edge_weights.insert(std::make_pair(*it,
+							 Distance()(SBL::Models::get_sample((*this->m_G)[boost::source(*it, *this->m_G)]),
+								    SBL::Models::get_sample((*this->m_G)[boost::target(*it, *this->m_G)]))));
+	      ++show_progress_weights;
+	    }
+	}
+      else
+	{
+	  for(typename boost::graph_traits<Transition_graph>::edge_iterator it = boost::edges(*this->m_G).first;
+	      it != boost::edges(*this->m_G).second; it++)
+	    this->m_edge_weights.insert(std::make_pair(*it,
+						       Distance()(SBL::Models::get_sample((*this->m_G)[boost::source(*it, *this->m_G)]),
+								  SBL::Models::get_sample((*this->m_G)[boost::target(*it, *this->m_G)]))));
+	}
+    }  
 
     
   }//end namespace Modules

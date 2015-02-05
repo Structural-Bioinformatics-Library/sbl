@@ -1,0 +1,187 @@
+
+==========
+Overview:
+==========
+
+
+Slide 1:
+--------
+
+Bioinformatics and Structural Biology problematics:
+
+-- Modeling Proteins and Complexes
+
+-- Assessing Models
+
+-- Investigating Interfaces...
+
+Slide 2:
+--------
+
+Problem with existing softwares:
+
+-- Not generic algorithms
+
+-- No Warranty on the results (c.f problem with volume computation)
+
+Slide 3:
+--------
+
+SBL : generic library for structural bioinformatics, with 3 levels
+
+-- end-user level : direct use of existing applications
+
+-- developer level : construction of applications based on their
+   workflow / possibility to re-use existing application with
+   different models
+
+-- contributor level : generic algorithms and data structures usable
+   in different contexts.
+
+Slide 4:
+--------
+
+End-user: the applications, grouped by biological context
+
+-- Space Filling Model
+
+-- Conformational Analysis
+
+-- Large Assemblies
+
+Slide 5:
+--------
+
+Workflow and modules: 
+
+-- black boxes with input and output that are connected in a graph
+   called the workflow
+
+Models and concepts: 
+
+-- Generic classes are templated by concepts, that are instantiated
+   with pre-existing models in the application
+
+
+Slide 6:
+--------
+
+Core
+
+-- development "a la" CGAL
+
+-- full template library allowing genericity. 
+
+-- algorithm for computing a volume is parametrized by the type of
+   sphere: can be a simple 3D sphere, or a particle.
+
+==========
+End-user
+==========
+
+
+Slide 1: Bif problem and notations
+--------
+
+-- investigating binary interfaces within a complex.
+
+-- binary interfaces between the domains of different chains.
+
+-- computing the Voronoi interfaces of all pairwise partners.
+
+
+Slide 2: Bif algorithm
+--------
+
+-- computing the Binary Interface Graph:
+
+-- -- vertices are partners.
+
+-- -- edges if there is a binary interface.
+
+img of the workflow
+
+Slide 3: Bif output
+--------
+
+img of an output
+
+
+Slide 4: Bif movie
+--------
+
+video of the run + display of the graph
+
+
+Slide 1: Intervor  problem and notations
+--------
+
+Slide 2: Intervor algorithm
+--------
+
+Slide 3: Intervor output
+--------
+
+Slide 4: Intervor movie
+--------
+
+
+Slide 1: Vorlume problem and notations
+--------
+
+Slide 2: Vorlume algorithm
+--------
+
+Slide 3: Vorlume output
+--------
+
+Slide 4: Vorlume movie
+--------
+
+
+Slide 1: Ballcovor problem and notations
+--------
+
+Slide 2: Ballcovor  algorithm
+--------
+
+Slide 3: Ballcovor output
+--------
+
+Slide 4: Ballcovor movie
+--------
+
+
+Slide 1: Vorshell problem and notations
+--------
+
+Slide 2: Vorshell algorithm
+--------
+
+Slide 3: Vorshell output
+--------
+
+Slide 4: Vorshell movie
+--------
+
+
+Slide 1: Compatch problem and notations
+--------
+
+Slide 2: Compatch algorithm
+--------
+
+Slide 3: Compatch output
+--------
+
+Slide 4: Compatch movie
+--------
+
+
+==========
+Developer
+==========
+
+==========
+Contributor
+==========

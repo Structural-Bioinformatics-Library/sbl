@@ -1,0 +1,15 @@
+/**
+\newIOPackage{Molecular_drawers, Here you should put an abstract of your package}
+*/
+
+/**
+\startPackageUserManual{Molecular_drawers}
+
+\addLogoLegend{Molecular_drawers}
+
+\tableofcontents
+
+Here, you should provide the User Manual of your package.
+
+\endPackageUserManual{Molecular_drawers}
+*/

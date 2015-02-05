@@ -1,7 +1,9 @@
-#include <iostream>
-#include <fstream>
 
 #include <SBL/CADS/Union_find.hpp>
+#include <iostream>
+#include <fstream>
+#include <algorithm>
+
 
 //No data attached to a UF vertex
 typedef SBL::CADS::Union_find_default                                            Union_find;
@@ -10,22 +12,21 @@ typedef std::pair<Vertex*, Vertex*>                                         Edge
 
 int main(int argc, char *argv[])
 {
-  Union_find UF; std::vector<Edge> edges; unsigned n;
+  Union_find UF;
 
   //Read a file containing:
-  //1) n, the number of vertices in UF;
-  //2) one edge per line linking two vertices represented by their
-  //   index (i.e order of insertion in UF);
-  if(argc < 2) return 0;
+  if(argc < 2) return -1;
   std::ifstream in(argv[1]);
-
-  //Insert n vertices in UF
-  in >> n;
-  for(unsigned i = 0; i < n; i++) UF.make_set();
-
+  std::vector<Edge> edges;
   //Store all edges from the file. 
   while(!in.eof()){
-    unsigned u, v; in >> u >> v;
+    unsigned u, v; 
+    in >> u;
+    if(in.eof()) continue;
+    in >> v;
+    if(in.eof()) continue;
+    while(UF.get_number_of_vertices() <= std::max(u, v))
+      UF.make_set();
     edges.push_back(Edge(UF[u], UF[v]));
   }
 
@@ -39,8 +40,7 @@ int main(int argc, char *argv[])
   
   std::cout << "Size of independent sets:";
   for(Union_find::Leaders_iterator it = UF.leaders_begin(); it != UF.leaders_end(); it++)
-    std::cout << UF.get_size_of_independent_set(*it)
-	      << " ";
+    std::cout << " " << UF.get_size_of_independent_set(*it);
   std::cout << std::endl;
 
   UF.clear();

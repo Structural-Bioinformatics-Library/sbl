@@ -14,7 +14,8 @@ typedef boost::adjacency_list < boost::vecS, boost::vecS, boost::undirectedS,Nod
 typedef typename boost::graph_traits<Graph>::vertex_descriptor                              vertex_descriptor;
 typedef typename boost::graph_traits<Graph>::edge_descriptor                              edge_descriptor;
 
-struct Landmark_functor {
+class Landmark_functor {
+public:
   bool operator()(vertex_descriptor v, Graph& G)const {
     return G[v].is_landmark;
   }

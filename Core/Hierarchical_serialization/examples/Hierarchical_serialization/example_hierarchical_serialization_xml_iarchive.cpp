@@ -4,14 +4,15 @@
 #include <boost/serialization/list.hpp>
 
 //Simple structure with an index.
-struct Item
+class Item
 {
+public:
   int index;
  static int count;
 
   Item():index(count++) {}
 
-};//end struct Item
+};//end class Item
 
 int Item::count = 0;
 
@@ -43,6 +44,24 @@ namespace boost {
   } // namespace serialization
 } // namespace boost
 
+typedef SBL::IO::T_Hierarchical_serialization_xml_iarchive<Item> Archive;
+
+// #include <boost/archive/impl/basic_xml_iarchive.ipp>
+// #include <boost/archive/impl/xml_iarchive_impl.ipp>
+// #include <boost/archive/impl/archive_serializer_map.ipp>
+
+// namespace boost
+// {
+//   namespace archive
+//   {
+//     template class basic_xml_iarchive<Archive>;
+//     template class xml_iarchive_impl<Archive>;
+//     template class detail::archive_serializer_map<Archive>;
+//   }
+// }
+
+// BOOST_SERIALIZATION_REGISTER_ARCHIVE(Archive) 
+
 int main()
 {
   //Items to load from the xml.
@@ -53,8 +72,7 @@ int main()
   std::ifstream sec_in("secondary_archive.txt");
 
   // Open the hierarchical archive.
-  SBL::IO::T_Hierarchical_serialization_xml_iarchive<Item>*
-    xml = new SBL::IO::T_Hierarchical_serialization_xml_iarchive<Item>(in, sec_in);
+  Archive* xml = new Archive(in, sec_in);
 
   // Load the items from the xml.
   *xml >> boost::serialization::make_nvp("items", items);

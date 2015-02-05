@@ -10,28 +10,35 @@ namespace SBL
   {
 
     //List of classes
-    template<class ModuleInput, class ModuleTraits>
+    template<class ModuleTraits>
     class T_Point_cloud_hausdorff_distance_d_module;
 
-    template<class ModuleInput, class ModuleTraits>
+    template<class ModuleTraits>
     class T_Point_cloud_hausdorff_distance_d_module: public SBL::Modules::Module_base
     {
 
     public:
+      
+      typedef T_Point_cloud_hausdorff_distance_d_module<ModuleTraits>                  Self;
 
       typedef SBL::Modules::Module_base                                                Base;
 
-      typedef typename ModuleTraits::Conformation Conformation;
+      typedef typename ModuleTraits::Conformation                                      Conformation;
 
-      typedef typename ModuleTraits::Distance     Distance;
+      typedef typename ModuleTraits::Distance                                          Distance;
+
+    private:
+
+      typedef typename Distance::FT                                                    FT;
+
+      //! \name Attributes
+      //! @{
 
     private:
 
-      typedef typename Distance::FT               FT;
-      
-      //Attributes
+      std::vector<Conformation>* m_source;
 
-    private:
+      std::vector<Conformation>* m_target;
   
       bool                       m_one_sided;
   
@@ -39,19 +46,58 @@ namespace SBL
 
       std::vector<FT>            m_distances_from_target;
 
+      //! @}
+      //! \name Constructors / Destructors
+      //! @{
+
     public:
 
       inline T_Point_cloud_hausdorff_distance_d_module(void);
 
-      inline ~T_Point_cloud_hausdorff_distance_d_module(void);
+      inline T_Point_cloud_hausdorff_distance_d_module(const Self& other);
+
+      //! @}
+      //! \name Input Accessors
+      //! @{
+    
+    public:
+
+      inline std::vector<Conformation>*& get_source(void);
+
+      inline std::vector<Conformation>*& get_target(void);
+
+      //! @}
+      //! \name Mandatory Requirements
+      //! @{
+    
+    public:
+
+      //! \copydoc SBL::Modules::Module_base::run
+      inline void run(bool verbose, std::ostream& out);
+
+      //! \copydoc SBL::Modules::Module_base::is_runnable
+      inline bool is_runnable(void)const;
+
+      //! \copydoc SBL::Modules::Module_base::statistics
+      inline void statistics(std::ostream& out);
+
+      //! \copydoc SBL::Modules::Module_base::clone
+      inline Self* clone(void)const;
+
+      //! \copydoc SBL::Modules::Module_base::get_name
+      inline std::string get_name(void)const;
+
+      //! @}
+      //! \name Optional Requirements
+      //! @{
+    
+    public:
 
       inline std::string get_output_prefix(void)const;
 
-      //Reimplement the run method of the base class: the input argument has to be cast to the input type of this module.
-      inline void run(SBL::Modules::Module_input& input, bool verbose, std::ostream& out);
-
-      //Reimplement the statistics method of the base class
-      inline void statistics(std::ostream& out);
+      //! @}
+      //! \name Internal Methods
+      //! @{
 
     private:
 
@@ -60,57 +106,76 @@ namespace SBL
 				  InputIterator2 begin_2, InputIterator2 end_2,
 				  bool is_first_side);
 
+      //! @}
+
     };//end T_Point_cloud_hausdorff_distance_d_module
 
     //Implementation
 
-    template<class ModuleInput, class ModuleTraits>
-    T_Point_cloud_hausdorff_distance_d_module<ModuleInput, ModuleTraits>::
+    template<class ModuleTraits>
+    T_Point_cloud_hausdorff_distance_d_module<ModuleTraits>::
     T_Point_cloud_hausdorff_distance_d_module(void)  
       : Base("Hausdorff Distance for Point Clouds"),
+	m_source(NULL),
+	m_target(NULL),
 	m_one_sided(false)
     {
       Base::get_options()->add_options()
 	("one-sided-hausdorff", boost::program_options::value<bool>(&this->m_one_sided), "Compute only the one sided Hausdorff Distance");
     }
-  
-    template<class ModuleInput, class ModuleTraits>
-    T_Point_cloud_hausdorff_distance_d_module<ModuleInput, ModuleTraits>::
-    ~T_Point_cloud_hausdorff_distance_d_module(void)
+
+    template<class ModuleTraits>
+    T_Point_cloud_hausdorff_distance_d_module<ModuleTraits>::
+    T_Point_cloud_hausdorff_distance_d_module(const Self& other)  
+      : Base(),
+	m_source(NULL),
+	m_target(NULL),
+	m_one_sided(other.m_one_sided)
     {
     }
     
-    template<class ModuleInput, class ModuleTraits>
-    std::string
-    T_Point_cloud_hausdorff_distance_d_module<ModuleInput, ModuleTraits>::
-    get_output_prefix(void)const
+    template<class ModuleTraits>
+    std::vector<typename T_Point_cloud_hausdorff_distance_d_module<ModuleTraits>::Conformation>*&
+    T_Point_cloud_hausdorff_distance_d_module<ModuleTraits>::
+    get_source(void)
     {
-      if(this->m_one_sided)
-	return "_one_sided_hausdorff_";
-      else
-	return "";
+      return this->m_source;
+    }   
+    
+    template<class ModuleTraits>
+    std::vector<typename T_Point_cloud_hausdorff_distance_d_module<ModuleTraits>::Conformation>*&
+    T_Point_cloud_hausdorff_distance_d_module<ModuleTraits>::
+    get_target(void)
+    {
+      return this->m_target;
     }    
   
-    template<class ModuleInput, class ModuleTraits>
+    template<class ModuleTraits>
     void
-    T_Point_cloud_hausdorff_distance_d_module<ModuleInput, ModuleTraits>::
-    run(SBL::Modules::Module_input& input, bool verbose, std::ostream& out)
-    {
-      ModuleInput& input_spe = (ModuleInput&)input;
-    
+    T_Point_cloud_hausdorff_distance_d_module<ModuleTraits>::
+    run(bool verbose, std::ostream& out)
+    {    
       this->m_distances_from_source.clear();
       if(this->m_one_sided)
 	this->m_distances_from_target.clear();
       
-      this->compute_Hausdorff(input_spe.source_begin(), input_spe.source_end(), input_spe.target_begin(), input_spe.target_end(), true);
+      this->compute_Hausdorff(this->m_source->begin(), this->m_source->end(), this->m_target->begin(), this->m_target->end(), true);
       
       if(!this->m_one_sided)
-	this->compute_Hausdorff(input_spe.target_begin(), input_spe.target_end(), input_spe.source_begin(), input_spe.source_end(), false);
+	this->compute_Hausdorff(this->m_target->begin(), this->m_target->end(), this->m_source->begin(), this->m_source->end(), false);
     }
   
-    template<class ModuleInput, class ModuleTraits>
+    template<class ModuleTraits>
+    bool
+    T_Point_cloud_hausdorff_distance_d_module<ModuleTraits>::
+    is_runnable(void)const
+    {    
+      return this->m_source != NULL && this->m_target != NULL;
+    }
+  
+    template<class ModuleTraits>
     void
-    T_Point_cloud_hausdorff_distance_d_module<ModuleInput, ModuleTraits>::
+    T_Point_cloud_hausdorff_distance_d_module<ModuleTraits>::
     statistics(std::ostream& out)
     {
       out << "Haudorff Distance statistics..." << std::endl;
@@ -132,10 +197,37 @@ namespace SBL
 	
     }
   
-    template<class ModuleInput, class ModuleTraits>
+    template<class ModuleTraits>
+    T_Point_cloud_hausdorff_distance_d_module<ModuleTraits>*
+    T_Point_cloud_hausdorff_distance_d_module<ModuleTraits>::
+    clone(void)const
+    {    
+      return new Self(*this);
+    }
+  
+    template<class ModuleTraits>
+    std::string
+    T_Point_cloud_hausdorff_distance_d_module<ModuleTraits>::
+    get_name(void)const
+    {    
+      return "SBL::Modules::T_Point_cloud_hausdorff_distance_d_module";
+    }
+    
+    template<class ModuleTraits>
+    std::string
+    T_Point_cloud_hausdorff_distance_d_module<ModuleTraits>::
+    get_output_prefix(void)const
+    {
+      if(this->m_one_sided)
+	return "_one_sided_hausdorff_";
+      else
+	return "";
+    }    
+  
+    template<class ModuleTraits>
     template<class InputIterator1, class InputIterator2>
     void
-    T_Point_cloud_hausdorff_distance_d_module<ModuleInput, ModuleTraits>::
+    T_Point_cloud_hausdorff_distance_d_module<ModuleTraits>::
     compute_Hausdorff(InputIterator1 begin_1, InputIterator1 end_1,
 		      InputIterator2 begin_2, InputIterator2 end_2,
 		      bool is_first_side)

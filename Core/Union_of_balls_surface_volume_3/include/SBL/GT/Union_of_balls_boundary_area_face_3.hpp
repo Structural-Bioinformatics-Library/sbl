@@ -1,3 +1,29 @@
+// Copyright (c) 2008-2014 Inria Sophia Antipolis - Méditerranée (France).
+// All rights reserved.
+//
+// This file is part of the STRUCTURAL BIOINFORMATICS LIBRARY (SBL, see http://sbl.inria.fr).
+// Inria freely grants, for the duration of the copyright, the worldwide non-exclusive right
+// to use this file for non-commercial research purposes only.
+// This file remains at your institution and is not published, distributed, 
+// or otherwise transferred or made available to other than institution employees
+// and students involved in research under your supervision.
+//
+// NO COMMERCIAL USE, EXPLOITATION NOR DISTRIBUTION IS AUTHORIZED BY THIS LICENSE. 
+// PLEASE CONTACT Inria IF SUCH USE IS DESIRED (sbl-contact@inria.fr).
+//
+// This file is provided "as is" and user undertakes to use the file on its own and entire liability. 
+// Any express or implied warranties, including, but not limited to, the implied warranties of merchantability 
+// and fitness for a particular purpose are disclaimed.
+//
+// You should have received a copy of the license along with SBL (see LICENSE.txt). 
+// If not, see <http://sbl.inria.fr/license>
+//
+// Author(s)     : Frédéric Cazals
+//                 Tom Dreyfus
+//                 Sébastien Loriot
+// Contact       : sbl-contact@inria.fr
+//                
+//                
 #ifndef _SBL_GT_UNION_OF_BALLS_BOUNDARY_AREA_FACE_3_HPP_
 #define _SBL_GT_UNION_OF_BALLS_BOUNDARY_AREA_FACE_3_HPP_
 
@@ -37,10 +63,6 @@
 
 #ifndef _SBL_GT_CONVERTER_GEOMETRIC_OBJECTS_3_TO_INTERVAL_HPP_
 #include <SBL/GT/Converter_geometric_objects_3_to_interval.hpp>
-#endif
-
-#ifndef _SBL_GT_UNION_OF_BALLS_VOLUME_3_DETERMINANT_TWO_ROOTS_HPP_
-#include <SBL/GT/Union_of_balls_volume_3_determinant_two_roots.hpp>
 #endif
 
 namespace SBL
@@ -114,7 +136,6 @@ namespace SBL
 
       typedef typename Spherical_kernel_extension_3::
       Construct_tangent_vector_3                              Construct_tangent_vector_3;
-
       typedef T_Spherical_kernel_extension_3<CGAL::Exact_spherical_kernel_3> Spherical_kernel_extension_3_exact;
 
       typedef typename Spherical_kernel_extension_3_exact::
@@ -160,8 +181,6 @@ namespace SBL
       Circle_3_converter         m_circle_converter;
 
       Vector_3_converter         m_vector_converter;
-
-      Union_of_balls_volume_3_determinant_two_roots m_sign_of_determinant;
 
       UnionOfBallsBoundary3&  m_boundary;
 
@@ -450,20 +469,7 @@ namespace SBL
       typename TempSphericalKernel::Sphere_3 S_2 = 
 	this->m_boundary.template get_supporting_sphere<TempSphericalKernel>(h->opposite()->face());
 
-      typename TempSphericalKernel::Root_of_2 xs = C.source().x() - C.center().x();
-      typename TempSphericalKernel::Root_of_2 ys = C.source().y() - C.center().y();
-      typename TempSphericalKernel::Root_of_2 zs = C.source().z() - C.center().z();
-      typename TempSphericalKernel::Root_of_2 xt = C.target().x() - C.center().x();
-      typename TempSphericalKernel::Root_of_2 yt = C.target().y() - C.center().y();
-      typename TempSphericalKernel::Root_of_2 zt = C.target().z() - C.center().z();
-
-      typename TempSphericalKernel::FT xa = S_2.center().x() - S_1.center().x();
-      typename TempSphericalKernel::FT ya = S_2.center().y() - S_1.center().y();
-      typename TempSphericalKernel::FT za = S_2.center().z() - S_1.center().z();
-
-      return this->m_sign_of_determinant(xs, xt, xa, 
-					 ys, yt, ya,
-					 zs, zt, za);
+      return typename SBL::GT::T_Spherical_kernel_extension_3<TempSphericalKernel>::Is_largest_circular_arc_3()(C, S_1, S_2);
     }
 
     template <class UnionOfBallsBoundary3, class SphericalKernel3, class LinearIntervalKernel3> 
@@ -593,7 +599,8 @@ namespace SBL
       FT squared_radius_of_sphere = this->m_ft_converter
 	(this->m_boundary.template get_supporting_sphere<SphericalKernel3>(face).squared_radius());
 
-      assert(this->multiply_by_pi(2) >= sum_of_angles + sum_of_geodesic_curvatures);
+      CGAL::Uncertain<bool> b = (this->multiply_by_pi(2) >= sum_of_angles + sum_of_geodesic_curvatures);
+      assert(!b.is_certain() || b);
       return squared_radius_of_sphere * 
 	(this->multiply_by_pi(2) - sum_of_angles - sum_of_geodesic_curvatures);
     }

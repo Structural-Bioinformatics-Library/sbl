@@ -1,0 +1,243 @@
+// Copyright (c) 2008-2014 Inria Sophia Antipolis - Méditerranée (France).
+// All rights reserved.
+//
+// This file is part of the STRUCTURAL BIOINFORMATICS LIBRARY (SBL, see http://sbl.inria.fr).
+// Inria freely grants, for the duration of the copyright, the worldwide non-exclusive right
+// to use this file for non-commercial research purposes only.
+// This file remains at your institution and is not published, distributed, 
+// or otherwise transferred or made available to other than institution employees
+// and students involved in research under your supervision.
+//
+// NO COMMERCIAL USE, EXPLOITATION NOR DISTRIBUTION IS AUTHORIZED BY THIS LICENSE. 
+// PLEASE CONTACT Inria IF SUCH USE IS DESIRED (sbl-contact@inria.fr).
+//
+// This file is provided "as is" and user undertakes to use the file on its own and entire liability. 
+// Any express or implied warranties, including, but not limited to, the implied warranties of merchantability 
+// and fitness for a particular purpose are disclaimed.
+//
+// You should have received a copy of the license along with SBL (see LICENSE.txt). 
+// If not, see <http://sbl.inria.fr/license>
+//
+// Author(s)     : Frédéric Cazals <frederic.cazals@inria.fr>
+//                 Tom Dreyfus <tom.dreyfus@inria.fr>
+//                
+//                
+#ifndef _SBL_MODELS_RADIUS_ANNOTATOR_FOR_PARTICLES_WITH_ANNOTATED_NAME_HPP_
+#define _SBL_MODELS_RADIUS_ANNOTATOR_FOR_PARTICLES_WITH_ANNOTATED_NAME_HPP_
+
+/** \file Radius_annotator_for_particles_with_annotated_name.hpp
+   \brief Model of ParticleAnnotator for attributing a radius to an atom.
+   \author Tom Dreyfus
+   \details 
+   <b>Namespace</b>: None\n
+
+   <b>Dependency level</b>: 0\n
+
+   <b>Dependency list</b>: None\n
+ 
+   <b>External Dependency list</b> :  
+
+   \li ESBTL
+
+   \li CGAL
+
+   \li boost/serialization
+*/
+
+#ifndef _SBL_MODULES_LOADER_BASE_HPP_
+#include <SBL/Modules/Loader_base.hpp>
+#endif
+
+#ifndef _BOOST_FILESYSTEM_HPP_
+#define _BOOST_FILESYSTEM_HPP_
+#include <boost/filesystem.hpp>
+#endif
+
+#ifndef _STL_STRING_
+#define _STL_STRING_
+#include <string>
+#endif
+
+#ifndef _STL_MAP_
+#define _STL_MAP_
+#include <map>
+#endif
+
+#ifndef _SBL_MODELS_DEFAULT_RADII_FOR_PARTICLES_WITH_ANNOTATED_NAME_HPP_
+#include <SBL/Models/Default_radii_for_particles_with_annotated_name.hpp>
+#endif
+
+namespace SBL
+{
+
+  namespace Models
+  {
+
+    //List of classes
+    struct Radius_annotator_for_particles_with_annotated_name_setter_default;
+    template <class NT, class SetRadius>
+    struct T_Radius_annotator_for_particles_with_annotated_name;
+
+    /**
+       \addPackageComponent{ParticleAnnotator, Radius_annotator_for_particles_with_annotated_name_setter_default,
+       Default radius setter\, using the method set_radius of the input particle.,
+       Default radius setter\, using the method set_radius of the input particle.
+       }
+    */
+    struct Radius_annotator_for_particles_with_annotated_name_setter_default
+    {
+      template <class Particle, class FT>
+      inline void operator()(Particle& p, const FT& radius)const
+      {
+	p.set_radius(radius);
+      }
+    };
+
+    /**
+       \addPackageComponent{ParticleAnnotator, Radius_annotator_for_particles_with_annotated_name,
+       Model of ParticleAnnotator for attributing a radius to an atom.,
+
+       \tparam SetRadius Functor taking a particle and a radius and setting the radius to the particle.
+
+       \tparam NT Number type used for representing the radius.
+       }
+    */
+    template <class NT = double, class SetRadius = Radius_annotator_for_particles_with_annotated_name_setter_default>
+    struct T_Radius_annotator_for_particles_with_annotated_name : public SBL::Modules::Loader_base
+    {
+
+    public:
+
+      typedef T_Radius_annotator_for_particles_with_annotated_name<NT, SetRadius> Self;
+
+      typedef SBL::Modules::Loader_base                                           Base;
+      
+      typedef NT                                                                  FT;
+
+      enum Field_type
+	{
+	  NO_FIELD_TYPE,
+	  ANNOTATED_NAME_FIELD_TYPE
+	};
+
+    private:
+
+      static std::string        s_radii_file_name;
+
+      std::map<std::string, FT> m_radii_map;
+
+      Field_type                m_field_type;
+
+    public:
+
+      inline T_Radius_annotator_for_particles_with_annotated_name(void)
+	: Base(),
+	  m_field_type(NO_FIELD_TYPE)
+      {
+      }
+
+      inline ~T_Radius_annotator_for_particles_with_annotated_name(void)
+      {
+      }
+
+      inline bool set_options(boost::program_options::options_description& options)const
+      {
+	options.add_options()
+	  ("atomic-group-radii",boost::program_options::value<std::string>(&Self::s_radii_file_name),"Atomic group radii file name");
+	return true;
+      }
+
+      inline boost::program_options::options_description add_options(void)const
+      {
+	boost::program_options::options_description options("Radius Annotator");
+	this->set_options(options);
+	return options;
+      }
+
+      inline bool check_options(std::string& message)const
+      {
+	if(Self::s_radii_file_name.compare("") == 0)
+	  return true;
+	std::ifstream in(Self::s_radii_file_name.c_str());
+	if(!in.is_open())
+	  {
+	    message = "Error: cannot open atomic group radii file: " + Self::s_radii_file_name;
+	    return false;
+	  }
+	else
+	  in.close();
+	return true;
+      }
+
+      inline std::string get_output_prefix(void)const
+      {
+	boost::filesystem::path path(Self::s_radii_file_name);
+	std::ostringstream prefix_oss;
+	prefix_oss << "_atomic_group_radii_"  << path.stem().string() << "_";
+	return prefix_oss.str();
+      }
+
+      inline bool load(bool verbose, std::ostream& out)
+      {
+	if(Self::s_radii_file_name.compare("") == 0)
+	  {
+	    this->m_field_type = ANNOTATED_NAME_FIELD_TYPE;
+	    Default_radii_for_particles_with_annotated_name()(this->m_radii_map);
+	    return true;
+	  }
+
+	std::ifstream in(Self::s_radii_file_name.c_str());
+	std::string field;
+	in >> field;
+	if(field.compare("annotated_name") == 0)
+	  this->m_field_type = ANNOTATED_NAME_FIELD_TYPE;
+	else
+	  assert(false);
+
+	while(!in.eof())
+	  {
+	    std::string name;
+	    FT          radius;
+	    in >> name;
+	    if(in.eof())
+	      continue;
+	    in >> radius;
+	    this->m_radii_map.insert(std::make_pair(name, radius));
+	  }
+	in.close();
+	return true;
+      }
+
+      inline std::string get_name(void)const
+      { 
+	return "SBL::Models::T_Radius_annotator_for_particles_with_annotated_name";
+      }
+
+      const FT& operator[](const std::string& name)const
+      {
+	assert(this->m_radii_map.find(name) != this->m_radii_map.end());
+	return this->m_radii_map.find(name)->second;
+      }
+
+      template <class Particle>
+      void operator()(Particle& p)const
+      {
+	switch(this->m_field_type)
+	  {
+	   
+	  case ANNOTATED_NAME_FIELD_TYPE:  SetRadius()(p, (*this)[p.get_annotated_name()]); break;
+	  case NO_FIELD_TYPE: assert(false); break;
+	  }
+      }
+
+    };
+    
+    template <class NT, class SetRadius>
+    std::string
+    T_Radius_annotator_for_particles_with_annotated_name<NT, SetRadius>::s_radii_file_name = "";
+
+  }//end namespace Models
+
+}//end namespace SBL
+
+#endif

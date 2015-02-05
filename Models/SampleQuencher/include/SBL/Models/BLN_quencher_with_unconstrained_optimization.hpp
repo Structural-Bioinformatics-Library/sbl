@@ -176,8 +176,8 @@ namespace SBL
     T_BLN_quencher_with_unconstrained_optimization_parameters<SampleRep>::
     T_BLN_quencher_with_unconstrained_optimization_parameters(const SampleRep& init_sample)
       : Base(),
-	m_quenched_sample(),
-	m_init_sample(init_sample)
+	m_init_sample(init_sample),
+	m_quenched_sample()
     {
       SBL::Models::default_sample(this->m_quenched_sample);
     }

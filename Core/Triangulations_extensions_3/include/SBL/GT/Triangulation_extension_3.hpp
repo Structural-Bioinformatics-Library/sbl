@@ -1,3 +1,27 @@
+// Copyright (c) 2008-2014 Inria Sophia Antipolis - Méditerranée (France).
+// All rights reserved.
+//
+// This file is part of the STRUCTURAL BIOINFORMATICS LIBRARY (SBL, see http://sbl.inria.fr).
+// Inria freely grants, for the duration of the copyright, the worldwide non-exclusive right
+// to use this file for non-commercial research purposes only.
+// This file remains at your institution and is not published, distributed, 
+// or otherwise transferred or made available to other than institution employees
+// and students involved in research under your supervision.
+//
+// NO COMMERCIAL USE, EXPLOITATION NOR DISTRIBUTION IS AUTHORIZED BY THIS LICENSE. 
+// PLEASE CONTACT Inria IF SUCH USE IS DESIRED (sbl-contact@inria.fr).
+//
+// This file is provided "as is" and user undertakes to use the file on its own and entire liability. 
+// Any express or implied warranties, including, but not limited to, the implied warranties of merchantability 
+// and fitness for a particular purpose are disclaimed.
+//
+// You should have received a copy of the license along with SBL (see LICENSE.txt). 
+// If not, see <http://sbl.inria.fr/license>
+//
+// Author(s)     : Frédéric Cazals
+//                 Tom Dreyfus
+// Contact       : sbl-contact@inria.fr
+//                
 #ifndef _SBL_GT_TRIANGULATION_EXTENSION_3_HPP_
 #define _SBL_GT_TRIANGULATION_EXTENSION_3_HPP_
 
@@ -11,7 +35,9 @@
  
    <b>Dependency list</b> : None\n
  
-   <b>External Dependency list</b> : None
+   <b>External Dependency list</b> : 
+
+   \li boost/serialization
 */
 
 #ifndef _STL_ASSERT_H_
@@ -22,6 +48,11 @@
 #ifndef _STL_UTILITY_
 #define _STL_UTILITY_
 #include <utility>
+#endif
+
+#ifndef _BOOST_SERIALIZATION_UTILITY_HPP_
+#define _BOOST_SERIALIZATION_UTILITY_HPP_
+#include <boost/serialization/utility.hpp>
 #endif
 
 #ifndef _BOOST_SERIALIZATION_NVP_HPP_
@@ -47,11 +78,8 @@ namespace SBL
     class T_Triangulation_extension_3;
     
     /**
-       \addPackageComponent{Triangulations_extensions_3,
-     
-       \class T_Triangulation_extension_3_base
-     
-       \brief Defines simple predicates and constructions structure over a triangulation.
+       \addPackageComponent{Triangulations_extensions_3, T_Triangulation_extension_3_base,
+       Defines simple predicates and constructions structure over a triangulation.,
 
        \details This base class is used for implementing all the
        structures that sould be in this extension. The main class
@@ -103,18 +131,20 @@ namespace SBL
       typedef typename Triangulation3::
       Facet                                        Facet;
 
-      struct Canonical_edge;
+      class Canonical_edge;
 
-      struct Canonical_facet;
+      class Canonical_facet;
 
-      struct Get_other_two_edges;
+      class Get_other_two_edges;
 
-      struct Get_common_facet;
+      class Get_common_facet;
 
-      struct Is_coface;
+      class Is_coface;
+
+      class Is_counter_clockwise_oriented;
 
       template <class IsLessVertex>
-      struct T_Vertex_handle_with_order;
+      class T_Vertex_handle_with_order;
 
       typedef T_Vertex_handle_with_order<std::less<typename Triangulation3::Vertex_handle> > Vertex_handle_with_order;
 
@@ -158,7 +188,7 @@ namespace SBL
     //! \details It is a pair of vertices such that the first vertex
     //! compare less than the second one.
     template<class Triangulation3>
-    struct 
+    class 
     T_Triangulation_extension_3_base<Triangulation3>::
     Canonical_edge
     {
@@ -262,14 +292,14 @@ namespace SBL
 
       //! @}
 
-    };// struct Canonical_edge
+    };// class Canonical_edge
 
     //! \brief Canonical representation of a facet in the 3D Triangulation.
     //! \details It is the same as Facet, but if the facet has two
     //! cofaces, its associated coface is the one that compares the
     //! lesser.
     template<class Triangulation3>
-    struct 
+    class 
     T_Triangulation_extension_3_base<Triangulation3>::
     Canonical_facet
     {
@@ -380,14 +410,16 @@ namespace SBL
 
       //! @}
 
-    };//end struct Canonical_facet
+    };//end class Canonical_facet
 
     //! \brief Given an edge and a facet bounding it, return the two other edges of the facet.
     template<class Triangulation3>
-    struct 
+    class 
     T_Triangulation_extension_3_base<Triangulation3>::
     Get_other_two_edges
     {
+
+    public:
 
       //! \name Functors
       //! @{
@@ -423,15 +455,17 @@ namespace SBL
 
       //! @}
 
-    };//end struct Get_other_two_edges
+    };//end class Get_other_two_edges
 
 
     //! \brief Given two cells, return the common facet of the two cells.
     template<class Triangulation3>
-    struct 
+    class 
     T_Triangulation_extension_3_base<Triangulation3>::
     Get_common_facet
     {
+
+    public:
 
       //! \name Functors
       //! @{
@@ -446,14 +480,17 @@ namespace SBL
 
       //! @}
 
-    };//end struct Get_common_facet
+    };//end class Get_common_facet
 
     //! \brief Check that a simplex is the coface of a second simplex.
     template<class Triangulation3>
-    struct 
+    class 
     T_Triangulation_extension_3_base<Triangulation3>::
     Is_coface
     {
+
+    public:
+
       //! \name Functors
       //! @{
 
@@ -517,13 +554,56 @@ namespace SBL
 
       //! @}
 
-    };//end struct Is_coface
+    };//end class Is_coface
+
+    //! \brief Predicate checking that a facet of the 3D triangulation is counter-clockwise oriented.
+    template<class Triangulation3>
+    class 
+    T_Triangulation_extension_3_base<Triangulation3>::
+    Is_counter_clockwise_oriented
+    {
+
+      //! \name Functors
+      //! @{
+
+    public:
+
+      //! \brief Checks that a facet of the 3D triangulation is counter-clockwise oriented.
+      //! \details Note that the vertices of a cell of the 3D triangulation-complex are sorted such that all the cells have
+      //! the same orientation: checking the order of vertices is
+      //! sufficient for checking the orientation of a facet.
+      //! \pre the cell (v_1, v_2, v_3, v_4) exists
+      inline bool operator()(Vertex_handle v_1, 
+			     Vertex_handle v_2,
+			     Vertex_handle v_3,
+			     Vertex_handle v_4,
+			     const Triangulation3& T)const
+      {
+	Cell_handle c;
+	int i, j, k, l;
+	assert(T.is_cell(v_1, v_2, v_3, v_4, c, i, j, k, l));          
+    T.is_cell(v_1, v_2, v_3, v_4, c, i, j, k, l);
+          
+	if(i < j && j < k)
+	  return true;
+	if(j < k && k < i)
+	  return true;
+	if(k < i && i < j)
+	  return true;
+
+	return false;
+      }
+
+
+      //! @}
+
+    };//end class Is_counter_clockwise_oriented
 
 
     //! \brief Check that a simplex is the coface of a second simplex.
     template<class Triangulation3>
     template <class IsLessVertex>
-    struct 
+    class 
     T_Triangulation_extension_3_base<Triangulation3>::
     T_Vertex_handle_with_order
     {
@@ -607,17 +687,17 @@ namespace SBL
       
       template<class Archive> inline void save(Archive& ar, const unsigned version)const
       {
-	ar & boost::serialization::make_nvp("vertex", *this->m_u);
+	boost::serialization::serialize(ar, *this->m_u, version);
       }
       
       template<class Archive> inline void load(Archive& ar, const unsigned version)
       {
-	ar & boost::serialization::make_nvp("vertex", *this->m_u);
+	boost::serialization::serialize(ar, *this->m_u, version);
       }
             
       BOOST_SERIALIZATION_SPLIT_MEMBER();
 
-    };//end struct Vertex_handle_with_order
+    };//end class Vertex_handle_with_order
 
   }//end namespace GT
 

@@ -1,3 +1,29 @@
+// Copyright (c) 2008-2014 Inria Sophia Antipolis - Méditerranée (France).
+// All rights reserved.
+//
+// This file is part of the STRUCTURAL BIOINFORMATICS LIBRARY (SBL, see http://sbl.inria.fr).
+// Inria freely grants, for the duration of the copyright, the worldwide non-exclusive right
+// to use this file for non-commercial research purposes only.
+// This file remains at your institution and is not published, distributed, 
+// or otherwise transferred or made available to other than institution employees
+// and students involved in research under your supervision.
+//
+// NO COMMERCIAL USE, EXPLOITATION NOR DISTRIBUTION IS AUTHORIZED BY THIS LICENSE. 
+// PLEASE CONTACT Inria IF SUCH USE IS DESIRED (sbl-contact@inria.fr).
+//
+// This file is provided "as is" and user undertakes to use the file on its own and entire liability. 
+// Any express or implied warranties, including, but not limited to, the implied warranties of merchantability 
+// and fitness for a particular purpose are disclaimed.
+//
+// You should have received a copy of the license along with SBL (see LICENSE.txt). 
+// If not, see <http://sbl.inria.fr/license>
+//
+// Author(s)     : Frédéric Cazals
+//                 Tom Dreyfus
+//                 Sébastien Loriot
+// Contact       : sbl-contact@inria.fr
+//                
+//                
 #ifndef _SBL_GT_ALPHA_COMPLEX_3_EDGE_DUAL_RESTRICTION_HPP_
 #define _SBL_GT_ALPHA_COMPLEX_3_EDGE_DUAL_RESTRICTION_HPP_
 
@@ -38,8 +64,8 @@
 #include <SBL/GT/Converter_geometric_objects_3_to_interval.hpp>
 #endif
 
-#ifndef _SBL_GT_UNION_OF_BALLS_VOLUME_3_DETERMINANT_TWO_ROOTS_HPP_
-#include <SBL/GT/Union_of_balls_volume_3_determinant_two_roots.hpp>
+#ifndef _SBL_GT_SPHERICAL_KERNEL_EXTENSION_3_HPP_
+#include <SBL/GT/Spherical_kernel_extension_3.hpp>
 #endif
 
 namespace SBL
@@ -54,7 +80,7 @@ namespace SBL
 
 
     template <class AlphaComplex3, class SphericalKernel3, class LinearIntervalKernel3>
-    struct T_Alpha_complex_3_edge_dual_restriction
+    class T_Alpha_complex_3_edge_dual_restriction
     {
 
       //Public Types
@@ -63,6 +89,11 @@ namespace SBL
 
       typedef T_Alpha_complex_3_edge_dual_restriction
       <AlphaComplex3, SphericalKernel3, LinearIntervalKernel3> Self;
+
+      typedef SBL::GT::T_Spherical_kernel_extension_3
+      <SphericalKernel3>                                       Extension;
+
+      typedef typename Extension::Orientation_with_roots_3     Orientation_with_roots_3;
 
       typedef typename SphericalKernel3::Circular_arc_point_3  Circular_arc_point_3; 
 
@@ -106,8 +137,11 @@ namespace SBL
       typedef Trigonometric_interval_kernel::Get_arc_cosinus   Get_arc_cosinus;
 
       template <class TempInputKernel, class TempSphericalKernel>
-      struct Point_builder
+      class Point_builder
       {
+	
+      public:
+
 	inline typename TempInputKernel::Point_3 operator()(Cell_handle c)const
 	{
 	  typename TempInputKernel::Point_3 p_1
@@ -217,7 +251,7 @@ namespace SBL
 
       };
 
-      struct Point_3_input
+      class Point_3_input
       {
 
 	//Attributes
@@ -327,7 +361,7 @@ namespace SBL
 	  return *this->m_output_point;
 	}
 
-      };//end struct Point_3_input
+      };//end class Point_3_input
 
       //<source of the edge, index of the target, is Voronoi segment, is positively oriented>
       typedef boost::tuple<Point_3_input, unsigned, bool, bool>Boundary_edge;
@@ -467,7 +501,7 @@ namespace SBL
       //or singular) facet needs to be handled.
       inline void build(void);
 
-    };//end struct T_Alpha_complex_3_edge_dual_restriction
+    };//end class T_Alpha_complex_3_edge_dual_restriction
 
     template <class AlphaComplex3, class SphericalKernel3, class LinearIntervalKernel3>
     T_Alpha_complex_3_edge_dual_restriction< AlphaComplex3, SphericalKernel3, LinearIntervalKernel3>::
@@ -740,7 +774,7 @@ namespace SBL
 	  typename TempSphericalKernel::Point_3 t
 	    (CGAL::Cartesian_converter<TempInputKernel, TempSphericalKernel>()
 	     (target.template get_circumcenter_point<TempInputKernel, TempSphericalKernel>()));
-	  return Union_of_balls_volume_3_determinant_two_roots()
+	  return Orientation_with_roots_3()
 	    (s.x() - v1.x(), t.x() - v1.x(), v2.x() - v1.x(),
 	     s.y() - v1.y(), t.y() - v1.y(), v2.y() - v1.y(),
 	     s.z() - v1.z(), t.z() - v1.z(), v2.z() - v1.z());
@@ -752,7 +786,7 @@ namespace SBL
 	  typename TempSphericalKernel::Point_3 t
 	    (CGAL::Cartesian_converter<TempInputKernel, TempSphericalKernel>()
 	     (target.template get_circumcenter_point<TempInputKernel, TempSphericalKernel>()));
-	  return Union_of_balls_volume_3_determinant_two_roots()
+	  return Orientation_with_roots_3()
 	    (s.x() - v1.x(), t.x() - v1.x(), v2.x() - v1.x(),
 	     s.y() - v1.y(), t.y() - v1.y(), v2.y() - v1.y(),
 	     s.z() - v1.z(), t.z() - v1.z(), v2.z() - v1.z());
@@ -764,7 +798,7 @@ namespace SBL
 	     (source.template get_circumcenter_point<TempInputKernel, TempSphericalKernel>()));
 	  typename TempSphericalKernel::Circular_arc_point_3 t = 
 	    target.template get_circular_arc_point<TempInputKernel, TempSphericalKernel>(*this->m_alpha_complex);
-	  return Union_of_balls_volume_3_determinant_two_roots()
+	  return Orientation_with_roots_3()
 	    (s.x() - v1.x(), t.x() - v1.x(), v2.x() - v1.x(),
 	     s.y() - v1.y(), t.y() - v1.y(), v2.y() - v1.y(),
 	     s.z() - v1.z(), t.z() - v1.z(), v2.z() - v1.z());
@@ -775,7 +809,7 @@ namespace SBL
 	    source.template get_circular_arc_point<TempInputKernel, TempSphericalKernel>(*this->m_alpha_complex);
 	  typename TempSphericalKernel::Circular_arc_point_3 t = 
 	  target.template get_circular_arc_point<TempInputKernel, TempSphericalKernel>(*this->m_alpha_complex);
-	  return Union_of_balls_volume_3_determinant_two_roots()
+	  return Orientation_with_roots_3()
 	  (s.x() - v1.x(), t.x() - v1.x(), v2.x() - v1.x(),
 	   s.y() - v1.y(), t.y() - v1.y(), v2.y() - v1.y(),
 	   s.z() - v1.z(), t.z() - v1.z(), v2.z() - v1.z());

@@ -1,6 +1,10 @@
-#include "BLN/BLN_toolbox.hpp"
+#include <BLN/BLN_energy_evaluator.hpp>
+#include <CGAL/Cartesian_d.h>
 #include <fstream>
 #include <iostream>
+
+typedef double                FT;
+typedef CGAL::Cartesian_d<FT> K;
 
 //Take a file listing conformations as Point_d, and print their energies on screen
 int main(int argv, char* argc[])
@@ -11,39 +15,19 @@ int main(int argv, char* argc[])
 
   std::cout.precision(20);
 
-  if(argv > 1)
+  if(argv > 2)
     std::cout.precision(atoi(argc[2]));
 
-  BLN_toolbox toolbox;
-  const double rk_r = 231.2;
-  const double rk_theta = 20.0;
+  T_BLN_energy_evaluator<FT> get_energy;
 
-  std::ifstream in(argc[1]);
+  std::ifstream in(argc[1]); 
   while(!in.eof())
     {
-      unsigned dim;
-      in >> dim;
+      K::Point_d p;
+      in >> p;
       if(in.eof())
 	continue;
-      assert(dim == 3*NATOMS);
-      double q[3*NATOMS]; 
-      for(unsigned i = 0; i < dim; i++)
-	{
-	  in >> q[i];
-	  if(in.eof())
-	    continue;
-	}
-  
-      double radii[NATOMS][NATOMS];
-      double dist_prev[NATOMS];
-      double bond_angle[NATOMS], tor_angle[NATOMS], costor[NATOMS];
-
-      //get the internal coordinates
-      toolbox.get_int_coords(q, dist_prev, bond_angle, tor_angle, radii, costor);
-
-      double energy;
-      toolbox.get_energy(bond_angle, tor_angle, radii, costor, rk_r, rk_theta, energy);
-      std::cout << energy << std::endl;
+      std::cout << get_energy(p) << std::endl;
     }
   in.close();
   return 0;

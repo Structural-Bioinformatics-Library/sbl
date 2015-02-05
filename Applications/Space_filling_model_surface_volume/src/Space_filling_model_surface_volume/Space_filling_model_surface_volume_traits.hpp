@@ -1,54 +1,44 @@
+// Copyright (c) 2008-2014 Inria Sophia Antipolis - Méditerranée (France).
+// All rights reserved.
+//
+// This file is part of the STRUCTURAL BIOINFORMATICS LIBRARY (SBL, see http://sbl.inria.fr).
+// Inria freely grants, for the duration of the copyright, the worldwide non-exclusive right
+// to use this file for non-commercial research purposes only.
+// This file remains at your institution and is not published, distributed, 
+// or otherwise transferred or made available to other than institution employees
+// and students involved in research under your supervision.
+//
+// NO COMMERCIAL USE, EXPLOITATION NOR DISTRIBUTION IS AUTHORIZED BY THIS LICENSE. 
+// PLEASE CONTACT Inria IF SUCH USE IS DESIRED (sbl-contact@inria.fr).
+//
+// This file is provided "as is" and user undertakes to use the file on its own and entire liability. 
+// Any express or implied warranties, including, but not limited to, the implied warranties of merchantability 
+// and fitness for a particular purpose are disclaimed.
+//
+// You should have received a copy of the license along with SBL (see LICENSE.txt). 
+// If not, see <http://sbl.inria.fr/license>
+//
+// Author(s)     : Frédéric Cazals
+//                 Tom Dreyfus
+//                 Sébastien Loriot
+// Contact       : sbl-contact@inria.fr
+//                
+//                
 #ifndef _SPACE_FILLING_MODEL_SURFACE_VOLUME_TRAITS_HPP_
 #define _SPACE_FILLING_MODEL_SURFACE_VOLUME_TRAITS_HPP_
 
 /**
 \file Space_filling_model_surface_volume_traits.hpp
 
-   \brief Traits class defining the types for computing the surface and the volume of an union of 3D balls.
-
-   \author Tom Dreyfus
+   \brief  Traits class for instantiating the workflow T_Space_filling_model_surface_volume_workflow.
 
  */
 
-//Biological models
-
-#ifndef _SBL_MODELS_PDB_FILE_LOADER_HPP_
-#include <SBL/Models/PDB_file_loader.hpp>
-#endif
-
-#ifndef _SBL_MODELS_SPHERES_3_FILE_LOADER_HPP_
-#include <SBL/Models/Spheres_3_file_loader.hpp>
-#endif
-
 //Requirements for modules
 
-#ifndef _CGAL_REGULAR_TRIANGULATION_EUCLIDEAN_TRAITS_3_H_
-#define _CGAL_REGULAR_TRIANGULATION_EUCLIDEAN_TRAITS_3_H_
-#include <CGAL/Regular_triangulation_euclidean_traits_3.h>
-#endif
 
-#ifndef _CGAL_REGULAR_TRIANGULATION_3_H_
-#define _CGAL_REGULAR_TRIANGULATION_3_H_
-#include <CGAL/Regular_triangulation_3.h>
-#endif
-
-#ifndef _CGAL_FIXED_ALPHA_SHAPE_VERTEX_BASE_3_H_
-#define _CGAL_FIXED_ALPHA_SHAPE_VERTEX_BASE_3_H_
-#include <CGAL/Fixed_alpha_shape_vertex_base_3.h>
-#endif
-
-#ifndef _CGAL_FIXED_ALPHA_SHAPE_CELL_BASE_3_H_
-#define _CGAL_FIXED_ALPHA_SHAPE_CELL_BASE_3_H_
-#include <CGAL/Fixed_alpha_shape_cell_base_3.h>
-#endif
-
-#ifndef _CGAL_FIXED_ALPHA_SHAPE_3_H_
-#define _CGAL_FIXED_ALPHA_SHAPE_3_H_
-#include <CGAL/Fixed_alpha_shape_3.h>
-#endif
-
-#ifndef _SBL_CSB_ALPHA_COMPLEX_OF_MOLECULAR_MODEL_HPP_
-#include <SBL/CSB/Alpha_complex_of_molecular_model.hpp>
+#ifndef _SBL_GT_UNION_OF_BALLS_BOUNDARY_3_DATA_STRUCTURE_HPP_
+#include <SBL/GT/Union_of_balls_boundary_3_data_structure.hpp>
 #endif
 
 #ifndef _BOOST_SERIALIZATION_SPLIT_FREE_HPP_
@@ -56,188 +46,68 @@
 #include <boost/serialization/split_free.hpp>
 #endif
 
-//Modules
-
-#ifndef _SBL_MODULES_ALPHA_COMPLEX_OF_MOLECULAR_MODEL_MODULE_HPP_
-#include <SBL/Modules/Alpha_complex_of_molecular_model_module.hpp>
-#endif
-
-#ifndef _SBL_MODULES_UNION_OF_BALLS_BOUNDARY_3_MODULE_HPP_
-#include <SBL/Modules/Union_of_balls_boundary_3_module.hpp>
-#endif
-
-#ifndef _SBL_MODULES_UNION_OF_BALLS_SURFACE_VOLUME_3_MODULE_HPP_
-#include <SBL/Modules/Union_of_balls_surface_volume_3_module.hpp>
-#endif
-
 //List of classes
-template <class ParticleTraits, class ParticlesBuilder>
-struct T_Space_filling_model_surface_volume_traits_for_particles;
-template <class GeometricKernel>
-struct T_Space_filling_model_surface_volume_traits_for_spheres;
-
-template <class Traits> struct T_Alpha_complex_input;
-template <class Traits> struct T_Boundary_input;
-template <class Traits> struct T_Surface_volume_input;
-
+template <class FileLoader, class AnnotationsLoader, class ParticleType, class AlphaComplex, class AlphaComplexInputBuilder>
+struct T_Space_filling_model_surface_volume_traits;
 
 /**
-   \addPackageComponent{Space_filling_model_surface_volume, T_Space_filling_model_surface_volume_traits_for_particles ,
-   Traits class defining the types for computing the surface and the volume of an union of 3D balls.,
+   \addPackageComponent{Space_filling_model_surface_volume, T_Space_filling_model_surface_volume_traits ,
+   Traits class for instantiating the workflow T_Space_filling_model_surface_volume_workflow.,
 
-   \details It is designed such that the input of the application is a
-   molecular structure loaded from a PDB file, that is an ensemble of particles that can be atoms
-   or pseudo-atoms\, as defined in \refPackage{ParticleTraits}. There are two template
-   parameters.
+   \details It is designed such that the workflow works when the input
+   is a molecular structure loaded from a PDB file\, that is an
+   ensemble of particles that can be atoms or pseudo-atoms\, as
+   defined in \refPackage{ParticleTraits}\, or when the input is a
+   collection of spheres loaded from a text file. In order to do so\,
+   we need to define:
 
-   \tparam ParticleTraits Traits class defining a particle  (see \refPackage{ParticleTraits})
+   \li how to load the input data (\TParam{FileLoader})
 
-   \tparam ParticlesBuilder Functor creating atoms or pseudo-atoms for the PDB file loader  (see \refPackage{ParticleTraits})
+   \li how to represent the input data (\TParam{ParticleType})
+
+   \li how to represent the \eql{\alpha}-complex used for computing
+   the volume (\TParam{AlphaComplex}).
+
+   \li how to fill the input container of particles of the
+   \eql{\alpha}-complex (\TParam{AlphaComplexInputBuilder}).
+
+   \tparam FileLoader It follows the concept \refPackage{FileLoader} and it can be either SBL::Models::T_PDB_file_loader when the input is a PDB file\, or SBL::Models::T_Spheres_3_file_loader when the input is a file listing spheres.
+
+   \tparam AnnotationLoaders It follows the concept \refPackage{ParticleAnnotator}.
+
+   \tparam ParticleType It can be either the Particle_base type defined in the concept of \refPackage{ParticleTraits}\, or a pure geometric type such as the class <a href="http://doc.cgal.org/latest/Triangulation_2/classCGAL_1_1Weighted__point.html"> Weighted_point </a> from the <a href="http://www.cgal.org">CGAL</a> library.
+
+   \tparam AlphaComplex It can be either the class SBL::CSB::T_Alpha_complex_of_molecular_model\, or one of the models following the concept <a href="http://doc.cgal.org/latest/Alpha_shapes_3/index.html">AlphaShape3</a> of the <a href="http://www.cgal.org">CGAL</a> library.
+   
+   \tparam AlphaComplexInputBuilder Functor building the input of the \eql{\alpha}-complex\, typically used when the input is a PDB file\, and one wants to use a coarse grained model derived from this PDB file; in particular\, it takes as input a file loader and a module of type SBL::Modules::T_Alpha_complex_of_molecular_model_module\, and fill the input container of particles of the module with the particles of the file loader.
 
  }
 */
-template <class ParticleTraits, class ParticlesBuilder>
-struct T_Space_filling_model_surface_volume_traits_for_particles
+template <class FileLoader, class AnnotationsLoader, class ParticleType, class AlphaComplex, class AlphaComplexInputBuilder>
+struct T_Space_filling_model_surface_volume_traits
 {
      
-  //File loader for particles files.
-  typedef SBL::Models::T_PDB_file_loader
-  <typename ParticleTraits::Molecular_system>                                 File_loader;
-
-  typedef ParticleTraits                                                          Particle_traits;
-
-  //Requirements of Alpha_complex_of_molecular_model module
-  typedef typename Particle_traits::Atom                                          Atom;
-
-  //Requirements of Alpha_complex_of_molecular_model module
-  typedef SBL::CSB::T_Alpha_complex_of_molecular_model<Particle_traits>           Alpha_complex;
-
-  struct Alpha_complex_input_builder
-  {
-    template <class ModuleInput>
-    inline void operator()(ModuleInput& input)
-    {
-      assert(input.file_loader_ptr->get_data().has_model(input.file_loader_ptr->get_model_number()));
-      ParticlesBuilder()(input.file_loader_ptr->get_data().get_model(input.file_loader_ptr->get_model_number()),
-			 std::back_inserter(input.particles));
-      input.triangulation.set_added_radius(input.file_loader_ptr->get_radius_of_water_probe());
-    }
-  };
-
-  //Requirements of Union_of_balls_boundary_3_module
-  typedef SBL::GT::T_Union_of_balls_boundary_3_data_structure<Alpha_complex>    Union_of_balls_boundary_3;
-
-};//end traits class 
-
-
-/**
-   \addPackageComponent{Space_filling_model_surface_volume, T_Space_filling_model_surface_volume_traits_for_spheres ,
-   Traits class defining the types for computing the surface and the volume of an union of 3D balls.,
-
-   \details It is designed such that the input of the application is a family of 3D balls loaded from a txt file. The template parameter is:
-
-   \tparam GeometricKernel A traits class defining 3D geometric objects.
- }
-*/
-template <class GeometricKernel>
-struct T_Space_filling_model_surface_volume_traits_for_spheres
-{
-
-  typedef typename GeometricKernel::Point_3                                   Point_3;
-
-
-  typedef CGAL::Weighted_point<Point_3, typename GeometricKernel::FT>         Atom;
+  //! Loader for the input particles.
+  typedef FileLoader                                                               File_loader;
      
-  //File loader for spheres files.
-  typedef SBL::Models::T_Spheres_3_file_loader
-  <Atom, Point_3>                                                            File_loader;
+  //! Loader of annotations for the input particles.
+  typedef AnnotationsLoader                                                        Annotations_loader;
 
-  typedef CGAL::Regular_triangulation_euclidean_traits_3<GeometricKernel>    Traits;
+  //! Representation of a particle.
+  typedef ParticleType                                                             Particle;
 
-  typedef CGAL::Fixed_alpha_shape_vertex_base_3<Traits>                      Vb; 
+  //! \copydoc SBL::Modules::T_Alpha_complex_of_molecular_model_module::Particles_container
+  typedef std::vector<Particle>                                                    Particles_container;
 
-  typedef CGAL::Fixed_alpha_shape_cell_base_3<Traits>                        Cb;
+  //! \copydoc SBL::Modules::T_Alpha_complex_of_molecular_model_module::Alpha_complex
+  typedef AlphaComplex                                                             Alpha_complex;
 
-  typedef CGAL::Triangulation_data_structure_3<Vb, Cb>                       Tds;
+  //! Functor filling the container of input particles of the module SBL::Modules::T_Alpha_complex_of_molecular_model_module
+  typedef AlphaComplexInputBuilder                                                 Alpha_complex_input_builder;
 
-  typedef CGAL::Regular_triangulation_3<Traits, Tds>                         Rt;
+  //! \copydoc SBL::GT::T_Union_of_balls_boundary_3_data_structure
+  typedef SBL::GT::T_Union_of_balls_boundary_3_data_structure<Alpha_complex>       Union_of_balls_boundary_3;
 
-  typedef CGAL::Fixed_alpha_shape_3<Rt>                                      Alpha_complex;
-
-  struct Alpha_complex_input_builder
-  {
-    template <class ModuleInput>
-    inline void operator()(ModuleInput& input)
-    {
-      std::copy(input.file_loader_ptr->get_data().begin(),
-		input.file_loader_ptr->get_data().end(),
-		std::back_inserter(input.particles));
-    }
-
-  };
-
-  //Requirements of Union_of_balls_boundary_3_module
-  typedef SBL::GT::T_Union_of_balls_boundary_3_data_structure<Alpha_complex>  Union_of_balls_boundary_3;
-
-};//end traits class 
-
-///////////////////////////////////////////////////////////////////////////////////////////////////:::
-//Input of Alpha_complex_of_molecular_model module
-template <class Traits>
-struct T_Alpha_complex_input : public SBL::Modules::Module_input
-{ 
-  typename Traits::File_loader*                             file_loader_ptr;    
-  typename Traits::Alpha_complex::Triangulation             triangulation;
-  std::list<typename Traits::Atom>                          particles;
-
-  inline T_Alpha_complex_input(typename Traits::File_loader& file_loader)
-    : file_loader_ptr(&file_loader)
-  {
-  }
-
-  inline typename std::list<typename Traits::Atom>::const_iterator particles_begin(void)const{return this->particles.begin();}
-
-  inline typename std::list<typename Traits::Atom>::const_iterator particles_end(void)const{return this->particles.end();}
-
-  inline typename Traits::Alpha_complex::Triangulation& get_triangulation(void){return this->triangulation;}
-  
-  //Before running the module, the input is constructed: at this step, the file loader is assumed to be full of atoms.
-  inline void build(void)
-  {
-    assert(file_loader_ptr != NULL);
-    typename Traits::Alpha_complex_input_builder()(*this);
-  }
-};//end struct Module_input
-
-///////////////////////////////////////////////////////////////////////////////////////////////////:::
-//Input of  Boundary module
-template <class Traits>
-struct T_Boundary_input : public SBL::Modules::Module_input
-{
-  SBL::Modules::T_Alpha_complex_of_molecular_model_module<T_Alpha_complex_input<Traits>, Traits>* alpha_complex_module_ptr;
-  inline T_Boundary_input(SBL::Modules::T_Alpha_complex_of_molecular_model_module<T_Alpha_complex_input<Traits>, Traits>& alpha_complex_module)
-    : alpha_complex_module_ptr(&alpha_complex_module)
-  {
-  }
-
-  typename Traits::Alpha_complex& get_alpha_complex(void){return this->alpha_complex_module_ptr->get_alpha_complex();}
-};//end struct Module_input
-
-///////////////////////////////////////////////////////////////////////////////////////////////////:::
-//Input of  Boundary module
-template <class Traits>
-struct T_Surface_volume_input : public SBL::Modules::Module_input
-{
-
-  SBL::Modules::T_Union_of_balls_boundary_3_module<T_Boundary_input<Traits>, Traits>* boundary_module_ptr;
-  inline T_Surface_volume_input(SBL::Modules::T_Union_of_balls_boundary_3_module<T_Boundary_input<Traits>, Traits>& boundary_module)
-    : boundary_module_ptr(&boundary_module)
-  {
-  }
-
-  //volume input can be either a boundary or an alpha-complex
-  typename Traits::Union_of_balls_boundary_3& get_volume_input(void) {return boundary_module_ptr->get_boundary();}
-
-};//end struct Module_input
+};//end Traits class 
 
 #endif

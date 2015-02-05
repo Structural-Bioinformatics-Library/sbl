@@ -1,21 +1,18 @@
 #include <iostream>
-#include <fstream>
-
 #include <SBL/GT/Betti_numbers_1.hpp>
 
 typedef boost::adjacency_list<boost::vecS, boost::vecS, boost::undirectedS> Graph;
 typedef boost::graph_traits<Graph>::vertex_descriptor                       Vertex;
-typedef SBL::GT::T_Betti_numbers_1<Graph>                        Betti_numbers_1;
+typedef SBL::GT::T_Betti_numbers_1<Graph>                                   Betti_numbers_1;
 
 int main(int argc, char *argv[])
 {
-
   Graph G;
 
   Vertex u = boost::add_vertex(G);
   Vertex v = boost::add_vertex(G);
   Vertex w = boost::add_vertex(G);
-  boost::add_vertex(G);
+  Vertex x = boost::add_vertex(G);
 
   Betti_numbers_1 betti;
   Betti_numbers_1::result_type res = betti(G);

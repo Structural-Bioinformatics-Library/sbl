@@ -1,3 +1,27 @@
+// Copyright (c) 2008-2014 Inria Sophia Antipolis - Méditerranée (France).
+// All rights reserved.
+//
+// This file is part of the STRUCTURAL BIOINFORMATICS LIBRARY (SBL, see http://sbl.inria.fr).
+// Inria freely grants, for the duration of the copyright, the worldwide non-exclusive right
+// to use this file for non-commercial research purposes only.
+// This file remains at your institution and is not published, distributed, 
+// or otherwise transferred or made available to other than institution employees
+// and students involved in research under your supervision.
+//
+// NO COMMERCIAL USE, EXPLOITATION NOR DISTRIBUTION IS AUTHORIZED BY THIS LICENSE. 
+// PLEASE CONTACT Inria IF SUCH USE IS DESIRED (sbl-contact@inria.fr).
+//
+// This file is provided "as is" and user undertakes to use the file on its own and entire liability. 
+// Any express or implied warranties, including, but not limited to, the implied warranties of merchantability 
+// and fitness for a particular purpose are disclaimed.
+//
+// You should have received a copy of the license along with SBL (see LICENSE.txt). 
+// If not, see <http://sbl.inria.fr/license>
+//
+// Author(s)     : Frédéric Cazals <frederic.cazals@inria.fr>
+//                 Tom Dreyfus <tom.dreyfus@inria.fr>
+//                
+//                
 #ifndef _SBL_CADS_GREEDY_SELECTION_INCREMENTAL_HPP_
 #define _SBL_CADS_GREEDY_SELECTION_INCREMENTAL_HPP_
 
@@ -37,8 +61,12 @@
 #endif
 
 #ifndef _SBL_CADS_UNION_FIND_HPP_
-#define _SBL_CADS_UNION_FIND_HPP_
 #include <SBL/CADS/Union_find.hpp>
+#endif
+
+#ifndef _CGAL_UNCERTAIN_H_
+#define _CGAL_UNCERTAIN_H_
+#include <CGAL/Uncertain.h>
 #endif
 
 namespace SBL
@@ -93,7 +121,7 @@ namespace SBL
 
     private:
 
-      struct Arrangement_property;
+      class Arrangement_property;
 
       typedef boost::property
       <boost::edge_index_t, int, 
@@ -119,7 +147,7 @@ namespace SBL
       typedef typename Intersection_graph_traits::
       out_edge_iterator                                    Out_edges_iterator;
 
-      struct Is_larger_weight;
+      class Is_larger_weight;
 
       typedef std::set<Vertex, Is_larger_weight>           Priority_queue;
 
@@ -225,16 +253,16 @@ namespace SBL
     };//end class T_Greedy_selection_incremental
 
     template <class Arrangement, class GetWeightOfArrangement, class GetOverlappingArrangements>
-    struct T_Greedy_selection_incremental<Arrangement, GetWeightOfArrangement, GetOverlappingArrangements>::Arrangement_property
+    class T_Greedy_selection_incremental<Arrangement, GetWeightOfArrangement, GetOverlappingArrangements>::Arrangement_property
     {
 
     private:
 
       Arrangement             m_A;
 
-      bool                    m_is_selected;
-
       FT                      m_weight;
+
+      bool                    m_is_selected;
     
       bool                    m_has_new_neighbors;
 
@@ -314,10 +342,10 @@ namespace SBL
 	  return false;
       }
 
-    };//end struct Arrangement_property
+    };//end class Arrangement_property
 
     template <class Arrangement, class GetWeightOfArrangement, class GetOverlappingArrangements>
-    struct T_Greedy_selection_incremental<Arrangement, GetWeightOfArrangement, GetOverlappingArrangements>::Is_larger_weight
+    class T_Greedy_selection_incremental<Arrangement, GetWeightOfArrangement, GetOverlappingArrangements>::Is_larger_weight
     {
 
     private:
@@ -343,7 +371,7 @@ namespace SBL
 	  return v < u;
       }
 
-    };//end struct Is_larger_weight
+    };//end class Is_larger_weight
 
     template <class Arrangement, class GetWeightOfArrangement, class GetOverlappingArrangements>
     template <class InputIterator>
@@ -352,8 +380,8 @@ namespace SBL
 				   GetWeightOfArrangement* get_weight = NULL, 
 				   GetOverlappingArrangements* get_overlap = NULL)
       : m_get_weight((get_weight == NULL) ? new GetWeightOfArrangement() : get_weight),
-      m_is_internal_get_weight(get_weight == NULL),
 	m_get_overlap((get_overlap == NULL) ? new GetOverlappingArrangements(begin, end) : get_overlap),
+      m_is_internal_get_weight(get_weight == NULL),
 	m_is_internal_get_overlap(get_overlap == NULL),
 	m_priority_queue(this->m_graph),
 	m_selection_weight(0)

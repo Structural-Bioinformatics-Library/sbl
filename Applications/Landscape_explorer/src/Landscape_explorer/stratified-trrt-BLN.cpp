@@ -1,0 +1,192 @@
+//Geometry
+#include <CGAL/Cartesian_d.h>
+#include <CGAL/Cartesian.h>
+#include <SBL/CSB/Least_RMSD_cartesian.hpp>
+
+//BLN Model
+#include <SBL/Models/BLN_conformation.hpp>
+#include <BLN/BLN_energy_evaluator.hpp>
+#include <SBL/Models/BLN_quencher_with_unconstrained_optimization.hpp>
+#include "BLN_sample_generators.hpp"
+#include "BLN_sample_extenders.hpp"
+
+//Sample representation
+#include <SBL/Models/Elevated_sample.hpp>
+#include <SBL/Models/Sample_manipulators.hpp>
+
+//Spatial Search
+#include <SBL/CADS/ANN_metric_space_proximity_tree.hpp>
+#include <SBL/CADS/ANN_meta.hpp>
+#include <SBL/CADS/NN_naive.hpp>
+
+//Explorer
+#include "Stratified_TRRT_tree.hpp"
+#include "Parameters_loader_for_landscape_explorer.hpp"
+#include "Acceptance_tests.hpp"
+#include "Sample_selectors.hpp"
+#include "Stop_criterions.hpp"
+
+//Workflow
+#include "Landscape_explorer_traits.hpp"
+#include "Landscape_explorer_workflow.hpp"
+
+using namespace SBL;
+using namespace SBL::CADS;
+using namespace ::CADS;
+
+
+
+typedef double NT;
+//typedef CGAL::Interval_nt<> NT;
+
+namespace boost
+{
+  namespace serialization
+  {
+    template <class Archive, bool PROTECTED>
+    void serialize(Archive& ar, CGAL::Interval_nt<PROTECTED>& x, const unsigned BOOST_PFTO int version)
+    {
+      double y = CGAL::to_double(x);
+      ar &  boost::serialization::make_nvp("value", y);;
+      x = y;
+      // double lx = x.inf();
+      // double ux = x.sup();
+      // ar & boost::serialization::make_nvp("lower", lx);
+      // ar & boost::serialization::make_nvp("upper", ux);
+      // x = CGAL::Interval_nt<PROTECTED>(lx, ux);
+    }
+  }
+}
+typedef CGAL::Cartesian_d<NT>          Kernel_d; 
+
+typedef T_BLN_conformation<Kernel_d>      Sample_rep; 
+typedef SBL::Models::T_Elevated_sample<Sample_rep>*          EL_sample;
+
+typedef SBL::IO::T_Hierarchical_serialization_xml_oarchive<SBL::Models::T_Elevated_sample<Sample_rep>, boost::archive::binary_oarchive> Output_archive;
+
+
+typedef Kernel_d::Squared_distance_d      Squared_distance;
+        
+
+struct Euclidean_distance
+{
+
+  typedef Kernel_d             Kernel;
+  typedef Squared_distance::FT FT;
+  typedef EL_sample          Point;
+  typedef FT                   ElementType;
+  typedef FT                   ResultType;
+  typedef bool                 is_kdtree_distance;
+
+private:
+  Squared_distance m_squared_distance;
+
+  
+public:
+  inline FT operator()(const EL_sample& p, const EL_sample& q)const
+  {
+    return CGAL::sqrt(this->m_squared_distance(SBL::Models::get_sample(p).get_point(), 
+					       SBL::Models::get_sample(q).get_point()));
+  }
+
+};                          
+
+// struct Lrmsd_distance{
+// public:
+
+//   typedef Kernel_d::FT                                             NT;
+//   typedef Kernel_d::FT                                             FT;
+//   typedef EL_sample                                                Point;
+//   typedef typename CGAL::Cartesian<NT>                             Kernel_3;
+//   typedef typename Kernel_3::Point_3                               Point_3;
+//   typedef std::list<Point_3>                                       Point_3_list;
+//   typedef Kernel_d::Point_d                                        Point_d;
+//   typedef SBL::CSB::T_Least_RMSD_cartesian<Point_d>            L_rmsd;
+ 
+
+  
+//   L_rmsd lrmsd;
+//   //computes the lrmsd distance btw to samples
+//   NT operator()(const EL_sample& p1,const  EL_sample& p2)const{
+//     return lrmsd(SBL::Models::get_sample(p1).get_point(),
+// 		 SBL::Models::get_sample(p2).get_point());
+//   }
+// };
+
+
+
+typedef SBL::CADS::T_ANN_metric_space_proximity_tree<Euclidean_distance>     ANN_proximity_tree;
+// typedef SBL::CADS::T_ANN_meta<ANN_proximity_tree>                            NNG_query;
+typedef SBL::CADS::T_NN_naive<Euclidean_distance>                            NNG_query;
+
+typedef Parameters_loader_for_stratified_TRRT<NT>                                Parameters_loader;
+
+typedef T_BLN_energy_evaluator<NT>                                              Height_evaluator;
+typedef SBL::Models::BLN_quencher_with_unconstrained_optimization               Quencher;
+
+typedef T_BLN_sample_with_energy_generator<EL_sample, NT>                                 Sample_generator;
+typedef T_Sample_selector_for_stratified_RRT<Sample_rep, Sample_generator, NNG_query>     Sample_selector;
+typedef T_BLN_sample_extender<EL_sample, Euclidean_distance>                              Sample_extender;
+typedef Stratified_metropolis_test_with_temperature_tuning<NT>                            Acceptance_test;   
+
+typedef T_RRTGraphTraits<EL_sample, NT>                                         RRT_representation_graph_traits;
+typedef T_Stratified_TRRT_tree< RRT_representation_graph_traits, Height_evaluator, Quencher>  Landscape_rep;                
+class Stop_criterion{
+
+protected:
+  unsigned int m_nb_samples;
+  unsigned int m_current_nb_samples;
+public:
+
+  inline Stop_criterion(void): m_current_nb_samples(0){}
+  inline ~Stop_criterion(void){}
+
+  inline bool operator ()(){
+    return (m_current_nb_samples >= m_nb_samples);
+    
+  }
+  inline void set_nb_samples(unsigned int nb_samples){
+    m_nb_samples = nb_samples;
+  }
+  inline void update(unsigned nb_samples){
+    m_current_nb_samples = nb_samples;
+  }
+  inline void set_options(boost::program_options::options_description& options)const{}
+  inline bool check_options(std::string& message)const{return true;}
+  inline void set_log(bool verbose, std::ostream& out){}
+  
+
+    //Serialization
+      
+  public:
+
+  friend class access;
+
+  template <class Archive>
+  inline void serialize(Archive& ar, const unsigned BOOST_PFTO int version)
+  {
+    ar & boost::serialization::make_nvp("nb_samples", m_nb_samples);
+
+  }
+
+};
+
+typedef T_Landscape_explorer_traits<Parameters_loader, 
+				    Sample_generator, 
+				    Sample_selector, 
+				    Sample_extender, 
+				    Acceptance_test, 
+				    Stop_criterion, 
+				    Landscape_rep, 
+				    Output_archive>                Landscape_explorer_traits;
+
+typedef T_Landscape_explorer_workflow<Landscape_explorer_traits>   Workflow;
+
+int main(int argc, char *argv[])
+{
+  Workflow workflow("stratified-trrt-BLN", "");
+  workflow.start(argc, argv);
+
+
+  return 0;
+}

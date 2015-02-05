@@ -123,7 +123,7 @@ namespace SBL
   {
 
     //List of classes
-    template <class ModuleInput, class ModuleTraits> class T_Earth_mover_distance_module;
+    template <class ModuleTraits> class T_Earth_mover_distance_module;
 
     /**
        \addPackageComponent{Earth_mover_distance, T_Earth_mover_distance_module,
@@ -134,7 +134,7 @@ namespace SBL
        \tparam ModuleInput ...
        }
     */
-    template <class ModuleInput, class ModuleTraits>
+    template <class ModuleTraits>
     class T_Earth_mover_distance_module : public SBL::Modules::Module_base
     {
 
@@ -142,7 +142,7 @@ namespace SBL
 
     public:
 
-      typedef T_Earth_mover_distance_module<ModuleInput, ModuleTraits>            Self;
+      typedef T_Earth_mover_distance_module<ModuleTraits>            Self;
 
       typedef SBL::Modules::Module_base                                           Base;
 
@@ -208,6 +208,10 @@ namespace SBL
       //! Output diagram
       EMD_engine                                   m_emd_engine;
 
+      EMD_graph*                                   m_source_graph;
+
+      EMD_graph*                                   m_target_graph;
+
       EMD_vertex_info_accessor*                    m_info_source;
 
       EMD_vertex_info_accessor*                    m_info_target;
@@ -241,7 +245,17 @@ namespace SBL
       //! \endcond
 
       //! @}
-      //! \name Accessors
+      //! \name Input Accessors
+      //! @{
+    
+    public:
+
+      inline EMD_graph*& get_source_graph(void);
+
+      inline EMD_graph*& get_target_graph(void);
+
+      //! @}
+      //! \name Output Accessors
       //! @{
     
     public:
@@ -253,20 +267,40 @@ namespace SBL
       inline EMD_engine& get_emd_engine(void);
 
       //! @}
-      //! \name Requirements
+      //! \name Mandatory Requirements
       //! @{
+    
+    public:
+
+      //! \copydoc SBL::Modules::Module_base::run
+      inline void run(bool verbose, std::ostream& out);
+
+      //! \copydoc SBL::Modules::Module_base::is_runnable
+      inline bool is_runnable(void)const;
+
+      //! \copydoc SBL::Modules::Module_base::statistics
+      inline void statistics(std::ostream& out);
+
+      //! \copydoc SBL::Modules::Module_base::clone
+      inline Self* clone(void)const;
+
+      //! \copydoc SBL::Modules::Module_base::get_name
+      inline std::string get_name(void)const;
+
+      //! @}
+      //! \name Optional Requirements
+      //! @{    
     
     public:
 
       inline std::string get_output_prefix(void)const;
 
-      //! Report high-level statistics on the built alpha-complex.
-      inline void statistics(std::ostream& out);
-
-      //! Report the alpha-complex in an output file.
+      //Reimplement the report method of the base class
       inline void report(const std::string& prefix);
 
-      inline void run(Module_input& input, bool verbose, std::ostream& out);
+      //! @}
+      //! \name Internal Methods
+      //! @{   
 
     private:
 
@@ -280,8 +314,8 @@ namespace SBL
     //Implementation
 
 
-    template <class ModuleInput, class ModuleTraits>
-    struct T_Earth_mover_distance_module<ModuleInput, ModuleTraits>::Distance_on_Point_dD_for_graph
+    template <class ModuleTraits>
+    struct T_Earth_mover_distance_module<ModuleTraits>::Distance_on_Point_dD_for_graph
     {
   
       typedef double                                                   FT;
@@ -307,11 +341,13 @@ namespace SBL
       }
     };
 
-    template <class ModuleInput, class ModuleTraits>
-    T_Earth_mover_distance_module<ModuleInput, ModuleTraits>::
+    template <class ModuleTraits>
+    T_Earth_mover_distance_module<ModuleTraits>::
     T_Earth_mover_distance_module(void)
       : Base("Earth Mover Distance (EMD)"),
 	m_emd_engine(),
+	m_source_graph(NULL),
+	m_target_graph(NULL),
 	m_info_source(NULL),
 	m_info_target(NULL),
 	m_with_cc_constraints(false),
@@ -330,11 +366,13 @@ namespace SBL
 	("dot-flow-threshold", boost::program_options::value<typename EMD_distance_base::FT>(&this->m_flow_threshold_dot)->default_value(0), "Removes edges with smaller flow than the threhold from the dot file.");
     }
 
-    template <class ModuleInput, class ModuleTraits>
-    T_Earth_mover_distance_module<ModuleInput, ModuleTraits>::
+    template <class ModuleTraits>
+    T_Earth_mover_distance_module<ModuleTraits>::
     T_Earth_mover_distance_module(const Self& other)
       : Base(),
 	m_emd_engine(),
+	m_source_graph(NULL),
+	m_target_graph(NULL),
 	m_info_source(NULL),
 	m_info_target(NULL),
 	m_with_cc_constraints(other.m_with_cc_constraints),
@@ -347,8 +385,8 @@ namespace SBL
     }
   
     //! \cond INTERNAL_PUBLIC_METHODS
-    template <class ModuleInput, class ModuleTraits>
-    T_Earth_mover_distance_module<ModuleInput, ModuleTraits>::
+    template <class ModuleTraits>
+    T_Earth_mover_distance_module<ModuleTraits>::
     ~T_Earth_mover_distance_module(void)
     {
       
@@ -378,25 +416,155 @@ namespace SBL
     }
     //! \endcond
     
-    template <class ModuleInput, class ModuleTraits>
-    const typename T_Earth_mover_distance_module<ModuleInput, ModuleTraits>::EMD_engine&
-    T_Earth_mover_distance_module<ModuleInput, ModuleTraits>::
+    template <class ModuleTraits>
+    typename T_Earth_mover_distance_module<ModuleTraits>::EMD_graph*&
+    T_Earth_mover_distance_module<ModuleTraits>::
+    get_source_graph(void)
+    {
+      return this->m_source_graph;
+    }
+    
+    template <class ModuleTraits>
+    typename T_Earth_mover_distance_module<ModuleTraits>::EMD_graph*&
+    T_Earth_mover_distance_module<ModuleTraits>::
+    get_target_graph(void)
+    {
+      return this->m_target_graph;
+    }
+    
+    template <class ModuleTraits>
+    const typename T_Earth_mover_distance_module<ModuleTraits>::EMD_engine&
+    T_Earth_mover_distance_module<ModuleTraits>::
     get_emd_engine(void)const
     {
       return this->m_emd_engine;
     }
 
-    template <class ModuleInput, class ModuleTraits>
-    typename T_Earth_mover_distance_module<ModuleInput, ModuleTraits>::EMD_engine&
-    T_Earth_mover_distance_module<ModuleInput, ModuleTraits>::
+    template <class ModuleTraits>
+    typename T_Earth_mover_distance_module<ModuleTraits>::EMD_engine&
+    T_Earth_mover_distance_module<ModuleTraits>::
     get_emd_engine(void)
     {
       return this->m_emd_engine;
     }
 
-    template <class ModuleInput, class ModuleTraits>
+    template <class ModuleTraits>
+    void
+    T_Earth_mover_distance_module<ModuleTraits>::
+    run(bool verbose, std::ostream& out)
+    {
+      if(this->m_emd_engine.emd_cc != NULL)
+	delete this->m_emd_engine.emd_cc;
+      if(this->m_emd_engine.emd_wcc != NULL)
+	delete this->m_emd_engine.emd_wcc;
+      if(this->m_emd_engine.emd_cc_sym != NULL)
+	delete this->m_emd_engine.emd_cc_sym;
+      if(this->m_emd_engine.emd_wcc_sym != NULL)
+	delete this->m_emd_engine.emd_wcc_sym;
+      if(this->m_info_source != NULL)
+	delete this->m_info_source;
+      if(this->m_info_target != NULL)
+	delete this->m_info_target;
+
+      this->m_info_source = new EMD_vertex_info_accessor();
+      this->m_info_source->init(this->m_source_graph);
+      this->m_info_target = new EMD_vertex_info_accessor();
+      this->m_info_target->init(this->m_target_graph);
+
+      if(this->m_with_cc_constraints)
+	{
+
+	  //put the two input graph
+	  this->m_emd_engine.emd_cc = new EMD_CC_engine(*this->m_source_graph, *this->m_target_graph);
+	  this->m_emd_engine.emd_cc->run_greedy_main(this->m_algo_type, this->m_edge_selection, this->m_recursion_mode, out, verbose);
+
+	  if(this->m_symmetric_mode)
+	    {
+	      this->m_emd_engine.emd_cc_sym = new EMD_CC_engine(*this->m_target_graph, *this->m_source_graph);
+	      this->m_emd_engine.emd_cc_sym->run_greedy_main(this->m_algo_type, this->m_edge_selection, this->m_recursion_mode, out, verbose);
+	    }
+	}
+      else
+	{
+	  Distance_on_Point_dD_for_graph dist(*this->m_source_graph, *this->m_target_graph);
+	  this->m_emd_engine.emd_wcc = new EMD_WCC_engine(*this->m_info_source, *this->m_info_target, dist);
+	
+	  this->m_emd_engine.emd_wcc->dump_LP_into_MPS_file("linear_program_solver_input.mps", out, verbose);
+	  this->m_emd_engine.emd_wcc->process_with_lp_solve("linear_program_solver_input.mps", out, verbose);
+	  
+	  Transportation_plan& tplan = this->m_emd_engine.emd_wcc->get_transportation_plan();
+	  Earth_mover_distance_checker checker(*this->m_source_graph, *this->m_target_graph, tplan, out, verbose);
+
+	  if(this->m_symmetric_mode)
+	    {
+	      Distance_on_Point_dD_for_graph dist_sym(*this->m_target_graph, *this->m_source_graph);
+	      if(verbose)
+		out << std::endl;
+	      this->m_emd_engine.emd_wcc_sym = new EMD_WCC_engine(*this->m_info_target, *this->m_info_source, dist_sym);
+	
+	      this->m_emd_engine.emd_wcc_sym->dump_LP_into_MPS_file("linear_program_solver_input_sym.mps", out, verbose);
+	      this->m_emd_engine.emd_wcc_sym->process_with_lp_solve("linear_program_solver_input_sym.mps", out, verbose);
+	  
+	      Transportation_plan& tplan_sym = this->m_emd_engine.emd_wcc_sym->get_transportation_plan();
+	      Earth_mover_distance_checker checker_sym(*this->m_target_graph, *this->m_source_graph, tplan_sym, out, verbose);
+	    }
+	}
+    }
+
+    template <class ModuleTraits>
+    bool
+    T_Earth_mover_distance_module<ModuleTraits>::
+    is_runnable(void)const
+    {
+      return this->m_source_graph != NULL && this->m_target_graph != NULL;
+    }
+
+    template <class ModuleTraits>
+    void
+    T_Earth_mover_distance_module<ModuleTraits>::
+    statistics(std::ostream& out)
+    {
+      if(this->m_emd_engine.emd_wcc != NULL)
+	{
+	  out << "EMD without connectivity constraint..." << std::endl;
+	  this->m_emd_engine.emd_wcc->dump_transportation_plan();
+	  if(this->m_symmetric_mode)
+	    {
+	      out << "EMD without connectivity constraint, symmetric..." << std::endl;
+	      this->m_emd_engine.emd_wcc_sym->dump_transportation_plan();
+	    }
+	}
+      else if(this->m_emd_engine.emd_cc != NULL)
+	{
+	  out << "EMD with connectivity constraints..." << std::endl;
+	  this->m_emd_engine.emd_cc->dump_transportation_plan();
+	  if(this->m_symmetric_mode)
+	    {
+	      out << "EMD with connectivity constraints, symmetric..." << std::endl;
+	      this->m_emd_engine.emd_cc_sym->dump_transportation_plan();
+	    }
+	}
+    }
+
+    template <class ModuleTraits>
+    T_Earth_mover_distance_module<ModuleTraits>*
+    T_Earth_mover_distance_module<ModuleTraits>::
+    clone(void)const
+    {
+      return new Self(*this);
+    }
+
+    template <class ModuleTraits>
     std::string
-    T_Earth_mover_distance_module<ModuleInput, ModuleTraits>::
+    T_Earth_mover_distance_module<ModuleTraits>::
+    get_name(void)const
+    {
+      return "SBL::Modules::T_Earth_mover_distance_module";
+    }
+
+    template <class ModuleTraits>
+    std::string
+    T_Earth_mover_distance_module<ModuleTraits>::
     get_output_prefix(void)const
     {
       std::string prefix = "";
@@ -426,102 +594,9 @@ namespace SBL
       return prefix;
     }
 
-    template <class ModuleInput, class ModuleTraits>
+    template <class ModuleTraits>
     void
-    T_Earth_mover_distance_module<ModuleInput, ModuleTraits>::
-    run(Module_input& input, bool verbose, std::ostream& out)
-    {
-
-      ModuleInput& input_spe = (ModuleInput&)input; 
-
-      if(this->m_emd_engine.emd_cc != NULL)
-	delete this->m_emd_engine.emd_cc;
-      if(this->m_emd_engine.emd_wcc != NULL)
-	delete this->m_emd_engine.emd_wcc;
-      if(this->m_emd_engine.emd_cc_sym != NULL)
-	delete this->m_emd_engine.emd_cc_sym;
-      if(this->m_emd_engine.emd_wcc_sym != NULL)
-	delete this->m_emd_engine.emd_wcc_sym;
-      if(this->m_info_source != NULL)
-	delete this->m_info_source;
-      if(this->m_info_target != NULL)
-	delete this->m_info_target;
-
-      this->m_info_source = new EMD_vertex_info_accessor();
-      this->m_info_source->init(&input_spe.get_source_graph());
-      this->m_info_target = new EMD_vertex_info_accessor();
-      this->m_info_target->init(&input_spe.get_target_graph());
-
-      if(this->m_with_cc_constraints)
-	{
-
-	  //put the two input graph
-	  this->m_emd_engine.emd_cc = new EMD_CC_engine(input_spe.get_source_graph(), input_spe.get_target_graph());
-	  this->m_emd_engine.emd_cc->run_greedy_main(this->m_algo_type, this->m_edge_selection, this->m_recursion_mode, out, verbose);
-
-	  if(this->m_symmetric_mode)
-	    {
-	      this->m_emd_engine.emd_cc_sym = new EMD_CC_engine(input_spe.get_target_graph(), input_spe.get_source_graph());
-	      this->m_emd_engine.emd_cc_sym->run_greedy_main(this->m_algo_type, this->m_edge_selection, this->m_recursion_mode, out, verbose);
-	    }
-	}
-      else
-	{
-	  Distance_on_Point_dD_for_graph dist(input_spe.get_source_graph(), input_spe.get_target_graph());
-	  this->m_emd_engine.emd_wcc = new EMD_WCC_engine(*this->m_info_source, *this->m_info_target, dist);
-	
-	  this->m_emd_engine.emd_wcc->dump_LP_into_MPS_file("linear_program_solver_input.mps", out, verbose);
-	  this->m_emd_engine.emd_wcc->process_with_lp_solve("linear_program_solver_input.mps", out, verbose);
-	  
-	  Transportation_plan& tplan = this->m_emd_engine.emd_wcc->get_transportation_plan();
-	  Earth_mover_distance_checker checker(input_spe.get_source_graph(), input_spe.get_target_graph(), tplan, out, verbose);
-
-	  if(this->m_symmetric_mode)
-	    {
-	      Distance_on_Point_dD_for_graph dist_sym(input_spe.get_target_graph(), input_spe.get_source_graph());
-	      if(verbose)
-		out << std::endl;
-	      this->m_emd_engine.emd_wcc_sym = new EMD_WCC_engine(*this->m_info_target, *this->m_info_source, dist_sym);
-	
-	      this->m_emd_engine.emd_wcc_sym->dump_LP_into_MPS_file("linear_program_solver_input_sym.mps", out, verbose);
-	      this->m_emd_engine.emd_wcc_sym->process_with_lp_solve("linear_program_solver_input_sym.mps", out, verbose);
-	  
-	      Transportation_plan& tplan_sym = this->m_emd_engine.emd_wcc_sym->get_transportation_plan();
-	      Earth_mover_distance_checker checker_sym(input_spe.get_target_graph(), input_spe.get_source_graph(), tplan_sym, out, verbose);
-	    }
-	}
-    }
-
-    template <class ModuleInput, class ModuleTraits>
-    void
-    T_Earth_mover_distance_module<ModuleInput, ModuleTraits>::
-    statistics(std::ostream& out)
-    {
-      if(this->m_emd_engine.emd_wcc != NULL)
-	{
-	  out << "EMD without connectivity constraint..." << std::endl;
-	  this->m_emd_engine.emd_wcc->dump_transportation_plan();
-	  if(this->m_symmetric_mode)
-	    {
-	      out << "EMD without connectivity constraint, symmetric..." << std::endl;
-	      this->m_emd_engine.emd_wcc_sym->dump_transportation_plan();
-	    }
-	}
-      else if(this->m_emd_engine.emd_cc != NULL)
-	{
-	  out << "EMD with connectivity constraints..." << std::endl;
-	  this->m_emd_engine.emd_cc->dump_transportation_plan();
-	  if(this->m_symmetric_mode)
-	    {
-	      out << "EMD with connectivity constraints, symmetric..." << std::endl;
-	      this->m_emd_engine.emd_cc_sym->dump_transportation_plan();
-	    }
-	}
-    }
-
-    template <class ModuleInput, class ModuleTraits>
-    void
-    T_Earth_mover_distance_module<ModuleInput, ModuleTraits>::
+    T_Earth_mover_distance_module<ModuleTraits>::
     report(const std::string& prefix)
     {
       if(this->m_emd_engine.emd_wcc != NULL)
@@ -574,10 +649,10 @@ namespace SBL
 
     }
 
-    template <class ModuleInput, class ModuleTraits>
+    template <class ModuleTraits>
     template <class TransportationPlan>
     void
-    T_Earth_mover_distance_module<ModuleInput, ModuleTraits>::
+    T_Earth_mover_distance_module<ModuleTraits>::
     print_transportation_plan_graph(const std::string& prefix, TransportationPlan& tplan)
     {
 

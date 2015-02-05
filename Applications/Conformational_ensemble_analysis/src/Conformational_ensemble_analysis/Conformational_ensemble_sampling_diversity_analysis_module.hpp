@@ -14,42 +14,47 @@ namespace SBL
   {
 
     //List of classes
-    template<class ModuleInput, class ModuleTraits>
+    template<class ModuleTraits>
     class T_Conformational_ensemble_sampling_diversity_analysis_module;
 
-    template<class ModuleInput, class ModuleTraits>
+    template<class ModuleTraits>
     class T_Conformational_ensemble_sampling_diversity_analysis_module: public SBL::Modules::Module_base
     {
+
     public:
 
+      typedef T_Conformational_ensemble_sampling_diversity_analysis_module<ModuleTraits> Self;
+
       // First, define required types
-      typedef SBL::Modules::Module_base Base;
+      typedef SBL::Modules::Module_base                                                  Base;
 
-      typedef typename ModuleTraits::Conformation                    Conformation;
+      typedef typename ModuleTraits::Conformation                                        Conformation;
 
-      typedef typename ModuleTraits::Point_3                         Point_3;
+      typedef typename ModuleTraits::FT                                                  FT;
+
+      typedef typename ModuleTraits::Point_3                                             Point_3;
 
     private:
 
-      typedef Eigen::Matrix<double, Eigen::Dynamic, Eigen::Dynamic>  Matrix;
+      typedef Eigen::Matrix<double, Eigen::Dynamic, Eigen::Dynamic>                      Matrix;
 
-      typedef SBL::CSB::T_Least_RMSD_cartesian<Conformation>         Distance_base;
-
-      typedef typename Distance_base::FT                             FT;
-  
-      struct Distance;
+      //! \name Attributes
+      //! @{
   
     private:
 
-      //Parameters
-      char                            m_mode;
+      //! Input container of conformations
+      std::vector<Conformation>*      m_conformations;
 
-      //Output type
+      //! Output map from lengths to bounding box
       std::multimap<double, unsigned> m_lengths_bb;
 
+      //! Output rmsf
       std::vector<FT>                 m_rmsf;
 
-      std::vector<Conformation>       m_duplicata;
+      //! @}
+      //! \name Constructors / Destructors
+      //! @{
 
     public:
 
@@ -57,16 +62,44 @@ namespace SBL
 
       inline T_Conformational_ensemble_sampling_diversity_analysis_module(void);
 
-      //Reimplement the run method of the base class: the input argument has to be cast to the input type of this module.
-      inline void run(SBL::Modules::Module_input& input, bool verbose, std::ostream& out);
+      inline T_Conformational_ensemble_sampling_diversity_analysis_module(const Self& other);
 
-      //Reimplement the statistics method of the base class
+      //! @}
+      //! \name Input Accessors
+      //! @{
+    
+    public:
+
+      inline std::vector<Conformation>*& get_conformations(void);
+
+      //! @}
+      //! \name Mandatory Requirements
+      //! @{
+    
+    public:
+
+      //! \copydoc SBL::Modules::Module_base::run
+      inline void run(bool verbose, std::ostream& out);
+
+      //! \copydoc SBL::Modules::Module_base::is_runnable
+      inline bool is_runnable(void)const;
+
+      //! \copydoc SBL::Modules::Module_base::statistics
       inline void statistics(std::ostream& out);
 
-      //Reimplement the report
-      inline void report(const std::string& prefix);
+      //! \copydoc SBL::Modules::Module_base::clone
+      inline Self* clone(void)const;
+
+      //! \copydoc SBL::Modules::Module_base::get_name
+      inline std::string get_name(void)const;
+
+      //! @}
+      //! \name Serialization
+      //! @{
+    
+
+    public:
   
-      //Serialization
       template <class Archive>inline void serialize(Archive& ar, const unsigned BOOST_PFTO int version);
       
 
@@ -99,78 +132,71 @@ namespace SBL
 
     //Implementation
 
-    template <class ModuleInput, class ModuleTraits>
-    struct T_Conformational_ensemble_sampling_diversity_analysis_module<ModuleInput, ModuleTraits>::
-      Distance : public Distance_base
-    {
-      inline typename Distance_base::FT operator()(const Conformation& p , const Conformation& q)const
-      {
-	std::vector<typename Distance_base::FT> coords;
-    
-	for(unsigned i = 0; i < p.dimension(); i++)
-	  coords.push_back(-p[i]);
-    
-	Conformation mp(coords.size(), coords.begin(), coords.end());
-
-	typename Distance_base::FT dist_pq =  Distance_base::operator()(p, q);
-	typename Distance_base::FT dist_mpq = Distance_base::operator()(mp, q);
-	typename Distance_base::FT dist = std::min(dist_pq, dist_mpq);
-
-	return dist;
-      }
-    };//end class Distance
-
-    template <class ModuleInput, class ModuleTraits>
-    T_Conformational_ensemble_sampling_diversity_analysis_module<ModuleInput, ModuleTraits>::
+    template <class ModuleTraits>
+    T_Conformational_ensemble_sampling_diversity_analysis_module<ModuleTraits>::
     T_Conformational_ensemble_sampling_diversity_analysis_module(void) 
       : Base(),
-	m_mode('c'),
-	m_rmsf()
+	m_conformations(NULL)
     {
     }
 
-    template <class ModuleInput, class ModuleTraits>
-    void
-    T_Conformational_ensemble_sampling_diversity_analysis_module<ModuleInput, ModuleTraits>::
-    run(SBL::Modules::Module_input& input, bool verbose, std::ostream& out)
+    template <class ModuleTraits>
+    T_Conformational_ensemble_sampling_diversity_analysis_module<ModuleTraits>::
+    T_Conformational_ensemble_sampling_diversity_analysis_module(const Self& other) 
+      : Base(),
+	m_conformations(NULL)
     {
-      ModuleInput& input_spe = (ModuleInput&)input;
+    }
 
+
+    template <class ModuleTraits>
+    std::vector<typename T_Conformational_ensemble_sampling_diversity_analysis_module<ModuleTraits>::Conformation>*&
+    T_Conformational_ensemble_sampling_diversity_analysis_module<ModuleTraits>::
+    get_conformations(void)
+    {
+      return this->m_conformations;
+    }
+
+    template <class ModuleTraits>
+    void
+    T_Conformational_ensemble_sampling_diversity_analysis_module<ModuleTraits>::
+    run(bool verbose, std::ostream& out)
+    {
       std::list<Matrix> matrices;
-      this->compute_registered_matrices(input_spe.points_begin(), input_spe.points_end(), std::back_inserter(matrices));
+      this->compute_registered_matrices(this->m_conformations->begin(), this->m_conformations->end(), std::back_inserter(matrices));
       this->compute_bounding_box(matrices.begin(), matrices.end());
       this->compute_rmsf(matrices.begin(), matrices.end());
-      // switch(this->m_mode)
-      // 	{
-      // 	case 'c' :
-      // 	  std::list<Matrix> matrices;
-      // 	  this->compute_registered_matrices(input_spe.points_begin(), input_spe.points_end(), std::back_inserter(matrices));
-      // 	  this->compute_bounding_box(matrices.begin(), matrices.end());
-      // 	  this->compute_rmsf(input_spe.points_begin(), input_spe.points_end());
-
-      // 	   break;
-      // 	 case 'i' :
-      // 	   std::list<Matrix> matrices;
-      // 	  this->compute_registered_matrices(input_spe.points_begin(), input_spe.points_end(), std::back_inserter(matrices));
-      // 	  this->compute_bounding_box(matrices.begin(), matrices.end());
-      // 	  this->compute_rmsf(input_spe.points_begin(), input_spe.points_end());
-      // 	  break;
-      // 	}
     }
 
-    template <class ModuleInput, class ModuleTraits>
+    template <class ModuleTraits>
+    bool
+    T_Conformational_ensemble_sampling_diversity_analysis_module<ModuleTraits>::
+    is_runnable(void)const
+    {
+      return this->m_conformations != NULL;
+    }
+
+    template <class ModuleTraits>
+    T_Conformational_ensemble_sampling_diversity_analysis_module<ModuleTraits>*
+    T_Conformational_ensemble_sampling_diversity_analysis_module<ModuleTraits>::
+    clone(void)const
+    {
+      return new Self(*this);
+    }
+
+    template <class ModuleTraits>
+    std::string
+    T_Conformational_ensemble_sampling_diversity_analysis_module<ModuleTraits>::
+    get_name(void)const
+    {
+      return "SBL::Modules::T_Conformational_ensemble_sampling_diversity_analysis_module";
+    }
+    template <class ModuleTraits>
     void
-    T_Conformational_ensemble_sampling_diversity_analysis_module<ModuleInput, ModuleTraits>::
+    T_Conformational_ensemble_sampling_diversity_analysis_module<ModuleTraits>::
     statistics(std::ostream& out)
     {
-
-      if(this->m_mode != 'c' && this->m_mode != 'i')
-	return;
-
-      if(this->m_mode == 'c')
-	out << "Sampling diversity with cartesian coordinates statistics..." << std::endl;
-      else
-	out << "Sampling diversity with internal coordinates statistics..." << std::endl;
+      out << "Sampling diversity with cartesian coordinates statistics..." << std::endl;
 
       typename std::multimap<double, unsigned>::const_iterator median = m_lengths_bb.begin();
       std::advance(median, m_lengths_bb.size() / 2);
@@ -185,20 +211,15 @@ namespace SBL
       out << "mean length in bounding box: " << mean << std::endl;
 
       out<<"RMS fluctuations"<<std::endl;
-      // if(this->m_mode == 'i')
       for(unsigned i = 0; i < this->m_rmsf.size(); i++)
 	out << i+1 << " " << this->m_rmsf[i] << std::endl;
 
     }
-    template <class ModuleInput, class ModuleTraits>
-    void
-    T_Conformational_ensemble_sampling_diversity_analysis_module<ModuleInput, ModuleTraits>::report(const std::string& prefix){
-    }
 
-    template<class ModuleInput, class ModuleTraits>
+    template<class ModuleTraits>
     template <class Archive>
     inline void 
-    T_Conformational_ensemble_sampling_diversity_analysis_module<ModuleInput,ModuleTraits>:: serialize(Archive& ar, const unsigned BOOST_PFTO int version) 
+    T_Conformational_ensemble_sampling_diversity_analysis_module<ModuleTraits>:: serialize(Archive& ar, const unsigned BOOST_PFTO int version) 
     {
       std::list<double> bbox; 
       std::list<double> rmsf;
@@ -221,9 +242,9 @@ namespace SBL
 
     }
 
-    template <class ModuleInput, class ModuleTraits>
+    template <class ModuleTraits>
     void
-    T_Conformational_ensemble_sampling_diversity_analysis_module<ModuleInput, ModuleTraits>::
+    T_Conformational_ensemble_sampling_diversity_analysis_module<ModuleTraits>::
     compute_rotated_matrix(int dimension, const Matrix& ref, const Matrix& M, Matrix& res)
     {
       // 2. opt translation
@@ -253,9 +274,9 @@ namespace SBL
     }
 
 
-    template <class ModuleInput, class ModuleTraits>
+    template <class ModuleTraits>
     void
-    T_Conformational_ensemble_sampling_diversity_analysis_module<ModuleInput, ModuleTraits>::
+    T_Conformational_ensemble_sampling_diversity_analysis_module<ModuleTraits>::
     compute_centered_matrix(const Conformation& p, Matrix& M)
     {
       assert(p.dimension() % 3 == 0);
@@ -270,10 +291,10 @@ namespace SBL
 
     }
     
-    template <class ModuleInput, class ModuleTraits>
+    template <class ModuleTraits>
     template <class InputIterator, class OutputIterator>
     OutputIterator
-    T_Conformational_ensemble_sampling_diversity_analysis_module<ModuleInput, ModuleTraits>::
+    T_Conformational_ensemble_sampling_diversity_analysis_module<ModuleTraits>::
     compute_registered_matrices(InputIterator begin, InputIterator end, OutputIterator out)
     {
       std::list<Matrix> matrices;
@@ -297,10 +318,10 @@ namespace SBL
       return out;
     }
 
-    template <class ModuleInput, class ModuleTraits>
+    template <class ModuleTraits>
     template <class InputIterator>
     void
-    T_Conformational_ensemble_sampling_diversity_analysis_module<ModuleInput, ModuleTraits>::
+    T_Conformational_ensemble_sampling_diversity_analysis_module<ModuleTraits>::
     compute_bounding_box(InputIterator begin, InputIterator end)
     {
       assert(std::distance(begin, end) > 0);
@@ -323,10 +344,10 @@ namespace SBL
 
     }
 
-    template <class ModuleInput, class ModuleTraits>
+    template <class ModuleTraits>
     template <class InputIterator>
     void
-    T_Conformational_ensemble_sampling_diversity_analysis_module<ModuleInput, ModuleTraits>::
+    T_Conformational_ensemble_sampling_diversity_analysis_module<ModuleTraits>::
     compute_rmsf(InputIterator begin, InputIterator end, unsigned atom_position)
     {
       assert(atom_position < begin->cols());
@@ -346,10 +367,10 @@ namespace SBL
     }
 
 
-    template <class ModuleInput, class ModuleTraits>
+    template <class ModuleTraits>
     template <class InputIterator>
     void
-    T_Conformational_ensemble_sampling_diversity_analysis_module<ModuleInput, ModuleTraits>::
+    T_Conformational_ensemble_sampling_diversity_analysis_module<ModuleTraits>::
     compute_rmsf(InputIterator begin, InputIterator end)
     {
       assert(std::distance(begin, end) > 0);
