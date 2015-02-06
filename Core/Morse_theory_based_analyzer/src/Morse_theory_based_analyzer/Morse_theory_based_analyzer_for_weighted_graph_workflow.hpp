@@ -40,7 +40,7 @@ public:
   typedef SBL::Models::T_Graph_loader<typename Traits::Graph, typename Traits::Get_weight::FT>  Graph_loader;
 
   typedef SBL::Modules::T_Morse_theory_based_analyzer_for_weighted_graph_module<Traits> MTB_analyzer_module;
-
+  
 private:
 
   typedef typename SBL::Modules::Module_based_workflow::Vertex                    Workflow_vertex;

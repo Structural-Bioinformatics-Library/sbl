@@ -323,6 +323,8 @@ namespace SBL
 	    {
 	      FT w;
 	      in >> w;
+	      if(in.eof())
+		continue;
 	      boost::add_vertex(w, this->m_graph);
 	    }
 	  in.close();
@@ -333,6 +335,8 @@ namespace SBL
 	{
 	  Vertex u, v;
 	  in >> u >> v;
+	  if(in.eof())
+	    continue;
 	  while(boost::num_vertices(this->m_graph) <= std::max(u, v))
 	    boost::add_vertex(this->m_graph);
 	  
@@ -348,6 +352,8 @@ namespace SBL
 	    {
 	      FT w;
 	      in >> w;
+	      if(in.eof())
+		continue;
 	      boost::put(boost::edge_weight, this->m_graph, *it, w);
 	      it++;
 	    }
