@@ -436,8 +436,10 @@ namespace SBL
 		  //this means that leader_u was already visited and
 		  //its associated minimum was already set to the
 		  //minimum it merges to
-		  assert(uf_minima[leader_u->get_union_find_index()] != leader_u->data());
-		  uf_minima[v->get_union_find_index()] = uf_minima[leader_u->get_union_find_index()];
+		  if(uf_minima[leader_u->get_union_find_index()] != leader_u->data())
+		    uf_minima[v->get_union_find_index()] = uf_minima[leader_u->get_union_find_index()];
+		  else
+		    uf_minima[leader_u->get_union_find_index()] = uf_minima[v->get_union_find_index()];
 
 		}
 		  
