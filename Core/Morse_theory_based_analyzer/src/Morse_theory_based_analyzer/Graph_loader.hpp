@@ -337,6 +337,8 @@ namespace SBL
 	  in >> u >> v;
 	  if(in.eof())
 	    continue;
+	  if(u == v)
+	    continue;
 	  while(boost::num_vertices(this->m_graph) <= std::max(u, v))
 	    boost::add_vertex(this->m_graph);
 	  

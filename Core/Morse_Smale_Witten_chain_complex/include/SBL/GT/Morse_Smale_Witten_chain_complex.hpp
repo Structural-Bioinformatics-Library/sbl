@@ -477,6 +477,13 @@ namespace SBL
       assert(this->is_pure_abstract_critical_vertex(u) || 
 	     (this->get_Morse_function_value(v) < this->get_Morse_function_value(u)));
       this->m_dag.add_edge(u, v);
+
+      if(this->is_pure_abstract_critical_vertex(u))
+	{
+	  for(Faces_iterator it = this->faces_begin(u); it != this->faces_end(u); it++)
+	    if(it == this->faces_begin(u) || this->m_dag[u].lower_bound < this->get_lower_bound_of_stable_manifold(*it))
+	      this->m_dag[u].lower_bound = this->get_lower_bound_of_stable_manifold(*it);
+	}
     }
 
     template <class MorseFunction, class StableManifoldTraits>
@@ -666,16 +673,9 @@ namespace SBL
     T_Morse_Smale_Witten_chain_complex<MorseFunction, StableManifoldTraits>::
     get_Morse_function_value(Critical_vertex u)
     {
-      //if pure abstract critical vertex, the best estimation is the max of upper bounds of the faces of u.
-      if(this->is_pure_abstract_critical_vertex(u))
-	{
-	  FT lower_bound = 0;
-	  for(Faces_iterator it = this->faces_begin(u); it != this->faces_end(u); it++)
-	    if(it == this->faces_begin(u) || lower_bound < this->get_upper_bound_of_stable_manifold(*it))
-	      lower_bound = this->get_upper_bound_of_stable_manifold(*it);
-	  return lower_bound;
-	}
-      else if(this->is_abstract_critical_vertex(u))
+      assert(!this->is_pure_abstract_critical_vertex(u) || this->get_number_of_faces(u) > 0);
+      //if pure abstract critical vertex, the best estimation is the max of lower bounds of the faces of u.
+      if(this->is_abstract_critical_vertex(u))
 	return this->m_dag[u].lower_bound;
       else
 	return (*this->m_Morse_function)(this->m_dag[u].critical_point);
@@ -737,7 +737,7 @@ namespace SBL
       //saddle becomes a normal saddle.
       if(F.size() < 3)
 	{
-	  if(!this->is_abstract_critical_vertex(u))
+	  if(!this->is_abstract_critical_vertex(v))
 	    this->add_point_to_stable_manifold(this->get_critical_point(v), lowest_minimum);
 	  StableManifoldTraits::merge_in(this->get_stable_manifold(v), this->get_stable_manifold(lowest_minimum));
 	  if(this->get_upper_bound_of_stable_manifold(lowest_minimum) < this->get_upper_bound_of_stable_manifold(v))
