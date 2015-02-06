@@ -6,10 +6,19 @@ Pharma - drug discovery
 
 Evry'14 Thematic Research School: Systems Biology of drug discovery
 
-Nicolas Froloff (Dassault Systems, Velizy, FR) and Cécile Bonnard (Sobios, Boulogne, FR)
-
 Antoine Bril (Centre de Recherches Servier, Suresnes, FR)
 
+
+Nicolas Froloff (Dassault Systems, Velizy, FR) and Cécile Bonnard (Sobios, Boulogne, FR)
+http://accelrys.com/  -> Dassault Systemes
+Victor.MILMAN@3ds.com (contact Judith Rommel)
+http://accelrys.com/innovation/biovia-science-council/
+
+http://www.schrodinger.com/
+
+
+Sanofi:
+jean-philippe.Rameau@sanofi.com
 
 Mass spec
 %%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
