@@ -342,7 +342,7 @@ namespace SBL
 
       if(Self::s_edge_weights_file_name.compare("") != 0)
 	{
-	  std::ifstream in(this->m_edge_weights_file_name.c_str());
+	  std::ifstream in(this->s_edge_weights_file_name.c_str());
 	  Edges_iterator it = boost::edges(this->m_graph).first;
 	  while(!in.eof() && it != boost::edges(this->m_graph).second)
 	    {
