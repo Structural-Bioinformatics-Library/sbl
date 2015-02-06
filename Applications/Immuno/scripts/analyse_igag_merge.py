@@ -542,14 +542,25 @@ for key in frontiers_lengths_at_interface_all:
 
     if sum(frontiers_lengths_at_interface_all[key]) != 0:
         plots.make_fig_and_stats_general_correlations(curvature_IG, frontiers_lengths_at_interface_all[key], 
-                                                      "Curvature, IG side (atoms)",
+                                                      "Curvature, IG side",
                                                       "Length of %s-%s frontier ( " % key +  r"$\AA$)", 
-                                                      "frontier_%s-%s_length_at_interface_vs_curvature" % key)
+                                                      "frontier_%s-%s_length_at_interface_vs_curvature_IG" % key)
+
+    if sum(frontiers_lengths_at_interface_all[key]) != 0:
+        plots.make_fig_and_stats_general_correlations(curvature_IG, frontiers_lengths_all[key], 
+                                                      "Curvature, IG side",
+                                                      "Length of %s-%s frontier ( " % key +  r"$\AA$)", 
+                                                      "frontier_%s-%s_length_vs_curvature_IG" % key)
     if sum(frontiers_lengths_all[key]) != 0:
-        plots.make_fig_and_stats_general_correlations( curvature_Ag, frontiers_lengths_all[key],
-                                                       "Curvature, Ag side (atoms)", 
+        plots.make_fig_and_stats_general_correlations(curvature_Ag, frontiers_lengths_at_interface_all[key],
+                                                       "Curvature, Ag side", 
                                                       "Length of %s-%s frontier ( " % key +  r"$\AA$)", 
-                                                      "frontier_%s-%s_length_vs_curvature" % key)
+                                                      "frontier_%s-%s_length_at_interface_vs_curvature_Ag" % key)
+    if sum(frontiers_lengths_all[key]) != 0:
+        plots.make_fig_and_stats_general_correlations(curvature_Ag, frontiers_lengths_all[key],
+                                                       "Curvature, Ag side", 
+                                                      "Length of %s-%s frontier ( " % key +  r"$\AA$)", 
+                                                      "frontier_%s-%s_length_vs_curvature_Ag" % key)
 
 
 # number of connected components at interface
