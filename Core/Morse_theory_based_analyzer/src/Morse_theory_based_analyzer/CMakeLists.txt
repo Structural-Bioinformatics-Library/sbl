@@ -16,5 +16,6 @@ if(SBL_FOUND)
   create_sbl_application(sbl-Morse-theory-based-analyzer-nng-euclid-density-distance) 
   create_sbl_application(sbl-Morse-theory-based-analyzer-nng-euclid) 
   create_sbl_application(sbl-Morse-theory-based-analyzer-wg) 
+  create_sbl_application(sbl-Morse-theory-based-analyzer-vwg) 
 
 endif()

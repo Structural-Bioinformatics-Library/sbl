@@ -51,8 +51,10 @@ namespace SBL
   { 
 
     //List of classes
-    template <class GraphType, class GetWeight, bool IsAbstract1Saddle>
+    template <class GraphType, class GetWeight>
     class T_Morse_Smale_Witten_chain_complex_from_weighted_graph_builder;
+    template <class GraphType, class GetVertexWeight>
+    class T_Morse_Smale_Witten_chain_complex_from_vertex_weighted_graph_builder;
   
     /**
        \addPackageComponent{Morse_Smale_Witten_chain_complex, T_Morse_Smale_Witten_chain_complex_from_weighted_graph_builder,
@@ -66,7 +68,7 @@ namespace SBL
 
        }
     */
-    template <class GraphType, class GetWeight, bool IsAbstract1Saddle = true>
+    template <class GraphType, class GetWeight>
     class T_Morse_Smale_Witten_chain_complex_from_weighted_graph_builder
     {
 
@@ -74,8 +76,7 @@ namespace SBL
 
     public:
 
-      typedef T_Morse_Smale_Witten_chain_complex_from_weighted_graph_builder<GraphType, GetWeight,
-									     IsAbstract1Saddle>             Self;
+      typedef T_Morse_Smale_Witten_chain_complex_from_weighted_graph_builder<GraphType, GetWeight>          Self;
 
       typedef GraphType                                                                                     Graph;
 
@@ -138,12 +139,96 @@ namespace SBL
       //! @}
 
     };//end class T_Morse_Smale_Witten_chain_complex_from_weighted_graph_builder
+  
+    /**
+       \addPackageComponent{Morse_Smale_Witten_chain_complex, T_Morse_Smale_Witten_chain_complex_from_vertex_weighted_graph_builder,
+       Builds the Morse Smale Witten chain complex from a vertex weighted graph,
+
+       \details 
+
+       \tparam GraphType Graph from which the complex is constructed.
+
+       \tparam MorseFunctionBase Base height function returning the height of a vertex of a given graph.
+
+       }
+    */
+    template <class GraphType, class GetVertexWeight>
+    class T_Morse_Smale_Witten_chain_complex_from_vertex_weighted_graph_builder 
+    {
+
+      //Types
+
+    public:
+
+      typedef T_Morse_Smale_Witten_chain_complex_from_vertex_weighted_graph_builder<GraphType, 
+										    GetVertexWeight>        Self;
+
+      typedef GraphType                                                                                     Graph;
+
+      typedef boost::graph_traits<GraphType>                                                                Graph_traits;
+
+      typedef typename Graph_traits::vertex_descriptor                                                      Vertex;
+
+      typedef typename Graph_traits::edge_descriptor                                                        Edge;
+
+      class Morse_function
+      {
+
+      public:
+
+	typedef typename GetVertexWeight::value_type Point;
+	
+	typedef typename GetVertexWeight::FT         FT;
+
+      private:
+
+	const Graph* m_graph;
+
+      public:
+
+	inline Morse_function(const Graph* graph = NULL)
+	  : m_graph(graph)
+	{
+	}
+
+	inline void set_graph(const Graph* graph)
+	{
+	  this->m_graph = graph;
+	}
+
+	inline FT operator()(Vertex p)const
+	{
+	  return GetVertexWeight()(p, *this->m_graph);
+	}
+
+      };
+
+      typedef T_Stable_manifold_as_list_traits<Vertex>                                                      Stable_manifold_traits;
+
+      typedef T_Morse_Smale_Witten_chain_complex<Morse_function, Stable_manifold_traits>                    Morse_Smale_Witten_chain_complex;
+
+    private:
+
+      typedef typename Morse_Smale_Witten_chain_complex::Critical_vertex                                    Critical_vertex;
+
+      //! \name Functors
+      //! @{
+
+    public:  
+
+      inline void operator()(const Graph& G, Morse_Smale_Witten_chain_complex& complex, const Morse_function& function)const;
+
+      inline void operator()(const Graph& G, Morse_Smale_Witten_chain_complex& complex)const;
+
+      //! @}
+
+    };//end class T_Morse_Smale_Witten_chain_complex_from_vertex_weighted_graph_builder
 
     //Implementation
 
-    template <class GraphType, class GetWeight, bool IsAbstract1Saddle>
+    template <class GraphType, class GetWeight>
     void
-    T_Morse_Smale_Witten_chain_complex_from_weighted_graph_builder<GraphType, GetWeight, IsAbstract1Saddle>::
+    T_Morse_Smale_Witten_chain_complex_from_weighted_graph_builder<GraphType, GetWeight>::
     operator()(const Graph& G, Morse_Smale_Witten_chain_complex& complex, const Morse_function& function)const
     {
       function.set_graph(&G);
@@ -165,9 +250,9 @@ namespace SBL
 	}
     }
 
-    template <class GraphType, class GetWeight, bool IsAbstract1Saddle>
+    template <class GraphType, class GetWeight>
     void
-    T_Morse_Smale_Witten_chain_complex_from_weighted_graph_builder<GraphType, GetWeight, IsAbstract1Saddle>::
+    T_Morse_Smale_Witten_chain_complex_from_weighted_graph_builder<GraphType, GetWeight>::
     operator()(const Graph& G, Morse_Smale_Witten_chain_complex& complex)const
     {
       complex.get_Morse_function().set_graph(&G);
@@ -183,6 +268,53 @@ namespace SBL
       for(typename Graph_traits::edge_iterator it = boost::edges(G).first; it != boost::edges(G).second; it++)
 	{
 	  Critical_vertex v = complex.add_abstract_critical_vertex(complex.get_Morse_function()(*it), 1);
+	  complex.connect_critical_vertices(v, vertices_map[boost::source(*it, G)]);
+	  complex.connect_critical_vertices(v, vertices_map[boost::target(*it, G)]);
+	}
+    }
+
+    template <class GraphType, class GetVertexWeight>
+    void
+    T_Morse_Smale_Witten_chain_complex_from_vertex_weighted_graph_builder<GraphType, GetVertexWeight>::
+    operator()(const Graph& G, Morse_Smale_Witten_chain_complex& complex, const Morse_function& function)const
+    {
+      function.set_graph(&G);
+      complex.set_Morse_function(function);
+
+      std::map<Vertex, Critical_vertex> vertices_map;
+
+      for(typename Graph_traits::vertex_iterator it = boost::vertices(G).first; it != boost::vertices(G).second; it++)
+	{
+	  Critical_vertex u = complex.add_critical_vertex(*it, 0);
+	  vertices_map.insert(std::make_pair(*it, u));
+	}
+      
+      for(typename Graph_traits::edge_iterator it = boost::edges(G).first; it != boost::edges(G).second; it++)
+	{
+	  Critical_vertex v = complex.add_abstract_critical_vertex(function(*it), 1);
+	  complex.connect_critical_vertices(v, vertices_map[boost::source(*it, G)]);
+	  complex.connect_critical_vertices(v, vertices_map[boost::target(*it, G)]);
+	}
+    }
+
+    template <class GraphType, class GetVertexWeight>
+    void
+    T_Morse_Smale_Witten_chain_complex_from_vertex_weighted_graph_builder<GraphType, GetVertexWeight>::
+    operator()(const Graph& G, Morse_Smale_Witten_chain_complex& complex)const
+    {
+      complex.get_Morse_function().set_graph(&G);
+
+      std::map<Vertex, Critical_vertex> vertices_map;
+
+      for(typename Graph_traits::vertex_iterator it = boost::vertices(G).first; it != boost::vertices(G).second; it++)
+	{
+	  Critical_vertex u = complex.add_critical_vertex(*it, 0);
+	  vertices_map.insert(std::make_pair(*it, u));
+	}
+      
+      for(typename Graph_traits::edge_iterator it = boost::edges(G).first; it != boost::edges(G).second; it++)
+	{
+	  Critical_vertex v = complex.add_abstract_critical_vertex(1);
 	  complex.connect_critical_vertices(v, vertices_map[boost::source(*it, G)]);
 	  complex.connect_critical_vertices(v, vertices_map[boost::target(*it, G)]);
 	}
