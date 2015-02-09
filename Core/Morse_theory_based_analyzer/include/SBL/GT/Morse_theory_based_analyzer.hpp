@@ -169,7 +169,7 @@ namespace SBL
 
     public:
 
-      inline const FT& get_Morse_function_value(Disconnectivity_vertex u)const;
+      inline FT get_Morse_function_value(Disconnectivity_vertex u)const;
 
       inline const Point& get_point(Disconnectivity_vertex u)const;
   
@@ -413,6 +413,7 @@ namespace SBL
 		      this->m_persistence_diagram.insert(std::make_pair(min_dying, saddle_merging));
 		    }
 		  uf_minima[leader_u->get_union_find_index()] = uf_minima[v->get_union_find_index()];
+
 		}
 	      else
 		{
@@ -431,15 +432,15 @@ namespace SBL
 		  //necessarily leader_u. If both have the same Morse
 		  //function value (degenerate case), we have to
 		  //update carefully the minima associated to these
-		  //vertices. We have the three following cases:
-
-		  //-- leader_u is a min : since leader_u <= v, we update the min of v as the min of leader u
-
-		  //-- leader_u is not a min : we update the min of leader_u as the min of v
-		  if(this->m_complex->get_Morse_index(leader_u->data()) == 0)
+		  //vertices. In all cases, if min of leader_u <= v,
+		  //this means that leader_u was already visited and
+		  //its associated minimum was already set to the
+		  //minimum it merges to
+		  if(uf_minima[leader_u->get_union_find_index()] != leader_u->data())
 		    uf_minima[v->get_union_find_index()] = uf_minima[leader_u->get_union_find_index()];
 		  else
 		    uf_minima[leader_u->get_union_find_index()] = uf_minima[v->get_union_find_index()];
+
 		}
 		  
 	      leader_u = uf.union_sets(leader_u, v);
@@ -458,7 +459,7 @@ namespace SBL
     }
 
     template <class MorseSmaleWittenChainComplex>
-    const typename T_Morse_theory_based_analyzer<MorseSmaleWittenChainComplex>::FT&
+    typename T_Morse_theory_based_analyzer<MorseSmaleWittenChainComplex>::FT
     T_Morse_theory_based_analyzer<MorseSmaleWittenChainComplex>::
     get_Morse_function_value(Disconnectivity_vertex u)const
     {

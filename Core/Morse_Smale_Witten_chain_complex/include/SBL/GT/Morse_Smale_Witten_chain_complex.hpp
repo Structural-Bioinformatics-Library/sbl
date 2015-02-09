@@ -142,7 +142,7 @@ namespace SBL
 
       typedef typename StableManifoldTraits::Stable_manifold                           Stable_manifold;
 
-      struct Vertex_property;
+      class Vertex_property;
 
       typedef SBL::CADS::T_Directed_acyclic_graph_with_layers<Vertex_property>         Directed_acyclic_graph;
 
@@ -195,9 +195,16 @@ namespace SBL
       //! add a critical vertex that has no critical point.
       inline Critical_vertex add_abstract_critical_vertex(const FT& lower_bound, Morse_index_type k);
 
+      //! add a critical vertex that has no critical point and no estimation of its lower bound.
+      inline Critical_vertex add_abstract_critical_vertex(Morse_index_type k);
+
       inline Critical_vertex add_critical_vertex(const Point& p, Morse_index_type k);
 
+      //! abstract means no point associated to the vertex.
       inline bool is_abstract_critical_vertex(Critical_vertex u)const;
+
+      //! pure abstract means abstract with no estimated lower bound.
+      inline bool is_pure_abstract_critical_vertex(Critical_vertex u)const;
 
       inline const Point& get_critical_point(Critical_vertex u);
 
@@ -242,7 +249,7 @@ namespace SBL
 
       inline FT get_lower_bound_of_stable_manifold(Critical_vertex u);
 
-      inline const FT& get_upper_bound_of_stable_manifold(Critical_vertex u);
+      inline FT get_upper_bound_of_stable_manifold(Critical_vertex u);
 
       //! @}
       //! \name Morse Function
@@ -258,6 +265,8 @@ namespace SBL
 
       inline FT get_Morse_function_value(const Point& p);
 
+
+      //! todo: comment on pure abstract saddles (return lower bound)
       inline FT get_Morse_function_value(Critical_vertex u);
 
       inline void cancel_pair(Critical_vertex u, Critical_vertex v);
@@ -309,18 +318,35 @@ namespace SBL
     }
     
     template <class MorseFunction, class StableManifoldTraits>
-    struct T_Morse_Smale_Witten_chain_complex<MorseFunction, StableManifoldTraits>::
+    class T_Morse_Smale_Witten_chain_complex<MorseFunction, StableManifoldTraits>::
       Vertex_property
     {
+
+    public:
+
       Stable_manifold stable_manifold;
       
       bool            has_critical_point;
+      
+      bool            has_lower_bound;
       
       Point           critical_point;
       
       FT              lower_bound;
       
       FT              upper_bound;
+
+    public:
+
+      inline Vertex_property(void)
+	: stable_manifold(),
+	  has_critical_point(false),
+	  has_lower_bound(false),
+	  critical_point(),
+	  lower_bound(0),
+	  upper_bound(0)
+      {
+      }
 
       //! \cond INTERNAL_PUBLIC_METHODS
 
@@ -335,7 +361,9 @@ namespace SBL
 	ar & boost::serialization::make_nvp("has_critical_point", has_critical_point);
 	if(has_critical_point)
 	  ar & boost::serialization::make_nvp("critical_point", critical_point);
-	ar & boost::serialization::make_nvp("lower_bound", lower_bound);
+	ar & boost::serialization::make_nvp("has_lower_bound", has_lower_bound);
+	if(has_lower_bound)
+	  ar & boost::serialization::make_nvp("lower_bound", lower_bound);
 	ar & boost::serialization::make_nvp("upper_bound", upper_bound);
       }
     }; // end struct Vertex_property
@@ -377,8 +405,23 @@ namespace SBL
 	this->m_dag.increment_maximal_height();
       Critical_vertex u = this->m_dag.add_vertex(k);
       this->m_dag[u].has_critical_point = false;
+      this->m_dag[u].has_lower_bound = true;
       this->m_dag[u].lower_bound = lower_bound;
       this->m_dag[u].upper_bound = lower_bound;
+      return u;
+    }
+
+    template <class MorseFunction, class StableManifoldTraits>
+    typename T_Morse_Smale_Witten_chain_complex<MorseFunction, StableManifoldTraits>::Critical_vertex
+    T_Morse_Smale_Witten_chain_complex<MorseFunction, StableManifoldTraits>::
+    add_abstract_critical_vertex(Morse_index_type k)
+    {
+      assert(k > 0);
+      while(this->m_dag.get_number_of_layers() <= k)
+	this->m_dag.increment_maximal_height();
+      Critical_vertex u = this->m_dag.add_vertex(k);
+      this->m_dag[u].has_critical_point = false;
+      this->m_dag[u].has_lower_bound = false;
       return u;
     }
 
@@ -391,6 +434,7 @@ namespace SBL
 	this->m_dag.increment_maximal_height();
       Critical_vertex u = this->m_dag.add_vertex(k);
       this->m_dag[u].has_critical_point = true;
+      this->m_dag[u].has_lower_bound = true;
       this->m_dag[u].critical_point = p;
       this->m_dag[u].lower_bound = this->get_Morse_function_value(p);
       this->m_dag[u].upper_bound = this->m_dag[u].lower_bound;
@@ -403,6 +447,14 @@ namespace SBL
     is_abstract_critical_vertex(Critical_vertex u)const
     {
       return !this->m_dag[u].has_critical_point;
+    }
+
+    template <class MorseFunction, class StableManifoldTraits>
+    bool
+    T_Morse_Smale_Witten_chain_complex<MorseFunction, StableManifoldTraits>::
+    is_pure_abstract_critical_vertex(Critical_vertex u)const
+    {
+      return this->is_abstract_critical_vertex(u) && !this->m_dag[u].has_lower_bound;
     }
 
     template <class MorseFunction, class StableManifoldTraits>
@@ -420,10 +472,23 @@ namespace SBL
     connect_critical_vertices(Critical_vertex u, Critical_vertex v)
     {
       assert(this->get_Morse_index(u) == this->get_Morse_index(v) + 1);
-      //for monkey saddles, disable the assert
-      //      assert(this->get_number_of_faces(u) < this->get_Morse_index(u) + 1);
-      assert(this->get_Morse_function_value(v) < this->get_Morse_function_value(u));
+
+      //u is pure abstract or has a lower Morse function value
+      assert(this->is_pure_abstract_critical_vertex(u) || 
+	     (this->get_Morse_function_value(v) < this->get_Morse_function_value(u)));
       this->m_dag.add_edge(u, v);
+
+      if(this->is_pure_abstract_critical_vertex(u))
+	{
+	  for(Faces_iterator it = this->faces_begin(u); it != this->faces_end(u); it++)
+	    {
+	      //the following comparison does not compile on Romain's computer: to investigate why... 
+	      FT l = this->m_dag[u].lower_bound;
+	      FT r = this->get_lower_bound_of_stable_manifold(*it);
+	      if(it == this->faces_begin(u) || l < r)
+		this->m_dag[u].lower_bound = this->get_lower_bound_of_stable_manifold(*it);
+	    }
+	}
     }
 
     template <class MorseFunction, class StableManifoldTraits>
@@ -547,7 +612,7 @@ namespace SBL
 
       FT upper_bound = (*this->m_Morse_function)(p);
       StableManifoldTraits::add_point(p, this->get_stable_manifold(u));
-      if(this->m_dag[u].upper_bound < upper_bound)
+      if(this->get_upper_bound_of_stable_manifold(u) < upper_bound)
 	this->m_dag[u].upper_bound = upper_bound;
     }
 
@@ -568,11 +633,14 @@ namespace SBL
     }
 
     template <class MorseFunction, class StableManifoldTraits>
-    const typename T_Morse_Smale_Witten_chain_complex<MorseFunction, StableManifoldTraits>::FT&
+    typename T_Morse_Smale_Witten_chain_complex<MorseFunction, StableManifoldTraits>::FT
     T_Morse_Smale_Witten_chain_complex<MorseFunction, StableManifoldTraits>::
     get_upper_bound_of_stable_manifold(Critical_vertex u)
     {
-      return this->m_dag[u].upper_bound;
+      if(this->is_pure_abstract_critical_vertex(u) && this->get_stable_manifold(u).size() == 0) 
+	return this->get_lower_bound_of_stable_manifold(u);
+      else
+	return this->m_dag[u].upper_bound;
     }
 
     template <class MorseFunction, class StableManifoldTraits>
@@ -610,6 +678,8 @@ namespace SBL
     T_Morse_Smale_Witten_chain_complex<MorseFunction, StableManifoldTraits>::
     get_Morse_function_value(Critical_vertex u)
     {
+      assert(!this->is_pure_abstract_critical_vertex(u) || this->get_number_of_faces(u) > 0);
+      //if pure abstract critical vertex, the best estimation is the max of lower bounds of the faces of u.
       if(this->is_abstract_critical_vertex(u))
 	return this->m_dag[u].lower_bound;
       else
@@ -672,7 +742,7 @@ namespace SBL
       //saddle becomes a normal saddle.
       if(F.size() < 3)
 	{
-	  if(!this->is_abstract_critical_vertex(u))
+	  if(!this->is_abstract_critical_vertex(v))
 	    this->add_point_to_stable_manifold(this->get_critical_point(v), lowest_minimum);
 	  StableManifoldTraits::merge_in(this->get_stable_manifold(v), this->get_stable_manifold(lowest_minimum));
 	  if(this->get_upper_bound_of_stable_manifold(lowest_minimum) < this->get_upper_bound_of_stable_manifold(v))
