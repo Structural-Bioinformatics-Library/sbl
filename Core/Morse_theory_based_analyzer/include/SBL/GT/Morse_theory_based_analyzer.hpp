@@ -169,7 +169,7 @@ namespace SBL
 
     public:
 
-      inline const FT& get_Morse_function_value(Disconnectivity_vertex u)const;
+      inline FT get_Morse_function_value(Disconnectivity_vertex u)const;
 
       inline const Point& get_point(Disconnectivity_vertex u)const;
   
@@ -459,7 +459,7 @@ namespace SBL
     }
 
     template <class MorseSmaleWittenChainComplex>
-    const typename T_Morse_theory_based_analyzer<MorseSmaleWittenChainComplex>::FT&
+    typename T_Morse_theory_based_analyzer<MorseSmaleWittenChainComplex>::FT
     T_Morse_theory_based_analyzer<MorseSmaleWittenChainComplex>::
     get_Morse_function_value(Disconnectivity_vertex u)const
     {

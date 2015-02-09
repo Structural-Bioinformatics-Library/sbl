@@ -481,8 +481,13 @@ namespace SBL
       if(this->is_pure_abstract_critical_vertex(u))
 	{
 	  for(Faces_iterator it = this->faces_begin(u); it != this->faces_end(u); it++)
-	    if(it == this->faces_begin(u) || this->m_dag[u].lower_bound < this->get_lower_bound_of_stable_manifold(*it))
-	      this->m_dag[u].lower_bound = this->get_lower_bound_of_stable_manifold(*it);
+	    {
+	      //the following comparison does not compile on Romain's computer: to investigate why... 
+	      FT l = this->m_dag[u].lower_bound;
+	      FT r = this->get_lower_bound_of_stable_manifold(*it);
+	      if(it == this->faces_begin(u) || l < r)
+		this->m_dag[u].lower_bound = this->get_lower_bound_of_stable_manifold(*it);
+	    }
 	}
     }
 
