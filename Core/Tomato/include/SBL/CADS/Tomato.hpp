@@ -17,17 +17,17 @@ namespace SBL{
 
 
     //i===============================================================================
-    // Takes as input the el_graph data structure , and produces the  union-find data structure, 
+    // Takes as input a graph data structure , and produces the  union-find data structure, 
     // where one node of UF represents an EL_sample
     // 
     //i===============================================================================
 
-    template <class Graph, class GetHeight>
+    template <class Graph, class GetHeight, class GetApproximatedGradient>
     class T_Tomato{
 
     public:
  
-      typedef T_Tomato<Graph, GetHeight>                                                         Self;
+      typedef T_Tomato<Graph, GetHeight, GetApproximatedGradient>                                Self;
 
       typedef typename boost::graph_traits<Graph>                                                Graph_traits;
 
@@ -81,7 +81,7 @@ namespace SBL{
   
 
     protected:  
-      Graph& m_el_graph;
+      Graph& m_G;
 
       Union_find_engine       m_ufe;
 
@@ -108,7 +108,7 @@ namespace SBL{
     protected:
 
       double get_abs_delta_height(EL_sample_ptr u, EL_sample_ptr v)const{
-	double delta = GetHeight()(u) - GetHeight(v);
+	double delta = GetHeight()(u) - GetHeight()(v);
 	if(delta < 0)
 	  delta *= -1;
 	return delta;
@@ -127,8 +127,8 @@ namespace SBL{
 
       double get_pers_delta(void)const{return this->m_pers_delta;}
   
-      T_Tomato(Graph& el_graph, double pers_delta, Intervals& ps_intervals) : 
-	m_el_graph(el_graph), m_pers_delta(pers_delta), m_ps_intervals(ps_intervals),do_merge_counts(2, 0){
+      T_Tomato(Graph& G, double pers_delta, Intervals& ps_intervals) : 
+	m_G(G), m_pers_delta(pers_delta), m_ps_intervals(ps_intervals),do_merge_counts(2, 0){
 	this->init();
 	this->compute_basins();
       }
@@ -232,7 +232,7 @@ namespace SBL{
 	// std::cout << uf_u->data()->get_ii() << " processing" << std::endl;
 	for(InputIterator it = begin; it != end; it++){
 
-	  EL_sample_ptr sample =  this->m_el_graph[*it];
+	  EL_sample_ptr sample =  this->m_G[*it];
 
 	  bool b = this->process_for_one_neighbour(uf_u, uf_lowest_neighbor, sample);
 	  //	std::cout << uf_u->data()->get_ii() << " " << b << " " << is_saddle_of_index(uf_u->data(), 1) << std::endl;
@@ -310,10 +310,10 @@ namespace SBL{
 
 
 
-    template <class Graph, class GetHeight>
-    void T_Tomato<Graph, GetHeight>::prepare_UF_nodes()
+    template <class Graph, class GetHeight, class GetApproximatedGradient>
+    void T_Tomato<Graph, GetHeight, GetApproximatedGradient>::prepare_UF_nodes()
     {
-      Vertex_iterator vib = boost::vertices(this->m_el_graph).first,vie = boost::vertices(this->m_el_graph).second;
+      Vertex_iterator vib = boost::vertices(this->m_G).first,vie = boost::vertices(this->m_G).second;
 
       unsigned n = std::distance(vib,vie);
   
@@ -324,7 +324,7 @@ namespace SBL{
 
 	Vertex u = *vib;
       
-	EL_sample_ptr sample_u = this->m_el_graph[u];
+	EL_sample_ptr sample_u = this->m_G[u];
 
 	UF_node_handle h = this->m_ufe.make_set(sample_u);//this is make_set
 
@@ -337,8 +337,8 @@ namespace SBL{
   
     }
 
-    template <class Graph, class GetHeight>
-    void T_Tomato<Graph, GetHeight>::sort_UF_nodes_by_increasing_height()
+    template <class Graph, class GetHeight, class GetApproximatedGradient>
+    void T_Tomato<Graph, GetHeight, GetApproximatedGradient>::sort_UF_nodes_by_increasing_height()
     {
       // sort
       std::sort(this->uf_nodes_els.begin(), this->uf_nodes_els.end(), UF_node_height_cmp() ); 
@@ -347,8 +347,8 @@ namespace SBL{
 
     // u and v are the 2 nodes onto which we have just performed UF
     // 1. grab the mins of the 2 cc and see which one is the lowest 
-    template <class Graph, class GetHeight>
-    void T_Tomato<Graph, GetHeight>::
+    template <class Graph, class GetHeight, class GetApproximatedGradient>
+    void T_Tomato<Graph, GetHeight, GetApproximatedGradient>::
     merge_highest_into_lowest_and_update_map(const UF_node_handle u, const UF_node_handle v, bool check)
     {
       // 1. grab the leaders of the cc of u and v
@@ -402,8 +402,8 @@ namespace SBL{
   
 
     }
-    template <class Graph, class GetHeight>
-    typename T_Tomato<Graph, GetHeight>::UF_node_handle T_Tomato<Graph, GetHeight>::
+    template <class Graph, class GetHeight, class GetApproximatedGradient>
+    typename T_Tomato<Graph, GetHeight, GetApproximatedGradient>::UF_node_handle T_Tomato<Graph, GetHeight, GetApproximatedGradient>::
     get_uf_node_lowest_neighbour(UF_node_handle uf_u)
     {
    
@@ -417,7 +417,7 @@ namespace SBL{
       Vertex u = sample->get_ii();
   
       //fetch the lowest neighbour of u, 's' for simple represents the gradient option, third bool stands for the direction of grad lowst = true, highest = false
-      Vertex lowest_neighbor = this->m_el_graph.get_approx_gradient(u, this->m_el_graph.get_nn_graph(), true, 's');
+      Vertex lowest_neighbor = GetApproximatedGradient()(u, this->m_G);
     
       //if is min
       if(u == lowest_neighbor) { 
@@ -427,13 +427,13 @@ namespace SBL{
 
       // else   m_leader2min.insert( std::make_pair(uf_u, sample) );
 
-      EL_sample_ptr sample_lowest_neighbor =  this->m_el_graph[lowest_neighbor];
+      EL_sample_ptr sample_lowest_neighbor =  this->m_G[lowest_neighbor];
 
       return  this->get_UF_node_of(sample_lowest_neighbor);
     }
 
-    template <class Graph, class GetHeight>
-    bool T_Tomato<Graph, GetHeight>::
+    template <class Graph, class GetHeight, class GetApproximatedGradient>
+    bool T_Tomato<Graph, GetHeight, GetApproximatedGradient>::
     do_merge(EL_sample_ptr u, EL_sample_ptr v, EL_sample_ptr u_min, EL_sample_ptr v_min)
     {  
       assert(this->m_pers_delta >= 0);
@@ -461,8 +461,8 @@ namespace SBL{
 
     //////////////////////////////////////////////////////////////////////////////////////////
 
-    template <class Graph, class GetHeight>
-    void  T_Tomato<Graph, GetHeight>::
+    template <class Graph, class GetHeight, class GetApproximatedGradient>
+    void  T_Tomato<Graph, GetHeight, GetApproximatedGradient>::
     process_lower_star_saddle_status(UF_node_handle u, UF_node_handle lowest_neighbour)
     {
       // NNG node and EL sample for node whose neighbors are checked not a
@@ -470,30 +470,26 @@ namespace SBL{
       if (GetHeight()(u->data()) ==  GetHeight()(lowest_neighbour->data())) 
 	return;
 
-      std::vector<Vertex> adjacent_vertices;
-
-      this->m_el_graph.get_neighbours_of(u->data()->get_ii(), this->m_el_graph.get_nn_graph(), std::back_inserter(adjacent_vertices));
-
-      assert(!adjacent_vertices.empty());
-
       // process the neighbours
-      this->process_for_all_neighbours_of(u, lowest_neighbour, adjacent_vertices.begin(), adjacent_vertices.end());
+      this->process_for_all_neighbours_of(u, lowest_neighbour, 
+					  boost::adjacent_vertices(u->data()->get_ii(), this->m_G).first, 
+					  boost::adjacent_vertices(u->data()->get_ii(), this->m_G).second);
 			   
     }
     //ok
 
     ///////////////////////////////////////////////////////////////////////////////
   
-    template <class Graph, class GetHeight>
-    bool  T_Tomato<Graph, GetHeight>::
+    template <class Graph, class GetHeight, class GetApproximatedGradient>
+    bool  T_Tomato<Graph, GetHeight, GetApproximatedGradient>::
     is_already_connected(EL_sample_ptr min_1, EL_sample_ptr min_2){
 
       return this->m_paired_mins.find(std::make_pair(min_1, min_2)) != this->m_paired_mins.end();
     }
 
 
-    template <class Graph, class GetHeight>
-    bool  T_Tomato<Graph, GetHeight>::
+    template <class Graph, class GetHeight, class GetApproximatedGradient>
+    bool  T_Tomato<Graph, GetHeight, GetApproximatedGradient>::
     process_for_one_neighbour(UF_node_handle uf_u, UF_node_handle uf_lowest_neighbour, EL_sample_ptr sample_neighbour){
 
       UF_node_handle uf_neighbour = this->get_UF_node_of(sample_neighbour);
@@ -547,12 +543,12 @@ namespace SBL{
     }
 
     ///////////////////////////////////////////////////////////////////////////////
-    template <class Graph, class GetHeight>
-    void T_Tomato<Graph, GetHeight>::set_infinite_pers_delta(){
+    template <class Graph, class GetHeight, class GetApproximatedGradient>
+    void T_Tomato<Graph, GetHeight, GetApproximatedGradient>::set_infinite_pers_delta(){
       set_pers_delta(uf_nodes_els.back(), uf_nodes_els.front());
     }
-    template <class Graph, class GetHeight>
-    void T_Tomato<Graph, GetHeight>::run_persistence(UF_node_handle u)
+    template <class Graph, class GetHeight, class GetApproximatedGradient>
+    void T_Tomato<Graph, GetHeight, GetApproximatedGradient>::run_persistence(UF_node_handle u)
     {
       // get lowest neighbour and insert into cpts[0] if the sample contained in u is a minima
   
@@ -568,8 +564,8 @@ namespace SBL{
 
     ///////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-    template <class Graph, class GetHeight>
-    void T_Tomato<Graph, GetHeight>::run_persistence_algo()
+    template <class Graph, class GetHeight, class GetApproximatedGradient>
+    void T_Tomato<Graph, GetHeight, GetApproximatedGradient>::run_persistence_algo()
     { std::cout<<std::setprecision(20);
       //if( m_pers_delta < 0) set_pers_delta(uf_nodes_els.back(), uf_nodes_els.front());
       run_persistence(uf_nodes_els.begin(), uf_nodes_els.end());
@@ -578,8 +574,8 @@ namespace SBL{
     }
 
   
-    template <class Graph, class GetHeight>
-    void T_Tomato<Graph, GetHeight>::compute_basins()
+    template <class Graph, class GetHeight, class GetApproximatedGradient>
+    void T_Tomato<Graph, GetHeight, GetApproximatedGradient>::compute_basins()
     {
       std::cout << "+++T_Tomato::compute_basins...\n";
 
@@ -592,8 +588,8 @@ namespace SBL{
       std::cout << "---T_Tomato::compute_basins\n\n";
     }
   
-    template <class Graph, class GetHeight>
-    void T_Tomato<Graph, GetHeight>::dump_basins(std::ostream& out)
+    template <class Graph, class GetHeight, class GetApproximatedGradient>
+    void T_Tomato<Graph, GetHeight, GetApproximatedGradient>::dump_basins(std::ostream& out)
     {
   
       Leaders_iterator lib = m_ufe.leaders_begin(), lie = m_ufe.leaders_end();
@@ -622,8 +618,8 @@ namespace SBL{
 
       }//all leaders
     }
-    template <class Graph, class GetHeight>
-    void T_Tomato<Graph, GetHeight>::dump_basin_node(EL_sample_ptr s, std::ostream& out){
+    template <class Graph, class GetHeight, class GetApproximatedGradient>
+    void T_Tomato<Graph, GetHeight, GetApproximatedGradient>::dump_basin_node(EL_sample_ptr s, std::ostream& out){
       boost::format fm("[ii:%d; e:%.3f;] ");
       fm %  s->get_ii() % GetHeight()(s) ;
       out<< fm.str();
