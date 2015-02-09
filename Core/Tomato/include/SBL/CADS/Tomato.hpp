@@ -65,20 +65,17 @@ namespace SBL{
       // Comparator to sort UF nodes by increasing height
       //ii-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
   
-      typedef typename std::vector<UF_node_handle>                   UF_nodes_vector;
+      typedef typename std::vector<Vertex>                   UF_nodes_vector;
   
       class UF_node_height_cmp{
 
       public:
 	Graph* m_G;
+
 	// for the comparator to access the property maps
     
-	bool operator()(UF_node_handle ufu, UF_node_handle ufv){
-	  EL_sample_ptr su, sv;
-	  su = ufu->data();
-	  sv = ufv->data(); 
-
-	  return GetHeight()(su) < GetHeight()(sv);
+	bool operator()(Vertex u, Vertex v){
+	  return GetHeight()(u, *this->m_G) < GetHeight()(v, *this->m_G);
 	}
       };
   
@@ -110,22 +107,20 @@ namespace SBL{
 
     protected:
 
-      double get_abs_delta_height(EL_sample_ptr u, EL_sample_ptr v)const{
-	double delta = GetHeight()(u) - GetHeight()(v);
+      double get_abs_delta_height(Vertex u, Vertex v)const{
+	double delta = GetHeight()(u, this->m_G) - GetHeight()(v, this->m_G);
 	if(delta < 0)
 	  delta *= -1;
 	return delta;
       }
 
-      void set_pers_delta(UF_node_handle u, UF_node_handle v){
-	this->m_pers_delta = get_abs_delta_height(u->data(), v->data());
+      void set_pers_delta(Vertex u, Vertex v){
+	this->m_pers_delta = get_abs_delta_height(u, v);
       }
       void set_pers_delta(double pers_delta){
 	this->m_pers_delta = pers_delta;
       }
   
-      UF_node_handle get_UF_node_of(EL_sample_ptr el) const {return this->uf_nodes_iis[el->get_ii()];  }
-
     public:
 
       double get_pers_delta(void)const{return this->m_pers_delta;}
@@ -178,7 +173,7 @@ namespace SBL{
 
       void dump_UF_nodes_sorted_by_increasing_height();
 
-      void dump_union_of(UF_node_handle& uf_u, UF_node_handle& uf_v);
+      void dump_union_of(Vertex u, Vertex v);
 
       // grab the lowest EL sample of a UF cc
   
@@ -187,30 +182,29 @@ namespace SBL{
       //     it = m_leader2min.find(uf_u);
       //   assert(it != m_leader2min.end() );
       //   return (*it).second;}
-      EL_sample_ptr get_min_of_component_of_leader(UF_node_handle uf_u){
+      Vertex get_min_of_component_of_leader(Vertex u){
 
-	EL_sample_ptr lowest;
-	lowest = uf_u->data();
+	Vertex lowest = u;
     
-	Independent_set_iterator lib = this->m_ufe.independent_set_begin(uf_u), lie = this->m_ufe.independent_set_end(uf_u);
+	Independent_set_iterator lib = this->m_ufe.independent_set_begin(this->m_ufe[u]), lie = this->m_ufe.independent_set_end(this->m_ufe[u]);
 
 	for(; lib != lie; lib++){
-	  EL_sample_ptr t = (*lib)->data();
-	  if( GetHeight()(lowest) > GetHeight()(t)) lowest = t;
+	  Vertex t = (*lib)->get_union_find_index();
+	  if(GetHeight()(lowest, this->m_G) > GetHeight()(t, this->m_G)) lowest = t;
 	}
-    
+	
 	return lowest;
       }
-      bool is_merged(const UF_node_handle u,const UF_node_handle v)const{
+      bool is_merged(Vertex u, Vertex v)const{
 	if (u == v) return true;
 	else return false;
       }
 
-      bool is_higher_height(const EL_sample_ptr u, const EL_sample_ptr v)const{
-	return (GetHeight()(u) > GetHeight()(v));
+      bool is_higher_height(Vertex u, Vertex v)const{
+	return (GetHeight()(u, this->m_G) > GetHeight()(v, this->m_G));
       }
 
-      bool is_saddle_of_index(const EL_sample_ptr u, unsigned index)const{
+      bool is_saddle_of_index(Vertex u, unsigned index)const{
 	assert(this->m_cpts.size() > index);
 	return (this->m_cpts[index].find(u) != this->m_cpts[index].end());
       }
@@ -218,26 +212,24 @@ namespace SBL{
       // bool is_in_leader2min(UF_node_handle u) const{
       //   return m_leader2min.find(u) != m_leader2min.end();
       // }
-      void merge_highest_into_lowest_and_update_map(const UF_node_handle u, const UF_node_handle v, bool check);
+      void merge_highest_into_lowest_and_update_map(Vertex u, Vertex v, bool check);
 
-      UF_node_handle get_uf_node_lowest_neighbour(UF_node_handle uf_u);
+      Vertex get_uf_node_lowest_neighbour(Vertex u);
 
-      bool do_merge(EL_sample_ptr u, EL_sample_ptr v, EL_sample_ptr u_min, EL_sample_ptr v_min);
+      bool do_merge(Vertex u, Vertex v, Vertex u_min, Vertex v_min);
 
-      void process_lower_star_saddle_status(UF_node_handle uf_u, UF_node_handle low);
+      void process_lower_star_saddle_status(Vertex uf_u, Vertex low);
 
-      bool process_for_one_neighbour(UF_node_handle uf_u, UF_node_handle uf_lowest_neighbor, EL_sample_ptr v);
+      bool process_for_one_neighbour(Vertex uf_u, Vertex uf_lowest_neighbor, Vertex v);
 
       template <class InputIterator>
-      void process_for_all_neighbours_of(UF_node_handle uf_u, UF_node_handle uf_lowest_neighbor,
+      void process_for_all_neighbours_of(Vertex uf_u, Vertex uf_lowest_neighbor,
 					 InputIterator begin, InputIterator end){
 			     
 	// std::cout << uf_u->data()->get_ii() << " processing" << std::endl;
 	for(InputIterator it = begin; it != end; it++){
 
-	  EL_sample_ptr sample =  this->m_G[*it];
-
-	  bool b = this->process_for_one_neighbour(uf_u, uf_lowest_neighbor, sample);
+	  bool b = this->process_for_one_neighbour(uf_u, uf_lowest_neighbor, *it);
 	  //	std::cout << uf_u->data()->get_ii() << " " << b << " " << is_saddle_of_index(uf_u->data(), 1) << std::endl;
 	  //	assert(b == is_saddle_of_index(uf_u->data(), 1));
 	  if(b)
@@ -246,12 +238,12 @@ namespace SBL{
     
       }
 
-      bool is_ps_paired_min(EL_sample_ptr u){
+      bool is_ps_paired_min(Vertex u){
 	return (this->m_ps_paired_mins.find(u) != this->m_ps_paired_mins.end());
 
       }
 
-      bool is_already_connected(EL_sample_ptr min_1, EL_sample_ptr min2);
+      bool is_already_connected(Vertex min_1, Vertex min2);
 
       void set_infinite_pers_delta();
       void run_persistence_algo();
@@ -272,9 +264,9 @@ namespace SBL{
 
       }
 
-      void run_persistence(UF_node_handle u);
+      void run_persistence(Vertex u);
 
-      void dump_basin_node(EL_sample_ptr els, std::ostream& out);
+      void dump_basin_node(Vertex els, std::ostream& out);
 
       void dump_basins(std::ostream& out);
 
@@ -285,19 +277,19 @@ namespace SBL{
       void dump_minima_and_saddles(std::ostream& out){
 	typename EL_sample_ptr_set::iterator it = this->m_cpts[0].begin();
 	unsigned index = 0;
-	for (; it != this->m_cpts[0].end() ; it++) out << index << *(*it)<<std::endl;
+	for (; it != this->m_cpts[0].end() ; it++) out << index << *this->m_G[*it] <<std::endl;
 	it = this->m_cpts[1].begin();index++;
-	for (; it != this->m_cpts[1].end() ; it++) out << index << *(*it) <<std::endl;
+	for (; it != this->m_cpts[1].end() ; it++) out << index << *this->m_G[*it] <<std::endl;
 	
       }
 
-      EL_sample_ptr get_highest_cpt_in_cc_of(EL_sample_ptr s){
+      Vertex get_highest_cpt_in_cc_of(Vertex s){
 
-	EL_sample_ptr highest_cpt;
-	highest_cpt = s;
-	UF_node_handle leader = this->m_ufe.find_set(this->get_UF_node_of(s));
+	Vertex highest_cpt = s;
+	Vertex leader = this->m_ufe.find_set(this->m_ufe[s])->get_union_find_index();
     
-	Independent_set_iterator lib = this->m_ufe.independent_set_begin(leader), lie = this->m_ufe.independent_set_end(leader);
+	Independent_set_iterator lib = this->m_ufe.independent_set_begin(this->m_ufe[leader]), 
+	  lie = this->m_ufe.independent_set_end(this->m_ufe[leader]);
 	for(; lib != lie; lib++){
 	  EL_sample_ptr t = (*lib)->data();
 	  if (this->is_saddle_of_index(t,0) || this->is_saddle_of_index(t,1))
@@ -341,7 +333,9 @@ namespace SBL{
     void T_Tomato<Graph, GetHeight, GetApproximatedGradient>::sort_UF_nodes_by_increasing_height()
     {
       // sort
-      std::sort(this->uf_nodes_els.begin(), this->uf_nodes_els.end(), UF_node_height_cmp() ); 
+      UF_node_height_cmp cmp;
+      cmp.m_G = &this->m_G;
+      std::sort(this->uf_nodes_els.begin(), this->uf_nodes_els.end(), cmp); 
     }
 
 
@@ -434,7 +428,7 @@ namespace SBL{
 
     template <class Graph, class GetHeight, class GetApproximatedGradient>
     bool T_Tomato<Graph, GetHeight, GetApproximatedGradient>::
-    do_merge(EL_sample_ptr u, EL_sample_ptr v, EL_sample_ptr u_min, EL_sample_ptr v_min)
+    do_merge(Vertex u, Vertex v, Vertex u_min, Vertex v_min)
     {  
       assert(this->m_pers_delta >= 0);
 
@@ -490,29 +484,29 @@ namespace SBL{
 
     template <class Graph, class GetHeight, class GetApproximatedGradient>
     bool  T_Tomato<Graph, GetHeight, GetApproximatedGradient>::
-    process_for_one_neighbour(UF_node_handle uf_u, UF_node_handle uf_lowest_neighbour, EL_sample_ptr sample_neighbour){
+    process_for_one_neighbour(UF_node_handle uf_u, UF_node_handle uf_lowest_neighbour, Vertex sample_neighbour){
 
-      UF_node_handle uf_neighbour = this->get_UF_node_of(sample_neighbour);
+      UF_node_handle uf_neighbour = this->m_ufe[sample_neighbour];
 
-      EL_sample_ptr sample_u = uf_u->data();
+      Vertex sample_u = uf_u->get_union_find_index();
 
     
       // this neighbour is the lowest one!
-      if(sample_neighbour->get_ii() == uf_lowest_neighbour->data()->get_ii())return false;   
+      if(sample_neighbour == uf_lowest_neighbour)return false;   
 
       // this one is above
-      if(GetHeight()(sample_neighbour) > GetHeight()(sample_u)) return false;
+      if(GetHeight()(sample_neighbour, this->m_G) > GetHeight()(sample_u, this->m_G)) return false;
 
       //if th the neighbour flows to a same min, nothing to do
       if (this->m_ufe.find_set(uf_u) == this->m_ufe.find_set(uf_neighbour))     return false;
   
       // retrieve the min of the components to which sample_u and the sample_neighbour belong to
-      EL_sample_ptr u_min =  this->get_min_of_component_of_leader(this->m_ufe.find_set(uf_u));
-      EL_sample_ptr neighbour_min = this->get_min_of_component_of_leader(this->m_ufe.find_set(uf_neighbour));
+      Vertex u_min =  this->get_min_of_component_of_leader(this->m_ufe.find_set(uf_u));
+      Vertex neighbour_min = this->get_min_of_component_of_leader(this->m_ufe.find_set(uf_neighbour));
     
 
-      EL_sample_ptr highest_min = this->is_higher_height(neighbour_min, u_min)? neighbour_min : u_min ;
-      EL_sample_ptr lowest_min  = this->is_higher_height(u_min, neighbour_min)? neighbour_min : u_min ;
+      Vertex highest_min = this->is_higher_height(neighbour_min, u_min)? neighbour_min : u_min ;
+      Vertex lowest_min  = this->is_higher_height(u_min, neighbour_min)? neighbour_min : u_min ;
       // check if they should merge
       if (this->m_pers_delta == 0) {
 	if (!this->is_already_connected(lowest_min, highest_min)){
@@ -527,16 +521,14 @@ namespace SBL{
   
       // record persistence interval /ar ->for the moment ps intervals of persistence 0 removed!!
   
-      if (!is_ps_paired_min(highest_min) && GetHeight()(highest_min) != GetHeight()(sample_u)){
+      if (!this->is_ps_paired_min(highest_min) && GetHeight()(highest_min, this->m_G) != GetHeight()(sample_u, this->m_G)){
 
-	m_ps_intervals.push_back( std::make_pair(GetHeight()(highest_min), GetHeight()(sample_u)));
+	this->m_ps_intervals.push_back( std::make_pair(GetHeight()(highest_min, this->m_G), GetHeight()(sample_u, this->m_G)));
 	// min is now paired
-	m_ps_paired_mins.insert(highest_min);
+	this->m_ps_paired_mins.insert(highest_min);
       }
   
-      merge_highest_into_lowest_and_update_map(get_UF_node_of(highest_min),
-					       get_UF_node_of(lowest_min),
-					       true);
+      this->merge_highest_into_lowest_and_update_map(this->m_ufe[highest_min], this->m_ufe[lowest_min], true);
 
       return true;
 
