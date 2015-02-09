@@ -2,41 +2,20 @@
 #include <SBL/CADS/Tomato.hpp>
 #include "Graph_loader.hpp"
 #include <boost/program_options.hpp>
-//#include <SBL/CADS/Persistence_diagram_builder.hpp>
+#include <SBL/CADS/Persistence_toolbox.hpp>
 
 typedef CGAL::Cartesian_d<double> K;
 
-class EL_sample : public K::Point_d
-{
-
-private:
-
-  K::FT    m_energy;
-
-public:
-
-  inline void set_energy(const K::FT& energy)
-  {
-    this->m_energy = energy;
-  }
-
-  inline const K::FT& get_energy(void)const
-  {
-    return this->m_energy;
-  }
-
-};
-
-typedef EL_sample*                                                                            EL_sample_ptr;
-typedef boost::adjacency_list<boost::vecS, boost::vecS, boost::undirectedS, EL_sample_ptr>    Graph;
-typedef boost::graph_traits<Graph>::vertex_descriptor                                         Vertex;
+typedef boost::adjacency_list<boost::vecS, boost::vecS, boost::undirectedS, K::FT, 
+			      boost::property<boost::edge_weight_t, K::FT> >          Graph;
+typedef boost::graph_traits<Graph>::vertex_descriptor                                 Vertex;
 
 class Get_height
 {
 public:
   inline const K::FT& operator()(Vertex u, const Graph& G)const
   {
-    return G[u]->get_energy();
+    return G[u];
   }  
 };
 
@@ -64,13 +43,14 @@ typedef SBL::CADS::T_Tomato<Graph, Get_height, Get_approximated_gradient>       
 typedef Tomato::Intervals                                                                     Intervals;
 typedef SBL::Models::T_Graph_loader<Graph, double>                                            Graph_loader;
 
-void parse_command_line(int argc, char*argv[], Graph_loader& loader)
+void parse_command_line(int argc, char*argv[], Graph_loader& loader, K::FT& persistence)
 {
   try
     {
       boost::program_options::options_description desc("Options");
       desc.add_options()
-	("help,h","Print this help message.");
+	("help,h","Print this help message.")
+	("persistence,p",boost::program_options::value<K::FT>(&persistence)->default_value(0), "Persistence threshold.");
 
       desc.add(loader.add_options());
       boost::program_options::variables_map vm;        
@@ -98,12 +78,16 @@ void parse_command_line(int argc, char*argv[], Graph_loader& loader)
 
 int main(int argc, char *argv[])
 {
+  K::FT persistence = 0;
   Graph_loader loader;
-  parse_command_line(argc, argv, loader);
-  K::FT persistence_delta = 0;
+  parse_command_line(argc, argv, loader, persistence);
+  loader.load(true, std::cout);
   Intervals intervals;
 
 
-  Tomato tomato(loader.get_graph(), persistence_delta, intervals);
-  tomato.rerun(persistence_delta);
+  Tomato tomato(loader.get_graph(), persistence, intervals);
+  tomato.rerun(persistence);
+
+  Persistence_diagram_DS persistence_diagram(intervals);
+  persistence_diagram.compute_persistence_diagram("persistence_diagram");
 }

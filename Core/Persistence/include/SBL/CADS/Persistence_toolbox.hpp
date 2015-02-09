@@ -85,6 +85,7 @@ public:
   }
   double bottleneck_distance(){
     //from files
+    return 0;
 }
 	
 };

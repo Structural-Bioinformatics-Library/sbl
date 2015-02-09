@@ -92,11 +92,24 @@ namespace SBL{
   
       // list of persistence intervals
       Intervals&          m_ps_intervals;
+
       Vertex_set          m_ps_paired_mins;
 
       std::set< std::pair<Vertex, Vertex> > m_paired_mins;
 
       Vertex_vector       m_vertices_by_height; //sorted by increasing height  
+
+    public:
+  
+      T_Tomato(Graph& G, double pers_delta, Intervals& ps_intervals) : 
+	m_G(G),
+	m_pers_delta(pers_delta), 
+	do_merge_counts(2, 0),
+	m_ps_intervals(ps_intervals)
+	{
+	this->init();
+	this->compute_basins();
+      }
 
     protected:
 
@@ -117,12 +130,6 @@ namespace SBL{
     public:
 
       double get_pers_delta(void)const{return this->m_pers_delta;}
-  
-      T_Tomato(Graph& G, double pers_delta, Intervals& ps_intervals) : 
-	m_G(G), m_pers_delta(pers_delta), m_ps_intervals(ps_intervals),do_merge_counts(2, 0){
-	this->init();
-	this->compute_basins();
-      }
 
       unsigned get_number_of_critical_points_of_index(unsigned index)const{
 	if(index >= 2)
@@ -365,7 +372,7 @@ namespace SBL{
     {
       unsigned n = boost::num_vertices(this->m_G);
       for(unsigned i = 0; i < n; i++)
-	this->make_set();
+	this->m_vertices_by_height.push_back(this->make_set());
     }
 
     template <class Graph, class GetHeight, class GetApproximatedGradient>
@@ -408,7 +415,7 @@ namespace SBL{
       this->union_sets(u, v);
   
       // 3. who is leading now: we must have kept one leader
-      bool u_ll = this->is_leader(u_leader);
+      // bool u_ll = this->is_leader(u_leader);
     
       // // 4. update the maps
       // if (u_leader == v_leader) return;
@@ -437,8 +444,6 @@ namespace SBL{
     T_Tomato<Graph, GetHeight, GetApproximatedGradient>::
     get_lowest_neighbour(Vertex u)
     {
-   
-      bool is_min =false;
   
       //fetch the lowest neighbour of u, 's' for simple represents the gradient option, third bool stands for the direction of grad lowst = true, highest = false
       Vertex lowest_neighbor = GetApproximatedGradient()(u, this->m_G);
@@ -597,6 +602,8 @@ namespace SBL{
       this->prepare_UF_nodes();
 
       this->sort_vertices_by_increasing_height();
+
+      this->set_infinite_pers_delta();
 
       this->run_persistence_algo();  
   
