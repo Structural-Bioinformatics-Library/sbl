@@ -50,7 +50,7 @@ namespace SBL{
 
 
       //union find engine
-      typedef SBL::CADS::T_Union_find_contains<EL_sample_ptr>                                    Union_find_engine; 
+      typedef SBL::CADS::Union_find_default                                                      Union_find_engine; 
 
       typedef typename Union_find_engine::Vertex*                                                UF_node_handle;
 
@@ -67,7 +67,10 @@ namespace SBL{
   
       typedef typename std::vector<UF_node_handle>                   UF_nodes_vector;
   
-      struct UF_node_height_cmp{
+      class UF_node_height_cmp{
+
+      public:
+	Graph* m_G;
 	// for the comparator to access the property maps
     
 	bool operator()(UF_node_handle ufu, UF_node_handle ufv){
@@ -313,20 +316,17 @@ namespace SBL{
     template <class Graph, class GetHeight, class GetApproximatedGradient>
     void T_Tomato<Graph, GetHeight, GetApproximatedGradient>::prepare_UF_nodes()
     {
-      Vertex_iterator vib = boost::vertices(this->m_G).first,vie = boost::vertices(this->m_G).second;
-
-      unsigned n = std::distance(vib,vie);
-  
+      unsigned n = boost::num_vertices(this->m_G);
       this->uf_nodes_iis.reserve(n);  this->uf_nodes_iis.resize(n);
       this->uf_nodes_els.reserve(n);  this->uf_nodes_els.resize(n);
-  
-      for (unsigned i = 0; i < n ; i++, vib++){
+      for(unsigned i = 0; i < n; i++)
+	this->m_ufe.make_set();
 
+      for (Vertex_iterator vib = boost::vertices(this->m_G).first; vie != boost::vertices(this->m_G).second; vib++){
+	
 	Vertex u = *vib;
-      
-	EL_sample_ptr sample_u = this->m_G[u];
-
-	UF_node_handle h = this->m_ufe.make_set(sample_u);//this is make_set
+      	EL_sample_ptr sample_u = this->m_G[u];
+	UF_node_handle h = this->m_ufe[u];//this is make_set
 
 	// // set up the map
 	// m_leader2min.insert( std::make_pair(h, sample_u) );
