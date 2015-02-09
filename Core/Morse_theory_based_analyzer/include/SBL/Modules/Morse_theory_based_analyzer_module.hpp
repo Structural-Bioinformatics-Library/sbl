@@ -99,6 +99,8 @@ namespace SBL
     template <class ModuleTraits> 
     class T_Morse_theory_based_analyzer_for_NNG_module;
     template <class ModuleTraits> 
+    class T_Morse_theory_based_analyzer_for_vertex_weighted_graph_module;
+    template <class ModuleTraits> 
     class T_Morse_theory_based_analyzer_for_weighted_graph_module;
 
     /**
