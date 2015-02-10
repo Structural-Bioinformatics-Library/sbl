@@ -64,6 +64,8 @@ protected:
   //bool do_rp_ks;//compute RP_KS
   //double rp_ks_alpha;//alpha for p-value combination using benjamini-yekutyeli method for rp_ks
 
+  double alpha;
+  
   //double allowed_error_diam;
   //double constant_c;
   //double delta;

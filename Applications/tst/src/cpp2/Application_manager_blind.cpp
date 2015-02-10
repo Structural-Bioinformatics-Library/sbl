@@ -93,7 +93,7 @@ void Application_manager_blind::parse_command_line(int argc, char *argv[])
 
 
       //("ks_test,k","Compute Kolmogorov-Smirnov Test using the order given by the RPTrees. p-values are combined using Benjamini-Yekutyeli's method. default=false")
-      //("alpha,a", boost_po::value<double>(),"alpha level considered for  p-value combination using Benjamini-Yekutyeli's method. default=0.05")
+      ("alpha,a", boost_po::value<double>(),"alpha level considered for  stopping. default=0.05")
 
       //("color_opt,C","Look for best cuts based on colors")
 //      ("precision,p",boost_po::value<double>(), "Precision considered for tree pruning based on MDL")
@@ -191,14 +191,14 @@ void Application_manager_blind::parse_command_line(int argc, char *argv[])
 //     else
 //       do_rp_ks=false;
 // 
-//     if (vm.count("alpha")){
-//       rp_ks_alpha = vm["alpha"].as<double>(); 
-//       if((rp_ks_alpha<0)||(rp_ks_alpha>1)){
-// 	cerr<<" Wrong alpha"<<endl;
-// 	exit(1);
-//       }
-//     }else 
-//       rp_ks_alpha = 0.05;
+    if (vm.count("alpha")){
+      alpha = vm["alpha"].as<double>(); 
+      if((alpha<0)||(alpha>1)){
+	cerr<<" Wrong alpha"<<endl;
+	exit(1);
+      }
+    }else 
+      alpha = 0.05;
 
 
 
@@ -983,7 +983,11 @@ void Application_manager_blind::switching_application(boost::archive::xml_oarchi
           it->total_prob = sspfs->predict_and_process(pc.get_begin_sym_type(),pc.get_end_sym_type(),pc.get_begin_point_d(), pc.get_end_point_d() );      
         }else
         */
-        it->total_prob = it->pfs->predict_and_process(pc.get_begin_sym_type(),pc.get_end_sym_type(),pc.get_begin_point_d(), pc.get_end_point_d() );
+        
+        it->alpha = alpha;
+        it->total_prob = it->pfs->predict_and_process(pc.get_begin_sym_type(),pc.get_end_sym_type(),pc.get_begin_point_d(), pc.get_end_point_d(),
+                                                      it->stoppingTime, it->alpha, all_experts.begin()->pfs );
+        
         
         WP p0_prob = all_experts.begin()->total_prob;
           

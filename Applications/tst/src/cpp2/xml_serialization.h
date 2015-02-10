@@ -113,6 +113,8 @@ void serialize(Archive & ar, PFSResult & er, const unsigned int version)
   ar & boost::serialization::make_nvp("cum_gain",er.cum_gain);
   ar & boost::serialization::make_nvp("pvalue",er.pvalue);
   ar & boost::serialization::make_nvp("total_prob",er.total_prob);
+  ar & boost::serialization::make_nvp("alpha",er.alpha);
+  ar & boost::serialization::make_nvp("stopping_time",er.stoppingTime);
 }
 
 

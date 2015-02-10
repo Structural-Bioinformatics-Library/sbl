@@ -217,6 +217,10 @@ public:
     *this=*this+rhs;
     return *this;
   }
+  
+  inline bool operator<=(const LogWeightProb & y) const {
+    return !(*this>y);
+  }
 
   inline LogWeightProb<FT> & operator*=(const LogWeightProb<FT> &rhs) {
     *this=*this * rhs;
