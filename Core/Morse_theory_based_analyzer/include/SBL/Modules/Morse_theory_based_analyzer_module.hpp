@@ -932,27 +932,6 @@ namespace SBL
       else
 	this->show_disconnectivity_forest(this->m_analyzer->get_disconnectivity_forest(), prefix, false);
 
-      // std::ostringstream ff;
-      // ff << prefix << "_cc_before_death.txt";
-      // std::ofstream outff(ff.str().c_str());
-      // for(typename Morse_theory_based_analyzer::Persistence_diagram::const_iterator
-      // 	    it = this->m_analyzer->get_persistence_diagram().begin(); 
-      // 	  it != this->m_analyzer->get_persistence_diagram().end(); it++)
-      // 	{
-      // 	  outff << "CC of " << this->m_MSW->get_critical_point(this->m_analyzer->get_disconnectivity_forest()[it->first]) << std::endl;
-      // 	  std::vector<typename boost::graph_traits<Disconnectivity_forest>::vertex_descriptor> cc;
-      // 	  this->m_analyzer->get_connected_component_before_death(it->first, it->second,
-      // 								 std::back_inserter(cc));
-      // 	  std::cout << "size of cc: " << cc.size()  << std::endl;
-      // 	  for(unsigned j = 0; j < cc.size(); j++)
-      // 	    outff << cc[j] << std::endl;
-      // 	  outff << std::endl;
-
-
-      // 	}
-      // outff.close();
-	
-
       //Report the stable manifold partition
       if(Self::s_report_full_basins)
 	{
