@@ -247,8 +247,6 @@ union of the \eql{AB} and \eql{AW-BW} interfaces.  The Voronoi facets
 have been color coded as a function of their distance to the boundary
 of the Voronoi interface.
 
-\tored{fc:we shall make a pass on this together}
-
 \subsection intervor-abw-input  Input: Specifications and File Types
 
 The IG found in file 1vfb.pdb consists of two chains tagged as A and B
