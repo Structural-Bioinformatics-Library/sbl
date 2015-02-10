@@ -63,8 +63,6 @@ namespace SBL
 
       unsigned            m_nb_samples;
 
-      static double       s_delta_energy_threshold;
-
       static std::string  s_landscape_sampler_file_name;
 
       static std::string  s_quench;
@@ -151,9 +149,6 @@ namespace SBL
     //Implementation
 
     template<class ModuleTraits>
-    double T_Landscape_explorer_module<ModuleTraits>::s_delta_energy_threshold = 0.01;
-
-    template<class ModuleTraits>
     std::string T_Landscape_explorer_module<ModuleTraits>::s_landscape_sampler_file_name = "";
 
     template<class ModuleTraits>
@@ -206,15 +201,7 @@ namespace SBL
       this->m_sample_gen.set_log(verbose, out);
       this->m_landscape.set_log(verbose, out);   
       this->m_landscape_explorer.set_log(verbose, out);
-
-      EL_sample p;
-      SBL::Models::default_sample(p);
-      SBL::Models::make_sample(p);
-      SBL::Models::get_sample(p).set_delta_height_threshold(Self::s_delta_energy_threshold);
-      SBL::Models::delete_sample(p);
       
-
-
       do
 	{
 	  unsigned nb_samples = this->m_landscape.number_of_samples();
@@ -222,11 +209,22 @@ namespace SBL
 	    {
 	      if(verbose)
 		{
-		  out << "\33[2K\r#samples: " << this->m_landscape.number_of_samples() 
-		      << ", last energy: " << SBL::Models::get_sample(this->m_landscape.get_last_sample()).get_height() 
-		      << ", temperature: " << this->m_accept.get_temperature()
-		      << ", displace delta: " << this->m_extend.get_displace_delta()
-		      << std::flush;
+		  if(out == std::cout)
+		    {
+		      out << "\33[2K\r#samples: " << this->m_landscape.number_of_samples() 
+			  << ", last energy: " << SBL::Models::get_sample(this->m_landscape.get_last_sample()).get_height() 
+			  << ", temperature: " << this->m_accept.get_temperature()
+			  << ", displace delta: " << this->m_extend.get_displace_delta()
+			  << std::flush;
+		    }
+		  else
+		    {
+                      out << "#samples: " << this->m_landscape.number_of_samples()
+			  << ", last energy: " << SBL::Models::get_sample(this->m_landscape.get_last_sample()).get_height()
+			  << ", temperature: " << this->m_accept.get_temperature()
+			  << ", displace delta: " << this->m_extend.get_displace_delta()
+			  << std::endl;
+		    }
 		}
 	    }
 	}
@@ -267,8 +265,8 @@ namespace SBL
       options.add_options()
 	("landscape-filename,L", boost::program_options::value<std::string>(&Self::s_landscape_sampler_file_name), "Load a landscape rep from file to perform analysis")
 	("quench,q", boost::program_options::value<std::string>(&Self::s_quench), "Quench all points issued from a sampling")
-	("mode,m", boost::program_options::value<std::string>(&Self::s_mode), "Operating mode: explore or connect")
-	("delta-energy-threshold", boost::program_options::value<double>(&Self::s_delta_energy_threshold)->default_value(0.01), "Threshold under which two energies are compared equal");
+	("mode,m", boost::program_options::value<std::string>(&Self::s_mode), "Operating mode: explore or connect");
+
   
       boost::program_options::options_description select_options("Sample Selector");
       this->m_select.set_options(select_options);

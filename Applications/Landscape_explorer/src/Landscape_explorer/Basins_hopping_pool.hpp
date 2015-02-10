@@ -169,10 +169,10 @@ public:
   template < class SampleSelector, class SampleExtender,class AcceptTest, class StopCriterion>
   inline bool record_samples_and_update_params(EL_sample& p, EL_sample& q, SampleSelector& select, AcceptTest& accept, SampleExtender& extend, StopCriterion& stop){
  
-   if(select.is_existing(q))
-	return false; 
+    if(select.is_existing(q))
+      return false; 
 
-   // (*this->m_log)<<"recording sample with energy : "<<get_energy(p) << " " << get_energy(q)<<std::endl;
+    // (*this->m_log)<<"recording sample with energy : "<<get_energy(p) << " " << get_energy(q)<<std::endl;
     Vertex u,v;
     //if first node add p to the minima graph as well
     if (init()){
@@ -200,25 +200,28 @@ public:
   }
 
   inline Vertex record_sample(EL_sample& p){
-      Vertex u = boost::add_vertex(m_minima_graph);
-      SBL::Models::get_sample(p).set_secondary_index(u);
-      m_minima_graph[u].sample = p;
-      return u;
-    }
+    
+    
+    Vertex u = boost::add_vertex(m_minima_graph);
+    SBL::Models::get_sample(p).set_secondary_index(u);
+      
+    m_minima_graph[u].sample = p;
+    return u;
+  }
   inline EL_sample& get_sample(Vertex u){
     assert(u < nb_of_samples());
     return m_minima_graph[u].sample;
 
-    }
+  }
   inline EL_sample& get_last_sample(void){
     assert(nb_of_samples() > 0);
     return m_minima_graph[nb_of_samples() - 1].sample;
 
-    }
+  }
   inline unsigned nb_of_samples(void){
 
     return boost::num_vertices(m_minima_graph);
-    }
+  }
   template <class OutputArchive>
   inline void dump_xml(OutputArchive& ar)
   {    
