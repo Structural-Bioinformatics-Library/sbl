@@ -620,7 +620,14 @@ public:
 
 	FT cost_var = (h_q - h_p)/(0.1 * cost_range);
 	//	if(m_T / pow(2,  cost_var) > 0)
-	m_T /= pow(2,  cost_var); 
+
+
+	//Warning: with errors, the temperature can be 0, that is not
+	//permitted. If 0, we do not change the temperature.
+	FT T_tmp = m_T / pow(2., cost_var);
+	if(T_tmp > 0)
+	  m_T = T_tmp;
+
 	// reset failure counter
 	m_nb_fails = 0;              
 	Tmf_divisions += 1;
@@ -630,7 +637,7 @@ public:
       else{
 	// increment the failure counter and the overall rejection counter
 	m_nb_rejected++;
-	m_T = m_T * pow(2, m_lambda_Tmf); // increase temp	  
+	m_T *= pow(2, m_lambda_Tmf); // increase temp	  
 	Tmf_multiplications += 1;
       }
     }

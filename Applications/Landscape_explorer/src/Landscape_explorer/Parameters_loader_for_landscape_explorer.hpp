@@ -616,6 +616,8 @@ public:
   boost::program_options::options_description m_description;
 
   static std::string             s_config_file_name;
+  static double       s_delta_energy_threshold;
+
 
   std::string                    m_output_prefix;
 
@@ -770,7 +772,10 @@ boost::program_options::options_description
     ("filename,f",
      boost::program_options::value<std::string >(&Self::s_config_file_name), 
      "Input text file containing the parameters for the Landscape explorer")
-    ("extend-mode,e", boost::program_options::value<std::string>(&Self::s_extend_mode), "Extend mode: interpolation vs moveset");
+    ("extend-mode,e", boost::program_options::value<std::string>(&Self::s_extend_mode), "Extend mode: interpolation vs moveset")
+    ("delta-energy-threshold", boost::program_options::value<double>(&Self::s_delta_energy_threshold)->default_value(0.01), "Threshold under which two energies are compared equal");
+  
+
   return options;
 }
 
@@ -791,6 +796,12 @@ template <class NumberType>
     extender.set_nb_fails_delta_max(m_nb_fails_delta_max);
     extender.set_delta(m_delta);
     extender.set_extend_mode(s_extend_mode);
+    extender.set_epsilon(Self::s_delta_energy_threshold);
+    typename Sample_extender::EL_sample p;
+    SBL::Models::default_sample(p);
+    SBL::Models::make_sample(p);
+    SBL::Models::get_sample(p).set_delta_height_threshold(Self::s_delta_energy_threshold);
+    SBL::Models::delete_sample(p);
 
   }
 template <class NumberType>
@@ -932,6 +943,8 @@ void Parameters_loader_for_BH<NumberType>::load_prefix(const std::string& str)
 
   std::istringstream iss(str);
   iss >> m_output_prefix;
+  std::cout << m_output_prefix << std::endl;
+  
 }
 
 template <class NumberType>
@@ -1003,5 +1016,6 @@ bool Parameters_loader_for_BH<NumberType>::load(bool verbose, std::ostream& out)
   in.close();
   return true;
 }
-
+template <class NumberType>
+double Parameters_loader_for_BH<NumberType>::s_delta_energy_threshold = 0.01;
 #endif

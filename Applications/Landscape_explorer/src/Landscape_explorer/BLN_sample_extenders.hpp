@@ -331,7 +331,10 @@ public:
     m_verbose = verbose;
     m_log = &log;
   }
-
+  inline void set_epsilon(const FT& epsilon)
+  {
+    m_epsilon = epsilon; 
+  }
 
   inline void set_tau_Dmf(const FT& d)
   {
@@ -471,7 +474,10 @@ public:
   {
     m_tau_Dmf = d; 
   }
-
+  inline void set_epsilon(const FT& epsilon)
+  {
+    m_epsilon = epsilon; 
+  }
   inline void set_nb_fails_delta_max(unsigned i)
   {
     m_nb_fails_delta_max = i;
@@ -488,8 +494,8 @@ public:
     while(!quenched_q.first)
       {
 	//	(*this->m_log)<< "Displace delta" <<Base::m_displace_delta<<std::endl;
-	double nb_atoms = SBL::Models::get_sample(p).get_point().dimension()/3 ;
-	double nb_atoms_norm = sqrt(nb_atoms);
+	//	double nb_atoms = SBL::Models::get_sample(p).get_point().dimension()/3 ;
+	// double nb_atoms_norm = sqrt(nb_atoms);
 	q = Base::operator()(p);
 
 	EnergyEvaluator eval_energy;
@@ -504,7 +510,7 @@ public:
 	    m_nb_quench_fails++;
 	  }
 	else{
-	  FT energy_q = eval_energy(quenched_q.second);
+	  FT energy_q = eval_energy(SBL::Models::get_sample(quenched_q.second));
 
 	  if (std::abs(SBL::Models::get_sample(p).get_height()- energy_q) < m_epsilon)
 	  {
