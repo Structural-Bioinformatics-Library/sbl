@@ -48,7 +48,7 @@ private:
 private:
 
   SBL::Modules::Module_based_workflow         m_workflow;
-
+  Workflow_vertex                             m_MSW;
 public:
 
   static inline void set_graph(SBL::Modules::Loader_base& loader, SBL::Modules::Module_base& module)
@@ -67,15 +67,18 @@ public:
 
     Workflow_vertex graph_loader = this->m_workflow.template register_loader<Graph_loader>("Graph Loader");
 
-    Workflow_vertex MSW = this->m_workflow.template register_module<MTB_analyzer_module>("Morse Theory Based Analysis");
-    this->m_workflow.make_loader_flow(graph_loader, MSW, &set_graph, "weighted graph");
+    this->m_MSW = this->m_workflow.template register_module<MTB_analyzer_module>("Morse Theory Based Analysis");
+    this->m_workflow.make_loader_flow(graph_loader, this->m_MSW, &set_graph, "weighted graph");
 
-    this->m_workflow.set_end_module(MSW);
+    this->m_workflow.set_end_module(this->m_MSW);
   }
 
   inline void start(int argc, char *argv[])
   {
     this->m_workflow.parse_command_line(argc, argv);  
     this->m_workflow.start();  
+
+    // this->m_workflow.get_module(this->m_MSW).get_Morse_theory_based_analyzer().get_connected_component_before_death();
+    
   }
 };//end Workflow
