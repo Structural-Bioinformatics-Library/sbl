@@ -172,11 +172,17 @@ namespace SBL
       for(unsigned i = 0; i < p.dimension(); i++)
 	{
 	  FT dist = p[i] - q[(*this->m_alignment)(i)];
-	  while(dist < -CGAL_PI/2)
-	    dist += CGAL_PI;
-	  while(CGAL_PI/2 < dist)
-	    dist -= CGAL_PI;
 
+	  //use modulo 2PI for setting the distance right in between -PI and PI
+	  while(dist < -CGAL_PI)
+	    dist += 2*CGAL_PI;
+	  while(CGAL_PI < dist)
+	    dist -= 2*CGAL_PI;
+
+	  //Now, the distances are in between -PI and PI, the absolute
+	  //value gives the shortest distance
+	  
+	  //we cumulate the squared distances
 	  dist_cumul += dist*dist;
 	}
 

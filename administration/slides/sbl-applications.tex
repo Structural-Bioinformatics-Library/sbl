@@ -32,8 +32,15 @@
 %\scriptsize
 %\tiny
 
-\vspace{-2.cm}
+\vspace{-1.cm}
 \centerline{\hfill \includegraphics[width=0.3\textheight]{FIG/Space_filling_model_interface_finder_logo}}
+
+\sred{Brief}
+\begin{tabbing}
+\hspace{0.03\linewidth} = \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
+\> -- Create the graph of binary interfaces\\
+\> \> reporting all non empty binary interfaces within a molecular complex
+\end{tabbing}
 
 \sred{Executables}
 \begin{tabbing}
@@ -97,8 +104,8 @@
 \begin{tabbing}
 \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \kill
 \> -- {\bf Partners decomposition:} file describing the partners\\
-\> \> the chains for each partner\\
-\> \> the domains for each chain
+\> \> partners specified by chains\\
+\> \> partners specified by domains within chains
 \end{tabbing} 
 
 %\vspace{-0.5cm}
@@ -142,12 +149,13 @@
 \begin{tabbing}
 \hspace{0.03\linewidth}
 \= \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
-\> --{\bf Voronoi cell:} portion of the space closer to an atom than any other atom\\
+\> --{\bf Voronoi diagram:} spatial partition induced by the atoms\\
 \> --{\bf $\alpha$-complex:} simplicial complex included in the Delaunay (regular) triangulation\\
 \> --{\bf Voronoi restriction:} intersection of an atom with its Voronoi cell\\
 \> --{\bf Solvent Accessible Model (SAM):} van der Waals model with radius expansion\\
 \> --{\bf Contact:} atoms whose Voronoi restrictions intersect in the SAM\\
-\> --{\bf BSA of a partner:} Buried Surface Area of the partner against its complementary
+\> --{\bf BSA of a partner:} Buried Surface Area for this partner,
+w.r.t. its complement
 \end{tabbing} 
 
 \sred{Key steps} 
@@ -155,7 +163,7 @@
 \hspace{0.03\linewidth}
 \= \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
 \> -- Computing the {\bf $\alpha$-complex} of the input atoms\\
-\> -- Classifying the {\bf contacts} between $\neq$ chains / domains\\
+\> -- Classifying the {\bf contacts} between different partners\\
 \> -- Computing the {\bf connected components} of non-empty interfaces\\
 \> -- Computing the {\bf binary interfaces graph}\\
 \> -- Optionally : computing the {\bf BSA} for each partner 
@@ -178,8 +186,17 @@
 %\scriptsize
 %\tiny
 
-\vspace{-2.cm}
+\vspace{-0.5cm}
 \centerline{\hfill \includegraphics[width=0.3\textheight]{FIG/Space_filling_model_interface_logo}}%
+
+\sred{Brief}
+\begin{tabbing}
+\hspace{0.03\linewidth} = \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
+\> -- Model interfaces within a macro-molecular assembly,\\
+\> \>  at atomic or coarse grain resolution\\
+\> -- The interface particles are reported, together with a number of\\
+\> \> geometric, topological and bio-physical statistics describing the interface
+\end{tabbing}
 
 \sred{Executables}
 \begin{tabbing}
@@ -249,7 +266,9 @@
 \sred{Partners definition}
 \begin{tabbing}
 \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \kill
-\> -- Specification of chains of partner {\bf A} and partner {\bf B}
+\> -- From chains specifying the partners {\bf A} and partner {\bf
+  B}\\
+\> -- From a forest of trees representing a hierarchy of labels
 \end{tabbing} 
 
 \hrulefill
@@ -291,13 +310,13 @@
 \begin{tabbing}
 \hspace{0.03\linewidth}
 \= \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
-\> --{\bf Voronoi cell:} portion of the space closer to an atom than any other atom\\
+\> --{\bf Voronoi diagram:} spatial partition induced by the atoms\\
 \> --{\bf $\alpha$-complex:} simplicial complex included in the Delaunay (regular) triangulation\\
 \> --{\bf Voronoi restriction:} intersection of an atom with its Voronoi cell\\
 \> --{\bf Solvent Accessible Model (SAM):} van der Waals model with radius expansion\\
 \> --{\bf Contact:} atoms whose Voronoi restrictions intersect in the SAM\\
-\> --{\bf BSA of a partner:} Buried Surface Area of the partner against its complementary\\
-\> --{\bf Shelling order:} depth of the Voronoi face dual of a contact in its interface
+\> --{\bf BSA of a partner:} Buried Surface Area of the partner w.r.t. its complement\\
+\> --{\bf Shelling order:} depth of the Voronoi face dual of a contact in the interface
 \end{tabbing} 
 
 \sred{Key steps} 
@@ -306,7 +325,7 @@
 \= \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
 \> -- Computing the {\bf $\alpha$-complex} of the input atoms\\
 \> -- Classifying the {\bf contacts} between $\neq$ chains / domains\\
-\> -- Computing the {\bf c.cs} of non-empty interfaces\\
+\> -- Computing the {\bf connected components} of non-empty interfaces\\
 \> -- Computing the {\bf interfaces} (bicolor, mediated and tricolor)\\
 \> -- Optionally : computing the {\bf BSA} for each partner\\
 \> -- Optionally : computing the {\bf shelling order} of each c.c. of tricolor interface
@@ -330,8 +349,16 @@
 %\scriptsize
 %\tiny
 
-\vspace{-2.cm}
+\vspace{-1.cm}
 \centerline{\hfill \includegraphics[width=0.3\textheight]{FIG/Space_filling_model_surface_volume_logo}}
+
+
+\sred{Brief}
+\begin{tabbing}
+\hspace{0.03\linewidth} = \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
+\> -- Numerically certified estimates of the surface area and volume of a model:\\
+\> \> collection of balls, e.g. van der Waals or solvent accessible model
+\end{tabbing}
 
 \sred{Executables}
 \begin{tabbing}
@@ -364,8 +391,10 @@
 \begin{tabbing}
 \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \kill
 \> -- What is the {\bf surface area / volume} of the union of the atoms ?\\
+\> -- What are the surface areas and volumes contributed by the
+individual atoms?\\
 %\> \>  What is the surface area / volume of the {\bf cavities} ?\\
-\> -- What are the atoms that are {\bf buried} (i.e with no surface
+\> -- What are the atoms which  are {\bf buried} (i.e with no surface
 area) ?
 \end{tabbing} 
 
@@ -396,28 +425,28 @@ area) ?
 \hrulefill
 
 \begin{columns}
-\column{.45\textwidth}
+\column{.55\textwidth}
 
 {\underline {\bf Output:} }\\
 \medskip
 
-\sred{Boundary of Union of Balls}
+\sred{Boundary of the Union of Balls}
 \begin{tabbing}
 \hspace{0.03\linewidth}
 \= \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
  \> -- Spherical caps\\
- \> -- Circular arcs (intersection of 2 atoms)\\
- \> -- Vertices (intersection of 3 atoms)
+ \> -- Circular arcs (intersection of 2 atomic spheres)\\
+ \> -- Vertices (intersection of 3 atomic spheres)
 \end{tabbing}
 
 \sred{Volume and Surface areas}
 \begin{tabbing}
 \hspace{0.03\linewidth}
 \= \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
-\> -- Decomposition per atom 
+\> -- Decomposition per atom, using restrictions
 \end{tabbing} 
 
-\column{.45\textwidth}
+\column{.35\textwidth}
 %\vspace{-0.5cm}
 \centerline{\includegraphics[width=3.5cm]{FIG/Space_filling_model_surface_volume_logo}}
 \end{columns}
@@ -438,7 +467,7 @@ area) ?
 \begin{tabbing}
 \hspace{0.03\linewidth}
 \= \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
-\> --{\bf Voronoi cell:} portion of the space closer to an atom than any other atom\\
+\> --{\bf Voronoi diagram:} spatial partition induced by the atoms\\
 \> --{\bf $\alpha$-complex:} simplicial complex included in the Delaunay (regular) triangulation\\
 \> --{\bf Voronoi restriction:} intersection of an atom with its Voronoi cell
 \end{tabbing} 
@@ -450,8 +479,8 @@ area) ?
 \> -- Computing the {\bf $\alpha$-complex} of the atoms\\
 \> -- Computing the {\bf boundary} of  the union of the atoms\\
 \> -- Computing the {\bf surface area} of each restriction of the atoms to its Voronoi cell\\
-\> -- Computing the {\bf volume} of each restriction of the atoms to its Voronoi cell\\
-\> \> based on decomposition of restrictions onto pyramids
+\> -- Computing the {\bf volume} of each atomic restriction,\\
+\> \> using its partition into pyramids
 \end{tabbing} 
 \end{frame}
 %%endslide
@@ -471,8 +500,16 @@ area) ?
 %\scriptsize
 %\tiny
 
-\vspace{-2.cm}
-\centerline{\hfill \includegraphics[width=0.3\textheight]{FIG/Space_filling_model_coarse_graining_logo}}
+\vspace{-1.cm}
+\centerline{\hfill
+  \includegraphics[width=0.3\textheight]{FIG/Space_filling_model_coarse_graining_logo}}
+
+\sred{Brief}
+\begin{tabbing}
+\hspace{0.03\linewidth} = \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
+\> -- Various volume based geometric approximation schemes\\
+\> \>  to coarse grain molecular models defined by unions of balls
+\end{tabbing}
 
 \sred{Executables}
 \begin{tabbing}
@@ -501,12 +538,14 @@ area) ?
 \begin{tabbing}
 \hspace{0.03\linewidth} \= \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
 %\> -- {\bf Concentric balls}: two 3D balls with the same center but different radii\\
-\> -- {\bf Inner approximation}: a set of 3D balls included in the molecule\\
-\>\> missed volume should be minimized\\
-\> -- {\bf Outer approximation}: a set of 3D balls containing the molecule\\
-\>\> extra volume should be minimized\\
+\> -- {\bf Inner approximation}: a set of 3D balls included in the
+input molecule\\
+\>\> nb: missed volume should be minimized\\
+\> -- {\bf Outer approximation}: a set of 3D balls containing the
+input molecule\\
+\>\> nb: extra volume should be minimized\\
 \> -- {\bf Volume preserving approximation}:\\
-\>\>  a set of 3D balls whose volume matches that of the molecule
+\>\>  a set of 3D balls whose volume matches that of the input molecule
 \end{tabbing} 
 
 \sred{Problems:} given a budget of $n$ balls
@@ -549,13 +588,13 @@ area) ?
 {\underline {\bf Output:} }\\
 \medskip
 
-\sred{Balls defining the approximations}
+\sred{Balls defining the} 
 \begin{tabbing}
 \hspace{0.03\linewidth}
 \= \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
-\> -- Inner\\
-\> -- Outer\\
-\> -- Volume preserving
+\> -- Inner approximations\\
+\> -- Outer approximations\\
+\> -- Volume preserving approximations
 \end{tabbing} 
 
 \column{.45\textwidth}
@@ -580,7 +619,8 @@ area) ?
 \hspace{0.03\linewidth}
 \= \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
 \> --{\bf $\alpha$-complex:} simplicial complex included in the Delaunay (regular) triangulation\\
-\> --{\bf Medial-axis:} set of loci of centers of maximal balls included in the union of balls
+\> --{\bf Medial-axis:} points in $\mathbb{R}^3$ equidistant from at
+least two points from the boundary
 \end{tabbing} 
 
 \sred{Key steps} 
@@ -589,6 +629,7 @@ area) ?
 \= \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
 \> -- Computing the {\bf $\alpha$-complex} of the input atoms\\
 \> -- Computing the {\bf boundary} of the union of the input atoms\\
+ -- Computing the {\bf Voronoi diagram} of vertices of the boundary   the union\\
 \> -- Computing the {\bf medial-axis} of the union of the input atoms\\
 \> -- Computing the {\bf inner approximation}\\
 \> \> using greedy strategy selecting the balls centered on vertices of the medial-axis\\
@@ -618,8 +659,17 @@ area) ?
 %\scriptsize
 %\tiny
 
-\vspace{-2.cm}
+\vspace{-1.cm}
 \centerline{\hfill \includegraphics[width=0.3\textheight]{FIG/Space_filling_model_shelling_diagram_surface_encoding_logo}}
+
+
+\sred{Brief}
+\begin{tabbing}
+\hspace{0.03\linewidth} = \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
+\> -- Provide several encodings of a binding patch, and notably the atom shelling tree\\
+\> \> generalizes core-rim models\\
+\> -- Binding patches can be compared using Compatch
+\end{tabbing}
 
 \sred{Executables}
 \begin{tabbing}
@@ -648,14 +698,16 @@ area) ?
 \> -- {\bf Partner}: a family of atoms (e.g, a chain in a molecular structure)\\
 \> -- {\bf Contact}: two atoms of $\neq$ partners in contact\\
 \> -- {\bf Interface}: set of contacts between two $\neq$ partners\\
-\> -- {\bf Patch}: c.c. of atoms of one partner at the same interface
+\> -- {\bf Patch}: connected component (c.c.) of atoms on the boundary of one partner\\
+\>\> nb: typically: a binding patch at the interface of a complex\\
+\> -- {\bf Depth:} integer distance of one atom to the boundary of its patch
 \end{tabbing} 
 
 \sred{Problem:} given a molecular structure with two partners sharing an interface
 \begin{tabbing}
 \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \kill
-\> -- What is the {\bf depth of each atom} within its interface patch ?\\
-\> -- How to define a {\bf partial ordering} over the atoms related to depth ?\\
+\> -- What is the {\bf depth of each atom} within its patch?\\
+\> -- How can one define a {\bf partial order} over the atoms related to depth ?\\
 \end{tabbing} 
 
 \centerline{\includegraphics[width=9cm]{FIG/vorshell-1vfb-interfaces-atom-shelling-tree}}
@@ -691,7 +743,7 @@ area) ?
 \hrulefill
 
 \begin{columns}
-\column{.45\textwidth}
+\column{.5\textwidth}
 
 {\underline {\bf Output:} }\\
 \medskip
@@ -701,11 +753,12 @@ area) ?
 \hspace{0.03\linewidth}
 \= \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
  \> -- Vertex $=$ {\bf shell}\\
-\> \>  $\rightarrow$ c.c. of atoms with same depth\\
+\> \>  $\rightarrow$ connected component of atoms\\
+\>\> with same depth\\
  \> -- Edge : non empty intersection of shells\\
 \end{tabbing} 
 
-\column{.45\textwidth}
+\column{.4\textwidth}
 %\vspace{-0.5cm}
 \centerline{\includegraphics[width=4cm]{FIG/vorshell-1vfb-atom-shelling-tree-B}}
 \end{columns}
@@ -738,6 +791,7 @@ area) ?
 \> -- For each partner:\\
 \> \> computing the {\bf $\alpha$-complex of the partner}\\
 \> \> computing the {\bf boundary} of atoms at interface\\
+\> \> computing the {\bf connected components} of the interfacial atoms\\
 \> \> computing the {\bf depth} of each atom\\
 \> \> building the {\bf Atom Shelling Forest}
 \end{tabbing} 
@@ -762,8 +816,18 @@ area) ?
 %\scriptsize
 %\tiny
 
-\vspace{-2.cm}
+\vspace{-1.cm}
 \centerline{\hfill \includegraphics[width=0.3\textheight]{FIG/Space_filling_model_shelling_diagram_comparison_logo}}
+
+
+\sred{Brief}
+\begin{tabbing}
+\hspace{0.03\linewidth} = \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
+\> -- Comparison of binding patches as computed in Vorshell\\
+\> -- The binding patches may be compared from\\
+\> \> a geometric standpoint\\
+\> \> a topological standpoint: more lenient
+\end{tabbing}
 
 \sred{Executables}
 \begin{tabbing}
@@ -790,7 +854,7 @@ area) ?
 \> -- {\bf Partner}: a family of atoms (e.g, a chain in a molecular structure)\\
 \> -- {\bf Contact}: two atoms of $\neq$ partners in contact\\
 \> -- {\bf Interface}: set of contacts between two $\neq$ partners\\
-\> -- {\bf Patch}: c.c. of atoms of one partner at the same interface\\
+\> -- {\bf Patch}: connected component (c.c.) of interfacial atoms of one partner\\
 \> -- {\bf Shell}: c.c. of atoms of a patch sharing the same depth in the patch
 \end{tabbing} 
 
@@ -799,7 +863,7 @@ area) ?
 \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \kill
 \> -- How to {\bf compare those patches} ?\\
 \> \> geometrically ?\\
-\> \> topologically ?
+\> \> topologically (conservation of neighbors regardless of positions)?
 \end{tabbing} 
 
 \centerline{\includegraphics[width=7.5cm]{FIG/compatch-1vfb-patch-comparison}}
@@ -918,8 +982,17 @@ area) ?
 %\scriptsize
 %\tiny
 
-\vspace{-3.cm}
+\vspace{-1.cm}
 \centerline{\hfill \includegraphics[width=0.3\textheight]{FIG/sbl-conformational-analysis-bln69-landscape-sketch-with-lRMSD-v2}}
+
+
+\sred{Brief}
+\begin{tabbing}
+\hspace{0.03\linewidth} = \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
+\> -- Various analysis on conformational ensembles:\\
+\> \>  sampling diversity\\
+\> \> density-based clustering
+\end{tabbing}
 
 \sred{Executables}
 \begin{tabbing}
@@ -943,16 +1016,15 @@ area) ?
 \sred{Terminology}
 \begin{tabbing}
 \hspace{0.03\linewidth} \= \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
-\> -- {\bf Conformation}: representation of a molecule as a $d$-dimensional point\\
-\> \> using internal coordinates of atoms\\
-\> \> using Cartesian coordinates of atoms\\
-\> -- {\bf Conformation ensemble}: family of conformations of the same molecule
+\> -- {\bf Conformation}: configuration of a molecular system (internal/Cartesian coords)\\
+\> -- {\bf Conformation ensemble}: collection of conformations
 \end{tabbing} 
 
-\sred{Problem:} given a conformation ensemble of a molecule
+\sred{Problem:} given a conformation ensemble
 \begin{tabbing}
 \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \kill
-\> -- How to assess the {\bf diversity} and the {\bf quality} of this ensemble ?
+\> -- How can one  assess the {\bf diversity} of this ensemble?\\
+\> -- How can one {\em portray it} in a lower dimensional space?
 \end{tabbing} 
 
 \centerline{\includegraphics[width=4.2cm]{FIG/sbl-conformational-analysis-bln69-landscape-sketch-with-lRMSD-v2}}
@@ -975,7 +1047,7 @@ area) ?
 \sred{Conformation ensemble}
 \begin{tabbing}
 \hspace{0.03\linewidth} \= \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
-\> -- {\bf Conformations file(s)}: two file formats are possible\\
+\> -- {\bf Conformations file(s)}: supported file formats:\\
 \> \> a text file listing $d$-dimensional points (one per line, starting with the dimension)\\
 \> \> a text file listing PDB files, one PDB file per conformation
 \end{tabbing} 
@@ -983,7 +1055,7 @@ area) ?
 \hrulefill
 
 \begin{columns}
-\column{.45\textwidth}
+\column{.5\textwidth}
 
 {\underline {\bf Output:} }\\
 \medskip
@@ -1000,14 +1072,16 @@ area) ?
 \begin{tabbing}
 \hspace{0.03\linewidth}
 \= \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
- \> -- Sampling diversity analysis\\
- \> -- Clustering based on density\\
- \> -- Comparison to known critical points
+\> -- Sampling diversity assessment (bounding box)\\
+\> -- Density based clustering\\
+\> -- Distance matrix computation\\
+\>\>  for low dimensional embedding (MDS, Isomap)
+
 \end{tabbing} 
 
-\column{.45\textwidth}
+\column{.4\textwidth}
 %\vspace{-0.5cm}
-\centerline{\includegraphics[width=4cm]{FIG/sbl-conformational-analysis-bln69-landscape-sketch-with-lRMSD-v2}}
+\centerline{\includegraphics[width=3cm]{FIG/sbl-conformational-analysis-bln69-landscape-sketch-with-lRMSD-v2}}
 \end{columns}
 
 \end{frame}
@@ -1026,20 +1100,22 @@ area) ?
 \begin{tabbing}
 \hspace{0.03\linewidth}
 \= \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
-\> -- {\bf Spatial search engine:} locating the nearest points to a given point\\
-\> -- {\bf Morse theory based analysis:} Morse persistent homology tools
+\> -- {\bf Spatial search engine:} algorithm to locate (approximate) nearest neighbors\\
+\>\> in a Euclidean or metric space\\
+\> -- {\bf Morse/persistence theories:} concepts and algorithms to analyze height fields\\
+\>\> and their {\em ruggedness / frustration}
 \end{tabbing} 
 
 \sred{Key steps} 
 \begin{tabbing}
 \hspace{0.03\linewidth}
 \= \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
-\> -- Computing of the {\bf nearest neighbors graph}\\
-\> \> using a spatial search engine as proximity forest\\
+\> -- Computing of the {\bf nearest neighbors graph} of the ensemble\\
+\> \> using a spatial search engine (e.g. proximity forests)\\
 \> -- Analyzing {\bf distances} between neighbors\\
-\> -- Analyzing {\bf the density} of the conformation ensemble\\
-\> \> using Morse theory based analysis\\
-\> -- Comparing conformations to a set of {\bf known critical points}
+\> -- Estimating the {\bf density} of conformations\\
+\> -- Analyzing {\bf the density} height field using Morse and
+persistence theories
 \end{tabbing} 
 
 \end{frame}
@@ -1063,8 +1139,16 @@ area) ?
 %\scriptsize
 %\tiny
 
-\vspace{-3.cm}
+\vspace{-1.cm}
 \centerline{\hfill \includegraphics[width=0.3\textheight]{FIG/sbl-conformational-ensembles-comparison}}
+
+
+\sred{Brief}
+\begin{tabbing}
+\hspace{0.03\linewidth} = \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
+\> -- Create the graph of binary interfaces\\
+\> \> reporting all non empty binary interfaces within a molecular complex
+\end{tabbing}
 
 \sred{Executables}
 \begin{tabbing}
@@ -1088,16 +1172,15 @@ area) ?
 \sred{Terminology}
 \begin{tabbing}
 \hspace{0.03\linewidth} \= \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
-\> -- {\bf Conformation}: representation of a molecule as a $d$-dimensional point\\
-\> \> using internal coordinates of atoms\\
-\> \> using Cartesian coordinates of atoms\\
-\> -- {\bf Conformation ensemble}: family of conformations of the same molecule
+\> -- {\bf Conformation}: configuration of a molecular system (internal/Cartesian coords)\\
+\> -- {\bf Conformation ensemble}: collection of conformations
 \end{tabbing} 
 
 \sred{Problem:} given two conformation ensembles of two molecules
 \begin{tabbing}
 \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \kill
-\> -- How to compare the two ensembles ?
+\> -- How can one compare two such ensembles?\\
+\> -- \toblue How to find common conformations in both ensembles ? \toblack
 \end{tabbing} 
 
 \centerline{\includegraphics[width=4.2cm]{FIG/sbl-conformational-ensembles-comparison}}
@@ -1120,7 +1203,7 @@ area) ?
 \sred{Conformation ensemble}
 \begin{tabbing}
 \hspace{0.03\linewidth} \= \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
-\> -- {\bf Conformations file(s)}: two file formats are possible\\
+\> -- {\bf Conformations file(s)}: supported file formats\\
 \> \> a text file listing $d$-dimensional points (one per line, starting with the dimension)\\
 \> \> a text file listing PDB files, one PDB file per conformation
 \end{tabbing} 
@@ -1137,10 +1220,17 @@ area) ?
 \begin{tabbing}
 \hspace{0.03\linewidth}
 \= \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
- \> -- {\bf sided} discrete Hausdorff distances:\\
+ \> -- {\bf one sided} Hausdorff distances:\\
  \> \>  $\max_{a\in A}\{\min_{b\in B}\{lRMSD(a, b)\}\}$\\
- \> -- discrete Hausdorff distance:\\
+ \> -- Hausdorff distance:\\
  \> \> {\bf maximum of sided} distances
+\end{tabbing} 
+
+\sred{List of common conformations}
+\begin{tabbing}
+\hspace{0.03\linewidth}
+\= \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
+ \> -- list of pairs of indices
 \end{tabbing} 
 
 \column{.45\textwidth}
@@ -1171,7 +1261,8 @@ area) ?
 \begin{tabbing}
 \hspace{0.03\linewidth}
 \= \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
-\> -- Computing the {\bf sided discrete Hausdorff distances}
+\> -- Computing the {\bf sided discrete Hausdorff distances}\\
+\> -- \toblue Comparing conformations to a set of {\bf reference conformations}\toblack
 \end{tabbing} 
 
 \end{frame}
@@ -1196,8 +1287,17 @@ area) ?
 %\scriptsize
 %\tiny
 
-\vspace{-3.cm}
+\vspace{-1.cm}
 \centerline{\hfill \includegraphics[width=0.3\textheight]{FIG/sbl-transition-graph-builder-montage}}
+
+
+\sred{Brief}
+\begin{tabbing}
+\hspace{0.03\linewidth} = \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
+\> -- Compare two conformational ensembles\\
+\> \> computing the Hausdorff distance between the two ensembles\\
+\> \> finding the common conformations in the two ensembles
+\end{tabbing}
 
 \sred{Executables}
 \begin{tabbing}
@@ -1222,19 +1322,19 @@ area) ?
 \sred{Terminology}
 \begin{tabbing}
 \hspace{0.03\linewidth} \= \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
-\> -- {\bf Conformation}: representation of a molecule as a $d$-dimensional point\\
-\> \> using internal / Cartesian coordinates of atoms\\
+\> -- {\bf Conformation}: configuration of a molecular system (internal/Cartesian coords)\\
 \> -- {\bf Elevated sample}: conformation elevated with its potential energy\\
 \> -- {\bf Sampled energy landscape}: set of elevated samples from the same molecule\\
-\> -- {\bf Transition graph}: graph such that:\\
+\> -- {\bf Transition graph (TG)}: graph whose\dots\\
 \> \> vertices are minima and $1$-saddles of a sampled energy landscape\\
 \> \> edges connect incident minima and $1$-saddles 
 \end{tabbing} 
 
-\sred{Problem:} given a data base of critical points of a sampled energy landscape
+\sred{Problem:} 
 \begin{tabbing}
 \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \kill
-\> -- How to {\bf build the transition graph} of this sampled energy landscape ?
+\> -- building a {\bf TG} from a database of critical points /  paths\\
+\> -- building a {\bf TG} from a collection of elevated  samples (possibly quenched)
 \end{tabbing} 
 
 \centerline{\includegraphics[width=4cm]{FIG/sbl-transition-graph-builder-montage}}
@@ -1249,7 +1349,6 @@ area) ?
 \footnotesize
 %\scriptsize
 %\tiny
-
 
 {\underline {\bf Input:} }\\
 \medskip
@@ -1286,9 +1385,8 @@ area) ?
 \begin{tabbing}
 \hspace{0.03\linewidth}
 \= \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
- \> -- {\bf Simplified}\\
-\> \> by grouping not-persistent minima\\
- \> -- {\bf Vertex weighted} by the number of grouped minima
+\> -- {\bf Un-processed}\\
+\> -- {\bf Simplified} upon canceling non not-persistent minima
 \end{tabbing} 
 
 \column{.3\textwidth}
@@ -1312,8 +1410,9 @@ area) ?
 \begin{tabbing}
 \hspace{0.03\linewidth}
 \= \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
-\> -- {\bf Spatial search engine:} locating the nearest points to a given point\\
-\> -- {\bf Morse theory based analysis:} Morse persistence homology tools
+\> -- {\bf Spatial search engine:} algorithm to locate (approximate) nearest neighbors\\
+\> -- {\bf Morse/persistence theories:} concepts and algorithms to analyze height fields\\
+\>\> and their {\em ruggedness / frustration}
 \end{tabbing} 
 
 \sred{Key steps} 
@@ -1321,10 +1420,10 @@ area) ?
 \hspace{0.03\linewidth}
 \= \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
 \> -- Computing of the {\bf nearest neighbors graph}\\
-\> \> using a spatial search engine as proximity forest\\
+\> \> using a spatial search engine (e.g. proximity forest)\\
 \> -- Simplifying {\bf not-persistent minima}\\
 \> \> using Morse theory based analysis\\
-\> -- Computing the {\bf transition graph}
+\> -- Computing the {\bf (simplified) transition graph}
 \end{tabbing} 
 
 \end{frame}
@@ -1348,8 +1447,17 @@ area) ?
 %\scriptsize
 %\tiny
 
-\vspace{-3.cm}
+\vspace{-1.cm}
 \centerline{\hfill \includegraphics[width=0.3\textheight]{FIG/sbl-landscape-analysis}}
+
+\sred{Brief}
+\begin{tabbing}
+\hspace{0.03\linewidth} = \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
+\> -- Various analysis on energy landscapes\\
+\> \> graph topology\\
+\> \> landmark paths\\
+\> \> persistence homology
+\end{tabbing}
 
 \sred{Executables}
 \begin{tabbing}
@@ -1373,8 +1481,7 @@ area) ?
 \sred{Terminology}
 \begin{tabbing}
 \hspace{0.03\linewidth} \= \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
-\> -- {\bf Conformation}: representation of a molecule as a $d$-dimensional point\\
-\> \> using internal / Cartesian coordinates of atoms\\
+\> -- {\bf Conformation}: configuration of a molecular system (internal/Cartesian coords)\\
 \> -- {\bf Elevated sample}: conformation elevated with its potential energy\\
 \> -- {\bf Sampled energy landscape}: set of elevated samples from the same molecule\\
 \> -- {\bf Transition graph}: graph such that:\\
@@ -1385,9 +1492,11 @@ area) ?
 \sred{Problem:} given the transition graph of a sampled energy landscape
 \begin{tabbing}
 \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \kill
-\> -- How to analyse:\\
-\> \>  its topology ?\\
-\> \>  persistence of its critical points ?
+\> -- Analyze its topology (\# cycles)\\
+\> -- Analyze the length of paths\\
+\> -- Analyze the persistence of its basins\\
+\> -- Assign weights to the basins (requires samples to be quenched,
+or eigenvalues)
 \end{tabbing} 
 
 \centerline{\includegraphics[width=6cm]{FIG/sbl-landscape-analysis-horizontal}}
@@ -1425,7 +1534,8 @@ area) ?
 \begin{tabbing}
 \hspace{0.03\linewidth}
 \= \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
- \> -- Shortest paths between input landmarks
+\> -- Shortest paths between {\bf landmarks}\\
+\>\> i.e. conformations of special interest
 \end{tabbing} 
 
 \sred{Persistence Homology Analysis}
@@ -1434,13 +1544,20 @@ area) ?
 \= \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
  \> -- Persistence diagram of minima\\
  \> -- Disconnectivity Forest\\
- \> -- Stable Manifold Partition\\
- \> -- Sublevelset assignments\\
+ \> -- Assignment of samples to (persistent) minima\\
+ \> -- Extraction of sublevelsets
 \end{tabbing} 
+
+\sred{Lenght of Paths}
+\begin{tabbing}
+\hspace{0.03\linewidth}
+\= \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
+\> -- Internal and external length paths
+\end{tabbing}
 
 \column{.45\textwidth}
 %\vspace{-0.5cm}
-\centerline{\includegraphics[width=6cm]{FIG/sbl-landscape-analysis}}
+\centerline{\includegraphics[width=5cm]{FIG/sbl-landscape-analysis}}
 \end{columns}
 
 \end{frame}
@@ -1459,11 +1576,18 @@ area) ?
 \begin{tabbing}
 \hspace{0.03\linewidth}
 \= \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
-\> -- {\bf Morse theory based analysis:} Morse persistence homology tools:\\
-\> \> {\bf persistence diagram} : 2D plot representing birth and death of c.c.s\\
-\> \> {\bf disconnectivity forest}: graph representation of merge of c.c.s\\
-\> \> {\bf stable manifold partition}: basin-based partition of points\\
-\> \> {\bf sublevelset assignments}: watershed-based assignment of points
+\> -- {\bf Morse/persistence theories:} concepts and algorithms to analyze height fields\\
+\>\> and their {\em ruggedness / frustration}\\
+\> \> {\bf persistence diagram} : 2D plot representing the {\bf   stability} of basins\\
+\> \> {\bf disconnectivity forest}: graph representation of merge
+events between basins\\
+\> \> {\bf stable manifolds:} attraction basins of critical points\\
+\>\> (local minima in this context)\\
+\> \> {\bf sublevelset assignments}: attraction basins expurgated of
+high energy samples\\
+\> -- {\bf Lenght path:} over a tree\\
+\> \> internal (ILP): sum of all path lengths from the root to internal vertices\\
+\> \> external (ELP): sum of all path lengths from the root to leaves
 \end{tabbing} 
 
 \sred{Key steps} 
@@ -1472,8 +1596,10 @@ area) ?
 \= \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
 \> -- Computing of the {\bf landmark paths} of the transition graph\\
 \> \> loading a file listing the landmarks\\
-\> -- Analyzing {\bf persistence homology} of the transition graph\\
-\> \> using Morse theory based analysis
+\> -- Assigning samples to {\bf stable manifolds}\\
+\> -- Performing the  {\bf persistence analysis} from the transition graph\\
+\> \> using Morse theory based analysis\\
+\> -- Computing of the {\bf ILP and ELP} over the disconnectivity forest
 \end{tabbing} 
 
 \end{frame}
@@ -1496,8 +1622,17 @@ area) ?
 %\scriptsize
 %\tiny
 
-\vspace{-3.cm}
+\vspace{-1.cm}
 \centerline{\hfill \includegraphics[width=0.3\textheight]{FIG/sbl-landscape-comparison}}
+
+
+\sred{Brief}
+\begin{tabbing}
+\hspace{0.03\linewidth} = \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
+\> -- Compare two energy landscapes through their transition graphs\\
+\> \> using a Earth Mover Distance algorithm
+\end{tabbing}
+
 
 \sred{Executables}
 \begin{tabbing}
@@ -1521,8 +1656,7 @@ area) ?
 \sred{Terminology}
 \begin{tabbing}
 \hspace{0.03\linewidth} \= \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
-\> -- {\bf Conformation}: representation of a molecule as a $d$-dimensional point\\
-\> \> using internal / Cartesian coordinates of atoms\\
+\> -- {\bf Conformation}: configuration of a molecular system (internal/Cartesian coords)\\
 \> -- {\bf Elevated sample}: conformation elevated with its potential energy\\
 \> -- {\bf Sampled energy landscape}: set of elevated samples from the same molecule\\
 \> -- {\bf Transition graph}: graph such that:\\
@@ -1533,8 +1667,8 @@ area) ?
 \sred{Problem:} given two transition graphs of two sampled energy landscapes
 \begin{tabbing}
 \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \kill
-\> -- How to {\bf compare the two transition graphs} ?\\
-\> -- How to compare them if {\bf vertices are weighted} by the size of their basin ?
+\> -- How can one  {\bf compare two transition graphs} ?\\
+\> -- How can one take into account the {\bf connectivity of basins} in the comparison?
 \end{tabbing} 
 
 \centerline{\includegraphics[width=3.6cm]{FIG/sbl-landscape-comparison}}
@@ -1573,8 +1707,9 @@ area) ?
 \begin{tabbing}
 \hspace{0.03\linewidth}
 \= \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
- \> -- {\bf Cost for transporting} vertices\\
- \> \> from source to target transition graph
+\> -- {\bf mapping between the vertices} of the landscapes\\
+\> \> with amount of mass transported\\
+\>\> from one basin to the other
 \end{tabbing} 
 
 \column{.45\textwidth}
@@ -1598,11 +1733,10 @@ area) ?
 \begin{tabbing}
 \hspace{0.03\linewidth}
 \= \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
-\> -- {\bf Earth mover distance}: algorithm for transporting weights\\
-\> \> from source vertices\\
-\> \> to target vertices\\
-\> -- {\bf Earth mover distance with connectivity constraints}: same but also\\
-\> \> checking connectivity of transported vertices between source and target graphs 
+\> -- {\bf Earth Mover Distance (EMD)}: metric associated with a linear program\\
+\> \> minimizing a transport cost from source to demand vertices\\
+\> -- {\bf Earth mover distance with connectivity constraints}: \\
+\>\> EMD type cost embedding connectivity constraints in the transport plan
 \end{tabbing} 
 
 \sred{Key steps} 
@@ -1610,8 +1744,8 @@ area) ?
 \hspace{0.03\linewidth}
 \= \hspace{0.03\linewidth}\= \hspace{0.03\linewidth} \= \kill
 \> -- Computing the {\bf transportation plan} using:\\
-\> \> earth mover distance\\
-\> \> earth mover distance with connectivity constraints
+\> \> the earth mover distance, or\\
+\> \> the earth mover distance with connectivity constraints
 \end{tabbing} 
 
 \end{frame}
@@ -1642,31 +1776,29 @@ area) ?
 \sred{Large-scale experiments}
 \begin{tabbing}
 \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \kill 
-\> -- Execution of the {\bf same analysis over different data}\\
-\> \> e.g, computing the volume of molecules in a protein dataset\\
-\> -- How to sum-up the results ?\\
-\> -- How to extract particular statistics ?\\
-\> \> e.g, mean volume of lysines\\
-\> \> e.g, number of buried atoms per protein
+\> -- Repeating the {\bf same analysis over different data}\\
+\> \> e.g, computing the volume of molecules in a protein database\\
+\> -- How can one easily extract specific statistics\\
+\> \> (e.g: mean volume of lysines, \# buried atoms per protein, \dots)
 \end{tabbing} 
 
 \sred{XML Archives}
 \begin{tabbing}
 \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \kill 
-\> -- Low-level statistics of applications stored in XML files\\
+\> -- Statistics reported by binaries from the \sbl dumped into XML files\\
 \> \> using {\bf Boost.Serialization} library\\
-\> \> e.g, volumes and surfaces of restrictions of atoms\\
-\> -- XML files with {\bf identical data structure} for multiple runs of an application
+\> -- XML files have an {\bf identical data structure} for multiple runs of an application\\
+\> -- They can be queried using e.g. the XPath query language
 \end{tabbing}
 
-\sred{Parsing and Analysis}
+\sred{Parsing and Analysis of a collection of XML files:}
 \begin{tabbing}
 \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \kill 
-\> -- Make a database of XML files using PALSE\\
+\> -- Build a database of XML files using PALSE\\
 \> \> e.g, \beamercodec{PALSE\_xml\_DB.load\_from\_directory}\\
-\> -- Store in a list all data values w.r.t a path query\\
+\> -- Collect specific values of interest in lists, using an XML path query\\
 \> \> e.g, \beamercodec{PALSE\_xml\_DB.get\_all\_data\_values\_from\_database}\\
-\> -- Make basic statistics, 2D plots or histograms from data values lists\\
+\> -- Perform statistical / graphical analysis (plots, histograms)  from these lists\\
 \> \> e.g, \beamercodec{PALSE\_statistic\_handle.Rhist2d}
 \end{tabbing} 
 

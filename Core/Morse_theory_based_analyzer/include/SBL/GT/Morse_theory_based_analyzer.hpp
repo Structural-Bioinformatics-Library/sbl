@@ -169,7 +169,7 @@ namespace SBL
 
     public:
 
-      inline const FT& get_Morse_function_value(Disconnectivity_vertex u)const;
+      inline FT get_Morse_function_value(Disconnectivity_vertex u)const;
 
       inline const Point& get_point(Disconnectivity_vertex u)const;
   
@@ -404,17 +404,43 @@ namespace SBL
 		{
 		  //do not record the (saddle, saddle) that appears at the beginning
 		  if(it != begin)
-		    this->m_persistence_diagram.insert(std::make_pair(this->m_disconnectivity_forest_map[uf_minima[leader_u->get_union_find_index()]],
-								      this->m_disconnectivity_forest_map[u->data()]));
+		    {
+		      Disconnectivity_vertex min_dying = this->m_disconnectivity_forest_map[uf_minima[leader_u->get_union_find_index()]];
+		      Disconnectivity_vertex saddle_merging = this->m_disconnectivity_forest_map[u->data()];
+		      assert(boost::out_degree(min_dying, this->m_disconnectivity_forest) == 0);
+		      assert(boost::out_degree(saddle_merging, this->m_disconnectivity_forest) > 0);
+		      
+		      this->m_persistence_diagram.insert(std::make_pair(min_dying, saddle_merging));
+		    }
 		  uf_minima[leader_u->get_union_find_index()] = uf_minima[v->get_union_find_index()];
+
 		}
 	      else
 		{
 		  //do not record the (saddle, saddle) that appears at the beginning
 		  if(it != begin)
-		    this->m_persistence_diagram.insert(std::make_pair(this->m_disconnectivity_forest_map[uf_minima[v->get_union_find_index()]],
-								      this->m_disconnectivity_forest_map[u->data()]));
-		  uf_minima[v->get_union_find_index()] = uf_minima[leader_u->get_union_find_index()];
+		    {
+		      Disconnectivity_vertex min_dying = this->m_disconnectivity_forest_map[uf_minima[v->get_union_find_index()]];
+		      Disconnectivity_vertex saddle_merging = this->m_disconnectivity_forest_map[u->data()];
+		      assert(boost::out_degree(min_dying, this->m_disconnectivity_forest) == 0);
+		      assert(boost::out_degree(saddle_merging, this->m_disconnectivity_forest) > 0);
+
+		      this->m_persistence_diagram.insert(std::make_pair(min_dying, saddle_merging));
+		    }
+
+		  //Warning: v is always a minimum, but not
+		  //necessarily leader_u. If both have the same Morse
+		  //function value (degenerate case), we have to
+		  //update carefully the minima associated to these
+		  //vertices. In all cases, if min of leader_u <= v,
+		  //this means that leader_u was already visited and
+		  //its associated minimum was already set to the
+		  //minimum it merges to
+		  if(uf_minima[leader_u->get_union_find_index()] != leader_u->data())
+		    uf_minima[v->get_union_find_index()] = uf_minima[leader_u->get_union_find_index()];
+		  else
+		    uf_minima[leader_u->get_union_find_index()] = uf_minima[v->get_union_find_index()];
+
 		}
 		  
 	      leader_u = uf.union_sets(leader_u, v);
@@ -433,7 +459,7 @@ namespace SBL
     }
 
     template <class MorseSmaleWittenChainComplex>
-    const typename T_Morse_theory_based_analyzer<MorseSmaleWittenChainComplex>::FT&
+    typename T_Morse_theory_based_analyzer<MorseSmaleWittenChainComplex>::FT
     T_Morse_theory_based_analyzer<MorseSmaleWittenChainComplex>::
     get_Morse_function_value(Disconnectivity_vertex u)const
     {
@@ -596,18 +622,10 @@ namespace SBL
 	  if(!this->m_complex->is_abstract_critical_vertex(this->m_disconnectivity_forest[v]))
 	    *out = this->m_complex->get_critical_point(this->m_disconnectivity_forest[v]);
 
-	  //if at the root of the subtree, take only the points under the threshold, otherwise take them all.
-	  if(u == v)
-	    {
 	      for(Stable_manifold_iterator it = this->m_complex->get_stable_manifold(this->m_disconnectivity_forest[v]).begin();
 		  it != this->m_complex->get_stable_manifold(this->m_disconnectivity_forest[v]).end(); it++)
 		if(!(threshold < this->m_complex->get_Morse_function_value(*it)))
 		  *out = *it;
-	    }
-	  else
-	    out = std::copy(this->m_complex->get_stable_manifold(this->m_disconnectivity_forest[v]).begin(),
-			    this->m_complex->get_stable_manifold(this->m_disconnectivity_forest[v]).end(),
-			    out);
 	}
 
       return out;

@@ -99,6 +99,8 @@ namespace SBL
     template <class ModuleTraits> 
     class T_Morse_theory_based_analyzer_for_NNG_module;
     template <class ModuleTraits> 
+    class T_Morse_theory_based_analyzer_for_vertex_weighted_graph_module;
+    template <class ModuleTraits> 
     class T_Morse_theory_based_analyzer_for_weighted_graph_module;
 
     /**
@@ -150,7 +152,7 @@ namespace SBL
 
       typedef typename Morse_theory_based_analyzer::Stable_manifold_partition                   Stable_manifold_partition;
 
-      typedef typename Morse_theory_based_analyzer::Sublevelsets_connected_components                     Sublevelsets_connected_components;
+      typedef typename Morse_theory_based_analyzer::Sublevelsets_connected_components           Sublevelsets_connected_components;
 
       typedef SBL::IO::T_Disconnectivity_forest_embedder<Disconnectivity_forest, 
 							 Morse_Smale_Witten_chain_complex>      Embedder;
@@ -435,6 +437,124 @@ namespace SBL
       //! @}
 
     };//end class T_Morse_theory_based_analyzer_for_NNG_module
+
+    /**
+       \addPackageComponent{Morse_theory_based_analyzer, T_Morse_theory_based_analyzer_for_vertex_weighted_graph_module,    
+       Generic manager for reading arguments of the program and run the calculations,
+
+       \tparam ModuleTraits Model of a traits class
+       defining the types used in the manager (see
+       T_Conformational_clustering_traits).
+
+       }
+    */
+    template <class ModuleTraits>
+    class T_Morse_theory_based_analyzer_for_vertex_weighted_graph_module : 
+      public T_Morse_theory_based_analyzer_module
+    <ModuleTraits, 
+     typename SBL::GT::T_Morse_Smale_Witten_chain_complex_from_vertex_weighted_graph_builder
+     <typename ModuleTraits::Graph, typename ModuleTraits::Get_weight>::Morse_Smale_Witten_chain_complex>
+    {
+
+      //Types
+
+    public:
+
+      typedef T_Morse_theory_based_analyzer_for_vertex_weighted_graph_module<ModuleTraits> Self;
+
+      //! \name Traits Requirements
+      //! @{
+
+    public:
+
+      typedef typename ModuleTraits::Graph                                                      Graph;
+
+      typedef typename ModuleTraits::Get_weight                                                 Get_weight;
+
+      //! @}
+      //! \name Other Types
+      //! @{
+
+    public:
+
+      typedef SBL::GT::T_Morse_Smale_Witten_chain_complex_from_vertex_weighted_graph_builder
+      <Graph, Get_weight>                                                                       Morse_Smale_Witten_chain_complex_builder;
+
+      typedef typename Morse_Smale_Witten_chain_complex_builder::Morse_function                 Morse_function;
+
+      typedef typename Morse_Smale_Witten_chain_complex_builder::
+      Morse_Smale_Witten_chain_complex                                                          Morse_Smale_Witten_chain_complex;
+ 
+      typedef T_Morse_theory_based_analyzer_module<ModuleTraits, 
+						   Morse_Smale_Witten_chain_complex>            Base;
+
+      //! @}
+      //! \name Attributes
+      //! @{
+
+    private:
+
+      Graph*              m_graph;
+
+      Morse_function*     m_Morse_function;
+
+    //! \cond INTERNAL_PUBLIC_METHODS
+  
+      //! @}
+      //! \name Constructors / Destructors
+      //! @{
+    
+    public:
+
+      //! Constructs the module with default parameters, and no input / output..
+      inline T_Morse_theory_based_analyzer_for_vertex_weighted_graph_module(void);
+
+      //! Constructs the module by cloning the parameters but not the input / output.
+      inline T_Morse_theory_based_analyzer_for_vertex_weighted_graph_module(const Self& other);
+
+      //! Destructs the internal (if any) functors.
+      inline ~T_Morse_theory_based_analyzer_for_vertex_weighted_graph_module(void);
+
+      //! \endcond
+
+      //! @}
+      //! \name Input Accessors
+      //! @{
+    
+    public:
+
+      inline Graph*& get_weighted_graph(void);
+
+      inline Morse_function*& get_Morse_function(void);
+
+      //! @}
+      //! \name Mandatory Requirements
+      //! @{
+    
+    public:
+
+      //! \copydoc SBL::Modules::Module_base::run
+      inline void run(bool verbose, std::ostream& out);
+
+      //! \copydoc SBL::Modules::Module_base::is_runnable
+      inline bool is_runnable(void)const;
+
+      //! \copydoc SBL::Modules::Module_base::clone
+      inline Self* clone(void)const;
+
+      //! \copydoc SBL::Modules::Module_base::get_name
+      inline std::string get_name(void)const;
+
+      //! @}
+      //! \name Optional Requirements
+      //! @{
+    
+    public:
+
+      //! \copydoc SBL::Modules::Module_base::report
+      inline void report(const std::string& prefix);
+
+    };//end class T_Morse_theory_based_analyzer_for_vertex_weighted_graph_module
 
     /**
        \addPackageComponent{Morse_theory_based_analyzer, T_Morse_theory_based_analyzer_for_weighted_graph_module,    
@@ -724,6 +844,7 @@ namespace SBL
 	  else
 	    this->show_disconnectivity_forest(this->m_analyzer->get_disconnectivity_forest(), "tmp_", true);
 	}
+
     }
 
     template <class ModuleTraits, class MorseSmaleWittenChainComplex>
@@ -818,7 +939,7 @@ namespace SBL
 		it = this->m_stable_manifold_partition.begin(); it != this->m_stable_manifold_partition.end(); it++)
 	    {
 	      std::ostringstream filename;
-	      filename << prefix << "_stable_manifold_cluster_" << (*it).front() << ".txt";
+	      filename << prefix << "_stable_manifold_cluster_" << *(*it).begin() << ".txt";
 	      std::ofstream out(filename.str().c_str());
 	      
 	      for(typename Stable_manifold_partition::value_type::const_iterator jt = (*it).begin(); jt != (*it).end(); jt++)
@@ -1202,6 +1323,114 @@ namespace SBL
     template <class ModuleTraits>
     void
     T_Morse_theory_based_analyzer_for_NNG_module<ModuleTraits>::
+    report(const std::string& prefix)
+    {
+      Base::report(prefix);
+      //Report the MSW chain complex if it was computed
+      if(this->get_Morse_Smale_Witten_chain_complex() != NULL && 
+	 Base::get_Morse_Smale_Witten_chain_complex_filename().compare("") == 0)
+	{
+	  std::string filename = prefix + "_MSW_chain_complex.xml";
+	  std::ofstream out(filename.c_str());
+	  boost::archive::xml_oarchive* xml = new boost::archive::xml_oarchive(out);
+	  *xml << boost::serialization::make_nvp("MSW_chain_complex", *this->get_Morse_Smale_Witten_chain_complex());
+	  delete xml;
+	  out.close();
+	}
+    }
+
+    template <class ModuleTraits>
+    T_Morse_theory_based_analyzer_for_vertex_weighted_graph_module<ModuleTraits>::
+    T_Morse_theory_based_analyzer_for_vertex_weighted_graph_module(void)
+      : Base(),
+	m_graph(NULL),
+	m_Morse_function(NULL)
+    {
+    }
+
+    template <class ModuleTraits>
+    T_Morse_theory_based_analyzer_for_vertex_weighted_graph_module<ModuleTraits>::
+    T_Morse_theory_based_analyzer_for_vertex_weighted_graph_module(const Self& other)
+      : Base(other),
+	m_graph(NULL),
+	m_Morse_function(NULL)
+    {
+    }
+
+    template <class ModuleTraits>
+    T_Morse_theory_based_analyzer_for_vertex_weighted_graph_module<ModuleTraits>::
+    ~T_Morse_theory_based_analyzer_for_vertex_weighted_graph_module(void)
+    {
+      this->m_graph = NULL;
+      this->m_Morse_function = NULL;
+      if(Base::get_Morse_Smale_Witten_chain_complex_filename().compare("") == 0 && this->get_Morse_Smale_Witten_chain_complex() != NULL)
+	delete this->get_Morse_Smale_Witten_chain_complex();
+      this->get_Morse_Smale_Witten_chain_complex() = NULL;
+    }
+
+    //! \endcond
+
+    template <class ModuleTraits>
+    typename T_Morse_theory_based_analyzer_for_vertex_weighted_graph_module<ModuleTraits>::Graph*&
+    T_Morse_theory_based_analyzer_for_vertex_weighted_graph_module<ModuleTraits>::
+    get_weighted_graph(void)
+    {
+      return this->m_graph;
+    }
+
+    template <class ModuleTraits>
+    typename T_Morse_theory_based_analyzer_for_vertex_weighted_graph_module<ModuleTraits>::Morse_function*&
+    T_Morse_theory_based_analyzer_for_vertex_weighted_graph_module<ModuleTraits>::
+    get_Morse_function(void)
+    {
+      return this->m_Morse_function;
+    }
+
+    template <class ModuleTraits>
+    void
+    T_Morse_theory_based_analyzer_for_vertex_weighted_graph_module<ModuleTraits>::
+    run(bool verbose, std::ostream& out)
+    {
+      if(Base::get_Morse_Smale_Witten_chain_complex_filename().compare("") == 0)
+	{
+	  Morse_Smale_Witten_chain_complex_builder builder;
+	  this->get_Morse_Smale_Witten_chain_complex() = new typename Base::Morse_Smale_Witten_chain_complex(*this->m_Morse_function);
+	  builder(*this->m_graph, *this->get_Morse_Smale_Witten_chain_complex());
+	}
+      else
+	{
+	  this->get_Morse_Smale_Witten_chain_complex() = new typename Base::Morse_Smale_Witten_chain_complex(*this->m_Morse_function);
+	}
+      Base::run(verbose, out);
+    }
+
+    template <class ModuleTraits>
+    bool
+    T_Morse_theory_based_analyzer_for_vertex_weighted_graph_module<ModuleTraits>::
+    is_runnable(void)const
+    {
+      return true;
+    }
+
+    template <class ModuleTraits>
+    T_Morse_theory_based_analyzer_for_vertex_weighted_graph_module<ModuleTraits>*
+    T_Morse_theory_based_analyzer_for_vertex_weighted_graph_module<ModuleTraits>::
+    clone(void)const
+    {
+      return new Self(*this);
+    }
+
+    template <class ModuleTraits>
+    std::string
+    T_Morse_theory_based_analyzer_for_vertex_weighted_graph_module<ModuleTraits>::
+    get_name(void)const
+    {
+      return "SBL::Modules::T_Morse_theory_based_analyzer_for_vertex_weighted_graph_module";
+    }
+
+    template <class ModuleTraits>
+    void
+    T_Morse_theory_based_analyzer_for_vertex_weighted_graph_module<ModuleTraits>::
     report(const std::string& prefix)
     {
       Base::report(prefix);

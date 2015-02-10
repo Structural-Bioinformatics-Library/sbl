@@ -245,6 +245,8 @@ class T_Space_filling_model_shelling_diagram_surface_encoding_workflow<Traits>::
 public:
   void operator()(Alpha_complex_module& alpha_complex_module, const std::vector<typename Traits::Alpha_complex::Particle_handle>& particles)const
   {
+    alpha_complex_module.get_triangulation().clear();
+    alpha_complex_module.get_particles().clear();
     for(unsigned i = 0; i < particles.size(); i++)
       {
 	typename Traits::Alpha_complex::Vertex_handle v = alpha_complex_module.get_triangulation().insert(*particles[i]);
@@ -265,6 +267,7 @@ public:
   void operator()(Boundary_module& boundary_module, typename Traits::Alpha_complex* alpha_complex)const
   {
     boundary_module.get_alpha_complex() = alpha_complex;
+
     typename Traits::Partner_labels_traits::Label root = alpha_complex->finite_vertices_begin()->get_partner_label();
     while(Traits::Partner_labels_traits::get_parent_of(root) != root)
       root = Traits::Partner_labels_traits::get_parent_of(root);

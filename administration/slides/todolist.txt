@@ -1,6 +1,36 @@
 
 
 
+-- compil windows:
+* 
+
+#ifdef WINDOWS
+
+
+#endif
+
+-- integrate esbtl: later
+
+-- conf-sensemble analysis: how do we output the matrix of pairwise
+   distances (to be used by MDS / Isomap)? DONE in slides, to be done in C++
+
+-- TG builder, estimating the volumes for the basins:DONE in slides, to be done in C++
+
+* num samples if samples
+
+* if not, harmonic approx -> requires the list of eigenvalues for
+   each local min: option -H eigenfile
+
+* if simplif: volumes added
+
+LATTER TO BE MOVED IN EL ANALYSIS ????
+
+-- conf ensemble analysis / cmp: all comparisons into sbl-cmp DONE in slides, to be done in C++
+
+* boolean comparison: is present or not? output is a set of indices
+* cmp on distances; output is a number
+
+
 Picts for applis of the Conformational analysis group
 %%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
