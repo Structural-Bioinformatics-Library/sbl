@@ -3,6 +3,9 @@
 #include <SBL/Models/Conformations_file_loader.hpp>
 #include "Point_cloud_hausdorff_distance_d_module.hpp"
 
+//todo: cannot do reference samples comparison (we need the maxima
+// from morse analyzer, from conformation ensemble analysis)
+
 //List of classes
 template <class Traits> 
 class T_Conformational_ensemble_comparison_workflow;

@@ -39,10 +39,10 @@ namespace SBL
       std::set<std::pair<unsigned, unsigned> >  m_matches;
   
       //! Parameter for the file containing the references
-      std::string                               m_reference_maxima_file;
+      static std::string                        s_reference_maxima_file;
 
       //! Parametere controlling the error on the matching of two conformations.
-      double                                    m_epsilon;
+      static double                             s_epsilon;
 
       //! @}
       //! \name Constructors / Destructors
@@ -71,6 +71,8 @@ namespace SBL
       //! @{
     
     public:
+
+      inline boost::program_options::options_description add_options(void)const;
 
       //! \copydoc SBL::Modules::Module_base::run
       inline void run(bool verbose, std::ostream& out);
@@ -124,23 +126,22 @@ namespace SBL
     //Implementation
   
     template<class ModuleTraits>
+    std::string T_Conformational_ensemble_reference_samples_module<ModuleTraits>::s_reference_maxima_file = "";
+
+    template<class ModuleTraits>
+    double T_Conformational_ensemble_reference_samples_module<ModuleTraits>::s_epsilon = 0.00001;
+  
+    template<class ModuleTraits>
     T_Conformational_ensemble_reference_samples_module<ModuleTraits>::
     T_Conformational_ensemble_reference_samples_module(void)  
-      : Base("Reference samples"), 
-	m_reference_maxima_file(""),
-	m_epsilon(0.00001)
+      : Base()
     {
-      Base::get_options()->add_options()
-	("reference-samples", boost::program_options::value<std::string>(&this->m_reference_maxima_file), "File listing refernce samples in Point_d format.")
-	("identity-threshold", boost::program_options::value<double>(&this->m_epsilon)->default_value(0.00001), "Threshold below which two conformations are considered identical for the considered distance (e.g. least-RMSD).");
     }
   
     template<class ModuleTraits>
     T_Conformational_ensemble_reference_samples_module<ModuleTraits>::
     T_Conformational_ensemble_reference_samples_module(const Self& other)  
-      : Base(), 
-	m_reference_maxima_file(other.m_reference_maxima_file),
-	m_epsilon(other.m_epsilon)
+      : Base() 
     {
     }
   
@@ -153,6 +154,18 @@ namespace SBL
     }
   
     template<class ModuleTraits>
+    boost::program_options::options_description
+    T_Conformational_ensemble_reference_samples_module<ModuleTraits>::
+    add_options(void)const
+    {
+      boost::program_options::options_description options("Reference samples");
+      options.add_options()
+	("reference-samples", boost::program_options::value<std::string>(&Self::s_reference_maxima_file), "File listing refernce samples in Point_d format.")
+	("identity-threshold", boost::program_options::value<double>(&Self::s_epsilon)->default_value(0.00001), "Threshold below which two conformations are considered identical for the considered distance (e.g. least-RMSD).");
+      return options;
+    }
+  
+    template<class ModuleTraits>
     void
     T_Conformational_ensemble_reference_samples_module<ModuleTraits>::
     run(bool verbose, std::ostream& out)
@@ -160,7 +173,7 @@ namespace SBL
       this->m_matches.clear();
 
       std::vector<typename ModuleTraits::Conformation> references;
-      std::ifstream in(this->m_reference_maxima_file.c_str());
+      std::ifstream in(Self::s_reference_maxima_file.c_str());
       std::copy(std::istream_iterator<typename ModuleTraits::Conformation>(in), std::istream_iterator<typename ModuleTraits::Conformation>(), std::back_inserter(references));
       in.close();
 
@@ -176,7 +189,7 @@ namespace SBL
     T_Conformational_ensemble_reference_samples_module<ModuleTraits>::
     is_runnable(void)const
     {
-      return this->m_reference_maxima_file.compare("") != 0 && !this->m_maxima.empty();
+      return Self::s_reference_maxima_file.compare("") != 0 && !this->m_maxima.empty();
     }
   
     template<class ModuleTraits>
@@ -184,7 +197,7 @@ namespace SBL
     T_Conformational_ensemble_reference_samples_module<ModuleTraits>::
     statistics(std::ostream& out)
     {
-      if(this->m_reference_maxima_file.compare("") == 0)
+      if(Self::s_reference_maxima_file.compare("") == 0)
 	return;
 
       std::set<unsigned> first_indices;
@@ -223,9 +236,9 @@ namespace SBL
     T_Conformational_ensemble_reference_samples_module<ModuleTraits>::
     get_output_prefix(void)const
     {
-      if(this->m_reference_maxima_file.compare("") != 0)
+      if(Self::s_reference_maxima_file.compare("") != 0)
 	{
-	  boost::filesystem::path path(this->m_reference_maxima_file);
+	  boost::filesystem::path path(Self::s_reference_maxima_file);
 	  std::ostringstream prefix_oss;
 	  prefix_oss << "_reference_maxima_"  << path.stem().string() << "_";
 	  return prefix_oss.str();
@@ -239,7 +252,7 @@ namespace SBL
     T_Conformational_ensemble_reference_samples_module<ModuleTraits>::
     report(const std::string& prefix)
     {
-      if(this->m_reference_maxima_file.compare("") == 0)
+      if(Self::s_reference_maxima_file.compare("") == 0)
 	return;
 
       std::ofstream out((prefix + "_reference_matches.txt").c_str());
@@ -259,7 +272,7 @@ namespace SBL
     serialize(Archive& ar, const unsigned BOOST_PFTO int version) 
     {
 
-      if(this->m_reference_maxima_file.compare("") == 0)
+      if(Self::s_reference_maxima_file.compare("") == 0)
 	return;
 
       std::list<unsigned> indices;
@@ -317,7 +330,7 @@ namespace SBL
 	    {
 	      if(verbose)
 		++(*show_progress_2);
-	      if(it->second[j] < this->m_epsilon && (min < 0 || it->second[j] < it->second[min]))
+	      if(it->second[j] < Self::s_epsilon && (min < 0 || it->second[j] < it->second[min]))
 		min = j;
 	    }
 	  if(min >= 0)
@@ -334,7 +347,7 @@ namespace SBL
 	    {
 	      if(verbose)
 		++(*show_progress_2);
-	      if(it->second[j] < this->m_epsilon && (min == lrmsd_map.end() || it->second[j] < min->second[j]))
+	      if(it->second[j] < Self::s_epsilon && (min == lrmsd_map.end() || it->second[j] < min->second[j]))
 		min = it;
 	    }
 	  if(min != lrmsd_map.end())
