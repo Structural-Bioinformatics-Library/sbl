@@ -40,7 +40,7 @@ namespace SBL
 
       std::vector<Conformation>* m_target;
   
-      bool                       m_one_sided;
+      static bool                s_one_sided;
   
       std::vector<FT>            m_distances_from_source;
 
@@ -71,6 +71,8 @@ namespace SBL
       //! @{
     
     public:
+
+      inline boost::program_options::options_description add_options(void)const;
 
       //! \copydoc SBL::Modules::Module_base::run
       inline void run(bool verbose, std::ostream& out);
@@ -113,15 +115,15 @@ namespace SBL
     //Implementation
 
     template<class ModuleTraits>
+    bool T_Point_cloud_hausdorff_distance_d_module<ModuleTraits>::s_one_sided = false;
+
+    template<class ModuleTraits>
     T_Point_cloud_hausdorff_distance_d_module<ModuleTraits>::
     T_Point_cloud_hausdorff_distance_d_module(void)  
-      : Base("Hausdorff Distance for Point Clouds"),
+      : Base(),
 	m_source(NULL),
-	m_target(NULL),
-	m_one_sided(false)
+	m_target(NULL)
     {
-      Base::get_options()->add_options()
-	("one-sided-hausdorff", boost::program_options::value<bool>(&this->m_one_sided), "Compute only the one sided Hausdorff Distance");
     }
 
     template<class ModuleTraits>
@@ -129,9 +131,21 @@ namespace SBL
     T_Point_cloud_hausdorff_distance_d_module(const Self& other)  
       : Base(),
 	m_source(NULL),
-	m_target(NULL),
-	m_one_sided(other.m_one_sided)
+	m_target(NULL)
     {
+    }
+
+    template<class ModuleTraits>
+    boost::program_options::options_description
+    T_Point_cloud_hausdorff_distance_d_module<ModuleTraits>::
+    add_options(void)const
+    {
+      boost::program_options::options_description options("Hausdorff Distance for Point Clouds");
+
+      options.add_options()
+	("one-sided-hausdorff", boost::program_options::value<bool>(&Self::s_one_sided), "Compute only the one sided Hausdorff Distance");
+
+      return options;
     }
     
     template<class ModuleTraits>
@@ -156,12 +170,12 @@ namespace SBL
     run(bool verbose, std::ostream& out)
     {    
       this->m_distances_from_source.clear();
-      if(this->m_one_sided)
+      if(Self::s_one_sided)
 	this->m_distances_from_target.clear();
       
       this->compute_Hausdorff(this->m_source->begin(), this->m_source->end(), this->m_target->begin(), this->m_target->end(), true);
       
-      if(!this->m_one_sided)
+      if(!Self::s_one_sided)
 	this->compute_Hausdorff(this->m_target->begin(), this->m_target->end(), this->m_source->begin(), this->m_source->end(), false);
     }
   
@@ -185,7 +199,7 @@ namespace SBL
 	  << " " << this->m_distances_from_source.back() << std::endl;
       out << "-- one sided Hausdorff distance: " << this->m_distances_from_source.back() << std::endl;
 
-      if(!this->m_one_sided)
+      if(!Self::s_one_sided)
 	{
 	  out << "-- Other side: min / median / max: " << this->m_distances_from_target.front()
 	      << " " << this->m_distances_from_target[this->m_distances_from_target.size()/2]
@@ -218,7 +232,7 @@ namespace SBL
     T_Point_cloud_hausdorff_distance_d_module<ModuleTraits>::
     get_output_prefix(void)const
     {
-      if(this->m_one_sided)
+      if(Self::s_one_sided)
 	return "_one_sided_hausdorff_";
       else
 	return "";

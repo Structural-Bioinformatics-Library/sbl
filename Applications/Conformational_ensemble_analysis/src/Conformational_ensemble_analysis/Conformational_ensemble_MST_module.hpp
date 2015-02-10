@@ -123,7 +123,7 @@ namespace SBL
     template<class ModuleTraits>
     T_Conformational_ensemble_MST_module<ModuleTraits>::
     T_Conformational_ensemble_MST_module(void)  
-      : Base("Minimal Spanning Tree"), 
+      : Base(), 
 	m_spanning_tree(NULL), 
 	m_G(NULL)
     {
