@@ -37,6 +37,8 @@ typedef T_point_cloud_slice<Point_cloud>  Point_cloud_slice;
     typedef Point_cloud::sym_type_iterator sym_type_iterator;
 
 
+    typedef point_d_iterator Ctxt_iterator;
+    typedef sym_type_iterator Sym_iterator;
 
 //#include "mpreal.h"
 //using mpfr::mpreal; 
@@ -267,7 +269,7 @@ double K_C_power_of_log_of_N<SizeType>::c;
 
 #include "SVM_PFS.h"
 
-typedef Constant_PFS<Sym_type, Point_d, WP, P0Dist_T> ConstantPFS;
+typedef Constant_PFS<Sym_type, Point_d, WP, P0Dist_T,Sym_iterator, Ctxt_iterator> ConstantPFS;
 
 //default sqDistance
 typedef Distance<Kernel_d, Pair> DistanceT;
@@ -289,23 +291,23 @@ typedef LabeledKNN<CountVec, KNN> LKNN;
 //typedef K_C_power_of_log_of_N<size_type> Kofn; 
 typedef K_power_of_N<size_type> Kofn; 
 
-typedef KNN_PFS<LKNN, Sym_type, Point_d, WP, Kofn> KNNPFS;
+typedef KNN_PFS<LKNN, Sym_type, Point_d, WP, Kofn,Sym_iterator, Ctxt_iterator> KNNPFS;
 
 //typedef K_power_of_N<size_type> KPowofn; 
 //typedef KNN_PFS<LKNN, Sym_type, Point_d, WP, KPowofn> KNNPOWPFS;
 
 
 
-typedef SVM_PFS< Sym_type, Point_d, WP> SVMPFS;
+typedef SVM_PFS< Sym_type, Point_d, WP,Sym_iterator, Ctxt_iterator> SVMPFS;
 
-typedef BMA < Sym_type, Point_d, WP> BMAPFS;
+typedef BMA < Sym_type, Point_d, WP,Sym_iterator, Ctxt_iterator> BMAPFS;
 
-typedef SwitchDefault< Sym_type, Point_d, WP > SWITCHPFS;
+typedef SwitchDefault< Sym_type, Point_d, WP ,Sym_iterator, Ctxt_iterator> SWITCHPFS;
 
-typedef SimpleSwitch< Sym_type, Point_d, WP > SSWITCH;
+typedef SimpleSwitch< Sym_type, Point_d, WP,Sym_iterator, Ctxt_iterator > SSWITCH;
 
 
-typedef PFS<Sym_type, Point_d, WP> BasePFS; 
+typedef PFS<Sym_type, Point_d, WP,Sym_iterator, Ctxt_iterator> BasePFS; 
 
 typedef typename BasePFS::PFSResult PFSResult;
 

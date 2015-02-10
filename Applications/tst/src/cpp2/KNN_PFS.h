@@ -7,17 +7,17 @@
 
 ///Sym_type must be an unsigned type
 ///valid symbols: 0..alphaCard-1
-template<class LabeledKNN, class Sym_type, class Point_d, class WP, class Kofn>
+template<class LabeledKNN, class Sym_type, class Point_d, class WP, class Kofn,class Sym_iterator, class Ctxt_iterator>
 //class KNN_PFS : public PFS<typename LabeledKNN::Sym_type,typename LabeledKNN::Point_d, WP>{
-class KNN_PFS : public PFS<Sym_type,Point_d, WP>{
+class KNN_PFS : public PFS<Sym_type,Point_d, WP,Sym_iterator, Ctxt_iterator>{
 public:  
 //  typedef typename LabeledKNN::Point_d Point_d;
 //  typedef typename LabeledKNN::Sym_type Sym_type;
   typedef typename LabeledKNN::CountVec CountVec; 
   typedef typename CountVec::value_type size_type;
-  typedef KNN_PFS<LabeledKNN,Sym_type, Point_d, WP, Kofn> Self;
-  typedef PFS<Sym_type,Point_d, WP> Parent;
-  typedef Constant_PFS<Sym_type, Point_d, WP, P0Dist_T> ConstPFS;
+  typedef KNN_PFS Self;
+  typedef PFS<Sym_type,Point_d, WP,Sym_iterator, Ctxt_iterator> Parent;
+  typedef Constant_PFS<Sym_type, Point_d, WP, P0Dist_T,Sym_iterator, Ctxt_iterator> ConstPFS;
 protected:
   LabeledKNN knn; // not a reference because cloning would be broken
   size_type n; //seen samples

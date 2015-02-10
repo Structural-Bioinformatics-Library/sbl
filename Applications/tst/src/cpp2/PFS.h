@@ -43,6 +43,7 @@ class Core{
   typedef std::vector<WP> Vect;
   typedef typename Vect::size_type size_type;
   typedef typename Vect::iterator VectIter;
+  typedef Core Self;
  protected:
   Vect weights;
 
@@ -66,8 +67,8 @@ class Core{
   virtual ~Core() { }
 
 
-  virtual Core * clone(){
-    return new Core(*this);
+  virtual Self * clone(){
+    return new Self(*this);
   }
 
   /// Updates the weights for all prediction strategies based on the
@@ -126,6 +127,7 @@ public:
   typedef typename Core<WP>::size_type size_type;
   typedef typename Core<WP>::Vect Vect;
   typedef typename  Core<WP>::VectIter VectIter;
+  typedef SwitchCore Self;
 
 protected:
   size_type N; //number of processed outcomes
@@ -194,8 +196,8 @@ protected:
     N=0;
   }
 
-  SwitchCore * clone(){
-    return new SwitchCore(*this);
+  Self * clone(){
+    return new Self(*this);
   }
 
 
@@ -242,7 +244,7 @@ protected:
 
 /// PFS
 /// An abstract class modelling a prequential forecasting system.
-template <class Sym_type, class Ctxt, class WP>
+template <class Sym_type, class Ctxt, class WP,  class Sym_iterator, class Ctxt_iterator>
 class PFS{
 protected:
     Sym_type alphaCard; //alphabet cardinality=last valid symbol+1 
@@ -298,8 +300,7 @@ protected:
   }
 
   
-  template <class Sym_iterator, class Ctxt_iterator>
-  WP predict_and_process(Sym_iterator sym_begin, Sym_iterator sym_end, Ctxt_iterator ctxt_begin, Ctxt_iterator ctxt_end, bool verbose=true){
+  virtual WP predict_and_process(Sym_iterator sym_begin, Sym_iterator sym_end, Ctxt_iterator ctxt_begin, Ctxt_iterator ctxt_end, bool verbose=true){
     if(sym_end-sym_begin!=ctxt_end-ctxt_begin){
       std::cerr<<"PFS::predict_and_process : Lists of different size."<<std::endl;
       exit(1);
@@ -325,7 +326,7 @@ protected:
    return total_prob;
   }
 
-  template <class Sym_iterator, class Ctxt_iterator>
+  
   WP predict_and_process_skip(unsigned long skip, Sym_iterator sym_begin, Sym_iterator sym_end, Ctxt_iterator ctxt_begin, Ctxt_iterator ctxt_end, bool verbose=true){
     if(sym_end-sym_begin!=ctxt_end-ctxt_begin){
       std::cerr<<"PFS::predict_and_process : Lists of different size."<<std::endl;
@@ -358,7 +359,7 @@ protected:
   }
 
   
-  template <class Sym_iterator, class Ctxt_iterator, class T_unsigned>
+  template < class T_unsigned>
   WP process_then_predict_and_process(T_unsigned startAt, Sym_iterator sym_begin, Sym_iterator sym_end, Ctxt_iterator ctxt_begin, Ctxt_iterator ctxt_end, PFS & ref_pfs){
     if(sym_end-sym_begin!=ctxt_end-ctxt_begin){
       std::cerr<<"PFS::predict_and_process : Lists of different size."<<std::endl;
@@ -389,7 +390,7 @@ protected:
 
   
   
-  template <class Sym_iterator, class Ctxt_iterator>
+
   void processAll(Sym_iterator sym_begin, Sym_iterator sym_end, Ctxt_iterator ctxt_begin, Ctxt_iterator ctxt_end){
     if(sym_end-sym_begin!=ctxt_end-ctxt_begin){
       std::cerr<<"PFS::process : Lists of different size."<<std::endl;
@@ -409,7 +410,7 @@ protected:
   }
   
     ///returns normalized sum of expected gains
-    template <class Ctxt_iterator, class Out_gain_iterator, class Out_pcond_iterator>
+    template < class Out_gain_iterator, class Out_pcond_iterator>
     FT compute_expectedGain(PFS & ref_pfs,Ctxt_iterator ctxt_begin, Ctxt_iterator ctxt_end,
                             Out_gain_iterator out_beg,Out_gain_iterator out_end, 
                             Out_pcond_iterator pcond_out_beg,Out_pcond_iterator pcond_out_end,bool display_progress=false ) {
@@ -468,7 +469,7 @@ protected:
   }
 
     
-  template <class Sym_iterator, class Ctxt_iterator, class PFSRes_iterator, class PFS_iterator>
+  template < class PFSRes_iterator, class PFS_iterator>
   static void predict_all_and_process_base(PFSRes_iterator all_begin, PFSRes_iterator all_end,
                                     PFS_iterator base_begin, PFS_iterator base_end,
                                     Sym_iterator sym_begin, Sym_iterator sym_end, 
@@ -525,15 +526,18 @@ protected:
 /// PFS_mixture
 /// Interface for mixtures of PFSs, itself a PFS. It manages the set of
 /// prediction strategies that are mixed over.
-template <class Sym_type, class Ctxt, class WP>
-  class PFS_mixture : public PFS<Sym_type, Ctxt, WP>{
+template <class Sym_type, class Ctxt, class WP,class Sym_iterator, class Ctxt_iterator>
+  class PFS_mixture : public PFS<Sym_type, Ctxt, WP,Sym_iterator, Ctxt_iterator>{
     ///the core maintains all the weights
     /// i want it private in order to check integrity with number of PFSs
   Core<WP> * core_ptr;
 
   
  protected:
-    typedef std::vector<PFS<Sym_type, Ctxt, WP>*> Vect;
+  typedef PFS<Sym_type, Ctxt, WP,Sym_iterator, Ctxt_iterator> Parent;
+  typedef PFS_mixture<Sym_type, Ctxt, WP,Sym_iterator, Ctxt_iterator> Self;
+
+  typedef std::vector<Parent*> Vect;
   typedef typename Vect::size_type size_type;
   typedef typename Vect::iterator VectIter;
   typedef typename Vect::const_iterator VectConstIter;
@@ -579,8 +583,6 @@ template <class Sym_type, class Ctxt, class WP>
   }
 
  public:
-    typedef PFS_mixture<Sym_type, Ctxt, WP> Self;
-  typedef PFS<Sym_type,Ctxt, WP> Parent;
 
   //nothing to do here
   void reset_n(){}
@@ -697,12 +699,12 @@ template <class Sym_type, class Ctxt, class WP>
 
 /// BMA
 /// Implementation of Bayesian Model Averaging
-template <class Sym_type, class Ctxt, class WP>
-  class BMA : public PFS_mixture<Sym_type, Ctxt, WP>{
+template <class Sym_type, class Ctxt, class WP,class Sym_iterator, class Ctxt_iterator>
+  class BMA : public PFS_mixture<Sym_type, Ctxt, WP,Sym_iterator, Ctxt_iterator>{
 
  public:
-   typedef BMA<Sym_type, Point_d, WP> Self;
-  typedef PFS_mixture<Sym_type,Ctxt, WP> Parent;
+   typedef BMA<Sym_type, Point_d, WP,Sym_iterator, Ctxt_iterator> Self;
+  typedef PFS_mixture<Sym_type,Ctxt, WP,Sym_iterator, Ctxt_iterator> Parent;
   typedef typename Parent::size_type size_type;
   
   BMA(){}
@@ -720,8 +722,8 @@ template <class Sym_type, class Ctxt, class WP>
     this->setCore(new Core<WP>(prior.begin(),prior.end()));
   }
        
-  PFS<Sym_type, Ctxt, WP> * clone(){
-    return new BMA(*this);
+  Self * clone(){
+    return new Self(*this);
   }
 
  
@@ -781,16 +783,16 @@ void serialize(Archive & ar, const unsigned int version)
 /// Perhaps the most intuitive implementation of switching, and although we
 /// cannot prove optimal risk convergence for this version, it works fine in practice.
 /// The switching experts and the stable experts are the same set.
-template <class Sym_type, class Ctxt, class WP>
-  class SwitchDefault : public PFS_mixture<Sym_type, Ctxt, WP>{
+template <class Sym_type, class Ctxt, class WP,class Sym_iterator, class Ctxt_iterator>
+  class SwitchDefault : public PFS_mixture<Sym_type, Ctxt, WP,Sym_iterator, Ctxt_iterator>{
     
     //pointer the core as switchCore (parent class has a pointer to Core)
     //SwitchCore * sw_core;
 
  public:
-    typedef SwitchDefault<Sym_type, Point_d, WP> Self;
+    typedef SwitchDefault<Sym_type, Point_d, WP,Sym_iterator, Ctxt_iterator> Self;
 
-    typedef PFS_mixture<Sym_type, Ctxt, WP> Parent;
+    typedef PFS_mixture<Sym_type, Ctxt, WP,Sym_iterator, Ctxt_iterator> Parent;
     typedef typename Parent::size_type size_type;
 
     SwitchDefault(){}
@@ -817,8 +819,8 @@ template <class Sym_type, class Ctxt, class WP>
     }
     
 
-    PFS<Sym_type, Ctxt, WP> * clone(){
-      return new SwitchDefault(*this);
+    Self * clone(){
+      return new Self(*this);
     }
 
     
@@ -874,16 +876,17 @@ void serialize(Archive & ar, const unsigned int version)
 /// BE CAREFUL: the idea of freezing experts is to stop gathering statistics 
 /// and to FREEZE THE CONTEXT: YES for markov, NOT for regression, think of regression example see p.382
 /// not sure about this ...
-template <class Sym_type, class Ctxt, class WP>
-  class SwitchSlow : public PFS_mixture<Sym_type, Ctxt, WP>{
+template <class Sym_type, class Ctxt, class WP, class Sym_iterator, class Ctxt_iterator>
+  class SwitchSlow : public PFS_mixture<Sym_type, Ctxt, WP,Sym_iterator, Ctxt_iterator>{
     
     //pointer the core as switchCore (parent class has a pointer to Core)
     //SwitchCore * sw_core;
 
  public:
 
-    typedef typename PFS_mixture<Sym_type, Ctxt, WP>::size_type size_type;
-    typedef PFS_mixture<Sym_type, Ctxt, WP> Parent;
+    typedef SwitchSlow Self;
+    typedef PFS_mixture<Sym_type, Ctxt, WP,Sym_iterator, Ctxt_iterator> Parent;
+    typedef typename Parent::size_type size_type;
 
     SwitchSlow(){}
     
@@ -909,8 +912,8 @@ template <class Sym_type, class Ctxt, class WP>
 
   }
         
-    PFS<Sym_type, Ctxt, WP> * clone(){
-      return new SwitchSlow(*this);
+    Self * clone(){
+      return new Self(*this);
     }
 
 
@@ -933,7 +936,7 @@ template <class Sym_type, class Ctxt, class WP>
       this->PFSs.push_back(this->PFSs[i]->clone());
 
     //parent's process
-    PFS_mixture<Sym_type, Ctxt, WP>::process(x,c);
+    PFS_mixture<Sym_type, Ctxt, WP,Sym_iterator, Ctxt_iterator>::process(x,c);
 
   }
 
@@ -981,11 +984,11 @@ class UnsignedAlphabetValidity{
 
 
 /// Constant prequential forecasting system.
-template <class Sym_type, class Point_d, class WP, class P0Dist_T>
-class Constant_PFS: public PFS<Sym_type, Point_d, WP>{
+template <class Sym_type, class Point_d, class WP, class P0Dist_T,class Sym_iterator, class Ctxt_iterator>
+class Constant_PFS: public PFS<Sym_type, Point_d, WP, Sym_iterator, Ctxt_iterator>{
   P0Dist_T P0Dist;
-  typedef Constant_PFS<Sym_type,Point_d,WP,P0Dist_T> Self;
-  typedef PFS<Sym_type,Point_d, WP> Parent;
+  typedef Constant_PFS<Sym_type,Point_d,WP,P0Dist_T,Sym_iterator, Ctxt_iterator> Self;
+  typedef PFS<Sym_type,Point_d, WP,Sym_iterator, Ctxt_iterator> Parent;
 public:
   void reset_n(){}
   
@@ -1043,9 +1046,12 @@ void serialize(Archive & ar, const unsigned int version)
 ///alpha must be consistent with symbols that are actually processed
 ///BE CAREFUL: this class doesn't keep the state, the state(context) comes from outside
 ///clone() doesn't freeze the context!!! (as in Peter's Markov.m )
-template<size_t alpha, class Sym_type, class Ctxt, class ValidSym, class ContextFilter, class Comp, class WP>
-  class Ctxt_KT : public PFS<Sym_type, Ctxt, WP>{
+template<size_t alpha, class Sym_type, class Ctxt, class ValidSym, class ContextFilter, class Comp,
+class WP,class Sym_iterator, class Ctxt_iterator>
+  class Ctxt_KT : public PFS<Sym_type, Ctxt, WP,Sym_iterator, Ctxt_iterator>{
  public:  
+   typedef Ctxt_KT<alpha,Sym_type,Ctxt,ValidSym,ContextFilter,Comp,WP,Sym_iterator,Ctxt_iterator> Self; 
+   
     typedef unsigned long long int Ct_type;
     //Filtered context type
     typedef typename ContextFilter::FilteredCtxt FCtxt;
@@ -1131,8 +1137,8 @@ template<size_t alpha, class Sym_type, class Ctxt, class ValidSym, class Context
   }
 
 
-  Ctxt_KT<alpha, Sym_type,Ctxt, ValidSym, ContextFilter, Comp, WP > * clone(){
-    return new Ctxt_KT<alpha, Sym_type,Ctxt, ValidSym, ContextFilter, Comp, WP >(*this);
+  Self * clone(){
+    return new Self(*this);
   }
 
   WP KTSeqEst(Ct_type sym_ct, Ct_type total_ct){
@@ -1266,11 +1272,11 @@ class CtxtCounts{
 
 //NOT PREQUENTIAL?
 //be careful: this class doesn't clone experts (it could be done...)
-template <class Sym_type, class Ctxt, class WP>
-class SimpleSwitch : public PFS<Sym_type, Ctxt, WP>{
+template <class Sym_type, class Ctxt, class WP,class Sym_iterator, class Ctxt_iterator>
+class SimpleSwitch : public PFS<Sym_type, Ctxt, WP,Sym_iterator, Ctxt_iterator>{
   
-  typedef SimpleSwitch<Sym_type, Ctxt, WP> Self;
-  typedef PFS<Sym_type,Ctxt, WP> Parent;
+  typedef SimpleSwitch<Sym_type, Ctxt, WP,Sym_iterator, Ctxt_iterator> Self;
+  typedef PFS<Sym_type,Ctxt, WP,Sym_iterator, Ctxt_iterator> Parent;
   
   Parent* pfs0;
   Parent* pfs1;
@@ -1354,8 +1360,7 @@ public:
 //     return total_prob_ssw;
 //   }
 
-    template <class Sym_iterator, class Ctxt_iterator>
-  WP predict_and_process(Sym_iterator sym_begin, Sym_iterator sym_end, Ctxt_iterator ctxt_begin, Ctxt_iterator ctxt_end){
+  WP predict_and_process(Sym_iterator sym_begin, Sym_iterator sym_end, Ctxt_iterator ctxt_begin, Ctxt_iterator ctxt_end,bool verbose){
 
     if(sym_end-sym_begin!=ctxt_end-ctxt_begin){
       std::cerr<<"PFS::predict_and_process : Lists of different size."<<std::endl;
@@ -1364,7 +1369,7 @@ public:
     
     boost::progress_display show_progress(sym_end - sym_begin); 
     
-    //std::cout<<"SIMPLE SWITCH"<<std::endl;
+    std::cout<<"SIMPLE SWITCH"<<std::endl;
 
     Point_cloud::sym_type_iterator sym_it=sym_begin;
     Point_cloud::point_d_iterator ctxt_it=ctxt_begin;
@@ -1410,8 +1415,8 @@ public:
   }
 
   
-   PFS<Sym_type, Ctxt, WP> * clone(){
-      return new SimpleSwitch(*this);
+   Self * clone(){
+      return new Self(*this);
    }
 
    template<class Archive>

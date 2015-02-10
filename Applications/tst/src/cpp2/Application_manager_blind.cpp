@@ -979,10 +979,11 @@ void Application_manager_blind::switching_application(boost::archive::xml_oarchi
         ANN_proximity_tree::Splitter::set_random_seed(rand_seed2);
 #endif
 
-        if(SSWITCH* sspfs = dynamic_cast<SSWITCH*>(it->pfs)){
+        /*if(SSWITCH* sspfs = dynamic_cast<SSWITCH*>(it->pfs)){
           it->total_prob = sspfs->predict_and_process(pc.get_begin_sym_type(),pc.get_end_sym_type(),pc.get_begin_point_d(), pc.get_end_point_d() );      
         }else
-          it->total_prob = it->pfs->predict_and_process(pc.get_begin_sym_type(),pc.get_end_sym_type(),pc.get_begin_point_d(), pc.get_end_point_d() );
+        */
+        it->total_prob = it->pfs->predict_and_process(pc.get_begin_sym_type(),pc.get_end_sym_type(),pc.get_begin_point_d(), pc.get_end_point_d() );
         
         WP p0_prob = all_experts.begin()->total_prob;
           

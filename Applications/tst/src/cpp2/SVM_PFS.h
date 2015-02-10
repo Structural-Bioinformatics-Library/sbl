@@ -8,12 +8,12 @@
 
 ///Sym_type must be an unsigned type
 ///valid symbols: 0..alphaCard-1
-template<class Sym_type, class Point_d, class WP>
+template<class Sym_type, class Point_d, class WP,class Sym_iterator, class Ctxt_iterator>
 //class KNN_PFS : public PFS<typename LabeledKNN::Sym_type,typename LabeledKNN::Point_d, WP>{
-class SVM_PFS : public PFS<Sym_type,Point_d, WP> {
+class SVM_PFS : public PFS<Sym_type,Point_d, WP,Sym_iterator, Ctxt_iterator> {
 public:
-    typedef SVM_PFS<Sym_type, Point_d, WP> Self;
-    typedef PFS<Sym_type,Point_d, WP> Parent;
+    typedef SVM_PFS Self;
+    typedef PFS<Sym_type,Point_d, WP,Sym_iterator, Ctxt_iterator> Parent;
 
     typedef double FT;
 
