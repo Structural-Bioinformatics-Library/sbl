@@ -625,6 +625,12 @@ public:
 	//Warning: with errors, the temperature can be 0, that is not
 	//permitted. If 0, we do not change the temperature.
 	FT T_tmp = m_T / pow(2., cost_var);
+	if(this->m_verbose)
+	  {
+	    (*this->m_log) << "cost_range: " << cost_range << std::endl;
+            (*this->m_log) << "delta_h: " << delta_h << std::endl;
+	    (*this->m_log) << "division factor for temperature: " << pow(2., cost_var) << std::endl;
+	  }
 	if(T_tmp > 0)
 	  m_T = T_tmp;
 
