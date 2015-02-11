@@ -46,6 +46,9 @@ public:
 
   unsigned m_change_layer_after_n_samples;
 
+  //number of times the layer changed
+  unsigned m_change_layer_count;
+
 
   std::map<FT, unsigned int> m_energy_thresholds; 
 
@@ -61,6 +64,7 @@ public:
   inline T_Stratified_TRRT_tree(void)
   {
     m_change_layer_after_n_samples = 100;
+    m_change_layer_count = 0;
     m_failed_quenches = 0;
     m_redundant_quenches = 0 ;
 
@@ -136,13 +140,9 @@ public:
   }
 
   inline unsigned change_layer(void){
-    //problem here: when changing the layer, the parameters does not
-    //seem to change
-
-    //problem here: we change of layers only one ?????
-    assert(false);
-    if(number_of_samples() > m_change_layer_after_n_samples)
+    if(number_of_samples() > (m_change_layer_count + 1)*m_change_layer_after_n_samples)
       {
+	m_change_layer_count++;
 	if(m_current_layer + 1 == m_nb_layers)
 	  m_current_layer = 0;
 	else
@@ -162,7 +162,7 @@ public:
 
     if (init() && !select.is_existing(p, get_layer(p)))
       {
-      // unsigned layer_p = record_sample(p);
+	//unsigned layer_p = record_sample(p);
 
 	select.update_query(p, m_current_layer);
       // (*this->m_log)<<"Layer of p "<< layer_p<<" "<<p.get_height()<<std::endl;
@@ -185,11 +185,16 @@ public:
     if (quench_ok) 
       select.update_query(q_quenched_with_info.second.second, q_quenched_with_info.first);
 
+    unsigned l_old = m_current_layer;
     unsigned l = change_layer();
     
-    select.update_layer(l);
-    accept.update(l);
-    
+    if(l_old != l)
+      {
+	select.update_layer(l);    
+	accept.update(l);
+	EL_sample last = select[l].get_init_point();
+	record_sample(last);
+      }
     // (*this->m_log)<<" current delta: " << select[m_current_layer].get_delta();
     // (*this->m_log)<<" current delta: " <<m_current_layer<<" " << select[m_current_layer].get_delta();
 
@@ -252,15 +257,6 @@ public:
   }
   inline EL_sample get_last_sample(void){
     assert(m_current_layer < m_trees.size());
-    if(m_trees[m_current_layer].number_of_samples() == 0)
-      {
-	//problem here with last generated sample: no one when changing layer
-	assert(false);
-	if(m_current_layer > 0)
-	  return m_trees[m_current_layer - 1].get_last_sample();
-	else
-	  return m_trees.back().get_last_sample();
-      }
     return m_trees[m_current_layer].get_last_sample();
   }
   // inline bool record(EL_sample& p, EL_sample& q, unsigned layer){

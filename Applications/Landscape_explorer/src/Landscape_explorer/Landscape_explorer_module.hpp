@@ -228,8 +228,8 @@ namespace SBL
 		}
 	    }
 	}
-      
       while(!this->m_landscape_explorer.is_stopping());
+
       if(verbose)
 	out << std::endl;
     }
