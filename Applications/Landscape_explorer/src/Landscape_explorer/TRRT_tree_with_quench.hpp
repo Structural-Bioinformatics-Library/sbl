@@ -295,6 +295,7 @@ public:
 
     }
   inline EL_sample& get_last_sample(void){
+    assert(nb_of_samples() > 0);
     return tree[nb_of_samples() - 1].sample;
 
     }

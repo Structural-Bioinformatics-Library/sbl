@@ -190,6 +190,7 @@ public:
 
     // (*this->m_log) << "update extend" << std::endl;
     extend.update(select[l].get_delta());
+    extend.set_last_generated_sample(select.get_last_generated_sample());
 
     // (*this->m_log) << "update stop" << std::endl;
     
@@ -245,6 +246,7 @@ public:
       
   }
   inline EL_sample get_last_sample(void){
+    assert(m_current_layer < m_trees.size());
     return m_trees[m_current_layer].get_last_sample();
   }
   // inline bool record(EL_sample& p, EL_sample& q, unsigned layer){
