@@ -67,6 +67,7 @@ public:
   inline void set_last_generated_sample(const EL_sample& q){
     q_last_gen = q;
   }
+
   inline void update(const FT& delta){
     set_delta(delta);
   }
@@ -87,6 +88,13 @@ public:
   }
 
     inline EL_sample get_next_sample_moveset_i(const EL_sample& qnear, const FT& delta){
+
+      //for the first iteration, there is no last generated sample,
+      //but it is not necessary since we can extend in any direction
+      //because we have only the initial point. We have to treat this
+      //special case.
+      assert(false);
+
       assert(SBL::Models::get_sample(qnear).get_point().dimension() == SBL::Models::get_sample(this->q_last_gen).get_point().dimension() );
       double distance = (*m_dist)(qnear, this->q_last_gen);
 
