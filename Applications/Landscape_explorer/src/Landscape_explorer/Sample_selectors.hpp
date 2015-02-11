@@ -139,6 +139,10 @@ public:
   inline void set_delta(const FT& delta){
     m_displace_delta = delta;
   }  
+  inline EL_sample get_init_point(void)
+  {
+    return this->m_init_point;
+  }
   inline void set_init_point(const std::vector<FT>& coords){
     SBL::Models::make_sample(coords.size(), coords.begin(), coords.end(), m_init_point);
     assert(m_nn_query != NULL);
@@ -244,6 +248,9 @@ inline EL_sample operator()(){
 
   inline void load_init_points(void)
   {
+    if(this->m_is_initialized)
+      return;
+
     this->m_is_initialized = true;
 
     if(Self::s_multi_init_point_file_name.compare("") == 0)
@@ -388,7 +395,8 @@ public:
   }
   inline void update_layer(unsigned layer){
     assert(layer < m_sample_selectors.size());
-    m_current_layer = layer; 
+    m_current_layer = layer;
+    m_sample_selectors[layer]->load_init_points();
   }
   inline Sample_selector_for_RRT& operator[](unsigned i){
     assert(i < m_sample_selectors.size());
