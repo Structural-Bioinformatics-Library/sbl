@@ -240,7 +240,8 @@ bool  Parameters_loader_for_TRRT<NumberType>:: build(
   set_params_for_the_accept_test(accept);
   set_params_for_the_stop_criterion(stop);
   return true;
-  }
+}
+
 template <class NumberType>
 std::string 
 Parameters_loader_for_TRRT<NumberType>::
@@ -593,11 +594,7 @@ build(Sample_selector& selector,
   //for the moment we only handle 2 layers
   assert(Self::s_config_file_names.size() == 2);
   for(unsigned i = 0; i < Self::s_config_file_names.size(); i++)
-    {
-      m_parameters_loaders.push_back(new Parameters_loader_for_TRRT<NumberType>());
-      m_parameters_loaders.back()->set_file_name(Self::s_config_file_names[i]);
-      m_parameters_loaders.back()->build(selector[i], extender, accept[i], stop);
-    }
+    m_parameters_loaders.back()->build(selector[i], extender, accept[i], stop);
   return true;
 }
 
@@ -758,7 +755,7 @@ template <class NumberType>
     : m_output_prefix(""),
       m_nb_samples(1000),
       m_T(70), 
-      m_lambda_Tmf(1.1),
+      m_lambda_Tmf(0.95),
       m_Boltz_K(3.297*pow(10, -27)),
       m_delta(0.1),
       m_tau_Dmf(1.01),
