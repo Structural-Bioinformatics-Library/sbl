@@ -292,11 +292,11 @@ unsigned T_Multitple_acceptance_tests<AcceptanceTest1, AcceptanceTest2, Acceptan
 //////////////////////////////////////////////////////////////////////
 
 
-template <bool PROTECTED>
-CGAL::Interval_nt<PROTECTED> exp(const CGAL::Interval_nt<PROTECTED>& x)
-{
-  return CGAL::Interval_nt<PROTECTED>(exp(x.inf()), exp(x.sup()));
-}
+// template <bool PROTECTED>
+// CGAL::Interval_nt<PROTECTED> exp(const CGAL::Interval_nt<PROTECTED>& x)
+// {
+//   return CGAL::Interval_nt<PROTECTED>(exp(x.inf()), exp(x.sup()));
+// }
 
 template <class NumberType = double>
 class Metropolis_test_with_temperature_tuning{
