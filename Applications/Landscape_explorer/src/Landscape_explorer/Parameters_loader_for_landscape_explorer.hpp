@@ -158,14 +158,14 @@ template <class NumberType>
 std::string Parameters_loader_for_TRRT<NumberType>::s_config_file_name = "";
 
 template <class NumberType>
-std::string Parameters_loader_for_TRRT<NumberType>::s_extend_mode = "i";
+std::string Parameters_loader_for_TRRT<NumberType>::s_extend_mode = "g";
 
 template <class NumberType>
 Parameters_loader_for_TRRT<NumberType>::
   Parameters_loader_for_TRRT(void)
     : m_output_prefix(""),
       m_nb_samples(1000),
-      m_lambda_Tmf(1.1),
+      m_lambda_Tmf(0.95),
       m_T(70), 
       m_nb_fails_mode_min(10),
       m_nb_fails_mode_trans(100),
@@ -573,8 +573,11 @@ template <class NumberType>
   options.add_options()
     ("filenames,f",
      boost::program_options::value<std::vector <std::string> >(&Self::s_config_file_names), 
-     "Input text files containing the parameters for the Landscape explorer");
-    return options;
+     "Input text files containing the parameters for the Landscape explorer")
+    ("extend-mode,e", 
+     boost::program_options::value<std::string>(&Parameters_loader_for_TRRT<FT>::s_extend_mode),
+     "Extend mode: interpolation vs moveset");
+  return options;
  }
 
 template <class NumberType>
