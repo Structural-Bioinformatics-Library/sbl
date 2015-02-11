@@ -139,9 +139,12 @@ namespace SBL
     
       //! Stores the vertex in the disconnectivity forest associated to a critical vertex.
       Disconnectivity_forest_map            m_disconnectivity_forest_map;
-    
+        
       //! Stores the persistences of the minima of the complex.
       Persistence_diagram                   m_persistence_diagram;
+    
+      //! For debug: stores the disconnectivity vertices already registered in the persistence diagram
+      std::set<Disconnectivity_vertex>      m_not_persistent_vertices;
       
       //! @}
       //! \name Constructors / Destructors
@@ -313,6 +316,9 @@ namespace SBL
       this->m_persistence_diagram.clear();
       this->m_disconnectivity_forest.clear();
       this->m_disconnectivity_forest_map.clear();
+#ifndef NDEBUG
+      this->m_not_persistent_vertices.clear();
+#endif
     }
 
     template <class MorseSmaleWittenChainComplex>
@@ -411,6 +417,15 @@ namespace SBL
 		      assert(boost::out_degree(saddle_merging, this->m_disconnectivity_forest) > 0);
 		      
 		      this->m_persistence_diagram.insert(std::make_pair(min_dying, saddle_merging));
+#ifndef NDEBUG
+		      std::cout << "v < leader_u: " << std::endl;
+		      std::cout << "min dying is: " << min_dying << std::endl;
+		      std::cout << "saddle_merging is: " << saddle_merging << std::endl;
+		      assert(this->m_not_persistent_vertices.find(min_dying) == this->m_not_persistent_vertices.end());
+		      assert(this->m_not_persistent_vertices.find(saddle_merging) == this->m_not_persistent_vertices.end());
+		      this->m_not_persistent_vertices.insert(min_dying);
+		      this->m_not_persistent_vertices.insert(saddle_merging);
+#endif
 		    }
 		  uf_minima[leader_u->get_union_find_index()] = uf_minima[v->get_union_find_index()];
 
@@ -426,6 +441,15 @@ namespace SBL
 		      assert(boost::out_degree(saddle_merging, this->m_disconnectivity_forest) > 0);
 
 		      this->m_persistence_diagram.insert(std::make_pair(min_dying, saddle_merging));
+#ifndef NDEBUG
+		      std::cout << "leader_u <= v: " << uf_minima[leader_u->get_union_find_index()] << " " << leader_u->data() << std::endl;
+		      std::cout << "min dying is: " << min_dying << std::endl;
+		      std::cout << "saddle_merging is: " << saddle_merging << std::endl;
+		      assert(this->m_not_persistent_vertices.find(min_dying) == this->m_not_persistent_vertices.end());
+		      assert(this->m_not_persistent_vertices.find(saddle_merging) == this->m_not_persistent_vertices.end());
+		      this->m_not_persistent_vertices.insert(min_dying);
+		      this->m_not_persistent_vertices.insert(saddle_merging);
+#endif
 		    }
 
 		  //Warning: v is always a minimum, but not
