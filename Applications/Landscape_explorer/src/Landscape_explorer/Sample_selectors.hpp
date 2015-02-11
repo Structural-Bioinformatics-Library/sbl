@@ -534,6 +534,7 @@ protected:
   unsigned m_nb_select_bh;
 
 public:
+  
   T_Sample_selector_for_RRT_BH(): m_current_mode(BH),m_nb_switch_rrt(10), m_nb_select_bh(0)  {
   }
 
