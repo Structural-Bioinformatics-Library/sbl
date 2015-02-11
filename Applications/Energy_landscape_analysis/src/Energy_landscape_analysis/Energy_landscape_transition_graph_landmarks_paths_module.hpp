@@ -92,7 +92,7 @@ namespace SBL
       std::vector<std::vector<Edge> > m_paths;
   
       //Parameter setting the name of the file containing the landmarks
-      std::string  m_landmarks_file_name;
+      static std::string  s_landmarks_file_name;
 
       //! @}
       //! \name Constructors / Destructors
@@ -122,6 +122,8 @@ namespace SBL
       //! @{
     
     public:
+
+      inline boost::program_options::options_description add_options(void)const;
 
       //! \copydoc SBL::Modules::Module_base::run
       inline void run(bool verbose, std::ostream& out);
@@ -223,15 +225,16 @@ namespace SBL
     };
 
     template<class ModuleTraits>
+    std::string T_Energy_landscape_transition_graph_landmarks_paths_module<ModuleTraits>::s_landmarks_file_name = "";
+
+    template<class ModuleTraits>
     T_Energy_landscape_transition_graph_landmarks_paths_module<ModuleTraits>::
     T_Energy_landscape_transition_graph_landmarks_paths_module(void)  
-      : Base("Transition Graph Landmarks Paths"), 
+      : Base(),
 	m_G(NULL), 
 	m_is_landmark(NULL)
 
     {
-      Base::get_options()->add_options()
-	("landmarks", boost::program_options::value<std::string>(&this->m_landmarks_file_name), "File listing vertices in a graph that are landmarks");
     }
 
     template<class ModuleTraits>
@@ -239,11 +242,20 @@ namespace SBL
     T_Energy_landscape_transition_graph_landmarks_paths_module(const Self& other)  
       : Base(), 
 	m_G(NULL), 
-	m_is_landmark(NULL),
-	m_landmarks_file_name(other.m_landmarks_file_name)
-
+	m_is_landmark(NULL)
     {
     }  
+
+    template<class ModuleTraits>
+    boost::program_options::options_description
+    T_Energy_landscape_transition_graph_landmarks_paths_module<ModuleTraits>::
+    add_options(void)const
+    {
+      boost::program_options::options_description options("Transition Graph Landmarks Paths");
+      options.add_options()
+	("landmarks", boost::program_options::value<std::string>(&Self::s_landmarks_file_name), "File listing vertices in a graph that are landmarks");
+      return options;
+    }
   
     template<class ModuleTraits>
     typename T_Energy_landscape_transition_graph_landmarks_paths_module<ModuleTraits>::Transition_graph*&
@@ -353,7 +365,7 @@ namespace SBL
     T_Energy_landscape_transition_graph_landmarks_paths_module<ModuleTraits>::
     get_output_prefix(void)const
     {
-      boost::filesystem::path path(this->m_landmarks_file_name);
+      boost::filesystem::path path(Self::s_landmarks_file_name);
       return "_landmarks_" + path.stem().string() + "_";
     }  
   
@@ -383,7 +395,7 @@ namespace SBL
     {
       if(verbose)
 	out << "Loading the landmark's indices..." << std::endl;
-      std::ifstream in(this->m_landmarks_file_name.c_str());
+      std::ifstream in(Self::s_landmarks_file_name.c_str());
       assert(in.is_open());
       std::vector<Vertex> landmarks;
       std::copy(std::istream_iterator<Vertex>(in), std::istream_iterator<Vertex>(), std::back_inserter(landmarks));
