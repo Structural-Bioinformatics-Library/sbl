@@ -191,8 +191,6 @@ inline EL_sample operator()(){
       
       this->m_p_rand = (*m_sample_gen)();
 
-      //  (*this->m_log)<<SBL::Models::get_sample(this->m_p_rand).get_point()<<std::endl;
-
       p_select = get_nearest_neighbour(this->m_p_rand, dist_ok);
       //SBL::Models::delete_sample(this->m_p_rand);
     }
@@ -331,8 +329,6 @@ public:
   }
   inline const EL_sample& get_last_generated_sample(void)const
   {
-    //Is it right ????
-    assert(false);
     return m_sample_selectors[m_current_layer]->get_last_generated_sample();
   }
   inline void set_options(boost::program_options::options_description& options)const

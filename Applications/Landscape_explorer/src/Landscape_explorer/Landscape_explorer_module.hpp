@@ -204,7 +204,6 @@ namespace SBL
       
       do
 	{
-	  unsigned nb_samples = this->m_landscape.number_of_samples();
 	  if(this->m_landscape_explorer.explore_landscape_unit())
 	    {
 	      if(verbose)

@@ -47,6 +47,7 @@ inline void set_options(boost::program_options::options_description& options)con
 
 inline bool check_options(std::string& message)const
 {
+  return true;
 }
 
 inline std::string get_name(void)const{return "none";}
