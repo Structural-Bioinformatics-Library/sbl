@@ -205,150 +205,150 @@ namespace SBL
       do
 	{
 	  unsigned nb_samples = this->m_landscape.number_of_samples();
-	  if(this->m_landscape_explorer.explore_landscape_unit())
+	  this->m_landscape_explorer.explore_landscape_unit();
+	  
+	  if(verbose)
 	    {
-	      if(verbose)
+	      if(out == std::cout)
 		{
-		  if(out == std::cout)
-		    {
-		      out << "\33[2K\r#samples: " << this->m_landscape.number_of_samples() 
-			  << ", last energy: " << SBL::Models::get_sample(this->m_landscape.get_last_sample()).get_height() 
-			  << ", temperature: " << this->m_accept.get_temperature()
-			  << ", displace delta: " << this->m_extend.get_displace_delta()
-			  << std::flush;
-		    }
-		  else
-		    {
-                      out << "#samples: " << this->m_landscape.number_of_samples()
-			  << ", last energy: " << SBL::Models::get_sample(this->m_landscape.get_last_sample()).get_height()
-			  << ", temperature: " << this->m_accept.get_temperature()
-			  << ", displace delta: " << this->m_extend.get_displace_delta()
-			  << std::endl;
-		    }
+		  out << "\33[2K\r#samples: " << this->m_landscape.number_of_samples() 
+		      << ", last energy: " << SBL::Models::get_sample(this->m_landscape.get_last_sample()).get_height() 
+		      << ", temperature: " << this->m_accept.get_temperature()
+		      << ", displace delta: " << this->m_extend.get_displace_delta()
+		      << std::flush;
+		}
+	      else
+		{
+		  out << "#samples: " << this->m_landscape.number_of_samples()
+		      << ", last energy: " << SBL::Models::get_sample(this->m_landscape.get_last_sample()).get_height()
+		      << ", temperature: " << this->m_accept.get_temperature()
+		      << ", displace delta: " << this->m_extend.get_displace_delta()
+		      << std::endl;
 		}
 	    }
 	}
+      
       while(!this->m_landscape_explorer.is_stopping());
       if(verbose)
 	out << std::endl;
     }
+	       
+  template<class ModuleTraits>
+  void
+  T_Landscape_explorer_module<ModuleTraits>::
+  statistics(std::ostream& out)
+  {
+  }
   
-    template<class ModuleTraits>
-    void
-    T_Landscape_explorer_module<ModuleTraits>::
-    statistics(std::ostream& out)
-    {
-    }
+  template<class ModuleTraits>
+  T_Landscape_explorer_module<ModuleTraits>*
+  T_Landscape_explorer_module<ModuleTraits>::
+  clone(void)const
+  {
+    return new Self(*this);
+  }
   
-    template<class ModuleTraits>
-    T_Landscape_explorer_module<ModuleTraits>*
-    T_Landscape_explorer_module<ModuleTraits>::
-    clone(void)const
-    {
-      return new Self(*this);
-    }
-  
-    template<class ModuleTraits>
-    std::string
-    T_Landscape_explorer_module<ModuleTraits>::
-    get_name(void)const
-    {
-      return "SBL::Modules::T_Landscape_explorer_module";
-    }
+  template<class ModuleTraits>
+  std::string
+  T_Landscape_explorer_module<ModuleTraits>::
+  get_name(void)const
+  {
+    return "SBL::Modules::T_Landscape_explorer_module";
+  }
 
-    template <class ModuleTraits>
-    boost::program_options::options_description
-    T_Landscape_explorer_module<ModuleTraits>::
-    add_options(void)const
-    {
-      boost::program_options::options_description options("Landscape Explorer");
-      options.add_options()
-	("landscape-filename,L", boost::program_options::value<std::string>(&Self::s_landscape_sampler_file_name), "Load a landscape rep from file to perform analysis")
-	("quench,q", boost::program_options::value<std::string>(&Self::s_quench), "Quench all points issued from a sampling")
-	("mode,m", boost::program_options::value<std::string>(&Self::s_mode), "Operating mode: explore or connect");
+  template <class ModuleTraits>
+  boost::program_options::options_description
+  T_Landscape_explorer_module<ModuleTraits>::
+  add_options(void)const
+  {
+    boost::program_options::options_description options("Landscape Explorer");
+    options.add_options()
+      ("landscape-filename,L", boost::program_options::value<std::string>(&Self::s_landscape_sampler_file_name), "Load a landscape rep from file to perform analysis")
+      ("quench,q", boost::program_options::value<std::string>(&Self::s_quench), "Quench all points issued from a sampling")
+      ("mode,m", boost::program_options::value<std::string>(&Self::s_mode), "Operating mode: explore or connect");
 
   
-      boost::program_options::options_description select_options("Sample Selector");
-      this->m_select.set_options(select_options);
-      options.add(select_options);
+    boost::program_options::options_description select_options("Sample Selector");
+    this->m_select.set_options(select_options);
+    options.add(select_options);
 
-      boost::program_options::options_description gen_options("Sample Generator");
-      this->m_sample_gen.set_options(gen_options);
-      options.add(gen_options);
+    boost::program_options::options_description gen_options("Sample Generator");
+    this->m_sample_gen.set_options(gen_options);
+    options.add(gen_options);
   
-      boost::program_options::options_description stop_options("Stop Criterion");
-      this->m_stop.set_options(stop_options);
-      options.add(stop_options);
+    boost::program_options::options_description stop_options("Stop Criterion");
+    this->m_stop.set_options(stop_options);
+    options.add(stop_options);
 
-      boost::program_options::options_description accept_options("Acceptance Test");
-      this->m_accept.set_options(accept_options);
-      options.add(accept_options);
+    boost::program_options::options_description accept_options("Acceptance Test");
+    this->m_accept.set_options(accept_options);
+    options.add(accept_options);
 
-      return options;
-    }
+    return options;
+  }
 
-    template <class ModuleTraits>
-    bool
-    T_Landscape_explorer_module<ModuleTraits>::
-    check_options(std::string& message)const
-    {
-      if(!this->m_select.check_options(message))
-	return false;
+  template <class ModuleTraits>
+  bool
+  T_Landscape_explorer_module<ModuleTraits>::
+  check_options(std::string& message)const
+  {
+    if(!this->m_select.check_options(message))
+      return false;
 
-      if(!this->m_sample_gen.check_options(message))
-	return false;
+    if(!this->m_sample_gen.check_options(message))
+      return false;
 
-      if(!this->m_stop.check_options(message))
-	return false;
+    if(!this->m_stop.check_options(message))
+      return false;
 
-      if(!this->m_accept.check_options(message))
-	return false;
+    if(!this->m_accept.check_options(message))
+      return false;
 
 
-      return true;
-    }
+    return true;
+  }
     
-    template<class ModuleTraits>
-    std::string
-    T_Landscape_explorer_module<ModuleTraits>::
-    get_output_prefix(void)const
-    {
-      return "";
-    }    
+  template<class ModuleTraits>
+  std::string
+  T_Landscape_explorer_module<ModuleTraits>::
+  get_output_prefix(void)const
+  {
+    return "";
+  }    
   
-    template<class ModuleTraits>
-    void
-    T_Landscape_explorer_module<ModuleTraits>::
-    report(const std::string& prefix)
-    { 
-      std::string filename_min = prefix + "_minima.txt";
-      std::ofstream out_min(filename_min.c_str());
-      this->m_landscape.dump_mins(out_min);
-      out_min.close();
+  template<class ModuleTraits>
+  void
+  T_Landscape_explorer_module<ModuleTraits>::
+  report(const std::string& prefix)
+  { 
+    std::string filename_min = prefix + "_minima.txt";
+    std::ofstream out_min(filename_min.c_str());
+    this->m_landscape.dump_mins(out_min);
+    out_min.close();
 
 
 
-      std::string filename_bin = prefix + "_samples.txt";
-      std::ofstream out_bin(filename_bin.c_str());
+    std::string filename_bin = prefix + "_samples.txt";
+    std::ofstream out_bin(filename_bin.c_str());
 
-      std::string filename_land = prefix + "_landscape_sampler.xml";
-      std::ofstream out_land(filename_land.c_str());
+    std::string filename_land = prefix + "_landscape_sampler.xml";
+    std::ofstream out_land(filename_land.c_str());
 
 
-      typename ModuleTraits::Output_archive* ar_landscape = new  typename ModuleTraits::Output_archive(out_land, out_bin);
-      this->m_landscape.dump_xml(*ar_landscape);
+    typename ModuleTraits::Output_archive* ar_landscape = new  typename ModuleTraits::Output_archive(out_land, out_bin);
+    this->m_landscape.dump_xml(*ar_landscape);
 
-      *ar_landscape << boost::serialization::make_nvp("extend", this->m_extend);
-      *ar_landscape << boost::serialization::make_nvp("stop",   this->m_stop);
-      *ar_landscape << boost::serialization::make_nvp("accept", this->m_accept);
-      *ar_landscape << boost::serialization::make_nvp("select", this->m_select);
+    *ar_landscape << boost::serialization::make_nvp("extend", this->m_extend);
+    *ar_landscape << boost::serialization::make_nvp("stop",   this->m_stop);
+    *ar_landscape << boost::serialization::make_nvp("accept", this->m_accept);
+    *ar_landscape << boost::serialization::make_nvp("select", this->m_select);
 
-      delete ar_landscape;
-      out_land.close();
-      out_bin.close();
-    }
+    delete ar_landscape;
+    out_land.close();
+    out_bin.close();
+  }
 
-  }//end namespace Modules
+}//end namespace Modules
   
 }//end namespace SBL
 

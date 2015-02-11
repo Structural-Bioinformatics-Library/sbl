@@ -606,7 +606,7 @@ public:
       FT metro = exp ( -expo );
 
       assert(metro >= 0 && metro <= 1);
-      FT random  = (*dice)();
+      //      FT random  = (*dice)();
       // (*this->m_log)<< "Random accept: "<<random<<std::endl;
       bool accept_metro = metro > 0.5;
 
@@ -627,9 +627,9 @@ public:
 	FT T_tmp = m_T / pow(2., cost_var);
 	if(this->m_verbose)
 	  {
-	    (*this->m_log) << "cost_range: " << cost_range << std::endl;
-            (*this->m_log) << "delta_h: " << delta_h << std::endl;
-	    (*this->m_log) << "division factor for temperature: " << pow(2., cost_var) << std::endl;
+	    //	    (*this->m_log) << "cost_range: " << cost_range << std::endl;
+            //(*this->m_log) << "delta_h: " << delta_h << std::endl;
+	    //(*this->m_log) << "division factor for temperature: " << pow(2., cost_var) << std::endl;
 	  }
 	if(T_tmp > 0)
 	  m_T = T_tmp;
@@ -934,9 +934,9 @@ public:
   inline void adjust_temperature(){
     FT proba =(double) m_nb_accepted/(double)(m_nb_rejected + m_nb_accepted);
     if (proba > m_proba_accept)
-      m_T /=  m_lambda_Tmf;
-    else 
       m_T *=  m_lambda_Tmf;
+    else 
+      m_T /=  m_lambda_Tmf;
 
     // (*this->m_log) << "proba vs proba_accept: " << proba << " " << m_proba_accept << std::endl;	
     // (*this->m_log) << "adjusting temperature: " << m_T << std::endl;
