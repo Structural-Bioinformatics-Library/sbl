@@ -1420,8 +1420,8 @@ public:
             
             total_prob=0;
             for(typename std::vector< WP>::size_type s=0; s<total_prob_ssw.size(); s++){
-                // s means to switch after s
-                total_prob_ssw[s]*=(i>s?p1:p0);
+                // s means to switch just before s
+                total_prob_ssw[s]*=(i>=s?p1:p0);
                 total_prob+=total_prob_ssw[s]*(uniform_prior?1./n : 1./((s+1)*(s+2)));
             }
 
