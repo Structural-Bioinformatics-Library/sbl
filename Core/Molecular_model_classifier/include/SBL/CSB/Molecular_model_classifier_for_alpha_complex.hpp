@@ -1,3 +1,27 @@
+// Copyright (c) 2008-2014 Inria Sophia Antipolis - Méditerranée (France).
+// All rights reserved.
+//
+// This file is part of the STRUCTURAL BIOINFORMATICS LIBRARY (SBL, see http://sbl.inria.fr).
+// Inria freely grants, for the duration of the copyright, the worldwide non-exclusive right
+// to use this file for non-commercial research purposes only.
+// This file remains at your institution and is not published, distributed, 
+// or otherwise transferred or made available to other than institution employees
+// and students involved in research under your supervision.
+//
+// NO COMMERCIAL USE, EXPLOITATION NOR DISTRIBUTION IS AUTHORIZED BY THIS LICENSE. 
+// PLEASE CONTACT Inria IF SUCH USE IS DESIRED (sbl-contact@inria.fr).
+//
+// This file is provided "as is" and user undertakes to use the file on its own and entire liability. 
+// Any express or implied warranties, including, but not limited to, the implied warranties of merchantability 
+// and fitness for a particular purpose are disclaimed.
+//
+// You should have received a copy of the license along with SBL (see LICENSE.txt). 
+// If not, see <http://sbl.inria.fr/license>
+//
+// Author(s)     : Frédéric Cazals <frederic.cazals@inria.fr>
+//                 Tom Dreyfus <tom.dreyfus@inria.fr>
+//                
+//                
 #ifndef _SBL_CSB_MOLECULAR_MODEL_CLASSIFIER_FOR_ALPHA_COMPLEX_HPP_
 #define _SBL_CSB_MOLECULAR_MODEL_CLASSIFIER_FOR_ALPHA_COMPLEX_HPP_
 
@@ -29,6 +53,10 @@
 #include <boost/tuple/tuple.hpp>
 #endif
 
+#ifndef _SBL_GT_TRIANGULATION_EXTENSION_3_HPP_
+#include <SBL/GT/Triangulation_extension_3.hpp>
+#endif
+
 
 namespace SBL
 {
@@ -38,28 +66,23 @@ namespace SBL
 
     //List of classes
     template <class AlphaComplexOfMolecularModel>
-    struct T_Molecular_model_classifier_for_alpha_complex;
+    class T_Molecular_model_classifier_for_alpha_complex;
     
     /**
-       \addPackageComponent{Molecular_model_classifier,
-     
-       \struct T_Molecular_model_classifier_for_alpha_complex
-
-       \brief Functor returning true or false if a tupel of particles is represented in the alpha-complex of an input molecular model.
+       \addPackageComponent{Molecular_model_classifier, T_Molecular_model_classifier_for_alpha_complex,
+       Functor returning true or false if a tupel of particles is represented in the alpha-complex of an input molecular model.,
 
        \tparam AlphaComplexOfMolecularModel Model of an alpha-complex of a molecular model.
        }
     */
     template <class AlphaComplexOfMolecularModel>  
-    struct T_Molecular_model_classifier_for_alpha_complex
+    class T_Molecular_model_classifier_for_alpha_complex
     {
 
     public:
 
       typedef T_Molecular_model_classifier_for_alpha_complex
       <AlphaComplexOfMolecularModel>                           Self;
-
-    public:
 
       typedef AlphaComplexOfMolecularModel                     Molecular_model;
 
@@ -69,7 +92,7 @@ namespace SBL
       Particle                                                 Particle;
 
       typedef typename AlphaComplexOfMolecularModel::
-      Particle_handle                                                 Particle_handle;
+      Particle_handle                                          Particle_handle;
 
       typedef typename AlphaComplexOfMolecularModel::
       FT                                                       FT;
@@ -115,6 +138,8 @@ namespace SBL
 
     public:
 
+      Alpha_complex& get_geometric_model(void);
+
       const Alpha_complex& get_geometric_model(void)const;
 
       template <class OutputIterator>
@@ -158,7 +183,7 @@ namespace SBL
 
       //! @}
 
-    };//end struct T_Molecular_model_classifier_for_alpha_complex
+    };//end class T_Molecular_model_classifier_for_alpha_complex
 
     //Implementation
 
@@ -167,6 +192,14 @@ namespace SBL
     T_Molecular_model_classifier_for_alpha_complex(Alpha_complex& Ac)
       : m_Ac(Ac)
     {
+    }
+
+    template <class AlphaComplexOfMolecularModel>  
+    AlphaComplexOfMolecularModel&
+    T_Molecular_model_classifier_for_alpha_complex<AlphaComplexOfMolecularModel>::
+    get_geometric_model(void)
+    {
+      return this->m_Ac;
     }
 
     template <class AlphaComplexOfMolecularModel>  
@@ -203,7 +236,6 @@ namespace SBL
 	  if(p_max < p_min)
 	    std::swap(p_min, p_max);
 	  *out = boost::make_tuple(*p_min, *p_max);
-	  out++;
 	}
 
       return out;

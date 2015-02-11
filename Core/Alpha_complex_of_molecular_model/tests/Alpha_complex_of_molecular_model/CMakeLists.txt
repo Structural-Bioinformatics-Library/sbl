@@ -1,34 +1,28 @@
-cmake_minimum_required(VERSION 2.4.5)
+cmake_minimum_required(VERSION 2.6)
 
-set(CMAKE_ALLOW_LOOSE_LOOP_CONSTRUCTS true)
-
-if ( COMMAND cmake_policy )
-  cmake_policy( SET CMP0003 NEW )  
-endif()
-
+set(SBL_USE_LIBS ESBTL CGAL MPFR GMP  Boost)
 find_package(SBL)
-find_package(CGAL)
 
-if ( CGAL_FOUND AND SBL_FOUND )
+if ( SBL_FOUND )
 
   include(${SBL_USE_FILE}) 
-  include(${CGAL_USE_FILE}) 
+  create_sbl_program(test_alpha_complex_of_molecular_model)
+  create_sbl_program(test_alpha_complex_of_molecular_model_VMD_draw)
+  create_sbl_program(test_alpha_complex_of_molecular_model_module)
+  create_sbl_program(test_fixed_alpha_complex_of_molecular_model)
+  create_sbl_program(test_fixed_alpha_complex_of_molecular_model_VMD_draw)
+  create_sbl_program(test_fixed_alpha_complex_of_molecular_model_module)
 
-  add_executable(test_alpha_complex_of_molecular_model.exe
-		 test_alpha_complex_of_molecular_model.cpp)
+  file(GLOB TEST_DATA_SET RELATIVE "${CMAKE_CURRENT_SOURCE_DIR}/data" "${CMAKE_CURRENT_SOURCE_DIR}/data/*")
+  foreach(f ${TEST_DATA_SET})
+      add_test(test_alpha_complex_of_molecular_model_${f} test_alpha_complex_of_molecular_model.exe "${CMAKE_CURRENT_SOURCE_DIR}/data/${f}")
+      add_test(test_alpha_complex_of_molecular_model_VMD_draw_${f} test_alpha_complex_of_molecular_model_VMD_draw.exe "${CMAKE_CURRENT_SOURCE_DIR}/data/${f}")
+      add_test(test_alpha_complex_of_molecular_model_module_${f} test_alpha_complex_of_molecular_model_module.exe -f "${CMAKE_CURRENT_SOURCE_DIR}/data/${f}" -v -o -l)
+      add_test(test_fixed_alpha_complex_of_molecular_model_${f} test_alpha_complex_of_molecular_model.exe "${CMAKE_CURRENT_SOURCE_DIR}/data/${f}")
+      add_test(test_fixed_alpha_complex_of_molecular_model_VMD_draw_${f} test_alpha_complex_of_molecular_model_VMD_draw.exe "${CMAKE_CURRENT_SOURCE_DIR}/data/${f}")
+      add_test(test_fixed_alpha_complex_of_molecular_model_module_${f} test_alpha_complex_of_molecular_model_module.exe -f "${CMAKE_CURRENT_SOURCE_DIR}/data/${f}" -v -o -l)
+  endforeach()
 
-  add_executable(test_alpha_complex_of_molecular_model_with_union_find.exe
-		 test_alpha_complex_of_molecular_model_with_union_find.cpp)
-
-  target_link_libraries(test_alpha_complex_of_molecular_model.exe boost_serialization)
-
-  add_test(test_alpha_complex_of_molecular_model test_alpha_complex_of_molecular_model.exe ${CMAKE_CURRENT_SOURCE_DIR}/data/3sgb.pdb)
-  add_test(test_alpha_complex_of_molecular_model_with_union_find test_alpha_complex_of_molecular_model_with_union_find.exe ${CMAKE_CURRENT_SOURCE_DIR}/data/3sgb.pdb)
-
-include(CTest)
-
-else()
-
-  message(STATUS "This program requires the CGAL and the ESBTL libraries, and the ABS Software Suite, and will not be compiled.")
+  include(CTest)
 
 endif()

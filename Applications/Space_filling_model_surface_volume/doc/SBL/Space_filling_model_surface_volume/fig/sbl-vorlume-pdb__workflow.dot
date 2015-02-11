@@ -1,0 +1,23 @@
+digraph G {
+rankdir=LR;
+graph [label=< <font color="black"><b>sbl-vorlume-pdb: Workflow</b></font> >];
+graph [overlap=false];
+graph [ratio=0.5];
+0[fontsize=10, label=< <font color="black"><b>Start</b></font>>, shape=diamond, fillcolor=gray, style=filled];
+1[fontsize=10, label=< <font color="black"><b>End</b></font>>, shape=diamond, fillcolor=gray, style=filled];
+2[fontsize=10, label=< <font color="black"><b>Annotations Loader</b></font><br/><font color="black">--annotated-names<br align="left"/>--atomic-group-radii<br align="left"/></font> >, shape=rectangle, URL="\ref SBL::Models::T_Particle_annotator_collector"];
+3[fontsize=10, label=< <font color="black"><b>Molecule File Loader</b></font><br/><font color="black">--filename<br align="left"/>--filename-list<br align="left"/>--no-water<br align="left"/>--hetatoms<br align="left"/>--hydrogens<br align="left"/>--alternate<br align="left"/>--occupancy-policy<br align="left"/>--B-factor-limit<br align="left"/>--radius-water<br align="left"/>--model-number<br align="left"/>--load-chains<br align="left"/></font> >, shape=rectangle, URL="\ref SBL::Models::T_PDB_file_loader"];
+4[fontsize=10, label=< <font color="black"><b>AND</b></font>>, shape=triangle, fillcolor=gray, style=filled];
+5[fontsize=10, label=< <font color="black"><b>Alpha Complex</b></font><br/><font color="black">--alpha<br align="left"/></font> >, URL="\ref SBL::Modules::T_Alpha_complex_of_molecular_model_module"];
+6[fontsize=10, label=< <font color="black"><b>Boundary</b></font><br/><font color="black">--boundary-drawer<br align="left"/></font> >, URL="\ref SBL::Modules::T_Union_of_balls_boundary_3_module"];
+7[fontsize=10, label=< <font color="black"><b>Surface / Volume</b></font><br/><font color="black">--exact<br align="left"/>--interval<br align="left"/>--precision<br align="left"/></font> >, URL="\ref SBL::Modules::T_Union_of_balls_surface_volume_3_module"];
+0->2 ;
+0->3 ;
+2->4 ;
+3->4 ;
+4->5 [fontsize=10, label="annotated molecule"];
+5->6 [fontsize=10, label="alpha-complex"];
+6->7 [fontsize=10, label="boundary"];
+6->1 ;
+7->1 ;
+}

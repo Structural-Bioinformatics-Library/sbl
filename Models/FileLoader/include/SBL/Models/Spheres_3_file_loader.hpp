@@ -1,9 +1,33 @@
+// Copyright (c) 2008-2014 Inria Sophia Antipolis - Méditerranée (France).
+// All rights reserved.
+//
+// This file is part of the STRUCTURAL BIOINFORMATICS LIBRARY (SBL, see http://sbl.inria.fr).
+// Inria freely grants, for the duration of the copyright, the worldwide non-exclusive right
+// to use this file for non-commercial research purposes only.
+// This file remains at your institution and is not published, distributed, 
+// or otherwise transferred or made available to other than institution employees
+// and students involved in research under your supervision.
+//
+// NO COMMERCIAL USE, EXPLOITATION NOR DISTRIBUTION IS AUTHORIZED BY THIS LICENSE. 
+// PLEASE CONTACT Inria IF SUCH USE IS DESIRED (sbl-contact@inria.fr).
+//
+// This file is provided "as is" and user undertakes to use the file on its own and entire liability. 
+// Any express or implied warranties, including, but not limited to, the implied warranties of merchantability 
+// and fitness for a particular purpose are disclaimed.
+//
+// You should have received a copy of the license along with SBL (see LICENSE.txt). 
+// If not, see <http://sbl.inria.fr/license>
+//
+// Author(s)     : Frédéric Cazals <frederic.cazals@inria.fr>
+//                 Tom Dreyfus <tom.dreyfus@inria.fr>
+//                
+//                
 #ifndef _SBL_MODELS_SPHERES_3_FILE_LOADER_HPP_
 #define _SBL_MODELS_SPHERES_3_FILE_LOADER_HPP_
 
 /** \file Spheres_3_file_loader.hpp
-   \brief Loader for one or more txt files listing 3D spheres.
-   \author Tom Dreyfus
+   \brief Loader for one or more text files listing 3D spheres.
+   \author Frederic Cazals and Tom Dreyfus
    \details 
    <b>Namespace</b>: None\n
 
@@ -51,12 +75,20 @@ namespace SBL
     template <class Sphere3, class Point3> class T_Spheres_3_file_loader;
 
     /**
-       \addPackageComponent{FileLoader, T_Spheres_3_file_loader,       
+       \addLoader{FileLoader, T_Spheres_3_file_loader,       
        Loader for one or more txt files listing 3D spheres,
 
-       \tparam Sphere3  Representation of a 3D sphere.
+       \details It simply loads one or more files listing 3D spheres
+       (1 sphere per line with the center coordinates and the radius)
+       onto containers. Note that for compatibility with the <a
+       href="http://www.cgal.org">CGAL</a> library\, even if the
+       spheres are describes with their radius in the input file\, the
+       squared radius is stored in the objects of type
+       \TParam{Sphere3}
        
-       \tparam Point3  Representation of the center of a 3D sphere.
+       \tparam Sphere3  Representation of a 3D sphere\, that should be constructible from its center and its radius.
+       
+       \tparam Point3  Representation of the center of a 3D sphere\, that should be constructible from its coordinates.
        }
     */
     template <class Sphere3, class Point3>
@@ -67,82 +99,96 @@ namespace SBL
 
     public:
   
-      typedef T_Spheres_3_file_loader<Sphere3, Point3>                Self;
+      typedef T_Spheres_3_file_loader<Sphere3, Point3>    Self;
 
       typedef SBL::Modules::Loader_base                   Base;
 
-      //! List of 3D spheres in a file.
-      typedef std::vector<Sphere3>                                    Sphere_3_vector;
+      //! \name Other Types
+      //! @{
 
+    private:
+
+      //! Container of the 3D spheres loaded from one file.
+      typedef std::vector<Sphere3>                        Sphere_3_vector;
+
+      //! @}
       //! \name Attributes
       //! @{
 
     private:
 
-      //! File names listing the spheres.
-      std::vector<std::string>                    m_file_names;
+      //! File names listing the 3D spheres.
+      static std::vector<std::string>             s_file_names;
 
-      //! Containers for the spheres, one per file.
+      //! Containers for the 3D spheres, one per file.
       std::vector<Sphere_3_vector>                m_spheres;
 
+      //! \cond INTERNAL_PUBLIC_METHODS
+
       //! @}
-      //! \name Constructors
+      //! \name Constructors / Destructors
       //! @{
-    
+        
     public:
 
       //! Default constructor
       inline T_Spheres_3_file_loader(void);
 
+      //! \endcond
+
       //! @}
-      //! \name Options Descriptions
+      //! \name Accessors
       //! @{
     
     public:
 
-      //! Check that the parsed options are valid for this loader.
-      inline bool check_options(std::string& message)const;
-
-      //! @}
-      //! \name Output Prefix
-      //! @{
-    
-    public:
-
-      //! Access to the output prefix of this loader.
-      inline std::string get_output_prefix(void)const;
-
-      //! @}
-      //! \name Data Management
-      //! @{
-    
-    public:
-
-      //! Access to all the containers of spheres (const).
-      inline const std::vector<Sphere_3_vector>& get_all_data(void)const;
-
-      //! Access to all the containers of spheres.
-      inline std::vector<Sphere_3_vector>& get_all_data(void);
-
-      //! Number of containers of spheres.
+      //! Number of loaded files.
       inline unsigned get_number_of_data(void)const;
 
-      //! ith container of spheres corresponding to the ith input file (const).
+      //! \brief ith container of the loaded 3D spheres from the ith file (const).
+      //! \pre there are at least (i+1) loaded files.
       inline const Sphere_3_vector& get_data(unsigned i)const;
 
-      //! ith container of spheres corresponding to the ith input file.
+      //! \brief ith container of the loaded 3D spheres from the ith file.
+      //! \pre there are at least (i+1) loaded files.
       inline Sphere_3_vector& get_data(unsigned i);
 
-      //! Container of spheres (use only if one input file was provided) (const).
+      //! \brief Container of the loaded 3D spheres (const).
+      //! \pre Only one text file name was given.
       inline const Sphere_3_vector& get_data(void)const;
 
-      //! Container of spheres (use only if one input file was provided).
+      //! \brief Container of the loaded 3D spheres.
+      //! \pre Only one text file name was given.
       inline Sphere_3_vector& get_data(void);
 
-      //! Once the command line options were parsed, build the containers of spheres from the input files.
-      inline bool load(bool verbose = false, std::ostream& out = std::cout);
+      //! @}
+      //! \name Mandatory Requirements
+      //! @{
+    
+    public:
 
-      //! Print high level statistics on the loaded spheres.
+      //! \copydoc SBL::Modules::Loader_base::add_options
+      inline boost::program_options::options_description add_options(void)const;
+
+      //! \copydoc SBL::Modules::Loader_base::load
+      inline bool load(bool verbose, std::ostream& out);
+
+      //! \copydoc SBL::Modules::Loader_base::check_options
+      inline bool check_options(std::string& message)const;
+
+      //! \copydoc SBL::Modules::Loader_base::get_output_prefix
+      inline std::string get_output_prefix(void)const;
+
+      //! \copydoc SBL::Modules::Loader_base::get_name
+      inline std::string get_name(void)const;
+
+      //! @}
+      //! \name Internal Methods
+      //! @{
+    
+    private:
+
+      //! Print high level statistics on all the loaded 3D spheres.
       inline void statistics(std::ostream& out)const;
 
       //! @}
@@ -151,32 +197,19 @@ namespace SBL
 
     //Implementation
 
+    //! \cond INTERNAL_PUBLIC_METHODS
+
+    template <class Sphere3, class Point3>
+    std::vector<std::string> T_Spheres_3_file_loader<Sphere3, Point3>::s_file_names;
+
     template <class Sphere3, class Point3>
     T_Spheres_3_file_loader<Sphere3, Point3>::
     T_Spheres_3_file_loader(void)
-      : Base("3D spheres loader")
+      : Base()
     {
-      this->get_options()->add_options()
-	("filename,f",
-	  boost::program_options::value<std::vector<std::string> >(&this->m_file_names), 
-	 "Input text file of 3D spheres (center + radius)");
     }
 
-    template <class Sphere3, class Point3>
-    const std::vector<typename T_Spheres_3_file_loader<Sphere3, Point3>::Sphere_3_vector>&
-    T_Spheres_3_file_loader<Sphere3, Point3>::
-    get_all_data(void)const
-    {
-      return this->m_spheres;
-    }
-
-    template <class Sphere3, class Point3>
-    std::vector<typename T_Spheres_3_file_loader<Sphere3, Point3>::Sphere_3_vector>&
-    T_Spheres_3_file_loader<Sphere3, Point3>::
-    get_all_data(void)
-    {
-      return this->m_spheres;
-    }
+    //! \endcond
 
     template <class Sphere3, class Point3>
     unsigned
@@ -223,45 +256,16 @@ namespace SBL
     }
 
     template <class Sphere3, class Point3>
-    std::string
+    boost::program_options::options_description
     T_Spheres_3_file_loader<Sphere3, Point3>::
-    get_output_prefix(void)const
+    add_options(void)const
     {
-      std::ostringstream prefix_oss;
-      for(unsigned index = 0; index < this->m_file_names.size(); index++)
-	{
-	  int i = this->m_file_names[index].find_last_of('/');
-	  if(i == std::string::npos) i = 0;
-	  else i+=1;
-	  int j = this->m_file_names[index].find_last_of('.');
-	  if(j == std::string::npos)  j = this->m_file_names[index].size();
-	  std::string sub_file_name = this->m_file_names[index].substr(i, j - i);
-	  prefix_oss << "_f_" << sub_file_name << "_";
-	}
-
-      return prefix_oss.str();
-    }
-
-    template <class Sphere3, class Point3>
-    bool
-    T_Spheres_3_file_loader<Sphere3, Point3>::
-    check_options(std::string& message)const
-    {
-      std::ostringstream oss;
-      oss << "Error: ";
-      for(unsigned i = 0; i < this->m_file_names.size(); i++)
-	{
-	  std::ifstream in(this->m_file_names[i].c_str());
-	  if(!in.is_open())
-	    {
-	      oss << "Cannot open " << this->m_file_names[i] << " .";
-	      message = oss.str();
-	      return false;
-	    }
-	  in.close();
-	}
-
-      return true;
+      boost::program_options::options_description options("3D spheres loader");
+      options.add_options()
+	("filename,f",
+	 boost::program_options::value<std::vector<std::string> >(&Self::s_file_names), 
+	 "Input text file of 3D spheres (center + radius)");
+      return options;
     }
 
     template <class Sphere3, class Point3>
@@ -270,9 +274,9 @@ namespace SBL
     load(bool verbose, std::ostream& out)
     {
       this->m_spheres.clear();
-      for(unsigned i = 0; i < this->m_file_names.size(); i++)
+      for(unsigned i = 0; i < Self::s_file_names.size(); i++)
 	{
-	  std::ifstream in(this->m_file_names[i].c_str());
+	  std::ifstream in(Self::s_file_names[i].c_str());
 	  this->m_spheres.push_back(Sphere_3_vector());
 	  while(!in.eof())
 	    {
@@ -300,6 +304,61 @@ namespace SBL
 	  this->statistics(out);
 	}
       return true;
+    }
+
+    template <class Sphere3, class Point3>
+    bool
+    T_Spheres_3_file_loader<Sphere3, Point3>::
+    check_options(std::string& message)const
+    {
+      if(Self::s_file_names.empty())
+	{
+	  message = "Error: You have to provide at least one file name.";
+	  return false;
+	}
+      std::ostringstream oss;
+      oss << "Error: ";
+      for(unsigned i = 0; i < Self::s_file_names.size(); i++)
+	{
+	  std::ifstream in(Self::s_file_names[i].c_str());
+	  if(!in.is_open())
+	    {
+	      oss << "Cannot open " << Self::s_file_names[i] << " .";
+	      message = oss.str();
+	      return false;
+	    }
+	  in.close();
+	}
+
+      return true;
+    }
+
+    template <class Sphere3, class Point3>
+    std::string
+    T_Spheres_3_file_loader<Sphere3, Point3>::
+    get_output_prefix(void)const
+    {
+      std::ostringstream prefix_oss;
+      for(unsigned index = 0; index < Self::s_file_names.size(); index++)
+	{
+	  int i = Self::s_file_names[index].find_last_of('/');
+	  if(i == std::string::npos) i = 0;
+	  else i+=1;
+	  int j = Self::s_file_names[index].find_last_of('.');
+	  if(j == std::string::npos)  j = Self::s_file_names[index].size();
+	  std::string sub_file_name = Self::s_file_names[index].substr(i, j - i);
+	  prefix_oss << "_f_" << sub_file_name << "_";
+	}
+
+      return prefix_oss.str();
+    }
+
+    template <class Sphere3, class Point3>
+    std::string
+    T_Spheres_3_file_loader<Sphere3, Point3>::
+    get_name(void)const
+    {
+      return "SBL::Models::T_Spheres_3_file_loader";
     }
 
     template <class Sphere3, class Point3>

@@ -126,9 +126,9 @@ namespace SBL
 
       NN_query_type    m_query_type;
 
-      FT               m_range;
-
       unsigned         m_number_of_neighbors;
+
+      FT               m_range;
 
     public:
 

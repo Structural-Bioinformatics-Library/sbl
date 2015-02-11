@@ -78,7 +78,7 @@ are represented by green curves.
 
 
 
-\section sec-using-vorlume Using \vorlumeEP and \vorlumeET
+\section sec-using-vorlume Using \vorlumeET
 \comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 \subsection sec-vorlume-using-prereq Pre-requisites
@@ -142,67 +142,38 @@ In any case, a surface area or a volume is returned as an interval certified to
 contain the exact unknown value. See \cite ckl-cvub-11 for the typical width of these
 intervals.
 
-\subsection sec-vorlume-using-input Input : Collection of Balls
+\subsection sec-vorlume-using-txt-input Input : Specifications and File Types
 \comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-The main input of  \vorlumeET and \vorlumeEP is a collection of balls from which the (power) Voronoi
-diagram will be computed. Two file formats are used, as shown on Fig.
-\reffig{fig-vorlume-user-workflow, User's Workflow}:
-
-\li <em> .txt </em> file listing the balls.
-
-A basic calculation is launched as follows:
-
-\verbatim
-> sbl-vorlume-txt.exe -f data/spheres.txt -v -o -l
-\endverbatim
-
-The three options are as follows:
-<em>-v</em> for verbose;
-<em>-o</em>  sets an implicit prefix for the output files based on the command line options;
-<em>-l</em>  redirects the standard output into a log file.
-
-
-\li <em> .pdb </em> file encoding a high-resolution molecular
-structure. In such a case, the ESBTL library is used for deducing the
-set of balls corresponding to the molecule. Various options are
-available for tunning the set of balls representing the molecule (see
-the class SBL::Models::T_PDB_file_loader). A basic calculation is launched as
+The main input of \vorlumeET is a collection of balls from which the
+(power) Voronoi diagram will be computed. The file format used is a
+text file listing the balls. A basic calculation is launched as
 follows:
 
 \verbatim
-> sbl-vorlume-pdb.exe -f data/1vfb.pdb -v -o -l
+> sbl-vorlume-txt.exe -f data/spheres.txt -d results -v -o -l --boundary-drawer vmd
 \endverbatim
 
-\Remark{In both cases, the option <em>-r \<value\></em> adds a fixed
-value to all radii, that is of particular interest when processing a
-PDB file when one wants the \refdef{def-SAS-model, solvent accessible
-model} of a molecule. This is radically different from the option
-<em>--alpha \<value\></em> that add a fixed weight to the squared
-radius of all spheres during the computation of the
-\eql{\alpha}-complex.}
+\sbl_begin{remark}
+The option <em>-E</em> switches to a computation mode using an exact
+representation for the intersection points on the boundary of the
+union of balls -- instead of using a representation based on interval
+arithmetic. This results in more precise surface areas and volumes,
+but a more time consuming computation.
+\sbl_end{remark}
 
-\Remark{The option <em>-E</em> switches to a computation mode using an
-exact representation for the intersection points on the boundary of
-the union of balls -- instead of using a representation based on
-interval arithmetic. This results in more precise surface areas and
-volumes, but a more time consuming computation.}
-
-\anchor table-vorlume-input-files
+\anchor table-vorlume-txt-input-files
 <center>
 <table  border="1" class="image">
 
 <tr><td>File Name </td> <td> Description </td> </tr>
 
-<tr><td><a HREF="../demos/data/spheres.txt"> spheres.txt </a></td> <td> A list of 3D spheres (a line contains the coordinates and the radius of one sphere) </td></tr>
-
-<tr><td><a HREF="../demos/data/1vfb.pdb"> 1vfb.pdb </a></td> <td> IGAg example PDB file </td></tr>
-
+<tr><td><a HREF="../demos/data/spheres.txt"> 3D Spheres text file </a></td> <td> A list of 3D spheres (a line contains the coordinates and the radius of one sphere) </td></tr>
 </table>
-<b> Input files for the run described in section \ref sec-vorlume-using-input .</b>
+<b> Input files for the run described in section \ref sec-vorlume-using-txt-input .</b>
 </center>
 
-\subsection sec-vorlume-using-output Output : Volume and Surface Areas
+\subsection sec-vorlume-using-txt-output Output : Volume and Surface Areas
 \comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 The main output is the list of volumes and surface areas per
@@ -220,41 +191,91 @@ with a number of statistics (the number of simplices in the underlying
 triangulation, the number of faces on the boundary of the union of
 balls, the Betti numbers, etc..).
 
-\anchor table-vorlume-output-files
+\anchor table-vorlume-txt-output-files
 <center>
 <table  border="1" class="image">
 
 <tr><td>File Name </td> <td> Description </td></tr>
 
-<tr> <td> <a HREF="../demos/results/sbl-vorlume-pdb__f_1vfb__log.txt"> sbl-vorlume-pdb__f_1vfb__log.txt </a></td> <td> Log file containing high level information on the run of \vorlumeEP </td></tr>
+<tr> <td> <a HREF="../demos/results/sbl-vorlume-txt__f_spheres__alpha_0__log.txt"> Log file </a></td> <td> Log file containing high level information on the run of \vorlumeET </td></tr>
 
-<tr> <td> <a HREF="../demos/results/sbl-vorlume-pdb__f_1vfb__volumes.xml"> sbl-vorlume-pdb__f_1vfb__volumes.xml </a></td> <td> Description of volumes and surface areas of the input PDB file </td></tr>
+<tr> <td> <a HREF="../demos/results/sbl-vorlume-txt__f_spheres__alpha_0__boundary.vmd"> Boundary vmd file </a></td> <td> Visualization state file of VMD for halfedges of the boundary of the input 3D balls </td></tr>
 
-<tr> <td> <a HREF="../demos/results/sbl-vorlume-txt__f_spheres__log.txt"> sbl-vorlume-txt__f_spheres__log.txt </a></td> <td> Log file containing high level information on the run of \vorlumeET </td></tr>
-
-<tr> <td> <a HREF="../demos/results/sbl-vorlume-txt__f_spheres__volumes.xml"> sbl-vorlume-txt__f_spheres__volumes.xml </a></td> <td> Description of volumes and surface areas of the input txt file </td></tr>
+<tr> <td> <a HREF="../demos/results/sbl-vorlume-txt__f_spheres__alpha_0__surface_volumes.xml"> Surfaces-Volumes XML file </a></td> <td> Description of volumes and surface areas of the input txt file </td></tr>
 
 </table>
-<b> Output files for the runs described in section \ref sec-vorlume-using-input .</b>
+<b> Output files for the runs described in section \ref sec-vorlume-using-txt-input .</b>
 </center>
 
+For visualizing the halfedges of the boundary, we recommend you to install
+VMD (see the <a HREF="http://www.ks.uiuc.edu/Research/vmd"> VMD web
+site</a>): first load the input PDB file, then load the output
+visualization state files. The loading of visualization state files
+may be long, but is a lot faster using the fastload VMD script
+delivered with the library (in the scripts/vmd directory).
 
 
-\anchor fig-vorlume-user-workflow
+\section sec-using-vorlume-pdb Using \vorlumeEP
+\comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+Only the input data differing from \vorlumeET, there is no particular
+pre-requisite.
+
+\subsection sec-vorlume-using-pdb-input Input : Specifications and File Types
+\comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+The main input of \vorlumeEP is a molecular structure loaded from a
+PDB file. In such a case, the ESBTL library is used for deducing the
+set of balls corresponding to the molecule. Various options are
+available for tunning the set of balls representing the molecule (see
+the class SBL::Models::T_PDB_file_loader). A basic calculation is
+launched as follows:
+
+\verbatim
+> sbl-vorlume-pdb.exe -f data/1vfb.pdb -d results -v -o -l --boundary-drawer vmd
+\endverbatim
+
+\sbl_begin{remark}
+In this case, the option <em>-r \<value\></em> adds a fixed value to
+all radii, that is of particular interest when processing a PDB file
+when one wants the \refdef{def-SAS-model, solvent accessible model} of
+a molecule. This is radically different from the option <em>--alpha
+\<value\></em> that add a fixed weight to the squared radius of all
+spheres during the computation of the \eql{\alpha}-complex.
+\sbl_end{remark}
+
+\anchor table-pdb-txt-input-files
 <center>
 <table  border="1" class="image">
-<tr><td>
-<IMG align="MIDDLE" src="../fig/vorlume-user-workflow.jpg" height="300"/>
-</td></tr>
-<tr><td class="caption"> 
 
-<b>User's workflow: \vorlumeET and \vorlumeEP .</b>
+<tr><td>File Name </td> <td> Description </td> </tr>
 
-</td></tr>
+<tr><td><a HREF="../demos/data/1vfb.pdb"> 1vfb PDB file </a></td> <td> PDB file of an Immunoglobuline-Antibody complex </td></tr>
 </table>
+<b> Input files for the run described in section \ref sec-vorlume-using-pdb-input .</b>
 </center>
 
+\subsection sec-vorlume-using-pdb-output Output : Volume and Surface Areas per Particle
+\comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
+The output is identical to \vorlumeET, except that the volumes are
+classified by particle.
+
+\anchor table-vorlume-pdb-output-files
+<center>
+<table  border="1" class="image">
+
+<tr><td>File Name </td> <td> Description </td></tr>
+
+<tr> <td> <a HREF="../demos/results/sbl-vorlume-pdb__annotated_names___atomic_group_radii___f_1vfb__alpha_0__log.txt"> Log file </a></td> <td> Log file containing high level information on the run of \vorlumeEP </td></tr>
+
+<tr> <td> <a HREF="../demos/results/sbl-vorlume-pdb__annotated_names___atomic_group_radii___f_1vfb__alpha_0__boundary.vmd">  Boundary vmd file </a></td> <td> Visualization state file of VMD for halfedges of the boundary of the input 3D particles </td></tr>
+
+<tr> <td> <a HREF="../demos/results/sbl-vorlume-pdb__annotated_names___atomic_group_radii___f_1vfb__alpha_0__surface_volumes.xml"> Surface-Volumes XML file </a></td> <td> Description of volumes and surface areas of the input PDB file </td></tr>
+
+</table>
+<b> Output files for the runs described in section \ref sec-vorlume-using-pdb-input .</b>
+</center>
 
 \section sec-vorlume-algos Algorithms and Methods
 \comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
@@ -325,35 +346,42 @@ The two types of pyramides
 The computation of Betti numbers is performed using the incremental algorithm from
 \cite de-iabns-93 , on the \eql{\alpha}-complex of the union of balls.
 
-\section sec-vorlume-code Programmer's Workflow
+
+\section sec-volume-code-workflow Programmer's Workflow
 \comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 The applications of \sfmvolume described above are based upon generic C++
-classes, so that additional versions can easily be developed for...
+classes, so that additional versions can easily be developed.
 
-In this section, we show how to derive such versions, by sketching the
-four steps which are involved. These steps are:
+In order to derive such versions, there are two important ingredients, that are the workflow class, and its traits class.
 
-\li T_Space_filling_model_surface_volume_manager::step_1_load_data_from_file: loads the data (3D balls or particles) from the input file. 
+\subsection sec-volume-code-prereqs Pre-requisites
 
-\li T_Space_filling_model_surface_volume_manager::step_2_build_alpha_complex: builds the alpha-complex of the input 3D balls.
+These applications require the following libraries to be installed:
 
-\li T_Space_filling_model_surface_volume_manager::step_3_build_boundary: computes the boundary of the union of the input 3D balls / particles.
+\li <a
+href="http://perso.ens-lyon.fr/nathalie.revol/software.html">MPFI</a>
+: for using interval arithmetic, used for the computation of the
+buried surface area. Note that the <a
+href="http://www.cgal.org">CGAL</a> library should be installed with
+the <a
+href="http://perso.ens-lyon.fr/nathalie.revol/software.html">MPFI</a>
+library, see the <a
+href="http://doc.cgal.org/latest/Manual/installation.html#title24">Installation guide</a>.
 
-\li T_Space_filling_model_surface_volume_manager::step_4_compute_volumes: computes the volumes and surface areas from the \eql{\alpha}-complex.
+\subsection sec-vorlume-code-workflow-class The Workflow Class
 
+T_Space_filling_model_surface_volume_workflow:
 
-\section sec-depend  External dependencies
-\comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+\anchor fig-vorlume-workflow 
 
-The applications of \sfmvolume is using interval arithmetic and requires the MPFI library
-(see the <a
-HREF="http://perso.ens-lyon.fr/nathalie.revol/software.html">MPFI web
-site</a>). Note that interval arithmetic is also used in the CGAL
-library, meaning that CGAL has to be installed with MPFI. This is done
-by turning ON the installation option WITH_MPFI of CGAL, see the <a
-HREF="http://doc.cgal.org/latest/Manual/installation.html">
-installation guide of CGAL </a>.
+\dotfile "sbl-vorlume-pdb__workflow.dot" 
+
+\subsection sec-vorlume-code-workflow-traits The Traits Class
+
+T_Space_filling_model_surface_volume_traits:
+
+\copydetails T_Space_filling_model_surface_volume_traits
 
 
 \endPackageUserManual{Space_filling_model_surface_volume}

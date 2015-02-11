@@ -4,7 +4,7 @@
 /**
    \file Earth_mover_distance_module.hpp
 
-   \brief Application's module instantiating the eartyh mover distance algorithm.
+   \brief Application's module instantiating the earth mover distance algorithm.
 
    \author Frederic Cazals and Tom Dreyfus
 */
@@ -123,7 +123,7 @@ namespace SBL
   {
 
     //List of classes
-    template <class ModuleInput, class ModuleTraits> class T_Earth_mover_distance_module;
+    template <class ModuleTraits> class T_Earth_mover_distance_module;
 
     /**
        \addPackageComponent{Earth_mover_distance, T_Earth_mover_distance_module,
@@ -134,7 +134,7 @@ namespace SBL
        \tparam ModuleInput ...
        }
     */
-    template <class ModuleInput, class ModuleTraits>
+    template <class ModuleTraits>
     class T_Earth_mover_distance_module : public SBL::Modules::Module_base
     {
 
@@ -142,7 +142,7 @@ namespace SBL
 
     public:
 
-      typedef T_Earth_mover_distance_module<ModuleInput, ModuleTraits>            Self;
+      typedef T_Earth_mover_distance_module<ModuleTraits>            Self;
 
       typedef SBL::Modules::Module_base                                           Base;
 
@@ -208,21 +208,25 @@ namespace SBL
       //! Output diagram
       EMD_engine                                   m_emd_engine;
 
+      EMD_graph*                                   m_source_graph;
+
+      EMD_graph*                                   m_target_graph;
+
       EMD_vertex_info_accessor*                    m_info_source;
 
       EMD_vertex_info_accessor*                    m_info_target;
 
-      bool                                         m_with_cc_constraints;
+      static bool                                         s_with_cc_constraints;
 
-      Algorithm_type                               m_algo_type;
+      static Algorithm_type                               s_algo_type;
 
-      Edge_selection_strategy                      m_edge_selection;
+      static Edge_selection_strategy                      s_edge_selection;
       
-      Recursion_mode                               m_recursion_mode;
+      static Recursion_mode                               s_recursion_mode;
       
-      bool                                         m_symmetric_mode;
+      static bool                                         s_symmetric_mode;
       
-      typename EMD_distance_base::FT               m_flow_threshold_dot;
+      static typename EMD_distance_base::FT               s_flow_threshold_dot;
 
       //! @}
       //! \name Constructors
@@ -241,7 +245,17 @@ namespace SBL
       //! \endcond
 
       //! @}
-      //! \name Accessors
+      //! \name Input Accessors
+      //! @{
+    
+    public:
+
+      inline EMD_graph*& get_source_graph(void);
+
+      inline EMD_graph*& get_target_graph(void);
+
+      //! @}
+      //! \name Output Accessors
       //! @{
     
     public:
@@ -253,20 +267,42 @@ namespace SBL
       inline EMD_engine& get_emd_engine(void);
 
       //! @}
-      //! \name Requirements
+      //! \name Mandatory Requirements
       //! @{
+    
+    public:
+
+      inline boost::program_options::options_description add_options(void)const;
+
+      //! \copydoc SBL::Modules::Module_base::run
+      inline void run(bool verbose, std::ostream& out);
+
+      //! \copydoc SBL::Modules::Module_base::is_runnable
+      inline bool is_runnable(void)const;
+
+      //! \copydoc SBL::Modules::Module_base::statistics
+      inline void statistics(std::ostream& out);
+
+      //! \copydoc SBL::Modules::Module_base::clone
+      inline Self* clone(void)const;
+
+      //! \copydoc SBL::Modules::Module_base::get_name
+      inline std::string get_name(void)const;
+
+      //! @}
+      //! \name Optional Requirements
+      //! @{    
     
     public:
 
       inline std::string get_output_prefix(void)const;
 
-      //! Report high-level statistics on the built alpha-complex.
-      inline void statistics(std::ostream& out);
-
-      //! Report the alpha-complex in an output file.
+      //Reimplement the report method of the base class
       inline void report(const std::string& prefix);
 
-      inline void run(Module_input& input, bool verbose, std::ostream& out);
+      //! @}
+      //! \name Internal Methods
+      //! @{   
 
     private:
 
@@ -280,8 +316,8 @@ namespace SBL
     //Implementation
 
 
-    template <class ModuleInput, class ModuleTraits>
-    struct T_Earth_mover_distance_module<ModuleInput, ModuleTraits>::Distance_on_Point_dD_for_graph
+    template <class ModuleTraits>
+    struct T_Earth_mover_distance_module<ModuleTraits>::Distance_on_Point_dD_for_graph
     {
   
       typedef double                                                   FT;
@@ -307,48 +343,56 @@ namespace SBL
       }
     };
 
-    template <class ModuleInput, class ModuleTraits>
-    T_Earth_mover_distance_module<ModuleInput, ModuleTraits>::
+    template <class ModuleTraits>
+    bool T_Earth_mover_distance_module<ModuleTraits>::s_with_cc_constraints = false;
+
+    template <class ModuleTraits>
+    Algorithm_type
+    T_Earth_mover_distance_module<ModuleTraits>::s_algo_type = AT_regular;
+
+    template <class ModuleTraits>
+    Edge_selection_strategy
+    T_Earth_mover_distance_module<ModuleTraits>::s_edge_selection = ESS_min_cost;
+
+    template <class ModuleTraits>
+    Recursion_mode
+    T_Earth_mover_distance_module<ModuleTraits>::s_recursion_mode = RM_refined;
+
+    template <class ModuleTraits>
+    bool
+    T_Earth_mover_distance_module<ModuleTraits>::s_symmetric_mode = false;
+
+    template <class ModuleTraits>
+    typename T_Earth_mover_distance_module<ModuleTraits>::EMD_distance_base::FT
+    T_Earth_mover_distance_module<ModuleTraits>::s_flow_threshold_dot = 0;
+
+    template <class ModuleTraits>
+    T_Earth_mover_distance_module<ModuleTraits>::
     T_Earth_mover_distance_module(void)
-      : Base("Earth Mover Distance (EMD)"),
+      : Base(),
 	m_emd_engine(),
+	m_source_graph(NULL),
+	m_target_graph(NULL),
 	m_info_source(NULL),
-	m_info_target(NULL),
-	m_with_cc_constraints(false),
-	m_algo_type(AT_regular),
-	m_edge_selection(ESS_min_cost),
-	m_recursion_mode(RM_refined),
-	m_symmetric_mode(false),
-	m_flow_threshold_dot(0)
+	m_info_target(NULL)
     {
-      Base::get_options()->add_options()
-	("with-connectivity-constraints", boost::program_options::value<bool>(&this->m_with_cc_constraints)->default_value(false)->implicit_value(true),"Run EMD-CC instead of EMD.")
-	("algorithm", boost::program_options::value<Algorithm_type>(&this->m_algo_type)->default_value(AT_regular), "Algorithm when constrained: reg for regular or star for star.")
-	("edge-selection", boost::program_options::value<Edge_selection_strategy>(&this->m_edge_selection)->default_value(ESS_min_cost), "With connectivity constraints, edge selection: min-cost or first-found -- default is min-cost.")
-	("recursion-mode", boost::program_options::value<Recursion_mode>(&this->m_recursion_mode)->default_value(RM_refined), "With connectivity constraints, recursion mode: refined or coarse -- default is refined")
-	("symmetric-mode", boost::program_options::value<bool>(&this->m_symmetric_mode)->default_value(false)->implicit_value(true), "With connectivity constraints,  compute EMD-CC both ways (N.B: EMD is symmetric).")
-	("dot-flow-threshold", boost::program_options::value<typename EMD_distance_base::FT>(&this->m_flow_threshold_dot)->default_value(0), "Removes edges with smaller flow than the threhold from the dot file.");
     }
 
-    template <class ModuleInput, class ModuleTraits>
-    T_Earth_mover_distance_module<ModuleInput, ModuleTraits>::
+    template <class ModuleTraits>
+    T_Earth_mover_distance_module<ModuleTraits>::
     T_Earth_mover_distance_module(const Self& other)
       : Base(),
 	m_emd_engine(),
+	m_source_graph(NULL),
+	m_target_graph(NULL),
 	m_info_source(NULL),
-	m_info_target(NULL),
-	m_with_cc_constraints(other.m_with_cc_constraints),
-	m_algo_type(other.m_algo_type),
-	m_edge_selection(other.m_edge_selection),
-	m_recursion_mode(other.m_recursion_mode),
-	m_symmetric_mode(other.m_symmetric_mode),
-	m_flow_threshold_dot(other.m_flow_threshold_dot)
+	m_info_target(NULL)
     {
     }
   
     //! \cond INTERNAL_PUBLIC_METHODS
-    template <class ModuleInput, class ModuleTraits>
-    T_Earth_mover_distance_module<ModuleInput, ModuleTraits>::
+    template <class ModuleTraits>
+    T_Earth_mover_distance_module<ModuleTraits>::
     ~T_Earth_mover_distance_module(void)
     {
       
@@ -376,64 +420,62 @@ namespace SBL
 	delete this->m_info_target;
       this->m_info_target = NULL;
     }
-    //! \endcond
+
+    //! \endcond    
+
+    template <class ModuleTraits>
+    boost::program_options::options_description
+    T_Earth_mover_distance_module<ModuleTraits>::
+    add_options(void)const
+    {
+      boost::program_options::options_description options("Earth Mover Distance (EMD)");
+      options.add_options()
+	("with-connectivity-constraints", boost::program_options::value<bool>(&Self::s_with_cc_constraints)->default_value(false)->implicit_value(true),"Run EMD-CC instead of EMD.")
+	("algorithm", boost::program_options::value<Algorithm_type>(&Self::s_algo_type)->default_value(AT_regular), "Algorithm when constrained: reg for regular or star for star.")
+	("edge-selection", boost::program_options::value<Edge_selection_strategy>(&Self::s_edge_selection)->default_value(ESS_min_cost), "With connectivity constraints, edge selection: min-cost or first-found -- default is min-cost.")
+	("recursion-mode", boost::program_options::value<Recursion_mode>(&Self::s_recursion_mode)->default_value(RM_refined), "With connectivity constraints, recursion mode: refined or coarse -- default is refined")
+	("symmetric-mode", boost::program_options::value<bool>(&Self::s_symmetric_mode)->default_value(false)->implicit_value(true), "With connectivity constraints,  compute EMD-CC both ways (N.B: EMD is symmetric).")
+	("dot-flow-threshold", boost::program_options::value<typename EMD_distance_base::FT>(&Self::s_flow_threshold_dot)->default_value(0), "Removes edges with smaller flow than the threhold from the dot file.");
+      return options;
+    }
     
-    template <class ModuleInput, class ModuleTraits>
-    const typename T_Earth_mover_distance_module<ModuleInput, ModuleTraits>::EMD_engine&
-    T_Earth_mover_distance_module<ModuleInput, ModuleTraits>::
+    template <class ModuleTraits>
+    typename T_Earth_mover_distance_module<ModuleTraits>::EMD_graph*&
+    T_Earth_mover_distance_module<ModuleTraits>::
+    get_source_graph(void)
+    {
+      return this->m_source_graph;
+    }
+    
+    template <class ModuleTraits>
+    typename T_Earth_mover_distance_module<ModuleTraits>::EMD_graph*&
+    T_Earth_mover_distance_module<ModuleTraits>::
+    get_target_graph(void)
+    {
+      return this->m_target_graph;
+    }
+    
+    template <class ModuleTraits>
+    const typename T_Earth_mover_distance_module<ModuleTraits>::EMD_engine&
+    T_Earth_mover_distance_module<ModuleTraits>::
     get_emd_engine(void)const
     {
       return this->m_emd_engine;
     }
 
-    template <class ModuleInput, class ModuleTraits>
-    typename T_Earth_mover_distance_module<ModuleInput, ModuleTraits>::EMD_engine&
-    T_Earth_mover_distance_module<ModuleInput, ModuleTraits>::
+    template <class ModuleTraits>
+    typename T_Earth_mover_distance_module<ModuleTraits>::EMD_engine&
+    T_Earth_mover_distance_module<ModuleTraits>::
     get_emd_engine(void)
     {
       return this->m_emd_engine;
     }
 
-    template <class ModuleInput, class ModuleTraits>
-    std::string
-    T_Earth_mover_distance_module<ModuleInput, ModuleTraits>::
-    get_output_prefix(void)const
-    {
-      std::string prefix = "";
-
-      if(this->m_with_cc_constraints)
-	{
-	  prefix += "_with_cc_constraints_";
-
-	  if(this->m_algo_type == AT_star)
-	    prefix += "_algo_star_";
-	  else if(this->m_algo_type == AT_regular)
-	    prefix += "_algo_regular_";
-
-	  if(this->m_edge_selection == ESS_first_found)
-	    prefix += "_edge_selection_first_found_";
-	  else if(this->m_edge_selection == ESS_min_cost)
-	    prefix += "_edge_selection_min_cost_";
-
-	  if(this->m_recursion_mode == RM_refined)
-	    prefix += "_recursion_refined_";
-	  else if(this->m_recursion_mode == RM_coarse)
-	    prefix += "_recursion_coarse_";
-	}
-
-      if(this->m_symmetric_mode)
-	prefix += "_symmetric_mode_";
-      return prefix;
-    }
-
-    template <class ModuleInput, class ModuleTraits>
+    template <class ModuleTraits>
     void
-    T_Earth_mover_distance_module<ModuleInput, ModuleTraits>::
-    run(Module_input& input, bool verbose, std::ostream& out)
+    T_Earth_mover_distance_module<ModuleTraits>::
+    run(bool verbose, std::ostream& out)
     {
-
-      ModuleInput& input_spe = (ModuleInput&)input; 
-
       if(this->m_emd_engine.emd_cc != NULL)
 	delete this->m_emd_engine.emd_cc;
       if(this->m_emd_engine.emd_wcc != NULL)
@@ -448,37 +490,37 @@ namespace SBL
 	delete this->m_info_target;
 
       this->m_info_source = new EMD_vertex_info_accessor();
-      this->m_info_source->init(&input_spe.get_source_graph());
+      this->m_info_source->init(this->m_source_graph);
       this->m_info_target = new EMD_vertex_info_accessor();
-      this->m_info_target->init(&input_spe.get_target_graph());
+      this->m_info_target->init(this->m_target_graph);
 
-      if(this->m_with_cc_constraints)
+      if(Self::s_with_cc_constraints)
 	{
 
 	  //put the two input graph
-	  this->m_emd_engine.emd_cc = new EMD_CC_engine(input_spe.get_source_graph(), input_spe.get_target_graph());
-	  this->m_emd_engine.emd_cc->run_greedy_main(this->m_algo_type, this->m_edge_selection, this->m_recursion_mode, out, verbose);
+	  this->m_emd_engine.emd_cc = new EMD_CC_engine(*this->m_source_graph, *this->m_target_graph);
+	  this->m_emd_engine.emd_cc->run_greedy_main(Self::s_algo_type, Self::s_edge_selection, Self::s_recursion_mode, out, verbose);
 
-	  if(this->m_symmetric_mode)
+	  if(Self::s_symmetric_mode)
 	    {
-	      this->m_emd_engine.emd_cc_sym = new EMD_CC_engine(input_spe.get_target_graph(), input_spe.get_source_graph());
-	      this->m_emd_engine.emd_cc_sym->run_greedy_main(this->m_algo_type, this->m_edge_selection, this->m_recursion_mode, out, verbose);
+	      this->m_emd_engine.emd_cc_sym = new EMD_CC_engine(*this->m_target_graph, *this->m_source_graph);
+	      this->m_emd_engine.emd_cc_sym->run_greedy_main(Self::s_algo_type, Self::s_edge_selection, Self::s_recursion_mode, out, verbose);
 	    }
 	}
       else
 	{
-	  Distance_on_Point_dD_for_graph dist(input_spe.get_source_graph(), input_spe.get_target_graph());
+	  Distance_on_Point_dD_for_graph dist(*this->m_source_graph, *this->m_target_graph);
 	  this->m_emd_engine.emd_wcc = new EMD_WCC_engine(*this->m_info_source, *this->m_info_target, dist);
 	
 	  this->m_emd_engine.emd_wcc->dump_LP_into_MPS_file("linear_program_solver_input.mps", out, verbose);
 	  this->m_emd_engine.emd_wcc->process_with_lp_solve("linear_program_solver_input.mps", out, verbose);
 	  
 	  Transportation_plan& tplan = this->m_emd_engine.emd_wcc->get_transportation_plan();
-	  Earth_mover_distance_checker checker(input_spe.get_source_graph(), input_spe.get_target_graph(), tplan, out, verbose);
+	  Earth_mover_distance_checker checker(*this->m_source_graph, *this->m_target_graph, tplan, out, verbose);
 
-	  if(this->m_symmetric_mode)
+	  if(Self::s_symmetric_mode)
 	    {
-	      Distance_on_Point_dD_for_graph dist_sym(input_spe.get_target_graph(), input_spe.get_source_graph());
+	      Distance_on_Point_dD_for_graph dist_sym(*this->m_target_graph, *this->m_source_graph);
 	      if(verbose)
 		out << std::endl;
 	      this->m_emd_engine.emd_wcc_sym = new EMD_WCC_engine(*this->m_info_target, *this->m_info_source, dist_sym);
@@ -487,21 +529,29 @@ namespace SBL
 	      this->m_emd_engine.emd_wcc_sym->process_with_lp_solve("linear_program_solver_input_sym.mps", out, verbose);
 	  
 	      Transportation_plan& tplan_sym = this->m_emd_engine.emd_wcc_sym->get_transportation_plan();
-	      Earth_mover_distance_checker checker_sym(input_spe.get_target_graph(), input_spe.get_source_graph(), tplan_sym, out, verbose);
+	      Earth_mover_distance_checker checker_sym(*this->m_target_graph, *this->m_source_graph, tplan_sym, out, verbose);
 	    }
 	}
     }
 
-    template <class ModuleInput, class ModuleTraits>
+    template <class ModuleTraits>
+    bool
+    T_Earth_mover_distance_module<ModuleTraits>::
+    is_runnable(void)const
+    {
+      return this->m_source_graph != NULL && this->m_target_graph != NULL;
+    }
+
+    template <class ModuleTraits>
     void
-    T_Earth_mover_distance_module<ModuleInput, ModuleTraits>::
+    T_Earth_mover_distance_module<ModuleTraits>::
     statistics(std::ostream& out)
     {
       if(this->m_emd_engine.emd_wcc != NULL)
 	{
 	  out << "EMD without connectivity constraint..." << std::endl;
 	  this->m_emd_engine.emd_wcc->dump_transportation_plan();
-	  if(this->m_symmetric_mode)
+	  if(Self::s_symmetric_mode)
 	    {
 	      out << "EMD without connectivity constraint, symmetric..." << std::endl;
 	      this->m_emd_engine.emd_wcc_sym->dump_transportation_plan();
@@ -511,7 +561,7 @@ namespace SBL
 	{
 	  out << "EMD with connectivity constraints..." << std::endl;
 	  this->m_emd_engine.emd_cc->dump_transportation_plan();
-	  if(this->m_symmetric_mode)
+	  if(Self::s_symmetric_mode)
 	    {
 	      out << "EMD with connectivity constraints, symmetric..." << std::endl;
 	      this->m_emd_engine.emd_cc_sym->dump_transportation_plan();
@@ -519,9 +569,57 @@ namespace SBL
 	}
     }
 
-    template <class ModuleInput, class ModuleTraits>
+    template <class ModuleTraits>
+    T_Earth_mover_distance_module<ModuleTraits>*
+    T_Earth_mover_distance_module<ModuleTraits>::
+    clone(void)const
+    {
+      return new Self(*this);
+    }
+
+    template <class ModuleTraits>
+    std::string
+    T_Earth_mover_distance_module<ModuleTraits>::
+    get_name(void)const
+    {
+      return "SBL::Modules::T_Earth_mover_distance_module";
+    }
+
+    template <class ModuleTraits>
+    std::string
+    T_Earth_mover_distance_module<ModuleTraits>::
+    get_output_prefix(void)const
+    {
+      std::string prefix = "";
+
+      if(Self::s_with_cc_constraints)
+	{
+	  prefix += "_with_cc_constraints_";
+
+	  if(Self::s_algo_type == AT_star)
+	    prefix += "_algo_star_";
+	  else if(Self::s_algo_type == AT_regular)
+	    prefix += "_algo_regular_";
+
+	  if(Self::s_edge_selection == ESS_first_found)
+	    prefix += "_edge_selection_first_found_";
+	  else if(Self::s_edge_selection == ESS_min_cost)
+	    prefix += "_edge_selection_min_cost_";
+
+	  if(Self::s_recursion_mode == RM_refined)
+	    prefix += "_recursion_refined_";
+	  else if(Self::s_recursion_mode == RM_coarse)
+	    prefix += "_recursion_coarse_";
+	}
+
+      if(Self::s_symmetric_mode)
+	prefix += "_symmetric_mode_";
+      return prefix;
+    }
+
+    template <class ModuleTraits>
     void
-    T_Earth_mover_distance_module<ModuleInput, ModuleTraits>::
+    T_Earth_mover_distance_module<ModuleTraits>::
     report(const std::string& prefix)
     {
       if(this->m_emd_engine.emd_wcc != NULL)
@@ -574,10 +672,10 @@ namespace SBL
 
     }
 
-    template <class ModuleInput, class ModuleTraits>
+    template <class ModuleTraits>
     template <class TransportationPlan>
     void
-    T_Earth_mover_distance_module<ModuleInput, ModuleTraits>::
+    T_Earth_mover_distance_module<ModuleTraits>::
     print_transportation_plan_graph(const std::string& prefix, TransportationPlan& tplan)
     {
 
@@ -620,7 +718,7 @@ namespace SBL
       out << std::setprecision(2);
       for(typename TransportationPlan::Edge_vv_to_flow::const_iterator 
 	    it = tplan.get_edge_to_flow_map().begin(); it != tplan.get_edge_to_flow_map().end(); it++)
-	if(this->m_flow_threshold_dot <= it->second)
+	if(Self::s_flow_threshold_dot <= it->second)
 	{
 	  out << "S" << to_indices_source[it->first.first] << " -- "
 	      << "T" << to_indices_target[it->first.second] 

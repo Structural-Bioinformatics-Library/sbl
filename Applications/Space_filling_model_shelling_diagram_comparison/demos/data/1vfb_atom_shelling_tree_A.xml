@@ -1,92 +1,116 @@
 <?xml version="1.0" encoding="UTF-8" standalone="yes" ?>
 <!DOCTYPE boost_serialization>
 <boost_serialization signature="serialization::archive" version="10">
-<atom_shelling_forest class_id="0" tracking_level="0" version="0">
-	<shelling_diagram class_id="1" tracking_level="0" version="0">
-		<graph class_id="2" tracking_level="0" version="0">
-			<V>6</V>
-			<E>5</E>
-			<vertex_property class_id="3" tracking_level="0" version="0"></vertex_property>
-			<vertex_property></vertex_property>
-			<vertex_property></vertex_property>
-			<vertex_property></vertex_property>
-			<vertex_property></vertex_property>
-			<vertex_property></vertex_property>
-			<u>2</u>
-			<v>1</v>
-			<edge_property class_id="4" tracking_level="0" version="0"></edge_property>
-			<u>3</u>
-			<v>0</v>
-			<edge_property></edge_property>
-			<u>3</u>
-			<v>2</v>
-			<edge_property></edge_property>
-			<u>4</u>
-			<v>5</v>
-			<edge_property></edge_property>
-			<u>5</u>
-			<v>3</v>
-			<edge_property></edge_property>
-			<graph_property class_id="5" tracking_level="0" version="0"></graph_property>
-		</graph>
-		<orientation>1</orientation>
-		<height>3</height>
-		<height>4</height>
-		<height>3</height>
-		<height>2</height>
-		<height>0</height>
-		<height>1</height>
-	</shelling_diagram>
-	<cells_of_shell class_id="6" tracking_level="0" version="0">
+<ball_shelling_forest class_id="0" tracking_level="0" version="0">
+	<graph class_id="1" tracking_level="0" version="0">
+		<V>6</V>
+		<E>5</E>
+		<vertex_property class_id="2" tracking_level="0" version="0"></vertex_property>
+		<vertex_property></vertex_property>
+		<vertex_property></vertex_property>
+		<vertex_property></vertex_property>
+		<vertex_property></vertex_property>
+		<vertex_property></vertex_property>
+		<u>2</u>
+		<v>0</v>
+		<edge_property class_id="3" tracking_level="0" version="0"></edge_property>
+		<u>2</u>
+		<v>1</v>
+		<edge_property></edge_property>
+		<u>3</u>
+		<v>2</v>
+		<edge_property></edge_property>
+		<u>4</u>
+		<v>5</v>
+		<edge_property></edge_property>
+		<u>5</u>
+		<v>3</v>
+		<edge_property></edge_property>
+		<graph_property class_id="4" tracking_level="0" version="0"></graph_property>
+	</graph>
+	<orientation>1</orientation>
+	<height>4</height>
+	<height>4</height>
+	<height>3</height>
+	<height>2</height>
+	<height>0</height>
+	<height>1</height>
+	<shelling_order_of_shell>5</shelling_order_of_shell>
+	<cells_of_shell class_id="5" tracking_level="0" version="0">
 		<count>1</count>
 		<item_version>0</item_version>
-		<item class_id="7" tracking_level="0" version="0">
-			<is_atom>1</is_atom>
-			<atom_serial_number>1958</atom_serial_number>
-			<alternate_location>32</alternate_location>
-			<atom_name>CA</atom_name>
-			<residue_name>ARG</residue_name>
-			<chain_identifier>66</chain_identifier>
-			<residue_sequence_number>99</residue_sequence_number>
-			<insertion_code>32</insertion_code>
-			<x>44.750999999999998</x>
-			<y>-7.8239999999999998</y>
-			<z>-8.8499999999999996</z>
-			<radius>1.8700000000000001</radius>
-			<occupancy>1</occupancy>
-			<temperature_factor>11.85</temperature_factor>
-			<element>C</element>
-			<charge>66</charge>
-			<system_index>1</system_index>
-			<index>4363</index>
-		</item>
-	</cells_of_shell>
-	<cells_of_shell>
-		<count>1</count>
-		<item_version>0</item_version>
-		<item>
+		<item class_id="6" tracking_level="0" version="0">
 			<is_atom>1</is_atom>
 			<atom_serial_number>856</atom_serial_number>
 			<alternate_location>32</alternate_location>
 			<atom_name>CB</atom_name>
 			<residue_name>PHE</residue_name>
-			<chain_identifier>65</chain_identifier>
+			<chain_identifier>A</chain_identifier>
 			<residue_sequence_number>91</residue_sequence_number>
 			<insertion_code>32</insertion_code>
 			<x>37.853999999999999</x>
 			<y>-2.7549999999999999</y>
 			<z>-3.6269999999999998</z>
-			<radius>1.8700000000000001</radius>
 			<occupancy>1</occupancy>
 			<temperature_factor>13.75</temperature_factor>
 			<element>C</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>3475</index>
+			<index>6254</index>
+			<radius>1.8700000000000001</radius>
+			<annotated_name>Cali</annotated_name>
 		</item>
 	</cells_of_shell>
+	<shelling_order_of_shell>5</shelling_order_of_shell>
 	<cells_of_shell>
-		<count>13</count>
+		<count>2</count>
+		<item_version>0</item_version>
+		<item>
+			<is_atom>1</is_atom>
+			<atom_serial_number>1300</atom_serial_number>
+			<alternate_location>32</alternate_location>
+			<atom_name>CA</atom_name>
+			<residue_name>GLY</residue_name>
+			<chain_identifier>B</chain_identifier>
+			<residue_sequence_number>33</residue_sequence_number>
+			<insertion_code>32</insertion_code>
+			<x>39.686</x>
+			<y>-11.73</y>
+			<z>-11.411</z>
+			<occupancy>1</occupancy>
+			<temperature_factor>14.800000000000001</temperature_factor>
+			<element>C</element>
+			<charge>66</charge>
+			<system_index>1</system_index>
+			<index>6615</index>
+			<radius>1.8700000000000001</radius>
+			<annotated_name>Cali</annotated_name>
+		</item>
+		<item>
+			<is_atom>1</is_atom>
+			<atom_serial_number>1951</atom_serial_number>
+			<alternate_location>32</alternate_location>
+			<atom_name>CB</atom_name>
+			<residue_name>GLU</residue_name>
+			<chain_identifier>B</chain_identifier>
+			<residue_sequence_number>98</residue_sequence_number>
+			<insertion_code>32</insertion_code>
+			<x>40.399999999999999</x>
+			<y>-7.6180000000000003</y>
+			<z>-10.144</z>
+			<occupancy>1</occupancy>
+			<temperature_factor>14.25</temperature_factor>
+			<element>C</element>
+			<charge>66</charge>
+			<system_index>1</system_index>
+			<index>7136</index>
+			<radius>1.8700000000000001</radius>
+			<annotated_name>Cali</annotated_name>
+		</item>
+	</cells_of_shell>
+	<shelling_order_of_shell>4</shelling_order_of_shell>
+	<cells_of_shell>
+		<count>26</count>
 		<item_version>0</item_version>
 		<item>
 			<is_atom>1</is_atom>
@@ -94,283 +118,83 @@
 			<alternate_location>32</alternate_location>
 			<atom_name>CD</atom_name>
 			<residue_name>ARG</residue_name>
-			<chain_identifier>66</chain_identifier>
+			<chain_identifier>B</chain_identifier>
 			<residue_sequence_number>102</residue_sequence_number>
 			<insertion_code>32</insertion_code>
 			<x>45.591999999999999</x>
 			<y>-3.2730000000000001</y>
 			<z>-6.327</z>
-			<radius>1.8700000000000001</radius>
 			<occupancy>1</occupancy>
 			<temperature_factor>15.119999999999999</temperature_factor>
 			<element>C</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>4399</index>
-		</item>
-		<item>
-			<is_atom>1</is_atom>
-			<atom_serial_number>1990</atom_serial_number>
-			<alternate_location>32</alternate_location>
-			<atom_name>CD2</atom_name>
-			<residue_name>TYR</residue_name>
-			<chain_identifier>66</chain_identifier>
-			<residue_sequence_number>101</residue_sequence_number>
-			<insertion_code>32</insertion_code>
-			<x>41.5</x>
-			<y>-7.1520000000000001</y>
-			<z>-2.3700000000000001</z>
-			<radius>1.76</radius>
-			<occupancy>1</occupancy>
-			<temperature_factor>11.69</temperature_factor>
-			<element>C</element>
-			<charge>66</charge>
-			<system_index>1</system_index>
-			<index>4388</index>
-		</item>
-		<item>
-			<is_atom>1</is_atom>
-			<atom_serial_number>1989</atom_serial_number>
-			<alternate_location>32</alternate_location>
-			<atom_name>CD1</atom_name>
-			<residue_name>TYR</residue_name>
-			<chain_identifier>66</chain_identifier>
-			<residue_sequence_number>101</residue_sequence_number>
-			<insertion_code>32</insertion_code>
-			<x>39.279000000000003</x>
-			<y>-6.5449999999999999</y>
-			<z>-3.0449999999999999</z>
-			<radius>1.76</radius>
-			<occupancy>1</occupancy>
-			<temperature_factor>12.15</temperature_factor>
-			<element>C</element>
-			<charge>66</charge>
-			<system_index>1</system_index>
-			<index>4387</index>
-		</item>
-		<item>
-			<is_atom>1</is_atom>
-			<atom_serial_number>1987</atom_serial_number>
-			<alternate_location>32</alternate_location>
-			<atom_name>CB</atom_name>
-			<residue_name>TYR</residue_name>
-			<chain_identifier>66</chain_identifier>
-			<residue_sequence_number>101</residue_sequence_number>
-			<insertion_code>32</insertion_code>
-			<x>41.156999999999996</x>
-			<y>-4.9189999999999996</y>
-			<z>-3.48</z>
+			<index>7178</index>
 			<radius>1.8700000000000001</radius>
-			<occupancy>1</occupancy>
-			<temperature_factor>12.470000000000001</temperature_factor>
-			<element>C</element>
-			<charge>66</charge>
-			<system_index>1</system_index>
-			<index>4385</index>
+			<annotated_name>Cali</annotated_name>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
-			<atom_serial_number>1986</atom_serial_number>
-			<alternate_location>32</alternate_location>
-			<atom_name>O</atom_name>
-			<residue_name>TYR</residue_name>
-			<chain_identifier>66</chain_identifier>
-			<residue_sequence_number>101</residue_sequence_number>
-			<insertion_code>32</insertion_code>
-			<x>41.624000000000002</x>
-			<y>-2.657</y>
-			<z>-5.149</z>
-			<radius>1.3999999999999999</radius>
-			<occupancy>1</occupancy>
-			<temperature_factor>11.81</temperature_factor>
-			<element>O</element>
-			<charge>66</charge>
-			<system_index>1</system_index>
-			<index>4384</index>
-		</item>
-		<item>
-			<is_atom>1</is_atom>
-			<atom_serial_number>474</atom_serial_number>
-			<alternate_location>32</alternate_location>
-			<atom_name>CE1</atom_name>
-			<residue_name>TYR</residue_name>
-			<chain_identifier>65</chain_identifier>
-			<residue_sequence_number>50</residue_sequence_number>
-			<insertion_code>32</insertion_code>
-			<x>43.061</x>
-			<y>-1.3160000000000001</y>
-			<z>2.4129999999999998</z>
-			<radius>1.76</radius>
-			<occupancy>1</occupancy>
-			<temperature_factor>15.76</temperature_factor>
-			<element>C</element>
-			<charge>66</charge>
-			<system_index>1</system_index>
-			<index>3165</index>
-		</item>
-		<item>
-			<is_atom>1</is_atom>
-			<atom_serial_number>456</atom_serial_number>
-			<alternate_location>32</alternate_location>
-			<atom_name>CB</atom_name>
-			<residue_name>TYR</residue_name>
-			<chain_identifier>65</chain_identifier>
-			<residue_sequence_number>49</residue_sequence_number>
-			<insertion_code>32</insertion_code>
-			<x>45.283999999999999</x>
-			<y>0.61499999999999999</y>
-			<z>-5.2910000000000004</z>
-			<radius>1.8700000000000001</radius>
-			<occupancy>1</occupancy>
-			<temperature_factor>12.84</temperature_factor>
-			<element>C</element>
-			<charge>66</charge>
-			<system_index>1</system_index>
-			<index>3149</index>
-		</item>
-		<item>
-			<is_atom>1</is_atom>
-			<atom_serial_number>284</atom_serial_number>
+			<atom_serial_number>1994</atom_serial_number>
 			<alternate_location>32</alternate_location>
 			<atom_name>OH</atom_name>
 			<residue_name>TYR</residue_name>
-			<chain_identifier>65</chain_identifier>
-			<residue_sequence_number>32</residue_sequence_number>
+			<chain_identifier>B</chain_identifier>
+			<residue_sequence_number>101</residue_sequence_number>
 			<insertion_code>32</insertion_code>
-			<x>41.537999999999997</x>
-			<y>-5.4320000000000004</y>
-			<z>2.6419999999999999</z>
-			<radius>1.3999999999999999</radius>
+			<x>39.287999999999997</x>
+			<y>-9.9619999999999997</y>
+			<z>-1.788</z>
 			<occupancy>1</occupancy>
-			<temperature_factor>15.67</temperature_factor>
+			<temperature_factor>15.75</temperature_factor>
 			<element>O</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>3011</index>
+			<index>7171</index>
+			<radius>1.3999999999999999</radius>
+			<annotated_name>Ohbd</annotated_name>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
-			<atom_serial_number>283</atom_serial_number>
+			<atom_serial_number>1993</atom_serial_number>
 			<alternate_location>32</alternate_location>
 			<atom_name>CZ</atom_name>
 			<residue_name>TYR</residue_name>
-			<chain_identifier>65</chain_identifier>
-			<residue_sequence_number>32</residue_sequence_number>
+			<chain_identifier>B</chain_identifier>
+			<residue_sequence_number>101</residue_sequence_number>
 			<insertion_code>32</insertion_code>
-			<x>40.878</x>
-			<y>-4.4050000000000002</y>
-			<z>1.972</z>
-			<radius>1.76</radius>
+			<x>39.734000000000002</x>
+			<y>-8.7110000000000003</y>
+			<z>-2.1320000000000001</z>
 			<occupancy>1</occupancy>
-			<temperature_factor>14.92</temperature_factor>
+			<temperature_factor>14.73</temperature_factor>
 			<element>C</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>3010</index>
-		</item>
-		<item>
-			<is_atom>1</is_atom>
-			<atom_serial_number>281</atom_serial_number>
-			<alternate_location>32</alternate_location>
-			<atom_name>CE1</atom_name>
-			<residue_name>TYR</residue_name>
-			<chain_identifier>65</chain_identifier>
-			<residue_sequence_number>32</residue_sequence_number>
-			<insertion_code>32</insertion_code>
-			<x>41.085999999999999</x>
-			<y>-4.2130000000000001</y>
-			<z>0.60799999999999998</z>
+			<index>7170</index>
 			<radius>1.76</radius>
-			<occupancy>1</occupancy>
-			<temperature_factor>15.279999999999999</temperature_factor>
-			<element>C</element>
-			<charge>66</charge>
-			<system_index>1</system_index>
-			<index>3008</index>
+			<annotated_name>Caro</annotated_name>
 		</item>
-		<item>
-			<is_atom>1</is_atom>
-			<atom_serial_number>280</atom_serial_number>
-			<alternate_location>32</alternate_location>
-			<atom_name>CD2</atom_name>
-			<residue_name>TYR</residue_name>
-			<chain_identifier>65</chain_identifier>
-			<residue_sequence_number>32</residue_sequence_number>
-			<insertion_code>32</insertion_code>
-			<x>39.264000000000003</x>
-			<y>-2.6440000000000001</y>
-			<z>1.9690000000000001</z>
-			<radius>1.76</radius>
-			<occupancy>1</occupancy>
-			<temperature_factor>13.109999999999999</temperature_factor>
-			<element>C</element>
-			<charge>66</charge>
-			<system_index>1</system_index>
-			<index>3007</index>
-		</item>
-		<item>
-			<is_atom>1</is_atom>
-			<atom_serial_number>278</atom_serial_number>
-			<alternate_location>32</alternate_location>
-			<atom_name>CG</atom_name>
-			<residue_name>TYR</residue_name>
-			<chain_identifier>65</chain_identifier>
-			<residue_sequence_number>32</residue_sequence_number>
-			<insertion_code>32</insertion_code>
-			<x>39.465000000000003</x>
-			<y>-2.452</y>
-			<z>0.61399999999999999</z>
-			<radius>1.76</radius>
-			<occupancy>1</occupancy>
-			<temperature_factor>13.529999999999999</temperature_factor>
-			<element>C</element>
-			<charge>66</charge>
-			<system_index>1</system_index>
-			<index>3005</index>
-		</item>
-		<item>
-			<is_atom>1</is_atom>
-			<atom_serial_number>279</atom_serial_number>
-			<alternate_location>32</alternate_location>
-			<atom_name>CD1</atom_name>
-			<residue_name>TYR</residue_name>
-			<chain_identifier>65</chain_identifier>
-			<residue_sequence_number>32</residue_sequence_number>
-			<insertion_code>32</insertion_code>
-			<x>40.375999999999998</x>
-			<y>-3.2370000000000001</y>
-			<z>-0.074999999999999997</z>
-			<radius>1.76</radius>
-			<occupancy>1</occupancy>
-			<temperature_factor>12.859999999999999</temperature_factor>
-			<element>C</element>
-			<charge>66</charge>
-			<system_index>1</system_index>
-			<index>3006</index>
-		</item>
-	</cells_of_shell>
-	<cells_of_shell>
-		<count>34</count>
-		<item_version>0</item_version>
 		<item>
 			<is_atom>1</is_atom>
 			<atom_serial_number>1992</atom_serial_number>
 			<alternate_location>32</alternate_location>
 			<atom_name>CE2</atom_name>
 			<residue_name>TYR</residue_name>
-			<chain_identifier>66</chain_identifier>
+			<chain_identifier>B</chain_identifier>
 			<residue_sequence_number>101</residue_sequence_number>
 			<insertion_code>32</insertion_code>
 			<x>41.078000000000003</x>
 			<y>-8.4049999999999994</y>
 			<z>-1.9770000000000001</z>
-			<radius>1.76</radius>
 			<occupancy>1</occupancy>
 			<temperature_factor>10.720000000000001</temperature_factor>
 			<element>C</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>4390</index>
+			<index>7169</index>
+			<radius>1.76</radius>
+			<annotated_name>Caro</annotated_name>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -378,19 +202,104 @@
 			<alternate_location>32</alternate_location>
 			<atom_name>CE1</atom_name>
 			<residue_name>TYR</residue_name>
-			<chain_identifier>66</chain_identifier>
+			<chain_identifier>B</chain_identifier>
 			<residue_sequence_number>101</residue_sequence_number>
 			<insertion_code>32</insertion_code>
 			<x>38.829000000000001</x>
 			<y>-7.8070000000000004</y>
 			<z>-2.6419999999999999</z>
-			<radius>1.76</radius>
 			<occupancy>1</occupancy>
 			<temperature_factor>12.699999999999999</temperature_factor>
 			<element>C</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>4389</index>
+			<index>7168</index>
+			<radius>1.76</radius>
+			<annotated_name>Caro</annotated_name>
+		</item>
+		<item>
+			<is_atom>1</is_atom>
+			<atom_serial_number>1990</atom_serial_number>
+			<alternate_location>32</alternate_location>
+			<atom_name>CD2</atom_name>
+			<residue_name>TYR</residue_name>
+			<chain_identifier>B</chain_identifier>
+			<residue_sequence_number>101</residue_sequence_number>
+			<insertion_code>32</insertion_code>
+			<x>41.5</x>
+			<y>-7.1520000000000001</y>
+			<z>-2.3700000000000001</z>
+			<occupancy>1</occupancy>
+			<temperature_factor>11.69</temperature_factor>
+			<element>C</element>
+			<charge>66</charge>
+			<system_index>1</system_index>
+			<index>7167</index>
+			<radius>1.76</radius>
+			<annotated_name>Caro</annotated_name>
+		</item>
+		<item>
+			<is_atom>1</is_atom>
+			<atom_serial_number>1989</atom_serial_number>
+			<alternate_location>32</alternate_location>
+			<atom_name>CD1</atom_name>
+			<residue_name>TYR</residue_name>
+			<chain_identifier>B</chain_identifier>
+			<residue_sequence_number>101</residue_sequence_number>
+			<insertion_code>32</insertion_code>
+			<x>39.279000000000003</x>
+			<y>-6.5449999999999999</y>
+			<z>-3.0449999999999999</z>
+			<occupancy>1</occupancy>
+			<temperature_factor>12.15</temperature_factor>
+			<element>C</element>
+			<charge>66</charge>
+			<system_index>1</system_index>
+			<index>7166</index>
+			<radius>1.76</radius>
+			<annotated_name>Caro</annotated_name>
+		</item>
+		<item>
+			<is_atom>1</is_atom>
+			<atom_serial_number>1987</atom_serial_number>
+			<alternate_location>32</alternate_location>
+			<atom_name>CB</atom_name>
+			<residue_name>TYR</residue_name>
+			<chain_identifier>B</chain_identifier>
+			<residue_sequence_number>101</residue_sequence_number>
+			<insertion_code>32</insertion_code>
+			<x>41.156999999999996</x>
+			<y>-4.9189999999999996</y>
+			<z>-3.48</z>
+			<occupancy>1</occupancy>
+			<temperature_factor>12.470000000000001</temperature_factor>
+			<element>C</element>
+			<charge>66</charge>
+			<system_index>1</system_index>
+			<index>7164</index>
+			<radius>1.8700000000000001</radius>
+			<annotated_name>Cali</annotated_name>
+		</item>
+		<item>
+			<is_atom>1</is_atom>
+			<atom_serial_number>1986</atom_serial_number>
+			<alternate_location>32</alternate_location>
+			<atom_name>O</atom_name>
+			<residue_name>TYR</residue_name>
+			<chain_identifier>B</chain_identifier>
+			<residue_sequence_number>101</residue_sequence_number>
+			<insertion_code>32</insertion_code>
+			<x>41.624000000000002</x>
+			<y>-2.657</y>
+			<z>-5.149</z>
+			<occupancy>1</occupancy>
+			<temperature_factor>11.81</temperature_factor>
+			<element>O</element>
+			<charge>66</charge>
+			<system_index>1</system_index>
+			<index>7163</index>
+			<radius>1.3999999999999999</radius>
+			<annotated_name>Opep</annotated_name>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -398,139 +307,104 @@
 			<alternate_location>32</alternate_location>
 			<atom_name>N</atom_name>
 			<residue_name>TYR</residue_name>
-			<chain_identifier>66</chain_identifier>
+			<chain_identifier>B</chain_identifier>
 			<residue_sequence_number>101</residue_sequence_number>
 			<insertion_code>32</insertion_code>
 			<x>42.289000000000001</x>
 			<y>-6.2270000000000003</y>
 			<z>-5.2450000000000001</z>
-			<radius>1.6499999999999999</radius>
 			<occupancy>1</occupancy>
 			<temperature_factor>9.3499999999999996</temperature_factor>
 			<element>N</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>4381</index>
+			<index>7160</index>
+			<radius>1.6499999999999999</radius>
+			<annotated_name>Nhbd</annotated_name>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
-			<atom_serial_number>1980</atom_serial_number>
-			<alternate_location>32</alternate_location>
-			<atom_name>OD1</atom_name>
-			<residue_name>ASP</residue_name>
-			<chain_identifier>66</chain_identifier>
-			<residue_sequence_number>100</residue_sequence_number>
-			<insertion_code>32</insertion_code>
-			<x>44.706000000000003</x>
-			<y>-8.3629999999999995</y>
-			<z>-2.3780000000000001</z>
-			<radius>1.3999999999999999</radius>
-			<occupancy>1</occupancy>
-			<temperature_factor>12.970000000000001</temperature_factor>
-			<element>O</element>
-			<charge>66</charge>
-			<system_index>1</system_index>
-			<index>4379</index>
-		</item>
-		<item>
-			<is_atom>1</is_atom>
-			<atom_serial_number>1979</atom_serial_number>
-			<alternate_location>32</alternate_location>
-			<atom_name>CG</atom_name>
-			<residue_name>ASP</residue_name>
-			<chain_identifier>66</chain_identifier>
-			<residue_sequence_number>100</residue_sequence_number>
-			<insertion_code>32</insertion_code>
-			<x>45.613999999999997</x>
-			<y>-7.7850000000000001</y>
-			<z>-2.9790000000000001</z>
-			<radius>1.76</radius>
-			<occupancy>1</occupancy>
-			<temperature_factor>12.58</temperature_factor>
-			<element>C</element>
-			<charge>66</charge>
-			<system_index>1</system_index>
-			<index>4378</index>
-		</item>
-		<item>
-			<is_atom>1</is_atom>
-			<atom_serial_number>1977</atom_serial_number>
-			<alternate_location>32</alternate_location>
-			<atom_name>O</atom_name>
-			<residue_name>ASP</residue_name>
-			<chain_identifier>66</chain_identifier>
-			<residue_sequence_number>100</residue_sequence_number>
-			<insertion_code>32</insertion_code>
-			<x>44.097000000000001</x>
-			<y>-5.4180000000000001</y>
-			<z>-4.1349999999999998</z>
-			<radius>1.3999999999999999</radius>
-			<occupancy>1</occupancy>
-			<temperature_factor>10.77</temperature_factor>
-			<element>O</element>
-			<charge>66</charge>
-			<system_index>1</system_index>
-			<index>4376</index>
-		</item>
-		<item>
-			<is_atom>1</is_atom>
-			<atom_serial_number>1975</atom_serial_number>
+			<atom_serial_number>1958</atom_serial_number>
 			<alternate_location>32</alternate_location>
 			<atom_name>CA</atom_name>
-			<residue_name>ASP</residue_name>
-			<chain_identifier>66</chain_identifier>
-			<residue_sequence_number>100</residue_sequence_number>
-			<insertion_code>32</insertion_code>
-			<x>44.159999999999997</x>
-			<y>-7.7000000000000002</y>
-			<z>-5.0789999999999997</z>
-			<radius>1.8700000000000001</radius>
-			<occupancy>1</occupancy>
-			<temperature_factor>10.960000000000001</temperature_factor>
-			<element>C</element>
-			<charge>66</charge>
-			<system_index>1</system_index>
-			<index>4374</index>
-		</item>
-		<item>
-			<is_atom>1</is_atom>
-			<atom_serial_number>1974</atom_serial_number>
-			<alternate_location>32</alternate_location>
-			<atom_name>N</atom_name>
-			<residue_name>ASP</residue_name>
-			<chain_identifier>66</chain_identifier>
-			<residue_sequence_number>100</residue_sequence_number>
-			<insertion_code>32</insertion_code>
-			<x>44.223999999999997</x>
-			<y>-8.1059999999999999</y>
-			<z>-6.4640000000000004</z>
-			<radius>1.6499999999999999</radius>
-			<occupancy>1</occupancy>
-			<temperature_factor>8.9199999999999999</temperature_factor>
-			<element>N</element>
-			<charge>66</charge>
-			<system_index>1</system_index>
-			<index>4373</index>
-		</item>
-		<item>
-			<is_atom>1</is_atom>
-			<atom_serial_number>1962</atom_serial_number>
-			<alternate_location>32</alternate_location>
-			<atom_name>CG</atom_name>
 			<residue_name>ARG</residue_name>
-			<chain_identifier>66</chain_identifier>
+			<chain_identifier>B</chain_identifier>
 			<residue_sequence_number>99</residue_sequence_number>
 			<insertion_code>32</insertion_code>
-			<x>47.137999999999998</x>
-			<y>-8.1430000000000007</y>
-			<z>-8.7089999999999996</z>
-			<radius>1.8700000000000001</radius>
+			<x>44.750999999999998</x>
+			<y>-7.8239999999999998</y>
+			<z>-8.8499999999999996</z>
 			<occupancy>1</occupancy>
-			<temperature_factor>20.02</temperature_factor>
+			<temperature_factor>11.85</temperature_factor>
 			<element>C</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>4367</index>
+			<index>7142</index>
+			<radius>1.8700000000000001</radius>
+			<annotated_name>Cali</annotated_name>
+		</item>
+		<item>
+			<is_atom>1</is_atom>
+			<atom_serial_number>1955</atom_serial_number>
+			<alternate_location>32</alternate_location>
+			<atom_name>OE2</atom_name>
+			<residue_name>GLU</residue_name>
+			<chain_identifier>B</chain_identifier>
+			<residue_sequence_number>98</residue_sequence_number>
+			<insertion_code>32</insertion_code>
+			<x>39.049999999999997</x>
+			<y>-7.2599999999999998</y>
+			<z>-6.7560000000000002</z>
+			<occupancy>1</occupancy>
+			<temperature_factor>15.390000000000001</temperature_factor>
+			<element>O</element>
+			<charge>66</charge>
+			<system_index>1</system_index>
+			<index>7140</index>
+			<radius>1.3999999999999999</radius>
+			<annotated_name>OchM</annotated_name>
+		</item>
+		<item>
+			<is_atom>1</is_atom>
+			<atom_serial_number>1953</atom_serial_number>
+			<alternate_location>32</alternate_location>
+			<atom_name>CD</atom_name>
+			<residue_name>GLU</residue_name>
+			<chain_identifier>B</chain_identifier>
+			<residue_sequence_number>98</residue_sequence_number>
+			<insertion_code>32</insertion_code>
+			<x>39.091999999999999</x>
+			<y>-7.1210000000000004</y>
+			<z>-7.9749999999999996</z>
+			<occupancy>1</occupancy>
+			<temperature_factor>17.199999999999999</temperature_factor>
+			<element>C</element>
+			<charge>66</charge>
+			<system_index>1</system_index>
+			<index>7138</index>
+			<radius>1.76</radius>
+			<annotated_name>Caro</annotated_name>
+		</item>
+		<item>
+			<is_atom>1</is_atom>
+			<atom_serial_number>1952</atom_serial_number>
+			<alternate_location>32</alternate_location>
+			<atom_name>CG</atom_name>
+			<residue_name>GLU</residue_name>
+			<chain_identifier>B</chain_identifier>
+			<residue_sequence_number>98</residue_sequence_number>
+			<insertion_code>32</insertion_code>
+			<x>40.451999999999998</x>
+			<y>-7.1539999999999999</y>
+			<z>-8.673</z>
+			<occupancy>1</occupancy>
+			<temperature_factor>15.050000000000001</temperature_factor>
+			<element>C</element>
+			<charge>66</charge>
+			<system_index>1</system_index>
+			<index>7137</index>
+			<radius>1.8700000000000001</radius>
+			<annotated_name>Cali</annotated_name>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -538,59 +412,62 @@
 			<alternate_location>32</alternate_location>
 			<atom_name>O</atom_name>
 			<residue_name>GLU</residue_name>
-			<chain_identifier>66</chain_identifier>
+			<chain_identifier>B</chain_identifier>
 			<residue_sequence_number>98</residue_sequence_number>
 			<insertion_code>32</insertion_code>
 			<x>42.906999999999996</x>
 			<y>-9.2129999999999992</y>
 			<z>-10.401999999999999</z>
-			<radius>1.3999999999999999</radius>
 			<occupancy>1</occupancy>
 			<temperature_factor>14.1</temperature_factor>
 			<element>O</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>4356</index>
+			<index>7135</index>
+			<radius>1.3999999999999999</radius>
+			<annotated_name>Opep</annotated_name>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
-			<atom_serial_number>1497</atom_serial_number>
+			<atom_serial_number>1490</atom_serial_number>
 			<alternate_location>32</alternate_location>
-			<atom_name>CA</atom_name>
-			<residue_name>GLY</residue_name>
-			<chain_identifier>66</chain_identifier>
-			<residue_sequence_number>53</residue_sequence_number>
+			<atom_name>CE3</atom_name>
+			<residue_name>TRP</residue_name>
+			<chain_identifier>B</chain_identifier>
+			<residue_sequence_number>52</residue_sequence_number>
 			<insertion_code>32</insertion_code>
-			<x>40.012999999999998</x>
-			<y>-16.626000000000001</y>
-			<z>-10.331</z>
-			<radius>1.8700000000000001</radius>
+			<x>37.874000000000002</x>
+			<y>-12.391999999999999</y>
+			<z>-6.2210000000000001</z>
 			<occupancy>1</occupancy>
-			<temperature_factor>14.210000000000001</temperature_factor>
+			<temperature_factor>10.279999999999999</temperature_factor>
 			<element>C</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>4000</index>
-		</item>
-		<item>
-			<is_atom>1</is_atom>
-			<atom_serial_number>1292</atom_serial_number>
-			<alternate_location>32</alternate_location>
-			<atom_name>CD2</atom_name>
-			<residue_name>TYR</residue_name>
-			<chain_identifier>66</chain_identifier>
-			<residue_sequence_number>32</residue_sequence_number>
-			<insertion_code>32</insertion_code>
-			<x>45.857999999999997</x>
-			<y>-11.081</y>
-			<z>-11.286</z>
+			<index>6774</index>
 			<radius>1.76</radius>
+			<annotated_name>Caro</annotated_name>
+		</item>
+		<item>
+			<is_atom>1</is_atom>
+			<atom_serial_number>1299</atom_serial_number>
+			<alternate_location>32</alternate_location>
+			<atom_name>N</atom_name>
+			<residue_name>GLY</residue_name>
+			<chain_identifier>B</chain_identifier>
+			<residue_sequence_number>33</residue_sequence_number>
+			<insertion_code>32</insertion_code>
+			<x>41.064999999999998</x>
+			<y>-11.923999999999999</y>
+			<z>-11.044</z>
 			<occupancy>1</occupancy>
-			<temperature_factor>16.879999999999999</temperature_factor>
-			<element>C</element>
+			<temperature_factor>14.65</temperature_factor>
+			<element>N</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>3830</index>
+			<index>6614</index>
+			<radius>1.6499999999999999</radius>
+			<annotated_name>Nhbd</annotated_name>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -598,19 +475,487 @@
 			<alternate_location>32</alternate_location>
 			<atom_name>C</atom_name>
 			<residue_name>TYR</residue_name>
-			<chain_identifier>66</chain_identifier>
+			<chain_identifier>B</chain_identifier>
 			<residue_sequence_number>32</residue_sequence_number>
 			<insertion_code>32</insertion_code>
 			<x>41.710000000000001</x>
 			<y>-12.987</y>
 			<z>-11.52</z>
-			<radius>1.76</radius>
 			<occupancy>1</occupancy>
 			<temperature_factor>14.32</temperature_factor>
 			<element>C</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>3825</index>
+			<index>6604</index>
+			<radius>1.76</radius>
+			<annotated_name>Cpep</annotated_name>
+		</item>
+		<item>
+			<is_atom>1</is_atom>
+			<atom_serial_number>474</atom_serial_number>
+			<alternate_location>32</alternate_location>
+			<atom_name>CE1</atom_name>
+			<residue_name>TYR</residue_name>
+			<chain_identifier>A</chain_identifier>
+			<residue_sequence_number>50</residue_sequence_number>
+			<insertion_code>32</insertion_code>
+			<x>43.061</x>
+			<y>-1.3160000000000001</y>
+			<z>2.4129999999999998</z>
+			<occupancy>1</occupancy>
+			<temperature_factor>15.76</temperature_factor>
+			<element>C</element>
+			<charge>66</charge>
+			<system_index>1</system_index>
+			<index>5944</index>
+			<radius>1.76</radius>
+			<annotated_name>Caro</annotated_name>
+		</item>
+		<item>
+			<is_atom>1</is_atom>
+			<atom_serial_number>456</atom_serial_number>
+			<alternate_location>32</alternate_location>
+			<atom_name>CB</atom_name>
+			<residue_name>TYR</residue_name>
+			<chain_identifier>A</chain_identifier>
+			<residue_sequence_number>49</residue_sequence_number>
+			<insertion_code>32</insertion_code>
+			<x>45.283999999999999</x>
+			<y>0.61499999999999999</y>
+			<z>-5.2910000000000004</z>
+			<occupancy>1</occupancy>
+			<temperature_factor>12.84</temperature_factor>
+			<element>C</element>
+			<charge>66</charge>
+			<system_index>1</system_index>
+			<index>5928</index>
+			<radius>1.8700000000000001</radius>
+			<annotated_name>Cali</annotated_name>
+		</item>
+		<item>
+			<is_atom>1</is_atom>
+			<atom_serial_number>284</atom_serial_number>
+			<alternate_location>32</alternate_location>
+			<atom_name>OH</atom_name>
+			<residue_name>TYR</residue_name>
+			<chain_identifier>A</chain_identifier>
+			<residue_sequence_number>32</residue_sequence_number>
+			<insertion_code>32</insertion_code>
+			<x>41.537999999999997</x>
+			<y>-5.4320000000000004</y>
+			<z>2.6419999999999999</z>
+			<occupancy>1</occupancy>
+			<temperature_factor>15.67</temperature_factor>
+			<element>O</element>
+			<charge>66</charge>
+			<system_index>1</system_index>
+			<index>5790</index>
+			<radius>1.3999999999999999</radius>
+			<annotated_name>Ohbd</annotated_name>
+		</item>
+		<item>
+			<is_atom>1</is_atom>
+			<atom_serial_number>283</atom_serial_number>
+			<alternate_location>32</alternate_location>
+			<atom_name>CZ</atom_name>
+			<residue_name>TYR</residue_name>
+			<chain_identifier>A</chain_identifier>
+			<residue_sequence_number>32</residue_sequence_number>
+			<insertion_code>32</insertion_code>
+			<x>40.878</x>
+			<y>-4.4050000000000002</y>
+			<z>1.972</z>
+			<occupancy>1</occupancy>
+			<temperature_factor>14.92</temperature_factor>
+			<element>C</element>
+			<charge>66</charge>
+			<system_index>1</system_index>
+			<index>5789</index>
+			<radius>1.76</radius>
+			<annotated_name>Caro</annotated_name>
+		</item>
+		<item>
+			<is_atom>1</is_atom>
+			<atom_serial_number>281</atom_serial_number>
+			<alternate_location>32</alternate_location>
+			<atom_name>CE1</atom_name>
+			<residue_name>TYR</residue_name>
+			<chain_identifier>A</chain_identifier>
+			<residue_sequence_number>32</residue_sequence_number>
+			<insertion_code>32</insertion_code>
+			<x>41.085999999999999</x>
+			<y>-4.2130000000000001</y>
+			<z>0.60799999999999998</z>
+			<occupancy>1</occupancy>
+			<temperature_factor>15.279999999999999</temperature_factor>
+			<element>C</element>
+			<charge>66</charge>
+			<system_index>1</system_index>
+			<index>5787</index>
+			<radius>1.76</radius>
+			<annotated_name>Caro</annotated_name>
+		</item>
+		<item>
+			<is_atom>1</is_atom>
+			<atom_serial_number>280</atom_serial_number>
+			<alternate_location>32</alternate_location>
+			<atom_name>CD2</atom_name>
+			<residue_name>TYR</residue_name>
+			<chain_identifier>A</chain_identifier>
+			<residue_sequence_number>32</residue_sequence_number>
+			<insertion_code>32</insertion_code>
+			<x>39.264000000000003</x>
+			<y>-2.6440000000000001</y>
+			<z>1.9690000000000001</z>
+			<occupancy>1</occupancy>
+			<temperature_factor>13.109999999999999</temperature_factor>
+			<element>C</element>
+			<charge>66</charge>
+			<system_index>1</system_index>
+			<index>5786</index>
+			<radius>1.76</radius>
+			<annotated_name>Caro</annotated_name>
+		</item>
+		<item>
+			<is_atom>1</is_atom>
+			<atom_serial_number>278</atom_serial_number>
+			<alternate_location>32</alternate_location>
+			<atom_name>CG</atom_name>
+			<residue_name>TYR</residue_name>
+			<chain_identifier>A</chain_identifier>
+			<residue_sequence_number>32</residue_sequence_number>
+			<insertion_code>32</insertion_code>
+			<x>39.465000000000003</x>
+			<y>-2.452</y>
+			<z>0.61399999999999999</z>
+			<occupancy>1</occupancy>
+			<temperature_factor>13.529999999999999</temperature_factor>
+			<element>C</element>
+			<charge>66</charge>
+			<system_index>1</system_index>
+			<index>5784</index>
+			<radius>1.76</radius>
+			<annotated_name>Caro</annotated_name>
+		</item>
+		<item>
+			<is_atom>1</is_atom>
+			<atom_serial_number>279</atom_serial_number>
+			<alternate_location>32</alternate_location>
+			<atom_name>CD1</atom_name>
+			<residue_name>TYR</residue_name>
+			<chain_identifier>A</chain_identifier>
+			<residue_sequence_number>32</residue_sequence_number>
+			<insertion_code>32</insertion_code>
+			<x>40.375999999999998</x>
+			<y>-3.2370000000000001</y>
+			<z>-0.074999999999999997</z>
+			<occupancy>1</occupancy>
+			<temperature_factor>12.859999999999999</temperature_factor>
+			<element>C</element>
+			<charge>66</charge>
+			<system_index>1</system_index>
+			<index>5785</index>
+			<radius>1.76</radius>
+			<annotated_name>Caro</annotated_name>
+		</item>
+	</cells_of_shell>
+	<shelling_order_of_shell>3</shelling_order_of_shell>
+	<cells_of_shell>
+		<count>35</count>
+		<item_version>0</item_version>
+		<item>
+			<is_atom>1</is_atom>
+			<atom_serial_number>1980</atom_serial_number>
+			<alternate_location>32</alternate_location>
+			<atom_name>OD1</atom_name>
+			<residue_name>ASP</residue_name>
+			<chain_identifier>B</chain_identifier>
+			<residue_sequence_number>100</residue_sequence_number>
+			<insertion_code>32</insertion_code>
+			<x>44.706000000000003</x>
+			<y>-8.3629999999999995</y>
+			<z>-2.3780000000000001</z>
+			<occupancy>1</occupancy>
+			<temperature_factor>12.970000000000001</temperature_factor>
+			<element>O</element>
+			<charge>66</charge>
+			<system_index>1</system_index>
+			<index>7158</index>
+			<radius>1.3999999999999999</radius>
+			<annotated_name>OchM</annotated_name>
+		</item>
+		<item>
+			<is_atom>1</is_atom>
+			<atom_serial_number>1979</atom_serial_number>
+			<alternate_location>32</alternate_location>
+			<atom_name>CG</atom_name>
+			<residue_name>ASP</residue_name>
+			<chain_identifier>B</chain_identifier>
+			<residue_sequence_number>100</residue_sequence_number>
+			<insertion_code>32</insertion_code>
+			<x>45.613999999999997</x>
+			<y>-7.7850000000000001</y>
+			<z>-2.9790000000000001</z>
+			<occupancy>1</occupancy>
+			<temperature_factor>12.58</temperature_factor>
+			<element>C</element>
+			<charge>66</charge>
+			<system_index>1</system_index>
+			<index>7157</index>
+			<radius>1.76</radius>
+			<annotated_name>Caro</annotated_name>
+		</item>
+		<item>
+			<is_atom>1</is_atom>
+			<atom_serial_number>1977</atom_serial_number>
+			<alternate_location>32</alternate_location>
+			<atom_name>O</atom_name>
+			<residue_name>ASP</residue_name>
+			<chain_identifier>B</chain_identifier>
+			<residue_sequence_number>100</residue_sequence_number>
+			<insertion_code>32</insertion_code>
+			<x>44.097000000000001</x>
+			<y>-5.4180000000000001</y>
+			<z>-4.1349999999999998</z>
+			<occupancy>1</occupancy>
+			<temperature_factor>10.77</temperature_factor>
+			<element>O</element>
+			<charge>66</charge>
+			<system_index>1</system_index>
+			<index>7155</index>
+			<radius>1.3999999999999999</radius>
+			<annotated_name>Opep</annotated_name>
+		</item>
+		<item>
+			<is_atom>1</is_atom>
+			<atom_serial_number>1975</atom_serial_number>
+			<alternate_location>32</alternate_location>
+			<atom_name>CA</atom_name>
+			<residue_name>ASP</residue_name>
+			<chain_identifier>B</chain_identifier>
+			<residue_sequence_number>100</residue_sequence_number>
+			<insertion_code>32</insertion_code>
+			<x>44.159999999999997</x>
+			<y>-7.7000000000000002</y>
+			<z>-5.0789999999999997</z>
+			<occupancy>1</occupancy>
+			<temperature_factor>10.960000000000001</temperature_factor>
+			<element>C</element>
+			<charge>66</charge>
+			<system_index>1</system_index>
+			<index>7153</index>
+			<radius>1.8700000000000001</radius>
+			<annotated_name>Cali</annotated_name>
+		</item>
+		<item>
+			<is_atom>1</is_atom>
+			<atom_serial_number>1974</atom_serial_number>
+			<alternate_location>32</alternate_location>
+			<atom_name>N</atom_name>
+			<residue_name>ASP</residue_name>
+			<chain_identifier>B</chain_identifier>
+			<residue_sequence_number>100</residue_sequence_number>
+			<insertion_code>32</insertion_code>
+			<x>44.223999999999997</x>
+			<y>-8.1059999999999999</y>
+			<z>-6.4640000000000004</z>
+			<occupancy>1</occupancy>
+			<temperature_factor>8.9199999999999999</temperature_factor>
+			<element>N</element>
+			<charge>66</charge>
+			<system_index>1</system_index>
+			<index>7152</index>
+			<radius>1.6499999999999999</radius>
+			<annotated_name>Nhbd</annotated_name>
+		</item>
+		<item>
+			<is_atom>1</is_atom>
+			<atom_serial_number>1962</atom_serial_number>
+			<alternate_location>32</alternate_location>
+			<atom_name>CG</atom_name>
+			<residue_name>ARG</residue_name>
+			<chain_identifier>B</chain_identifier>
+			<residue_sequence_number>99</residue_sequence_number>
+			<insertion_code>32</insertion_code>
+			<x>47.137999999999998</x>
+			<y>-8.1430000000000007</y>
+			<z>-8.7089999999999996</z>
+			<occupancy>1</occupancy>
+			<temperature_factor>20.02</temperature_factor>
+			<element>C</element>
+			<charge>66</charge>
+			<system_index>1</system_index>
+			<index>7146</index>
+			<radius>1.8700000000000001</radius>
+			<annotated_name>Cali</annotated_name>
+		</item>
+		<item>
+			<is_atom>1</is_atom>
+			<atom_serial_number>1497</atom_serial_number>
+			<alternate_location>32</alternate_location>
+			<atom_name>CA</atom_name>
+			<residue_name>GLY</residue_name>
+			<chain_identifier>B</chain_identifier>
+			<residue_sequence_number>53</residue_sequence_number>
+			<insertion_code>32</insertion_code>
+			<x>40.012999999999998</x>
+			<y>-16.626000000000001</y>
+			<z>-10.331</z>
+			<occupancy>1</occupancy>
+			<temperature_factor>14.210000000000001</temperature_factor>
+			<element>C</element>
+			<charge>66</charge>
+			<system_index>1</system_index>
+			<index>6779</index>
+			<radius>1.8700000000000001</radius>
+			<annotated_name>Cali</annotated_name>
+		</item>
+		<item>
+			<is_atom>1</is_atom>
+			<atom_serial_number>1496</atom_serial_number>
+			<alternate_location>32</alternate_location>
+			<atom_name>N</atom_name>
+			<residue_name>GLY</residue_name>
+			<chain_identifier>B</chain_identifier>
+			<residue_sequence_number>53</residue_sequence_number>
+			<insertion_code>32</insertion_code>
+			<x>39.103999999999999</x>
+			<y>-15.573</y>
+			<z>-9.8789999999999996</z>
+			<occupancy>1</occupancy>
+			<temperature_factor>13.65</temperature_factor>
+			<element>N</element>
+			<charge>66</charge>
+			<system_index>1</system_index>
+			<index>6778</index>
+			<radius>1.6499999999999999</radius>
+			<annotated_name>Nhbd</annotated_name>
+		</item>
+		<item>
+			<is_atom>1</is_atom>
+			<atom_serial_number>1493</atom_serial_number>
+			<alternate_location>32</alternate_location>
+			<atom_name>CH2</atom_name>
+			<residue_name>TRP</residue_name>
+			<chain_identifier>B</chain_identifier>
+			<residue_sequence_number>52</residue_sequence_number>
+			<insertion_code>32</insertion_code>
+			<x>37.037999999999997</x>
+			<y>-10.522</y>
+			<z>-4.944</z>
+			<occupancy>1</occupancy>
+			<temperature_factor>13.289999999999999</temperature_factor>
+			<element>C</element>
+			<charge>66</charge>
+			<system_index>1</system_index>
+			<index>6777</index>
+			<radius>1.76</radius>
+			<annotated_name>Caro</annotated_name>
+		</item>
+		<item>
+			<is_atom>1</is_atom>
+			<atom_serial_number>1492</atom_serial_number>
+			<alternate_location>32</alternate_location>
+			<atom_name>CZ3</atom_name>
+			<residue_name>TRP</residue_name>
+			<chain_identifier>B</chain_identifier>
+			<residue_sequence_number>52</residue_sequence_number>
+			<insertion_code>32</insertion_code>
+			<x>38.076999999999998</x>
+			<y>-11.305999999999999</y>
+			<z>-5.391</z>
+			<occupancy>1</occupancy>
+			<temperature_factor>13.199999999999999</temperature_factor>
+			<element>C</element>
+			<charge>66</charge>
+			<system_index>1</system_index>
+			<index>6776</index>
+			<radius>1.76</radius>
+			<annotated_name>Caro</annotated_name>
+		</item>
+		<item>
+			<is_atom>1</is_atom>
+			<atom_serial_number>1489</atom_serial_number>
+			<alternate_location>32</alternate_location>
+			<atom_name>CE2</atom_name>
+			<residue_name>TRP</residue_name>
+			<chain_identifier>B</chain_identifier>
+			<residue_sequence_number>52</residue_sequence_number>
+			<insertion_code>32</insertion_code>
+			<x>35.529000000000003</x>
+			<y>-11.923999999999999</y>
+			<z>-6.149</z>
+			<occupancy>1</occupancy>
+			<temperature_factor>13.57</temperature_factor>
+			<element>C</element>
+			<charge>66</charge>
+			<system_index>1</system_index>
+			<index>6773</index>
+			<radius>1.76</radius>
+			<annotated_name>Caro</annotated_name>
+		</item>
+		<item>
+			<is_atom>1</is_atom>
+			<atom_serial_number>1487</atom_serial_number>
+			<alternate_location>32</alternate_location>
+			<atom_name>CD2</atom_name>
+			<residue_name>TRP</residue_name>
+			<chain_identifier>B</chain_identifier>
+			<residue_sequence_number>52</residue_sequence_number>
+			<insertion_code>32</insertion_code>
+			<x>36.593000000000004</x>
+			<y>-12.707000000000001</y>
+			<z>-6.6020000000000003</z>
+			<occupancy>1</occupancy>
+			<temperature_factor>12.49</temperature_factor>
+			<element>C</element>
+			<charge>66</charge>
+			<system_index>1</system_index>
+			<index>6771</index>
+			<radius>1.76</radius>
+			<annotated_name>Caro</annotated_name>
+		</item>
+		<item>
+			<is_atom>1</is_atom>
+			<atom_serial_number>1484</atom_serial_number>
+			<alternate_location>32</alternate_location>
+			<atom_name>CB</atom_name>
+			<residue_name>TRP</residue_name>
+			<chain_identifier>B</chain_identifier>
+			<residue_sequence_number>52</residue_sequence_number>
+			<insertion_code>32</insertion_code>
+			<x>36.631999999999998</x>
+			<y>-14.724</y>
+			<z>-8.1950000000000003</z>
+			<occupancy>1</occupancy>
+			<temperature_factor>12.73</temperature_factor>
+			<element>C</element>
+			<charge>66</charge>
+			<system_index>1</system_index>
+			<index>6768</index>
+			<radius>1.8700000000000001</radius>
+			<annotated_name>Cali</annotated_name>
+		</item>
+		<item>
+			<is_atom>1</is_atom>
+			<atom_serial_number>1292</atom_serial_number>
+			<alternate_location>32</alternate_location>
+			<atom_name>CD2</atom_name>
+			<residue_name>TYR</residue_name>
+			<chain_identifier>B</chain_identifier>
+			<residue_sequence_number>32</residue_sequence_number>
+			<insertion_code>32</insertion_code>
+			<x>45.857999999999997</x>
+			<y>-11.081</y>
+			<z>-11.286</z>
+			<occupancy>1</occupancy>
+			<temperature_factor>16.879999999999999</temperature_factor>
+			<element>C</element>
+			<charge>66</charge>
+			<system_index>1</system_index>
+			<index>6609</index>
+			<radius>1.76</radius>
+			<annotated_name>Caro</annotated_name>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -618,19 +963,20 @@
 			<alternate_location>32</alternate_location>
 			<atom_name>CA</atom_name>
 			<residue_name>TYR</residue_name>
-			<chain_identifier>66</chain_identifier>
+			<chain_identifier>B</chain_identifier>
 			<residue_sequence_number>32</residue_sequence_number>
 			<insertion_code>32</insertion_code>
 			<x>43.195999999999998</x>
 			<y>-13.097</y>
 			<z>-11.238</z>
-			<radius>1.8700000000000001</radius>
 			<occupancy>1</occupancy>
 			<temperature_factor>14.68</temperature_factor>
 			<element>C</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>3824</index>
+			<index>6603</index>
+			<radius>1.8700000000000001</radius>
+			<annotated_name>Cali</annotated_name>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -638,19 +984,20 @@
 			<alternate_location>32</alternate_location>
 			<atom_name>C</atom_name>
 			<residue_name>GLY</residue_name>
-			<chain_identifier>66</chain_identifier>
+			<chain_identifier>B</chain_identifier>
 			<residue_sequence_number>31</residue_sequence_number>
 			<insertion_code>32</insertion_code>
 			<x>44.585000000000001</x>
 			<y>-14.933999999999999</y>
 			<z>-10.391</z>
-			<radius>1.76</radius>
 			<occupancy>1</occupancy>
 			<temperature_factor>15.33</temperature_factor>
 			<element>C</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>3821</index>
+			<index>6600</index>
+			<radius>1.76</radius>
+			<annotated_name>Cpep</annotated_name>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -658,19 +1005,20 @@
 			<alternate_location>32</alternate_location>
 			<atom_name>NH2</atom_name>
 			<residue_name>ARG</residue_name>
-			<chain_identifier>65</chain_identifier>
+			<chain_identifier>A</chain_identifier>
 			<residue_sequence_number>96</residue_sequence_number>
 			<insertion_code>32</insertion_code>
 			<x>36.506999999999998</x>
 			<y>-6.7610000000000001</y>
 			<z>-5.6630000000000003</z>
-			<radius>1.5</radius>
 			<occupancy>1</occupancy>
 			<temperature_factor>11.800000000000001</temperature_factor>
 			<element>N</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>3526</index>
+			<index>6305</index>
+			<radius>1.5</radius>
+			<annotated_name>NchP</annotated_name>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -678,19 +1026,20 @@
 			<alternate_location>32</alternate_location>
 			<atom_name>NE</atom_name>
 			<residue_name>ARG</residue_name>
-			<chain_identifier>65</chain_identifier>
+			<chain_identifier>A</chain_identifier>
 			<residue_sequence_number>96</residue_sequence_number>
 			<insertion_code>32</insertion_code>
 			<x>34.5</x>
 			<y>-5.6310000000000002</y>
 			<z>-5.6159999999999997</z>
-			<radius>1.5</radius>
 			<occupancy>1</occupancy>
 			<temperature_factor>14.619999999999999</temperature_factor>
 			<element>N</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>3523</index>
+			<index>6302</index>
+			<radius>1.5</radius>
+			<annotated_name>NchP</annotated_name>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -698,19 +1047,20 @@
 			<alternate_location>32</alternate_location>
 			<atom_name>O</atom_name>
 			<residue_name>SER</residue_name>
-			<chain_identifier>65</chain_identifier>
+			<chain_identifier>A</chain_identifier>
 			<residue_sequence_number>93</residue_sequence_number>
 			<insertion_code>32</insertion_code>
 			<x>32.817999999999998</x>
 			<y>-5.5609999999999999</y>
 			<z>-2.8809999999999998</z>
-			<radius>1.3999999999999999</radius>
 			<occupancy>1</occupancy>
 			<temperature_factor>17</temperature_factor>
 			<element>O</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>3499</index>
+			<index>6278</index>
+			<radius>1.3999999999999999</radius>
+			<annotated_name>Opep</annotated_name>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -718,19 +1068,20 @@
 			<alternate_location>32</alternate_location>
 			<atom_name>C</atom_name>
 			<residue_name>SER</residue_name>
-			<chain_identifier>65</chain_identifier>
+			<chain_identifier>A</chain_identifier>
 			<residue_sequence_number>93</residue_sequence_number>
 			<insertion_code>32</insertion_code>
 			<x>32.116</x>
 			<y>-6.1740000000000004</y>
 			<z>-2.056</z>
-			<radius>1.76</radius>
 			<occupancy>1</occupancy>
 			<temperature_factor>12.93</temperature_factor>
 			<element>C</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>3498</index>
+			<index>6277</index>
+			<radius>1.76</radius>
+			<annotated_name>Cpep</annotated_name>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -738,19 +1089,20 @@
 			<alternate_location>32</alternate_location>
 			<atom_name>CH2</atom_name>
 			<residue_name>TRP</residue_name>
-			<chain_identifier>65</chain_identifier>
+			<chain_identifier>A</chain_identifier>
 			<residue_sequence_number>92</residue_sequence_number>
 			<insertion_code>32</insertion_code>
 			<x>35.762</x>
 			<y>-4.8840000000000003</y>
 			<z>5.4279999999999999</z>
-			<radius>1.76</radius>
 			<occupancy>1</occupancy>
 			<temperature_factor>14.42</temperature_factor>
 			<element>C</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>3495</index>
+			<index>6274</index>
+			<radius>1.76</radius>
+			<annotated_name>Caro</annotated_name>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -758,19 +1110,20 @@
 			<alternate_location>32</alternate_location>
 			<atom_name>CZ3</atom_name>
 			<residue_name>TRP</residue_name>
-			<chain_identifier>65</chain_identifier>
+			<chain_identifier>A</chain_identifier>
 			<residue_sequence_number>92</residue_sequence_number>
 			<insertion_code>32</insertion_code>
 			<x>36.603999999999999</x>
 			<y>-4.4589999999999996</y>
 			<z>4.4080000000000004</z>
-			<radius>1.76</radius>
 			<occupancy>1</occupancy>
 			<temperature_factor>16.620000000000001</temperature_factor>
 			<element>C</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>3494</index>
+			<index>6273</index>
+			<radius>1.76</radius>
+			<annotated_name>Caro</annotated_name>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -778,19 +1131,20 @@
 			<alternate_location>32</alternate_location>
 			<atom_name>CE3</atom_name>
 			<residue_name>TRP</residue_name>
-			<chain_identifier>65</chain_identifier>
+			<chain_identifier>A</chain_identifier>
 			<residue_sequence_number>92</residue_sequence_number>
 			<insertion_code>32</insertion_code>
 			<x>36.112000000000002</x>
 			<y>-3.766</y>
 			<z>3.319</z>
-			<radius>1.76</radius>
 			<occupancy>1</occupancy>
 			<temperature_factor>14.23</temperature_factor>
 			<element>C</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>3492</index>
+			<index>6271</index>
+			<radius>1.76</radius>
+			<annotated_name>Caro</annotated_name>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -798,19 +1152,20 @@
 			<alternate_location>32</alternate_location>
 			<atom_name>CD2</atom_name>
 			<residue_name>TRP</residue_name>
-			<chain_identifier>65</chain_identifier>
+			<chain_identifier>A</chain_identifier>
 			<residue_sequence_number>92</residue_sequence_number>
 			<insertion_code>32</insertion_code>
 			<x>34.753</x>
 			<y>-3.4950000000000001</y>
 			<z>3.2559999999999998</z>
-			<radius>1.76</radius>
 			<occupancy>1</occupancy>
 			<temperature_factor>15.65</temperature_factor>
 			<element>C</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>3489</index>
+			<index>6268</index>
+			<radius>1.76</radius>
+			<annotated_name>Caro</annotated_name>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -818,19 +1173,20 @@
 			<alternate_location>32</alternate_location>
 			<atom_name>CA</atom_name>
 			<residue_name>TRP</residue_name>
-			<chain_identifier>65</chain_identifier>
+			<chain_identifier>A</chain_identifier>
 			<residue_sequence_number>92</residue_sequence_number>
 			<insertion_code>32</insertion_code>
 			<x>34.588000000000001</x>
 			<y>-3.2480000000000002</y>
 			<z>0.032000000000000001</z>
-			<radius>1.8700000000000001</radius>
 			<occupancy>1</occupancy>
 			<temperature_factor>13.640000000000001</temperature_factor>
 			<element>C</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>3483</index>
+			<index>6262</index>
+			<radius>1.8700000000000001</radius>
+			<annotated_name>Cali</annotated_name>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -838,19 +1194,20 @@
 			<alternate_location>32</alternate_location>
 			<atom_name>O</atom_name>
 			<residue_name>PHE</residue_name>
-			<chain_identifier>65</chain_identifier>
+			<chain_identifier>A</chain_identifier>
 			<residue_sequence_number>91</residue_sequence_number>
 			<insertion_code>32</insertion_code>
 			<x>36.597999999999999</x>
 			<y>-4.1319999999999997</y>
 			<z>-1.5600000000000001</z>
-			<radius>1.3999999999999999</radius>
 			<occupancy>1</occupancy>
 			<temperature_factor>10.52</temperature_factor>
 			<element>O</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>3474</index>
+			<index>6253</index>
+			<radius>1.3999999999999999</radius>
+			<annotated_name>Opep</annotated_name>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -858,19 +1215,20 @@
 			<alternate_location>32</alternate_location>
 			<atom_name>OH</atom_name>
 			<residue_name>TYR</residue_name>
-			<chain_identifier>65</chain_identifier>
+			<chain_identifier>A</chain_identifier>
 			<residue_sequence_number>50</residue_sequence_number>
 			<insertion_code>32</insertion_code>
 			<x>43.539999999999999</x>
 			<y>-1.464</y>
 			<z>4.7510000000000003</z>
-			<radius>1.3999999999999999</radius>
 			<occupancy>1</occupancy>
 			<temperature_factor>20.02</temperature_factor>
 			<element>O</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>3168</index>
+			<index>5947</index>
+			<radius>1.3999999999999999</radius>
+			<annotated_name>Ohbd</annotated_name>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -878,19 +1236,20 @@
 			<alternate_location>32</alternate_location>
 			<atom_name>CZ</atom_name>
 			<residue_name>TYR</residue_name>
-			<chain_identifier>65</chain_identifier>
+			<chain_identifier>A</chain_identifier>
 			<residue_sequence_number>50</residue_sequence_number>
 			<insertion_code>32</insertion_code>
 			<x>43.917999999999999</x>
 			<y>-1.1000000000000001</y>
 			<z>3.4769999999999999</z>
-			<radius>1.76</radius>
 			<occupancy>1</occupancy>
 			<temperature_factor>18.350000000000001</temperature_factor>
 			<element>C</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>3167</index>
+			<index>5946</index>
+			<radius>1.76</radius>
+			<annotated_name>Caro</annotated_name>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -898,19 +1257,20 @@
 			<alternate_location>32</alternate_location>
 			<atom_name>CD1</atom_name>
 			<residue_name>TYR</residue_name>
-			<chain_identifier>65</chain_identifier>
+			<chain_identifier>A</chain_identifier>
 			<residue_sequence_number>50</residue_sequence_number>
 			<insertion_code>32</insertion_code>
 			<x>43.463000000000001</x>
 			<y>-0.92200000000000004</y>
 			<z>1.1479999999999999</z>
-			<radius>1.76</radius>
 			<occupancy>1</occupancy>
 			<temperature_factor>16.039999999999999</temperature_factor>
 			<element>C</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>3163</index>
+			<index>5942</index>
+			<radius>1.76</radius>
+			<annotated_name>Caro</annotated_name>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -918,19 +1278,20 @@
 			<alternate_location>32</alternate_location>
 			<atom_name>CG</atom_name>
 			<residue_name>TYR</residue_name>
-			<chain_identifier>65</chain_identifier>
+			<chain_identifier>A</chain_identifier>
 			<residue_sequence_number>50</residue_sequence_number>
 			<insertion_code>32</insertion_code>
 			<x>44.695</x>
 			<y>-0.32200000000000001</y>
 			<z>0.96099999999999997</z>
-			<radius>1.76</radius>
 			<occupancy>1</occupancy>
 			<temperature_factor>13.859999999999999</temperature_factor>
 			<element>C</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>3162</index>
+			<index>5941</index>
+			<radius>1.76</radius>
+			<annotated_name>Caro</annotated_name>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -938,19 +1299,20 @@
 			<alternate_location>32</alternate_location>
 			<atom_name>N</atom_name>
 			<residue_name>TYR</residue_name>
-			<chain_identifier>65</chain_identifier>
+			<chain_identifier>A</chain_identifier>
 			<residue_sequence_number>50</residue_sequence_number>
 			<insertion_code>32</insertion_code>
 			<x>44.183999999999997</x>
 			<y>1.2809999999999999</y>
 			<z>-2.4209999999999998</z>
-			<radius>1.6499999999999999</radius>
 			<occupancy>1</occupancy>
 			<temperature_factor>11.75</temperature_factor>
 			<element>N</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>3157</index>
+			<index>5936</index>
+			<radius>1.6499999999999999</radius>
+			<annotated_name>Nhbd</annotated_name>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -958,19 +1320,20 @@
 			<alternate_location>32</alternate_location>
 			<atom_name>CD2</atom_name>
 			<residue_name>TYR</residue_name>
-			<chain_identifier>65</chain_identifier>
+			<chain_identifier>A</chain_identifier>
 			<residue_sequence_number>49</residue_sequence_number>
 			<insertion_code>32</insertion_code>
 			<x>46.954000000000001</x>
 			<y>-0.68999999999999995</y>
 			<z>-3.964</z>
-			<radius>1.76</radius>
 			<occupancy>1</occupancy>
 			<temperature_factor>16.09</temperature_factor>
 			<element>C</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>3152</index>
+			<index>5931</index>
+			<radius>1.76</radius>
+			<annotated_name>Caro</annotated_name>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -978,19 +1341,20 @@
 			<alternate_location>32</alternate_location>
 			<atom_name>CE2</atom_name>
 			<residue_name>TYR</residue_name>
-			<chain_identifier>65</chain_identifier>
+			<chain_identifier>A</chain_identifier>
 			<residue_sequence_number>32</residue_sequence_number>
 			<insertion_code>32</insertion_code>
 			<x>39.972000000000001</x>
 			<y>-3.617</y>
 			<z>2.6629999999999998</z>
-			<radius>1.76</radius>
 			<occupancy>1</occupancy>
 			<temperature_factor>12.5</temperature_factor>
 			<element>C</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>3009</index>
+			<index>5788</index>
+			<radius>1.76</radius>
+			<annotated_name>Caro</annotated_name>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -998,19 +1362,20 @@
 			<alternate_location>32</alternate_location>
 			<atom_name>O</atom_name>
 			<residue_name>HIS</residue_name>
-			<chain_identifier>65</chain_identifier>
+			<chain_identifier>A</chain_identifier>
 			<residue_sequence_number>30</residue_sequence_number>
 			<insertion_code>32</insertion_code>
 			<x>39.825000000000003</x>
 			<y>-0.25900000000000001</y>
 			<z>4.4130000000000003</z>
-			<radius>1.3999999999999999</radius>
 			<occupancy>1</occupancy>
 			<temperature_factor>13.640000000000001</temperature_factor>
 			<element>O</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>2985</index>
+			<index>5764</index>
+			<radius>1.3999999999999999</radius>
+			<annotated_name>Opep</annotated_name>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -1018,21 +1383,23 @@
 			<alternate_location>32</alternate_location>
 			<atom_name>CG</atom_name>
 			<residue_name>HIS</residue_name>
-			<chain_identifier>65</chain_identifier>
+			<chain_identifier>A</chain_identifier>
 			<residue_sequence_number>30</residue_sequence_number>
 			<insertion_code>32</insertion_code>
 			<x>36.387999999999998</x>
 			<y>-1.2589999999999999</y>
 			<z>6.5880000000000001</z>
-			<radius>1.76</radius>
 			<occupancy>1</occupancy>
 			<temperature_factor>18.809999999999999</temperature_factor>
 			<element>C</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>2987</index>
+			<index>5766</index>
+			<radius>1.76</radius>
+			<annotated_name>Caro</annotated_name>
 		</item>
 	</cells_of_shell>
+	<shelling_order_of_shell>1</shelling_order_of_shell>
 	<cells_of_shell>
 		<count>36</count>
 		<item_version>0</item_version>
@@ -1042,19 +1409,20 @@
 			<alternate_location>32</alternate_location>
 			<atom_name>NH2</atom_name>
 			<residue_name>ARG</residue_name>
-			<chain_identifier>66</chain_identifier>
+			<chain_identifier>B</chain_identifier>
 			<residue_sequence_number>102</residue_sequence_number>
 			<insertion_code>32</insertion_code>
 			<x>48.901000000000003</x>
 			<y>-4.633</y>
 			<z>-5.6280000000000001</z>
-			<radius>1.5</radius>
 			<occupancy>1</occupancy>
 			<temperature_factor>18.420000000000002</temperature_factor>
 			<element>N</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>4403</index>
+			<index>7182</index>
+			<radius>1.5</radius>
+			<annotated_name>NchP</annotated_name>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -1062,19 +1430,20 @@
 			<alternate_location>32</alternate_location>
 			<atom_name>NH1</atom_name>
 			<residue_name>ARG</residue_name>
-			<chain_identifier>66</chain_identifier>
+			<chain_identifier>B</chain_identifier>
 			<residue_sequence_number>99</residue_sequence_number>
 			<insertion_code>32</insertion_code>
 			<x>51.024000000000001</x>
 			<y>-6.4829999999999997</y>
 			<z>-8.5269999999999992</z>
-			<radius>1.5</radius>
 			<occupancy>1</occupancy>
 			<temperature_factor>37.670000000000002</temperature_factor>
 			<element>N</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>4371</index>
+			<index>7150</index>
+			<radius>1.5</radius>
+			<annotated_name>NchP</annotated_name>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -1082,19 +1451,20 @@
 			<alternate_location>32</alternate_location>
 			<atom_name>CD</atom_name>
 			<residue_name>ARG</residue_name>
-			<chain_identifier>66</chain_identifier>
+			<chain_identifier>B</chain_identifier>
 			<residue_sequence_number>99</residue_sequence_number>
 			<insertion_code>32</insertion_code>
 			<x>48.378999999999998</x>
 			<y>-7.3499999999999996</y>
 			<z>-8.8490000000000002</z>
-			<radius>1.8700000000000001</radius>
 			<occupancy>1</occupancy>
 			<temperature_factor>22.84</temperature_factor>
 			<element>C</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>4368</index>
+			<index>7147</index>
+			<radius>1.8700000000000001</radius>
+			<annotated_name>Cali</annotated_name>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -1102,19 +1472,20 @@
 			<alternate_location>32</alternate_location>
 			<atom_name>NH2</atom_name>
 			<residue_name>ARG</residue_name>
-			<chain_identifier>66</chain_identifier>
+			<chain_identifier>B</chain_identifier>
 			<residue_sequence_number>97</residue_sequence_number>
 			<insertion_code>32</insertion_code>
 			<x>48.607999999999997</x>
 			<y>-7.8200000000000003</y>
 			<z>-13.102</z>
-			<radius>1.5</radius>
 			<occupancy>1</occupancy>
 			<temperature_factor>16.949999999999999</temperature_factor>
 			<element>N</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>4352</index>
+			<index>7131</index>
+			<radius>1.5</radius>
+			<annotated_name>NchP</annotated_name>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -1122,19 +1493,20 @@
 			<alternate_location>32</alternate_location>
 			<atom_name>OD2</atom_name>
 			<residue_name>ASP</residue_name>
-			<chain_identifier>66</chain_identifier>
+			<chain_identifier>B</chain_identifier>
 			<residue_sequence_number>58</residue_sequence_number>
 			<insertion_code>32</insertion_code>
 			<x>31.509</x>
 			<y>-11.74</y>
 			<z>-5.843</z>
-			<radius>1.3999999999999999</radius>
 			<occupancy>1</occupancy>
 			<temperature_factor>19.449999999999999</temperature_factor>
 			<element>O</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>4037</index>
+			<index>6816</index>
+			<radius>1.3999999999999999</radius>
+			<annotated_name>OchM</annotated_name>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -1142,19 +1514,20 @@
 			<alternate_location>32</alternate_location>
 			<atom_name>OD1</atom_name>
 			<residue_name>ASN</residue_name>
-			<chain_identifier>66</chain_identifier>
+			<chain_identifier>B</chain_identifier>
 			<residue_sequence_number>56</residue_sequence_number>
 			<insertion_code>32</insertion_code>
 			<x>33.713999999999999</x>
 			<y>-18.805</y>
 			<z>-5.7590000000000003</z>
-			<radius>1.3999999999999999</radius>
 			<occupancy>1</occupancy>
 			<temperature_factor>18.309999999999999</temperature_factor>
 			<element>O</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>4021</index>
+			<index>6800</index>
+			<radius>1.3999999999999999</radius>
+			<annotated_name>Ohbd</annotated_name>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -1162,19 +1535,20 @@
 			<alternate_location>32</alternate_location>
 			<atom_name>CG</atom_name>
 			<residue_name>ASN</residue_name>
-			<chain_identifier>66</chain_identifier>
+			<chain_identifier>B</chain_identifier>
 			<residue_sequence_number>56</residue_sequence_number>
 			<insertion_code>32</insertion_code>
 			<x>32.738999999999997</x>
 			<y>-18.366</y>
 			<z>-6.3369999999999997</z>
-			<radius>1.76</radius>
 			<occupancy>1</occupancy>
 			<temperature_factor>16.609999999999999</temperature_factor>
 			<element>C</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>4020</index>
+			<index>6799</index>
+			<radius>1.76</radius>
+			<annotated_name>Caro</annotated_name>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -1182,19 +1556,20 @@
 			<alternate_location>32</alternate_location>
 			<atom_name>CB</atom_name>
 			<residue_name>ASN</residue_name>
-			<chain_identifier>66</chain_identifier>
+			<chain_identifier>B</chain_identifier>
 			<residue_sequence_number>56</residue_sequence_number>
 			<insertion_code>32</insertion_code>
 			<x>32.820999999999998</x>
 			<y>-17.065000000000001</y>
 			<z>-7.1180000000000003</z>
-			<radius>1.8700000000000001</radius>
 			<occupancy>1</occupancy>
 			<temperature_factor>15.51</temperature_factor>
 			<element>C</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>4019</index>
+			<index>6798</index>
+			<radius>1.8700000000000001</radius>
+			<annotated_name>Cali</annotated_name>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -1202,19 +1577,20 @@
 			<alternate_location>32</alternate_location>
 			<atom_name>CB</atom_name>
 			<residue_name>ASP</residue_name>
-			<chain_identifier>66</chain_identifier>
+			<chain_identifier>B</chain_identifier>
 			<residue_sequence_number>54</residue_sequence_number>
 			<insertion_code>32</insertion_code>
 			<x>37.787999999999997</x>
 			<y>-19.562999999999999</y>
 			<z>-7.2320000000000002</z>
-			<radius>1.8700000000000001</radius>
 			<occupancy>1</occupancy>
 			<temperature_factor>20.350000000000001</temperature_factor>
 			<element>C</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>4007</index>
+			<index>6786</index>
+			<radius>1.8700000000000001</radius>
+			<annotated_name>Cali</annotated_name>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -1222,19 +1598,20 @@
 			<alternate_location>32</alternate_location>
 			<atom_name>CA</atom_name>
 			<residue_name>ASP</residue_name>
-			<chain_identifier>66</chain_identifier>
+			<chain_identifier>B</chain_identifier>
 			<residue_sequence_number>54</residue_sequence_number>
 			<insertion_code>32</insertion_code>
 			<x>38.024000000000001</x>
 			<y>-19.451000000000001</y>
 			<z>-8.7360000000000007</z>
-			<radius>1.8700000000000001</radius>
 			<occupancy>1</occupancy>
 			<temperature_factor>17.539999999999999</temperature_factor>
 			<element>C</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>4004</index>
+			<index>6783</index>
+			<radius>1.8700000000000001</radius>
+			<annotated_name>Cali</annotated_name>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -1242,19 +1619,20 @@
 			<alternate_location>32</alternate_location>
 			<atom_name>O</atom_name>
 			<residue_name>GLY</residue_name>
-			<chain_identifier>66</chain_identifier>
+			<chain_identifier>B</chain_identifier>
 			<residue_sequence_number>53</residue_sequence_number>
 			<insertion_code>32</insertion_code>
 			<x>39.576000000000001</x>
 			<y>-18.899999999999999</y>
 			<z>-10.974</z>
-			<radius>1.3999999999999999</radius>
 			<occupancy>1</occupancy>
 			<temperature_factor>18.780000000000001</temperature_factor>
 			<element>O</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>4002</index>
+			<index>6781</index>
+			<radius>1.3999999999999999</radius>
+			<annotated_name>Opep</annotated_name>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -1262,19 +1640,20 @@
 			<alternate_location>32</alternate_location>
 			<atom_name>OH</atom_name>
 			<residue_name>TYR</residue_name>
-			<chain_identifier>66</chain_identifier>
+			<chain_identifier>B</chain_identifier>
 			<residue_sequence_number>32</residue_sequence_number>
 			<insertion_code>32</insertion_code>
 			<x>49.353999999999999</x>
 			<y>-12.005000000000001</y>
 			<z>-11.246</z>
-			<radius>1.3999999999999999</radius>
 			<occupancy>1</occupancy>
 			<temperature_factor>24.530000000000001</temperature_factor>
 			<element>O</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>3834</index>
+			<index>6613</index>
+			<radius>1.3999999999999999</radius>
+			<annotated_name>Ohbd</annotated_name>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -1282,19 +1661,20 @@
 			<alternate_location>32</alternate_location>
 			<atom_name>CE1</atom_name>
 			<residue_name>TYR</residue_name>
-			<chain_identifier>66</chain_identifier>
+			<chain_identifier>B</chain_identifier>
 			<residue_sequence_number>32</residue_sequence_number>
 			<insertion_code>32</insertion_code>
 			<x>47.534999999999997</x>
 			<y>-13.058999999999999</y>
 			<z>-12.321</z>
-			<radius>1.76</radius>
 			<occupancy>1</occupancy>
 			<temperature_factor>19.32</temperature_factor>
 			<element>C</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>3831</index>
+			<index>6610</index>
+			<radius>1.76</radius>
+			<annotated_name>Caro</annotated_name>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -1302,19 +1682,20 @@
 			<alternate_location>32</alternate_location>
 			<atom_name>OG1</atom_name>
 			<residue_name>THR</residue_name>
-			<chain_identifier>66</chain_identifier>
+			<chain_identifier>B</chain_identifier>
 			<residue_sequence_number>30</residue_sequence_number>
 			<insertion_code>32</insertion_code>
 			<x>45.052999999999997</x>
 			<y>-20.149999999999999</y>
 			<z>-12.606</z>
-			<radius>1.3999999999999999</radius>
 			<occupancy>1</occupancy>
 			<temperature_factor>26.079999999999998</temperature_factor>
 			<element>O</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>3817</index>
+			<index>6596</index>
+			<radius>1.3999999999999999</radius>
+			<annotated_name>Ohbd</annotated_name>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -1322,19 +1703,20 @@
 			<alternate_location>32</alternate_location>
 			<atom_name>CB</atom_name>
 			<residue_name>THR</residue_name>
-			<chain_identifier>66</chain_identifier>
+			<chain_identifier>B</chain_identifier>
 			<residue_sequence_number>30</residue_sequence_number>
 			<insertion_code>32</insertion_code>
 			<x>43.652999999999999</x>
 			<y>-20.318000000000001</y>
 			<z>-12.432</z>
-			<radius>1.8700000000000001</radius>
 			<occupancy>1</occupancy>
 			<temperature_factor>22.789999999999999</temperature_factor>
 			<element>C</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>3816</index>
+			<index>6595</index>
+			<radius>1.8700000000000001</radius>
+			<annotated_name>Cali</annotated_name>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -1342,19 +1724,20 @@
 			<alternate_location>32</alternate_location>
 			<atom_name>CB</atom_name>
 			<residue_name>SER</residue_name>
-			<chain_identifier>66</chain_identifier>
+			<chain_identifier>B</chain_identifier>
 			<residue_sequence_number>28</residue_sequence_number>
 			<insertion_code>32</insertion_code>
 			<x>46.968000000000004</x>
 			<y>-18.081</y>
 			<z>-15.26</z>
-			<radius>1.8700000000000001</radius>
 			<occupancy>1</occupancy>
 			<temperature_factor>23.530000000000001</temperature_factor>
 			<element>C</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>3802</index>
+			<index>6581</index>
+			<radius>1.8700000000000001</radius>
+			<annotated_name>Cali</annotated_name>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -1362,19 +1745,20 @@
 			<alternate_location>32</alternate_location>
 			<atom_name>CB</atom_name>
 			<residue_name>PHE</residue_name>
-			<chain_identifier>66</chain_identifier>
+			<chain_identifier>B</chain_identifier>
 			<residue_sequence_number>27</residue_sequence_number>
 			<insertion_code>32</insertion_code>
 			<x>48.012999999999998</x>
 			<y>-12.779999999999999</y>
 			<z>-16.193000000000001</z>
-			<radius>1.8700000000000001</radius>
 			<occupancy>1</occupancy>
 			<temperature_factor>16.41</temperature_factor>
 			<element>C</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>3791</index>
+			<index>6570</index>
+			<radius>1.8700000000000001</radius>
+			<annotated_name>Cali</annotated_name>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -1382,19 +1766,20 @@
 			<alternate_location>32</alternate_location>
 			<atom_name>CA</atom_name>
 			<residue_name>PHE</residue_name>
-			<chain_identifier>66</chain_identifier>
+			<chain_identifier>B</chain_identifier>
 			<residue_sequence_number>27</residue_sequence_number>
 			<insertion_code>32</insertion_code>
 			<x>48.563000000000002</x>
 			<y>-13.904</y>
 			<z>-17.096</z>
-			<radius>1.8700000000000001</radius>
 			<occupancy>1</occupancy>
 			<temperature_factor>17.73</temperature_factor>
 			<element>C</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>3788</index>
+			<index>6567</index>
+			<radius>1.8700000000000001</radius>
+			<annotated_name>Cali</annotated_name>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -1402,19 +1787,20 @@
 			<alternate_location>32</alternate_location>
 			<atom_name>O</atom_name>
 			<residue_name>GLY</residue_name>
-			<chain_identifier>66</chain_identifier>
+			<chain_identifier>B</chain_identifier>
 			<residue_sequence_number>26</residue_sequence_number>
 			<insertion_code>32</insertion_code>
 			<x>50.860999999999997</x>
 			<y>-12.595000000000001</y>
 			<z>-17.940000000000001</z>
-			<radius>1.3999999999999999</radius>
 			<occupancy>1</occupancy>
 			<temperature_factor>23.030000000000001</temperature_factor>
 			<element>O</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>3786</index>
+			<index>6565</index>
+			<radius>1.3999999999999999</radius>
+			<annotated_name>Opep</annotated_name>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -1422,19 +1808,20 @@
 			<alternate_location>32</alternate_location>
 			<atom_name>OG1</atom_name>
 			<residue_name>THR</residue_name>
-			<chain_identifier>65</chain_identifier>
+			<chain_identifier>A</chain_identifier>
 			<residue_sequence_number>94</residue_sequence_number>
 			<insertion_code>32</insertion_code>
 			<x>29.719999999999999</x>
 			<y>-8.6969999999999992</y>
 			<z>-3.9039999999999999</z>
-			<radius>1.3999999999999999</radius>
 			<occupancy>1</occupancy>
 			<temperature_factor>24.309999999999999</temperature_factor>
 			<element>O</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>3507</index>
+			<index>6286</index>
+			<radius>1.3999999999999999</radius>
+			<annotated_name>Ohbd</annotated_name>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -1442,19 +1829,20 @@
 			<alternate_location>32</alternate_location>
 			<atom_name>OG</atom_name>
 			<residue_name>SER</residue_name>
-			<chain_identifier>65</chain_identifier>
+			<chain_identifier>A</chain_identifier>
 			<residue_sequence_number>93</residue_sequence_number>
 			<insertion_code>32</insertion_code>
 			<x>30.814</x>
 			<y>-7.6600000000000001</y>
 			<z>0.23699999999999999</z>
-			<radius>1.3999999999999999</radius>
 			<occupancy>1</occupancy>
 			<temperature_factor>17.579999999999998</temperature_factor>
 			<element>O</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>3501</index>
+			<index>6280</index>
+			<radius>1.3999999999999999</radius>
+			<annotated_name>Ohbd</annotated_name>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -1462,19 +1850,20 @@
 			<alternate_location>32</alternate_location>
 			<atom_name>CB</atom_name>
 			<residue_name>SER</residue_name>
-			<chain_identifier>65</chain_identifier>
+			<chain_identifier>A</chain_identifier>
 			<residue_sequence_number>93</residue_sequence_number>
 			<insertion_code>32</insertion_code>
 			<x>31.596</x>
 			<y>-6.5019999999999998</y>
 			<z>0.42699999999999999</z>
-			<radius>1.8700000000000001</radius>
 			<occupancy>1</occupancy>
 			<temperature_factor>14.32</temperature_factor>
 			<element>C</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>3500</index>
+			<index>6279</index>
+			<radius>1.8700000000000001</radius>
+			<annotated_name>Cali</annotated_name>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -1482,19 +1871,20 @@
 			<alternate_location>32</alternate_location>
 			<atom_name>NE1</atom_name>
 			<residue_name>TRP</residue_name>
-			<chain_identifier>65</chain_identifier>
+			<chain_identifier>A</chain_identifier>
 			<residue_sequence_number>92</residue_sequence_number>
 			<insertion_code>32</insertion_code>
 			<x>32.639000000000003</x>
 			<y>-3.548</y>
 			<z>4.0170000000000003</z>
-			<radius>1.6499999999999999</radius>
 			<occupancy>1</occupancy>
 			<temperature_factor>16.809999999999999</temperature_factor>
 			<element>N</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>3490</index>
+			<index>6269</index>
+			<radius>1.6499999999999999</radius>
+			<annotated_name>Naro</annotated_name>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -1502,19 +1892,20 @@
 			<alternate_location>32</alternate_location>
 			<atom_name>CG2</atom_name>
 			<residue_name>THR</residue_name>
-			<chain_identifier>65</chain_identifier>
+			<chain_identifier>A</chain_identifier>
 			<residue_sequence_number>53</residue_sequence_number>
 			<insertion_code>32</insertion_code>
 			<x>50.810000000000002</x>
 			<y>1.5640000000000001</y>
 			<z>-2.7010000000000001</z>
-			<radius>1.8700000000000001</radius>
 			<occupancy>1</occupancy>
 			<temperature_factor>22.510000000000002</temperature_factor>
 			<element>C</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>3189</index>
+			<index>5968</index>
+			<radius>1.8700000000000001</radius>
+			<annotated_name>Cali</annotated_name>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -1522,19 +1913,20 @@
 			<alternate_location>32</alternate_location>
 			<atom_name>OG1</atom_name>
 			<residue_name>THR</residue_name>
-			<chain_identifier>65</chain_identifier>
+			<chain_identifier>A</chain_identifier>
 			<residue_sequence_number>53</residue_sequence_number>
 			<insertion_code>32</insertion_code>
 			<x>49.284999999999997</x>
 			<y>1.9430000000000001</y>
 			<z>-0.89800000000000002</z>
-			<radius>1.3999999999999999</radius>
 			<occupancy>1</occupancy>
 			<temperature_factor>24.75</temperature_factor>
 			<element>O</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>3188</index>
+			<index>5967</index>
+			<radius>1.3999999999999999</radius>
+			<annotated_name>Ohbd</annotated_name>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -1542,19 +1934,20 @@
 			<alternate_location>32</alternate_location>
 			<atom_name>CB</atom_name>
 			<residue_name>THR</residue_name>
-			<chain_identifier>65</chain_identifier>
+			<chain_identifier>A</chain_identifier>
 			<residue_sequence_number>53</residue_sequence_number>
 			<insertion_code>32</insertion_code>
 			<x>49.488999999999997</x>
 			<y>2.181</y>
 			<z>-2.2850000000000001</z>
-			<radius>1.8700000000000001</radius>
 			<occupancy>1</occupancy>
 			<temperature_factor>21.120000000000001</temperature_factor>
 			<element>C</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>3187</index>
+			<index>5966</index>
+			<radius>1.8700000000000001</radius>
+			<annotated_name>Cali</annotated_name>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -1562,19 +1955,20 @@
 			<alternate_location>32</alternate_location>
 			<atom_name>CG2</atom_name>
 			<residue_name>THR</residue_name>
-			<chain_identifier>65</chain_identifier>
+			<chain_identifier>A</chain_identifier>
 			<residue_sequence_number>52</residue_sequence_number>
 			<insertion_code>32</insertion_code>
 			<x>46.936</x>
 			<y>6.8109999999999999</y>
 			<z>2.02</z>
-			<radius>1.8700000000000001</radius>
 			<occupancy>1</occupancy>
 			<temperature_factor>14.49</temperature_factor>
 			<element>C</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>3182</index>
+			<index>5961</index>
+			<radius>1.8700000000000001</radius>
+			<annotated_name>Cali</annotated_name>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -1582,19 +1976,20 @@
 			<alternate_location>32</alternate_location>
 			<atom_name>OG1</atom_name>
 			<residue_name>THR</residue_name>
-			<chain_identifier>65</chain_identifier>
+			<chain_identifier>A</chain_identifier>
 			<residue_sequence_number>52</residue_sequence_number>
 			<insertion_code>32</insertion_code>
 			<x>48.136000000000003</x>
 			<y>4.8170000000000002</y>
 			<z>1.405</z>
-			<radius>1.3999999999999999</radius>
 			<occupancy>1</occupancy>
 			<temperature_factor>22.449999999999999</temperature_factor>
 			<element>O</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>3181</index>
+			<index>5960</index>
+			<radius>1.3999999999999999</radius>
+			<annotated_name>Ohbd</annotated_name>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -1602,19 +1997,20 @@
 			<alternate_location>32</alternate_location>
 			<atom_name>OH</atom_name>
 			<residue_name>TYR</residue_name>
-			<chain_identifier>65</chain_identifier>
+			<chain_identifier>A</chain_identifier>
 			<residue_sequence_number>49</residue_sequence_number>
 			<insertion_code>32</insertion_code>
 			<x>50.482999999999997</x>
 			<y>-1.399</y>
 			<z>-4.3659999999999997</z>
-			<radius>1.3999999999999999</radius>
 			<occupancy>1</occupancy>
 			<temperature_factor>24.309999999999999</temperature_factor>
 			<element>O</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>3156</index>
+			<index>5935</index>
+			<radius>1.3999999999999999</radius>
+			<annotated_name>Ohbd</annotated_name>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -1622,19 +2018,20 @@
 			<alternate_location>32</alternate_location>
 			<atom_name>CZ</atom_name>
 			<residue_name>TYR</residue_name>
-			<chain_identifier>65</chain_identifier>
+			<chain_identifier>A</chain_identifier>
 			<residue_sequence_number>49</residue_sequence_number>
 			<insertion_code>32</insertion_code>
 			<x>49.222999999999999</x>
 			<y>-0.89300000000000002</y>
 			<z>-4.6379999999999999</z>
-			<radius>1.76</radius>
 			<occupancy>1</occupancy>
 			<temperature_factor>21.309999999999999</temperature_factor>
 			<element>C</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>3155</index>
+			<index>5934</index>
+			<radius>1.76</radius>
+			<annotated_name>Caro</annotated_name>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -1642,19 +2039,20 @@
 			<alternate_location>32</alternate_location>
 			<atom_name>ND2</atom_name>
 			<residue_name>ASN</residue_name>
-			<chain_identifier>65</chain_identifier>
+			<chain_identifier>A</chain_identifier>
 			<residue_sequence_number>31</residue_sequence_number>
 			<insertion_code>32</insertion_code>
 			<x>43.405999999999999</x>
 			<y>3.569</y>
 			<z>4.3330000000000002</z>
-			<radius>1.6499999999999999</radius>
 			<occupancy>1</occupancy>
 			<temperature_factor>38.990000000000002</temperature_factor>
 			<element>N</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>2999</index>
+			<index>5778</index>
+			<radius>1.6499999999999999</radius>
+			<annotated_name>Nhbd</annotated_name>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -1662,19 +2060,20 @@
 			<alternate_location>32</alternate_location>
 			<atom_name>OD1</atom_name>
 			<residue_name>ASN</residue_name>
-			<chain_identifier>65</chain_identifier>
+			<chain_identifier>A</chain_identifier>
 			<residue_sequence_number>31</residue_sequence_number>
 			<insertion_code>32</insertion_code>
 			<x>41.567</x>
 			<y>3.4279999999999999</y>
 			<z>5.4619999999999997</z>
-			<radius>1.3999999999999999</radius>
 			<occupancy>1</occupancy>
 			<temperature_factor>36.350000000000001</temperature_factor>
 			<element>O</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>2998</index>
+			<index>5777</index>
+			<radius>1.3999999999999999</radius>
+			<annotated_name>Ohbd</annotated_name>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -1682,19 +2081,20 @@
 			<alternate_location>32</alternate_location>
 			<atom_name>NE2</atom_name>
 			<residue_name>HIS</residue_name>
-			<chain_identifier>65</chain_identifier>
+			<chain_identifier>A</chain_identifier>
 			<residue_sequence_number>30</residue_sequence_number>
 			<insertion_code>32</insertion_code>
 			<x>34.450000000000003</x>
 			<y>-1.5680000000000001</y>
 			<z>7.4029999999999996</z>
-			<radius>1.6499999999999999</radius>
 			<occupancy>1</occupancy>
 			<temperature_factor>20.73</temperature_factor>
 			<element>N</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>2991</index>
+			<index>5770</index>
+			<radius>1.6499999999999999</radius>
+			<annotated_name>Naro</annotated_name>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -1702,19 +2102,20 @@
 			<alternate_location>32</alternate_location>
 			<atom_name>CA</atom_name>
 			<residue_name>HIS</residue_name>
-			<chain_identifier>65</chain_identifier>
+			<chain_identifier>A</chain_identifier>
 			<residue_sequence_number>30</residue_sequence_number>
 			<insertion_code>32</insertion_code>
 			<x>37.710999999999999</x>
 			<y>0.53500000000000003</y>
 			<z>5.2560000000000002</z>
-			<radius>1.8700000000000001</radius>
 			<occupancy>1</occupancy>
 			<temperature_factor>15</temperature_factor>
 			<element>C</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>2983</index>
+			<index>5762</index>
+			<radius>1.8700000000000001</radius>
+			<annotated_name>Cali</annotated_name>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -1722,19 +2123,20 @@
 			<alternate_location>32</alternate_location>
 			<atom_name>OD1</atom_name>
 			<residue_name>ASN</residue_name>
-			<chain_identifier>65</chain_identifier>
+			<chain_identifier>A</chain_identifier>
 			<residue_sequence_number>28</residue_sequence_number>
 			<insertion_code>32</insertion_code>
 			<x>35.268000000000001</x>
 			<y>2.367</y>
 			<z>6.8449999999999998</z>
-			<radius>1.3999999999999999</radius>
 			<occupancy>1</occupancy>
 			<temperature_factor>19.73</temperature_factor>
 			<element>O</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>2972</index>
+			<index>5751</index>
+			<radius>1.3999999999999999</radius>
+			<annotated_name>Ohbd</annotated_name>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -1742,23 +2144,25 @@
 			<alternate_location>32</alternate_location>
 			<atom_name>ND2</atom_name>
 			<residue_name>ASN</residue_name>
-			<chain_identifier>65</chain_identifier>
+			<chain_identifier>A</chain_identifier>
 			<residue_sequence_number>28</residue_sequence_number>
 			<insertion_code>32</insertion_code>
 			<x>34.584000000000003</x>
 			<y>1.6419999999999999</y>
 			<z>8.8109999999999999</z>
-			<radius>1.6499999999999999</radius>
 			<occupancy>1</occupancy>
 			<temperature_factor>23.359999999999999</temperature_factor>
 			<element>N</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>2973</index>
+			<index>5752</index>
+			<radius>1.6499999999999999</radius>
+			<annotated_name>Nhbd</annotated_name>
 		</item>
 	</cells_of_shell>
+	<shelling_order_of_shell>2</shelling_order_of_shell>
 	<cells_of_shell>
-		<count>50</count>
+		<count>39</count>
 		<item_version>0</item_version>
 		<item>
 			<is_atom>1</is_atom>
@@ -1766,59 +2170,20 @@
 			<alternate_location>32</alternate_location>
 			<atom_name>NH1</atom_name>
 			<residue_name>ARG</residue_name>
-			<chain_identifier>66</chain_identifier>
+			<chain_identifier>B</chain_identifier>
 			<residue_sequence_number>102</residue_sequence_number>
 			<insertion_code>32</insertion_code>
 			<x>46.991</x>
 			<y>-4.657</y>
 			<z>-4.29</z>
-			<radius>1.5</radius>
 			<occupancy>1</occupancy>
 			<temperature_factor>19.280000000000001</temperature_factor>
 			<element>N</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>4402</index>
-		</item>
-		<item>
-			<is_atom>1</is_atom>
-			<atom_serial_number>1994</atom_serial_number>
-			<alternate_location>32</alternate_location>
-			<atom_name>OH</atom_name>
-			<residue_name>TYR</residue_name>
-			<chain_identifier>66</chain_identifier>
-			<residue_sequence_number>101</residue_sequence_number>
-			<insertion_code>32</insertion_code>
-			<x>39.287999999999997</x>
-			<y>-9.9619999999999997</y>
-			<z>-1.788</z>
-			<radius>1.3999999999999999</radius>
-			<occupancy>1</occupancy>
-			<temperature_factor>15.75</temperature_factor>
-			<element>O</element>
-			<charge>66</charge>
-			<system_index>1</system_index>
-			<index>4392</index>
-		</item>
-		<item>
-			<is_atom>1</is_atom>
-			<atom_serial_number>1993</atom_serial_number>
-			<alternate_location>32</alternate_location>
-			<atom_name>CZ</atom_name>
-			<residue_name>TYR</residue_name>
-			<chain_identifier>66</chain_identifier>
-			<residue_sequence_number>101</residue_sequence_number>
-			<insertion_code>32</insertion_code>
-			<x>39.734000000000002</x>
-			<y>-8.7110000000000003</y>
-			<z>-2.1320000000000001</z>
-			<radius>1.76</radius>
-			<occupancy>1</occupancy>
-			<temperature_factor>14.73</temperature_factor>
-			<element>C</element>
-			<charge>66</charge>
-			<system_index>1</system_index>
-			<index>4391</index>
+			<index>7181</index>
+			<radius>1.5</radius>
+			<annotated_name>NchP</annotated_name>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -1826,19 +2191,20 @@
 			<alternate_location>32</alternate_location>
 			<atom_name>OD2</atom_name>
 			<residue_name>ASP</residue_name>
-			<chain_identifier>66</chain_identifier>
+			<chain_identifier>B</chain_identifier>
 			<residue_sequence_number>100</residue_sequence_number>
 			<insertion_code>32</insertion_code>
 			<x>46.530999999999999</x>
 			<y>-7.2130000000000001</y>
 			<z>-2.4159999999999999</z>
-			<radius>1.3999999999999999</radius>
 			<occupancy>1</occupancy>
 			<temperature_factor>14.49</temperature_factor>
 			<element>O</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>4380</index>
+			<index>7159</index>
+			<radius>1.3999999999999999</radius>
+			<annotated_name>OchM</annotated_name>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -1846,19 +2212,20 @@
 			<alternate_location>32</alternate_location>
 			<atom_name>CB</atom_name>
 			<residue_name>ASP</residue_name>
-			<chain_identifier>66</chain_identifier>
+			<chain_identifier>B</chain_identifier>
 			<residue_sequence_number>100</residue_sequence_number>
 			<insertion_code>32</insertion_code>
 			<x>45.581000000000003</x>
 			<y>-7.7969999999999997</y>
 			<z>-4.4939999999999998</z>
-			<radius>1.8700000000000001</radius>
 			<occupancy>1</occupancy>
 			<temperature_factor>9.5500000000000007</temperature_factor>
 			<element>C</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>4377</index>
+			<index>7156</index>
+			<radius>1.8700000000000001</radius>
+			<annotated_name>Cali</annotated_name>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -1866,19 +2233,20 @@
 			<alternate_location>32</alternate_location>
 			<atom_name>NH2</atom_name>
 			<residue_name>ARG</residue_name>
-			<chain_identifier>66</chain_identifier>
+			<chain_identifier>B</chain_identifier>
 			<residue_sequence_number>99</residue_sequence_number>
 			<insertion_code>32</insertion_code>
 			<x>51.335999999999999</x>
 			<y>-8.2249999999999996</y>
 			<z>-7.0179999999999998</z>
-			<radius>1.5</radius>
 			<occupancy>1</occupancy>
 			<temperature_factor>37.390000000000001</temperature_factor>
 			<element>N</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>4372</index>
+			<index>7151</index>
+			<radius>1.5</radius>
+			<annotated_name>NchP</annotated_name>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -1886,19 +2254,20 @@
 			<alternate_location>32</alternate_location>
 			<atom_name>CZ</atom_name>
 			<residue_name>ARG</residue_name>
-			<chain_identifier>66</chain_identifier>
+			<chain_identifier>B</chain_identifier>
 			<residue_sequence_number>99</residue_sequence_number>
 			<insertion_code>32</insertion_code>
 			<x>50.558999999999997</x>
 			<y>-7.5460000000000003</y>
 			<z>-7.851</z>
-			<radius>1.76</radius>
 			<occupancy>1</occupancy>
 			<temperature_factor>35.060000000000002</temperature_factor>
 			<element>C</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>4370</index>
+			<index>7149</index>
+			<radius>1.76</radius>
+			<annotated_name>Caro</annotated_name>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -1906,79 +2275,20 @@
 			<alternate_location>32</alternate_location>
 			<atom_name>NE</atom_name>
 			<residue_name>ARG</residue_name>
-			<chain_identifier>66</chain_identifier>
+			<chain_identifier>B</chain_identifier>
 			<residue_sequence_number>99</residue_sequence_number>
 			<insertion_code>32</insertion_code>
 			<x>49.340000000000003</x>
 			<y>-8.0220000000000002</y>
 			<z>-8.0299999999999994</z>
-			<radius>1.5</radius>
 			<occupancy>1</occupancy>
 			<temperature_factor>30.25</temperature_factor>
 			<element>N</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>4369</index>
-		</item>
-		<item>
-			<is_atom>1</is_atom>
-			<atom_serial_number>1955</atom_serial_number>
-			<alternate_location>32</alternate_location>
-			<atom_name>OE2</atom_name>
-			<residue_name>GLU</residue_name>
-			<chain_identifier>66</chain_identifier>
-			<residue_sequence_number>98</residue_sequence_number>
-			<insertion_code>32</insertion_code>
-			<x>39.049999999999997</x>
-			<y>-7.2599999999999998</y>
-			<z>-6.7560000000000002</z>
-			<radius>1.3999999999999999</radius>
-			<occupancy>1</occupancy>
-			<temperature_factor>15.390000000000001</temperature_factor>
-			<element>O</element>
-			<charge>66</charge>
-			<system_index>1</system_index>
-			<index>4361</index>
-		</item>
-		<item>
-			<is_atom>1</is_atom>
-			<atom_serial_number>1952</atom_serial_number>
-			<alternate_location>32</alternate_location>
-			<atom_name>CG</atom_name>
-			<residue_name>GLU</residue_name>
-			<chain_identifier>66</chain_identifier>
-			<residue_sequence_number>98</residue_sequence_number>
-			<insertion_code>32</insertion_code>
-			<x>40.451999999999998</x>
-			<y>-7.1539999999999999</y>
-			<z>-8.673</z>
-			<radius>1.8700000000000001</radius>
-			<occupancy>1</occupancy>
-			<temperature_factor>15.050000000000001</temperature_factor>
-			<element>C</element>
-			<charge>66</charge>
-			<system_index>1</system_index>
-			<index>4358</index>
-		</item>
-		<item>
-			<is_atom>1</is_atom>
-			<atom_serial_number>1951</atom_serial_number>
-			<alternate_location>32</alternate_location>
-			<atom_name>CB</atom_name>
-			<residue_name>GLU</residue_name>
-			<chain_identifier>66</chain_identifier>
-			<residue_sequence_number>98</residue_sequence_number>
-			<insertion_code>32</insertion_code>
-			<x>40.399999999999999</x>
-			<y>-7.6180000000000003</y>
-			<z>-10.144</z>
-			<radius>1.8700000000000001</radius>
-			<occupancy>1</occupancy>
-			<temperature_factor>14.25</temperature_factor>
-			<element>C</element>
-			<charge>66</charge>
-			<system_index>1</system_index>
-			<index>4357</index>
+			<index>7148</index>
+			<radius>1.5</radius>
+			<annotated_name>NchP</annotated_name>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -1986,19 +2296,20 @@
 			<alternate_location>32</alternate_location>
 			<atom_name>OD2</atom_name>
 			<residue_name>ASP</residue_name>
-			<chain_identifier>66</chain_identifier>
+			<chain_identifier>B</chain_identifier>
 			<residue_sequence_number>54</residue_sequence_number>
 			<insertion_code>32</insertion_code>
 			<x>36.969999999999999</x>
 			<y>-18.356000000000002</y>
 			<z>-5.3760000000000003</z>
-			<radius>1.3999999999999999</radius>
 			<occupancy>1</occupancy>
 			<temperature_factor>21.879999999999999</temperature_factor>
 			<element>O</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>4010</index>
+			<index>6789</index>
+			<radius>1.3999999999999999</radius>
+			<annotated_name>OchM</annotated_name>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -2006,19 +2317,20 @@
 			<alternate_location>32</alternate_location>
 			<atom_name>OD1</atom_name>
 			<residue_name>ASP</residue_name>
-			<chain_identifier>66</chain_identifier>
+			<chain_identifier>B</chain_identifier>
 			<residue_sequence_number>54</residue_sequence_number>
 			<insertion_code>32</insertion_code>
 			<x>36.139000000000003</x>
 			<y>-17.809000000000001</y>
 			<z>-7.2629999999999999</z>
-			<radius>1.3999999999999999</radius>
 			<occupancy>1</occupancy>
 			<temperature_factor>19.190000000000001</temperature_factor>
 			<element>O</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>4009</index>
+			<index>6788</index>
+			<radius>1.3999999999999999</radius>
+			<annotated_name>OchM</annotated_name>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -2026,19 +2338,20 @@
 			<alternate_location>32</alternate_location>
 			<atom_name>CG</atom_name>
 			<residue_name>ASP</residue_name>
-			<chain_identifier>66</chain_identifier>
+			<chain_identifier>B</chain_identifier>
 			<residue_sequence_number>54</residue_sequence_number>
 			<insertion_code>32</insertion_code>
 			<x>36.896999999999998</x>
 			<y>-18.497</y>
 			<z>-6.5880000000000001</z>
-			<radius>1.76</radius>
 			<occupancy>1</occupancy>
 			<temperature_factor>20.039999999999999</temperature_factor>
 			<element>C</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>4008</index>
+			<index>6787</index>
+			<radius>1.76</radius>
+			<annotated_name>Caro</annotated_name>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -2046,19 +2359,20 @@
 			<alternate_location>32</alternate_location>
 			<atom_name>N</atom_name>
 			<residue_name>ASP</residue_name>
-			<chain_identifier>66</chain_identifier>
+			<chain_identifier>B</chain_identifier>
 			<residue_sequence_number>54</residue_sequence_number>
 			<insertion_code>32</insertion_code>
 			<x>38.703000000000003</x>
 			<y>-18.199999999999999</y>
 			<z>-9.0310000000000006</z>
-			<radius>1.6499999999999999</radius>
 			<occupancy>1</occupancy>
 			<temperature_factor>19.469999999999999</temperature_factor>
 			<element>N</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>4003</index>
+			<index>6782</index>
+			<radius>1.6499999999999999</radius>
+			<annotated_name>Nhbd</annotated_name>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -2066,59 +2380,20 @@
 			<alternate_location>32</alternate_location>
 			<atom_name>C</atom_name>
 			<residue_name>GLY</residue_name>
-			<chain_identifier>66</chain_identifier>
+			<chain_identifier>B</chain_identifier>
 			<residue_sequence_number>53</residue_sequence_number>
 			<insertion_code>32</insertion_code>
 			<x>39.427999999999997</x>
 			<y>-18.013999999999999</y>
 			<z>-10.135999999999999</z>
-			<radius>1.76</radius>
 			<occupancy>1</occupancy>
 			<temperature_factor>17.739999999999998</temperature_factor>
 			<element>C</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>4001</index>
-		</item>
-		<item>
-			<is_atom>1</is_atom>
-			<atom_serial_number>1496</atom_serial_number>
-			<alternate_location>32</alternate_location>
-			<atom_name>N</atom_name>
-			<residue_name>GLY</residue_name>
-			<chain_identifier>66</chain_identifier>
-			<residue_sequence_number>53</residue_sequence_number>
-			<insertion_code>32</insertion_code>
-			<x>39.103999999999999</x>
-			<y>-15.573</y>
-			<z>-9.8789999999999996</z>
-			<radius>1.6499999999999999</radius>
-			<occupancy>1</occupancy>
-			<temperature_factor>13.65</temperature_factor>
-			<element>N</element>
-			<charge>66</charge>
-			<system_index>1</system_index>
-			<index>3999</index>
-		</item>
-		<item>
-			<is_atom>1</is_atom>
-			<atom_serial_number>1493</atom_serial_number>
-			<alternate_location>32</alternate_location>
-			<atom_name>CH2</atom_name>
-			<residue_name>TRP</residue_name>
-			<chain_identifier>66</chain_identifier>
-			<residue_sequence_number>52</residue_sequence_number>
-			<insertion_code>32</insertion_code>
-			<x>37.037999999999997</x>
-			<y>-10.522</y>
-			<z>-4.944</z>
+			<index>6780</index>
 			<radius>1.76</radius>
-			<occupancy>1</occupancy>
-			<temperature_factor>13.289999999999999</temperature_factor>
-			<element>C</element>
-			<charge>66</charge>
-			<system_index>1</system_index>
-			<index>3998</index>
+			<annotated_name>Cpep</annotated_name>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -2126,39 +2401,20 @@
 			<alternate_location>32</alternate_location>
 			<atom_name>CZ2</atom_name>
 			<residue_name>TRP</residue_name>
-			<chain_identifier>66</chain_identifier>
+			<chain_identifier>B</chain_identifier>
 			<residue_sequence_number>52</residue_sequence_number>
 			<insertion_code>32</insertion_code>
 			<x>35.738999999999997</x>
 			<y>-10.833</y>
 			<z>-5.3120000000000003</z>
-			<radius>1.76</radius>
 			<occupancy>1</occupancy>
 			<temperature_factor>13.369999999999999</temperature_factor>
 			<element>C</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>3996</index>
-		</item>
-		<item>
-			<is_atom>1</is_atom>
-			<atom_serial_number>1489</atom_serial_number>
-			<alternate_location>32</alternate_location>
-			<atom_name>CE2</atom_name>
-			<residue_name>TRP</residue_name>
-			<chain_identifier>66</chain_identifier>
-			<residue_sequence_number>52</residue_sequence_number>
-			<insertion_code>32</insertion_code>
-			<x>35.529000000000003</x>
-			<y>-11.923999999999999</y>
-			<z>-6.149</z>
+			<index>6775</index>
 			<radius>1.76</radius>
-			<occupancy>1</occupancy>
-			<temperature_factor>13.57</temperature_factor>
-			<element>C</element>
-			<charge>66</charge>
-			<system_index>1</system_index>
-			<index>3994</index>
+			<annotated_name>Caro</annotated_name>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -2166,39 +2422,20 @@
 			<alternate_location>32</alternate_location>
 			<atom_name>NE1</atom_name>
 			<residue_name>TRP</residue_name>
-			<chain_identifier>66</chain_identifier>
+			<chain_identifier>B</chain_identifier>
 			<residue_sequence_number>52</residue_sequence_number>
 			<insertion_code>32</insertion_code>
 			<x>34.372</x>
 			<y>-12.398</y>
 			<z>-6.6479999999999997</z>
-			<radius>1.6499999999999999</radius>
 			<occupancy>1</occupancy>
 			<temperature_factor>12.02</temperature_factor>
 			<element>N</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>3993</index>
-		</item>
-		<item>
-			<is_atom>1</is_atom>
-			<atom_serial_number>1487</atom_serial_number>
-			<alternate_location>32</alternate_location>
-			<atom_name>CD2</atom_name>
-			<residue_name>TRP</residue_name>
-			<chain_identifier>66</chain_identifier>
-			<residue_sequence_number>52</residue_sequence_number>
-			<insertion_code>32</insertion_code>
-			<x>36.593000000000004</x>
-			<y>-12.707000000000001</y>
-			<z>-6.6020000000000003</z>
-			<radius>1.76</radius>
-			<occupancy>1</occupancy>
-			<temperature_factor>12.49</temperature_factor>
-			<element>C</element>
-			<charge>66</charge>
-			<system_index>1</system_index>
-			<index>3992</index>
+			<index>6772</index>
+			<radius>1.6499999999999999</radius>
+			<annotated_name>Naro</annotated_name>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -2206,19 +2443,20 @@
 			<alternate_location>32</alternate_location>
 			<atom_name>CD1</atom_name>
 			<residue_name>TRP</residue_name>
-			<chain_identifier>66</chain_identifier>
+			<chain_identifier>B</chain_identifier>
 			<residue_sequence_number>52</residue_sequence_number>
 			<insertion_code>32</insertion_code>
 			<x>34.591000000000001</x>
 			<y>-13.448</y>
 			<z>-7.3920000000000003</z>
-			<radius>1.76</radius>
 			<occupancy>1</occupancy>
 			<temperature_factor>12.9</temperature_factor>
 			<element>C</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>3991</index>
+			<index>6770</index>
+			<radius>1.76</radius>
+			<annotated_name>Caro</annotated_name>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -2226,59 +2464,20 @@
 			<alternate_location>32</alternate_location>
 			<atom_name>CG</atom_name>
 			<residue_name>TRP</residue_name>
-			<chain_identifier>66</chain_identifier>
+			<chain_identifier>B</chain_identifier>
 			<residue_sequence_number>52</residue_sequence_number>
 			<insertion_code>32</insertion_code>
 			<x>35.954000000000001</x>
 			<y>-13.630000000000001</y>
 			<z>-7.3769999999999998</z>
-			<radius>1.76</radius>
 			<occupancy>1</occupancy>
 			<temperature_factor>12.960000000000001</temperature_factor>
 			<element>C</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>3990</index>
-		</item>
-		<item>
-			<is_atom>1</is_atom>
-			<atom_serial_number>1484</atom_serial_number>
-			<alternate_location>32</alternate_location>
-			<atom_name>CB</atom_name>
-			<residue_name>TRP</residue_name>
-			<chain_identifier>66</chain_identifier>
-			<residue_sequence_number>52</residue_sequence_number>
-			<insertion_code>32</insertion_code>
-			<x>36.631999999999998</x>
-			<y>-14.724</y>
-			<z>-8.1950000000000003</z>
-			<radius>1.8700000000000001</radius>
-			<occupancy>1</occupancy>
-			<temperature_factor>12.73</temperature_factor>
-			<element>C</element>
-			<charge>66</charge>
-			<system_index>1</system_index>
-			<index>3989</index>
-		</item>
-		<item>
-			<is_atom>1</is_atom>
-			<atom_serial_number>1299</atom_serial_number>
-			<alternate_location>32</alternate_location>
-			<atom_name>N</atom_name>
-			<residue_name>GLY</residue_name>
-			<chain_identifier>66</chain_identifier>
-			<residue_sequence_number>33</residue_sequence_number>
-			<insertion_code>32</insertion_code>
-			<x>41.064999999999998</x>
-			<y>-11.923999999999999</y>
-			<z>-11.044</z>
-			<radius>1.6499999999999999</radius>
-			<occupancy>1</occupancy>
-			<temperature_factor>14.65</temperature_factor>
-			<element>N</element>
-			<charge>66</charge>
-			<system_index>1</system_index>
-			<index>3835</index>
+			<index>6769</index>
+			<radius>1.76</radius>
+			<annotated_name>Caro</annotated_name>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -2286,19 +2485,20 @@
 			<alternate_location>32</alternate_location>
 			<atom_name>CZ</atom_name>
 			<residue_name>TYR</residue_name>
-			<chain_identifier>66</chain_identifier>
+			<chain_identifier>B</chain_identifier>
 			<residue_sequence_number>32</residue_sequence_number>
 			<insertion_code>32</insertion_code>
 			<x>48.011000000000003</x>
 			<y>-12.032</y>
 			<z>-11.532999999999999</z>
-			<radius>1.76</radius>
 			<occupancy>1</occupancy>
 			<temperature_factor>21.5</temperature_factor>
 			<element>C</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>3833</index>
+			<index>6612</index>
+			<radius>1.76</radius>
+			<annotated_name>Caro</annotated_name>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -2306,19 +2506,20 @@
 			<alternate_location>32</alternate_location>
 			<atom_name>CE2</atom_name>
 			<residue_name>TYR</residue_name>
-			<chain_identifier>66</chain_identifier>
+			<chain_identifier>B</chain_identifier>
 			<residue_sequence_number>32</residue_sequence_number>
 			<insertion_code>32</insertion_code>
 			<x>47.200000000000003</x>
 			<y>-11.036</y>
 			<z>-11.012</z>
-			<radius>1.76</radius>
 			<occupancy>1</occupancy>
 			<temperature_factor>18.329999999999998</temperature_factor>
 			<element>C</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>3832</index>
+			<index>6611</index>
+			<radius>1.76</radius>
+			<annotated_name>Caro</annotated_name>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -2326,19 +2527,20 @@
 			<alternate_location>32</alternate_location>
 			<atom_name>O</atom_name>
 			<residue_name>GLY</residue_name>
-			<chain_identifier>66</chain_identifier>
+			<chain_identifier>B</chain_identifier>
 			<residue_sequence_number>31</residue_sequence_number>
 			<insertion_code>32</insertion_code>
 			<x>45.027000000000001</x>
 			<y>-14.212999999999999</y>
 			<z>-9.484</z>
-			<radius>1.3999999999999999</radius>
 			<occupancy>1</occupancy>
 			<temperature_factor>15.41</temperature_factor>
 			<element>O</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>3822</index>
+			<index>6601</index>
+			<radius>1.3999999999999999</radius>
+			<annotated_name>Opep</annotated_name>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -2346,19 +2548,20 @@
 			<alternate_location>32</alternate_location>
 			<atom_name>CA</atom_name>
 			<residue_name>GLY</residue_name>
-			<chain_identifier>66</chain_identifier>
+			<chain_identifier>B</chain_identifier>
 			<residue_sequence_number>31</residue_sequence_number>
 			<insertion_code>32</insertion_code>
 			<x>45.125999999999998</x>
 			<y>-16.338000000000001</y>
 			<z>-10.518000000000001</z>
-			<radius>1.8700000000000001</radius>
 			<occupancy>1</occupancy>
 			<temperature_factor>15.23</temperature_factor>
 			<element>C</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>3820</index>
+			<index>6599</index>
+			<radius>1.8700000000000001</radius>
+			<annotated_name>Cali</annotated_name>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -2366,19 +2569,20 @@
 			<alternate_location>32</alternate_location>
 			<atom_name>N</atom_name>
 			<residue_name>GLY</residue_name>
-			<chain_identifier>66</chain_identifier>
+			<chain_identifier>B</chain_identifier>
 			<residue_sequence_number>31</residue_sequence_number>
 			<insertion_code>32</insertion_code>
 			<x>44.524000000000001</x>
 			<y>-17.137</y>
 			<z>-11.566000000000001</z>
-			<radius>1.6499999999999999</radius>
 			<occupancy>1</occupancy>
 			<temperature_factor>20.879999999999999</temperature_factor>
 			<element>N</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>3819</index>
+			<index>6598</index>
+			<radius>1.6499999999999999</radius>
+			<annotated_name>Nhbd</annotated_name>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -2386,19 +2590,20 @@
 			<alternate_location>32</alternate_location>
 			<atom_name>O</atom_name>
 			<residue_name>THR</residue_name>
-			<chain_identifier>66</chain_identifier>
+			<chain_identifier>B</chain_identifier>
 			<residue_sequence_number>30</residue_sequence_number>
 			<insertion_code>32</insertion_code>
 			<x>43.036999999999999</x>
 			<y>-18.018000000000001</y>
 			<z>-10.170999999999999</z>
-			<radius>1.3999999999999999</radius>
 			<occupancy>1</occupancy>
 			<temperature_factor>26.719999999999999</temperature_factor>
 			<element>O</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>3815</index>
+			<index>6594</index>
+			<radius>1.3999999999999999</radius>
+			<annotated_name>Opep</annotated_name>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -2406,19 +2611,20 @@
 			<alternate_location>32</alternate_location>
 			<atom_name>C</atom_name>
 			<residue_name>THR</residue_name>
-			<chain_identifier>66</chain_identifier>
+			<chain_identifier>B</chain_identifier>
 			<residue_sequence_number>30</residue_sequence_number>
 			<insertion_code>32</insertion_code>
 			<x>43.527000000000001</x>
 			<y>-18.003</y>
 			<z>-11.315</z>
-			<radius>1.76</radius>
 			<occupancy>1</occupancy>
 			<temperature_factor>24</temperature_factor>
 			<element>C</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>3814</index>
+			<index>6593</index>
+			<radius>1.76</radius>
+			<annotated_name>Cpep</annotated_name>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -2426,19 +2632,20 @@
 			<alternate_location>32</alternate_location>
 			<atom_name>CG2</atom_name>
 			<residue_name>THR</residue_name>
-			<chain_identifier>65</chain_identifier>
+			<chain_identifier>A</chain_identifier>
 			<residue_sequence_number>94</residue_sequence_number>
 			<insertion_code>32</insertion_code>
 			<x>31.765000000000001</x>
 			<y>-8.0210000000000008</y>
 			<z>-5.0270000000000001</z>
-			<radius>1.8700000000000001</radius>
 			<occupancy>1</occupancy>
 			<temperature_factor>20.850000000000001</temperature_factor>
 			<element>C</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>3508</index>
+			<index>6287</index>
+			<radius>1.8700000000000001</radius>
+			<annotated_name>Cali</annotated_name>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -2446,19 +2653,20 @@
 			<alternate_location>32</alternate_location>
 			<atom_name>N</atom_name>
 			<residue_name>THR</residue_name>
-			<chain_identifier>65</chain_identifier>
+			<chain_identifier>A</chain_identifier>
 			<residue_sequence_number>94</residue_sequence_number>
 			<insertion_code>32</insertion_code>
 			<x>30.898</x>
 			<y>-6.5830000000000002</y>
 			<z>-2.3839999999999999</z>
-			<radius>1.6499999999999999</radius>
 			<occupancy>1</occupancy>
 			<temperature_factor>12.42</temperature_factor>
 			<element>N</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>3502</index>
+			<index>6281</index>
+			<radius>1.6499999999999999</radius>
+			<annotated_name>Nhbd</annotated_name>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -2466,19 +2674,20 @@
 			<alternate_location>32</alternate_location>
 			<atom_name>CA</atom_name>
 			<residue_name>SER</residue_name>
-			<chain_identifier>65</chain_identifier>
+			<chain_identifier>A</chain_identifier>
 			<residue_sequence_number>93</residue_sequence_number>
 			<insertion_code>32</insertion_code>
 			<x>32.670999999999999</x>
 			<y>-6.4480000000000004</y>
 			<z>-0.66200000000000003</z>
-			<radius>1.8700000000000001</radius>
 			<occupancy>1</occupancy>
 			<temperature_factor>12.18</temperature_factor>
 			<element>C</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>3497</index>
+			<index>6276</index>
+			<radius>1.8700000000000001</radius>
+			<annotated_name>Cali</annotated_name>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -2486,19 +2695,20 @@
 			<alternate_location>32</alternate_location>
 			<atom_name>N</atom_name>
 			<residue_name>SER</residue_name>
-			<chain_identifier>65</chain_identifier>
+			<chain_identifier>A</chain_identifier>
 			<residue_sequence_number>93</residue_sequence_number>
 			<insertion_code>32</insertion_code>
 			<x>33.613</x>
 			<y>-5.4409999999999998</y>
 			<z>-0.246</z>
-			<radius>1.6499999999999999</radius>
 			<occupancy>1</occupancy>
 			<temperature_factor>11.08</temperature_factor>
 			<element>N</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>3496</index>
+			<index>6275</index>
+			<radius>1.6499999999999999</radius>
+			<annotated_name>Nhbd</annotated_name>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -2506,19 +2716,20 @@
 			<alternate_location>32</alternate_location>
 			<atom_name>CZ2</atom_name>
 			<residue_name>TRP</residue_name>
-			<chain_identifier>65</chain_identifier>
+			<chain_identifier>A</chain_identifier>
 			<residue_sequence_number>92</residue_sequence_number>
 			<insertion_code>32</insertion_code>
 			<x>34.396999999999998</x>
 			<y>-4.6159999999999997</y>
 			<z>5.367</z>
-			<radius>1.76</radius>
 			<occupancy>1</occupancy>
 			<temperature_factor>13.140000000000001</temperature_factor>
 			<element>C</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>3493</index>
+			<index>6272</index>
+			<radius>1.76</radius>
+			<annotated_name>Caro</annotated_name>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -2526,19 +2737,20 @@
 			<alternate_location>32</alternate_location>
 			<atom_name>CE2</atom_name>
 			<residue_name>TRP</residue_name>
-			<chain_identifier>65</chain_identifier>
+			<chain_identifier>A</chain_identifier>
 			<residue_sequence_number>92</residue_sequence_number>
 			<insertion_code>32</insertion_code>
 			<x>33.902000000000001</x>
 			<y>-3.9199999999999999</y>
 			<z>4.2759999999999998</z>
-			<radius>1.76</radius>
 			<occupancy>1</occupancy>
 			<temperature_factor>16.559999999999999</temperature_factor>
 			<element>C</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>3491</index>
+			<index>6270</index>
+			<radius>1.76</radius>
+			<annotated_name>Caro</annotated_name>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -2546,19 +2758,20 @@
 			<alternate_location>32</alternate_location>
 			<atom_name>CE2</atom_name>
 			<residue_name>TYR</residue_name>
-			<chain_identifier>65</chain_identifier>
+			<chain_identifier>A</chain_identifier>
 			<residue_sequence_number>50</residue_sequence_number>
 			<insertion_code>32</insertion_code>
 			<x>45.152999999999999</x>
 			<y>-0.51000000000000001</y>
 			<z>3.2989999999999999</z>
-			<radius>1.76</radius>
 			<occupancy>1</occupancy>
 			<temperature_factor>18.199999999999999</temperature_factor>
 			<element>C</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>3166</index>
+			<index>5945</index>
+			<radius>1.76</radius>
+			<annotated_name>Caro</annotated_name>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -2566,19 +2779,20 @@
 			<alternate_location>32</alternate_location>
 			<atom_name>CD2</atom_name>
 			<residue_name>TYR</residue_name>
-			<chain_identifier>65</chain_identifier>
+			<chain_identifier>A</chain_identifier>
 			<residue_sequence_number>50</residue_sequence_number>
 			<insertion_code>32</insertion_code>
 			<x>45.539999999999999</x>
 			<y>-0.11899999999999999</y>
 			<z>2.0299999999999998</z>
-			<radius>1.76</radius>
 			<occupancy>1</occupancy>
 			<temperature_factor>13.550000000000001</temperature_factor>
 			<element>C</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>3164</index>
+			<index>5943</index>
+			<radius>1.76</radius>
+			<annotated_name>Caro</annotated_name>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -2586,19 +2800,20 @@
 			<alternate_location>32</alternate_location>
 			<atom_name>CB</atom_name>
 			<residue_name>TYR</residue_name>
-			<chain_identifier>65</chain_identifier>
+			<chain_identifier>A</chain_identifier>
 			<residue_sequence_number>50</residue_sequence_number>
 			<insertion_code>32</insertion_code>
 			<x>45.088999999999999</x>
 			<y>0.17100000000000001</y>
 			<z>-0.42799999999999999</z>
-			<radius>1.8700000000000001</radius>
 			<occupancy>1</occupancy>
 			<temperature_factor>13.9</temperature_factor>
 			<element>C</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>3161</index>
+			<index>5940</index>
+			<radius>1.8700000000000001</radius>
+			<annotated_name>Cali</annotated_name>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -2606,19 +2821,20 @@
 			<alternate_location>32</alternate_location>
 			<atom_name>O</atom_name>
 			<residue_name>TYR</residue_name>
-			<chain_identifier>65</chain_identifier>
+			<chain_identifier>A</chain_identifier>
 			<residue_sequence_number>50</residue_sequence_number>
 			<insertion_code>32</insertion_code>
 			<x>45.287999999999997</x>
 			<y>2.754</y>
 			<z>0.52100000000000002</z>
-			<radius>1.3999999999999999</radius>
 			<occupancy>1</occupancy>
 			<temperature_factor>14.44</temperature_factor>
 			<element>O</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>3160</index>
+			<index>5939</index>
+			<radius>1.3999999999999999</radius>
+			<annotated_name>Opep</annotated_name>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -2626,19 +2842,20 @@
 			<alternate_location>32</alternate_location>
 			<atom_name>CE2</atom_name>
 			<residue_name>TYR</residue_name>
-			<chain_identifier>65</chain_identifier>
+			<chain_identifier>A</chain_identifier>
 			<residue_sequence_number>49</residue_sequence_number>
 			<insertion_code>32</insertion_code>
 			<x>48.215000000000003</x>
 			<y>-1.1879999999999999</y>
 			<z>-3.746</z>
-			<radius>1.76</radius>
 			<occupancy>1</occupancy>
 			<temperature_factor>19.07</temperature_factor>
 			<element>C</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>3154</index>
+			<index>5933</index>
+			<radius>1.76</radius>
+			<annotated_name>Caro</annotated_name>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -2646,19 +2863,20 @@
 			<alternate_location>32</alternate_location>
 			<atom_name>CG</atom_name>
 			<residue_name>ASN</residue_name>
-			<chain_identifier>65</chain_identifier>
+			<chain_identifier>A</chain_identifier>
 			<residue_sequence_number>31</residue_sequence_number>
 			<insertion_code>32</insertion_code>
 			<x>42.228999999999999</x>
 			<y>2.9990000000000001</y>
 			<z>4.5279999999999996</z>
-			<radius>1.76</radius>
 			<occupancy>1</occupancy>
 			<temperature_factor>31.57</temperature_factor>
 			<element>C</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>2997</index>
+			<index>5776</index>
+			<radius>1.76</radius>
+			<annotated_name>Caro</annotated_name>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -2666,19 +2884,20 @@
 			<alternate_location>32</alternate_location>
 			<atom_name>CB</atom_name>
 			<residue_name>ASN</residue_name>
-			<chain_identifier>65</chain_identifier>
+			<chain_identifier>A</chain_identifier>
 			<residue_sequence_number>31</residue_sequence_number>
 			<insertion_code>32</insertion_code>
 			<x>41.726999999999997</x>
 			<y>1.8560000000000001</y>
 			<z>3.6829999999999998</z>
-			<radius>1.8700000000000001</radius>
 			<occupancy>1</occupancy>
 			<temperature_factor>24.780000000000001</temperature_factor>
 			<element>C</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>2996</index>
+			<index>5775</index>
+			<radius>1.8700000000000001</radius>
+			<annotated_name>Cali</annotated_name>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -2686,19 +2905,20 @@
 			<alternate_location>32</alternate_location>
 			<atom_name>CE1</atom_name>
 			<residue_name>HIS</residue_name>
-			<chain_identifier>65</chain_identifier>
+			<chain_identifier>A</chain_identifier>
 			<residue_sequence_number>30</residue_sequence_number>
 			<insertion_code>32</insertion_code>
 			<x>35.302</x>
 			<y>-1.5720000000000001</y>
 			<z>8.3889999999999993</z>
-			<radius>1.76</radius>
 			<occupancy>1</occupancy>
 			<temperature_factor>18.5</temperature_factor>
 			<element>C</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>2990</index>
+			<index>5769</index>
+			<radius>1.76</radius>
+			<annotated_name>Caro</annotated_name>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -2706,19 +2926,20 @@
 			<alternate_location>32</alternate_location>
 			<atom_name>ND1</atom_name>
 			<residue_name>HIS</residue_name>
-			<chain_identifier>65</chain_identifier>
+			<chain_identifier>A</chain_identifier>
 			<residue_sequence_number>30</residue_sequence_number>
 			<insertion_code>32</insertion_code>
 			<x>36.497999999999998</x>
 			<y>-1.3839999999999999</y>
 			<z>7.9059999999999997</z>
-			<radius>1.6499999999999999</radius>
 			<occupancy>1</occupancy>
 			<temperature_factor>20.309999999999999</temperature_factor>
 			<element>N</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>2988</index>
+			<index>5767</index>
+			<radius>1.6499999999999999</radius>
+			<annotated_name>Naro</annotated_name>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -2726,19 +2947,20 @@
 			<alternate_location>32</alternate_location>
 			<atom_name>C</atom_name>
 			<residue_name>HIS</residue_name>
-			<chain_identifier>65</chain_identifier>
+			<chain_identifier>A</chain_identifier>
 			<residue_sequence_number>30</residue_sequence_number>
 			<insertion_code>32</insertion_code>
 			<x>39.017000000000003</x>
 			<y>0.67800000000000005</y>
 			<z>4.452</z>
-			<radius>1.76</radius>
 			<occupancy>1</occupancy>
 			<temperature_factor>16.870000000000001</temperature_factor>
 			<element>C</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>2984</index>
+			<index>5763</index>
+			<radius>1.76</radius>
+			<annotated_name>Cpep</annotated_name>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -2746,21 +2968,22 @@
 			<alternate_location>32</alternate_location>
 			<atom_name>CB</atom_name>
 			<residue_name>HIS</residue_name>
-			<chain_identifier>65</chain_identifier>
+			<chain_identifier>A</chain_identifier>
 			<residue_sequence_number>30</residue_sequence_number>
 			<insertion_code>32</insertion_code>
 			<x>37.499000000000002</x>
 			<y>-0.96299999999999997</y>
 			<z>5.5979999999999999</z>
-			<radius>1.8700000000000001</radius>
 			<occupancy>1</occupancy>
 			<temperature_factor>16.670000000000002</temperature_factor>
 			<element>C</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>2986</index>
+			<index>5765</index>
+			<radius>1.8700000000000001</radius>
+			<annotated_name>Cali</annotated_name>
 		</item>
 	</cells_of_shell>
-</atom_shelling_forest>
+</ball_shelling_forest>
 </boost_serialization>
 

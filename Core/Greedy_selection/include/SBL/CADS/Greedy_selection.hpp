@@ -1,3 +1,27 @@
+// Copyright (c) 2008-2014 Inria Sophia Antipolis - Méditerranée (France).
+// All rights reserved.
+//
+// This file is part of the STRUCTURAL BIOINFORMATICS LIBRARY (SBL, see http://sbl.inria.fr).
+// Inria freely grants, for the duration of the copyright, the worldwide non-exclusive right
+// to use this file for non-commercial research purposes only.
+// This file remains at your institution and is not published, distributed, 
+// or otherwise transferred or made available to other than institution employees
+// and students involved in research under your supervision.
+//
+// NO COMMERCIAL USE, EXPLOITATION NOR DISTRIBUTION IS AUTHORIZED BY THIS LICENSE. 
+// PLEASE CONTACT Inria IF SUCH USE IS DESIRED (sbl-contact@inria.fr).
+//
+// This file is provided "as is" and user undertakes to use the file on its own and entire liability. 
+// Any express or implied warranties, including, but not limited to, the implied warranties of merchantability 
+// and fitness for a particular purpose are disclaimed.
+//
+// You should have received a copy of the license along with SBL (see LICENSE.txt). 
+// If not, see <http://sbl.inria.fr/license>
+//
+// Author(s)     : Frédéric Cazals <frederic.cazals@inria.fr>
+//                 Tom Dreyfus <tom.dreyfus@inria.fr>
+//                
+//                
 #ifndef _SBL_CADS_GREEDY_SELECTION_HPP_
 #define _SBL_CADS_GREEDY_SELECTION_HPP_
 
@@ -43,6 +67,11 @@
 
 #ifndef _SBL_CADS_UNION_FIND_HPP_
 #include <SBL/CADS/Union_find.hpp>
+#endif
+
+#ifndef _CGAL_UNCERTAIN_H_
+#define _CGAL_UNCERTAIN_H_
+#include <CGAL/Uncertain.h>
 #endif
 
 namespace SBL
@@ -97,7 +126,7 @@ namespace SBL
 
     private:
 
-      struct Arrangement_property;
+      class Arrangement_property;
 
       typedef boost::property
       <boost::edge_index_t, int, 
@@ -123,7 +152,7 @@ namespace SBL
       typedef typename Intersection_graph_traits::
       out_edge_iterator                                    Out_edges_iterator;
 
-      struct Is_larger_weight;
+      class Is_larger_weight;
 
       typedef std::set<Vertex, Is_larger_weight>           Priority_queue;
 
@@ -161,8 +190,8 @@ namespace SBL
 
       template <class InputIterator>
       inline T_Greedy_selection(InputIterator begin, InputIterator end,
-				GetWeightOfArrangement* get_weight,
-				GetOverlappingArrangements* get_overlap);
+				GetWeightOfArrangement* get_weight = NULL,
+				GetOverlappingArrangements* get_overlap = NULL);
 
       inline ~T_Greedy_selection(void);
 
@@ -227,22 +256,22 @@ namespace SBL
     };//end class T_Greedy_selection
 
     template <class Arrangement, class GetWeightOfArrangement, class GetOverlappingArrangements>
-    struct T_Greedy_selection<Arrangement, GetWeightOfArrangement, GetOverlappingArrangements>::Arrangement_property
+    class T_Greedy_selection<Arrangement, GetWeightOfArrangement, GetOverlappingArrangements>::Arrangement_property
     {
 
     private:
 
       Arrangement             m_A;
 
-      bool                    m_is_selected;
-
-      std::list<Arrangement>  m_selected_neighbors;
-
       FT                      m_weight;
 
       GetWeightOfArrangement* m_get_weight;
+
+      bool                    m_is_selected;
     
       bool                    m_has_new_neighbors;
+
+      std::list<Arrangement>  m_selected_neighbors;
 
     public:
 
@@ -344,10 +373,10 @@ namespace SBL
 	  return false;
       }
 
-    };//end struct Arrangement_property
+    };//end class Arrangement_property
 
     template <class Arrangement, class GetWeightOfArrangement, class GetOverlappingArrangements>
-    struct T_Greedy_selection<Arrangement, GetWeightOfArrangement, GetOverlappingArrangements>::Is_larger_weight
+    class T_Greedy_selection<Arrangement, GetWeightOfArrangement, GetOverlappingArrangements>::Is_larger_weight
     {
 
     private:
@@ -373,17 +402,17 @@ namespace SBL
 	  return v < u;
       }
 
-    };//end struct Is_larger_weight
+    };//end class Is_larger_weight
 
     template <class Arrangement, class GetWeightOfArrangement, class GetOverlappingArrangements>
     template <class InputIterator>
     T_Greedy_selection<Arrangement, GetWeightOfArrangement, GetOverlappingArrangements>::
     T_Greedy_selection(InputIterator begin, InputIterator end, 
-		       GetWeightOfArrangement* get_weight = NULL, 
-		       GetOverlappingArrangements* get_overlap = NULL)
-      : m_get_weight((get_weight == NULL) ? new GetWeightOfArrangement() : get_weight),
+		       GetWeightOfArrangement* get_weight, 
+		       GetOverlappingArrangements* get_overlap)
+      : m_get_weight((get_weight == NULL) ? (new GetWeightOfArrangement()) : get_weight),
+	m_get_overlap((get_overlap == NULL) ? (new GetOverlappingArrangements(begin, end)) : get_overlap),
 	m_is_internal_get_weight(get_weight == NULL),
-	m_get_overlap((get_overlap == NULL) ? new GetOverlappingArrangements(begin, end) : get_overlap),
 	m_is_internal_get_overlap(get_overlap == NULL),
 	m_priority_queue(this->m_graph),
 	m_selection_weight(0)
@@ -469,7 +498,9 @@ namespace SBL
 	      d.resize(boost::num_vertices(this->m_graph));
 	    
 	      boost::dijkstra_shortest_paths(this->m_graph, (*it)->get_union_find_index(), 
-					     boost::predecessor_map(&p[0]).distance_map(&d[0]));
+					     boost::predecessor_map(boost::make_iterator_property_map(p.begin(), boost::get(boost::vertex_index, this->m_graph))).
+					     distance_map(boost::make_iterator_property_map(d.begin(), boost::get(boost::vertex_index, this->m_graph))));
+
 	      
 	      for(typename Union_find::Leaders_iterator
 		    leader_jt = leader_it; 

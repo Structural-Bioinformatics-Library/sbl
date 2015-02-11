@@ -1,3 +1,4 @@
+message(STATUS "Looking for BLN library...")
 
     if(NOT EXISTS ${BLN_DIR})
        set(BLN_DIR ${SBL_DIR}/Third_party_libraries/BLN)
@@ -5,6 +6,7 @@
     find_package(BLN)
     if(BLN_FOUND)
       include( ${BLN_USE_FILE} )
+      message(STATUS "BLN library found: $ENV{BLN_DIR}")
       message(STATUS "Building BLN within SBL")
       set(SBL_COMMON_LIBS ${SBL_COMMON_LIBS} BLN)
     else()

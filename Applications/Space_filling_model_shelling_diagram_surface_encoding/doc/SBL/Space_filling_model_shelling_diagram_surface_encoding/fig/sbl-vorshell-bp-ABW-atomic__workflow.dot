@@ -1,0 +1,34 @@
+digraph G {
+rankdir=LR;
+graph [label=< <font color="black"><b>sbl-vorshell-bp-ABW-atomic: Workflow</b></font> >];
+graph [overlap=false];
+graph [ratio=0.5];
+0[fontsize=10, label=< <font color="black"><b>Start</b></font>>, shape=diamond, fillcolor=gray, style=filled];
+1[fontsize=10, label=< <font color="black"><b>End</b></font>>, shape=diamond, fillcolor=gray, style=filled];
+2[fontsize=10, label=< <font color="black"><b>Annotations Loader</b></font><br/><font color="black">--annotated-names<br align="left"/>--atomic-group-radii<br align="left"/></font> >, shape=rectangle, URL="\ref SBL::Models::T_Particle_annotator_collector"];
+3[fontsize=10, label=< <font color="black"><b>Molecule File Loader</b></font><br/><font color="black">--filename<br align="left"/>--filename-list<br align="left"/>--no-water<br align="left"/>--hetatoms<br align="left"/>--hydrogens<br align="left"/>--alternate<br align="left"/>--occupancy-policy<br align="left"/>--B-factor-limit<br align="left"/>--radius-water<br align="left"/>--model-number<br align="left"/>--load-chains<br align="left"/></font> >, shape=rectangle, URL="\ref SBL::Models::T_PDB_file_loader"];
+4[fontsize=10, label=< <font color="black"><b>AND</b></font>>, shape=triangle, fillcolor=gray, style=filled];
+5[fontsize=10, label=< <font color="black"><b>Labels Loader</b></font><br/><font color="black">--partners<br align="left"/></font> >, shape=rectangle, URL="\ref SBL::Models::T_Primitive_labels_loader"];
+6[fontsize=10, label=< <font color="black"><b>Alpha Complex</b></font><br/><font color="black">--alpha<br align="left"/></font> >, URL="\ref SBL::Modules::T_Alpha_complex_of_molecular_model_module"];
+7[fontsize=10, label=< <font color="black"><b>AND</b></font>>, shape=triangle, fillcolor=gray, style=filled];
+8[fontsize=10, label=< <font color="black"><b>Structure Classifier</b></font>>, URL="\ref SBL::Modules::T_Molecular_structure_classifier_module"];
+9[fontsize=10, label=< <font color="black"><b>Alpha Complex of Partner</b></font>>, URL="\ref SBL::Modules::T_Alpha_complex_of_molecular_model_module"];
+10[fontsize=10, label=< <font color="black"><b>Boundary of Partner</b></font><br/><font color="black">--boundary-drawer<br align="left"/></font> >, URL="\ref SBL::Modules::T_Union_of_balls_boundary_3_module"];
+11[fontsize=10, label=< <font color="black"><b>AND</b></font>>, shape=triangle, fillcolor=gray, style=filled];
+12[fontsize=10, label=< <font color="black"><b>Shelling of Patch at Interface</b></font><br/><font color="black">--no-boundary-shell<br align="left"/>--is-tree<br align="left"/>--minimal-shell-size<br align="left"/>--report-face-shelling-forest<br align="left"/>--patch-drawer<br align="left"/></font> >, URL="\ref SBL::Modules::T_Union_of_balls_boundary_patch_shelling_3_module"];
+0->2 ;
+0->3 ;
+2->4 ;
+3->4 ;
+0->5 ;
+4->6 [fontsize=10, label="annotated molecule"];
+5->7 ;
+6->7 ;
+7->8 [fontsize=10, label="labels and molecular model"];
+8->9 [fontsize=10, label="root partners", color="#000000:#333333:#666666:#999999"];
+9->10 [fontsize=10, label="alpha-complex of partner"];
+8->11 ;
+10->11 ;
+11->12 [fontsize=10, label="boundary and interfaces", color="#000000:#333333:#666666:#999999"];
+12->1 ;
+}
