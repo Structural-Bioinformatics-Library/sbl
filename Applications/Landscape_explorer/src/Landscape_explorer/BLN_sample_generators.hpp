@@ -13,7 +13,6 @@ public:
   typedef ELSample          EL_sample;  
   typedef NumberType        FT;
   bool m_initialize;
-  const static int n = NATOMS;
   typedef CGAL::Box_intersection_d::Box_d<FT, BLN_DIMENSION> Bounding_box_d;
   typedef boost::mt19937 RNGType;
 
@@ -65,22 +64,22 @@ public:
 
     
     // cartesian coords
-    double q[3*n];
+    double q[3*NATOMS];
     
     // internal coords
-    double myga_ic[3*n];
+    double myga_ic[3*NATOMS];
   
     m_bln_toolbox.get_randombln(myga_ic, q);
 
     std::vector<FT> coords;
 
-    for(unsigned i = 0; i < 3*n; i++ ) { 
+    for(unsigned i = 0; i < 3*NATOMS; i++ ) { 
       coords.push_back(q[i]);
     }
   
     EL_sample p;
     SBL::Models::default_sample(p);
-    SBL::Models::make_sample(3*n, coords.begin(), coords.end(), p);
+    SBL::Models::make_sample(3*NATOMS, coords.begin(), coords.end(), p);
     return p;
   }
 

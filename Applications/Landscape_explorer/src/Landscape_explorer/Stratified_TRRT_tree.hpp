@@ -193,7 +193,7 @@ public:
 
     // (*this->m_log) << "update stop" << std::endl;
     
-    stop.update(this->number_of_samples());
+    stop.update(*this);
 
     return true;
   }
