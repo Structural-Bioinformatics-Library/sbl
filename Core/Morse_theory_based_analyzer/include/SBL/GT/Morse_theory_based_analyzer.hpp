@@ -418,9 +418,6 @@ namespace SBL
 		      
 		      this->m_persistence_diagram.insert(std::make_pair(min_dying, saddle_merging));
 #ifndef NDEBUG
-		      std::cout << "v < leader_u: " << std::endl;
-		      std::cout << "min dying is: " << min_dying << std::endl;
-		      std::cout << "saddle_merging is: " << saddle_merging << std::endl;
 		      assert(this->m_not_persistent_vertices.find(min_dying) == this->m_not_persistent_vertices.end());
 		      assert(this->m_not_persistent_vertices.find(saddle_merging) == this->m_not_persistent_vertices.end());
 		      this->m_not_persistent_vertices.insert(min_dying);
@@ -442,9 +439,6 @@ namespace SBL
 
 		      this->m_persistence_diagram.insert(std::make_pair(min_dying, saddle_merging));
 #ifndef NDEBUG
-		      std::cout << "leader_u <= v: " << uf_minima[leader_u->get_union_find_index()] << " " << leader_u->data() << std::endl;
-		      std::cout << "min dying is: " << min_dying << std::endl;
-		      std::cout << "saddle_merging is: " << saddle_merging << std::endl;
 		      assert(this->m_not_persistent_vertices.find(min_dying) == this->m_not_persistent_vertices.end());
 		      assert(this->m_not_persistent_vertices.find(saddle_merging) == this->m_not_persistent_vertices.end());
 		      this->m_not_persistent_vertices.insert(min_dying);
@@ -460,10 +454,11 @@ namespace SBL
 		  //this means that leader_u was already visited and
 		  //its associated minimum was already set to the
 		  //minimum it merges to
-		  if(uf_minima[leader_u->get_union_find_index()] != leader_u->data())
-		    uf_minima[v->get_union_find_index()] = uf_minima[leader_u->get_union_find_index()];
-		  else
+		  if(this->m_complex->get_Morse_function_value(uf_minima[v->get_union_find_index()]) ==
+		     this->m_complex->get_Morse_function_value(uf_minima[leader_u->get_union_find_index()]))
 		    uf_minima[leader_u->get_union_find_index()] = uf_minima[v->get_union_find_index()];
+		  else
+		    uf_minima[v->get_union_find_index()] = uf_minima[leader_u->get_union_find_index()];
 
 		}
 		  

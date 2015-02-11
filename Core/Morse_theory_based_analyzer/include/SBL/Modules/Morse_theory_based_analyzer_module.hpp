@@ -932,13 +932,6 @@ namespace SBL
       else
 	this->show_disconnectivity_forest(this->m_analyzer->get_disconnectivity_forest(), prefix, false);
 
-      //DEBUG
-      for(typename Morse_theory_based_analyzer::Persistence_diagram::const_iterator
-	    it = this->m_analyzer->get_persistence_diagram().begin(); it != this->m_analyzer->get_persistence_diagram().end(); it++)
-	{
-	  std::cout << it->first << " " << it->second << std::endl;
-	}
-
       //Report the stable manifold partition
       if(Self::s_report_full_basins)
 	{
