@@ -113,23 +113,23 @@ public:
     this->set_energy(p);
     return SBL::Models::get_sample(p).get_height();
   }
-  template<class SampleSelector, class SampleExtender, class AcceptTest, class StopCriterion>
-  inline void update_params(SampleSelector& select, SampleExtender& extend, AcceptTest& accept, StopCriterion& stop){
-    unsigned l = change_layer();
+  // template<class SampleSelector, class SampleExtender, class AcceptTest, class StopCriterion>
+  // inline void update_params(SampleSelector& select, SampleExtender& extend, AcceptTest& accept, StopCriterion& stop){
+  //   unsigned l = change_layer();
     
-    select.update_layer(l);
-    accept.update(l);
+  //   select.update_layer(l);
+  //   accept.update(l);
     
 
-    // (*this->m_log) << "update extend" << std::endl;
+  //   // (*this->m_log) << "update extend" << std::endl;
 
-    extend.update(select[l].get_delta());
+  //   extend.update(select[l].get_delta());
 
-    // (*this->m_log) << "update stop" << std::endl;
+  //   // (*this->m_log) << "update stop" << std::endl;
     
-    stop.update(this->number_of_samples());
+  //   stop.update(this->number_of_samples());
     
-  }
+  // }
 
   inline bool init(){
     return (m_trees[1].nb_of_samples() == 0);
