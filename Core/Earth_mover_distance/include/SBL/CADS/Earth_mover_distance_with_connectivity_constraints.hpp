@@ -23,7 +23,6 @@
 #include <boost/archive/xml_iarchive.hpp>
 #include <boost/graph/adj_list_serialize.hpp>
 
-#include <boost/timer/timer.hpp>
 #include "Earth_mover_distance_transportation_plan.hpp"
 
 using namespace std;
@@ -134,12 +133,6 @@ protected:
   // The result
   Transportation_plan tplan;
 
-  // statistics
-  boost::timer::cpu_timer timer;
-  typedef boost::chrono::duration<double> Seconds; 
-  double running_time;
-
-
 public:
 #warning ("TD. new graph created but not deleted, waiting a cleaner solution")
   T_Earth_mover_distance_with_connectivity_constraints()
@@ -196,8 +189,6 @@ public:
 
       ar & boost::serialization::make_nvp("fname-source", fname_source);
       ar & boost::serialization::make_nvp("fname-demand", fname_demand);
-
-      ar & boost::serialization::make_nvp("running-time", running_time);
       
       std::list<EMD_CC_stat_triple>  stat_triples = tplan.get_stat_triples();
       ar & boost::serialization::make_nvp("stat-triples", stat_triples);
@@ -451,7 +442,6 @@ run_greedy_main(Algorithm_type algo_type, Edge_selection_strategy est, Recursion
     out << boost::format("\n+++Running algo %s with edge selection %s\n\n")
       % ((algo_type==AT_regular)?"regular":"star") % ((est==ESS_min_cost)?"one":"two");
 
-  timer.start();
   //this->init_static_masses(); //useless since the weight of the inisital vertices do not change
   this->init_graph_related_DS(out, verbose);
   this->compute_flow_unit_costs();
@@ -468,12 +458,6 @@ run_greedy_main(Algorithm_type algo_type, Edge_selection_strategy est, Recursion
   _run_greedy(0.0,0.0);
   _run_greedy(borneCoutMax,borneCoutMax);
   _run_greedy(0.0,borneCoutMax);
-
-  timer.stop();
-  Seconds seconds = boost::chrono::nanoseconds(timer.elapsed().user);
-  this->running_time = seconds.count();
-  if(verbose)
-    out << "Timing in seconds is " << running_time << "s\n\n";
 
   double flotMaxAvant = 0.0;
   std::map<double,double>::iterator

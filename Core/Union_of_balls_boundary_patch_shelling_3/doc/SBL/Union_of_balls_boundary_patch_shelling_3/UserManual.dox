@@ -10,13 +10,133 @@
 \tableofcontents
 
 
+\section sec-patch-shelling-intro Goals
+
 Hierarchical vorshell: means that we explore all the possible
 interfaces between the roots of the partners' labels forest and report
 the different binding patches. For each binding patch, we then
 decompose the binding patch following the primitive labels and do the
 stats related to the primitive labels.
 
-Here, you should provide the User Manual of your package.
+\section sec-patch-shelling-algos Algorithms
+
+The algorithm follows five steps:
+
+\li Step 1: 
+
+       Computes the CCBS of binding patches of the two partners using Union-Find over the halfedges.
+
+       The CCBs are simply computed using Union-Find operations over
+       the half-edges bounding the binding patch.  As mentioned in
+       T_Space_filling_model_shelling_diagram_surface_encoding_manager::step_4_build_binding_patches_boundaries
+       , the class SBL::CADS::T_Union_find_specializes<\TParam{T}> is
+       used, where \TParam{T} is the base half-edge type of the
+       HDS. The vertices of the Union-Find structure inherits from
+       this base half-edge type and then are used as half-edges
+       themselves.
+
+\li Step 2: 
+
+       Computes the CCS of binding patches of the two partners using Union-Find over the faces.
+
+       The CCs are also computed using Union-Find operations by
+       connecting all the faces of the HDS in a patch sharing opposite
+       half-edges. Again, the class
+       SBL::CADS::T_Union_find_specializes<\TParam{T}> is used, where
+       \TParam{T} is the base face type of the HDS.
+
+\li Step 3: 
+
+       Marks the largest CCB for each binding patch of the two partners.
+
+       The largest CCB of each CC is marked as the boundary of the CC,
+       all other CCBs being considered as holes. As mentionned in
+       section \ref sec-patches-properties, only marking the faces of
+       the largest CCB is not sufficient for computing the shelling
+       forest. This step is done as follows:
+
+       \li for each CC, we find the largest CCB bounding the CC;
+
+       \li we glue together the CCBS having each one halfedge bounding
+       the same particle: in this way, we glue the holes to larger
+       CCBS sharing a common particle;
+
+       \li we mark the faces bounding a halfedge in the recorded
+       largest CCBS as at the boundary of its CC;
+
+       \li if a binding patch has no boundary, we mark all the faces
+       of the corresponding CC as at the boundary of this CC;
+
+\li Step 4: 
+
+       Builds the Face Shelling Forests of the two partners using the SBL::CADS::T_Cell_complex_shelling_diagram builder.
+
+       The face shelling forest is computed using the package
+       \refPackage{Cell_complex_shelling_diagram}. This package
+       provides data structures and algorithms for computing the
+       shelling order diagram of the (d,d-1)-skeleton of a cell
+       complex of dimension d. In particular, the class
+       SBL::CADS::T_Cell_complex_shelling_diagram<\TParam{Cell},\TParam{IsLowerCell}>
+       allows to construct such a diagram from a given cell
+       complex. The parameter \TParam{Cell} is the representation of
+       the cell in the cell-complex, that is a face of the HDS in this
+       case. The parameter \TParam{IsLowerCell} is a less-operator for
+       the cells and is set by default to the default less operator,
+       if any. (NB: this operator is a <em>less</em> operator, not an
+       operator checking that a cell is a face of codimension one of
+       another cell.)`
+
+       The construction of the shelling order diagram is done with the
+       method SBL::CADS::T_Cell_complex_shelling_diagram::build
+       <\TParam{CellComplexTraits}>(CellComplexTraits::Cell_complex)
+       that performs the following operations:
+
+       \li compute the dual graph of the (d,d-1)-skeleton of the input
+       cell complex, where all cells located on the boundary are glued
+       into a unique vertex called the boundary vertex.
+
+       \li compute the distance of all vertices of the dual graph from
+       the boundary vertex and set the shelling order of each cell
+       following this distance,
+
+       \li compute the connected components of cells having the same
+       shelling order using Union-Find operations, and create one
+       shell per connected component,
+
+       \li link the shells of consecutive orders that are incident,
+       i.e having at least two cells that are neighbors in the cell
+       complex.
+
+       For the requirements of the template parameter
+       \TParam{CellComplexTraits}, see the package
+       \refPackage{Cell_complex_shelling_diagram}.
+
+\li Step 5: 
+    
+       Builds the Atom Shelling Forests of the two partners by editing the corresponding Face Shelling Forests.
+
+       The atom shelling tree is also computed using the package
+       \refPackage{Cell_complex_shelling_diagram}. However, since the
+       topology of the atom shelling tree can be deduced from the
+       topology of the face shelling forest, we use the edit
+       properties of the class
+       SBL::CADS::T_Cell_complex_shelling_diagram. In particular, one
+       can:
+
+       \li copy a tree rooted at a given shell into a new
+       SBL::CADS::T_Cell_complex_shelling_diagram (note that the
+       shells in the new diagram will be empty, only the topology is
+       copied),
+
+       \li add any cell to a given shell,
+   
+       \li remove the empty shells that are not incident to any shell
+       of higher order,
+   
+       \li reorder all the shells incident to a given shell of lower
+       order by increasing size of cells,
+
+       These four operations yield the atom shelling tree.
 
 \endPackageUserManual{Union_of_balls_boundary_patch_shelling_3}
 */

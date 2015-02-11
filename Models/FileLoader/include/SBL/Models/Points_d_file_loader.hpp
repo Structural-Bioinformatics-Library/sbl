@@ -1,3 +1,27 @@
+// Copyright (c) 2008-2014 Inria Sophia Antipolis - Méditerranée (France).
+// All rights reserved.
+//
+// This file is part of the STRUCTURAL BIOINFORMATICS LIBRARY (SBL, see http://sbl.inria.fr).
+// Inria freely grants, for the duration of the copyright, the worldwide non-exclusive right
+// to use this file for non-commercial research purposes only.
+// This file remains at your institution and is not published, distributed, 
+// or otherwise transferred or made available to other than institution employees
+// and students involved in research under your supervision.
+//
+// NO COMMERCIAL USE, EXPLOITATION NOR DISTRIBUTION IS AUTHORIZED BY THIS LICENSE. 
+// PLEASE CONTACT Inria IF SUCH USE IS DESIRED (sbl-contact@inria.fr).
+//
+// This file is provided "as is" and user undertakes to use the file on its own and entire liability. 
+// Any express or implied warranties, including, but not limited to, the implied warranties of merchantability 
+// and fitness for a particular purpose are disclaimed.
+//
+// You should have received a copy of the license along with SBL (see LICENSE.txt). 
+// If not, see <http://sbl.inria.fr/license>
+//
+// Author(s)     : Frédéric Cazals <frederic.cazals@inria.fr>
+//                 Tom Dreyfus <tom.dreyfus@inria.fr>
+//                
+//                
 #ifndef _SBL_MODELS_POINTS_D_FILE_LOADER_HPP_
 #define _SBL_MODELS_POINTS_D_FILE_LOADER_HPP_
 
@@ -52,7 +76,7 @@ namespace SBL
 
 
     /**
-       \addPackageComponent{FileLoader, T_Points_d_file_loader,
+       \addLoader{FileLoader, T_Points_d_file_loader,
        Loader for one or more txt files listing dD points,
 
        \tparam PointD  Representation of a points in dimension D.
@@ -82,7 +106,7 @@ namespace SBL
     private:
 
       //! File names listing the points.
-      std::vector<std::string>                    m_file_names;
+      static std::vector<std::string>             s_file_names;
 
       //! Containers for the points, one per file.
       std::vector<Point_d_vector>                 m_points;
@@ -111,6 +135,10 @@ namespace SBL
     
     public:
 
+      inline boost::program_options::options_description add_options(void)const;
+
+      inline std::string get_name(void)const;
+
       //! Access to the output prefix of this loader.
       inline std::string get_output_prefix(void)const;
 
@@ -123,7 +151,7 @@ namespace SBL
       //! Access to all the containers of points (const).
       inline std::vector<std::string>& get_file_names(void)
       {
-	return this->m_file_names;
+	return Self::s_file_names;
       }
 
       //! Access to all the containers of points (const).
@@ -160,14 +188,25 @@ namespace SBL
     //Implementation
 
     template <class PointD>
+    std::vector<std::string> T_Points_d_file_loader<PointD>::s_file_names;
+
+    template <class PointD>
     T_Points_d_file_loader<PointD>::
     T_Points_d_file_loader(void)
-      : Base("D-dimensional Points loader")
+      : Base()
     {
-      Base::get_options()->add_options()
+    }
+
+    template <class PointD>
+    boost::program_options::options_description
+    T_Points_d_file_loader<PointD>::add_options(void)const
+    {
+      boost::program_options::options_description options( "D-dimensional Points loader");
+      options.add_options()
 	("points-file",
-	 boost::program_options::value<std::vector<std::string> >(&this->m_file_names), 
+	 boost::program_options::value<std::vector<std::string> >(&Self::s_file_names), 
 	 "Input text file of d-dimensional points ");
+      return options;
     }
 
     template <class PointD>
@@ -233,17 +272,25 @@ namespace SBL
     template <class PointD>
     std::string
     T_Points_d_file_loader<PointD>::
+    get_name(void)const
+    {
+      return "SBL::Models::T_Points_d_file_loader";
+    }
+
+    template <class PointD>
+    std::string
+    T_Points_d_file_loader<PointD>::
     get_output_prefix(void)const
     {
       std::ostringstream prefix_oss;
-      for(unsigned index = 0; index < this->m_file_names.size(); index++)
+      for(unsigned index = 0; index < Self::s_file_names.size(); index++)
 	{
-	  int i = this->m_file_names[index].find_last_of('/');
+	  int i = Self::s_file_names[index].find_last_of('/');
 	  if(i == std::string::npos) i = 0;
 	  else i+=1;
-	  int j = this->m_file_names[index].find_last_of('.');
-	  if(j == std::string::npos)  j = this->m_file_names[index].size();
-	  std::string sub_file_name = this->m_file_names[index].substr(i, j - i);
+	  int j = Self::s_file_names[index].find_last_of('.');
+	  if(j == std::string::npos)  j = Self::s_file_names[index].size();
+	  std::string sub_file_name = Self::s_file_names[index].substr(i, j - i);
 	  prefix_oss << "_f_" << sub_file_name << "_";
 	}
   
@@ -258,12 +305,12 @@ namespace SBL
     {
       std::ostringstream oss;
       oss << "Error: ";
-      for(unsigned i = 0; i < this->m_file_names.size(); i++)
+      for(unsigned i = 0; i < Self::s_file_names.size(); i++)
 	{
-	  std::ifstream in(this->m_file_names[i].c_str());
+	  std::ifstream in(Self::s_file_names[i].c_str());
 	  if(!in.is_open())
 	    {
-	      oss << "Cannot open " << this->m_file_names[i] << " .";
+	      oss << "Cannot open " << Self::s_file_names[i] << " .";
 	      message = oss.str();
 	      return false;
 	    }
@@ -279,9 +326,9 @@ namespace SBL
     load(bool verbose, std::ostream& out)
     {
       this->m_points.clear();
-      for(unsigned i = 0; i < this->m_file_names.size(); i++)
+      for(unsigned i = 0; i < Self::s_file_names.size(); i++)
 	{
-	  std::ifstream in(this->m_file_names[i].c_str());
+	  std::ifstream in(Self::s_file_names[i].c_str());
 	  this->m_points.push_back(Point_d_vector());
 	  while(!in.eof())
 	    {
@@ -299,7 +346,7 @@ namespace SBL
 		}
 	      catch(std::exception e)
 		{
-		  std::cerr << "Error while parsing the file " << this->m_file_names[i] << std::endl;
+		  std::cerr << "Error while parsing the file " << Self::s_file_names[i] << std::endl;
 		  return false;
 		}
 	    }

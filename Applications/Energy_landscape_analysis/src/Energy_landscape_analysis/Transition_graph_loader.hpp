@@ -97,12 +97,16 @@ namespace SBL
     private:
 
       //! Archive file names
-      std::vector<std::string>                    m_file_names;
+      static std::vector<std::string>             s_file_names;
 
       //! data, one per file.
       Data_vector                                 m_data;
       
       std::string                                 m_tag;
+
+      std::string                                 m_helper;
+
+      std::string                                 m_option_name;
 
       //! @}
       //! \name Constructors
@@ -128,8 +132,15 @@ namespace SBL
     
     public:
 
+      inline boost::program_options::options_description add_options(void)const;
+
       //! Access to the output prefix of this loader.
       inline std::string get_output_prefix(void)const;
+
+      inline std::string get_name(void)const
+      {
+	return "SBL::Models::T_Transition_graph_loader";
+      }
 
       //! @}
       //! \name Data Management
@@ -171,15 +182,29 @@ namespace SBL
     //Implementation
 
     template <class InputArchive, class TransitionGraphTraits>
+    std::vector<std::string> T_Transition_graph_loader<InputArchive, TransitionGraphTraits>::s_file_names;
+
+    template <class InputArchive, class TransitionGraphTraits>
     T_Transition_graph_loader<InputArchive, TransitionGraphTraits>::
     T_Transition_graph_loader(const std::string& tag, const std::string& helper, const std::string& option_name)
-      : Base(tag),
-	m_tag(tag)
+      : Base(),
+	m_tag(tag),
+	m_helper(helper),
+	m_option_name(option_name)
     {
-      this->get_options()->add_options()
-	(option_name.c_str(),
-	  boost::program_options::value<std::vector<std::string> >(&this->m_file_names), 
-	 helper.c_str());
+    }
+
+    template <class InputArchive, class TransitionGraphTraits>
+    boost::program_options::options_description
+    T_Transition_graph_loader<InputArchive, TransitionGraphTraits>::
+    add_options(void)const
+    {
+      boost::program_options::options_description options(this->m_tag.c_str());
+      options.add_options()
+	(this->m_option_name.c_str(),
+	 boost::program_options::value<std::vector<std::string> >(&Self::s_file_names), 
+	 this->m_helper.c_str());
+      return options;
     }
 
     template <class InputArchive, class TransitionGraphTraits>
@@ -248,14 +273,14 @@ namespace SBL
     get_output_prefix(void)const
     {
       std::ostringstream prefix_oss;
-      for(unsigned index = 0; index < this->m_file_names.size(); index++)
+      for(unsigned index = 0; index < Self::s_file_names.size(); index++)
 	{
-	  int i = this->m_file_names[index].find_last_of('/');
+	  int i = Self::s_file_names[index].find_last_of('/');
 	  if(i == std::string::npos) i = 0;
 	  else i+=1;
-	  int j = this->m_file_names[index].find_last_of('.');
-	  if(j == std::string::npos)  j = this->m_file_names[index].size();
-	  std::string sub_file_name = this->m_file_names[index].substr(i, j - i);
+	  int j = Self::s_file_names[index].find_last_of('.');
+	  if(j == std::string::npos)  j = Self::s_file_names[index].size();
+	  std::string sub_file_name = Self::s_file_names[index].substr(i, j - i);
 	  prefix_oss << "_f_" << sub_file_name << "_";
 	}
 
@@ -269,12 +294,12 @@ namespace SBL
     {
       std::ostringstream oss;
       oss << "Error: ";
-      for(unsigned i = 0; i < this->m_file_names.size(); i++)
+      for(unsigned i = 0; i < Self::s_file_names.size(); i++)
 	{
-	  std::ifstream in(this->m_file_names[i].c_str());
+	  std::ifstream in(Self::s_file_names[i].c_str());
 	  if(!in.is_open())
 	    {
-	      oss << "Cannot open " << this->m_file_names[i] << " .";
+	      oss << "Cannot open " << Self::s_file_names[i] << " .";
 	      message = oss.str();
 	      return false;
 	    }
@@ -290,11 +315,11 @@ namespace SBL
     load(bool verbose, std::ostream& out)
     {
       this->m_data.clear();
-      for(unsigned i = 0; i < this->m_file_names.size(); i++)
+      for(unsigned i = 0; i < Self::s_file_names.size(); i++)
 	{
 	  try
 	    {
-	      std::ifstream in(this->m_file_names[i].c_str());
+	      std::ifstream in(Self::s_file_names[i].c_str());
 	      InputArchive* ar = new InputArchive(in);
 	      this->m_data.push_back(new typename TransitionGraphTraits::Graph());
 	      // *ar & boost::serialization::make_nvp("graph", this->m_data.back());

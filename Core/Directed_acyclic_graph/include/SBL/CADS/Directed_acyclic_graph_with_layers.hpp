@@ -1,3 +1,27 @@
+// Copyright (c) 2008-2014 Inria Sophia Antipolis - Méditerranée (France).
+// All rights reserved.
+//
+// This file is part of the STRUCTURAL BIOINFORMATICS LIBRARY (SBL, see http://sbl.inria.fr).
+// Inria freely grants, for the duration of the copyright, the worldwide non-exclusive right
+// to use this file for non-commercial research purposes only.
+// This file remains at your institution and is not published, distributed, 
+// or otherwise transferred or made available to other than institution employees
+// and students involved in research under your supervision.
+//
+// NO COMMERCIAL USE, EXPLOITATION NOR DISTRIBUTION IS AUTHORIZED BY THIS LICENSE. 
+// PLEASE CONTACT Inria IF SUCH USE IS DESIRED (sbl-contact@inria.fr).
+//
+// This file is provided "as is" and user undertakes to use the file on its own and entire liability. 
+// Any express or implied warranties, including, but not limited to, the implied warranties of merchantability 
+// and fitness for a particular purpose are disclaimed.
+//
+// You should have received a copy of the license along with SBL (see LICENSE.txt). 
+// If not, see <http://sbl.inria.fr/license>
+//
+// Author(s)     : Frédéric Cazals <frederic.cazals@inria.fr>
+//                 Tom Dreyfus <tom.dreyfus@inria.fr>
+//                
+//                
 #ifndef _SBL_CADS_DIRECTED_ACYCLIC_GRAPH_WITH_LAYERS_HPP_
 #define _SBL_CADS_DIRECTED_ACYCLIC_GRAPH_WITH_LAYERS_HPP_
 
@@ -67,6 +91,9 @@ namespace SBL
     class T_Directed_acyclic_graph_with_layers
       : public T_Directed_acyclic_graph<VertexProperty, EdgeProperty> 
     {
+
+      //This class is serializable
+      friend class boost::serialization::access;
 
       //Types
 
@@ -166,6 +193,9 @@ namespace SBL
       //! \pre The vertex has a height.
       inline unsigned get_height(Vertex v)const;
 
+      //! Return true if v is an associated height
+      inline bool has_height(Vertex v)const;
+
       //Modifiers
 
     public:
@@ -173,6 +203,8 @@ namespace SBL
       //! \brief Increment the maximal height by adding k layers.
       //! \pre k > 0.
       inline unsigned increment_maximal_height(unsigned k = 1);
+
+      inline void set_height(Vertex v, unsigned);
 
       //Traversals
 
@@ -379,47 +411,10 @@ namespace SBL
 
       //! \copydoc SBL::CADS::T_Directed_acyclic_graph::print_in_dot_format(OutputStream& out)const
       template <class OutputStream>
-      inline void print_in_dot_format(OutputStream& out, bool enforced_rank)const;
+      inline void print_in_dot_format(OutputStream& out, bool enforced_rank = true)const;
 
       //! \copydoc SBL::CADS::T_Directed_acyclic_graph::print_in_dot_format(void)const
-      inline void print_in_dot_format(bool enforced_rank)const;
-
-      //! @}
-      //! \name Serialization
-      //! @{
-  
-    public:
-  
-      friend class access;
-  
-      template<class Archive> inline void save(Archive& ar, const unsigned version)const
-      {
-	Base::save(ar, version);
-	for(Vertices_iterator it = this->vertices_begin(); it != this->vertices_end(); it++)
-	  {
-	    unsigned h = this->get_height(*it);
-	    ar << boost::serialization::make_nvp("height", h);
-	  }
-	
-      }
-      
-      template<class Archive> inline void load(Archive& ar, const unsigned version)
-      {
-	Base::load(ar, version);
-	for(Vertices_iterator it = this->vertices_begin(); it != this->vertices_end(); it++)
-	  {
-	    unsigned h;
-	    ar >> boost::serialization::make_nvp("height", h);
-	    this->m_heights.insert(std::make_pair(*it, h));
-	    if(h >= this->get_number_of_layers())
-	      this->increment_maximal_height(h - this->get_number_of_layers() + 1);
-	    this->m_layers[h].insert(*it);
-	  }
-      }
-  
-      BOOST_SERIALIZATION_SPLIT_MEMBER();
-
-      //@}
+      inline void print_in_dot_format(bool enforced_rank = true)const;
 
     };//end class T_Directed_acyclic_graph_with_layers
 
@@ -461,6 +456,7 @@ namespace SBL
 	return this->m_layers[height].size();
     }
 
+
     template <class VertexProperty, class EdgeProperty>
     unsigned 
     T_Directed_acyclic_graph_with_layers<VertexProperty, EdgeProperty>::
@@ -468,6 +464,13 @@ namespace SBL
     {
       assert(this->m_heights.find(v) != this->m_heights.end());
       return this->m_heights.find(v)->second;
+    }
+    template <class VertexProperty, class EdgeProperty>
+    bool
+    T_Directed_acyclic_graph_with_layers<VertexProperty, EdgeProperty>::
+    has_height(Vertex v)const
+    {
+      return this->m_heights.find(v) != this->m_heights.end();
     }
 
     template <class VertexProperty, class EdgeProperty>
@@ -481,6 +484,18 @@ namespace SBL
 	this->m_layers.push_back(Layer());
 
       return this->get_number_of_layers();
+    }
+
+    template <class VertexProperty, class EdgeProperty>
+    void
+    T_Directed_acyclic_graph_with_layers<VertexProperty, EdgeProperty>::
+    set_height(Vertex v, unsigned h)
+    {
+      assert(!this->has_height(v));
+      if(h >= this->get_number_of_layers())
+	this->increment_maximal_height(h - this->get_number_of_layers() + 1);
+      this->m_heights.insert(std::make_pair(v, h));
+      this->m_layers[h].insert(v);
     }
     
     template <class VertexProperty, class EdgeProperty>
@@ -954,7 +969,7 @@ namespace SBL
     template <class OutputStream>
     void
     T_Directed_acyclic_graph_with_layers<VertexProperty, EdgeProperty>::
-    print_in_dot_format(OutputStream& out, bool enforce_rank = true)const
+    print_in_dot_format(OutputStream& out, bool enforce_rank)const
     {
       out << "digraph H{" << std::endl;
       out << "splines=false" << std::endl;
@@ -1008,7 +1023,7 @@ namespace SBL
     template <class VertexProperty, class EdgeProperty>
     void
     T_Directed_acyclic_graph_with_layers<VertexProperty, EdgeProperty>::
-    print_in_dot_format(bool enforced_rank = true)const
+    print_in_dot_format(bool enforced_rank)const
     {
       this->print_in_dot_format<std::ostream>(std::cout, enforced_rank);
     }

@@ -1,0 +1,501 @@
+\documentclass{article}
+
+%% packages
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\usepackage{amssymb}
+\usepackage{amsmath}
+%%\usepackage{amsthm}
+\usepackage{algorithm}
+\usepackage[noend]{algorithmic}
+
+\usepackage{hyperref} %% inclusion after algorithm: mandatory
+\usepackage{url}
+
+\usepackage{boxedminipage}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{rotating}
+
+\usepackage{xspace}
+\usepackage{nicefrac}
+%\usepackage{lineno}
+%\usepackage{underscore}
+
+\usepackage{comment}
+\usepackage{soul}
+\usepackage{verbatim}%%block comment
+%% writing in French!
+%\usepackage[latin1]{inputenc}
+%warning:  Missing \endcsname inserted + \unhbox
+\usepackage[utf8]{inputenc}
+%\usepackage[french]{babel}
+\usepackage{csquotes} % 	extquote{}
+
+%% Misc 
+\usepackage{xcolor}
+%\usepackage{fp}       % floating point calculations: cf macro GanttLine
+\usepackage{xparse}   % \NewDocumentCommand
+%\usepackage{eurosym}  % \euro symbol
+
+
+
+
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\input{.latex_location_macros.sty}
+
+%\input{sty-abs/macros-envs.sty}
+\input{sty-abs/macros-proposals.sty}
+\input{sty-abs/macros-comments.sty}
+\input{sty-abs/macros-code.sty}
+\input{sty-abs/macros-symbols.sty}
+
+%\input{macros-local.sty}
+%\renewcommand{	ored}{color{black}}
+%\renewcommand{	oblue}{color{black}}
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\setlength{\voffset}{-1.5cm}
+\textheight 23cm
+\topmargin 0.5cm
+\textwidth 16cm
+\oddsidemargin 0.5cm
+\evensidemargin 0cm
+
+\restylefloat{figure}
+\restylefloat{table}
+
+\title{\absssuite: Activity Report, Second Year}
+\author{Tom.Dreyfus@inria.fr}
+\date{17/09/2014}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+This document summarizes the development of the \absssuite carried out
+during the first year of my position as engineer, within the \abs
+project-team.
+
+To report on year 2 of the ADT, we proceed as follows:
+\begin{itemize}
+\item Sections \ref{sec:intro} and \ref{sec:context} respectively
+  recall the goal of the ADT, and the status by the time of the
+  application for a third year (i.e. status in January 2014.)
+
+\item Section \ref{sec:now} complements section \ref{sec:context} by
+  providing information of the developments which occurred in the
+  range February 2014 - September 2014.
+
+\item Section \ref{sec:third-year} presents an updated plan for the
+  third year.
+\end{itemize}
+\end{abstract}
+
+
+\begin{comment}
+Todolist:
+
+- Context: project-team, underlying scientific aspects and objectives of the ADT ( 1 to 2 pages max)
+\end{comment}
+
+
+{\small
+\tableofcontents}
+
+\newpage
+
+
+
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Introduction}
+\label{sec:intro}
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\HLine
+\tored
+\begin{center}
+NB: this section is a copy-paste of the proposal posted to obtain a
+third year.
+\end{center}
+\toblack
+\HLine
+
+The {\em ABS Software Suite} (\abssuite), developed by the \abs
+project-team, is a library dedicated to the modeling of
+macro-molecular structures. 
+
+The first release (March 2014) will consist of the following
+applications, together with the underlying low level C++ classes
+(under GPL licence):
+%%
+\vorlume (computing molecular surfaces and volumes),
+\intervor (modeling protein - protein interfaces),
+\ballcovor (designing coarse-grain approximations of molecules),
+\vorpatch (modeling protein binding patches),
+\compatch (comparing protein binding patches),
+\palse (python scripts to carry out analysis  of large scale experiments).
+%%
+The second release (end of 2014) will feature the applications from
+the \voratom suite (\dmapsegmenter, \tomdes, \hdengine,
+\graphmatcher), dedicated to the modeling of large protein assemblies.
+\medskip
+
+A laudatory assessment of \absssuite has been provided by the panel who
+evaluated the ABS EPI in October 2013 -- we ran a demo during the
+evaluation:
+
+\quotetext{The ABS software suite with its focus on various
+  computational geometry problems in structural biology is currently
+  unique of its kind, and should fill an important gap in the field of
+  analysis and modeling of biological molecules and their interactions \dots
+%%
+Software of the ABS group is developed to high professional
+  standards and offers a higher degree of accuracy in the calculation
+  of geometric properties \dots than software available elsewhere}
+\medskip
+
+With this library, \abs ambitions to take a firm lead on the broad
+topic of geometric and topological modeling in bio-physics and
+structural biology.
+
+{\bf To leverage the work completed during the first two years, we
+  request a one year extension to (i) Exploit the feedback provided by
+  users (ii) Integrate applications currently being finalized within
+  ABS, and (iii) optimize the technological transfer.}
+
+
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Status in January 2014}
+\label{sec:context}
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\HLine
+\tored
+\begin{center}
+NB: this section is a copy-paste of the proposal posted to obtain a
+third year.
+\end{center}
+\toblack
+\HLine
+
+\subsection{Status}
+%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
+
+After 15 months and as detailed in the report
+after year one, the ADT in line with the initial proposal: five
+applications will be released in March, and the rest at the end of
+2014.
+
+To fully grasp the extension request, it is important to notice that the code
+of \absssuite is organized into three main sections, namely:
+%%
+{\bf \absapplications},  the end-user applications solving 
+specific applied problems;
+%%
+{\bf \abscore}, the low-level generic C++ classes, {\em \`a-la-CGAL}
+\footnote{\url{http://www.cgal.org}},
+each templated by a traits class specifying a C++ concept;
+%%
+{\bf \absmodels}, the C++ {\em models} matching the C++ concepts
+required by the classes from \abscore. These models are used to
+instantiate the classes from the core to develop the applications.
+\medskip
+
+\begin{comment}
+\noindent{\bf Assessment provided by the evaluators of the project
+  team.} To stress the importance of our developments, we wish to
+report two comments raised by the panel who evaluated the ABS EPI in
+October 2013:
+%%
+\begin{itemize}
+\item 
+\quotetext{The ABS software suite with its focus on various
+  computational geometry problems in structural biology is currently
+  unique of its kind, and should fill an important gap in the field of
+  analysis and modeling of biological molecules and their interactions.}
+
+\item
+\quotetext{software of the ABS group is developed to high professional
+  standards and offers a higher degree of accuracy in the calculation
+  of geometric properties \dots than software available elsewhere}
+\end{itemize}
+\end{comment}
+
+\subsection{Side-effect of \absssuite on the software development process within
+  \abs}
+\label{sec:side-effect}
+%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
+
+To understand the future of \absssuite, it is
+also critical to notice that while designing the library, 
+the whole \abs EPI moved to a homogeneous software development system:
+previously, each project was managed with a svn repository under the
+Inria gforge; currently the whole software development process is under git,
+with the following branches:
+%%
+{\em master}: software released within \abssuite or about to be
+released (user and reference manuals completed, atomic tests
+performed, cross-platform compilation checked);
+%%
+{\em develop}: generic software used by more than two \abs members or
+collaborators, but not released yet;
+%%
+{\em  immuno}: applications in immunology (collaboration with INRA and
+IMGT / Univ. of Montpellier);
+%%
+{\em landscapes}: applications to model the flexibility of proteins
+(collaborations with IBPC / CNRS);
+%%
+{\em massspec}: applications in mass spectrometry.
+%%
+Naturally, every single branch contains directories for 
+\abscore, \absmodels, and \absapplications.
+
+
+
+
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Current Status}
+\label{sec:now}
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\subsection{Naming}
+%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
+
+While preparing the release, we changed the working name of the
+library from
+%%
+\begin{itemize}
+\item The {\em ABS Software Suite} (\abssuite)
+\end{itemize}
+%%
+to a more generic name, namely:
+%%
+\begin{itemize}
+\item The Structural Bioinformatics Library (SBL).
+\end{itemize}
+
+The corresponding domain name, namely
+\url{http://structural-bioinformatics-library.org/}, has been reserved.
+
+
+\subsection{Modules}
+%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
+
+Two unexpected difficulties were faced while we were preparing the
+release for March 2014. To understand them, recall that applications
+from the SBL are clubbed into thematic groups. For example,
+applications from the \codec{Space filling models} group deal with
+molecular models defined by union of balls
+(Fig. \ref{fig:sfm-dependencies}).  The difficulties are:
+
+\begin{itemize}
+\item While developing applications within a group, we realized that we
+  were repeatedly instantiating classes from the core with the same
+  biophysical models, yielding code duplication.
+
+\item The complexity of applications also made it difficult to
+  maintain the documentation for the workflow of each application.
+\end{itemize}
+\medskip
+
+We therefore came to the conclusion that we were missing a level in
+the library, that of {\bf modules}.  In a nutshell, a module is
+specified as follows:
+
+\begin{itemize}
+\item A module processes instances of classes from the SBL. It may be
+  seen as a black box transforming an input into an output.
+
+\item A module is a template C++ class instantiating template classes
+  from the \codec{Core} with specific biophysical models from
+  \codec{Models} (e.g. an atomic or a coarse grain protein model). A
+  module can also have template arguments such as a Traits class
+  defining the biophysical models to use: this architecture allows to
+  use the modules in different contexts, as for the C++ classes in the
+  \codec{Core}. 
+
+
+\item Each module generates its own documentation. Thanks to this
+  feature, the workflow of the application is automatically generated
+  --- see one example on Fig. \ref{fig:vorshell-workflow}. Moreover,
+  since the documentation is handled via doxygen, a user can click on
+  the automatically generated flowchart presenting the workflow to
+  directly access the C++ documentation!
+\end{itemize}
+\medskip
+
+Here is an example. The \codec{Alpha\_complex\_of\_molecular\_model}
+computes the $\alpha$-complex of an input set of particles: the input
+is the set of particles, that can be either atoms, pseudo-atoms or 3D
+spheres, and it computes the $\alpha$-complex of their union. In
+addition, it offers functionalities such as the possibility to add
+command-line options (e.g. the value $\alpha$), to dump high level
+statistics on the $\alpha$-complex, and to report selected outputs
+into files, \dots. 
+%%
+This particular module is used in all applications from the group
+\codec{Space filling models}.
+\medskip
+
+
+Equipped with the appropriate modules, designing an application boils
+down to connecting modules, the output of one module becoming the
+input of the module it is connected to.
+%%
+Practically,  the application is stored as a 
+BOOST graph, whose nodes are the modules, and whose edges
+correspond to the workflow.
+
+
+
+The concept of module answers the two difficulties faced above, and
+reduce the development of an application to a {\em plumbing} game, if
+one may say, since one only has to instantiate the modules and connect 
+them. Naturally, an already intantiated module can be re-used in a
+variety of contexts.
+
+\subsection{Incidence on Year Two}
+%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
+
+The design and the  development of modules took about four months,
+which was not initially planned.
+
+Modules were also incorporated into parts of the SBL, in particular in
+the group of applications \codec{Conformational analysis}. This took
+another 2 months.  The idea in doing so is that we wanted to challenge
+modules with applications from another group, namely
+\codec{Conformational analysis}. 
+\medskip
+
+One point is worth noticing: as mentioned when we applied for a 3rd
+year (section \ref{sec:side-effect}), the whole ABS project-team is
+now using SBL for research projects, using specific branches of the
+git repository. More precisely, five PhD thesis now contribute to the
+SBL:
+%%
+\begin{itemize}
+\item PhD thesis of Simon Marillet, branch immuno
+\item PhD thesis of Alix Lheritier, branch stats
+\item PhD thesis of Andrea Roth, branch landscapes
+\item PhD thesis of Romain Tetley, branch virology
+\item PhD thesis of Deepesh Agarwal, branch assemblies
+\end{itemize}
+%%
+This practice will naturally ease the integration of novel components 
+into the SBL.
+\medskip
+
+
+
+
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{End of the Second Year and Third Year}
+\label{sec:third-year}
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\subsection{End of Year Two}
+%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
+
+We are now ready for the first release. The architecture to be
+released before the end of October {\bf (Hard deadline)} is presented
+on Fig. \ref{fig:sfm-dependencies}.
+
+The statistics are:
+\begin{itemize}
+\item \# classes: 151
+\item \# lines of C++/python: 65,000
+\item \# pages of documentation: $\sim$ 1000
+\end{itemize}
+
+
+\subsection{Year Three}
+%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
+
+The three major goals for the third year will be as follows:
+
+\begin{enumerate}
+\item Exploit the feedback from users and animate the community. This
+  point was detailed in the application for a renewal.
+
+\item Release the application of the \codec{Conformational
+  analysis}. Because, as explained above, these applications have
+  already been designed with modules, we expect this endeavor to
+  require 3 months. In fact, this second release should be almost
+  ready by the end of 2014. The hierarchy of components involved in
+  \codec{Conformational analysis} is shown on
+  Fig. \ref{fig:ca-dependencies}.
+%%
+The corresponding  statistics are:
+\begin{itemize}
+\item \# classes: 110
+\item \# lines of C++/python: 49,000
+\item \# pages of documentation: $\sim$ 800
+\end{itemize}
+
+
+\item Release the applications from the \codec{Large assemblies}
+  group. For that group, no redesign has been done, and as detailed in
+  the report after year one, we anticipate a budget of 3.5 man months.
+
+\item Optimize the technological transfer. This point has also been
+  detailed in the application for a renewal. At this stage, we foresee
+  a budget of 6 months for this task.
+\end{enumerate}
+
+
+
+\bibliographystyle{alpha}
+\bibliography{\wmybib/abs,\wmybib/biogeom,\wmybib/mcs}
+
+\newpage
+
+\begin{comment}
+\td{problem with classes: there are duplicates , for example for
+  templates with dummy argument (for static), there are components in
+  IO without class (for serialization for example)}
+
+\td{recount of classes for SFM based on important classes (in doc)s: CADS (27),
+  GT(26), CSB(25), IO(4), Modules(16), Models(28), Others(25), Total(151)}
+
+\td{recount of classes for SFM based on script: CADS (84),
+  GT(178), CSB(80), IO(114), Modules(88), Models(92), Others(80), Total(716)}
+\end{comment}
+
+
+\begin{figure}
+\centerline{\includegraphics[height=12cm]{FIG/dependencies-space-filling-model}}
+\caption{{\bf Components involved in the \codec{Space Filling Models}
+    group of applications.} The components are displayed as follows:
+  (red) Applications; (purple) Modules (from \codec{Applications} and
+  \codec{Core}); (blue) \codec{Core}; (orange) \codec{Models}.}
+\label{fig:sfm-dependencies}
+\end{figure}
+
+\begin{figure}
+\centerline{\includegraphics[height=12.5cm]{FIG/sbl-vorlume-pdb__workflow}}
+\caption{{\bf Workflow of the application sbl-vorlume-pdb.exe}. In the
+  executable name, pdb stands for PDB file name, meaning that the
+  application is designed for molecular models with PDB file
+  format. The rectangle corresponds to a file loader, and the ellipses
+  to modules. The start rhombus denotes the workflow origin; the
+  modules incident to the terminal (end) dump the results into files.}
+\label{fig:vorshell-workflow}
+\end{figure}
+
+\begin{figure}
+\centerline{\includegraphics[height=12cm]{FIG/dependencies-conformational-analysis}}
+\caption{{\bf Components involved in the \codec{Conformational
+      analysis} group of applications.} The components are displayed
+  as follows: (red) Applications; (purple) Modules (from Applications
+  and \codec{Core}); (blue) \codec{Core}; (orange)
+  \codec{Models}. Note that the number shown may change a lot after a
+  redesign of this group.r}
+\label{fig:ca-dependencies}
+\end{figure}
+%% For journals like Proteins etc
+%\renewcommand{\figurename}{Figure S\hspace{-.05cm}~}
+%\renewcommand{\tablename}{Table S~}
+%\setcounter{figure}{0}
+%\setcounter{table}{0}
+\end{document}

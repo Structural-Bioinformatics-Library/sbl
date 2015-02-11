@@ -17,14 +17,16 @@ namespace SBL
   {
 
     //List of classes
-    template<class ModuleInput, class ModuleTraits>
+    template<class ModuleTraits>
     class T_Energy_landscape_transition_graph_topology_module;
 
-    template<class ModuleInput, class ModuleTraits>
+    template<class ModuleTraits>
     class T_Energy_landscape_transition_graph_topology_module: public SBL::Modules::Module_base
     {
 
     public:
+
+      typedef T_Energy_landscape_transition_graph_topology_module<ModuleTraits>        Self;
 
       typedef SBL::Modules::Module_base                                                Base;
 
@@ -42,9 +44,13 @@ namespace SBL
 
       typedef typename Distance::FT                                                    FT;
 
-      //Attributes
+      //! \name Attributes
+      //! @{
 
     private:
+
+      //Input Graph
+      Transition_graph*            m_G;
   
       Betti_numbers_1              m_betti_numbers_total;
 
@@ -68,6 +74,10 @@ namespace SBL
 
       std::vector<FT>              m_weights;
 
+      //! @}
+      //! \name Constructors / Destructors
+      //! @{
+
     public:
 
       // Third, re-implement the required functions, which are virtual in the base class
@@ -76,23 +86,57 @@ namespace SBL
       //the constructor of the base class, meaning that there is no command line option associated to this module
       inline T_Energy_landscape_transition_graph_topology_module(void);
 
-      //Reimplement the run method of the base class: the input argument has to be cast to the input type of this module.
-      inline void run(SBL::Modules::Module_input& input, bool verbose, std::ostream& out);
+      inline T_Energy_landscape_transition_graph_topology_module(const Self& other);
 
-      //Reimplement the statistics method of the base class
+      //! @}
+      //! \name Input Accessors
+      //! @{
+    
+    public:
+  
+      inline Transition_graph*& get_transition_graph(void);
+
+      //! @}
+      //! \name Mandatory Requirements
+      //! @{
+    
+    public:
+
+      //! \copydoc SBL::Modules::Module_base::run
+      inline void run(bool verbose, std::ostream& out);
+
+      //! \copydoc SBL::Modules::Module_base::is_runnable
+      inline bool is_runnable(void)const;
+
+      //! \copydoc SBL::Modules::Module_base::statistics
       inline void statistics(std::ostream& out);
+
+      //! \copydoc SBL::Modules::Module_base::clone
+      inline Self* clone(void)const;
+
+      //! \copydoc SBL::Modules::Module_base::get_name
+      inline std::string get_name(void)const;
+
+      //! @}
+      //! \name Optional Requirements
+      //! @{    
+    
+    public:
 
       //Reimplement the report method of the base class
       inline void report(const std::string& prefix);
 
-    };//end T_Energy_landscape_transition_graph_topology_module
+      //! @}
+
+    };//end class T_Energy_landscape_transition_graph_topology_module
 
     //Implementation
   
-    template<class ModuleInput, class ModuleTraits>
-    T_Energy_landscape_transition_graph_topology_module<ModuleInput, ModuleTraits>::
+    template<class ModuleTraits>
+    T_Energy_landscape_transition_graph_topology_module<ModuleTraits>::
     T_Energy_landscape_transition_graph_topology_module(void)  
-      : m_min_dist(0),
+      : m_G(NULL),
+	m_min_dist(0),
 	m_med_dist(0),
 	m_max_dist(0),
 	m_nb_edges_per_vertex(),
@@ -104,10 +148,34 @@ namespace SBL
     {
     }
   
-    template<class ModuleInput, class ModuleTraits>
+    template<class ModuleTraits>
+    T_Energy_landscape_transition_graph_topology_module<ModuleTraits>::
+    T_Energy_landscape_transition_graph_topology_module(const Self& other)  
+      : m_G(NULL),
+	m_min_dist(0),
+	m_med_dist(0),
+	m_max_dist(0),
+	m_nb_edges_per_vertex(),
+	m_nb_bananas_per_minimum(),
+	m_nb_bananas_in_largest_cc(0),
+	m_nb_vertices(0),
+	m_nb_edges(0),
+	m_weights()
+    {
+    }
+  
+    template<class ModuleTraits>
+    typename T_Energy_landscape_transition_graph_topology_module<ModuleTraits>::Transition_graph*&
+    T_Energy_landscape_transition_graph_topology_module<ModuleTraits>::
+    get_transition_graph(void)
+    {
+      return this->m_G;
+    }
+  
+    template<class ModuleTraits>
     void
-    T_Energy_landscape_transition_graph_topology_module<ModuleInput, ModuleTraits>::
-    run(SBL::Modules::Module_input& input, bool verbose, std::ostream& out)
+    T_Energy_landscape_transition_graph_topology_module<ModuleTraits>::
+    run(bool verbose, std::ostream& out)
     {
       this->m_nb_cycles_per_ccs.clear();
       this->m_nb_edges_per_vertex.clear();
@@ -120,17 +188,12 @@ namespace SBL
       this->m_max_dist = 0;
       this->m_weights.clear();
 
-      if(((ModuleInput&)input).get_transition_graph() == NULL)
-	return;
-      
-      Transition_graph& G = *((ModuleInput&)input).get_transition_graph();
-
-      this->m_nb_vertices = boost::num_vertices(G);
-      this->m_nb_edges    = boost::num_edges(G);
-      for(typename boost::graph_traits<Transition_graph>::vertex_iterator it = boost::vertices(G).first; it != boost::vertices(G).second; it++)
+      this->m_nb_vertices = boost::num_vertices(*this->m_G);
+      this->m_nb_edges    = boost::num_edges(*this->m_G);
+      for(typename boost::graph_traits<Transition_graph>::vertex_iterator it = boost::vertices(*this->m_G).first; it != boost::vertices(*this->m_G).second; it++)
 	{
-	  this->m_nb_edges_per_vertex.push_back(boost::out_degree(*it, G));
-	  this->m_weights.push_back(Transition_graph_traits::get_weight(G, *it));
+	  this->m_nb_edges_per_vertex.push_back(boost::out_degree(*it, *this->m_G));
+	  this->m_weights.push_back(Transition_graph_traits::get_weight(*this->m_G, *it));
 	}
       std::sort(this->m_nb_edges_per_vertex.begin(), this->m_nb_edges_per_vertex.end());
       std::sort(this->m_weights.begin(), this->m_weights.end());
@@ -141,17 +204,17 @@ namespace SBL
       if(verbose)
 	{
 	  out << "Computing the distances..." << std::endl;
-	  boost::progress_display show_progress_distances(boost::num_edges(G), out); 
-	  for(typename boost::graph_traits<Transition_graph>::edge_iterator it = boost::edges(G).first; it != boost::edges(G).second; it++)
+	  boost::progress_display show_progress_distances(boost::num_edges(*this->m_G), out); 
+	  for(typename boost::graph_traits<Transition_graph>::edge_iterator it = boost::edges(*this->m_G).first; it != boost::edges(*this->m_G).second; it++)
 	    {
-	      distances.push_back(Distance()(SBL::Models::get_sample(G[boost::source(*it, G)]),
-					     SBL::Models::get_sample(G[boost::target(*it, G)])));
+	      distances.push_back(Distance()(SBL::Models::get_sample((*this->m_G)[boost::source(*it, *this->m_G)]),
+					     SBL::Models::get_sample((*this->m_G)[boost::target(*it, *this->m_G)])));
 	      ++show_progress_distances;
 	    }
 	}
       else 
-	for(typename boost::graph_traits<Transition_graph>::edge_iterator it = boost::edges(G).first; it != boost::edges(G).second; it++)
-	  distances.push_back(Distance()(SBL::Models::get_sample(G[boost::source(*it, G)]), SBL::Models::get_sample(G[boost::target(*it, G)])));
+	for(typename boost::graph_traits<Transition_graph>::edge_iterator it = boost::edges(*this->m_G).first; it != boost::edges(*this->m_G).second; it++)
+	  distances.push_back(Distance()(SBL::Models::get_sample((*this->m_G)[boost::source(*it, *this->m_G)]), SBL::Models::get_sample((*this->m_G)[boost::target(*it, *this->m_G)])));
 	    
 
       if(verbose)
@@ -166,7 +229,7 @@ namespace SBL
 	out << "Computing number of connected components and cycles..." << std::endl;
 
       //Betti works
-      this->m_betti_numbers_total = Get_Betti_numbers_1()(G);
+      this->m_betti_numbers_total = Get_Betti_numbers_1()(*this->m_G);
 
       if(this->m_betti_numbers_total.get<0>() == 1)
 	return;
@@ -175,12 +238,12 @@ namespace SBL
 	out << "Creating connected components..." << std::endl;
 
 
-      std::vector<int> components(boost::num_vertices(G));
-      boost::connected_components(G, &components[0]);
+      std::vector<int> components(boost::num_vertices(*this->m_G));
+      boost::connected_components(*this->m_G, &components[0]);
 
       std::vector<Transition_graph> subgraphs(this->m_betti_numbers_total.get<0>());
       
-      std::vector<int> map_vertex_to_subgraph(boost::num_vertices(G), -1);
+      std::vector<int> map_vertex_to_subgraph(boost::num_vertices(*this->m_G), -1);
       unsigned largest_cc = components[0];
       for(unsigned i = 0; i < components.size(); i++)
 	{
@@ -189,14 +252,14 @@ namespace SBL
 	    largest_cc = components[i];
 	}
 
-      for(typename boost::graph_traits<Transition_graph>::edge_iterator it = boost::edges(G).first; it != boost::edges(G).second; it++)
+      for(typename boost::graph_traits<Transition_graph>::edge_iterator it = boost::edges(*this->m_G).first; it != boost::edges(*this->m_G).second; it++)
 	{
-	  assert(map_vertex_to_subgraph[boost::source(*it, G)] >= 0);
-	  assert(map_vertex_to_subgraph[boost::target(*it, G)] >= 0);
-	  assert(components[boost::source(*it, G)] == components[boost::target(*it, G)]);
-	  boost::add_edge(map_vertex_to_subgraph[boost::source(*it, G)],
-			  map_vertex_to_subgraph[boost::target(*it, G)],
-			  subgraphs[components[boost::source(*it, G)] ]);
+	  assert(map_vertex_to_subgraph[boost::source(*it, *this->m_G)] >= 0);
+	  assert(map_vertex_to_subgraph[boost::target(*it, *this->m_G)] >= 0);
+	  assert(components[boost::source(*it, *this->m_G)] == components[boost::target(*it, *this->m_G)]);
+	  boost::add_edge(map_vertex_to_subgraph[boost::source(*it, *this->m_G)],
+			  map_vertex_to_subgraph[boost::target(*it, *this->m_G)],
+			  subgraphs[components[boost::source(*it, *this->m_G)] ]);
 	}
 	
       if(verbose)
@@ -223,24 +286,32 @@ namespace SBL
       if(verbose)
 	out << "Computing number of bananas..." << std::endl;
 
-      for(typename Transition_graph_traits::Transition_states_iterator it = Transition_graph_traits::transition_states(G).first;
-	  it != Transition_graph_traits::transition_states(G).second; it++)
-	if(Transition_graph_traits::minima(*it, G).first == Transition_graph_traits::minima(*it, G).second)
+      for(typename Transition_graph_traits::Transition_states_iterator it = Transition_graph_traits::transition_states(*this->m_G).first;
+	  it != Transition_graph_traits::transition_states(*this->m_G).second; it++)
+	if(Transition_graph_traits::minima(*it, *this->m_G).first == Transition_graph_traits::minima(*it, *this->m_G).second)
 	  {
-	    if(this->m_nb_bananas_per_minimum.find(Transition_graph_traits::minima(*it, G).first) == this->m_nb_bananas_per_minimum.end())
-	      this->m_nb_bananas_per_minimum.insert(std::make_pair(Transition_graph_traits::minima(*it, G).first, 1));
+	    if(this->m_nb_bananas_per_minimum.find(Transition_graph_traits::minima(*it, *this->m_G).first) == this->m_nb_bananas_per_minimum.end())
+	      this->m_nb_bananas_per_minimum.insert(std::make_pair(Transition_graph_traits::minima(*it, *this->m_G).first, 1));
 	    else
-	      this->m_nb_bananas_per_minimum[Transition_graph_traits::minima(*it, G).first]++;
+	      this->m_nb_bananas_per_minimum[Transition_graph_traits::minima(*it, *this->m_G).first]++;
 
-	    if(components[Transition_graph_traits::minima(*it, G).first] == largest_cc)
+	    if(components[Transition_graph_traits::minima(*it, *this->m_G).first] == largest_cc)
 	      this->m_nb_bananas_in_largest_cc++;
 	  }
 
     }
   
-    template<class ModuleInput, class ModuleTraits>
+    template<class ModuleTraits>
+    bool
+    T_Energy_landscape_transition_graph_topology_module<ModuleTraits>::
+    is_runnable(void)const
+    {
+      return this->m_G != NULL;
+    }
+  
+    template<class ModuleTraits>
     void
-    T_Energy_landscape_transition_graph_topology_module<ModuleInput, ModuleTraits>::
+    T_Energy_landscape_transition_graph_topology_module<ModuleTraits>::
     statistics(std::ostream& out)
     {
       
@@ -296,11 +367,26 @@ namespace SBL
 
       out << "Distances between samples (min / median / max): " << this->m_min_dist << " "  << this->m_med_dist << " "  << this->m_max_dist << std::endl;
     }
-
   
-    template<class ModuleInput, class ModuleTraits>
+    template<class ModuleTraits>
+    T_Energy_landscape_transition_graph_topology_module<ModuleTraits>*
+    T_Energy_landscape_transition_graph_topology_module<ModuleTraits>::
+    clone(void)const
+    {
+      return new Self(*this);
+    }
+    
+    template<class ModuleTraits>
+    std::string
+    T_Energy_landscape_transition_graph_topology_module<ModuleTraits>::
+    get_name(void)const
+    {
+      return "SBL::Modules::T_Energy_landscape_transition_graph_topology_module";
+    }
+  
+    template<class ModuleTraits>
     void
-    T_Energy_landscape_transition_graph_topology_module<ModuleInput, ModuleTraits>::
+    T_Energy_landscape_transition_graph_topology_module<ModuleTraits>::
     report(const std::string& prefix)
     {
       

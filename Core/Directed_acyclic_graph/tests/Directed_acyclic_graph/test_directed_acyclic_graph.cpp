@@ -1,63 +1,33 @@
 #include <SBL/CADS/Directed_acyclic_graph.hpp>
 #include <iostream>
+#include <fstream>
 
-struct Set
+//Representation of the DAG, and data structure for the output in DOT format.
+typedef SBL::CADS::T_Directed_acyclic_graph<unsigned>    DAG;
+
+int main(int argv, char* argc[])
 {
-  typedef std::set<unsigned>::const_iterator const_iterator;
-  std::set<unsigned> elements;
-  const_iterator begin()const{return elements.begin();}
-  const_iterator end()const{return elements.end();}
-  void insert(unsigned i){elements.insert(i);}
-  
-  friend std::ostream& operator<<(std::ostream& out, const Set& S)
-  {
-    const_iterator it = S.begin();
-    out << "{" << *it;
-    it++;
-    for(; it != S.end(); it++)
-      out << ", " << *it;
-    out << "}";
-    return out;
-  }
+  if(argv < 2) return -1;
 
-};
-
-struct Is_included
-{
-  bool operator()(const Set& S_1, const Set& S_2)const
-  {
-    return std::includes(S_2.begin(), S_2.end(), 
-			 S_1.begin(), S_1.end());
-  }
-};
-
-typedef CADS::T_Directed_acyclic_graph<Set > DAG;
-
-int main(){
-
-  
-  std::vector<Set > sets;
-  sets.reserve(5);
-  sets.resize(5);
-  sets[0].insert(0);
-  sets[1].insert(1);
-  sets[2].insert(2);
-  sets[3].insert(0);
-  sets[3].insert(1);
-  sets[4].insert(0);
-  sets[4].insert(1);
-  sets[4].insert(2);
-
+  //Instantiate a DAG where the maximal elements are the roots of the DAG.
   DAG H(DAG::MAXIMAL_ROOT_ORIENTATION);
-  H.build_from_partially_ordered_set(sets.begin(), sets.end(), Is_included());
+  std::vector<DAG::Vertex> vertices;
+  std::ifstream in(argc[1]);;
+  while(!in.eof())
+    {
+      unsigned i, j;
+      in >> i; if(in.eof()) continue; 
+      in >> j; if(in.eof()) continue; 
+      while(H.get_number_of_vertices() <= std::max(i, j))
+	vertices.push_back(H.add_vertex(H.get_number_of_vertices()));
+      H.add_edge(vertices[i], vertices[j]);
+    }
+  in.close();
 
+  //Store the minimal elements lower than the first vertex in the DAG and count them.
   std::vector<DAG::Vertex> mins;
   H.get_minimal_elements_from(*(H.vertices_begin()), std::back_inserter(mins));
   std::cout << "Number of minimal elements of the first inserted vertex: " << mins.size() << std::endl;
-
-
-  std::cout << "DAG in the dot format: "  << std::endl;
-  H.print_in_dot_format();
 
   return 0;
 }

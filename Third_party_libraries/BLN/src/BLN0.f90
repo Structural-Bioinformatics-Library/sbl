@@ -153,9 +153,9 @@ subroutine calc_int_coordsbln(qo,n,x,y,z,xr,yr,zr,dot_prod,x_prod,bond_angle,tor
     !  if a dihedral is 0, PI, 2*PI, if D_BLN is non-zero.
     ! {{{
     if (tan(tor_angle(i+1)).eq.0.0d0) then
-      print '(A,I8,A,G20.10)','WARNING in BLN, dihedral angle ',i+1,' is ',tor_angle(i+1)
+!      print '(A,I8,A,G20.10)','WARNING in BLN, dihedral angle ',i+1,' is ',tor_angle(i+1)
       tor_angle(i+1)=tor_angle(i+1)+1.0d-10
-      print '(A,G20.10)','WARNING in BLN, TAN perturbed angle=',tor_angle(i+1)
+!      print '(A,G20.10)','WARNING in BLN, TAN perturbed angle=',tor_angle(i+1)
     endif
     dummy2=tan(tor_angle(i+1))
     dfac(i+1)=(a_bln(i+1)+d_bln(i+1)*( 1.0d0+1.0d0/dummy2 )   &

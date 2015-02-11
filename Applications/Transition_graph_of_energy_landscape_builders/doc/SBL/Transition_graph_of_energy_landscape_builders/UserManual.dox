@@ -1,0 +1,41 @@
+/**
+\newConformationalPackage{Transition_graph_of_energy_landscape_builders, F. Cazals and T. Dreyfus and C. Roth, Here you should put an abstract of your package}
+*/
+
+/**
+\startPackageUserManual{Transition_graph_of_energy_landscape_builders}
+
+\addAuthors{F. Cazals and T. Dreyfus and C. Roth}
+
+\addLogoLegend{Transition_graph_of_energy_landscape_builders}
+
+\tableofcontents
+
+Here, you should provide the User Manual of your package.
+
+\section sec-Transition_graph_of_energy_landscape_builders-goals  Goals: bla bla
+\comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+\section sec-Transition_graph_of_energy_landscape_builders-using  Using Transition_graph_of_energy_landscape_builders
+\comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+\subsection sec-Transition_graph_of_energy_landscape_builders-using-prereqs Pre-requisites
+\comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+\subsection sec-Transition_graph_of_energy_landscape_builders-using-input Input: Specifications and File Types
+\comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+\subsection sec-Transition_graph_of_energy_landscape_builders-using-output Output: Specifications and File Types
+\comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+\section sec-Transition_graph_of_energy_landscape_builders-algos   Algorithms and Methods
+\comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+\section sec-Transition_graph_of_energy_landscape_builders-code  Programmer's Workflow
+\comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+\section sec-Transition_graph_of_energy_landscape_builders-depend  External dependencies
+\comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+\endPackageUserManual{Transition_graph_of_energy_landscape_builders}
+*/

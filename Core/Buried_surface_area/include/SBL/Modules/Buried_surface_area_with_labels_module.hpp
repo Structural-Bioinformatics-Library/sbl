@@ -1,12 +1,44 @@
-#ifndef _BURIED_SURFACE_AREA_WITH_LABELS_MODULE_HPP_
-#define _BURIED_SURFACE_AREA_WITH_LABELS_MODULE_HPP_
+// Copyright (c) 2008-2014 Inria Sophia Antipolis - Méditerranée (France).
+// All rights reserved.
+//
+// This file is part of the STRUCTURAL BIOINFORMATICS LIBRARY (SBL, see http://sbl.inria.fr).
+// Inria freely grants, for the duration of the copyright, the worldwide non-exclusive right
+// to use this file for non-commercial research purposes only.
+// This file remains at your institution and is not published, distributed, 
+// or otherwise transferred or made available to other than institution employees
+// and students involved in research under your supervision.
+//
+// NO COMMERCIAL USE, EXPLOITATION NOR DISTRIBUTION IS AUTHORIZED BY THIS LICENSE. 
+// PLEASE CONTACT Inria IF SUCH USE IS DESIRED (sbl-contact@inria.fr).
+//
+// This file is provided "as is" and user undertakes to use the file on its own and entire liability. 
+// Any express or implied warranties, including, but not limited to, the implied warranties of merchantability 
+// and fitness for a particular purpose are disclaimed.
+//
+// You should have received a copy of the license along with SBL (see LICENSE.txt). 
+// If not, see <http://sbl.inria.fr/license>
+//
+// Author(s)     : Frédéric Cazals <frederic.cazals@inria.fr>
+//                 Tom Dreyfus <tom.dreyfus@inria.fr>
+//                
+//                
+#ifndef _SBL_MODULES_BURIED_SURFACE_AREA_WITH_LABELS_MODULE_HPP_
+#define _SBL_MODULES_BURIED_SURFACE_AREA_WITH_LABELS_MODULE_HPP_
 
 /**
    \file Buried_surface_area_with_labels_module.hpp
 
-   \brief Application's module for building the buried surface areas from the alpha-complex of a molecular model
+   \brief Module building the buried surface areas from the alpha-complex of a molecular model.
 
-   \author Tom Dreyfus
+   \author Frederic Cazals and Tom Dreyfus
+   \details 
+   <b>Namespace</b>: Modules\n
+
+   <b>Dependency level</b>: 0\n
+
+   <b>Dependency list</b>: None\n
+ 
+   <b>External Dependency list</b> :
  */
 
 #ifndef _SBL_CSB_BURIED_SURFACE_AREA_HPP_
@@ -24,30 +56,35 @@ namespace SBL
   {
 
     //List of classes
-    template <class ModuleInput, class ModuleTraits> 
+    template <class ModuleTraits> 
     class T_Buried_surface_area_with_labels_module;
 
     /**
-       \addPackageComponent{Buried_surface_area, T_Buried_surface_area_with_labels_module,
-       Application's module for building the alpha-complex of a molecular model.,
+       \addModule{Buried_surface_area, T_Buried_surface_area_with_labels_module,
+       Module building the buried surface areas from the alpha-complex of a molecular model.,
 
-       Builds the alpha-complex of the input 3D balls.
+       \details It builds from an input \eql{\alpha}-complex of type
+       SBL::Modules::T_Buried_surface_area_with_labels_module::Alpha_complex\,
+       an object of type
+       SBL::Modules::T_Buried_surface_area_with_labels_module::Buried_surface_area:
+       it is a functor that returns the buried surface area of the
+       input \eql{\alpha}-complex restricted to an input partner's
+       label.
 
-       When using \vorlumeET, the \eql{\alpha}-complex of these
-       spheres is computed, as described in the CGAL
-       documentation. When using \vorlumeEP, the class
-       SBL::CSB::T_Buried_surface_area<\refPackage{ParticleTraits}>
-       is used instead, allowing to represent each particle with a
-       vertex of the \eql{\alpha}-complex. The
-       \refPackage{ParticleTraits} concept defines the base data
-       structure for representing a particle.
+       The input \eql{\alpha}-complex can be set using the method
+       SBL::Modules::T_Buried_surface_area_with_labels_module::get_alpha_complex\,
+       that returns a reference over a pointer on the input
+       \eql{\alpha}-complex.
 
-       \tparam ModuleTraits Traits class for the module (see \refUserManual{Buried_surface_area} user's manual).
+       The built functor for computing the buried surfacve area is
+       accessible with the method
+       SBL::Modules::T_Buried_surface_area_with_labels_module::get_buried_surface_area.
 
-       \tparam ModuleInput should define get_alpha_complex
+       \tparam ModuleTraits Traits class defining the type SBL::Modules::T_Buried_surface_area_with_labels_module::Alpha_complex.
+
        }
     */
-    template <class ModuleInput, class ModuleTraits>
+    template <class ModuleTraits>
     class T_Buried_surface_area_with_labels_module : public SBL::Modules::Module_base
     {
 
@@ -55,32 +92,34 @@ namespace SBL
 
     public:
 
-      typedef T_Buried_surface_area_with_labels_module<ModuleInput, ModuleTraits> Self;
+      typedef T_Buried_surface_area_with_labels_module<ModuleTraits> Self;
 
-      typedef SBL::Modules::Module_base                                               Base;
+      typedef SBL::Modules::Module_base                              Base;
 
-      //! @}
       //! \name Traits Requirements
       //! @{
 
     public:
 
-      //! Model of the alpha-complpex of a molecular model.
-      typedef typename ModuleTraits::Alpha_complex              Alpha_complex;
+      //! \copydoc SBL::CSB::T_Alpha_complex_of_molecular_model
+      typedef typename ModuleTraits::Alpha_complex                   Alpha_complex;
 
       //! @}
-      //! \name Internal Types
+      //! \name Other Types
       //! @{
 
     public:
 
+      //! \copydoc SBL::CSB::T_Buried_surface_area_with_labels 
       typedef SBL::CSB::T_Buried_surface_area_with_labels
-      <typename Alpha_complex::Alpha_complex_of_molecular_model_traits::Particle_traits>                          Buried_surface_area;
+      <typename Alpha_complex::Alpha_complex_of_molecular_model_traits::Particle_traits>                   Buried_surface_area;
 
     private:
 
+      //! \copydoc SBL::CSB::T_Molecular_structure_traits::Partner_labels_forest        
       typedef typename Buried_surface_area::Molecular_structure_traits::Partner_labels_forest              Partner_labels_forest;
 
+      //! \copydoc SBL::CSB::T_Molecular_tructure_traits::Partner_labels_traits
       typedef typename Buried_surface_area::Molecular_structure_traits::Partner_labels_traits              Partner_labels_traits;
 
       //! \name Attributes
@@ -88,53 +127,93 @@ namespace SBL
 
     private:
 
-      //! Output bsa
+      //! Input \eql{\alpha}-complex.
+      Alpha_complex*       m_alpha_complex;
+
+      //! Output buried surface area functor.
       Buried_surface_area* m_buried_surface_area;
 
-      //! For iterating over the partners
-      Partner_labels_forest m_partners_forest;
+      //! Parameter checking that the output number type is interval.
+      static bool          s_is_interval;
+
+      //! \cond INTERNAL_PUBLIC_METHODS
 
       //! @}
-      //! \name Constructors
+      //! \name Constructors / Destructors
       //! @{
     
     public:
   
-      //! Constructs the module.
+      //! Constructs the module with default parameters, and no input / output..
       inline T_Buried_surface_area_with_labels_module(void);
   
-      //! Constructs the module.
+      //! Constructs the module by cloning the parameters but not the input / output.
       inline T_Buried_surface_area_with_labels_module(const Self& other);
 
-      //! \cond INTERNAL_PUBLIC_METHODS \brief Destructs the alpha-complex.
+      //! Deletes the output functor.
       inline ~T_Buried_surface_area_with_labels_module(void);
+
       //! \endcond
 
       //! @}
-      //! \name Accessors
+      //! \name Input Accessors
       //! @{
     
     public:
 
-      //! Const access to the alpha-complex.
+      //! Reference to a pointer over the input \eql{\alpha}-complex.
+      inline Alpha_complex*& get_alpha_complex(void);
+
+      //! @}
+      //! \name Output Accessors
+      //! @{
+    
+    public:
+
+      //! Const reference to the output buried surface area functor.
       inline const Buried_surface_area& get_buried_surface_area(void)const;
 
-      //! Access to the alpha-complex.
+      //! Reference to the output buried surface area functor.
       inline Buried_surface_area& get_buried_surface_area(void);
 
       //! @}
-      //! \name Requirements
+      //! \name Mandatory Requirements
       //! @{
     
     public:
 
-      //! Report high-level statistics on the built alpha-complex.
+      //! \copydoc SBL::Modules::Module_base::run
+      inline void run(bool verbose, std::ostream& out);
+
+      //! \copydoc SBL::Modules::Module_base::is_runnable
+      inline bool is_runnable(void)const;
+
+      //! \copydoc SBL::Modules::Module_base::statistics
       inline void statistics(std::ostream& out);
 
-      //! Report the alpha-complex in an output file.
-      inline void report(const std::string& prefix);
+      //! \copydoc SBL::Modules::Module_base::clone
+      inline Self* clone(void)const;
 
-      inline void run(Module_input& input, bool verbose, std::ostream& out);
+      //! \copydoc SBL::Modules::Module_base::get_name
+      inline std::string get_name(void)const;
+
+      //! @}
+      //! \name Optional Requirements
+      //! @{
+    
+    public:
+
+      //! \copydoc SBL::Modules::Module_base::add_options(void)const
+      inline boost::program_options::options_description add_options(void)const;
+
+      //! \copydoc SBL::Modules::Module_base::check_options
+      inline bool check_options(std::string& message)const;
+
+      //! \copydoc SBL::Modules::Module_base::get_output_prefix
+      inline std::string get_output_prefix(void)const;
+
+      //! \copydoc SBL::Modules::Module_base::report
+      inline void report(const std::string& prefix);
 
       //! @}
 
@@ -142,94 +221,173 @@ namespace SBL
   
     //Implementation
 
-    template <class ModuleInput, class ModuleTraits>
-    T_Buried_surface_area_with_labels_module<ModuleInput, ModuleTraits>::
-    T_Buried_surface_area_with_labels_module(void)
-      : Base("Buried Surface Area"),
-	m_buried_surface_area(NULL)
-    {
-      // this->get_options()->add_options()
-      //  	("bsa-intervals",
-      //  	 boost::program_options::value<bool>(&this->m_alpha)->default_value(0.), "alpha value for the alpha-complex");
-    }
+    //! \cond INTERNAL_PUBLIC_METHODS
 
-    template <class ModuleInput, class ModuleTraits>
-    T_Buried_surface_area_with_labels_module<ModuleInput, ModuleTraits>::
-    T_Buried_surface_area_with_labels_module(const Self& other)
+    template <class ModuleTraits>
+    bool T_Buried_surface_area_with_labels_module<ModuleTraits>::s_is_interval = false;
+
+    template <class ModuleTraits>
+    T_Buried_surface_area_with_labels_module<ModuleTraits>::
+    T_Buried_surface_area_with_labels_module(void)
       : Base(),
 	m_buried_surface_area(NULL)
     {
     }
-  
-    //! \cond INTERNAL_PUBLIC_METHODS
-    template <class ModuleInput, class ModuleTraits>
-    T_Buried_surface_area_with_labels_module<ModuleInput, ModuleTraits>::
+
+    template <class ModuleTraits>
+    T_Buried_surface_area_with_labels_module<ModuleTraits>::
+    T_Buried_surface_area_with_labels_module(const Self& other)
+      : Base(),
+	m_alpha_complex(other.m_alpha_complex),
+	m_buried_surface_area(other.m_buried_surface_area)
+    {
+    }
+
+    template <class ModuleTraits>
+    T_Buried_surface_area_with_labels_module<ModuleTraits>::
     ~T_Buried_surface_area_with_labels_module(void)
     {
       if(this->m_buried_surface_area != NULL) 
 	delete this->m_buried_surface_area;
       this->m_buried_surface_area = NULL;
     }
+
     //! \endcond
 
-    template <class ModuleInput, class ModuleTraits>
-    const typename T_Buried_surface_area_with_labels_module<ModuleInput, ModuleTraits>::Buried_surface_area&
-    T_Buried_surface_area_with_labels_module<ModuleInput, ModuleTraits>::
+    template <class ModuleTraits>
+    typename T_Buried_surface_area_with_labels_module<ModuleTraits>::Alpha_complex*&
+    T_Buried_surface_area_with_labels_module<ModuleTraits>::
+    get_alpha_complex(void)
+    {
+      return this->m_alpha_complex;
+    }
+
+    template <class ModuleTraits>
+    const typename T_Buried_surface_area_with_labels_module<ModuleTraits>::Buried_surface_area&
+    T_Buried_surface_area_with_labels_module<ModuleTraits>::
     get_buried_surface_area(void)const
     {
       assert(this->m_buried_surface_area != NULL);
       return *this->m_buried_surface_area;
     }
 
-    template <class ModuleInput, class ModuleTraits>
-    typename T_Buried_surface_area_with_labels_module<ModuleInput, ModuleTraits>::Buried_surface_area&
-    T_Buried_surface_area_with_labels_module<ModuleInput, ModuleTraits>::
+    template <class ModuleTraits>
+    typename T_Buried_surface_area_with_labels_module<ModuleTraits>::Buried_surface_area&
+    T_Buried_surface_area_with_labels_module<ModuleTraits>::
     get_buried_surface_area(void)
     {
       assert(this->m_buried_surface_area != NULL);
       return *this->m_buried_surface_area;
     }
 
-    template <class ModuleInput, class ModuleTraits>
+    template <class ModuleTraits>
     void
-    T_Buried_surface_area_with_labels_module<ModuleInput, ModuleTraits>::
-    run(Module_input& input, bool verbose, std::ostream& out)
+    T_Buried_surface_area_with_labels_module<ModuleTraits>::
+    run(bool verbose, std::ostream& out)
     {
-      ModuleInput& input_spe = (ModuleInput&)input;
       if(this->m_buried_surface_area != NULL)
 	delete this->m_buried_surface_area;
-      this->m_buried_surface_area = new Buried_surface_area(input_spe.get_alpha_complex());
+      this->m_buried_surface_area = new Buried_surface_area(*this->get_alpha_complex());
     }
 
+    template <class ModuleTraits>
+    bool
+    T_Buried_surface_area_with_labels_module<ModuleTraits>::
+    is_runnable(void)const
+    {
+      return true;
+    }
 
-    template <class ModuleInput, class ModuleTraits>
+    template <class ModuleTraits>
     void
-    T_Buried_surface_area_with_labels_module<ModuleInput, ModuleTraits>::
+    T_Buried_surface_area_with_labels_module<ModuleTraits>::
     statistics(std::ostream& out)
     {
       if(this->m_buried_surface_area == NULL)
 	return;
+
+      Partner_labels_forest partners_forest;
       
       out << "Buried Surface Areas for each partner (in squared Angstrom): " << std::endl;
       for(typename Partner_labels_forest::Labels_iterator 
-	    it = this->m_partners_forest.labels_begin(); it != this->m_partners_forest.labels_end(); it++)
-	out << Partner_labels_traits::to_string(*it) << ": " << (*this->m_buried_surface_area)(*it) << std::endl;
+	    it = partners_forest.labels_begin(); it != partners_forest.labels_end(); it++)
+	if(Self::s_is_interval)
+	  out << Partner_labels_traits::to_string(*it) << ": " << (*this->m_buried_surface_area)(*it) << std::endl;
+	else
+	  out << Partner_labels_traits::to_string(*it) << ": " << CGAL::to_double((*this->m_buried_surface_area)(*it)) << std::endl;
 
     }
 
-    template <class ModuleInput, class ModuleTraits>
+    template <class ModuleTraits>
+    T_Buried_surface_area_with_labels_module<ModuleTraits>*
+    T_Buried_surface_area_with_labels_module<ModuleTraits>::
+    clone(void)const
+    {
+      return new Self(*this);
+    }
+
+    template <class ModuleTraits>
+    std::string
+    T_Buried_surface_area_with_labels_module<ModuleTraits>::
+    get_name(void)const
+    {
+      return "SBL::Modules::T_Buried_surface_area_with_labels_module";
+    }
+
+    template <class ModuleTraits>
+    boost::program_options::options_description
+    T_Buried_surface_area_with_labels_module<ModuleTraits>::
+    add_options(void)const
+    {
+      boost::program_options::options_description options("Buried Surface Area");
+      options.add_options()
+	("bsa-intervals",
+	 boost::program_options::value<bool>(&Self::s_is_interval)->default_value(false)->implicit_value(true), "The BSA is returned as an interval");
+
+      return options;
+    }
+
+    template <class ModuleTraits>
+    bool
+    T_Buried_surface_area_with_labels_module<ModuleTraits>::
+    check_options(std::string& message)const
+    {
+      return Base::check_options(message);
+    }
+
+    template <class ModuleTraits>
+    std::string
+    T_Buried_surface_area_with_labels_module<ModuleTraits>::
+    get_output_prefix(void)const
+    {
+      return Base::get_output_prefix();
+    }
+
+    template <class ModuleTraits>
     void
-    T_Buried_surface_area_with_labels_module<ModuleInput, ModuleTraits>::
+    T_Buried_surface_area_with_labels_module<ModuleTraits>::
     report(const std::string& prefix)
     {
       std::ofstream out((prefix + "_buried_surface_area.xml").c_str());
       boost::archive::xml_oarchive* xml = new boost::archive::xml_oarchive(out);
 
+      Partner_labels_forest partners_forest;
+
       for(typename Partner_labels_forest::Labels_iterator 
-	    it = this->m_partners_forest.labels_begin(); it != this->m_partners_forest.labels_end(); it++)
+	    it = partners_forest.labels_begin(); it != partners_forest.labels_end(); it++)
 	{
-	  double d = CGAL::to_double((*this->m_buried_surface_area)(*it));
-	  *xml & boost::serialization::make_nvp(Partner_labels_traits::to_string(*it).c_str(), d);
+	  if(Self::s_is_interval)
+	    {
+	      double inf = (*this->m_buried_surface_area)(*it).inf();
+	      double sup = (*this->m_buried_surface_area)(*it).sup();
+	      *xml & boost::serialization::make_nvp((Partner_labels_traits::to_string(*it) + "_inf").c_str(), inf);
+	      *xml & boost::serialization::make_nvp((Partner_labels_traits::to_string(*it) + "_sup").c_str(), sup);
+	    }
+	  else
+	    {
+	      double d = CGAL::to_double((*this->m_buried_surface_area)(*it));
+	      *xml & boost::serialization::make_nvp(Partner_labels_traits::to_string(*it).c_str(), d);
+	    }
 	}
 
       delete xml;
