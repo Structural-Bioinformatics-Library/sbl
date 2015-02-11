@@ -84,12 +84,22 @@ public:
       return false;
 
     EL_sample q = (*m_nn_query)(p);
+
+    if(p == q)
+      return true;
+
     assert(SBL::Models::get_sample(p).has_height());
+
+    CGAL::Uncertain<bool> b1(m_nn_query->get_distance(p, q) <= 1e-3);
+    if(!SBL::Models::get_sample(q).has_height())
+      return !b1.is_certain() || b1;
+
     assert(SBL::Models::get_sample(q).has_height());
-    CGAL::Uncertain<bool> b1(m_nn_query->get_distance(p, (*m_nn_query)(p)) <= 0);
+
     FT delta = SBL::Models::get_sample(p).get_height() - SBL::Models::get_sample(q).get_height();
     if(CGAL::Uncertain<bool>(delta < 0).is_certain() && CGAL::Uncertain<bool>(delta < 0))
       delta *= -1;
+
     CGAL::Uncertain<bool> b2(delta <= 1e-3);
     // if(!((b1.is_certain() && b1) || (b2.is_certain() && b2)))
     //   {
@@ -110,7 +120,13 @@ public:
     if(!this->m_is_initialized)
       this->load_init_points();
 
+    //problem here: in stratified, when changing the layer, it
+    //sometimes says that p is found in the ann data structure (assert
+    //failed when inserting p). checking if p already exists does not
+    //help !!! no clue for this one.
+    assert(false);
     m_nn_query->insert(p);
+
     m_sample_gen->update(SBL::Models::get_sample(p).cartesian_begin(), SBL::Models::get_sample(p).cartesian_end());
   }
     // inline void set_query(NN_query& nn_query){
@@ -136,7 +152,7 @@ public:
     // (*this->m_log)<<"get delta: " <<m_displace_delta<<std::endl;
     return m_displace_delta;
   }
-
+  
   inline void set_sample_gen(Sample_generator& sample_gen){
     m_sample_gen = &sample_gen;
   }
@@ -248,6 +264,10 @@ inline EL_sample operator()(){
 	m_nn_query->insert(p);
 	m_sample_gen->update(SBL::Models::get_sample(p).cartesian_begin(), SBL::Models::get_sample(p).cartesian_end());
       }
+
+    //static option, so we erase the file after loading it, avoiding
+    //conflicts after reuse of the file loader (cf stratified)
+    file_loader.get_file_names().pop_back();
 
   }
 

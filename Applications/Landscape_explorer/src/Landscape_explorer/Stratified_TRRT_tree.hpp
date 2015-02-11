@@ -136,6 +136,11 @@ public:
   }
 
   inline unsigned change_layer(void){
+    //problem here: when changing the layer, the parameters does not
+    //seem to change
+
+    //problem here: we change of layers only one ?????
+    assert(false);
     if(number_of_samples() > m_change_layer_after_n_samples)
       {
 	if(m_current_layer + 1 == m_nb_layers)
@@ -159,7 +164,7 @@ public:
       {
       // unsigned layer_p = record_sample(p);
 
-      select.update_query(p, m_current_layer);
+	select.update_query(p, m_current_layer);
       // (*this->m_log)<<"Layer of p "<< layer_p<<" "<<p.get_height()<<std::endl;
 
 
@@ -247,6 +252,15 @@ public:
   }
   inline EL_sample get_last_sample(void){
     assert(m_current_layer < m_trees.size());
+    if(m_trees[m_current_layer].number_of_samples() == 0)
+      {
+	//problem here with last generated sample: no one when changing layer
+	assert(false);
+	if(m_current_layer > 0)
+	  return m_trees[m_current_layer - 1].get_last_sample();
+	else
+	  return m_trees.back().get_last_sample();
+      }
     return m_trees[m_current_layer].get_last_sample();
   }
   // inline bool record(EL_sample& p, EL_sample& q, unsigned layer){
