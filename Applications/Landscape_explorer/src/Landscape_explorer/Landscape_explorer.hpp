@@ -80,8 +80,6 @@ public:
 
       //p_ext : extension of p_new 
 
-      m_extend.set_last_generated_sample(m_select.get_last_generated_sample());
-
       EL_sample p_ext = m_extend(p_new);
 
 

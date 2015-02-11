@@ -416,6 +416,7 @@ public:
       FT random  = (*dice)();
       //    (*this->m_log) << "Random accept: "<<random<<std::endl;
       bool accept_metro = metro > random;
+      std::cout << "m_lambda_Tmf: " << m_lambda_Tmf  << std::endl;
 
       // energy increases, but moderate climb accepted
       if (accept_metro){

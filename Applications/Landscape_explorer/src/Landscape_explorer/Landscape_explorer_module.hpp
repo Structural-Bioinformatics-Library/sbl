@@ -204,24 +204,25 @@ namespace SBL
       
       do
 	{
-	  unsigned nb_samples = this->m_landscape.number_of_samples();
+	  // unsigned nb_samples = this->m_landscape.number_of_samples();
 	  this->m_landscape_explorer.explore_landscape_unit();
-	  
 	  if(verbose)
 	    {
 	      if(out == std::cout)
 		{
-		  out << "\33[2K\r#samples: " << this->m_landscape.number_of_samples() 
-		      << ", last energy: " << SBL::Models::get_sample(this->m_landscape.get_last_sample()).get_height() 
-		      << ", temperature: " << this->m_accept.get_temperature()
+		  out << "\33[2K\r#samples: " << this->m_landscape.number_of_samples();
+		  if(this->m_landscape.number_of_samples() > 0)
+		    out << ", last energy: " << SBL::Models::get_sample(this->m_landscape.get_last_sample()).get_height();
+		  out << ", temperature: " << this->m_accept.get_temperature()
 		      << ", displace delta: " << this->m_extend.get_displace_delta()
 		      << std::flush;
 		}
 	      else
 		{
-		  out << "#samples: " << this->m_landscape.number_of_samples()
-		      << ", last energy: " << SBL::Models::get_sample(this->m_landscape.get_last_sample()).get_height()
-		      << ", temperature: " << this->m_accept.get_temperature()
+		  out << "#samples: " << this->m_landscape.number_of_samples();
+		  if(this->m_landscape.number_of_samples() > 0)
+		    out << ", last energy: " << SBL::Models::get_sample(this->m_landscape.get_last_sample()).get_height();
+		  out << ", temperature: " << this->m_accept.get_temperature()
 		      << ", displace delta: " << this->m_extend.get_displace_delta()
 		      << std::endl;
 		}
