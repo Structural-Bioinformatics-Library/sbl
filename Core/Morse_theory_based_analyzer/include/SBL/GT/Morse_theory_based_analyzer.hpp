@@ -448,12 +448,10 @@ namespace SBL
 
 		  //Warning: v is always a minimum, but not
 		  //necessarily leader_u. If both have the same Morse
-		  //function value (degenerate case), we have to
-		  //update carefully the minima associated to these
-		  //vertices. In all cases, if min of leader_u <= v,
-		  //this means that leader_u was already visited and
-		  //its associated minimum was already set to the
-		  //minimum it merges to
+		  //function value (degenerate case), the first time
+		  //we connect the saddle to a minimum, we have to
+		  //associate this minimum as the minimum of the
+		  //saddle, that is not the regular behaviour
 		  if(this->m_complex->get_Morse_function_value(uf_minima[v->get_union_find_index()]) ==
 		     this->m_complex->get_Morse_function_value(uf_minima[leader_u->get_union_find_index()]))
 		    uf_minima[leader_u->get_union_find_index()] = uf_minima[v->get_union_find_index()];
