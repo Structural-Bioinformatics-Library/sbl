@@ -8,7 +8,7 @@ IFO f ".*txt"
 
 NFO e a
 NFO criterion-number 2
-NFO test-number 2
+NFO test-number 3
 NFO multi-check-point ../checkpoint_gm.txt
 NFO l
 NFO v

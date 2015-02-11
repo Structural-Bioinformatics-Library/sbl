@@ -10,7 +10,7 @@ NFO delta 0.2
 NFO Boltzmann 1
 NFO temp-init 2
 NFO fails-temp 30
-NFO lambda-temp 0.1
+NFO lambda-temp 0.95
 NFO tau-delta 0.95
 NFO fails-delta 5
 NFO points-file "$SBL_DIR/Applications/Landscape_explorer/scripts/pathsample-mins-ordered-10-lowest.pointd"
