@@ -409,7 +409,7 @@ namespace SBL
 		      Disconnectivity_vertex saddle_merging = this->m_disconnectivity_forest_map[u->data()];
 		      assert(boost::out_degree(min_dying, this->m_disconnectivity_forest) == 0);
 		      assert(boost::out_degree(saddle_merging, this->m_disconnectivity_forest) > 0);
-
+		      
 		      this->m_persistence_diagram.insert(std::make_pair(min_dying, saddle_merging));
 		    }
 		  uf_minima[leader_u->get_union_find_index()] = uf_minima[v->get_union_find_index()];
@@ -622,18 +622,10 @@ namespace SBL
 	  if(!this->m_complex->is_abstract_critical_vertex(this->m_disconnectivity_forest[v]))
 	    *out = this->m_complex->get_critical_point(this->m_disconnectivity_forest[v]);
 
-	  //if at the root of the subtree, take only the points under the threshold, otherwise take them all.
-	  if(u == v)
-	    {
 	      for(Stable_manifold_iterator it = this->m_complex->get_stable_manifold(this->m_disconnectivity_forest[v]).begin();
 		  it != this->m_complex->get_stable_manifold(this->m_disconnectivity_forest[v]).end(); it++)
 		if(!(threshold < this->m_complex->get_Morse_function_value(*it)))
 		  *out = *it;
-	    }
-	  else
-	    out = std::copy(this->m_complex->get_stable_manifold(this->m_disconnectivity_forest[v]).begin(),
-			    this->m_complex->get_stable_manifold(this->m_disconnectivity_forest[v]).end(),
-			    out);
 	}
 
       return out;

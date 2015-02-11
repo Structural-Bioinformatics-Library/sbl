@@ -43,7 +43,7 @@ namespace SBL
       //Input edges
       std::vector<std::pair<unsigned, unsigned> >* m_edges;
 
-      bool                       m_discard_loops;
+      static bool                s_discard_loops;
 
       unsigned                   m_num_vertices;
 
@@ -62,6 +62,8 @@ namespace SBL
       //! @{
     
     public:
+
+      inline boost::program_options::options_description add_options(void)const;
 
       inline std::vector<EL_sample_rep>*& get_minima(void);
 
@@ -120,18 +122,18 @@ namespace SBL
     //Implementation
 
     template<class ModuleTraits>
+    bool T_Transition_graph_builder_from_DB_of_critical_points_module<ModuleTraits>::s_discard_loops = false;
+    
+    template<class ModuleTraits>
     T_Transition_graph_builder_from_DB_of_critical_points_module<ModuleTraits>::
     T_Transition_graph_builder_from_DB_of_critical_points_module(void)  
-      : Base("Transition Graph Builder from DB of Critical Points"),
+      : Base(),
 	m_minima(NULL),
 	m_transitions(NULL),
 	m_edges(NULL),
-	m_discard_loops(false),
 	m_num_vertices(0),
 	m_num_edges(0)
     {
-      Base::get_options()->add_options()
-	("discard-loops", boost::program_options::value<bool>(&this->m_discard_loops)->default_value(false)->implicit_value(true), "Discard all the transition states incident to only one minimum.");
     }
 
     template<class ModuleTraits>
@@ -141,11 +143,22 @@ namespace SBL
 	m_minima(NULL),
 	m_transitions(NULL),
 	m_edges(NULL),
-	m_discard_loops(other.m_discard_loops),
 	m_num_vertices(0),
 	m_num_edges(0)
     {
     }
+
+    template<class ModuleTraits>
+    boost::program_options::options_description
+    T_Transition_graph_builder_from_DB_of_critical_points_module<ModuleTraits>::
+    add_options(void)const
+    {
+      boost::program_options::options_description options("Transition Graph Builder from DB of Critical Points");
+      options.add_options()
+	("discard-loops", boost::program_options::value<bool>(&Self::s_discard_loops)->default_value(false)->implicit_value(true), "Discard all the transition states incident to only one minimum.");
+      return options;
+    }
+
 
     template<class ModuleTraits>
     std::vector<typename T_Transition_graph_builder_from_DB_of_critical_points_module<ModuleTraits>::EL_sample_rep>*& 
@@ -228,7 +241,7 @@ namespace SBL
     T_Transition_graph_builder_from_DB_of_critical_points_module<ModuleTraits>::
     get_output_prefix(void)const
     {
-      if(this->m_discard_loops)
+      if(Self::s_discard_loops)
 	return "_dicard_loops_";
       else
 	return "";
@@ -292,7 +305,7 @@ namespace SBL
     build_transitions(const EdgesContainer& edges, InputIterator begin, InputIterator end)
     {
       for(unsigned i = 0; i < edges.size(); i++)
-	if(!this->m_discard_loops || edges[i].first != edges[i].second)
+	if(!Self::s_discard_loops || edges[i].first != edges[i].second)
 	  {
 	    if(begin == end)
 	      {

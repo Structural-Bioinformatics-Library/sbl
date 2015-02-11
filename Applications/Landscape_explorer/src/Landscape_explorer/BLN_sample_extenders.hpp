@@ -456,9 +456,9 @@ public:
     : m_nb_fails_delta(0),
       m_nb_fails_delta_max(10),
       m_nb_quench_fails(0), 
+      m_target_proba_min(0.8),
       m_epsilon(1e-3),
       m_tau_Dmf(0.95),
-      m_target_proba_min(0.8),
       m_nb_attempts(0),
       m_interval_check_stepsize(30)
   {
@@ -487,7 +487,7 @@ public:
 
     std::pair<bool, ELSample> quenched_q; 
     quenched_q.first = false;
-    unsigned i = 0;
+    // unsigned i = 0;
     ELSample q;
 
 

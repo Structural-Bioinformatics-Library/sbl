@@ -163,7 +163,7 @@ std::string Parameters_loader_for_TRRT<NumberType>::s_extend_mode = "i";
 template <class NumberType>
 Parameters_loader_for_TRRT<NumberType>::
   Parameters_loader_for_TRRT(void)
-    : m_output_prefix("test"),
+    : m_output_prefix(""),
       m_nb_samples(1000),
       m_lambda_Tmf(1.1),
       m_T(70), 
@@ -752,7 +752,7 @@ std::string Parameters_loader_for_BH<NumberType>::s_extend_mode = "g";
 template <class NumberType>
   Parameters_loader_for_BH<NumberType>::
   Parameters_loader_for_BH(void)
-    : m_output_prefix("test"),
+    : m_output_prefix(""),
       m_nb_samples(1000),
       m_T(70), 
       m_lambda_Tmf(1.1),
@@ -943,7 +943,6 @@ void Parameters_loader_for_BH<NumberType>::load_prefix(const std::string& str)
 
   std::istringstream iss(str);
   iss >> m_output_prefix;
-  std::cout << m_output_prefix << std::endl;
   
 }
 

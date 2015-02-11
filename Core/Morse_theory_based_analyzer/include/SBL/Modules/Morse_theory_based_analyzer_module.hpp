@@ -844,6 +844,7 @@ namespace SBL
 	  else
 	    this->show_disconnectivity_forest(this->m_analyzer->get_disconnectivity_forest(), "tmp_", true);
 	}
+
     }
 
     template <class ModuleTraits, class MorseSmaleWittenChainComplex>

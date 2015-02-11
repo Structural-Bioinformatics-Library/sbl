@@ -748,7 +748,6 @@ namespace SBL
 	  if(this->get_upper_bound_of_stable_manifold(lowest_minimum) < this->get_upper_bound_of_stable_manifold(v))
 	    this->m_dag[lowest_minimum].upper_bound = this->get_upper_bound_of_stable_manifold(v);
 
-
 	  this->m_dag.clear_vertex(v);
 	  this->m_dag.remove_vertex(v);
 	}

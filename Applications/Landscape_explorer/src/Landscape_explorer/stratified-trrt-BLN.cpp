@@ -116,8 +116,8 @@ public:
 
 
 typedef SBL::CADS::T_ANN_metric_space_proximity_tree<Euclidean_distance>     ANN_proximity_tree;
-// typedef SBL::CADS::T_ANN_meta<ANN_proximity_tree>                            NNG_query;
-typedef SBL::CADS::T_NN_naive<Euclidean_distance>                            NNG_query;
+typedef SBL::CADS::T_ANN_meta<ANN_proximity_tree>                            NNG_query;
+//typedef SBL::CADS::T_NN_naive<Euclidean_distance>                            NNG_query;
 
 typedef Parameters_loader_for_stratified_TRRT<NT>                                Parameters_loader;
 
@@ -131,45 +131,8 @@ typedef Stratified_metropolis_test_with_temperature_tuning<NT>                  
 
 typedef T_RRTGraphTraits<EL_sample, NT>                                         RRT_representation_graph_traits;
 typedef T_Stratified_TRRT_tree< RRT_representation_graph_traits, Height_evaluator, Quencher>  Landscape_rep;                
-class Stop_criterion{
+typedef Stop_criterion_nb_samples                                                             Stop_criterion;
 
-protected:
-  unsigned int m_nb_samples;
-  unsigned int m_current_nb_samples;
-public:
-
-  inline Stop_criterion(void): m_current_nb_samples(0){}
-  inline ~Stop_criterion(void){}
-
-  inline bool operator ()(){
-    return (m_current_nb_samples >= m_nb_samples);
-    
-  }
-  inline void set_nb_samples(unsigned int nb_samples){
-    m_nb_samples = nb_samples;
-  }
-  inline void update(unsigned nb_samples){
-    m_current_nb_samples = nb_samples;
-  }
-  inline void set_options(boost::program_options::options_description& options)const{}
-  inline bool check_options(std::string& message)const{return true;}
-  inline void set_log(bool verbose, std::ostream& out){}
-  
-
-    //Serialization
-      
-  public:
-
-  friend class access;
-
-  template <class Archive>
-  inline void serialize(Archive& ar, const unsigned BOOST_PFTO int version)
-  {
-    ar & boost::serialization::make_nvp("nb_samples", m_nb_samples);
-
-  }
-
-};
 
 typedef T_Landscape_explorer_traits<Parameters_loader, 
 				    Sample_generator, 

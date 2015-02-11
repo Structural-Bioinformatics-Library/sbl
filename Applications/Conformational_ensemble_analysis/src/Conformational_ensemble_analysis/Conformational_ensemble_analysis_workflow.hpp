@@ -5,7 +5,6 @@
 #include <SBL/Modules/Nearest_neighbors_graph_builder_module.hpp>
 #include "Conformational_ensemble_MST_module.hpp"
 #include <SBL/Modules/Morse_theory_based_analyzer_module.hpp>
-#include "Conformational_ensemble_reference_samples_module.hpp"
 
 //List of classes
 template <class Traits> 
@@ -27,8 +26,6 @@ public:
 
   typedef SBL::Modules::T_Morse_theory_based_analyzer_for_NNG_module<Traits>                 MTB_analyzer_module;
 
-  typedef SBL::Modules::T_Conformational_ensemble_reference_samples_module<Traits>           Maxima_to_references_module;
-
 private:
 
   typedef typename SBL::Modules::Module_based_workflow::Vertex                               Workflow_vertex;
@@ -43,8 +40,6 @@ private:
   Workflow_vertex                             m_sampling_diversity;
 
   Workflow_vertex                             m_mst;
-
-  Workflow_vertex                             m_references;
 
   //! @}
   // \name Constructor
@@ -72,8 +67,6 @@ private :
   static inline void set_nng_for_mst(SBL::Modules::Module_base& module_in, SBL::Modules::Module_base& module_out);
 
   static inline void set_nng_for_MTB_analyzer(SBL::Modules::Module_base& module_in, SBL::Modules::Module_base& module_out);
-
-  static inline void set_maxima_for_references(SBL::Modules::Module_base& module_in, SBL::Modules::Module_base& module_out);
 
   inline void initialize(void);
 
@@ -160,21 +153,6 @@ set_nng_for_MTB_analyzer(SBL::Modules::Module_base& module_in, SBL::Modules::Mod
 template <class Traits>
 void
 T_Conformational_ensemble_analysis_workflow<Traits>::
-set_maxima_for_references(SBL::Modules::Module_base& module_in, SBL::Modules::Module_base& module_out)
-{
-  MTB_analyzer_module& analyzer_module = (MTB_analyzer_module&)module_in;
-  Maxima_to_references_module& references_module = (Maxima_to_references_module&)module_out;
-
-  std::vector<std::vector<typename boost::graph_traits<typename Traits::Nearest_neighbors_graph>::vertex_descriptor> > stable_manifolds;
-  analyzer_module.get_Morse_theory_based_analyzer().get_stable_manifold_partition(std::back_inserter(stable_manifolds));
-  for(unsigned i = 0; i < stable_manifolds.size(); i++)
-    references_module.get_maxima().insert(std::make_pair(stable_manifolds[i][0], 
-							 (*analyzer_module.get_nearest_neighbors_graph())[stable_manifolds[i][0]]));
-}
-
-template <class Traits>
-void
-T_Conformational_ensemble_analysis_workflow<Traits>::
 initialize(void)
 {
   Workflow_vertex conformations_loader = this->m_workflow.template register_loader<Conformations_loader>("Conformations Loader");
@@ -191,20 +169,15 @@ initialize(void)
   Workflow_vertex mtb = this->m_workflow.template register_module<MTB_analyzer_module>("MTB Analysis");
   this->m_workflow.make_module_flow(nng, mtb, &set_nng_for_MTB_analyzer, "NNG");
 
-  this->m_references = this->m_workflow.template register_module<Maxima_to_references_module>("Maxima References Analysis");
-  this->m_workflow.make_module_flow(mtb, this->m_references, &set_maxima_for_references, "Maxima");
-
   this->m_workflow.make_optional_module(this->m_sampling_diversity, "sampling-diversity", "Run Sampling Diversity Analysis");
   this->m_workflow.make_optional_module(nng, "nng-builder", "Run the NNG Builder");
   this->m_workflow.make_optional_module(this->m_mst, "mst", "Run Minimal Spanning Tree Analysis");
   this->m_workflow.make_optional_module(mtb, "mtb", "Run Morse Theory Based Analysis");
-  this->m_workflow.make_optional_module(this->m_references, "references", "Compare maxima from a set of input reference conformations");
 
   this->m_workflow.set_end_module(this->m_sampling_diversity);
   this->m_workflow.set_end_module(nng);
   this->m_workflow.set_end_module(this->m_mst);
   this->m_workflow.set_end_module(mtb);
-  this->m_workflow.set_end_module(this->m_references);
 }
 
 
@@ -224,8 +197,6 @@ dump_xml_summary(void)
 							       (Sampling_diversity_module&)this->m_workflow.get_module(this->m_sampling_diversity));
   *ar_conf_ensemble_analysis << boost::serialization::make_nvp("mst_of_nng", 
 							       (MST_module&)this->m_workflow.get_module(this->m_mst));
-  *ar_conf_ensemble_analysis << boost::serialization::make_nvp("maxima_to_ref", 
-							       (Maxima_to_references_module&)this->m_workflow.get_module(this->m_references));
   
   delete ar_conf_ensemble_analysis;
   out.close();
