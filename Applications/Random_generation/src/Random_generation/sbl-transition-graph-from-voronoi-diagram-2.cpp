@@ -78,7 +78,10 @@ typedef boost::graph_traits < Graph_type >::vertex_descriptor  Graph_vertex;
 typedef boost::graph_traits < Graph_type >::adjacency_iterator Graph_adjacent_vertices_iterator;
 */
 
-typedef boost::adjacency_list<boost::vecS, boost::vecS, boost::undirectedS, std::pair<Point_2d, FT> > Transition_graph;
+typedef boost::property<boost::vertex_name_t, std::pair<bool, FT>,  Point_2d>    Vertex_property;
+typedef boost::property<boost::edge_name_t, bool,  Point_2d>                     Edge_property;
+
+typedef boost::adjacency_list<boost::vecS, boost::vecS, boost::undirectedS, Vertex_property, Edge_property> Transition_graph;
 
 typedef boost::graph_traits < Transition_graph >::vertex_iterator    Transition_graph_vertex_iterator;
 typedef boost::graph_traits < Transition_graph >::vertex_descriptor  Transition_graph_vertex;
@@ -355,7 +358,8 @@ void Data_gen::dump_xml_archive(std::string ofname){
    */
    
    // new
-   source_vertices[nb] = boost::add_vertex(std::make_pair(p, m), g_source);
+   source_vertices[nb] = boost::add_vertex(p, g_source);
+   boost::get(boost::vertex_name, g_source, source_vertices[nb], std::make_pair(true, m));
    delaunay_vertex_to_bgl_vertex.insert( std::make_pair(vib, source_vertices[nb] ) );
  }
 
