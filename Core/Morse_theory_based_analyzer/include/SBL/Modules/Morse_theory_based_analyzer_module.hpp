@@ -821,19 +821,28 @@ namespace SBL
       if(Self::s_sublevelset_threshold != 0)
 	{
 	  out << "Number of clusters for sublevelsets connected_components: " << this->m_sublevelsets_connected_components.size() << std::endl;
-	  out << "Size of clusters for sublevelsets connected components:";
+	  out << "Size of clusters for sublevelsets connected components (num, size):";
+	  std::multiset<unsigned> size_of_clusters;
 	  for(typename Sublevelsets_connected_components::const_iterator
 		it = this->m_sublevelsets_connected_components.begin(); it != this->m_sublevelsets_connected_components.end(); it++)
-	    out << " " << (*it).size();
+	    size_of_clusters.insert((*it).size());
+
+	  for(typename std::multiset<unsigned>::const_iterator it = size_of_clusters.begin(); it != size_of_clusters.end(); it = size_of_clusters.upper_bound(*it))
+	    out << " (" << size_of_clusters.count(*it) << ", " << *it << ")";
 	  out << std::endl;
 	}
+
       out << "Number of clusters for stable manifold partition: " << this->m_stable_manifold_partition.size() << std::endl;
-      out << "Size of clusters for stable manifold partition:";
+      out << "Size of clusters for stable manifold partition (num, size):";
+      std::multiset<unsigned> size_of_clusters;
       for(typename Stable_manifold_partition::const_iterator
 	    it = this->m_stable_manifold_partition.begin(); it != this->m_stable_manifold_partition.end(); it++)
-	out << " " << (*it).size();
+	size_of_clusters.insert((*it).size());
+      
+      for(typename std::multiset<unsigned>::const_iterator it = size_of_clusters.begin(); it != size_of_clusters.end(); it = size_of_clusters.upper_bound(*it))
+	out << " (" << size_of_clusters.count(*it) << ", " << *it << ")";
       out << std::endl;
-
+      
       if(!Self::s_no_popup)
 	{
 	  this->show_persistence_diagram("tmp_", true);
