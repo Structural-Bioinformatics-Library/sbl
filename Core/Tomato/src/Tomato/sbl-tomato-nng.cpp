@@ -166,7 +166,7 @@ int main(int argc, char *argv[])
   nng_module.run(true, std::cout);
 
   Intervals intervals;
-    Tomato tomato(nng_module.get_nearest_neighbors_graph(), persistence, intervals);
+  Tomato tomato(nng_module.get_nearest_neighbors_graph(), persistence, intervals);
   tomato.rerun(persistence);
   
   Persistence_diagram_DS persistence_diagram(intervals);
