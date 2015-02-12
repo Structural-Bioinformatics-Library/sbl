@@ -139,9 +139,12 @@ namespace SBL
     
       //! Stores the vertex in the disconnectivity forest associated to a critical vertex.
       Disconnectivity_forest_map            m_disconnectivity_forest_map;
-    
+        
       //! Stores the persistences of the minima of the complex.
       Persistence_diagram                   m_persistence_diagram;
+    
+      //! For debug: stores the disconnectivity vertices already registered in the persistence diagram
+      std::set<Disconnectivity_vertex>      m_not_persistent_vertices;
       
       //! @}
       //! \name Constructors / Destructors
@@ -313,6 +316,9 @@ namespace SBL
       this->m_persistence_diagram.clear();
       this->m_disconnectivity_forest.clear();
       this->m_disconnectivity_forest_map.clear();
+#ifndef NDEBUG
+      this->m_not_persistent_vertices.clear();
+#endif
     }
 
     template <class MorseSmaleWittenChainComplex>
@@ -411,6 +417,12 @@ namespace SBL
 		      assert(boost::out_degree(saddle_merging, this->m_disconnectivity_forest) > 0);
 		      
 		      this->m_persistence_diagram.insert(std::make_pair(min_dying, saddle_merging));
+#ifndef NDEBUG
+		      assert(this->m_not_persistent_vertices.find(min_dying) == this->m_not_persistent_vertices.end());
+		      assert(this->m_not_persistent_vertices.find(saddle_merging) == this->m_not_persistent_vertices.end());
+		      this->m_not_persistent_vertices.insert(min_dying);
+		      this->m_not_persistent_vertices.insert(saddle_merging);
+#endif
 		    }
 		  uf_minima[leader_u->get_union_find_index()] = uf_minima[v->get_union_find_index()];
 
@@ -426,20 +438,25 @@ namespace SBL
 		      assert(boost::out_degree(saddle_merging, this->m_disconnectivity_forest) > 0);
 
 		      this->m_persistence_diagram.insert(std::make_pair(min_dying, saddle_merging));
+#ifndef NDEBUG
+		      assert(this->m_not_persistent_vertices.find(min_dying) == this->m_not_persistent_vertices.end());
+		      assert(this->m_not_persistent_vertices.find(saddle_merging) == this->m_not_persistent_vertices.end());
+		      this->m_not_persistent_vertices.insert(min_dying);
+		      this->m_not_persistent_vertices.insert(saddle_merging);
+#endif
 		    }
 
 		  //Warning: v is always a minimum, but not
 		  //necessarily leader_u. If both have the same Morse
-		  //function value (degenerate case), we have to
-		  //update carefully the minima associated to these
-		  //vertices. In all cases, if min of leader_u <= v,
-		  //this means that leader_u was already visited and
-		  //its associated minimum was already set to the
-		  //minimum it merges to
-		  if(uf_minima[leader_u->get_union_find_index()] != leader_u->data())
-		    uf_minima[v->get_union_find_index()] = uf_minima[leader_u->get_union_find_index()];
-		  else
+		  //function value (degenerate case), the first time
+		  //we connect the saddle to a minimum, we have to
+		  //associate this minimum as the minimum of the
+		  //saddle, that is not the regular behaviour
+		  if(this->m_complex->get_Morse_function_value(uf_minima[v->get_union_find_index()]) ==
+		     this->m_complex->get_Morse_function_value(uf_minima[leader_u->get_union_find_index()]))
 		    uf_minima[leader_u->get_union_find_index()] = uf_minima[v->get_union_find_index()];
+		  else
+		    uf_minima[v->get_union_find_index()] = uf_minima[leader_u->get_union_find_index()];
 
 		}
 		  
