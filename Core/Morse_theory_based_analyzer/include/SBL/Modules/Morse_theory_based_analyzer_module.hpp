@@ -60,6 +60,10 @@
 #include <SBL/GT/Morse_theory_based_analyzer.hpp>
 #endif
 
+#ifndef _SBL_GT_BETTI_NUMBERS_1_HPP_
+#include <SBL/GT/Betti_numbers_1.hpp>
+#endif
+
 #ifndef _SBL_MODULES_MODULE_BASE_HPP_
 #include <SBL/Modules/Module_base.hpp>
 #endif
@@ -154,10 +158,16 @@ namespace SBL
 
       typedef typename Morse_theory_based_analyzer::Sublevelsets_connected_components           Sublevelsets_connected_components;
 
+    private:
+      
       typedef SBL::IO::T_Disconnectivity_forest_embedder<Disconnectivity_forest, 
 							 Morse_Smale_Witten_chain_complex>      Embedder;
 
       typedef SBL::IO::T_Disconnectivity_forest_drawer_eps<Disconnectivity_forest, Embedder>    Drawer;
+
+      typedef typename Morse_Smale_Witten_chain_complex::Directed_acyclic_graph                 Directed_acyclic_graph;
+
+      typedef SBL::GT::T_Betti_numbers_1<typename Directed_acyclic_graph::Graph>                Betti_numbers_1;
 
       //! @}
       //! \name Attributes
@@ -818,6 +828,10 @@ namespace SBL
     {
       out << "Number of critical vertices of index 0: " << this->m_MSW->get_number_of_critical_vertices(0) << std::endl;
       out << "Number of critical vertices of index 1: " << this->m_MSW->get_number_of_critical_vertices(1) << std::endl;
+      typename Betti_numbers_1::result_type res = Betti_numbers_1()(this->m_MSW->get_directed_acyclic_graph().get_graph());
+      out << "Number of connected components: " << res.get<0>() << std::endl;
+      out << "Number of 0-cycles: " << res.get<1>() << std::endl;
+
       if(Self::s_sublevelset_threshold != 0)
 	{
 	  out << "Number of clusters for sublevelsets connected_components: " << this->m_sublevelsets_connected_components.size() << std::endl;
