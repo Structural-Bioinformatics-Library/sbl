@@ -1,0 +1,15 @@
+/**
+\newCADSPackage{Minimal_spanning_forest, Here you should put an abstract of your package}
+*/
+
+/**
+\startPackageUserManual{Minimal_spanning_forest}
+
+\addLogoLegend{Minimal_spanning_forest}
+
+\tableofcontents
+
+Here, you should provide the User Manual of your package.
+
+\endPackageUserManual{Minimal_spanning_forest}
+*/
