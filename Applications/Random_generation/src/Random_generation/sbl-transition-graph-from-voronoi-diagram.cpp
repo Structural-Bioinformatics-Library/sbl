@@ -1,5 +1,3 @@
-#include <SBL/IO/Transition_graph_serialize.hpp>
-
 #include <boost/program_options.hpp>
 #include <cstdlib>
 #include <stdio.h>
@@ -22,6 +20,7 @@
 #include <boost/archive/xml_iarchive.hpp>
 #include <boost/graph/adj_list_serialize.hpp>
 #include <boost/serialization/list.hpp>
+#include <boost/serialization/utility.hpp>
 
 
 namespace boost_po = boost::program_options;
@@ -44,6 +43,7 @@ typedef std::vector<Point> Vector;
 #include <CGAL/Exact_predicates_inexact_constructions_kernel.h>
 #include <CGAL/Delaunay_triangulation_2.h>
 typedef CGAL::Exact_predicates_inexact_constructions_kernel K;
+typedef K::FT                                               FT;
 typedef Vector_2<K>                                         Vector_2d;
 typedef Point_2<K>                                          Point_2d;
 
@@ -59,7 +59,7 @@ typedef Triangulation::Vertex_circulator Vertex_circulator;
 #include "boost/date_time/posix_time/posix_time.hpp" //include all types plus i/o
 
 //http://doc.cgal.org/latest/Generator/classCGAL_1_1Random__points__in__square__2.html
-typedef Creator_uniform_2<double,Point_2d> Creator;
+typedef Creator_uniform_2<FT,Point_2d> Creator;
 
 // Translation
 #include <CGAL/Aff_transformation_2.h>
@@ -78,9 +78,7 @@ typedef boost::graph_traits < Graph_type >::vertex_descriptor  Graph_vertex;
 typedef boost::graph_traits < Graph_type >::adjacency_iterator Graph_adjacent_vertices_iterator;
 */
 
-#include <SBL/CSB/Transition_graph_traits_compressed.hpp>
-typedef SBL::CSB::T_Transition_graph_traits_compressed<Point_2d, double> Transition_graph_wrapper;
-typedef Transition_graph_wrapper::Graph   Transition_graph;
+typedef boost::adjacency_list<boost::vecS, boost::vecS, boost::undirectedS, std::pair<Point_2d, FT> > Transition_graph;
 
 typedef boost::graph_traits < Transition_graph >::vertex_iterator    Transition_graph_vertex_iterator;
 typedef boost::graph_traits < Transition_graph >::vertex_descriptor  Transition_graph_vertex;
@@ -95,12 +93,12 @@ namespace boost{
 
 void  serialize(Archive& ar, Point_2d& p, boost::serialization::version_type flags){
 
-      std::list<double> coords;
+      std::list<FT> coords;
       coords.push_back(p.x()); coords.push_back(p.y());
       ar & boost::serialization::make_nvp("coords", coords);
       //p = Point_dD(coords.size(), coords.begin(), coords.end());
       
-      std::list<double>::iterator itb = coords.begin(), ite = coords.end();
+      std::list<FT>::iterator itb = coords.begin(), ite = coords.end();
       p = Point_2d( *itb++, *itb);
     }
   }
@@ -127,10 +125,10 @@ class Data_gen{
 protected:
   //typedef std::map<Vertex_handle, unsigned> Counts_map_type;
   typedef std::map<Vertex_handle, unsigned>    Counts_map_type;// ints
-  typedef std::map<Vertex_handle, double>      Mass_map_type;  // doubles
+  typedef std::map<Vertex_handle, FT>      Mass_map_type;  // FTs
 
   int nb_samples_S, nb_samples_s, nb_probes;
-  double half_a5, half_a1;
+  FT half_a5, half_a1;
   
   std::vector<Point_2d> all_samples;
   Triangulation t;
@@ -162,7 +160,7 @@ public:
 
   void voronoi_cells_size_estimate(Triangulation& t, std::vector<Point_2d>& probes, Counts_map_type& counts, unsigned nb_probes);
   void translate_points(Vector_2d trsl, std::vector<Point_2d>& points, std::vector<Point_2d>& translated);
-  void sample_in_square(unsigned ns, Point_2d& left_corner, double half_side, std::vector<Point_2d>& samples);
+  void sample_in_square(unsigned ns, Point_2d& left_corner, FT half_side, std::vector<Point_2d>& samples);
 
   void dump_samples_into_text_file(std::vector<Point_2d>& points, std::string fname);
 
@@ -193,16 +191,16 @@ voronoi_cells_size_estimate(Triangulation& t, std::vector<Point_2d>& probes, Cou
  }
 
  unsigned tot_count = 0;
- double tot_percent = 0.;
+ FT tot_percent = 0.;
  std::map<Vertex_handle, unsigned>::iterator mib = counts.begin(), mie = counts.end();
 
  //std::cout << "\nPercentage of the total mass per sample\n";
  for(; mib != mie; mib++){
    unsigned n = (*mib).second;
    tot_count += n;
-   tot_percent += double(n)/nb_probes; 
-   masses[(*mib).first] = double(n)/nb_probes; 
-   //std::cout <<   double(n)/nb_probes << " ";
+   tot_percent += FT(n)/nb_probes; 
+   masses[(*mib).first] = FT(n)/nb_probes; 
+   //std::cout <<   FT(n)/nb_probes << " ";
  } 
  // std::cout << "\nTotals for probes and mass are  " << tot_count << " " << tot_percent << "\n";
 }
@@ -221,7 +219,7 @@ translate_points(Vector_2d trsl, std::vector<Point_2d>& points, std::vector<Poin
 
 //http://www.boost.org/doc/libs/1_39_0/libs/random/random-generators.html
 void Data_gen::
-sample_in_square(unsigned ns, Point_2d& left_corner, double half_side, std::vector<Point_2d>& samples)
+sample_in_square(unsigned ns, Point_2d& left_corner, FT half_side, std::vector<Point_2d>& samples)
 {
   boost::posix_time::time_duration diff = boost::posix_time::microsec_clock::local_time().time_of_day();
   //Random toto_rand( unsigned(diff.total_milliseconds()) );
@@ -333,8 +331,8 @@ void Data_gen::dump_xml_archive(std::string ofname){
  Triangulation::Finite_faces_iterator fib = t.finite_faces_begin(), fie = t.finite_faces_end();
 
  // vertices
- std::vector<double> coords;
- std::map<Vertex_handle, double>::iterator mib = masses.begin(), mie = masses.end();
+ std::vector<FT> coords;
+ std::map<Vertex_handle, FT>::iterator mib = masses.begin(), mie = masses.end();
  std::map<Vertex_handle,  Transition_graph_vertex> delaunay_vertex_to_bgl_vertex;
 
  // new
@@ -343,7 +341,7 @@ void Data_gen::dump_xml_archive(std::string ofname){
  
  for(unsigned nb=0; vib != vie; vib++, nb++){
    Point_2d p = vib->point();
-   double m = masses[ vib];
+   FT m = masses[ vib];
 
    /*   
    Transition_graph_vertex u_0 = boost::add_vertex(g_source);
@@ -357,9 +355,7 @@ void Data_gen::dump_xml_archive(std::string ofname){
    */
    
    // new
-   source_vertices[nb] = Transition_graph_wrapper::add_minimum(p, g_source);
-   Transition_graph_wrapper::set_weight(g_source, source_vertices[nb], m);
-   
+   source_vertices[nb] = boost::add_vertex(std::make_pair(p, m), g_source);
    delaunay_vertex_to_bgl_vertex.insert( std::make_pair(vib, source_vertices[nb] ) );
  }
 
@@ -372,11 +368,11 @@ void Data_gen::dump_xml_archive(std::string ofname){
    Vertex_handle u = (*eib).first->vertex( (opp+1)%3 );
    Vertex_handle v = (*eib).first->vertex( (opp+2)%3 );
    
-   //double m_u = masses[u], m_v = masses[v];
+   //FT m_u = masses[u], m_v = masses[v];
    //cout << "checking masses " << m_u << " " << m_v << "\n";
    
    //add_edge( delaunay_vertex_to_bgl_vertex[u],  delaunay_vertex_to_bgl_vertex[v], g_source);
-   Transition_graph_wrapper::add_transition_state(delaunay_vertex_to_bgl_vertex[u],  delaunay_vertex_to_bgl_vertex[v], fake, g_source);
+   boost::add_edge(delaunay_vertex_to_bgl_vertex[u],  delaunay_vertex_to_bgl_vertex[v], g_source);
  }// edges entered
  std::cout << "Num edges: " << count << "\n";
  
@@ -447,7 +443,7 @@ int main(int argc, char *argv[])
       ("help,h", "Produce this help message")
       ("samples-S,S", boost_po::value<int>(), "Nb of samples, big square")
       ("samples-s,s", boost_po::value<int>(), "Nb of samples, small square")
-      ("output-file-prefix,p", boost_po::value<std::string>(), "File previx")
+      ("output-prefix,o", boost_po::value<std::string>(), "File prefix")
       ;
     
     //transfer command line to variable vm
