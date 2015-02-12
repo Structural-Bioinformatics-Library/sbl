@@ -65,6 +65,8 @@
 #include <iostream>
 #endif
 
+#include <boost/graph/graph_traits.hpp>
+
 namespace SBL
 {
 

@@ -6,6 +6,7 @@ find_package(SBL)
 if(SBL_FOUND)
   
   include(${SBL_USE_FILE})
-  create_sbl_application(sbl-tomato)
+  create_sbl_application(sbl-tomato-nng)
+  create_sbl_application(sbl-tomato-vwg)
 
 endif()
