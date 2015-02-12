@@ -190,6 +190,8 @@ namespace SBL
 
     public:
 
+      inline const Directed_acyclic_graph& get_directed_acyclic_graph(void)const;
+
       inline Morse_index_type get_Morse_index(Critical_vertex u)const;
 
       //! add a critical vertex that has no critical point.
@@ -489,6 +491,14 @@ namespace SBL
 		this->m_dag[u].lower_bound = this->get_lower_bound_of_stable_manifold(*it);
 	    }
 	}
+    }
+
+    template <class MorseFunction, class StableManifoldTraits>
+    const typename T_Morse_Smale_Witten_chain_complex<MorseFunction, StableManifoldTraits>::Directed_acyclic_graph&
+    T_Morse_Smale_Witten_chain_complex<MorseFunction, StableManifoldTraits>::
+    get_directed_acyclic_graph(void)const
+    {
+      return this->m_dag;
     }
 
     template <class MorseFunction, class StableManifoldTraits>
