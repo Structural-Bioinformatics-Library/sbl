@@ -358,8 +358,9 @@ void Data_gen::dump_xml_archive(std::string ofname){
    */
    
    // new
-   source_vertices[nb] = boost::add_vertex(p, g_source);
-   boost::get(boost::vertex_name, g_source, source_vertices[nb], std::make_pair(true, m));
+   source_vertices[nb] = boost::add_vertex(g_source);
+   g_source[source_vertices[nb]] = p;
+   boost::put(boost::vertex_name, g_source, source_vertices[nb], std::make_pair(true, m));
    delaunay_vertex_to_bgl_vertex.insert( std::make_pair(vib, source_vertices[nb] ) );
  }
 
@@ -376,7 +377,7 @@ void Data_gen::dump_xml_archive(std::string ofname){
    //cout << "checking masses " << m_u << " " << m_v << "\n";
    
    //add_edge( delaunay_vertex_to_bgl_vertex[u],  delaunay_vertex_to_bgl_vertex[v], g_source);
-   boost::add_edge(delaunay_vertex_to_bgl_vertex[u],  delaunay_vertex_to_bgl_vertex[v], g_source);
+   boost::add_edge(delaunay_vertex_to_bgl_vertex[u],  delaunay_vertex_to_bgl_vertex[v], false, g_source);
  }// edges entered
  std::cout << "Num edges: " << count << "\n";
  
