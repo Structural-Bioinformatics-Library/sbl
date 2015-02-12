@@ -830,7 +830,7 @@ namespace SBL
       out << "Number of critical vertices of index 1: " << this->m_MSW->get_number_of_critical_vertices(1) << std::endl;
       typename Betti_numbers_1::result_type res = Betti_numbers_1()(this->m_MSW->get_directed_acyclic_graph().get_graph());
       out << "Number of connected components: " << res.get<0>() << std::endl;
-      out << "Number of 0-cycles: " << res.get<1>() << std::endl;
+      out << "Number of 0-cycles after simplification: " << res.get<1>() << std::endl;
 
       if(Self::s_sublevelset_threshold != 0)
 	{
