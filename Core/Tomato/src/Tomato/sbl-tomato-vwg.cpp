@@ -9,6 +9,8 @@
 
 #include <SBL/CADS/Tomato.hpp>
 #include <SBL/CADS/Persistence_toolbox.hpp>
+#include <boost/random.hpp>
+#include <boost/date_time/posix_time/posix_time.hpp> //include all types plus i/o
 
 class Traits
 {
@@ -46,8 +48,6 @@ public:
       Vertex v = u;
       for(unsigned i = 0; i < adjacent_vertices.size(); i++)
 	{
-	  if(Get_height()(u, G) < Get_height()(adjacent_vertices[i], G))
-	    continue;
 	  if(Get_height()(adjacent_vertices[i], G) < Get_height()(v, G))
 	    v = adjacent_vertices[i];
 	}
@@ -89,6 +89,7 @@ public:
   }
 };
 
+typedef boost::mt19937 RNGType;
 void parse_command_line(int argc, char*argv[], Graph_loader& graph_loader, Traits::K::FT& persistence)
 {
   try
@@ -124,26 +125,34 @@ void parse_command_line(int argc, char*argv[], Graph_loader& graph_loader, Trait
 
 int main(int argc, char *argv[])
 {
-  Traits::K::FT EPSILON = 0.01;
+  Traits::K::FT EPSILON = 0.1;
+  boost::posix_time::time_duration diff(boost::posix_time::microsec_clock::local_time().time_of_day());
+  RNGType                          rng(diff.total_microseconds());
+  boost::uniform_real<>            distribution(EPSILON/2, EPSILON);
+  boost::variate_generator< RNGType, boost::uniform_real<> > dice(rng, distribution);
+
   Traits::K::FT persistence = 0;
   Graph_loader graph_loader;
   parse_command_line(argc, argv, graph_loader, persistence);
   graph_loader.load(true, std::cout);
 
+  std::map<boost::graph_traits<Traits::Graph>::vertex_descriptor,
+	   boost::graph_traits<Traits::Weighted_graph>::vertex_descriptor> vertices_map;
   Traits::Weighted_graph G;
   for(boost::graph_traits<Traits::Graph>::vertex_iterator it = boost::vertices(graph_loader.get_graph()).first;
       it != boost::vertices(graph_loader.get_graph()).second; it++)
-    boost::add_vertex(graph_loader.get_graph()[*it], G);
+    vertices_map.insert(std::make_pair(*it, boost::add_vertex(graph_loader.get_graph()[*it], G)));
 
   for(boost::graph_traits<Traits::Graph>::edge_iterator it = boost::edges(graph_loader.get_graph()).first;
       it != boost::edges(graph_loader.get_graph()).second; it++)
     {
-      Traits::Vertex u = boost::add_vertex(std::max(boost::source(*it, graph_loader.get_graph()),
-						    boost::target(*it, graph_loader.get_graph())) + EPSILON, G);
-      boost::add_edge(u, boost::source(*it, graph_loader.get_graph()), G);
-      boost::add_edge(u, boost::target(*it, graph_loader.get_graph()), G);
+      Traits::Vertex u = boost::add_vertex(std::max(graph_loader.get_graph()[boost::source(*it, graph_loader.get_graph())],
+						    graph_loader.get_graph()[boost::target(*it, graph_loader.get_graph())])
+					   + dice(),
+					   G);
+      boost::add_edge(u, vertices_map[boost::source(*it, graph_loader.get_graph())], G);
+      boost::add_edge(u, vertices_map[boost::target(*it, graph_loader.get_graph())], G);
     }
-
 
   Intervals intervals;
   Tomato tomato(G, persistence, intervals);
