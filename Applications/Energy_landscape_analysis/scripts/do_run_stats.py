@@ -42,9 +42,9 @@ class Energy_landscape_analysis_batch_maker:
         fp.write("NFO v\n")
         fp.write("NFO o\n")
         fp.write("NFO l\n")
-        fp.write("NFO run-mode t\n")
+        fp.write("NFO topology\n")
+        fp.write("NFO Morse\n")
 #        fp.write("NFO run-mode l\n")
-        fp.write("NFO run-mode p\n")
         fp.write("NFO no-popup 1\n")
 
         fp.close()
@@ -91,8 +91,13 @@ class Energy_landscape_analysis_stats_maker:
         cmd = "ps2pdf FIG/ela/%s__weights_histogram.ps FIG/ela/%s__weights_histogram.pdf; " % (prefix, prefix)
         os.system(cmd)
 
+        top_10_indices = [0, 5, 7, 141, 310, 1973, 7304, 11133, 12759, 33249]
+        if name in "gmin" and "gmin" in name:
+            id_name = top_10_indices[0] + 1
+        else:
+            id_name = top_10_indices[int(re.search(r'min(\d)', name).group(1))] + 1
 	
-        caption = "Analysis for Energy Landscape using TRRT, with our default parameters, for 10000 points, starting at %s. The three plots are from left to right: the disconnectivity forest, the persistence diagram, and the histogram of weights. There are %d vertices, %d edges, %d connected components and %d cycles. " % (name.replace("_", "\\_"), nb_vertices, nb_edges, nb_cc, nb_cycles)
+        caption = "\\DGPDHM{%d}{%d}{%d}{%d}{%d}" % (id_name, nb_vertices, nb_edges, nb_cc, nb_cycles)
         
         fp.write("\\begin{figure}[H]\n")
         fp.write("\\begin{tabular}{c|c|c}\n")
@@ -136,7 +141,7 @@ parser.add_option("-r", "--run", action="store_true", dest="run_mode", help="Run
 parser.add_option("-p", "--print", action="store_true", dest="print_mode", help="Print instead of Running mode")
 parser.add_option("-s", "--statistics", action="store_true", dest="statistics_mode", help="Statistics mode")
 parser.add_option("-e", "--executable-path", dest="executable_path", default="../src/Energy_landscape_analysis/sbl-energy-landscape-analysis.exe", help="Path to the executable")
-parser.add_option("--regular-expression", dest="regular_expression", default="*.xml", help="Regular expression filtering the input files")
+parser.add_option("--regular-expression", dest="regular_expression", default=".*.xml", help="Regular expression filtering the input files")
 parser.add_option("-i", "--input-directory", dest="input_directory", default = "data", help="Input directory containing the input files")
 
 ## Main
