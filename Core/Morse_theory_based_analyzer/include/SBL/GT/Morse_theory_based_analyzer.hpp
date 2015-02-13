@@ -573,7 +573,7 @@ namespace SBL
       for(typename MorseSmaleWittenChainComplex::Critical_vertices_of_same_index_iterator
 	    it = this->m_complex->critical_vertices_begin(0); it != this->m_complex->critical_vertices_end(0); it++)
 	if(this->m_complex->get_lower_bound_of_stable_manifold(*it) <= threshold)
-	  uf.make_set(*it)->data();
+	  uf.make_set(*it);
 
       //second, add the 1-saddles below the threshold and union all the minima incident to this saddle.
       for(typename MorseSmaleWittenChainComplex::Critical_vertices_of_same_index_iterator
@@ -585,8 +585,8 @@ namespace SBL
 		  jt = this->m_complex->faces_begin(*it); jt != this->m_complex->faces_end(*it); jt++)
 	      uf.union_sets(u, uf.find_vertex(*jt));
 	  }
-	  
-      //third, for each independent set, create an connected_components, and
+      
+      //third, for each independent set, create a connected_component, and
       //fill it with the points on the stable manifolds that are below
       //the threshold.
       for(typename Union_find::Leaders_iterator it = uf.leaders_begin(); it != uf.leaders_end(); it++)
@@ -594,22 +594,15 @@ namespace SBL
 	  typename OutputIterator::container_type::value_type connected_component;
 	  for(typename Union_find::Independent_set_iterator jt = uf.independent_set_begin(*it); jt !=  uf.independent_set_end(*it); jt++)
 	    {
-	      if(!this->m_complex->is_abstract_critical_vertex(*jt))
-		connected_component.insert(connected_component.begin(), this->m_complex->get_critical_point(*jt));
-	      //if the upper bound is lower than the threshold, put all the points
-	      if(this->m_complex->get_upper_bound_of_stable_manifold((*jt)->data()) <= threshold)
-		Stable_manifold_traits::get_points(this->m_complex->get_stable_manifold((*jt)->data()), 
-						   std::inserter(connected_component, connected_component.begin()));
-	      //otherwise, just push the points lower than the threshold
-	      else
-		{
-		  std::vector<Point> stable_manifold;
-		  Stable_manifold_traits::get_points(this->m_complex->get_stable_manifold((*jt)->data()), 
-						     std::back_inserter(stable_manifold));
-		  for(unsigned i = 0; i < stable_manifold.size(); i++)
-		    if(this->m_complex->get_Morse_function_value(stable_manifold[i]) <= threshold)
-		      connected_component.insert(connected_component.begin(), stable_manifold[i]);		  
-		}
+	      if(!this->m_complex->is_abstract_critical_vertex((*jt)->data()))
+		connected_component.insert(connected_component.begin(), this->m_complex->get_critical_point((*jt)->data()));
+		
+	      std::vector<Point> stable_manifold;
+	      Stable_manifold_traits::get_points(this->m_complex->get_stable_manifold((*jt)->data()), 
+						 std::back_inserter(stable_manifold));
+	      for(unsigned i = 0; i < stable_manifold.size(); i++)
+		if(this->m_complex->get_Morse_function_value(stable_manifold[i]) <= threshold)
+		  connected_component.insert(connected_component.begin(), stable_manifold[i]);		  
 	    }//end for each vertex in independent set
 	  *out = connected_component;
 	}//end for each leader
