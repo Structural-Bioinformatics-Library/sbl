@@ -1246,6 +1246,10 @@ namespace SBL
       for(typename boost::graph_traits<Disconnectivity_forest>::edge_iterator
 	    it = boost::edges(forest).first; it != boost::edges(forest).second; it++)
 	drawer(boost::source(*it, forest), boost::target(*it, forest), forest);
+      for(typename boost::graph_traits<Disconnectivity_forest>::vertex_iterator
+	    it = boost::vertices(forest).first; it != boost::vertices(forest).second; it++)
+	if(boost::degree(*it, forest) == 0)
+	  drawer(*it);
 	      
       out.close();
 
