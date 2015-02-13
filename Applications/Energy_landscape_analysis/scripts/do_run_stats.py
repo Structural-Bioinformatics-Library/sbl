@@ -70,6 +70,31 @@ class Energy_landscape_analysis_runner:
 
 class Energy_landscape_analysis_stats_maker:
 
+    def get_real_name(self, name):
+
+        if name == "gmin":
+            return "1(gmin)"
+        elif name == "min1":
+            return "6      "
+        elif name == "min2":
+            return "8      "
+        elif name == "min3":
+            return "142    "
+        elif name == "min4":
+            return "311    "
+        elif name == "min5":
+            return "1974   "
+        elif name == "min6":
+            return "7305   "
+        elif name == "min7":
+            return "11134  "
+        elif name == "min8":
+            return "12760  "
+        elif name == "min9":
+            return "33250  "
+        else:
+            return name
+
     def make_statistics_and_latex(self, name, data_base, fp, output_directory, prefix):
 
         
@@ -91,13 +116,9 @@ class Energy_landscape_analysis_stats_maker:
         cmd = "ps2pdf FIG/ela/%s__weights_histogram.ps FIG/ela/%s__weights_histogram.pdf; " % (prefix, prefix)
         os.system(cmd)
 
-        top_10_indices = [0, 5, 7, 141, 310, 1973, 7304, 11133, 12759, 33249]
-        if name in "gmin" and "gmin" in name:
-            id_name = top_10_indices[0] + 1
-        else:
-            id_name = top_10_indices[int(re.search(r'min(\d)', name).group(1))] + 1
+        real_name = self.get_real_name(name)
 	
-        caption = "\\DGPDHM{%d}{%d}{%d}{%d}{%d}" % (id_name, nb_vertices, nb_edges, nb_cc, nb_cycles)
+        caption = "\\DGPDHM{%s}{%d}{%d}{%d}{%d}" % (real_name, nb_vertices, nb_edges, nb_cc, nb_cycles)
         
         fp.write("\\begin{figure}[H]\n")
         fp.write("\\begin{tabular}{c|c|c}\n")
