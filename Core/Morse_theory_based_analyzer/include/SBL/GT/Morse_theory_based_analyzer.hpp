@@ -144,7 +144,7 @@ namespace SBL
       Persistence_diagram                   m_persistence_diagram;
     
       //! For debug: stores the disconnectivity vertices already registered in the persistence diagram
-      std::set<Disconnectivity_vertex>      m_not_persistent_vertices;
+      std::multiset<Disconnectivity_vertex> m_not_persistent_vertices;
       
       //! @}
       //! \name Constructors / Destructors
@@ -419,7 +419,7 @@ namespace SBL
 		      this->m_persistence_diagram.insert(std::make_pair(min_dying, saddle_merging));
 #ifndef NDEBUG
 		      assert(this->m_not_persistent_vertices.find(min_dying) == this->m_not_persistent_vertices.end());
-		      // assert(this->m_not_persistent_vertices.find(saddle_merging) == this->m_not_persistent_vertices.end());
+		      assert(this->m_not_persistent_vertices.count(saddle_merging) < this->m_complex->get_number_of_faces(this->m_disconnectivity_forest[saddle_merging]));
 		      this->m_not_persistent_vertices.insert(min_dying);
 		      this->m_not_persistent_vertices.insert(saddle_merging);
 #endif
@@ -440,7 +440,7 @@ namespace SBL
 		      this->m_persistence_diagram.insert(std::make_pair(min_dying, saddle_merging));
 #ifndef NDEBUG
 		      assert(this->m_not_persistent_vertices.find(min_dying) == this->m_not_persistent_vertices.end());
-		      // assert(this->m_not_persistent_vertices.find(saddle_merging) == this->m_not_persistent_vertices.end());
+		      assert(this->m_not_persistent_vertices.count(saddle_merging) < this->m_complex->get_number_of_faces(this->m_disconnectivity_forest[saddle_merging]));
 		      this->m_not_persistent_vertices.insert(min_dying);
 		      this->m_not_persistent_vertices.insert(saddle_merging);
 #endif
@@ -463,7 +463,7 @@ namespace SBL
 	      leader_u = uf.union_sets(leader_u, v);
 	    }
 	  
-	} 
+	}
     }
 
     template <class MorseSmaleWittenChainComplex>
