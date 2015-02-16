@@ -324,11 +324,12 @@ protected:
       if(pfsRef!=NULL)
         refTotal *= pfsRef->predict_and_process(*sym_it,*ctxt_it);
 
-      if(refTotal/total_prob<=alpha){
-        stoppingTime = sym_it-sym_begin;
-        std::cout<<"breaking at "<<stoppingTime<<std::endl;
-        break;
-      }
+      if(alpha>0)
+        if(refTotal/total_prob<=alpha){
+          stoppingTime = sym_it-sym_begin;
+          std::cout<<"breaking at "<<stoppingTime<<std::endl;
+          break;
+        }
       //std::cout<< total_prob << std::endl;
       //std::cout.flush();
       if(show_progress!=NULL)
@@ -1425,12 +1426,13 @@ public:
                 total_prob+=total_prob_ssw[s]*(uniform_prior?1./n : 1./((s+1)*(s+2)));
             }
 
-            if(refTotal/total_prob<=alpha){
-              stoppingTime = sym_it-sym_begin;
-              std::cout<<"breaking at "<<stoppingTime<<std::endl;
-              break;
-            }
-            
+            if(alpha>0)
+              if(refTotal/total_prob<=alpha){
+                stoppingTime = sym_it-sym_begin;
+                std::cout<<"breaking at "<<stoppingTime<<std::endl;
+                break;
+              }
+              
             ++show_progress;
 
         }

@@ -191,13 +191,14 @@ void Application_manager_blind::parse_command_line(int argc, char *argv[])
 //     else
 //       do_rp_ks=false;
 // 
-    if (vm.count("alpha")){
+    if (vm.count("alpha"))//{
       alpha = vm["alpha"].as<double>(); 
-      if((alpha<0)||(alpha>1)){
-	cerr<<" Wrong alpha"<<endl;
-	exit(1);
-      }
-    }else 
+//       if((alpha<0)||(alpha>1)){
+// 	cerr<<" Wrong alpha"<<endl;
+// 	exit(1);
+//       }
+//          }
+    else 
       alpha = 0.05;
 
 
