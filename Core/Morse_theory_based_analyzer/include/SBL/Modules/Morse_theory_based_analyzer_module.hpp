@@ -845,6 +845,14 @@ namespace SBL
 
       out << "Number of cycles (after simplification), i.e Betti_1: " << res.get<1>() << std::endl;
 
+      unsigned nb_not_regular_1_saddles = 0;
+      for(typename Morse_Smale_Witten_chain_complex::Critical_vertices_of_same_index_iterator it = this->m_MSW->critical_vertices_begin(1);
+	  it != this->m_MSW->critical_vertices_end(1); it++)
+	if(this->m_MSW->get_number_of_faces(*it) > 2)
+	  nb_not_regular_1_saddles++;
+
+      out << "Number of 1-saddles with more than two incident minima: " << nb_not_regular_1_saddles << std::endl;
+
       if(Self::s_sublevelset_threshold != 0)
 	{
 	  out << "Number of clusters for sublevelsets connected_components: " << this->m_sublevelsets_connected_components.size() << std::endl;
