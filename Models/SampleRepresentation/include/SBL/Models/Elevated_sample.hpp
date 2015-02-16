@@ -94,7 +94,7 @@ namespace SBL
     T_Elevated_sample<SampleRep, HeightType>::
     T_Elevated_sample(const Self& other)
     : Base(other),
-      m_height(other.get_height()),
+      m_height(other.has_height() ? other.get_height() : 0),
       m_has_height(other.has_height())
     {
     }
@@ -169,17 +169,27 @@ namespace boost
     inline void save(Archive& ar, const SBL::Models::T_Elevated_sample<SampleRep, HeightType>& p, typename boost::serialization::version_type flags)
     {
       ar & boost::serialization::make_nvp("sample", boost::serialization::base_object<SampleRep>(p));
-      HeightType h = p.get_height();
-      ar & boost::serialization::make_nvp("height", h);
+      // bool has_height = p.has_height();
+      // ar & boost::serialization::make_nvp("has_height", has_height);
+      // if(p.has_height())
+      // 	{
+	  HeightType h = p.get_height();
+	  ar & boost::serialization::make_nvp("height", h);
+	// }
     }
 
     template <class Archive, class SampleRep, class HeightType>
     inline void load(Archive& ar,  SBL::Models::T_Elevated_sample<SampleRep, HeightType>& p, typename boost::serialization::version_type flags)
     {
       ar & boost::serialization::make_nvp("sample", boost::serialization::base_object<SampleRep>(p));
-      HeightType h;
-      ar & boost::serialization::make_nvp("height", h);
-      p.set_height(h);
+      // bool has_height;
+      // ar & boost::serialization::make_nvp("has_height", has_height);
+      // if(has_height)
+      // 	{
+	  HeightType h;
+	  ar & boost::serialization::make_nvp("height", h);
+	  p.set_height(h);
+	// }
     }
 
     template<class Archive, class SampleRep, class HeightType>

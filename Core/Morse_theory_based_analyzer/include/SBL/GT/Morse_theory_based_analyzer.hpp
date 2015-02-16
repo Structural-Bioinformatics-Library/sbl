@@ -419,7 +419,7 @@ namespace SBL
 		      this->m_persistence_diagram.insert(std::make_pair(min_dying, saddle_merging));
 #ifndef NDEBUG
 		      assert(this->m_not_persistent_vertices.find(min_dying) == this->m_not_persistent_vertices.end());
-		      assert(this->m_not_persistent_vertices.find(saddle_merging) == this->m_not_persistent_vertices.end());
+		      // assert(this->m_not_persistent_vertices.find(saddle_merging) == this->m_not_persistent_vertices.end());
 		      this->m_not_persistent_vertices.insert(min_dying);
 		      this->m_not_persistent_vertices.insert(saddle_merging);
 #endif
@@ -440,7 +440,7 @@ namespace SBL
 		      this->m_persistence_diagram.insert(std::make_pair(min_dying, saddle_merging));
 #ifndef NDEBUG
 		      assert(this->m_not_persistent_vertices.find(min_dying) == this->m_not_persistent_vertices.end());
-		      assert(this->m_not_persistent_vertices.find(saddle_merging) == this->m_not_persistent_vertices.end());
+		      // assert(this->m_not_persistent_vertices.find(saddle_merging) == this->m_not_persistent_vertices.end());
 		      this->m_not_persistent_vertices.insert(min_dying);
 		      this->m_not_persistent_vertices.insert(saddle_merging);
 #endif

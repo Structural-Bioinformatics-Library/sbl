@@ -117,7 +117,6 @@ set_nng_for_MTB_analyzer(SBL::Modules::Module_base& module_in, SBL::Modules::Mod
     {
       std::map<unsigned , unsigned> sample_to_quench(and_module.get_conjunction_1()->get_conjunction_2()->get_data().begin(),
 						     and_module.get_conjunction_1()->get_conjunction_2()->get_data().end());
-      
       unsigned nb_samples = boost::num_vertices(and_module.get_conjunction_2()->get_nearest_neighbors_graph());
       typename boost::graph_traits<typename Traits::Nearest_neighbors_graph>::vertex_iterator 
 	end = boost::vertices(and_module.get_conjunction_2()->get_nearest_neighbors_graph()).second;
@@ -136,12 +135,13 @@ set_nng_for_MTB_analyzer(SBL::Modules::Module_base& module_in, SBL::Modules::Mod
 	    }
 	  boost::add_edge(*it, v,
 			  typename Traits::Nearest_neighbors_distance()(and_module.get_conjunction_2()->get_nearest_neighbors_graph()[*it], 
-							       and_module.get_conjunction_2()->get_nearest_neighbors_graph()[v]),
+									and_module.get_conjunction_2()->get_nearest_neighbors_graph()[v]),
 			  and_module.get_conjunction_2()->get_nearest_neighbors_graph());
-	  
 	}
-
     }
+  mtb_module.get_nearest_neighbors_graph() = &and_module.get_conjunction_2()->get_nearest_neighbors_graph();
+  mtb_module.get_Morse_function() = new typename Traits::Morse_function();
+  mtb_module.get_Morse_function()->graph = mtb_module.get_nearest_neighbors_graph();
 }
 
 
@@ -207,7 +207,7 @@ save_transition_graph(void)
 	m_nng = ((MTB_analyzer_module&)this->m_workflow.get_module(this->m_mtb_module)).get_Morse_Smale_Witten_chain_complex()->get_critical_point(*it);
 
       typename Traits::Transition_graph_traits::Minimum m = Traits::Transition_graph_traits::add_minimum(nng[m_nng], G);
-
+      minima_map.insert(std::make_pair(m_nng, m));
       double weight = (double)((MTB_analyzer_module&)this->m_workflow.get_module(this->m_mtb_module)).
 	get_Morse_Smale_Witten_chain_complex()->get_stable_manifold(*it).size() / (double)boost::num_vertices(nng);
       Traits::Transition_graph_traits::set_weight(G, m, weight);
