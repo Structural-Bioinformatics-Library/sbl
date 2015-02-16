@@ -252,10 +252,12 @@ namespace SBL
 	  std::multimap<FT, Vertex> lower_star;
 	  for(typename Graph_traits::adjacency_iterator jt = boost::adjacent_vertices(u, G).first; 
 	      jt != boost::adjacent_vertices(u, G).second; jt++)
-	    if(!(height < complex.get_Morse_function_value(*jt)) && uf.find_vertex(*jt) != NULL)
-	      {
-		lower_star.insert(std::make_pair(complex.get_Morse_function_value(minima[*jt]), minima[*jt]));
-	      }
+	    //Warning: remove the loop edges
+	    if(u != *jt)
+	      if(!(height < complex.get_Morse_function_value(*jt)) && uf.find_vertex(*jt) != NULL)
+		{
+		  lower_star.insert(std::make_pair(complex.get_Morse_function_value(minima[*jt]), minima[*jt]));
+		}
 
 	  //If the lower star is empty, it is a minimum
 	  if(lower_star.empty())
@@ -282,14 +284,12 @@ namespace SBL
 	      else if(ccs.size() > 1)
 		{
 		  Critical_vertex cu = complex.add_critical_vertex(u, 1);
-		  for(typename std::multimap<FT, Vertex>::const_iterator jt = lower_star.begin(); jt != lower_star.end(); jt++)
+		  for(typename std::set<typename Union_find::Vertex*>::iterator jt = ccs.begin(); jt != ccs.end(); jt++)
 		    {
-		      typename Union_find::Vertex* leader = uf.find_set(uf.find_vertex(jt->second));
-		      if(leader != uf.find_set(uf_u))
-			{
-			  complex.connect_critical_vertices(cu, vertices_map[jt->second]);
-			  uf.union_sets(leader, uf_u);
-			}
+		      typename Union_find::Vertex* leader = *jt;
+		      assert(leader != uf.find_set(uf_u));
+		      complex.connect_critical_vertices(cu, vertices_map[(*jt)->data()]);
+		      uf.union_sets(leader, uf_u);
 		    }
 		}
 	    }//end lower star is not empty

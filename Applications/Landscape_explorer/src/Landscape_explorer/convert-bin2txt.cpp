@@ -40,5 +40,5 @@ int main(int argv, char** argc)
     }
 
   out.close();
-
+  return 0;
 }
