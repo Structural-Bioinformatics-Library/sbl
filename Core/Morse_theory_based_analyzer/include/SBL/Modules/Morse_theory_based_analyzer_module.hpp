@@ -217,6 +217,9 @@ namespace SBL
       //! Parameter for clubing the 1-saddles within the given interval of height.
       static double                                   s_delta_height;
 
+      //! Parameter for drawing labels with leaves of the DG.
+      static bool                                     s_is_dg_with_labels;
+
       //! \cond INTERNAL_PUBLIC_METHODS
   
       //! @}
@@ -704,6 +707,9 @@ namespace SBL
     template <class ModuleTraits, class MorseSmaleWittenChainComplex>
     double T_Morse_theory_based_analyzer_module<ModuleTraits, MorseSmaleWittenChainComplex>::s_delta_height = -1;
 
+    template <class ModuleTraits, class MorseSmaleWittenChainComplex>
+    bool T_Morse_theory_based_analyzer_module<ModuleTraits, MorseSmaleWittenChainComplex>::s_is_dg_with_labels = false;
+
     //! \cond INTERNAL_PUBLIC_METHODS
 
     template <class ModuleTraits, class MorseSmaleWittenChainComplex>
@@ -909,7 +915,8 @@ namespace SBL
 	  this->show_persistence_diagram("tmp_", true);
 	  if(Self::s_delta_height > 0)
 	    this->show_disconnectivity_forest(this->m_grouped_saddles_forest, "tmp_", true);
-	  this->show_disconnectivity_forest(this->m_analyzer->get_disconnectivity_forest(), "tmp_", true);
+	  else
+	    this->show_disconnectivity_forest(this->m_analyzer->get_disconnectivity_forest(), "tmp_", true);
 	}
 
     }
@@ -941,7 +948,8 @@ namespace SBL
 	("sublevelset-threshold", boost::program_options::value<double>(&Self::s_sublevelset_threshold)->default_value(0),"Sublevelset threshold (default 0, i.e no sublevelset).")
 	("no-popup", boost::program_options::value<bool>(&Self::s_no_popup)->default_value(false)->implicit_value(true),"Prevent the graphical display of the persistence diagram and the disconnectivity forest.")
 	("keep-largest-ccs", boost::program_options::value<unsigned>(&Self::s_keep_largest_ccs)->default_value(0),"Keep only the n ccs with the largest number of points (default: keep all ccs.")
-	("delta-height", boost::program_options::value<double>(&Self::s_delta_height)->default_value(-1),"Club the saddles in the displayed disconnectivity forest within intervals of the input size.")
+	("club-saddles", boost::program_options::value<double>(&Self::s_delta_height)->default_value(-1),"Club the saddles in the displayed disconnectivity forest within intervals of the input size.")
+	("draw-labels", boost::program_options::value<bool>(&Self::s_is_dg_with_labels)->default_value(false)->implicit_value(true),"Add labels to the leaves of the disconnectivity forest.")
 	("split-basins", boost::program_options::value<bool>(&Self::s_report_full_basins)->default_value(false)->implicit_value(true),"Report each persistent basin into a separate plain text file (default is: a single serialized xml file).")
 	("MSW-filename", boost::program_options::value<std::string>(&Self::s_MSW_filename)->default_value(""),"Load the MSW chain complex instead of computing it.");
       return options;
@@ -1011,7 +1019,8 @@ namespace SBL
 
       if(Self::s_delta_height > 0)
 	this->show_disconnectivity_forest(this->m_grouped_saddles_forest, prefix, false);
-      this->show_disconnectivity_forest(this->m_analyzer->get_disconnectivity_forest(), prefix, false);
+      else
+	this->show_disconnectivity_forest(this->m_analyzer->get_disconnectivity_forest(), prefix, false);
 
       //Report the stable manifold partition
       if(Self::s_report_full_basins)
@@ -1211,9 +1220,16 @@ namespace SBL
 	drawer(boost::source(*it, forest), boost::target(*it, forest), forest);
       for(typename boost::graph_traits<Disconnectivity_forest>::vertex_iterator
 	    it = boost::vertices(forest).first; it != boost::vertices(forest).second; it++)
-	if(boost::degree(*it, forest) == 0)
-	  drawer(*it);
-	      
+	{
+	  if(boost::degree(*it, forest) == 0)
+	    drawer(*it);
+	  if(Self::s_is_dg_with_labels && boost::out_degree(*it, forest) == 0)
+	    {
+	      std::ostringstream oss;
+	      oss << this->m_MSW->get_critical_point(forest[*it]);
+	      drawer.draw_name(*it, oss.str());
+	    }
+	}
       out.close();
 
       if(show)
