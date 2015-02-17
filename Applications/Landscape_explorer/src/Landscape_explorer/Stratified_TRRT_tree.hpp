@@ -46,6 +46,9 @@ public:
 
   unsigned m_change_layer_after_n_samples;
 
+  //number of times the layer changed
+  unsigned m_change_layer_count;
+
 
   std::map<FT, unsigned int> m_energy_thresholds; 
 
@@ -61,6 +64,7 @@ public:
   inline T_Stratified_TRRT_tree(void)
   {
     m_change_layer_after_n_samples = 100;
+    m_change_layer_count = 0;
     m_failed_quenches = 0;
     m_redundant_quenches = 0 ;
 
@@ -113,31 +117,32 @@ public:
     this->set_energy(p);
     return SBL::Models::get_sample(p).get_height();
   }
-  template<class SampleSelector, class SampleExtender, class AcceptTest, class StopCriterion>
-  inline void update_params(SampleSelector& select, SampleExtender& extend, AcceptTest& accept, StopCriterion& stop){
-    unsigned l = change_layer();
+  // template<class SampleSelector, class SampleExtender, class AcceptTest, class StopCriterion>
+  // inline void update_params(SampleSelector& select, SampleExtender& extend, AcceptTest& accept, StopCriterion& stop){
+  //   unsigned l = change_layer();
     
-    select.update_layer(l);
-    accept.update(l);
+  //   select.update_layer(l);
+  //   accept.update(l);
     
 
-    // (*this->m_log) << "update extend" << std::endl;
+  //   // (*this->m_log) << "update extend" << std::endl;
 
-    extend.update(select[l].get_delta());
+  //   extend.update(select[l].get_delta());
 
-    // (*this->m_log) << "update stop" << std::endl;
+  //   // (*this->m_log) << "update stop" << std::endl;
     
-    stop.update(this->number_of_samples());
+  //   stop.update(this->number_of_samples());
     
-  }
+  // }
 
   inline bool init(){
     return (m_trees[1].nb_of_samples() == 0);
   }
 
   inline unsigned change_layer(void){
-    if(number_of_samples() > m_change_layer_after_n_samples)
+    if(number_of_samples() > (m_change_layer_count + 1)*m_change_layer_after_n_samples)
       {
+	m_change_layer_count++;
 	if(m_current_layer + 1 == m_nb_layers)
 	  m_current_layer = 0;
 	else
@@ -157,9 +162,9 @@ public:
 
     if (init() && !select.is_existing(p, get_layer(p)))
       {
-      // unsigned layer_p = record_sample(p);
+	//unsigned layer_p = record_sample(p);
 
-      select.update_query(p, m_current_layer);
+	select.update_query(p, m_current_layer);
       // (*this->m_log)<<"Layer of p "<< layer_p<<" "<<p.get_height()<<std::endl;
 
 
@@ -180,11 +185,16 @@ public:
     if (quench_ok) 
       select.update_query(q_quenched_with_info.second.second, q_quenched_with_info.first);
 
+    unsigned l_old = m_current_layer;
     unsigned l = change_layer();
     
-    select.update_layer(l);
-    accept.update(l);
-    
+    if(l_old != l)
+      {
+	select.update_layer(l);    
+	accept.update(l);
+	EL_sample last = select[l].get_init_point();
+	record_sample(last);
+      }
     // (*this->m_log)<<" current delta: " << select[m_current_layer].get_delta();
     // (*this->m_log)<<" current delta: " <<m_current_layer<<" " << select[m_current_layer].get_delta();
 

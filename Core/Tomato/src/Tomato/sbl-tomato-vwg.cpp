@@ -1,19 +1,16 @@
 
 #include <boost/program_options.hpp>
 #include <boost/serialization/utility.hpp>
+#include <boost/graph/adjacency_list.hpp>
 
-#include <SBL/Models/Points_d_file_loader.hpp>
-#include "Weights_file_loader.hpp"
+#include "Graph_loader.hpp"
 
 #include <CGAL/Cartesian_d.h>
 
-#include <SBL/CADS/ANN_metric_space_proximity_tree.hpp>
-#include <SBL/CADS/ANN_meta.hpp>
-
-#include <SBL/Modules/Nearest_neighbors_graph_builder_module.hpp>
-
 #include <SBL/CADS/Tomato.hpp>
 #include <SBL/CADS/Persistence_toolbox.hpp>
+#include <boost/random.hpp>
+#include <boost/date_time/posix_time/posix_time.hpp> //include all types plus i/o
 
 class Traits
 {
@@ -21,55 +18,36 @@ public:
 
   typedef CGAL::Cartesian_d<double>                                                     K;
 
-  typedef std::pair<K::Point_d,  K::FT>                                                 Elevated_point;
-
   typedef boost::property<boost::edge_weight_t, K::FT>                                  Edge_property;
 
   typedef boost::adjacency_list<boost::vecS, boost::vecS, boost::undirectedS, 
-				Elevated_point, Edge_property>                          Nearest_neighbors_graph;
+				K::FT, Edge_property>                                   Graph;
+
+  typedef boost::adjacency_list<boost::vecS, boost::vecS, boost::undirectedS, K::FT>    Weighted_graph;
 
 
-  typedef boost::graph_traits<Nearest_neighbors_graph>::vertex_descriptor               Vertex;
-
-  //For NNG
-  class Nearest_neighbors_distance
-  {
-  public:
-    typedef Elevated_point Point;
-    typedef K::FT          FT;
-    inline FT operator()(const Point& p, const Point& q)const{return K::Squared_distance_d()(p.first, q.first);}
-  };//end class Distance
-  
-  template <class DistanceType>
-  class Nearest_neighbors_query : public SBL::CADS::T_ANN_meta<SBL::CADS::T_ANN_metric_space_proximity_tree<DistanceType> >
-  {
-  public:
-    inline Nearest_neighbors_query(DistanceType& dist) : SBL::CADS::T_ANN_meta<SBL::CADS::T_ANN_metric_space_proximity_tree<DistanceType> >(dist){}
-  };//end class Nearest_neighbors_query 
-
+  typedef boost::graph_traits<Weighted_graph>::vertex_descriptor                        Vertex;
 
   //for Tomato
   class Get_height
   {
   public:
-    inline const K::FT& operator()(Vertex u, const Nearest_neighbors_graph& G)const
+    inline const K::FT& operator()(Vertex u, const Weighted_graph& G)const
     {
-      return G[u].second;
-    }  
+      return G[u];
+    }   
   };
 
   class Get_approximated_gradient
   {
   public:
-    inline Vertex operator()(Vertex u, const Nearest_neighbors_graph& G)const
+    inline Vertex operator()(Vertex u, const Weighted_graph& G)const
     {
       std::vector<Vertex> adjacent_vertices(boost::adjacent_vertices(u, G).first,
 					    boost::adjacent_vertices(u, G).second);
       Vertex v = u;
       for(unsigned i = 0; i < adjacent_vertices.size(); i++)
 	{
-	  if(Get_height()(u, G) < Get_height()(adjacent_vertices[i], G))
-	    continue;
 	  if(Get_height()(adjacent_vertices[i], G) < Get_height()(v, G))
 	    v = adjacent_vertices[i];
 	}
@@ -94,12 +72,10 @@ namespace boost
   }
 }
 
-typedef SBL::Models::T_Weights_file_loader<Traits::K::FT>              Weights_loader;
-typedef SBL::Models::T_Points_d_file_loader<Traits::K::Point_d>        Points_loader;
-typedef SBL::Modules::T_Nearest_neighbors_graph_builder_module<Traits> NNG_module;
+typedef SBL::Models::T_Graph_loader<Traits::Graph, Traits::K::FT>      Graph_loader;
 
 
-typedef SBL::CADS::T_Tomato<Traits::Nearest_neighbors_graph, 
+typedef SBL::CADS::T_Tomato<Traits::Weighted_graph, 
 			    Traits::Get_height,
 			    Traits::Get_approximated_gradient>         Tomato;
 typedef Tomato::Intervals                                              Intervals;
@@ -113,7 +89,8 @@ public:
   }
 };
 
-void parse_command_line(int argc, char*argv[], Points_loader& points_loader, Weights_loader& weights_loader, NNG_module& nng_module, Traits::K::FT& persistence)
+typedef boost::mt19937 RNGType;
+void parse_command_line(int argc, char*argv[], Graph_loader& graph_loader, Traits::K::FT& persistence)
 {
   try
     {
@@ -122,9 +99,7 @@ void parse_command_line(int argc, char*argv[], Points_loader& points_loader, Wei
 	("help,h","Print this help message.")
 	("persistence,p",boost::program_options::value<Traits::K::FT>(&persistence)->default_value(0), "Persistence threshold.");
 
-      desc.add(points_loader.add_options());
-      desc.add(weights_loader.add_options());
-      desc.add(nng_module.add_options());
+      desc.add(graph_loader.add_options());
       boost::program_options::variables_map vm;        
       boost::program_options::command_line_parser parser(argc,argv);
       parser.allow_unregistered().options(desc);
@@ -150,23 +125,37 @@ void parse_command_line(int argc, char*argv[], Points_loader& points_loader, Wei
 
 int main(int argc, char *argv[])
 {
+  Traits::K::FT EPSILON = 0.1;
+  boost::posix_time::time_duration diff(boost::posix_time::microsec_clock::local_time().time_of_day());
+  RNGType                          rng(diff.total_microseconds());
+  boost::uniform_real<>            distribution(EPSILON/2, EPSILON);
+  boost::variate_generator< RNGType, boost::uniform_real<> > dice(rng, distribution);
+
   Traits::K::FT persistence = 0;
-  Points_loader points_loader;
-  Weights_loader weights_loader;
-  NNG_module nng_module;
-  parse_command_line(argc, argv, points_loader, weights_loader, nng_module, persistence);
-  points_loader.load(true, std::cout);
-  weights_loader.load(true, std::cout);
+  Graph_loader graph_loader;
+  parse_command_line(argc, argv, graph_loader, persistence);
+  graph_loader.load(true, std::cout);
 
-  nng_module.get_points() = new std::vector<Traits::Elevated_point>();
-  for(unsigned i = 0; i < points_loader.get_data().size(); i++)
-    nng_module.get_points()->push_back(Traits::Elevated_point(points_loader.get_data()[i], 
-							      weights_loader.get_data()[i]));
+  std::map<boost::graph_traits<Traits::Graph>::vertex_descriptor,
+	   boost::graph_traits<Traits::Weighted_graph>::vertex_descriptor> vertices_map;
+  Traits::Weighted_graph G;
+  for(boost::graph_traits<Traits::Graph>::vertex_iterator it = boost::vertices(graph_loader.get_graph()).first;
+      it != boost::vertices(graph_loader.get_graph()).second; it++)
+    vertices_map.insert(std::make_pair(*it, boost::add_vertex(graph_loader.get_graph()[*it], G)));
 
-  nng_module.run(true, std::cout);
+  for(boost::graph_traits<Traits::Graph>::edge_iterator it = boost::edges(graph_loader.get_graph()).first;
+      it != boost::edges(graph_loader.get_graph()).second; it++)
+    {
+      Traits::Vertex u = boost::add_vertex(std::max(graph_loader.get_graph()[boost::source(*it, graph_loader.get_graph())],
+						    graph_loader.get_graph()[boost::target(*it, graph_loader.get_graph())])
+					   + dice(),
+					   G);
+      boost::add_edge(u, vertices_map[boost::source(*it, graph_loader.get_graph())], G);
+      boost::add_edge(u, vertices_map[boost::target(*it, graph_loader.get_graph())], G);
+    }
 
   Intervals intervals;
-    Tomato tomato(nng_module.get_nearest_neighbors_graph(), persistence, intervals);
+  Tomato tomato(G, persistence, intervals);
   tomato.rerun(persistence);
   
   Persistence_diagram_DS persistence_diagram(intervals);

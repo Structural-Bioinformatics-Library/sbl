@@ -451,7 +451,6 @@ namespace SBL{
       //if is min
       if(u == lowest_neighbor) { 
 	this->m_cpts[0].insert(u); 
-  
       }
 
       // else   m_leader2min.insert( std::make_pair(uf_u, sample) );
@@ -571,10 +570,13 @@ namespace SBL{
     void T_Tomato<Graph, GetHeight, GetApproximatedGradient>::run_persistence(Vertex u)
     {
       // get lowest neighbour and insert into cpts[0] if the sample contained in u is a minima
-  
+      
       Vertex  uf_lowest_neighbour = this->get_lowest_neighbour(u);
 
-      if (this->is_saddle_of_index(u, 0))return;
+      if (this->is_saddle_of_index(u, 0))
+	{
+	  return;
+	}
   
       // perform the union with the cc of the lowest neighbour
       this->merge_highest_into_lowest_and_update_map(u, uf_lowest_neighbour, false);

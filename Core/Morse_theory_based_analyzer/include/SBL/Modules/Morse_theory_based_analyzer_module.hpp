@@ -60,6 +60,10 @@
 #include <SBL/GT/Morse_theory_based_analyzer.hpp>
 #endif
 
+#ifndef _SBL_GT_BETTI_NUMBERS_1_HPP_
+#include <SBL/GT/Betti_numbers_1.hpp>
+#endif
+
 #ifndef _SBL_MODULES_MODULE_BASE_HPP_
 #include <SBL/Modules/Module_base.hpp>
 #endif
@@ -154,10 +158,16 @@ namespace SBL
 
       typedef typename Morse_theory_based_analyzer::Sublevelsets_connected_components           Sublevelsets_connected_components;
 
+    private:
+      
       typedef SBL::IO::T_Disconnectivity_forest_embedder<Disconnectivity_forest, 
 							 Morse_Smale_Witten_chain_complex>      Embedder;
 
       typedef SBL::IO::T_Disconnectivity_forest_drawer_eps<Disconnectivity_forest, Embedder>    Drawer;
+
+      typedef typename Morse_Smale_Witten_chain_complex::Directed_acyclic_graph                 Directed_acyclic_graph;
+
+      typedef SBL::GT::T_Betti_numbers_1<typename Directed_acyclic_graph::Graph>                Betti_numbers_1;
 
       //! @}
       //! \name Attributes
@@ -818,22 +828,56 @@ namespace SBL
     {
       out << "Number of critical vertices of index 0: " << this->m_MSW->get_number_of_critical_vertices(0) << std::endl;
       out << "Number of critical vertices of index 1: " << this->m_MSW->get_number_of_critical_vertices(1) << std::endl;
+
+      typename Betti_numbers_1::result_type res = Betti_numbers_1()(this->m_MSW->get_directed_acyclic_graph().get_graph());
+      out << "Number of connected components, i.e Betti_0: " << res.get<0>() << std::endl;
+
+      //Show the composition of connected components by kipping sublevelsets with infinite value
+      Sublevelsets_connected_components ccs;
+      this->m_analyzer->get_sublevelsets_connected_components(std::numeric_limits<FT>::max(), std::back_inserter(ccs));
+      std::multiset<unsigned> size_of_ccs;
+      for(typename Sublevelsets_connected_components::const_iterator it = ccs.begin(); it != ccs.end(); it++)
+	size_of_ccs.insert((*it).size());
+      out << "Size of connected components (num, size):";
+      for(typename std::multiset<unsigned>::const_iterator it = size_of_ccs.begin(); it != size_of_ccs.end(); it = size_of_ccs.upper_bound(*it))
+	out << " (" << size_of_ccs.count(*it) << ", " << *it << ")";
+      out << std::endl;
+
+      out << "Number of cycles (after simplification), i.e Betti_1: " << res.get<1>() << std::endl;
+
+      unsigned nb_not_regular_1_saddles = 0;
+      for(typename Morse_Smale_Witten_chain_complex::Critical_vertices_of_same_index_iterator it = this->m_MSW->critical_vertices_begin(1);
+	  it != this->m_MSW->critical_vertices_end(1); it++)
+	if(this->m_MSW->get_number_of_faces(*it) > 2)
+	  nb_not_regular_1_saddles++;
+
+      out << "Number of 1-saddles with more than two incident minima: " << nb_not_regular_1_saddles << std::endl;
+
       if(Self::s_sublevelset_threshold != 0)
 	{
 	  out << "Number of clusters for sublevelsets connected_components: " << this->m_sublevelsets_connected_components.size() << std::endl;
-	  out << "Size of clusters for sublevelsets connected components:";
+	  out << "Size of sublevelsets connected components (num, size):";
+	  std::multiset<unsigned> size_of_clusters;
 	  for(typename Sublevelsets_connected_components::const_iterator
 		it = this->m_sublevelsets_connected_components.begin(); it != this->m_sublevelsets_connected_components.end(); it++)
-	    out << " " << (*it).size();
+	    size_of_clusters.insert((*it).size());
+
+	  for(typename std::multiset<unsigned>::const_iterator it = size_of_clusters.begin(); it != size_of_clusters.end(); it = size_of_clusters.upper_bound(*it))
+	    out << " (" << size_of_clusters.count(*it) << ", " << *it << ")";
 	  out << std::endl;
 	}
+
       out << "Number of clusters for stable manifold partition: " << this->m_stable_manifold_partition.size() << std::endl;
-      out << "Size of clusters for stable manifold partition:";
+      out << "Size of stable manifolds, i.e Watershed (num, size):";
+      std::multiset<unsigned> size_of_clusters;
       for(typename Stable_manifold_partition::const_iterator
 	    it = this->m_stable_manifold_partition.begin(); it != this->m_stable_manifold_partition.end(); it++)
-	out << " " << (*it).size();
+	size_of_clusters.insert((*it).size());
+      
+      for(typename std::multiset<unsigned>::const_iterator it = size_of_clusters.begin(); it != size_of_clusters.end(); it = size_of_clusters.upper_bound(*it))
+	out << " (" << size_of_clusters.count(*it) << ", " << *it << ")";
       out << std::endl;
-
+      
       if(!Self::s_no_popup)
 	{
 	  this->show_persistence_diagram("tmp_", true);
@@ -925,6 +969,23 @@ namespace SBL
     report(const std::string& prefix)
     {
       this->show_persistence_diagram(prefix, false);
+
+      //Report histogram of persistences
+      std::string out_hist_filename = prefix + "_persistence_histogram.txt";
+      std::ofstream out_hist(out_hist_filename.c_str());
+      for(unsigned i = 0; i < this->m_persistence_intervals.size(); i++)
+	out_hist << (this->m_persistence_intervals[i].second - this->m_persistence_intervals[i].first) << std::endl;
+      out_hist.close();
+      std::string out_filename_r = prefix + "_persistence_histogram.r";
+      std::ofstream out_r(out_filename_r.c_str());
+      out_r << "pdf(\"" << prefix << "_persistence_histogram.pdf\")" << std::endl;
+      out_r << "d = read.table(\"" << out_hist_filename << "\",col.name=c(\"col1\"))" << std::endl;
+      out_r << "hist(d$col1, main = \"Persistences Histogram\", xlab = \"Persistence\")" << std::endl;
+      out_r.close();
+      std::string cmd = "Rscript '" + out_filename_r + "'" ;
+      std::system(cmd.c_str());
+
+
       if(Self::s_delta_height > 0)
 	this->show_disconnectivity_forest(this->m_grouped_saddles_forest, prefix, false);
       else if(Self::s_show_trees > 0)
@@ -1193,6 +1254,10 @@ namespace SBL
       for(typename boost::graph_traits<Disconnectivity_forest>::edge_iterator
 	    it = boost::edges(forest).first; it != boost::edges(forest).second; it++)
 	drawer(boost::source(*it, forest), boost::target(*it, forest), forest);
+      for(typename boost::graph_traits<Disconnectivity_forest>::vertex_iterator
+	    it = boost::vertices(forest).first; it != boost::vertices(forest).second; it++)
+	if(boost::degree(*it, forest) == 0)
+	  drawer(*it);
 	      
       out.close();
 
