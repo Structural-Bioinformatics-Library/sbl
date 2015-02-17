@@ -288,7 +288,7 @@ namespace SBL
 		    {
 		      typename Union_find::Vertex* leader = *jt;
 		      assert(leader != uf.find_set(uf_u));
-		      complex.connect_critical_vertices(cu, vertices_map[(*jt)->data()]);
+		      complex.connect_critical_vertices(cu, vertices_map[minima[leader->data()]]);
 		      uf.union_sets(leader, uf_u);
 		    }
 		}
