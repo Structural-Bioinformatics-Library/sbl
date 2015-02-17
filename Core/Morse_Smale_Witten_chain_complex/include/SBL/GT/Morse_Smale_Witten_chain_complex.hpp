@@ -191,6 +191,8 @@ namespace SBL
     public:
 
       inline const Directed_acyclic_graph& get_directed_acyclic_graph(void)const;
+ 
+      inline void remove_connected_component(Critical_vertex u);
 
       inline Morse_index_type get_Morse_index(Critical_vertex u)const;
 
@@ -500,7 +502,42 @@ namespace SBL
     get_directed_acyclic_graph(void)const
     {
       return this->m_dag;
-    }
+    }                                                                                                                                     
+
+    template <class MorseFunction, class StableManifoldTraits>                                                                             
+    void
+    T_Morse_Smale_Witten_chain_complex<MorseFunction, StableManifoldTraits>::                                                          
+    remove_connected_component(Critical_vertex u)
+    {         
+      std::set<Critical_vertex> vertices_set;
+      std::stack<Critical_vertex> vertices_stack;
+      vertices_stack.push(u);
+      vertices_set.insert(u);
+      while(!vertices_stack.empty())
+	{
+	  Critical_vertex v = vertices_stack.top();
+	  vertices_stack.pop();
+	  for(Faces_iterator it = this->faces_begin(v); it != this->faces_end(v); it++)
+	    if(vertices_set.find(*it) == vertices_set.end())
+	      {
+		vertices_set.insert(*it);
+		vertices_stack.push(*it);
+	      }                                                                
+          for(Cofaces_iterator it = this->cofaces_begin(v); it != this->cofaces_end(v); it++)
+            if(vertices_set.find(*it) == vertices_set.end())
+              {                                                                                                  
+                vertices_set.insert(*it);                                                                         
+                vertices_stack.push(*it);  
+              }                                                          
+	}
+
+      for(typename std::set<Critical_vertex>::const_iterator it = vertices_set.begin(); it != vertices_set.end(); it++)
+	{
+	  this->m_dag.clear_vertex(*it);
+	  this->m_dag.remove_vertex(*it);
+	}
+      
+    }      
 
     template <class MorseFunction, class StableManifoldTraits>
     typename T_Morse_Smale_Witten_chain_complex<MorseFunction, StableManifoldTraits>::Morse_index_type
