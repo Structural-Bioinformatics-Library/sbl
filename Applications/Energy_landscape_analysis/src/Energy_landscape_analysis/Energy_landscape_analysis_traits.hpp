@@ -28,7 +28,7 @@ public:
 
   typedef SBL::Models::T_Elevated_sample<SBL::Models::T_Sample_as_point_d<typename Kernel::FT> >            EL_sample;
 
-  typedef EL_sample*                                                     EL_sample_rep;
+  typedef EL_sample                                                      EL_sample_rep;
 
   typedef SBL::CSB::T_Least_RMSD_cartesian<EL_sample>                    Distance;
 

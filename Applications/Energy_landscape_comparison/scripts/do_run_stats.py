@@ -41,9 +41,10 @@ class Energy_landscape_comparison_batch_maker:
         fp.write("IFO transition-graph \".xml$\"\n")
 
         fp.write("NFO v\n")
-        fp.write("NFO o\n")
+#        fp.write("NFO o\n")
         fp.write("NFO l\n")
-        fp.write("NFO is-constrain 0 1\n")
+        fp.write("NFO with-connectivity-constraints 0 1\n")
+        fp.write("NFO recursion-mode coarse\n")
 
         fp.close()
 
@@ -180,8 +181,8 @@ class Energy_landscape_comparison_stats_maker:
 
     def get_statistics_with_constraints(self, data_base):
 
-        total_flows = data_base.get_rightmost_data_values_from_database("engine/stat-triples/item/total_flow", float)
-        nb_edges = data_base.get_rightmost_data_values_from_database("engine/stat-triples/count", int)[0]
+        total_flows = data_base.get_rightmost_data_values_from_database("engine/stat-triples/item/percentage_flow", float)
+        nb_edges = data_base.get_rightmost_data_values_from_database("engine/stat-triples/item/num_edges", int)[0]
         if nb_edges > 0:
             total_costs = data_base.get_rightmost_data_values_from_database("engine/stat-triples/item/total_cost", float)
             return [total_flows, total_costs]
@@ -192,7 +193,7 @@ class Energy_landscape_comparison_stats_maker:
 
         valid_connectivity_vertices = data_base.get_rightmost_data_values_from_database("*/fraction_of_valid_vertices", float)
         valid_connectivity_edges = data_base.get_rightmost_data_values_from_database("*/fraction_of_valid_edges", float)
-        nb_edges = data_base.get_rightmost_data_values_from_database("engine/stat-triples/count", int)[0]
+        nb_edges = data_base.get_rightmost_data_values_from_database("engine/stat-triples/item/num_edges", int)[0]
         if nb_edges > 0:
             total_costs = data_base.get_rightmost_data_values_from_database("engine/stat-triples/item/total_cost", float)
             return [valid_connectivity_vertices, valid_connectivity_edges, total_costs]
@@ -214,7 +215,7 @@ class Energy_landscape_comparison_stats_maker:
             rem_min_names = re.search(r'_([^_]+_?r?\d?)__tg.*_([^_]+_?r?\d?)__tg', b.get_output_directory())
             min1 = rem_min_names.group(1)
             min2 = rem_min_names.group(2)
-            rem_is_constrain_dir = re.search(r'is-constrain1', b.get_output_directory())
+            rem_is_constrain_dir = re.search(r'with-connectivity-constraints1', b.get_output_directory())
 
             if rem_is_constrain_dir:
                 [flows, costs] = self.get_statistics_with_constraints(data_base)
@@ -242,27 +243,27 @@ class Energy_landscape_comparison_stats_maker:
         min_med_max_vcon_keys = self.get_min_med_max_keys(vertices_dict)
         min_med_max_econ_keys = self.get_min_med_max_keys(edges_dict)
                     
-        print "min of vertex connectivity   : %s %s %.2f\n" % (self.get_real_name(min_med_max_vcon_keys[0][0]), self.get_real_name(min_med_max_vcon_keys[0][1]), vertices_dict[min_med_max_vcon_keys[0][0]][min_med_max_vcon_keys[0][1]])
-        print "median of vertex connectivity: %s %s %.2f\n" % (self.get_real_name(min_med_max_vcon_keys[1][0]), self.get_real_name(min_med_max_vcon_keys[1][1]), vertices_dict[min_med_max_vcon_keys[1][0]][min_med_max_vcon_keys[1][1]])
-        print "max of vertex connectivity   : %s %s %.2f\n" % (self.get_real_name(min_med_max_vcon_keys[2][0]), self.get_real_name(min_med_max_vcon_keys[2][1]), vertices_dict[min_med_max_vcon_keys[2][0]][min_med_max_vcon_keys[2][1]])
+        print "min of vertex connectivity   : %s %s %.2f" % (self.get_real_name(min_med_max_vcon_keys[0][0]), self.get_real_name(min_med_max_vcon_keys[0][1]), vertices_dict[min_med_max_vcon_keys[0][0]][min_med_max_vcon_keys[0][1]])
+        print "median of vertex connectivity: %s %s %.2f" % (self.get_real_name(min_med_max_vcon_keys[1][0]), self.get_real_name(min_med_max_vcon_keys[1][1]), vertices_dict[min_med_max_vcon_keys[1][0]][min_med_max_vcon_keys[1][1]])
+        print "max of vertex connectivity   : %s %s %.2f" % (self.get_real_name(min_med_max_vcon_keys[2][0]), self.get_real_name(min_med_max_vcon_keys[2][1]), vertices_dict[min_med_max_vcon_keys[2][0]][min_med_max_vcon_keys[2][1]])
                     
-        print "min of edge connectivity     : %s %s %.2f\n" % (self.get_real_name(min_med_max_econ_keys[0][0]), self.get_real_name(min_med_max_econ_keys[0][1]), edges_dict[min_med_max_econ_keys[0][0]][min_med_max_econ_keys[0][1]])
-        print "median of edge connectivity  : %s %s %.2f\n" % (self.get_real_name(min_med_max_econ_keys[1][0]), self.get_real_name(min_med_max_econ_keys[1][1]), edges_dict[min_med_max_econ_keys[1][0]][min_med_max_econ_keys[1][1]])
-        print "max of edge connectivity     : %s %s %.2f\n" % (self.get_real_name(min_med_max_econ_keys[2][0]), self.get_real_name(min_med_max_econ_keys[2][1]), edges_dict[min_med_max_econ_keys[2][0]][min_med_max_econ_keys[2][1]])
+        print "min of edge connectivity     : %s %s %.2f" % (self.get_real_name(min_med_max_econ_keys[0][0]), self.get_real_name(min_med_max_econ_keys[0][1]), edges_dict[min_med_max_econ_keys[0][0]][min_med_max_econ_keys[0][1]])
+        print "median of edge connectivity  : %s %s %.2f" % (self.get_real_name(min_med_max_econ_keys[1][0]), self.get_real_name(min_med_max_econ_keys[1][1]), edges_dict[min_med_max_econ_keys[1][0]][min_med_max_econ_keys[1][1]])
+        print "max of edge connectivity     : %s %s %.2f" % (self.get_real_name(min_med_max_econ_keys[2][0]), self.get_real_name(min_med_max_econ_keys[2][1]), edges_dict[min_med_max_econ_keys[2][0]][min_med_max_econ_keys[2][1]])
         
 
         fp = open("elc.tex", "w")
-        fp.write("min of costs ratio   : %s %s %.2f\n" % (self.get_real_name(min_med_max_cost_keys[0][0]), self.get_real_name(min_med_max_cost_keys[0][1]), cost_cc_dict[min_med_max_cost_keys[0][0]][min_med_max_cost_keys[0][1]]/cost_cc_dict[min_med_max_cost_keys[0][1]][min_med_max_cost_keys[0][0]]))
-        fp.write("median of costs ratio: %s %s %.2f\n" % (self.get_real_name(min_med_max_cost_keys[1][0]), self.get_real_name(min_med_max_cost_keys[1][1]), cost_cc_dict[min_med_max_cost_keys[1][0]][min_med_max_cost_keys[1][1]]/cost_cc_dict[min_med_max_cost_keys[1][1]][min_med_max_cost_keys[1][0]]))
-        fp.write("max of costs ratio   : %s %s %.2f\n" % (self.get_real_name(min_med_max_cost_keys[2][0]), self.get_real_name(min_med_max_cost_keys[2][1]), cost_cc_dict[min_med_max_cost_keys[2][0]][min_med_max_cost_keys[2][1]]/cost_cc_dict[min_med_max_cost_keys[2][1]][min_med_max_cost_keys[2][0]]))
-        fp.write("min of max of flows  : %s %s %.2f\n" % (self.get_real_name(min_max_flow_keys[1][0]), self.get_real_name(min_max_flow_keys[1][1]), flow_dict[min_max_flow_keys[1][0]][min_max_flow_keys[1][1]]))
-        fp.write("max of min of flows  : %s %s %.2f\n" % (self.get_real_name(min_max_flow_keys[0][0]), self.get_real_name(min_max_flow_keys[0][1]), flow_dict[min_max_flow_keys[0][0]][min_max_flow_keys[0][1]]))
+        print "min of costs ratio   : %s %s %.2f" % (self.get_real_name(min_med_max_cost_keys[0][0]), self.get_real_name(min_med_max_cost_keys[0][1]), cost_cc_dict[min_med_max_cost_keys[0][0]][min_med_max_cost_keys[0][1]]/cost_cc_dict[min_med_max_cost_keys[0][1]][min_med_max_cost_keys[0][0]])
+        print "median of costs ratio: %s %s %.2f" % (self.get_real_name(min_med_max_cost_keys[1][0]), self.get_real_name(min_med_max_cost_keys[1][1]), cost_cc_dict[min_med_max_cost_keys[1][0]][min_med_max_cost_keys[1][1]]/cost_cc_dict[min_med_max_cost_keys[1][1]][min_med_max_cost_keys[1][0]])
+        print "max of costs ratio   : %s %s %.2f" % (self.get_real_name(min_med_max_cost_keys[2][0]), self.get_real_name(min_med_max_cost_keys[2][1]), cost_cc_dict[min_med_max_cost_keys[2][0]][min_med_max_cost_keys[2][1]]/cost_cc_dict[min_med_max_cost_keys[2][1]][min_med_max_cost_keys[2][0]])
+        print "min of max of flows  : %s %s %.2f" % (self.get_real_name(min_max_flow_keys[1][0]), self.get_real_name(min_max_flow_keys[1][1]), flow_dict[min_max_flow_keys[1][0]][min_max_flow_keys[1][1]])
+        print "max of min of flows  : %s %s %.2f" % (self.get_real_name(min_max_flow_keys[0][0]), self.get_real_name(min_max_flow_keys[0][1]), flow_dict[min_max_flow_keys[0][0]][min_max_flow_keys[0][1]])
 
-        self.make_latex_table(fp, cost_dict, "Total cost  in EMD (row is source and column is target). The names correspond to the starting minimum of the sampling using TRRT, with our default parameters, for 10000 points.")
-        self.make_latex_table(fp, cost_cc_dict, "Total cost  in EMD CC (row is source and column is target). The names correspond to the starting minimum of the sampling using TRRT, with our default parameters, for 10000 points.")
-        self.make_latex_table(fp, vertices_dict, "Pourcentage of valid connectivity of vertices in EMD (row is source and column is target). The names correspond to the starting minimum of the sampling using TRRT, with our default parameters, for 10000 points.")
-        self.make_latex_table(fp, edges_dict, "Pourcentage of valid connectivity of edges in EMD (row is source and column is target). The names correspond to the starting minimum of the sampling using TRRT, with our default parameters, for 10000 points.")
-        self.make_latex_table(fp, flow_dict, "Total flow  in EMD CC (row is source and column is target). The names correspond to the starting minimum of the sampling using TRRT, with our default parameters, for 10000 points.")
+        self.make_latex_table(fp, vertices_dict, "{\\bf Algorithm \\algoEMDLP: percentage of vertices of the source graph inducing a connected graph on the demand graph.} The row (resp. column) index  is that of the source (resp. demand) local minimum.")
+        self.make_latex_table(fp, edges_dict, "{\\bf Algorithm \\algoEMDLP: percentage of edges of the source graph inducing a connected graph on the demand graph.} The row (resp. column) index  is that of the source (resp. demand) local minimum.")
+        self.make_latex_table(fp, flow_dict, "{\\bf Algorithm \\algoEMDCCCG: percentage of the demand satisfaction.} The row (resp. column) index  is that of the source (resp. demand) local minimum.")
+        self.make_latex_table(fp, cost_dict, "{\\bf Transport cost for algorithm \\algoEMDLP for runs of \\algoTRRT started near the 10 lowest local minima.} The row (resp. column) index  is that of the source (resp. demand) local minimum.")
+        self.make_latex_table(fp, cost_cc_dict, "{\\bf Transport cost for algorithm \\algoEMDCCCG for runs of \\algoTRRT started near the 10 lowest local minima.} The row (resp. column) index  is that of the source (resp. demand) local minimum.")
         fp.close()
 
 
@@ -281,7 +282,7 @@ class Energy_landscape_comparison_stats_maker:
             rem_min_names = re.search(r'_([^_]+_?r?\d?)__tg.*_([^_]+_?r?\d?)__tg', b.get_output_directory())
             min1 = rem_min_names.group(1)
             min2 = rem_min_names.group(2)
-            rem_is_constrain_dir = re.search(r'is-constrain1', b.get_output_directory())
+            rem_is_constrain_dir = re.search(r'with-connectivity-constraints1', b.get_output_directory())
 
             if rem_is_constrain_dir:
                 [flows, costs] = self.get_statistics_with_constraints(data_base)
@@ -303,9 +304,38 @@ class Energy_landscape_comparison_stats_maker:
                     cost_dict[min1] = {min2 : connectivities[2][0]}
             
         print cost_dict
-        fp = open("elc-supp.txt", "w")
+        fp = open("elc-ten-moveset-correlations.txt", "w")
         self.make_txt_table(fp, cost_dict, cost_cc_dict, flow_dict, "Comparison of costs in EMD and EMD CC. The names correspond to the starting minimum of the sampling using TRRT, with our default parameters, for 10000 points.")
         fp.close()
+
+        fp = open("elc-ten-moveset-correlations.plot", "w")
+        fp.write("ifname = \"elc-ten-moveset-correlations.txt\"\n")
+        fp.write("ofname = \"elc-ten-moveset-correlations.eps\"\n")
+        # to avoid overlap caption / data
+        fp.write("set yrange [*:*]\n")
+#        fp.write("set yrange [:1.1]\n")
+
+        fp.write("set output ofname\n")
+        fp.write("set term postscript eps 18\n")
+
+        fp.write("f(x) = m_one*x + b_one\n")
+        fp.write("g(x) = m_two*x + b_two\n")
+        fp.write("h(x) = m_three*x + b_three\n")
+
+        fp.write("fit f(x) ifname using 3:4 via m_one,b_one\n")
+        fp.write("fit g(x) ifname using 3:5 via m_two,b_two\n")
+        fp.write("fit h(x) ifname using 4:5 via m_three,b_three\n")
+
+        fp.write("plot ifname using 3:4 title \"EMD vs EMD-CC: data\", f(x) title \"EMD vs EMD-CC: linear fit\",\\\n")
+        fp.write("     ifname using 3:5 title \"EMD vs EMD-CCsym: data\", g(x) title \"EMD vs EMD-CCsym: linear fit\",\\\n")
+        fp.write("     ifname using 4:5 title \"EMD-CC vs EMD-CCsym: data\", h(x) title \"EMD-CC vs EMD-CCsym: linear fit\"\n")
+
+        fp.write("set term x11\n")
+        fp.write("replot\n")
+        fp.write("pause -1\n")
+        fp.close()
+        os.system("gnuplot -persist 'elc-ten-moveset-correlations.plot'")
+        os.system("epstopdf elc-ten-moveset-correlations.eps")
 
 
 ## Parser

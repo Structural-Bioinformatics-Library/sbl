@@ -610,6 +610,7 @@ namespace SBL
 	    prefix += "_recursion_refined_";
 	  else if(Self::s_recursion_mode == RM_coarse)
 	    prefix += "_recursion_coarse_";
+
 	}
 
       if(Self::s_symmetric_mode)

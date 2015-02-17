@@ -190,6 +190,8 @@ namespace SBL
 
     public:
 
+      inline const Directed_acyclic_graph& get_directed_acyclic_graph(void)const;
+
       inline Morse_index_type get_Morse_index(Critical_vertex u)const;
 
       //! add a critical vertex that has no critical point.
@@ -471,6 +473,7 @@ namespace SBL
     T_Morse_Smale_Witten_chain_complex<MorseFunction, StableManifoldTraits>::
     connect_critical_vertices(Critical_vertex u, Critical_vertex v)
     {
+      assert(!this->is_face_of(v, u));
       assert(this->get_Morse_index(u) == this->get_Morse_index(v) + 1);
 
       //u is pure abstract or has a lower Morse function value
@@ -489,6 +492,14 @@ namespace SBL
 		this->m_dag[u].lower_bound = this->get_lower_bound_of_stable_manifold(*it);
 	    }
 	}
+    }
+
+    template <class MorseFunction, class StableManifoldTraits>
+    const typename T_Morse_Smale_Witten_chain_complex<MorseFunction, StableManifoldTraits>::Directed_acyclic_graph&
+    T_Morse_Smale_Witten_chain_complex<MorseFunction, StableManifoldTraits>::
+    get_directed_acyclic_graph(void)const
+    {
+      return this->m_dag;
     }
 
     template <class MorseFunction, class StableManifoldTraits>
@@ -702,7 +713,10 @@ namespace SBL
 
       std::vector<Critical_vertex> C;
       for(Cofaces_iterator it = this->cofaces_begin(u); it != this->cofaces_end(u); it++)
-	C.push_back(*it);
+	{
+	  assert(this->get_number_of_faces(*it) > 1);
+	  C.push_back(*it);
+	}
 
       std::vector<Critical_vertex> F;
       for(Faces_iterator it = this->faces_begin(v); it != this->faces_end(v); it++)
@@ -718,7 +732,7 @@ namespace SBL
 		this->m_dag.add_edge(C[i], F[j]);
 	      }
 	}
-
+      
       //N.B : this will have to be generalized in the case of Andreea
       assert(1 < F.size());
       //In case of monkey saddles, we merge the stable manifolds in the one of lowest minimum.
@@ -738,19 +752,23 @@ namespace SBL
       this->m_dag.clear_vertex(u);
       this->m_dag.remove_vertex(u);
 
-      //In case of monkey saddles, we do not remove the saddle: this
-      //saddle becomes a normal saddle.
-      if(F.size() < 3)
-	{
-	  if(!this->is_abstract_critical_vertex(v))
-	    this->add_point_to_stable_manifold(this->get_critical_point(v), lowest_minimum);
-	  StableManifoldTraits::merge_in(this->get_stable_manifold(v), this->get_stable_manifold(lowest_minimum));
-	  if(this->get_upper_bound_of_stable_manifold(lowest_minimum) < this->get_upper_bound_of_stable_manifold(v))
-	    this->m_dag[lowest_minimum].upper_bound = this->get_upper_bound_of_stable_manifold(v);
-
-	  this->m_dag.clear_vertex(v);
-	  this->m_dag.remove_vertex(v);
-	}
+      //For each affected 1-saddle, if the 1-saddle has only one
+      //remaining incident minimum, it is not anymore a 1-saddle. See
+      //the example of two minima linked by two 1-saddles: if one
+      //removes a pair (minimum, 1-saddle), the second 1-saddle is not
+      //anymore a 1-saddle.
+      for(unsigned i = 0; i < C.size(); i++)
+	if(this->get_number_of_faces(C[i]) == 1)
+	  {
+	    if(!this->is_abstract_critical_vertex(C[i]))
+	      this->add_point_to_stable_manifold(this->get_critical_point(C[i]), lowest_minimum);
+	    StableManifoldTraits::merge_in(this->get_stable_manifold(C[i]), this->get_stable_manifold(lowest_minimum));
+	    if(this->get_upper_bound_of_stable_manifold(lowest_minimum) < this->get_upper_bound_of_stable_manifold(C[i]))
+	      this->m_dag[lowest_minimum].upper_bound = this->get_upper_bound_of_stable_manifold(C[i]);
+	    
+	    this->m_dag.clear_vertex(C[i]);
+	    this->m_dag.remove_vertex(C[i]);
+	  }
     }
 
     template <class MorseFunction, class StableManifoldTraits>
