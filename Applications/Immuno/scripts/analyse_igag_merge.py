@@ -16,18 +16,18 @@ import igag_analysis as igag
 import plot_utils as plots
 import analysis_utils as utils
 
-RND_CONST = 1
-RND_PRCT_CONST = 1
+# RND_CONST = 1
+# RND_PRCT_CONST = 1
 
 font = {'size': 20}
 mpl.rc('font', **font)
 
 # size for figures with one plot
-UNIT_FIG_WIDTH = 11
-UNIT_FIG_HEIGHT = 9
+# UNIT_FIG_WIDTH = 11
+# UNIT_FIG_HEIGHT = 9
 # base proportions for figures with multiple plots
-MUL_FIG_WIDTH = 9
-MUL_FIG_HEIGHT = 7
+# MUL_FIG_WIDTH = 9
+# MUL_FIG_HEIGHT = 7
 
 
 # NB: all stats are made on the Ig side if not specified otherwise
@@ -39,7 +39,7 @@ MUL_FIG_HEIGHT = 7
 # Filling the dataset
 #ii#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#
 
-col = igag.Igag_data_collector()# rsp="IMGT-3")#, aid=True)
+col = igag.Igag_data_collector(res_cut=2.5)# rsp="IMGT-4")#, aid=True)
 col.fill_dataset()
 if (len(col.dataset.entries) == 0):
     sys.exit("No files (or complete files) found")
@@ -163,7 +163,7 @@ atoms_Ag = []
 curvature_Ag = []
 curvature_IG = []
 ag_size = []
-
+resolutions = []
 
 
 # filling the containers
@@ -405,6 +405,7 @@ for entry in col.dataset.entries:
     area_Ag.append(entry.hierarchical_data_area["Ag"])
     atoms_Ag.append(entry.hierarchical_data_atom_nb["Ag"])
     ag_size.append(entry.global_data["ag_size"])
+    resolutions.append(entry.global_data["resolution"])
 
     area_IG.append(entry.hierarchical_data_area["IG"])
     atoms_IG.append(entry.hierarchical_data_atom_nb["IG"])
@@ -457,6 +458,13 @@ plots.make_stats_isotypes_families(vl_family, "VL families")
 
 plots.make_fig_ligands_size(ag_size_distrib)
 
+fig = plt.figure(figsize=(plots.UNIT_FIG_WIDTH, plots.UNIT_FIG_HEIGHT))
+plots.prepare_hist(resolutions, "", r"Resolution ($\AA$)", fig)
+fig.tight_layout()
+fig.savefig("all_resolution_hist.pdf", type="pdf")
+print("Number of complexes with resolution <= 2.5 A: %s" % sum([x <= 2.5 for x in resolutions]))
+
+
 plots.make_stats_common_ligand_names_between_species(lname_count, allowed_species)
 
 # bsa = area, stats and figures
@@ -491,14 +499,16 @@ plots.make_fig_and_stats_general_correlations(all_cdr_bsa, all_cdr_len, r"BSA ($
 plots.make_fig_and_print_stats_sidechain_proportion_marginalized_over_the_keys(sidechain_props)
 
 # shelling and packing
-fig = plt.figure(figsize=(UNIT_FIG_WIDTH, UNIT_FIG_HEIGHT))
+# fig = plt.figure(figsize=(UNIT_FIG_WIDTH, UNIT_FIG_HEIGHT))
+fig = plt.figure(figsize=(plots.UNIT_FIG_WIDTH, plots.UNIT_FIG_HEIGHT))
 ax = plots.prepare_boxplots(atoms_shelling_vs_packing_boxplot_ig_side, fig, "Shelling_order_of_atom", "Volume ratio of atom")
 fig.tight_layout()
 fig.savefig("all__shelling_vs_packing_boxplot.pdf", type="pdf")
 
 volume_ratio_with_without_ag = [utils.safediv(x, y) for x, y in zip(atoms_packing_ig_side, packing_without_ag)]
 # ratio of atom volumes before and after removal of the ligand
-fig = plt.figure(figsize=(UNIT_FIG_WIDTH, UNIT_FIG_HEIGHT))
+# fig = plt.figure(figsize=(UNIT_FIG_WIDTH, UNIT_FIG_HEIGHT))
+fig = plt.figure(figsize=(plots.UNIT_FIG_WIDTH, plots.UNIT_FIG_HEIGHT))
 ax = plots.prepare_hist(volume_ratio_with_without_ag,"", "Ratio", fig)
 fig.tight_layout()
 fig.savefig("all__packing_at_interface_with_and_without_ag_ratio_hist.pdf", type="pdf")
@@ -578,7 +588,8 @@ for rig, rag, ltype in zip(ratio_IG, ratio_Ag, ag_type_list):
     print("%s %s %s" % (rig, rag, ltype))
 print("")
 
-fig = plt.figure(figsize=(UNIT_FIG_WIDTH, UNIT_FIG_HEIGHT))
+# fig = plt.figure(figsize=(UNIT_FIG_WIDTH, UNIT_FIG_HEIGHT))
+fig = plt.figure(figsize=(plots.UNIT_FIG_WIDTH, plots.UNIT_FIG_HEIGHT))
 ax = plots.prepare_3D_scatterplot(ratio_IG, ratio_Ag, ag_size, "", "BSA per atom, IG binding patch", 
                                "BSA per atom, Ag binding patch", "Antigene size (number of atoms)", 
                                 fig)
@@ -598,7 +609,8 @@ plots.make_fig_and_stats_general_correlations(ratio_IG, ratio_Ag, "BSA per atom,
                                               ag_type_list,
                                               colors_map=colors_map)
 
-fig = plt.figure(figsize=(UNIT_FIG_WIDTH, UNIT_FIG_HEIGHT))
+# fig = plt.figure(figsize=(UNIT_FIG_WIDTH, UNIT_FIG_HEIGHT))
+fig = plt.figure(figsize=(plots.UNIT_FIG_WIDTH, plots.UNIT_FIG_HEIGHT))
 minval = min(ag_size)
 maxval = max(ag_size)
 heat_colors = [plots.get_rgba(math.log(minval), math.log(maxval), math.log(val)) for val in ag_size]

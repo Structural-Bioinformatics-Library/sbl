@@ -305,9 +305,7 @@ header_pack =  "pdb_id " + \
           "nis_polar_ratio " + \
           "nis_charged_ratio " + \
           "nis_charged_partners_mul " + \
-          "nis_ap_bound " + \
-          "nis_ap_diff " + \
-          "nis_ap_ratio" + \
+          "polar_surf_area" + \
           "\n"
 
 header_vol =  "pdb_id " + \
@@ -360,9 +358,7 @@ header_vol =  "pdb_id " + \
           "nis_polar_ratio " + \
           "nis_charged_ratio " + \
           "nis_charged_partners_mul " + \
-          "nis_ap_bound " + \
-          "nis_ap_diff " + \
-          "nis_ap_ratio" + \
+          "polar_surf_area" + \
           "\n"
 
 header_bonvin =  "pdb_id " + \
@@ -569,11 +565,12 @@ for res_dir in sorted(os.listdir(".")):
     solvent_interaction_eisen = 0
     solvent_interaction_zhou = 0
     #
-    nis_atomic_bsa_polar_bound = 0
-    nis_atomic_bsa_polar_unbound = 0
-    nis_atomic_bsa_polar_diff = 0
-    nis_atomic_bsa_polar_ratio = 0
+    #nis_atomic_bsa_polar_bound = 0
+    #nis_atomic_bsa_polar_unbound = 0
+    #nis_atomic_bsa_polar_diff = 0
+    #nis_atomic_bsa_polar_ratio = 0
 
+    polar_surface_bound = 0
 
     for b_ser_num in packing_all_bound:
         # the current atom serial number in the bound structure
@@ -612,11 +609,15 @@ for res_dir in sorted(os.listdir(".")):
                                             solvent_accessible_surface_all_unbound[unbound_pdb_id][u_ser_num] *  \
                                             solvation_parameters_all_unbound_zhou[unbound_pdb_id][u_ser_num]
                 """
-                # total BSA of polar (according to the binary solvation parameters) atoms
-                if (solvation_parameters_all_bound[b_ser_num] == 1):
-                    nis_atomic_bsa_polar_bound += solvent_accessible_surface_all_bound[b_ser_num]
-                if (solvation_parameters_all_unbound[unbound_pdb_id][u_ser_num] == 1):
-                    nis_atomic_bsa_polar_unbound += solvent_accessible_surface_all_unbound[unbound_pdb_id][u_ser_num]
+                # # total BSA of polar (according to the binary solvation parameters) atoms
+                # if (solvation_parameters_all_bound[b_ser_num] == 1):
+                #     nis_atomic_bsa_polar_bound += solvent_accessible_surface_all_bound[b_ser_num]
+                # if (solvation_parameters_all_unbound[unbound_pdb_id][u_ser_num] == 1):
+                #     nis_atomic_bsa_polar_unbound += solvent_accessible_surface_all_unbound[unbound_pdb_id][u_ser_num]
+
+                # total polar surface of polar (according to eisenberg's solvation parameters) atoms
+                if (solvation_parameters_all_bound_eisen[b_ser_num] < 0):
+                    polar_surface_bound += solvent_accessible_surface_all_bound[b_ser_num]
                 
         # the current atom serial number in the bound structure is
         # not at the interface
@@ -739,8 +740,8 @@ for res_dir in sorted(os.listdir(".")):
         if b_factors_all_unbound[unbound_pdb_id][u_ser_num] != 0:
             prod_ratio_bfactors_bu *=  b_factors_all_bound[b_ser_num] / b_factors_all_unbound[unbound_pdb_id][u_ser_num]
 
-        nis_atomic_bsa_polar_diff = nis_atomic_bsa_polar_bound - nis_atomic_bsa_polar_unbound
-        nis_atomic_bsa_polar_ratio = utils.safediv(nis_atomic_bsa_polar_bound, nis_atomic_bsa_polar_unbound)
+        # nis_atomic_bsa_polar_diff = nis_atomic_bsa_polar_bound - nis_atomic_bsa_polar_unbound
+        # nis_atomic_bsa_polar_ratio = utils.safediv(nis_atomic_bsa_polar_bound, nis_atomic_bsa_polar_unbound)
 
     # proportion of atoms at interface that could be found in the
     # unbound complexes. Misalignements, missing residues and missing
@@ -773,7 +774,7 @@ for res_dir in sorted(os.listdir(".")):
     # DEBUG
     # print(ratio_interface_matched, ratio_matched)
 
-    out_fh_pack.write((" ".join(["%s"] * 53) + "\n") % 
+    out_fh_pack.write((" ".join(["%s"] * 51) + "\n") % 
           (pdb_id,
            chains,
            kd, 
@@ -824,12 +825,13 @@ for res_dir in sorted(os.listdir(".")):
            nis_ratio[0],
            nis_ratio[1],
            nis_charged_partners_mul,
-           nis_atomic_bsa_polar_bound,
-           nis_atomic_bsa_polar_diff,
-           nis_atomic_bsa_polar_ratio
+           #nis_atomic_bsa_polar_bound,
+           #nis_atomic_bsa_polar_diff,
+           #nis_atomic_bsa_polar_ratio
+           polar_surface_bound
            ))
 
-    out_fh_vol.write((" ".join(["%s"] * 53) + "\n") % 
+    out_fh_vol.write((" ".join(["%s"] * 51) + "\n") % 
           (pdb_id,
            chains,
            kd, 
@@ -880,9 +882,10 @@ for res_dir in sorted(os.listdir(".")):
            nis_ratio[0],
            nis_ratio[1],
            nis_charged_partners_mul,
-           nis_atomic_bsa_polar_bound,
-           nis_atomic_bsa_polar_diff,
-           nis_atomic_bsa_polar_ratio
+           #nis_atomic_bsa_polar_bound,
+           #nis_atomic_bsa_polar_diff,
+           #nis_atomic_bsa_polar_ratio
+           polar_surface_bound
            ))
 
     out_fh_bonvin.write((" ".join(["%s"] * 9) + "\n") %
