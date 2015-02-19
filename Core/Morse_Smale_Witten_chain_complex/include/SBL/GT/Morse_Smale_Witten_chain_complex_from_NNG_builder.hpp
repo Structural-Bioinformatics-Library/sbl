@@ -229,72 +229,92 @@ namespace SBL
 
       std::multimap<FT, Vertex> sorted_vertices;
       for(typename Graph_traits::vertex_iterator it = boost::vertices(G).first; it != boost::vertices(G).second; it++)
-	{
-	  sorted_vertices.insert(std::make_pair(complex.get_Morse_function_value(*it), *it));
-	}
+	sorted_vertices.insert(std::make_pair(complex.get_Morse_function_value(*it), *it));
 
       std::map<Vertex, Vertex> minima;
       this->build_minima_map(sorted_vertices.begin(), sorted_vertices.end(), PG, minima);
 
-            
-      Union_find uf;
       std::map<Vertex, Critical_vertex> vertices_map;
+      std::set<std::pair<Vertex, Vertex> > visited_pairs;
       for(typename std::multimap<FT, Vertex>::const_iterator it = sorted_vertices.begin(); it != sorted_vertices.end(); it++)
 	{
-	  const FT& height = it->first;
 	  Vertex u = it->second;
-	  typename Union_find::Vertex* uf_u = uf.make_set(u);
+	  const FT& height = it->first;
 
-	  //Gets the minima of the lower star of the vertex. Note that
-	  //when there are adjacent vertices with the same height,
-	  //these vertices are in the lower star iff they have been
-	  //already processed.
-	  std::multimap<FT, Vertex> lower_star;
-	  for(typename Graph_traits::adjacency_iterator jt = boost::adjacent_vertices(u, G).first; 
-	      jt != boost::adjacent_vertices(u, G).second; jt++)
-	    //Warning: remove the loop edges
-	    if(u != *jt)
-	      if(!(height < complex.get_Morse_function_value(*jt)) && uf.find_vertex(*jt) != NULL)
-		{
-		  lower_star.insert(std::make_pair(complex.get_Morse_function_value(minima[*jt]), minima[*jt]));
-		}
+	  //We look at the lower star of u:
+	  std::set<Vertex> lower_star;
+	  for(typename Graph_traits::adjacency_iterator	jt = boost::adjacent_vertices(u, G).first; jt != boost::adjacent_vertices(u, G).second; jt++)
+	    //be sure that the vertex is not itself (avoid loop
+	    //edges), is under u w.r.t the Morse function and was
+	    //already treated
+	    if(*jt != u && complex.get_Morse_function_value(*jt) <= height && vertices_map.find(*jt) != vertices_map.end())
+	      lower_star.insert(*jt);
 
-	  //If the lower star is empty, it is a minimum
+	  //If u has no lower star, it is a minimum.
 	  if(lower_star.empty())
-	    vertices_map.insert(std::make_pair(u, complex.add_critical_vertex(u, 0)));
-	  //Looks for the different c.cs of the lower star
-	  else 
 	    {
-	      std::set<typename Union_find::Vertex*> ccs;
-	      for(typename std::multimap<FT, Vertex>::const_iterator jt = lower_star.begin(); jt != lower_star.end(); jt++)
+	      vertices_map.insert(std::make_pair(u, complex.add_critical_vertex(u, 0)));
+	      continue;
+	    }
+
+	  //We look at the incident minima
+	  std::set<Vertex> incident_minima;
+	  for(typename std::set<Vertex>::const_iterator jt = lower_star.begin(); jt != lower_star.end(); jt++)
+	    incident_minima.insert(minima[*jt]);
+
+	  //If only one minimum, it is a regular point on the stable manifold of this minimum.
+	  if(incident_minima.size() == 1)
+	    {
+	      Vertex min = minima[*incident_minima.begin()];
+	      complex.add_point_to_stable_manifold(u, vertices_map[min]);
+	      vertices_map.insert(std::make_pair(u, vertices_map[min]));
+	      continue;
+	    }
+
+
+
+	  //saddle already exists. If exists, we add the point to the
+	  //lowest minimum. Otherwise, we duplicate the saddle for
+	  //each pair of minima without saddle.
+	  Vertex lowest_min;
+	  std::list<Critical_vertex> incident_critical_vertices;
+	  for(typename std::set<Vertex>::const_iterator jt = incident_minima.begin(); jt != incident_minima.end(); jt++)
+	    {
+	      incident_critical_vertices.push_back(vertices_map[minima[*jt]]);
+	      if(jt == incident_minima.begin() || complex.get_Morse_function_value(minima[*jt]) < complex.get_Morse_function_value(lowest_min))
+		lowest_min = minima[*jt];
+	    }
+
+	  //look for a pair of minima not already connected by a saddle.
+	  bool is_fully_connected = true;
+          for(typename std::set<Vertex>::const_iterator jt = incident_minima.begin(); jt != incident_minima.end() && is_fully_connected; jt++) 
+	    for(typename std::set<Vertex>::const_iterator kt = jt; kt != incident_minima.end() && is_fully_connected; kt++) 	  
+	      if(kt != jt)
 		{
-		  typename Union_find::Vertex* leader = uf.find_set(uf.find_vertex(jt->second));
-		  ccs.insert(leader);
+		  std::list<Critical_vertex> common_saddles;
+		  complex.get_common_cofaces(vertices_map[minima[*jt]], vertices_map[minima[*kt]], std::back_inserter(common_saddles));
+		  if(common_saddles.empty())
+		    is_fully_connected = false;
 		}
 
-	      //If there is only one c.c., it is a point that flows to a minimum
-	      if(ccs.size() == 1)
+	  //if all pairs are already connected, it is surely not a 1-saddle
+	  if(is_fully_connected)
+	    {               
+	      complex.add_point_to_stable_manifold(u, vertices_map[lowest_min]);                                                          
+	      vertices_map.insert(std::make_pair(u, vertices_map[lowest_min]));
+	    }
+	  //otherwise, we add a 1-saddle, possibly degenerated
+	  else
+	    {
+	      Critical_vertex cu = complex.add_critical_vertex(u, 1);
+	      vertices_map.insert(std::make_pair(u, cu));
+	      for(typename std::list<Critical_vertex>::const_iterator jt = incident_critical_vertices.begin(); jt != incident_critical_vertices.end(); jt++)
 		{
-		  assert(minima.find(u) != minima.end());
-		  assert(vertices_map.find(minima[u]) != vertices_map.end());
-		  complex.add_point_to_stable_manifold(u, vertices_map[minima[u]]);
-		  uf.union_sets(*ccs.begin(), uf_u);		  
+		  complex.connect_critical_vertices(cu, *jt);
 		}
-	      //If there are more than one c.c., it is a 1-saddle
-	      else if(ccs.size() > 1)
-		{
-		  Critical_vertex cu = complex.add_critical_vertex(u, 1);
-		  for(typename std::set<typename Union_find::Vertex*>::iterator jt = ccs.begin(); jt != ccs.end(); jt++)
-		    {
-		      typename Union_find::Vertex* leader = *jt;
-		      assert(leader != uf.find_set(uf_u));
-		      complex.connect_critical_vertices(cu, vertices_map[minima[leader->data()]]);
-		      uf.union_sets(leader, uf_u);
-		    }
-		}
-	    }//end lower star is not empty
+	    }
+	      
 	}//end iterate over the vertices of G
-
     }
 
     template <class GraphType, class MorseFunction, class DistanceFunction, class StableManifoldTraits>
