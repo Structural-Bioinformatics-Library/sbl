@@ -169,7 +169,8 @@ T_Earth_mover_distance_with_connectivity_constraints_checker(const Graph& g_sour
   } // all edges
   fraction_of_valid_edges = float(num_edges_cc_valid)/num_edges;
   
-  out << boost::format("\nFraction of edges exporting into a connected induced graph: %.3f\n") % fraction_of_valid_edges;
+  if(verbose)
+    out << boost::format("\nFraction of edges exporting into a connected induced graph: %.3f\n") % fraction_of_valid_edges;
   
   // for the nodes
   unsigned num_vertex = 0, num_vertex_cc_valid = 0;
@@ -188,7 +189,8 @@ T_Earth_mover_distance_with_connectivity_constraints_checker(const Graph& g_sour
     }
   }
   fraction_of_valid_vertices = float(num_vertex_cc_valid)/num_vertex;
-  out << boost::format("Fraction of vertices exporting into a connected induced graph %.3f\n") % fraction_of_valid_vertices;
+  if(verbose)
+    out << boost::format("Fraction of vertices exporting into a connected induced graph %.3f\n") % fraction_of_valid_vertices;
 
 }
 
