@@ -306,7 +306,10 @@ namespace SBL
 	      Critical_vertex cu = complex.add_critical_vertex(u, 1);
 	      vertices_map.insert(std::make_pair(u, cu));
 	      for(typename std::list<Critical_vertex>::const_iterator jt = incident_critical_vertices.begin(); jt != incident_critical_vertices.end(); jt++)
-		complex.connect_critical_vertices(cu, *jt);
+		{
+		  assert(!complex.is_face_of(*jt, cu));
+		  complex.connect_critical_vertices(cu, *jt);
+		}
 	    }
 	      
 	}//end iterate over the vertices of G
