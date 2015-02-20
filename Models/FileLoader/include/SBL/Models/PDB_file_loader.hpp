@@ -506,7 +506,7 @@ namespace SBL
     T_PDB_file_loader<ESBTLMolecularSystem, PDBLineSelector, PDBLineFormat>::
     get_input_file_name(unsigned i)
     {
-      assert(i < Self::s_files_names.size());
+      assert(i < Self::s_file_names.size());
       return Self::s_file_names[i];
     }
 

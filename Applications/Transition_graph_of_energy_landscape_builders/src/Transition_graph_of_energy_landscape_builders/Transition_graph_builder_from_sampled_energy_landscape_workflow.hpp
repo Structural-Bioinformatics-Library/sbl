@@ -208,7 +208,7 @@ save_transition_graph(void)
       typename Traits::Transition_graph_traits::Minimum m = Traits::Transition_graph_traits::add_minimum(nng[m_nng], G);
       minima_map.insert(std::make_pair(m_nng, m));
       double weight = (double)((MTB_analyzer_module&)this->m_workflow.get_module(this->m_mtb_module)).
-	get_Morse_Smale_Witten_chain_complex()->get_stable_manifold(*it).size() / (double)boost::num_vertices(nng);
+	(1 + get_Morse_Smale_Witten_chain_complex()->get_stable_manifold(*it).size()) / (double)boost::num_vertices(nng);
       Traits::Transition_graph_traits::set_weight(G, m, weight);
     }
 
