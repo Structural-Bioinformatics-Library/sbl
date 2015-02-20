@@ -176,7 +176,7 @@ public:
   void dump_source_graph(std::string ofname) {dump_graph_archive(g_source, ofname);}
   void dump_demand_graph(std::string ofname) {dump_graph_archive(g_demand, ofname);}
   
-  void dump_transportation_plan() {tplan.dump();}//xfc: serialize too
+  void dump_transportation_plan(std::ostream& out) {tplan.dump(out);}//xfc: serialize too
   
   // class serialization
   template<class Archive>

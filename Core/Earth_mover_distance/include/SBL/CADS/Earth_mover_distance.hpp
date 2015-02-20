@@ -93,7 +93,7 @@ public:
   const Transportation_plan& get_transportation_plan() const {return tplan;}
   Transportation_plan& get_transportation_plan() {return tplan;}
  
-  void dump_transportation_plan() {tplan.dump();}//xfc: serialize too
+  void dump_transportation_plan(std::ostream& out) {tplan.dump(out);}//xfc: serialize too
 
   // http://en.wikipedia.org/wiki/MPS_%28format%29  : MPS file format for LP
   //void set_LP(std::list<Vertex_info>& source, std::list<Vertex_info>& demand);
@@ -145,13 +145,18 @@ dump_LP_into_MPS_file(std::string ofname, std::ostream& out_stats = std::cout, b
   //cases of precision errors ? (e.g, demand should be equal to
   //source, but errors give source < demand)
 
-  // if(cumulative_mass_source < cumulative_mass_demand)
-  //   {
-  //     double epsilon = 2*(cumulative_mass_demand - cumulative_mass_source) / boost::num_vertices(m_info_source.get_graph());
-  //     m_info_source.correct_static_mass_by_epsilon(epsilon);
-  //   }
+  if(cumulative_mass_source < cumulative_mass_demand)
+    {
+      double epsilon = 2*(cumulative_mass_demand - cumulative_mass_source) / boost::num_vertices(m_info_source.get_graph());
+      m_info_source.correct_static_mass_by_epsilon(epsilon);
+    }
 
-
+  if(verbose)
+    {
+      out_stats << std::setprecision(20);
+      out_stats << "cumulative mass source: " << cumulative_mass_source << std::endl;
+      out_stats << "cumulative mass demand: " << cumulative_mass_demand<< std::endl;
+    }
 
   //compute the volume of sources and demands: if sources is greater
   //or equal to demands, use simplest version; otherwise use general
