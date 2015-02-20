@@ -859,7 +859,17 @@ namespace SBL
     statistics(std::ostream& out)
     {
       out << "Number of critical vertices of index 0: " << this->m_MSW->get_number_of_critical_vertices(0) << std::endl;
-      out << "Number of critical vertices of index 1: " << this->m_MSW->get_number_of_critical_vertices(1) << std::endl;
+
+      std::multiset<unsigned> number_of_faces;
+      for(typename Morse_Smale_Witten_chain_complex::Critical_vertices_of_same_index_iterator it = this->m_MSW->critical_vertices_begin(1);
+	  it != this->m_MSW->critical_vertices_end(1); it++)
+	number_of_faces.insert(this->m_MSW->get_number_of_faces(*it));
+
+      out << "Number of regular critical vertices of index 1: " << number_of_faces.count(2) << std::endl;
+      out << "Number of degenerated critical vertices (num, #faces): ";
+      for(typename std::multiset<unsigned>::const_iterator it = number_of_faces.upper_bound(2); it != number_of_faces.end(); it = number_of_faces.upper_bound(*it))
+	out << " (" << number_of_faces.count(*it) << ", " << *it << ")";
+      out << std::endl;
 
       typename Betti_numbers_1::result_type res = Betti_numbers_1()(this->m_MSW->get_directed_acyclic_graph().get_graph());
       out << "Number of connected components, i.e Betti_0: " << res.get<0>() << std::endl;
@@ -876,14 +886,6 @@ namespace SBL
       out << std::endl;
 
       out << "Number of cycles (after simplification), i.e Betti_1: " << res.get<1>() << std::endl;
-
-      unsigned nb_not_regular_1_saddles = 0;
-      for(typename Morse_Smale_Witten_chain_complex::Critical_vertices_of_same_index_iterator it = this->m_MSW->critical_vertices_begin(1);
-	  it != this->m_MSW->critical_vertices_end(1); it++)
-	if(this->m_MSW->get_number_of_faces(*it) > 2)
-	  nb_not_regular_1_saddles++;
-
-      out << "Number of 1-saddles with more than two incident minima: " << nb_not_regular_1_saddles << std::endl;
 
       if(Self::s_sublevelset_threshold != 0)
 	{
