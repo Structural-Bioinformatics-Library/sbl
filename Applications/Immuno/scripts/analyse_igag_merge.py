@@ -39,7 +39,7 @@ mpl.rc('font', **font)
 # Filling the dataset
 #ii#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#
 
-col = igag.Igag_data_collector(res_cut=2.5)# rsp="IMGT-4")#, aid=True)
+col = igag.Igag_data_collector()#res_cut=2.5)# rsp="IMGT-4")#, aid=True)
 col.fill_dataset()
 if (len(col.dataset.entries) == 0):
     sys.exit("No files (or complete files) found")
@@ -68,18 +68,18 @@ ag_type_list = []
 meta = {}
 nb_complexes_filtered = 0
 
-# for the scatterplot of H area vs L area by species and Ag type
-h_area = {}
-l_area = {}
-# outliers for the H vs L area
+# for the scatterplot of H bsa vs L bsa by species and Ag type
+h_bsa = {}
+l_bsa = {}
+# outliers for the H vs L bsa
 outliers_l_gt_h = []
 outliers_h_gt_l = []
 
 # distribution of Ag sizes by type
 ag_size_distrib = {}
 
-# boxplot of area for all labels by species
-area_bxp = {}
+# boxplot of bsa for all labels by species
+bsa_bxp = {}
 
 # H/LCDR1 vs H/LCDR2 vs H/LCDR3 length by species
 hcdr1_size = {}
@@ -90,22 +90,22 @@ lcdr1_size = {}
 lcdr2_size = {}
 lcdr3_size = {}
 
-# H/LCDR1 vs H/LCDR2 vs H/LCDR3 area by species and ligand type
-hcdr1_area = {}
-hcdr2_area = {}
-hcdr3_area = {}
-lcdr1_area = {}
-lcdr2_area = {}
-lcdr3_area = {}
+# H/LCDR1 vs H/LCDR2 vs H/LCDR3 bsa by species and ligand type
+hcdr1_bsa = {}
+hcdr2_bsa = {}
+hcdr3_bsa = {}
+lcdr1_bsa = {}
+lcdr2_bsa = {}
+lcdr3_bsa = {}
 
-# outliers for the CDR1+2 vs CDR3 area
+# outliers for the CDR1+2 vs CDR3 bsa
 outliers_h_12_gt_3 = []
 outliers_h_3_gt_12 = []
 outliers_l_12_gt_3 = []
 outliers_l_3_gt_12 = []
 
-# correlation area vs atom number
-total_area = []
+# correlation bsa vs atom number
+total_bsa = []
 total_atom_nb = []
 
 # side chain proportions
@@ -156,9 +156,9 @@ vh_family = []
 vl_family = []
 
 # global statistics
-area_IG = []
+bsa_IG = []
 atoms_IG = []
-area_Ag = []
+bsa_Ag = []
 atoms_Ag = []
 curvature_Ag = []
 curvature_IG = []
@@ -193,16 +193,16 @@ for entry in col.dataset.entries:
         meta[entry_key] = 0
     meta[entry_key] += 1        
 
-    # H vs L area 
+    # H vs L bsa 
     # only one check because they are updated together
-    if entry_key not in h_area:
-        h_area[entry_key] = []
-        l_area[entry_key] = []
-    h_area[entry_key].append(entry.hierarchical_data_area["H"])
-    l_area[entry_key].append(entry.hierarchical_data_area["L"])
-    if l_area[entry_key][-1] > 1.5 * h_area[entry_key][-1]:
+    if entry_key not in h_bsa:
+        h_bsa[entry_key] = []
+        l_bsa[entry_key] = []
+    h_bsa[entry_key].append(entry.hierarchical_data_bsa["H"])
+    l_bsa[entry_key].append(entry.hierarchical_data_bsa["L"])
+    if l_bsa[entry_key][-1] > 1.5 * h_bsa[entry_key][-1]:
         outliers_l_gt_h.append(entry.pdb_id)
-    elif h_area[entry_key][-1] > 10 * l_area[entry_key][-1]:
+    elif h_bsa[entry_key][-1] > 10 * l_bsa[entry_key][-1]:
         outliers_h_gt_l.append(entry.pdb_id)
 
     # Ag size (number of atoms)
@@ -212,13 +212,13 @@ for entry in col.dataset.entries:
     ag_size_distrib[ag_key].append(entry.global_data["ag_size"])
     
     # boxplot of BSA per label
-    if entry_key not in area_bxp:
-        area_bxp[entry_key] = []
+    if entry_key not in bsa_bxp:
+        bsa_bxp[entry_key] = []
         for i in range(len(entry.hierarchical_labels)):
-            area_bxp[entry_key].append([])
+            bsa_bxp[entry_key].append([])
     i = 0
     for lab in entry.hierarchical_labels:
-        area_bxp[entry_key][i].append(entry.hierarchical_data_area[lab])
+        bsa_bxp[entry_key][i].append(entry.hierarchical_data_bsa[lab])
         i += 1
 
 
@@ -238,34 +238,34 @@ for entry in col.dataset.entries:
     lcdr2_size[entry_key].append(entry.global_data["lcdr2_length"])
     lcdr3_size[entry_key].append(entry.global_data["lcdr3_length"])
 
-    # H/LCDR{1,2,3} vs each other. areas
+    # H/LCDR{1,2,3} vs each other. bsas
     # only one check because they are updated together
-    if entry_key not in hcdr1_area:
-        hcdr1_area[entry_key] = []
-        hcdr2_area[entry_key] = []
-        hcdr3_area[entry_key] = []
-        lcdr1_area[entry_key] = []
-        lcdr2_area[entry_key] = []
-        lcdr3_area[entry_key] = []
-    hcdr1_area[entry_key].append(entry.hierarchical_data_area["H_CDR1"])
-    hcdr2_area[entry_key].append(entry.hierarchical_data_area["H_CDR2"])
-    hcdr3_area[entry_key].append(entry.hierarchical_data_area["H_CDR3"])
-    lcdr1_area[entry_key].append(entry.hierarchical_data_area["L_CDR1"])
-    lcdr2_area[entry_key].append(entry.hierarchical_data_area["L_CDR2"])
-    lcdr3_area[entry_key].append(entry.hierarchical_data_area["L_CDR3"])
+    if entry_key not in hcdr1_bsa:
+        hcdr1_bsa[entry_key] = []
+        hcdr2_bsa[entry_key] = []
+        hcdr3_bsa[entry_key] = []
+        lcdr1_bsa[entry_key] = []
+        lcdr2_bsa[entry_key] = []
+        lcdr3_bsa[entry_key] = []
+    hcdr1_bsa[entry_key].append(entry.hierarchical_data_bsa["H_CDR1"])
+    hcdr2_bsa[entry_key].append(entry.hierarchical_data_bsa["H_CDR2"])
+    hcdr3_bsa[entry_key].append(entry.hierarchical_data_bsa["H_CDR3"])
+    lcdr1_bsa[entry_key].append(entry.hierarchical_data_bsa["L_CDR1"])
+    lcdr2_bsa[entry_key].append(entry.hierarchical_data_bsa["L_CDR2"])
+    lcdr3_bsa[entry_key].append(entry.hierarchical_data_bsa["L_CDR3"])
     
-    if hcdr1_area[entry_key][-1] + hcdr2_area[entry_key][-1] > 4 * hcdr3_area[entry_key][-1]:
+    if hcdr1_bsa[entry_key][-1] + hcdr2_bsa[entry_key][-1] > 4 * hcdr3_bsa[entry_key][-1]:
         outliers_h_12_gt_3.append(entry.pdb_id)
-    elif hcdr3_area[entry_key][-1] >  4 * hcdr1_area[entry_key][-1] + hcdr2_area[entry_key][-1]:
+    elif hcdr3_bsa[entry_key][-1] >  4 * hcdr1_bsa[entry_key][-1] + hcdr2_bsa[entry_key][-1]:
         outliers_h_3_gt_12.append(entry.pdb_id)
-    if lcdr1_area[entry_key][-1] + lcdr2_area[entry_key][-1] > 4 * lcdr3_area[entry_key][-1]:
+    if lcdr1_bsa[entry_key][-1] + lcdr2_bsa[entry_key][-1] > 4 * lcdr3_bsa[entry_key][-1]:
         outliers_l_12_gt_3.append(entry.pdb_id)
-    elif lcdr3_area[entry_key][-1] > 4 * lcdr1_area[entry_key][-1] + lcdr2_area[entry_key][-1]:
+    elif lcdr3_bsa[entry_key][-1] > 4 * lcdr1_bsa[entry_key][-1] + lcdr2_bsa[entry_key][-1]:
         outliers_l_3_gt_12.append(entry.pdb_id)    
 
     # BSA vs atom number correlation
-    total_area.append(entry.hierarchical_data_area["IG"])
-    total_atom_nb.append(entry.hierarchical_data_atom_nb["IG"])
+    total_bsa.append(entry.hierarchical_data_bsa["IG"])
+    total_atom_nb.append(entry.hierarchical_data_nb_atoms_at_interface["IG"])
 
     # side chain proportions (vs backbone)
     if entry_key not in sidechain_props:
@@ -285,12 +285,12 @@ for entry in col.dataset.entries:
     lname_count[key1][key2].add(entry.global_data["ag_names"])
 
     # correlation between cdr length and BSA (beware of the ordering)
-    all_cdr_bsa.append(entry.hierarchical_data_area["H_CDR1"])
-    all_cdr_bsa.append(entry.hierarchical_data_area["H_CDR2"])
-    all_cdr_bsa.append(entry.hierarchical_data_area["H_CDR3"])
-    all_cdr_bsa.append(entry.hierarchical_data_area["L_CDR1"])
-    all_cdr_bsa.append(entry.hierarchical_data_area["L_CDR2"])
-    all_cdr_bsa.append(entry.hierarchical_data_area["L_CDR3"])
+    all_cdr_bsa.append(entry.hierarchical_data_bsa["H_CDR1"])
+    all_cdr_bsa.append(entry.hierarchical_data_bsa["H_CDR2"])
+    all_cdr_bsa.append(entry.hierarchical_data_bsa["H_CDR3"])
+    all_cdr_bsa.append(entry.hierarchical_data_bsa["L_CDR1"])
+    all_cdr_bsa.append(entry.hierarchical_data_bsa["L_CDR2"])
+    all_cdr_bsa.append(entry.hierarchical_data_bsa["L_CDR3"])
     #
     all_cdr_len.append(entry.global_data["hcdr1_length"])
     all_cdr_len.append(entry.global_data["hcdr2_length"])
@@ -402,13 +402,13 @@ for entry in col.dataset.entries:
     curvature_IG.append(cig)
     
 
-    area_Ag.append(entry.hierarchical_data_area["Ag"])
-    atoms_Ag.append(entry.hierarchical_data_atom_nb["Ag"])
+    bsa_Ag.append(entry.hierarchical_data_bsa["Ag"])
+    atoms_Ag.append(entry.hierarchical_data_nb_atoms_at_interface["Ag"])
     ag_size.append(entry.global_data["ag_size"])
     resolutions.append(entry.global_data["resolution"])
 
-    area_IG.append(entry.hierarchical_data_area["IG"])
-    atoms_IG.append(entry.hierarchical_data_atom_nb["IG"])
+    bsa_IG.append(entry.hierarchical_data_bsa["IG"])
+    atoms_IG.append(entry.hierarchical_data_nb_atoms_at_interface["IG"])
     ag_type = entry.categories["ag_type"]
     ag_type_list.append(ag_type)
 
@@ -467,27 +467,27 @@ print("Number of complexes with resolution <= 2.5 A: %s" % sum([x <= 2.5 for x i
 
 plots.make_stats_common_ligand_names_between_species(lname_count, allowed_species)
 
-# bsa = area, stats and figures
-plots.make_stats_table_of_labels_contributions_to_bsa(area_bxp, hierarchical_labels)
+# bsa = bsa, stats and figures
+plots.make_stats_table_of_labels_contributions_to_bsa(bsa_bxp, hierarchical_labels)
 
-plots.make_fig_bsa_per_label_marginalized_over_the_keys(area_bxp, hierarchical_labels, key_names)
+plots.make_fig_bsa_per_label_marginalized_over_the_keys(bsa_bxp, hierarchical_labels, key_names)
 
-plots.make_fig_bsa_per_label(area_bxp, hierarchical_labels)
+plots.make_fig_bsa_per_label(bsa_bxp, hierarchical_labels)
 
-plots.make_fig_cdr_area_vs_each_others_marginalized_over_the_key(hcdr1_area, hcdr2_area, hcdr3_area, "H")
-plots.make_fig_cdr_area_vs_each_others_marginalized_over_the_key(lcdr1_area, lcdr2_area, lcdr3_area, "L")
+plots.make_fig_cdr_bsa_vs_each_others_marginalized_over_the_key(hcdr1_bsa, hcdr2_bsa, hcdr3_bsa, "H")
+plots.make_fig_cdr_bsa_vs_each_others_marginalized_over_the_key(lcdr1_bsa, lcdr2_bsa, lcdr3_bsa, "L")
 
-plots.make_fig_and_print_stats_cdr_area_vs_each_others_all_in_one_figure(hcdr1_area, hcdr2_area, hcdr3_area, "H", markers_map)
-plots.make_fig_and_print_stats_cdr_area_vs_each_others_all_in_one_figure(lcdr1_area, lcdr2_area, lcdr3_area, "L", markers_map)
+plots.make_fig_and_print_stats_cdr_bsa_vs_each_others_all_in_one_figure(hcdr1_bsa, hcdr2_bsa, hcdr3_bsa, "H", markers_map)
+plots.make_fig_and_print_stats_cdr_bsa_vs_each_others_all_in_one_figure(lcdr1_bsa, lcdr2_bsa, lcdr3_bsa, "L", markers_map)
 
-plots.make_fig_and_print_stats_area_h_vs_l_scatterplot_all_in_one_figure(h_area, l_area, markers_map)
-plots.make_fig_area_h_vs_l_marginalized_over_the_keys(h_area, l_area, key_names)
+plots.make_fig_and_print_stats_bsa_h_vs_l_scatterplot_all_in_one_figure(h_bsa, l_bsa, markers_map)
+plots.make_fig_bsa_h_vs_l_marginalized_over_the_keys(h_bsa, l_bsa, key_names)
 
 # cdr lengths stats
 plots.make_fig_2d_heatmap_cdr_length_combinations_all_in_one_figure(hcdr1_size, hcdr2_size, hcdr3_size, "H")
 plots.make_fig_2d_heatmap_cdr_length_combinations_all_in_one_figure(lcdr1_size, lcdr2_size, lcdr3_size, "L")
 
-# cdr length vs area correlation
+# cdr length vs bsa correlation
 cdr_ag_type_list = plots.get_markers_or_colors_for_cdrs(ag_type_list)
 plots.make_fig_and_stats_general_correlations(all_cdr_bsa, all_cdr_len, r"BSA ($\AA^2$)", 
                                               "Length in residues",
@@ -577,9 +577,9 @@ for key in frontiers_lengths_at_interface_all:
 plots.make_fig_number_of_connected_components_marginalized_over_the_key(nb_cc, key_names)
 
 
-# average area per atom stats and figures
-ratio_IG = map(utils.safediv, area_IG, atoms_IG)
-ratio_Ag = map(utils.safediv, area_Ag, atoms_Ag)
+# average bsa per atom stats and figures
+ratio_IG = map(utils.safediv, bsa_IG, atoms_IG)
+ratio_Ag = map(utils.safediv, bsa_Ag, atoms_Ag)
 
 # print for classification
 print("# Dataset for classification for R")
@@ -594,18 +594,18 @@ ax = plots.prepare_3D_scatterplot(ratio_IG, ratio_Ag, ag_size, "", "BSA per atom
                                "BSA per atom, Ag binding patch", "Antigene size (number of atoms)", 
                                 fig)
 fig.tight_layout()
-fig.savefig("all__area_per_atom_IGside_vs_Agside_3D.pdf", type="pdf")
+fig.savefig("all__bsa_per_atom_IGside_vs_Agside_3D.pdf", type="pdf")
 
 
 plots.make_fig_and_stats_general_correlations(ratio_IG, ratio_Ag, "BSA per atom, IG binding patch", 
                                               "BSA per atom, Ag binding patch", 
-                                              "area_per_atom_IGside_vs_Agside", 
+                                              "bsa_per_atom_IGside_vs_Agside", 
                                               ag_type_list,
                                               markers_map=markers_map)
 
 plots.make_fig_and_stats_general_correlations(ratio_IG, ratio_Ag, "BSA per atom, IG binding patch", 
                                               "BSA per atom, Ag binding patch", 
-                                              "area_per_atom_IGside_vs_Agside_color", 
+                                              "bsa_per_atom_IGside_vs_Agside_color", 
                                               ag_type_list,
                                               colors_map=colors_map)
 
@@ -617,22 +617,22 @@ heat_colors = [plots.get_rgba(math.log(minval), math.log(maxval), math.log(val))
 ax = plots.prepare_scatterplot(ratio_IG, ratio_Ag, "", "BSA per atom, IG binding patch", 
                                "BSA per atom, Ag binding patch", fig, symbol='o', col=heat_colors, lab="")
 fig.tight_layout()
-fig.savefig("all__area_per_atom_IGside_vs_Agside_heatmap.pdf", type="pdf")
+fig.savefig("all__bsa_per_atom_IGside_vs_Agside_heatmap.pdf", type="pdf")
 
 
-# number of atoms at interface vs area of interface
-plots.make_fig_and_stats_general_correlations(area_IG, atoms_IG, r"BSA ($\AA^2$)", 
-                                              "number of atoms", "area_vs_atoms_IG_side", 
+# number of atoms at interface vs bsa of interface
+plots.make_fig_and_stats_general_correlations(bsa_IG, atoms_IG, r"BSA ($\AA^2$)", 
+                                              "number of atoms", "bsa_vs_atoms_IG_side", 
                                               ag_type_list,
                                               markers_map=markers_map)
-plots.make_fig_and_stats_general_correlations(area_Ag, atoms_Ag, r"BSA ($\AA^2$)", 
-                                              "number of atoms", "area_vs_atoms_Ag_side", 
+plots.make_fig_and_stats_general_correlations(bsa_Ag, atoms_Ag, r"BSA ($\AA^2$)", 
+                                              "number of atoms", "bsa_vs_atoms_Ag_side", 
                                               ag_type_list,
                                               markers_map=markers_map)
-area_both = map(add, area_IG, area_Ag)
+bsa_both = map(add, bsa_IG, bsa_Ag)
 atoms_both = map(add, atoms_IG, atoms_Ag)
-plots.make_fig_and_stats_general_correlations(area_both, atoms_both, r"BSA ($\AA^2$)", 
-                                              "number of atoms", "area_vs_atoms_both_sides", 
+plots.make_fig_and_stats_general_correlations(bsa_both, atoms_both, r"BSA ($\AA^2$)", 
+                                              "number of atoms", "bsa_vs_atoms_both_sides", 
                                               ag_type_list,
                                               markers_map=markers_map)
 
@@ -653,30 +653,30 @@ plots.make_fig_and_stats_general_correlations(ag_size, atoms_Ag, "Ag size (atoms
                                               ag_type_list,
                                               markers_map=markers_map)
 
-plots.make_fig_and_stats_general_correlations(ag_size, area_both, "Ag size (atoms)", 
+plots.make_fig_and_stats_general_correlations(ag_size, bsa_both, "Ag size (atoms)", 
                                               "BSA (IG + Ag)", 
-                                              "ligand_size_vs_area_both_sides", 
+                                              "ligand_size_vs_bsa_both_sides", 
                                               ag_type_list,
                                               markers_map=markers_map)
-plots.make_fig_and_stats_general_correlations(ag_size, area_IG, "Ag size (atoms)", 
+plots.make_fig_and_stats_general_correlations(ag_size, bsa_IG, "Ag size (atoms)", 
                                               "BSA (IG side)", 
-                                              "ligand_size_vs_area_IG_side", 
+                                              "ligand_size_vs_bsa_IG_side", 
                                               ag_type_list,
                                               markers_map=markers_map)
-plots.make_fig_and_stats_general_correlations(ag_size, area_Ag, "Ag size (atoms)", 
+plots.make_fig_and_stats_general_correlations(ag_size, bsa_Ag, "Ag size (atoms)", 
                                               "BSA (Ag side)", 
-                                              "ligand_size_vs_area_Ag_side", 
+                                              "ligand_size_vs_bsa_Ag_side", 
                                               ag_type_list,
                                               markers_map=markers_map)
 
 plots.make_fig_and_stats_general_correlations(ratio_Ag, curvature_Ag, r"Average BSA per atom ($\AA^2$)", 
                                               "Average signed curvature", 
-                                              "area_vs_curvature_Ag_side", 
+                                              "bsa_vs_curvature_Ag_side", 
                                               ag_type_list,
                                               markers_map=markers_map)
 plots.make_fig_and_stats_general_correlations(ratio_IG, curvature_IG, r"Average BSA per atom ($\AA^2$)", 
                                               "Average signed curvature", 
-                                              "area_vs_curvature_IG_side", 
+                                              "bsa_vs_curvature_IG_side", 
                                               ag_type_list,
                                               markers_map=markers_map)
 
