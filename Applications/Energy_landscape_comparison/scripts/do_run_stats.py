@@ -126,7 +126,7 @@ class Energy_landscape_comparison_stats_maker:
                     if dictionary[key1][key2] > dictionary[key2][key1]:
                         min_key1 = key2
                         min_key2 = key1
-                        keys_dict[dictionary[min_key1][min_key2]/dictionary[min_key2][min_key1]] = [min_key1, min_key2]
+                    keys_dict[dictionary[min_key1][min_key2]/dictionary[min_key2][min_key1]] = [min_key1, min_key2]
 
         keys = sorted(keys_dict.keys())
         return [keys_dict[min(keys)], keys_dict[keys[len(keys)/2]], keys_dict[max(keys)]]
