@@ -488,7 +488,7 @@ namespace SBL
 
       //u is pure abstract or has a lower Morse function value
       assert(this->is_pure_abstract_critical_vertex(u) || 
-	     (this->get_Morse_function_value(v) < this->get_Morse_function_value(u)));
+	     (this->get_Morse_function_value(v) <= this->get_Morse_function_value(u)));
       this->m_dag.add_edge(u, v);
 
       if(this->is_pure_abstract_critical_vertex(u))
@@ -816,14 +816,17 @@ namespace SBL
 	      }
 	}
       
-      //N.B : this will have to be generalized in the case of Andreea
       assert(1 < F.size());
+
       //In case of monkey saddles, we merge the stable manifolds in the one of lowest minimum.
       Critical_vertex lowest_minimum = F[0];
       for(unsigned i = 1; i < F.size(); i++)
 	if(this->get_Morse_function_value(F[i]) < this->get_Morse_function_value(lowest_minimum))
 	  lowest_minimum = F[i];
-
+      
+      //case where incident minima at are same height and u is F[0]:
+      if(lowest_minimum == u && F[0] == u)
+	lowest_minimum = F[1];
       assert(lowest_minimum != u);
 
       if(!this->is_abstract_critical_vertex(u))
