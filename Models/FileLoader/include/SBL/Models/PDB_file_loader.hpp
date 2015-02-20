@@ -279,6 +279,12 @@ namespace SBL
       //! Radius of the water probe in the Solvent Accessible Model.
       static inline double get_radius_of_water_probe(void);
 
+      //! Loaded chains (if only one or none were given)
+      static inline std::string get_loaded_chains(void);
+
+      //! Loaded chains (if as many as loaded PDB files)
+      static inline std::string get_loaded_chains(unsigned i);
+
       // //! File name of the new Atomic Group Radii file.
       // static inline const std::string& get_atomic_group_radii_filename(void);
 
@@ -477,6 +483,27 @@ namespace SBL
     get_radius_of_water_probe(void)
     {
       return Self::s_radius_water;
+    }
+
+    template <class ESBTLMolecularSystem, class PDBLineSelector, class PDBLineFormat>
+    std::string
+    T_PDB_file_loader<ESBTLMolecularSystem, PDBLineSelector, PDBLineFormat>::
+    get_loaded_chains(void)
+    {
+      assert(Self::s_loaded_chains.size() < 2);
+      if(Self::s_loaded_chains.empty())
+	return "";
+      else
+	return Self::s_loaded_chains[0];
+    }
+
+    template <class ESBTLMolecularSystem, class PDBLineSelector, class PDBLineFormat>
+    std::string
+    T_PDB_file_loader<ESBTLMolecularSystem, PDBLineSelector, PDBLineFormat>::
+    get_loaded_chains(unsigned i)
+    {
+      assert(i < Self::s_loaded_chains.size());
+      return Self::s_loaded_chains[i];
     }
 
     // template <class ESBTLMolecularSystem, class PDBLineSelector, class PDBLineFormat>
