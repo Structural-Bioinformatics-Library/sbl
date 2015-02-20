@@ -235,7 +235,6 @@ namespace SBL
       this->build_minima_map(sorted_vertices.begin(), sorted_vertices.end(), PG, minima);
 
       std::map<Vertex, Critical_vertex> vertices_map;
-      std::set<std::pair<Vertex, Vertex> > visited_pairs;
       for(typename std::multimap<FT, Vertex>::const_iterator it = sorted_vertices.begin(); it != sorted_vertices.end(); it++)
 	{
 	  Vertex u = it->second;
@@ -271,11 +270,9 @@ namespace SBL
 	      continue;
 	    }
 
-
-
-	  //saddle already exists. If exists, we add the point to the
-	  //lowest minimum. Otherwise, we duplicate the saddle for
-	  //each pair of minima without saddle.
+	  //We store all critical vertices corresponding to the minima
+	  //of the lower star. We also find the lowest minimum over
+	  //all, in case this point as a regular point. 
 	  Vertex lowest_min;
 	  std::list<Critical_vertex> incident_critical_vertices;
 	  for(typename std::set<Vertex>::const_iterator jt = incident_minima.begin(); jt != incident_minima.end(); jt++)
@@ -309,9 +306,7 @@ namespace SBL
 	      Critical_vertex cu = complex.add_critical_vertex(u, 1);
 	      vertices_map.insert(std::make_pair(u, cu));
 	      for(typename std::list<Critical_vertex>::const_iterator jt = incident_critical_vertices.begin(); jt != incident_critical_vertices.end(); jt++)
-		{
-		  complex.connect_critical_vertices(cu, *jt);
-		}
+		complex.connect_critical_vertices(cu, *jt);
 	    }
 	      
 	}//end iterate over the vertices of G

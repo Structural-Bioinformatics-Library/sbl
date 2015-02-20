@@ -126,7 +126,7 @@ class Energy_landscape_comparison_stats_maker:
                     if dictionary[key1][key2] > dictionary[key2][key1]:
                         min_key1 = key2
                         min_key2 = key1
-                    keys_dict[dictionary[min_key1][min_key2]/dictionary[min_key2][min_key1]] = [min_key1, min_key2]
+                        keys_dict[dictionary[min_key1][min_key2]/dictionary[min_key2][min_key1]] = [min_key1, min_key2]
 
         keys = sorted(keys_dict.keys())
         return [keys_dict[min(keys)], keys_dict[keys[len(keys)/2]], keys_dict[max(keys)]]
@@ -180,6 +180,10 @@ class Energy_landscape_comparison_stats_maker:
         fp.write("\\end{table}\n")
 
     def get_statistics_with_constraints(self, data_base):
+
+        counts = data_base.get_rightmost_data_values_from_database("engine/stat-triples/count", int)
+        if counts[0] == 0:
+            print "Warning no stat-triples !"
 
         total_flows = data_base.get_rightmost_data_values_from_database("engine/stat-triples/item/percentage_flow", float)
         nb_edges = data_base.get_rightmost_data_values_from_database("engine/stat-triples/item/num_edges", int)[0]
