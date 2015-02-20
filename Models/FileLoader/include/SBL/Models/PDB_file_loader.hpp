@@ -490,7 +490,6 @@ namespace SBL
     T_PDB_file_loader<ESBTLMolecularSystem, PDBLineSelector, PDBLineFormat>::
     get_loaded_chains(void)
     {
-      assert(Self::s_loaded_chains.size() < 2);
       if(Self::s_loaded_chains.empty())
 	return "";
       else
@@ -502,8 +501,11 @@ namespace SBL
     T_PDB_file_loader<ESBTLMolecularSystem, PDBLineSelector, PDBLineFormat>::
     get_loaded_chains(unsigned i)
     {
-      assert(i < Self::s_loaded_chains.size());
-      return Self::s_loaded_chains[i];
+      assert(Self::s_loaded_chains.empty() || i < Self::s_loaded_chains.size());
+      if(Self::s_loaded_chains.empty())
+	return "";
+      else
+	return Self::s_loaded_chains[i];
     }
 
     // template <class ESBTLMolecularSystem, class PDBLineSelector, class PDBLineFormat>
@@ -705,6 +707,12 @@ namespace SBL
 	    for(unsigned i = 0; i < Self::s_file_names.size(); i++)
 	      if(!this->check_options(Self::s_file_names[i], message))
 		return false;
+
+	  if(!Self::s_loaded_chains.empty() && Self::s_loaded_chains.size() != Self::s_file_names.size())
+	    {
+	      message = " You have to specify loaded chains for each loaded molecule.";
+	      return false;
+	    }
 	}
 
       if(Self::s_occupancy_mode > 5)
@@ -904,11 +912,9 @@ namespace SBL
 		continue;
 	      Self::s_file_names.push_back(pdb_filename);
 	      this->m_systems.push_back(new std::vector<ESBTLMolecularSystem>());
-	      std::string loaded_chains = "";
-	      if(Self::s_loaded_chains.size() == 1)
-		loaded_chains = Self::s_loaded_chains[0];
-	      else if(Self::s_loaded_chains.size() > 1)
-		loaded_chains = Self::s_loaded_chains[index];
+	      std::string loaded_chains = Self::get_loaded_chains();
+	      if(index > 0)
+		loaded_chains = Self::get_loaded_chains(index);
 	      if(!this->build(pdb_filename, *this->m_systems.back(), loaded_chains))
 		reading_ok = false;
 	      index++;
@@ -920,11 +926,9 @@ namespace SBL
 	{
 	  std::ifstream in(Self::s_file_names[i].c_str());
 	  this->m_systems.push_back(new std::vector<ESBTLMolecularSystem>());
-	  std::string loaded_chains = "";
-	  if(Self::s_loaded_chains.size() == 1)
-	    loaded_chains = Self::s_loaded_chains[0];
-	  else if(Self::s_loaded_chains.size() > 1)
-	    loaded_chains = Self::s_loaded_chains[i];
+	  std::string loaded_chains = Self::get_loaded_chains();
+	  if(i > 0)
+	    loaded_chains = Self::get_loaded_chains(index);
 	  if(!this->build(Self::s_file_names[i], *this->m_systems.back(), loaded_chains))
 	    reading_ok = false;
 	  in.close();
