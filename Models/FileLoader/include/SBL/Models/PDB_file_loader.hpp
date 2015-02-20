@@ -928,7 +928,7 @@ namespace SBL
 	  this->m_systems.push_back(new std::vector<ESBTLMolecularSystem>());
 	  std::string loaded_chains = Self::get_loaded_chains();
 	  if(i > 0)
-	    loaded_chains = Self::get_loaded_chains(index);
+	    loaded_chains = Self::get_loaded_chains(i);
 	  if(!this->build(Self::s_file_names[i], *this->m_systems.back(), loaded_chains))
 	    reading_ok = false;
 	  in.close();
