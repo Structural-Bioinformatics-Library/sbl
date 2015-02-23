@@ -489,12 +489,27 @@ template<class Graph, class DistanceBetweenVertices, class EMDVertexInfoAccessor
 void T_Earth_mover_distance_with_connectivity_constraints<Graph,DistanceBetweenVertices, EMDVertexInfoAccessor>::
 _run_greedy(Flow_cost_NT cout_inf, Flow_cost_NT cout_sup)
 {  
-  double flotTotal = 0.0;
+  //PATCH: if the cout inf is larger than cout sup, it is approximation error: do nothing
+  if(cout_sup < cout_inf)
+    return;
+
+  //  double flotTotal = 0.0;
+  Flow_cost_NT flotTotal = 0.0;
   Flow_cost_NT coutTotal = 0.0;
   Flow_cost_NT coutMax = (cout_inf + cout_sup + 0.0)/2.0;
   //printf("coutMax %f\n", coutMax);
   initialize_internal_machinery();
-  if(cout_inf < coutMax && coutMax < cout_sup) {
+
+  //WARNING: I comment out this condition since it forbids to run the
+  //two first calls of _run_greedy with cout_inf = cout_sup = 0 and
+  //cout_inf = cout_sup = BorneCoutMax. With the next condition, it
+  //happens that the two vertices with the maximal mass cannot be
+  //compared because their cost is just over coutMax, that was at most
+  //BorneCoutMax / 2
+
+  // if(cout_inf < coutMax && coutMax < cout_sup) {
+
+
     while(sommeDemandes > 0.0 && coutTotal <= coutMax) {
       // version of the edge selection algorithm
       //NB: sets indiceSource/sommetSource, and indiceDemande/sommetDemande
@@ -505,7 +520,6 @@ _run_greedy(Flow_cost_NT cout_inf, Flow_cost_NT cout_sup)
       //double valeurFlotIndiceDemande = g_demand[sommetDemande].get_mass();
       double valeurFlotIndiceSource = info_source.get_mass(sommetSource);
       double valeurFlotIndiceDemande = info_demand.get_mass(sommetDemande);
-
       if(sommeDemandes > 0.0 && coutTotal + std::min(valeurFlotIndiceSource,valeurFlotIndiceDemande) * costs[indiceSource][indiceDemande] <= coutMax) {
 	assert(indiceSource >= 0);
 	assert(indiceDemande >= 0);
@@ -546,7 +560,7 @@ _run_greedy(Flow_cost_NT cout_inf, Flow_cost_NT cout_sup)
       if (recursion_mode == RM_refined)
 	_run_greedy(coutMax, cout_sup);
     }
-  }
+  // }
 }
 
 

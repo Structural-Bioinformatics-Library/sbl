@@ -89,6 +89,14 @@ public:
       return true;
 
     assert(SBL::Models::get_sample(p).has_height());
+    if(SBL::Models::get_sample(q).has_height())
+      {
+	FT delta = SBL::Models::get_sample(p).get_height() - SBL::Models::get_sample(q).get_height();
+	if(CGAL::Uncertain<bool>(delta < 0).is_certain() && CGAL::Uncertain<bool>(delta < 0))
+	  delta *= -1;
+	CGAL::Uncertain<bool> b2(delta <=  SBL::Models::get_sample(p).get_delta_height_trheshold());
+	return !b2.is_certain() || b2;
+      }
 
     CGAL::Uncertain<bool> b1(m_nn_query->get_distance(p, q) <= 1e-3);
     if(!SBL::Models::get_sample(q).has_height())
@@ -96,11 +104,7 @@ public:
 
     assert(SBL::Models::get_sample(q).has_height());
 
-    FT delta = SBL::Models::get_sample(p).get_height() - SBL::Models::get_sample(q).get_height();
-    if(CGAL::Uncertain<bool>(delta < 0).is_certain() && CGAL::Uncertain<bool>(delta < 0))
-      delta *= -1;
 
-    CGAL::Uncertain<bool> b2(delta <= 1e-3);
     // if(!((b1.is_certain() && b1) || (b2.is_certain() && b2)))
     //   {
     // 	(*this->m_log) << "compare energies: " << std::setprecision(10) << SBL::Models::get_sample(p).get_height() << " vs " << SBL::Models::get_sample(q).get_height() << std::endl;
@@ -110,7 +114,7 @@ public:
     //   }
     
    
-    return (b1.is_certain() && b1) || (b2.is_certain() && b2);
+    return (b1.is_certain() && b1);
   }
     
   inline void update_query(EL_sample& p){

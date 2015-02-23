@@ -197,8 +197,8 @@ namespace SBL
 	}
       };
 
-      typedef T_Earth_mover_distance_with_connectivity_constraints_checker<EMD_graph,
-									   Transportation_plan>     Earth_mover_distance_checker;
+      typedef T_Earth_mover_distance_connectivity_constraints_checker<EMD_graph,
+								      Transportation_plan>     Earth_mover_distance_checker;
 
       //! \name Attributes
       //! @{
