@@ -114,14 +114,14 @@ public:
     l->push_back(v);
   }
 
-  void dump_target_vertices() const{
+  void dump_target_vertices(std::ostream& out) const{
     typename Outgoing_edges_map::const_iterator itb = omap.begin(), ite = omap.end();
     for(; itb != ite; itb++){
       Vertex_descriptor u = (*itb).first;
       std::list<Vertex_descriptor>* pl = (*itb).second;
-      std::cout << "Targets for " << u << " : ";
-      std::copy (pl->begin(), pl->end(), std::ostream_iterator<int>(std::cout," "));
-      std::cout << "\n";
+      out << "Targets for " << u << " : ";
+      std::copy (pl->begin(), pl->end(), std::ostream_iterator<int>(out," "));
+      out << "\n";
     }
   }
 
@@ -139,17 +139,17 @@ public:
   
   std::list<EMD_CC_stat_triple>& get_stat_triples() {return stat_triples;}
 
-  void dump() const;
+  void dump(std::ostream& out) const;
 };
 
 
 template<class VertexInfoAccessor, class DistanceBetweenVertices>
-void T_Transportation_plan< VertexInfoAccessor,DistanceBetweenVertices>::dump() const{
+void T_Transportation_plan< VertexInfoAccessor,DistanceBetweenVertices>::dump(std::ostream& out) const{
   typename Edge_vv_to_flow::const_iterator itb = edge_to_flow.begin(), ite = edge_to_flow.end();
 
   for(; itb != ite; itb++){
     Edge_vv e = (*itb).first;
-    std::cout << boost::format("Cost of flow along edge: %d %d %f\n") % e.first % e.second % (*itb).second;
+    out << boost::format("Cost of flow along edge: %d %d %f\n") % e.first % e.second % (*itb).second;
   
   }
   

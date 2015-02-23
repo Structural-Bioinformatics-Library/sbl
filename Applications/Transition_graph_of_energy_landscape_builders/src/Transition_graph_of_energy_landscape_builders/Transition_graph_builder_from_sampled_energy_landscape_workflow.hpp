@@ -207,8 +207,9 @@ save_transition_graph(void)
 
       typename Traits::Transition_graph_traits::Minimum m = Traits::Transition_graph_traits::add_minimum(nng[m_nng], G);
       minima_map.insert(std::make_pair(m_nng, m));
-      double weight = (double)((MTB_analyzer_module&)this->m_workflow.get_module(this->m_mtb_module)).
-	get_Morse_Smale_Witten_chain_complex()->get_stable_manifold(*it).size() / (double)boost::num_vertices(nng);
+      double weight = (double)
+	(1 + ((MTB_analyzer_module&)this->m_workflow.get_module(this->m_mtb_module)).
+	 get_Morse_Smale_Witten_chain_complex()->get_stable_manifold(*it).size()) / (double)boost::num_vertices(nng);
       Traits::Transition_graph_traits::set_weight(G, m, weight);
     }
 
@@ -239,7 +240,20 @@ save_transition_graph(void)
 	      typename boost::graph_traits<typename Traits::Nearest_neighbors_graph>::vertex_descriptor
 		m2_nng = ((MTB_analyzer_module&)this->m_workflow.get_module(this->m_mtb_module)).get_Morse_Smale_Witten_chain_complex()->
 		get_critical_point(*kt);
-      	      Traits::Transition_graph_traits::add_transition_state(minima_map[m1_nng], minima_map[m2_nng], nng[ts_nng], G);
+
+	      //check that the transition state does not exist
+	      bool is_existing = false;
+	      for(typename Traits::Transition_graph_traits::Incident_transition_states_iterator
+		    ts_it = Traits::Transition_graph_traits::transition_states(minima_map[m1_nng], G).first;
+		  ts_it != Traits::Transition_graph_traits::transition_states(minima_map[m1_nng], G).second && !is_existing;
+		  ts_it++)
+		{
+		  if(Traits::Transition_graph_traits::minima(*ts_it, G).first == minima_map[m2_nng] ||
+		     Traits::Transition_graph_traits::minima(*ts_it, G).second == minima_map[m2_nng])
+		    is_existing = true;
+		}
+	      if(!is_existing)
+		Traits::Transition_graph_traits::add_transition_state(minima_map[m1_nng], minima_map[m2_nng], nng[ts_nng], G);
 	    }
     }
 	

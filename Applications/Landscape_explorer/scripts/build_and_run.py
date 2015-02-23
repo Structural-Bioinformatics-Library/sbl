@@ -129,12 +129,13 @@ if options.run and (not options.config_spec or not options.run_spec):
 
 
 engine = Build_and_run_explorer()
-
-if options.generate and not options.machines:
-    engine.generate(options.config_spec)
-if options.generate and options.machines:
-    engine.generate_on_machines(options.config_spec, options.machines.split(";"), options.password, not options.print_only)
-if options.run and not options.machines:
-    engine.run(options.config_spec, options.run_spec, options.num_repeat, not options.print_only)
-if options.run and options.machines:
-    engine.run_on_machines(options.config_spec, options.run_spec, options.machines.split(";"), options.password, options.num_repeat, not options.print_only)
+if not options.machines:
+    if options.generate:
+        engine.generate(options.config_spec)
+    if options.run:
+        engine.run(options.config_spec, options.run_spec, options.num_repeat, not options.print_only)
+else:
+    if options.generate:
+        engine.generate_on_machines(options.config_spec, options.machines.split(";"), options.password, not options.print_only)
+    if options.run:
+        engine.run_on_machines(options.config_spec, options.run_spec, options.machines.split(";"), options.password, options.num_repeat, not options.print_only)

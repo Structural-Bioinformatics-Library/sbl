@@ -151,7 +151,7 @@ class Energy_landscape_comparison_stats_maker:
                 if key1 < key2:
                     fp.write("%s %s %.2f %.2f %.2f %.2f %.2f\n" % (self.get_real_name(key1), self.get_real_name(key2), costs_emd[key1][key2], costs_emd_cc[key1][key2], costs_emd_cc[key2][key1], flow_dict[key1][key2], flow_dict[key2][key1]))
 
-    def make_latex_table(self, fp, dictionary, caption):
+    def make_latex_table(self, fp, dictionary, caption, label):
 
         fp.write("\\begin{table}[H]\n")
         fp.write("\\begin{tabular}{|c|")
@@ -177,9 +177,14 @@ class Energy_landscape_comparison_stats_maker:
 
         fp.write("\\end{tabular}\n")
         fp.write("\\caption{%s}\n" % caption)
+        fp.write("\\label{tab:%s}\n" % label)
         fp.write("\\end{table}\n")
 
     def get_statistics_with_constraints(self, data_base):
+
+        counts = data_base.get_rightmost_data_values_from_database("engine/stat-triples/count", int)
+        if counts[0] == 0:
+            print "Warning no stat-triples !"
 
         total_flows = data_base.get_rightmost_data_values_from_database("engine/stat-triples/item/percentage_flow", float)
         nb_edges = data_base.get_rightmost_data_values_from_database("engine/stat-triples/item/num_edges", int)[0]
@@ -236,7 +241,6 @@ class Energy_landscape_comparison_stats_maker:
                     edges_dict[min1] = {min2 : connectivities[1][0]}
                     cost_dict[min1] = {min2 : connectivities[2][0]}
 
-        
         min_med_max_cost_keys = self.get_min_med_max_ratio_keys(cost_cc_dict)
         min_max_flow_keys = self.get_min_max_keys(flow_dict)
 
@@ -252,18 +256,29 @@ class Energy_landscape_comparison_stats_maker:
         print "max of edge connectivity     : %s %s %.2f" % (self.get_real_name(min_med_max_econ_keys[2][0]), self.get_real_name(min_med_max_econ_keys[2][1]), edges_dict[min_med_max_econ_keys[2][0]][min_med_max_econ_keys[2][1]])
         
 
-        fp = open("elc.tex", "w")
         print "min of costs ratio   : %s %s %.2f" % (self.get_real_name(min_med_max_cost_keys[0][0]), self.get_real_name(min_med_max_cost_keys[0][1]), cost_cc_dict[min_med_max_cost_keys[0][0]][min_med_max_cost_keys[0][1]]/cost_cc_dict[min_med_max_cost_keys[0][1]][min_med_max_cost_keys[0][0]])
         print "median of costs ratio: %s %s %.2f" % (self.get_real_name(min_med_max_cost_keys[1][0]), self.get_real_name(min_med_max_cost_keys[1][1]), cost_cc_dict[min_med_max_cost_keys[1][0]][min_med_max_cost_keys[1][1]]/cost_cc_dict[min_med_max_cost_keys[1][1]][min_med_max_cost_keys[1][0]])
         print "max of costs ratio   : %s %s %.2f" % (self.get_real_name(min_med_max_cost_keys[2][0]), self.get_real_name(min_med_max_cost_keys[2][1]), cost_cc_dict[min_med_max_cost_keys[2][0]][min_med_max_cost_keys[2][1]]/cost_cc_dict[min_med_max_cost_keys[2][1]][min_med_max_cost_keys[2][0]])
         print "min of max of flows  : %s %s %.2f" % (self.get_real_name(min_max_flow_keys[1][0]), self.get_real_name(min_max_flow_keys[1][1]), flow_dict[min_max_flow_keys[1][0]][min_max_flow_keys[1][1]])
         print "max of min of flows  : %s %s %.2f" % (self.get_real_name(min_max_flow_keys[0][0]), self.get_real_name(min_max_flow_keys[0][1]), flow_dict[min_max_flow_keys[0][0]][min_max_flow_keys[0][1]])
 
-        self.make_latex_table(fp, vertices_dict, "{\\bf Algorithm \\algoEMDLP: percentage of vertices of the source graph inducing a connected graph on the demand graph.} The row (resp. column) index  is that of the source (resp. demand) local minimum.")
-        self.make_latex_table(fp, edges_dict, "{\\bf Algorithm \\algoEMDLP: percentage of edges of the source graph inducing a connected graph on the demand graph.} The row (resp. column) index  is that of the source (resp. demand) local minimum.")
-        self.make_latex_table(fp, flow_dict, "{\\bf Algorithm \\algoEMDCCCG: percentage of the demand satisfaction.} The row (resp. column) index  is that of the source (resp. demand) local minimum.")
-        self.make_latex_table(fp, cost_dict, "{\\bf Transport cost for algorithm \\algoEMDLP for runs of \\algoTRRT started near the 10 lowest local minima.} The row (resp. column) index  is that of the source (resp. demand) local minimum.")
-        self.make_latex_table(fp, cost_cc_dict, "{\\bf Transport cost for algorithm \\algoEMDCCCG for runs of \\algoTRRT started near the 10 lowest local minima.} The row (resp. column) index  is that of the source (resp. demand) local minimum.")
+
+        ratios = []
+        for key_1 in flow_dict.keys():
+            for key_2 in flow_dict[key_1]:
+                ratios.append(min(flow_dict[key_1][key_2], flow_dict[key_2][key_1])/max(flow_dict[key_1][key_2], flow_dict[key_2][key_1]))
+        ratios.sort()
+        print "min of symmetry ratio    : %.2f" % (ratios[0])
+        print "median of symmetry ratio : %.2f" % (ratios[len(ratios)/2])
+        print "max of symmetry ratio    : %.2f" % (ratios[-1])
+
+
+        fp = open("elc.tex", "w")
+        self.make_latex_table(fp, vertices_dict, "{\\bf Algorithm \\algoEMDLP: percentage of vertices of the source graph inducing a connected graph on the demand graph.} The row (resp. column) index  is that of the source (resp. demand) local minimum.", "valid-cc-vertices")
+        self.make_latex_table(fp, edges_dict, "{\\bf Algorithm \\algoEMDLP: percentage of edges of the source graph inducing a connected graph on the demand graph.} The row (resp. column) index  is that of the source (resp. demand) local minimum.", "valid-cc-edges")
+        self.make_latex_table(fp, flow_dict, "{\\bf Algorithm \\algoEMDCCCG: percentage of the demand satisfaction.} The row (resp. column) index  is that of the source (resp. demand) local minimum.", "emdcc-flow-satisfaction")
+        self.make_latex_table(fp, cost_dict, "{\\bf Transport cost for algorithm \\algoEMDLP for runs of \\algoTRRT started near the 10 lowest local minima.} The row (resp. column) index  is that of the source (resp. demand) local minimum.", "cost-emd")
+        self.make_latex_table(fp, cost_cc_dict, "{\\bf Transport cost for algorithm \\algoEMDCCCG for runs of \\algoTRRT started near the 10 lowest local minima.} The row (resp. column) index  is that of the source (resp. demand) local minimum.", "cost-emd-cc")
         fp.close()
 
 
@@ -312,8 +327,8 @@ class Energy_landscape_comparison_stats_maker:
         fp.write("ifname = \"elc-ten-moveset-correlations.txt\"\n")
         fp.write("ofname = \"elc-ten-moveset-correlations.eps\"\n")
         # to avoid overlap caption / data
-        fp.write("set yrange [*:*]\n")
-#        fp.write("set yrange [:1.1]\n")
+#        fp.write("set yrange [*:*]\n")
+        fp.write("set yrange [:1.1]\n")
 
         fp.write("set output ofname\n")
         fp.write("set term postscript eps 18\n")
