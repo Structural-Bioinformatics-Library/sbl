@@ -92,9 +92,9 @@ public:
     if(SBL::Models::get_sample(q).has_height())
       {
 	FT delta = SBL::Models::get_sample(p).get_height() - SBL::Models::get_sample(q).get_height();
-	if(CGAL::Uncertain<bool>(delta < 0).is_certain() && CGAL::Uncertain<bool>(delta < 0))
+	if(delta < 0)
 	  delta *= -1;
-	CGAL::Uncertain<bool> b2(delta <=  SBL::Models::get_sample(p).get_delta_height_trheshold());
+	CGAL::Uncertain<bool> b2(delta <=  SBL::Models::get_sample(p).get_delta_height_threshold());
 	return !b2.is_certain() || b2;
       }
 
