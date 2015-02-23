@@ -380,7 +380,10 @@ namespace SBL
 
       //If there is only one cc, it is not a saddle: we merge u in the cc and update the minimum of the cc.
       if(std::distance(begin, end) == 1)
-	uf_minima[uf.union_sets(*begin, u)->get_union_find_index()] = uf_minima[(*begin)->get_union_find_index()];
+	{
+	  typename Union_find::Vertex* leader_u = uf.union_sets(*begin, u);
+	  uf_minima[leader_u->get_union_find_index()] = uf_minima[(*begin)->get_union_find_index()];
+	}
       //Otherwise it is a saddle and we merge the ccs and update the disconnectivity forest.
       else
 	{
@@ -394,7 +397,8 @@ namespace SBL
 
 	      //We find in the disconnectivity forest the highest critical
 	      //vertex of the cc of leader_v:
-	      Disconnectivity_vertex cv = this->m_disconnectivity_forest_map[uf_minima[v->get_union_find_index()]];
+	      typename Union_find::Vertex* leader_v = uf.find_set(v);
+	      Disconnectivity_vertex cv = this->m_disconnectivity_forest_map[uf_minima[leader_v->get_union_find_index()]];
 	      while(boost::in_degree(cv, this->m_disconnectivity_forest) != 0)
 		cv = boost::source(*boost::in_edges(cv, this->m_disconnectivity_forest).first, this->m_disconnectivity_forest);
 
@@ -405,7 +409,7 @@ namespace SBL
 	      //if leader_u, it is the minimum of the set. Otherwise,
 	      //the minimum of leader_u remains the minimum of the
 	      //set.
-	      if(this->m_complex->get_Morse_function_value(uf_minima[v->get_union_find_index()]) <
+	      if(this->m_complex->get_Morse_function_value(uf_minima[leader_v->get_union_find_index()]) <
 		 this->m_complex->get_Morse_function_value(uf_minima[leader_u->get_union_find_index()]))
 		{
 		  //do not record the (saddle, saddle) that appears at the beginning
@@ -432,7 +436,7 @@ namespace SBL
 		  //do not record the (saddle, saddle) that appears at the beginning
 		  if(it != begin)
 		    {
-		      Disconnectivity_vertex min_dying = this->m_disconnectivity_forest_map[uf_minima[v->get_union_find_index()]];
+		      Disconnectivity_vertex min_dying = this->m_disconnectivity_forest_map[uf_minima[leader_v->get_union_find_index()]];
 		      Disconnectivity_vertex saddle_merging = this->m_disconnectivity_forest_map[u->data()];
 		      assert(boost::out_degree(min_dying, this->m_disconnectivity_forest) == 0);
 		      assert(boost::out_degree(saddle_merging, this->m_disconnectivity_forest) > 0);
@@ -452,15 +456,16 @@ namespace SBL
 		  //we connect the saddle to a minimum, we have to
 		  //associate this minimum as the minimum of the
 		  //saddle, that is not the regular behaviour
-		  if(this->m_complex->get_Morse_function_value(uf_minima[v->get_union_find_index()]) ==
+		  if(it == begin && 
+		     this->m_complex->get_Morse_function_value(uf_minima[leader_v->get_union_find_index()]) ==
 		     this->m_complex->get_Morse_function_value(uf_minima[leader_u->get_union_find_index()]))
-		    uf_minima[leader_u->get_union_find_index()] = uf_minima[v->get_union_find_index()];
+		    uf_minima[leader_u->get_union_find_index()] = uf_minima[leader_v->get_union_find_index()];
 		  else
-		    uf_minima[v->get_union_find_index()] = uf_minima[leader_u->get_union_find_index()];
+		    uf_minima[leader_v->get_union_find_index()] = uf_minima[leader_u->get_union_find_index()];
 
 		}
 		  
-	      leader_u = uf.union_sets(leader_u, v);
+	      leader_u = uf.union_sets(leader_u, leader_v);
 	    }
 	  
 	}

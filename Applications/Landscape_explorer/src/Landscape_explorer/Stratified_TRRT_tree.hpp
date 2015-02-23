@@ -32,6 +32,10 @@ public:
 
   std::vector<TRRT_tree*> m_trees;             // trees grown
 
+  std::vector<bool>     m_is_initialized;
+
+  EL_sample             m_last_sample;
+
   unsigned int m_current_layer;
 
   unsigned int m_nb_layers;
@@ -63,7 +67,8 @@ public:
 
   inline T_Stratified_TRRT_tree(void)
   {
-    m_change_layer_after_n_samples = 5;
+    m_change_layer_after_n_samples = 100;
+    //m_change_layer_after_n_samples = 10;
     m_change_layer_count = 0;
     m_failed_quenches = 0;
     m_redundant_quenches = 0 ;
@@ -74,6 +79,8 @@ public:
     m_trees.resize(m_nb_layers);
     for(unsigned i = 0; i < m_trees.size(); i++)
       m_trees[i] = new TRRT_tree();
+    m_is_initialized.reserve(m_nb_layers);
+    m_is_initialized.resize(m_nb_layers, false);
     FT thresh_mins = -90.0;
     m_energy_thresholds.insert(std::make_pair(thresh_mins, 0)) ;
     m_energy_thresholds.insert(std::make_pair(std::numeric_limits<double>::max( ), 1)) ;
@@ -202,7 +209,6 @@ public:
       {
 	select.update_layer(l);    
 	accept.update(l);
-
 	if (init(m_current_layer))
 	  {
 	    this->set_energy(select[m_current_layer].get_init_point());
@@ -210,7 +216,6 @@ public:
 	    record_sample(select[m_current_layer].get_init_point());
 	    
 	  }
-
       }
     // (*this->m_log)<<" current delta: " << select[m_current_layer].get_delta();
     // (*this->m_log)<<" current delta: " <<m_current_layer<<" " << select[m_current_layer].get_delta();
@@ -268,13 +273,15 @@ public:
   }
   inline unsigned record_sample(EL_sample& p){
       unsigned layer = get_layer(p);
-      m_trees[layer]->record_sample(p);
+      m_last_sample = p;
+      m_trees[layer].record_sample(p);
       return layer;
       
   }
   inline EL_sample get_last_sample(void){
-    assert(m_current_layer < m_trees.size());
-    return m_trees[m_current_layer]->get_last_sample();
+    return this->m_last_sample;
+    // assert(m_current_layer < m_trees.size());
+    // return m_trees[m_current_layer].get_last_sample();
   }
   // inline bool record(EL_sample& p, EL_sample& q, unsigned layer){
       
