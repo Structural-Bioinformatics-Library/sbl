@@ -120,11 +120,6 @@ public:
     if(!this->m_is_initialized)
       this->load_init_points();
 
-    //problem here: in stratified, when changing the layer, it
-    //sometimes says that p is found in the ann data structure (assert
-    //failed when inserting p). checking if p already exists does not
-    //help !!! no clue for this one.
-    assert(false);
     m_nn_query->insert(p);
 
     m_sample_gen->update(SBL::Models::get_sample(p).cartesian_begin(), SBL::Models::get_sample(p).cartesian_end());
@@ -139,11 +134,11 @@ public:
   inline void set_delta(const FT& delta){
     m_displace_delta = delta;
   }  
-  inline EL_sample get_init_point(void)
+  inline EL_sample& get_init_point(void)
   {
     return this->m_init_point;
   }
-  inline void set_init_point(const std::vector<FT>& coords){
+  inline EL_sample set_init_point(const std::vector<FT>& coords){
     SBL::Models::make_sample(coords.size(), coords.begin(), coords.end(), m_init_point);
     assert(m_nn_query != NULL);
     if(!coords.empty())
@@ -151,6 +146,7 @@ public:
 	m_nn_query->insert(m_init_point);
 	m_sample_gen->update(coords.begin(), coords.end());
       }
+    return m_init_point;
   } 
   inline const FT& get_delta()const{
     // (*this->m_log)<<"get delta: " <<m_displace_delta<<std::endl;
@@ -462,9 +458,10 @@ public:
     m_sample_gen = &sample_gen;
   }
 
-  inline void set_init_point(const std::vector<FT>& coords){
+  inline EL_sample set_init_point(const std::vector<FT>& coords){
     SBL::Models::make_sample(coords.size(), coords.begin(), coords.end(), m_last_sample);
     initialized = true;
+    return m_last_sample;
   } 
 
   inline void set_options(boost::program_options::options_description& options)const
@@ -567,10 +564,10 @@ public:
 
   }
 
-  inline void set_init_point(const std::vector<FT>& coords){
+  inline EL_sample set_init_point(const std::vector<FT>& coords){
 
-    Base_BH::set_init_point(coords);
     Base_RRT::set_init_point(coords);
+    return Base_BH::set_init_point(coords);
 
   }
   inline void set_options(boost::program_options::options_description& options)const

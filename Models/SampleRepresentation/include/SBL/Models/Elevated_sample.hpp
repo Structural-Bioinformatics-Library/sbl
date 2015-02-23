@@ -173,8 +173,8 @@ namespace boost
       // ar & boost::serialization::make_nvp("has_height", has_height);
       // if(p.has_height())
       // 	{
-	  HeightType h = p.get_height();
-	  ar & boost::serialization::make_nvp("height", h);
+      HeightType h = p.get_height();
+      ar & boost::serialization::make_nvp("height", h);
 	// }
     }
 
