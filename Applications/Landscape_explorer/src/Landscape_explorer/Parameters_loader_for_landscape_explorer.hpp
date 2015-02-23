@@ -187,10 +187,10 @@ template <class NumberType>
   }
 
 template <class NumberType>
-  template<class Sample_selector>
+template<class Sample_selector>
   void 
   Parameters_loader_for_TRRT<NumberType>::
-  set_params_for_the_selector(Sample_selector& selector){
+set_params_for_the_selector(Sample_selector& selector){
     selector.init_query();
     selector.set_init_point(m_coords);
     selector.set_delta(m_delta);
