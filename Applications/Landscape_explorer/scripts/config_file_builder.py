@@ -48,8 +48,10 @@ class Landscape_explorer_configuration_file_builder:
         if options.extend_mode:
             prefix += "_extend_%s" % options.extend_mode
 
-
-        fp = open("config_%s.txt" % prefix, "w")
+        if options.suffix:
+            fp = open("config_%s_%s.txt" % (prefix, options.suffix), "w")
+        else:
+            fp = open("config_%s.txt" % (prefix), "w")
 
         fp.write("prefix %s\n" % prefix)
 
@@ -95,6 +97,7 @@ parser.add_option("--fails-delta", dest="fails_delta", type=int, help="Number of
 parser.add_option("--tau-delta", dest="tau_delta", type=float, help="Multiplicative factor for increasing delta")
 parser.add_option("--points-file", dest="init_points", type=str, help="File listing initial dD-points")
 parser.add_option("--num-point", dest="num_init_point", type=int, help="Index of the init point to take in the points file.")
+parser.add_option("--suffix", dest="suffix", type=str, help="Suffix to add to the configuration file.")
 parser.add_option("-e", "--extend-mode", dest="extend_mode", type=str, default="g", help="Extend mode: g or i.")
 
 
