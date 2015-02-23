@@ -89,7 +89,6 @@ public:
   }
   inline ~T_Stratified_TRRT_tree(void)
   {
-    std::cout << "NUMBER OF TREES: " << m_trees.size() << std::endl;
     for(unsigned i = 0; i < m_trees.size(); i++)
       {
 	delete m_trees[i];
@@ -274,7 +273,7 @@ public:
   inline unsigned record_sample(EL_sample& p){
       unsigned layer = get_layer(p);
       m_last_sample = p;
-      m_trees[layer].record_sample(p);
+      m_trees[layer]->record_sample(p);
       return layer;
       
   }

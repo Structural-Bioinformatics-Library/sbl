@@ -81,7 +81,6 @@ public:
   {
     for (Vertex_iterator it = boost::vertices(tree).first; it != boost::vertices(tree).second; it++)
       {
-	std::cout << tree[*it].sample->get_height() << std::endl;
 	SBL::Models::delete_sample(tree[*it].sample);
       }
     tree.clear();
