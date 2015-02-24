@@ -21,10 +21,10 @@ public:
 protected:
   LabeledKNN knn; // not a reference because cloning would be broken
   size_type n; //seen samples
-  Kofn k_of_n;//functor object
   WP lambda; //lambda mixture as in Algoet 92 but here with p0pfs
   ConstPFS p0pfs;
   bool kt;//if true use KT estimator otherwise ML
+  Kofn k_of_n;//functor object
 public:
 
   //be careful: knn structure is kept

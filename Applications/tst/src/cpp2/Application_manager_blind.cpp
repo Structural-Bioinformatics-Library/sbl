@@ -919,15 +919,15 @@ void Application_manager_blind::switching_application(boost::archive::xml_oarchi
       all_experts.push_back(e);
     //}
     
-    //cout<<"Creating SWITCH PFS"<<endl;
-    //SWITCHPFS sws_pfs(experts_for_mixture.begin(),experts_for_mixture.end(), alphaCard);
-    //SwitchSlow< Sym_type, Point_d, WP > sws_pfs(experts_for_mixture.begin(),experts_for_mixture.end(), alphaCard);
+//     cout<<"Creating SWITCH PFS"<<endl;
+//     SWITCHPFS sws_pfs(experts_for_mixture.begin(),experts_for_mixture.end(), alphaCard);
+//     SwitchSlow< Sym_type, Point_d, WP > sws_pfs(experts_for_mixture.begin(),experts_for_mixture.end(), alphaCard);
 
     ////if we use a randomized knn, it can happen that gain(bma)<gain(knn_pfs)-1
     ////since the experts are cloned, the random sequence will be different for the "same" expert
     
-    //e.pfs = &sws_pfs;
-    //all_experts.push_back(e);
+//     e.pfs = &sws_pfs;
+//     all_experts.push_back(e);
 
     //WP p0_prob = experts_for_mixture[0]->predict_and_process(pc.get_begin_sym_type(),pc.get_end_sym_type(),pc.get_begin_point_d(), pc.get_end_point_d() );
     
@@ -962,8 +962,28 @@ void Application_manager_blind::switching_application(boost::archive::xml_oarchi
 //         e.pfs = &ss_pfsS;
 //         all_experts.push_back(e);
 
+/////////// EFFICIENT SWITCH DEFAULT
+      
+    cout<<"Creating SSWITCHDEF PFS"<<endl;
+    PFSPtrVec experts_non_final, experts_final;//experts are cloned when inserted in the mixture
+    experts_non_final.push_back(const_pfs);
+    experts_final.push_back(&bma_pfs);
+    stdCore<WP> dummyStd;
+    SWITCHPFS sws_pfs_std(experts_non_final.begin(),experts_non_final.end(),
+                       experts_final.begin(),experts_final.end(), alphaCard, dummyStd);
+    
+    
+    ////if we use a randomized knn, it can happen that gain(bma)<gain(knn_pfs)-1
+    ////since the experts are cloned, the random sequence will be different for the "same" expert
+    
+    e.pfs = &sws_pfs_std;
+    all_experts.push_back(e);
+
+      
+      
 /////////// SIMPLE SWITCH P0+BMA
-        
+
+      
       SSWITCH ss_bmaU(const_pfs,&bma_pfs,true);
       e.pfs = &ss_bmaU;
       all_experts.push_back(e);

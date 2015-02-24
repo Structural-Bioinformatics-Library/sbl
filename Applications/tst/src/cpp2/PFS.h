@@ -54,7 +54,11 @@ class Core{
 
  Core(){}
 
+ void init(size_type n_weights){
+    weights.resize(n_weights);
+  }
 
+ 
   /// construct a core with initial weights
   template <class Iterator>
     Core(Iterator weights_beg, Iterator weights_end): weights(std::distance(weights_beg, weights_end)){
@@ -128,6 +132,7 @@ public:
   typedef typename Core<WP>::Vect Vect;
   typedef typename  Core<WP>::VectIter VectIter;
   typedef SwitchCore Self;
+  typedef Core<WP> Parent;
 
 protected:
   size_type N; //number of processed outcomes
@@ -137,7 +142,8 @@ protected:
   
   //mu() returns the conditional probability mu(M=m | M >= m), which
   // has to be constant because m is unknown by the algorithm.
-  WP mu(){
+  //dummy n : but function can be redefined by subclasses
+  virtual WP mu(size_type n){ 
     return WP(0.5);
   }
   
@@ -152,7 +158,7 @@ protected:
   }  
 
   //tau(n) returns the conditional probability tau(T=n | T>=n)
-  WP tau(size_type n){
+  virtual WP tau(size_type n){
     return WP(1.0)/WP(n+1);
   }
 
@@ -171,15 +177,22 @@ protected:
   VectIter w_sw_end(){
     return this->weights.end();
   }
-
-
+  
  public:
   /// switch_core(K_stable, K_switching)
-  /// Constructs a switch core for the given numbers of PFSs
- SwitchCore(size_type K_switching, size_type K_stable):Core<WP>(K_switching+K_stable){
+  /// Constructs a switch core 
+  SwitchCore(){
+    Kst=0;
+    N=0;
+  }
+
+   
+   //init needs to be outside constructor otherwise virtual calls do not work
+  virtual void init(size_type K_switching, size_type K_stable){
+    Parent::init(K_switching+K_stable);
     N=0; 
     Kst = K_stable;
-    WP p_stabilize = mu();
+    WP p_stabilize = mu(N);
     VectIter st_it=w_st_beg();
     for(size_type l=1;l<=K_stable;l++,st_it++)
       *st_it = p_stabilize * lambda(l, K_stable, 0);
@@ -190,11 +203,9 @@ protected:
     
     
   }
-
-  SwitchCore(){
-    Kst=0;
-    N=0;
-  }
+  
+  
+  
 
   Self * clone(){
     return new Self(*this);
@@ -205,6 +216,15 @@ protected:
     return Kst;
   }
 
+  size_type stableOffset(){
+    return 0;
+  }
+
+  size_type switchingOffset(){
+    return Kst;
+  }
+
+  
   /// Updates the weights for all prediction strategies based on the
   /// probabilities they assigned to the observed outcome.
   virtual void update(Vect & probs){
@@ -218,7 +238,7 @@ protected:
     //redistribute weight
     N++;
     WP p_switch = tau(N);
-    WP p_stabilize = mu();
+    WP p_stabilize = mu(N);
     size_type kst = Kst;
     size_type ksw = w_sw_end()-w_sw_beg();
 
@@ -238,6 +258,38 @@ protected:
 
   }
 
+
+};
+
+/// switch distribution.
+template <class WP>
+class stdCore: public SwitchCore<WP>{
+public:
+  
+  typedef SwitchCore<WP> Parent;
+  
+  stdCore():Parent(){}
+  
+//   stdCore(size_type K_switching, size_type K_stable):Parent(K_switching,K_stable){
+//     std::cout<<"BUILDING a stdCore"<<std::endl;
+//   }
+
+
+  //mu() returns the conditional probability mu(M=m | M >= m)
+  //mu(1) means final switch occurs after observing symbol 1
+  //mu(0) means final switch occurs before starting
+  WP mu(size_type n){ 
+    std::cout<<"overriden mu"<<std::endl;
+    return WP(1.0)/WP(n+2);
+  }
+  
+  //tau(n) returns the conditional probability tau(T=n | T>=n)
+  WP tau(size_type n){
+    std::cout<<"overriden tau"<<std::endl;
+    return WP(1.0);
+  }
+
+  
 
 };
 
@@ -830,8 +882,34 @@ template <class Sym_type, class Ctxt, class WP,class Sym_iterator, class Ctxt_it
       this->setCore(sw_core);
       this->Nactive=2*Kst;
       
+    }
+
+    template <class Iterator, class SWCore> //templates in constructor must be deduced from parameters , hence dummy is used
+      SwitchDefault(Iterator PFS_nonfinal_ptr_beg, Iterator PFS_nonfinal_ptr_end,
+                    Iterator PFS_final_ptr_beg, Iterator PFS_final_ptr_end,
+                    Sym_type alphaCard, SWCore &dummy):Parent(alphaCard){
+
+      size_type Kst=std::distance(PFS_final_ptr_beg,PFS_final_ptr_end); //stable 
+      size_type Ksw=std::distance(PFS_nonfinal_ptr_beg,PFS_nonfinal_ptr_end);
+      SWCore *sw_core=new SWCore();
+      sw_core->init(Ksw,Kst);
+
+      
+      this->PFSs.resize(Kst+Ksw);
+      //let' s insert them at right place 
+      size_t at=sw_core->stableOffset();
+      for(Iterator it=PFS_final_ptr_beg;it!=PFS_final_ptr_end;it++,at++)
+        this->PFSs[at]=(*it)->clone();
+      
+      at=sw_core->switchingOffset();
+      for(Iterator it=PFS_nonfinal_ptr_beg;it!=PFS_nonfinal_ptr_end;it++,at++)
+        this->PFSs[at]=(*it)->clone();
+    
+      this->setCore(sw_core);
+      this->Nactive=Ksw+Kst;
       
     }
+
     
 
     Self * clone(){
