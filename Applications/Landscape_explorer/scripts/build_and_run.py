@@ -22,7 +22,7 @@ class Build_and_run_explorer:
         self.batch_data = BM_Batch()
         self.batch_data.load_run_specification(config_spec)
         self.output_dir = self.batch_data.get_output_directory()
-        os.system("rm -rf %s/*txt" % self.output_dir)
+#        os.system("rm -rf %s/*txt" % self.output_dir)
         if running:
             self.batch_data.run()
         print "OUTPUT DIR CONFIGS " + self.output_dir

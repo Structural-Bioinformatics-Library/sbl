@@ -14,5 +14,5 @@ NFO tau-delta 0.95
 NFO fails-delta 10
 NFO fails-temp 10
 
-NFO (suffix, delta, lambda-temp, num-point) ("lower", 0.2, 0.95, 1) ("upper", 0.7, 0.90, 1) ("upper", 0.7, 0.90, 4)  ("upper", 0.7, 0.90, 5)  ("upper", 0.7, 0.90, 6) 
+NFO (suffix, delta, lambda-temp, num-point, points-file) ("lower_1", 0.2, 0.95, 1,"$SBL_DIR/Applications/Landscape_explorer/scripts/pathsample-mins-ordered-10-lowest.pointd")   ("lower_2", 0.2, 0.95, 4,"$SBL_DIR/Applications/Landscape_explorer/scripts/pathsample-mins-ordered-10-lowest.pointd") ("lower_3", 0.2, 0.95, 5,"$SBL_DIR/Applications/Landscape_explorer/scripts/pathsample-mins-ordered-10-lowest.pointd") ("lower_4", 0.2, 0.95, 6,"$SBL_DIR/Applications/Landscape_explorer/scripts/pathsample-mins-ordered-10-lowest.pointd") ("upper_1", 0.7, 0.90, 1,"$SBL_DIR/Applications/Landscape_explorer/scripts/near-mins-ordered-10-lowest.pointd") ("upper_2", 0.7, 0.90, 4,"$SBL_DIR/Applications/Landscape_explorer/scripts/near-mins-ordered-10-lowest.pointd")  ("upper_3", 0.7, 0.90, 5,"$SBL_DIR/Applications/Landscape_explorer/scripts/near-mins-ordered-10-lowest.pointd")  ("upper_4", 0.7, 0.90, 6,"$SBL_DIR/Applications/Landscape_explorer/scripts/near-mins-ordered-10-lowest.pointd") 
 
