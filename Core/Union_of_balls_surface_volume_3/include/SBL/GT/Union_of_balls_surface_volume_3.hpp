@@ -177,7 +177,7 @@ namespace SBL
 
       Exposed_face_area*           m_exposed_face_area;
 
-      std::set<typename T_Triangulation_extension_3<AlphaComplex3>::Vertex_handle_with_order>         m_exposed_vertices_set;
+      std::set<typename T_Triangulation_extension_3<AlphaComplex3>::Vertex_handle_with_order>  m_exposed_vertices_set;
 
       std::vector<bool>            m_exposed_vertices_by_index;
 
