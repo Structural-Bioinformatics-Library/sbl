@@ -109,11 +109,9 @@ namespace SBL
 
     
     /**
-       \addPackageComponent{Union_of_balls_mesh_3,
-     
-       \class T_Union_of_balls_epsilon_mesh_3
-     
-       \brief Construction of the mesh of the union of 3D balls such that any point at the surface of the union of balls has a point of the mesh in its epsilon-neighborhood.
+       \addPackageComponent{Union_of_balls_mesh_3, T_Union_of_balls_epsilon_mesh_3,
+       Construction of the mesh of the union of 3D balls such that any point at the surface of the union of balls has a point of the mesh in its epsilon-neighborhood.,
+       \details ...
        }
      
     */

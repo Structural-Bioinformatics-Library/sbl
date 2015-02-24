@@ -1,11 +1,12 @@
 /**
-\newCSBPackage{Molecular_distances, Here you should put an abstract of your package}
+\newCSBPackage{Molecular_distances, F. Cazals and T. Dreyfus, Here you should put an abstract of your package}
 */
 
 /**
 \startPackageUserManual{Molecular_distances}
 
 \addLogoLegend{Molecular_distances}
+\sbl_add_authors{F. Cazals and T.Dreyfus}
 
 \tableofcontents
 

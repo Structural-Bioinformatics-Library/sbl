@@ -4,7 +4,7 @@
 /**
 \startPackageUserManual{Space_filling_model_shelling_diagram_surface_encoding}
 
-\addAuthors{F. Cazals and T. Dreyfus}
+\sbl_add_authors{F. Cazals and T. Dreyfus}
 
 \addLogoLegend{Space_filling_model_shelling_diagram_surface_encoding}
 

@@ -6,7 +6,7 @@ solvent accessible model.} */
 /**
 \startPackageUserManual{Space_filling_model_surface_volume}
 
-\addAuthors{F. Cazals and T. Dreyfus and S. Loriot}
+\sbl_add_authors{F. Cazals and T. Dreyfus and S. Loriot}
 
 \addLogoLegend{Space_filling_model_surface_volume}
 

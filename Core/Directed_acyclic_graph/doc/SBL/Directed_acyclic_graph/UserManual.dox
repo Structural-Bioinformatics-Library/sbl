@@ -1,9 +1,12 @@
 /**
-\newCADSPackage{Directed_acyclic_graph, Data structure representing a Directed Acyclic Graph (DAG)}
+\newCADSPackage{Directed_acyclic_graph, F. Cazals and T.Dreyfus, Data structure representing a Directed Acyclic Graph (DAG)}
 */
 
 /**
 \startPackageUserManual{Directed_acyclic_graph}
+
+\addLogoLegend{Directed_acyclic_graph}
+\sbl_add_authors{F. Cazals and T.Dreyfus}
 
 \tableofcontents
 

@@ -1,11 +1,12 @@
 /**
-\newCSBPackage{Molecular_conformation, Here you should put an abstract of your package}
+\newCSBPackage{Molecular_conformation, F. Cazals and T. Dreyfus, Here you should put an abstract of your package}
 */
 
 /**
 \startPackageUserManual{Molecular_conformation}
 
 \addLogoLegend{Molecular_conformation}
+\sbl_add_authors{F. Cazals and T. Dreyfus}
 
 \tableofcontents
 

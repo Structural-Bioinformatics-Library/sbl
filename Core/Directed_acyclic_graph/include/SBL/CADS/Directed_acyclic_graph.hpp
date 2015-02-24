@@ -127,11 +127,8 @@ namespace SBL
     };//end class Directed_acyclic_graph_default_property
  
     /**
-       \addPackageComponent{Directed_acyclic_graph,
-     
-       \class T_Directed_acyclic_graph
-     
-       \brief Generic representation of a directed acyclic graph.
+       \addPackageComponent{Directed_acyclic_graph, T_Directed_acyclic_graph,
+       Generic representation of a directed acyclic graph.,
 
        \details It implements a bidirectional adjacency_list from the
        Boost Graph Library that uses lists for storing the vertices and

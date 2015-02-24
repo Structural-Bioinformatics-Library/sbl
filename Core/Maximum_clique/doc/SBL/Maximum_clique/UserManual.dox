@@ -1,11 +1,12 @@
 /**
-\newCADSPackage{Maximum_clique, Here you should put an abstract of your package}
+\newCADSPackage{Maximum_clique, F. Cazals and T. Dreyfus and N. Malod-Dognin, Here you should put an abstract of your package}
 */
 
 /**
 \startPackageUserManual{Maximum_clique}
 
 \addLogoLegend{Maximum_clique}
+\sbl_add_authors{F. Cazals and T.Dreyfus and N. Malod-Dognin}
 
 \tableofcontents
 

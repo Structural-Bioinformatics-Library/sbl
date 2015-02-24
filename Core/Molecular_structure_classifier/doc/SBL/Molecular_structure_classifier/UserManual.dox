@@ -1,9 +1,12 @@
 /**
-\newCSBPackage{Molecular_structure_classifier, Data structure classifying \f$\alpha\f$-complex edges defining molecular interfaces}
+\newCSBPackage{Molecular_structure_classifier, F. Cazals and T. Dreyfus, Data structure classifying \f$\alpha\f$-complex edges defining molecular interfaces}
 */
 
 /**
 \startPackageUserManual{Molecular_structure_classifier}
+
+\addLogoLegend{Molecular_structure_classifier}
+\sbl_add_authors{F. Cazals and T.Dreyfus}
 
 \tableofcontents
 

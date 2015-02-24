@@ -1,9 +1,12 @@
 /**
-\newModelsPackage{ParticleTraits, Concept defining geometric and biophysical properties of a particle}
+\newModelsPackage{ParticleTraits, F. Cazals and T. Dreyfus, Concept defining geometric and biophysical properties of a particle}
 */
 
 /**
 \startPackageUserManual{ParticleTraits}
+
+\addLogoLegend{ParticleTraits}
+\sbl_add_authors{F. Cazals and T. Dreyfus}
 
 \tableofcontents
 

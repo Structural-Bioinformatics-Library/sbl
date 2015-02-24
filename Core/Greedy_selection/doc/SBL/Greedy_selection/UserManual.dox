@@ -1,11 +1,12 @@
 /**
-\newCADSPackage{Greedy_selection, Here you should put an abstract of your package}
+\newCADSPackage{Greedy_selection, F. Cazals and T.Dreyfus, Here you should put an abstract of your package}
 */
 
 /**
 \startPackageUserManual{Greedy_selection}
 
 \addLogoLegend{Greedy_selection}
+\sbl_add_authors{F. Cazals and T.Dreyfus}
 
 \tableofcontents
 

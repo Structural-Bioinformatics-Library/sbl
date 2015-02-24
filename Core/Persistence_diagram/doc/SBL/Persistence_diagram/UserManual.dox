@@ -1,11 +1,12 @@
 /**
-\newGTPackage{Persistence_diagram, Here you should put an abstract of your package}
+\newGTPackage{Persistence_diagram, F. Cazals and T. Dreyfus and C. Roth, Here you should put an abstract of your package}
 */
 
 /**
 \startPackageUserManual{Persistence_diagram}
 
 \addLogoLegend{Persistence_diagram}
+\sbl_add_authors{F. Cazals and T. Dreyfus and C. Roth}
 
 \tableofcontents
 

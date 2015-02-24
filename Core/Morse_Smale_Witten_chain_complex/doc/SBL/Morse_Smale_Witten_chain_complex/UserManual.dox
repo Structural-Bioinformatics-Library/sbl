@@ -1,11 +1,13 @@
 /**
-\newGTPackage{Morse_Smale_Witten_chain_complex, Here you should put an abstract of your package}
+\newGTPackage{Morse_Smale_Witten_chain_complex, F. Cazals and T. Dreyfus and C. Roth, Here you should put an abstract of your package}
 */
 
 /**
 \startPackageUserManual{Morse_Smale_Witten_chain_complex}
 
+
 \addLogoLegend{Morse_Smale_Witten_chain_complex}
+\sbl_add_authors{F. Cazals and T. Dreyfus and C. Roth}
 
 data structures and algorithms:
 

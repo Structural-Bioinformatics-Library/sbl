@@ -81,11 +81,8 @@ namespace SBL
     class T_Molecular_interfaces_traits;
     
     /**
-       \addPackageComponent{Molecular_interfaces,
-
-       \class T_Molecular_interfaces_traits
-
-       \brief Traits class defining the different kind of molecular interfaces.
+       \addPackageComponent{Molecular_interfaces, T_Molecular_interfaces_traits,
+       Traits class defining the different kind of molecular interfaces.,
 
        \tparam ParticleWithSystemLabelTraits Traits class defining a particle with its system's label.
 

@@ -5,7 +5,7 @@
 /**
 \startPackageUserManual{PALSE}
 
-\addAuthors{F. Cazals and T. Dreyfus and A. Lheritier and N. Malod-Dognin}
+\sbl_add_authors{F. Cazals and T. Dreyfus and A. Lheritier and N. Malod-Dognin}
 
 \addLogoLegend{PALSE}
 

@@ -309,11 +309,8 @@ namespace SBL
         
   
     /**
-       \addPackageComponent{Alpha_complex_of_molecular_model,
-     
-       \class T_Triangulation_of_molecular_model
-
-       \brief Derived class from CGAL Regular triangulation for filling it with particles.
+       \addPackageComponent{Alpha_complex_of_molecular_model, T_Triangulation_of_molecular_model,
+       Derived class from CGAL Regular triangulation for filling it with particles.,
 
        \details It uses ParticleTraits for determining the geometrical
        kernel used for the representation and computation of the regular
@@ -385,11 +382,8 @@ namespace SBL
     };//end class T_Triangulation_of_molecular_model
         
     /**
-       \addPackageComponent{Alpha_complex_of_molecular_model,
-     
-       \class T_Alpha_complex_of_molecular_model
-
-       \brief Derived class from CGAL alpha-complex for filling it with particles.
+       \addPackageComponent{Alpha_complex_of_molecular_model, T_Alpha_complex_of_molecular_model,
+       Derived class from CGAL alpha-complex for filling it with particles.,
 
        \details It uses ParticleTraits for determining the geometrical
        kernel used for the representation and computation of the

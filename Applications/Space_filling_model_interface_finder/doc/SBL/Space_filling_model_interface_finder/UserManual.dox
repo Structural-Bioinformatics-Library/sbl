@@ -11,7 +11,7 @@ Space_filling_model_interface is a package proposing algorithms to
 /**
 \startPackageUserManual{Space_filling_model_interface_finder}
 
-\addAuthors{F. Cazals and T. Dreyfus}
+\sbl_add_authors{F. Cazals and T. Dreyfus}
 
 \addLogoLegend{Space_filling_model_interface_finder}
 

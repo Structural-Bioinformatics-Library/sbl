@@ -90,12 +90,16 @@ namespace SBL
     /**
        \addPackageComponent{Union_of_balls_surface_volume_3, T_Union_of_balls_surface_volume_3,
        Algorithm computing the surface area and the volume of the union of 3D balls,
+       
+       \details Algorithm computing the surface area and the volume of the union of 3D balls
 
        \tparam AlphaComplex3 Alpha-complex of the input spheres
 
        \tparam SphericalKernel3 Geometric kernel for computations over a sphere
 
        \tparam UnionOfBallsBoundary3 Representation of the boundary of a union of spheres
+
+       }
     */
     template<class AlphaComplex3, 
 	     class SphericalKernel3 = 

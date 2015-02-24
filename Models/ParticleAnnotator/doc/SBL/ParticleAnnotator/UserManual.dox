@@ -1,11 +1,12 @@
 /**
-\newModelsPackage{ParticleAnnotator, Here you should put an abstract of your package}
+\newModelsPackage{ParticleAnnotator, F. Cazals and T. Dreyfus, Here you should put an abstract of your package}
 */
 
 /**
 \startPackageUserManual{ParticleAnnotator}
 
 \addLogoLegend{ParticleAnnotator}
+\sbl_add_authors{F. Cazals and T. Dreyfus}
 
 \tableofcontents
 

@@ -1,13 +1,12 @@
 /**
-\newGTPackage{Alpha_complexes_extensions, Here you should put an abstract of your package}
+\newGTPackage{Alpha_complexes_extensions, F. Cazals and T. Dreyfus, Here you should put an abstract of your package}
 */
 
 /**
 \startPackageUserManual{Alpha_complexes_extensions}
 
-\addAuthors{F. Cazals and T. Dreyfus}
-
 \addLogoLegend{Alpha_complexes_extensions}
+\sbl_add_authors{F. Cazals and T. Dreyfus}
 
 \tableofcontents
 

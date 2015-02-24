@@ -1,11 +1,12 @@
 /**
-\newCADSPackage{Minimal_spanning_forest, Here you should put an abstract of your package}
+\newCADSPackage{Minimal_spanning_forest, F. Cazals and T.Dreyfus and D. Mazauric, Here you should put an abstract of your package}
 */
 
 /**
 \startPackageUserManual{Minimal_spanning_forest}
 
 \addLogoLegend{Minimal_spanning_forest}
+\sbl_add_authors{F. Cazals and T.Dreyfus and D. Mazauric}
 
 \tableofcontents
 

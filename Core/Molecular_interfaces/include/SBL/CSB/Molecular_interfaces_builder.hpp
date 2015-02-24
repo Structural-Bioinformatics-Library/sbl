@@ -70,11 +70,9 @@ namespace SBL
     class T_Molecular_interfaces_builder;   
     
     /**
-       \addPackageComponent{Molecular_interfaces,
-     
-       \class T_Molecular_interfaces_builder
+       \addPackageComponent{Molecular_interfaces, T_Molecular_interfaces_builder,
 
-       \brief Construct all the primitive and hierarchical interfaces associated to a molecular model represented by an alpha-complex.
+       Construct all the primitive and hierarchical interfaces associated to a molecular model represented by an alpha-complex.,
 
        \details Initialized with the alpha-complex of a molecular
        model\, it first classify all the contacts of the primitive

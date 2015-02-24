@@ -1,9 +1,12 @@
 /**
-\newGTPackage{Union_of_balls_boundary_3, Here you should provide an overview of your package}
+\newGTPackage{Union_of_balls_boundary_3, F. Cazals and T. Dreyfus, Here you should provide an overview of your package}
 */
 
 /**
 \startPackageUserManual{Union_of_balls_boundary_3}
+
+\addLogoLegend{Union_of_balls_boundary_3}
+\sbl_add_authors{F. Cazals and T. Dreyfus}
 
 \tableofcontents
 

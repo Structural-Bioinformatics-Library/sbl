@@ -1,11 +1,12 @@
 /**
-\newGTPackage{Betti_numbers, Here you should put an abstract of your package}
+\newGTPackage{Betti_numbers, F. Cazals and T. Dreyfus, Here you should put an abstract of your package}
 */
 
 /**
 \startPackageUserManual{Betti_numbers}
 
 \addLogoLegend{Betti_numbers}
+\sbl_add_authors{F. Cazals and T. Dreyfus}
 
 \tableofcontents
 

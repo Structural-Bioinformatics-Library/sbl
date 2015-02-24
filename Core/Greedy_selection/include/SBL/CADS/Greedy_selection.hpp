@@ -85,10 +85,8 @@ namespace SBL
     class T_Greedy_selection;
 
     /**
-       \addPackageComponent{Greedy_selection,
-       \class T_Greedy_selection
-     
-       \brief Generic greedy selection algorithm of arrangements of cells.
+       \addPackageComponent{Greedy_selection, T_Greedy_selection,
+       Generic greedy selection algorithm of arrangements of cells.,
 
        \details Note that the algorithm uses arrangments of cells
        instead of cells: this is because we do not know for sure what is

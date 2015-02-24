@@ -95,13 +95,10 @@ namespace SBL
   {
 
     /**
-       \addPackageComponent{MolecularSystemLabelsTraits,
+       \addPackageComponent{MolecularSystemLabelsTraits, T_Chain_label_traits,
+       Model of MolecularSystemLabelTraits for chains.,
 
-       \struct T_Chain_label_traits
-
-       \brief Model of MolecularSystemLabelTraits for chains.
-
-       
+       \details ...       
        }
     */
     template <class Dummy = void>

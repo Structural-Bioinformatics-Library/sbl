@@ -1,11 +1,12 @@
 /**
-\newCSBPackage{Molecular_interfaces, Here you should put an abstract of your package}
+\newCSBPackage{Molecular_interfaces, F. Cazals and T. Dreyfus, Here you should put an abstract of your package}
 */
 
 /**
 \startPackageUserManual{Molecular_interfaces}
 
 \addLogoLegend{Molecular_interfaces}
+\sbl_add_authors{F. Cazals and T.Dreyfus}
 
 \tableofcontents
 

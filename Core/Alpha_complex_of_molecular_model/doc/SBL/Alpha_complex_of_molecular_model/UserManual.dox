@@ -1,8 +1,11 @@
-/** \newCSBPackage{Alpha_complex_of_molecular_model, Representation
+/** \newCSBPackage{Alpha_complex_of_molecular_model, F. Cazals and T. Dreyfus, Representation
 of a molecular model with a weighted \f$\alpha\f$-complex} */
 
 /**
 \startPackageUserManual{Alpha_complex_of_molecular_model}
+
+\addLogoLegend{Alpha_complex_of_molecular_model}
+\sbl_add_authors{F. Cazals and T. Dreyfus}
 
 \tableofcontents
 

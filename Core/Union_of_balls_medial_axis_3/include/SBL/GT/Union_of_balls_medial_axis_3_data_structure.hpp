@@ -411,11 +411,8 @@ namespace SBL
 
 
     /**
-       \addPackageComponent{Union_of_balls_medial_axis_3,
-     
-       \class T_Union_of_balls_medial_axis_3_data_structure
-     
-       \brief Representation of the medial-axis of the union of balls.
+       \addPackageComponent{Union_of_balls_medial_axis_3, T_Union_of_balls_medial_axis_3_data_structure,
+       Representation of the medial-axis of the union of balls.,
 
        \details For the moment\, I just link the halfedges to the
        bounding vertices. In the future\, it may be important to set the

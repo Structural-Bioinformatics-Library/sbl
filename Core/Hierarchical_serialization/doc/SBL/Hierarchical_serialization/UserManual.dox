@@ -1,11 +1,12 @@
 /**
-\newIOPackage{Hierarchical_serialization, Here you should put an abstract of your package}
+\newIOPackage{Hierarchical_serialization, F. Cazals and T. Dreyfus, Here you should put an abstract of your package}
 */
 
 /**
 \startPackageUserManual{Hierarchical_serialization}
 
 \addLogoLegend{Hierarchical_serialization}
+\sbl_add_authors{F. Cazals and T.Dreyfus}
 
 \tableofcontents
 

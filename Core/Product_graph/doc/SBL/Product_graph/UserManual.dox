@@ -1,11 +1,12 @@
 /**
-\newCADSPackage{Product_graph, Here you should put an abstract of your package}
+\newCADSPackage{Product_graph, F. Cazals and T. Dreyfus, Here you should put an abstract of your package}
 */
 
 /**
 \startPackageUserManual{Product_graph}
 
 \addLogoLegend{Product_graph}
+\sbl_add_authors{F. Cazals and T. Dreyfus}
 
 \tableofcontents
 

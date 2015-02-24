@@ -1,8 +1,11 @@
 /**
-\newModelsPackage{MolecularSystemLabelsTraits, Concept representing the labels of a molecular system}
+\newModelsPackage{MolecularSystemLabelsTraits, F. Cazals and T. Dreyfus, Concept representing the labels of a molecular system}
 */
 /**
 \startPackageUserManual{MolecularSystemLabelsTraits}
+
+\addLogoLegend{MolecularSystemLabelsTraits}
+\sbl_add_authors{F. Cazals and T. Dreyfus}
 
 \tableofcontents
 

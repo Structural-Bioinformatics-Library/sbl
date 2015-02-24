@@ -66,6 +66,8 @@ namespace SBL
        \addPackageComponent{Molecular_distances, T_Least_RMSD_cartesian,
        Model of Distances for defining distance between two conformations,
 
+       \details
+
        NT: should be (double\, float\, or even complex)
 
 
@@ -122,11 +124,10 @@ namespace SBL
     };//end class T_Least_RMSD_cartesian
 
     /**
-       \addPackageComponent{Molecular_distances,
+       \addPackageComponent{Molecular_distances, T_Least_RMSD_cartesian_with_chirality,
+       Model of Distances for defining distance between two conformations,
 
-       \class T_Least_RMSD_cartesian_with_chirality
-
-       \brief  Model of Distances for defining distance between two conformations
+       \details 
 
        NT: should be (double\, float\, or even complex)
 

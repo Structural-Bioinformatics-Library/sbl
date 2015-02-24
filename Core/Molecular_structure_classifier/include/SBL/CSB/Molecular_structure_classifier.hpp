@@ -72,11 +72,8 @@ namespace SBL
     
 
     /**
-       \addPackageComponent{Molecular_structure_classifier,
-     
-       \class T_Molecular_structure_classifier
-
-       \brief Classify the particles of molecular systems that are at a given interface.
+       \addPackageComponent{Molecular_structure_classifier, T_Molecular_structure_classifier,
+       Classify the particles of molecular systems that are at a given interface.,
 
        \details Data structure classifying the set of vertices and edges
        located at the interface between the partners. It also finalizes

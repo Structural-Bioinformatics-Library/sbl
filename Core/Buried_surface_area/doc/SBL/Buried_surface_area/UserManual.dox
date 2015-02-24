@@ -1,11 +1,12 @@
 /**
-\newCSBPackage{Buried_surface_area, Here you should put an abstract of your package}
+\newCSBPackage{Buried_surface_area, F. Cazals and T. Dreyfus, Here you should put an abstract of your package}
 */
 
 /**
 \startPackageUserManual{Buried_surface_area}
 
 \addLogoLegend{Buried_surface_area}
+\sbl_add_authors{F. Cazals and T. Dreyfus}
 
 \tableofcontents
 

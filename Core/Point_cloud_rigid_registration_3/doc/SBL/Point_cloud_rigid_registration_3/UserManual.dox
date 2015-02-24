@@ -1,11 +1,12 @@
 /**
-\newGTPackage{Point_cloud_rigid_registration_3, Here you should put an abstract of your package}
+\newGTPackage{Point_cloud_rigid_registration_3, F. Cazals and T. Dreyfus, Here you should put an abstract of your package}
 */
 
 /**
 \startPackageUserManual{Point_cloud_rigid_registration_3}
 
 \addLogoLegend{Point_cloud_rigid_registration_3}
+\sbl_add_authors{F. Cazals and T. Dreyfus}
 
 \tableofcontents
 

@@ -1,8 +1,11 @@
 /**
-\newGTPackage{Spherical_kernel_extension_3, Supplemental predicates and constructions for the CGAL Spherical_kernel_3}
+\newGTPackage{Spherical_kernel_extension_3, F. Cazals and T. Dreyfus, Supplemental predicates and constructions for the CGAL Spherical_kernel_3}
 */
 /**
 \startPackageUserManual{Spherical_kernel_extension_3}
+
+\addLogoLegend{Spherical_kernel_extension_3}
+\sbl_add_authors{F. Cazals and T. Dreyfus}
 
 \tableofcontents
 

@@ -1,10 +1,11 @@
 /**
-\newCADSPackage{Dijkstra_shortest_paths_with_landmarks, Here you should put an abstract of your package}
+\newCADSPackage{Dijkstra_shortest_paths_with_landmarks, F. Cazals and T.Dreyfus and A. Lheritier, Here you should put an abstract of your package}
 */
 
 /**
 \startPackageUserManual{Dijkstra_shortest_paths_with_landmarks}
 
+\sbl_add_authors{F. Cazals and T.Dreyfus and A. Lheritier}
 \addLogoLegend{Dijkstra_shortest_paths_with_landmarks}
 
 \tableofcontents

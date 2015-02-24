@@ -1,11 +1,12 @@
 /**
-\newIOPackage{Molecular_drawers, Here you should put an abstract of your package}
+\newIOPackage{Molecular_drawers, F. Cazals and T. Dreyfus, Here you should put an abstract of your package}
 */
 
 /**
 \startPackageUserManual{Molecular_drawers}
 
 \addLogoLegend{Molecular_drawers}
+\sbl_add_authors{F. Cazals and T.Dreyfus}
 
 \tableofcontents
 

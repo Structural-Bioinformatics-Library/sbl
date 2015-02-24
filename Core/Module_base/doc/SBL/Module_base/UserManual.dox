@@ -1,11 +1,12 @@
 /**
-\newModulesPackage{Module_base, Here you should put an abstract of your package}
+\newModulesPackage{Module_base, F. Cazals and T. Dreyfus, Here you should put an abstract of your package}
 */
 
 /**
 \startPackageUserManual{Module_base}
 
 \addLogoLegend{Module_base}
+\sbl_add_authors{F. Cazals and T.Dreyfus}
 
 \tableofcontents
 

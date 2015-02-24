@@ -1,11 +1,12 @@
 /**
-\newCADSPackage{Ordered_forest_edit_distance, Here you should put an abstract of your package}
+\newCADSPackage{Ordered_forest_edit_distance, F. Cazals and T. Dreyfus and N. Malod-Dognin, Here you should put an abstract of your package}
 */
 
 /**
 \startPackageUserManual{Ordered_forest_edit_distance}
 
 \addLogoLegend{Ordered_forest_edit_distance}
+\sbl_add_authors{F. Cazals and T. Dreyfus and N. Malod-Dognin}
 
 \tableofcontents
 
