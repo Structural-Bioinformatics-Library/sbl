@@ -129,12 +129,6 @@ namespace SBL
     
     public:
 
-      //! \copydoc SBL::Modules::Module_base::get_options(void)const
-      inline const boost::program_options::options_description* get_options(void)const;
-
-      //! \copydoc SBL::Modules::Module_base::get_options(void)
-      inline boost::program_options::options_description*& get_options(void);
-
       //! \copydoc SBL::Modules::Module_base::check_options
       inline bool check_options(std::string& message)const;
 
@@ -233,22 +227,6 @@ namespace SBL
     get_name(void)const
     {
       return "SBL::Modules::T_Module_disjunction";
-    }
-
-    template <class ModuleOrLoader1, class ModuleOrLoader2>
-    const boost::program_options::options_description*
-    T_Module_disjunction<ModuleOrLoader1, ModuleOrLoader2>:: 
-    get_options(void)const
-    {
-      return Base::get_options();
-    }
-
-    template <class ModuleOrLoader1, class ModuleOrLoader2>
-    boost::program_options::options_description*&
-    T_Module_disjunction<ModuleOrLoader1, ModuleOrLoader2>:: 
-    get_options(void)
-    {
-      return Base::get_options();
     }
 
     template <class ModuleOrLoader1, class ModuleOrLoader2>

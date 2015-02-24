@@ -114,9 +114,6 @@ namespace SBL
        \tparam ModuleTraits Model of a traits class
        defining the types used in the manager (see
        T_Conformational_clustering_traits).
-
-       TODO: a faire revivre: le nb_trees et le delta_height
-
        }
     */
     template <class ModuleTraits, class MorseSmaleWittenChainComplex = typename ModuleTraits::Morse_Smale_Witten_chain_complex>
@@ -1377,6 +1374,8 @@ namespace SBL
 	}
     }
 
+    //! \cond INTERNAL_PUBLIC_METHODS
+
     template <class ModuleTraits>
     T_Morse_theory_based_analyzer_for_vertex_weighted_graph_module<ModuleTraits>::
     T_Morse_theory_based_analyzer_for_vertex_weighted_graph_module(void)
@@ -1385,7 +1384,7 @@ namespace SBL
 	m_Morse_function(NULL)
     {
     }
-
+    
     template <class ModuleTraits>
     T_Morse_theory_based_analyzer_for_vertex_weighted_graph_module<ModuleTraits>::
     T_Morse_theory_based_analyzer_for_vertex_weighted_graph_module(const Self& other)
