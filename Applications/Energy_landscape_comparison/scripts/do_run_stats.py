@@ -243,6 +243,7 @@ class Energy_landscape_comparison_stats_maker:
 
         min_med_max_cost_keys = self.get_min_med_max_ratio_keys(cost_cc_dict)
         min_max_flow_keys = self.get_min_max_keys(flow_dict)
+        min_med_max_flow_keys = self.get_min_med_max_ratio_keys(flow_dict)
 
         min_med_max_vcon_keys = self.get_min_med_max_keys(vertices_dict)
         min_med_max_econ_keys = self.get_min_med_max_keys(edges_dict)
@@ -259,6 +260,11 @@ class Energy_landscape_comparison_stats_maker:
         print "min of costs ratio   : %s %s %.2f" % (self.get_real_name(min_med_max_cost_keys[0][0]), self.get_real_name(min_med_max_cost_keys[0][1]), cost_cc_dict[min_med_max_cost_keys[0][0]][min_med_max_cost_keys[0][1]]/cost_cc_dict[min_med_max_cost_keys[0][1]][min_med_max_cost_keys[0][0]])
         print "median of costs ratio: %s %s %.2f" % (self.get_real_name(min_med_max_cost_keys[1][0]), self.get_real_name(min_med_max_cost_keys[1][1]), cost_cc_dict[min_med_max_cost_keys[1][0]][min_med_max_cost_keys[1][1]]/cost_cc_dict[min_med_max_cost_keys[1][1]][min_med_max_cost_keys[1][0]])
         print "max of costs ratio   : %s %s %.2f" % (self.get_real_name(min_med_max_cost_keys[2][0]), self.get_real_name(min_med_max_cost_keys[2][1]), cost_cc_dict[min_med_max_cost_keys[2][0]][min_med_max_cost_keys[2][1]]/cost_cc_dict[min_med_max_cost_keys[2][1]][min_med_max_cost_keys[2][0]])
+
+        print "min of flows ratio   : %s %s %.2f" % (self.get_real_name(min_med_max_flow_keys[0][0]), self.get_real_name(min_med_max_flow_keys[0][1]), flow_dict[min_med_max_flow_keys[0][0]][min_med_max_flow_keys[0][1]]/flow_dict[min_med_max_flow_keys[0][1]][min_med_max_flow_keys[0][0]])
+        print "median of flows ratio: %s %s %.2f" % (self.get_real_name(min_med_max_flow_keys[1][0]), self.get_real_name(min_med_max_flow_keys[1][1]), flow_dict[min_med_max_flow_keys[1][0]][min_med_max_flow_keys[1][1]]/flow_dict[min_med_max_flow_keys[1][1]][min_med_max_flow_keys[1][0]])
+        print "max of flows ratio   : %s %s %.2f" % (self.get_real_name(min_med_max_flow_keys[2][0]), self.get_real_name(min_med_max_flow_keys[2][1]), flow_dict[min_med_max_flow_keys[2][0]][min_med_max_flow_keys[2][1]]/flow_dict[min_med_max_flow_keys[2][1]][min_med_max_flow_keys[2][0]])
+
         print "min of max of flows  : %s %s %.2f" % (self.get_real_name(min_max_flow_keys[1][0]), self.get_real_name(min_max_flow_keys[1][1]), flow_dict[min_max_flow_keys[1][0]][min_max_flow_keys[1][1]])
         print "max of min of flows  : %s %s %.2f" % (self.get_real_name(min_max_flow_keys[0][0]), self.get_real_name(min_max_flow_keys[0][1]), flow_dict[min_max_flow_keys[0][0]][min_max_flow_keys[0][1]])
 
