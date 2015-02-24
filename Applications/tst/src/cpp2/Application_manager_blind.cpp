@@ -962,21 +962,29 @@ void Application_manager_blind::switching_application(boost::archive::xml_oarchi
 //         e.pfs = &ss_pfsS;
 //         all_experts.push_back(e);
 
-/////////// EFFICIENT SWITCH DEFAULT
+/////////// EFFICIENT SWITCH DEFAULT stdCore
       
-    cout<<"Creating SSWITCHDEF PFS"<<endl;
+    cout<<"Creating stdCore SSWITCHDEF PFS"<<endl;
     PFSPtrVec experts_non_final, experts_final;//experts are cloned when inserted in the mixture
     experts_non_final.push_back(const_pfs);
     experts_final.push_back(&bma_pfs);
-    stdCore<WP> dummyStd;
+    StdCore<WP> *stdCore=new StdCore<WP>;
     SWITCHPFS sws_pfs_std(experts_non_final.begin(),experts_non_final.end(),
-                       experts_final.begin(),experts_final.end(), alphaCard, dummyStd);
-    
-    
-    ////if we use a randomized knn, it can happen that gain(bma)<gain(knn_pfs)-1
-    ////since the experts are cloned, the random sequence will be different for the "same" expert
-    
+                       experts_final.begin(),experts_final.end(), alphaCard, stdCore);
     e.pfs = &sws_pfs_std;
+    all_experts.push_back(e);
+
+/////////// EFFICIENT SWITCH DEFAULT unifCore
+      
+    cout<<"Creating unifCore SSWITCHDEF PFS"<<endl;
+    //PFSPtrVec experts_non_final, experts_final;//experts are cloned when inserted in the mixture
+    //experts_non_final.push_back(const_pfs);
+    //experts_final.push_back(&bma_pfs);
+    //parameter is the horizon
+    UnifCore<WP> *unifCore=new UnifCore<WP>(pc.get_end_sym_type()-pc.get_begin_sym_type());
+    SWITCHPFS sws_pfs_unif(experts_non_final.begin(),experts_non_final.end(),
+                       experts_final.begin(),experts_final.end(), alphaCard, unifCore);
+    e.pfs = &sws_pfs_unif;
     all_experts.push_back(e);
 
       

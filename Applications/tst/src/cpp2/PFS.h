@@ -263,12 +263,12 @@ protected:
 
 /// switch distribution.
 template <class WP>
-class stdCore: public SwitchCore<WP>{
+class StdCore: public SwitchCore<WP>{
 public:
   
   typedef SwitchCore<WP> Parent;
   
-  stdCore():Parent(){}
+  StdCore():Parent(){}
   
 //   stdCore(size_type K_switching, size_type K_stable):Parent(K_switching,K_stable){
 //     std::cout<<"BUILDING a stdCore"<<std::endl;
@@ -279,13 +279,50 @@ public:
   //mu(1) means final switch occurs after observing symbol 1
   //mu(0) means final switch occurs before starting
   WP mu(size_type n){ 
-    std::cout<<"overriden mu"<<std::endl;
+    //std::cout<<"overriden mu"<<std::endl;
     return WP(1.0)/WP(n+2);
   }
   
   //tau(n) returns the conditional probability tau(T=n | T>=n)
   WP tau(size_type n){
-    std::cout<<"overriden tau"<<std::endl;
+    //std::cout<<"overriden tau"<<std::endl;
+    return WP(1.0);
+  }
+
+  
+
+};
+
+
+/// switch distribution.
+template <class WP>
+class UnifCore: public SwitchCore<WP>{
+  size_type horizon;
+public:
+  
+  typedef SwitchCore<WP> Parent;
+  
+  UnifCore(size_type h):Parent(),horizon(h){}
+  
+//   stdCore(size_type K_switching, size_type K_stable):Parent(K_switching,K_stable){
+//     std::cout<<"BUILDING a stdCore"<<std::endl;
+//   }
+
+
+  //mu() returns the conditional probability mu(M=m | M >= m)
+  //mu(1) means final switch occurs after observing symbol 1
+  //mu(0) means final switch occurs before starting
+  WP mu(size_type n){ 
+    //std::cout<<"overriden mu"<<std::endl;
+    if(n==horizon)
+      return WP(1.0);//this value shouldn't be used
+    else
+      return WP(1.0)/WP(horizon-n);
+  }
+  
+  //tau(n) returns the conditional probability tau(T=n | T>=n)
+  WP tau(size_type n){
+    //std::cout<<"overriden tau"<<std::endl;
     return WP(1.0);
   }
 
@@ -887,11 +924,11 @@ template <class Sym_type, class Ctxt, class WP,class Sym_iterator, class Ctxt_it
     template <class Iterator, class SWCore> //templates in constructor must be deduced from parameters , hence dummy is used
       SwitchDefault(Iterator PFS_nonfinal_ptr_beg, Iterator PFS_nonfinal_ptr_end,
                     Iterator PFS_final_ptr_beg, Iterator PFS_final_ptr_end,
-                    Sym_type alphaCard, SWCore &dummy):Parent(alphaCard){
+                    Sym_type alphaCard, SWCore *sw_core):Parent(alphaCard){
 
       size_type Kst=std::distance(PFS_final_ptr_beg,PFS_final_ptr_end); //stable 
       size_type Ksw=std::distance(PFS_nonfinal_ptr_beg,PFS_nonfinal_ptr_end);
-      SWCore *sw_core=new SWCore();
+      //SWCore *sw_core=new SWCore();
       sw_core->init(Ksw,Kst);
 
       
