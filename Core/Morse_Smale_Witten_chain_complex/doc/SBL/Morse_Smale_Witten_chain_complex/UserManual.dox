@@ -340,7 +340,13 @@ Simplification:
    cancel_pair(Critical_vertex u, Critical_vertex v) : remove u and v
    from the complex, and add the stable manifolds to the corresponding
    stable manifold. It also connect the critical vertices that should
-   be connected.
+   be connected. Note that after this operation, it is possible that
+   there are remaining 1-saddles are connected to a unique
+   minimum. For example, if 2 minima have two common incident
+   1-saddles, removing a pair (minimum, 1-saddle) will lead to a
+   remaining 1-saddle connected to only one minimum. In such a case,
+   those 1-saddles cannot be part of a pair (minimum, 1-saddle), so
+   that we can remove them safely, that is what we do.
 
 -- OutputIterator
    cancel_pairs(InputIterator begin, InputIterator end,

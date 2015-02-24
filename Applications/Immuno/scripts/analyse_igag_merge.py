@@ -16,22 +16,10 @@ import igag_analysis as igag
 import plot_utils as plots
 import analysis_utils as utils
 
-# RND_CONST = 1
-# RND_PRCT_CONST = 1
-
 font = {'size': 20}
 mpl.rc('font', **font)
 
-# size for figures with one plot
-# UNIT_FIG_WIDTH = 11
-# UNIT_FIG_HEIGHT = 9
-# base proportions for figures with multiple plots
-# MUL_FIG_WIDTH = 9
-# MUL_FIG_HEIGHT = 7
-
-
 # NB: all stats are made on the Ig side if not specified otherwise
-
 
 # Gathering data
 #i################################################################################
@@ -164,6 +152,8 @@ curvature_Ag = []
 curvature_IG = []
 ag_size = []
 resolutions = []
+
+ratio_cdr_atoms_at_interface = {}
 
 
 # filling the containers
@@ -412,6 +402,13 @@ for entry in col.dataset.entries:
     ag_type = entry.categories["ag_type"]
     ag_type_list.append(ag_type)
 
+    for cdr_label in entry.cdr_labels:
+        nb_interface_cdr_atoms = entry.hierarchical_data_nb_atoms_at_interface[cdr_label]
+        nb_cdr_atoms = entry.hierarchical_data_nb_atoms_by_cdr[cdr_label]
+        if cdr_label not in ratio_cdr_atoms_at_interface:
+            ratio_cdr_atoms_at_interface[cdr_label] = []
+        ratio_cdr_atoms_at_interface[cdr_label].append(utils.safediv(nb_interface_cdr_atoms, nb_cdr_atoms))
+
     ###
 
     if not hierarchical_labels:
@@ -619,6 +616,8 @@ ax = plots.prepare_scatterplot(ratio_IG, ratio_Ag, "", "BSA per atom, IG binding
 fig.tight_layout()
 fig.savefig("all__bsa_per_atom_IGside_vs_Agside_heatmap.pdf", type="pdf")
 
+# histogram of ratio of atoms at interface by CDR
+plots.make_fig_and_print_stats_of_ratio_of_cdr_atoms_at_interface(ratio_cdr_atoms_at_interface)
 
 # number of atoms at interface vs bsa of interface
 plots.make_fig_and_stats_general_correlations(bsa_IG, atoms_IG, r"BSA ($\AA^2$)", 

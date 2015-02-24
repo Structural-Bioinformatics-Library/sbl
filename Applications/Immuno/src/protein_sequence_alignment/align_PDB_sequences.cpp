@@ -1,6 +1,8 @@
 // file main.cpp
 
 #include <iostream>
+#include <fstream>
+#include <sstream>
 
 #include "PDB_sequence_alignment.hpp"
 
@@ -9,15 +11,28 @@ int main (int argc, char **argv)
   T_PDB_sequence_alignment<Emboss_needle_markx10_alignment_traits> alignment;
   alignment.parse_command_line(argc, argv);
   alignment.align();
+  std::string outdir_and_prefix = alignment.get_outdir_and_prefix();
+  
+  std::stringstream ss;
+  ss << outdir_and_prefix << "atom_matchings.txt";
+  std::string atom_matchings_filename = ss.str();
+  ss.str(""); ss.clear();
+  ss << outdir_and_prefix << "residue_matchings.txt";
+  std::string residue_matchings_filename = ss.str();
 
-  unsigned match = alignment.get_number_of_residue_matches()
-    , mismatch = alignment.get_number_of_residue_mismatches()
-    , gmismatch = alignment.get_number_of_residue_gap_mismatches()
-    , total = match + mismatch + gmismatch;
+  std::cout <<  atom_matchings_filename << std::endl;
+  std::cout <<  residue_matchings_filename << std::endl;
+  
+  unsigned match = alignment.get_number_of_residue_matches();
+  unsigned mismatch = alignment.get_number_of_residue_mismatches();
+  unsigned gmismatch = alignment.get_number_of_residue_gap_mismatches();
+  unsigned total = match + mismatch + gmismatch;
+
   // identity proportion
   std::cout << "# Identity: " <<  float(match) / total<< std::endl;
   std::cout << std::endl << "# Atom matches" << std::endl;
   std::vector<std::pair<unsigned, unsigned> > atom_matches = alignment.get_atom_matches();
+  std::vector<std::pair<int, int> > residue_matches =  alignment.get_residue_seq_num_matches();
 
   // std::vector<char> chains_ids = alignment.get_chain_ids();
   // std::cout << "# " << chains_ids[0] << " " << chains_ids[1]  << std::endl;

@@ -8,7 +8,7 @@ import subprocess
 Runs various SBL programs to data to be analysed in the context of affinity prediction
 """
 
-# DONOTRUN: check everything beforehands :)
+DONOTRUN: check everything beforehands :)
 
 #i################################################################################
 # Command-line, checks and globals
