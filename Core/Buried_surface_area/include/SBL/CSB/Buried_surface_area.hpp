@@ -43,8 +43,8 @@
 #include <SBL/CSB/Molecular_structure_traits.hpp>
 #endif
 
-#ifndef _SBL_GT_UNION_OF_BALLS_VOLUME_3_HPP_
-#include <SBL/GT/Union_of_balls_volume_3.hpp>
+#ifndef _SBL_GT_UNION_OF_BALLS_SURFACE_VOLUME_3_HPP_
+#include <SBL/GT/Union_of_balls_surface_volume_3.hpp>
 #endif
 
 #ifndef _STL_MAP_
@@ -133,7 +133,7 @@ namespace SBL
 				       Algebraic_kernel_for_spheres_2_3>           Spherical_kernel_3;
 #endif
 
-      typedef GT::T_Union_of_balls_volume_3<Alpha_complex, Spherical_kernel_3>     Union_of_balls_volume_3;
+      typedef GT::T_Union_of_balls_surface_volume_3<Alpha_complex, Spherical_kernel_3>     Union_of_balls_surface_volume_3;
 
       typedef std::map<Partner_label, FT>                                          Partner_surfaces_map;
 
@@ -148,7 +148,7 @@ namespace SBL
     
       Alpha_complex*             m_alpha_complex;
 
-      Union_of_balls_volume_3*   m_volume;
+      Union_of_balls_surface_volume_3*   m_volume;
 
       Partner_surfaces_map       m_partner_surfaces;
 
@@ -178,7 +178,7 @@ namespace SBL
     private:
 
       inline FT compute_buried_surface_area(Partner_label partner,
-					    Union_of_balls_volume_3& volume_partner, 
+					    Union_of_balls_surface_volume_3& volume_partner, 
 					    const Particles_map& particles_map_partner)const;
 
       inline void build_for_partner(Partner_label partner);
@@ -230,7 +230,7 @@ namespace SBL
 				       Algebraic_kernel_for_spheres_2_3>        Spherical_kernel_3;
 #endif
 
-      typedef GT::T_Union_of_balls_volume_3<Alpha_complex, Spherical_kernel_3>  Union_of_balls_volume_3;
+      typedef GT::T_Union_of_balls_surface_volume_3<Alpha_complex, Spherical_kernel_3>  Union_of_balls_surface_volume_3;
 
       typedef std::map<Particle_handle_with_order, Particle_handle>             Particles_map;
 
@@ -238,7 +238,7 @@ namespace SBL
     
       Alpha_complex*             m_alpha_complex;
 
-      Union_of_balls_volume_3*   m_volume;
+      Union_of_balls_surface_volume_3*   m_volume;
 
       bool                       m_is_internal_alpha_complex;
 
@@ -269,7 +269,7 @@ namespace SBL
     T_Buried_surface_area_with_labels<ParticleWithSystemLabelTraits, FT>::
     T_Buried_surface_area_with_labels(Alpha_complex& alpha_complex)
       : m_alpha_complex(&alpha_complex),
-	m_volume(new Union_of_balls_volume_3(alpha_complex))
+	m_volume(new Union_of_balls_surface_volume_3(alpha_complex))
     {
       this->build();
     }
@@ -304,7 +304,7 @@ namespace SBL
     FT
     T_Buried_surface_area_with_labels<ParticleWithSystemLabelTraits, FT>::
     compute_buried_surface_area(Partner_label partner, 
-				Union_of_balls_volume_3& volume_partner, 
+				Union_of_balls_surface_volume_3& volume_partner, 
 				const Particles_map& particles_map_partner)const
     {
       FT area = 0;
@@ -380,7 +380,7 @@ namespace SBL
 	  }
 
       Alpha_complex alpha_complex_partner(T_partner, this->m_alpha_complex->get_alpha());
-      Union_of_balls_volume_3 volume_partner(alpha_complex_partner);
+      Union_of_balls_surface_volume_3 volume_partner(alpha_complex_partner);
 
       //For each primitive label having partner as ancestor, compute its bsa.
       for(typename Partner_labels_forest::Descendant_primitive_labels_iterator 
@@ -405,7 +405,7 @@ namespace SBL
     T_Buried_surface_area_without_label<ParticleWithSystemLabelTraits, FT>::
     T_Buried_surface_area_without_label(Alpha_complex& alpha_complex)
       : m_alpha_complex(&alpha_complex),
-	m_volume(new Union_of_balls_volume_3(alpha_complex)),
+	m_volume(new Union_of_balls_surface_volume_3(alpha_complex)),
 	m_is_internal_alpha_complex(false)
     {
     }
@@ -425,7 +425,7 @@ namespace SBL
       for(InputIterator it = begin; it != end; it++)
 	T.insert(*it);
       this->m_alpha_complex = new Alpha_complex(T, alpha);
-      this->m_volume = new Union_of_balls_volume_3(*this->m_alpha_complex);
+      this->m_volume = new Union_of_balls_surface_volume_3(*this->m_alpha_complex);
     }
 
     template <class ParticleTraits, class FT>
@@ -471,7 +471,7 @@ namespace SBL
       if(alpha_complex_partner.number_of_vertices() == 0)
 	return 0;
 	
-      Union_of_balls_volume_3 volume_partner(alpha_complex_partner);
+      Union_of_balls_surface_volume_3 volume_partner(alpha_complex_partner);
 
       FT area = 0;
       for(typename Alpha_complex::Finite_vertices_iterator 

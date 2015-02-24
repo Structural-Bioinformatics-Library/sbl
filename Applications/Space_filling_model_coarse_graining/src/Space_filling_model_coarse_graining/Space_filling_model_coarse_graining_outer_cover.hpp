@@ -54,8 +54,8 @@
 #include <CGAL/squared_distance_3.h>
 #endif
 
-#ifndef _SBL_GT_UNION_OF_BALLS_VOLUME_3_HPP_
-#include <SBL/GT/Union_of_balls_volume_3.hpp>
+#ifndef _SBL_GT_UNION_OF_BALLS_SURFACE_VOLUME_3_HPP_
+#include <SBL/GT/Union_of_balls_surface_volume_3.hpp>
 #endif   
 
 /**
@@ -120,7 +120,7 @@ private:
   typedef CGAL::Spherical_kernel_3<CGAL::Simple_cartesian<CGAL::Interval_nt<false> > , AK> SK;
 
   //! Computation of surface area and volume of a set of 3D balls.
-  typedef SBL::GT::T_Union_of_balls_volume_3<AlphaComplex3, SK>                            Union_of_balls_volume_3;
+  typedef SBL::GT::T_Union_of_balls_surface_volume_3<AlphaComplex3, SK>                            Union_of_balls_surface_volume_3;
 
   //! \name Constructors
   //! @{
@@ -344,7 +344,7 @@ sort_apollonius_cells_with_volume_increment(std::vector<Apollonius_cell*>& apoll
   std::vector<Sphere_3> spheres;
   for(unsigned i = 0; i < apollonius_cells.size(); i++)
     spheres.push_back(apollonius_cells[i]->get_sphere());
-  Union_of_balls_volume_3 volume(spheres.begin(), spheres.end());
+  Union_of_balls_surface_volume_3 volume(spheres.begin(), spheres.end());
   FT total = 0;
   for(unsigned i = 0; i < apollonius_cells.size(); i++)
     {

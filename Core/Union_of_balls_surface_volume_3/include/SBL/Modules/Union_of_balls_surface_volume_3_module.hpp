@@ -59,8 +59,8 @@
 #include <CGAL/Spherical_kernel_3.h>
 #endif
 
-#ifndef  _SBL_GT_UNION_OF_BALLS_VOLUME_3_HPP_
-#include <SBL/GT/Union_of_balls_volume_3.hpp>
+#ifndef  _SBL_GT_UNION_OF_BALLS_SURFACE_VOLUME_3_HPP_
+#include <SBL/GT/Union_of_balls_surface_volume_3.hpp>
 #endif
 
 #ifndef _SBL_MODULES_MODULE_BASE_HPP_
@@ -119,7 +119,7 @@ namespace SBL
        
        The package \refPackage{Union_of_balls_surface_volume_3}
        provides the class
-       SBL::GT::T_Union_of_balls_volume_3<\TParam{AlphaComplex3}\,
+       SBL::GT::T_Union_of_balls_surface_volume_3<\TParam{AlphaComplex3}\,
        \TParam{SphericalKernel3}\, \TParam{UnionOfBallsBoundary3}>
        computing the volume of all the restrictions of an input set of
        balls. The first parameter is a model of the
@@ -205,13 +205,13 @@ namespace SBL
 				       Algebraic_kernel_interval>               Spherical_kernel_3_interval;
 
       //! \brief Computation of volume and surface area of the union of 3D balls as most exact as possible.
-      //! \copydetails SBL::GT::T_Union_of_balls_volume_3
-      typedef SBL::GT::T_Union_of_balls_volume_3
+      //! \copydetails SBL::GT::T_Union_of_balls_surface_volume_3
+      typedef SBL::GT::T_Union_of_balls_surface_volume_3
       <Alpha_complex, Spherical_kernel_3_exact>                                 Union_of_balls_surface_volume_3_SK_exact;
 
       //! \brief Computation of volume and surface area of the union of 3D balls using interval arithmetics.
-      //! \copydetails SBL::GT::T_Union_of_balls_volume_3
-      typedef SBL::GT::T_Union_of_balls_volume_3
+      //! \copydetails SBL::GT::T_Union_of_balls_surface_volume_3
+      typedef SBL::GT::T_Union_of_balls_surface_volume_3
       <Alpha_complex, Spherical_kernel_3_interval>                              Union_of_balls_surface_volume_3_SK_interval;
 
       //! \copydoc SBL::GT::T_Union_of_balls_boundary_3_data_structure

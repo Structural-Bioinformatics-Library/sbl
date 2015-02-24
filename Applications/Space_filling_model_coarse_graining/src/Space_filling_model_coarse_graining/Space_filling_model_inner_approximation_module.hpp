@@ -240,7 +240,7 @@ namespace SBL
 				       Algebraic_kernel_interval>                        Spherical_kernel_3;
 #endif
 
-      typedef SBL::GT::T_Union_of_balls_volume_3<Alpha_complex, Spherical_kernel_3>      Union_of_balls_surface_volume_3;
+      typedef SBL::GT::T_Union_of_balls_surface_volume_3<Alpha_complex, Spherical_kernel_3>      Union_of_balls_surface_volume_3;
 
 #ifdef SBL_INCREMENTAL_GREEDY
       //! Incremental version of the greedy selection algorithm (use \#define SBL_INCREMENTAL_GREEDY) (see \refPackage{Greedy_selection}).

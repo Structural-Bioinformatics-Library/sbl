@@ -94,7 +94,7 @@ private:
   typedef CGAL::Spherical_kernel_3<CGAL::Simple_cartesian<CGAL::Interval_nt<false> > , AK> SK;
 
   //! Computation of surface area and volume of a set of 3D balls.
-  typedef SBL::GT::T_Union_of_balls_volume_3<AlphaComplex3, SK>                   Union_of_balls_volume_3;
+  typedef SBL::GT::T_Union_of_balls_surface_volume_3<AlphaComplex3, SK>                   Union_of_balls_surface_volume_3;
 
   //! @}
   //! \name Constructors
@@ -148,8 +148,8 @@ operator()
 {
   std::vector<Sphere_3> spheres_lower(begin_inner, end_inner);
   std::vector<Sphere_3> spheres_upper(begin_outer, end_outer);
-  Union_of_balls_volume_3 volume_inner(begin_inner, end_inner);
-  Union_of_balls_volume_3 volume_outer(begin_outer, end_outer);
+  Union_of_balls_surface_volume_3 volume_inner(begin_inner, end_inner);
+  Union_of_balls_surface_volume_3 volume_outer(begin_outer, end_outer);
 
   FT lower_volume = CGAL::to_double(volume_inner.volume());
   FT upper_volume = CGAL::to_double(volume_outer.volume());
@@ -174,8 +174,8 @@ operator()
       if(radii_not_evolving_anymore)
 	continue;
 
-      Union_of_balls_volume_3 volume_interpolated(spheres_interpolated.begin(), 
-						  spheres_interpolated.end());
+      Union_of_balls_surface_volume_3 volume_interpolated(spheres_interpolated.begin(), 
+							  spheres_interpolated.end());
       FT interpolated_volume = CGAL::to_double(volume_interpolated.volume());
 
       if(interpolated_volume < volume)
