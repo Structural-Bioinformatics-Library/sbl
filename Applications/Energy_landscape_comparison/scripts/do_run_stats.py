@@ -341,9 +341,9 @@ class Energy_landscape_comparison_stats_maker:
         fp.write("fit g(x) ifname using 3:5 via m_two,b_two\n")
         fp.write("fit h(x) ifname using 4:5 via m_three,b_three\n")
 
-        fp.write("plot ifname using 3:4 title \"EMD vs EMD-CC: data\", f(x) title \"EMD vs EMD-CC: linear fit\",\\\n")
-        fp.write("     ifname using 3:5 title \"EMD vs EMD-CCsym: data\", g(x) title \"EMD vs EMD-CCsym: linear fit\",\\\n")
-        fp.write("     ifname using 4:5 title \"EMD-CC vs EMD-CCsym: data\", h(x) title \"EMD-CC vs EMD-CCsym: linear fit\"\n")
+        fp.write("plot ifname using 3:4 title \"EMD-LP vs EMD-CCC-G: data\", f(x) title \"EMD-LP vs EMD-CCC-G: linear fit\",\\\n")
+        fp.write("     ifname using 3:5 title \"EMD-LP vs EMD-CCC-Gsym: data\", g(x) title \"EMD-LP vs EMD-CCC-Gsym: linear fit\",\\\n")
+        fp.write("     ifname using 4:5 title \"EMD-CCC-G vs EMD-CCC-Gsym: data\", h(x) title \"EMD-CCC-G vs EMD-CCC-Gsym: linear fit\"\n")
 
         fp.write("set term x11\n")
         fp.write("replot\n")
