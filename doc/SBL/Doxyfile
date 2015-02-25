@@ -1800,24 +1800,15 @@ TEMPLATE_RELATIONS     = NO
 # will result in a user-defined paragraph with heading "Side Effects:".
 # You can put \n's in the value part of an alias to insert newlines.
 
-####################################
-# ALIASES FOR NAMING THE PART OF SBL
-####################################
-
-ALIASES                 ="SBL=SBL"
-ALIASES                +="SBLC=\ref sbl-core"
-ALIASES                +="SBLM=\ref sbl-models"
-ALIASES                +="SBLA=\ref sbl-applications"
-
 ############################
-# (PRIVATE) PACKAGE BUILDING
+# (PRIVATE) PACKAGE DOC BUILDING
 ############################
 
 #Defines a new Package by creating a new group and initializing the main page of the package.
 ALIASES                += "sbl_def_package{3}=\defgroup \1-package \1 \n @{ \brief \2 <br /> \sbl_ref_reference_manual{\1} -- \sbl_ref_user_manual{\1} . \sbl_add_authors{\3} <br /> \sbl_add_logo{\1} \n  Main classes:  \n  @}"
 
 ###########################
-# (PUBLIC) PACKAGE BUILDING
+# (PUBLIC) PACKAGE DOC BUILDING
 ###########################
 
 #Defines a new package in Core::CADS by creating its main page, its reference manual, and adding a new group to the CADS group
@@ -1853,18 +1844,8 @@ ALIASES                += "sbl_new_Data_package{3}=\sbl_def_reference_manual{\1}
 #Defines a new package in Large Assemblies by creating its main page, its reference manual, and adding a new group to the Assemblies group
 ALIASES                += "sbl_new_Assemblies_package{3}=\sbl_def_reference_manual{\1} \n \addtogroup sbl-applications-assemblies \n @{ \n \sbl_def_package{\1, \3, \2} \n @}"
 
-#############################
-# (PUBLIC) PACKAGE REFERENCES
-#############################
-
-#Links to the main page of the input package
-ALIASES                += "sbl_ref_package{1}=\ref \1-package"
-
-#Links to the main page of the input package through a reference name that is the second input 
-ALIASES                += "sbl_ref_package{2}=<a href=\"\2\"> \1 </a>"
-
 ###############################
-# (PUBLIC) USER MANUAL BUILDING
+# (PUBLIC) USER MANUAL DOC BUILDING
 ###############################
 
 #Initializes a User Manual by creating its own page in the documentation
@@ -1882,15 +1863,8 @@ ALIASES                += "sbl_add_logo{1}=<img src=\"\1_logo.jpg\" title=\"\1\"
 #Adds the logo of the input package with the name of the package as legend
 ALIASES                += "sbl_add_logo_legend{1}=<img src=\"\1_logo.jpg\" title=\"\1\" height=300 weight=300/><center><H1>\1</H1></center>"
 
-#################################
-# (PUBLIC) USER MANUAL REFERENCES
-#################################
-
-#Links to the page of the User Manual of the input package
-ALIASES                += "sbl_ref_user_manual{1}=\ref \1-user-manual"
-
 #####################################
-# (PRIVATE) REFERENCE MANUAL BUILDING
+# (PRIVATE) REFERENCE MANUAL DOC BUILDING
 #####################################
 
 #Defines a new Reference Manual of a package by adding a new group to the group of reference manuals.
@@ -1900,7 +1874,7 @@ ALIASES                += "sbl_def_reference_manual{1}=\addtogroup sbl-ref-manua
 ALIASES                += "sbl_add_main_class{3}=\addtogroup \1-package \n @{ \n \li \2 : \3 \n  @}"
 
 ####################################
-# (PUBLIC) REFERENCE MANUAL BUILDING
+# (PUBLIC) REFERENCE MANUAL DOC BUILDING
 ####################################
 
 #Adds a main class into a package (the class will be listed as a main class). The arguments are: the name of the package, the name of the class, its brief and its complete description.
@@ -1915,16 +1889,8 @@ ALIASES                += "sbl_add_module{4}=\ingroup sbl-core-modules \1-ref-ma
 #Adds a Loader (the loader will be listed in the Modules page). The arguments are: the name of the package, the name of the loader, its brief and its complete description.
 ALIASES                += "sbl_add_loader{4}=\ingroup sbl-core-modules \1-ref-manual \n @{ \n \class \2 \"\" \"\" \brief \3 \n \4 \n @} \n \sbl_add_main_class{\1,\2,\3} \n \nosubgrouping"
 
-
-######################################
-# (PUBLIC) REFERENCE MANUAL REFERENCES
-######################################
-
-#Links to the page of the Reference Manual of the input package
-ALIASES                += "sbl_ref_reference_manual{1}= \ref \1-ref-manual-anchor \"Reference Manual\" "
-
 ##########################################
-# (PUBLIC) APPLICATION'S PROGRAMS BUILDING
+# (PUBLIC) EXECUTABLES DOC BUILDING
 ##########################################
 
 #Adds this executable to the list of executables on the Applications page: arguments are the name of the executable, a brief and the name of its package
@@ -1933,53 +1899,42 @@ ALIASES                += sbl_add_executable_to_Applications{3}="\addtogroup sbl
 #Adds this executable to the list of executables on the Applications page: arguments are the name of the executable, a brief and the name of its package
 ALIASES                += sbl_add_executable_to_Core{3}="\addtogroup sbl-applications \n @{ \n -- <b>\1</b> : \2 (\ref \3-package) \n @}\n"
 
-##############################
-# (PUBLIC) LATEX LIKE ALIASES
-##############################
 
-#Defines begin / end environments as in latex. We put an argument in
-#the end even if it is not used, for coherence with latex. The
-#existing environments are:
-#-- definition
-#-- example
-#-- remark
-#-- problem
-#-- blue
-#-- red
-#-- comment
-#-- equation
-#For adding other environments, see the ones already done in Doxygen.css
-ALIASES                += "sbl_begin{1}=<div class=\"\1\">"
-ALIASES                += "sbl_end{1}=</div>"
 
-#A shortcut for commenting a portion of text
-ALIASES                += "sbl_comment{1}="
 
-#Defines ref / label as latex style. Ideally, it puts the num of the section / fig / table, etc... 
-ALIASES                += "sbl_label{1}=\anchor \1"
-ALIASES                += "sbl_ref{1}=\ref \1"
-ALIASES                += "sbl_ref{2}=\ref \1 \2"
 
-#Adds a figure in HTML with a legend. The name of the figure makes its label.
-ALIASES                += "sbl_def_fig{2}=\anchor \1 \image html \"\1\" \"\2\""
+####################################
+# (PUBLIC) ALIASES FOR NAMING THE PART OF SBL
+####################################
 
-# Latex maths
-########################################
+ALIASES                 ="SBL=SBL"
+ALIASES                +="SBLC=\ref sbl-core"
+ALIASES                +="SBLM=\ref sbl-models"
+ALIASES                +="SBLA=\ref sbl-applications"
 
-#Uses Latex math mode for printing formulae
-ALIASES                += "sbl_eql{1}=\f$ \1 \f$"
+#############################
+# (PUBLIC) PACKAGE DOC REFERENCES
+#############################
 
-#Uses Latex math mode for printing  equations on a line
-ALIASES                += "sbl_eqlc{1}=<center> \f$ \1 \f$ </center>"
+#Links to the main page of the input package
+ALIASES                += "sbl_ref_package{1}=\ref \1-package"
 
-#Prints the norm of a vector
-ALIASES                += "sbl_vvnorm{1}=\mid\mid~{\1}~\mid\mid"
+#Links to the main page of the input package through a reference name that is the second input 
+ALIASES                += "sbl_ref_package{2}=<a href=\"\2\"> \1 </a>"
 
-# Code
-########################################
+#################################
+# (PUBLIC) USER MANUAL DOC REFERENCES
+#################################
 
-#Font for specifying a template parameter of a class
-ALIASES                += "sbl_tparam{1}=<b><em> \1 </em></b>"
+#Links to the page of the User Manual of the input package
+ALIASES                += "sbl_ref_user_manual{1}=\ref \1-user-manual"
+
+######################################
+# (PUBLIC) REFERENCE MANUAL DOC REFERENCES
+######################################
+
+#Links to the page of the Reference Manual of the input package
+ALIASES                += "sbl_ref_reference_manual{1}= \ref \1-ref-manual-anchor \"Reference Manual\" "
 
 
 ######################################
@@ -2052,3 +2007,51 @@ ALIASES                += "ballcovorEC=ballcovor-pdb-C.exe"
 
 #Shortcut to the main page of PALSE
 ALIASES                += "palse=\sbl_ref_package{PALSE}"
+
+##############################
+# (PUBLIC) LATEX LIKE ALIASES
+##############################
+
+#Defines begin / end environments as in latex. We put an argument in
+#the end even if it is not used, for coherence with latex. The
+#existing environments are:
+#-- definition
+#-- example
+#-- remark
+#-- problem
+#-- blue
+#-- red
+#-- comment
+#-- equation
+#For adding other environments, see the ones already done in Doxygen.css
+ALIASES                += "sbl_begin{1}=<div class=\"\1\">"
+ALIASES                += "sbl_end{1}=</div>"
+
+#A shortcut for commenting a portion of text
+ALIASES                += "sbl_comment{1}="
+
+#Defines ref / label as latex style. Ideally, it puts the num of the section / fig / table, etc... 
+ALIASES                += "sbl_label{1}=\anchor \1"
+ALIASES                += "sbl_ref{1}=\ref \1"
+ALIASES                += "sbl_ref{2}=\ref \1 \2"
+
+#Adds a figure in HTML with a legend. The name of the figure makes its label.
+ALIASES                += "sbl_def_fig{2}=\anchor \1 \image html \"\1\" \"\2\""
+
+# Latex maths
+########################################
+
+#Uses Latex math mode for printing formulae
+ALIASES                += "sbl_eql{1}=\f$ \1 \f$"
+
+#Uses Latex math mode for printing  equations on a line
+ALIASES                += "sbl_eqlc{1}=<center> \f$ \1 \f$ </center>"
+
+#Prints the norm of a vector
+ALIASES                += "sbl_vvnorm{1}=\mid\mid~{\1}~\mid\mid"
+
+# Code
+########################################
+
+#Font for specifying a template parameter of a class
+ALIASES                += "sbl_tparam{1}=<b><em> \1 </em></b>"
