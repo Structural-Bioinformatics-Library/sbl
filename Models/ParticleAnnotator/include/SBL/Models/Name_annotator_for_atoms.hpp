@@ -75,9 +75,23 @@ namespace SBL
 
 
     //List of classes
+    struct Name_annotation_for_atom;
     struct Name_annotator_for_atoms_setter_default;
     template <class SetAnnotatedName>
     struct T_Name_annotator_for_atoms;
+
+    /**
+       \sbl_add_package_internal_class{ParticleAnnotator,
+   
+       \struct T_Name_and_radius_annotations
+
+       \brief Base annotations for a default atom (name and radius).
+       }
+    */
+    struct Name_annotation_for_atom
+    {
+      std::string name;
+    };//end struct Name_annotation_for_atom
 
     /**
        \sbl_add_package_main_class{ParticleAnnotator, Name_annotator_for_atoms_setter_default,
@@ -90,7 +104,7 @@ namespace SBL
       template <class Particle>
       inline void operator()(Particle& p, const std::string& annotated_name)const
       {
-	p.set_annotated_name(annotated_name);
+	p.get_annotations().name = annotated_name;
       }
     };
 
@@ -239,5 +253,18 @@ namespace SBL
   }//end namespace Models
 
 }//end namespace SBL
+
+
+namespace boost
+{
+  namespace serialization
+  {
+    template <class Archive>
+    void serialize(Archive& ar, SBL::Models::Name_annotation_for_atom& annotation, boost::serialization::version_type version)
+    {
+      ar & boost::serialization::make_nvp("name", annotation.name);
+    }
+  }
+}
 
 #endif
