@@ -53,7 +53,7 @@ namespace SBL
     template <class UnionOfBallsMedialAxis3> 
     class T_Union_of_balls_medial_axis_3_builder;
 
-    /**\addPackageComponent{Union_of_balls_medial_axis_3, T_Union_of_balls_medial_axis_3_builder,
+    /**\sbl_add_package_main_class{Union_of_balls_medial_axis_3, T_Union_of_balls_medial_axis_3_builder,
 
        Algorithm constructing the medial axis of an union of balls.,
      

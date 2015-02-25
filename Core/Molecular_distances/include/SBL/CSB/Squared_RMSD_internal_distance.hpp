@@ -62,7 +62,7 @@ namespace SBL
     class T_Squared_RMSD_internal_distance;
 
     /**
-       \addPackageComponent{Molecular_distances, T_Squared_RMSD_internal_distance,
+       \sbl_add_package_main_class{Molecular_distances, T_Squared_RMSD_internal_distance,
        Model of Distance for defining distance between two conformations,
 
        NT: should be (double\, float\, or even complex)

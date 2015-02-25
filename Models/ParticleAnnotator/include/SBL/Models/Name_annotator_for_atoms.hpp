@@ -80,7 +80,7 @@ namespace SBL
     struct T_Name_annotator_for_atoms;
 
     /**
-       \addPackageComponent{ParticleAnnotator, Name_annotator_for_atoms_setter_default,
+       \sbl_add_package_main_class{ParticleAnnotator, Name_annotator_for_atoms_setter_default,
        Default annotated name setter\, using the method set_annotated_name of the input particle.,
        Default annotated name setter\, using the method set_annotated_name of the input particle.
        }
@@ -95,7 +95,7 @@ namespace SBL
     };
 
     /**
-       \addPackageComponent{ParticleAnnotator, T_Name_annotator_for_atoms,
+       \sbl_add_package_main_class{ParticleAnnotator, T_Name_annotator_for_atoms,
        Model of ParticleAnnotator for attributing a name to an atom.,
 
        \tparam SetAnnotatedName Functor taking a particle and a name and setting the name to the particle.

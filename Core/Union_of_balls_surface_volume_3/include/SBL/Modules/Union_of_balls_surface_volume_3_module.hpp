@@ -86,7 +86,7 @@ namespace SBL
     class T_Union_of_balls_surface_volume_3_module;
 
     /**
-       \addModule{Union_of_balls_surface_volume_3, T_Union_of_balls_surface_volume_3_module,
+       \sbl_add_module{Union_of_balls_surface_volume_3, T_Union_of_balls_surface_volume_3_module,
        Module computing the surface area and the volume of the union of an input set of 3D balls.,
        
        \details
@@ -94,38 +94,38 @@ namespace SBL
        It computes the volumes and surface areas from the boundary
        data structure
        SBL::GT::T_Union_of_balls_boundary_3_data_structure\, itself
-       constructed from the \eql{\alpha}-complex of an input set of 3D
+       constructed from the \sbl_eql{\alpha}-complex of an input set of 3D
        balls..
 
-       Remind that the restriction \eql{R} of a ball to its Voronoi
+       Remind that the restriction \sbl_eql{R} of a ball to its Voronoi
        region is the intersection of this ball to its Voronoi region.
  
        Two computations are required for determining the volume of a
-       restriction \eql{R}:
+       restriction \sbl_eql{R}:
 
        \li computing the volume of a pyramid whose base is a spherical
-       cap\, and whose apex is the center of the ball of \eql{R}\,
+       cap\, and whose apex is the center of the ball of \sbl_eql{R}\,
        
        \li computing the volume of a pyramid whose base is the
-       restriction of a Voronoi face bounding \eql{R}\, and whose apex is the
-       center of the ball of \eql{R}.
+       restriction of a Voronoi face bounding \sbl_eql{R}\, and whose apex is the
+       center of the ball of \sbl_eql{R}.
 
-       Adding up the volumes of all pyramids partitioning \eql{R}
-       yields the volume of \eql{R}. Note that the computation of the
+       Adding up the volumes of all pyramids partitioning \sbl_eql{R}
+       yields the volume of \sbl_eql{R}. Note that the computation of the
        volume of pyramids whose base is a spherical cap requires
        computing the surface area of this cap. In particular\, the sum
        of all surface areas from a restriction defines the surface area
        of this restriction.
        
-       The package \refPackage{Union_of_balls_surface_volume_3}
+       The package \sbl_ref_package{Union_of_balls_surface_volume_3}
        provides the class
-       SBL::GT::T_Union_of_balls_surface_volume_3<\TParam{AlphaComplex3}\,
-       \TParam{SphericalKernel3}\, \TParam{UnionOfBallsBoundary3}>
+       SBL::GT::T_Union_of_balls_surface_volume_3<\sbl_tparam{AlphaComplex3}\,
+       \sbl_tparam{SphericalKernel3}\, \sbl_tparam{UnionOfBallsBoundary3}>
        computing the volume of all the restrictions of an input set of
        balls. The first parameter is a model of the
-       \eql{\alpha}-complex of the input balls. Note that the number
+       \sbl_eql{\alpha}-complex of the input balls. Note that the number
        type used for representing the input data is derived from
-       \TParam{AlphaComplex3}. The second parameter is a kernel used
+       \sbl_tparam{AlphaComplex3}. The second parameter is a kernel used
        to define objects and constructions related the computation
        over a sphere. It defines also the number type used for
        representing the intersection points between the spheres. The
@@ -139,10 +139,10 @@ namespace SBL
        SBL::Modules::T_Union_of_balls_surface_volume_3_module::get_boundary\,
        that returns a reference to a pointer over the input boundary.
 
-       \li the \eql{\alpha}-complex of 3D balls and can be set using
+       \li the \sbl_eql{\alpha}-complex of 3D balls and can be set using
        the method
        SBL::Modules::T_Union_of_balls_surface_volume_3_module::get_alpha_complex\,
-       that returns a reference to a pointer over the input \eql{\alpha}-complex.
+       that returns a reference to a pointer over the input \sbl_eql{\alpha}-complex.
 
        The output is a structure having two public attributes:
 
@@ -248,7 +248,7 @@ namespace SBL
 
     private:
 
-      //! Input \eql{\alpha}-complex representing the union of the input 3D balls.
+      //! Input \sbl_eql{\alpha}-complex representing the union of the input 3D balls.
       Alpha_complex*                               m_alpha_complex;
 
       //! Input boundary of  the union of the input 3D balls.
@@ -291,7 +291,7 @@ namespace SBL
     
     public:
 
-      //! Reference to a pointer over the input \eql{\alpha}-complex.
+      //! Reference to a pointer over the input \sbl_eql{\alpha}-complex.
       inline Alpha_complex*& get_alpha_complex(void);
 
       //! Reference to a pointer over the input boundary.

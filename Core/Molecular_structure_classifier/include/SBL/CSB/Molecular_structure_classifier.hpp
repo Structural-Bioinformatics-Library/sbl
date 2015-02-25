@@ -72,7 +72,7 @@ namespace SBL
     
 
     /**
-       \addPackageComponent{Molecular_structure_classifier, T_Molecular_structure_classifier,
+       \sbl_add_package_main_class{Molecular_structure_classifier, T_Molecular_structure_classifier,
        Classify the particles of molecular systems that are at a given interface.,
 
        \details Data structure classifying the set of vertices and edges
@@ -83,7 +83,7 @@ namespace SBL
        (interface water molecules)\, and the ones that are not (bulked
        water molecules).
 
-       \tparam ParticleWithSystemLabelTraits model of \refPackage{ParticleTraits} where particles have an attached system\'s label.
+       \tparam ParticleWithSystemLabelTraits model of \sbl_ref_package{ParticleTraits} where particles have an attached system\'s label.
 
        \tparam MolecularModelClassifier Classify a molecular model\, i.e the geometric embedding of a molecular structure. 
 
@@ -121,24 +121,24 @@ namespace SBL
        typename MolecularModelClassifier::Molecular_model>                 Molecular_structure_traits;
     
       //! \internal
-      //! \brief Model of \refPackage{MolecularSystemLabelsTraits} partners. 
+      //! \brief Model of \sbl_ref_package{MolecularSystemLabelsTraits} partners. 
       typedef typename Molecular_structure_traits::Partner_labels_traits     Partner_labels_traits;
 
       //! \internal
-      //! \brief Model of \refPackage{MolecularSystemLabelsTraits} mediators. 
+      //! \brief Model of \sbl_ref_package{MolecularSystemLabelsTraits} mediators. 
       typedef typename Molecular_structure_traits::Mediator_labels_traits    Mediator_labels_traits;
 
       //! \internal
-      //! \brief Model of \refPackage{MolecularSystemLabelsTraits} extra. 
+      //! \brief Model of \sbl_ref_package{MolecularSystemLabelsTraits} extra. 
       typedef typename Molecular_structure_traits::Extra_labels_traits       Extra_labels_traits;
     
-      //! \brief Model of \refPackage{MolecularSystemLabelsTraits} partners. 
+      //! \brief Model of \sbl_ref_package{MolecularSystemLabelsTraits} partners. 
       typedef typename Partner_labels_traits::Primitive_label_classifier     Partner_label_classifier;
 
-      //! \brief Model of \refPackage{MolecularSystemLabelsTraits} mediators. 
+      //! \brief Model of \sbl_ref_package{MolecularSystemLabelsTraits} mediators. 
       typedef typename Mediator_labels_traits::Primitive_label_classifier    Mediator_label_classifier;
 
-      //! \brief Model of \refPackage{MolecularSystemLabelsTraits} extra. 
+      //! \brief Model of \sbl_ref_package{MolecularSystemLabelsTraits} extra. 
       typedef typename Extra_labels_traits::Primitive_label_classifier       Extra_label_classifier;
 
       //! \internal

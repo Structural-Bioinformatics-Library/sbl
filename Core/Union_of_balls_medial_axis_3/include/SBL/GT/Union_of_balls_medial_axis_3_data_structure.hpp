@@ -122,7 +122,7 @@ namespace SBL
     
 
     /**
-       \addPackageInternalComponent{Union_of_balls_medial_axis_3,
+       \sbl_add_package_internal_class{Union_of_balls_medial_axis_3,
      
        \class T_Union_of_balls_medial_axis_3_vertex
      
@@ -201,7 +201,7 @@ namespace SBL
     };//end class T_Union_of_balls_medial_axis_3_vertex
     
     /**
-       \addPackageInternalComponent{Union_of_balls_medial_axis_3,
+       \sbl_add_package_internal_class{Union_of_balls_medial_axis_3,
      
        \class T_Union_of_balls_medial_axis_3_halfedge
      
@@ -259,7 +259,7 @@ namespace SBL
     };//end class T_Union_of_balls_medial_axis_3_halfedge
 
     /**
-       \addPackageInternalComponent{Union_of_balls_medial_axis_3,
+       \sbl_add_package_internal_class{Union_of_balls_medial_axis_3,
      
        \class T_Union_of_balls_medial_axis_3_face
      
@@ -353,7 +353,7 @@ namespace SBL
     };//end class T_Union_of_balls_medial_axis_3_face
 
     /**
-       \addPackageInternalComponent{Union_of_balls_medial_axis_3,
+       \sbl_add_package_internal_class{Union_of_balls_medial_axis_3,
      
        \class T_Union_of_balls_medial_axis_3_items
      
@@ -411,7 +411,7 @@ namespace SBL
 
 
     /**
-       \addPackageComponent{Union_of_balls_medial_axis_3, T_Union_of_balls_medial_axis_3_data_structure,
+       \sbl_add_package_main_class{Union_of_balls_medial_axis_3, T_Union_of_balls_medial_axis_3_data_structure,
        Representation of the medial-axis of the union of balls.,
 
        \details For the moment\, I just link the halfedges to the

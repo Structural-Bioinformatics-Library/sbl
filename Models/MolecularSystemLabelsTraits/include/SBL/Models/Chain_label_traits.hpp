@@ -95,7 +95,7 @@ namespace SBL
   {
 
     /**
-       \addPackageComponent{MolecularSystemLabelsTraits, T_Chain_label_traits,
+       \sbl_add_package_main_class{MolecularSystemLabelsTraits, T_Chain_label_traits,
        Model of MolecularSystemLabelTraits for chains.,
 
        \details ...       

@@ -61,7 +61,7 @@ namespace SBL
   {
 
     /**
-       \addPackageComponent{MolecularSystemLabelsTraits, IG_label_traits,
+       \sbl_add_package_main_class{MolecularSystemLabelsTraits, IG_label_traits,
        Traits class defining  hierarchical partners' labels for immunoglobulin (IG).,
        Traits class defining  hierarchical partners' labels for immunoglobulin (IG).
        }

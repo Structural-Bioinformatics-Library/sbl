@@ -79,7 +79,7 @@ namespace SBL
     struct T_Radius_annotator_for_particles_with_annotated_name;
 
     /**
-       \addPackageComponent{ParticleAnnotator, Radius_annotator_for_particles_with_annotated_name_setter_default,
+       \sbl_add_package_main_class{ParticleAnnotator, Radius_annotator_for_particles_with_annotated_name_setter_default,
        Default radius setter\, using the method set_radius of the input particle.,
        Default radius setter\, using the method set_radius of the input particle.
        }
@@ -94,7 +94,7 @@ namespace SBL
     };
 
     /**
-       \addPackageComponent{ParticleAnnotator, Radius_annotator_for_particles_with_annotated_name,
+       \sbl_add_package_main_class{ParticleAnnotator, Radius_annotator_for_particles_with_annotated_name,
        Model of ParticleAnnotator for attributing a radius to an atom.,
 
        \tparam SetRadius Functor taking a particle and a radius and setting the radius to the particle.

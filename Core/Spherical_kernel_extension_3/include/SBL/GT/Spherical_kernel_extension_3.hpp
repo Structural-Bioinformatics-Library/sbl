@@ -79,7 +79,7 @@ namespace SBL
     template <class SphericalKernel> class T_Spherical_kernel_extension_3;
 
     /**
-       \addPackageComponent{Spherical_kernel_extension_3, T_Spherical_kernel_extension_3,
+       \sbl_add_package_main_class{Spherical_kernel_extension_3, T_Spherical_kernel_extension_3,
        Extension completing the 3D Spherical kernel of CGAL. ,
 
        \details In particular\, it defines the objects and constructions

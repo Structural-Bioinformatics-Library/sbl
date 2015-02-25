@@ -1,16 +1,16 @@
 /**
-\newCADSPackage{Ordered_forest_edit_distance, F. Cazals and T. Dreyfus and N. Malod-Dognin, Here you should put an abstract of your package}
+\sbl_new_CADS_package{Ordered_forest_edit_distance, F. Cazals and T. Dreyfus and N. Malod-Dognin, Here you should put an abstract of your package}
 */
 
 /**
-\startPackageUserManual{Ordered_forest_edit_distance}
+\sbl_start_package_user_manual{Ordered_forest_edit_distance}
 
-\addLogoLegend{Ordered_forest_edit_distance}
+\sbl_add_logo_legend{Ordered_forest_edit_distance}
 \sbl_add_authors{F. Cazals and T. Dreyfus and N. Malod-Dognin}
 
 \tableofcontents
 
 Here, you should provide the User Manual of your package.
 
-\endPackageUserManual{Ordered_forest_edit_distance}
+\sbl_end_package_user_manual{Ordered_forest_edit_distance}
 */

@@ -39,7 +39,7 @@ namespace SBL
     class T_ANN_FLANN_wrapper;
 
     /**
-       \addPackageComponent{Spatial_search, T_ANN_FLANN_wrapper,
+       \sbl_add_package_main_class{Spatial_search, T_ANN_FLANN_wrapper,
        Nearest neighbor engine from FLANN library,
        \details ...
        }

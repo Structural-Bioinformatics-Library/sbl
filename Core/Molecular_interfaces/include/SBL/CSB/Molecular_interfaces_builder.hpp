@@ -70,7 +70,7 @@ namespace SBL
     class T_Molecular_interfaces_builder;   
     
     /**
-       \addPackageComponent{Molecular_interfaces, T_Molecular_interfaces_builder,
+       \sbl_add_package_main_class{Molecular_interfaces, T_Molecular_interfaces_builder,
 
        Construct all the primitive and hierarchical interfaces associated to a molecular model represented by an alpha-complex.,
 
@@ -112,11 +112,11 @@ namespace SBL
 
     
       //! \internal
-      //! \brief Model of \refPackage{MolecularSystemLabelsTraits} partners. 
+      //! \brief Model of \sbl_ref_package{MolecularSystemLabelsTraits} partners. 
       typedef typename Molecular_structure_traits::Partner_labels_traits    Partner_labels_traits;
 
       //! \internal
-      //! \brief Model of \refPackage{MolecularSystemLabelsTraits} mediators. 
+      //! \brief Model of \sbl_ref_package{MolecularSystemLabelsTraits} mediators. 
       typedef typename Molecular_structure_traits::Mediator_labels_traits   Mediator_labels_traits;
 
       //! \internal

@@ -65,7 +65,7 @@ namespace SBL
     template <class VertexProperty, class EdgeProperty> class T_Directed_acyclic_graph_with_layers;
  
     /**
-       \addPackageComponent{Directed_acyclic_graph, T_Directed_acyclic_graph_with_layers,
+       \sbl_add_package_main_class{Directed_acyclic_graph, T_Directed_acyclic_graph_with_layers,
        Generic representation of a directed acyclic graph with layers.,
 
        \details

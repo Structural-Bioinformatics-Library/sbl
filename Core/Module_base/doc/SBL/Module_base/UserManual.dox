@@ -1,11 +1,11 @@
 /**
-\newModulesPackage{Module_base, F. Cazals and T. Dreyfus, Here you should put an abstract of your package}
+\sbl_new_Modules_package{Module_base, F. Cazals and T. Dreyfus, Here you should put an abstract of your package}
 */
 
 /**
-\startPackageUserManual{Module_base}
+\sbl_start_package_user_manual{Module_base}
 
-\addLogoLegend{Module_base}
+\sbl_add_logo_legend{Module_base}
 \sbl_add_authors{F. Cazals and T.Dreyfus}
 
 \tableofcontents
@@ -237,7 +237,7 @@ combinatorial.
 
 
 
-\toblue{
+\sbl_begin{blue}
 
 TODO : shared input vs individual input
 
@@ -246,19 +246,19 @@ We will see now how to repeat the calculations of one module with
 different input data. 
 
 This is done using the class
-SBL::Modules::T_Modules_collection\<\TParam{Module},
-\TParam{SetIndividualInput}\> : this class contains an array
-of\TParam{Module}, the type of the module to repeat.
+SBL::Modules::T_Modules_collection\<\sbl_tparam{Module},
+\sbl_tparam{SetIndividualInput}\> : this class contains an array
+of\sbl_tparam{Module}, the type of the module to repeat.
 
 The initialization of the input data of a Module collection is done as
-for the \TParam{Module} type, except two things:
+for the \sbl_tparam{Module} type, except two things:
 
 \li first, the methods related to the input data are accessible
 through a template module :
 SBL::Modules::Modules_collection::get_template_module . This module
 will be used by the copy constructor creating the instances of the module of
-type \TParam{Module} that share the same input data. For example,
-if an input data of \TParam{Module} is accessible through the
+type \sbl_tparam{Module} that share the same input data. For example,
+if an input data of \sbl_tparam{Module} is accessible through the
 method get_input_data(), then ones will have to call the method
 SBL::Modules::Modules_collection::get_template_module().get_input_data()
 to access this input data.
@@ -266,19 +266,19 @@ to access this input data.
 \li second, the input data that varies are set using the method
 SBL::Modules::Modules_collection::set_individual_inputs : this method
 takes a range of data (an iterator begin and an iterator end) and (i)
-creates one module \TParam{Module} per item in the range by
+creates one module \sbl_tparam{Module} per item in the range by
 copying the template module, (ii) call the functor
-\TParam{SetIndividualInput} over each created module to set the individual
-data. The functor \TParam{SetIndividualInput} just takes as arguments an
+\sbl_tparam{SetIndividualInput} over each created module to set the individual
+data. The functor \sbl_tparam{SetIndividualInput} just takes as arguments an
 item corresponding to the individual input data, and a module of type
-\TParam{Module}, and sets the input data of this module.
+\sbl_tparam{Module}, and sets the input data of this module.
 
 
 When an object of the class SBL::Modules::Modules_collection will be
 run, it will iterate over all the modules it contains and run them in
 the order they were created. The same operations will be done for the
 statistics and report methods.
-}
+\sbl_end{blue}
 
 
 
@@ -408,7 +408,7 @@ N.B: the output types can be inferred directly from the algorithmic classes and 
 
 
 
-The template parameter \TParam{ModuleTraits} is a traits class defining the
+The template parameter \sbl_tparam{ModuleTraits} is a traits class defining the
 main types used in the module. In the documentation of a module, these
 types are generally grouped into a field named
 <b>Requirements</b>. For example, the module
@@ -417,7 +417,7 @@ one type that is
 SBL::Modules::T_Alpha_complex_of_molecular_model_module::Alpha_complex.
 
 Note that usually, a module has one template parameter, that is
-\TParam{ModuleTraits}. However, when a required type is specific to
+\sbl_tparam{ModuleTraits}. However, when a required type is specific to
 the module, this type may be decoupled from the traits class and added
 as a new template parameter. Generally, these supplemental template
 parameters have a default type.
@@ -505,5 +505,5 @@ alpha-complex of a given molecule using this framework:
 \include example_alpha_complex_of_molecular_model_module.cpp
 
 
-\endPackageUserManual{Module_base}
+\sbl_end_package_user_manual{Module_base}
 */

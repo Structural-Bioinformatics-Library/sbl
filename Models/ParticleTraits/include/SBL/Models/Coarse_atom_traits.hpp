@@ -90,7 +90,7 @@ namespace SBL
     struct Coarse_atom_with_epick_traits;
 
     /**
-       \addPackageInternalComponent{ParticleTraits,
+       \sbl_add_package_internal_class{ParticleTraits,
    
        \struct T_Coarse_atom_traits
 
@@ -493,7 +493,7 @@ namespace SBL
     unsigned T_Coarse_atom_traits<GeometricKernel, SystemItems>::Particle_base::s_count = 0;
 
     /**
-       \addPackageComponent{ParticleTraits, Coarse_atom_with_epeck_traits,
+       \sbl_add_package_main_class{ParticleTraits, Coarse_atom_with_epeck_traits,
        Traits class defining pseudo-atoms traits (biophysical and geometric properties).,
        Traits class defining pseudo-atoms traits (biophysical and geometric properties).
        }
@@ -505,7 +505,7 @@ namespace SBL
     };
 
     /**
-       \addPackageComponent{ParticleTraits, Coarse_atom_with_epick_traits,
+       \sbl_add_package_main_class{ParticleTraits, Coarse_atom_with_epick_traits,
        Traits class defining pseudo-atoms traits (biophysical and geometric properties).,
        Traits class defining pseudo-atoms traits (biophysical and geometric properties).
        }

@@ -59,7 +59,7 @@ namespace SBL
     class VMD_drawer;
     
     /**
-       \addPackageInternalComponent{VMD, 
+       \sbl_add_package_internal_class{VMD, 
        class T_VMD_drawer
      
        \brief  Drawer writing in VMD file format.
@@ -321,7 +321,7 @@ namespace SBL
 
     
     /**
-       \addPackageComponent{VMD, VMD_drawer,
+       \sbl_add_package_main_class{VMD, VMD_drawer,
        Drawer writing in VMD file format.,
 
        \details Constructed with an output stream\, it uses the output

@@ -59,7 +59,7 @@ namespace SBL
     class T_Morse_Smale_Witten_chain_complex_from_NNG_builder;
   
     /**
-       \addPackageComponent{Morse_Smale_Witten_chain_complex, T_Distance_default_for_graph,
+       \sbl_add_package_main_class{Morse_Smale_Witten_chain_complex, T_Distance_default_for_graph,
        Base distance over vertices of a graph,
 
        \details It is 1 if there is an edge between two vertices\, 0 otherwise.
@@ -113,7 +113,7 @@ namespace SBL
     };//end class T_Distance_default_for_graph
   
     /**
-       \addPackageComponent{Morse_Smale_Witten_chain_complex, T_Morse_Smale_Witten_chain_complex_from_NNG_builder,
+       \sbl_add_package_main_class{Morse_Smale_Witten_chain_complex, T_Morse_Smale_Witten_chain_complex_from_NNG_builder,
        Builds the Morse Smale Witten chain complex from a NNG,
 
        \details 

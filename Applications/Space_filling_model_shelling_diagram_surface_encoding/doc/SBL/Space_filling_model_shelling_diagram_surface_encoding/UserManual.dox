@@ -1,22 +1,22 @@
 /**
-\newSFMPackage{Space_filling_model_shelling_diagram_surface_encoding, F. Cazals and T. Dreyfus, Consider a binding patch i.e.. the atoms of a complex directly in contact with a partner. Space_filling_model_shelling_diagram_surface_encoding is a package providing several encodings of a binding patch\, and notably the <em>atom shelling tree</em>\, which generalizes core-rim models. Binding patches can be compared using the applications of Space_filling_model_shelling_diagram_comparison.} */
+\sbl_new_SFM_package{Space_filling_model_shelling_diagram_surface_encoding, F. Cazals and T. Dreyfus, Consider a binding patch i.e.. the atoms of a complex directly in contact with a partner. Space_filling_model_shelling_diagram_surface_encoding is a package providing several encodings of a binding patch\, and notably the <em>atom shelling tree</em>\, which generalizes core-rim models. Binding patches can be compared using the applications of Space_filling_model_shelling_diagram_comparison.} */
 
 /**
-\startPackageUserManual{Space_filling_model_shelling_diagram_surface_encoding}
+\sbl_start_package_user_manual{Space_filling_model_shelling_diagram_surface_encoding}
 
 \sbl_add_authors{F. Cazals and T. Dreyfus}
 
-\addLogoLegend{Space_filling_model_shelling_diagram_surface_encoding}
+\sbl_add_logo_legend{Space_filling_model_shelling_diagram_surface_encoding}
 
 \tableofcontents
 
 
 
 \section sec-goals-vorshell Goals: Describing the Morphology of Binding Patches
-\comment{%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+\sbl_comment{%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 \subsection sec-goals-shelling-cell-complex Shelling a cell complex
-\comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 
 \anchor fig-shelling-vor-diagram
@@ -53,11 +53,11 @@ shelling tree</em>.
 
 
 \subsection sec-goals-shelling-binding-patch Binding Patches
-\comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 
 Consider a binary complex involving two partners, represented with
-their \refdef{def-SAS-model, solvent accessible models}.  Given these
+their \sbl_ref{def-SAS-model, solvent accessible models}.  Given these
 partners, which typically correspond to a <em>receptor</em> and a
 <em>ligand </em>, a <em>binding patch</em> or <em>patch</em> for short
 is the collection of atoms of a given partner that account for key
@@ -91,7 +91,7 @@ patch.  </td></tr>
 
 Once a patch has been defined, a classical dissection consists of
 segregating its atoms into 
-\refdef{def-bsa-core-rim-models,a core and a rim}.  
+\sbl_ref{def-bsa-core-rim-models,a core and a rim}.  
 As we shall see in section \ref sec-algorithms-vorshell, \sfmsdencoding
 goes beyond the core-rim model by assigning an integer value to each
 atom, and by grouping such atoms into <em>shells</em>. In a nutshell,
@@ -101,14 +101,14 @@ the process is as follows:
 are not involved in its binding patch.
 
 \li Define the <em>shelling order (SO) </em> of a binding patch atom
-\eql{a_i} as the distance from \eql{a_i} to the nearest background
-atom (atom \eql{a_i} is included, so that the SO of an atom located
+\sbl_eql{a_i} as the distance from \sbl_eql{a_i} to the nearest background
+atom (atom \sbl_eql{a_i} is included, so that the SO of an atom located
 on the boundary of the patch is one).
 
 \li Let a <em>shell</em> be a group of connected atoms, with the same
 SO. The <em> atom shelling tree</em> of the binding patch is the tree that
 encodes the relative position of these atoms, as depicted on
-Fig. \reffig{fig-shelling-tree, Shelling tree}.
+Fig. \sbl_ref{fig-shelling-tree, Shelling tree}.
 
 
 The encoding just defined can be used for a number of structural
@@ -131,7 +131,7 @@ encoding into shelling trees.
 <tr><td><IMG align="MIDDLE" src="../fig/vorshell-1vfb-atom-shelling-tree-B.jpg" height="300"/></td></tr>
 <tr><td class="caption">
 <b> The shelling tree of the binding patch
-of the IG in the complex of Fig. \reffig{fig-1vfb-binding-patches, Binding patches}.
+of the IG in the complex of Fig. \sbl_ref{fig-1vfb-binding-patches, Binding patches}.
 </b>  
 
 The binding patch is
@@ -147,18 +147,18 @@ background, respectively consist of one and two atoms.</td></tr>
 
 
 \section sec-vorshell-using Using \vorshellE
-\comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 This section describes the application's options and file formats.
 
 \subsection sec-vorshell-using-input Input
-\comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 
 Given the 3D structure of a complex (a .pdb file), and the two sets of
 chain IDs of the considered partners, \vorshellE generates the atom
 shelling trees of the two patches.  The workflow is presented on
-Fig. \reffig{fig-vorshell-workflow, User's workflow}. An example run
+Fig. \sbl_ref{fig-vorshell-workflow, User's workflow}. An example run
 of \vorshellE is given as follows:
 
 \verbatim
@@ -171,7 +171,7 @@ data/1vfb.pdb</em>. See the class
 T_PDB_file_loader for more details.
 
 Note also that the radius of all atoms is increased by 1.4 by default
-(corresponding to the \refdef{def-SAS-model}).
+(corresponding to the \sbl_ref{def-SAS-model}).
 
 \anchor table-vorshell-input-files
 <center>
@@ -187,7 +187,7 @@ Note also that the radius of all atoms is increased by 1.4 by default
 
 
 \subsection sec-vorshell-using-output Output
-\comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 Three categories of output files are created from the last command line:
 
@@ -246,20 +246,20 @@ lot faster using the fastload VMD script delivered with the library
 (in the scripts/vmd directory).
 
 \section sec-algorithms-vorshell Algorithms and Methods
-\comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 We now detail the constructions sketched in the previous sections.
 
 \subsection sec-vorshell-defining-patches Defining patches
-\comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-Let \eql{A} and \eql{B} be the two species of the complex, also called
-partners or subunits, and denote \eql{W} the water molecules that are squeezed
-in-between them. Let the \em restriction of a ball \eql{B_i} be
-the 3D region defined by the intersection between \eql{B_i} and its
+Let \sbl_eql{A} and \sbl_eql{B} be the two species of the complex, also called
+partners or subunits, and denote \sbl_eql{W} the water molecules that are squeezed
+in-between them. Let the \em restriction of a ball \sbl_eql{B_i} be
+the 3D region defined by the intersection between \sbl_eql{B_i} and its
 Voronoi region (to be precise, the Voronoi region refers to the
 region of the ball in the power diagram \cite by-ag-98 of the balls of the 
-\refdef{def-SAS-model, Solvent Accessible Model}).
+\sbl_ref{def-SAS-model, Solvent Accessible Model}).
 Two atoms are called \em neighbors provided that their
 restrictions intersect. A water molecule is called \em interfacial
 provided that its has neighbors on both partners.  An <em> interface
@@ -277,7 +277,7 @@ constitute its <em>background</em>.
 \sbl_end{definition}
 
 A binding patch is a so-called <em> cell complex</em>
-(Fig. \reffig{fig-cell-complex-spherical-caps-hds, Spherical cell complex}) 
+(Fig. \sbl_ref{fig-cell-complex-spherical-caps-hds, Spherical cell complex}) 
 consisting of cells of dimension 0, 1 and 2, respectively:
 the 0 cells or \em vertices are points found at the intersection of
 three spheres; the 1 cells are circle arcs found on the intersection
@@ -320,16 +320,16 @@ the boundary of a union of balls.</b> The cell complex consists of
 
 
 \subsection sec-face-shelling-tree Face Shelling Tree
-\comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 Shelling consists of assigning an integer value called <em>shelling
 order</em> or SO to each face (i.e. 2-cell or spherical polygon), and
 is best presented in terms of graph distance.
-\comment{%%}
+\sbl_comment{%%}
 More precisely, consider the <em>dual graph</em> of the patch: the nodes of this
 graph are the faces; two nodes are connected by an edge provided that
 the associated faces share a circle-arc.
-\comment{%%}
+\sbl_comment{%%}
 
 \sbl_begin{definition}
 The <em>shelling order</em> or SO of a two dimensional face of the
@@ -339,7 +339,7 @@ the background in the dual graph.
 
 Note that the contribution of an atom to the patch may consist of
 several faces with different SO.
-\comment{%%}
+\sbl_comment{%%}
 By convention, the background faces have a SO = 0, so that the SO
 is a non negative integer, typically in the range 1..10.
  
@@ -361,11 +361,11 @@ to define a tree:
 \sbl_begin{definition}
 The <em>face shelling tree</em> of a patch is the tree
 defined as follows:
-\li <em>Nodes.</em> Each shell \eql{s} yields a node \eql{\sgnode{s}} in the tree.
+\li <em>Nodes.</em> Each shell \sbl_eql{s} yields a node \sbl_eql{\sgnode{s}} in the tree.
 \li <em>Edges.</em> Consider two incident faces whose SO differ of one
-unit. Let \eql{s} and \eql{t} be the shells containing these faces,
-and assume that \eql{\socap{s} + 1 = \socap{t}}: the face shelling
-tree contains one arc from \eql{\sgnode{s}} to \eql{\sgnode{t}}.  The
+unit. Let \sbl_eql{s} and \sbl_eql{t} be the shells containing these faces,
+and assume that \sbl_eql{\socap{s} + 1 = \socap{t}}: the face shelling
+tree contains one arc from \sbl_eql{\sgnode{s}} to \sbl_eql{\sgnode{t}}.  The
 number of outgoing arcs of a node is called its <em> arity</em>.
 
 Thus, the face shelling tree merely encodes the relative positions of the
@@ -374,7 +374,7 @@ sorting the descendant of a given node by decreasing size.
 \sbl_end{definition}
 
 \subsection sec-atom-shelling-tree Atom Shelling Tree
-\comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 In order to base the comparison of patches on atoms rather than faces, we
 edit the face shelling tree into an <em> atom shelling tree</em>. The
@@ -398,7 +398,7 @@ of the atoms within the shells encode the geometry.
 
 
 \subsection sec-patches-properties Advanced: Special Cases
-\comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 
 Before presenting the details of the topological encoding sketched in
@@ -419,13 +419,13 @@ significantly smaller than the second one --- call these two CCB the
 the hole but not to the boundary are not in the shell of order one. We
 call such atoms pure hole-bounders. If a pure hole-bounder has as
 neighbor a boundary atom, it is in a shell of order two. If a pure
-hole-bounder \eql{A_1} of shelling order higher than two is sandwiched
-between two pure hole-bounders \eql{A_2} and \eql{A_3} of shelling
-order two, the shelling order of \eql{A_1} is three. Since \eql{A_2}
-and \eql{A_3} are not necessarily in the same shell, it follows that
+hole-bounder \sbl_eql{A_1} of shelling order higher than two is sandwiched
+between two pure hole-bounders \sbl_eql{A_2} and \sbl_eql{A_3} of shelling
+order two, the shelling order of \sbl_eql{A_1} is three. Since \sbl_eql{A_2}
+and \sbl_eql{A_3} are not necessarily in the same shell, it follows that
 the atom shelling tree is not necessarily a tree (a shell of order
 three may have two parents of order two). This case is illustrated on
-Fig. \reffig{fig-degenerated-dag-case-1, Special case}.
+Fig. \sbl_ref{fig-degenerated-dag-case-1, Special case}.
 
 
 
@@ -438,9 +438,9 @@ Fig. \reffig{fig-degenerated-dag-case-1, Special case}.
 </td></tr>
 <tr><td class="caption"> 
 <b>Special case: shelling yields a directed acyclic graph </b>.
- The turquoise atom (\eql{A_1}) is in a shell of order
+ The turquoise atom (\sbl_eql{A_1}) is in a shell of order
 three and is a pure hole-bounder of two holes. The two violet atoms
-(\eql{A_2} and \eql{A_3}) are in two different shells of order two and
+(\sbl_eql{A_2} and \sbl_eql{A_3}) are in two different shells of order two and
 are pure hole-bounders of two holes. All the blue atoms are in a shell
 of order one, bounded by the boundary that is the largest CCB.
 </td></tr>
@@ -451,7 +451,7 @@ of order one, bounded by the boundary that is the largest CCB.
 involving atoms in the middle of the interface are such that the patch
 is topologically equivalent to an annulus (a simply connected region
 with a hole in the middle). This is illustrated on
-Fig. \reffig{fig-topological-complications-ipe7, Topological complications}(c d).
+Fig. \sbl_ref{fig-topological-complications-ipe7, Topological complications}(c d).
 
 Such a patch has a boundary consisting of two CCB.  Computing the
 shells as described in section \ref sec-face-shelling-tree would
@@ -477,8 +477,8 @@ Since a patch is defined as the SAS of the interface atoms of a
 sub-unit, it can be disconnected.  This happens if the contact between
 partners has two distinct regions, which typically occurs for large
 protein interfaces \cite rpb-pc-fr-jj-dsnsppi-04 .
-\comment{%%}
-But as illustrated on  Fig. \reffig{fig-topological-complications-ipe7, Topological complications}(a,b),
+\sbl_comment{%%}
+But as illustrated on  Fig. \sbl_ref{fig-topological-complications-ipe7, Topological complications}(a,b),
 this also happens due to packing defects within one subunit. In this
 case, the shelling graph may contain several small connected
 components (cc). 
@@ -486,7 +486,7 @@ components (cc).
 However, one expects one component to contain significantly more atoms
 than the remaining ones. Processing all patches and plotting the
 histogram of the size of the atom shelling trees yields the
-Fig. \reffig{fig-cc-size-frequency, CC size frequency} , which has an empty gap between
+Fig. \sbl_ref{fig-cc-size-frequency, CC size frequency} , which has an empty gap between
 the range [1,13] and [15,438].
 
 
@@ -500,8 +500,8 @@ opposed to <em>face shelling forest</em>.
 
 \li Threshold option (<em> -T \<N=15\> </em> ). Having computed the
 connected components of the patch, we remove all components containing
-less than \eql{N} faces, which results in the removal of at most
-\eql{N} atoms. The threshold \eql{N=15} is also such that for
+less than \sbl_eql{N} faces, which results in the removal of at most
+\sbl_eql{N} atoms. The threshold \sbl_eql{N=15} is also such that for
 classical protein - protein interfaces \cite cazals-bpatches-2012, one
 ends up with a single connected component.
 
@@ -523,7 +523,7 @@ tree reducing to its root (hosting all the atoms), use the option <em>
 <b> Patches versus  atoms selected.</b> A final comment is in order 
 to qualify the atoms which are involved in our patch construction, in
 particular with respect to interface model based on the loss of
-solvent accessibility --- \eql{\Dasa>0}.
+solvent accessibility --- \sbl_eql{\Dasa>0}.
 
 As observed in \cite cpj-rdppi-06 and explained in \cite pp-interf-algos:10 ,
 some interface atoms selected by the Voronoi
@@ -549,10 +549,10 @@ atoms.
 <b> (b)</b> The patch of the blue subunit is the Solvent
 Accessible Surface of its interface atoms, represented as solid circle
 arcs. Note that the packing defect in-between the atoms centered at
-\eql{b_1,b_2,b_4,b_5} is such that the patch has two connected
-components \eql{cc_1} and \eql{cc_2}.
+\sbl_eql{b_1,b_2,b_4,b_5} is such that the patch has two connected
+components \sbl_eql{cc_1} and \sbl_eql{cc_2}.
 <b> (c)</b> A packing defect in-between the partners dismisses atom
-\eql{a_3} as interface atom.
+\sbl_eql{a_3} as interface atom.
 <b> (d)</b> On this 2D example, the patch has two c.c.; when the same
 occurs in 3D, the patch is connected but is topologically equivalent
 to an annulus i.e. has two rims called {\em connected component of the
@@ -579,7 +579,7 @@ an empty gap between the range [1,13] and [15,438].
 
 
 \subsection sec-vorshell-ten-steps Summary of Main Steps
-\comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 We recap by summarizing the main tasks accomplished by \vorshellE:
 
@@ -608,16 +608,16 @@ we run a Union-Find algorithm on all the half-edges of the patch.
 Note that each c.c. will yield a shelling graph/tree.
 
 <b>Step 5: Initializing the Shelling Order.</b>
-\comment{%%Only the H-edges of the largest CCB of each CC are set to borders.}
+\sbl_comment{%%Only the H-edges of the largest CCB of each CC are set to borders.}
 From steps 2 and 3, the largest CCB of each connected component is
 selected, and the corresponding faces are assigned a SO of zero.  This
 step settles the case of connected component with several rims.
 
-\comment{%%%%%%%% <Shelling\_engine.h>}
+\sbl_comment{%%%%%%%% <Shelling\_engine.h>}
 
 <b>Step 6: Computing the Shelling Order.</b>
-\comment{%%computation of the SO of the faces, SO = 1 for faces whose H-edges are borders.}
-\comment{Using the connectivity of faces encoded in the HDS, a priority queue
+\sbl_comment{%%computation of the SO of the faces, SO = 1 for faces whose H-edges are borders.}
+\sbl_comment{Using the connectivity of faces encoded in the HDS, a priority queue
 is used to assign the SO to all the faces. The queue is initialized with
 the boundary faces identified at step 4.}
 
@@ -630,7 +630,7 @@ A shell being a connected component of faces having the same S0, a
 Union-Find algorithm is also called to create the shells.
 
 <b>Step 8: Computing the Face Shelling Graph.</b> 
-\comment{%%All such pairs correspond to the edges of the Face Shelling Tree.}  
+\sbl_comment{%%All such pairs correspond to the edges of the Face Shelling Tree.}  
 A parent-child relationship between two shells is witnessed by a
 half-edge incident on two faces having a SO which differs by one
 unit. Collecting all such pairs requires a linear pass over all
@@ -644,21 +644,21 @@ component in the Face Shelling Graph. As discussed above, this settles
 the case of patch with several connected components.
 
 
-\comment{%%%%%%%% <Application\_manager\_blind\_shelling.cpp>}
+\sbl_comment{%%%%%%%% <Application\_manager\_blind\_shelling.cpp>}
 
 <b>Step 10: Computing the Atom Shelling Tree from the Face Shelling Tree.</b>
 Editing the atom shelling tree from the face shelling tree just
 requires handling atoms contributing several faces to the patch, as
 discussed in section \ref sec-algorithms-vorshell.
 
-\comment{\ref sec-face-shelling-tree }
+\sbl_comment{\ref sec-face-shelling-tree }
 
 <b>Step 11: Ordering Atom Shelling Tree.</b>
 This step requires sorting the sons of a node by increasing size.
 
 
 \section sec-vorshell-code-workflow Programmer's Workflow
-\comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 The applications of \sfmsdencoding  described above are based upon generic C++
 classes, so that additional versions can easily be developed.
@@ -685,5 +685,5 @@ T_Space_filling_model_shelling_diagram_surface_encoding_traits:
 \copydetails T_Space_filling_model_shelling_diagram_surface_encoding_traits
 
 
-\endPackageUserManual{Space_filling_model_shelling_diagram_surface_encoding}
+\sbl_end_package_user_manual{Space_filling_model_shelling_diagram_surface_encoding}
 */

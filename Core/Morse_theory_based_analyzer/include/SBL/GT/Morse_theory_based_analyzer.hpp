@@ -61,7 +61,7 @@ namespace SBL
     class T_Morse_theory_based_analyzer;
   
     /**
-       \addPackageComponent{Morse_theory_based_analyzer, T_Morse_theory_based_analyzer,
+       \sbl_add_package_main_class{Morse_theory_based_analyzer, T_Morse_theory_based_analyzer,
        Analysis of a Morse Smale Witten chain complex,
 
        \details 

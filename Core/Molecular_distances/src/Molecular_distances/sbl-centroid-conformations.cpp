@@ -1,4 +1,4 @@
-//! \addExecutableToCore{sbl-centroid-conformations.exe, Compute the centroid of the input list of conformations (input is one plain txt file), Molecular_distances}
+//! \sbl_add_executable_to_Core{sbl-centroid-conformations.exe, Compute the centroid of the input list of conformations (input is one plain txt file), Molecular_distances}
 
 #include "sbl_lrmsd.hpp"
 #include <SBL/Models/Points_d_file_loader.hpp>

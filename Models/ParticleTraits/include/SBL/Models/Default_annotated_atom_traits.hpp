@@ -75,7 +75,7 @@ namespace SBL
     struct Default_annotated_atom_with_epick_traits;
 
     /**
-       \addPackageInternalComponent{ParticleTraits,
+       \sbl_add_package_internal_class{ParticleTraits,
    
        \struct T_Default_annotated_atom_traits
 
@@ -219,7 +219,7 @@ namespace SBL
     };//end struct T_Default_annotated_atom_traits
 
     /**
-       \addPackageComponent{ParticleTraits, Default_annotated_atom_with_exact_traits,
+       \sbl_add_package_main_class{ParticleTraits, Default_annotated_atom_with_exact_traits,
        Traits class defining atoms traits (biophysical and geometric properties).,
        Traits class defining atoms traits (biophysical and geometric properties).
        }
@@ -231,7 +231,7 @@ namespace SBL
     };
 
     /**
-       \addPackageComponent{ParticleTraits, Default_annotated_atom_with_epeck_traits,
+       \sbl_add_package_main_class{ParticleTraits, Default_annotated_atom_with_epeck_traits,
        Traits class defining atoms traits (biophysical and geometric properties).,
        Traits class defining atoms traits (biophysical and geometric properties).
        }
@@ -243,7 +243,7 @@ namespace SBL
     };
 
     /**
-       \addPackageComponent{ParticleTraits, Default_annotated_atom_with_epick_traits,
+       \sbl_add_package_main_class{ParticleTraits, Default_annotated_atom_with_epick_traits,
        Traits class defining atoms traits (biophysical and geometric properties).,
        Traits class defining atoms traits (biophysical and geometric properties).
        }

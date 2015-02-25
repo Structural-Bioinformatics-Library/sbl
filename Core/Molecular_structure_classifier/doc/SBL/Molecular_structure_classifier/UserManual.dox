@@ -1,11 +1,11 @@
 /**
-\newCSBPackage{Molecular_structure_classifier, F. Cazals and T. Dreyfus, Data structure classifying \f$\alpha\f$-complex edges defining molecular interfaces}
+\sbl_new_CSB_package{Molecular_structure_classifier, F. Cazals and T. Dreyfus, Data structure classifying \f$\alpha\f$-complex edges defining molecular interfaces}
 */
 
 /**
-\startPackageUserManual{Molecular_structure_classifier}
+\sbl_start_package_user_manual{Molecular_structure_classifier}
 
-\addLogoLegend{Molecular_structure_classifier}
+\sbl_add_logo_legend{Molecular_structure_classifier}
 \sbl_add_authors{F. Cazals and T.Dreyfus}
 
 \tableofcontents
@@ -17,7 +17,7 @@
 \section sec-mol-model-classifier-intro Introduction
 
    Let \f$L\f$ be a list of labels, as defined for the
-   \refPackage{MolecularSystemLabelsTraits} concept.  Given a list of
+   \sbl_ref_package{MolecularSystemLabelsTraits} concept.  Given a list of
    particles \f$ \cal A \f$, \f$L\f$ induces a unique partition of \f$
    \cal A \f$, so that the <b>system classifier</b> associated with
    \f$L\f$ is the mapping from \f$ \cal{A}\f$ to the list of all
@@ -35,7 +35,7 @@
    representing hierarchically the molecular structure.
 
    Using a system classifier and a geometric model classifier, as
-   defined in the \refPackage{Molecular_model_classifier}, this
+   defined in the \sbl_ref_package{Molecular_model_classifier}, this
    package also defines a molecular structure classifier, allowing to
    classify all the particles of a molecular structure following their
    neighborhood (from the geometry) and the system they belong (from
@@ -44,26 +44,26 @@
  \section sec-mol-model-classifier-impl Implementation
 
   The hierarchy is represented with the
-  SBL::CSB::T_Hierarchical_labels_forest <\TParam{HierarchicalLabelTraits}>
+  SBL::CSB::T_Hierarchical_labels_forest <\sbl_tparam{HierarchicalLabelTraits}>
   class, that implements a SBL::CADS::T_Directed_acyclic_graph. The
   template parameter is a traits class defining the labels. The
-  \refPackage{MolecularSystemLabelsTraits} concept defines the
-  requirements for \TParam{HierarchicalLabelTraits}.
+  \sbl_ref_package{MolecularSystemLabelsTraits} concept defines the
+  requirements for \sbl_tparam{HierarchicalLabelTraits}.
 
   For visualizing the forest, the
   SBL::CSB::T_Hierarchical_labels_forest_dot_output allows to dump in a stream
   the forest in the DOT file format.
 
    The class SBL::CSB::T_Molecular_structure_classifier
-   <\TParam{MolecularSystemTraits}, \TParam{MolecularModelClassifier}
+   <\sbl_tparam{MolecularSystemTraits}, \sbl_tparam{MolecularModelClassifier}
    > allows to classify the particles, pairwise and triple contacts of
    a molecular structure. The first template parameter
-   \TParam{MolecularSystemTraits} defines the Particle type enriched
+   \sbl_tparam{MolecularSystemTraits} defines the Particle type enriched
    with a system's label (this is an intrinsic system classifier). The
-   second template parameter \TParam{MolecularModelClassifier} should
+   second template parameter \sbl_tparam{MolecularModelClassifier} should
    be a model of a geometric model classifier. A default one is
    provided as SBL::CSB::T_Molecular_model_classifier_for_alpha_complex
-   (see \refPackage{Molecular_model_classifier}). The functionality of
+   (see \sbl_ref_package{Molecular_model_classifier}). The functionality of
    SBL::CSB::T_Molecular_structure_classifier is divided on three categories:
 
    \li classifying the particles,
@@ -81,7 +81,7 @@
    \li the neighborhood.
 
    Note that the notion of neighborhood has to be defined in the
-   \TParam{MolecularModelClassifier}.
+   \sbl_tparam{MolecularModelClassifier}.
 
    An example is provided in the \ref sec-mol-model-classifier-example-classifier section.
 
@@ -120,5 +120,5 @@
 
 \include example_molecular_structure_classifier.cpp
 
-\endPackageUserManual{Molecular_structure_classifier}
+\sbl_end_package_user_manual{Molecular_structure_classifier}
 */

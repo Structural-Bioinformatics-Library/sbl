@@ -75,7 +75,7 @@ namespace SBL
     template <class GraphType>  class T_Betti_numbers_1;
     
     /**
-       \addPackageComponent{Betti_numbers, T_Betti_numbers_1,
+       \sbl_add_package_main_class{Betti_numbers, T_Betti_numbers_1,
        Compute the Betti numbers of a 3D Cell Complex from its alpha-complex.,
 
        \tparam GraphType A Model of the 3D Weighted \f$\alpha\f$-complex of the CGAL Library.

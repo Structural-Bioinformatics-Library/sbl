@@ -74,7 +74,7 @@ namespace SBL
     template<class RandomizedANN, class IsLowerPoint> class T_ANN_meta;
 
     /**
-       \addPackageComponent{Spatial_search, T_ANN_meta,
+       \sbl_add_package_main_class{Spatial_search, T_ANN_meta,
        Nearest neighbor engine designed for metric spaces.,
        \details ...
        }

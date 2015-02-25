@@ -65,7 +65,7 @@ namespace SBL
     struct Coarse_annotated_atom_with_epick_traits;
 
     /**
-       \addPackageInternalComponent{ParticleTraits,
+       \sbl_add_package_internal_class{ParticleTraits,
    
        \struct T_Coarse_annotated_atom_traits
 
@@ -205,7 +205,7 @@ namespace SBL
     };//end class T_Coarse_annotated_atom_traits
 
     /**
-       \addPackageComponent{ParticleTraits, Coarse_annotated_atom_with_epeck_traits,
+       \sbl_add_package_main_class{ParticleTraits, Coarse_annotated_atom_with_epeck_traits,
        Traits class defining pseudo-atoms traits (biophysical and geometric properties).,
        Traits class defining pseudo-atoms traits (biophysical and geometric properties).
        }
@@ -217,7 +217,7 @@ namespace SBL
     };
 
     /**
-       \addPackageComponent{ParticleTraits, Coarse_annotated_atom_with_epick_traits,
+       \sbl_add_package_main_class{ParticleTraits, Coarse_annotated_atom_with_epick_traits,
        Traits class defining pseudo-atoms traits (biophysical and geometric properties).,
        Traits class defining pseudo-atoms traits (biophysical and geometric properties).
        }

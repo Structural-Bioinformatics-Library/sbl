@@ -88,7 +88,7 @@ namespace SBL
 
 
     /**
-       \addPackageComponent{Union_of_balls_surface_volume_3, T_Union_of_balls_surface_volume_3,
+       \sbl_add_package_main_class{Union_of_balls_surface_volume_3, T_Union_of_balls_surface_volume_3,
        Algorithm computing the surface area and the volume of the union of 3D balls,
        
        \details Algorithm computing the surface area and the volume of the union of 3D balls

@@ -75,7 +75,7 @@ namespace SBL
     class T_Ordered_forest_edit_distance;
 
     /**
-       \addPackageComponent{Ordered_forest_edit_distance, T_Ordered_forest_edit_distance,
+       \sbl_add_package_main_class{Ordered_forest_edit_distance, T_Ordered_forest_edit_distance,
        Generic Forest Edit Distance algorithm for ordered forests.,
 
        \details 

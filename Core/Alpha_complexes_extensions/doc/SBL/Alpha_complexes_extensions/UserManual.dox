@@ -1,11 +1,11 @@
 /**
-\newGTPackage{Alpha_complexes_extensions, F. Cazals and T. Dreyfus, Here you should put an abstract of your package}
+\sbl_new_GT_package{Alpha_complexes_extensions, F. Cazals and T. Dreyfus, Here you should put an abstract of your package}
 */
 
 /**
-\startPackageUserManual{Alpha_complexes_extensions}
+\sbl_start_package_user_manual{Alpha_complexes_extensions}
 
-\addLogoLegend{Alpha_complexes_extensions}
+\sbl_add_logo_legend{Alpha_complexes_extensions}
 \sbl_add_authors{F. Cazals and T. Dreyfus}
 
 \tableofcontents
@@ -13,11 +13,11 @@
 
 \section sec-Alpha_complexes_extensions-intro Introduction
 
-The 3D weighted \eql{\alpha}-complex is intensively used in the \SBL
+The 3D weighted \sbl_eql{\alpha}-complex is intensively used in the \SBL
 library for modeling molecules. This package provides two major tools
 for:
 
-\li visualizing a 3D weighted \eql{\alpha}-complex, 
+\li visualizing a 3D weighted \sbl_eql{\alpha}-complex, 
 
 \li serializing such a data structure.
 
@@ -30,5 +30,5 @@ for:
 \section sec-Alpha_complexes_extensions-examples Examples
 
 
-\endPackageUserManual{Alpha_complexes_extensions}
+\sbl_end_package_user_manual{Alpha_complexes_extensions}
 */

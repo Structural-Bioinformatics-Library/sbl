@@ -56,7 +56,7 @@ namespace SBL
 
     
     /**
-       \addPackageComponent{Union_of_balls_boundary_patch_shelling_3, T_Union_of_balls_boundary_patch_shelling_3,
+       \sbl_add_package_main_class{Union_of_balls_boundary_patch_shelling_3, T_Union_of_balls_boundary_patch_shelling_3,
        Shelling diagram of a patch on the boundary of the union of 3D balls,
 
        \details  Shelling diagram of a patch on the boundary of the union of 3D balls.
@@ -81,13 +81,13 @@ namespace SBL
 
       class Face_complex_traits;
 
-      //! Shelling forest of the faces (i.e. spherical caps) of the spheres involved in a patch (see \refPackage{Cell_complex_shelling_diagram}).
+      //! Shelling forest of the faces (i.e. spherical caps) of the spheres involved in a patch (see \sbl_ref_package{Cell_complex_shelling_diagram}).
       typedef SBL::CADS::T_Cell_complex_shelling_diagram
       <typename Face_complex_traits::Cell_handle>                        Face_shelling_forest;
 
       typedef typename GT::template T_Triangulation_extension_3<typename UnionOfBallsBoundary3::Weighted_alpha_complex_3>::Vertex_handle_with_order Ball_representation;
 
-      //! Shelling forest of the vertices of the alpha-complex involved in a patch (see \refPackage{Cell_complex_shelling_diagram}).
+      //! Shelling forest of the vertices of the alpha-complex involved in a patch (see \sbl_ref_package{Cell_complex_shelling_diagram}).
       typedef SBL::CADS::T_Cell_complex_shelling_diagram
       <Ball_representation>                                              Ball_shelling_forest;
 

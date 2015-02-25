@@ -80,12 +80,12 @@ namespace SBL
     class T_Buried_surface_area_without_label;
 
     /**
-       \addPackageComponent{Buried_surface_area, T_Buried_surface_area_with_labels, 
+       \sbl_add_package_main_class{Buried_surface_area, T_Buried_surface_area_with_labels, 
        Compute the buried surface area of two given partners,
 
        \details Compute the buried surface area of two given partners
 
-       \tparam ParticleWithSystemLabelTraits Model of the concept \refPackage{ParticleTraits} where each particle has a system's label.
+       \tparam ParticleWithSystemLabelTraits Model of the concept \sbl_ref_package{ParticleTraits} where each particle has a system's label.
 
        \tparam FT Number type used for representing the buried surface area (default is intervals of double).
 
@@ -190,12 +190,12 @@ namespace SBL
     };//end class T_Buried_surface_area_with_labels
 
     /**
-       \addPackageComponent{Buried_surface_area, T_Buried_surface_area_without_label,
+       \sbl_add_package_main_class{Buried_surface_area, T_Buried_surface_area_without_label,
        Compute the buried surface area of two given partners,
 
        \details Compute the buried surface area of two given partners
 
-       \tparam ParticleTraits Model of the concept \refPackage{ParticleTraits}.
+       \tparam ParticleTraits Model of the concept \sbl_ref_package{ParticleTraits}.
 
        \tparam FT Number type used for representing the buried surface area (default is intervals of double).
 

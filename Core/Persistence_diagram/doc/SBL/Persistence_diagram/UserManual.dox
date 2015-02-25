@@ -1,20 +1,20 @@
 /**
-\newGTPackage{Persistence_diagram, F. Cazals and T. Dreyfus and C. Roth, Here you should put an abstract of your package}
+\sbl_new_GT_package{Persistence_diagram, F. Cazals and T. Dreyfus and C. Roth, Here you should put an abstract of your package}
 */
 
 /**
-\startPackageUserManual{Persistence_diagram}
+\sbl_start_package_user_manual{Persistence_diagram}
 
-\addLogoLegend{Persistence_diagram}
+\sbl_add_logo_legend{Persistence_diagram}
 \sbl_add_authors{F. Cazals and T. Dreyfus and C. Roth}
 
 \tableofcontents
 
-class CADS::GT::T_Persistence_diagram_for_connected_components<\TParam{DateType}, \TParam{UnionFind}>
+class CADS::GT::T_Persistence_diagram_for_connected_components<\sbl_tparam{DateType}, \sbl_tparam{UnionFind}>
 
 DateType is a number type for the birth and death dates defining the persistence intervals.
 
-UnionFind is a Union-Find algorithm from the package \refPackage{Union_find}. All models of UnionFind works.
+UnionFind is a Union-Find algorithm from the package \sbl_ref_package{Union_find}. All models of UnionFind works.
 
 
 The two main methods are:
@@ -51,5 +51,5 @@ diagram. Note that an automatic scale is applied such that all figures
 are in a squared bounding box of 500 pt (PostScript point) of length.
 
 
-\endPackageUserManual{Persistence_diagram}
+\sbl_end_package_user_manual{Persistence_diagram}
 */

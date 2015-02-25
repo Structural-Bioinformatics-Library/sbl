@@ -66,7 +66,7 @@ namespace SBL
 
 
     /**
-       \addPackageComponent{Elevated_graph_traits, T_Elevated_graph_function,
+       \sbl_add_package_main_class{Elevated_graph_traits, T_Elevated_graph_function,
        Function taking a vertex or an edge edge and returning the value of the vertex or edge.,
 
        \details ...
@@ -117,7 +117,7 @@ namespace SBL
     };//end T_Elevated_graph_function
 
     /**
-       \addPackageComponent{Elevated_graph_traits, T_Elevated_weighted_graph_function,
+       \sbl_add_package_main_class{Elevated_graph_traits, T_Elevated_weighted_graph_function,
        Function taking a vertex or an edge edge and returning the value of the vertex or edge.,
 
        \tparam Function takes a VertexProperty and returns a value. 
@@ -176,7 +176,7 @@ namespace SBL
     };//end T_Elevated_weighted_graph_function
 
     /**
-       \addPackageComponent{Elevated_graph_traits, T_Elevated_graph_traits,
+       \sbl_add_package_main_class{Elevated_graph_traits, T_Elevated_graph_traits,
        Graph with a function elevating the vertices.,
 
        \details It defines in particular an index used in Union-Find for
@@ -207,7 +207,7 @@ namespace SBL
     };//end class T_Elevated_graph_traits
 
     /**
-       \addPackageComponent{Elevated_graph_traits, T_Elevated_weighted_graph_traits,
+       \sbl_add_package_main_class{Elevated_graph_traits, T_Elevated_weighted_graph_traits,
        Graph with a function elevating the vertices.,
 
        \details It defines in particular an index used in Union-Find for

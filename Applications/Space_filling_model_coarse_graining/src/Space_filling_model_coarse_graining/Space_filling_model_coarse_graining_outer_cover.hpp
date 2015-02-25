@@ -59,7 +59,7 @@
 #endif   
 
 /**
-   \addPackageInternalComponent{Space_filling_model_coarse_graining, 
+   \sbl_add_package_internal_class{Space_filling_model_coarse_graining, 
 
    \class T_Space_filling_model_coarse_graining_outer_cover
 

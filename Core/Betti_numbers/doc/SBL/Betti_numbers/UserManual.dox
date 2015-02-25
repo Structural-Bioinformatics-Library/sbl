@@ -1,16 +1,16 @@
 /**
-\newGTPackage{Betti_numbers, F. Cazals and T. Dreyfus, Here you should put an abstract of your package}
+\sbl_new_GT_package{Betti_numbers, F. Cazals and T. Dreyfus, Here you should put an abstract of your package}
 */
 
 /**
-\startPackageUserManual{Betti_numbers}
+\sbl_start_package_user_manual{Betti_numbers}
 
-\addLogoLegend{Betti_numbers}
+\sbl_add_logo_legend{Betti_numbers}
 \sbl_add_authors{F. Cazals and T. Dreyfus}
 
 \tableofcontents
 
 Here, you should provide the User Manual of your package.
 
-\endPackageUserManual{Betti_numbers}
+\sbl_end_package_user_manual{Betti_numbers}
 */

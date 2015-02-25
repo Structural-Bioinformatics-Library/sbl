@@ -76,7 +76,7 @@ namespace SBL
 
 
     /**
-       \addPackageComponent{Spatial_search, T_ANN_splitter_default,
+       \sbl_add_package_main_class{Spatial_search, T_ANN_splitter_default,
        Nearest neighbor engine designed for metric spaces.,
 
        \details
@@ -140,7 +140,7 @@ namespace SBL
     };//end class T_ANN_splitter_default
 
     /**
-       \addPackageComponent{Spatial_search, T_ANN_metric_space_proximity_tree,
+       \sbl_add_package_main_class{Spatial_search, T_ANN_metric_space_proximity_tree,
        Nearest neighbor engine designed for metric spaces.,
        \details ...
        }

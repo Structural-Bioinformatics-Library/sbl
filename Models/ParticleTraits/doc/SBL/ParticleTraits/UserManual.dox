@@ -1,11 +1,11 @@
 /**
-\newModelsPackage{ParticleTraits, F. Cazals and T. Dreyfus, Concept defining geometric and biophysical properties of a particle}
+\sbl_new_Models_package{ParticleTraits, F. Cazals and T. Dreyfus, Concept defining geometric and biophysical properties of a particle}
 */
 
 /**
-\startPackageUserManual{ParticleTraits}
+\sbl_start_package_user_manual{ParticleTraits}
 
-\addLogoLegend{ParticleTraits}
+\sbl_add_logo_legend{ParticleTraits}
 \sbl_add_authors{F. Cazals and T. Dreyfus}
 
 \tableofcontents
@@ -33,5 +33,5 @@
   \li the <em> Get_weighted_point_from_particle </em> type: it is a
   functor returning a weighted point representing the particle.
 
-\endPackageUserManual{ParticleTraits}
+\sbl_end_package_user_manual{ParticleTraits}
 */

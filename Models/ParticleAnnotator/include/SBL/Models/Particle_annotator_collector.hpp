@@ -70,7 +70,7 @@ namespace SBL
     struct T_Particle_annotator_collector;
 
     /**
-       \addPackageComponent{ParticleAnnotator, T_Particle_annotator_collector,
+       \sbl_add_package_main_class{ParticleAnnotator, T_Particle_annotator_collector,
        Collector for models of ParticleAnnotator.,
        
        \tparam ParticleAnnotator1 Annotator that will be called in first.

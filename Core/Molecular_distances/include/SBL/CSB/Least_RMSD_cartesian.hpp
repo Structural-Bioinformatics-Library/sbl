@@ -63,7 +63,7 @@ namespace SBL
     class T_Least_RMSD_cartesian_with_chirality;
 
     /**
-       \addPackageComponent{Molecular_distances, T_Least_RMSD_cartesian,
+       \sbl_add_package_main_class{Molecular_distances, T_Least_RMSD_cartesian,
        Model of Distances for defining distance between two conformations,
 
        \details
@@ -124,7 +124,7 @@ namespace SBL
     };//end class T_Least_RMSD_cartesian
 
     /**
-       \addPackageComponent{Molecular_distances, T_Least_RMSD_cartesian_with_chirality,
+       \sbl_add_package_main_class{Molecular_distances, T_Least_RMSD_cartesian_with_chirality,
        Model of Distances for defining distance between two conformations,
 
        \details 

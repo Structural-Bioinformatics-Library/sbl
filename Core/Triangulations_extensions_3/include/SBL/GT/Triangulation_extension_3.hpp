@@ -78,7 +78,7 @@ namespace SBL
     class T_Triangulation_extension_3;
     
     /**
-       \addPackageComponent{Triangulations_extensions_3, T_Triangulation_extension_3_base,
+       \sbl_add_package_main_class{Triangulations_extensions_3, T_Triangulation_extension_3_base,
        Defines simple predicates and constructions structure over a triangulation.,
 
        \details This base class is used for implementing all the
@@ -153,7 +153,7 @@ namespace SBL
     };//end class T_Triangulation_extension_3_base
     
     /**
-       \addPackageComponent{Triangulations_extensions_3, T_Triangulation_extension_3,
+       \sbl_add_package_main_class{Triangulations_extensions_3, T_Triangulation_extension_3,
        Defines simple predicates and constructions structure over a triangulation.,
 
        \tparam Triangulation3 A Model of the 3D Triangulation from the CGAL Library.

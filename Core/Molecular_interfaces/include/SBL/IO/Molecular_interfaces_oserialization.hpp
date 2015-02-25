@@ -81,7 +81,7 @@ namespace SBL
     class T_Tricolor_interface_oserialization;
     
     /**
-       \addPackageInternalComponent{Molecular_interfaces,
+       \sbl_add_package_internal_class{Molecular_interfaces,
      
        \class T_Molecular_interface_connected_component_oserialization
 
@@ -166,7 +166,7 @@ namespace SBL
     };//end class T_Molecular_interface_connected_component_oserialization
     
     /**
-       \addPackageInternalComponent{Molecular_interfaces,
+       \sbl_add_package_internal_class{Molecular_interfaces,
      
        \class T_Molecular_interface_oserialization
 
@@ -238,7 +238,7 @@ namespace SBL
     };// end class T_Molecular_interface_oserialization
         
     /**
-       \addPackageComponent{Molecular_interfaces, T_Bicolor_interface_oserialization,
+       \sbl_add_package_main_class{Molecular_interfaces, T_Bicolor_interface_oserialization,
        Serialization of a bicolor interface.,
 
        \tparam BicolorInterface Model of a bicolor interface.
@@ -293,7 +293,7 @@ namespace SBL
     };// end class T_Bicolor_interface_oserialization
         
     /**
-       \addPackageComponent{Molecular_interfaces, T_Mediated_interface_oserialization,
+       \sbl_add_package_main_class{Molecular_interfaces, T_Mediated_interface_oserialization,
        Serialization of a mediated interface.,
 
        \tparam MediatedInterface Model of a mediated interface.
@@ -348,7 +348,7 @@ namespace SBL
     };// end class T_Mediated_interface_oserialization
         
     /**
-       \addPackageComponent{Molecular_interfaces, T_Tricolor_interface_oserialization,
+       \sbl_add_package_main_class{Molecular_interfaces, T_Tricolor_interface_oserialization,
        Serialization of a tricolor interface.,
 
        \tparam TricolorInterface Model of a tricolor interface.

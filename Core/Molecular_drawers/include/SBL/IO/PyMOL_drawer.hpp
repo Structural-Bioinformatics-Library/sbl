@@ -64,8 +64,8 @@ namespace SBL
     class PyMOL_drawer;
     
     /**
-       \addPackageInternalComponent{PyMOL, 
-       class T_PyMOL_drawer
+       \sbl_add_package_internal_class{PyMOL, 
+       \class T_PyMOL_drawer
      
        \brief  Drawer writing in PyMOL file format.
 
@@ -326,7 +326,7 @@ namespace SBL
 
     
     /**
-       \addPackageComponent{PyMOL, PyMOL_drawer,
+       \sbl_add_package_main_class{PyMOL, PyMOL_drawer,
        Drawer writing in PyMOL file format.,
 
        \details Constructed with an output stream\, it uses the output

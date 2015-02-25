@@ -1,5 +1,5 @@
 /**
-\newSFMPackage{Space_filling_model_interface_finder, F. Cazals and T. Dreyfus, 
+\sbl_new_SFM_package{Space_filling_model_interface_finder, F. Cazals and T. Dreyfus, 
 Space_filling_model_interface is a package proposing algorithms to
    automatically identify all the interfaces present in a molecular
    structure. Interfaces may be sought between different chains or
@@ -9,18 +9,18 @@ Space_filling_model_interface is a package proposing algorithms to
 */
 
 /**
-\startPackageUserManual{Space_filling_model_interface_finder}
+\sbl_start_package_user_manual{Space_filling_model_interface_finder}
 
 \sbl_add_authors{F. Cazals and T. Dreyfus}
 
-\addLogoLegend{Space_filling_model_interface_finder}
+\sbl_add_logo_legend{Space_filling_model_interface_finder}
 
 \tableofcontents
 
 
 
 \section sec-bif-goals  Goals: Finding Interfaces in Macro-Molecular complexes
-\comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 Given a structure consisting of several molecules (polypeptide chains,
 nucleic acids, metabolites, etc), an important task consists of
@@ -45,7 +45,7 @@ contacts between the molecules in presence, e.g. to selected
 interfaces to further investigate using the applications of
 \sfminterface.
 
-\comment{
+\sbl_comment{
 Recall in particular
 that for protein - protein interfaces, the number of interface atoms
 contributed by a sub-unit strongly correlates with the interface area
@@ -54,24 +54,27 @@ average 10 squared Angstroms \cite jbc-ppiqs-08.}
 
 
 \section sec-bif-using-chains Using \bifEC
-\comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 \subsection sec-bif-using-chains-prereqs Pre-requisites
-\comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 Consider a model in a PDB file. This model consists of chains, and the
 residues within a chain are unique. We assume (details below), that each
 particle has been assigned a primitive label, 
-as defined in the concept \refPackage{MolecularSystemLabelsTraits}.
+as defined in the concept \sbl_ref_package{MolecularSystemLabelsTraits}.
 
-Consider the \eql{\alpha}-complex of the solvent accessible
+Consider the \sbl_eql{\alpha}-complex of the solvent accessible
 representation of the particles of the model, and term an edge <em>
 bicolor</em> provided that its endpoints carry two different primitive
-labels. \toblue{Futhermore, if a particle in a mediator is sandwiched
+labels. 
+\sbl_begin{blue}
+Futhermore, if a particle in a mediator is sandwiched
 in between two particles with different primitive labels (i.e, there
 is an edge from both partners' particles to the mediator's particle),
 we say that there is a <em> mediated </em> contact between the two partners'
-particles}
+particles.
+\sbl_end{blue}
 
 In the case of \b \bifEC, the labels are defined from the class
 SBL::Models::T_Chain_label_traits, which defines one primitive label
@@ -89,7 +92,7 @@ defined in \sfminterface.
 
 
 \subsection sec-bif-using-chains-input Input: Specifications and File Types
-\comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 Running \bifEC requires only one input file, that is the input PDB
 file. Note that \bifEC works with water molecules that are loaded by
@@ -115,7 +118,7 @@ sbl-bif-chains-atomic.exe -f data/1vfb.pdb -v -o -l -d results
 
 
 \subsection sec-bif-using-chains-output Output: Binary Interfaces Graph
-\comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 \anchor table-bif-chains-output-files
 <center>
@@ -153,19 +156,21 @@ library for drawing the graphs with different embedding.
 </center>
 
 \section sec-bif-using-domains Using \bifED
-\comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 \subsection sec-bif-using-domains-prereqs Pre-requisites
-\comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 
 In the case of \b \bifED, the labels are defined from the class
 SBL::Models::T_Loaded_label_traits, which allows a user to specify his
 own labels. These labels typically define domains within a protein.
-\toblue{The specification file allows to describe a template for
+\sbl_begin{blue}
+The specification file allows to describe a template for
 dissecting any chain onto domains, each domain resulting on a
 primitive label. Then, the template is attributed to selected chains,
-each selected chain being a hierarchical label.}
+each selected chain being a hierarchical label.
+\sbl_end{blue}
 
 See the class SBL::Models::T_Loaded_label_traits for the detailed
 specification of such labels.
@@ -181,7 +186,7 @@ defined.
 
 
 \subsection sec-bif-using-domains-input Input: Specifications and File Types
-\comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 Running \bifED requires two input files: the input PDB file, and the
 labels specification file. The following command runs \bifED over the
@@ -208,7 +213,7 @@ sbl-bif-domains-atomic.exe -f data/secret-C_elegans-EFF-1.pdb --loaded-labels da
 
 
 \subsection sec-bif-using-domains-output Output: Binary Interfaces Graph
-\comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 \anchor table-bif-output-files
 <center>
@@ -228,9 +233,9 @@ sbl-bif-domains-atomic.exe -f data/secret-C_elegans-EFF-1.pdb --loaded-labels da
 
 
 \section sec-bif-algos Algorithms and Methods
-\comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-\tored{fc: to make this self-contained, I will explain briefly what a mediated interface is}
+\sbl_begin{red}fc: to make this self-contained, I will explain briefly what a mediated interface is\sbl_end{red}
 
 To see how the applications proceed,  assume that:
 
@@ -251,7 +256,7 @@ so as to identify the connected components between the previous
 interfaces.
 
 \section sec-bif-code Programmer's Workflow
-\comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 The applications of \sfmbif described above are based upon generic C++
 classes, so that additional versions can easily be developed for
@@ -287,5 +292,5 @@ T_Space_filling_model_interface_finder_traits:
 
 \copydetails T_Space_filling_model_interface_finder_traits
 
-\endPackageUserManual{Space_filling_model_interface_finder}
+\sbl_end_package_user_manual{Space_filling_model_interface_finder}
 */

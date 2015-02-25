@@ -70,7 +70,7 @@ namespace SBL
     template <class AlphaComplex3, template <class T> class UnionFind>  class T_Betti_numbers_2;
     
     /**
-       \addPackageComponent{Betti_numbers, T_Betti_numbers_2,
+       \sbl_add_package_main_class{Betti_numbers, T_Betti_numbers_2,
        Compute the Betti numbers of a 3D Cell Complex from its alpha-complex.,
 
        \tparam AlphaComplex3 A Model of the 3D Weighted \f$\alpha\f$-complex of the CGAL Library.

@@ -108,7 +108,7 @@ namespace SBL
     class T_Morse_theory_based_analyzer_for_weighted_graph_module;
 
     /**
-       \addPackageComponent{Morse_theory_based_analyzer, T_Morse_theory_based_analyzer_module,    
+       \sbl_add_package_main_class{Morse_theory_based_analyzer, T_Morse_theory_based_analyzer_module,    
        Generic manager for reading arguments of the program and run the calculations,
 
        \tparam ModuleTraits Model of a traits class
@@ -319,7 +319,7 @@ namespace SBL
     };//end class T_Morse_theory_based_analyzer_module
 
     /**
-       \addPackageComponent{Morse_theory_based_analyzer, T_Morse_theory_based_analyzer_for_NNG_module,    
+       \sbl_add_package_main_class{Morse_theory_based_analyzer, T_Morse_theory_based_analyzer_for_NNG_module,    
        Generic manager for reading arguments of the program and run the calculations,
 
        \tparam ModuleTraits Model of a traits class
@@ -446,7 +446,7 @@ namespace SBL
     };//end class T_Morse_theory_based_analyzer_for_NNG_module
 
     /**
-       \addPackageComponent{Morse_theory_based_analyzer, T_Morse_theory_based_analyzer_for_vertex_weighted_graph_module,    
+       \sbl_add_package_main_class{Morse_theory_based_analyzer, T_Morse_theory_based_analyzer_for_vertex_weighted_graph_module,    
        Generic manager for reading arguments of the program and run the calculations,
 
        \tparam ModuleTraits Model of a traits class
@@ -564,7 +564,7 @@ namespace SBL
     };//end class T_Morse_theory_based_analyzer_for_vertex_weighted_graph_module
 
     /**
-       \addPackageComponent{Morse_theory_based_analyzer, T_Morse_theory_based_analyzer_for_weighted_graph_module,    
+       \sbl_add_package_main_class{Morse_theory_based_analyzer, T_Morse_theory_based_analyzer_for_weighted_graph_module,    
        Generic manager for reading arguments of the program and run the calculations,
 
        \tparam ModuleTraits Model of a traits class

@@ -103,7 +103,7 @@ namespace SBL
 
 
     /**
-       \addPackageComponent{Space_filling_model_shelling_diagram_comparison, T_Space_filling_model_shelling_diagram_comparison_module,
+       \sbl_add_package_main_class{Space_filling_model_shelling_diagram_comparison, T_Space_filling_model_shelling_diagram_comparison_module,
        Module comparing two input shelling forests using the ordered forest edit distance,
 
        \details It computes the ordered forest edit distance from the
@@ -192,7 +192,7 @@ namespace SBL
       //! Representation of a particle .
       typedef typename Particle_traits::Particle_base                                             Particle;
 
-      //! 3D Geometric kernel used for representing the particles (see \refPackage{ParticleModuleTraits}).
+      //! 3D Geometric kernel used for representing the particles (see \sbl_ref_package{ParticleModuleTraits}).
       typedef typename Particle_traits::Geometric_kernel                                          Input_kernel;
 
       //! Complete graph where vertices are particles, and edges are weighted by the distance between their incident particles.

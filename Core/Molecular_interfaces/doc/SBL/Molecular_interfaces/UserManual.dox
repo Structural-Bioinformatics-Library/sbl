@@ -1,11 +1,11 @@
 /**
-\newCSBPackage{Molecular_interfaces, F. Cazals and T. Dreyfus, Here you should put an abstract of your package}
+\sbl_new_CSB_package{Molecular_interfaces, F. Cazals and T. Dreyfus, Here you should put an abstract of your package}
 */
 
 /**
-\startPackageUserManual{Molecular_interfaces}
+\sbl_start_package_user_manual{Molecular_interfaces}
 
-\addLogoLegend{Molecular_interfaces}
+\sbl_add_logo_legend{Molecular_interfaces}
 \sbl_add_authors{F. Cazals and T.Dreyfus}
 
 \tableofcontents
@@ -13,11 +13,11 @@
    \section interface-ds-intro Introduction
 
    Given a molecular structure decomposed onto two molecular systems
-   (see \refPackage{MolecularSystemLabelsTraits}), an interface
+   (see \sbl_ref_package{MolecularSystemLabelsTraits}), an interface
    between these two systems is a geometric construction meeting two
    goals: (i) it identifies the particles facing one another, and (ii)
    it defines a geometric cell complex separating these systems (see
-   \refPackage{Alpha_complex_of_molecular_model}). Phrased
+   \sbl_ref_package{Alpha_complex_of_molecular_model}). Phrased
    differently, an interface refers to two equivalent objects: a
    collection of interacting particles, each such pair being an edge
    in the Delaunay triangulation of the molecular complex, and the
@@ -159,24 +159,24 @@
    connected components: each connected component is represented by
    the class
    SBL::CSB::T_Molecular_interface_connected_component_data_structure<
-   \TParam{AlphaComplexOfMolecularInterfaceTraits} >. The
-   \TParam{AlphaComplexOfMolecularInterfaceTraits} template parameter
+   \sbl_tparam{AlphaComplexOfMolecularInterfaceTraits} >. The
+   \sbl_tparam{AlphaComplexOfMolecularInterfaceTraits} template parameter
    is a traits class defining the particle traits and the geometric
    traits for the \f$\alpha\f$-complex. Then, interfaces with several
    connected components are represented using the class
    SBL::CSB::T_Molecular_interface_data_structure_base<
-   \TParam{MolecularInterfaceConnectedComponent} >, where the template
+   \sbl_tparam{MolecularInterfaceConnectedComponent} >, where the template
    parameter represents a connected component of the interface.
 
    Note that these data structures does not allow to encode the
    different features of the bicolor, mediated and tricolor
    interfaces: to do so, we provide the classes
    SBL::CSB::T_Bicolor_interface<
-   \TParam{MolecularInterfaceDataStructure}>,
+   \sbl_tparam{MolecularInterfaceDataStructure}>,
    SBL::CSB::T_Mediated_interface<
-   \TParam{MolecularInterfaceDataStructure}> and
+   \sbl_tparam{MolecularInterfaceDataStructure}> and
    SBL::CSB::T_Tricolor_interface<
-   \TParam{MolecularInterfaceDataStructure}>, where the template
+   \sbl_tparam{MolecularInterfaceDataStructure}>, where the template
    parameter may be either a simple connected component of an
    interface or an entire interface. For a default use of the
    different classes, the
@@ -187,23 +187,23 @@
 
    \li
    SBL::CSB::T_Molecular_interface_connected_component_serialization_output<
-   \TParam{MolecularInterface} >
+   \sbl_tparam{MolecularInterface} >
 
    \li
    SBL::CSB::T_Molecular_interface_serialization_output<
-   \TParam{MolecularInterface} >
+   \sbl_tparam{MolecularInterface} >
 
    \li
    SBL::CSB::T_Bicolor_interface_serialization_output<
-   \TParam{BicolorInterface} >
+   \sbl_tparam{BicolorInterface} >
 
    \li
    SBL::CSB::T_Mediated_interface_serialization_output<
-   \TParam{MediatedInterface} >
+   \sbl_tparam{MediatedInterface} >
 
    \li
    SBL::CSB::T_Tricolor_interface_serialization_output<
-   \TParam{TricolorInterface} >
+   \sbl_tparam{TricolorInterface} >
 
    An example of use of the different interfaces is provided in the
    \ref interface-ds-example-interface-ds "Examples" section.
@@ -217,12 +217,12 @@
   \section interface-builder-intro Introduction
 
    Given a molecular structure, and two molecular systems of this
-   structure (see \refPackage{MolecularSystemLabelsTraits}), an
+   structure (see \sbl_ref_package{MolecularSystemLabelsTraits}), an
    interface between these two systems is a geometric construction
    meeting two goals: (i) it identifies the particles facing one
    another, and (ii) it defines a geometric cell complex separating
    these systems (see
-   \refPackage{Alpha_complex_of_molecular_model}). Phrased
+   \sbl_ref_package{Alpha_complex_of_molecular_model}). Phrased
    differently, an interface refers to two equivalent objects: a
    collection of interacting particles, each such pair being an edge
    in the Delaunay triangulation of the molecular complex, and the
@@ -253,7 +253,7 @@
 
   \li classifying the edges at a given bicolor or mediated interface,
   that is done using a classifier (see
-  \refPackage{Molecular_structure_classifier}),
+  \sbl_ref_package{Molecular_structure_classifier}),
 
   \li collecting the edges of the connected components of a given
   bicolor or mediated interface, that is done using a Union-Find
@@ -280,5 +280,5 @@
 
   ... Here provide the example
 
-\endPackageUserManual{Molecular_interfaces}
+\sbl_end_package_user_manual{Molecular_interfaces}
 */

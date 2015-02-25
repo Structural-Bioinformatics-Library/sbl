@@ -62,7 +62,7 @@ namespace SBL
     class Module_base;
 
     /**
-       \addPackageInternalComponent{Module_base, 
+       \sbl_add_package_internal_class{Module_base, 
 
        \class T_Module_option_description
 
@@ -123,7 +123,7 @@ namespace SBL
     
 
     /**
-       \addPackageComponent{Module_base, Module_base,
+       \sbl_add_package_main_class{Module_base, Module_base,
        Base module from which any module should inherit.,
        
        Requirements are...

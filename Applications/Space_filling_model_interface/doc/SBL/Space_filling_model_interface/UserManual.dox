@@ -1,14 +1,14 @@
-/** \newSFMPackage{Space_filling_model_interface, F. Cazals and T. Dreyfus, Space_filling_model_interface is a package of applications to
+/** \sbl_new_SFM_package{Space_filling_model_interface, F. Cazals and T. Dreyfus, Space_filling_model_interface is a package of applications to
 model interfaces within a macro-molecular assembly\, at atomic or
 coarse grain resolution. The interface particles are reported\,
 together with a number of geometric\, topological and bio-physical
 statistics describing the interfaces.}  */
 
 /**
-\startPackageUserManual{Space_filling_model_interface}
+\sbl_start_package_user_manual{Space_filling_model_interface}
 
 \sbl_add_authors{F. Cazals and T. Dreyfus and S. Loriot (?)}
-\addLogoLegend{Space_filling_model_interface}
+\sbl_add_logo_legend{Space_filling_model_interface}
 
 \todo put a tag for  shelling order
 
@@ -17,7 +17,7 @@ statistics describing the interfaces.}  */
 \section sec-intervor-goals Goal: Dissecting Macro-molecular Interfaces
 
 In the sequel, we consider a 
-\refdef{def-molecular-structure, molecular structure} which can be decomposed into \refdef{def-molecular-system, molecular systems}, called systems for short.  In the simplest case,
+\sbl_ref{def-molecular-structure, molecular structure} which can be decomposed into \sbl_ref{def-molecular-system, molecular systems}, called systems for short.  In the simplest case,
 each system corresponds to one partner in a complex.  In a more
 general setting, as we shall see, a system provides a hierarchical
 decomposition of a partner. Note that the notion of system is
@@ -26,11 +26,11 @@ is defined by a collection of balls, which may be atoms or
 pseudo-atoms. For the sake of generality, these balls are called \em
 particles. At this stage, we just notice that when the particles
 represent atoms, the geometric model used is the
-\refdef{def-SAS-model,solvent accessible model}.
+\sbl_ref{def-SAS-model,solvent accessible model}.
 
 In this context, \sfminterface is a package of applications computing a parameter free
 representation of macro-molecular interfaces between systems, based on
-the \eql{\alpha}-complex of the particles. The benefits of such a
+the \sbl_eql{\alpha}-complex of the particles. The benefits of such a
 model, over classical ones such as the distance footprint (the sets of
 particles within a prescribed distance threshold), or the particles losing
 solvent accessibility have been discussed in detail in the literature
@@ -49,11 +49,11 @@ partners, and amenable to a precise description in terms of patches
 
 \li It qualifies interface particles and Voronoi tiles as a function
 of their \em depth at the interface, thus generalizing the
-classical \refdef{def-bsa-core-rim-models,core-rim models}.
+classical \sbl_ref{def-bsa-core-rim-models,core-rim models}.
 
 These features are bound to two geometric constructions, namely the
 Voronoi diagram of the particles, and the associated
-\eql{\alpha}-complex. In particular, the rich mathematical structure
+\sbl_eql{\alpha}-complex. In particular, the rich mathematical structure
 of these constructions allows deriving all the aforementioned
 parameters without any third party algorithm or construction. These
 parameters proved instrumental to unveil novel insights on the
@@ -81,19 +81,19 @@ pseudo-atoms per residue is also provided.
 
 
 In this section, we introduce the basic application of \sfminterface, used to
-model the interaction between two partners \eql{A} and \eql{B}, mediated
-by interfacial water molecules \eql{W}. The input is assumed to be a
+model the interaction between two partners \sbl_eql{A} and \sbl_eql{B}, mediated
+by interfacial water molecules \sbl_eql{W}. The input is assumed to be a
 high resolution crystal structure of the complex, so that the
-particles represent atoms, using their \refdef{def-atomic-radii, atomic group radii}.
+particles represent atoms, using their \sbl_ref{def-atomic-radii, atomic group radii}.
 
 
-We represent this atomic structure by its \refdef{def-SAS-model, solvent accessible model}, that is,
+We represent this atomic structure by its \sbl_ref{def-SAS-model, solvent accessible model}, that is,
 the radius of each particle is enlarged by the radius of a water probe,
-typically \eql{r_w=1.4\AA}.
+typically \sbl_eql{r_w=1.4\AA}.
 
 These constructions are illustrated for the case of an IG (partner
-\eql{A}) - Ag (partner \eql{B}) complex whose interaction is mediated by
-water molecules (\eql{W}).
+\sbl_eql{A}) - Ag (partner \sbl_eql{B}) complex whose interaction is mediated by
+water molecules (\sbl_eql{W}).
 
 \subsection sec-intervor-binary-prereq Pre-requisites
 
@@ -101,41 +101,41 @@ water molecules (\eql{W}).
 
 To specify a binary complex, we need to identify the partners and
 qualify their geometry: these two aspects correspond to the
-specification of \refdef{def-molecular-system, molecular systems} and of
-a \refdef{def-molecular-model, molecular model}.
+specification of \sbl_ref{def-molecular-system, molecular systems} and of
+a \sbl_ref{def-molecular-model, molecular model}.
 
-The \refdef{def-molecular-system, molecular systems'} decomposition
+The \sbl_ref{def-molecular-system, molecular systems'} decomposition
 refers to the assignment of labels to the particles.  Each molecular
 system actually has a label falling on one of the three following
 categories:
 
 \li The \em partners' labels: they correspond to the particles of the
 molecules whose interaction is under scrutiny. For a binary complex,
-there are two labels, which we call \eql{A} and \eql{B} by default.
+there are two labels, which we call \sbl_eql{A} and \sbl_eql{B} by default.
 
 \li The \em mediators' labels: they correspond to particles sandwiched
 in-between the partners. The most common mediator is the water
-molecule, generally called mediator \eql{W}. Since, as noticed above,
+molecule, generally called mediator \sbl_eql{W}. Since, as noticed above,
 we work with group radii to account for the absence of hydrogen atoms,
 a water molecule reduces to its oxygen atom.
 
 \li The \em extras' labels: they correspond to the remaining particles
    (e.g. ions, metabolites). If any, all extra particles may be labeled
-   \eql{X}.
+   \sbl_eql{X}.
 
 \subsubsection sec-intervor-binary-prereq-model Geometric Model
 
-The \refdef{def-molecular-model, molecular model} refers to the geometric
+The \sbl_ref{def-molecular-model, molecular model} refers to the geometric
 representation of the complex studied. In this case, since we take as
-input a high resolution crystal structure, we use a \refdef{def-SAS-model,
+input a high resolution crystal structure, we use a \sbl_ref{def-SAS-model,
 solvent accessible model}. This model is used to build two geometric
 structures:
 
 \li the regular triangulation of the particles, from which the dual
 Voronoi diagram can be obtained;
 
-\li the \eql{\alpha}-complex associated to this regular triangulation,
-for \eql{\alpha = 0}.
+\li the \sbl_eql{\alpha}-complex associated to this regular triangulation,
+for \sbl_eql{\alpha = 0}.
 
 For a thorough description of these construtions and of the software
 used, the reader is referred to the manuals of the <a
@@ -150,29 +150,29 @@ packages.
 
 In this section, we sketch the interface model, which is precisely
 exposed in \cite pp-interf-algos:10 , and which is illustrated on
-Fig. \reffig{fig-intervor-bioinfo, Voronoi interfaces}.
+Fig. \sbl_ref{fig-intervor-bioinfo, Voronoi interfaces}.
 
 Assume that the particles from the molecular complex studied have been
 assigned labels.  In the sequel, we focus on edges of the
-\eql{0}-complex such that the two particles found at the endpoints of each
+\sbl_eql{0}-complex such that the two particles found at the endpoints of each
 such edge have different labels.
 
 \sbl_begin{definition} 
 An <em>interface mediator particle</em> is a particle whose label is
 of the mediator type, and which is sandwiched in-between the partners,
 in the following sense: this particle makes at least one edge with
-each partner in the \eql{0}-complex.
+each partner in the \sbl_eql{0}-complex.
 \sbl_end{definition}
 
 The typical case is that of water molecules: while water molecules
 sandwiched in-between the partners at the interface are of interest to
 study the interaction, those only bound to one partner are not --- see
-Fig. \reffig{fig-intervor-bioinfo, Voronoi interfaces (b)}. Thus, in
+Fig. \sbl_ref{fig-intervor-bioinfo, Voronoi interfaces (b)}. Thus, in
 the sequel, <em>mediator</em> only refers to oxygen atom of a
 sandwiched water molecule, as just defined.
 
 \sbl_begin{definition} 
-An <em>interface edge</em> is an edge of the \eql{0}-complex
+An <em>interface edge</em> is an edge of the \sbl_eql{0}-complex
 such that the labels of its two particles are different, and are either
 both partner labels, or partner label and mediator label.
 \sbl_end{definition}
@@ -188,26 +188,26 @@ on three types of interfaces:
 
 \li the \em bicolor interface(s), corresponding to Voronoi interfaces
    between the partners. On our example, there is one such interface,
-   the \eql{AB} interface.
+   the \sbl_eql{AB} interface.
 
 \li the \em mediated interfaces, corresponding to Voronoi interfaces
    between any partner and the mediator. On our example, there are two
-   such interfaces, namely \eql{AW} and \eql{BW}. Gluing mediated
-   interfaces \eql{AW} and \eql{BW} results on the mediated interface
-   \eql{AW-BW}.
+   such interfaces, namely \sbl_eql{AW} and \sbl_eql{BW}. Gluing mediated
+   interfaces \sbl_eql{AW} and \sbl_eql{BW} results on the mediated interface
+   \sbl_eql{AW-BW}.
 
 \li the \em tricolor interfaces, corresponding to the merge of bicolor
    and mediated interfaces of the partners and mediator.  On our
-   example, there is one such interface, namely \eql{ABW=AB\cup (AW-BW)}.
+   example, there is one such interface, namely \sbl_eql{ABW=AB\cup (AW-BW)}.
 
 \sbl_begin{example}
-These notions are illustrated on Fig. \reffig{fig-intervor-bioinfo,
+These notions are illustrated on Fig. \sbl_ref{fig-intervor-bioinfo,
 Voronoi interfaces}.  Note in particular that on the toy system of
-Fig. \reffig{fig-intervor-bioinfo, Voronoi interfaces (a)}, there is
+Fig. \sbl_ref{fig-intervor-bioinfo, Voronoi interfaces (a)}, there is
 only one mediator particle (in grey) at the interface, namely
-\eql{w_1}.  Note also that on the real IG-Ag complex of
-Fig. \reffig{fig-intervor-bioinfo, Voronoi interfaces (b c d)}, the
-interface \eql{AB} has three connected components, which get sealed by
+\sbl_eql{w_1}.  Note also that on the real IG-Ag complex of
+Fig. \sbl_ref{fig-intervor-bioinfo, Voronoi interfaces (b c d)}, the
+interface \sbl_eql{AB} has three connected components, which get sealed by
 the interfaces involving the water molecules.
 \sbl_end{example}
 
@@ -231,19 +231,19 @@ IG-Ag complex, whose interaction is mediated by water molecules.
 <b> (a) </b> The Voronoi diagram of four balls (one red particle, one blue
 particle, two gray water molecules is shown in solid lines). Each ball has
 been clipped to its Voronoi region, defining its Voronoi <em>
-restriction </em>. The \eql{\alpha}-complex, for \eql{\alpha=0},
+restriction </em>. The \sbl_eql{\alpha}-complex, for \sbl_eql{\alpha=0},
 identifies pairs of restrictions which intersect, here three pairs:
-\eql{(a_1,b_1)} defines the \eql{AB} interface between the two partners,
-\eql{(a_1,w_1)} and \eql{(b_1,w_1)} respectively define the \eql{AW} and
-\eql{BW} interfaces.  <b>(b)</b> Side view of the IG-Ag complex, PDB
+\sbl_eql{(a_1,b_1)} defines the \sbl_eql{AB} interface between the two partners,
+\sbl_eql{(a_1,w_1)} and \sbl_eql{(b_1,w_1)} respectively define the \sbl_eql{AW} and
+\sbl_eql{BW} interfaces.  <b>(b)</b> Side view of the IG-Ag complex, PDB
 code 1vfb, with the interface particles identified. Note the water
 molecules (gray) squeezed in-between the two partners.  <b>(c)</b> The
-bicolor interface \eql{AB} features one Voronoi facet for each pair of
-particles labelled \eql{A} and \eql{B} found in the \eql{0}-complex. Each
+bicolor interface \sbl_eql{AB} features one Voronoi facet for each pair of
+particles labelled \sbl_eql{A} and \sbl_eql{B} found in the \sbl_eql{0}-complex. Each
 such Vononoi facet corresponds to a direct interaction between the
 partners. Note also the interfacial water molecule punching holes at
 this interface.  <b> (d) </b> The tricolor interface, defined as the
-union of the \eql{AB} and \eql{AW-BW} interfaces.  The Voronoi facets
+union of the \sbl_eql{AB} and \sbl_eql{AW-BW} interfaces.  The Voronoi facets
 have been color coded as a function of their distance to the boundary
 of the Voronoi interface.
 
@@ -252,9 +252,9 @@ of the Voronoi interface.
 The IG found in file 1vfb.pdb consists of two chains tagged as A and B
 in the PDB file, while the antigen (lysozyme) is chain C. The main
 workflow of the \intervorEabwatomic executable is shown on
-Fig. \reffig{fig-intervor-workflow, Workflow}. We use the options <em>
+Fig. \sbl_ref{fig-intervor-workflow, Workflow}. We use the options <em>
 -P AB -P C </em> to define the two partners, <em> -r 1.4 </em> to
-define the \refdef{def-SAS-model}. (Note that one could also decide to
+define the \sbl_ref{def-SAS-model}. (Note that one could also decide to
 discard the water molecules with the option <em> --no-water </em>.)
 Thus, the calculation is launched as follows:
 
@@ -299,7 +299,7 @@ visualization state files. The loading of visualization state files
 may be long, but is a lot faster using the fastload VMD script
 delivered with the library (in the scripts/vmd directory).
 
-\subsection intervor-sbl-stats Analysis: Interface Statistics with \palseP
+\subsection intervor-sbl-stats Analysis: Interface Statistics with \palse
 
 Bicolor and mediated interfaces come with a number of built-in
    geometric and topological statistics, <i> which are provided per
@@ -309,7 +309,7 @@ Bicolor and mediated interfaces come with a number of built-in
    holes in the patches;
 
 \li Geometry: number of interface edges, surface area and curvature of
-the Voronoi facets, \refdef{def-bsa-core-rim-models,buried surface area}
+the Voronoi facets, \sbl_ref{def-bsa-core-rim-models,buried surface area}
 of the interface atoms, length of the perimeter of the Voronoi interface.
 
 \li Biochemistry: number of particles per patch, dissection of these
@@ -331,7 +331,7 @@ Tricolor interfaces also have specific built-in statistics:
 Assuming that we run intervor over a number of binary complexes, one
 would want to know statistics about the number of interface particles, or
 the interface surface area across the complexes. The following python
-script uses \palseP over the generated xml files to get these
+script uses \palse over the generated xml files to get these
 statistics:
 
 \verbatim
@@ -384,19 +384,19 @@ introduce hierarchical decompositions of molecular systems.
 \subsubsection sec-intervor-H-prereq-labels  Molecular System's Labels Forest
 
 To study interfaces, the complex under scrutiny admits a hierarchical
-decomposition into \refdef{def-molecular-system, molecular systems}, each
+decomposition into \sbl_ref{def-molecular-system, molecular systems}, each
 of them being identified by a label. That is, we assume that the trees
 encoding these labels correspond to the partners, the mediators, and
 the extras. Recall that the molecular system associated with a label
-\eql{l} is denoted system(\eql{l}).
+\sbl_eql{l} is denoted system(\sbl_eql{l}).
 
 Note that each category of labels (the partners, the mediators and the
 extras) yields a forest of labels {whose leaves are called primitive
 labels. The forest is possibly reduced to a tree, itself possibly
 reduced to a singleton.
 
-In the following, we call \eql{p} the number of primitive partners and
-\eql{m} the number of primitive mediators, and we let \eql{X} stand for the extra
+In the following, we call \sbl_eql{p} the number of primitive partners and
+\sbl_eql{m} the number of primitive mediators, and we let \sbl_eql{X} stand for the extra
 particles. By default, these extra particles are identified but not included
 in the geometric model of the complex. Note also that in this example,
 there is a single mediator, namely water.
@@ -406,13 +406,13 @@ there is a single mediator, namely water.
 The Voronoi interfaces involving only primitive labels are called <em>
 primitive interfaces </em>, while all other Voronoi interfaces are
 called <em> hierarchical interfaces </em>. As illustrated on Fig.
-\reffig{fig-intervor-hierarchy-overview, Hierarchical interfaces}, the
+\sbl_ref{fig-intervor-hierarchy-overview, Hierarchical interfaces}, the
 two goals are:
 
-\li To provide information on the \eql{\binom{p}{2}} primitive bicolor
+\li To provide information on the \sbl_eql{\binom{p}{2}} primitive bicolor
    interfaces. Note that for a pair of partners' labels having a
-   common ancestor \eql{l}, the corresponding information corresponds
-   to contacts within the system(\eql{l}).
+   common ancestor \sbl_eql{l}, the corresponding information corresponds
+   to contacts within the system(\sbl_eql{l}).
 
 \li To provide multi-scale information, exploiting the hierarchical
 structure of each hierarchical label.
@@ -420,18 +420,18 @@ structure of each hierarchical label.
 Assuming that the partners' forest and the mediators' forest are
 given, we first compute all the primitive interfaces in three steps,
 illustrated on 
-Fig. \reffig{fig-intervor-hierarchy-overview, Hierarchical interfaces}
+Fig. \sbl_ref{fig-intervor-hierarchy-overview, Hierarchical interfaces}
 for the case of an IG-Ag complex:
 
    \li First, each particle is assigned its primitive label.
 
    \li Second, a primitive bicolor interface is computed for each couple
-   out of the \eql{\binom{p}{2}} pairs involving two primitive partners,
+   out of the \sbl_eql{\binom{p}{2}} pairs involving two primitive partners,
    and a primitive mediated interface is computed for each triple out of
-   the \eql{m\binom{p}{2}} triples involving two primitive partners and
+   the \sbl_eql{m\binom{p}{2}} triples involving two primitive partners and
    one primitive mediator.
 
-   \li Third, \eql{m\binom{p}{2}} primitive tricolor interfaces are
+   \li Third, \sbl_eql{m\binom{p}{2}} primitive tricolor interfaces are
    created, by merging the appropriate primitive bicolor and mediated
    interfaces.\n
 
@@ -442,19 +442,19 @@ for the case of an IG-Ag complex:
 
 \sbl_begin{example}
 The previous mechanism is illustrated on the IG-Ag complex, which
-involves three primitive partner labels, namely \eql{H, L, Ag}.  These
+involves three primitive partner labels, namely \sbl_eql{H, L, Ag}.  These
 labels result in three primitive bicolor and three primitive mediated
 interfaces, as represented on the matrices of
-Fig. \reffig{fig-intervor-hierarchy-overview, Hierarchical interfaces.
+Fig. \sbl_ref{fig-intervor-hierarchy-overview, Hierarchical interfaces.
 \sbl_end{example}
 
 Note that the interfaces provide information on
-intra-molecular contacts thanks to the interface \eql{LH}. Note also
-that the hierarchical interfaces involving \eql{IG} and \eql{Ag} are
+intra-molecular contacts thanks to the interface \sbl_eql{LH}. Note also
+that the hierarchical interfaces involving \sbl_eql{IG} and \sbl_eql{Ag} are
 decomposed as follows:\n <em>Hierarchical bicolor interface</em>:
-\eql{IGAg = (L \cup H)Ag = LAg \cup HAg}\n <em>Hierarchical mediated
-interface</em>: \eql{IGW-AgW =(L \cup H)W-AgW = (LW-AgW) \cup
-(HW-AgW)}\n <em>Hierarchical tricolor interface</em>: \eql{IGAgW =
+\sbl_eql{IGAg = (L \cup H)Ag = LAg \cup HAg}\n <em>Hierarchical mediated
+interface</em>: \sbl_eql{IGW-AgW =(L \cup H)W-AgW = (LW-AgW) \cup
+(HW-AgW)}\n <em>Hierarchical tricolor interface</em>: \sbl_eql{IGAgW =
 IGAg\cup (IGW-AgW)}}
 
 \anchor fig-intervor-hierarchy-overview
@@ -538,25 +538,25 @@ partners with a non-empty bicolor interface, one triple of files (XML,
 VMD and PDB) is generated.
 
 \section sec-intervor-algos Algorithms and Methods
-\comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 The algorithm used in the applications of \sfminterface are standard ones, which we only briefly sketch in the sequel
 --- see  \cite pp-interf-algos:10 for a detailed treatment.
 
 \subsection sec-contacts Contacts
-\comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 The classification of contacts between particles relies on the
-\eql{\alpha}-complex of the particles for \eql{\alpha}=0. More
+\sbl_eql{\alpha}-complex of the particles for \sbl_eql{\alpha}=0. More
 precisely, the only information required is the status (singular,
 regular, interior) of an edge of the regular triangulation of the
-particles in the \eql{0}-complex. See the <a
+particles in the \sbl_eql{0}-complex. See the <a
 href="http://doc.cgal.org/latest/Triangulation_3/classCGAL_1_1Alpha__shape__3.html">Alpha_shape_3</a>
 package from <a HREF="http://www.cgal.org"> CGAL</a> for further
 details.
 
 \subsection sec-interfaces Interfaces
-\comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 From a topological standpoint, the bicolor and mediated interfaces are
 so-called manifold interfaces \cite mmmii-10 . In a nutshell, this
@@ -576,7 +576,7 @@ a breadth first exploration of the Voronoi facets of that
 interface. Using the duality between a Voronoi diagram and the
 associated Delaunay (regular) triangulation, this only requires
 collecting the interface Delaunay edges contributed by a triangle from
-the \eql{\alpha}-complex.
+the \sbl_eql{\alpha}-complex.
 
 In particular, bicolor and mediated interfaces are manifold
 interfaces.  See \cite mmmii-10 for the details.
@@ -586,13 +586,13 @@ are build first, and are then merged using the Union-Find algorithm.
 
 \li The treatment of hierarchical interfaces is also
 straightforward. For example, a hierarchical bicolor interface remains
-manifold: the primitive manifold interface of \eql{AB} obtained by
-considering \eql{A} as a primitive partner is exactly the same than
-the hierarchical manifold interface of \eql{AB}. This is also true for
+manifold: the primitive manifold interface of \sbl_eql{AB} obtained by
+considering \sbl_eql{A} as a primitive partner is exactly the same than
+the hierarchical manifold interface of \sbl_eql{AB}. This is also true for
 the hierarchical mediated interface.
 
 \subsection sec-intervor-algos-curvatures Curvatures
-\comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 The curvature of each connected component of all Voronoi interfaces
 (hierarchical or primitive, bicolor, mediated or tricolor) is computed
@@ -624,7 +624,7 @@ Voronoi edges, the absolute value of the curvature is considered).
 
 
 \section sec-intervor-code-workflow Programmer's Workflow
-\comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 The applications of \sfminterface described above are based upon generic C++
 classes, so that additional versions can easily be developed for
@@ -661,5 +661,5 @@ T_Space_filling_model_interface_traits:
 \copydetails T_Space_filling_model_interface_traits
 
 
-\endPackageUserManual{Space_filling_model_interface}
+\sbl_end_package_user_manual{Space_filling_model_interface}
 */

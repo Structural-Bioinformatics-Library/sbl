@@ -80,7 +80,7 @@ namespace SBL
 
 
     /**
-       \addPackageComponent{Spatial_search, T_ANN_metric_space_LAESA,
+       \sbl_add_package_main_class{Spatial_search, T_ANN_metric_space_LAESA,
        Nearest neighbor engine designed for metric spaces.,
 
        \details ...

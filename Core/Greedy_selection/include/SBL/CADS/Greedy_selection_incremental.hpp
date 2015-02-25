@@ -80,7 +80,7 @@ namespace SBL
     class T_Greedy_selection_incremental;
 
     /**
-       \addPackageComponent{Greedy_selection, T_Greedy_selection_incremental,
+       \sbl_add_package_main_class{Greedy_selection, T_Greedy_selection_incremental,
        Generic Greedy selection algorithm of arrangements of cells.,
 
        \details Note that the algorithm uses arrangments of cells

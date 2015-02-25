@@ -48,7 +48,7 @@ namespace SBL
     class T_Module_disjunction;
 
     /**
-       \addPackageComponent{Module_base, T_Module_disjunction,
+       \sbl_add_package_main_class{Module_base, T_Module_disjunction,
        Disjunction module linking two input modules or loaders with an or operator.,
        
        Requirements are...

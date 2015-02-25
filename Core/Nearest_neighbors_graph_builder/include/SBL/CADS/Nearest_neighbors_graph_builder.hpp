@@ -55,7 +55,7 @@ namespace SBL
     class Nearest_neighbors_graph_builder_with_edge_weight;
 
     /**
-       \addPackageComponent{Nearest_neighbors_graph_builder, Nearest_neighbors_graph_builder,
+       \sbl_add_package_main_class{Nearest_neighbors_graph_builder, Nearest_neighbors_graph_builder,
        Builder for nearest neighbors graphs.,
        \details ...
        }
@@ -101,7 +101,7 @@ namespace SBL
     };//end class Nearest_neighbors_graph_builder
 
     /**
-       \addPackageComponent{Nearest_neighbors_graph_builder, Nearest_neighbors_graph_builder_with_edge_weight,
+       \sbl_add_package_main_class{Nearest_neighbors_graph_builder, Nearest_neighbors_graph_builder_with_edge_weight,
        Builder for nearest neighbors graphs.,
        \details ...
        }

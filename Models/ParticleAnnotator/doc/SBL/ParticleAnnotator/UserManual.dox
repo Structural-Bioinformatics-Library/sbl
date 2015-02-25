@@ -1,11 +1,11 @@
 /**
-\newModelsPackage{ParticleAnnotator, F. Cazals and T. Dreyfus, Here you should put an abstract of your package}
+\sbl_new_Models_package{ParticleAnnotator, F. Cazals and T. Dreyfus, Here you should put an abstract of your package}
 */
 
 /**
-\startPackageUserManual{ParticleAnnotator}
+\sbl_start_package_user_manual{ParticleAnnotator}
 
-\addLogoLegend{ParticleAnnotator}
+\sbl_add_logo_legend{ParticleAnnotator}
 \sbl_add_authors{F. Cazals and T. Dreyfus}
 
 \tableofcontents
@@ -14,7 +14,7 @@
 
 
 \section sec-particle-annotator-goals  Goals
-\comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 <b> Annotations.</b>
 Annotating particles with properties (chemical, physical, biological)
@@ -48,7 +48,9 @@ following principles:
 executable depends on standard properties (such as those found in a
 PDB file) rather than on annotations.
 
-\toblue{next is ambiguous}.
+\sbl_begin{blue}
+next is ambiguous.
+\sbl_end{blue}
 
 \li However, the application may offer a post-processing of the data
 based upon particular properties. This post-processing is integrated
@@ -70,11 +72,14 @@ format, to ease processing with PALSE.
 Annotations are handled as follows:
 
 \li Annotations are specified in a text file, which contains
-properties, \toblue{which are represented by a key and a value (the
-key should be unique)}.
+properties, 
+\sbl_begin{blue}
+which are represented by a key and a value (the key should be
+unique).
+\sbl_end{blue}
 
 \li Annotations are parsed by a model class, compliant with the
-concept \refPackage{ParticleAnnotator}.
+concept \sbl_ref_package{ParticleAnnotator}.
 
 \li Annotations are stored in instances of classes such as
 SBL::Models::Default_annotated_atom_with_epick_traits::Particle_base,
@@ -82,11 +87,11 @@ SBL::Models::Coarse_annotated_atom_with_epick_traits::Particle_base etc...
 
 
 \section sec-particle-annotator-using Using Annotators
-\comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 \subsection sec-particle-annotator-using-simple Simple Annotator
 
-A model of \refPackage{ParticleAnnotator} is a functor that takes as
+A model of \sbl_ref_package{ParticleAnnotator} is a functor that takes as
 input a particle, and modifies this particle corresponding to the
 field to annotate. Note that the particle is required to have the
 corresponding field, and a method for setting this field. For example,
@@ -118,10 +123,10 @@ input file and sets the key-values properties of the annotator.
 \subsection sec-particle-annotator-using-multiple Multiple Annotators
 
 It is possible to use multiple annotations using the class
-SBL::Models::T_Particle_annotator_collector\<\TParam{ParticleAnnotator1},
-\TParam{ParticleAnnotator2}\>, that is itself a model of the concept
-\refPackage{ParticleAnnotator}. The two template parameters are
-different models of the concept \refPackage{ParticleAnnotator}, and
+SBL::Models::T_Particle_annotator_collector\<\sbl_tparam{ParticleAnnotator1},
+\sbl_tparam{ParticleAnnotator2}\>, that is itself a model of the concept
+\sbl_ref_package{ParticleAnnotator}. The two template parameters are
+different models of the concept \sbl_ref_package{ParticleAnnotator}, and
 the class SBL::Models::T_Particle_annotator_collector aims to use the
 functionality of both annotators (for annotating, and for loading). It
 is possible to compose with the class
@@ -140,28 +145,28 @@ should set first the annotated name (first template parameter), then
 the radius (second template parameter).
 
 \subsection sec-particle-annotator-using-prereqs Pre-requisites
-\comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 \subsection sec-particle-annotator-using-input Input: Specifications and File Types
-\comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 \subsection sec-particle-annotator-using-output Output: Specifications and File Types
-\comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 \section sec-particle-annotator-algos Algorithms and Methods
-\comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 \section sec-particle-annotator-code Programmer's Workflow
-\comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 \subsection sec-particle-annotator-code-prereqs Pre-requisites
-\comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 \subsection sec-particle-annotator-code-workflow The Workflow Class
-\comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 \subsection sec-particle-annotator-code-traits The Traits Class
-\comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 
 
@@ -169,4 +174,4 @@ the radius (second template parameter).
 
 
 
-\endPackageUserManual{ParticleAnnotator} */
+\sbl_end_package_user_manual{ParticleAnnotator} */

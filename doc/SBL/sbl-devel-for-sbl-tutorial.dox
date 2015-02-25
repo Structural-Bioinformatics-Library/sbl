@@ -136,19 +136,19 @@ dependencies of components of this package) and is <em> self-contained
 
 The following comments are in order about the packages found in the various sections of the libraries:
 
-\li Packages from \SBLC (e.g \refPackage{Union_find}): such
+\li Packages from \SBLC (e.g \sbl_ref_package{Union_find}): such
 packages are generic C++ classes. That is, they provide algorithms and
 methods which can be used in a number of settings, by providing the
 appropriate template parameters.
 
-\li Packages from \SBLM (e.g \refPackage{ParticleTraits}):
+\li Packages from \SBLM (e.g \sbl_ref_package{ParticleTraits}):
 such packages group C++ models following the same C++ concept (see
 section \ref devel-for-sbl-notations-concepts). These classes are either
 used for instantiating the algorithms defined in \SBLC, or as
 utility for the applications defined in \SBLA.
 
 \li Packages from \SBLA (e.g
-\refPackage{Space_filling_model_interface}): such packages are
+\sbl_ref_package{Space_filling_model_interface}): such packages are
 applications solving a given problem in structural biological.
 
 \section devel-for-sbl-lib-architecture Library Architecture
@@ -224,7 +224,7 @@ CMakeLists.txt to compile them. By convention, the C++ main source
 files corresponding to the end-user applications start with lower case
 letter (as opposed to the package names), with the words separated by
 a dash instead of an underscore. By default, the package
-\refPackage{Space_filling_model_interface} contains the
+\sbl_ref_package{Space_filling_model_interface} contains the
 intervor-ABW-atomic.cpp source file.
 
 \li demos: it contains the base information for running the executable
@@ -479,7 +479,7 @@ allows to determine a group this package belongs.
 \li the second macro is a shell for the User Manual.
 
 Note that the Reference Manual is generated from the source code (one
-should use the macro \\addPackageComponent{NameOfPackage} before each
+should use the macro \\sbl_add_package_main_class{NameOfPackage} before each
 documented item). 
 
 For \SBLC, there is no template for the user manual of a package due to
@@ -663,19 +663,22 @@ In developing the applications of packages in \SBLA, the following principles ha
 \li <em> traits and manager classes </em>: each application has a
   traits class defining the types used in the application, and a
   manager providing the methods for reading command-line input and
-  running the application following the input. \toblue{The manager is
-  designed such that it does not depend on the input format. For
-  example, consider an application that computes the alpha-complex of
-  an input set of data, the data being either atoms of a molecule or
-  3D spheres: the manager should work regardless the type. In this
-  example, we need a concept for loading the input data, a concept for
-  the alpha-complex, and a concept for filling the
-  alpha-complex. These three concepts should be defined in the traits
-  class of the application. In \SBLA, the template parameters of the
-  traits classes of the applications are these concepts, allowing to
-  move from a data type to another just by creating a .cpp file
-  instantiating the traits class with the corresponding types.} The
-  classes should be named with the application name suffixed by
+  running the application following the input. 
+
+  \sbl_begin{blue} The manager is designed such that it does not
+  depend on the input format. For example, consider an application
+  that computes the alpha-complex of an input set of data, the data
+  being either atoms of a molecule or 3D spheres: the manager should
+  work regardless the type. In this example, we need a concept for
+  loading the input data, a concept for the alpha-complex, and a
+  concept for filling the alpha-complex. These three concepts should
+  be defined in the traits class of the application. In \SBLA, the
+  template parameters of the traits classes of the applications are
+  these concepts, allowing to move from a data type to another just by
+  creating a .cpp file instantiating the traits class with the
+  corresponding types.  \sbl_end{blue}
+
+  The classes should be named with the application name suffixed by
   "_traits" for the traits class and "_manager" for the manager class.
 
 \li <em> minimal cpp files </em>: each application has a number of
@@ -760,7 +763,7 @@ your documentation directory.
 
 
 \subsection sec-using-the-core Core
-\comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 The  \SBLC category being  header-only, the classes provided 
 are accessible upon including the corresponding header files.
@@ -773,10 +776,10 @@ the package, as this file illustrates the linking commands used
 (target_link_libraries).
 
 \subsection sec-using-the-models Models
-\comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 
-\comment{
+\sbl_comment{
 Practically, users willing to develop a novel application based on a
 low levels C++ class say C from  the core library need to provide a model 
 --- for a specific biological object need to write a model complying with

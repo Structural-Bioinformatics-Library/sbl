@@ -122,7 +122,7 @@ namespace SBL
 
     
     /**
-       \addPackageInternalComponent{Alpha_complex_of_molecular_model,
+       \sbl_add_package_internal_class{Alpha_complex_of_molecular_model,
      
        \class T_Particle_vertex_base
 
@@ -174,7 +174,7 @@ namespace SBL
     };//end class T_Particle_vertex_base
     
     /**
-       \addPackageInternalComponent{Alpha_complex_of_molecular_model,
+       \sbl_add_package_internal_class{Alpha_complex_of_molecular_model,
      
        \class T_Alpha_complex_base_3
 
@@ -193,7 +193,7 @@ namespace SBL
     };//end class T_Alpha_complex_base_3
     
     /**
-       \addPackageInternalComponent{Alpha_complex_of_molecular_model,
+       \sbl_add_package_internal_class{Alpha_complex_of_molecular_model,
      
        \class T_Alpha_complex_vertex_base_3
 
@@ -208,7 +208,7 @@ namespace SBL
     };//end class T_Alpha_complex_vertex_base_3
     
     /**
-       \addPackageInternalComponent{Alpha_complex_of_molecular_model,
+       \sbl_add_package_internal_class{Alpha_complex_of_molecular_model,
      
        \class T_Alpha_complex_cell_base_3
 
@@ -223,7 +223,7 @@ namespace SBL
     };//end class T_Alpha_complex_cell_base_3
     
     /**
-       \addPackageInternalComponent{Alpha_complex_of_molecular_model,
+       \sbl_add_package_internal_class{Alpha_complex_of_molecular_model,
      
        \class T_Alpha_complex_of_molecular_model_traits
 
@@ -309,7 +309,7 @@ namespace SBL
         
   
     /**
-       \addPackageComponent{Alpha_complex_of_molecular_model, T_Triangulation_of_molecular_model,
+       \sbl_add_package_main_class{Alpha_complex_of_molecular_model, T_Triangulation_of_molecular_model,
        Derived class from CGAL Regular triangulation for filling it with particles.,
 
        \details It uses ParticleTraits for determining the geometrical
@@ -382,7 +382,7 @@ namespace SBL
     };//end class T_Triangulation_of_molecular_model
         
     /**
-       \addPackageComponent{Alpha_complex_of_molecular_model, T_Alpha_complex_of_molecular_model,
+       \sbl_add_package_main_class{Alpha_complex_of_molecular_model, T_Alpha_complex_of_molecular_model,
        Derived class from CGAL alpha-complex for filling it with particles.,
 
        \details It uses ParticleTraits for determining the geometrical
