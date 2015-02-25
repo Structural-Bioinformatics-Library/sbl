@@ -62,7 +62,7 @@ typedef CGAL::Cartesian_d<NT>          Kernel_d;
 typedef T_BLN_conformation<Kernel_d>      Sample_rep; 
 typedef SBL::Models::T_Elevated_sample<Sample_rep>*          EL_sample;
 
-typedef SBL::IO::T_Hierarchical_serialization_xml_oarchive<SBL::Models::T_Elevated_sample<Sample_rep>, boost::archive::binary_oarchive> Output_archive;
+typedef SBL::IO::T_Hierarchical_serialization_xml_oarchive<SBL::Models::T_Elevated_sample<Sample_rep>, boost::archive::text_oarchive> Output_archive;
 
 
 typedef Kernel_d::Squared_distance_d      Squared_distance;
