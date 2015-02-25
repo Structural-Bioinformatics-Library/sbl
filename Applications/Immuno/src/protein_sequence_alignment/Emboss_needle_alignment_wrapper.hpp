@@ -46,7 +46,7 @@ public:
        boost::program_options::value<std::string>(&this->executable_path),
        "Path to Emboss Needle executable")
       
-      ("datafile,d", 
+      ("matrix", 
        boost::program_options::value<std::string>(&this->score_matrix_path),
        "File containing the score matrix to be used (Default will use Needle's default i.e EBLOSUM62)")
     

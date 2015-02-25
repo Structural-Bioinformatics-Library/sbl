@@ -20,8 +20,18 @@ int main (int argc, char **argv)
   ss << outdir_and_prefix << "residue_matchings.txt";
   std::string residue_matchings_filename = ss.str();
 
-  std::cout <<  atom_matchings_filename << std::endl;
-  std::cout <<  residue_matchings_filename << std::endl;
+  std::ofstream atoms_ofs(atom_matchings_filename.c_str());
+  std::ofstream residues_ofs(residue_matchings_filename.c_str());
+
+  // std::cout << "Output files: " << std::endl;
+  // std::cout << "  " <<  atom_matchings_filename << std::endl;
+  // std::cout << "  " <<  residue_matchings_filename << std::endl;
+  
+  std::vector<std::pair<unsigned, unsigned> > atom_matches = alignment.get_atom_matches();
+  std::vector<std::pair<int, int> > residue_matches =  alignment.get_residue_seq_num_matches();
+
+  // std::vector<char> chains_ids = alignment.get_chain_ids();
+  // std::cout << "# " << chains_ids[0] << " " << chains_ids[1]  << std::endl;
   
   unsigned match = alignment.get_number_of_residue_matches();
   unsigned mismatch = alignment.get_number_of_residue_mismatches();
@@ -29,18 +39,25 @@ int main (int argc, char **argv)
   unsigned total = match + mismatch + gmismatch;
 
   // identity proportion
-  std::cout << "# Identity: " <<  float(match) / total<< std::endl;
-  std::cout << std::endl << "# Atom matches" << std::endl;
-  std::vector<std::pair<unsigned, unsigned> > atom_matches = alignment.get_atom_matches();
-  std::vector<std::pair<int, int> > residue_matches =  alignment.get_residue_seq_num_matches();
+  atoms_ofs << "# Identity: " <<  float(match) / total<< std::endl;
+  atoms_ofs << std::endl << "# Atom matches" << std::endl;
 
-  // std::vector<char> chains_ids = alignment.get_chain_ids();
-  // std::cout << "# " << chains_ids[0] << " " << chains_ids[1]  << std::endl;
   for (unsigned i = 0; i < atom_matches.size(); i++)
     {
       std::pair<unsigned, unsigned> p = atom_matches[i];
-      std::cout << p.first << " " << p.second  << std::endl;
+      atoms_ofs << p.first << " " << p.second  << std::endl;
     }
+
+  for (unsigned i = 0; i < residue_matches.size(); i++)
+    {
+      std::pair<int, int> p = residue_matches[i];
+      residues_ofs << p.first << " " << p.second  << std::endl;
+    }
+  
+  atoms_ofs.close();
+  residues_ofs.close();
+
+    
 
   /*
   // DEBUG

@@ -66,7 +66,7 @@ public:
 			   Alignment_loader align_loader_ = Alignment_loader(),
 			   char gap_symbol_ = '-'
 			   ):
-    options(boost::program_options::options_description("PDB sequence alignment options")),
+    options(boost::program_options::options_description("General options")),
     file_loader(file_loader_),
     chain_ids(chain_ids_),
     aligner(aligner_),
@@ -78,13 +78,15 @@ public:
     residue_gap_mismatches(std::vector<std::pair<char, char> >()),
     atom_matches(std::vector<std::pair<unsigned, unsigned> >())
   {
+    
     this->options.add_options()
       ("help,h", "Print this help message")
-      ("chain-id,c", boost::program_options::value<std::vector<char> >(&this->chain_ids)->composing(), 
-       "Chains to be aligned (one per PDB file)")
-      ("output-dir-and-prefix,o", boost::program_options::value<std::string>(&this->outdir_and_prefix)->default_value("."),
+      // ("chain-id,c", boost::program_options::value<std::vector<char> >(&this->chain_ids)->composing(), 
+      // "Chains to be aligned (one per PDB file)")
+      ("output-dir-and-prefix", boost::program_options::value<std::string>(&this->outdir_and_prefix)->default_value("."),
        "Output directory and file prefix as \"outdir/exp1_param1_\"");
-    this->file_loader->set_loaded_water(false);
+    
+    // this->file_loader->set_loaded_water(false);
 
   }
   
@@ -134,7 +136,6 @@ T_PDB_sequence_alignment<Alignment_traits>::_t_to_o =
   ("TRP",'W') ("TYR",'Y');
 
 
-
 template <class Alignment_traits>
 void 
 T_PDB_sequence_alignment<Alignment_traits>::parse_command_line(int argc, char **argv)
@@ -142,9 +143,9 @@ T_PDB_sequence_alignment<Alignment_traits>::parse_command_line(int argc, char **
   std::string error_msg;  
   
   // options from the file_loader
-  boost::program_options::options_description desc = *(this->file_loader->get_options());
+  boost::program_options::options_description desc = this->options;
   // add extra options
-  desc.add(this->options);
+  desc.add(this->file_loader->add_options());
   desc.add(this->aligner->get_options());
     
   // parse and store values
@@ -176,8 +177,17 @@ T_PDB_sequence_alignment<Alignment_traits>::parse_command_line(int argc, char **
       exit(EXIT_FAILURE);
     }
   
-  // get_options() sets load_water to true, so we set it off here
+  // get_options() reinitializes set_loaded_water to true, so we set it off here
   this->file_loader->set_loaded_water(false);
+  
+  // we can only align two chains
+  for(int i = 0; i < 2 ; i++)
+    {
+      std::string tmp_chain_id = this->file_loader->get_loaded_chains(i);
+      assert(tmp_chain_id != ""); 
+      // a chains consists in a single character
+      this->chain_ids.push_back(tmp_chain_id[0]);
+    }
 }
 
 

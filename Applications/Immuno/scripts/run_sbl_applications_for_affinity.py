@@ -8,7 +8,7 @@ import subprocess
 Runs various SBL programs to data to be analysed in the context of affinity prediction
 """
 
-DONOTRUN: check everything beforehands :)
+# DONOTRUN: check everything beforehands :)
 
 #i################################################################################
 # Command-line, checks and globals
@@ -71,18 +71,18 @@ if not os.path.isfile(exe_path):
 
 #i################################################################################
 # functions
-def run_align(pdb_id1, pdb_id2, chain1, chain2, outdir, fname):
+def run_align(pdb_id1, pdb_id2, chain1, chain2, outdir, prefix):
     pdb_path_b = pdb_dir + pdb_id1 + ".pdb"
     pdb_path_u = pdb_dir + pdb_id2 + ".pdb"
     command = " ".join([exec_dir + align_exec, "-f", pdb_path_b, "-f", pdb_path_u,
-                       "-c", chain1, "-c", chain2, "-x", needle_path,
-                        "-d", id_matrix_path, ">", outdir + "/" + fname])
+                       "--load-chains", chain1, "--load-chains", chain2, "-x", needle_path,
+                        "--matrix", id_matrix_path, "--output-dir-and-prefix", outdir + "/" + prefix])
     print("")
     print(command)
     print("")
     subprocess.call(command, shell=True)
     
-def run_combinations_align(pdb_id1, pdb_id2, chains1, chains2, outdir, fname):
+def run_combinations_align(pdb_id1, pdb_id2, chains1, chains2, outdir, prefix):
     fname_nb = 0
     # which chains have already been put together
     used_complex_chains = set()
@@ -92,10 +92,11 @@ def run_combinations_align(pdb_id1, pdb_id2, chains1, chains2, outdir, fname):
     for c1 in chains1:
         identities = {}
         for c2 in chains2:
-            tmp_fname = "_tmp_%s_%s.txt" % (c1, c2)
-            tmp_fpath = outdir + "/" + tmp_fname
+            tmp_fname = "_tmp_%s_%s_" % (c1, c2)
+            tmp_fprefix = outdir + "/" + tmp_fname
+            tmp_fpath = tmp_fprefix + "atom_matchings.txt"
             # DEBUG
-            # print(tmp_fpath)
+            # print(tmp_fprefix)
 
             run_align(pdb_id1, pdb_id2, c1, c2, outdir, tmp_fname)
             # get the identity
@@ -125,9 +126,9 @@ def run_combinations_align(pdb_id1, pdb_id2, chains1, chains2, outdir, fname):
         print(identities_sorted)
         print("MATCHED CHAINS: %s " % max_fpath)
         
-        out_fpath = out_dir + "/" + fname
+        out_fpath = out_dir + "/" + prefix
         while os.path.isfile(out_fpath):
-            out_fpath = out_dir + "/" + fname[:-4] + "_" + str(fname_nb) + fname[-4:]
+            out_fpath = out_dir + "/" + prefix[:-4] + "_" + str(fname_nb) + prefix[-4:]
             fname_nb += 1
         # DEBUG
         # print("PATH: %s" % out_fpath)
@@ -195,12 +196,12 @@ with open(sys.argv[1], "r") as fh:
             if len(bound_partner_r_chains) == 1:
                 run_align(complex_pdb_id, unbound_partners_pdb_ids[0], 
                           bound_partner_r_chains[0], unbound_partners_chains[0][0], 
-                          out_dir, "%s_matchings.txt" % unbound_partners_pdb_ids[0] )
+                          out_dir, "%s_" % unbound_partners_pdb_ids[0] )
             # medium case, several chains but same number in bound and unbound files
             else:
                 run_combinations_align(complex_pdb_id, unbound_partners_pdb_ids[0], 
                                        bound_partner_r_chains, unbound_partners_chains[0], 
-                                       out_dir, "%s_matchings.txt" % unbound_partners_pdb_ids[0])
+                                       out_dir, "%s_" % unbound_partners_pdb_ids[0])
                     
         # ligand
         # easy case: only one chain in both bound and unbound files
@@ -208,12 +209,12 @@ with open(sys.argv[1], "r") as fh:
            len(bound_partner_l_chains) == 1:
             run_align(complex_pdb_id, unbound_partners_pdb_ids[1], 
                       bound_partner_l_chains[0], unbound_partners_chains[1][0],
-                      out_dir, "%s_matchings.txt" % unbound_partners_pdb_ids[1])
+                      out_dir, "%s_" % unbound_partners_pdb_ids[1])
         # medium case, several chains but same number in bound and unbound files
         else:
             run_combinations_align(complex_pdb_id, unbound_partners_pdb_ids[1], 
                                    bound_partner_l_chains, unbound_partners_chains[1], 
-                                   out_dir, "%s_matchings.txt"  % unbound_partners_pdb_ids[1])
+                                   out_dir, "%s_"  % unbound_partners_pdb_ids[1])
         print("\n")
         
 
