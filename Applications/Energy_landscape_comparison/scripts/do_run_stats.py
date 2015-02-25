@@ -243,6 +243,7 @@ class Energy_landscape_comparison_stats_maker:
 
         min_med_max_cost_keys = self.get_min_med_max_ratio_keys(cost_cc_dict)
         min_max_flow_keys = self.get_min_max_keys(flow_dict)
+        min_med_max_flow_keys = self.get_min_med_max_ratio_keys(flow_dict)
 
         min_med_max_vcon_keys = self.get_min_med_max_keys(vertices_dict)
         min_med_max_econ_keys = self.get_min_med_max_keys(edges_dict)
@@ -259,6 +260,11 @@ class Energy_landscape_comparison_stats_maker:
         print "min of costs ratio   : %s %s %.2f" % (self.get_real_name(min_med_max_cost_keys[0][0]), self.get_real_name(min_med_max_cost_keys[0][1]), cost_cc_dict[min_med_max_cost_keys[0][0]][min_med_max_cost_keys[0][1]]/cost_cc_dict[min_med_max_cost_keys[0][1]][min_med_max_cost_keys[0][0]])
         print "median of costs ratio: %s %s %.2f" % (self.get_real_name(min_med_max_cost_keys[1][0]), self.get_real_name(min_med_max_cost_keys[1][1]), cost_cc_dict[min_med_max_cost_keys[1][0]][min_med_max_cost_keys[1][1]]/cost_cc_dict[min_med_max_cost_keys[1][1]][min_med_max_cost_keys[1][0]])
         print "max of costs ratio   : %s %s %.2f" % (self.get_real_name(min_med_max_cost_keys[2][0]), self.get_real_name(min_med_max_cost_keys[2][1]), cost_cc_dict[min_med_max_cost_keys[2][0]][min_med_max_cost_keys[2][1]]/cost_cc_dict[min_med_max_cost_keys[2][1]][min_med_max_cost_keys[2][0]])
+
+        print "min of flows ratio   : %s %s %.2f" % (self.get_real_name(min_med_max_flow_keys[0][0]), self.get_real_name(min_med_max_flow_keys[0][1]), flow_dict[min_med_max_flow_keys[0][0]][min_med_max_flow_keys[0][1]]/flow_dict[min_med_max_flow_keys[0][1]][min_med_max_flow_keys[0][0]])
+        print "median of flows ratio: %s %s %.2f" % (self.get_real_name(min_med_max_flow_keys[1][0]), self.get_real_name(min_med_max_flow_keys[1][1]), flow_dict[min_med_max_flow_keys[1][0]][min_med_max_flow_keys[1][1]]/flow_dict[min_med_max_flow_keys[1][1]][min_med_max_flow_keys[1][0]])
+        print "max of flows ratio   : %s %s %.2f" % (self.get_real_name(min_med_max_flow_keys[2][0]), self.get_real_name(min_med_max_flow_keys[2][1]), flow_dict[min_med_max_flow_keys[2][0]][min_med_max_flow_keys[2][1]]/flow_dict[min_med_max_flow_keys[2][1]][min_med_max_flow_keys[2][0]])
+
         print "min of max of flows  : %s %s %.2f" % (self.get_real_name(min_max_flow_keys[1][0]), self.get_real_name(min_max_flow_keys[1][1]), flow_dict[min_max_flow_keys[1][0]][min_max_flow_keys[1][1]])
         print "max of min of flows  : %s %s %.2f" % (self.get_real_name(min_max_flow_keys[0][0]), self.get_real_name(min_max_flow_keys[0][1]), flow_dict[min_max_flow_keys[0][0]][min_max_flow_keys[0][1]])
 
@@ -341,9 +347,9 @@ class Energy_landscape_comparison_stats_maker:
         fp.write("fit g(x) ifname using 3:5 via m_two,b_two\n")
         fp.write("fit h(x) ifname using 4:5 via m_three,b_three\n")
 
-        fp.write("plot ifname using 3:4 title \"EMD vs EMD-CC: data\", f(x) title \"EMD vs EMD-CC: linear fit\",\\\n")
-        fp.write("     ifname using 3:5 title \"EMD vs EMD-CCsym: data\", g(x) title \"EMD vs EMD-CCsym: linear fit\",\\\n")
-        fp.write("     ifname using 4:5 title \"EMD-CC vs EMD-CCsym: data\", h(x) title \"EMD-CC vs EMD-CCsym: linear fit\"\n")
+        fp.write("plot ifname using 3:4 title \"EMD-LP vs EMD-CCC-G: data\", f(x) title \"EMD-LP vs EMD-CCC-G: linear fit\",\\\n")
+        fp.write("     ifname using 3:5 title \"EMD-LP vs EMD-CCC-Gsym: data\", g(x) title \"EMD-LP vs EMD-CCC-Gsym: linear fit\",\\\n")
+        fp.write("     ifname using 4:5 title \"EMD-CCC-G vs EMD-CCC-Gsym: data\", h(x) title \"EMD-CCC-G vs EMD-CCC-Gsym: linear fit\"\n")
 
         fp.write("set term x11\n")
         fp.write("replot\n")
