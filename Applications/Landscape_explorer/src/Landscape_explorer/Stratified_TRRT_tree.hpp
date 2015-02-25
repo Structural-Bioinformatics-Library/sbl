@@ -67,8 +67,8 @@ public:
 
   inline T_Stratified_TRRT_tree(void)
   {
-    m_change_layer_after_n_samples = 100;
-    //m_change_layer_after_n_samples = 10;
+    //m_change_layer_after_n_samples = 100;
+    m_change_layer_after_n_samples = 10;
     m_change_layer_count = 0;
     m_failed_quenches = 0;
     m_redundant_quenches = 0 ;
@@ -81,7 +81,7 @@ public:
       m_trees[i] = new TRRT_tree();
     m_is_initialized.reserve(m_nb_layers);
     m_is_initialized.resize(m_nb_layers, false);
-    FT thresh_mins = -90.0;
+    FT thresh_mins = 0.0;
     m_energy_thresholds.insert(std::make_pair(thresh_mins, 0)) ;
     m_energy_thresholds.insert(std::make_pair(std::numeric_limits<double>::max( ), 1)) ;
 
