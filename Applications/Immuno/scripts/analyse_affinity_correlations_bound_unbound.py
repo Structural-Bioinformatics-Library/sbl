@@ -17,6 +17,9 @@ affinity
 SAS_EXPANSION_RADIUS = 1.4
 POLAR_RESIDUE_NAMES = set(["CYS", "HIS", "ASN", "GLN", "SER", "THR", "TYR", "TRP"])
 CHARGED_RESIDUE_NAMES = set(["ASP", "GLU", "LYS", "ARG"])
+ALL_RESIDUE_NAMES = set(["CYS", "MET", "ASP", "GLN", "VAL", "LYS", "ASN", "PRO", 
+                         "THR", "PHE", "ALA", "HIS", "GLY", "ILE", "LEU", "ARG", 
+                         "TRP", "GLU", "TYR", "SER"])
 
 #i################################################################################
 # start functions
@@ -47,10 +50,15 @@ def fill_matchings(matchings, suffix, directory):
 # values, it is possible to only get the solvation parameters per atom
 # and not the rest. This because it is the only thing that could
 # change between several runs due to several possible anntotations.
-def fetch_vorlume_data_unbound(packings, volumes, bfactors, solvent_accessible_surface, nis, solvation_params, 
-                               res_dir, prefix="", solvation_params_only=False, interface_atoms_dict = {}):
+def fetch_vorlume_data_unbound(packings, volumes, bfactors, solvent_accessible_surface, nis, nis_nb, solvation_params, 
+                               res_dir, prefix="", solvation_params_only=False, interface_atoms_dict = {},
+                               buried_residue_volumes={}, surface_residue_volumes={}, buried_aa_volumes={}, 
+                               surface_aa_volumes={}):
     # get directories only
     dirs = os.walk(res_dir).next()[1]
+    #print(res_dir)
+    #print([x for _,x,_ in os.walk(res_dir)])
+    #dirs = [x for _,x,_ in os.walk(res_dir)][0]
     for d in dirs:
         cur_dir = res_dir + "/" + d
         pdb_id = d[0:4]
@@ -61,22 +69,28 @@ def fetch_vorlume_data_unbound(packings, volumes, bfactors, solvent_accessible_s
             solvent_accessible_surface[pdb_id] = {}
             solvation_params[pdb_id] = {}
             nis[pdb_id] = []
+            nis_nb[pdb_id] = []
+            buried_residue_volumes[pdb_id] = {}
+            surface_residue_volumes[pdb_id] = {}
+            buried_aa_volumes[pdb_id] = {}
+            surface_aa_volumes[pdb_id] = {}
             fetch_vorlume_data(packings[pdb_id], volumes[pdb_id], bfactors[pdb_id], 
-                               solvent_accessible_surface[pdb_id], nis[pdb_id], [], [],
+                               solvent_accessible_surface[pdb_id], nis[pdb_id], [], [], nis_nb[pdb_id],
                                solvation_params[pdb_id], cur_dir, prefix, solvation_params_only, 
-                               interface_atoms_dict)
+                               interface_atoms_dict, buried_residue_volumes[pdb_id],
+                               surface_residue_volumes[pdb_id], buried_aa_volumes[pdb_id], surface_aa_volumes[pdb_id])
         else:
             solvation_params[pdb_id] = {}
             fetch_vorlume_data(packings, volumes, bfactors, 
-                               solvent_accessible_surface, nis, [], [], solvation_params[pdb_id], 
+                               solvent_accessible_surface, [], [], [], [], solvation_params[pdb_id], 
                                cur_dir, prefix, solvation_params_only, interface_atoms_dict)
             
 # Reads the output of vorlume's output file. To avoid reading several
 # times the same values, it is possible to only get the solvation
 # parameters per atom and not the rest.
-def fetch_vorlume_data(packings, volumes, bfactors, solvent_accessible_surface, nis, nis_partners, partners, 
+def fetch_vorlume_data(packings, volumes, bfactors, solvent_accessible_surface, nis, nis_partners, partners, nis_nb, 
                        solvation_params, res_dir, prefix="", solvation_params_only=False, interface_atoms_dict = {},
-                       buried_residue_volumes={}, surface_residue_volumes={}):
+                       buried_residue_volumes={}, surface_residue_volumes={}, buried_aa_volumes={}, surface_aa_volumes={}):
     if(prefix == ""):
         db = utils.prepare_PALSE_database(res_dir, "sbl-vorlume-pdb-whole-output__surface_volumes.xml") 
     else:
@@ -92,6 +106,11 @@ def fetch_vorlume_data(packings, volumes, bfactors, solvent_accessible_surface, 
     nb_residues_A = 0
     nb_residues_B = 0
     last_seq_num = -1
+
+    for elt in ALL_RESIDUE_NAMES:
+        buried_aa_volumes[elt] = {}
+        surface_aa_volumes[elt] = {}
+
     for item in items:
         sernum = int(item.find("particle/atom_serial_number").text)
         if not solvation_params_only:
@@ -111,19 +130,33 @@ def fetch_vorlume_data(packings, volumes, bfactors, solvent_accessible_surface, 
             volumes[sernum] = volume
             bfactors[sernum] = bfactor
 
-            if is_buried:
-                if seq_num not in buried_residue_volumes:
-                    buried_residue_volumes[seq_num] = 0
-                buried_residue_volumes[seq_num] += volume
-            elif not sernum in interface_atoms_dict:
-                if seq_num not in surface_residue_volumes:
-                   surface_residue_volumes[seq_num] = 0
-                surface_residue_volumes[seq_num] += volume
-                
+            ## DEBUG
+            if res_name in ALL_RESIDUE_NAMES:
+                if is_buried:
+                    if seq_num not in buried_residue_volumes:
+                        buried_residue_volumes[seq_num] = 0
+                    buried_residue_volumes[seq_num] += volume
+
+                    #if res_name not in buried_aa_volumes:
+                    #    buried_aa_volumes[res_name] = {}
+                    if seq_num not in buried_aa_volumes[res_name]:
+                        buried_aa_volumes[res_name][seq_num] = 0
+                    buried_aa_volumes[res_name][seq_num] += volume
+
+                elif not sernum in interface_atoms_dict:
+                    if seq_num not in surface_residue_volumes:
+                       surface_residue_volumes[seq_num] = 0
+                    surface_residue_volumes[seq_num] += volume
+
+                    #if res_name not in surface_aa_volumes:
+                    #    surface_aa_volumes[res_name] = {}
+                    if seq_num not in surface_aa_volumes[res_name]:
+                        surface_aa_volumes[res_name][seq_num] = 0
+                    surface_aa_volumes[res_name][seq_num] += volume
+
             solvent_accessible_surface[sernum] = sasa
             # Bonvin's stats
             if (seq_num != last_seq_num) and not is_buried:
-            # if not is_buried:
                 if not sernum in interface_atoms_dict:
                     if (not partners) or chain_id in partners[0]:
                         if res_name in POLAR_RESIDUE_NAMES:
@@ -145,8 +178,10 @@ def fetch_vorlume_data(packings, volumes, bfactors, solvent_accessible_surface, 
         nb_residues = nb_residues_A + nb_residues_B
         nis.extend([(nb_polar_residues_A + nb_polar_residues_B) / nb_residues, 
                     (nb_charged_residues_A + nb_charged_residues_B) / nb_residues])
+        nis_nb.extend([(nb_polar_residues_A + nb_polar_residues_B) , 
+                    (nb_charged_residues_A + nb_charged_residues_B)])
+
         # DEBUG
-        print(nis)
         if (partners):
             nis_partners.extend([nb_polar_residues_A / nb_residues_A,  nb_polar_residues_B /  nb_residues_B,
                                  nb_charged_residues_A / nb_residues_A, nb_charged_residues_B / nb_residues_B])
@@ -157,9 +192,9 @@ def fetch_vorlume_data(packings, volumes, bfactors, solvent_accessible_surface, 
 # bound partners which maps packing/shelling order/volume of the
 # corresponding atom
 def fetch_vorpack_data_bound(packing, shelling, volumes, res_dir):
-    db = utils.prepare_PALSE_database(res_dir, "sbl-vorpack-ABW_A_AB__packing.xml")
+    db = utils.prepare_PALSE_database(res_dir, "sbl-vorpack-ABW__AB_packing.xml")
     particles_packing = db.get_all_elements_from_database("packing/particle_packing")[0]
-    db = utils.prepare_PALSE_database(res_dir, "sbl-vorpack-ABW_B_BA__packing.xml")
+    db = utils.prepare_PALSE_database(res_dir, "sbl-vorpack-ABW__BA_packing.xml")
     particles_packing.extend(db.get_all_elements_from_database("packing/particle_packing")[0])
     for part in particles_packing:
         shelling_order = int(part.find("shelling_order").text)
@@ -311,6 +346,10 @@ header_pack =  "pdb_id " + \
           "nis_charged_ratio " + \
           "nis_charged_partners_mul " + \
           "polar_surf_area" + \
+          "nis_nb_polar " + \
+          "nis_nb_charged " + \
+          "nis_nb_polar_diff " + \
+          "nis_nb_charged_diff " + \
           "\n"
 
 header_vol =  "pdb_id " + \
@@ -364,6 +403,10 @@ header_vol =  "pdb_id " + \
           "nis_charged_ratio " + \
           "nis_charged_partners_mul " + \
           "polar_surf_area" + \
+          "nis_nb_polar " + \
+          "nis_nb_charged " + \
+          "nis_nb_polar_diff " + \
+          "nis_nb_charged_diff " + \
           "\n"
 
 header_bonvin =  "pdb_id " + \
@@ -381,7 +424,8 @@ out_fh_vol.write(header_vol)
 out_fh_bonvin.write(header_bonvin)
 
 # results for all entries
-for res_dir in sorted(os.listdir(".")):
+for res_dir in ["1AK4_A_D"]:
+# for res_dir in sorted(os.listdir(".")):
     if not os.path.isdir(res_dir) or res_dir == "old" or \
        res_dir == "test":
         continue
@@ -403,17 +447,22 @@ for res_dir in sorted(os.listdir(".")):
     volume_all_unbound = {}
     buried_residue_volumes_unbound = {}
     surface_residue_volumes_unbound = {}
-    buried_residue_volumes_bound = {}
-    surface_residue_volumes_bound = {}
+    buried_aa_volumes_unbound = {}
+    surface_aa_volumes_unbound = {}
     b_factors_all_unbound = {}
     solvent_accessible_surface_all_unbound = {}
     solvation_parameters_all_unbound = {}
     solvation_parameters_all_unbound_eisen = {}
     solvation_parameters_all_unbound_zhou = {}
     nis_unbound = {}
+    nis_nb_unbound = {}
 
-    volume_all_bound = {}
     packing_all_bound = {}
+    volume_all_bound = {}
+    buried_residue_volumes_bound = {}
+    surface_residue_volumes_bound = {}
+    buried_aa_volumes_bound = {}
+    surface_aa_volumes_bound = {}
     b_factors_all_bound = {}
     solvent_accessible_surface_all_bound = {}
     solvation_parameters_all_bound = {}
@@ -423,6 +472,7 @@ for res_dir in sorted(os.listdir(".")):
     nis_diff = []
     nis_ratio = []
     nis_partners_bound= []
+    nis_nb_bound = []
 
     packing_interface_bound = {}
     shelling_interface_bound = {}
@@ -444,43 +494,69 @@ for res_dir in sorted(os.listdir(".")):
                              res_dir)
 
     # fill the basic descriptors container
-    fetch_vorlume_data_unbound(packing_all_unbound, volume_all_unbound,
+    fetch_vorlume_data_unbound(packing_all_unbound, 
+                               volume_all_unbound,
                                b_factors_all_unbound,
                                solvent_accessible_surface_all_unbound,
-                               nis_unbound,
-                               solvation_parameters_all_unbound, res_dir,
-                               "residue_dependent_atomic_hydrophobicity", False, 
-                               buried_residue_volumes=buried_residue_volumes_unbound,
-                               surface_residue_volumes=surface_residue_volumes_unbound)
-    fetch_vorlume_data_unbound(dummy, dummy, dummy, dummy, dummy,
-                               solvation_parameters_all_unbound_eisen, res_dir,
-                               "eisenberg_solvation_parameters", True)
-    fetch_vorlume_data_unbound(dummy, dummy, dummy, dummy, dummy,
-                               solvation_parameters_all_unbound_zhou, res_dir,
-                               "zhou_solvation_parameters", True)
+                               nis_unbound, 
+                               nis_nb_unbound,
+                               solvation_parameters_all_unbound, 
+                               res_dir,
+                               "residue_dependent_atomic_hydrophobicity", 
+                               False,
+                               {},
+                               buried_residue_volumes_unbound,
+                               surface_residue_volumes_unbound,
+                               buried_aa_volumes_unbound,
+                               surface_aa_volumes_unbound)
+    fetch_vorlume_data_unbound(dummy, dummy, dummy, dummy, dummy, dummy,
+                               solvation_parameters_all_unbound_eisen, 
+                               res_dir,
+                               "eisenberg_solvation_parameters", 
+                               True)
+    fetch_vorlume_data_unbound(dummy, dummy, dummy, dummy, dummy, dummy,
+                               solvation_parameters_all_unbound_zhou, 
+                               res_dir,
+                               "zhou_solvation_parameters", 
+                               True)
 
-    fetch_vorlume_data(packing_all_bound, volume_all_bound,
+    fetch_vorlume_data(packing_all_bound, 
+                       volume_all_bound,
                        b_factors_all_bound,
                        solvent_accessible_surface_all_bound,
-                       nis_bound, nis_partners_bound, partners,
-                       solvation_parameters_all_bound, res_dir,
-                       "residue_dependent_atomic_hydrophobicity", False, 
+                       nis_bound, nis_partners_bound, 
+                       partners,
+                       nis_nb_bound,
+                       solvation_parameters_all_bound, 
+                       res_dir,
+                       "residue_dependent_atomic_hydrophobicity",
+                       False, 
                        packing_interface_bound,
-                       buried_residue_volumes=buried_residue_volumes_bound,
-                       surface_residue_volumes=surface_residue_volumes_bound)
+                       buried_residue_volumes_bound,
+                       surface_residue_volumes_bound,
+                       buried_aa_volumes_bound,
+                       surface_aa_volumes_bound)
 
-    fetch_vorlume_data(dummy, dummy, dummy, dummy, dummy, dummy, dummy,
-                       solvation_parameters_all_bound_eisen, res_dir,
-                       "eisenberg_solvation_parameters", True)
-    fetch_vorlume_data(dummy, dummy, dummy, dummy, dummy, dummy, dummy,
-                       solvation_parameters_all_bound_zhou, res_dir,
-                       "zhou_solvation_parameters", True)
+    fetch_vorlume_data(dummy, dummy, dummy, dummy, dummy, dummy, dummy, dummy,
+                       solvation_parameters_all_bound_eisen,
+                       res_dir,
+                       "eisenberg_solvation_parameters",
+                       True)
+    fetch_vorlume_data(dummy, dummy, dummy, dummy, dummy, dummy, dummy, dummy,
+                       solvation_parameters_all_bound_zhou,
+                       res_dir,
+                       "zhou_solvation_parameters",
+                       True)
 
-    
+
+    nis_nb_diff = [nis_nb_bound[0], nis_nb_bound[1]]
     nis_diff = [nis_bound[0], nis_bound[1]]
     for tmp_pdb_id in nis_unbound:
         nis_diff[0] -= nis_unbound[tmp_pdb_id][0]
         nis_diff[1] -= nis_unbound[tmp_pdb_id][1]
+        nis_nb_diff[0] -= nis_nb_unbound[tmp_pdb_id][0]
+        nis_nb_diff[1] -= nis_nb_unbound[tmp_pdb_id][1]
+
 
     nis_ratio = [nis_bound[0] , nis_bound[1]]
     nis_ratio_denom = [0, 0]
@@ -492,19 +568,68 @@ for res_dir in sorted(os.listdir(".")):
 
     nis_charged_partners_mul = nis_partners_bound[2] * nis_partners_bound[3]
 
-    with open("buried_residue_volumes.txt", "r") as fh:
-        fh.write("vol_bound vol_unbound")
-        for resnum in buried_residue_volumes_bound:
-            if resnum in buried_residue_volumes_unbound:
-                fh.write("%s %s" % (buried_residue_volumes_bound[resnum], 
-                                    buried_residue_volumes_unbound[resnum]))
+    with open("%s_%s_buried_residue_volumes.txt" % (pdb_id, chains), "w") as fh:
+        fh.write("vol_bound vol_unbound\n")
+        for b_resnum in buried_residue_volumes_bound:
+            if not b_resnum in residue_matchings:
+                # DEBUG
+                # print("not found %s" % b_resnum)
+                continue
+            unbound_pdb_id = residue_matchings[b_resnum][0]
+            u_resnum = residue_matchings[b_resnum][1]
+            if u_resnum in buried_residue_volumes_unbound[unbound_pdb_id]:
+                fh.write("%s %s\n" % (buried_residue_volumes_bound[b_resnum], 
+                                      buried_residue_volumes_unbound[unbound_pdb_id][u_resnum]))
 
-    with open("surface_residue_volumes.txt", "r") as fh:
-        fh.write("vol_bound vol_unbound")
-        for resnum in surface_residue_volumes_bound:
-            if resnum in surface_residue_volumes_unbound:
-                fh.write("%s %s" % (surface_residue_volumes_bound[resnum], 
-                                    surface_residue_volumes_unbound[resnum]))
+
+    with open("%s_%s_surface_residue_volumes.txt" % (pdb_id, chains), "w") as fh:
+        fh.write("vol_bound vol_unbound\n")
+        for b_resnum in surface_residue_volumes_bound:
+            if not b_resnum in residue_matchings:
+                # DEBUG
+                # print("not found %s" % b_resnum)
+                continue
+            unbound_pdb_id = residue_matchings[b_resnum][0]
+            u_resnum = residue_matchings[b_resnum][1]
+            if u_resnum in surface_residue_volumes_unbound[unbound_pdb_id]:
+                fh.write("%s %s\n" % (surface_residue_volumes_bound[b_resnum], 
+                                      surface_residue_volumes_unbound[unbound_pdb_id][u_resnum]))
+ 
+    # TODO: fix
+    with open("%s_%s_buried_aa_volumes.txt" % (pdb_id, chains), "w") as fh:
+        fh.write("median_vol_bound median_vol_unbound\n")
+        for res in buried_aa_volumes_bound:
+            if res in buried_aa_volumes_unbound:
+                matched_residues_vol_bound = []
+                matched_residues_vol_unbound = []
+                for b_resnum in buried_aa_volumes_bound[res]:
+                    if not b_resnum in residue_matchings:
+                        # DEBUG
+                        # print("not found %s" % b_resnum)
+                        continue
+                    unbound_pdb_id = residue_matchings[b_resnum][0]
+                    u_resnum = residue_matchings[b_resnum][1]
+                    if u_resnum in buried_aa_volumes_unbound[unbound_pdb_id]:
+                        matched_residues_vol_bound.append(buried_aa_volumes_bound[res][elt])
+                        matched_residues_vol_unbound.append(buried_aa_volumes_unbound[res][elt])
+                fh.write("%s %s %s\n" % (res,
+                                         np.median(matched_residues_vol_bound), 
+                                         np.median(matched_residues_vol_unbound)))
+
+    """
+    with open("%s_%s_surface_aa_volumes.txt" % (pdb_id, chains), "w") as fh:
+        fh.write("median_vol_bound median_vol_unbound\n")
+        for res in surface_aa_volumes_bound:
+            if res in surface_aa_volumes_unbound:
+                matched_residues_vol_bound = []
+                matched_residues_vol_unbound = []
+                for elt in surface_aa_volumes_bound[res]:
+                        matched_residues_vol_bound.append(surface_aa_volumes_bound[res][elt])
+                        matched_residues_vol_unbound.append(surface_aa_volumes_unbound[res][elt])
+                fh.write("%s %s %s\n" % (res,
+                                         np.median(matched_residues_vol_bound), 
+                                         np.median(matched_residues_vol_unbound)))
+    """
 
     # TMP
     # nb_atoms_at_interface_no_water = 0
@@ -801,7 +926,7 @@ for res_dir in sorted(os.listdir(".")):
     # DEBUG
     # print(ratio_interface_matched, ratio_matched)
 
-    out_fh_pack.write((" ".join(["%s"] * 51) + "\n") % 
+    out_fh_pack.write((" ".join(["%s"] * 55) + "\n") % 
           (pdb_id,
            chains,
            kd, 
@@ -855,10 +980,14 @@ for res_dir in sorted(os.listdir(".")):
            #nis_atomic_bsa_polar_bound,
            #nis_atomic_bsa_polar_diff,
            #nis_atomic_bsa_polar_ratio
-           polar_surface_bound
+           polar_surface_bound,
+           nis_nb_bound[0],
+           nis_nb_bound[1],
+           nis_nb_diff[0],
+           nis_nb_diff[1]
            ))
 
-    out_fh_vol.write((" ".join(["%s"] * 51) + "\n") % 
+    out_fh_vol.write((" ".join(["%s"] * 55) + "\n") % 
           (pdb_id,
            chains,
            kd, 
@@ -912,7 +1041,11 @@ for res_dir in sorted(os.listdir(".")):
            #nis_atomic_bsa_polar_bound,
            #nis_atomic_bsa_polar_diff,
            #nis_atomic_bsa_polar_ratio
-           polar_surface_bound
+           polar_surface_bound,
+           nis_nb_bound[0],
+           nis_nb_bound[1],
+           nis_nb_diff[0],
+           nis_nb_diff[1]
            ))
 
     out_fh_bonvin.write((" ".join(["%s"] * 8) + "\n") %
