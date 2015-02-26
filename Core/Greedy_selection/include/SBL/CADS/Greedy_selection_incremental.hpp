@@ -32,13 +32,17 @@
    \details
    <b>Namespace</b>: CADS\n
 
-   <b>Dependency level</b>: 0\n
+   <b>Dependency level</b>: 1\n
  
-   <b>Dependency list</b> : None\n
+   <b>Dependency list</b> : 
+
+   \li SBL/CADS/Union_find.hpp
  
    <b>External Dependency list</b> :
 
    \li boost/graph
+
+   \li CGAL
 */
 
 #ifndef BOOST_NO_HASH

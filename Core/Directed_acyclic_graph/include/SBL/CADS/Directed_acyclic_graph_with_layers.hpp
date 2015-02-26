@@ -37,13 +37,8 @@
    <b>Dependency list</b> :
 
    \li SBL/CADS/Directed_acyclic_graph.hpp
-    
- 
+     
    <b>External Dependency list</b> : 
-
-   \li boost/iterator
-
-   \li boost/graph
 */
 
 #ifndef _SBL_CADS_DIRECTED_ACYCLIC_GRAPH_HPP_

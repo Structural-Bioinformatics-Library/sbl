@@ -32,9 +32,11 @@
    \details
    <b>Namespace</b>: CSB\n
 
-   <b>Dependency level</b>: 5\n
+   <b>Dependency level</b>: 1\n
  
    <b>Dependency list</b> : 
+
+   \li SBL/GT/Triangulation_extension_3.hpp
 
    <b>External Dependency list</b> : 
 

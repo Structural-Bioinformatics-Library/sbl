@@ -31,7 +31,7 @@
    \details 
    <b>Namespace</b>: None\n
 
-   <b>Dependency level</b>: 0\n
+   <b>Dependency level</b>: 1\n
 
    <b>Dependency list</b>: None\n
  
@@ -103,6 +103,16 @@ namespace SBL
 
       inline ~T_Particle_annotator_collector(void)
       {
+      }
+
+      inline ParticleAnnotator1& get_first_annotator(void)
+      {
+	return this->m_annotator_1;
+      }
+
+      inline ParticleAnnotator2& get_second_annotator(void)
+      {
+	return this->m_annotator_2;
       }
 
       inline bool set_options(boost::program_options::options_description& options)const
