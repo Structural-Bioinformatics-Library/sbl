@@ -41,7 +41,7 @@ void parse_command_line(int argc, char*argv[], Points_loader& loader)
       
       if(vm.count("help"))
 	{
-	  std::cerr << "Compute the least-RMSD between the first given conformation and all other ones." << std::endl;
+	  std::cerr << "" << std::endl;
 	  std::cerr << desc << std::endl;
 	  exit(EXIT_SUCCESS);
 	}  

@@ -54,9 +54,9 @@
 #include <algorithm>
 #endif
 
-#ifndef _BOOST_GRAPH_GRAPH_TRAITS_HPP_
-#define _BOOST_GRAPH_GRAPH_TRAITS_HPP_
-#include <boost/graph/graph_traits.hpp>
+#ifndef _BOOST_GRAPH_ADJACENCY_LIST_HPP_
+#define _BOOST_GRAPH_ADJACENCY_LIST_HPP_
+#include <boost/graph/adjacency_list.hpp>
 #endif
 
 namespace SBL
@@ -83,7 +83,7 @@ namespace SBL
     */
     template <class GraphType>
     class T_Minimal_spanning_forest_Boruvka
-    {  
+    {
 
     public:
 
@@ -118,7 +118,29 @@ namespace SBL
     template <class OutputIterator>
     OutputIterator T_Minimal_spanning_forest_Boruvka<GraphType>::
     operator()(const Graph& G, OutputIterator out)
-    {  
+    {
+      // for all nodes, choose the incident edge with the minimum weight
+      std::pair<Vertices_iterator, Vertices_iterator>
+	iter_graph_vertex = vertices(G);
+      for(Vertices_iterator it_vertex = iter_graph_vertex.first; it_vertex != iter_graph_vertex.second; it_vertex++){
+	Vertex v = *it_vertex;
+	std::pair<Out_edges_iterator, Out_edges_iterator>
+	  iter_graph_edge = out_edges(v,G);
+	Edge e = *iter_graph_edge.first;
+	double minimum_weight = boost::get(boost::edge_weight,G,e);
+	Edge minimum_weight_edge = e;
+	// to find the adjacent edge of v with the minimum weight
+	for(Out_edges_iterator it_edge = iter_graph_edge.first; it_edge != iter_graph_edge.second; it_edge++){
+	  e = *it_edge;
+	  if(boost::get(boost::edge_weight,G,e) < minimum_weight) {
+	    minimum_weight = boost::get(boost::edge_weight,G,e);
+	    minimum_weight_edge = e;
+	  }
+	}
+	printf ("arete de poids %f\n",minimum_weight);
+	*out = minimum_weight_edge;
+      }
+      // *out = edge;
       return out;
     }
 
