@@ -198,7 +198,7 @@ namespace SBL
 
       //! Sets in the output file the new radii of the input particles
       template <class InputIterator>
-      inline void set_added_radius(double radius, InputIterator begin, Inputiterator end);
+      inline void set_added_radius(double radius, InputIterator begin, InputIterator end);
 
       //! Returns the multiplicative factor used for representing infinite objects (e.g a line).
       inline double get_infinite_factor(void)const;
@@ -575,10 +575,10 @@ namespace SBL
     set_added_radius(double radius, InputIterator begin, InputIterator end)
     {
       this->m_added_radius = radius;
-      drawer << std::make_pair(begin, end);
-      drawer << "set numr [molinfo top get numreps]\n";
-      drawer << "set n [expr $numr -1]\n";
-      drawer << "mol delrep $n top\n";
+      *this << std::make_pair(begin, end);
+      *this << "set numr [molinfo top get numreps]\n";
+      *this << "set n [expr $numr -1]\n";
+      *this << "mol delrep $n top\n";
     }
 
     template <class Dummy> 
