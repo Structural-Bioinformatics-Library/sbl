@@ -137,7 +137,7 @@ namespace SBL
 	    minimum_weight_edge = e;
 	  }
 	}
-	printf ("arete de poids %f\n",minimum_weight);
+	// printf ("arete de poids %f\n",minimum_weight);
 	*out = minimum_weight_edge;
       }
       // *out = edge;
