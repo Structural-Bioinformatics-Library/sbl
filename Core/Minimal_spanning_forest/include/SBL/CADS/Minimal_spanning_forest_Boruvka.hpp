@@ -119,15 +119,17 @@ namespace SBL
     OutputIterator T_Minimal_spanning_forest_Boruvka<GraphType>::
     operator()(const Graph& G, OutputIterator out)
     {
-      // for all nodes, choose the incident edge with the minimum weight
       std::pair<Vertices_iterator, Vertices_iterator>
 	iter_graph_vertex = vertices(G);
+      // for all nodes, choose the incident edge with the minimum weight    
       for(Vertices_iterator it_vertex = iter_graph_vertex.first; it_vertex != iter_graph_vertex.second; it_vertex++){
 	Vertex v = *it_vertex;
 	std::pair<Out_edges_iterator, Out_edges_iterator>
 	  iter_graph_edge = out_edges(v,G);
 	Edge e = *iter_graph_edge.first;
+	// initilisation of the minimum weight
 	double minimum_weight = boost::get(boost::edge_weight,G,e);
+	// initilisation of the edge with minimum weight
 	Edge minimum_weight_edge = e;
 	// to find the adjacent edge of v with the minimum weight
 	for(Out_edges_iterator it_edge = iter_graph_edge.first; it_edge != iter_graph_edge.second; it_edge++){
@@ -137,10 +139,8 @@ namespace SBL
 	    minimum_weight_edge = e;
 	  }
 	}
-	// printf ("arete de poids %f\n",minimum_weight);
 	*out = minimum_weight_edge;
       }
-      // *out = edge;
       return out;
     }
 
