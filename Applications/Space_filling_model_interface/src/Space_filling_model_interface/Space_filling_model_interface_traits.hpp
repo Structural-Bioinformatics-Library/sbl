@@ -125,7 +125,7 @@ struct T_Space_filling_model_interface_traits
      
   //! Loader of annotations for the input particles.
   typedef AnnotationsLoader                                                       Annotations_loader;
-
+     
   //! \brief Functor building the particles to be used in the application from the atoms loaded from a PDB file.
   //! \details See \refPackage{ParticleTraits} for more details.
   typedef ParticlesBuilder                                                        Particles_builder;

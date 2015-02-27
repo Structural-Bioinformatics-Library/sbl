@@ -191,6 +191,8 @@ namespace SBL
     public:
 
       inline const Directed_acyclic_graph& get_directed_acyclic_graph(void)const;
+ 
+      inline void remove_connected_component(Critical_vertex u);
 
       inline Morse_index_type get_Morse_index(Critical_vertex u)const;
 
@@ -238,6 +240,14 @@ namespace SBL
       inline Cofaces_iterator cofaces_begin(Critical_vertex u)const;
 
       inline Cofaces_iterator cofaces_end(Critical_vertex u)const;
+
+      //! If any, returns the common cofaces of two critical vertices of same index
+      template <class OutputIterator>
+      inline OutputIterator get_common_cofaces(Critical_vertex u, Critical_vertex v, OutputIterator out)const;                               
+ 
+      //! If any, returns the common cofaces of the critical vertices of same index in the input range                                                          
+      template <class InputIterator, class OutputIterator>                                                  
+      inline OutputIterator get_common_cofaces(InputIterator begin, InputIterator end, OutputIterator out)const;
 
       //! @}
       //! \name Stable Manifolds
@@ -473,11 +483,12 @@ namespace SBL
     T_Morse_Smale_Witten_chain_complex<MorseFunction, StableManifoldTraits>::
     connect_critical_vertices(Critical_vertex u, Critical_vertex v)
     {
+      assert(!this->is_face_of(v, u));
       assert(this->get_Morse_index(u) == this->get_Morse_index(v) + 1);
 
       //u is pure abstract or has a lower Morse function value
       assert(this->is_pure_abstract_critical_vertex(u) || 
-	     (this->get_Morse_function_value(v) < this->get_Morse_function_value(u)));
+	     (this->get_Morse_function_value(v) <= this->get_Morse_function_value(u)));
       this->m_dag.add_edge(u, v);
 
       if(this->is_pure_abstract_critical_vertex(u))
@@ -499,7 +510,42 @@ namespace SBL
     get_directed_acyclic_graph(void)const
     {
       return this->m_dag;
-    }
+    }                                                                                                                                     
+
+    template <class MorseFunction, class StableManifoldTraits>                                                                             
+    void
+    T_Morse_Smale_Witten_chain_complex<MorseFunction, StableManifoldTraits>::                                                          
+    remove_connected_component(Critical_vertex u)
+    {         
+      std::set<Critical_vertex> vertices_set;
+      std::stack<Critical_vertex> vertices_stack;
+      vertices_stack.push(u);
+      vertices_set.insert(u);
+      while(!vertices_stack.empty())
+	{
+	  Critical_vertex v = vertices_stack.top();
+	  vertices_stack.pop();
+	  for(Faces_iterator it = this->faces_begin(v); it != this->faces_end(v); it++)
+	    if(vertices_set.find(*it) == vertices_set.end())
+	      {
+		vertices_set.insert(*it);
+		vertices_stack.push(*it);
+	      }                                                                
+          for(Cofaces_iterator it = this->cofaces_begin(v); it != this->cofaces_end(v); it++)
+            if(vertices_set.find(*it) == vertices_set.end())
+              {                                                                                                  
+                vertices_set.insert(*it);                                                                         
+                vertices_stack.push(*it);  
+              }                                                          
+	}
+
+      for(typename std::set<Critical_vertex>::const_iterator it = vertices_set.begin(); it != vertices_set.end(); it++)
+	{
+	  this->m_dag.clear_vertex(*it);
+	  this->m_dag.remove_vertex(*it);
+	}
+      
+    }      
 
     template <class MorseFunction, class StableManifoldTraits>
     typename T_Morse_Smale_Witten_chain_complex<MorseFunction, StableManifoldTraits>::Morse_index_type
@@ -614,6 +660,44 @@ namespace SBL
     }
 
     template <class MorseFunction, class StableManifoldTraits>
+    template <class OutputIterator>
+    OutputIterator
+    T_Morse_Smale_Witten_chain_complex<MorseFunction, StableManifoldTraits>::
+    get_common_cofaces(Critical_vertex u, Critical_vertex v, OutputIterator out)const
+    {
+      assert(this->get_Morse_index(u) == this->get_Morse_index(v));
+      for(Cofaces_iterator it = this->cofaces_begin(u); it != this->cofaces_end(u); it++)
+	for(Faces_iterator jt = this->faces_begin(*it); jt != this->faces_end(*it); jt++)
+	  if(*jt == v)
+	    *out = *it;
+      return out;
+    }                                                                                                                                        
+                                                                                                                                             
+    template <class MorseFunction, class StableManifoldTraits>                                                                              
+    template <class InputIterator, class OutputIterator>                                                                                
+    OutputIterator                                                                                                                          
+    T_Morse_Smale_Witten_chain_complex<MorseFunction, StableManifoldTraits>::        
+    get_common_cofaces(InputIterator begin, InputIterator end, OutputIterator out)const                                                   
+    {                                                                                                                                       
+      //if less than 2 faces, no common coface:
+      if(std::distance(begin, end) < 2)
+	return out;
+
+      //For each coface, if all critical vertices are faces of this coface, take this coface
+      for(Cofaces_iterator it = this->cofaces_begin(*begin); it != this->cofaces_end(*begin); it++)
+	{
+	  bool is_common_coface = true;
+	  for(InputIterator jt = begin; jt != end && is_common_coface; jt++)
+	    if(!this->is_face_of(*jt, *it))
+	      is_common_coface = false;
+	  if(is_common_coface)
+	    *out = *it;
+	}
+
+      return out;                                                                                                                           
+    }           
+
+    template <class MorseFunction, class StableManifoldTraits>
     void
     T_Morse_Smale_Witten_chain_complex<MorseFunction, StableManifoldTraits>::
     add_point_to_stable_manifold(const Point& p, Critical_vertex u)
@@ -712,7 +796,10 @@ namespace SBL
 
       std::vector<Critical_vertex> C;
       for(Cofaces_iterator it = this->cofaces_begin(u); it != this->cofaces_end(u); it++)
-	C.push_back(*it);
+	{
+	  assert(this->get_number_of_faces(*it) > 1);
+	  C.push_back(*it);
+	}
 
       std::vector<Critical_vertex> F;
       for(Faces_iterator it = this->faces_begin(v); it != this->faces_end(v); it++)
@@ -728,15 +815,18 @@ namespace SBL
 		this->m_dag.add_edge(C[i], F[j]);
 	      }
 	}
-
-      //N.B : this will have to be generalized in the case of Andreea
+      
       assert(1 < F.size());
+
       //In case of monkey saddles, we merge the stable manifolds in the one of lowest minimum.
       Critical_vertex lowest_minimum = F[0];
       for(unsigned i = 1; i < F.size(); i++)
 	if(this->get_Morse_function_value(F[i]) < this->get_Morse_function_value(lowest_minimum))
 	  lowest_minimum = F[i];
-
+      
+      //case where incident minima at are same height and u is F[0]:
+      if(lowest_minimum == u && F[0] == u)
+	lowest_minimum = F[1];
       assert(lowest_minimum != u);
 
       if(!this->is_abstract_critical_vertex(u))
@@ -748,19 +838,23 @@ namespace SBL
       this->m_dag.clear_vertex(u);
       this->m_dag.remove_vertex(u);
 
-      //In case of monkey saddles, we do not remove the saddle: this
-      //saddle becomes a normal saddle.
-      if(F.size() < 3)
-	{
-	  if(!this->is_abstract_critical_vertex(v))
-	    this->add_point_to_stable_manifold(this->get_critical_point(v), lowest_minimum);
-	  StableManifoldTraits::merge_in(this->get_stable_manifold(v), this->get_stable_manifold(lowest_minimum));
-	  if(this->get_upper_bound_of_stable_manifold(lowest_minimum) < this->get_upper_bound_of_stable_manifold(v))
-	    this->m_dag[lowest_minimum].upper_bound = this->get_upper_bound_of_stable_manifold(v);
-
-	  this->m_dag.clear_vertex(v);
-	  this->m_dag.remove_vertex(v);
-	}
+      //For each affected 1-saddle, if the 1-saddle has only one
+      //remaining incident minimum, it is not anymore a 1-saddle. See
+      //the example of two minima linked by two 1-saddles: if one
+      //removes a pair (minimum, 1-saddle), the second 1-saddle is not
+      //anymore a 1-saddle.
+      for(unsigned i = 0; i < C.size(); i++)
+	if(this->get_number_of_faces(C[i]) == 1)
+	  {
+	    if(!this->is_abstract_critical_vertex(C[i]))
+	      this->add_point_to_stable_manifold(this->get_critical_point(C[i]), lowest_minimum);
+	    StableManifoldTraits::merge_in(this->get_stable_manifold(C[i]), this->get_stable_manifold(lowest_minimum));
+	    if(this->get_upper_bound_of_stable_manifold(lowest_minimum) < this->get_upper_bound_of_stable_manifold(C[i]))
+	      this->m_dag[lowest_minimum].upper_bound = this->get_upper_bound_of_stable_manifold(C[i]);
+	    
+	    this->m_dag.clear_vertex(C[i]);
+	    this->m_dag.remove_vertex(C[i]);
+	  }
     }
 
     template <class MorseFunction, class StableManifoldTraits>

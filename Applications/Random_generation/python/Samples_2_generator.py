@@ -13,7 +13,7 @@ class Samples_2_generator:
         self.__sampling_mode__     = "grid" 
         self.__bounding_box__      = 1.
         self.__dimension__         = 2
-        self.__function_model__      = "Gauss6a"
+        self.__function_model__      = "None"
 
     def __generate_one_sample_grid__(self, index):
 
@@ -125,9 +125,9 @@ class Samples_2_generator:
         out_points.write("\n")
 
 
-        height = self.__generate_height__(coordinates)
-
-        out_heights.write("%.5f\n" % height)
+        if self.__function_model__ not in "None" or "None" not in self.__function_model__:
+            height = self.__generate_height__(coordinates)
+            out_heights.write("%.5f\n" % height)
 
         return True;
 
@@ -136,7 +136,7 @@ class Samples_2_generator:
         parser.add_option("--num-samples", dest="number_of_samples", type="int", default=10000, help="Number of samples to generate")
         parser.add_option("--sampling-mode", dest="sampling_mode", type="string", default="grid", help="Mode of sampling: could be grid or rand")
         parser.add_option("--bounding-box", dest="bounding_box", type="float", default=1., help="Size of the bounding box where samples are generated")
-        parser.add_option("--function-model", dest="function_model", type="string", default="Gauss6a", help="Model for the height: could be Gauss6a, Gauss6b, MonkeySaddle, Peaks, PeaksE, Rastrigin Himmelblau, MullerBrown")
+        parser.add_option("--function-model", dest="function_model", type="string", default="None", help="Model for the height: could be None, Gauss6a, Gauss6b, MonkeySaddle, Peaks, PeaksE, Rastrigin Himmelblau, MullerBrown")
 
     def set_options(self, options):
 
@@ -164,11 +164,14 @@ class Samples_2_generator:
     def run(self, output_prefix = "sampling"):
 
         out_points  = open(output_prefix + "_points.txt", "w")
-        out_heights = open(output_prefix + "_heights.txt", "w")
+        out_heights = ""
+        if self.__function_model__ not in "None" or "None" not in self.__function_model__:
+            out_heights = open(output_prefix + "_heights.txt", "w")
 
         for i in range(self.__number_of_samples__):
             if not self.__generate_one_sample__(i, out_points, out_heights):
                 exit("Problem while generating samples")
 
         out_points.close()
-        out_heights.close()
+        if self.__function_model__ not in "None" or "None" not in self.__function_model__:
+            out_heights.close()
