@@ -23,6 +23,8 @@ typedef boost::graph_traits<Graph>::edge_descriptor                         Edge
 
 typedef SBL::CADS::T_Minimal_spanning_forest_Boruvka<Graph>                 MSF_builder;
 
+int num_source_vertices;
+
 void parse_command_line(int argc, char*argv[], Points_loader& loader)
 {
   try
@@ -67,14 +69,15 @@ void create_bipartite_graph(InputIterator begin_1, InputIterator end_1, InputIte
   //add the vertices
   for(InputIterator it = begin_1; it != end_1; it++)
     boost::add_vertex(*it, G);
-  unsigned nb_first_vertices = boost::num_vertices(G);
+  num_source_vertices = boost::num_vertices(G);
+  // unsigned nb_first_vertices = boost::num_vertices(G);
   //printf ("nb sommets %d\n",nb_first_vertices);
   for(InputIterator it = begin_2; it != end_2; it++)
     boost::add_vertex(*it, G);
 
   //add the edges
-  for(unsigned i = 0; i < nb_first_vertices; i++)
-    for(unsigned j = nb_first_vertices; j < boost::num_vertices(G); j++)
+  for(unsigned i = 0; i < num_source_vertices; i++)
+    for(unsigned j = num_source_vertices; j < boost::num_vertices(G); j++)
       boost::put(boost::edge_weight, G, boost::add_edge(i, j, G).first, Distance()(G[i], G[j]));
 }
 
@@ -92,7 +95,7 @@ int main(int argc, char *argv[])
 			 loader.get_data(1).begin(),loader.get_data(1).end(),
 			 G);
 
-  //  std::vector<Edge> msf;
+  // std::vector<Edge> msf;
   std::set<Edge> msf;
   // std::multiset<Edge> msf;
   MSF_builder builder;
@@ -100,6 +103,24 @@ int main(int argc, char *argv[])
 
   std::ofstream out("msf.txt");
   unsigned nb_first_vertices = loader.get_data(0).size();
+
+  bool source_first = false; // to indicate if the edge has been chosen by the source incident node or the demand incident node
+  for(std::set<Edge>::iterator it = msf.begin() ; it != msf.end() ; ++it)
+    {
+      Edge e = *it;
+      unsigned index_1 = boost::source(e, G);
+      unsigned index_2 = boost::target(e, G);
+      if(index_1 < num_source_vertices) {
+	index_2 = index_2 - num_source_vertices;
+	out << "u" << index_1 << " v" << index_2 << " " << boost::get(boost::edge_weight, G, e) << std::endl;
+      } else {
+	index_1 = index_1 - num_source_vertices;
+	out << "u" << index_2 << " v" << index_1 << " " << boost::get(boost::edge_weight, G, e) << std::endl;
+      }
+    }
+ 
+  // with vector
+  /*
   bool source_first = false; // to indicate if the edge has been chosen by the source incident node or the demand incident node
   for(unsigned i = 0; i < msf.size(); i++)
     {
@@ -117,6 +138,8 @@ int main(int argc, char *argv[])
 	out << "v" << index_1 << " u" << index_2 << " " << boost::get(boost::edge_weight, G, msf[i]) << std::endl;
       }
     }
+  */
+
   out.close();
 
   return 0;
