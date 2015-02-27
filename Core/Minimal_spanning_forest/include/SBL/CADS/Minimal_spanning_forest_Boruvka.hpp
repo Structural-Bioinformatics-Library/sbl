@@ -74,8 +74,11 @@ namespace SBL
        \class T_Minimal_spanning_forest_Boruvka
      
        \brief Minimal Spanning Forest algorithm
-
+       Computes  a covering forest of overall minimum weight -- weight = sum of edge weights.
+       This algorithm is one step of Boruvka's algorithm to compute a MST.
+       
        \details  Tells something on the algorithm
+       The edge weighted graph. NB: the graph may not be connected.
 
        \tparam Graph Model of a bipartite boost graph.
 
@@ -96,6 +99,8 @@ namespace SBL
       typedef typename Graph_traits::vertex_descriptor     Vertex;
     
       typedef typename Graph_traits::edge_descriptor       Edge;
+
+      typedef typename boost::property_map<Graph,boost::edge_weight_t>::type::value_type Edge_weight;
 
     private:
 
@@ -121,19 +126,20 @@ namespace SBL
     {
       std::pair<Vertices_iterator, Vertices_iterator>
 	iter_graph_vertex = vertices(G);
-      // for all nodes, choose the incident edge with the minimum weight    
+      // for each vertex, choose the incident edge with the minimum weight    
       for(Vertices_iterator it_vertex = iter_graph_vertex.first; it_vertex != iter_graph_vertex.second; it_vertex++){
 	Vertex v = *it_vertex;
-	std::pair<Out_edges_iterator, Out_edges_iterator>
-	  iter_graph_edge = out_edges(v,G);
-	Edge e = *iter_graph_edge.first;
-	// initilisation of the minimum weight
-	double minimum_weight = boost::get(boost::edge_weight,G,e);
-	// initilisation of the edge with minimum weight
+	Out_edges_iterator itb = out_edges(v,G).first, ite = out_edges(v,G).second;
+
+	Edge e = *itb; itb++;
+
+	// initilisation of the minimum weight and the associated edge
+	Edge_weight minimum_weight = boost::get(boost::edge_weight,G,e);
 	Edge minimum_weight_edge = e;
-	// to find the adjacent edge of v with the minimum weight
-	for(Out_edges_iterator it_edge = iter_graph_edge.first; it_edge != iter_graph_edge.second; it_edge++){
-	  e = *it_edge;
+
+	// find the adjacent edge of v with the minimum weight
+	for(; itb != ite; itb++) {
+	  e = *itb;
 	  if(boost::get(boost::edge_weight,G,e) < minimum_weight) {
 	    minimum_weight = boost::get(boost::edge_weight,G,e);
 	    minimum_weight_edge = e;
