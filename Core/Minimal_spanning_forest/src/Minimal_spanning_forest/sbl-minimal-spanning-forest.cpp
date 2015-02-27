@@ -68,6 +68,7 @@ void create_bipartite_graph(InputIterator begin_1, InputIterator end_1, InputIte
   for(InputIterator it = begin_1; it != end_1; it++)
     boost::add_vertex(*it, G);
   unsigned nb_first_vertices = boost::num_vertices(G);
+  //printf ("nb sommets %d\n",nb_first_vertices);
   for(InputIterator it = begin_2; it != end_2; it++)
     boost::add_vertex(*it, G);
 
@@ -91,12 +92,15 @@ int main(int argc, char *argv[])
 			 loader.get_data(1).begin(),loader.get_data(1).end(),
 			 G);
 
-  std::vector<Edge> msf;
+  //  std::vector<Edge> msf;
+  std::set<Edge> msf;
+  // std::multiset<Edge> msf;
   MSF_builder builder;
-  builder(G, std::back_inserter(msf));
+  builder(G, std::inserter(msf, msf.begin()));
 
   std::ofstream out("msf.txt");
   unsigned nb_first_vertices = loader.get_data(0).size();
+  bool source_first = false; // to indicate if the edge has been chosen by the source incident node or the demand incident node
   for(unsigned i = 0; i < msf.size(); i++)
     {
       unsigned index_1 = boost::source(msf[i], G);
@@ -105,7 +109,13 @@ int main(int argc, char *argv[])
       unsigned index_2 = boost::target(msf[i], G);
       if(index_2 >= nb_first_vertices)
 	index_2 -= nb_first_vertices;
-      out << index_1 << " " << index_2 << " " << boost::get(boost::edge_weight, G, msf[i]) << std::endl;
+      if(index_1 == 0)
+	source_first = !source_first;
+      if(source_first) {
+	out << "u" << index_1 << " v" << index_2 << " " << boost::get(boost::edge_weight, G, msf[i]) << std::endl;
+      } else {
+	out << "v" << index_1 << " u" << index_2 << " " << boost::get(boost::edge_weight, G, msf[i]) << std::endl;
+      }
     }
   out.close();
 
