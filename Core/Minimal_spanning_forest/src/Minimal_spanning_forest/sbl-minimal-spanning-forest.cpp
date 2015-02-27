@@ -11,7 +11,7 @@ typedef K::Point_d                                  Point;
 
 typedef SBL::Models::T_Points_d_file_loader<Point>  Points_loader;
 
-typedef K::Squared_distance_d                       Distance;
+typedef K::Squared_distance_d                       Squared_distance;
 
 typedef boost::adjacency_list<boost::vecS, boost::vecS, boost::undirectedS, 
 			      Point, 
@@ -64,7 +64,8 @@ void parse_command_line(int argc, char*argv[], Points_loader& loader)
 }
 
 template <class InputIterator>
-void create_bipartite_graph(InputIterator begin_1, InputIterator end_1, InputIterator begin_2, InputIterator end_2, Graph& G)
+void create_bipartite_graph(
+InputIterator begin_1, InputIterator end_1, InputIterator begin_2, InputIterator end_2, Graph& G)
 {
   //add the vertices
   for(InputIterator it = begin_1; it != end_1; it++)
@@ -75,10 +76,12 @@ void create_bipartite_graph(InputIterator begin_1, InputIterator end_1, InputIte
   for(InputIterator it = begin_2; it != end_2; it++)
     boost::add_vertex(*it, G);
 
-  //add the edges
+  //add all edges of the bipartite graph
+  // nb: the above functor Squared_distance is used to the dist. between 2 vertices
   for(unsigned i = 0; i < num_source_vertices; i++)
     for(unsigned j = num_source_vertices; j < boost::num_vertices(G); j++)
-      boost::put(boost::edge_weight, G, boost::add_edge(i, j, G).first, Distance()(G[i], G[j]));
+      boost::put(boost::edge_weight, G, boost::add_edge(i, j, G).first, 
+		 sqrt(Squared_distance()(G[i], G[j])));
 }
 
 int main(int argc, char *argv[])
@@ -103,14 +106,15 @@ int main(int argc, char *argv[])
   
   std::ofstream out("msf.txt");
   
-  double total_weight_msf = 0.0;
+  FT total_weight_msf = 0.0;
   for(std::set<Edge>::iterator it = msf.begin() ; it != msf.end() ; ++it)
     {
       Edge e = *it;
       unsigned index_1 = boost::source(e, G);
       unsigned index_2 = boost::target(e, G);
       total_weight_msf = total_weight_msf + boost::get(boost::edge_weight, G, e);
-      // record the set of edges: u1, ..., un for source nodes and v1, ..., vn for demand nodes
+
+      // record the set of edges: u1, ..., un for source nodes and v1, ..., vm for demand nodes
       if(index_1 < num_source_vertices) {
 	index_2 = index_2 - num_source_vertices;
 	out << "u" << index_1 << " v" << index_2 << " " << boost::get(boost::edge_weight, G, e) << std::endl;
@@ -120,18 +124,19 @@ int main(int argc, char *argv[])
       }
     }
   printf("Total weight of MSF = %f\n",total_weight_msf);
-  
+
+
   // with vector
   /*
   bool source_first = false; // to indicate if the edge has been chosen by the source incident node or the demand incident node
   for(unsigned i = 0; i < msf.size(); i++)
     {
       unsigned index_1 = boost::source(msf[i], G);
-    if(index_1 >= nb_first_vertices)
-      index_1 -= nb_first_vertices;
+    if(index_1 >= num_source_vertices)
+      index_1 -= num_source_vertices;
     unsigned index_2 = boost::target(msf[i], G);
-    if(index_2 >= nb_first_vertices)
-      index_2 -= nb_first_vertices;
+    if(index_2 >= num_source_vertices)
+      index_2 -= num_source_vertices;
       if(index_1 == 0)
 	source_first = !source_first;
       if(source_first) {
@@ -141,7 +146,7 @@ int main(int argc, char *argv[])
       }
     }
   */
-    
+
   out.close();
 
   return 0;
