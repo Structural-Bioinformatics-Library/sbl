@@ -595,26 +595,31 @@ for res_dir in ["1AK4_A_D"]:
                 fh.write("%s %s\n" % (surface_residue_volumes_bound[b_resnum], 
                                       surface_residue_volumes_unbound[unbound_pdb_id][u_resnum]))
  
+    for res in buried_aa_volumes_bound:
+        print(res)
+        for elt in buried_aa_volumes_bound[res]:
+            print("    %s %s" % (elt, buried_aa_volumes_bound[res][elt]))
+
     # TODO: fix
     with open("%s_%s_buried_aa_volumes.txt" % (pdb_id, chains), "w") as fh:
         fh.write("median_vol_bound median_vol_unbound\n")
         for res in buried_aa_volumes_bound:
-            if res in buried_aa_volumes_unbound:
-                matched_residues_vol_bound = []
-                matched_residues_vol_unbound = []
-                for b_resnum in buried_aa_volumes_bound[res]:
-                    if not b_resnum in residue_matchings:
-                        # DEBUG
-                        # print("not found %s" % b_resnum)
-                        continue
-                    unbound_pdb_id = residue_matchings[b_resnum][0]
-                    u_resnum = residue_matchings[b_resnum][1]
-                    if u_resnum in buried_aa_volumes_unbound[unbound_pdb_id]:
-                        matched_residues_vol_bound.append(buried_aa_volumes_bound[res][elt])
-                        matched_residues_vol_unbound.append(buried_aa_volumes_unbound[res][elt])
-                fh.write("%s %s %s\n" % (res,
-                                         np.median(matched_residues_vol_bound), 
-                                         np.median(matched_residues_vol_unbound)))
+            matched_residues_vol_bound = []
+            matched_residues_vol_unbound = []
+            for b_resnum in buried_aa_volumes_bound[res]:
+                if not b_resnum in residue_matchings:
+                    # DEBUG
+                    # print("not found %s" % b_resnum)
+                    continue
+                unbound_pdb_id = residue_matchings[b_resnum][0]
+                u_resnum = residue_matchings[b_resnum][1]
+                if res in buried_aa_volumes_unbound[unbound_pdb_id]:
+                    if u_resnum in buried_aa_volumes_unbound[unbound_pdb_id][res]:
+                        matched_residues_vol_bound.append(buried_aa_volumes_bound[res][b_resnum])
+                        matched_residues_vol_unbound.append(buried_aa_volumes_unbound[unbound_pdb_id][res][u_resnum])
+            fh.write("%s %s %s\n" % (res,
+                                     np.median(matched_residues_vol_bound), 
+                                     np.median(matched_residues_vol_unbound)))
 
     """
     with open("%s_%s_surface_aa_volumes.txt" % (pdb_id, chains), "w") as fh:

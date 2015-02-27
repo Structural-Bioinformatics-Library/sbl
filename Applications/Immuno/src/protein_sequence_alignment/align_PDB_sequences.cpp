@@ -12,7 +12,8 @@ int main (int argc, char **argv)
   alignment.parse_command_line(argc, argv);
   alignment.align();
   std::string outdir_and_prefix = alignment.get_outdir_and_prefix();
-  
+  std::vector<char> chains_ids = alignment.get_chain_ids();
+
   std::stringstream ss;
   ss << outdir_and_prefix << "atom_matchings.txt";
   std::string atom_matchings_filename = ss.str();
@@ -29,10 +30,7 @@ int main (int argc, char **argv)
   
   std::vector<std::pair<unsigned, unsigned> > atom_matches = alignment.get_atom_matches();
   std::vector<std::pair<int, int> > residue_matches =  alignment.get_residue_seq_num_matches();
-
-  // std::vector<char> chains_ids = alignment.get_chain_ids();
-  // std::cout << "# " << chains_ids[0] << " " << chains_ids[1]  << std::endl;
-  
+ 
   unsigned match = alignment.get_number_of_residue_matches();
   unsigned mismatch = alignment.get_number_of_residue_mismatches();
   unsigned gmismatch = alignment.get_number_of_residue_gap_mismatches();
@@ -47,6 +45,8 @@ int main (int argc, char **argv)
       std::pair<unsigned, unsigned> p = atom_matches[i];
       atoms_ofs << p.first << " " << p.second  << std::endl;
     }
+
+  residues_ofs << "# chains " << chains_ids[0] << " " << chains_ids[1]  << std::endl; 
 
   for (unsigned i = 0; i < residue_matches.size(); i++)
     {
