@@ -91,8 +91,8 @@ namespace SBL
 
       enum NN_query_type
 	{ 
-	  NN_BY_K,
-	  NN_BY_RANGE
+	  ANN_BY_K,
+	  ANN_BY_RANGE
 	};
 
     private:
@@ -207,7 +207,7 @@ namespace SBL
     T_NN_naive<DistanceFunction>::
     T_NN_naive(void) 
       : m_distance(new Distance()),
-	m_query_type(NN_BY_K),
+	m_query_type(ANN_BY_K),
 	m_number_of_neighbors(1),
 	m_range(1)
     {
@@ -217,7 +217,7 @@ namespace SBL
     T_NN_naive<DistanceFunction>::
     T_NN_naive(Distance& distance) 
       : m_distance(&distance),
-	m_query_type(NN_BY_K),
+	m_query_type(ANN_BY_K),
 	m_number_of_neighbors(1),
 	m_range(1)
     {
@@ -227,7 +227,7 @@ namespace SBL
     T_NN_naive<DistanceFunction>::
     T_NN_naive(const Self& other) 
       : m_distance(new Distance(*other.m_distance)),
-	m_query_type(NN_BY_K),
+	m_query_type(ANN_BY_K),
 	m_number_of_neighbors(1),
 	m_range(1)
     {
@@ -484,8 +484,8 @@ namespace SBL
     {
       switch(this->m_query_type)
 	{
-	case NN_BY_K    : out = this->k_nearest_neighbors(Self::get_number_of_neighbors(), p, out).first; break;
-	case NN_BY_RANGE: out = this->range_nearest_neighbors(p, out); break;
+	case ANN_BY_K    : out = this->k_nearest_neighbors(Self::get_number_of_neighbors(), p, out).first; break;
+	case ANN_BY_RANGE: out = this->range_nearest_neighbors(p, out); break;
 	}
       return out;
     }
