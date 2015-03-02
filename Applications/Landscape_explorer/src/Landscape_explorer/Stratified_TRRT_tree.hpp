@@ -209,7 +209,7 @@ public:
     std::pair<bool, EL_sample> p_quenched = quench(p);
     
     if (p_quenched.first ){
-
+      
       this->set_energy(p_quenched.second);
 
       if (!select.is_existing(p_quenched.second, get_layer(p_quenched.second))){
@@ -217,6 +217,7 @@ public:
 	
 	layer = record_sample(p_quenched.second);
 	assert(layer == get_layer(p_quenched.second));
+	m_trees[layer]->insert_quenched_sample(p_quenched.second);
       }
       else 
 	{
