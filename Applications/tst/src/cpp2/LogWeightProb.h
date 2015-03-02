@@ -103,7 +103,6 @@ public:
 
   //given log(x) and log(y), compute log(x+y). uses the following identity:
   //log(x + y) = log(x) + log(1 + y/x) = log(x) + log(1+exp(log(y)-log(x)))
-  //simple version
   inline LogWeightProb<FT> operator+(LogWeightProb<FT> y) {
     LogWeightProb<FT> ret;//initialized 0
     if(!(zero&&y.zero)){
@@ -112,13 +111,20 @@ public:
 	ret.log_wp=y.log_wp;
       else if(y.zero)
 	ret.log_wp=this->log_wp;
-      else{   
-        ret.log_wp=y.log_wp - this->log_wp;
-        // only replace log(1+exp(log(y)-log(x))) with log(y)-log(x)
+      else{
+        FT log_x = this->log_wp;
+        FT log_y = y.log_wp;
+        // ensure log_y >= log_x, can save some expensive log/exp calls
+        if (log_x > log_y) {
+          FT t = log_x; log_x = log_y; log_y = t;
+        }
+
+        ret.log_wp=log_y - log_x;
+        // only replace log(1+exp(log(y)-log(x))) with log(y)-log(x)    
         // if the the difference is small enough to be meaningful
         if(ret.log_wp < 100)
           ret.log_wp= my_log(1.0 + my_exp(ret.log_wp));
-        ret.log_wp+=this->log_wp;
+        ret.log_wp+=log_x;
       }
     }
     return ret;
