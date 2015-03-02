@@ -99,12 +99,11 @@ namespace SBL
 
     /**
        \sbl_add_package_internal_class{ParticleTraits,
-   
-       \struct T_Default_atom
+       \class T_Default_atom
 
        \brief  Wrapper representing the atom.
 
-       \details In particular, the data structure is serializible.
+       \details In particular\, the data structure is serializible.
        }
     */
     template <class NT>
