@@ -44,6 +44,14 @@
    \li boost/serialization
 */
 
+#ifndef _SBL_MODELS_PARTICLE_WITH_ANNOTATIONS_TRAITS_HPP_
+#include <SBL/Models/Particle_with_annotations_traits.hpp>
+#endif
+
+#ifndef _SBL_MODELS_RADIUS_ANNOTATOR_FOR_PARTICLES_WITH_ANNOTATED_NAME_HPP_
+#include <SBL/Models/Radius_annotator_for_particles_with_annotated_name.hpp>
+#endif
+
 #ifndef _SBL_MODELS_COARSE_ATOM_TRAITS_HPP_
 #include <SBL/Models/Coarse_atom_traits.hpp>
 #endif
@@ -60,124 +68,27 @@ namespace SBL
   {
 
     //List of classes
-    template <class GeometricKernel, class SystemItems> struct T_Coarse_annotated_atom_traits;
+    template <class GeometricKernel, class SystemItems, class Annotations> struct T_Coarse_annotated_atom_traits;
     struct Coarse_annotated_atom_with_epeck_traits;
     struct Coarse_annotated_atom_with_epick_traits;
 
     /**
-       \addPackageInternalComponent{ParticleTraits,
+       \sbl_add_package_internal_class{ParticleTraits,
    
        \struct T_Coarse_annotated_atom_traits
 
        \brief Traits class defining pseudo-atoms traits (biophysical and geometric properties).
        }
     */
-    template <class GeometricKernel, class SystemItems>
-    struct T_Coarse_annotated_atom_traits : public T_Coarse_atom_traits<GeometricKernel, SystemItems>
+    template <class GeometricKernel, class SystemItems, class Annotations = T_Name_and_radius_annotations<typename GeometricKernel::FT> >
+    struct T_Coarse_annotated_atom_traits : public T_Particle_with_annotations_traits<T_Coarse_atom_traits<GeometricKernel, SystemItems>, Annotations> 
     {
 
     public:
 
-      typedef T_Coarse_annotated_atom_traits<GeometricKernel, SystemItems>   Self;
+      typedef T_Coarse_annotated_atom_traits<GeometricKernel, SystemItems, Annotations>   Self;
 
-      typedef T_Coarse_atom_traits<GeometricKernel, SystemItems>             Base;
-
-      //! \brief Wrapper representing the coarse atom.
-      //! \details In particular, the data structure is serializible.
-      struct Particle_base : public Base::Particle_base
-      {
-
-      private:
-
-	std::string       m_annotated_name;
-	
-	typename Base::FT m_radius;
-
-      public:
-
-	inline Particle_base(void) : 
-	  Base::Particle_base(),
-	  m_annotated_name(""),
-	  m_radius(0)
-	{
-	}
-
-	template <class Particle>
-	inline Particle_base(const Particle& p) : 
-	  Base::Particle_base(p),
-	  m_annotated_name(""),
-	  m_radius(0)
-	{
-	}
-
-	inline Particle_base(const Particle_base& p) : 
-	  Base::Particle_base(p),
-	  m_annotated_name(p.get_annotated_name()),
-	  m_radius(p.get_radius())
-	{
-	}
-
-      public:
-
-	//! Sets the annotated name of the pseudo-atom.
-	inline void set_annotated_name(const std::string& name)
-	{
-	  this->m_annotated_name = name;
-	}
-
-	//! Returns the annotated name of the pseudo-atom.
-	inline const std::string& get_annotated_name()const
-	{
-	  return this->m_annotated_name;
-	}
-
-	//! Sets the radius of the pseudo-atom.
-	inline void set_radius(const typename Base::FT& radius)
-	{
-	  this->m_radius = radius;
-	}
-
-	//! Returns the radius of the pseudo-atom.
-	inline const typename Base::FT& get_radius()const
-	{
-	  return this->m_radius;
-	}
-
-	inline void build(void)
-	{
-	  Base::Particle_base::build();
-	  this->m_radius = 0;
-	  this->m_annotated_name = "";
-	}
-
-	inline void build(const typename Base::Atom& particle)
-	{
-	  Base::Particle_base::build(particle);
-	}
-
-	template <class ParticleBase>
-	void build(const ParticleBase& particle)
-	{
-	  Base::Particle_base::build(particle);
-	  this->m_radius = particle.get_radius();
-	  this->m_annotated_name = particle.get_annotated_name();
-	}
-
-      public:
-
-	friend class access;
-      
-      	template<class Archive>
-      	void serialize(Archive& ar, const unsigned BOOST_PFTO int file_version)
-      	{
-	  boost::serialization::serialize(ar, boost::serialization::base_object<typename Base::Particle_base>(*this), file_version);
-	  double radius = CGAL::to_double(this->m_radius);
-	  ar & boost::serialization::make_nvp("radius", radius);
-	  if(this->m_radius == 0) this->m_radius = radius;
-	  ar & boost::serialization::make_nvp("annotated_name", this->m_annotated_name);
-      	}
-	
-      };//end struct Particle_base
+      typedef T_Particle_with_annotations_traits<T_Coarse_atom_traits<GeometricKernel, SystemItems>, Annotations> Base;
 
       //! \brief Functor returning a weighted point representing the coarse atom.
       struct Get_weighted_point_from_particle
@@ -193,9 +104,9 @@ namespace SBL
 
       public:
 
-	Weighted_point operator()(const Particle_base& P, const FT& added_weight)const
+	Weighted_point operator()(const typename Base::Particle_base& P, const FT& added_weight)const
 	{
-	  FT w = P.get_radius() + added_weight;
+	  FT w = P.get_annotations().radius + added_weight;
 	  w *= w;
 	  return Weighted_point(Point_3(P.x(), P.y(), P.z()), w);
 	}
@@ -205,7 +116,7 @@ namespace SBL
     };//end class T_Coarse_annotated_atom_traits
 
     /**
-       \addPackageComponent{ParticleTraits, Coarse_annotated_atom_with_epeck_traits,
+       \sbl_add_package_main_class{ParticleTraits, Coarse_annotated_atom_with_epeck_traits,
        Traits class defining pseudo-atoms traits (biophysical and geometric properties).,
        Traits class defining pseudo-atoms traits (biophysical and geometric properties).
        }
@@ -217,7 +128,7 @@ namespace SBL
     };
 
     /**
-       \addPackageComponent{ParticleTraits, Coarse_annotated_atom_with_epick_traits,
+       \sbl_add_package_main_class{ParticleTraits, Coarse_annotated_atom_with_epick_traits,
        Traits class defining pseudo-atoms traits (biophysical and geometric properties).,
        Traits class defining pseudo-atoms traits (biophysical and geometric properties).
        }
@@ -232,17 +143,16 @@ namespace SBL
 
   namespace IO
   {
-
-    template <class Dummy>
-    struct Molecular_draw<T_VMD_drawer<Dummy>, SBL::Models::Coarse_annotated_atom_with_epick_traits::Particle_base>
+    template <class Dummy, class FT, class Annotations>
+    struct Molecular_draw<T_VMD_drawer<Dummy>, SBL::Models::T_Particle_with_annotations<SBL::Models::T_Coarse_atom<FT>, Annotations> >
     {
-      inline Molecular_draw(T_VMD_drawer<Dummy>& drawer, const SBL::Models::Coarse_annotated_atom_with_epick_traits::Particle_base& p)
+      inline Molecular_draw(T_VMD_drawer<Dummy>& drawer, const SBL::Models::T_Particle_with_annotations<SBL::Models::T_Coarse_atom<FT>, Annotations>& p)
       {
 	double x = CGAL::to_double(p.x());
 	double y = CGAL::to_double(p.y());
 	double z = CGAL::to_double(p.z());
 	drawer << "graphics top sphere {" << x << " " << y << " " << z 
-	       << "} radius " << CGAL::to_double(p.get_radius()) + drawer.get_added_radius() << " resolution " << drawer.get_vertex_resolution()
+	       << "} radius " << CGAL::to_double(p.get_annotations().radius) + drawer.get_added_radius() << " resolution " << drawer.get_vertex_resolution()
 	       << "\n";
       }
       template <class InputIterator>
@@ -256,15 +166,15 @@ namespace SBL
       }
     };
 
-    template <class Dummy>
-    struct Molecular_draw<T_PyMOL_drawer<Dummy>, SBL::Models::Coarse_annotated_atom_with_epick_traits::Particle_base>
+    template <class Dummy, class FT, class Annotations>
+    struct Molecular_draw<T_PyMOL_drawer<Dummy>, SBL::Models::T_Particle_with_annotations<SBL::Models::T_Coarse_atom<FT>, Annotations> >
     {
-      inline Molecular_draw(T_PyMOL_drawer<Dummy>& drawer, const SBL::Models::Coarse_annotated_atom_with_epick_traits::Particle_base& p)
+      inline Molecular_draw(T_PyMOL_drawer<Dummy>& drawer, const SBL::Models::T_Particle_with_annotations<SBL::Models::T_Coarse_atom<FT>, Annotations>& p)
       {
 	double x = CGAL::to_double(p.x());
 	double y = CGAL::to_double(p.y());
 	double z = CGAL::to_double(p.z());
-	double w = CGAL::to_double(p.get_radius() + drawer.get_added_radius());
+	double w = CGAL::to_double(p.get_annotations().radius + drawer.get_added_radius());
 	drawer << "cgolist.extend([COLOR, " << drawer.get_default_color().template get<0>() << ", " << drawer.get_default_color().template get<1>() << ", " << drawer.get_default_color().template get<2>() << ", SPHERE, " << x << ", " << y << ", " << z << ", " << w << "])\n";
       }
       template <class InputIterator>
@@ -276,59 +186,12 @@ namespace SBL
 	    double x = CGAL::to_double((*it).x());
 	    double y = CGAL::to_double((*it).y());
 	    double z = CGAL::to_double((*it).z());
-	    double w = CGAL::to_double((*it).get_radius() + drawer.get_added_radius());
+	    double w = CGAL::to_double((*it).get_annotations().radius + drawer.get_added_radius());
 	    drawer << ", SPHERE, " << x << ", " << y << ", " << z << ", " << w;
 	  }
 	drawer << "])\n";
       }
     };
-
-    template <class Dummy>
-    struct Molecular_draw<T_VMD_drawer<Dummy>, SBL::Models::Coarse_annotated_atom_with_epeck_traits::Particle_base>
-    {
-      inline Molecular_draw(T_VMD_drawer<Dummy>& drawer, const SBL::Models::Coarse_annotated_atom_with_epeck_traits::Particle_base& p)
-      {
-	double x = CGAL::to_double(p.x());
-	double y = CGAL::to_double(p.y());
-	double z = CGAL::to_double(p.z());
-	drawer << "graphics top sphere {" << x << " " << y << " " << z 
-	       << "} radius " << CGAL::to_double(p.get_radius()) + drawer.get_added_radius() << " resolution " << drawer.get_vertex_resolution()
-	       << "\n";
-      }
-      template <class InputIterator>
-      inline Molecular_draw(T_VMD_drawer<Dummy>& drawer, const std::pair<InputIterator, InputIterator>& range)
-      {	
-	for(InputIterator it = range.first; it != range.second; it++)
-	  drawer << *it;
-      }
-    };
-
-    template <class Dummy>
-    struct Molecular_draw<T_PyMOL_drawer<Dummy>, SBL::Models::Coarse_annotated_atom_with_epeck_traits::Particle_base>
-    {
-      inline Molecular_draw(T_PyMOL_drawer<Dummy>& drawer, const SBL::Models::Coarse_annotated_atom_with_epeck_traits::Particle_base& p)
-      {
-	double x = CGAL::to_double(p.x());
-	double y = CGAL::to_double(p.y());
-	double z = CGAL::to_double(p.z());
-	double w = CGAL::to_double(p.get_radius() + drawer.get_added_radius());
-	drawer << "cgolist.extend([COLOR, " << drawer.get_default_color().template get<0>() << ", " << drawer.get_default_color().template get<1>() << ", " << drawer.get_default_color().template get<2>() << ", SPHERE, " << x << ", " << y << ", " << z << ", " << w << "])\n";
-      }
-      template <class InputIterator>
-      inline Molecular_draw(T_PyMOL_drawer<Dummy>& drawer, const std::pair<InputIterator, InputIterator>& range)
-      {	
-	drawer << "cgolist.extend([COLOR, " << drawer.get_default_color().template get<0>() << ", " << drawer.get_default_color().template get<1>() << ", " << drawer.get_default_color().template get<2>();
-	for(InputIterator it = range.first; it != range.second; it++)
-	  {
-	    double x = CGAL::to_double((*it).x());
-	    double y = CGAL::to_double((*it).y());
-	    double z = CGAL::to_double((*it).z());
-	    double w = CGAL::to_double((*it).get_radius() + drawer.get_added_radius());
-	    drawer << ", SPHERE, " << x << ", " << y << ", " << z << ", " << w;
-	  }
-	drawer << "])\n";
-      }
-    };    
 
   }//end namespace IO
 

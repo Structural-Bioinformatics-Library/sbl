@@ -73,24 +73,24 @@ namespace SBL
     class T_Molecular_structure_classifier_module;
 
     /**
-       \addModule{Molecular_structure_classifier, T_Molecular_structure_classifier_module,
+       \sbl_add_module{Molecular_structure_classifier, T_Molecular_structure_classifier_module,
        Module classifying the particles of a molecular structure following their system's labels.,
 
        \details Classifying atoms and contacts between atoms has two aspects:       
 
        \li the geometric models level: one wishes to find all the
        contacts in a molecular model. The
-       \refPackage{Molecular_model_classifier} provides different
+       \sbl_ref_package{Molecular_model_classifier} provides different
        geometric model classifiers. In particular\, the
        SBL::CSB::T_Molecular_model_classifier_for_alpha_complex class
-       is used when the geometric model is an \eql{\alpha}-complex.
+       is used when the geometric model is an \sbl_eql{\alpha}-complex.
 
        \li the systems level: one wishes to find all the particles
        belonging to a given partner\, or all contacts between particles of
        two different partners. The
-       \refPackage{Molecular_structure_classifier} provides the
-       SBL::CSB::T_Molecular_structure_classifier<\TParam{ParticleWithSystemLabelTraits}\,
-       \TParam{MolecularModelClassifier}> class to classify the particles
+       \sbl_ref_package{Molecular_structure_classifier} provides the
+       SBL::CSB::T_Molecular_structure_classifier<\sbl_tparam{ParticleWithSystemLabelTraits}\,
+       \sbl_tparam{MolecularModelClassifier}> class to classify the particles
        endowed with a partner's label. The second template parameter
        is a model classifier used to classify the contacts in the
        molecular model.
@@ -109,7 +109,7 @@ namespace SBL
        and
        T_Molecular_structure_classifier_module::get_extra_classifier
        . For moredetails on these primitive labels classifier\, see
-       \refPackage{MolecularSystemLabelsTraits}.
+       \sbl_ref_package{MolecularSystemLabelsTraits}.
 
 
        \tparam ModuleTraits Traits class defining the type

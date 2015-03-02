@@ -1,4 +1,4 @@
-//! \addExecutableToCore{sbl-minimal-spanning-forest.exe, From two dD point clouds, constructs a bipartite graph where the edges are weighted by the distances between the points, and computes the MSF, Minimal_spanning_forest}
+//! \sbl_add_executable_to_Core{sbl-minimal-spanning-forest.exe, From two dD point clouds, constructs a bipartite graph where the edges are weighted by the distances between the points, and computes the MSF, Minimal_spanning_forest}
 
 #include <CGAL/Cartesian_d.h>
 #include <SBL/Models/Points_d_file_loader.hpp>

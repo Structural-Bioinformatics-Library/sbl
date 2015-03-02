@@ -1,8 +1,11 @@
-/** \newCSBPackage{Alpha_complex_of_molecular_model, Representation
+/** \sbl_new_CSB_package{Alpha_complex_of_molecular_model, F. Cazals and T. Dreyfus, Representation
 of a molecular model with a weighted \f$\alpha\f$-complex} */
 
 /**
-\startPackageUserManual{Alpha_complex_of_molecular_model}
+\sbl_start_package_user_manual{Alpha_complex_of_molecular_model}
+
+\sbl_add_logo_legend{Alpha_complex_of_molecular_model}
+\sbl_add_authors{F. Cazals and T. Dreyfus}
 
 \tableofcontents
 
@@ -25,7 +28,7 @@ of a molecular model with a weighted \f$\alpha\f$-complex} */
 \section sec-alpha-complex-molecular-model-implementation Implementation
 
   The main class is SBL::CSB::T_Alpha_complex_of_molecular_model <
-  \refPackage{ParticleTraits} > that defines the
+  \sbl_ref_package{ParticleTraits} > that defines the
   SBL::CSB::T_Alpha_complex_of_molecular_model::Particle class representing
   a particle in the \f$\alpha\f$-complex, the
   SBL::CSB::T_Alpha_complex_of_molecular_model::Alpha_complex class
@@ -33,7 +36,7 @@ of a molecular model with a weighted \f$\alpha\f$-complex} */
   SBL::CSB::T_Alpha_complex_of_molecular_model::Construct_alpha_complex
   allowing to construct the \f$\alpha\f$-complex associated to a
   molecular model.. The template parameter corresponds to the
-  \refPackage{ParticleTraits} concept. An example is provided in the
+  \sbl_ref_package{ParticleTraits} concept. An example is provided in the
   \ref sec-alpha-complex-molecular-model-examples-system section.
 
   Note that this package requires the CGAL library to be installed.
@@ -50,5 +53,5 @@ of a molecular model with a weighted \f$\alpha\f$-complex} */
 \include "Alpha_complex_of_molecular_model/example_alpha_complex_of_molecular_model.cpp"
 
 
-\endPackageUserManual{Alpha_complex_of_molecular_model}
+\sbl_end_package_user_manual{Alpha_complex_of_molecular_model}
 */

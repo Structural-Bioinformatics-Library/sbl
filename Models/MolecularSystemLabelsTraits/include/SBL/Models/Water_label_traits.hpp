@@ -60,7 +60,7 @@ namespace SBL
   {
 
     /**
-       \addPackageComponent{MolecularSystemLabelsTraits, Water_label_traits,
+       \sbl_add_package_main_class{MolecularSystemLabelsTraits, Water_label_traits,
        Traits class defining mediators' labels for water.,
        Traits class defining mediators' labels for water.
        }

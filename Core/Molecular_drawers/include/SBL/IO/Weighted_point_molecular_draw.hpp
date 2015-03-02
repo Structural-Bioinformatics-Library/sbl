@@ -32,11 +32,15 @@
    \details 
    <b>Namespace</b>: IO\n
 
-   <b>Dependency level</b>: 1\n
+   <b>Dependency level</b>: 2\n
 
    <b>Dependency list</b>:
 
    \li SBL/IO/Molecular_draw.hpp
+
+   \li SBL/IO/VMD_drawer.hpp
+
+   \li SBL/IO/PyMOL_drawer.hpp
  
    <b>External Dependency list</b> : 
 

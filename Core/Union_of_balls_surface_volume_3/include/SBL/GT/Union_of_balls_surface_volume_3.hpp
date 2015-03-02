@@ -24,12 +24,12 @@
 // Contact       : sbl-contact@inria.fr
 //                
 //                
-#ifndef _SBL_GT_UNION_OF_BALLS_VOLUME_3_HPP_
-#define _SBL_GT_UNION_OF_BALLS_VOLUME_3_HPP_
+#ifndef _SBL_GT_UNION_OF_BALLS_SURFACE_VOLUME_3_HPP_
+#define _SBL_GT_UNION_OF_BALLS_SURFACE_VOLUME_3_HPP_
 
 #define CAVITY_DONE 0
 
-/** \file Union_of_balls_volume_3.hpp
+/** \file Union_of_balls_surface_volume_3.hpp
     \brief Volume for the boundary of the union of 3D balls with a half-edge data structure for CGAL.
     \author Tom Dreyfus
     \details 
@@ -84,28 +84,34 @@ namespace SBL
     
     //List of classes
     template <class AlphaComplex3, class SphericalKernel3, class UnionOfBallsBoundary3> 
-    class T_Union_of_balls_volume_3;      
+    class T_Union_of_balls_surface_volume_3;      
+
 
     /**
-       \details example of kernels: 
+       \sbl_add_package_main_class{Union_of_balls_surface_volume_3, T_Union_of_balls_surface_volume_3,
+       Algorithm computing the surface area and the volume of the union of 3D balls,
+       
+       \details Algorithm computing the surface area and the volume of the union of 3D balls
 
        \tparam AlphaComplex3 Alpha-complex of the input spheres
 
-       \tparam SphericalKernel Geometric kernel for computations over a sphere
+       \tparam SphericalKernel3 Geometric kernel for computations over a sphere
 
        \tparam UnionOfBallsBoundary3 Representation of the boundary of a union of spheres
+
+       }
     */
     template<class AlphaComplex3, 
 	     class SphericalKernel3 = 
 	     CGAL::Spherical_kernel_3<typename AlphaComplex3::Geom_traits::Kernel,
 				      CGAL::Algebraic_kernel_for_spheres_2_3<typename AlphaComplex3::FT> >,
 	     class UnionOfBallsBoundary3 = T_Union_of_balls_boundary_3_data_structure<AlphaComplex3> > 
-    class T_Union_of_balls_volume_3
+    class T_Union_of_balls_surface_volume_3
     {
       
     public:
       
-      typedef T_Union_of_balls_volume_3
+      typedef T_Union_of_balls_surface_volume_3
       <AlphaComplex3, SphericalKernel3, UnionOfBallsBoundary3>     Self;
 
       typedef UnionOfBallsBoundary3                                Union_of_balls_boundary_3;
@@ -175,7 +181,7 @@ namespace SBL
 
       Exposed_face_area*           m_exposed_face_area;
 
-      std::set<typename T_Triangulation_extension_3<AlphaComplex3>::Vertex_handle_with_order>         m_exposed_vertices_set;
+      std::set<typename T_Triangulation_extension_3<AlphaComplex3>::Vertex_handle_with_order>  m_exposed_vertices_set;
 
       std::vector<bool>            m_exposed_vertices_by_index;
 
@@ -190,16 +196,16 @@ namespace SBL
     public:
 
       //Compute the volume from the boundary
-      inline T_Union_of_balls_volume_3(UnionOfBallsBoundary3& boundary);
+      inline T_Union_of_balls_surface_volume_3(UnionOfBallsBoundary3& boundary);
 
       //Compute the volume from the alpha-complex
-      inline T_Union_of_balls_volume_3(AlphaComplex3& alpha_complex);
+      inline T_Union_of_balls_surface_volume_3(AlphaComplex3& alpha_complex);
 
       //Compute the volume from a range of spheres
       template <class InputIterator>
-      inline T_Union_of_balls_volume_3(InputIterator begin, InputIterator end, const FT_input& alpha = 0.);
+      inline T_Union_of_balls_surface_volume_3(InputIterator begin, InputIterator end, const FT_input& alpha = 0.);
 
-      inline ~T_Union_of_balls_volume_3(void);
+      inline ~T_Union_of_balls_surface_volume_3(void);
 
       //! @}
       //! \name Accessors
@@ -269,13 +275,13 @@ namespace SBL
       
       //! @}
 
-    };//end class T_Union_of_balls_volume_3
+    };//end class T_Union_of_balls_surface_volume_3
 
     //Implementation
 
     template <class AlphaComplex3, class SphericalKernel3, class UnionOfBallsBoundary3> 
-    T_Union_of_balls_volume_3<AlphaComplex3, SphericalKernel3, UnionOfBallsBoundary3>::
-    T_Union_of_balls_volume_3(UnionOfBallsBoundary3& boundary)
+    T_Union_of_balls_surface_volume_3<AlphaComplex3, SphericalKernel3, UnionOfBallsBoundary3>::
+    T_Union_of_balls_surface_volume_3(UnionOfBallsBoundary3& boundary)
       : m_boundary(&boundary),
 	m_is_internal_boundary(false)
     {
@@ -285,8 +291,8 @@ namespace SBL
     }
 
     template <class AlphaComplex3, class SphericalKernel3, class UnionOfBallsBoundary3> 
-    T_Union_of_balls_volume_3<AlphaComplex3, SphericalKernel3, UnionOfBallsBoundary3>::
-    T_Union_of_balls_volume_3(AlphaComplex3& alpha_complex)
+    T_Union_of_balls_surface_volume_3<AlphaComplex3, SphericalKernel3, UnionOfBallsBoundary3>::
+    T_Union_of_balls_surface_volume_3(AlphaComplex3& alpha_complex)
       : m_boundary(new UnionOfBallsBoundary3()),
 	m_is_internal_boundary(true)
     {
@@ -298,8 +304,8 @@ namespace SBL
 
     template <class AlphaComplex3, class SphericalKernel3, class UnionOfBallsBoundary3> 
     template <class InputIterator> 
-    T_Union_of_balls_volume_3<AlphaComplex3, SphericalKernel3, UnionOfBallsBoundary3>::
-    T_Union_of_balls_volume_3(InputIterator begin, InputIterator end, const FT_input& alpha)
+    T_Union_of_balls_surface_volume_3<AlphaComplex3, SphericalKernel3, UnionOfBallsBoundary3>::
+    T_Union_of_balls_surface_volume_3(InputIterator begin, InputIterator end, const FT_input& alpha)
       : m_boundary(new UnionOfBallsBoundary3()),
 	m_is_internal_boundary(true)
     {
@@ -310,8 +316,8 @@ namespace SBL
     }
 
     template <class AlphaComplex3, class SphericalKernel3, class UnionOfBallsBoundary3> 
-    T_Union_of_balls_volume_3<AlphaComplex3, SphericalKernel3, UnionOfBallsBoundary3>::
-    ~T_Union_of_balls_volume_3(void)
+    T_Union_of_balls_surface_volume_3<AlphaComplex3, SphericalKernel3, UnionOfBallsBoundary3>::
+    ~T_Union_of_balls_surface_volume_3(void)
     {
       if(this->m_is_internal_boundary)
 	delete this->m_boundary;
@@ -320,7 +326,7 @@ namespace SBL
 
     template <class AlphaComplex3, class SphericalKernel3, class UnionOfBallsBoundary3> 
     const AlphaComplex3&
-    T_Union_of_balls_volume_3<AlphaComplex3, SphericalKernel3, UnionOfBallsBoundary3>::
+    T_Union_of_balls_surface_volume_3<AlphaComplex3, SphericalKernel3, UnionOfBallsBoundary3>::
     get_alpha_complex(void)const
     {
       return this->m_boundary->get_alpha_complex();
@@ -328,7 +334,7 @@ namespace SBL
 
     template <class AlphaComplex3, class SphericalKernel3, class UnionOfBallsBoundary3> 
     unsigned
-    T_Union_of_balls_volume_3<AlphaComplex3, SphericalKernel3, UnionOfBallsBoundary3>::
+    T_Union_of_balls_surface_volume_3<AlphaComplex3, SphericalKernel3, UnionOfBallsBoundary3>::
     get_number_of_finite_vertices(void)const
     {
       return this->get_alpha_complex().number_of_vertices();
@@ -336,7 +342,7 @@ namespace SBL
 
     template <class AlphaComplex3, class SphericalKernel3, class UnionOfBallsBoundary3> 
     const UnionOfBallsBoundary3&
-    T_Union_of_balls_volume_3<AlphaComplex3, SphericalKernel3, UnionOfBallsBoundary3>::
+    T_Union_of_balls_surface_volume_3<AlphaComplex3, SphericalKernel3, UnionOfBallsBoundary3>::
     get_boundary(void)const
     {
       return *this->m_boundary;
@@ -344,7 +350,7 @@ namespace SBL
 
     template <class AlphaComplex3, class SphericalKernel3, class UnionOfBallsBoundary3> 
     UnionOfBallsBoundary3&
-    T_Union_of_balls_volume_3<AlphaComplex3, SphericalKernel3, UnionOfBallsBoundary3>::
+    T_Union_of_balls_surface_volume_3<AlphaComplex3, SphericalKernel3, UnionOfBallsBoundary3>::
     get_boundary(void)
     {
       return *this->m_boundary;
@@ -352,9 +358,9 @@ namespace SBL
 
     template <class AlphaComplex3, class SphericalKernel3, class UnionOfBallsBoundary3> 
     typename
-    T_Union_of_balls_volume_3<AlphaComplex3, SphericalKernel3, UnionOfBallsBoundary3>::
+    T_Union_of_balls_surface_volume_3<AlphaComplex3, SphericalKernel3, UnionOfBallsBoundary3>::
     FT_output
-    T_Union_of_balls_volume_3<AlphaComplex3, SphericalKernel3, UnionOfBallsBoundary3>::
+    T_Union_of_balls_surface_volume_3<AlphaComplex3, SphericalKernel3, UnionOfBallsBoundary3>::
     volume(void)const
     {
       return this->m_total_volume;
@@ -362,9 +368,9 @@ namespace SBL
 
     template <class AlphaComplex3, class SphericalKernel3, class UnionOfBallsBoundary3> 
     typename
-    T_Union_of_balls_volume_3<AlphaComplex3, SphericalKernel3, UnionOfBallsBoundary3>::
+    T_Union_of_balls_surface_volume_3<AlphaComplex3, SphericalKernel3, UnionOfBallsBoundary3>::
     FT_output
-    T_Union_of_balls_volume_3<AlphaComplex3, SphericalKernel3, UnionOfBallsBoundary3>::
+    T_Union_of_balls_surface_volume_3<AlphaComplex3, SphericalKernel3, UnionOfBallsBoundary3>::
     volume(unsigned i)const
     {
       assert(i < this->m_volumes.size());
@@ -373,9 +379,9 @@ namespace SBL
 
     template <class AlphaComplex3, class SphericalKernel3, class UnionOfBallsBoundary3> 
     typename
-    T_Union_of_balls_volume_3<AlphaComplex3, SphericalKernel3, UnionOfBallsBoundary3>::
+    T_Union_of_balls_surface_volume_3<AlphaComplex3, SphericalKernel3, UnionOfBallsBoundary3>::
     FT_output
-    T_Union_of_balls_volume_3<AlphaComplex3, SphericalKernel3, UnionOfBallsBoundary3>::
+    T_Union_of_balls_surface_volume_3<AlphaComplex3, SphericalKernel3, UnionOfBallsBoundary3>::
     volume(Vertex_handle v)const
     {
       std::pair<typename Vertex_to_FT_output_map::const_iterator,
@@ -389,9 +395,9 @@ namespace SBL
 
     template <class AlphaComplex3, class SphericalKernel3, class UnionOfBallsBoundary3> 
     typename
-    T_Union_of_balls_volume_3<AlphaComplex3, SphericalKernel3, UnionOfBallsBoundary3>::
+    T_Union_of_balls_surface_volume_3<AlphaComplex3, SphericalKernel3, UnionOfBallsBoundary3>::
     FT_output
-    T_Union_of_balls_volume_3<AlphaComplex3, SphericalKernel3, UnionOfBallsBoundary3>::
+    T_Union_of_balls_surface_volume_3<AlphaComplex3, SphericalKernel3, UnionOfBallsBoundary3>::
     area(void)const
     {
       return this->m_total_area;
@@ -399,9 +405,9 @@ namespace SBL
 
     template <class AlphaComplex3, class SphericalKernel3, class UnionOfBallsBoundary3> 
     typename
-    T_Union_of_balls_volume_3<AlphaComplex3, SphericalKernel3, UnionOfBallsBoundary3>::
+    T_Union_of_balls_surface_volume_3<AlphaComplex3, SphericalKernel3, UnionOfBallsBoundary3>::
     FT_output
-    T_Union_of_balls_volume_3<AlphaComplex3, SphericalKernel3, UnionOfBallsBoundary3>::
+    T_Union_of_balls_surface_volume_3<AlphaComplex3, SphericalKernel3, UnionOfBallsBoundary3>::
     area(Face_handle f)const
     {
       assert(this->m_areas_per_face.find(f) != this->m_areas_per_face.end());
@@ -410,9 +416,9 @@ namespace SBL
 
     template <class AlphaComplex3, class SphericalKernel3, class UnionOfBallsBoundary3> 
     typename
-    T_Union_of_balls_volume_3<AlphaComplex3, SphericalKernel3, UnionOfBallsBoundary3>::
+    T_Union_of_balls_surface_volume_3<AlphaComplex3, SphericalKernel3, UnionOfBallsBoundary3>::
     FT_output
-    T_Union_of_balls_volume_3<AlphaComplex3, SphericalKernel3, UnionOfBallsBoundary3>::
+    T_Union_of_balls_surface_volume_3<AlphaComplex3, SphericalKernel3, UnionOfBallsBoundary3>::
     area(unsigned i)const
     {
       assert(i < this->m_areas.size());
@@ -421,9 +427,9 @@ namespace SBL
 
     template <class AlphaComplex3, class SphericalKernel3, class UnionOfBallsBoundary3> 
     typename
-    T_Union_of_balls_volume_3<AlphaComplex3, SphericalKernel3, UnionOfBallsBoundary3>::
+    T_Union_of_balls_surface_volume_3<AlphaComplex3, SphericalKernel3, UnionOfBallsBoundary3>::
     FT_output
-    T_Union_of_balls_volume_3<AlphaComplex3, SphericalKernel3, UnionOfBallsBoundary3>::
+    T_Union_of_balls_surface_volume_3<AlphaComplex3, SphericalKernel3, UnionOfBallsBoundary3>::
     area(Vertex_handle v)const
     {
       std::pair<typename Vertex_to_FT_output_map::const_iterator,
@@ -437,7 +443,7 @@ namespace SBL
 
     template <class AlphaComplex3, class SphericalKernel3, class UnionOfBallsBoundary3>
     bool 
-    T_Union_of_balls_volume_3<AlphaComplex3, SphericalKernel3, UnionOfBallsBoundary3>::
+    T_Union_of_balls_surface_volume_3<AlphaComplex3, SphericalKernel3, UnionOfBallsBoundary3>::
     is_buried(unsigned i)const
     {
       assert(i < this->m_exposed_vertices_by_index.size());
@@ -446,7 +452,7 @@ namespace SBL
 
     template <class AlphaComplex3, class SphericalKernel3, class UnionOfBallsBoundary3>
     bool 
-    T_Union_of_balls_volume_3<AlphaComplex3, SphericalKernel3, UnionOfBallsBoundary3>::
+    T_Union_of_balls_surface_volume_3<AlphaComplex3, SphericalKernel3, UnionOfBallsBoundary3>::
     is_buried(Vertex_handle v)const
     {
       return this->get_alpha_complex().classify(v) == AlphaComplex3::INTERIOR;
@@ -454,7 +460,7 @@ namespace SBL
 
     template <class AlphaComplex3, class SphericalKernel3, class UnionOfBallsBoundary3>
     unsigned
-    T_Union_of_balls_volume_3<AlphaComplex3, SphericalKernel3, UnionOfBallsBoundary3>::
+    T_Union_of_balls_surface_volume_3<AlphaComplex3, SphericalKernel3, UnionOfBallsBoundary3>::
     get_number_of_cavities(void)const
     {
       // assert(CAVITY_DONE);
@@ -464,9 +470,9 @@ namespace SBL
     }
 
     template <class AlphaComplex3, class SphericalKernel3, class UnionOfBallsBoundary3>
-    typename T_Union_of_balls_volume_3<AlphaComplex3, SphericalKernel3, UnionOfBallsBoundary3>::
+    typename T_Union_of_balls_surface_volume_3<AlphaComplex3, SphericalKernel3, UnionOfBallsBoundary3>::
     FT_output
-    T_Union_of_balls_volume_3<AlphaComplex3, SphericalKernel3, UnionOfBallsBoundary3>::
+    T_Union_of_balls_surface_volume_3<AlphaComplex3, SphericalKernel3, UnionOfBallsBoundary3>::
     get_area_of_cavity(unsigned i)const
     {
 #warning ("Warning : Cavity calculations are not yet implemented")
@@ -484,9 +490,9 @@ namespace SBL
 
     template <class AlphaComplex3, class SphericalKernel3, class UnionOfBallsBoundary3> 
     typename
-    T_Union_of_balls_volume_3<AlphaComplex3, SphericalKernel3, UnionOfBallsBoundary3>::
+    T_Union_of_balls_surface_volume_3<AlphaComplex3, SphericalKernel3, UnionOfBallsBoundary3>::
     FT_output
-    T_Union_of_balls_volume_3<AlphaComplex3, SphericalKernel3, UnionOfBallsBoundary3>::
+    T_Union_of_balls_surface_volume_3<AlphaComplex3, SphericalKernel3, UnionOfBallsBoundary3>::
     build_volume_from_spherical_cap(Face_handle face, const FT_output& area)const
     {
       FT_input squared_height = 
@@ -497,7 +503,7 @@ namespace SBL
 
     template <class AlphaComplex3, class SphericalKernel3, class UnionOfBallsBoundary3> 
     void
-    T_Union_of_balls_volume_3<AlphaComplex3, SphericalKernel3, UnionOfBallsBoundary3>::
+    T_Union_of_balls_surface_volume_3<AlphaComplex3, SphericalKernel3, UnionOfBallsBoundary3>::
     build_volumes_from_spherical_caps(void)  
     {
       for(typename UnionOfBallsBoundary3::Face_iterator 
@@ -521,9 +527,9 @@ namespace SBL
 
     template <class AlphaComplex3, class SphericalKernel3, class UnionOfBallsBoundary3> 
     typename
-    T_Union_of_balls_volume_3<AlphaComplex3, SphericalKernel3, UnionOfBallsBoundary3>::
+    T_Union_of_balls_surface_volume_3<AlphaComplex3, SphericalKernel3, UnionOfBallsBoundary3>::
     FT_output
-    T_Union_of_balls_volume_3<AlphaComplex3, SphericalKernel3, UnionOfBallsBoundary3>::
+    T_Union_of_balls_surface_volume_3<AlphaComplex3, SphericalKernel3, UnionOfBallsBoundary3>::
     build_volume_from_restriction(Vertex_handle u, Vertex_handle v, const FT_output& area)const
     {
       FT_input squared_length = CGAL::squared_distance(u->point().point(), v->point().point());
@@ -536,7 +542,7 @@ namespace SBL
 
     template <class AlphaComplex3, class SphericalKernel3, class UnionOfBallsBoundary3> 
     void
-    T_Union_of_balls_volume_3<AlphaComplex3, SphericalKernel3, UnionOfBallsBoundary3>::
+    T_Union_of_balls_surface_volume_3<AlphaComplex3, SphericalKernel3, UnionOfBallsBoundary3>::
     build_volumes_from_restrictions(void)  
     {
       for(typename AlphaComplex3::Finite_edges_iterator
@@ -565,7 +571,7 @@ namespace SBL
 
     template <class AlphaComplex3, class SphericalKernel3, class UnionOfBallsBoundary3> 
     void
-    T_Union_of_balls_volume_3<AlphaComplex3, SphericalKernel3, UnionOfBallsBoundary3>::
+    T_Union_of_balls_surface_volume_3<AlphaComplex3, SphericalKernel3, UnionOfBallsBoundary3>::
     build_volumes(void)  
     {
       this->build_volumes_from_spherical_caps();

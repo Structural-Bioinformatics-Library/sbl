@@ -103,7 +103,7 @@ namespace SBL
 
 
     /**
-       \addPackageComponent{Nearest_neighbors_graph_builder, T_Nearest_neighbors_graph_builder_module
+       \sbl_add_package_main_class{Nearest_neighbors_graph_builder, T_Nearest_neighbors_graph_builder_module
        ,    
        Generic manager for reading arguments of the program and run the calculations,
 

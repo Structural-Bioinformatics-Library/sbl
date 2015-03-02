@@ -80,10 +80,10 @@ namespace SBL
 
 
     /**
-       \addPackageComponent{Spatial_search,
-       \class T_ANN_metric_space_LAESA
-     
-       \brief Nearest neighbor engine designed for metric spaces.
+       \sbl_add_package_main_class{Spatial_search, T_ANN_metric_space_LAESA,
+       Nearest neighbor engine designed for metric spaces.,
+
+       \details ...
        }
     */
     template<class GetDistance, bool ExcludedPivots = false>

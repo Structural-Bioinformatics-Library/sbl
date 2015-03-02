@@ -76,10 +76,10 @@ namespace SBL
     template <class ModuleInput, class ModuleTraits> class T_Persistence_diagram_module;
 
     /**
-       \addPackageComponent{Persistence_diagram, T_Persistence_diagram_module,
+       \sbl_add_package_main_class{Persistence_diagram, T_Persistence_diagram_module,
        Application's module for building the alpha-complex of a molecular model.,
 
-       \tparam ModuleTraits Traits class for the module (see \refUserManual{Persistence_diagram} user's manual).
+       \tparam ModuleTraits Traits class for the module (see \sbl_ref_user_manual{Persistence_diagram} user's manual).
 
        \tparam ModuleInput should define weighted_edges_begin and weighted_edges_end
        }

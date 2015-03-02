@@ -60,7 +60,7 @@ namespace SBL
   namespace Models
   {
     /**
-       \addPackageComponent{MolecularSystemLabelsTraits, One_label_traits,
+       \sbl_add_package_main_class{MolecularSystemLabelsTraits, One_label_traits,
        Traits class defining one partner's label.,
        Traits class defining one partner's label.
        }

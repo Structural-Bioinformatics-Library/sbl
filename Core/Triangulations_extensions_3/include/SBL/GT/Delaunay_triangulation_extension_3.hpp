@@ -98,11 +98,8 @@ namespace SBL
     template <class DelaunayTriangulation3>  class T_Delaunay_triangulation_extension_3;
     
     /**
-       \addPackageComponent{Triangulations_extensions_3,
-    
-       \class T_Delaunay_triangulation_extension_3
-     
-       \brief Defines simple predicates and constructions structure over a triangulation.
+       \sbl_add_package_main_class{Triangulations_extensions_3, T_Delaunay_triangulation_extension_3,
+       Defines simple predicates and constructions structure over a triangulation.,
 
        \tparam DelaunayTriangulation3 A Model of the 3D Triangulation from the CGAL Library.
        }

@@ -84,7 +84,7 @@ namespace SBL
 
 
     /**
-       \addPackageInternalComponent{Cell_complex_shelling_diagram, 
+       \sbl_add_package_internal_class{Cell_complex_shelling_diagram, 
        \class T_Shelling_diagram_vertex_property
 
        \brief Info attached to a vertex of a T_Cell_complex_shelling_diagram.
@@ -207,7 +207,7 @@ namespace SBL
 
 
     /**
-       \addPackageComponent{Cell_complex_shelling_diagram, T_Cell_complex_shelling_diagram,
+       \sbl_add_package_main_class{Cell_complex_shelling_diagram, T_Cell_complex_shelling_diagram,
        Diagram representing the shelling order of a cell complex.,
 
        \details The CellComplex has some requirements for visiting the cells:

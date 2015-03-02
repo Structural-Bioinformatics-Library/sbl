@@ -1,4 +1,4 @@
-//! \addExecutableToApplications{sbl-intervor-loaded-labels-atomic.exe, Provide statistics on molecular interfaces with loaded labels from a file, Space_filling_model_interface}
+//! \sbl_add_executable_to_Applications{sbl-intervor-loaded-labels-atomic.exe, Provide statistics on molecular interfaces with loaded labels from a file, Space_filling_model_interface}
 
 #include <SBL/Models/Default_annotated_atom_traits.hpp>
 #include <SBL/Models/Loaded_label_traits.hpp>

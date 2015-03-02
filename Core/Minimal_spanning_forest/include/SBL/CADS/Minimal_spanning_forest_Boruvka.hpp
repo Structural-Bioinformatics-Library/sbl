@@ -70,14 +70,13 @@ namespace SBL
     class T_Minimal_spanning_forest_Boruvka;
 
     /**
-       \addPackageComponent{Maximum_clique,
-       \class T_Minimal_spanning_forest_Boruvka
-     
-       \brief Minimal Spanning Forest algorithm
+       \sbl_add_package_main_class{Maximum_clique, T_Minimal_spanning_forest_Boruvka,
+       Minimal Spanning Forest algorithm,
+
+       \details
        Computes  a covering forest of overall minimum weight -- weight = sum of edge weights.
        This algorithm is one step of Boruvka's algorithm to compute a MST.
        
-       \details  Tells something on the algorithm
        The edge weighted graph. NB: the graph may not be connected.
 
        \tparam Graph Model of a bipartite boost graph.

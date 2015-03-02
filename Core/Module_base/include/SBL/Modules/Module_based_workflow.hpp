@@ -123,7 +123,7 @@ namespace SBL
     class Module_based_workflow;
 
     /**
-       \addPackageInternalComponent{Module_base, 
+       \sbl_add_package_internal_class{Module_base, 
 
        \class T_Module_based_workflow
        
@@ -630,7 +630,7 @@ namespace SBL
     };//end class T_Module_based_workflow
 
     /**
-       \addPackageComponent{Module_base, Module_based_workflow,
+       \sbl_add_package_main_class{Module_base, Module_based_workflow,
 
        Representaiont of the workflow of an application enriched with default options,
 

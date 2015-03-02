@@ -74,12 +74,29 @@ namespace SBL
   {
 
     //List of classes
+    template <class FT> struct  T_Name_and_radius_annotations;
     struct Radius_annotator_for_particles_with_annotated_name_setter_default;
     template <class NT, class SetRadius>
     struct T_Radius_annotator_for_particles_with_annotated_name;
 
     /**
-       \addPackageComponent{ParticleAnnotator, Radius_annotator_for_particles_with_annotated_name_setter_default,
+       \sbl_add_package_internal_class{ParticleAnnotator,
+   
+       \struct T_Name_and_radius_annotations
+
+       \brief Base annotations for a default atom (name and radius).
+       }
+    */
+    template <class FT>
+    struct T_Name_and_radius_annotations
+    {
+      FT          radius;
+      std::string name;
+    };//end struct T_Name_and_radius_annotations
+
+
+    /**
+       \sbl_add_package_main_class{ParticleAnnotator, Radius_annotator_for_particles_with_annotated_name_setter_default,
        Default radius setter\, using the method set_radius of the input particle.,
        Default radius setter\, using the method set_radius of the input particle.
        }
@@ -89,12 +106,12 @@ namespace SBL
       template <class Particle, class FT>
       inline void operator()(Particle& p, const FT& radius)const
       {
-	p.set_radius(radius);
+	p.get_annotations().radius = radius;
       }
     };
 
     /**
-       \addPackageComponent{ParticleAnnotator, Radius_annotator_for_particles_with_annotated_name,
+       \sbl_add_package_main_class{ParticleAnnotator, Radius_annotator_for_particles_with_annotated_name,
        Model of ParticleAnnotator for attributing a radius to an atom.,
 
        \tparam SetRadius Functor taking a particle and a radius and setting the radius to the particle.
@@ -225,7 +242,7 @@ namespace SBL
 	switch(this->m_field_type)
 	  {
 	   
-	  case ANNOTATED_NAME_FIELD_TYPE:  SetRadius()(p, (*this)[p.get_annotated_name()]); break;
+	  case ANNOTATED_NAME_FIELD_TYPE:  SetRadius()(p, (*this)[p.get_annotations().name]); break;
 	  case NO_FIELD_TYPE: assert(false); break;
 	  }
       }
@@ -239,5 +256,19 @@ namespace SBL
   }//end namespace Models
 
 }//end namespace SBL
+
+
+namespace boost
+{
+  namespace serialization
+  {
+    template <class Archive, class FT>
+    void serialize(Archive& ar, SBL::Models::T_Name_and_radius_annotations<FT>& annotations, boost::serialization::version_type version)
+    {
+      ar & boost::serialization::make_nvp("radius", annotations.radius);
+      ar & boost::serialization::make_nvp("name", annotations.name);
+    }
+  }
+}
 
 #endif

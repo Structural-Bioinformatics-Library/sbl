@@ -57,7 +57,7 @@ namespace SBL
     class T_Morse_Smale_Witten_chain_complex_from_vertex_weighted_graph_builder;
   
     /**
-       \addPackageComponent{Morse_Smale_Witten_chain_complex, T_Morse_Smale_Witten_chain_complex_from_weighted_graph_builder,
+       \sbl_add_package_main_class{Morse_Smale_Witten_chain_complex, T_Morse_Smale_Witten_chain_complex_from_weighted_graph_builder,
        Builds the Morse Smale Witten chain complex from a weighted graph,
 
        \details 
@@ -141,7 +141,7 @@ namespace SBL
     };//end class T_Morse_Smale_Witten_chain_complex_from_weighted_graph_builder
   
     /**
-       \addPackageComponent{Morse_Smale_Witten_chain_complex, T_Morse_Smale_Witten_chain_complex_from_vertex_weighted_graph_builder,
+       \sbl_add_package_main_class{Morse_Smale_Witten_chain_complex, T_Morse_Smale_Witten_chain_complex_from_vertex_weighted_graph_builder,
        Builds the Morse Smale Witten chain complex from a vertex weighted graph,
 
        \details 
