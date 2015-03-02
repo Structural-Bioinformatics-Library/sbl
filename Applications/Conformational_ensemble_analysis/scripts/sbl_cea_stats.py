@@ -20,6 +20,8 @@ class SBL_CEA_stats_for_one_run:
     start_mins = []
     model_names = []
     nb_samples = []
+    lambda_temps = []
+    deltas = []
     bbox_min = []
     bbox_med = []
     bbox_max = []
@@ -30,10 +32,32 @@ class SBL_CEA_stats_for_one_run:
     def load_starting_min(filename):
 
         rem_filename = re_filename.search(filename)
+        if rem_filename:
+            SBL_CEA_stats_for_one_run.start_mins.append(rem_filename.group(5))
 
     def load_model_name(filename):
-        bln69_50000samples_delta_0_10_lambda_0_10_start_6
+
+        rem_filename = re_filename.search(filename)
+        if rem_filename:
+            SBL_CEA_stats_for_one_run.model_names.append(rem_filename.group(1))
+
     def load_nb_samples(filename):
+
+        rem_filename = re_filename.search(filename)
+        if rem_filename:
+            SBL_CEA_stats_for_one_run.nb_samples.append(rem_filename.group(2))
+
+    def load_delta(filename):
+
+        rem_filename = re_filename.search(filename)
+        if rem_filename:
+            SBL_CEA_stats_for_one_run.deltas.append(rem_filename.group(3))
+
+    def load_lambda_temp(filename):
+
+        rem_filename = re_filename.search(filename)
+        if rem_filename:
+            SBL_CEA_stats_for_one_run.lambda_temps.append(rem_filename.group(4))
 
     def load_bbox_values(cea_stats_db):
 
@@ -62,6 +86,10 @@ class SBL_CEA_stats_for_one_run:
         SBL_CEA_stats_for_one_run.load_model_name(filename)
 
         SBL_CEA_stats_for_one_run.load_nb_samples(filename)
+
+        SBL_CEA_stats_for_one_run.load_delta(filename)
+
+        SBL_CEA_stats_for_one_run.load_lambda_temp(filename)
 
         SBL_CEA_stats_for_one_run.load_bbox_values(cea_stats_db)
 
@@ -102,18 +130,19 @@ class SBL_CEA_stats_for_multiple_runs:
 
     def dump_all_runs_table(self, fp):
             
-        fp.write("\\begin{tabular}{|l|l|l|l|l|l|l|}\n\n")
+        fp.write("\\begin{tabular}{|l|l|l|l|l|l|l|l|}\n\n")
         fp.write("\hline\n")
-        fp.write("Start num & Model name & \# samples & min(Bbox) & med(Bbox) & max(Bbox) & mean(rmsf) \\\\\n")
+        fp.write("Start num & $\delta$ & $\lambda_T$ & \# samples & min(Bbox) & med(Bbox) & max(Bbox) & mean(rmsf) \\\\\n")
         fp.write("\hline\n")
         for i in range(len(SBL_CEA_stats_for_one_run.model_names)):
-            fp.write("%s & %s & %d &.2f & %.2f & %.2f & %.2f & %d \\\\\n" % (SBL_CEA_stats_for_one_run.start_mins[i],/
-                                                                             SBL_CEA_stats_for_one_run.model_names[i],/
-                                                                             SBL_CEA_stats_for_one_run.nb_samples[i],/
-                                                                             SBL_CEA_stats_for_one_run.bbox_min[i],/
-                                                                             SBL_CEA_stats_for_one_run.bbox_med[i],/
-                                                                             SBL_CEA_stats_for_one_run.bbox_max[i],/
-                                                                             SBL_CEA_stats_for_one_run.rmsf_means[i]))
+            fp.write("%s & %.2f & %.2f & %d &.2f & %.2f & %.2f & %.2f\\\\\n" % (SBL_CEA_stats_for_one_run.start_mins[i],\
+                                                                                SBL_CEA_stats_for_one_run.deltas[i],\
+                                                                                SBL_CEA_stats_for_one_run.lambda_temps[i],\
+                                                                                SBL_CEA_stats_for_one_run.nb_samples[i],\
+                                                                                SBL_CEA_stats_for_one_run.bbox_min[i],\
+                                                                                SBL_CEA_stats_for_one_run.bbox_med[i],\
+                                                                                SBL_CEA_stats_for_one_run.bbox_max[i],\
+                                                                                SBL_CEA_stats_for_one_run.rmsf_means[i]))
             fp.write("\hline\n")
         fp.write("\\end{tabular}\n")
 
