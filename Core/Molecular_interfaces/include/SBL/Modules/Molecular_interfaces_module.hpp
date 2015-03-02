@@ -1135,9 +1135,6 @@ namespace SBL
 			  vmd_drawer = new SBL::IO::VMD_drawer(*vmd_out);
 			  vmd_drawer->set_cloning(true);
 			  vmd_drawer->set_added_radius(CGAL::to_double(this->get_structure_classifier()->get_model_classifier().get_geometric_model().get_added_radius()));
-			  vmd_drawer->set_added_radius(CGAL::to_double(this->get_structure_classifier()->get_model_classifier().get_geometric_model().get_added_radius()), 
-						       this->get_structure_classifier()->get_model_classifier().get_geometric_model().finite_vertices_begin(),
-						       this->get_structure_classifier()->get_model_classifier().get_geometric_model().finite_vertices_end());
 			  this->report_molecular_interface(*vmd_drawer, this->get_bicolor_interface(partner_1, partner_2));
 			}
 		      else if(Self::s_molecular_drawer_name.compare("pymol") == 0)
