@@ -413,6 +413,18 @@ specified with the option -w. As an alternative, one can specify the
 todo: internal doc ????
 
 
+\sbl_begin{blue}
+When compiling the documentation, if the documentation is broken, there are two sources of information:
+
+\li the standard error output (or a log file if you made a redirection of the standard error output)
+
+\li the log of doxygen, that is : /tmp/sbl_doc/share/doc/SBL/doxy.log
+
+In general, warnings in the standard error output do not break the compilation, but may break the documentation
+
+Errors in the log break the compilation.
+\sbl_end{blue}
+
 \section sec-package Package Design
 
 We now describe the design of each pacakge from \SBL, depending on
