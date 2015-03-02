@@ -60,7 +60,95 @@ namespace SBL
   {
 
     //List of classes
+    template <class ParticleBase, class AnnotationsType> class T_Particle_with_annotations;
     template <class ParticleTraitsBase, class AnnotationsType> class T_Particle_with_annotations_traits;
+
+    /**
+       \sbl_add_package_internal_class{ParticleTraits,
+   
+       \struct T_Particle_with_annotations
+
+       \brief Traits class defining particles traits with annotations.
+       }
+    */
+    template <class ParticleBase, class AnnotationsType>
+    class T_Particle_with_annotations : public ParticleBase
+    {
+
+    public:
+
+      typedef T_Particle_with_annotations<ParticleBase, AnnotationsType>  Self;
+
+      typedef ParticleBase                                                Base;
+
+    private:
+
+      AnnotationsType   m_annotations;
+
+    public:
+
+      inline T_Particle_with_annotations(void) : 
+	Base(),
+	m_annotations()
+      {
+      }
+
+      template <class Particle>
+      inline T_Particle_with_annotations(const Particle& p) : 
+	Base(p),
+	m_annotations()
+      {
+      }
+
+      inline T_Particle_with_annotations(const T_Particle_with_annotations& p) : 
+	Base(p),
+	m_annotations(p.get_annotations())
+      {
+      }
+
+    public:
+
+      //! Returns the annotations of the atom.
+      inline const AnnotationsType& get_annotations()const
+      {
+	return this->m_annotations;
+      }
+
+      //! Returns the annotations of the atom.
+      inline AnnotationsType& get_annotations()
+      {
+	return this->m_annotations;
+      }
+
+      inline void build(void)
+      {
+	Base::build();
+      }
+
+      inline void build(const typename Base::Atom& particle)
+      {
+	Base::build(particle);
+      }
+
+      template <class ParticleBase>
+      inline void build(const ParticleBase& particle)
+      {
+	Base::build(particle);
+	this->m_annotations = particle.m_annotations;
+      }
+
+    public:
+
+      friend class access;
+      
+      template<class Archive>
+      void serialize(Archive& ar, const unsigned BOOST_PFTO int file_version)
+      {
+	boost::serialization::serialize(ar, boost::serialization::base_object<Base>(*this), file_version);
+	ar & boost::serialization::make_nvp("annotations", this->m_annotations);
+      }
+
+    };//end class T_Particle_with_annotations
 
     /**
        \sbl_add_package_internal_class{ParticleTraits,
@@ -76,10 +164,11 @@ namespace SBL
 
     public:
 
-      typedef T_Particle_with_annotations_traits<ParticleTraitsBase, AnnotationsType>  Self;
+      typedef T_Particle_with_annotations_traits<ParticleTraitsBase, AnnotationsType>    Self;
 
-      typedef ParticleTraitsBase                                                       Base;
+      typedef ParticleTraitsBase                                                         Base;
 
+      typedef T_Particle_with_annotations<typename Base::Particle_base, AnnotationsType> Particle_base;
 
     public:
 

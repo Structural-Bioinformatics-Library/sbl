@@ -1800,6 +1800,10 @@ TEMPLATE_RELATIONS     = NO
 # will result in a user-defined paragraph with heading "Side Effects:".
 # You can put \n's in the value part of an alias to insert newlines.
 
+#Just a fake alias to mark the first alias created
+ALIASES                = "SBL_BEGIN_ALIASES="
+
+
 ############################
 # (PRIVATE) PACKAGE DOC BUILDING
 ############################
