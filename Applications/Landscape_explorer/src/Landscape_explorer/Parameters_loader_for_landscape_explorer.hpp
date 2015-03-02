@@ -510,6 +510,14 @@ public:
   //! @{
     
 public:
+
+  //  template <class Sample_selector, class Sample_extender, class Acceptance_test, class Stop_criterion, class Landscape_rep >
+  //  inline bool build(Sample_selector& selector,
+  //                   Sample_extender& extender,
+  //                   Acceptance_test& accept,
+  //                   Stop_criterion& stop,
+  //                   Landscape_rep& landscape);
+
   template <class Sample_selector, class Sample_extender, class Acceptance_test, class Stop_criterion>
   inline bool build(Sample_selector& selector, 
 		    Sample_extender& extender, 
@@ -584,8 +592,6 @@ template <class NumberType>
 
 template <class NumberType>
 template <class Sample_selector, class Sample_extender, class Acceptance_test, class Stop_criterion>
-
-
 bool  Parameters_loader_for_stratified_TRRT<NumberType>::
 build(Sample_selector& selector, 
       Sample_extender& extender, 
