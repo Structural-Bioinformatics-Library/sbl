@@ -370,6 +370,106 @@ namespace SBL
     template <class ModuleTraits>
     void
     T_Molecular_structure_classifier_module<ModuleTraits>::
+    run(bool verbose, std::ostream& out)
+    {
+      this->run(*this->get_molecular_model(), *this->get_partner_classifier(), *this->get_mediator_classifier(), *this->get_extra_classifier());
+    }
+
+    template <class ModuleTraits>
+    bool
+    T_Molecular_structure_classifier_module<ModuleTraits>::
+    is_runnable(void)const
+    {
+      return true;
+    }
+
+    template <class ModuleTraits>
+    void
+    T_Molecular_structure_classifier_module<ModuleTraits>::
+    statistics(std::ostream& out)
+    {
+      if(this->m_structure_classifier == NULL)
+	return;
+
+      for(typename Molecular_structure_classifier::Partner_labels_forest::Labels_iterator
+	    it = this->m_structure_classifier->get_partners_forest().labels_begin();
+	  it != this->m_structure_classifier->get_partners_forest().labels_end();
+	  it++)
+	for(typename Molecular_structure_classifier::Partner_labels_forest::Labels_iterator
+	      jt = it;
+	    jt != this->m_structure_classifier->get_partners_forest().labels_end();
+	    jt++)
+	  if(it != jt && 
+	     !this->m_structure_classifier->get_partners_forest().is_ancestor(*it, *jt) &&
+	     !this->m_structure_classifier->get_partners_forest().is_ancestor(*jt, *it))
+	    for(typename Molecular_structure_classifier::Mediator_labels_forest::Labels_iterator
+		  kt = this->m_structure_classifier->get_mediators_forest().labels_begin();
+		kt != this->m_structure_classifier->get_mediators_forest().labels_end();
+		kt++)
+	      {
+		unsigned nb_contacts_without_mediator = 
+		  this->m_structure_classifier->get_number_of_contacts_at_interface(*it, *jt);
+		unsigned nb_contacts_with_mediator = 
+		  this->m_structure_classifier->get_number_of_contacts_at_interface(*it, *jt, *kt)
+		  + this->m_structure_classifier->get_number_of_contacts_at_interface(*jt, *it, *kt);
+		std::set<typename Molecular_structure_classifier::Particle_handle_with_order> partner_1_interface;
+		this->m_structure_classifier->get_particles_at_interface(*it, *jt, std::inserter(partner_1_interface, partner_1_interface.begin()));
+		this->m_structure_classifier->get_particles_at_interface(*it, *jt, *kt, std::inserter(partner_1_interface, partner_1_interface.begin()));
+		std::set<typename Molecular_structure_classifier::Particle_handle_with_order> partner_2_interface;
+		this->m_structure_classifier->get_particles_at_interface(*jt, *it, std::inserter(partner_2_interface, partner_2_interface.begin()));
+		this->m_structure_classifier->get_particles_at_interface(*jt, *it, *kt, std::inserter(partner_2_interface, partner_2_interface.begin()));
+		unsigned nb_mediators = 
+		  this->m_structure_classifier->get_number_of_particles_at_interface(*kt, *it, *jt);
+
+		out << "interface "
+		    << Molecular_structure_classifier::Partner_labels_traits::to_string(*it)
+		    << Molecular_structure_classifier::Partner_labels_traits::to_string(*jt)
+		    << Molecular_structure_classifier::Mediator_labels_traits::to_string(*kt) << " : " << std::endl;
+		out << "-- contacts (bicolor + mediated): "
+		    << (nb_contacts_without_mediator + nb_contacts_with_mediator) << " = " 
+		    << nb_contacts_without_mediator << " + " << nb_contacts_with_mediator << std::endl;
+		out << "-- particles: (" <<  Molecular_structure_classifier::Partner_labels_traits::to_string(*it) << ") " << partner_1_interface.size() << " / " << this->m_structure_classifier->get_number_of_particles(*it)
+		    << "              (" <<  Molecular_structure_classifier::Partner_labels_traits::to_string(*jt) << ") " << partner_2_interface.size() << " / " << this->m_structure_classifier->get_number_of_particles(*jt)
+		    << "              (" <<  Molecular_structure_classifier::Mediator_labels_traits::to_string(*kt) << ") "<< nb_mediators << " / " << this->m_structure_classifier->get_number_of_particles(*kt) << std::endl; 
+	      }
+      
+    }
+
+    template <class ModuleTraits>
+    T_Molecular_structure_classifier_module<ModuleTraits>*
+    T_Molecular_structure_classifier_module<ModuleTraits>::
+    clone(void)const
+    {
+      return new Self(*this);
+    }
+
+    template <class ModuleTraits>
+    std::string
+    T_Molecular_structure_classifier_module<ModuleTraits>::
+    get_name(void)const
+    {
+      return "SBL::Modules::T_Molecular_structure_classifier_module";
+    }
+
+    template <class ModuleTraits>
+    bool
+    T_Molecular_structure_classifier_module<ModuleTraits>::
+    check_options(std::string& message)const
+    {
+      return Base::check_options(message);
+    }
+
+    template <class ModuleTraits>
+    std::string
+    T_Molecular_structure_classifier_module<ModuleTraits>::
+    get_output_prefix(void)const
+    {
+      return Base::get_output_prefix();
+    }
+
+    template <class ModuleTraits>
+    void
+    T_Molecular_structure_classifier_module<ModuleTraits>::
     report(const std::string& prefix)
     {
 
@@ -402,36 +502,6 @@ namespace SBL
       }
       ofs.close();
     }
-
-    // template <class ModuleTraits>
-    // void
-    // T_Molecular_structure_classifier_module<ModuleTraits>::
-    // report(const std::string& prefix)
-    // {
-    //   // Base::report(prefix);
-    //   std::map<std::string, unsigned> number_of_particles_by_label;      
-    //   for (typename Molecular_structure_classifier::Partner_labels_forest::Primitive_labels_iterator 
-    // 	     it = this->m_structure_classifier->get_partners_forest().primitive_labels_begin();
-    // 	   it !=  this->m_structure_classifier->get_partners_forest().primitive_labels_end();
-    // 	   ++it)
-    // 	{
-    // 	  typename Molecular_structure_classifier::Partner_labels_traits::Label label = *it;
-    // 	  std::string label_str = Molecular_structure_classifier::Partner_labels_traits::to_string(label);
-    // 	  number_of_particles_by_label[label_str] = this->m_structure_classifier->get_number_of_particles(label);
-    // 	}
-
-    //   // output
-    //   std::stringstream fss_count;
-    //   fss_count << prefix << "_molecular_structure_classifier_report.xml";
-    //   std::ofstream ofs_count(fss_count.str().c_str());
-    //   assert(ofs_count.good());
-    //   // scope to close the archive before the file handle
-    //   {
-    // 	boost::archive::xml_oarchive oa(ofs_count);
-    // 	oa << boost::serialization::make_nvp("number_of_particles_by_label", number_of_particles_by_label);
-    //   }
-    //   ofs_count.close();
-    // }
 
     template <class ModuleTraits>
     void
