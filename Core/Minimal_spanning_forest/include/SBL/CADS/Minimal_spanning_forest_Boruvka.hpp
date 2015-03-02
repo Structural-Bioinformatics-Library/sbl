@@ -101,6 +101,8 @@ namespace SBL
 
       typedef typename boost::property_map<Graph,boost::edge_weight_t>::type::value_type Edge_weight;
 
+      typedef boost::adjacency_list<boost::vecS, boost::vecS, boost::undirectedS, Vertex, boost::property<boost::edge_weight_t, Edge_weight> > Minimal_spanning_forest;
+
     private:
 
       typedef typename Graph_traits::vertex_iterator       Vertices_iterator;
@@ -112,6 +114,9 @@ namespace SBL
       //Output is a container of edges
       template <class OutputIterator>
       inline OutputIterator operator()(const Graph& G, OutputIterator out);
+
+      //Output is the MSF where properties of vertices are the vertices of G
+      inline void operator()(const Graph& G, Minimal_spanning_forest& MSF);
    
 
     };//end class T_Minimal_spanning_forest_Boruvka
@@ -147,6 +152,29 @@ namespace SBL
 	*out = minimum_weight_edge;
       }
       return out;
+    }
+
+    template <class GraphType>
+    void T_Minimal_spanning_forest_Boruvka<GraphType>::
+    operator()(const Graph& G, Minimal_spanning_forest& MSF)
+    {
+      MSF.clear(); 
+
+      std::set<Edge> edges;
+      Self::operator()(G, std::inserter(edges, edges.begin()));
+
+      //Problem, weights are not copied, and if something with the vertices, not copied too
+      std::map<Vertex, Vertex> vertices_map;
+      for(Vertices_iterator it = boost::vertices(G).first; it != boost::vertices(G).second; it++)
+	vertices_map.insert(std::make_pair(*it, boost::add_vertex(*it, MSF)));
+
+      for(typename std::set<Edge>::const_iterator it = edges.begin(); it != edges.end(); it++)
+	{
+	  Vertex u = vertices_map[boost::source(*it, G)];
+	  Vertex v = vertices_map[boost::target(*it, G)];
+	  if(!boost::edge(u, v, MSF).second && boost::edge(v, u, MSF).second)
+	    boost::put(boost::edge_weight, MSF, boost::add_edge(u, v, MSF).first, boost::get(boost::edge_weight, G, *it));
+	}
     }
 
   }//end namespace CADS
