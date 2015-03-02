@@ -170,15 +170,7 @@ for all possible combination of files in the input dataset that share
 a common given regular expression.
 
 \verbatim 
-<<<<<<< HEAD
 IFO-ASSOC-RULE common-regex "_instance_\d"
-=======
-<<<<<<< HEAD
-IFO-ASSOC-RULE common-regex "_instance_\\d"
-=======
-IFO-ASSOC-RULE common-regex "_instance_\d"
->>>>>>> origin/develop
->>>>>>> a29faa594e6dac27b5bdeab6629e6a76e1c2d6e4
 \endverbatim
 
 
@@ -201,44 +193,18 @@ NFO verbose
 NFO prefix alice bob
 \endverbatim
 
-<<<<<<< HEAD
 \li by declaring one tuple of names followed by tuples of values with
 the same number of elements, so as to instantiate the options of the
 first tuples with the values of the remaining ones (the assignment
 respects the linear ordering):
-=======
-<<<<<<< HEAD
-\li \tored{by declaring one tuple of names followed by tuples of values with
-the same number of elements, so as to instantiate the options of the
-first tuples with the values of the remaining ones (the assignment
-respects the linear ordering):}
-=======
-\li by declaring one tuple of names followed by tuples of values with
-the same number of elements, so as to instantiate the options of the
-first tuples with the values of the remaining ones (the assignment
-respects the linear ordering):
->>>>>>> origin/develop
->>>>>>> a29faa594e6dac27b5bdeab6629e6a76e1c2d6e4
 
 \verbatim 
 NFO (numvertices, numedges) (10, 9)  (100, 99)  (1000, 999) 
 \endverbatim
 
-<<<<<<< HEAD
 Note that the last two options yield a list of values.  If several NFO
 options are declared, the cartesian product of these lists is taken,
 therefore defining the list of possible combinations of NFO.
-=======
-<<<<<<< HEAD
-\tored{Note that the last two options yield a list of values.  If several NFO
-options are declared, the cartesian product of these lists is taken,
-therefore defining the list of possible combinations of NFO.}
-=======
-Note that the last two options yield a list of values.  If several NFO
-options are declared, the cartesian product of these lists is taken,
-therefore defining the list of possible combinations of NFO.
->>>>>>> origin/develop
->>>>>>> a29faa594e6dac27b5bdeab6629e6a76e1c2d6e4
 
 \subsubsection sec-batch-manager-using-prereqs-run-spec-file Run Specification File
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
@@ -385,17 +351,8 @@ directory of the batch is suffixed with <b> _instance_n </b>, where n
 is replaced by the number of the instance of the execution that
 generated this data.
 
-<<<<<<< HEAD
-<<<<<<< HEAD
-=======
-<<<<<<< HEAD
-=======
->>>>>>> a29faa594e6dac27b5bdeab6629e6a76e1c2d6e4
-\toblue{If one wants to create scripts for running each execution
-=======
 \sbl_begin{blue}
 If one wants to create scripts for running each execution
->>>>>>> origin/develop
 separately (e.g when using other systems for running the batch, as <a
 href="http://www.delafond.org/traducmanfr/man/man1/qsub.1.html"> QSUB
 </a>), the method make_scripts create one executable python script for
@@ -410,17 +367,8 @@ batch.make_scripts()
 This will print in the output directory of the batch one file
 per execution with the name <b>
 run_\<output_directory_name\>_\<index\> </b>, where the index
-<<<<<<< HEAD
-identifies the execution among all the executions of the batch.}
-<<<<<<< HEAD
-=======
->>>>>>> origin/develop
->>>>>>> a29faa594e6dac27b5bdeab6629e6a76e1c2d6e4
-=======
 identifies the execution among all the executions of the batch.
 \sbl_end{blue}
->>>>>>> origin/develop
-
 
 Finally, it is possible to split a batch as mentioned in section \ref
 sec-batch-manager-using-prereqs-batches, and run them separately:
@@ -484,20 +432,10 @@ creation and a step of data processing.
 This example shows how to specify one run of an application computing
 the volume of a molecular structure, and run the batch. 
 
-<<<<<<< HEAD
-<<<<<<< HEAD
-\li <b> batch-simple-example.py </b> : python script using the \refPackage{Batch_manager} for computing the volume of one given molecular structure.
-=======
 \li <b> batch-simple-example.py </b> : python script using the \sbl_ref_package{Batch_manager} for computing the volume of one given molecular structure.
->>>>>>> origin/develop
 
-=======
-<<<<<<< HEAD
-=======
 \li <b> batch-simple-example.py </b> : python script using the \refPackage{Batch_manager} for computing the volume of one given molecular structure.
 
->>>>>>> origin/develop
->>>>>>> a29faa594e6dac27b5bdeab6629e6a76e1c2d6e4
 \include batch-simple-example.py
 
 \subsubsection sec-batch-manager-using-example-dataset-run Specifying a Batch over a Dataset using one Specification File
@@ -509,23 +447,13 @@ splited batches. The first file corresponds to the run specification
 file of the application computing the volume of a molecular
 structure. The second file is the python script running the batches.
 
-<<<<<<< HEAD
-=======
-<<<<<<< HEAD
 \include batch-vorlume-pdb.spec
-
-=======
->>>>>>> a29faa594e6dac27b5bdeab6629e6a76e1c2d6e4
 \li <b> batch-vorlume-pdb.spec </b> : specification of the computation of the volume of a molecular structure.
 
 \include batch-vorlume-pdb.spec
 
 \li <b> batch-dataset-example.py </b> : python script using the \sbl_ref_package{Batch_manager} for computing the volume of molecular structures in a given dataset.
 
-<<<<<<< HEAD
-=======
->>>>>>> origin/develop
->>>>>>> a29faa594e6dac27b5bdeab6629e6a76e1c2d6e4
 \include batch-dataset-example.py
 
 \subsubsection sec-batch-manager-using-example-datageneration-run Coupling Data Generation and Processing with two Specification Files
@@ -543,16 +471,12 @@ The four files below are as follows: first, the python script
 generating the balls; second and third, the two specification files,
 and fourth, the main python script.
 
-<<<<<<< HEAD
 \li <b> generate-random-balls-3.py </b> : python script for generating random 3D balls with centers located in a bounding box.
 
 \include generate-random-balls-3.py
 
 \li <b> batch-generate-balls-3.spec </b> : specification of the execution of the random 3D balls generator.
-=======
-<<<<<<< HEAD
 \include generate-random-spheres.py
->>>>>>> a29faa594e6dac27b5bdeab6629e6a76e1c2d6e4
 
 \include batch-generate-balls-3.spec
 
@@ -560,18 +484,10 @@ and fourth, the main python script.
 
 \include batch-vorlume-txt.spec
 
-<<<<<<< HEAD
-<<<<<<< HEAD
-\li <b> batch-create-and-run-example.py </b> : python script using the \refPackage{Batch_manager} for generating random 3D balls and computing the volume of their union.
-=======
 \li <b> batch-create-and-run-example.py </b> : python script using the \sbl_ref_package{Batch_manager} for generating random 3D balls and computing the volume of their union.
->>>>>>> origin/develop
 
-\include batch-create-and-run-example.py
-=======
 \include batch-datageneration-example.py
-}
-=======
+
 \li <b> generate-random-balls-3.py </b> : python script for generating random 3D balls with centers located in a bounding box.
 
 \include generate-random-balls-3.py
@@ -641,10 +557,6 @@ only.
 \sbl_end_package_user_manual{Batch_manager}
 
 */
-<<<<<<< HEAD
-=======
-<<<<<<< HEAD
-
 \comment{
 We organize a run tuple into two parts, namely:
 
@@ -831,6 +743,3 @@ In the following\, we provide three examples showing how to use the classes of t
 
 \endPackageUserManual{Batch_manager}
 */
-=======
->>>>>>> origin/develop
->>>>>>> a29faa594e6dac27b5bdeab6629e6a76e1c2d6e4
