@@ -65,10 +65,9 @@ namespace SBL
     class T_Edge_product_graph_builder;
 
     /**
-       \addPackageComponent{Product_graph,
-       \class Is_product_vertex_default
-     
-       \brief Default functor for product vertex always returning true.
+       \sbl_add_package_main_class{Product_graph, Is_product_vertex_default,
+       Default functor for product vertex always returning true.,
+       \details ...
 
        }
     */
@@ -81,10 +80,9 @@ namespace SBL
     };//end class Is_product_vertex_default
 
     /**
-       \addPackageComponent{Product_graph,
-       \class Is_product_edge_default
-     
-       \brief Default functor for product edge always returning true.
+       \sbl_add_package_main_class{Product_graph, Is_product_edge_default,
+       Default functor for product edge always returning true.,
+       \details ...
 
        }
     */
@@ -97,10 +95,9 @@ namespace SBL
     };//end class Is_product_edge_default
 
     /**
-       \addPackageComponent{Product_graph,
-       \class T_Product_graph_builder
-     
-       \brief  Builder class for product graphs.
+       \sbl_add_package_main_class{Product_graph, T_Product_graph_builder,
+       Builder class for product graphs.,
+       \details ...
 
        }
     */
@@ -141,10 +138,9 @@ namespace SBL
     };//end class T_Product_graph_builder
 
     /**
-       \addPackageComponent{Product_graph,
-       \class T_Vertex_product_graph_builder
-     
-       \brief  Builder class for vertex product graphs.
+       \sbl_add_package_main_class{Product_graph, T_Vertex_product_graph_builder,
+       Builder class for vertex product graphs.,
+       \details ...
 
        }
     */
@@ -179,10 +175,9 @@ namespace SBL
     };//end class T_Vertex_product_graph_builder
 
     /**
-       \addPackageComponent{Product_graph,
-       \class T_Edge_product_graph_builder
-     
-       \brief  Builder class for edge product graphs.
+       \sbl_add_package_main_class{Product_graph, T_Edge_product_graph_builder,
+       Builder class for edge product graphs.,
+       \details ...
 
        }
     */

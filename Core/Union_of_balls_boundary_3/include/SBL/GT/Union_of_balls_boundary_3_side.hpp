@@ -64,7 +64,7 @@ namespace SBL
     template <class AlphaComplex3, bool EXTERIOR_TAG>  class T_Union_of_balls_boundary_3_side;   
 
     /**
-       \addPackageComponent{Union_of_balls_boundary_3,T_Union_of_balls_boundary_3_side
+       \sbl_add_package_main_class{Union_of_balls_boundary_3,T_Union_of_balls_boundary_3_side
        ,
        Construction of the mesh of the union of 3D balls such that any point at the surface of the union of balls has a point of the mesh in its epsilon-neighborhood.,
      

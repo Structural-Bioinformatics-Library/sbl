@@ -90,19 +90,19 @@ namespace SBL
   {
     
     /**
-       \addPackageInternalComponent{ParticleTraits,
+       \sbl_add_package_internal_class{ParticleTraits,
 
        \struct T_Particle_with_system_label_traits
 
        \brief  Model of ParticleTraits for defining particles with a system\'s label.
 
-       \tparam ParticleTraitsBase Base model of \refPackage{ParticleTraits}.
+       \tparam ParticleTraitsBase Base model of \sbl_ref_package{ParticleTraits}.
 
-       \tparam PartnerLabelsTraits Model of \refPackage{MolecularSystemLabelsTraits} for partners\' labels.
+       \tparam PartnerLabelsTraits Model of \sbl_ref_package{MolecularSystemLabelsTraits} for partners\' labels.
 
-       \tparam MediatorLabelsTraits Model of \refPackage{MolecularSystemLabelsTraits} for mediators\' labels.
+       \tparam MediatorLabelsTraits Model of \sbl_ref_package{MolecularSystemLabelsTraits} for mediators\' labels.
 
-       \tparam ExtraLabelsTraits Model of \refPackage{MolecularSystemLabelsTraits} for extra labels.
+       \tparam ExtraLabelsTraits Model of \sbl_ref_package{MolecularSystemLabelsTraits} for extra labels.
 
        \tparam IsSerializedLabel Boolean that checks that the labels are serialized in the output (default is false).
        }

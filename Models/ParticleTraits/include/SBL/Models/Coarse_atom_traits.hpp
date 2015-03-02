@@ -85,51 +85,32 @@ namespace SBL
   {
 
     //List of classes
+    template <class NT> class T_Coarse_atom;
     template <class GeometricKernel, class SystemItems> struct T_Coarse_atom_traits;
     struct Coarse_atom_with_epeck_traits;
     struct Coarse_atom_with_epick_traits;
 
-    /**
-       \addPackageInternalComponent{ParticleTraits,
-   
-       \struct T_Coarse_atom_traits
 
-       \brief Traits class defining pseudo-atoms traits (biophysical and geometric properties).
+
+    /**
+       \sbl_add_package_internal_class{ParticleTraits,
+   
+       \struct T_Coarse_atom
+
+       \brief Wrapper representing the coarse atom.
+
+       \details In particular, the data structure is serializible.
        }
     */
-    template <class GeometricKernel, class SystemItems>
-    struct T_Coarse_atom_traits
-    {
-
-    public:
-
-      typedef T_Coarse_atom_traits<GeometricKernel, SystemItems>   Self;
-
-      //! \brief Geometric primitives for representing coarse atoms with exact coordinates, from the CGAL library.
-      typedef GeometricKernel                                      Geometric_kernel;
-
-      typedef typename Geometric_kernel::FT                        FT;
-
-      //! \brief Representation of a molecular system using the ESBTL library.
-      typedef ESBTL::Molecular_system<SystemItems, 
-				      typename Geometric_kernel::Point_3>   Molecular_system;
-
-      //! \brief Representation of an atom of a molecular system.
-      typedef typename Molecular_system::Atom                               Atom_base;
-
-      //! \brief Rerpesentation of a coarse atom of a molecular system.
-      typedef ESBTL::Coarse_atom<Atom_base, typename Geometric_kernel::Point_3>  Atom;
-
-    public:
-
-      static inline void set_atomic_group_radii(const std::string& filename)
+    template <class NT>
+    class T_Coarse_atom
       {
-      }
 
-      //! \brief Wrapper representing the coarse atom.
-      //! \details In particular, the data structure is serializible.
-      struct Particle_base
-      {
+      public:
+
+	typedef T_Coarse_atom<NT>      Self;
+
+	typedef NT                     FT;
 
       private:
 
@@ -163,8 +144,8 @@ namespace SBL
 
       public:
 
-	Particle_base(void)
-	  : m_instance_index(Particle_base::s_count++),
+	T_Coarse_atom(void)
+	  : m_instance_index(Self::s_count++),
 	    m_is_fake(false),
 	    m_is_built(false),
 	    m_x(0),
@@ -174,8 +155,9 @@ namespace SBL
 	{
 	}
 
-	Particle_base(const Atom& particle)
-	  : m_instance_index(Particle_base::s_count++),
+	template <class ParticleBase>
+	T_Coarse_atom(const ParticleBase& particle)
+	  : m_instance_index(Self::s_count++),
 	    m_is_fake(false),
 	    m_is_built(false),
 	    m_x(0),
@@ -262,7 +244,8 @@ namespace SBL
 
       public:
 
-	void build(const Atom& particle)
+	template <class Atom, class Point3>
+	void build(const ESBTL::Coarse_atom<Atom, Point3>& particle)
 	{
 	  assert(!this->m_is_built);
 	  this->m_is_fake = false;
@@ -283,6 +266,8 @@ namespace SBL
 	void build(const ParticleBase& particle)
 	{
 	  assert(!this->m_is_built);
+	  if(this->m_is_built || !particle.m_is_built)
+	    return;
 	  this->m_is_fake = false;
 	  this->m_index = particle.index();
 	  this->m_is_hetatm = particle.is_hetatm();
@@ -383,7 +368,7 @@ namespace SBL
 
       public:
 
-	friend inline bool operator<(const Particle_base& a, const Particle_base& b)
+	friend inline bool operator<(const Self& a, const Self& b)
 	{
 	  if(a.is_fake() == b.is_fake() && !a.is_fake())
 	    {
@@ -407,7 +392,7 @@ namespace SBL
 	    return b.is_fake();
 	}
 
-	friend inline bool operator==(const Particle_base& a, const Particle_base& b)
+	friend inline bool operator==(const Self& a, const Self& b)
 	{
 	  return !(a < b) && !(b < a);
 	}
@@ -439,13 +424,50 @@ namespace SBL
 	      ar & boost::serialization::make_nvp("index", this->m_index);
 	    }
 	  ar & boost::serialization::make_nvp("instance_index", this->m_instance_index);
-	  if(this->m_instance_index > Particle_base::s_count)
-	    Particle_base::s_count = this->m_instance_index;
+	  if(this->m_instance_index > Self::s_count)
+	    Self::s_count = this->m_instance_index;
 	  if(!this->m_is_built)
 	    this->m_is_built = true;
 	}
 
-      };//end struct Particle_base
+      };//end struct T_Coarse_atom
+
+
+    template <class FT>
+    unsigned T_Coarse_atom<FT>::s_count = 0;
+
+    /**
+       \sbl_add_package_internal_class{ParticleTraits,
+   
+       \struct T_Coarse_atom_traits
+
+       \brief Traits class defining pseudo-atoms traits (biophysical and geometric properties).
+       }
+    */
+    template <class GeometricKernel, class SystemItems>
+    struct T_Coarse_atom_traits
+    {
+
+    public:
+
+      typedef T_Coarse_atom_traits<GeometricKernel, SystemItems>   Self;
+
+      //! \brief Geometric primitives for representing coarse atoms with exact coordinates, from the CGAL library.
+      typedef GeometricKernel                                      Geometric_kernel;
+
+      typedef typename Geometric_kernel::FT                        FT;
+
+      //! \brief Representation of a molecular system using the ESBTL library.
+      typedef ESBTL::Molecular_system<SystemItems, 
+				      typename Geometric_kernel::Point_3>   Molecular_system;
+
+      //! \brief Representation of an atom of a molecular system.
+      typedef typename Molecular_system::Atom                               Atom_base;
+
+      //! \brief Rerpesentation of a coarse atom of a molecular system.
+      typedef ESBTL::Coarse_atom<Atom_base, typename Geometric_kernel::Point_3>  Atom;
+
+      typedef T_Coarse_atom<FT>                                             Particle_base;
 
       struct Coarse_atoms_one_barycenter_builder
       {
@@ -489,11 +511,8 @@ namespace SBL
   
     };//end struct T_Coarse_atom_traits
 
-    template <class GeometricKernel, class SystemItems>
-    unsigned T_Coarse_atom_traits<GeometricKernel, SystemItems>::Particle_base::s_count = 0;
-
     /**
-       \addPackageComponent{ParticleTraits, Coarse_atom_with_epeck_traits,
+       \sbl_add_package_main_class{ParticleTraits, Coarse_atom_with_epeck_traits,
        Traits class defining pseudo-atoms traits (biophysical and geometric properties).,
        Traits class defining pseudo-atoms traits (biophysical and geometric properties).
        }
@@ -505,7 +524,7 @@ namespace SBL
     };
 
     /**
-       \addPackageComponent{ParticleTraits, Coarse_atom_with_epick_traits,
+       \sbl_add_package_main_class{ParticleTraits, Coarse_atom_with_epick_traits,
        Traits class defining pseudo-atoms traits (biophysical and geometric properties).,
        Traits class defining pseudo-atoms traits (biophysical and geometric properties).
        }

@@ -157,7 +157,7 @@ namespace SBL
     inline static bool is_hierarchical_archive(T_Hierarchical_serialization_xml_iarchive<T, InputArchive>& ar);
 
     /**
-       \addPackageComponent{Hierarchical_serialization,T_Hierarchical_serialization_xml_oarchive
+       \sbl_add_package_main_class{Hierarchical_serialization,T_Hierarchical_serialization_xml_oarchive
        ,XML output archive decoupling the data to put in the archive and data to possibly put in a secondary file,
        
        \details It attributes to each data an index that will be used
@@ -287,7 +287,7 @@ namespace SBL
     };//end class T_Hierarchical_serialization_xml_oarchive
 
     /**
-       \addPackageComponent{Hierarchical_serialization,T_Hierarchical_serialization_xml_iarchive
+       \sbl_add_package_main_class{Hierarchical_serialization,T_Hierarchical_serialization_xml_iarchive
        ,XML input archive coupling the data from a secondary archive to the main xml archive.,
        
        \details It reads from an archive all the data of type DataType

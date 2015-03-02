@@ -277,7 +277,7 @@ refers to the concept it represents in the \SBLM documentation.
 
 Developing a model consists to develop a C++ class that follows a C++
 concept described in one of the packages in \SBLM . For example, the
-concept \refPackage{ParticleTraits} defines types defining a
+concept \sbl_ref_package{ParticleTraits} defines types defining a
 particle. A model of this concept is the class
 SBL::Models::Default_atom_with_epick_traits, that represents an atom
 where the coordinates are represented with double number type. For
@@ -310,7 +310,7 @@ re-implemented in order to use them in the workflow.
 For a detailed description of the classes
 SBL::Modules::Module_based_workflow, SBL::Modules::Loader_base and
 SBL::Modules::Module_base, and their underlying mechanisms, we refer
-you to the user manual of the package \refPackage{Module_base}.
+you to the user manual of the package \sbl_ref_package{Module_base}.
 
 
 */

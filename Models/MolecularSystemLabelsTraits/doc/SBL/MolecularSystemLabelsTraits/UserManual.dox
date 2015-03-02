@@ -1,15 +1,20 @@
 /**
-\newModelsPackage{MolecularSystemLabelsTraits, Concept representing the labels of a molecular system}
+\sbl_new_Models_package{MolecularSystemLabelsTraits, F. Cazals and T. Dreyfus, Concept representing the labels of a molecular system}
 */
 /**
-\startPackageUserManual{MolecularSystemLabelsTraits}
+\sbl_start_package_user_manual{MolecularSystemLabelsTraits}
+
+\sbl_add_logo_legend{MolecularSystemLabelsTraits}
+\sbl_add_authors{F. Cazals and T. Dreyfus}
 
 \tableofcontents
 
-\toblue{Important Note about hetero atoms: When dealing with hetero
+\sbl_begin{blue}
+Important Note about hetero atoms: When dealing with hetero
 atoms, these ones may be associated to a chain. If the chain is
 associated to a partner, these hetero atoms will be also associated to
-this partner.}
+this partner.
+\sbl_end{blue}
 
 
 \section mol-system-label-traits-intro Introduction
@@ -29,11 +34,13 @@ this partner.}
    sub-tree rooted at \f$l\f$ is denoted \f$P(l)\f$. Note that if \f$l\f$
    is a primitive label, then \f$P(l)=\{l\}\f$.
 
-   \toblue{ Given the list of particles of a molecular system \f$ \cal
+   \sbl_begin{blue}
+    Given the list of particles of a molecular system \f$ \cal
    B \f$, \f$P\f$ induces a unique partition of \f$ \cal B \f$. The
    restriction \f$ {\cal B}[l]\f$ of \f$ \cal B \f$ to the label
    \f$l\f$, is the set of particles within \f$ \cal B \f$ having
-   \f$l\f$ as label.}
+   \f$l\f$ as label.
+   \sbl_end{blue}	
 
    The semantics associated with the three aforementioned lists of
    labels is the following:
@@ -118,14 +125,16 @@ The MolecularSystemLabelsTraits concept defines all the requirements
   \li the <em> to_string </em> static method: given a label of the
   forest, it returns its string version.
 
-  \li \toblue{the <em> Primitive_label_classifier </em> structure: it
+
+  \li \sbl_begin{blue} the <em> Primitive_label_classifier </em> structure: it
   is a functor that, given a particle, returns a pair (boolean, Label)
   stating if the input particle has one of the primitive label defined
   in this class, and if it is the case, this primitive label. Note
   that the classification of particles following the labels may depend
   on user-defined data : the Primitive_label_classifier structure
   follows the <b>Loader</b> concept, as explained in the package
-  \refPackage{Module_base}.}
+  \sbl_ref_package{Module_base}.
+  \sbl_end{blue}
 
 
 \todo{Explain the Loader Role and the class SBL::Models::T_Primitive_labels_loader}
@@ -133,7 +142,7 @@ The MolecularSystemLabelsTraits concept defines all the requirements
 \section mol-system-label-traits-examples Examples
 
 This section aims to provide three different examples of models of
-\refPackage{MolecularSystemLabelsTraits} to show how to make such a
+\sbl_ref_package{MolecularSystemLabelsTraits} to show how to make such a
 model.
 
 \subsection mol-system-label-traits-examples-one-label One label
@@ -154,7 +163,7 @@ immunoglobulin, since the light and heavy chains may be named
 differently in different PDB files: in such a case, the structure
 SBL::Models::IG_label_traits::Primitive_label_classifier defines the
 requirements of the Loader concept, as explained in the package
-\refPackage{Module_base}, allowing to define command line options for
+\sbl_ref_package{Module_base}, allowing to define command line options for
 defining which are the chains in the input PDB file corresponding to
 the light and heavy chains.
 
@@ -171,5 +180,5 @@ protein to label. See the reference manual of
 SBL::Models::Loaded_label_traits for more details on these
 configuration files.
 
-\endPackageUserManual{MolecularSystemLabelsTraits}
+\sbl_end_package_user_manual{MolecularSystemLabelsTraits}
 */

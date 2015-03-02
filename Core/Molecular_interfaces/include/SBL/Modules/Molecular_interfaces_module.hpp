@@ -83,7 +83,7 @@ namespace SBL
     class T_Molecular_interfaces_module;
 
     /**
-       \addModule{Molecular_interfaces, T_Molecular_interfaces_module,
+       \sbl_add_module{Molecular_interfaces, T_Molecular_interfaces_module,
        Module building the bicolor\, mediated and tricolor interfaces of a molecular structure.,
 
        \details It builds from a given structure classifier an object
@@ -466,7 +466,7 @@ namespace SBL
 
     //! \cond INTERNAL_PUBLIC_METHODS
 
-    //! Traits class defining base types and static methods on a 2D cell complex representing a molecular interface (see \refPackage{Cell_complex_shelling_diagram}).
+    //! Traits class defining base types and static methods on a 2D cell complex representing a molecular interface (see \sbl_ref_package{Cell_complex_shelling_diagram}).
     template <class ModuleTraits>
     class T_Molecular_interfaces_module<ModuleTraits>::
       Cell_complex_2_traits

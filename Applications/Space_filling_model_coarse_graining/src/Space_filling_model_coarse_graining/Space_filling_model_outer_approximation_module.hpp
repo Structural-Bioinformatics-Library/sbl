@@ -111,7 +111,7 @@ namespace SBL
 
 
     /**
-       \addPackageComponent{Space_filling_model_coarse_graining, T_Space_filling_model_outer_approximation_module,
+       \sbl_add_package_main_class{Space_filling_model_coarse_graining, T_Space_filling_model_outer_approximation_module,
        Module building the outer approximation of a set of particles from an inner approximation.,
 
        \details It uses the algorithm described in
@@ -158,7 +158,7 @@ namespace SBL
 
     public:
 
-      //! \eql{\alpha}-complex type used for computing the volume increment of growing a ball until a point.
+      //! \sbl_eql{\alpha}-complex type used for computing the volume increment of growing a ball until a point.
       typedef typename ModuleTraits::Alpha_complex                                              Alpha_complex;
 
       //! Boundary of the union of the input particles used for the sampling algorithm. 
@@ -170,7 +170,7 @@ namespace SBL
 
     public:
 
-      //! Sampler of the surface of an union of 3D balls (see \refPackage{Union_of_balls_mesh_3}). 
+      //! Sampler of the surface of an union of 3D balls (see \sbl_ref_package{Union_of_balls_mesh_3}). 
       typedef SBL::GT::T_Union_of_balls_epsilon_mesh_3<Union_of_balls_boundary_3>         Sampler;
       
       //! Builder of the outer cover of a set of balls from their inner cover.

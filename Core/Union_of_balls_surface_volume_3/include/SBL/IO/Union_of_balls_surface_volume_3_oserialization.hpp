@@ -61,7 +61,7 @@ namespace SBL
     class T_Union_of_balls_suface_volume_3_cavity_oserialization;
 
     /**
-       \addPackageInternalComponent{Union_of_balls_surface_volume_3,
+       \sbl_add_package_internal_class{Union_of_balls_surface_volume_3,
      
        \class T_Union_of_balls_surface_volume_3_restriction_oserialization
      
@@ -130,7 +130,7 @@ namespace SBL
     };//end class T_Union_of_balls_surface_volume_3_restriction_oserialization
   
     /**
-       \addPackageInternalComponent{Union_of_balls_surface_volume_3,
+       \sbl_add_package_internal_class{Union_of_balls_surface_volume_3,
      
        \class T_Union_of_balls_surface_volume_3_cavity_oserialization
      

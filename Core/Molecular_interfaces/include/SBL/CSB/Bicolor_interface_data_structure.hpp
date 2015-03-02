@@ -51,7 +51,7 @@ namespace SBL
     class T_Bicolor_interface_data_structure_base;
 
     /**
-       \addPackageInternalComponent{Molecular_interfaces,
+       \sbl_add_package_internal_class{Molecular_interfaces,
      
        \class T_Bicolor_interface_data_structure_base
 

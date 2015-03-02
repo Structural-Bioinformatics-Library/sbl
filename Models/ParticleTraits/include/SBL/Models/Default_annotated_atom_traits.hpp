@@ -44,8 +44,12 @@
    \li boost/serialization
 */
 
-#ifndef _SBL_MODELS_DEFAULT_ATOM_TRAITS_HPP_
-#include <SBL/Models/Default_atom_traits.hpp>
+#ifndef _SBL_MODELS_PARTICLE_WITH_ANNOTATIONS_TRAITS_HPP_
+#include <SBL/Models/Particle_with_annotations_traits.hpp>
+#endif
+
+#ifndef _SBL_MODELS_RADIUS_ANNOTATOR_FOR_PARTICLES_WITH_ANNOTATED_NAME_HPP_
+#include <SBL/Models/Radius_annotator_for_particles_with_annotated_name.hpp>
 #endif
 
 #ifndef _CGAL_WEIGHTED_POINT_H_
@@ -69,128 +73,29 @@ namespace SBL
   {
 
     //List of classes
-    template <class GeometricKernel, class SystemItems> struct T_Default_annotated_atom_traits;
+    template <class GeometricKernel, class SystemItems, class Annotations> struct T_Default_annotated_atom_traits;
     struct Default_annotated_atom_with_exact_traits;
     struct Default_annotated_atom_with_epeck_traits;
     struct Default_annotated_atom_with_epick_traits;
 
+
     /**
-       \addPackageInternalComponent{ParticleTraits,
+       \sbl_add_package_internal_class{ParticleTraits,
    
        \struct T_Default_annotated_atom_traits
 
-       \brief Traits class defining atoms traits (biophysical and geometric properties).
+       \brief Traits class defining atoms traits with annotations (at least name and radius).
        }
     */
-    template <class GeometricKernel, class SystemItems>
-    struct T_Default_annotated_atom_traits : public T_Default_atom_traits<GeometricKernel, SystemItems>
+    template <class GeometricKernel, class SystemItems, class Annotations = T_Name_and_radius_annotations<typename GeometricKernel::FT> >
+    struct T_Default_annotated_atom_traits : public T_Particle_with_annotations_traits<T_Default_atom_traits<GeometricKernel, SystemItems>, Annotations>
     {
 
     public:
 
-      typedef T_Default_annotated_atom_traits<GeometricKernel, SystemItems>  Self;
+      typedef T_Default_annotated_atom_traits<GeometricKernel, SystemItems, Annotations>                           Self;
 
-      typedef T_Default_atom_traits<GeometricKernel, SystemItems>            Base;
-
-
-    public:
-
-      //! \brief Wrapper representing the atom.
-      //! \details In particular, the data structure is serializible.
-      struct Particle_base : public Base::Particle_base
-      {
-
-      private:
-
-	std::string       m_annotated_name;
-	
-	typename Base::FT m_radius;
-
-      public:
-
-	inline Particle_base(void) : 
-	  Base::Particle_base(),
-	  m_annotated_name(""),
-	  m_radius(0)
-	{
-	}
-
-	template <class Particle>
-	inline Particle_base(const Particle& p) : 
-	  Base::Particle_base(p),
-	  m_annotated_name(""),
-	  m_radius(0)
-	{
-	}
-
-	inline Particle_base(const Particle_base& p) : 
-	  Base::Particle_base(p),
-	  m_annotated_name(p.get_annotated_name()),
-	  m_radius(p.get_radius())
-	{
-	}
-
-      public:
-
-	//! Sets the annotated name of the atom.
-	inline void set_annotated_name(const std::string& name)
-	{
-	  this->m_annotated_name = name;
-	}
-
-	//! Returns the annotated name of the atom.
-	inline const std::string& get_annotated_name()const
-	{
-	  return this->m_annotated_name;
-	}
-
-	//! Sets the radius of the atom.
-	inline void set_radius(const typename Base::FT& radius)
-	{
-	  this->m_radius = radius;
-	}
-
-	//! Returns the radius of the atom.
-	inline const typename Base::FT& get_radius()const
-	{
-	  return this->m_radius;
-	}
-
-	inline void build(void)
-	{
-	  Base::Particle_base::build();
-	  this->m_radius = 0;
-	  this->m_annotated_name = "";
-	}
-
-	inline void build(const typename Base::Atom& particle)
-	{
-	  Base::Particle_base::build(particle);
-	}
-
-	template <class ParticleBase>
-	inline void build(const ParticleBase& particle)
-	{
-	  Base::Particle_base::build(particle);
-	  this->m_radius = particle.get_radius();
-	  this->m_annotated_name = particle.get_annotated_name();
-	}
-
-      public:
-
-	friend class access;
-      
-      	template<class Archive>
-      	void serialize(Archive& ar, const unsigned BOOST_PFTO int file_version)
-      	{
-	  boost::serialization::serialize(ar, boost::serialization::base_object<typename Base::Particle_base>(*this), file_version);
-	  double radius = CGAL::to_double(this->m_radius);
-	  ar & boost::serialization::make_nvp("radius", radius);
-	  if(this->m_radius == 0) this->m_radius = radius;
-	  ar & boost::serialization::make_nvp("annotated_name", this->m_annotated_name);
-      	}
-
-      };//end struct Particle_base
+      typedef T_Particle_with_annotations_traits<T_Default_atom_traits<GeometricKernel, SystemItems>, Annotations> Base;
 
       //! \brief Functor returning a weighted point representing the atom.
       struct Get_weighted_point_from_particle
@@ -209,7 +114,7 @@ namespace SBL
 	template <class ParticleBase>
 	inline Weighted_point operator()(const ParticleBase& A, const FT& added_weight)const
 	{	
-	  FT w = A.get_radius() + added_weight;
+	  FT w = A.get_annotations().radius + added_weight;
 	  w *= w;
 	  return Weighted_point(Point_3(A.x(), A.y(), A.z()), w);
 	}
@@ -219,7 +124,7 @@ namespace SBL
     };//end struct T_Default_annotated_atom_traits
 
     /**
-       \addPackageComponent{ParticleTraits, Default_annotated_atom_with_exact_traits,
+       \sbl_add_package_main_class{ParticleTraits, Default_annotated_atom_with_exact_traits,
        Traits class defining atoms traits (biophysical and geometric properties).,
        Traits class defining atoms traits (biophysical and geometric properties).
        }
@@ -231,7 +136,7 @@ namespace SBL
     };
 
     /**
-       \addPackageComponent{ParticleTraits, Default_annotated_atom_with_epeck_traits,
+       \sbl_add_package_main_class{ParticleTraits, Default_annotated_atom_with_epeck_traits,
        Traits class defining atoms traits (biophysical and geometric properties).,
        Traits class defining atoms traits (biophysical and geometric properties).
        }
@@ -243,7 +148,7 @@ namespace SBL
     };
 
     /**
-       \addPackageComponent{ParticleTraits, Default_annotated_atom_with_epick_traits,
+       \sbl_add_package_main_class{ParticleTraits, Default_annotated_atom_with_epick_traits,
        Traits class defining atoms traits (biophysical and geometric properties).,
        Traits class defining atoms traits (biophysical and geometric properties).
        }
@@ -258,10 +163,11 @@ namespace SBL
   namespace IO
   {
 
-    template <class Dummy>
-    struct Molecular_draw<T_VMD_drawer<Dummy>, SBL::Models::Default_annotated_atom_with_epick_traits::Particle_base>
+    template <class Dummy, class FT, class Annotations> 
+    struct Molecular_draw<T_VMD_drawer<Dummy>, SBL::Models::T_Particle_with_annotations<SBL::Models::T_Default_atom<FT>, Annotations> >
     {
-      inline Molecular_draw(T_VMD_drawer<Dummy>& drawer, const SBL::Models::Default_annotated_atom_with_epick_traits::Particle_base& p)
+
+      inline Molecular_draw(T_VMD_drawer<Dummy>& drawer, const SBL::Models::T_Particle_with_annotations<SBL::Models::T_Default_atom<FT>, Annotations>& p)
       {
 	drawer << "(chain " << p.chain_identifier() << " and resid " << p.residue_sequence_number() << " and name " << p.atom_name() << ")";
       }
@@ -271,7 +177,7 @@ namespace SBL
         std::map<std::pair<std::string, std::string>, double> name_to_radius;
         for(InputIterator it = range.first; it != range.second; it++)
           if(!(*it).is_fake())
-            name_to_radius.insert(std::make_pair(std::make_pair((*it).element(), (*it).atom_name()), CGAL::to_double((*it).get_radius())));
+            name_to_radius.insert(std::make_pair(std::make_pair((*it).element(), (*it).atom_name()), CGAL::to_double((*it).get_annotations().radius)));
 	
         for(typename std::map<std::pair<std::string, std::string>, double>::const_iterator 
 	      it = name_to_radius.begin(); it != name_to_radius.end(); it++)
@@ -281,18 +187,18 @@ namespace SBL
 	drawer << "set n [expr $numr -1]\n";
 
 	InputIterator it = range.first;
-	drawer << "mol modselect $n top  { " << (const SBL::Models::Default_annotated_atom_with_epick_traits::Particle_base&)(*it);
+	drawer << "mol modselect $n top  { " << (const SBL::Models::T_Particle_with_annotations<SBL::Models::T_Default_atom<FT>, Annotations>&)(*it);
 	it++;
 	for(; it != range.second; it++)
-	  drawer << " or " <<  (const SBL::Models::Default_annotated_atom_with_epick_traits::Particle_base&)(*it);
+	  drawer << " or " <<  (const SBL::Models::T_Particle_with_annotations<SBL::Models::T_Default_atom<FT>, Annotations>&)(*it);
 	drawer << " } \n";
       }
     };
 
-    template <class Dummy>
-    struct Molecular_draw<T_PyMOL_drawer<Dummy>, SBL::Models::Default_annotated_atom_with_epick_traits::Particle_base>
+    template <class Dummy, class FT, class Annotations> 
+    struct Molecular_draw<T_PyMOL_drawer<Dummy>, SBL::Models::T_Particle_with_annotations<SBL::Models::T_Default_atom<FT>, Annotations> >
     {
-      inline Molecular_draw(T_PyMOL_drawer<Dummy>& drawer, const SBL::Models::Default_annotated_atom_with_epick_traits::Particle_base& p)
+      inline Molecular_draw(T_PyMOL_drawer<Dummy>& drawer, const SBL::Models::T_Particle_with_annotations<SBL::Models::T_Default_atom<FT>, Annotations>& p)
       {
 	drawer << "selection = selection + \"(chain " << p.chain_identifier() << " and resid " << p.residue_sequence_number() << " and name " << p.atom_name() << ")\"\n";
       }
@@ -302,7 +208,7 @@ namespace SBL
         std::map<std::pair<std::string, std::string>, double> name_to_radius;
         for(InputIterator it = range.first; it != range.second; it++)
           if(!(*it).is_fake())
-            name_to_radius.insert(std::make_pair(std::make_pair((*it).element(), (*it).atom_name()), CGAL::to_double((*it).get_radius())));
+            name_to_radius.insert(std::make_pair(std::make_pair((*it).element(), (*it).atom_name()), CGAL::to_double((*it).get_annotations().radius)));
 
         for(typename std::map<std::pair<std::string, std::string>, double>::const_iterator 
 	      it = name_to_radius.begin(); it != name_to_radius.end(); it++)
@@ -323,74 +229,6 @@ namespace SBL
 	  }
       }
     };
-
-    template <class Dummy>
-    struct Molecular_draw<T_VMD_drawer<Dummy>, SBL::Models::Default_annotated_atom_with_epeck_traits::Particle_base>
-    {
-      inline Molecular_draw(T_VMD_drawer<Dummy>& drawer, const SBL::Models::Default_annotated_atom_with_epeck_traits::Particle_base& p)
-      {
-	drawer << "(chain " << p.chain_identifier() << " and resid " << p.residue_sequence_number() << " and name " << p.atom_name()  << ")";
-      }
-      template <class InputIterator>
-      inline Molecular_draw(T_VMD_drawer<Dummy>& drawer, const std::pair<InputIterator, InputIterator>& range)
-      {
-        std::map<std::pair<std::string, std::string>, double> name_to_radius;
-        for(InputIterator it = range.first; it != range.second; it++)
-          if(!(*it).is_fake())
-            name_to_radius.insert(std::make_pair(std::make_pair((*it).element(), (*it).atom_name()), CGAL::to_double((*it).get_radius())));
-	
-        for(typename std::map<std::pair<std::string, std::string>, double>::const_iterator 
-	      it = name_to_radius.begin(); it != name_to_radius.end(); it++)
-	  drawer << "set sel [atomselect top \"element " << it->first.first << " and name "  << it->first.second << "\"]\n$sel set radius " << CGAL::to_double(it->second + drawer.get_added_radius()) << "\n";
-
-
-	drawer << "set numr [molinfo top get numreps]\n";
-	drawer << "set n [expr $numr -1]\n";
-
-	InputIterator it = range.first;
-	drawer << "mol modselect $n top  { " << (const SBL::Models::Default_annotated_atom_with_epick_traits::Particle_base&)(*it);
-	it++;
-	for(; it != range.second; it++)
-	  drawer << " or " <<  (const SBL::Models::Default_annotated_atom_with_epick_traits::Particle_base&)(*it);
-	drawer << " } \n";
-      }
-    };
-
-    template <class Dummy>
-    struct Molecular_draw<T_PyMOL_drawer<Dummy>, SBL::Models::Default_annotated_atom_with_epeck_traits::Particle_base>
-    {
-      inline Molecular_draw(T_PyMOL_drawer<Dummy>& drawer, const SBL::Models::Default_annotated_atom_with_epeck_traits::Particle_base& p)
-      {
-	drawer << "selection = selection + \"(chain " << p.chain_identifier() << " and resid " << p.residue_sequence_number() << " and name " << p.atom_name() << ")\"\n";
-      }
-      template <class InputIterator>
-      inline Molecular_draw(T_PyMOL_drawer<Dummy>& drawer, const std::pair<InputIterator, InputIterator>& range)
-      {
-        std::map<std::pair<std::string, std::string>, double> name_to_radius;
-        for(InputIterator it = range.first; it != range.second; it++)
-          if(!(*it).is_fake())
-            name_to_radius.insert(std::make_pair(std::make_pair((*it).element(), (*it).atom_name()), CGAL::to_double((*it).get_radius())));
-
-        for(typename std::map<std::pair<std::string, std::string>, double>::const_iterator 
-	      it = name_to_radius.begin(); it != name_to_radius.end(); it++)
-	  {
-	    drawer << "cmd.select('sele', \"element " << it->first.first << " and name " << it->first.second << " \")\n";
-	    drawer << "cmd.alter('sele', \"vdw=" << CGAL::to_double(it->second + drawer.get_added_radius()) << "\")\n";
-	  }
-	drawer << "cmd.rebuild()\n";
-	drawer << "cmd.delete('sele')\n";
-
-	InputIterator it = range.first;
-	Molecular_draw(drawer, *it);
-	it++;
-	for(; it != range.second; it++)
-	  {
-	    drawer << "selection = selection + \" or \"\n";
-	    Molecular_draw(drawer, *it);
-	  }
-      }
-    };
-    
 
   }//end namespace IO
 

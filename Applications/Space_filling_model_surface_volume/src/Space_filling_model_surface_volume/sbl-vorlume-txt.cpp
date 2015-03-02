@@ -1,4 +1,4 @@
-//! \addExecutableToApplications{sbl-vorlume-txt.exe, Computes the volume of a molecular complex from a txt file listing 3D spheres, Space_filling_model_surface_volume}
+//! \sbl_add_executable_to_Applications{sbl-vorlume-txt.exe, Computes the volume of a molecular complex from a txt file listing 3D spheres, Space_filling_model_surface_volume}
 
 #include <SBL/Models/Spheres_3_file_loader.hpp>
 #include <SBL/Models/No_particle_annotator.hpp>

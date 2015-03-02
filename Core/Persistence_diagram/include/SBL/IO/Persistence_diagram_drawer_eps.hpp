@@ -55,7 +55,7 @@ namespace SBL
     class Persistence_diagram_drawer_eps;
 
     /**
-       \addPackageComponent{Persistence_diagram,  Persistence_diagram_drawer_eps,
+       \sbl_add_package_main_class{Persistence_diagram,  Persistence_diagram_drawer_eps,
 
        Drawer of persistence diagrams in eps file format.,
 

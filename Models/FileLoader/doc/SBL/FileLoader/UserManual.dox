@@ -1,11 +1,12 @@
 /**
-\newModelsPackage{FileLoader, Here you should put an abstract of your package}
+\sbl_new_Models_package{FileLoader, F. Cazals and T. Dreyfus, Here you should put an abstract of your package}
 */
 
 /**
-\startPackageUserManual{FileLoader}
+\sbl_start_package_user_manual{FileLoader}
 
-\addLogoLegend{FileLoader}
+\sbl_add_logo_legend{FileLoader}
+\sbl_add_authors{F. Cazals and T. Dreyfus}
 
 \tableofcontents
 
@@ -37,13 +38,13 @@
 \subsection file-loader-models-pdb PDB
 
   The class
-  T_PDB_file_loader<\TParam{ESBTLMolecularSystem},\TParam{PDBLineSelector},\TParam{PDBLineFormat}>
+  T_PDB_file_loader<\sbl_tparam{ESBTLMolecularSystem},\sbl_tparam{PDBLineSelector},\sbl_tparam{PDBLineFormat}>
   allows to load a PDB file using the ESBTL machinery.
-  \TParam{ESBTLMolecularSystem} determines the architecture of the
-  containers of the atoms to be loaded. \TParam{PDBLineSelector} is a
+  \sbl_tparam{ESBTLMolecularSystem} determines the architecture of the
+  containers of the atoms to be loaded. \sbl_tparam{PDBLineSelector} is a
   class providing a classification of the lines of an input PDB file
   by associating the lines of the PDB file to a ESBTL molecular
-  system. \TParam{PDBLineFormat} is a class representing the format of
+  system. \sbl_tparam{PDBLineFormat} is a class representing the format of
   a line in a PDB file.
 
   Note that all the template parameters have default values, allowing
@@ -62,31 +63,31 @@
 
 \todo{move this into the corresponding package; will be reused by all applis}
 
-\tored{When running a version of Intervor whose particles are atoms, the
+\sbl_begin{red}When running a version of Intervor whose particles are atoms, the
 class \em PDB_line_selector_chain is used to infer the primitive label
 of one atom, from the corresponding line of the PDB file: a partner
 being represented by a list of chains (each of them represented by a
 letter), the \em PDB_line_selector_chain classifies the lines of a PDB
 file, meaning that if a line corresponds to an atom, it will return
-the system containing this atom.}
+the system containing this atom.\sbl_end{red}
 
 
-\tored{When running a version of Intervor where particles are pseudo-atoms,
+\sbl_begin{red}When running a version of Intervor where particles are pseudo-atoms,
 the same machinery is used, but the system's label of a pseudo-atom is
-inferred from the group of atoms it represents.}
+inferred from the group of atoms it represents.\sbl_end{red}
 
-\tored{
+\sbl_begin{red}
 Note that the systems in ESBTL are identified by consecutive integers
-starting at 1: for \eql{p} partners, there are at most \eql{(p+2)}
-systems with the \eql{p} first systems representing the partners, the
-\eql{(p+1)}-th system containing water molecules if any, and the
-\eql{(p+2)}-th system containing the extra atoms if any. When using \em
+starting at 1: for \sbl_eql{p} partners, there are at most \sbl_eql{(p+2)}
+systems with the \sbl_eql{p} first systems representing the partners, the
+\sbl_eql{(p+1)}-th system containing water molecules if any, and the
+\sbl_eql{(p+2)}-th system containing the extra atoms if any. When using \em
 PDB_line_selector_chain, this enumeration is used for matching the
 systems' indices in ESBTL and the systems' labels attached to the
 atoms, so that the order of the input partners when running a version
-of Intervor is important.}
+of Intervor is important.\sbl_end{red}
 
-\tored{fc:this is common to pdb loading: should be put in the main}
+\sbl_begin{red}fc:this is common to pdb loading: should be put in the main\sbl_end{red}
 
 Note that water molecules and hydrogen atoms are not loaded by
 default: to allow their load, one can use the respective options <em>
@@ -95,5 +96,5 @@ as follows:
 
 Here, you should provide the User Manual of your package.
 
-\endPackageUserManual{FileLoader}
+\sbl_end_package_user_manual{FileLoader}
 */

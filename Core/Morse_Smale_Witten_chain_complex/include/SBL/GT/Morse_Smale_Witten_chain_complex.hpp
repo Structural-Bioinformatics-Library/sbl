@@ -67,7 +67,7 @@ namespace SBL
   
 
     /**
-       \addPackageComponent{Morse_Smale_Witten_chain_complex, T_Stable_manifold_as_list_traits,
+       \sbl_add_package_main_class{Morse_Smale_Witten_chain_complex, T_Stable_manifold_as_list_traits,
        Simple representation of a stable manifold as a list of points,
 
        \details 
@@ -108,7 +108,7 @@ namespace SBL
   
 
     /**
-       \addPackageComponent{Morse_Smale_Witten_chain_complex, T_Morse_Smale_Witten_chain_complex,
+       \sbl_add_package_main_class{Morse_Smale_Witten_chain_complex, T_Morse_Smale_Witten_chain_complex,
        Representation of the complex of the same name,
 
        \details 

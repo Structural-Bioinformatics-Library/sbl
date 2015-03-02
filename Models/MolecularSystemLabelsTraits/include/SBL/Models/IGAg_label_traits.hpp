@@ -60,7 +60,7 @@ namespace SBL
   {
 
     /**
-       \addPackageComponent{MolecularSystemLabelsTraits, IGAg_label_traits,
+       \sbl_add_package_main_class{MolecularSystemLabelsTraits, IGAg_label_traits,
        Traits class defining  hierarchical partners' labels for immunoglobulin (IG) with an antigen (Ag).,
        Traits class defining  hierarchical partners' labels for immunoglobulin (IG) with an antigen (Ag).
        }

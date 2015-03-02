@@ -32,13 +32,17 @@
    \details
    <b>Namespace</b>: CADS\n
 
-   <b>Dependency level</b>: 0\n
+   <b>Dependency level</b>: 1\n
  
-   <b>Dependency list</b> : None\n
+   <b>Dependency list</b> : 
+
+   \li SBL/CADS/Union_find.hpp
  
    <b>External Dependency list</b> :
 
    \li boost/graph
+
+   \li CGAL
 */
 
 #ifndef BOOST_NO_HASH
@@ -80,10 +84,8 @@ namespace SBL
     class T_Greedy_selection_incremental;
 
     /**
-       \addPackageComponent{Greedy_selection,
-       \class T_Greedy_selection_incremental
-     
-       \brief Generic Greedy selection algorithm of arrangements of cells.
+       \sbl_add_package_main_class{Greedy_selection, T_Greedy_selection_incremental,
+       Generic Greedy selection algorithm of arrangements of cells.,
 
        \details Note that the algorithm uses arrangments of cells
        instead of cells: this is because we do not know for sure what is

@@ -1,4 +1,4 @@
-//! \addExecutableToApplications{sbl-intervor-ABW-coarse-grain-two-per-residue.exe, Provide statistics on a coarse grained water mediated binary molecular interface (2 particles per residue), Space_filling_model_interface}
+//! \sbl_add_executable_to_Applications{sbl-intervor-ABW-coarse-grain-two-per-residue.exe, Provide statistics on a coarse grained water mediated binary molecular interface (2 particles per residue), Space_filling_model_interface}
 
 #include <SBL/Models/Coarse_annotated_atom_traits.hpp>
 #include <SBL/Models/AB_label_traits.hpp>

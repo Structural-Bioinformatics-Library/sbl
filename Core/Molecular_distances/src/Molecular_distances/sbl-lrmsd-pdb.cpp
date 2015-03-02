@@ -1,4 +1,4 @@
-//! \addExecutableToCore{sbl-lrmsd-pdb.exe, Compute the l-RMSD distance between the first input molecule and all other ones (input are PDB files), Molecular_distances}
+//! \sbl_add_executable_to_Core{sbl-lrmsd-pdb.exe, Compute the l-RMSD distance between the first input molecule and all other ones (input are PDB files), Molecular_distances}
 
 #include "sbl_lrmsd.hpp"
 #include <SBL/Models/PDB_file_loader.hpp>

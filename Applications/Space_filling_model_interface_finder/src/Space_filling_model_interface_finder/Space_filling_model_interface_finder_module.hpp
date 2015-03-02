@@ -97,7 +97,7 @@ template <class ModuleTraits>
 class T_Space_filling_model_interface_finder_module; 
 
 /**
-   \addPackageInternalComponent{Space_filling_model_interface_finder, 
+   \sbl_add_package_internal_class{Space_filling_model_interface_finder, 
 
    \class T_Space_filling_model_interface_finder_module
 
@@ -130,11 +130,11 @@ class T_Space_filling_model_interface_finder_module;
    returns a reference to this functor.
 
    The contacts between particles are deduced from the
-   \eql{\alpha}-complex instantiated from the type
+   \sbl_eql{\alpha}-complex instantiated from the type
    T_Space_filling_model_interface_finder_module::Alpha_complex.  The
    method
    T_Space_filling_model_interface_finder_traits::get_alpha_complex
-   returns a reference to the output \eql{\alpha}-complex.
+   returns a reference to the output \sbl_eql{\alpha}-complex.
 
    Finally\, the output Interfaces Graph has the type
    T_Space_filling_model_interface_finder_module::Interfaces_graph :
@@ -284,7 +284,7 @@ private:
   //! Input functor identifying the labels.
   Get_label_identifier  m_identifier;
 
-  //! Output \eql{\alpha}-complex.
+  //! Output \sbl_eql{\alpha}-complex.
   Alpha_complex*        m_alpha_complex;  
 
   //! Output Interfaces Graph.
@@ -310,7 +310,7 @@ public:
   //! Constructs the module by cloning the parameters but not the input / output.
   inline T_Space_filling_model_interface_finder_module(const Self& other);
 
-  //! Deletes the \eql{\alpha}-complex.
+  //! Deletes the \sbl_eql{\alpha}-complex.
   inline ~T_Space_filling_model_interface_finder_module(void);
 
   //! \endcond
@@ -336,10 +336,10 @@ public:
     
 public:
 
-  //! Const reference to a pointer over the output \eql{\alpha}-complex.
+  //! Const reference to a pointer over the output \sbl_eql{\alpha}-complex.
   inline const Alpha_complex*& get_alpha_complex(void)const;
 
-  //! Reference to a pointer over the output \eql{\alpha}-complex.
+  //! Reference to a pointer over the output \sbl_eql{\alpha}-complex.
   inline Alpha_complex*& get_alpha_complex(void);
 
   //! Const reference to the output Interfaces Graph.

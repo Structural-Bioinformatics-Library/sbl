@@ -91,45 +91,31 @@ namespace SBL
   {
 
     //List of classes
+    template <class NT> class T_Default_atom;
     template <class GeometricKernel, class SystemItems> struct T_Default_atom_traits;
     struct Default_atom_with_exact_traits;
     struct Default_atom_with_epeck_traits;
     struct Default_atom_with_epick_traits;
 
     /**
-       \addPackageInternalComponent{ParticleTraits,
+       \sbl_add_package_internal_class{ParticleTraits,
    
-       \struct T_Default_atom_traits
+       \struct T_Default_atom
 
-       \brief Traits class defining atoms traits (biophysical and geometric properties).
+       \brief  Wrapper representing the atom.
+
+       \details In particular, the data structure is serializible.
        }
     */
-    template <class GeometricKernel, class SystemItems>
-    struct T_Default_atom_traits
-    {
-
-    public:
-
-      typedef T_Default_atom_traits<GeometricKernel, SystemItems>  Self;
-
-      //! \brief Geometric primitives for representing atoms with exact coordinates, from the CGAL library.
-      typedef GeometricKernel                                      Geometric_kernel;
-
-      typedef typename GeometricKernel::FT                         FT;
-
-      //! \brief Representation of a molecular system using the ESBTL library.
-      typedef ESBTL::Molecular_system<SystemItems, 
-				      typename Geometric_kernel::Point_3> Molecular_system;
-
-      //! \brief Representation of an atom of a molecular system.
-      typedef typename Molecular_system::Atom                      Atom;
-
-    public:
-
-      //! \brief Wrapper representing the atom.
-      //! \details In particular, the data structure is serializible.
-      struct Particle_base
+    template <class NT>
+    class T_Default_atom
       {
+
+      public:
+
+	typedef T_Default_atom<NT>     Self;
+
+	typedef NT                     FT;
 
       private:
 
@@ -175,7 +161,7 @@ namespace SBL
 
       public:
 
-	inline Particle_base(void) : 
+	inline T_Default_atom(void) : 
 	  m_is_fake(false),
 	  m_is_built(false),
 	  m_x(0),
@@ -183,11 +169,12 @@ namespace SBL
 	  m_z(0),
 	  m_occupancy(0),
 	  m_temperature_factor(0),
-	  m_index(s_count++)
+	  m_index(Self::s_count++)
 	{
 	}
 
-	inline Particle_base(const Atom& particle) : 
+	template <class ParticleBase>
+	inline T_Default_atom(const ParticleBase& particle) : 
 	  m_is_fake(false),
 	  m_is_built(false),
 	  m_x(0),
@@ -195,7 +182,7 @@ namespace SBL
 	  m_z(0),
 	  m_occupancy(0),
 	  m_temperature_factor(0),
-	  m_index(s_count++)
+	  m_index(Self::s_count++)
 	{
 	  this->build(particle);
 	}
@@ -320,7 +307,8 @@ namespace SBL
 
       public:
 
-	void build(const Atom& particle)
+	template <class System, class Point3>
+	void build(const ESBTL::Molecular_atom<System, Point3>& particle)
 	{
 	  if(this->m_is_built)
 	    return;
@@ -347,7 +335,11 @@ namespace SBL
 	template <class ParticleBase>
 	void build(const ParticleBase& particle)
 	{
-	  if(this->m_is_built)
+	  //do not build this particle if it is already built or if
+	  //the input particle is not even built (this last case
+	  //appears when creating a vector of particles, due to
+	  //reserve of space memory in vectors)
+	  if(this->m_is_built || !particle.m_is_built)
 	    return;
 	  this->m_is_fake = false;
 	  this->m_is_atom = !particle.is_hetatm();
@@ -480,7 +472,7 @@ namespace SBL
 
       public:
 
-	friend inline bool operator<(const Particle_base& a, const Particle_base& b)
+	friend inline bool operator<(const Self& a, const Self& b)
 	{
 	  if(a.m_is_fake == b.m_is_fake && a.m_is_fake)
 	    return a.m_index < b.m_index;
@@ -491,7 +483,7 @@ namespace SBL
 	    return b.m_is_fake;
 	}
 
-	friend inline bool operator==(const Particle_base& a, const Particle_base& b)
+	friend inline bool operator==(const Self& a, const Self& b)
 	{
 	  if(a.m_is_fake == b.m_is_fake && a.m_is_fake)
 	    return a.m_index == b.m_index;
@@ -521,7 +513,7 @@ namespace SBL
 		  std::string str = oss.str();
 		  ar & boost::serialization::make_nvp("chain_identifier", str);
 		  this->m_chain_identifier = str[0];
-		  ar & boost::serialization::make_nvp("residue_sequence_number", m_residue_sequence_number);
+		  ar & boost::serialization::make_nvp("residue_sequence_number", this->m_residue_sequence_number);
 		  ar & boost::serialization::make_nvp("insertion_code", this->m_insertion_code);
 		  double x = CGAL::to_double(this->m_x); 
 		  ar & boost::serialization::make_nvp("x", x);
@@ -547,6 +539,7 @@ namespace SBL
 		  ar & boost::serialization::make_nvp("atom_name", this->m_atom_name);
 		  ar & boost::serialization::make_nvp("atom_serial_number", this->m_atom_serial_number);
 		  ar & boost::serialization::make_nvp("residue_name", this->m_residue_name);
+		  ar & boost::serialization::make_nvp("residue_sequence_number", this->m_residue_sequence_number);
 		  std::ostringstream oss; oss << this->m_chain_identifier;
 		  std::string str = oss.str();
 		  ar & boost::serialization::make_nvp("chain_identifier", str);
@@ -556,14 +549,50 @@ namespace SBL
 	  if(!SBL::IO::is_hierarchical_archive(ar))
 	    {
 	      ar & boost::serialization::make_nvp("index", this->m_index);
-	      if(this->m_index > Particle_base::s_count)
-		Particle_base::s_count = this->m_index;
+	      if(this->m_index > Self::s_count)
+		Self::s_count = this->m_index;
 	    }
       	  if(!this->m_is_built)
       	    this->m_is_built = true;
       	}
 
-      };//end struct Particle_base
+      };//end struct T_Default_atom
+
+    template <class FT> 
+    int
+    T_Default_atom<FT>::s_count = 0;
+
+    /**
+       \sbl_add_package_internal_class{ParticleTraits,
+   
+       \struct T_Default_atom_traits
+
+       \brief Traits class defining atoms traits (biophysical and geometric properties).
+       }
+    */
+    template <class GeometricKernel, class SystemItems>
+    struct T_Default_atom_traits
+    {
+
+    public:
+
+      typedef T_Default_atom_traits<GeometricKernel, SystemItems>  Self;
+
+      //! \brief Geometric primitives for representing atoms with exact coordinates, from the CGAL library.
+      typedef GeometricKernel                                      Geometric_kernel;
+
+      typedef typename GeometricKernel::FT                         FT;
+
+      //! \brief Representation of a molecular system using the ESBTL library.
+      typedef ESBTL::Molecular_system<SystemItems, 
+				      typename Geometric_kernel::Point_3> Molecular_system;
+
+      //! \brief Representation of an atom of a molecular system.
+      typedef typename Molecular_system::Atom                      Atom;
+
+      typedef T_Default_atom<FT>                                   Particle_base;
+
+    public:
 
       struct Default_atoms_builder
       {
@@ -580,12 +609,8 @@ namespace SBL
 
     };//end struct T_Default_atom_traits
 
-    template <class GeometricKernel, class SystemItems> 
-    int
-    T_Default_atom_traits<GeometricKernel, SystemItems>::Particle_base::s_count = 0;
-
     /**
-       \addPackageComponent{ParticleTraits, Default_atom_with_exact_traits,
+       \sbl_add_package_main_class{ParticleTraits, Default_atom_with_exact_traits,
        Traits class defining atoms traits (biophysical and geometric properties).,
        Traits class defining atoms traits (biophysical and geometric properties).
        }
@@ -597,7 +622,7 @@ namespace SBL
     };
 
     /**
-       \addPackageComponent{ParticleTraits, Default_atom_with_epeck_traits,
+       \sbl_add_package_main_class{ParticleTraits, Default_atom_with_epeck_traits,
        Traits class defining atoms traits (biophysical and geometric properties).,
        Traits class defining atoms traits (biophysical and geometric properties).
        }
@@ -609,7 +634,7 @@ namespace SBL
     };
 
     /**
-       \addPackageComponent{ParticleTraits, Default_atom_with_epick_traits,
+       \sbl_add_package_main_class{ParticleTraits, Default_atom_with_epick_traits,
        Traits class defining atoms traits (biophysical and geometric properties).,
        Traits class defining atoms traits (biophysical and geometric properties).
        }
@@ -625,10 +650,10 @@ namespace SBL
   namespace IO
   {
 
-    template <class Dummy>
-    struct Molecular_draw<T_VMD_drawer<Dummy>, SBL::Models::Default_atom_with_epick_traits::Particle_base>
+    template <class Dummy, class FT>
+    struct Molecular_draw<T_VMD_drawer<Dummy>, SBL::Models::T_Default_atom<FT> >
     {
-      inline Molecular_draw(T_VMD_drawer<Dummy>& drawer, const SBL::Models::Default_atom_with_epick_traits::Particle_base& p)
+      inline Molecular_draw(T_VMD_drawer<Dummy>& drawer, const SBL::Models::T_Default_atom<FT>& p)
       {
 	drawer << "(chain " << p.chain_identifier() << " and resid " << p.residue_sequence_number() << " and name " << p.atom_name() << ")";
       }
@@ -639,18 +664,18 @@ namespace SBL
 	drawer << "set n [expr $numr -1]\n";
 
 	InputIterator it = range.first;
-	drawer << "mol modselect $n top  { " << (const SBL::Models::Default_atom_with_epick_traits::Particle_base&)(*it);
+	drawer << "mol modselect $n top  { " << (const SBL::Models::T_Default_atom<FT>&)(*it);
 	it++;
 	for(; it != range.second; it++)
-	  drawer << " or " <<  (const SBL::Models::Default_atom_with_epick_traits::Particle_base&)(*it);
+	  drawer << " or " <<  (const SBL::Models::T_Default_atom<FT>&)(*it);
 	drawer << " } \n";
       }
     };
 
-    template <class Dummy>
-    struct Molecular_draw<T_PyMOL_drawer<Dummy>, SBL::Models::Default_atom_with_epick_traits::Particle_base>
+    template <class Dummy, class FT>
+    struct Molecular_draw<T_PyMOL_drawer<Dummy>, SBL::Models::T_Default_atom<FT> >
     {
-      inline Molecular_draw(T_PyMOL_drawer<Dummy>& drawer, const SBL::Models::Default_atom_with_epick_traits::Particle_base& p)
+      inline Molecular_draw(T_PyMOL_drawer<Dummy>& drawer, const SBL::Models::T_Default_atom<FT>& p)
       {
 	drawer << "selection = selection + \"(chain " << p.chain_identifier() << " and resid " << p.residue_sequence_number() << " and name " << p.atom_name() << ")\"\n";
       }
@@ -666,51 +691,7 @@ namespace SBL
 	    Molecular_draw(drawer, *it);
 	  }
       }
-    };
-
-    template <class Dummy>
-    struct Molecular_draw<T_VMD_drawer<Dummy>, SBL::Models::Default_atom_with_epeck_traits::Particle_base>
-    {
-      inline Molecular_draw(T_VMD_drawer<Dummy>& drawer, const SBL::Models::Default_atom_with_epeck_traits::Particle_base& p)
-      {
-	drawer << "(chain " << p.chain_identifier() << " and resid " << p.residue_sequence_number() << " and name " << p.atom_name() << ")";
-      }
-      template <class InputIterator>
-      inline Molecular_draw(T_VMD_drawer<Dummy>& drawer, const std::pair<InputIterator, InputIterator>& range)
-      {
-	drawer << "set numr [molinfo top get numreps]\n";
-	drawer << "set n [expr $numr -1]\n";
-
-	InputIterator it = range.first;
-	drawer << "mol modselect $n top  { " << (const SBL::Models::Default_atom_with_epick_traits::Particle_base&)(*it);
-	it++;
-	for(; it != range.second; it++)
-	  drawer << " or " <<  (const SBL::Models::Default_atom_with_epick_traits::Particle_base&)(*it);
-	drawer << " } \n";
-      }
-    };
-
-    template <class Dummy>
-    struct Molecular_draw<T_PyMOL_drawer<Dummy>, SBL::Models::Default_atom_with_epeck_traits::Particle_base>
-    {
-      inline Molecular_draw(T_PyMOL_drawer<Dummy>& drawer, const SBL::Models::Default_atom_with_epeck_traits::Particle_base& p)
-      {
-	drawer << "selection = selection + \"(chain " << p.chain_identifier() << " and resid " << p.residue_sequence_number() << " and name " << p.atom_name() << ")\" \n";
-      }
-      template <class InputIterator>
-      inline Molecular_draw(T_PyMOL_drawer<Dummy>& drawer, const std::pair<InputIterator, InputIterator>& range)
-      {
-	InputIterator it = range.first;
-	Molecular_draw(drawer, *it);
-	it++;
-	for(; it != range.second; it++)
-	  {
-	    drawer << "selection = selection + \" or \"\n";
-	    Molecular_draw(drawer, *it);
-	  }
-      }
-    };
-    
+    };    
 
   }//end namespace IO
 

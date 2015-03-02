@@ -95,7 +95,7 @@ namespace SBL
   {
 
     /**
-       \addPackageInternalComponent{MolecularSystemLabelsTraits, 
+       \sbl_add_package_internal_class{MolecularSystemLabelsTraits, 
        \struct T_Loaded_label_traits
        \copydoc SBL::Models::Loaded_label_traits
        }
@@ -593,7 +593,7 @@ namespace SBL
     T_Loaded_label_traits<Dummy>::Primitive_label_classifier::s_labels_file_name = "";
 
     /**
-       \addPackageComponent{MolecularSystemLabelsTraits, Loaded_label_traits,
+       \sbl_add_package_main_class{MolecularSystemLabelsTraits, Loaded_label_traits,
        Model of MolecularSystemLabelTraits for molecular complexes defined in a file,
 
        \details The specification follows these rules:

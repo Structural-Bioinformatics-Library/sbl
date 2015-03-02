@@ -108,15 +108,12 @@ namespace SBL
     class T_Morse_theory_based_analyzer_for_weighted_graph_module;
 
     /**
-       \addPackageComponent{Morse_theory_based_analyzer, T_Morse_theory_based_analyzer_module,    
+       \sbl_add_package_main_class{Morse_theory_based_analyzer, T_Morse_theory_based_analyzer_module,    
        Generic manager for reading arguments of the program and run the calculations,
 
        \tparam ModuleTraits Model of a traits class
        defining the types used in the manager (see
        T_Conformational_clustering_traits).
-
-       TODO: a faire revivre: le nb_trees et le delta_height
-
        }
     */
     template <class ModuleTraits, class MorseSmaleWittenChainComplex = typename ModuleTraits::Morse_Smale_Witten_chain_complex>
@@ -322,7 +319,7 @@ namespace SBL
     };//end class T_Morse_theory_based_analyzer_module
 
     /**
-       \addPackageComponent{Morse_theory_based_analyzer, T_Morse_theory_based_analyzer_for_NNG_module,    
+       \sbl_add_package_main_class{Morse_theory_based_analyzer, T_Morse_theory_based_analyzer_for_NNG_module,    
        Generic manager for reading arguments of the program and run the calculations,
 
        \tparam ModuleTraits Model of a traits class
@@ -449,7 +446,7 @@ namespace SBL
     };//end class T_Morse_theory_based_analyzer_for_NNG_module
 
     /**
-       \addPackageComponent{Morse_theory_based_analyzer, T_Morse_theory_based_analyzer_for_vertex_weighted_graph_module,    
+       \sbl_add_package_main_class{Morse_theory_based_analyzer, T_Morse_theory_based_analyzer_for_vertex_weighted_graph_module,    
        Generic manager for reading arguments of the program and run the calculations,
 
        \tparam ModuleTraits Model of a traits class
@@ -567,7 +564,7 @@ namespace SBL
     };//end class T_Morse_theory_based_analyzer_for_vertex_weighted_graph_module
 
     /**
-       \addPackageComponent{Morse_theory_based_analyzer, T_Morse_theory_based_analyzer_for_weighted_graph_module,    
+       \sbl_add_package_main_class{Morse_theory_based_analyzer, T_Morse_theory_based_analyzer_for_weighted_graph_module,    
        Generic manager for reading arguments of the program and run the calculations,
 
        \tparam ModuleTraits Model of a traits class
@@ -1377,6 +1374,8 @@ namespace SBL
 	}
     }
 
+    //! \cond INTERNAL_PUBLIC_METHODS
+
     template <class ModuleTraits>
     T_Morse_theory_based_analyzer_for_vertex_weighted_graph_module<ModuleTraits>::
     T_Morse_theory_based_analyzer_for_vertex_weighted_graph_module(void)
@@ -1385,7 +1384,7 @@ namespace SBL
 	m_Morse_function(NULL)
     {
     }
-
+    
     template <class ModuleTraits>
     T_Morse_theory_based_analyzer_for_vertex_weighted_graph_module<ModuleTraits>::
     T_Morse_theory_based_analyzer_for_vertex_weighted_graph_module(const Self& other)
