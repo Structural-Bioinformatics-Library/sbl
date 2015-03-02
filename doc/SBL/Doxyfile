@@ -1805,7 +1805,7 @@ TEMPLATE_RELATIONS     = NO
 ############################
 
 #Defines a new Package by creating a new group and initializing the main page of the package.
-ALIASES                += "sbl_def_package{3}=\defgroup \1-package \1 \n @{ \brief \2 <br /> \sbl_ref_reference_manual{\1} -- \sbl_ref_user_manual{\1} . \sbl_add_authors{\3} <br /> \sbl_add_logo{\1} \n  Main classes:  \n  @}"
+ALIASES                = "sbl_def_package{3}=\defgroup \1-package \1 \n @{ \brief \2 <br /> \sbl_ref_reference_manual{\1} -- \sbl_ref_user_manual{\1} . \sbl_add_authors{\3} <br /> \sbl_add_logo{\1} \n  Main classes:  \n  @}"
 
 ###########################
 # (PUBLIC) PACKAGE DOC BUILDING
@@ -1907,7 +1907,7 @@ ALIASES                += sbl_add_executable_to_Core{3}="\addtogroup sbl-applica
 # (PUBLIC) ALIASES FOR NAMING THE PART OF SBL
 ####################################
 
-ALIASES                 ="SBL=SBL"
+ALIASES                +="SBL=SBL"
 ALIASES                +="SBLC=\ref sbl-core"
 ALIASES                +="SBLM=\ref sbl-models"
 ALIASES                +="SBLA=\ref sbl-applications"
