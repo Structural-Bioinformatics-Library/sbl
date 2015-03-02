@@ -6,14 +6,8 @@ import sys #misc system
 import os
 from optparse import OptionParser
 import math
-import matplotlib.pyplot as plt
-import numpy as np
-import struct
 from os import listdir
 from os.path import isfile, join
-#for latex table generation and global report
-import time
-import glob
 
 class SBL_CEA_stats_for_one_run:
 
@@ -30,53 +24,61 @@ class SBL_CEA_stats_for_one_run:
 
     re_filename = re.compile("([^\s_]+)_(\d+)samples_delta_([\d_]+)_lambda_([\d_]+)_start_(\d+)")
 
+    @staticmethod
     def load_starting_min(filename):
 
-        rem_filename = re_filename.search(filename)
+        rem_filename = SBL_CEA_stats_for_one_run.re_filename.search(filename)
         if rem_filename:
             SBL_CEA_stats_for_one_run.start_mins.append(rem_filename.group(5))
 
+    @staticmethod
     def load_model_name(filename):
 
-        rem_filename = re_filename.search(filename)
+        rem_filename = SBL_CEA_stats_for_one_run.re_filename.search(filename)
         if rem_filename:
             SBL_CEA_stats_for_one_run.model_names.append(rem_filename.group(1))
 
+    @staticmethod
     def load_nb_samples(filename):
 
-        rem_filename = re_filename.search(filename)
+        rem_filename = SBL_CEA_stats_for_one_run.re_filename.search(filename)
         if rem_filename:
-            SBL_CEA_stats_for_one_run.nb_samples.append(rem_filename.group(2))
+            SBL_CEA_stats_for_one_run.nb_samples.append(int(rem_filename.group(2)))
 
+    @staticmethod
     def load_delta(filename):
 
-        rem_filename = re_filename.search(filename)
+        rem_filename = SBL_CEA_stats_for_one_run.re_filename.search(filename)
         if rem_filename:
-            SBL_CEA_stats_for_one_run.deltas.append(rem_filename.group(3))
+            SBL_CEA_stats_for_one_run.deltas.append(float(rem_filename.group(3).replace("_", ".")))
 
+    @staticmethod
     def load_lambda_temp(filename):
 
-        rem_filename = re_filename.search(filename)
+        rem_filename = SBL_CEA_stats_for_one_run.re_filename.search(filename)
         if rem_filename:
-            SBL_CEA_stats_for_one_run.lambda_temps.append(rem_filename.group(4))
+            SBL_CEA_stats_for_one_run.lambda_temps.append(float(rem_filename.group(4).replace("_", ".")))
 
+    @staticmethod
     def load_bbox_values(cea_stats_db):
 
-        bbox_values = cea_stats_db.get_all_values_from_database("sampling_diversity/bbox/item", float)
+        bbox_values = cea_stats_db.get_all_data_values_from_database("sampling_diversity/bbox/item", float)[0]
         SBL_CEA_stats_for_one_run.bbox_mins.append(bbox_values[0])
         SBL_CEA_stats_for_one_run.bbox_maxs.append(bbox_values[1])
         SBL_CEA_stats_for_one_run.bbox_meds.append(bbox_values[2])
         SBL_CEA_stats_for_one_run.bbox_means.append(bbox_values[3])
 
+    @staticmethod
     def load_rmsf_mean(cea_stats_db):
 
-        rmsf_values = cea_stats_db.get_all_values_from_database("sampling_diversity/rmsf/item", float)
+        rmsf_values = cea_stats_db.get_all_data_values_from_database("sampling_diversity/rmsf/item", float)[0]
         rmsf_mean = 0
         for x in rmsf_values:
             rmsf_mean += x
         rmsf_mean /= len(rmsf_values)
         SBL_CEA_stats_for_one_run.rmsf_means.append(rmsf_mean)
 
+    @staticmethod
     def load(input_dir, filename):
     
         cea_stats_db = PALSE_xml_DB()
@@ -110,11 +112,11 @@ class SBL_CEA_stats_for_multiple_runs:
         if options.input_dir:
             self.input_dir = options.input_dir
 
-            onlyfiles = [ f for f in listdir(mypath) if isfile(join(mypath,f)) ]
+            onlyfiles = [ f for f in listdir(self.input_dir) if isfile(join(self.input_dir,f)) ]
             for filename in onlyfiles:
-                rem_cea_stats_filename = re.search(r'__cea_statistics.xml$', filename)
+                rem_cea_stats_filename = re.search(r'__cea_statistics\.xml', filename)
                 if rem_cea_stats_filename:
-                    self.filenames.append(rem_cea_stats_filename.group(1))
+                    self.filenames.append(filename)
         else:
             os.path.dirname(os.path.realpath(options.cea_statistics_name))
             self.filenames.append(options.cea_statistics_name)
@@ -125,7 +127,7 @@ class SBL_CEA_stats_for_multiple_runs:
 
 
     #####################################
-
+    
     def load_cea_statistics(self, input_dir, filename):
 
         SBL_CEA_stats_for_one_run.load(input_dir, filename)
@@ -169,14 +171,7 @@ class SBL_CEA_stats_for_multiple_runs:
         fp.write("Start num & $\delta$ & $\lambda_T$ & \# samples & min(Bbox) & med(Bbox) & max(Bbox) & mean(rmsf) \\\\\n")
         fp.write("\hline\n")
         for i in range(len(SBL_CEA_stats_for_one_run.model_names)):
-            fp.write("%s & %.2f & %.2f & %d &.2f & %.2f & %.2f & %.2f\\\\\n" % (SBL_CEA_stats_for_one_run.start_mins[i],\
-                                                                                SBL_CEA_stats_for_one_run.deltas[i],\
-                                                                                SBL_CEA_stats_for_one_run.lambda_temps[i],\
-                                                                                SBL_CEA_stats_for_one_run.nb_samples[i],\
-                                                                                SBL_CEA_stats_for_one_run.bbox_mins[i],\
-                                                                                SBL_CEA_stats_for_one_run.bbox_meds[i],\
-                                                                                SBL_CEA_stats_for_one_run.bbox_maxs[i],\
-                                                                                SBL_CEA_stats_for_one_run.rmsf_means[i]))
+            fp.write("%s & %.2f & %.2f & %d & %.2f & %.2f & %.2f & %.2f\\\\\n" % (SBL_CEA_stats_for_one_run.start_mins[i], SBL_CEA_stats_for_one_run.deltas[i], SBL_CEA_stats_for_one_run.lambda_temps[i], SBL_CEA_stats_for_one_run.nb_samples[i], SBL_CEA_stats_for_one_run.bbox_mins[i], SBL_CEA_stats_for_one_run.bbox_meds[i], SBL_CEA_stats_for_one_run.bbox_maxs[i], SBL_CEA_stats_for_one_run.rmsf_means[i]))
             fp.write("\hline\n")
         fp.write("\\end{tabular}\n")
 
