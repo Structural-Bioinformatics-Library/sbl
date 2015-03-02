@@ -3,6 +3,7 @@
 
 #include <SBL/Models/Sample_as_point_d.hpp>
 
+#include <SBL/CADS/NN_naive.hpp>
 #include <SBL/CADS/ANN_metric_space_proximity_tree.hpp>
 #include <SBL/CADS/ANN_meta.hpp>
 
@@ -34,6 +35,13 @@ public:
 
   typedef boost::adjacency_list<boost::vecS, boost::vecS, boost::undirectedS, 
 				Conformation, Edge_property>                  Nearest_neighbors_graph;
+
+  //  template <class DistanceType>
+  //class Nearest_neighbors_query : public SBL::CADS::T_NN_naive<DistanceType>
+  // {
+  //public:
+  //  inline Nearest_neighbors_query(DistanceType& dist) : SBL::CADS::T_NN_naive<DistanceType>(dist){}
+    //  };//end class Nearest_neighbors_query     
 
   template <class DistanceType>
   class Nearest_neighbors_query : public SBL::CADS::T_ANN_meta<SBL::CADS::T_ANN_metric_space_proximity_tree<DistanceType> >
