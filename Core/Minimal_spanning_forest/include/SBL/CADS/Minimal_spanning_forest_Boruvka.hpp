@@ -181,7 +181,7 @@ namespace SBL
 	{
 	  Vertex u = vertices_map[boost::source(*it, G)];
 	  Vertex v = vertices_map[boost::target(*it, G)];
-	  if(!boost::edge(u, v, H).second && boost::edge(v, u, H).second)
+	  if(!boost::edge(u, v, H).second)
 	    boost::put(boost::edge_weight, H, boost::add_edge(u, v, H).first, boost::get(boost::edge_weight, G, *it));
 	}
     }
