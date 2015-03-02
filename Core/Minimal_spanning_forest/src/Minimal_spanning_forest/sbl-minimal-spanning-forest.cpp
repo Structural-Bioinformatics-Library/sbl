@@ -23,6 +23,8 @@ typedef boost::graph_traits<Graph>::edge_descriptor                         Edge
 
 typedef SBL::CADS::T_Minimal_spanning_forest_Boruvka<Graph>                 MSF_builder;
 
+typedef MSF_builder::Minimal_spanning_forest                                Minimal_spanning_forest;
+
 int num_source_vertices;
 
 void parse_command_line(int argc, char*argv[], Points_loader& loader)
@@ -125,7 +127,9 @@ int main(int argc, char *argv[])
     }
   printf("Total weight of MSF = %f\n",total_weight_msf);
 
-
+  Minimal_spanning_forest MSF;
+  builder(G, MSF);
+  
   // with vector
   /*
   bool source_first = false; // to indicate if the edge has been chosen by the source incident node or the demand incident node
