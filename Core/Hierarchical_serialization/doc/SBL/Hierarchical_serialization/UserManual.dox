@@ -1,11 +1,12 @@
 /**
-\newIOPackage{Hierarchical_serialization, Here you should put an abstract of your package}
+\sbl_new_IO_package{Hierarchical_serialization, F. Cazals and T. Dreyfus, Here you should put an abstract of your package}
 */
 
 /**
-\startPackageUserManual{Hierarchical_serialization}
+\sbl_start_package_user_manual{Hierarchical_serialization}
 
-\addLogoLegend{Hierarchical_serialization}
+\sbl_add_logo_legend{Hierarchical_serialization}
+\sbl_add_authors{F. Cazals and T.Dreyfus}
 
 \tableofcontents
 
@@ -71,8 +72,8 @@ archives. These two classes are described in the following.
 
 In order to save in several archives a data structure, this package
 provides the class
-SBL::IO::T_Hierarchical_serialization_xml_oarchive<\TParam{DataType},
-\TParam{OutputArchive}, \TParam{IsLessData}> :
+SBL::IO::T_Hierarchical_serialization_xml_oarchive<\sbl_tparam{DataType},
+\sbl_tparam{OutputArchive}, \sbl_tparam{IsLessData}> :
 
 \li the first template argument is the type of data that will be stored
    in the secondary archive. When saving a data, an index is created
@@ -93,7 +94,7 @@ SBL::IO::T_Hierarchical_serialization_xml_oarchive is given in section
 
 \subsubsection sec-serialization-hierarchical-output-construct Constructing the Archive
 
-There are three ways for creating an object of type SBL::IO::T_Hierarchical_serialization_xml_oarchive<\TParam{DataType}, \TParam{OutputArchive}>:
+There are three ways for creating an object of type SBL::IO::T_Hierarchical_serialization_xml_oarchive<\sbl_tparam{DataType}, \sbl_tparam{OutputArchive}>:
 
 -- by giving output streams for the xml output archive and the secondary archive,
 
@@ -123,16 +124,16 @@ storing the data.
 \subsubsection sec-serialization-hierarchical-output-serializing Serializing the Data Structure
 
 This step is exactly the same as usual, except that the index of
-serializing objects of type \TParam{DataType} will be also
+serializing objects of type \sbl_tparam{DataType} will be also
 saved. Since all the data has to be already stored, pointers and
-references over objects of type \TParam{DataType} are treated exactly
+references over objects of type \sbl_tparam{DataType} are treated exactly
 in the same manner (that is not the case for the boost archives). Note
 that if one wants to serialize partially an object of type
-\TParam{DataType} in the xml archive (and not only its index), a
+\sbl_tparam{DataType} in the xml archive (and not only its index), a
 mechanism exists for selecting the information to put in the xml
 archive in any case: the method SBL::IO::is_hierarchical_archive
 allows to determine if a given archive is hierarchical or not. In the
-serialization method of the class \TParam{DataType}, one should test
+serialization method of the class \sbl_tparam{DataType}, one should test
 the type of the archive using this method in order to select what are
 the information to put or not in the hierarchical archive.
 
@@ -141,20 +142,20 @@ the information to put or not in the hierarchical archive.
 
 In order to load a data structure from several archives, this package
 provides the class
-SBL::IO::T_Hierarchical_serialization_xml_iarchive<\TParam{DataType},
-\TParam{OutputArchive}>. It works in the same manner as
+SBL::IO::T_Hierarchical_serialization_xml_iarchive<\sbl_tparam{DataType},
+\sbl_tparam{OutputArchive}>. It works in the same manner as
 SBL::IO::T_Hierarchical_serialization_xml_oarchive, but with the
 following differences:
 
 -- the class uses a map from the indices to the objects of type
-   \TParam{DataType}. Since the indices are natural numbers from 0 to
+   \sbl_tparam{DataType}. Since the indices are natural numbers from 0 to
    n-1, n being the number of stored data, the map is a std
    vector. When loading the data from the secondary archive, new
    objects are created and pointers are stored in this vector, at the
    position corresponding to their index. It is possible to access to
    the set of all data with the method
    SBL::IO::T_Hierarchical_serialization_xml_iarchive::get_data that
-   fill a container of \TParam{DataType} using an output iterator.
+   fill a container of \sbl_tparam{DataType} using an output iterator.
 
 -- there is no possibility to use the class
    SBL::IO::T_Hierarchical_serialization_xml_iarchive without
@@ -203,5 +204,5 @@ serialized data is replaced by an index.
 \include example_hierarchical_serialization_xml_iarchive.cpp
 
 
-\endPackageUserManual{Hierarchical_serialization}
+\sbl_end_package_user_manual{Hierarchical_serialization}
 */

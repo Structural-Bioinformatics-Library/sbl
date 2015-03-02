@@ -60,21 +60,21 @@ namespace SBL
     class T_Buried_surface_area_with_labels_module;
 
     /**
-       \addModule{Buried_surface_area, T_Buried_surface_area_with_labels_module,
+       \sbl_add_module{Buried_surface_area, T_Buried_surface_area_with_labels_module,
        Module building the buried surface areas from the alpha-complex of a molecular model.,
 
-       \details It builds from an input \eql{\alpha}-complex of type
+       \details It builds from an input \sbl_eql{\alpha}-complex of type
        SBL::Modules::T_Buried_surface_area_with_labels_module::Alpha_complex\,
        an object of type
        SBL::Modules::T_Buried_surface_area_with_labels_module::Buried_surface_area:
        it is a functor that returns the buried surface area of the
-       input \eql{\alpha}-complex restricted to an input partner's
+       input \sbl_eql{\alpha}-complex restricted to an input partner's
        label.
 
-       The input \eql{\alpha}-complex can be set using the method
+       The input \sbl_eql{\alpha}-complex can be set using the method
        SBL::Modules::T_Buried_surface_area_with_labels_module::get_alpha_complex\,
        that returns a reference over a pointer on the input
-       \eql{\alpha}-complex.
+       \sbl_eql{\alpha}-complex.
 
        The built functor for computing the buried surfacve area is
        accessible with the method
@@ -127,7 +127,7 @@ namespace SBL
 
     private:
 
-      //! Input \eql{\alpha}-complex.
+      //! Input \sbl_eql{\alpha}-complex.
       Alpha_complex*       m_alpha_complex;
 
       //! Output buried surface area functor.
@@ -161,7 +161,7 @@ namespace SBL
     
     public:
 
-      //! Reference to a pointer over the input \eql{\alpha}-complex.
+      //! Reference to a pointer over the input \sbl_eql{\alpha}-complex.
       inline Alpha_complex*& get_alpha_complex(void);
 
       //! @}

@@ -1,4 +1,4 @@
-//! \addExecutableToApplications{sbl-intervor-IGAgW-atomic.exe, Provide statistics on a water mediated IG-Ag molecular interface, Space_filling_model_interface}
+//! \sbl_add_executable_to_Applications{sbl-intervor-IGAgW-atomic.exe, Provide statistics on a water mediated IG-Ag molecular interface, Space_filling_model_interface}
 
 #include <SBL/Models/Default_annotated_atom_traits.hpp>
 #include <SBL/Models/IGAg_label_traits.hpp>

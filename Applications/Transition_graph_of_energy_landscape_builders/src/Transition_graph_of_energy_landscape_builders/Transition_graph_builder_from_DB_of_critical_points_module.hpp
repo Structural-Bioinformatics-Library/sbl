@@ -318,7 +318,12 @@ namespace SBL
 		   SBL::Models::get_sample(this->m_graph[edges[i].second]).get_height() < SBL::Models::get_sample(sample).get_height())
 		  Transition_graph_traits::add_transition_state(edges[i].first, edges[i].second, sample, this->m_graph);
 		else
-		  std::cerr << "Warning: found transition lower than incident minima !" << std::endl;
+		  {
+		    std::cerr << "Warning: found transition lower than incident minima !" << std::endl;
+		    std::cerr << "min " << edges[i].first  << ": " << SBL::Models::get_sample(this->m_graph[edges[i].first]).get_height() << std::endl;
+		    std::cerr << "min " << edges[i].second << ": " << SBL::Models::get_sample(this->m_graph[edges[i].second]).get_height() << std::endl;
+		    std::cerr << "ts :" << SBL::Models::get_sample(sample).get_height() << std::endl;
+		  }
 		begin++;
 	      }
 	  }

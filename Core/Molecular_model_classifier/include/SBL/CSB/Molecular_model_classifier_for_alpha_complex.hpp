@@ -69,7 +69,7 @@ namespace SBL
     class T_Molecular_model_classifier_for_alpha_complex;
     
     /**
-       \addPackageComponent{Molecular_model_classifier, T_Molecular_model_classifier_for_alpha_complex,
+       \sbl_add_package_main_class{Molecular_model_classifier, T_Molecular_model_classifier_for_alpha_complex,
        Functor returning true or false if a tupel of particles is represented in the alpha-complex of an input molecular model.,
 
        \tparam AlphaComplexOfMolecularModel Model of an alpha-complex of a molecular model.

@@ -82,37 +82,37 @@ template <class AnnotationsLoader, class ParticleTraitsBase, class ParticlesBuil
 struct T_Space_filling_model_interface_traits;
 
 /**
-   \addPackageComponent{Space_filling_model_interface, T_Space_filling_model_interface_traits,
+   \sbl_add_package_main_class{Space_filling_model_interface, T_Space_filling_model_interface_traits,
    Traits class for instantiating the workflow T_Space_filling_model_interface_workflow.,
 
    \details The three main features that are parametrized are:
 
    \li the type of the input particles (atoms or pseudo-atoms\, see
-   \refPackage{ParticleTraits})\, defined by the first template
+   \sbl_ref_package{ParticleTraits})\, defined by the first template
    argument\,
 
    \li the way to build the input particles from a collection of atoms
    (in particular when the particles' type is pseudo-atom\, see
-   \refPackage{ParticleTraits})\, defined by the second template
+   \sbl_ref_package{ParticleTraits})\, defined by the second template
    argument\,
 
    \li the types of system's labels for the partners and the mediators
-   (see \refPackage{MolecularSystemLabelsTraits})\, defined by the two last
+   (see \sbl_ref_package{MolecularSystemLabelsTraits})\, defined by the two last
    template arguments.
 
    Note that the extra labels are always represented using the model
    SBL::Models::Extra_label_traits\, that provides one label for all
    the extra particles.
 
-   \tparam AnnotationLoaders It follows the concept \refPackage{ParticleAnnotator}.
+   \tparam AnnotationLoaders It follows the concept \sbl_ref_package{ParticleAnnotator}.
 
-   \tparam ParticleTraitsBase Traits class defining the type of particles (atoms or pseudo-atoms) following the concept \refPackage{ParticleTraits}.
+   \tparam ParticleTraitsBase Traits class defining the type of particles (atoms or pseudo-atoms) following the concept \sbl_ref_package{ParticleTraits}.
 
-   \tparam ParticlesBuilder Functor building the particles to be used in the application from the atoms loaded from a PDB file (see \refPackage{ParticleTraits} for more details).
+   \tparam ParticlesBuilder Functor building the particles to be used in the application from the atoms loaded from a PDB file (see \sbl_ref_package{ParticleTraits} for more details).
 
-   \tparam PartnerLabelsTraits Traits class defining the type of system's labels for the partners following the concept \refPackage{MolecularSystemLabelsTraits}.
+   \tparam PartnerLabelsTraits Traits class defining the type of system's labels for the partners following the concept \sbl_ref_package{MolecularSystemLabelsTraits}.
 
-   \tparam MediatorLabelsTraits Traits class defining the type of system's labels for the mediators following the concept \refPackage{MolecularSystemLabelsTraits}.
+   \tparam MediatorLabelsTraits Traits class defining the type of system's labels for the mediators following the concept \sbl_ref_package{MolecularSystemLabelsTraits}.
  }
 */
 template <class AnnotationsLoader, class ParticleTraitsBase, class ParticlesBuilder, class PartnerLabelsTraits, class MediatorLabelsTraits>
@@ -125,9 +125,9 @@ struct T_Space_filling_model_interface_traits
      
   //! Loader of annotations for the input particles.
   typedef AnnotationsLoader                                                       Annotations_loader;
-
+     
   //! \brief Functor building the particles to be used in the application from the atoms loaded from a PDB file.
-  //! \details See \refPackage{ParticleTraits} for more details.
+  //! \details See \sbl_ref_package{ParticleTraits} for more details.
   typedef ParticlesBuilder                                                        Particles_builder;
 
   //! \copydoc SBL::Models::T_Primitive_labels_loader
@@ -139,7 +139,7 @@ struct T_Space_filling_model_interface_traits
   <ParticleTraitsBase, PartnerLabelsTraits, MediatorLabelsTraits>                 Particle_traits;
 
   //! \brief Container for the input particles (atoms or pseudo-atoms).
-  //! \details See \refPackage{ParticleTraits} for more details.
+  //! \details See \sbl_ref_package{ParticleTraits} for more details.
   typedef std::vector<typename Particle_traits::Particle_base>                    Particles_container;
 
   //! \copydoc SBL::CSB::T_Alpha_complex_of_molecular_model

@@ -61,25 +61,25 @@ template <class ParticleTraits>
 struct T_Space_filling_model_shelling_diagram_comparison_traits;
 
 /**
-   \addPackageComponent{Space_filling_model_shelling_diagram_comparison, T_Space_filling_model_shelling_diagram_comparison_traits,
+   \sbl_add_package_main_class{Space_filling_model_shelling_diagram_comparison, T_Space_filling_model_shelling_diagram_comparison_traits,
    Traits class for instantiating the workflow T_Space_filling_model_shelling_diagram_comparison_workflow.,
   
    \details The only input being the shelling diagrams\, this
    application is designed such that any shelling diagram whose cells
    are particles can be used. The definition of the particle used in
-   the shelling diagrams as to be defined in a model of the concept \refPackage{ParticleTraits}.
+   the shelling diagrams as to be defined in a model of the concept \sbl_ref_package{ParticleTraits}.
 
-   \tparam ParticleTraits Traits class defining the type of particles (atoms or pseudo-atoms) following the concept \refPackage{ParticleTraits}.
+   \tparam ParticleTraits Traits class defining the type of particles (atoms or pseudo-atoms) following the concept \sbl_ref_package{ParticleTraits}.
  }
 */
 template <class ParticleTraits>
 struct T_Space_filling_model_shelling_diagram_comparison_traits
 {
 
-  //! Traits class defining the type of particles (atoms or pseudo-atoms) following the concept \refPackage{ParticleTraits}.
+  //! Traits class defining the type of particles (atoms or pseudo-atoms) following the concept \sbl_ref_package{ParticleTraits}.
   typedef ParticleTraits                                            Particle_traits;
 
-  //! Representation of a particle of the molecular structure (see \refPackage{ParticleTraits}).
+  //! Representation of a particle of the molecular structure (see \sbl_ref_package{ParticleTraits}).
   typedef typename ParticleTraits::Particle_base                    Particle;
 
   //! \copydoc SBL::CADS::T_Cell_complex_shelling_diagram

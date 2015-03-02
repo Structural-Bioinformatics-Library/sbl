@@ -78,7 +78,7 @@ namespace SBL
     template <class ModuleTraits, class ExactNT> class T_Union_of_balls_boundary_3_module;
 
     /**
-       \addModule{Union_of_balls_boundary_3, T_Union_of_balls_boundary_3_module,
+       \sbl_add_module{Union_of_balls_boundary_3, T_Union_of_balls_boundary_3_module,
        Module building the boundary of the union of input 3D balls.,
 
        \details The boundary of the union of balls\, which consists of
@@ -91,23 +91,23 @@ namespace SBL
       adjacent\, they share a common edge represented by two halfedges
       with opposite orientations.
 
-      The package \refPackage{Union_of_balls_boundary_3} provides the
+      The package \sbl_ref_package{Union_of_balls_boundary_3} provides the
       class
-      SBL::GT::T_Union_of_balls_boundary_3_data_structure<\TParam{WeightedAlphaComplex3}\,
-      \TParam{bool IS_CCW}\, \TParam{HalfedgeDSBase}> for
+      SBL::GT::T_Union_of_balls_boundary_3_data_structure<\sbl_tparam{WeightedAlphaComplex3}\,
+      \sbl_tparam{bool IS_CCW}\, \sbl_tparam{HalfedgeDSBase}> for
       representing this halfedge data structure. The first template
-      parameter is the representation of the \eql{\alpha}-complex of
+      parameter is the representation of the \sbl_eql{\alpha}-complex of
       the input data. The second parameter is a tag determining the
       orientation of all the half-edges around a face (by default\, the
       face lies to the left of the bounding half-edges). Finally\, the
       third parameter is the base class for the used halfedge data structure
       (a base minimal structure is given by default).
 
-      The input is the \eql{\alpha}-complex of the input 3D balls and
+      The input is the \sbl_eql{\alpha}-complex of the input 3D balls and
       can be set with the method
       SBL::Modules::T_Union_of_balls_boundary_3_module::get_alpha_complex
       that returns a reference to a pointer over the input
-      \eql{\alpha}-complex.
+      \sbl_eql{\alpha}-complex.
 
       The output boundary is accessible using the method
       SBL::Modules::T_Union_of_balls_boundary_3_module::get_boundary
@@ -160,7 +160,7 @@ namespace SBL
 
     private:
 
-      //! Input \eql{\alpha}-complex representing the union of the input 3D balls.
+      //! Input \sbl_eql{\alpha}-complex representing the union of the input 3D balls.
       Alpha_complex*                m_alpha_complex;
       
       //! Output boundary of  the union of the input 3D balls.
@@ -193,7 +193,7 @@ namespace SBL
     
     public:
 
-      //! Reference to a pointer over the input \eql{\alpha}-complex.
+      //! Reference to a pointer over the input \sbl_eql{\alpha}-complex.
       inline Alpha_complex*& get_alpha_complex(void);
 
       //! @}
@@ -253,7 +253,7 @@ namespace SBL
     
     private:
 
-      //! Runs the module by building the boundary from the input \eql{\alpha}-complex.
+      //! Runs the module by building the boundary from the input \sbl_eql{\alpha}-complex.
       inline void run(Alpha_complex& alpha_complex);
 
       //! @}

@@ -64,7 +64,7 @@ namespace SBL
     class T_Delaunay_triangulation_spherical_traits_3;
 
     /**
-       \addPackageInternalComponent{Union_of_balls_medial_axis_3,
+       \sbl_add_package_internal_class{Union_of_balls_medial_axis_3,
        \class T_Delaunay_triangulation_spherical_traits_3_base
      
        \brief Model for the base of a geometric kernel for T_Delaunay_triangulation_spherical_traits_3. 
@@ -174,7 +174,7 @@ namespace SBL
     };
 
     /**
-       \addPackageInternalComponent{Union_of_balls_medial_axis_3,
+       \sbl_add_package_internal_class{Union_of_balls_medial_axis_3,
        \class T_Delaunay_triangulation_spherical_traits_3
      
        \brief Kernel used for computations involving exact number types for coordinates of boundary points.

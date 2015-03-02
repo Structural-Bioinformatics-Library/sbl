@@ -61,10 +61,9 @@ namespace SBL
     class T_Edge_product_graph_traits;
 
     /**
-       \addPackageComponent{Product_graph,
-       \class T_Vertex_product_graph_traits
-     
-       \brief Traits clas defining types for a vertex product graph.
+       \sbl_add_package_main_class{Product_graph, T_Vertex_product_graph_traits,
+       Traits clas defining types for a vertex product graph.,
+       \details ...
 
        }
     */
@@ -100,10 +99,9 @@ namespace SBL
     };//end class T_Vertex_product_graph_traits
 
     /**
-       \addPackageComponent{Product_graph,
-       \class T_Edge_product_graph_traits
-     
-       \brief Traits clas defining types for an edge product graph.
+       \sbl_add_package_main_class{Product_graph, T_Edge_product_graph_traits,
+       Traits clas defining types for an edge product graph.,
+       \details ...
 
        }
     */

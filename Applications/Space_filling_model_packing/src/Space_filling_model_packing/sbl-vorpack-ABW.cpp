@@ -1,4 +1,4 @@
-//! \addExecutableToApplications{sbl-vorpack-ABW-atomic.exe, Compute the Atom Shelling Trees of atoms in a molecule for inspecting their packing properties, Space_filling_model_packing}
+//! \sbl_add_executable_to_Applications{sbl-vorpack-ABW-atomic.exe, Compute the Atom Shelling Trees of atoms in a molecule for inspecting their packing properties, Space_filling_model_packing}
 
 #include <SBL/Models/Default_annotated_atom_traits.hpp>
 #include <SBL/Models/AB_label_traits.hpp>

@@ -1,15 +1,16 @@
 /**
-\newCADSPackage{Product_graph, Here you should put an abstract of your package}
+\sbl_new_CADS_package{Product_graph, F. Cazals and T. Dreyfus, Here you should put an abstract of your package}
 */
 
 /**
-\startPackageUserManual{Product_graph}
+\sbl_start_package_user_manual{Product_graph}
 
-\addLogoLegend{Product_graph}
+\sbl_add_logo_legend{Product_graph}
+\sbl_add_authors{F. Cazals and T. Dreyfus}
 
 \tableofcontents
 
 Here, you should provide the User Manual of your package.
 
-\endPackageUserManual{Product_graph}
+\sbl_end_package_user_manual{Product_graph}
 */

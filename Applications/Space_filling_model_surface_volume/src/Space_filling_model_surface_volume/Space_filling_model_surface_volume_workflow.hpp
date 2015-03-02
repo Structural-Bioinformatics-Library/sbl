@@ -30,7 +30,7 @@
 /**
    \file Space_filling_model_surface_volume_workflow.hpp
 
-   \brief Generic workflow of \refPackage{Space_filling_model_surface_volume} for reading the command line options of the applications and running the calculations. 
+   \brief Generic workflow of \sbl_ref_package{Space_filling_model_surface_volume} for reading the command line options of the applications and running the calculations. 
  */
 
 #ifndef _SBL_MODULES_MODULE_BASED_WORKFLOW_HPP_
@@ -56,21 +56,21 @@ template <class Traits, class OutputArchive>
 class T_Space_filling_model_surface_volume_workflow;
 
 /**
-   \addPackageComponent{Space_filling_model_surface_volume, T_Space_filling_model_surface_volume_workflow,
-   Generic workflow of \refPackage{Space_filling_model_surface_volume} for reading the command line options of the applications and running the calculations.,
+   \sbl_add_package_main_class{Space_filling_model_surface_volume, T_Space_filling_model_surface_volume_workflow,
+   Generic workflow of \sbl_ref_package{Space_filling_model_surface_volume} for reading the command line options of the applications and running the calculations.,
 
   
    \details This workflow instantiates one loader and three modules:
   
    \li T_Space_filling_model_surface_volume_workflow::File_loader : loads the input particles from a given file.
    
-   \li T_Space_filling_model_surface_volume_workflow::Alpha_complex_module: computes the \eql{\alpha}-complex of an input set of particles.
+   \li T_Space_filling_model_surface_volume_workflow::Alpha_complex_module: computes the \sbl_eql{\alpha}-complex of an input set of particles.
 
-    \li T_Space_filling_model_surface_volume_workflow::Boundary_module: computes the boundary of the union of the balls in the input \eql{\alpha}-complex.
+    \li T_Space_filling_model_surface_volume_workflow::Boundary_module: computes the boundary of the union of the balls in the input \sbl_eql{\alpha}-complex.
 
     \li T_Space_filling_model_surface_volume_workflow::Surface_volume_module: computes the surface area and the volume defined by the input boundary.
 
-    \tparam Traits Traits class defining the types used in the applications of \refPackage{Space_filling_model_surface_volume} (see T_Space_filling_model_surface_volume_traits).  
+    \tparam Traits Traits class defining the types used in the applications of \sbl_ref_package{Space_filling_model_surface_volume} (see T_Space_filling_model_surface_volume_traits).  
 
     \tparam OutputArchive <a href="http://www.boost.org/doc/libs/1_39_0/libs/serialization/doc/archives.html">Archive</a> concept from the <a href="http://www.boost.org">Boost</a> library\, allowing to switch between a full serialization of the output data with for example the class <a href="http://www.boost.org/doc/libs/1_39_0/boost/archive/xml_oarchive.hpp"> boost::archive::xml_oarchive</a>\, or a hierarchical serialization with the class SBL::IO::T_Hierarchical_serialization_xml_oarchive.  
    
@@ -146,7 +146,7 @@ private :
   static inline void set_annotated_molecule_for_acomplex(SBL::Modules::Module_base& module_in, 
 							 SBL::Modules::Module_base& module_out);
 
-  //! Sets the \eql{\alpha}-complex for the boundary module.
+  //! Sets the \sbl_eql{\alpha}-complex for the boundary module.
   static inline void set_acomplex_for_boundary(SBL::Modules::Module_base& module_in, 
 					       SBL::Modules::Module_base& module_out);
 

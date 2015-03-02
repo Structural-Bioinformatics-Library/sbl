@@ -62,7 +62,10 @@ namespace SBL
     class Module_base;
 
     /**
-       \addPackageInternalComponent{Module_base, T_Module_option_description,
+       \sbl_add_package_internal_class{Module_base, 
+
+       \class T_Module_option_description
+
        \brief Base module from which any module should inherit.
        
        \details
@@ -107,6 +110,7 @@ namespace SBL
 	  Self::get_options() = new boost::program_options::options_description(caption);
       }
 
+      //! Virtual method for adding options to the module.
       virtual boost::program_options::options_description add_options(void)const 
       {
 	return boost::program_options::options_description();
@@ -119,7 +123,7 @@ namespace SBL
     
 
     /**
-       \addPackageComponent{Module_base, Module_base,
+       \sbl_add_package_main_class{Module_base, Module_base,
        Base module from which any module should inherit.,
        
        Requirements are...

@@ -60,7 +60,7 @@ namespace SBL
     class T_Angular_internal_distance;
 
     /**
-       \addPackageComponent{Molecular_distances, T_Squared_angular_internal_distance,
+       \sbl_add_package_main_class{Molecular_distances, T_Squared_angular_internal_distance,
        Model of distance between angles of two conformations given with their internal coordinates,
 
        \details The smallest difference between aligned angles of the two
@@ -105,7 +105,7 @@ namespace SBL
     };//end class T_Squared_angular_internal_distance
 
     /**
-       \addPackageComponent{Molecular_distances, T_Angular_internal_distance,
+       \sbl_add_package_main_class{Molecular_distances, T_Angular_internal_distance,
        Model of Distance between angles of two conformations given with their internal coordinates,
 
        \details Same as SBL::CSB::T_Squared_angular_internal_distance\, but return the square root.

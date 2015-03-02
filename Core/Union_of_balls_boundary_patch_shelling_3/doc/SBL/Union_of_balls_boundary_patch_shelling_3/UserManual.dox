@@ -1,11 +1,12 @@
 /**
-\newGTPackage{Union_of_balls_boundary_patch_shelling_3, Here you should put an abstract of your package}
+\sbl_new_GT_package{Union_of_balls_boundary_patch_shelling_3, F. Cazals and T. Dreyfus, Here you should put an abstract of your package}
 */
 
 /**
-\startPackageUserManual{Union_of_balls_boundary_patch_shelling_3}
+\sbl_start_package_user_manual{Union_of_balls_boundary_patch_shelling_3}
 
-\addLogoLegend{Union_of_balls_boundary_patch_shelling_3}
+\sbl_add_logo_legend{Union_of_balls_boundary_patch_shelling_3}
+\sbl_add_authors{F. Cazals and T. Dreyfus}
 
 \tableofcontents
 
@@ -29,8 +30,8 @@ The algorithm follows five steps:
        The CCBs are simply computed using Union-Find operations over
        the half-edges bounding the binding patch.  As mentioned in
        T_Space_filling_model_shelling_diagram_surface_encoding_manager::step_4_build_binding_patches_boundaries
-       , the class SBL::CADS::T_Union_find_specializes<\TParam{T}> is
-       used, where \TParam{T} is the base half-edge type of the
+       , the class SBL::CADS::T_Union_find_specializes<\sbl_tparam{T}> is
+       used, where \sbl_tparam{T} is the base half-edge type of the
        HDS. The vertices of the Union-Find structure inherits from
        this base half-edge type and then are used as half-edges
        themselves.
@@ -42,8 +43,8 @@ The algorithm follows five steps:
        The CCs are also computed using Union-Find operations by
        connecting all the faces of the HDS in a patch sharing opposite
        half-edges. Again, the class
-       SBL::CADS::T_Union_find_specializes<\TParam{T}> is used, where
-       \TParam{T} is the base face type of the HDS.
+       SBL::CADS::T_Union_find_specializes<\sbl_tparam{T}> is used, where
+       \sbl_tparam{T} is the base face type of the HDS.
 
 \li Step 3: 
 
@@ -72,15 +73,15 @@ The algorithm follows five steps:
        Builds the Face Shelling Forests of the two partners using the SBL::CADS::T_Cell_complex_shelling_diagram builder.
 
        The face shelling forest is computed using the package
-       \refPackage{Cell_complex_shelling_diagram}. This package
+       \sbl_ref_package{Cell_complex_shelling_diagram}. This package
        provides data structures and algorithms for computing the
        shelling order diagram of the (d,d-1)-skeleton of a cell
        complex of dimension d. In particular, the class
-       SBL::CADS::T_Cell_complex_shelling_diagram<\TParam{Cell},\TParam{IsLowerCell}>
+       SBL::CADS::T_Cell_complex_shelling_diagram<\sbl_tparam{Cell},\sbl_tparam{IsLowerCell}>
        allows to construct such a diagram from a given cell
-       complex. The parameter \TParam{Cell} is the representation of
+       complex. The parameter \sbl_tparam{Cell} is the representation of
        the cell in the cell-complex, that is a face of the HDS in this
-       case. The parameter \TParam{IsLowerCell} is a less-operator for
+       case. The parameter \sbl_tparam{IsLowerCell} is a less-operator for
        the cells and is set by default to the default less operator,
        if any. (NB: this operator is a <em>less</em> operator, not an
        operator checking that a cell is a face of codimension one of
@@ -88,7 +89,7 @@ The algorithm follows five steps:
 
        The construction of the shelling order diagram is done with the
        method SBL::CADS::T_Cell_complex_shelling_diagram::build
-       <\TParam{CellComplexTraits}>(CellComplexTraits::Cell_complex)
+       <\sbl_tparam{CellComplexTraits}>(CellComplexTraits::Cell_complex)
        that performs the following operations:
 
        \li compute the dual graph of the (d,d-1)-skeleton of the input
@@ -108,15 +109,15 @@ The algorithm follows five steps:
        complex.
 
        For the requirements of the template parameter
-       \TParam{CellComplexTraits}, see the package
-       \refPackage{Cell_complex_shelling_diagram}.
+       \sbl_tparam{CellComplexTraits}, see the package
+       \sbl_ref_package{Cell_complex_shelling_diagram}.
 
 \li Step 5: 
     
        Builds the Atom Shelling Forests of the two partners by editing the corresponding Face Shelling Forests.
 
        The atom shelling tree is also computed using the package
-       \refPackage{Cell_complex_shelling_diagram}. However, since the
+       \sbl_ref_package{Cell_complex_shelling_diagram}. However, since the
        topology of the atom shelling tree can be deduced from the
        topology of the face shelling forest, we use the edit
        properties of the class
@@ -138,5 +139,5 @@ The algorithm follows five steps:
 
        These four operations yield the atom shelling tree.
 
-\endPackageUserManual{Union_of_balls_boundary_patch_shelling_3}
+\sbl_end_package_user_manual{Union_of_balls_boundary_patch_shelling_3}
 */

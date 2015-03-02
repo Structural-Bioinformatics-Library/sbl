@@ -78,7 +78,7 @@ namespace SBL
     struct No_particle_annotator;
 
     /**
-       \addPackageInternalComponent{ParticleAnnotator,
+       \sbl_add_package_internal_class{ParticleAnnotator,
    
        \struct No_particle_annotator
 

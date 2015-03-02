@@ -30,7 +30,11 @@ public:
 
 public:
 
-  std::vector<TRRT_tree> m_trees;             // trees grown
+  std::vector<TRRT_tree*> m_trees;             // trees grown
+
+  std::vector<bool>     m_is_initialized;
+
+  EL_sample             m_last_sample;
 
   unsigned int m_current_layer;
 
@@ -46,6 +50,9 @@ public:
 
   unsigned m_change_layer_after_n_samples;
 
+  //number of times the layer changed
+  unsigned m_change_layer_count;
+
 
   std::map<FT, unsigned int> m_energy_thresholds; 
 
@@ -60,7 +67,9 @@ public:
 
   inline T_Stratified_TRRT_tree(void)
   {
-    m_change_layer_after_n_samples = 100;
+    //m_change_layer_after_n_samples = 100;
+    m_change_layer_after_n_samples = 10;
+    m_change_layer_count = 0;
     m_failed_quenches = 0;
     m_redundant_quenches = 0 ;
 
@@ -68,7 +77,11 @@ public:
     m_nb_layers = 2;
     m_trees.reserve(m_nb_layers);
     m_trees.resize(m_nb_layers);
-    FT thresh_mins = -90.0;
+    for(unsigned i = 0; i < m_trees.size(); i++)
+      m_trees[i] = new TRRT_tree();
+    m_is_initialized.reserve(m_nb_layers);
+    m_is_initialized.resize(m_nb_layers, false);
+    FT thresh_mins = 0.0;
     m_energy_thresholds.insert(std::make_pair(thresh_mins, 0)) ;
     m_energy_thresholds.insert(std::make_pair(std::numeric_limits<double>::max( ), 1)) ;
 
@@ -76,6 +89,11 @@ public:
   }
   inline ~T_Stratified_TRRT_tree(void)
   {
+    for(unsigned i = 0; i < m_trees.size(); i++)
+      {
+	delete m_trees[i];
+      }
+    m_trees.clear();
   }
   friend class access;
   template <class Archive>
@@ -93,14 +111,14 @@ public:
     m_verbose = verbose;
     m_log = &log;
     for(unsigned i = 0; i < m_trees.size(); i++)
-      m_trees[i].set_log(verbose, log);
+      m_trees[i]->set_log(verbose, log);
   }
 
   inline unsigned number_of_samples(void)const
   {
     unsigned n = 0;
     for(unsigned i = 0; i < m_trees.size(); i++)
-      n += m_trees[i].number_of_samples();
+      n += m_trees[i]->number_of_samples();
     return n;
   }
 
@@ -132,12 +150,16 @@ public:
   // }
 
   inline bool init(){
-    return (m_trees[1].nb_of_samples() == 0);
+    return (m_trees[1]->nb_of_samples() == 0);
+  }
+  inline bool init(unsigned nb_layer){
+    return (m_trees[nb_layer]->nb_of_samples() == 0);
   }
 
   inline unsigned change_layer(void){
-    if(number_of_samples() > m_change_layer_after_n_samples)
+    if(number_of_samples() > (m_change_layer_count + 1)*m_change_layer_after_n_samples)
       {
+	m_change_layer_count++;
 	if(m_current_layer + 1 == m_nb_layers)
 	  m_current_layer = 0;
 	else
@@ -155,15 +177,14 @@ public:
     if(select.is_existing(q, get_layer(q)))
       return false;
 
-    if (init() && !select.is_existing(p, get_layer(p)))
-      {
-      // unsigned layer_p = record_sample(p);
+    // if (init(m_current_layer) && !select.is_existing(p, get_layer(p)))
+    //   {
+    // 	  this->set_energy(select.get_init_point());
 
-      select.update_query(p, m_current_layer);
-      // (*this->m_log)<<"Layer of p "<< layer_p<<" "<<p.get_height()<<std::endl;
+	
+    // 	record_sample(p);
 
-
-    }
+    // }
 
       unsigned layer_q = record_sample(q);
 
@@ -180,11 +201,21 @@ public:
     if (quench_ok) 
       select.update_query(q_quenched_with_info.second.second, q_quenched_with_info.first);
 
+    unsigned l_old = m_current_layer;
     unsigned l = change_layer();
     
-    select.update_layer(l);
-    accept.update(l);
-    
+    if(l_old != l)
+      {
+	select.update_layer(l);    
+	accept.update(l);
+	if (init(m_current_layer))
+	  {
+	    this->set_energy(select[m_current_layer].get_init_point());
+	    	    
+	    record_sample(select[m_current_layer].get_init_point());
+	    
+	  }
+      }
     // (*this->m_log)<<" current delta: " << select[m_current_layer].get_delta();
     // (*this->m_log)<<" current delta: " <<m_current_layer<<" " << select[m_current_layer].get_delta();
 
@@ -242,13 +273,15 @@ public:
   }
   inline unsigned record_sample(EL_sample& p){
       unsigned layer = get_layer(p);
-      m_trees[layer].record_sample(p);
+      m_last_sample = p;
+      m_trees[layer]->record_sample(p);
       return layer;
       
   }
   inline EL_sample get_last_sample(void){
-    assert(m_current_layer < m_trees.size());
-    return m_trees[m_current_layer].get_last_sample();
+    return this->m_last_sample;
+    // assert(m_current_layer < m_trees.size());
+    // return m_trees[m_current_layer].get_last_sample();
   }
   // inline bool record(EL_sample& p, EL_sample& q, unsigned layer){
       
@@ -267,7 +300,7 @@ public:
   
   inline void dump_mins(std::ostream& out)
   {
-    m_trees[0].dump_mins(out);
+    m_trees[0]->dump_mins(out);
   }
 
 

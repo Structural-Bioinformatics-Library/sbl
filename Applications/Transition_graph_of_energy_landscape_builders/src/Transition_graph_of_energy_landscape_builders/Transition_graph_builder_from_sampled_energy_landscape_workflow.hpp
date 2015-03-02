@@ -117,7 +117,6 @@ set_nng_for_MTB_analyzer(SBL::Modules::Module_base& module_in, SBL::Modules::Mod
     {
       std::map<unsigned , unsigned> sample_to_quench(and_module.get_conjunction_1()->get_conjunction_2()->get_data().begin(),
 						     and_module.get_conjunction_1()->get_conjunction_2()->get_data().end());
-      
       unsigned nb_samples = boost::num_vertices(and_module.get_conjunction_2()->get_nearest_neighbors_graph());
       typename boost::graph_traits<typename Traits::Nearest_neighbors_graph>::vertex_iterator 
 	end = boost::vertices(and_module.get_conjunction_2()->get_nearest_neighbors_graph()).second;
@@ -136,12 +135,13 @@ set_nng_for_MTB_analyzer(SBL::Modules::Module_base& module_in, SBL::Modules::Mod
 	    }
 	  boost::add_edge(*it, v,
 			  typename Traits::Nearest_neighbors_distance()(and_module.get_conjunction_2()->get_nearest_neighbors_graph()[*it], 
-							       and_module.get_conjunction_2()->get_nearest_neighbors_graph()[v]),
+									and_module.get_conjunction_2()->get_nearest_neighbors_graph()[v]),
 			  and_module.get_conjunction_2()->get_nearest_neighbors_graph());
-	  
 	}
-
     }
+  mtb_module.get_nearest_neighbors_graph() = &and_module.get_conjunction_2()->get_nearest_neighbors_graph();
+  mtb_module.get_Morse_function() = new typename Traits::Morse_function();
+  mtb_module.get_Morse_function()->graph = mtb_module.get_nearest_neighbors_graph();
 }
 
 
@@ -189,7 +189,6 @@ save_transition_graph(void)
   if(((MTB_analyzer_module&)this->m_workflow.get_module(this->m_mtb_module)).get_nearest_neighbors_graph() == NULL)
     return;
   
-  
   typename Traits::Nearest_neighbors_graph& 
     nng = *((MTB_analyzer_module&)this->m_workflow.get_module(this->m_mtb_module)).get_nearest_neighbors_graph();
   typename Traits::Transition_graph G;
@@ -207,9 +206,10 @@ save_transition_graph(void)
 	m_nng = ((MTB_analyzer_module&)this->m_workflow.get_module(this->m_mtb_module)).get_Morse_Smale_Witten_chain_complex()->get_critical_point(*it);
 
       typename Traits::Transition_graph_traits::Minimum m = Traits::Transition_graph_traits::add_minimum(nng[m_nng], G);
-
-      double weight = (double)((MTB_analyzer_module&)this->m_workflow.get_module(this->m_mtb_module)).
-	get_Morse_Smale_Witten_chain_complex()->get_stable_manifold(*it).size() / (double)boost::num_vertices(nng);
+      minima_map.insert(std::make_pair(m_nng, m));
+      double weight = (double)
+	(1 + ((MTB_analyzer_module&)this->m_workflow.get_module(this->m_mtb_module)).
+	 get_Morse_Smale_Witten_chain_complex()->get_stable_manifold(*it).size()) / (double)boost::num_vertices(nng);
       Traits::Transition_graph_traits::set_weight(G, m, weight);
     }
 
@@ -222,20 +222,39 @@ save_transition_graph(void)
     {
      typename boost::graph_traits<typename Traits::Nearest_neighbors_graph>::vertex_descriptor
 	ts_nng = ((MTB_analyzer_module&)this->m_workflow.get_module(this->m_mtb_module)).get_Morse_Smale_Witten_chain_complex()->get_critical_point(*it);
-      
-      //check that there are exactly two incident minima to the 1-saddle
-      assert(((MTB_analyzer_module&)this->m_workflow.get_module(this->m_mtb_module)).get_Morse_Smale_Witten_chain_complex()->get_number_of_faces(*it) == 2);
 
-      typename boost::graph_traits<typename Traits::Nearest_neighbors_graph>::vertex_descriptor
-	m1_nng = ((MTB_analyzer_module&)this->m_workflow.get_module(this->m_mtb_module)).get_Morse_Smale_Witten_chain_complex()->
-	get_critical_point(*((MTB_analyzer_module&)this->m_workflow.get_module(this->m_mtb_module)).
-			   get_Morse_Smale_Witten_chain_complex()->faces_begin(*it));
-      typename boost::graph_traits<typename Traits::Nearest_neighbors_graph>::vertex_descriptor
-	m2_nng = ((MTB_analyzer_module&)this->m_workflow.get_module(this->m_mtb_module)).get_Morse_Smale_Witten_chain_complex()->
-	get_critical_point(*(++((MTB_analyzer_module&)this->m_workflow.get_module(this->m_mtb_module)).
-			     get_Morse_Smale_Witten_chain_complex()->faces_begin(*it)));
-      
-      Traits::Transition_graph_traits::add_transition_state(minima_map[m1_nng], minima_map[m2_nng], nng[ts_nng], G);
+      //If there are monkey saddles, duplicate the points in the transition graph:
+      for(typename MTB_analyzer_module::Morse_Smale_Witten_chain_complex::Faces_iterator 
+	    jt = ((MTB_analyzer_module&)this->m_workflow.get_module(this->m_mtb_module)).get_Morse_Smale_Witten_chain_complex()->faces_begin(*it);
+	  jt != ((MTB_analyzer_module&)this->m_workflow.get_module(this->m_mtb_module)).get_Morse_Smale_Witten_chain_complex()->faces_end(*it);
+	  jt++)
+	for(typename MTB_analyzer_module::Morse_Smale_Witten_chain_complex::Faces_iterator 
+	      kt = jt;
+	    kt != ((MTB_analyzer_module&)this->m_workflow.get_module(this->m_mtb_module)).get_Morse_Smale_Witten_chain_complex()->faces_end(*it);
+	    kt++)
+	  if(jt != kt)
+	    {
+	      typename boost::graph_traits<typename Traits::Nearest_neighbors_graph>::vertex_descriptor
+		m1_nng = ((MTB_analyzer_module&)this->m_workflow.get_module(this->m_mtb_module)).get_Morse_Smale_Witten_chain_complex()->
+		get_critical_point(*jt);
+	      typename boost::graph_traits<typename Traits::Nearest_neighbors_graph>::vertex_descriptor
+		m2_nng = ((MTB_analyzer_module&)this->m_workflow.get_module(this->m_mtb_module)).get_Morse_Smale_Witten_chain_complex()->
+		get_critical_point(*kt);
+
+	      //check that the transition state does not exist
+	      bool is_existing = false;
+	      for(typename Traits::Transition_graph_traits::Incident_transition_states_iterator
+		    ts_it = Traits::Transition_graph_traits::transition_states(minima_map[m1_nng], G).first;
+		  ts_it != Traits::Transition_graph_traits::transition_states(minima_map[m1_nng], G).second && !is_existing;
+		  ts_it++)
+		{
+		  if(Traits::Transition_graph_traits::minima(*ts_it, G).first == minima_map[m2_nng] ||
+		     Traits::Transition_graph_traits::minima(*ts_it, G).second == minima_map[m2_nng])
+		    is_existing = true;
+		}
+	      if(!is_existing)
+		Traits::Transition_graph_traits::add_transition_state(minima_map[m1_nng], minima_map[m2_nng], nng[ts_nng], G);
+	    }
     }
 	
   std::ofstream out((this->m_workflow.get_output_prefix() + "_weighted_transition_graph.xml").c_str());

@@ -103,7 +103,7 @@ namespace SBL
 
 
     /**
-       \addPackageComponent{Nearest_neighbors_graph_builder, T_Nearest_neighbors_graph_builder_module
+       \sbl_add_package_main_class{Nearest_neighbors_graph_builder, T_Nearest_neighbors_graph_builder_module
        ,    
        Generic manager for reading arguments of the program and run the calculations,
 
@@ -533,6 +533,7 @@ namespace SBL
 	return;
 
       out << "Nearest Neighbors Graph statistics..." << std::endl;
+      out << "#vertices, #edges: " << boost::num_vertices(this->m_graph) << " " << boost::num_edges(this->m_graph) << std::endl;
 
       std::vector<typename Nearest_neighbors_distance::FT> distances;
       for(typename boost::graph_traits<typename ModuleTraits::Nearest_neighbors_graph>::edge_iterator 
@@ -544,6 +545,17 @@ namespace SBL
 	  << distances.front() << " " 
 	  << distances[distances.size()/2] << " " 
 	  << distances.back() << std::endl;
+
+      std::vector<unsigned> degrees;
+      for(typename boost::graph_traits<typename ModuleTraits::Nearest_neighbors_graph>::vertex_iterator 
+	    it = boost::vertices(this->m_graph).first; it != boost::vertices(this->m_graph).second; it++)
+	degrees.push_back(boost::degree(*it, this->m_graph));
+      std::sort(degrees.begin(), degrees.end());
+
+      out << "vertices degree (min / median / max): " 
+	  << degrees.front() << " " 
+	  << degrees[degrees.size()/2] << " " 
+	  << degrees.back() << std::endl;
 
     }
 
