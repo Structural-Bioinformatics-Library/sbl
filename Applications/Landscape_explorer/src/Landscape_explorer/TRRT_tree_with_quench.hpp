@@ -33,7 +33,7 @@ public:
   struct Energy_cmp{
   public:
     bool operator()(EL_sample s, EL_sample t){
-      return SBL::Models::get_sample(s).get_height() - SBL::Models::get_sample(s).get_delta_height_threshold(s) >
+      return SBL::Models::get_sample(s).get_height() - SBL::Models::get_sample(s).get_delta_height_threshold() >
 
 	SBL::Models::get_sample(t).get_height() ;
       

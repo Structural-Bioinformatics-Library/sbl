@@ -510,12 +510,11 @@ public:
   //! @{
     
 public:
-  template <class Sample_selector, class Sample_extender, class Acceptance_test, class Stop_criterion, class Landscape_rep >
+  template <class Sample_selector, class Sample_extender, class Acceptance_test, class Stop_criterion>
   inline bool build(Sample_selector& selector, 
 		    Sample_extender& extender, 
 		    Acceptance_test& accept, 
-		    Stop_criterion& stop,
-		    Landscape_rep& landscape);
+		    Stop_criterion& stop);
   //! @}
   //! \name Loader
   //! @{
