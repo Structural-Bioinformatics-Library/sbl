@@ -335,7 +335,11 @@ namespace SBL
 	template <class ParticleBase>
 	void build(const ParticleBase& particle)
 	{
-	  if(this->m_is_built)
+	  //do not build this particle if it is already built or if
+	  //the input particle is not even built (this last case
+	  //appears when creating a vector of particles, due to
+	  //reserve of space memory in vectors)
+	  if(this->m_is_built || !particle.m_is_built)
 	    return;
 	  this->m_is_fake = false;
 	  this->m_is_atom = !particle.is_hetatm();
