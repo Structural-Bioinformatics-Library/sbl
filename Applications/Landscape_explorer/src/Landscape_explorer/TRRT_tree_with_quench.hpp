@@ -239,8 +239,12 @@ public:
     }
     return true;
   }
+ 
 
- bool check_quenched_sample(EL_sample& p){
+  void insert_quenched_sample(EL_sample& p){
+    this->m_quenched_samples.insert(p);
+  }
+  bool check_quenched_sample(EL_sample& p){
 
     unsigned layer ;
 
