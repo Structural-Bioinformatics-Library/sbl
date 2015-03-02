@@ -510,6 +510,7 @@ public:
   //! @{
     
 public:
+
   //  template <class Sample_selector, class Sample_extender, class Acceptance_test, class Stop_criterion, class Landscape_rep >
   //  inline bool build(Sample_selector& selector,
   //                   Sample_extender& extender,
