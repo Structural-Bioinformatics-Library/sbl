@@ -125,13 +125,13 @@ namespace SBL
 	Base::build();
       }
 
-      inline void build(const typename Base::Atom& particle)
+      template <class Particle>
+      inline void build(const Particle& particle)
       {
 	Base::build(particle);
       }
 
-      template <class ParticleBase>
-      inline void build(const ParticleBase& particle)
+      inline void build(const Self& particle)
       {
 	Base::build(particle);
 	this->m_annotations = particle.m_annotations;
@@ -169,82 +169,6 @@ namespace SBL
       typedef ParticleTraitsBase                                                         Base;
 
       typedef T_Particle_with_annotations<typename Base::Particle_base, AnnotationsType> Particle_base;
-
-    public:
-
-      //! \brief Wrapper representing the atom.
-      //! \details In particular, the data structure is serializible.
-      struct Particle_base : public Base::Particle_base
-      {
-
-      private:
-
-	AnnotationsType   m_annotations;
-
-      public:
-
-	inline Particle_base(void) : 
-	  Base::Particle_base(),
-	  m_annotations()
-	{
-	}
-
-	template <class Particle>
-	inline Particle_base(const Particle& p) : 
-	  Base::Particle_base(p),
-	  m_annotations()
-	{
-	}
-
-	inline Particle_base(const Particle_base& p) : 
-	  Base::Particle_base(p),
-	  m_annotations(p.get_annotations())
-	{
-	}
-
-      public:
-
-	//! Returns the annotations of the atom.
-	inline const AnnotationsType& get_annotations()const
-	{
-	  return this->m_annotations;
-	}
-
-	//! Returns the annotations of the atom.
-	inline AnnotationsType& get_annotations()
-	{
-	  return this->m_annotations;
-	}
-
-	inline void build(void)
-	{
-	  Base::Particle_base::build();
-	}
-
-	inline void build(const typename Base::Atom& particle)
-	{
-	  Base::Particle_base::build(particle);
-	}
-
-	template <class ParticleBase>
-	inline void build(const ParticleBase& particle)
-	{
-	  Base::Particle_base::build(particle);
-	  this->m_annotations = particle.m_annotations;
-	}
-
-      public:
-
-	friend class access;
-      
-      	template<class Archive>
-      	void serialize(Archive& ar, const unsigned BOOST_PFTO int file_version)
-      	{
-	  boost::serialization::serialize(ar, boost::serialization::base_object<typename Base::Particle_base>(*this), file_version);
-	  ar & boost::serialization::make_nvp("annotations", this->m_annotations);
-      	}
-
-      };//end struct Particle_base
 
     };//end class Particle_with_annotations_traits
 

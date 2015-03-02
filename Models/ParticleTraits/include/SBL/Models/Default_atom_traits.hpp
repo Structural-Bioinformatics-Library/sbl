@@ -169,11 +169,12 @@ namespace SBL
 	  m_z(0),
 	  m_occupancy(0),
 	  m_temperature_factor(0),
-	  m_index(s_count++)
+	  m_index(Self::s_count++)
 	{
 	}
 
-	inline T_Default_atom(const Atom& particle) : 
+	template <class ParticleBase>
+	inline T_Default_atom(const ParticleBase& particle) : 
 	  m_is_fake(false),
 	  m_is_built(false),
 	  m_x(0),
@@ -181,7 +182,7 @@ namespace SBL
 	  m_z(0),
 	  m_occupancy(0),
 	  m_temperature_factor(0),
-	  m_index(s_count++)
+	  m_index(Self::s_count++)
 	{
 	  this->build(particle);
 	}
@@ -305,30 +306,6 @@ namespace SBL
 	}
 
       public:
-
-	void build(const Atom& particle)
-	{
-	  if(this->m_is_built)
-	    return;
-	  this->m_is_fake = false;
-	  this->m_is_atom = !particle.is_hetatm();
-	  this->m_atom_serial_number = particle.atom_serial_number();
-	  this->m_atom_name = particle.atom_name();
-	  this->m_alternate_location = particle.alternate_location();
-	  this->m_residue_name = particle.residue_name();
-	  this->m_chain_identifier = particle.chain_identifier();
-	  this->m_residue_sequence_number = particle.residue_sequence_number();
-	  this->m_insertion_code = particle.insertion_code();
-	  this->m_x = particle.x();
-	  this->m_y = particle.y();
-	  this->m_z = particle.z();
-	  this->m_occupancy = particle.occupancy();
-	  this->m_temperature_factor = particle.temperature_factor();
-	  this->m_element = particle.element();
-	  this->m_charge = particle.charge();
-	  this->m_system_index = particle.system_index();
-	  this->m_is_built = true;
-	}
 
 	template <class ParticleBase>
 	void build(const ParticleBase& particle)

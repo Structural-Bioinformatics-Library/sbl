@@ -143,7 +143,6 @@ namespace SBL
 
   namespace IO
   {
-
     template <class Dummy>
     struct Molecular_draw<T_VMD_drawer<Dummy>, SBL::Models::Coarse_annotated_atom_with_epick_traits::Particle_base>
     {
