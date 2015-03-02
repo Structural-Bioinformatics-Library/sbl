@@ -307,30 +307,30 @@ namespace SBL
 
       public:
 
-	template <class System, class Point3>
-	void build(const ESBTL::Molecular_atom<System, Point3>& particle)
-	{
-	  if(this->m_is_built)
-	    return;
-	  this->m_is_fake = false;
-	  this->m_is_atom = !particle.is_hetatm();
-	  this->m_atom_serial_number = particle.atom_serial_number();
-	  this->m_atom_name = particle.atom_name();
-	  this->m_alternate_location = particle.alternate_location();
-	  this->m_residue_name = particle.residue_name();
-	  this->m_chain_identifier = particle.chain_identifier();
-	  this->m_residue_sequence_number = particle.residue_sequence_number();
-	  this->m_insertion_code = particle.insertion_code();
-	  this->m_x = particle.x();
-	  this->m_y = particle.y();
-	  this->m_z = particle.z();
-	  this->m_occupancy = particle.occupancy();
-	  this->m_temperature_factor = particle.temperature_factor();
-	  this->m_element = particle.element();
-	  this->m_charge = particle.charge();
-	  this->m_system_index = particle.system_index();
-	  this->m_is_built = true;
-	}
+	// template <class System, class Point3>
+	// void build(const ESBTL::Molecular_atom<System, Point3>& particle)
+	// {
+	//   if(this->m_is_built)
+	//     return;
+	//   this->m_is_fake = false;
+	//   this->m_is_atom = !particle.is_hetatm();
+	//   this->m_atom_serial_number = particle.atom_serial_number();
+	//   this->m_atom_name = particle.atom_name();
+	//   this->m_alternate_location = particle.alternate_location();
+	//   this->m_residue_name = particle.residue_name();
+	//   this->m_chain_identifier = particle.chain_identifier();
+	//   this->m_residue_sequence_number = particle.residue_sequence_number();
+	//   this->m_insertion_code = particle.insertion_code();
+	//   this->m_x = particle.x();
+	//   this->m_y = particle.y();
+	//   this->m_z = particle.z();
+	//   this->m_occupancy = particle.occupancy();
+	//   this->m_temperature_factor = particle.temperature_factor();
+	//   this->m_element = particle.element();
+	//   this->m_charge = particle.charge();
+	//   this->m_system_index = particle.system_index();
+	//   this->m_is_built = true;
+	// }
 
 	template <class ParticleBase>
 	void build(const ParticleBase& particle)
