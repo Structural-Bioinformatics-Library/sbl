@@ -188,7 +188,8 @@ T_Conformational_ensemble_analysis_workflow<Traits>::
 dump_xml_summary(void)
 {
   // m_output_prefix + 
-  std::string filename =  "test_conf_ea.xml";
+  std::string filename =  this->m_workflow.get_output_prefix() + "_cea_statistics.xml";
+
   std::ofstream out(filename.c_str());
 
   boost::archive::xml_oarchive* ar_conf_ensemble_analysis  = new typename boost::archive::xml_oarchive(out);

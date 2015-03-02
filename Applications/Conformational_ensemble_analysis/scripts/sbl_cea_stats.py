@@ -9,68 +9,120 @@ import math
 import matplotlib.pyplot as plt
 import numpy as np
 import struct
-
+from os import listdir
+from os.path import isfile, join
 #for latex table generation and global report
 import time
 import glob
 
 class SBL_CEA_stats_for_one_run:
 
+    start_mins = []
     model_names = []
-    include_plot_file_names = []
+    nb_samples = []
+    bbox_min = []
+    bbox_med = []
+    bbox_max = []
+    rmsf_means = []
+
+    re_filename = re.compile("([^\s_]+)_(\d+)samples_delta_([\d_]+)_lambda_([\d_]+)_start_(\d+)")
+
+    def load_starting_min(filename):
+
+        rem_filename = re_filename.search(filename)
+
+    def load_model_name(filename):
+        bln69_50000samples_delta_0_10_lambda_0_10_start_6
+    def load_nb_samples(filename):
+
+    def load_bbox_values(cea_stats_db):
+
+        bbox_values = cea_stats_db.get_all_values_from_database("sampling_diversity/bbox/item", float)
+        bbox_values.sort()
+        SBL_CEA_stats_for_one_run.bbox_min.append(bbox_values[0])
+        SBL_CEA_stats_for_one_run.bbox_med.append(bbox_values[len(bbox_values)/2])
+        SBL_CEA_stats_for_one_run.bbox_max.append(bbox_values[-1])
+
+    def load_rmsf_mean(cea_stats_db):
+
+        rmsf_values = cea_stats_db.get_all_values_from_database("sampling_diversity/rmsf/item", float)
+        rmsf_mean = 0
+        for x in rmsf_values:
+            rmsf_mean += x
+        rmsf_mean /= len(rmsf_values)
+        SBL_CEA_stats_for_one_run.rmsf_means.append(rmsf_mean)
+
+    def load(input_dir, filename):
     
-    def __init__(self, options):
+        cea_stats_db = PALSE_xml_DB()
+        cea_stats_db.load_from_directory(input_dir, filename)
 
-    self.options = options
-    
-    self.cea_stats_db = PALSE_xml_DB()
-    
-    
+        SBL_CEA_stats_for_one_run.load_starting_min(filename)
 
-    self.cea_stats_db.load_from_directory(options.input_dir,"%s_landscape_sampler.xml"% self.options.input_prefix)
+        SBL_CEA_stats_for_one_run.load_model_name(filename)
 
-def run(self):
+        SBL_CEA_stats_for_one_run.load_nb_samples(filename)
 
-        os.system("mkdir %s/%s" % (self.options.output_dir,self.options.input_prefix))
-        # run it all
+        SBL_CEA_stats_for_one_run.load_bbox_values(cea_stats_db)
 
-        self.cea_stats_db.load_from_directory(options.input_dir,"%s_cea.xml"% self.input_prefix)
-
-        # generate histograms/plots
-
-        self.generate_rmsf_plot(plot_file_names)
-    
-        # generate the tex file
-
+        SBL_CEA_stats_for_one_run.load_rmsf_mean(cea_stats_db)
+        
         
 
 class SBL_CEA_stats_for_multiple_runs:
 
     def __init__(self, options):
 
-        self.options = options
-        self.output_dir = "%s/projects/proj-research/andrea-papers/tex/critical-points-sampling/bln69-results" % self.getenv("HOME")
+        self.input_dir = ""
+
+        self.filenames = []
+        if options.input_dir:
+            self.input_dir = options.input_dir
+
+            onlyfiles = [ f for f in listdir(mypath) if isfile(join(mypath,f)) ]
+            for filename in onlyfiles:
+                rem_cea_stats_filename = re.search(r'__cea_statistics.xml$', filename)
+                if rem_cea_stats_filename:
+                    self.filenames.append(rem_cea_stats_filename.group(1))
+        else:
+            os.path.dirname(os.path.realpath(options.cea_statistics_name))
+            self.filenames.append(options.cea_statistics_name)
+
+            
+        for filename in self.filenames:
+            self.load_cea_statistics(self.input_dir, filename)
+
+
+    #####################################
+
+    def load_cea_statistics(self, input_dir, filename):
+
+        SBL_CEA_stats_for_one_run.load(input_dir, filename)
 
 
     def dump_all_runs_table(self, fp):
             
-        fp.write("\\begin{tabular}{|l|l|l|l|l|l|}\n\n")
+        fp.write("\\begin{tabular}{|l|l|l|l|l|l|l|}\n\n")
         fp.write("\hline\n")
-        fp.write("$model$ & $BB_min$ & $BB_med$ & $BB_max$ & $MST_$accept ratio & $mins_q$ & $mins_m top 5000$ & $mins_m$ top 10 \\\\\n")
-        print len(SBL_CEA_stats_for_one_run.model_names)
-        print len(SBL_CEA_stats_for_one_run.initial_energies)
-        print len(SBL_CEA_stats_for_one_run.accept_ratios)
-        print len(SBL_CEA_stats_for_one_run.nb_quenched_mins),
-        print len(SBL_CEA_stats_for_one_run.nb_common_mins_5000)
-        print len(SBL_CEA_stats_for_one_run.nb_common_mins_10)
+        fp.write("Start num & Model name & \# samples & min(Bbox) & med(Bbox) & max(Bbox) & mean(rmsf) \\\\\n")
+        fp.write("\hline\n")
         for i in range(len(SBL_CEA_stats_for_one_run.model_names)):
+            fp.write("%s & %s & %d &.2f & %.2f & %.2f & %.2f & %d \\\\\n" % (SBL_CEA_stats_for_one_run.start_mins[i],/
+                                                                             SBL_CEA_stats_for_one_run.model_names[i],/
+                                                                             SBL_CEA_stats_for_one_run.nb_samples[i],/
+                                                                             SBL_CEA_stats_for_one_run.bbox_min[i],/
+                                                                             SBL_CEA_stats_for_one_run.bbox_med[i],/
+                                                                             SBL_CEA_stats_for_one_run.bbox_max[i],/
+                                                                             SBL_CEA_stats_for_one_run.rmsf_means[i]))
             fp.write("\hline\n")
-            fp.write("\\multicolumn{6}{|c|}{%s} \\\\\n" % self.convert_model_name_to_latex_string(SBL_CEA_stats_for_one_run.model_names[i]))
-            fp.write("\hline\n")
-            print SBL_CEA_stats_for_one_run.model_names[i], SBL_CEA_stats_for_one_run.initial_energies[i], SBL_CEA_stats_for_one_run.accept_ratios[i], SBL_CEA_stats_for_one_run.nb_quenched_mins[i], SBL_CEA_stats_for_one_run.nb_common_mins_5000[i], SBL_CEA_stats_for_one_run.nb_common_mins_10[i]
-            fp.write("%.2f & %.2f & %.2f & %s & %s & %s\\\\\n" % (SBL_CEA_stats_for_one_run.initial_energies[i], SBL_CEA_stats_for_one_run.energy_medians[i], SBL_CEA_stats_for_one_run.accept_ratios[i], SBL_CEA_stats_for_one_run.nb_quenched_mins[i], SBL_CEA_stats_for_one_run.nb_common_mins_5000[i], SBL_CEA_stats_for_one_run.nb_common_mins_10[i]))
-            fp.write("\hline\n")
-            fp.write("\\end{tabular}\n")
+        fp.write("\\end{tabular}\n")
+
+    def run(self):
+
+        fp = open("cea.tex", "w")
+        self.dump_all_runs_table(fp)
+        fp.close()
+        
 
 ## parsing the command line
  #i################################################################################
@@ -79,14 +131,14 @@ class SBL_CEA_stats_for_multiple_runs:
 parser = OptionParser()
 
 #input directory for several runs
-parser.add_option("-D", "--Directory", dest="input_Dir", help="Input directory containing a list of dirs for individual runs")
+parser.add_option("-D", "--Directory", dest="input_dir", help="Input directory containing a list of dirs for individual runs")
 #for a single run
-parser.add_option("-x", "--cea-xml-file-name", dest="explorer_file_name", help="Load an xml file generated by a landscape explorer algo")
+parser.add_option("-x", "--cea-xml-file-name", dest="cea_statistics_name", help="Load an xml file generated by a landscape explorer algo")
 
 
 ## Main
 #i################################################################################
 (options, args) = parser.parse_args()
 
-stats = Landscape_explorer_stats(options)
+stats = SBL_CEA_stats_for_multiple_runs(options)
 stats.run()
