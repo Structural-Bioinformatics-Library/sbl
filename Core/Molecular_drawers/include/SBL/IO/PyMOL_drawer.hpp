@@ -35,6 +35,8 @@
 
    <b>Dependency list</b>:
 
+   \li SBL/IO/Molecular_draw.hpp
+
    <b>External Dependency list</b> : 
 */
 
@@ -64,8 +66,8 @@ namespace SBL
     class PyMOL_drawer;
     
     /**
-       \addPackageInternalComponent{PyMOL, 
-       class T_PyMOL_drawer
+       \sbl_add_package_internal_class{PyMOL, 
+       \class T_PyMOL_drawer
      
        \brief  Drawer writing in PyMOL file format.
 
@@ -194,6 +196,10 @@ namespace SBL
       
       //! Sets the radius to add to any drawn sphere.
       inline void set_added_radius(double radius);
+
+      //! Sets in the output file the new radii of the input particles
+      template <class InputIterator>
+      inline void set_added_radius(double radius, InputIterator begin, InputIterator end);
 
       //! Returns the multiplicative factor used for representing infinite objects (e.g a line).
       inline double get_infinite_factor(void)const;
@@ -326,7 +332,7 @@ namespace SBL
 
     
     /**
-       \addPackageComponent{PyMOL, PyMOL_drawer,
+       \sbl_add_package_main_class{PyMOL, PyMOL_drawer,
        Drawer writing in PyMOL file format.,
 
        \details Constructed with an output stream\, it uses the output
@@ -554,6 +560,16 @@ namespace SBL
     set_added_radius(double radius)
     {
       this->m_added_radius = radius;
+    }
+      
+    template <class Dummy> 
+    template <class InputIterator>
+    void T_PyMOL_drawer<Dummy>:: 
+    set_added_radius(double radius, InputIterator begin, InputIterator end)
+    {
+      this->m_added_radius = radius;
+      *this << std::make_pair(begin, end);
+      *this << "selection =\"\"\n";
     }
 
     template <class Dummy> 

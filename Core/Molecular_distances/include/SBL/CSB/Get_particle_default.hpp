@@ -54,7 +54,7 @@ namespace SBL
     class T_Get_particle_default;
 
     /**
-       \addPackageComponent{Molecular_distances, T_Get_particle_default,
+       \sbl_add_package_main_class{Molecular_distances, T_Get_particle_default,
        Model of Distance for defining distance between two conformations,
 
        NT: should be (double\, float\, or even complex)

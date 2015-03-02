@@ -1,15 +1,16 @@
 /**
-\newCADSPackage{Maximum_clique, Here you should put an abstract of your package}
+\sbl_new_CADS_package{Maximum_clique, F. Cazals and T. Dreyfus and N. Malod-Dognin, Here you should put an abstract of your package}
 */
 
 /**
-\startPackageUserManual{Maximum_clique}
+\sbl_start_package_user_manual{Maximum_clique}
 
-\addLogoLegend{Maximum_clique}
+\sbl_add_logo_legend{Maximum_clique}
+\sbl_add_authors{F. Cazals and T.Dreyfus and N. Malod-Dognin}
 
 \tableofcontents
 
 Here, you should provide the User Manual of your package.
 
-\endPackageUserManual{Maximum_clique}
+\sbl_end_package_user_manual{Maximum_clique}
 */

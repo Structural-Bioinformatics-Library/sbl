@@ -1,11 +1,12 @@
 /**
-\newCSBPackage{Molecular_distances, Here you should put an abstract of your package}
+\sbl_new_CSB_package{Molecular_distances, F. Cazals and T. Dreyfus, Here you should put an abstract of your package}
 */
 
 /**
-\startPackageUserManual{Molecular_distances}
+\sbl_start_package_user_manual{Molecular_distances}
 
-\addLogoLegend{Molecular_distances}
+\sbl_add_logo_legend{Molecular_distances}
+\sbl_add_authors{F. Cazals and T.Dreyfus}
 
 \tableofcontents
 
@@ -28,9 +29,9 @@ Define  nn(C_i) be the conformation from B nearest to C_i, that is
 nn(C_i = arg min lrmsd(C_i, C_j) for C_j in B. A common conformation
 to A and B is a conf such that lrmsd(C_i, nn(C_i)) < t.
 
-The program reports the three sets \eql{A/B} (indices in 0..n),  \eql{B/A}
-(indices in 0..m-1), and \eql{A \cap B} (pairs of indices). The
+The program reports the three sets \sbl_eql{A/B} (indices in 0..n),  \sbl_eql{B/A}
+(indices in 0..m-1), and \sbl_eql{A \cap B} (pairs of indices). The
 cardinalities of these sets are also provided.
 
-\endPackageUserManual{Molecular_distances}
+\sbl_end_package_user_manual{Molecular_distances}
 */

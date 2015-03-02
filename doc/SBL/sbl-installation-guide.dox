@@ -9,7 +9,7 @@
 
 
 \section install-intro Introduction
-\comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 Here, you will find all the information for compiling and installing
 the \SBL library and its documentation. It is organized as follows:
@@ -25,7 +25,7 @@ the corresponding libraries,
 for compiling the library.
 
 \section install-dependencies Dependencies
-\comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 A number of generic packages rely on external dependencies, which have
 to be installed to use these packages. For a specific package, the
@@ -150,10 +150,10 @@ library.
 
 
 \section install-quick Quick Use
-\comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 \subsection install-quick-git-no-install Using SBL Without Installation
-\comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 Since the \SBL library is generic, it is possible to use it without
 any installation by cloning the read-only git repository:
@@ -172,7 +172,7 @@ so we recommend you to use this method only if you are a developer
 using the \SBL library as a header-only library.
 
 \subsection install-quick-git-install Installation from Sources
-\comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 For compiling and installing the library from sources, we use <a
 href="http://www.cmake.org/">CMake</a>. The version 2.6 or latter of
@@ -228,7 +228,7 @@ update your local git repository and to install it again.
 
 
 \section install-advanced Advanced Install
-\comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 In this section, we show the various options for compiling the
 different parts of the library, and installing it.

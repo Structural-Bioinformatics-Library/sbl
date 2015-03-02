@@ -60,7 +60,7 @@ template <class ParticleTraits>
 class T_Space_filling_model_shelling_diagram_surface_encoding_writer_pymol;
 
 /**
-   \addPackageInternalComponent{Space_filling_model_shelling_diagram_surface_encoding,
+   \sbl_add_package_internal_class{Space_filling_model_shelling_diagram_surface_encoding,
      
    \class T_Space_filling_model_shelling_diagram_surface_encoding_writer_pymol
      

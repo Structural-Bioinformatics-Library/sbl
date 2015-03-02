@@ -28,7 +28,7 @@
 /**
    \file Space_filling_model_shelling_diagram_surface_encoding_workflow.hpp
 
-   \brief Generic workflow of \refPackage{Space_filling_model_shelling_diagram_surface_encoding} for reading the command line options of the applications and running the calculations.
+   \brief Generic workflow of \sbl_ref_package{Space_filling_model_shelling_diagram_surface_encoding} for reading the command line options of the applications and running the calculations.
 
    \author Frederic Cazals and Tom Dreyfus
 
@@ -67,8 +67,8 @@ class T_Space_filling_model_shelling_diagram_surface_encoding_workflow;
 
 
 /**
-   \addPackageComponent{Space_filling_model_shelling_diagram_surface_encoding, T_Space_filling_model_shelling_diagram_surface_encoding_workflow,
-   Generic workflow of \refPackage{Space_filling_model_shelling_diagram_surface_encoding} for reading the command line options of the applications and running the calculations.,
+   \sbl_add_package_main_class{Space_filling_model_shelling_diagram_surface_encoding, T_Space_filling_model_shelling_diagram_surface_encoding_workflow,
+   Generic workflow of \sbl_ref_package{Space_filling_model_shelling_diagram_surface_encoding} for reading the command line options of the applications and running the calculations.,
 
    This workflow instantiates two loaders and four modules:
 
@@ -76,7 +76,7 @@ class T_Space_filling_model_shelling_diagram_surface_encoding_workflow;
 
     \li T_Space_filling_model_shelling_diagram_surface_encoding_workflow::Labels_loader: sets the partners'\, mediators' and extras labels.
 
-    \li T_Space_filling_model_shelling_diagram_surface_encoding_workflow::Alpha_complex_module: builds the \eql{\alpha}-complex of the input particles.
+    \li T_Space_filling_model_shelling_diagram_surface_encoding_workflow::Alpha_complex_module: builds the \sbl_eql{\alpha}-complex of the input particles.
 
     \li T_Space_filling_model_shelling_diagram_surface_encoding_workflow::Structure_classifier_module: classifies the particles following their system's labels.
 
@@ -85,7 +85,7 @@ class T_Space_filling_model_shelling_diagram_surface_encoding_workflow;
     \li T_Space_filling_model_shelling_diagram_surface_encoding_workflow::Shelling_patch_module: computes the shelling forest of particles in a binding patch.
 
 
-    \tparam Traits Traits class defining the types used in the applications of \refPackage{Space_filling_model_shelling_diagram_surface_encoding} (see T_Space_filling_model_shelling_diagram_surface_encoding_traits).  
+    \tparam Traits Traits class defining the types used in the applications of \sbl_ref_package{Space_filling_model_shelling_diagram_surface_encoding} (see T_Space_filling_model_shelling_diagram_surface_encoding_traits).  
    } 
 */
 template <class Traits>
@@ -219,12 +219,12 @@ private:
   static inline void set_annotated_molecule_for_acomplex(SBL::Modules::Module_base& module_in, 
 							 SBL::Modules::Module_base& module_out);
 
-  //! Sets the labels classifier and the \eql{\alpha}-complex for the structure classifier.
+  //! Sets the labels classifier and the \sbl_eql{\alpha}-complex for the structure classifier.
   static inline void set_labels_and_geometric_model_for_structure_classifier(SBL::Modules::Module_base& module_in, SBL::Modules::Module_base& module_out);
 
   static inline void set_particles_for_acomplex_of_partner(SBL::Modules::Module_base& module_in, SBL::Modules::Module_base& module_out);
 
-  //! Sets the \eql{\alpha}-complex of a partner for the boundary.
+  //! Sets the \sbl_eql{\alpha}-complex of a partner for the boundary.
   static inline void set_acomplex_for_boundary(SBL::Modules::Module_base& module_in, SBL::Modules::Module_base& module_out);
 
   static inline void set_is_in_patch_for_shelling_of_partner(SBL::Modules::Module_base& module_in, SBL::Modules::Module_base& module_out);

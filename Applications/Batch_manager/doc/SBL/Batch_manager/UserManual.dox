@@ -1,23 +1,23 @@
 /**
-\newDataPackage{Batch_manager, F. Cazals and T. Dreyfus,  This package provides tools to automate the execution of a given program on a collection of datasets\, while varying parameters.}
+\sbl_new_Data_package{Batch_manager, F. Cazals and T. Dreyfus,  This package provides tools to automate the execution of a given program on a collection of datasets\, while varying parameters.}
 */
 
 /**
-\startPackageUserManual{Batch_manager}
+\sbl_start_package_user_manual{Batch_manager}
 
-\addAuthors{F. Cazals and T. Dreyfus}
+\sbl_add_authors{F. Cazals and T. Dreyfus}
 
-\addLogoLegend{Batch_manager}
+\sbl_add_logo_legend{Batch_manager}
 
 \tableofcontents
 
 
 \section sec-batch-manager-goals  Goals: Managing Computer Experiments
-\comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 
 \subsection sec-batch-manager-goals-overall-goals Overall Goals
-\comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 A typical computer experiment consists of rounds, including:
 
@@ -31,11 +31,11 @@ program, in general using various parameter sets.
 
 The current package provides a solution to handle the first two steps
 using a file specifying how to run the computer experiment. For the
-third one, the user is referred to the \refPackage{PALSE} package.
+third one, the user is referred to the \sbl_ref_package{PALSE} package.
 
 
 \section sec-batch-manager-using Using the Batch Manager
-\comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 The whole package is written using Python. 
 
@@ -46,11 +46,11 @@ are created.  Finally, section \ref sec-batch-manager-using-output explain how
 to run batches. 
 
 \subsection sec-batch-manager-using-prereqs Pre-requisites
-\comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 
 \subsubsection  sec-batch-manager-using-input-dataset Dataset
-\comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 <b> Dataset.</b> A <em>dataset</em> is a coherent collection of
 files, meant for processing by a given executable, say P.exe in the
@@ -69,7 +69,7 @@ database.
 
 
 \subsubsection  sec-batch-manager-using-prereqs-run-specification Run Specification
-\comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 We wish to run the executable P.exe on a dataset. Also assume that
 P.exe has a number of command-line options, complying with the
@@ -101,7 +101,7 @@ specification tuples -- see section \ref sec-batch-manager-using-input.
 
 
 \subsubsection  sec-batch-manager-using-prereqs-ifo Input File Options
-\comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 When the argument of an option is an input file, the option is termed
 an <em> Input File Option </em> (IFO). The number of IFO of an
@@ -146,8 +146,8 @@ IFO-ASSOC-RULE unary
 \endverbatim
 
 \li <em> combinatorial </em> rule : when an executable has an arity
-\eql{k > 1} with a dataset of \eql{n \geq k} files, a \eql{k}-tuple
-of name-value-pairs is created for all \eql{\{n\choose k\}}
+\sbl_eql{k > 1} with a dataset of \sbl_eql{n \geq k} files, a \sbl_eql{k}-tuple
+of name-value-pairs is created for all \sbl_eql{\{n\choose k\}}
 possible combinations of files in the input dataset. 
 
 \verbatim 
@@ -155,8 +155,8 @@ IFO-ASSOC-RULE combinatorial
 \endverbatim
 
 \li <em> cartesian-product </em> rule : when an executable has an
-arity \eql{k > 1} with a dataset of \eql{n \geq k} files, a
-\eql{k}-tuple of name-value-pairs is created per run for all \eql{n^k}
+arity \sbl_eql{k > 1} with a dataset of \sbl_eql{n \geq k} files, a
+\sbl_eql{k}-tuple of name-value-pairs is created per run for all \sbl_eql{n^k}
 possible tuples of files in the input dataset. Note that this options
 only makes sense provided that the ordering of files matters.
 
@@ -165,7 +165,7 @@ IFO-ASSOC-RULE cartesian-product
 \endverbatim
 
 \li <em> common-regex </em> rule : when an executable has an arity
-\eql{k > 1}, a \eql{k}-tuple of name-value-pairs is created per run
+\sbl_eql{k > 1}, a \sbl_eql{k}-tuple of name-value-pairs is created per run
 for all possible combination of files in the input dataset that share
 a common given regular expression.
 
@@ -183,7 +183,7 @@ IFO-ASSOC-RULE common-regex "_instance_\d"
 
 
 \subsubsection  sec-batch-manager-using-prereqs-nfo Non-input File Options
-\comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 When the argument of an option is not an input file, the option is
 termed a <em> Non-input File Option </em> (NFO). The following
@@ -241,7 +241,7 @@ therefore defining the list of possible combinations of NFO.
 >>>>>>> a29faa594e6dac27b5bdeab6629e6a76e1c2d6e4
 
 \subsubsection sec-batch-manager-using-prereqs-run-spec-file Run Specification File
-\comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 A <em> run specification file </em> is a file specifying the IFO and
 NFO options just discussed.  Each command line of the specification
@@ -262,7 +262,7 @@ Example run specification files are given in the section \ref
 sec-batch-manager-using-examples
 
 \subsubsection sec-batch-manager-using-prereqs-batches Batches
-\comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 A <em> batch </em> is the association of a dataset and a run
 specification file: the files in the dataset are used for filling the
@@ -294,7 +294,7 @@ In fact, when running a batch, the output directory is created, and
 the executable is run from this output directory.
 
 \subsubsection sec-batch-manager-using-prereqs-batch-splitting Splitting Batches
-\comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 A  batch can be split into smaller batches, in three ways:
 
@@ -319,7 +319,7 @@ invariant options. See section \ref
 sec-batch-manager-using-example-datageneration-run for an example.
 
 \subsection sec-batch-manager-using-input Input: Dataset and Run Specifications
-\comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 Creating a batch requires two inputs:
 
@@ -350,7 +350,7 @@ batch.load_run_specification("run-specification.txt")
 
 
 \subsection sec-batch-manager-using-output Output: Runs of Batches
-\comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 Once a batch is created and associated to a dataset and a run
 specification ensemble, one can run the batch, i.e running all the
@@ -386,28 +386,40 @@ is replaced by the number of the instance of the execution that
 generated this data.
 
 <<<<<<< HEAD
+<<<<<<< HEAD
 =======
 <<<<<<< HEAD
 =======
 >>>>>>> a29faa594e6dac27b5bdeab6629e6a76e1c2d6e4
 \toblue{If one wants to create scripts for running each execution
+=======
+\sbl_begin{blue}
+If one wants to create scripts for running each execution
+>>>>>>> origin/develop
 separately (e.g when using other systems for running the batch, as <a
 href="http://www.delafond.org/traducmanfr/man/man1/qsub.1.html"> QSUB
 </a>), the method make_scripts create one executable python script for
-each execution:}
+each execution:
+\sbl_end{blue}
 
 \verbatim
 batch.make_scripts()
 \endverbatim
 
-\toblue{ This will print in the output directory of the batch one file
+\sbl_begin{blue}
+This will print in the output directory of the batch one file
 per execution with the name <b>
 run_\<output_directory_name\>_\<index\> </b>, where the index
+<<<<<<< HEAD
 identifies the execution among all the executions of the batch.}
 <<<<<<< HEAD
 =======
 >>>>>>> origin/develop
 >>>>>>> a29faa594e6dac27b5bdeab6629e6a76e1c2d6e4
+=======
+identifies the execution among all the executions of the batch.
+\sbl_end{blue}
+>>>>>>> origin/develop
 
 
 Finally, it is possible to split a batch as mentioned in section \ref
@@ -458,22 +470,26 @@ output filenames.
 
 
 \subsection sec-batch-manager-using-examples Examples
-\comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 In the following, we present three examples using
-\refPackage{Batch_manager} : the first one manually specifies a batch;
+\sbl_ref_package{Batch_manager} : the first one manually specifies a batch;
 the second one uses a run specification file to specify calculations;
 the third one uses two specification files to couple a step of data
 creation and a step of data processing.
 
 \subsubsection sec-batch-manager-using-example-simple-run Specifying the Runs of a Batch
-\comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 This example shows how to specify one run of an application computing
 the volume of a molecular structure, and run the batch. 
 
 <<<<<<< HEAD
+<<<<<<< HEAD
 \li <b> batch-simple-example.py </b> : python script using the \refPackage{Batch_manager} for computing the volume of one given molecular structure.
+=======
+\li <b> batch-simple-example.py </b> : python script using the \sbl_ref_package{Batch_manager} for computing the volume of one given molecular structure.
+>>>>>>> origin/develop
 
 =======
 <<<<<<< HEAD
@@ -485,7 +501,7 @@ the volume of a molecular structure, and run the batch.
 \include batch-simple-example.py
 
 \subsubsection sec-batch-manager-using-example-dataset-run Specifying a Batch over a Dataset using one Specification File
-\comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 This example shows how to specify a batch using a run specification
 file and a dataset, then how to split the batch, and then run the
@@ -504,7 +520,7 @@ structure. The second file is the python script running the batches.
 
 \include batch-vorlume-pdb.spec
 
-\li <b> batch-dataset-example.py </b> : python script using the \refPackage{Batch_manager} for computing the volume of molecular structures in a given dataset.
+\li <b> batch-dataset-example.py </b> : python script using the \sbl_ref_package{Batch_manager} for computing the volume of molecular structures in a given dataset.
 
 <<<<<<< HEAD
 =======
@@ -513,9 +529,9 @@ structure. The second file is the python script running the batches.
 \include batch-dataset-example.py
 
 \subsubsection sec-batch-manager-using-example-datageneration-run Coupling Data Generation and Processing with two Specification Files
-\comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-In this example, \refPackage{Batch_manager} is first used to generate
+In this example, \sbl_ref_package{Batch_manager} is first used to generate
 data using one executable (dumping a collection of balls into a file),
 and then to process these data using a second executable (computing
 the volume of the union of balls generated).
@@ -545,7 +561,11 @@ and fourth, the main python script.
 \include batch-vorlume-txt.spec
 
 <<<<<<< HEAD
+<<<<<<< HEAD
 \li <b> batch-create-and-run-example.py </b> : python script using the \refPackage{Batch_manager} for generating random 3D balls and computing the volume of their union.
+=======
+\li <b> batch-create-and-run-example.py </b> : python script using the \sbl_ref_package{Batch_manager} for generating random 3D balls and computing the volume of their union.
+>>>>>>> origin/develop
 
 \include batch-create-and-run-example.py
 =======
@@ -571,9 +591,9 @@ and fourth, the main python script.
 >>>>>>> a29faa594e6dac27b5bdeab6629e6a76e1c2d6e4
 
 \section sec-batch-manager-code Programmer's Workflow
-\comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-In addition to Batch_manager::BM_Batch, the \refPackage{Batch_manager}
+In addition to Batch_manager::BM_Batch, the \sbl_ref_package{Batch_manager}
 package involves four main classes:
 
 \li Batch_manager::BM_Dataset : a class to list the file names in the
@@ -606,10 +626,10 @@ specifications, and, Batch_manager::BM_Run_specification_ensemble::run
 which executes all the runs specified in the ensemble.
 
 \section sec-batch-manager-faq FAQ
-\comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 \subsection sec-batch-manager-faq-output-files My output files are created in the dataset directory
-\comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 As mentioned in the section \ref sec-batch-manager-code, when loading
 a dataset, the absolute path to each input file is stored. When
@@ -618,7 +638,7 @@ make sure to remove the directory prefix, so as to keep the filename
 only.
 
 
-\endPackageUserManual{Batch_manager}
+\sbl_end_package_user_manual{Batch_manager}
 
 */
 <<<<<<< HEAD

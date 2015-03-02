@@ -64,21 +64,21 @@ namespace SBL
     class T_Primitive_labels_loader;
 
     /**
-       \addLoader{MolecularSystemLabelsTraits, T_Primitive_labels_loader,
+       \sbl_add_loader{MolecularSystemLabelsTraits, T_Primitive_labels_loader,
        Loader for systems' labels specification.,
        
        \details 
 
        The molecular systems's labels are defined by the concept
-       \refPackage{MolecularSystemLabelsTraits}. That is\, a model of
-       \refPackage{MolecularSystemLabelsTraits} defines the type \em
+       \sbl_ref_package{MolecularSystemLabelsTraits}. That is\, a model of
+       \sbl_ref_package{MolecularSystemLabelsTraits} defines the type \em
        System_label which enumerates all the different labels of one
        category (partners or mediators or extras). A model of
-       \refPackage{MolecularSystemLabelsTraits} describing the
+       \sbl_ref_package{MolecularSystemLabelsTraits} describing the
        partners (resp. mediators or extras) is said to follows the \em
-       \TParam{PartnerLabelsTraits} concept
-       (resp. \TParam{MediatorLabelsTraits} or
-       \TParam{ExtraLabelsTraits} concept).
+       \sbl_tparam{PartnerLabelsTraits} concept
+       (resp. \sbl_tparam{MediatorLabelsTraits} or
+       \sbl_tparam{ExtraLabelsTraits} concept).
 
        This loader allows to load the specifications for each label's category.
 

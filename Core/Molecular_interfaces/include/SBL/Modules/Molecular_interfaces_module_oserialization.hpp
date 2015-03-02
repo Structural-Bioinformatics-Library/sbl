@@ -54,7 +54,7 @@ namespace SBL
     template <class MolecularInterfaceBuilder> class T_Tricolor_interface_oserialization;
 
     /**
-       \addPackageInternalComponent{Molecular_interfaces, 
+       \sbl_add_package_internal_class{Molecular_interfaces, 
 
        \class T_Bicolor_interface_oserialization
 
@@ -137,7 +137,7 @@ namespace SBL
     };//end class T_Bicolor_interface_oserialization;
 
     /**
-       \addPackageInternalComponent{Molecular_interfaces, 
+       \sbl_add_package_internal_class{Molecular_interfaces, 
 
        \class T_Mediated_interface_oserialization
 
@@ -222,7 +222,7 @@ namespace SBL
     };//end class T_Mediated_interface_oserialization;
 
     /**
-       \addPackageInternalComponent{Molecular_interfaces, 
+       \sbl_add_package_internal_class{Molecular_interfaces, 
 
        \class T_Tricolor_interface_oserialization
 

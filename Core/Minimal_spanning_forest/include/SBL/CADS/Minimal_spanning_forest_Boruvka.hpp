@@ -70,10 +70,8 @@ namespace SBL
     class T_Minimal_spanning_forest_Boruvka;
 
     /**
-       \addPackageComponent{Maximum_clique,
-       \class T_Minimal_spanning_forest_Boruvka
-     
-       \brief Minimal Spanning Forest algorithm
+       \sbl_add_package_main_class{Maximum_clique, T_Minimal_spanning_forest_Boruvka,
+       Minimal Spanning Forest algorithm,
 
        \details  Tells something on the algorithm
 

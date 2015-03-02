@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 // Copyright (c) 2008-2014 Inria Sophia Antipolis - Méditerranée (France).
 // All rights reserved.
 //
@@ -461,6 +462,378 @@ namespace SBL
     }
 
     template <class ModuleTraits>
+=======
+// Copyright (c) 2008-2014 Inria Sophia Antipolis - Méditerranée (France).
+// All rights reserved.
+//
+// This file is part of the STRUCTURAL BIOINFORMATICS LIBRARY (SBL, see http://sbl.inria.fr).
+// Inria freely grants, for the duration of the copyright, the worldwide non-exclusive right
+// to use this file for non-commercial research purposes only.
+// This file remains at your institution and is not published, distributed, 
+// or otherwise transferred or made available to other than institution employees
+// and students involved in research under your supervision.
+//
+// NO COMMERCIAL USE, EXPLOITATION NOR DISTRIBUTION IS AUTHORIZED BY THIS LICENSE. 
+// PLEASE CONTACT Inria IF SUCH USE IS DESIRED (sbl-contact@inria.fr).
+//
+// This file is provided "as is" and user undertakes to use the file on its own and entire liability. 
+// Any express or implied warranties, including, but not limited to, the implied warranties of merchantability 
+// and fitness for a particular purpose are disclaimed.
+//
+// You should have received a copy of the license along with SBL (see LICENSE.txt). 
+// If not, see <http://sbl.inria.fr/license>
+//
+// Author(s)     : Frédéric Cazals <frederic.cazals@inria.fr>
+//                 Tom Dreyfus <tom.dreyfus@inria.fr>
+//                
+//                
+#ifndef _SBL_MODULES_MOLECULAR_STRUCTURE_CLASSIFIER_MODULE_HPP_
+#define _SBL_MODULES_MOLECULAR_STRUCTURE_CLASSIFIER_MODULE_HPP_
+
+/** \file Molecular_structure_classifier_module.hpp
+   \brief Module classifying the particles of a molecular structure following their system's labels.
+   \author Frederic Cazals and Tom Dreyfus
+   \details 
+   <b>Namespace</b>: Modules\n
+
+   <b>Dependency level</b>: 0\n
+
+   <b>Dependency list</b>: None\n
+ 
+   <b>External Dependency list</b> :
+
+*/
+
+#ifndef _SBL_MODULES_MODULE_BASE_HPP_
+#include <SBL/Modules/Module_base.hpp>
+#endif
+
+#ifndef _BOOST_ARCHIVE_XML_OARCHIVE_HPP_
+#include <boost/archive/xml_oarchive.hpp>
+#endif
+#ifndef _BOOST_SERIALIZATION_MAP_HPP_
+#include <boost/serialization/map.hpp>
+#endif
+
+#ifndef _BOOST_SERIALIZATION_VECTOR_HPP_
+#include <boost/serialization/vector.hpp>
+#endif
+
+#ifndef _BOOST_SERIALIZATION_LIST_HPP_
+#include <boost/serialization/list.hpp>
+#endif
+
+#ifndef _BOOST_SERIALIZATION_UTILITY_HPP_
+#include <boost/serialization/utility.hpp>
+#endif
+
+namespace SBL
+{
+
+  namespace Modules
+  {
+
+    //List of classes
+    template <class ModuleTraits>
+    class T_Molecular_structure_classifier_module;
+
+    /**
+       \sbl_add_module{Molecular_structure_classifier, T_Molecular_structure_classifier_module,
+       Module classifying the particles of a molecular structure following their system's labels.,
+
+       \details Classifying atoms and contacts between atoms has two aspects:       
+
+       \li the geometric models level: one wishes to find all the
+       contacts in a molecular model. The
+       \sbl_ref_package{Molecular_model_classifier} provides different
+       geometric model classifiers. In particular\, the
+       SBL::CSB::T_Molecular_model_classifier_for_alpha_complex class
+       is used when the geometric model is an \sbl_eql{\alpha}-complex.
+
+       \li the systems level: one wishes to find all the particles
+       belonging to a given partner\, or all contacts between particles of
+       two different partners. The
+       \sbl_ref_package{Molecular_structure_classifier} provides the
+       SBL::CSB::T_Molecular_structure_classifier<\sbl_tparam{ParticleWithSystemLabelTraits}\,
+       \sbl_tparam{MolecularModelClassifier}> class to classify the particles
+       endowed with a partner's label. The second template parameter
+       is a model classifier used to classify the contacts in the
+       molecular model.
+
+       The input molecular model can be set using the method
+       T_Molecular_structure_classifier_module::get_molecular_model\,
+       that returns a reference over a pointer on the input geometric
+       moel. 
+
+       The system's label of a particle is determined by a system's
+       label classifier. There is one classifier for each category of
+       system's label\, that are partners\, mediators and extras. These
+       can be set using the methods
+       T_Molecular_structure_classifier_module::get_partner_classifier\,
+       T_Molecular_structure_classifier_module::get_mediator_classifier
+       and
+       T_Molecular_structure_classifier_module::get_extra_classifier
+       . For moredetails on these primitive labels classifier\, see
+       \sbl_ref_package{MolecularSystemLabelsTraits}.
+
+
+       \tparam ModuleTraits Traits class defining the type
+       T_Molecular_structure_classifier_module::Molecular_structure_classifier.
+       }
+    */
+    template <class ModuleTraits>
+    class T_Molecular_structure_classifier_module : public SBL::Modules::Module_base
+    {
+
+      //Types
+
+    public:
+  
+      typedef T_Molecular_structure_classifier_module<ModuleTraits>  Self;
+  
+      typedef SBL::Modules::Module_base                              Base;
+
+      //! \name Traits Requirements
+      //! @{
+
+    public:
+
+      //! \copydoc SBL::CSB::T_Molecular_structure_classifier
+      typedef typename ModuleTraits::Molecular_structure_classifier  Molecular_structure_classifier;
+
+      //! @}
+      //! \name Other Types
+      //! @{
+
+    public:
+
+      //! \copydoc SBL::CSB::T_Molecular_structure_classifier::Molecular_model_classifier
+      typedef typename Molecular_structure_classifier::Molecular_model_classifier          Molecular_model_classifier;
+
+      //! \copydoc SBL::CSB::T_Molecular_structure_classifier::Molecular_model
+      typedef typename Molecular_model_classifier::Molecular_model                         Molecular_model;
+
+      //! \copydoc SBL::CSB::T_Molecular_structure_classifier::Partner_label_classifier
+      typedef typename Molecular_structure_classifier::Partner_label_classifier            Partner_label_classifier;
+
+      //! \copydoc SBL::CSB::T_Molecular_structure_classifier::Mediator_label_classifier
+      typedef typename Molecular_structure_classifier::Mediator_label_classifier           Mediator_label_classifier;
+
+      //! \copydoc SBL::CSB::T_Molecular_structure_classifier::Extra_label_classifier
+      typedef typename Molecular_structure_classifier::Extra_label_classifier              Extra_label_classifier;
+      
+      //! @}
+      //! \name Attributes
+      //! @{
+
+    private:
+
+      //! Input molecular model.
+      Molecular_model*                m_molecular_model;
+
+      //! Input partner's label classifier.
+      Partner_label_classifier*       m_partner_classifier;
+
+      //! Input mediator's label classifier.
+      Mediator_label_classifier*      m_mediator_classifier;
+
+      //! Input extra's label classifier.
+      Extra_label_classifier*         m_extra_classifier;
+
+      //! Output model classifier.
+      Molecular_model_classifier*     m_model_classifier;
+
+      //! Output structure classifier.
+      Molecular_structure_classifier* m_structure_classifier;
+
+      //! \cond INTERNAL_PUBLIC_METHODS
+
+      //! @}
+      //! \name Constructors / Destructors
+      //! @{
+    
+    public:
+
+      //! Constructs the module with default parameters, and no input / output..
+      inline T_Molecular_structure_classifier_module(void);
+
+      //! Constructs the module by cloning the parameters but not the input / output.
+      inline T_Molecular_structure_classifier_module(const Self& other);
+
+      //! Deletes the model and structure classifiers.
+      inline ~T_Molecular_structure_classifier_module(void);
+
+      //! \endcond
+
+      //! @}
+      //! \name Input Accessors
+      //! @{
+    
+    public:
+
+      //! Reference to a pointer over the input molecular model.
+      inline Molecular_model*& get_molecular_model(void);
+
+      //! Reference to a pointer over the input partner's labels classifier.
+      inline Partner_label_classifier*& get_partner_classifier(void);
+
+      //! Reference to a pointer over the input mediator's labels classifier.
+      inline Mediator_label_classifier*& get_mediator_classifier(void);
+
+      //! Reference to a pointer over the input extra's labels classifier.
+      inline Extra_label_classifier*& get_extra_classifier(void);
+
+      //! @}
+      //! \name Output Accessors
+      //! @{
+    
+    public:
+
+      //! Const reference to the output structure classifier.
+      inline const Molecular_structure_classifier& get_classifier(void)const;
+
+      //! Reference to the output structure classifier.
+      inline Molecular_structure_classifier& get_classifier(void);
+
+      //! @}
+      //! \name Mandatory Requirements
+      //! @{
+    
+    public:
+
+      //! \copydoc SBL::Modules::Module_base::run
+      inline void run(bool verbose, std::ostream& out);
+
+      //! \copydoc SBL::Modules::Module_base::is_runnable
+      inline bool is_runnable(void)const;
+
+      //! \copydoc SBL::Modules::Module_base::statistics
+      inline void statistics(std::ostream& out);
+
+      //! \copydoc SBL::Modules::Module_base::clone
+      inline Self* clone(void)const;
+
+      //! \copydoc SBL::Modules::Module_base::get_name
+      inline std::string get_name(void)const;
+
+      //! @}
+      //! \name Optional Requirements
+      //! @{
+    
+    public:
+
+      //! \copydoc SBL::Modules::Module_base::check_options
+      inline bool check_options(std::string& message)const;
+
+      //! \copydoc SBL::Modules::Module_base::get_output_prefix
+      inline std::string get_output_prefix(void)const;
+
+      //! \copydoc SBL::Modules::Module_base::report
+      inline void report(const std::string& prefix);
+
+      //! @}
+      //! \name Internal Methods
+      //! @{
+
+    private:
+
+      //! Construct the classifier.
+      inline void run(Molecular_model& model,
+		      Partner_label_classifier& partner_classifier, 
+		      Mediator_label_classifier& mediator_classifier,
+		      Extra_label_classifier& extra_classifier);
+
+      //! @}
+      
+    };//end class T_Molecular_structure_classifier_module
+
+    //Implementation
+
+    //! \cond INTERNAL_PUBLIC_METHODS
+
+    template <class ModuleTraits>
+    T_Molecular_structure_classifier_module<ModuleTraits>::
+    T_Molecular_structure_classifier_module(void)
+      : m_model_classifier(NULL),
+	m_structure_classifier(NULL)
+    {
+
+    }
+
+    template <class ModuleTraits>
+    T_Molecular_structure_classifier_module<ModuleTraits>::
+    T_Molecular_structure_classifier_module(const Self& other)
+      : m_model_classifier(NULL),
+	m_structure_classifier(NULL)
+    {
+    }
+
+    template <class ModuleTraits>
+    T_Molecular_structure_classifier_module<ModuleTraits>::
+    ~T_Molecular_structure_classifier_module(void)
+    {
+      if(this->m_model_classifier != NULL)
+	delete this->m_model_classifier;
+      this->m_model_classifier = NULL;
+      if(this->m_structure_classifier != NULL)
+	delete this->m_structure_classifier;
+      this->m_structure_classifier = NULL;
+    }
+
+    //! \endcond
+
+    template <class ModuleTraits>
+    typename T_Molecular_structure_classifier_module<ModuleTraits>::Molecular_model*&
+    T_Molecular_structure_classifier_module<ModuleTraits>::
+    get_molecular_model(void)
+    {
+      return this->m_molecular_model;
+    }
+
+    template <class ModuleTraits>
+    typename T_Molecular_structure_classifier_module<ModuleTraits>::Partner_label_classifier*&
+    T_Molecular_structure_classifier_module<ModuleTraits>::
+    get_partner_classifier(void)
+    {
+      return this->m_partner_classifier;
+    }
+
+    template <class ModuleTraits>
+    typename T_Molecular_structure_classifier_module<ModuleTraits>::Mediator_label_classifier*&
+    T_Molecular_structure_classifier_module<ModuleTraits>::
+    get_mediator_classifier(void)
+    {
+      return this->m_mediator_classifier;
+    }
+
+    template <class ModuleTraits>
+    typename T_Molecular_structure_classifier_module<ModuleTraits>::Extra_label_classifier*&
+    T_Molecular_structure_classifier_module<ModuleTraits>::
+    get_extra_classifier(void)
+    {
+      return this->m_extra_classifier;
+    }
+
+    template <class ModuleTraits>
+    const typename T_Molecular_structure_classifier_module<ModuleTraits>::Molecular_structure_classifier&
+    T_Molecular_structure_classifier_module<ModuleTraits>::
+    get_classifier(void)const
+    {
+      assert(this->m_structure_classifier != NULL);
+      return *this->m_structure_classifier;
+    }
+
+    template <class ModuleTraits>
+    typename T_Molecular_structure_classifier_module<ModuleTraits>::Molecular_structure_classifier&
+    T_Molecular_structure_classifier_module<ModuleTraits>::
+    get_classifier(void)
+    {
+      assert(this->m_structure_classifier != NULL);
+      return *this->m_structure_classifier;
+    }
+
+    template <class ModuleTraits>
+>>>>>>> origin/develop
     void
     T_Molecular_structure_classifier_module<ModuleTraits>::
     report(const std::string& prefix)

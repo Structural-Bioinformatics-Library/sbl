@@ -51,7 +51,7 @@ namespace SBL
     class T_Tricolor_interface_data_structure_base;
 
     /**
-       \addPackageInternalComponent{Molecular_interfaces,
+       \sbl_add_package_internal_class{Molecular_interfaces,
      
        \class T_Tricolor_interface_data_structure_base
 

@@ -1,4 +1,4 @@
-//! \addExecutableToApplications{sbl-persistence-diagram.exe, Computes the persistence diagram from a collection of weighted edges, and compute the evolution of the connected components, Persistence_diagram}
+//! \sbl_add_executable_to_Applications{sbl-persistence-diagram.exe, Computes the persistence diagram from a collection of weighted edges, and compute the evolution of the connected components, Persistence_diagram}
 
 #include "Persistence_diagram_traits.hpp"
 

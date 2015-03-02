@@ -85,7 +85,7 @@ namespace SBL
     class T_PDB_file_loader;
 
     /**
-       \addLoader{FileLoader, T_PDB_file_loader,
+       \sbl_add_loader{FileLoader, T_PDB_file_loader,
        Loader for one or more PDB files\, even listed in a file.,
 
        \details The different options are:
@@ -93,7 +93,7 @@ namespace SBL
        \li Load of one\, n or a list of PDB files\,
 
        \li Possibility to discard or not the hydrogen atoms (discarded by default) are discarded\, see
-       \refdef{def-atomic-radii\, atomic group radii}.
+       \sbl_ref{def-atomic-radii\, atomic group radii}.
 
        \li Possibility to select atoms following their occupancy
        factor. By default\, the atoms are loaded regardless their

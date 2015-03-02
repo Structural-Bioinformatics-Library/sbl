@@ -5,7 +5,7 @@
 \tableofcontents
 
 \section home-introduction Introduction
-\comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 The Structural Bioinformatics Library (\SBL) is a generic C++/python
 library providing combinatorial, geometric and topological tools to
@@ -47,7 +47,7 @@ interconnected modules.  Modules are C++ classes parameterized by
 classes from the \SBLC and \SBLM.
 
 \section  home-introduction-end-user The SBL for end-users
-\comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 
 For end users, the \SBL provides portable applications running on most
@@ -76,7 +76,7 @@ flexibility.</li>
 
 
 \section  home-introduction-developers The SBL for developers
-\comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 
 Development with the \SBL can occur at two levels.
@@ -115,7 +115,7 @@ instantiating low level classes. In fact, once modules are available,
 designing an application merely consists of connecting modules.
 
 \section  home-introduction-interoperability Interoperability
-\comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 
 The \SBL is interoperable with existing
@@ -143,7 +143,7 @@ Dynamics</a> and <a href="http://www.pymol.org">Pymol</a>.</li>
 
 
 \section  home-introduction-releases Releases, distribution, and licence
-\comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 
 The \SBL is released under a proprietary open source licence. In a
@@ -173,7 +173,7 @@ Bugzilla is used to handle user's feedback and bug tracking.
 
 
 \section  home-introduction-others Other Resources
-\comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 Six important resources are the following ones:
 

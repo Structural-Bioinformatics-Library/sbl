@@ -28,7 +28,7 @@
 /**
    \file Space_filling_model_interface_workflow.hpp
 
-   \brief Generic workflow of \refPackage{Space_filling_model_interface} for reading the command line options of the applications and running the calculations.
+   \brief Generic workflow of \sbl_ref_package{Space_filling_model_interface} for reading the command line options of the applications and running the calculations.
    \author Frederic Cazals and Tom Dreyfus
 
 */
@@ -63,8 +63,8 @@ class T_Space_filling_model_interface_workflow;
 
 
 /**
-   \addPackageComponent{Space_filling_model_interface, T_Space_filling_model_interface_workflow, 
-    Generic workflow of \refPackage{Space_filling_model_interface} for reading the command line options of the applications and running the calculations.,  
+   \sbl_add_package_main_class{Space_filling_model_interface, T_Space_filling_model_interface_workflow, 
+    Generic workflow of \sbl_ref_package{Space_filling_model_interface} for reading the command line options of the applications and running the calculations.,  
 
     \details This workflow instantiates two loaders and four modules:
 
@@ -72,7 +72,7 @@ class T_Space_filling_model_interface_workflow;
 
     \li T_Space_filling_model_interface_workflow::Labels_loader: sets the partners'\, mediators' and extras labels.
 
-    \li T_Space_filling_model_interface_workflow::Alpha_complex_module: builds the \eql{\alpha}-complex of the input particles.
+    \li T_Space_filling_model_interface_workflow::Alpha_complex_module: builds the \sbl_eql{\alpha}-complex of the input particles.
 
     \li T_Space_filling_model_interface_workflow::Structure_classifier_module: classifies the particles following their system's labels.
 
@@ -80,7 +80,7 @@ class T_Space_filling_model_interface_workflow;
 
     \li T_Space_filling_model_interface_workflow::Interfaces_module: builds the binary interfaces between  each pair of partners having an interface.
 
-    \tparam Traits Traits class defining the types used in the applications of \refPackage{Space_filling_model_interface} (see T_Space_filling_model_interface_traits).  
+    \tparam Traits Traits class defining the types used in the applications of \sbl_ref_package{Space_filling_model_interface} (see T_Space_filling_model_interface_traits).  
 
    }
 */
@@ -164,7 +164,7 @@ private :
   static inline void set_annotated_molecule_for_acomplex(SBL::Modules::Module_base& module_in, 
 							 SBL::Modules::Module_base& module_out);
 
-  //! Sets the labels classifier and the \eql{\alpha}-complex for the structure classifier.
+  //! Sets the labels classifier and the \sbl_eql{\alpha}-complex for the structure classifier.
   static inline void set_labels_and_geometric_model_for_structure_classifier(SBL::Modules::Module_base& module_in, SBL::Modules::Module_base& module_out);
 
   //! Sets the alpha-complex with labels over the particles for BSA calculations.

@@ -1,5 +1,16 @@
 
 
+Support from Inria
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+CP Feb 2015: possible creation of Inria soft, a structure aiming at
+helping make soft perennial. may involve industrial partners, caisse
+des depots etc.
+
+NB: TRL, US std to assess the maturity of a technology.
+Yves Bertot says: the Inria CE scale covers the first 2 (maybe 3) levels.
+
+
 Pharma misc
 %%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 

@@ -1,30 +1,30 @@
 /**
-\newSFMPackage{Space_filling_model_shelling_diagram_comparison, F. Cazals and T. Dreyfus and N. Malod-Dognin, Space_filling_model_shelling_diagram_comparison is a package of applications focusing on the comparison of  binding patches as computed in Space_filling_model_shelling_diagram_surface_encoding. In particular\, the binding patches may be compared from a geometric of topological standpoint\, the latter being more lenient than the former.} 
+\sbl_new_SFM_package{Space_filling_model_shelling_diagram_comparison, F. Cazals and T. Dreyfus and N. Malod-Dognin, Space_filling_model_shelling_diagram_comparison is a package of applications focusing on the comparison of  binding patches as computed in Space_filling_model_shelling_diagram_surface_encoding. In particular\, the binding patches may be compared from a geometric of topological standpoint\, the latter being more lenient than the former.} 
 */
 
 /**
-\startPackageUserManual{Space_filling_model_shelling_diagram_comparison}
+\sbl_start_package_user_manual{Space_filling_model_shelling_diagram_comparison}
 
-\addAuthors{F. Cazals and T. Dreyfus and N. Malod-Dognin}
+\sbl_add_authors{F. Cazals and T. Dreyfus and N. Malod-Dognin}
 
-\addLogoLegend{Space_filling_model_shelling_diagram_comparison}
+\sbl_add_logo_legend{Space_filling_model_shelling_diagram_comparison}
 
 \tableofcontents
 
 \section sec-compatch-goals  Goals: Comparing Binding Patches
-\comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 A <em>binding patch</em> (patch for short) of a molecular model is a
 set of atoms involved in an interaction with a partner in a complex,
 as defined in the applications of \sfmsdencoding.
 
-The classical way to compare two patches \eql{P_1} and \eql{P_2}
-consists of finding subsets of atoms \eql{M_1\subset P_1} and
-\eql{M_2\subset P_2}, in one-to-one correspondence -- in particular
-\eql{M_1} and \eql{M_2} are of the same size, in such a way that there
-exists a rigid motion superimposing \eql{M_1} onto \eql{M_2}.  The
+The classical way to compare two patches \sbl_eql{P_1} and \sbl_eql{P_2}
+consists of finding subsets of atoms \sbl_eql{M_1\subset P_1} and
+\sbl_eql{M_2\subset P_2}, in one-to-one correspondence -- in particular
+\sbl_eql{M_1} and \sbl_eql{M_2} are of the same size, in such a way that there
+exists a rigid motion superimposing \sbl_eql{M_1} onto \sbl_eql{M_2}.  The
 quality of such a match is typically assessed using the
-\refdef{def-rmsd,least RMSD}.
+\sbl_ref{def-rmsd,least RMSD}.
 
 
 This approach has two main limitations:
@@ -37,7 +37,7 @@ flexible deformations.
 
 \sfmsdcomparison gets around these two difficulties by proposing structural
 comparisons favoring either geometric or topological features, as
-illustrated on Fig.  \reffig{ fig-lego-interface-flat-curved-montage}.
+illustrated on Fig.  \sbl_ref{ fig-lego-interface-flat-curved-montage}.
 
 To present them, recall that \sfmsdencoding computes a topological encoding
 of binding patches, by aggregating the atoms of a binding patch into
@@ -45,44 +45,44 @@ of binding patches, by aggregating the atoms of a binding patch into
 located at a fixed distance of the binding patch boundary.  The
 relative position of these shells yields an encoding of the patch as
 an ordered tree known as the <em> atom shelling tree</em>, see
-Fig. \reffig{fig-shelling-tree}.
+Fig. \sbl_ref{fig-shelling-tree}.
 
 The fact that the tree is ordered is important: using dynamic
 programming, ordered trees can be compared via a simple operation
 known as the Tree Edit Distance \cite bille2005survey .  In a nutshell,
 the TED algorithm is a generic algorithm computing the cost of
-morphing a tree \eql{T_1} into a tree \eql{T_2}, based upon three
-costs, namely the deletion of a node from \eql{T_1}, the insertion of
-a node into \eql{T_2}, and the transformation of a node of \eql{T_1}
-into a node of \eql{T_2}.
+morphing a tree \sbl_eql{T_1} into a tree \sbl_eql{T_2}, based upon three
+costs, namely the deletion of a node from \sbl_eql{T_1}, the insertion of
+a node into \sbl_eql{T_2}, and the transformation of a node of \sbl_eql{T_1}
+into a node of \sbl_eql{T_2}.
 
 Interestingly, adjusting the semantics of the three aforementioned
 operations allows defining two types of TED calculations:
 
-\li \eql{\tedt}: a TED favoring the topological comparison of the patches.
+\li \sbl_eql{\tedt}: a TED favoring the topological comparison of the patches.
 Intuitively, this comparison favors <em> isotopologic</em> sets of
-atoms: the matching between the sets of atoms \eql{M_1} and \eql{M_2}
+atoms: the matching between the sets of atoms \sbl_eql{M_1} and \sbl_eql{M_2}
 is defined at the shell --- rather than binding patch level, and the
 matching matches shells <em>of the same size</em> regardless of the 3D
 positions of the atoms.
 
-\li \eql{\tedg}: a TED favoring the geometric comparison of the
+\li \sbl_eql{\tedg}: a TED favoring the geometric comparison of the
 patches.  Intuitively, this comparison favors <em>
 quasi-isometric</em> sets of atoms: the matching between the sets of
-atoms \eql{M_1} and \eql{M_2} is defined at the shell --- rather than
+atoms \sbl_eql{M_1} and \sbl_eql{M_2} is defined at the shell --- rather than
 binding patch level, and the matching seeks within shells subsets of
 atoms which can be <em>super-imposed</em> using a rigid
 transformation.
 
-\comment{
-Given two binding patches represented by their atom shelling trees \eql{T_1}
-and \eql{T_2}, we wish to find the largest subset of atoms that is both
+\sbl_comment{
+Given two binding patches represented by their atom shelling trees \sbl_eql{T_1}
+and \sbl_eql{T_2}, we wish to find the largest subset of atoms that is both
 quasi-isometric and isotopologic.}
 
-<p> <b>Notations</b> For both the intersection \eql{\cap^x}, the
-symmetric difference \eql{\Delta^x} and the similarity score
-\eql{\text{SIM}_x}, \eql{x} stands for the used methodology (\eql{t}:
-topological TED; \eql{c}: Clique; \eql{g}: geometrical TED). Abusing
+<p> <b>Notations</b> For both the intersection \sbl_eql{\cap^x}, the
+symmetric difference \sbl_eql{\Delta^x} and the similarity score
+\sbl_eql{\text{SIM}_x}, \sbl_eql{x} stands for the used methodology (\sbl_eql{t}:
+topological TED; \sbl_eql{c}: Clique; \sbl_eql{g}: geometrical TED). Abusing
 terminology, we shall indistinctly speak of a shell or its node
 representation in the shelling tree.
 
@@ -113,151 +113,151 @@ binding patches, either from a geometric or topological standpoint.
 
 
 \section sec-compatch-using Using sbl-compatch.exe
-\comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 \subsection sec-compatch-using-prereqs Prerequisites 
-\comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 \subsubsection sec-compatch-using-prereqs-topo-cmp Topological Comparison with the Tree Edit Distance
-\comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 <p><b>Isotopology.</b>
-A shell \eql{v_1} of a shelling tree is an ancestor of
-a shell \eql{v_2} if there is an oriented path from \eql{v_1} to \eql{v_2} in the
+A shell \sbl_eql{v_1} of a shelling tree is an ancestor of
+a shell \sbl_eql{v_2} if there is an oriented path from \sbl_eql{v_1} to \sbl_eql{v_2} in the
 shelling tree.
 %%
-Two shells \eql{(v_1,w_1)\in T_1} are isotopologic to the shells
-\eql{(v_2,w_2) \in T_2} if either:
+Two shells \sbl_eql{(v_1,w_1)\in T_1} are isotopologic to the shells
+\sbl_eql{(v_2,w_2) \in T_2} if either:
 %%
-(i) \eql{v_1=w_1} and \eql{v_2=w_2}, or
+(i) \sbl_eql{v_1=w_1} and \sbl_eql{v_2=w_2}, or
 %%
-(ii) \eql{v_1} is an ancestor of \eql{w_1} and \eql{v_2} is an ancestor of \eql{w_2}, or
+(ii) \sbl_eql{v_1} is an ancestor of \sbl_eql{w_1} and \sbl_eql{v_2} is an ancestor of \sbl_eql{w_2}, or
 %%
-(iii) or \eql{v_1} is to the left of \eql{w_1} iff \eql{v_2} is to the left of
-\eql{w_2} (Recall that trees are ordered).
-Two atoms of \eql{T_1} and two atoms of \eql{T_2} are isotopologic iff the
-shells containing them are isotopologic. Between \eql{T_1} and \eql{T_2}, a
-subset of atoms \eql{V_1\subset T_1} is isotopologic to a subset
-\eql{V_2\subset T_2} if there exists a one-to-one  mapping  between the
-atoms of \eql{V_1} and the ones of \eql{V_2} such that any two atoms in \eql{V_1}
-are isotopologic to their counterparts in \eql{V_2}.
+(iii) or \sbl_eql{v_1} is to the left of \sbl_eql{w_1} iff \sbl_eql{v_2} is to the left of
+\sbl_eql{w_2} (Recall that trees are ordered).
+Two atoms of \sbl_eql{T_1} and two atoms of \sbl_eql{T_2} are isotopologic iff the
+shells containing them are isotopologic. Between \sbl_eql{T_1} and \sbl_eql{T_2}, a
+subset of atoms \sbl_eql{V_1\subset T_1} is isotopologic to a subset
+\sbl_eql{V_2\subset T_2} if there exists a one-to-one  mapping  between the
+atoms of \sbl_eql{V_1} and the ones of \sbl_eql{V_2} such that any two atoms in \sbl_eql{V_1}
+are isotopologic to their counterparts in \sbl_eql{V_2}.
 
 
 <p><b>Problem statement.</b>
 The comparison problem reduces to an ordered Tree Edit Distance problem
 (TED) having the following edition costs.
 
-Adding or deleting a shell \eql{s} has a cost of \eql{|s|}, since all
-the atoms of \eql{s} are added/removed. Morphing a shell \eql{s_1}
-into a shell \eql{s_2} has cost equal to the size of their symmetric
-difference: \eql{|s_1\Delta^{t} s_2| = |s_1|+|s_2| -2|s_1 \cap^{t}
+Adding or deleting a shell \sbl_eql{s} has a cost of \sbl_eql{|s|}, since all
+the atoms of \sbl_eql{s} are added/removed. Morphing a shell \sbl_eql{s_1}
+into a shell \sbl_eql{s_2} has cost equal to the size of their symmetric
+difference: \sbl_eql{|s_1\Delta^{t} s_2| = |s_1|+|s_2| -2|s_1 \cap^{t}
 s_2|}.
 
 
-Denoting \eql{|T_1 \cap^{t} T_2|} the number of isotopologic atoms
-between \eql{T_1} and \eql{T_2}, \eql{\tedt{T_1}{T_2}} is the size of
+Denoting \sbl_eql{|T_1 \cap^{t} T_2|} the number of isotopologic atoms
+between \sbl_eql{T_1} and \sbl_eql{T_2}, \sbl_eql{\tedt{T_1}{T_2}} is the size of
 the symmetric difference
 
-\eqlc{\tedt{T_1}{T_2} = T_1 \Delta^{t} T_2 = |T_1|+|T_2| -2|T_1 \cap^{t} T_2|}.
+\sbl_eqlc{\tedt{T_1}{T_2} = T_1 \Delta^{t} T_2 = |T_1|+|T_2| -2|T_1 \cap^{t} T_2|}.
 
 The similarity between two trees is then the number of their
 isotopologic atoms normalized by the size of the two trees to be in
 [0,1]:
 
 \anchor eq-sim-tedt
-\eqlc{
+\sbl_eqlc{
 \simt{T_1}{T_2} = 2 |T_1 \cap^{t} T_2| / (|T_1| + |T_2|)
 }
 
 \subsubsection sec-compatch-using-prereqs-geom-cmp Geometric Comparisons
-\comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 
-<p><b>Quasi-isometry.</b> Given two shelling trees \eql{T_1} and \eql{T_2},
-two atoms \eql{i} and \eql{j} from \eql{T_1} are quasi-isometric to the atoms \eql{k}
-and \eql{l} from \eql{T_2} if the euclidean distances \eql{d_{i.j}} (between \eql{i}
-and \eql{j}) and \eql{d_{k.l}} (between \eql{k} and \eql{l}) are such that \eql{|d_{i.j} -
-d_{k.l}|\leq \varepsilon}, with \eql{\varepsilon} a distance threshold
-circa 2\eql{\AA}.  %% Between \eql{T_1} and \eql{T_2}, a subset of atoms \eql{V_1\subset
-T_1} is quasi-isometric to a subset \eql{V_2\subset T_2} if there exists a
-one-to-one matching between the atoms of \eql{V_1} and the ones of \eql{V_2}
-such that any two atoms in \eql{V_1} are quasi-isometric to their
-counterparts in \eql{V_2}.  Such matchings have the property that the
-corresponding \refdef{def-rmsd,Root Mean Squared Deviation} of
-internal distances (\eql{RMSD_d}) is smaller than \eql{\varepsilon}.
+<p><b>Quasi-isometry.</b> Given two shelling trees \sbl_eql{T_1} and \sbl_eql{T_2},
+two atoms \sbl_eql{i} and \sbl_eql{j} from \sbl_eql{T_1} are quasi-isometric to the atoms \sbl_eql{k}
+and \sbl_eql{l} from \sbl_eql{T_2} if the euclidean distances \sbl_eql{d_{i.j}} (between \sbl_eql{i}
+and \sbl_eql{j}) and \sbl_eql{d_{k.l}} (between \sbl_eql{k} and \sbl_eql{l}) are such that \sbl_eql{|d_{i.j} -
+d_{k.l}|\leq \varepsilon}, with \sbl_eql{\varepsilon} a distance threshold
+circa 2\sbl_eql{\AA}.  %% Between \sbl_eql{T_1} and \sbl_eql{T_2}, a subset of atoms \sbl_eql{V_1\subset
+T_1} is quasi-isometric to a subset \sbl_eql{V_2\subset T_2} if there exists a
+one-to-one matching between the atoms of \sbl_eql{V_1} and the ones of \sbl_eql{V_2}
+such that any two atoms in \sbl_eql{V_1} are quasi-isometric to their
+counterparts in \sbl_eql{V_2}.  Such matchings have the property that the
+corresponding \sbl_ref{def-rmsd,Root Mean Squared Deviation} of
+internal distances (\sbl_eql{RMSD_d}) is smaller than \sbl_eql{\varepsilon}.
 
 <p><b>Problem statement.</b>
 
 To favor geometric comparisons, we are interested in finding the
-largest subset of atoms between  \eql{T_1} and \eql{T_2} that
+largest subset of atoms between  \sbl_eql{T_1} and \sbl_eql{T_2} that
 is both quasi-isometric and isotopologic. 
 
 
-Mimicking equation (\ref eq-sim-tedt), the similarity between \eql{T_1} and \eql{T_2} is:
+Mimicking equation (\ref eq-sim-tedt), the similarity between \sbl_eql{T_1} and \sbl_eql{T_2} is:
 \anchor sim_clique
-\eqlc{\simc{T_1}{T_2} = 2 |T_1 \cap^{c} T_2| / (|T_1| + |T_2|)}
+\sbl_eqlc{\simc{T_1}{T_2} = 2 |T_1 \cap^{c} T_2| / (|T_1| + |T_2|)}
 
 
 \subsubsection sec-compatch-using-prereqs-mixed-cmp Mixed Comparison
-\comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 To strike a balance between geometric and topological criteria, we are
 interested in finding the subsets of atoms that are isotopologic and
 where the quasi-isometric constraints are satisfied between the
 matched shells.  Meeting these criteria is amenable to a TED
 calculation, using the following costs.  
-\comment{%%}
-The costs for inserting/deleting a shell \eql{s} is \eql{|s|}.  The cost for
-morphing a shell \eql{s_1} into a shell \eql{s_2} is equal to the size of
-their symmetric difference \eql{s_1\Delta^{c} s_2 = |s_1| + |s_2| -
-2|s_1 \cap^{c} s_2|}, where \eql{s_1 \cap^{c} s_2} is the subset of
+\sbl_comment{%%}
+The costs for inserting/deleting a shell \sbl_eql{s} is \sbl_eql{|s|}.  The cost for
+morphing a shell \sbl_eql{s_1} into a shell \sbl_eql{s_2} is equal to the size of
+their symmetric difference \sbl_eql{s_1\Delta^{c} s_2 = |s_1| + |s_2| -
+2|s_1 \cap^{c} s_2|}, where \sbl_eql{s_1 \cap^{c} s_2} is the subset of
 isotopologic and quasi-isometric atoms, as found by applying the
-Clique method between the two shells \eql{s_1} and \eql{s_2}.
-\comment{%%}
-Let \eql{|T_1 \cap^{g} T_2|} be the number of atoms between \eql{T_1}
-and \eql{T_2} that are both isopologic and partially isometric.
-\comment{%%}
-In this case, \eql{\tedg{T_1}{T_2}} is the size of the symmetric
+Clique method between the two shells \sbl_eql{s_1} and \sbl_eql{s_2}.
+\sbl_comment{%%}
+Let \sbl_eql{|T_1 \cap^{g} T_2|} be the number of atoms between \sbl_eql{T_1}
+and \sbl_eql{T_2} that are both isopologic and partially isometric.
+\sbl_comment{%%}
+In this case, \sbl_eql{\tedg{T_1}{T_2}} is the size of the symmetric
 difference that is:
 
-\eqlc{\tedg{T_1}{T_2} = |T_1 \Delta^{g} T_2| = |T_1|+|T_2| -2|T_1 \cap^{g} T_2|}.
+\sbl_eqlc{\tedg{T_1}{T_2} = |T_1 \Delta^{g} T_2| = |T_1|+|T_2| -2|T_1 \cap^{g} T_2|}.
 
-\comment{%%
+\sbl_comment{%%
 %% (isometry is verified only for pairs of atoms coming from the same shell).  
 %%}
-The similarity between two  trees  is then the size of  \eql{|T_1 \cap^{g} T_2|} 
+The similarity between two  trees  is then the size of  \sbl_eql{|T_1 \cap^{g} T_2|} 
 normalized by the size of the two  trees:
-\comment{%%}
+\sbl_comment{%%}
 
 \anchor eq-sim-tedg
-\eqlc{\simg{T_1}{T_2} = 2 |T_1 \cap^{g} T_2| / (|T_1| + |T_2|)}
+\sbl_eqlc{\simg{T_1}{T_2} = 2 |T_1 \cap^{g} T_2| / (|T_1| + |T_2|)}
 
 
 
 
 \subsubsection sec-compatch-using-prereqs-geom-topo-cmp Comparison Between the Two Approaches
-\comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 All the methods respect the isotopologic constraints, but only Clique
-respects all the isometric constraints.   \eql{\tedga}
-verifies the isometric constraints \eql{|d_{i.j} - d_{k.l}|\leq \varepsilon}
-only when \eql{i} and \eql{j} (and thus \eql{k} and \eql{l}) come from the same shell.
-Finally, in  \eql{\tedta}, the isometric constraints are
+respects all the isometric constraints.   \sbl_eql{\tedga}
+verifies the isometric constraints \sbl_eql{|d_{i.j} - d_{k.l}|\leq \varepsilon}
+only when \sbl_eql{i} and \sbl_eql{j} (and thus \sbl_eql{k} and \sbl_eql{l}) come from the same shell.
+Finally, in  \sbl_eql{\tedta}, the isometric constraints are
 not verified at all.
-\comment{%%}
+\sbl_comment{%%}
 This implies that the size of the atomic subsets returned by Clique
-are smaller than the size of the subsets returned by  \eql{\tedga}
+are smaller than the size of the subsets returned by  \sbl_eql{\tedga}
  which are smaller than the values found by 
-\eql{\tedta}. 
+\sbl_eql{\tedta}. 
 
 Thus,  the following holds:
 
-\eqlc{\displaystyle \simc{T_1}{T_2} \leq
+\sbl_eqlc{\displaystyle \simc{T_1}{T_2} \leq
 \simg{T_1}{T_2} \leq \simt{T_1}{T_2}}
 
 Also, because of the possibly broken isometric constraints,
-\eql{\tedga} may return matchings having \eql{RMSD_d} values larger
-than \eql{\varepsilon}.
+\sbl_eql{\tedga} may return matchings having \sbl_eql{RMSD_d} values larger
+than \sbl_eql{\varepsilon}.
 
 
 
@@ -268,7 +268,7 @@ than \eql{\varepsilon}.
 This section describes the application's options and file formats.
 
 \subsection sec-compatch-using-input Input: Specifications and File Types
-\comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 Given the atom shelling trees of two binding patches (XML file
 format), \compatchE use the tree-edit-distance based methods to
@@ -301,7 +301,7 @@ is the mode used for the cost (g for geometric).
 </center>
 
 \subsection sec-compatch-using-output Output: Comparison and Edit Script
-\comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 There are two output files that are created from the last command line:
 
@@ -339,45 +339,45 @@ site</a>), and using the dot software for drawing the graph from a
 .dot file. Note that there are other software from the Graphviz
 library for drawing the graphs with different embedding.
 
-\comment{If the comparison was done with \eql{\text{TED}_g}, then the
+\sbl_comment{If the comparison was done with \sbl_eql{\text{TED}_g}, then the
   mapping operations are followed by the corresponding lists of atom
   matchings.}
 
 \section sec-compatch-algos Algorithms and Methods
-\comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 \subsection sec-compatch-spec-topo-cmp Topological Comparison with the Tree Edit Distance
-\comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 The computation of isotopologic atom sets reduces to the classical
  tree edit distance, see \cite bille2005survey , with the insertion /
  deletion / morphing costs discussed above.
 
 \subsection sec-compatch-spec-geom-cmp Geometric Comparisons via Maximum Clique Calculation
-\comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 The computation of quasi-isometric subsets of atoms is rephrased as a
-maximum clique problem as follows.  Let \eql{G_{T_1,T_2}=(V,E)} be a
-graph whose vertex set \eql{V} is depicted by a grid in which each row
-represents an atom of \eql{T_1} and each column represents an atom of
-\eql{T_2}.  Matching the atoms \eql{i\in T_1} and \eql{k\in T_2} is
-represented by the vertex \eql{i.k \in V} (on row \eql{i}, column
-\eql{k}).  \eql{\forall i.k\in V} and \eql{\forall j.l\in V} such that
-\eql{i\neq j} and \eql{k\neq l}, if \eql{i} and \eql{j} are
-quasi-isometric and isotopologic to \eql{k} and \eql{l} then the edge
-\eql{(i.k, j.l)} is in \eql{E}.  The largest subset of atoms between
-\eql{T_1} and \eql{T_2} that is both quasi-isometric and isotopologic,
-denoted by \eql{T_1 \cap^{c} T_2}, corresponds to a maximum clique in
-\eql{G_{T_1,T_2}}.
+maximum clique problem as follows.  Let \sbl_eql{G_{T_1,T_2}=(V,E)} be a
+graph whose vertex set \sbl_eql{V} is depicted by a grid in which each row
+represents an atom of \sbl_eql{T_1} and each column represents an atom of
+\sbl_eql{T_2}.  Matching the atoms \sbl_eql{i\in T_1} and \sbl_eql{k\in T_2} is
+represented by the vertex \sbl_eql{i.k \in V} (on row \sbl_eql{i}, column
+\sbl_eql{k}).  \sbl_eql{\forall i.k\in V} and \sbl_eql{\forall j.l\in V} such that
+\sbl_eql{i\neq j} and \sbl_eql{k\neq l}, if \sbl_eql{i} and \sbl_eql{j} are
+quasi-isometric and isotopologic to \sbl_eql{k} and \sbl_eql{l} then the edge
+\sbl_eql{(i.k, j.l)} is in \sbl_eql{E}.  The largest subset of atoms between
+\sbl_eql{T_1} and \sbl_eql{T_2} that is both quasi-isometric and isotopologic,
+denoted by \sbl_eql{T_1 \cap^{c} T_2}, corresponds to a maximum clique in
+\sbl_eql{G_{T_1,T_2}}.
 
 The maximum clique problem is NP-Hard \cite karp72 , and is solved by
 using \"Ostergard's algorithm \cite ostergard02 .  Note that the
-isotopology constraints reduce the number of edges in \eql{G_{T_1,T_2}},
+isotopology constraints reduce the number of edges in \sbl_eql{G_{T_1,T_2}},
 thus easing the maximum clique solving process.
 
 
 \section sec-compatch-code-workflow Programmer's Workflow
-\comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 The applications of \sfmsdcomparison described above are based upon
 generic C++ classes, so that additional versions can easily be
@@ -399,5 +399,5 @@ T_Space_filling_model_shelling_diagram_comparison_traits:
 
 \copydetails T_Space_filling_model_shelling_diagram_comparison_traits
 
-\endPackageUserManual{Space_filling_model_shelling_diagram_comparison}
+\sbl_end_package_user_manual{Space_filling_model_shelling_diagram_comparison}
 */

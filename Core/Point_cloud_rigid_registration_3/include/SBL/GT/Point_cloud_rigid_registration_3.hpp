@@ -94,7 +94,7 @@ namespace SBL
     class T_Point_cloud_rigid_registration_3;
 
     /**
-       \addPackageComponent{Point_cloud_rigid_registration_3, T_Point_cloud_rigid_registration_3,
+       \sbl_add_package_main_class{Point_cloud_rigid_registration_3, T_Point_cloud_rigid_registration_3,
        Model of Distances for defining distance between two point clouds,
 
        \details Computes the least-Root Mean Squared Distance between two

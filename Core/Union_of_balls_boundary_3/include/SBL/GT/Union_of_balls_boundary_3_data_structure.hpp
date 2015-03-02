@@ -124,7 +124,7 @@ namespace SBL
 
     
     /**
-       \addPackageInternalComponent{Union_of_balls_boundary_3,
+       \sbl_add_package_internal_class{Union_of_balls_boundary_3,
      
        \class T_Union_of_balls_boundary_3_item_info
      
@@ -231,7 +231,7 @@ namespace SBL
     };//end class T_Union_of_balls_boundary_3_item_info
     
     /**
-       \addPackageInternalComponent{Union_of_balls_boundary_3,
+       \sbl_add_package_internal_class{Union_of_balls_boundary_3,
      
        \class T_Union_of_balls_boundary_3_vertex
      
@@ -303,7 +303,7 @@ namespace SBL
     };//end class T_Union_of_balls_boundary_3_vertex
     
     /**
-       \addPackageInternalComponent{Union_of_balls_boundary_3,
+       \sbl_add_package_internal_class{Union_of_balls_boundary_3,
      
        \class T_Union_of_balls_boundary_3_half_edge
      
@@ -388,7 +388,7 @@ namespace SBL
     };//end class T_Union_of_balls_boundary_3_half_edge
 
     /**
-       \addPackageInternalComponent{Union_of_balls_boundary_3,
+       \sbl_add_package_internal_class{Union_of_balls_boundary_3,
      
        \class T_Union_of_balls_boundary_3_face
      
@@ -470,7 +470,7 @@ namespace SBL
     };//end class T_Union_of_balls_boundary_3_face
 
     /**
-       \addPackageInternalComponent{Union_of_balls_boundary_3,
+       \sbl_add_package_internal_class{Union_of_balls_boundary_3,
      
        \class T_Union_of_balls_boundary_3_items
      
@@ -519,7 +519,7 @@ namespace SBL
 
 
     /**
-       \addPackageInternalComponent{Union_of_balls_boundary_3,
+       \sbl_add_package_internal_class{Union_of_balls_boundary_3,
      
        \class T_Union_of_balls_boundary_3_data_structure
      
@@ -552,7 +552,7 @@ namespace SBL
 
       typedef HalfedgeDSBase                                          Base;
 
-      //! \eql{\alpha}-complex representing the input set of 3D balls.
+      //! \sbl_eql{\alpha}-complex representing the input set of 3D balls.
       typedef WeightedAlphaComplex3                                   Weighted_alpha_complex_3;
 
       typedef typename WeightedAlphaComplex3::Geom_traits::Kernel     Geometric_kernel;

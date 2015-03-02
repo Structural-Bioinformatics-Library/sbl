@@ -5,6 +5,7 @@ import numpy as np
 import glob
 import analysis_utils as utils
 import molecular_data_structures as mds
+import sys
 
 """
 After run_sbl_application_for_affinity.py has been run, collects
@@ -108,7 +109,7 @@ def fetch_vorlume_data(pdb_id, fname, res_dir, file_data):
                              isb=is_buried, bfact=bfactor)
             residue.add_atom(atom)
 
-"""
+
 ## NB: vorpack only outputs atoms at interface.
 ## Add residue_name?
 def fetch_vorpack_data_bound(pdb_id, fnames, res_dir, file_data):
@@ -123,39 +124,52 @@ def fetch_vorpack_data_bound(pdb_id, fnames, res_dir, file_data):
         shelling_order = int(part.find("shelling_order").text)
         res_num = int(item.find("particle/residue_sequence_number").text)
         #
-        atom_key = (pdb_id, ser_num)
-        res_key = (pdb_id, chain_id, res_num)
         chain_key = (pdb_id, chain_id)
         #
-        if atom_key in file_data.get_chain(chain_key).get_res(res_key).atoms:
-            # DEBUG
-            assert(atoms[atom_key].pdb_id == pdb_id)
-            assert(atoms[atom_key].chain_id == chain_id)
-            assert(atoms[atom_key].residue_sequence_number == res_num)
-            assert(atoms[atom_key].serial_number == ser_num)
-            atoms[atom_key].shelling_order = shelling_order
-            atoms[atom_key].is_at_interface = True
-        else:
-            atoms[atom_key] = Atom_data(pis = pdb_id, cid = chain_id, rsn = res_num, asn = ser_num, 
-                                   sh = shelling, iai = True)
-        #
-        if res_key in file_data.get_chain(chain_key).residues:
-            # DEBUG
-            assert(residues[res_key].pdb_id == pdb_id)
-            assert(residues[res_key].chain_id == chain_id)
-            assert(residues[res_key].sequence_number == res_num)
-        else:
-            residues[res_key] = Residue_data(pid = pdb_id, cid = chain_id, rsn = res_num)
-        residues[res_key].add_atom(atoms[atom_key])
-        #
         if chain_key in file_data.chains:
+            chain = file_data.chains[chain_key]
             # DEBUG
-            assert(chains[chain_key].pdb_id == pdb_id)
-            assert(chains[chain_id].pdb_id == chain_id)
+            assert(chain.pdb_id == pdb_id)
+            assert(chain.chain_id == chain_id)
         else:
-            chains[chain_key] = Chain_data(pid = pdb_id, cid = chain_id)
-        chains[chain_id].add_residue(residues[res_key])
-"""
+            chain = mds.Chain_data(pid=pdb_id, cid=chain_id)
+            file_data.add_chain(chain)
+        #
+        res_key = (pdb_id, chain_id, res_num)
+        if res_key in file_data.chains[chain_key].residues:
+            residue = file_data.chains[chain_key].residues[res_key]
+            # DEBUG
+            assert(residue.pdb_id == pdb_id)
+            assert(residue.chain_id == chain_id)
+            assert(residue.residue_sequence_number == res_num)
+        else:
+            residue = mds.Residue_data(pid=pdb_id, cid=chain_id,
+                                   rsn=res_num, rn=res_name,
+                                   vol=volume, sasa=sasa,
+                                   isb=is_buried)
+            chain.add_residue(residue)
+        #
+        atom_key = (pdb_id, ser_num)
+        if atom_key in file_data.chains[chain_key].residues[res_key].atoms:
+            atom = file_data.chains[chain_key].residues[res_key].atoms[atom_key]
+            # DEBUG
+            assert(atom.pdb_id == pdb_id)
+            assert(atom.chain_id == chain_id)
+            assert(atom.residue_sequence_number == res_num)
+            assert(atom.atom_serial_number == ser_num)
+            atom.volume = volume
+            atom.radius = radius
+            atom.compute_packing()
+            atom.solvation = solvation
+            atom.b_factor = bfactor
+            atom.sasa = sasa
+            atom.is_buried = is_buried
+        else:
+            atom = mds.Atom_data(pid=pdb_id, cid=chain_id, rsn=res_num,
+                             res=residue, asn=ser_num, vol=volume,
+                             rad=radius, solv=solvation, sasa=sasa,
+                             isb=is_buried, bfact=bfactor)
+            residue.add_atom(atom)
             
 
 #i################################################################################
@@ -170,37 +184,56 @@ for res_dir in ["1AK4_A_D"]:
     atom_matchings = dict()
     residue_matchings = dict()
     chain_matchings = dict()
-    pdb_id_and_chains = res_dir
-    pdb_id = pdb_id_and_chains[0:4]
-    chains = pdb_id_and_chains[5:]
-    partners = [set(list(x)) for x in chains.split("_")]    
+    #
+    bound_pdb_id = res_dir[0:4]
+    # bound_pdb_id_and_chains = res_dir
+    # bound_chains = bound_pdb_id_and_chains[5:]
+    # partners = [set(list(x)) for x in bound_chains.split("_")]
+    #    
     unbound_pdb_ids = set([x for x in os.walk(res_dir)][0][1])
 
-    fill_atom_matchings(pdb_id, atom_matchings, "_atom_matchings", res_dir)
-    fill_residue_and_chain_matchings(pdb_id, residue_matchings, chain_matchings, "_residue_matchings", res_dir)
+    fill_atom_matchings(bound_pdb_id, atom_matchings, "_atom_matchings", res_dir)
+    fill_residue_and_chain_matchings(bound_pdb_id, residue_matchings, chain_matchings, "_residue_matchings", res_dir)
 
-    file_data_bound = mds.File_data(pdb_id)
-    fetch_vorlume_data(pdb_id, "sbl-vorlume_eisenberg_solvation_parameters__surface_volumes.xml", 
+    file_data_bound = mds.File_data(bound_pdb_id)
+    fetch_vorlume_data(bound_pdb_id, "sbl-vorlume_eisenberg_solvation_parameters__surface_volumes.xml", 
                        res_dir, file_data_bound)
-    
-    file_data_unbound = dict()
-    for upid in unbound_pdb_ids:
-        file_data_unbound[upid] = mds.File_data(upid)
-        fetch_vorlume_data(upid, "sbl-vorlume_eisenberg_solvation_parameters__surface_volumes.xml", 
-                           res_dir + "/" + upid, file_data_unbound[upid])
+  
+    file_data_unbound = dict()    
+    for udir in unbound_pdb_ids:
+        unbound_pdb_id = udir[0:4]
+        file_data_unbound[unbound_pdb_id] = mds.File_data(unbound_pdb_id)
 
+        fetch_vorlume_data(unbound_pdb_id, "sbl-vorlume_eisenberg_solvation_parameters__surface_volumes.xml", 
+                           res_dir + "/" + udir, file_data_unbound[unbound_pdb_id])
+
+    sum_atoms_volume_differences = 0
+    sum_residues_volume_differences = 0
 
     for chain_key in file_data_bound.chains:
+        if chain_key not in chain_matchings:
+            print("Chain not found: %s %s %s" % chain_key)
+            continue
+        unbound_chain_key = chain_matchings[chain_key]
+        unbound_pdb_id = unbound_chain_key[0]                
+        #
         for residue_key in file_data_bound.chains[chain_key].residues:
+            if residue_key not in residue_matchings:
+                print("Residue not found: %s %s %s" % residue_key)
+                continue
+            bound_residue = file_data_bound.chains[chain_key].residues[residue_key]
+            unbound_residue_key = residue_matchings[residue_key]
+            unbound_residue = file_data_unbound[unbound_pdb_id].chains[unbound_chain_key].residues[unbound_residue_key]
+            sum_residues_volume_differences += bound_residue.volume - unbound_residue.volume
+            #
             for atom_key in file_data_bound.chains[chain_key].residues[residue_key].atoms:
-                bound_pdb_id = chain_key[0]
-                bound_chain_id = chain_key[1]
+                if atom_key not in atom_matchings:
+                    print("Atom not found: %s %s" % atom_key)
+                    continue
                 bound_atom = file_data_bound.chains[chain_key].residues[residue_key].atoms[atom_key]
-                #
                 unbound_atom_key = atom_matchings[atom_key]
-                chain_matchings_key = (pdb_id, chain_key)
-                unbound_chain_key = chain_matchings[chain_matchings_key]
-                unbound_pdb_id = unbound_atom_key[0]
-                unbound_residue_key = (unbound_pdb_id, unbound_chain_id)
-                unbound_residue_sequence_number = residue_matchings[unbound_residue_key]
-                atom_unbound = file_data_unbound[unbound_pdb_id].chains[unbound_chain_key].residues[unbound_residue_key].atoms[unbound_atom_key]
+                unbound_atom = file_data_unbound[unbound_pdb_id].chains[unbound_chain_key].residues[unbound_residue_key].atoms[unbound_atom_key]
+                sum_atoms_volume_differences += bound_atom.volume - unbound_atom.volume
+
+print(sum_atoms_volume_differences)
+print(sum_residues_volume_differences)

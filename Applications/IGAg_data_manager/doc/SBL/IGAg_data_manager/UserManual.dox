@@ -1,20 +1,22 @@
 /**
-\newDataPackage{IGAg_data_manager, S. Marillet and F. Cazals, A package to parse IMGT files and check their consistency.}
+\sbl_new_Data_package{IGAg_data_manager, S. Marillet and F. Cazals, A package to parse IMGT files and check their consistency.}
 */
 
 /**
-\startPackageUserManual{IGAg_data_manager}
+\sbl_start_package_user_manual{IGAg_data_manager}
 
-\addLogoLegend{IGAg_data_manager}
+\sbl_add_logo_legend{IGAg_data_manager}
 
 \tableofcontents
 
 
-\comment{This is for the complex 1GGI, the same complexe is cited for
+\sbl_comment{This is for the complex 1GGI, the same complexe is cited for
   the other examples (file names, screenshots)
 
-\tored{logo of the application: ABS-applications/IGAg_data_manager/doc/IGAg_data_manager/fig/IGAg_data_manager_logo.jpg: what about  a 
-graph produced by intervor-bif? we should pick a complex and use it throughout the file}
+\sbl_begin{red}
+logo of the application: ABS-applications/IGAg_data_manager/doc/IGAg_data_manager/fig/IGAg_data_manager_logo.jpg: what about  a 
+graph produced by intervor-bif? we should pick a complex and use it throughout the file
+\sbl_end{red}
 }
 
 \todo{Problem of name with intervor and intervor-bif: check that (not
@@ -31,7 +33,7 @@ Space_filling_model_interface_finder)}
       beginning. Should I update or remove it?
 
 \section sec-igagdm-goals Goals of this package
-\comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 This package provides a parser and a set of utilities to easily handle
 IMGT-PDB files. More precisely, given an IMGT file, from the <a
@@ -51,7 +53,7 @@ H and L chains;
 \li Studying the stability and the specificity of the interaction;
 
 
-To identify complexes within an IMGT-PDB file, \refPackage{IGAg_data_manager} provides
+To identify complexes within an IMGT-PDB file, \sbl_ref_package{IGAg_data_manager} provides
 functionalities to:
 
 \li Extract the information contained in the IMGT annotation of IMGT-PDB
@@ -69,30 +71,36 @@ the data.
 
 
 \section sec-igagdm-using Using IGAg_data_manager to parse IMGT PDB Files
-\comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 
 \subsection sec-igagdm-using-prereqs Pre-requisites
-\comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 \subsubsection  sec-igagdm-using-prereqs-env-variables Environment Variables
-\comment{%%iii--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%-}
+\sbl_comment{%%iii--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%-}
 
 The following environment variables must be set:
 
 \li \p $IMGT_DIR: pointing to a directory containing the sub-directory 
       \p IMGT3DFlatFiles/ in which the IMGT-PDB files can be found.
 
+<<<<<<< HEAD
 \li \p $SBL_BIN_DIR: pointing to a directory containing the
        executables to be used (see Sections \ref sec-igagdm-using-input and
        \ref sec-igagdm-dependencies).
+=======
+\li \p $INTERVOR: pointing to a directory containing the executables
+       from the \sbl_ref_package{Space_filling_model_interface} package, if using them (see
+       Section \ref sec-igagdm-dependencies).
+>>>>>>> origin/develop
 
-\li \p $PYTHONPATH: must contain the path to the \refPackage{PALSE}
+\li \p $PYTHONPATH: must contain the path to the \sbl_ref_package{PALSE}
        library if it is used to parse the results produced (see
        Section \ref sec-igagdm-dependencies).
 
 \subsubsection  sec-igagdm-using-prereqs-format IMGT file format
-\comment{%%iii--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%-}
+\sbl_comment{%%iii--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%-}
 
 
 IMGT-PDB are compliant with regular PDB, but differ from them in two
@@ -113,7 +121,7 @@ following sub-sections: </li>
           not) which do not act as ligands This includes name,
           description and chain IDs.</li>
 
-\comment{(\tored{See IMGT             answer about that point}). }
+\sbl_comment{(\sbl_begin{red}See IMGT             answer about that point\sbl_end{red}). }
 
 
 <li> <tt> Chain ID </tt> which we call <em> chain id block </em>
@@ -133,7 +141,7 @@ following sub-sections: </li>
  
 
 \subsubsection sec-igagdm-using-prereqs-termin Terminology
-\comment{%%iii--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%-}
+\sbl_comment{%%iii--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%-}
 
 A <em>protein complex</em> or \em complex for short refers to one IG
 receptor, one H chain, one L chain and one partner which may consists
@@ -158,14 +166,14 @@ details). To identify those corresponding to IGs, one resorts to the
 <em>proteolytic label</em> found in the line below <tt>"REMARK 410
 IMGT receptor description"</tt> in a receptor block.
 
-Along with \refPackage{IGAg_data_manager} is provided a file which lists
+Along with \sbl_ref_package{IGAg_data_manager} is provided a file which lists
 all the IG proteolytic labels.
 
 <b> Identifying chains. </b> 
 For a <em>chain label</em>, we refer to the label given in the line
 <tt>"REMARK 410 IMGT chain description  [label]"</tt>.
 
-\comment{IMGT/PROTEIN-DB and IMGT/3Dstructure-DB keywords and labels: IG proteolytic fragments}
+\sbl_comment{IMGT/PROTEIN-DB and IMGT/3Dstructure-DB keywords and labels: IG proteolytic fragments}
 
 This <a href="http://imgt.org/IMGTScientificChart/SequenceDescription/IMGT3Dkeywords.html#Ipf"> table </a> lists the proteolytic labels ("Standardized labels
 for DESCRIPTION", "Receptor") and the chain labels ("Standardized 
@@ -173,7 +181,7 @@ labels for DESCRIPTION", "Chain")
 
 
 \subsubsection sec-igagdm-using-prereqs-exceptions-sketch Exceptions: Sketch
-\comment{%%iii--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%-}
+\sbl_comment{%%iii--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%-}
 
 In order to deal with potential problems while parsing or while
 analyzing the file, a set of \em exceptions has been set up. These
@@ -193,10 +201,17 @@ and in Fig. \ref fig-exc-rel .
 
 
 \subsection sec-igagdm-using-input Input: Specifications and File Types
-\comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
+<<<<<<< HEAD
 \refPackage{IGAg_data_manager} can be called on individual files using
 the -f switch followed by the file path.
+=======
+\sbl_ref_package{IGAg_data_manager} can be called on a file list for automatic processing (-l
+switch). In that case, the file should consist in the PDB IDs of the
+files (e.g. 1G9M) separated by line breaks. Lines starting with a "#"
+are considered as comments.
+>>>>>>> origin/develop
 
 \refPackage{IGAg_data_manager} can be called on a file list for
 automatic processing (-l switch). In that case, the file should
@@ -228,12 +243,12 @@ sbl-vorpack-ABW.exe -f <imgt_pdb_file_name> -P <h_chain><l_chain> -P <ag_chain> 
 The executables will be fetched in <code>$SBL_BIN_DIR</code>
 
 \subsection sec-igagdm-using-output Output
-\comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 Upon parsing a list of files, the diagnosis are summarized within two files:
 
 \subsubsection sec-igagdm-using-output-log-file Log File
-\comment{%%iii--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%-}
+\sbl_comment{%%iii--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%-}
 
 The <b> log file</b> merely lists the individual files processed, the
 chains found in a file, and the completion status ("Successfully
@@ -241,12 +256,12 @@ processed", "Processing failed, see the report") for each file.
 
 The log file also contains one command line per complex found, to
 study a given complex using applications from the
-\refPackage{Space_filling_model_interface} package.
+\sbl_ref_package{Space_filling_model_interface} package.
 
 \subsubsection sec-igagdm-using-output-report-file Report File
-\comment{%%iii--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%-}
+\sbl_comment{%%iii--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%-}
 
-\comment{The <b> report file</b> provides a detailed summary for the batch:}
+\sbl_comment{The <b> report file</b> provides a detailed summary for the batch:}
 
 The <b> report file</b> displays how many times each exception has been
 raised and also reports counts for some specific sub-categories within
@@ -290,8 +305,8 @@ It also prints the summary of exceptions raised for every file.
     <li> (Receptor(s), H chain(s), L chain(s), ligand chain(s)) </li>
     <li> if O: OK, ideal (one) </li>
 
-    <li> if T: Too many (more than one). \comment{Use applications
-    from the \refPackage{Space_filling_model_interface} package to find partners </li>}
+    <li> if T: Too many (more than one). \sbl_comment{Use applications
+    from the \sbl_ref_package{Space_filling_model_interface} package to find partners </li>}
 
     <li> if N: Not enough (zero), stop / abort </li>
     </ul>
@@ -317,9 +332,9 @@ It also prints the summary of exceptions raised for every file.
 </ul>
 
 \subsubsection sec-igagdm-using-output-per-file  Per-file information
-\comment{%%iii--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%-}
+\sbl_comment{%%iii--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%-}
 
-\refPackage{IGAg_data_manager} also provides information on a per-file basis, which decomposes in
+\sbl_ref_package{IGAg_data_manager} also provides information on a per-file basis, which decomposes in
 three pieces of information:
 
 <ul>
@@ -329,6 +344,7 @@ three pieces of information:
 directory containing the visualization of the complexes with
 highlighted and colored CDRs, using <a
 HREF="http://www.ks.uiuc.edu/Research/vmd/"> Visual Molecular
+<<<<<<< HEAD
 Dynamics</a>. 
 
 \todo the following sentence is no longer true. Waiting to see the output format of intervor, and vorshell
@@ -336,6 +352,14 @@ Dynamics</a>.
 If Intervor from the \refPackage{Space_filling_model_interface}
 package has been run, the resulting interfaces are overlaid on the
 structure.</li>
+=======
+Dynamics</a>.  If Intervor from the \sbl_ref_package{Space_filling_model_interface} package has
+been run, the resulting interfaces are overlaid on the structure.</li>
+
+<li> In the directory <tt>IGAg_data_manager_results/results_IMGT-1GGI_i</tt> (Only
+if Intervor from the \sbl_ref_package{Space_filling_model_interface} package has been run):
+corresponding to the i-th complex found in the file.
+>>>>>>> origin/develop
 
 <li> In the directory <tt>IGAg_data_manager_results/results_\<IMGT-PDB ID\>_i</tt>:
 corresponding to the i-th complex found in the file IMGT-\<IMGT-PDB ID\>.pdb.
@@ -351,14 +375,18 @@ CDRH lengths, CDRL lengths, number of atoms of the ligand, name of the ligand, l
 </ul>
 
 \subsection sec-igagdm-using-example Example 
-\comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 \anchor table-igagdm-output-files
 <center>
 <table  border="1" class="image">
 <tr><td>File Name </td> <td> Description </td></tr>
 
+<<<<<<< HEAD
 <tr> <td> <a href="../demos/results/IGAg_data_manager_log.txt">IGAg_data_manager_log.txt</a></td> <td> Log file containing high level information on the run of \refPackage{IGAg_data_manager} </td></tr>
+=======
+<tr> <td> <a href="../IGAg_data_manager/results/IGAg_data_manager_log.txt">IGAg_data_manager_log.txt</a></td> <td> Log file containing high level information on the run of \sbl_ref_package{IGAg_data_manager} </td></tr>
+>>>>>>> origin/develop
 
 <tr> <td> <a href="../demos/results/IGAg_data_manager_log_report.txt">IGAg_data_manager_log_report.txt</a></td> <td> File reporting all the  exceptions raised during the run, both as a summary and on a per-file basis </td></tr>
 
@@ -367,7 +395,7 @@ CDRH lengths, CDRL lengths, number of atoms of the ligand, name of the ligand, l
 <tr><td><a href="../demos/results/complex_info.txt">complex_info.txt</a></td><td>File listing the ligand types for the first complex in the file IMGT-1GGI.pdb (chains J, M and Q)</td></tr>
 
 </table>
-<b> Files generated by \refPackage{IGAg_data_manager}.</b>
+<b> Files generated by \sbl_ref_package{IGAg_data_manager}.</b>
 </center>
 
 
@@ -407,10 +435,10 @@ VMD savestate files, using <a HREF="http://www.ks.uiuc.edu/Research/vmd/"> VMD</
 </center>
 
 \section sec-igagdm-algos Algorithms and Methods
-\comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 \subsection sec-igagdm-algos-exceptions-details Exceptions: Details
-\comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 We now detail the three  aforementioned classes of exceptions:
 
@@ -531,7 +559,7 @@ complexes triggering this exception are discarded.
 
 
 \subsection sec-igagdm-algos-parsing Parsing
-\comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 The parsing of the IMGT-PDB files is done using Regular expressions.
 
@@ -587,16 +615,16 @@ Fig. \ref fig-exc-rel.
 
 
 \subsection sec-igagdm-algos-partners Inferring Complexes within Non-Canonical Files
-\comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 When a file is not canonical, contacts between chains are used to
 infer which H and L chains are together and which ligand they contact.
 To this end, we track all pairs of interacting atoms (the atoms in a
 pair must belong to two different chains), based on the
-\eql{\alpha}-complex of the solvent accessible model \cite mmmii-10 .
-The executable Intervor-bif, from the package \refPackage{Space_filling_model_interface_finder},
+\sbl_eql{\alpha}-complex of the solvent accessible model \cite mmmii-10 .
+The executable Intervor-bif, from the package \sbl_ref_package{Space_filling_model_interface_finder},
 allows collecting such pairs without a prescription on which chains
-are being studied.  The \refPackage{PALSE} library used to parse the corresponding
+are being studied.  The \sbl_ref_package{PALSE} library used to parse the corresponding
 results is provided as well (see Section \ref sec-igagdm-using-prereqs-env-variables and
 \ref sec-igagdm-dependencies).
 
@@ -609,7 +637,7 @@ More precisely, the following steps are undertaken:
 Intervor-bif-atomic.exe is run to obtain a graph whose vertices
 are the chains in the input file. Each edge is endowed with the number
 of atoms found at the interface between these two chains. 
-\refPackage{PALSE} is used to retrieve the graph from the output of
+\sbl_ref_package{PALSE} is used to retrieve the graph from the output of
 intervor-bif.
  </li>
 
@@ -656,7 +684,7 @@ connectivity graph from which two complexes are defined.</b>
 
 (Right) The graph summarizes the
 connectivity between chains computed by intervor-bif, from the package
-\refPackage{Space_filling_model_interface}.  Vertices are chains (with their IDs) and the
+\sbl_ref_package{Space_filling_model_interface}.  Vertices are chains (with their IDs) and the
 edges are weighted by the number of atoms at the interface.  Here H
 and J are the heavy chains, L and M are the light chains and P and Q
 are the ligand chains. Thus, this file defines two complexes.
@@ -667,7 +695,7 @@ are the ligand chains. Thus, this file defines two complexes.
 
 
 \subsection sec-igagdm-algos-db-redundancy Tracking Redundancies
-\comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 Given that selected pairs (IG, Ag) have been co-crystallized several
 times, we also provide tools to trim off redundant entries. This is a
@@ -675,7 +703,7 @@ non trivial task since discarding entries solely based on sequence
 conservation for the IG is not relevant since the critical information
 is embodied within CDR.
 
-\comment{Following \cite cazals-bpatches-2012 , we use the following methodology:}
+\sbl_comment{Following \cite cazals-bpatches-2012 , we use the following methodology:}
 We use the following methodology:
 
 \li For each complex, we define a <em> triplet </em> which consists in
@@ -686,10 +714,10 @@ We use the following methodology:
     triplets.
 
 \section sec-igagdm-code Programmer's Workflow
-\comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 \subsection sec-igagdm-code-ds-list List of data structures
-\comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 The list of exceptions has been given in section  \ref sec-igagdm-algos-exceptions-details.
 
@@ -718,7 +746,7 @@ The important remaining classes are:
 
 
 \subsection sec-code-control-structures Control Structures
-\comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 The core classes of the application are the following:
 
@@ -739,12 +767,13 @@ The core classes of the application are the following:
     detailed description.
  
 
-\comment{
+\sbl_comment{
 \section sec-igagdm-depend  External dependencies
 %%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 \section sec-igagdm-dependencies External dependencies
 
+<<<<<<< HEAD
 Depending on the usage, \refPackage{IGAg_data_manager} has from none
 to three external dependencies. If the user only wants to analyze \em
 canonical files (consisting of one receptor, one H chain, one L chain
@@ -761,7 +790,23 @@ files and must be found in the \p $PYTHONPATH environment variable.
   provide an executable for \refPackage{Space_filling_model_interface}
   (specified by the -i switch and which can be found in \p $INTERVOR.
 }
+=======
+Depending on the usage, \sbl_ref_package{IGAg_data_manager} has from none to three
+external dependencies. If the user only wants to analyze \em canonical
+files (consisting of one receptor, one H chain, one L chain and one
+ligand chain), then no external library or software is needed.
 
-\endPackageUserManual{IGAg_data_manager}
+If the user also wants to extract complexes from a non-canonical file,
+the executable \p intervor-bif-atomic.exe must be found in \p $INTERVOR.
+Moreover, the \sbl_ref_package{PALSE} library is used for parsing the result
+files and must be found in the \p $PYTHONPATH environment variable.
+
+Finally, to obtain the individual interfaces between the IG chains, CDRs, FRs and
+ligand chains within a complex, it is necessary to provide an executable for 
+\sbl_ref_package{Space_filling_model_interface} (specified by the -i switch and which can be found in \p $INTERVOR.
+
+>>>>>>> origin/develop
+
+\sbl_end_package_user_manual{IGAg_data_manager}
 */
 

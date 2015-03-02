@@ -105,34 +105,34 @@ struct T_Space_filling_model_interface_finder_traits;
 
 
 /**
-   \addPackageComponent{Space_filling_model_interface_finder, T_Space_filling_model_interface_finder_traits,
+   \sbl_add_package_main_class{Space_filling_model_interface_finder, T_Space_filling_model_interface_finder_traits,
    Traits class for instantiating the workflow T_Space_filling_model_interface_finder_workflow.,
 
    \details The three main features that are parametrized are:
 
    \li the type of the input particles (atoms or pseudo-atoms\, see
-   \refPackage{ParticleTraits})\, defined by the first template
+   \sbl_ref_package{ParticleTraits})\, defined by the first template
    argument\,
 
    \li the way to build the input particles from a collection of atoms
    (in particular when the particles' type is pseudo-atom\, see
-   \refPackage{ParticleTraits})\, defined by the second template
+   \sbl_ref_package{ParticleTraits})\, defined by the second template
    argument\,
 
    \li the types of partner's labels (see
-   \refPackage{MolecularSystemLabelsTraits})\, defined by the last
+   \sbl_ref_package{MolecularSystemLabelsTraits})\, defined by the last
    template argument. It should be either
    SBL::Models::Chain_label_traits for representing the chain's level\,
    or SBL::Models::Loaded_label_traits for representing the domain's
    level.
 
-   \tparam AnnotationLoaders It follows the concept \refPackage{ParticleAnnotator}.
+   \tparam AnnotationLoaders It follows the concept \sbl_ref_package{ParticleAnnotator}.
 
-   \tparam ParticleTraitsBase Traits class defining the type of particles (atoms or pseudo-atoms) following the concept \refPackage{ParticleTraits}.
+   \tparam ParticleTraitsBase Traits class defining the type of particles (atoms or pseudo-atoms) following the concept \sbl_ref_package{ParticleTraits}.
 
-   \tparam ParticlesBuilder Functor building the particles to be used in the application from the atoms loaded from a PDB file (see \refPackage{ParticleTraits} for more details).
+   \tparam ParticlesBuilder Functor building the particles to be used in the application from the atoms loaded from a PDB file (see \sbl_ref_package{ParticleTraits} for more details).
 
-   \tparam PartnerLabelTraits Traits class defining the type of system's labels for the partners following the concept \refPackage{MolecularSystemLabelsTraits}.
+   \tparam PartnerLabelTraits Traits class defining the type of system's labels for the partners following the concept \sbl_ref_package{MolecularSystemLabelsTraits}.
 
  }
 */
@@ -150,7 +150,7 @@ public:
   typedef AnnotationsLoader                                                       Annotations_loader;
 
   //! \brief Functor building the particles to be used in the application from the atoms loaded from a PDB file.
-  //! \details See \refPackage{ParticleTraits} for more details.
+  //! \details See \sbl_ref_package{ParticleTraits} for more details.
   typedef ParticlesBuilder                                                        Particles_builder;
 
   //! \copydoc SBL::Models::T_Primitive_labels_loader
@@ -165,7 +165,7 @@ public:
    SBL::Models::No_label_traits>                                                  Particle_traits;
 
   //! \brief Container for the input particles (atoms or pseudo-atoms).
-  //! \details See \refPackage{ParticleTraits} for more details.
+  //! \details See \sbl_ref_package{ParticleTraits} for more details.
   typedef std::vector<typename Particle_traits::Particle_base>                    Particles_container;
 
   //! \copydoc SBL::CSB::T_Alpha_complex_of_molecular_model
@@ -175,7 +175,7 @@ public:
   typedef SBL::CSB::T_Molecular_model_classifier_for_alpha_complex<Alpha_complex> Molecular_model_classifier;
 
   //! \brief Traits class defining the type of system's labels for the partners.
-  //! \details See \refPackage{MolecularSystemLabelsTraits} for more details.
+  //! \details See \sbl_ref_package{MolecularSystemLabelsTraits} for more details.
   typedef PartnerLabelTraits                                                      Partner_label_traits;
 
   //! \copydoc SBL::Models::Water_label_traits 

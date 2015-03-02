@@ -122,7 +122,7 @@ namespace SBL
 
 
     /**
-       \addPackageComponent{Space_filling_model_coarse_graining, T_Space_filling_model_inner_approximation_module,
+       \sbl_add_package_main_class{Space_filling_model_coarse_graining, T_Space_filling_model_inner_approximation_module,
        Module building the inner approximation of a set of particles using their medial-axis and a greedy selection algorithm.,
 
        \details It uses the algorithm described in
@@ -188,7 +188,7 @@ namespace SBL
 
       //! \endcond
 
-      //! \eql{\alpha}-complex type used for computing the boundary.
+      //! \sbl_eql{\alpha}-complex type used for computing the boundary.
       typedef typename Union_of_balls_boundary_3::Weighted_alpha_complex_3                Alpha_complex;
 
       //! Geoemtric kernel used for representing basic 3D objects.
@@ -201,7 +201,7 @@ namespace SBL
       //! \copydoc SBL::GT::T_Union_of_balls_medial_axis_3_builder
       typedef SBL::GT::T_Union_of_balls_medial_axis_3_builder<Medial_axis>               Medial_axis_builder;
       
-      //! 3D geometric kernel used for representing the objects in the medial-axis (see \refPackage{Union_of_balls_medial_axis_3}).
+      //! 3D geometric kernel used for representing the objects in the medial-axis (see \sbl_ref_package{Union_of_balls_medial_axis_3}).
       typedef typename Medial_axis::Delaunay_triangulation_3::Geom_traits::Kernel        Medial_axis_kernel;
 
       //! Traits class for the 3D triangulation of the arrangements (i.e 3D balls) used in the inner cover.
@@ -240,15 +240,15 @@ namespace SBL
 				       Algebraic_kernel_interval>                        Spherical_kernel_3;
 #endif
 
-      typedef SBL::GT::T_Union_of_balls_volume_3<Alpha_complex, Spherical_kernel_3>      Union_of_balls_surface_volume_3;
+      typedef SBL::GT::T_Union_of_balls_surface_volume_3<Alpha_complex, Spherical_kernel_3>      Union_of_balls_surface_volume_3;
 
 #ifdef SBL_INCREMENTAL_GREEDY
-      //! Incremental version of the greedy selection algorithm (use \#define SBL_INCREMENTAL_GREEDY) (see \refPackage{Greedy_selection}).
+      //! Incremental version of the greedy selection algorithm (use \#define SBL_INCREMENTAL_GREEDY) (see \sbl_ref_package{Greedy_selection}).
       typedef SBL::CADS::T_Greedy_selection_incremental
       <typename Medial_axis::Vertex_handle, Get_volume,
        Get_overlapping_spheres>                                                         Greedy_selection;
 #else
-      //! \brief Greedy selection algorithm where the arrangements are 3D balls, and weights are volume of the arrangements (see \refPackage{Greedy_selection}).
+      //! \brief Greedy selection algorithm where the arrangements are 3D balls, and weights are volume of the arrangements (see \sbl_ref_package{Greedy_selection}).
       //!
       //! \details for an incremental version of the greedy selection
       //! algorithm, defines SBL_INCREMENTAL_GREEDY .

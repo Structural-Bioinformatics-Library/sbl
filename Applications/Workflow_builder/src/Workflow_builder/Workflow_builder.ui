@@ -86,6 +86,15 @@
      <addaction name="action_Edge_add"/>
      <addaction name="action_Edge_Remove"/>
     </widget>
+    <widget class="QMenu" name="menuModules">
+     <property name="title">
+      <string>&amp;Modules</string>
+     </property>
+     <addaction name="actionConjunction"/>
+     <addaction name="actionDisjunction"/>
+     <addaction name="actionCollection"/>
+    </widget>
+    <addaction name="menuModules"/>
     <addaction name="menu_Edges"/>
     <addaction name="action_Workflow_Save_as"/>
    </widget>
@@ -1063,6 +1072,21 @@
    </property>
    <property name="text">
     <string>&amp;Remove</string>
+   </property>
+  </action>
+  <action name="actionConjunction">
+   <property name="text">
+    <string>&amp;Conjunction</string>
+   </property>
+  </action>
+  <action name="actionDisjunction">
+   <property name="text">
+    <string>&amp;Disjunction</string>
+   </property>
+  </action>
+  <action name="actionCollection">
+   <property name="text">
+    <string>C&amp;ollection</string>
    </property>
   </action>
  </widget>

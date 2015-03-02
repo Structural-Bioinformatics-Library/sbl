@@ -30,7 +30,7 @@
 /**
    \file Space_filling_model_shelling_diagram_comparison_workflow.hpp
 
-   \brief Generic workflow of \refPackage{Space_filling_model_shelling_diagram_comparison} for reading the command line options of the applications and running the calculations.
+   \brief Generic workflow of \sbl_ref_package{Space_filling_model_shelling_diagram_comparison} for reading the command line options of the applications and running the calculations.
 
 */
 
@@ -50,8 +50,8 @@ class T_Space_filling_model_shelling_diagram_comparison_workflow;
 
 
 /**
-   \addPackageComponent{Space_filling_model_shelling_diagram_comparison, T_Space_filling_model_shelling_diagram_comparison_workflow,
-   Generic workflow of \refPackage{Space_filling_model_shelling_diagram_comparison} for reading the command line options of the applications and running the calculations.,
+   \sbl_add_package_main_class{Space_filling_model_shelling_diagram_comparison, T_Space_filling_model_shelling_diagram_comparison_workflow,
+   Generic workflow of \sbl_ref_package{Space_filling_model_shelling_diagram_comparison} for reading the command line options of the applications and running the calculations.,
 
     This workflow instantiates one loader and one module:
 
@@ -59,7 +59,7 @@ class T_Space_filling_model_shelling_diagram_comparison_workflow;
 
     \li T_Space_filling_model_shelling_diagram_workflow::Comparison_module : compares the two input shelling diagrams.
 
-    \tparam Traits Traits class defining the types used in the applications of \refPackage{Space_filling_model_shelling_diagram_comparison} (see T_Space_filling_model_shelling_diagram_comparison_traits).  
+    \tparam Traits Traits class defining the types used in the applications of \sbl_ref_package{Space_filling_model_shelling_diagram_comparison} (see T_Space_filling_model_shelling_diagram_comparison_traits).  
    } 
 */
 template <class Traits>
