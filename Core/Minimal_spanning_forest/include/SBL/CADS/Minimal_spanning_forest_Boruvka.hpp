@@ -101,7 +101,13 @@ namespace SBL
 
       typedef typename boost::property_map<Graph,boost::edge_weight_t>::type::value_type Edge_weight;
 
-      typedef boost::adjacency_list<boost::vecS, boost::vecS, boost::undirectedS, Vertex, boost::property<boost::edge_weight_t, Edge_weight> > Minimal_spanning_forest;
+      //! Undirected forest: when an edge is twice selected, only one edge is added to the MSF.
+      typedef boost::adjacency_list<boost::vecS, boost::vecS, boost::undirectedS, Vertex, 
+				    boost::property<boost::edge_weight_t, Edge_weight> >  Minimal_spanning_forest;
+
+      //! Directed forest: when an edge is twice selected, both edgesare added to the MSG.
+      typedef boost::adjacency_list<boost::vecS, boost::vecS, boost::directedS, Vertex, 
+				    boost::property<boost::edge_weight_t, Edge_weight> >  Minimal_spanning_graph;
 
     private:
 
@@ -115,9 +121,10 @@ namespace SBL
       template <class OutputIterator>
       inline OutputIterator operator()(const Graph& G, OutputIterator out);
 
-      //Output is the MSF where properties of vertices are the vertices of G
-      inline void operator()(const Graph& G, Minimal_spanning_forest& MSF);
-   
+      //Output is the Graph where properties of vertices are the vertices of G
+      template <class OutEdgesContainer, class VerticesContainer, class DirectedTag, class VertexProperties, class EdgeProperties> 
+      inline void operator()(const Graph& G,  
+			     boost::adjacency_list<OutEdgesContainer, VerticesContainer, DirectedTag, VertexProperties, EdgeProperties>& H);  
 
     };//end class T_Minimal_spanning_forest_Boruvka
 
@@ -155,10 +162,12 @@ namespace SBL
     }
 
     template <class GraphType>
+    template <class OutEdgesContainer, class VerticesContainer, class DirectedTag, class VertexProperties, class EdgeProperties> 
     void T_Minimal_spanning_forest_Boruvka<GraphType>::
-    operator()(const Graph& G, Minimal_spanning_forest& MSF)
+    operator()(const Graph& G,  
+	       boost::adjacency_list<OutEdgesContainer, VerticesContainer, DirectedTag, VertexProperties, EdgeProperties>& H)
     {
-      MSF.clear(); 
+      H.clear(); 
 
       std::set<Edge> edges;
       Self::operator()(G, std::inserter(edges, edges.begin()));
@@ -166,14 +175,14 @@ namespace SBL
       //Problem, weights are not copied, and if something with the vertices, not copied too
       std::map<Vertex, Vertex> vertices_map;
       for(Vertices_iterator it = boost::vertices(G).first; it != boost::vertices(G).second; it++)
-	vertices_map.insert(std::make_pair(*it, boost::add_vertex(*it, MSF)));
+	vertices_map.insert(std::make_pair(*it, boost::add_vertex(*it, H)));
 
       for(typename std::set<Edge>::const_iterator it = edges.begin(); it != edges.end(); it++)
 	{
 	  Vertex u = vertices_map[boost::source(*it, G)];
 	  Vertex v = vertices_map[boost::target(*it, G)];
-	  if(!boost::edge(u, v, MSF).second && boost::edge(v, u, MSF).second)
-	    boost::put(boost::edge_weight, MSF, boost::add_edge(u, v, MSF).first, boost::get(boost::edge_weight, G, *it));
+	  if(!boost::edge(u, v, H).second && boost::edge(v, u, H).second)
+	    boost::put(boost::edge_weight, H, boost::add_edge(u, v, H).first, boost::get(boost::edge_weight, G, *it));
 	}
     }
 
