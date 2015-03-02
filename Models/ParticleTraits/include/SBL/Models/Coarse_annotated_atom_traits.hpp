@@ -143,10 +143,10 @@ namespace SBL
 
   namespace IO
   {
-    template <class Dummy>
-    struct Molecular_draw<T_VMD_drawer<Dummy>, SBL::Models::Coarse_annotated_atom_with_epick_traits::Particle_base>
+    template <class Dummy, class FT, class Annotations>
+    struct Molecular_draw<T_VMD_drawer<Dummy>, SBL::Models::T_Particle_with_annotations<SBL::Models::T_Coarse_atom<FT>, Annotations> >
     {
-      inline Molecular_draw(T_VMD_drawer<Dummy>& drawer, const SBL::Models::Coarse_annotated_atom_with_epick_traits::Particle_base& p)
+      inline Molecular_draw(T_VMD_drawer<Dummy>& drawer, const SBL::Models::T_Particle_with_annotations<SBL::Models::T_Coarse_atom<FT>, Annotations>& p)
       {
 	double x = CGAL::to_double(p.x());
 	double y = CGAL::to_double(p.y());
@@ -166,10 +166,10 @@ namespace SBL
       }
     };
 
-    template <class Dummy>
-    struct Molecular_draw<T_PyMOL_drawer<Dummy>, SBL::Models::Coarse_annotated_atom_with_epick_traits::Particle_base>
+    template <class Dummy, class FT, class Annotations>
+    struct Molecular_draw<T_PyMOL_drawer<Dummy>, SBL::Models::T_Particle_with_annotations<SBL::Models::T_Coarse_atom<FT>, Annotations> >
     {
-      inline Molecular_draw(T_PyMOL_drawer<Dummy>& drawer, const SBL::Models::Coarse_annotated_atom_with_epick_traits::Particle_base& p)
+      inline Molecular_draw(T_PyMOL_drawer<Dummy>& drawer, const SBL::Models::T_Particle_with_annotations<SBL::Models::T_Coarse_atom<FT>, Annotations>& p)
       {
 	double x = CGAL::to_double(p.x());
 	double y = CGAL::to_double(p.y());
@@ -192,53 +192,6 @@ namespace SBL
 	drawer << "])\n";
       }
     };
-
-    template <class Dummy>
-    struct Molecular_draw<T_VMD_drawer<Dummy>, SBL::Models::Coarse_annotated_atom_with_epeck_traits::Particle_base>
-    {
-      inline Molecular_draw(T_VMD_drawer<Dummy>& drawer, const SBL::Models::Coarse_annotated_atom_with_epeck_traits::Particle_base& p)
-      {
-	double x = CGAL::to_double(p.x());
-	double y = CGAL::to_double(p.y());
-	double z = CGAL::to_double(p.z());
-	drawer << "graphics top sphere {" << x << " " << y << " " << z 
-	       << "} radius " << CGAL::to_double(p.get_annotations().radius) + drawer.get_added_radius() << " resolution " << drawer.get_vertex_resolution()
-	       << "\n";
-      }
-      template <class InputIterator>
-      inline Molecular_draw(T_VMD_drawer<Dummy>& drawer, const std::pair<InputIterator, InputIterator>& range)
-      {	
-	for(InputIterator it = range.first; it != range.second; it++)
-	  drawer << *it;
-      }
-    };
-
-    template <class Dummy>
-    struct Molecular_draw<T_PyMOL_drawer<Dummy>, SBL::Models::Coarse_annotated_atom_with_epeck_traits::Particle_base>
-    {
-      inline Molecular_draw(T_PyMOL_drawer<Dummy>& drawer, const SBL::Models::Coarse_annotated_atom_with_epeck_traits::Particle_base& p)
-      {
-	double x = CGAL::to_double(p.x());
-	double y = CGAL::to_double(p.y());
-	double z = CGAL::to_double(p.z());
-	double w = CGAL::to_double(p.get_annotations().radius + drawer.get_added_radius());
-	drawer << "cgolist.extend([COLOR, " << drawer.get_default_color().template get<0>() << ", " << drawer.get_default_color().template get<1>() << ", " << drawer.get_default_color().template get<2>() << ", SPHERE, " << x << ", " << y << ", " << z << ", " << w << "])\n";
-      }
-      template <class InputIterator>
-      inline Molecular_draw(T_PyMOL_drawer<Dummy>& drawer, const std::pair<InputIterator, InputIterator>& range)
-      {	
-	drawer << "cgolist.extend([COLOR, " << drawer.get_default_color().template get<0>() << ", " << drawer.get_default_color().template get<1>() << ", " << drawer.get_default_color().template get<2>();
-	for(InputIterator it = range.first; it != range.second; it++)
-	  {
-	    double x = CGAL::to_double((*it).x());
-	    double y = CGAL::to_double((*it).y());
-	    double z = CGAL::to_double((*it).z());
-	    double w = CGAL::to_double((*it).get_annotations().radius + drawer.get_added_radius());
-	    drawer << ", SPHERE, " << x << ", " << y << ", " << z << ", " << w;
-	  }
-	drawer << "])\n";
-      }
-    };    
 
   }//end namespace IO
 

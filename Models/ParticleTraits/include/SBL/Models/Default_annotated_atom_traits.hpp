@@ -163,11 +163,11 @@ namespace SBL
   namespace IO
   {
 
-    template <class Dummy, class ParticleBase, class Annotations> 
-    struct Molecular_draw<T_VMD_drawer<Dummy>, SBL::Models::T_Particle_with_annotations<ParticleBase, Annotations> >
+    template <class Dummy, class FT, class Annotations> 
+    struct Molecular_draw<T_VMD_drawer<Dummy>, SBL::Models::T_Particle_with_annotations<SBL::Models::T_Default_atom<FT>, Annotations> >
     {
 
-      inline Molecular_draw(T_VMD_drawer<Dummy>& drawer, const SBL::Models::T_Particle_with_annotations<ParticleBase, Annotations>& p)
+      inline Molecular_draw(T_VMD_drawer<Dummy>& drawer, const SBL::Models::T_Particle_with_annotations<SBL::Models::T_Default_atom<FT>, Annotations>& p)
       {
 	drawer << "(chain " << p.chain_identifier() << " and resid " << p.residue_sequence_number() << " and name " << p.atom_name() << ")";
       }
@@ -187,18 +187,18 @@ namespace SBL
 	drawer << "set n [expr $numr -1]\n";
 
 	InputIterator it = range.first;
-	drawer << "mol modselect $n top  { " << (const SBL::Models::T_Particle_with_annotations<ParticleBase, Annotations>&)(*it);
+	drawer << "mol modselect $n top  { " << (const SBL::Models::T_Particle_with_annotations<SBL::Models::T_Default_atom<FT>, Annotations>&)(*it);
 	it++;
 	for(; it != range.second; it++)
-	  drawer << " or " <<  (const SBL::Models::T_Particle_with_annotations<ParticleBase, Annotations>&)(*it);
+	  drawer << " or " <<  (const SBL::Models::T_Particle_with_annotations<SBL::Models::T_Default_atom<FT>, Annotations>&)(*it);
 	drawer << " } \n";
       }
     };
 
-    template <class Dummy, class ParticleBase, class Annotations> 
-    struct Molecular_draw<T_PyMOL_drawer<Dummy>, SBL::Models::T_Particle_with_annotations<ParticleBase, Annotations> >
+    template <class Dummy, class FT, class Annotations> 
+    struct Molecular_draw<T_PyMOL_drawer<Dummy>, SBL::Models::T_Particle_with_annotations<SBL::Models::T_Default_atom<FT>, Annotations> >
     {
-      inline Molecular_draw(T_PyMOL_drawer<Dummy>& drawer, const SBL::Models::T_Particle_with_annotations<ParticleBase, Annotations>& p)
+      inline Molecular_draw(T_PyMOL_drawer<Dummy>& drawer, const SBL::Models::T_Particle_with_annotations<SBL::Models::T_Default_atom<FT>, Annotations>& p)
       {
 	drawer << "selection = selection + \"(chain " << p.chain_identifier() << " and resid " << p.residue_sequence_number() << " and name " << p.atom_name() << ")\"\n";
       }

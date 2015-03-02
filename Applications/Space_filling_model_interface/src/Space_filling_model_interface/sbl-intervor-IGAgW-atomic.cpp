@@ -11,7 +11,35 @@
 #include "Space_filling_model_interface_traits.hpp"
 #include "Space_filling_model_interface_workflow.hpp"
 
-typedef SBL::Models::Default_annotated_atom_with_epick_traits              Particle_traits_base;
+struct Annotations 
+{
+  int         blabla;
+  std::string name;
+  double      radius;
+  friend class access;
+  template<class Archive>
+  void serialize(Archive& ar, const unsigned BOOST_PFTO int file_version)
+  {
+    ar & boost::serialization::make_nvp("blabla", this->blabla);
+
+  }
+};
+      
+// namespace boost{
+//   namespace serialization{
+//     template<class Archive>
+//     void serialize(Archive& ar, Annotations& A, const unsigned BOOST_PFTO int file_version)
+//     {
+//       boost::serialization::serialize(ar, boost::serialization::base_object<SBL::Models::T_Name_and_radius_annotations<double> >(A), file_version);
+//       ar & boost::serialization::make_nvp("blabla", A.blabla);
+//     }
+//   }
+// }
+
+typedef SBL::Models::T_Default_annotated_atom_traits<CGAL::Exact_predicates_inexact_constructions_kernel,
+						   ESBTL::Default_system_items,
+						   Annotations>               Particle_traits_base;
+//typedef SBL::Models::Default_annotated_atom_with_epick_traits              Particle_traits_base;
 typedef SBL::Models::IGAg_label_traits                                     Partner_labels_traits;
 typedef SBL::Models::Water_label_traits                                    Mediator_labels_traits;
 typedef Particle_traits_base::Default_atoms_builder                        Particles_builder;
