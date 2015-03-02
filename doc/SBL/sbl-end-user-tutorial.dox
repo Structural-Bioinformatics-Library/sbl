@@ -9,7 +9,7 @@
 
 
 \section end-use-tuto-intro Introduction
-\comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 This tutorial aims to explain how to use the applications developed
 within \SBL. It is organized as follows:
@@ -30,7 +30,7 @@ specified in the \ref sbl-installation-guide.
 
 
 \section end-use-tuto-applis-doc Documentation of Applications
-\comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 The documentation of the applications is accessible from the \ref
 home_page "home page", in the section \ref home-introduction, or on
@@ -175,7 +175,7 @@ that are in the reference manual of the application.
 
 
 \section end-use-tuto-applis-run Applications Run
-\comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 In the following, we describe where are located the applications and
 the basic options that are common to all the \SBL applications.
@@ -277,14 +277,14 @@ prefixed only by this input prefix. Note that if the input prefix is
 any argument.
 
 \section end-use-tuto-applis-post Visualization and Post-processing
-\comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 Most of the programs from the \SBL applications produce XML files and
 / or visualization files for standard software. This section shows how
 to process these files:
 
 \li in section \ref end-use-tuto-applis-post-PALSE for using
-\refPackage{PALSE} scripts for parsing XML files and reporting
+\sbl_ref_package{PALSE} scripts for parsing XML files and reporting
 specific statistics,
 
 \li in section \ref end-use-tuto-applis-post-VMD and \ref
@@ -295,21 +295,21 @@ application,
 output graphs of an application.
 
 \subsection end-use-tuto-applis-post-PALSE PALSE (XML easy parsing)
-\comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 The XML output files of programs of \SBL applications can be parsed
-easily using the package \refPackage{PALSE} : it is a python package
+easily using the package \sbl_ref_package{PALSE} : it is a python package
 for loading XML files having the same hierarchy of tags, and
 collecting selected data with the possibility to use some graphical
 and statistical tools (2D plots, histograms, etc...). Using
-\refPackage{PALSE} reduces a possibly long python script for analyzing
+\sbl_ref_package{PALSE} reduces a possibly long python script for analyzing
 the results to few lines.
 
 A description of the package and an explanation on how to use it is
-provided in the user manual of \refPackage{PALSE}.
+provided in the user manual of \sbl_ref_package{PALSE}.
 
 \subsection end-use-tuto-applis-post-VMD VMD (Visual Molecular Dynamics)
-\comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 
 <b> Visual Molecular Dynamics (VMD) </b> The program <a
@@ -340,7 +340,7 @@ as defined in section \ref def-SAS-model.
 
 This multiplicity of choices imposes a specific processing to
 visualize an atom in its expanded solvent accessible
-representation. Consider for example \eql{C_{\alpha}} carbons to be
+representation. Consider for example \sbl_eql{C_{\alpha}} carbons to be
 visualized, upon being viewed identified by an application such as
 \sfminterface or \sfmsdencoding. The visualization instructions dumped by the
 application (\sfminterface or \sfmsdencoding) into the VMD file to be loaded by
@@ -353,9 +353,9 @@ $sel set radius 3.1
 
 The first line creates a selection with the proper atoms. The second
 one sets the proper radius, by adding the radius of a water probe to
-the group radius of a \eql{C_{\alpha}} atom. Note that this latter
+the group radius of a \sbl_eql{C_{\alpha}} atom. Note that this latter
 radius comes from the application itself (to be precise, from the
-package \refPackage{ParticleAnnotator}), rather than from VMD.
+package \sbl_ref_package{ParticleAnnotator}), rather than from VMD.
 
 Note also that using the loading state option of VMD may take a lot of
 time for loading our visualization state files, and particularly when
@@ -365,7 +365,7 @@ fast-load that can be found in the git repository, in the sub-directory
 <em>scripts/vmd</em>.
 
 \subsection end-use-tuto-applis-post-pymol PyMOL
-\comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 \todo the code is not yet prepared
 
@@ -392,13 +392,13 @@ cmd.delete('sele')
 
 The first line creates a selection with the proper atoms. The second
 one sets the proper radius, by adding the radius of a water probe to
-the group radius of a \eql{C_{\alpha}} atom. The third operation
+the group radius of a \sbl_eql{C_{\alpha}} atom. The third operation
 rebuilds the visual objects so as to see the spheres with the new
 radii, and the last operation removes the selection.
 \sbl_end{blue} 
 
 \subsection end-use-tuto-applis-post-graphviz Graphviz (Graph visualization)
-\comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 <a href="http://www.graphviz.org/">Graphviz</a> is a graph
 visualization software especially useful to plot <a

@@ -1,8 +1,11 @@
 /**
-\newGTPackage{Spherical_kernel_extension_3, Supplemental predicates and constructions for the CGAL Spherical_kernel_3}
+\sbl_new_GT_package{Spherical_kernel_extension_3, F. Cazals and T. Dreyfus, Supplemental predicates and constructions for the CGAL Spherical_kernel_3}
 */
 /**
-\startPackageUserManual{Spherical_kernel_extension_3}
+\sbl_start_package_user_manual{Spherical_kernel_extension_3}
+
+\sbl_add_logo_legend{Spherical_kernel_extension_3}
+\sbl_add_authors{F. Cazals and T. Dreyfus}
 
 \tableofcontents
 
@@ -63,7 +66,7 @@ circular arc.
 
 \section sec-spherical-kernel-3-extension-implementation Implementation
 
-  The SBL::GT::T_Spherical_kernel_extension_3 <\TParam{SphericalKernel3}> is designed
+  The SBL::GT::T_Spherical_kernel_extension_3 <\sbl_tparam{SphericalKernel3}> is designed
   as a traits class defining the functors corresponding to the
   different constructions and predicates. The template parameter is
   one of the CGAL three dimensional spherical kernel, that could be
@@ -88,5 +91,5 @@ predicate, with exact or inexact computations.
 
 \todo Put a reference to the spherical predicate paper with Sebastien.
 
-\endPackageUserManual{Spherical_kernel_extension_3}
+\sbl_end_package_user_manual{Spherical_kernel_extension_3}
 */

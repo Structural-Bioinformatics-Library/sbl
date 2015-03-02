@@ -197,8 +197,8 @@ namespace SBL
 	}
       };
 
-      typedef T_Earth_mover_distance_with_connectivity_constraints_checker<EMD_graph,
-									   Transportation_plan>     Earth_mover_distance_checker;
+      typedef T_Earth_mover_distance_connectivity_constraints_checker<EMD_graph,
+								      Transportation_plan>     Earth_mover_distance_checker;
 
       //! \name Attributes
       //! @{
@@ -338,7 +338,6 @@ namespace SBL
   
       inline FT operator()(Point v_one, Point v_two)
       {
-	std::cout << v_one << " / "  << boost::num_vertices(this->m_g_one) << " ||| " << v_two << " / " <<  boost::num_vertices(this->m_g_two) << std::endl;
 	return EMD_distance_base()(this->m_g_one[v_one], this->m_g_two[v_two]);
       }
     };
@@ -550,21 +549,21 @@ namespace SBL
       if(this->m_emd_engine.emd_wcc != NULL)
 	{
 	  out << "EMD without connectivity constraint..." << std::endl;
-	  this->m_emd_engine.emd_wcc->dump_transportation_plan();
+	  this->m_emd_engine.emd_wcc->dump_transportation_plan(out);
 	  if(Self::s_symmetric_mode)
 	    {
 	      out << "EMD without connectivity constraint, symmetric..." << std::endl;
-	      this->m_emd_engine.emd_wcc_sym->dump_transportation_plan();
+	      this->m_emd_engine.emd_wcc_sym->dump_transportation_plan(out);
 	    }
 	}
       else if(this->m_emd_engine.emd_cc != NULL)
 	{
 	  out << "EMD with connectivity constraints..." << std::endl;
-	  this->m_emd_engine.emd_cc->dump_transportation_plan();
+	  this->m_emd_engine.emd_cc->dump_transportation_plan(out);
 	  if(Self::s_symmetric_mode)
 	    {
 	      out << "EMD with connectivity constraints, symmetric..." << std::endl;
-	      this->m_emd_engine.emd_cc_sym->dump_transportation_plan();
+	      this->m_emd_engine.emd_cc_sym->dump_transportation_plan(out);
 	    }
 	}
     }
@@ -610,6 +609,7 @@ namespace SBL
 	    prefix += "_recursion_refined_";
 	  else if(Self::s_recursion_mode == RM_coarse)
 	    prefix += "_recursion_coarse_";
+
 	}
 
       if(Self::s_symmetric_mode)

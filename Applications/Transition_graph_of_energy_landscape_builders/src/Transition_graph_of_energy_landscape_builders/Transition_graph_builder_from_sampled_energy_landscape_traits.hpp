@@ -73,7 +73,7 @@ public:
   typedef typename Kernel::FT                                                 FT;
 
   typedef SBL::CSB::T_Transition_graph_traits_compressed
-  <Sample_rep, typename Kernel::FT, boost::listS>                             Transition_graph_traits;
+  <EL_sample_rep, typename Kernel::FT, boost::listS>                          Transition_graph_traits;
   typedef typename Transition_graph_traits::Graph                             Transition_graph;
 
 };//end class T_Transition_graph_builder_from_sampled_energy_landscape_traits

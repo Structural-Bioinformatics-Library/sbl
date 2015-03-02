@@ -81,10 +81,11 @@ namespace SBL
 
 
     /**
-       \addPackageComponent{Spatial_search,
-       \class T_ANN_splitter_default
-     
-       \brief Nearest neighbor engine designed for metric spaces.
+       \sbl_add_package_main_class{Spatial_search, T_ANN_splitter_default,
+       Nearest neighbor engine designed for metric spaces.,
+
+       \details
+       ...
        }
     */
     template<class DistanceFunction>
@@ -154,10 +155,9 @@ namespace SBL
     };//end class T_ANN_splitter_default
 
     /**
-       \addPackageComponent{Spatial_search,
-       \class T_ANN_metric_space_proximity_tree
-     
-       \brief Nearest neighbor engine designed for metric spaces.
+       \sbl_add_package_main_class{Spatial_search, T_ANN_metric_space_proximity_tree,
+       Nearest neighbor engine designed for metric spaces.,
+       \details ...
        }
     */
     template<class DistanceFunction, class SplitterFunction = T_ANN_splitter_default<DistanceFunction> >
@@ -697,9 +697,13 @@ namespace SBL
     T_ANN_metric_space_proximity_tree<DistanceFunction, SplitterFunction>::
     insert(const Point& p)
     {
-      assert(this->m_number_of_points == 0 ||
-	     (CGAL::Uncertain<bool>(this->get_distance(p, (*this)(p)) > 0).is_certain() &&
-	      CGAL::Uncertain<bool>(this->get_distance(p, (*this)(p)) > 0)));
+      if(this->m_number_of_points > 0)
+	{
+	  const Point& q = (*this)(p);
+	  FT dist = this->get_distance(p, q);
+	  assert(CGAL::Uncertain<bool>(dist > 0).is_certain() &&
+		 CGAL::Uncertain<bool>(dist > 0));
+	}
 
       if(!this->is_split_bucket())
 	this->insert_in_bucket(p);

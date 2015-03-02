@@ -79,10 +79,9 @@ namespace SBL
     template<class RandomizedANN, class IsLowerPoint> class T_ANN_meta;
 
     /**
-       \addPackageComponent{Spatial_search,
-       \class T_ANN_meta
-     
-       \brief Nearest neighbor engine designed for metric spaces.
+       \sbl_add_package_main_class{Spatial_search, T_ANN_meta,
+       Nearest neighbor engine designed for metric spaces.,
+       \details ...
        }
     */
     template<class RandomizedANN, class IsLowerPoint = std::less<typename RandomizedANN::Point> >

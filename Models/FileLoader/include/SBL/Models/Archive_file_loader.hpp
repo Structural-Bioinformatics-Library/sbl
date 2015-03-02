@@ -90,7 +90,7 @@ namespace SBL
     template <class InputArchive, class SerializedData> class T_Archive_file_loader;
 
     /**
-       \addLoader{FileLoader, T_Archive_file_loader,  
+       \sbl_add_loader{FileLoader, T_Archive_file_loader,  
         Loader for one or more boost archive files,     
        
        \tparam Sphere3  Representation of a 3D sphere.

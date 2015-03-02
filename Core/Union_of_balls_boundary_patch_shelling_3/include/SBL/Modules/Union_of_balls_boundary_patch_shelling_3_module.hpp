@@ -82,7 +82,7 @@ namespace SBL
     class T_Union_of_balls_boundary_patch_shelling_3_module;
 
     /**
-       \addModule{Union_of_balls_boundary_patch_shelling_3, T_Union_of_balls_boundary_patch_shelling_3_module,
+       \sbl_add_module{Union_of_balls_boundary_patch_shelling_3, T_Union_of_balls_boundary_patch_shelling_3_module,
        Module computing the shelling order forests of particles in a binding patch.,
 
        \details Remind that the the shelling order forest of the input
@@ -94,7 +94,7 @@ namespace SBL
        HalfEdgeDataStructure </a> of the <a
        href="http://www.cgal.org">CGAL</a> library. As fully explained
        in the user's manual
-       \refPackage{Union_of_balls_boundary_patch_shelling_3}\, the
+       \sbl_ref_package{Union_of_balls_boundary_patch_shelling_3}\, the
        computation is done on five steps:
 
        \li computes the CCBS of patches using Union-Find over the

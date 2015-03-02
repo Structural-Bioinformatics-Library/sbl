@@ -15,7 +15,7 @@ using namespace SBL::CADS;
  // are the conditions in the input graph violated?, wrt 2 input graphs; one or two...
 
 template<class Graph, class TransportationPlan>
-struct T_Earth_mover_distance_with_connectivity_constraints_checker{
+struct T_Earth_mover_distance_connectivity_constraints_checker{
 
   // enum Vertex_label {VL_source, VL_demand}; // the label to be attached to vertices
   // bundle the Vertex_label to the vertices of the graph data structure to be used internally
@@ -53,7 +53,7 @@ struct T_Earth_mover_distance_with_connectivity_constraints_checker{
   float fraction_of_valid_vertices, fraction_of_valid_edges;
   
   // Flows_matrix_type flows;
-  T_Earth_mover_distance_with_connectivity_constraints_checker(const Graph& g_source, const Graph& g_demand, Transportation_plan& tplane, std::ostream& out, bool verbose);
+  T_Earth_mover_distance_connectivity_constraints_checker(const Graph& g_source, const Graph& g_demand, Transportation_plan& tplane, std::ostream& out, bool verbose);
 
   unsigned connectivity_check_for_vertex_set_of_demand_graph(std::list<Vertex_descriptor>& all, const Graph& g_demand);
 
@@ -88,7 +88,7 @@ make sure it is connected
 // check whether a set of vertices of the demand graph define a connected induced graph:
 // xfc todo:missing a union-find
 template<class Graph, class TransportationPlan>
-unsigned T_Earth_mover_distance_with_connectivity_constraints_checker<Graph, TransportationPlan>::
+unsigned T_Earth_mover_distance_connectivity_constraints_checker<Graph, TransportationPlan>::
  connectivity_check_for_vertex_set_of_demand_graph(std::list<Vertex_descriptor>& all, const Graph& g_demand){
 
   if (all.size() == 1) return true;
@@ -103,12 +103,11 @@ unsigned T_Earth_mover_distance_with_connectivity_constraints_checker<Graph, Tra
   unsigned n = all.size();
   itb = all.begin(); ite = all.end();
   // check all pairs of edges
-  for(int counter = 0; counter < n-1; counter++, itb++){
-    next = itb; next++;
-    
-    for(; next != ite; next++)
-      if (boost::edge(*itb, *next, g_demand).second){
-	UF.union_sets( *itb, *next );
+  for(; itb != ite; itb++){
+    for(next = itb; next != ite; next++)
+      if(next != itb)
+	if (boost::edge(*itb, *next, g_demand).second){
+	  UF.union_sets( UF.find_vertex(*itb), UF.find_vertex(*next));
       }
   }    // pairs of vertices
   
@@ -119,8 +118,8 @@ unsigned T_Earth_mover_distance_with_connectivity_constraints_checker<Graph, Tra
 
 template<class Graph, class TransportationPlan>
 
-T_Earth_mover_distance_with_connectivity_constraints_checker<Graph, TransportationPlan>::
-T_Earth_mover_distance_with_connectivity_constraints_checker(const Graph& g_source, const Graph& g_demand, Transportation_plan& tplan, std::ostream& out = std::cout, bool verbose = false)
+T_Earth_mover_distance_connectivity_constraints_checker<Graph, TransportationPlan>::
+T_Earth_mover_distance_connectivity_constraints_checker(const Graph& g_source, const Graph& g_demand, Transportation_plan& tplan, std::ostream& out = std::cout, bool verbose = false)
 {
 
   fraction_of_valid_vertices = 0.;
@@ -137,7 +136,7 @@ T_Earth_mover_distance_with_connectivity_constraints_checker(const Graph& g_sour
     out << "-- Number of c.c. for edges of the input graph: ";
   std::pair<Edge_iterator, Edge_iterator>  iters_source = boost::edges(g_source);
   for(Edge_iterator eib = iters_source.first; eib != iters_source.second; eib++) {
-    Edge_descriptor e = *eib; num_edges++;
+    Edge_descriptor e = *eib; 
     Vertex_descriptor u = source(e, g_source), v = target(e, g_source);
     
     std::list<Vertex_descriptor> *plu, *plv, lu, lv, all;
@@ -156,6 +155,7 @@ T_Earth_mover_distance_with_connectivity_constraints_checker(const Graph& g_sour
     // both vertices u and v from source graphexport : 
     // compute the union of target vertices into all
     if (target_u && target_v){
+      num_edges++;
       plu->sort(); lu = *plu;
       plv->sort(); lv = *plv;
       all = lu;
@@ -164,31 +164,38 @@ T_Earth_mover_distance_with_connectivity_constraints_checker(const Graph& g_sour
       unsigned num_cc = connectivity_check_for_vertex_set_of_demand_graph(all, g_demand);
       if(verbose)
 	out << num_cc << " ";
-      num_edges_cc_valid += (num_cc == 1);
+      if(num_cc == 1)
+	num_edges_cc_valid++;
     }
   } // all edges
   fraction_of_valid_edges = float(num_edges_cc_valid)/num_edges;
   
-  out << boost::format("\nFraction of edges exporting into a connected induced graph: %.3f\n") % fraction_of_valid_edges;
+  if(verbose)
+    out << boost::format("\nFraction of edges exporting into a connected induced graph: %.3f\n") % fraction_of_valid_edges;
   
   // for the nodes
+  if(verbose)
+    out << "-- Number of c.c. for vertices of the input graph: ";
   unsigned num_vertex = 0, num_vertex_cc_valid = 0;
   std::pair<Vertex_iterator, Vertex_iterator> iters_source_vertex = boost::vertices(g_source);
   for(Vertex_iterator itv = iters_source_vertex.first; itv != iters_source_vertex.second; itv++) {
-    num_vertex++;
+   
     Vertex_descriptor u = *itv;
     std::list<Vertex_descriptor> *plu, all_vertex;
     bool target_u = tplan.get_target_vertices(u, plu);
     if(target_u) {
+      num_vertex++;
       all_vertex = *plu;
       unsigned num_cc_vertex = connectivity_check_for_vertex_set_of_demand_graph(all_vertex, g_demand);
       if(verbose)
 	out << num_cc_vertex << " ";
-      num_vertex_cc_valid += (num_cc_vertex == 1);
+      if(num_cc_vertex == 1)
+      num_vertex_cc_valid++;
     }
   }
   fraction_of_valid_vertices = float(num_vertex_cc_valid)/num_vertex;
-  out << boost::format("Fraction of vertices exporting into a connected induced graph %.3f\n") % fraction_of_valid_vertices;
+  if(verbose)
+    out << boost::format("\nFraction of vertices exporting into a connected induced graph %.3f\n") % fraction_of_valid_vertices;
 
 }
 

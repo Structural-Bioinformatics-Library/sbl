@@ -187,10 +187,10 @@ template <class NumberType>
   }
 
 template <class NumberType>
-  template<class Sample_selector>
+template<class Sample_selector>
   void 
   Parameters_loader_for_TRRT<NumberType>::
-  set_params_for_the_selector(Sample_selector& selector){
+set_params_for_the_selector(Sample_selector& selector){
     selector.init_query();
     selector.set_init_point(m_coords);
     selector.set_delta(m_delta);
@@ -470,7 +470,8 @@ public:
 	bool b = this->m_parameters_loaders.back()->load(verbose, out);
 	if(!b)
 	  return false;
-    }
+      }
+      
     return true;
   }
 
@@ -509,11 +510,12 @@ public:
   //! @{
     
 public:
-  template <class Sample_selector, class Sample_extender, class Acceptance_test, class Stop_criterion >
+  template <class Sample_selector, class Sample_extender, class Acceptance_test, class Stop_criterion, class Landscape_rep >
   inline bool build(Sample_selector& selector, 
 		    Sample_extender& extender, 
 		    Acceptance_test& accept, 
-		    Stop_criterion& stop);
+		    Stop_criterion& stop,
+		    Landscape_rep& landscape);
   //! @}
   //! \name Loader
   //! @{
@@ -593,8 +595,10 @@ build(Sample_selector& selector,
 {
   //for the moment we only handle 2 layers
   assert(Self::s_config_file_names.size() == 2);
-  for(unsigned i = 0; i < Self::s_config_file_names.size(); i++)
-    m_parameters_loaders.back()->build(selector[i], extender, accept[i], stop);
+  unsigned i = 0;
+  for(typename std::list<Parameters_loader_for_TRRT<NumberType>*>::const_iterator
+	it = m_parameters_loaders.begin(); it != m_parameters_loaders.end(); it++, i++)
+    (*it)->build(selector[i], extender, accept[i], stop);
   return true;
 }
 
@@ -688,6 +692,12 @@ public:
 
   template<class Stop_criterion>
   inline void set_params_for_the_stop_criterion( Stop_criterion& stop);
+
+  template<class Landscape_rep>
+  inline void set_params_for_the_landscape_representation(Landscape_rep& landscape);
+  
+  
+  
 
   //! @}
 

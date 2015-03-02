@@ -88,7 +88,7 @@ namespace SBL
     template <class T>                 class T_Union_find_specializes;
 
     /**
-       \addPackageInternalComponent{Union_find,
+       \sbl_add_package_internal_class{Union_find,
        \class Union_find_vertex_data_structure_base
      
        \brief Base representation of a vertex in the Union-Find data structure.
@@ -182,7 +182,7 @@ namespace SBL
     };//end class Union_find_vertex_data_structure_base
 
     /**
-       \addPackageInternalComponent{Union_find,
+       \sbl_add_package_internal_class{Union_find,
 
        \class T_Union_find_vertex_data_structure_contains
      
@@ -243,7 +243,7 @@ namespace SBL
     };//end class T_Union_find_vertex_data_structure_contains
 
     /**
-       \addPackageInternalComponent{Union_find,
+       \sbl_add_package_internal_class{Union_find,
 
        \class T_Union_find_vertex_data_structure_specializes
      
@@ -301,7 +301,7 @@ namespace SBL
     };//end class T_Union_find_vertex_data_structure_specializes
 
     /**
-       \addPackageInternalComponent{Union_find,
+       \sbl_add_package_internal_class{Union_find,
 
        \class T_Union_find_base
      
@@ -756,7 +756,7 @@ namespace SBL
     };//end class T_Union_find_base
 
     /**
-       \addPackageComponent{Union_find,Union_find_default
+       \sbl_add_package_main_class{Union_find,Union_find_default
        ,Default Union-Find data structure with no data attached to the vertices., \details Default Union-Find data structure with no data attached to the vertices.}
     */
     class Union_find_default : 
@@ -799,7 +799,7 @@ namespace SBL
     };//end class Union_find_default
 
     /**
-       \addPackageComponent{Union_find,T_Union_find_contains
+       \sbl_add_package_main_class{Union_find,T_Union_find_contains
        ,Union-Find data structure where the vertices contains a data., \details Union-Find data structure where the vertices contains a data.}
     */
     template <class T>
@@ -846,7 +846,7 @@ namespace SBL
     };//end class T_Union_find_contains
 
     /**
-       \addPackageComponent{Union_find, T_Union_find_contains_with_map
+       \sbl_add_package_main_class{Union_find, T_Union_find_contains_with_map
        ,
        Union-Find data structure where the vertices contains a data.,
 
@@ -1040,7 +1040,7 @@ namespace SBL
 
 
     /**
-       \addPackageComponent{Union_find, T_Union_find_specializes
+       \sbl_add_package_main_class{Union_find, T_Union_find_specializes
        , Union-Find data structure where the vertices inherit from a data type., \details Union-Find data structure where the vertices inherit from a data type.}
     */
     template <class T>

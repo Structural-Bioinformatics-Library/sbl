@@ -28,7 +28,7 @@
 /**
    \file Space_filling_model_interface_finder_workflow.hpp
 
-   \brief Generic workflow of \refPackage{Space_filling_model_interface_finder} for reading the command line options of the applications and running the calculations.
+   \brief Generic workflow of \sbl_ref_package{Space_filling_model_interface_finder} for reading the command line options of the applications and running the calculations.
 
    \author Frederic Cazals and Tom Dreyfus
 
@@ -59,8 +59,8 @@ template <class Traits>
 class T_Space_filling_model_interface_finder_workflow;
 
   /**
-     \addPackageComponent{Space_filling_model_interface_finder, T_Space_filling_model_interface_finder_workflow, 
-     Generic workflow of \refPackage{Space_filling_model_interface_finder} for reading the command line options of the applications and running the calculations.,
+     \sbl_add_package_main_class{Space_filling_model_interface_finder, T_Space_filling_model_interface_finder_workflow, 
+     Generic workflow of \sbl_ref_package{Space_filling_model_interface_finder} for reading the command line options of the applications and running the calculations.,
 
    \details This workflow instantiates two loaders and two modules:
 
@@ -73,7 +73,7 @@ class T_Space_filling_model_interface_finder_workflow;
     \li T_Space_filling_model_interface_finder_workflow::BSA_module (optional): computes the Buried Surface Area of each input partner.
    
 
-    \tparam Traits Traits class defining the types used in the applications of \refPackage{Space_filling_model_interface_finder} (see T_Space_filling_model_interface_finder_traits).  
+    \tparam Traits Traits class defining the types used in the applications of \sbl_ref_package{Space_filling_model_interface_finder} (see T_Space_filling_model_interface_finder_traits).  
      } 
   */
 template <class Traits>
@@ -292,7 +292,7 @@ initialize(void)
   //  \brief Step 3 (optional): Computes the Buried Surface Area for each reported mediated interface. 
 
   //  \details This step is accomplished using the package
-  //  \refPackage{Buried_surface_area}. Since the particles has not
+  //  \sbl_ref_package{Buried_surface_area}. Since the particles has not
   //  necessarily a predefined primitive label, the class
   //  SBL::CSB::T_Buried_surface_area_without_label is used: it takes as
   //  input a predicate checking that a particle has a given primitive

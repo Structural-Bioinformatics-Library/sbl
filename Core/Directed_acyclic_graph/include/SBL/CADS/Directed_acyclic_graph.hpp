@@ -93,7 +93,7 @@ namespace SBL
     template <class VertexProperty, class EdgeProperty> class  T_Directed_acyclic_graph;
 
     /**
-       \addPackageInternalComponent{Directed_acyclic_graph,
+       \sbl_add_package_internal_class{Directed_acyclic_graph,
      
        \class Directed_acyclic_graph_default_property
      
@@ -127,11 +127,8 @@ namespace SBL
     };//end class Directed_acyclic_graph_default_property
  
     /**
-       \addPackageComponent{Directed_acyclic_graph,
-     
-       \class T_Directed_acyclic_graph
-     
-       \brief Generic representation of a directed acyclic graph.
+       \sbl_add_package_main_class{Directed_acyclic_graph, T_Directed_acyclic_graph,
+       Generic representation of a directed acyclic graph.,
 
        \details It implements a bidirectional adjacency_list from the
        Boost Graph Library that uses lists for storing the vertices and

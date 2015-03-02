@@ -35,6 +35,8 @@
 
    <b>Dependency list</b>:
 
+   \li SBL/IO/Molecular_draw.hpp
+
    <b>External Dependency list</b> : 
 */
 
@@ -59,7 +61,7 @@ namespace SBL
     class VMD_drawer;
     
     /**
-       \addPackageInternalComponent{VMD, 
+       \sbl_add_package_internal_class{VMD, 
        class T_VMD_drawer
      
        \brief  Drawer writing in VMD file format.
@@ -194,6 +196,10 @@ namespace SBL
       //! Sets the radius to add to any drawn sphere.
       inline void set_added_radius(double radius);
 
+      //! Sets in the output file the new radii of the input particles
+      template <class InputIterator>
+      inline void set_added_radius(double radius, InputIterator begin, InputIterator end);
+
       //! Returns the multiplicative factor used for representing infinite objects (e.g a line).
       inline double get_infinite_factor(void)const;
       
@@ -321,7 +327,7 @@ namespace SBL
 
     
     /**
-       \addPackageComponent{VMD, VMD_drawer,
+       \sbl_add_package_main_class{VMD, VMD_drawer,
        Drawer writing in VMD file format.,
 
        \details Constructed with an output stream\, it uses the output
@@ -561,6 +567,18 @@ namespace SBL
     set_added_radius(double radius)
     {
       this->m_added_radius = radius;
+    }
+      
+    template <class Dummy> 
+    template <class InputIterator>
+    void T_VMD_drawer<Dummy>:: 
+    set_added_radius(double radius, InputIterator begin, InputIterator end)
+    {
+      this->m_added_radius = radius;
+      *this << std::make_pair(begin, end);
+      *this << "set numr [molinfo top get numreps]\n";
+      *this << "set n [expr $numr -1]\n";
+      *this << "mol delrep $n top\n";
     }
 
     template <class Dummy> 

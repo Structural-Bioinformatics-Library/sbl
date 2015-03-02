@@ -74,11 +74,11 @@ namespace SBL
     template <class HierarchicalLabelsTraits> class  T_Hierarchical_labels_forest;
 
     /**
-       \addPackageComponent{Molecular_structure_classifier, T_Hierarchical_labels_forest,
+       \sbl_add_package_main_class{Molecular_structure_classifier, T_Hierarchical_labels_forest,
        Provides a forest structure associated to the labels defined in HierarchicalLabelsTraits .,
 
        \tparam HierarchicalLabelsTraits Definition of types related to
-       labels\, as the \refPackage{MolecularSystemLabelsTraits} concept.  
+       labels\, as the \sbl_ref_package{MolecularSystemLabelsTraits} concept.  
 
        }
     */

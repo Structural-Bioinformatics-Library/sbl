@@ -80,7 +80,10 @@ public:
   inline ~T_TRRT_tree_with_quench(void)
   {
     for (Vertex_iterator it = boost::vertices(tree).first; it != boost::vertices(tree).second; it++)
-      SBL::Models::delete_sample(tree[*it].sample);
+      {
+	SBL::Models::delete_sample(tree[*it].sample);
+      }
+    tree.clear();
   }
 
   inline void set_log(bool verbose, std::ostream& log){m_verbose = verbose; m_log = &log;}

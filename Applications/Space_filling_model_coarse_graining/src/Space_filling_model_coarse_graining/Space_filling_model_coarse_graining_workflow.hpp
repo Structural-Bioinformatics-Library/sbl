@@ -28,7 +28,7 @@
 /**
    \file Space_filling_model_coarse_graining_workflow.hpp
 
-   \brief Generic workflow of \refPackage{Space_filling_model_coarse_graining} for reading the command line options of the applications and running the calculations.
+   \brief Generic workflow of \sbl_ref_package{Space_filling_model_coarse_graining} for reading the command line options of the applications and running the calculations.
 
    \author Tom Dreyfus
  */
@@ -75,14 +75,14 @@ template <class Traits, class OutputArchive>
 class T_Space_filling_model_coarse_graining_workflow;
 
 /**
-   \addPackageComponent{Space_filling_model_coarse_graining, T_Space_filling_model_coarse_graining_workflow,
-   Generic workflow of \refPackage{Space_filling_model_coarse_graining} for reading the command line options of the applications and running the calculations.,
+   \sbl_add_package_main_class{Space_filling_model_coarse_graining, T_Space_filling_model_coarse_graining_workflow,
+   Generic workflow of \sbl_ref_package{Space_filling_model_coarse_graining} for reading the command line options of the applications and running the calculations.,
 
    \details  This workflow instantiates one loader and six modules:
 
     \li T_Space_filling_model_coarse_graining_workflow::File_loader : loads the input particles from a file.
 
-    \li T_Space_filling_model_coarse_graining_workflow::Alpha_complex_module: builds the \eql{\alpha}-complex of the input particles.
+    \li T_Space_filling_model_coarse_graining_workflow::Alpha_complex_module: builds the \sbl_eql{\alpha}-complex of the input particles.
 
     \li T_Space_filling_model_coarse_graining_workflow::Boundary_module: builds the boundary of the union of the input particles.
 
@@ -94,7 +94,7 @@ class T_Space_filling_model_coarse_graining_workflow;
 
     \li T_Space_filling_model_coarse_graining_workflow::Interpolated_approximation_module: builds an interpolated approximation between the inner and outer ones\, that matches the volume of the input set of particles.
 
-    \tparam Traits Traits class defining the types used in the applications of \refPackage{Space_filling_model_interface} (see T_Space_filling_model_interface_traits).  
+    \tparam Traits Traits class defining the types used in the applications of \sbl_ref_package{Space_filling_model_interface} (see T_Space_filling_model_interface_traits).  
 
     \tparam OutputArchive <a href="http://www.boost.org/doc/libs/1_39_0/libs/serialization/doc/archives.html">Archive</a> concept from the <a href="http://www.boost.org">Boost</a> library\, allowing to switch between a full serialization of the output data with for example the class <a href="http://www.boost.org/doc/libs/1_39_0/boost/archive/xml_oarchive.hpp"> boost::archive::xml_oarchive</a>\, or a hierarchical serialization with the class SBL::IO::T_Hierarchical_serialization_xml_oarchive.  
 
@@ -241,11 +241,11 @@ public:
 
 private :
 
-  //! Sets the particles with their radius for the \eql{\alpha}-complex module.
+  //! Sets the particles with their radius for the \sbl_eql{\alpha}-complex module.
   static inline void set_particles_for_acomplex(SBL::Modules::Module_base& module_in, 
 						SBL::Modules::Module_base& module_out);
 
-  //! Sets the \eql{\alpha}-complex for the boundary module.
+  //! Sets the \sbl_eql{\alpha}-complex for the boundary module.
   static inline void set_acomplex_for_boundary(SBL::Modules::Module_base& module_in, 
 					       SBL::Modules::Module_base& module_out);
 

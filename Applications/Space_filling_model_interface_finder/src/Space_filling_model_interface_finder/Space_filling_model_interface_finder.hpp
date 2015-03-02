@@ -74,15 +74,15 @@ template <class ParticleTraitsBase, class MediatorLabelTraits, class GetIdentifi
 class T_Space_filling_model_interface_finder; 
 
 /**
-   \addPackageInternalComponent{Space_filling_model_interface_finder, 
+   \sbl_add_package_internal_class{Space_filling_model_interface_finder, 
 
    \class T_Space_filling_model_interface_finder
 
    \brief  Compute the interfaces graph of an input molecular complex.
 
-   \tparam ParticleTraitsBase Base traits class defining the types related to a particle (see \refPackage{ParticleTraits}).
+   \tparam ParticleTraitsBase Base traits class defining the types related to a particle (see \sbl_ref_package{ParticleTraits}).
 
-   \tparam MediatorLabelTraits Traits class defining the mediator labels (see \refPackage{ParticleTraits}).
+   \tparam MediatorLabelTraits Traits class defining the mediator labels (see \sbl_ref_package{ParticleTraits}).
 
    \tparam GetIdentifier Get the primitive label identifier associated to a particle.
    } 

@@ -57,7 +57,7 @@ namespace SBL
     class Loader_base;
 
     /**
-       \addPackageComponent{Module_base, Loader_base,
+       \sbl_add_package_main_class{Module_base, Loader_base,
        Base loader from which any loader should inherit.,
        
        Requirements are...
