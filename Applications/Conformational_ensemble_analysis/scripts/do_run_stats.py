@@ -76,48 +76,6 @@ class Conformational_ensemble_analysis_stats_maker:
 
     def __init(self):
 
-        self.model_report_filename_suffix = "report-main"
-        self.main_table_filename_suffix   = "all-runs-table"
-
-#Make analysis for one model:
-###################################################
-
-    def __make_model_report__(self, output_dir, model_name):
-
-        print "Redo the stats on each explorer: to be moved in Landscape_explorer scripts folder..."
-        filename = "%s/%s/%s.tex" % (output_dir, model_name, self.model_report_filename_suffix)
-        fp = open(filename, 'w')
-        fp.close()
-
-#Make analysis over all runs:
-###################################################
-
-    def __make_all_runs_analysis__(self, output_dir):
-
-        filename = "%s/%s.tex" % (output_dir, model_name, self.main_table_filename_suffix)
-        fp = open(filename, 'w')
-
-        print "dumping the table"
-        fp.write("\\begin{tabular}{|l|l|l|l|l|l|}\n\n")
-        fp.write("\hline\n")
-        fp.write("$E_{0}$ & $E_{med}$ accept ratio & $mins_q$ & $mins_m top 5000$ & $mins_m$ top 10 \\\\\n")
-        print len(Landscape_explorer_stats_for_one_run.model_names)
-        print len(Landscape_explorer_stats_for_one_run.initial_energies)
-        print len(Landscape_explorer_stats_for_one_run.accept_ratios)
-        print len(Landscape_explorer_stats_for_one_run.nb_quenched_mins),
-        print len(Landscape_explorer_stats_for_one_run.nb_common_mins_5000)
-        print len(Landscape_explorer_stats_for_one_run.nb_common_mins_10)
-        for i in range(len(Landscape_explorer_stats_for_one_run.model_names)):
-            fp.write("\hline\n")
-            fp.write("\\multicolumn{6}{|c|}{%s} \\\\\n" % self.convert_model_name_to_latex_string(Landscape_explorer_stats_for_one_run.model_names[i]))
-            fp.write("\hline\n")
-            print Landscape_explorer_stats_for_one_run.model_names[i], Landscape_explorer_stats_for_one_run.initial_energies[i], Landscape_explorer_stats_for_one_run.accept_ratios[i], Landscape_explorer_stats_for_one_run.nb_quenched_mins[i], Landscape_explorer_stats_for_one_run.nb_common_mins_5000[i], Landscape_explorer_stats_for_one_run.nb_common_mins_10[i]
-            fp.write("%.2f & %.2f & %.2f & %s & %s & %s\\\\\n" % (Landscape_explorer_stats_for_one_run.initial_energies[i], Landscape_explorer_stats_for_one_run.energy_medians[i], Landscape_explorer_stats_for_one_run.accept_ratios[i], Landscape_explorer_stats_for_one_run.nb_quenched_mins[i], Landscape_explorer_stats_for_one_run.nb_common_mins_5000[i], Landscape_explorer_stats_for_one_run.nb_common_mins_10[i]))
-            fp.write("\hline\n")
-            fp.write("\\end{tabular}\n")
-            
-        fp.close()
-
 #Make the report file:  
 ###################################################
 
@@ -153,22 +111,6 @@ class Conformational_ensemble_analysis_stats_maker:
         string_latex = model.replace("_","-")
         return string_latex
 
-    def __add_model_analysis_to_report_file__(self, output_dir, model_name, fp):
-
-        filename = "%s/%s/%s.tex" % (output_dir, model_name, self.model_report_filename_suffix)
-        fp.write("\\section{ %s}\n\n" % self.__convert_model_name_to_latex_string__(model_name))
-        fp.write("\\input{ %s}\n\n" % filename)
-
-        return fp
-
-    def __add_runs_analysis_to_report_file__(self, output_dir, model_name, fp):
-
-        filename = "%s/all-runs-table.tex" % (output_dir)
-        fp.write("\\section{All runs analysis}\n\n")
-        fp.write("\\input{ %s}\n\n" % filename)
-
-        return fp
-
     def __close_report_file__(self, fp):
         fp.write("\\end{document}\n\n")
         fp.close()
@@ -177,6 +119,24 @@ class Conformational_ensemble_analysis_stats_maker:
 ###################################################
 
     def run(self, batches):
+        
+        for b in batches:
+            self.__make_stats_of_batch__(b)
+
+        self.__make_overall_stats()
+
+        os.system("mkdir %s/%s" % (self.options.output_dir,self.options.input_prefix))
+        # run it all
+
+        self.cea_stats_db.load_from_directory(options.input_dir,"%s_cea.xml"% self.input_prefix)
+
+        # generate histograms/plots
+
+        self.generate_rmsf_plot(plot_file_names)
+    
+        # generate the tex file
+
+        
 
         return False
 
