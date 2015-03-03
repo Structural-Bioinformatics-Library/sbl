@@ -40,16 +40,8 @@ class Conformational_ensemble_analysis_batch_maker:
         fp.write("IFO points-file \"minima.txt$\"\n\n")
 
         fp.write("NFO v\n")
-#        fp.write("NFO o\n")
         fp.write("NFO l\n")
-        fp.write("NFO sampling-div\n")
-        fp.write("NFO nng-builder\n")
-        fp.write("NFO mst\n")
-        fp.write("NFO mtb\n")
-
-        fp.write("NFO num-neighbors 10\n")
-        fp.write("NFO nng-connected 15\n")
-        fp.write("NFO no-popup 1\n")
+        fp.write("NFO sampling-diversity\n")
 
         fp.close()
 
@@ -72,76 +64,6 @@ class Conformational_ensemble_analysis_runner:
             else:
                 b.run()
 
-class Conformational_ensemble_analysis_stats_maker:
-
-    def __init(self):
-
-#Make the report file:  
-###################################################
-
-    def __open_report_file__(self, filename):
-        fp = open(filename, 'w')
-
-        fp.write("\\documentclass{article}\n")
-        fp.write("\\usepackage{graphicx}\n")
-        fp.write("\\usepackage{float}\n")
-        fp.write("\\usepackage{rotating}\n")
-        fp.write("\\usepackage{xspace}\n")
-
-        fp.write("\\usepackage{soul}\n")
-        fp.write("\\usepackage[utf8]{inputenc}\n")
-        fp.write("\\usepackage[usenames,dvipsnames]{color} % beamer: no\n")
-        fp.write("\\usepackage[usenames,dvipsnames]{color} % beamer: no\n")
-        fp.write("\\usepackage{manfnt}\n")
-        fp.write("\\usepackage{wasysym}\n")
-
-        fp.write("\\setlength{\\voffset}{-1.5cm}\n")
-        fp.write("\\textheight 24cm\n")
-        fp.write("\\topmargin 0.5cm\n")
-        fp.write("\\textwidth 16cm\n")
-        fp.write("\\oddsidemargin 0.5cm\n")
-        fp.write("\\evensidemargin 0cm\n\n")
-
-        fp.write("\\begin{document}\n\n")
-        fp.write("\\tableofcontents\n\n")
-
-        return fp
-
-    def __convert_model_name_to_latex_string__(self, model_name):
-        string_latex = model.replace("_","-")
-        return string_latex
-
-    def __close_report_file__(self, fp):
-        fp.write("\\end{document}\n\n")
-        fp.close()
-
-#Run the anlysis
-###################################################
-
-    def run(self, batches):
-        
-        for b in batches:
-            self.__make_stats_of_batch__(b)
-
-        self.__make_overall_stats()
-
-        os.system("mkdir %s/%s" % (self.options.output_dir,self.options.input_prefix))
-        # run it all
-
-        self.cea_stats_db.load_from_directory(options.input_dir,"%s_cea.xml"% self.input_prefix)
-
-        # generate histograms/plots
-
-        self.generate_rmsf_plot(plot_file_names)
-    
-        # generate the tex file
-
-        
-
-        return False
-
-
-
 ## Parser
 #i################################################################################
 
@@ -149,7 +71,6 @@ parser = OptionParser()
 
 parser.add_option("-r", "--run", action="store_true", dest="run_mode", help="Run mode")
 parser.add_option("-p", "--print", action="store_true", dest="print_mode", help="Print instead of Running mode")
-parser.add_option("-s", "--statistics", action="store_true", dest="statistics_mode", help="Statistics mode")
 parser.add_option("-e", "--executable-path", dest="executable_path", default="../src/Conformational_ensemble_analysis/sbl-conf-ensemble-analysis.exe", help="Path to the executable")
 parser.add_option("--regular-expression", dest="regular_expression", default=".*.xml", help="Regular expression filtering the input files")
 parser.add_option("-i", "--input-directory", dest="input_directory", default = "data", help="Input directory containing the input files")
@@ -165,7 +86,3 @@ if options.run_mode or options.statistics_mode:
 if options.run_mode:
     runner = Conformational_ensemble_analysis_runner()
     runner.run(batches, options.print_mode)
-
-if options.statistics_mode:
-    stats_maker = Conformational_ensemble_analysis_stats_maker()
-    stats_maker.run(batches)
