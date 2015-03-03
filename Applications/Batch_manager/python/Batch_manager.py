@@ -1053,7 +1053,7 @@ class BM_Batch:
                         batches[-1].IFO.add_option_from_nvp_list(IFO_options)
                         batches[-1].output_directory = "%s" % self.output_directory
                         for nvp in IFO_options:
-                                short_file_rem = re.search(r'/(\w+)\.?\w*$', nvp[1])
+                                short_file_rem = re.search(r'/([^\./]+)\.?[^\./]*$', nvp[1])
                                 batches[-1].output_directory += "-%s%s" % (nvp[0], short_file_rem.group(1))
 
                         for NFO_options in self.NFO.get_options_list():
