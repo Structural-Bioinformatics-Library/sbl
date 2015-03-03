@@ -196,6 +196,10 @@ dump_xml_summary(void)
   
   *ar_conf_ensemble_analysis << boost::serialization::make_nvp("sampling_diversity", 
 							       (Sampling_diversity_module&)this->m_workflow.get_module(this->m_sampling_diversity));
+
+  unsigned n = ((Sampling_diversity_module&)this->m_workflow.get_module(this->m_sampling_diversity)).get_conformations()->size();
+  *ar_conf_ensemble_analysis << boost::serialization::make_nvp("nb_samples", n);
+  
   *ar_conf_ensemble_analysis << boost::serialization::make_nvp("mst_of_nng", 
 							       (MST_module&)this->m_workflow.get_module(this->m_mst));
   
