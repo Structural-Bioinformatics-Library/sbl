@@ -30,11 +30,38 @@ class SBL_CEA_stats_for_one_run:
     re_start_min = re.compile("[^\s_]+_\d+samples_delta_[\d_]+_lambda_[\d_]+_start_(\d+)")
 
     @staticmethod
+    def get_real_name(self, name):
+
+        if name == "0":
+            return "1(gmin)"
+        elif name == "1":
+            return "6      "
+        elif name == "2":
+            return "8      "
+        elif name == "3":
+            return "142    "
+        elif name == "4":
+            return "311    "
+        elif name == "5":
+            return "1974   "
+        elif name == "6":
+            return "7305   "
+        elif name == "7":
+            return "11134  "
+        elif name == "8":
+            return "12760  "
+        elif name == "9":
+            return "33250  "
+        else:
+            return name
+
+    @staticmethod
     def load_starting_min(filename):
 
         rem_start_min = SBL_CEA_stats_for_one_run.re_start_min.search(filename)
         if rem_start_min:
-            SBL_CEA_stats_for_one_run.start_mins.append(rem_start_min.group(1))
+            print rem_start_min.group(1)
+            SBL_CEA_stats_for_one_run.start_mins.append(SBL_CEA_stats_for_one_run.get_real_name(rem_start_min.group(1)))
 
     @staticmethod
     def load_model_name(filename):
