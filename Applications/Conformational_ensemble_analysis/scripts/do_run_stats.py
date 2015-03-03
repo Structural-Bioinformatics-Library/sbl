@@ -37,11 +37,12 @@ class Conformational_ensemble_analysis_batch_maker:
 
         fp.write("IFO-ASSOC-RULE unary\n\n")
 
-        fp.write("IFO points-file \"minima.txt$\"\n\n")
+        fp.write("IFO points \"minima.txt$\"\n\n")
 
         fp.write("NFO v\n")
+        fp.write("NFO o\n")
         fp.write("NFO l\n")
-        fp.write("NFO sampling-diversity\n")
+        fp.write("NFO sampling\n")
 
         fp.close()
 
@@ -51,7 +52,7 @@ class Conformational_ensemble_analysis_batch_maker:
         batch.load_dataset(input_directory, regular_expression, False)
         batch.load_run_specification(self.batch_spec_file_name)
 
-        return batch.split_per_IFO()
+        return batch.split_per_NFO()
         
 class Conformational_ensemble_analysis_runner:
 
@@ -79,7 +80,7 @@ parser.add_option("-i", "--input-directory", dest="input_directory", default = "
 #i################################################################################
 (options, args) = parser.parse_args()
 
-if options.run_mode or options.statistics_mode:
+if options.run_mode:
     batch_maker = Conformational_ensemble_analysis_batch_maker()
     batches = batch_maker.make_batches(options.executable_path, options.regular_expression, options.input_directory)
 
