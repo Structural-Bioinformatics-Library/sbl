@@ -16,7 +16,7 @@ class SBL_CEA_stats_for_one_run:
     nb_samples = []
     lambda_temps = []
     deltas = []
-    nb_minimas = []
+    nb_minima = []
     bbox_mins = []
     bbox_meds = []
     bbox_maxs = []
@@ -48,21 +48,21 @@ class SBL_CEA_stats_for_one_run:
 
         rem_nb_samples = SBL_CEA_stats_for_one_run.re_nb_samples.search(filename)
         if rem_nb_samples:
-            SBL_CEA_stats_for_one_run.nb_samples.append(int(rem_nb_samples.group(2)))
+            SBL_CEA_stats_for_one_run.nb_samples.append(int(rem_nb_samples.group(1)))
 
     @staticmethod
     def load_delta(filename):
 
         rem_delta = SBL_CEA_stats_for_one_run.re_delta.search(filename)
         if rem_delta:
-            SBL_CEA_stats_for_one_run.deltas.append(float(rem_delta.group(3).replace("_", ".")))
+            SBL_CEA_stats_for_one_run.deltas.append(float(rem_delta.group(1).replace("_", ".")))
 
     @staticmethod
     def load_lambda_temp(filename):
 
         rem_lambda_temp = SBL_CEA_stats_for_one_run.re_lambda_temp.search(filename)
         if rem_lambda_temp:
-            SBL_CEA_stats_for_one_run.lambda_temps.append(float(rem_lambda_temp.group(4).replace("_", ".")))
+            SBL_CEA_stats_for_one_run.lambda_temps.append(float(rem_lambda_temp.group(1).replace("_", ".")))
 
     @staticmethod
     def load_bbox_values(cea_stats_db):
@@ -84,10 +84,10 @@ class SBL_CEA_stats_for_one_run:
         SBL_CEA_stats_for_one_run.rmsf_means.append(rmsf_mean)
 
     @staticmethod
-    def load_nb_minimas(cea_stats_db):
+    def load_nb_minima(cea_stats_db):
 
-        nb_minima = cea_stats_db.get_left_most_data_value_from_database("nb_samples", int)[0]
-        SBL_CEA_stats_for_one_run.nb_minimas.append(nb_minima)
+        nb_minima = cea_stats_db.get_leftmost_data_values_from_database("nb_samples", int)[0]
+        SBL_CEA_stats_for_one_run.nb_minima.append(nb_minima)
 
     @staticmethod
     def load(input_dir, filename):
