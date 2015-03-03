@@ -23,42 +23,46 @@ class SBL_CEA_stats_for_one_run:
     bbox_means = []
     rmsf_means = []
 
-    re_filename = re.compile("([^\s_]+)_(\d+)samples_delta_([\d_]+)_lambda_([\d_]+)_start_(\d+)")
+    re_model_name = re.compile("([^\s_]+)_\d+samples_delta_[\d_]+_lambda_[\d_]+_start_\d+")
+    re_nb_samples = re.compile("[^\s_]+_(\d+)samples_delta_[\d_]+_lambda_[\d_]+_start_\d+")
+    re_delta = re.compile("[^\s_]+_\d+samples_delta_([\d_]+)_lambda_[\d_]+_start_\d+")
+    re_lambda_temp = re.compile("[^\s_]+_\d+samples_delta_[\d_]+_lambda_([\d_]+)_start_\d+")
+    re_start_min = re.compile("[^\s_]+_\d+samples_delta_[\d_]+_lambda_[\d_]+_start_(\d+)")
 
     @staticmethod
     def load_starting_min(filename):
 
-        rem_filename = SBL_CEA_stats_for_one_run.re_filename.search(filename)
-        if rem_filename:
-            SBL_CEA_stats_for_one_run.start_mins.append(rem_filename.group(5))
+        rem_start_min = SBL_CEA_stats_for_one_run.re_start_min.search(filename)
+        if rem_start_min:
+            SBL_CEA_stats_for_one_run.start_mins.append(rem_start_min.group(1))
 
     @staticmethod
     def load_model_name(filename):
 
-        rem_filename = SBL_CEA_stats_for_one_run.re_filename.search(filename)
-        if rem_filename:
-            SBL_CEA_stats_for_one_run.model_names.append(rem_filename.group(1))
+        rem_model_name = SBL_CEA_stats_for_one_run.re_model_name.search(filename)
+        if rem_model_name:
+            SBL_CEA_stats_for_one_run.model_names.append(rem_model_name.group(1))
 
     @staticmethod
     def load_nb_samples(filename):
 
-        rem_filename = SBL_CEA_stats_for_one_run.re_filename.search(filename)
-        if rem_filename:
-            SBL_CEA_stats_for_one_run.nb_samples.append(int(rem_filename.group(2)))
+        rem_nb_samples = SBL_CEA_stats_for_one_run.re_nb_samples.search(filename)
+        if rem_nb_samples:
+            SBL_CEA_stats_for_one_run.nb_samples.append(int(rem_nb_samples.group(2)))
 
     @staticmethod
     def load_delta(filename):
 
-        rem_filename = SBL_CEA_stats_for_one_run.re_filename.search(filename)
-        if rem_filename:
-            SBL_CEA_stats_for_one_run.deltas.append(float(rem_filename.group(3).replace("_", ".")))
+        rem_delta = SBL_CEA_stats_for_one_run.re_delta.search(filename)
+        if rem_delta:
+            SBL_CEA_stats_for_one_run.deltas.append(float(rem_delta.group(3).replace("_", ".")))
 
     @staticmethod
     def load_lambda_temp(filename):
 
-        rem_filename = SBL_CEA_stats_for_one_run.re_filename.search(filename)
-        if rem_filename:
-            SBL_CEA_stats_for_one_run.lambda_temps.append(float(rem_filename.group(4).replace("_", ".")))
+        rem_lambda_temp = SBL_CEA_stats_for_one_run.re_lambda_temp.search(filename)
+        if rem_lambda_temp:
+            SBL_CEA_stats_for_one_run.lambda_temps.append(float(rem_lambda_temp.group(4).replace("_", ".")))
 
     @staticmethod
     def load_bbox_values(cea_stats_db):
