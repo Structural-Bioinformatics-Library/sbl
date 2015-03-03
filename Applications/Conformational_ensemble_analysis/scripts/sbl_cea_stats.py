@@ -210,7 +210,7 @@ class SBL_CEA_stats_for_multiple_runs:
 
     def dump_all_runs_table(self, fp):
             
-        fp.write("\centerline{\\begin{tabular}{|l|l|l|l|l|l|l|l|l|}\n\n")
+        fp.write("\\begin{tabular}{|l|l|l|l|l|l|l|l|l|}\n\n")
         fp.write("\hline\n")
         fp.write("Start num & $\delta$ (d, u) & $\lambda_T$ (d, u) & \# samples & \# minima & min(Bbox) & med(Bbox) & max(Bbox) & mean(rmsf) \\\\\n")
         fp.write("\hline\n")
@@ -238,7 +238,7 @@ class SBL_CEA_stats_for_multiple_runs:
 
                 
             fp.write("\hline\n")
-        fp.write("\\end{tabular}}\n")
+        fp.write("\\end{tabular}\n")
 
     def run(self):
 
@@ -248,6 +248,7 @@ class SBL_CEA_stats_for_multiple_runs:
 
         if self.is_stand_alone:
             fp = self.__open_report_file__("cea-wrapper.tex")
+            fp.write("\\small\n\n")
             fp.write("\\input{cea}\n")
             self.__close_report_file__(fp)
                 
