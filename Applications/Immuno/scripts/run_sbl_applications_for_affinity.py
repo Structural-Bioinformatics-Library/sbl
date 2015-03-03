@@ -33,18 +33,17 @@ home = os.environ["HOME"] + "/"
 
 
 # PDB_stucture_MAP_reordered_modif.out
-if len(sys.argv) < 5:
-    sys.exit("Usage: %s id_chains.tsv solvation_parameters_file_path1.txt solvation_parameters_file_path2.txt solvation_parameters_file_path3.txt" % sys.argv[0])
+# if len(sys.argv) < 5:
+#     sys.exit("Usage: %s id_chains.tsv solvation_parameters_file_path1.txt solvation_parameters_file_path2.txt solvation_parameters_file_path3.txt" % sys.argv[0])
+if len(sys.argv) < 3:
+    sys.exit("Usage: %s id_chains.tsv solvation_parameters_file.txt" % sys.argv[0])
 
-if len(sys.argv) > 5:
-    pdb_dir = sys.argv[5] + "/"
-else:
-    pdb_dir = home + "projects/proj-research/simon-papers/trunk/scripts/IMGT/affinity_flexibility/affinity/structures/"
+pdb_dir = home + "projects/proj-research/simon-papers/trunk/scripts/IMGT/affinity_flexibility/affinity/structures/"
 
 sbl_execs = ["sbl-vorpack-ABW.exe",
              "sbl-vorlume-pdb-whole-output.exe",
-             "sbl-vorlume-pdb-whole-output.exe",
-             "sbl-vorlume-pdb-whole-output.exe"
+             # "sbl-vorlume-pdb-whole-output.exe",
+             # "sbl-vorlume-pdb-whole-output.exe"
          ]
 
 align_exec = "align_PDB_sequences.exe"
@@ -52,12 +51,12 @@ needle_path = sbl_dir + "Applications/Immuno/src/protein_sequence_alignment/EMBO
 id_matrix_path = sbl_dir + "Applications/Immuno/src/protein_sequence_alignment/id_matrix.txt"
 #
 solv_fname1 = os.path.splitext(os.path.basename(sys.argv[2]))[0]
-solv_fname2 = os.path.splitext(os.path.basename(sys.argv[3]))[0]
-solv_fname3 = os.path.splitext(os.path.basename(sys.argv[4]))[0]
+# solv_fname2 = os.path.splitext(os.path.basename(sys.argv[3]))[0]
+# solv_fname3 = os.path.splitext(os.path.basename(sys.argv[4]))[0]
 options = [ "-P _PARTS1_ -P _PARTS2_ --hetatoms --no-boundary-shell -v -l", 
             "--load-chains _PARTS1__PARTS2_ --hetatoms -v -l --no-water --solvation-parameters %s -o %s%s" % (sys.argv[2], "sbl-vorlume_", solv_fname1),
-            "--load-chains _PARTS1__PARTS2_ --hetatoms -v -l --no-water --solvation-parameters %s -o %s%s" % (sys.argv[3], "sbl-vorlume_", solv_fname2),
-            "--load-chains _PARTS1__PARTS2_ --hetatoms -v -l --no-water --solvation-parameters %s -o %s%s" % (sys.argv[4], "sbl-vorlume_", solv_fname3)
+            # "--load-chains _PARTS1__PARTS2_ --hetatoms -v -l --no-water --solvation-parameters %s -o %s%s" % (sys.argv[3], "sbl-vorlume_", solv_fname2),
+            # "--load-chains _PARTS1__PARTS2_ --hetatoms -v -l --no-water --solvation-parameters %s -o %s%s" % (sys.argv[4], "sbl-vorlume_", solv_fname3)
            ]
 
 for exe in sbl_execs:
@@ -86,19 +85,20 @@ def run_combinations_align(pdb_id1, pdb_id2, chains1, chains2, outdir, prefix):
     fname_nb = 0
     # which chains have already been put together
     used_complex_chains = set()
-    # kept_chains_2 = set()
+    atom_suffix = "atom_matchings.txt"
+    residue_suffix = "residue_matchings.txt"
 
     # try all combinations of chains
     for c1 in chains1:
         identities = {}
         for c2 in chains2:
-            tmp_fname = "_tmp_%s_%s_" % (c1, c2)
-            tmp_fprefix = outdir + "/" + tmp_fname
-            tmp_fpath = tmp_fprefix + "atom_matchings.txt"
+            tmp_prefix = "_tmp_%s_%s_" % (c1, c2)
+            tmp_fprefix = outdir + "/" + tmp_prefix
+            tmp_fpath = tmp_fprefix + atom_suffix
             # DEBUG
             # print(tmp_fprefix)
 
-            run_align(pdb_id1, pdb_id2, c1, c2, outdir, tmp_fname)
+            run_align(pdb_id1, pdb_id2, c1, c2, outdir, tmp_prefix)
             # get the identity
             with open(tmp_fpath) as fh:
                 for line in fh:
@@ -118,22 +118,24 @@ def run_combinations_align(pdb_id1, pdb_id2, chains1, chains2, outdir, prefix):
         for elt in identities_sorted:
             if elt[1][0] not in used_complex_chains:
                 used_complex_chains.add(elt[1][0])
-                max_fpath = elt[0][1]
-                # DEBUG
-                # print(used_complex_chains)
+                max_atom_fpath = elt[0][1]
                 break
         # DEBUG
         print(identities_sorted)
-        print("MATCHED CHAINS: %s " % max_fpath)
+        print("MATCHED CHAINS: %s " % max_atom_fpath)
         
-        out_fpath = out_dir + "/" + prefix
-        while os.path.isfile(out_fpath):
-            out_fpath = out_dir + "/" + prefix[:-4] + "_" + str(fname_nb) + prefix[-4:]
-            fname_nb += 1
+        max_residue_fpath = max_atom_fpath.replace("atom", "residue")
+        atom_out_fpath = out_dir + "/" + prefix +  atom_suffix
+        residue_out_fpath = out_dir + "/" + prefix + residue_suffix
+        
+        #while os.path.isfile(out_fpath):
+        #    out_fpath = out_dir + "/" + prefix[:-4] + "_" + str(fname_nb) + prefix[-4:]
+        #    fname_nb += 1
         # DEBUG
         # print("PATH: %s" % out_fpath)
 
-        os.rename(max_fpath, out_fpath)
+        os.rename(max_atom_fpath, atom_out_fpath)
+        os.rename(max_residue_fpath, residue_out_fpath)
         for fn in os.listdir(outdir):
             if "_tmp_" in fn:
                 os.remove(outdir + "/" + fn)

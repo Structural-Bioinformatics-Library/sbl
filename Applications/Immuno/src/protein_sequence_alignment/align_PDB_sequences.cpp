@@ -29,7 +29,7 @@ int main (int argc, char **argv)
   // std::cout << "  " <<  residue_matchings_filename << std::endl;
   
   std::vector<std::pair<unsigned, unsigned> > atom_matches = alignment.get_atom_matches();
-  std::vector<std::pair<int, int> > residue_matches =  alignment.get_residue_seq_num_matches();
+  std::vector<std::pair<std::string, std::string> > residue_matches =  alignment.get_residue_seq_pos_matches();
  
   unsigned match = alignment.get_number_of_residue_matches();
   unsigned mismatch = alignment.get_number_of_residue_mismatches();
@@ -50,7 +50,7 @@ int main (int argc, char **argv)
 
   for (unsigned i = 0; i < residue_matches.size(); i++)
     {
-      std::pair<int, int> p = residue_matches[i];
+      std::pair<std::string, std::string> p = residue_matches[i];
       residues_ofs << p.first << " " << p.second  << std::endl;
     }
   
