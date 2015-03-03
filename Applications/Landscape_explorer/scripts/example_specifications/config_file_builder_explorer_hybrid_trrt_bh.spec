@@ -5,7 +5,7 @@ EXECUTABLE $SBL_DIR/Applications/Landscape_explorer/scripts/config_file_builder.
 IFO-ASSOC-RULE none
 
 NFO model "bln69"
-NFO number 50000
+NFO number 10000
 NFO delta 0.2
 NFO Boltzmann 1
 NFO temp-init 2
