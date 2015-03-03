@@ -345,17 +345,17 @@ T_PDB_sequence_alignment<Alignment_traits>::_match_residues_and_atoms(std::vecto
 	
 	  std::stringstream ss;
 	  if (rit1->insertion_code() == ' ')
-	    ss << rit1->residue_sequence_number();
+	    ss << rit1->residue_sequence_number() << ".-";
 	  else
-	    ss << rit1->residue_sequence_number() << rit1->insertion_code();
+	    ss << rit1->residue_sequence_number() << "." << rit1->insertion_code();
 	  std::string position1 = ss.str();
 	  
 	  ss.str("");
 	  ss.clear();
 	  if (rit2->insertion_code() == ' ')
-	    ss << rit2->residue_sequence_number();
+	    ss << rit2->residue_sequence_number() << ".-";
 	  else
-	    ss << rit2->residue_sequence_number() << rit2->insertion_code();
+	    ss << rit2->residue_sequence_number() << "." << rit2->insertion_code();
 	  std::string position2 = ss.str();
 	  this->residue_seq_pos_matches.push_back(std::make_pair<std::string, std::string>(position1, 
 											   position2));

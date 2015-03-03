@@ -66,7 +66,7 @@ namespace SBL
       template <class Particle>
       inline void operator()(Particle& p, const double solvation_parameter)const
       {
-	p.set_solvation_parameter(solvation_parameter);
+	p.get_annotations().solvation_parameter = solvation_parameter;
       }
     };
 
@@ -91,13 +91,17 @@ namespace SBL
       enum Field_type
 	{
 	  NO_FIELD_TYPE,
+
 	  // Cali, Caro, Opep ... See:
 	  // Models/ParticleAnnotator/include/SBL/Models/default_atom_names.txt
 	  ANNOTATED_NAME_AND_SOLVATION_PARAMETER_FIELD_TYPE,
+
 	  // C, A, N ... as given in PDB files
 	  ELEMENT_AND_SOLVATION_PARAMETER_FIELD_TYPE,
+
 	  // OD1, NZ, ... as specified in PDB files
 	  ATOM_NAME_AND_SOLVATION_PARAMETER_FIELD_TYPE,
+
 	  // ARGOD1, LYSNZ, ... concatenation of the residue and atom names
 	  RESIDUE_NAME_ATOM_NAME_AND_SOLVATION_PARAMETER_FIELD_TYPE
 	};
@@ -219,7 +223,7 @@ namespace SBL
       {
 	switch(this->m_field_type)
 	  {
-	  case ANNOTATED_NAME_AND_SOLVATION_PARAMETER_FIELD_TYPE: SetSolvationParameter()(p, (*this)[p.get_annotated_name()]);break;
+	  case ANNOTATED_NAME_AND_SOLVATION_PARAMETER_FIELD_TYPE: SetSolvationParameter()(p, (*this)[p.get_annotations().name]);break;
 	  case ELEMENT_AND_SOLVATION_PARAMETER_FIELD_TYPE: SetSolvationParameter()(p, (*this)[p.element()]);break;
 	  case ATOM_NAME_AND_SOLVATION_PARAMETER_FIELD_TYPE: SetSolvationParameter()(p, (*this)[p.atom_name()]);break;
 	  case RESIDUE_NAME_ATOM_NAME_AND_SOLVATION_PARAMETER_FIELD_TYPE: SetSolvationParameter()(p, (*this)[p.residue_name() + p.atom_name()]);break;

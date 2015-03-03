@@ -26,9 +26,9 @@ def fill_atom_matchings(pdb_id_bound, matchings, suffix, directory):
         with open(mfile) as fh:
             for line in fh:
                 if line[0] != "#" and line.strip() != "":
-                    serpos1, serpos2 = line.strip().split(" ")
+                    sernum1, sernum2 = map(int, line.strip().split(" "))
                     # bound -> unbound
-                    matchings[(pdb_id_bound, serpos1)] = (pdb_id_unbound, serpos2)
+                    matchings[(pdb_id_bound, sernum1)] = (pdb_id_unbound, sernum2)
 
 # Same thing as fill_atoms_matchings() except that we need both a
 # chain ID and a residue sequence number to uniquely identify a
@@ -44,8 +44,12 @@ def fill_residue_and_chain_matchings(pdb_id_bound, residue_matchings, chain_matc
                     chain_matchings[(pdb_id_bound, chain1)] = (pdb_id_unbound, chain2)
                 elif line[0] != "#" and line.strip() != "":
                     serpos1, serpos2 = line.strip().split(" ")
+                    seqnum1, insert1 = serpos1.split(".")
+                    seqnum2, insert2 = serpos2.split(".")
+                    if insert1 == "-": insert1 = " "
+                    if insert2 == "-": insert2 = " "
                     # bound -> unbound
-                    residue_matchings[(pdb_id_bound, chain1, serpos1)] = (pdb_id_unbound, chain2, serpos2)
+                    residue_matchings[(pdb_id_bound, chain1, seqnum1, insert1)] = (pdb_id_unbound, chain2, seqnum2, insert2)
 
 
 def fetch_vorlume_data(pdb_id, fname, res_dir, file_data):
@@ -55,15 +59,15 @@ def fetch_vorlume_data(pdb_id, fname, res_dir, file_data):
     for item in items:
         ser_pos = int(item.find("particle/atom_serial_number").text)
         volume = float(item.find("total_volume").text)
-        radius = float(item.find("particle/radius").text)
+        radius = float(item.find("particle/annotations/radius").text)
         bfactor = float(item.find("particle/temperature_factor").text)
         sasa = float(item.find("total_area").text)
         is_buried = bool(int(item.find("is_buried").text))
         res_num = item.find("particle/residue_sequence_number").text
         res_name = item.find("particle/residue_name").text
-        res_icode = int(item.find("particle/insertion_code").text)
+        res_icode = chr(int(item.find("particle/insertion_code").text))
         chain_id= item.find("particle/chain_identifier").text
-        solvation = float(item.find("particle/solvation_parameter").text)
+        solvation = float(item.find("particle/annotations/solvation_parameter").text)
         #
         # skip non-regular residues
         if res_name not in mds.Residue_data.all_residue_names:
@@ -131,7 +135,7 @@ def fetch_vorpack_data(pdb_id, fnames, res_dir, file_data):
         shelling_order = int(part.find("shelling_order").text)
         res_num = part.find("particle/residue_sequence_number").text
         res_name = part.find("particle/residue_name").text
-        res_icode = int(item.find("particle/insertion_code").text)
+        res_icode = chr(int(part.find("particle/insertion_code").text))
         #
         # skip non-regular residues
         if res_name not in mds.Residue_data.all_residue_names:
@@ -169,6 +173,7 @@ def fetch_vorpack_data(pdb_id, fnames, res_dir, file_data):
             assert(atom.pdb_id == pdb_id)
             assert(atom.residue.chain_id == chain_id)
             assert(atom.residue.residue_sequence_number == res_num)
+            assert(atom.residue.insertion_code == res_icode)
             assert(atom.atom_serial_number == ser_pos)
             atom.shelling_order = shelling_order
             atom.is_at_interface = True
@@ -199,13 +204,13 @@ def fill_entry_infos(fpath, data):
 
 #i################################################################################
 # Fill containers
-header = "pdb_id" + \
-         "chains" + \
-         "kd" + \
-         "delta_g" + \
-         "prop_atoms_matched" + \
-         "irmsd" + \
-         "ivwipl" + \
+header = "pdb_id " + \
+         "chains " + \
+         "kd " + \
+         "delta_g " + \
+         "prop_atoms_matched " + \
+         "irmsd " + \
+         "ivwipl " + \
          "s_diff_vol_so1 " + \
          "s_diff_vol_sogt1 " + \
          "s_diff_vol_not_int_surf " + \
@@ -233,7 +238,7 @@ output_fname = "data_vol.txt"
 fh = open(output_fname, "w")
 fh.write(header)
 
-for res_dir in ["1YVB_A_I"]:
+for res_dir in ["4CPA_A_I"]:
 # for res_dir in sorted(os.listdir(".")):
     print(res_dir)
     if not os.path.isdir(res_dir) or res_dir == "old" or \
@@ -252,7 +257,7 @@ for res_dir in ["1YVB_A_I"]:
     fill_atom_matchings(bound_pdb_id, atom_matchings, "_atom_matchings", res_dir)
     fill_residue_and_chain_matchings(bound_pdb_id, residue_matchings, chain_matchings, "_residue_matchings", res_dir)
     fill_entry_infos(sab_fpath, entry_infos)
-
+   
     file_data_bound = mds.File_data(bound_pdb_id)
     fetch_vorlume_data(bound_pdb_id, vorlume_fname, res_dir, file_data_bound)
     fetch_vorpack_data(bound_pdb_id, vorpack_fnames, res_dir, file_data_bound)
@@ -324,7 +329,7 @@ for res_dir in ["1YVB_A_I"]:
         for residue_key in bound_chain.residues:
             bound_residue = file_data_bound.chains[chain_key].residues[residue_key]
             if residue_key not in residue_matchings:
-                print("Residue not found: %s %s %s" % residue_key)
+                print("Residue not found: %s %s %s %s" % residue_key)
                 nb_unmatched_residues += 1
                 nb_unmatched_atoms += len(bound_residue.atoms)
                 continue
@@ -344,15 +349,17 @@ for res_dir in ["1YVB_A_I"]:
             
             for atom_key in bound_residue.atoms:
                 bound_atom = file_data_bound.chains[chain_key].residues[residue_key].atoms[atom_key]
-                if atom_key not in atom_matchings:
+                if not atom_key in atom_matchings:
                     print("Atom not found: %s %s" % atom_key)
                     nb_unmatched_atoms += 1
                     continue
                 nb_matched_atoms += 1
                 unbound_atom_key = atom_matchings[atom_key]
                 # DEBUG
-                print(unbound_residue)
-                unbound_atom = unbound_residue.atoms[unbound_atom_key]
+                try:
+                    unbound_atom = unbound_residue.atoms[unbound_atom_key]
+                except KeyError as e:
+                    print("Caught: \n%s" % e)
                 # DEBUG
                 assert((bound_atom.is_at_interface == False and bound_atom.shelling_order is None) or \
                        (bound_atom.is_at_interface == True and bound_atom.shelling_order is not None))
@@ -436,7 +443,7 @@ for res_dir in ["1YVB_A_I"]:
     # print(bound_solvent_interaction)
     # print(bound_polar_surface)
     
-    print(nb_interface_atoms)
+    print("interface_atoms: %s" % nb_interface_atoms)
 
     fh.write(" ".join(["%s"] * 21) %
              (

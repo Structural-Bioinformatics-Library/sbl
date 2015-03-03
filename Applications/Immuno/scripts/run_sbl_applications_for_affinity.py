@@ -8,7 +8,7 @@ import subprocess
 Runs various SBL programs to data to be analysed in the context of affinity prediction
 """
 
-# DONOTRUN: check everything beforehands :)
+DONOTRUN: check everything beforehands :)
 
 #i################################################################################
 # Command-line, checks and globals
@@ -53,8 +53,8 @@ id_matrix_path = sbl_dir + "Applications/Immuno/src/protein_sequence_alignment/i
 solv_fname1 = os.path.splitext(os.path.basename(sys.argv[2]))[0]
 # solv_fname2 = os.path.splitext(os.path.basename(sys.argv[3]))[0]
 # solv_fname3 = os.path.splitext(os.path.basename(sys.argv[4]))[0]
-options = [ "-P _PARTS1_ -P _PARTS2_ --hetatoms --no-boundary-shell -v -l", 
-            "--load-chains _PARTS1__PARTS2_ --hetatoms -v -l --no-water --solvation-parameters %s -o %s%s" % (sys.argv[2], "sbl-vorlume_", solv_fname1),
+options = [ "--load-chains _PARTS1__PARTS2_ -P _PARTS1_ -P _PARTS2_ --hetatoms --no-boundary-shell -v -l", 
+            "--load-chains _PARTS1__PARTS2_ --hetatoms -v -l --no-water --solvation-parameters %s -o %s%s" % (sys.argv[2], "sbl-vorlume_", solv_fname1)# ,
             # "--load-chains _PARTS1__PARTS2_ --hetatoms -v -l --no-water --solvation-parameters %s -o %s%s" % (sys.argv[3], "sbl-vorlume_", solv_fname2),
             # "--load-chains _PARTS1__PARTS2_ --hetatoms -v -l --no-water --solvation-parameters %s -o %s%s" % (sys.argv[4], "sbl-vorlume_", solv_fname3)
            ]
@@ -125,10 +125,12 @@ def run_combinations_align(pdb_id1, pdb_id2, chains1, chains2, outdir, prefix):
         print("MATCHED CHAINS: %s " % max_atom_fpath)
         
         max_residue_fpath = max_atom_fpath.replace("atom", "residue")
-        atom_out_fpath = out_dir + "/" + prefix +  atom_suffix
-        residue_out_fpath = out_dir + "/" + prefix + residue_suffix
+        # atom_out_fpath = out_dir + "/" + prefix +  atom_suffix
+        atom_out_fpath = max_atom_fpath.replace("_tmp_", prefix)
+        # residue_out_fpath = out_dir + "/" + prefix + residue_suffix
+        residue_out_fpath = max_residue_fpath.replace("_tmp_", prefix)
         
-        #while os.path.isfile(out_fpath):
+        # while os.path.isfile(out_fpath):
         #    out_fpath = out_dir + "/" + prefix[:-4] + "_" + str(fname_nb) + prefix[-4:]
         #    fname_nb += 1
         # DEBUG
