@@ -10,6 +10,11 @@
 #include <CGAL/utility.h>
 #endif
 
+#ifndef _CGAL_NUMBER_UTILS_H_
+#define _CGAL_NUMBER_UTILS_H_
+#include <CGAL/number_utils.h>
+#endif
+
 template <class NumberType = double>
 class T_BLN_energy_evaluator
 {
