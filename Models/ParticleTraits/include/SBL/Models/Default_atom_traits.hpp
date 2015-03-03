@@ -99,12 +99,11 @@ namespace SBL
 
     /**
        \sbl_add_package_internal_class{ParticleTraits,
-   
-       \struct T_Default_atom
+       \class T_Default_atom
 
        \brief  Wrapper representing the atom.
 
-       \details In particular, the data structure is serializible.
+       \details In particular\, the data structure is serializible.
        }
     */
     template <class NT>
@@ -335,7 +334,11 @@ namespace SBL
 	template <class ParticleBase>
 	void build(const ParticleBase& particle)
 	{
-	  if(this->m_is_built)
+	  //do not build this particle if it is already built or if
+	  //the input particle is not even built (this last case
+	  //appears when creating a vector of particles, due to
+	  //reserve of space memory in vectors)
+	  if(this->m_is_built || !particle.m_is_built)
 	    return;
 	  this->m_is_fake = false;
 	  this->m_is_atom = !particle.is_hetatm();
@@ -536,6 +539,7 @@ namespace SBL
 		  ar & boost::serialization::make_nvp("atom_serial_number", this->m_atom_serial_number);
 		  ar & boost::serialization::make_nvp("residue_name", this->m_residue_name);
 		  ar & boost::serialization::make_nvp("residue_sequence_number", this->m_residue_sequence_number);
+		  ar & boost::serialization::make_nvp("insertion_code", this->m_insertion_code);
 		  std::ostringstream oss; oss << this->m_chain_identifier;
 		  std::string str = oss.str();
 		  ar & boost::serialization::make_nvp("chain_identifier", str);
