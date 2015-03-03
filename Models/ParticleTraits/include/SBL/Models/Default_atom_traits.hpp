@@ -539,6 +539,7 @@ namespace SBL
 		  ar & boost::serialization::make_nvp("atom_serial_number", this->m_atom_serial_number);
 		  ar & boost::serialization::make_nvp("residue_name", this->m_residue_name);
 		  ar & boost::serialization::make_nvp("residue_sequence_number", this->m_residue_sequence_number);
+		  ar & boost::serialization::make_nvp("insertion_code", this->m_insertion_code);
 		  std::ostringstream oss; oss << this->m_chain_identifier;
 		  std::string str = oss.str();
 		  ar & boost::serialization::make_nvp("chain_identifier", str);
