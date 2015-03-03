@@ -74,7 +74,7 @@ class SBL_CEA_stats_for_one_run:
 
         matches = SBL_CEA_stats_for_one_run.re_start_min.findall(filename)
         if len(matches) > 0:
-            SBL_CEA_stats_for_one_run.start_mins.append(SBL_CEA_stats_for_one_run.get_real_name(matches))
+            SBL_CEA_stats_for_one_run.start_mins.append(SBL_CEA_stats_for_one_run.get_real_name(matches[0]))
 
     @staticmethod
     def load_delta(filename):
@@ -226,7 +226,7 @@ class SBL_CEA_stats_for_multiple_runs:
                                                                                            SBL_CEA_stats_for_one_run.bbox_maxs[i],\
                                                                                            SBL_CEA_stats_for_one_run.rmsf_means[i]))
             else:   
-                fp.write("%s & $\\frac{%.2f}{%.2f}$ & $\\frac{%.2f}{%.2f}$ & $%d$ & $%d$ & $%.2f$ & $%.2f$ & $%.2f$ & $%.2f$\\\\\n" % (SBL_CEA_stats_for_one_run.start_mins[i],\
+                fp.write("%s & $%.2f / %.2f$ & $%.2f / %.2f$ & $%d$ & $%d$ & $%.2f$ & $%.2f$ & $%.2f$ & $%.2f$\\\\\n" % (SBL_CEA_stats_for_one_run.start_mins[i],\
                                                                                                                        SBL_CEA_stats_for_one_run.deltas[i][1], SBL_CEA_stats_for_one_run.deltas[i][0],\
                                                                                                                        SBL_CEA_stats_for_one_run.lambda_temps[i][1], SBL_CEA_stats_for_one_run.lambda_temps[i][0],\
                                                                                                                        SBL_CEA_stats_for_one_run.nb_samples[i],\
