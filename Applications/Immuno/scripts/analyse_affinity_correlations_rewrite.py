@@ -238,8 +238,8 @@ output_fname = "data_vol.txt"
 fh = open(output_fname, "w")
 fh.write(header)
 
-for res_dir in ["4CPA_A_I"]:
-# for res_dir in sorted(os.listdir(".")):
+# for res_dir in ["4CPA_A_I"]:
+for res_dir in sorted(os.listdir(".")):
     print(res_dir)
     if not os.path.isdir(res_dir) or res_dir == "old" or \
        res_dir == "test":
@@ -289,7 +289,7 @@ for res_dir in ["4CPA_A_I"]:
     irmsd = sab_infos[2]
 
 
-    #i################################################################################
+    #ii#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#
     # Compute properties
     
     EISEN_SOLVATION_THRESHOLD_FOR_POLAR = 0

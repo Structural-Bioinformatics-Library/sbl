@@ -19,6 +19,11 @@
 #include <boost/program_options.hpp>
 #endif
 
+#ifndef _BOOST_REGEX_HPP_
+#define _BOOST_REGEX_HPP_
+#include <boost/regex.hpp>
+#endif
+
 #ifndef _STL_STRING_
 #define _STL_STRING_
 #include <string>
@@ -28,6 +33,42 @@
 #define _STL_ASSERT_H_
 #include <assert.h>
 #endif
+
+namespace std
+{
+/*
+  istream& operator>>(istream& is, pair<unsigned, unsigned> & ss) {
+    string str;
+    is >> str;
+    size_t sep = str.find(',');
+    assert(sep != string::npos);
+    ss.first  = boost::lexical_cast<unsigned>(str.substr(0 , sep));
+    ss.second = boost::lexical_cast<unsigned>(str.substr(sep + 1));
+    return is;
+  }
+*/
+
+  void validate(boost::any& v, 
+		const std::vector<std::string>& values,
+	        std::pair<unsigned, unsigned>* target_type, int)
+  {
+    static boost::regex r("(\\d+)-(\\d+)");
+    
+    using namespace boost::program_options;
+    std::vector<std::pair<unsigned, unsigned> > cont;
+    for (std::vector<std::string>::const_iterator it = values.begin();
+	 it != values.end(); ++it)
+      {
+	boost::smatch match;
+	if (boost::regex_match(*it, match, r)) 
+	  cont.push_back(std::pair<unsigned, unsigned>(boost::lexical_cast<unsigned>(match[0]), 
+						       boost::lexical_cast<unsigned>(match[1])));
+	else
+	  throw validation_error(validation_error::invalid_option_value);
+      }
+    v = boost::any(cont);
+  }        
+}
 
 namespace SBL
 {
@@ -186,26 +227,85 @@ namespace SBL
 	static std::string                                 s_igH;
 	  
 	static std::string                                 s_ag;
+
+	static std::pair<unsigned, unsigned>               s_hcdr1_bounds;
+	static std::pair<unsigned, unsigned>               s_hcdr2_bounds;
+	static std::pair<unsigned, unsigned>               s_hcdr3_bounds;
+	static std::pair<unsigned, unsigned>               s_h_v_region_bounds;
+
+	static std::pair<unsigned, unsigned>               s_lcdr1_bounds;
+	static std::pair<unsigned, unsigned>               s_lcdr2_bounds;
+	static std::pair<unsigned, unsigned>               s_lcdr3_bounds;
+	static std::pair<unsigned, unsigned>               s_l_v_region_bounds;
 	  
       public:
 	  
+	/*
 	inline boost::program_options::options_description add_options()const
 	{
 	  boost::program_options::options_description options;
 	  options.add_options()
 	    ("igL",boost::program_options::value<std::string>(&Primitive_label_classifier::s_igL),"Specifying the light chain of IG: regexp  [A-Z]+")
 	    ("igH",boost::program_options::value<std::string>(&Primitive_label_classifier::s_igH),"Specifying the heavy chain of IG: regexp  [A-Z]+")
-	    ("ag",boost::program_options::value<std::string>(&Primitive_label_classifier::s_ag),"Specifying Ag: regexp  [A-Z]+");
+	    ("ag",boost::program_options::value<std::string>(&Primitive_label_classifier::s_ag),"Specifying Ag: regexp  [A-Z]+")
+ 	    ("h-cdr1-bounds",
+	     boost::program_options::value<std::pair<unsigned, unsigned> >(&Primitive_label_classifier::s_hcdr1_bounds)->default_value(std::pair<unsigned, unsigned>(27, 38)),
+	     "Specifying the bounds of the heavy chain CDR 1 (inclusives): regexp [0-9]+,[0-9]+")
+	    ("h-cdr2-bounds",
+	     boost::program_options::value<std::pair<unsigned, unsigned> >(&Primitive_label_classifier::s_hcdr2_bounds)->default_value(std::pair<unsigned, unsigned>(56, 65)),
+	     "Specifying the bounds of the heavy chain CDR 2 (inclusives): regexp [0-9]+,[0-9]+")
+	    ("h-cdr3-bounds",
+	     boost::program_options::value<std::pair<unsigned, unsigned> >(&Primitive_label_classifier::s_hcdr3_bounds)->default_value(std::pair<unsigned, unsigned>(105, 117)),
+	     "Specifying the bounds of the heavy chain CDR 3 (inclusives): regexp [0-9]+,[0-9]+")
+	    ("h-v-region-bounds",
+	     boost::program_options::value<std::pair<unsigned, unsigned> >(&Primitive_label_classifier::s_h_v_region_bounds)->default_value(std::pair<unsigned, unsigned>(1, 129)),
+	     "Specifying the bounds of the heavy chain V-region (inclusives): regexp [0-9]+,[0-9]+")
+	    ("l-cdr1-bounds",
+	     boost::program_options::value<std::pair<unsigned, unsigned> >(&Primitive_label_classifier::s_lcdr1_bounds)->default_value(std::pair<unsigned, unsigned>(27, 38)),
+	     "Specifying the bounds of the light chain CDR 1 (inclusives): regexp [0-9]+,[0-9]+")
+	    ("l-cdr2-bounds",
+	     boost::program_options::value<std::pair<unsigned, unsigned> >(&Primitive_label_classifier::s_lcdr2_bounds)->default_value(std::pair<unsigned, unsigned>(56, 65)),
+	     "Specifying the bounds of the light chain CDR 2 (inclusives): regexp [0-9]+,[0-9]+")
+	    ("l-cdr3-bounds",
+	     boost::program_options::value<std::pair<unsigned, unsigned> >(&Primitive_label_classifier::s_lcdr3_bounds)->default_value(std::pair<unsigned, unsigned>(105, 117)),
+	     "Specifying the bounds of the light chain CDR 3 (inclusives): regexp [0-9]+,[0-9]+")
+	    ("l-v-region-bounds",
+	     boost::program_options::value<std::pair<unsigned, unsigned> >(&Primitive_label_classifier::s_l_v_region_bounds)->default_value(std::pair<unsigned, unsigned>(1, 129)),
+	     "Specifying tle bounds of the light chain V-region (inclusives): regexp [0-9]+,[0-9]+");
 	  return options;
 	}
-
+	*/
 	  
 	inline bool set_options(boost::program_options::options_description& options)const
 	{
 	  options.add_options()
 	    ("igL",boost::program_options::value<std::string>(&Primitive_label_classifier::s_igL),"Specifying the light chain of IG: regexp  [A-Z]+")
 	    ("igH",boost::program_options::value<std::string>(&Primitive_label_classifier::s_igH),"Specifying the heavy chain of IG: regexp  [A-Z]+")
-	    ("ag",boost::program_options::value<std::string>(&Primitive_label_classifier::s_ag),"Specifying Ag: regexp  [A-Z]+");
+	    ("ag",boost::program_options::value<std::string>(&Primitive_label_classifier::s_ag),"Specifying Ag: regexp  [A-Z]+")	  
+ 	    ("h-cdr1-bounds",
+	     boost::program_options::value<std::pair<unsigned, unsigned> >(&Primitive_label_classifier::s_hcdr1_bounds)->default_value(std::pair<unsigned, unsigned>(27, 38)),
+	     "Specifying the bounds of the heavy chain CDR 1 (inclusives): regexp [0-9]+,[0-9]+")
+	    ("h-cdr2-bounds",
+	     boost::program_options::value<std::pair<unsigned, unsigned> >(&Primitive_label_classifier::s_hcdr2_bounds)->default_value(std::pair<unsigned, unsigned>(56, 65)),
+	     "Specifying the bounds of the heavy chain CDR 2 (inclusives): regexp [0-9]+,[0-9]+")
+	    ("h-cdr3-bounds",
+	     boost::program_options::value<std::pair<unsigned, unsigned> >(&Primitive_label_classifier::s_hcdr3_bounds)->default_value(std::pair<unsigned, unsigned>(105, 117)),
+	     "Specifying the bounds of the heavy chain CDR 3 (inclusives): regexp [0-9]+,[0-9]+")
+	    ("h-v-region-bounds",
+	     boost::program_options::value<std::pair<unsigned, unsigned> >(&Primitive_label_classifier::s_h_v_region_bounds)->default_value(std::pair<unsigned, unsigned>(1, 129)),
+	     "Specifying the bounds of the heavy chain V-region (inclusives): regexp [0-9]+,[0-9]+")
+	    ("l-cdr1-bounds",
+	     boost::program_options::value<std::pair<unsigned, unsigned> >(&Primitive_label_classifier::s_lcdr1_bounds)->default_value(std::pair<unsigned, unsigned>(27, 38)),
+	     "Specifying the bounds of the light chain CDR 1 (inclusives): regexp [0-9]+,[0-9]+")
+	    ("l-cdr2-bounds",
+	     boost::program_options::value<std::pair<unsigned, unsigned> >(&Primitive_label_classifier::s_lcdr2_bounds)->default_value(std::pair<unsigned, unsigned>(56, 65)),
+	     "Specifying the bounds of the light chain CDR 2 (inclusives): regexp [0-9]+,[0-9]+")
+	    ("l-cdr3-bounds",
+	     boost::program_options::value<std::pair<unsigned, unsigned> >(&Primitive_label_classifier::s_lcdr3_bounds)->default_value(std::pair<unsigned, unsigned>(105, 117)),
+	     "Specifying the bounds of the light chain CDR 3 (inclusives): regexp [0-9]+,[0-9]+")
+	    ("l-v-region-bounds",
+	     boost::program_options::value<std::pair<unsigned, unsigned> >(&Primitive_label_classifier::s_l_v_region_bounds)->default_value(std::pair<unsigned, unsigned>(1, 129)),
+	     "Specifying tle bounds of the light chain V-region (inclusives): regexp [0-9]+,[0-9]+");
 	  return true;
 	}
 
@@ -272,53 +372,53 @@ namespace SBL
 
 	  int residue_number = p.residue_sequence_number();
 	  
-	  // is in the light chain
-	  if (Primitive_label_classifier::s_igL.find_first_of(p.chain_identifier()) != std::string::npos)
-	    {	      
-	      // is a partner
-	      type_and_label.first = true;
-
-	      // tests for CDR and FR according to IMGT numbering
-	      if (residue_number >= 1 && residue_number <= 26)
-		type_and_label.second = L_FR1_LABEL;
-	      else if (residue_number > 26 && residue_number <= 38)
-		type_and_label.second = L_CDR1_LABEL;
-	      else if (residue_number > 38 && residue_number <= 55)
-		type_and_label.second = L_FR2_LABEL;
-	      else if (residue_number > 55 && residue_number <= 65)
-		type_and_label.second = L_CDR2_LABEL;
-	      else if (residue_number > 65 && residue_number <= 104)
-		type_and_label.second = L_FR3_LABEL;
-	      else if (residue_number > 104 && residue_number <= 117)
-		type_and_label.second = L_CDR3_LABEL;
-	      else if (residue_number > 117 && residue_number <= 129)
-		type_and_label.second = L_FR4_LABEL;
-	      else 
-		type_and_label.second = L_OTHER_LABEL;
-	    }
 	  // is in the heavy chain
-	  else if (Primitive_label_classifier::s_igH.find_first_of(p.chain_identifier()) != std::string::npos) 
+	  if (Primitive_label_classifier::s_igH.find_first_of(p.chain_identifier()) != std::string::npos) 
 	    {	      
 	      // is a partner
 	      type_and_label.first = true;
 
 	      // tests for CDR and FR according to IMGT numbering
-	      if (residue_number >= 1 && residue_number <= 26)
+	      if (residue_number >= s_h_v_region_bounds.first && residue_number < s_hcdr1_bounds.first)
 		type_and_label.second = H_FR1_LABEL;
-	      else if (residue_number > 26 && residue_number <= 38)
+	      else if (residue_number >= s_hcdr1_bounds.first && residue_number <= s_hcdr1_bounds.second)
 		type_and_label.second = H_CDR1_LABEL;
-	      else if (residue_number > 38 && residue_number <= 55)
+	      else if (residue_number > s_hcdr1_bounds.second && residue_number < s_hcdr2_bounds.first)
 		type_and_label.second = H_FR2_LABEL;
-	      else if (residue_number > 55 && residue_number <= 65)
+	      else if (residue_number >= s_hcdr2_bounds.first && residue_number <= s_hcdr2_bounds.second)
 		type_and_label.second = H_CDR2_LABEL;
-	      else if (residue_number > 65 && residue_number <= 104)
+	      else if (residue_number > s_hcdr2_bounds.second && residue_number < s_hcdr3_bounds.first)
 		type_and_label.second = H_FR3_LABEL;
-	      else if (residue_number > 104 && residue_number <= 117)
+	      else if (residue_number >= s_hcdr3_bounds.first && residue_number <= s_hcdr3_bounds.second)
 		type_and_label.second = H_CDR3_LABEL;
-	      else if (residue_number > 117 && residue_number <= 129)
+	      else if (residue_number > s_hcdr3_bounds.second && residue_number <= s_h_v_region_bounds.second)
 		type_and_label.second = H_FR4_LABEL;
 	      else 
 		type_and_label.second = H_OTHER_LABEL;
+	    }
+	  // is in the light chain
+	  else if (Primitive_label_classifier::s_igL.find_first_of(p.chain_identifier()) != std::string::npos)
+	    {	      
+	      // is a partner
+	      type_and_label.first = true;
+
+	      // tests for CDR and FR according to IMGT numbering
+	      if (residue_number >= s_l_v_region_bounds.first && residue_number < s_lcdr1_bounds.first)
+		type_and_label.second = L_FR1_LABEL;
+	      else if (residue_number >= s_lcdr1_bounds.first && residue_number <= s_lcdr1_bounds.second)
+		type_and_label.second = L_CDR1_LABEL;
+	      else if (residue_number > s_lcdr1_bounds.second && residue_number < s_lcdr2_bounds.first)
+		type_and_label.second = L_FR2_LABEL;
+	      else if (residue_number >= s_lcdr2_bounds.first && residue_number <= s_lcdr2_bounds.second)
+		type_and_label.second = L_CDR2_LABEL;
+	      else if (residue_number > s_lcdr2_bounds.second && residue_number < s_lcdr3_bounds.first)
+		type_and_label.second = L_FR3_LABEL;
+	      else if (residue_number >= s_lcdr3_bounds.first && residue_number <= s_lcdr3_bounds.second)
+		type_and_label.second = L_CDR3_LABEL;
+	      else if (residue_number > s_lcdr3_bounds.second && residue_number <= s_l_v_region_bounds.second)
+		type_and_label.second = L_FR4_LABEL;
+	      else 
+		type_and_label.second = L_OTHER_LABEL;
 	    }
 	  // is in the Ag
 	  else if (Primitive_label_classifier::s_ag.find_first_of(p.chain_identifier()) != std::string::npos)
