@@ -115,6 +115,8 @@ public:
   double cts2_pvalue_bound;
   double ctw2_pvalue_bound;
   
+  double cts2_os_pvalue_bound;
+  double ctw2_os_pvalue_bound;
   unsigned int ctw2_stopping_time;
   unsigned int cts2_stopping_time;
   double ctw2_seqgain;
@@ -292,6 +294,9 @@ void serialize(Archive & ar, RP_MDL_result & r, const unsigned int version)
     //ar & boost::serialization::make_nvp("p_value_bound", r.p_value_bound);
     ar & boost::serialization::make_nvp("cts2_pvalue_bound", r.cts2_pvalue_bound);
     ar & boost::serialization::make_nvp("ctw2_pvalue_bound", r.ctw2_pvalue_bound);
+
+    ar & boost::serialization::make_nvp("cts2_os_pvalue_bound", r.cts2_os_pvalue_bound);
+    ar & boost::serialization::make_nvp("ctw2_os_pvalue_bound", r.ctw2_os_pvalue_bound);
     ar & boost::serialization::make_nvp("cts2_stopping_time", r.cts2_stopping_time);
     ar & boost::serialization::make_nvp("ctw2_stopping_time", r.ctw2_stopping_time);
     ar & boost::serialization::make_nvp("cts2_seqgain", r.cts2_seqgain);

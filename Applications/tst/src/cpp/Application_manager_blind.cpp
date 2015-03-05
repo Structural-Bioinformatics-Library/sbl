@@ -1082,7 +1082,42 @@ void Application_manager_blind::CTW_regressor_application(){
     << iter_max << "_delta"<< delta << (removeGlobal?"_remG":"") << (knownroot?"_knownR":"");
   
   string typestr=".RPT";
+  
+  //if(!sequential){
+  if(true){
     
+    std::string persistencefilename   = (makeProbGraph? (boost::filesystem::path(xml_path) / 
+                             boost::filesystem::path( ss.str()+".persistence.csv" )).string() : "");
+     
+    
+    std::string graphfilename = (makeGraph? (boost::filesystem::path(xml_path) / 
+                             boost::filesystem::path( ss.str()+".graph.csv" )).string() : "");
+    
+    //let's start the timer, point cloud loading doesn't count
+    timerMDL.start();
+    
+    //KLUDGE: pcz should not be used for this, but it is a simple way to bypass  random multiplexer for permutations
+    if(nperm>0){
+      pcz.set_P0Dist_as_ML();
+      ctw2.train_and_stattest(res,pcz,split_size_threshold,  iter_max,nperm, rand_seed2,delta, 
+                                  do_switch, do_rp_ks,rp_ks_alpha,removeGlobal, knownroot, 
+                            compute_expectedGain, persistencefilename,unifWeighting);
+    }else
+      ctw2.train_and_stattest(res,pc,split_size_threshold,  iter_max,nperm, rand_seed2,delta, 
+                                  do_switch, do_rp_ks,rp_ks_alpha,removeGlobal, knownroot, 
+                            compute_expectedGain, persistencefilename,unifWeighting);
+    timerMDL.stop();
+    
+    
+
+    
+    if(compute_expectedGain)
+      generate_output_expec_gain(ss.str(),true, "", false, graphfilename);
+
+    //generate_output(ss.str());//,typestr);
+  }
+
+  
   if(sequential){
     std::string ofilename1 =(boost::filesystem::path(xml_path) / 
 			     boost::filesystem::path( ss.str()+".seq_gains" )).string();
@@ -1093,45 +1128,22 @@ void Application_manager_blind::CTW_regressor_application(){
     //let's start the timer, point cloud loading doesn't count
     timerMDL.start();
                          
-    ctw2.seqCT_2(pcz,true,false,pc,split_size_threshold,  iter_max,delta, removeGlobal, knownroot, 
-		 nperm, rand_seed2, alpha, res, ofilename1 + "_CTW2.csv" , ofilename2 + "_CTW2.csv");
+    ctw2.seqCT_2(pcz,false,false,pc,split_size_threshold,  iter_max,delta, removeGlobal, knownroot, 
+		 0, rand_seed2, alpha, res, ofilename1 + "_CTW2.csv" , ofilename2 + "_CTW2.csv");
 
     if(do_switch)
       ctw2.seqCT_2(pcz,false,true,pc,split_size_threshold,  iter_max,delta, removeGlobal, knownroot, 
-                  nperm, rand_seed2, alpha, res, ofilename1 + "_CTS2.csv" , ofilename2 + "_CTS2.csv");
+                  0, rand_seed2, alpha, res, ofilename1 + "_CTS2.csv" , ofilename2 + "_CTS2.csv");
 
     timerMDL.stop();
     
-    generate_output(ss.str());//,typestr);
     
   }  
   
-  ss << (do_switch?"_CTS2":"_CTW2") ;
+  //ss << (do_switch?"_CTS2":"_CTW2") ;
   
-  if(!sequential){
-    
-    std::string persistencefilename   = (makeProbGraph? (boost::filesystem::path(xml_path) / 
- 			     boost::filesystem::path( ss.str()+".persistence.csv" )).string() : "");
-     
-    
-    std::string graphfilename = (makeGraph? (boost::filesystem::path(xml_path) / 
-                             boost::filesystem::path( ss.str()+".graph.csv" )).string() : "");
-    
-    //let's start the timer, point cloud loading doesn't count
-    timerMDL.start();
-    ctw2.train_and_stattest(res,pc,split_size_threshold,  iter_max,nperm, rand_seed2,delta, 
-				  do_switch, do_rp_ks,rp_ks_alpha,removeGlobal, knownroot, 
-                            compute_expectedGain, persistencefilename,unifWeighting);
-    timerMDL.stop();
-    
-    
 
-    
-    if(compute_expectedGain)
-      generate_output_expec_gain(ss.str(),true, "", false, graphfilename);
-
-    generate_output(ss.str());//,typestr);
-  }
+  generate_output(ss.str());//,typestr);
 
   
   if(!sequential && do_switch && (pclassify.get_size()>0)){

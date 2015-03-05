@@ -241,11 +241,11 @@ public:
 
                 
                 if(switching){
-                  res.cts2_pvalue_bound = pvalue;
+                  res.cts2_os_pvalue_bound = pvalue;
                   res.cts2_stopping_time = stopping_time;
                   res.cts2_seqgain = cum_gain;
                 }else{
-                  res.ctw2_pvalue_bound = pvalue;
+                  res.ctw2_os_pvalue_bound = pvalue;
                   res.ctw2_stopping_time = stopping_time;
                   res.ctw2_seqgain = cum_gain;
                 }
