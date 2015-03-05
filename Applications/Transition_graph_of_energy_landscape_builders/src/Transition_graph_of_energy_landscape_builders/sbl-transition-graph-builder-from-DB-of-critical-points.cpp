@@ -132,7 +132,6 @@ private :
       SBL::Models::get_sample((*tgb_module.get_transitions())[i]).set_height(and_module.get_conjunction_1()->get_conjunction_1()->get_conjunction_2()->get_data(1)[i]);
 
     tgb_module.get_edges() = &and_module.get_conjunction_2()->get_data();
-
     if(and_module.get_conjunction_1()->get_conjunction_2()->get_number_of_data() > 0)
       tgb_module.get_weights() = &and_module.get_conjunction_1()->get_conjunction_2()->get_data();
 
