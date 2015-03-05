@@ -297,6 +297,7 @@ namespace SBL
       this->m_data.clear();
       for(unsigned i = 0; i < Self::s_file_names.size(); i++)
 	{
+	  std::cout << Self::s_file_names[i] << ": " << i << std::endl;
 	  try
 	    {
 	      std::ifstream in(Self::s_file_names[i].c_str());
@@ -326,6 +327,7 @@ namespace SBL
     T_Numbers_file_loader<FT>::
     statistics(std::ostream& out)const
     {
+      std::cout << "Number of loaded files: " << this->m_data.size() << std::endl;
     }
 
   }//end namespace Models
