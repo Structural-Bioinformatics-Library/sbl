@@ -7,6 +7,7 @@
 #include <boost/serialization/list.hpp>
 #include <SBL/Models/Conformations_file_loader.hpp>
 #include "Numbers_file_loader.hpp"
+#include "Numbers_file_loader_2.hpp"
 #include "Transition_graph_builder_from_DB_of_critical_points_module.hpp"
 #include <SBL/Modules/Module_based_workflow.hpp>
 #include <boost/iterator/counting_iterator.hpp>
@@ -47,9 +48,23 @@ public:
 
   typedef SBL::Models::T_Conformations_file_loader<Traits::EL_sample>         File_loader;
 
-  typedef SBL::Models::T_Numbers_file_loader<Traits::NT>                      Energy_loader;
+  class Energy_loader : public SBL::Models::T_Numbers_file_loader<Traits::NT> 
+  {
+  public:
+    inline Energy_loader(void)
+      : SBL::Models::T_Numbers_file_loader<Traits::NT>("Energy Loader", "File providing one energy per conformation of an ensemble (txt file).", "energies")
+    {
+    }
+  };
 
-  typedef SBL::Models::T_Numbers_file_loader<Traits::NT>                      Weights_loader;
+  class Weights_loader : public SBL::Models::T_Numbers_file_loader_2<Traits::NT> 
+  {
+  public:
+    inline Weights_loader(void)
+      : SBL::Models::T_Numbers_file_loader_2<Traits::NT>("Weight Loader", "File providing weights over the minima (txt file).", "weights")
+    {
+    }
+  };
 
   typedef SBL::Models::T_Numbers_file_loader<std::pair<unsigned, unsigned> >  Pair_indices_loader;
 
@@ -88,9 +103,9 @@ public:
 
   inline Workflow(const std::string& application_name, const std::string& specific_help)
     : m_workflow(application_name),
-      m_energy_loader("Energy Loader", "File providing one energy per conformation of an ensemble (txt file).", "energies"),
+      m_energy_loader(),
       m_edges_loader("Transition Edges Loader", "File listing the transitions between minima as edges (min_i, min_j).", "transition-edges"),
-      m_weights_loader("Weight Loader", "File providing weights over the minima (txt file).", "weights")
+      m_weights_loader()
   {
     this->m_workflow.add_helper("Compute the compressed transition graph associated to a data base of critical points.\nThe input consists of five files: the conformations of minima and transitions in PDB or Point_d format, the energies of minima and transitions, and the list of pairs of minima linked by each transition.\n" + specific_help);
   
