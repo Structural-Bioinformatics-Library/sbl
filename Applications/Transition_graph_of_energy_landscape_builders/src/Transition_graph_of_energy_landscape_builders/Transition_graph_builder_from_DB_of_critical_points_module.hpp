@@ -43,6 +43,9 @@ namespace SBL
       //Input edges
       std::vector<std::pair<unsigned, unsigned> >* m_edges;
 
+      //Input weights, if any
+      std::vector<double>*                         m_weights;
+
       static bool                s_discard_loops;
 
       unsigned                   m_num_vertices;
@@ -70,6 +73,8 @@ namespace SBL
       inline std::vector<EL_sample_rep>*& get_transitions(void);
 
       inline std::vector<std::pair<unsigned, unsigned> >*& get_edges(void);
+
+      inline std::vector<double>*& get_weights(void);
       
       //! @}
       //! \name Mandatory Requirements
@@ -131,6 +136,7 @@ namespace SBL
 	m_minima(NULL),
 	m_transitions(NULL),
 	m_edges(NULL),
+	m_weights(NULL),
 	m_num_vertices(0),
 	m_num_edges(0)
     {
@@ -143,6 +149,7 @@ namespace SBL
 	m_minima(NULL),
 	m_transitions(NULL),
 	m_edges(NULL),
+	m_weights(NULL),
 	m_num_vertices(0),
 	m_num_edges(0)
     {
@@ -182,6 +189,15 @@ namespace SBL
     get_edges(void)
     {
       return this->m_edges;
+    }
+  
+
+    template<class ModuleTraits>
+    std::vector<double>*&
+    T_Transition_graph_builder_from_DB_of_critical_points_module<ModuleTraits>::
+    get_weights(void)
+    {
+      return this->m_weights;
     }
   
     template<class ModuleTraits>
@@ -294,7 +310,10 @@ namespace SBL
 	      m = Transition_graph_traits::add_minimum(sample, this->m_graph);
 	      begin++;
 	    }
-	  Transition_graph_traits::set_weight(this->m_graph, m, 1./n);
+	  if(this->m_weights != NULL)
+	    Transition_graph_traits::set_weight(this->m_graph, m, (*this->m_weights)[i]);
+	  else
+	    Transition_graph_traits::set_weight(this->m_graph, m, 1./n);
 	}
     }
 
