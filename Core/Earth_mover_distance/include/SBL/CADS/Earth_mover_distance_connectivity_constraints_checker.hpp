@@ -100,7 +100,7 @@ unsigned T_Earth_mover_distance_connectivity_constraints_checker<Graph, Transpor
     UF.make_set( *itb );
   
   // run one union for each edge of the demand graph
-  unsigned n = all.size();
+  // unsigned n = all.size();
   itb = all.begin(); ite = all.end();
   // check all pairs of edges
   for(; itb != ite; itb++){
