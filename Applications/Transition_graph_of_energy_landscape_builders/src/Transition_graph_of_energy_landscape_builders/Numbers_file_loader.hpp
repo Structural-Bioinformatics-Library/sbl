@@ -297,7 +297,6 @@ namespace SBL
       this->m_data.clear();
       for(unsigned i = 0; i < Self::s_file_names.size(); i++)
 	{
-	  std::cout << Self::s_file_names[i] << ": " << i << std::endl;
 	  try
 	    {
 	      std::ifstream in(Self::s_file_names[i].c_str());
