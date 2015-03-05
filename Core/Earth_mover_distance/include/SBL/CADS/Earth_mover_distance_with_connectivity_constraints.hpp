@@ -496,7 +496,7 @@ _run_greedy(Flow_cost_NT cout_inf, Flow_cost_NT cout_sup)
   //  double flotTotal = 0.0;
   Flow_cost_NT flotTotal = 0.0;
   Flow_cost_NT coutTotal = 0.0;
-  Flow_cost_NT coutMax = (cout_inf + cout_sup + 0.0)/2.0;
+  Flow_cost_NT coutMax = (cout_inf + cout_sup)/2.0;
   //printf("coutMax %f\n", coutMax);
   initialize_internal_machinery();
 
@@ -550,6 +550,13 @@ _run_greedy(Flow_cost_NT cout_inf, Flow_cost_NT cout_sup)
     Total_cost_to_percentage_map[coutTotal] = (100.0 * ((flotTotal + 0.0) / (sommeDemandesFinalTheorique + 0.0)));
     Total_cost_to_num_of_edges_map[coutTotal] = numberActiveEdges;
     
+    //if cout_sup is not larger than cout_inf, we stop the recursion
+    if(cout_sup <= cout_inf)
+      return;
+    //if coutMax is out of bound, it is approximation error, so stop the recursion
+    if(coutMax <= cout_inf || cout_sup <= coutMax)
+      return;
+
     // recursive calls
     if(Max_cost_to_percentage_map[coutMax] >
        Max_cost_to_percentage_map[cout_inf]) {
