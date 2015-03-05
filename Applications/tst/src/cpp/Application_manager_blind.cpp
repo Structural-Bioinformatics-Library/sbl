@@ -59,7 +59,7 @@ void Application_manager_blind::parse_command_line(int argc, char *argv[])
 
       ("classify,y", boost_po::value<std::string>(), "File containing the points to be classified.")
       //("classify1,z", boost_po::value<std::string>(), "File containing the points of pop1 to be classified.")
-      ("dont_learn_global,L","Don't learn proportion with KT (use P0Dist instead(ML from the input files or given by theta0)) (otherwise learn it and use it in the mixtures as it is normally done in CTW and CTS.) Default: learn it")
+      ("learn_global,L","Learn proportion with KT (don't use P0Dist instead(ML from the input files or given by theta0)) (learn it and use it in the mixtures as it is normally done in CTW and CTS.) Default: don't learn it")
       ("remove_global,U","The unconditional model is removed from the CTW and CTS mixtures (in CTS, only the no switch unconditional model). Default: not removed")
 
 
@@ -81,7 +81,7 @@ void Application_manager_blind::parse_command_line(int argc, char *argv[])
 
 
       ("ks_test,k","Compute Kolmogorov-Smirnov Test using the order given by the RPTrees. p-values are combined using Benjamini-Yekutyeli's method. default=false")
-      ("alpha,a", boost_po::value<double>(),"alpha level considered for  p-value combination using Benjamini-Yekutyeli's method. default=0.05")
+      ("alpha,a", boost_po::value<double>(),"alpha level considered for  p-value combination using Benjamini-Yekutyeli's method or optional stop. default=0.05")
 
       //("color_opt,C","Look for best cuts based on colors")
 //      ("precision,p",boost_po::value<double>(), "Precision considered for tree pruning based on MDL")
@@ -169,10 +169,10 @@ void Application_manager_blind::parse_command_line(int argc, char *argv[])
     else
       removeGlobal=false;
 
-     if (vm.count("dont_learn_global"))  
-       knownroot=true; 
-     else
+     if (vm.count("learn_global"))  
        knownroot=false; 
+     else
+       knownroot=true; 
 
 
     if (vm.count("switch"))  
@@ -186,14 +186,16 @@ void Application_manager_blind::parse_command_line(int argc, char *argv[])
       do_rp_ks=false;
 
     if (vm.count("alpha")){
+      alpha = vm["alpha"].as<double>();
       rp_ks_alpha = vm["alpha"].as<double>(); 
       if((rp_ks_alpha<0)||(rp_ks_alpha>1)){
 	cerr<<" Wrong alpha"<<endl;
 	exit(1);
       }
-    }else 
+    }else{
       rp_ks_alpha = 0.05;
-
+      alpha = 0.05;
+    }
 
 
     if (vm.count("prop_weight"))  
@@ -435,9 +437,11 @@ void Application_manager_blind::parse_command_line(int argc, char *argv[])
     if (vm.count("filename0"))  
       if_name0 = vm["filename0"].as<std::string>(); 
 
-    if (vm.count("filenamez"))  
+    if (vm.count("filenamez")){  
       if_namez = vm["filenamez"].as<std::string>(); 
-
+    }
+    
+    
     if (vm.count("input_tree_fname"))  
       input_tree_fname = vm["input_tree_fname"].as<std::string>(); 
     
@@ -1090,13 +1094,16 @@ void Application_manager_blind::CTW_regressor_application(){
     timerMDL.start();
                          
     ctw2.seqCT_2(pcz,true,false,pc,split_size_threshold,  iter_max,delta, removeGlobal, knownroot, 
-		 nperm, rand_seed2, ofilename1 + "_CTW2.csv" , ofilename2 + "_CTW2.csv");
+		 nperm, rand_seed2, alpha, res, ofilename1 + "_CTW2.csv" , ofilename2 + "_CTW2.csv");
 
     if(do_switch)
       ctw2.seqCT_2(pcz,false,true,pc,split_size_threshold,  iter_max,delta, removeGlobal, knownroot, 
-                  nperm, rand_seed2, ofilename1 + "_CTS2.csv" , ofilename2 + "_CTS2.csv");
+                  nperm, rand_seed2, alpha, res, ofilename1 + "_CTS2.csv" , ofilename2 + "_CTS2.csv");
 
     timerMDL.stop();
+    
+    generate_output(ss.str());//,typestr);
+    
   }  
   
   ss << (do_switch?"_CTS2":"_CTW2") ;
@@ -1862,6 +1869,11 @@ void Application_manager_blind::run_application()
 
             if(!if_namez.empty()) {
                 pcz.load_point_cloud(if_namez,max_z_samples);
+                pcz.assign_equal_weights(); // this is needed since we are using the weighted median version for splitting
+            }else if(sequential){
+                cout<<"pooled population for rptrees"<<endl;
+                pcz.load_point_cloud(if_name0);
+                pcz.load_point_cloud(if_name1);
                 pcz.assign_equal_weights(); // this is needed since we are using the weighted median version for splitting
             }
 

@@ -97,7 +97,7 @@ public:
     ///switching=CTS=1 for switching, otherwise weighting
     //buildRPtrees : specifies whether rp trees should be built or reused from previous run
     //if pcz is non empty it is used for rptree building, otherwise a copy of pc is assigned to pcz and used for that
-    void seqCT_2(Point_Cloud & pcz,bool buildRPtrees, int switching, Point_Cloud & pc, int split_size_threshold,  int iter_max, double delta,bool removeGlobal , bool knownroot , int nperm, int seed_for_permutations, std::string ofilename1, std::string ofilename2="" ) {
+    void seqCT_2(Point_Cloud & pcz,bool buildRPtrees, int switching, Point_Cloud & pc, int split_size_threshold,  int iter_max, double delta,bool removeGlobal , bool knownroot , int nperm, int seed_for_permutations, double alpha, RP_MDL_result & res,std::string ofilename1, std::string ofilename2="" ) {
 
         cout<<"switching="<<switching<<endl;
 
@@ -180,8 +180,12 @@ public:
                 }
 
                 WP seq_prob_CT_2 = 1;
+                WP seq_prob_P0 = 1;
 
                 double cum_gain=0;
+
+                double pvalue=999;
+                Point_cloud::size_type stopping_time=pc.get_end()-pc.get_begin()+1;
 
                 for(typename Point_cloud::iterator it= pc.get_begin(); it!=pc.get_end(); it++) {
 
@@ -194,6 +198,9 @@ public:
                     }
 
                     WP P0prob_sym=P0Dist[it->template get<3>()];
+                    
+                    seq_prob_P0 *= P0prob_sym;
+                    
                     double gain=log2(sym_prob_trees_mixture)-log2(P0prob_sym);
                     cum_gain+=gain;
 
@@ -211,6 +218,15 @@ public:
 
                     seq_prob_CT_2*=sym_prob_trees_mixture;
 
+                    //refTotal/total_prob<=alpha
+                    pvalue=(seq_prob_P0/seq_prob_CT_2).getWeightProb();
+                    if( pvalue <= alpha){
+                      stopping_time=it-pc.get_begin();
+                      std::cout<<"breaking at "<<stopping_time<<std::endl;
+                      break;
+                    }
+                      
+                    
                     //UPDATE POSTERIOR WEIGHT
                     WP acc=0;
                     for(int i=0; i<iter_max; i++) {
@@ -223,7 +239,23 @@ public:
 
                 }
 
-
+                
+                if(switching){
+                  res.cts2_pvalue_bound = pvalue;
+                  res.cts2_stopping_time = stopping_time;
+                  res.cts2_seqgain = cum_gain;
+                }else{
+                  res.ctw2_pvalue_bound = pvalue;
+                  res.ctw2_stopping_time = stopping_time;
+                  res.ctw2_seqgain = cum_gain;
+                }
+                res.max_iter=iter_max;
+                res.delta = delta;
+                res.split_size_threshold = split_size_threshold;
+                res.knownroot = knownroot;
+                res.removeGlobal = removeGlobal;
+                res.alpha = alpha;
+                
                 if(nperm==0) {
                     cout<<"seq CT2: "<<-log2(seq_prob_CT_2)<<endl;
                     cout<<"cum_gain: "<<cum_gain<<endl;

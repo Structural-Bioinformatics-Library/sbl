@@ -114,6 +114,13 @@ public:
   //double best_conditional_cost;
   double cts2_pvalue_bound;
   double ctw2_pvalue_bound;
+  
+  unsigned int ctw2_stopping_time;
+  unsigned int cts2_stopping_time;
+  double ctw2_seqgain;
+  double cts2_seqgain;
+  double alpha;
+  
   double knn_switch_pvalue_bound;
   double knn_bma_pvalue_bound;
   double knn_pvalue_bound;
@@ -285,6 +292,14 @@ void serialize(Archive & ar, RP_MDL_result & r, const unsigned int version)
     //ar & boost::serialization::make_nvp("p_value_bound", r.p_value_bound);
     ar & boost::serialization::make_nvp("cts2_pvalue_bound", r.cts2_pvalue_bound);
     ar & boost::serialization::make_nvp("ctw2_pvalue_bound", r.ctw2_pvalue_bound);
+    ar & boost::serialization::make_nvp("cts2_stopping_time", r.cts2_stopping_time);
+    ar & boost::serialization::make_nvp("ctw2_stopping_time", r.ctw2_stopping_time);
+    ar & boost::serialization::make_nvp("cts2_seqgain", r.cts2_seqgain);
+    ar & boost::serialization::make_nvp("ctw2_seqgain", r.ctw2_seqgain);
+    ar & boost::serialization::make_nvp("alpha", r.alpha);
+    
+    
+    
     ar & boost::serialization::make_nvp("knn_switch_pvalue_bound", r.knn_switch_pvalue_bound);
     ar & boost::serialization::make_nvp("knn_bma_pvalue_bound", r.knn_bma_pvalue_bound);
     ar & boost::serialization::make_nvp("knn_pvalue_bound", r.knn_pvalue_bound);
