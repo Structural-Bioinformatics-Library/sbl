@@ -75,7 +75,8 @@ def run_align(pdb_id1, pdb_id2, chain1, chain2, outdir, prefix):
     pdb_path_u = pdb_dir + pdb_id2 + ".pdb"
     command = " ".join([exec_dir + align_exec, "-f", pdb_path_b, "-f", pdb_path_u,
                        "--load-chains", chain1, "--load-chains", chain2, "-x", needle_path,
-                        "--matrix", id_matrix_path, "--output-dir-and-prefix", outdir + "/" + prefix])
+                        "--matrix", id_matrix_path, "--output-dir-and-prefix", outdir + "/" + prefix,
+                        "--gapopen 4"])
     print("")
     print(command)
     print("")

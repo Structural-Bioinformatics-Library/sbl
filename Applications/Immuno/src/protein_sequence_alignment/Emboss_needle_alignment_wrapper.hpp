@@ -30,7 +30,7 @@ public:
 					   std::string output_alignment_path_ =  "_tmp_align.txt",
 					   std::string tmp_sequence_file_prefix_ = "_tmp_sequence_file_", 
 					   std::string tmp_sequence_file_extension_ = ".fa",
-					   float gapopen_ = 10, float gapextend_ = 0.5
+					   float gapopen_ = 4, float gapextend_ = 0.5
 					   ):
     options(boost::program_options::options_description("Emboss Needle alignment options")),
     executable_path(executable_path_),

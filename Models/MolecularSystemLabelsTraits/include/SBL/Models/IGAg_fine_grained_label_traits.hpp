@@ -34,8 +34,68 @@
 #include <assert.h>
 #endif
 
-namespace std
+class Range_type : public std::pair<unsigned, unsigned>
 {
+public:
+
+  typedef std::pair<unsigned, unsigned> Base;
+
+  template <class Pair>
+  inline Range_type(const Pair& p) : Base(p.first, p.second) {}
+  inline Range_type(void) : Base() {}
+
+  friend inline std::istream& operator>>(std::istream& in, Range_type& range)
+  {
+    boost::regex r("(\\d+),(\\d+)");
+    std::string s; 
+    in >> s;
+    // Do regex match and convert the interesting part to int.
+    boost::smatch match;
+    if (regex_match(s, match, r)) 
+      {
+	range.first = boost::lexical_cast<unsigned>(match[1].str());
+	range.second = boost::lexical_cast<unsigned>(match[2].str());
+      } 
+    return in;
+
+  }
+
+  friend inline std::ostream& operator<<(std::ostream& out, const Range_type& range)
+  {
+    out << range.first << "," << range.second;
+    return out;
+  }
+
+};
+
+    // void validate(boost::any& v, 
+    // 		  const std::vector<std::string>& values,
+    // 		  std::pair<unsigned, unsigned>* target_type, int)
+    // {
+    //   boost::regex r("(\\d+),(\\d+)");
+      
+    //   // Make sure no previous assignment to 'a' was made.
+    //   boost::program_options::validators::check_first_occurrence(v);
+    //   // Extract the first string from 'values'. If there is more than
+    //   // one string, it's an error, and exception will be thrown.
+    //   const std::string& s = boost::program_options::validators::get_single_string(values);
+      
+    //   // Do regex match and convert the interesting part to 
+    //   // int.
+    //   boost::smatch match;
+    //   if (regex_match(s, match, r)) 
+    // 	{
+    // 	  v = boost::any(std::make_pair(boost::lexical_cast<unsigned>(match[1].str()), 
+    // 					boost::lexical_cast<unsigned>(match[2].str())));
+    // 	} 
+    //   else
+    // 	{
+    // 	  throw boost::program_options::validation_error(boost::program_options::validation_error::invalid_option_value);
+    // 	}     
+    // }     
+
+//namespace std
+//{
 /*
   istream& operator>>(istream& is, pair<unsigned, unsigned> & ss) {
     string str;
@@ -47,28 +107,6 @@ namespace std
     return is;
   }
 */
-
-  void validate(boost::any& v, 
-		const std::vector<std::string>& values,
-	        std::pair<unsigned, unsigned>* target_type, int)
-  {
-    static boost::regex r("(\\d+)-(\\d+)");
-    
-    using namespace boost::program_options;
-    std::vector<std::pair<unsigned, unsigned> > cont;
-    for (std::vector<std::string>::const_iterator it = values.begin();
-	 it != values.end(); ++it)
-      {
-	boost::smatch match;
-	if (boost::regex_match(*it, match, r)) 
-	  cont.push_back(std::pair<unsigned, unsigned>(boost::lexical_cast<unsigned>(match[0]), 
-						       boost::lexical_cast<unsigned>(match[1])));
-	else
-	  throw validation_error(validation_error::invalid_option_value);
-      }
-    v = boost::any(cont);
-  }        
-}
 
 namespace SBL
 {
@@ -228,15 +266,15 @@ namespace SBL
 	  
 	static std::string                                 s_ag;
 
-	static std::pair<unsigned, unsigned>               s_hcdr1_bounds;
-	static std::pair<unsigned, unsigned>               s_hcdr2_bounds;
-	static std::pair<unsigned, unsigned>               s_hcdr3_bounds;
-	static std::pair<unsigned, unsigned>               s_h_v_region_bounds;
+	static Range_type               s_hcdr1_bounds;
+	static Range_type               s_hcdr2_bounds;
+	static Range_type               s_hcdr3_bounds;
+	static Range_type               s_h_v_region_bounds;
 
-	static std::pair<unsigned, unsigned>               s_lcdr1_bounds;
-	static std::pair<unsigned, unsigned>               s_lcdr2_bounds;
-	static std::pair<unsigned, unsigned>               s_lcdr3_bounds;
-	static std::pair<unsigned, unsigned>               s_l_v_region_bounds;
+	static Range_type               s_lcdr1_bounds;
+	static Range_type               s_lcdr2_bounds;
+	static Range_type               s_lcdr3_bounds;
+	static Range_type               s_l_v_region_bounds;
 	  
       public:
 	  
@@ -249,28 +287,28 @@ namespace SBL
 	    ("igH",boost::program_options::value<std::string>(&Primitive_label_classifier::s_igH),"Specifying the heavy chain of IG: regexp  [A-Z]+")
 	    ("ag",boost::program_options::value<std::string>(&Primitive_label_classifier::s_ag),"Specifying Ag: regexp  [A-Z]+")
  	    ("h-cdr1-bounds",
-	     boost::program_options::value<std::pair<unsigned, unsigned> >(&Primitive_label_classifier::s_hcdr1_bounds)->default_value(std::pair<unsigned, unsigned>(27, 38)),
+	     boost::program_options::value<Range_type >(&Primitive_label_classifier::s_hcdr1_bounds)->default_value(Range_type(27, 38)),
 	     "Specifying the bounds of the heavy chain CDR 1 (inclusives): regexp [0-9]+,[0-9]+")
 	    ("h-cdr2-bounds",
-	     boost::program_options::value<std::pair<unsigned, unsigned> >(&Primitive_label_classifier::s_hcdr2_bounds)->default_value(std::pair<unsigned, unsigned>(56, 65)),
+	     boost::program_options::value<Range_type >(&Primitive_label_classifier::s_hcdr2_bounds)->default_value(Range_type(56, 65)),
 	     "Specifying the bounds of the heavy chain CDR 2 (inclusives): regexp [0-9]+,[0-9]+")
 	    ("h-cdr3-bounds",
-	     boost::program_options::value<std::pair<unsigned, unsigned> >(&Primitive_label_classifier::s_hcdr3_bounds)->default_value(std::pair<unsigned, unsigned>(105, 117)),
+	     boost::program_options::value<Range_type >(&Primitive_label_classifier::s_hcdr3_bounds)->default_value(Range_type(105, 117)),
 	     "Specifying the bounds of the heavy chain CDR 3 (inclusives): regexp [0-9]+,[0-9]+")
 	    ("h-v-region-bounds",
-	     boost::program_options::value<std::pair<unsigned, unsigned> >(&Primitive_label_classifier::s_h_v_region_bounds)->default_value(std::pair<unsigned, unsigned>(1, 129)),
+	     boost::program_options::value<Range_type >(&Primitive_label_classifier::s_h_v_region_bounds)->default_value(Range_type(1, 129)),
 	     "Specifying the bounds of the heavy chain V-region (inclusives): regexp [0-9]+,[0-9]+")
 	    ("l-cdr1-bounds",
-	     boost::program_options::value<std::pair<unsigned, unsigned> >(&Primitive_label_classifier::s_lcdr1_bounds)->default_value(std::pair<unsigned, unsigned>(27, 38)),
+	     boost::program_options::value<Range_type >(&Primitive_label_classifier::s_lcdr1_bounds)->default_value(Range_type(27, 38)),
 	     "Specifying the bounds of the light chain CDR 1 (inclusives): regexp [0-9]+,[0-9]+")
 	    ("l-cdr2-bounds",
-	     boost::program_options::value<std::pair<unsigned, unsigned> >(&Primitive_label_classifier::s_lcdr2_bounds)->default_value(std::pair<unsigned, unsigned>(56, 65)),
+	     boost::program_options::value<Range_type >(&Primitive_label_classifier::s_lcdr2_bounds)->default_value(Range_type(56, 65)),
 	     "Specifying the bounds of the light chain CDR 2 (inclusives): regexp [0-9]+,[0-9]+")
 	    ("l-cdr3-bounds",
-	     boost::program_options::value<std::pair<unsigned, unsigned> >(&Primitive_label_classifier::s_lcdr3_bounds)->default_value(std::pair<unsigned, unsigned>(105, 117)),
+	     boost::program_options::value<Range_type >(&Primitive_label_classifier::s_lcdr3_bounds)->default_value(Range_type(105, 117)),
 	     "Specifying the bounds of the light chain CDR 3 (inclusives): regexp [0-9]+,[0-9]+")
 	    ("l-v-region-bounds",
-	     boost::program_options::value<std::pair<unsigned, unsigned> >(&Primitive_label_classifier::s_l_v_region_bounds)->default_value(std::pair<unsigned, unsigned>(1, 129)),
+	     boost::program_options::value<Range_type >(&Primitive_label_classifier::s_l_v_region_bounds)->default_value(Range_type(1, 129)),
 	     "Specifying tle bounds of the light chain V-region (inclusives): regexp [0-9]+,[0-9]+");
 	  return options;
 	}
@@ -283,28 +321,28 @@ namespace SBL
 	    ("igH",boost::program_options::value<std::string>(&Primitive_label_classifier::s_igH),"Specifying the heavy chain of IG: regexp  [A-Z]+")
 	    ("ag",boost::program_options::value<std::string>(&Primitive_label_classifier::s_ag),"Specifying Ag: regexp  [A-Z]+")	  
  	    ("h-cdr1-bounds",
-	     boost::program_options::value<std::pair<unsigned, unsigned> >(&Primitive_label_classifier::s_hcdr1_bounds)->default_value(std::pair<unsigned, unsigned>(27, 38)),
+	     boost::program_options::value<Range_type >(&Primitive_label_classifier::s_hcdr1_bounds)->default_value(std::make_pair(27, 38)),
 	     "Specifying the bounds of the heavy chain CDR 1 (inclusives): regexp [0-9]+,[0-9]+")
 	    ("h-cdr2-bounds",
-	     boost::program_options::value<std::pair<unsigned, unsigned> >(&Primitive_label_classifier::s_hcdr2_bounds)->default_value(std::pair<unsigned, unsigned>(56, 65)),
+	     boost::program_options::value<Range_type >(&Primitive_label_classifier::s_hcdr2_bounds)->default_value(std::make_pair(56, 65)),
 	     "Specifying the bounds of the heavy chain CDR 2 (inclusives): regexp [0-9]+,[0-9]+")
 	    ("h-cdr3-bounds",
-	     boost::program_options::value<std::pair<unsigned, unsigned> >(&Primitive_label_classifier::s_hcdr3_bounds)->default_value(std::pair<unsigned, unsigned>(105, 117)),
+	     boost::program_options::value<Range_type >(&Primitive_label_classifier::s_hcdr3_bounds)->default_value(std::make_pair(105, 117)),
 	     "Specifying the bounds of the heavy chain CDR 3 (inclusives): regexp [0-9]+,[0-9]+")
 	    ("h-v-region-bounds",
-	     boost::program_options::value<std::pair<unsigned, unsigned> >(&Primitive_label_classifier::s_h_v_region_bounds)->default_value(std::pair<unsigned, unsigned>(1, 129)),
+	     boost::program_options::value<Range_type >(&Primitive_label_classifier::s_h_v_region_bounds)->default_value(std::make_pair(1, 129)),
 	     "Specifying the bounds of the heavy chain V-region (inclusives): regexp [0-9]+,[0-9]+")
 	    ("l-cdr1-bounds",
-	     boost::program_options::value<std::pair<unsigned, unsigned> >(&Primitive_label_classifier::s_lcdr1_bounds)->default_value(std::pair<unsigned, unsigned>(27, 38)),
+	     boost::program_options::value<Range_type >(&Primitive_label_classifier::s_lcdr1_bounds)->default_value(std::make_pair(27, 38)),
 	     "Specifying the bounds of the light chain CDR 1 (inclusives): regexp [0-9]+,[0-9]+")
 	    ("l-cdr2-bounds",
-	     boost::program_options::value<std::pair<unsigned, unsigned> >(&Primitive_label_classifier::s_lcdr2_bounds)->default_value(std::pair<unsigned, unsigned>(56, 65)),
+	     boost::program_options::value<Range_type >(&Primitive_label_classifier::s_lcdr2_bounds)->default_value(std::make_pair(56, 65)),
 	     "Specifying the bounds of the light chain CDR 2 (inclusives): regexp [0-9]+,[0-9]+")
 	    ("l-cdr3-bounds",
-	     boost::program_options::value<std::pair<unsigned, unsigned> >(&Primitive_label_classifier::s_lcdr3_bounds)->default_value(std::pair<unsigned, unsigned>(105, 117)),
+	     boost::program_options::value<Range_type >(&Primitive_label_classifier::s_lcdr3_bounds)->default_value(std::make_pair(105, 117)),
 	     "Specifying the bounds of the light chain CDR 3 (inclusives): regexp [0-9]+,[0-9]+")
 	    ("l-v-region-bounds",
-	     boost::program_options::value<std::pair<unsigned, unsigned> >(&Primitive_label_classifier::s_l_v_region_bounds)->default_value(std::pair<unsigned, unsigned>(1, 129)),
+	     boost::program_options::value<Range_type >(&Primitive_label_classifier::s_l_v_region_bounds)->default_value(std::make_pair(1, 129)),
 	     "Specifying tle bounds of the light chain V-region (inclusives): regexp [0-9]+,[0-9]+");
 	  return true;
 	}
@@ -448,6 +486,30 @@ namespace SBL
     
     template <class Dummy>
     std::string T_IGAg_fine_grained_label_traits<Dummy>::Primitive_label_classifier::s_igH = "";
+    
+    template <class Dummy>
+    Range_type T_IGAg_fine_grained_label_traits<Dummy>::Primitive_label_classifier::s_hcdr1_bounds = std::make_pair(27, 38);
+
+    template <class Dummy>
+    Range_type T_IGAg_fine_grained_label_traits<Dummy>::Primitive_label_classifier::s_hcdr2_bounds = std::make_pair(56, 65);
+
+    template <class Dummy>
+    Range_type T_IGAg_fine_grained_label_traits<Dummy>::Primitive_label_classifier::s_hcdr3_bounds = std::make_pair(105, 117);
+
+    template <class Dummy>
+    Range_type T_IGAg_fine_grained_label_traits<Dummy>::Primitive_label_classifier::s_h_v_region_bounds = std::make_pair(1, 129);
+
+    template <class Dummy>
+    Range_type T_IGAg_fine_grained_label_traits<Dummy>::Primitive_label_classifier::s_lcdr1_bounds = std::make_pair(27, 38);
+
+    template <class Dummy>
+    Range_type T_IGAg_fine_grained_label_traits<Dummy>::Primitive_label_classifier::s_lcdr2_bounds = std::make_pair(56, 65);
+
+    template <class Dummy>
+    Range_type T_IGAg_fine_grained_label_traits<Dummy>::Primitive_label_classifier::s_lcdr3_bounds = std::make_pair(105, 117);
+
+    template <class Dummy>
+    Range_type T_IGAg_fine_grained_label_traits<Dummy>::Primitive_label_classifier::s_l_v_region_bounds = std::make_pair(1, 129);
 
     struct IGAg_fine_grained_label_traits : public T_IGAg_fine_grained_label_traits<>{};
 
