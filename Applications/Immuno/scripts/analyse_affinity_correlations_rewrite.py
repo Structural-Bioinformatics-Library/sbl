@@ -27,6 +27,7 @@ def fill_entry_infos(fpath, data):
 #i################################################################################
 # Fill containers
 
+"""
 header = "pdb_id " + \
          "chains " + \
          "kd " + \
@@ -46,6 +47,26 @@ header = "pdb_id " + \
          "nis_nb_charged " + \
          "nis_nb_polar_diff " + \
          "nis_nb_charged_diff " + \
+         "solvation_eisen " + \
+         "polar_surf_area" + \
+         "\n"
+"""
+
+header = "pdb_id " + \
+         "chains " + \
+         "kd " + \
+         "delta_g " + \
+         "prop_atoms_matched " + \
+         "irmsd " + \
+         "ivwipl " + \
+         "s_diff_vol_so1 " + \
+         "s_diff_vol_sogt1 " + \
+         "s_diff_vol_not_int_surf " + \
+         "s_diff_vol_not_int_bur " + \
+         "nis_polar " + \
+         "nis_charged " + \
+         "nis_polar_diff " + \
+         "nis_charged_diff " + \
          "solvation_eisen " + \
          "polar_surf_area" + \
          "\n"
@@ -256,7 +277,7 @@ for res_dir in sorted(os.listdir(".")):
   
     # print("interface_atoms: %s" % nb_interface_atoms)
     
-    fh.write(" ".join(["%s"] * 21) %
+    fh.write(" ".join(["%s"] * 17) %
              (
                  bound_pdb_id,
                  bound_chains,
@@ -269,10 +290,10 @@ for res_dir in sorted(os.listdir(".")):
                  sum_atoms_at_interface_so_gt_1_volume_differences,
                  sum_atoms_not_at_interface_buried_volume_differences,
                  sum_atoms_not_at_interface_not_buried_volume_differences,
-                 bound_nis_polar_percent,
-                 bound_nis_charged_percent,
-                 nis_polar_diff_percent,
-                 nis_charged_diff_percent,
+                 # bound_nis_polar_percent,
+                 # bound_nis_charged_percent,
+                 # nis_polar_diff_percent,
+                 #  nis_charged_diff_percent,
                  bound_nis_polar_number,
                  bound_nis_charged_number,
                  nis_polar_diff_number,
