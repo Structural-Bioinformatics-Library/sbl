@@ -100,8 +100,8 @@ namespace SBL
       {
       }
 
-      inline T_Particle_with_annotations(const T_Particle_with_annotations& p) : 
-	Base(p),
+      inline T_Particle_with_annotations(const Self& p) : 
+	Base((const Base&)p),
 	m_annotations(p.get_annotations())
       {
       }
@@ -133,7 +133,7 @@ namespace SBL
 
       inline void build(const Self& particle)
       {
-	Base::build(particle);
+	Base::build((const Base&)particle);
 	this->m_annotations = particle.m_annotations;
       }
 
