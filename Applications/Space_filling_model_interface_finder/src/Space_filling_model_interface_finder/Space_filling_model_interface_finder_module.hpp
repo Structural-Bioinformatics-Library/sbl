@@ -121,7 +121,6 @@ class T_Space_filling_model_interface_finder_module;
    returns a reference toi the particles' container. It is also
    possible to add a constant value to the radius of all particles
    with the method
-   T_Space_filling_model_interface_finder_traits::get_added_radius. 
 
    The primitive label of a particle is identified using the functor
    T_Space_filling_model_interface_finder_traits::Get_label_identifier. The
@@ -278,9 +277,6 @@ private:
   //! Input container of particles.
   Particles_container   m_particles;
 
-  //! Input radius to add to all particles.
-  FT                    m_added_radius;
-
   //! Input functor identifying the labels.
   Get_label_identifier  m_identifier;
 
@@ -323,9 +319,6 @@ public:
 
   //! Reference to the container of particles.
   inline Particles_container& get_particles(void);
-
-  //! Reference to the radius to add to all the input particles.
-  inline FT& get_added_radius(void);
 
   //! Reference to the functor labeling the particles.
   inline Get_label_identifier& get_label_identifier(void);
@@ -414,7 +407,7 @@ private:
 
   //! Constructs the interfaces_graph from the input range of particles, with a possible added radius to all particles, and a possible threshold on the size of the interfaces to be reported.
   template <class InputIterator>
-  inline void run(InputIterator begin, InputIterator end, const FT& added_radius, Interfaces_graph& graph, unsigned threshold = 0);
+  inline void run(InputIterator begin, InputIterator end, Interfaces_graph& graph, unsigned threshold = 0);
 
   //! Prints the graph on dot format into an output stream.
   inline void print(const Interfaces_graph& graph, std::ostream& out)const;
@@ -580,7 +573,6 @@ template <class ModuleTraits>
 T_Space_filling_model_interface_finder_module<ModuleTraits>::
 T_Space_filling_model_interface_finder_module(void)
   : Base(),
-    m_added_radius(0),
     m_alpha_complex(NULL)
 {
 }
@@ -589,7 +581,6 @@ template <class ModuleTraits>
 T_Space_filling_model_interface_finder_module<ModuleTraits>::
 T_Space_filling_model_interface_finder_module(const Self& other)
   : Base(other),
-    m_added_radius(other.m_added_radius),
     m_alpha_complex(other.m_alpha_complex)
 {
 }
@@ -611,14 +602,6 @@ T_Space_filling_model_interface_finder_module<ModuleTraits>::
 get_particles(void)
 {
   return this->m_particles;
-}
-
-template <class ModuleTraits>
-typename T_Space_filling_model_interface_finder_module<ModuleTraits>::FT&
-T_Space_filling_model_interface_finder_module<ModuleTraits>::
-get_added_radius(void)
-{
-  return this->m_added_radius;
 }
 
 template <class ModuleTraits>
@@ -667,7 +650,7 @@ T_Space_filling_model_interface_finder_module<ModuleTraits>::
 run(bool verbose, std::ostream& out)
 {
   this->m_graph.clear();
-  this->run(this->m_particles.begin(), this->m_particles.end(), this->m_added_radius, this->m_graph, Self::s_threshold);
+  this->run(this->m_particles.begin(), this->m_particles.end(), this->m_graph, Self::s_threshold);
 }
 
 template <class ModuleTraits>
@@ -867,9 +850,9 @@ template <class ModuleTraits>
 template <class InputIterator>
 void
 T_Space_filling_model_interface_finder_module<ModuleTraits>::
-run(InputIterator begin, InputIterator end, const FT& added_radius, Interfaces_graph& graph , unsigned threshold)
+run(InputIterator begin, InputIterator end, Interfaces_graph& graph , unsigned threshold)
 {
-  Triangulation T(begin, end, added_radius);
+  Triangulation T(begin, end);
   if(this->m_alpha_complex!= NULL)
     delete this->m_alpha_complex;
   this->m_alpha_complex = new Alpha_complex(T);

@@ -1134,7 +1134,6 @@ namespace SBL
 			  vmd_out = new std::ofstream(f_name_vmd.c_str());
 			  vmd_drawer = new SBL::IO::VMD_drawer(*vmd_out);
 			  vmd_drawer->set_cloning(true);
-			  vmd_drawer->set_added_radius(CGAL::to_double(this->get_structure_classifier()->get_model_classifier().get_geometric_model().get_added_radius()));
 			  this->report_molecular_interface(*vmd_drawer, this->get_bicolor_interface(partner_1, partner_2));
 			}
 		      else if(Self::s_molecular_drawer_name.compare("pymol") == 0)
@@ -1142,7 +1141,6 @@ namespace SBL
 			  pymol_out = new std::ofstream(f_name_pymol.c_str());
 			  pymol_drawer = new SBL::IO::PyMOL_drawer(*pymol_out);
 			  pymol_drawer->set_cloning(true);
-			  pymol_drawer->set_added_radius(CGAL::to_double(this->get_structure_classifier()->get_model_classifier().get_geometric_model().get_added_radius()));
 			  this->report_molecular_interface(*pymol_drawer, this->get_bicolor_interface(partner_1, partner_2));
 
 			}
@@ -1165,14 +1163,12 @@ namespace SBL
 			      vmd_out = new std::ofstream(f_name_vmd.c_str());
 			      vmd_drawer = new SBL::IO::VMD_drawer(*vmd_out);
 			      vmd_drawer->set_cloning(true);
-			      vmd_drawer->set_added_radius(CGAL::to_double(this->get_structure_classifier()->get_model_classifier().get_geometric_model().get_added_radius()));
 			    }
 			  else if(Self::s_molecular_drawer_name.compare("pymol") == 0 && pymol_out == NULL)
 			    {
 			      pymol_out = new std::ofstream(f_name_pymol.c_str());
 			      pymol_drawer = new SBL::IO::PyMOL_drawer(*pymol_out);
 			      pymol_drawer->set_cloning(true);
-			      pymol_drawer->set_added_radius(CGAL::to_double(this->get_structure_classifier()->get_model_classifier().get_geometric_model().get_added_radius()));
 			    }
 			 
 			  if(vmd_drawer != NULL)
@@ -1194,14 +1190,12 @@ namespace SBL
 			      vmd_out = new std::ofstream(f_name_vmd.c_str());
 			      vmd_drawer = new SBL::IO::VMD_drawer(*vmd_out);
 			      vmd_drawer->set_cloning(true);
-			      vmd_drawer->set_added_radius(CGAL::to_double(this->get_structure_classifier()->get_model_classifier().get_geometric_model().get_added_radius()));
 			    }
 			  else if(Self::s_molecular_drawer_name.compare("pymol") == 0 && pymol_out == NULL)
 			    {
 			      pymol_out = new std::ofstream(f_name_pymol.c_str());
 			      pymol_drawer = new SBL::IO::PyMOL_drawer(*pymol_out);
 			      pymol_drawer->set_cloning(true);
-			      pymol_drawer->set_added_radius(CGAL::to_double(this->get_structure_classifier()->get_model_classifier().get_geometric_model().get_added_radius()));
 			    }
 
 			  if(Self::s_interface_shelling)

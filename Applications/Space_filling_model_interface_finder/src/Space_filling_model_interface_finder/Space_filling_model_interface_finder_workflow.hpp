@@ -212,7 +212,6 @@ set_annotated_molecule_and_label_identifier(SBL::Modules::Module_base& module_in
   Particles_builder()(and_module.get_conjunction_1()->get_conjunction_2()->get_data().get_model
 		      (and_module.get_conjunction_1()->get_conjunction_2()->get_model_number()),
 		      std::back_inserter(bif_module.get_particles()));
-  bif_module.get_added_radius() = and_module.get_conjunction_1()->get_conjunction_2()->get_radius_of_water_probe();
 
   for(unsigned i = 0; i < bif_module.get_particles().size(); i++)
     (*and_module.get_conjunction_1()->get_conjunction_1())(bif_module.get_particles()[i]);

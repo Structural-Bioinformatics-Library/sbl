@@ -30,8 +30,7 @@ struct Alpha_complex_input_builder
   {
     assert(loader.get_data().has_model(loader.get_model_number()));
     Particle_traits::Default_atoms_builder()(loader.get_data().get_model(loader.get_model_number()), 
-					     std::back_inserter(module.get_particles()));
-    module.get_triangulation().set_added_radius(loader.get_radius_of_water_probe());    
+					     std::back_inserter(module.get_particles())); 
   }
 
 };

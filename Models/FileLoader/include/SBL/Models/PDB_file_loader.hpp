@@ -103,9 +103,6 @@ namespace SBL
 
        \li if several models of the structure coexist\, which one do we consider.
 
-       \li the radii of atoms (e.g: the radii of atoms\, the radius
-       of the water probe\, if any) 
-
        \tparam ESBTLMolecularSystem Representation of a molecular system in ESBTL (default is ESBTL::Default_system)
 
        \tparam PDBLineSelector Predicate for selecting in which system an atom will be included (default is ESBTL::PDB_line_selector_chain)
@@ -220,8 +217,6 @@ namespace SBL
       //! Temperature threshold for loading the atoms.
       static double                                      s_water_B_factor_limit;
 
-      //! Radius of the water probe for Solvent Accessible Models.
-      static double                                      s_radius_water;
 
       //! When several models are in a PDB file, select one of them.
       static unsigned                                    s_model_number;
@@ -270,9 +265,6 @@ namespace SBL
 
       //! Checks that hydrogen are loaded.
       static inline bool is_loaded_hydrogen(void);
-
-      //! Radius of the water probe in the Solvent Accessible Model.
-      static inline double get_radius_of_water_probe(void);
 
       //! Loaded chains (if only one or none were given)
       static inline std::string get_loaded_chains(void);
@@ -386,11 +378,11 @@ namespace SBL
       {
 	if(!this->m_loaded_chains.empty() && (this->m_loaded_chains.find_first_of(ESBTL::get_chain_identifier(atom)) == std::string::npos))
 	  return false;
-        if(ESBTL::is_hydrogen(atom) && !this->m_load_hydrogen)
-	  return false;
 	if(ESBTL::is_water(atom) && this->m_no_load_water)
 	  return false;
-	if(atom.first.is_hetatm() && !this->m_load_heteroatom)
+        if(ESBTL::is_hydrogen(atom) && !this->m_load_hydrogen)
+	  return false;
+	if(!ESBTL::is_water(atom) && !ESBTL::is_hydrogen(atom) && atom.first.is_hetatm() && !this->m_load_heteroatom)
 	  return false;
 
 	return true;
@@ -420,9 +412,6 @@ namespace SBL
 
     template <class ESBTLMolecularSystem, class PDBLineSelector, class PDBLineFormat>
     double T_PDB_file_loader<ESBTLMolecularSystem, PDBLineSelector, PDBLineFormat>::s_water_B_factor_limit = 80;
-
-    template <class ESBTLMolecularSystem, class PDBLineSelector, class PDBLineFormat>
-    double T_PDB_file_loader<ESBTLMolecularSystem, PDBLineSelector, PDBLineFormat>::s_radius_water = 1.4;
 
     template <class ESBTLMolecularSystem, class PDBLineSelector, class PDBLineFormat>
     unsigned T_PDB_file_loader<ESBTLMolecularSystem, PDBLineSelector, PDBLineFormat>::s_model_number = 1;
@@ -470,14 +459,6 @@ namespace SBL
     is_loaded_hydrogen(void)
     {
       return Self::s_load_hydrogens;
-    }
-
-    template <class ESBTLMolecularSystem, class PDBLineSelector, class PDBLineFormat>
-    double
-    T_PDB_file_loader<ESBTLMolecularSystem, PDBLineSelector, PDBLineFormat>::
-    get_radius_of_water_probe(void)
-    {
-      return Self::s_radius_water;
     }
 
     template <class ESBTLMolecularSystem, class PDBLineSelector, class PDBLineFormat>
@@ -633,10 +614,6 @@ namespace SBL
 	 boost::program_options::value<double>(&Self::s_water_B_factor_limit)->default_value(80),
 	 "Threshold for temperature factors (default max value is 80).")
 
-	("radius-water,r", 
-	 boost::program_options::value<double>(&Self::s_radius_water)->default_value(1.4), 
-	 "Radius of the water probe for SAS model (default is 1.4).")
-
 	("model-number,m", 
 	 boost::program_options::value<unsigned>(&Self::s_model_number)->default_value(1), 
 	 "ID of the model to be loaded from the PDB file (default is 1).")
@@ -782,28 +759,6 @@ namespace SBL
 	prefix_oss << "_p_" << Self::s_occupancy_mode << "_";
       if(Self::s_water_B_factor_limit != 80)
 	prefix_oss << "_B_" << Self::s_water_B_factor_limit << "_";
-
-      if(Self::s_radius_water != 1.4)
-	{
-	  std::ostringstream oss;
-	  oss << Self::s_radius_water;
-	  std::string radius = oss.str();
-	  int i = radius.find_first_of('.');
-	  if(i != std::string::npos)
-	    radius = radius.replace(i, 1, "_dot_");
-	  prefix_oss << "_r_" << radius << "_";
-	}
-
-      // if(Self::s_atomic_group_radii_filename.compare("") != 0)
-      // 	{
-      // 	  int i = Self::s_atomic_group_radii_filename.find_last_of('/');
-      // 	  if(i == std::string::npos) i = 0;
-      // 	  else i+=1;
-      // 	  int j = Self::s_atomic_group_radii_filename.find_last_of('.');
-      // 	  if(j == std::string::npos)  j = Self::s_atomic_group_radii_filename.size();
-      // 	  std::string sub_file_name = Self::s_atomic_group_radii_filename.substr(i, j - i);
-      // 	  prefix_oss << "_atomic_group_radii_" << sub_file_name << "_";
-      // 	}
 
       return prefix_oss.str();
     }

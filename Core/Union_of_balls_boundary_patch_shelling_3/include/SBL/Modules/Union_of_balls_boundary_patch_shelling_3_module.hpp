@@ -615,7 +615,6 @@ namespace SBL
     T_Union_of_balls_boundary_patch_shelling_3_module<ModuleTraits, OutputArchive>::
     report_drawer(Drawer& drawer)
     {
-      drawer.set_added_radius(CGAL::to_double(this->get_boundary()->get_alpha_complex().get_added_radius()));
 
       std::list<std::pair<const Union_of_balls_boundary_3*, typename Union_of_balls_boundary_3::Halfedge_handle> > boundaries;
       for(unsigned i = 1; i <= this->m_ball_shelling_forest.get_maximal_shelling_order(); i++)

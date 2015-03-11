@@ -247,7 +247,7 @@ namespace SBL
       inline T_Buried_surface_area_without_label(Alpha_complex& alpha_complex);
 
       template<class InputIterator>
-      inline T_Buried_surface_area_without_label(InputIterator begin, InputIterator end, const typename Alpha_complex::FT& added_weight = 0, const typename Alpha_complex::FT& alpha = 0);
+      inline T_Buried_surface_area_without_label(InputIterator begin, InputIterator end, const typename Alpha_complex::FT& alpha = 0);
 
       inline ~T_Buried_surface_area_without_label(void);
 
@@ -331,7 +331,6 @@ namespace SBL
 
       //Compute the alpha complex of all particles labeled partner.
       Triangulation T_partner;
-      T_partner.set_added_radius(this->m_alpha_complex->get_added_radius());
       Particles_map particles_map_partner;
       for(typename Alpha_complex::Finite_vertices_iterator it = this->m_alpha_complex->finite_vertices_begin();
 	  it != this->m_alpha_complex->finite_vertices_end(); it++)
@@ -414,14 +413,12 @@ namespace SBL
     template<class InputIterator>
     T_Buried_surface_area_without_label<ParticleTraits, FT>::
     T_Buried_surface_area_without_label(InputIterator begin, InputIterator end, 
-					const typename Alpha_complex::FT& added_weight, 
 					const typename Alpha_complex::FT& alpha)
       : m_alpha_complex(NULL),
 	m_volume(NULL),
 	m_is_internal_alpha_complex(true)
     {
       Triangulation T;
-      T.set_added_radius(added_weight);
       for(InputIterator it = begin; it != end; it++)
 	T.insert(*it);
       this->m_alpha_complex = new Alpha_complex(T, alpha);
@@ -456,7 +453,6 @@ namespace SBL
     compute_buried_surface_area(const IsInPartner& is_in_partner)const
     {
       Triangulation T_partner;
-      T_partner.set_added_radius(this->m_alpha_complex->get_added_radius());
       Particles_map particles_map_partner;
 
       for(typename Alpha_complex::Finite_vertices_iterator it = this->m_alpha_complex->finite_vertices_begin();

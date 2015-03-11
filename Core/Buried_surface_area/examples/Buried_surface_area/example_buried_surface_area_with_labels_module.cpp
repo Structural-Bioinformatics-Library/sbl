@@ -67,9 +67,7 @@ void set_annotated_particles(SBL::Modules::Module_base& module_in, SBL::Modules:
   
   std::copy(and_module.get_conjunction_1()->get_data().get_model(and_module.get_conjunction_1()->get_model_number()).atoms_begin(),
 	    and_module.get_conjunction_1()->get_data().get_model(and_module.get_conjunction_1()->get_model_number()).atoms_end(),
-	    std::back_inserter(alpha_complex_module.get_particles()));
-  
-  alpha_complex_module.get_triangulation().set_added_radius(and_module.get_conjunction_1()->get_radius_of_water_probe());    
+	    std::back_inserter(alpha_complex_module.get_particles()));  
 
   for(unsigned i = 0; i < alpha_complex_module.get_particles().size(); i++)
     (*and_module.get_conjunction_2())(alpha_complex_module.get_particles()[i]);

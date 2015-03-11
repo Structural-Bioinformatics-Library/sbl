@@ -112,9 +112,9 @@ namespace SBL
       public:
 
 	template <class ParticleBase>
-	inline Weighted_point operator()(const ParticleBase& A, const FT& added_weight)const
+	inline Weighted_point operator()(const ParticleBase& A)const
 	{	
-	  FT w = A.get_annotations().radius + added_weight;
+	  FT w = A.get_annotations().radius;
 	  w *= w;
 	  return Weighted_point(Point_3(A.x(), A.y(), A.z()), w);
 	}
@@ -181,7 +181,7 @@ namespace SBL
 	
         for(typename std::map<std::pair<std::string, std::string>, double>::const_iterator 
 	      it = name_to_radius.begin(); it != name_to_radius.end(); it++)
-	  drawer << "set sel [atomselect top \"element " << it->first.first << " and name "  << it->first.second << "\"]\n$sel set radius " << CGAL::to_double(it->second + drawer.get_added_radius()) << "\n";
+	  drawer << "set sel [atomselect top \"element " << it->first.first << " and name "  << it->first.second << "\"]\n$sel set radius " << CGAL::to_double(it->second) << "\n";
 
 	drawer << "set numr [molinfo top get numreps]\n";
 	drawer << "set n [expr $numr -1]\n";
@@ -214,7 +214,7 @@ namespace SBL
 	      it = name_to_radius.begin(); it != name_to_radius.end(); it++)
 	  {
 	    drawer << "cmd.select('sele', \"element " << it->first.first << " and name " << it->first.second << " \")\n";
-	    drawer << "cmd.alter('sele', \"vdw=" << CGAL::to_double(it->second + drawer.get_added_radius()) << "\")\n";
+	    drawer << "cmd.alter('sele', \"vdw=" << CGAL::to_double(it->second) << "\")\n";
 	  }
 	drawer << "cmd.rebuild()\n";
 	drawer << "cmd.delete('sele')\n";

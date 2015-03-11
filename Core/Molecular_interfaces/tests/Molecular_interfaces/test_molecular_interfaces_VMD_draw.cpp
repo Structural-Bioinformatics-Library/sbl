@@ -76,7 +76,6 @@ int main(int argc, char *argv[])
   //system, with an expanded radius of 1.4 A, corresponding to the
   //Solvent Accessible Surface model.
   Triangulation T;
-  T.set_added_radius(loader.get_radius_of_water_probe());
   T.insert(atoms.begin(), atoms.end());
   Alpha_complex A(T);
 
@@ -95,7 +94,6 @@ int main(int argc, char *argv[])
   std::ofstream out("interface.vmd");
    SBL::IO::VMD_drawer drawer(out);
   drawer.set_cloning(true);
-  drawer.set_added_radius(loader.get_radius_of_water_probe());
   drawer << std::make_pair("ABW Interface", tricolor);
   std::vector<std::pair<const Alpha_complex*, Alpha_complex::Edge> > contacts;
   for(Tricolor_interface::Contacts_iterator it = tricolor.contacts_begin(); it != tricolor.contacts_end(); it++)

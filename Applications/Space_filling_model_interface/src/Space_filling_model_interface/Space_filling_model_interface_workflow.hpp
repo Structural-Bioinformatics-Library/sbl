@@ -216,7 +216,6 @@ set_annotated_molecule_for_acomplex(SBL::Modules::Module_base& module_in,
 
   Particles_builder()(and_module.get_conjunction_2()->get_data().get_model(and_module.get_conjunction_2()->get_model_number()),
 		      std::back_inserter(alpha_complex_module.get_particles()));
-  alpha_complex_module.get_triangulation().set_added_radius(and_module.get_conjunction_2()->get_radius_of_water_probe());
 
   for(unsigned i = 0; i < alpha_complex_module.get_particles().size(); i++)
     (*and_module.get_conjunction_1())(alpha_complex_module.get_particles()[i]);

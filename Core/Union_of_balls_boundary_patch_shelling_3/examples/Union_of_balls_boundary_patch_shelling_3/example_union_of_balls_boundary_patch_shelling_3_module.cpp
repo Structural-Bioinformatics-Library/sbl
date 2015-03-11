@@ -113,9 +113,7 @@ void set_annotated_particles(SBL::Modules::Module_base& module_in, SBL::Modules:
   
   std::copy(and_module.get_conjunction_1()->get_data().get_model(and_module.get_conjunction_1()->get_model_number()).atoms_begin(),
 	    and_module.get_conjunction_1()->get_data().get_model(and_module.get_conjunction_1()->get_model_number()).atoms_end(),
-	    std::back_inserter(alpha_complex_module.get_particles()));
-  
-  alpha_complex_module.get_triangulation().set_added_radius(and_module.get_conjunction_1()->get_radius_of_water_probe());    
+	    std::back_inserter(alpha_complex_module.get_particles()));  
 
   for(unsigned i = 0; i < alpha_complex_module.get_particles().size(); i++)
     (*and_module.get_conjunction_2())(alpha_complex_module.get_particles()[i]);
@@ -147,9 +145,6 @@ public:
   {
     Structure_classifier_module& classifier_module = (Structure_classifier_module&)module_in;
     Alpha_complex_module& alpha_complex_module = (Alpha_complex_module&)module_out;
-    
-    alpha_complex_module.get_triangulation().set_added_radius
-      (classifier_module.get_classifier().get_model_classifier().get_geometric_model().get_added_radius());
     
     std::vector<Traits::Alpha_complex::Vertex_handle> particles;
     classifier_module.get_classifier().get_particles(this->get_system_label(), std::back_inserter(particles));

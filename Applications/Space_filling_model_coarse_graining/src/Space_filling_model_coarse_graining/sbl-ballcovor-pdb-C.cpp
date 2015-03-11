@@ -149,8 +149,7 @@ struct Alpha_complex_input_builder
     module.get_triangulation().clear();
     module.get_particles().clear();
     std::copy(file_loader.get_data(i).begin(), file_loader.get_data(i).end(),
-	      std::back_inserter(module.get_particles()));
-    module.get_triangulation().set_added_radius(file_loader.get_radius_of_water_probe());  
+	      std::back_inserter(module.get_particles())); 
     module.set_module_instance_name(file_loader.get_name(i));
   }
 };//end struct Alpha_complex_input_builder

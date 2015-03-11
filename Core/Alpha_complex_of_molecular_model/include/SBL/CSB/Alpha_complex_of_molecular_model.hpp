@@ -354,20 +354,14 @@ namespace SBL
 
       Get_weighted_point_from_particle m_get_weighted_point;
 
-      FT                               m_added_radius;
-
     public:
 
       T_Triangulation_of_molecular_model(void);
 
       template <class InputIterator>
-      T_Triangulation_of_molecular_model(InputIterator begin, InputIterator end, const FT& added_radius = 0.);
+      T_Triangulation_of_molecular_model(InputIterator begin, InputIterator end);
 
     public:
-
-      inline const FT& get_added_radius(void)const;
-
-      inline void set_added_radius(const FT& r);
 
       //! Insert a point in the triangulation. Note that the method build of the particle is not called (conflicts with the alpha-complex).
       inline Particle_handle insert(const typename Base::Point& p, 
@@ -458,8 +452,7 @@ namespace SBL
 	      template <class Traits, class Cb, class ExactAlphaComparisonTag, class WeightedTag> class TAlphaComplexCellBase>
     T_Triangulation_of_molecular_model<ParticleTraits, TAlphaComplexVertexBase, TAlphaComplexCellBase>::
     T_Triangulation_of_molecular_model(void)
-      : Base(),
-	m_added_radius(0)
+      : Base()
     {
     }
 
@@ -468,31 +461,10 @@ namespace SBL
 	      template <class Traits, class Cb, class ExactAlphaComparisonTag, class WeightedTag> class TAlphaComplexCellBase>
     template <class InputIterator>
     T_Triangulation_of_molecular_model<ParticleTraits, TAlphaComplexVertexBase, TAlphaComplexCellBase>::
-    T_Triangulation_of_molecular_model(InputIterator begin, InputIterator end, const FT& added_radius)
-      : Base(),
-	m_added_radius(added_radius)
+    T_Triangulation_of_molecular_model(InputIterator begin, InputIterator end)
+      : Base()
     {
       this->insert(begin, end);
-    }
-
-    template <class ParticleTraits, 
-	      template <class Traits, class Vb, class ExactAlphaComparisonTag, class WeightedTag> class TAlphaComplexVertexBase, 
-	      template <class Traits, class Cb, class ExactAlphaComparisonTag, class WeightedTag> class TAlphaComplexCellBase>
-    const typename T_Triangulation_of_molecular_model<ParticleTraits, TAlphaComplexVertexBase, TAlphaComplexCellBase>::FT&
-    T_Triangulation_of_molecular_model<ParticleTraits, TAlphaComplexVertexBase, TAlphaComplexCellBase>::
-    get_added_radius(void)const
-    {
-      return this->m_added_radius;
-    }
-
-    template <class ParticleTraits, 
-	      template <class Traits, class Vb, class ExactAlphaComparisonTag, class WeightedTag> class TAlphaComplexVertexBase, 
-	      template <class Traits, class Cb, class ExactAlphaComparisonTag, class WeightedTag> class TAlphaComplexCellBase>
-    void
-    T_Triangulation_of_molecular_model<ParticleTraits, TAlphaComplexVertexBase, TAlphaComplexCellBase>::
-    set_added_radius(const FT& r)
-    {
-      this->m_added_radius = r;
     }
 
     template <class ParticleTraits, 
@@ -516,7 +488,7 @@ namespace SBL
     T_Triangulation_of_molecular_model<ParticleTraits, TAlphaComplexVertexBase, TAlphaComplexCellBase>::
     insert(const ParticleBase& p)
     {
-      Particle_handle v = Base::insert(this->m_get_weighted_point(p, this->m_added_radius));
+      Particle_handle v = Base::insert(this->m_get_weighted_point(p));
       if(this->is_vertex(v))
 	v->build(p);
       return v;
@@ -554,10 +526,8 @@ namespace SBL
     T_Alpha_complex_of_molecular_model(Triangulation_of_molecular_model& T, const FT& alpha)
       : Base(T, alpha)	
     {
-      Base::set_added_radius(T.get_added_radius());
       //Warning Here !!!!
       //Base::set_mode(Base::GENERAL);
-      Base::set_added_radius(T.get_added_radius());
     }
 
     template <class ParticleTraits, 
@@ -569,7 +539,7 @@ namespace SBL
     T_Alpha_complex_of_molecular_model<ParticleTraits, TAlphaComplexVertexBase, TAlphaComplexCellBase, TAlphaComplexBase>::
     insert(const ParticleBase& p)
     {
-      Particle_handle v = Base::insert(this->m_get_weighted_point(p, Base::get_added_radius()));
+      Particle_handle v = Base::insert(this->m_get_weighted_point(p));
       if(Base::is_vertex(v))
 	v->build(p);
       return v;

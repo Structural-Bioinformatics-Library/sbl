@@ -215,7 +215,7 @@ public:
 
   //! Functor constructing the interfaces_graph from a range of particles, with a possible added radius to all particles, and a possible threshold on the size of the interfaces to be reported.
   template <class InputIterator>
-  inline void operator()(InputIterator begin, InputIterator end, const FT& added_radius, Interfaces_graph& graph, unsigned threshold = 0)const;
+  inline void operator()(InputIterator begin, InputIterator end, Interfaces_graph& graph, unsigned threshold = 0)const;
 
   //! Functor constructing the interfaces_graph from a range of particles, with a possible threshold on the size of the interfaces to be reported.
   template <class InputIterator>
@@ -376,11 +376,11 @@ template <class ParticleTraitsBase, class MediatorLabelTraits, class GetIdentifi
 template <class InputIterator>
 void
 T_Space_filling_model_interface_finder<ParticleTraitsBase, MediatorLabelTraits, GetIdentifier>::
-operator()(InputIterator begin, InputIterator end, const FT& added_radius, Interfaces_graph& graph , unsigned threshold)const
+operator()(InputIterator begin, InputIterator end, Interfaces_graph& graph , unsigned threshold)const
 {
   graph.clear();
   
-  Triangulation T(begin, end, added_radius);
+  Triangulation T(begin, end);
   Alpha_complex A(T);
   Model_classifier model_classifier(A);
   //Step 0: find all the identifiers and mark mediators

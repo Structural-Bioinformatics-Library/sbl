@@ -47,14 +47,12 @@ int main(int argc, char *argv[]){
   //system, with an expanded radius of 1.4 A, corresponding to the
   //Solvent Accessible Surface model.
   Triangulation T;
-  T.set_added_radius(loader.get_radius_of_water_probe());
   T.insert(atoms.begin(), atoms.end());
   Alpha_complex A(T);
 
   std::ofstream out("alpha_complex_3.vmd");
   SBL::IO::VMD_drawer drawer(out);
   drawer.set_cloning(true);
-  drawer.set_added_radius(loader.get_radius_of_water_probe());
   drawer.set_default_representation("vdw");
   drawer.set_default_color("blue");
   drawer.delete_first_representation();
