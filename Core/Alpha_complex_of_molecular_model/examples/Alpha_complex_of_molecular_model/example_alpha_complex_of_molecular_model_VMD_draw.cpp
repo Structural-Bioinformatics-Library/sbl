@@ -55,9 +55,9 @@ int main(int argc, char *argv[]){
   SBL::IO::VMD_drawer drawer(out);
   drawer.set_cloning(true);
   drawer.set_added_radius(loader.get_radius_of_water_probe());
-  drawer.set_default_representation("vdw");
-  drawer.set_default_color("blue");
-  drawer.delete_first_representation();
+  drawer.set_representation("vdw");
+  drawer.set_color("blue");
+  //  drawer.delete_first_representation();
   drawer << std::make_pair("Particles", std::make_pair(A.finite_vertices_begin(), A.finite_vertices_end()));
   drawer << std::make_pair("Alpha-Complex", &A);
 		   

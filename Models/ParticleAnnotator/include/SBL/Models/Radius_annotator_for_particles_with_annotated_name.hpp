@@ -53,6 +53,16 @@
 #include <boost/filesystem.hpp>
 #endif
 
+#ifndef _BOOST_SERIALIZATION_SERIALIZATION_HPP_
+#define _BOOST_SERIALIZATION_SERIALIZATION_HPP_
+#include <boost/serialization/serialization.hpp>
+#endif
+
+#ifndef _BOOST_SERIALIZATION_NVP_HPP_
+#define _BOOST_SERIALIZATION_NVP_HPP_
+#include <boost/serialization/nvp.hpp>
+#endif
+
 #ifndef _STL_STRING_
 #define _STL_STRING_
 #include <string>

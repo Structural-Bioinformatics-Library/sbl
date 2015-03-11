@@ -89,7 +89,6 @@ namespace SBL
 
   namespace Models
   {
-
     //List of classes
     template <class NT> class T_Default_atom;
     template <class GeometricKernel, class SystemItems> struct T_Default_atom_traits;
