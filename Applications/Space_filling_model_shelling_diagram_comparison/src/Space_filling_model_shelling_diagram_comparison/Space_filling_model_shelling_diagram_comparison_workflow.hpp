@@ -92,6 +92,8 @@ private:
   //! File loader that has to be initialized separately (for options' names).
   File_loader                         m_loader;
 
+  Workflow_vertex                     m_comparator_vertex;
+
   //! \cond INTERNAL_PUBLIC_METHODS
 
   //! @}
@@ -116,11 +118,11 @@ public:
 
 private :
 
-  //! Set the source and target shelling forests for the comparison module.
-  static inline void set_atom_shelling_forests(SBL::Modules::Loader_base& loader, SBL::Modules::Module_base& module);
-  
-  //! Initializes the workflow by adding loaders, modules, and flows.
+  //! Initializes the modules of the workflow with the loaded data
   inline void initialize(void);
+
+  //! Initializes the workflow by adding loaders, modules, and flows.
+  inline void build(void);
 
   //! @}
 
@@ -138,7 +140,7 @@ T_Space_filling_model_shelling_diagram_comparison_workflow(const std::string& ap
 {
   this->m_workflow.add_helper("Consider a binding patch i.e. the atoms of a complex directly in contact with a partner.\nSpace_filling_model_shelling_diagram_comparison is an application comparing two binding patches,\nusing their representation as shelling forests.\n" + helper);
 
-  this->initialize();
+  this->build();
 }
 
 //! \endcond
@@ -148,33 +150,34 @@ void
 T_Space_filling_model_shelling_diagram_comparison_workflow<Traits>::
 start(int argc, char *argv[])
 {
-  this->m_workflow.parse_command_line(argc, argv);  
-  this->m_workflow.start();  
+  this->m_workflow.parse_command_line(argc, argv);   
+  this->m_workflow.load(); 
+  this->initialize();
+  this->m_workflow.start(); 
 }
 
-template <class Traits>
-void
-T_Space_filling_model_shelling_diagram_comparison_workflow<Traits>::
-set_atom_shelling_forests(SBL::Modules::Loader_base& loader, SBL::Modules::Module_base& module)
-{
-  File_loader& file_loader = (File_loader&)loader;
-  Comparison_module& comparison_module = (Comparison_module&)module;
-  
-  comparison_module.get_source_atom_shelling_forest() = &file_loader.get_data(0);
-  comparison_module.get_target_atom_shelling_forest() = &file_loader.get_data(1);
-}
-  
 template <class Traits>
 void
 T_Space_filling_model_shelling_diagram_comparison_workflow<Traits>::
 initialize(void)
 {
-  Workflow_vertex forests_loader = this->m_workflow.register_loader(this->m_loader, "Atom Shelling Forests Loader");
-
-  Workflow_vertex comparator = this->m_workflow.template register_module<Comparison_module>("Shelling Forests Comparison");
-  this->m_workflow.make_loader_flow(forests_loader, comparator, &set_atom_shelling_forests, "shelling forests");
+  Comparison_module& comparison_module = (Comparison_module&)this->m_workflow.get_module(this->m_comparator_vertex);
   
-  this->m_workflow.set_end_module(comparator);
+  comparison_module.get_source_atom_shelling_forest() = &this->m_loader.get_data(0);
+  comparison_module.get_target_atom_shelling_forest() = &this->m_loader.get_data(1);
+
+}
+  
+template <class Traits>
+void
+T_Space_filling_model_shelling_diagram_comparison_workflow<Traits>::
+build(void)
+{
+  this->m_workflow.register_loader(this->m_loader, "Atom Shelling Forests Loader");
+
+  this->m_comparator_vertex = this->m_workflow.template register_module<Comparison_module>("Shelling Forests Comparison");
+  this->m_workflow.set_start_module(this->m_comparator_vertex);
+  this->m_workflow.set_end_module(this->m_comparator_vertex);
 }
 
 #endif

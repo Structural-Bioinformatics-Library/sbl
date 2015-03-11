@@ -275,7 +275,7 @@ private:
 private:
 
   //! Input container of particles.
-  Particles_container   m_particles;
+  Particles_container*   m_particles;
 
   //! Input functor identifying the labels.
   Get_label_identifier  m_identifier;
@@ -318,7 +318,7 @@ public:
 public:
 
   //! Reference to the container of particles.
-  inline Particles_container& get_particles(void);
+  inline Particles_container*& get_particles(void);
 
   //! Reference to the functor labeling the particles.
   inline Get_label_identifier& get_label_identifier(void);
@@ -597,7 +597,7 @@ T_Space_filling_model_interface_finder_module<ModuleTraits>::
 //!   \endcond
 
 template <class ModuleTraits>
-typename T_Space_filling_model_interface_finder_module<ModuleTraits>::Particles_container&
+typename T_Space_filling_model_interface_finder_module<ModuleTraits>::Particles_container*&
 T_Space_filling_model_interface_finder_module<ModuleTraits>::
 get_particles(void)
 {
@@ -650,7 +650,7 @@ T_Space_filling_model_interface_finder_module<ModuleTraits>::
 run(bool verbose, std::ostream& out)
 {
   this->m_graph.clear();
-  this->run(this->m_particles.begin(), this->m_particles.end(), this->m_graph, Self::s_threshold);
+  this->run(this->m_particles->begin(), this->m_particles->end(), this->m_graph, Self::s_threshold);
 }
 
 template <class ModuleTraits>
@@ -658,7 +658,7 @@ bool
 T_Space_filling_model_interface_finder_module<ModuleTraits>::
 is_runnable(void)const
 {
-  return !this->m_particles.empty();
+  return !this->m_particles->empty();
 }
 
 template <class ModuleTraits>

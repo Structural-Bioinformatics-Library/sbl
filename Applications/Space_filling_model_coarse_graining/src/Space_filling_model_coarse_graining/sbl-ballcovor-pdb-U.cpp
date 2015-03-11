@@ -34,7 +34,7 @@ struct Alpha_complex_input_builder
   {
     assert(file_loader.get_data(i).has_model(file_loader.get_model_number()));
     typename Particle_traits::Default_atoms_builder()(file_loader.get_data(i).get_model(file_loader.get_model_number()),
-						      std::back_inserter(module.get_particles()));
+						      std::back_inserter(*module.get_particles()));
   }
 };//end struct Alpha_complex_input_builder
 

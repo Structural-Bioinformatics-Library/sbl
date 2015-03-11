@@ -90,15 +90,8 @@ public:
   //! \copydoc T_Space_filling_model_interface_finder_traits::File_loader  
   typedef typename Traits::File_loader                                     File_loader;
 
-  //! \copydoc SBL::Modules::T_Module_conjunction
-  typedef SBL::Modules::T_Module_conjunction<Annotations_loader, File_loader> Annotations_and_molecule_module;
-
   //! \copydoc T_Space_filling_model_interface_finder_traits::Labels_loader  
   typedef typename Traits::Labels_loader                                   Labels_loader;
-
-  //! \copydoc SBL::Modules::T_Module_conjunction
-  typedef SBL::Modules::T_Module_conjunction<Annotations_and_molecule_module,
-					     Labels_loader>                Annotations_and_molecule_and_labels_module;
 
   //! \copydoc T_Space_filling_model_interface_finder_module 
   typedef T_Space_filling_model_interface_finder_module<Traits>            BIF_module;
@@ -129,6 +122,14 @@ private:
   //! Instance of the workflow representing this generic application.
   SBL::Modules::Module_based_workflow         m_workflow;
 
+  Annotations_loader*                         m_annotator;
+
+  File_loader*                                m_molecule_loader;
+
+  Labels_loader*                              m_labels_loader;
+
+  Workflow_vertex                             m_bif_vertex;
+
   //! \cond INTERNAL_PUBLIC_METHODS
 
   //! @}
@@ -153,14 +154,14 @@ public:
 
 private :
 
-  //! Sets the label identifier of the BIF module.
-  static inline void set_annotated_molecule_and_label_identifier(SBL::Modules::Module_base& module_in, SBL::Modules::Module_base& module_out);
-
   //! Sets the label identifier from BIF to BSA module.
   static inline void set_label_identifier_for_BSA(SBL::Modules::Module_base& module_in, SBL::Modules::Module_base& module_out);
 
-  //! Initializes the workflow by adding loaders, modules, and flows.
+  //! Initializes the modules of the workflow with the loaded data
   inline void initialize(void);
+
+  //! Initializes the workflow by adding loaders, modules, and flows.
+  inline void build(void);
 
   //! @}
 
@@ -188,7 +189,7 @@ T_Space_filling_model_interface_finder_workflow(const std::string& application_n
 {
     this->m_workflow.add_helper(application_name + " is an application to model interfaces within a macro-molecular assembly,\nat atomic or coarse grain resolution. The interface particles are reported,\ntogether with a number of geometric, topological and bio-physical statistics describing the interfaces.\n" + specific_help);
 
-  this->initialize(); 
+  this->build(); 
 }
 //! \endcond
 
@@ -198,25 +199,9 @@ T_Space_filling_model_interface_finder_workflow<Traits>::
 start(int argc, char *argv[])
 {
   this->m_workflow.parse_command_line(argc, argv);  
-  this->m_workflow.start();  
-}
-
-template <class Traits>
-void
-T_Space_filling_model_interface_finder_workflow<Traits>::
-set_annotated_molecule_and_label_identifier(SBL::Modules::Module_base& module_in, SBL::Modules::Module_base& module_out)
-{
-  Annotations_and_molecule_and_labels_module& and_module = (Annotations_and_molecule_and_labels_module&)module_in;
-  BIF_module&  bif_module  = (BIF_module&)module_out;
-
-  Particles_builder()(and_module.get_conjunction_1()->get_conjunction_2()->get_data().get_model
-		      (and_module.get_conjunction_1()->get_conjunction_2()->get_model_number()),
-		      std::back_inserter(bif_module.get_particles()));
-
-  for(unsigned i = 0; i < bif_module.get_particles().size(); i++)
-    (*and_module.get_conjunction_1()->get_conjunction_1())(bif_module.get_particles()[i]);
-
-  bif_module.get_label_identifier().set_label_classifier(and_module.get_conjunction_2()->get_partner_classifier());
+  this->m_workflow.load(); 
+  this->initialize();
+  this->m_workflow.start();   
 }
 
 template <class Traits>
@@ -239,23 +224,35 @@ void
 T_Space_filling_model_interface_finder_workflow<Traits>::
 initialize(void)
 {
-  Workflow_vertex annotations_loader = this->m_workflow.template register_loader<Annotations_loader>("Annotations Loader");
-  Workflow_vertex mol_loader = this->m_workflow.template register_loader<File_loader>("Molecule File Loader");
+  BIF_module&  bif_module  = (BIF_module&)this->m_workflow.get_module(this->m_bif_vertex);
 
-  Workflow_vertex annotations_and_mol = this->m_workflow.template make_conjunction<Annotations_loader, File_loader>(annotations_loader, mol_loader);
+  bif_module.get_particles() = new typename BIF_module::Particles_container();
+  Particles_builder()(this->m_molecule_loader->get_data().get_model(this->m_molecule_loader->get_model_number()),
+		      std::back_inserter(*bif_module.get_particles()));
 
-  Workflow_vertex labels_loader = this->m_workflow.template register_loader<Labels_loader>("Labels Loader");
+  for(unsigned i = 0; i < bif_module.get_particles()->size(); i++)
+    (*this->m_annotator)((*bif_module.get_particles())[i]);
 
-  Workflow_vertex annotations_and_mol_and_labels = this->m_workflow.template make_conjunction<Annotations_and_molecule_module, Labels_loader>(annotations_and_mol, labels_loader);
+  bif_module.get_label_identifier().set_label_classifier(this->m_labels_loader->get_partner_classifier());
+}
 
-  Workflow_vertex bif = this->m_workflow.template register_module<BIF_module>("BIF");
-  this->m_workflow.make_module_flow(annotations_and_mol_and_labels, bif, &set_annotated_molecule_and_label_identifier, "particles, annotations and labels");
+template <class Traits>
+void
+T_Space_filling_model_interface_finder_workflow<Traits>::
+build(void)
+{
+  this->m_annotator = this->m_workflow.template register_loader<Annotations_loader>("Annotations Loader");
+  this->m_molecule_loader = this->m_workflow.template register_loader<File_loader>("Molecule File Loader");
+  this->m_labels_loader = this->m_workflow.template register_loader<Labels_loader>("Labels Loader");
+
+  this->m_bif_vertex = this->m_workflow.template register_module<BIF_module>("BIF");
+  this->m_workflow.set_start_module(this->m_bif_vertex);
 
   Workflow_vertex bsas = this->m_workflow.template register_module<BSA_modules_collection>("BSA modules (loop over root partner labels)");
   this->m_workflow.make_optional_module(bsas, "bsa", "Run BSA calculations");
-  this->m_workflow.make_module_flow(bif, bsas, &set_label_identifier_for_BSA, "alpha-complex and partner's labels");
+  this->m_workflow.make_module_flow(this->m_bif_vertex, bsas, &set_label_identifier_for_BSA, "alpha-complex and partner's labels");
 
-  this->m_workflow.set_end_module(bif);
+  this->m_workflow.set_end_module(this->m_bif_vertex);
   this->m_workflow.set_end_module(bsas);
 }
 
