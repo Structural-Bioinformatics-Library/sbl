@@ -47,8 +47,6 @@ public:
 
   typedef SBL::Modules::T_Nearest_neighbors_graph_builder_module<Traits>          NNG_module;
 
-  typedef SBL::Modules::T_Module_conjunction<Points_loader, Weights_loader>       Points_and_weights_module;
-
   typedef SBL::Modules::T_Morse_theory_based_analyzer_for_NNG_module<Traits>      MTB_analyzer_module;
 
 private:
@@ -58,20 +56,20 @@ private:
 private:
 
   SBL::Modules::Module_based_workflow         m_workflow;
+  Points_loader*                              m_points_loader;
+  Weights_loader*                             m_weights_loader;
+  NNG_module   *                              m_nng_module;
 
 public:
 
-  static inline void set_points_for_graph(SBL::Modules::Module_base& module_in, SBL::Modules::Module_base& module_out)
+  inline void set_points_for_graph(void)
   {
-    Points_and_weights_module& and_module = (Points_and_weights_module&)module_in;
-    NNG_module& nng_module = (NNG_module&)module_out;
-
-    if(and_module.get_conjunction_1()->get_number_of_data() == 0)
+    if(m_points_loader->get_number_of_data() == 0)
       return;
 
-    nng_module.get_points() = new typename NNG_module::Points_vector();
-    for(unsigned i = 0; i != and_module.get_conjunction_1()->get_data().size(); i++)
-      nng_module.get_points()->push_back(std::make_pair(and_module.get_conjunction_1()->get_data()[i], and_module.get_conjunction_2()->get_data()[i]));
+    m_nng_module->get_points() = new typename NNG_module::Points_vector();
+    for(unsigned i = 0; i != m_points_loader->get_data().size(); i++)
+      m_nng_module->get_points()->push_back(std::make_pair(m_points_loader->get_data()[i], m_weights_loader->get_data()[i]));
   }
 
   static inline void set_NNG(SBL::Modules::Module_base& module_in, SBL::Modules::Module_base& module_out)
@@ -89,14 +87,12 @@ public:
   {
     this->m_workflow.add_helper(application_name + " is an application to make clusters of points from a computed NNG.\n" + specific_help);
 
-    Workflow_vertex points_loader = this->m_workflow.template register_loader<Points_loader>("Points Loader");
-
-    Workflow_vertex weights_loader = this->m_workflow.template register_loader<Weights_loader>("Heights Loader");
-
-    Workflow_vertex points_and_weights = this->m_workflow.template make_conjunction<Points_loader, Weights_loader>(points_loader, weights_loader);
+    m_points_loader = this->m_workflow.template register_loader<Points_loader>("D-points Loader");
+    m_weights_loader = this->m_workflow.template register_loader<Weights_loader>("Heights Loader");
 
     Workflow_vertex nng = this->m_workflow.template register_module<NNG_module>("Nearest Neighbors Graph");
-    this->m_workflow.make_module_flow(points_and_weights, nng, &set_points_for_graph, "points with heights");
+    m_nng_module = (NNG_module*)&this->m_workflow.get_module(nng);
+    this->m_workflow.set_start_module(nng);
 
     Workflow_vertex MSW = this->m_workflow.template register_module<MTB_analyzer_module>("Morse Theory Based Analysis");
     this->m_workflow.make_module_flow(nng, MSW, &set_NNG, "elevated NNG");
@@ -107,7 +103,9 @@ public:
 
   inline void start(int argc, char *argv[])
   {
-    this->m_workflow.parse_command_line(argc, argv);  
+    this->m_workflow.parse_command_line(argc, argv);   
+    this->m_workflow.load();  
+    this->set_points_for_graph();   
     this->m_workflow.start();  
   }
 };//end Workflow

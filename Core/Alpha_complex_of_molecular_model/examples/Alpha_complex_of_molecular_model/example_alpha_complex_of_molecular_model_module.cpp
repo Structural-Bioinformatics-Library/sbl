@@ -22,44 +22,40 @@ class Traits
 public:
   typedef SBL::Models::Default_annotated_atom_with_epick_traits                       Particle_traits;
 
-typedef SBL::Models::T_Name_annotator_for_atoms<>                                              Name_annotator;
-typedef SBL::Models::T_Radius_annotator_for_particles_with_annotated_name<Particle_traits::FT> Radius_annotator;
-typedef SBL::Models::T_Particle_annotator_collector<Name_annotator, Radius_annotator>          Annotations_loader;
+  typedef SBL::Models::T_Name_annotator_for_atoms<>                                              Name_annotator;
+  typedef SBL::Models::T_Radius_annotator_for_particles_with_annotated_name<Particle_traits::FT> Radius_annotator;
+  typedef SBL::Models::T_Particle_annotator_collector<Name_annotator, Radius_annotator>          Annotations_loader;
 
   typedef SBL::Models::T_PDB_file_loader<Particle_traits::Molecular_system> File_loader;
   typedef SBL::CSB::T_Alpha_complex_of_molecular_model<Particle_traits>     Alpha_complex;
+
   typedef std::vector<Particle_traits::Particle_base>                       Particles_container;
 };
-typedef SBL::Modules::T_Module_conjunction<Traits::File_loader, Traits::Annotations_loader>     Molecule_and_annotations_module;
+
 typedef SBL::Modules::T_Alpha_complex_of_molecular_model_module<Traits>     Alpha_complex_module;
-
-//Joints
-void set_annotated_particles(SBL::Modules::Module_base& module_in, SBL::Modules::Module_base& module_out)
-{
-  Molecule_and_annotations_module& and_module = (Molecule_and_annotations_module&)module_in;
-  Alpha_complex_module& alpha_complex_module = (Alpha_complex_module&)module_out;
-  
-  std::copy(and_module.get_conjunction_1()->get_data().get_model(and_module.get_conjunction_1()->get_model_number()).atoms_begin(),
-	    and_module.get_conjunction_1()->get_data().get_model(and_module.get_conjunction_1()->get_model_number()).atoms_end(),
-	    std::back_inserter(alpha_complex_module.get_particles()));
-
-  for(unsigned i = 0; i < alpha_complex_module.get_particles().size(); i++)
-    (*and_module.get_conjunction_2())(alpha_complex_module.get_particles()[i]);
-}
 
 int main(int argc, char *argv[]){
 
   SBL::Modules::Module_based_workflow workflow;
-  SBL::Modules::Module_based_workflow::Vertex file_loader = workflow.register_loader<Traits::File_loader>("File Loader");
-  SBL::Modules::Module_based_workflow::Vertex annotations_loader = workflow.register_loader<Traits::Annotations_loader>("Annotations Loader");
-  SBL::Modules::Module_based_workflow::Vertex file_and_annotations = workflow.make_conjunction<Traits::File_loader, Traits::Annotations_loader>(file_loader, annotations_loader);
 
-  SBL::Modules::Module_based_workflow::Vertex alpha_complex_module = workflow.register_module<Alpha_complex_module>("Alpha Complex");
-  workflow.make_module_flow(file_and_annotations, alpha_complex_module, &set_annotated_particles, "annotated particles");
+  Traits::File_loader* file_loader = workflow.register_loader<Traits::File_loader>("File Loader");
+  Traits::Annotations_loader* annotations_loader = workflow.register_loader<Traits::Annotations_loader>("Annotations Loader");
 
-  workflow.set_end_module(alpha_complex_module);
+  SBL::Modules::Module_based_workflow::Vertex alpha_complex_vertex = workflow.register_module<Alpha_complex_module>("Alpha Complex");
+  workflow.set_start_module(alpha_complex_vertex);
+  workflow.set_end_module(alpha_complex_vertex);
 
   workflow.parse_command_line(argc, argv);
+  workflow.load();
+
+  Alpha_complex_module& alpha_complex_module = (Alpha_complex_module&)workflow.get_module(alpha_complex_vertex);
+  alpha_complex_module.get_particles() = new Alpha_complex_module::Particles_container();
+  std::copy(file_loader->get_data().get_model(file_loader->get_model_number()).atoms_begin(),
+	    file_loader->get_data().get_model(file_loader->get_model_number()).atoms_end(),
+	    std::back_inserter(*alpha_complex_module.get_particles()));
+  for(unsigned i = 0; i < alpha_complex_module.get_particles()->size(); i++)
+    (*annotations_loader)((*alpha_complex_module.get_particles())[i]);
+
   workflow.start();
 
   return 0;

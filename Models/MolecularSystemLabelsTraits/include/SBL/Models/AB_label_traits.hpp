@@ -131,7 +131,7 @@ namespace SBL
 
 	inline void add_partner(const std::string& partner)
 	{
-	  Self::s_partners.push_back(partner);
+	  Primitive_label_classifier::s_partners.push_back(partner);
 	}
 
       public:
