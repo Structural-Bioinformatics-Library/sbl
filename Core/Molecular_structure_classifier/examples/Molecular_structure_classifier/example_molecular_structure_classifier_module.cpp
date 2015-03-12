@@ -51,7 +51,7 @@ typedef SBL::Models::T_Particle_annotator_collector<Name_annotator, Radius_annot
 
   typedef SBL::Models::T_PDB_file_loader<Particle_traits::Molecular_system>       File_loader;
   typedef SBL::CSB::T_Alpha_complex_of_molecular_model<Particle_traits>           Alpha_complex;
-  typedef std::vector<Particle_traits::Particle_base>                             Particles_container;
+  typedef std::vector<Particle_traits::Particle_type>                             Particles_container;
 
   typedef SBL::CSB::T_Molecular_model_classifier_for_alpha_complex<Alpha_complex> Molecular_model_classifier;
 

@@ -28,7 +28,7 @@ public:
   
   typedef SBL::Models::T_PDB_file_loader<Particle_traits::Molecular_system> File_loader;
   typedef SBL::CSB::T_Alpha_complex_of_molecular_model<Particle_traits>     Alpha_complex;
-  typedef std::vector<Particle_traits::Particle_base>                       Particles_container;
+  typedef std::vector<Particle_traits::Particle_type>                       Particles_container;
 };
 typedef SBL::Modules::T_Module_conjunction<Traits::File_loader, Traits::Annotations_loader>     Molecule_and_annotations_module;
 typedef SBL::Modules::T_Alpha_complex_of_molecular_model_module<Traits>     Alpha_complex_module;
