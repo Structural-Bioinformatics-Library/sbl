@@ -110,7 +110,7 @@ struct Alpha_complex_input_builder
 
 typedef T_Space_filling_model_coarse_graining_traits<File_loader,
 						     Annotations_loader,
-						     Particle_traits::Particle_base,
+						     Particle_traits::Particle_type,
 						     Alpha_complex, Alpha_complex_input_builder>  Traits;
 typedef T_Space_filling_model_coarse_graining_workflow<Traits, boost::archive::xml_oarchive>                   Workflow;
 

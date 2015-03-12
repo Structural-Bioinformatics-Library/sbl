@@ -64,13 +64,17 @@ namespace SBL
     public:
       inline Molecular_draw(Drawer& drawer, const SBL::CSB::T_Particle_vertex_base<ParticleTraits, GT, Vb>& v)
       {
-	Molecular_draw<Drawer, typename ParticleTraits::Particle_base>(drawer, v);
+	Molecular_draw<Drawer, typename ParticleTraits::Particle_type>(drawer, v.get_particle());
       }
 
       template <class InputIterator>
       inline Molecular_draw(Drawer& drawer, const std::pair<InputIterator , InputIterator>& range)
       {
-	Molecular_draw<Drawer, typename ParticleTraits::Particle_base>(drawer, range);
+	std::list<typename ParticleTraits::Particle_type*> particles;
+	for(InputIterator it = range.first; it != range.second; it++)
+	  if((*it)->has_particle())
+	    particles.push_back(&(*it)->get_particle());
+	Molecular_draw<Drawer, typename ParticleTraits::Particle_type*>(drawer, std::make_pair(particles.begin(), particles.end()));
       }
 
     };

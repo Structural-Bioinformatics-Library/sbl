@@ -192,14 +192,14 @@ private:
   //! \copydoc T_Space_filling_model_shelling_diagram_surface_encoding_traits::Is_in_patch
   typedef typename Traits::Is_in_patch                                            Is_in_patch;
 
-  //! \copydoc SBL::CSB::T_Molecular_structure_classifier::Particle_handle
-  typedef typename Traits::Molecular_structure_classifier::Particle_handle        Particle_handle;
+  //! \copydoc SBL::CSB::T_Molecular_structure_classifier::Particle_vertex_handle
+  typedef typename Traits::Molecular_structure_classifier::Particle_vertex_handle        Particle_vertex_handle;
 
   //! List of particles, used in Set_particles_for_acomplex_of_partner.
-  typedef typename std::list<Particle_handle>                                     Particle_handle_list;
+  typedef typename std::list<Particle_vertex_handle>                                     Particle_vertex_handle_list;
 
   //! Iterator over a list of particles, used in Set_particles_for_acomplex_of_partner.
-  typedef typename Particle_handle_list::iterator                                 Particle_handles_iterator;
+  typedef typename Particle_vertex_handle_list::iterator                                 Particle_vertex_handles_iterator;
 
   //! \name Attributes
   //! @{
@@ -276,16 +276,16 @@ class T_Space_filling_model_packing_workflow<Traits>::
   Set_individual_particles_container_for_alpha_complex
 {
 public:
-  void operator()(Alpha_complex_module& alpha_complex_module, const std::vector<typename Traits::Alpha_complex::Particle_handle>& particles)const
+  void operator()(Alpha_complex_module& alpha_complex_module, const std::vector<typename Traits::Alpha_complex::Particle_vertex_handle>& particles)const
   {
     alpha_complex_module.get_triangulation().clear();
     alpha_complex_module.get_particles() = new typename Alpha_complex_module::Particles_container();
     for(unsigned i = 0; i < particles.size(); i++)
       {
-	typename Traits::Alpha_complex::Vertex_handle v = alpha_complex_module.get_triangulation().insert(*particles[i]);
-	v->set_partner_label(particles[i]->get_partner_label());
+	typename Traits::Alpha_complex::Vertex_handle v = alpha_complex_module.get_triangulation().insert(particles[i]->get_particle());
+	v->get_particle().set_partner_label(particles[i]->get_particle().get_partner_label());
       }    
-    typename Traits::Partner_labels_traits::Label root = particles[0]->get_partner_label();
+    typename Traits::Partner_labels_traits::Label root = particles[0]->get_particle().get_partner_label();
     while(Traits::Partner_labels_traits::get_parent_of(root) != root)
       root = Traits::Partner_labels_traits::get_parent_of(root);
     alpha_complex_module.set_module_instance_name(Traits::Partner_labels_traits::to_string(root));
@@ -301,7 +301,7 @@ public:
   {
     boundary_module.get_alpha_complex() = alpha_complex;
 
-    typename Traits::Partner_labels_traits::Label root = alpha_complex->finite_vertices_begin()->get_partner_label();
+    typename Traits::Partner_labels_traits::Label root = alpha_complex->finite_vertices_begin()->get_particle().get_partner_label();
     while(Traits::Partner_labels_traits::get_parent_of(root) != root)
       root = Traits::Partner_labels_traits::get_parent_of(root);
     boundary_module.set_module_instance_name(Traits::Partner_labels_traits::to_string(root));
@@ -385,13 +385,13 @@ set_particles_for_acomplex_of_partner(SBL::Modules::Module_base& module_in, SBL:
   Structure_classifier_module& classifier_module = (Structure_classifier_module&)module_in;
   Alpha_complex_modules_collection& alpha_complex_modules = (Alpha_complex_modules_collection&)module_out;
 
-  std::list<std::vector<typename Traits::Alpha_complex::Particle_handle> > all_particles;
+  std::list<std::vector<typename Traits::Alpha_complex::Particle_vertex_handle> > all_particles;
 
   SBL::CSB::T_Hierarchical_labels_forest<typename Traits::Partner_labels_traits> forest;
   for(typename SBL::CSB::T_Hierarchical_labels_forest<typename Traits::Partner_labels_traits>::Root_labels_iterator 
 	it = forest.root_labels_begin(); it!= forest.root_labels_end(); it++)
     {
-      all_particles.push_back(std::vector<typename Traits::Alpha_complex::Particle_handle>());
+      all_particles.push_back(std::vector<typename Traits::Alpha_complex::Particle_vertex_handle>());
       classifier_module.get_classifier().get_particles(*it, std::back_inserter(all_particles.back()));
     }
   alpha_complex_modules.set_individual_inputs(all_particles.begin(), all_particles.end());
@@ -427,12 +427,12 @@ set_is_in_patch_for_shelling_of_partner(SBL::Modules::Module_base& module_in, SB
 	  individual_inputs.back().boundary = &and_module.get_conjunction_2()->get_module(i)->get_boundary();
 	  individual_inputs.back().classifier = &and_module.get_conjunction_1()->get_classifier();
 
-	  typename Traits::Partner_labels_traits::Label root_i = and_module.get_conjunction_2()->get_module(i)->get_boundary().get_alpha_complex().finite_vertices_begin()->get_partner_label();
+	  typename Traits::Partner_labels_traits::Label root_i = and_module.get_conjunction_2()->get_module(i)->get_boundary().get_alpha_complex().finite_vertices_begin()->get_particle().get_partner_label();
 	  while(Traits::Partner_labels_traits::get_parent_of(root_i) != root_i)
 	    root_i = Traits::Partner_labels_traits::get_parent_of(root_i);
 	  individual_inputs.back().first_partner_label = root_i;
 
-	  typename Traits::Partner_labels_traits::Label root_j = and_module.get_conjunction_2()->get_module(j)->get_boundary().get_alpha_complex().finite_vertices_begin()->get_partner_label();
+	  typename Traits::Partner_labels_traits::Label root_j = and_module.get_conjunction_2()->get_module(j)->get_boundary().get_alpha_complex().finite_vertices_begin()->get_particle().get_partner_label();
 	  while(Traits::Partner_labels_traits::get_parent_of(root_j) != root_j)
 	    root_j = Traits::Partner_labels_traits::get_parent_of(root_j);
 	  individual_inputs.back().second_partner_label = root_j;	    

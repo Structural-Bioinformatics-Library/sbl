@@ -104,7 +104,7 @@ namespace SBL
 
       public:
 
-	Weighted_point operator()(const typename Base::Particle_base& P)const
+	Weighted_point operator()(const typename Base::Particle_type& P)const
 	{
 	  FT w = P.get_annotations().radius;
 	  w *= w;

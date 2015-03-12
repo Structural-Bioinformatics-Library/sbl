@@ -76,6 +76,24 @@ namespace SBL
       }
     };
 
+    template <class Drawer, class DrawableObject>
+    class Molecular_draw<Drawer, DrawableObject*>
+    {
+
+    public:
+
+      inline Molecular_draw(Drawer& drawer, DrawableObject* object)
+      {
+	Molecular_draw<Drawer, DrawableObject>(drawer, *object);
+      }
+
+      template <class InputIterator>
+      inline Molecular_draw(Drawer& drawer, const std::pair<InputIterator, InputIterator>& range)
+      {
+	Molecular_draw<Drawer, DrawableObject>(drawer, range);
+      }
+    };
+
   }//end namespace IO
 
 }//end namespace SBL

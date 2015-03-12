@@ -176,8 +176,8 @@ namespace SBL
       {	
         std::map<std::pair<std::string, std::string>, double> name_to_radius;
         for(InputIterator it = range.first; it != range.second; it++)
-          if(!(*it).is_fake())
-            name_to_radius.insert(std::make_pair(std::make_pair((*it).element(), (*it).atom_name()), CGAL::to_double((*it).get_annotations().radius)));
+          if(!(*it)->is_fake())
+            name_to_radius.insert(std::make_pair(std::make_pair((*it)->element(), (*it)->atom_name()), CGAL::to_double((*it)->get_annotations().radius)));
 	
         for(typename std::map<std::pair<std::string, std::string>, double>::const_iterator 
 	      it = name_to_radius.begin(); it != name_to_radius.end(); it++)
@@ -187,10 +187,10 @@ namespace SBL
 	drawer << "set n [expr $numr -1]\n";
 
 	InputIterator it = range.first;
-	drawer << "mol modselect $n top  { " << (const SBL::Models::T_Particle_with_annotations<SBL::Models::T_Default_atom<FT>, Annotations>&)(*it);
+	drawer << "mol modselect $n top  { " << (const SBL::Models::T_Particle_with_annotations<SBL::Models::T_Default_atom<FT>, Annotations>&)(**it);
 	it++;
 	for(; it != range.second; it++)
-	  drawer << " or " <<  (const SBL::Models::T_Particle_with_annotations<SBL::Models::T_Default_atom<FT>, Annotations>&)(*it);
+	  drawer << " or " <<  (const SBL::Models::T_Particle_with_annotations<SBL::Models::T_Default_atom<FT>, Annotations>&)(**it);
 	drawer << " } \n";
       }
     };
@@ -207,8 +207,8 @@ namespace SBL
       {	
         std::map<std::pair<std::string, std::string>, double> name_to_radius;
         for(InputIterator it = range.first; it != range.second; it++)
-          if(!(*it).is_fake())
-            name_to_radius.insert(std::make_pair(std::make_pair((*it).element(), (*it).atom_name()), CGAL::to_double((*it).get_annotations().radius)));
+          if(!(*it)->is_fake())
+            name_to_radius.insert(std::make_pair(std::make_pair((*it)->element(), (*it)->atom_name()), CGAL::to_double((*it)->get_annotations().radius)));
 
         for(typename std::map<std::pair<std::string, std::string>, double>::const_iterator 
 	      it = name_to_radius.begin(); it != name_to_radius.end(); it++)
@@ -220,12 +220,12 @@ namespace SBL
 	drawer << "cmd.delete('sele')\n";
 
 	InputIterator it = range.first;
-	Molecular_draw(drawer, *it);
+	Molecular_draw(drawer, **it);
 	it++;
 	for(; it != range.second; it++)
 	  {
 	    drawer << "selection = selection + \" or \"\n";
-	    Molecular_draw(drawer, *it);
+	    Molecular_draw(drawer, **it);
 	  }
       }
     };

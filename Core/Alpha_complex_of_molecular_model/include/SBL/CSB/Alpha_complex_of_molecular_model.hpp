@@ -92,6 +92,8 @@
 #include <SBL/GT/Triangulation_extension_3.hpp>
 #endif
 
+#include <CGAL/Triangulation_vertex_base_with_info_3.h>
+
 namespace SBL
 {
 
@@ -132,8 +134,8 @@ namespace SBL
 
        }
     */
-    template <class ParticleTraits, class GT, class Vb = CGAL::Triangulation_ds_vertex_base_3<> >
-    class T_Particle_vertex_base : public Vb, public ParticleTraits::Particle_base
+    template <class ParticleTraits, class GT, class Vb = CGAL::Triangulation_vertex_base_3<GT> >
+    class T_Particle_vertex_base : public Vb
     {
     public:
       typedef T_Particle_vertex_base<ParticleTraits, GT, Vb> Self;
@@ -144,9 +146,38 @@ namespace SBL
 	typedef T_Particle_vertex_base<ParticleTraits, GT, Vb2>Other;
       };
 
+      inline T_Particle_vertex_base(void)
+	: Vb()
+      {
+	Vb::info() = NULL;
+      }
+	  
+
+      inline void set_particle(typename ParticleTraits::Particle_type& p)
+      {
+	Vb::info() = &p;
+      }
+
+      inline bool has_particle(void)const
+      {
+	return Vb::info() != NULL;
+      }
+
+      inline typename ParticleTraits::Particle_type& get_particle(void)
+      {
+	assert(this->has_particle());
+	return *Vb::info();
+      }
+
+      inline const typename ParticleTraits::Particle_type& get_particle(void)const
+      {
+	assert(this->has_particle());
+	return *Vb::info();
+      }
+
       inline bool operator<(const Self& other)const
       {
-	return ((const typename ParticleTraits::Particle_base&)*this) < (const typename ParticleTraits::Particle_base&)other;
+	return this->get_particle() < other.get_particle();
       }
 
       inline bool operator>(const Self& other)const
@@ -173,6 +204,16 @@ namespace SBL
       {
 	return *this < other || other < *this;
       }
+
+      friend class access;
+
+      template <class Archive>
+      inline void serialize(Archive& archive, const unsigned BOOST_PFTO int version)
+      {
+	if(this->has_particle())
+	  boost::serialization::serialize(archive, this->get_particle(), version);
+      }
+      
     };//end class T_Particle_vertex_base
     
     /**
@@ -259,7 +300,7 @@ namespace SBL
       typedef ParticleTraits                                  Particle_traits;
 
       //! Representation of a particle of a molecular model.
-      typedef typename ParticleTraits::Particle_base          Particle_base;
+      typedef typename ParticleTraits::Particle_type          Particle_type;
 
       //! Geometric kernel used for representing coordinates of the particle.
       typedef typename ParticleTraits::Geometric_kernel       Geometric_kernel;
@@ -286,7 +327,10 @@ namespace SBL
       //! \internal
       //! \brief Instantiation of the base vertex specialized into a particle.
       typedef T_Particle_vertex_base
-      <ParticleTraits, Triangulation_traits, CGAL::Triangulation_vertex_base_3<Triangulation_traits> > Particle_vertex_base;
+      <ParticleTraits, Triangulation_traits, 
+       CGAL::Triangulation_vertex_base_with_info_3<typename ParticleTraits::Particle_type*, 
+						   Triangulation_traits, 
+						   CGAL::Triangulation_vertex_base_3<Triangulation_traits> > > Particle_vertex_base;
 
       //! \internal
       //! \brief Base class for the representation of a vertex in the \f$\alpha\f$-complex
@@ -346,9 +390,9 @@ namespace SBL
       typedef typename Alpha_complex_of_molecular_model_traits::
       Get_weighted_point_from_particle                           Get_weighted_point_from_particle;
 
-      typedef typename Base::Vertex                              Particle;
+      typedef typename Base::Vertex                              Particle_vertex;
 
-      typedef typename Base::Vertex_handle                       Particle_handle;
+      typedef typename Base::Vertex_handle                       Particle_vertex_handle;
 
     private:
 
@@ -364,16 +408,19 @@ namespace SBL
     public:
 
       //! Insert a point in the triangulation. Note that the method build of the particle is not called (conflicts with the alpha-complex).
-      inline Particle_handle insert(const typename Base::Point& p, 
+      inline Particle_vertex_handle insert(const typename Base::Point& p, 
 				    typename Base::Cell_handle c = typename Base::Cell_handle());
 
       //! Insert a particle in the triangulation and builds the particle.
-      template <class ParticleBase>
-      inline Particle_handle insert(const ParticleBase& p);
+      inline Particle_vertex_handle insert(typename ParticleTraits::Particle_type& p);
     
       //! Insert a range of particles in the triangulation and builds the particles.
       template <class InputIterator>
       inline void insert(InputIterator begin, InputIterator end);
+
+      inline typename ParticleTraits::Particle_type& get_particle(Particle_vertex& v);
+
+      inline const typename ParticleTraits::Particle_type& get_particle(const Particle_vertex& v)const;
 
     };//end class T_Triangulation_of_molecular_model
         
@@ -419,9 +466,9 @@ namespace SBL
       typedef typename Alpha_complex_of_molecular_model_traits::
       Get_weighted_point_from_particle                                   Get_weighted_point_from_particle;
 
-      typedef typename Base::Vertex                                      Particle;
+      typedef typename Base::Vertex                                      Particle_vertex;
 
-      typedef typename Base::Vertex_handle                               Particle_handle;
+      typedef typename Base::Vertex_handle                               Particle_vertex_handle;
 
     private:
 
@@ -438,10 +485,13 @@ namespace SBL
 
     public:
 
-      inline Particle_handle insert(const typename Base::Point& p);
+      inline Particle_vertex_handle insert(const typename Base::Point& p);
 
-      template <class ParticleBase>
-      inline Particle_handle insert(const ParticleBase& p);
+      inline Particle_vertex_handle insert(typename ParticleTraits::Particle_type& p);
+
+      inline typename ParticleTraits::Particle_type& get_particle(Particle_vertex& v);
+
+      inline const typename ParticleTraits::Particle_type& get_particle(const Particle_vertex& v)const;
 
     };//end class T_Alpha_complex_of_molecular_model
 
@@ -470,27 +520,24 @@ namespace SBL
     template <class ParticleTraits, 
 	      template <class Traits, class Vb, class ExactAlphaComparisonTag, class WeightedTag> class TAlphaComplexVertexBase, 
 	      template <class Traits, class Cb, class ExactAlphaComparisonTag, class WeightedTag> class TAlphaComplexCellBase>
-    typename T_Triangulation_of_molecular_model<ParticleTraits, TAlphaComplexVertexBase, TAlphaComplexCellBase>::Particle_handle
+    typename T_Triangulation_of_molecular_model<ParticleTraits, TAlphaComplexVertexBase, TAlphaComplexCellBase>::Particle_vertex_handle
     T_Triangulation_of_molecular_model<ParticleTraits, TAlphaComplexVertexBase, TAlphaComplexCellBase>::
     insert(const typename Base::Point& p, typename Base::Cell_handle c)
     {
-      Particle_handle v = Base::insert(p, c);
-      if(Base::is_vertex(v))
-	v->build();
+      Particle_vertex_handle v = Base::insert(p, c);
       return v;
     }
 
     template <class ParticleTraits, 
 	      template <class Traits, class Vb, class ExactAlphaComparisonTag, class WeightedTag> class TAlphaComplexVertexBase, 
 	      template <class Traits, class Cb, class ExactAlphaComparisonTag, class WeightedTag> class TAlphaComplexCellBase>
-    template <class ParticleBase>
-    typename T_Triangulation_of_molecular_model<ParticleTraits, TAlphaComplexVertexBase, TAlphaComplexCellBase>::Particle_handle
+    typename T_Triangulation_of_molecular_model<ParticleTraits, TAlphaComplexVertexBase, TAlphaComplexCellBase>::Particle_vertex_handle
     T_Triangulation_of_molecular_model<ParticleTraits, TAlphaComplexVertexBase, TAlphaComplexCellBase>::
-    insert(const ParticleBase& p)
+    insert(typename ParticleTraits::Particle_type& p)
     {
-      Particle_handle v = Base::insert(this->m_get_weighted_point(p));
+      Particle_vertex_handle v = Base::insert(this->m_get_weighted_point(p));
       if(this->is_vertex(v))
-	v->build(p);
+	v->set_particle(p);
       return v;
     }
 
@@ -504,6 +551,26 @@ namespace SBL
     {
       for(InputIterator it = begin; it != end; it++)
 	this->insert(*it);
+    }
+
+    template <class ParticleTraits, 
+	      template <class Traits, class Vb, class ExactAlphaComparisonTag, class WeightedTag> class TAlphaComplexVertexBase, 
+	      template <class Traits, class Cb, class ExactAlphaComparisonTag, class WeightedTag> class TAlphaComplexCellBase>
+    typename ParticleTraits::Particle_type& 
+    T_Triangulation_of_molecular_model<ParticleTraits, TAlphaComplexVertexBase, TAlphaComplexCellBase>::
+    get_particle(Particle_vertex& v)
+    {
+      return v.get_particle();
+    }
+
+    template <class ParticleTraits, 
+	      template <class Traits, class Vb, class ExactAlphaComparisonTag, class WeightedTag> class TAlphaComplexVertexBase, 
+	      template <class Traits, class Cb, class ExactAlphaComparisonTag, class WeightedTag> class TAlphaComplexCellBase>
+    const typename ParticleTraits::Particle_type& 
+    T_Triangulation_of_molecular_model<ParticleTraits, TAlphaComplexVertexBase, TAlphaComplexCellBase>::
+    get_particle(const Particle_vertex& v)const
+    {
+      return v.get_particle();
     }
   
     template <class ParticleTraits, 
@@ -534,14 +601,13 @@ namespace SBL
 	      template <class Traits, class Vb, class ExactAlphaComparisonTag, class WeightedTag> class TAlphaComplexVertexBase, 
 	      template <class Traits, class Cb, class ExactAlphaComparisonTag, class WeightedTag> class TAlphaComplexCellBase,
 	      template <class Dt, class AlphaExactComparisonTag> class TAlphaComplexBase>
-    template <class ParticleBase>
-    typename T_Alpha_complex_of_molecular_model<ParticleTraits, TAlphaComplexVertexBase, TAlphaComplexCellBase, TAlphaComplexBase>::Particle_handle
+    typename T_Alpha_complex_of_molecular_model<ParticleTraits, TAlphaComplexVertexBase, TAlphaComplexCellBase, TAlphaComplexBase>::Particle_vertex_handle
     T_Alpha_complex_of_molecular_model<ParticleTraits, TAlphaComplexVertexBase, TAlphaComplexCellBase, TAlphaComplexBase>::
-    insert(const ParticleBase& p)
+    insert(typename ParticleTraits::Particle_type& p)
     {
-      Particle_handle v = Base::insert(this->m_get_weighted_point(p));
+      Particle_vertex_handle v = Base::insert(this->m_get_weighted_point(p));
       if(Base::is_vertex(v))
-	v->build(p);
+	v->set_particle(p);
       return v;
     }
 
@@ -549,14 +615,34 @@ namespace SBL
 	      template <class Traits, class Vb, class ExactAlphaComparisonTag, class WeightedTag> class TAlphaComplexVertexBase, 
 	      template <class Traits, class Cb, class ExactAlphaComparisonTag, class WeightedTag> class TAlphaComplexCellBase,
 	      template <class Dt, class AlphaExactComparisonTag> class TAlphaComplexBase>
-    typename T_Alpha_complex_of_molecular_model<ParticleTraits, TAlphaComplexVertexBase, TAlphaComplexCellBase, TAlphaComplexBase>::Particle_handle
+    typename T_Alpha_complex_of_molecular_model<ParticleTraits, TAlphaComplexVertexBase, TAlphaComplexCellBase, TAlphaComplexBase>::Particle_vertex_handle
     T_Alpha_complex_of_molecular_model<ParticleTraits, TAlphaComplexVertexBase, TAlphaComplexCellBase, TAlphaComplexBase>::
     insert(const typename Base::Point& p)
     {
-      Particle_handle v = Base::insert(p);
-      if(Base::is_vertex(v))
-	v->build();
+      Particle_vertex_handle v = Base::insert(p);
       return v;
+    }
+
+    template <class ParticleTraits, 
+	      template <class Traits, class Vb, class ExactAlphaComparisonTag, class WeightedTag> class TAlphaComplexVertexBase, 
+	      template <class Traits, class Cb, class ExactAlphaComparisonTag, class WeightedTag> class TAlphaComplexCellBase,
+	      template <class Dt, class AlphaExactComparisonTag> class TAlphaComplexBase>
+    typename ParticleTraits::Particle_type&
+    T_Alpha_complex_of_molecular_model<ParticleTraits, TAlphaComplexVertexBase, TAlphaComplexCellBase, TAlphaComplexBase>::
+    get_particle(Particle_vertex& v)
+    {
+      return v.get_particle();
+    }
+
+    template <class ParticleTraits, 
+	      template <class Traits, class Vb, class ExactAlphaComparisonTag, class WeightedTag> class TAlphaComplexVertexBase, 
+	      template <class Traits, class Cb, class ExactAlphaComparisonTag, class WeightedTag> class TAlphaComplexCellBase,
+	      template <class Dt, class AlphaExactComparisonTag> class TAlphaComplexBase>
+    const typename ParticleTraits::Particle_type&
+    T_Alpha_complex_of_molecular_model<ParticleTraits, TAlphaComplexVertexBase, TAlphaComplexCellBase, TAlphaComplexBase>::
+    get_particle(const Particle_vertex& v)const
+    {
+      return v.get_particle();
     }
   
   }//end namespace CSB

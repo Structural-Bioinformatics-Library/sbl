@@ -168,7 +168,7 @@ namespace SBL
 
       typedef ParticleTraitsBase                                                         Base;
 
-      typedef T_Particle_with_annotations<typename Base::Particle_base, AnnotationsType> Particle_base;
+      typedef T_Particle_with_annotations<typename Base::Particle_type, AnnotationsType> Particle_type;
 
     };//end class Particle_with_annotations_traits
 

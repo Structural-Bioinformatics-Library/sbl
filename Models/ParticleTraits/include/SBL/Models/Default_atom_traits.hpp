@@ -612,12 +612,12 @@ namespace SBL
 
       //! \brief Representation of a molecular system using the ESBTL library.
       typedef ESBTL::Molecular_system<SystemItems, 
-				      typename Geometric_kernel::Point_3> Molecular_system;
+       				      typename Geometric_kernel::Point_3> Molecular_system;
 
       //! \brief Representation of an atom of a molecular system.
       typedef typename Molecular_system::Atom                      Atom;
 
-      typedef T_Default_atom<FT>                                   Particle_base;
+      typedef T_Default_atom<FT>                                   Particle_type;
 
     public:
 

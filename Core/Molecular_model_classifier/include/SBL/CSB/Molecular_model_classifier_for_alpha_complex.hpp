@@ -89,10 +89,10 @@ namespace SBL
       typedef AlphaComplexOfMolecularModel                     Alpha_complex;
 
       typedef typename AlphaComplexOfMolecularModel::
-      Particle                                                 Particle;
+      Particle_vertex                                          Particle_vertex;
 
       typedef typename AlphaComplexOfMolecularModel::
-      Particle_handle                                          Particle_handle;
+      Particle_vertex_handle                                   Particle_vertex_handle;
 
       typedef typename AlphaComplexOfMolecularModel::
       FT                                                       FT;
@@ -158,13 +158,13 @@ namespace SBL
       //! triangulation. Note that this does not mean that the particles
       //! are in contact.
       template <class OutputIterator>
-      inline OutputIterator get_neighborhood(Particle_handle p, OutputIterator out)const;
+      inline OutputIterator get_neighborhood(Particle_vertex_handle p, OutputIterator out)const;
 
       template <class OutputIterator>
-      inline OutputIterator get_neighborhood(Particle_handle p, Particle_handle q, OutputIterator out)const;
+      inline OutputIterator get_neighborhood(Particle_vertex_handle p, Particle_vertex_handle q, OutputIterator out)const;
 
       template <class OutputIterator>
-      inline OutputIterator get_neighborhood(Particle_handle p, Particle_handle q, Particle_handle r, 
+      inline OutputIterator get_neighborhood(Particle_vertex_handle p, Particle_vertex_handle q, Particle_vertex_handle r, 
 					     OutputIterator out)const;
 
       //! @}
@@ -173,13 +173,13 @@ namespace SBL
 
     public:
 
-      inline bool operator()(Particle_handle p)const;
+      inline bool operator()(Particle_vertex_handle p)const;
     
-      inline bool operator()(Particle_handle p, Particle_handle q)const;
+      inline bool operator()(Particle_vertex_handle p, Particle_vertex_handle q)const;
     
-      inline bool operator()(Particle_handle p, Particle_handle q, Particle_handle r)const;
+      inline bool operator()(Particle_vertex_handle p, Particle_vertex_handle q, Particle_vertex_handle r)const;
     
-      inline bool operator()(Particle_handle p, Particle_handle q, Particle_handle r, Particle_handle s)const;
+      inline bool operator()(Particle_vertex_handle p, Particle_vertex_handle q, Particle_vertex_handle r, Particle_vertex_handle s)const;
 
       //! @}
 
@@ -308,7 +308,7 @@ namespace SBL
     template <class AlphaComplexOfMolecularModel>  
     template <class OutputIterator>
     OutputIterator T_Molecular_model_classifier_for_alpha_complex<AlphaComplexOfMolecularModel>::
-    get_neighborhood(Particle_handle p, OutputIterator out)const
+    get_neighborhood(Particle_vertex_handle p, OutputIterator out)const
     {
       assert((*this)(p));
       std::vector<Edge> edges;
@@ -331,7 +331,7 @@ namespace SBL
     template <class AlphaComplexOfMolecularModel>  
     template <class OutputIterator>
     OutputIterator T_Molecular_model_classifier_for_alpha_complex<AlphaComplexOfMolecularModel>::
-    get_neighborhood(Particle_handle p, Particle_handle q, OutputIterator out)const
+    get_neighborhood(Particle_vertex_handle p, Particle_vertex_handle q, OutputIterator out)const
     {
       assert((*this)(p, q));
 
@@ -368,7 +368,7 @@ namespace SBL
     template <class AlphaComplexOfMolecularModel>  
     template <class OutputIterator>
     OutputIterator T_Molecular_model_classifier_for_alpha_complex<AlphaComplexOfMolecularModel>::
-    get_neighborhood(Particle_handle p, Particle_handle q, Particle_handle r, OutputIterator out)const
+    get_neighborhood(Particle_vertex_handle p, Particle_vertex_handle q, Particle_vertex_handle r, OutputIterator out)const
     {
       assert((*this)(p, q, r));
 
@@ -377,7 +377,7 @@ namespace SBL
       this->m_Ac.is_facet(p, q, c, i, j, k);
 
       Facet f(c, 6 - i + j + k);
-      Particle_handle s = f.first->vertex(f.second);
+      Particle_vertex_handle s = f.first->vertex(f.second);
       if(!this->m_Ac.is_infinite(s) && (*this)(p, q, s) && (*this)(p, r, s) && (*this)(q, r, s))
 	{
 	  *out = *s;
@@ -397,7 +397,7 @@ namespace SBL
 
     template <class AlphaComplexOfMolecularModel>  
     bool T_Molecular_model_classifier_for_alpha_complex<AlphaComplexOfMolecularModel>::
-    operator()(Particle_handle p)const
+    operator()(Particle_vertex_handle p)const
     {
       if(this->m_Ac.is_vertex(p))
 	return this->m_Ac.classify(p) != Alpha_complex::EXTERIOR;
@@ -407,7 +407,7 @@ namespace SBL
     
     template <class AlphaComplexOfMolecularModel>  
     bool T_Molecular_model_classifier_for_alpha_complex<AlphaComplexOfMolecularModel>::
-    operator()(Particle_handle p, Particle_handle q)const
+    operator()(Particle_vertex_handle p, Particle_vertex_handle q)const
     {
       Cell_handle c;
       int i, j;
@@ -419,7 +419,7 @@ namespace SBL
     
     template <class AlphaComplexOfMolecularModel>  
     bool T_Molecular_model_classifier_for_alpha_complex<AlphaComplexOfMolecularModel>::
-    operator()(Particle_handle p, Particle_handle q, Particle_handle r)const
+    operator()(Particle_vertex_handle p, Particle_vertex_handle q, Particle_vertex_handle r)const
     {
       Cell_handle c;
       int i, j, k;
@@ -431,7 +431,7 @@ namespace SBL
     
     template <class AlphaComplexOfMolecularModel>  
     bool T_Molecular_model_classifier_for_alpha_complex<AlphaComplexOfMolecularModel>::
-    operator()(Particle_handle p, Particle_handle q, Particle_handle r, Particle_handle s)const
+    operator()(Particle_vertex_handle p, Particle_vertex_handle q, Particle_vertex_handle r, Particle_vertex_handle s)const
     {
       Cell_handle c;
       int i, j, k, l;
