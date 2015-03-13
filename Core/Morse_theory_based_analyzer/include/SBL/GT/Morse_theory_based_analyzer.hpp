@@ -61,7 +61,7 @@ namespace SBL
     class T_Morse_theory_based_analyzer;
   
     /**
-       \addPackageComponent{Morse_theory_based_analyzer, T_Morse_theory_based_analyzer,
+       \sbl_add_package_main_class{Morse_theory_based_analyzer, T_Morse_theory_based_analyzer,
        Analysis of a Morse Smale Witten chain complex,
 
        \details 
@@ -139,9 +139,12 @@ namespace SBL
     
       //! Stores the vertex in the disconnectivity forest associated to a critical vertex.
       Disconnectivity_forest_map            m_disconnectivity_forest_map;
-    
+        
       //! Stores the persistences of the minima of the complex.
       Persistence_diagram                   m_persistence_diagram;
+    
+      //! For debug: stores the disconnectivity vertices already registered in the persistence diagram
+      std::multiset<Disconnectivity_vertex> m_not_persistent_vertices;
       
       //! @}
       //! \name Constructors / Destructors
@@ -169,7 +172,7 @@ namespace SBL
 
     public:
 
-      inline const FT& get_Morse_function_value(Disconnectivity_vertex u)const;
+      inline FT get_Morse_function_value(Disconnectivity_vertex u)const;
 
       inline const Point& get_point(Disconnectivity_vertex u)const;
   
@@ -313,6 +316,9 @@ namespace SBL
       this->m_persistence_diagram.clear();
       this->m_disconnectivity_forest.clear();
       this->m_disconnectivity_forest_map.clear();
+#ifndef NDEBUG
+      this->m_not_persistent_vertices.clear();
+#endif
     }
 
     template <class MorseSmaleWittenChainComplex>
@@ -374,7 +380,10 @@ namespace SBL
 
       //If there is only one cc, it is not a saddle: we merge u in the cc and update the minimum of the cc.
       if(std::distance(begin, end) == 1)
-	uf_minima[uf.union_sets(*begin, u)->get_union_find_index()] = uf_minima[(*begin)->get_union_find_index()];
+	{
+	  typename Union_find::Vertex* leader_u = uf.union_sets(*begin, u);
+	  uf_minima[leader_u->get_union_find_index()] = uf_minima[(*begin)->get_union_find_index()];
+	}
       //Otherwise it is a saddle and we merge the ccs and update the disconnectivity forest.
       else
 	{
@@ -388,7 +397,8 @@ namespace SBL
 
 	      //We find in the disconnectivity forest the highest critical
 	      //vertex of the cc of leader_v:
-	      Disconnectivity_vertex cv = this->m_disconnectivity_forest_map[uf_minima[v->get_union_find_index()]];
+	      typename Union_find::Vertex* leader_v = uf.find_set(v);
+	      Disconnectivity_vertex cv = this->m_disconnectivity_forest_map[uf_minima[leader_v->get_union_find_index()]];
 	      while(boost::in_degree(cv, this->m_disconnectivity_forest) != 0)
 		cv = boost::source(*boost::in_edges(cv, this->m_disconnectivity_forest).first, this->m_disconnectivity_forest);
 
@@ -399,7 +409,7 @@ namespace SBL
 	      //if leader_u, it is the minimum of the set. Otherwise,
 	      //the minimum of leader_u remains the minimum of the
 	      //set.
-	      if(this->m_complex->get_Morse_function_value(uf_minima[v->get_union_find_index()]) <
+	      if(this->m_complex->get_Morse_function_value(uf_minima[leader_v->get_union_find_index()]) <
 		 this->m_complex->get_Morse_function_value(uf_minima[leader_u->get_union_find_index()]))
 		{
 		  //do not record the (saddle, saddle) that appears at the beginning
@@ -409,43 +419,56 @@ namespace SBL
 		      Disconnectivity_vertex saddle_merging = this->m_disconnectivity_forest_map[u->data()];
 		      assert(boost::out_degree(min_dying, this->m_disconnectivity_forest) == 0);
 		      assert(boost::out_degree(saddle_merging, this->m_disconnectivity_forest) > 0);
-
+		      
 		      this->m_persistence_diagram.insert(std::make_pair(min_dying, saddle_merging));
+#ifndef NDEBUG
+		      assert(this->m_not_persistent_vertices.find(min_dying) == this->m_not_persistent_vertices.end());
+		      assert(this->m_not_persistent_vertices.count(saddle_merging) < this->m_complex->get_number_of_faces(this->m_disconnectivity_forest[saddle_merging]));
+		      this->m_not_persistent_vertices.insert(min_dying);
+		      this->m_not_persistent_vertices.insert(saddle_merging);
+#endif
 		    }
 		  uf_minima[leader_u->get_union_find_index()] = uf_minima[v->get_union_find_index()];
+
 		}
 	      else
 		{
 		  //do not record the (saddle, saddle) that appears at the beginning
 		  if(it != begin)
 		    {
-		      Disconnectivity_vertex min_dying = this->m_disconnectivity_forest_map[uf_minima[v->get_union_find_index()]];
+		      Disconnectivity_vertex min_dying = this->m_disconnectivity_forest_map[uf_minima[leader_v->get_union_find_index()]];
 		      Disconnectivity_vertex saddle_merging = this->m_disconnectivity_forest_map[u->data()];
 		      assert(boost::out_degree(min_dying, this->m_disconnectivity_forest) == 0);
 		      assert(boost::out_degree(saddle_merging, this->m_disconnectivity_forest) > 0);
 
 		      this->m_persistence_diagram.insert(std::make_pair(min_dying, saddle_merging));
+#ifndef NDEBUG
+		      assert(this->m_not_persistent_vertices.find(min_dying) == this->m_not_persistent_vertices.end());
+		      assert(this->m_not_persistent_vertices.count(saddle_merging) < this->m_complex->get_number_of_faces(this->m_disconnectivity_forest[saddle_merging]));
+		      this->m_not_persistent_vertices.insert(min_dying);
+		      this->m_not_persistent_vertices.insert(saddle_merging);
+#endif
 		    }
 
 		  //Warning: v is always a minimum, but not
 		  //necessarily leader_u. If both have the same Morse
-		  //function value (degenerate case), we have to
-		  //update carefully the minima associated to these
-		  //vertices. We have the three following cases:
-
-		  //-- leader_u is a min : since leader_u <= v, we update the min of v as the min of leader u
-
-		  //-- leader_u is not a min : we update the min of leader_u as the min of v
-		  if(this->m_complex->get_Morse_index(leader_u->data()) == 0)
-		    uf_minima[v->get_union_find_index()] = uf_minima[leader_u->get_union_find_index()];
+		  //function value (degenerate case), the first time
+		  //we connect the saddle to a minimum, we have to
+		  //associate this minimum as the minimum of the
+		  //saddle, that is not the regular behaviour
+		  if(it == begin && 
+		     this->m_complex->get_Morse_function_value(uf_minima[leader_v->get_union_find_index()]) ==
+		     this->m_complex->get_Morse_function_value(uf_minima[leader_u->get_union_find_index()]))
+		    uf_minima[leader_u->get_union_find_index()] = uf_minima[leader_v->get_union_find_index()];
 		  else
-		    uf_minima[leader_u->get_union_find_index()] = uf_minima[v->get_union_find_index()];
+		    uf_minima[leader_v->get_union_find_index()] = uf_minima[leader_u->get_union_find_index()];
+
 		}
 		  
-	      leader_u = uf.union_sets(leader_u, v);
+	      leader_u = uf.union_sets(leader_u, leader_v);
 	    }
 	  
-	} 
+	}
     }
 
     template <class MorseSmaleWittenChainComplex>
@@ -458,7 +481,7 @@ namespace SBL
     }
 
     template <class MorseSmaleWittenChainComplex>
-    const typename T_Morse_theory_based_analyzer<MorseSmaleWittenChainComplex>::FT&
+    typename T_Morse_theory_based_analyzer<MorseSmaleWittenChainComplex>::FT
     T_Morse_theory_based_analyzer<MorseSmaleWittenChainComplex>::
     get_Morse_function_value(Disconnectivity_vertex u)const
     {
@@ -555,7 +578,7 @@ namespace SBL
       for(typename MorseSmaleWittenChainComplex::Critical_vertices_of_same_index_iterator
 	    it = this->m_complex->critical_vertices_begin(0); it != this->m_complex->critical_vertices_end(0); it++)
 	if(this->m_complex->get_lower_bound_of_stable_manifold(*it) <= threshold)
-	  uf.make_set(*it)->data();
+	  uf.make_set(*it);
 
       //second, add the 1-saddles below the threshold and union all the minima incident to this saddle.
       for(typename MorseSmaleWittenChainComplex::Critical_vertices_of_same_index_iterator
@@ -567,8 +590,8 @@ namespace SBL
 		  jt = this->m_complex->faces_begin(*it); jt != this->m_complex->faces_end(*it); jt++)
 	      uf.union_sets(u, uf.find_vertex(*jt));
 	  }
-	  
-      //third, for each independent set, create an connected_components, and
+      
+      //third, for each independent set, create a connected_component, and
       //fill it with the points on the stable manifolds that are below
       //the threshold.
       for(typename Union_find::Leaders_iterator it = uf.leaders_begin(); it != uf.leaders_end(); it++)
@@ -576,22 +599,15 @@ namespace SBL
 	  typename OutputIterator::container_type::value_type connected_component;
 	  for(typename Union_find::Independent_set_iterator jt = uf.independent_set_begin(*it); jt !=  uf.independent_set_end(*it); jt++)
 	    {
-	      if(!this->m_complex->is_abstract_critical_vertex(*jt))
-		connected_component.insert(connected_component.begin(), this->m_complex->get_critical_point(*jt));
-	      //if the upper bound is lower than the threshold, put all the points
-	      if(this->m_complex->get_upper_bound_of_stable_manifold((*jt)->data()) <= threshold)
-		Stable_manifold_traits::get_points(this->m_complex->get_stable_manifold((*jt)->data()), 
-						   std::inserter(connected_component, connected_component.begin()));
-	      //otherwise, just push the points lower than the threshold
-	      else
-		{
-		  std::vector<Point> stable_manifold;
-		  Stable_manifold_traits::get_points(this->m_complex->get_stable_manifold((*jt)->data()), 
-						     std::back_inserter(stable_manifold));
-		  for(unsigned i = 0; i < stable_manifold.size(); i++)
-		    if(this->m_complex->get_Morse_function_value(stable_manifold[i]) <= threshold)
-		      connected_component.insert(connected_component.begin(), stable_manifold[i]);		  
-		}
+	      if(!this->m_complex->is_abstract_critical_vertex((*jt)->data()))
+		connected_component.insert(connected_component.begin(), this->m_complex->get_critical_point((*jt)->data()));
+		
+	      std::vector<Point> stable_manifold;
+	      Stable_manifold_traits::get_points(this->m_complex->get_stable_manifold((*jt)->data()), 
+						 std::back_inserter(stable_manifold));
+	      for(unsigned i = 0; i < stable_manifold.size(); i++)
+		if(this->m_complex->get_Morse_function_value(stable_manifold[i]) <= threshold)
+		  connected_component.insert(connected_component.begin(), stable_manifold[i]);		  
 	    }//end for each vertex in independent set
 	  *out = connected_component;
 	}//end for each leader
@@ -621,18 +637,10 @@ namespace SBL
 	  if(!this->m_complex->is_abstract_critical_vertex(this->m_disconnectivity_forest[v]))
 	    *out = this->m_complex->get_critical_point(this->m_disconnectivity_forest[v]);
 
-	  //if at the root of the subtree, take only the points under the threshold, otherwise take them all.
-	  if(u == v)
-	    {
 	      for(Stable_manifold_iterator it = this->m_complex->get_stable_manifold(this->m_disconnectivity_forest[v]).begin();
 		  it != this->m_complex->get_stable_manifold(this->m_disconnectivity_forest[v]).end(); it++)
 		if(!(threshold < this->m_complex->get_Morse_function_value(*it)))
 		  *out = *it;
-	    }
-	  else
-	    out = std::copy(this->m_complex->get_stable_manifold(this->m_disconnectivity_forest[v]).begin(),
-			    this->m_complex->get_stable_manifold(this->m_disconnectivity_forest[v]).end(),
-			    out);
 	}
 
       return out;

@@ -110,33 +110,26 @@ void T_Space_filling_model_interface_manager<Traits>::ratio_of_atoms_at_interfac
   // for (it = labels_begin; it != labels_end; ++it)
   for (; it != labels_end; ++it)
     {
-      std::set<typename T_Space_filling_model_interface_manager<Traits>::molecular_structure_classifier::Particle_handle_with_order> interface_atoms;
-      std::set<typename T_Space_filling_model_interface_manager<Traits>::molecular_structure_classifier::Particle_handle_with_order> atoms_total;
       typename T_Space_filling_model_interface_manager<Traits>::molecular_structure_classifier::Partner_labels_traits::Label label = *it;
       std::string label_str = T_Space_filling_model_interface_manager<Traits>::molecular_structure_classifier::Partner_labels_traits::to_string(label);
       typename T_Space_filling_model_interface_manager<Traits>::molecular_structure_classifier::Partner_labels_traits::Label label_other;
       double ratio = 0;
+      unsigned nb_atoms_all = 0, nb_atoms_interface = 0;
       // we look at the Ag, the parner is the whole IG. Otherwise it is the whole Ag.
       if (label == label_ag)
 	label_other = T_Space_filling_model_interface_manager<Traits>::molecular_structure_classifier::Partner_labels_traits::IG_LABEL;
       else
 	label_other = label_ag;
       // Interface atoms
-      structure_classifier.get_particles_at_interface(label, label_other,
-						      std::inserter(interface_atoms, interface_atoms.begin()));
-      for(unsigned i = 1; i < T_Space_filling_model_interface_manager<Traits>::molecular_structure_classifier::Mediator_labels_traits::get_number_of_primitive_labels(); i++)
-	structure_classifier.get_particles_at_interface(label, label_other, typename T_Space_filling_model_interface_manager<Traits>::molecular_structure_classifier::Mediator_labels_traits::Label(i),
-					      std::inserter(interface_atoms, interface_atoms.begin()));
+      nb_atoms_interface = structure_classifier.get_number_of_particles_at_interface(label);
+
 
       // All atoms
-      structure_classifier.get_particles(label, std::inserter(atoms_total, atoms_total.begin()));     
-      // DEBUG
-      // nb_atoms_at_interface[label_str] = interface_atoms.size();
-      // nb_atoms_total[label_str] = atoms_total.size();
+      nb_atoms_all = structure_classifier.get_number_of_particles(label);
       
       //ratio = 0 if there is no particles
       if(atoms_total.size())
-	ratio = static_cast<double>(interface_atoms.size()) / atoms_total.size();
+	ratio = static_cast<double>(nb_atoms_interface) / nb_atoms_all ;
       atoms_at_interface_ratio[label_str] = ratio;
     }
 

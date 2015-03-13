@@ -1,5 +1,5 @@
 
-pres:
+pre:
 	pdflatex SBL-presentation.tex
 
 

@@ -74,7 +74,7 @@ namespace SBL
 
 
     /**
-       \addPackageComponent{Dijkstra_shortest_paths_with_landmarks, T_Dijkstra_shortest_paths_with_landmarks,
+       \sbl_add_package_main_class{Dijkstra_shortest_paths_with_landmarks, T_Dijkstra_shortest_paths_with_landmarks,
        
        brief todo,
 

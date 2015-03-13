@@ -106,7 +106,7 @@ namespace SBL
 
 
     /**
-       \addPackageComponent{Space_filling_model_coarse_graining, T_Space_filling_model_interpolated_approximation_module,
+       \sbl_add_package_main_class{Space_filling_model_coarse_graining, T_Space_filling_model_interpolated_approximation_module,
        Module building the interpolated approximation of an input set of particles from their inner and outer approximations,
        
        \details It uses the algorithm described in
@@ -154,7 +154,7 @@ namespace SBL
 
     public:
 
-      //! \eql{\alpha}-complex type used for computing the volumes of the interpolated approximations built during the algorithm.
+      //! \sbl_eql{\alpha}-complex type used for computing the volumes of the interpolated approximations built during the algorithm.
       typedef typename ModuleTraits::Alpha_complex                                                Alpha_complex;
 
       //! @}

@@ -37,13 +37,8 @@
    <b>Dependency list</b> :
 
    \li SBL/CADS/Directed_acyclic_graph.hpp
-    
- 
+     
    <b>External Dependency list</b> : 
-
-   \li boost/iterator
-
-   \li boost/graph
 */
 
 #ifndef _SBL_CADS_DIRECTED_ACYCLIC_GRAPH_HPP_
@@ -65,20 +60,16 @@ namespace SBL
     template <class VertexProperty, class EdgeProperty> class T_Directed_acyclic_graph_with_layers;
  
     /**
-       \addPackageComponent{Directed_acyclic_graph,
-     
-       \class T_Directed_acyclic_graph_with_layers
-     
-       \brief Generic representation of a directed acyclic graph with layers.
+       \sbl_add_package_main_class{Directed_acyclic_graph, T_Directed_acyclic_graph_with_layers,
+       Generic representation of a directed acyclic graph with layers.,
 
        \details
-       @{
+
        It inherits from the T_Directed_acyclic_graph class\, and add a layer representation to the data structure. The T_Directed_acyclic_graph_with_layers class provides:
 
        \li manipulators for the layers\,
 
        \li overloaded methods from the base class.
-       @}
 
        \tparam VertexProperty Information attached to the vertices (default is Directed_acyclic_graph_default_property).
 

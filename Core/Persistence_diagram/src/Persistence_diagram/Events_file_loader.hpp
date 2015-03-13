@@ -76,7 +76,7 @@ namespace SBL
 
 
     /**
-       \addPackageComponent{FileLoader, T_Events_file_loader,
+       \sbl_add_package_main_class{FileLoader, T_Events_file_loader,
        Loader for one or more txt files listing events,
 
        \tparam FT  Representation of a weight.

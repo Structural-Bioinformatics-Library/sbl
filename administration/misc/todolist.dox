@@ -81,10 +81,10 @@ http://www.bugzilla.org/
 \section Rques vacances de Noel
 %%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
--- refdef does not work across packages?
+-- sbl_ref does not work across packages?
 
 -- pb with newlines in Definition
--- pb with line break in refdef with 2 args
+-- pb with line break in sbl_ref with 2 args
 
 
 \section Rmks from Noel about PALSE

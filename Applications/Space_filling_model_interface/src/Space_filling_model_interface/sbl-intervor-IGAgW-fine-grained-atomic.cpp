@@ -12,6 +12,8 @@
 #include "Space_filling_model_interface_traits.hpp"
 #include "Space_filling_model_interface_workflow.hpp"
 
+#include <boost/regex.hpp>
+
 // typedef SBL::Models::Default_atom_with_epick_traits                        Particle_traits_base;
 typedef SBL::Models::Default_annotated_atom_with_epick_traits              Particle_traits_base;
 typedef SBL::Models::IGAg_fine_grained_label_traits                        Partner_labels_traits;

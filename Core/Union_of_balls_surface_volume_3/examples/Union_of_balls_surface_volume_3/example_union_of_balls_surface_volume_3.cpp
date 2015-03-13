@@ -6,7 +6,7 @@
 #include <CGAL/Fixed_alpha_shape_3.h>
 
 #include <CGAL/Exact_spherical_kernel_3.h>
-#include <SBL/GT/Union_of_balls_volume_3.hpp>
+#include <SBL/GT/Union_of_balls_surface_volume_3.hpp>
 
 #include <iostream>
 #include <fstream>
@@ -27,7 +27,7 @@ typedef CGAL::Algebraic_kernel_for_spheres_2_3<double>           AK;
 typedef CGAL::Spherical_kernel_3<KE, AK>                         SK;
 #endif
 
-typedef SBL::GT::T_Union_of_balls_volume_3<Alpha_complex, SK>    Union_of_balls_volume_3;
+typedef SBL::GT::T_Union_of_balls_surface_volume_3<Alpha_complex, SK>    Union_of_balls_surface_volume_3;
 
 int main(int argc, char *argv[])
 {
@@ -45,7 +45,7 @@ int main(int argc, char *argv[])
     }
   in.close();
 
-  Union_of_balls_volume_3 surface_volume(spheres.begin(), spheres.end());
+  Union_of_balls_surface_volume_3 surface_volume(spheres.begin(), spheres.end());
   std::cout << "Total volume:" << surface_volume.volume() << std::endl;
   std::cout << "Total area:" << surface_volume.area() << std::endl;
   return 0;

@@ -6,7 +6,7 @@
 #include <CGAL/Fixed_alpha_shape_3.h>
 
 #include <CGAL/Exact_spherical_kernel_3.h>
-#include <SBL/GT/Union_of_balls_volume_3.hpp>
+#include <SBL/GT/Union_of_balls_surface_volume_3.hpp>
 
 //serialize the vertices of the alpha-complex, for the volume serialization
 #include <SBL/IO/Alpha_complex_3_serialize.hpp>
@@ -33,9 +33,9 @@ typedef CGAL::Algebraic_kernel_for_spheres_2_3<double>                        AK
 typedef CGAL::Spherical_kernel_3<KE, AK>                                      SK;
 #endif
 
-typedef SBL::GT::T_Union_of_balls_volume_3<Alpha_complex, SK>                 Union_of_balls_volume_3;
+typedef SBL::GT::T_Union_of_balls_surface_volume_3<Alpha_complex, SK>                 Union_of_balls_surface_volume_3;
 typedef SBL::IO::T_Union_of_balls_surface_volume_3_restriction_oserialization
-<Union_of_balls_volume_3>                                                     Restriction_oserialization;
+<Union_of_balls_surface_volume_3>                                                     Restriction_oserialization;
 
 int main(int argc, char *argv[])
 {
@@ -53,7 +53,7 @@ int main(int argc, char *argv[])
     }
   in.close();
 
-  Union_of_balls_volume_3 surface_volume(spheres.begin(), spheres.end());
+  Union_of_balls_surface_volume_3 surface_volume(spheres.begin(), spheres.end());
 
   std::ofstream out("surface_volume.xml");
   boost::archive::xml_oarchive* ar = new boost::archive::xml_oarchive(out);

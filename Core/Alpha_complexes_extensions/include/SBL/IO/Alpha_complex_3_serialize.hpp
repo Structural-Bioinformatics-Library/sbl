@@ -71,7 +71,7 @@ namespace boost
   namespace serialization
   {
 
-    //! Uses the serialization of the base vertex of the fixed 3D \eql{\alpha}-complex.
+    //! Uses the serialization of the base vertex of the fixed 3D \sbl_eql{\alpha}-complex.
     template <class Archive, class Traits, class Vb>
     void serialize(Archive& ar, 
 		   CGAL::Fixed_alpha_shape_vertex_base_3<Traits, Vb>& v, 
@@ -80,7 +80,7 @@ namespace boost
       boost::serialization::serialize(ar, boost::serialization::base_object<Vb>(v), version);
     }
 
-    //! Uses the serialization of the base vertex of the 3D \eql{\alpha}-complex.
+    //! Uses the serialization of the base vertex of the 3D \sbl_eql{\alpha}-complex.
     template <class Archive, class Gt, class Vb, class ExactAlphaComparisonTag, class Weight_tag>
     void serialize(Archive& ar, 
 		   CGAL::Alpha_shape_vertex_base_3<Gt, Vb, ExactAlphaComparisonTag, Weight_tag>& v, 

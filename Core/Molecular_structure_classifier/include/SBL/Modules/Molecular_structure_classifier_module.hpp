@@ -43,6 +43,25 @@
 #include <SBL/Modules/Module_base.hpp>
 #endif
 
+#ifndef _BOOST_ARCHIVE_XML_OARCHIVE_HPP_
+#include <boost/archive/xml_oarchive.hpp>
+#endif
+#ifndef _BOOST_SERIALIZATION_MAP_HPP_
+#include <boost/serialization/map.hpp>
+#endif
+
+#ifndef _BOOST_SERIALIZATION_VECTOR_HPP_
+#include <boost/serialization/vector.hpp>
+#endif
+
+#ifndef _BOOST_SERIALIZATION_LIST_HPP_
+#include <boost/serialization/list.hpp>
+#endif
+
+#ifndef _BOOST_SERIALIZATION_UTILITY_HPP_
+#include <boost/serialization/utility.hpp>
+#endif
+
 namespace SBL
 {
 
@@ -54,24 +73,24 @@ namespace SBL
     class T_Molecular_structure_classifier_module;
 
     /**
-       \addModule{Molecular_structure_classifier, T_Molecular_structure_classifier_module,
+       \sbl_add_module{Molecular_structure_classifier, T_Molecular_structure_classifier_module,
        Module classifying the particles of a molecular structure following their system's labels.,
 
        \details Classifying atoms and contacts between atoms has two aspects:       
 
        \li the geometric models level: one wishes to find all the
        contacts in a molecular model. The
-       \refPackage{Molecular_model_classifier} provides different
+       \sbl_ref_package{Molecular_model_classifier} provides different
        geometric model classifiers. In particular\, the
        SBL::CSB::T_Molecular_model_classifier_for_alpha_complex class
-       is used when the geometric model is an \eql{\alpha}-complex.
+       is used when the geometric model is an \sbl_eql{\alpha}-complex.
 
        \li the systems level: one wishes to find all the particles
        belonging to a given partner\, or all contacts between particles of
        two different partners. The
-       \refPackage{Molecular_structure_classifier} provides the
-       SBL::CSB::T_Molecular_structure_classifier<\TParam{ParticleWithSystemLabelTraits}\,
-       \TParam{MolecularModelClassifier}> class to classify the particles
+       \sbl_ref_package{Molecular_structure_classifier} provides the
+       SBL::CSB::T_Molecular_structure_classifier<\sbl_tparam{ParticleWithSystemLabelTraits}\,
+       \sbl_tparam{MolecularModelClassifier}> class to classify the particles
        endowed with a partner's label. The second template parameter
        is a model classifier used to classify the contacts in the
        molecular model.
@@ -90,7 +109,7 @@ namespace SBL
        and
        T_Molecular_structure_classifier_module::get_extra_classifier
        . For moredetails on these primitive labels classifier\, see
-       \refPackage{MolecularSystemLabelsTraits}.
+       \sbl_ref_package{MolecularSystemLabelsTraits}.
 
 
        \tparam ModuleTraits Traits class defining the type
@@ -453,7 +472,35 @@ namespace SBL
     T_Molecular_structure_classifier_module<ModuleTraits>::
     report(const std::string& prefix)
     {
-      Base::report(prefix);
+
+      std::list<std::pair<std::string, std::list<typename Molecular_structure_classifier::Particle> > > particles_by_label;
+
+      for (typename Molecular_structure_classifier::Partner_labels_forest::Primitive_labels_iterator 
+	     it = this->m_structure_classifier->get_partners_forest().primitive_labels_begin();
+	   it !=  this->m_structure_classifier->get_partners_forest().primitive_labels_end();
+	   ++it)
+	{
+	  particles_by_label.push_back(std::pair<std::string, std::list<typename Molecular_structure_classifier::Particle> >());
+	  typename Molecular_structure_classifier::Partner_labels_traits::Label label = *it;
+	  particles_by_label.back().first = Molecular_structure_classifier::Partner_labels_traits::to_string(label);
+	  std::vector<typename Molecular_structure_classifier::Particle_handle> particles;
+	  this->m_structure_classifier->get_particles(label, std::back_inserter(particles));
+	  for(unsigned i = 0; i < particles.size(); i++)
+	    particles_by_label.back().second.push_back(*particles[i]);
+	    
+	}
+
+      // output
+      std::stringstream fss;
+      fss << prefix << "_molecular_structure_classifier_report.xml";
+      std::ofstream ofs(fss.str().c_str());
+      assert(ofs.good());
+      // scope to close the archive before the file handle
+      {
+	boost::archive::xml_oarchive oa(ofs);
+	oa << boost::serialization::make_nvp("particles_by_label", particles_by_label);
+      }
+      ofs.close();
     }
 
     template <class ModuleTraits>

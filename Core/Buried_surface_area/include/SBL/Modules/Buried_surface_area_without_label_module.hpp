@@ -60,15 +60,15 @@ namespace SBL
     class T_Buried_surface_area_without_label_module;
 
     /**
-       \addModule{Buried_surface_area, T_Buried_surface_area_without_label_module,
+       \sbl_add_module{Buried_surface_area, T_Buried_surface_area_without_label_module,
        Module building the buried surface area of a partner from the alpha-complex of a molecular model.,
 
-       \details It builds from an input \eql{\alpha}-complex of type
+       \details It builds from an input \sbl_eql{\alpha}-complex of type
        SBL::Modules::T_Buried_surface_area_without_label_module::Alpha_complex\,
        an object of type
        SBL::Modules::T_Buried_surface_area_without_label_module::Buried_surface_area:
        it is a functor that returns the buried surface area of the
-       input \eql{\alpha}-complex restricted to a partner defined by
+       input \sbl_eql{\alpha}-complex restricted to a partner defined by
        an input predicate of type
        SBL::Modules::T_Buried_surface_area_without_label_module::Is_in_partner. This
        predicate simply checks that an input particle is in the
@@ -76,10 +76,10 @@ namespace SBL
        SBL::Modules::T_Buried_surface_area_with_labels_module\, this
        module computes the buried surface area of only one partner.
 
-       The input \eql{\alpha}-complex can be set using the method
+       The input \sbl_eql{\alpha}-complex can be set using the method
        SBL::Modules::T_Buried_surface_area_without_label_module::get_alpha_complex\,
        that returns a reference over a pointer on the input
-       \eql{\alpha}-complex.
+       \sbl_eql{\alpha}-complex.
 
        The input partner's predicate be set using the method
        SBL::Modules::T_Buried_surface_area_without_label_module::get_is_in_partner\,
@@ -131,7 +131,7 @@ namespace SBL
 
     private:
 
-      //! Input \eql{\alpha}-complex.
+      //! Input \sbl_eql{\alpha}-complex.
       Alpha_complex*       m_alpha_complex;
 
       //! Predicate checking that an input particled is in a given partner.
@@ -168,7 +168,7 @@ namespace SBL
     
     public:
 
-      //! Reference to a pointer over the input \eql{\alpha}-complex.
+      //! Reference to a pointer over the input \sbl_eql{\alpha}-complex.
       inline Alpha_complex*& get_alpha_complex(void);
 
       //! Reference to the input predicate.

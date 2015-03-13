@@ -60,7 +60,7 @@ namespace SBL
   {
 
     /**
-       \addPackageComponent{MolecularSystemLabelsTraits, Extra_label_traits,
+       \sbl_add_package_main_class{MolecularSystemLabelsTraits, Extra_label_traits,
        Traits class defining one extra's label.,
        Traits class defining one extra's label.
        }

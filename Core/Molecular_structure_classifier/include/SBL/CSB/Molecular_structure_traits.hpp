@@ -68,10 +68,10 @@ namespace SBL
 	      class MolecularModel>      class T_Molecular_structure_traits;
     
     /**
-       \addPackageComponent{Molecular_structure_classifier, T_Molecular_structure_traits,
+       \sbl_add_package_main_class{Molecular_structure_classifier, T_Molecular_structure_traits,
        Traits clas defining types used for the Molecular Structure Classifier,
 
-       \tparam ParticleWithSystemLabelTraits Model of \refPackage{ParticleTraits} with system's labels information.
+       \tparam ParticleWithSystemLabelTraits Model of \sbl_ref_package{ParticleTraits} with system's labels information.
 
        \tparam MolecularStructure Geometric model of a molecule where particles have a system's label.
        }

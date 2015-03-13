@@ -40,8 +40,6 @@
  
    <b>External Dependency list</b> : 
 
-   \li boost/graph
-
    \li boost/serialize
 */
 

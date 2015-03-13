@@ -29,6 +29,7 @@ private:
   boost::program_options::options_description options;
   SBL::Models::T_PDB_file_loader<> *file_loader;
   std::vector<char> chain_ids;
+  std::string outdir_and_prefix;
 
   // take care of running and parsing the alignment
   Alignment_algorithm *aligner;
@@ -39,6 +40,7 @@ private:
   
   // amino acid one-letter representation
   std::vector<std::pair<char, char> > residue_matches;
+  std::vector<std::pair<std::string, std::string> >   residue_seq_pos_matches;
   std::vector<std::pair<char, char> > residue_mismatches;
   std::vector<std::pair<char, char> > residue_gap_mismatches;
   // atom serial number
@@ -64,24 +66,27 @@ public:
 			   Alignment_loader align_loader_ = Alignment_loader(),
 			   char gap_symbol_ = '-'
 			   ):
-    options(boost::program_options::options_description("PDB sequence alignment options")),
+    options(boost::program_options::options_description("General options")),
     file_loader(file_loader_),
     chain_ids(chain_ids_),
     aligner(aligner_),
     align_loader(align_loader_),
     gap_symbol(gap_symbol_),
     residue_matches(std::vector<std::pair<char, char> >()),
+    residue_seq_pos_matches(std::vector<std::pair<std::string, std::string> >()), 
     residue_mismatches(std::vector<std::pair<char, char> >()),
     residue_gap_mismatches(std::vector<std::pair<char, char> >()),
     atom_matches(std::vector<std::pair<unsigned, unsigned> >())
   {
+    
     this->options.add_options()
       ("help,h", "Print this help message")
-      ("chain-id,c", 
-       boost::program_options::value<std::vector<char> >(&this->chain_ids)->composing(), 
-       "Chains to be aligned (one per PDB file)");
-    // TODO: Does not work, see with Tom
-    this->file_loader->set_loaded_water(false);
+      // ("chain-id,c", boost::program_options::value<std::vector<char> >(&this->chain_ids)->composing(), 
+      // "Chains to be aligned (one per PDB file)")
+      ("output-dir-and-prefix", boost::program_options::value<std::string>(&this->outdir_and_prefix)->default_value(""),
+       "Output directory and file prefix as \"outdir/exp1_param1_\"");
+    
+    // this->file_loader->set_loaded_water(false);
 
   }
   
@@ -95,11 +100,15 @@ public:
   void align(void);
 
   // accessors
-  const std::vector<char> get_chain_ids(void)const{return this->chain_ids;}
+  const std::vector<char> get_chain_ids(void) const{return this->chain_ids;}
+  const std::string get_outdir_and_prefix(void) const{return this->outdir_and_prefix;}
 
   std::vector<std::pair<char, char> >& get_residue_matches(void){return this->residue_matches;}
   const std::vector<std::pair<char, char> >& get_residue_matches(void) const{return this->residue_matches;}
   unsigned get_number_of_residue_matches(){return this->residue_matches.size();}
+
+  std::vector<std::pair<std::string, std::string> >& get_residue_seq_pos_matches(void){return this->residue_seq_pos_matches;}
+  const std::vector<std::pair<std::string, std::string> >& get_residue_seq_pos_matches(void) const{return this->residue_seq_pos_matches;}
 
   std::vector<std::pair<char, char> >& get_residue_mismatches(void){return this->residue_mismatches;}
   const std::vector<std::pair<char, char> >& get_residue_mismatches(void) const{return this->residue_mismatches;}
@@ -127,7 +136,6 @@ T_PDB_sequence_alignment<Alignment_traits>::_t_to_o =
   ("TRP",'W') ("TYR",'Y');
 
 
-
 template <class Alignment_traits>
 void 
 T_PDB_sequence_alignment<Alignment_traits>::parse_command_line(int argc, char **argv)
@@ -135,9 +143,9 @@ T_PDB_sequence_alignment<Alignment_traits>::parse_command_line(int argc, char **
   std::string error_msg;  
   
   // options from the file_loader
-  boost::program_options::options_description desc = *(this->file_loader->get_options());
+  boost::program_options::options_description desc = this->options;
   // add extra options
-  desc.add(this->options);
+  desc.add(this->file_loader->add_options());
   desc.add(this->aligner->get_options());
     
   // parse and store values
@@ -169,8 +177,17 @@ T_PDB_sequence_alignment<Alignment_traits>::parse_command_line(int argc, char **
       exit(EXIT_FAILURE);
     }
   
-  // get_options() sets load_water to true, so we set it off here
+  // get_options() reinitializes set_loaded_water to true, so we set it off here
   this->file_loader->set_loaded_water(false);
+  
+  // we can only align two chains
+  for(int i = 0; i < 2 ; i++)
+    {
+      std::string tmp_chain_id = this->file_loader->get_loaded_chains(i);
+      assert(tmp_chain_id != ""); 
+      // a chains consists in a single character
+      this->chain_ids.push_back(tmp_chain_id[0]);
+    }
 }
 
 
@@ -274,7 +291,7 @@ T_PDB_sequence_alignment<Alignment_traits>::_match_atoms_serial_numbers(Molecula
 {
   assert(rit1->residue_name() == rit2->residue_name());
 
-  if (! (rit1->number_of_atoms() == rit2->number_of_atoms()))
+  if (rit1->number_of_atoms() != rit2->number_of_atoms())
     {
       std::cerr << "WARNING: Number of atoms mismatch between residues " 
 		<< rit1->residue_sequence_number() << " and " 
@@ -290,7 +307,7 @@ T_PDB_sequence_alignment<Alignment_traits>::_match_atoms_serial_numbers(Molecula
   for(; ait1 != rit1->atoms_end(); ++ait1, ++ait2)
     {
       this->atom_matches.push_back(std::make_pair<unsigned, unsigned>(ait1->atom_serial_number(), 
-								       ait2->atom_serial_number()));
+								      ait2->atom_serial_number()));
       //DEBUG
       //std::cout << "   " << ait1->atom_name() << " " << ait1->atom_serial_number() 
       //	<< " <-> " << ait2->atom_name() << " " << ait2->atom_serial_number() 
@@ -319,15 +336,33 @@ T_PDB_sequence_alignment<Alignment_traits>::_match_residues_and_atoms(std::vecto
   for (unsigned i = 0; i < aligned_sequences[0].size(); i++)
     {
       // residue match: match the atoms, go to next residue in the PDB
-      if (aligned_sequences[0][i] == aligned_sequences[1][i]){
-	assert(rit1 != mol_chain_1.residues_end());
-	assert(rit2 != mol_chain_2.residues_end());
-	this->residue_matches.push_back(std::make_pair<char, char>(this->_three_letters_to_one_letter_aa_code(rit1->residue_name()), 
-								   this->_three_letters_to_one_letter_aa_code(rit2->residue_name())));
-	this->_match_atoms_serial_numbers(rit1, rit2);
-	++rit1;
-	++rit2;
-      }
+      if (aligned_sequences[0][i] == aligned_sequences[1][i])
+	{
+	  assert(rit1 != mol_chain_1.residues_end());
+	  assert(rit2 != mol_chain_2.residues_end());
+	  this->residue_matches.push_back(std::make_pair<char, char>(this->_three_letters_to_one_letter_aa_code(rit1->residue_name()), 
+								     this->_three_letters_to_one_letter_aa_code(rit2->residue_name())));
+	
+	  std::stringstream ss;
+	  if (rit1->insertion_code() == ' ')
+	    ss << rit1->residue_sequence_number() << ".-";
+	  else
+	    ss << rit1->residue_sequence_number() << "." << rit1->insertion_code();
+	  std::string position1 = ss.str();
+	  
+	  ss.str("");
+	  ss.clear();
+	  if (rit2->insertion_code() == ' ')
+	    ss << rit2->residue_sequence_number() << ".-";
+	  else
+	    ss << rit2->residue_sequence_number() << "." << rit2->insertion_code();
+	  std::string position2 = ss.str();
+	  this->residue_seq_pos_matches.push_back(std::make_pair<std::string, std::string>(position1, 
+											   position2));
+	  this->_match_atoms_serial_numbers(rit1, rit2);
+	  ++rit1;
+	  ++rit2;
+	}
       // gap in sequence 0: only move to the next residue in the PBD of sequence 1
       else if (aligned_sequences[0][i] == this->align_loader.get_gap_symbol())
 	{

@@ -75,7 +75,7 @@ namespace SBL
     template <class Sphere3, class Point3> class T_Spheres_3_file_loader;
 
     /**
-       \addLoader{FileLoader, T_Spheres_3_file_loader,       
+       \sbl_add_loader{FileLoader, T_Spheres_3_file_loader,       
        Loader for one or more txt files listing 3D spheres,
 
        \details It simply loads one or more files listing 3D spheres
@@ -84,7 +84,7 @@ namespace SBL
        href="http://www.cgal.org">CGAL</a> library\, even if the
        spheres are describes with their radius in the input file\, the
        squared radius is stored in the objects of type
-       \TParam{Sphere3}
+       \sbl_tparam{Sphere3}
        
        \tparam Sphere3  Representation of a 3D sphere\, that should be constructible from its center and its radius.
        

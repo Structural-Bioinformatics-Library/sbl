@@ -11,6 +11,7 @@ body {
 	counter-reset: example;
 	counter-reset: definition;
 	counter-reset: problem;
+	counter-reset: equation;
 }
 
 div {
@@ -1256,4 +1257,17 @@ div.problem:before {
 	font-weight: bold;
 	text-decoration: underline;
 	content: "Problem " counter(problem) ".";
+}
+
+
+div.equation {
+        counter-increment: equation;
+	font-weight: italic;
+	background-color: silver;
+}
+
+div.equation:before {
+	font-weight: bold;
+	text-decoration: underline;
+	content: "Equation " counter(equation) ".";
 }
