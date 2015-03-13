@@ -104,9 +104,9 @@ namespace SBL
 
       public:
 
-	Weighted_point operator()(const typename Base::Particle_base& P, const FT& added_weight)const
+	Weighted_point operator()(const typename Base::Particle_type& P)const
 	{
-	  FT w = P.get_annotations().radius + added_weight;
+	  FT w = P.get_annotations().radius;
 	  w *= w;
 	  return Weighted_point(Point_3(P.x(), P.y(), P.z()), w);
 	}
@@ -152,7 +152,7 @@ namespace SBL
 	double y = CGAL::to_double(p.y());
 	double z = CGAL::to_double(p.z());
 	drawer << "graphics top sphere {" << x << " " << y << " " << z 
-	       << "} radius " << CGAL::to_double(p.get_annotations().radius) + drawer.get_added_radius() << " resolution " << drawer.get_vertex_resolution()
+	       << "} radius " << CGAL::to_double(p.get_annotations().radius) << " resolution " << drawer.get_vertex_resolution()
 	       << "\n";
       }
       template <class InputIterator>
@@ -174,7 +174,7 @@ namespace SBL
 	double x = CGAL::to_double(p.x());
 	double y = CGAL::to_double(p.y());
 	double z = CGAL::to_double(p.z());
-	double w = CGAL::to_double(p.get_annotations().radius + drawer.get_added_radius());
+	double w = CGAL::to_double(p.get_annotations().radius);
 	drawer << "cgolist.extend([COLOR, " << drawer.get_default_color().template get<0>() << ", " << drawer.get_default_color().template get<1>() << ", " << drawer.get_default_color().template get<2>() << ", SPHERE, " << x << ", " << y << ", " << z << ", " << w << "])\n";
       }
       template <class InputIterator>
@@ -186,7 +186,7 @@ namespace SBL
 	    double x = CGAL::to_double((*it).x());
 	    double y = CGAL::to_double((*it).y());
 	    double z = CGAL::to_double((*it).z());
-	    double w = CGAL::to_double((*it).get_annotations().radius + drawer.get_added_radius());
+	    double w = CGAL::to_double((*it).get_annotations().radius);
 	    drawer << ", SPHERE, " << x << ", " << y << ", " << z << ", " << w;
 	  }
 	drawer << "])\n";

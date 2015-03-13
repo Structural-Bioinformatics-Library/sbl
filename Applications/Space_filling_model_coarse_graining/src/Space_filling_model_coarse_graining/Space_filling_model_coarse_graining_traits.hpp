@@ -97,7 +97,7 @@ struct T_Space_filling_model_coarse_graining_traits;
 
    \tparam AnnotationLoaders It follows the concept \sbl_ref_package{ParticleAnnotator}.
 
-   \tparam ParticleType It can be either the Particle_base type defined in the concept of \sbl_ref_package{ParticleTraits}\, or a pure geometric type such as the class <a href="http://doc.cgal.org/latest/Triangulation_2/classCGAL_1_1Weighted__point.html"> Weighted_point </a> from the <a href="http://www.cgal.org">CGAL</a> library.
+   \tparam ParticleType It can be either the Particle_type type defined in the concept of \sbl_ref_package{ParticleTraits}\, or a pure geometric type such as the class <a href="http://doc.cgal.org/latest/Triangulation_2/classCGAL_1_1Weighted__point.html"> Weighted_point </a> from the <a href="http://www.cgal.org">CGAL</a> library.
 
    \tparam AlphaComplex It can be either the class SBL::CSB::T_Alpha_complex_of_molecular_model\, or one of the models following the concept <a href="http://doc.cgal.org/latest/Alpha_shapes_3/index.html">AlphaShape3</a> of the <a href="http://www.cgal.org">CGAL</a> library.
    

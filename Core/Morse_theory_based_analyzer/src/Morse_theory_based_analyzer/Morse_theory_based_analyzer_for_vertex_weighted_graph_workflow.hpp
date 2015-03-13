@@ -49,15 +49,15 @@ private:
 
   SBL::Modules::Module_based_workflow         m_workflow;
   Workflow_vertex                             m_MSW;
+  Graph_loader*                               m_graph_loader;
+  MTB_analyzer_module*                        m_MSW_module;
+
 public:
 
-  static inline void set_graph(SBL::Modules::Loader_base& loader, SBL::Modules::Module_base& module)
+  inline void set_graph(void)
   {
-    Graph_loader& graph_loader = (Graph_loader&)loader;
-    MTB_analyzer_module& MSW_module = (MTB_analyzer_module&)module;
-
-    MSW_module.get_weighted_graph() = &graph_loader.get_graph();
-    MSW_module.get_Morse_function() = new typename MTB_analyzer_module::Morse_function();
+    m_MSW_module->get_weighted_graph() = &m_graph_loader->get_graph();
+    m_MSW_module->get_Morse_function() = new typename MTB_analyzer_module::Morse_function();
   }
 
   inline T_Morse_theory_based_analyzer_for_vertex_weighted_graph_workflow(const std::string& application_name, const std::string& specific_help) 
@@ -65,20 +65,20 @@ public:
   {
     this->m_workflow.add_helper(application_name + " is an application to make clusters of points from a computed weighted_graph.\n" + specific_help);
 
-    Workflow_vertex graph_loader = this->m_workflow.template register_loader<Graph_loader>("Graph Loader");
+    m_graph_loader = this->m_workflow.template register_loader<Graph_loader>("Graph Loader");
 
     this->m_MSW = this->m_workflow.template register_module<MTB_analyzer_module>("Morse Theory Based Analysis");
-    this->m_workflow.make_loader_flow(graph_loader, this->m_MSW, &set_graph, "weighted graph");
-
+    m_MSW_module = (MTB_analyzer_module*)&this->m_workflow.get_module(this->m_MSW);
+    this->m_workflow.set_start_module(this->m_MSW);
     this->m_workflow.set_end_module(this->m_MSW);
   }
 
   inline void start(int argc, char *argv[])
   {
-    this->m_workflow.parse_command_line(argc, argv);  
+    this->m_workflow.parse_command_line(argc, argv); 
+    this->m_workflow.load();  
+    this->set_graph(); 
     this->m_workflow.start();  
-
-    // this->m_workflow.get_module(this->m_MSW).get_Morse_theory_based_analyzer().get_connected_component_before_death();
     
   }
 };//end Workflow

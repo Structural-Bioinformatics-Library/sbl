@@ -20,8 +20,8 @@
 class Particle_traits : public SBL::Models::Default_annotated_atom_with_epick_traits
 {
 public:
-  typedef SBL::CADS::T_Union_find_specializes<Default_annotated_atom_with_epick_traits::Particle_base> Union_find;
-  typedef Union_find::Vertex                                                                 Particle_base;
+  typedef SBL::CADS::T_Union_find_specializes<Default_annotated_atom_with_epick_traits::Particle_type> Union_find;
+  typedef Union_find::Vertex                                                                 Particle_type;
 };
 
 typedef SBL::Models::T_PDB_file_loader<Particle_traits::Molecular_system>                      PDB_file_loader;
@@ -44,11 +44,11 @@ int main(int argc, char *argv[]){
 
   //Annotates the loaded atoms.
   Annotations_loader annotator;
-  std::vector<Particle_traits::Particle_base> atoms;
+  std::vector<Particle_traits::Particle_type> atoms;
   for(Particle_traits::Molecular_system::Model::Atoms_iterator it = loader.get_data().get_model(loader.get_model_number()).atoms_begin(); 
       it != loader.get_data().get_model(loader.get_model_number()).atoms_end(); it++)
     {
-      atoms.push_back(Particle_traits::Particle_base());
+      atoms.push_back(Particle_traits::Particle_type());
       atoms.back().build(*it);
     }
   for(unsigned i = 0; i < atoms.size(); i++)
@@ -58,7 +58,6 @@ int main(int argc, char *argv[]){
   //system, with an expanded radius of 1.4 A, corresponding to the
   //Solvent Accessible Surface model.
   Triangulation T;
-  T.set_added_radius(loader.get_radius_of_water_probe());
   T.insert(atoms.begin(), atoms.end());
   Alpha_complex A(T);
 
@@ -66,13 +65,13 @@ int main(int argc, char *argv[]){
   Particle_traits::Union_find uf;
   for(Alpha_complex::Finite_vertices_iterator it = A.finite_vertices_begin(); 
       it != A.finite_vertices_end(); it++)
-    uf.make_set(&*it);
+    uf.make_set(&(*it).get_particle());
 
   for(Alpha_complex::Finite_edges_iterator it = A.finite_edges_begin(); 
       it != A.finite_edges_end(); it++)
     if(A.classify(*it) != Alpha_complex::EXTERIOR)
-      uf.union_sets(&*(*it).first->vertex((*it).second), 
-		    &*(*it).first->vertex((*it).third));
+      uf.union_sets(&(*it).first->vertex((*it).second)->get_particle(), 
+		    &(*it).first->vertex((*it).third)->get_particle());
 
   std::cout << "number of connected components: " << uf.get_number_of_independent_sets() << std::endl;
 

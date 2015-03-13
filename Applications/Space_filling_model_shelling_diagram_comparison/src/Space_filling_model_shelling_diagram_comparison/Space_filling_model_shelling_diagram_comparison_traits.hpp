@@ -80,7 +80,7 @@ struct T_Space_filling_model_shelling_diagram_comparison_traits
   typedef ParticleTraits                                            Particle_traits;
 
   //! Representation of a particle of the molecular structure (see \sbl_ref_package{ParticleTraits}).
-  typedef typename ParticleTraits::Particle_base                    Particle;
+  typedef typename ParticleTraits::Particle_type                    Particle;
 
   //! \copydoc SBL::CADS::T_Cell_complex_shelling_diagram
   typedef SBL::CADS::T_Cell_complex_shelling_diagram<Particle>      Atom_shelling_forest;

@@ -145,7 +145,7 @@ struct T_Space_filling_model_shelling_diagram_surface_encoding_traits
 
   //! \brief Container for the input particles (atoms or pseudo-atoms).
   //! \details See \sbl_ref_package{ParticleTraits} for more details.
-  typedef typename std::vector<typename Particle_traits::Particle_base>           Particles_container;
+  typedef typename std::vector<typename Particle_traits::Particle_type>           Particles_container;
 
   //! \copydoc SBL::CSB::T_Alpha_complex_of_molecular_model
   typedef SBL::CSB::T_Alpha_complex_of_molecular_model<Particle_traits>           Alpha_complex;
@@ -183,7 +183,7 @@ private:
   
   typename PartnerLabelsTraits::Label    m_label_other;
   
-  std::set<typename Molecular_structure_classifier::Particle_handle_with_order> m_interface;
+  std::set<typename Molecular_structure_classifier::Particle_vertex_handle_with_order> m_interface;
 
 public:
 

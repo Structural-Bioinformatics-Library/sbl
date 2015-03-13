@@ -102,17 +102,15 @@ struct Alpha_complex_input_builder
   inline void operator()(File_loader& file_loader, unsigned i, AlphaComplexModule& module)
   {
     module.get_triangulation().clear();
-    module.get_particles().clear();
     std::copy(file_loader.get_data(i).begin(), file_loader.get_data(i).end(),
-	      std::back_inserter(module.get_particles()));
-    module.get_triangulation().set_added_radius(file_loader.get_radius_of_water_probe());  
+	      std::back_inserter(*module.get_particles()));
     module.set_module_instance_name(file_loader.get_name(i));
   }
 };//end struct Alpha_complex_input_builder
 
 typedef T_Space_filling_model_coarse_graining_traits<File_loader,
 						     Annotations_loader,
-						     Particle_traits::Particle_base,
+						     Particle_traits::Particle_type,
 						     Alpha_complex, Alpha_complex_input_builder>  Traits;
 typedef T_Space_filling_model_coarse_graining_workflow<Traits, boost::archive::xml_oarchive>                   Workflow;
 

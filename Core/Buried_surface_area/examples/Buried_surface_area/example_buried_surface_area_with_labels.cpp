@@ -44,7 +44,7 @@ int main(int argc, char *argv[]){
 
   //Annotates the loaded atoms.
   Annotations_loader annotator;
-  std::vector<Particle_traits::Particle_base> atoms(loader.get_data().get_model(loader.get_model_number()).atoms_begin(),
+  std::vector<Particle_traits::Particle_type> atoms(loader.get_data().get_model(loader.get_model_number()).atoms_begin(),
 						    loader.get_data().get_model(loader.get_model_number()).atoms_end());
   for(unsigned i = 0; i < atoms.size(); i++)
     annotator(atoms[i]);
@@ -53,7 +53,6 @@ int main(int argc, char *argv[]){
   //system, with an expanded radius of 1.4 A, corresponding to the
   //Solvent Accessible Surface model.
   Triangulation T;
-  T.set_added_radius(loader.get_radius_of_water_probe());
   T.insert(atoms.begin(), atoms.end());
   Alpha_complex A(T);
 
@@ -62,7 +61,7 @@ int main(int argc, char *argv[]){
   SBL::Models::No_label_traits::Primitive_label_classifier    no_label_classifier;
   SBL::Models::Extra_label_traits::Primitive_label_classifier extra_label_classifier;
   for(Alpha_complex::Finite_vertices_iterator it = A.finite_vertices_begin(); it != A.finite_vertices_end(); it++)
-    it->set_system_label(chain_label_classifier, no_label_classifier, extra_label_classifier);
+    it->get_particle().set_system_label(chain_label_classifier, no_label_classifier, extra_label_classifier);
 
   //Compute BSA  
   Buried_surface_area bsa(A);

@@ -34,14 +34,6 @@ typedef SBL::Modules::T_Alpha_complex_of_molecular_model_module<Traits>      Alp
 typedef SBL::Modules::T_Union_of_balls_boundary_3_module<Traits>             Boundary_module;
 
 //Joints
-void set_spheres(SBL::Modules::Loader_base& loader, SBL::Modules::Module_base& module)
-{
-  Traits::File_loader& file_loader = (Traits::File_loader&)loader;
-  Alpha_complex_module& alpha_complex_module = (Alpha_complex_module&)module;
-  
-  std::copy(file_loader.get_data().begin(), file_loader.get_data().end(),
-	    std::back_inserter(alpha_complex_module.get_particles()));
-}
 void set_alpha_complex(SBL::Modules::Module_base& module_in, SBL::Modules::Module_base& module_out)
 {
   Alpha_complex_module& alpha_complex_module = (Alpha_complex_module&)module_in;
@@ -53,16 +45,22 @@ void set_alpha_complex(SBL::Modules::Module_base& module_in, SBL::Modules::Modul
 int main(int argc, char *argv[]){
 
   SBL::Modules::Module_based_workflow workflow;
-  SBL::Modules::Module_based_workflow::Vertex file_loader = workflow.register_loader<Traits::File_loader>("File Loader");
-  SBL::Modules::Module_based_workflow::Vertex alpha_complex_module = workflow.register_module<Alpha_complex_module>("Alpha Complex");
-  workflow.make_loader_flow(file_loader, alpha_complex_module, &set_spheres, "spheres");
+  Traits::File_loader* spheres_loader = workflow.register_loader<Traits::File_loader>("File Loader");
+  SBL::Modules::Module_based_workflow::Vertex alpha_complex_vertex = workflow.register_module<Alpha_complex_module>("Alpha Complex");
+  workflow.set_start_module(alpha_complex_vertex);
 
-  SBL::Modules::Module_based_workflow::Vertex boundary_module = workflow.register_module<Boundary_module>("Boundary");
-  workflow.make_module_flow(alpha_complex_module, boundary_module, &set_alpha_complex, "alpha-complex");
+  SBL::Modules::Module_based_workflow::Vertex boundary_vertex = workflow.register_module<Boundary_module>("Boundary");
+  workflow.make_module_flow(alpha_complex_vertex, boundary_vertex, &set_alpha_complex, "alpha-complex");
 
-  workflow.set_end_module(boundary_module);
+  workflow.set_end_module(boundary_vertex);
 
   workflow.parse_command_line(argc, argv);
+  workflow.load();
+  Alpha_complex_module& alpha_complex_module = (Alpha_complex_module&)workflow.get_module(alpha_complex_vertex);
+  
+  alpha_complex_module.get_particles() = new Traits::Particles_container();
+  std::copy(spheres_loader->get_data().begin(), spheres_loader->get_data().end(),
+	    std::back_inserter(*alpha_complex_module.get_particles()));
   workflow.start();
 
   return 0;

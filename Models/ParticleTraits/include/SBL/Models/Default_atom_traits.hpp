@@ -89,7 +89,6 @@ namespace SBL
 
   namespace Models
   {
-
     //List of classes
     template <class NT> class T_Default_atom;
     template <class GeometricKernel, class SystemItems> struct T_Default_atom_traits;
@@ -306,8 +305,8 @@ namespace SBL
 
       public:
 
-	template <class System, class Point3>
-	void build(const ESBTL::Molecular_atom<System, Point3>& particle)
+	template <class ParticleType>
+	void build(const ParticleType& particle)
 	{
 	  if(this->m_is_built)
 	    return;
@@ -331,8 +330,7 @@ namespace SBL
 	  this->m_is_built = true;
 	}
 
-	template <class ParticleBase>
-	void build(const ParticleBase& particle)
+	void build(const Self& particle)
 	{
 	  //do not build this particle if it is already built or if
 	  //the input particle is not even built (this last case
@@ -359,6 +357,35 @@ namespace SBL
 	  this->m_system_index = particle.system_index();
 	  this->m_is_built = true;
 	}
+
+	// template <class ParticleBase>
+	// void build(const ParticleBase& particle)
+	// {
+	//   //do not build this particle if it is already built or if
+	//   //the input particle is not even built (this last case
+	//   //appears when creating a vector of particles, due to
+	//   //reserve of space memory in vectors)
+	//   if(this->m_is_built || !particle.m_is_built)
+	//     return;
+	//   this->m_is_fake = false;
+	//   this->m_is_atom = !particle.is_hetatm();
+	//   this->m_atom_serial_number = particle.atom_serial_number();
+	//   this->m_atom_name = particle.atom_name();
+	//   this->m_alternate_location = particle.alternate_location();
+	//   this->m_residue_name = particle.residue_name();
+	//   this->m_chain_identifier = particle.chain_identifier();
+	//   this->m_residue_sequence_number = particle.residue_sequence_number();
+	//   this->m_insertion_code = particle.insertion_code();
+	//   this->m_x = particle.x();
+	//   this->m_y = particle.y();
+	//   this->m_z = particle.z();
+	//   this->m_occupancy = particle.occupancy();
+	//   this->m_temperature_factor = particle.temperature_factor();
+	//   this->m_element = particle.element();
+	//   this->m_charge = particle.charge();
+	//   this->m_system_index = particle.system_index();
+	//   this->m_is_built = true;
+	// }
 
 	inline void build(void)
 	{
@@ -585,12 +612,12 @@ namespace SBL
 
       //! \brief Representation of a molecular system using the ESBTL library.
       typedef ESBTL::Molecular_system<SystemItems, 
-				      typename Geometric_kernel::Point_3> Molecular_system;
+       				      typename Geometric_kernel::Point_3> Molecular_system;
 
       //! \brief Representation of an atom of a molecular system.
       typedef typename Molecular_system::Atom                      Atom;
 
-      typedef T_Default_atom<FT>                                   Particle_base;
+      typedef T_Default_atom<FT>                                   Particle_type;
 
     public:
 

@@ -34,14 +34,13 @@ struct Alpha_complex_input_builder
   {
     assert(file_loader.get_data(i).has_model(file_loader.get_model_number()));
     typename Particle_traits::Default_atoms_builder()(file_loader.get_data(i).get_model(file_loader.get_model_number()),
-						      std::back_inserter(module.get_particles()));
-    module.get_triangulation().set_added_radius(file_loader.get_radius_of_water_probe());  
+						      std::back_inserter(*module.get_particles()));
   }
 };//end struct Alpha_complex_input_builder
 
 typedef T_Space_filling_model_coarse_graining_traits<File_loader,
 						     Annotations_loader,
-						     Particle_traits::Particle_base,
+						     Particle_traits::Particle_type,
 						     Alpha_complex, Alpha_complex_input_builder>  Traits;
 typedef T_Space_filling_model_coarse_graining_workflow<Traits, boost::archive::xml_oarchive>                   Workflow;
 

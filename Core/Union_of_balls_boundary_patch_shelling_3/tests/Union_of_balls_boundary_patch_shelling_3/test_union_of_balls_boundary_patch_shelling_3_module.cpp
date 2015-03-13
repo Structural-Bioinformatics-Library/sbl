@@ -31,15 +31,12 @@
 #include <SBL/Modules/Union_of_balls_boundary_3_module.hpp>
 #include <SBL/Modules/Union_of_balls_boundary_patch_shelling_3_module.hpp>
 #include <SBL/Modules/Module_based_workflow.hpp>
-#include <SBL/Models/System_labels_loop_specifier.hpp>
-#include <SBL/Models/Bicolor_interface_labels_loop_specifier.hpp>
+#include <SBL/Modules/Modules_collection.hpp>
 
 //Traits and Modules
 class Traits
 {
-
 public:
-  
   typedef SBL::Models::AB_label_traits                                            Partner_label_traits;
   typedef SBL::Models::Water_label_traits                                         Mediator_label_traits;
   typedef SBL::Models::No_label_traits                                            Extra_label_traits;
@@ -59,7 +56,7 @@ public:
 
   typedef SBL::Models::T_PDB_file_loader<Particle_traits::Molecular_system>       File_loader;
   typedef SBL::CSB::T_Alpha_complex_of_molecular_model<Particle_traits>           Alpha_complex;
-  typedef std::vector<Particle_traits::Particle_base>                             Particles_container;
+  typedef std::vector<Particle_traits::Particle_type>                             Particles_container;
 
   typedef SBL::CSB::T_Molecular_model_classifier_for_alpha_complex<Alpha_complex> Molecular_model_classifier;
 
@@ -75,7 +72,7 @@ public:
   public:
     Partner_label_traits::Label    m_label;
     Partner_label_traits::Label    m_label_other;
-    std::set<Molecular_structure_classifier::Particle_handle_with_order> m_interface;
+    std::set<Molecular_structure_classifier::Particle_vertex_handle_with_order> m_interface;
     inline Is_in_patch(Molecular_structure_classifier* classifier = NULL,
 		       Partner_label_traits::Label label = Partner_label_traits::Label(), 
 		       Partner_label_traits::Label label_other = Partner_label_traits::Label())
@@ -99,117 +96,192 @@ public:
     
   };//end class Is_in_patch
 };//end class Traits
-typedef SBL::Modules::T_Module_conjunction<Traits::File_loader, Traits::Annotations_loader>     Molecule_and_annotations_module;
-typedef SBL::Modules::T_Alpha_complex_of_molecular_model_module<Traits> Alpha_complex_module;
-typedef SBL::Modules::T_Module_conjunction<Alpha_complex_module, Traits::Labels_loader>         Alpha_complex_and_labels_module;
-typedef SBL::Modules::T_Molecular_structure_classifier_module<Traits>           Structure_classifier_module;
-typedef SBL::Modules::T_Union_of_balls_boundary_3_module<Traits>                Boundary_module;
-typedef SBL::Modules::T_Module_conjunction<Structure_classifier_module, Boundary_module>        Structure_classifier_and_boundary_module;
-typedef SBL::Modules::T_Union_of_balls_boundary_patch_shelling_3_module<Traits> Shelling_patch_module;
 
-//Joints
-void set_annotated_particles(SBL::Modules::Module_base& module_in, SBL::Modules::Module_base& module_out)
-{
-  Molecule_and_annotations_module& and_module = (Molecule_and_annotations_module&)module_in;
-  Alpha_complex_module& alpha_complex_module = (Alpha_complex_module&)module_out;
-  
-  std::copy(and_module.get_conjunction_1()->get_data().get_model(and_module.get_conjunction_1()->get_model_number()).atoms_begin(),
-	    and_module.get_conjunction_1()->get_data().get_model(and_module.get_conjunction_1()->get_model_number()).atoms_end(),
-	    std::back_inserter(alpha_complex_module.get_particles()));
-  
-  alpha_complex_module.get_triangulation().set_added_radius(and_module.get_conjunction_1()->get_radius_of_water_probe());    
 
-  for(unsigned i = 0; i < alpha_complex_module.get_particles().size(); i++)
-    (*and_module.get_conjunction_2())(alpha_complex_module.get_particles()[i]);
-}
+typedef SBL::Modules::T_Alpha_complex_of_molecular_model_module<Traits>                         Alpha_complex_module;
+typedef SBL::Modules::T_Molecular_structure_classifier_module<Traits>                           Structure_classifier_module;
 
-void set_alpha_complex_and_labels_for_structure_classifier(SBL::Modules::Module_base& module_in, SBL::Modules::Module_base& module_out)
-{
-  Alpha_complex_and_labels_module& and_module = (Alpha_complex_and_labels_module&)module_in;
-  Structure_classifier_module& structure_classifier_module = (Structure_classifier_module&)module_out;
-
-  structure_classifier_module.get_molecular_model() = &and_module.get_conjunction_1()->get_alpha_complex();
-  structure_classifier_module.get_partner_classifier() = &and_module.get_conjunction_2()->get_partner_classifier();
-  structure_classifier_module.get_mediator_classifier() = &and_module.get_conjunction_2()->get_mediator_classifier();
-  structure_classifier_module.get_extra_classifier() = &and_module.get_conjunction_2()->get_extra_classifier();
-}
-
-void set_acomplex_for_boundary(SBL::Modules::Module_base& module_in, SBL::Modules::Module_base& module_out)
-{
-  Alpha_complex_module& alpha_complex_module = (Alpha_complex_module&)module_in;
-  Boundary_module& boundary_module = (Boundary_module&)module_out;
-  
-  boundary_module.get_alpha_complex() = &alpha_complex_module.get_alpha_complex();
-}
-
-class Set_particles_for_acomplex_of_partner : public SBL::Models::T_System_labels_loop_specifier<Alpha_complex_module, Traits::Partner_label_traits>
+class Set_individual_particles_container_for_alpha_complex
 {
 public:
-  inline void update_module(SBL::Modules::Module_base& module_in, SBL::Modules::Module_base& module_out)
+  void operator()(Alpha_complex_module& alpha_complex_module, const std::vector<Traits::Alpha_complex::Particle_vertex_handle>& particles)const
   {
-    Structure_classifier_module& classifier_module = (Structure_classifier_module&)module_in;
-    Alpha_complex_module& alpha_complex_module = (Alpha_complex_module&)module_out;
-    
-    alpha_complex_module.get_triangulation().set_added_radius
-      (classifier_module.get_classifier().get_model_classifier().get_geometric_model().get_added_radius());
-    
-    std::vector<Traits::Alpha_complex::Vertex_handle> particles;
-    classifier_module.get_classifier().get_particles(this->get_system_label(), std::back_inserter(particles));
-    for(unsigned i = 0; i < particles.size(); i++)
+    alpha_complex_module.get_triangulation().clear();
+      alpha_complex_module.get_particles() = new Alpha_complex_module::Particles_container();
+      for(unsigned i = 0; i < particles.size(); i++)
       {
 	Traits::Alpha_complex::Vertex_handle v = alpha_complex_module.get_triangulation().insert(*particles[i]);
 	v->set_partner_label(particles[i]->get_partner_label());
       }    
+    Traits::Partner_label_traits::Label root = particles[0]->get_partner_label();
+    while(Traits::Partner_label_traits::get_parent_of(root) != root)
+      root = Traits::Partner_label_traits::get_parent_of(root);
+    alpha_complex_module.set_module_instance_name(Traits::Partner_label_traits::to_string(root));
   }
-};//end class Set_particles_for_acomplex_of_partner
+};
 
-class Set_is_in_patch_for_shelling_of_partner : public SBL::Models::T_Bicolor_interface_labels_loop_specifier<Shelling_patch_module, Traits::Partner_label_traits>
-{ 
+typedef SBL::Modules::T_Modules_collection<Alpha_complex_module,
+					   Set_individual_particles_container_for_alpha_complex> Alpha_complex_modules_collection;
+
+
+typedef SBL::Modules::T_Union_of_balls_boundary_3_module<Traits>                                Boundary_module;
+
+class Set_individual_alpha_complex_for_boundary
+{
 public:
-  inline void update_module(SBL::Modules::Module_base& module_in, SBL::Modules::Module_base& module_out)
+  void operator()(Boundary_module& boundary_module, Traits::Alpha_complex* alpha_complex)const
   {
-    Structure_classifier_and_boundary_module& and_module = (Structure_classifier_and_boundary_module&)module_in;
-    Shelling_patch_module& shelling_module = (Shelling_patch_module&)module_out;
-    
-    shelling_module.get_is_in_patch() = new Traits::Is_in_patch(&and_module.get_conjunction_1()->get_classifier(), 
-								this->get_first_partner_label(),
-								this->get_second_partner_label()); 
-    shelling_module.get_boundary() = &and_module.get_conjunction_2()->get_boundary();   
+    boundary_module.get_alpha_complex() = alpha_complex;
+
+    Traits::Partner_label_traits::Label root = alpha_complex->finite_vertices_begin()->get_partner_label();
+    while(Traits::Partner_label_traits::get_parent_of(root) != root)
+      root = Traits::Partner_label_traits::get_parent_of(root);
+    boundary_module.set_module_instance_name(Traits::Partner_label_traits::to_string(root));
   }
-};//end Set_is_in_patch_for_shelling_of_partner
+};
+
+  typedef SBL::Modules::T_Modules_collection<Boundary_module,
+					     Set_individual_alpha_complex_for_boundary> Boundary_modules_collection;
+
+typedef SBL::Modules::T_Module_conjunction<Structure_classifier_module, 
+					   Boundary_modules_collection>                         Structure_classifier_and_boundary_module;
+typedef SBL::Modules::T_Union_of_balls_boundary_patch_shelling_3_module<Traits>                 Shelling_patch_module;
+
+  struct Individual_shelling_patch_input
+  {
+    Traits::Union_of_balls_boundary_3*      boundary;
+    Traits::Molecular_structure_classifier* classifier;
+    Traits::Partner_label_traits::Label    first_partner_label;
+    Traits::Partner_label_traits::Label    second_partner_label;
+  };
+
+class Set_individual_boundary_for_shelling
+{
+public:
+  void operator()(Shelling_patch_module& shelling_module, Individual_shelling_patch_input& individual_input)const
+  {
+    shelling_module.get_is_in_patch() = new Traits::Is_in_patch(individual_input.classifier, 
+								individual_input.first_partner_label,
+								individual_input.second_partner_label);
+    shelling_module.get_boundary() = individual_input.boundary;
+    shelling_module.set_module_instance_name(Traits::Partner_label_traits::to_string(individual_input.first_partner_label) + 
+					     Traits::Partner_label_traits::to_string(individual_input.second_partner_label));
+  }
+};
+
+  typedef SBL::Modules::T_Modules_collection<Shelling_patch_module,
+					     Set_individual_boundary_for_shelling> Shelling_patch_modules_collection;
+
+//Joints
+void set_alpha_complex_for_structure_classifier(SBL::Modules::Module_base& module_in, SBL::Modules::Module_base& module_out)
+{
+  Alpha_complex_module& acomplex = (Alpha_complex_module&)module_in;
+  Structure_classifier_module& classifier_module = (Structure_classifier_module&)module_out;
+
+
+  classifier_module.get_molecular_model() = &acomplex.get_alpha_complex();
+}
+
+void set_particles_for_acomplex_of_partner(SBL::Modules::Module_base& module_in, SBL::Modules::Module_base& module_out)
+{
+  Structure_classifier_module& classifier_module = (Structure_classifier_module&)module_in;
+  Alpha_complex_modules_collection& alpha_complex_modules = (Alpha_complex_modules_collection&)module_out;
+
+
+  std::list<std::vector<Traits::Alpha_complex::Particle_vertex_handle> > all_particles;
+
+  SBL::CSB::T_Hierarchical_labels_forest<Traits::Partner_label_traits> forest;
+  for(SBL::CSB::T_Hierarchical_labels_forest<Traits::Partner_label_traits>::Root_labels_iterator 
+	it = forest.root_labels_begin(); it!= forest.root_labels_end(); it++)
+    {
+      all_particles.push_back(std::vector<Traits::Alpha_complex::Particle_vertex_handle>());
+      classifier_module.get_classifier().get_particles(*it, std::back_inserter(all_particles.back()));
+    }
+  alpha_complex_modules.set_individual_inputs(all_particles.begin(), all_particles.end());
+}
+
+void set_acomplex_for_boundary(SBL::Modules::Module_base& module_in, SBL::Modules::Module_base& module_out)
+{
+  Alpha_complex_modules_collection& alpha_complex_modules = (Alpha_complex_modules_collection&)module_in;
+  Boundary_modules_collection& boundary_modules = (Boundary_modules_collection&)module_out;
+
+  std::vector<Traits::Alpha_complex*> alpha_complexes;
+  for(unsigned i = 0; i < alpha_complex_modules.get_number_of_modules(); i++)
+    alpha_complexes.push_back(&alpha_complex_modules.get_module(i)->get_alpha_complex());
+  boundary_modules.set_individual_inputs(alpha_complexes.begin(), alpha_complexes.end());
+}
+
+void set_is_in_patch_for_shelling_of_partner(SBL::Modules::Module_base& module_in, SBL::Modules::Module_base& module_out)
+{
+  Structure_classifier_and_boundary_module& and_module = (Structure_classifier_and_boundary_module&)module_in;
+  Shelling_patch_modules_collection& shelling_modules = (Shelling_patch_modules_collection&)module_out;
+
+  std::list<Individual_shelling_patch_input> individual_inputs;
+
+  for(unsigned i = 0; i < and_module.get_conjunction_2()->get_number_of_modules(); i++)
+    for(unsigned j = 0; j < and_module.get_conjunction_2()->get_number_of_modules(); j++)
+      if(i != j)
+	{
+	  individual_inputs.push_back(Individual_shelling_patch_input());
+	  individual_inputs.back().boundary = &and_module.get_conjunction_2()->get_module(i)->get_boundary();
+	  individual_inputs.back().classifier = &and_module.get_conjunction_1()->get_classifier();
+
+	  Traits::Partner_label_traits::Label root_i = and_module.get_conjunction_2()->get_module(i)->get_boundary().get_alpha_complex().finite_vertices_begin()->get_partner_label();
+	  while(Traits::Partner_label_traits::get_parent_of(root_i) != root_i)
+	    root_i = Traits::Partner_label_traits::get_parent_of(root_i);
+	  individual_inputs.back().first_partner_label = root_i;
+
+	  Traits::Partner_label_traits::Label root_j = and_module.get_conjunction_2()->get_module(j)->get_boundary().get_alpha_complex().finite_vertices_begin()->get_partner_label();
+	  while(Traits::Partner_label_traits::get_parent_of(root_j) != root_j)
+	    root_j = Traits::Partner_label_traits::get_parent_of(root_j);
+	  individual_inputs.back().second_partner_label = root_j;	    
+	}
+  shelling_modules.set_individual_inputs(individual_inputs.begin(), individual_inputs.end()); 
+}
 
 int main(int argc, char *argv[]){
 
   SBL::Modules::Module_based_workflow workflow;
-  SBL::Modules::Module_based_workflow::Vertex file_loader = workflow.register_loader<Traits::File_loader>("File Loader");
-  SBL::Modules::Module_based_workflow::Vertex annotations_loader = workflow.register_loader<Traits::Annotations_loader>("Annotations Loader");
-  SBL::Modules::Module_based_workflow::Vertex file_and_annotations = workflow.make_conjunction<Traits::File_loader, Traits::Annotations_loader>(file_loader, annotations_loader);
+  Traits::Annotations_loader* annotator = workflow.register_loader<Traits::Annotations_loader>("Annotations Loader");
+  Traits::File_loader* molecule_loader = workflow.register_loader<Traits::File_loader>("Molecule File Loader");
+  Traits::Labels_loader* labels_loader = workflow.register_loader<Traits::Labels_loader>("Labels Loader");
 
-  SBL::Modules::Module_based_workflow::Vertex acomplex = workflow.register_module<Alpha_complex_module>("Alpha Complex");
-  workflow.make_module_flow(file_and_annotations, acomplex, &set_annotated_particles, "annotated particles");
+  SBL::Modules::Module_based_workflow::Vertex alpha_complex_vertex = workflow.register_module<Alpha_complex_module>("Alpha Complex");
+  workflow.set_start_module(alpha_complex_vertex);
 
-  SBL::Modules::Module_based_workflow::Vertex labels_loader = workflow.register_loader<Traits::Labels_loader>("Labels Loader");
+  SBL::Modules::Module_based_workflow::Vertex structure_classifier_vertex = workflow.register_module<Structure_classifier_module>("Structure Classifier");
+  workflow.make_module_flow(alpha_complex_vertex, structure_classifier_vertex, &set_alpha_complex_for_structure_classifier, "alpha-complex and labels");
 
-  SBL::Modules::Module_based_workflow::Vertex alpha_complex_and_labels = workflow.make_conjunction<Alpha_complex_module, Traits::Labels_loader>(acomplex, labels_loader);
+  SBL::Modules::Module_based_workflow::Vertex acomplexps = workflow.register_module<Alpha_complex_modules_collection>("Alpha Complex (loop over root partner labels)");
+  workflow.make_module_flow(structure_classifier_vertex, acomplexps, &set_particles_for_acomplex_of_partner, "root partners");
 
-  SBL::Modules::Module_based_workflow::Vertex sclassifier = workflow.register_module<Structure_classifier_module>("Structure Classifier");
-  workflow.make_module_flow(alpha_complex_and_labels, sclassifier, &set_alpha_complex_and_labels_for_structure_classifier, "alpha-complex and labels");
+  SBL::Modules::Module_based_workflow::Vertex boundaryps = workflow.register_module<Boundary_modules_collection>("Boundary of Partner (loop over alpha-complexes)");
+  workflow.make_module_flow(acomplexps, boundaryps, &set_acomplex_for_boundary, "alpha-complex of partner");
 
-  SBL::Modules::Module_based_workflow::Vertex acomplexp = workflow.copy_module(acomplex, "Alpha Complex of Partner");
-  workflow.make_module_loop_flow(sclassifier, acomplexp, Set_particles_for_acomplex_of_partner(), "root partners");
+  SBL::Modules::Module_based_workflow::Vertex classifier_and_boundary = workflow.make_conjunction<Structure_classifier_module, Boundary_modules_collection>(structure_classifier_vertex, boundaryps);
+    
+  SBL::Modules::Module_based_workflow::Vertex shellingps = workflow.register_module<Shelling_patch_modules_collection>("Shelling of Patch at Interface (loop over pairs of boundaries)");
+  workflow.make_module_flow(classifier_and_boundary, shellingps, &set_is_in_patch_for_shelling_of_partner, "boundary and interfaces");
 
-  SBL::Modules::Module_based_workflow::Vertex boundaryp = workflow.register_module<Boundary_module>("Boundary of Partner");
-  workflow.make_module_flow(acomplexp, boundaryp, &set_acomplex_for_boundary, "alpha-complex of partner");
-  
-  SBL::Modules::Module_based_workflow::Vertex sclassifier_and_boundary = workflow.make_conjunction<Structure_classifier_module, Boundary_module>(sclassifier, boundaryp);
-  
-  
-  SBL::Modules::Module_based_workflow::Vertex shellingp = workflow.register_module<Shelling_patch_module>("Shelling of Patch at Interface");
-  workflow.make_module_loop_flow(sclassifier_and_boundary, shellingp, Set_is_in_patch_for_shelling_of_partner(), "interfaces and boundary of partner");
-
-  workflow.set_end_module(shellingp);
+  workflow.set_end_module(shellingps);
 
   workflow.parse_command_line(argc, argv);
+  workflow.load();
+
+  Alpha_complex_module& alpha_complex_module = (Alpha_complex_module&)workflow.get_module(alpha_complex_vertex);
+
+  alpha_complex_module.get_particles() = new Alpha_complex_module::Particles_container();
+  std::copy(molecule_loader->get_data().get_model(molecule_loader->get_model_number()).atoms_begin(),
+	    molecule_loader->get_data().get_model(molecule_loader->get_model_number()).atoms_end(),
+	    std::back_inserter(*alpha_complex_module.get_particles()));
+  for(unsigned i = 0; i < alpha_complex_module.get_particles()->size(); i++)
+    (*annotator)((*alpha_complex_module.get_particles())[i]); 
+
+  Structure_classifier_module& classifier_module = (Structure_classifier_module&)workflow.get_module(structure_classifier_vertex);
+  classifier_module.get_partner_classifier()  = &labels_loader->get_partner_classifier();
+  classifier_module.get_mediator_classifier() = &labels_loader->get_mediator_classifier();
+  classifier_module.get_extra_classifier()    = &labels_loader->get_extra_classifier();
+
   workflow.start();
 
   return 0;

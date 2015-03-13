@@ -53,6 +53,16 @@
 #include <boost/filesystem.hpp>
 #endif
 
+#ifndef _BOOST_SERIALIZATION_SERIALIZATION_HPP_
+#define _BOOST_SERIALIZATION_SERIALIZATION_HPP_
+#include <boost/serialization/serialization.hpp>
+#endif
+
+#ifndef _BOOST_SERIALIZATION_NVP_HPP_
+#define _BOOST_SERIALIZATION_NVP_HPP_
+#include <boost/serialization/nvp.hpp>
+#endif
+
 #ifndef _STL_STRING_
 #define _STL_STRING_
 #include <string>
@@ -141,6 +151,9 @@ namespace SBL
 
       static std::string        s_radii_file_name;
 
+      //! Radius of the water probe for Solvent Accessible Models.
+      static FT                 s_radius_water;
+
       std::map<std::string, FT> m_radii_map;
 
       Field_type                m_field_type;
@@ -160,7 +173,10 @@ namespace SBL
       inline bool set_options(boost::program_options::options_description& options)const
       {
 	options.add_options()
-	  ("atomic-group-radii",boost::program_options::value<std::string>(&Self::s_radii_file_name),"Atomic group radii file name");
+	  ("atomic-group-radii",boost::program_options::value<std::string>(&Self::s_radii_file_name),"Atomic group radii file name")
+	  ("radius-water", 
+	   boost::program_options::value<double>(&Self::s_radius_water)->default_value(1.4), 
+	   "Radius of the water probe for SAS model (default is 1.4).");
 	return true;
       }
 
@@ -173,16 +189,25 @@ namespace SBL
 
       inline bool check_options(std::string& message)const
       {
-	if(Self::s_radii_file_name.compare("") == 0)
-	  return true;
-	std::ifstream in(Self::s_radii_file_name.c_str());
-	if(!in.is_open())
+	if(Self::s_radii_file_name.compare("") != 0)
 	  {
-	    message = "Error: cannot open atomic group radii file: " + Self::s_radii_file_name;
+	    std::ifstream in(Self::s_radii_file_name.c_str());
+	    if(!in.is_open())
+	      {
+		message = "Error: cannot open atomic group radii file: " + Self::s_radii_file_name;
+		return false;
+	      }
+	    else
+	      in.close();
+	  }
+	
+	if(Self::s_radius_water < 0)
+	  {
+	    std::ostringstream oss;
+	    oss << "Error: radius of the water probe should be non negative: " << Self::s_radius_water;
+	    message = oss.str();
 	    return false;
 	  }
-	else
-	  in.close();
 	return true;
       }
 
@@ -230,10 +255,10 @@ namespace SBL
 	return "SBL::Models::T_Radius_annotator_for_particles_with_annotated_name";
       }
 
-      const FT& operator[](const std::string& name)const
+      FT operator[](const std::string& name)const
       {
 	assert(this->m_radii_map.find(name) != this->m_radii_map.end());
-	return this->m_radii_map.find(name)->second;
+	return Self::s_radius_water + this->m_radii_map.find(name)->second;
       }
 
       template <class Particle>
@@ -252,6 +277,10 @@ namespace SBL
     template <class NT, class SetRadius>
     std::string
     T_Radius_annotator_for_particles_with_annotated_name<NT, SetRadius>::s_radii_file_name = "";
+    
+    template <class NT, class SetRadius>
+    NT
+    T_Radius_annotator_for_particles_with_annotated_name<NT, SetRadius>::s_radius_water = 1.4;
 
   }//end namespace Models
 

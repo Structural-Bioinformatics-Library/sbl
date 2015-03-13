@@ -528,12 +528,12 @@ namespace SBL
 	//! Compare two contacts lexicographically using the natural order over the particles.
 	inline friend bool operator<(const Cell& c, const Cell& d)
 	{
-	  typename Molecular_structure_classifier::Particle_handle_with_order c1 = c.contact.get<0>();
-	  typename Molecular_structure_classifier::Particle_handle_with_order c2 = c.contact.get<1>();
+	  typename Molecular_structure_classifier::Particle_vertex_handle_with_order c1 = c.contact.get<0>();
+	  typename Molecular_structure_classifier::Particle_vertex_handle_with_order c2 = c.contact.get<1>();
 	  if(c2 < c1)
 	    std::swap(c1, c2);
-	  typename Molecular_structure_classifier::Particle_handle_with_order d1 = d.contact.get<0>();
-	  typename Molecular_structure_classifier::Particle_handle_with_order d2 = d.contact.get<1>();
+	  typename Molecular_structure_classifier::Particle_vertex_handle_with_order d1 = d.contact.get<0>();
+	  typename Molecular_structure_classifier::Particle_vertex_handle_with_order d2 = d.contact.get<1>();
 	  if(d2 < d1)
 	    std::swap(d1, d2);
 	  return
@@ -550,8 +550,8 @@ namespace SBL
 	template<class Archive> 
 	inline void save(Archive& ar, const unsigned version)const
 	{
-	  ar & boost::serialization::make_nvp("particle_1", *contact.get<0>());
-	  ar & boost::serialization::make_nvp("particle_2", *contact.get<1>());
+	  ar & boost::serialization::make_nvp("particle_1", contact.get<0>()->get_particle());
+	  ar & boost::serialization::make_nvp("particle_2", contact.get<1>()->get_particle());
 	}
 
 	//! Load a contact (not implemented).
@@ -1134,7 +1134,6 @@ namespace SBL
 			  vmd_out = new std::ofstream(f_name_vmd.c_str());
 			  vmd_drawer = new SBL::IO::VMD_drawer(*vmd_out);
 			  vmd_drawer->set_cloning(true);
-			  vmd_drawer->set_added_radius(CGAL::to_double(this->get_structure_classifier()->get_model_classifier().get_geometric_model().get_added_radius()));
 			  this->report_molecular_interface(*vmd_drawer, this->get_bicolor_interface(partner_1, partner_2));
 			}
 		      else if(Self::s_molecular_drawer_name.compare("pymol") == 0)
@@ -1142,7 +1141,6 @@ namespace SBL
 			  pymol_out = new std::ofstream(f_name_pymol.c_str());
 			  pymol_drawer = new SBL::IO::PyMOL_drawer(*pymol_out);
 			  pymol_drawer->set_cloning(true);
-			  pymol_drawer->set_added_radius(CGAL::to_double(this->get_structure_classifier()->get_model_classifier().get_geometric_model().get_added_radius()));
 			  this->report_molecular_interface(*pymol_drawer, this->get_bicolor_interface(partner_1, partner_2));
 
 			}
@@ -1165,14 +1163,12 @@ namespace SBL
 			      vmd_out = new std::ofstream(f_name_vmd.c_str());
 			      vmd_drawer = new SBL::IO::VMD_drawer(*vmd_out);
 			      vmd_drawer->set_cloning(true);
-			      vmd_drawer->set_added_radius(CGAL::to_double(this->get_structure_classifier()->get_model_classifier().get_geometric_model().get_added_radius()));
 			    }
 			  else if(Self::s_molecular_drawer_name.compare("pymol") == 0 && pymol_out == NULL)
 			    {
 			      pymol_out = new std::ofstream(f_name_pymol.c_str());
 			      pymol_drawer = new SBL::IO::PyMOL_drawer(*pymol_out);
 			      pymol_drawer->set_cloning(true);
-			      pymol_drawer->set_added_radius(CGAL::to_double(this->get_structure_classifier()->get_model_classifier().get_geometric_model().get_added_radius()));
 			    }
 			 
 			  if(vmd_drawer != NULL)
@@ -1194,14 +1190,12 @@ namespace SBL
 			      vmd_out = new std::ofstream(f_name_vmd.c_str());
 			      vmd_drawer = new SBL::IO::VMD_drawer(*vmd_out);
 			      vmd_drawer->set_cloning(true);
-			      vmd_drawer->set_added_radius(CGAL::to_double(this->get_structure_classifier()->get_model_classifier().get_geometric_model().get_added_radius()));
 			    }
 			  else if(Self::s_molecular_drawer_name.compare("pymol") == 0 && pymol_out == NULL)
 			    {
 			      pymol_out = new std::ofstream(f_name_pymol.c_str());
 			      pymol_drawer = new SBL::IO::PyMOL_drawer(*pymol_out);
 			      pymol_drawer->set_cloning(true);
-			      pymol_drawer->set_added_radius(CGAL::to_double(this->get_structure_classifier()->get_model_classifier().get_geometric_model().get_added_radius()));
 			    }
 
 			  if(Self::s_interface_shelling)
@@ -1582,11 +1576,11 @@ namespace SBL
     T_Molecular_interfaces_module<ModuleTraits>::
     report_molecular_interface_partner_1(const std::string& label, Drawer& drawer, Interface& interface)
     {
-      std::list<typename Particle_traits::Particle_base> particles_1;
+      std::list<typename Particle_traits::Particle_type*> particles_1;
       typename Interface::Particles_of_label_iterator
 	it = interface.particles_begin(interface.get_first_partner());
       for(; it != interface.particles_end(interface.get_first_partner()); it++)
-	particles_1.push_back(**it);
+	particles_1.push_back(&(*it)->get_particle());
       drawer.set_graphics_color("blue");
       drawer << std::make_pair((label + "_Partner_" + Partner_labels_traits::to_string(interface.get_first_partner())).c_str(),
 			       std::make_pair(particles_1.begin(), particles_1.end()));
@@ -1602,11 +1596,11 @@ namespace SBL
     T_Molecular_interfaces_module<ModuleTraits>::
     report_molecular_interface_partner_2(const std::string& label, Drawer& drawer, Interface& interface)
     {
-      std::list<typename Particle_traits::Particle_base> particles_2;
+      std::list<typename Particle_traits::Particle_type*> particles_2;
       typename Interface::Particles_of_label_iterator
 	it = interface.particles_begin(interface.get_second_partner());
       for(; it != interface.particles_end(interface.get_second_partner()); it++)
-	particles_2.push_back(**it);
+	particles_2.push_back(&(*it)->get_particle());
       drawer.set_graphics_color("red");
       drawer << std::make_pair((label + "_Partner_" + Partner_labels_traits::to_string(interface.get_second_partner())).c_str(), 
 			       std::make_pair(particles_2.begin(), particles_2.end()));
@@ -1622,11 +1616,11 @@ namespace SBL
     T_Molecular_interfaces_module<ModuleTraits>::
     report_molecular_interface_mediator(const std::string& label, Drawer& drawer, Interface& interface)
     {
-      std::list<typename Particle_traits::Particle_base> particles_M;
+      std::list<typename Particle_traits::Particle_type*> particles_M;
       typename Interface::Particles_of_label_iterator
 	it = interface.particles_begin(interface.get_mediator());
       for(; it != interface.particles_end(interface.get_mediator()); it++)
-	particles_M.push_back(**it);
+	particles_M.push_back(&(*it)->get_particle());
       drawer.set_graphics_color("gray");
       drawer << std::make_pair((label + "_Mediator_" + Mediator_labels_traits::to_string(interface.get_mediator())).c_str(),
 			       std::make_pair(particles_M.begin(), particles_M.end()));

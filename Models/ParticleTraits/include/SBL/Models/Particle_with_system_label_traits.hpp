@@ -156,10 +156,10 @@ namespace SBL
       };
 
       //! Representation of a particle with attached Molecular system information.
-      struct Particle_base : public ParticleTraitsBase::Particle_base
+      struct Particle_type : public ParticleTraitsBase::Particle_type
       {
 
-	typedef typename ParticleTraitsBase::Particle_base Base;
+	typedef typename ParticleTraitsBase::Particle_type Base;
 
       private:
       
@@ -173,16 +173,16 @@ namespace SBL
 
       public:
 
-	inline Particle_base(void)
-	  : ParticleTraitsBase::Particle_base(),
+	inline Particle_type(void)
+	  : ParticleTraitsBase::Particle_type(),
 	    m_is_partner(false),
 	    m_is_mediator(false),
 	    m_is_init(false)
 	{
 	}
 
-	inline Particle_base(const typename ParticleTraitsBase::Atom& particle)
-	  : ParticleTraitsBase::Particle_base(particle),
+	inline Particle_type(const typename ParticleTraitsBase::Atom& particle)
+	  : ParticleTraitsBase::Particle_type(particle),
 	    m_is_partner(false),
 	    m_is_mediator(false),
 	    m_is_init(false)
@@ -280,7 +280,7 @@ namespace SBL
 	template<class Archive>
 	void serialize(Archive& ar, const unsigned int file_version)
 	{
-	  boost::serialization::serialize(ar, boost::serialization::base_object<typename ParticleTraitsBase::Particle_base>(*this), file_version);
+	  boost::serialization::serialize(ar, boost::serialization::base_object<typename ParticleTraitsBase::Particle_type>(*this), file_version);
 	  if(IsSerializedLabel)
 	    {
 	      bool is_partner;
@@ -333,7 +333,7 @@ namespace SBL
 	}
 
 	template <class Drawer>
-	static inline void Molecular_draw(Drawer& drawer, Particle_base& p)
+	static inline void Molecular_draw(Drawer& drawer, Particle_type& p)
 	{
 	  SBL::IO::Molecular_draw<Drawer, Base>(drawer, p);
 	}
@@ -344,7 +344,7 @@ namespace SBL
 	  SBL::IO::Molecular_draw<Drawer, Base>(drawer, range);
 	}
 
-      };//end struct Particle_base
+      };//end struct Particle_type
 
     };//end struct T_Particle_with_system_label_traits
 

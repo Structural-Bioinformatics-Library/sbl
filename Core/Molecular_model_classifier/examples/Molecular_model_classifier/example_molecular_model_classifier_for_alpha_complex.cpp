@@ -35,7 +35,7 @@ int main(int argc, char *argv[])
 
   //Annotates the loaded atoms.
   Annotations_loader annotator;
-  std::vector<Particle_traits::Particle_base> atoms(loader.get_data().get_model(loader.get_model_number()).atoms_begin(),
+  std::vector<Particle_traits::Particle_type> atoms(loader.get_data().get_model(loader.get_model_number()).atoms_begin(),
 						    loader.get_data().get_model(loader.get_model_number()).atoms_end());
   for(unsigned i = 0; i < atoms.size(); i++)
     annotator(atoms[i]);
@@ -44,14 +44,13 @@ int main(int argc, char *argv[])
   //system, with an expanded radius of 1.4 A, corresponding to the
   //Solvent Accessible Surface model.
   Triangulation T;
-  T.set_added_radius(loader.get_radius_of_water_probe());
   T.insert(atoms.begin(), atoms.end());
   Alpha_complex    A(T);
   Model_classifier model_classifier(A);
 
-  std::list<Model_classifier::Particle_handle> particles;
+  std::list<Model_classifier::Particle_vertex_handle> particles;
   model_classifier.get_particles(std::back_inserter(particles));
-  std::list<boost::tuple<Model_classifier::Particle_handle, Model_classifier::Particle_handle> > contacts;
+  std::list<boost::tuple<Model_classifier::Particle_vertex_handle, Model_classifier::Particle_vertex_handle> > contacts;
   model_classifier.get_contacts_order_2(std::back_inserter(contacts));
   std::cout << "Number of (particles, contacts) in molecule: (" 
 	    << particles.size() << ", " << contacts.size()  << ")" << std::endl;

@@ -190,7 +190,7 @@ namespace SBL
       typedef typename Atom_shelling_forest::Shells_iterator                                      Shells_iterator;
 
       //! Representation of a particle .
-      typedef typename Particle_traits::Particle_base                                             Particle;
+      typedef typename Particle_traits::Particle_type                                             Particle;
 
       //! 3D Geometric kernel used for representing the particles (see \sbl_ref_package{ParticleModuleTraits}).
       typedef typename Particle_traits::Geometric_kernel                                          Input_kernel;

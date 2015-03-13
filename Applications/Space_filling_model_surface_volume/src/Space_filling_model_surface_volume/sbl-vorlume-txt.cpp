@@ -38,7 +38,7 @@ struct Alpha_complex_input_builder
   void operator()(File_loader& loader, AlphaComplexModule& module)const
   {
      std::copy(loader.get_data().begin(), loader.get_data().end(), 
-	       std::back_inserter(module.get_particles()));
+	       std::back_inserter(*module.get_particles()));
   }
 };
 
