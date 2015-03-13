@@ -68,12 +68,6 @@ namespace SBL
       {
 	DrawableObject::Molecular_draw(drawer, object);
       }
-
-      template <class InputIterator>
-      inline Molecular_draw(Drawer& drawer, const std::pair<InputIterator, InputIterator>& range)
-      {
-	DrawableObject::Molecular_draw(drawer, range);
-      }
     };
 
     template <class Drawer, class DrawableObject>
@@ -85,12 +79,6 @@ namespace SBL
       inline Molecular_draw(Drawer& drawer, DrawableObject* object)
       {
 	Molecular_draw<Drawer, DrawableObject>(drawer, *object);
-      }
-
-      template <class InputIterator>
-      inline Molecular_draw(Drawer& drawer, const std::pair<InputIterator, InputIterator>& range)
-      {
-	Molecular_draw<Drawer, DrawableObject>(drawer, range);
       }
     };
 

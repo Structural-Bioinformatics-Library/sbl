@@ -24,17 +24,17 @@ typedef Alpha_complex::Triangulation                                            
 
 class Is_in_chain_A{
 public:
-  template <class Particle> bool operator()(Particle& p)const{return (p->chain_identifier() == 'A');}
+  template <class Particle> bool operator()(Particle& p)const{return (p->get_particle().chain_identifier() == 'A');}
 };
 
 class Is_in_chain_B{
 public:
-  template <class Particle> bool operator()(Particle& p)const{return (p->chain_identifier() == 'B');}
+  template <class Particle> bool operator()(Particle& p)const{return (p->get_particle().chain_identifier() == 'B');}
 }; 
 
 class Is_in_chain_C{
 public:
-  template <class Particle> bool operator()(Particle& p)const{return (p->chain_identifier() == 'C');}
+  template <class Particle> bool operator()(Particle& p)const{return (p->get_particle().chain_identifier() == 'C');}
 }; 
 
 int main(int argc, char *argv[]){

@@ -61,7 +61,7 @@ int main(int argc, char *argv[]){
   SBL::Models::No_label_traits::Primitive_label_classifier    no_label_classifier;
   SBL::Models::Extra_label_traits::Primitive_label_classifier extra_label_classifier;
   for(Alpha_complex::Finite_vertices_iterator it = A.finite_vertices_begin(); it != A.finite_vertices_end(); it++)
-    it->set_system_label(chain_label_classifier, no_label_classifier, extra_label_classifier);
+    it->get_particle().set_system_label(chain_label_classifier, no_label_classifier, extra_label_classifier);
 
   //Compute BSA  
   Buried_surface_area bsa(A);

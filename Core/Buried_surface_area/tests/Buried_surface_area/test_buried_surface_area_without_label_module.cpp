@@ -39,7 +39,7 @@ public:
     char m_chain;
     inline Is_in_partner() : m_chain(' '){}
     inline void set_chain(char chain){this->m_chain = chain;}
-    template <class ParticleHandle> bool operator()(ParticleHandle p)const{return this->m_chain == p->chain_identifier();}
+    template <class ParticleHandle> bool operator()(ParticleHandle p)const{return this->m_chain == p->get_particle().chain_identifier();}
   };//end class Is_in_partner
 };
 

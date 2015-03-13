@@ -65,13 +65,13 @@ int main(int argc, char *argv[]){
   Particle_traits::Union_find uf;
   for(Alpha_complex::Finite_vertices_iterator it = A.finite_vertices_begin(); 
       it != A.finite_vertices_end(); it++)
-    uf.make_set(&*it);
+    uf.make_set(&(*it).get_particle());
 
   for(Alpha_complex::Finite_edges_iterator it = A.finite_edges_begin(); 
       it != A.finite_edges_end(); it++)
     if(A.classify(*it) != Alpha_complex::EXTERIOR)
-      uf.union_sets(&*(*it).first->vertex((*it).second), 
-		    &*(*it).first->vertex((*it).third));
+      uf.union_sets(&(*it).first->vertex((*it).second)->get_particle(), 
+		    &(*it).first->vertex((*it).third)->get_particle());
 
   std::cout << "number of connected components: " << uf.get_number_of_independent_sets() << std::endl;
 

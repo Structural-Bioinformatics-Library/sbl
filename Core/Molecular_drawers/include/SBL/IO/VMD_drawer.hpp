@@ -253,7 +253,8 @@ namespace SBL
       template <class InputIterator>
       friend inline Self& operator<<(Self& drawer, const std::pair<InputIterator, InputIterator>& range)
       {
-	SBL::IO::Molecular_draw<Self, typename InputIterator::value_type>(drawer, range);
+	for(InputIterator it = range.first; it != range.second; it++)
+	  SBL::IO::Molecular_draw<Self, typename InputIterator::value_type>(drawer, *it);
 	return drawer;
       }
 
@@ -262,7 +263,8 @@ namespace SBL
       friend inline Self& operator<<(Self& drawer, std::pair<const char*, std::pair<InputIterator, InputIterator> > object)
       {
 	drawer.make_new_molecule(object.first);
-	SBL::IO::Molecular_draw<Self, typename InputIterator::value_type>(drawer, object.second);
+	for(InputIterator it = object.second.first; it != object.second.second; it++)
+	  SBL::IO::Molecular_draw<Self, typename InputIterator::value_type>(drawer, *it);
 	return drawer;
       }
 
