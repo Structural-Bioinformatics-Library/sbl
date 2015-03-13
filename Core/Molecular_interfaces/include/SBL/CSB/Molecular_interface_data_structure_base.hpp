@@ -118,8 +118,8 @@ namespace SBL
 	     CSB::T_Alpha_complex_of_molecular_model<ParticleWithSystemLabelTraits>
 	     >
     class T_Molecular_interface_connected_component_data_structure : 
-      protected std::vector<boost::tuple<typename MolecularModel::Particle_handle,
-					 typename MolecularModel::Particle_handle> >
+      protected std::vector<boost::tuple<typename MolecularModel::Particle_vertex_handle,
+					 typename MolecularModel::Particle_vertex_handle> >
     {
       
     public:
@@ -128,8 +128,8 @@ namespace SBL
       <ParticleWithSystemLabelTraits, MolecularModel>                    Self;
 
       typedef std::vector
-      <boost::tuple<typename MolecularModel::Particle_handle,
-		    typename MolecularModel::Particle_handle> >          Base;
+      <boost::tuple<typename MolecularModel::Particle_vertex_handle,
+		    typename MolecularModel::Particle_vertex_handle> >          Base;
 
       typedef CSB::T_Molecular_structure_traits
       <ParticleWithSystemLabelTraits,  MolecularModel>                   Molecular_structure_traits;
@@ -162,21 +162,18 @@ namespace SBL
     public:
 
       typedef typename Molecular_structure_traits::
-      Particle                                                               Particle;
+      Particle_vertex_handle                                                        Particle_vertex_handle;
 
       typedef typename Molecular_structure_traits::
-      Particle_handle                                                        Particle_handle;
+      Particle_vertex_handle_with_order                                                        Particle_vertex_handle_with_order;
 
-      typedef typename Molecular_structure_traits::
-      Particle_handle_with_order                                                        Particle_handle_with_order;
+      typedef boost::tuple<Particle_vertex_handle, Particle_vertex_handle>                               Contact;
 
-      typedef boost::tuple<Particle_handle, Particle_handle>                               Contact;
+      typedef boost::tuple<Particle_vertex_handle_with_order, Particle_vertex_handle_with_order>         Contact_with_order;
 
-      typedef boost::tuple<Particle_handle_with_order, Particle_handle_with_order>         Contact_with_order;
+      typedef boost::tuple<Particle_vertex_handle, Particle_vertex_handle, Particle_vertex_handle>                     Contact_order_3;
 
-      typedef boost::tuple<Particle_handle, Particle_handle, Particle_handle>                     Contact_order_3;
-
-      typedef boost::tuple<Particle_handle_with_order, Particle_handle_with_order, Particle_handle_with_order>                     Contact_order_3_with_order;
+      typedef boost::tuple<Particle_vertex_handle_with_order, Particle_vertex_handle_with_order, Particle_vertex_handle_with_order>                     Contact_order_3_with_order;
       
       //! Traits class providing the labels for the partners.
       typedef typename Molecular_structure_traits::
@@ -211,11 +208,11 @@ namespace SBL
 
     private:
 
-      typedef std::set<Particle_handle_with_order>                           Particle_set;
+      typedef std::set<Particle_vertex_handle_with_order>                           Particle_set;
 
       typedef std::set<Contact_with_order>                                   Contact_set;
 
-      typedef std::vector<Particle_handle>                                   Particle_vector;
+      typedef std::vector<Particle_vertex_handle>                                   Particle_vector;
 
       typedef std::vector<std::pair<Contact_order_3, unsigned> >             Contact_order_3_vector;
 
@@ -229,7 +226,7 @@ namespace SBL
            
       //! Iterator over the interface vertices in this connected component.
       typedef boost::indirect_iterator<typename Particle_set::const_iterator,
-				       const Particle_handle>                 Particles_iterator; 
+				       const Particle_vertex_handle>                 Particles_iterator; 
       
       //! Iterator over the interface edges of this connected component.
       typedef typename Base::const_iterator                                   Contacts_iterator;
@@ -350,7 +347,7 @@ namespace SBL
     private:
 
       inline Contact_order_3_with_order
-      make_ordered_contact_order_3(Particle_handle_with_order p, Particle_handle_with_order q, Particle_handle_with_order r)const;
+      make_ordered_contact_order_3(Particle_vertex_handle_with_order p, Particle_vertex_handle_with_order q, Particle_vertex_handle_with_order r)const;
 
       inline Contact_order_3
       make_contact_order_3_from_contact(const Contact_order_3_with_order& contact_order_3, const Contact_with_order& contact)const;
@@ -381,7 +378,7 @@ namespace SBL
       //! Access to the number of interface vertices with a label having mediator as ancestor.
       inline unsigned get_number_of_particles(Mediator_label mediator)const;
 
-      inline bool is_at_interface(Particle_handle p)const;
+      inline bool is_at_interface(Particle_vertex_handle p)const;
       
     public:
       
@@ -525,7 +522,7 @@ namespace SBL
       typedef typename Connected_component::Contact                          Contact;
 
 
-      typedef typename Connected_component::Particle_handle                         Particle_handle;
+      typedef typename Connected_component::Particle_vertex_handle                         Particle_vertex_handle;
 
       //! @}
       //! \name Labels Types
@@ -701,7 +698,7 @@ namespace SBL
       //! \details See CSB::T_Molecular_interface_connected_component_data_structure::get_number_of_particles .
       inline unsigned get_number_of_particles(Mediator_label mediator)const;
 
-      inline bool is_at_interface(Particle_handle p)const;
+      inline bool is_at_interface(Particle_vertex_handle p)const;
       
       //Queries
       
@@ -891,17 +888,17 @@ namespace SBL
       
       //! \brief Check that the input vertex has a label that has as ancestor or equal the initialized label.
       //! \pre The predicate was initialized for vertices.
-      bool operator()(Particle_handle p)const
+      bool operator()(Particle_vertex_handle p)const
       {
 	assert(!this->m_is_contact);      
 	if(this->m_is_mediated)
-	  return p->is_mediator() &&
-	    (p->get_mediator_label() == this->m_mediator ||
-	     this->m_cc_ptr->m_mforest.is_ancestor(this->m_mediator, p->get_mediator_label()));
+	  return p->get_particle().is_mediator() &&
+	    (p->get_particle().get_mediator_label() == this->m_mediator ||
+	     this->m_cc_ptr->m_mforest.is_ancestor(this->m_mediator, p->get_particle().get_mediator_label()));
 	else
-	  return p->is_partner() &&
-	    (p->get_partner_label() == this->m_partner_1 ||
-	     this->m_cc_ptr->m_pforest.is_ancestor(this->m_partner_1, p->get_partner_label()));
+	  return p->get_particle().is_partner() &&
+	    (p->get_particle().get_partner_label() == this->m_partner_1 ||
+	     this->m_cc_ptr->m_pforest.is_ancestor(this->m_partner_1, p->get_particle().get_partner_label()));
       }
       
       //! \brief Check that the inputedge has labels that have as ancestor or equal the initialized labels.
@@ -910,11 +907,11 @@ namespace SBL
       {
 	assert(this->m_is_contact);
 
-	Particle_handle p = contact.get<0>();
-	Particle_handle q = contact.get<1>();
+	Particle_vertex_handle p = contact.get<0>();
+	Particle_vertex_handle q = contact.get<1>();
 
-	bool is_mediated = this->m_is_mediated && (p->is_mediator() || q->is_mediator());
-	bool is_partner  = !this->m_is_mediated && p->is_partner() && q->is_partner();
+	bool is_mediated = this->m_is_mediated && (p->get_particle().is_mediator() || q->get_particle().is_mediator());
+	bool is_partner  = !this->m_is_mediated && p->get_particle().is_partner() && q->get_particle().is_partner();
 
 	if(!is_mediated && !is_partner)
 	  return false;
@@ -922,24 +919,24 @@ namespace SBL
 	if(is_mediated)
 	  {
 	    bool p_is_mediator_descendant = 
-	      p->is_mediator() &&
-	      (p->get_mediator_label() == this->m_mediator ||
-	       this->m_cc_ptr->m_mforest.is_ancestor(this->m_mediator, p->get_mediator_label()));
+	      p->get_particle().is_mediator() &&
+	      (p->get_particle().get_mediator_label() == this->m_mediator ||
+	       this->m_cc_ptr->m_mforest.is_ancestor(this->m_mediator, p->get_particle().get_mediator_label()));
 
 	    bool q_is_partner_descendant_of_1 = 
-	      q->is_partner() &&
-	      (q->get_partner_label() == this->m_partner_1 ||
-	       this->m_cc_ptr->m_pforest.is_ancestor(this->m_partner_1, q->get_partner_label()));
+	      q->get_particle().is_partner() &&
+	      (q->get_particle().get_partner_label() == this->m_partner_1 ||
+	       this->m_cc_ptr->m_pforest.is_ancestor(this->m_partner_1, q->get_particle().get_partner_label()));
 
 	    bool q_is_mediator_descendant = 
-	      q->is_mediator() &&
-	      (q->get_mediator_label() == this->m_mediator ||
-	       this->m_cc_ptr->m_mforest.is_ancestor(this->m_mediator, q->get_mediator_label()));
+	      q->get_particle().is_mediator() &&
+	      (q->get_particle().get_mediator_label() == this->m_mediator ||
+	       this->m_cc_ptr->m_mforest.is_ancestor(this->m_mediator, q->get_particle().get_mediator_label()));
 	  
 	    bool p_is_partner_descendant_of_1 = 
-	      p->is_partner() &&
-	      (p->get_partner_label() == this->m_partner_1 ||
-	       this->m_cc_ptr->m_pforest.is_ancestor(this->m_partner_1, p->get_partner_label()));
+	      p->get_particle().is_partner() &&
+	      (p->get_particle().get_partner_label() == this->m_partner_1 ||
+	       this->m_cc_ptr->m_pforest.is_ancestor(this->m_partner_1, p->get_particle().get_partner_label()));
 
 	    return 
 	      (p_is_mediator_descendant && q_is_partner_descendant_of_1) || 
@@ -949,24 +946,24 @@ namespace SBL
 	  {
 	  
 	    bool p_is_partner_descendant_of_1 = 
-	      p->is_partner() &&
-	      (p->get_partner_label() == this->m_partner_1 ||
-	       this->m_cc_ptr->m_pforest.is_ancestor(this->m_partner_1, p->get_partner_label()));
+	      p->get_particle().is_partner() &&
+	      (p->get_particle().get_partner_label() == this->m_partner_1 ||
+	       this->m_cc_ptr->m_pforest.is_ancestor(this->m_partner_1, p->get_particle().get_partner_label()));
 
 	    bool p_is_partner_descendant_of_2 = 
-	      p->is_partner() &&
-	      (p->get_partner_label() == this->m_partner_2 ||
-	       this->m_cc_ptr->m_pforest.is_ancestor(this->m_partner_2, p->get_partner_label()));
+	      p->get_particle().is_partner() &&
+	      (p->get_particle().get_partner_label() == this->m_partner_2 ||
+	       this->m_cc_ptr->m_pforest.is_ancestor(this->m_partner_2, p->get_particle().get_partner_label()));
 	  
 	    bool q_is_partner_descendant_of_1 = 
-	      q->is_partner() &&
-	      (q->get_partner_label() == this->m_partner_1 ||
-	       this->m_cc_ptr->m_pforest.is_ancestor(this->m_partner_1, q->get_partner_label()));
+	      q->get_particle().is_partner() &&
+	      (q->get_particle().get_partner_label() == this->m_partner_1 ||
+	       this->m_cc_ptr->m_pforest.is_ancestor(this->m_partner_1, q->get_particle().get_partner_label()));
 
 	    bool q_is_partner_descendant_of_2 = 
-	      q->is_partner() &&
-	      (q->get_partner_label() == this->m_partner_2 ||
-	       this->m_cc_ptr->m_pforest.is_ancestor(this->m_partner_2, q->get_partner_label()));
+	      q->get_particle().is_partner() &&
+	      (q->get_particle().get_partner_label() == this->m_partner_2 ||
+	       this->m_cc_ptr->m_pforest.is_ancestor(this->m_partner_2, q->get_particle().get_partner_label()));
 
 	    return 
 	      (p_is_partner_descendant_of_1 && q_is_partner_descendant_of_2) || 
@@ -1068,7 +1065,7 @@ namespace SBL
     template <class ParticleWithSystemLabelTraits, class MolecularModel>
     typename T_Molecular_interface_connected_component_data_structure<ParticleWithSystemLabelTraits, MolecularModel>::Contact_order_3_with_order
     T_Molecular_interface_connected_component_data_structure<ParticleWithSystemLabelTraits, MolecularModel>::
-    make_ordered_contact_order_3(Particle_handle_with_order p, Particle_handle_with_order q, Particle_handle_with_order r)const
+    make_ordered_contact_order_3(Particle_vertex_handle_with_order p, Particle_vertex_handle_with_order q, Particle_vertex_handle_with_order r)const
     {
       assert((p < q || q < p) && (p < r || r < p) && (q < r || r < q));
       Contact_order_3_with_order contact_order_3(p, q, r);
@@ -1145,7 +1142,7 @@ namespace SBL
       //all the edges bounding the Voronoi face and count them
       for(InputIterator it = begin; it != end; it++)
 	{
-	  assert(Particle_handle_with_order((*it).get<0>()) < Particle_handle_with_order((*it).get<1>()));
+	  assert(Particle_vertex_handle_with_order((*it).get<0>()) < Particle_vertex_handle_with_order((*it).get<1>()));
 	  Particle_vector particles;
 	  classifier.get_neighborhood(*it, std::back_inserter(particles));
 	  for(unsigned i = 0; i < particles.size(); i++)
@@ -1232,7 +1229,7 @@ namespace SBL
     
     template <class ParticleWithSystemLabelTraits, class MolecularModel>
     bool 
-    T_Molecular_interface_connected_component_data_structure<ParticleWithSystemLabelTraits, MolecularModel>::is_at_interface(Particle_handle p)const
+    T_Molecular_interface_connected_component_data_structure<ParticleWithSystemLabelTraits, MolecularModel>::is_at_interface(Particle_vertex_handle p)const
     {
       return this->m_particles.find(p) != this->m_particles.end(); 
     }
@@ -1615,7 +1612,7 @@ namespace SBL
     
     template <class MolecularInterfaceConnectedComponent>
     bool 
-    T_Molecular_interface_data_structure_base<MolecularInterfaceConnectedComponent>::is_at_interface(Particle_handle p)const
+    T_Molecular_interface_data_structure_base<MolecularInterfaceConnectedComponent>::is_at_interface(Particle_vertex_handle p)const
     {
       return this->m_particles.find(p) != this->m_particles.end(); 
     }

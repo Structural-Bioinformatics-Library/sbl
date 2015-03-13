@@ -40,6 +40,8 @@
    <b>External Dependency list</b> : None
 */
 
+#include<stack>
+
 #include<set>
 
 #include <algorithm>

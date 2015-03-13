@@ -122,9 +122,6 @@ namespace SBL
       //! Radius of the cylinder representing an edge.
       double          m_edge_radius;
       
-      //! Radius to add to all spheres.
-      double          m_added_radius;
-      
       //! Multiplicative factor for representing infinite object (e.g a line).
       double          m_infinite_factor;
 
@@ -189,17 +186,7 @@ namespace SBL
       inline double get_edge_radius(void)const;
       
       //! Sets the radius of a cylinder representing an edge.
-      inline void set_edge_radius(double radius);    
-      
-      //! Returns the radius to add to any drawn sphere.
-      inline double get_added_radius(void)const;
-      
-      //! Sets the radius to add to any drawn sphere.
-      inline void set_added_radius(double radius);
-
-      //! Sets in the output file the new radii of the input particles
-      template <class InputIterator>
-      inline void set_added_radius(double radius, InputIterator begin, InputIterator end);
+      inline void set_edge_radius(double radius);  
 
       //! Returns the multiplicative factor used for representing infinite objects (e.g a line).
       inline double get_infinite_factor(void)const;
@@ -269,7 +256,8 @@ namespace SBL
       template <class InputIterator>
       friend inline Self& operator<<(Self& drawer, const std::pair<InputIterator, InputIterator>& range)
       {
-	SBL::IO::Molecular_draw<Self, typename InputIterator::value_type>(drawer, range);
+	for(InputIterator it = range.first; it != range.second; it++)
+	  SBL::IO::Molecular_draw<Self, typename InputIterator::value_type>(drawer, *it);
 	return drawer;
       }
 
@@ -280,7 +268,8 @@ namespace SBL
 	drawer << "cgolist = []\n";
 	drawer << "selection = \"\"\n";
 	drawer.m_molecule_name = object.first;
-	SBL::IO::Molecular_draw<Self, typename InputIterator::value_type>(drawer, object.second);
+	for(InputIterator it = object.second.first; it != object.second.second; it++)
+	  SBL::IO::Molecular_draw<Self, typename InputIterator::value_type>(drawer, *it);
 	return drawer;
       }
 
@@ -368,7 +357,6 @@ namespace SBL
 	m_circle_resolution(20),
 	m_vertex_radius(0.05),
 	m_edge_radius(0.05),
-	m_added_radius(0),
 	m_infinite_factor(10)
     {
       this->m_out << "from pymol import *" << std::endl;
@@ -545,31 +533,6 @@ namespace SBL
     set_edge_radius(double radius)
     {
       this->m_edge_radius = radius;
-    }
-      
-      
-    template <class Dummy> 
-    double T_PyMOL_drawer<Dummy>:: 
-    get_added_radius(void)const
-    {
-      return this->m_added_radius;
-    }
-      
-    template <class Dummy> 
-    void T_PyMOL_drawer<Dummy>:: 
-    set_added_radius(double radius)
-    {
-      this->m_added_radius = radius;
-    }
-      
-    template <class Dummy> 
-    template <class InputIterator>
-    void T_PyMOL_drawer<Dummy>:: 
-    set_added_radius(double radius, InputIterator begin, InputIterator end)
-    {
-      this->m_added_radius = radius;
-      *this << std::make_pair(begin, end);
-      *this << "selection =\"\"\n";
     }
 
     template <class Dummy> 

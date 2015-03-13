@@ -96,10 +96,10 @@ namespace SBL
     {
     public:
       inline Molecular_draw(Drawer& drawer, 
-		      const CGAL::Triple<CGAL::internal::CC_iterator<CGAL::Compact_container<CGAL::Fixed_alpha_shape_cell_base_3<Gt, Cb>, Allocator>, Const>, int, int>& e)
+			    const CGAL::Triple<CGAL::internal::CC_iterator<CGAL::Compact_container<CGAL::Fixed_alpha_shape_cell_base_3<Gt, Cb>, Allocator>, Const>, int, int>& e)
       {
 	Molecular_draw<Drawer, std::pair<typename Gt::Point, typename Gt::Point> >(drawer, std::make_pair(e.first->vertex(e.second)->point(),
-												    e.first->vertex(e.third)->point()));
+													  e.first->vertex(e.third)->point()));
       }
     };
 

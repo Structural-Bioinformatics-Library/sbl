@@ -24,17 +24,17 @@ typedef Alpha_complex::Triangulation                                            
 
 class Is_in_chain_A{
 public:
-  template <class Particle> bool operator()(Particle& p)const{return (p->chain_identifier() == 'A');}
+  template <class Particle> bool operator()(Particle& p)const{return (p->get_particle().chain_identifier() == 'A');}
 };
 
 class Is_in_chain_B{
 public:
-  template <class Particle> bool operator()(Particle& p)const{return (p->chain_identifier() == 'B');}
+  template <class Particle> bool operator()(Particle& p)const{return (p->get_particle().chain_identifier() == 'B');}
 }; 
 
 class Is_in_chain_C{
 public:
-  template <class Particle> bool operator()(Particle& p)const{return (p->chain_identifier() == 'C');}
+  template <class Particle> bool operator()(Particle& p)const{return (p->get_particle().chain_identifier() == 'C');}
 }; 
 
 int main(int argc, char *argv[]){
@@ -49,7 +49,7 @@ int main(int argc, char *argv[]){
 
   //Annotates the loaded atoms.
   Annotations_loader annotator;
-  std::vector<Particle_traits::Particle_base> atoms(loader.get_data().get_model(loader.get_model_number()).atoms_begin(),
+  std::vector<Particle_traits::Particle_type> atoms(loader.get_data().get_model(loader.get_model_number()).atoms_begin(),
 						    loader.get_data().get_model(loader.get_model_number()).atoms_end());
   for(unsigned i = 0; i < atoms.size(); i++)
     annotator(atoms[i]);
@@ -58,7 +58,6 @@ int main(int argc, char *argv[]){
   //system, with an expanded radius of 1.4 A, corresponding to the
   //Solvent Accessible Surface model.
   Triangulation T;
-  T.set_added_radius(loader.get_radius_of_water_probe());
   T.insert(atoms.begin(), atoms.end());
   Alpha_complex A(T);
 

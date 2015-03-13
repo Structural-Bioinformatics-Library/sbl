@@ -615,19 +615,18 @@ namespace SBL
     T_Union_of_balls_boundary_patch_shelling_3_module<ModuleTraits, OutputArchive>::
     report_drawer(Drawer& drawer)
     {
-      drawer.set_added_radius(CGAL::to_double(this->get_boundary()->get_alpha_complex().get_added_radius()));
 
       std::list<std::pair<const Union_of_balls_boundary_3*, typename Union_of_balls_boundary_3::Halfedge_handle> > boundaries;
       for(unsigned i = 1; i <= this->m_ball_shelling_forest.get_maximal_shelling_order(); i++)
 	{
-	  std::list<typename Union_of_balls_boundary_3::Weighted_alpha_complex_3::Vertex> particles;
+	  std::list<typename Union_of_balls_boundary_3::Weighted_alpha_complex_3::Vertex*> particles;
 	  //drawing particles with same shelling color
 	  for(typename Ball_shelling_forest::Shells_of_same_order_iterator 
 		it = this->m_ball_shelling_forest.shells_of_same_order_begin(i); it != this->m_ball_shelling_forest.shells_of_same_order_end(i); it++)
 	    {
 	      for(typename Ball_shelling_forest::Cells_of_shell_iterator 
 		    jt = this->m_ball_shelling_forest.cells_begin(*it); jt != this->m_ball_shelling_forest.cells_end(*it); jt++)
-		particles.push_back(***jt);
+		particles.push_back(&***jt);
 	    }
 	  if(particles.empty())
 	    continue;

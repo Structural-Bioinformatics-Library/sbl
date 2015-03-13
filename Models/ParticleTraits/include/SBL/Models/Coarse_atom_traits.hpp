@@ -466,7 +466,7 @@ namespace SBL
       //! \brief Rerpesentation of a coarse atom of a molecular system.
       typedef ESBTL::Coarse_atom<Atom_base, typename Geometric_kernel::Point_3>  Atom;
 
-      typedef T_Coarse_atom<FT>                                             Particle_base;
+      typedef T_Coarse_atom<FT>                                             Particle_type;
 
       struct Coarse_atoms_one_barycenter_builder
       {
@@ -540,9 +540,9 @@ namespace SBL
   {
 
     template <class Dummy>
-    struct Molecular_draw<T_VMD_drawer<Dummy>, SBL::Models::Coarse_atom_with_epick_traits::Particle_base>
+    struct Molecular_draw<T_VMD_drawer<Dummy>, SBL::Models::Coarse_atom_with_epick_traits::Particle_type>
     {
-      inline Molecular_draw(T_VMD_drawer<Dummy>& drawer, const SBL::Models::Coarse_atom_with_epick_traits::Particle_base& p)
+      inline Molecular_draw(T_VMD_drawer<Dummy>& drawer, const SBL::Models::Coarse_atom_with_epick_traits::Particle_type& p)
       {
 	double x = CGAL::to_double(p.x());
 	double y = CGAL::to_double(p.y());
@@ -563,9 +563,9 @@ namespace SBL
     };
 
     template <class Dummy>
-    struct Molecular_draw<T_PyMOL_drawer<Dummy>, SBL::Models::Coarse_atom_with_epick_traits::Particle_base>
+    struct Molecular_draw<T_PyMOL_drawer<Dummy>, SBL::Models::Coarse_atom_with_epick_traits::Particle_type>
     {
-      inline Molecular_draw(T_PyMOL_drawer<Dummy>& drawer, const SBL::Models::Coarse_atom_with_epick_traits::Particle_base& p)
+      inline Molecular_draw(T_PyMOL_drawer<Dummy>& drawer, const SBL::Models::Coarse_atom_with_epick_traits::Particle_type& p)
       {
 	double x = CGAL::to_double(p.x());
 	double y = CGAL::to_double(p.y());
@@ -588,9 +588,9 @@ namespace SBL
     };
 
     template <class Dummy>
-    struct Molecular_draw<T_VMD_drawer<Dummy>, SBL::Models::Coarse_atom_with_epeck_traits::Particle_base>
+    struct Molecular_draw<T_VMD_drawer<Dummy>, SBL::Models::Coarse_atom_with_epeck_traits::Particle_type>
     {
-      inline Molecular_draw(T_VMD_drawer<Dummy>& drawer, const SBL::Models::Coarse_atom_with_epeck_traits::Particle_base& p)
+      inline Molecular_draw(T_VMD_drawer<Dummy>& drawer, const SBL::Models::Coarse_atom_with_epeck_traits::Particle_type& p)
       {
 	double x = CGAL::to_double(p.x());
 	double y = CGAL::to_double(p.y());
@@ -608,9 +608,9 @@ namespace SBL
     };
 
     template <class Dummy>
-    struct Molecular_draw<T_PyMOL_drawer<Dummy>, SBL::Models::Coarse_atom_with_epeck_traits::Particle_base>
+    struct Molecular_draw<T_PyMOL_drawer<Dummy>, SBL::Models::Coarse_atom_with_epeck_traits::Particle_type>
     {
-      inline Molecular_draw(T_PyMOL_drawer<Dummy>& drawer, const SBL::Models::Coarse_atom_with_epeck_traits::Particle_base& p)
+      inline Molecular_draw(T_PyMOL_drawer<Dummy>& drawer, const SBL::Models::Coarse_atom_with_epeck_traits::Particle_type& p)
       {
 	double x = CGAL::to_double(p.x());
 	double y = CGAL::to_double(p.y());

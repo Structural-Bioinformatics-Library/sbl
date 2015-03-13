@@ -105,10 +105,7 @@ namespace SBL
       
     private:
 
-      //! Representation of a particle in the molecular interface.
-      typedef typename MolecularInterface::Particle                      Particle;
-
-      typedef typename MolecularInterface::Particle_handle               Particle_handle;
+      typedef typename MolecularInterface::Particle_vertex_handle               Particle_vertex_handle;
 
       typedef typename MolecularInterface::Contact                       Contact;
 
@@ -427,8 +424,8 @@ namespace SBL
       template<class Archive>
       void save(Archive& ar, const unsigned version)const
       {
-	ar << boost::serialization::make_nvp("particle_1", *this->m_contact.get<0>());
-	ar << boost::serialization::make_nvp("particle_2", *this->m_contact.get<1>());
+	ar << boost::serialization::make_nvp("particle_1", this->m_contact.get<0>()->get_particle());
+	ar << boost::serialization::make_nvp("particle_2", this->m_contact.get<1>()->get_particle());
       }
     
       template<class Archive>
@@ -466,9 +463,9 @@ namespace SBL
       template<class Archive>
       void save(Archive& ar, const unsigned version)const
       {
-	ar << boost::serialization::make_nvp("particle_1", *this->m_contact_order_3.get<0>());
-	ar << boost::serialization::make_nvp("particle_2", *this->m_contact_order_3.get<1>());
-	ar << boost::serialization::make_nvp("particle_3", *this->m_contact_order_3.get<2>());
+	ar << boost::serialization::make_nvp("particle_1", this->m_contact_order_3.get<0>()->get_particle());
+	ar << boost::serialization::make_nvp("particle_2", this->m_contact_order_3.get<1>()->get_particle());
+	ar << boost::serialization::make_nvp("particle_3", this->m_contact_order_3.get<2>()->get_particle());
       }
     
       template<class Archive>
@@ -511,7 +508,7 @@ namespace SBL
 	for(typename MolecularInterface::Particles_iterator 
 	      it = this->m_interface->particles_begin(); 
 	    it != this->m_interface->particles_end(); it++)
-	  ar << boost::serialization::make_nvp("particle", **it);
+	  ar << boost::serialization::make_nvp("particle", (*it)->get_particle());
       }
     
       template<class Archive>

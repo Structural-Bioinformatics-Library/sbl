@@ -45,7 +45,6 @@ int main(int argc, char *argv[])
   std::ofstream out("alpha_complex_3.vmd");
   SBL::IO::VMD_drawer drawer(out);
 
-  drawer.set_added_radius(CGAL::sqrt(CGAL::to_double(alpha)));
   drawer.make_new_molecule("Balls");
   drawer.set_graphics_transparent(true);
   drawer.set_graphics_color("blue");

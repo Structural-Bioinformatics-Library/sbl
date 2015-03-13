@@ -82,7 +82,7 @@ namespace SBL
 	double x = CGAL::to_double(p.point().x());
 	double y = CGAL::to_double(p.point().y());
 	double z = CGAL::to_double(p.point().z());
-	double w = CGAL::sqrt(CGAL::to_double(p.weight())) + drawer.get_added_radius();
+	double w = CGAL::sqrt(CGAL::to_double(p.weight()));
 	drawer << "graphics top sphere {" << x << " " << y << " " << z << "} radius " << w << " resolution " << drawer.get_vertex_resolution()
 	       << "\n";
       }
@@ -107,7 +107,7 @@ namespace SBL
 	double x = CGAL::to_double(p.point().x());
 	double y = CGAL::to_double(p.point().y());
 	double z = CGAL::to_double(p.point().z());
-	double w = CGAL::sqrt(CGAL::to_double(p.weight())) + drawer.get_added_radius();
+	double w = CGAL::sqrt(CGAL::to_double(p.weight()));
 	drawer << "cgolist.extend([COLOR, " << drawer.get_default_color().template get<0>() << ", " << drawer.get_default_color().template get<1>() << ", " << drawer.get_default_color().template get<2>() << ", SPHERE, " << x << ", " << y << ", " << z << ", " << w << "])\n";
       }
       
@@ -120,7 +120,7 @@ namespace SBL
 	    double x = CGAL::to_double((*it).x());
 	    double y = CGAL::to_double((*it).y());
 	    double z = CGAL::to_double((*it).z());
-	    double w = CGAL::to_double((*it).get_radius() + drawer.get_added_radius());
+	    double w = CGAL::to_double((*it).get_radius());
 	    drawer << ", SPHERE, " << x << ", " << y << ", " << z << ", " << w;
 	  }
 	drawer << "])\n";

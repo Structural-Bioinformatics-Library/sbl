@@ -30,14 +30,13 @@ struct Alpha_complex_input_builder
   {
     assert(loader.get_data().has_model(loader.get_model_number()));
     Particle_traits::Default_atoms_builder()(loader.get_data().get_model(loader.get_model_number()), 
-					     std::back_inserter(module.get_particles()));
-    module.get_triangulation().set_added_radius(loader.get_radius_of_water_probe());    
+					     std::back_inserter(*module.get_particles())); 
   }
 
 };
 
 typedef T_Space_filling_model_surface_volume_traits<File_loader, Annotations_loader, 
-						    Particle_traits::Particle_base, 
+						    Particle_traits::Particle_type, 
 						    Alpha_complex, Alpha_complex_input_builder>  Traits;
 //hierarchical used for skipping useless info on particles in the xml file
 typedef T_Space_filling_model_surface_volume_workflow

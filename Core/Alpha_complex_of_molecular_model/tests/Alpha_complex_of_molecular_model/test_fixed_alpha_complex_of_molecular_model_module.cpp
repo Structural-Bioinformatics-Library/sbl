@@ -28,7 +28,7 @@ public:
   
   typedef SBL::Models::T_PDB_file_loader<Particle_traits::Molecular_system> File_loader;
   typedef SBL::CSB::T_Alpha_complex_of_molecular_model<Particle_traits>     Alpha_complex;
-  typedef std::vector<Particle_traits::Particle_base>                       Particles_container;
+  typedef std::vector<Particle_traits::Particle_type>                       Particles_container;
 };
 typedef SBL::Modules::T_Module_conjunction<Traits::File_loader, Traits::Annotations_loader>     Molecule_and_annotations_module;
 typedef SBL::Modules::T_Alpha_complex_of_molecular_model_module<Traits>     Alpha_complex_module;
@@ -43,8 +43,6 @@ void set_annotated_particles(SBL::Modules::Module_base& module_in, SBL::Modules:
 	    and_module.get_conjunction_1()->get_data().get_model(and_module.get_conjunction_1()->get_model_number()).atoms_end(),
 	    std::back_inserter(alpha_complex_module.get_particles()));
   
-  alpha_complex_module.get_triangulation().set_added_radius(and_module.get_conjunction_1()->get_radius_of_water_probe());    
-
   for(unsigned i = 0; i < alpha_complex_module.get_particles().size(); i++)
     (*and_module.get_conjunction_2())(alpha_complex_module.get_particles()[i]);
 }

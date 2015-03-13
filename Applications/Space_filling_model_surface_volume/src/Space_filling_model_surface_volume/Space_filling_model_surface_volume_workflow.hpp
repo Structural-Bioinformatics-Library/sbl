@@ -90,9 +90,6 @@ public:
   //! \copydoc T_Space_filling_model_surface_volume_traits::File_loader  
   typedef typename Traits::File_loader                                                    File_loader;
 
-  //! \copydoc SBL::Modules::T_Module_conjunction
-  typedef SBL::Modules::T_Module_conjunction<Annotations_loader, File_loader>             Annotations_and_molecule_module;
-
   //! \copydoc SBL::Modules::T_Alpha_complex_of_molecular_model_module
   typedef SBL::Modules::T_Alpha_complex_of_molecular_model_module<Traits>                 Alpha_complex_module;
 
@@ -118,6 +115,12 @@ private:
   //! Instance of the workflow representing this generic application.
   SBL::Modules::Module_based_workflow         m_workflow;
 
+  Annotations_loader*                         m_annotator;
+
+  File_loader*                                m_molecule_loader;
+
+  Workflow_vertex                             m_alpha_complex_vertex;
+
   //! \cond INTERNAL_PUBLIC_METHODS
 
   //! @}
@@ -142,10 +145,6 @@ public:
 
 private :
 
-  //! Sets the loaded annotations of the input particles of the alpha-complex.
-  static inline void set_annotated_molecule_for_acomplex(SBL::Modules::Module_base& module_in, 
-							 SBL::Modules::Module_base& module_out);
-
   //! Sets the \sbl_eql{\alpha}-complex for the boundary module.
   static inline void set_acomplex_for_boundary(SBL::Modules::Module_base& module_in, 
 					       SBL::Modules::Module_base& module_out);
@@ -154,8 +153,11 @@ private :
   static inline void set_boundary_for_volume(SBL::Modules::Module_base& module_in, 
 					     SBL::Modules::Module_base& module_out);
 
-  //! Initializes the workflow by adding loaders, modules, and flows.
+  //! Initializes the modules of the workflow with the loaded data
   inline void initialize(void);
+
+  //! Initializes the workflow by adding loaders, modules, and flows.
+  inline void build(void);
 
 };//end class T_Space_filling_model_surface_volume
 
@@ -170,7 +172,7 @@ T_Space_filling_model_surface_volume_workflow(const std::string& application_nam
 {
   this->m_workflow.add_helper("Space_filling_model_surface_volume is an application to compute the surface area and volumes of molecules,\nat atomic or coarse grain resolution. The algorithms used certify that the true results are within the reported intervals.\n" + specific_help);
   
-  this->initialize();
+  this->build();
 }
 
 //! \endcond
@@ -181,22 +183,10 @@ void
 T_Space_filling_model_surface_volume_workflow<Traits, OutputArchive>::
 start(int argc, char *argv[])
 {
-  this->m_workflow.parse_command_line(argc, argv);
-  this->m_workflow.start();
-}
-
-template <class Traits, class OutputArchive>
-void
-T_Space_filling_model_surface_volume_workflow<Traits, OutputArchive>::
-set_annotated_molecule_for_acomplex(SBL::Modules::Module_base& module_in, 
-				    SBL::Modules::Module_base& module_out)
-{
-  Annotations_and_molecule_module& and_module = (Annotations_and_molecule_module&)module_in;
-  Alpha_complex_module& alpha_complex_module = (Alpha_complex_module&)module_out;
-
-  Alpha_complex_input_builder()(*and_module.get_conjunction_2(), alpha_complex_module);
-  for(unsigned i = 0; i < alpha_complex_module.get_particles().size(); i++)
-    (*and_module.get_conjunction_1())(alpha_complex_module.get_particles()[i]);
+  this->m_workflow.parse_command_line(argc, argv);  
+  this->m_workflow.load(); 
+  this->initialize();
+  this->m_workflow.start();  
 }
 
 template <class Traits, class OutputArchive>
@@ -227,16 +217,27 @@ void
 T_Space_filling_model_surface_volume_workflow<Traits, OutputArchive>::
 initialize(void)
 {
-  Workflow_vertex annotations_loader = this->m_workflow.template register_loader<Annotations_loader>("Annotations Loader");
-  Workflow_vertex mol_loader = this->m_workflow.template register_loader<File_loader>("Molecule File Loader");
+  Alpha_complex_module& alpha_complex_module = (Alpha_complex_module&)this->m_workflow.get_module(this->m_alpha_complex_vertex);
 
-  Workflow_vertex annotations_and_mol = this->m_workflow.template make_conjunction<Annotations_loader, File_loader>(annotations_loader, mol_loader);
+  alpha_complex_module.get_particles() = new typename Alpha_complex_module::Particles_container();
+  Alpha_complex_input_builder()(*this->m_molecule_loader, alpha_complex_module);
+  for(unsigned i = 0; i < alpha_complex_module.get_particles()->size(); i++)
+    (*this->m_annotator)((*alpha_complex_module.get_particles())[i]); 
+}
+
+template <class Traits, class OutputArchive>
+void
+T_Space_filling_model_surface_volume_workflow<Traits, OutputArchive>::
+build(void)
+{
+  this->m_annotator = this->m_workflow.template register_loader<Annotations_loader>("Annotations Loader");
+  this->m_molecule_loader = this->m_workflow.template register_loader<File_loader>("Molecule File Loader");
   
-  Workflow_vertex acomplex = this->m_workflow.template register_module<Alpha_complex_module>("Alpha Complex");
-  this->m_workflow.make_module_flow(annotations_and_mol, acomplex, &set_annotated_molecule_for_acomplex, "annotated molecule");
-  
+  this->m_alpha_complex_vertex = this->m_workflow.template register_module<Alpha_complex_module>("Alpha Complex");
+  this->m_workflow.set_start_module(this->m_alpha_complex_vertex);
+
   Workflow_vertex boundary = this->m_workflow.template register_module<Boundary_module>("Boundary");
-  this->m_workflow.make_module_flow(acomplex, boundary, &set_acomplex_for_boundary, "alpha-complex");
+  this->m_workflow.make_module_flow(this->m_alpha_complex_vertex, boundary, &set_acomplex_for_boundary, "alpha-complex");
   
   Workflow_vertex volume = this->m_workflow.template register_module<Surface_volume_module>("Surface / Volume");
   this->m_workflow.make_module_flow(boundary, volume, &set_boundary_for_volume, "boundary");

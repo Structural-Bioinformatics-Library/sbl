@@ -166,7 +166,7 @@ public:
 
   //! \brief Container for the input particles (atoms or pseudo-atoms).
   //! \details See \sbl_ref_package{ParticleTraits} for more details.
-  typedef std::vector<typename Particle_traits::Particle_base>                    Particles_container;
+  typedef std::vector<typename Particle_traits::Particle_type>                    Particles_container;
 
   //! \copydoc SBL::CSB::T_Alpha_complex_of_molecular_model
   typedef SBL::CSB::T_Alpha_complex_of_molecular_model<Particle_traits>           Alpha_complex;
@@ -226,7 +226,7 @@ public:
   inline result_type operator()(ParticleHandle p)const
   {
     std::ostringstream oss;
-    std::pair<bool, typename Partner_label_traits::Label> pair = (*this->m_classifier)(*p);
+    std::pair<bool, typename Partner_label_traits::Label> pair = (*this->m_classifier)(p->get_particle());
     if(!pair.first)
       return "";
     else

@@ -77,7 +77,7 @@ int main(int argc, char *argv[]){
       std::cout << std::endl;
     }
 
-  MSW.cancel_pairs(n);
+  // MSW.cancel_pairs(n);
 
   std::cout << "After simplification..." << std::endl;
   for(MSW_CC::Critical_vertices_of_same_index_iterator it = MSW.critical_vertices_begin(1);  it != MSW.critical_vertices_end(1); it++)

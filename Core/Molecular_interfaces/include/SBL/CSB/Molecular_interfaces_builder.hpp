@@ -161,15 +161,13 @@ namespace SBL
 
     private:
 
-      typedef typename Molecular_structure_traits::Particle          Particle;
+      typedef typename Molecular_structure_traits::Particle_vertex_handle   Particle_vertex_handle;
 
-      typedef typename Molecular_structure_traits::Particle_handle   Particle_handle;
+      typedef typename Molecular_structure_traits::Contact                  Contact;
 
-      typedef boost::tuple<Particle_handle, Particle_handle>                  Contact;
+      typedef boost::tuple<Particle_vertex_handle, Particle_vertex_handle, Particle_vertex_handle>        Contact_order_3;
 
-      typedef boost::tuple<Particle_handle, Particle_handle, Particle_handle>        Contact_order_3;
-
-      typedef std::vector<Particle_handle>                             Particle_vector;
+      typedef std::vector<Particle_vertex_handle>                             Particle_vector;
 
       typedef std::vector<Contact>                              Contact_vector;
 
@@ -631,7 +629,7 @@ namespace SBL
 	  this->m_classifier.get_neighborhood(c, std::back_inserter(particles));
 	  for(unsigned i = 0; i < particles.size(); i++)
 	    {
-	      Particle_handle p = particles[i];
+	      Particle_vertex_handle p = particles[i];
 	      if(*c.get<0>() < *p)
 		found = unvisited_contacts.find(Contact(c.get<0>(), p));
 	      else
@@ -773,9 +771,9 @@ namespace SBL
 	{
 	  Contact c = (*(*it)->data())->front();
 
-	  if(c.get<0>()->is_partner() && c.get<1>()->is_partner())
+	  if(c.get<0>()->get_particle().is_partner() && c.get<1>()->get_particle().is_partner())
 	    bicolor_cc.push_back(*(*it)->data());
-	  else if(c.get<0>()->is_mediator() xor c.get<1>()->is_mediator())
+	  else if(c.get<0>()->get_particle().is_mediator() xor c.get<1>()->get_particle().is_mediator())
 	    mediated_cc.push_back(*(*it)->data());
 	  else
 	    assert(false);

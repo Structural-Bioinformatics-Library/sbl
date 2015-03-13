@@ -36,7 +36,7 @@ int main(int argc, char *argv[])
   SBL::IO::PyMOL_drawer drawer(out);
   //do not clone an existing molecule
   drawer.set_cloning(false);
-  drawer.set_default_color("blue");
+  drawer.set_color("blue");
   drawer << std::make_pair("Spheres", std::make_pair(spheres.begin(), spheres.end()));
   out.close();
 		   
