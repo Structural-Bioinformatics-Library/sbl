@@ -57,7 +57,7 @@ def update_nis_number(nis_container, residue):
     if not residue.is_at_interface and not residue.is_buried:
         if residue_type not in nis_container:
             nis_container[residue_type] = 0
-        nis_container[residue_type] += 1                    
+        nis_container[residue_type] += 1
 
 def update_ivwipl(atom):
     # DEBUG
@@ -212,7 +212,7 @@ for key in mds.Residue_data.all_residue_names:
 
 #i################################################################################
 
-# for res_dir in ["1KXQ_A_H"]:
+# for res_dir in ["1AK4_A_D"]:
 for res_dir in sorted(os.listdir(".")):
     if not os.path.isdir(res_dir) or res_dir == "old" or \
        res_dir == "test":
@@ -242,7 +242,6 @@ for res_dir in sorted(os.listdir(".")):
         #
         for residue_key in bound_chain.residues:
             bound_residue = cdc.bound_file_data.chains[chain_key].residues[residue_key]
-            #
             # DEBUG
             assert((bound_residue.sasa == 0 and bound_residue.is_buried == True) or \
                    (bound_residue.sasa != 0 and bound_residue.is_buried == False))
@@ -263,9 +262,13 @@ for res_dir in sorted(os.listdir(".")):
                 assert(bound_atom.is_at_interface is not None)
                 #
                 nb_atoms += 1
-                nb_interface_atoms += (1 if bound_atom.is_at_interface else 0)
-                ivwipl += update_ivwipl(bound_atom)
-                # DEBUG
+                # TMP
+                if atom_key in cdc.atom_matchings:
+                    nb_interface_atoms += (1 if bound_atom.is_at_interface else 0)
+                # TMP
+                if atom_key in cdc.atom_matchings:
+                    ivwipl += update_ivwipl(bound_atom)
+                #
                 bound_solvent_interaction += bound_atom.sasa * bound_atom.solvation
                 bound_polar_surface += update_polar_surface(bound_atom, EISEN_SOLVATION_THRESHOLD_FOR_POLAR)
     
@@ -301,9 +304,9 @@ for res_dir in sorted(os.listdir(".")):
         bound_chain = cdc.bound_file_data.chains[chain_key]
         # DEBUG
         assert(chain_key in cdc.chain_matchings)
-        #if chain_key not in cdc.chain_matchings:
-        #    print("Chain not found in matchings: %s %s" % chain_key)
-        #    sys.exit()           
+        # if chain_key not in cdc.chain_matchings:
+        #     print("Chain not found in matchings: %s %s" % chain_key)
+        #     sys.exit()           
         unbound_chain_key = cdc.chain_matchings[chain_key]
         unbound_pdb_id = unbound_chain_key[0]
         unbound_chain = cdc.unbound_files_data[unbound_pdb_id].chains[unbound_chain_key]
@@ -316,11 +319,10 @@ for res_dir in sorted(os.listdir(".")):
                    (bound_residue.sasa != 0 and bound_residue.is_buried == False))
             #
             if residue_key not in cdc.residue_matchings:
-                print("Residue not found in matchings: %s %s %s %s" % residue_key)
+                # print("Residue not found in matchings: %s %s %s %s" % residue_key)
                 continue
             unbound_residue_key = cdc.residue_matchings[residue_key]
             unbound_residue = unbound_chain.residues[unbound_residue_key]
-            #
             # DEBUG
             assert((unbound_residue.sasa == 0 and unbound_residue.is_buried == True) or \
                    (unbound_residue.sasa != 0 and unbound_residue.is_buried == False))
@@ -328,7 +330,7 @@ for res_dir in sorted(os.listdir(".")):
             update_aa_volumes(bound_residue, bound_buried_aa_volumes, bound_surface_aa_volumes)
             update_aa_volumes(unbound_residue, unbound_buried_aa_volumes, unbound_surface_aa_volumes)            
             #
-            update_residue_volumes(bound_residue, unbound_residue, interface_residue_volumes,                                    
+            update_residue_volumes(bound_residue, unbound_residue, interface_residue_volumes,
                                    buried_residue_volumes,
                                    surface_residue_volumes,
                                    changed_residue_volumes)
@@ -338,7 +340,6 @@ for res_dir in sorted(os.listdir(".")):
             #
             for atom_key in bound_residue.atoms:
                 bound_atom = cdc.bound_file_data.chains[chain_key].residues[residue_key].atoms[atom_key]
-                #
                 # DEBUG
                 assert((bound_atom.is_at_interface == False and bound_atom.shelling_order is None) or \
                        (bound_atom.is_at_interface == True and bound_atom.shelling_order is not None))
@@ -346,7 +347,7 @@ for res_dir in sorted(os.listdir(".")):
                        (bound_atom.sasa != 0 and bound_atom.is_buried == False))
                 #
                 if not atom_key in cdc.atom_matchings:
-                    print("Atom not found in matchings: %s %s" % atom_key)
+                    # print("Atom not found in matchings: %s %s" % atom_key)
                     continue
                 nb_atoms_matched += 1
                 if bound_residue.atoms[atom_key].is_at_interface:
@@ -354,7 +355,6 @@ for res_dir in sorted(os.listdir(".")):
                 #
                 unbound_atom_key = cdc.atom_matchings[atom_key]
                 unbound_atom = unbound_residue.atoms[unbound_atom_key]
-                #
                 # DEBUG
                 assert((unbound_atom.is_at_interface == False and unbound_atom.shelling_order is None) or \
                        (unbound_atom.is_at_interface == True and unbound_atom.shelling_order is not None))
@@ -444,6 +444,8 @@ for res_dir in sorted(os.listdir(".")):
                                                                buried_residue_median_volume_ratio,
                                                                surface_residue_median_volume_ratio,
                                                                changed_residue_median_volume_ratio))
+    # TMP
+    print(nb_interface_atoms)
 
 for key in bound_buried_aa_volumes:
     print("%s %s %s %s %s" % (key, 
