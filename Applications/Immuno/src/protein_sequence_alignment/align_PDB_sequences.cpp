@@ -22,9 +22,9 @@ int main (int argc, char **argv)
   std::string residue_matchings_filename = ss.str();
 
   std::ofstream atoms_ofs(atom_matchings_filename.c_str());
-  assert(atoms_ofs.good)
+  assert(atoms_ofs.good);
   std::ofstream residues_ofs(residue_matchings_filename.c_str());
-  assert(residues_ofs.good)
+  assert(residues_ofs.good);
 
   // std::cout << "Output files: " << std::endl;
   // std::cout << "  " <<  atom_matchings_filename << std::endl;
