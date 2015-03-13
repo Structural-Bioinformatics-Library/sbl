@@ -388,9 +388,9 @@ namespace SBL
 	  return false;
         if(ESBTL::is_hydrogen(atom) && !this->m_load_hydrogen)
 	  return false;
-	if(ESBTL::is_water(atom) && this->m_no_load_water)
+	if(!ESBTL::is_hydrogen(atom) && ESBTL::is_water(atom) && this->m_no_load_water)
 	  return false;
-	if(atom.first.is_hetatm() && !this->m_load_heteroatom)
+	if(!ESBTL::is_water(atom) && !ESBTL::is_hydrogen(atom) && atom.first.is_hetatm() && !this->m_load_heteroatom)
 	  return false;
 
 	return true;

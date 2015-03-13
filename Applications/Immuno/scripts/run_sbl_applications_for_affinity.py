@@ -53,7 +53,7 @@ id_matrix_path = sbl_dir + "Applications/Immuno/src/protein_sequence_alignment/i
 solv_fname1 = os.path.splitext(os.path.basename(sys.argv[2]))[0]
 # solv_fname2 = os.path.splitext(os.path.basename(sys.argv[3]))[0]
 # solv_fname3 = os.path.splitext(os.path.basename(sys.argv[4]))[0]
-options = [ "--load-chains _PARTS1__PARTS2_ -P _PARTS1_ -P _PARTS2_ --hetatoms --no-boundary-shell -v -l", 
+options = [ "--load-chains _PARTS1__PARTS2_ -P _PARTS1_ -P _PARTS2_ --no-boundary-shell -v -l --hetatoms", 
             "--load-chains _PARTS1__PARTS2_ --hetatoms -v -l --no-water --solvation-parameters %s -o %s%s" % (sys.argv[2], "sbl-vorlume_", solv_fname1)# ,
             # "--load-chains _PARTS1__PARTS2_ --hetatoms -v -l --no-water --solvation-parameters %s -o %s%s" % (sys.argv[3], "sbl-vorlume_", solv_fname2),
             # "--load-chains _PARTS1__PARTS2_ --hetatoms -v -l --no-water --solvation-parameters %s -o %s%s" % (sys.argv[4], "sbl-vorlume_", solv_fname3)
