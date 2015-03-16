@@ -609,6 +609,7 @@ namespace SBL
 	double x = CGAL::to_double(p.x());
 	double y = CGAL::to_double(p.y());
 	double z = CGAL::to_double(p.z());
+	drawer << "if ('cgolist' in locals() or 'cgolist' in globals()) and cgolist != None:\n";
 	drawer << "if 'cgolist' in locals() or 'cgolist' in globals():\n";
 	drawer << "   cgolist.extend([VERTEX, " << x << ", " << y << ", " << z << "])\n";
 	drawer << "else:\n";

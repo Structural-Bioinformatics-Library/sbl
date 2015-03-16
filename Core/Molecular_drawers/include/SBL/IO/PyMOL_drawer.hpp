@@ -607,7 +607,7 @@ namespace SBL
       this->m_out << "   cgolist.append(END)\n";
       this->m_out << "   cmd.load_cgo(cgolist, '" << this->m_molecule_name << "',   1)\n";
       this->m_out << "   cgolist = None\n";
-      this->m_out << "if '(selection' in locals() or 'selection' in globals()) and selection != None:\n";
+      this->m_out << "if ('selection' in locals() or 'selection' in globals()) and selection != None:\n";
       this->m_out << "   cmd.select('" << this->m_molecule_name << "', selection)\n";
       this->m_out << "   selection = None\n";
     }
