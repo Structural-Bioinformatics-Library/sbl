@@ -212,13 +212,12 @@ class SBL_CEA_stats_for_multiple_runs:
             
         fp.write("\\begin{tabular}{|l|l|l|l|l|l|l|l|l|}\n\n")
         fp.write("\hline\n")
-        fp.write("Start num & $\delta$ (d, u) & $\lambda_T$ (d, u) & \# samples & \# minima & min(Bbox) & med(Bbox) & max(Bbox) & mean(rmsf) \\\\\n")
+        fp.write("Start num & $\\delta$ & \# samples & \# minima & min(Bbox) & med(Bbox) & max(Bbox) & mean(rmsf) & \# top-10 \\\\\n")
         fp.write("\hline\n")
         for i in range(len(SBL_CEA_stats_for_one_run.model_names)):
             if len(SBL_CEA_stats_for_one_run.deltas[i]) == 1:
-                fp.write("%s & $%.2f$ & $%.2f$ & $%d$ & $%d$ & $%.2f$ & $%.2f$ & $%.2f$ & $%.2f$\\\\\n" % (SBL_CEA_stats_for_one_run.get_real_name(SBL_CEA_stats_for_one_run.start_mins[i][0]),\
+                fp.write("%s & $%.2f$ & $%d$ & $%d$ & $%.2f$ & $%.2f$ & $%.2f$ & $%.2f$ & \\\\\n" % (SBL_CEA_stats_for_one_run.get_real_name(SBL_CEA_stats_for_one_run.start_mins[i][0]),\
                                                                                                            SBL_CEA_stats_for_one_run.deltas[i][0],\
-                                                                                                           SBL_CEA_stats_for_one_run.lambda_temps[i][0],\
                                                                                                            SBL_CEA_stats_for_one_run.nb_samples[i],\
                                                                                                            SBL_CEA_stats_for_one_run.nb_minima[i],\
                                                                                                            SBL_CEA_stats_for_one_run.bbox_mins[i],\
@@ -226,9 +225,8 @@ class SBL_CEA_stats_for_multiple_runs:
                                                                                                            SBL_CEA_stats_for_one_run.bbox_maxs[i],\
                                                                                                            SBL_CEA_stats_for_one_run.rmsf_means[i]))
             else:   
-                fp.write("(%s, %s) & $(%.2f, %.2f)$ & $(%.2f, %.2f)$ & $%d$ & $%d$ & $%.2f$ & $%.2f$ & $%.2f$ & $%.2f$\\\\\n" % (SBL_CEA_stats_for_one_run.get_real_name(SBL_CEA_stats_for_one_run.start_mins[i][0]), SBL_CEA_stats_for_one_run.get_real_name(SBL_CEA_stats_for_one_run.start_mins[i][1]),\
+                fp.write("(%s, %s) & $(%.2f, %.2f)$ & $%d$ & $%d$ & $%.2f$ & $%.2f$ & $%.2f$ & $%.2f$ & \\\\\n" % (SBL_CEA_stats_for_one_run.get_real_name(SBL_CEA_stats_for_one_run.start_mins[i][0]), SBL_CEA_stats_for_one_run.get_real_name(SBL_CEA_stats_for_one_run.start_mins[i][1]),\
                                                                                                                                  SBL_CEA_stats_for_one_run.deltas[i][0], SBL_CEA_stats_for_one_run.deltas[i][1],\
-                                                                                                                                 SBL_CEA_stats_for_one_run.lambda_temps[i][0], SBL_CEA_stats_for_one_run.lambda_temps[i][1],\
                                                                                                                                  SBL_CEA_stats_for_one_run.nb_samples[i],\
                                                                                                                                  SBL_CEA_stats_for_one_run.nb_minima[i],\
                                                                                                                                  SBL_CEA_stats_for_one_run.bbox_mins[i],\
