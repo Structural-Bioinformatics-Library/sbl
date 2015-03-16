@@ -86,13 +86,6 @@ namespace SBL
 	drawer << "graphics top sphere {" << x << " " << y << " " << z << "} radius " << w << " resolution " << drawer.get_vertex_resolution()
 	       << "\n";
       }
-      
-      template <class InputIterator>
-      inline Molecular_draw(T_VMD_drawer<Dummy>& drawer, const std::pair<InputIterator, InputIterator>& range)
-      {
-	for(InputIterator it = range.first; it != range.second; it++)
-	  Molecular_draw(drawer, *it);
-      }
     };
 
     //! Draws in PyMOL format a 3D sphere represented by the input 3D weighted point.
@@ -108,22 +101,10 @@ namespace SBL
 	double y = CGAL::to_double(p.point().y());
 	double z = CGAL::to_double(p.point().z());
 	double w = CGAL::sqrt(CGAL::to_double(p.weight()));
-	drawer << "cgolist.extend([COLOR, " << drawer.get_default_color().template get<0>() << ", " << drawer.get_default_color().template get<1>() << ", " << drawer.get_default_color().template get<2>() << ", SPHERE, " << x << ", " << y << ", " << z << ", " << w << "])\n";
-      }
-      
-      template <class InputIterator>
-      inline Molecular_draw(T_VMD_drawer<Dummy>& drawer, const std::pair<InputIterator, InputIterator>& range)
-      { 
-	drawer << "cgolist.extend([COLOR, " << drawer.get_default_color().template get<0>() << ", " << drawer.get_default_color().template get<1>() << ", " << drawer.get_default_color().template get<2>();
-	for(InputIterator it = range.first; it != range.second; it++)
-	  {
-	    double x = CGAL::to_double((*it).x());
-	    double y = CGAL::to_double((*it).y());
-	    double z = CGAL::to_double((*it).z());
-	    double w = CGAL::to_double((*it).get_radius());
-	    drawer << ", SPHERE, " << x << ", " << y << ", " << z << ", " << w;
-	  }
-	drawer << "])\n";
+	drawer << "if 'cgolist' in locals() or 'cgolist' in globals():\n";
+	drawer << "   cgolist.extend([SPHERE, " << x << ", " << y << ", " << z << ", " << w << "])\n";
+	drawer << "else:\n";
+	drawer << "   cgolist = [COLOR, " << drawer.get_default_color().template get<0>() << ", " << drawer.get_default_color().template get<1>() << ", " << drawer.get_default_color().template get<2>() << ", SPHERE, " << x << ", " << y << ", " << z  << ", " << w << "]\n";
       }
     };
 
@@ -138,13 +119,6 @@ namespace SBL
       {
 	Molecular_draw<T_VMD_drawer<Dummy>, std::pair<Point, Point> >(drawer, std::make_pair(p.first.point(), p.second.point()));
       }
-
-      template <class InputIterator>
-      inline Molecular_draw(T_VMD_drawer<Dummy>& drawer, const std::pair<InputIterator, InputIterator>& range)
-      {
-	for(InputIterator it = range.first; it != range.second; it++)
-	  Molecular_draw(drawer, *it);
-      }
     };
 
     //! Draws in PyMOL format a 3D segment represented by the two input 3D weighted points.
@@ -157,13 +131,6 @@ namespace SBL
       inline Molecular_draw(T_PyMOL_drawer<Dummy>& drawer, const std::pair<CGAL::Weighted_point<Point, Weight>, CGAL::Weighted_point<Point, Weight> >& p)
       {
 	Molecular_draw<T_PyMOL_drawer<Dummy>, std::pair<Point, Point> >(drawer, std::make_pair(p.first.point(), p.second.point()));
-      }
-
-      template <class InputIterator>
-      inline Molecular_draw(T_PyMOL_drawer<Dummy>& drawer, const std::pair<InputIterator, InputIterator>& range)
-      {
-	for(InputIterator it = range.first; it != range.second; it++)
-	  Molecular_draw(drawer, *it);
       }
     };
 
@@ -178,12 +145,6 @@ namespace SBL
       {
 	Molecular_draw<T_VMD_drawer<Dummy>, CGAL::Triple<Point, Point, Point> >(drawer, CGAL::make_triple(p.first.point(), p.second.point(), p.third.point()));
       }
-
-      template <class InputIterator>
-      inline Molecular_draw(T_VMD_drawer<Dummy>& drawer, const std::pair<InputIterator, InputIterator>& range)
-      {
-	Molecular_draw<T_VMD_drawer<Dummy>, CGAL::Triple<Point, Point, Point> >(drawer, range);
-      }
     };
 
     //! Draws in PyMOL format a 3D triangle represented by the three input 3D weighted points.
@@ -196,12 +157,6 @@ namespace SBL
       inline Molecular_draw(T_PyMOL_drawer<Dummy>& drawer, const CGAL::Triple<CGAL::Weighted_point<Point, Weight>, CGAL::Weighted_point<Point, Weight>, CGAL::Weighted_point<Point, Weight> >& p)
       {
 	Molecular_draw<T_PyMOL_drawer<Dummy>, CGAL::Triple<Point, Point, Point> >(drawer, CGAL::make_triple(p.first.point(), p.second.point(), p.third.point()));
-      }
-
-      template <class InputIterator>
-      inline Molecular_draw(T_PyMOL_drawer<Dummy>& drawer, const std::pair<InputIterator, InputIterator>& range)
-      {
-	Molecular_draw<T_PyMOL_drawer<Dummy>, CGAL::Triple<Point, Point, Point> >(drawer, range);
       }
     }; 
 

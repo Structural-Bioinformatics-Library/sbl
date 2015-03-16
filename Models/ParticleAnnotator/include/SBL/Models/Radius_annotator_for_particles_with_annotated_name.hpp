@@ -77,6 +77,14 @@
 #include <SBL/Models/Default_radii_for_particles_with_annotated_name.hpp>
 #endif
 
+#ifndef _SBL_IO_VMD_DRAWER_HPP_
+#include <SBL/IO/VMD_drawer.hpp>
+#endif
+
+#ifndef _SBL_IO_PYMOL_DRAWER_HPP_
+#include <SBL/IO/PyMOL_drawer.hpp>
+#endif
+
 namespace SBL
 {
 
@@ -225,6 +233,7 @@ namespace SBL
 	  {
 	    this->m_field_type = ANNOTATED_NAME_FIELD_TYPE;
 	    Default_radii_for_particles_with_annotated_name()(this->m_radii_map);
+
 	    return true;
 	  }
 
@@ -247,6 +256,7 @@ namespace SBL
 	    this->m_radii_map.insert(std::make_pair(name, radius));
 	  }
 	in.close();
+
 	return true;
       }
 

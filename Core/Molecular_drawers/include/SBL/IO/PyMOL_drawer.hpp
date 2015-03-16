@@ -237,8 +237,6 @@ namespace SBL
       template <class DrawableObject>
       friend inline Self& operator<<(Self& drawer, std::pair<const char*, DrawableObject> object)
       {
-	drawer << "cgolist = []\n";
-	drawer << "selection = \"\"\n";
 	drawer.m_molecule_name = object.first;
 	SBL::IO::Molecular_draw<Self, DrawableObject>(drawer, object.second);
 	return drawer;
@@ -265,8 +263,6 @@ namespace SBL
       template <class InputIterator>
       friend inline Self& operator<<(Self& drawer, std::pair<const char*, std::pair<InputIterator, InputIterator> > object)
       {
-	drawer << "cgolist = []\n";
-	drawer << "selection = \"\"\n";
 	drawer.m_molecule_name = object.first;
 	for(InputIterator it = object.second.first; it != object.second.second; it++)
 	  SBL::IO::Molecular_draw<Self, typename InputIterator::value_type>(drawer, *it);
@@ -559,7 +555,6 @@ namespace SBL
     void T_PyMOL_drawer<Dummy>:: 
     delete_first_representation(void)
     {
-      // this->m_out << "mol delrep 0 top" << std::endl;
     }
       
     template <class Dummy>
@@ -608,10 +603,13 @@ namespace SBL
     void T_PyMOL_drawer<Dummy>::
     finalize_molecule(void)
     {
-      this->m_out << "if len(cgolist) > 0:\n";
+      this->m_out << "if ('cgolist' in locals() or 'cgolist' in globals()) and cgolist != None:\n";
+      this->m_out << "   cgolist.append(END)\n";
       this->m_out << "   cmd.load_cgo(cgolist, '" << this->m_molecule_name << "',   1)\n";
-      this->m_out << "if selection not in \"\":\n";
+      this->m_out << "   cgolist = None\n";
+      this->m_out << "if '(selection' in locals() or 'selection' in globals()) and selection != None:\n";
       this->m_out << "   cmd.select('" << this->m_molecule_name << "', selection)\n";
+      this->m_out << "   selection = None\n";
     }
 
 

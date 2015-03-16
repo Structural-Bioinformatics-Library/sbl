@@ -91,7 +91,7 @@ namespace SBL
       std::ostream&   m_out;
 
       //! Index of molecules in the VMD file (one per object to draw).
-      static unsigned s_mol_id;
+      static unsigned                      s_mol_id;
 
       //! Index representing a color in VMD.
       unsigned        m_color_id;
@@ -307,6 +307,13 @@ namespace SBL
       friend inline Self& operator<<(Self& drawer, double d)
       {
 	drawer.m_out << d;
+	return drawer;
+      }
+
+      //! Adds a double number in the output stream;
+      friend inline Self& operator<<(Self& drawer, std::ostream& os)
+      {
+	drawer.m_out << os;
 	return drawer;
       }
 
@@ -645,6 +652,7 @@ namespace SBL
     void T_VMD_drawer<Dummy>::
     finalize_molecule(void)
     {
+      this->m_out << "set sblisexisting [info exist sblatomselect]; if {$sblisexisting} then {mol modselect 0 top $sblatomselect; unset sblatomselect} else {}" << std::endl;
     }
 
 
