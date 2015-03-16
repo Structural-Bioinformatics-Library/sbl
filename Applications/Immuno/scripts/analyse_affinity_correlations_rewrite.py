@@ -12,117 +12,117 @@ import os
 
 # Reads the information from the affinity_benchmark.tsv file. Namely,
 # K_D, Delta_G and IRMSD for each entry
-def fill_entry_infos(fpath, data):
-    fh = open(fpath, "r")
-    for line in fh:
-        if "Binding Affinity Benchmark" in line:
+def fill_entry_infos(p_fpath, p_data):
+    m_fh = open(p_fpath, "r")
+    for m_line in m_fh:
+        if "Binding Affinity Benchmark" in m_line:
             continue
-        stuff = line.strip().split("\t")
-        if "Complex PDB" in stuff[0]:
+        m_stuff = m_line.strip().split("\t")
+        if "Complex PDB" in m_stuff[0]:
             continue
-        pdb_id_and_chains = stuff[0].replace("\"", "").replace(":", "_")
-        kd = float(stuff[7].replace("<", ""))
-        delta_g = float(stuff[8])
-        irmsd = float(stuff[9])
-        data[pdb_id_and_chains] = (kd, delta_g, irmsd)
-    fh.close()
+        m_pdb_id_and_chains = m_stuff[0].replace("\"", "").replace(":", "_")
+        m_kd = float(m_stuff[7].replace("<", ""))
+        m_delta_g = float(m_stuff[8])
+        m_irmsd = float(m_stuff[9])
+        p_data[m_pdb_id_and_chains] = (m_kd, m_delta_g, m_irmsd)
+    m_fh.close()
 
 # Map the info found in affinity_benchmark.tsv to the previous
 # results. It is also a sanity check to see whether the chains
 # processed match those in the file
-def get_entry_info_from_sab_file(res_dir, entry_infos):
-    sab_infos = ()
-    if res_dir in entry_infos:
-        sab_infos = entry_infos[res_dir]
+def get_entry_info_from_sab_file(p_res_dir, p_entry_infos):
+    m_sab_infos = ()
+    if p_res_dir in p_entry_infos:
+        m_sab_infos = p_entry_infos[p_res_dir]
     else:
-        elts = res_dir.split("_")
-        swapped_chains_res_dir = "%s_%s_%s" %(elts[0], elts[2], elts[1])
-        if swapped_chains_res_dir in entry_infos:
-            sab_infos = entry_infos[swapped_chains_res_dir]
+        m_elts = p_res_dir.split("_")
+        m_swapped_chains_res_dir = "%s_%s_%s" %(m_elts[0], m_elts[2], m_elts[1])
+        if m_swapped_chains_res_dir in p_entry_infos:
+            m_sab_infos = p_entry_infos[m_swapped_chains_res_dir]
         else:
-            print("%s not found in infos" % res_dir)
+            print("%s not found in infos" % p_res_dir)
             sys.exit()
-    kd = sab_infos[0]
-    delta_g = sab_infos[1]
-    irmsd = sab_infos[2]
-    return (kd, delta_g, irmsd)
+    m_kd = m_sab_infos[0]
+    m_delta_g = m_sab_infos[1]
+    m_irmsd = m_sab_infos[2]
+    return (m_kd, m_delta_g, m_irmsd)
 
-def update_nis_number(nis_container, residue):
+def update_nis_number(p_nis_container, p_residue):
     # DEBUG
-    assert(residue.residue_type is not None)
-    assert(residue.is_at_interface is not None)
-    assert(residue.is_buried is not None)
+    assert(p_residue.residue_type is not None)
+    assert(p_residue.is_at_interface is not None)
+    assert(p_residue.is_buried is not None)
     #
-    residue_type = residue.residue_type
-    if not residue.is_at_interface and not residue.is_buried:
-        if residue_type not in nis_container:
-            nis_container[residue_type] = 0
-        nis_container[residue_type] += 1
+    m_residue_type = p_residue.residue_type
+    if not p_residue.is_at_interface and not p_residue.is_buried:
+        if m_residue_type not in p_nis_container:
+            p_nis_container[m_residue_type] = 0
+        p_nis_container[m_residue_type] += 1
 
-def update_ivwipl(atom):
+def update_ivwipl(p_atom):
     # DEBUG
-    assert(atom.is_at_interface is not None)
-    assert(atom.volume is not None)
-    assert(atom.volume != 0)
+    assert(p_atom.is_at_interface is not None)
+    assert(p_atom.volume is not None)
+    assert(p_atom.volume != 0)
     #
-    if atom.is_at_interface:
+    if p_atom.is_at_interface:
         # DEBUG
-        assert(atom.shelling_order is not None)
+        assert(p_atom.shelling_order is not None)
         #
-        return atom.shelling_order / atom.volume
+        return p_atom.shelling_order / p_atom.volume
     else:
         return 0
-    
-def update_polar_surface(atom, threshold):
-    # DEBUG
-    assert(atom.solvation is not None)
-    assert(atom.sasa is not None)
-    #
-    if atom.solvation < threshold:
-        return atom.sasa
-    else:
-        return 0
-        
-def update_aa_volumes(residue, buried_container, surface_container):
-    # DEBUG
-    assert(residue.is_buried is not None)
-    assert(residue.volume is not None)
-    assert(residue.volume != 0)
-    assert(residue.residue_name is not None)
-    #
-    if residue.is_buried:
-        buried_container[residue.residue_name].append(residue.volume)
-    else:
-        surface_container[residue.residue_name].append(residue.volume)
- 
-def update_residue_volumes(bound_residue, unbound_residue, interface_container, 
-                           buried_container, surface_container, changed_container):
-    # DEBUG
-    assert(bound_residue.is_at_interface is not None)
-    assert(bound_residue.is_buried is not None)
-    assert(unbound_residue.is_buried is not None)
-    assert(bound_residue.volume is not None)
-    assert(bound_residue.volume != 0)
-    assert(unbound_residue.volume is not None)
-    assert(unbound_residue.volume != 0)
-    #
-    if bound_residue.is_at_interface:
-        interface_container.append((bound_residue.volume, unbound_residue.volume))
-    else:
-        if bound_residue.is_buried and unbound_residue.is_buried:
-            buried_container.append((bound_residue.volume, unbound_residue.volume))
-        #
-        elif (not bound_residue.is_buried) and (not unbound_residue.is_buried):
-            surface_container.append((bound_residue.volume, unbound_residue.volume))
-        else:
-            changed_container.append((bound_residue.volume, unbound_residue.volume))
 
-def update_surface_residues(residue):
+def update_polar_surface(p_atom, p_threshold):
     # DEBUG
-    assert(residue.is_buried is not None)
-    assert(residue.is_at_interface is not None)
+    assert(p_atom.solvation is not None)
+    assert(p_atom.sasa is not None)
     #
-    if (not residue.is_buried) and (not residue.is_at_interface):
+    if p_atom.solvation < p_threshold:
+        return p_atom.sasa
+    else:
+        return 0
+
+def update_aa_volumes(p_residue, p_buried_container, p_surface_container):
+    # DEBUG
+    assert(p_residue.is_buried is not None)
+    assert(p_residue.volume is not None)
+    assert(p_residue.volume != 0)
+    assert(p_residue.residue_name is not None)
+    #
+    if p_residue.is_buried:
+        p_buried_container[p_residue.residue_name].append(p_residue.volume)
+    else:
+        p_surface_container[p_residue.residue_name].append(p_residue.volume)
+
+def update_residue_volumes(p_bound_residue, p_unbound_residue, p_interface_container,
+                           p_buried_container, p_surface_container, p_changed_container):
+    # DEBUG
+    assert(p_bound_residue.is_at_interface is not None)
+    assert(p_bound_residue.is_buried is not None)
+    assert(p_unbound_residue.is_buried is not None)
+    assert(p_bound_residue.volume is not None)
+    assert(p_bound_residue.volume != 0)
+    assert(p_unbound_residue.volume is not None)
+    assert(p_unbound_residue.volume != 0)
+    #
+    if p_bound_residue.is_at_interface:
+        p_interface_container.append((p_bound_residue.volume, p_unbound_residue.volume))
+    else:
+        if p_bound_residue.is_buried and p_unbound_residue.is_buried:
+            p_buried_container.append((p_bound_residue.volume, p_unbound_residue.volume))
+        #
+        elif (not p_bound_residue.is_buried) and (not p_unbound_residue.is_buried):
+            p_surface_container.append((p_bound_residue.volume, p_unbound_residue.volume))
+        else:
+            p_changed_container.append((p_bound_residue.volume, p_unbound_residue.volume))
+
+def update_surface_residues(p_residue):
+    # DEBUG
+    assert(p_residue.is_buried is not None)
+    assert(p_residue.is_at_interface is not None)
+    #
+    if (not p_residue.is_buried) and (not p_residue.is_at_interface):
         return 1
     else:
         return 0
@@ -130,32 +130,32 @@ def update_surface_residues(residue):
 #i################################################################################
 # globals
 
-"""
-header = "pdb_id " + \
-         "chains " + \
-         "kd " + \
-         "delta_g " + \
-         "prop_atoms_matched " + \
-         "irmsd " + \
-         "ivwipl " + \
-         "s_diff_vol_so1 " + \
-         "s_diff_vol_sogt1 " + \
-         "s_diff_vol_not_int_surf " + \
-         "s_diff_vol_not_int_bur " + \
-         "nis_polar " + \
-         "nis_charged " + \
-         "nis_polar_diff " + \
-         "nis_charged_diff " + \
-         "nis_nb_polar " + \
-         "nis_nb_charged " + \
-         "nis_nb_polar_diff " + \
-         "nis_nb_charged_diff " + \
-         "solvation_eisen " + \
-         "polar_surf_area" + \
-         "\n"
-"""
 
-header = "pdb_id " + \
+# HEADER = "pdb_id " + \
+#          "chains " + \
+#          "kd " + \
+#          "delta_g " + \
+#          "prop_atoms_matched " + \
+#          "irmsd " + \
+#          "ivwipl " + \
+#          "s_diff_vol_so1 " + \
+#          "s_diff_vol_sogt1 " + \
+#          "s_diff_vol_not_int_surf " + \
+#          "s_diff_vol_not_int_bur " + \
+#          "nis_polar " + \
+#          "nis_charged " + \
+#          "nis_polar_diff " + \
+#          "nis_charged_diff " + \
+#          "nis_nb_polar " + \
+#          "nis_nb_charged " + \
+#          "nis_nb_polar_diff " + \
+#          "nis_nb_charged_diff " + \
+#          "solvation_eisen " + \
+#          "polar_surf_area" + \
+#          "\n"
+
+
+HEADER = "pdb_id " + \
          "chains " + \
          "kd " + \
          "delta_g " + \
@@ -178,12 +178,11 @@ EISEN_SOLVATION_THRESHOLD_FOR_POLAR = 0
 
 if len(sys.argv) != 2:
     sys.exit("Usage: %s path_to_/affinity_benchmark.tsv" % os.path.basename(sys.argv[0]))
-    
-sab_fpath = sys.argv[1]
-output_fname = "data_vol.txt"
 
-fh = open(output_fname, "w")
-fh.write(header)
+sab_fpath = sys.argv[1]
+OUTPUT_FNAME = "data_vol.txt"
+fh = open(OUTPUT_FNAME, "w")
+fh.write(HEADER)
 #
 volume_variation_vs_rmsd_fh = open("median_volume_variation_vs_irmsd.txt", "w")
 volume_variation_vs_rmsd_fh.write("irmsd interface_ratio buried_ratio surface_ratio changed_ratio\n")
@@ -223,7 +222,7 @@ for res_dir in sorted(os.listdir(".")):
     bound_chains = res_dir[4:]
     cdc = mds.Complex_data_collector(res_dir)
     cdc.fetch_data()
-    kd, delta_g, irmsd = get_entry_info_from_sab_file(res_dir, entry_infos) 
+    kd, delta_g, irmsd = get_entry_info_from_sab_file(res_dir, entry_infos)
 
 
     #ii#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#
@@ -271,13 +270,13 @@ for res_dir in sorted(os.listdir(".")):
                 #
                 bound_solvent_interaction += bound_atom.sasa * bound_atom.solvation
                 bound_polar_surface += update_polar_surface(bound_atom, EISEN_SOLVATION_THRESHOLD_FOR_POLAR)
-    
+
     bound_nis_polar_nb = nis_bound_no_matchings["polar"]
     bound_nis_charged_nb = nis_bound_no_matchings["charged"]
     bound_nis_polar_percent = nis_bound_no_matchings["polar"] / nb_bound_surface_residues
     bound_nis_charged_percent = nis_bound_no_matchings["charged"] / nb_bound_surface_residues
 
-    
+
     #ii#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#
 
     # matching: prop_atoms_matched, s_diff_vol, nis_diff, residue volume variations
@@ -306,7 +305,7 @@ for res_dir in sorted(os.listdir(".")):
         assert(chain_key in cdc.chain_matchings)
         # if chain_key not in cdc.chain_matchings:
         #     print("Chain not found in matchings: %s %s" % chain_key)
-        #     sys.exit()           
+        #     sys.exit()
         unbound_chain_key = cdc.chain_matchings[chain_key]
         unbound_pdb_id = unbound_chain_key[0]
         unbound_chain = cdc.unbound_files_data[unbound_pdb_id].chains[unbound_chain_key]
@@ -328,7 +327,7 @@ for res_dir in sorted(os.listdir(".")):
                    (unbound_residue.sasa != 0 and unbound_residue.is_buried == False))
             #
             update_aa_volumes(bound_residue, bound_buried_aa_volumes, bound_surface_aa_volumes)
-            update_aa_volumes(unbound_residue, unbound_buried_aa_volumes, unbound_surface_aa_volumes)            
+            update_aa_volumes(unbound_residue, unbound_buried_aa_volumes, unbound_surface_aa_volumes)
             #
             update_residue_volumes(bound_residue, unbound_residue, interface_residue_volumes,
                                    buried_residue_volumes,
@@ -381,7 +380,7 @@ for res_dir in sorted(os.listdir(".")):
                         sum_atoms_not_at_interface_buried_volume_differences += volume_difference
                     else:
                         sum_atoms_not_at_interface_not_buried_volume_differences += volume_difference
-                
+
     prop_atoms_matched = nb_atoms_matched / nb_atoms
     prop_atoms_matched_at_interface = nb_interface_atoms_matched / nb_interface_atoms
 
@@ -438,8 +437,8 @@ for res_dir in sorted(os.listdir(".")):
     buried_residue_median_volume_ratio = np.median([(x[0] / x[1]) for x in buried_residue_volumes])
     surface_residue_median_volume_ratio = np.median([(x[0] / x[1]) for x in surface_residue_volumes])
     changed_residue_median_volume_ratio = np.median([(x[0] / x[1]) for x in changed_residue_volumes])
-    
-    volume_variation_vs_rmsd_fh.write("%s %s %s %s %s %s\n" % (bound_pdb_id + bound_chains, irmsd, 
+
+    volume_variation_vs_rmsd_fh.write("%s %s %s %s %s %s\n" % (bound_pdb_id + bound_chains, irmsd,
                                                                interface_residue_median_volume_ratio,
                                                                buried_residue_median_volume_ratio,
                                                                surface_residue_median_volume_ratio,
@@ -448,7 +447,7 @@ for res_dir in sorted(os.listdir(".")):
     print(nb_interface_atoms)
 
 for key in bound_buried_aa_volumes:
-    print("%s %s %s %s %s" % (key, 
+    print("%s %s %s %s %s" % (key,
                               np.median(bound_surface_aa_volumes[key]),
                               np.median(bound_buried_aa_volumes[key]),
                               np.median(unbound_surface_aa_volumes[key]),

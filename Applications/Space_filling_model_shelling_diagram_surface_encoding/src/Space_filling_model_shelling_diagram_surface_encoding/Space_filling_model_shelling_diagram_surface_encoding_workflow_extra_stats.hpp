@@ -206,14 +206,14 @@ private:
   //! \copydoc T_Space_filling_model_shelling_diagram_surface_encoding_traits::Is_in_patch
   typedef typename Traits::Is_in_patch                                            Is_in_patch;
 
-  //! \copydoc SBL::CSB::T_Molecular_structure_classifier::Particle_handle
-  typedef typename Traits::Molecular_structure_classifier::Particle_handle        Particle_handle;
+  //! \copydoc SBL::CSB::T_Molecular_structure_classifier::Particle_vertex_handle
+  typedef typename Traits::Molecular_structure_classifier::Particle_vertex_handle        Particle_vertex_handle;
 
   //! List of particles, used in Set_particles_for_acomplex_of_partner.
-  typedef typename std::list<Particle_handle>                                     Particle_handle_list;
+  typedef typename std::list<Particle_vertex_handle>                                     Particle_vertex_handle_list;
 
   //! Iterator over a list of particles, used in Set_particles_for_acomplex_of_partner.
-  typedef typename Particle_handle_list::iterator                                 Particle_handles_iterator;
+  typedef typename Particle_vertex_handle_list::iterator                                 Particle_vertex_handles_iterator;
 
   //! \cond INTERNAL_PUBLIC_METHODS
 
@@ -289,7 +289,7 @@ class T_Space_filling_model_shelling_diagram_surface_encoding_workflow_extra_sta
   Set_individual_particles_container_for_alpha_complex
 {
 public:
-  void operator()(Alpha_complex_module& alpha_complex_module, const std::vector<typename Traits::Alpha_complex::Particle_handle>& particles)const
+  void operator()(Alpha_complex_module& alpha_complex_module, const std::vector<typename Traits::Alpha_complex::Particle_vertex_handle>& particles)const
   {
     alpha_complex_module.get_triangulation().clear();
     alpha_complex_module.get_particles().clear();
@@ -430,13 +430,13 @@ set_particles_for_acomplex_of_partner(SBL::Modules::Module_base& module_in, SBL:
   alpha_complex_modules.get_template_module()->get_triangulation().set_added_radius
     (classifier_module.get_classifier().get_model_classifier().get_geometric_model().get_added_radius());
 
-  std::list<std::vector<typename Traits::Alpha_complex::Particle_handle> > all_particles;
+  std::list<std::vector<typename Traits::Alpha_complex::Particle_vertex_handle> > all_particles;
 
   SBL::CSB::T_Hierarchical_labels_forest<typename Traits::Partner_labels_traits> forest;
   for(typename SBL::CSB::T_Hierarchical_labels_forest<typename Traits::Partner_labels_traits>::Root_labels_iterator 
 	it = forest.root_labels_begin(); it!= forest.root_labels_end(); it++)
     {
-      all_particles.push_back(std::vector<typename Traits::Alpha_complex::Particle_handle>());
+      all_particles.push_back(std::vector<typename Traits::Alpha_complex::Particle_vertex_handle>());
       classifier_module.get_classifier().get_particles(*it, std::back_inserter(all_particles.back()));
     }
   alpha_complex_modules.set_individual_inputs(all_particles.begin(), all_particles.end());
