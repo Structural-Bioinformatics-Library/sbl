@@ -88,12 +88,6 @@ namespace SBL
 	double z = CGAL::to_double(p.z());
 	drawer << "graphics top point {" << x << " " << y << " " << z << "}\n";
       }
-      template <class InputIterator>
-      inline Molecular_draw(T_VMD_drawer<Dummy>& drawer, const std::pair<InputIterator, InputIterator>& range)
-      {
-	for(InputIterator it = range.first; it != range.second; it++)
-	  drawer << *it;
-      }
     };
 
     //! Draws a 3D point in PyMOL format.
@@ -108,20 +102,10 @@ namespace SBL
 	double x = CGAL::to_double(p.x());
 	double y = CGAL::to_double(p.y());
 	double z = CGAL::to_double(p.z());
-	drawer << "cgolist.extend([COLOR, " << drawer.get_default_color().template get<0>() << ", " << drawer.get_default_color().template get<1>() << ", " << drawer.get_default_color().template get<2>() << ", BEGIN, POINTS, VERTEX, " << x << ", " << y << ", " << z << ", END])\n";
-      }
-      template <class InputIterator>
-      inline Molecular_draw(T_PyMOL_drawer<Dummy>& drawer, const std::pair<InputIterator, InputIterator>& range)
-      {
-	drawer << "cgolist.extend([COLOR, " << drawer.get_default_color().template get<0>() << ", " << drawer.get_default_color().template get<1>() << ", " << drawer.get_default_color().template get<2>() << ", BEGIN, POINTS";
-	for(InputIterator it = range.first; it != range.second; it++)
-	  { 
-	    double x = CGAL::to_double((*it).x());
-	    double y = CGAL::to_double((*it).y());
-	    double z = CGAL::to_double((*it).z());
-	    drawer << ", VERTEX, " << x << ", " << y << ", " << z;
-	  }
-	drawer << ", END])\n";
+	drawer << "if 'cgolist' in locals() or 'cgolist' in globals():\n";
+	drawer << "   cgolist.extend([VERTEX, " << x << ", " << y << ", " << z << "])\n";
+	drawer << "else:\n";
+	drawer << "   cgolist = [COLOR, " << drawer.get_default_color().template get<0>() << ", " << drawer.get_default_color().template get<1>() << ", " << drawer.get_default_color().template get<2>() << ", BEGIN, POINTS, VERTEX, " << x << ", " << y << ", " << z << "]\n";
       }
     };
 
@@ -159,23 +143,10 @@ namespace SBL
     	double y2 = CGAL::to_double(p.second.y());
     	double x2 = CGAL::to_double(p.second.x());
     	double z2 = CGAL::to_double(p.second.z());
-	drawer << "cgolist.extend([COLOR, " << drawer.get_default_color().template get<0>() << ", " << drawer.get_default_color().template get<1>() << ", " << drawer.get_default_color().template get<2>()  << ", BEGIN, LINES, VERTEX, " << x1 << ", " << y1 << ", " << z1 << ", VERTEX, " << x2 << ", " << y2 << ", " << z2 << ", END])\n";
-      }
-      template <class InputIterator>
-      inline Molecular_draw(T_PyMOL_drawer<Dummy>& drawer, const std::pair<InputIterator, InputIterator>& range)
-      {
-	drawer << "cgolist.extend([COLOR, " << drawer.get_default_color().template get<0>() << ", " << drawer.get_default_color().template get<1>() << ", " << drawer.get_default_color().template get<2>() << ", BEGIN, LINES";
-	for(InputIterator it = range.first; it != range.second; it++)
-	  { 
-	    double x1 = CGAL::to_double((*it).first.x());
-	    double y1 = CGAL::to_double((*it).first.y());
-	    double z1 = CGAL::to_double((*it).first.z());
-	    double y2 = CGAL::to_double((*it).second.y());
-	    double x2 = CGAL::to_double((*it).second.x());
-	    double z2 = CGAL::to_double((*it).second.z());
-	    drawer << ", VERTEX, " << x1 << ", " << y1 << ", " << z1 << ", VERTEX, " << x2 << ", " << y2 << ", " << z2;
-	  }
-	drawer << ", END])\n";
+	drawer << "if 'cgolist' in locals() or 'cgolist' in globals():\n";
+	drawer << "   cgolist.extend([VERTEX, " << x1 << ", " << y1 << ", " << z1 << ", VERTEX, " << x2 << ", " << y2 << ", " << z2 << "])\n";
+	drawer << "else:\n";
+	drawer << "   cgolist = [COLOR, " << drawer.get_default_color().template get<0>() << ", " << drawer.get_default_color().template get<1>() << ", " << drawer.get_default_color().template get<2>() << ", BEGIN, LINES, VERTEX, " << x1 << ", " << y1 << ", " << z1 << ", VERTEX, " << x2 << ", " << y2 << ", " << z2 << "]\n";
       }
     };
 
@@ -202,13 +173,6 @@ namespace SBL
 	       << x2 << " " << y2 << " " << z2 << "} {" 
 	       << x3 << " " << y3 << " " << z3 << "}"  << "\n";
       }
-
-      template <class InputIterator>
-      inline Molecular_draw(T_VMD_drawer<Dummy>& drawer, const std::pair<InputIterator, InputIterator>& range)
-      {
-	for(InputIterator it = range.first; it != range.second; it++)
-	  drawer << *it;
-      }
     };
 
     //! Draws a 3D triangle in PyMOL format.
@@ -229,26 +193,10 @@ namespace SBL
     	double y3 = CGAL::to_double(p.third.y());
     	double x3 = CGAL::to_double(p.third.x());
     	double z3 = CGAL::to_double(p.third.z());
-	drawer  << "cgolist.extend([COLOR, " << drawer.get_default_color().template get<0>() << ", " << drawer.get_default_color().template get<1>() << ", " << drawer.get_default_color().template get<2>() << ", BEGIN, TRIANGLES, VERTEX, " << x1 << ", " << y1 << ", " << z1 << ", VERTEX, " << x2 << ", " << y2 << ", " << z2 << ", VERTEX, " << x3 << ", " << y3 << ", " << z3 << ", END])\n";
-      }
-      template <class InputIterator>
-      inline Molecular_draw(T_PyMOL_drawer<Dummy>& drawer, const std::pair<InputIterator, InputIterator>& range)
-      {
-	drawer << "cgolist.extend([COLOR, " << drawer.get_default_color().template get<0>() << ", " << drawer.get_default_color().template get<1>() << ", " << drawer.get_default_color().template get<2>()  << ", BEGIN, TRIANGLES";
-	for(InputIterator it = range.first; it != range.second; it++)
-	  { 
-	    double x1 = CGAL::to_double((*it).first.x());
-	    double y1 = CGAL::to_double((*it).first.y());
-	    double z1 = CGAL::to_double((*it).first.z());
-	    double y2 = CGAL::to_double((*it).second.y());
-	    double x2 = CGAL::to_double((*it).second.x());
-	    double z2 = CGAL::to_double((*it).second.z());
-	    double y3 = CGAL::to_double((*it).third.y());
-	    double x3 = CGAL::to_double((*it).third.x());
-	    double z3 = CGAL::to_double((*it).third.z());
-	    drawer << ", VERTEX, " << x1 << ", " << y1 << ", " << z1 << ", VERTEX, " << x2 << ", " << y2 << ", " << z2 << ", VERTEX, " << x3 << ", " << y3 << ", " << z3;
-	  }
-	drawer << ", END])\n";
+	drawer << "if 'cgolist' in locals() or 'cgolist' in globals():\n";
+	drawer << "   cgolist.extend([VERTEX, " << x1 << ", " << y1 << ", " << z1 << ", VERTEX, " << x2 << ", " << y2 << ", " << z2 << ", VERTEX, " << x3 << ", " << y3 << ", " << z3 << "])\n";
+	drawer << "else:\n";
+	drawer << "   cgolist = [COLOR, " << drawer.get_default_color().template get<0>() << ", " << drawer.get_default_color().template get<1>() << ", " << drawer.get_default_color().template get<2>() << ", BEGIN, TRIANGLES, VERTEX, " << x1 << ", " << y1 << ", " << z1 << ", VERTEX, " << x2 << ", " << y2 << ", " << z2 << ", VERTEX, " << x3 << ", " << y3 << ", " << z3 << "]\n";
       }
     };
 

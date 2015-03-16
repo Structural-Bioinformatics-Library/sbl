@@ -169,29 +169,10 @@ namespace SBL
 
       inline Molecular_draw(T_VMD_drawer<Dummy>& drawer, const SBL::Models::T_Particle_with_annotations<SBL::Models::T_Default_atom<FT>, Annotations>& p)
       {
-	drawer << "(chain " << p.chain_identifier() << " and resid " << p.residue_sequence_number() << " and name " << p.atom_name() << ")";
-      }
-      template <class InputIterator>
-      inline Molecular_draw(T_VMD_drawer<Dummy>& drawer, const std::pair<InputIterator, InputIterator>& range)
-      {	
-        std::map<std::pair<std::string, std::string>, double> name_to_radius;
-        for(InputIterator it = range.first; it != range.second; it++)
-          if(!(*it)->is_fake())
-            name_to_radius.insert(std::make_pair(std::make_pair((*it)->element(), (*it)->atom_name()), CGAL::to_double((*it)->get_annotations().radius)));
-	
-        for(typename std::map<std::pair<std::string, std::string>, double>::const_iterator 
-	      it = name_to_radius.begin(); it != name_to_radius.end(); it++)
-	  drawer << "set sel [atomselect top \"element " << it->first.first << " and name "  << it->first.second << "\"]\n$sel set radius " << CGAL::to_double(it->second) << "\n";
-
-	drawer << "set numr [molinfo top get numreps]\n";
-	drawer << "set n [expr $numr -1]\n";
-
-	InputIterator it = range.first;
-	drawer << "mol modselect $n top  { " << (const SBL::Models::T_Particle_with_annotations<SBL::Models::T_Default_atom<FT>, Annotations>&)(**it);
-	it++;
-	for(; it != range.second; it++)
-	  drawer << " or " <<  (const SBL::Models::T_Particle_with_annotations<SBL::Models::T_Default_atom<FT>, Annotations>&)(**it);
-	drawer << " } \n";
+	std::ostringstream selection;
+	selection << "(chain " << p.chain_identifier() << " and resid " << p.residue_sequence_number() << " and name " << p.atom_name() << ")";
+	drawer << "set sblisexisting [info exist sblatomselect]; if {$sblisexisting} then {append sblatomselect \" or " << selection.str() << "\"} else {set sblatomselect \"" << selection.str() << "\"}\n";
+	drawer << "set sel [atomselect top \" element "  << p.element() << " and name " << p.atom_name() << "\"]; $sel set radius " << p.get_annotations().radius << "\n";
       }
     };
 
@@ -200,33 +181,14 @@ namespace SBL
     {
       inline Molecular_draw(T_PyMOL_drawer<Dummy>& drawer, const SBL::Models::T_Particle_with_annotations<SBL::Models::T_Default_atom<FT>, Annotations>& p)
       {
-	drawer << "selection = selection + \"(chain " << p.chain_identifier() << " and resid " << p.residue_sequence_number() << " and name " << p.atom_name() << ")\"\n";
-      }
-      template <class InputIterator>
-      inline Molecular_draw(T_PyMOL_drawer<Dummy>& drawer, const std::pair<InputIterator, InputIterator>& range)
-      {	
-        std::map<std::pair<std::string, std::string>, double> name_to_radius;
-        for(InputIterator it = range.first; it != range.second; it++)
-          if(!(*it)->is_fake())
-            name_to_radius.insert(std::make_pair(std::make_pair((*it)->element(), (*it)->atom_name()), CGAL::to_double((*it)->get_annotations().radius)));
-
-        for(typename std::map<std::pair<std::string, std::string>, double>::const_iterator 
-	      it = name_to_radius.begin(); it != name_to_radius.end(); it++)
-	  {
-	    drawer << "cmd.select('sele', \"element " << it->first.first << " and name " << it->first.second << " \")\n";
-	    drawer << "cmd.alter('sele', \"vdw=" << CGAL::to_double(it->second) << "\")\n";
-	  }
+	drawer << "if 'selection' in locals() or 'selection' in globals():\n";
+	drawer << "   selection = selection + \" or (chain " << p.chain_identifier() << " and resid " << p.residue_sequence_number() << " and name " << p.atom_name() << ")\"\n";
+	drawer << "else:\n";
+	drawer << "   selection = \"(chain " << p.chain_identifier() << " and resid " << p.residue_sequence_number() << " and name " << p.atom_name() << ")\"\n";
+	drawer << "cmd.select('sele', \"element " << p.element() << " and name " << p.atom_name() << " \")\n";
+	drawer << "cmd.alter('sele', \"vdw=" << CGAL::to_double(p.get_annotations().radius) << "\")\n";
 	drawer << "cmd.rebuild()\n";
 	drawer << "cmd.delete('sele')\n";
-
-	InputIterator it = range.first;
-	Molecular_draw(drawer, **it);
-	it++;
-	for(; it != range.second; it++)
-	  {
-	    drawer << "selection = selection + \" or \"\n";
-	    Molecular_draw(drawer, **it);
-	  }
       }
     };
 
