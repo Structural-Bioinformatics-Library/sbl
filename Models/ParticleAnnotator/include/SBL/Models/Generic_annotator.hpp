@@ -116,12 +116,12 @@ namespace SBL
 
     public:
 
-      inline T_Name_annotator_for_pseudo_atoms(void)
+      inline T_Generic_annotator(void)
 	: Base()
       {
       }
 
-      inline ~T_Name_annotator_for_pseudo_atoms(void)
+      inline ~T_Generic_annotator(void)
       {
       }
 
@@ -164,7 +164,7 @@ namespace SBL
 
       inline bool load(bool verbose, std::ostream& out)
       {
-	if(Self::s_annotated_names_file_name.compare("") == 0)
+	if(Self::s_annotations_file_name.compare("") == 0)
 	  {
 	    return true;
 	  }
@@ -194,7 +194,7 @@ namespace SBL
       void operator()(Particle& p)const
       {
 	KeyType key = MakeKey()(p);
-	if(this->m_annotations_map.find(key) != this->m_annotations_map.end(key))
+	if(this->m_annotations_map.find(key) != this->m_annotations_map.end())
 	  return SetAnnotation()(this->m_annotations_map.find(key)->second, p);
       }
       
@@ -220,7 +220,7 @@ namespace SBL
     };//end class T_Generic_annotator
 
     template <class KeyType, class AnnotationType, class MakeKey, class SetAnnotation>
-    std::string T_Generic_annotator<KeyType, AnnotationType, MakeKey, SetAnnotation>::s_annotation_file_name = "";
+    std::string T_Generic_annotator<KeyType, AnnotationType, MakeKey, SetAnnotation>::s_annotations_file_name = "";
 
     template <class KeyType, class AnnotationType, class MakeKey, class SetAnnotation>
     std::string T_Generic_annotator<KeyType, AnnotationType, MakeKey, SetAnnotation>::s_option_name = "annotations-file";

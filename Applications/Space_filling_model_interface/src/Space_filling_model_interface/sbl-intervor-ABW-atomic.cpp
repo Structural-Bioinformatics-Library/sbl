@@ -19,6 +19,7 @@ typedef Particle_traits_base::Default_atoms_builder                        Parti
 typedef SBL::Models::T_Name_annotator_for_atoms<>                          Name_annotator;
 typedef SBL::Models::T_Radius_annotator_for_particles_with_annotated_name
 <Particle_traits_base::FT>                                                 Radius_annotator;
+
 typedef SBL::Models::T_Particle_annotator_collector
 <Name_annotator, Radius_annotator>                                         Annotations_loader;
 
