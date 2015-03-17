@@ -314,6 +314,8 @@ public:
   inline void dump_mins(std::ostream& out)
   {
     m_trees[0]->dump_mins(out);
+    m_trees[1]->dump_mins(out);
+
   }
 
 
