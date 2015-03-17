@@ -80,8 +80,10 @@ namespace SBL
        \brief Traits class defining pseudo-atoms traits (biophysical and geometric properties).
        }
     */
-    template <class GeometricKernel, class SystemItems, class Annotations = T_Name_and_radius_annotations<typename GeometricKernel::FT> >
-    struct T_Coarse_annotated_atom_traits : public T_Particle_with_annotations_traits<T_Coarse_atom_traits<GeometricKernel, SystemItems>, Annotations> 
+    template <class GeometricKernel, class SystemItems, class Annotations = void>
+    struct T_Coarse_annotated_atom_traits : public T_Particle_with_annotations_traits
+    <T_Coarse_atom_traits<GeometricKernel, SystemItems>, 
+     T_Name_and_radius_annotations<typename GeometricKernel::FT, Annotations> >
     {
 
     public:
