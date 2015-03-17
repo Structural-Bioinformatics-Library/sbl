@@ -145,34 +145,47 @@ SBL::Models::T_Radius_annotator_for_particles_with_annotated_name, one
 should set first the annotated name (first template parameter), then
 the radius (second template parameter).
 
-\subsection sec-particle-annotator-using-prereqs Pre-requisites
-\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-\subsection sec-particle-annotator-using-input Input: Specifications and File Types
-\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
-
-\subsection sec-particle-annotator-using-output Output: Specifications and File Types
-\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
-
-\section sec-particle-annotator-algos Algorithms and Methods
+\section sec-particle-annotator-def Defining Custom Annotators
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-\section sec-particle-annotator-code Programmer's Workflow
-\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+We provide the C++ model SBL::Models::T_Generic_annotator that
+provides a generic basic way to load annotations from a plain text
+file and to annotate particles. Each line of the input text file
+should represent a comment (line contains the character #) or a pair
+key / annotations separated by at least one space character. The key
+is the way to attribute an annotation to a particle. Thus, the class
+SBL::Models::T_Generic_annotator has seven template arguments (the
+four first being mandatory, the three last being optional):
 
-\subsection sec-particle-annotator-code-prereqs Pre-requisites
-\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+\li \sbl_tparam{KeyType} : the type of the key (generally a simple
+string or an enum type is sufficient). It should be comparable since
+it is stored in a map, and readable from an input stream.
 
-\subsection sec-particle-annotator-code-workflow The Workflow Class
-\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+\li \sbl_tparam{AnnotationType} : the type of the annotation to
+load. It should be readable from an input stream.
 
-\subsection sec-particle-annotator-code-traits The Traits Class
-\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+\li \sbl_tparam{MakeKey} : the functor that takes as input a particle,
+and returns the key corresponding to the input particle.
 
+\li \sbl_tparam{SetAnnotation} : the functor that takes as input an
+annotation and a reference to a particle, and annotates the particle
+with the input annotation.
 
+\li \sbl_tparam{GetOptionName} : a functor returning the command line
+option name for specifying the input annotations file name (by
+default, the option name is "--annotations-file").
 
+\li \sbl_tparam{GetOptionHelp} : a functor returning the command line
+option help (by default, the option help is "Annotations file name").
 
+\li \sbl_tparam{GetOptionDisplayName} : a functor returning the
+command line option display name for this annotator (by default, the
+display name is "Annotator"). Note that if the annotator is used
+within a collection of annotators, it has no display name.
 
-
+In combination with the class
+SBL::Models::T_Default_annotated_atom_traits, one can defines his own
+annotations over an atom with few efforts.
 
 \sbl_end_package_user_manual{ParticleAnnotator} */
