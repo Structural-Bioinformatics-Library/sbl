@@ -278,7 +278,7 @@ public:
 
       if(m_samples_file == NULL)
 	m_samples_file = new std::ofstream((m_prefix + "_samples.txt").c_str());
-      (*m_samples_file) << SBL::Models::get_sample(p) << std::endl;
+      (*m_samples_file) << SBL::Models::get_sample(p);
 
       //  (*this->m_log) << "nb recorded samples in record_sample: " << boost::num_vertices(tree) << std::endl;
       return u;

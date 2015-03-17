@@ -215,7 +215,7 @@ public:
       
     if(m_minima_file == NULL)
       m_minima_file = new std::ofstream((m_prefix + "_minima.txt").c_str());
-    (*m_minima_file) << SBL::Models::get_sample(p) << std::endl;
+    (*m_minima_file) << SBL::Models::get_sample(p);
 
     m_minima_graph[u].sample = p;
     return u;
