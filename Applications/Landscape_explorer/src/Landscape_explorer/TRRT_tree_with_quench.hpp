@@ -68,11 +68,17 @@ public:
 
   std::ostream* m_log;
 
+  std::string   m_prefix;
+
+  std::ofstream* m_samples_file;
+
+  std::ofstream* m_quenches_file;
+
 protected:
   
 
 public:
-  inline T_TRRT_tree_with_quench(void):m_nb_quench_fails(0), m_multi_tree(false),m_nb_fails_exploration(0)
+  inline T_TRRT_tree_with_quench(void):m_nb_quench_fails(0), m_multi_tree(false),m_nb_fails_exploration(0), m_samples_file(NULL), m_quenches_file(NULL), m_prefix("trrt_with_quench_")
   {
     m_failed_quenches = 0;
     m_redundant_quenches = 0 ;
@@ -84,9 +90,15 @@ public:
 	SBL::Models::delete_sample(tree[*it].sample);
       }
     tree.clear();
+    if(m_samples_file != NULL)
+      delete m_samples_file;
+    if(m_quenches_file != NULL)
+      delete m_quenches_file;
   }
 
   inline void set_log(bool verbose, std::ostream& log){m_verbose = verbose; m_log = &log;}
+
+  inline void set_prefix(const std::string& prefix){m_prefix = prefix;}
 
   friend class access;
   template <class Archive>
@@ -245,7 +257,14 @@ public:
  
 
   void insert_quenched_sample(EL_sample& p){
+    unsigned n = this->m_quenched_samples.size();
     this->m_quenched_samples.insert(p);
+    if(n == this->m_quenched_samples.size())
+      return;
+
+    if(m_quenches_file == NULL)
+      m_quenches_file = new std::ofstream((m_prefix + "_quenches.txt").c_str());
+    (*m_quenches_file) << SBL::Models::get_sample(p) << std::endl;
   }
   bool check_quenched_sample(EL_sample& p){
 
@@ -257,7 +276,7 @@ public:
     if (p_quenched.first ){
       // (*this->m_log)<<"Minimized sample of energy "<< SBL::Models::get_sample(p).get_height() << std::endl;
       this->set_energy(p_quenched.second);
-      this->m_quenched_samples.insert(p_quenched.second);
+      this->insert_quenched_sample(p_quenched.second);
       typename EL_sample_set_with_energy_cmp::iterator it = m_ref_minima.find(p_quenched.second);
       if (it != m_ref_minima.end())
 	{
@@ -292,6 +311,11 @@ public:
       u = boost::add_vertex(tree);
       SBL::Models::get_sample(p).set_secondary_index(u);
       tree[u].sample = p;
+
+      if(m_samples_file == NULL)
+	m_samples_file = new std::ofstream((m_prefix + "_samples.txt").c_str());
+      (*m_samples_file) << SBL::Models::get_sample(p) << std::endl;
+
       //   (*this->m_log) << "nb recorded samples in record_sample: " << boost::num_vertices(tree) << std::endl;
       return u;
     }
