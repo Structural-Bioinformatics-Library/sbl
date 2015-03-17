@@ -317,7 +317,7 @@ namespace boost
     template <class Archive, class FT, class AnnotationsBase>
     void serialize(Archive& ar, SBL::Models::T_Name_and_radius_annotations<FT, AnnotationsBase>& annotations, boost::serialization::version_type version)
     {
-      boost::serialization::serialize(ar, boost::serialization::base_object<AnnotationsBase>(annotations));
+      boost::serialization::serialize(ar, boost::serialization::base_object<AnnotationsBase>(annotations), version);
       ar & boost::serialization::make_nvp("radius", annotations.radius);
       ar & boost::serialization::make_nvp("name", annotations.name);
     }
