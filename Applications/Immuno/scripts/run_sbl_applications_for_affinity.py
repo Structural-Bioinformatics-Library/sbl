@@ -3,7 +3,6 @@
 import sys
 import os
 import subprocess
-
 """
 Runs various SBL programs to data to be analysed in the context of affinity prediction
 """
@@ -32,32 +31,25 @@ else:
 home = os.environ["HOME"] + "/"
 
 
-# PDB_stucture_MAP_reordered_modif.out
-# if len(sys.argv) < 5:
-#     sys.exit("Usage: %s id_chains.tsv solvation_parameters_file_path1.txt solvation_parameters_file_path2.txt solvation_parameters_file_path3.txt" % sys.argv[0])
+# PDB_stucture_MAP_reordered_modif.out,  eisenberg_solvation_parameters.txt
 if len(sys.argv) < 3:
     sys.exit("Usage: %s id_chains.tsv solvation_parameters_file.txt" % sys.argv[0])
 
 pdb_dir = home + "projects/proj-research/simon-papers/trunk/scripts/IMGT/affinity_flexibility/affinity/structures/"
 
-sbl_execs = ["sbl-vorpack-ABW.exe",
-             "sbl-vorlume-pdb-whole-output.exe",
-             # "sbl-vorlume-pdb-whole-output.exe",
-             # "sbl-vorlume-pdb-whole-output.exe"
-         ]
+sbl_execs = [ "sbl-vorpack-ABW.exe", "sbl-vorlume-pdb-whole-output.exe" ]
 
 align_exec = "align_PDB_sequences.exe"
 needle_path = sbl_dir + "Applications/Immuno/src/protein_sequence_alignment/EMBOSS-6.6.0/emboss/needle"
 id_matrix_path = sbl_dir + "Applications/Immuno/src/protein_sequence_alignment/id_matrix.txt"
 #
 solv_fname1 = os.path.splitext(os.path.basename(sys.argv[2]))[0]
-# solv_fname2 = os.path.splitext(os.path.basename(sys.argv[3]))[0]
-# solv_fname3 = os.path.splitext(os.path.basename(sys.argv[4]))[0]
 options = [ "--load-chains _PARTS1__PARTS2_ -P _PARTS1_ -P _PARTS2_ --no-boundary-shell -v -l --hetatoms", 
-            "--load-chains _PARTS1__PARTS2_ --hetatoms -v -l --no-water --solvation-parameters %s -o %s%s" % (sys.argv[2], "sbl-vorlume_", solv_fname1)# ,
-            # "--load-chains _PARTS1__PARTS2_ --hetatoms -v -l --no-water --solvation-parameters %s -o %s%s" % (sys.argv[3], "sbl-vorlume_", solv_fname2),
-            # "--load-chains _PARTS1__PARTS2_ --hetatoms -v -l --no-water --solvation-parameters %s -o %s%s" % (sys.argv[4], "sbl-vorlume_", solv_fname3)
-           ]
+            "--load-chains _PARTS1__PARTS2_ --hetatoms -v -l --no-water --solvation-parameters %s -o %s%s" % (sys.argv[2], "sbl-vorlume_", solv_fname1) ] 
+
+
+#i################################################################################
+# checks
 
 for exe in sbl_execs:
     exe_path = exec_dir + exe
@@ -67,6 +59,7 @@ for exe in sbl_execs:
 exe_path =  exec_dir + align_exec
 if not os.path.isfile(exe_path):
     exit("Could not find alignment executable %s" % exe_path)
+
 
 #i################################################################################
 # functions
@@ -109,9 +102,10 @@ def run_combinations_align(pdb_id1, pdb_id2, chains1, chains2, outdir, prefix):
                         break
 
         # it's OK to match several chains of the complex to the same
-        # unbound chain but not to match several unbound chains to the
-        # same complex (because different binding modes may yield
-        # different changes)
+        # unbound chain (e.g. homo-multiermers) but not to match
+        # several unbound chains to the same chain in the complex
+        # (because different binding modes may yield different
+        # changes)
 
         # rename and keep file with highest identities
         identities_sorted = sorted([(x, identities[x]) for x in identities], 
@@ -193,11 +187,10 @@ with open(sys.argv[1], "r") as fh:
                 print(command)
                 subprocess.call(command, shell=True)
 
-        ### get the atom matchings between bound and unbound form
-
+        # get the atom matchings between bound and unbound form
         # receptor
-        # easy case: only one chain in both bound and unbound files
         if len(bound_partner_r_chains) == len(unbound_partners_chains[0]):
+            # easy case: only one chain in both bound and unbound files
             if len(bound_partner_r_chains) == 1:
                 run_align(complex_pdb_id, unbound_partners_pdb_ids[0], 
                           bound_partner_r_chains[0], unbound_partners_chains[0][0], 
@@ -207,6 +200,8 @@ with open(sys.argv[1], "r") as fh:
                 run_combinations_align(complex_pdb_id, unbound_partners_pdb_ids[0], 
                                        bound_partner_r_chains, unbound_partners_chains[0], 
                                        out_dir, "%s_" % unbound_partners_pdb_ids[0])
+        else:
+            sys.exit("There should be as many receptor chains in the bound structure as the in the unbound one")
                     
         # ligand
         # easy case: only one chain in both bound and unbound files
@@ -220,6 +215,9 @@ with open(sys.argv[1], "r") as fh:
             run_combinations_align(complex_pdb_id, unbound_partners_pdb_ids[1], 
                                    bound_partner_l_chains, unbound_partners_chains[1], 
                                    out_dir, "%s_"  % unbound_partners_pdb_ids[1])
+        else:
+            sys.exit("There should be as many ligand chains in the bound structure as the in the unbound one")
+
         print("\n")
         
 
