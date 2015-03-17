@@ -114,6 +114,12 @@ public:
       m_trees[i]->set_log(verbose, log);
   }
 
+  inline void set_prefix(const std::string& prefix)
+  {
+    m_trees[0]->set_prefix(prefix + "_lower_");
+    m_trees[1]->set_prefix(prefix + "_upper_");
+  }
+
   inline unsigned number_of_samples(void)const
   {
     unsigned n = 0;

@@ -322,12 +322,10 @@ namespace SBL
   T_Landscape_explorer_module<ModuleTraits>::
   report(const std::string& prefix)
   { 
-    std::string filename_min = prefix + "_minima.txt";
-    std::ofstream out_min(filename_min.c_str());
-    this->m_landscape.dump_mins(out_min);
-    out_min.close();
-
-
+    // std::string filename_min = prefix + "_minima.txt";
+    // std::ofstream out_min(filename_min.c_str());
+    // this->m_landscape.dump_mins(out_min);
+    // out_min.close();
 
     std::string filename_bin = prefix + "_samples.txt";
     std::ofstream out_bin(filename_bin.c_str());
@@ -336,7 +334,8 @@ namespace SBL
     std::ofstream out_land(filename_land.c_str());
 
 
-    typename ModuleTraits::Output_archive* ar_landscape = new  typename ModuleTraits::Output_archive(out_land, out_bin);
+    //    typename ModuleTraits::Output_archive* ar_landscape = new  typename ModuleTraits::Output_archive(out_land, out_bin);
+    typename ModuleTraits::Output_archive* ar_landscape = new  typename ModuleTraits::Output_archive(out_land);
     this->m_landscape.dump_xml(*ar_landscape);
 
     *ar_landscape << boost::serialization::make_nvp("extend", this->m_extend);
