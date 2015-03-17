@@ -17,17 +17,21 @@ requirements : need to know how to annotate, type of annotation
 \section sec-particle-annotator-goals  Goals
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-<b> Annotations.</b>
+<b> Annotations: compulsory versus optional (=dynamic).</b>
 Annotating particles with properties (chemical, physical, biological)
 is a common task faced while modeling macro-molecular systems. These
 annotations come on top of properties associated with models resulting
 from experiments. In particular, for atoms, the annotations aim at
 complementing those typically found in a PDB file.
 
+
+\tored{give examples, and assign them to the 2 groups compulsory/optional}
+
 Typical atomic annotations are the following ones:
 
 \li Atomic radii, be they van der Waals radii or so-called group radii
-(which account for the absence of H atoms)
+(which account for the absence of H atoms,
+see section \ref def-atomic-radii)
 
 \li Atomic groups, based on chemical properties.
 
@@ -45,15 +49,14 @@ sec-particle-annotator-using-multiple how to handle such dependencies.
 The coupling between applications and annotations is guided by the
 following principles:
 
-\li If possible, the basic processing carried out by a given
-executable depends on standard properties (such as those found in a
-PDB file) rather than on annotations.
+\li If possible, the processing carried out by the application solely
+relies upon standard properties, such as those found in a PDB file.
 
-\sbl_begin{blue}
-next is ambiguous.
-\sbl_end{blue}
+\li However, the application may also require non standard properties
+not contained in the PDB file.  Such annotations 
 
-\li However, the application may offer a post-processing of the data
+
+embed offer a post-processing of the data
 based upon particular properties. This post-processing is integrated
 to the application, so that users do not have to recode this
 post-processing.
@@ -87,8 +90,16 @@ SBL::Models::Default_annotated_atom_with_epick_traits::Particle_base,
 SBL::Models::Coarse_annotated_atom_with_epick_traits::Particle_base etc...
 
 
-\section sec-particle-annotator-using Using Annotators
+\section sec-particle-annotator-using Using Annotators: User's guide
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+\tored{format for the files}
+
+
+\section sec-particle-annotator-using Using Annotators: Programmer's guide
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+\tored{models for the concept; important models}
 
 \subsection sec-particle-annotator-using-simple Simple Annotator
 
