@@ -544,8 +544,9 @@ public:
 	  }
 	}
       }
+    return quenched_q.second;
 
-    return q;
+    // return q;
   }
   //Serialization
   inline void adjust_delta(){
