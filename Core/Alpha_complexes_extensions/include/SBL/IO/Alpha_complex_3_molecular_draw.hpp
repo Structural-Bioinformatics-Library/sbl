@@ -82,12 +82,6 @@ namespace SBL
       {
     	Molecular_draw<Drawer, Vb>(drawer, v);
       }
-
-      template <class InputIterator>
-      inline Molecular_draw(Drawer& drawer, const std::pair<InputIterator, InputIterator>& range)
-      {
-    	Molecular_draw<Drawer, Vb>(drawer, range);
-      }
     };
 
     //! Draws in Molecular format the segment represented by the input edge of a fixed 3D \sbl_eql{\alpha}-complex.
@@ -147,13 +141,6 @@ namespace SBL
       {	
 	Molecular_draw<Drawer, std::pair<const Dt*, typename Dt::Edge> >(drawer, std::make_pair(edge_dual.first, edge_dual.second));
       }
-      
-      template <class InputIterator>
-      inline Molecular_draw(Drawer& drawer,  const std::pair<InputIterator, InputIterator>& range)
-      {	
-	for(InputIterator it = range.first; it != range.second; it++)
-	  drawer << *it;
-      }
     };
 
     //! Draws in Molecular format the edge dual of the input facet of a fixed 3D \sbl_eql{\alpha}-complex, using the underlaying Delaunay triangulation.
@@ -165,13 +152,6 @@ namespace SBL
 		      const std::pair<const CGAL::Fixed_alpha_shape_3<Dt>*, typename CGAL::Fixed_alpha_shape_3<Dt>::Facet>& facet_dual)
       {	
 	Molecular_draw<Drawer, std::pair<const Dt*, typename Dt::Facet> >(drawer, std::make_pair(facet_dual.first, facet_dual.second));
-      }
-      
-      template <class InputIterator>
-      inline Molecular_draw(Drawer& drawer,  const std::pair<InputIterator, InputIterator>& range)
-      {	
-	for(InputIterator it = range.first; it != range.second; it++)
-	  drawer << *it;
       }
     };
 
@@ -185,13 +165,6 @@ namespace SBL
       {
 	Molecular_draw<Drawer, Vb>(drawer, v);
       }
-
-      template <class InputIterator>
-      inline Molecular_draw(Drawer& drawer, const std::pair<InputIterator, InputIterator>& range)
-      {
-    	Molecular_draw<Drawer, Vb>(drawer, range);
-      }
-
     };
 
     //! Draws in Molecular format the segment represented by the input edge of a 3D \sbl_eql{\alpha}-complex.
@@ -252,13 +225,6 @@ namespace SBL
       {	
 	Molecular_draw<Drawer, std::pair<const Dt*, typename Dt::Edge> >(drawer, std::make_pair(edge_dual.first, edge_dual.second));
       }
-      
-      template <class InputIterator>
-      inline Molecular_draw(Drawer& drawer, const std::pair<InputIterator, InputIterator>& range)
-      {	
-	for(InputIterator it = range.first; it != range.second; it++)
-	  drawer << *it;
-      }
     };
 
     //! Draws in Molecular format the edge dual of the input facet of a 3D \sbl_eql{\alpha}-complex, using the underlaying Delaunay triangulation.
@@ -270,13 +236,6 @@ namespace SBL
 		      const std::pair<const CGAL::Alpha_shape_3<Dt, ExactAlphaComparisonTag>*, typename CGAL::Alpha_shape_3<Dt, ExactAlphaComparisonTag>::Facet>& facet_dual)
       {	
 	Molecular_draw<Drawer, std::pair<const Dt*, typename Dt::Facet> >(drawer, std::make_pair(facet_dual.first, facet_dual.second));
-      }
-      
-      template <class InputIterator>
-      inline Molecular_draw(Drawer& drawer, const std::pair<InputIterator, InputIterator>& range)
-      {	
-	for(InputIterator it = range.first; it != range.second; it++)
-	  drawer << *it;
       }
     };
 

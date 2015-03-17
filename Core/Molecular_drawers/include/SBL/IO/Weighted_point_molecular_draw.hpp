@@ -101,7 +101,7 @@ namespace SBL
 	double y = CGAL::to_double(p.point().y());
 	double z = CGAL::to_double(p.point().z());
 	double w = CGAL::sqrt(CGAL::to_double(p.weight()));
-	drawer << "if 'cgolist' in locals() or 'cgolist' in globals():\n";
+	drawer << "if ('cgolist' in locals() or 'cgolist' in globals()) and cgolist != None:\n";
 	drawer << "   cgolist.extend([SPHERE, " << x << ", " << y << ", " << z << ", " << w << "])\n";
 	drawer << "else:\n";
 	drawer << "   cgolist = [COLOR, " << drawer.get_default_color().template get<0>() << ", " << drawer.get_default_color().template get<1>() << ", " << drawer.get_default_color().template get<2>() << ", SPHERE, " << x << ", " << y << ", " << z  << ", " << w << "]\n";

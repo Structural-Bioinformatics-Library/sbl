@@ -693,7 +693,7 @@ namespace SBL
     {
       inline Molecular_draw(T_PyMOL_drawer<Dummy>& drawer, const SBL::Models::T_Default_atom<FT>& p)
       {
-	drawer << "if 'selection' in locals() or 'selection' in globals():\n";
+	drawer << "if ('selection' in locals() or 'selection' in globals()) and selection != None:\n";
 	drawer << "   selection = selection + \" or (chain " << p.chain_identifier() << " and resid " << p.residue_sequence_number() << " and name " << p.atom_name() << ")\"\n";
 	drawer << "else:\n";
 	drawer << "   selection = \"(chain " << p.chain_identifier() << " and resid " << p.residue_sequence_number() << " and name " << p.atom_name() << ")\"\n";

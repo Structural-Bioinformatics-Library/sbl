@@ -56,6 +56,7 @@ public:
   int htm_discarded;
   int hoh_discarded;
   int h_discarded;
+  std::set<char> altlocs;
 private:
 
   template <class Occupancy_handler,class Ifstream>
@@ -76,6 +77,7 @@ private:
         //TODO warning Put inside selector: we could think of a different policy
         char altloc=line_format.get_alternate_location(line);
         if (altloc!=' '){
+	  altlocs.insert(altloc);
           if (default_altloc==' ')
             default_altloc=altloc;
           else

@@ -10,7 +10,8 @@
 
 \tableofcontents
 
-
+\todo Generic annotator allowing to load and annotate easily from few
+requirements : need to know how to annotate, type of annotation
 
 
 \section sec-particle-annotator-goals  Goals

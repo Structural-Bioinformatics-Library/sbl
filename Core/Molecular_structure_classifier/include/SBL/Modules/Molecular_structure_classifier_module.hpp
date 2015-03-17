@@ -486,7 +486,7 @@ namespace SBL
 	  std::vector<typename Molecular_structure_classifier::Particle_vertex_handle> particles;
 	  this->m_structure_classifier->get_particles(label, std::back_inserter(particles));
 	  for(unsigned i = 0; i < particles.size(); i++)
-	    particles_by_label.back().second.push_back(&this->m_structure_classifier->get_model_classifier().get_geometric_model().get_particle(*particles[i]));
+	    particles_by_label.back().second.push_back(&particles[i]->get_particle());
 	    
 	}
 

@@ -102,7 +102,7 @@ namespace SBL
 	double x = CGAL::to_double(p.x());
 	double y = CGAL::to_double(p.y());
 	double z = CGAL::to_double(p.z());
-	drawer << "if 'cgolist' in locals() or 'cgolist' in globals():\n";
+	drawer << "if ('cgolist' in locals() or 'cgolist' in globals()) and cholist != None:\n";
 	drawer << "   cgolist.extend([VERTEX, " << x << ", " << y << ", " << z << "])\n";
 	drawer << "else:\n";
 	drawer << "   cgolist = [COLOR, " << drawer.get_default_color().template get<0>() << ", " << drawer.get_default_color().template get<1>() << ", " << drawer.get_default_color().template get<2>() << ", BEGIN, POINTS, VERTEX, " << x << ", " << y << ", " << z << "]\n";
@@ -143,7 +143,7 @@ namespace SBL
     	double y2 = CGAL::to_double(p.second.y());
     	double x2 = CGAL::to_double(p.second.x());
     	double z2 = CGAL::to_double(p.second.z());
-	drawer << "if 'cgolist' in locals() or 'cgolist' in globals():\n";
+	drawer << "if ('cgolist' in locals() or 'cgolist' in globals()) and cgolist != None:\n";
 	drawer << "   cgolist.extend([VERTEX, " << x1 << ", " << y1 << ", " << z1 << ", VERTEX, " << x2 << ", " << y2 << ", " << z2 << "])\n";
 	drawer << "else:\n";
 	drawer << "   cgolist = [COLOR, " << drawer.get_default_color().template get<0>() << ", " << drawer.get_default_color().template get<1>() << ", " << drawer.get_default_color().template get<2>() << ", BEGIN, LINES, VERTEX, " << x1 << ", " << y1 << ", " << z1 << ", VERTEX, " << x2 << ", " << y2 << ", " << z2 << "]\n";
@@ -193,7 +193,7 @@ namespace SBL
     	double y3 = CGAL::to_double(p.third.y());
     	double x3 = CGAL::to_double(p.third.x());
     	double z3 = CGAL::to_double(p.third.z());
-	drawer << "if 'cgolist' in locals() or 'cgolist' in globals():\n";
+	drawer << "if ('cgolist' in locals() or 'cgolist' in globals()) and cgolist != None:\n";
 	drawer << "   cgolist.extend([VERTEX, " << x1 << ", " << y1 << ", " << z1 << ", VERTEX, " << x2 << ", " << y2 << ", " << z2 << ", VERTEX, " << x3 << ", " << y3 << ", " << z3 << "])\n";
 	drawer << "else:\n";
 	drawer << "   cgolist = [COLOR, " << drawer.get_default_color().template get<0>() << ", " << drawer.get_default_color().template get<1>() << ", " << drawer.get_default_color().template get<2>() << ", BEGIN, TRIANGLES, VERTEX, " << x1 << ", " << y1 << ", " << z1 << ", VERTEX, " << x2 << ", " << y2 << ", " << z2 << ", VERTEX, " << x3 << ", " << y3 << ", " << z3 << "]\n";
