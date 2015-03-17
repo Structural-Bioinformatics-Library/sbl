@@ -92,7 +92,7 @@ namespace SBL
   {
 
     //List of classes
-    template <class FT> struct  T_Name_and_radius_annotations;
+    template <class FT, class AnnotationsBase> struct  T_Name_and_radius_annotations;
     struct Radius_annotator_for_particles_with_annotated_name_setter_default;
     template <class NT, class SetRadius>
     struct T_Radius_annotator_for_particles_with_annotated_name;
@@ -103,10 +103,23 @@ namespace SBL
        \struct T_Name_and_radius_annotations
 
        \brief Base annotations for a default atom (name and radius).
+
+       \details This way is used for the user to be able to specify
+       any kind of annotaiton regardless the radius and name. These
+       annotations will be always available for annotated particles
+       (Default and Coarse). If no other annotation is specified, the
+       partial template specialization overide the inheritence from void.
+
        }
     */
+    template <class FT, class AnnotationsBase>
+    struct T_Name_and_radius_annotations : public AnnotationsBase
+    {
+      FT          radius;
+      std::string name;
+    };//end struct T_Name_and_radius_annotations
     template <class FT>
-    struct T_Name_and_radius_annotations
+    struct T_Name_and_radius_annotations<FT, void>
     {
       FT          radius;
       std::string name;
@@ -301,8 +314,15 @@ namespace boost
 {
   namespace serialization
   {
+    template <class Archive, class FT, class AnnotationsBase>
+    void serialize(Archive& ar, SBL::Models::T_Name_and_radius_annotations<FT, AnnotationsBase>& annotations, boost::serialization::version_type version)
+    {
+      boost::serialization::serialize(ar, boost::serialization::base_object<AnnotationsBase>(annotations));
+      ar & boost::serialization::make_nvp("radius", annotations.radius);
+      ar & boost::serialization::make_nvp("name", annotations.name);
+    }
     template <class Archive, class FT>
-    void serialize(Archive& ar, SBL::Models::T_Name_and_radius_annotations<FT>& annotations, boost::serialization::version_type version)
+    void serialize(Archive& ar, SBL::Models::T_Name_and_radius_annotations<FT, void>& annotations, boost::serialization::version_type version)
     {
       ar & boost::serialization::make_nvp("radius", annotations.radius);
       ar & boost::serialization::make_nvp("name", annotations.name);

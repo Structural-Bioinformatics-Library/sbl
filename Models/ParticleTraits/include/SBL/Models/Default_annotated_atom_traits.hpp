@@ -87,8 +87,10 @@ namespace SBL
        \brief Traits class defining atoms traits with annotations (at least name and radius).
        }
     */
-    template <class GeometricKernel, class SystemItems, class Annotations = T_Name_and_radius_annotations<typename GeometricKernel::FT> >
-    struct T_Default_annotated_atom_traits : public T_Particle_with_annotations_traits<T_Default_atom_traits<GeometricKernel, SystemItems>, Annotations>
+    template <class GeometricKernel, class SystemItems, class Annotations = void>
+    struct T_Default_annotated_atom_traits : public T_Particle_with_annotations_traits
+    <T_Default_atom_traits<GeometricKernel, SystemItems>,
+     T_Name_and_radius_annotations<typename GeometricKernel::FT, Annotations> >
     {
 
     public:

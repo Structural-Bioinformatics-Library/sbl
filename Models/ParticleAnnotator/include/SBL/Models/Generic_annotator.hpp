@@ -71,8 +71,55 @@ namespace SBL
 
 
     //List of classes
-    template <class KeyType, class AnnotationType, class MakeKey, class SetAnnotation>
+    template <class KeyType, class AnnotationType, class MakeKey, class SetAnnotation, class GetOptionName, class GetOptionHelp, class GetOptionDisplayName>
     class T_Generic_annotator;
+    class Get_annotator_option_name_default;
+    class Get_annotator_option_help_default;
+    class Get_annotator_option_display_name_default;
+    
+
+    /**
+       \sbl_add_package_internal_class{ParticleAnnotator, 
+
+         \class Get_annotator_option_name_default
+
+	 \brief  Returns a string that is the default option name for generic annotators
+       }
+    */
+    class Get_annotator_option_name_default
+    {
+    public:
+      inline std::string operator()(void)const{return "annotations-file";}
+    };
+    
+    /**
+       \sbl_add_package_internal_class{ParticleAnnotator, 
+
+         \class Get_annotator_option_help_default
+
+	 \brief  Returns a string that is the default option help for generic annotators
+       }
+    */
+    class Get_annotator_option_help_default
+    {
+    public:
+      inline std::string operator()(void)const{return "Annotations file name";}
+    };
+
+    /**
+       \sbl_add_package_internal_class{ParticleAnnotator, 
+
+         \class Get_annotator_option_display_name_default
+
+	 \brief  Returns a string that is the default display name of options for generic annotators
+       }
+    */
+    class Get_annotator_option_display_name_default
+    {
+    public:
+      inline std::string operator()(void)const{return "Annotator";}
+    };
+    
 
     /**
        \sbl_add_package_main_class{ParticleAnnotator, T_Generic_annotator,
@@ -92,25 +139,23 @@ namespace SBL
        \tparam SetAnnotation Functor taking a particle and its annotation as input and setting the annotation of the particle.
        }
     */
-    template <class KeyType, class AnnotationType, class MakeKey, class SetAnnotation>
+    template <class KeyType, class AnnotationType, class MakeKey, class SetAnnotation, 
+	      class GetOptionName = Get_annotator_option_name_default, 
+	      class GetOptionHelp = Get_annotator_option_help_default,
+	      class GetOptionDisplayName = Get_annotator_option_display_name_default>
     class T_Generic_annotator : public SBL::Modules::Loader_base
     {
 
     public:
 
-      typedef T_Generic_annotator<KeyType, AnnotationType, MakeKey, SetAnnotation> Self;
+      typedef T_Generic_annotator<KeyType, AnnotationType, MakeKey, SetAnnotation,
+				  GetOptionName, GetOptionHelp, GetOptionDisplayName> Self;
 
-      typedef SBL::Modules::Loader_base                                            Base;
+      typedef SBL::Modules::Loader_base                                             Base;
 
     private:
 
       static std::string                    s_annotations_file_name;
-
-      static std::string                    s_option_name;
-
-      static std::string                    s_option_help;
-
-      static std::string                    s_annotator_display_name;
 
       std::map<KeyType, AnnotationType>     m_annotations_map;
 
@@ -128,13 +173,14 @@ namespace SBL
       inline bool set_options(boost::program_options::options_description& options)const
       {
 	options.add_options()
-	  (Self::s_option_name.c_str() ,boost::program_options::value<std::string>(&Self::s_annotations_file_name), Self::s_option_help.c_str());
+	  (GetOptionName()().c_str() ,boost::program_options::value<std::string>(&Self::s_annotations_file_name), GetOptionHelp()().c_str());
 	return true;
       }
 
       inline boost::program_options::options_description add_options(void)const
       {
-	boost::program_options::options_description options(Self::s_annotator_display_name.c_str());
+	GetOptionDisplayName get;
+	boost::program_options::options_description options(get().c_str());
 	this->set_options(options);
 	return options;
       }
@@ -173,12 +219,13 @@ namespace SBL
 
 	while(!in.eof())
 	  {
+	    std::string line;
+	    std::getline(in, line);
+	    if(line.find_first_of("#") == std::string::npos)
+	      continue;
 	    KeyType        key;
 	    AnnotationType annotation;
-	    in >> key;
-	    if(in.eof())
-	      continue;
-	    in >> annotation;
+	    in >> key >> annotation;
 	    this->m_annotations_map.insert(std::make_pair(key, annotation));
 	  }
 	in.close();
@@ -197,39 +244,11 @@ namespace SBL
 	if(this->m_annotations_map.find(key) != this->m_annotations_map.end())
 	  return SetAnnotation()(this->m_annotations_map.find(key)->second, p);
       }
-      
-      //Customization
-      
-    public:
-
-      static inline void set_option_name(const std::string& option_name)
-      {
-	Self::s_option_name = option_name;
-      }
-
-      static inline void set_option_help(const std::string& option_help)
-      {
-	Self::s_option_help = option_help;
-      }
-
-      static inline void set_annotator_display_name(const std::string& annotator_display_name)
-      {
-	Self::s_annotator_display_name = annotator_display_name;
-      }
 
     };//end class T_Generic_annotator
 
-    template <class KeyType, class AnnotationType, class MakeKey, class SetAnnotation>
-    std::string T_Generic_annotator<KeyType, AnnotationType, MakeKey, SetAnnotation>::s_annotations_file_name = "";
-
-    template <class KeyType, class AnnotationType, class MakeKey, class SetAnnotation>
-    std::string T_Generic_annotator<KeyType, AnnotationType, MakeKey, SetAnnotation>::s_option_name = "annotations-file";
-
-    template <class KeyType, class AnnotationType, class MakeKey, class SetAnnotation>
-    std::string T_Generic_annotator<KeyType, AnnotationType, MakeKey, SetAnnotation>::s_option_help = "Annotations file name";
-
-    template <class KeyType, class AnnotationType, class MakeKey, class SetAnnotation>
-    std::string T_Generic_annotator<KeyType, AnnotationType, MakeKey, SetAnnotation>::s_annotator_display_name = "Generic Annotator";
+    template <class KeyType, class AnnotationType, class MakeKey, class SetAnnotation, class GetOptionName, class GetOptionHelp, class GetOptionDisplayName>
+    std::string T_Generic_annotator<KeyType, AnnotationType, MakeKey, SetAnnotation, GetOptionName, GetOptionHelp, GetOptionDisplayName>::s_annotations_file_name = "";
 
   }//end namespace Models
 
