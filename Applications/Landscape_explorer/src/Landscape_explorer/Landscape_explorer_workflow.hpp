@@ -94,8 +94,8 @@ initialize(void)
 {
   Workflow_vertex params_loader = this->m_workflow.template register_loader<Parameters_loader>("Parameters Loader");
   m_explorer_module = this->m_workflow.template register_module<Landscape_explorer_module>("Landscape Explorer");
-  this->m_workflow.make_loader_flow(params_loader, explorer_module, &set_parameters_for_landscape, "parameters");
+  this->m_workflow.make_loader_flow(params_loader, m_explorer_module, &set_parameters_for_landscape, "parameters");
 
-  this->m_workflow.set_end_module(explorer_module);
+  this->m_workflow.set_end_module(m_explorer_module);
 }
 
