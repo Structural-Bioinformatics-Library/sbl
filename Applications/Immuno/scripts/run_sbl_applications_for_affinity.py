@@ -3,6 +3,7 @@
 import sys
 import os
 import subprocess
+import complex_to_unbound_partners_matchings as cup_match
 """
 Runs various SBL programs to data to be analysed in the context of affinity prediction
 """
@@ -12,6 +13,21 @@ Runs various SBL programs to data to be analysed in the context of affinity pred
 #i################################################################################
 # Command-line, checks and globals
 
+
+# PDB_stucture_MAP_reordered_modif.out,  eisenberg_solvation_parameters.txt
+if len(sys.argv) < 3:
+    sys.exit("Usage: %s id_chains.tsv solvation_parameters_file.txt" % sys.argv[0])
+
+HOME = os.environ["HOME"]
+EXEC_DIR = os.environ["SBL_BIN_DIR"] + "/"
+PDB_DIR = HOME + "/projects/proj-research/simon-papers/trunk/scripts/IMGT/affinity_flexibility/affinity/structures/"
+
+sbl_execs = [ "sbl-vorpack-ABW.exe", "sbl-vorlume-pdb-whole-output.exe" ]
+solv_fname1 = os.path.splitext(os.path.basename(sys.argv[2]))[0]
+options = [ "--load-chains _PARTS1__PARTS2_ -P _PARTS1_ -P _PARTS2_ --no-boundary-shell -v -l --hetatoms", 
+            "--load-chains _PARTS1__PARTS2_ --hetatoms -v -l --no-water --solvation-parameters %s -o %s%s" % (sys.argv[2], "sbl-vorlume_", solv_fname1) ] 
+
+"""
 # get an unbuffered stdout to cope with the unbuffered output of the
 # c++ code
 unbuffered_std_out = os.fdopen(sys.stdout.fileno(), 'w', 0)
@@ -19,7 +35,7 @@ sys.stdout.close()
 sys.stdout = unbuffered_std_out
 
 if "SBL_BIN_DIR" in os.environ:
-    exec_dir = os.environ["SBL_BIN_DIR"] + "/"
+    EXEC_DIR = os.environ["SBL_BIN_DIR"] + "/"
 else:
     sys.exit("Error: environment variable $SBL_BIN_DIR is not set")
 
@@ -30,33 +46,19 @@ else:
 
 home = os.environ["HOME"] + "/"
 
-
-# PDB_stucture_MAP_reordered_modif.out,  eisenberg_solvation_parameters.txt
-if len(sys.argv) < 3:
-    sys.exit("Usage: %s id_chains.tsv solvation_parameters_file.txt" % sys.argv[0])
-
-pdb_dir = home + "projects/proj-research/simon-papers/trunk/scripts/IMGT/affinity_flexibility/affinity/structures/"
-
-sbl_execs = [ "sbl-vorpack-ABW.exe", "sbl-vorlume-pdb-whole-output.exe" ]
-
 align_exec = "align_PDB_sequences.exe"
 needle_path = sbl_dir + "Applications/Immuno/src/protein_sequence_alignment/EMBOSS-6.6.0/emboss/needle"
 id_matrix_path = sbl_dir + "Applications/Immuno/src/protein_sequence_alignment/id_matrix.txt"
-#
-solv_fname1 = os.path.splitext(os.path.basename(sys.argv[2]))[0]
-options = [ "--load-chains _PARTS1__PARTS2_ -P _PARTS1_ -P _PARTS2_ --no-boundary-shell -v -l --hetatoms", 
-            "--load-chains _PARTS1__PARTS2_ --hetatoms -v -l --no-water --solvation-parameters %s -o %s%s" % (sys.argv[2], "sbl-vorlume_", solv_fname1) ] 
-
 
 #i################################################################################
 # checks
 
 for exe in sbl_execs:
-    exe_path = exec_dir + exe
+    exe_path = EXEC_DIR + exe
     if not os.path.isfile(exe_path):
         exit("Could not find executable %s" % exe_path)
 
-exe_path =  exec_dir + align_exec
+exe_path =  EXEC_DIR + align_exec
 if not os.path.isfile(exe_path):
     exit("Could not find alignment executable %s" % exe_path)
 
@@ -64,9 +66,9 @@ if not os.path.isfile(exe_path):
 #i################################################################################
 # functions
 def run_align(pdb_id1, pdb_id2, chain1, chain2, outdir, prefix):
-    pdb_path_b = pdb_dir + pdb_id1 + ".pdb"
-    pdb_path_u = pdb_dir + pdb_id2 + ".pdb"
-    command = " ".join([exec_dir + align_exec, "-f", pdb_path_b, "-f", pdb_path_u,
+    pdb_path_b = PDB_DIR + pdb_id1 + ".pdb"
+    pdb_path_u = PDB_DIR + pdb_id2 + ".pdb"
+    command = " ".join([EXEC_DIR + align_exec, "-f", pdb_path_b, "-f", pdb_path_u,
                        "--load-chains", chain1, "--load-chains", chain2, "-x", needle_path,
                         "--matrix", id_matrix_path, "--output-dir-and-prefix", outdir + "/" + prefix,
                         "--gapopen 10"])
@@ -137,6 +139,8 @@ def run_combinations_align(pdb_id1, pdb_id2, chains1, chains2, outdir, prefix):
             if "_tmp_" in fn:
                 os.remove(outdir + "/" + fn)
 
+"""
+
 #i################################################################################
 # main
 
@@ -154,8 +158,12 @@ with open(sys.argv[1], "r") as fh:
         unbound_partners_pdb_ids = (elts[6], elts[9])
         unbound_partners_chains = (elts[7], elts[10])
 
-        ### process complex
-        complex_pdb_path = pdb_dir + complex_pdb_id + ".pdb"        
+        complex_pdb_file_path = PDB_DIR + complex_pdb_id + ".pdb"   
+        unbound_receptor_pdb_path = PDB_DIR + unbound_partners_pdb_ids[0] + ".pdb"   
+        unbound_receptor_chains = unbound_partners_chains[0]
+        unbound_ligand_pdb_path = PDB_DIR + unbound_partners_pdb_ids[1] + ".pdb"   
+        unbound_ligand_chains = unbound_partners_chains[1]
+
         out_dir = "%s_%s_%s" % (complex_pdb_id, bound_partner_r_chains, bound_partner_l_chains)
         if os.path.exists(out_dir):
             print("Directory %s already_exists. Skipped." % out_dir)
@@ -170,23 +178,40 @@ with open(sys.argv[1], "r") as fh:
         # multiple program on the bound complex
         for (ex, opts) in zip(sbl_execs, options):
             options_instance = opts.replace("_PARTS1_", bound_partner_r_chains).replace("_PARTS2_", bound_partner_l_chains)
-            command = " ".join([exec_dir + ex, "-f", complex_pdb_path, options_instance, "-d", out_dir])
+            command = " ".join([EXEC_DIR + ex, "-f", complex_pdb_file_path, options_instance, "-d", out_dir])
             print(command)
             subprocess.call(command, shell=True)
 
         # process unbound forms ("receptor" + "ligand")
         for (pdb_id, chains) in zip(unbound_partners_pdb_ids, unbound_partners_chains):
-            pdb_path = pdb_dir + pdb_id + ".pdb"
+            pdb_path = PDB_DIR + pdb_id + ".pdb"
             for i in range(1,len(sbl_execs)):
                 options_instance = options[i].replace("_PARTS1_", chains).replace("_PARTS2_", "")
                 sub_out_dir = "%s/%s_%s" % (out_dir, pdb_id, chains)
                 if not os.path.isdir(sub_out_dir):
                     os.makedirs(sub_out_dir)
-                command = " ".join([exec_dir + sbl_execs[i], "-f", pdb_path, options_instance, 
+                command = " ".join([EXEC_DIR + sbl_execs[i], "-f", pdb_path, options_instance, 
                                     "-d", sub_out_dir])
                 print(command)
                 subprocess.call(command, shell=True)
 
+
+        receptor_matcher = cup_match.Pdb_complex_to_unbound_partners_matcher(complex_pdb_file_path,
+                                                                             unbound_receptor_pdb_path,
+                                                                             bound_partner_r_chains,
+                                                                             unbound_receptor_chains,
+                                                                             out_dir)
+
+        receptor_matcher.write_matchings_files()
+
+        ligand_matcher = cup_match.Pdb_complex_to_unbound_partners_matcher(complex_pdb_file_path,
+                                                                           unbound_ligand_pdb_path,
+                                                                           bound_partner_l_chains,
+                                                                           unbound_ligand_chains, 
+                                                                           out_dir)
+        ligand_matcher.write_matchings_files()
+
+        """
         # get the atom matchings between bound and unbound form
         # receptor
         if len(bound_partner_r_chains) == len(unbound_partners_chains[0]):
@@ -215,12 +240,8 @@ with open(sys.argv[1], "r") as fh:
             run_combinations_align(complex_pdb_id, unbound_partners_pdb_ids[1], 
                                    bound_partner_l_chains, unbound_partners_chains[1], 
                                    out_dir, "%s_"  % unbound_partners_pdb_ids[1])
-        else:
-            sys.exit("There should be as many ligand chains in the bound structure as the in the unbound one")
-
         print("\n")
-        
-
+        """
 
     
     
