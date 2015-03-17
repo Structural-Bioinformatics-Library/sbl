@@ -69,6 +69,8 @@ namespace SBL
 
       static std::string  s_mode;
 
+      std::string         m_prefix;
+
     public:
 
       inline T_Landscape_explorer_module(void);
@@ -143,6 +145,11 @@ namespace SBL
       {
 	return this->m_nb_samples;
       }
+      
+      inline void set_prefix(const std::string& prefix)
+      {
+	this->m_prefix = prefix;
+      }
 
     };//end T_Landscape_explorer_module
 
@@ -201,6 +208,7 @@ namespace SBL
       this->m_sample_gen.set_log(verbose, out);
       this->m_landscape.set_log(verbose, out);   
       this->m_landscape_explorer.set_log(verbose, out);
+      this->m_landscape.set_prefix(m_prefix);   
       
       do
 	{
@@ -327,8 +335,8 @@ namespace SBL
     // this->m_landscape.dump_mins(out_min);
     // out_min.close();
 
-    std::string filename_bin = prefix + "_samples.txt";
-    std::ofstream out_bin(filename_bin.c_str());
+    // std::string filename_bin = prefix + "_samples.txt";
+    // std::ofstream out_bin(filename_bin.c_str());
 
     std::string filename_land = prefix + "_landscape_sampler.xml";
     std::ofstream out_land(filename_land.c_str());
@@ -345,7 +353,7 @@ namespace SBL
 
     delete ar_landscape;
     out_land.close();
-    out_bin.close();
+    // out_bin.close();
   }
 
 }//end namespace Modules

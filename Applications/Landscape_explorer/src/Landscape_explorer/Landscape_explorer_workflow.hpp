@@ -23,6 +23,8 @@ private:
 
   SBL::Modules::Module_based_workflow         m_workflow;
 
+  Workflow_vertex                             m_explorer_module;
+
   //! @}
   // \name Constructor
   //! @{
@@ -81,6 +83,7 @@ T_Landscape_explorer_workflow<Traits>::
 start(int argc, char *argv[])
 {
   this->m_workflow.parse_command_line(argc, argv);  
+  ((Landscape_explorer_module&)this->m_workflow.get_module(m_explorer_module)).set_prefix(m_workflow.get_output_prefix());
   this->m_workflow.start();  
 }
 
@@ -90,7 +93,7 @@ T_Landscape_explorer_workflow<Traits>::
 initialize(void)
 {
   Workflow_vertex params_loader = this->m_workflow.template register_loader<Parameters_loader>("Parameters Loader");
-  Workflow_vertex explorer_module = this->m_workflow.template register_module<Landscape_explorer_module>("Landscape Explorer");
+  m_explorer_module = this->m_workflow.template register_module<Landscape_explorer_module>("Landscape Explorer");
   this->m_workflow.make_loader_flow(params_loader, explorer_module, &set_parameters_for_landscape, "parameters");
 
   this->m_workflow.set_end_module(explorer_module);
