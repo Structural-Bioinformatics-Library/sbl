@@ -93,8 +93,51 @@ SBL::Models::Coarse_annotated_atom_with_epick_traits::Particle_base etc...
 \section sec-particle-annotator-using Using Annotators: User's guide
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-\tored{format for the files}
+In applications where particles can be decorated with annotations,
+there are options for loading files listing the annotations. As seen
+before, there are two cases for the annotations:
 
+\li specific annotations (e.g., the radius of the atoms): in such a
+case, the option of the application for loading the corresponding
+annotations file is specific to these annotations.
+
+\li dynamic annotations: in such a case, there is a general option in
+the application for loading a file listing non-specific annotations.
+
+In both cases, specifying a couple (key value, annotation value) is
+done in the same way, by writing them on a line, separated by a
+space. Also, in both cases, it is possible to make some comment by
+inserting on a line the character '#'. However, in the case of dynamic
+annotations, the file should specify three properties:
+
+\li the name of the annotation: it is a simple string (one word)
+that identifies the set of annotations in the file.
+
+\li the composition of the key: it is a combination of hierarchical
+information separated by the minus character; this allows to specify
+how to read the key in the file, and how to make a key from a
+particle.
+
+\li the type of the annotation: it is a C++ primitive type or a
+string; it specifies the c++ type of the annotation, for reserving the
+right amount of memories.
+
+These three fields should be present at the begin of the file of
+annotations, in the order they were presented. 
+
+For a file of annotations to be a candidate for both mechanisms
+(specific and dynamic annotations), we adopted the following format
+for comments:
+
+\li if a line contains two consecutive characters "#", it is a
+comment in both cases,
+
+\li if a line contains only one character "#", it is a comment in the
+case of specific annotations, but not in the case of dynamic
+annotations.
+
+This allows to put the three specifications for dynamic annotations as
+comment for specific annotations.
 
 \section sec-particle-annotator-using Using Annotators: Programmer's guide
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
@@ -157,7 +200,7 @@ should set first the annotated name (first template parameter), then
 the radius (second template parameter).
 
 
-\section sec-particle-annotator-def Defining Custom Annotators
+\section sec-particle-annotator-def Defining Generic Annotators
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 We provide the C++ model SBL::Models::T_Generic_annotator that
@@ -198,5 +241,9 @@ within a collection of annotators, it has no display name.
 In combination with the class
 SBL::Models::T_Default_annotated_atom_traits, one can defines his own
 annotations over an atom with few efforts.
+
+
+\section sec-particle-annotator-dynam Using Dynamic Annotators
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 \sbl_end_package_user_manual{ParticleAnnotator} */

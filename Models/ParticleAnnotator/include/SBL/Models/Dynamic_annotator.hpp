@@ -73,7 +73,7 @@ namespace SBL
 
     //the annotation-name will be the name associated to the annotation when serializaing it
 
-    //the key-type is a number allowing to know how to build the key from a particle
+    //the key-type is a sequence of KEYWORDS allowing to know how to build the key from a particle
 
     //the value-type is a primitive type or a string, that is the type of the annotation
 
@@ -116,11 +116,23 @@ namespace SBL
 
       typedef SBL::Modules::Loader_base              Base;
 
+      enum Key_element_type 
+	{
+	  CHAIN_TYPE      = 2,
+	  RES_NAME_TYPE   = 3,
+	  RES_ID_TYPE     = 5,
+	  ATOM_ID_TYPE    = 7,
+	  ATOM_NAME_TYPE  = 11,
+	  ELEMENT_TYPE    = 13	  
+	};
+
+      typedef unsigned                               Key_type;
+
     private:
 
       static std::vector<std::string>          s_annotations_file_names;
 
-      std::map<std::string, DynamicAnnotation> m_annotations_map;
+      std::map<Key_type, DynamicAnnotation>    m_annotations_map;
 
     public:
 
@@ -198,14 +210,27 @@ namespace SBL
 
 	std::ifstream in(file_name.c_str());
 
+	std::string name;
+	in >> name;
+
+	std::string key_type;
+	in >> key_type;
+	std::list<Key_element_type> key_elements;
+	this->make_key_elements(std::inserter(key_elements, key_elements.begin()));
+
+	std::string value_type;
+	in >> value_type;
+
 	while(!in.eof())
 	  {
 	    std::string line;
 	    std::getline(in, line);
-	    if(line.find_first_of("#") == std::string::npos)
+	    if(line.find_first_of("##") == std::string::npos)
 	      continue;
-	    KeyType        key;
-	    AnnotationType annotation;
+
+
+	    Key_type          key;
+	    DynamicAnnotation annotation;
 	    in >> key >> annotation;
 	    this->m_annotations_map.insert(std::make_pair(key, annotation));
 	  }
@@ -216,6 +241,20 @@ namespace SBL
       inline std::string get_name(void)const
       { 
 	return "SBL::Models::T_Dynamic_annotator";
+      }
+
+      template <class OutputIterator
+      inline OutputIterator make_key_elements(std::string key_str, OutputIterator out)
+      {
+	std::size_t pos = key_str.find_first_of("-");
+	while(pos != std::string::npos)
+	  {
+	    key_str.replace(pos, 1, " ");
+	    pos = key_str.find_first_of("-");
+	  }
+	      
+	std::istringstream iss(key_str);
+	return std::copy(std::istream_iterator<Key_element_type>(iss), std::istream_iterator<Key_element_type>(), out);
       }
 
       template <class Particle>
@@ -229,7 +268,7 @@ namespace SBL
     };//end class T_Dynamic_annotator
 
     template <class KeyType, class AnnotationType, class MakeKey, class SetAnnotation, class GetOptionName, class GetOptionHelp, class GetOptionDisplayName>
-    std::string T_Dynamic_annotator<KeyType, AnnotationType, MakeKey, SetAnnotation, GetOptionName, GetOptionHelp, GetOptionDisplayName>::s_annotations_file_name = "";
+    std::vector<std::string> T_Dynamic_annotator<KeyType, AnnotationType, MakeKey, SetAnnotation, GetOptionName, GetOptionHelp, GetOptionDisplayName>::s_annotations_file_name = "";
 
   }//end namespace Models
 
