@@ -211,7 +211,7 @@ for key in mds.Residue_data.all_residue_names:
 
 #i################################################################################
 
-# for res_dir in ["1AK4_A_D"]:
+# for res_dir in ["1JWH_CD_A"]:
 for res_dir in sorted(os.listdir(".")):
     if not os.path.isdir(res_dir) or res_dir == "old" or \
        res_dir == "test":
@@ -262,11 +262,12 @@ for res_dir in sorted(os.listdir(".")):
                 #
                 nb_atoms += 1
                 # TMP
-                if atom_key in cdc.atom_matchings:
-                    nb_interface_atoms += (1 if bound_atom.is_at_interface else 0)
+                # if atom_key in cdc.atom_matchings:
+                nb_interface_atoms += (1 if bound_atom.is_at_interface else 0)
+                #
                 # TMP
-                if atom_key in cdc.atom_matchings:
-                    ivwipl += update_ivwipl(bound_atom)
+                # if atom_key in cdc.atom_matchings:
+                ivwipl += update_ivwipl(bound_atom)
                 #
                 bound_solvent_interaction += bound_atom.sasa * bound_atom.solvation
                 bound_polar_surface += update_polar_surface(bound_atom, EISEN_SOLVATION_THRESHOLD_FOR_POLAR)

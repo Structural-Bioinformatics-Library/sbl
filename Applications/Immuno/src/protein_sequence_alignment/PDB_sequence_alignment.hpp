@@ -16,7 +16,6 @@
 
 #include "Emboss_needle_markx10_alignment_traits.hpp"
 
-// TODO: remove temporary files
 
 template <class Alignment_traits> 
 class T_PDB_sequence_alignment{
@@ -51,8 +50,6 @@ private:
 
 private:
   void _get_sequences_from_PDB(std::vector<std::string> &sequences);
-  // void _align(std::vector<std::string> &sequences);
-  // void _get_alignment_from_markx10_fomat(std::vector<std::string> &aligned_sequences);
   void _match_residues_and_atoms(std::vector<std::string> &aligned_sequences);
   void _match_atoms_serial_numbers(Molecular_system::Chain::Residues_iterator it1,
 				   Molecular_system::Chain::Residues_iterator t2);
@@ -81,13 +78,8 @@ public:
     
     this->options.add_options()
       ("help,h", "Print this help message")
-      // ("chain-id,c", boost::program_options::value<std::vector<char> >(&this->chain_ids)->composing(), 
-      // "Chains to be aligned (one per PDB file)")
       ("output-dir-and-prefix", boost::program_options::value<std::string>(&this->outdir_and_prefix)->default_value(""),
        "Output directory and file prefix as \"outdir/exp1_param1_\"");
-    
-    // this->file_loader->set_loaded_water(false);
-
   }
   
   ~T_PDB_sequence_alignment(void)
@@ -205,6 +197,7 @@ T_PDB_sequence_alignment<Alignment_traits>::align(void)
   this->align_loader.set_alignment_file_path(this->aligner->get_output_alignment_path());
   this->align_loader.read_alignment_and_statistics(aligned_sequences, stats);
   this->_match_residues_and_atoms(aligned_sequences);
+  this->aligner->clean_temporary_files();
 }
 
 
@@ -249,24 +242,6 @@ T_PDB_sequence_alignment<Alignment_traits>::_get_sequences_from_PDB(std::vector<
       std::stringstream ss;
       // get all data from the file
       Molecular_system::Model mol_mod = this->file_loader->get_data(i).get_model(this->file_loader->get_model_number());
-
-      // get the chain we are interested in
-      /* TODO: ask support from ESBTL to either get an iterator on the chains, the list of chains or 
-      // to return something instead of dereferenceing the end() iterator.
-      // clunky but ESBTL does not provide a way to know which chains
-      // are in the file and get_chain() might dereference the end()
-      // iterator and return the undefined result
-      bool found = false;
-      for (Molecular_system::Chains_iterator cit = mol_mod.chains_begin(); cit != mol_mod.chains_end(); ++cit)
-	  if (cit->second.chain_identifier == this->chain_ids[i])
-	    found = true;
-      if (! found)
-	{
-	  std::cerr << "T_PDB_sequence_alignment<Alignment_traits>::_get_sequences_from_PDB: Error, chain " 
-		    <<  this->chain_ids[i] << " could not be found in file " << this->file_loader->get_input_file_name(i);
-	  exit(EXIT_FAILURE)
-	}
-      */
       Molecular_system::Chain mol_chain = mol_mod.get_chain(this->chain_ids[i]);
       
       // iterators on the residues of the chain
