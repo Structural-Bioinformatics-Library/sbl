@@ -362,9 +362,9 @@ namespace SBL
 
       bool m_load_heteroatom;
 
-      double m_water_B_factor_limit;
-
       std::string m_loaded_chains;
+
+      double m_water_B_factor_limit;
 
       inline Is_loaded_atom(bool no_load_water, bool load_hydrogen, bool load_heteroatom, double water_B_factor_limit, const std::string& loaded_chains = "")
 	: m_no_load_water(no_load_water),
