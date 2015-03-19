@@ -25,7 +25,7 @@ from experiments. In particular, for atoms, the annotations aim at
 complementing those typically found in a PDB file.
 
 
-\sbl_tored{give examples, and assign them to the 2 groups compulsory/optional}
+\tored{give examples, and assign them to the 2 groups compulsory/optional}
 
 Typical atomic annotations are the following ones:
 
@@ -138,7 +138,7 @@ dynamic annotations, and it is ignored in the case of specific annotations,
 \section sec-particle-annotator-using Using Annotators: Programmer's guide
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-\sbl_tored{models for the concept; important models}
+\tored{models for the concept; important models}
 
 \subsection sec-particle-annotator-using-simple Simple Annotator
 
