@@ -123,21 +123,17 @@ string; it specifies the c++ type of the annotation, for reserving the
 right amount of memories.
 
 These three fields should be present at the begin of the file of
-annotations, in the order they were presented. 
+annotations, on one line starting with "#spec ", in the order they
+were presented.
 
 For a file of annotations to be a candidate for both mechanisms
 (specific and dynamic annotations), we adopted the following format
 for comments:
 
-\li if a line contains two consecutive characters "#", it is a
-comment in both cases,
+\li if a line starts with "#spec", it is the specification line of
+dynamic annotations, and it is ignored in the case of specific annotations,
 
-\li if a line contains only one character "#", it is a comment in the
-case of specific annotations, but not in the case of dynamic
-annotations.
-
-This allows to put the three specifications for dynamic annotations as
-comment for specific annotations.
+\li otherwise, if a line contains the characters "#", it is a comment.
 
 \section sec-particle-annotator-using Using Annotators: Programmer's guide
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
