@@ -117,6 +117,8 @@ namespace SBL
 
       static inline std::pair<Incident_transition_states_iterator, Incident_transition_states_iterator> transition_states(Minimum u, Graph& G);
 
+      static inline bool is_minimum(Vertex u, Graph& G);
+
     };//end class T_Transition_graph_traits_standard
 
     //Implementation
@@ -351,6 +353,14 @@ namespace SBL
       assert(boost::get(boost::vertex_name, G, u).type == MINIMUM_TYPE);
       return boost::adjacent_vertices(u, G);
     }  
+
+    template <class SampleRep, class SampleWeight, class VertexContainer, class EdgeContainer>
+    bool
+    T_Transition_graph_traits_standard<SampleRep, SampleWeight, VertexContainer, EdgeContainer>::
+    is_minimum(Vertex u, Graph& G)
+    {
+      return boost::get(boost::vertex_name, G, u).type == MINIMUM_TYPE;
+    }
 
   }
   
