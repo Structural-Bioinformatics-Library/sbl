@@ -110,17 +110,17 @@ space. Also, in both cases, it is possible to make some comment by
 inserting on a line the character '#'. However, in the case of dynamic
 annotations, the file should specify three properties:
 
-\li the name of the annotation: it is a simple string (one word)
+\li the name of the annotation: it is a simple string (one word without space character)
 that identifies the set of annotations in the file.
 
 \li the composition of the key: it is a combination of hierarchical
 information separated by the minus character; this allows to specify
 how to read the key in the file, and how to make a key from a
-particle.
+particle. The possibilities are : CHAIN, RES_NAME, RES_ID, ATOM_NAME,
+ATOM_ID and ELEMENT.
 
 \li the type of the annotation: it is a C++ primitive type or a
-string; it specifies the c++ type of the annotation, for reserving the
-right amount of memories.
+string; it specifies the c++ type of the annotation.
 
 These three fields should be present at the begin of the file of
 annotations, on one line starting with "#spec ", in the order they
