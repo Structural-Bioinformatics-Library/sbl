@@ -52,6 +52,14 @@
 #include <SBL/Models/Radius_annotator_for_particles_with_annotated_name.hpp>
 #endif
 
+#ifndef _SBL_MODELS_NAME_ANNOTATOR_FOR_PSEUDO_ATOMS_HPP_
+#include <SBL/Models/Name_annotator_for_pseudo_atoms.hpp>
+#endif
+
+#ifndef _SBL_MODELS_PARTICLE_ANNOTATOR_COLLECTOR_HPP_
+#include <SBL/Models/Particle_annotator_collector.hpp>
+#endif
+
 #ifndef _SBL_MODELS_COARSE_ATOM_TRAITS_HPP_
 #include <SBL/Models/Coarse_atom_traits.hpp>
 #endif
@@ -88,9 +96,19 @@ namespace SBL
 
     public:
 
-      typedef T_Coarse_annotated_atom_traits<GeometricKernel, SystemItems, Annotations>   Self;
+      typedef T_Coarse_annotated_atom_traits
+      <GeometricKernel, SystemItems, 
+       T_Name_and_radius_annotations<typename GeometricKernel::FT, Annotations> >                                Self;
 
-      typedef T_Particle_with_annotations_traits<T_Coarse_atom_traits<GeometricKernel, SystemItems>, Annotations> Base;
+      typedef T_Particle_with_annotations_traits
+      <T_Coarse_atom_traits<GeometricKernel, SystemItems>, 
+       T_Name_and_radius_annotations<typename GeometricKernel::FT, Annotations> >                                 Base;
+
+      typedef SBL::Models::T_Name_annotator_for_pseudo_atoms<>                                                    Name_annotator;
+
+      typedef SBL::Models::T_Radius_annotator_for_particles_with_annotated_name<typename Base::FT>                Radius_annotator;
+
+      typedef SBL::Models::T_Particle_annotator_collector<Name_annotator, Radius_annotator>                       Annotator_default;
 
       //! \brief Functor returning a weighted point representing the coarse atom.
       struct Get_weighted_point_from_particle
