@@ -138,6 +138,20 @@ namespace SBL
     };
 
     /**
+       \sbl_add_package_main_class{ParticleTraits, T_Default_annotated_atom_with_exact_traits,
+       Traits class defining atoms traits (biophysical and geometric properties).,
+       Traits class defining atoms traits (biophysical and geometric properties).
+       }
+    */
+    template <class Annotations>
+    struct T_Default_annotated_atom_with_exact_traits :
+      public T_Default_annotated_atom_traits<CGAL::Cartesian<CGAL::Gmpq>,
+					     ESBTL::Default_system_items,
+					     Annotations>
+    {
+    };
+
+    /**
        \sbl_add_package_main_class{ParticleTraits, Default_annotated_atom_with_epeck_traits,
        Traits class defining atoms traits (biophysical and geometric properties).,
        Traits class defining atoms traits (biophysical and geometric properties).
@@ -150,6 +164,20 @@ namespace SBL
     };
 
     /**
+       \sbl_add_package_main_class{ParticleTraits, T_Default_annotated_atom_with_epeck_traits,
+       Traits class defining atoms traits (biophysical and geometric properties).,
+       Traits class defining atoms traits (biophysical and geometric properties).
+       }
+    */
+    template <class Annotations>
+    struct T_Default_annotated_atom_with_epeck_traits :
+      public T_Default_annotated_atom_traits<CGAL::Exact_predicates_exact_constructions_kernel,
+					     ESBTL::Default_system_items,
+					     Annotations>
+    {
+    };
+
+    /**
        \sbl_add_package_main_class{ParticleTraits, Default_annotated_atom_with_epick_traits,
        Traits class defining atoms traits (biophysical and geometric properties).,
        Traits class defining atoms traits (biophysical and geometric properties).
@@ -158,6 +186,20 @@ namespace SBL
     struct Default_annotated_atom_with_epick_traits :
       public T_Default_annotated_atom_traits<CGAL::Exact_predicates_inexact_constructions_kernel,
 					     ESBTL::Default_system_items>
+    {
+    };
+
+    /**
+       \sbl_add_package_main_class{ParticleTraits, T_Default_annotated_atom_with_epick_traits,
+       Traits class defining atoms traits (biophysical and geometric properties).,
+       Traits class defining atoms traits (biophysical and geometric properties).
+       }
+    */
+    template <class Annotations>
+    struct T_Default_annotated_atom_with_epick_traits :
+      public T_Default_annotated_atom_traits<CGAL::Exact_predicates_inexact_constructions_kernel,
+					     ESBTL::Default_system_items,
+					     Annotations>
     {
     };
 

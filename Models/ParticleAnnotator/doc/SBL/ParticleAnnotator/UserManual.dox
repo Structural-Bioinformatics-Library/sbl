@@ -17,17 +17,21 @@ requirements : need to know how to annotate, type of annotation
 \section sec-particle-annotator-goals  Goals
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-<b> Annotations.</b>
+<b> Annotations: compulsory versus optional (=dynamic).</b>
 Annotating particles with properties (chemical, physical, biological)
 is a common task faced while modeling macro-molecular systems. These
 annotations come on top of properties associated with models resulting
 from experiments. In particular, for atoms, the annotations aim at
 complementing those typically found in a PDB file.
 
+
+\tored{give examples, and assign them to the 2 groups compulsory/optional}
+
 Typical atomic annotations are the following ones:
 
 \li Atomic radii, be they van der Waals radii or so-called group radii
-(which account for the absence of H atoms)
+(which account for the absence of H atoms,
+see section \ref def-atomic-radii)
 
 \li Atomic groups, based on chemical properties.
 
@@ -45,15 +49,14 @@ sec-particle-annotator-using-multiple how to handle such dependencies.
 The coupling between applications and annotations is guided by the
 following principles:
 
-\li If possible, the basic processing carried out by a given
-executable depends on standard properties (such as those found in a
-PDB file) rather than on annotations.
+\li If possible, the processing carried out by the application solely
+relies upon standard properties, such as those found in a PDB file.
 
-\sbl_begin{blue}
-next is ambiguous.
-\sbl_end{blue}
+\li However, the application may also require non standard properties
+not contained in the PDB file.  Such annotations 
 
-\li However, the application may offer a post-processing of the data
+
+embed offer a post-processing of the data
 based upon particular properties. This post-processing is integrated
 to the application, so that users do not have to recode this
 post-processing.
@@ -87,8 +90,59 @@ SBL::Models::Default_annotated_atom_with_epick_traits::Particle_base,
 SBL::Models::Coarse_annotated_atom_with_epick_traits::Particle_base etc...
 
 
-\section sec-particle-annotator-using Using Annotators
+\section sec-particle-annotator-using Using Annotators: User's guide
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+In applications where particles can be decorated with annotations,
+there are options for loading files listing the annotations. As seen
+before, there are two cases for the annotations:
+
+\li specific annotations (e.g., the radius of the atoms): in such a
+case, the option of the application for loading the corresponding
+annotations file is specific to these annotations.
+
+\li dynamic annotations: in such a case, there is a general option in
+the application for loading a file listing non-specific annotations.
+
+In both cases, specifying a couple (key value, annotation value) is
+done in the same way, by writing them on a line, separated by a
+space. Also, in both cases, it is possible to make some comment by
+inserting on a line the character '#'. However, in the case of dynamic
+annotations, the file should specify three properties:
+
+\li the name of the annotation: it is a simple string (one word)
+that identifies the set of annotations in the file.
+
+\li the composition of the key: it is a combination of hierarchical
+information separated by the minus character; this allows to specify
+how to read the key in the file, and how to make a key from a
+particle.
+
+\li the type of the annotation: it is a C++ primitive type or a
+string; it specifies the c++ type of the annotation, for reserving the
+right amount of memories.
+
+These three fields should be present at the begin of the file of
+annotations, in the order they were presented. 
+
+For a file of annotations to be a candidate for both mechanisms
+(specific and dynamic annotations), we adopted the following format
+for comments:
+
+\li if a line contains two consecutive characters "#", it is a
+comment in both cases,
+
+\li if a line contains only one character "#", it is a comment in the
+case of specific annotations, but not in the case of dynamic
+annotations.
+
+This allows to put the three specifications for dynamic annotations as
+comment for specific annotations.
+
+\section sec-particle-annotator-using Using Annotators: Programmer's guide
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+\tored{models for the concept; important models}
 
 \subsection sec-particle-annotator-using-simple Simple Annotator
 
@@ -145,34 +199,51 @@ SBL::Models::T_Radius_annotator_for_particles_with_annotated_name, one
 should set first the annotated name (first template parameter), then
 the radius (second template parameter).
 
-\subsection sec-particle-annotator-using-prereqs Pre-requisites
-\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-\subsection sec-particle-annotator-using-input Input: Specifications and File Types
-\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
-
-\subsection sec-particle-annotator-using-output Output: Specifications and File Types
-\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
-
-\section sec-particle-annotator-algos Algorithms and Methods
+\section sec-particle-annotator-def Defining Generic Annotators
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-\section sec-particle-annotator-code Programmer's Workflow
+We provide the C++ model SBL::Models::T_Generic_annotator that
+provides a generic basic way to load annotations from a plain text
+file and to annotate particles. Each line of the input text file
+should represent a comment (line contains the character #) or a pair
+key / annotations separated by at least one space character. The key
+is the way to attribute an annotation to a particle. Thus, the class
+SBL::Models::T_Generic_annotator has seven template arguments (the
+four first being mandatory, the three last being optional):
+
+\li \sbl_tparam{KeyType} : the type of the key (generally a simple
+string or an enum type is sufficient). It should be comparable since
+it is stored in a map, and readable from an input stream.
+
+\li \sbl_tparam{AnnotationType} : the type of the annotation to
+load. It should be readable from an input stream.
+
+\li \sbl_tparam{MakeKey} : the functor that takes as input a particle,
+and returns the key corresponding to the input particle.
+
+\li \sbl_tparam{SetAnnotation} : the functor that takes as input an
+annotation and a reference to a particle, and annotates the particle
+with the input annotation.
+
+\li \sbl_tparam{GetOptionName} : a functor returning the command line
+option name for specifying the input annotations file name (by
+default, the option name is "--annotations-file").
+
+\li \sbl_tparam{GetOptionHelp} : a functor returning the command line
+option help (by default, the option help is "Annotations file name").
+
+\li \sbl_tparam{GetOptionDisplayName} : a functor returning the
+command line option display name for this annotator (by default, the
+display name is "Annotator"). Note that if the annotator is used
+within a collection of annotators, it has no display name.
+
+In combination with the class
+SBL::Models::T_Default_annotated_atom_traits, one can defines his own
+annotations over an atom with few efforts.
+
+
+\section sec-particle-annotator-dynam Using Dynamic Annotators
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
-
-\subsection sec-particle-annotator-code-prereqs Pre-requisites
-\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
-
-\subsection sec-particle-annotator-code-workflow The Workflow Class
-\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
-
-\subsection sec-particle-annotator-code-traits The Traits Class
-\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
-
-
-
-
-
-
 
 \sbl_end_package_user_manual{ParticleAnnotator} */
