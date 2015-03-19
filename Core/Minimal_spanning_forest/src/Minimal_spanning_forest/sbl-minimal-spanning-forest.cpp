@@ -3,7 +3,9 @@
 #include <CGAL/Cartesian_d.h>
 #include <SBL/Models/Points_d_file_loader.hpp>
 #include <SBL/CADS/Minimal_spanning_forest_Boruvka.hpp>
+#include <SBL/CSB/Least_RMSD_cartesian.hpp>
 #include <boost/graph/adjacency_list.hpp>
+#include <algorithm>
 
 typedef double                                      FT;
 typedef CGAL::Cartesian_d<FT>                       K;
@@ -12,6 +14,8 @@ typedef K::Point_d                                  Point;
 typedef SBL::Models::T_Points_d_file_loader<Point>  Points_loader;
 
 typedef K::Squared_distance_d                       Squared_distance;
+
+typedef SBL::CSB::T_Least_RMSD_cartesian_with_chirality<Point>     Distance;
 
 typedef boost::adjacency_list<boost::vecS, boost::vecS, boost::undirectedS, 
 			      Point, 
@@ -24,6 +28,7 @@ typedef boost::graph_traits<Graph>::edge_descriptor                         Edge
 typedef SBL::CADS::T_Minimal_spanning_forest_Boruvka<Graph>                 MSF_builder;
 
 int num_source_vertices;
+int num_demand_vertices;
 
 void parse_command_line(int argc, char*argv[], Points_loader& loader)
 {
@@ -75,13 +80,28 @@ InputIterator begin_1, InputIterator end_1, InputIterator begin_2, InputIterator
   //printf ("nb sommets %d\n",nb_first_vertices);
   for(InputIterator it = begin_2; it != end_2; it++)
     boost::add_vertex(*it, G);
+  num_demand_vertices = boost::num_vertices(G) - num_source_vertices;
 
   //add all edges of the bipartite graph
   // nb: the above functor Squared_distance is used to the dist. between 2 vertices
-  for(unsigned i = 0; i < num_source_vertices; i++)
-    for(unsigned j = num_source_vertices; j < boost::num_vertices(G); j++)
-      boost::put(boost::edge_weight, G, boost::add_edge(i, j, G).first, 
-		 sqrt(Squared_distance()(G[i], G[j])));
+  for(unsigned i = 0; i < num_source_vertices; i++) {
+    for(unsigned j = num_source_vertices; j < boost::num_vertices(G); j++) {
+      // add the edge of the bipartite
+      boost::put(boost::edge_weight, G, boost::add_edge(i, j, G).first, Distance()(G[i], G[j]));
+    }
+  }
+
+  // the file that contains the distances between all the conformations
+  std::ofstream out("all-distances.txt");
+  for(unsigned i = 0; i < boost::num_vertices(G); i++) {
+    for(unsigned j = 0; j < boost::num_vertices(G); j++) {
+      // write the distances between all the conformations
+      out << Distance()(G[i], G[j]) << " ";
+    }
+    out << std::endl;
+   }
+  
+  out.close();
 }
 
 int main(int argc, char *argv[])
@@ -98,32 +118,66 @@ int main(int argc, char *argv[])
 			 loader.get_data(1).begin(),loader.get_data(1).end(),
 			 G);
   
-  // std::vector<Edge> msf;
-  std::set<Edge> msf;
+  std::vector<Edge> msf;
+  // std::set<Edge> msf;
   // std::multiset<Edge> msf;
   MSF_builder builder;
   builder(G, std::inserter(msf, msf.begin()));
   
-  std::ofstream out("msf.txt");
+  std::ofstream out1("edges_msf.txt");
   
   FT total_weight_msf = 0.0;
-  for(std::set<Edge>::iterator it = msf.begin() ; it != msf.end() ; ++it)
+
+  int degrees[num_source_vertices];
+  for(int i = 0 ; i < num_source_vertices ; i++) {
+    degrees[i] = 0;
+  }
+  
+  // FT minimum_bipartite_edge = 100.0;
+  for(std::vector<Edge>::iterator it = msf.begin() ; it != msf.end() ; ++it)
     {
       Edge e = *it;
       unsigned index_1 = boost::source(e, G);
       unsigned index_2 = boost::target(e, G);
       total_weight_msf = total_weight_msf + boost::get(boost::edge_weight, G, e);
 
+      // record the minimum weight among the edges of the bipartite
+      // if(boost::get(boost::edge_weight, G, e) < minimum_bipartite_edge) {
+      // minimum_bipartite_edge = boost::get(boost::edge_weight, G, e);
+      // }
+
       // record the set of edges: u1, ..., un for source nodes and v1, ..., vm for demand nodes
       if(index_1 < num_source_vertices) {
 	index_2 = index_2 - num_source_vertices;
-	out << "u" << index_1 << " v" << index_2 << " " << boost::get(boost::edge_weight, G, e) << std::endl;
+	out1 << "u" << index_1 << " v" << index_2 << " " << boost::get(boost::edge_weight, G, e) << std::endl;
+	degrees[index_1] = degrees[index_1] + 1;
       } else {
 	index_1 = index_1 - num_source_vertices;
-	out << "u" << index_2 << " v" << index_1 << " " << boost::get(boost::edge_weight, G, e) << std::endl;
+	out1 << "u" << index_2 << " v" << index_1 << " " << boost::get(boost::edge_weight, G, e) << std::endl;
+	degrees[index_2] = degrees[index_2] + 1;
       }
     }
-  printf("Total weight of MSF = %f\n",total_weight_msf);
+
+  out1.close();
+
+  std::ofstream out2("weight_msf.txt");
+  out2 << "Total weight of MSF = " << total_weight_msf << std::endl;
+  out2.close();
+
+  std::ofstream out3("degree_source_msf.txt");
+
+  // print the degrees of the source nodes
+  for(int i = 0 ; i < num_source_vertices ; i++) {
+    // printf("degree of u%d = %d\n",i,degrees[i]);
+    out3 << "u" << i << " = " << degrees[i] << std::endl;
+  }
+  
+  //std::sort(degrees,degrees+num_source_vertices);
+  //for(int i = 0 ; i < num_source_vertices ; i++) {
+  //  printf("degree (percentage) = %f\n",100.0*(0.0+degrees[i])/(0.0+num_source_vertices+num_demand_vertices));
+  //}
+  
+  out3.close();
 
   MSF_builder::Minimal_spanning_forest MSF;
   builder(G, MSF);
@@ -151,8 +205,6 @@ int main(int argc, char *argv[])
       }
     }
   */
-
-  out.close();
 
   return 0;
 }
