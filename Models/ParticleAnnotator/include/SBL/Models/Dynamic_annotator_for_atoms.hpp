@@ -200,6 +200,9 @@ namespace SBL
     template <class OutputIterator>
     inline OutputIterator find_key_elements(std::string key_type_str, OutputIterator out);
 
+    template <class InputIterator>
+    inline std::string make_sorted_key_from_string(std::string key, InputIterator begin, InputIterator end)const;
+
     template <class Particle>
     inline std::string make_key_from_particle(const Particle& p, const Key_type& key_type)const;
 
@@ -512,6 +515,7 @@ namespace SBL
 	      annotation.name = name;
 	      annotation.value_type = value_type;
 	      iss >> key;
+	      key = this->make_sorted_key_from_string(key, key_elements.begin(), key_elements.end());
 	      iss >> annotation;
 	      //we assume that it is ordered (but probably, it will change)
 	      this->m_annotations_map.back().insert(std::make_pair(key, annotation));
@@ -572,6 +576,45 @@ namespace SBL
 	}
 
       return out;
+    }
+
+    template <class SetDynamicAnnotation>
+    template <class InputIterator>
+    std::string 
+    T_Dynamic_annotator_for_atoms<SetDynamicAnnotation>::make_sorted_key_from_string(std::string key, InputIterator begin, InputIterator end)const
+    {
+      std::map<Key_element_type, unsigned> sorted_elements;
+      unsigned i = 0;
+      for(InputIterator it = begin; it != end; it++, i++)
+	sorted_elements.insert(std::make_pair(*it, i));
+
+      std::size_t pos = key.find_first_of("-");
+      while(pos != std::string::npos)
+	{
+	  key.replace(pos, 1, " ");
+	  pos = key.find_first_of("-");
+	}
+      
+      std::istringstream iss(key);
+      std::vector<std::string> element_values;
+      while(iss)
+	{
+	  std::string key_element_str;
+	  iss >> key_element_str;
+	  if(key_element_str.compare("") == 0)
+	    continue;
+	  element_values.push_back(key_element_str);
+	}
+
+      std::string sorted_key = "";
+      for(typename std::map<Key_element_type, unsigned>::const_iterator it = sorted_elements.begin(); it != sorted_elements.end(); it++)
+	{
+	  if(it != sorted_elements.begin())
+	    sorted_key += "-";
+	  
+	  sorted_key += element_values[(*it).second];
+	}
+      return sorted_key;
     }
 
     template <class SetDynamicAnnotation>

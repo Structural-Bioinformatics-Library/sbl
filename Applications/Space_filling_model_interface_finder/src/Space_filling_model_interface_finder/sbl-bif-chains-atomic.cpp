@@ -11,13 +11,8 @@
 
 typedef SBL::Models::Default_annotated_atom_with_epick_traits                           Particle_traits_base;
 typedef Particle_traits_base::Default_atoms_builder                                     Particles_builder;
-typedef Particle_traits_base::Default_atoms_builder                                     Particles_builder;
 
-typedef SBL::Models::T_Name_annotator_for_atoms<>                                       Name_annotator;
-typedef SBL::Models::T_Radius_annotator_for_particles_with_annotated_name  
-<Particle_traits_base::FT>                                                              Radius_annotator;
-typedef SBL::Models::T_Particle_annotator_collector
-<Name_annotator, Radius_annotator>                                                      Annotations_loader;
+typedef Particle_traits_base::Annotator_default                                         Annotations_loader;
 
 typedef T_Space_filling_model_interface_finder_traits<Annotations_loader,
 						      Particle_traits_base, 

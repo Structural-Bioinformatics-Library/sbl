@@ -4,9 +4,6 @@
 #include <SBL/CSB/Alpha_complex_of_molecular_model.hpp>
 
 #include <SBL/Models/PDB_file_loader.hpp>
-#include <SBL/Models/Particle_annotator_collector.hpp>
-#include <SBL/Models/Radius_annotator_for_particles_with_annotated_name.hpp>
-#include <SBL/Models/Name_annotator_for_atoms.hpp>
 
 #include "Space_filling_model_coarse_graining_traits.hpp"
 #include "Space_filling_model_coarse_graining_workflow.hpp"
@@ -89,12 +86,6 @@ public:
 
 };
 
-typedef SBL::Models::T_Name_annotator_for_atoms<>                         Name_annotator;
-typedef SBL::Models::T_Radius_annotator_for_particles_with_annotated_name
-<Particle_traits::FT>                                                     Radius_annotator;
-typedef SBL::Models::T_Particle_annotator_collector
-<Name_annotator, Radius_annotator>                                        Annotations_loader;
-
 //Set the input of the alpha-complex
 struct Alpha_complex_input_builder
 {
@@ -107,6 +98,8 @@ struct Alpha_complex_input_builder
     module.set_module_instance_name(file_loader.get_name(i));
   }
 };//end struct Alpha_complex_input_builder
+
+typedef Particle_traits::Annotator_default                           Annotations_loader;
 
 typedef T_Space_filling_model_coarse_graining_traits<File_loader,
 						     Annotations_loader,
