@@ -539,8 +539,8 @@ namespace SBL
 	{
 	  typename OutputIterator::container_type::value_type stable_manifold;
 	  if(!this->m_complex->is_abstract_critical_vertex(*it))
-	    stable_manifold.insert(stable_manifold.begin(), this->m_complex->get_critical_point(*it));
-	  Stable_manifold_traits::get_points(this->m_complex->get_stable_manifold(*it), std::inserter(stable_manifold, stable_manifold.begin()));
+	    stable_manifold.insert(stable_manifold.end(), this->m_complex->get_critical_point(*it));
+	  Stable_manifold_traits::get_points(this->m_complex->get_stable_manifold(*it), std::inserter(stable_manifold, stable_manifold.end()));
 
 	  //Be careful here: we put the saddles and their stable manifolds on the lowest incident minimum.
 	  for(typename MorseSmaleWittenChainComplex::Cofaces_iterator
@@ -556,8 +556,8 @@ namespace SBL
 		{
 		  visited_saddles.insert(*jt);
 		  if(!this->m_complex->is_abstract_critical_vertex(*jt))
-		    stable_manifold.insert(stable_manifold.begin(), this->m_complex->get_critical_point(*jt));
-		  Stable_manifold_traits::get_points(this->m_complex->get_stable_manifold(*jt), std::inserter(stable_manifold, stable_manifold.begin()));
+		    stable_manifold.insert(stable_manifold.end(), this->m_complex->get_critical_point(*jt));
+		  Stable_manifold_traits::get_points(this->m_complex->get_stable_manifold(*jt), std::inserter(stable_manifold, stable_manifold.end()));
 		}
 	    }
 	  
