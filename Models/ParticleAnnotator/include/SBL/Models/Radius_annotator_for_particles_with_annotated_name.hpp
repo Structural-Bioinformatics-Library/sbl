@@ -107,7 +107,7 @@ namespace SBL
        \details This way is used for the user to be able to specify
        any kind of annotaiton regardless the radius and name. These
        annotations will be always available for annotated particles
-       (Default and Coarse). If no other annotation is specified, the
+       (Default and Coarse). If no other annotation is specified\, the
        partial template specialization overide the inheritence from void.
 
        }
