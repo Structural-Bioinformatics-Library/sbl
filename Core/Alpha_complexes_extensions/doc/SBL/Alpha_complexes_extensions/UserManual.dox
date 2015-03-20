@@ -29,10 +29,20 @@ CGAL::Alpha_shape_3 and CGAL::Fixed_alpha_shape_3.
 
 \subsection sec-Alpha_complexes_extensions-funct-visu Visualization
 
-It uses the \sbl_ref_package{Molecular_drawers} package for creating
-input files of molecular viewers for visualizing the simplices in a 3D
-weighted \sbl_eql{\alpha}-complex, except the tetrahedra. There are
-two ways to dump a 3D weighted \sbl_eql{\alpha}-complex:
+It uses the package \sbl_ref_package{Molecular_drawers} for creating
+input files of molecular viewers such as PyMOL or VMD for visualizing
+the simplices of a 3D weighted \sbl_eql{\alpha}-complex, except the
+tetrahedra. The package \sbl_ref_package{Molecular_drawers} works as
+follows : 
+
+\li (i) open a file,
+
+\li (ii) create the drawer (e.g SBL::IO::VMD_drawer) on the open file
+
+\li (iii) output the 3D weighted \sbl_eql{\alpha}-complex using the
+output stream operator on the drawer.
+
+There are two ways to output a 3D weighted \sbl_eql{\alpha}-complex:
 
 \li by iterating over each simplex, and dumping each simplex; it will
 output all simplices of the underlying triangulation whatever is the
