@@ -17,15 +17,16 @@ requirements : need to know how to annotate, type of annotation
 \section sec-particle-annotator-goals  Goals
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-<b> Annotations: compulsory versus optional (=dynamic).</b>
-Annotating particles with properties (chemical, physical, biological)
-is a common task faced while modeling macro-molecular systems. These
-annotations come on top of properties associated with models resulting
-from experiments. In particular, for atoms, the annotations aim at
+\tored{stick to static / dynamic???}
+
+<b> Annotations: compulsory versus optional (=dynamic).</b> In the
+SBL, particles are either atoms or pseudo-atoms.  Annotating such
+particles with properties (chemical, physical, biological) is a common
+task faced while modeling macro-molecular systems. These annotations
+come on top of properties associated with models resulting from
+experiments. In particular, for atoms, the annotations aim at
 complementing those typically found in a PDB file.
 
-
-\tored{give examples, and assign them to the 2 groups compulsory/optional}
 
 Typical atomic annotations are the following ones:
 
@@ -45,7 +46,7 @@ itself depends on the PDB atom names. We show in section \ref
 sec-particle-annotator-using-multiple how to handle such dependencies.
 
 
-<b> User's standpoint: design principle.</b>
+<b> User's standpoint.</b>
 The coupling between applications and annotations is guided by the
 following principles:
 
@@ -72,15 +73,11 @@ compare various annotations.
 cluttering the default output files. These files are dumped into XML
 format, to ease processing with PALSE.
 
-<b> Programmer's  standpoint: design principle.</b>
+<b> Programmer's  standpoint.</b>
 Annotations are handled as follows:
 
 \li Annotations are specified in a text file, which contains
-properties, 
-\sbl_begin{blue}
-which are represented by a key and a value (the key should be
-unique).
-\sbl_end{blue}
+properties, each represented by a pair (key, value).
 
 \li Annotations are parsed by a model class, compliant with the
 concept \sbl_ref_package{ParticleAnnotator}.
@@ -103,6 +100,14 @@ annotations file is specific to these annotations.
 
 \li dynamic annotations: in such a case, there is a general option in
 the application for loading a file listing non-specific annotations.
+
+\tored{in each case, insert a verbatim box with an example}
+
+<b>Static.</b>
+
+<b>Dynamic.</b>
+
+
 
 In both cases, specifying a couple (key value, annotation value) is
 done in the same way, by writing them on a line, separated by a
@@ -135,10 +140,13 @@ dynamic annotations, and it is ignored in the case of specific annotations,
 
 \li otherwise, if a line contains the characters "#", it is a comment.
 
-\section sec-particle-annotator-using Using Annotators: Programmer's guide
+\section sec-particle-annotator-prog Using Annotators: Programmer's guide
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 \tored{models for the concept; important models}
+
+\tored{below: examples should be classified as static or dynamic}
+
 
 \subsection sec-particle-annotator-using-simple Simple Annotator
 
@@ -163,6 +171,10 @@ and SBL::Models::Default_annotated_atom_with_epick_traits::Particle_base::atom_n
 
 \subsection sec-particle-annotator-using-loader Loader and Annotator
 
+\tored{below: explain what  the default  is: default names for atoms; possibly 
+list these names into a verbatim window}
+
+
 Note that in the latter cases, no input file is required since default
 settings are used. In order to change the default settings, the
 annotators inherit from the class SBL::Modules::Loader_base which
@@ -184,7 +196,7 @@ is possible to compose with the class
 SBL::Models::T_Particle_annotator_collector itself for using more than
 two annotations at once.
 
-Note that some annotations have dependencies with other annotations,
+Note that some annotations have dependencies with one another. 
 as for example the class
 SBL::Models::T_Radius_annotator_for_particles_with_annotated_name that
 requires that a particle has an annotated name. For this reason, there
@@ -202,7 +214,7 @@ the radius (second template parameter).
 We provide the C++ model SBL::Models::T_Generic_annotator that
 provides a generic basic way to load annotations from a plain text
 file and to annotate particles. Each line of the input text file
-should represent a comment (line contains the character #) or a pair
+should represent a comment (line contains the character #), or a pair
 key / annotations separated by at least one space character. The key
 is the way to attribute an annotation to a particle. Thus, the class
 SBL::Models::T_Generic_annotator has seven template arguments (the
