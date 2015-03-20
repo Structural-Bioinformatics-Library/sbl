@@ -1,5 +1,6 @@
 library(caret)
 library(utils)
+library(parallel)
 
 #' Vector RMSE
 #'
@@ -9,7 +10,7 @@ library(utils)
 #' @param v1 A numeric vector
 #' @param v2 A numeric vector
 #'
-#' @return A numeric values
+#' @return A numeric value
 #'
 #' @examples
 #' get.rmse(1:10, rev(1:10))
@@ -18,6 +19,62 @@ library(utils)
 #'
 get.rmse <- function(v1, v2){
   return(sqrt(mean((v1 - v2)^2)))
+}
+
+
+#' Trim a string
+#'
+#' Remove multiple, leading and trailing spaces
+#'
+#' @param str The string to be processed
+#'
+#' @return A string with single spaces only, no
+#'         leading and no trailing spaces
+#'
+#' @examples
+#' trim.str("  space  and    spaces   ")
+#'
+#' @export
+#'
+trim.str <- function(str){
+  return(gsub("^ *|(?<= ) | *$", "", str, perl=T))
+}
+
+#' Formula to text
+#'
+#' Converts a formula into a string
+#'
+#' @param form The formula to be converted
+#'
+#' @return A string representing the formula
+#'
+#' @examples
+#' formula.to.text(dep ~ var1 + var2 + var3)
+#'
+#' @export
+#'
+formula.to.text <- function(form){
+  return(trim.str(Reduce(paste, deparse(form))))
+}
+
+#' Variable names to formula
+#'
+#' Converts a vector of variable names along with the dependent variable
+#' name to a formula representing a linear combination.
+#'
+#' @param var.names A vector of strings correpsonding to variable names
+#' @param dec.names A string containing the name of the dependent variable.
+#'
+#' @return A object of class formula representing a linear correlation of
+#'         the variables to explain the dependent variable.
+#'
+#' @examples
+#' get.linear.formula.from.variable.names(c("var1", "var2", "var3"), "dec")
+#'
+#' @export
+#'
+get.linear.formula.from.variable.names <- function(var.names, dec.name){
+  return(formula(paste(dec.name, paste(var.names, collapse=" + "), sep=" ~ ")))
 }
 
 #' Balanced partition for cross-validation
@@ -107,14 +164,14 @@ get.cv.indices <- function(decision, folds=10){
 #' Removes the "FoldX." string in front of the fold names given by
 #' caret's createFolds. X being any number.
 #'
-#' @param m.names A string having FoldX as a substring.
-#'                 X being any number.
+#' @param x A string having FoldX as a substring.
+#'          X being any number.
 #'
 #' @return A string
 #'
 #' @keywords internal
 #'
-m.names <- function(x){
+clean.cv.names <- function(x){
   n <- names(x)
   n <- gsub("Fold[0-9]+\\.", "", n)
   return(n)
@@ -163,8 +220,6 @@ cv.one.round <- function(fold.id, model, pred.formula, dataset){
 #' training data. The correlation coefficient and RMSE are then
 #' computed between the rpedicted values and the actual ones.
 #'
-#' @param dummy A dummy variable so that get.cv.stat() can
-#'              be called from inside the *apply family functions.
 #' @param model The model to be used for prediction. It should
 #'              have an interface for formulas and a predict()
 #'              method
@@ -189,11 +244,11 @@ cv.one.round <- function(fold.id, model, pred.formula, dataset){
 #'
 #' @examples
 #' d <- data.frame(matrix(rnorm(100), ncol=5))
-#' get.cv.stats(1, lm, X1 ~ . , d, 4, TRUE)
+#' get.cv.stats(lm, X1 ~ . , d, 4, TRUE)
 #'
 #' @export
 #'
-get.cv.stats <- function(dummy, model, pred.formula, dataset, folds=10,
+get.cv.stats <- function(model, pred.formula, dataset, folds=10,
                          return.predictions=FALSE, balanced.folds=FALSE){
   decision.name <- all.vars(update(pred.formula, . ~ 1))
   decision <- dataset[, decision.name]
@@ -208,7 +263,7 @@ get.cv.stats <- function(dummy, model, pred.formula, dataset, folds=10,
   correlation <- cor(predictions, ground.truth)
   rmse <- get.rmse(predictions, ground.truth)
   if (return.predictions){
-    names(predictions) <- m.names(predictions)
+    names(predictions) <- clean.cv.names(predictions)
     ## order as in the original dataset
     predictions <- predictions[order(as.numeric(names(predictions)))]
     ret.list <- list(correlation, rmse, predictions)
@@ -271,8 +326,10 @@ get.multiple.cv.stats <- function(model, pred.formula, dataset, folds=10,
   if (folds == dim(dataset)[1]){
     repeats <- 1
   }
-  res <- sapply(1:repeats, get.cv.stats, model, pred.formula, dataset, folds,
-                return.predictions)
+  res <- sapply(1:repeats, function(x){get.cv.stats(model,
+                                                    pred.formula,
+                                                    dataset, folds,
+                                                    return.predictions)})
   ## predictions by entry
   if (return.predictions){
     ## matrix with entries as rows and repeats as columns
@@ -286,13 +343,15 @@ get.multiple.cv.stats <- function(model, pred.formula, dataset, folds=10,
   return(ret.list)
 }
 
-#' Permutation null distribution of correlation correfficient and RMSE
+#' Cross-validated permutation null distribution of correlation coefficient
+#' and RMSE (single formula)
 #'
-#' Computes the distribution of the correlation coefficient and the
-#' RMSE on a dataset whose dependent variable has been randomly permuted.
+#' Computes the distribution of the cross-validated correlation coefficients
+#' and the RMSE of a model, on a dataset whose dependent variable has been
+#' randomly permuted.
 #'
 #' A new dataset is created with a randomly permuted decision variable, and
-#' the cross-validation is applied to it (see \code{\link{get.cv.stats}})
+#' cross-validation is applied to it (see \code{\link{get.cv.stats}})
 #' The resulting correlation coefficient and RMSE are stored and the
 #' preocedure is repeated. This is mostly useful for computing permutation
 #' p-values.
@@ -303,7 +362,7 @@ get.multiple.cv.stats <- function(model, pred.formula, dataset, folds=10,
 #' @param pred.formula The formula to be used for prediction
 #' @param dataset A data.frame containing the data to be used
 #' @param folds The number of folds to be used
-#' @param repeats HOw many permutations should be performed
+#' @param repeats How many permutations should be performed
 #'
 #' @return  A list consisting of:
 #'         \enumerate{
@@ -315,7 +374,7 @@ get.multiple.cv.stats <- function(model, pred.formula, dataset, folds=10,
 #'
 #' @examples
 #' d <- data.frame(matrix(rnorm(100), ncol=5))
-#' null.stats <- get.model.null.distrib(lm, X1 ~ ., d, 4, 1000)
+#' null.stats <- get.model.null.distrib(lm, X1 ~ ., d, 4, 100)
 #' hist(null.stats$correlation)
 #'
 #' @export
@@ -323,20 +382,73 @@ get.multiple.cv.stats <- function(model, pred.formula, dataset, folds=10,
 get.model.null.distrib <- function(model, pred.formula, dataset, folds,
                                    repeats=1000){
   decision.name <- all.vars(update(pred.formula, . ~ 1))
+  txt.formula <- formula.to.text(pred.formula)
   d.rand <- dataset
-  null.stats <- list(numeric(repeats), numeric(repeats))
-  names(null.stats) <- c("correlation", "rmse")
-  pval.pbar <- txtProgressBar(1, repeats, 1, char="*", style=3)
+  null.stats <- list(txt.formula, numeric(repeats), numeric(repeats))
+  names(null.stats) <- c("formula", "correlation", "rmse")
+  # pval.pbar <- txtProgressBar(1, repeats, 1, char="*", style=3)
   for(i in 1:repeats){
-    setTxtProgressBar(pval.pbar, i)
+    # setTxtProgressBar(pval.pbar, i)
     ## dataset with randomized decision
     d.rand[, decision.name] <- sample(dataset[, decision.name])
     ## compute cross validation statistics
-    results <- get.cv.stats(0, model, pred.formula, d.rand, folds)
+    results <- get.cv.stats(model, pred.formula, d.rand, folds)
     null.stats$correlation[i] <- results[[1]]
     null.stats$rmse[i] <- results[[2]]    
   }
   return(null.stats)
+}
+
+#' Cross-validated permutation null distribution of correlation coefficient
+#' and RMSE (multiple formulas, multi-cores)
+#'
+#' Computes the distribution of the cross-validated correlation coefficients
+#' and the RMSE of multiple  models, on a dataset whose dependent variable has
+#' been randomly permuted.
+#'
+#' A new dataset is created with a randomly permuted decision variable, and
+#' cross-validation is applied to it (see \code{\link{get.cv.stats}})
+#' The resulting correlation coefficient and RMSE are stored and the
+#' preocedure is repeated. This is mostly useful for computing permutation
+#' p-values.
+#'
+#' @param model The model to be used for prediction. It should
+#'              have an interface for formulas and a predict()
+#'              method
+#' @param pred.formulas The formulas to be used for prediction
+#' @param dataset A data.frame containing the data to be used
+#' @param folds The number of folds to be used
+#' @param repeats How many permutations should be performed
+#' @param nb.cores The number of cores to be used for the computation
+#'
+#' @return  A list lists. Each element of the inner lists consists of:
+#'         \enumerate{
+#'            \item The formula as a string 
+#'            \item The vector of correlation coefficients
+#'            \item The vector of RMSE
+#'          }
+#'         between the predictions and actual values for the dependent
+#'         variable, for each repeat.
+#'
+#' @examples
+#' d <- data.frame(matrix(rnorm(100), ncol=5))
+#' forms <- c(X1 ~. , X2 ~., X3 ~ .)
+#' null.stats <- get.models.null.distrib(lm, forms, d, 4, 100, 2)
+#'
+#' @export
+#'
+get.models.null.distrib <- function(model, pred.formulas, dataset, folds,
+                                    repeats=1000, nb.cores=1){
+  if(is(pred.formulas, "formula")){
+    pred.formulas <- c(pred.formulas)
+  }
+  res <- mclapply(pred.formulas,
+                    function(form){
+                      get.model.null.distrib(model, form,
+                                             dataset, folds, repeats)
+                    }, mc.cores=nb.cores)
+  names(res) <- sapply(res, function(x){return(x$formula)})
+  return(res)
 }
 
 #' Subset of best, statistically similar models
