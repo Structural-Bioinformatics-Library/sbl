@@ -1,0 +1,12 @@
+Package: abs.stat.utils
+Version: 0.0
+Date: 2015-03-19
+Title: Statistical utilities for cross-validation and model selection
+Authors@R: c(person("Simon", "Marillet", role = c("aut", "cre"),
+		     email = "simon.marillet@inria.fr"))
+Imports:
+    caret,
+    utils   
+Description: A set of utilities for run cross-validation, model
+    selection and permutation p-value computations. 
+License: None
