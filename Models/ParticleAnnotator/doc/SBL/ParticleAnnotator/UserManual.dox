@@ -19,14 +19,13 @@ requirements : need to know how to annotate, type of annotation
 
 \tored{stick to static / dynamic???}
 
-<b> Annotations: compulsory versus optional (=dynamic).</b> In the
-SBL, particles are either atoms or pseudo-atoms.  Annotating such
-particles with properties (chemical, physical, biological) is a common
-task faced while modeling macro-molecular systems. These annotations
-come on top of properties associated with models resulting from
-experiments. In particular, for atoms, the annotations aim at
-complementing those typically found in a PDB file.
-
+\toblue{<b> Annotations Principle.</b>} In the SBL, particles are either atoms
+or pseudo-atoms. Annotating such particles with properties (chemical,
+physical, biological) is a common task faced while modeling
+macro-molecular systems. These annotations come on top of properties
+associated with models resulting from experiments. In particular, for
+atoms, the annotations aim at complementing those typically found in a
+PDB file.
 
 Typical atomic annotations are the following ones:
 
@@ -45,29 +44,35 @@ with atomic radii: the atom radius depends on the atom type, which
 itself depends on the PDB atom names. We show in section \ref
 sec-particle-annotator-using-multiple how to handle such dependencies.
 
-
-<b> User's standpoint.</b>
-The coupling between applications and annotations is guided by the
-following principles:
+\toblue{<b>Compulsory versus optional.</b> } The coupling between
+applications and annotations is guided by the following principles:
 
 \li If possible, the processing carried out by the application solely
 relies upon standard properties, such as those found in a PDB file.
 
 \li However, the application may also require non standard properties
-not contained in the PDB file.  Such annotations 
+not contained in the PDB file. Such annotations are called <em>
+compulsory </em>, while the other ones are called <em> optional </em>.
 
-
-embed offer a post-processing of the data
-based upon particular properties. This post-processing is integrated
-to the application, so that users do not have to recode this
-post-processing.
+Compulsory annotations are static, meaning that each particle has a
+compile-time attribute for each compulsory annotation. Optional
+annotations are dynamic, meaning that they are added to the particles
+at run-time, only if the user load the corresponding annotations.
 
 For example, consider the application vorlume, which computes
-molecular surfaces and volumes. As a post-processing, one may add up
-the solvent accessible surface areas of polar or charged atoms. This
-post-processing requires passing a file specifying the annotations,
-which provides flexibility and in particular makes it possible to
-compare various annotations.
+molecular surfaces and volumes. The atoms of a molecular are
+represented by 3D balls whose radius is determined by compulsory
+annotations attached to the atoms. As a post-processing, one may add
+up the solvent accessible surface areas of polar or charged
+atoms. This post-processing requires passing a file specifying the
+annotations, which provides flexibility and in particular makes it
+possible to compare various annotations.
+
+Generally Optional annotations may be used in
+post-processing
+
+ integrated to the application, so that users do not
+have to recode this post-processing.
 
 \li Results using annotations are dumped into specific files, to avoid
 cluttering the default output files. These files are dumped into XML
@@ -236,7 +241,7 @@ with the input annotation.
 
 \li \sbl_tparam{GetOptionName} : a functor returning the command line
 option name for specifying the input annotations file name (by
-default, the option name is "--annotations-file").
+default, the option name is "\-\-annotations-file").
 
 \li \sbl_tparam{GetOptionHelp} : a functor returning the command line
 option help (by default, the option help is "Annotations file name").
