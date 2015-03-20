@@ -492,7 +492,7 @@ namespace SBL
 
       // output
       std::stringstream fss;
-      fss << prefix << "_molecular_structure_classifier_report.xml";
+      fss << prefix << "_structure_classifier.xml";
       std::ofstream ofs(fss.str().c_str());
       assert(ofs.good());
       // scope to close the archive before the file handle
