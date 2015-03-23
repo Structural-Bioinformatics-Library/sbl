@@ -118,8 +118,11 @@ namespace SBL
     };
     
     /**
-       \sbl_add_package_main_class{ParticleAnnotator, T_Dynamic_annotator_for_atoms,
-       Model of ParticleAnnotator for attributing any annotation to a particle dynamically.,
+       \sbl_add_package_internal_class{ParticleAnnotator, 
+
+       \class T_Dynamic_annotator_for_atoms
+
+       \brief Model of ParticleAnnotator for attributing any annotation to a particle dynamically.
 
        }
     */
@@ -476,14 +479,8 @@ namespace SBL
 	    continue;
 
 	  //Skip comment with double ##
-	  if(line.find("#") != std::string::npos && line.find("#spec") == std::string::npos)
+	  if(line.find("#") != std::string::npos)
 	    continue;
-
-	  //If comment with only one #, it should be the first lines
-	  //containing key informations: we just discard the first #,
-	  //and read the lines
-	  if(line.find("#spec") != std::string::npos)
-	    line = line.replace(line.find("#spec"), 5, " ");
 
 	  //If first reading line, (i) keep the name, (ii) find the
 	  //components of the key, store the key as the product of the

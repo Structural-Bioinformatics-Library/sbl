@@ -1,4 +1,3 @@
-residue
 ALA ALA
 VAL VAL
 LEU LEU

@@ -1,4 +1,20 @@
-Running:  ../src/Space_filling_model_interface/build/sbl-intervor-ABW-atomic.exe -f data/1vfb.pdb -P AB -P C -d results -v -o -l
+Running:  ../src/Space_filling_model_interface/build/sbl-intervor-ABW-atomic.exe -f data/1vfb.pdb -P AB -P C -d results -v -o -l --interface-drawer vmd
+
+Annotations Loader
+Statistics:
+
+Molecule File Loader
+Statistics:
+Number of loaded PDB files: 1
+Details for each file:
+-- file 1:
+-- -- Number of models: 1
+-- -- Number of loaded atoms: 2772
+-- -- Number of different alternate locations: 0
+-- -- Number of discarded waters: 0
+-- -- Number of discarded hetatoms: 0
+-- -- Number of discarded hydrogens: 677
+-- -- Number of discarded atoms: 7
 
 Labels Loader
 Statistics:
@@ -6,34 +22,22 @@ Attribution of labels:
 -- chains in partner A: A B
 -- chains in partner B: C
 
-Molecule File Loader
-Statistics:
-Number of loaded PDB files: 1
-Details for each file:
--- file 1:
--- -- Number of loaded atoms: 2779
--- -- Number of discarded atoms: 0
--- -- Number of discarded waters: 0
--- -- Number of discarded hydrogens: 677
--- -- Number of other discarded hetatoms: 0
-
-Annotations Loader
-Statistics:
-
 Alpha Complex
 Statistics:
 Triangulation: 
--- number of finite simplices (from vertices to tetrahedra): 2779 21162 36685 18301
+-- number of finite simplices (from vertices to tetrahedra): 2772 21103 36583 18251
 Alpha-complex: 
--- number of finite simplices (from vertices to tetrahedra): 2779 18725 30359 14405
--- Betti numbers (d=0, 1, 2): 1 7 14
--- Euler characteristic: 8
+-- number of finite simplices (from vertices to tetrahedra): 2772 18680 30288 14371
+-- Betti numbers (d=0, 1, 2): 1 7 15
+-- Euler characteristic: 9
 
 Structure Classifier
 Statistics:
 interface ABW : 
 -- contacts (bicolor + mediated): 751 = 240 + 511
--- particles: (A) 155 / 1730              (B) 135 / 1001              (W) 39 / 48
+-- particles: (A) 155 / 1730              (B) 135 / 994              (W) 39 / 48
+
+Report...
 
 Molecular Interfaces Builder
 Statistics:
@@ -105,11 +109,8 @@ End Run
 
 General Statistics:
 Times elapsed for computations (in seconds):
--- Annotations Loader: 0
--- Molecule File Loader: 0.029
--- Labels Loader: 0
--- Alpha Complex: 0.143
--- Structure Classifier: 0.037
--- Molecular Interfaces Builder: 0.229
-Total: 0.438
+-- Alpha Complex: 0.171
+-- Structure Classifier: 0.143
+-- Molecular Interfaces Builder: 0.142
+Total: 0.456
 

@@ -126,7 +126,7 @@ namespace SBL
        Model of ParticleAnnotator for attributing any annotation to a particle.,
 
        It loads the annotations from a file into a map: the format of
-       the file should be, at each line, the key foloowing by the
+       the file should be\, at each line\, the key foloowing by the
        annotation. The key should be a loadable value that alows a
        given particle to recognize its annotation.
 

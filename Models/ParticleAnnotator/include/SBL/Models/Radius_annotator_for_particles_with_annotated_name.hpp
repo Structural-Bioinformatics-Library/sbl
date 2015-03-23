@@ -77,14 +77,6 @@
 #include <SBL/Models/Default_radii_for_particles_with_annotated_name.hpp>
 #endif
 
-#ifndef _SBL_IO_VMD_DRAWER_HPP_
-#include <SBL/IO/VMD_drawer.hpp>
-#endif
-
-#ifndef _SBL_IO_PYMOL_DRAWER_HPP_
-#include <SBL/IO/PyMOL_drawer.hpp>
-#endif
-
 namespace SBL
 {
 
@@ -93,9 +85,9 @@ namespace SBL
 
     //List of classes
     template <class FT, class AnnotationsBase> struct  T_Name_and_radius_annotations;
-    struct Radius_annotator_for_particles_with_annotated_name_setter_default;
+    class Radius_annotator_for_particles_with_annotated_name_setter_default;
     template <class NT, class SetRadius>
-    struct T_Radius_annotator_for_particles_with_annotated_name;
+    class T_Radius_annotator_for_particles_with_annotated_name;
 
     /**
        \sbl_add_package_internal_class{ParticleAnnotator,
@@ -107,7 +99,7 @@ namespace SBL
        \details This way is used for the user to be able to specify
        any kind of annotaiton regardless the radius and name. These
        annotations will be always available for annotated particles
-       (Default and Coarse). If no other annotation is specified, the
+       (Default and Coarse). If no other annotation is specified\, the
        partial template specialization overide the inheritence from void.
 
        }
@@ -127,13 +119,15 @@ namespace SBL
 
 
     /**
-       \sbl_add_package_main_class{ParticleAnnotator, Radius_annotator_for_particles_with_annotated_name_setter_default,
-       Default radius setter\, using the method set_radius of the input particle.,
-       Default radius setter\, using the method set_radius of the input particle.
+       \sbl_add_package_internal_class{ParticleAnnotator, 
+       \class Radius_annotator_for_particles_with_annotated_name_setter_default
+
+       \brief Default radius setter\, using the method set_radius of the input particle.
        }
     */
-    struct Radius_annotator_for_particles_with_annotated_name_setter_default
+    class Radius_annotator_for_particles_with_annotated_name_setter_default
     {
+    public:
       template <class Particle, class FT>
       inline void operator()(Particle& p, const FT& radius)const
       {
@@ -142,16 +136,98 @@ namespace SBL
     };
 
     /**
-       \sbl_add_package_main_class{ParticleAnnotator, Radius_annotator_for_particles_with_annotated_name,
+       \sbl_add_package_main_class{ParticleAnnotator, T_Radius_annotator_for_particles_with_annotated_name,
        Model of ParticleAnnotator for attributing a radius to an atom.,
 
-       \tparam SetRadius Functor taking a particle and a radius and setting the radius to the particle.
+       \details Annotations' file loaded by this annotator has no
+       header information. The key is an annotated atom name (not the
+       one from PDB\, if any). By default\, the radii for atoms are the
+       van der Walls radii\, while the radii for pseudo-atoms
+       representing residues are approximations of radii of residues
+       without their side-chain. The following radii are provided for
+       atoms:
+
+       \li Cali 1.87
+
+       \li Caro 1.76
+
+       \li Cpep 1.76
+
+       \li Nhbd 1.65
+
+       \li Naro 1.65
+
+       \li NchP 1.50
+
+       \li Ohbd 1.4
+
+       \li Opep 1.4
+
+       \li OchM 1.4
+
+       \li Owat 1.4
+
+       \li Sh   1.85
+
+       \li Pdna 1.9
+
+       \li Opd  1.4
+
+       \li Orib 1.4
+
+       \li Unk  2.0
+
+       and for pseudo-atoms:
+
+       \li ALA 2.75
+
+       \li VAL 3.25
+
+       \li LEU 3.45
+
+       \li ILE 3.45
+
+       \li CYS 2.95
+
+       \li MET 3.4 
+
+       \li MSE 3.4  
+
+       \li PRO 3.15
+
+       \li PHE 3.675
+
+       \li TYR 3.7
+
+       \li TRP 3.85
+
+       \li ASP 3.15
+
+       \li ASN 3.2
+
+       \li GLU 3.35
+
+       \li GLN 3.35
+
+       \li HIS 3.4
+
+       \li SER 2.85
+
+       \li THR 3.15
+
+       \li ARG 3.675
+
+       \li LYS 3.45
+
+       \li GLY 2.5
 
        \tparam NT Number type used for representing the radius.
+
+       \tparam SetRadius Functor setting the radius of an inpu particle
        }
     */
     template <class NT = double, class SetRadius = Radius_annotator_for_particles_with_annotated_name_setter_default>
-    struct T_Radius_annotator_for_particles_with_annotated_name : public SBL::Modules::Loader_base
+    class T_Radius_annotator_for_particles_with_annotated_name : public SBL::Modules::Loader_base
     {
 
     public:
@@ -162,12 +238,6 @@ namespace SBL
       
       typedef NT                                                                  FT;
 
-      enum Field_type
-	{
-	  NO_FIELD_TYPE,
-	  ANNOTATED_NAME_FIELD_TYPE
-	};
-
     private:
 
       static std::string        s_radii_file_name;
@@ -177,13 +247,10 @@ namespace SBL
 
       std::map<std::string, FT> m_radii_map;
 
-      Field_type                m_field_type;
-
     public:
 
       inline T_Radius_annotator_for_particles_with_annotated_name(void)
-	: Base(),
-	  m_field_type(NO_FIELD_TYPE)
+	: Base()
       {
       }
 
@@ -244,19 +311,12 @@ namespace SBL
       {
 	if(Self::s_radii_file_name.compare("") == 0)
 	  {
-	    this->m_field_type = ANNOTATED_NAME_FIELD_TYPE;
 	    Default_radii_for_particles_with_annotated_name()(this->m_radii_map);
 
 	    return true;
 	  }
 
 	std::ifstream in(Self::s_radii_file_name.c_str());
-	std::string field;
-	in >> field;
-	if(field.compare("annotated_name") == 0)
-	  this->m_field_type = ANNOTATED_NAME_FIELD_TYPE;
-	else
-	  assert(false);
 
 	while(!in.eof())
 	  {
@@ -287,12 +347,7 @@ namespace SBL
       template <class Particle>
       void operator()(Particle& p)const
       {
-	switch(this->m_field_type)
-	  {
-	   
-	  case ANNOTATED_NAME_FIELD_TYPE:  SetRadius()(p, (*this)[p.get_annotations().name]); break;
-	  case NO_FIELD_TYPE: assert(false); break;
-	  }
+	SetRadius()(p, (*this)[p.get_annotations().name]); 
       }
 
     };

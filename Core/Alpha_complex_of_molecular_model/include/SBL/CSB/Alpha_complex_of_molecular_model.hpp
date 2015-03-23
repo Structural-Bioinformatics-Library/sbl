@@ -161,6 +161,15 @@ namespace SBL
 	typedef T_Particle_vertex_base<ParticleTraits, GT, Vb2>  Other;
       };
 
+      //! \name Attributes
+      //! @{
+
+    private:
+
+      static unsigned s_count;
+
+      unsigned        m_index;
+
       //! @}
       //! \name Constructors
       //! @{
@@ -169,7 +178,8 @@ namespace SBL
 
       //! Default constructor: the pointer to the particle is set to NULL.
       inline T_Particle_vertex_base(void)
-	: Base()
+	: Base(),
+	  m_index(s_count++)
       {
 	Base::info() = NULL;
       }
@@ -215,7 +225,10 @@ namespace SBL
       //! Orders the vertices from natural ordering of the particles.
       inline bool operator<(const Self& other)const
       {
-	return this->get_particle() < other.get_particle();
+	if(this->has_particle() && other.has_particle())
+	  return this->get_particle() < other.get_particle();
+	else
+	  return this->m_index < other.m_index;
       }
 
       inline bool operator>(const Self& other)const
@@ -262,6 +275,9 @@ namespace SBL
       //! @}
       
     };//end class T_Particle_vertex_base
+
+    template <class ParticleTraits, class GT, class Vb>
+    unsigned T_Particle_vertex_base<ParticleTraits, GT, Vb>::s_count = 0;
     
     /**
        \sbl_add_package_internal_class{Alpha_complex_of_molecular_model,

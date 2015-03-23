@@ -906,13 +906,29 @@ namespace SBL
 	    (this->get_data(i).get_or_create_model(Self::s_model_number).atoms_begin(),
 	     this->get_data(i).get_or_create_model(Self::s_model_number).atoms_end())
 	      << std::endl;
-	  out << "-- -- Number of different alternate locations: " << this->m_num_altlocs[i] << std::endl;
 
 	  //stats on discarded atoms / hetatoms / hydrogens
 	  out << "-- -- Number of discarded waters: " << this->m_hoh_discarded[i] << std::endl;
 	  out << "-- -- Number of discarded hetatoms: " << this->m_htm_discarded[i] << std::endl;
 	  out << "-- -- Number of discarded hydrogens: " << this->m_h_discarded[i] << std::endl;
 	  out << "-- -- Number of discarded atoms: " << this->m_atm_discarded[i] << std::endl;
+
+
+	  //if an atom has different alternate locations, we show it:
+	  bool has_alternate_locations = false;
+	  for(typename ESBTLMolecularSystem::Model::Atoms_iterator it = this->get_data(i).get_model(this->get_model_number()).atoms_begin();
+	      it != this->get_data(i).get_model(this->get_model_number()).atoms_end(); it++)
+	    {
+	      if((*it).alternate_location() != ' ')
+		{
+		  if(!has_alternate_locations)
+		    {
+		      out << "-- -- Atoms with alternate locations:"  << std::endl;
+		      has_alternate_locations = true;
+		    }
+		  out << "        " << (*it).alternate_location() << ": "<< ESBTL::PDB::get_atom_pdb_reduced_format(*it) << std::endl; 
+		}
+	    }
 	}
 
     }
