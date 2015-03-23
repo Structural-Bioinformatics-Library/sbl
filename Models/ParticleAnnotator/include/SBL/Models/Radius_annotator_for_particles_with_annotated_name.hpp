@@ -149,7 +149,87 @@ namespace SBL
 
        \tparam SetRadius Functor taking a particle and a radius and setting the radius to the particle.
 
+       \details By default, radii are provided for atoms with van der
+       Walls group radii, or for pseudo-atoms representing
+       readies. The following radii are provided for atoms:
+
+       \li Cali 1.87
+
+       \li Caro 1.76
+
+       \li Cpep 1.76
+
+       \li Nhbd 1.65
+
+       \li Naro 1.65
+
+       \li NchP 1.50
+
+       \li Ohbd 1.4
+
+       \li Opep 1.4
+
+       \li OchM 1.4
+
+       \li Owat 1.4
+
+       \li Sh   1.85
+
+       \li Pdna 1.9
+
+       \li Opd  1.4
+
+       \li Orib 1.4
+
+       \li Unk  2.0
+
+       and for pseudo-atoms:
+
+       \li ALA 2.75
+
+       \li VAL 3.25
+
+       \li LEU 3.45
+
+       \li ILE 3.45
+
+       \li CYS 2.95
+
+       \li MET 3.4 
+
+       \li MSE 3.4  
+
+       \li PRO 3.15
+
+       \li PHE 3.675
+
+       \li TYR 3.7
+
+       \li TRP 3.85
+
+       \li ASP 3.15
+
+       \li ASN 3.2
+
+       \li GLU 3.35
+
+       \li GLN 3.35
+
+       \li HIS 3.4
+
+       \li SER 2.85
+
+       \li THR 3.15
+
+       \li ARG 3.675
+
+       \li LYS 3.45
+
+       \li GLY 2.5
+
        \tparam NT Number type used for representing the radius.
+
+       \tparam SetRadius Functor setting the radius of an inpu particle
        }
     */
     template <class NT = double, class SetRadius = Radius_annotator_for_particles_with_annotated_name_setter_default>

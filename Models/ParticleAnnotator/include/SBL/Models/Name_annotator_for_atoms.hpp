@@ -115,9 +115,42 @@ namespace SBL
        \sbl_add_package_main_class{ParticleAnnotator, T_Name_annotator_for_atoms,
        Model of ParticleAnnotator for attributing a name to an atom.,
 
+       \details By default, the following names are provided:
+
+       \li Cali (Carbon aliphatic)
+
+       \li Caro (Carbon aromatic)
+
+       \li Cpep (Carbon peptide)
+
+       \li Nhbd (Nitrate H-bond)
+
+       \li Naro (Nitrate aromatic)
+
+       \li NchP (???)
+
+       \li Ohbd (Oxygen H-bond)
+
+       \li Opep (Oxygen peptide)
+
+       \li OchM (???)
+
+       \li Owat (Oxygen water)
+
+       \li Sh   (???)
+
+       \li Pdna (Phospate dna)
+
+       \li Opd  (???)
+
+       \li Orib (Oxygen ribosom)
+
+       \li Unk  (Other atoms)
+
+       
        \tparam SetAnnotatedName Functor taking a particle and a name and setting the name to the particle.
 
-       \tparam NT Number type used for representing the name.
+
        }
     */
     template <class SetAnnotatedName = Name_annotator_for_atoms_setter_default>

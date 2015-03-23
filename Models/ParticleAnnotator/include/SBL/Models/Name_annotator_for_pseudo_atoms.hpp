@@ -113,9 +113,12 @@ namespace SBL
        \sbl_add_package_main_class{ParticleAnnotator, T_Name_annotator_for_pseudo_atoms,
        Model of ParticleAnnotator for attributing a name to an atom.,
 
+       \details By default, pseudo atoms are supposed to represent
+       residues, so that the name of a pseudo atom is the name (3
+       letters code) of the residue it is representing.
+
        \tparam SetAnnotatedName Functor taking a particle and a name and setting the name to the particle.
 
-       \tparam NT Number type used for representing the name.
        }
     */
     template <class SetAnnotatedName = Name_annotator_for_pseudo_atoms_setter_default>
