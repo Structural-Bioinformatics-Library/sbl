@@ -114,9 +114,9 @@ namespace SBL
        Model of ParticleAnnotator for attributing a name to a pseudo-atom.,
 
        \details It loads the annotations from a file without header
-       information. In this annotator, pseudo-atoms are supposed to
-       represent residues, so that the key of a pseudo-atom is the 3
-       letters code of the residue it presents. By default, the
+       information. In this annotator\, pseudo-atoms are supposed to
+       represent residues\, so that the key of a pseudo-atom is the 3
+       letters code of the residue it presents. By default\, the
        associated name is the name os the residue.
 
        \tparam SetAnnotatedName Functor taking a particle and a name

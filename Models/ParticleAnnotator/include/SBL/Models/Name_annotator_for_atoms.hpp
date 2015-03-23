@@ -118,8 +118,8 @@ namespace SBL
        \details The file containing the annotations loaded by this
        annotator has no header information. The key is a composition
        of the residue name with the atom name from the PDB file.  By
-       default, the following names are provided, depending on the key
-       (residue name, PDB atom name):
+       default\, the following names are provided\, depending on the key
+       (residue name\, PDB atom name):
 
        \li Cali (Carbon aliphatic)
 

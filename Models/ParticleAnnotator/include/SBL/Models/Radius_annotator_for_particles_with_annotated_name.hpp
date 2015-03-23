@@ -87,7 +87,7 @@ namespace SBL
     template <class FT, class AnnotationsBase> struct  T_Name_and_radius_annotations;
     class Radius_annotator_for_particles_with_annotated_name_setter_default;
     template <class NT, class SetRadius>
-    struct T_Radius_annotator_for_particles_with_annotated_name;
+    class T_Radius_annotator_for_particles_with_annotated_name;
 
     /**
        \sbl_add_package_internal_class{ParticleAnnotator,
@@ -136,13 +136,13 @@ namespace SBL
     };
 
     /**
-       \sbl_add_package_main_class{ParticleAnnotator, Radius_annotator_for_particles_with_annotated_name,
+       \sbl_add_package_main_class{ParticleAnnotator, T_Radius_annotator_for_particles_with_annotated_name,
        Model of ParticleAnnotator for attributing a radius to an atom.,
 
        \details Annotations' file loaded by this annotator has no
        header information. The key is an annotated atom name (not the
-       one from PDB, if any). By default, the radii for atoms are the
-       van der Walls radii, while the radii for pseudo-atoms
+       one from PDB\, if any). By default\, the radii for atoms are the
+       van der Walls radii\, while the radii for pseudo-atoms
        representing residues are approximations of radii of residues
        without their side-chain. The following radii are provided for
        atoms:
@@ -227,7 +227,7 @@ namespace SBL
        }
     */
     template <class NT = double, class SetRadius = Radius_annotator_for_particles_with_annotated_name_setter_default>
-    struct T_Radius_annotator_for_particles_with_annotated_name : public SBL::Modules::Loader_base
+    class T_Radius_annotator_for_particles_with_annotated_name : public SBL::Modules::Loader_base
     {
 
     public:
