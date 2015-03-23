@@ -77,14 +77,6 @@
 #include <SBL/Models/Default_radii_for_particles_with_annotated_name.hpp>
 #endif
 
-#ifndef _SBL_IO_VMD_DRAWER_HPP_
-#include <SBL/IO/VMD_drawer.hpp>
-#endif
-
-#ifndef _SBL_IO_PYMOL_DRAWER_HPP_
-#include <SBL/IO/PyMOL_drawer.hpp>
-#endif
-
 namespace SBL
 {
 
@@ -147,11 +139,13 @@ namespace SBL
        \sbl_add_package_main_class{ParticleAnnotator, Radius_annotator_for_particles_with_annotated_name,
        Model of ParticleAnnotator for attributing a radius to an atom.,
 
-       \tparam SetRadius Functor taking a particle and a radius and setting the radius to the particle.
-
-       \details By default, radii are provided for atoms with van der
-       Walls group radii, or for pseudo-atoms representing
-       readies. The following radii are provided for atoms:
+       \details Annotations' file loaded by this annotator has no
+       header information. The key is an annotated atom name (not the
+       one from PDB, if any). By default, the radii for atoms are the
+       van der Walls radii, while the radii for pseudo-atoms
+       representing residues are approximations of radii of residues
+       without their side-chain. The following radii are provided for
+       atoms:
 
        \li Cali 1.87
 
@@ -244,12 +238,6 @@ namespace SBL
       
       typedef NT                                                                  FT;
 
-      enum Field_type
-	{
-	  NO_FIELD_TYPE,
-	  ANNOTATED_NAME_FIELD_TYPE
-	};
-
     private:
 
       static std::string        s_radii_file_name;
@@ -259,13 +247,10 @@ namespace SBL
 
       std::map<std::string, FT> m_radii_map;
 
-      Field_type                m_field_type;
-
     public:
 
       inline T_Radius_annotator_for_particles_with_annotated_name(void)
-	: Base(),
-	  m_field_type(NO_FIELD_TYPE)
+	: Base()
       {
       }
 
@@ -326,19 +311,12 @@ namespace SBL
       {
 	if(Self::s_radii_file_name.compare("") == 0)
 	  {
-	    this->m_field_type = ANNOTATED_NAME_FIELD_TYPE;
 	    Default_radii_for_particles_with_annotated_name()(this->m_radii_map);
 
 	    return true;
 	  }
 
 	std::ifstream in(Self::s_radii_file_name.c_str());
-	std::string field;
-	in >> field;
-	if(field.compare("annotated_name") == 0)
-	  this->m_field_type = ANNOTATED_NAME_FIELD_TYPE;
-	else
-	  assert(false);
 
 	while(!in.eof())
 	  {
@@ -369,12 +347,7 @@ namespace SBL
       template <class Particle>
       void operator()(Particle& p)const
       {
-	switch(this->m_field_type)
-	  {
-	   
-	  case ANNOTATED_NAME_FIELD_TYPE:  SetRadius()(p, (*this)[p.get_annotations().name]); break;
-	  case NO_FIELD_TYPE: assert(false); break;
-	  }
+	SetRadius()(p, (*this)[p.get_annotations().name]); 
       }
 
     };

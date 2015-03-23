@@ -90,10 +90,10 @@ annotations file is specific to these annotations.
 the application for loading a file listing optional annotations.
 
 
-In both cases, an annotations' file should start with a header that is
-specific to the annotator, followed by the list of couples (key value,
-annotation value) identifying which particles will be annotated with
-the corresponding annotations.
+In both cases, an annotations' file possibly starts with a header that
+is specific to the annotator, followed by the list of couples (key
+value, annotation value) identifying which particles will be annotated
+with the corresponding annotations.
 
 <b>Compulsory annotations' file.</b>
 \verbatim

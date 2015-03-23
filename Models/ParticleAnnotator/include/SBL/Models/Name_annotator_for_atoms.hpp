@@ -115,7 +115,11 @@ namespace SBL
        \sbl_add_package_main_class{ParticleAnnotator, T_Name_annotator_for_atoms,
        Model of ParticleAnnotator for attributing a name to an atom.,
 
-       \details By default, the following names are provided:
+       \details The file containing the annotations loaded by this
+       annotator has no header information. The key is a composition
+       of the residue name with the atom name from the PDB file.  By
+       default, the following names are provided, depending on the key
+       (residue name, PDB atom name):
 
        \li Cali (Carbon aliphatic)
 
@@ -149,8 +153,6 @@ namespace SBL
 
        
        \tparam SetAnnotatedName Functor taking a particle and a name and setting the name to the particle.
-
-
        }
     */
     template <class SetAnnotatedName = Name_annotator_for_atoms_setter_default>
@@ -163,25 +165,16 @@ namespace SBL
 
       typedef SBL::Modules::Loader_base                    Base;
 
-      enum Field_type
-	{
-	  NO_FIELD_TYPE,
-	  RESIDUE_AND_NAME_FIELD_TYPE
-	};
-
     private:
 
       static std::string                 s_annotated_names_file_name;
 
       std::map<std::string, std::string> m_annotated_names_map;
 
-      Field_type                         m_field_type;
-
     public:
 
       inline T_Name_annotator_for_atoms(void)
-	: Base(),
-	  m_field_type(NO_FIELD_TYPE)
+	: Base()
       {
       }
 
@@ -230,19 +223,12 @@ namespace SBL
       {
 	if(Self::s_annotated_names_file_name.compare("") == 0)
 	  {
-	    this->m_field_type = RESIDUE_AND_NAME_FIELD_TYPE;
 	    Default_annotated_name_for_atoms()(this->m_annotated_names_map);
 	    return true;
 	  }
 
 	std::ifstream in(Self::s_annotated_names_file_name.c_str());
 
-	std::string field;
-	in >> field;
-	if(field.compare("residue_and_name") == 0)
-	  this->m_field_type = RESIDUE_AND_NAME_FIELD_TYPE;
-	else
-	  assert(false);
 
 	while(!in.eof())
 	  {
@@ -274,11 +260,7 @@ namespace SBL
       template <class Particle>
       void operator()(Particle& p)const
       {
-	switch(this->m_field_type)
-	  {
-	  case RESIDUE_AND_NAME_FIELD_TYPE: SetAnnotatedName()(p, (*this)[p.residue_name() + p.atom_name()]);break;
-	  case NO_FIELD_TYPE              : assert(false); break;
-	  }
+	SetAnnotatedName()(p, (*this)[p.residue_name() + p.atom_name()]);
       }
 
     };

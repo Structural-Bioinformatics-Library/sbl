@@ -111,13 +111,16 @@ namespace SBL
 
     /**
        \sbl_add_package_main_class{ParticleAnnotator, T_Name_annotator_for_pseudo_atoms,
-       Model of ParticleAnnotator for attributing a name to an atom.,
+       Model of ParticleAnnotator for attributing a name to a pseudo-atom.,
 
-       \details By default, pseudo atoms are supposed to represent
-       residues, so that the name of a pseudo atom is the name (3
-       letters code) of the residue it is representing.
+       \details It loads the annotations from a file without header
+       information. In this annotator, pseudo-atoms are supposed to
+       represent residues, so that the key of a pseudo-atom is the 3
+       letters code of the residue it presents. By default, the
+       associated name is the name os the residue.
 
-       \tparam SetAnnotatedName Functor taking a particle and a name and setting the name to the particle.
+       \tparam SetAnnotatedName Functor taking a particle and a name
+       and setting the name to the particle.
 
        }
     */
@@ -131,25 +134,16 @@ namespace SBL
 
       typedef SBL::Modules::Loader_base                           Base;
 
-      enum Field_type
-	{
-	  NO_FIELD_TYPE,
-	  RESIDUE_FIELD_TYPE
-	};
-
     private:
 
       static std::string                 s_annotated_names_file_name;
 
       std::map<std::string, std::string> m_annotated_names_map;
 
-      Field_type                         m_field_type;
-
     public:
 
       inline T_Name_annotator_for_pseudo_atoms(void)
-	: Base(),
-	  m_field_type(NO_FIELD_TYPE)
+	: Base()
       {
       }
 
@@ -198,19 +192,11 @@ namespace SBL
       {
 	if(Self::s_annotated_names_file_name.compare("") == 0)
 	  {
-	    this->m_field_type = RESIDUE_FIELD_TYPE;
 	    Default_annotated_name_for_pseudo_atoms()(this->m_annotated_names_map);
 	    return true;
 	  }
 
 	std::ifstream in(Self::s_annotated_names_file_name.c_str());
-
-	std::string field;
-	in >> field;
-	if(field.compare("residue") == 0)
-	  this->m_field_type = RESIDUE_FIELD_TYPE;
-	else
-	  assert(false);
 
 	while(!in.eof())
 	  {
@@ -242,11 +228,7 @@ namespace SBL
       template <class Particle>
       void operator()(Particle& p)const
       {
-	switch(this->m_field_type)
-	  {
-	  case RESIDUE_FIELD_TYPE: SetAnnotatedName()(p, (*this)[p.residue_name()]);break;
-	  case NO_FIELD_TYPE              : assert(false); break;
-	  }
+	SetAnnotatedName()(p, (*this)[p.residue_name()]);
       }
 
     };
