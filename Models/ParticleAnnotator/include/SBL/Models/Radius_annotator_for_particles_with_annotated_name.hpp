@@ -93,7 +93,7 @@ namespace SBL
 
     //List of classes
     template <class FT, class AnnotationsBase> struct  T_Name_and_radius_annotations;
-    struct Radius_annotator_for_particles_with_annotated_name_setter_default;
+    class Radius_annotator_for_particles_with_annotated_name_setter_default;
     template <class NT, class SetRadius>
     struct T_Radius_annotator_for_particles_with_annotated_name;
 
@@ -127,13 +127,15 @@ namespace SBL
 
 
     /**
-       \sbl_add_package_main_class{ParticleAnnotator, Radius_annotator_for_particles_with_annotated_name_setter_default,
-       Default radius setter\, using the method set_radius of the input particle.,
-       Default radius setter\, using the method set_radius of the input particle.
+       \sbl_add_package_internal_class{ParticleAnnotator, 
+       \class Radius_annotator_for_particles_with_annotated_name_setter_default
+
+       \brief Default radius setter\, using the method set_radius of the input particle.
        }
     */
-    struct Radius_annotator_for_particles_with_annotated_name_setter_default
+    class Radius_annotator_for_particles_with_annotated_name_setter_default
     {
+    public:
       template <class Particle, class FT>
       inline void operator()(Particle& p, const FT& radius)const
       {

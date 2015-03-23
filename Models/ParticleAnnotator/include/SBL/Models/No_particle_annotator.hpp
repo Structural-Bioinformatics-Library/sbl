@@ -75,17 +75,15 @@ namespace SBL
 
 
     //List of classes
-    struct No_particle_annotator;
+    class No_particle_annotator;
 
     /**
-       \sbl_add_package_internal_class{ParticleAnnotator,
-   
-       \struct No_particle_annotator
-
-       \brief Annotator that does nnot do anything.
+       \sbl_add_package_internal_class{ParticleAnnotator, 
+       \class No_particle_annotator
+       \brief Annotator that does not do anything.
        }
     */
-    struct No_particle_annotator : public SBL::Modules::Loader_base
+    class No_particle_annotator : public SBL::Modules::Loader_base
     {
 
     public:

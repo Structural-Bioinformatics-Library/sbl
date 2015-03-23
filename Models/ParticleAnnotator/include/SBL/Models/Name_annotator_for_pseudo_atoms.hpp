@@ -76,7 +76,7 @@ namespace SBL
 
     //List of classes
     struct Name_annotation_for_pseudo_atom;
-    struct Name_annotator_for_pseudo_atoms_setter_default;
+    class Name_annotator_for_pseudo_atoms_setter_default;
     template <class SetAnnotatedName>
     struct T_Name_annotator_for_pseudo_atoms;
 
@@ -94,13 +94,14 @@ namespace SBL
     };//end struct Name_annotation_for_pseudo_atom
 
     /**
-       \sbl_add_package_main_class{ParticleAnnotator, Name_annotator_for_pseudo_atoms_setter_default,
-       Default annotated name setter\, using the method set_annotated_name of the input particle.,
-       Default annotated name setter\, using the method set_annotated_name of the input particle.
+       \sbl_add_package_internal_class{ParticleAnnotator, 
+       \class Name_annotator_for_pseudo_atoms_setter_default
+       \brief Default annotated name setter\, using the method set_annotated_name of the input particle.
        }
     */
-    struct Name_annotator_for_pseudo_atoms_setter_default
+    class Name_annotator_for_pseudo_atoms_setter_default
     {
+    public:
       template <class Particle>
       inline void operator()(Particle& p, const std::string& annotated_name)const
       {
