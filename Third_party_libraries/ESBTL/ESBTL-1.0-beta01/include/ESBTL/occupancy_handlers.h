@@ -161,27 +161,25 @@ namespace ESBTL{
         int lines_added=0;
 	for(typename Atom_key_to_occupancy_map::const_iterator it = keys_map.begin(); it != keys_map.end(); it++)
 	  {
-	    if((*it).second.size() > 1 && (*it).second.begin()->first == (*it).second.rbegin()->first)
+	    if((*it).second.size() > 1 &&
+	       ((*it).second.begin()->first == (++(*it).second.begin())->first ||
+		(*it).second.rbegin()->first == (++(*it).second.rbegin())->first))
 	      {
 		std::cerr << "Fatal error: The atom occupancy selection policy is ambiguous (same occupancy for two versions)\n";
 		exit(EXIT_FAILURE);
 	      }
 	    
-	    Occupancy_to_atom_map::const_iterator jt = 
-	      take_max ? 
-	      (*it).second.lower_bound((*it).second.rbegin()->first) : 
-	      (*it).second.lower_bound((*it).second.begin()->first);
-	    Occupancy_to_atom_map::const_iterator jt_end =
-	      take_max ? 
-	      (*it).second.upper_bound((*it).second.rbegin()->first) : 
-	      (*it).second.upper_bound((*it).second.begin()->first);
-	    for(; jt != jt_end; jt++)
-	      {
-		++lines_added;
-		builder.interpret_line(Line_format((*jt).second.second), (*jt).second.second, (*jt).second.first);
-	      }
+	    ++lines_added;
+	    if(take_max)
+	      builder.interpret_line(Line_format((*(*it).second.rbegin()).second.second), 
+				     (*(*it).second.rbegin()).second.second, 
+				     (*(*it).second.rbegin()).second.first);
+	    else
+	      builder.interpret_line(Line_format((*(*it).second.begin()).second.second), 
+				     (*(*it).second.begin()).second.second, 
+				     (*(*it).second.begin()).second.first);
 	  }
-        
+            
         return lines_added;
       }
     };
