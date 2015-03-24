@@ -60,6 +60,14 @@
 #include <SBL/Modules/Union_of_balls_boundary_patch_shelling_3_module.hpp>
 #endif
 
+#ifndef _SBL_MODULES_UNION_OF_BALLS_SURFACE_VOLUME_3_MODULE_HPP_
+#include <SBL/Modules/Union_of_balls_surface_volume_3_module.hpp>
+#endif
+
+#ifndef _SPACE_FILLING_MODEL_PACKING_MODULE_HPP_
+#include "Space_filling_model_packing_module.hpp"
+#endif
+
 
 //List of classes
 template <class Traits> 
@@ -108,6 +116,9 @@ public:
   //! \copydoc SBL::Modules::T_Alpha_complex_of_molecular_model_module
   typedef SBL::Modules::T_Alpha_complex_of_molecular_model_module<Traits>         Alpha_complex_module;
 
+  //! \copydoc SBL::Modules::T_Union_of_balls_surface_volume_3_module
+  typedef SBL::Modules::T_Union_of_balls_surface_volume_3_module<Traits>          Surface_volume_module;
+
   //! \copydoc SBL::Modules::T_Molecular_structure_classifier_module
   typedef SBL::Modules::T_Molecular_structure_classifier_module<Traits>           Structure_classifier_module;
 
@@ -143,6 +154,26 @@ public:
 
   typedef SBL::Modules::T_Modules_collection<Shelling_patch_module,
 					     Set_individual_boundary_for_shelling> Shelling_patch_modules_collection;
+
+  //! \copydoc SBL::Modules::T_Module_conjunction
+  typedef SBL::Modules::T_Module_conjunction<Surface_volume_module,
+					     Shelling_patch_modules_collection>    Volume_and_shelling_module;
+
+  //! \copydoc SBL::Modules::T_Space_filling_model_packing_module
+  typedef SBL::Modules::T_Space_filling_model_packing_module
+  <Traits,
+   typename Shelling_patch_module::Ball_shelling_forest,
+   typename Surface_volume_module::Union_of_balls_surface_volume_3>               Packing_module;
+
+  struct Individual_packing_input
+  {
+    Shelling_patch_module* shelling_module;
+  };
+
+  class Set_individual_shelling_for_packing;
+
+  typedef SBL::Modules::T_Modules_collection<Packing_module,
+					     Set_individual_shelling_for_packing> Packing_modules_collection;
 
 private:
 
@@ -228,6 +259,12 @@ private:
 
   static inline void set_is_in_patch_for_shelling_of_partner(SBL::Modules::Module_base& module_in, SBL::Modules::Module_base& module_out);
 
+  //! Sets the \sbl_eql{\alpha}-complex of a partner for the volume.
+  static inline void set_alpha_complex_for_volume(SBL::Modules::Module_base& module_in, SBL::Modules::Module_base& module_out);
+
+  //! Sets the volume and the shelling forest of the packing module.
+  static inline void set_volume_and_shelling_forest_for_packing(SBL::Modules::Module_base& module_in, SBL::Modules::Module_base& module_out);
+
   //! Initializes the modules of the workflow with the loaded data
   inline void initialize(void);
 
@@ -295,6 +332,18 @@ public:
     shelling_module.get_boundary() = individual_input.boundary;
     shelling_module.set_module_instance_name(Traits::Partner_labels_traits::to_string(individual_input.first_partner_label) + 
 					     Traits::Partner_labels_traits::to_string(individual_input.second_partner_label));
+  }
+};
+  
+template <class Traits>
+class T_Space_filling_model_shelling_diagram_surface_encoding_workflow<Traits>::
+  Set_individual_shelling_for_packing
+{
+public:
+  void operator()(Packing_module& packing_module, Individual_packing_input& individual_input)const
+  {
+    packing_module.get_ball_shelling_forest() = &individual_input.shelling_module->get_ball_shelling_forest();
+    packing_module.set_module_instance_name(individual_input.shelling_module->get_module_instance_name());
   }
 };
   
@@ -397,6 +446,37 @@ set_is_in_patch_for_shelling_of_partner(SBL::Modules::Module_base& module_in, SB
   shelling_modules.set_individual_inputs(individual_inputs.begin(), individual_inputs.end()); 
 }
 
+template <class Traits>
+void
+T_Space_filling_model_shelling_diagram_surface_encoding_workflow<Traits>::
+set_alpha_complex_for_volume(SBL::Modules::Module_base& module_in, SBL::Modules::Module_base& module_out)
+{
+  Alpha_complex_module& alpha_complex_module = (Alpha_complex_module&)module_in;
+  Surface_volume_module& volume_module = (Surface_volume_module&)module_out;
+
+  volume_module.get_alpha_complex() = &alpha_complex_module.get_alpha_complex();
+}
+
+template <class Traits>
+void
+T_Space_filling_model_shelling_diagram_surface_encoding_workflow<Traits>::
+set_volume_and_shelling_forest_for_packing(SBL::Modules::Module_base& module_in, SBL::Modules::Module_base& module_out)
+{
+  Volume_and_shelling_module& and_module = (Volume_and_shelling_module&)module_in;
+  Packing_modules_collection& packing_modules = (Packing_modules_collection&)module_out;
+
+  packing_modules.get_template_module()->get_volume() = &and_module.get_conjunction_1()->get_surface_volume();
+
+
+  std::list<Individual_packing_input> individual_inputs;
+  for(unsigned i = 0; i < and_module.get_conjunction_2()->get_number_of_modules(); i++)
+    {
+      individual_inputs.push_back(Individual_packing_input());
+      individual_inputs.back().shelling_module = and_module.get_conjunction_2()->get_module(i);
+    }
+  packing_modules.set_individual_inputs(individual_inputs.begin(), individual_inputs.end()); 
+}
+
 
 template <class Traits>
 void
@@ -444,84 +524,21 @@ build(void)
   Workflow_vertex shellingps = this->m_workflow.template register_module<Shelling_patch_modules_collection>("Shelling of Patch at Interface (loop over pairs of boundaries)");
   this->m_workflow.make_module_flow(classifier_and_boundary, shellingps, &set_is_in_patch_for_shelling_of_partner, "boundary and interfaces");
 
+
+  Workflow_vertex volume = this->m_workflow.template register_module<Surface_volume_module>("Surface / Volume");
+  this->m_workflow.make_module_flow(this->m_alpha_complex_vertex, volume, &set_alpha_complex_for_volume, "alpha-complex");
+  
+  Workflow_vertex volume_and_shelling = this->m_workflow.template make_conjunction<Surface_volume_module, Shelling_patch_modules_collection>(volume, shellingps);
+
+  Workflow_vertex packingp = this->m_workflow.template register_module<Packing_modules_collection>("Packing of Patch at Interface");
+  this->m_workflow.make_module_flow(volume_and_shelling, packingp, &set_volume_and_shelling_forest_for_packing, "molecule's volume and ball shelling forest of partner");
+
+  this->m_workflow.make_optional_module(volume, "surface-volume", "Run computation of the volume of partners (for packing properties)");
+  this->m_workflow.make_optional_module(packingp, "packing", "Run computation of packing properties of interface atoms");
+
   this->m_workflow.set_end_module(shellingps);
+  this->m_workflow.set_end_module(volume);
+  this->m_workflow.set_end_module(packingp);
 }
-
-
-
-
-
-
-
-
-
-//TODO INCORPORATE VISU PYMOL ????
-
-// template <class SpaceFillingModelShellingDiagramSurfaceEncodingTraits>
-// void T_Space_filling_model_shelling_diagram_surface_encoding_workflow<SpaceFillingModelShellingDiagramSurfaceEncodingTraits>::
-// write_pymol_partners(std::ostream& out)
-// { 
-//   std::string file_name = this->m_file_loader.get_input_file_name();
-//   int i = file_name.find_last_of('/');
-//   if(i == std::string::npos) i = 0;
-//   else i+=1;
-//   int j = file_name.find_last_of('.');
-//   if(j == std::string::npos)  j = file_name.size();
-//   std::string sub_file_name = file_name.substr(i, j - i);
-
-//   SpaceFillingModelShellingDiagramSurfaceEncodingTraits::Pymol_writer::print_new_molecule_from_pdb(this->m_file_loader.get_input_file_name(), out);
-
-
-//   SpaceFillingModelShellingDiagramSurfaceEncodingTraits::Pymol_writer::print_chains_selection("partnerA", this->m_partners[0], this->m_file_loader.is_loaded_hydrogen(), out);
-//   SpaceFillingModelShellingDiagramSurfaceEncodingTraits::Pymol_writer::print_representation_color("partnerA", "blue", out);
-//   SpaceFillingModelShellingDiagramSurfaceEncodingTraits::Pymol_writer::print_new_cartoon_representation("partnerA", out);
-
-//   SpaceFillingModelShellingDiagramSurfaceEncodingTraits::Pymol_writer::print_chains_selection("partnerB", this->m_partners[1], this->m_file_loader.is_loaded_hydrogen(), out);
-//   SpaceFillingModelShellingDiagramSurfaceEncodingTraits::Pymol_writer::print_representation_color("partnerB", "red", out);
-//   SpaceFillingModelShellingDiagramSurfaceEncodingTraits::Pymol_writer::print_new_cartoon_representation("partnerB", out);
-
-
-//   std::list<typename SpaceFillingModelShellingDiagramSurfaceEncodingTraits::Structure_classifier::Particle_vertex_handle> particles;
-//   this->m_structure_classifier->get_particles_at_interface(SpaceFillingModelShellingDiagramSurfaceEncodingTraits::Particle_traits::Mediator_labels_traits::W_LABEL, 
-// 							   SpaceFillingModelShellingDiagramSurfaceEncodingTraits::Particle_traits::Partner_labels_traits::A_LABEL, 
-// 							   SpaceFillingModelShellingDiagramSurfaceEncodingTraits::Particle_traits::Partner_labels_traits::B_LABEL,
-// 							   std::back_inserter(particles));
-//   if(!particles.empty())
-//     { 
-//       SpaceFillingModelShellingDiagramSurfaceEncodingTraits::Pymol_writer::print_atom_selection("InterfacialWater", particles.begin(), particles.end(), out);
-//       SpaceFillingModelShellingDiagramSurfaceEncodingTraits::Pymol_writer::print_representation_color("InterfacialWater", "gray", out);
-//       SpaceFillingModelShellingDiagramSurfaceEncodingTraits::Pymol_writer::print_new_VDW_representation("InterfacialWater", out);
-//     }
-// }
-
-// template <class SpaceFillingModelShellingDiagramSurfaceEncodingTraits>
-// void T_Space_filling_model_shelling_diagram_surface_encoding_workflow<SpaceFillingModelShellingDiagramSurfaceEncodingTraits>::
-// write_pymol_atom_shelling_tree(typename SpaceFillingModelShellingDiagramSurfaceEncodingTraits::Atom_shelling_forest& atom_shelling,
-// 			       typename SpaceFillingModelShellingDiagramSurfaceEncodingTraits::Alpha_complex&  alpha_complex,
-// 			       typename SpaceFillingModelShellingDiagramSurfaceEncodingTraits::Particle_traits::Partner_labels_traits::Label label,
-// 			       std::ostream& out)
-// { 
-//   unsigned index = 0;
-//   std::list<typename SpaceFillingModelShellingDiagramSurfaceEncodingTraits::Structure_classifier::Particle_vertex_handle> all_particles;
-//   for(typename SpaceFillingModelShellingDiagramSurfaceEncodingTraits::Atom_shelling_forest::Shells_iterator 
-//   	it = atom_shelling.shells_begin(); it != atom_shelling.shells_end(); it++, index++)
-//     {
-//       typename SpaceFillingModelShellingDiagramSurfaceEncodingTraits::Atom_shelling_forest::Shell s = *it;
-//       std::list<typename SpaceFillingModelShellingDiagramSurfaceEncodingTraits::Structure_classifier::Particle_vertex_handle> particles;
-//       for(typename SpaceFillingModelShellingDiagramSurfaceEncodingTraits::Atom_shelling_forest::Cells_of_shell_iterator
-//        	    jt = atom_shelling.cells_begin(s); jt != atom_shelling.cells_end(s); jt++)
-//   	{
-//   	  particles.push_back(jt->particle);
-//   	  all_particles.push_back(jt->particle);
-//   	}
-
-//       std::ostringstream oss;
-//       oss << "Shell" << SpaceFillingModelShellingDiagramSurfaceEncodingTraits::Particle_traits::Partner_labels_traits::to_string(label) << index;
-//       SpaceFillingModelShellingDiagramSurfaceEncodingTraits::Pymol_writer::print_atom_selection(oss.str(), particles.begin(), particles.end(), out);
-//       SpaceFillingModelShellingDiagramSurfaceEncodingTraits::Pymol_writer::print_new_VDW_representation(oss.str(), out);
-//       SpaceFillingModelShellingDiagramSurfaceEncodingTraits::Pymol_writer::print_representation_color(oss.str(), atom_shelling.get_color_of_shell(s), out);
-//     }
-// }
-
 
 #endif
