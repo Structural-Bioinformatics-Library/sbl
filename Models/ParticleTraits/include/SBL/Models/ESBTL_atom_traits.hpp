@@ -104,14 +104,14 @@ namespace boost
 {
 
   namespace serialization
-  {
-      
+  {      
     template<class Archive, class SystemItems, class Point3>
-    void save(Archive& ar, const ESBTL::Molecular_atom<SystemItems, Point3>& a, const unsigned BOOST_PFTO int version)
+    inline void save(Archive& ar, const ESBTL::Molecular_atom<SystemItems, Point3>& a, const unsigned BOOST_PFTO int version)
     {
       if(!SBL::IO::is_hierarchical_archive(ar))
 	{
-	  ar & boost::serialization::make_nvp("is_atom", a.is_atom());
+	  bool is_atom = !a.is_hetatm();
+	  ar & boost::serialization::make_nvp("is_atom", is_atom);
 	  ar & boost::serialization::make_nvp("atom_serial_number", a.atom_serial_number());
 	  ar & boost::serialization::make_nvp("alternate_location", a.alternate_location());
 	  ar & boost::serialization::make_nvp("atom_name", a.atom_name());
@@ -119,8 +119,10 @@ namespace boost
 	  std::ostringstream oss; oss << a.chain_identifier();
 	  std::string str = oss.str();
 	  ar & boost::serialization::make_nvp("chain_identifier", str);
-	  ar & boost::serialization::make_nvp("residue_sequence_number", a.residue_sequence_number());
-	  ar & boost::serialization::make_nvp("insertion_code", a.insertion_code());
+	  int res_id = a.residue_sequence_number();
+	  ar & boost::serialization::make_nvp("residue_sequence_number", res_id);
+	  char icode = a.insertion_code();
+	  ar & boost::serialization::make_nvp("insertion_code", icode);
 	  double x = CGAL::to_double(a.x()); 
 	  ar & boost::serialization::make_nvp("x", x);
 	  double y = CGAL::to_double(a.y());
@@ -133,15 +135,18 @@ namespace boost
 	  ar & boost::serialization::make_nvp("temperature_factor", temperature_factor);
 	  ar & boost::serialization::make_nvp("element", a.element());
 	  ar & boost::serialization::make_nvp("charge", a.charge());
-	  ar & boost::serialization::make_nvp("system_index", a.system_index());
+	  int system_id = a.system_index();
+	  ar & boost::serialization::make_nvp("system_index", system_id);
 	}
       else
 	{
 	  ar & boost::serialization::make_nvp("atom_name", a.atom_name());
 	  ar & boost::serialization::make_nvp("atom_serial_number", a.atom_serial_number());
 	  ar & boost::serialization::make_nvp("residue_name", a.residue_name());
-	  ar & boost::serialization::make_nvp("residue_sequence_number", a.residue_sequence_number());
-	  ar & boost::serialization::make_nvp("insertion_code", a.insertion_code());
+	  int res_id = a.residue_sequence_number();
+	  ar & boost::serialization::make_nvp("residue_sequence_number", res_id);
+	  char icode = a.insertion_code();
+	  ar & boost::serialization::make_nvp("insertion_code", icode);
 	  std::ostringstream oss; oss << a.chain_identifier();
 	  std::string str = oss.str();
 	  ar & boost::serialization::make_nvp("chain_identifier", str);
@@ -149,14 +154,14 @@ namespace boost
     }
       
     template<class Archive, class SystemItems, class Point3>
-    void load(Archive& ar, ESBTL::Molecular_atom<SystemItems, Point3>& a, const unsigned BOOST_PFTO int version)
+    inline void load(Archive& ar, ESBTL::Molecular_atom<SystemItems, Point3>& a, const unsigned BOOST_PFTO int version)
     {
       //Cannot be loaded !
       assert(false);
     }
       
     template<class Archive, class SystemItems, class Point3>
-    void serialize(Archive& ar, ESBTL::Molecular_atom<SystemItems, Point3>& a, const unsigned BOOST_PFTO int version)
+    inline void serialize(Archive& ar, ESBTL::Molecular_atom<SystemItems, Point3>& a, const unsigned BOOST_PFTO int version)
     {
       split_free(ar, a, version); 
     }
@@ -199,15 +204,15 @@ namespace SBL
       typedef typename GeometricKernel::FT                         FT;
 
       //! \brief Representation of a molecular system using the ESBTL library.
-      typedef ESBTL::Molecular_atom<SystemItems, 
-				    typename Geometric_kernel::Point_3> Molecular_system;
+      typedef ESBTL::Molecular_system<SystemItems, 
+				      typename Geometric_kernel::Point_3> Molecular_system;
 
       //! \brief Representation of an atom of a molecular system.
       typedef typename Molecular_system::Atom                      Particle_type;
 
     public:
 
-      struct ESBTL_atoms_builder
+      struct Default_atoms_builder
       {
     
 	template <class OutputIterator>
@@ -266,7 +271,7 @@ namespace SBL
     template<class Dummy, class SystemItems, class Point3>
     struct Molecular_draw<T_VMD_drawer<Dummy>, ESBTL::Molecular_atom<SystemItems, Point3> >
     {
-      inline Molecular_draw(T_VMD_drawer<Dummy>& drawer, const SBL::Models::T_ESBTL_atom<FT>& p)
+      inline Molecular_draw(T_VMD_drawer<Dummy>& drawer, const  ESBTL::Molecular_atom<SystemItems, Point3>& p)
       {
     	std::ostringstream selection;
     	selection << "(chain " << p.chain_identifier() << " and resid " << p.residue_sequence_number() << " and name " << p.atom_name() << ")";
@@ -277,7 +282,7 @@ namespace SBL
     template<class Dummy, class SystemItems, class Point3>
     struct Molecular_draw<T_PyMOL_drawer<Dummy>, ESBTL::Molecular_atom<SystemItems, Point3> >
     {
-      inline Molecular_draw(T_PyMOL_drawer<Dummy>& drawer, const SBL::Models::T_ESBTL_atom<FT>& p)
+      inline Molecular_draw(T_PyMOL_drawer<Dummy>& drawer, const  ESBTL::Molecular_atom<SystemItems, Point3>& p)
       {
     	drawer << "if ('selection' in locals() or 'selection' in globals()) and selection != None:\n";
     	drawer << "   selection = selection + \" or (chain " << p.chain_identifier() << " and resid " << p.residue_sequence_number() << " and name " << p.atom_name() << ")\"\n";
