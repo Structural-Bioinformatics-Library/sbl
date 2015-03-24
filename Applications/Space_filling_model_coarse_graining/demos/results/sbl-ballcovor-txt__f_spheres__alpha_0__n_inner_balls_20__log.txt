@@ -61,11 +61,11 @@ End Run
 
 General Statistics:
 Times elapsed for computations (in seconds):
--- Alpha Complex (no loop): 0.043
+-- Alpha Complex (no loop): 0.046
 -- Boundary (no loop): 0.075
--- Surface / Volume (no loop): 1.204
--- Inner Approximation (no loop): 1.016
--- Outer Approximation (no loop): 17.964
--- Interpolated Approximation (no loop): 0.144
-Total: 20.446
+-- Surface / Volume (no loop): 1.197
+-- Inner Approximation (no loop): 1.232
+-- Outer Approximation (no loop): 16.926
+-- Interpolated Approximation (no loop): 0.142
+Total: 19.618
 

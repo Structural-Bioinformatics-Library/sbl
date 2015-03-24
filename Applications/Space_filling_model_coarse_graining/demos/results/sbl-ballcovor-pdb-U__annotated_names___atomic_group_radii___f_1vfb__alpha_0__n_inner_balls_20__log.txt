@@ -10,11 +10,11 @@ Details for each file:
 -- file 1:
 -- -- Number of models: 1
 -- -- Number of loaded atoms: 2772
--- -- Number of different alternate locations: 0
 -- -- Number of discarded waters: 0
 -- -- Number of discarded hetatoms: 0
 -- -- Number of discarded hydrogens: 677
 -- -- Number of discarded atoms: 7
+-- -- No alternate location
 
 Alpha Complex (no loop)
 Running instance 
@@ -43,3 +43,36 @@ Total surface area: 14850
 
 Inner Approximation (no loop)
 Running instance 
+[2Kparticles, arrangements, selection ratio, volume ratio, ccs: 2772, 1/9577, 0.00036075, 0.0661085, 1[2Kparticles, arrangements, selection ratio, volume ratio, ccs: 2772, 2/9577, 0.000721501, 0.109851, 1[2Kparticles, arrangements, selection ratio, volume ratio, ccs: 2772, 3/9577, 0.00108225, 0.13925, 1[2Kparticles, arrangements, selection ratio, volume ratio, ccs: 2772, 4/9577, 0.001443, 0.167758, 1[2Kparticles, arrangements, selection ratio, volume ratio, ccs: 2772, 5/9577, 0.00180375, 0.193832, 2[2Kparticles, arrangements, selection ratio, volume ratio, ccs: 2772, 6/9577, 0.0021645, 0.218823, 2[2Kparticles, arrangements, selection ratio, volume ratio, ccs: 2772, 7/9577, 0.00252525, 0.243511, 3[2Kparticles, arrangements, selection ratio, volume ratio, ccs: 2772, 8/9577, 0.002886, 0.26382, 3[2Kparticles, arrangements, selection ratio, volume ratio, ccs: 2772, 9/9577, 0.00324675, 0.283923, 3[2Kparticles, arrangements, selection ratio, volume ratio, ccs: 2772, 10/9577, 0.0036075, 0.301555, 3[2Kparticles, arrangements, selection ratio, volume ratio, ccs: 2772, 11/9577, 0.00396825, 0.318064, 3[2Kparticles, arrangements, selection ratio, volume ratio, ccs: 2772, 12/9577, 0.004329, 0.333454, 2[2Kparticles, arrangements, selection ratio, volume ratio, ccs: 2772, 13/9577, 0.00468975, 0.347536, 2[2Kparticles, arrangements, selection ratio, volume ratio, ccs: 2772, 14/9577, 0.00505051, 0.36138, 2[2Kparticles, arrangements, selection ratio, volume ratio, ccs: 2772, 15/9577, 0.00541126, 0.374066, 2[2Kparticles, arrangements, selection ratio, volume ratio, ccs: 2772, 16/9577, 0.00577201, 0.386024, 1[2Kparticles, arrangements, selection ratio, volume ratio, ccs: 2772, 17/9577, 0.00613276, 0.396891, 1[2Kparticles, arrangements, selection ratio, volume ratio, ccs: 2772, 18/9577, 0.00649351, 0.406786, 1[2Kparticles, arrangements, selection ratio, volume ratio, ccs: 2772, 19/9577, 0.00685426, 0.416598, 1[2Kparticles, arrangements, selection ratio, volume ratio, ccs: 2772, 20/9577, 0.00721501, 0.426396, 1
+Statistics:
+Statistics for instance 
+[2Kparticles, arrangements, selection ratio, volume ratio, ccs: 2772, 20/9577, 0.00721501, 0.426396, 1
+
+Report...
+
+Outer Approximation (no loop)
+Running instance 
+Statistics:
+Statistics for instance 
+
+Report...
+
+Interpolated Approximation (no loop)
+Running instance 
+Statistics:
+Statistics for instance 
+
+Report...
+
+End Run
+
+General Statistics:
+Times elapsed for computations (in seconds):
+-- Alpha Complex (no loop): 0.171
+-- Boundary (no loop): 0.135
+-- Surface / Volume (no loop): 2.117
+-- Inner Approximation (no loop): 54.13
+-- Outer Approximation (no loop): 137.662
+-- Interpolated Approximation (no loop): 0.823
+Total: 195.038
+
