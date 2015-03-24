@@ -533,7 +533,7 @@ build(void)
   Workflow_vertex packingp = this->m_workflow.template register_module<Packing_modules_collection>("Packing of Patch at Interface");
   this->m_workflow.make_module_flow(volume_and_shelling, packingp, &set_volume_and_shelling_forest_for_packing, "molecule's volume and ball shelling forest of partner");
 
-  this->m_workflow.make_optional_module(volume, "surface-volume", "Run computation of the volume of partners (for packing properties)");
+  this->m_workflow.make_optional_module(volume, "volume", "Run computation of the volume of partners (for packing properties)");
   this->m_workflow.make_optional_module(packingp, "packing", "Run computation of packing properties of interface atoms");
 
   this->m_workflow.set_end_module(shellingps);
