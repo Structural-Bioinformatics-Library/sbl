@@ -1,26 +1,14 @@
 digraph G {
 rankdir=LR;
-graph [label=< <font color="black"><b>sbl-bif-domains-atomic: Workflow</b></font> >];
+graph [label=< <font color="black"><b>Workflow</b></font> >];
 graph [overlap=false];
 graph [ratio=0.5];
 0[fontsize=10, label=< <font color="black"><b>Start</b></font><br/><font color="black">--bsa<br align="left"/></font> >, shape=diamond, fillcolor=gray, style=filled];
 1[fontsize=10, label=< <font color="black"><b>End</b></font>>, shape=diamond, fillcolor=gray, style=filled];
-2[fontsize=10, label=< <font color="black"><b>Annotations Loader</b></font><br/><font color="black">--annotated-names<br align="left"/>--atomic-group-radii<br align="left"/></font> >, shape=rectangle, URL="\ref SBL::Models::T_Particle_annotator_collector"];
-3[fontsize=10, label=< <font color="black"><b>Molecule File Loader</b></font><br/><font color="black">--filename<br align="left"/>--filename-list<br align="left"/>--no-water<br align="left"/>--hetatoms<br align="left"/>--hydrogens<br align="left"/>--alternate<br align="left"/>--occupancy-policy<br align="left"/>--B-factor-limit<br align="left"/>--radius-water<br align="left"/>--model-number<br align="left"/>--load-chains<br align="left"/></font> >, shape=rectangle, URL="\ref SBL::Models::T_PDB_file_loader"];
-4[fontsize=10, label=< <font color="black"><b>AND</b></font>>, shape=triangle, fillcolor=gray, style=filled];
-5[fontsize=10, label=< <font color="black"><b>Labels Loader</b></font><br/><font color="black">--loaded-labels<br align="left"/></font> >, shape=rectangle, URL="\ref SBL::Models::T_Primitive_labels_loader"];
-6[fontsize=10, label=< <font color="black"><b>AND</b></font>>, shape=triangle, fillcolor=gray, style=filled];
-7[fontsize=10, label=< <font color="black"><b>BIF</b></font><br/><font color="black">--interchains-contacts-only<br align="left"/>--bif-threshold<br align="left"/></font> >, URL="\ref T_Space_filling_model_interface_finder_module"];
-8[fontsize=10, label=< <font color="black"><b>BSA</b></font><br/><font color="black">--bsa-intervals<br align="left"/></font> >, style="dashed", URL="\ref SBL::Modules::T_Buried_surface_area_without_label_module"];
+2[fontsize=10, label=< <font color="black"><b>BIF</b></font><br/><font color="black">--interchains-contacts-only<br align="left"/>--bif-threshold<br align="left"/></font> >, URL="\ref T_Space_filling_model_interface_finder_module"];
+3[fontsize=10, label=< <font color="black"><b>BSA modules (loop over root partner labels)</b></font><br/><font color="black">--bsa-intervals<br align="left"/></font> >, style="dashed"shape="tripleoctagon", URL="\ref SBL::Modules::T_Buried_surface_area_without_label_module"];
 0->2 ;
-0->3 ;
-2->4 ;
-3->4 ;
-0->5 ;
-4->6 ;
-5->6 ;
-6->7 [fontsize=10, label="particles, annotations and labels"];
-7->8 [fontsize=10, label="alpha-complex and partner's labels", color="#000000:#333333:#666666:#999999"];
-7->1 ;
-8->1 ;
+2->3 [fontsize=10, label="alpha-complex and partner's labels"];
+2->1 ;
+3->1 ;
 }
