@@ -9,8 +9,8 @@ V3[rank=3,label="15",shape=box,style=filled,fillcolor="green"];
 V4[rank=2,label="26",shape=box,style=filled,fillcolor="cyan"];
 V5[rank=0,label="40",shape=box,style=filled,fillcolor="purple"];
 V6[rank=1,label="36",shape=box,style=filled,fillcolor="blue"];
-V3 -> V2[label=""];
 V3 -> V1[label=""];
+V3 -> V2[label=""];
 V4 -> V0[label=""];
 V4 -> V3[label=""];
 V5 -> V6[label=""];
@@ -33,7 +33,7 @@ U5 -> U3[label=""];
 U4 -> V5[constraint=false, style=dashed, label="72"]
 U5 -> V6[constraint=false, style=dashed, label="73"]
 U3 -> V4[constraint=false, style=dashed, label="57"]
-U2 -> V1[constraint=false, style=dashed, label="25"]
-U1 -> V2[constraint=false, style=dashed, label="1"]
+U2 -> V2[constraint=false, style=dashed, label="25"]
+U1 -> V1[constraint=false, style=dashed, label="1"]
 U0 -> V0[constraint=false, style=dashed, label="0"]
 }

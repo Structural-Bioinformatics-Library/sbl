@@ -10,7 +10,6 @@ Details for each file:
 -- file 1:
 -- -- Number of models: 1
 -- -- Number of loaded atoms: 2772
--- -- Number of different alternate locations: 0
 -- -- Number of discarded waters: 0
 -- -- Number of discarded hetatoms: 0
 -- -- Number of discarded hydrogens: 677
@@ -109,8 +108,8 @@ End Run
 
 General Statistics:
 Times elapsed for computations (in seconds):
--- Alpha Complex: 0.171
--- Structure Classifier: 0.143
--- Molecular Interfaces Builder: 0.142
-Total: 0.456
+-- Alpha Complex: 0.175
+-- Structure Classifier: 0.147
+-- Molecular Interfaces Builder: 0.133
+Total: 0.455
 
