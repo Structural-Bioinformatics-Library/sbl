@@ -22,11 +22,11 @@
 //                 Tom Dreyfus <tom.dreyfus@inria.fr>
 //                
 //                
-#ifndef _PACKING_MODULE_HPP_
-#define _PACKING_MODULE_HPP_
+#ifndef _SPACE_FILLING_MODEL_PACKING_MODULE_HPP_
+#define _SPACE_FILLING_MODEL_PACKING_MODULE_HPP_
 
 /**
-   \file Packing_module.hpp
+   \file Space_filling_model_packing_module.hpp
 
    \brief Traits class defining the types for encoding the shelling diagram of the binding patches at the interface between two partners.
 
@@ -56,14 +56,14 @@ namespace SBL
   namespace Modules
   {
     template <class ModuleTraits, class BallShellingForest, class Volume>
-    struct T_Packing_module : Module_base
+    struct T_Space_filling_model_packing_module : Module_base
     {
 
       //Types
 
     public:
 
-      typedef T_Packing_module<ModuleTraits, BallShellingForest, Volume>          Self;
+      typedef T_Space_filling_model_packing_module<ModuleTraits, BallShellingForest, Volume>          Self;
 
       typedef Module_base                                                         Base;
 
@@ -90,10 +90,10 @@ namespace SBL
 
   
       //! Constructs the module.
-      inline T_Packing_module(void);
+      inline T_Space_filling_model_packing_module(void);
   
       //! Constructs the module.
-      inline T_Packing_module(const Self& other);
+      inline T_Space_filling_model_packing_module(const Self& other);
 
       inline BallShellingForest*& get_ball_shelling_forest(void);
 
@@ -120,12 +120,12 @@ namespace SBL
     
     private:    
 
-    };//end class T_Packing_module
+    };//end class T_Space_filling_model_packing_module
   
     //Implementation
 
     template <class ModuleTraits, class BallShellingForest, class Volume>
-    class T_Packing_module<ModuleTraits, BallShellingForest, Volume>::
+    class T_Space_filling_model_packing_module<ModuleTraits, BallShellingForest, Volume>::
       Packing_particle_oserialization
     {
       typename Alpha_complex::Vertex_handle  m_vertex;
@@ -166,7 +166,7 @@ namespace SBL
     };//end class Packing_particle_oserialization
 
     template <class ModuleTraits, class BallShellingForest, class Volume>
-    class T_Packing_module<ModuleTraits, BallShellingForest, Volume>::
+    class T_Space_filling_model_packing_module<ModuleTraits, BallShellingForest, Volume>::
       Packing_oserialization
     {
 
@@ -213,8 +213,8 @@ namespace SBL
     };//end class Packing_oserialization
 
     template <class ModuleTraits, class BallShellingForest, class Volume>
-    T_Packing_module<ModuleTraits, BallShellingForest, Volume>::
-    T_Packing_module(void)
+    T_Space_filling_model_packing_module<ModuleTraits, BallShellingForest, Volume>::
+    T_Space_filling_model_packing_module(void)
       : Base(),
 	m_ball_shelling_forest(NULL),
 	m_volume(NULL)
@@ -222,8 +222,8 @@ namespace SBL
     }
 
     template <class ModuleTraits, class BallShellingForest, class Volume>
-    T_Packing_module<ModuleTraits, BallShellingForest, Volume>::
-    T_Packing_module(const Self& other)
+    T_Space_filling_model_packing_module<ModuleTraits, BallShellingForest, Volume>::
+    T_Space_filling_model_packing_module(const Self& other)
       : Base(),
 	m_ball_shelling_forest(other.m_ball_shelling_forest),
 	m_volume(other.m_volume)
@@ -231,8 +231,8 @@ namespace SBL
     }
 
     template <class ModuleTraits, class BallShellingForest, class Volume>
-    T_Packing_module<ModuleTraits, BallShellingForest, Volume>*
-    T_Packing_module<ModuleTraits, BallShellingForest, Volume>::
+    T_Space_filling_model_packing_module<ModuleTraits, BallShellingForest, Volume>*
+    T_Space_filling_model_packing_module<ModuleTraits, BallShellingForest, Volume>::
     clone(void)const
     {
       return new Self(*this);
@@ -240,28 +240,28 @@ namespace SBL
 
     template <class ModuleTraits, class BallShellingForest, class Volume>
     BallShellingForest*&
-    T_Packing_module<ModuleTraits, BallShellingForest, Volume>::get_ball_shelling_forest(void)
+    T_Space_filling_model_packing_module<ModuleTraits, BallShellingForest, Volume>::get_ball_shelling_forest(void)
     {
       return this->m_ball_shelling_forest;
     }
 
     template <class ModuleTraits, class BallShellingForest, class Volume>
     Volume*&
-    T_Packing_module<ModuleTraits, BallShellingForest, Volume>::get_volume(void)
+    T_Space_filling_model_packing_module<ModuleTraits, BallShellingForest, Volume>::get_volume(void)
     {
       return this->m_volume;
     }
 
     template <class ModuleTraits, class BallShellingForest, class Volume>
     void
-    T_Packing_module<ModuleTraits, BallShellingForest, Volume>::
+    T_Space_filling_model_packing_module<ModuleTraits, BallShellingForest, Volume>::
     run(bool verbose, std::ostream& out)
     {
     }
 
     template <class ModuleTraits, class BallShellingForest, class Volume>
     void
-    T_Packing_module<ModuleTraits, BallShellingForest, Volume>::
+    T_Space_filling_model_packing_module<ModuleTraits, BallShellingForest, Volume>::
     statistics(std::ostream& out)
     {
       if(this->m_ball_shelling_forest == NULL)
@@ -311,7 +311,7 @@ namespace SBL
 
     template <class ModuleTraits, class BallShellingForest, class Volume>
     void
-    T_Packing_module<ModuleTraits, BallShellingForest, Volume>::
+    T_Space_filling_model_packing_module<ModuleTraits, BallShellingForest, Volume>::
     report(const std::string& prefix)
     {
       std::string file_name = prefix + "_packing.xml";
@@ -328,10 +328,10 @@ namespace SBL
 
     template <class ModuleTraits, class BallShellingForest, class Volume>
     std::string
-    T_Packing_module<ModuleTraits, BallShellingForest, Volume>::
+    T_Space_filling_model_packing_module<ModuleTraits, BallShellingForest, Volume>::
     get_name(void)const
     {
-      return "T_Packing_module";
+      return "T_Space_filling_model_packing_module";
     }
 
   }

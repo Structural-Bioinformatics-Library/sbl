@@ -193,7 +193,11 @@ namespace SBL
       //! List of discarded hydrogens for each loaded PDB file.
       std::vector<int>                                m_h_discarded;
 
-      std::vector<int>                                m_num_altlocs;
+      std::vector<std::set<char> >                    m_altlocs;
+
+      std::vector<std::vector<std::string> >          m_atoms_altlocs;
+
+      std::vector<char>                               m_selected_altlocs;
 
       //! File listing PDB file names.
       static std::string                                 s_file_name_list;
@@ -616,11 +620,11 @@ namespace SBL
 
 	("alternate,a",
 	 boost::program_options::value<char>(&Self::s_alternate_selected)->default_value(' '),
-	 "Alternate coordinates: alternative to be used (char).")
+	 "Alternate coordinates: alternative to be used (default is : first found is used).")
 
 	("occupancy-policy,p", 
 	 boost::program_options::value<unsigned>(&Self::s_occupancy_mode)->default_value(2), 
-	 "Selection policy for atoms with occupancy not equal to 1.\nAllowed values are:\n -p 1 (all) \n -p 2 (forbbiden, default)\n -p 3 (none)\n -p 4 (max)\n -p 5 (min)\n")
+	 "Selection policy for atoms with no alternate location and occupancy not equal to 1.\nAllowed values are:\n -p 1 (all) \n -p 2 (forbbiden, default)\n -p 3 (none)\n -p 4 (max)\n -p 5 (min)\n")
 
 	("B-factor-limit,B",
 	 boost::program_options::value<double>(&Self::s_water_B_factor_limit)->default_value(80),
@@ -837,7 +841,9 @@ namespace SBL
       this->m_htm_discarded.push_back(reader.htm_discarded);
       this->m_h_discarded.push_back(reader.h_discarded);
       this->m_hoh_discarded.push_back(reader.hoh_discarded);
-      this->m_num_altlocs.push_back(reader.altlocs.size());
+      this->m_altlocs.push_back(reader.altlocs);
+      this->m_atoms_altlocs.push_back(reader.atoms_altlocs);
+      this->m_selected_altlocs.push_back(reader.selected_altloc);
 
       return reading_ok;
     }
@@ -915,22 +921,24 @@ namespace SBL
 
 
 	  //if an atom has different alternate locations, we show it:
-	  bool has_alternate_locations = false;
-	  for(typename ESBTLMolecularSystem::Model::Atoms_iterator it = this->get_data(i).get_model(this->get_model_number()).atoms_begin();
-	      it != this->get_data(i).get_model(this->get_model_number()).atoms_end(); it++)
+	  if(this->m_altlocs[i].empty())
+	    out << "-- -- No alternate location" << std::endl;
+	  else
 	    {
-	      if((*it).alternate_location() != ' ')
+	      out << "-- -- " << this->m_altlocs[i].size() << " alternate locations:";
+	      for(typename std::set<char>::const_iterator it = this->m_altlocs[i].begin(); it != this->m_altlocs[i].end(); it++)
+		out << " " << *it;
+	      out << std::endl;
+	      out << "-- -- Selected alternate location: " << this->m_selected_altlocs[i] << std::endl;	      
+	      out << "-- -- " << this->m_atoms_altlocs[i].size() << " atoms with alternate locations:" << std::endl;
+	      if(!this->m_atoms_altlocs[i].empty())
 		{
-		  if(!has_alternate_locations)
-		    {
-		      out << "-- -- Atoms with alternate locations:"  << std::endl;
-		      has_alternate_locations = true;
-		    }
-		  out << "        " << (*it).alternate_location() << ": "<< ESBTL::PDB::get_atom_pdb_reduced_format(*it) << std::endl; 
+		  for(unsigned j = 0; j < this->m_atoms_altlocs[i].size(); j++)
+		    out << this->m_atoms_altlocs[i][j] << std::endl; 
 		}
 	    }
 	}
-
+      
     }
 
   }//end namespace Models

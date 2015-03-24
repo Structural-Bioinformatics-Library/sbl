@@ -17,7 +17,6 @@ End Run
 
 General Statistics:
 Times elapsed for computations (in seconds):
--- Atom Shelling Forests Loader: 0.014
--- Shelling Forests Comparison: 0.661
-Total: 0.675
+-- Shelling Forests Comparison: 0.666
+Total: 0.666
 

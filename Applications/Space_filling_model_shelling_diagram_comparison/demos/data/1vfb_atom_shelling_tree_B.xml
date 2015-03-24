@@ -13,10 +13,10 @@
 		<vertex_property></vertex_property>
 		<vertex_property></vertex_property>
 		<u>3</u>
-		<v>2</v>
+		<v>1</v>
 		<edge_property class_id="3" tracking_level="0" version="0"></edge_property>
 		<u>3</u>
-		<v>1</v>
+		<v>2</v>
 		<edge_property></edge_property>
 		<u>4</u>
 		<v>0</v>
@@ -61,9 +61,13 @@
 			<element>N</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>8224</index>
-			<radius>1.6499999999999999</radius>
-			<annotated_name>Nhbd</annotated_name>
+			<index>2677</index>
+			<annotations class_id="7" tracking_level="0" version="0">
+				<count>0</count>
+				<item_version>0</item_version>
+				<radius>3.0499999999999998</radius>
+				<name>Nhbd</name>
+			</annotations>
 		</item>
 	</cells_of_shell>
 	<shelling_order_of_shell>5</shelling_order_of_shell>
@@ -87,9 +91,13 @@
 			<element>O</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>8178</index>
-			<radius>1.3999999999999999</radius>
-			<annotated_name>Opep</annotated_name>
+			<index>2631</index>
+			<annotations>
+				<count>0</count>
+				<item_version>0</item_version>
+				<radius>2.7999999999999998</radius>
+				<name>Opep</name>
+			</annotations>
 		</item>
 	</cells_of_shell>
 	<shelling_order_of_shell>5</shelling_order_of_shell>
@@ -113,9 +121,13 @@
 			<element>C</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>7500</index>
-			<radius>1.76</radius>
-			<annotated_name>Caro</annotated_name>
+			<index>1960</index>
+			<annotations>
+				<count>0</count>
+				<item_version>0</item_version>
+				<radius>3.1600000000000001</radius>
+				<name>Caro</name>
+			</annotations>
 		</item>
 	</cells_of_shell>
 	<shelling_order_of_shell>4</shelling_order_of_shell>
@@ -139,9 +151,13 @@
 			<element>C</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>8249</index>
-			<radius>1.8700000000000001</radius>
-			<annotated_name>Cali</annotated_name>
+			<index>2702</index>
+			<annotations>
+				<count>0</count>
+				<item_version>0</item_version>
+				<radius>3.27</radius>
+				<name>Cali</name>
+			</annotations>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -160,9 +176,13 @@
 			<element>C</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>8217</index>
-			<radius>1.8700000000000001</radius>
-			<annotated_name>Cali</annotated_name>
+			<index>2670</index>
+			<annotations>
+				<count>0</count>
+				<item_version>0</item_version>
+				<radius>3.27</radius>
+				<name>Cali</name>
+			</annotations>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -181,9 +201,13 @@
 			<element>C</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>8215</index>
-			<radius>1.8700000000000001</radius>
-			<annotated_name>Cali</annotated_name>
+			<index>2668</index>
+			<annotations>
+				<count>0</count>
+				<item_version>0</item_version>
+				<radius>3.27</radius>
+				<name>Cali</name>
+			</annotations>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -202,9 +226,13 @@
 			<element>C</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>8214</index>
-			<radius>1.8700000000000001</radius>
-			<annotated_name>Cali</annotated_name>
+			<index>2667</index>
+			<annotations>
+				<count>0</count>
+				<item_version>0</item_version>
+				<radius>3.27</radius>
+				<name>Cali</name>
+			</annotations>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -223,9 +251,13 @@
 			<element>N</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>8190</index>
-			<radius>1.6499999999999999</radius>
-			<annotated_name>Nhbd</annotated_name>
+			<index>2643</index>
+			<annotations>
+				<count>0</count>
+				<item_version>0</item_version>
+				<radius>3.0499999999999998</radius>
+				<name>Nhbd</name>
+			</annotations>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -244,9 +276,13 @@
 			<element>C</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>8182</index>
-			<radius>1.8700000000000001</radius>
-			<annotated_name>Cali</annotated_name>
+			<index>2635</index>
+			<annotations>
+				<count>0</count>
+				<item_version>0</item_version>
+				<radius>3.27</radius>
+				<name>Cali</name>
+			</annotations>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -265,9 +301,13 @@
 			<element>N</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>7502</index>
-			<radius>1.6499999999999999</radius>
-			<annotated_name>Nhbd</annotated_name>
+			<index>1962</index>
+			<annotations>
+				<count>0</count>
+				<item_version>0</item_version>
+				<radius>3.0499999999999998</radius>
+				<name>Nhbd</name>
+			</annotations>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -286,9 +326,13 @@
 			<element>O</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>7501</index>
-			<radius>1.3999999999999999</radius>
-			<annotated_name>Ohbd</annotated_name>
+			<index>1961</index>
+			<annotations>
+				<count>0</count>
+				<item_version>0</item_version>
+				<radius>2.7999999999999998</radius>
+				<name>Ohbd</name>
+			</annotations>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -307,9 +351,13 @@
 			<element>N</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>7491</index>
-			<radius>1.6499999999999999</radius>
-			<annotated_name>Nhbd</annotated_name>
+			<index>1951</index>
+			<annotations>
+				<count>0</count>
+				<item_version>0</item_version>
+				<radius>3.0499999999999998</radius>
+				<name>Nhbd</name>
+			</annotations>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -328,9 +376,13 @@
 			<element>O</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>7482</index>
-			<radius>1.3999999999999999</radius>
-			<annotated_name>Ohbd</annotated_name>
+			<index>1942</index>
+			<annotations>
+				<count>0</count>
+				<item_version>0</item_version>
+				<radius>2.7999999999999998</radius>
+				<name>Ohbd</name>
+			</annotations>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -349,9 +401,13 @@
 			<element>C</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>7472</index>
-			<radius>1.76</radius>
-			<annotated_name>Caro</annotated_name>
+			<index>1932</index>
+			<annotations>
+				<count>0</count>
+				<item_version>0</item_version>
+				<radius>3.1600000000000001</radius>
+				<name>Caro</name>
+			</annotations>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -370,9 +426,13 @@
 			<element>C</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>7471</index>
-			<radius>1.76</radius>
-			<annotated_name>Caro</annotated_name>
+			<index>1931</index>
+			<annotations>
+				<count>0</count>
+				<item_version>0</item_version>
+				<radius>3.1600000000000001</radius>
+				<name>Caro</name>
+			</annotations>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -391,9 +451,13 @@
 			<element>C</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>7470</index>
-			<radius>1.76</radius>
-			<annotated_name>Caro</annotated_name>
+			<index>1930</index>
+			<annotations>
+				<count>0</count>
+				<item_version>0</item_version>
+				<radius>3.1600000000000001</radius>
+				<name>Caro</name>
+			</annotations>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -412,9 +476,13 @@
 			<element>C</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>7463</index>
-			<radius>1.76</radius>
-			<annotated_name>Cpep</annotated_name>
+			<index>1923</index>
+			<annotations>
+				<count>0</count>
+				<item_version>0</item_version>
+				<radius>3.1600000000000001</radius>
+				<name>Cpep</name>
+			</annotations>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -433,9 +501,13 @@
 			<element>C</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>7466</index>
-			<radius>1.8700000000000001</radius>
-			<annotated_name>Cali</annotated_name>
+			<index>1926</index>
+			<annotations>
+				<count>0</count>
+				<item_version>0</item_version>
+				<radius>3.27</radius>
+				<name>Cali</name>
+			</annotations>
 		</item>
 	</cells_of_shell>
 	<shelling_order_of_shell>3</shelling_order_of_shell>
@@ -459,9 +531,13 @@
 			<element>C</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>8251</index>
-			<radius>1.8700000000000001</radius>
-			<annotated_name>Cali</annotated_name>
+			<index>2704</index>
+			<annotations>
+				<count>0</count>
+				<item_version>0</item_version>
+				<radius>3.27</radius>
+				<name>Cali</name>
+			</annotations>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -480,9 +556,13 @@
 			<element>O</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>8223</index>
-			<radius>1.3999999999999999</radius>
-			<annotated_name>Ohbd</annotated_name>
+			<index>2676</index>
+			<annotations>
+				<count>0</count>
+				<item_version>0</item_version>
+				<radius>2.7999999999999998</radius>
+				<name>Ohbd</name>
+			</annotations>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -501,9 +581,13 @@
 			<element>C</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>8222</index>
-			<radius>1.76</radius>
-			<annotated_name>Caro</annotated_name>
+			<index>2675</index>
+			<annotations>
+				<count>0</count>
+				<item_version>0</item_version>
+				<radius>3.1600000000000001</radius>
+				<name>Caro</name>
+			</annotations>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -522,9 +606,13 @@
 			<element>C</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>8221</index>
-			<radius>1.8700000000000001</radius>
-			<annotated_name>Cali</annotated_name>
+			<index>2674</index>
+			<annotations>
+				<count>0</count>
+				<item_version>0</item_version>
+				<radius>3.27</radius>
+				<name>Cali</name>
+			</annotations>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -543,9 +631,13 @@
 			<element>C</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>8220</index>
-			<radius>1.8700000000000001</radius>
-			<annotated_name>Cali</annotated_name>
+			<index>2673</index>
+			<annotations>
+				<count>0</count>
+				<item_version>0</item_version>
+				<radius>3.27</radius>
+				<name>Cali</name>
+			</annotations>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -564,9 +656,13 @@
 			<element>N</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>8216</index>
-			<radius>1.6499999999999999</radius>
-			<annotated_name>Nhbd</annotated_name>
+			<index>2669</index>
+			<annotations>
+				<count>0</count>
+				<item_version>0</item_version>
+				<radius>3.0499999999999998</radius>
+				<name>Nhbd</name>
+			</annotations>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -585,9 +681,13 @@
 			<element>N</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>8209</index>
-			<radius>1.6499999999999999</radius>
-			<annotated_name>Nhbd</annotated_name>
+			<index>2662</index>
+			<annotations>
+				<count>0</count>
+				<item_version>0</item_version>
+				<radius>3.0499999999999998</radius>
+				<name>Nhbd</name>
+			</annotations>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -606,9 +706,13 @@
 			<element>O</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>8197</index>
-			<radius>1.3999999999999999</radius>
-			<annotated_name>Opep</annotated_name>
+			<index>2650</index>
+			<annotations>
+				<count>0</count>
+				<item_version>0</item_version>
+				<radius>2.7999999999999998</radius>
+				<name>Opep</name>
+			</annotations>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -627,9 +731,13 @@
 			<element>O</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>8193</index>
-			<radius>1.3999999999999999</radius>
-			<annotated_name>Opep</annotated_name>
+			<index>2646</index>
+			<annotations>
+				<count>0</count>
+				<item_version>0</item_version>
+				<radius>2.7999999999999998</radius>
+				<name>Opep</name>
+			</annotations>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -648,9 +756,13 @@
 			<element>C</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>8192</index>
-			<radius>1.76</radius>
-			<annotated_name>Cpep</annotated_name>
+			<index>2645</index>
+			<annotations>
+				<count>0</count>
+				<item_version>0</item_version>
+				<radius>3.1600000000000001</radius>
+				<name>Cpep</name>
+			</annotations>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -669,9 +781,13 @@
 			<element>C</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>8191</index>
-			<radius>1.8700000000000001</radius>
-			<annotated_name>Cali</annotated_name>
+			<index>2644</index>
+			<annotations>
+				<count>0</count>
+				<item_version>0</item_version>
+				<radius>3.27</radius>
+				<name>Cali</name>
+			</annotations>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -690,9 +806,13 @@
 			<element>C</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>8186</index>
-			<radius>1.8700000000000001</radius>
-			<annotated_name>Cali</annotated_name>
+			<index>2639</index>
+			<annotations>
+				<count>0</count>
+				<item_version>0</item_version>
+				<radius>3.27</radius>
+				<name>Cali</name>
+			</annotations>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -711,9 +831,13 @@
 			<element>C</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>8183</index>
-			<radius>1.76</radius>
-			<annotated_name>Cpep</annotated_name>
+			<index>2636</index>
+			<annotations>
+				<count>0</count>
+				<item_version>0</item_version>
+				<radius>3.1600000000000001</radius>
+				<name>Cpep</name>
+			</annotations>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -732,9 +856,13 @@
 			<element>C</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>8142</index>
-			<radius>1.76</radius>
-			<annotated_name>Caro</annotated_name>
+			<index>2595</index>
+			<annotations>
+				<count>0</count>
+				<item_version>0</item_version>
+				<radius>3.1600000000000001</radius>
+				<name>Caro</name>
+			</annotations>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -753,9 +881,13 @@
 			<element>C</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>7490</index>
-			<radius>1.8700000000000001</radius>
-			<annotated_name>Cali</annotated_name>
+			<index>1950</index>
+			<annotations>
+				<count>0</count>
+				<item_version>0</item_version>
+				<radius>3.27</radius>
+				<name>Cali</name>
+			</annotations>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -774,9 +906,13 @@
 			<element>C</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>7487</index>
-			<radius>1.8700000000000001</radius>
-			<annotated_name>Cali</annotated_name>
+			<index>1947</index>
+			<annotations>
+				<count>0</count>
+				<item_version>0</item_version>
+				<radius>3.27</radius>
+				<name>Cali</name>
+			</annotations>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -795,9 +931,13 @@
 			<element>N</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>7483</index>
-			<radius>1.6499999999999999</radius>
-			<annotated_name>Nhbd</annotated_name>
+			<index>1943</index>
+			<annotations>
+				<count>0</count>
+				<item_version>0</item_version>
+				<radius>3.0499999999999998</radius>
+				<name>Nhbd</name>
+			</annotations>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -816,9 +956,13 @@
 			<element>C</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>7481</index>
-			<radius>1.8700000000000001</radius>
-			<annotated_name>Cali</annotated_name>
+			<index>1941</index>
+			<annotations>
+				<count>0</count>
+				<item_version>0</item_version>
+				<radius>3.27</radius>
+				<name>Cali</name>
+			</annotations>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -837,9 +981,13 @@
 			<element>N</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>7477</index>
-			<radius>1.6499999999999999</radius>
-			<annotated_name>Nhbd</annotated_name>
+			<index>1937</index>
+			<annotations>
+				<count>0</count>
+				<item_version>0</item_version>
+				<radius>3.0499999999999998</radius>
+				<name>Nhbd</name>
+			</annotations>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -858,9 +1006,13 @@
 			<element>C</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>7475</index>
-			<radius>1.76</radius>
-			<annotated_name>Caro</annotated_name>
+			<index>1935</index>
+			<annotations>
+				<count>0</count>
+				<item_version>0</item_version>
+				<radius>3.1600000000000001</radius>
+				<name>Caro</name>
+			</annotations>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -879,9 +1031,13 @@
 			<element>C</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>7474</index>
-			<radius>1.76</radius>
-			<annotated_name>Caro</annotated_name>
+			<index>1934</index>
+			<annotations>
+				<count>0</count>
+				<item_version>0</item_version>
+				<radius>3.1600000000000001</radius>
+				<name>Caro</name>
+			</annotations>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -900,9 +1056,13 @@
 			<element>C</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>7473</index>
-			<radius>1.76</radius>
-			<annotated_name>Caro</annotated_name>
+			<index>1933</index>
+			<annotations>
+				<count>0</count>
+				<item_version>0</item_version>
+				<radius>3.1600000000000001</radius>
+				<name>Caro</name>
+			</annotations>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -921,9 +1081,13 @@
 			<element>O</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>7464</index>
-			<radius>1.3999999999999999</radius>
-			<annotated_name>Opep</annotated_name>
+			<index>1924</index>
+			<annotations>
+				<count>0</count>
+				<item_version>0</item_version>
+				<radius>2.7999999999999998</radius>
+				<name>Opep</name>
+			</annotations>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -942,9 +1106,13 @@
 			<element>C</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>7462</index>
-			<radius>1.8700000000000001</radius>
-			<annotated_name>Cali</annotated_name>
+			<index>1922</index>
+			<annotations>
+				<count>0</count>
+				<item_version>0</item_version>
+				<radius>3.27</radius>
+				<name>Cali</name>
+			</annotations>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -963,9 +1131,13 @@
 			<element>C</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>7452</index>
-			<radius>1.76</radius>
-			<annotated_name>Cpep</annotated_name>
+			<index>1912</index>
+			<annotations>
+				<count>0</count>
+				<item_version>0</item_version>
+				<radius>3.1600000000000001</radius>
+				<name>Cpep</name>
+			</annotations>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -984,9 +1156,13 @@
 			<element>O</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>7453</index>
-			<radius>1.3999999999999999</radius>
-			<annotated_name>Opep</annotated_name>
+			<index>1913</index>
+			<annotations>
+				<count>0</count>
+				<item_version>0</item_version>
+				<radius>2.7999999999999998</radius>
+				<name>Opep</name>
+			</annotations>
 		</item>
 	</cells_of_shell>
 	<shelling_order_of_shell>1</shelling_order_of_shell>
@@ -1010,9 +1186,13 @@
 			<element>O</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>8292</index>
-			<radius>1.3999999999999999</radius>
-			<annotated_name>Ohbd</annotated_name>
+			<index>2745</index>
+			<annotations>
+				<count>0</count>
+				<item_version>0</item_version>
+				<radius>2.7999999999999998</radius>
+				<name>Ohbd</name>
+			</annotations>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -1031,9 +1211,13 @@
 			<element>O</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>8287</index>
-			<radius>1.3999999999999999</radius>
-			<annotated_name>Opep</annotated_name>
+			<index>2740</index>
+			<annotations>
+				<count>0</count>
+				<item_version>0</item_version>
+				<radius>2.7999999999999998</radius>
+				<name>Opep</name>
+			</annotations>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -1052,9 +1236,13 @@
 			<element>C</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>8286</index>
-			<radius>1.76</radius>
-			<annotated_name>Cpep</annotated_name>
+			<index>2739</index>
+			<annotations>
+				<count>0</count>
+				<item_version>0</item_version>
+				<radius>3.1600000000000001</radius>
+				<name>Cpep</name>
+			</annotations>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -1073,9 +1261,13 @@
 			<element>O</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>8270</index>
-			<radius>1.3999999999999999</radius>
-			<annotated_name>Opep</annotated_name>
+			<index>2723</index>
+			<annotations>
+				<count>0</count>
+				<item_version>0</item_version>
+				<radius>2.7999999999999998</radius>
+				<name>Opep</name>
+			</annotations>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -1094,9 +1286,13 @@
 			<element>C</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>8265</index>
-			<radius>1.76</radius>
-			<annotated_name>Cpep</annotated_name>
+			<index>2718</index>
+			<annotations>
+				<count>0</count>
+				<item_version>0</item_version>
+				<radius>3.1600000000000001</radius>
+				<name>Cpep</name>
+			</annotations>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -1115,9 +1311,13 @@
 			<element>C</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>8264</index>
-			<radius>1.8700000000000001</radius>
-			<annotated_name>Cali</annotated_name>
+			<index>2717</index>
+			<annotations>
+				<count>0</count>
+				<item_version>0</item_version>
+				<radius>3.27</radius>
+				<name>Cali</name>
+			</annotations>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -1136,9 +1336,13 @@
 			<element>N</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>8263</index>
-			<radius>1.6499999999999999</radius>
-			<annotated_name>Nhbd</annotated_name>
+			<index>2716</index>
+			<annotations>
+				<count>0</count>
+				<item_version>0</item_version>
+				<radius>3.0499999999999998</radius>
+				<name>Nhbd</name>
+			</annotations>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -1157,9 +1361,13 @@
 			<element>N</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>8262</index>
-			<radius>1.5</radius>
-			<annotated_name>NchP</annotated_name>
+			<index>2715</index>
+			<annotations>
+				<count>0</count>
+				<item_version>0</item_version>
+				<radius>2.8999999999999999</radius>
+				<name>NchP</name>
+			</annotations>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -1178,9 +1386,13 @@
 			<element>C</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>8260</index>
-			<radius>1.76</radius>
-			<annotated_name>Caro</annotated_name>
+			<index>2713</index>
+			<annotations>
+				<count>0</count>
+				<item_version>0</item_version>
+				<radius>3.1600000000000001</radius>
+				<name>Caro</name>
+			</annotations>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -1199,9 +1411,13 @@
 			<element>C</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>8256</index>
-			<radius>1.8700000000000001</radius>
-			<annotated_name>Cali</annotated_name>
+			<index>2709</index>
+			<annotations>
+				<count>0</count>
+				<item_version>0</item_version>
+				<radius>3.27</radius>
+				<name>Cali</name>
+			</annotations>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -1220,9 +1436,13 @@
 			<element>O</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>8208</index>
-			<radius>1.3999999999999999</radius>
-			<annotated_name>OchM</annotated_name>
+			<index>2661</index>
+			<annotations>
+				<count>0</count>
+				<item_version>0</item_version>
+				<radius>2.7999999999999998</radius>
+				<name>OchM</name>
+			</annotations>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -1241,9 +1461,13 @@
 			<element>C</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>8205</index>
-			<radius>1.8700000000000001</radius>
-			<annotated_name>Cali</annotated_name>
+			<index>2658</index>
+			<annotations>
+				<count>0</count>
+				<item_version>0</item_version>
+				<radius>3.27</radius>
+				<name>Cali</name>
+			</annotations>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -1262,9 +1486,13 @@
 			<element>C</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>8203</index>
-			<radius>1.76</radius>
-			<annotated_name>Cpep</annotated_name>
+			<index>2656</index>
+			<annotations>
+				<count>0</count>
+				<item_version>0</item_version>
+				<radius>3.1600000000000001</radius>
+				<name>Cpep</name>
+			</annotations>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -1283,9 +1511,13 @@
 			<element>N</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>8201</index>
-			<radius>1.6499999999999999</radius>
-			<annotated_name>Nhbd</annotated_name>
+			<index>2654</index>
+			<annotations>
+				<count>0</count>
+				<item_version>0</item_version>
+				<radius>3.0499999999999998</radius>
+				<name>Nhbd</name>
+			</annotations>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -1304,9 +1536,13 @@
 			<element>C</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>8198</index>
-			<radius>1.8700000000000001</radius>
-			<annotated_name>Cali</annotated_name>
+			<index>2651</index>
+			<annotations>
+				<count>0</count>
+				<item_version>0</item_version>
+				<radius>3.27</radius>
+				<name>Cali</name>
+			</annotations>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -1325,9 +1561,13 @@
 			<element>N</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>8189</index>
-			<radius>1.5</radius>
-			<annotated_name>NchP</annotated_name>
+			<index>2642</index>
+			<annotations>
+				<count>0</count>
+				<item_version>0</item_version>
+				<radius>2.8999999999999999</radius>
+				<name>NchP</name>
+			</annotations>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -1346,9 +1586,13 @@
 			<element>O</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>8167</index>
-			<radius>1.3999999999999999</radius>
-			<annotated_name>Opep</annotated_name>
+			<index>2620</index>
+			<annotations>
+				<count>0</count>
+				<item_version>0</item_version>
+				<radius>2.7999999999999998</radius>
+				<name>Opep</name>
+			</annotations>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -1367,9 +1611,13 @@
 			<element>C</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>8165</index>
-			<radius>1.8700000000000001</radius>
-			<annotated_name>Cali</annotated_name>
+			<index>2618</index>
+			<annotations>
+				<count>0</count>
+				<item_version>0</item_version>
+				<radius>3.27</radius>
+				<name>Cali</name>
+			</annotations>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -1388,9 +1636,13 @@
 			<element>O</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>8159</index>
-			<radius>1.3999999999999999</radius>
-			<annotated_name>Opep</annotated_name>
+			<index>2612</index>
+			<annotations>
+				<count>0</count>
+				<item_version>0</item_version>
+				<radius>2.7999999999999998</radius>
+				<name>Opep</name>
+			</annotations>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -1409,9 +1661,13 @@
 			<element>C</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>8157</index>
-			<radius>1.8700000000000001</radius>
-			<annotated_name>Cali</annotated_name>
+			<index>2610</index>
+			<annotations>
+				<count>0</count>
+				<item_version>0</item_version>
+				<radius>3.27</radius>
+				<name>Cali</name>
+			</annotations>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -1430,9 +1686,13 @@
 			<element>C</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>8151</index>
-			<radius>1.8700000000000001</radius>
-			<annotated_name>Cali</annotated_name>
+			<index>2604</index>
+			<annotations>
+				<count>0</count>
+				<item_version>0</item_version>
+				<radius>3.27</radius>
+				<name>Cali</name>
+			</annotations>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -1451,9 +1711,13 @@
 			<element>C</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>8150</index>
-			<radius>1.8700000000000001</radius>
-			<annotated_name>Cali</annotated_name>
+			<index>2603</index>
+			<annotations>
+				<count>0</count>
+				<item_version>0</item_version>
+				<radius>3.27</radius>
+				<name>Cali</name>
+			</annotations>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -1472,9 +1736,13 @@
 			<element>O</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>8148</index>
-			<radius>1.3999999999999999</radius>
-			<annotated_name>Opep</annotated_name>
+			<index>2601</index>
+			<annotations>
+				<count>0</count>
+				<item_version>0</item_version>
+				<radius>2.7999999999999998</radius>
+				<name>Opep</name>
+			</annotations>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -1493,9 +1761,13 @@
 			<element>N</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>8099</index>
-			<radius>1.6499999999999999</radius>
-			<annotated_name>Nhbd</annotated_name>
+			<index>2552</index>
+			<annotations>
+				<count>0</count>
+				<item_version>0</item_version>
+				<radius>3.0499999999999998</radius>
+				<name>Nhbd</name>
+			</annotations>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -1514,9 +1786,13 @@
 			<element>N</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>8079</index>
-			<radius>1.6499999999999999</radius>
-			<annotated_name>Nhbd</annotated_name>
+			<index>2532</index>
+			<annotations>
+				<count>0</count>
+				<item_version>0</item_version>
+				<radius>3.0499999999999998</radius>
+				<name>Nhbd</name>
+			</annotations>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -1535,9 +1811,13 @@
 			<element>O</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>8078</index>
-			<radius>1.3999999999999999</radius>
-			<annotated_name>Ohbd</annotated_name>
+			<index>2531</index>
+			<annotations>
+				<count>0</count>
+				<item_version>0</item_version>
+				<radius>2.7999999999999998</radius>
+				<name>Ohbd</name>
+			</annotations>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -1556,9 +1836,13 @@
 			<element>C</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>8077</index>
-			<radius>1.76</radius>
-			<annotated_name>Caro</annotated_name>
+			<index>2530</index>
+			<annotations>
+				<count>0</count>
+				<item_version>0</item_version>
+				<radius>3.1600000000000001</radius>
+				<name>Caro</name>
+			</annotations>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -1577,9 +1861,13 @@
 			<element>O</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>8075</index>
-			<radius>1.3999999999999999</radius>
-			<annotated_name>Opep</annotated_name>
+			<index>2528</index>
+			<annotations>
+				<count>0</count>
+				<item_version>0</item_version>
+				<radius>2.7999999999999998</radius>
+				<name>Opep</name>
+			</annotations>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -1598,9 +1886,13 @@
 			<element>C</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>8074</index>
-			<radius>1.76</radius>
-			<annotated_name>Cpep</annotated_name>
+			<index>2527</index>
+			<annotations>
+				<count>0</count>
+				<item_version>0</item_version>
+				<radius>3.1600000000000001</radius>
+				<name>Cpep</name>
+			</annotations>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -1619,9 +1911,13 @@
 			<element>N</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>8068</index>
-			<radius>1.6499999999999999</radius>
-			<annotated_name>Nhbd</annotated_name>
+			<index>2521</index>
+			<annotations>
+				<count>0</count>
+				<item_version>0</item_version>
+				<radius>3.0499999999999998</radius>
+				<name>Nhbd</name>
+			</annotations>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -1640,9 +1936,13 @@
 			<element>C</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>8061</index>
-			<radius>1.8700000000000001</radius>
-			<annotated_name>Cali</annotated_name>
+			<index>2514</index>
+			<annotations>
+				<count>0</count>
+				<item_version>0</item_version>
+				<radius>3.27</radius>
+				<name>Cali</name>
+			</annotations>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -1661,9 +1961,13 @@
 			<element>C</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>7456</index>
-			<radius>1.8700000000000001</radius>
-			<annotated_name>Cali</annotated_name>
+			<index>1916</index>
+			<annotations>
+				<count>0</count>
+				<item_version>0</item_version>
+				<radius>3.27</radius>
+				<name>Cali</name>
+			</annotations>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -1682,9 +1986,13 @@
 			<element>N</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>7450</index>
-			<radius>1.6499999999999999</radius>
-			<annotated_name>Nhbd</annotated_name>
+			<index>1910</index>
+			<annotations>
+				<count>0</count>
+				<item_version>0</item_version>
+				<radius>3.0499999999999998</radius>
+				<name>Nhbd</name>
+			</annotations>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -1703,9 +2011,13 @@
 			<element>C</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>7434</index>
-			<radius>1.8700000000000001</radius>
-			<annotated_name>Cali</annotated_name>
+			<index>1894</index>
+			<annotations>
+				<count>0</count>
+				<item_version>0</item_version>
+				<radius>3.27</radius>
+				<name>Cali</name>
+			</annotations>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -1724,9 +2036,13 @@
 			<element>O</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>7433</index>
-			<radius>1.3999999999999999</radius>
-			<annotated_name>Opep</annotated_name>
+			<index>1893</index>
+			<annotations>
+				<count>0</count>
+				<item_version>0</item_version>
+				<radius>2.7999999999999998</radius>
+				<name>Opep</name>
+			</annotations>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -1745,9 +2061,13 @@
 			<element>C</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>7426</index>
-			<radius>1.8700000000000001</radius>
-			<annotated_name>Cali</annotated_name>
+			<index>1886</index>
+			<annotations>
+				<count>0</count>
+				<item_version>0</item_version>
+				<radius>3.27</radius>
+				<name>Cali</name>
+			</annotations>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -1766,9 +2086,13 @@
 			<element>O</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>7425</index>
-			<radius>1.3999999999999999</radius>
-			<annotated_name>Opep</annotated_name>
+			<index>1885</index>
+			<annotations>
+				<count>0</count>
+				<item_version>0</item_version>
+				<radius>2.7999999999999998</radius>
+				<name>Opep</name>
+			</annotations>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -1787,9 +2111,13 @@
 			<element>N</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>7388</index>
-			<radius>1.5</radius>
-			<annotated_name>NchP</annotated_name>
+			<index>1848</index>
+			<annotations>
+				<count>0</count>
+				<item_version>0</item_version>
+				<radius>2.8999999999999999</radius>
+				<name>NchP</name>
+			</annotations>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -1808,9 +2136,13 @@
 			<element>C</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>7386</index>
-			<radius>1.8700000000000001</radius>
-			<annotated_name>Cali</annotated_name>
+			<index>1846</index>
+			<annotations>
+				<count>0</count>
+				<item_version>0</item_version>
+				<radius>3.27</radius>
+				<name>Cali</name>
+			</annotations>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -1829,9 +2161,13 @@
 			<element>C</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>7387</index>
-			<radius>1.8700000000000001</radius>
-			<annotated_name>Cali</annotated_name>
+			<index>1847</index>
+			<annotations>
+				<count>0</count>
+				<item_version>0</item_version>
+				<radius>3.27</radius>
+				<name>Cali</name>
+			</annotations>
 		</item>
 	</cells_of_shell>
 	<shelling_order_of_shell>2</shelling_order_of_shell>
@@ -1855,9 +2191,13 @@
 			<element>C</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>8290</index>
-			<radius>1.8700000000000001</radius>
-			<annotated_name>Cali</annotated_name>
+			<index>2743</index>
+			<annotations>
+				<count>0</count>
+				<item_version>0</item_version>
+				<radius>3.27</radius>
+				<name>Cali</name>
+			</annotations>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -1876,9 +2216,13 @@
 			<element>N</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>8261</index>
-			<radius>1.5</radius>
-			<annotated_name>NchP</annotated_name>
+			<index>2714</index>
+			<annotations>
+				<count>0</count>
+				<item_version>0</item_version>
+				<radius>2.8999999999999999</radius>
+				<name>NchP</name>
+			</annotations>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -1897,9 +2241,13 @@
 			<element>N</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>8259</index>
-			<radius>1.5</radius>
-			<annotated_name>NchP</annotated_name>
+			<index>2712</index>
+			<annotations>
+				<count>0</count>
+				<item_version>0</item_version>
+				<radius>2.8999999999999999</radius>
+				<name>NchP</name>
+			</annotations>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -1918,9 +2266,13 @@
 			<element>C</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>8258</index>
-			<radius>1.8700000000000001</radius>
-			<annotated_name>Cali</annotated_name>
+			<index>2711</index>
+			<annotations>
+				<count>0</count>
+				<item_version>0</item_version>
+				<radius>3.27</radius>
+				<name>Cali</name>
+			</annotations>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -1939,9 +2291,13 @@
 			<element>C</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>8257</index>
-			<radius>1.8700000000000001</radius>
-			<annotated_name>Cali</annotated_name>
+			<index>2710</index>
+			<annotations>
+				<count>0</count>
+				<item_version>0</item_version>
+				<radius>3.27</radius>
+				<name>Cali</name>
+			</annotations>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -1960,9 +2316,13 @@
 			<element>C</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>8253</index>
-			<radius>1.8700000000000001</radius>
-			<annotated_name>Cali</annotated_name>
+			<index>2706</index>
+			<annotations>
+				<count>0</count>
+				<item_version>0</item_version>
+				<radius>3.27</radius>
+				<name>Cali</name>
+			</annotations>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -1981,9 +2341,13 @@
 			<element>O</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>8247</index>
-			<radius>1.3999999999999999</radius>
-			<annotated_name>Opep</annotated_name>
+			<index>2700</index>
+			<annotations>
+				<count>0</count>
+				<item_version>0</item_version>
+				<radius>2.7999999999999998</radius>
+				<name>Opep</name>
+			</annotations>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -2002,9 +2366,13 @@
 			<element>O</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>8207</index>
-			<radius>1.3999999999999999</radius>
-			<annotated_name>OchM</annotated_name>
+			<index>2660</index>
+			<annotations>
+				<count>0</count>
+				<item_version>0</item_version>
+				<radius>2.7999999999999998</radius>
+				<name>OchM</name>
+			</annotations>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -2023,9 +2391,13 @@
 			<element>C</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>8206</index>
-			<radius>1.76</radius>
-			<annotated_name>Caro</annotated_name>
+			<index>2659</index>
+			<annotations>
+				<count>0</count>
+				<item_version>0</item_version>
+				<radius>3.1600000000000001</radius>
+				<name>Caro</name>
+			</annotations>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -2044,9 +2416,13 @@
 			<element>C</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>8202</index>
-			<radius>1.8700000000000001</radius>
-			<annotated_name>Cali</annotated_name>
+			<index>2655</index>
+			<annotations>
+				<count>0</count>
+				<item_version>0</item_version>
+				<radius>3.27</radius>
+				<name>Cali</name>
+			</annotations>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -2065,9 +2441,13 @@
 			<element>C</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>8200</index>
-			<radius>1.8700000000000001</radius>
-			<annotated_name>Cali</annotated_name>
+			<index>2653</index>
+			<annotations>
+				<count>0</count>
+				<item_version>0</item_version>
+				<radius>3.27</radius>
+				<name>Cali</name>
+			</annotations>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -2086,9 +2466,13 @@
 			<element>C</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>8196</index>
-			<radius>1.76</radius>
-			<annotated_name>Cpep</annotated_name>
+			<index>2649</index>
+			<annotations>
+				<count>0</count>
+				<item_version>0</item_version>
+				<radius>3.1600000000000001</radius>
+				<name>Cpep</name>
+			</annotations>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -2107,9 +2491,13 @@
 			<element>C</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>8195</index>
-			<radius>1.8700000000000001</radius>
-			<annotated_name>Cali</annotated_name>
+			<index>2648</index>
+			<annotations>
+				<count>0</count>
+				<item_version>0</item_version>
+				<radius>3.27</radius>
+				<name>Cali</name>
+			</annotations>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -2128,9 +2516,13 @@
 			<element>C</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>8188</index>
-			<radius>1.8700000000000001</radius>
-			<annotated_name>Cali</annotated_name>
+			<index>2641</index>
+			<annotations>
+				<count>0</count>
+				<item_version>0</item_version>
+				<radius>3.27</radius>
+				<name>Cali</name>
+			</annotations>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -2149,9 +2541,13 @@
 			<element>C</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>8187</index>
-			<radius>1.8700000000000001</radius>
-			<annotated_name>Cali</annotated_name>
+			<index>2640</index>
+			<annotations>
+				<count>0</count>
+				<item_version>0</item_version>
+				<radius>3.27</radius>
+				<name>Cali</name>
+			</annotations>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -2170,9 +2566,13 @@
 			<element>C</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>8185</index>
-			<radius>1.8700000000000001</radius>
-			<annotated_name>Cali</annotated_name>
+			<index>2638</index>
+			<annotations>
+				<count>0</count>
+				<item_version>0</item_version>
+				<radius>3.27</radius>
+				<name>Cali</name>
+			</annotations>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -2191,9 +2591,13 @@
 			<element>O</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>8184</index>
-			<radius>1.3999999999999999</radius>
-			<annotated_name>Opep</annotated_name>
+			<index>2637</index>
+			<annotations>
+				<count>0</count>
+				<item_version>0</item_version>
+				<radius>2.7999999999999998</radius>
+				<name>Opep</name>
+			</annotations>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -2212,9 +2616,13 @@
 			<element>C</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>8166</index>
-			<radius>1.76</radius>
-			<annotated_name>Cpep</annotated_name>
+			<index>2619</index>
+			<annotations>
+				<count>0</count>
+				<item_version>0</item_version>
+				<radius>3.1600000000000001</radius>
+				<name>Cpep</name>
+			</annotations>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -2233,9 +2641,13 @@
 			<element>C</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>8158</index>
-			<radius>1.76</radius>
-			<annotated_name>Cpep</annotated_name>
+			<index>2611</index>
+			<annotations>
+				<count>0</count>
+				<item_version>0</item_version>
+				<radius>3.1600000000000001</radius>
+				<name>Cpep</name>
+			</annotations>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -2254,9 +2666,13 @@
 			<element>C</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>8144</index>
-			<radius>1.76</radius>
-			<annotated_name>Caro</annotated_name>
+			<index>2597</index>
+			<annotations>
+				<count>0</count>
+				<item_version>0</item_version>
+				<radius>3.1600000000000001</radius>
+				<name>Caro</name>
+			</annotations>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -2275,9 +2691,13 @@
 			<element>C</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>8143</index>
-			<radius>1.76</radius>
-			<annotated_name>Caro</annotated_name>
+			<index>2596</index>
+			<annotations>
+				<count>0</count>
+				<item_version>0</item_version>
+				<radius>3.1600000000000001</radius>
+				<name>Caro</name>
+			</annotations>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -2296,9 +2716,13 @@
 			<element>C</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>8073</index>
-			<radius>1.8700000000000001</radius>
-			<annotated_name>Cali</annotated_name>
+			<index>2526</index>
+			<annotations>
+				<count>0</count>
+				<item_version>0</item_version>
+				<radius>3.27</radius>
+				<name>Cali</name>
+			</annotations>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -2317,9 +2741,13 @@
 			<element>O</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>8071</index>
-			<radius>1.3999999999999999</radius>
-			<annotated_name>Opep</annotated_name>
+			<index>2524</index>
+			<annotations>
+				<count>0</count>
+				<item_version>0</item_version>
+				<radius>2.7999999999999998</radius>
+				<name>Opep</name>
+			</annotations>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -2338,9 +2766,13 @@
 			<element>C</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>8070</index>
-			<radius>1.76</radius>
-			<annotated_name>Cpep</annotated_name>
+			<index>2523</index>
+			<annotations>
+				<count>0</count>
+				<item_version>0</item_version>
+				<radius>3.1600000000000001</radius>
+				<name>Cpep</name>
+			</annotations>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -2359,9 +2791,13 @@
 			<element>C</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>8069</index>
-			<radius>1.8700000000000001</radius>
-			<annotated_name>Cali</annotated_name>
+			<index>2522</index>
+			<annotations>
+				<count>0</count>
+				<item_version>0</item_version>
+				<radius>3.27</radius>
+				<name>Cali</name>
+			</annotations>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -2380,9 +2816,13 @@
 			<element>C</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>7478</index>
-			<radius>1.8700000000000001</radius>
-			<annotated_name>Cali</annotated_name>
+			<index>1938</index>
+			<annotations>
+				<count>0</count>
+				<item_version>0</item_version>
+				<radius>3.27</radius>
+				<name>Cali</name>
+			</annotations>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -2401,9 +2841,13 @@
 			<element>O</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>7476</index>
-			<radius>1.3999999999999999</radius>
-			<annotated_name>Ohbd</annotated_name>
+			<index>1936</index>
+			<annotations>
+				<count>0</count>
+				<item_version>0</item_version>
+				<radius>2.7999999999999998</radius>
+				<name>Ohbd</name>
+			</annotations>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -2422,9 +2866,13 @@
 			<element>N</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>7461</index>
-			<radius>1.6499999999999999</radius>
-			<annotated_name>Nhbd</annotated_name>
+			<index>1921</index>
+			<annotations>
+				<count>0</count>
+				<item_version>0</item_version>
+				<radius>3.0499999999999998</radius>
+				<name>Nhbd</name>
+			</annotations>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -2443,9 +2891,13 @@
 			<element>C</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>7454</index>
-			<radius>1.8700000000000001</radius>
-			<annotated_name>Cali</annotated_name>
+			<index>1914</index>
+			<annotations>
+				<count>0</count>
+				<item_version>0</item_version>
+				<radius>3.27</radius>
+				<name>Cali</name>
+			</annotations>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -2464,9 +2916,13 @@
 			<element>C</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>7451</index>
-			<radius>1.8700000000000001</radius>
-			<annotated_name>Cali</annotated_name>
+			<index>1911</index>
+			<annotations>
+				<count>0</count>
+				<item_version>0</item_version>
+				<radius>3.27</radius>
+				<name>Cali</name>
+			</annotations>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -2485,9 +2941,13 @@
 			<element>N</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>7437</index>
-			<radius>1.6499999999999999</radius>
-			<annotated_name>Nhbd</annotated_name>
+			<index>1897</index>
+			<annotations>
+				<count>0</count>
+				<item_version>0</item_version>
+				<radius>3.0499999999999998</radius>
+				<name>Nhbd</name>
+			</annotations>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -2506,9 +2966,13 @@
 			<element>O</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>7436</index>
-			<radius>1.3999999999999999</radius>
-			<annotated_name>Ohbd</annotated_name>
+			<index>1896</index>
+			<annotations>
+				<count>0</count>
+				<item_version>0</item_version>
+				<radius>2.7999999999999998</radius>
+				<name>Ohbd</name>
+			</annotations>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -2527,9 +2991,13 @@
 			<element>C</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>7435</index>
-			<radius>1.76</radius>
-			<annotated_name>Caro</annotated_name>
+			<index>1895</index>
+			<annotations>
+				<count>0</count>
+				<item_version>0</item_version>
+				<radius>3.1600000000000001</radius>
+				<name>Caro</name>
+			</annotations>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -2548,9 +3016,13 @@
 			<element>O</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>7429</index>
-			<radius>1.3999999999999999</radius>
-			<annotated_name>OchM</annotated_name>
+			<index>1889</index>
+			<annotations>
+				<count>0</count>
+				<item_version>0</item_version>
+				<radius>2.7999999999999998</radius>
+				<name>OchM</name>
+			</annotations>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -2569,9 +3041,13 @@
 			<element>C</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>7427</index>
-			<radius>1.76</radius>
-			<annotated_name>Caro</annotated_name>
+			<index>1887</index>
+			<annotations>
+				<count>0</count>
+				<item_version>0</item_version>
+				<radius>3.1600000000000001</radius>
+				<name>Caro</name>
+			</annotations>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -2590,9 +3066,13 @@
 			<element>O</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>7428</index>
-			<radius>1.3999999999999999</radius>
-			<annotated_name>OchM</annotated_name>
+			<index>1888</index>
+			<annotations>
+				<count>0</count>
+				<item_version>0</item_version>
+				<radius>2.7999999999999998</radius>
+				<name>OchM</name>
+			</annotations>
 		</item>
 	</cells_of_shell>
 </ball_shelling_forest>
