@@ -10,11 +10,20 @@
 
 \tableofcontents
 
-\section particle-traits-intro Introduction
+\section particle-traits-goals Goals
 
   A particle is an elementary physical object with geometrical,
   physical and chemical properties. This concept aims to define basic
-  types common to particles.
+  types common to particles. The choice of defining a particle through
+  a traits class is motivated by the will to let the user the ability
+  to use its own data structures without modifying them for using them
+  in the SBL library. As we will show latter, it is sufficient to
+  implement this traits class for using any kind of data structure
+  representing a particle with the algorithms of the SBL.
+
+  We will first show how to use predefined particles, then we will
+  show how to implement a traits class with a custom particle data
+  structure.
 
 \section particle-traits-requirements Requirements
 
