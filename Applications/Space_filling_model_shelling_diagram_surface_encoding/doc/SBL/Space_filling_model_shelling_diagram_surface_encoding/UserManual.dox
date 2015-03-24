@@ -216,17 +216,17 @@ with the option <em> -l </em>.
 
 <tr> <td> <a HREF="../demos/results/sbl-vorshell-bp-ABW-atomic__annotated_names___atomic_group_radii___f_1vfb__P_AB__P_C___alpha_0__is_tree__log.txt"> Log file </a></td> <td> Log file containing high level information on the run of \vorshellE </td></tr>
 
-<tr> <td>  <a HREF="../demos/results/sbl-vorshell-bp-ABW-atomic__annotated_names___atomic_group_radii___f_1vfb__P_AB__P_C___alpha_0__is_tree_A_AB__ball_shelling_forest.xml"> A Atom Shelling Forest xml file </a></td> <td> XML file describing the Atom Shelling Forest of binding patches of partner A</td></tr>
+<tr> <td>  <a HREF="../demos/results/sbl-vorshell-bp-ABW-atomic__annotated_names___atomic_group_radii___f_1vfb__P_AB__P_C___alpha_0__is_tree_AB__ball_shelling_forest.xml"> A Atom Shelling Forest xml file </a></td> <td> XML file describing the Atom Shelling Forest of binding patches of partner A</td></tr>
 
-<tr> <td>  <a HREF="../demos/results/sbl-vorshell-bp-ABW-atomic__annotated_names___atomic_group_radii___f_1vfb__P_AB__P_C___alpha_0__is_tree_A_AB__ball_shelling_forest.dot"> A Atom Shelling Forest dot file </a></td> <td> dot file to be used with Graphviz for visualizing the Atom Shelling Forest of binding patches of partner A</td></tr>
+<tr> <td>  <a HREF="../demos/results/sbl-vorshell-bp-ABW-atomic__annotated_names___atomic_group_radii___f_1vfb__P_AB__P_C___alpha_0__is_tree_AB__ball_shelling_forest.dot"> A Atom Shelling Forest dot file </a></td> <td> dot file to be used with Graphviz for visualizing the Atom Shelling Forest of binding patches of partner A</td></tr>
 
-<tr> <td> <a HREF="../demos/results/sbl-vorshell-bp-ABW-atomic__annotated_names___atomic_group_radii___f_1vfb__P_AB__P_C___alpha_0__is_tree_A_AB__ball_shelling_forest.vmd"> A Binding Patches VMD file </a></td> <td> Visualization state file of the binding patches of partner A colored by shelling orders</td></tr>
+<tr> <td> <a HREF="../demos/results/sbl-vorshell-bp-ABW-atomic__annotated_names___atomic_group_radii___f_1vfb__P_AB__P_C___alpha_0__is_tree_AB__ball_shelling_forest.vmd"> A Binding Patches VMD file </a></td> <td> Visualization state file of the binding patches of partner A colored by shelling orders</td></tr>
 
-<tr> <td>  <a HREF="../demos/results/sbl-vorshell-bp-ABW-atomic__annotated_names___atomic_group_radii___f_1vfb__P_AB__P_C___alpha_0__is_tree_B_BA__ball_shelling_forest.xml"> B Atom Shelling Forest xml file </a></td> <td> XML file describing the Atom Shelling Forest of binding patches of partner B</td></tr>
+<tr> <td>  <a HREF="../demos/results/sbl-vorshell-bp-ABW-atomic__annotated_names___atomic_group_radii___f_1vfb__P_AB__P_C___alpha_0__is_tree_BA__ball_shelling_forest.xml"> B Atom Shelling Forest xml file </a></td> <td> XML file describing the Atom Shelling Forest of binding patches of partner B</td></tr>
 
-<tr> <td>  <a HREF="../demos/results/sbl-vorshell-bp-ABW-atomic__annotated_names___atomic_group_radii___f_1vfb__P_AB__P_C___alpha_0__is_tree_B_BA__ball_shelling_forest.dot"> B Atom Shelling Forest dot file </a></td> <td> dot file to be used with Graphviz for visualizing the Atom Shelling Forest of binding patches of partner B</td></tr>
+<tr> <td>  <a HREF="../demos/results/sbl-vorshell-bp-ABW-atomic__annotated_names___atomic_group_radii___f_1vfb__P_AB__P_C___alpha_0__is_tree_BA__ball_shelling_forest.dot"> B Atom Shelling Forest dot file </a></td> <td> dot file to be used with Graphviz for visualizing the Atom Shelling Forest of binding patches of partner B</td></tr>
 
-<tr> <td> <a HREF="../demos/results/sbl-vorshell-bp-ABW-atomic__annotated_names___atomic_group_radii___f_1vfb__P_AB__P_C___alpha_0__is_tree_B_BA__ball_shelling_forest.vmd"> B Binding Patches VMD file </a></td> <td> Visualization state file of the binding patches of partner B colored by shelling orders</td></tr>
+<tr> <td> <a HREF="../demos/results/sbl-vorshell-bp-ABW-atomic__annotated_names___atomic_group_radii___f_1vfb__P_AB__P_C___alpha_0__is_tree_BA__ball_shelling_forest.vmd"> B Binding Patches VMD file </a></td> <td> Visualization state file of the binding patches of partner B colored by shelling orders</td></tr>
 </table>
 <b> Output files for the run described in section \ref sec-vorshell-using-input .</b>
 </center>

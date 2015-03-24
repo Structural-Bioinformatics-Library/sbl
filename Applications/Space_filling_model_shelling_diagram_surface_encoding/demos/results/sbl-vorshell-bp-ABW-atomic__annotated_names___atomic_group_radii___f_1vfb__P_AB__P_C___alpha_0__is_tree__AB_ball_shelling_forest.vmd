@@ -5,45 +5,79 @@ set molid(1) $mol1
 mol rename top {Shells_order_1}
 mol modselect 0 top  none
 graphics top color 0
-set sel [atomselect top "element C and name CA"]
-$sel set radius 3.27
-set sel [atomselect top "element C and name CB"]
-$sel set radius 3.27
-set sel [atomselect top "element C and name CD"]
-$sel set radius 3.27
-set sel [atomselect top "element C and name CE1"]
-$sel set radius 3.16
-set sel [atomselect top "element C and name CG"]
-$sel set radius 3.16
-set sel [atomselect top "element C and name CG2"]
-$sel set radius 3.27
-set sel [atomselect top "element C and name CZ"]
-$sel set radius 3.16
-set sel [atomselect top "element N and name ND2"]
-$sel set radius 3.05
-set sel [atomselect top "element N and name NE1"]
-$sel set radius 3.05
-set sel [atomselect top "element N and name NE2"]
-$sel set radius 3.05
-set sel [atomselect top "element N and name NH1"]
-$sel set radius 2.9
-set sel [atomselect top "element N and name NH2"]
-$sel set radius 2.9
-set sel [atomselect top "element O and name O"]
-$sel set radius 2.8
-set sel [atomselect top "element O and name OD1"]
-$sel set radius 2.8
-set sel [atomselect top "element O and name OD2"]
-$sel set radius 2.8
-set sel [atomselect top "element O and name OG"]
-$sel set radius 2.8
-set sel [atomselect top "element O and name OG1"]
-$sel set radius 2.8
-set sel [atomselect top "element O and name OH"]
-$sel set radius 2.8
-set numr [molinfo top get numreps]
-set n [expr $numr -1]
-mol modselect $n top  { (chain B and resid 102 and name NH2) or (chain B and resid 99 and name NH1) or (chain B and resid 99 and name CD) or (chain B and resid 97 and name NH2) or (chain B and resid 58 and name OD2) or (chain B and resid 56 and name OD1) or (chain B and resid 56 and name CG) or (chain B and resid 56 and name CB) or (chain B and resid 54 and name CB) or (chain B and resid 54 and name CA) or (chain B and resid 53 and name O) or (chain B and resid 32 and name OH) or (chain B and resid 32 and name CE1) or (chain B and resid 30 and name OG1) or (chain B and resid 30 and name CB) or (chain B and resid 28 and name CB) or (chain B and resid 27 and name CB) or (chain B and resid 27 and name CA) or (chain B and resid 26 and name O) or (chain A and resid 94 and name OG1) or (chain A and resid 93 and name OG) or (chain A and resid 93 and name CB) or (chain A and resid 92 and name NE1) or (chain A and resid 53 and name CG2) or (chain A and resid 53 and name OG1) or (chain A and resid 53 and name CB) or (chain A and resid 52 and name CG2) or (chain A and resid 52 and name OG1) or (chain A and resid 49 and name OH) or (chain A and resid 49 and name CZ) or (chain A and resid 31 and name ND2) or (chain A and resid 31 and name OD1) or (chain A and resid 30 and name NE2) or (chain A and resid 30 and name CA) or (chain A and resid 28 and name OD1) or (chain A and resid 28 and name ND2) } 
+set sblisexisting [info exist sblatomselect]; if {$sblisexisting} then {append sblatomselect " or (chain B and resid 102 and name NH2)"} else {set sblatomselect "(chain B and resid 102 and name NH2)"}
+set sel [atomselect top " element N and name NH2"]; $sel set radius 2.9
+set sblisexisting [info exist sblatomselect]; if {$sblisexisting} then {append sblatomselect " or (chain B and resid 99 and name NH1)"} else {set sblatomselect "(chain B and resid 99 and name NH1)"}
+set sel [atomselect top " element N and name NH1"]; $sel set radius 2.9
+set sblisexisting [info exist sblatomselect]; if {$sblisexisting} then {append sblatomselect " or (chain B and resid 99 and name CD)"} else {set sblatomselect "(chain B and resid 99 and name CD)"}
+set sel [atomselect top " element C and name CD"]; $sel set radius 3.27
+set sblisexisting [info exist sblatomselect]; if {$sblisexisting} then {append sblatomselect " or (chain B and resid 97 and name NH2)"} else {set sblatomselect "(chain B and resid 97 and name NH2)"}
+set sel [atomselect top " element N and name NH2"]; $sel set radius 2.9
+set sblisexisting [info exist sblatomselect]; if {$sblisexisting} then {append sblatomselect " or (chain B and resid 58 and name OD2)"} else {set sblatomselect "(chain B and resid 58 and name OD2)"}
+set sel [atomselect top " element O and name OD2"]; $sel set radius 2.8
+set sblisexisting [info exist sblatomselect]; if {$sblisexisting} then {append sblatomselect " or (chain B and resid 56 and name OD1)"} else {set sblatomselect "(chain B and resid 56 and name OD1)"}
+set sel [atomselect top " element O and name OD1"]; $sel set radius 2.8
+set sblisexisting [info exist sblatomselect]; if {$sblisexisting} then {append sblatomselect " or (chain B and resid 56 and name CG)"} else {set sblatomselect "(chain B and resid 56 and name CG)"}
+set sel [atomselect top " element C and name CG"]; $sel set radius 3.16
+set sblisexisting [info exist sblatomselect]; if {$sblisexisting} then {append sblatomselect " or (chain B and resid 56 and name CB)"} else {set sblatomselect "(chain B and resid 56 and name CB)"}
+set sel [atomselect top " element C and name CB"]; $sel set radius 3.27
+set sblisexisting [info exist sblatomselect]; if {$sblisexisting} then {append sblatomselect " or (chain B and resid 54 and name CB)"} else {set sblatomselect "(chain B and resid 54 and name CB)"}
+set sel [atomselect top " element C and name CB"]; $sel set radius 3.27
+set sblisexisting [info exist sblatomselect]; if {$sblisexisting} then {append sblatomselect " or (chain B and resid 54 and name CA)"} else {set sblatomselect "(chain B and resid 54 and name CA)"}
+set sel [atomselect top " element C and name CA"]; $sel set radius 3.27
+set sblisexisting [info exist sblatomselect]; if {$sblisexisting} then {append sblatomselect " or (chain B and resid 53 and name O)"} else {set sblatomselect "(chain B and resid 53 and name O)"}
+set sel [atomselect top " element O and name O"]; $sel set radius 2.8
+set sblisexisting [info exist sblatomselect]; if {$sblisexisting} then {append sblatomselect " or (chain B and resid 32 and name OH)"} else {set sblatomselect "(chain B and resid 32 and name OH)"}
+set sel [atomselect top " element O and name OH"]; $sel set radius 2.8
+set sblisexisting [info exist sblatomselect]; if {$sblisexisting} then {append sblatomselect " or (chain B and resid 32 and name CE1)"} else {set sblatomselect "(chain B and resid 32 and name CE1)"}
+set sel [atomselect top " element C and name CE1"]; $sel set radius 3.16
+set sblisexisting [info exist sblatomselect]; if {$sblisexisting} then {append sblatomselect " or (chain B and resid 30 and name OG1)"} else {set sblatomselect "(chain B and resid 30 and name OG1)"}
+set sel [atomselect top " element O and name OG1"]; $sel set radius 2.8
+set sblisexisting [info exist sblatomselect]; if {$sblisexisting} then {append sblatomselect " or (chain B and resid 30 and name CB)"} else {set sblatomselect "(chain B and resid 30 and name CB)"}
+set sel [atomselect top " element C and name CB"]; $sel set radius 3.27
+set sblisexisting [info exist sblatomselect]; if {$sblisexisting} then {append sblatomselect " or (chain B and resid 28 and name CB)"} else {set sblatomselect "(chain B and resid 28 and name CB)"}
+set sel [atomselect top " element C and name CB"]; $sel set radius 3.27
+set sblisexisting [info exist sblatomselect]; if {$sblisexisting} then {append sblatomselect " or (chain B and resid 27 and name CB)"} else {set sblatomselect "(chain B and resid 27 and name CB)"}
+set sel [atomselect top " element C and name CB"]; $sel set radius 3.27
+set sblisexisting [info exist sblatomselect]; if {$sblisexisting} then {append sblatomselect " or (chain B and resid 27 and name CA)"} else {set sblatomselect "(chain B and resid 27 and name CA)"}
+set sel [atomselect top " element C and name CA"]; $sel set radius 3.27
+set sblisexisting [info exist sblatomselect]; if {$sblisexisting} then {append sblatomselect " or (chain B and resid 26 and name O)"} else {set sblatomselect "(chain B and resid 26 and name O)"}
+set sel [atomselect top " element O and name O"]; $sel set radius 2.8
+set sblisexisting [info exist sblatomselect]; if {$sblisexisting} then {append sblatomselect " or (chain A and resid 94 and name OG1)"} else {set sblatomselect "(chain A and resid 94 and name OG1)"}
+set sel [atomselect top " element O and name OG1"]; $sel set radius 2.8
+set sblisexisting [info exist sblatomselect]; if {$sblisexisting} then {append sblatomselect " or (chain A and resid 93 and name OG)"} else {set sblatomselect "(chain A and resid 93 and name OG)"}
+set sel [atomselect top " element O and name OG"]; $sel set radius 2.8
+set sblisexisting [info exist sblatomselect]; if {$sblisexisting} then {append sblatomselect " or (chain A and resid 93 and name CB)"} else {set sblatomselect "(chain A and resid 93 and name CB)"}
+set sel [atomselect top " element C and name CB"]; $sel set radius 3.27
+set sblisexisting [info exist sblatomselect]; if {$sblisexisting} then {append sblatomselect " or (chain A and resid 92 and name NE1)"} else {set sblatomselect "(chain A and resid 92 and name NE1)"}
+set sel [atomselect top " element N and name NE1"]; $sel set radius 3.05
+set sblisexisting [info exist sblatomselect]; if {$sblisexisting} then {append sblatomselect " or (chain A and resid 53 and name CG2)"} else {set sblatomselect "(chain A and resid 53 and name CG2)"}
+set sel [atomselect top " element C and name CG2"]; $sel set radius 3.27
+set sblisexisting [info exist sblatomselect]; if {$sblisexisting} then {append sblatomselect " or (chain A and resid 53 and name OG1)"} else {set sblatomselect "(chain A and resid 53 and name OG1)"}
+set sel [atomselect top " element O and name OG1"]; $sel set radius 2.8
+set sblisexisting [info exist sblatomselect]; if {$sblisexisting} then {append sblatomselect " or (chain A and resid 53 and name CB)"} else {set sblatomselect "(chain A and resid 53 and name CB)"}
+set sel [atomselect top " element C and name CB"]; $sel set radius 3.27
+set sblisexisting [info exist sblatomselect]; if {$sblisexisting} then {append sblatomselect " or (chain A and resid 52 and name CG2)"} else {set sblatomselect "(chain A and resid 52 and name CG2)"}
+set sel [atomselect top " element C and name CG2"]; $sel set radius 3.27
+set sblisexisting [info exist sblatomselect]; if {$sblisexisting} then {append sblatomselect " or (chain A and resid 52 and name OG1)"} else {set sblatomselect "(chain A and resid 52 and name OG1)"}
+set sel [atomselect top " element O and name OG1"]; $sel set radius 2.8
+set sblisexisting [info exist sblatomselect]; if {$sblisexisting} then {append sblatomselect " or (chain A and resid 49 and name OH)"} else {set sblatomselect "(chain A and resid 49 and name OH)"}
+set sel [atomselect top " element O and name OH"]; $sel set radius 2.8
+set sblisexisting [info exist sblatomselect]; if {$sblisexisting} then {append sblatomselect " or (chain A and resid 49 and name CZ)"} else {set sblatomselect "(chain A and resid 49 and name CZ)"}
+set sel [atomselect top " element C and name CZ"]; $sel set radius 3.16
+set sblisexisting [info exist sblatomselect]; if {$sblisexisting} then {append sblatomselect " or (chain A and resid 31 and name ND2)"} else {set sblatomselect "(chain A and resid 31 and name ND2)"}
+set sel [atomselect top " element N and name ND2"]; $sel set radius 3.05
+set sblisexisting [info exist sblatomselect]; if {$sblisexisting} then {append sblatomselect " or (chain A and resid 31 and name OD1)"} else {set sblatomselect "(chain A and resid 31 and name OD1)"}
+set sel [atomselect top " element O and name OD1"]; $sel set radius 2.8
+set sblisexisting [info exist sblatomselect]; if {$sblisexisting} then {append sblatomselect " or (chain A and resid 30 and name NE2)"} else {set sblatomselect "(chain A and resid 30 and name NE2)"}
+set sel [atomselect top " element N and name NE2"]; $sel set radius 3.05
+set sblisexisting [info exist sblatomselect]; if {$sblisexisting} then {append sblatomselect " or (chain A and resid 30 and name CA)"} else {set sblatomselect "(chain A and resid 30 and name CA)"}
+set sel [atomselect top " element C and name CA"]; $sel set radius 3.27
+set sblisexisting [info exist sblatomselect]; if {$sblisexisting} then {append sblatomselect " or (chain A and resid 28 and name OD1)"} else {set sblatomselect "(chain A and resid 28 and name OD1)"}
+set sel [atomselect top " element O and name OD1"]; $sel set radius 2.8
+set sblisexisting [info exist sblatomselect]; if {$sblisexisting} then {append sblatomselect " or (chain A and resid 28 and name ND2)"} else {set sblatomselect "(chain A and resid 28 and name ND2)"}
+set sel [atomselect top " element N and name ND2"]; $sel set radius 3.05
+set sblisexisting [info exist sblatomselect]; if {$sblisexisting} then {mol modselect 0 top $sblatomselect; unset sblatomselect} else {}
 mol modstyle 0 top vdw
 graphics top color 11
 mol modcolor 0 top "ColorID 11"
@@ -54,49 +88,85 @@ set molid(2) $mol2
 mol rename top {Shells_order_2}
 mol modselect 0 top  none
 graphics top color 11
-set sel [atomselect top "element C and name C"]
-$sel set radius 3.16
-set sel [atomselect top "element C and name CA"]
-$sel set radius 3.27
-set sel [atomselect top "element C and name CB"]
-$sel set radius 3.27
-set sel [atomselect top "element C and name CD1"]
-$sel set radius 3.16
-set sel [atomselect top "element C and name CD2"]
-$sel set radius 3.16
-set sel [atomselect top "element C and name CE1"]
-$sel set radius 3.16
-set sel [atomselect top "element C and name CE2"]
-$sel set radius 3.16
-set sel [atomselect top "element C and name CG"]
-$sel set radius 3.16
-set sel [atomselect top "element C and name CG2"]
-$sel set radius 3.27
-set sel [atomselect top "element C and name CZ"]
-$sel set radius 3.16
-set sel [atomselect top "element C and name CZ2"]
-$sel set radius 3.16
-set sel [atomselect top "element N and name N"]
-$sel set radius 3.05
-set sel [atomselect top "element N and name ND1"]
-$sel set radius 3.05
-set sel [atomselect top "element N and name NE"]
-$sel set radius 2.9
-set sel [atomselect top "element N and name NE1"]
-$sel set radius 3.05
-set sel [atomselect top "element N and name NH1"]
-$sel set radius 2.9
-set sel [atomselect top "element N and name NH2"]
-$sel set radius 2.9
-set sel [atomselect top "element O and name O"]
-$sel set radius 2.8
-set sel [atomselect top "element O and name OD1"]
-$sel set radius 2.8
-set sel [atomselect top "element O and name OD2"]
-$sel set radius 2.8
-set numr [molinfo top get numreps]
-set n [expr $numr -1]
-mol modselect $n top  { (chain B and resid 102 and name NH1) or (chain B and resid 100 and name OD2) or (chain B and resid 100 and name CB) or (chain B and resid 99 and name NH2) or (chain B and resid 99 and name CZ) or (chain B and resid 99 and name NE) or (chain B and resid 54 and name OD2) or (chain B and resid 54 and name OD1) or (chain B and resid 54 and name CG) or (chain B and resid 54 and name N) or (chain B and resid 53 and name C) or (chain B and resid 52 and name CZ2) or (chain B and resid 52 and name NE1) or (chain B and resid 52 and name CD1) or (chain B and resid 52 and name CG) or (chain B and resid 32 and name CZ) or (chain B and resid 32 and name CE2) or (chain B and resid 31 and name O) or (chain B and resid 31 and name CA) or (chain B and resid 31 and name N) or (chain B and resid 30 and name O) or (chain B and resid 30 and name C) or (chain A and resid 94 and name CG2) or (chain A and resid 94 and name N) or (chain A and resid 93 and name CA) or (chain A and resid 93 and name N) or (chain A and resid 92 and name CZ2) or (chain A and resid 92 and name CE2) or (chain A and resid 50 and name CE2) or (chain A and resid 50 and name CD2) or (chain A and resid 50 and name CB) or (chain A and resid 50 and name O) or (chain A and resid 49 and name CE2) or (chain A and resid 31 and name CG) or (chain A and resid 31 and name CB) or (chain A and resid 30 and name CE1) or (chain A and resid 30 and name ND1) or (chain A and resid 30 and name C) or (chain A and resid 30 and name CB) } 
+set sblisexisting [info exist sblatomselect]; if {$sblisexisting} then {append sblatomselect " or (chain B and resid 102 and name NH1)"} else {set sblatomselect "(chain B and resid 102 and name NH1)"}
+set sel [atomselect top " element N and name NH1"]; $sel set radius 2.9
+set sblisexisting [info exist sblatomselect]; if {$sblisexisting} then {append sblatomselect " or (chain B and resid 100 and name OD2)"} else {set sblatomselect "(chain B and resid 100 and name OD2)"}
+set sel [atomselect top " element O and name OD2"]; $sel set radius 2.8
+set sblisexisting [info exist sblatomselect]; if {$sblisexisting} then {append sblatomselect " or (chain B and resid 100 and name CB)"} else {set sblatomselect "(chain B and resid 100 and name CB)"}
+set sel [atomselect top " element C and name CB"]; $sel set radius 3.27
+set sblisexisting [info exist sblatomselect]; if {$sblisexisting} then {append sblatomselect " or (chain B and resid 99 and name NH2)"} else {set sblatomselect "(chain B and resid 99 and name NH2)"}
+set sel [atomselect top " element N and name NH2"]; $sel set radius 2.9
+set sblisexisting [info exist sblatomselect]; if {$sblisexisting} then {append sblatomselect " or (chain B and resid 99 and name CZ)"} else {set sblatomselect "(chain B and resid 99 and name CZ)"}
+set sel [atomselect top " element C and name CZ"]; $sel set radius 3.16
+set sblisexisting [info exist sblatomselect]; if {$sblisexisting} then {append sblatomselect " or (chain B and resid 99 and name NE)"} else {set sblatomselect "(chain B and resid 99 and name NE)"}
+set sel [atomselect top " element N and name NE"]; $sel set radius 2.9
+set sblisexisting [info exist sblatomselect]; if {$sblisexisting} then {append sblatomselect " or (chain B and resid 54 and name OD2)"} else {set sblatomselect "(chain B and resid 54 and name OD2)"}
+set sel [atomselect top " element O and name OD2"]; $sel set radius 2.8
+set sblisexisting [info exist sblatomselect]; if {$sblisexisting} then {append sblatomselect " or (chain B and resid 54 and name OD1)"} else {set sblatomselect "(chain B and resid 54 and name OD1)"}
+set sel [atomselect top " element O and name OD1"]; $sel set radius 2.8
+set sblisexisting [info exist sblatomselect]; if {$sblisexisting} then {append sblatomselect " or (chain B and resid 54 and name CG)"} else {set sblatomselect "(chain B and resid 54 and name CG)"}
+set sel [atomselect top " element C and name CG"]; $sel set radius 3.16
+set sblisexisting [info exist sblatomselect]; if {$sblisexisting} then {append sblatomselect " or (chain B and resid 54 and name N)"} else {set sblatomselect "(chain B and resid 54 and name N)"}
+set sel [atomselect top " element N and name N"]; $sel set radius 3.05
+set sblisexisting [info exist sblatomselect]; if {$sblisexisting} then {append sblatomselect " or (chain B and resid 53 and name C)"} else {set sblatomselect "(chain B and resid 53 and name C)"}
+set sel [atomselect top " element C and name C"]; $sel set radius 3.16
+set sblisexisting [info exist sblatomselect]; if {$sblisexisting} then {append sblatomselect " or (chain B and resid 52 and name CZ2)"} else {set sblatomselect "(chain B and resid 52 and name CZ2)"}
+set sel [atomselect top " element C and name CZ2"]; $sel set radius 3.16
+set sblisexisting [info exist sblatomselect]; if {$sblisexisting} then {append sblatomselect " or (chain B and resid 52 and name NE1)"} else {set sblatomselect "(chain B and resid 52 and name NE1)"}
+set sel [atomselect top " element N and name NE1"]; $sel set radius 3.05
+set sblisexisting [info exist sblatomselect]; if {$sblisexisting} then {append sblatomselect " or (chain B and resid 52 and name CD1)"} else {set sblatomselect "(chain B and resid 52 and name CD1)"}
+set sel [atomselect top " element C and name CD1"]; $sel set radius 3.16
+set sblisexisting [info exist sblatomselect]; if {$sblisexisting} then {append sblatomselect " or (chain B and resid 52 and name CG)"} else {set sblatomselect "(chain B and resid 52 and name CG)"}
+set sel [atomselect top " element C and name CG"]; $sel set radius 3.16
+set sblisexisting [info exist sblatomselect]; if {$sblisexisting} then {append sblatomselect " or (chain B and resid 32 and name CZ)"} else {set sblatomselect "(chain B and resid 32 and name CZ)"}
+set sel [atomselect top " element C and name CZ"]; $sel set radius 3.16
+set sblisexisting [info exist sblatomselect]; if {$sblisexisting} then {append sblatomselect " or (chain B and resid 32 and name CE2)"} else {set sblatomselect "(chain B and resid 32 and name CE2)"}
+set sel [atomselect top " element C and name CE2"]; $sel set radius 3.16
+set sblisexisting [info exist sblatomselect]; if {$sblisexisting} then {append sblatomselect " or (chain B and resid 31 and name O)"} else {set sblatomselect "(chain B and resid 31 and name O)"}
+set sel [atomselect top " element O and name O"]; $sel set radius 2.8
+set sblisexisting [info exist sblatomselect]; if {$sblisexisting} then {append sblatomselect " or (chain B and resid 31 and name CA)"} else {set sblatomselect "(chain B and resid 31 and name CA)"}
+set sel [atomselect top " element C and name CA"]; $sel set radius 3.27
+set sblisexisting [info exist sblatomselect]; if {$sblisexisting} then {append sblatomselect " or (chain B and resid 31 and name N)"} else {set sblatomselect "(chain B and resid 31 and name N)"}
+set sel [atomselect top " element N and name N"]; $sel set radius 3.05
+set sblisexisting [info exist sblatomselect]; if {$sblisexisting} then {append sblatomselect " or (chain B and resid 30 and name O)"} else {set sblatomselect "(chain B and resid 30 and name O)"}
+set sel [atomselect top " element O and name O"]; $sel set radius 2.8
+set sblisexisting [info exist sblatomselect]; if {$sblisexisting} then {append sblatomselect " or (chain B and resid 30 and name C)"} else {set sblatomselect "(chain B and resid 30 and name C)"}
+set sel [atomselect top " element C and name C"]; $sel set radius 3.16
+set sblisexisting [info exist sblatomselect]; if {$sblisexisting} then {append sblatomselect " or (chain A and resid 94 and name CG2)"} else {set sblatomselect "(chain A and resid 94 and name CG2)"}
+set sel [atomselect top " element C and name CG2"]; $sel set radius 3.27
+set sblisexisting [info exist sblatomselect]; if {$sblisexisting} then {append sblatomselect " or (chain A and resid 94 and name N)"} else {set sblatomselect "(chain A and resid 94 and name N)"}
+set sel [atomselect top " element N and name N"]; $sel set radius 3.05
+set sblisexisting [info exist sblatomselect]; if {$sblisexisting} then {append sblatomselect " or (chain A and resid 93 and name CA)"} else {set sblatomselect "(chain A and resid 93 and name CA)"}
+set sel [atomselect top " element C and name CA"]; $sel set radius 3.27
+set sblisexisting [info exist sblatomselect]; if {$sblisexisting} then {append sblatomselect " or (chain A and resid 93 and name N)"} else {set sblatomselect "(chain A and resid 93 and name N)"}
+set sel [atomselect top " element N and name N"]; $sel set radius 3.05
+set sblisexisting [info exist sblatomselect]; if {$sblisexisting} then {append sblatomselect " or (chain A and resid 92 and name CZ2)"} else {set sblatomselect "(chain A and resid 92 and name CZ2)"}
+set sel [atomselect top " element C and name CZ2"]; $sel set radius 3.16
+set sblisexisting [info exist sblatomselect]; if {$sblisexisting} then {append sblatomselect " or (chain A and resid 92 and name CE2)"} else {set sblatomselect "(chain A and resid 92 and name CE2)"}
+set sel [atomselect top " element C and name CE2"]; $sel set radius 3.16
+set sblisexisting [info exist sblatomselect]; if {$sblisexisting} then {append sblatomselect " or (chain A and resid 50 and name CE2)"} else {set sblatomselect "(chain A and resid 50 and name CE2)"}
+set sel [atomselect top " element C and name CE2"]; $sel set radius 3.16
+set sblisexisting [info exist sblatomselect]; if {$sblisexisting} then {append sblatomselect " or (chain A and resid 50 and name CD2)"} else {set sblatomselect "(chain A and resid 50 and name CD2)"}
+set sel [atomselect top " element C and name CD2"]; $sel set radius 3.16
+set sblisexisting [info exist sblatomselect]; if {$sblisexisting} then {append sblatomselect " or (chain A and resid 50 and name CB)"} else {set sblatomselect "(chain A and resid 50 and name CB)"}
+set sel [atomselect top " element C and name CB"]; $sel set radius 3.27
+set sblisexisting [info exist sblatomselect]; if {$sblisexisting} then {append sblatomselect " or (chain A and resid 50 and name O)"} else {set sblatomselect "(chain A and resid 50 and name O)"}
+set sel [atomselect top " element O and name O"]; $sel set radius 2.8
+set sblisexisting [info exist sblatomselect]; if {$sblisexisting} then {append sblatomselect " or (chain A and resid 49 and name CE2)"} else {set sblatomselect "(chain A and resid 49 and name CE2)"}
+set sel [atomselect top " element C and name CE2"]; $sel set radius 3.16
+set sblisexisting [info exist sblatomselect]; if {$sblisexisting} then {append sblatomselect " or (chain A and resid 31 and name CG)"} else {set sblatomselect "(chain A and resid 31 and name CG)"}
+set sel [atomselect top " element C and name CG"]; $sel set radius 3.16
+set sblisexisting [info exist sblatomselect]; if {$sblisexisting} then {append sblatomselect " or (chain A and resid 31 and name CB)"} else {set sblatomselect "(chain A and resid 31 and name CB)"}
+set sel [atomselect top " element C and name CB"]; $sel set radius 3.27
+set sblisexisting [info exist sblatomselect]; if {$sblisexisting} then {append sblatomselect " or (chain A and resid 30 and name CE1)"} else {set sblatomselect "(chain A and resid 30 and name CE1)"}
+set sel [atomselect top " element C and name CE1"]; $sel set radius 3.16
+set sblisexisting [info exist sblatomselect]; if {$sblisexisting} then {append sblatomselect " or (chain A and resid 30 and name ND1)"} else {set sblatomselect "(chain A and resid 30 and name ND1)"}
+set sel [atomselect top " element N and name ND1"]; $sel set radius 3.05
+set sblisexisting [info exist sblatomselect]; if {$sblisexisting} then {append sblatomselect " or (chain A and resid 30 and name C)"} else {set sblatomselect "(chain A and resid 30 and name C)"}
+set sel [atomselect top " element C and name C"]; $sel set radius 3.16
+set sblisexisting [info exist sblatomselect]; if {$sblisexisting} then {append sblatomselect " or (chain A and resid 30 and name CB)"} else {set sblatomselect "(chain A and resid 30 and name CB)"}
+set sel [atomselect top " element C and name CB"]; $sel set radius 3.27
+set sblisexisting [info exist sblatomselect]; if {$sblisexisting} then {mol modselect 0 top $sblatomselect; unset sblatomselect} else {}
 mol modstyle 0 top vdw
 graphics top color 0
 mol modcolor 0 top "ColorID 0"
@@ -107,43 +177,77 @@ set molid(3) $mol3
 mol rename top {Shells_order_3}
 mol modselect 0 top  none
 graphics top color 0
-set sel [atomselect top "element C and name C"]
-$sel set radius 3.16
-set sel [atomselect top "element C and name CA"]
-$sel set radius 3.27
-set sel [atomselect top "element C and name CB"]
-$sel set radius 3.27
-set sel [atomselect top "element C and name CD1"]
-$sel set radius 3.16
-set sel [atomselect top "element C and name CD2"]
-$sel set radius 3.16
-set sel [atomselect top "element C and name CE2"]
-$sel set radius 3.16
-set sel [atomselect top "element C and name CE3"]
-$sel set radius 3.16
-set sel [atomselect top "element C and name CG"]
-$sel set radius 3.16
-set sel [atomselect top "element C and name CH2"]
-$sel set radius 3.16
-set sel [atomselect top "element C and name CZ"]
-$sel set radius 3.16
-set sel [atomselect top "element C and name CZ3"]
-$sel set radius 3.16
-set sel [atomselect top "element N and name N"]
-$sel set radius 3.05
-set sel [atomselect top "element N and name NE"]
-$sel set radius 2.9
-set sel [atomselect top "element N and name NH2"]
-$sel set radius 2.9
-set sel [atomselect top "element O and name O"]
-$sel set radius 2.8
-set sel [atomselect top "element O and name OD1"]
-$sel set radius 2.8
-set sel [atomselect top "element O and name OH"]
-$sel set radius 2.8
-set numr [molinfo top get numreps]
-set n [expr $numr -1]
-mol modselect $n top  { (chain B and resid 100 and name OD1) or (chain B and resid 100 and name CG) or (chain B and resid 100 and name O) or (chain B and resid 100 and name CA) or (chain B and resid 100 and name N) or (chain B and resid 99 and name CG) or (chain B and resid 53 and name CA) or (chain B and resid 53 and name N) or (chain B and resid 52 and name CH2) or (chain B and resid 52 and name CZ3) or (chain B and resid 52 and name CE2) or (chain B and resid 52 and name CD2) or (chain B and resid 52 and name CB) or (chain B and resid 32 and name CD2) or (chain B and resid 32 and name CA) or (chain B and resid 31 and name C) or (chain A and resid 96 and name NH2) or (chain A and resid 96 and name NE) or (chain A and resid 93 and name O) or (chain A and resid 93 and name C) or (chain A and resid 92 and name CH2) or (chain A and resid 92 and name CZ3) or (chain A and resid 92 and name CE3) or (chain A and resid 92 and name CD2) or (chain A and resid 92 and name CA) or (chain A and resid 91 and name O) or (chain A and resid 50 and name OH) or (chain A and resid 50 and name CZ) or (chain A and resid 50 and name CD1) or (chain A and resid 50 and name CG) or (chain A and resid 50 and name N) or (chain A and resid 49 and name CD2) or (chain A and resid 32 and name CE2) or (chain A and resid 30 and name O) or (chain A and resid 30 and name CG) } 
+set sblisexisting [info exist sblatomselect]; if {$sblisexisting} then {append sblatomselect " or (chain B and resid 100 and name OD1)"} else {set sblatomselect "(chain B and resid 100 and name OD1)"}
+set sel [atomselect top " element O and name OD1"]; $sel set radius 2.8
+set sblisexisting [info exist sblatomselect]; if {$sblisexisting} then {append sblatomselect " or (chain B and resid 100 and name CG)"} else {set sblatomselect "(chain B and resid 100 and name CG)"}
+set sel [atomselect top " element C and name CG"]; $sel set radius 3.16
+set sblisexisting [info exist sblatomselect]; if {$sblisexisting} then {append sblatomselect " or (chain B and resid 100 and name O)"} else {set sblatomselect "(chain B and resid 100 and name O)"}
+set sel [atomselect top " element O and name O"]; $sel set radius 2.8
+set sblisexisting [info exist sblatomselect]; if {$sblisexisting} then {append sblatomselect " or (chain B and resid 100 and name CA)"} else {set sblatomselect "(chain B and resid 100 and name CA)"}
+set sel [atomselect top " element C and name CA"]; $sel set radius 3.27
+set sblisexisting [info exist sblatomselect]; if {$sblisexisting} then {append sblatomselect " or (chain B and resid 100 and name N)"} else {set sblatomselect "(chain B and resid 100 and name N)"}
+set sel [atomselect top " element N and name N"]; $sel set radius 3.05
+set sblisexisting [info exist sblatomselect]; if {$sblisexisting} then {append sblatomselect " or (chain B and resid 99 and name CG)"} else {set sblatomselect "(chain B and resid 99 and name CG)"}
+set sel [atomselect top " element C and name CG"]; $sel set radius 3.27
+set sblisexisting [info exist sblatomselect]; if {$sblisexisting} then {append sblatomselect " or (chain B and resid 53 and name CA)"} else {set sblatomselect "(chain B and resid 53 and name CA)"}
+set sel [atomselect top " element C and name CA"]; $sel set radius 3.27
+set sblisexisting [info exist sblatomselect]; if {$sblisexisting} then {append sblatomselect " or (chain B and resid 53 and name N)"} else {set sblatomselect "(chain B and resid 53 and name N)"}
+set sel [atomselect top " element N and name N"]; $sel set radius 3.05
+set sblisexisting [info exist sblatomselect]; if {$sblisexisting} then {append sblatomselect " or (chain B and resid 52 and name CH2)"} else {set sblatomselect "(chain B and resid 52 and name CH2)"}
+set sel [atomselect top " element C and name CH2"]; $sel set radius 3.16
+set sblisexisting [info exist sblatomselect]; if {$sblisexisting} then {append sblatomselect " or (chain B and resid 52 and name CZ3)"} else {set sblatomselect "(chain B and resid 52 and name CZ3)"}
+set sel [atomselect top " element C and name CZ3"]; $sel set radius 3.16
+set sblisexisting [info exist sblatomselect]; if {$sblisexisting} then {append sblatomselect " or (chain B and resid 52 and name CE2)"} else {set sblatomselect "(chain B and resid 52 and name CE2)"}
+set sel [atomselect top " element C and name CE2"]; $sel set radius 3.16
+set sblisexisting [info exist sblatomselect]; if {$sblisexisting} then {append sblatomselect " or (chain B and resid 52 and name CD2)"} else {set sblatomselect "(chain B and resid 52 and name CD2)"}
+set sel [atomselect top " element C and name CD2"]; $sel set radius 3.16
+set sblisexisting [info exist sblatomselect]; if {$sblisexisting} then {append sblatomselect " or (chain B and resid 52 and name CB)"} else {set sblatomselect "(chain B and resid 52 and name CB)"}
+set sel [atomselect top " element C and name CB"]; $sel set radius 3.27
+set sblisexisting [info exist sblatomselect]; if {$sblisexisting} then {append sblatomselect " or (chain B and resid 32 and name CD2)"} else {set sblatomselect "(chain B and resid 32 and name CD2)"}
+set sel [atomselect top " element C and name CD2"]; $sel set radius 3.16
+set sblisexisting [info exist sblatomselect]; if {$sblisexisting} then {append sblatomselect " or (chain B and resid 32 and name CA)"} else {set sblatomselect "(chain B and resid 32 and name CA)"}
+set sel [atomselect top " element C and name CA"]; $sel set radius 3.27
+set sblisexisting [info exist sblatomselect]; if {$sblisexisting} then {append sblatomselect " or (chain B and resid 31 and name C)"} else {set sblatomselect "(chain B and resid 31 and name C)"}
+set sel [atomselect top " element C and name C"]; $sel set radius 3.16
+set sblisexisting [info exist sblatomselect]; if {$sblisexisting} then {append sblatomselect " or (chain A and resid 96 and name NH2)"} else {set sblatomselect "(chain A and resid 96 and name NH2)"}
+set sel [atomselect top " element N and name NH2"]; $sel set radius 2.9
+set sblisexisting [info exist sblatomselect]; if {$sblisexisting} then {append sblatomselect " or (chain A and resid 96 and name NE)"} else {set sblatomselect "(chain A and resid 96 and name NE)"}
+set sel [atomselect top " element N and name NE"]; $sel set radius 2.9
+set sblisexisting [info exist sblatomselect]; if {$sblisexisting} then {append sblatomselect " or (chain A and resid 93 and name O)"} else {set sblatomselect "(chain A and resid 93 and name O)"}
+set sel [atomselect top " element O and name O"]; $sel set radius 2.8
+set sblisexisting [info exist sblatomselect]; if {$sblisexisting} then {append sblatomselect " or (chain A and resid 93 and name C)"} else {set sblatomselect "(chain A and resid 93 and name C)"}
+set sel [atomselect top " element C and name C"]; $sel set radius 3.16
+set sblisexisting [info exist sblatomselect]; if {$sblisexisting} then {append sblatomselect " or (chain A and resid 92 and name CH2)"} else {set sblatomselect "(chain A and resid 92 and name CH2)"}
+set sel [atomselect top " element C and name CH2"]; $sel set radius 3.16
+set sblisexisting [info exist sblatomselect]; if {$sblisexisting} then {append sblatomselect " or (chain A and resid 92 and name CZ3)"} else {set sblatomselect "(chain A and resid 92 and name CZ3)"}
+set sel [atomselect top " element C and name CZ3"]; $sel set radius 3.16
+set sblisexisting [info exist sblatomselect]; if {$sblisexisting} then {append sblatomselect " or (chain A and resid 92 and name CE3)"} else {set sblatomselect "(chain A and resid 92 and name CE3)"}
+set sel [atomselect top " element C and name CE3"]; $sel set radius 3.16
+set sblisexisting [info exist sblatomselect]; if {$sblisexisting} then {append sblatomselect " or (chain A and resid 92 and name CD2)"} else {set sblatomselect "(chain A and resid 92 and name CD2)"}
+set sel [atomselect top " element C and name CD2"]; $sel set radius 3.16
+set sblisexisting [info exist sblatomselect]; if {$sblisexisting} then {append sblatomselect " or (chain A and resid 92 and name CA)"} else {set sblatomselect "(chain A and resid 92 and name CA)"}
+set sel [atomselect top " element C and name CA"]; $sel set radius 3.27
+set sblisexisting [info exist sblatomselect]; if {$sblisexisting} then {append sblatomselect " or (chain A and resid 91 and name O)"} else {set sblatomselect "(chain A and resid 91 and name O)"}
+set sel [atomselect top " element O and name O"]; $sel set radius 2.8
+set sblisexisting [info exist sblatomselect]; if {$sblisexisting} then {append sblatomselect " or (chain A and resid 50 and name OH)"} else {set sblatomselect "(chain A and resid 50 and name OH)"}
+set sel [atomselect top " element O and name OH"]; $sel set radius 2.8
+set sblisexisting [info exist sblatomselect]; if {$sblisexisting} then {append sblatomselect " or (chain A and resid 50 and name CZ)"} else {set sblatomselect "(chain A and resid 50 and name CZ)"}
+set sel [atomselect top " element C and name CZ"]; $sel set radius 3.16
+set sblisexisting [info exist sblatomselect]; if {$sblisexisting} then {append sblatomselect " or (chain A and resid 50 and name CD1)"} else {set sblatomselect "(chain A and resid 50 and name CD1)"}
+set sel [atomselect top " element C and name CD1"]; $sel set radius 3.16
+set sblisexisting [info exist sblatomselect]; if {$sblisexisting} then {append sblatomselect " or (chain A and resid 50 and name CG)"} else {set sblatomselect "(chain A and resid 50 and name CG)"}
+set sel [atomselect top " element C and name CG"]; $sel set radius 3.16
+set sblisexisting [info exist sblatomselect]; if {$sblisexisting} then {append sblatomselect " or (chain A and resid 50 and name N)"} else {set sblatomselect "(chain A and resid 50 and name N)"}
+set sel [atomselect top " element N and name N"]; $sel set radius 3.05
+set sblisexisting [info exist sblatomselect]; if {$sblisexisting} then {append sblatomselect " or (chain A and resid 49 and name CD2)"} else {set sblatomselect "(chain A and resid 49 and name CD2)"}
+set sel [atomselect top " element C and name CD2"]; $sel set radius 3.16
+set sblisexisting [info exist sblatomselect]; if {$sblisexisting} then {append sblatomselect " or (chain A and resid 32 and name CE2)"} else {set sblatomselect "(chain A and resid 32 and name CE2)"}
+set sel [atomselect top " element C and name CE2"]; $sel set radius 3.16
+set sblisexisting [info exist sblatomselect]; if {$sblisexisting} then {append sblatomselect " or (chain A and resid 30 and name O)"} else {set sblatomselect "(chain A and resid 30 and name O)"}
+set sel [atomselect top " element O and name O"]; $sel set radius 2.8
+set sblisexisting [info exist sblatomselect]; if {$sblisexisting} then {append sblatomselect " or (chain A and resid 30 and name CG)"} else {set sblatomselect "(chain A and resid 30 and name CG)"}
+set sel [atomselect top " element C and name CG"]; $sel set radius 3.16
+set sblisexisting [info exist sblatomselect]; if {$sblisexisting} then {mol modselect 0 top $sblatomselect; unset sblatomselect} else {}
 mol modstyle 0 top vdw
 graphics top color 10
 mol modcolor 0 top "ColorID 10"
@@ -154,39 +258,59 @@ set molid(4) $mol4
 mol rename top {Shells_order_4}
 mol modselect 0 top  none
 graphics top color 10
-set sel [atomselect top "element C and name C"]
-$sel set radius 3.16
-set sel [atomselect top "element C and name CA"]
-$sel set radius 3.27
-set sel [atomselect top "element C and name CB"]
-$sel set radius 3.27
-set sel [atomselect top "element C and name CD"]
-$sel set radius 3.27
-set sel [atomselect top "element C and name CD1"]
-$sel set radius 3.16
-set sel [atomselect top "element C and name CD2"]
-$sel set radius 3.16
-set sel [atomselect top "element C and name CE1"]
-$sel set radius 3.16
-set sel [atomselect top "element C and name CE2"]
-$sel set radius 3.16
-set sel [atomselect top "element C and name CE3"]
-$sel set radius 3.16
-set sel [atomselect top "element C and name CG"]
-$sel set radius 3.27
-set sel [atomselect top "element C and name CZ"]
-$sel set radius 3.16
-set sel [atomselect top "element N and name N"]
-$sel set radius 3.05
-set sel [atomselect top "element O and name O"]
-$sel set radius 2.8
-set sel [atomselect top "element O and name OE2"]
-$sel set radius 2.8
-set sel [atomselect top "element O and name OH"]
-$sel set radius 2.8
-set numr [molinfo top get numreps]
-set n [expr $numr -1]
-mol modselect $n top  { (chain B and resid 102 and name CD) or (chain B and resid 101 and name OH) or (chain B and resid 101 and name CZ) or (chain B and resid 101 and name CE2) or (chain B and resid 101 and name CE1) or (chain B and resid 101 and name CD2) or (chain B and resid 101 and name CD1) or (chain B and resid 101 and name CB) or (chain B and resid 101 and name O) or (chain B and resid 101 and name N) or (chain B and resid 99 and name CA) or (chain B and resid 98 and name OE2) or (chain B and resid 98 and name CD) or (chain B and resid 98 and name CG) or (chain B and resid 98 and name O) or (chain B and resid 52 and name CE3) or (chain B and resid 33 and name N) or (chain B and resid 32 and name C) or (chain A and resid 50 and name CE1) or (chain A and resid 49 and name CB) or (chain A and resid 32 and name OH) or (chain A and resid 32 and name CZ) or (chain A and resid 32 and name CE1) or (chain A and resid 32 and name CD2) or (chain A and resid 32 and name CG) or (chain A and resid 32 and name CD1) } 
+set sblisexisting [info exist sblatomselect]; if {$sblisexisting} then {append sblatomselect " or (chain B and resid 102 and name CD)"} else {set sblatomselect "(chain B and resid 102 and name CD)"}
+set sel [atomselect top " element C and name CD"]; $sel set radius 3.27
+set sblisexisting [info exist sblatomselect]; if {$sblisexisting} then {append sblatomselect " or (chain B and resid 101 and name OH)"} else {set sblatomselect "(chain B and resid 101 and name OH)"}
+set sel [atomselect top " element O and name OH"]; $sel set radius 2.8
+set sblisexisting [info exist sblatomselect]; if {$sblisexisting} then {append sblatomselect " or (chain B and resid 101 and name CZ)"} else {set sblatomselect "(chain B and resid 101 and name CZ)"}
+set sel [atomselect top " element C and name CZ"]; $sel set radius 3.16
+set sblisexisting [info exist sblatomselect]; if {$sblisexisting} then {append sblatomselect " or (chain B and resid 101 and name CE2)"} else {set sblatomselect "(chain B and resid 101 and name CE2)"}
+set sel [atomselect top " element C and name CE2"]; $sel set radius 3.16
+set sblisexisting [info exist sblatomselect]; if {$sblisexisting} then {append sblatomselect " or (chain B and resid 101 and name CE1)"} else {set sblatomselect "(chain B and resid 101 and name CE1)"}
+set sel [atomselect top " element C and name CE1"]; $sel set radius 3.16
+set sblisexisting [info exist sblatomselect]; if {$sblisexisting} then {append sblatomselect " or (chain B and resid 101 and name CD2)"} else {set sblatomselect "(chain B and resid 101 and name CD2)"}
+set sel [atomselect top " element C and name CD2"]; $sel set radius 3.16
+set sblisexisting [info exist sblatomselect]; if {$sblisexisting} then {append sblatomselect " or (chain B and resid 101 and name CD1)"} else {set sblatomselect "(chain B and resid 101 and name CD1)"}
+set sel [atomselect top " element C and name CD1"]; $sel set radius 3.16
+set sblisexisting [info exist sblatomselect]; if {$sblisexisting} then {append sblatomselect " or (chain B and resid 101 and name CB)"} else {set sblatomselect "(chain B and resid 101 and name CB)"}
+set sel [atomselect top " element C and name CB"]; $sel set radius 3.27
+set sblisexisting [info exist sblatomselect]; if {$sblisexisting} then {append sblatomselect " or (chain B and resid 101 and name O)"} else {set sblatomselect "(chain B and resid 101 and name O)"}
+set sel [atomselect top " element O and name O"]; $sel set radius 2.8
+set sblisexisting [info exist sblatomselect]; if {$sblisexisting} then {append sblatomselect " or (chain B and resid 101 and name N)"} else {set sblatomselect "(chain B and resid 101 and name N)"}
+set sel [atomselect top " element N and name N"]; $sel set radius 3.05
+set sblisexisting [info exist sblatomselect]; if {$sblisexisting} then {append sblatomselect " or (chain B and resid 99 and name CA)"} else {set sblatomselect "(chain B and resid 99 and name CA)"}
+set sel [atomselect top " element C and name CA"]; $sel set radius 3.27
+set sblisexisting [info exist sblatomselect]; if {$sblisexisting} then {append sblatomselect " or (chain B and resid 98 and name OE2)"} else {set sblatomselect "(chain B and resid 98 and name OE2)"}
+set sel [atomselect top " element O and name OE2"]; $sel set radius 2.8
+set sblisexisting [info exist sblatomselect]; if {$sblisexisting} then {append sblatomselect " or (chain B and resid 98 and name CD)"} else {set sblatomselect "(chain B and resid 98 and name CD)"}
+set sel [atomselect top " element C and name CD"]; $sel set radius 3.16
+set sblisexisting [info exist sblatomselect]; if {$sblisexisting} then {append sblatomselect " or (chain B and resid 98 and name CG)"} else {set sblatomselect "(chain B and resid 98 and name CG)"}
+set sel [atomselect top " element C and name CG"]; $sel set radius 3.27
+set sblisexisting [info exist sblatomselect]; if {$sblisexisting} then {append sblatomselect " or (chain B and resid 98 and name O)"} else {set sblatomselect "(chain B and resid 98 and name O)"}
+set sel [atomselect top " element O and name O"]; $sel set radius 2.8
+set sblisexisting [info exist sblatomselect]; if {$sblisexisting} then {append sblatomselect " or (chain B and resid 52 and name CE3)"} else {set sblatomselect "(chain B and resid 52 and name CE3)"}
+set sel [atomselect top " element C and name CE3"]; $sel set radius 3.16
+set sblisexisting [info exist sblatomselect]; if {$sblisexisting} then {append sblatomselect " or (chain B and resid 33 and name N)"} else {set sblatomselect "(chain B and resid 33 and name N)"}
+set sel [atomselect top " element N and name N"]; $sel set radius 3.05
+set sblisexisting [info exist sblatomselect]; if {$sblisexisting} then {append sblatomselect " or (chain B and resid 32 and name C)"} else {set sblatomselect "(chain B and resid 32 and name C)"}
+set sel [atomselect top " element C and name C"]; $sel set radius 3.16
+set sblisexisting [info exist sblatomselect]; if {$sblisexisting} then {append sblatomselect " or (chain A and resid 50 and name CE1)"} else {set sblatomselect "(chain A and resid 50 and name CE1)"}
+set sel [atomselect top " element C and name CE1"]; $sel set radius 3.16
+set sblisexisting [info exist sblatomselect]; if {$sblisexisting} then {append sblatomselect " or (chain A and resid 49 and name CB)"} else {set sblatomselect "(chain A and resid 49 and name CB)"}
+set sel [atomselect top " element C and name CB"]; $sel set radius 3.27
+set sblisexisting [info exist sblatomselect]; if {$sblisexisting} then {append sblatomselect " or (chain A and resid 32 and name OH)"} else {set sblatomselect "(chain A and resid 32 and name OH)"}
+set sel [atomselect top " element O and name OH"]; $sel set radius 2.8
+set sblisexisting [info exist sblatomselect]; if {$sblisexisting} then {append sblatomselect " or (chain A and resid 32 and name CZ)"} else {set sblatomselect "(chain A and resid 32 and name CZ)"}
+set sel [atomselect top " element C and name CZ"]; $sel set radius 3.16
+set sblisexisting [info exist sblatomselect]; if {$sblisexisting} then {append sblatomselect " or (chain A and resid 32 and name CE1)"} else {set sblatomselect "(chain A and resid 32 and name CE1)"}
+set sel [atomselect top " element C and name CE1"]; $sel set radius 3.16
+set sblisexisting [info exist sblatomselect]; if {$sblisexisting} then {append sblatomselect " or (chain A and resid 32 and name CD2)"} else {set sblatomselect "(chain A and resid 32 and name CD2)"}
+set sel [atomselect top " element C and name CD2"]; $sel set radius 3.16
+set sblisexisting [info exist sblatomselect]; if {$sblisexisting} then {append sblatomselect " or (chain A and resid 32 and name CG)"} else {set sblatomselect "(chain A and resid 32 and name CG)"}
+set sel [atomselect top " element C and name CG"]; $sel set radius 3.16
+set sblisexisting [info exist sblatomselect]; if {$sblisexisting} then {append sblatomselect " or (chain A and resid 32 and name CD1)"} else {set sblatomselect "(chain A and resid 32 and name CD1)"}
+set sel [atomselect top " element C and name CD1"]; $sel set radius 3.16
+set sblisexisting [info exist sblatomselect]; if {$sblisexisting} then {mol modselect 0 top $sblatomselect; unset sblatomselect} else {}
 mol modstyle 0 top vdw
 graphics top color 7
 mol modcolor 0 top "ColorID 7"
@@ -197,13 +321,13 @@ set molid(5) $mol5
 mol rename top {Shells_order_5}
 mol modselect 0 top  none
 graphics top color 7
-set sel [atomselect top "element C and name CA"]
-$sel set radius 3.27
-set sel [atomselect top "element C and name CB"]
-$sel set radius 3.27
-set numr [molinfo top get numreps]
-set n [expr $numr -1]
-mol modselect $n top  { (chain B and resid 33 and name CA) or (chain B and resid 98 and name CB) or (chain A and resid 91 and name CB) } 
+set sblisexisting [info exist sblatomselect]; if {$sblisexisting} then {append sblatomselect " or (chain A and resid 91 and name CB)"} else {set sblatomselect "(chain A and resid 91 and name CB)"}
+set sel [atomselect top " element C and name CB"]; $sel set radius 3.27
+set sblisexisting [info exist sblatomselect]; if {$sblisexisting} then {append sblatomselect " or (chain B and resid 33 and name CA)"} else {set sblatomselect "(chain B and resid 33 and name CA)"}
+set sel [atomselect top " element C and name CA"]; $sel set radius 3.27
+set sblisexisting [info exist sblatomselect]; if {$sblisexisting} then {append sblatomselect " or (chain B and resid 98 and name CB)"} else {set sblatomselect "(chain B and resid 98 and name CB)"}
+set sel [atomselect top " element C and name CB"]; $sel set radius 3.27
+set sblisexisting [info exist sblatomselect]; if {$sblisexisting} then {mol modselect 0 top $sblatomselect; unset sblatomselect} else {}
 mol modstyle 0 top vdw
 graphics top color 5
 mol modcolor 0 top "ColorID 5"
@@ -37094,166 +37218,6 @@ graphics top cylinder {41.4146 -9.29109 -6.39281} {41.3887 -9.22051 -6.3182} rad
 graphics top cylinder {41.3887 -9.22051 -6.3182} {41.3652 -9.14641 -6.24623} radius 0.05
 graphics top cylinder {41.3652 -9.14641 -6.24623} {41.3443 -9.06897 -6.17707} radius 0.05
 graphics top cylinder {41.3443 -9.06897 -6.17707} {41.3259 -8.98836 -6.11089} radius 0.05
-graphics top cylinder {40.6114 -1.09121 -3.06022} {40.612 -1.09261 -3.05889} radius 0.05
-graphics top cylinder {40.612 -1.09261 -3.05889} {40.6126 -1.09401 -3.05757} radius 0.05
-graphics top cylinder {40.6126 -1.09401 -3.05757} {40.6131 -1.09541 -3.05625} radius 0.05
-graphics top cylinder {40.6131 -1.09541 -3.05625} {40.6137 -1.09681 -3.05493} radius 0.05
-graphics top cylinder {40.6137 -1.09681 -3.05493} {40.6143 -1.09822 -3.05361} radius 0.05
-graphics top cylinder {40.6143 -1.09822 -3.05361} {40.6149 -1.09962 -3.05229} radius 0.05
-graphics top cylinder {40.6149 -1.09962 -3.05229} {40.6154 -1.10103 -3.05097} radius 0.05
-graphics top cylinder {40.6154 -1.10103 -3.05097} {40.616 -1.10244 -3.04965} radius 0.05
-graphics top cylinder {40.616 -1.10244 -3.04965} {40.6166 -1.10385 -3.04834} radius 0.05
-graphics top cylinder {40.6166 -1.10385 -3.04834} {40.6171 -1.10526 -3.04702} radius 0.05
-graphics top cylinder {40.6171 -1.10526 -3.04702} {40.6177 -1.10667 -3.04571} radius 0.05
-graphics top cylinder {40.6177 -1.10667 -3.04571} {40.6183 -1.10808 -3.0444} radius 0.05
-graphics top cylinder {40.6183 -1.10808 -3.0444} {40.6188 -1.1095 -3.04309} radius 0.05
-graphics top cylinder {40.6188 -1.1095 -3.04309} {40.6194 -1.11091 -3.04178} radius 0.05
-graphics top cylinder {40.6194 -1.11091 -3.04178} {40.62 -1.11233 -3.04047} radius 0.05
-graphics top cylinder {40.62 -1.11233 -3.04047} {40.6205 -1.11375 -3.03916} radius 0.05
-graphics top cylinder {40.6205 -1.11375 -3.03916} {40.6211 -1.11517 -3.03786} radius 0.05
-graphics top cylinder {40.6211 -1.11517 -3.03786} {40.6217 -1.11659 -3.03655} radius 0.05
-graphics top cylinder {40.6217 -1.11659 -3.03655} {40.6222 -1.11801 -3.03525} radius 0.05
-graphics top cylinder {40.6222 -1.11801 -3.03525} {40.6228 -1.11944 -3.03395} radius 0.05
-graphics top cylinder {40.6228 -1.11944 -3.03395} {40.6222 -1.11801 -3.03525} radius 0.05
-graphics top cylinder {40.6222 -1.11801 -3.03525} {40.6217 -1.11659 -3.03655} radius 0.05
-graphics top cylinder {40.6217 -1.11659 -3.03655} {40.6211 -1.11517 -3.03786} radius 0.05
-graphics top cylinder {40.6211 -1.11517 -3.03786} {40.6205 -1.11375 -3.03916} radius 0.05
-graphics top cylinder {40.6205 -1.11375 -3.03916} {40.62 -1.11233 -3.04047} radius 0.05
-graphics top cylinder {40.62 -1.11233 -3.04047} {40.6194 -1.11091 -3.04178} radius 0.05
-graphics top cylinder {40.6194 -1.11091 -3.04178} {40.6188 -1.1095 -3.04309} radius 0.05
-graphics top cylinder {40.6188 -1.1095 -3.04309} {40.6183 -1.10808 -3.0444} radius 0.05
-graphics top cylinder {40.6183 -1.10808 -3.0444} {40.6177 -1.10667 -3.04571} radius 0.05
-graphics top cylinder {40.6177 -1.10667 -3.04571} {40.6171 -1.10526 -3.04702} radius 0.05
-graphics top cylinder {40.6171 -1.10526 -3.04702} {40.6166 -1.10385 -3.04834} radius 0.05
-graphics top cylinder {40.6166 -1.10385 -3.04834} {40.616 -1.10244 -3.04965} radius 0.05
-graphics top cylinder {40.616 -1.10244 -3.04965} {40.6154 -1.10103 -3.05097} radius 0.05
-graphics top cylinder {40.6154 -1.10103 -3.05097} {40.6149 -1.09962 -3.05229} radius 0.05
-graphics top cylinder {40.6149 -1.09962 -3.05229} {40.6143 -1.09822 -3.05361} radius 0.05
-graphics top cylinder {40.6143 -1.09822 -3.05361} {40.6137 -1.09681 -3.05493} radius 0.05
-graphics top cylinder {40.6137 -1.09681 -3.05493} {40.6131 -1.09541 -3.05625} radius 0.05
-graphics top cylinder {40.6131 -1.09541 -3.05625} {40.6126 -1.09401 -3.05757} radius 0.05
-graphics top cylinder {40.6126 -1.09401 -3.05757} {40.612 -1.09261 -3.05889} radius 0.05
-graphics top cylinder {40.612 -1.09261 -3.05889} {40.6114 -1.09121 -3.06022} radius 0.05
-graphics top cylinder {40.6228 -1.11944 -3.03395} {40.622 -1.11771 -3.03487} radius 0.05
-graphics top cylinder {40.622 -1.11771 -3.03487} {40.6211 -1.11598 -3.03579} radius 0.05
-graphics top cylinder {40.6211 -1.11598 -3.03579} {40.6203 -1.11425 -3.03671} radius 0.05
-graphics top cylinder {40.6203 -1.11425 -3.03671} {40.6195 -1.11252 -3.03763} radius 0.05
-graphics top cylinder {40.6195 -1.11252 -3.03763} {40.6186 -1.1108 -3.03855} radius 0.05
-graphics top cylinder {40.6186 -1.1108 -3.03855} {40.6178 -1.10907 -3.03946} radius 0.05
-graphics top cylinder {40.6178 -1.10907 -3.03946} {40.617 -1.10734 -3.04038} radius 0.05
-graphics top cylinder {40.617 -1.10734 -3.04038} {40.6161 -1.10562 -3.04129} radius 0.05
-graphics top cylinder {40.6161 -1.10562 -3.04129} {40.6153 -1.10389 -3.04221} radius 0.05
-graphics top cylinder {40.6153 -1.10389 -3.04221} {40.6145 -1.10216 -3.04312} radius 0.05
-graphics top cylinder {40.6145 -1.10216 -3.04312} {40.6136 -1.10044 -3.04403} radius 0.05
-graphics top cylinder {40.6136 -1.10044 -3.04403} {40.6128 -1.09871 -3.04494} radius 0.05
-graphics top cylinder {40.6128 -1.09871 -3.04494} {40.6119 -1.09699 -3.04585} radius 0.05
-graphics top cylinder {40.6119 -1.09699 -3.04585} {40.6111 -1.09526 -3.04676} radius 0.05
-graphics top cylinder {40.6111 -1.09526 -3.04676} {40.6102 -1.09354 -3.04767} radius 0.05
-graphics top cylinder {40.6102 -1.09354 -3.04767} {40.6094 -1.09181 -3.04857} radius 0.05
-graphics top cylinder {40.6094 -1.09181 -3.04857} {40.6085 -1.09009 -3.04948} radius 0.05
-graphics top cylinder {40.6085 -1.09009 -3.04948} {40.6077 -1.08837 -3.05038} radius 0.05
-graphics top cylinder {40.6077 -1.08837 -3.05038} {40.6068 -1.08664 -3.05129} radius 0.05
-graphics top cylinder {40.6068 -1.08664 -3.05129} {40.606 -1.08492 -3.05219} radius 0.05
-graphics top cylinder {40.606 -1.08492 -3.05219} {40.6068 -1.08664 -3.05129} radius 0.05
-graphics top cylinder {40.6068 -1.08664 -3.05129} {40.6077 -1.08837 -3.05038} radius 0.05
-graphics top cylinder {40.6077 -1.08837 -3.05038} {40.6085 -1.09009 -3.04948} radius 0.05
-graphics top cylinder {40.6085 -1.09009 -3.04948} {40.6094 -1.09181 -3.04857} radius 0.05
-graphics top cylinder {40.6094 -1.09181 -3.04857} {40.6102 -1.09354 -3.04767} radius 0.05
-graphics top cylinder {40.6102 -1.09354 -3.04767} {40.6111 -1.09526 -3.04676} radius 0.05
-graphics top cylinder {40.6111 -1.09526 -3.04676} {40.6119 -1.09699 -3.04585} radius 0.05
-graphics top cylinder {40.6119 -1.09699 -3.04585} {40.6128 -1.09871 -3.04494} radius 0.05
-graphics top cylinder {40.6128 -1.09871 -3.04494} {40.6136 -1.10044 -3.04403} radius 0.05
-graphics top cylinder {40.6136 -1.10044 -3.04403} {40.6145 -1.10216 -3.04312} radius 0.05
-graphics top cylinder {40.6145 -1.10216 -3.04312} {40.6153 -1.10389 -3.04221} radius 0.05
-graphics top cylinder {40.6153 -1.10389 -3.04221} {40.6161 -1.10562 -3.04129} radius 0.05
-graphics top cylinder {40.6161 -1.10562 -3.04129} {40.617 -1.10734 -3.04038} radius 0.05
-graphics top cylinder {40.617 -1.10734 -3.04038} {40.6178 -1.10907 -3.03946} radius 0.05
-graphics top cylinder {40.6178 -1.10907 -3.03946} {40.6186 -1.1108 -3.03855} radius 0.05
-graphics top cylinder {40.6186 -1.1108 -3.03855} {40.6195 -1.11252 -3.03763} radius 0.05
-graphics top cylinder {40.6195 -1.11252 -3.03763} {40.6203 -1.11425 -3.03671} radius 0.05
-graphics top cylinder {40.6203 -1.11425 -3.03671} {40.6211 -1.11598 -3.03579} radius 0.05
-graphics top cylinder {40.6211 -1.11598 -3.03579} {40.622 -1.11771 -3.03487} radius 0.05
-graphics top cylinder {40.622 -1.11771 -3.03487} {40.6228 -1.11944 -3.03395} radius 0.05
-graphics top cylinder {40.606 -1.08492 -3.05219} {40.6059 -1.08479 -3.05237} radius 0.05
-graphics top cylinder {40.6059 -1.08479 -3.05237} {40.6059 -1.08465 -3.05255} radius 0.05
-graphics top cylinder {40.6059 -1.08465 -3.05255} {40.6058 -1.08452 -3.05272} radius 0.05
-graphics top cylinder {40.6058 -1.08452 -3.05272} {40.6058 -1.08438 -3.0529} radius 0.05
-graphics top cylinder {40.6058 -1.08438 -3.0529} {40.6057 -1.08425 -3.05308} radius 0.05
-graphics top cylinder {40.6057 -1.08425 -3.05308} {40.6057 -1.08411 -3.05326} radius 0.05
-graphics top cylinder {40.6057 -1.08411 -3.05326} {40.6057 -1.08398 -3.05343} radius 0.05
-graphics top cylinder {40.6057 -1.08398 -3.05343} {40.6056 -1.08385 -3.05361} radius 0.05
-graphics top cylinder {40.6056 -1.08385 -3.05361} {40.6056 -1.08371 -3.05379} radius 0.05
-graphics top cylinder {40.6056 -1.08371 -3.05379} {40.6055 -1.08358 -3.05397} radius 0.05
-graphics top cylinder {40.6055 -1.08358 -3.05397} {40.6055 -1.08344 -3.05414} radius 0.05
-graphics top cylinder {40.6055 -1.08344 -3.05414} {40.6054 -1.08331 -3.05432} radius 0.05
-graphics top cylinder {40.6054 -1.08331 -3.05432} {40.6054 -1.08318 -3.0545} radius 0.05
-graphics top cylinder {40.6054 -1.08318 -3.0545} {40.6053 -1.08304 -3.05468} radius 0.05
-graphics top cylinder {40.6053 -1.08304 -3.05468} {40.6053 -1.08291 -3.05486} radius 0.05
-graphics top cylinder {40.6053 -1.08291 -3.05486} {40.6053 -1.08277 -3.05503} radius 0.05
-graphics top cylinder {40.6053 -1.08277 -3.05503} {40.6052 -1.08264 -3.05521} radius 0.05
-graphics top cylinder {40.6052 -1.08264 -3.05521} {40.6052 -1.08251 -3.05539} radius 0.05
-graphics top cylinder {40.6052 -1.08251 -3.05539} {40.6051 -1.08237 -3.05557} radius 0.05
-graphics top cylinder {40.6051 -1.08237 -3.05557} {40.6051 -1.08224 -3.05574} radius 0.05
-graphics top cylinder {40.6051 -1.08224 -3.05574} {40.6051 -1.08237 -3.05557} radius 0.05
-graphics top cylinder {40.6051 -1.08237 -3.05557} {40.6052 -1.08251 -3.05539} radius 0.05
-graphics top cylinder {40.6052 -1.08251 -3.05539} {40.6052 -1.08264 -3.05521} radius 0.05
-graphics top cylinder {40.6052 -1.08264 -3.05521} {40.6053 -1.08277 -3.05503} radius 0.05
-graphics top cylinder {40.6053 -1.08277 -3.05503} {40.6053 -1.08291 -3.05486} radius 0.05
-graphics top cylinder {40.6053 -1.08291 -3.05486} {40.6053 -1.08304 -3.05468} radius 0.05
-graphics top cylinder {40.6053 -1.08304 -3.05468} {40.6054 -1.08318 -3.0545} radius 0.05
-graphics top cylinder {40.6054 -1.08318 -3.0545} {40.6054 -1.08331 -3.05432} radius 0.05
-graphics top cylinder {40.6054 -1.08331 -3.05432} {40.6055 -1.08344 -3.05414} radius 0.05
-graphics top cylinder {40.6055 -1.08344 -3.05414} {40.6055 -1.08358 -3.05397} radius 0.05
-graphics top cylinder {40.6055 -1.08358 -3.05397} {40.6056 -1.08371 -3.05379} radius 0.05
-graphics top cylinder {40.6056 -1.08371 -3.05379} {40.6056 -1.08385 -3.05361} radius 0.05
-graphics top cylinder {40.6056 -1.08385 -3.05361} {40.6057 -1.08398 -3.05343} radius 0.05
-graphics top cylinder {40.6057 -1.08398 -3.05343} {40.6057 -1.08411 -3.05326} radius 0.05
-graphics top cylinder {40.6057 -1.08411 -3.05326} {40.6057 -1.08425 -3.05308} radius 0.05
-graphics top cylinder {40.6057 -1.08425 -3.05308} {40.6058 -1.08438 -3.0529} radius 0.05
-graphics top cylinder {40.6058 -1.08438 -3.0529} {40.6058 -1.08452 -3.05272} radius 0.05
-graphics top cylinder {40.6058 -1.08452 -3.05272} {40.6059 -1.08465 -3.05255} radius 0.05
-graphics top cylinder {40.6059 -1.08465 -3.05255} {40.6059 -1.08479 -3.05237} radius 0.05
-graphics top cylinder {40.6059 -1.08479 -3.05237} {40.606 -1.08492 -3.05219} radius 0.05
-graphics top cylinder {40.6051 -1.08224 -3.05574} {40.6054 -1.08269 -3.05597} radius 0.05
-graphics top cylinder {40.6054 -1.08269 -3.05597} {40.6057 -1.08313 -3.05619} radius 0.05
-graphics top cylinder {40.6057 -1.08313 -3.05619} {40.606 -1.08358 -3.05641} radius 0.05
-graphics top cylinder {40.606 -1.08358 -3.05641} {40.6064 -1.08403 -3.05664} radius 0.05
-graphics top cylinder {40.6064 -1.08403 -3.05664} {40.6067 -1.08448 -3.05686} radius 0.05
-graphics top cylinder {40.6067 -1.08448 -3.05686} {40.607 -1.08493 -3.05708} radius 0.05
-graphics top cylinder {40.607 -1.08493 -3.05708} {40.6073 -1.08538 -3.05731} radius 0.05
-graphics top cylinder {40.6073 -1.08538 -3.05731} {40.6076 -1.08582 -3.05753} radius 0.05
-graphics top cylinder {40.6076 -1.08582 -3.05753} {40.6079 -1.08627 -3.05775} radius 0.05
-graphics top cylinder {40.6079 -1.08627 -3.05775} {40.6083 -1.08672 -3.05798} radius 0.05
-graphics top cylinder {40.6083 -1.08672 -3.05798} {40.6086 -1.08717 -3.0582} radius 0.05
-graphics top cylinder {40.6086 -1.08717 -3.0582} {40.6089 -1.08762 -3.05842} radius 0.05
-graphics top cylinder {40.6089 -1.08762 -3.05842} {40.6092 -1.08807 -3.05865} radius 0.05
-graphics top cylinder {40.6092 -1.08807 -3.05865} {40.6095 -1.08852 -3.05887} radius 0.05
-graphics top cylinder {40.6095 -1.08852 -3.05887} {40.6099 -1.08896 -3.0591} radius 0.05
-graphics top cylinder {40.6099 -1.08896 -3.0591} {40.6102 -1.08941 -3.05932} radius 0.05
-graphics top cylinder {40.6102 -1.08941 -3.05932} {40.6105 -1.08986 -3.05954} radius 0.05
-graphics top cylinder {40.6105 -1.08986 -3.05954} {40.6108 -1.09031 -3.05977} radius 0.05
-graphics top cylinder {40.6108 -1.09031 -3.05977} {40.6111 -1.09076 -3.05999} radius 0.05
-graphics top cylinder {40.6111 -1.09076 -3.05999} {40.6114 -1.09121 -3.06022} radius 0.05
-graphics top cylinder {40.6114 -1.09121 -3.06022} {40.6111 -1.09076 -3.05999} radius 0.05
-graphics top cylinder {40.6111 -1.09076 -3.05999} {40.6108 -1.09031 -3.05977} radius 0.05
-graphics top cylinder {40.6108 -1.09031 -3.05977} {40.6105 -1.08986 -3.05954} radius 0.05
-graphics top cylinder {40.6105 -1.08986 -3.05954} {40.6102 -1.08941 -3.05932} radius 0.05
-graphics top cylinder {40.6102 -1.08941 -3.05932} {40.6099 -1.08896 -3.0591} radius 0.05
-graphics top cylinder {40.6099 -1.08896 -3.0591} {40.6095 -1.08852 -3.05887} radius 0.05
-graphics top cylinder {40.6095 -1.08852 -3.05887} {40.6092 -1.08807 -3.05865} radius 0.05
-graphics top cylinder {40.6092 -1.08807 -3.05865} {40.6089 -1.08762 -3.05842} radius 0.05
-graphics top cylinder {40.6089 -1.08762 -3.05842} {40.6086 -1.08717 -3.0582} radius 0.05
-graphics top cylinder {40.6086 -1.08717 -3.0582} {40.6083 -1.08672 -3.05798} radius 0.05
-graphics top cylinder {40.6083 -1.08672 -3.05798} {40.6079 -1.08627 -3.05775} radius 0.05
-graphics top cylinder {40.6079 -1.08627 -3.05775} {40.6076 -1.08582 -3.05753} radius 0.05
-graphics top cylinder {40.6076 -1.08582 -3.05753} {40.6073 -1.08538 -3.05731} radius 0.05
-graphics top cylinder {40.6073 -1.08538 -3.05731} {40.607 -1.08493 -3.05708} radius 0.05
-graphics top cylinder {40.607 -1.08493 -3.05708} {40.6067 -1.08448 -3.05686} radius 0.05
-graphics top cylinder {40.6067 -1.08448 -3.05686} {40.6064 -1.08403 -3.05664} radius 0.05
-graphics top cylinder {40.6064 -1.08403 -3.05664} {40.606 -1.08358 -3.05641} radius 0.05
-graphics top cylinder {40.606 -1.08358 -3.05641} {40.6057 -1.08313 -3.05619} radius 0.05
-graphics top cylinder {40.6057 -1.08313 -3.05619} {40.6054 -1.08269 -3.05597} radius 0.05
-graphics top cylinder {40.6054 -1.08269 -3.05597} {40.6051 -1.08224 -3.05574} radius 0.05
 graphics top cylinder {40.3451 -9.73395 0.794719} {40.1943 -9.6664 0.844741} radius 0.05
 graphics top cylinder {40.1943 -9.6664 0.844741} {40.0398 -9.6003 0.884825} radius 0.05
 graphics top cylinder {40.0398 -9.6003 0.884825} {39.8823 -9.53593 0.914817} radius 0.05
@@ -38054,3 +38018,164 @@ graphics top cylinder {44.0291 -4.3095 1.75459} {44.0287 -4.29547 1.75651} radiu
 graphics top cylinder {44.0287 -4.29547 1.75651} {44.0284 -4.28144 1.75843} radius 0.05
 graphics top cylinder {44.0284 -4.28144 1.75843} {44.0279 -4.26741 1.76033} radius 0.05
 graphics top cylinder {44.0279 -4.26741 1.76033} {44.0274 -4.25338 1.76223} radius 0.05
+graphics top cylinder {40.6114 -1.09121 -3.06022} {40.612 -1.09261 -3.05889} radius 0.05
+graphics top cylinder {40.612 -1.09261 -3.05889} {40.6126 -1.09401 -3.05757} radius 0.05
+graphics top cylinder {40.6126 -1.09401 -3.05757} {40.6131 -1.09541 -3.05625} radius 0.05
+graphics top cylinder {40.6131 -1.09541 -3.05625} {40.6137 -1.09681 -3.05493} radius 0.05
+graphics top cylinder {40.6137 -1.09681 -3.05493} {40.6143 -1.09822 -3.05361} radius 0.05
+graphics top cylinder {40.6143 -1.09822 -3.05361} {40.6149 -1.09962 -3.05229} radius 0.05
+graphics top cylinder {40.6149 -1.09962 -3.05229} {40.6154 -1.10103 -3.05097} radius 0.05
+graphics top cylinder {40.6154 -1.10103 -3.05097} {40.616 -1.10244 -3.04965} radius 0.05
+graphics top cylinder {40.616 -1.10244 -3.04965} {40.6166 -1.10385 -3.04834} radius 0.05
+graphics top cylinder {40.6166 -1.10385 -3.04834} {40.6171 -1.10526 -3.04702} radius 0.05
+graphics top cylinder {40.6171 -1.10526 -3.04702} {40.6177 -1.10667 -3.04571} radius 0.05
+graphics top cylinder {40.6177 -1.10667 -3.04571} {40.6183 -1.10808 -3.0444} radius 0.05
+graphics top cylinder {40.6183 -1.10808 -3.0444} {40.6188 -1.1095 -3.04309} radius 0.05
+graphics top cylinder {40.6188 -1.1095 -3.04309} {40.6194 -1.11091 -3.04178} radius 0.05
+graphics top cylinder {40.6194 -1.11091 -3.04178} {40.62 -1.11233 -3.04047} radius 0.05
+graphics top cylinder {40.62 -1.11233 -3.04047} {40.6205 -1.11375 -3.03916} radius 0.05
+graphics top cylinder {40.6205 -1.11375 -3.03916} {40.6211 -1.11517 -3.03786} radius 0.05
+graphics top cylinder {40.6211 -1.11517 -3.03786} {40.6217 -1.11659 -3.03655} radius 0.05
+graphics top cylinder {40.6217 -1.11659 -3.03655} {40.6222 -1.11801 -3.03525} radius 0.05
+graphics top cylinder {40.6222 -1.11801 -3.03525} {40.6228 -1.11944 -3.03395} radius 0.05
+graphics top cylinder {40.6228 -1.11944 -3.03395} {40.6222 -1.11801 -3.03525} radius 0.05
+graphics top cylinder {40.6222 -1.11801 -3.03525} {40.6217 -1.11659 -3.03655} radius 0.05
+graphics top cylinder {40.6217 -1.11659 -3.03655} {40.6211 -1.11517 -3.03786} radius 0.05
+graphics top cylinder {40.6211 -1.11517 -3.03786} {40.6205 -1.11375 -3.03916} radius 0.05
+graphics top cylinder {40.6205 -1.11375 -3.03916} {40.62 -1.11233 -3.04047} radius 0.05
+graphics top cylinder {40.62 -1.11233 -3.04047} {40.6194 -1.11091 -3.04178} radius 0.05
+graphics top cylinder {40.6194 -1.11091 -3.04178} {40.6188 -1.1095 -3.04309} radius 0.05
+graphics top cylinder {40.6188 -1.1095 -3.04309} {40.6183 -1.10808 -3.0444} radius 0.05
+graphics top cylinder {40.6183 -1.10808 -3.0444} {40.6177 -1.10667 -3.04571} radius 0.05
+graphics top cylinder {40.6177 -1.10667 -3.04571} {40.6171 -1.10526 -3.04702} radius 0.05
+graphics top cylinder {40.6171 -1.10526 -3.04702} {40.6166 -1.10385 -3.04834} radius 0.05
+graphics top cylinder {40.6166 -1.10385 -3.04834} {40.616 -1.10244 -3.04965} radius 0.05
+graphics top cylinder {40.616 -1.10244 -3.04965} {40.6154 -1.10103 -3.05097} radius 0.05
+graphics top cylinder {40.6154 -1.10103 -3.05097} {40.6149 -1.09962 -3.05229} radius 0.05
+graphics top cylinder {40.6149 -1.09962 -3.05229} {40.6143 -1.09822 -3.05361} radius 0.05
+graphics top cylinder {40.6143 -1.09822 -3.05361} {40.6137 -1.09681 -3.05493} radius 0.05
+graphics top cylinder {40.6137 -1.09681 -3.05493} {40.6131 -1.09541 -3.05625} radius 0.05
+graphics top cylinder {40.6131 -1.09541 -3.05625} {40.6126 -1.09401 -3.05757} radius 0.05
+graphics top cylinder {40.6126 -1.09401 -3.05757} {40.612 -1.09261 -3.05889} radius 0.05
+graphics top cylinder {40.612 -1.09261 -3.05889} {40.6114 -1.09121 -3.06022} radius 0.05
+graphics top cylinder {40.6228 -1.11944 -3.03395} {40.622 -1.11771 -3.03487} radius 0.05
+graphics top cylinder {40.622 -1.11771 -3.03487} {40.6211 -1.11598 -3.03579} radius 0.05
+graphics top cylinder {40.6211 -1.11598 -3.03579} {40.6203 -1.11425 -3.03671} radius 0.05
+graphics top cylinder {40.6203 -1.11425 -3.03671} {40.6195 -1.11252 -3.03763} radius 0.05
+graphics top cylinder {40.6195 -1.11252 -3.03763} {40.6186 -1.1108 -3.03855} radius 0.05
+graphics top cylinder {40.6186 -1.1108 -3.03855} {40.6178 -1.10907 -3.03946} radius 0.05
+graphics top cylinder {40.6178 -1.10907 -3.03946} {40.617 -1.10734 -3.04038} radius 0.05
+graphics top cylinder {40.617 -1.10734 -3.04038} {40.6161 -1.10562 -3.04129} radius 0.05
+graphics top cylinder {40.6161 -1.10562 -3.04129} {40.6153 -1.10389 -3.04221} radius 0.05
+graphics top cylinder {40.6153 -1.10389 -3.04221} {40.6145 -1.10216 -3.04312} radius 0.05
+graphics top cylinder {40.6145 -1.10216 -3.04312} {40.6136 -1.10044 -3.04403} radius 0.05
+graphics top cylinder {40.6136 -1.10044 -3.04403} {40.6128 -1.09871 -3.04494} radius 0.05
+graphics top cylinder {40.6128 -1.09871 -3.04494} {40.6119 -1.09699 -3.04585} radius 0.05
+graphics top cylinder {40.6119 -1.09699 -3.04585} {40.6111 -1.09526 -3.04676} radius 0.05
+graphics top cylinder {40.6111 -1.09526 -3.04676} {40.6102 -1.09354 -3.04767} radius 0.05
+graphics top cylinder {40.6102 -1.09354 -3.04767} {40.6094 -1.09181 -3.04857} radius 0.05
+graphics top cylinder {40.6094 -1.09181 -3.04857} {40.6085 -1.09009 -3.04948} radius 0.05
+graphics top cylinder {40.6085 -1.09009 -3.04948} {40.6077 -1.08837 -3.05038} radius 0.05
+graphics top cylinder {40.6077 -1.08837 -3.05038} {40.6068 -1.08664 -3.05129} radius 0.05
+graphics top cylinder {40.6068 -1.08664 -3.05129} {40.606 -1.08492 -3.05219} radius 0.05
+graphics top cylinder {40.606 -1.08492 -3.05219} {40.6068 -1.08664 -3.05129} radius 0.05
+graphics top cylinder {40.6068 -1.08664 -3.05129} {40.6077 -1.08837 -3.05038} radius 0.05
+graphics top cylinder {40.6077 -1.08837 -3.05038} {40.6085 -1.09009 -3.04948} radius 0.05
+graphics top cylinder {40.6085 -1.09009 -3.04948} {40.6094 -1.09181 -3.04857} radius 0.05
+graphics top cylinder {40.6094 -1.09181 -3.04857} {40.6102 -1.09354 -3.04767} radius 0.05
+graphics top cylinder {40.6102 -1.09354 -3.04767} {40.6111 -1.09526 -3.04676} radius 0.05
+graphics top cylinder {40.6111 -1.09526 -3.04676} {40.6119 -1.09699 -3.04585} radius 0.05
+graphics top cylinder {40.6119 -1.09699 -3.04585} {40.6128 -1.09871 -3.04494} radius 0.05
+graphics top cylinder {40.6128 -1.09871 -3.04494} {40.6136 -1.10044 -3.04403} radius 0.05
+graphics top cylinder {40.6136 -1.10044 -3.04403} {40.6145 -1.10216 -3.04312} radius 0.05
+graphics top cylinder {40.6145 -1.10216 -3.04312} {40.6153 -1.10389 -3.04221} radius 0.05
+graphics top cylinder {40.6153 -1.10389 -3.04221} {40.6161 -1.10562 -3.04129} radius 0.05
+graphics top cylinder {40.6161 -1.10562 -3.04129} {40.617 -1.10734 -3.04038} radius 0.05
+graphics top cylinder {40.617 -1.10734 -3.04038} {40.6178 -1.10907 -3.03946} radius 0.05
+graphics top cylinder {40.6178 -1.10907 -3.03946} {40.6186 -1.1108 -3.03855} radius 0.05
+graphics top cylinder {40.6186 -1.1108 -3.03855} {40.6195 -1.11252 -3.03763} radius 0.05
+graphics top cylinder {40.6195 -1.11252 -3.03763} {40.6203 -1.11425 -3.03671} radius 0.05
+graphics top cylinder {40.6203 -1.11425 -3.03671} {40.6211 -1.11598 -3.03579} radius 0.05
+graphics top cylinder {40.6211 -1.11598 -3.03579} {40.622 -1.11771 -3.03487} radius 0.05
+graphics top cylinder {40.622 -1.11771 -3.03487} {40.6228 -1.11944 -3.03395} radius 0.05
+graphics top cylinder {40.606 -1.08492 -3.05219} {40.6059 -1.08479 -3.05237} radius 0.05
+graphics top cylinder {40.6059 -1.08479 -3.05237} {40.6059 -1.08465 -3.05255} radius 0.05
+graphics top cylinder {40.6059 -1.08465 -3.05255} {40.6058 -1.08452 -3.05272} radius 0.05
+graphics top cylinder {40.6058 -1.08452 -3.05272} {40.6058 -1.08438 -3.0529} radius 0.05
+graphics top cylinder {40.6058 -1.08438 -3.0529} {40.6057 -1.08425 -3.05308} radius 0.05
+graphics top cylinder {40.6057 -1.08425 -3.05308} {40.6057 -1.08411 -3.05326} radius 0.05
+graphics top cylinder {40.6057 -1.08411 -3.05326} {40.6057 -1.08398 -3.05343} radius 0.05
+graphics top cylinder {40.6057 -1.08398 -3.05343} {40.6056 -1.08385 -3.05361} radius 0.05
+graphics top cylinder {40.6056 -1.08385 -3.05361} {40.6056 -1.08371 -3.05379} radius 0.05
+graphics top cylinder {40.6056 -1.08371 -3.05379} {40.6055 -1.08358 -3.05397} radius 0.05
+graphics top cylinder {40.6055 -1.08358 -3.05397} {40.6055 -1.08344 -3.05414} radius 0.05
+graphics top cylinder {40.6055 -1.08344 -3.05414} {40.6054 -1.08331 -3.05432} radius 0.05
+graphics top cylinder {40.6054 -1.08331 -3.05432} {40.6054 -1.08318 -3.0545} radius 0.05
+graphics top cylinder {40.6054 -1.08318 -3.0545} {40.6053 -1.08304 -3.05468} radius 0.05
+graphics top cylinder {40.6053 -1.08304 -3.05468} {40.6053 -1.08291 -3.05486} radius 0.05
+graphics top cylinder {40.6053 -1.08291 -3.05486} {40.6053 -1.08277 -3.05503} radius 0.05
+graphics top cylinder {40.6053 -1.08277 -3.05503} {40.6052 -1.08264 -3.05521} radius 0.05
+graphics top cylinder {40.6052 -1.08264 -3.05521} {40.6052 -1.08251 -3.05539} radius 0.05
+graphics top cylinder {40.6052 -1.08251 -3.05539} {40.6051 -1.08237 -3.05557} radius 0.05
+graphics top cylinder {40.6051 -1.08237 -3.05557} {40.6051 -1.08224 -3.05574} radius 0.05
+graphics top cylinder {40.6051 -1.08224 -3.05574} {40.6051 -1.08237 -3.05557} radius 0.05
+graphics top cylinder {40.6051 -1.08237 -3.05557} {40.6052 -1.08251 -3.05539} radius 0.05
+graphics top cylinder {40.6052 -1.08251 -3.05539} {40.6052 -1.08264 -3.05521} radius 0.05
+graphics top cylinder {40.6052 -1.08264 -3.05521} {40.6053 -1.08277 -3.05503} radius 0.05
+graphics top cylinder {40.6053 -1.08277 -3.05503} {40.6053 -1.08291 -3.05486} radius 0.05
+graphics top cylinder {40.6053 -1.08291 -3.05486} {40.6053 -1.08304 -3.05468} radius 0.05
+graphics top cylinder {40.6053 -1.08304 -3.05468} {40.6054 -1.08318 -3.0545} radius 0.05
+graphics top cylinder {40.6054 -1.08318 -3.0545} {40.6054 -1.08331 -3.05432} radius 0.05
+graphics top cylinder {40.6054 -1.08331 -3.05432} {40.6055 -1.08344 -3.05414} radius 0.05
+graphics top cylinder {40.6055 -1.08344 -3.05414} {40.6055 -1.08358 -3.05397} radius 0.05
+graphics top cylinder {40.6055 -1.08358 -3.05397} {40.6056 -1.08371 -3.05379} radius 0.05
+graphics top cylinder {40.6056 -1.08371 -3.05379} {40.6056 -1.08385 -3.05361} radius 0.05
+graphics top cylinder {40.6056 -1.08385 -3.05361} {40.6057 -1.08398 -3.05343} radius 0.05
+graphics top cylinder {40.6057 -1.08398 -3.05343} {40.6057 -1.08411 -3.05326} radius 0.05
+graphics top cylinder {40.6057 -1.08411 -3.05326} {40.6057 -1.08425 -3.05308} radius 0.05
+graphics top cylinder {40.6057 -1.08425 -3.05308} {40.6058 -1.08438 -3.0529} radius 0.05
+graphics top cylinder {40.6058 -1.08438 -3.0529} {40.6058 -1.08452 -3.05272} radius 0.05
+graphics top cylinder {40.6058 -1.08452 -3.05272} {40.6059 -1.08465 -3.05255} radius 0.05
+graphics top cylinder {40.6059 -1.08465 -3.05255} {40.6059 -1.08479 -3.05237} radius 0.05
+graphics top cylinder {40.6059 -1.08479 -3.05237} {40.606 -1.08492 -3.05219} radius 0.05
+graphics top cylinder {40.6051 -1.08224 -3.05574} {40.6054 -1.08269 -3.05597} radius 0.05
+graphics top cylinder {40.6054 -1.08269 -3.05597} {40.6057 -1.08313 -3.05619} radius 0.05
+graphics top cylinder {40.6057 -1.08313 -3.05619} {40.606 -1.08358 -3.05641} radius 0.05
+graphics top cylinder {40.606 -1.08358 -3.05641} {40.6064 -1.08403 -3.05664} radius 0.05
+graphics top cylinder {40.6064 -1.08403 -3.05664} {40.6067 -1.08448 -3.05686} radius 0.05
+graphics top cylinder {40.6067 -1.08448 -3.05686} {40.607 -1.08493 -3.05708} radius 0.05
+graphics top cylinder {40.607 -1.08493 -3.05708} {40.6073 -1.08538 -3.05731} radius 0.05
+graphics top cylinder {40.6073 -1.08538 -3.05731} {40.6076 -1.08582 -3.05753} radius 0.05
+graphics top cylinder {40.6076 -1.08582 -3.05753} {40.6079 -1.08627 -3.05775} radius 0.05
+graphics top cylinder {40.6079 -1.08627 -3.05775} {40.6083 -1.08672 -3.05798} radius 0.05
+graphics top cylinder {40.6083 -1.08672 -3.05798} {40.6086 -1.08717 -3.0582} radius 0.05
+graphics top cylinder {40.6086 -1.08717 -3.0582} {40.6089 -1.08762 -3.05842} radius 0.05
+graphics top cylinder {40.6089 -1.08762 -3.05842} {40.6092 -1.08807 -3.05865} radius 0.05
+graphics top cylinder {40.6092 -1.08807 -3.05865} {40.6095 -1.08852 -3.05887} radius 0.05
+graphics top cylinder {40.6095 -1.08852 -3.05887} {40.6099 -1.08896 -3.0591} radius 0.05
+graphics top cylinder {40.6099 -1.08896 -3.0591} {40.6102 -1.08941 -3.05932} radius 0.05
+graphics top cylinder {40.6102 -1.08941 -3.05932} {40.6105 -1.08986 -3.05954} radius 0.05
+graphics top cylinder {40.6105 -1.08986 -3.05954} {40.6108 -1.09031 -3.05977} radius 0.05
+graphics top cylinder {40.6108 -1.09031 -3.05977} {40.6111 -1.09076 -3.05999} radius 0.05
+graphics top cylinder {40.6111 -1.09076 -3.05999} {40.6114 -1.09121 -3.06022} radius 0.05
+graphics top cylinder {40.6114 -1.09121 -3.06022} {40.6111 -1.09076 -3.05999} radius 0.05
+graphics top cylinder {40.6111 -1.09076 -3.05999} {40.6108 -1.09031 -3.05977} radius 0.05
+graphics top cylinder {40.6108 -1.09031 -3.05977} {40.6105 -1.08986 -3.05954} radius 0.05
+graphics top cylinder {40.6105 -1.08986 -3.05954} {40.6102 -1.08941 -3.05932} radius 0.05
+graphics top cylinder {40.6102 -1.08941 -3.05932} {40.6099 -1.08896 -3.0591} radius 0.05
+graphics top cylinder {40.6099 -1.08896 -3.0591} {40.6095 -1.08852 -3.05887} radius 0.05
+graphics top cylinder {40.6095 -1.08852 -3.05887} {40.6092 -1.08807 -3.05865} radius 0.05
+graphics top cylinder {40.6092 -1.08807 -3.05865} {40.6089 -1.08762 -3.05842} radius 0.05
+graphics top cylinder {40.6089 -1.08762 -3.05842} {40.6086 -1.08717 -3.0582} radius 0.05
+graphics top cylinder {40.6086 -1.08717 -3.0582} {40.6083 -1.08672 -3.05798} radius 0.05
+graphics top cylinder {40.6083 -1.08672 -3.05798} {40.6079 -1.08627 -3.05775} radius 0.05
+graphics top cylinder {40.6079 -1.08627 -3.05775} {40.6076 -1.08582 -3.05753} radius 0.05
+graphics top cylinder {40.6076 -1.08582 -3.05753} {40.6073 -1.08538 -3.05731} radius 0.05
+graphics top cylinder {40.6073 -1.08538 -3.05731} {40.607 -1.08493 -3.05708} radius 0.05
+graphics top cylinder {40.607 -1.08493 -3.05708} {40.6067 -1.08448 -3.05686} radius 0.05
+graphics top cylinder {40.6067 -1.08448 -3.05686} {40.6064 -1.08403 -3.05664} radius 0.05
+graphics top cylinder {40.6064 -1.08403 -3.05664} {40.606 -1.08358 -3.05641} radius 0.05
+graphics top cylinder {40.606 -1.08358 -3.05641} {40.6057 -1.08313 -3.05619} radius 0.05
+graphics top cylinder {40.6057 -1.08313 -3.05619} {40.6054 -1.08269 -3.05597} radius 0.05
+graphics top cylinder {40.6054 -1.08269 -3.05597} {40.6051 -1.08224 -3.05574} radius 0.05
+set sblisexisting [info exist sblatomselect]; if {$sblisexisting} then {mol modselect 0 top $sblatomselect; unset sblatomselect} else {}
