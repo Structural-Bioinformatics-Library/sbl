@@ -1,5 +1,5 @@
 /**
-\sbl_new_Models_package{ParticleAnnotator, F. Cazals and T. Dreyfus, Here you should put an abstract of your package}
+\sbl_new_Models_package{ParticleAnnotator, F. Cazals and T. Dreyfus, Here you must put an abstract of your package}
 */
 
 /**
@@ -77,8 +77,8 @@ data structure present in main memory. We now detail these two options.
 <b>Compulsory annotations: file format.</b> A file specifying the
 annotations can be loaded by the application.  Note that the header,
 if any, is specific to the annotator loading this file; that is, the
-syntax / semantic of this file must be specified by the annotator. See e.g., 
-\tored{ref one example}
+syntax / semantic of this file must be specified by the annotator. See
+e.g., SBL::Models::T_Radius_annotator_for_particles_with_annotated_name
 
 \verbatim
 # the first line is a keyword used by the annotator
@@ -129,23 +129,15 @@ VAL 3.25
 
 \subsection sec-particle-annotator-using-simple Simple Annotator
 
-A model of \sbl_ref_package{ParticleAnnotator} is a functor taking
-a particle as input, and modifying by annotating the relevant data members.
-Consequently, the particle must  have the corresponding field,
-together with a method to set it. For example, the annotator
-\verbatim
-SBL::Models::T_Name_annotator_for_atoms
-\endverbatim
-requires the method
-\verbatim
-SBL::Models::Default_annotated_atom_with_epick_traits::Particle_type::get_annotations,
-\endverbatim
+A model of \sbl_ref_package{ParticleAnnotator} is a functor taking a
+particle as input, and modifying by annotating the relevant data
+members.  Consequently, the particle must have the corresponding
+field, together with a method to set it. For example, the annotator
+SBL::Models::T_Name_annotator_for_atoms requires the method
+SBL::Models::T_Particle_with_annotations::get_annotations,
 which returns a structure with a field atom_name. If one wants to use
 the annotator with another particle data structure,
-\verbatim
-SBL::Models::T_Name_annotator_for_atoms
-\endverbatim
-is templated by a functor
+SBL::Models::T_Name_annotator_for_atoms is templated by a functor
 \sbl_tparam{SetAnnotation} that allows to custom the way an annotation
 is set on a particle.
 
@@ -167,11 +159,11 @@ SBL::Models::T_Generic_annotator has seven template arguments (the
 first four are mandatory, the remaining three are optional):
 
 \li \sbl_tparam{KeyType} : the type of the key (generally a simple
-string or an enum type is sufficient). It should be comparable since
+string or an enum type is sufficient). It must be comparable since
 it is stored in a map, and readable from an input stream.
 
 \li \sbl_tparam{AnnotationType} : the type of the annotation to
-load. It should be readable from an input stream.
+load. It must be readable from an input stream.
 
 \li \sbl_tparam{MakeKey} : the functor that takes as input a particle,
 and returns the key corresponding to the input particle.
@@ -214,7 +206,7 @@ is an ordering induced by the order of the template parameters of the
 class SBL::Models::T_Particle_annotator_collector : the first
 annotator is always called before the second one. In the case of
 SBL::Models::T_Radius_annotator_for_particles_with_annotated_name, one
-should set first the annotated name (first template parameter), then
+must set first the annotated name (first template parameter), then
 the radius (second template parameter).
 
 \tored{above: is mentioning the file still valid?}
@@ -227,8 +219,6 @@ required functionalities, one may develop his/her own model of
 \sbl_ref_package{ParticleAnnotator}. A model of the concept
 \sbl_ref_package{ParticleAnnotator} has the following two
 requirements:
-
-\tored{fc: changed should to must}
 
 \li It must inherits from SBL::Modules::Loader_base, for the
 annotator to be able to load the annotations from a file; this
