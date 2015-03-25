@@ -65,8 +65,7 @@ private:
   template <class Occupancy_handler,class Ifstream>
   bool read_stream(Ifstream& input,Occupancy_handler occupancy,char default_altloc=char(' ')){
     int nblines=0;
-    selected_altloc=' ';
-
+    selected_altloc= default_altloc;
     while ( ! input.eof() ){
       std::string line;
       getline(input,line);

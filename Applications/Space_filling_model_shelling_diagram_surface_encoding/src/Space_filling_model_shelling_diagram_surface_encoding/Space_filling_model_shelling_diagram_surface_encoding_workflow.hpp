@@ -159,7 +159,6 @@ public:
   typedef SBL::Modules::T_Module_conjunction<Surface_volume_module,
 					     Shelling_patch_modules_collection>    Volume_and_shelling_module;
 
-  //! \copydoc SBL::Modules::T_Space_filling_model_packing_module
   typedef SBL::Modules::T_Space_filling_model_packing_module
   <Traits,
    typename Shelling_patch_module::Ball_shelling_forest,
