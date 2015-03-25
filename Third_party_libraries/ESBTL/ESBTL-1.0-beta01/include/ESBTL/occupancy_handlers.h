@@ -148,6 +148,8 @@ namespace ESBTL{
 	oss << ESBTL::get_chain_identifier(std::make_pair(line_format, line))
 	    << ESBTL::get_residue_sequence_number(std::make_pair(line_format, line))
 	    << ESBTL::get_atom_name(std::make_pair(line_format, line));
+	if(ESBTL::get_insertion_code(std::make_pair(line_format, line)) != ' ')
+	  oss << ESBTL::get_insertion_code(std::make_pair(line_format, line));
 	this->add_key(oss.str(), occupancy_value, line, system_index);
 
         return DISCARD;
