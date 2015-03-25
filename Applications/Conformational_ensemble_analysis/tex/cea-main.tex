@@ -1,0 +1,39 @@
+\documentclass{article}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{rotating}
+\usepackage{xspace}
+\usepackage{soul}
+\usepackage[utf8]{inputenc}
+\usepackage[usenames,dvipsnames]{color} % beamer: no
+\usepackage{wasysym}
+\setlength{\voffset}{-1.5cm}
+\textheight 24cm
+\topmargin 0.5cm
+\textwidth 16cm
+\oddsidemargin 0.5cm
+\evensidemargin 0cm
+
+\begin{document}
+
+\small
+
+\section{Basin Hopping with 10000 samples}
+\input{cea-bh-10000}
+
+\section{Stratified TRRT with 10000 samples}
+\input{cea-stratified-10000}
+
+\section{Stratified TRRT with 50000 samples}
+\input{cea-stratified-50000}
+
+\section{Hybrid with 10000 samples}
+\input{cea-hybrid-10000}
+
+\subsection{TRRT with Moveset A; BBox selection; energy-range-based Metropolis}
+\input{cea-trrt}
+
+
+
+\end{document}
+

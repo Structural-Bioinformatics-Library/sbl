@@ -41,6 +41,8 @@ namespace SBL
 
       typedef boost::graph_traits<Graph>                 Graph_traits;
 
+      typedef typename Graph_traits::vertex_descriptor   Vertex;
+
       typedef typename Graph_traits::vertex_descriptor   Minimum;
 
       typedef typename Graph_traits::edge_descriptor     Transition_state;
@@ -86,6 +88,8 @@ namespace SBL
       static inline std::pair<Transition_states_iterator, Transition_states_iterator> transition_states(Graph& G);
 
       static inline std::pair<Incident_transition_states_iterator, Incident_transition_states_iterator> transition_states(Minimum u, Graph& G);
+
+      static inline bool is_minimum(Vertex u, Graph& G);
 
     };//end class T_Transition_graph_traits_compressed
 
@@ -254,6 +258,15 @@ namespace SBL
     transition_states(Minimum u, Graph& G)
     {
       return boost::out_edges(u, G);
+    }
+    
+        
+    template <class SampleRep, class SampleWeight, class VertexContainer, class EdgeContainer>
+    bool
+    T_Transition_graph_traits_compressed<SampleRep, SampleWeight, VertexContainer, EdgeContainer>::
+    is_minimum(Minimum u, Graph& G)
+    {
+      return true;
     }
     
   }

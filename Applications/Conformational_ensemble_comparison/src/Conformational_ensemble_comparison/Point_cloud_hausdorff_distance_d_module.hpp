@@ -194,17 +194,19 @@ namespace SBL
     {
       out << "Haudorff Distance statistics..." << std::endl;
 
-      out << "-- min / median / max: " << this->m_distances_from_source.front()
+      out << "-- One way :" << std::endl;
+      out << "             min / median / max: " << this->m_distances_from_source.front()
 	  << " " << this->m_distances_from_source[this->m_distances_from_source.size()/2]
 	  << " " << this->m_distances_from_source.back() << std::endl;
-      out << "-- one sided Hausdorff distance: " << this->m_distances_from_source.back() << std::endl;
+      out << "             one sided Hausdorff distance: " << this->m_distances_from_source.back() << std::endl;
 
       if(!Self::s_one_sided)
 	{
-	  out << "-- Other side: min / median / max: " << this->m_distances_from_target.front()
+	  out << "-- Opposite way :" << std::endl;
+	  out << "                  min / median / max: " << this->m_distances_from_target.front()
 	      << " " << this->m_distances_from_target[this->m_distances_from_target.size()/2]
 	      << " " << this->m_distances_from_target.back() << std::endl;
-	  out << "-- Other side one sided Hausdorff distance: " << this->m_distances_from_target.back() << std::endl;
+	  out << "                  one sided Hausdorff distance: " << this->m_distances_from_target.back() << std::endl;
 	  out << "-- Hausdorff distance: " << std::min(this->m_distances_from_source.back(),
 						       this->m_distances_from_target.back()) << std::endl;  
 	}

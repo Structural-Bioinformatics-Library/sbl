@@ -11,6 +11,8 @@
 #include <limits>
 #include <SBL/Models/Sample_manipulators.hpp>
 
+#include <CGAL/Timer.h> 
+
 
 template <class RRTGraphTraits, class HeightEvaluator, class Quencher>
 class T_Stratified_TRRT_tree{
@@ -43,6 +45,8 @@ public:
   Height_evaluator m_eval_h;
   
   Quencher quench;
+
+  CGAL::Timer m_timer;
 
   unsigned m_failed_quenches;
 
@@ -85,7 +89,7 @@ public:
     m_energy_thresholds.insert(std::make_pair(thresh_mins, 0)) ;
     m_energy_thresholds.insert(std::make_pair(std::numeric_limits<double>::max( ), 1)) ;
 
-
+    m_timer.reset();
   }
   inline ~T_Stratified_TRRT_tree(void)
   {
@@ -102,6 +106,8 @@ public:
     ar & boost::serialization::make_nvp("trees", m_trees);
     ar & boost::serialization::make_nvp("failed_quenches", m_failed_quenches);
     ar & boost::serialization::make_nvp("redundant_quenches", m_redundant_quenches);
+    double time = m_timer.time();
+    ar & boost::serialization::make_nvp("quenched_time", time);
 
 
   }
@@ -112,6 +118,12 @@ public:
     m_log = &log;
     for(unsigned i = 0; i < m_trees.size(); i++)
       m_trees[i]->set_log(verbose, log);
+  }
+
+  inline void set_prefix(const std::string& prefix)
+  {
+    m_trees[0]->set_prefix(prefix + "_lower_");
+    m_trees[1]->set_prefix(prefix + "_upper_");
   }
 
   inline unsigned number_of_samples(void)const
@@ -236,8 +248,9 @@ public:
 
     unsigned layer ;
 
-
+    m_timer.start();
     std::pair<bool, EL_sample> p_quenched = quench(p);
+    m_timer.stop();
     
     if (p_quenched.first ){
       
@@ -301,6 +314,8 @@ public:
   inline void dump_mins(std::ostream& out)
   {
     m_trees[0]->dump_mins(out);
+    m_trees[1]->dump_mins(out);
+
   }
 
 

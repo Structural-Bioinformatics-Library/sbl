@@ -90,11 +90,15 @@ public:
 
   std::ostream* m_log;
 
+  std::string   m_prefix;
+
+  std::ofstream* m_samples_file;
+
 protected:
   
 
 public:
-  inline T_TRRT_tree(void):m_nb_quench_fails(0), m_multi_tree(true)
+  inline T_TRRT_tree(void):m_nb_quench_fails(0), m_multi_tree(true), m_samples_file(NULL), m_prefix("trrt_")
   {
     
   }
@@ -102,9 +106,13 @@ public:
   {
     for (Vertex_iterator it = boost::vertices(tree).first; it != boost::vertices(tree).second; it++)
       SBL::Models::delete_sample(tree[*it].sample);
+    if(m_samples_file != NULL)
+      delete m_samples_file;
   }
 
   inline void set_log(bool verbose, std::ostream& log){m_verbose = verbose; m_log = &log;}
+
+  inline void set_prefix(const std::string& prefix){m_prefix = prefix;}
 
   friend class access;
   template <class Archive>
@@ -267,6 +275,11 @@ public:
       u = boost::add_vertex(tree);
       SBL::Models::get_sample(p).set_secondary_index(u);
       tree[u].sample = p;
+
+      if(m_samples_file == NULL)
+	m_samples_file = new std::ofstream((m_prefix + "_samples.txt").c_str());
+      (*m_samples_file) << SBL::Models::get_sample(p);
+
       //  (*this->m_log) << "nb recorded samples in record_sample: " << boost::num_vertices(tree) << std::endl;
       return u;
     }
