@@ -166,6 +166,7 @@ namespace ESBTL{
 		(*it).second.rbegin()->first == (++(*it).second.rbegin())->first))
 	      {
 		std::cerr << "Fatal error: The atom occupancy selection policy is ambiguous (same occupancy for two versions)\n";
+		std::cerr << (*(*it).second.rbegin()).second.second << std::endl;
 		exit(EXIT_FAILURE);
 	      }
 	    
