@@ -104,21 +104,29 @@ public:
 
   std::ostream* m_log;
 
+  std::string   m_prefix;
+
+  std::ofstream* m_minima_file;
+
 protected:
   
 
 public:
 
-  inline T_Basin_hopping_pool(void)
+  inline T_Basin_hopping_pool(void) : m_minima_file(NULL), m_prefix("bh_")
   {
   }
   inline ~T_Basin_hopping_pool(void)
   {
     for (Vertex_iterator it = boost::vertices(m_minima_graph).first; it != boost::vertices(m_minima_graph).second; it++)
       SBL::Models::delete_sample(m_minima_graph[*it].sample);
+    if(m_minima_file != NULL)
+      delete m_minima_file;
   }
 
   inline void set_log(bool verbose, std::ostream& log){m_verbose = verbose; m_log = &log;}
+
+  inline void set_prefix(const std::string& prefix){m_prefix = prefix;}
 
   friend class access;
   template <class Archive>
@@ -205,6 +213,10 @@ public:
     Vertex u = boost::add_vertex(m_minima_graph);
     SBL::Models::get_sample(p).set_secondary_index(u);
       
+    if(m_minima_file == NULL)
+      m_minima_file = new std::ofstream((m_prefix + "_minima.txt").c_str());
+    (*m_minima_file) << SBL::Models::get_sample(p);
+
     m_minima_graph[u].sample = p;
     return u;
   }

@@ -119,7 +119,7 @@ typedef SBL::CADS::T_ANN_metric_space_proximity_tree<Euclidean_distance>     ANN
 typedef SBL::CADS::T_ANN_meta<ANN_proximity_tree>                            NNG_query;
 //typedef SBL::CADS::T_NN_naive<Euclidean_distance>                            NNG_query;
 
-typedef Parameters_loader_for_stratified_TRRT<NT>                                Parameters_loader;
+typedef Parameters_loader_for_stratified_TRRT<NT>                               Parameters_loader;
 
 typedef T_BLN_energy_evaluator<NT>                                              Height_evaluator;
 typedef SBL::Models::BLN_quencher_with_unconstrained_optimization               Quencher;

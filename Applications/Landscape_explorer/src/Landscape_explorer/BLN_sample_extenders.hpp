@@ -5,6 +5,8 @@
 #include <BLN/MC_toolbox.hpp>
 #include <SBL/Models/Sample_manipulators.hpp>
 #include <CGAL/Cartesian_d.h>
+#include <CGAL/Timer.h> 
+
 template <class ELSample, class DistanceFunction>
 class T_BLN_sample_extender{
 
@@ -307,6 +309,8 @@ protected:
 
   Quencher m_quench;
 
+  CGAL::Timer m_timer;
+
   FT  m_epsilon;
 
   FT  m_tau_Dmf;
@@ -332,6 +336,7 @@ public:
       m_nb_attempts(0),
       m_interval_check_stepsize(30)
   {
+    m_timer.reset();
   }
 
   inline void set_log(bool verbose, std::ostream& log)
@@ -373,7 +378,9 @@ public:
 	m_nb_attempts++;
 
 	//	(*this->m_log) << "try to quench with: " << Base::m_displace_delta  << std::endl;
+	m_timer.start();
 	quenched_q = m_quench(q);
+	m_timer.stop();
 
 	//	(*this->m_log)<<"Distance: p, q"<<(*Base::m_dist)(p, q)<< (*Base::m_dist)(p, q)/nb_atoms_norm <<std::endl;
 	if(!quenched_q.first)
@@ -418,6 +425,8 @@ public:
   inline void serialize(Archive& ar, const unsigned BOOST_PFTO int version)
   {  
     ar & boost::serialization::make_nvp("base", boost::serialization::base_object<Base>(*this));
+    double time = m_timer.time();
+    ar & boost::serialization::make_nvp("quenched_time", time);
   }
 
 };
@@ -446,6 +455,8 @@ protected:
 
   Quencher m_quench;
 
+  CGAL::Timer m_timer;
+
   FT  m_epsilon;
 
   FT  m_tau_Dmf;
@@ -470,6 +481,7 @@ public:
       m_nb_attempts(0),
       m_interval_check_stepsize(30)
   {
+    m_timer.reset();
   }
 
   inline void set_log(bool verbose, std::ostream& log)
@@ -510,7 +522,9 @@ public:
 
 	m_nb_attempts++;
 
+	m_timer.start();
 	quenched_q = m_quench(q);
+	m_timer.stop();
 
 	// (*this->m_log)<<"Distance: p, q"<<(*Base::m_dist)(p, q)<<" "<< (*Base::m_dist)(p, q)/nb_atoms_norm <<std::endl;
 	if(!quenched_q.first)
@@ -530,8 +544,9 @@ public:
 	  }
 	}
       }
+    return quenched_q.second;
 
-    return q;
+    // return q;
   }
   //Serialization
   inline void adjust_delta(){
@@ -552,6 +567,8 @@ public:
   inline void serialize(Archive& ar, const unsigned BOOST_PFTO int version)
   {  
     ar & boost::serialization::make_nvp("base", boost::serialization::base_object<Base>(*this));
+    double time = m_timer.time();
+    ar & boost::serialization::make_nvp("quenched_time", time);
   }
 
 };
