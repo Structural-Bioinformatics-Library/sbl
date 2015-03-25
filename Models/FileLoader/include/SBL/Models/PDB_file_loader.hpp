@@ -919,7 +919,6 @@ namespace SBL
 	  out << "-- -- Number of discarded hydrogens: " << this->m_h_discarded[i] << std::endl;
 	  out << "-- -- Number of discarded atoms: " << this->m_atm_discarded[i] << std::endl;
 
-
 	  //if an atom has different alternate locations, we show it:
 	  if(this->m_altlocs[i].empty())
 	    out << "-- -- No alternate location" << std::endl;
