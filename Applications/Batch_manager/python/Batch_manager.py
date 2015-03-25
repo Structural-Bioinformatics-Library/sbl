@@ -7,6 +7,26 @@ import sys
 #os depedent
 import os
 
+#just return the real path of a program
+def which(program):
+        def is_exe(fpath):
+                return os.path.isfile(fpath) and os.access(fpath, os.X_OK)
+
+        fpath, fname = os.path.split(program)
+        if fpath:
+                if is_exe(program):
+                        return program
+        else:
+                if os.path.isfile(os.path.abspath(program)):
+                        return os.path.abspath(program)
+                for path in os.environ["PATH"].split(os.pathsep):
+                        path = path.strip('"')
+                        exe_file = os.path.join(path, program)
+                        if is_exe(exe_file):
+                                return exe_file
+
+        return None
+
 ##\sbl_add_package_main_class{Batch_manager, BM_Dataset ,
 ##                     Data structure representing a dataset\, i.e a collection of files.,
 ##                     The existence of each file added to the dataset is tested.
@@ -481,15 +501,14 @@ class BM_Run_specification_tuple:
 	##Initialize a run specification with possibly the executable path.
 	def __init__(self, executable_path = ""):
 
+                print executable_path
                 if not isinstance(executable_path, str):
                         print "Error at BM_Run_specification_tuple::__init__ Entry is not a string"
                         exit(1)
 
-                if executable_path != "" and not os.path.isfile(executable_path):
-                        print "Error at BM_Run_specification_tuple::__init__ Input executable is not a file"
-                        exit(1)
-
-                self.executable_path = os.path.abspath(executable_path)
+                self.executable_path = ""
+                if executable_path != "":
+                        self.set_executable_path(executable_path)
                 self.nvp_list = []
 
 	##Return the number of options in the specification.
@@ -509,11 +528,11 @@ class BM_Run_specification_tuple:
         ##Set the executable file path.
         def set_executable_path(self, executable_path):
 
-                if not os.path.isfile(executable_path):
-                        print "Error at BM_Run_specification_tuple::set_executable_path File does not exists: " + executable_path
+                p = which(executable_path)
+                if p == None:
+                        print "Error at BM_Run_specification_tuple::__init__ Input executable is not a file"
                         exit(1)
-
-                self.executable_path = os.path.abspath(executable_path)
+                self.executable_path = os.path.abspath(p)
 
         ## @}
         ## \name Options Management
@@ -723,7 +742,7 @@ class BM_NFO_set:
 
         ##Parse a string for determining the name of the option and its values
         def _add_option_from_string(self, string):
-                name_rem = re.search(r'^\s*(\w+)\s*$', string)
+                name_rem = re.search(r'^\s*([\-\w]+)\s*$', string)
                 nvp_rem = re.search(r'^\s*([^\(\)\s]+)\s+(.*)', string)
                 coupled_nvp_rem = re.search(r'^\s*\(([^\(\)]+)\)\s+(.*)', string)
                 if name_rem:
@@ -978,7 +997,7 @@ class BM_Batch:
                                 IFO_rem = re.search(r'\s*IFO\s+(\S+)\s*\n', line)
                                 NFO_rem = re.search(r'\s*NFO\s+(.+)\n', line)
                                 if EXECUTABLE_rem:
-                                        self.executable_path = os.path.abspath(EXECUTABLE_rem.group(1))
+                                        self.executable_path = which(EXECUTABLE_rem.group(1))
                                         short_name_rem = re.search(r'/([^/]+)\.', self.executable_path)
                                         if self.dataset.get_directory() != None:
                                                 short_dir_rem = re.search(r'/([^/]+)$', self.dataset.get_directory())
