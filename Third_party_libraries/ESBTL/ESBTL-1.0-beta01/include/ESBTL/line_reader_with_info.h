@@ -120,7 +120,7 @@ private:
     }
     
     int finally_added = occupancy.finalize(builder);
-    nb_lines += finally_added;
+    nblines += finally_added;
     atm_discarded -= finally_added;
     builder.create_systems(default_altloc);
     
