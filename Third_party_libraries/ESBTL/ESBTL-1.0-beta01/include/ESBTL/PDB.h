@@ -110,31 +110,23 @@ namespace ESBTL{
     static const bool charge_str=false;
     static const bool model_number=true;
 
+    static const bool sse_identifier = false;
+    static const bool sse_initial_residue_name = false;
+    static const bool sse_initial_chain_identifier = false;
+    static const bool sse_initial_residue_sequence_number = false;
+    static const bool sse_initial_residue_insertion_code = false;
+    static const bool sse_terminal_residue_name = false;
+    static const bool sse_terminal_chain_identifier = false;
+    static const bool sse_terminal_residue_sequence_number = false;
+    static const bool sse_terminal_residue_insertion_code = false;
+
     static const bool helix_serial_number = false;
-    static const bool helix_identifier = false;
-    static const bool helix_initial_residue_name = false;
-    static const bool helix_initial_chain_identifier = false;
-    static const bool helix_initial_residue_sequence_number = false;
-    static const bool helix_initial_residue_insertion_code = false;
-    static const bool helix_terminal_residue_name = false;
-    static const bool helix_terminal_chain_identifier = false;
-    static const bool helix_terminal_residue_sequence_number = false;
-    static const bool helix_terminal_residue_insertion_code = false;
     static const bool helix_class = false;
     static const bool helix_comment = false;
     static const bool helix_length = false;
 
     static const bool sheet_strand = false;
-    static const bool sheet_identifier = false;
     static const bool sheet_num_strands = false;
-    static const bool sheet_initial_residue_name = false;
-    static const bool sheet_initial_chain_identifier = false;
-    static const bool sheet_initial_residue_sequence_number = false;
-    static const bool sheet_initial_residue_insertion_code = false;
-    static const bool sheet_terminal_residue_name = false;
-    static const bool sheet_terminal_chain_identifier = false;
-    static const bool sheet_terminal_residue_sequence_number = false;
-    static const bool sheet_terminal_residue_insertion_code = false;
     static const bool sheet_sense = false;
     static const bool sheet_current_strand_atom_name = false;
     static const bool sheet_current_strand_residue_name = false;
@@ -235,33 +227,26 @@ namespace ESBTL{
     RECOVER_FIELD(model_number,int,10,13,-1)
     
     
+    //SSE fields
+    RECOVER_FIELD(sse_identifier,std::string,12,14," ")
+    RECOVER_FIELD(sse_initial_residue_name,std::string,16,18," ")
+    RECOVER_FIELD(sse_initial_chain_identifier,char,20,20,' ')
+    RECOVER_FIELD(sse_initial_residue_sequence_number,int,22,25,-1)
+    RECOVER_FIELD(sse_initial_residue_insertion_code,char,26,26,' ')
+    RECOVER_FIELD(sse_terminal_residue_name,std::string,28,30," ")
+    RECOVER_FIELD(sse_terminal_chain_identifier,char,32,32,' ')
+    RECOVER_FIELD(sse_terminal_residue_sequence_number,int,34,37,-1)
+    RECOVER_FIELD(sse_terminal_residue_insertion_code,char,38,38,' ')
+
     //HELIX fields
     RECOVER_FIELD(helix_serial_number,int,8,10,-1)
-    RECOVER_FIELD(helix_identifier,std::string,12,14," ")
-    RECOVER_FIELD(helix_initial_residue_name,std::string,16,18," ")
-    RECOVER_FIELD(helix_initial_chain_identifier,char,20,20,' ')
-    RECOVER_FIELD(helix_initial_residue_sequence_number,int,22,25,-1)
-    RECOVER_FIELD(helix_initial_residue_insertion_code,char,26,26,' ')
-    RECOVER_FIELD(helix_terminal_residue_name,std::string,28,30," ")
-    RECOVER_FIELD(helix_terminal_chain_identifier,char,32,32,' ')
-    RECOVER_FIELD(helix_terminal_residue_sequence_number,int,34,37,-1)
-    RECOVER_FIELD(helix_terminal_residue_insertion_code,char,38,38,' ')
     RECOVER_FIELD(helix_class,int,39,40,-1)
     RECOVER_FIELD(helix_comment,std::string,41,70," ")
     RECOVER_FIELD(helix_length,int,72,76,-1)
 
     //SHEET fields
     RECOVER_FIELD(sheet_strand,int,8,10,-1);
-    RECOVER_FIELD(sheet_identifier,std::string,12,14," ");
     RECOVER_FIELD(sheet_num_strands,int,15,16,-1);
-    RECOVER_FIELD(sheet_initial_residue_name,std::string,18,20," ");
-    RECOVER_FIELD(sheet_initial_chain_identifier,char,22,22,' ');
-    RECOVER_FIELD(sheet_initial_residue_sequence_number,int,23,26,-1);
-    RECOVER_FIELD(sheet_initial_residue_insertion_code,char,27,27,' ');
-    RECOVER_FIELD(sheet_terminal_residue_name,std::string,29,31," ");
-    RECOVER_FIELD(sheet_terminal_chain_identifier,char,33,33,' ');
-    RECOVER_FIELD(sheet_terminal_residue_sequence_number,int,34,37,-1);
-    RECOVER_FIELD(sheet_terminal_residue_insertion_code,char,38,38,' ');
     RECOVER_FIELD(sheet_sense,int,39,40,-1);
     RECOVER_FIELD(sheet_current_strand_atom_name,std::string,42,45," ");
     RECOVER_FIELD(sheet_current_strand_residue_name,std::string,46,48," ");
