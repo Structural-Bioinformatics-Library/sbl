@@ -222,6 +222,12 @@ typename Coarse_atoms_iterators<Model>::iterator coarse_atoms_end(Model& model){
   * from the types Molecular_model, Molecular_chain, Coarse_residue and Molecular_atom respectively.
   */
 struct System_items_with_coarse_grain{
+  
+  template <class System,class Point_3>
+  struct Secondary_structure_element_wrapper{
+    typedef Molecular_secondary_structure_element<System>         Type;
+  };
+  
   template <class System,class Point_3>
   struct Model_wrapper{
     typedef Molecular_model<System>         Type;

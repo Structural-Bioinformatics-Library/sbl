@@ -36,12 +36,15 @@
 #define ESBTL_MOLECULAR_SYSTEM_H
 
 #include <map>
+#include <set>
 #include <list>
 #include <vector>
 #include <cassert>
 #include <string>
 #include <iostream>
 #include <boost/tuple/tuple.hpp>
+#include <boost/iterator/filter_iterator.hpp>
+#include <boost/iterator/transform_iterator.hpp>
 #include <ESBTL/iterators.h>
 #include <ESBTL/constants.h>
 
@@ -62,7 +65,7 @@ class Molecular_system{
 public:
   typedef typename Items::template   Model_wrapper<Molecular_system,Point>::Type        Model;
   typedef typename Items::template   Chain_wrapper<Molecular_system,Point>::Type        Chain;
-  typedef typename Items::template   Secondary_structure_element_wrapper<Molecular_system,Point>::Type        Secondary_structure_element;
+  typedef typename Items::template   Secondary_structure_element_wrapper<Molecular_system,Point>::Type  Secondary_structure_element;
   typedef typename Items::template    Atom_wrapper<Molecular_system,Point>::Type         Atom;
   typedef typename Items::template Residue_wrapper<Molecular_system,Point>::Type      Residue;
   typedef std::map<int,Model>                                                   Model_container;   
@@ -133,13 +136,193 @@ public:
   }
 
   Secondary_structure_element& add_secondary_structure_element(const Secondary_structure_element& sse){
-    sse_container_.push_back(Secondary_structure_element(sse, this));
+    if(sse.type() == Secondary_structure_element::HELIX_TYPE)
+      {
+	helix_container_.push_back(Secondary_structure_element(sse, this));
+	return helix_container_.back();
+      }
+    else if(sse.type() == Secondary_structure_element::SHEET_TYPE)
+      {
+	sheet_id_container_.insert(sse.identifier());
+	typename std::multimap<std::string, std::list<Secondary_structure_element> >::iterator
+	  it = sheet_container_.find(sse.identifier());
+	if(it == sheet_container_.end())
+	  it = sheet_container_.insert(std::make_pair(sse.identifier(), std::list<Secondary_structure_element>()));
+
+	it->second.push_back(Secondary_structure_element(sse, this));
+	return it->second.back();
+      }
+    else
+      assert(false);
+
   }
+
+
+  //queries
+
+public:
+
+  Secondary_structure_element* get_secondary_structure_element_of(const Residue& res)
+  {
+    for(Helices_iterator it = helices_begin(); it != helices_end(); it++)
+      if((*it).has_residue(res))
+	return &*it;
+
+    for(Sheet_identifiers_iterator it = sheet_identifiers_begin(); it != sheet_identifiers_end(); it++)
+      for(Sheet_iterator jt = sheet_begin(*it); jt != sheet_end(*it); jt++)
+	if((*jt).has_residue(res))
+	  return &*jt;
+    return NULL;
+  }
+
+  const Secondary_structure_element* get_secondary_structure_element_of(const Residue& res)const
+  {
+    for(Helices_const_iterator it = helices_begin(); it != helices_end(); it++)
+      if((*it).has_residue(res))
+	return &*it;
+
+    for(Sheet_identifiers_const_iterator it = sheet_identifiers_begin(); it != sheet_identifiers_end(); it++)
+      for(Sheet_const_iterator jt = sheet_begin(*it); jt != sheet_end(*it); jt++)
+	if((*jt).has_residue(res))
+	  return &*jt;
+    return NULL;
+  }
+
+  Secondary_structure_element* get_secondary_structure_element_of(const Atom& atom)
+  {
+    for(Helices_iterator it = helices_begin(); it != helices_end(); it++)
+      if((*it).has_atom(atom))
+	return &*it;
+
+    for(Sheet_identifiers_iterator it = sheet_identifiers_begin(); it != sheet_identifiers_end(); it++)
+      for(Sheet_iterator jt = sheet_begin(*it); jt != sheet_end(*it); jt++)
+	if((*jt).has_atom(atom))
+	  return &*jt;
+    return NULL;
+  }
+
+  const Secondary_structure_element* get_secondary_structure_element_of(const Atom& atom)const
+  {
+    for(Helices_const_iterator it = helices_begin(); it != helices_end(); it++)
+      if((*it).has_atom(atom))
+	return &*it;
+
+    for(Sheet_identifiers_const_iterator it = sheet_identifiers_begin(); it != sheet_identifiers_end(); it++)
+      for(Sheet_const_iterator jt = sheet_begin(*it); jt != sheet_end(*it); jt++)
+	if((*jt).has_atom(atom))
+	  return &*jt;
+    return NULL;
+  }
+
+
 
   //Model_container& model_container(){return model_container_;}
 private:
   Model_container model_container_;
-  std::list<Secondary_structure_element> sse_container_;
+  std::list<Secondary_structure_element> helix_container_;
+  std::multimap<std::string, std::list<Secondary_structure_element> > sheet_container_;
+  std::set<std::string> sheet_id_container_;
+
+  //iterators
+  //---------
+
+public:
+
+  /** \ingroup grp_iters*/
+  typedef typename std::list<Secondary_structure_element>::iterator       Helices_iterator;
+  /** \ingroup grp_iters*/
+  typedef typename std::list<Secondary_structure_element>::const_iterator Helices_const_iterator;
+
+  class Get_second_element
+  {
+  public:
+    template <class PairType>
+    typename PairType::second_type& operator()(PairType& p)const {return p.second;}
+  };
+  /** \ingroup grp_iters*/
+  typedef typename std::set<std::string>::iterator       Sheet_identifiers_iterator;
+  /** \ingroup grp_iters*/
+  typedef typename std::set<std::string>::const_iterator Sheet_identifiers_const_iterator;
+  /** \ingroup grp_iters*/
+  typedef typename std::multimap<std::string, std::list<Secondary_structure_element> >::iterator       Sheet_iterator;
+  /** \ingroup grp_iters*/
+  typedef typename std::multimap<std::string, std::list<Secondary_structure_element> >::const_iterator Sheet_const_iterator;
+
+  /** \ingroup grp_iters*/
+  Helices_iterator helices_begin(void)
+  {
+    return helix_container_.begin();
+  }
+
+  /** \ingroup grp_iters*/
+  Helices_iterator helices_end(void)
+  {
+    return helix_container_.end();
+  }
+
+  /** \ingroup grp_iters*/
+  Helices_const_iterator helices_begin(void)const
+  {
+    return helix_container_.begin();
+  }
+
+  /** \ingroup grp_iters*/
+  Helices_const_iterator helices_end(void)const
+  {
+    return helix_container_.end();
+  }
+
+  /** \ingroup grp_iters*/
+  Sheet_identifiers_iterator sheet_identifiers_begin(const std::string& id)
+  {
+    return sheet_id_container_.begin();
+  }
+
+  /** \ingroup grp_iters*/
+  Sheet_identifiers_iterator sheet_identifiers_end(const std::string& id)
+  {
+    return sheet_id_container_.end();
+  }
+
+  /** \ingroup grp_iters*/
+  Sheet_identifiers_const_iterator sheet_identifiers_begin(const std::string& id)const
+  {
+    return sheet_id_container_.begin();
+  }
+
+  /** \ingroup grp_iters*/
+  Sheet_identifiers_const_iterator sheet_identifiers_end(const std::string& id)const
+  {
+    return sheet_id_container_.end();
+  }
+
+  /** \ingroup grp_iters*/
+  Sheet_iterator sheet_begin(const std::string& id)
+  {
+    assert(sheet_container_.find(id) != sheet_container_.end());
+    return sheet_container_.find(id)->second.begin();
+  }
+
+  /** \ingroup grp_iters*/
+  Sheet_iterator sheet_end(const std::string& id)
+  {
+    assert(sheet_container_.find(id) != sheet_container_.end());
+    return sheet_container_.find(id)->second.end();
+  }
+
+  /** \ingroup grp_iters*/
+  Sheet_const_iterator sheet_begin(const std::string& id)const
+  {
+    assert(sheet_container_.find(id) != sheet_container_.end());
+    return sheet_container_.find(id)->second.begin();
+  }
+
+  /** \ingroup grp_iters*/
+  Sheet_const_iterator sheet_end(const std::string& id)const
+  {
+    assert(sheet_container_.find(id) != sheet_container_.end());
+    return sheet_container_.find(id)->second.end();
+  }
 };
 
 
@@ -149,6 +332,7 @@ private:
 template<class System>
 class Molecular_secondary_structure_element{
 public:
+  typedef typename System::Model                    Model;
   typedef typename System::Residue                  Residue;
   typedef typename Residue::Atom                    Atom;
 
@@ -160,6 +344,26 @@ public:
 			 TWO_SEVEN_RIBOON_CLASS = 9, POLYPROLINE_CLASS = 10};
 
   enum Sheet_sense  {FIRST_STRAND_SENSE = 0, PARALLEL_SENSE = 1, ANTI_PARALLEL_SENSE = -1};
+
+  class Has_residue_or_atom
+  {
+    const Molecular_secondary_structure_element<System>* sse_;
+  public:
+    Has_residue_or_atom(const Molecular_secondary_structure_element<System>* sse = NULL) : sse_(sse){}
+    bool operator()(const Residue& res){return sse_->has_residue(res);}
+    bool operator()(const Atom& atom){return sse_->has_atom(atom);}
+  };
+
+  /** \ingroup grp_iters*/
+  typedef boost::filter_iterator<Has_residue_or_atom, typename Model::Residues_iterator>       Residues_iterator;
+  /** \ingroup grp_iters*/
+  typedef boost::filter_iterator<Has_residue_or_atom, typename Model::Residues_const_iterator> Residues_const_iterator;
+  /** \ingroup grp_iters*/
+  typedef boost::filter_iterator<Has_residue_or_atom, typename Model::Atoms_iterator>          Atoms_iterator;
+  /** \ingroup grp_iters*/
+  typedef boost::filter_iterator<Has_residue_or_atom, typename Model::Atoms_const_iterator>    Atoms_const_iterator;
+
+  //Attributes
 
 private:
 
@@ -197,6 +401,8 @@ private:
   DECLARE_AND_ACCESS(sheet_previous_strand_chain_identifier,char);
   DECLARE_AND_ACCESS(sheet_previous_strand_residue_sequence_number,int);
   DECLARE_AND_ACCESS(sheet_previous_strand_residue_insertion_code,char);
+
+  //Construction
 
 public:
   
@@ -294,6 +500,102 @@ public:
 	  return true;
 
     return false;
+  }
+
+  //queries
+  //-------
+
+public:
+
+  //! check if this sse has the residue with the input id, without checking the chain
+  bool has_residue(int ressn,char insc=' ')const
+  {
+    if(ressn < this->initial_residue_sequence_number() || ressn > this->terminal_residue_sequence_number())
+      return false;
+
+    if(ressn == this->initial_residue_sequence_number() && insc < this->initial_residue_insertion_code())
+      return false;
+
+    if(ressn == this->terminal_residue_sequence_number() && insc > this->terminal_residue_insertion_code())
+      return false;
+    
+    return true;
+
+  }
+
+  //! check if this sse has the residue with the input id, checking the chain
+  bool has_residue(char ch_id, int ressn,char insc=' ')const
+  {
+    if(ch_id != this->initial_chain_identifier())
+      return false;
+    else
+      return this->as_residue(ressn, insc);
+  }
+
+  //! check if this sse has the input residue
+  bool has_residue(const Residue& res)const
+  {
+    return this->has_residue(res.chain_identifier(), res.residue_sequence_number(), res.insertion_code());
+  }
+
+  //! check if this sse has the input atom
+  bool has_atom(const Atom& atom)const
+  {
+    return this->has_residue(atom.residue());
+  }
+
+  //iterators
+  //---------
+
+public:
+
+  /** \ingroup grp_iters*/
+  Residues_iterator residues_begin(unsigned model = 1)
+  {
+    assert(system != NULL);
+    return Residues_iterator(Has_atom_or_residue(this), system->get_model(model).residues_begin(), system->get_model(model).residues_end());
+  }
+  /** \ingroup grp_iters*/
+  Residues_iterator residues_end(unsigned model = 1)
+  {
+    assert(system != NULL);
+    return Residues_iterator(Has_atom_or_residue(this), system->get_model(model).residues_end(), system->get_model(model).residues_end());
+  }
+  /** \ingroup grp_iters*/
+  Residues_const_iterator residues_begin(unsigned model = 1)const
+  {
+    assert(system != NULL);
+    return Residues_const_iterator(Has_atom_or_residue(this), system->get_model(model).residues_begin(), system->get_model(model).residues_end());
+  }
+  /** \ingroup grp_iters*/
+  Residues_const_iterator residues_end(unsigned model = 1)const
+  {
+    assert(system != NULL);
+    return Residues_const_iterator(Has_atom_or_residue(this), system->get_model(model).residues_end(), system->get_model(model).residues_end());
+  }
+  /** \ingroup grp_iters*/
+  Atoms_iterator atoms_begin(unsigned model = 1)
+  {
+    assert(system != NULL);
+    return Atoms_iterator(Has_atom_or_residue(this), system->get_model(model).atoms_begin(), system->get_model(model).atoms_end());
+  }
+  /** \ingroup grp_iters*/
+  Atoms_iterator atoms_end(unsigned model = 1)
+  {
+    assert(system != NULL);
+    return Atoms_iterator(Has_atom_or_residue(this), system->get_model(model).atoms_end(), system->get_model(model).atoms_end());
+  }
+  /** \ingroup grp_iters*/
+  Atoms_const_iterator atoms_begin(unsigned model = 1)const
+  {
+    assert(system != NULL);
+    return Atoms_const_iterator(Has_atom_or_residue(this), system->get_model(model).atoms_begin(), system->get_model(model).atoms_end());
+  }
+  /** \ingroup grp_iters*/
+  Atoms_const_iterator atoms_end(unsigned model = 1)const
+  {
+    assert(system != NULL);
+    return Atoms_const_iterator(Has_atom_or_residue(this), system->get_model(model).atoms_end(), system->get_model(model).atoms_end());
   }
 
 };
