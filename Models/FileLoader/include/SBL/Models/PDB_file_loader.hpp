@@ -197,6 +197,8 @@ namespace SBL
 
       std::vector<std::vector<std::string> >          m_atoms_not_full_occupancy;
 
+      std::vector<int>                                m_atoms_null_occupancy;
+
       std::vector<char>                               m_selected_altlocs;
 
       //! File listing PDB file names.
@@ -844,6 +846,7 @@ namespace SBL
       this->m_hoh_discarded.push_back(reader.hoh_discarded);
       this->m_altlocs.push_back(reader.altlocs);
       this->m_atoms_not_full_occupancy.push_back(reader.atoms_not_full_occupancy);
+      this->m_atoms_null_occupancy.push_back(reader.atoms_null_occupancy);
       this->m_selected_altlocs.push_back(reader.selected_altloc);
 
       return reading_ok;
@@ -931,7 +934,8 @@ namespace SBL
 	      out << std::endl;
 	      out << "-- -- Selected alternate location: " << this->m_selected_altlocs[i] << std::endl;	      
 	    }
-	  out << "-- -- " << this->m_atoms_not_full_occupancy[i].size() << " atoms with occupancy lower than 1:" << std::endl;
+	  out << "-- -- Number of atoms with not null occupancy < 1: " << (this->m_atoms_not_full_occupancy[i].size() - this->m_atoms_null_occupancy[i]) << std::endl;
+	  out << "-- -- Number of atoms with null occupancy: " << this->m_atoms_null_occupancy[i] << std::endl;
 	  if(!this->m_atoms_not_full_occupancy[i].empty())
 	    {
 	      for(unsigned j = 0; j < this->m_atoms_not_full_occupancy[i].size(); j++)

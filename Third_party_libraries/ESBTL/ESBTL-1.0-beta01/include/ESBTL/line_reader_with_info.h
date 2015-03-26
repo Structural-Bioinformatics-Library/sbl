@@ -57,6 +57,7 @@ public:
   int hoh_discarded;
   int h_discarded;
   std::vector<std::string> atoms_not_full_occupancy;
+  int atoms_null_occupancy;
   std::set<char>           altlocs;
   char                     selected_altloc;
 
@@ -78,11 +79,14 @@ private:
       //TODO warning Put inside selector: we could think of a different policy
       if(line_format.record_type()==PDB::ATOM || line_format.record_type()==PDB::HETATM)
 	{
-	  double occupancy=line_format.get_occupancy(line);
-	  if(occupancy < 1)
-	    atoms_not_full_occupancy.push_back(line);
-	    
 	  char altloc=line_format.get_alternate_location(line);
+	  double occupancy=line_format.get_occupancy(line);
+
+	  if(occupancy < 1 && altloc == ' ')
+	    atoms_not_full_occupancy.push_back(line);
+	  if(occupancy == 0)
+	    atoms_null_occupancy++;
+	    
 	  if (altloc!=' '){
 	    altlocs.insert(altloc);
 	    if (default_altloc==' ')
@@ -132,7 +136,7 @@ private:
   
 public:
   /** Constructor.*/
-  Line_reader_with_info(Line_selector& line_selector, Builder& builder):line_selector(line_selector),builder(builder),atm_discarded(0),htm_discarded(0),hoh_discarded(0),h_discarded(0){}
+  Line_reader_with_info(Line_selector& line_selector, Builder& builder):line_selector(line_selector),builder(builder),atm_discarded(0),htm_discarded(0),hoh_discarded(0),h_discarded(0),atoms_null_occupancy(0){}
   
   
   //template parameter Occupancy_handler tells what to do with atoms with occupancy !=1 (when no altloc present)

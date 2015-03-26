@@ -143,6 +143,11 @@ public:
 	//for each system, find the sse that belongs to these systems
 	//and add them. If a sse does not belong to any system, it is
 	//discarded.
+	for(typename std::list<Secondary_structure_element>::const_iterator jt = m_internal_sses.begin(); jt !=  m_internal_sses.end(); jt++)
+	  if((*jt).is_in_system(*it))
+	    {
+	      (*it).add_secondary_structure_element(*jt);
+	    }
       }
   }
   
