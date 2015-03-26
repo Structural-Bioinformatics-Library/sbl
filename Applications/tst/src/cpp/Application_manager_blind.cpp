@@ -122,7 +122,7 @@ void Application_manager_blind::parse_command_line(int argc, char *argv[])
 
       ("input_tree_fname,T", boost_po::value<std::string>(), "Input file describing a full binary tree to be pruned. Other input files are ignored if specified")
 
-      ("twopass", "twopass algorithm performed on each tree.")
+      //("twopass", "twopass algorithm performed on each tree.")
 
       ("naturalHardClustering,N","Use natural weights for hard clustering (with -T option). Otherwise use uniform weights for creation,accretion,merge shapes.")
 
@@ -451,7 +451,10 @@ void Application_manager_blind::parse_command_line(int argc, char *argv[])
     else
       hard_clustering_natural=false;
     
-    
+    if(vm.count("filenamez") && nperm>0){
+      std::cerr << "Can't specify filenamez with permutations. Not implemented." << std::endl;
+      exit(EXIT_FAILURE);
+    }
     
     if(! (vm.count("filename0") || vm.count("filename_mixed") || vm.count("filenamez") || vm.count("input_tree_fname") )) {
       std::cerr << "No input filename; run with --help" << std::endl;
@@ -835,6 +838,7 @@ void Application_manager_blind::generate_mutinfo_output(string fname_base){//, s
   
 }
 
+#if 0
 void Application_manager_blind::twopass_application_perm(){
 #define RP
 #ifdef RP
@@ -914,6 +918,7 @@ void Application_manager_blind::twopass_application_perm(){
     generate_outputPermTest(ss.str());
   
 }
+
 
 void Application_manager_blind::twopass_application(){
 #define RP
@@ -996,6 +1001,8 @@ void Application_manager_blind::twopass_application(){
     generate_outputGTest(ss.str());
   
 }
+#endif
+
 
 
 void Application_manager_blind::CTW_regressor_application(){
@@ -1083,29 +1090,33 @@ void Application_manager_blind::CTW_regressor_application(){
   
   string typestr=".RPT";
   
-  //if(!sequential){
-  if(true){
-    
+  
+
     std::string persistencefilename   = (makeProbGraph? (boost::filesystem::path(xml_path) / 
                              boost::filesystem::path( ss.str()+".persistence.csv" )).string() : "");
      
     
     std::string graphfilename = (makeGraph? (boost::filesystem::path(xml_path) / 
                              boost::filesystem::path( ss.str()+".graph.csv" )).string() : "");
+
+  
+  if(!sequential){
+  //if(true){
+    
     
     //let's start the timer, point cloud loading doesn't count
     timerMDL.start();
     
     //KLUDGE: pcz should not be used for this, but it is a simple way to bypass  random multiplexer for permutations
-    if(nperm>0){
-      pcz.set_P0Dist_as_ML();
-      ctw2.train_and_stattest(res,pcz,split_size_threshold,  iter_max,nperm, rand_seed2,delta, 
+//     if(nperm>0){
+//       //pcz.set_P0Dist_as_ML();
+//       ctw2.train_and_stattest(res,pc,nperm, rand_seed2, 
+//                                   do_switch, do_rp_ks,rp_ks_alpha,removeGlobal, knownroot, 
+//                             compute_expectedGain, persistencefilename,unifWeighting,delta);
+//     }else
+      ctw2.train_and_stattest(res,pc,iter_max, split_size_threshold,nperm, rand_seed2,
                                   do_switch, do_rp_ks,rp_ks_alpha,removeGlobal, knownroot, 
-                            compute_expectedGain, persistencefilename,unifWeighting);
-    }else
-      ctw2.train_and_stattest(res,pc,split_size_threshold,  iter_max,nperm, rand_seed2,delta, 
-                                  do_switch, do_rp_ks,rp_ks_alpha,removeGlobal, knownroot, 
-                            compute_expectedGain, persistencefilename,unifWeighting);
+                            compute_expectedGain, persistencefilename,unifWeighting,delta);
     timerMDL.stop();
     
     
@@ -1119,6 +1130,11 @@ void Application_manager_blind::CTW_regressor_application(){
 
   
   if(sequential){
+    
+    //build trees from unlabeled data
+    ctw2.buildTrees(res,pcz,iter_max,delta,split_size_threshold);
+
+    
     std::string ofilename1 =(boost::filesystem::path(xml_path) / 
 			     boost::filesystem::path( ss.str()+".seq_gains" )).string();
 
@@ -1128,11 +1144,11 @@ void Application_manager_blind::CTW_regressor_application(){
     //let's start the timer, point cloud loading doesn't count
     timerMDL.start();
                          
-    ctw2.seqCT_2(pcz,false,false,pc,split_size_threshold,  iter_max,delta, removeGlobal, knownroot, 
+    ctw2.seqCT_2(false,pc,removeGlobal, knownroot, 
 		 0, rand_seed2, alpha, res, ofilename1 + "_CTW2.csv" , ofilename2 + "_CTW2.csv");
 
     if(do_switch)
-      ctw2.seqCT_2(pcz,false,true,pc,split_size_threshold,  iter_max,delta, removeGlobal, knownroot, 
+      ctw2.seqCT_2(true,pc,removeGlobal, knownroot, 
                   0, rand_seed2, alpha, res, ofilename1 + "_CTS2.csv" , ofilename2 + "_CTS2.csv");
 
     timerMDL.stop();
@@ -1882,7 +1898,7 @@ void Application_manager_blind::run_application()
             if(!if_namez.empty()) {
                 pcz.load_point_cloud(if_namez,max_z_samples);
                 pcz.assign_equal_weights(); // this is needed since we are using the weighted median version for splitting
-            }else if(sequential){
+            }else{
                 cout<<"pooled population for rptrees"<<endl;
                 pcz.load_point_cloud(if_name0);
                 pcz.load_point_cloud(if_name1);
@@ -2010,9 +2026,9 @@ void Application_manager_blind::run_application()
             switching_application();
         }
 
-        if(twopass)
-            twopass_application();
-        else
+//         if(twopass)
+//             twopass_application();
+//         else
             CTW_regressor_application();
 
         //switching_application2(oss.str());

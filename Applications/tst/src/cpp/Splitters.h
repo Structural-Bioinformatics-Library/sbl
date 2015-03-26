@@ -280,7 +280,7 @@ public:
     proj_vec=random_dir();
     
 #ifndef NDEBUG
-    cout<<proj_vec<< "SQ_l:"<< proj_vec.squared_length()<<endl;
+//    cout<<proj_vec<< "SQ_l:"<< proj_vec.squared_length()<<endl;
 #endif    
     
     for(iterator ii=all.begin();ii!=all.end();ii++)
@@ -364,8 +364,8 @@ public:
 #endif
           
 #ifndef NDEBUG
-        cout<<".";
-        cout.flush();
+//         cout<<".";
+//         cout.flush();
 #endif
 
         

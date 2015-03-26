@@ -25,10 +25,10 @@
 
 //const double PI =3.1416;
 
-const double point_radius=0.1 ;
-const double delta = point_radius / 10.0;
+const double vmd_point_radius=0.1 ;
+const double vmd_delta = vmd_point_radius / 10.0;
 //one sphere representing one point should have the same radius as the point + delta (just to cover the point ball)
-const double constant = 4.0 * PI *point_radius *point_radius *point_radius / 3.0;
+const double vmd_constant = 4.0 * PI *vmd_point_radius *vmd_point_radius *vmd_point_radius / 3.0;
 
 template <class Kernel_d, class Kernel_3>
 typename Kernel_3::Point_3 point_d_to_3(typename Kernel_d::Point_d & p){
@@ -164,7 +164,7 @@ void VMDrepresentation(std::ofstream &  fp, T_mean_representative<PointCloudSlic
     typename PointCloudSlice::Point_d center=rep.get_center();
   
   //volume is proportional to the number of represented points, for 1 point, radius must be equal to the point radius
-  double radius=delta + pow( 3.0 * constant * rep.get_slice_ptr()->size() / (4.0*PI),1.0/3.0);
+  double radius=vmd_delta + pow( 3.0 * vmd_constant * rep.get_slice_ptr()->size() / (4.0*PI),1.0/3.0);
     
   if(!leaf){
     //fp<<"graphics $"<<MOL_ID<<rep_mol_id(level)<<" sphere { "<<CGAL::to_double(center[0]) <<" "<<CGAL::to_double(center[1])<<" "<<CGAL::to_double(center[2])<<" } radius "<<1/pow(2,level/3)<<" resolution "<<20<<endl;
@@ -185,11 +185,11 @@ void VMDrepresentation(std::ofstream &  fp, T_enc_ball_representative<PointCloud
   typename PointCloudSlice::Point_d center=rep.get_center();
   
    //volume is proportional to the number of represented points, for 1 point, radius must be equal to the point radius
-  double radius=delta + pow( 3.0 * constant * rep.get_slice_ptr()->size() / (4.0*PI),1.0/3.0);
+  double radius=vmd_delta + pow( 3.0 * vmd_constant * rep.get_slice_ptr()->size() / (4.0*PI),1.0/3.0);
 
   if(!leaf){
     //when enc sphere contains only one point its radius is 0, thatś why we use max
-    fp<<"graphics $"<<MOL_ID<<rep_mol_id(level)<<" sphere { "<<CGAL::to_double(center[0]) <<" "<<CGAL::to_double(center[1])<<" "<<CGAL::to_double(center[2])<<" } radius "<<max(point_radius,CGAL::sqrt(CGAL::to_double(rep.get_squared_radius())))<<" resolution "<<20<<endl;
+    fp<<"graphics $"<<MOL_ID<<rep_mol_id(level)<<" sphere { "<<CGAL::to_double(center[0]) <<" "<<CGAL::to_double(center[1])<<" "<<CGAL::to_double(center[2])<<" } radius "<<max(vmd_point_radius,CGAL::sqrt(CGAL::to_double(rep.get_squared_radius())))<<" resolution "<<20<<endl;
     //fp<<"graphics $reps"<<" sphere { "<<center[0] <<" "<<center[1]<<" "<<center[2]<<" } radius "<<sqrt(rep.get_squared_radius())<<" resolution "<<20<<endl;
   }else
 //    //we divide level by 3, in order to have double the volume when a representative stands for a doubled quantity of points
@@ -392,7 +392,7 @@ template <class TreeTraits, class Representative>
 void VMD_engine<TreeTraits, Representative>::print_point_d_coll(iterator it_beg, iterator it_end, int level)
 {
   for(iterator it = it_beg;it!=it_end;it++)
-    print_VMDsphere(*it,point_radius,RESOLUTION,level);//we represent each point as a small sphere //center, radius, resolution
+    print_VMDsphere(*it,vmd_point_radius,RESOLUTION,level);//we represent each point as a small sphere //center, radius, resolution
 
   
 }

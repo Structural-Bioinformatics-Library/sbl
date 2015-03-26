@@ -93,15 +93,58 @@ public:
 
     }
 
+
+    
+    void buildTrees(RP_MDL_result & res,Point_Cloud & pcz, int iter_max, double delta, int split_size_threshold) {
+        //if a non empty pcz is given for rptree construction, then use it
+        //otherwise copy pc to maintain the original order
+        //since each rptree orders it in a different way
+
+        mixture_model.resize(0);//delete everything first.
+        mixture_model.resize(iter_max);
+
+
+        //build the trees
+        //they all share the same pc: slices are valid only just after creation
+        //this is why we compute the non-seq prob here (for the sanity check only)
+        for(int i=0; i<iter_max; i++) {
+
+            // build the tree, kpotufe's style
+            if(delta>0.0)
+                mixture_model[i].tree.adaptiveRPtree(pcz,delta);
+            else {
+                mixture_model[i].tree.bsize=split_size_threshold;
+                mixture_model[i].tree.recursive_split(pcz);
+            }
+
+            cout<<"R";
+            cout.flush();
+
+            //SANITY CHECK
+            //WP nonseq_prob_CTW = mixture_model[i].tree.CTW_prob(removeGlobal, knownroot);
+            //CTW_probs.push_back(nonseq_prob_CTW);
+            //END SANITY CHECK
+
+        }
+        cout<<endl;
+        
+        res.delta = delta;
+        res.split_size_threshold = split_size_threshold;
+
+    }
+
+
     ///nperm= number of extra permutations (total=nperm+1)
     ///switching=CTS=1 for switching, otherwise weighting
     //buildRPtrees : specifies whether rp trees should be built or reused from previous run
     //if pcz is non empty it is used for rptree building, otherwise a copy of pc is assigned to pcz and used for that
-    void seqCT_2(Point_Cloud & pcz,bool buildRPtrees, int switching, Point_Cloud & pc, int split_size_threshold,  int iter_max, double delta,bool removeGlobal , bool knownroot , int nperm, int seed_for_permutations, double alpha, RP_MDL_result & res,std::string ofilename1, std::string ofilename2="" ) {
+    void seqCT_2(int switching, Point_Cloud & pc, bool removeGlobal , bool knownroot , int nperm, int seed_for_permutations, double alpha, RP_MDL_result & res,std::string ofilename1, std::string ofilename2="" ) {
 
+        CGAL_precondition(mixture_model.size()>0);
+      
         cout<<"switching="<<switching<<endl;
 
-  
+
         cout.precision(5);
         cout  <<fixed;
 
@@ -124,44 +167,8 @@ public:
         std::ofstream ofs(ofilename1.c_str());
         std::ofstream ofs2(ofilename2.c_str());
 
-        
-        if(buildRPtrees){ //otherwise rptrees are reused (only the geometric construction, not the stats) 
-          //if a non empty pcz is given for rptree construction, then use it
-          //otherwise copy pc to maintain the original order
-          //since each rptree orders it in a different way
-          if(pcz.get_size()==0)
-            pcz = pc; 
+        int iter_max = mixture_model.size();
 
-          mixture_model.resize(iter_max);
-
-          
-          //build the trees
-          //they all share the same pc: slices are valid only just after creation
-          //this is why we compute the non-seq prob here (for the sanity check only)
-          for(int i=0; i<iter_max; i++) {
-
-              // build the tree, kpotufe's style
-              if(delta>0.0)
-                  mixture_model[i].tree.adaptiveRPtree(pcz,delta);
-              else {
-                  mixture_model[i].tree.bsize=split_size_threshold;
-                  mixture_model[i].tree.recursive_split(pcz);
-              }
-
-              cout<<"R";
-              cout.flush();
-
-              //SANITY CHECK
-              //WP nonseq_prob_CTW = mixture_model[i].tree.CTW_prob(removeGlobal, knownroot);
-              //CTW_probs.push_back(nonseq_prob_CTW);
-              //END SANITY CHECK
-
-          }
-          cout<<endl;
-
-        }
-        
- 
         boost::random::mt19937 gen(seed_for_permutations);
 
         for(int p=0; p<=nperm; p++) {
@@ -171,105 +178,103 @@ public:
 
 
 //            for(int regT = HISTO; regT <= KNN; regT++ ) {
-              int regT = HISTO;
+            int regT = HISTO;
 
-                //initialize trees and posterior for each tree
+            //initialize trees and posterior for each tree
+            for(int i=0; i<iter_max; i++) {
+                mixture_model[i].tree.initialize_SEQCT(switching,alphabet_size, removeGlobal, knownroot, P0Dist, (regression_type) regT);
+                mixture_model[i].posterior_weight[switching]=WP(1)/WP(iter_max);
+            }
+
+            WP seq_prob_CT_2 = 1;
+            WP seq_prob_P0 = 1;
+
+            double cum_gain=0;
+
+            double pvalue=999;
+            Point_cloud::size_type stopping_time=pc.get_end()-pc.get_begin()+1;
+
+            for(typename Point_cloud::iterator it= pc.get_begin(); it!=pc.get_end(); it++) {
+
+                WP sym_prob_trees_mixture=0;
+                //MIX USING POSTERIOR
                 for(int i=0; i<iter_max; i++) {
-                    mixture_model[i].tree.initialize_SEQCT(switching,alphabet_size, removeGlobal, knownroot, P0Dist, (regression_type) regT);
-                    mixture_model[i].posterior_weight[switching]=WP(1)/WP(iter_max);
-                }
-
-                WP seq_prob_CT_2 = 1;
-                WP seq_prob_P0 = 1;
-
-                double cum_gain=0;
-
-                double pvalue=999;
-                Point_cloud::size_type stopping_time=pc.get_end()-pc.get_begin()+1;
-
-                for(typename Point_cloud::iterator it= pc.get_begin(); it!=pc.get_end(); it++) {
-
-                    WP sym_prob_trees_mixture=0;
-                    //MIX USING POSTERIOR
-                    for(int i=0; i<iter_max; i++) {
-                        WP sym_prob=mixture_model[i].tree.CT_prob_symbol(switching,true, it->template get<0>(),it->template get<3>());
-                        sym_prob_trees_mixture+=sym_prob*mixture_model[i].posterior_weight[switching];
-
-                    }
-
-                    WP P0prob_sym=P0Dist[it->template get<3>()];
-                    
-                    seq_prob_P0 *= P0prob_sym;
-                    
-                    double gain=log2(sym_prob_trees_mixture)-log2(P0prob_sym);
-                    cum_gain+=gain;
-
-                    //it->template get<6>().push_back(gain);
-
-                    if(nperm==0) {
-                        ofs2<<it->template get<0>()<< " " << it->template get<3>()<<" "
-                                <<P0prob_sym<<" "
-                                <<sym_prob_trees_mixture<<endl;
-
-                        ofs<<it->template get<0>()<< " " << it->template get<3>()<<" "
-                                <<gain<<endl;
-                    }
-
-
-                    seq_prob_CT_2*=sym_prob_trees_mixture;
-
-                    //refTotal/total_prob<=alpha
-                    pvalue=(seq_prob_P0/seq_prob_CT_2).getWeightProb();
-                    if( pvalue <= alpha){
-                      stopping_time=it-pc.get_begin();
-                      std::cout<<"breaking at "<<stopping_time<<std::endl;
-                      break;
-                    }
-                      
-                    
-                    //UPDATE POSTERIOR WEIGHT
-                    WP acc=0;
-                    for(int i=0; i<iter_max; i++) {
-                        mixture_model[i].posterior_weight[switching]=
-                            mixture_model[i].tree.get_root()->prob[switching] / WP(iter_max);
-                        acc+=mixture_model[i].posterior_weight[switching];
-                    }
-                    for(int i=0; i<iter_max; i++)
-                        mixture_model[i].posterior_weight[switching]/=acc;
+                    WP sym_prob=mixture_model[i].tree.CT_prob_symbol(switching,true, it->template get<0>(),it->template get<3>());
+                    sym_prob_trees_mixture+=sym_prob*mixture_model[i].posterior_weight[switching];
 
                 }
 
-                
-                if(switching){
-                  res.cts2_os_pvalue_bound = pvalue;
-                  res.cts2_stopping_time = stopping_time;
-                  res.cts2_seqgain = cum_gain;
-                }else{
-                  res.ctw2_os_pvalue_bound = pvalue;
-                  res.ctw2_stopping_time = stopping_time;
-                  res.ctw2_seqgain = cum_gain;
-                }
-                res.max_iter=iter_max;
-                res.delta = delta;
-                res.split_size_threshold = split_size_threshold;
-                res.knownroot = knownroot;
-                res.removeGlobal = removeGlobal;
-                res.alpha = alpha;
-                
+                WP P0prob_sym=P0Dist[it->template get<3>()];
+
+                seq_prob_P0 *= P0prob_sym;
+
+                double gain=log2(sym_prob_trees_mixture)-log2(P0prob_sym);
+                cum_gain+=gain;
+
+                //it->template get<6>().push_back(gain);
+
                 if(nperm==0) {
-                    cout<<"seq CT2: "<<-log2(seq_prob_CT_2)<<endl;
-                    cout<<"cum_gain: "<<cum_gain<<endl;
-                } else {
-                    cout<<"*";
-                    cout.flush();
+                    ofs2<<it->template get<0>()<< " " << it->template get<3>()<<" "
+                            <<P0prob_sym<<" "
+                            <<sym_prob_trees_mixture<<endl;
+
+                    ofs<<it->template get<0>()<< " " << it->template get<3>()<<" "
+                            <<gain<<endl;
                 }
+
+
+                seq_prob_CT_2*=sym_prob_trees_mixture;
+
+                //refTotal/total_prob<=alpha
+                pvalue=(seq_prob_P0/seq_prob_CT_2).getWeightProb();
+                if( pvalue <= alpha) {
+                    stopping_time=it-pc.get_begin();
+                    std::cout<<"breaking at "<<stopping_time<<std::endl;
+                    break;
+                }
+
+
+                //UPDATE POSTERIOR WEIGHT
+                WP acc=0;
+                for(int i=0; i<iter_max; i++) {
+                    mixture_model[i].posterior_weight[switching]=
+                        mixture_model[i].tree.get_root()->prob[switching] / WP(iter_max);
+                    acc+=mixture_model[i].posterior_weight[switching];
+                }
+                for(int i=0; i<iter_max; i++)
+                    mixture_model[i].posterior_weight[switching]/=acc;
+
+            }
+
+
+            if(switching) {
+                res.cts2_os_pvalue_bound = pvalue;
+                res.cts2_stopping_time = stopping_time;
+                res.cts2_seqgain = cum_gain;
+            } else {
+                res.ctw2_os_pvalue_bound = pvalue;
+                res.ctw2_stopping_time = stopping_time;
+                res.ctw2_seqgain = cum_gain;
+            }
+            res.max_iter=iter_max;
+            res.knownroot = knownroot;
+            res.removeGlobal = removeGlobal;
+            res.alpha = alpha;
+
+            if(nperm==0) {
+                cout<<"seq CT2: "<<-log2(seq_prob_CT_2)<<endl;
+                cout<<"cum_gain: "<<cum_gain<<endl;
+            } else {
+                cout<<"*";
+                cout.flush();
+            }
 //            }  // ends for(int regT = HISTO; regT <= KNN; regT++ ) {
         }
 
         cout<<endl;
 
 
-        //DO THIS FOR EACH SYMBOL SHOWING ALL GAINS 
+        //DO THIS FOR EACH SYMBOL SHOWING ALL GAINS
 //         for(typename Point_cloud::iterator it= pc.get_begin(); it!=pc.get_end(); it++) {
 //             ofs<<it->template get<0>()<< " " << it->template get<3>()<<" ";
 //             for(int p=0; p<=nperm; p++) {
@@ -303,38 +308,38 @@ public:
     }
 
 
-    
-        void train_and_prune(RP_MDL_GTest_result & res,Point_Cloud & pc, int split_size_threshold,
-                         int iter_max, double delta, std::string persistencefname, 
+
+    void train_and_prune(RP_MDL_GTest_result & res,Point_Cloud & pc, int split_size_threshold,
+                         int iter_max, double delta, std::string persistencefname,
                          std::string pvalueFname) {
 
-      
+
         bool makeGraph=!persistencefname.empty();
 
         bool apost_weights= false;
         Complete_weighted_graph<typename Point_Cloud::NodeIdType,WP> *cwg;
         if(makeGraph) {
-           cout<<"Initializing Complete graph's structure"<<endl;
-           cout<<"USING UNIFORM TREE WEIGHTS FOR PERSISTENCE"<<endl;
-           cwg= new Complete_weighted_graph<typename Point_Cloud::NodeIdType,WP> (pc.get_size(),iter_max,apost_weights);
+            cout<<"Initializing Complete graph's structure"<<endl;
+            cout<<"USING UNIFORM TREE WEIGHTS FOR PERSISTENCE"<<endl;
+            cwg= new Complete_weighted_graph<typename Point_Cloud::NodeIdType,WP> (pc.get_size(),iter_max,apost_weights);
         }
         double uncond_cost=uncondCodelength<typename Point_Cloud::CountVec,double, WP>(pc.getCounts(),pc.get_P0Dist());
 
         cout<<"delta(if >0 :kpotufe's tree): "<<delta<<endl;
-      cout<<"if >0 :standard kpotufe"<<endl;
-        
-      std::ofstream pval_ofs(pvalueFname.c_str()); 
-      
-       //here we record the total gain contribution of each point, then it will be normalized 
-       for(typename Point_cloud::iterator it= pc.get_begin(); it!=pc.get_end(); it++) 
-        it->template get<6>().resize(1,0.); 
-      
+        cout<<"if >0 :standard kpotufe"<<endl;
+
+        std::ofstream pval_ofs(pvalueFname.c_str());
+
+        //here we record the total gain contribution of each point, then it will be normalized
+        for(typename Point_cloud::iterator it= pc.get_begin(); it!=pc.get_end(); it++)
+            it->template get<6>().resize(1,0.);
+
         ordered_list pvalues;
-       
+
         for(int i=0; i<iter_max; i++) {
             RPTree tree;
-            
-            
+
+
             // build the tree, kpotufe's style
             if(delta>0.0)
                 tree.adaptiveRPtree(pc,delta);
@@ -342,117 +347,156 @@ public:
                 tree.bsize=split_size_threshold;
                 tree.recursive_split(pc);
             }
-            
-             
+
+
             double conditional_cost = tree.naturalPrune();
-            
+
             double nohyper_pvalue = std::min(1.,exp2(conditional_cost-uncond_cost));
-         
+
             bool exact=true;
-              
+
             double gtest_pvalue = tree.GTest();
             double exact_pvalue = tree.fisherTest();
             double pvalue = (exact?exact_pvalue:gtest_pvalue);
 
             cout<<i<<"\tcompression ratio: "<<conditional_cost/uncond_cost
-                <<"\tno-hypercomp p-val: "<<nohyper_pvalue 
+                <<"\tno-hypercomp p-val: "<<nohyper_pvalue
                 <<(exact?"\tfisher p-val: ":"\tg-test p-val: ")<< pvalue <<endl;
 
 
-            
+
             pval_ofs<<pvalue<<endl;
             pvalues.insert(pvalue);
             res.pvalues_list.push_back(pvalue);
             res.exact_pvalue = exact;
-            
+
 //             stringstream fname;
 //             fname << "tree" << i << ".xml";
 //             ofstream ofs(fname.str().c_str());
 //             boost::archive::xml_oarchive xml(ofs);
 //             xml << boost::serialization::make_nvp("TREE",tree);
-                
+
             if(makeGraph) {
                 //just go to the leaves and consider all pairs there, addProb(1)
                 tree.compute_votes(*cwg);
             }
-            
-            if(i<10){
-              stringstream ss ;
-              ss << persistencefname << "_cc_J" << i << ".txt";
-              std::string s(ss.str());
-              tree.saveClusters(s);//s is passed by ref
+
+            if(i<10) {
+                stringstream ss ;
+                ss << persistencefname << "_cc_J" << i << ".txt";
+                std::string s(ss.str());
+                tree.saveClusters(s);//s is passed by ref
             }
 
         }
 
         //now normalize to obtain the average gain contribution of each point
-        for(typename Point_cloud::iterator it= pc.get_begin(); it!=pc.get_end(); it++) 
-          it->template get<6>()[0] /= iter_max; 
+        for(typename Point_cloud::iterator it= pc.get_begin(); it!=pc.get_end(); it++)
+            it->template get<6>()[0] /= iter_max;
 
-        double alpha[]={0.1,0.05,0.01,0.005,0.001,0.0005,0.0001};
+        double alpha[]= {0.1,0.05,0.01,0.005,0.001,0.0005,0.0001};
         int nalpha = sizeof(alpha) / sizeof(double);
-        for(int i=0;i<nalpha;i++){
-          unsigned accepted_hypothesis=combine_pvalues( alpha[i],pvalues);
-          res.alpha_hyp.push_back(std::pair<double,unsigned>(alpha[i],accepted_hypothesis));
-          cout << "alpha: "<<  alpha[i] << " accepted_hypothesis: " << accepted_hypothesis<<endl;
-          if(alpha[i]==0.05)
-             res.accepted_hypothesis0_05 = accepted_hypothesis;
+        for(int i=0; i<nalpha; i++) {
+            unsigned accepted_hypothesis=combine_pvalues( alpha[i],pvalues);
+            res.alpha_hyp.push_back(std::pair<double,unsigned>(alpha[i],accepted_hypothesis));
+            cout << "alpha: "<<  alpha[i] << " accepted_hypothesis: " << accepted_hypothesis<<endl;
+            if(alpha[i]==0.05)
+                res.accepted_hypothesis0_05 = accepted_hypothesis;
         }
 
         res.max_iter=iter_max;
         //res.delta = delta;
         res.split_size_threshold = split_size_threshold;
-        
-        
+
+
         if(makeGraph) {
-          std::ofstream ofs(persistencefname.c_str());
-          cwg->print(ofs,true);//true for votes
+            std::ofstream ofs(persistencefname.c_str());
+            cwg->print(ofs,true);//true for votes
         }
     }
 
 
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    void train_and_prune_nohyper(RP_MDL_result & res,Point_Cloud & pc, int split_size_threshold,
-                         int iter_max, double delta, bool comp_expectedGain, std::string persistencefname, 
-                         std::string pvalueFname) {
+
+
+    void prune(Point_Cloud & pc, std::string persistencefname) {
+
+        int iter_max=mixture_model.size();
 
         bool makeGraph=!persistencefname.empty();
 
         bool apost_weights= false;
         Complete_weighted_graph<typename Point_Cloud::NodeIdType,WP> *cwg;
         if(makeGraph) {
-           cout<<"Initializing Complete graph's structure"<<endl;
-           cout<<"USING UNIFORM TREE WEIGHTS FOR PERSISTENCE"<<endl;
-           cwg= new Complete_weighted_graph<typename Point_Cloud::NodeIdType,WP> (pc.get_size(),iter_max,apost_weights);
+            cout<<"Initializing Complete graph's structure"<<endl;
+            cout<<"USING UNIFORM TREE WEIGHTS FOR PERSISTENCE"<<endl;
+            cwg= new Complete_weighted_graph<typename Point_Cloud::NodeIdType,WP> (pc.get_size(),iter_max,apost_weights);
+        }
+
+
+        for(int i=0; i<mixture_model.size(); i++) {
+
+            mixture_model[i].tree.naturalPrune();
+
+            if(makeGraph) {
+                //just go to the leaves and consider all pairs there, addProb(1)
+                mixture_model[i].tree.compute_votes(*cwg);
+            }
+
+//             if(i<10){
+//               stringstream ss ;
+//               ss << persistencefname << "_cc_J" << i << ".txt";
+//               std::string s(ss.str());
+//               mixture_model[i].tree.saveClusters(s);//s is passed by ref
+//             }
+
+        }
+
+
+        if(makeGraph) {
+            std::ofstream ofs(persistencefname.c_str());
+            cwg->print(ofs,true);//true for votes
+        }
+    }
+
+
+
+
+
+
+
+    void train_and_prune_nohyper(RP_MDL_result & res,Point_Cloud & pc, int split_size_threshold,
+                                 int iter_max, double delta, bool comp_expectedGain, std::string persistencefname,
+                                 std::string pvalueFname) {
+
+        bool makeGraph=!persistencefname.empty();
+
+        bool apost_weights= false;
+        Complete_weighted_graph<typename Point_Cloud::NodeIdType,WP> *cwg;
+        if(makeGraph) {
+            cout<<"Initializing Complete graph's structure"<<endl;
+            cout<<"USING UNIFORM TREE WEIGHTS FOR PERSISTENCE"<<endl;
+            cwg= new Complete_weighted_graph<typename Point_Cloud::NodeIdType,WP> (pc.get_size(),iter_max,apost_weights);
         }
         double uncond_cost=uncondCodelength<typename Point_Cloud::CountVec,double, WP>(pc.getCounts(),pc.get_P0Dist());
 
         cout<<"delta(if >0 :kpotufe's tree): "<<delta<<endl;
-      cout<<"if >0 :standard kpotufe"<<endl;
+        cout<<"if >0 :standard kpotufe"<<endl;
 //#else
 //      cout<<"if >0 :kpotufe with noisy splits everytime"<<endl;
 //#endif
-        
-      std::ofstream pval_ofs(pvalueFname.c_str()); 
-      
-       //here we record the total gain contribution of each point, then it will be normalized 
-       for(typename Point_cloud::iterator it= pc.get_begin(); it!=pc.get_end(); it++) 
-        it->template get<6>().resize(1,0.); 
-      
+
+        std::ofstream pval_ofs(pvalueFname.c_str());
+
+        //here we record the total gain contribution of each point, then it will be normalized
+        for(typename Point_cloud::iterator it= pc.get_begin(); it!=pc.get_end(); it++)
+            it->template get<6>().resize(1,0.);
+
         ordered_list pvalues;
-       
+
         for(int i=0; i<iter_max; i++) {
             RPTree tree;
-            
-            
+
+
             // build the tree, kpotufe's style
             if(delta>0.0)
                 tree.adaptiveRPtree(pc,delta);
@@ -460,74 +504,74 @@ public:
                 tree.bsize=split_size_threshold;
                 tree.recursive_split(pc);
             }
-            
-            
-             
+
+
+
             double conditional_cost = tree.prune();
-            
+
             tree.computeGainContribution();
-            
+
             double pvalue = std::min(1.,exp2(conditional_cost-uncond_cost));
             cout<<i<<"\tcompression ratio: "<<conditional_cost/uncond_cost<<"\tp-value: "<<pvalue  <<endl;
             pval_ofs<<pvalue<<endl;
             pvalues.insert(pvalue);
-            
+
 //             stringstream fname;
 //             fname << "tree" << i << ".xml";
 //             ofstream ofs(fname.str().c_str());
 //             boost::archive::xml_oarchive xml(ofs);
 //             xml << boost::serialization::make_nvp("TREE",tree);
-                
+
             if(makeGraph) {
                 //just go to the leaves and consider all pairs there, addProb(1)
                 tree.compute_votes(*cwg);
             }
-            
-            if(i<10){
-              stringstream ss ;
-              ss << persistencefname << "_cc_J" << i << ".txt";
-              std::string s(ss.str());
-              tree.saveClusters(s);//s is passed by ref
+
+            if(i<10) {
+                stringstream ss ;
+                ss << persistencefname << "_cc_J" << i << ".txt";
+                std::string s(ss.str());
+                tree.saveClusters(s);//s is passed by ref
             }
 
         }
 
         //now normalize to obtain the average gain contribution of each point
-        for(typename Point_cloud::iterator it= pc.get_begin(); it!=pc.get_end(); it++) 
-          it->template get<6>()[0] /= iter_max; 
+        for(typename Point_cloud::iterator it= pc.get_begin(); it!=pc.get_end(); it++)
+            it->template get<6>()[0] /= iter_max;
 
-        
+
         if(makeGraph) {
-          std::ofstream ofs(persistencefname.c_str());
-          cwg->print(ofs,true);//true for votes
+            std::ofstream ofs(persistencefname.c_str());
+            cwg->print(ofs,true);//true for votes
         }
     }
 
 
     template <class StatCollection, class StatType>
-    double computePermPvalue(StatCollection & permStats, StatType stat){
-                int extreme_count=0;
-                
-                int nperm=0;
-                for(typename StatCollection::iterator it=permStats.begin();it!=permStats.end();it++) {
-                    nperm ++;
-                    //cout<<"perm CTW^2 codelength: "<<minuslog2(shufflesCTW2[i])<<endl;
-                    if(*it<=stat)
-                        extreme_count++;
-                }
+    double computePermPvalue(StatCollection & permStats, StatType stat) {
+        int extreme_count=0;
 
-                //+1 suggested here: http://www.ncbi.nlm.nih.gov/pmc/articles/PMC379178/
-                //www.stat.cmu.edu/~cshalizi/402/lectures/08-bootstrap/lecture-08.pdf
-                //www.ncbi.nlm.nih.gov/pubmed/21044043
-                //The valid but conservative p-value pu has been recommended by a number of authors
-                //including Davison and Hinkley (1997), Manly (1997) and Ernst (2004).
-                double perm_pvalue= ((double)extreme_count+1)/((double)nperm+1);
+        int nperm=0;
+        for(typename StatCollection::iterator it=permStats.begin(); it!=permStats.end(); it++) {
+            nperm ++;
+            //cout<<"perm CTW^2 codelength: "<<minuslog2(shufflesCTW2[i])<<endl;
+            if(*it<=stat)
+                extreme_count++;
+        }
 
-                return perm_pvalue;
-   }
-    
-    
-    
+        //+1 suggested here: http://www.ncbi.nlm.nih.gov/pmc/articles/PMC379178/
+        //www.stat.cmu.edu/~cshalizi/402/lectures/08-bootstrap/lecture-08.pdf
+        //www.ncbi.nlm.nih.gov/pubmed/21044043
+        //The valid but conservative p-value pu has been recommended by a number of authors
+        //including Davison and Hinkley (1997), Manly (1997) and Ernst (2004).
+        double perm_pvalue= ((double)extreme_count+1)/((double)nperm+1);
+
+        return perm_pvalue;
+    }
+
+
+
     void train_and_prune_perm(RP_MDL_perm_result & res,Point_Cloud & pc, int split_size_threshold,
                               int iter_max, int nperm, int seed_for_permutations, double delta,
                               std::string persistencefname) {
@@ -558,7 +602,7 @@ public:
         for(typename Point_cloud::iterator it= pc.get_begin(); it!=pc.get_end(); it++)
             it->template get<6>().resize(1,0.);
 
-       
+
 
         for(int i=0; i<iter_max; i++) {
             RPTree tree;
@@ -575,24 +619,24 @@ public:
 
             FT conditional_cost = tree.naturalPrune();
             //cout<<"actual cost: "<<conditional_cost<<endl;
-            
+
             actualAvgCodelength += conditional_cost/iter_max;
 
-            ///TODO 
+            ///TODO
             /// pass iter_max to computeGainContribution
             tree.computeGainContribution();
 
             double pvalue = std::min(1.,exp2(conditional_cost-uncond_cost));
             cout<<i<<"\tcompression ratio: "<<conditional_cost/uncond_cost<<"\tno-hyper p-value: "<<pvalue  <<endl;
 
-            
+
             if(makeGraph) {
                 //just go to the leaves and consider all pairs there, addProb(1)
                 tree.compute_votes(*cwg);
             }
 
-            
-            
+
+
             if(nperm>0) {
                 //permutation test
                 //cout<<"SEED: "<<seed_for_permutations<<endl;
@@ -614,12 +658,12 @@ public:
                 pc.restore_ids_state();
 
             }
-            
-            if(nperm>0){
-              FT perm_pvalue = computePermPvalue(shufflesAvgCodelength,actualAvgCodelength);
-              cout<<"(SLOW)current perm p-value: "<<perm_pvalue<<endl;
+
+            if(nperm>0) {
+                FT perm_pvalue = computePermPvalue(shufflesAvgCodelength,actualAvgCodelength);
+                cout<<"(SLOW)current perm p-value: "<<perm_pvalue<<endl;
             }
-            
+
 
 //             stringstream fname;
 //             fname << "tree" << i << ".xml";
@@ -647,18 +691,18 @@ public:
         //compute p-value based on rank of actual avgCodelength vs permutations
         res.perm_pvalue = computePermPvalue(shufflesAvgCodelength,actualAvgCodelength);
         if(nperm>0)
-        cout<<"perm p-value: "<<res.perm_pvalue<<endl;
-        
-        
+            cout<<"perm p-value: "<<res.perm_pvalue<<endl;
+
+
         if(makeGraph) {
             std::ofstream ofs(persistencefname.c_str());
             cwg->print(ofs,true);//true for votes
         }
-        
+
 
     }
 
-    
+
 
     ///returns PROBABILITY given by CTW^2 oR CTS^2
     ///also returns a vector of CTW^2 PROBABILITIES given by the label shuffles (nperm)
@@ -668,12 +712,13 @@ public:
     ///projections_pvalue: pvalue obtained for each tree
     ///posterior model is a vector containing the trained rptrees  and the posterior probability for each rptree
     ///pc is used for geometry and for CTW (and for permutation test), rptree orders it so, another order (pcSEQ) should be used for CTS.
-    void train_and_stattest(RP_MDL_result & res,Point_Cloud & pc, int split_size_threshold,  int iter_max, int nperm, int seed_for_permutations, double delta,bool do_switch, bool projections_test,double projections_alpha, bool removeGlobal , bool knownroot, bool comp_expectedGain, std::string persistencefname, bool unif_weighting){
+    void train_and_stattest(RP_MDL_result & res,Point_Cloud & pc, int iter_max, int split_size_threshold, int nperm, int seed_for_permutations, bool do_switch, bool projections_test,double projections_alpha, bool removeGlobal , bool knownroot, bool comp_expectedGain, std::string persistencefname, bool unif_weighting, double delta) {
 
+        
         //, double &  perm_pvalue, double &  ctw2_pvalue , double &  cts2_pvalue , double & uncond_cost, double &  ctw2_cost,double &  cts2_cost, unsigned & rp_ks_accepted_hypothesis, multiset<double> & projections_pvalues,PosteriorType  & mixture_model){
 
         bool makeGraph=!persistencefname.empty();
-      
+
         double perm_pvalue=999;
         double ctw2_pvalue=999;
         double cts2_pvalue=999;
@@ -726,7 +771,7 @@ public:
             cout<<"alpha for one-dim p-values combination (benjamini, yekutyeli)"<<projections_alpha<<endl;
         }
 
-
+        /////// NOW rptrees are assumed already built
         mixture_model.resize(iter_max);
         //be careful:all the rptrees will share the same pc
 
@@ -735,14 +780,14 @@ public:
         /////////////Let's create the table where probabilities are accumulated (conditioned on each tree)
         bool apost_weights= !unif_weighting;//false=uniform weighting
         Complete_weighted_graph<typename Point_Cloud::NodeIdType,WP> *cwg;
-        if(makeGraph){
-          cout<<"Initializing Complete graph's structure"<<endl;
-           if(apost_weights)
-             cout<<"USING A POSTERIORI TREE WEIGHTS FOR PERSISTENCE"<<endl;
-           else
-             cout<<"USING UNIFORM TREE WEIGHTS FOR PERSISTENCE"<<endl;
+        if(makeGraph) {
+            cout<<"Initializing Complete graph's structure"<<endl;
+            if(apost_weights)
+                cout<<"USING A POSTERIORI TREE WEIGHTS FOR PERSISTENCE"<<endl;
+            else
+                cout<<"USING UNIFORM TREE WEIGHTS FOR PERSISTENCE"<<endl;
 
-           cwg= new Complete_weighted_graph<typename Point_Cloud::NodeIdType,WP> (pc.get_size(),iter_max,apost_weights);
+            cwg= new Complete_weighted_graph<typename Point_Cloud::NodeIdType,WP> (pc.get_size(),iter_max,apost_weights);
         }
         ///////////////////////////////////////////////////////////////
 
@@ -775,13 +820,13 @@ public:
 
             WP nonseq_prob_CTW = mixture_model[i].tree.CTW_prob();
 
-            if(makeGraph){
-              //after CTW_prob, aposteriori probs are computed and can be used for computing the graph's weights
-              mixture_model[i].tree.compute_CTW_apost_CondProbs(*cwg,i);
-              //mixture_model[i].tree.compute_CTW_apost_CondProbs_weighted_by_expecGain(cwg, removeGlobal, knownroot);
-              
-              //DEBUG
-              //cwg.print(std::cout);
+            if(makeGraph) {
+                //after CTW_prob, aposteriori probs are computed and can be used for computing the graph's weights
+                mixture_model[i].tree.compute_CTW_apost_CondProbs(*cwg,i);
+                //mixture_model[i].tree.compute_CTW_apost_CondProbs_weighted_by_expecGain(cwg, removeGlobal, knownroot);
+
+                //DEBUG
+                //cwg.print(std::cout);
             }
 
             ///////SEQUENTIAL STUFF
@@ -893,10 +938,10 @@ public:
 
                 pc.restore_ids_state();
 
-                //recompute CTW because a posteriori leaf probs are overwritten when computed on permutations 
+                //recompute CTW because a posteriori leaf probs are overwritten when computed on permutations
                 mixture_model[i].tree.CTW_prob();
-                
-                
+
+
             }
 
 
@@ -947,29 +992,29 @@ public:
             mixture_model[i].posterior_weight[CTW]/=acc;
 
         ////////////////PERSISTENCE with CTW
-        if(makeGraph){
-          if(apost_weights) {
-              //now posterior weights are computed we can finish the graph's weight computation
-              vector<WP> weights(iter_max);
-              for(int i=0; i<iter_max; i++)
-                  weights[i]=mixture_model[i].posterior_weight[CTW];
-              //weights[i]= WP(1)/WP(iter_max);//uniform weighting
-              cwg->computeTotalProb(weights);
-          } 
-          //else
-          //    cwg->normalize();
-        
+        if(makeGraph) {
+            if(apost_weights) {
+                //now posterior weights are computed we can finish the graph's weight computation
+                vector<WP> weights(iter_max);
+                for(int i=0; i<iter_max; i++)
+                    weights[i]=mixture_model[i].posterior_weight[CTW];
+                //weights[i]= WP(1)/WP(iter_max);//uniform weighting
+                cwg->computeTotalProb(weights);
+            }
+            //else
+            //    cwg->normalize();
 
-          //WP threshold=0.05; // discard edges with weight(probability) lower than 0.5
-          //std::cout<<"DISCARDING EDGES WITH WEIGHT LOWER THAN "<<threshold<<std::endl;
-          //cwg.computePersistence(threshold);
-          //cwg.computePersistence();
-          //cwg.print(std::cout);
-          std::ofstream ofs(persistencefname.c_str());
-          cwg->print(ofs);
+
+            //WP threshold=0.05; // discard edges with weight(probability) lower than 0.5
+            //std::cout<<"DISCARDING EDGES WITH WEIGHT LOWER THAN "<<threshold<<std::endl;
+            //cwg.computePersistence(threshold);
+            //cwg.computePersistence();
+            //cwg.print(std::cout);
+            std::ofstream ofs(persistencefname.c_str());
+            cwg->print(ofs);
         }
         //////////////////////////////////
-        
+
 
         if(do_switch) {
             cout<<"CTS2 weights for each tree"<<endl;
@@ -986,9 +1031,9 @@ public:
 
         /////////// BUILD RESULT //////////////
 
-        
+
         if(comp_expectedGain)
-          compute_expectedGain(pc,iter_max, do_switch, removeGlobal, knownroot);
+            compute_expectedGain(pc,iter_max, do_switch, removeGlobal, knownroot);
         //compute_max_expectedGain(pc,iter_max, do_switch, removeGlobal, knownroot);
 
         ///// here ends computation of expected gain per point with a posteriori dist
@@ -1010,15 +1055,13 @@ public:
 
 
 
-        
+
         res.ctw=true;
         res.max_iter=iter_max;
 
-        res.delta = delta;
-        res.split_size_threshold = split_size_threshold;
 
         if(do_switch)
-          res.cts2_conditional_cost = cts2_cost;
+            res.cts2_conditional_cost = cts2_cost;
         res.ctw2_conditional_cost = ctw2_cost;
 //         if(do_switch)
 //             res.best_conditional_cost = cts2_cost;
@@ -1026,7 +1069,7 @@ public:
 //             res.best_conditional_cost = ctw2_cost;
 
         if(do_switch)
-          res.cts2_pvalue_bound = cts2_pvalue ;
+            res.cts2_pvalue_bound = cts2_pvalue ;
         res.ctw2_pvalue_bound = ctw2_pvalue ;
 //         if(do_switch)
 //             res.p_value_bound = cts2_pvalue ;
@@ -1187,7 +1230,7 @@ protected:
 
             //conditional prob of symbol 0
             WP pcond0;
-            
+
             //compute prob for each symbol in each context given by given point clouds
             for(unsigned int sym=0; sym<alphabet_size; sym++) {
 
@@ -1202,7 +1245,7 @@ protected:
 
                 }
                 if(sym==0)
-                  pcond0 = sym_prob_trees_mixture;
+                    pcond0 = sym_prob_trees_mixture;
 
                 WP P0prob_sym=P0Dist[sym];
 
