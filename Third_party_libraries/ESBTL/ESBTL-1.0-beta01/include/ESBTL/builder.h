@@ -50,11 +50,15 @@ public:
    * The container in which the system must be stored. 
    */
   typedef std::vector <System> System_container;
+  typedef typename System::Secondary_structure_element Secondary_structure_element;
 private:
   int current_model;//model_number : we expect to read one model after another
   System_container& systems_;
   bool prebuilt_systems;
   unsigned max_systems;
+  
+  //sses sorrted by chain id
+  std::list<Secondary_structure_element> m_internal_sses;
 public:
   //I think this constructor is useless
   //All_atom_system_builder(System_container& systems):current_model(1),systems(systems),prebuilt_systems(false),max_systems(0){}
@@ -77,21 +81,24 @@ public:
 /// \cond   
   template<class Line_format>
   void print_line(const Line_format& line_format,const std::string& line){
-    std::cout << "[" << line_format.get_record_name(line) << "]" ;
-    std::cout << "[" << line_format.get_atom_serial_number(line) << "]" ;
-    std::cout << "[" << line_format.get_atom_name(line) << "]" ;
-    std::cout << "[" << line_format.get_alternate_location(line) << "]" ;
-    std::cout << "[" << line_format.get_residue_name(line) << "]" ;
-    std::cout << "[" << line_format.get_chain_identifier(line) << "]" ;
-    std::cout << "[" << line_format.get_residue_sequence_number(line) << "]" ;
-    std::cout << "[" << line_format.get_insertion_code(line) << "]" ;
-    std::cout << "[" << line_format.get_x(line) << "]" ;
-    std::cout << "[" << line_format.get_y(line) << "]" ;
-    std::cout << "[" << line_format.get_z(line) << "]" ;
-    std::cout << "[" << line_format.get_occupancy(line) << "]" ;
-    std::cout << "[" << line_format.get_temperature_factor(line) << "]" ;
-    std::cout << "[" << line_format.get_element(line) << "]" ;
-    std::cout << "[" << line_format.get_charge(line) << "]" ;
+    if(line_format.record_type() == PDB::ATOM || line_format.record_type() == PDB::HETATM)
+      {
+	std::cout << "[" << line_format.get_record_name(line) << "]" ;
+	std::cout << "[" << line_format.get_atom_serial_number(line) << "]" ;
+	std::cout << "[" << line_format.get_atom_name(line) << "]" ;
+	std::cout << "[" << line_format.get_alternate_location(line) << "]" ;
+	std::cout << "[" << line_format.get_residue_name(line) << "]" ;
+	std::cout << "[" << line_format.get_chain_identifier(line) << "]" ;
+	std::cout << "[" << line_format.get_residue_sequence_number(line) << "]" ;
+	std::cout << "[" << line_format.get_insertion_code(line) << "]" ;
+	std::cout << "[" << line_format.get_x(line) << "]" ;
+	std::cout << "[" << line_format.get_y(line) << "]" ;
+	std::cout << "[" << line_format.get_z(line) << "]" ;
+	std::cout << "[" << line_format.get_occupancy(line) << "]" ;
+	std::cout << "[" << line_format.get_temperature_factor(line) << "]" ;
+	std::cout << "[" << line_format.get_element(line) << "]" ;
+	std::cout << "[" << line_format.get_charge(line) << "]" ;
+      }
   }    
 /// \endcond
   
@@ -107,6 +114,12 @@ public:
     if (system_info==RMK){
       if (line_format.record_type()==PDB::MODEL)
         current_model=line_format.get_model_number(line);
+    }
+    else if(line_format.record_type()==PDB::HELIX || line_format.record_type()==PDB::SHEET){
+      //We first record local copies of sses since at this step, the
+      //      chains / residues / atoms are not even built. We will do
+      //      the attributation at the finalization step
+      this->m_internal_sses.push_back(Secondary_structure_element(line_format, line));
     }
     else{
       //ensure that references remains valid. You must use the function reserve for this purpose.
@@ -125,7 +138,12 @@ public:
    */
   void create_systems(char altloc){
     for (typename System_container::iterator it=systems_.begin();it!=systems_.end();++it)
-      it->set_altloc(altloc);
+      {
+	it->set_altloc(altloc);
+	//for each system, find the sse that belongs to these systems
+	//and add them. If a sse does not belong to any system, it is
+	//discarded.
+      }
   }
   
 };
