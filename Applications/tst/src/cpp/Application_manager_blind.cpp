@@ -118,7 +118,7 @@ void Application_manager_blind::parse_command_line(int argc, char *argv[])
 
       ("power,w", boost_po::value<double>(), "power for makeGraph. default: 0.5")
 
-      ("unifWeighting,u","Use uniform tree weighting for makeProbGraph")
+      ("notUnifWeighting,u","Don't use uniform tree weighting for makeProbGraph")
 
       ("input_tree_fname,T", boost_po::value<std::string>(), "Input file describing a full binary tree to be pruned. Other input files are ignored if specified")
 
@@ -293,10 +293,10 @@ void Application_manager_blind::parse_command_line(int argc, char *argv[])
     else
       makeProbGraph=false;
 
-    if (vm.count("unifWeighting"))  
-      unifWeighting=true; 
+    if (vm.count("notUnifWeighting"))  
+      unifWeighting=false; 
     else
-      unifWeighting=false;
+      unifWeighting=true;
 
     
     
@@ -1114,10 +1114,11 @@ void Application_manager_blind::CTW_regressor_application(){
 //                                   do_switch, do_rp_ks,rp_ks_alpha,removeGlobal, knownroot, 
 //                             compute_expectedGain, persistencefilename,unifWeighting,delta);
 //     }else
-      ctw2.train_and_stattest(res,pc,iter_max, split_size_threshold,nperm, rand_seed2,
-                                  do_switch, do_rp_ks,rp_ks_alpha,removeGlobal, knownroot, 
-                            compute_expectedGain, persistencefilename,unifWeighting,delta);
-    timerMDL.stop();
+      ctw2.train_and_stattest(res,pc,iter_max, split_size_threshold,nperm, rand_seed2,do_switch, 
+                              do_rp_ks,rp_ks_alpha,removeGlobal, knownroot, compute_expectedGain, 
+                              persistencefilename,unifWeighting,delta);
+ 
+      timerMDL.stop();
     
     
 
@@ -1155,6 +1156,8 @@ void Application_manager_blind::CTW_regressor_application(){
     
     
   }  
+  
+  
   
   //ss << (do_switch?"_CTS2":"_CTW2") ;
   

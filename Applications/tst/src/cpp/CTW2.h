@@ -418,45 +418,47 @@ public:
 
 
 
-    void prune(Point_Cloud & pc, std::string persistencefname) {
-
-        int iter_max=mixture_model.size();
-
-        bool makeGraph=!persistencefname.empty();
-
-        bool apost_weights= false;
-        Complete_weighted_graph<typename Point_Cloud::NodeIdType,WP> *cwg;
-        if(makeGraph) {
-            cout<<"Initializing Complete graph's structure"<<endl;
-            cout<<"USING UNIFORM TREE WEIGHTS FOR PERSISTENCE"<<endl;
-            cwg= new Complete_weighted_graph<typename Point_Cloud::NodeIdType,WP> (pc.get_size(),iter_max,apost_weights);
-        }
-
-
-        for(int i=0; i<mixture_model.size(); i++) {
-
-            mixture_model[i].tree.naturalPrune();
-
-            if(makeGraph) {
-                //just go to the leaves and consider all pairs there, addProb(1)
-                mixture_model[i].tree.compute_votes(*cwg);
-            }
-
-//             if(i<10){
-//               stringstream ss ;
-//               ss << persistencefname << "_cc_J" << i << ".txt";
-//               std::string s(ss.str());
-//               mixture_model[i].tree.saveClusters(s);//s is passed by ref
+//     void prune(std::string persistencefname) {
+// 
+//         CGAL_precondition(mixture_model.size()>0);
+// 
+//         int iter_max=mixture_model.size();
+// 
+//         bool makeGraph=!persistencefname.empty();
+// 
+//         bool apost_weights= false;
+//         Complete_weighted_graph<typename Point_Cloud::NodeIdType,WP> *cwg;
+//         if(makeGraph) {
+//             cout<<"Initializing Complete graph's structure"<<endl;
+//             cout<<"USING UNIFORM TREE WEIGHTS FOR PERSISTENCE"<<endl;
+//             cwg= new Complete_weighted_graph<typename Point_Cloud::NodeIdType,WP> (mixture_model[0].tree.get_root()->get_whole_pc().get_size(),iter_max,apost_weights);
+//         }
+// 
+// 
+//         for(int i=0; i<mixture_model.size(); i++) {
+// 
+//             mixture_model[i].tree.naturalPrune();
+// 
+//             if(makeGraph) {
+//                 //just go to the leaves and consider all pairs there, addProb(1)
+//                 mixture_model[i].tree.compute_votes(*cwg);
 //             }
-
-        }
-
-
-        if(makeGraph) {
-            std::ofstream ofs(persistencefname.c_str());
-            cwg->print(ofs,true);//true for votes
-        }
-    }
+// 
+// //             if(i<10){
+// //               stringstream ss ;
+// //               ss << persistencefname << "_cc_J" << i << ".txt";
+// //               std::string s(ss.str());
+// //               mixture_model[i].tree.saveClusters(s);//s is passed by ref
+// //             }
+// 
+//         }
+// 
+// 
+//         if(makeGraph) {
+//             std::ofstream ofs(persistencefname.c_str());
+//             cwg->print(ofs,true);//true for votes
+//         }
+//     }
 
 
 
@@ -821,8 +823,12 @@ public:
             WP nonseq_prob_CTW = mixture_model[i].tree.CTW_prob();
 
             if(makeGraph) {
+                mixture_model[i].tree.naturalPrune();
+                mixture_model[i].tree.compute_votes(*cwg);
+                
                 //after CTW_prob, aposteriori probs are computed and can be used for computing the graph's weights
-                mixture_model[i].tree.compute_CTW_apost_CondProbs(*cwg,i);
+                
+                //mixture_model[i].tree.compute_CTW_apost_CondProbs(*cwg,i);
                 //mixture_model[i].tree.compute_CTW_apost_CondProbs_weighted_by_expecGain(cwg, removeGlobal, knownroot);
 
                 //DEBUG
@@ -1011,7 +1017,7 @@ public:
             //cwg.computePersistence();
             //cwg.print(std::cout);
             std::ofstream ofs(persistencefname.c_str());
-            cwg->print(ofs);
+            cwg->print(ofs,true);
         }
         //////////////////////////////////
 
