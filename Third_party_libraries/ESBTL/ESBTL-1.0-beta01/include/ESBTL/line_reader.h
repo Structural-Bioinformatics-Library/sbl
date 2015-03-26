@@ -64,8 +64,12 @@ class Line_reader{
       Line_format line_format(line);
       
       int system_index=line_selector.keep(line_format,line,occupancy);
+      if (line_format.record_type() == PDB::HELIX || line_format.record_type()==PDB::SHEET){
+        builder.interpret_line(line_format,line,system_index);
+        ++nblines;        	
+      }
       
-      if (system_index!=DISCARD){
+      else if (system_index!=DISCARD){
         //TODO warning Put inside selector: we could think of a different policy
         char altloc=line_format.get_alternate_location(line);
         if (altloc!=' '){

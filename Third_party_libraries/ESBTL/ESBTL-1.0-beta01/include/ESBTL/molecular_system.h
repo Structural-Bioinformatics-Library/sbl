@@ -62,6 +62,7 @@ class Molecular_system{
 public:
   typedef typename Items::template   Model_wrapper<Molecular_system,Point>::Type        Model;
   typedef typename Items::template   Chain_wrapper<Molecular_system,Point>::Type        Chain;
+  typedef typename Items::template   Secondary_structure_element_wrapper<Molecular_system,Point>::Type        Secondary_structure_element;
   typedef typename Items::template    Atom_wrapper<Molecular_system,Point>::Type         Atom;
   typedef typename Items::template Residue_wrapper<Molecular_system,Point>::Type      Residue;
   typedef std::map<int,Model>                                                   Model_container;   
@@ -261,6 +262,22 @@ public:
 
 };
 
+
+/** A class representing a secondary structure element.
+  * \tparam System is a system (like ESBTL::Molecular_system for example).
+  */
+template<class System>
+class Molecular_secondary_structure_element{
+public:
+  typedef typename System::Residue                  Residue;
+  typedef typename Residue::Atom                    Atom;
+  
+  template<class Line_format>  
+  Molecular_secondary_structure_element(const Line_format& line_format,const std::string& line)
+  {
+  }
+
+};
 
 /** A class representing a chain.
   * \tparam System is a system (like ESBTL::Molecular_system for example).
@@ -515,6 +532,11 @@ struct Default_system_items{
   template <class System,class Point>
   struct Chain_wrapper{
     typedef Molecular_chain<System>         Type;
+  };
+  
+  template <class System,class Point>
+  struct Secondary_structure_element_wrapper{
+    typedef Molecular_secondary_structure_element<System>         Type;
   };
   
   template <class System,class Point>

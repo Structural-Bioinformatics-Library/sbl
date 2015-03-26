@@ -63,7 +63,7 @@
 namespace ESBTL{
   namespace PDB{
   /** Enumeration of the type of a line read in a PDB file.*/
-  enum Record_type{ATOM=0,HETATM,MODEL,ENDMDL,TER,END,ANISOU,CONECT,MASTER,UNKNOWN};
+    enum Record_type{ATOM=0,HETATM,MODEL,ENDMDL,TER,END,ANISOU,CONECT,MASTER,HELIX,SHEET,UNKNOWN};
   
   /** \cond */
   template<class T>
@@ -109,6 +109,44 @@ namespace ESBTL{
     static const bool element=true;
     static const bool charge_str=false;
     static const bool model_number=true;
+
+    static const bool helix_serial_number = false;
+    static const bool helix_identifier = false;
+    static const bool helix_initial_residue_name = false;
+    static const bool helix_initial_chain_identifier = false;
+    static const bool helix_initial_residue_sequence_number = false;
+    static const bool helix_initial_residue_insertion_code = false;
+    static const bool helix_terminal_residue_name = false;
+    static const bool helix_terminal_chain_identifier = false;
+    static const bool helix_terminal_residue_sequence_number = false;
+    static const bool helix_terminal_residue_insertion_code = false;
+    static const bool helix_class = false;
+    static const bool helix_comment = false;
+    static const bool helix_length = false;
+
+    static const bool sheet_strand = false;
+    static const bool sheet_identifier = false;
+    static const bool sheet_num_strands = false;
+    static const bool sheet_initial_residue_name = false;
+    static const bool sheet_initial_chain_identifier = false;
+    static const bool sheet_initial_residue_sequence_number = false;
+    static const bool sheet_initial_residue_insertion_code = false;
+    static const bool sheet_terminal_residue_name = false;
+    static const bool sheet_terminal_chain_identifier = false;
+    static const bool sheet_terminal_residue_sequence_number = false;
+    static const bool sheet_terminal_residue_insertion_code = false;
+    static const bool sheet_sense = false;
+    static const bool sheet_current_strand_atom_name = false;
+    static const bool sheet_current_strand_residue_name = false;
+    static const bool sheet_current_strand_chain_identifier = false;
+    static const bool sheet_current_strand_residue_sequence_number = false;
+    static const bool sheet_current_strand_residue_insertion_code = false;
+    static const bool sheet_previous_strand_atom_name = false;
+    static const bool sheet_previous_strand_residue_name = false;
+    static const bool sheet_previous_strand_chain_identifier = false;
+    static const bool sheet_previous_strand_residue_sequence_number = false;
+    static const bool sheet_previous_strand_residue_insertion_code = false;
+    static const bool sheet_length = false;
   };
  
   /** 
@@ -137,6 +175,8 @@ namespace ESBTL{
       if (strncmp(line.c_str(),"ANISOU",6)==0)  type=PDB::ANISOU;
       if (strncmp(line.c_str(),"CONECT",6)==0)  type=PDB::CONECT;
       if (strncmp(line.c_str(),"MASTER",6)==0)  type=PDB::MASTER;
+      if (strncmp(line.c_str(),"HELIX",5)==0)  type=PDB::HELIX;
+      if (strncmp(line.c_str(),"SHEET",5)==0)  type=PDB::SHEET;
     }
     
     /** Indicates whether the line read is a coordinate line of an hetero-atom.*/
@@ -159,7 +199,7 @@ namespace ESBTL{
     RECOVER_FIELD(element,std::string,76,77," ")
     /** extract the field charge as a string. */
     RECOVER_FIELD(charge_str,std::string,78,79," ")
-    
+
     /** extract the field charge as an integer. */
     int get_charge(const std::string& line) const {
       std::string charge_str=get_charge_str(line);
@@ -194,6 +234,48 @@ namespace ESBTL{
     //MODEL fields
     RECOVER_FIELD(model_number,int,10,13,-1)
     
+    
+    //HELIX fields
+    RECOVER_FIELD(helix_serial_number,int,8,10,-1)
+    RECOVER_FIELD(helix_identifier,std::string,12,14," ")
+    RECOVER_FIELD(helix_initial_residue_name,std::string,16,18," ")
+    RECOVER_FIELD(helix_initial_chain_identifier,char,20,20,' ')
+    RECOVER_FIELD(helix_initial_residue_sequence_number,int,22,25,-1)
+    RECOVER_FIELD(helix_initial_residue_insertion_code,char,26,26,' ')
+    RECOVER_FIELD(helix_terminal_residue_name,std::string,28,30," ")
+    RECOVER_FIELD(helix_terminal_chain_identifier,char,32,32,' ')
+    RECOVER_FIELD(helix_terminal_residue_sequence_number,int,34,37,-1)
+    RECOVER_FIELD(helix_terminal_residue_insertion_code,char,38,38,' ')
+    RECOVER_FIELD(helix_class,int,39,40,-1)
+    RECOVER_FIELD(helix_comment,std::string,41,70," ")
+    RECOVER_FIELD(helix_length,int,72,76,-1)
+
+    //SHEET fields
+    RECOVER_FIELD(sheet_strand,int,8,10,-1);
+    RECOVER_FIELD(sheet_identifier,std::string,12,14," ");
+    RECOVER_FIELD(sheet_num_strands,int,15,16,-1);
+    RECOVER_FIELD(sheet_initial_residue_name,std::string,18,20," ");
+    RECOVER_FIELD(sheet_initial_chain_identifier,char,22,22,' ');
+    RECOVER_FIELD(sheet_initial_residue_sequence_number,int,23,26,-1);
+    RECOVER_FIELD(sheet_initial_residue_insertion_code,char,27,27,' ');
+    RECOVER_FIELD(sheet_terminal_residue_name,std::string,29,31," ");
+    RECOVER_FIELD(sheet_terminal_chain_identifier,char,33,33,' ');
+    RECOVER_FIELD(sheet_terminal_residue_sequence_number,int,34,37,-1);
+    RECOVER_FIELD(sheet_terminal_residue_insertion_code,char,38,38,' ');
+    RECOVER_FIELD(sheet_sense,int,39,40,-1);
+    RECOVER_FIELD(sheet_current_strand_atom_name,std::string,42,45," ");
+    RECOVER_FIELD(sheet_current_strand_residue_name,std::string,46,48," ");
+    RECOVER_FIELD(sheet_current_strand_chain_identifier,char,50,50,' ');
+    RECOVER_FIELD(sheet_current_strand_residue_sequence_number,int,51,54,-1);
+    RECOVER_FIELD(sheet_current_strand_residue_insertion_code,char,55,55,' ');
+    RECOVER_FIELD(sheet_previous_strand_atom_name,std::string,57,60," ");
+    RECOVER_FIELD(sheet_previous_strand_residue_name,std::string,61,63," ");
+    RECOVER_FIELD(sheet_previous_strand_chain_identifier,char,65,65,' ');
+    RECOVER_FIELD(sheet_previous_strand_residue_sequence_number,int,66,69,-1);
+    RECOVER_FIELD(sheet_previous_strand_residue_insertion_code,char,70,70,' ');
+
+
+
     
     PDB::Record_type record_type() const{
       return type;
@@ -276,6 +358,80 @@ namespace ESBTL{
   char get_y(const std::pair<PDB::Line_format<Mandatory_fields>,std::string>& p) {return p.first.get_y(p.second) ;}
   template <class Mandatory_fields>
   char get_z(const std::pair<PDB::Line_format<Mandatory_fields>,std::string>& p) {return p.first.get_z(p.second) ;}
+
+  template <class Mandatory_fields>
+  int get_helix_serial_number(const std::pair<PDB::Line_format<Mandatory_fields>,std::string>& p) {return p.first.get_helix_serial_number(p.second) ;}
+  template <class Mandatory_fields>
+  std::string get_helix_identifier(const std::pair<PDB::Line_format<Mandatory_fields>,std::string>& p) {return p.first.get_helix_identifier(p.second) ;}
+  template <class Mandatory_fields>
+  std::string get_helix_initial_residue_name(const std::pair<PDB::Line_format<Mandatory_fields>,std::string>& p) {return p.first.get_helix_initial_residue_name(p.second) ;}
+  template <class Mandatory_fields>
+  char get_helix_initial_chain_identifier(const std::pair<PDB::Line_format<Mandatory_fields>,std::string>& p) {return p.first.get_helix_initial_chain_identifier(p.second) ;}
+  template <class Mandatory_fields>
+  int get_helix_initial_residue_sequence_number(const std::pair<PDB::Line_format<Mandatory_fields>,std::string>& p) {return p.first.get_helix_initial_residue_sequence_number(p.second) ;}
+  template <class Mandatory_fields>
+  char get_helix_initial_residue_insertion_code(const std::pair<PDB::Line_format<Mandatory_fields>,std::string>& p) {return p.first.get_helix_initial_residue_insertion_code(p.second) ;}
+  template <class Mandatory_fields>
+  std::string get_helix_terminal_residue_name(const std::pair<PDB::Line_format<Mandatory_fields>,std::string>& p) {return p.first.get_helix_terminal_residue_name(p.second) ;}
+  template <class Mandatory_fields>
+  char get_helix_terminal_chain_identifier(const std::pair<PDB::Line_format<Mandatory_fields>,std::string>& p) {return p.first.get_helix_terminal_chain_identifier(p.second) ;}
+  template <class Mandatory_fields>
+  int get_helix_terminal_residue_sequence_number(const std::pair<PDB::Line_format<Mandatory_fields>,std::string>& p) {return p.first.get_helix_terminal_residue_sequence_number(p.second) ;}
+  template <class Mandatory_fields>
+  char get_helix_terminal_residue_insertion_code(const std::pair<PDB::Line_format<Mandatory_fields>,std::string>& p) {return p.first.get_helix_terminal_residue_insertion_code(p.second) ;}
+  template <class Mandatory_fields>
+  int get_helix_class(const std::pair<PDB::Line_format<Mandatory_fields>,std::string>& p) {return p.first.get_helix_class(p.second) ;}
+  template <class Mandatory_fields>
+  std::string get_helix_comment(const std::pair<PDB::Line_format<Mandatory_fields>,std::string>& p) {return p.first.get_helix_comment(p.second) ;}
+  template <class Mandatory_fields>
+  int get_helix_length(const std::pair<PDB::Line_format<Mandatory_fields>,std::string>& p) {return p.first.get_helix_length(p.second) ;}
+
+  template <class Mandatory_fields>
+  int get_sheet_strand(const std::pair<PDB::Line_format<Mandatory_fields>,std::string>& p) {return p.first.get_sheet_strand(p.second) ;}
+  template <class Mandatory_fields>
+  std::string get_sheet_identifier(const std::pair<PDB::Line_format<Mandatory_fields>,std::string>& p) {return p.first.get_sheet_identifier(p.second) ;}
+  template <class Mandatory_fields>
+  int get_sheet_num_strands(const std::pair<PDB::Line_format<Mandatory_fields>,std::string>& p) {return p.first.get_sheet_num_strands(p.second) ;}
+  template <class Mandatory_fields>
+  std::string get_sheet_initial_residue_name(const std::pair<PDB::Line_format<Mandatory_fields>,std::string>& p) {return p.first.get_sheet_initial_residue_name(p.second) ;}
+  template <class Mandatory_fields>
+  char get_sheet_initial_chain_identifier(const std::pair<PDB::Line_format<Mandatory_fields>,std::string>& p) {return p.first.get_sheet_initial_chain_identifier(p.second) ;}
+  template <class Mandatory_fields>
+  int get_sheet_initial_residue_sequence_number(const std::pair<PDB::Line_format<Mandatory_fields>,std::string>& p) {return p.first.get_sheet_initial_residue_sequence_number(p.second) ;}
+  template <class Mandatory_fields>
+  char get_sheet_initial_residue_insertion_code(const std::pair<PDB::Line_format<Mandatory_fields>,std::string>& p) {return p.first.get_sheet_initial_residue_insertion_code(p.second) ;}
+  template <class Mandatory_fields>
+  std::string get_sheet_terminal_residue_name(const std::pair<PDB::Line_format<Mandatory_fields>,std::string>& p) {return p.first.get_sheet_terminal_residue_name(p.second) ;}
+  template <class Mandatory_fields>
+  char get_sheet_terminal_chain_identifier(const std::pair<PDB::Line_format<Mandatory_fields>,std::string>& p) {return p.first.get_sheet_terminal_chain_identifier(p.second) ;}
+  template <class Mandatory_fields>
+  int get_sheet_terminal_residue_sequence_number(const std::pair<PDB::Line_format<Mandatory_fields>,std::string>& p) {return p.first.get_sheet_terminal_residue_sequence_number(p.second) ;}
+  template <class Mandatory_fields>
+  char get_sheet_terminal_residue_insertion_code(const std::pair<PDB::Line_format<Mandatory_fields>,std::string>& p) {return p.first.get_sheet_terminal_residue_insertion_code(p.second) ;}
+  template <class Mandatory_fields>
+  int get_sheet_sense(const std::pair<PDB::Line_format<Mandatory_fields>,std::string>& p) {return p.first.get_sheet_sense(p.second) ;}
+  template <class Mandatory_fields>
+  std::string get_sheet_current_strand_atom_name(const std::pair<PDB::Line_format<Mandatory_fields>,std::string>& p) {return p.first.get_sheet_current_strand_atom_name(p.second) ;}
+  template <class Mandatory_fields>
+  std::string get_sheet_current_strand_residue_name(const std::pair<PDB::Line_format<Mandatory_fields>,std::string>& p) {return p.first.get_sheet_current_strand_residue_name(p.second) ;}
+  template <class Mandatory_fields>
+  char get_sheet_current_strand_chain_identifier(const std::pair<PDB::Line_format<Mandatory_fields>,std::string>& p) {return p.first.get_sheet_current_strand_chain_identifier(p.second) ;}
+  template <class Mandatory_fields>
+  int get_sheet_current_strand_residue_sequence_number(const std::pair<PDB::Line_format<Mandatory_fields>,std::string>& p) {return p.first.get_sheet_current_strand_residue_sequence_number(p.second) ;}
+  template <class Mandatory_fields>
+  char get_sheet_current_strand_residue_insertion_code(const std::pair<PDB::Line_format<Mandatory_fields>,std::string>& p) {return p.first.get_sheet_current_strand_residue_insertion_code(p.second) ;}
+  template <class Mandatory_fields>
+  std::string get_sheet_previous_strand_atom_name(const std::pair<PDB::Line_format<Mandatory_fields>,std::string>& p) {return p.first.get_sheet_previous_strand_atom_name(p.second) ;}
+  template <class Mandatory_fields>
+  std::string get_sheet_previous_strand_residue_name(const std::pair<PDB::Line_format<Mandatory_fields>,std::string>& p) {return p.first.get_sheet_previous_strand_residue_name(p.second) ;}
+  template <class Mandatory_fields>
+  char get_sheet_previous_strand_chain_identifier(const std::pair<PDB::Line_format<Mandatory_fields>,std::string>& p) {return p.first.get_sheet_previous_strand_chain_identifier(p.second) ;}
+  template <class Mandatory_fields>
+  int get_sheet_previous_strand_residue_sequence_number(const std::pair<PDB::Line_format<Mandatory_fields>,std::string>& p) {return p.first.get_sheet_previous_strand_residue_sequence_number(p.second) ;}
+  template <class Mandatory_fields>
+  char get_sheet_previous_strand_residue_insertion_code(const std::pair<PDB::Line_format<Mandatory_fields>,std::string>& p) {return p.first.get_sheet_previous_strand_residue_insertion_code(p.second) ;}
+
+
 } //namespace ESBTL
 
 #endif //ESBTL_PDB_H
