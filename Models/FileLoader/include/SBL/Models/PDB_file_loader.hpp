@@ -383,10 +383,6 @@ namespace SBL
       inline  bool operator()(const Atom& atom)const
       {
 	bool b = true;
-	if(this->m_water_B_factor_limit <= ESBTL::get_temperature_factor(atom))
-	  {
-	    b = false;
-	  }
 
 	if(!this->m_loaded_chains.empty() && (this->m_loaded_chains.find_first_of(ESBTL::get_chain_identifier(atom)) == std::string::npos))
 	  {
@@ -404,6 +400,11 @@ namespace SBL
 	  }
 
 	if(!ESBTL::is_water(atom) && !ESBTL::is_hydrogen(atom) && atom.first.is_hetatm() && !this->m_load_heteroatom)
+	  {
+	    b = false;
+	  }
+
+	if(ESBTL::is_water(atom) && this->m_water_B_factor_limit <= ESBTL::get_temperature_factor(atom))
 	  {
 	    b = false;
 	  }
