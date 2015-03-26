@@ -229,20 +229,20 @@ namespace ESBTL{
     
     //SSE fields
     RECOVER_FIELD(sse_identifier,std::string,11,13," ")
-    RECOVER_FIELD(sse_initial_residue_name,std::string,15,17," ")
-    RECOVER_FIELD(sse_initial_chain_identifier,char,19,19,' ')
-    RECOVER_FIELD(sse_initial_residue_sequence_number,int,21,24,-1)
-    RECOVER_FIELD(sse_initial_residue_insertion_code,char,25,25,' ')
-    RECOVER_FIELD(sse_terminal_residue_name,std::string,27,29," ")
-    RECOVER_FIELD(sse_terminal_chain_identifier,char,31,31,' ')
-    RECOVER_FIELD(sse_terminal_residue_sequence_number,int,33,36,-1)
-    RECOVER_FIELD(sse_terminal_residue_insertion_code,char,37,37,' ')
 
     //HELIX fields
     RECOVER_FIELD(helix_serial_number,int,7,9,-1)
     RECOVER_FIELD(helix_class,int,38,39,-1)
     RECOVER_FIELD(helix_comment,std::string,40,69," ")
     RECOVER_FIELD(helix_length,int,71,75,-1)
+    RECOVER_FIELD(helix_initial_residue_name,std::string,15,17," ")
+    RECOVER_FIELD(helix_initial_chain_identifier,char,19,19,' ')
+    RECOVER_FIELD(helix_initial_residue_sequence_number,int,21,24,-1)
+    RECOVER_FIELD(helix_initial_residue_insertion_code,char,25,25,' ')
+    RECOVER_FIELD(helix_terminal_residue_name,std::string,27,29," ")
+    RECOVER_FIELD(helix_terminal_chain_identifier,char,31,31,' ')
+    RECOVER_FIELD(helix_terminal_residue_sequence_number,int,33,36,-1)
+    RECOVER_FIELD(helix_terminal_residue_insertion_code,char,37,37,' ')
 
     //SHEET fields
     RECOVER_FIELD(sheet_strand,int,7,9,-1);
@@ -258,6 +258,14 @@ namespace ESBTL{
     RECOVER_FIELD(sheet_previous_strand_chain_identifier,char,64,64,' ');
     RECOVER_FIELD(sheet_previous_strand_residue_sequence_number,int,65,68,-1);
     RECOVER_FIELD(sheet_previous_strand_residue_insertion_code,char,69,69,' ');
+    RECOVER_FIELD(sheet_initial_residue_name,std::string,17,19," ")
+    RECOVER_FIELD(sheet_initial_chain_identifier,char,21,21,' ')
+    RECOVER_FIELD(sheet_initial_residue_sequence_number,int,22,25,-1)
+    RECOVER_FIELD(sheet_initial_residue_insertion_code,char,26,26,' ')
+    RECOVER_FIELD(sheet_terminal_residue_name,std::string,28,30," ")
+    RECOVER_FIELD(sheet_terminal_chain_identifier,char,32,32,' ')
+    RECOVER_FIELD(sheet_terminal_residue_sequence_number,int,33,36,-1)
+    RECOVER_FIELD(sheet_terminal_residue_insertion_code,char,37,37,' ')
 
 
 
@@ -347,7 +355,7 @@ namespace ESBTL{
   template <class Mandatory_fields>
   int get_helix_serial_number(const std::pair<PDB::Line_format<Mandatory_fields>,std::string>& p) {return p.first.get_helix_serial_number(p.second) ;}
   template <class Mandatory_fields>
-  std::string get_helix_identifier(const std::pair<PDB::Line_format<Mandatory_fields>,std::string>& p) {return p.first.get_helix_identifier(p.second) ;}
+  std::string get_helix_identifier(const std::pair<PDB::Line_format<Mandatory_fields>,std::string>& p) {return p.first.get_sse_identifier(p.second) ;}
   template <class Mandatory_fields>
   std::string get_helix_initial_residue_name(const std::pair<PDB::Line_format<Mandatory_fields>,std::string>& p) {return p.first.get_helix_initial_residue_name(p.second) ;}
   template <class Mandatory_fields>
@@ -374,7 +382,7 @@ namespace ESBTL{
   template <class Mandatory_fields>
   int get_sheet_strand(const std::pair<PDB::Line_format<Mandatory_fields>,std::string>& p) {return p.first.get_sheet_strand(p.second) ;}
   template <class Mandatory_fields>
-  std::string get_sheet_identifier(const std::pair<PDB::Line_format<Mandatory_fields>,std::string>& p) {return p.first.get_sheet_identifier(p.second) ;}
+  std::string get_sheet_identifier(const std::pair<PDB::Line_format<Mandatory_fields>,std::string>& p) {return p.first.get_sse_identifier(p.second) ;}
   template <class Mandatory_fields>
   int get_sheet_num_strands(const std::pair<PDB::Line_format<Mandatory_fields>,std::string>& p) {return p.first.get_sheet_num_strands(p.second) ;}
   template <class Mandatory_fields>

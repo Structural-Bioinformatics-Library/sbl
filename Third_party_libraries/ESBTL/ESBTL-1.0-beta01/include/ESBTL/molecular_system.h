@@ -417,6 +417,14 @@ public:
 	helix_class_ = Helix_class(line_format.get_helix_class(line));
 	helix_comment_ = line_format.get_helix_comment(line);
 	helix_length_ = line_format.get_helix_length(line);
+	initial_residue_name_ = line_format.get_helix_initial_residue_name(line);
+	initial_chain_identifier_ = line_format.get_helix_initial_chain_identifier(line);
+	initial_residue_sequence_number_ = line_format.get_helix_initial_residue_sequence_number(line);
+	initial_residue_insertion_code_ = line_format.get_helix_initial_residue_insertion_code(line);
+	terminal_residue_name_ = line_format.get_helix_terminal_residue_name(line);
+	terminal_chain_identifier_ = line_format.get_helix_terminal_chain_identifier(line);
+	terminal_residue_sequence_number_ = line_format.get_helix_terminal_residue_sequence_number(line);
+	terminal_residue_insertion_code_ = line_format.get_helix_terminal_residue_insertion_code(line); 
       }
     else if(line_format.get_record_name(line).compare("SHEET") == 0)
       {
@@ -434,19 +442,19 @@ public:
 	sheet_previous_strand_chain_identifier_ = line_format.get_sheet_previous_strand_chain_identifier(line);
 	sheet_previous_strand_residue_sequence_number_ = line_format.get_sheet_previous_strand_residue_sequence_number(line);
 	sheet_previous_strand_residue_insertion_code_ = line_format.get_sheet_previous_strand_residue_insertion_code(line);
+	initial_residue_name_ = line_format.get_sheet_initial_residue_name(line);
+	initial_chain_identifier_ = line_format.get_sheet_initial_chain_identifier(line);
+	initial_residue_sequence_number_ = line_format.get_sheet_initial_residue_sequence_number(line);
+	initial_residue_insertion_code_ = line_format.get_sheet_initial_residue_insertion_code(line);
+	terminal_residue_name_ = line_format.get_sheet_terminal_residue_name(line);
+	terminal_chain_identifier_ = line_format.get_sheet_terminal_chain_identifier(line);
+	terminal_residue_sequence_number_ = line_format.get_sheet_terminal_residue_sequence_number(line);
+	terminal_residue_insertion_code_ = line_format.get_sheet_terminal_residue_insertion_code(line); 
       }
     else
       assert(false);
 
     identifier_ = line_format.get_sse_identifier(line);
-    initial_residue_name_ = line_format.get_sse_initial_residue_name(line);
-    initial_chain_identifier_ = line_format.get_sse_initial_chain_identifier(line);
-    initial_residue_sequence_number_ = line_format.get_sse_initial_residue_sequence_number(line);
-    initial_residue_insertion_code_ = line_format.get_sse_initial_residue_insertion_code(line);
-    terminal_residue_name_ = line_format.get_sse_terminal_residue_name(line);
-    terminal_chain_identifier_ = line_format.get_sse_terminal_chain_identifier(line);
-    terminal_residue_sequence_number_ = line_format.get_sse_terminal_residue_sequence_number(line);
-    terminal_residue_insertion_code_ = line_format.get_sse_terminal_residue_insertion_code(line); 
   }
   
   //take informations from another data structure and complete with knowledge of the system
