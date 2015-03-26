@@ -248,7 +248,7 @@ namespace ESBTL{
     RECOVER_FIELD(sheet_strand,int,7,9,-1);
     RECOVER_FIELD(sheet_num_strands,int,14,15,-1);
     RECOVER_FIELD(sheet_sense,int,38,39,-1);
-    RECOVER_FIELD(sheet_current_strand_atom_name,std::string,41,46," ");
+    RECOVER_FIELD(sheet_current_strand_atom_name,std::string,41,44," ");
     RECOVER_FIELD(sheet_current_strand_residue_name,std::string,45,47," ");
     RECOVER_FIELD(sheet_current_strand_chain_identifier,char,49,49,' ');
     RECOVER_FIELD(sheet_current_strand_residue_sequence_number,int,50,53,-1);
