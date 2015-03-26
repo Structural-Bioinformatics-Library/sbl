@@ -56,7 +56,7 @@ public:
   int htm_discarded;
   int hoh_discarded;
   int h_discarded;
-  std::vector<std::string> atoms_altlocs;
+  std::vector<std::string> atoms_not_full_occupancy;
   std::set<char>           altlocs;
   char                     selected_altloc;
 
@@ -78,9 +78,12 @@ private:
       //TODO warning Put inside selector: we could think of a different policy
       if(line_format.record_type()==PDB::ATOM || line_format.record_type()==PDB::HETATM)
 	{
+	  double occupancy=line_format.get_occupancy(line);
+	  if(occupancy < 1)
+	    atoms_not_full_occupancy.push_back(line);
+	    
 	  char altloc=line_format.get_alternate_location(line);
 	  if (altloc!=' '){
-	    atoms_altlocs.push_back(line);
 	    altlocs.insert(altloc);
 	    if (default_altloc==' ')
 	      {
@@ -96,7 +99,7 @@ private:
 	}
 
       if(system_index != DISCARD)
-	system_index=line_selector.keep(line_format,line,occupancy);
+	system_index = line_selector.keep(line_format,line,occupancy);
 
       
       if(system_index != DISCARD)
@@ -116,7 +119,9 @@ private:
 	htm_discarded++;
     }
     
-    nblines+=occupancy.finalize(builder);
+    int finally_added = occupancy.finalize(builder);
+    nb_lines += finally_added;
+    atm_discarded -= finally_added;
     builder.create_systems(default_altloc);
     
     #ifndef NDEBUG

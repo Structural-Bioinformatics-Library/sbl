@@ -195,7 +195,7 @@ namespace SBL
 
       std::vector<std::set<char> >                    m_altlocs;
 
-      std::vector<std::vector<std::string> >          m_atoms_altlocs;
+      std::vector<std::vector<std::string> >          m_atoms_not_full_occupancy;
 
       std::vector<char>                               m_selected_altlocs;
 
@@ -843,7 +843,7 @@ namespace SBL
       this->m_h_discarded.push_back(reader.h_discarded);
       this->m_hoh_discarded.push_back(reader.hoh_discarded);
       this->m_altlocs.push_back(reader.altlocs);
-      this->m_atoms_altlocs.push_back(reader.atoms_altlocs);
+      this->m_atoms_not_full_occupancy.push_back(reader.atoms_not_full_occupancy);
       this->m_selected_altlocs.push_back(reader.selected_altloc);
 
       return reading_ok;
@@ -930,12 +930,12 @@ namespace SBL
 		out << " " << *it;
 	      out << std::endl;
 	      out << "-- -- Selected alternate location: " << this->m_selected_altlocs[i] << std::endl;	      
-	      out << "-- -- " << this->m_atoms_altlocs[i].size() << " atoms with alternate locations:" << std::endl;
-	      if(!this->m_atoms_altlocs[i].empty())
-		{
-		  for(unsigned j = 0; j < this->m_atoms_altlocs[i].size(); j++)
-		    out << this->m_atoms_altlocs[i][j] << std::endl; 
-		}
+	    }
+	  out << "-- -- " << this->m_atoms_not_full_occupancy[i].size() << " atoms with occupancy lower than 1:" << std::endl;
+	  if(!this->m_atoms_not_full_occupancy[i].empty())
+	    {
+	      for(unsigned j = 0; j < this->m_atoms_not_full_occupancy[i].size(); j++)
+		out << this->m_atoms_not_full_occupancy[i][j] << std::endl; 
 	    }
 	}
       
