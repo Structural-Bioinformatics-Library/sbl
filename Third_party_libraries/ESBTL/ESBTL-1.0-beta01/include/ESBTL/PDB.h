@@ -228,36 +228,36 @@ namespace ESBTL{
     
     
     //SSE fields
-    RECOVER_FIELD(sse_identifier,std::string,12,14," ")
-    RECOVER_FIELD(sse_initial_residue_name,std::string,16,18," ")
-    RECOVER_FIELD(sse_initial_chain_identifier,char,20,20,' ')
-    RECOVER_FIELD(sse_initial_residue_sequence_number,int,22,25,-1)
-    RECOVER_FIELD(sse_initial_residue_insertion_code,char,26,26,' ')
-    RECOVER_FIELD(sse_terminal_residue_name,std::string,28,30," ")
-    RECOVER_FIELD(sse_terminal_chain_identifier,char,32,32,' ')
-    RECOVER_FIELD(sse_terminal_residue_sequence_number,int,34,37,-1)
-    RECOVER_FIELD(sse_terminal_residue_insertion_code,char,38,38,' ')
+    RECOVER_FIELD(sse_identifier,std::string,11,13," ")
+    RECOVER_FIELD(sse_initial_residue_name,std::string,15,17," ")
+    RECOVER_FIELD(sse_initial_chain_identifier,char,19,19,' ')
+    RECOVER_FIELD(sse_initial_residue_sequence_number,int,21,24,-1)
+    RECOVER_FIELD(sse_initial_residue_insertion_code,char,25,25,' ')
+    RECOVER_FIELD(sse_terminal_residue_name,std::string,27,29," ")
+    RECOVER_FIELD(sse_terminal_chain_identifier,char,31,31,' ')
+    RECOVER_FIELD(sse_terminal_residue_sequence_number,int,33,36,-1)
+    RECOVER_FIELD(sse_terminal_residue_insertion_code,char,37,37,' ')
 
     //HELIX fields
-    RECOVER_FIELD(helix_serial_number,int,8,10,-1)
-    RECOVER_FIELD(helix_class,int,39,40,-1)
-    RECOVER_FIELD(helix_comment,std::string,41,70," ")
-    RECOVER_FIELD(helix_length,int,72,76,-1)
+    RECOVER_FIELD(helix_serial_number,int,7,9,-1)
+    RECOVER_FIELD(helix_class,int,38,39,-1)
+    RECOVER_FIELD(helix_comment,std::string,40,69," ")
+    RECOVER_FIELD(helix_length,int,71,75,-1)
 
     //SHEET fields
-    RECOVER_FIELD(sheet_strand,int,8,10,-1);
-    RECOVER_FIELD(sheet_num_strands,int,15,16,-1);
-    RECOVER_FIELD(sheet_sense,int,39,40,-1);
-    RECOVER_FIELD(sheet_current_strand_atom_name,std::string,42,45," ");
-    RECOVER_FIELD(sheet_current_strand_residue_name,std::string,46,48," ");
-    RECOVER_FIELD(sheet_current_strand_chain_identifier,char,50,50,' ');
-    RECOVER_FIELD(sheet_current_strand_residue_sequence_number,int,51,54,-1);
-    RECOVER_FIELD(sheet_current_strand_residue_insertion_code,char,55,55,' ');
-    RECOVER_FIELD(sheet_previous_strand_atom_name,std::string,57,60," ");
-    RECOVER_FIELD(sheet_previous_strand_residue_name,std::string,61,63," ");
-    RECOVER_FIELD(sheet_previous_strand_chain_identifier,char,65,65,' ');
-    RECOVER_FIELD(sheet_previous_strand_residue_sequence_number,int,66,69,-1);
-    RECOVER_FIELD(sheet_previous_strand_residue_insertion_code,char,70,70,' ');
+    RECOVER_FIELD(sheet_strand,int,7,9,-1);
+    RECOVER_FIELD(sheet_num_strands,int,14,15,-1);
+    RECOVER_FIELD(sheet_sense,int,38,39,-1);
+    RECOVER_FIELD(sheet_current_strand_atom_name,std::string,41,46," ");
+    RECOVER_FIELD(sheet_current_strand_residue_name,std::string,45,47," ");
+    RECOVER_FIELD(sheet_current_strand_chain_identifier,char,49,49,' ');
+    RECOVER_FIELD(sheet_current_strand_residue_sequence_number,int,50,53,-1);
+    RECOVER_FIELD(sheet_current_strand_residue_insertion_code,char,54,54,' ');
+    RECOVER_FIELD(sheet_previous_strand_atom_name,std::string,56,59," ");
+    RECOVER_FIELD(sheet_previous_strand_residue_name,std::string,60,62," ");
+    RECOVER_FIELD(sheet_previous_strand_chain_identifier,char,64,64,' ');
+    RECOVER_FIELD(sheet_previous_strand_residue_sequence_number,int,65,68,-1);
+    RECOVER_FIELD(sheet_previous_strand_residue_insertion_code,char,69,69,' ');
 
 
 
