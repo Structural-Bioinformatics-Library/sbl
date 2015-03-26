@@ -111,19 +111,19 @@ namespace ESBTL{
     static const bool model_number=true;
 
     static const bool sse_identifier = false;
-    static const bool sse_initial_residue_name = false;
-    static const bool sse_initial_chain_identifier = false;
-    static const bool sse_initial_residue_sequence_number = false;
-    static const bool sse_initial_residue_insertion_code = false;
-    static const bool sse_terminal_residue_name = false;
-    static const bool sse_terminal_chain_identifier = false;
-    static const bool sse_terminal_residue_sequence_number = false;
-    static const bool sse_terminal_residue_insertion_code = false;
 
     static const bool helix_serial_number = false;
     static const bool helix_class = false;
     static const bool helix_comment = false;
     static const bool helix_length = false;
+    static const bool helix_initial_residue_name = false;
+    static const bool helix_initial_chain_identifier = false;
+    static const bool helix_initial_residue_sequence_number = false;
+    static const bool helix_initial_residue_insertion_code = false;
+    static const bool helix_terminal_residue_name = false;
+    static const bool helix_terminal_chain_identifier = false;
+    static const bool helix_terminal_residue_sequence_number = false;
+    static const bool helix_terminal_residue_insertion_code = false;
 
     static const bool sheet_strand = false;
     static const bool sheet_num_strands = false;
@@ -139,6 +139,14 @@ namespace ESBTL{
     static const bool sheet_previous_strand_residue_sequence_number = false;
     static const bool sheet_previous_strand_residue_insertion_code = false;
     static const bool sheet_length = false;
+    static const bool sheet_initial_residue_name = false;
+    static const bool sheet_initial_chain_identifier = false;
+    static const bool sheet_initial_residue_sequence_number = false;
+    static const bool sheet_initial_residue_insertion_code = false;
+    static const bool sheet_terminal_residue_name = false;
+    static const bool sheet_terminal_chain_identifier = false;
+    static const bool sheet_terminal_residue_sequence_number = false;
+    static const bool sheet_terminal_residue_insertion_code = false;
   };
  
   /** 
