@@ -115,7 +115,7 @@ namespace SBL
     public:
 
       template <class System, class Point3>
-      class T_Molecular_atom_with_annotations : public SystemItemsBase::Atom_wrapper<System, Point3>::Type
+      class T_Molecular_atom_with_annotations : public SystemItemsBase::template Atom_wrapper<System, Point3>::Type
       {
       private:
 	Annotations m_annotations;
