@@ -53,8 +53,8 @@ from Bio.PDB import PDBParser
 from Bio.PDB import parse_pdb_header
 
 ##\sbl_add_package_main_class{PALSE, Python_dico_vs_XML_Etree ,
-##                     A class performing manipulations between python dictionaries and XML Etrees.,
-##                     A class performing manipulations (from python dico to ETRee\, and vice versa) between python dictionaries and XML Etrees.
+##                            A class performing manipulations between python dictionaries and XML Etrees.,
+##                            A class performing manipulations (from python dico to ETRee\, and vice versa) between python dictionaries and XML Etrees.
 ##                       }
 class Python_dico_vs_XML_Etree:
 
@@ -458,7 +458,7 @@ class PALSE_xml_DB:
 	def get_all_data_values_from_elements(self, elements, xpath_query, type = str):
 		LL = []
 		for element in elements:
-                        LL.append(elf.get_all_data_values_from_root(xpath_query, element, type))
+                        LL.append(self.get_all_data_values_from_root(xpath_query, element, type))
                 return LL
 
         ##Retrieves the first (leftmost) data_value matching the XPath query in the given ETree.
@@ -506,6 +506,10 @@ class PALSE_xml_DB:
 			if self.is_data_value_in_tree(xpath_query, self.database[i], data_value, type):
 				L.append( self.filenames[i] )
 		return L
+	
+        ##Returns the list of filenames
+	def get_filenames(self):
+                return self.filenames
 
         ## @}
         ## \name Filtering Elements

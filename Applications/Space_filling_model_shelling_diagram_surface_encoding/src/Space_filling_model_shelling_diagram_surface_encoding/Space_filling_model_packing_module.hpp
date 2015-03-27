@@ -55,8 +55,16 @@ namespace SBL
 
   namespace Modules
   {
+
+    /**
+       \sbl_add_package_internal_class{Space_filling_model_shelling_diagram_surface_encoding, 
+       \class T_Space_filling_model_packing_module
+
+       \brief Computes packing properties of particles of at an interface w.r.t to their volume.
+       }
+     */
     template <class ModuleTraits, class BallShellingForest, class Volume>
-    struct T_Space_filling_model_packing_module : Module_base
+    class T_Space_filling_model_packing_module : public SBL::Modules::Module_base
     {
 
       //Types
@@ -331,7 +339,7 @@ namespace SBL
     T_Space_filling_model_packing_module<ModuleTraits, BallShellingForest, Volume>::
     get_name(void)const
     {
-      return "T_Space_filling_model_packing_module";
+      return "SBL::Modules::T_Space_filling_model_packing_module";
     }
 
   }
