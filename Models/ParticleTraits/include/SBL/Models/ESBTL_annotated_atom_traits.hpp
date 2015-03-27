@@ -94,11 +94,53 @@ namespace SBL
   {
 
     //List of classes
+    template <class Annotations, class SystemItemsBase> class T_System_items_with_annotations;
     template <class GeometricKernel, class SystemItems, class Annotations> struct T_ESBTL_annotated_atom_traits;
     struct ESBTL_annotated_atom_with_exact_traits;
     struct ESBTL_annotated_atom_with_epeck_traits;
     struct ESBTL_annotated_atom_with_epick_traits;
 
+
+    /**
+       \sbl_add_package_internal_class{ParticleTraits,
+   
+       \class T_System_items_with_annotations
+
+       }
+    */
+    template <class Annotations,
+	      class SystemItemsBase = ESBTL::Default_system_items>
+    class T_System_items_with_annotations : public SystemItemsBase
+    {
+    public:
+
+      template <class System, class Point3>
+      class T_Molecular_atom_with_annotations : public SystemItemsBase::Atom_wrapper<System, Point3>::Type
+      {
+      private:
+	Annotations m_annotations;
+
+      public:
+
+      //! Returns the annotations of the atom.
+      inline const Annotations& get_annotations()const
+      {
+	return this->m_annotations;
+      }
+
+      //! Returns the annotations of the atom.
+      inline Annotations& get_annotations()
+      {
+	return this->m_annotations;
+      }
+      };
+
+  
+      template <class System,class Point>
+      struct Atom_wrapper{
+	typedef Molecular_atom<System,Point>  Type;
+      };       
+    };
 
     /**
        \sbl_add_package_internal_class{ParticleTraits,
@@ -110,16 +152,18 @@ namespace SBL
     */
     template <class GeometricKernel, class SystemItems,
 	      class Annotations = std::list<SBL::Models::T_Dynamic_annotator_for_atoms<>::Dynamic_annotation> >
-    struct T_ESBTL_annotated_atom_traits : public T_Particle_with_annotations_traits
-    <T_ESBTL_atom_traits<GeometricKernel, SystemItems>,
-     T_Name_and_radius_annotations<typename GeometricKernel::FT, Annotations> >
+    struct T_ESBTL_annotated_atom_traits : 
+      public T_ESBTL_atom_traits<GeometricKernel, 
+				 T_System_items_with_annotations<T_Name_and_radius_annotations<typename GeometricKernel::FT, Annotations>, SystemItems> >
     {
 
     public:
 
       typedef T_ESBTL_annotated_atom_traits<GeometricKernel, SystemItems, Annotations>                           Self;
 
-      typedef T_Particle_with_annotations_traits<T_ESBTL_atom_traits<GeometricKernel, SystemItems>, Annotations> Base;
+      typedef T_ESBTL_atom_traits<GeometricKernel, 
+				 T_System_items_with_annotations
+				  <T_Name_and_radius_annotations<typename GeometricKernel::FT, Annotations>, SystemItems> > Base;
 
       typedef SBL::Models::T_Name_annotator_for_atoms<>                                                            Name_annotator;
 
