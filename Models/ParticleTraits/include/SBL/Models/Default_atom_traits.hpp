@@ -685,9 +685,10 @@ namespace SBL
 	std::ostringstream selection;
 	selection << "(chain " << p.chain_identifier() << " and resid " << p.residue_sequence_number() << " and name " << p.atom_name();
 	if(p.alternate_location() != ' ')
-	  selection << " and altloc " << p.alternate_location()  << ")";
-	else
-	  selection << ")";
+	  selection << " and altloc " << p.alternate_location();
+	if(p.insertion_code() != ' ')
+	  selection << " and insertion " << p.insertion_code();	
+	selection << ")";
 	drawer << "set sblisexisting [info exist sblatomselect]; if {$sblisexisting} then {append sblatomselect \" or " << selection.str() << "\"} else {set sblatomselect \"" << selection.str() << "\"}\n";
       }
     };
@@ -700,9 +701,10 @@ namespace SBL
 	drawer << "if ('selection' in locals() or 'selection' in globals()) and selection != None:\n";
 	drawer << "   selection = selection + \" or (chain " << p.chain_identifier() << " and resid " << p.residue_sequence_number() << " and name " << p.atom_name();
 	if(p.alternate_location() != ' ')
-	  drawer << " and altloc " << p.alternate_location()  << ")\"\n";
-	else
-	  drawer << ")\"\n";
+	  drawer << " and altloc " << p.alternate_location();
+	if(p.insertion_code() != ' ')
+	  drawer << " and insertion " << p.insertion_code();	
+	drawer << ")\"\n";
 
 	drawer << "else:\n";
 	drawer << "   selection = \"(chain " << p.chain_identifier() << " and resid " << p.residue_sequence_number() << " and name " << p.atom_name() << ")\"\n";

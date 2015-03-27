@@ -56,7 +56,8 @@ public:
   int htm_discarded;
   int hoh_discarded;
   int h_discarded;
-  std::vector<std::string> atoms_altlocs;
+  std::vector<std::string> atoms_not_full_occupancy;
+  int atoms_null_occupancy;
   std::set<char>           altlocs;
   char                     selected_altloc;
 
@@ -79,8 +80,14 @@ private:
       if(line_format.record_type()==PDB::ATOM || line_format.record_type()==PDB::HETATM)
 	{
 	  char altloc=line_format.get_alternate_location(line);
+	  double occupancy=line_format.get_occupancy(line);
+
+	  if(occupancy < 1 && altloc == ' ')
+	    atoms_not_full_occupancy.push_back(line);
+	  if(occupancy == 0)
+	    atoms_null_occupancy++;
+	    
 	  if (altloc!=' '){
-	    atoms_altlocs.push_back(line);
 	    altlocs.insert(altloc);
 	    if (default_altloc==' ')
 	      {
@@ -96,7 +103,7 @@ private:
 	}
 
       if(system_index != DISCARD)
-	system_index=line_selector.keep(line_format,line,occupancy);
+	system_index = line_selector.keep(line_format,line,occupancy);
 
       
       if(system_index != DISCARD)
@@ -116,7 +123,9 @@ private:
 	htm_discarded++;
     }
     
-    nblines+=occupancy.finalize(builder);
+    int finally_added = occupancy.finalize(builder);
+    nblines += finally_added;
+    atm_discarded -= finally_added;
     builder.create_systems(default_altloc);
     
     #ifndef NDEBUG
@@ -127,7 +136,7 @@ private:
   
 public:
   /** Constructor.*/
-  Line_reader_with_info(Line_selector& line_selector, Builder& builder):line_selector(line_selector),builder(builder),atm_discarded(0),htm_discarded(0),hoh_discarded(0),h_discarded(0){}
+  Line_reader_with_info(Line_selector& line_selector, Builder& builder):line_selector(line_selector),builder(builder),atm_discarded(0),htm_discarded(0),hoh_discarded(0),h_discarded(0),atoms_null_occupancy(0){}
   
   
   //template parameter Occupancy_handler tells what to do with atoms with occupancy !=1 (when no altloc present)
