@@ -1010,10 +1010,18 @@ namespace SBL
 	  for(unsigned i = 0; i < this->get_number_of_loaders(); i++)
 	    prefix += this->get_loader(i).get_output_prefix();
 
+	  std::set<std::string> individual_prefixes;
 	  for(typename Workflow_graph_traits::vertex_iterator
 		it = boost::vertices(this->m_graph).first;  it != boost::vertices(this->m_graph).second; it++)
 	    if(this->m_graph[*it].module != NULL)
-	      prefix += this->m_graph[*it].module->get_output_prefix();
+	      {
+		std::string individual_prefix = this->m_graph[*it].module->get_output_prefix();
+		if(individual_prefixes.find(individual_prefix) == individual_prefixes.end())
+		  {
+		    prefix += individual_prefix;
+		    individual_prefixes.insert(individual_prefix);
+		  }
+	      }
 	      
 	  return prefix;
 	}

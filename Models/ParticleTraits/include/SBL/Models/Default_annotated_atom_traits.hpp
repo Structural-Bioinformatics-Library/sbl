@@ -44,6 +44,16 @@
    \li boost/serialization
 */
 
+#ifndef _BOOST_SERIALIZATION_LIST_HPP_
+#define _BOOST_SERIALIZATION_LIST_HPP_
+#include <boost/serialization/list.hpp>
+#endif
+
+#ifndef _BOOST_SERIALIZATION_BASE_OBJECT_HPP_
+#define _BOOST_SERIALIZATION_BASE_OBJECT_HPP_
+#include <boost/serialization/base_object.hpp>
+#endif
+
 #ifndef _SBL_MODELS_PARTICLE_WITH_ANNOTATIONS_TRAITS_HPP_
 #include <SBL/Models/Particle_with_annotations_traits.hpp>
 #endif
@@ -52,14 +62,21 @@
 #include <SBL/Models/Radius_annotator_for_particles_with_annotated_name.hpp>
 #endif
 
+#ifndef _SBL_MODELS_NAME_ANNOTATOR_FOR_ATOMS_HPP_
+#include <SBL/Models/Name_annotator_for_atoms.hpp>
+#endif
+
 #ifndef _CGAL_WEIGHTED_POINT_H_
 #define _CGAL_WEIGHTED_POINT_H_
 #include <CGAL/Weighted_point.h>
 #endif
 
-#ifndef _BOOST_SERIALIZATION_BASE_OBJECT_HPP_
-#define _BOOST_SERIALIZATION_BASE_OBJECT_HPP_
-#include <boost/serialization/base_object.hpp>
+#ifndef _SBL_MODELS_DYNAMIC_ANNOTATOR_FOR_ATOMS_HPP_
+#include <SBL/Models/Dynamic_annotator_for_atoms.hpp>
+#endif
+
+#ifndef _SBL_MODELS_PARTICLE_ANNOTATOR_COLLECTOR_HPP_
+#include <SBL/Models/Particle_annotator_collector.hpp>
 #endif
 
 //! \cond
@@ -87,8 +104,11 @@ namespace SBL
        \brief Traits class defining atoms traits with annotations (at least name and radius).
        }
     */
-    template <class GeometricKernel, class SystemItems, class Annotations = T_Name_and_radius_annotations<typename GeometricKernel::FT> >
-    struct T_Default_annotated_atom_traits : public T_Particle_with_annotations_traits<T_Default_atom_traits<GeometricKernel, SystemItems>, Annotations>
+    template <class GeometricKernel, class SystemItems,
+	      class Annotations = std::list<SBL::Models::T_Dynamic_annotator_for_atoms<>::Dynamic_annotation> >
+    struct T_Default_annotated_atom_traits : public T_Particle_with_annotations_traits
+    <T_Default_atom_traits<GeometricKernel, SystemItems>,
+     T_Name_and_radius_annotations<typename GeometricKernel::FT, Annotations> >
     {
 
     public:
@@ -96,6 +116,13 @@ namespace SBL
       typedef T_Default_annotated_atom_traits<GeometricKernel, SystemItems, Annotations>                           Self;
 
       typedef T_Particle_with_annotations_traits<T_Default_atom_traits<GeometricKernel, SystemItems>, Annotations> Base;
+
+      typedef SBL::Models::T_Name_annotator_for_atoms<>                                                            Name_annotator;
+
+      typedef SBL::Models::T_Radius_annotator_for_particles_with_annotated_name <typename Base::FT>                Radius_annotator;
+
+      typedef SBL::Models::T_Particle_annotator_collector
+       <Name_annotator, Radius_annotator>                                                                          Annotator_default;
 
       //! \brief Functor returning a weighted point representing the atom.
       struct Get_weighted_point_from_particle
@@ -133,6 +160,24 @@ namespace SBL
       public T_Default_annotated_atom_traits<CGAL::Cartesian<CGAL::Gmpq>,
 					     ESBTL::Default_system_items>
     {
+      typedef SBL::Models::T_Dynamic_annotator_for_atoms<>   Dynamic_annotator;
+
+      typedef SBL::Models::T_Particle_annotator_collector
+      <Name_annotator, Radius_annotator>                     Annotator_default;
+    };
+
+    /**
+       \sbl_add_package_main_class{ParticleTraits, T_Default_annotated_atom_with_exact_traits,
+       Traits class defining atoms traits (biophysical and geometric properties).,
+       Traits class defining atoms traits (biophysical and geometric properties).
+       }
+    */
+    template <class Annotations>
+    struct T_Default_annotated_atom_with_exact_traits :
+      public T_Default_annotated_atom_traits<CGAL::Cartesian<CGAL::Gmpq>,
+					     ESBTL::Default_system_items,
+					     Annotations>
+    {
     };
 
     /**
@@ -144,6 +189,24 @@ namespace SBL
     struct Default_annotated_atom_with_epeck_traits :
       public T_Default_annotated_atom_traits<CGAL::Exact_predicates_exact_constructions_kernel,
 					     ESBTL::Default_system_items>
+    {
+      typedef SBL::Models::T_Dynamic_annotator_for_atoms<>   Dynamic_annotator;
+
+      typedef SBL::Models::T_Particle_annotator_collector
+      <Name_annotator, Radius_annotator>                     Annotator_default;
+    };
+
+    /**
+       \sbl_add_package_main_class{ParticleTraits, T_Default_annotated_atom_with_epeck_traits,
+       Traits class defining atoms traits (biophysical and geometric properties).,
+       Traits class defining atoms traits (biophysical and geometric properties).
+       }
+    */
+    template <class Annotations>
+    struct T_Default_annotated_atom_with_epeck_traits :
+      public T_Default_annotated_atom_traits<CGAL::Exact_predicates_exact_constructions_kernel,
+					     ESBTL::Default_system_items,
+					     Annotations>
     {
     };
 
@@ -157,6 +220,26 @@ namespace SBL
       public T_Default_annotated_atom_traits<CGAL::Exact_predicates_inexact_constructions_kernel,
 					     ESBTL::Default_system_items>
     {
+      typedef SBL::Models::T_Dynamic_annotator_for_atoms<>   Dynamic_annotator;
+
+      typedef SBL::Models::T_Particle_annotator_collector
+      <T_Default_annotated_atom_traits<CGAL::Exact_predicates_inexact_constructions_kernel,
+				       ESBTL::Default_system_items>::Annotator_default,
+       Dynamic_annotator>                                     Annotator_default;
+    };
+
+    /**
+       \sbl_add_package_main_class{ParticleTraits, T_Default_annotated_atom_with_epick_traits,
+       Traits class defining atoms traits (biophysical and geometric properties).,
+       Traits class defining atoms traits (biophysical and geometric properties).
+       }
+    */
+    template <class Annotations>
+    struct T_Default_annotated_atom_with_epick_traits :
+      public T_Default_annotated_atom_traits<CGAL::Exact_predicates_inexact_constructions_kernel,
+					     ESBTL::Default_system_items,
+					     Annotations>
+    {
     };
 
   }//end namespace Models
@@ -169,29 +252,10 @@ namespace SBL
 
       inline Molecular_draw(T_VMD_drawer<Dummy>& drawer, const SBL::Models::T_Particle_with_annotations<SBL::Models::T_Default_atom<FT>, Annotations>& p)
       {
-	drawer << "(chain " << p.chain_identifier() << " and resid " << p.residue_sequence_number() << " and name " << p.atom_name() << ")";
-      }
-      template <class InputIterator>
-      inline Molecular_draw(T_VMD_drawer<Dummy>& drawer, const std::pair<InputIterator, InputIterator>& range)
-      {	
-        std::map<std::pair<std::string, std::string>, double> name_to_radius;
-        for(InputIterator it = range.first; it != range.second; it++)
-          if(!(*it)->is_fake())
-            name_to_radius.insert(std::make_pair(std::make_pair((*it)->element(), (*it)->atom_name()), CGAL::to_double((*it)->get_annotations().radius)));
-	
-        for(typename std::map<std::pair<std::string, std::string>, double>::const_iterator 
-	      it = name_to_radius.begin(); it != name_to_radius.end(); it++)
-	  drawer << "set sel [atomselect top \"element " << it->first.first << " and name "  << it->first.second << "\"]\n$sel set radius " << CGAL::to_double(it->second) << "\n";
-
-	drawer << "set numr [molinfo top get numreps]\n";
-	drawer << "set n [expr $numr -1]\n";
-
-	InputIterator it = range.first;
-	drawer << "mol modselect $n top  { " << (const SBL::Models::T_Particle_with_annotations<SBL::Models::T_Default_atom<FT>, Annotations>&)(**it);
-	it++;
-	for(; it != range.second; it++)
-	  drawer << " or " <<  (const SBL::Models::T_Particle_with_annotations<SBL::Models::T_Default_atom<FT>, Annotations>&)(**it);
-	drawer << " } \n";
+	std::ostringstream selection;
+	selection << "(chain " << p.chain_identifier() << " and resid " << p.residue_sequence_number() << " and name " << p.atom_name() << ")";
+	drawer << "set sblisexisting [info exist sblatomselect]; if {$sblisexisting} then {append sblatomselect \" or " << selection.str() << "\"} else {set sblatomselect \"" << selection.str() << "\"}\n";
+	drawer << "set sel [atomselect top \" element "  << p.element() << " and name " << p.atom_name() << "\"]; $sel set radius " << p.get_annotations().radius << "\n";
       }
     };
 
@@ -200,33 +264,14 @@ namespace SBL
     {
       inline Molecular_draw(T_PyMOL_drawer<Dummy>& drawer, const SBL::Models::T_Particle_with_annotations<SBL::Models::T_Default_atom<FT>, Annotations>& p)
       {
-	drawer << "selection = selection + \"(chain " << p.chain_identifier() << " and resid " << p.residue_sequence_number() << " and name " << p.atom_name() << ")\"\n";
-      }
-      template <class InputIterator>
-      inline Molecular_draw(T_PyMOL_drawer<Dummy>& drawer, const std::pair<InputIterator, InputIterator>& range)
-      {	
-        std::map<std::pair<std::string, std::string>, double> name_to_radius;
-        for(InputIterator it = range.first; it != range.second; it++)
-          if(!(*it)->is_fake())
-            name_to_radius.insert(std::make_pair(std::make_pair((*it)->element(), (*it)->atom_name()), CGAL::to_double((*it)->get_annotations().radius)));
-
-        for(typename std::map<std::pair<std::string, std::string>, double>::const_iterator 
-	      it = name_to_radius.begin(); it != name_to_radius.end(); it++)
-	  {
-	    drawer << "cmd.select('sele', \"element " << it->first.first << " and name " << it->first.second << " \")\n";
-	    drawer << "cmd.alter('sele', \"vdw=" << CGAL::to_double(it->second) << "\")\n";
-	  }
+	drawer << "if ('selection' in locals() or 'selection' in globals()) and selection != None:\n";
+	drawer << "   selection = selection + \" or (chain " << p.chain_identifier() << " and resid " << p.residue_sequence_number() << " and name " << p.atom_name() << ")\"\n";
+	drawer << "else:\n";
+	drawer << "   selection = \"(chain " << p.chain_identifier() << " and resid " << p.residue_sequence_number() << " and name " << p.atom_name() << ")\"\n";
+	drawer << "cmd.select('sele', \"element " << p.element() << " and name " << p.atom_name() << " \")\n";
+	drawer << "cmd.alter('sele', \"vdw=" << CGAL::to_double(p.get_annotations().radius) << "\")\n";
 	drawer << "cmd.rebuild()\n";
 	drawer << "cmd.delete('sele')\n";
-
-	InputIterator it = range.first;
-	Molecular_draw(drawer, **it);
-	it++;
-	for(; it != range.second; it++)
-	  {
-	    drawer << "selection = selection + \" or \"\n";
-	    Molecular_draw(drawer, **it);
-	  }
       }
     };
 

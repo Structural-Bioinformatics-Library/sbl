@@ -11,16 +11,14 @@
 #include "Space_filling_model_interface_traits.hpp"
 #include "Space_filling_model_interface_workflow.hpp"
 
+
+
 typedef SBL::Models::Default_annotated_atom_with_epick_traits              Particle_traits_base;
 typedef SBL::Models::AB_label_traits                                       Partner_labels_traits;
 typedef SBL::Models::Water_label_traits                                    Mediator_labels_traits;
 typedef Particle_traits_base::Default_atoms_builder                        Particles_builder;
 
-typedef SBL::Models::T_Name_annotator_for_atoms<>                          Name_annotator;
-typedef SBL::Models::T_Radius_annotator_for_particles_with_annotated_name
-<Particle_traits_base::FT>                                                 Radius_annotator;
-typedef SBL::Models::T_Particle_annotator_collector
-<Name_annotator, Radius_annotator>                                         Annotations_loader;
+typedef Particle_traits_base::Annotator_default                            Annotations_loader;
 
 typedef T_Space_filling_model_interface_traits<Annotations_loader,
 					       Particle_traits_base,

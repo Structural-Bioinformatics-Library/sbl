@@ -284,7 +284,7 @@ statistics and report methods.
 
 
 
-\include example_module_with_loop_flow.cpp
+\include example_module_with_collection.cpp
 
 \subsection sec-application-module-base-using-alpha-complex Example with the alpha-complex
 
@@ -314,48 +314,6 @@ then insert the ones corresponding to mandatory input.
 \include example_alpha_complex_of_molecular_model_module.cpp
 
 \section sec-application-module-base-tricks Other tricks on the workflow
-
-\subsection sec-application-module-base-tricks-loop More on the loops
-
-Let a module M in the workflow with two incident edges:
-
-\li the first one is a simple edge,
-
-\li the second one is also a normal edge, but its source has an incident loop edge.
-
-If we first visit M through the first edge, it will not be run until
-the second edge is visited. But since the source of the second edge
-will be executed several times, M will be executed several times.
-
-Now, if we first visit M through the second edge, it will not be run
-until the first edge is visited. But this time, M will be visited only
-once through the first edge, and will be executed only once.
-
-When inserting the edges in the workflow, all these tricks should be
-considered.
-
-Fixed: each vertex is associated to a loop level corresponding to t he
-number of loops he is in. Then, the module in a vertex will be pushed
-in the stack iff it comes from the flow with the right number of
-loops.
-
-Furthermore, if a module is not runnable, instead of being removing,
-the deepest vertex in the stack is run instead. In such a way, we do
-not break the flow.
-
-
-
-\subsection sec-application-module-base-tricks-input More on the input
-
-It is possible that a module is executed several times, in particular
-when using loops: in such a case, if all the input is not set at once
-before executing again a module, all the non-updated input will be
-reused for the execution. If this is not the desired behavior, it is
-possible to ... (what to do here ?)
-
-Fixed: now, vertices are ensured to be inserted only once in the
-stack, with a correction corresponding to their loop level, if any.
-
 
 \subsection sec-application-module-base-tricks-input More on the output
 

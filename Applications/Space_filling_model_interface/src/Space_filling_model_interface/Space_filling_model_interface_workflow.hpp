@@ -283,8 +283,6 @@ build(void)
   this->m_workflow.make_module_flow(this->m_alpha_complex_vertex, this->m_classifier_vertex, &set_geometric_model_for_structure_classifier, "labels and molecular model");
   this->m_workflow.set_end_module(this->m_classifier_vertex);
 
-  this->m_workflow.set_end_module(sclassifier);
-
   Workflow_vertex bsa = this->m_workflow.template register_module<BSA_module>("Buried Surface Area");
   this->m_workflow.make_optional_module(bsa, "bsa", "Run BSA calculations");
   this->m_workflow.make_module_flow(this->m_classifier_vertex, bsa, &set_molecular_structure_for_bsa, "molecular structure");

@@ -56,11 +56,16 @@ public:
   int htm_discarded;
   int hoh_discarded;
   int h_discarded;
+  std::vector<std::string> atoms_altlocs;
+  std::set<char>           altlocs;
+  char                     selected_altloc;
+
 private:
 
   template <class Occupancy_handler,class Ifstream>
   bool read_stream(Ifstream& input,Occupancy_handler occupancy,char default_altloc=char(' ')){
     int nblines=0;
+    selected_altloc=' ';
 
     while ( ! input.eof() ){
       std::string line;
@@ -69,25 +74,38 @@ private:
       
       
       Line_format line_format(line);
-      
-      int system_index=line_selector.keep(line_format,line,occupancy);
+      int system_index = RMK;
 
-      if (system_index!=DISCARD){
-        //TODO warning Put inside selector: we could think of a different policy
-        char altloc=line_format.get_alternate_location(line);
-        if (altloc!=' '){
-          if (default_altloc==' ')
-            default_altloc=altloc;
-          else
-            if (altloc!=default_altloc) 
+      //TODO warning Put inside selector: we could think of a different policy
+      if(line_format.record_type()==PDB::ATOM || line_format.record_type()==PDB::HETATM)
+	{
+	  char altloc=line_format.get_alternate_location(line);
+	  if (altloc!=' '){
+	    atoms_altlocs.push_back(line);
+	    altlocs.insert(altloc);
+	    if (default_altloc==' ')
 	      {
-		continue;
+		default_altloc=altloc;
+		selected_altloc=default_altloc;
 	      }
-        }
-        
-        builder.interpret_line(line_format,line,system_index);
-        ++nblines;        
-      }
+	    else
+	      if (altloc!=default_altloc) 
+		{
+		  system_index = DISCARD;
+		}
+	  }
+	}
+
+      if(system_index != DISCARD)
+	system_index=line_selector.keep(line_format,line,occupancy);
+
+      
+      if(system_index != DISCARD)
+	{
+	  builder.interpret_line(line_format,line,system_index);
+	  ++nblines;        
+	}
+      
       //if discarded, what is discarded ?
       else if((line_format.record_type()==PDB::ATOM or line_format.record_type()==PDB::HETATM) && is_hydrogen(std::make_pair(line_format,line)))
 	h_discarded++;

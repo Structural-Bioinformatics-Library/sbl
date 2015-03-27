@@ -80,6 +80,10 @@ namespace SBL
   namespace Models
   {
 
+    //If particular situations occur, we should warn them (for
+    //example, more than 1 model, possible alternate locations,
+    //etc..., occupancy less than 1, etc...)
+
     //List of classes
     template <class ESBTLMolecularSystem, class PDBLineSelector, class PDBLineFormat>
     class T_PDB_file_loader;
@@ -92,8 +96,7 @@ namespace SBL
 
        \li Load of one\, n or a list of PDB files\,
 
-       \li Possibility to discard or not the hydrogen atoms (discarded by default) are discarded\, see
-       \sbl_ref{def-atomic-radii\, atomic group radii}.
+       \li Possibility to discard or not the hydrogen atoms (discarded by default) are discarded\, 
 
        \li Possibility to select atoms following their occupancy
        factor. By default\, the atoms are loaded regardless their
@@ -175,9 +178,6 @@ namespace SBL
 
     private:
 
-      // //! Atomic Group Radii file defining new radii for the atoms.
-      // std::string                                 m_atomic_group_radii_filename;
-
       //! List of systems for each loaded PDB file.
       std::vector<std::vector<ESBTLMolecularSystem>*> m_systems;
 
@@ -192,6 +192,12 @@ namespace SBL
 
       //! List of discarded hydrogens for each loaded PDB file.
       std::vector<int>                                m_h_discarded;
+
+      std::vector<std::set<char> >                    m_altlocs;
+
+      std::vector<std::vector<std::string> >          m_atoms_altlocs;
+
+      std::vector<char>                               m_selected_altlocs;
 
       //! File listing PDB file names.
       static std::string                                 s_file_name_list;
@@ -271,9 +277,6 @@ namespace SBL
 
       //! Loaded chains (if as many as loaded PDB files)
       static inline std::string get_loaded_chains(unsigned i);
-
-      // //! File name of the new Atomic Group Radii file.
-      // static inline const std::string& get_atomic_group_radii_filename(void);
 
       //! Number of loaded PDB files.
       inline unsigned get_number_of_data(void)const;
@@ -365,28 +368,49 @@ namespace SBL
 
       std::string m_loaded_chains;
 
-      inline Is_loaded_atom(bool no_load_water, bool load_hydrogen, bool load_heteroatom, const std::string& loaded_chains = "")
+      double m_water_B_factor_limit;
+
+      inline Is_loaded_atom(bool no_load_water, bool load_hydrogen, bool load_heteroatom, double water_B_factor_limit, const std::string& loaded_chains = "")
 	: m_no_load_water(no_load_water),
 	  m_load_hydrogen(load_hydrogen),
 	  m_load_heteroatom(load_heteroatom),
-	  m_loaded_chains(loaded_chains)
+	  m_loaded_chains(loaded_chains),
+	  m_water_B_factor_limit(water_B_factor_limit)
       {
       }
 
       template <class Atom>
       inline  bool operator()(const Atom& atom)const
       {
-	if(!this->m_loaded_chains.empty() && (this->m_loaded_chains.find_first_of(ESBTL::get_chain_identifier(atom)) == std::string::npos))
-	  return false;
-	if(ESBTL::is_water(atom) && this->m_no_load_water)
-	  return false;
-        if(ESBTL::is_hydrogen(atom) && !this->m_load_hydrogen)
-	  return false;
-	if(!ESBTL::is_water(atom) && !ESBTL::is_hydrogen(atom) && atom.first.is_hetatm() && !this->m_load_heteroatom)
-	  return false;
+	bool b = true;
+	if(this->m_water_B_factor_limit <= ESBTL::get_temperature_factor(atom))
+	  {
+	    b = false;
+	  }
 
-	return true;
+	if(!this->m_loaded_chains.empty() && (this->m_loaded_chains.find_first_of(ESBTL::get_chain_identifier(atom)) == std::string::npos))
+	  {
+	    b = false;
+	  }
+
+	if(ESBTL::is_water(atom) && this->m_no_load_water)
+	  {
+	   b = false;
+	  }
+
+        if(ESBTL::is_hydrogen(atom) && !this->m_load_hydrogen)
+	  {
+	   b = false;
+	  }
+
+	if(!ESBTL::is_water(atom) && !ESBTL::is_hydrogen(atom) && atom.first.is_hetatm() && !this->m_load_heteroatom)
+	  {
+	    b = false;
+	  }
+
+	return b;
       }
+
     };//end struct Is_loaded_atom
 
     template <class ESBTLMolecularSystem, class PDBLineSelector, class PDBLineFormat>
@@ -408,7 +432,7 @@ namespace SBL
     char T_PDB_file_loader<ESBTLMolecularSystem, PDBLineSelector, PDBLineFormat>::s_alternate_selected = ' ';
 
     template <class ESBTLMolecularSystem, class PDBLineSelector, class PDBLineFormat>
-    unsigned T_PDB_file_loader<ESBTLMolecularSystem, PDBLineSelector, PDBLineFormat>::s_occupancy_mode = 1;
+    unsigned T_PDB_file_loader<ESBTLMolecularSystem, PDBLineSelector, PDBLineFormat>::s_occupancy_mode = 2;
 
     template <class ESBTLMolecularSystem, class PDBLineSelector, class PDBLineFormat>
     double T_PDB_file_loader<ESBTLMolecularSystem, PDBLineSelector, PDBLineFormat>::s_water_B_factor_limit = 80;
@@ -483,14 +507,6 @@ namespace SBL
       else
 	return Self::s_loaded_chains[i];
     }
-
-    // template <class ESBTLMolecularSystem, class PDBLineSelector, class PDBLineFormat>
-    // const std::string&
-    // T_PDB_file_loader<ESBTLMolecularSystem, PDBLineSelector, PDBLineFormat>::
-    // get_atomic_group_radii_filename(void)
-    // {
-    //   return Self::s_atomic_group_radii_filename;
-    // }
 
     template <class ESBTLMolecularSystem, class PDBLineSelector, class PDBLineFormat>
     const std::string&
@@ -604,11 +620,11 @@ namespace SBL
 
 	("alternate,a",
 	 boost::program_options::value<char>(&Self::s_alternate_selected)->default_value(' '),
-	 "Alternate coordinates: alternative to be used (char).")
+	 "Alternate coordinates: alternative to be used (default is : first found is used).")
 
 	("occupancy-policy,p", 
-	 boost::program_options::value<unsigned>(&Self::s_occupancy_mode)->default_value(1), 
-	 "Selection policy for atoms with occupancy not equal to 1.\nAllowed values are:\n -p 1 (all, default) \n -p 2 (forbbiden)\n -p 3 (none)\n -p 4 (max)\n -p 5 (min)\n")
+	 boost::program_options::value<unsigned>(&Self::s_occupancy_mode)->default_value(2), 
+	 "Selection policy for atoms with no alternate location and occupancy not equal to 1.\nAllowed values are:\n -p 1 (all) \n -p 2 (forbbiden, default)\n -p 3 (none)\n -p 4 (max)\n -p 5 (min)\n")
 
 	("B-factor-limit,B",
 	 boost::program_options::value<double>(&Self::s_water_B_factor_limit)->default_value(80),
@@ -700,18 +716,6 @@ namespace SBL
 	  message = oss.str();
 	  return false;
 	}
-
-      // if(Self::s_atomic_group_radii_filename.compare("") != 0)
-      // 	{
-      // 	  std::ifstream in(Self::s_atomic_group_radii_filename.c_str());
-      // 	  if(!in.is_open())
-      // 	    {
-      // 	      oss << "Cannot open " << Self::s_atomic_group_radii_filename << " .";
-      // 	      message = oss.str();
-      // 	      return false;
-      // 	    }
-      // 	  in.close();
-      // 	}
   
       return true;
     }
@@ -755,7 +759,7 @@ namespace SBL
 	prefix_oss << "_hydrogens_";
       if(Self::s_alternate_selected != ' ')
 	prefix_oss << "_a_" << Self::s_alternate_selected << "_";
-      if(Self::s_occupancy_mode > 1)
+      if(Self::s_occupancy_mode != 2)
 	prefix_oss << "_p_" << Self::s_occupancy_mode << "_";
       if(Self::s_water_B_factor_limit != 80)
 	prefix_oss << "_B_" << Self::s_water_B_factor_limit << "_";
@@ -796,7 +800,8 @@ namespace SBL
     T_PDB_file_loader<ESBTLMolecularSystem, PDBLineSelector, PDBLineFormat>::
     build(const std::string& pdb_filename, std::vector<ESBTLMolecularSystem>& systems, const std::string& loaded_chains)
     {
-      PDB_line_selector_one_system selector(Is_loaded_atom(Self::s_no_load_water, Self::s_load_hydrogens, Self::s_load_hetatms, loaded_chains));
+      Is_loaded_atom is_loaded_atom(Self::s_no_load_water, Self::s_load_hydrogens, Self::s_load_hetatms, Self::s_water_B_factor_limit, loaded_chains);
+      PDB_line_selector_one_system selector(is_loaded_atom);
       All_atom_system_builder system_builder(systems, selector.max_nb_systems());
       ESBTL::Line_reader_with_info<PDBLineFormat, PDB_line_selector_one_system, All_atom_system_builder> reader(selector,system_builder);
       bool reading_ok = false;
@@ -836,6 +841,9 @@ namespace SBL
       this->m_htm_discarded.push_back(reader.htm_discarded);
       this->m_h_discarded.push_back(reader.h_discarded);
       this->m_hoh_discarded.push_back(reader.hoh_discarded);
+      this->m_altlocs.push_back(reader.altlocs);
+      this->m_atoms_altlocs.push_back(reader.atoms_altlocs);
+      this->m_selected_altlocs.push_back(reader.selected_altloc);
 
       return reading_ok;
     }
@@ -898,6 +906,7 @@ namespace SBL
       for(unsigned i = 0; i < this->get_number_of_data(); i++)
 	{
 	  out << "-- file " << (i+1) << ":" << std::endl;
+      	  out << "-- -- Number of models: " << this->get_data(i).number_of_models() << std::endl;
       	  out << "-- -- Number of loaded atoms: "
 	      << std::distance
 	    (this->get_data(i).get_or_create_model(Self::s_model_number).atoms_begin(),
@@ -905,12 +914,31 @@ namespace SBL
 	      << std::endl;
 
 	  //stats on discarded atoms / hetatoms / hydrogens
-	  out << "-- -- Number of discarded atoms: " << this->m_atm_discarded[i] << std::endl;
 	  out << "-- -- Number of discarded waters: " << this->m_hoh_discarded[i] << std::endl;
+	  out << "-- -- Number of discarded hetatoms: " << this->m_htm_discarded[i] << std::endl;
 	  out << "-- -- Number of discarded hydrogens: " << this->m_h_discarded[i] << std::endl;
-	  out << "-- -- Number of other discarded hetatoms: " << this->m_htm_discarded[i] << std::endl;
-	}
+	  out << "-- -- Number of discarded atoms: " << this->m_atm_discarded[i] << std::endl;
 
+
+	  //if an atom has different alternate locations, we show it:
+	  if(this->m_altlocs[i].empty())
+	    out << "-- -- No alternate location" << std::endl;
+	  else
+	    {
+	      out << "-- -- " << this->m_altlocs[i].size() << " alternate locations:";
+	      for(typename std::set<char>::const_iterator it = this->m_altlocs[i].begin(); it != this->m_altlocs[i].end(); it++)
+		out << " " << *it;
+	      out << std::endl;
+	      out << "-- -- Selected alternate location: " << this->m_selected_altlocs[i] << std::endl;	      
+	      out << "-- -- " << this->m_atoms_altlocs[i].size() << " atoms with alternate locations:" << std::endl;
+	      if(!this->m_atoms_altlocs[i].empty())
+		{
+		  for(unsigned j = 0; j < this->m_atoms_altlocs[i].size(); j++)
+		    out << this->m_atoms_altlocs[i][j] << std::endl; 
+		}
+	    }
+	}
+      
     }
 
   }//end namespace Models

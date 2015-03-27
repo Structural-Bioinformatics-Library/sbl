@@ -2034,6 +2034,11 @@ ALIASES                += "sbl_end{1}=</div>"
 #A shortcut for commenting a portion of text
 ALIASES                += "sbl_comment{1}="
 
+#coloring and comment
+ALIASES                += "tored{1}= \sbl_begin{red}\1\sbl_end{red}"
+ALIASES                += "toblue{1}= \sbl_begin{blue}\1\sbl_end{blue}"
+ALIASES                += "fc{1}= \sbl_begin{red}FC says: \1\sbl_end{red}"
+
 #Defines ref / label as latex style. Ideally, it puts the num of the section / fig / table, etc... 
 ALIASES                += "sbl_label{1}=\anchor \1"
 ALIASES                += "sbl_ref{1}=\ref \1"

@@ -11,22 +11,22 @@
 \tableofcontents
 
 
-
-
 \section sec-particle-annotator-goals  Goals
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-<b> Annotations.</b>
-Annotating particles with properties (chemical, physical, biological)
-is a common task faced while modeling macro-molecular systems. These
-annotations come on top of properties associated with models resulting
-from experiments. In particular, for atoms, the annotations aim at
-complementing those typically found in a PDB file.
+\toblue{<b> Annotations Principle.</b>} In the SBL, particles are either atoms
+or pseudo-atoms. Annotating such particles with properties (chemical,
+physical, biological) is a common task faced while modeling
+macro-molecular systems. These annotations come on top of properties
+associated with models resulting from experiments. In particular, for
+atoms, the annotations aim at complementing those typically found in a
+PDB file.
 
 Typical atomic annotations are the following ones:
 
 \li Atomic radii, be they van der Waals radii or so-called group radii
-(which account for the absence of H atoms)
+(which account for the absence of H atoms,
+see section \ref def-atomic-radii)
 
 \li Atomic groups, based on chemical properties.
 
@@ -39,88 +39,162 @@ with atomic radii: the atom radius depends on the atom type, which
 itself depends on the PDB atom names. We show in section \ref
 sec-particle-annotator-using-multiple how to handle such dependencies.
 
+\toblue{<b>Compulsory versus optional.</b> } The coupling between
+applications and annotations is guided by the following principles:
 
-<b> User's standpoint: design principle.</b>
-The coupling between applications and annotations is guided by the
-following principles:
+\li If possible, the processing carried out by the application solely
+relies upon standard properties, such as those found in a PDB file.
 
-\li If possible, the basic processing carried out by a given
-executable depends on standard properties (such as those found in a
-PDB file) rather than on annotations.
+\li However, the application may also require non standard properties
+not contained in the PDB file. Such required properties are called
+<em> compulsory annotations</em>, while not mandatory properties are
+called <em> optional annotations </em>.
 
-\sbl_begin{blue}
-next is ambiguous.
-\sbl_end{blue}
+During a calculation, given a compulsory annotation, all particles
+have this annotation. For example, consider the application vorlume,
+which computes molecular surfaces and volumes: computing the volume of
+a molecule requires atomic group radii, which are not found in PDB
+files: it is a compulsory annotation.
 
-\li However, the application may offer a post-processing of the data
-based upon particular properties. This post-processing is integrated
-to the application, so that users do not have to recode this
-post-processing.
-
-For example, consider the application vorlume, which computes
-molecular surfaces and volumes. As a post-processing, one may add up
+In the other hand, optional annotations are dynamically attributed to
+particles when running an application, and the application does not
+care of those annotations: they are simply dumped with their particles
+in XML output files, to ease processing with PALSE. For example,
+consider the application vorlume: as a post-processing, one may add up
 the solvent accessible surface areas of polar or charged atoms. This
-post-processing requires passing a file specifying the annotations,
-which provides flexibility and in particular makes it possible to
-compare various annotations.
+post-processing requires passing a file specifying these optional
+annotations, which provides flexibility and in particular makes it
+possible to compare various annotations.
 
-\li Results using annotations are dumped into specific files, to avoid
-cluttering the default output files. These files are dumped into XML
-format, to ease processing with PALSE.
+In the following, we will first explain how to create annotations'
+files so that anyone can load his own annotations.
 
-<b> Programmer's  standpoint: design principle.</b>
-Annotations are handled as follows:
+Then, we will explain how to define its own compulsory annotation
+using the existing annotators.
 
-\li Annotations are specified in a text file, which contains
-properties, 
-\sbl_begin{blue}
-which are represented by a key and a value (the key should be
-unique).
-\sbl_end{blue}
-
-\li Annotations are parsed by a model class, compliant with the
-concept \sbl_ref_package{ParticleAnnotator}.
-
-\li Annotations are stored in instances of classes such as
-SBL::Models::Default_annotated_atom_with_epick_traits::Particle_base,
-SBL::Models::Coarse_annotated_atom_with_epick_traits::Particle_base etc...
+Finally, we will show the requirements for creating an annotator.
 
 
-\section sec-particle-annotator-using Using Annotators
+\section sec-particle-annotator-using User's guide: Using Annotations
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+In applications where particles can be decorated with annotations,
+there are options for loading files listing the annotations. As seen
+before, there are two cases for the annotations:
+
+\li compulsory annotations (e.g., the radius of the atoms): in such a
+case, the option of the application for loading the corresponding
+annotations file is specific to these annotations.
+
+\li optional annotations: in such a case, there is a general option in
+the application for loading a file listing optional annotations.
+
+
+In both cases, an annotations' file possibly starts with a header that
+is specific to the annotator, followed by the list of couples (key
+value, annotation value) identifying which particles will be annotated
+with the corresponding annotations.
+
+<b>Compulsory annotations' file.</b>
+\verbatim
+annotated_name
+Cali 1.87
+Caro 1.76
+...
+\endverbatim
+
+<b>Optional annotations' file.</b>
+\verbatim
+radius RES_NAME double
+ALA 2.75
+VAL 3.25
+...
+\endverbatim
+
+While the header of compulsory annotations' file depends on the used
+annotator, all optional annotations use the same annotator, so that
+the header of any optional annotations' file specifies the same three
+properties:
+
+\li the name of the annotation: it is a simple string (one word without space character)
+that identifies the set of annotations in the file.
+
+\li the composition of the key: it is a combination of hierarchical
+information separated by the minus character; this allows to specify
+how to read the key in the file, and how to make a key from a
+particle. The possibilities are : CHAIN, RES_NAME, RES_ID, ATOM_NAME,
+ATOM_ID and ELEMENT.
+
+\li the type of the annotation: it is a C++ primitive type or a
+string; it specifies the c++ type of the annotation.
+
+Note that the character '#' on a line allows to discard the entire line.
+
+\section sec-particle-annotator-prog Programmer's guide : Using Annotators
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
 
 \subsection sec-particle-annotator-using-simple Simple Annotator
 
-A model of \sbl_ref_package{ParticleAnnotator} is a functor that takes as
-input a particle, and modifies this particle corresponding to the
+A model of \sbl_ref_package{ParticleAnnotator} is a functor that takes
+as input a particle, and modifies this particle corresponding to the
 field to annotate. Note that the particle is required to have the
 corresponding field, and a method for setting this field. For example,
 the annotator SBL::Models::T_Name_annotator_for_atoms requires that
 the particle has the method
-SBL::Models::Default_annotated_atom_with_epick_traits::Particle_base::set_annotated_name. In
-this case, if one wants to use the annotator with a particle that does
-not have this method, it is possible to give as a template parameter
-its own setter (i.e, a functor that sets the corresponding field of
-the particle).
+SBL::Models::Default_annotated_atom_with_epick_traits::Particle_type::get_annotations
+, that returns a structure with a field atom_name. If one wants to use
+the annotator with another particle data structure,
+SBL::Models::T_Name_annotator_for_atoms is templated by a functor
+\sbl_tparam{SetAnnotation} that allows to custom the way an annotation
+is set on a particle.
 
-It is also possible that other methods are required for setting the
-field of a particle: in the case of
-SBL::Models::T_Name_annotator_for_atoms, setting the name of an atom
-requires also two methods:
-SBL::Models::Default_annotated_atom_with_epick_traits::Particle_base::residue_name
-and SBL::Models::Default_annotated_atom_with_epick_traits::Particle_base::atom_name. 
+Note that for the annotator SBL::Models::T_Name_annotator_for_atoms,
+there are default annotations used when no annotations' file are
+provided. One can find the meaning of default annotations in the
+reference manual of the given annotator.
 
-\subsection sec-particle-annotator-using-loader Loader and Annotator
+The important models of the concept
+\sbl_ref_package{ParticleAnnotator} are listed on the main page of the
+package (\sbl_ref_package{ParticleAnnotator}). Two of them in
+particular are discussed in the following.
 
-Note that in the latter cases, no input file is required since default
-settings are used. In order to change the default settings, the
-annotators inherit from the class SBL::Modules::Loader_base which
-provides the base functionality for loading a file and processing
-it. In the case of SBL::Models::T_Name_annotator_for_atoms, the
-command-line option <em> --annotated-names \<file-name\> </em> loads the
-input file and sets the key-values properties of the annotator.
+\subsection sec-particle-annotator-def Generic Annotator
 
-\subsection sec-particle-annotator-using-multiple Multiple Annotators
+We provide the C++ model SBL::Models::T_Generic_annotator that
+provides a generic basic way to load annotations from a plain text
+file and to annotate particles. Tthe class
+SBL::Models::T_Generic_annotator has seven template arguments (the
+four first being mandatory, the three last being optional):
+
+\li \sbl_tparam{KeyType} : the type of the key (generally a simple
+string or an enum type is sufficient). It should be comparable since
+it is stored in a map, and readable from an input stream.
+
+\li \sbl_tparam{AnnotationType} : the type of the annotation to
+load. It should be readable from an input stream.
+
+\li \sbl_tparam{MakeKey} : the functor that takes as input a particle,
+and returns the key corresponding to the input particle.
+
+\li \sbl_tparam{SetAnnotation} : the functor that takes as input an
+annotation and a reference to a particle, and annotates the particle
+with the input annotation.
+
+\li \sbl_tparam{GetOptionName} : a functor returning the command line
+option name for specifying the input annotations file name (by
+default, the option name is "\-\-annotations-file").
+
+\li \sbl_tparam{GetOptionHelp} : a functor returning the command line
+option help (by default, the option help is "Annotations file name").
+
+\li \sbl_tparam{GetOptionDisplayName} : a functor returning the
+command line option display name for this annotator (by default, the
+display name is "Annotator"). Note that if the annotator is used
+within a collection of annotators, it has no display name.
+
+
+\subsection sec-particle-annotator-using-multiple Annotators Collection
 
 It is possible to use multiple annotations using the class
 SBL::Models::T_Particle_annotator_collector\<\sbl_tparam{ParticleAnnotator1},
@@ -133,7 +207,7 @@ is possible to compose with the class
 SBL::Models::T_Particle_annotator_collector itself for using more than
 two annotations at once.
 
-Note that some annotations have dependencies with other annotations,
+Note that some annotations have dependencies with one another. 
 as for example the class
 SBL::Models::T_Radius_annotator_for_particles_with_annotated_name that
 requires that a particle has an annotated name. For this reason, there
@@ -144,34 +218,28 @@ SBL::Models::T_Radius_annotator_for_particles_with_annotated_name, one
 should set first the annotated name (first template parameter), then
 the radius (second template parameter).
 
-\subsection sec-particle-annotator-using-prereqs Pre-requisites
-\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-\subsection sec-particle-annotator-using-input Input: Specifications and File Types
-\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-\subsection sec-particle-annotator-using-output Output: Specifications and File Types
-\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
-
-\section sec-particle-annotator-algos Algorithms and Methods
+\section sec-particle-annotator-contrib Programmer's guide: Defining New Annotators
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-\section sec-particle-annotator-code Programmer's Workflow
-\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+The model SBL::Models::T_Generic_annotator may be not enough
+sufficient for annotating particles, in which case it is necessary to
+develop its own model of \sbl_ref_package{ParticleAnnotator}. A model
+of the concept \sbl_ref_package{ParticleAnnotator} has the two
+following requirements:
 
-\subsection sec-particle-annotator-code-prereqs Pre-requisites
-\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+\li it should inherits from SBL::Modules::Loader_base, for the
+annotator to be able to load the annotations from a file; this
+requires to re-implement a number of virtual methods, as explained in
+the package \sbl_ref_package{Module_base} (e.g, the method
+SBL::Modules::Loader_base::load is re-implemented for loading the
+annotations into a map (key, annotation))
 
-\subsection sec-particle-annotator-code-workflow The Workflow Class
-\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
-
-\subsection sec-particle-annotator-code-traits The Traits Class
-\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
-
-
-
-
-
-
+\li it should be a functor that has a unique argument that is a
+reference to the particle to annotate; this functor is the method
+called for annotating the input particle (e.g, it will build a key
+from the particle and look for the corresponding annotation in a map
+loaded from an annotations' file).
 
 \sbl_end_package_user_manual{ParticleAnnotator} */

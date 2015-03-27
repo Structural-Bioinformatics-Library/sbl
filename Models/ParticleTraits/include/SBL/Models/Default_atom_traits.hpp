@@ -682,20 +682,9 @@ namespace SBL
     {
       inline Molecular_draw(T_VMD_drawer<Dummy>& drawer, const SBL::Models::T_Default_atom<FT>& p)
       {
-	drawer << "(chain " << p.chain_identifier() << " and resid " << p.residue_sequence_number() << " and name " << p.atom_name() << ")";
-      }
-      template <class InputIterator>
-      inline Molecular_draw(T_VMD_drawer<Dummy>& drawer, const std::pair<InputIterator, InputIterator>& range)
-      {	
-	drawer << "set numr [molinfo top get numreps]\n";
-	drawer << "set n [expr $numr -1]\n";
-
-	InputIterator it = range.first;
-	drawer << "mol modselect $n top  { " << (const SBL::Models::T_Default_atom<FT>&)(*it);
-	it++;
-	for(; it != range.second; it++)
-	  drawer << " or " <<  (const SBL::Models::T_Default_atom<FT>&)(*it);
-	drawer << " } \n";
+	std::ostringstream selection;
+	selection << "(chain " << p.chain_identifier() << " and resid " << p.residue_sequence_number() << " and name " << p.atom_name() << ")";
+	drawer << "set sblisexisting [info exist sblatomselect]; if {$sblisexisting} then {append sblatomselect \" or " << selection.str() << "\"} else {set sblatomselect \"" << selection.str() << "\"}\n";
       }
     };
 
@@ -704,19 +693,10 @@ namespace SBL
     {
       inline Molecular_draw(T_PyMOL_drawer<Dummy>& drawer, const SBL::Models::T_Default_atom<FT>& p)
       {
-	drawer << "selection = selection + \"(chain " << p.chain_identifier() << " and resid " << p.residue_sequence_number() << " and name " << p.atom_name() << ")\"\n";
-      }
-      template <class InputIterator>
-      inline Molecular_draw(T_PyMOL_drawer<Dummy>& drawer, const std::pair<InputIterator, InputIterator>& range)
-      {	
-	InputIterator it = range.first;
-	Molecular_draw(drawer, *it);
-	it++;
-	for(; it != range.second; it++)
-	  {
-	    drawer << "selection = selection + \" or \"\n";
-	    Molecular_draw(drawer, *it);
-	  }
+	drawer << "if ('selection' in locals() or 'selection' in globals()) and selection != None:\n";
+	drawer << "   selection = selection + \" or (chain " << p.chain_identifier() << " and resid " << p.residue_sequence_number() << " and name " << p.atom_name() << ")\"\n";
+	drawer << "else:\n";
+	drawer << "   selection = \"(chain " << p.chain_identifier() << " and resid " << p.residue_sequence_number() << " and name " << p.atom_name() << ")\"\n";
       }
     };    
 

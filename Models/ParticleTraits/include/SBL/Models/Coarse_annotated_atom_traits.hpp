@@ -52,6 +52,14 @@
 #include <SBL/Models/Radius_annotator_for_particles_with_annotated_name.hpp>
 #endif
 
+#ifndef _SBL_MODELS_NAME_ANNOTATOR_FOR_PSEUDO_ATOMS_HPP_
+#include <SBL/Models/Name_annotator_for_pseudo_atoms.hpp>
+#endif
+
+#ifndef _SBL_MODELS_PARTICLE_ANNOTATOR_COLLECTOR_HPP_
+#include <SBL/Models/Particle_annotator_collector.hpp>
+#endif
+
 #ifndef _SBL_MODELS_COARSE_ATOM_TRAITS_HPP_
 #include <SBL/Models/Coarse_atom_traits.hpp>
 #endif
@@ -80,15 +88,27 @@ namespace SBL
        \brief Traits class defining pseudo-atoms traits (biophysical and geometric properties).
        }
     */
-    template <class GeometricKernel, class SystemItems, class Annotations = T_Name_and_radius_annotations<typename GeometricKernel::FT> >
-    struct T_Coarse_annotated_atom_traits : public T_Particle_with_annotations_traits<T_Coarse_atom_traits<GeometricKernel, SystemItems>, Annotations> 
+    template <class GeometricKernel, class SystemItems, class Annotations = void>
+    struct T_Coarse_annotated_atom_traits : public T_Particle_with_annotations_traits
+    <T_Coarse_atom_traits<GeometricKernel, SystemItems>, 
+     T_Name_and_radius_annotations<typename GeometricKernel::FT, Annotations> >
     {
 
     public:
 
-      typedef T_Coarse_annotated_atom_traits<GeometricKernel, SystemItems, Annotations>   Self;
+      typedef T_Coarse_annotated_atom_traits
+      <GeometricKernel, SystemItems, 
+       T_Name_and_radius_annotations<typename GeometricKernel::FT, Annotations> >                                Self;
 
-      typedef T_Particle_with_annotations_traits<T_Coarse_atom_traits<GeometricKernel, SystemItems>, Annotations> Base;
+      typedef T_Particle_with_annotations_traits
+      <T_Coarse_atom_traits<GeometricKernel, SystemItems>, 
+       T_Name_and_radius_annotations<typename GeometricKernel::FT, Annotations> >                                 Base;
+
+      typedef SBL::Models::T_Name_annotator_for_pseudo_atoms<>                                                    Name_annotator;
+
+      typedef SBL::Models::T_Radius_annotator_for_particles_with_annotated_name<typename Base::FT>                Radius_annotator;
+
+      typedef SBL::Models::T_Particle_annotator_collector<Name_annotator, Radius_annotator>                       Annotator_default;
 
       //! \brief Functor returning a weighted point representing the coarse atom.
       struct Get_weighted_point_from_particle
@@ -155,15 +175,6 @@ namespace SBL
 	       << "} radius " << CGAL::to_double(p.get_annotations().radius) << " resolution " << drawer.get_vertex_resolution()
 	       << "\n";
       }
-      template <class InputIterator>
-      inline Molecular_draw(T_VMD_drawer<Dummy>& drawer, const std::pair<InputIterator, InputIterator>& range)
-      {	
-	drawer << "set numr [molinfo top get numreps]\n";
-	drawer << "set n [expr $numr -1]\n";
-	drawer << "mol modselect $n top none\n";
-	for(InputIterator it = range.first; it != range.second; it++)
-	  drawer << *it;
-      }
     };
 
     template <class Dummy, class FT, class Annotations>
@@ -175,21 +186,10 @@ namespace SBL
 	double y = CGAL::to_double(p.y());
 	double z = CGAL::to_double(p.z());
 	double w = CGAL::to_double(p.get_annotations().radius);
-	drawer << "cgolist.extend([COLOR, " << drawer.get_default_color().template get<0>() << ", " << drawer.get_default_color().template get<1>() << ", " << drawer.get_default_color().template get<2>() << ", SPHERE, " << x << ", " << y << ", " << z << ", " << w << "])\n";
-      }
-      template <class InputIterator>
-      inline Molecular_draw(T_PyMOL_drawer<Dummy>& drawer, const std::pair<InputIterator, InputIterator>& range)
-      {	
-	drawer << "cgolist.extend([COLOR, " << drawer.get_default_color().template get<0>() << ", " << drawer.get_default_color().template get<1>() << ", " << drawer.get_default_color().template get<2>();
-	for(InputIterator it = range.first; it != range.second; it++)
-	  {
-	    double x = CGAL::to_double((*it).x());
-	    double y = CGAL::to_double((*it).y());
-	    double z = CGAL::to_double((*it).z());
-	    double w = CGAL::to_double((*it).get_annotations().radius);
-	    drawer << ", SPHERE, " << x << ", " << y << ", " << z << ", " << w;
-	  }
-	drawer << "])\n";
+	drawer << "if ('cgolist' in locals() or 'cgolist' in globals()) and cgolist != None:\n";
+	drawer << "   cgolist.extend([SPHERE, " << x << ", " << y << ", " << z << ", " << w << "])\n";
+	drawer << "else:\n";
+	drawer << "   cgolist = [COLOR, " << drawer.get_default_color().template get<0>() << ", " << drawer.get_default_color().template get<1>() << ", " << drawer.get_default_color().template get<2>() << ", SPHERE, " << x << ", " << y << ", " << z  << ", " << w << "]\n";
       }
     };
 

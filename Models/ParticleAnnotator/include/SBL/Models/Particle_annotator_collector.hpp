@@ -67,7 +67,7 @@ namespace SBL
 
     //List of classes
     template <class ParticleAnnotator1, class ParticleAnnotator2>
-    struct T_Particle_annotator_collector;
+    class T_Particle_annotator_collector;
 
     /**
        \sbl_add_package_main_class{ParticleAnnotator, T_Particle_annotator_collector,
@@ -79,7 +79,7 @@ namespace SBL
        }
     */
     template <class ParticleAnnotator1, class ParticleAnnotator2>
-    struct T_Particle_annotator_collector : public SBL::Modules::Loader_base
+    class T_Particle_annotator_collector : public SBL::Modules::Loader_base
     {
 
     public:

@@ -599,12 +599,6 @@ namespace SBL
 	       << "} radius " << drawer.get_vertex_radius() << " resolution " << drawer.get_vertex_resolution()
 	       << "\n";
       }
-      template <class InputIterator>
-      inline Molecular_draw(T_VMD_drawer<Dummy>& drawer, const std::pair<InputIterator, InputIterator>& range)
-      {	
-	for(InputIterator it = range.first; it != range.second; it++)
-	  drawer << *it;
-      }
     };
 
     template <class Dummy>
@@ -615,20 +609,11 @@ namespace SBL
 	double x = CGAL::to_double(p.x());
 	double y = CGAL::to_double(p.y());
 	double z = CGAL::to_double(p.z());
-	drawer << "cgolist = [COLOR, " << drawer.get_default_color().template get<0>() << ", " << drawer.get_default_color().template get<1>() << ", " << drawer.get_default_color().template get<2>() << ", BEGIN, POINTS, VERTEX, " << x << ", " << y << ", " << z << ", END]\n";
-      }
-      template <class InputIterator>
-      inline Molecular_draw(T_PyMOL_drawer<Dummy>& drawer, const std::pair<InputIterator, InputIterator>& range)
-      {	
-	drawer << "cgolist = [COLOR, " << drawer.get_default_color().template get<0>() << ", " << drawer.get_default_color().template get<1>() << ", " << drawer.get_default_color().template get<2>()  << ", BEGIN, POINTS";
-	for(InputIterator it = range.first; it != range.second; it++)
-	  { 
-	    double x = CGAL::to_double((*it).x());
-	    double y = CGAL::to_double((*it).y());
-	    double z = CGAL::to_double((*it).z());
-	    drawer << ", VERTEX, " << x << ", " << y << ", " << z;
-	  }
-	drawer << ", END]\n";
+	drawer << "if ('cgolist' in locals() or 'cgolist' in globals()) and cgolist != None:\n";
+	drawer << "if 'cgolist' in locals() or 'cgolist' in globals():\n";
+	drawer << "   cgolist.extend([VERTEX, " << x << ", " << y << ", " << z << "])\n";
+	drawer << "else:\n";
+	drawer << "   cgolist = [COLOR, " << drawer.get_default_color().template get<0>() << ", " << drawer.get_default_color().template get<1>() << ", " << drawer.get_default_color().template get<2>() << ", BEGIN, POINTS, VERTEX, " << x << ", " << y << ", " << z << "]\n";
       }
     };
     
