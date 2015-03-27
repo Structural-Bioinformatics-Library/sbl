@@ -75,7 +75,7 @@ void parse_command_line(int argc, char*argv[], FileLoader& loader, bool& list_va
 	 boost::program_options::value<bool>(&list_values)->default_value(true),
 	 "List individual lrmsd values");
 
-      desc.add(*loader.get_options());
+      desc.add(loader.add_options());
       boost::program_options::variables_map vm;        
       boost::program_options::command_line_parser parser(argc,argv);
       parser.allow_unregistered().options(desc);
