@@ -1951,7 +1951,7 @@ ALIASES                += "sbl_ref_reference_manual{1}= \ref \1-ref-manual-ancho
 ########################################
 
 #Shortcut to the main page of Intervor
-ALIASES                += "sfminterface=\sbl_ref_package{Space_filling_model_interface}"
+ALIASES                += "sfmintervor=\sbl_ref_package{Space_filling_model_interface}"
 
 #Names of the executables
 ALIASES                += "intervorEabwatomic=intervor-ABW-atomic.exe"
@@ -1981,14 +1981,14 @@ ALIASES                += "vorlumeET=sbl-vorlume-txt.exe"
 ########################################
 
 #Shortcut to the main page of Vorshell
-ALIASES                += "sfmsdencoding=\sbl_ref_package{Space_filling_model_shelling_diagram_surface_encoding}"
+ALIASES                += "sfmpatchencoding=\sbl_ref_package{Space_filling_model_shelling_diagram_surface_encoding}"
 ALIASES                += "vorshellE=sbl-vorshell-bp.exe"
 
 # Compatch
 ########################################
 
 #Shortcut to the main page of Compatch
-ALIASES                += "sfmsdcomparison=\sbl_ref_package{Space_filling_model_shelling_diagram_comparison}"
+ALIASES                += "sfmpatchcomparison=\sbl_ref_package{Space_filling_model_shelling_diagram_comparison}"
 
 #Names of the executables
 ALIASES                += "compatchE=sbl-compatch.exe"
@@ -1997,7 +1997,7 @@ ALIASES                += "compatchE=sbl-compatch.exe"
 ########################################
 
 #Shortcut to the main page of Ballcovor
-ALIASES                += "sfmcoarsegrain=\sbl_ref_package{Space_filling_model_coarse_graining}"
+ALIASES                += "sfmballcovor=\sbl_ref_package{Space_filling_model_coarse_graining}"
 
 #Names of the executables
 ALIASES                += "ballcovorET=ballcovor-txt.exe"

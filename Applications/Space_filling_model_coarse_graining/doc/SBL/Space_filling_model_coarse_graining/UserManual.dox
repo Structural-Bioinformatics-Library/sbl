@@ -652,7 +652,7 @@ balls in \sbl_eql{C_B}.
 \section sec-ballcovor-code Programmer's Workflow
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-The applications of \sfmcoarsegrain described above are based upon
+The applications of \sfmballcovor described above are based upon
 generic C++ classes, so that additional versions can easily be
 developed.
 

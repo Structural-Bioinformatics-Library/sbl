@@ -208,7 +208,7 @@ Usually, the Traits class is a C++ template class, the template
 arguments being some concepts for which we provide models in
 \SBLM. For example, the Traits class
 T_Space_filling_model_interface_traits for the application
-\sfminterface have five template parameters, each of them being the
+\sfmintervor have five template parameters, each of them being the
 model of a concept defined in \SBLM. Thus, developing a program for an
 application consists on creating a unique source file (.cpp) that:
 
@@ -221,7 +221,7 @@ corresponding to the required concepts,
 created and the method <em>start</em> of the class Workflow is
 called.
 
-Here is an example of a program for the \sfminterface application that
+Here is an example of a program for the \sfmintervor application that
 computes the interfaces in a binary complex made of atoms, each atom
 being annotated with a name and a radius:
 

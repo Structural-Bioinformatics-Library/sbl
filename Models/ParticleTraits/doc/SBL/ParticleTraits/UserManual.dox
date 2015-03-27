@@ -21,7 +21,7 @@
   \li in the \SBLA of Space Filling Model, a particle is used as a 3D
      ball;
 
-  \li in \sfminterface, a particle is used as a 3D ball with attached
+  \li in \sfmintervor, a particle is used as a 3D ball with attached
   labels identifying which partner it belongs to.
      
   The goal of this package is two-fold:

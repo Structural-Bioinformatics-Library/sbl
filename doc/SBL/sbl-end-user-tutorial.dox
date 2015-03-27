@@ -71,7 +71,7 @@ coarse-grain models whose balls represent pseudo-atoms. The programs
 computing the surface areas or the volume of such unions of balls rely
 on the same algorithms, and are grouped in the same package.
 
-\li Package \sfmcoarsegrain : Coarse graining molecular models. The
+\li Package \sfmballcovor : Coarse graining molecular models. The
 specification of a coarse-graining task may vary: one may want to
 coarse-grain a protein as a whole, or may want to coarse grain the
 lysines independently from the other amino-acids (e.g. to model
@@ -342,8 +342,8 @@ This multiplicity of choices imposes a specific processing to
 visualize an atom in its expanded solvent accessible
 representation. Consider for example \sbl_eql{C_{\alpha}} carbons to be
 visualized, upon being viewed identified by an application such as
-\sfminterface or \sfmsdencoding. The visualization instructions dumped by the
-application (\sfminterface or \sfmsdencoding) into the VMD file to be loaded by
+\sfmintervor or \sfmpatchencoding. The visualization instructions dumped by the
+application (\sfmintervor or \sfmpatchencoding) into the VMD file to be loaded by
 <em> Load state</em>, are as follows:
 
 \verbatim

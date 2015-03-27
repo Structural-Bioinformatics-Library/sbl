@@ -18,7 +18,7 @@ solvent accessible model.} */
 Surface areas and volumes of molecular models are fundamental
 quantities in structural bioinformatics, two models widely used being
 van der Waals and \sbl_ref{def-SAS-model, solvent accessible models}. These
-two models being defined as a union of balls, the applications of \sfmvolume
+two models being defined as a union of balls, the applications of \sfmvorlume
 computes the surface area and the volume of a model defined by a union
 of balls. The underlying algorithm partitions the volume into the
 restrictions of the balls to their respective Voronoi cells 
@@ -29,20 +29,20 @@ The surface area and volume computations are numerically challenging,
 due to the geometric constructions involved (see
 \sbl_ref{def-robust-geometric-software}).  Unlike all previous
 approaches which have systematically used fixed precision floating
-point (FP) calculations, applications of \sfmvolume advanced numerics (interval
+point (FP) calculations, applications of \sfmvorlume advanced numerics (interval
 arithmetic and calculations on degree two algebraic numbers) to \em
 certify the surface areas and volumes reported. That is, any results
 is returned in the form of an interval of FP numbers, which is
 certified to contain the true result. This strategy has been used to
 shown that (i) calculations based solely on FP numbers systematically
 incur errors --- of typically 20\%, and (ii) that the running time
-overhead of applications of \sfmvolume is of about two.
+overhead of applications of \sfmvorlume is of about two.
 
 The computation of restrictions being based on the
 \sbl_eql{\alpha}-complex of the balls processed, it is possible to compute
 along the way information on cavities of the model.
 
-To recap, the main features of \sfmvolume are as follows:
+To recap, the main features of \sfmvorlume are as follows:
 
 \li calculation of surface areas and volumes for a whole molecular model,
 or on a per ball basis.
@@ -350,7 +350,7 @@ The computation of Betti numbers is performed using the incremental algorithm fr
 \section sec-volume-code-workflow Programmer's Workflow
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-The applications of \sfmvolume described above are based upon generic C++
+The applications of \sfmvorlume described above are based upon generic C++
 classes, so that additional versions can easily be developed.
 
 In order to derive such versions, there are two important ingredients, that are the workflow class, and its traits class.

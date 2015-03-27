@@ -43,7 +43,7 @@ automate this task. The information returned is twofold, namely:
 These pieces of information provide a first indication on the various
 contacts between the molecules in presence, e.g. to selected
 interfaces to further investigate using the applications of
-\sfminterface.
+\sfmintervor.
 
 \sbl_comment{
 Recall in particular
@@ -87,7 +87,7 @@ number of connected components.
 
 \sbl_begin{remark}
 The bicolor and mediated edges correspond to tricolor interfaces as
-defined in \sfminterface.
+defined in \sfmintervor.
 \sbl_end{remark}
 
 
