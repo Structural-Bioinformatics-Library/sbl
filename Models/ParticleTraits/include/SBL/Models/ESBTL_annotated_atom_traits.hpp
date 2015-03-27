@@ -100,7 +100,6 @@ namespace SBL
     struct ESBTL_annotated_atom_with_epeck_traits;
     struct ESBTL_annotated_atom_with_epick_traits;
 
-
     /**
        \sbl_add_package_internal_class{ParticleTraits,
    
@@ -117,28 +116,63 @@ namespace SBL
       template <class System, class Point3>
       class T_Molecular_atom_with_annotations : public SystemItemsBase::template Atom_wrapper<System, Point3>::Type
       {
+ 
+      public:
+
+	typedef T_Molecular_atom_with_annotations<System, Point3>                     Self;
+
+	typedef typename SystemItemsBase::template Atom_wrapper<System, Point3>::Type Base;
+
       private:
+
 	Annotations m_annotations;
 
       public:
+  
+	template <class LineFormat,class ResidueType>
+	inline T_Molecular_atom_with_annotations(const LineFormat& line_format, const std::string& line, const ResidueType& res)
+	  : Base(line_format, line, res)
+	{
+	}
+  
+	inline T_Molecular_atom_with_annotations(void)
+	  : Base()
+	{
+	}
+  
+	template <class FT>
+	inline T_Molecular_atom_with_annotations(const FT& x, const FT& y, const FT& z)
+	  : Base(x, y, z)
+	{
+	}
 
-      //! Returns the annotations of the atom.
-      inline const Annotations& get_annotations()const
-      {
-	return this->m_annotations;
-      }
+	//! Returns the annotations of the atom.
+	inline const Annotations& get_annotations()const
+	{
+	  return this->m_annotations;
+	}
 
-      //! Returns the annotations of the atom.
-      inline Annotations& get_annotations()
-      {
-	return this->m_annotations;
-      }
-      };
+	//! Returns the annotations of the atom.
+	inline Annotations& get_annotations()
+	{
+	  return this->m_annotations;
+	}
+
+	friend class access;
+
+	template<class Archive>
+	inline void serialize(Archive& ar, const unsigned BOOST_PFTO int version)
+	{
+	  boost::serialization::serialize(ar, boost::serialization::base_object<Base>(*this), version);
+	  ar & boost::serialization::make_nvp("annotations", this->m_annotations);
+	}
+
+      };//end class T_Molecular_atom_with_annotations
 
   
       template <class System,class Point>
       struct Atom_wrapper{
-	typedef Molecular_atom<System,Point>  Type;
+	typedef T_Molecular_atom_with_annotations<System,Point>  Type;
       };       
     };
 

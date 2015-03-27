@@ -137,17 +137,6 @@ namespace boost
 	  ar & boost::serialization::make_nvp("charge", a.charge());
 	  int system_id = a.system_index();
 	  ar & boost::serialization::make_nvp("system_index", system_id);
-	  bool has_sse = (a.residue().chain().model().system().get_secondary_structure_element_of(a) != NULL);
-	  ar & boost::serialization::make_nvp("has_sse", has_sse);
-	  if(has_sse)
-	    {
-	      std::string sse_type;
-	      if(a.residue().chain().model().system().get_secondary_structure_element_of(a)->sse_type() == SystemItems::Secondary_structure_element::HELIX)
-		sse_type = "helix";
-	      else if(a.residue().chain().model().system().get_secondary_structure_element_of(a)->sse_type() == SystemItems::Secondary_structure_element::SHEET)
-		sse_type = "sheet";
-	      ar & boost::serialization::make_nvp("sse_type", sse_type);
-	    }
 	}
       else
 	{
