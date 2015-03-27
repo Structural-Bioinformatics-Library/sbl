@@ -18,8 +18,12 @@ int main(int argc, char *argv[])
   run_all_against_all(loader.get_data().begin(), loader.get_data().end(), std::back_inserter(lrmsds));
      
   for(unsigned i = 0; i < lrmsds.size(); i++)
-    for(unsigned j = 0; j < lrmsds[i].size(); j++)
-      out << i << " " << (i + j + 1) << " " << lrmsds[i][j] << std::endl;
+    {
+      for(unsigned j = 0; j < lrmsds[i].size(); j++)
+	out << lrmsds[i][j] << " ";
+      out << std::endl;
+    }
+  
 
   out.close();
   return 0;
