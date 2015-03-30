@@ -103,6 +103,7 @@ start(int argc, char *argv[])
 {
   this->m_workflow.parse_command_line(argc, argv);  
   this->m_workflow.start();  
+  this->save_new_transition_graph();
 }
 
 template <class Traits>
