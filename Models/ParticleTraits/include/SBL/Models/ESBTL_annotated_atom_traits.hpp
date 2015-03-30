@@ -146,6 +146,12 @@ namespace SBL
 	{
 	}
 
+	inline T_Molecular_atom_with_annotations(const Self& other)
+	  : Base(other),
+	    m_annotations(other.m_annotations)
+	{
+	}
+
 	//! Returns the annotations of the atom.
 	inline const Annotations& get_annotations()const
 	{
