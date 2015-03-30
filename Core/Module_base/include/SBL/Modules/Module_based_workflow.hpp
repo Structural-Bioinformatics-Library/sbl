@@ -1182,7 +1182,7 @@ namespace SBL
 	 "Prefix to add to all output file names.")
 	("uid,u",
 	 boost::program_options::value<bool>(&this->m_is_uid_prefix)->default_value(false)->implicit_value(true), 
-	 "Prefix to add to all output file names.");
+	 "Add a unique identifier to file prefixes based on local time.");
       
     }
 
