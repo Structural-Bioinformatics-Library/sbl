@@ -823,12 +823,12 @@ public:
             WP nonseq_prob_CTW = mixture_model[i].tree.CTW_prob();
 
             if(makeGraph) {
-                mixture_model[i].tree.naturalPrune();
-                mixture_model[i].tree.compute_votes(*cwg);
+                //mixture_model[i].tree.naturalPrune();
+                //mixture_model[i].tree.compute_votes(*cwg);
                 
                 //after CTW_prob, aposteriori probs are computed and can be used for computing the graph's weights
                 
-                //mixture_model[i].tree.compute_CTW_apost_CondProbs(*cwg,i);
+                mixture_model[i].tree.compute_CTW_apost_CondProbs(*cwg,i);
                 //mixture_model[i].tree.compute_CTW_apost_CondProbs_weighted_by_expecGain(cwg, removeGlobal, knownroot);
 
                 //DEBUG
@@ -1000,16 +1000,17 @@ public:
         ////////////////PERSISTENCE with CTW
         if(makeGraph) {
             if(apost_weights) {
-                //now posterior weights are computed we can finish the graph's weight computation
                 vector<WP> weights(iter_max);
+                //now posterior weights are computed we can finish the graph's weight computation
                 for(int i=0; i<iter_max; i++)
                     weights[i]=mixture_model[i].posterior_weight[CTW];
                 //weights[i]= WP(1)/WP(iter_max);//uniform weighting
                 cwg->computeTotalProb(weights);
             }
-            //else
-            //    cwg->normalize();
-
+            else{
+              
+                //cwg->normalize();
+            }
 
             //WP threshold=0.05; // discard edges with weight(probability) lower than 0.5
             //std::cout<<"DISCARDING EDGES WITH WEIGHT LOWER THAN "<<threshold<<std::endl;
@@ -1017,7 +1018,8 @@ public:
             //cwg.computePersistence();
             //cwg.print(std::cout);
             std::ofstream ofs(persistencefname.c_str());
-            cwg->print(ofs,true);
+            bool printVotes=false;
+            cwg->print(ofs,printVotes);
         }
         //////////////////////////////////
 
@@ -1060,6 +1062,8 @@ public:
         ///// here ends computation of expected gain per point with a posteriori dist
 
 
+        res.delta = delta;
+        res.split_size_threshold = split_size_threshold;
 
 
         res.ctw=true;
