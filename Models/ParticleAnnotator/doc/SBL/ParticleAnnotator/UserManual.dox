@@ -220,12 +220,12 @@ required functionalities, one may develop his/her own model of
 \sbl_ref_package{ParticleAnnotator} has the following two
 requirements:
 
-\li It must inherits from SBL::Modules::Loader_base, for the
-annotator to be able to load the annotations from a file; this
-requires to re-implement a number of virtual methods, as explained in
-the package \sbl_ref_package{Module_base} (e.g, the method
-SBL::Modules::Loader_base::load is re-implemented for loading the
-annotations into a map (key, annotation))
+\li If its is initialized from a file, it must inherits from
+SBL::Modules::Loader_base, for the annotator to be able to load the
+annotations; this requires to re-implement a number of virtual
+methods, as explained in the package \sbl_ref_package{Module_base}
+(e.g, the method SBL::Modules::Loader_base::load is re-implemented for
+loading the annotations into a map (key, annotation))
 
 \li It must be a functor with a unique argument, namely the particle
 to annotate; this functor is the method called for annotating the
