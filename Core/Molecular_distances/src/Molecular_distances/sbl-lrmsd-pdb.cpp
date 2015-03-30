@@ -45,7 +45,7 @@ int main(int argc, char *argv[])
   File_loader loader;
   bool list_values;
   parse_command_line(argc, argv, loader, list_values);
-  bool reading_ok = loader.load();
+  bool reading_ok = loader.load(true, std::cout);
   if(!reading_ok)
     return 1;
   std::vector<Conformation> conformations;
