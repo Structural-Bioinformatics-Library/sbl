@@ -723,7 +723,7 @@ class BM_NFO_set:
 
         ##Parse a string for determining the name of the option and its values
         def _add_option_from_string(self, string):
-                name_rem = re.search(r'^\s*(\w+)\s*$', string)
+                name_rem = re.search(r'^\s*([\-\w]+)\s*$', string)
                 nvp_rem = re.search(r'^\s*([^\(\)\s]+)\s+(.*)', string)
                 coupled_nvp_rem = re.search(r'^\s*\(([^\(\)]+)\)\s+(.*)', string)
                 if name_rem:

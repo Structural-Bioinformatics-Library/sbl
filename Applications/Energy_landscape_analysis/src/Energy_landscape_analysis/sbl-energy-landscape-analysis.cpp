@@ -13,6 +13,5 @@ int main(int argc, char *argv[])
 {
   Workflow workflow("sbl-energy-landscape-analysis", "");
   workflow.start(argc, argv);
-  workflow.save_new_transition_graph();
   return 0;
 }
