@@ -46,7 +46,7 @@ public:
 
   friend inline std::istream& operator>>(std::istream& in, Range_type& range)
   {
-    boost::regex r("(\\d+),(\\d+)");
+    boost::regex r("\\d+,\\d+");
     std::string s; 
     in >> s;
     // Do regex match and convert the interesting part to int.

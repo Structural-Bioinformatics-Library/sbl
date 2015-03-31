@@ -137,9 +137,9 @@ namespace SBL
       Packing_particle_oserialization
     {
       typename Alpha_complex::Vertex_handle  m_vertex;
-      double                                 m_volume; 
+      double                                 m_volume;
+      unsigned                               m_shelling; 
       double                                 m_radius;
-      unsigned                               m_shelling;
 
     public:
 

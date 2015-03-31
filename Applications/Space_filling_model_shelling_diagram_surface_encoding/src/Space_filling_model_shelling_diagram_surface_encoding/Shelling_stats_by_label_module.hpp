@@ -236,9 +236,11 @@ namespace SBL
 	  // for all cells (here balls i.e. particles) in the current shell
 	  for (typename Ball_shelling_forest::Cells_of_shell_iterator jt = this->m_ball_shelling_forest->cells_begin(*it); 
 	       jt != this->m_ball_shelling_forest->cells_end(*it); ++jt)
-	    if ((*(*jt))->is_partner())
+	    // if ((*(*jt))->is_partner())
+	    if ((*(*jt))->get_particle().is_partner())
 	      {
-		std::string str_label = ModuleTraits::Partner_labels_traits::to_string((*(*jt))->get_partner_label());
+		// std::string str_label = ModuleTraits::Partner_labels_traits::to_string((*(*jt))->get_partner_label());
+		std::string str_label = ModuleTraits::Partner_labels_traits::to_string((*(*jt))->get_particle().get_partner_label());
 		unsigned int shelling_order = this->m_ball_shelling_forest->get_shelling_order_of_cell(*jt);
 		// For a given label, a vector contains the number of
 		// particles with shelling order corresponding to

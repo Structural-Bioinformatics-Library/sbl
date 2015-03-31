@@ -264,8 +264,8 @@ namespace SBL
 	    //	  if (this->m_is_in_patch((*it).face()) && this->m_is_in_patch((*opposite).face()))
 	  if ((*this->m_is_in_patch)(it->face()))
 	    {
-	      std::string label1 = ModuleTraits::Partner_labels_traits::to_string(it->face()->get_dual_simplex()->get_partner_label());
-	      std::string label2 = ModuleTraits::Partner_labels_traits::to_string(opposite->face()->get_dual_simplex()->get_partner_label());
+	      std::string label1 = ModuleTraits::Partner_labels_traits::to_string(it->face()->get_dual_simplex()->get_particle().get_partner_label());
+	      std::string label2 = ModuleTraits::Partner_labels_traits::to_string(opposite->face()->get_dual_simplex()->get_particle().get_partner_label());
 	      int labels_cmp_value = label1.compare(label2);
 	      // reorder
 	      if(labels_cmp_value > 0){

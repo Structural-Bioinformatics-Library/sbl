@@ -61,7 +61,8 @@ public:
   
   typename PartnerLabelsTraits::Label    m_label_other;
   
-  std::set<typename Molecular_structure_classifier::Particle_handle_with_order> m_particles;
+  // std::set<typename Molecular_structure_classifier::Vertex_handle_with_order> m_particles;
+  std::set<typename Molecular_model_classifier::Vertex_handle_with_order> m_particles;
 
  public:
 
