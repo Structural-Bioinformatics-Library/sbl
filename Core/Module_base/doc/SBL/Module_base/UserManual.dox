@@ -159,7 +159,7 @@ file is printed on the standard output.
 
 \li <b>--output-prefix</b> : if specified with an argument, it will put the specified prefix to all output files; if not specified, it will generate an output prefix based on the SBL::Modules::Module_base::get_output_prefix method of each registered module.
 
-\li \toblue{<b>--uid</b> : it adds to the end of the output prefix a unique identifier, corresponding to the local date and time, at micro-seconds scale.
+\li \toblue{<b>--uid</b> : it adds to the end of the output prefix a unique identifier, corresponding to the local date and time, at micro-seconds scale.}
 
 The two latter options add a common prefix to all output files of a
 run of a program, identifying the output of a process. There are six

@@ -164,6 +164,7 @@ namespace SBL
       inline T_Generic_annotator(void)
 	: Base()
       {
+	Base::set_loader_instance_name(GetOptionDisplayName()());
       }
 
       inline ~T_Generic_annotator(void)
@@ -179,8 +180,7 @@ namespace SBL
 
       inline boost::program_options::options_description add_options(void)const
       {
-	GetOptionDisplayName get;
-	boost::program_options::options_description options(get().c_str());
+	boost::program_options::options_description options(Base::get_loader_instance_name().c_str());
 	this->set_options(options);
 	return options;
       }
@@ -230,6 +230,14 @@ namespace SBL
 	  }
 	in.close();
 	return true;
+      }
+
+      inline Base* get_annotator(const std::string& name)
+      {
+	if(Base::get_loader_instance_name().compare(name) == 0)
+	  return this;
+	else
+	  return NULL;
       }
 
       inline std::string get_name(void)const

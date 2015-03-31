@@ -198,6 +198,22 @@ is possible to compose with the class
 SBL::Models::T_Particle_annotator_collector itself for using more than
 two annotations at once.
 
+\toblue{
+The annotators in a collection may be initialized either from
+annotations' files or C++ data structures: in the first case, the
+class SBL::Models::T_Particle_annotator_collector collects all the
+options from all its annotators, load the corresponding files and
+initialize the corresponding annotators. In the second case, it is
+possible to access to all individual annotators through the methods
+SBL::Models::T_Particle_annotator_collector::get_annotator_1 and
+SBL::Models::T_Particle_annotator_collector::get_annotator_2. However,
+it is not convenient to name the modules by their template ordering:
+each annotator being a model of SBL::Modules::Loader_base, they all
+have a (mutable) loader instance name, that is a name identifying the
+loader. Then, the method
+SBL::Models::T_Particle_annotator_collector::get_annotator returns an
+annotator by looking for his loader instance name.}
+
 Note that some annotations have dependencies with one another. 
 For example the class
 SBL::Models::T_Radius_annotator_for_particles_with_annotated_name
@@ -205,11 +221,9 @@ requires that the  particle has an annotated name. For this reason, there
 is an ordering induced by the order of the template parameters of the
 class SBL::Models::T_Particle_annotator_collector : the first
 annotator is always called before the second one. In the case of
-SBL::Models::T_Radius_annotator_for_particles_with_annotated_name, one
+SBL::Models::T_Radius_annotator_for_particles_with_annotated_name , one
 must set first the annotated name (first template parameter), then
 the radius (second template parameter).
-
-\tored{above: is mentioning the file still valid?}
 
 \section sec-particle-annotator-contrib Programmer's guide: Defining New Annotators
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
@@ -220,16 +234,27 @@ required functionalities, one may develop his/her own model of
 \sbl_ref_package{ParticleAnnotator} has the following two
 requirements:
 
-\li If its is initialized from a file, it must inherits from
-SBL::Modules::Loader_base, for the annotator to be able to load the
-annotations; this requires to re-implement a number of virtual
+\li \toblue{If must inherits from SBL::Modules::Loader_base, even if the
+annotations are not loaded from a file (e.g, they are loaded from a
+C++ data structure); this requires to re-implement a number of virtual
 methods, as explained in the package \sbl_ref_package{Module_base}
 (e.g, the method SBL::Modules::Loader_base::load is re-implemented for
-loading the annotations into a map (key, annotation))
+loading the annotations into a map (key, annotation))}
 
-\li It must be a functor with a unique argument, namely the particle
+\li \toblue{It must be a functor with a unique argument, namely the particle
 to annotate; this functor is the method called for annotating the
 input particle -- it builds a key from the particle and looks for the
-corresponding annotation in a map loaded from an annotation file.
+corresponding annotation in a map loaded from an annotation file or a
+C++ data structure.}
+
+\li \toblue{It must define the method
+SBL::Models::T_Particle_annotator_collector::get_annotator for
+identifying in an easy way the annotators in a collection, as
+explained in section \ref sec-particle-annotator-using-multiple. Note
+that the method
+SBL::Models::T_Particle_annotator_collector::get_annotator returns a
+pointer on a object of type SBL::Modules::Loader_base : it is the null
+pointer if the instance was not found, and a pointer over the
+annotator otherwise.}
 
 \sbl_end_package_user_manual{ParticleAnnotator} */

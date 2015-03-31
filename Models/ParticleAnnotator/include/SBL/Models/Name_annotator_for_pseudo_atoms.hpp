@@ -145,6 +145,7 @@ namespace SBL
       inline T_Name_annotator_for_pseudo_atoms(void)
 	: Base()
       {
+	Base::set_loader_instance_name("Namer Annotator");
       }
 
       inline ~T_Name_annotator_for_pseudo_atoms(void)
@@ -160,7 +161,7 @@ namespace SBL
 
       inline boost::program_options::options_description add_options(void)const
       {
-	boost::program_options::options_description options("Name Annotator");
+	boost::program_options::options_description options(Base::get_loader_instance_name().c_str());
 	this->set_options(options);
 	return options;
       }
@@ -215,6 +216,14 @@ namespace SBL
       inline std::string get_name(void)const
       { 
 	return "SBL::Models::T_Name_annotator_for_pseudo_atoms";
+      }
+
+      inline Base* get_annotator(const std::string& name)
+      {
+	if(name.compare(Base::get_loader_instance_name()) == 0)
+	  return this;
+	else
+	  return NULL;
       }
 
       std::string operator[](const std::string& name)const

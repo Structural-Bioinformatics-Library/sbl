@@ -99,6 +99,7 @@ namespace SBL
       inline T_Particle_annotator_collector(void)
 	: Base()
       {
+	Base::set_loader_instance_name("Particle Annotator");
       }
 
       inline ~T_Particle_annotator_collector(void)
@@ -115,6 +116,24 @@ namespace SBL
 	return this->m_annotator_2;
       }
 
+      inline Base* get_annotator(const std::string& name)
+      {
+	Base* annotator = NULL;
+	if(Base::get_loader_instance_name().c_str().compare(name) == 0)
+	  return this;
+	else
+	  {
+	    annotator = this->m_annotator_1.get_annotator(name);
+	    if(annotator != NULL)
+	      return annotator;
+	    annotator = this->m_annotator_2.get_annotator(name);
+	    if(annotator != NULL)
+	      return annotator;
+	  }
+
+	return annotator;
+      }
+
       inline bool set_options(boost::program_options::options_description& options)const
       {
 	bool b1 = this->m_annotator_1.set_options(options);
@@ -124,7 +143,7 @@ namespace SBL
 
       inline boost::program_options::options_description add_options(void)const
       {
-	boost::program_options::options_description options("Particle Annotator");
+	boost::program_options::options_description options(Base::get_loader_instance_name().c_str());
 	this->set_options(options);
 	return options;
       }
