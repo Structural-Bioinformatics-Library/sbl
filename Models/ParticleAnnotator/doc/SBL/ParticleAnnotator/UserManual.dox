@@ -257,4 +257,10 @@ pointer on a object of type SBL::Modules::Loader_base : it is the null
 pointer if the instance was not found, and a pointer over the
 annotator otherwise.}
 
+\section sec-particle-annotator-examples Examples
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+\section sec-particle-annotator-examples-use Examples
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
 \sbl_end_package_user_manual{ParticleAnnotator} */
