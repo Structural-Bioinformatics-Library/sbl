@@ -146,8 +146,9 @@ annotations file for its initialization.
 
 (ii) It is an optional annotation since it is only used as
 post-processing, but SSE information are contained in PDB files and
-are loaded with the particles. Therefore, each particle will be
-naturally decorated by its SSE in the output files.
+are loaded with the particles, so that it is treated as a compulsory
+annotation. Therefore, each particle will be naturally decorated by
+its SSE in the output files.
 
 (iii) It is an optional annotation since it is only used as
 post-processing, and is it not contained in loaded C++ data

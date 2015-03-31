@@ -1,5 +1,6 @@
 //! \sbl_add_executable_to_Applications{sbl-vorlume-pdb.exe, Computes the volume of a molecular complex from a PDB file, Space_filling_model_surface_volume}
 
+#include <SBL/Models/Generic_annotator.hpp>
 #include <SBL/Models/Default_annotated_atom_traits.hpp>
 #include <SBL/Models/PDB_file_loader.hpp>
 #include <SBL/CSB/Alpha_complex_of_molecular_model.hpp>
@@ -11,7 +12,23 @@
 typedef SBL::Models::Default_annotated_atom_with_epick_traits             Particle_traits;
 typedef SBL::Models::T_PDB_file_loader<Particle_traits::Molecular_system> File_loader;
 
-typedef Particle_traits::Annotator_default                                Annotations_loader;
+//typedef Particle_traits::Annotator_default                                Annotations_loader;
+typedef Particle_traits::Annotator_default                                Annotator_base;
+
+struct Set_annotation
+{
+  template <class Particle>
+  void operator()(Particle& p)const{}
+  template <class Particle, class Annotation>
+  void operator()(Particle& p, Annotation& a)const{}
+};
+struct Get_short_name
+{
+  std::string operator()(void) {return "Bidon Annotator";}
+};
+typedef SBL::Models::T_Generic_annotator_without_file<Set_annotation, Get_short_name> Annotator_bidon;
+
+typedef SBL::Models::T_Particle_annotator_collector<Annotator_bidon, Annotator_base> Annotations_loader;
 
 typedef SBL::CSB::T_Alpha_complex_of_molecular_model<Particle_traits>     Alpha_complex;
 
