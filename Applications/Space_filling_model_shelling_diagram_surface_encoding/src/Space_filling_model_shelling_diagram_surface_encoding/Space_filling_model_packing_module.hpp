@@ -138,8 +138,8 @@ namespace SBL
     {
       typename Alpha_complex::Vertex_handle  m_vertex;
       double                                 m_volume; 
-      double                                 m_radius;
       unsigned                               m_shelling;
+      double                                 m_radius;
 
     public:
 
