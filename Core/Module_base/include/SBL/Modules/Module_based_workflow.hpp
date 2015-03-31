@@ -69,6 +69,11 @@
 #include <boost/graph/graphviz.hpp>
 #endif
 
+#ifndef _BOOST_DATE_TIME_POSIX_TIME_POSIX_TIME_HPP_
+#define _BOOST_DATE_TIME_POSIX_TIME_POSIX_TIME_HPP_
+#include <boost/date_time/posix_time/posix_time.hpp>
+#endif
+
 #ifndef _CGAL_TIMER_H_
 #define _CGAL_TIMER_H_
 #include <CGAL/Timer.h>
@@ -346,6 +351,13 @@ namespace SBL
 
       //! Default output prefix, that is a base for an output prefix.
       std::string                                                       m_default_output_prefix;
+
+      //! Tag checking that the Unique ID prefix is added.      
+      bool                                                              m_is_uid_prefix;
+
+      //! Unique ID prefix, that is composed of the data of run of the
+      //! program with its pid.
+      std::string                                                       m_uid_prefix;
 
       //! Output prefix, that is the output prefix to be added to all the files.
       std::string                                                       m_output_prefix;
@@ -862,6 +874,8 @@ namespace SBL
 	m_is_log(false),
 	m_log_file(NULL),
 	m_default_output_prefix(""),
+	m_is_uid_prefix(false),
+	m_uid_prefix(""),
 	m_output_directory("."),
       m_is_colored_log(false)
 
@@ -1104,16 +1118,17 @@ namespace SBL
     std::string 
     T_Module_based_workflow<Dummy>::get_output_prefix(void)const
     {
+      std::string prefix;
       if(!this->is_implicit_output_prefix())
 	{
 	  if(this->m_default_output_prefix.compare("") == 0)
-	    return this->get_output_directory() + "/" + this->m_application_name + "_";
+	    prefix = this->get_output_directory() + "/" + this->m_application_name + "_";
 	  else
-	    return this->get_output_directory() + "/" + this->m_default_output_prefix  + "_";
+	    prefix = this->get_output_directory() + "/" + this->m_default_output_prefix  + "_";
 	}
       else  
 	{
-	  std::string prefix = this->get_output_directory() + "/" + this->m_application_name + "_" + this->m_output_prefix;
+	  prefix = this->get_output_directory() + "/" + this->m_application_name + "_";
 	  
 
 	  for(typename Workflow_graph_traits::vertex_iterator
@@ -1122,9 +1137,11 @@ namespace SBL
 	      prefix += this->m_graph[*it].loader->get_output_prefix();
 	    else if(this->m_graph[*it].module != NULL)
 	      prefix += this->m_graph[*it].module->get_output_prefix();
-	      
-	  return prefix;
 	}
+	      
+      if(this->m_is_uid_prefix)
+	prefix += "_" + this->m_uid_prefix + "_";
+      return prefix;
     }
 
     template <class Dummy>
@@ -1262,7 +1279,10 @@ namespace SBL
 	 "Output directory containing the output files (default is current).")
 	("output-prefix,o",
 	 boost::program_options::value<std::string>(&this->m_default_output_prefix)->default_value("")->implicit_value("IMPLICIT"), 
-	 "Prefix to add to all output file names.");
+	 "Prefix to add to all output file names.")
+	("uid,u",
+	 boost::program_options::value<bool>(&this->m_is_uid_prefix)->default_value(false)->implicit_value(true), 
+	 "Add a unique identifier to file prefixes based on local time.");
       
     }
 
@@ -1855,6 +1875,15 @@ namespace SBL
 	  std::cout << this->get_helper() << std::endl;
 	  std::cout << *Self::get_options() << std::endl;
 	  exit(EXIT_SUCCESS);
+	}
+      
+      if(this->m_is_uid_prefix)
+	{
+	  
+	  this->m_uid_prefix = boost::posix_time::to_iso_string(boost::posix_time::microsec_clock::local_time());
+	  std::size_t pos = this->m_uid_prefix.find(".");
+	  if(pos != std::string::npos)
+	    this->m_uid_prefix = this->m_uid_prefix.replace(pos, 1, "");
 	}
       
       if(this->m_print_workflow)
