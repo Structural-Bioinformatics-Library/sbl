@@ -64,7 +64,7 @@ An application package defines a set of utilities i.e. computer
 programs solving related problems, or solving the same problems with
 different algorithms.  We illustrate this on two examples:
 
-\li Package \sfmvorlume : Computing molecular surfaces and volumes for
+\li Package \vorlumepack : Computing molecular surfaces and volumes for
 space filling models.  van der Waals or Solvent Accessible Models are
 space filling models defined by union of balls, and so are
 coarse-grain models whose balls represent pseudo-atoms. The programs

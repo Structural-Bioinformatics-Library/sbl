@@ -1971,11 +1971,14 @@ ALIASES                += "bifED=sbl-bif-domains-atomic.exe"
 ########################################
 
 #Shortcut to the main page of Vorlume
-ALIASES                += "sfmvorlume=\sbl_ref_package{Space_filling_model_surface_volume}"
+# sfmvorlume -> vorlumepack
+ALIASES                += "vorlumepack=\sbl_ref_package{Space_filling_model_surface_volume}"
 
 #Names of the executables
-ALIASES                += "vorlumeEP=sbl-vorlume-pdb.exe"
-ALIASES                += "vorlumeET=sbl-vorlume-txt.exe"
+# vorlumeEP -> vorlumeexepdb
+# vorlumeET -> vorlumeexetxt
+ALIASES                += "vorlumeexepdb=sbl-vorlume-pdb.exe"
+ALIASES                += "vorlumeexetxt=sbl-vorlume-txt.exe"
 
 # Vorshell
 ########################################
