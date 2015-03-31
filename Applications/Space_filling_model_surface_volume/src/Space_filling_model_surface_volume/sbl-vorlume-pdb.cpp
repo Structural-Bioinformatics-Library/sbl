@@ -12,37 +12,7 @@
 typedef SBL::Models::Default_annotated_atom_with_epick_traits             Particle_traits;
 typedef SBL::Models::T_PDB_file_loader<Particle_traits::Molecular_system> File_loader;
 
-//typedef Particle_traits::Annotator_default                                Annotations_loader;
-typedef Particle_traits::Annotator_default                                Annotator_base;
-
-struct Set_annotation
-{
-  template <class Particle>
-  void operator()(Particle& p)const{}
-  template <class Particle, class Annotation>
-  void operator()(Particle& p, Annotation& a)const{}
-};
-struct Get_short_name
-{
-  std::string operator()(void) {return "Bidon Annotator";}
-};
-typedef SBL::Models::T_Generic_annotator_without_file<Set_annotation, Get_short_name> Annotator_bidon;
-
-typedef SBL::Models::T_Particle_annotator_collector<Annotator_bidon, Annotator_base> Annotations_loader;
-
-typedef SBL::CSB::T_Alpha_complex_of_molecular_model<Particle_traits>     Alpha_complex;
-
-struct Alpha_complex_input_builder 
-{
-  template <class AlphaComplexModule>
-  void operator()(File_loader& loader, AlphaComplexModule& module)
-  {
-    assert(loader.get_data().has_model(loader.get_model_number()));
-    Particle_traits::Default_atoms_builder()(loader.get_data().get_model(loader.get_model_number()), 
-					     std::back_inserter(*module.get_particles())); 
-  }
-
-};
+typedef Particle_traits::Annotator_default                                Annotations_loader;
 
 typedef T_Space_filling_model_surface_volume_traits<File_loader, Annotations_loader, 
 						    Particle_traits::Particle_type, 
