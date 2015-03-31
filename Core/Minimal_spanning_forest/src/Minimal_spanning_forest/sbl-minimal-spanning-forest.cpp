@@ -144,14 +144,15 @@ int main(int argc, char *argv[])
   std::ofstream out1(name1.c_str());
   // std::ofstream out1("_edges_msf.txt");
 
-  FT total_weight_msf = 0.0;
-
   int degrees[num_source_vertices];
   for(int i = 0 ; i < num_source_vertices ; i++) {
     degrees[i] = 0;
   }
   
-  // FT minimum_bipartite_edge = 100.0;
+  FT total_weight_msf = 0.0;
+  FT left_weight_msf = 0.0;
+  FT right_weight_msf = 0.0;
+ 
   for(std::vector<Edge>::iterator it = msf.begin() ; it != msf.end() ; ++it)
     {
       Edge e = *it;
@@ -169,10 +170,12 @@ int main(int argc, char *argv[])
 	index_2 = index_2 - num_source_vertices;
 	out1 << "u " << index_1 << " v " << index_2 << " " << boost::get(boost::edge_weight, G, e) << std::endl;
 	degrees[index_1] = degrees[index_1] + 1;
+	left_weight_msf = left_weight_msf + boost::get(boost::edge_weight, G, e);
       } else {
 	index_1 = index_1 - num_source_vertices;
 	out1 << "u " << index_2 << " v " << index_1 << " " << boost::get(boost::edge_weight, G, e) << std::endl;
 	degrees[index_2] = degrees[index_2] + 1;
+	right_weight_msf = right_weight_msf + boost::get(boost::edge_weight, G, e);
       }
     }
 
@@ -185,6 +188,8 @@ int main(int argc, char *argv[])
   out2 << "Num_demand_vertices: " << num_demand_vertices << std::endl;
   out2 << "Total_weight_of_MSF: " << total_weight_msf << std::endl;
   out2 << "Average_weight_of_MSF: " << total_weight_msf/msf.size() << std::endl;
+  out2 << "Left_average_weight_of_MSF: " << left_weight_msf/num_source_vertices << std::endl;
+  out2 << "Right_average_weight_of_MSF: " << right_weight_msf/num_demand_vertices << std::endl;
   out2.close();
 
   std::string name3 = "sbl-MSF_" + loader.get_output_prefix() + "_degree_source_msf.txt";
