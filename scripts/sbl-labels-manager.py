@@ -58,16 +58,17 @@ class SBL_package_doc_manager:
         
         ## \sbl_start_package_user_manual{Buried_surface_area}
         #re_pack = re.compile(r'sbl_start_package_user_manual{(.*)}')
-        re_pack = re.compile("sbl_start_package_user_manual{(.*)}")
+        re_pack = re.compile("/sbl/([^/]+)/.*sbl_start_package_user_manual{(.*)}")
 
 
         if self.options.package_labels:
-            ack_cmd = "ack -i --ackrc %s/ackrc_sbl.txt  --type=%s sbl_start_package_user_manual %s" % (self.output_dir, self.options.file_type, root_dir)
+            ack_cmd = "ack --nocolor -i --ackrc %s/ackrc_sbl.txt  --type=%s sbl_start_package_user_manual %s" % (self.output_dir, self.options.file_type, root_dir)
             print ack_cmd
 
             fp = open("%s/sbl-dico-abels.txt" % self.output_dir, "w")
             for line in os.popen(ack_cmd).readlines():
                 line = line[:-1]
+                #print line
                 # \sbl_start_package_user_manual{ParticleAnnotator}
 
                 # http://stackoverflow.com/questions/7491604/python-regex-capture-only-certain-text
