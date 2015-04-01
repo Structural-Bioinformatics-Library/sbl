@@ -62,10 +62,11 @@ class SBL_package_doc_manager:
 
 
         if self.options.package_labels:
-            ack_cmd = "ack --nocolor -i --ackrc %s/ackrc_sbl.txt  --type=%s sbl_start_package_user_manual %s" % (self.output_dir, self.options.file_type, root_dir)
+            ack_cmd = "ack --nocolor -i --ackrc %s/ackrc_sbl.txt  --type=dox sbl_start_package_user_manual %s" % (self.output_dir, root_dir)
             print ack_cmd
 
-            fp = open("%s/sbl-dico-abels.txt" % self.output_dir, "w")
+            classified_packages = {}
+
             for line in os.popen(ack_cmd).readlines():
                 line = line[:-1]
                 #print line
@@ -74,17 +75,20 @@ class SBL_package_doc_manager:
                 # http://stackoverflow.com/questions/7491604/python-regex-capture-only-certain-text
                 rem_pack = re_pack.search(line)
                 if rem_pack:
-                    fp.write("%s\n" % rem_pack.group(1))
+                    if rem_pack.group(1) not in classified_packages.keys():
+                        classified_packages[rem_pack.group(1)] = []
+                    classified_packages[rem_pack.group(1)].append(rem_pack.group(2))
+
+
+            fp = open("%s/sbl-dico-abels.txt" % self.output_dir, "w")
+            for key in classified_packages.keys():
+                fp.write("\n%s\n\n" % (key))
+                for value in classified_packages[key]:
+                    fp.write("   %s\n" % (value))
             fp.close()
 
-# Core
+            print "Output labels in %s/sbl-dico-abels.txt" % self.output_dir
 
-# Models
-
-# Aplplications
-#  toto
-#  titi
-#  tata
 
 #i################################################################################
     def run(self):
