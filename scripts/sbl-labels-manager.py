@@ -58,10 +58,36 @@ class SBL_package_doc_manager:
         
         ## \sbl_start_package_user_manual{Buried_surface_area}
         #re_pack = re.compile(r'sbl_start_package_user_manual{(.*)}')
+        re_group = re.compile("defgroup\s+(\S+)\s+(.+)")
         re_pack = re.compile("/sbl/([^/]+)/.*sbl_start_package_user_manual{(.*)}")
 
 
         if self.options.package_labels:
+
+            fp = open("%s/sbl-dico-labels.txt" % self.output_dir, "w")
+
+            #High level:
+            fp.write("#High Level Labels\n\n")
+
+            ack_cmd = "ack --nocolor -i \"defgroup\" %s/doc/SBL/sbl-packages-overview.dox" % (self.getenv("SBL_DIR"))
+            print ack_cmd
+
+            for line in os.popen(ack_cmd).readlines():
+                line = line[:-1]
+                # http://stackoverflow.com/questions/7491604/python-regex-capture-only-certain-text
+                rem_group = re_group.search(line)
+                if rem_group:
+                    fill_blank = ""
+                    for i in range(30 - len(rem_group.group(2))):
+                        fill_blank += " "
+                    fp.write("%s%s%s\n" % (rem_group.group(2), fill_blank, rem_group.group(1)))
+            
+
+
+            
+            #Package level:
+            fp.write("\n#Package Level Labels\n\n")
+
             ack_cmd = "ack --nocolor -i --ackrc %s/ackrc_sbl.txt  --type=dox sbl_start_package_user_manual %s" % (self.output_dir, root_dir)
             print ack_cmd
 
@@ -80,14 +106,13 @@ class SBL_package_doc_manager:
                     classified_packages[rem_pack.group(1)].append(rem_pack.group(2))
 
 
-            fp = open("%s/sbl-dico-abels.txt" % self.output_dir, "w")
             for key in classified_packages.keys():
                 fp.write("\n%s\n\n" % (key))
                 for value in classified_packages[key]:
                     fp.write("   %s\n" % (value))
             fp.close()
 
-            print "Output labels in %s/sbl-dico-abels.txt" % self.output_dir
+            print "Output labels in %s/sbl-dico-labels.txt" % self.output_dir
 
 
 #i################################################################################
