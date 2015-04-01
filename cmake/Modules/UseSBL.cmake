@@ -6,8 +6,8 @@
 # 
 
 #If Win32, forbids the use of some packages(like Hierarchical Serialization)
-if(${WIN32})
-    add_definitions(-DUSE_WIN32)
+if(${WIN32} OR ${WIN64})
+    add_definitions(-DWINDOWS_PLATFORM)
 endif()
 
 

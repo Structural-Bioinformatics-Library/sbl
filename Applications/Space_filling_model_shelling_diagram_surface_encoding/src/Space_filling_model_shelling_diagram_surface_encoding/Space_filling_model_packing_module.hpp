@@ -324,8 +324,12 @@ namespace SBL
     {
       std::string file_name = prefix + "_packing.xml";
       std::ofstream out(file_name.c_str());
+#ifndef WINDOWS_PLATFORM
       SBL::IO::T_Hierarchical_serialization_xml_oarchive<typename Alpha_complex::Particle_vertex>* xml = 
 	new SBL::IO::T_Hierarchical_serialization_xml_oarchive<typename Alpha_complex::Particle_vertex>(out);
+#else
+      boost::archive::xml_oarchive* xml = new boost::archive::xml_oarchive(out);
+#endif
   
       Packing_oserialization packing(this->m_ball_shelling_forest, this->m_volume);
       *xml << boost::serialization::make_nvp("packing", packing);
