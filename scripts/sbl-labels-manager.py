@@ -65,6 +65,7 @@ class SBL_package_doc_manager:
             ack_cmd = "ack -i --ackrc %s/ackrc_sbl.txt  --type=%s sbl_start_package_user_manual %s" % (self.output_dir, self.options.file_type, root_dir)
             print ack_cmd
 
+            fp = open("%s/sbl-dico-abels.txt" % self.output_dir, "w")
             for line in os.popen(ack_cmd).readlines():
                 line = line[:-1]
                 # \sbl_start_package_user_manual{ParticleAnnotator}
@@ -72,7 +73,8 @@ class SBL_package_doc_manager:
                 # http://stackoverflow.com/questions/7491604/python-regex-capture-only-certain-text
                 rem_pack = re_pack.search(line)
                 if rem_pack:
-                    print "Found <",rem_pack.group(1),">"
+                    fp.write("%s\n" % rem_pack.group(1))
+            fp.close()
 
 # Core
 
