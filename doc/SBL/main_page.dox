@@ -14,8 +14,7 @@ provide high level concepts and methods to foster our understanding of
 the relationship between the structure and the function of
 macro-molecules and their complexes,
 
-\tored{The SBL runs on most
-Unix systems (Linux and MacOS), and also on Windows.}
+The SBL runs on most Unix systems (Linux and MacOS), and also on Windows.
 
 Its design is meant to accommodate both the variety of models coding
 the physical and chemical properties of macro-molecular systems, and
@@ -152,9 +151,9 @@ discretion, for private purposes. But distributing these changes or
 doing business is forbidden.  However, novel capabilities matching the
 design choices of the library will be welcome.
 
-\tored{ref to this system? also, of major in only for a group of applis, we shall saturate soon}
-
-The version of \SBL is made of three numbers:
+\toblue{The version of \SBL is made of three numbers (see <a
+href="http://en.wikipedia.org/wiki/Software_versioning">Software
+versioning</a> wikipedia page for more complete explanations):}
 
 \li first the major version number, corresponding, e.g.,  to the release of a
 new group of applications (e.g \ref sbl-applications-sfm)
@@ -167,11 +166,9 @@ sbl-models or \ref sbl-core.
 of existing packages or applications (e.g for adding a model, or
 fixing a bug).
 
-\tored{plug links to web site}
-
-The source code is  distributed from the <a
-href="http://sbl.inria.fr/downloads">download page of the SBL
-web-site</a>.
+The source code is distributed from the <a
+href="http://sbl.inria.fr/downloads">download</a> page of the <a
+href="http://sbl.inria.fr"> SBL web-site</a>.
 
 Bugzilla is used to handle user's feedback and bug tracking.  
 
