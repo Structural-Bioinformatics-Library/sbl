@@ -73,8 +73,6 @@ atom types, say polar or charged.
 Such annotations can be loaded in two ways: from a file, or from a
 data structure present in main memory. We now detail these two options.
 
-\tored{I do not see the second option}
-
 <b>Compulsory annotations: file format.</b> A file specifying the
 annotations can be loaded by the application.  Note that the header,
 if any, is specific to the annotator loading this file; that is, the
@@ -90,6 +88,12 @@ Caro 1.76
 ...
 \endverbatim
 
+\toblue{<b>Compulsory annotations: data structure loading.</b> In case
+annotations can be loaded from a data structure, the loader has to
+specify a method for initializing which data structure is used for
+loading the annotations. This method is specific to each
+annotator. Then, if no file is given, the annotations will be loaded
+from the input data structure instead of a file.}
 
 \subsection subsec-particle-annotator-optional Optional annotations
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
@@ -102,8 +106,6 @@ below):
 \li the name of the annotation: it is a simple string (one word
 without space character) that identifies the set of annotations in the
 file.
-
-\tored{minus char not used}
 
 \li the composition of the key: it is a combination of hierarchical
 information separated by the minus character; this allows to specify
@@ -157,19 +159,20 @@ are loaded with the particles. Thus, SSE annotations are treated as a
 compulsory annotation -- in particular each particle will be naturally
 decorated by its SSE in the output files.
 
-\tored{
 (iii) An optional annotation, since it is only used as
 post-processing. Since this information is not present in PDB files, a
 file must be passed which specifies the hydrophobic properties of
-atoms/particles.}
+atoms/particles.
 
 \tored{do we have an example file specifying these props in the SBL?}
+\toblue{not yet, I will ask Simon ?}
 
 \section sec-particle-annotator-prog Programmer's guide : Using Annotators
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 
-\tored{are we talking about compuls. or optional annotations?}
+\toblue{In this section, we show how to use and compose existing
+annotators, that are either compulsory or optional.}  
 
 \subsection sec-particle-annotator-using-simple Simple Annotator
 
