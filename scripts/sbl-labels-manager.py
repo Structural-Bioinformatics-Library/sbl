@@ -58,7 +58,8 @@ class SBL_package_doc_manager:
         
         ## \sbl_start_package_user_manual{Buried_surface_area}
         #re_pack = re.compile(r'sbl_start_package_user_manual{(.*)}')
-        re_group = re.compile("defgroup\s+(\S+)\s+(.+)")
+        re_group = re.compile("\\\\defgroup\s+(\S+)\s+(.+)")
+        re_page = re.compile("\\\\page\s+(\S+)\s+(.+)")
         re_pack = re.compile("/sbl/([^/]+)/.*sbl_start_package_user_manual{(.*)}")
 
 
@@ -69,18 +70,30 @@ class SBL_package_doc_manager:
             #High level:
             fp.write("#High Level Labels\n\n")
 
-            ack_cmd = "ack --nocolor -i \"defgroup\" %s/doc/SBL" % (self.getenv("SBL_DIR"))
+            ack_cmd = "ack --nocolor  --ackrc %s/ackrc_sbl.txt --type=dox -i \"defgroup\" %s/doc/SBL" % (self.output_dir, self.getenv("SBL_DIR"))
             print ack_cmd
 
             for line in os.popen(ack_cmd).readlines():
                 line = line[:-1]
-                # http://stackoverflow.com/questions/7491604/python-regex-capture-only-certain-text
                 rem_group = re_group.search(line)
                 if rem_group:
                     fill_blank = ""
-                    for i in range(30 - len(rem_group.group(2))):
+                    for i in range(50 - len(rem_group.group(2))):
                         fill_blank += " "
                     fp.write("%s%s%s\n" % (rem_group.group(2), fill_blank, rem_group.group(1)))
+
+            ack_cmd = "ack --nocolor  --ackrc %s/ackrc_sbl.txt --type=dox -i \"page\" %s/doc/SBL" % (self.output_dir, self.getenv("SBL_DIR"))
+            print ack_cmd
+
+            for line in os.popen(ack_cmd).readlines():
+                line = line[:-1]
+                
+                rem_page = re_page.search(line)
+                if rem_page:
+                    fill_blank = ""
+                    for i in range(50 - len(rem_page.group(2))):
+                        fill_blank += " "
+                    fp.write("%s%s%s\n" % (rem_page.group(2), fill_blank, rem_page.group(1)))
             
 
 
@@ -88,7 +101,7 @@ class SBL_package_doc_manager:
             #Package level:
             fp.write("\n#Package Level Labels\n\n")
 
-            ack_cmd = "ack --nocolor -i --ackrc %s/ackrc_sbl.txt  --type=dox sbl_start_package_user_manual %s" % (self.output_dir, root_dir)
+            ack_cmd = "ack --nocolor -i --ackrc %s/ackrc_sbl.txt --type=dox sbl_start_package_user_manual %s" % (self.output_dir, root_dir)
             print ack_cmd
 
             classified_packages = {}
