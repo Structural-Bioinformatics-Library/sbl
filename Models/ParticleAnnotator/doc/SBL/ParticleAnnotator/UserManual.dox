@@ -219,8 +219,7 @@ and returns the key corresponding to the input particle.
 annotation and a reference to a particle, and annotates the particle
 with the input annotation.
 
-\li \sbl_tparam{GetOptionName} : \tored{a functor returning the command line
-option name???} for specifying the input annotations file name (by
+\li \sbl_tparam{GetOptionName} : for specifying the input annotations file name (by
 default, the option name is "\-\-annotations-file").
 
 \li \sbl_tparam{GetOptionHelp} : a functor returning the command line

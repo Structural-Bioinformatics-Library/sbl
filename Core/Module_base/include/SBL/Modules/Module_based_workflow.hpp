@@ -109,9 +109,6 @@
 #include <sstream>
 #endif
 
-//Version numbers
-#include "SBLConfig.h"
-
 #include<boost/function.hpp>
 
 //TODO: every module should have its parameters accessible !
@@ -1074,7 +1071,7 @@ namespace SBL
       oss << this->m_helper << std::endl
 	  << "Copyright Inria / Algorithms - Biology - Structure, "
 	  << (std::gmtime(&rawtime)->tm_year+1900) << "." << std::endl
-	  << "Version: " << SBL_VERSION << std::endl;
+	  << "Version: " << SBL_VERSION_MAJOR << "." << SBL_VERSION_MINOR << "." << SBL_VERSION_PATCH << "." << std::endl;
       return oss.str();
     }
 
