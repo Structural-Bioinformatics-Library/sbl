@@ -46,7 +46,7 @@ class SBL_package_doc_manager:
             
         # query: simple query to locate a label
         if self.options.query and not self.options.replace:
-            ack_cmd = "ack -i --ackrc %s/ackrc_sbl.txt --type=%s %s %s" % (self.output_dir, self.options.file_type, self.options.query,root_dir) 
+            ack_cmd = "ack --nocolor -i --ackrc %s/ackrc_sbl.txt --type=%s %s %s" % (self.output_dir, self.options.file_type, self.options.query,root_dir) 
             print ack_cmd
             
             for line in os.popen(ack_cmd).readlines():
@@ -107,6 +107,7 @@ parser.add_option("-q", dest="query", help="String:query")
 parser.add_option("-r", dest="replace", help="String:replace")
 
 parser.add_option("-p", dest="package_labels", action="store_true", help="Reset the dico of package labels")
+parser.add_option("-l", dest="low_level_labels", action="store_true", help="Create one file per package and list the labels referenced in the corresponding user's manual")
 
 # parser.add_option("-c", dest="cleaning", action="store_true", help="Clean the documentation before running.")
 
