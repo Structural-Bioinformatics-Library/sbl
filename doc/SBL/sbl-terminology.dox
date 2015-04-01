@@ -16,7 +16,7 @@ We now introduce the general terminology used throughout the library.
 
 
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
-\section sec-SSM  Molecular Structures, Models and Systems
+\section sec-SSM  Molecular Structures, Geometry and Systems
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 \subsection def-molecular-structure Molecular structure
@@ -36,16 +36,16 @@ A <em> molecular structure </em> is a representation of one or more
 molecules.
 
 The description of a molecular structure has two components: the
-\sbl_ref{def-molecular-geometry} and the
+\sbl_ref{def-molecular-geometric model} and the
 \sbl_ref{def-molecular-system, Molecular Systems}, as described below.
 
-\tored{replace: molecular model by molecular geometry}
+\tored{replace: molecular model by molecular geometric model}
 
-\subsection def-molecular-geometry Molecular Geometry
+\subsection def-molecular-geometric model Molecular Geometric Model
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 
-By <em> molecular geometry </em>, we refer to the three-dimensional
+By <em> molecular geometric model </em>, we refer to the three-dimensional
 arrangement of the atoms constituting a molecule or a complex.
 
 Practically, we consider two classes of representations for molecular geometries:
@@ -55,8 +55,8 @@ Practically, we consider two classes of representations for molecular geometries
 \li representations based on Cartesian or internal coordinates.
 
 
-For the input / output operations on these models, see section 
-\ref def-loading-conformations.
+For the input / output operations on these molecular geometries, see
+section \ref def-loading-conformations.
 
 \subsection def-molecular-system Molecular System
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
@@ -97,8 +97,8 @@ molecular system.
 
 \tored{ref to the proper label to see that group of applications}
 
-A space filling model is a molecular model where each atom is
-represented by a ball.  Such models are of special interest to
+A space filling model is a molecular geometric model where each atom is
+represented by a ball. Such models are of special interest to
 represent molecular surfaces and volumes, as well as interfaces.
 
 
@@ -300,7 +300,7 @@ in the range \sbl_eql{0..N-1}, uniquely identifies a conformation.
 
 This design has several advantages:
 
-\li It allows separating the geometry from the indices, which can be
+\li It allows separating the geometric model from the indices, which can be
 used in data structures performing operations on the
 conformations.
 

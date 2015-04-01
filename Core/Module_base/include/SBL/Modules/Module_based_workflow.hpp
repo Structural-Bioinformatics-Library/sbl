@@ -43,6 +43,18 @@
 
 */
 
+#ifndef SBL_VERSION_MAJOR
+#define  SBL_VERSION_MAJOR 0
+#endif
+
+#ifndef SBL_VERSION_MINOR
+#define  SBL_VERSION_MINOR 0
+#endif
+
+#ifndef SBL_VERSION_PATCH
+#define  SBL_VERSION_PATCH 0
+#endif
+
 #ifndef _SBL_MODULES_MODULE_BASE_HPP_
 #include <SBL/Modules/Module_base.hpp>
 #endif

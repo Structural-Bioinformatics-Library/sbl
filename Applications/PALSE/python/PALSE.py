@@ -423,8 +423,8 @@ class PALSE_xml_DB:
                         if p[0]:
                                 if type(element.attrib[p[1]]) == type(data_value):
                                         return True
-                                elif type(element.text) == type(data_value):
-                                        return True
+                        elif type(element.text) == type(data_value):
+                                return True
                 return False
 	
         ##Retrieves the list of all the data_values matching the XPath query from the given root.
