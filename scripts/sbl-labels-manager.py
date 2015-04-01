@@ -1,0 +1,101 @@
+#!/usr/bin/python
+
+import re  #regular expressions 
+import sys #misc system
+import os
+from optparse import OptionParser
+import pdb
+
+class SBL_package_doc_manager:
+
+    def __init__(self, options):
+        self.options = options
+
+
+
+#i################################################################################
+    def getenv(self, name):
+        if not(name in os.environ.keys()):
+            return "NULL"
+        else:
+            return os.environ.get(name)
+
+#i################################################################################
+    def replace_label(self):
+
+        root_dir = self.getenv("SBL_DIR")
+        if self.options.dir:
+            root_dir = self.options.dir
+
+        # query - replace
+        if self.options.query and self.options.replace:
+            find_exec_cmd = "find %s -name \"*.dox\" -exec perl -pi -e 's/%s/%s/' '{}' +"\
+                      % (root_dir,  self.options.query, self.options.replace)
+            print "Executing ",find_exec_cmd
+            os.system(find_exec_cmd)
+            
+        # query: simple query to locate a label
+        if self.options.query and not self.options.replace:
+            ack_cmd = "ack -i %s %s" % (self.options.query,root_dir) 
+            print ack_cmd
+            
+            for line in os.popen(ack_cmd).readlines():
+                line = line[:-1]
+                print line
+            
+        # dico of labels for packages, groups of applications, etc
+        # dump into /tmp/sbl_doc/dico-labels.txt
+        
+        ## \sbl_start_package_user_manual{Buried_surface_area}
+        #re_pack = re.compile(r'sbl_start_package_user_manual{(.*)}')
+        re_pack = re.compile("sbl_start_package_user_manual{(.*)}")
+
+
+        if self.options.package_labels:
+            ack_cmd = "ack -i sbl_start_package_user_manual %s" % root_dir
+            print ack_cmd
+
+            for line in os.popen(ack_cmd).readlines():
+                line = line[:-1]
+                #print line
+                # \sbl_start_package_user_manual{ParticleAnnotator}
+
+                # http://stackoverflow.com/questions/7491604/python-regex-capture-only-certain-text
+                re_pack = re.compile('sbl_start_package_user_manual\{(.*)\}')
+                rem_pack = re_pack.search(line)
+                if rem_pack:
+                    print "Found <",rem_pack.group(1),">"
+
+# Core
+
+# Models
+
+# Aplplications
+#  toto
+#  titi
+#  tata
+
+#i################################################################################
+    def run(self):
+
+        self.replace_label()
+        
+
+# main
+#i################################################################################
+parser = OptionParser()
+
+parser.add_option("-d", dest="dir", help="Root directory to run the query replace")
+
+parser.add_option("-q", dest="query", help="String:query")
+parser.add_option("-r", dest="replace", help="String:replace")
+
+parser.add_option("-p", dest="package_labels", action="store_true", help="Reset the dico of package labels")
+
+# parser.add_option("-c", dest="cleaning", action="store_true", help="Clean the documentation before running.")
+
+
+(options, args) = parser.parse_args()
+
+manager = SBL_package_doc_manager(options)
+manager.run()
