@@ -27,31 +27,36 @@ We now introduce the general terminology used throughout the library.
 on internal coordinates. where is the topology of a molecule??? we may
 shift the def of the SAS here\sbl_end{red}
 
+
+We assume that a molecule or a molecular complex consists of <em>
+particles </em>, namely atoms, or pseudo-atoms for coarse-grain
+models.
+
 A <em> molecular structure </em> is a representation of one or more
 molecules.
 
-We assume that a  molecule consists of <em> particles </em>. For example,
-an atomic resolution structure represents one (or more) molecule(s)
-with atoms, while a coarse grain structure represents one (or more)
-molecule(s) with pseudo-atoms. 
-
-Describing a molecular structure has
-two components: the \sbl_ref{def-molecular-model} and the
+The description of a molecular structure has two components: the
+\sbl_ref{def-molecular-geometry} and the
 \sbl_ref{def-molecular-system, Molecular Systems}, as described below.
 
-\subsection def-molecular-model Molecular Model
+\tored{replace: molecular model by molecular geometry}
+
+\subsection def-molecular-geometry Molecular Geometry
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-By <em> molecular model </em> we refer to the geometric representation
-of the conformations of the molecules. Note that a given molecule may
-have several conformations --- e.g. the atomic structures solved by
-NMR typically have several models.
 
-The geometry of a molecular can be specified in two ways: using
-Cartesian coordinates, or using internal coordinates.
+By <em> molecular geometry </em>, we refer to the three-dimensional
+arrangement of the atoms constituting a molecule or a complex.
+
+Practically, we consider two classes of representations for molecular geometries:
+
+\li representations based on space filling models, i.e. collections of balls.
+
+\li representations based on Cartesian or internal coordinates.
+
 
 For the input / output operations on these models, see section 
-\ref def-loading-conformations .
+\ref def-loading-conformations.
 
 \subsection def-molecular-system Molecular System
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
@@ -84,11 +89,13 @@ For example, if the set of labels is composed of the names
 of the chains of an input protein, each polypeptide chain defines a
 molecular system.
 
-
+\tored{give example, cite intervor etc}
 
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 \section sec-SFM Space Filling Models
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+\tored{ref to the proper label to see that group of applications}
 
 A space filling model is a molecular model where each atom is
 represented by a ball.  Such models are of special interest to
@@ -115,10 +122,12 @@ of \sbl_eql{\balls} is denoted \sbl_eql{\boundary{\sfmballs}}.
 \subsection def-atomic-radii Atomic Radii and Group Radii
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
+\tored{mention loaders / annotations}
+
 In a space filling model, the radius of an atom typically depends on
 the atomic type and on its covalent environment.
 
-In dealing with crystal structures, the radii may be adapted, depend
+In dealing with crystal structures, the radii may be adapted, depending
 on the presence or not of hydrogen atoms. When all H atoms have not
 been reported, which is in general the case, a common strategy
 consists of using so-called <em> group radii</em>: the group radius of
@@ -196,6 +205,31 @@ at the interface.
 \li the binary partitioning into a core and a rim gets refined by a
 notion of depth (shelling order) which measures the distance to the
 boundary of the interface.
+
+
+
+
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+\section sec-CA Conformational Analysis
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+\tored{see intro of the JCC paper}
+
+
+\subsection def-rmsd Least Root Mean Square Deviation
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+\sbl_eql{RMSD_d(V_1, V_2) = \sqrt{\sum_{i<j} (|d_{i.j} -
+d_{k.l}|^2)/\binom{n}{2}}}, where \sbl_eql{n = |V_1| = |V_2|}, and where \sbl_eql{k\in
+V_2} and \sbl_eql{l\in V_2} are the counterparts of \sbl_eql{i\in V_1} and \sbl_eql{j\in
+V_1}.
+
+
+
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+\section sec-large-assemblies Large Assemblies
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
 
 
 
@@ -297,24 +331,6 @@ See the package Hierarchical_serialization for more details.
 
 \sbl_begin{red}we need to comment on this\sbl_end{red}
 
-
-\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
-\section sec-CA Conformational Analysis
-\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
-
-\subsection def-rmsd Least Root Mean Square Deviation
-\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
-
-\sbl_eql{RMSD_d(V_1, V_2) = \sqrt{\sum_{i<j} (|d_{i.j} -
-d_{k.l}|^2)/\binom{n}{2}}}, where \sbl_eql{n = |V_1| = |V_2|}, and where \sbl_eql{k\in
-V_2} and \sbl_eql{l\in V_2} are the counterparts of \sbl_eql{i\in V_1} and \sbl_eql{j\in
-V_1}.
-
-
-
-\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
-\section sec-large-assemblies Large Assemblies
-\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
