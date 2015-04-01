@@ -417,7 +417,7 @@ class PALSE_xml_DB:
 
 		new_query = self.convert_prefix_to_uri(xpath_query)
 
-                elements = root.iterfind(new_query)
+                elements = my_tree.iterfind(new_query)
                 for element in elements:
                         p = self.get_attribute(xpath_query)
                         if p[0]:

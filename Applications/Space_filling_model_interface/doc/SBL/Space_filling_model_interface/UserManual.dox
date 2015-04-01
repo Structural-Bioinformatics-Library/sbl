@@ -102,7 +102,7 @@ water molecules (\sbl_eql{W}).
 To specify a binary complex, we need to identify the partners and
 qualify their geometry: these two aspects correspond to the
 specification of \sbl_ref{def-molecular-system, molecular systems} and of
-a \sbl_ref{def-molecular-model, molecular model}.
+a \sbl_ref{def-molecular-geometry, molecular geometry}.
 
 The \sbl_ref{def-molecular-system, molecular systems'} decomposition
 refers to the assignment of labels to the particles.  Each molecular
@@ -125,7 +125,7 @@ a water molecule reduces to its oxygen atom.
 
 \subsubsection sec-intervor-binary-prereq-model Geometric Model
 
-The \sbl_ref{def-molecular-model, molecular model} refers to the geometric
+The \sbl_ref{def-molecular-geometry, molecular geometry} refers to the geometric
 representation of the complex studied. In this case, since we take as
 input a high resolution crystal structure, we use a \sbl_ref{def-SAS-model,
 solvent accessible model}. This model is used to build two geometric

@@ -109,7 +109,8 @@ file.
 information separated by the minus character; this allows to specify
 how to read the key in the file, and how to make a key from a
 particle. The possibilities are : CHAIN, RES_NAME, RES_ID, ATOM_NAME,
-ATOM_ID and ELEMENT.
+ATOM_ID and ELEMENT. \toblue{For example, a key composed of a chain
+identifier and a residue name is specified with CHAIN-RES_NAME.}
 
 \li the type of the annotation: it is a C++ primitive type or a
 string; it specifies the c++ type of the annotation.

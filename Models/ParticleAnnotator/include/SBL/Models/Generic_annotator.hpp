@@ -137,7 +137,7 @@ namespace SBL
 
          \class Make_no_annotation_key
 
-	 \brief Returns false, whatever is the entry
+	 \brief Returns false\, whatever is the entry
        }
     */
     class Make_no_annotation_key
