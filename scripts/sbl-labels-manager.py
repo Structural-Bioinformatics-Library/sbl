@@ -69,7 +69,7 @@ class SBL_package_doc_manager:
             #High level:
             fp.write("#High Level Labels\n\n")
 
-            ack_cmd = "ack --nocolor -i \"defgroup\" %s/doc/SBL/sbl-packages-overview.dox" % (self.getenv("SBL_DIR"))
+            ack_cmd = "ack --nocolor -i \"defgroup\" %s/doc/SBL" % (self.getenv("SBL_DIR"))
             print ack_cmd
 
             for line in os.popen(ack_cmd).readlines():
