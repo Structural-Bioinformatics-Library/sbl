@@ -201,7 +201,7 @@ save_new_transition_graph(void)
       typename Traits::Transition_graph_traits::Minimum m = Traits::Transition_graph_traits::add_minimum(nng[m_nng], G);
       minima_map.insert(std::make_pair(m_nng, m));
 
-      double weight = 0;
+      double weight = Traits::Transition_graph_traits_standard::get_weight(nng, m_nng);
       std::vector<typename Traits::Transition_graph_traits_standard::Minimum> basin;
       std::copy(((MTB_analyzer_module&)this->m_workflow.get_module(this->m_mtb_module)).
 		get_Morse_Smale_Witten_chain_complex()->get_stable_manifold(*it).begin(),
@@ -211,7 +211,7 @@ save_new_transition_graph(void)
       for(unsigned i = 0; i < basin.size(); i++)
 	if(Traits::Transition_graph_traits_standard::is_minimum(basin[i], nng))
 	  weight += Traits::Transition_graph_traits_standard::get_weight(nng, basin[i]);
-      
+	        
       Traits::Transition_graph_traits::set_weight(G, m, weight);
     }
 
