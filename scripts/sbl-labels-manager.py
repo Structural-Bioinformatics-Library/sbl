@@ -10,7 +10,8 @@ class SBL_package_doc_manager:
 
     def __init__(self, options):
         self.options = options
-
+        self.output_dir = "/tmp/sbl_doc"
+        self.create_ackrc_sbl_file()
 
 
 #i################################################################################
@@ -21,6 +22,15 @@ class SBL_package_doc_manager:
             return os.environ.get(name)
 
 #i################################################################################
+    def create_ackrc_sbl_file(self):
+
+        if not os.path.isfile("%s/ackrc_sbl.txt"):
+            os.system("ack --create-ackrc > %s/ackrc_sbl.txt" % self.output_dir)
+            fp = open("%s/ackrc_sbl.txt" % self.output_dir, "a")
+            fp.write("--type-add=dox:ext:dox\n")
+            fp.close()
+
+#i################################################################################
     def replace_label(self):
 
         root_dir = self.getenv("SBL_DIR")
@@ -29,14 +39,14 @@ class SBL_package_doc_manager:
 
         # query - replace
         if self.options.query and self.options.replace:
-            find_exec_cmd = "find %s -name \"*.dox\" -exec perl -pi -e 's/%s/%s/' '{}' +"\
-                      % (root_dir,  self.options.query, self.options.replace)
+            find_exec_cmd = "find %s -name \"*.%s\" -exec perl -pi -e 's/%s/%s/' '{}' +"\
+                      % (root_dir,  self.options.file_type, self.options.query, self.options.replace)
             print "Executing ",find_exec_cmd
             os.system(find_exec_cmd)
             
         # query: simple query to locate a label
         if self.options.query and not self.options.replace:
-            ack_cmd = "ack -i %s %s" % (self.options.query,root_dir) 
+            ack_cmd = "ack -i --ackrc %s/ackrc_sbl.txt --type=%s %s %s" % (self.output_dir, self.options.file_type, self.options.query,root_dir) 
             print ack_cmd
             
             for line in os.popen(ack_cmd).readlines():
@@ -52,16 +62,14 @@ class SBL_package_doc_manager:
 
 
         if self.options.package_labels:
-            ack_cmd = "ack -i sbl_start_package_user_manual %s" % root_dir
+            ack_cmd = "ack -i --ackrc %s/ackrc_sbl.txt  --type=%s sbl_start_package_user_manual %s" % (self.output_dir, self.options.file_type, root_dir)
             print ack_cmd
 
             for line in os.popen(ack_cmd).readlines():
                 line = line[:-1]
-                #print line
                 # \sbl_start_package_user_manual{ParticleAnnotator}
 
                 # http://stackoverflow.com/questions/7491604/python-regex-capture-only-certain-text
-                re_pack = re.compile('sbl_start_package_user_manual\{(.*)\}')
                 rem_pack = re_pack.search(line)
                 if rem_pack:
                     print "Found <",rem_pack.group(1),">"
@@ -86,6 +94,7 @@ class SBL_package_doc_manager:
 parser = OptionParser()
 
 parser.add_option("-d", dest="dir", help="Root directory to run the query replace")
+parser.add_option("-t", dest="file_type", default="dox", help="File type on which queries and replaces are done (default is dox)")
 
 parser.add_option("-q", dest="query", help="String:query")
 parser.add_option("-r", dest="replace", help="String:replace")
