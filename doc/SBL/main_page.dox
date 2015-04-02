@@ -152,18 +152,19 @@ discretion, for private purposes. But distributing these changes or
 doing business is forbidden.  However, novel capabilities matching the
 design choices of the library will be welcome.
 
-\toblue{The version of \SBL is made of three numbers (see <a
+The version of \SBL is made of three numbers (see the <a
 href="http://en.wikipedia.org/wiki/Software_versioning">Software
-versioning</a> wikipedia page for more complete explanations):}
+versioning</a> wikipedia page for further details):
 
-\li first the major version number, corresponding, e.g.,  to the release of a
-new group of applications (e.g \ref sbl-applications-sfm)
+\li first, the major version number, corresponding to major changes,
+e.g., the release of a new group of applications (e.g \ref
+sbl-applications-sfm)
 
-\li second the minor version number, corresponding to the release of
-additional packages into existing groups of applications, or into \ref
+\li second, the minor version number, corresponding to the release of
+additional packages into existing groups of applications or into \ref
 sbl-models or \ref sbl-core.
 
-\li third the patch version number, corresponding to the modification
+\li third, the patch version number, corresponding to the modification
 of existing packages or applications (e.g for adding a c++ model, or
 fixing a bug).
 
@@ -172,6 +173,8 @@ href="http://sbl.inria.fr/downloads">download</a> page of the <a
 href="http://sbl.inria.fr"> SBL web-site</a>.}
 
 Bugzilla is used to handle user's feedback and bug tracking.  
+
+\tored{git???}
 
 
 \section  home-introduction-others Other Resources
