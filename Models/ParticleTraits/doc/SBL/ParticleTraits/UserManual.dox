@@ -181,9 +181,7 @@ ESBTL::Molecular_atom without the hierarchical structure.
 
 \subsection particle-traits-models-system-label  Particles with system's label
 
-  A number of applications require that particles are able to identify
-  in which partner they belong to, or if a particle is part of
-  interfacial water.
+  \]toblue{TODO}
 	    					 
 
 \section particle-traits-programmer-requirements Requirements
