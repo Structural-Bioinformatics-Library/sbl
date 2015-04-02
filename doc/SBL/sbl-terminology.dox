@@ -36,27 +36,30 @@ A <em> molecular structure </em> is a representation of one or more
 molecules.
 
 The description of a molecular structure has two components: the
-\sbl_ref{def-molecular-geometric model} and the
-\sbl_ref{def-molecular-system, Molecular Systems}, as described below.
+\sbl_ref{def-molecular-geometric-model} and the
+\sbl_ref{def-molecular-system}, as described below.
 
 \tored{replace: molecular model by molecular geometric model}
 
-\subsection def-molecular-geometric model Molecular Geometric Model
+\subsection def-molecular-geometric-model Molecular Geometric Model
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 
 By <em> molecular geometric model </em>, we refer to the three-dimensional
-arrangement of the atoms constituting a molecule or a complex.
+arrangement of the particles constituting a molecule or a complex.
 
 Practically, we consider two classes of representations for molecular geometries:
 
-\li representations based on space filling models, i.e. collections of balls.
+\li representations based on \ref sec-SFM, i.e. collections of balls.
 
-\li representations based on Cartesian or internal coordinates.
+\li representations based on \ref sec-CA "Conformations", i.e D-dimensional points with Cartesian or internal coordinates.
 
-
-For the input / output operations on these molecular geometries, see
-section \ref def-loading-conformations.
+For the input / output operations on these molecular geometric models,
+see section \ref def-loading-conformations. \toblue{In the
+documentation of the \SBL, when referring to a model, we refer to the
+most unambiguous specific model related to the context. For example,
+in section \ref sec-SFM, a model is a space filling model, except when
+more specific space filling models are involved, as for section \ref def-SAS-model .}
 
 \subsection def-molecular-system Molecular System
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
@@ -75,13 +78,13 @@ encoded by a forest of trees. The leaves of these trees are called
 sub-tree rooted at \sbl_eql{l} is denoted \sbl_eql{P(l)}. Note that if \sbl_eql{l}
 is a primitive label, then \sbl_eql{P(l)=\{l\}}.
 
-Given a list of atoms \sbl_eql{ \cal A }, \sbl_eql{L} induces a unique
-partition of \sbl_eql{ \cal A }, so that the <em>atom classifier</em>
+Given a list of particles \sbl_eql{ \cal A }, \sbl_eql{L} induces a unique
+partition of \sbl_eql{ \cal A }, so that the <em>particle classifier</em>
 associated with \sbl_eql{L} is the mapping from \sbl_eql{ \cal{A}} to the list
 of all primitive labels \sbl_eql{P}: \sbl_eql{f_L: {\cal A} \mapsto P}.
 
 In this sense, the molecular system associated with a label \sbl_eql{l},
-system(\sbl_eql{l}) for short, is the pre-image of \sbl_eql{P(l)} under the atom
+system(\sbl_eql{l}) for short, is the pre-image of \sbl_eql{P(l)} under the particle
 classifier \sbl_eql{f_L}, i.e \sbl_eql{f_L^{(-1)}(P(l)) = \cup_{x\in P(l)}
 f_L^{(-1)}(x)}.
 
@@ -89,17 +92,24 @@ For example, if the set of labels is composed of the names
 of the chains of an input protein, each polypeptide chain defines a
 molecular system.
 
-\tored{give example, cite intervor etc}
+\toblue{This is useful when one wants to investigate the interface
+between two partners in a molecular structure: a simple investigation
+can be done using the program \intervorEabwatomic from the Application
+\sfmintervor. It is also possible to decompose one of the partners
+with the hierarchy induced by the forest of labels and to investigate
+more precisely the interface, as it is done for antibody/antigen
+complexes with the program \intervorEigagwatomic from the Application
+\sfmintervor.}
 
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 \section sec-SFM Space Filling Models
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-\tored{ref to the proper label to see that group of applications}
-
-A space filling model is a molecular geometric model where each atom is
-represented by a ball. Such models are of special interest to
-represent molecular surfaces and volumes, as well as interfaces.
+A space filling model is a molecular geometric model where each
+particle is represented by a 3D ball. Such models are of special
+interest to represent molecular surfaces and volumes, as well as
+interfaces. \toblue{Applications using space filling models are
+grouped in the Applications page \ref sbl-applications-sfm .}
 
 
 \subsection def-space-filling-model Space Filling Models: Notations
@@ -122,9 +132,7 @@ of \sbl_eql{\balls} is denoted \sbl_eql{\boundary{\sfmballs}}.
 \subsection def-atomic-radii Atomic Radii and Group Radii
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-\tored{mention loaders / annotations}
-
-In a space filling model, the radius of an atom typically depends on
+In a space filling model, the radius of a particle typically depends on
 the atomic type and on its covalent environment.
 
 In dealing with crystal structures, the radii may be adapted, depending
@@ -134,79 +142,68 @@ consists of using so-called <em> group radii</em>: the group radius of
 one heavy atom accounts for its own size together with that of the H
 atoms it is covalently bonded to, see \cite cj-pppr-75 .
 
+In the \SBL, the radii of particles are annotations attached to the
+particles, loaded from a file specifying the radii for each type of
+particle. In particular, the class
+SBL::Models::T_Radius_annotator_for_particles_with_annotated_name allows:
 
+\li to load the radii from a specification file, or to load default
+radii if no file is given (default radii are the ones from \cite cj-pppr-75 ,
+see SBL::Models::T_Radius_annotator_for_particles_with_annotated_name),
 
-\sbl_begin{red}fc:I do not know what the status is here, since things are mingled with the annotations scheme we discussed recently. in any case, the following is too precise at this stage\sbl_end{red}
+\li to add a constant value to all loaded radii (e.g for accounting
+for a water probe, by adding 1.4 to all radii, see section \ref
+def-SAS-model),
 
-
-Atomic radii are manipulated using classes from SBL and ESBTL: 
-
-
-In SBL, the class SBL::Models::T_Default_atom_traits defines the
-biophysical and geometric properties of an atom. The class also
-provides a function to load a set of atomic radii.
-
-In ESBTL, various sets of radii are provided:
-
-\li From \cite cj-pppr-75 : include/ESBTL/properties/default_atom_properties.h : 
-
-\li From \cite gerstein-packing-99: include/ESBTL/properties/Tsai_jmb_99_radii.h : 
-
+\li to set the radius of an input particle.
 
 \subsection def-SAS-model Solvent Accessible Model
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-The <em> Solvent Accessible Model (SAM) </em> is a model of an atomic
-molecular structure where the atomic radii are expanded by the mean
-radius of a water molecule (circa \sbl_eql{1.4\AA}).  Doing so results in
-a <em> space filling diagram</em>, where atoms nearby in 3D space,
-yet, not covalently linked, intersect.
-
-\sbl_begin{red}fc; below: ref the package on the boundary of the union?\sbl_end{red}
+The <em> Solvent Accessible Model (SAM) </em> is a molecular geometric
+model where the particle radii are expanded by the mean radius of a
+water molecule (circa \sbl_eql{1.4\AA}). Doing so results in a <em>
+space filling model</em>, where particles nearby in 3D space, yet,
+not covalently linked, intersect.
 
 The <em> Solvent Accessible Surface (SAS) </em> of a SAM is the
 boundary of the balls defining the SAM. The SAS consists of spherical
 polygons, circle arcs (found at the intersection of two spheres), and
-vertices (found at the intersection of three spheres). The area of the
+vertices (found at the intersection of three spheres), \toblue{as defined in the package \sbl_ref_package{Union_of_balls_boundary_3}}. The area of the
 SAS is called the <em> Solvent Accessible Surface Area (SASA) </em>.
 
 \subsection def-bsa-core-rim-models Interfaces, Buried Surface Area,  and Core-rim Models
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
 Consider two partners \sbl_eql{A} and \sbl_eql{B} forming a complex
-\sbl_eql{C=A\cup B}. One classical way to identify the interface atoms of
-this complex, using the SAM of \sbl_eql{C}, is the following:
-
-
-an interface atom in the complex any atom contributing to the solvent
-accessible surface of its subunit, part of this exposed surface being
-covered in the complex. Phrased differently, the atom contributes to
-the SAS of its subunit, but part (possibly all) of this surface is
-covered by the partner. The <em> buried surface area (BSA)</em> of the
-complex is defined by:
+\sbl_eql{C=A\cup B}. One classical way to identify the interface
+particles of this complex, using the SAM of \sbl_eql{C}, is the
+following: any particle contributing to the SAS of its subunit, part
+of this exposed surface being covered in the complex \sbl_eql{C}. Phrased
+differently, the particle contributes to the SAS of its subunit, but
+part (possibly all) of this surface is covered by the partner. The
+<em> buried surface area (BSA)</em> of the complex is defined by:
 
 \sbl_eql{BSA(A \cup B) =  
 \marea{SAS(A)}+\marea{SAS(B)} - \marea{SAS(A\cup B)} }
 
 See also the  \sbl_ref_package{Buried_surface_area} package for more details.
 
-
 Using this model, the \em core and the \em rim of an interface are
 easily defined \cite llc-jj-aspprs-99 : the \em rim consists of the
-atoms retaining solvent accessibility in the complex, while the core
-consists of the atoms which are buried in the complex.
+particles retaining solvent accessibility in the complex, while the core
+consists of the particles which are buried in the complex.
 
 This model is related to Voronoi models of interfaces \cite cpj-rdppi-06 ,
 \cite bgnc-svipp-09 , and \cite pp-interf-algos:10 , which may
 be seen as improvements in several respects, in particular:
 
-\li selected atoms which are buried in their own sub-unit can be found
+\li selected particles which are buried in their own sub-unit can be found
 at the interface.
 
 \li the binary partitioning into a core and a rim gets refined by a
 notion of depth (shelling order) which measures the distance to the
 boundary of the interface.
-
-
 
 
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
@@ -225,7 +222,6 @@ V_2} and \sbl_eql{l\in V_2} are the counterparts of \sbl_eql{i\in V_1} and \sbl_
 V_1}.
 
 
-
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 \section sec-large-assemblies Large Assemblies
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
@@ -234,7 +230,7 @@ V_1}.
 
 
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
-\section sec-loading-structures-models Loading Structures and Models
+\section sec-loading-structures-models Loading Structures and Geometric Models
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 \subsection def-loading-PDB-files Loading PDB Files
@@ -243,8 +239,6 @@ V_1}.
 
 <a HREF="http://www.rcsb.org">The Protein Data Bank</a> is the
 reference resource for structures of macro-molecules and complexes.
-General information on the protein data bank (PDB) can be found at
-
 For general information on structures, one may consult:
 \li 
 <a
@@ -262,21 +256,13 @@ For information on the PDB file format, one may consult:
 
 \li <a HREF="http://deposit.rcsb.org/adit/docs/pdb_atom_format.html"> PDB format: Coordinate File Description</a>
 
-
-\sbl_begin{red}fc: this is misplaced: loaders??? also mention
-loading/no loading for H and W atoms/ molecules\sbl_end{red}
-
-\li The classification of atoms used is such that hydrogen atoms are discarded, see
-\sbl_ref{def-atomic-radii, atomic group radii} above.
-
-\li For PDB models, all occupancy factors to be equal to 1. If not and for
-a more elaborate processing, the user should retrieve the binary
-executable, learn about the strategies offered in case of factors < 1,
-and proceed accordingly.
-
-\li In case of alternates, the first occurrence is the one selected.
-
-\todo  proposition for epick and epeck
+In the \SBL, the PDB files are loaded into C++ data structures using
+the class SBL::Models::T_PDB_file_loader: this class use the <a
+href="http://esbtl.sourceforge.net">(ESBTL)</a> for parsing PDB files
+and using efficient data structures for storing the hierarchy of
+information contained in a PDB file. See the documentation of the
+class SBL::Models::T_PDB_file_loader for a more detailed description
+of the available options.
 
 
 \subsection def-loading-conformations Loading Conformations
@@ -292,7 +278,7 @@ multiples conformations. The conformation of a molecule involving
 To represent conformations of such a molecule, we decouple the
 information information as follows:
 
-\li The coordinates.  These are typically stored as a matrix.
+\li The coordinates. These are typically stored as a matrix.
 
 \li The indices of the conformations. An index,
 in the range \sbl_eql{0..N-1}, uniquely identifies a conformation.
@@ -300,7 +286,7 @@ in the range \sbl_eql{0..N-1}, uniquely identifies a conformation.
 
 This design has several advantages:
 
-\li It allows separating the geometric model from the indices, which can be
+\li It allows separating the molecular geometric model from the indices, which can be
 used in data structures performing operations on the
 conformations.
 

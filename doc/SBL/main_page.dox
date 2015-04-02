@@ -9,23 +9,22 @@
 
 The Structural Bioinformatics Library (\SBL) is a generic C++/python
 library providing combinatorial, geometric and topological tools to
-solve problems in computational structural biology.  It ambitions to
+solve problems in computational structural biology. It ambitions to
 provide high level concepts and methods to foster our understanding of
 the relationship between the structure and the function of
 macro-molecules and their complexes,
 
 The SBL runs on most Unix systems (Linux and MacOS), and also on Windows.
 
-Its design is meant to accommodate both the variety of models coding
-the physical and chemical properties of macro-molecular systems, and
-the variety of operations undertaken on these models.  The models
-supported either consist of unions of balls (e.g., van der Waals
-models), or representations based on Cartesian or internal
-coordinates. The operations deal with complementary aspects, namely
-geometric, topological, and combinatorial aspects.  Software
-development in this context is especially challenging due to the
-interactions between these complex models and operations.
-
+Its design is meant to accommodate both the variety of \ref def-molecular-geometric-model "molecular geometric models" 
+coding the physical and chemical properties of macro-molecular
+structures, and the variety of operations undertaken on these
+models. The models supported either consist of \ref sec-SFM "unions of balls" (e.g.,
+van der Waals models), or \ref sec-CA "representations based on Cartesian or internal coordinates".
+The operations deal with complementary aspects, namely geometric,
+topological, and combinatorial aspects. Software development in this
+context is especially challenging due to the interactions between
+these complex models and operations.
 
 To accommodate this complexity, software components of the \SBL are
 organized into four categories:
@@ -54,12 +53,14 @@ classes from the \SBLC and \SBLM.
 The \SBL provides portable applications split into the following
 categories:
 
-<ul>
-<li> \ref sbl-applications-sfm : applications dealing with molecular models
-defined by union of balls. </li>
+<ul> 
+
+<li> \ref sbl-applications-sfm : applications dealing with molecular
+geometric models defined by \ref sec-SFM "union of balls". </li>
 
 <li> \ref sbl-applications-conf : applications dealing with molecular
-flexibility and energy landscapes.</li>
+geometric models defined by \ref sec-CA "conformations", and dealing
+with molecular flexibility and energy landscapes.</li>
 
 <li> \ref sbl-applications-data : applications to handle input data and
   results, using standard tools revolving around the XML file format
@@ -163,7 +164,7 @@ additional packages into existing groups of applications, or into \ref
 sbl-models or \ref sbl-core.
 
 \li third the patch version number, corresponding to the modification
-of existing packages or applications (e.g for adding a model, or
+of existing packages or applications (e.g for adding a c++ model, or
 fixing a bug).
 
 \toblue{The source code is distributed from the <a

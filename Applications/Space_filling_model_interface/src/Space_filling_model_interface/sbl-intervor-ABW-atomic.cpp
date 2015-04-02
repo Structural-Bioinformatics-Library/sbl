@@ -4,10 +4,6 @@
 #include <SBL/Models/AB_label_traits.hpp>
 #include <SBL/Models/Water_label_traits.hpp>
 
-#include <SBL/Models/Particle_annotator_collector.hpp>
-#include <SBL/Models/Radius_annotator_for_particles_with_annotated_name.hpp>
-#include <SBL/Models/Name_annotator_for_atoms.hpp>
-
 #include "Space_filling_model_interface_traits.hpp"
 #include "Space_filling_model_interface_workflow.hpp"
 

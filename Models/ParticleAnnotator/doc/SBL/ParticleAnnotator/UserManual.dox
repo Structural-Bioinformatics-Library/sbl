@@ -14,13 +14,13 @@
 \section sec-particle-annotator-goals  Goals
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-<b> Annotations: Principles.</b> In the SBL, particles are
-either atoms or pseudo-atoms. Annotating such particles with
-properties (chemical, physical, biological) is a common task faced
-while modeling macro-molecular systems. These annotations are
-associated with models resulting from experiments. In particular, for
-atoms, the annotations aim at complementing those typically found in a
-PDB file.
+<b> Annotations: Principles.</b> In the SBL, particles are either
+atoms or pseudo-atoms. Annotating such particles with properties
+(chemical, physical, biological) is a common task faced while modeling
+macro-molecular structures. These annotations are associated with
+molecular geometric models resulting from experiments. In particular,
+for atoms, the annotations aim at complementing those typically found
+in a PDB file.
 
 Typical atomic annotations are the following ones:
 
@@ -175,7 +175,7 @@ annotators, that are either compulsory or optional.}
 
 \subsection sec-particle-annotator-using-simple Simple Annotator
 
-A model of \sbl_ref_package{ParticleAnnotator} is a functor taking a
+A C++ model of \sbl_ref_package{ParticleAnnotator} is a functor taking a
 particle as input, and modifying by annotating the relevant data
 members.  Consequently, the particle must have the corresponding
 field, together with a method to set it. For example, the annotator
@@ -191,7 +191,7 @@ Note that for the annotator SBL::Models::T_Name_annotator_for_atoms,
 there are default annotations used when no annotation file is provided
 -- see the reference manual of the corresponding annotator.
 
-The important models of the concept
+The important C++ models of the C++ concept
 \sbl_ref_package{ParticleAnnotator} are listed on the main page of the
 package (\sbl_ref_package{ParticleAnnotator}). Two of them in
 particular are discussed in the sequel.
@@ -234,9 +234,9 @@ within a collection of annotators, it has no display name.
 
 It is possible to use multiple annotations using the class
 SBL::Models::T_Particle_annotator_collector\<\sbl_tparam{ParticleAnnotator1},
-\sbl_tparam{ParticleAnnotator2}\>, that is itself a model of the concept
+\sbl_tparam{ParticleAnnotator2}\>, that is itself a C++ model of the C++ concept
 \sbl_ref_package{ParticleAnnotator}. The two template parameters are
-different models of the concept \sbl_ref_package{ParticleAnnotator}, and
+different C++ models of the C++ concept \sbl_ref_package{ParticleAnnotator}, and
 the class SBL::Models::T_Particle_annotator_collector aims to use the
 functionality of both annotators (for annotating, and for loading). It
 is possible to compose with the class
@@ -253,7 +253,7 @@ possible to access to all individual annotators through the methods
 SBL::Models::T_Particle_annotator_collector::get_annotator_1 and
 SBL::Models::T_Particle_annotator_collector::get_annotator_2. However,
 it is not convenient to name the modules by their template ordering:
-each annotator being a model of SBL::Modules::Loader_base, they all
+each annotator being a C++ model of SBL::Modules::Loader_base, they all
 have a (mutable) loader instance name, that is a name identifying the
 loader. Then, the method
 SBL::Models::T_Particle_annotator_collector::get_annotator returns an
@@ -274,8 +274,8 @@ the radius (second template parameter).
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 If the model SBL::Models::T_Generic_annotator does not provide the
-required functionalities, one may develop his/her own model of
-\sbl_ref_package{ParticleAnnotator}. A model of the concept
+required functionalities, one may develop his/her own C++ model of
+\sbl_ref_package{ParticleAnnotator}. A C++ model of the C++ concept
 \sbl_ref_package{ParticleAnnotator} has the following two
 requirements:
 

@@ -1,5 +1,5 @@
 /**
-\sbl_new_Models_package{ParticleTraits, F. Cazals and T. Dreyfus, Concept defining geometric and biophysical properties of a particle}
+\sbl_new_Models_package{ParticleTraits, F. Cazals and T. Dreyfus, C++ concept defining geometric and biophysical properties of a particle}
 */
 
 /**
@@ -57,7 +57,7 @@ SBL::Models::Default
 
 \section particle-traits-programmer-requirements Requirements
 
-  The ParticleTraits concept has three requirements:
+  The C++ concept \sbl_ref_package{ParticleTraits} has three requirements:
 
   \li the <em> Geometric_kernel </em> type: it defines a number of
   geometric primitives for dealing with 3D geometric objects (in

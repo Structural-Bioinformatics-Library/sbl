@@ -58,12 +58,12 @@ public:
   typedef SBL::CSB::T_Alpha_complex_of_molecular_model<Particle_traits>           Alpha_complex;
   typedef std::vector<Particle_traits::Particle_type>                             Particles_container;
 
-  typedef SBL::CSB::T_Molecular_model_classifier_for_alpha_complex<Alpha_complex> Molecular_model_classifier;
+  typedef SBL::CSB::T_Molecular_geometric_model_classifier_for_alpha_complex<Alpha_complex> Molecular_model_classifier;
 
   typedef SBL::CSB::T_Molecular_structure_classifier<Particle_traits,
-						     Molecular_model_classifier>  Molecular_structure_classifier;
+						     Molecular_geometric_model_classifier>  Molecular_structure_classifier;
   typedef SBL::CSB::T_Molecular_interfaces_builder<Particle_traits, 
-						   Molecular_model_classifier>    Molecular_interfaces_builder;
+						   Molecular_geometric_model_classifier>    Molecular_interfaces_builder;
 
   typedef SBL::GT::T_Union_of_balls_boundary_3_data_structure<Alpha_complex>      Union_of_balls_boundary_3;
 

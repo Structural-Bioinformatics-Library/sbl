@@ -36,7 +36,7 @@ typedef SBL::Models::T_Radius_annotator_for_particles_with_annotated_name<Partic
 typedef SBL::Models::T_Particle_annotator_collector<Name_annotator, Radius_annotator>          Annotations_loader;
 
 typedef SBL::CSB::T_Molecular_structure_classifier<Particle_traits>            Structure_classifier;
-typedef Structure_classifier::Molecular_model_classifier                       Model_classifier;
+typedef Structure_classifier::Molecular_geometric_model_classifier                       Model_classifier;
 typedef Model_classifier::Molecular_model                                      Alpha_complex;
 typedef Alpha_complex::Triangulation_of_molecular_model                        Triangulation;
 

@@ -1,5 +1,5 @@
 /**
-\sbl_new_Models_package{MolecularSystemLabelsTraits, F. Cazals and T. Dreyfus, Concept representing the labels of a molecular system}
+\sbl_new_Models_package{MolecularSystemLabelsTraits, F. Cazals and T. Dreyfus, C++ concept representing the labels of a molecular system}
 */
 /**
 \sbl_start_package_user_manual{MolecularSystemLabelsTraits}
@@ -19,7 +19,7 @@ this partner.
 
 \section mol-system-label-traits-intro Introduction
 
-   This package aims to define a concept for a hierarchical
+   This package aims to define a C++ concept for a hierarchical
    decomposition of a molecular system.
 
    Let \f$L\f$ be a list of labels, defined as the union of three lists,
@@ -105,7 +105,7 @@ Conceptually, one may see a set of labels as a directed graph --
 possibly not connected, representing the systems label forest of this
 set.
 
-The MolecularSystemLabelsTraits concept defines all the requirements
+The C++ concept \sbl_ref_package{MolecularSystemLabelsTraits} defines all the requirements
   common to a system's labels forest. These requirements are:
 
   \li the <em> Label </em> type: it enumerates all the
@@ -132,7 +132,7 @@ The MolecularSystemLabelsTraits concept defines all the requirements
   in this class, and if it is the case, this primitive label. Note
   that the classification of particles following the labels may depend
   on user-defined data : the Primitive_label_classifier structure
-  follows the <b>Loader</b> concept, as explained in the package
+  follows the <b>Loader</b> C++ concept, as explained in the package
   \sbl_ref_package{Module_base}.
   \sbl_end{blue}
 
@@ -141,20 +141,20 @@ The MolecularSystemLabelsTraits concept defines all the requirements
 
 \section mol-system-label-traits-examples Examples
 
-This section aims to provide three different examples of models of
+This section aims to provide three different examples of C++ models of
 \sbl_ref_package{MolecularSystemLabelsTraits} to show how to make such a
-model.
+C++ model.
 
 \subsection mol-system-label-traits-examples-one-label One label
 
-The model SBL::Models::One_label_traits provides one simple label. It
+The C++ model SBL::Models::One_label_traits provides one simple label. It
 does not call for any comment.
 
 \snippet "SBL/Models/One_label_traits.hpp" MolecularSystemLabelsTraits
 
 \subsection mol-system-label-traits-examples-ig-label Hierarchy of labels
 
-The model SBL::Models::IG_label_traits provides a simple decomposition
+The C++ model SBL::Models::IG_label_traits provides a simple decomposition
 of an immunoglobulin onto its heavy and light chains. Note that the
 enumeration of the labels starts with the two primitive labels with
 consecutive numbers starting at 1. Note also that the attribution of a
@@ -162,7 +162,7 @@ primitive label to a particle is depending on the input
 immunoglobulin, since the light and heavy chains may be named
 differently in different PDB files: in such a case, the structure
 SBL::Models::IG_label_traits::Primitive_label_classifier defines the
-requirements of the Loader concept, as explained in the package
+requirements of the Loader C++ concept, as explained in the package
 \sbl_ref_package{Module_base}, allowing to define command line options for
 defining which are the chains in the input PDB file corresponding to
 the light and heavy chains.
@@ -171,7 +171,7 @@ the light and heavy chains.
 
 \subsection mol-system-label-traits-examples-loaded-label Loaded labels
 
-The model SBL::Models::Loaded_label_traits provides a way to load from
+The C++ model SBL::Models::Loaded_label_traits provides a way to load from
 a file user-defined labels corresponding to domains in a protein. In
 this case, the structure
 SBL::Models::T_Loaded_label_traits::Primitive_label_classifier allows

@@ -18,12 +18,12 @@
   storing all the data represented in the file, w.r.t the input
   options.
 
-  In the following, we describe briefly the different models.
+  In the following, we describe briefly the different C++ models.
 
 
 \section file-loader-models Models
 
- A model of FileLoader has to define two methods:
+ A C++ model of FileLoader has to define two methods:
 
  \li get_options_descriptions(): it returns the description of the
  option using the boost::program_options::options_description data structure.

@@ -16,7 +16,7 @@
 
 In this application, we present various volume based geometric
 approximation schemes, so as to design (hierarchical) coarse grain
-(CG) models of a molecular model. While our focus is on the
+(CG) models of a molecular geometric model. While our focus is on the
 preservation of molecular volumes, the geometric models generated can
 further be decorated with bio-physical properties.
 
@@ -24,7 +24,7 @@ further be decorated with bio-physical properties.
 \subsection sec-ballcovor-goals-vol-approx Volumetric Approximations
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-Consider a molecular model \sbl_eql{S} defined as a union of balls, e.g.
+Consider a molecular geometric model \sbl_eql{S} defined as a union of balls, e.g.
 the \sbl_ref{def-SAS-model, solvent accessible model} of an atomic
 resolution system.  Also assume that one has a <em>geometric approximation</em> 
 scheme to approximate a collection of \sbl_eql{n}
@@ -55,14 +55,14 @@ atoms.
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 Our algorithms are of special interest to coarse grain a molecular
-model \sbl_eql{S} represented by its 
+geometric model \sbl_eql{S} represented by its 
 \sbl_ref{def-SAS-model, solvent accessible model}. 
 In this context, we actually provide several alternatives:
 
 
 \li \ballcovorEU (\b U for Uniform). The coarse-graining is carried out
 on the volume defined by the solvent accessible model of the molecular
-model \sbl_eql{S}. In doing so, large balls filling the \em middle of the
+geometric model \sbl_eql{S}. In doing so, large balls filling the \em middle of the
 shape are used -- such balls typically cover several amino acids.
 This strategy is the one of choice if one wishes to compute a
 geometric approximation of a model, regardless of the size of the
@@ -74,12 +74,12 @@ balls used.
     geometric approximation. Then, the coarse graining is run on
     the atoms from \sbl_eql{S\backslash M}, and the model returned is
     \sbl_eql{c(S\backslash M) \cup M}.  This strategy allows retaining a
-    local atomic atomic model, e.g. the active site of an enzyme,
+    local atomic model, e.g. the active site of an enzyme,
     within a CG model.
 
 
 \li \ballcovorEA (\b A for amino-acids) The coarse-graining is carried
-   out separately on each amino acid of the molecular model
+   out separately on each amino acid of the molecular geometric model
    \sbl_eql{S}. The CG model return is the union of these local CG models.
 
 
