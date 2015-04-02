@@ -17,7 +17,7 @@ import re
 parser = OptionParser()
 
 parser.add_option("-d", "--directory", dest="target_directory", type=str, help="Target directory containing the files to rename")
-parser.add_option("-D", "--directories", dest="target_directories", type=str, help="Regex for target directories containing the files to rename")
+parser.add_option("-D", "--directories", dest="target_directories", type=str, help="Path (bash regex) for target directories containing the files to rename")
 parser.add_option("-o", "--output-dir", dest="output_directory", type=str, help="Output directory where to put the output files")
 
 
@@ -25,11 +25,11 @@ parser.add_option("-o", "--output-dir", dest="output_directory", type=str, help=
 #i################################################################################
 (options, args) = parser.parse_args()
 
+target_directories = []
 if not options.target_directories and options.target_directory:
-    options.target_directories = [options.target_directory]
-elif not options.target_directories:
-    options.target_directories = []
-
+    target_directories = [options.target_directory]
+elif options.target_directories:
+    target_directories = glob.glob(options.target_directories)
 
 
 for target_directory in options.target_directories:
