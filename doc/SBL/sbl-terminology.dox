@@ -39,8 +39,6 @@ The description of a molecular structure has two components: the
 \sbl_ref{def-molecular-geometric-model} and the
 \sbl_ref{def-molecular-system}, as described below.
 
-\tored{replace: molecular model by molecular geometric model}
-
 \subsection def-molecular-geometric-model Molecular Geometric Model
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
