@@ -17,6 +17,7 @@ import re
 parser = OptionParser()
 
 parser.add_option("-d", "--directory", dest="target_directory", type=str, help="Target directory containing the files to rename")
+parser.add_option("-D", "--directories", dest="target_directories", type=str, help="Regex for target directories containing the files to rename")
 parser.add_option("-o", "--output-dir", dest="output_directory", type=str, help="Output directory where to put the output files")
 
 
@@ -24,27 +25,34 @@ parser.add_option("-o", "--output-dir", dest="output_directory", type=str, help=
 #i################################################################################
 (options, args) = parser.parse_args()
 
-if options.target_directory:
+if not options.target_directories and options.target_directory:
+    options.target_directories = [options.target_directory]
+elif not options.target_directories:
+    options.target_directories = []
+
+
+
+for target_directory in options.target_directories:
 
     if not options.output_directory:
-        options.output_directory = options.target_directory
+        options.output_directory = target_directory
 
     if not os.path.isdir(options.output_directory):
         os.system("mkdir -p %s" % options.output_directory)
        
 
-    for filename in os.listdir(options.target_directory):
-        if os.path.isfile(os.path.join(options.target_directory, filename)):
+    for filename in os.listdir(target_directory):
+        if os.path.isfile(os.path.join(target_directory, filename)):
             rem_target_minima  = re.search(r'__minima.txt', filename)            
             rem_target_samples = re.search(r'__samples.txt', filename)
 
             if rem_target_minima or rem_target_samples:
                 
-                rem_prefix = re.search(r'([^/]+)-config_file_builder', options.target_directory)
-                rem_delta = re.findall(r'delta_(0_\d+)_', options.target_directory)
-                rem_lambda = re.findall(r'lambda_(0_\d+)_', options.target_directory)
-                rem_start = re.findall(r'start_(\d+)_', options.target_directory)
-                rem_nb_samples = re.findall(r'_(\d+)samples_', options.target_directory)
+                rem_prefix = re.search(r'([^/]+)-config_file_builder', target_directory)
+                rem_delta = re.findall(r'delta_(0_\d+)_', target_directory)
+                rem_lambda = re.findall(r'lambda_(0_\d+)_', target_directory)
+                rem_start = re.findall(r'start_(\d+)_', target_directory)
+                rem_nb_samples = re.findall(r'_(\d+)samples_', target_directory)
                 
                 new_name = rem_prefix.group(1) + "-bln69"
                 new_name += "_" + rem_nb_samples[0] + "samples"
@@ -63,6 +71,8 @@ if options.target_directory:
                 else:
                     new_name += "__samples.txt"
 
-                print new_name
-                os.system("mv %s %s" % (os.path.join(options.target_directory, filename), os.path.join(options.output_directory, new_name)))
+                cmd = "mv %s %s" % (os.path.join(target_directory, filename), os.path.join(options.\
+output_directory, new_name))
+                print cmd
+                os.system(cmd)
 
