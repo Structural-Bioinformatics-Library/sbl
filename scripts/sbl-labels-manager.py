@@ -46,7 +46,7 @@ class SBL_package_doc_manager:
             
         # query: simple query to locate a label
         if self.options.query and not self.options.replace:
-            ack_cmd = "ack --nocolor -i --ackrc %s/ackrc_sbl.txt --type=%s %s %s" % (self.output_dir, self.options.file_type, self.options.query,root_dir) 
+            ack_cmd = "ack -i --ackrc %s/ackrc_sbl.txt --type=%s %s %s" % (self.output_dir, self.options.file_type, self.options.query,root_dir) 
             print ack_cmd
             
             for line in os.popen(ack_cmd).readlines():

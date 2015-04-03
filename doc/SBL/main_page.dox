@@ -168,13 +168,13 @@ sbl-models or \ref sbl-core.
 of existing packages or applications (e.g for adding a c++ model, or
 fixing a bug).
 
-\toblue{The source code is distributed from the <a
+The source code is distributed 
+from a tarball or a git repository 
+from the <a
 href="http://sbl.inria.fr/downloads">download</a> page of the <a
-href="http://sbl.inria.fr"> SBL web-site</a>.}
+href="http://sbl.inria.fr"> SBL web-site</a>.
 
 Bugzilla is used to handle user's feedback and bug tracking.  
-
-\tored{git???}
 
 
 \section  home-introduction-others Other Resources
