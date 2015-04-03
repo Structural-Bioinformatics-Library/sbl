@@ -28,7 +28,7 @@ particles. At this stage, we just notice that when the particles
 represent atoms, the geometric model used is the
 \sbl_ref{def-SAS-model,solvent accessible model}.
 
-In this context, \sfminterface is a package of applications computing a parameter free
+In this context, \sfmintervor is a package of applications computing a parameter free
 representation of macro-molecular interfaces between systems, based on
 the \sbl_eql{\alpha}-complex of the particles. The benefits of such a
 model, over classical ones such as the distance footprint (the sets of
@@ -62,10 +62,10 @@ interface residues, or on interfacial water dynamics that were obtained in
 \cite bgnc-svipp-09 , \cite bp-matching-prib:11 , \cite cpj-rdppi-06 .
 
 
-\sfminterface is based on generic c++ code, so that new applications are easily
+\sfmintervor is based on generic c++ code, so that new applications are easily
 obtained for specific biophysical models, e.g. for specific atomic or
 coarse-grain models. By default, the following atomic resolution
-applications of \sfminterface are provided:
+applications of \sfmintervor are provided:
 
 \li <em> \intervorEabwatomic </em>, to model atomic resolution
 binary complexes which may involve interfacial water molecules.
@@ -74,13 +74,13 @@ binary complexes which may involve interfacial water molecules.
 immunoglobulin - antigen complexes (IG-Ag), the IG being decomposed
 hierarchically into its heavy and light chains.
 
-Applications of \sfminterface for coarse-grain models with one or two
+Applications of \sfmintervor for coarse-grain models with one or two
 pseudo-atoms per residue is also provided.
 
 \section sec-intervor-binary Using intervor-ABW-atomic.exe: Dissecting the Interface of a Binary Complex
 
 
-In this section, we introduce the basic application of \sfminterface, used to
+In this section, we introduce the basic application of \sfmintervor, used to
 model the interaction between two partners \sbl_eql{A} and \sbl_eql{B}, mediated
 by interfacial water molecules \sbl_eql{W}. The input is assumed to be a
 high resolution crystal structure of the complex, so that the
@@ -102,7 +102,7 @@ water molecules (\sbl_eql{W}).
 To specify a binary complex, we need to identify the partners and
 qualify their geometry: these two aspects correspond to the
 specification of \sbl_ref{def-molecular-system, molecular systems} and of
-a \sbl_ref{def-molecular-model, molecular model}.
+a \sbl_ref{def-molecular-geometric-model, molecular geometry}.
 
 The \sbl_ref{def-molecular-system, molecular systems'} decomposition
 refers to the assignment of labels to the particles.  Each molecular
@@ -125,7 +125,7 @@ a water molecule reduces to its oxygen atom.
 
 \subsubsection sec-intervor-binary-prereq-model Geometric Model
 
-The \sbl_ref{def-molecular-model, molecular model} refers to the geometric
+The \sbl_ref{def-molecular-geometric-model, molecular geometry} refers to the geometric
 representation of the complex studied. In this case, since we take as
 input a high resolution crystal structure, we use a \sbl_ref{def-SAS-model,
 solvent accessible model}. This model is used to build two geometric
@@ -540,7 +540,7 @@ VMD and PDB) is generated.
 \section sec-intervor-algos Algorithms and Methods
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-The algorithm used in the applications of \sfminterface are standard ones, which we only briefly sketch in the sequel
+The algorithm used in the applications of \sfmintervor are standard ones, which we only briefly sketch in the sequel
 --- see  \cite pp-interf-algos:10 for a detailed treatment.
 
 \subsection sec-contacts Contacts
@@ -626,7 +626,7 @@ Voronoi edges, the absolute value of the curvature is considered).
 \section sec-intervor-code-workflow Programmer's Workflow
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-The applications of \sfminterface described above are based upon generic C++
+The applications of \sfmintervor described above are based upon generic C++
 classes, so that additional versions can easily be developed for
 protein or nucleic acids, both at atomic or coarse-grain resolution.
 

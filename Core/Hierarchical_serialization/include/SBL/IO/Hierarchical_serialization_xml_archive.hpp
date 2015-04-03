@@ -42,6 +42,40 @@
 
 */
 
+#ifdef WINDOWS_PLATFORM
+
+#ifndef _BOOST_ARCHIVE_XML_OARCHIVE_HPP_
+#define _BOOST_ARCHIVE_XML_OARCHIVE_HPP_
+#include <boost/archive/xml_oarchive.hpp>
+#endif
+
+#ifndef _BOOST_ARCHIVE_XML_IARCHIVE_HPP_
+#define _BOOST_ARCHIVE_XML_IARCHIVE_HPP_
+#include <boost/archive/xml_iarchive.hpp>
+#endif
+
+#ifndef _BOOST_ARCHIVE_TEXT_OARCHIVE_HPP_
+#define _BOOST_ARCHIVE_TEXT_OARCHIVE_HPP_
+#include <boost/archive/text_oarchive.hpp>
+#endif
+
+#ifndef _BOOST_ARCHIVE_TEXT_IARCHIVE_HPP_
+#define _BOOST_ARCHIVE_TEXT_IARCHIVE_HPP_
+#include <boost/archive/text_iarchive.hpp>
+#endif
+
+#ifndef _BOOST_ARCHIVE_BINARY_OARCHIVE_HPP_
+#define _BOOST_ARCHIVE_BINARY_OARCHIVE_HPP_
+#include <boost/archive/binary_oarchive.hpp>
+#endif
+
+#ifndef _BOOST_ARCHIVE_BINARY_IARCHIVE_HPP_
+#define _BOOST_ARCHIVE_BINARY_IARCHIVE_HPP_
+#include <boost/archive/binary_iarchive.hpp>
+#endif
+
+#else
+
 #define BOOST_ARCHIVE_SOURCE 
 
 #ifndef _STL_FSTREAM_
@@ -860,4 +894,5 @@ namespace SBL
   }//end namespace IO 
 }//end namespace SBL
 
+#endif
 #endif

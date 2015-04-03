@@ -118,6 +118,11 @@ namespace SBL
 	return true;
       }
 
+      inline Base* get_annotator(const std::string& name)
+      {
+	return NULL;
+      }
+
       inline std::string get_name(void)const
       { 
 	return "SBL::Models::No_particle_annotator";

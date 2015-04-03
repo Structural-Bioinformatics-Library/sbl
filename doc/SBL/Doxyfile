@@ -1945,17 +1945,18 @@ ALIASES                += "sbl_ref_reference_manual{1}= \ref \1-ref-manual-ancho
 # (PUBLIC) APPLICATIONS REFERENCES
 ######################################
 
+ALIASES                 += "sbl_exe{1}=<b><tt>\1</tt></b>"
 #WARNING: Applications references are not anymore prefixed by sbl_
 
 # Intervor
 ########################################
 
 #Shortcut to the main page of Intervor
-ALIASES                += "sfminterface=\sbl_ref_package{Space_filling_model_interface}"
+ALIASES                += "sfmintervor=\sbl_ref_package{Space_filling_model_interface}"
 
 #Names of the executables
-ALIASES                += "intervorEabwatomic=intervor-ABW-atomic.exe"
-ALIASES                += "intervorEigagwatomic=intervor-IGAgW-atomic.exe"
+ALIASES                += "intervorEabwatomic=\sbl_exe{intervor-ABW-atomic.exe}"
+ALIASES                += "intervorEigagwatomic=\sbl_exe{intervor-IGAgW-atomic.exe}"
 
 # Bif
 ########################################
@@ -1964,47 +1965,50 @@ ALIASES                += "intervorEigagwatomic=intervor-IGAgW-atomic.exe"
 ALIASES                += "sfmbif=\sbl_ref_package{Space_filling_model_interface_finder}"
 
 #Names of the executables
-ALIASES                += "bifEC=sbl-bif-chains-atomic.exe"
-ALIASES                += "bifED=sbl-bif-domains-atomic.exe"
+ALIASES                += "bifEC=\sbl_exe{sbl-bif-chains-atomic.exe}"
+ALIASES                += "bifED=\sbl_exe{sbl-bif-domains-atomic.exe}"
 
 # Vorlume
 ########################################
 
 #Shortcut to the main page of Vorlume
-ALIASES                += "sfmvorlume=\sbl_ref_package{Space_filling_model_surface_volume}"
+# sfmvorlume -> vorlumepack
+ALIASES                += "vorlumepack=\sbl_ref_package{Space_filling_model_surface_volume}"
 
 #Names of the executables
-ALIASES                += "vorlumeEP=sbl-vorlume-pdb.exe"
-ALIASES                += "vorlumeET=sbl-vorlume-txt.exe"
+# vorlumeEP -> vorlumeexepdb
+# vorlumeET -> vorlumeexetxt
+ALIASES                += "vorlumeexepdb=\sbl_exe{sbl-vorlume-pdb.exe}"
+ALIASES                += "vorlumeexetxt=\sbl_exe{sbl-vorlume-txt.exe}"
 
 # Vorshell
 ########################################
 
 #Shortcut to the main page of Vorshell
-ALIASES                += "sfmsdencoding=\sbl_ref_package{Space_filling_model_shelling_diagram_surface_encoding}"
-ALIASES                += "vorshellE=sbl-vorshell-bp.exe"
+ALIASES                += "sfmpatchencoding=\sbl_ref_package{Space_filling_model_shelling_diagram_surface_encoding}"
+ALIASES                += "vorshellE=\sbl_exe{sbl-vorshell-bp.exe}"
 
 # Compatch
 ########################################
 
 #Shortcut to the main page of Compatch
-ALIASES                += "sfmsdcomparison=\sbl_ref_package{Space_filling_model_shelling_diagram_comparison}"
+ALIASES                += "sfmpatchcomparison=\sbl_ref_package{Space_filling_model_shelling_diagram_comparison}"
 
 #Names of the executables
-ALIASES                += "compatchE=sbl-compatch.exe"
+ALIASES                += "compatchE=\sbl_exe{sbl-compatch.exe}"
 
 # Ballcovor
 ########################################
 
 #Shortcut to the main page of Ballcovor
-ALIASES                += "sfmcoarsegrain=\sbl_ref_package{Space_filling_model_coarse_graining}"
+ALIASES                += "sfmballcovor=\sbl_ref_package{Space_filling_model_coarse_graining}"
 
 #Names of the executables
-ALIASES                += "ballcovorET=ballcovor-txt.exe"
-ALIASES                += "ballcovorEM=ballcovor-pdb-M.exe"
-ALIASES                += "ballcovorEU=ballcovor-pdb-U.exe"
-ALIASES                += "ballcovorEA=ballcovor-pdb-A.exe"
-ALIASES                += "ballcovorEC=ballcovor-pdb-C.exe"
+ALIASES                += "ballcovorET=\sbl_exe{ballcovor-txt.exe}"
+ALIASES                += "ballcovorEM=\sbl_exe{ballcovor-pdb-M.exe}"
+ALIASES                += "ballcovorEU=\sbl_exe{ballcovor-pdb-U.exe}"
+ALIASES                += "ballcovorEA=\sbl_exe{ballcovor-pdb-A.exe}"
+ALIASES                += "ballcovorEC=\sbl_exe{ballcovor-pdb-C.exe}"
 
 # PALSE
 ########################################

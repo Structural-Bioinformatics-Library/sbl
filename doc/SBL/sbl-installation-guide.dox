@@ -85,7 +85,7 @@ href="http://www.mpfr.org">MPFR</a> are mandatory for using <a
 href="http://www.cgal.org">CGAL</a>, <a
 href="http://perso.ens-lyon.fr/nathalie.revol/software.html">MPFI</a>
 is used only for volume computations in \SBL. However, it is
-recommended to install it since except \sfmsdcomparison, all
+recommended to install it since except \sfmpatchcomparison, all
 applications in \ref sbl-applications-sfm requires <a
 href="http://perso.ens-lyon.fr/nathalie.revol/software.html">MPFI</a>.
 

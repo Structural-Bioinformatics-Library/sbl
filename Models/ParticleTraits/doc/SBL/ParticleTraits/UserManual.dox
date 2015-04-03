@@ -1,5 +1,5 @@
 /**
-\sbl_new_Models_package{ParticleTraits, F. Cazals and T. Dreyfus, Concept defining geometric and biophysical properties of a particle}
+\sbl_new_Models_package{ParticleTraits, F. Cazals and T. Dreyfus, C++ concept defining geometric and biophysical properties of a particle}
 */
 
 /**
@@ -13,7 +13,7 @@
 \section particle-traits-goals Goals
 
   A particle is an elementary physical object with geometrical,
-  physical and chemical properties. For example, an atom or a
+  physical and chemical properties. For example, an atom and a
   pseudo-atom representing a residue are two particles at two
   different scales. Both particles should be treated in the same way
   by the algorithms of the \SBL :
@@ -21,7 +21,7 @@
   \li in the \SBLA of Space Filling Model, a particle is used as a 3D
      ball;
 
-  \li in \sfminterface, a particle is used as a 3D ball with attached
+  \li in \sfmintervor, a particle is used as a 3D ball with attached
   labels identifying which partner it belongs to.
      
   The goal of this package is two-fold:
@@ -31,44 +31,175 @@
   required by the algorithms of the \SBL; as we shall see, such a
   class is called a Traits class and defines types used in the \SBL.
 
-  \li second, to 
-
+  \li second, to have a unique and centralized way to access, modify
+  or enrich data related to a particle.
   
-
-  In the \SBL, it is represented as a data structure from which a
-  number of properties are accessibles through types defined in a
-  traits class.
-  
-
-  This concept aims to define basic types common to particles.
-
-   The choice of defining a particle through a traits class is
-  motivated by the will to let the user the ability to use its own
-  data structures without modifying them for using them in the SBL
-  library. As we will show latter, it is sufficient to implement this
-  traits class for using any kind of data structure representing a
-  particle with the algorithms of the SBL.
-
   We will first show how to use predefined particles, then we will
   show how to implement a traits class with a custom particle data
   structure.
 
-\section particle-traits-requirements Requirements
+\section particle-traits-models Existing Models
 
-  The ParticleTraits concept has three requirements:
+\subsection particle-traits-models-default Atoms
+
+The \SBL provides two main data structures for handling atoms:
+
+\li the ESBTL data structure ESBTL::Molecular_atom, that is a
+hierarchical representation of an atom (an atom is in a residue, that
+is in a chain, that is in a molecular model). This hierarchical point
+of view allows to manipulate atoms in a various way, but has the
+inconvenience to be hard to serialize: in order to fully serialize an
+atom, one has to serialize the full molecule. Thus, the \SBL provides
+mechanisms for saving partially such atoms, but not for loading them.
+
+\li the SBL::Models::T_Default_atom data structure, that is a \"flat\"
+data structure, in the sense that there is no hierarchy of classes:
+this data structure has more reduced information (e.g, one cannot
+directly access to all the atoms in the same residue), but is easily
+serializable.
+
+The first data structure already exists in ESBTL, and the \SBL
+provides C++ traits classes for using the class ESBTL::Molecular_atom
+into the \SBL :
+
+\li SBL::Models::T_ESBTL_atom_traits\<\sbl_tparam{GeometricKernel},
+\sbl_tparam{SystemItems}\> : it is the generic version of the traits
+class; the template parameter \sbl_tparam{GeometricKernel} is a class
+defining the number type FT used for representing the coordinates of
+the atoms, and the type Point_3 used for representing the atoms
+them-selves as geometric entities; the template parameter
+\sbl_tparam{SystemItems} is a class defining the base classes for
+representing atoms, residues, chains and models in a molecule (see the
+<a href="http://esbtl.sourceforge.net">ESBTL documentation</a>).
+
+\li SBL::Models::ESBTL_atom_with_exact_traits : it is a version of the
+    traits class using default classes for representing the atoms, and
+    using exact number types for representing the geometric objects.
+
+\li SBL::Models::ESBTL_atom_with_epick_traits : it is a version of the
+    traits class using default classes for representing the atoms, and
+    using double number types for representing the geometric objects.
+
+\li SBL::Models::ESBTL_atom_with_epeck_traits : it is a version of the
+    traits class using default classes for representing the atoms, and
+    using exact number types with filters for representing the
+    geometric objects.
+
+
+The second data structure is implemented in the \SBL and has its own
+C++ traits classes :
+
+\li SBL::Models::T_Default_atom_traits\<\sbl_tparam{GeometricKernel},
+\sbl_tparam{SystemItems}\> : it is the generic version of the traits
+class; it re-implements all the properties of the class
+ESBTL::Molecular_atom without the hierarchical structure.
+
+\li SBL::Models::Default_atom_with_exact_traits : it is a version of the
+    traits class using default classes for representing the atoms, and
+    using exact number types for representing the geometric objects.
+
+\li SBL::Models::Default_atom_with_epick_traits : it is a version of the
+    traits class using default classes for representing the atoms, and
+    using double number types for representing the geometric objects.
+
+\li SBL::Models::Default_atom_with_epeck_traits : it is a version of the
+    traits class using default classes for representing the atoms, and
+    using exact number types with filters for representing the
+    geometric objects.
+
+\subsection particle-traits-models-pseudo Pseudo-atoms
+
+  Algorithms of the \SBL are designed such that they work with any
+  kind of particle, even pseudo-atoms. The \SBL provides a pseudo-atom
+  class for representing residues with a fix number of
+  pseudo-atoms. It uses the ESBTL class ESBTL::Coarse_atom for
+  representing a pseudo-atom. However, the class ESBTL::Coarse_atom
+  having the same hierarchy as the class ESBTL::Molecular_atom, we
+  provide a \"flat\" class SBL::Models::T_Coarse_atom. Thus, we have
+  the class
+  SBL::Models::T_Coarse_atom_traits\<\sbl_tparam{GeometricKernel},
+  \sbl_tparam{SystemItems}\> that is the generic traits class defining
+  the types used in the algorithms of the \SBL.
+
+\subsection particle-traits-models-annotations  Particles with annotations
+
+  As explained in the user's manual of the package
+  \sbl_ref_package{ParticleAnnotator}, a particle may be decorated
+  with annotations: these annotations may be compulsory or optional,
+  depending on the context. For example, in all the applications of
+  the Space Filling Model group, all particles are represented by 3D
+  balls and have a radius: this radius is a compulsory
+  annotation. However, adding a solvation parameter to all particles
+  is not required by these algorithms, so that it is an optional
+  annotation.
+
+  The class
+  SBL::Models::T_Particle_with_annotations_traits\<\sbl_tparam{ParticleTraitsBase},
+  \sbl_tparam{AnnotationsType}\> inherits from the base traits class
+  \sbl_tparam{ParticleTraitsBase} and re-implements the class
+  Particle_type by simply adding an annotations attribute of type
+  \sbl_tparam{AnnotationsType}. 
+
+  Each of the predefined particle traits class without annotation has
+  its own version with annotations, using the class
+  SBL::Models::T_Particle_with_annotations_traits:
+
+  \li
+  \SBL::Models::T_ESBTL_annotated_atom_traits\<\sbl_tparam{GeometricKernel},
+  \sbl_tparam{SystemItems}, \sbl_tparam{Annotations}\> and the
+  specialized versions
+
+  \li
+  \SBL::Models::T_Default_annotated_atom_traits\<\sbl_tparam{GeometricKernel},
+  \sbl_tparam{SystemItems}, \sbl_tparam{Annotations}\> and the
+  specialized versions
+
+  \li
+  \SBL::Models::T_Coarse_annotated_atom_traits\<\sbl_tparam{GeometricKernel},
+  \sbl_tparam{SystemItems}, \sbl_tparam{Annotations}\> and the
+  specialized versions
+
+  In all cases, the annotations type that is added to the particle
+  type has to follow two requirements: 
+
+  \li since all applications in the \SBL that are dealing with
+  particles use space filling model, all particles must be
+  automatically annotated with a radius; this annotation is handled by
+  the class SBL::Models::T_Name_and_radius_annotations,
+
+  \li any user must have the possibility to add its own annotations,
+  so that all particle types should have optional annotations; these
+  annotations are handled by a list of
+  SBL::Models::T_Dynamic_annotator_for_atoms::Dynamic_annotation .
+
+  Thus, by default, the annotations decorating the three predefined
+  annotated particle types inherit from the two mentioned data
+  structures, so that they are directly usable with the algorithms of
+  the \SBL. Note that all the corresponding traits classes define also
+  a Default_annotator type that is the annotator type for the default
+  annotations.
+
+\subsection particle-traits-models-system-label  Particles with system's label
+
+  \]toblue{TODO}
+	    					 
+
+\section particle-traits-programmer-requirements Requirements
+
+  The C++ concept \sbl_ref_package{ParticleTraits} has three requirements:
 
   \li the <em> Geometric_kernel </em> type: it defines a number of
   geometric primitives for dealing with 3D geometric objects (in
   particular, the 3D points and the number type of the coordinates of
   the 3D points),
 
-  \li the <em> Particle </em> type: it is a serializable wrapper for
-  the particle defining the methods <em> get_particle </em> and <em>
-  set_particle </em> for accessing and modifying directly the
-  encapsulated particle,
+  \li the <em> Particle_type </em> type: it is a serializable data
+  structure representing the particle and it can be either a new data
+  structure or a simple typedef of an existing data structure,
 
   \li the <em> Get_weighted_point_from_particle </em> type: it is a
-  functor returning a weighted point representing the particle.
+  functor returning a weighted point representing the particle (only
+  for the Space Filling Model group of applications).
 
 \sbl_end_package_user_manual{ParticleTraits}
 */

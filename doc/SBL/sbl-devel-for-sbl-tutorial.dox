@@ -27,7 +27,7 @@ one C++ namespace):
   <li> \ref sbl-core-modules : Modules for Workflow
 </ul>
    
-<li> \SBLM : contains C++ classes defining structural
+<li> \SBLM : contains C++ classes defining biophysical and structural
 biology models and utility classes used in the applications.
 
 <li> \SBLA : contains the applications of \SBL,
@@ -77,21 +77,21 @@ When a component C includes all its dependencies, C is said <em>
 self-contained </em>. All components defined in \SBL are
 self-contained.
 
-\subsection devel-for-sbl-notations-concepts Concepts and models
+\subsection devel-for-sbl-notations-concepts C++ concepts and C++ models
 
 In the ideal setting, each class implemented in the physical interface
-is a model, i.e. an implementation of an abstract specification called
-a concept.  The compliance of a model with respect to a concept can be
+is a C++ model, i.e. an implementation of an abstract specification called
+a C++ concept.  The compliance of a C++ model with respect to a C++ concept can be
 checked by the mechanisms implemented in the Boost Concept Check
 Library (BCCL), see <a
 href="http://www.boost.org/doc/libs/1_52_0/libs/concept_check/concept_check.htm">documentation</a>. 
 
 At this stage, we do not use this mechanism, and do not provide the
-concepts for our models. We shall do so once the compilers will
+C++ concepts for our C++ models. We shall do so once the compilers will
 provide the compatibilty checks.
 
-By convention, the name of a concept is written with only the initials
-in capital and all words attached; the name of a model of a concept is
+By convention, the name of a C++ concept is written with only the initials
+in capital and all words attached; the name of a C++ model of a C++ concept is
 written with minuscule characters except for the first letter of the
 first word, and all words are separated by an underscore.
 
@@ -105,26 +105,26 @@ distinguish two types of template parameters:
 
 \li the \em internal type. For such a type, at least one C++ model is
  defined in the component itself or in a dependency of this component,
- and a default model is always provided. For example \b
- SequenceContainer is a concept for a container that will be used for
- storing the data in a template class, and the model \b std::vector
- from the STL may be used as the default model.
+ and a default C++ model is always provided. For example \b
+ SequenceContainer is a C++ concept for a container that will be used for
+ storing the data in a template class, and the C++ model \b std::vector
+ from the STL may be used as the default C++ model.
 
-\li the \em external type. For such a type, no model is provided ---
+\li the \em external type. For such a type, no C++ model is provided ---
 neither in the component nor in a dependency of this component.  As
-opposed to the internal type, no default model is provided since these
+opposed to the internal type, no default C++ model is provided since these
 types are application dependent. For example, the external types of
 classes in the \SBLC library are classes with a biological semantic,
 which are defined within the \SBLM library.
 
 Note that a component containing a template class with an external
-template parameter remains self-contained since the models of an
+template parameter remains self-contained since the C++ models of an
 external template parameter are not dependencies of that component
-(including such a model before or after the component does not matter).
+(including such a C++ model before or after the component does not matter).
 
-By convention, the name of a template class is set as that of a model,
+By convention, the name of a template class is set as that of a C++ model,
 but with a supplemental T_ at the beginning of the name; the name of a
-template parameter is set as that of a concept.
+template parameter is set as that of a C++ concept.
 
 \subsection devel-for-sbl-notations-package Packages
 
@@ -208,7 +208,7 @@ This directory consists of a number of directories equal to the number of sectio
 \li parts of \SBLC  : it contains one directory per section, containing the C++
 headers of all packages defined in that section.
 
-\li \SBLM : it contains the C++ headers of all the concepts defined
+\li \SBLM : it contains the C++ headers of all the C++ concepts defined
 in this part.
 
 \li ESBTL : it contains the C++ headers of all the components of the ESBTL
@@ -294,8 +294,8 @@ developers, which consists of seven directories:
   CADS, CSB, GT or STATS
 
 \li \SBLM : contains the data structures and traits classes
-  defining biological models. These models are grouped by packages,
-  each such package corresponding to a concept in the C++ sense.
+  defining biological models. These C++ models are grouped by packages,
+  each such package corresponding to a C++ concept.
 
 \li \SBLA : contains the end-user applications, each of
 them targetting a specific problem in structural biology. For each
@@ -499,9 +499,9 @@ the variety of algorithms and data structures provided \SBLC.
 
 For \SBLM, the user manual of a package should contain three sections:
 
-\li Concept: specification of the concept of the package.
+\li Concept: specification of the C++ concept of the package.
 
-\li Requirements: specification of the attributes and methods a C++ model of this concept requires.
+\li Requirements: specification of the attributes and methods a C++ model of this C++ concept requires.
 
 \li External Dependencies: list of all external packages needed by this package.
 
@@ -681,12 +681,12 @@ In developing the applications of packages in \SBLA, the following principles ha
   depend on the input format. For example, consider an application
   that computes the alpha-complex of an input set of data, the data
   being either atoms of a molecule or 3D spheres: the manager should
-  work regardless the type. In this example, we need a concept for
-  loading the input data, a concept for the alpha-complex, and a
-  concept for filling the alpha-complex. These three concepts should
+  work regardless the type. In this example, we need a C++ concept for
+  loading the input data, a C++ concept for the alpha-complex, and a
+  C++ concept for filling the alpha-complex. These three C++ concepts should
   be defined in the traits class of the application. In \SBLA, the
   template parameters of the traits classes of the applications are
-  these concepts, allowing to move from a data type to another just by
+  these C++ concepts, allowing to move from a data type to another just by
   creating a .cpp file instantiating the traits class with the
   corresponding types.  \sbl_end{blue}
 
@@ -795,20 +795,20 @@ the package, as this file illustrates the linking commands used
 Practically, users willing to develop a novel application based on a
 low levels C++ class say C from  the core library need to provide a model 
 --- for a specific biological object need to write a model complying with
-the concept -- models needed to develop one's applications, without entering core
+the C++ concept -- models needed to develop one's applications, without entering core
 pacakges: only used to instantiate C++ classes.}
 
 
 As discussed above, \SBLM provides C++ models compliant with C++
-concepts.  These models, which carry some specific biological
+concepts.  These C++ models, which carry some specific biological
 semantic, are grouped by biological concepts, the user manual of each
 biological concept explaining the specific requirements of that
-concept. 
+C++ concept. 
 
-Aside from the models provides, one can naturally implement novel
-models, matching specific needs --- e.g. a new coarse-grain model.  To
-test such a model, it is sufficient to plug it in a class using
-another model of the same concept.  Such examples are typically found
+Aside from the C++ models provides, one can naturally implement novel
+C++ models, matching specific needs --- e.g. a new coarse-grain model.  To
+test such a C++ model, it is sufficient to plug it in a class using
+another C++ model of the same C++ concept.  Such examples are typically found
 in the examples directory.
 
 

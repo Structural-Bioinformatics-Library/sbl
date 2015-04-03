@@ -16,7 +16,7 @@
 
 A <em>binding patch</em> (patch for short) of a molecular model is a
 set of atoms involved in an interaction with a partner in a complex,
-as defined in the applications of \sfmsdencoding.
+as defined in the applications of \sfmpatchencoding.
 
 The classical way to compare two patches \sbl_eql{P_1} and \sbl_eql{P_2}
 consists of finding subsets of atoms \sbl_eql{M_1\subset P_1} and
@@ -35,11 +35,11 @@ This approach has two main limitations:
 rather strict, and does not allow comparing set of atoms undergoing
 flexible deformations.
 
-\sfmsdcomparison gets around these two difficulties by proposing structural
+\sfmpatchcomparison gets around these two difficulties by proposing structural
 comparisons favoring either geometric or topological features, as
 illustrated on Fig.  \sbl_ref{ fig-lego-interface-flat-curved-montage}.
 
-To present them, recall that \sfmsdencoding computes a topological encoding
+To present them, recall that \sfmpatchencoding computes a topological encoding
 of binding patches, by aggregating the atoms of a binding patch into
 <em>shells</em>, a shell being a collection of neighboring atoms
 located at a fixed distance of the binding patch boundary.  The
@@ -96,15 +96,15 @@ representation in the shelling tree.
 </table>
 
 <caption> <b>An idealized illustration of the topological rigidity
-handled in \sfmsdcomparison</b>. For the sake of illustration, a fictitious
+handled in \sfmpatchcomparison</b>. For the sake of illustration, a fictitious
 binding patch is presented, each lego block meant to represent one
 atom. The color coding of the atoms codes the shelling order of the
-patch, as defined in \sfmsdencoding.  From left to right, the binding patch
+patch, as defined in \sfmpatchencoding.  From left to right, the binding patch
 bends: while the relative position of the atoms in 3D changes, each
 particular atom retains exactly the same neighbors, which we
 illustrate with the blue atom.  Such a binding patch is termed
 <em>geometrically flexible</em>, but <em>topologically rigid</em>.
-\sfmsdcomparison provides methods to assess the rigidity / flexibility of
+\sfmpatchcomparison provides methods to assess the rigidity / flexibility of
 binding patches, either from a geometric or topological standpoint.
 </caption>
 
@@ -379,7 +379,7 @@ thus easing the maximum clique solving process.
 \section sec-compatch-code-workflow Programmer's Workflow
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-The applications of \sfmsdcomparison described above are based upon
+The applications of \sfmpatchcomparison described above are based upon
 generic C++ classes, so that additional versions can easily be
 developed.
 
