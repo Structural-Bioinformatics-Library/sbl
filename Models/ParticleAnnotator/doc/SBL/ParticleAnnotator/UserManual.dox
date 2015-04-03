@@ -89,16 +89,13 @@ Caro 1.76
 ...
 \endverbatim
 
-<b>Compulsory annotations: loading from data structure.</b> In case
-annotations can be loaded from a data structure, the loader has to
-specify a method for initializing which data structure is used for
-loading the annotations. This method is specific to each
-annotator. Then, if no file is given, the annotations will be loaded
-from the input data structure instead of a file.
+<b>Compulsory annotations: loading from data structure present in main
+memory.</b> In that case, no file is loaded.  This mechanism must be
+integrated in the application design / implementation, as explained in
+section \ref sec-particle-annotator-prog.
 
+ 
 
-\tored{explanations ok, but examples or refs to code doing this are missing ... maybe below in
-this user?}
 
 \subsection subsec-particle-annotator-optional Optional annotations
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
@@ -177,9 +174,22 @@ mentioned above.
 \section sec-particle-annotator-prog Programmer's Guide : Using Annotators
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
+\tored{ref example: ref C++ example}
 
 In this section, we show how to use and compose existing
 annotators, that are either compulsory or optional.
+
+\subsection sec-particle-annotator-using-workflow Using Annotators in a Workflow
+
+Within an application, an annotator may be used in two ways
+
+\li Coupled to a file loader: the annotator annotates from information
+read in a file.
+
+\li Couple to a data structure present in main memory: the annotator
+annotates from information found in that data structure.
+
+In both cases, the loader mechanism from \ref sbl-core-modules is used.
 
 \subsection sec-particle-annotator-using-simple Simple Annotator
 
