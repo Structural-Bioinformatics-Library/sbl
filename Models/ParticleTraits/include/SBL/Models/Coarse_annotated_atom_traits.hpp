@@ -56,6 +56,10 @@
 #include <SBL/Models/Name_annotator_for_pseudo_atoms.hpp>
 #endif
 
+#ifndef _SBL_MODELS_DYNAMIC_ANNOTATOR_FOR_ATOMS_HPP_
+#include <SBL/Models/Dynamic_annotator_for_atoms.hpp>
+#endif
+
 #ifndef _SBL_MODELS_PARTICLE_ANNOTATOR_COLLECTOR_HPP_
 #include <SBL/Models/Particle_annotator_collector.hpp>
 #endif
@@ -91,7 +95,8 @@ namespace SBL
     template <class GeometricKernel, class SystemItems, class Annotations = void>
     struct T_Coarse_annotated_atom_traits : public T_Particle_with_annotations_traits
     <T_Coarse_atom_traits<GeometricKernel, SystemItems>, 
-     T_Name_and_radius_annotations<typename GeometricKernel::FT, Annotations> >
+     T_Name_and_radius_annotations<typename GeometricKernel::FT,  
+				   typename SBL::Models::T_Dynamic_annotator_for_atoms<>::template T_Annotations_with_dynamic<Annotations> > >
     {
 
     public:
