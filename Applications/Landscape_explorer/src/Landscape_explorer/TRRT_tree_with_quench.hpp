@@ -317,7 +317,10 @@ public:
       (*m_samples_file) << SBL::Models::get_sample(p);
 
       //   (*this->m_log) << "nb recorded samples in record_sample: " << boost::num_vertices(tree) << std::endl;
+
+      check_quenched_sample(p);
       return u;
+      
     }
 
   inline EL_sample& get_sample(unsigned i){

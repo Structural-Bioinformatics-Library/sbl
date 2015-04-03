@@ -20,7 +20,7 @@ class Build_and_run_explorer:
 
     def generate(self, config_spec, running = True):
         self.batch_data = BM_Batch()
-        self.batch_data.set_output_directory_prefix("/proj/abs/data/tmp/croth/bln-samplings/trrt")
+        self.batch_data.set_output_directory_prefix("/proj/abs/data/tmp/croth/bln-samplings/stratified")
         self.batch_data.load_run_specification(config_spec)
         self.output_dir = self.batch_data.get_output_directory()
 #        os.system("rm -rf %s/*txt" % self.output_dir)
@@ -31,7 +31,7 @@ class Build_and_run_explorer:
     def generate_on_machines(self, config_spec, machines, password, running = True):
 
         self.batch_data = BM_Batch()
-        self.batch_data.set_output_directory_prefix("/proj/abs/data/tmp/croth/bln-samplings/trrt")
+        self.batch_data.set_output_directory_prefix("/proj/abs/data/tmp/croth/bln-samplings/stratified")
         self.batch_data.load_run_specification(config_spec)
         if running:
             self.batch_data.run()
@@ -42,7 +42,7 @@ class Build_and_run_explorer:
 
         self.generate(config_spec, False)
         self.batch_run = BM_Batch()
-        self.batch_run.set_output_directory_prefix("/proj/abs/data/tmp/croth/bln-samplings/trrt")
+        self.batch_run.set_output_directory_prefix("/proj/abs/data/tmp/croth/bln-samplings/stratified")
         self.batch_run.load_dataset(self.output_dir)
         self.batch_run.load_run_specification(run_spec)
         self.batch_run.print_batch()
@@ -81,7 +81,7 @@ class Build_and_run_explorer:
     def run_on_machines(self, config_spec, run_spec, machines, password, num_repeat, running = True):
 
         self.batch_run = BM_Batch()        
-        self.batch_run.set_output_directory_prefix("/proj/abs/data/tmp/croth/bln-samplings/trrt")
+        self.batch_run.set_output_directory_prefix("/proj/abs/data/tmp/croth/bln-samplings/stratified")
         self.batch_run.load_dataset(self.output_dir)
         self.batch_run.load_run_specification(run_spec)
         batches = self.batch_run.split_per_NFO()
