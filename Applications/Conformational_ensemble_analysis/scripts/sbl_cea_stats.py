@@ -22,12 +22,14 @@ class SBL_CEA_stats_for_one_run:
     bbox_maxs = []
     bbox_means = []
     rmsf_means = []
+    nb_found_minima = []
 
     re_model_name = re.compile("([^\s_]+)_\d+samples_delta_[\d_]+_lambda_[\d_]+_start_\d+")
     re_nb_samples = re.compile("[^\s_]+_(\d+)samples_delta_[\d_]+_lambda_[\d_]+_start_\d+")
     re_delta = re.compile("_delta_([\d_]+)_lambda_[\d_]+_start_\d+")
     re_lambda_temp = re.compile("_delta_[\d_]+_lambda_([\d_]+)_start_\d+")
     re_start_min = re.compile("_delta_[\d_]+_lambda_[\d_]+_start_(\d+)")
+    re_nb_found_minima = re.compile("\-\-\s+(\d+)\s+common\s+conformations.")
 
     @staticmethod
     def get_real_name(name):
@@ -97,6 +99,16 @@ class SBL_CEA_stats_for_one_run:
             SBL_CEA_stats_for_one_run.lambda_temps.append(values)
 
     @staticmethod
+    def load_nb_found_minima(filename):
+
+        fp = open(filename, "r")
+        for line in fp:
+            rem_nb_found_minima = SBL_CEA_stats_for_one_run.re_nb_found_minima.search(line)
+            if rem_nb_found_minima:
+                SBL_CEA_stats_for_one_run.nb_found_minima.append(rem_nb_found_minima.group(1))
+        fp.close()
+
+    @staticmethod
     def load_bbox_values(cea_stats_db):
 
         bbox_values = cea_stats_db.get_all_data_values_from_database("sampling_diversity/bbox/item", float)[0]
@@ -122,7 +134,7 @@ class SBL_CEA_stats_for_one_run:
         SBL_CEA_stats_for_one_run.nb_minima.append(nb_minima)
 
     @staticmethod
-    def load(input_dir, filename):
+    def load(input_dir, filename, comp_filename):
     
         cea_stats_db = PALSE_xml_DB()
         cea_stats_db.load_from_directory(input_dir, filename)
@@ -143,7 +155,7 @@ class SBL_CEA_stats_for_one_run:
 
         SBL_CEA_stats_for_one_run.load_nb_minima(cea_stats_db)
         
-        
+        SBL_CEA_stats_for_one_run.load_nb_found_minima(comp_filename)
 
 class SBL_CEA_stats_for_multiple_runs:
 
@@ -165,17 +177,31 @@ class SBL_CEA_stats_for_multiple_runs:
         else:
             os.path.dirname(os.path.realpath(options.cea_statistics_name))
             self.filenames.append(options.cea_statistics_name)
+        
+        self.comp_filenames = []
+        if options.comp_input_dir:
 
-            
+            onlyfiles = [ f for f in listdir(options.comp_input_dir) if isfile(join(options.comp_input_dir,f)) ]
+            for filename in onlyfiles:
+                rem_cec_log_filename = re.search(r'__log\.txt', filename)
+                if rem_cea_stats_filename:
+                    self.comp_filenames.append(filename)
+
         for filename in self.filenames:
-            self.load_cea_statistics(self.input_dir, filename)
+            rem_instance = re.search(r'sbl-ensemble-analysis_points_(.*_\d+samples_delta_\d+_\d+_lambda_\d+_\d+_start_\d+_instance_\d+)', filename)
+            if rem_instance:
+                for comp_filename in comp_filenames:
+                    rem_comp_instance = re.search(r'%s' rem_instance.group(0), comp_filename)
+                    if rem_comp_instance:
+                        print "found"
+                        self.load_cea_statistics(self.input_dir, filename, comp_filename)
 
 
     #####################################
     
-    def load_cea_statistics(self, input_dir, filename):
+    def load_cea_statistics(self, input_dir, filename, comp_filename):
 
-        SBL_CEA_stats_for_one_run.load(input_dir, filename)
+        SBL_CEA_stats_for_one_run.load(input_dir, filename, comp_filename)
 
     def __open_report_file__(self, filename):
         fp = open(filename, 'w')
@@ -216,23 +242,25 @@ class SBL_CEA_stats_for_multiple_runs:
         fp.write("\hline\n")
         for i in range(len(SBL_CEA_stats_for_one_run.model_names)):
             if len(SBL_CEA_stats_for_one_run.deltas[i]) == 1:
-                fp.write("%s & $%.2f$ & $%d$ & $%d$ & $%.2f$ & $%.2f$ & $%.2f$ & $%.2f$ & \\\\\n" % (SBL_CEA_stats_for_one_run.get_real_name(SBL_CEA_stats_for_one_run.start_mins[i][0]),\
+                fp.write("%s & $%.2f$ & $%d$ & $%d$ & $%.2f$ & $%.2f$ & $%.2f$ & $%.2f$ & %d\\\\\n" % (SBL_CEA_stats_for_one_run.get_real_name(SBL_CEA_stats_for_one_run.start_mins[i][0]),\
                                                                                                            SBL_CEA_stats_for_one_run.deltas[i][0],\
                                                                                                            SBL_CEA_stats_for_one_run.nb_samples[i],\
                                                                                                            SBL_CEA_stats_for_one_run.nb_minima[i],\
                                                                                                            SBL_CEA_stats_for_one_run.bbox_mins[i],\
                                                                                                            SBL_CEA_stats_for_one_run.bbox_meds[i],\
                                                                                                            SBL_CEA_stats_for_one_run.bbox_maxs[i],\
-                                                                                                           SBL_CEA_stats_for_one_run.rmsf_means[i]))
+                                                                                                           SBL_CEA_stats_for_one_run.rmsf_means[i],\
+                                                                                                           SBL_CEA_stats_for_one_run.nb_found_minima[i]))
             else:   
-                fp.write("(%s, %s) & $(%.2f, %.2f)$ & $%d$ & $%d$ & $%.2f$ & $%.2f$ & $%.2f$ & $%.2f$ & \\\\\n" % (SBL_CEA_stats_for_one_run.get_real_name(SBL_CEA_stats_for_one_run.start_mins[i][0]), SBL_CEA_stats_for_one_run.get_real_name(SBL_CEA_stats_for_one_run.start_mins[i][1]),\
+                fp.write("(%s, %s) & $(%.2f, %.2f)$ & $%d$ & $%d$ & $%.2f$ & $%.2f$ & $%.2f$ & $%.2f$ & %d\\\\\n" % (SBL_CEA_stats_for_one_run.get_real_name(SBL_CEA_stats_for_one_run.start_mins[i][0]), SBL_CEA_stats_for_one_run.get_real_name(SBL_CEA_stats_for_one_run.start_mins[i][1]),\
                                                                                                                                  SBL_CEA_stats_for_one_run.deltas[i][0], SBL_CEA_stats_for_one_run.deltas[i][1],\
                                                                                                                                  SBL_CEA_stats_for_one_run.nb_samples[i],\
                                                                                                                                  SBL_CEA_stats_for_one_run.nb_minima[i],\
                                                                                                                                  SBL_CEA_stats_for_one_run.bbox_mins[i],\
                                                                                                                                  SBL_CEA_stats_for_one_run.bbox_meds[i],\
                                                                                                                                  SBL_CEA_stats_for_one_run.bbox_maxs[i],\
-                                                                                                                                 SBL_CEA_stats_for_one_run.rmsf_means[i]))
+                                                                                                                                 SBL_CEA_stats_for_one_run.rmsf_means[i],\
+                                                                                                                                 SBL_CEA_stats_for_one_run.nb_found_minima[i]))
 
                 
             fp.write("\hline\n")
@@ -258,6 +286,7 @@ class SBL_CEA_stats_for_multiple_runs:
 parser = OptionParser()
 
 #input directory for several runs
+parser.add_option("-C", "--Comp-directory", dest="comp_input_dir", help="Input directory containing a list of log files for comparison")
 parser.add_option("-D", "--Directory", dest="input_dir", help="Input directory containing a list of dirs for individual runs")
 #for a single run
 parser.add_option("-x", "--cea-xml-file-name", dest="cea_statistics_name", help="Load an xml file generated by a landscape explorer algo")
