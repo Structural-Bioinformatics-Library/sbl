@@ -35,7 +35,7 @@
    representing hierarchically the molecular structure.
 
    Using a system classifier and a geometric model classifier, as
-   defined in the \sbl_ref_package{Molecular_model_classifier}, this
+   defined in the \sbl_ref_package{Molecular_geometric_model_classifier}, this
    package also defines a molecular structure classifier, allowing to
    classify all the particles of a molecular structure following their
    neighborhood (from the geometry) and the system they belong (from
@@ -62,8 +62,8 @@
    with a system's label (this is an intrinsic system classifier). The
    second template parameter \sbl_tparam{MolecularModelClassifier} should
    be a model of a geometric model classifier. A default one is
-   provided as SBL::CSB::T_Molecular_model_classifier_for_alpha_complex
-   (see \sbl_ref_package{Molecular_model_classifier}). The functionality of
+   provided as SBL::CSB::T_Molecular_geometric_model_classifier_for_alpha_complex
+   (see \sbl_ref_package{Molecular_geometric_model_classifier}). The functionality of
    SBL::CSB::T_Molecular_structure_classifier is divided on three categories:
 
    \li classifying the particles,

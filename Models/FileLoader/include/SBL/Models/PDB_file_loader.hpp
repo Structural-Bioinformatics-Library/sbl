@@ -106,6 +106,20 @@ namespace SBL
 
        \li if several models of the structure coexist\, which one do we consider.
 
+
+       \sbl_begin{red}fc: this is misplaced: loaders??? also mention
+       loading/no loading for H and W atoms/ molecules\sbl_end{red}
+
+       \li The classification of atoms used is such that hydrogen atoms are discarded\, see
+       \sbl_ref{def-atomic-radii\, atomic group radii} above.
+
+       \li For PDB models\, all occupancy factors to be equal to 1. If not and for
+       a more elaborate processing\, the user should retrieve the binary
+       executable\, learn about the strategies offered in case of factors < 1\,
+       and proceed accordingly.
+       
+       \li In case of alternates\, the first occurrence is the one selected.
+       
        \tparam ESBTLMolecularSystem Representation of a molecular system in ESBTL (default is ESBTL::Default_system)
 
        \tparam PDBLineSelector Predicate for selecting in which system an atom will be included (default is ESBTL::PDB_line_selector_chain)

@@ -143,7 +143,7 @@ Then running the application consists on three steps in the main method:
 
 \include example_module_simple.cpp
 
-Once compiled, six default options are available when running the executable:
+Once compiled, seven default options are available when running the executable:
 
 \li <b>--help</b> : it prints on the standard output all the available commands of the application, with a brief description.
 
@@ -158,6 +158,22 @@ file is printed on the standard output.
 \li <b>--directory-output</b> : all the output files are created in the specified directory (the directory must exist).
 
 \li <b>--output-prefix</b> : if specified with an argument, it will put the specified prefix to all output files; if not specified, it will generate an output prefix based on the SBL::Modules::Module_base::get_output_prefix method of each registered module.
+
+\li \toblue{<b>--uid</b> : it adds to the end of the output prefix a unique identifier, corresponding to the local date and time, at micro-seconds scale.}
+
+The two latter options add a common prefix to all output files of a
+run of a program, identifying the output of a process. There are six
+possibilities for the value of the prefix:
+
+<center>
+<table  border="1" class="image">
+
+<tr> <td>                             </td> <td> Without uid                                   </td> <td> With uid                                               </td> </tr>
+<tr> <td> Without output prefix       </td> <td> \<application-name\>                          </td> <td> \<application-name\>__\<uid\>                          </td> </tr>
+<tr> <td> With implicit output prefix </td> <td> \<application-name\>__\<input-option-values\> </td> <td> \<application-name\>__\<input-option-values\>__\<uid\> </td> </tr>
+<tr> <td> With explicit output prefix </td> <td> \<explicit-prefix\>                           </td> <td>  \<explicit-prefix\>__\<uid\>                          </td> </tr>
+</table>
+</center>
 
 \subsection sec-application-module-base-using-loader Example with a File Loader
 

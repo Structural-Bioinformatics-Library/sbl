@@ -97,7 +97,7 @@ namespace SBL
        \brief Base annotations for a default atom (name and radius).
 
        \details This way is used for the user to be able to specify
-       any kind of annotaiton regardless the radius and name. These
+       any kind of annotation regardless the radius and name. These
        annotations will be always available for annotated particles
        (Default and Coarse). If no other annotation is specified\, the
        partial template specialization overide the inheritence from void.
@@ -252,6 +252,7 @@ namespace SBL
       inline T_Radius_annotator_for_particles_with_annotated_name(void)
 	: Base()
       {
+	Base::set_loader_instance_name("Radius Annotator");
       }
 
       inline ~T_Radius_annotator_for_particles_with_annotated_name(void)
@@ -270,7 +271,7 @@ namespace SBL
 
       inline boost::program_options::options_description add_options(void)const
       {
-	boost::program_options::options_description options("Radius Annotator");
+	boost::program_options::options_description options(Base::get_loader_instance_name().c_str());
 	this->set_options(options);
 	return options;
       }
@@ -336,6 +337,14 @@ namespace SBL
       inline std::string get_name(void)const
       { 
 	return "SBL::Models::T_Radius_annotator_for_particles_with_annotated_name";
+      }
+
+      inline Base* get_annotator(const std::string& name)
+      {
+	if(name.compare(Base::get_loader_instance_name()) == 0)
+	  return this;
+	else
+	  return NULL;
       }
 
       FT operator[](const std::string& name)const

@@ -196,6 +196,8 @@ namespace SBL
       template <class Particle>
       inline void operator()(Particle& p)const;
 
+      inline Base* get_annotator(const std::string& name);
+
       //! \name Key Managment
 
     private:
@@ -535,6 +537,14 @@ namespace SBL
 	  if(this->m_annotations_map[i].find(key) != this->m_annotations_map[i].end())
 	    SetDynamicAnnotation()(this->m_annotations_map[i].find(key)->second, p);
 	}
+    }
+
+    template <class SetDynamicAnnotation>
+    typename T_Dynamic_annotator_for_atoms<SetDynamicAnnotation>::Base*
+    T_Dynamic_annotator_for_atoms<SetDynamicAnnotation>:: 
+    get_annotator(const std::string& name)
+    {
+      return NULL;
     }
 
     template <class SetDynamicAnnotation>

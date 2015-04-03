@@ -32,8 +32,12 @@ namespace SBL
   namespace Models
   {
 
-    struct Default_radii_for_particles_with_annotated_name
+    //! Default radii for atoms and pseudo-atoms as residues.
+    class Default_radii_for_particles_with_annotated_name
     {
+    public:
+
+      //! Set the input map with the radii, following the annotated name (either for atoms or residues)
       template <class Map>
       inline void operator()(Map& radii_map)const
       {

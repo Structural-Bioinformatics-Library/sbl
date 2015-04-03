@@ -18,7 +18,7 @@ solvent accessible model.} */
 Surface areas and volumes of molecular models are fundamental
 quantities in structural bioinformatics, two models widely used being
 van der Waals and \sbl_ref{def-SAS-model, solvent accessible models}. These
-two models being defined as a union of balls, the applications of \sfmvorlume
+two models being defined as a union of balls, the applications of \vorlumepack
 computes the surface area and the volume of a model defined by a union
 of balls. The underlying algorithm partitions the volume into the
 restrictions of the balls to their respective Voronoi cells 
@@ -29,20 +29,20 @@ The surface area and volume computations are numerically challenging,
 due to the geometric constructions involved (see
 \sbl_ref{def-robust-geometric-software}).  Unlike all previous
 approaches which have systematically used fixed precision floating
-point (FP) calculations, applications of \sfmvorlume advanced numerics (interval
+point (FP) calculations, applications of \vorlumepack advanced numerics (interval
 arithmetic and calculations on degree two algebraic numbers) to \em
 certify the surface areas and volumes reported. That is, any results
 is returned in the form of an interval of FP numbers, which is
 certified to contain the true result. This strategy has been used to
 shown that (i) calculations based solely on FP numbers systematically
 incur errors --- of typically 20\%, and (ii) that the running time
-overhead of applications of \sfmvorlume is of about two.
+overhead of applications of \vorlumepack is of about two.
 
 The computation of restrictions being based on the
 \sbl_eql{\alpha}-complex of the balls processed, it is possible to compute
 along the way information on cavities of the model.
 
-To recap, the main features of \sfmvorlume are as follows:
+To recap, the main features of \vorlumepack are as follows:
 
 \li calculation of surface areas and volumes for a whole molecular model,
 or on a per ball basis.
@@ -78,7 +78,7 @@ are represented by green curves.
 
 
 
-\section sec-using-vorlume Using \vorlumeET
+\section sec-using-vorlume Using \vorlumeexetxt
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 \subsection sec-vorlume-using-prereq Pre-requisites
@@ -145,7 +145,7 @@ intervals.
 \subsection sec-vorlume-using-txt-input Input : Specifications and File Types
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-The main input of \vorlumeET is a collection of balls from which the
+The main input of \vorlumeexetxt is a collection of balls from which the
 (power) Voronoi diagram will be computed. The file format used is a
 text file listing the balls. A basic calculation is launched as
 follows:
@@ -197,7 +197,7 @@ balls, the Betti numbers, etc..).
 
 <tr><td>File Name </td> <td> Description </td></tr>
 
-<tr> <td> <a HREF="../demos/results/sbl-vorlume-txt__f_spheres__alpha_0__log.txt"> Log file </a></td> <td> Log file containing high level information on the run of \vorlumeET </td></tr>
+<tr> <td> <a HREF="../demos/results/sbl-vorlume-txt__f_spheres__alpha_0__log.txt"> Log file </a></td> <td> Log file containing high level information on the run of \vorlumeexetxt </td></tr>
 
 <tr> <td> <a HREF="../demos/results/sbl-vorlume-txt__f_spheres__alpha_0__boundary.vmd"> Boundary vmd file </a></td> <td> Visualization state file of VMD for halfedges of the boundary of the input 3D balls </td></tr>
 
@@ -215,16 +215,16 @@ may be long, but is a lot faster using the fastload VMD script
 delivered with the library (in the scripts/vmd directory).
 
 
-\section sec-using-vorlume-pdb Using \vorlumeEP
+\section sec-using-vorlume-pdb Using \vorlumeexepdb
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-Only the input data differing from \vorlumeET, there is no particular
+Only the input data differing from \vorlumeexetxt, there is no particular
 pre-requisite.
 
 \subsection sec-vorlume-using-pdb-input Input : Specifications and File Types
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-The main input of \vorlumeEP is a molecular structure loaded from a
+The main input of \vorlumeexepdb is a molecular structure loaded from a
 PDB file. In such a case, the ESBTL library is used for deducing the
 set of balls corresponding to the molecule. Various options are
 available for tunning the set of balls representing the molecule (see
@@ -258,7 +258,7 @@ spheres during the computation of the \sbl_eql{\alpha}-complex.
 \subsection sec-vorlume-using-pdb-output Output : Volume and Surface Areas per Particle
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-The output is identical to \vorlumeET, except that the volumes are
+The output is identical to \vorlumeexetxt, except that the volumes are
 classified by particle.
 
 \anchor table-vorlume-pdb-output-files
@@ -267,7 +267,7 @@ classified by particle.
 
 <tr><td>File Name </td> <td> Description </td></tr>
 
-<tr> <td> <a HREF="../demos/results/sbl-vorlume-pdb__annotated_names___atomic_group_radii___f_1vfb__alpha_0__log.txt"> Log file </a></td> <td> Log file containing high level information on the run of \vorlumeEP </td></tr>
+<tr> <td> <a HREF="../demos/results/sbl-vorlume-pdb__annotated_names___atomic_group_radii___f_1vfb__alpha_0__log.txt"> Log file </a></td> <td> Log file containing high level information on the run of \vorlumeexepdb </td></tr>
 
 <tr> <td> <a HREF="../demos/results/sbl-vorlume-pdb__annotated_names___atomic_group_radii___f_1vfb__alpha_0__boundary.vmd">  Boundary vmd file </a></td> <td> Visualization state file of VMD for halfedges of the boundary of the input 3D particles </td></tr>
 
@@ -350,7 +350,7 @@ The computation of Betti numbers is performed using the incremental algorithm fr
 \section sec-volume-code-workflow Programmer's Workflow
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-The applications of \sfmvorlume described above are based upon generic C++
+The applications of \vorlumepack described above are based upon generic C++
 classes, so that additional versions can easily be developed.
 
 In order to derive such versions, there are two important ingredients, that are the workflow class, and its traits class.

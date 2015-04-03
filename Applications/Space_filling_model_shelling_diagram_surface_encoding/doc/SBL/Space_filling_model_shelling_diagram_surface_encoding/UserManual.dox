@@ -63,12 +63,12 @@ partners, which typically correspond to a <em>receptor</em> and a
 is the collection of atoms of a given partner that account for key
 features of the interaction with the second partner. Such atoms can be
 defined in a number of ways (using a distance threshold or the loss of
-solvent accessibility in the complex), but \sfmsdencoding, similarly to
-\sfminterface, uses a Voronoi based characterization, as argued in 
+solvent accessibility in the complex), but \sfmpatchencoding, similarly to
+\sfmintervor, uses a Voronoi based characterization, as argued in 
 \cite pp-interf-algos:10 .
 
 The patches contributed by the partners can be used to define the
-<em>interface</em>, as also explained in \sfminterface. However, in
+<em>interface</em>, as also explained in \sfmintervor. However, in
 the sequel, the focus is on the patches, as illustrated below:
 
 
@@ -92,7 +92,7 @@ patch.  </td></tr>
 Once a patch has been defined, a classical dissection consists of
 segregating its atoms into 
 \sbl_ref{def-bsa-core-rim-models,a core and a rim}.  
-As we shall see in section \ref sec-algorithms-vorshell, \sfmsdencoding
+As we shall see in section \ref sec-algorithms-vorshell, \sfmpatchencoding
 goes beyond the core-rim model by assigning an integer value to each
 atom, and by grouping such atoms into <em>shells</em>. In a nutshell,
 the process is as follows:
@@ -121,7 +121,7 @@ variation of the number of atoms as a function of the SO.
 \li To study the location of amino acids on patches, as a function of
 their properties (biochemical properties, but also conservation).
 
-\li To compare patches: as we shall see in \sfmsdcomparison, patches
+\li To compare patches: as we shall see in \sfmpatchcomparison, patches
 can actually be compared from the geometric or topological standpoints, via their
 encoding into shelling trees.
 
@@ -585,9 +585,9 @@ We recap by summarizing the main tasks accomplished by \vorshellE:
 
 <b>Step 1: Identifying binding patches and their atoms.</b> Given a
 complex, the interface atoms are identified as explained in
-\sfminterface. Moreover, the <em>exposed atoms</em> are marked: these
+\sfmintervor. Moreover, the <em>exposed atoms</em> are marked: these
 constitute the atoms of the binding patch(es) of a given partner. (NB:
-in \sfminterface, and as discussed in \cite cpj-rdppi-06 , selected
+in \sfmintervor, and as discussed in \cite cpj-rdppi-06 , selected
 atoms, in particular from the backbone, may be buried in their own
 sub-units, and yet, make privileged contacts with atoms of a partner.)
 
@@ -660,7 +660,7 @@ This step requires sorting the sons of a node by increasing size.
 \section sec-vorshell-code-workflow Programmer's Workflow
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-The applications of \sfmsdencoding  described above are based upon generic C++
+The applications of \sfmpatchencoding  described above are based upon generic C++
 classes, so that additional versions can easily be developed.
 
 In order to derive such versions, there are two important ingredients,

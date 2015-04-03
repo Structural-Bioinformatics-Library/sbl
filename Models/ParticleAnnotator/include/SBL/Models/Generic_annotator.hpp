@@ -58,6 +58,16 @@
 #include <string>
 #endif
 
+#ifndef _STL_FSTREAM_
+#define _STL_FSTREAM_
+#include <fstream>
+#endif
+
+#ifndef _STL_IOSTREAM_
+#define _STL_IOSTREAM_
+#include <iostream>
+#endif
+
 #ifndef _STL_MAP_
 #define _STL_MAP_
 #include <map>
@@ -71,11 +81,13 @@ namespace SBL
 
 
     //List of classes
-    template <class KeyType, class AnnotationType, class MakeKey, class SetAnnotation, class GetOptionName, class GetOptionHelp, class GetOptionDisplayName>
-    class T_Generic_annotator;
     class Get_annotator_option_name_default;
     class Get_annotator_option_help_default;
     class Get_annotator_option_display_name_default;
+    class Make_no_annotation_key;
+    class Get_no_annotator_option_name;
+    template <class SetAnnotation, class GetShortName>
+    class T_Generic_annotator_without_file;
     
 
     /**
@@ -119,7 +131,35 @@ namespace SBL
     public:
       inline std::string operator()(void)const{return "Annotator";}
     };
-    
+
+    /**
+       \sbl_add_package_internal_class{ParticleAnnotator, 
+
+         \class Make_no_annotation_key
+
+	 \brief Returns false\, whatever is the entry
+       }
+    */
+    class Make_no_annotation_key
+    {
+    public:
+      template <class Particle>
+      inline bool operator()(const Particle& p){return false;}
+    };
+
+    /**
+       \sbl_add_package_internal_class{ParticleAnnotator, 
+
+         \class Get_not_annotator_option_name
+
+	 \brief  Returns empty option name
+       }
+    */
+    class Get_no_annotator_option_name
+    {
+    public:
+      inline std::string operator()(void)const{return "";}
+    };
 
     /**
        \sbl_add_package_main_class{ParticleAnnotator, T_Generic_annotator,
@@ -159,28 +199,36 @@ namespace SBL
 
       std::map<KeyType, AnnotationType>     m_annotations_map;
 
+      SetAnnotation                         m_set_annotation;
+
     public:
 
       inline T_Generic_annotator(void)
 	: Base()
       {
+	Base::set_loader_instance_name(GetOptionDisplayName()());
       }
 
       inline ~T_Generic_annotator(void)
       {
       }
 
+      inline SetAnnotation& get_annotations_setter(void)
+      {
+	return this->m_set_annotation;
+      }
+
       inline bool set_options(boost::program_options::options_description& options)const
       {
-	options.add_options()
-	  (GetOptionName()().c_str() ,boost::program_options::value<std::string>(&Self::s_annotations_file_name), GetOptionHelp()().c_str());
-	return true;
+	if(GetOptionName()().compare("") != 0)
+	  options.add_options()
+	    (GetOptionName()().c_str() ,boost::program_options::value<std::string>(&Self::s_annotations_file_name), GetOptionHelp()().c_str());
+	return GetOptionName()().compare("") != 0;
       }
 
       inline boost::program_options::options_description add_options(void)const
       {
-	GetOptionDisplayName get;
-	boost::program_options::options_description options(get().c_str());
+	boost::program_options::options_description options(Base::get_loader_instance_name().c_str());
 	this->set_options(options);
 	return options;
       }
@@ -232,6 +280,14 @@ namespace SBL
 	return true;
       }
 
+      inline Base* get_annotator(const std::string& name)
+      {
+	if(Base::get_loader_instance_name().compare(name) == 0)
+	  return this;
+	else
+	  return NULL;
+      }
+
       inline std::string get_name(void)const
       { 
 	return "SBL::Models::T_Generic_annotator";
@@ -242,13 +298,24 @@ namespace SBL
       {
 	KeyType key = MakeKey()(p);
 	if(this->m_annotations_map.find(key) != this->m_annotations_map.end())
-	  return SetAnnotation()(this->m_annotations_map.find(key)->second, p);
+	  return this->m_set_annotation(this->m_annotations_map.find(key)->second, p);
+	else
+	  return this->m_set_annotation(p);
+	  
       }
 
     };//end class T_Generic_annotator
 
     template <class KeyType, class AnnotationType, class MakeKey, class SetAnnotation, class GetOptionName, class GetOptionHelp, class GetOptionDisplayName>
     std::string T_Generic_annotator<KeyType, AnnotationType, MakeKey, SetAnnotation, GetOptionName, GetOptionHelp, GetOptionDisplayName>::s_annotations_file_name = "";
+
+    template <class SetAnnotation, class GetShortName>
+    class T_Generic_annotator_without_file : public T_Generic_annotator<bool, bool, Make_no_annotation_key, SetAnnotation, 
+									Get_no_annotator_option_name, 
+									Get_annotator_option_help_default, 
+									GetShortName>
+    {
+    };
 
   }//end namespace Models
 

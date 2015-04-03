@@ -74,9 +74,18 @@ namespace SBL
 
       typedef T_Module_option_description<> Base;
 
+      //Attributes
+
+    private:
+
+      std::string m_loader_instance_name;
+
+
     public:
 
       inline Loader_base(void)
+	: Base(),
+	  m_loader_instance_name("")
       {
       }
 
@@ -100,6 +109,22 @@ namespace SBL
 
       //! Return the name of the class itself.
       virtual std::string get_name(void)const = 0;
+
+      //! \name Management
+      //! @{
+
+    public:
+
+
+      void set_loader_instance_name(const std::string& loader_instance_name)
+      {
+	this->m_loader_instance_name = loader_instance_name;
+      }
+
+      const std::string& get_loader_instance_name(void)const
+      {
+	return this->m_loader_instance_name;
+      }
 
       //! @}
 
