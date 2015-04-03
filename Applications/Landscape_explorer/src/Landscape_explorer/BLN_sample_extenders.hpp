@@ -42,6 +42,7 @@ public:
   T_BLN_sample_extender(){
     m_dist = new DistanceFunction();
     m_extend_mode = "g";
+    SBL::Models::default_sample(q_last_gen);
   }
   ~T_BLN_sample_extender()
   {
@@ -95,13 +96,19 @@ public:
       //but it is not necessary since we can extend in any direction
       //because we have only the initial point. We have to treat this
       //special case.
-      assert(false);
+      EL_sample s_dir;
+      SBL::Models::default_sample(s_dir);
+      if(this->q_last_gen == s_dir)
+	s_dir = get_next_sample_moveset_g(qnear, delta);
+      else
+	s_dir = this->q_last_gen;
 
-      assert(SBL::Models::get_sample(qnear).get_point().dimension() == SBL::Models::get_sample(this->q_last_gen).get_point().dimension() );
-      double distance = (*m_dist)(qnear, this->q_last_gen);
+      assert(SBL::Models::get_sample(qnear).get_point().dimension() == SBL::Models::get_sample(s_dir).get_point().dimension() );
+
+      double distance = (*m_dist)(qnear, s_dir);
 
       assert(distance > 0);
-      typename CGAL::Cartesian_d<double>::Vector_d v = ( SBL::Models::get_sample(this->q_last_gen).get_point()- SBL::Models::get_sample(qnear).get_point())/ (distance / delta);
+      typename CGAL::Cartesian_d<double>::Vector_d v = ( SBL::Models::get_sample(s_dir).get_point()- SBL::Models::get_sample(qnear).get_point())/ (distance / delta);
       typename CGAL::Cartesian_d<double>::Point_d point_new = SBL::Models::get_sample(qnear).get_point() + v;
 
     //create the sample
