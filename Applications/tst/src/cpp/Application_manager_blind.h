@@ -120,6 +120,9 @@ protected:
   
   bool hard_clustering_natural;
   
+  double window_size;
+  double buffer_size;
+  
 public:
 
   Application_manager_blind() {}
@@ -159,7 +162,9 @@ public:
 
   //unsigned RP_KS_iter(double alpha, unsigned iter_max,std::vector<double> & pvalues, double & combined_pvalue);
   //void RP_KS_application(std::string typestr);
- 
+
+  void drift_detection_application();
+  
 
 /*  template <class TreeTraits>
   void mutinfo_application2(string typestr);*/

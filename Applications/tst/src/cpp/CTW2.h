@@ -134,6 +134,70 @@ public:
     }
 
 
+        
+    void driftTest(Point_Cloud & pc, std::string  ofilename1) {
+        CGAL_precondition(mixture_model.size()>0);
+        std::ofstream ofs(ofilename1.c_str());
+
+        unsigned int alphabet_size= pc.get_number_of_pops();
+
+        vector<WP> P0Dist = pc.get_P0Dist();
+        int iter_max = mixture_model.size();
+
+        bool switching=false;
+        bool removeGlobal=false;
+        bool knownroot=true;
+        int regT = HISTO;
+
+        //initialize trees and posterior for each tree
+        for(int i=0; i<iter_max; i++) {
+            mixture_model[i].tree.initialize_SEQCT(switching,alphabet_size, removeGlobal, knownroot, P0Dist, (regression_type) regT);
+            mixture_model[i].posterior_weight[switching]=WP(1)/WP(iter_max);
+        }
+
+        WP seq_prob_CT_2 = 1;
+        WP seq_prob_P0 = 1;
+
+        double pvalue;
+        
+        for(typename Point_cloud::iterator it= pc.get_begin(); it!=pc.get_end(); it++) {
+
+            WP sym_prob_trees_mixture=0;
+            //MIX USING POSTERIOR
+            for(int i=0; i<iter_max; i++) {
+                WP sym_prob=mixture_model[i].tree.CT_prob_symbol(switching,true, it->template get<0>(),it->template get<3>());
+                sym_prob_trees_mixture+=sym_prob*mixture_model[i].posterior_weight[switching];
+
+            }
+
+            WP P0prob_sym=P0Dist[it->template get<3>()];
+
+            seq_prob_P0 *= P0prob_sym;
+
+            seq_prob_CT_2*=sym_prob_trees_mixture;
+
+            pvalue=(seq_prob_P0/seq_prob_CT_2).getWeightProb();
+
+            //UPDATE POSTERIOR WEIGHT
+            WP acc=0;
+            for(int i=0; i<iter_max; i++) {
+                mixture_model[i].posterior_weight[switching]=
+                    mixture_model[i].tree.get_root()->prob[switching] / WP(iter_max);
+                acc+=mixture_model[i].posterior_weight[switching];
+            }
+            for(int i=0; i<iter_max; i++)
+                mixture_model[i].posterior_weight[switching]/=acc;
+
+        }
+
+
+
+
+
+
+    }
+
+    
     ///nperm= number of extra permutations (total=nperm+1)
     ///switching=CTS=1 for switching, otherwise weighting
     //buildRPtrees : specifies whether rp trees should be built or reused from previous run

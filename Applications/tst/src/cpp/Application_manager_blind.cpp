@@ -114,10 +114,11 @@ void Application_manager_blind::parse_command_line(int argc, char *argv[])
       
       ("makeProbGraph,P","Make weighted graph using probs")
 
-      ("makeGraph,G","Make weighted graph using product of expected gains divided by power of distance")
+//      ("makeGraph,G","Make weighted graph using product of expected gains divided by power of distance")
 
-      ("power,w", boost_po::value<double>(), "power for makeGraph. default: 0.5")
+//      ("power,w", boost_po::value<double>(), "power for makeGraph. default: 0.5")
 
+      
       ("notUnifWeighting,u","Don't use uniform tree weighting for makeProbGraph")
 
       ("input_tree_fname,T", boost_po::value<std::string>(), "Input file describing a full binary tree to be pruned. Other input files are ignored if specified")
@@ -126,6 +127,10 @@ void Application_manager_blind::parse_command_line(int argc, char *argv[])
 
       ("naturalHardClustering,N","Use natural weights for hard clustering (with -T option). Otherwise use uniform weights for creation,accretion,merge shapes.")
 
+      ("window_size,w", boost_po::value<float>()->implicit_value(0.f), "window size. Value >0 : enables concept drift detection based on sequence given in filenamez. default: 0. no sliding window.")
+      ("buffer_size,b", boost_po::value<float>()->implicit_value(0.f), "buffer size. default: 0. no buffer")
+      
+      
       ;
     
     //transfer command line to variable vm
@@ -450,6 +455,18 @@ void Application_manager_blind::parse_command_line(int argc, char *argv[])
       hard_clustering_natural=true;
     else
       hard_clustering_natural=false;
+    
+    if(vm.count("window_size") && !vm.count("filenamez")){
+      std::cerr << "Can't specify window_size without filenamez." << std::endl;
+      exit(EXIT_FAILURE);
+    }
+      
+    if(vm.count("window_size"))
+      window_size = vm["window_size"].as<float>();
+      
+    if(vm.count("buffer_size"))
+      buffer_size = vm["buffer_size"].as<float>();
+    
     
     if(vm.count("filenamez") && nperm>0){
       std::cerr << "Can't specify filenamez with permutations. Not implemented." << std::endl;
@@ -1841,12 +1858,124 @@ void Application_manager_blind::pruning_application(){
 }
 
 
+void Application_manager_blind::drift_detection_application() {
+    //call special random gadget : should produce the labeled population pc
+    if((theta0<=0) || (theta0>=1)) {
+        std::cerr<<"Bad theta0"<<endl;
+        exit(1);
+    }
 
+    if(if_namez.empty()) {
+        std::cerr<<"filenamez required"<<endl;
+        exit(1);
+    }
+
+#define FIRSTUNIF
+#ifdef FIRSTUNIF
+    //FIRST SPLIT AT UNIFORM POINT
+    cout<<"using T_RPMAX_splitter_functor"<<endl;
+    typedef T_RPMAX_splitter_functor<Point_cloud_slice> SplitType;
+
+#elif defined(RP)
+
+    typedef T_RP_splitter_functor<Point_cloud_slice> SplitType;
+#else
+    std::cout<<"USING KD TREES"<<std::endl;
+    //be careful : KD can yield different results on the same data, if ties are present (and things are scrambled by a previous tree)
+    typedef T_KD_splitter_functor<Point_cloud_slice> SplitType;
+#endif
+
+    typedef T_Pruning_seqcodelength_functor<Point_cloud_slice,SplitType> Pruning_criterion;
+
+    typedef RPTree_traits_level0<SplitType, Pruning_criterion > TreeTraits;
+    typedef T_RPTree<TreeTraits> RPTree;
+    //typedef typename Pruning_criterion::Representative Representative;
+    //typedef Point_cloud::size_type size_type;
+    //typedef vector<size_type> CountVec;
+    //typedef Point_cloud::FT FT;
+    typedef typename RPTree::WP WP;
+
+#ifdef FIRSTUNIF
+    SplitType::init_random_vec_gen(pc.get_dim(),rand_seed);
+#elif defined(RP)
+    //****************simple VERSION
+    CGAL::Random rng(rand_seed);
+    //for(int i=0;i<10;i++)
+    //  cout<<"i: "<<i<<" - "<<rng.uniform_real<double>()<<endl;
+    //CGAL::Random_points_on_sphere_d<typename Point_cloud::Point_d> random_unit_vec_gen(pc.get_dim(),1,rng);
+    //for(int i=0;i<10;i++)
+    //  cout<<"i: "<<i<<" - "<<*random_unit_vec_gen++<<endl;
+
+
+    SplitType::init_random_vec_gen(pc.get_dim(),rng); //rng is passed by ref
+    SplitType::set_constant_c(constant_c);
+    SplitType::set_proj_dir(proj_dir);
+#endif
+    //****************KPOTUFE VERSION
+    RPTree::init_random_and_dim(pc.get_dim(), rand_seed);
+
+    cout<<"Allowed error for diameter estimation:"<<allowed_error_diam<<endl;
+    RPTree::set_allowed_error_diam(allowed_error_diam);
+
+    //in case mpreal is used (see Instantiations.h)
+    // Setup default precision for all subsequent computations
+    //mpreal::set_default_prec(precision_bits);
+
+    cout<<"delta(if >0 :kpotufe's tree): "<<delta<<endl;
+
+
+
+
+    vector<Point_cloud::WP> P0Dist(2);
+    P0Dist[0]=Point_cloud::WP(theta0);
+    P0Dist[1]=Point_cloud::WP(1-theta0);
+
+    boost::random::mt19937 gen(rand_seed2+9999);
+
+    pcz.load_point_cloud(if_namez,max_z_samples);
+    pcz.assign_equal_weights();
+
+    pc.sampleFromSerie(gen,&pcz,P0Dist,maxnsamples,window_size,buffer_size);
+//     for(typename Point_cloud::iterator it= pc.get_begin(); it!=pc.get_end(); it++) {
+//         cout <<it->get<0>()<< " " << it->get<3>()<<endl;
+//     }
+
+
+    T_CTW2<RPTree> ctw2;
+
+    //build trees from unlabeled data
+    ctw2.buildTrees(res,pcz,iter_max,delta,split_size_threshold);
+
+
+    stringstream ss;//create a stringstream for the base name
+    ss<< if_namez +"_J" << iter_max << "_delta"<< delta ;
+
+
+    std::string ofilename1 =(boost::filesystem::path(xml_path) /
+                             boost::filesystem::path( ss.str()+".seq_logpvalue_CTW2.csv" )).string();
+
+
+    ctw2.driftTest(pc, ofilename1);
+
+    //create rptrees based on the whole seq
+    //call sliding_test which
+    // - saves in a circular buffer last 2w points with label and their contribution
+    // - keeps track of a and b
+    // - outputs p-value and [a,b] or median of [a,b]
+
+
+}
+  
 void Application_manager_blind::run_application()
 {
-    if(!input_tree_fname.empty())
-        pruning_application();
-    else {
+//    if(!input_tree_fname.empty())
+//        pruning_application();
+    if(!if_namez.empty() && window_size>0){
+    
+      drift_detection_application();
+
+     
+    }else {
 
 
         // Create the R instance that will be used throughout the application
