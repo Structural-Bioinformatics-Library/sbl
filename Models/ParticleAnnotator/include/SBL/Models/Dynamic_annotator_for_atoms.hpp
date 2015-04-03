@@ -138,6 +138,21 @@ namespace SBL
 
       class Dynamic_annotation;
 
+      template <class AnnotationBase>
+      class T_Annotations_with_dynamic : public AnnotationBase
+      {
+      public:
+	std::list<Dynamic_annotation> dynamic_annotations;
+	void push_back(const Dynamic_annotation& annotation) {dynamic_annotations.push_back(annotation);}
+      };
+
+      // class T_Annotations_with_dynamic<void>
+      // {
+      // public:
+      // 	std::list<Dynamic_annotation> dynamic_annotations;
+      // 	void push_back(const Dynamic_annotation& annotation) {dynamic_annotations.push_back(annotation);}
+      // };
+
       enum Key_element_type 
 	{
 	  CHAIN_TYPE      = 2,

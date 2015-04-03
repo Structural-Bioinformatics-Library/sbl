@@ -48,10 +48,11 @@ In the context of a given application, we distinguish two types of annotations:
 Such annotations are static in the sense where each particle has data
 members to store them.
 
-Example: consider the application \vorlumeexepdb from the package
-\vorlumepack, which computes molecular surfaces and volumes: computing
-the volume of a molecule requires atomic radii, which are not found in
-PDB files: radii define a compulsory annotation for this application.
+\sbl_begin{example} Consider the application \vorlumeexepdb from the
+package \vorlumepack, which computes molecular surfaces and volumes:
+computing the volume of a molecule requires atomic radii, which are
+not found in PDB files: radii define a compulsory annotation for this
+application. \sbl_end{example}
 
 <b> Optional:</b>  an annotation not strictly required by the application, but typically used
 during the post-processing phase.
@@ -59,9 +60,9 @@ during the post-processing phase.
 Such annotations are dynamic, i.e. the corresponding data members are
 created iff the corresponding annotations are loaded.
 
-Example: consider the exposed surface areas, computed on a per atom
-basis, returned by \vorlumeexepdb.  One may wish to aggregate these by
-atom types, say polar or charged.
+\sbl_begin{example} Consider the exposed surface areas, computed on a
+per atom basis, returned by \vorlumeexepdb.  One may wish to aggregate
+these by atom types, say polar or charged. \sbl_end{example}
 
 
 \section sec-particle-annotator-using User's Guide: Using Annotations
@@ -102,8 +103,8 @@ section \ref sec-particle-annotator-prog.
 
 Such annotations must be loaded from a file.  Note that all optional
 annotations use the same annotator, so that the header of any optional
-annotation file specifies the same three properties (see example
-below):
+annotation file specifies the same three properties (see example in
+section \ref sec-particle-annotator-examples):
 
 \li the name of the annotation: it is a simple string (one word
 without space character) that identifies the set of annotations in the
@@ -134,47 +135,9 @@ ALA-C 18
 ...
 \endverbatim
 
-\subsection subsec-particle-annotator-examples Examples
-\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
-
-Assume that one wishes to run the program \vorlumeexepdb on a
-molecule, and to make analysis on volume of Secondary Structure
-Elements (SSE), and on the exposure of atoms related to their
-hydrophobic status. Such analysis require three different
-annotations:
-
-\li (i) the radii of atoms, for representing the atoms of the input molecule as 3D balls,
-
-\li (ii) the SSE containing an atom, if any,
-
-\li (iii) the hydrophobic status of an atom.
-
-The status of these annotations are as follows:
-
-(i) A compulsory annotation: all particles have a field radius, which
-is initialized with the corresponding annotator. The annotator setting
-the radius is
-SBL::Models::T_Radius_annotator_for_particles_with_annotated_name, and
-use either default values (from van der Walls radii), either an
-annotations file for its initialization.
-
-(ii) An optional annotation, since it is only used as
-post-processing. However, SSE are contained in PDB files headers, and
-are loaded with the particles. Thus, SSE annotations are treated as a
-compulsory annotation -- in particular each particle will be naturally
-decorated by its SSE in the output files.
-
-(iii) An optional annotation, since it is only used as
-post-processing. Since this information is not present in PDB files, a
-file must be passed which specifies the hydrophobic properties of
-atoms/particles. See the example of Eisenberg's solvation parameters
-mentioned above.
-
 
 \section sec-particle-annotator-prog Programmer's Guide : Using Annotators
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
-
-\tored{ref example: ref C++ example}
 
 In this section, we show how to use and compose existing
 annotators, that are either compulsory or optional.
@@ -325,5 +288,54 @@ SBL::Models::T_Particle_annotator_collector::get_annotator returns a
 pointer on a object of type SBL::Modules::Loader_base : it is the null
 pointer if the instance was not found, and a pointer over the
 annotator otherwise.
+
+
+\section sec-particle-annotator-examples Examples
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+Assume that one wishes to run the program \vorlumeexepdb on a
+molecule, and to make analysis on volume of Secondary Structure
+Elements (SSE), and on the exposure of atoms related to their
+hydrophobic status. Such analysis require three different
+annotations:
+
+\li (i) the radii of atoms, for representing the atoms of the input molecule as 3D balls,
+
+\li (ii) the SSE containing an atom, if any,
+
+\li (iii) the hydrophobic status of an atom.
+
+The status of these annotations are as follows:
+
+(i) A compulsory annotation: all particles have a field radius, which
+is initialized with the corresponding annotator. The annotator setting
+the radius is
+SBL::Models::T_Radius_annotator_for_particles_with_annotated_name, and
+use either default values (from van der Walls radii), either an
+annotations file for its initialization.
+
+(ii) An optional annotation, since it is only used as
+post-processing. However, SSE are contained in PDB files headers, and
+are loaded with the particles. Thus, SSE annotations are treated as a
+compulsory annotation -- in particular each particle will be naturally
+decorated by its SSE in the output files.
+
+(iii) An optional annotation, since it is only used as
+post-processing. Since this information is not present in PDB files, a
+file must be passed which specifies the hydrophobic properties of
+atoms/particles. See the example of Eisenberg's solvation parameters
+mentioned above.
+
+\subsection sec-particle-annotator-examples-prog Instantiating the annotators
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+The following example illustrates the situation of section
+sec-particle-annotator-examples-define by creating the workflow for an
+\sbl_eql{\alpha}-complex of an input molecular geometric model.
+
+\include Alpha_complex_of_molecular_model/example_alpha_complex_of_molecular_model_module.cpp
+
+\subsection sec-particle-annotator-examples-user Running a program with annotations
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 \sbl_end_package_user_manual{ParticleAnnotator} */

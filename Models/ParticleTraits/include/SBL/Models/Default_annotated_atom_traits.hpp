@@ -104,11 +104,11 @@ namespace SBL
        \brief Traits class defining atoms traits with annotations (at least name and radius).
        }
     */
-    template <class GeometricKernel, class SystemItems,
-	      class Annotations = std::list<SBL::Models::T_Dynamic_annotator_for_atoms<>::Dynamic_annotation> >
+    template <class GeometricKernel, class SystemItems, class Annotations = void>
     struct T_Default_annotated_atom_traits : public T_Particle_with_annotations_traits
     <T_Default_atom_traits<GeometricKernel, SystemItems>,
-     T_Name_and_radius_annotations<typename GeometricKernel::FT, Annotations> >
+     T_Name_and_radius_annotations<typename GeometricKernel::FT, 
+				   typename SBL::Models::T_Dynamic_annotator_for_atoms<>::template T_Annotations_with_dynamic<Annotations> > >
     {
 
     public:

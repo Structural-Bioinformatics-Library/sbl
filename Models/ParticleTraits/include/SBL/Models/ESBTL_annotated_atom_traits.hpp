@@ -194,7 +194,8 @@ namespace SBL
 	      class Annotations = std::list<SBL::Models::T_Dynamic_annotator_for_atoms<>::Dynamic_annotation> >
     struct T_ESBTL_annotated_atom_traits : 
       public T_ESBTL_atom_traits<GeometricKernel, 
-				 T_System_items_with_annotations<T_Name_and_radius_annotations<typename GeometricKernel::FT, Annotations>, SystemItems> >
+				 T_System_items_with_annotations<T_Name_and_radius_annotations<typename GeometricKernel::FT, 
+											       typename SBL::Models::T_Dynamic_annotator_for_atoms<>::template T_Annotations_with_dynamic<Annotations> >, SystemItems> >
     {
 
     public:
