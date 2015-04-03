@@ -73,7 +73,7 @@ parser = OptionParser()
 parser.add_option("-r", "--run", action="store_true", dest="run_mode", help="Run mode")
 parser.add_option("-p", "--print", action="store_true", dest="print_mode", help="Print instead of Running mode")
 parser.add_option("-e", "--executable-path", dest="executable_path", default="../src/Conformational_ensemble_analysis/sbl-conf-ensemble-analysis.exe", help="Path to the executable")
-parser.add_option("--regular-expression", dest="regular_expression", default=".*.xml", help="Regular expression filtering the input files")
+parser.add_option("--regular-expression", dest="regular_expression", default=".*.txt", help="Regular expression filtering the input files")
 parser.add_option("-i", "--input-directory", dest="input_directory", default = "data", help="Input directory containing the input files")
 
 ## Main
