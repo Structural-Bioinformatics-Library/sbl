@@ -141,7 +141,7 @@ public:
 
 
     //dr_counters in trees are assumed to be 0
-    void driftTest(Point_Cloud & pc, std::string  ofilename1, size_type window_size,size_type buffer_size,typename Point_Cloud::P0Dist_T & p0Dist){
+    void driftTest(Point_Cloud & pc, std::ofstream & ofs, size_type window_size,size_type buffer_size,typename Point_Cloud::P0Dist_T & p0Dist){
       unsigned pc_window = 2*window_size;
       CGAL_precondition(pc.get_size()>=pc_window);
       
@@ -155,7 +155,7 @@ public:
       bool  forget=false;      
       
       for(int i=0; i<iter_max; i++) {
-        mixture_model[i].tree.setP0Dist(pc.get_P0Dist());
+        mixture_model[i].tree.setP0Dist(p0Dist);
       }
       
       WP p0Prob(1.);
@@ -191,7 +191,7 @@ public:
         
         double log_pvalue = (p0Prob/ctwProb).getLog2();
         
-        std::cout<<a<<"\t"<<b<<"\t"<<log_pvalue<<std::endl;
+        ofs<<a<<"\t"<<b<<"\t"<<log_pvalue<<std::endl;
         
         if(!forget)
           if(total_counters[0]+total_counters[1]>pc_window)

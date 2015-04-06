@@ -1958,9 +1958,9 @@ void Application_manager_blind::drift_detection_application() {
     std::string ofilename1 =(boost::filesystem::path(xml_path) /
                              boost::filesystem::path( ss.str()+".seq_logpvalue_CTW2.csv" )).string();
 
-                            
+    std::ofstream ofs(ofilename1.c_str());                            
                              
-    ctw2.driftTest(pc, ofilename1,window_size,buffer_size,P0Dist);
+    ctw2.driftTest(pc, ofs,window_size,buffer_size,P0Dist);
 
 
 

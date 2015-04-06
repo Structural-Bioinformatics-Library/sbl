@@ -226,6 +226,13 @@ public:
     return lwp_exp2(-leaf_codelength);
 
   }
+  
+  WP dr_KTProb(){
+    
+    FT leaf_codelength=KTEstimator<CountVec,FT>(dr_counts, dr_counts.size());
+    return lwp_exp2(-leaf_codelength);
+  }
+  
 
   WP internal_posterior_CTS(){
     if((left==NULL) && (right==NULL) )
@@ -314,6 +321,11 @@ public:
  
   }
 
+    WP dr_uncondProb(typename Point_cloud::P0Dist_T p0Dist){
+         FT uncond_cost=uncondCodelength<CountVec,FT,WP>(dr_counts,p0Dist);
+        return lwp_exp2(-uncond_cost);
+    }
+  
 
   //THIS SHOULD BE USED ONLY FOR KPOTUFE'S ORIGINAL CALCULATION
   FT MLcodelengthKPO(){
@@ -724,13 +736,13 @@ public:
   
   
   //used for 
-  void setP0Dist(P0Dist_T _p0Dist){
+  void setP0Dist(P0Dist_T & _p0Dist){
     p0Dist=_p0Dist;
   }
   
   WP dr_counterBasedCTW();
   
-  WP recursive_dr_counterBasedCTW();
+  WP recursive_dr_counterBasedCTW(Tree_node* node);
   
 };
 
@@ -739,11 +751,46 @@ public:
 
 //i===============================================================================
 
+
+
 template <class TreeTraits> 
-  typename T_RPTree<TreeTraits>::WP T_RPTree<TreeTraits>::dr_counterBasedCTW(){return 1;}
+  typename T_RPTree<TreeTraits>::WP T_RPTree<TreeTraits>::dr_counterBasedCTW(){
+    
+  CGAL_precondition(root!=NULL);
+
+   return recursive_dr_counterBasedCTW(root);
+    
+  }
   
 template <class TreeTraits> 
-  typename T_RPTree<TreeTraits>::WP T_RPTree<TreeTraits>::recursive_dr_counterBasedCTW(){return 1;}
+  typename T_RPTree<TreeTraits>::WP T_RPTree<TreeTraits>::recursive_dr_counterBasedCTW(Tree_node* node_ptr){
+    CGAL_precondition(node_ptr!=NULL);
+
+  WP leaf_prob;
+ 
+   if(node_ptr==root){
+    leaf_prob= node_ptr->dr_uncondProb(p0Dist);
+  }else
+    leaf_prob= node_ptr->dr_KTProb() ;
+    
+  WP weighted_prob=WP(0);
+
+  if((node_ptr->left!=NULL)&&(node_ptr->right!=NULL)){
+
+    WP left_prob=recursive_dr_counterBasedCTW(node_ptr->left);
+    WP right_prob=recursive_dr_counterBasedCTW(node_ptr->right);
+
+    weighted_prob= leaf_prob*(node_ptr->no_split_prob) + left_prob*right_prob*(WP(1.)-node_ptr->no_split_prob);
+    double w =weighted_prob.getWeightProb(); 
+    if((w<0)||(w>1))
+      std::cerr<<"something's wrong"<<std::endl;
+
+    return weighted_prob;
+  }else
+    return leaf_prob;
+   
+
+}
 
 
 
