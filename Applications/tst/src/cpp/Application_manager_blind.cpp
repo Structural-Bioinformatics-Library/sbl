@@ -1870,6 +1870,22 @@ void Application_manager_blind::drift_detection_application() {
         exit(1);
     }
 
+        vector<Point_cloud::WP> P0Dist(2);
+    P0Dist[0]=Point_cloud::WP(theta0);
+    P0Dist[1]=Point_cloud::WP(1-theta0);
+
+    boost::random::mt19937 gen(rand_seed2+9999);
+
+    pcz.load_point_cloud(if_namez,max_z_samples);
+    pcz.assign_equal_weights();
+
+    pc.sampleFromSerie(gen,&pcz,P0Dist,maxnsamples,window_size,buffer_size);
+//     for(typename Point_cloud::iterator it= pc.get_begin(); it!=pc.get_end(); it++) {
+//         cout <<it->get<0>()<< " " << it->get<3>()<<endl;
+//     }
+
+    
+    
 #define FIRSTUNIF
 #ifdef FIRSTUNIF
     //FIRST SPLIT AT UNIFORM POINT
@@ -1926,23 +1942,11 @@ void Application_manager_blind::drift_detection_application() {
 
 
 
-    vector<Point_cloud::WP> P0Dist(2);
-    P0Dist[0]=Point_cloud::WP(theta0);
-    P0Dist[1]=Point_cloud::WP(1-theta0);
-
-    boost::random::mt19937 gen(rand_seed2+9999);
-
-    pcz.load_point_cloud(if_namez,max_z_samples);
-    pcz.assign_equal_weights();
-
-    pc.sampleFromSerie(gen,&pcz,P0Dist,maxnsamples,window_size,buffer_size);
-//     for(typename Point_cloud::iterator it= pc.get_begin(); it!=pc.get_end(); it++) {
-//         cout <<it->get<0>()<< " " << it->get<3>()<<endl;
-//     }
 
 
     T_CTW2<RPTree> ctw2;
 
+    std::cout<<"BUILDING TREES BASED ON whole filenamez"<<std::endl;
     //build trees from unlabeled data
     ctw2.buildTrees(res,pcz,iter_max,delta,split_size_threshold);
 
@@ -1954,14 +1958,10 @@ void Application_manager_blind::drift_detection_application() {
     std::string ofilename1 =(boost::filesystem::path(xml_path) /
                              boost::filesystem::path( ss.str()+".seq_logpvalue_CTW2.csv" )).string();
 
+                            
+                             
+    ctw2.driftTest(pc, ofilename1,window_size,buffer_size,P0Dist);
 
-    ctw2.driftTest(pc, ofilename1);
-
-    //create rptrees based on the whole seq
-    //call sliding_test which
-    // - saves in a circular buffer last 2w points with label and their contribution
-    // - keeps track of a and b
-    // - outputs p-value and [a,b] or median of [a,b]
 
 
 }

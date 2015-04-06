@@ -21,6 +21,10 @@ double   log2(double prob){
 
 #include "xml_serialization.h"
 
+#include <boost/circular_buffer.hpp>
+#include <boost/tuple/tuple.hpp>
+
+
 template <class RPTree, class WP>
 class TreeWeight {
 public:
@@ -33,6 +37,8 @@ class T_CTW2 {
 
     typedef typename RPTree::Point_cloud       Point_Cloud;
     typedef typename Point_cloud::Point_d       Point_d;
+    typedef typename Point_cloud::Sym_Type       Sym_Type;
+    typedef typename Point_cloud::size_type size_type;
     typedef typename RPTree::WP       WP;
     typedef typename RPTree::FT       FT;
 public:
@@ -134,68 +140,176 @@ public:
     }
 
 
+    //dr_counters in trees are assumed to be 0
+    void driftTest(Point_Cloud & pc, std::string  ofilename1, size_type window_size,size_type buffer_size,typename Point_Cloud::P0Dist_T & p0Dist){
+      unsigned pc_window = 2*window_size;
+      CGAL_precondition(pc.get_size()>=pc_window);
+      
+      int iter_max = mixture_model.size();
+      
+      vector<size_type> counters_before_window(2,0);
+      vector<size_type> total_counters(2,0);
+
+      size_type b;
+  
+      bool  forget=false;      
+      
+      for(int i=0; i<iter_max; i++) {
+        mixture_model[i].tree.setP0Dist(pc.get_P0Dist());
+      }
+      
+      WP p0Prob(1.);
+                       
+      
+      
+      for(typename Point_cloud::iterator it= pc.get_begin(); it!=pc.get_end(); it++) { 
+        //update counters in tree
+        Point_d & ctxt = it->template get<0>();
+        Sym_Type & sym = it->template get<3>();
+
+        p0Prob*=p0Dist[sym];
+
         
-    void driftTest(Point_Cloud & pc, std::string  ofilename1) {
-        CGAL_precondition(mixture_model.size()>0);
-        std::ofstream ofs(ofilename1.c_str());
-
-        unsigned int alphabet_size= pc.get_number_of_pops();
-
-        vector<WP> P0Dist = pc.get_P0Dist();
-        int iter_max = mixture_model.size();
-
-        bool switching=false;
-        bool removeGlobal=false;
-        bool knownroot=true;
-        int regT = HISTO;
-
-        //initialize trees and posterior for each tree
         for(int i=0; i<iter_max; i++) {
-            mixture_model[i].tree.initialize_SEQCT(switching,alphabet_size, removeGlobal, knownroot, P0Dist, (regression_type) regT);
-            mixture_model[i].posterior_weight[switching]=WP(1)/WP(iter_max);
-        }
-
-        WP seq_prob_CT_2 = 1;
-        WP seq_prob_P0 = 1;
-
-        double pvalue;
+             mixture_model[i].tree.update_dr_counts(ctxt , sym, 1);
+         }
         
-        for(typename Point_cloud::iterator it= pc.get_begin(); it!=pc.get_end(); it++) {
-
-            WP sym_prob_trees_mixture=0;
-            //MIX USING POSTERIOR
-            for(int i=0; i<iter_max; i++) {
-                WP sym_prob=mixture_model[i].tree.CT_prob_symbol(switching,true, it->template get<0>(),it->template get<3>());
-                sym_prob_trees_mixture+=sym_prob*mixture_model[i].posterior_weight[switching];
-
-            }
-
-            WP P0prob_sym=P0Dist[it->template get<3>()];
-
-            seq_prob_P0 *= P0prob_sym;
-
-            seq_prob_CT_2*=sym_prob_trees_mixture;
-
-            pvalue=(seq_prob_P0/seq_prob_CT_2).getWeightProb();
-
-            //UPDATE POSTERIOR WEIGHT
-            WP acc=0;
-            for(int i=0; i<iter_max; i++) {
-                mixture_model[i].posterior_weight[switching]=
-                    mixture_model[i].tree.get_root()->prob[switching] / WP(iter_max);
-                acc+=mixture_model[i].posterior_weight[switching];
-            }
-            for(int i=0; i<iter_max; i++)
-                mixture_model[i].posterior_weight[switching]/=acc;
-
+        WP ctwProb(0);
+        //then use gamma computation on tree calling  counterBasedCTW()
+        for(int i=0; i<iter_max; i++) {
+          ctwProb+= mixture_model[i].tree.dr_counterBasedCTW() / WP(iter_max);
         }
+        
+        //SANITY Check do sequential computation to compare??
+        
+        total_counters[sym]++;
 
+        
+        // - outputs p-value and [a,b] 
+        size_type a= std::min(1+counters_before_window[0],1+window_size+buffer_size+counters_before_window[1]);
+        size_type b= std::max(window_size+buffer_size+total_counters[1],total_counters[0]);
+        
+        double log_pvalue = (p0Prob/ctwProb).getLog2();
+        
+        std::cout<<a<<"\t"<<b<<"\t"<<log_pvalue<<std::endl;
+        
+        if(!forget)
+          if(total_counters[0]+total_counters[1]>pc_window)
+            forget=true;
+      
+          
+        if(forget){//we have a full window + at least 1 symbol , thus we have to forget the one getting out the window
+          
+          //forget sample getting out the window by updating counters and by updating counters_before_window[label]
+         
+         Point_d & ctxt = (it-pc_window)->template get<0>();
+         Sym_Type & sym = (it-pc_window)->template get<3>();
+          
+         for(int i=0; i<iter_max; i++) {
+             mixture_model[i].tree.update_dr_counts(ctxt , sym, -1);
+         }
 
+         p0Prob/=p0Dist[sym];
 
+         
+         counters_before_window[sym]++;
+       
+       
+        }
+        
 
-
-
+        
+      }
+      
+      
     }
+    
+    
+    
+
+        
+//     //WRONG AND INCOMPLETE IMPLEMENTATION
+//     //CANT do all this stuff sequentially
+//     //alternative would be Adaptive Context Tree Weighting paper Neill et al.
+//     void driftTest(Point_Cloud & pc, std::string  ofilename1, size_type window) {
+//         CGAL_precondition(mixture_model.size()>0);
+//         std::ofstream ofs(ofilename1.c_str());
+// 
+//         unsigned int alphabet_size= pc.get_number_of_pops();
+// 
+//         vector<WP> P0Dist = pc.get_P0Dist();
+//         int iter_max = mixture_model.size();
+// 
+//         bool switching=false;
+//         bool removeGlobal=false;
+//         bool knownroot=true;
+//         int regT = HISTO;
+// 
+//         //initialize trees and posterior for each tree
+//         for(int i=0; i<iter_max; i++) {
+//             mixture_model[i].tree.initialize_SEQCT(switching,alphabet_size, removeGlobal, knownroot, P0Dist, (regression_type) regT);
+//             mixture_model[i].posterior_weight[switching]=WP(1)/WP(iter_max);
+//         }
+// 
+//         WP seq_prob_CT_2 = 1;
+//         WP seq_prob_P0 = 1;
+// 
+//         double pvalue;
+//        
+//        //point, label, multiplicative contribution to p-value
+//        typedef boost::tuple<Point_d,Sym_Type,WP> buff_tuple; 
+//        boost::circular_buffer<buff_tuple> cb(window);
+//         
+//         for(typename Point_cloud::iterator it= pc.get_begin(); it!=pc.get_end(); it++) {
+// 
+//           
+//           if(cb.full()){
+//             buff_tuple& oldest=cb.back();
+// 
+//             //remove its contribution from pvalue
+//             pvalue/=oldest.get<2>();
+//             
+//             //forget oldest in trees
+//             for(int i=0; i<iter_max; i++) {
+//               mixture_model[i].tree.forget(oldest.get<0>(),oldest.get<1>());
+//             }
+//           }
+//           
+// 
+//             WP sym_prob_trees_mixture=0;
+//             //MIX USING POSTERIOR
+//             for(int i=0; i<iter_max; i++) {
+//                 WP sym_prob=mixture_model[i].tree.CT_prob_symbol(switching,true, it->template get<0>(),it->template get<3>());
+//                 sym_prob_trees_mixture+=sym_prob*mixture_model[i].posterior_weight[switching];
+// 
+//             }
+// 
+//             WP P0prob_sym=P0Dist[it->template get<3>()];
+// 
+//             seq_prob_P0 *= P0prob_sym;
+// 
+//             seq_prob_CT_2*=sym_prob_trees_mixture;
+// 
+//             pvalue=(seq_prob_P0/seq_prob_CT_2).getWeightProb();
+// 
+//             //UPDATE POSTERIOR WEIGHT
+//             WP acc=0;
+//             for(int i=0; i<iter_max; i++) {
+//                 mixture_model[i].posterior_weight[switching]=
+//                     mixture_model[i].tree.get_root()->prob[switching] / WP(iter_max);
+//                 acc+=mixture_model[i].posterior_weight[switching];
+//             }
+//             for(int i=0; i<iter_max; i++)
+//                 mixture_model[i].posterior_weight[switching]/=acc;
+// 
+//         }
+// 
+// 
+// 
+// 
+// 
+// 
+//     }
 
     
     ///nperm= number of extra permutations (total=nperm+1)

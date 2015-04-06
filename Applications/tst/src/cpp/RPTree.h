@@ -125,14 +125,18 @@ public:
   Dist_type leaf_dist;
   
   
+  //////drift version
+  CountVec dr_counts;
+  
+  
 public:
   
   T_RPTree_node() : 
-    left(NULL), right(NULL), slice(NULL),cut_geom(NULL),pruned(false), no_split_prob(0.5){}
+    left(NULL), right(NULL), slice(NULL),cut_geom(NULL),pruned(false), no_split_prob(0.5),dr_counts(2){}
 
   
   T_RPTree_node(Point_cloud_slice* aslice) : 
-    left(NULL), right(NULL), slice(aslice),cut_geom(NULL),pruned(false),rep(*aslice), no_split_prob(0.5)
+    left(NULL), right(NULL), slice(aslice),cut_geom(NULL),pruned(false),rep(*aslice), no_split_prob(0.5),dr_counts(2)
     //classical CTW weights, otherwise use the algorithm for uniform weighting 
    
     //SWITCHING STUFF, assuming binary alphabet for counts
@@ -372,6 +376,8 @@ public:
   typedef typename TreeTraits::Splitter_functor_type          Splitter_functor;  
   typedef typename TreeTraits::Splitter_functor_type::Cut_geom          Cut_geometry;  
   typedef typename Point_cloud::Point_d       Point_d;
+  typedef typename Point_cloud::Sym_Type       Sym_type;
+  typedef typename Point_cloud::P0Dist_T       P0Dist_T;
 
   typedef typename Point_cloud::K Kernel;
   typedef typename Kernel::FT FT;
@@ -428,7 +434,8 @@ protected:
   bool knownroot; //use P0Dist in root level : only makes sense for HISTO
   bool removeGlobal; //skip root node: only makes sense for HISTO
 
-
+  P0Dist_T p0Dist;
+  
   
 public:
 
@@ -712,12 +719,57 @@ public:
   FT fisherTest();
   void recursive_makeFisherTable(Tree_node* node_ptr,std::list<typename Point_cloud_slice::CountVec> & table);
   
+  void update_dr_counts(Point_d & ctxt, Sym_type sym, int val);
+  void recursive_update_dr_counts(Tree_node* node,Point_d & ctxt, Sym_type sym, int val);
+  
+  
+  //used for 
+  void setP0Dist(P0Dist_T _p0Dist){
+    p0Dist=_p0Dist;
+  }
+  
+  WP dr_counterBasedCTW();
+  
+  WP recursive_dr_counterBasedCTW();
+  
 };
 
 
 
 
 //i===============================================================================
+
+template <class TreeTraits> 
+  typename T_RPTree<TreeTraits>::WP T_RPTree<TreeTraits>::dr_counterBasedCTW(){return 1;}
+  
+template <class TreeTraits> 
+  typename T_RPTree<TreeTraits>::WP T_RPTree<TreeTraits>::recursive_dr_counterBasedCTW(){return 1;}
+
+
+
+template <class TreeTraits> 
+void T_RPTree<TreeTraits>::update_dr_counts(Point_d & ctxt, Sym_type sym, int val){
+    CGAL_precondition(root!=NULL);
+    recursive_update_dr_counts(root,ctxt,sym, val);
+}
+
+template <class TreeTraits> 
+void T_RPTree<TreeTraits>::recursive_update_dr_counts(Tree_node* node,Point_d & ctxt, Sym_type sym, int val){
+    CGAL_precondition(node!=NULL);
+    
+    node->dr_counts[sym]+=val;
+    
+    if((node->left!=NULL) && (node->right!=NULL)){
+      if(node->cut_geom->oriented_side(ctxt)<=0){
+        recursive_update_dr_counts(node->left,ctxt,sym,val);
+      }else{
+        recursive_update_dr_counts(node->right,ctxt,sym,val);
+      }
+    }
+
+}
+
+
 
 #include <boost/math/distributions/chi_squared.hpp>
 
@@ -1633,7 +1685,7 @@ void T_RPTree<TreeTraits>::_recursive_split(Tree_node* node)
   //// slices for the left and right subtrees
   
 #ifndef NDEBUG
-  cout<< "L"<< endl;
+//  cout<< "L"<< endl;
 #endif
   
   Point_cloud_slice 
