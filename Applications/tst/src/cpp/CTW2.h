@@ -184,15 +184,6 @@ public:
         
         total_counters[sym]++;
 
-        
-        // - outputs p-value and [a,b] 
-        size_type a= std::min(1+counters_before_window[0],1+window_size+buffer_size+counters_before_window[1]);
-        size_type b= std::max(window_size+buffer_size+total_counters[1],total_counters[0]);
-        
-        double log_pvalue = (p0Prob/ctwProb).getLog2();
-        
-        ofs<<a<<"\t"<<b<<"\t"<<log_pvalue<<std::endl;
-        
         if(!forget)
           if(total_counters[0]+total_counters[1]>pc_window)
             forget=true;
@@ -216,6 +207,17 @@ public:
        
        
         }
+        
+        // - outputs p-value and [a,b] 
+        size_type a1= 1 + counters_before_window[0];
+        size_type a2= 1 + window_size+buffer_size+counters_before_window[1];
+        size_type b1= total_counters[0];
+        size_type b2= window_size+buffer_size+total_counters[1];
+        
+        double log_pvalue = (p0Prob/ctwProb).getLog2();
+        
+        ofs<<a1<<"\t"<<b1<<"\t"<<a2<<"\t"<<b2<<"\t"<<log_pvalue<<std::endl;
+
         
 
         
