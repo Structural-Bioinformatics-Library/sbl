@@ -160,7 +160,7 @@ public:
       
       WP p0Prob(1.);
                        
-      
+      ofs<<"a1"<<"\t"<<"b1"<<"\t"<<"a2"<<"\t"<<"b2"<<"\t"<<"log_pvalue"<<std::endl;
       
       for(typename Point_cloud::iterator it= pc.get_begin(); it!=pc.get_end(); it++) { 
         //update counters in tree

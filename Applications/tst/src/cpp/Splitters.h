@@ -214,12 +214,14 @@ public:
   ///REMARK: points p going to the left must yield Cut_geom.oriented_side(p) in {-1,0}
   ///REMARK: points p going to the right must yield Cut_geom.oriented_side(p)=1
   //SIMPLE VERSION
-  Cut_geom operator_uniform_jitter_at_start(PointcloudSlice& all, PointcloudSlice& left, PointcloudSlice& right,
+  //uniform_jitter_at_start
+  Cut_geom operator()(PointcloudSlice& all, PointcloudSlice& left, PointcloudSlice& right,
     int level
   )
   {
     CGAL_precondition(all.size() > 1);//otherwise nothing to split
 
+    
     Vector_d proj_vec = random_dir();
 
     //projection value is in position 1 of the tuple
@@ -251,13 +253,15 @@ public:
   ///REMARK: points p going to the left must yield Cut_geom.oriented_side(p) in {-1,0}
   ///REMARK: points p going to the right must yield Cut_geom.oriented_side(p)=1
   //CONTAINS DASGUPTA'S VERSION AND ALSO ONE BASED ON THE PROJECTED VALUES
-  Cut_geom operator()(PointcloudSlice& all, PointcloudSlice& left, PointcloudSlice& right,int level)
+  Cut_geom operator_dasgupta(PointcloudSlice& all, PointcloudSlice& left, PointcloudSlice& right,int level)
   {
     CGAL_precondition(all.size() > 1);//otherwise nothing to split
     CGAL_precondition(bound_unif != NULL);
 
 #define DASGUPTA
-
+            cout<<"D";
+            cout.flush();
+    
 #ifdef PROJVERSION    
     CGAL_precondition(bound_unif01 != NULL);
 

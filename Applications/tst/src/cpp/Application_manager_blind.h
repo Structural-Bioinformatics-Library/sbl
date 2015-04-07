@@ -27,6 +27,7 @@ protected:
   std::string if_name0;// input(training) file name for population 0
   std::string if_name1;// input(training) file name for population 1
   std::string if_namez;// unlabeled input(training) file name for rptree building
+  std::string if_nameD;// unlabeled input(training) file name for drift detection
   std::string if_name_mixed;// input(training) file name for mixed populations population 
   Point_cloud::size_type max_z_samples;
 
@@ -90,6 +91,9 @@ protected:
   
   //unlabeled population
   Point_cloud pcz;
+  //unlabeled population for drift detection
+  Point_cloud pcD;
+
   
   Point_cloud pc;
   Point_cloud pclassify;

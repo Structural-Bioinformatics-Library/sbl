@@ -45,6 +45,8 @@ void Application_manager_blind::parse_command_line(int argc, char *argv[])
       ("filename1,g", boost_po::value<std::string>(), "Training file for population 1")
       ("filenamez,z", boost_po::value<std::string>(), "Unlabeled training file. Just for RPTree building. mixture should use theta0). This option only works with sequential processing (option: -Q)")
 
+      ("filenameD,D", boost_po::value<std::string>(), "Unlabeled training file containing a sequence for drift detection. If empty, uses filenamez instead")
+
       ("max_z_samples", boost_po::value<Point_cloud::size_type>(), "Max number of unlabeled samples to be used. default is max")
 
       
@@ -446,6 +448,10 @@ void Application_manager_blind::parse_command_line(int argc, char *argv[])
       if_namez = vm["filenamez"].as<std::string>(); 
     }
     
+    if (vm.count("filenameD")){  
+      if_nameD = vm["filenameD"].as<std::string>(); 
+    }
+
     
     if (vm.count("input_tree_fname"))  
       input_tree_fname = vm["input_tree_fname"].as<std::string>(); 
@@ -456,7 +462,7 @@ void Application_manager_blind::parse_command_line(int argc, char *argv[])
     else
       hard_clustering_natural=false;
     
-    if(vm.count("window_size") && !vm.count("filenamez")){
+    if(vm.count("window_size") && (!vm.count("filenamez"))){
       std::cerr << "Can't specify window_size without filenamez." << std::endl;
       exit(EXIT_FAILURE);
     }
@@ -1870,7 +1876,13 @@ void Application_manager_blind::drift_detection_application() {
         exit(1);
     }
 
-        vector<Point_cloud::WP> P0Dist(2);
+//     if(if_nameD.empty()) {
+//         std::cerr<<"filenameD required"<<endl;
+//         exit(1);
+//     }
+
+    
+    vector<Point_cloud::WP> P0Dist(2);
     P0Dist[0]=Point_cloud::WP(theta0);
     P0Dist[1]=Point_cloud::WP(1-theta0);
 
@@ -1879,7 +1891,13 @@ void Application_manager_blind::drift_detection_application() {
     pcz.load_point_cloud(if_namez,max_z_samples);
     pcz.assign_equal_weights();
 
-    pc.sampleFromSerie(gen,&pcz,P0Dist,maxnsamples,window_size,buffer_size);
+    if(if_nameD.empty())
+      pcD.load_point_cloud(if_namez);
+    else
+      pcD.load_point_cloud(if_nameD);
+
+    
+    pc.sampleFromSerie(gen,&pcD,P0Dist,maxnsamples,window_size,buffer_size);
 //     for(typename Point_cloud::iterator it= pc.get_begin(); it!=pc.get_end(); it++) {
 //         cout <<it->get<0>()<< " " << it->get<3>()<<endl;
 //     }
@@ -1888,7 +1906,6 @@ void Application_manager_blind::drift_detection_application() {
     
 #define FIRSTUNIF
 #ifdef FIRSTUNIF
-    //FIRST SPLIT AT UNIFORM POINT
     cout<<"using T_RPMAX_splitter_functor"<<endl;
     typedef T_RPMAX_splitter_functor<Point_cloud_slice> SplitType;
 
@@ -1951,8 +1968,12 @@ void Application_manager_blind::drift_detection_application() {
     ctw2.buildTrees(res,pcz,iter_max,delta,split_size_threshold);
 
 
+   
     stringstream ss;//create a stringstream for the base name
-    ss<< if_namez +"_J" << iter_max << "_delta"<< delta ;
+    ss<< boost::filesystem::path(if_nameD).filename().string() +
+          boost::filesystem::path(if_namez).filename().string()+
+          "_w" << window_size << "_b" << buffer_size << "_th" << theta0 <<
+          "_maxZ" << max_z_samples <<"_J" << iter_max << "_delta"<< delta ;
 
 
     std::string ofilename1 =(boost::filesystem::path(xml_path) /
