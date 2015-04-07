@@ -326,16 +326,102 @@ file must be passed which specifies the hydrophobic properties of
 atoms/particles. See the example of Eisenberg's solvation parameters
 mentioned above.
 
-\subsection sec-particle-annotator-examples-prog Instantiating the annotators
-\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
-
-The following example illustrates the situation of section
-sec-particle-annotator-examples-define by creating the workflow for an
-\sbl_eql{\alpha}-complex of an input molecular geometric model.
+The example presented in this section illustrates these three situations.
 
 \include Alpha_complex_of_molecular_model/example_alpha_complex_of_molecular_model_module.cpp
 
 \subsection sec-particle-annotator-examples-user Running a program with annotations
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+As mentioned just below, only the hydrophobic status and the radii
+should be loaded from files. When running the program of the example,
+the options related to the annotations are:
+
+\verbatim
+Particle Annotator:
+  --annotated-names arg                 Annotated names file name
+  --atomic-group-radii arg              Atomic group radii file name
+  --radius-water arg (=1.3999999999999999)
+                                        Radius of the water probe for SAS model
+                                        (default is 1.4).
+  --annotations-file arg                Dynamic annotations file name
+\endverbatim
+
+
+\li <em>--annotated-names</em>: file listing names of atoms for
+setting radii related to these names; if the file is omitted, default
+values are loaded as described in the class
+SBL::Models::T_Name_annotator_for_atoms
+
+\li <em>--atomic-group-radii</em>: file listing radii of atoms
+depending on their name; if the file is omitted, default values are
+loaded as described in the class
+SBL::Models::T_Radius_annotator_for_particles_with_annotated_name
+
+\li <em>--radius-water</em>: value to add to all radii of atoms,
+mimicking a water probe; if the value is omitted, 1.4 is the default
+value taken
+
+\li <em>--annotations-file</em>: file listing optional annotations
+(e.g the hydrophobic status of atoms); the option is called for each
+different optional annotations to add to the atoms.
+
+\subsection sec-particle-annotator-examples-prog Instantiating the annotators
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+We now inspect the declaration of types at the beginning of the source
+file of the example for understanding how annotators are instantiated.
+The annotated particle traits classes provided by the \SBL (e.g
+SBL::Models::T_ESBTL_annotated_atom_with_epick_traits) define default
+types for the annotations and the annotators:
+
+\li all annotated particles are annotated with a name, a radius
+(SBL::Models::T_Name_and_radius_annotations) and a list of dynamic
+annotations
+(SBL::Models::T_Dynamic_annotator_for_atoms::T_Annotations_with_dynamic),
+
+\li all annotated particles traits classes define a default annotator
+that annotates the name, the radius and the dynamic annotations of all
+particles
+(SBL::Models::T_ESBTL_annotated_atom_with_epick_traits::Annotator_default).
+
+These two features allow to handle the radii of atoms (case (i)) and
+the hydrophobic status of atoms (case (iii)).
+
+\subsection sec-particle-annotator-examples-dev Defining its own annotators
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+We now inspect the definition of types of annotations and annotators
+at the beginning of the source file of the example for understanding
+how to make its own annotations and annotators. 
+
+Remember that the particles defined in
+SBL::Models::T_ESBTL_annotated_atom_with_epick_traits are decorated by
+the SSE that contains them, but:
+
+\li accessing to the information is not trivial,
+
+\li serializing the information is not done.
+
+In order to overcome these two issues, one must define:
+
+\li an annotation (SSE_annotation) attached to the atoms, that is
+serializable (in order to have the SSE in the output XML files),
+
+\li an annotator (Annotator_SSE) that sets the SSE of an atom.
+
+It is what is done in the example using the class
+SBL::Models::T_Generic_annotator_without_file that defines an
+annotator loading the annotations from a data structure in memory, not
+in a file.
+
+Once the Annotator_SSE is defined, the annotated particle traits
+classes can be templated by the supplemental annotations. Note that,
+the class Annotator_default is independent from the class
+Annotator_SSE: one must use the class
+SBL::Models::T_Particle_annotator_collector for joining both
+annotators in a unique one.
+
+This ends the example by handling the SSE annotations (case (ii)).
 
 \sbl_end_package_user_manual{ParticleAnnotator} */

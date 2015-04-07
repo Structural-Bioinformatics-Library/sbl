@@ -21,7 +21,7 @@ class Traits
 {
 public:
 
-  //New annotator and its annotation
+  //Annotation: is the atom in a SSE ?
   struct SSE_annotation
   {
     bool is_in_sse;
@@ -30,6 +30,7 @@ public:
     void serialize(Archive& ar, const unsigned BOOST_PFTO int version){ ar & boost::serialization::make_nvp("is_in_sse", is_in_sse);}
   };
 
+  //Annotator: functor setting the annotation of an atom.
   class Set_SSE_annotation
   {
   public:
@@ -40,12 +41,14 @@ public:
     }
   };
 
+  //Annotator: functor returning a name specific to this annotator
   class Get_SSE_annotator_name
   {
   public:
     std::string operator()(void)const{return "SSE Annotator";}
   };
 
+  //Annotator for SSE
   typedef SBL::Models::T_Generic_annotator_without_file<SSE_annotation, 
 							Set_SSE_annotation,
 							Get_SSE_annotator_name>         Annotator_SSE;
