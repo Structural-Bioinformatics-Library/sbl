@@ -174,12 +174,7 @@ public:
              mixture_model[i].tree.update_dr_counts(ctxt , sym, 1);
          }
         
-        WP ctwProb(0);
-        //then use gamma computation on tree calling  counterBasedCTW()
-        for(int i=0; i<iter_max; i++) {
-          ctwProb+= mixture_model[i].tree.dr_counterBasedCTW() / WP(iter_max);
-        }
-        
+       
         //SANITY Check do sequential computation to compare??
         
         total_counters[sym]++;
@@ -207,6 +202,12 @@ public:
        
        
         }
+
+        WP ctwProb(0);
+        //then use gamma computation on tree calling  counterBasedCTW()
+        for(int i=0; i<iter_max; i++) {
+          ctwProb+= mixture_model[i].tree.dr_counterBasedCTW() / WP(iter_max);
+        }
         
         // - outputs p-value and [a,b] 
         size_type a1= 1 + counters_before_window[0];
@@ -217,6 +218,7 @@ public:
         double log_pvalue = (p0Prob/ctwProb).getLog2();
         
         ofs<<a1<<"\t"<<b1<<"\t"<<a2<<"\t"<<b2<<"\t"<<log_pvalue<<std::endl;
+        std::cout<<a1<<"\t"<<b1<<"\t"<<a2<<"\t"<<b2<<"\t"<<log_pvalue<<std::endl;
 
         
 
