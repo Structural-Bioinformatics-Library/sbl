@@ -113,7 +113,13 @@ namespace SBL
 
       typedef SBL::Models::T_Radius_annotator_for_particles_with_annotated_name<typename Base::FT>                Radius_annotator;
 
-      typedef SBL::Models::T_Particle_annotator_collector<Name_annotator, Radius_annotator>                       Annotator_default;
+      typedef SBL::Models::T_Dynamic_annotator_for_atoms<>                                                        Dynamic_annotator;
+
+      typedef SBL::Models::T_Particle_annotator_collector
+       <Name_annotator, Radius_annotator>                                                                         Name_and_radius_annotator;
+
+      typedef SBL::Models::T_Particle_annotator_collector
+       <Name_and_radius_annotator, Dynamic_annotator>                                                             Annotator_default;
 
       //! \brief Functor returning a weighted point representing the coarse atom.
       struct Get_weighted_point_from_particle

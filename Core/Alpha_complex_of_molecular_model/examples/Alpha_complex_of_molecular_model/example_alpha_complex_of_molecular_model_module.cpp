@@ -4,7 +4,10 @@
 #include <SBL/Models/PDB_file_loader.hpp>
 
 //Particles definition: a simple atom
-#include <SBL/Models/Default_annotated_atom_traits.hpp>
+#include <SBL/Models/ESBTL_annotated_atom_traits.hpp>
+
+//Adding an annotation
+#include <SBL/Models/Generic_annotator.hpp>
 
 //Alpha-complex for particles
 #include <SBL/CSB/Alpha_complex_of_molecular_model.hpp>
@@ -18,20 +21,50 @@ class Traits
 {
 public:
 
-  //Traits class defining the particle types
-  typedef SBL::Models::Default_annotated_atom_with_epick_traits             Particle_traits;
+  //New annotator and its annotation
+  struct SSE_annotation
+  {
+    bool is_in_sse;
+    friend class access;
+    template <class Archive>
+    void serialize(Archive& ar, const unsigned BOOST_PFTO int version){ ar & boost::serialization::make_nvp("is_in_sse", is_in_sse);}
+  };
 
-  //Definition of the loaders
-  typedef Particle_traits_base::Annotator_default                           Annotator;
-  typedef SBL::Models::T_PDB_file_loader<Particle_traits::Molecular_system> File_loader;
+  class Set_SSE_annotation
+  {
+  public:
+    template <class Particle>
+    void operator()(Particle& p)const
+    {
+      p.get_annotations().is_in_sse = (p.residue().chain().model().system().get_secondary_structure_element_of(p) != NULL);
+    }
+  };
+
+  class Get_SSE_annotator_name
+  {
+  public:
+    std::string operator()(void)const{return "SSE Annotator";}
+  };
+
+  typedef SBL::Models::T_Generic_annotator_without_file<SSE_annotation, 
+							Set_SSE_annotation,
+							Get_SSE_annotator_name>         Annotator_SSE;
+    
+  //Traits class defining the particle types
+  typedef SBL::Models::T_ESBTL_annotated_atom_with_epick_traits<SSE_annotation>         Particle_traits;
+
+  //Definition of the loaders and annotators
+  typedef Particle_traits::Annotator_default                                            Annotator_default;
+  typedef SBL::Models::T_Particle_annotator_collector<Annotator_default, Annotator_SSE> Annotator;
+  typedef SBL::Models::T_PDB_file_loader<Particle_traits::Molecular_system>             File_loader;
 
   //Requirements of the alpha-complex module
-  typedef SBL::CSB::T_Alpha_complex_of_molecular_model<Particle_traits>     Alpha_complex;
-  typedef std::vector<Particle_traits::Particle_type>                       Particles_container;
+  typedef SBL::CSB::T_Alpha_complex_of_molecular_model<Particle_traits>                 Alpha_complex;
+  typedef std::vector<Particle_traits::Particle_type>                                   Particles_container;
 };
 
 //Alpha-complex module
-typedef SBL::Modules::T_Alpha_complex_of_molecular_model_module<Traits>     Alpha_complex_module;
+typedef SBL::Modules::T_Alpha_complex_of_molecular_model_module<Traits>  Alpha_complex_module;
 
 int main(int argc, char *argv[]){
 
