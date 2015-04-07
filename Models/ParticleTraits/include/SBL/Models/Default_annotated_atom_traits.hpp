@@ -92,8 +92,11 @@ namespace SBL
     //List of classes
     template <class GeometricKernel, class SystemItems, class Annotations> struct T_Default_annotated_atom_traits;
     struct Default_annotated_atom_with_exact_traits;
+    template <class Annotations> struct T_Default_annotated_atom_with_exact_traits;
     struct Default_annotated_atom_with_epeck_traits;
+    template <class Annotations> struct T_Default_annotated_atom_with_epeck_traits;
     struct Default_annotated_atom_with_epick_traits;
+    template <class Annotations> struct T_Default_annotated_atom_with_epick_traits;
 
 
     /**
@@ -121,8 +124,13 @@ namespace SBL
 
       typedef SBL::Models::T_Radius_annotator_for_particles_with_annotated_name <typename Base::FT>                Radius_annotator;
 
+      typedef SBL::Models::T_Dynamic_annotator_for_atoms<>                                                         Dynamic_annotator;
+
       typedef SBL::Models::T_Particle_annotator_collector
-       <Name_annotator, Radius_annotator>                                                                          Annotator_default;
+       <Name_annotator, Radius_annotator>                                                                          Name_and_radius_annotator;
+
+      typedef SBL::Models::T_Particle_annotator_collector
+       <Name_and_radius_annotator, Dynamic_annotator>                                                              Annotator_default;
 
       //! \brief Functor returning a weighted point representing the atom.
       struct Get_weighted_point_from_particle
@@ -172,7 +180,7 @@ namespace SBL
        Traits class defining atoms traits (biophysical and geometric properties).
        }
     */
-    template <class Annotations>
+    template <class Annotations = void>
     struct T_Default_annotated_atom_with_exact_traits :
       public T_Default_annotated_atom_traits<CGAL::Cartesian<CGAL::Gmpq>,
 					     ESBTL::Default_system_items,
@@ -202,7 +210,7 @@ namespace SBL
        Traits class defining atoms traits (biophysical and geometric properties).
        }
     */
-    template <class Annotations>
+    template <class Annotations = void>
     struct T_Default_annotated_atom_with_epeck_traits :
       public T_Default_annotated_atom_traits<CGAL::Exact_predicates_exact_constructions_kernel,
 					     ESBTL::Default_system_items,
@@ -234,7 +242,7 @@ namespace SBL
        Traits class defining atoms traits (biophysical and geometric properties).
        }
     */
-    template <class Annotations>
+    template <class Annotations = void>
     struct T_Default_annotated_atom_with_epick_traits :
       public T_Default_annotated_atom_traits<CGAL::Exact_predicates_inexact_constructions_kernel,
 					     ESBTL::Default_system_items,
