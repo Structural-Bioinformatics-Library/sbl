@@ -41,6 +41,7 @@ for target_directory in target_directories:
        
     print target_directory
     for filename in os.listdir(target_directory):
+        print filename
         if os.path.isfile(os.path.join(target_directory, filename)):
             rem_target_minima  = re.search(r'__minima.txt', filename)            
             rem_target_samples = re.search(r'__samples.txt', filename)
@@ -68,6 +69,7 @@ for target_directory in target_directories:
 
                 new_name += "_instance_" +rem_instance[0]
 
+                print new_name
                 if rem_target_minima:
 
                     new_name += "__minima.txt"
