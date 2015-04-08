@@ -357,6 +357,7 @@ namespace SBL
     {
       this->m_out << "from pymol import *" << std::endl;
       this->m_out << "from pymol.cgo import *" << std::endl << std::endl;
+      this->m_out << "cgolist = None" << std::endl << std::endl;
     }
       
     template <class Dummy>

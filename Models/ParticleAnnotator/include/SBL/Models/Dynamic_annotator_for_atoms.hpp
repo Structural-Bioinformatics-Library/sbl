@@ -144,6 +144,13 @@ namespace SBL
       public:
 	std::list<DynamicAnnotation> dynamic_annotations;
 	void push_back(const DynamicAnnotation& annotation) {dynamic_annotations.push_back(annotation);}
+	friend class access;
+	template <class Archive>
+	void serialize(Archive& ar, const unsigned BOOST_PFTO int version) 
+	{
+	  ar & boost::serialization::serialize(boost::serialization::base_object<AnnotationBase>(*this));
+	  ar & boost::serialization::make_nvp("dynamic_annotations", dynamic_annotations);
+	}
       };
 
       template <class DynamicAnnotation>
@@ -152,6 +159,12 @@ namespace SBL
       public:
        	std::list<DynamicAnnotation> dynamic_annotations;
        	void push_back(const DynamicAnnotation& annotation) {dynamic_annotations.push_back(annotation);}
+	friend class access;
+	template <class Archive>
+	void serialize(Archive& ar, const unsigned BOOST_PFTO int version) 
+	{
+	  ar & boost::serialization::make_nvp("dynamic_annotations", dynamic_annotations);
+	}
       };
 
       enum Key_element_type 
