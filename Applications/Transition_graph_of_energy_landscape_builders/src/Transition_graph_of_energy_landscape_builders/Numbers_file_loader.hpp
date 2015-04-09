@@ -305,6 +305,8 @@ namespace SBL
 		{
 		  FT number;
 		  in >> number;
+		  if(in.eof())
+		    continue;
 		  this->m_data.back().push_back(number);
 		}
 	      in.close();
