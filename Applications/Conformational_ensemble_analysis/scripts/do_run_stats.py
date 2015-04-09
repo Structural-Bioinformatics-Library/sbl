@@ -39,8 +39,9 @@ class Conformational_ensemble_analysis_batch_maker:
 
         fp.write("IFO-ASSOC-RULE unary\n\n")
 
-        fp.write("IFO points \"minima.txt$\"\n\n")
-
+      #  fp.write("IFO points \"minima.txt$\"\n\n")
+      
+        fp.write("IFO points \"samples.txt$\"\n\n")
         fp.write("NFO v\n")
         fp.write("NFO o\n")
         fp.write("NFO l\n")
@@ -81,7 +82,8 @@ class Conformational_ensemble_comparison_batch_maker:
 
         fp.write("IFO-ASSOC-RULE unary\n\n")
 
-        fp.write("IFO points \"minima.txt$\"\n\n")
+        #fp.write("IFO points \"minima.txt$\"\n\n")
+        fp.write("IFO points \"samples.txt$\"\n\n")
 
         fp.write("NFO symmetric\n")
         fp.write("NFO points /user/croth/home/projects/proj-soft/sbl/Applications/Landscape_explorer/scripts/pathsample-mins-ordered-10-lowest.pointd\n")
@@ -120,7 +122,7 @@ parser.add_option("-r", "--run", action="store_true", dest="run_mode", help="Run
 parser.add_option("-p", "--print", action="store_true", dest="print_mode", help="Print instead of Running mode")
 parser.add_option("-e", "--executable-path", dest="executable_path", help="Path to the executable")
 parser.add_option("-E", "--executable-path-comp", dest="executable_path_comp", help="Path to the executable for comparison")
-parser.add_option("--regular-expression", dest="regular_expression", default=".*.xml", help="Regular expression filtering the input files")
+parser.add_option("--regular-expression", dest="regular_expression", default=".*.txt", help="Regular expression filtering the input files")
 parser.add_option("-i", "--input-directory", dest="input_directory", default = "data", help="Input directory containing the input files")
 
 ## Main

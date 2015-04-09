@@ -20,7 +20,7 @@ class Build_and_run_explorer:
 
     def generate(self, config_spec, running = True):
         self.batch_data = BM_Batch()
-        self.batch_data.set_output_directory_prefix("/proj/abs/data/tmp/croth/bln-samplings/bh")
+        self.batch_data.set_output_directory_prefix("/proj/abs/data/tmp/croth/bln-samplings/stratified-new")
         self.batch_data.load_run_specification(config_spec)
         self.output_dir = self.batch_data.get_output_directory()
 #        os.system("rm -rf %s/*txt" % self.output_dir)
@@ -31,7 +31,7 @@ class Build_and_run_explorer:
     def generate_on_machines(self, config_spec, machines, password, running = True):
 
         self.batch_data = BM_Batch()
-        self.batch_data.set_output_directory_prefix("/proj/abs/data/tmp/croth/bln-samplings/bh")
+        self.batch_data.set_output_directory_prefix("/proj/abs/data/tmp/croth/bln-samplings/stratified-new")
         self.batch_data.load_run_specification(config_spec)
         if running:
             self.batch_data.run()
@@ -42,7 +42,7 @@ class Build_and_run_explorer:
 
         self.generate(config_spec, False)
         self.batch_run = BM_Batch()
-        self.batch_run.set_output_directory_prefix("/proj/abs/data/tmp/croth/bln-samplings/bh")
+        self.batch_run.set_output_directory_prefix("/proj/abs/data/tmp/croth/bln-samplings/stratified-new")
         self.batch_run.load_dataset(self.output_dir)
         self.batch_run.load_run_specification(run_spec)
         self.batch_run.print_batch()
@@ -60,17 +60,20 @@ class Build_and_run_explorer:
         cmd_fabric = "from fabric.api import run\n"
         cmd_fabric += "import os\n\n"
         cmd_fabric += "from fabric.context_managers import cd\n\n"
-        cmd_fabric += "def %s():\n" % func_name
 
         fp_fab.write(cmd_fabric)
         fp_fab.close()
 
-    def run_fabric_on_machine(self, machine, password, batch, rep):
+    def run_fabric_on_machine(self, machine, password, batch, rep, index):
 
         executable_name = re.search(r'/([^/\.-]+)[^/]+$', batch.executable_path).group(1)
         fp_fab = open("fabfile_%s_%s.py" % (executable_name, machine), "a")
 
-        cmd_fabric = "\tcmd=\"mkdir -p %s_instance_%d\"\n\trun(cmd)\n" % (batch.get_output_directory(), rep)
+        p = multiprocessing.Process(target=foo, name="Foo", args=(10,))
+
+        func_name = "run_%s_%d" % (executable_name, index)
+        cmd_fabric  = "def %s():\n" % func_name
+        cmd_fabric += "\tcmd=\"mkdir -p %s_instance_%d\"\n\trun(cmd)\n" % (batch.get_output_directory(), rep)
         cmd_fabric += "\twith cd(\"%s_instance_%d\"):\n" % (batch.get_output_directory(), rep)
         print "%s_instance_%d" % (batch.get_output_directory(), rep)
         cmd_fabric += "\t\tcmd=\" %s \"\n\t\trun(cmd)\n\n" % (batch.build_run_commands()[0])
@@ -78,10 +81,28 @@ class Build_and_run_explorer:
 
         fp_fab.close()
 
+    def finalize_fabric_on_machine(self, machine, batch, nb_funcs):
+
+        executable_name = re.search(r'/([^/\.-]+)[^/]+$', batch.executable_path).group(1)
+        fp_fab = open("fabfile_%s_%s.py" % (executable_name, machine), "a")
+
+        func_name = "run_%s" % (executable_name)
+        cmd_fabric  = "def %s():\n" % func_name
+        for i in range(nb_funcs):
+            cmd_fabric += "\tp = multiprocessing.Process(target=run_%s_%d, name=\"Run_%s_%d\", args=())\n" % (executable_name, i, executable_name, i)
+            cmd_fabric += "\tp.start()\n"
+            cmd_fabric += "\tp.join(43200)\n"
+            cmd_fabric += "\tif p.is_alive():\n"
+            cmd_fabric += "\t\tp.terminate()\n"
+            cmd_fabric += "\t\tp.join()\n\n"
+        fp_fab.write(cmd_fabric)
+        fp_fab.close()
+
+
     def run_on_machines(self, config_spec, run_spec, machines, password, num_repeat, running = True):
 
         self.batch_run = BM_Batch()        
-        self.batch_run.set_output_directory_prefix("/proj/abs/data/tmp/croth/bln-samplings/bh")
+        self.batch_run.set_output_directory_prefix("/proj/abs/data/tmp/croth/bln-samplings/stratified-new")
         self.batch_run.load_dataset(self.output_dir)
         self.batch_run.load_run_specification(run_spec)
         batches = self.batch_run.split_per_NFO()
@@ -95,11 +116,14 @@ class Build_and_run_explorer:
             for rep in range(num_repeat):
                 if num == 1:
                     self.prepare_fabfile_for_machine(machines[i], b, rep)
-                self.run_fabric_on_machine(machines[i], password, b, rep)
+                self.run_fabric_on_machine(machines[i], password, b, rep, num)
                 i += 1
                 if i >= len(machines):
                     i = 0
                     num += 1
+
+        for i in range(len(machines)):
+            self.finalize_fabric_on_machine(machines[i], batches[-1], num)
 
 
         executable_name = re.search(r'/([^/\.-]+)[^/]+$', self.batch_run.executable_path).group(1)
