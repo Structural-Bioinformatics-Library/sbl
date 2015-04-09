@@ -53,7 +53,7 @@ from Bio.PDB import PDBParser
 from Bio.PDB import parse_pdb_header
 
 ##\sbl_add_package_main_class{PALSE, Python_dico_vs_XML_Etree ,
-##                            A class performing manipulations between python dictionaries and XML Etrees.,
+##                            A class performi ng manipulations between python dictionaries and XML Etrees.,
 ##                            A class performing manipulations (from python dico to ETRee\, and vice versa) between python dictionaries and XML Etrees.
 ##                       }
 class Python_dico_vs_XML_Etree:
@@ -389,11 +389,14 @@ class PALSE_xml_DB:
                 object_id = tree.get("object_id_reference")
                 if object_id != None:
                         if object_id in id_dict.keys():
+                                tree.clear()
                                 tree.set("object_id", object_id)
-                                for element in id_dict[object_id]:
+                                for element in id_dict[object_id].iterchildren():
                                         tree.append(element)
+                        else:
+                                print "Warning: id not found !"
                 else:
-                        for element in tree.iter():
+                        for element in tree.iterchildren():
                                 if element != tree:
                                         self.__duplicate_boost_id_reference_recursive__(element, id_dict)
 
