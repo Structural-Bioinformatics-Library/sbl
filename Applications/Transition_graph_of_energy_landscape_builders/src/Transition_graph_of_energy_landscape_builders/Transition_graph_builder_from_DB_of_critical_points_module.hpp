@@ -255,6 +255,7 @@ namespace SBL
 	    }
 
 	  unsigned i = 0;
+	  std::list<typename Union_find::Vertex*> garbage_leaders;
 	  for(typename Union_find::Leaders_iterator it = uf.leaders_begin(); it != uf.leaders_end(); it++, i++)
 	    {
 	      std::vector<EL_sample_rep> minima;
@@ -278,22 +279,56 @@ namespace SBL
 		      transitions.push_back((*this->m_transitions)[(*jt)->get_union_find_index() - this->m_num_vertices]);
 		    edges.push_back((*this->m_edges)[(*jt)->get_union_find_index() - this->m_num_vertices]);
 		  }
-	      if(num_vertices >= Self::s_split_graphs)
+	    
+
+	      if(num_vertices < Self::s_split_graphs)
 		{
-		  this->m_graphs.push_back(Transition_graph());
-		  if(verbose)
-		    out << "Building " << num_vertices << " vertices of connected component " << (i+1) << " / " << uf.get_number_of_independent_sets() << " ..." << std::endl;
-		  this->build_minima(num_vertices, &weights, &minima, this->m_graphs.back());
-		  if(verbose)
-		    out << "Building " << edges.size() << " edges of connected component " << (i+1) << " / " << uf.get_number_of_independent_sets() << " ..." << std::endl;
-		  this->build_transitions(edges, &transitions, this->m_graphs.back(), mtv_map);
+		  garbage_leaders.push_back(*it);
+		  continue;
 		}
 
-	      
+	      this->m_graphs.push_back(Transition_graph());
+	      if(verbose)
+		out << "Building " << num_vertices << " vertices of connected component " << (i+1) << " / " << uf.get_number_of_independent_sets() << " ..." << std::endl;
+	      this->build_minima(num_vertices, &weights, &minima, this->m_graphs.back());
+	      if(verbose)
+		out << "Building " << edges.size() << " edges of connected component " << (i+1) << " / " << uf.get_number_of_independent_sets() << " ..." << std::endl;
+	      this->build_transitions(edges, &transitions, this->m_graphs.back(), mtv_map);
 	    }
 
-	}
+	  //build the garbage graph
+	  std::vector<EL_sample_rep> minima;
+	  std::vector<double> weights;
+	  std::vector<EL_sample_rep> transitions;
+	  std::vector<std::pair<unsigned, unsigned> > edges;
+	  unsigned num_vertices = 0;
+	  for(typename std::list<typename Union_find::Vertex*>::iterator it = garbage_leaders.begin(); it != garbage_leaders.end(); it++)
+	    for(typename Union_find::Independent_set_iterator jt = uf.independent_set_begin(*it); jt != uf.independent_set_end(*it); jt++)
+	      if((*jt)->get_union_find_index() < this->m_num_vertices)
+		{
+		  mtv_map[(*jt)->get_union_find_index()] = num_vertices;
+		  num_vertices++;
+		  if(this->m_minima != NULL)
+		    minima.push_back((*this->m_minima)[(*jt)->get_union_find_index()]);
+		  if(this->m_weights != NULL)
+		    weights.push_back((*this->m_weights)[(*jt)->get_union_find_index()]);
+		}
+	      else
+		{
+		  if(this->m_transitions != NULL)
+		    transitions.push_back((*this->m_transitions)[(*jt)->get_union_find_index() - this->m_num_vertices]);
+		  edges.push_back((*this->m_edges)[(*jt)->get_union_find_index() - this->m_num_vertices]);
+		}
+	  
+	  this->m_graphs.push_back(Transition_graph());
+	  if(verbose)
+	    out << "Adding " << num_vertices << " vertices to the garbage graph..." << std::endl;
+	      this->build_minima(num_vertices, &weights, &minima, this->m_graphs.back());
+	      if(verbose)
+		out << "Adding " << edges.size() << " edges to the garbage graph..." << std::endl;
+	      this->build_transitions(edges, &transitions, this->m_graphs.back(), mtv_map);
 
+	}//end if split 
       
       
     }
@@ -317,7 +352,10 @@ namespace SBL
       out <<  (this->m_num_edges - Transition_graph_traits::num_transition_states(this->m_graphs.front())) << " discarded transition(s)." << std::endl;
       if(Self::s_split_graphs >= 0)
 	{
-	  out << "Graph splitted in " << (this->m_graphs.size() - 1) << " pieces." << std::endl;
+	  if(Transition_graph_traits::num_minima(this->m_graphs.back()) == 0)
+	    out << "Graph splitted in " << (this->m_graphs.size() - 2) << " pieces." << std::endl;
+	  else
+	    out << "Graph splitted in " << (this->m_graphs.size() - 1) << " pieces." << std::endl;
 	}
     }
   
@@ -362,8 +400,14 @@ namespace SBL
       it++;
       for(unsigned i = 1; it != this->m_graphs.end(); it++, i++)
 	{
+	  if(boost::num_vertices(*it) == 0)
+	    continue;
+
 	  std::ostringstream oss;
-	  oss << prefix << "_tg_" << i << "_V_" << boost::num_vertices(*it) << "_E_" << boost::num_edges(*it) << ".xml";
+	  if(i + 1 == this->m_graphs.size())
+	    oss << prefix << "_tg_garbage_V_" << boost::num_vertices(*it) << "_E_" << boost::num_edges(*it) << ".xml";
+	  else
+	    oss << prefix << "_tg_" << i << "_V_" << boost::num_vertices(*it) << "_E_" << boost::num_edges(*it) << ".xml";
 	  std::ofstream out(oss.str().c_str());
 	  boost::archive::xml_oarchive* archive = new boost::archive::xml_oarchive(out);
 	  *archive << boost::serialization::make_nvp("transition_graph", *it);
