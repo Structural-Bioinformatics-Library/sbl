@@ -19,8 +19,8 @@
 #include <SBL/CADS/ANN_meta.hpp>
 
 //Explorer
-//#include "TRRT_tree_with_quench.hpp"
-#include "TRRT_tree.hpp"
+#include "TRRT_tree_with_quench.hpp"
+//#include "TRRT_tree.hpp"
 #include "Parameters_loader_for_landscape_explorer.hpp"
 #include "Acceptance_tests.hpp"
 #include "Sample_selectors.hpp"
@@ -120,8 +120,8 @@ typedef Parameters_loader_for_TRRT<NT>                                Parameters
 
 typedef T_BLN_energy_evaluator<NT>                                    Height_evaluator;
 typedef SBL::Models::BLN_quencher_with_unconstrained_optimization               Quencher;
-
-typedef T_BLN_sample_with_energy_generator<EL_sample, NT>                         Sample_generator;
+typedef T_BLN_sample_with_energy_generator_bbox<EL_sample, NT>                         Sample_generator;
+//typedef T_BLN_sample_with_energy_generator<EL_sample, NT>                         Sample_generator;
 typedef T_Sample_selector_for_RRT<Kernel_d::Point_d, Sample_generator, NNG_query>     Sample_selector;
 typedef T_BLN_sample_extender<EL_sample, Euclidean_distance>                 Sample_extender;
 //typedef T_Adaptative_stepsize_sample_extender<EL_sample, Euclidean_distance, Quencher, Height_evaluator> Sample_extender;
@@ -139,7 +139,7 @@ typedef T_RRTGraphTraits<EL_sample, NT>                                         
 //typedef T_TRRT_tree_with_quench< RRT_representation_graph_traits,Height_evaluator, Quencher>                                                Landscape_rep;   
 
 //#else
-typedef T_TRRT_tree< RRT_representation_graph_traits,Height_evaluator>                                                Landscape_rep;   
+typedef T_TRRT_tree_with_quench< RRT_representation_graph_traits,Height_evaluator,Quencher>                                                Landscape_rep;   
 //#endif 
 
 typedef Stop_criterion_nb_samples         Stop_criterion_1;

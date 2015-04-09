@@ -318,5 +318,7 @@ public:
       out << SBL::Models::get_sample(this->get_sample(*it)).get_point() << std::endl;
   }
 
+
+
 };
 #endif
