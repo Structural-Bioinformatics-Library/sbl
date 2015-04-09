@@ -97,8 +97,11 @@ namespace SBL
     template <class Annotations, class SystemItemsBase> class T_System_items_with_annotations;
     template <class GeometricKernel, class SystemItems, class Annotations> struct T_ESBTL_annotated_atom_traits;
     struct ESBTL_annotated_atom_with_exact_traits;
+    template <class Annotations> struct T_ESBTL_annotated_atom_with_exact_traits;
     struct ESBTL_annotated_atom_with_epeck_traits;
+    template <class Annotations> struct T_ESBTL_annotated_atom_with_epeck_traits;
     struct ESBTL_annotated_atom_with_epick_traits;
+    template <class Annotations> struct T_ESBTL_annotated_atom_with_epick_traits;
 
     /**
        \sbl_add_package_internal_class{ParticleTraits,
@@ -194,7 +197,8 @@ namespace SBL
 	      class Annotations = std::list<SBL::Models::T_Dynamic_annotator_for_atoms<>::Dynamic_annotation> >
     struct T_ESBTL_annotated_atom_traits : 
       public T_ESBTL_atom_traits<GeometricKernel, 
-				 T_System_items_with_annotations<T_Name_and_radius_annotations<typename GeometricKernel::FT, Annotations>, SystemItems> >
+				 T_System_items_with_annotations<T_Name_and_radius_annotations<typename GeometricKernel::FT, 
+											       typename SBL::Models::T_Dynamic_annotator_for_atoms<>::template T_Annotations_with_dynamic<Annotations> >, SystemItems> >
     {
 
     public:
@@ -209,8 +213,13 @@ namespace SBL
 
       typedef SBL::Models::T_Radius_annotator_for_particles_with_annotated_name <typename Base::FT>                Radius_annotator;
 
+      typedef SBL::Models::T_Dynamic_annotator_for_atoms<>                                                         Dynamic_annotator;
+
       typedef SBL::Models::T_Particle_annotator_collector
-       <Name_annotator, Radius_annotator>                                                                          Annotator_default;
+       <Name_annotator, Radius_annotator>                                                                          Name_and_radius_annotator;
+
+      typedef SBL::Models::T_Particle_annotator_collector
+       <Name_and_radius_annotator, Dynamic_annotator>                                                              Annotator_default;
 
       //! \brief Functor returning a weighted point representing the atom.
       struct Get_weighted_point_from_particle
@@ -260,7 +269,7 @@ namespace SBL
        Traits class defining atoms traits (biophysical and geometric properties).
        }
     */
-    template <class Annotations>
+    template <class Annotations = void>
     struct T_ESBTL_annotated_atom_with_exact_traits :
       public T_ESBTL_annotated_atom_traits<CGAL::Cartesian<CGAL::Gmpq>,
 					     ESBTL::Default_system_items,
@@ -290,7 +299,7 @@ namespace SBL
        Traits class defining atoms traits (biophysical and geometric properties).
        }
     */
-    template <class Annotations>
+    template <class Annotations = void>
     struct T_ESBTL_annotated_atom_with_epeck_traits :
       public T_ESBTL_annotated_atom_traits<CGAL::Exact_predicates_exact_constructions_kernel,
 					     ESBTL::Default_system_items,
@@ -322,7 +331,7 @@ namespace SBL
        Traits class defining atoms traits (biophysical and geometric properties).
        }
     */
-    template <class Annotations>
+    template <class Annotations = void>
     struct T_ESBTL_annotated_atom_with_epick_traits :
       public T_ESBTL_annotated_atom_traits<CGAL::Exact_predicates_inexact_constructions_kernel,
 					   ESBTL::Default_system_items,
