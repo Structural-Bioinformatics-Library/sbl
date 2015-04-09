@@ -83,11 +83,12 @@ class Conformational_ensemble_comparison_batch_maker:
 
         fp.write("IFO points \"minima.txt$\"\n\n")
 
-        fp.write("NFO symmetric-difference\n")
-        fp.write("NFO points /user/croth/home/projects/proj-soft/sbl/Landscape_explorer/scripts/pathsample-mins-ordered-10-lowest.pointd\n")
+        fp.write("NFO symmetric\n")
+        fp.write("NFO points /user/croth/home/projects/proj-soft/sbl/Applications/Landscape_explorer/scripts/pathsample-mins-ordered-10-lowest.pointd\n")
         fp.write("NFO v\n")
         fp.write("NFO o\n")
         fp.write("NFO l\n")
+        fp.write("NFO identity 0.01\n")
 
         fp.close()
 
@@ -117,8 +118,8 @@ parser = OptionParser()
 
 parser.add_option("-r", "--run", action="store_true", dest="run_mode", help="Run mode")
 parser.add_option("-p", "--print", action="store_true", dest="print_mode", help="Print instead of Running mode")
-parser.add_option("-e", "--executable-path", dest="executable_path", default="../src/Conformational_ensemble_analysis/sbl-conf-ensemble-analysis.exe", help="Path to the executable")
-parser.add_option("-E", "--executable-path-comp", dest="executable_path_comp", default="../../src/Conformational_ensemble_comparison/sbl-conf-ensemble-comparison.exe", help="Path to the executable for comparison")
+parser.add_option("-e", "--executable-path", dest="executable_path", help="Path to the executable")
+parser.add_option("-E", "--executable-path-comp", dest="executable_path_comp", help="Path to the executable for comparison")
 parser.add_option("--regular-expression", dest="regular_expression", default=".*.xml", help="Regular expression filtering the input files")
 parser.add_option("-i", "--input-directory", dest="input_directory", default = "data", help="Input directory containing the input files")
 
@@ -126,11 +127,9 @@ parser.add_option("-i", "--input-directory", dest="input_directory", default = "
 #i################################################################################
 (options, args) = parser.parse_args()
 
-if options.run_mode:
+if options.run_mode and  options.executable_path:
     batch_maker = Conformational_ensemble_analysis_batch_maker()
     batches = batch_maker.make_batches(options.executable_path, options.regular_expression, options.input_directory)
-
-if options.run_mode:
     runner = Conformational_ensemble_analysis_runner()
     runner.run(batches, options.print_mode)
 
