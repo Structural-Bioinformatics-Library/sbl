@@ -197,7 +197,7 @@ public:
     for(Sheet_identifiers_iterator it = sheet_identifiers_begin(); it != sheet_identifiers_end(); it++)
       for(Sheet_iterator jt = sheet_begin(*it); jt != sheet_end(*it); jt++)
 	if((*jt).has_atom(atom))
-	  return &*jt;
+	    return &*jt;
     return NULL;
   }
 
@@ -244,9 +244,9 @@ public:
   /** \ingroup grp_iters*/
   typedef typename std::set<std::string>::const_iterator Sheet_identifiers_const_iterator;
   /** \ingroup grp_iters*/
-  typedef typename std::multimap<std::string, std::list<Secondary_structure_element> >::iterator       Sheet_iterator;
+  typedef typename std::list<Secondary_structure_element>::iterator       Sheet_iterator;
   /** \ingroup grp_iters*/
-  typedef typename std::multimap<std::string, std::list<Secondary_structure_element> >::const_iterator Sheet_const_iterator;
+  typedef typename std::list<Secondary_structure_element>::const_iterator Sheet_const_iterator;
 
   /** \ingroup grp_iters*/
   Helices_iterator helices_begin(void)
@@ -273,25 +273,25 @@ public:
   }
 
   /** \ingroup grp_iters*/
-  Sheet_identifiers_iterator sheet_identifiers_begin(const std::string& id)
+  Sheet_identifiers_iterator sheet_identifiers_begin(void)
   {
     return sheet_id_container_.begin();
   }
 
   /** \ingroup grp_iters*/
-  Sheet_identifiers_iterator sheet_identifiers_end(const std::string& id)
+  Sheet_identifiers_iterator sheet_identifiers_end(void)
   {
     return sheet_id_container_.end();
   }
 
   /** \ingroup grp_iters*/
-  Sheet_identifiers_const_iterator sheet_identifiers_begin(const std::string& id)const
+  Sheet_identifiers_const_iterator sheet_identifiers_begin(void)const
   {
     return sheet_id_container_.begin();
   }
 
   /** \ingroup grp_iters*/
-  Sheet_identifiers_const_iterator sheet_identifiers_end(const std::string& id)const
+  Sheet_identifiers_const_iterator sheet_identifiers_end(void)const
   {
     return sheet_id_container_.end();
   }
@@ -537,7 +537,7 @@ public:
     if(ch_id != this->initial_chain_identifier())
       return false;
     else
-      return this->as_residue(ressn, insc);
+      return this->has_residue(ressn, insc);
   }
 
   //! check if this sse has the input residue

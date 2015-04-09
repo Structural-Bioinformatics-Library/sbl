@@ -211,6 +211,8 @@ namespace SBL
       static bool                                  s_report_faces;
 
       static std::string                           s_molecular_drawer_name;
+
+      static bool                                  s_draw_boundaries;
     
       //! \cond INTERNAL_PUBLIC_METHODS
 
@@ -330,6 +332,9 @@ namespace SBL
 
     template <class ModuleTraits, class OutputArchive>
     std::string T_Union_of_balls_boundary_patch_shelling_3_module<ModuleTraits, OutputArchive>::s_molecular_drawer_name = "none";
+
+    template <class ModuleTraits, class OutputArchive>
+    bool T_Union_of_balls_boundary_patch_shelling_3_module<ModuleTraits, OutputArchive>::s_draw_boundaries = false;
 
     //! \cond INTERNAL_PUBLIC_METHODS
 
@@ -495,7 +500,11 @@ namespace SBL
 	 boost::program_options::value<bool>(&Self::s_report_faces)->default_value(false)->implicit_value(true), 
 	 "Report the face shelling forest and do its statistics in addition")
 	("patch-drawer",
-	 boost::program_options::value<std::string>(&Self::s_molecular_drawer_name)->default_value("none"), "Drawer for the patches (none, vmd or pymol)");
+	 boost::program_options::value<std::string>(&Self::s_molecular_drawer_name)->default_value("none"), "Drawer for the patches (none, vmd or pymol)")
+	("draw-patch-boundaries",
+	 boost::program_options::value<bool>(&Self::s_draw_boundaries)->default_value(false)->implicit_value(true),
+	 "If the patch is drawn, draw also the boundaries (could be heavy)");
+
       return options;
     }
 
@@ -638,30 +647,38 @@ namespace SBL
 	  drawer.set_representation("vdw");
 	  drawer.set_color(this->m_ball_shelling_forest.get_color_of_shell(*this->m_ball_shelling_forest.shells_of_same_order_begin(i)));
 	  drawer.set_graphics_color(this->m_ball_shelling_forest.get_color_of_shell(*this->m_ball_shelling_forest.shells_of_same_order_begin(i)));
-	    
-	  for(typename Face_shelling_forest::Shells_of_same_order_iterator 
-		it = this->m_face_shelling_forest.shells_of_same_order_begin(i); it != this->m_face_shelling_forest.shells_of_same_order_end(i); it++)
+	  
+	  if(Self::s_draw_boundaries)
 	    {
-	      for(typename Face_shelling_forest::Cells_of_shell_iterator 
-		    jt = this->m_face_shelling_forest.cells_begin(*it); jt != this->m_face_shelling_forest.cells_end(*it); jt++)
+	      for(typename Face_shelling_forest::Shells_of_same_order_iterator 
+		    it = this->m_face_shelling_forest.shells_of_same_order_begin(i); it != this->m_face_shelling_forest.shells_of_same_order_end(i); it++)
 		{
-		  if((**jt)->is_full_sphere())
-		    continue;
-		  typename Union_of_balls_boundary_3::Halfedge_handle h = (**jt)->halfedge();
-		  typename Union_of_balls_boundary_3::Halfedge_handle end = h;
-		  do
+		  for(typename Face_shelling_forest::Cells_of_shell_iterator 
+			jt = this->m_face_shelling_forest.cells_begin(*it); jt != this->m_face_shelling_forest.cells_end(*it); jt++)
 		    {
-		      boundaries.push_back(std::make_pair((const Union_of_balls_boundary_3*)this->m_boundary, h));
-		      boundaries.push_back(std::make_pair((const Union_of_balls_boundary_3*)this->m_boundary, h->opposite()));
-		      h = h->next();
+		      if((**jt)->is_full_sphere())
+			continue;
+		      typename Union_of_balls_boundary_3::Halfedge_handle h = (**jt)->halfedge();
+		      typename Union_of_balls_boundary_3::Halfedge_handle end = h;
+		      do
+			{
+			  boundaries.push_back(std::make_pair((const Union_of_balls_boundary_3*)this->m_boundary, h));
+			  boundaries.push_back(std::make_pair((const Union_of_balls_boundary_3*)this->m_boundary, h->opposite()));
+			  h = h->next();
+			}
+		      while(h != end);
 		    }
-		  while(h != end);
 		}
 	    }
 	}
-      drawer.set_graphics_color("green");
-      drawer << std::make_pair("Shell_Boundaries", std::make_pair(boundaries.begin(), boundaries.end()));
-      drawer.finalize_molecule();
+
+      
+      if(Self::s_draw_boundaries)
+	{
+	  drawer.set_graphics_color("green");
+	  drawer << std::make_pair("Shell_Boundaries", std::make_pair(boundaries.begin(), boundaries.end()));
+	  drawer.finalize_molecule();
+	}
     }
 
   }//end namespace Modules

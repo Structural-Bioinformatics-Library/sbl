@@ -32,6 +32,8 @@ import xml.etree.ElementTree as ET
 #regular expressions
 import re
 
+import copy
+
 #system dependent 
 import sys
 
@@ -391,10 +393,8 @@ class PALSE_xml_DB:
                         if object_id in id_dict.keys():
                                 tree.clear()
                                 tree.set("object_id", object_id)
-                                for element in id_dict[object_id].iterchildren():
-                                        tree.append(element)
-                        else:
-                                print "Warning: id not found !"
+                                for element in id_dict[object_id]:
+                                        tree.append(copy.deepcopy(element))
                 else:
                         for element in tree.iterchildren():
                                 if element != tree:
