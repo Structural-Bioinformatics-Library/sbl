@@ -389,6 +389,7 @@ class PALSE_xml_DB:
                 object_id = tree.get("object_id_reference")
                 if object_id != None:
                         if object_id in id_dict.keys():
+                                tree.clear()
                                 tree.set("object_id", object_id)
                                 for element in id_dict[object_id]:
                                         tree.append(element)

@@ -181,7 +181,7 @@ ESBTL::Molecular_atom without the hierarchical structure.
 
 \subsection particle-traits-models-system-label  Particles with system's label
 
-  \]toblue{TODO}
+  \toblue{TODO}
 	    					 
 
 \section particle-traits-programmer-requirements Requirements
