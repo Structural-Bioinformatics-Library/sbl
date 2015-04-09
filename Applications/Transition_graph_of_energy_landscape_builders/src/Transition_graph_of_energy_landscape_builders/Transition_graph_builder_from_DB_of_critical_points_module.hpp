@@ -121,11 +121,11 @@ namespace SBL
       template <class InputIterator>
       inline unsigned get_number_of_vertices(InputIterator begin, InputIterator end)const;
 
-      template <class WeightsContainer, class InputIterator>
-      inline void build_minima(unsigned n, const WeightsContainer& weights, InputIterator begin, InputIterator end, Transition_graph& G);
+      template <class WeightsContainer, class ConformationsContainer>
+      inline void build_minima(unsigned n, const WeightsContainer* weights, const ConformationsContainer* minima, Transition_graph& G);
 
-      template <class EdgesContainer, class InputIterator>
-      inline void build_transitions(const EdgesContainer& edges, InputIterator begin, InputIterator end, Transition_graph& G);
+      template <class EdgesContainer, class ConformationsContainer, class MinimaToVerticesMap>
+      inline void build_transitions(const EdgesContainer& edges, const ConformationsContainer* transitions, Transition_graph& G, const MinimaToVerticesMap& mtv_map);
 
     };//end T_Transition_graph_builder_from_DB_of_critical_points_module
 
@@ -222,10 +222,13 @@ namespace SBL
       this->m_graphs.push_back(Transition_graph());
       if(verbose)
 	out << "Building vertices of the transition graph..." << std::endl;
-      this->build_minima(this->m_num_vertices, *this->m_weights, this->m_minima->begin(), this->m_minima->end(), this->m_graphs.front());
+      this->build_minima(this->m_num_vertices, this->m_weights, this->m_minima, this->m_graphs.front());
       if(verbose)
 	out << "Building edges of the transition graph..." << std::endl;
-      this->build_transitions(*this->m_edges, this->m_transitions->begin(), this->m_transitions->end(), this->m_graphs.front());
+      std::vector<typename Transition_graph_traits::Minimum> mtv_map;
+      for(unsigned i = 0;i < this->m_num_vertices; i++)
+	mtv_map.push_back(i);
+      this->build_transitions(*this->m_edges, this->m_transitions, this->m_graphs.front(), mtv_map);
 
       if(Self::s_split_graphs >= 0)
 	{
@@ -233,45 +236,57 @@ namespace SBL
 	    out << "Splitting the graph..." << std::endl;
 
 	  Union_find uf;
-	  for(unsigned i = 0; i < this->m_minima->size(); i++)
-	    uf.make_set();
-	  for(unsigned i = 0; i < this->m_transitions->size(); i++)
+	  std::vector<typename Transition_graph_traits::Minimum> mtv_map;
+	  for(unsigned i = 0; i < this->m_num_vertices; i++)
+	    {
+	      uf.make_set();
+	      mtv_map.push_back(i);
+	    }
+	  for(unsigned i = 0; i < this->m_num_edges; i++)
 	    uf.make_set();
 	  for(unsigned i = 0; i < this->m_edges->size(); i++)
 	    {
 	      //union the minima with the transition
-	      uf.union_sets(uf[(*this->m_edges)[i].first], uf[(*this->m_edges)[i].second]);
-	      uf.union_sets(uf[(*this->m_edges)[i].first], uf[i + this->m_minima->size()]);
+	      assert(uf[(*this->m_edges)[i].first ]->get_union_find_index() == (*this->m_edges)[i].first);
+	      assert(uf[(*this->m_edges)[i].second ]->get_union_find_index() == (*this->m_edges)[i].second);
+	      assert(uf[i + this->m_num_vertices]->get_union_find_index() == i + this->m_num_vertices);
+	      uf.union_sets(uf[(*this->m_edges)[i].first ], uf[i + this->m_num_vertices]);
+	      uf.union_sets(uf[(*this->m_edges)[i].second], uf[i + this->m_num_vertices]);
 	    }
 
 	  unsigned i = 0;
 	  for(typename Union_find::Leaders_iterator it = uf.leaders_begin(); it != uf.leaders_end(); it++, i++)
 	    {
-	      std::list<EL_sample_rep> minima;
+	      std::vector<EL_sample_rep> minima;
 	      std::vector<double> weights;
-	      std::list<EL_sample_rep> transitions;
+	      std::vector<EL_sample_rep> transitions;
 	      std::vector<std::pair<unsigned, unsigned> > edges;
+	      unsigned num_vertices = 0;
 	      for(typename Union_find::Independent_set_iterator jt = uf.independent_set_begin(*it); jt != uf.independent_set_end(*it); jt++)
-		if((*jt)->get_union_find_index() < this->m_minima->size())
+		if((*jt)->get_union_find_index() < this->m_num_vertices)
 		  {
-		    minima.push_back((*this->m_minima)[(*jt)->get_union_find_index()]);
-		    weights.push_back((*this->m_weights)[(*jt)->get_union_find_index()]);
+		    mtv_map[(*jt)->get_union_find_index()] = num_vertices;
+		    num_vertices++;
+		    if(this->m_minima != NULL)
+		      minima.push_back((*this->m_minima)[(*jt)->get_union_find_index()]);
+		    if(this->m_weights != NULL)
+		      weights.push_back((*this->m_weights)[(*jt)->get_union_find_index()]);
 		  }
 		else
 		  {
-		    transitions.push_back((*this->m_transitions)[(*jt)->get_union_find_index() - this->m_minima->size()]);
-		    edges.push_back((*this->m_edges)[(*jt)->get_union_find_index() - this->m_minima->size()]);
+		    if(this->m_transitions != NULL)
+		      transitions.push_back((*this->m_transitions)[(*jt)->get_union_find_index() - this->m_num_vertices]);
+		    edges.push_back((*this->m_edges)[(*jt)->get_union_find_index() - this->m_num_vertices]);
 		  }
-	      unsigned num_vertices = this->get_number_of_vertices(edges.begin(), edges.end());
-	      if(minima.size() >= Self::s_split_graphs)
+	      if(num_vertices >= Self::s_split_graphs)
 		{
 		  this->m_graphs.push_back(Transition_graph());
 		  if(verbose)
-		    out << "Building vertices of connected component " << i << " / " << uf.get_number_of_independent_sets() << " ..." << std::endl;
-		  this->build_minima(num_vertices, weights, minima.begin(), minima.end(), this->m_graphs.back());
+		    out << "Building " << num_vertices << " vertices of connected component " << (i+1) << " / " << uf.get_number_of_independent_sets() << " ..." << std::endl;
+		  this->build_minima(num_vertices, &weights, &minima, this->m_graphs.back());
 		  if(verbose)
-		    out << "Building edges of connected component " << i << " / " << uf.get_number_of_independent_sets() << " ..." << std::endl;
-		  this->build_transitions(edges, transitions.begin(), transitions.end(), this->m_graphs.back());
+		    out << "Building " << edges.size() << " edges of connected component " << (i+1) << " / " << uf.get_number_of_independent_sets() << " ..." << std::endl;
+		  this->build_transitions(edges, &transitions, this->m_graphs.back(), mtv_map);
 		}
 
 	      
@@ -374,65 +389,58 @@ namespace SBL
     }
 
     template<class ModuleTraits>
-    template <class WeightsContainer, class InputIterator>
+    template <class WeightsContainer, class ConformationsContainer>
     void
     T_Transition_graph_builder_from_DB_of_critical_points_module<ModuleTraits>::
-    build_minima(unsigned n, const WeightsContainer& weights, InputIterator begin, InputIterator end, Transition_graph& G)
+    build_minima(unsigned n, const WeightsContainer* weights, const ConformationsContainer* minima, Transition_graph& G)
     {
       for(unsigned i = 0; i < n; i++)
 	{
 	  typename Transition_graph_traits::Minimum m;
-	  if(begin == end)
+	  if(minima == NULL || minima->empty())
 	    {
 	      m = Transition_graph_traits::add_minimum(G);
 	      SBL::Models::default_sample(G[m]); 
 	    }
 	  else
 	    {
-	      EL_sample_rep sample = *begin;
+	      EL_sample_rep sample = (*minima)[i];
 	      m = Transition_graph_traits::add_minimum(sample, G);
-	      begin++;
 	    }
-	  if(this->m_weights != NULL)
-	    Transition_graph_traits::set_weight(G, m, weights[i]);
+	  if(weights != NULL && !weights->empty())
+	    Transition_graph_traits::set_weight(G, m, (*weights)[i]);
 	  else
 	    Transition_graph_traits::set_weight(G, m, 1./n);
 	}
     }
 
     template<class ModuleTraits>
-    template <class EdgesContainer, class InputIterator>
+    template <class EdgesContainer, class ConformationsContainer, class MinimaToVerticesMap>
     void
     T_Transition_graph_builder_from_DB_of_critical_points_module<ModuleTraits>::
-    build_transitions(const EdgesContainer& edges, InputIterator begin, InputIterator end, Transition_graph& G)
+    build_transitions(const EdgesContainer& edges, const ConformationsContainer* transitions, Transition_graph& G, const MinimaToVerticesMap& mtv_map)
     {
       for(unsigned i = 0; i < edges.size(); i++)
 	if(!Self::s_discard_loops || edges[i].first != edges[i].second)
 	  {
-	    if(begin == end)
+	    if(transitions == NULL || transitions->empty())
 	      {
-		SBL::Models::default_sample(G[Transition_graph_traits::add_transition_state(edges[i].first, edges[i].second, G).first]);
+		SBL::Models::default_sample(G[Transition_graph_traits::add_transition_state(mtv_map[edges[i].first], mtv_map[edges[i].second], G).first]);
 	      }
 	    else
 	      {
-		EL_sample_rep sample = *begin;
-		if(SBL::Models::get_sample(G[edges[i].first]).get_height() < SBL::Models::get_sample(sample).get_height() &&
-		   SBL::Models::get_sample(G[edges[i].second]).get_height() < SBL::Models::get_sample(sample).get_height())
-		  Transition_graph_traits::add_transition_state(edges[i].first, edges[i].second, sample, G);
+		EL_sample_rep sample = (*transitions)[i];
+		if(SBL::Models::get_sample(G[mtv_map[edges[i].first]]).get_height() < SBL::Models::get_sample(sample).get_height() &&
+		   SBL::Models::get_sample(G[mtv_map[edges[i].second]]).get_height() < SBL::Models::get_sample(sample).get_height())
+		  Transition_graph_traits::add_transition_state(mtv_map[edges[i].first], mtv_map[edges[i].second], sample, G);
 		else
 		  {
 		    std::cerr << "Warning: found transition lower than incident minima !" << std::endl;
-		    std::cerr << "min " << edges[i].first  << ": " << SBL::Models::get_sample(G[edges[i].first]).get_height() << std::endl;
-		    std::cerr << "min " << edges[i].second << ": " << SBL::Models::get_sample(G[edges[i].second]).get_height() << std::endl;
+		    std::cerr << "min " << edges[i].first  << ": " << SBL::Models::get_sample(G[mtv_map[edges[i].first]]).get_height() << std::endl;
+		    std::cerr << "min " << edges[i].second << ": " << SBL::Models::get_sample(G[mtv_map[edges[i].second]]).get_height() << std::endl;
 		    std::cerr << "ts :" << SBL::Models::get_sample(sample).get_height() << std::endl;
 		  }
-		begin++;
 	      }
-	  }
-	else
-	  {
-	    if(begin != end)
-	      begin++;
 	  }
     }
     
