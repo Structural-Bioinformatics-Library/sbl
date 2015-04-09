@@ -104,8 +104,8 @@ public:
   inline Workflow(const std::string& application_name, const std::string& specific_help)
     : m_workflow(application_name),
       m_energy_loader(),
-      m_edges_loader("Transition Edges Loader", "File listing the transitions between minima as edges (min_i, min_j).", "transition-edges"),
-      m_weights_loader()
+      m_weights_loader(),
+      m_edges_loader("Transition Edges Loader", "File listing the transitions between minima as edges (min_i, min_j).", "transition-edges")
   {
     this->m_workflow.add_helper("Compute the compressed transition graph associated to a data base of critical points.\nThe input consists of five files: the conformations of minima and transitions in PDB or Point_d format, the energies of minima and transitions, and the list of pairs of minima linked by each transition.\n" + specific_help);
   
@@ -131,21 +131,24 @@ private :
     EL_samples_and_edges_module& and_module = (EL_samples_and_edges_module&)module_in;
     TGB_module& tgb_module = (TGB_module&)module_out;
     
-    if(and_module.get_conjunction_1()->get_conjunction_1()->get_conjunction_1()->get_number_of_data() != 2)
-      return;
-    if(and_module.get_conjunction_1()->get_conjunction_1()->get_conjunction_2()->get_number_of_data() != 2)
-      return;
     if(and_module.get_conjunction_2()->get_number_of_data() != 1)
       return;
 
-    tgb_module.get_minima() = &and_module.get_conjunction_1()->get_conjunction_1()->get_conjunction_1()->get_data(0);
-    tgb_module.get_transitions() = &and_module.get_conjunction_1()->get_conjunction_1()->get_conjunction_1()->get_data(1);
+    if(and_module.get_conjunction_1()->get_conjunction_1()->get_conjunction_1()->get_number_of_data() > 0)
+      tgb_module.get_minima() = &and_module.get_conjunction_1()->get_conjunction_1()->get_conjunction_1()->get_data(0);
+    if(and_module.get_conjunction_1()->get_conjunction_1()->get_conjunction_1()->get_number_of_data() > 1)
+      tgb_module.get_transitions() = &and_module.get_conjunction_1()->get_conjunction_1()->get_conjunction_1()->get_data(1);
+    
+    if(and_module.get_conjunction_1()->get_conjunction_1()->get_conjunction_1()->get_number_of_data() > 0 &&
+       and_module.get_conjunction_1()->get_conjunction_1()->get_conjunction_2()->get_number_of_data() > 0)
+      for(unsigned i = 0; i < tgb_module.get_minima()->size(); i++)
+	SBL::Models::get_sample((*tgb_module.get_minima())[i]).set_height(and_module.get_conjunction_1()->get_conjunction_1()->get_conjunction_2()->get_data(0)[i]);
 
-    for(unsigned i = 0; i < tgb_module.get_minima()->size(); i++)
-      SBL::Models::get_sample((*tgb_module.get_minima())[i]).set_height(and_module.get_conjunction_1()->get_conjunction_1()->get_conjunction_2()->get_data(0)[i]);
-    for(unsigned i = 0; i < tgb_module.get_transitions()->size(); i++)
-      SBL::Models::get_sample((*tgb_module.get_transitions())[i]).set_height(and_module.get_conjunction_1()->get_conjunction_1()->get_conjunction_2()->get_data(1)[i]);
-
+    if(and_module.get_conjunction_1()->get_conjunction_1()->get_conjunction_1()->get_number_of_data() > 1 &&
+       and_module.get_conjunction_1()->get_conjunction_1()->get_conjunction_2()->get_number_of_data() > 1)
+      for(unsigned i = 0; i < tgb_module.get_transitions()->size(); i++)
+	SBL::Models::get_sample((*tgb_module.get_transitions())[i]).set_height(and_module.get_conjunction_1()->get_conjunction_1()->get_conjunction_2()->get_data(1)[i]);
+    
     tgb_module.get_edges() = &and_module.get_conjunction_2()->get_data();
     if(and_module.get_conjunction_1()->get_conjunction_2()->get_number_of_data() > 0)
       tgb_module.get_weights() = &and_module.get_conjunction_1()->get_conjunction_2()->get_data();
