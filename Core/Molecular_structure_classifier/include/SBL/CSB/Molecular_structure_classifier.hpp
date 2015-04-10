@@ -36,7 +36,7 @@
     
    <b>Dependency list</b> : None
 
-   \li SBL/CSB/Alpha_complex_of_molecular_model_classifier.hpp
+   \li SBL/CSB/Molecular_geometric_model_classifier_for_alpha_complex.hpp
  
    <b>External Dependency list</b> : 
 
