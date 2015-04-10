@@ -191,44 +191,37 @@ that are in the reference manual of the application.
 \subsection doc-guide-models-package Models packages i.e. packages from Models
 
 In C++, a <b> concept </b> is a set of requirements that a type must
-fulfill to be usable in a given algorithm,and a <b>model</b> matching
+fulfill to be usable in a given algorithm, and a <b>model</b> matching
 a <b> concept</b> is a type fulfilling those requirements, see <a
 HREF="http://www.boost.org/doc/libs/1_57_0/libs/concept_check/concept_check.htm">
 </a>.
 
-<p> Within the SBL, this mechanism is used for manipulating
-biophysical data as combinatorial, geometric and topological entities,
-allowing to use those data with generic algorithms. The SBL models are
-grouped by concept, each concept leading to a package. The concepts
-are always related to biophysics:
+<p> Within the SBL, this mechanism is used in \ref sbl-models for
+manipulating biophysical data as combinatorial, geometric and
+topological entities, allowing to use those data with generic
+algorithms. The SBL models are grouped by concept, each concept
+leading to a package. The concepts are always related to biophysics,
+as illustrated with the two following examples:
 
-\li representing directly a biophysical entity (e.g,
-\sbl_ref_package{ParticleTraits} defines a type of particle)
+\li \sbl_ref_package{ParticleTraits}: this concept aims to provide
+types for representing and manipulating a particle (e.g an atom or a
+pseudo-atom). In particular, it provides a geometric representation of
+the particle (e.g as a 3D point weighted with the radius of the
+particle), allowing to use geometric and topological algorithms
+indifferently over 3D points or particles.
 
-\li manipulating biophysical data (e.g, \sbl_ref_package{FileLoader}
-manipulates files containing biophysical data)
+\li \sbl_ref_package{FileLoader}: this concept aims to provide classes
+loading biophysical data from files. For example, one can find SBL
+models for loading molecules from a PDB file, or conformations of a
+molecule from a plain text file listing them as D-dimensional
+points.
 
-\li a SBL concept is a set of requirements that a type must fulfill to
-be used in the corresponding context
+\toblue{Note on file loaders for 3D spheres, etc...}
+for
+manipulating biophysical data (e.g, \sbl_ref_package{FileLoader}
+manipulates files containing biophysical data, as PDB files, or files
+listing molecular conformations)
 
-A SBL concept is A SBL model is a class fulfilling the requirements of a given 
-
-\li for biophysical models,
-
-\li for file loaders.
-
-
-A model
-
-see \ref sbl-models
-
-Two illustrations are as follows:
-
-\li 
-
-\sbl_ref_package{MolecularSystemLabelsTraits}
-
-\sbl_ref_package{ParticleAnnotator}
 
 \subsection doc-guide-models-user Models User Manual
 
