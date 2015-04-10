@@ -194,51 +194,46 @@ In C++, a <b> concept </b> is a set of requirements that a type must
 fulfill to be usable in a given algorithm, and a <b>model</b> matching
 a <b> concept</b> is a type fulfilling those requirements, see <a
 HREF="http://www.boost.org/doc/libs/1_57_0/libs/concept_check/concept_check.htm">
-</a>.
+Boost concepts check library</a>.
 
-<p> Within the SBL, this mechanism is used in \ref sbl-models for
-manipulating biophysical data as combinatorial, geometric and
-topological entities, allowing to use those data with generic
-algorithms. The SBL models are grouped by concept, each concept
-leading to a package. The concepts are always related to biophysics,
-as illustrated with the two following examples:
+<p> Within the SBL, this mechanism is used in \ref sbl-models to
+bridge the gap between biophysical data and algorithms. That is, the
+models can be seen as sets of requirements imposed by generic
+algorithms. The SBL models are grouped within by concept within
+packages.  The concepts are always related to biophysics, as
+illustrated with the two following examples:
 
-\li \sbl_ref_package{ParticleTraits}: this concept aims to provide
-types for representing and manipulating a particle (e.g an atom or a
-pseudo-atom). In particular, it provides a geometric representation of
-the particle (e.g as a 3D point weighted with the radius of the
-particle), allowing to use geometric and topological algorithms
-indifferently over 3D points or particles.
+\li \sbl_ref_package{ParticleTraits}: this concept provides types to
+represent and manipulate a particle (e.g an atom or a pseudo-atom). In
+particular, it provides a geometric representation of the particle
+(e.g as a 3D point weighted with the radius of the particle), allowing
+to use geometric and topological algorithms indifferently over 3D
+points or particles.
 
-\li \sbl_ref_package{FileLoader}: this concept aims to provide classes
+\li \sbl_ref_package{FileLoader}: this concept provides classes
 loading biophysical data from files. For example, one can find SBL
 models for loading molecules from a PDB file, or conformations of a
-molecule from a plain text file listing them as D-dimensional
-points.
+molecule from a plain text file containing conformations as
+D-dimensional points.
 
-\toblue{Note on file loaders for 3D spheres, etc...}
-for
-manipulating biophysical data (e.g, \sbl_ref_package{FileLoader}
-manipulates files containing biophysical data, as PDB files, or files
-listing molecular conformations)
-
-
-\subsection doc-guide-models-user Models User Manual
+\subsection doc-guide-models-user User Manual for Models
 
 The <b> user manual </b> is articulated around the following sections:
 
 \li <b>Introduction</b>: a definition of the SBL concept with the notations used in the package.
 
 \li <b>Using existing SBL models in existing Applications</b>:
-end-user section providing demonstrations of the use of the binaries
-involving the SBL concept
+a section for end-users, illustrating the use of executables
+involving a model of the SBL concept discussed.
 
-\li <b>Using existing SBL models for new Applications</b>: developer
-section listing the main provided C++ models of the SBL concept, and
-how to use them in a new program
+\li <b>Using existing SBL models for new Applications</b>: a section
+for developers, listing the main C++ models provided for the SBL
+concept discussed, and discussing the integration of such models
+within an application.
 
-\li <b>Developing new SBL models</b>: contributor section listing the
-requirements of the SBL concept for developing a new C++ model following this SBL concept
+\li <b>Developing new SBL models</b>: a section for developers, listing
+the requirements of the SBL concept discussed--these requirements must
+be implemented by any model following this SBL concept.
 
 \li <b>Examples</b>: list of the examples referenced in this user's manual
 
