@@ -31,7 +31,7 @@ for compiling the library.
 <IMG align="MIDDLE" src="../fig/sbl-documentation-architecture.jpg" height="500"/>
 </td></tr>
 <tr><td class="caption"> 
-<b>Overview of the SBL</b>
+<b> Overview of the SBL: main focus areas for end-users, developers, and contributors.</b>
 </td></tr>
 </table>
 </center>
@@ -190,7 +190,7 @@ that are in the reference manual of the application.
 
 \subsection doc-guide-models-package Models packages i.e. packages from Models
 
-In C++, a <b>model</b> matching <b> concept<b> is a bla bla,
+In C++, a <b>model</b> matching <b> concept</b> is a bla bla,
 see <a HREF="http://en.wikipedia.org/wiki/Concepts_%28C%2B%2B%29"> </a>.
 
 <p> Within the SBL, 
@@ -212,7 +212,7 @@ Two illustrations are as follows:
 
 \sbl_ref_package{MolecularSystemLabelsTraits}
 
-\sbl_ref_ref_package{ParticleAnnotator}
+\sbl_ref_package{ParticleAnnotator}
 
 \subsection doc-guide-models-user Models User Manual
 

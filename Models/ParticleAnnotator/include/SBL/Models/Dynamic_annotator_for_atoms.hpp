@@ -148,7 +148,7 @@ namespace SBL
 	template <class Archive>
 	void serialize(Archive& ar, const unsigned BOOST_PFTO int version) 
 	{
-	  ar & boost::serialization::serialize(boost::serialization::base_object<AnnotationBase>(*this));
+	  boost::serialization::serialize(ar, boost::serialization::base_object<AnnotationBase>(*this), version);
 	  ar & boost::serialization::make_nvp("dynamic_annotations", dynamic_annotations);
 	}
       };

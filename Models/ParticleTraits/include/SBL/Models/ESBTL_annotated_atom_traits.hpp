@@ -94,6 +94,7 @@ namespace SBL
   {
 
     //List of classes
+    template <class SystemItemsBase, class System, class Point3, class Annotations> class T_Molecular_atom_with_annotations;
     template <class Annotations, class SystemItemsBase> class T_System_items_with_annotations;
     template <class GeometricKernel, class SystemItems, class Annotations> struct T_ESBTL_annotated_atom_traits;
     struct ESBTL_annotated_atom_with_exact_traits;
@@ -102,6 +103,75 @@ namespace SBL
     template <class Annotations> struct T_ESBTL_annotated_atom_with_epeck_traits;
     struct ESBTL_annotated_atom_with_epick_traits;
     template <class Annotations> struct T_ESBTL_annotated_atom_with_epick_traits;
+
+    /**
+       \sbl_add_package_internal_class{ParticleTraits,
+   
+       \class T_Molecular_atom_with_annotations
+
+       }
+    */
+    template <class SystemItemsBase, class System, class Point3, class Annotations>
+    class T_Molecular_atom_with_annotations : public SystemItemsBase::template Atom_wrapper<System, Point3>::Type
+    {
+ 
+    public:
+
+      typedef T_Molecular_atom_with_annotations<SystemItemsBase, System, Point3, Annotations> Self;
+
+      typedef typename SystemItemsBase::template Atom_wrapper<System, Point3>::Type           Base;
+
+    private:
+
+      Annotations m_annotations;
+
+    public:
+  
+      template <class LineFormat,class ResidueType>
+      inline T_Molecular_atom_with_annotations(const LineFormat& line_format, const std::string& line, const ResidueType& res)
+	: Base(line_format, line, res)
+      {
+      }
+  
+      inline T_Molecular_atom_with_annotations(void)
+	: Base()
+      {
+      }
+  
+      template <class FT>
+      inline T_Molecular_atom_with_annotations(const FT& x, const FT& y, const FT& z)
+	: Base(x, y, z)
+      {
+      }
+
+      inline T_Molecular_atom_with_annotations(const Self& other)
+	: Base(other),
+	  m_annotations(other.m_annotations)
+      {
+      }
+
+      //! Returns the annotations of the atom.
+      inline const Annotations& get_annotations()const
+      {
+	return this->m_annotations;
+      }
+
+      //! Returns the annotations of the atom.
+      inline Annotations& get_annotations()
+      {
+	return this->m_annotations;
+      }
+
+      friend class access;
+
+      template<class Archive>
+      inline void serialize(Archive& ar, const unsigned BOOST_PFTO int version)
+      {
+	boost::serialization::serialize(ar, boost::serialization::base_object<Base>(*this), version);
+	ar & boost::serialization::make_nvp("annotations", this->m_annotations);
+      }
+
+    };//end class T_Molecular_atom_with_annotations
 
     /**
        \sbl_add_package_internal_class{ParticleTraits,
@@ -116,72 +186,10 @@ namespace SBL
     {
     public:
 
-      template <class System, class Point3>
-      class T_Molecular_atom_with_annotations : public SystemItemsBase::template Atom_wrapper<System, Point3>::Type
-      {
- 
-      public:
-
-	typedef T_Molecular_atom_with_annotations<System, Point3>                     Self;
-
-	typedef typename SystemItemsBase::template Atom_wrapper<System, Point3>::Type Base;
-
-      private:
-
-	Annotations m_annotations;
-
-      public:
-  
-	template <class LineFormat,class ResidueType>
-	inline T_Molecular_atom_with_annotations(const LineFormat& line_format, const std::string& line, const ResidueType& res)
-	  : Base(line_format, line, res)
-	{
-	}
-  
-	inline T_Molecular_atom_with_annotations(void)
-	  : Base()
-	{
-	}
-  
-	template <class FT>
-	inline T_Molecular_atom_with_annotations(const FT& x, const FT& y, const FT& z)
-	  : Base(x, y, z)
-	{
-	}
-
-	inline T_Molecular_atom_with_annotations(const Self& other)
-	  : Base(other),
-	    m_annotations(other.m_annotations)
-	{
-	}
-
-	//! Returns the annotations of the atom.
-	inline const Annotations& get_annotations()const
-	{
-	  return this->m_annotations;
-	}
-
-	//! Returns the annotations of the atom.
-	inline Annotations& get_annotations()
-	{
-	  return this->m_annotations;
-	}
-
-	friend class access;
-
-	template<class Archive>
-	inline void serialize(Archive& ar, const unsigned BOOST_PFTO int version)
-	{
-	  boost::serialization::serialize(ar, boost::serialization::base_object<Base>(*this), version);
-	  ar & boost::serialization::make_nvp("annotations", this->m_annotations);
-	}
-
-      };//end class T_Molecular_atom_with_annotations
-
   
       template <class System,class Point>
       struct Atom_wrapper{
-	typedef T_Molecular_atom_with_annotations<System,Point>  Type;
+	typedef T_Molecular_atom_with_annotations<SystemItemsBase,System,Point, Annotations>  Type;
       };       
     };
 
@@ -343,11 +351,11 @@ namespace SBL
   namespace IO
   {
 
-    template <class Dummy, class SystemItems, class Point3, class Annotations> 
-    struct Molecular_draw<T_VMD_drawer<Dummy>, SBL::Models::T_Particle_with_annotations<ESBTL::Molecular_atom<SystemItems, Point3> , Annotations> >
+    template <class Dummy, class SystemItems, class System, class Point3, class Annotations> 
+    struct Molecular_draw<T_VMD_drawer<Dummy>, SBL::Models::T_Molecular_atom_with_annotations<SystemItems, System, Point3, Annotations> >
     {
 
-      inline Molecular_draw(T_VMD_drawer<Dummy>& drawer, const SBL::Models::T_Particle_with_annotations<ESBTL::Molecular_atom<SystemItems, Point3>, Annotations>& p)
+      inline Molecular_draw(T_VMD_drawer<Dummy>& drawer, const SBL::Models::T_Molecular_atom_with_annotations<SystemItems, System, Point3, Annotations>& p)
       {
 	std::ostringstream selection;
 	selection << "(chain " << p.chain_identifier() << " and resid " << p.residue_sequence_number() << " and name " << p.atom_name();
@@ -361,10 +369,10 @@ namespace SBL
       }
     };
 
-    template <class Dummy, class SystemItems, class Point3, class Annotations> 
-    struct Molecular_draw<T_PyMOL_drawer<Dummy>, SBL::Models::T_Particle_with_annotations<ESBTL::Molecular_atom<SystemItems, Point3>, Annotations> >
+    template <class Dummy, class SystemItems, class System, class Point3, class Annotations> 
+    struct Molecular_draw<T_PyMOL_drawer<Dummy>, SBL::Models::T_Molecular_atom_with_annotations<SystemItems, System, Point3, Annotations> >
     {
-      inline Molecular_draw(T_PyMOL_drawer<Dummy>& drawer, const SBL::Models::T_Particle_with_annotations<ESBTL::Molecular_atom<SystemItems, Point3>, Annotations>& p)
+      inline Molecular_draw(T_PyMOL_drawer<Dummy>& drawer, const SBL::Models::T_Molecular_atom_with_annotations<SystemItems, System, Point3, Annotations>& p)
       {
 	drawer << "if ('selection' in locals() or 'selection' in globals()) and selection != None:\n";
 	drawer << "   selection = selection + \" or (chain " << p.chain_identifier() << " and resid " << p.residue_sequence_number() << " and name " << p.atom_name();
