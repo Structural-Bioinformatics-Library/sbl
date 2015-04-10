@@ -56,8 +56,8 @@
 #include <SBL/CSB/Molecular_structure_traits.hpp>
 #endif
 
-#ifndef _SBL_CSB_MOLECULAR_MODEL_CLASSIFIER_FOR_ALPHA_COMPLEX_HPP_
-#include <SBL/CSB/Molecular_model_classifier_for_alpha_complex.hpp>
+#ifndef _SBL_CSB_MOLECULAR_GEOMETRIC_MODEL_CLASSIFIER_FOR_ALPHA_COMPLEX_HPP_
+#include <SBL/CSB/Molecular_geometric_model_classifier_for_alpha_complex.hpp>
 #endif
 
 namespace SBL
@@ -91,7 +91,7 @@ namespace SBL
     */
     template<class ParticleWithSystemLabelTraits, 
 	     class MolecularModelClassifier = 
-	     T_Molecular_model_classifier_for_alpha_complex
+	     T_Molecular_geometric_model_classifier_for_alpha_complex
 	     <CSB::T_Alpha_complex_of_molecular_model<ParticleWithSystemLabelTraits> >
 	     >
     class T_Molecular_structure_classifier
@@ -111,7 +111,7 @@ namespace SBL
       typedef ParticleWithSystemLabelTraits                                Particle_traits;
 
       //! \brief Alias for the model classifier. 
-      typedef MolecularModelClassifier                                     Molecular_model_classifier;
+      typedef MolecularModelClassifier                                     Molecular_geometric_model_classifier;
 
       //! \brief Type of molecular model for the model classifier.
       typedef typename MolecularModelClassifier::Molecular_model           Molecular_model;

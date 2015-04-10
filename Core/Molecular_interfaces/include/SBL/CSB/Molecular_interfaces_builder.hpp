@@ -88,7 +88,7 @@ namespace SBL
     */
     template<class ParticleWithSystemLabelTraits,
 	     class MolecularModelClassifier = 
-	     T_Molecular_model_classifier_for_alpha_complex
+	     T_Molecular_geometric_model_classifier_for_alpha_complex
 	     <CSB::T_Alpha_complex_of_molecular_model<ParticleWithSystemLabelTraits> >
 	     >
     class T_Molecular_interfaces_builder

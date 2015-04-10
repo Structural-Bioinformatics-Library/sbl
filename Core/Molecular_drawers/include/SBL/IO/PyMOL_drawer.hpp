@@ -66,7 +66,7 @@ namespace SBL
     class PyMOL_drawer;
     
     /**
-       \sbl_add_package_internal_class{PyMOL, 
+       \sbl_add_package_internal_class{Molecular_drawers, 
        \class T_PyMOL_drawer
      
        \brief  Drawer writing in PyMOL file format.
@@ -74,7 +74,7 @@ namespace SBL
        \details Constructed with an output stream\, it uses the output
        stream operator for writing in a file the corresponding objects
        in PyMOL format. For each object passed to the operator\, the
-       PyMOL_draw method or struct should be defined.
+       Molecular_draw method or struct should be defined.
        }
     */
     template <class Dummy = void>
@@ -317,7 +317,7 @@ namespace SBL
 
     
     /**
-       \sbl_add_package_main_class{PyMOL, PyMOL_drawer,
+       \sbl_add_package_main_class{Molecular_drawers, PyMOL_drawer,
        Drawer writing in PyMOL file format.,
 
        \details Constructed with an output stream\, it uses the output

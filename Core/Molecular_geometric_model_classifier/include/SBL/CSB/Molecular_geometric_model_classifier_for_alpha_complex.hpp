@@ -22,11 +22,11 @@
 //                 Tom Dreyfus <tom.dreyfus@inria.fr>
 //                
 //                
-#ifndef _SBL_CSB_MOLECULAR_MODEL_CLASSIFIER_FOR_ALPHA_COMPLEX_HPP_
-#define _SBL_CSB_MOLECULAR_MODEL_CLASSIFIER_FOR_ALPHA_COMPLEX_HPP_
+#ifndef _SBL_CSB_MOLECULAR_GEOMETRIC_MODEL_CLASSIFIER_FOR_ALPHA_COMPLEX_HPP_
+#define _SBL_CSB_MOLECULAR_GEOMETRIC_MODEL_CLASSIFIER_FOR_ALPHA_COMPLEX_HPP_
 
 /**
-   \file Molecular_model_classifier_for_alpha_complex.hpp
+   \file Molecular_geometric_model_classifier_for_alpha_complex.hpp
    \brief Geoemtric Classifier for molecular models using the alpha-complex.
    \author Tom Dreyfus
    \details
@@ -66,22 +66,22 @@ namespace SBL
 
     //List of classes
     template <class AlphaComplexOfMolecularModel>
-    class T_Molecular_model_classifier_for_alpha_complex;
+    class T_Molecular_geometric_model_classifier_for_alpha_complex;
     
     /**
-       \sbl_add_package_main_class{Molecular_model_classifier, T_Molecular_model_classifier_for_alpha_complex,
+       \sbl_add_package_main_class{Molecular_geometric_model_classifier, T_Molecular_geometric_model_classifier_for_alpha_complex,
        Functor returning true or false if a tupel of particles is represented in the alpha-complex of an input molecular model.,
 
        \tparam AlphaComplexOfMolecularModel Model of an alpha-complex of a molecular model.
        }
     */
     template <class AlphaComplexOfMolecularModel>  
-    class T_Molecular_model_classifier_for_alpha_complex
+    class T_Molecular_geometric_model_classifier_for_alpha_complex
     {
 
     public:
 
-      typedef T_Molecular_model_classifier_for_alpha_complex
+      typedef T_Molecular_geometric_model_classifier_for_alpha_complex
       <AlphaComplexOfMolecularModel>                           Self;
 
       typedef AlphaComplexOfMolecularModel                     Molecular_model;
@@ -129,7 +129,7 @@ namespace SBL
 
     public:
 
-      inline T_Molecular_model_classifier_for_alpha_complex(Alpha_complex& Ac);
+      inline T_Molecular_geometric_model_classifier_for_alpha_complex(Alpha_complex& Ac);
     
 
       //! @}
@@ -183,20 +183,20 @@ namespace SBL
 
       //! @}
 
-    };//end class T_Molecular_model_classifier_for_alpha_complex
+    };//end class T_Molecular_geometric_model_classifier_for_alpha_complex
 
     //Implementation
 
     template <class AlphaComplexOfMolecularModel>  
-    T_Molecular_model_classifier_for_alpha_complex<AlphaComplexOfMolecularModel>::
-    T_Molecular_model_classifier_for_alpha_complex(Alpha_complex& Ac)
+    T_Molecular_geometric_model_classifier_for_alpha_complex<AlphaComplexOfMolecularModel>::
+    T_Molecular_geometric_model_classifier_for_alpha_complex(Alpha_complex& Ac)
       : m_Ac(Ac)
     {
     }
 
     template <class AlphaComplexOfMolecularModel>  
     AlphaComplexOfMolecularModel&
-    T_Molecular_model_classifier_for_alpha_complex<AlphaComplexOfMolecularModel>::
+    T_Molecular_geometric_model_classifier_for_alpha_complex<AlphaComplexOfMolecularModel>::
     get_geometric_model(void)
     {
       return this->m_Ac;
@@ -204,7 +204,7 @@ namespace SBL
 
     template <class AlphaComplexOfMolecularModel>  
     const AlphaComplexOfMolecularModel&
-    T_Molecular_model_classifier_for_alpha_complex<AlphaComplexOfMolecularModel>::
+    T_Molecular_geometric_model_classifier_for_alpha_complex<AlphaComplexOfMolecularModel>::
     get_geometric_model(void)const
     {
       return this->m_Ac;
@@ -212,7 +212,7 @@ namespace SBL
 
     template <class AlphaComplexOfMolecularModel>  
     template <class OutputIterator>
-    OutputIterator T_Molecular_model_classifier_for_alpha_complex<AlphaComplexOfMolecularModel>::
+    OutputIterator T_Molecular_geometric_model_classifier_for_alpha_complex<AlphaComplexOfMolecularModel>::
     get_particles(OutputIterator out)const
     {
       out = this->m_Ac.get_alpha_shape_vertices(out, Alpha_complex::SINGULAR);
@@ -222,7 +222,7 @@ namespace SBL
 
     template <class AlphaComplexOfMolecularModel>  
     template <class OutputIterator>
-    OutputIterator T_Molecular_model_classifier_for_alpha_complex<AlphaComplexOfMolecularModel>::
+    OutputIterator T_Molecular_geometric_model_classifier_for_alpha_complex<AlphaComplexOfMolecularModel>::
     get_contacts_order_2(OutputIterator out)const
     {
       std::vector<Edge> edges;
@@ -244,7 +244,7 @@ namespace SBL
 
     template <class AlphaComplexOfMolecularModel>  
     template <class OutputIterator>
-    OutputIterator T_Molecular_model_classifier_for_alpha_complex<AlphaComplexOfMolecularModel>::
+    OutputIterator T_Molecular_geometric_model_classifier_for_alpha_complex<AlphaComplexOfMolecularModel>::
     get_contacts_order_3(OutputIterator out)const
     {
       std::vector<Facet> facets;
@@ -273,7 +273,7 @@ namespace SBL
 
     template <class AlphaComplexOfMolecularModel>  
     template <class OutputIterator>
-    OutputIterator T_Molecular_model_classifier_for_alpha_complex<AlphaComplexOfMolecularModel>::
+    OutputIterator T_Molecular_geometric_model_classifier_for_alpha_complex<AlphaComplexOfMolecularModel>::
     get_contacts_order_4(OutputIterator out)const
     {
       std::vector<Cell_handle> cells;
@@ -307,7 +307,7 @@ namespace SBL
 
     template <class AlphaComplexOfMolecularModel>  
     template <class OutputIterator>
-    OutputIterator T_Molecular_model_classifier_for_alpha_complex<AlphaComplexOfMolecularModel>::
+    OutputIterator T_Molecular_geometric_model_classifier_for_alpha_complex<AlphaComplexOfMolecularModel>::
     get_neighborhood(Particle_vertex_handle p, OutputIterator out)const
     {
       assert((*this)(p));
@@ -330,7 +330,7 @@ namespace SBL
 
     template <class AlphaComplexOfMolecularModel>  
     template <class OutputIterator>
-    OutputIterator T_Molecular_model_classifier_for_alpha_complex<AlphaComplexOfMolecularModel>::
+    OutputIterator T_Molecular_geometric_model_classifier_for_alpha_complex<AlphaComplexOfMolecularModel>::
     get_neighborhood(Particle_vertex_handle p, Particle_vertex_handle q, OutputIterator out)const
     {
       assert((*this)(p, q));
@@ -367,7 +367,7 @@ namespace SBL
 
     template <class AlphaComplexOfMolecularModel>  
     template <class OutputIterator>
-    OutputIterator T_Molecular_model_classifier_for_alpha_complex<AlphaComplexOfMolecularModel>::
+    OutputIterator T_Molecular_geometric_model_classifier_for_alpha_complex<AlphaComplexOfMolecularModel>::
     get_neighborhood(Particle_vertex_handle p, Particle_vertex_handle q, Particle_vertex_handle r, OutputIterator out)const
     {
       assert((*this)(p, q, r));
@@ -396,7 +396,7 @@ namespace SBL
     }
 
     template <class AlphaComplexOfMolecularModel>  
-    bool T_Molecular_model_classifier_for_alpha_complex<AlphaComplexOfMolecularModel>::
+    bool T_Molecular_geometric_model_classifier_for_alpha_complex<AlphaComplexOfMolecularModel>::
     operator()(Particle_vertex_handle p)const
     {
       if(this->m_Ac.is_vertex(p))
@@ -406,7 +406,7 @@ namespace SBL
     }
     
     template <class AlphaComplexOfMolecularModel>  
-    bool T_Molecular_model_classifier_for_alpha_complex<AlphaComplexOfMolecularModel>::
+    bool T_Molecular_geometric_model_classifier_for_alpha_complex<AlphaComplexOfMolecularModel>::
     operator()(Particle_vertex_handle p, Particle_vertex_handle q)const
     {
       Cell_handle c;
@@ -418,7 +418,7 @@ namespace SBL
     }
     
     template <class AlphaComplexOfMolecularModel>  
-    bool T_Molecular_model_classifier_for_alpha_complex<AlphaComplexOfMolecularModel>::
+    bool T_Molecular_geometric_model_classifier_for_alpha_complex<AlphaComplexOfMolecularModel>::
     operator()(Particle_vertex_handle p, Particle_vertex_handle q, Particle_vertex_handle r)const
     {
       Cell_handle c;
@@ -430,7 +430,7 @@ namespace SBL
     }
     
     template <class AlphaComplexOfMolecularModel>  
-    bool T_Molecular_model_classifier_for_alpha_complex<AlphaComplexOfMolecularModel>::
+    bool T_Molecular_geometric_model_classifier_for_alpha_complex<AlphaComplexOfMolecularModel>::
     operator()(Particle_vertex_handle p, Particle_vertex_handle q, Particle_vertex_handle r, Particle_vertex_handle s)const
     {
       Cell_handle c;
