@@ -36,7 +36,7 @@ for compiling the library.
 </table>
 </center>
 
-\section doc-guide-applis Applications Documentation
+\section doc-guide-applis Documentation for Applications
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 
@@ -71,11 +71,10 @@ In the following, we explain what is:
 
 \subsection doc-guide-applis-package Application packages i.e. packages from Applications
 
-
-
-An application package defines a set of utilities i.e. computer
-programs solving related problems, or solving the same problems with
-different algorithms.  We illustrate this on two examples:
+An application package, see \ref sbl-applications, defines a set of
+utilities i.e. computer programs solving related problems, or solving
+the same problems with different algorithms.  We illustrate this with
+two examples:
 
 \li Package \vorlumepack : Computing molecular surfaces and volumes for
 \ref sec-SFM "space filling models".  van der Waals or Solvent Accessible Models are
@@ -185,10 +184,35 @@ to an application, the corresponding steps are encoded directly in the
 application. This leads to classes corresponding to modules or loaders
 that are in the reference manual of the application.
 
-\section doc-guide-models Models Documentation
+
+\section doc-guide-models Documentation for Models
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 \subsection doc-guide-models-package Models packages i.e. packages from Models
+
+In C++, a <b>model</b> matching <b> concept<b> is a bla bla,
+see <a HREF="http://en.wikipedia.org/wiki/Concepts_%28C%2B%2B%29"> </a>.
+
+<p> Within the SBL, 
+
+this mechanisms is used in several  contexts:
+
+\li for biophysical models,
+
+\li for file loaders.
+
+
+A model
+
+see \ref sbl-models
+
+Two illustrations are as follows:
+
+\li 
+
+\sbl_ref_package{MolecularSystemLabelsTraits}
+
+\sbl_ref_ref_package{ParticleAnnotator}
 
 \subsection doc-guide-models-user Models User Manual
 
