@@ -67,9 +67,9 @@ class SBL_labels_doc_manager:
     def __make_reference_title_dictionary_line__(self, reference, title, command, fp):
 
         fill_blank = ""
-        for i in range(100 - len(command + " " + title)):
+        for i in range(100 - len(command + "{" + title + "}")):
             fill_blank += " "
-        fp.write("%s %s%s%s\n" % (command, title, fill_blank, reference))
+        fp.write("%s{%s}%s%s\n" % (command, title, fill_blank, reference))
 
 #i################################################################################
     def __make_labels_dictionary_name__(self, name, fp):
