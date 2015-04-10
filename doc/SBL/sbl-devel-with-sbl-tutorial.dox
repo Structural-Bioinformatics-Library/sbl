@@ -285,24 +285,6 @@ class has as template argument a C++ concept represented by a package in
 \SBLM, this template argument is documented and references the
 corresponding package in \SBLM.
 
-\subsection devel-with-sbl-models-doc Documentation of SBL Concepts
-
-The <b> user manual </b> is articulated around the following sections:
-
-\li <b>Introduction</b>: a definition of the SBL concept with the notations used in the package.
-
-\li <b>Using existing SBL models in existing Applications</b>:
-end-user section providing demonstrations of the use of the binaries
-involving the SBL concept
-
-\li <b>Using existing SBL models for new Applications</b>: developer
-section listing the main provided C++ models of the SBL concept, and
-how to use them in a new program
-
-\li <b>Developing new SBL models</b>: contributor section listing the
-requirements of the SBL concept for developing a new C++ model following this SBL concept
-
-\li <b>Examples</b>: list of the examples referenced in this user's manual
 
 \section devel-with-sbl-workflow Creating Workflow, Modules and Loaders
 
