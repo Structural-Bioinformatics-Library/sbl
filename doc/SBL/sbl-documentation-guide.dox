@@ -190,12 +190,28 @@ that are in the reference manual of the application.
 
 \subsection doc-guide-models-package Models packages i.e. packages from Models
 
-In C++, a <b>model</b> matching <b> concept</b> is a bla bla,
-see <a HREF="http://en.wikipedia.org/wiki/Concepts_%28C%2B%2B%29"> </a>.
+In C++, a <b> concept </b> is a set of requirements that a type must
+fulfill to be usable in a given algorithm,and a <b>model</b> matching
+a <b> concept</b> is a type fulfilling those requirements, see <a
+HREF="http://www.boost.org/doc/libs/1_57_0/libs/concept_check/concept_check.htm">
+</a>.
 
-<p> Within the SBL, 
+<p> Within the SBL, this mechanism is used for manipulating
+biophysical data as combinatorial, geometric and topological entities,
+allowing to use those data with generic algorithms. The SBL models are
+grouped by concept, each concept leading to a package. The concepts
+are always related to biophysics:
 
-this mechanisms is used in several  contexts:
+\li representing directly a biophysical entity (e.g,
+\sbl_ref_package{ParticleTraits} defines a type of particle)
+
+\li manipulating biophysical data (e.g, \sbl_ref_package{FileLoader}
+manipulates files containing biophysical data)
+
+\li a SBL concept is a set of requirements that a type must fulfill to
+be used in the corresponding context
+
+A SBL concept is A SBL model is a class fulfilling the requirements of a given 
 
 \li for biophysical models,
 
