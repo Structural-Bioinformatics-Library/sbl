@@ -182,8 +182,8 @@ namespace SBL
       //! \copydoc SBL::CSB::T_Molecular_structure_classifier::Particle_traits
       typedef typename Molecular_structure_classifier::Particle_traits                 Particle_traits;
 
-      //! \copydoc SBL::CSB::T_Molecular_structure_classifier::Molecular_model_classifier
-      typedef typename Molecular_structure_classifier::Molecular_model_classifier      Molecular_model_classifier;
+      //! \copydoc SBL::CSB::T_Molecular_structure_classifier::Molecular_geometric_model_classifier
+      typedef typename Molecular_structure_classifier::Molecular_geometric_model_classifier      Molecular_geometric_model_classifier;
 
       //! \copydoc SBL::CSB::T_Molecular_interfaces_builder::Molecular_structure_traits
       typedef typename Molecular_interfaces_builder::Molecular_structure_traits         Molecular_structure_traits;
@@ -206,8 +206,8 @@ namespace SBL
       //! \copydoc SBL::CSB::T_Molecular_structure_traits::Mediator_labels_forest 
       typedef typename Molecular_structure_traits::Mediator_labels_forest              Mediator_labels_forest;
 
-      //! \copydoc SBL::CSB::T_Molecular_model_classifier_for_alpha_complex::Alpha_complex
-      typedef typename Molecular_model_classifier::Alpha_complex                       Alpha_complex;
+      //! \copydoc SBL::CSB::T_Molecular_geometric_model_classifier_for_alpha_complex::Alpha_complex
+      typedef typename Molecular_geometric_model_classifier::Alpha_complex                       Alpha_complex;
 
       //! \copydoc SBL::Modules::T_Molecular_interfaces_module_statistics
       typedef SBL::Modules::T_Molecular_interfaces_module_statistics

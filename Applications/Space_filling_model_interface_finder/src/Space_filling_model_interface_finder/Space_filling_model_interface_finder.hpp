@@ -50,8 +50,8 @@
 #include <SBL/CSB/Alpha_complex_of_molecular_model.hpp>
 #endif
  
-#ifndef _SBL_CSB_MOLECULAR_MODEL_CLASSIFIER_FOR_ALPHA_COMPLEX_HPP_
-#include <SBL/CSB/Molecular_model_classifier_for_alpha_complex.hpp>
+#ifndef _SBL_CSB_MOLECULAR_GEOMETRIC_MODEL_CLASSIFIER_FOR_ALPHA_COMPLEX_HPP_
+#include <SBL/CSB/Molecular_geometric_model_classifier_for_alpha_complex.hpp>
 #endif
 
 #ifndef BOOST_NO_HASH
@@ -126,7 +126,7 @@ private:
   typedef typename Alpha_complex::Particle_vertex_handle                   Particle_vertex_handle;
 
   //! Geometric classifier of a molecular model based on its alpha-complex.
-  typedef SBL::CSB::T_Molecular_model_classifier_for_alpha_complex
+  typedef SBL::CSB::T_Molecular_geometric_model_classifier_for_alpha_complex
   <Alpha_complex>                                                   Model_classifier;
 
   //! Representation of a contact, that is a pair of particles.

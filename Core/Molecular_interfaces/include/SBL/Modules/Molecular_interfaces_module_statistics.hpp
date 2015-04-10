@@ -64,9 +64,9 @@ namespace SBL
 
       typedef T_Molecular_interfaces_module_statistics<MolecularStructureClassifier> Self;
 
-      typedef typename MolecularStructureClassifier::Molecular_model_classifier             Molecular_model_classifier;
+      typedef typename MolecularStructureClassifier::Molecular_geometric_model_classifier             Molecular_geometric_model_classifier;
 
-      typedef typename Molecular_model_classifier::Alpha_complex                            Alpha_complex;
+      typedef typename Molecular_geometric_model_classifier::Alpha_complex                            Alpha_complex;
 
       typedef SBL::GT::T_Delaunay_triangulation_extension_3<Alpha_complex>                  Alpha_complex_extension;
 

@@ -54,7 +54,7 @@ namespace SBL
     class T_Modules_collection;
 
     /**
-       \sbl_add_package_main_class{Modules_collection, Modules_collection,
+       \sbl_add_package_main_class{Module_base, Modules_collection,
        Base module from which any module should inherit.,
        
        Requirements are...

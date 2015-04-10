@@ -47,7 +47,7 @@ public:
   typedef SBL::CSB::T_Alpha_complex_of_molecular_model<Particle_traits>           Alpha_complex;
   typedef std::vector<Particle_traits::Particle_type>                             Particles_container;
 
-  typedef SBL::CSB::T_Molecular_geometric_model_classifier_for_alpha_complex<Alpha_complex> Molecular_model_classifier;
+  typedef SBL::CSB::T_Molecular_geometric_model_classifier_for_alpha_complex<Alpha_complex> Molecular_geometric_model_classifier;
 
   typedef SBL::CSB::T_Molecular_structure_classifier<Particle_traits,
 						     Molecular_geometric_model_classifier>  Molecular_structure_classifier;
