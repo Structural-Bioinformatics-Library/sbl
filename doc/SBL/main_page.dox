@@ -180,7 +180,10 @@ Bugzilla is used to handle user's feedback and bug tracking.
 \section  home-introduction-others Other Resources
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-Six important resources are the following ones:
+Seven important resources are the following ones:
+
+\li The \ref sbl-documentation-guide provides a guide through the
+documentation.
 
 \li The \ref sbl-installation-guide provides installation
 instructions.
