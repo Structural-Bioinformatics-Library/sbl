@@ -47,6 +47,18 @@ into an output. With modules, an application workflow consists of
 interconnected modules.  Modules are C++ classes parameterized by
 classes from the \SBLC and \SBLM.
 
+\anchor fig-intro-sbl-architecture
+<center>
+<table  border="1" class="image">
+<tr><td>
+<IMG align="MIDDLE" src="../fig/sbl-documentation-architecture.jpg" height="500"/>
+</td></tr>
+<tr><td class="caption"> 
+<b>Overview of the SBL</b>
+</td></tr>
+</table>
+</center>
+
 \section  home-introduction-end-user The SBL for end-users
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 

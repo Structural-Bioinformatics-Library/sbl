@@ -24,6 +24,18 @@ the corresponding libraries,
 \li the section \ref install-advanced shows different common options
 for compiling the library.
 
+\anchor fig-doc-guide-sbl-architecture
+<center>
+<table  border="1" class="image">
+<tr><td>
+<IMG align="MIDDLE" src="../fig/sbl-documentation-architecture.jpg" height="500"/>
+</td></tr>
+<tr><td class="caption"> 
+<b>Overview of the SBL</b>
+</td></tr>
+</table>
+</center>
+
 \section doc-guide-applis Applications Documentation
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
