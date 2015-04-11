@@ -28,7 +28,7 @@ for compiling the library.
 <center>
 <table  border="1" class="image">
 <tr><td>
-<IMG align="MIDDLE" src="../fig/sbl-documentation-architecture.jpg" height="500"/>
+<IMG align="MIDDLE" src="../fig/sbl-documentation-architecture.jpg" height="350"/>
 </td></tr>
 <tr><td class="caption"> 
 <b> Overview of the SBL: main focus areas for end-users, developers, and contributors.</b>
@@ -203,14 +203,14 @@ algorithms. The SBL models are grouped within by concept within
 packages.  The concepts are always related to biophysics, as
 illustrated with the two following examples:
 
-\li \sbl_ref_package{ParticleTraits}: this concept provides types to
+\li \sbl_ref_package{ParticleTraits} : this concept provides types to
 represent and manipulate a particle (e.g an atom or a pseudo-atom). In
 particular, it provides a geometric representation of the particle
 (e.g as a 3D point weighted with the radius of the particle), allowing
 to use geometric and topological algorithms indifferently over 3D
 points or particles.
 
-\li \sbl_ref_package{FileLoader}: this concept provides classes
+\li \sbl_ref_package{FileLoader} : this concept provides classes
 loading biophysical data from files. For example, one can find SBL
 models for loading molecules from a PDB file, or conformations of a
 molecule from a plain text file containing conformations as
