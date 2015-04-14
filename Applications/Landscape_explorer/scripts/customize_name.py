@@ -43,8 +43,8 @@ for target_directory in target_directories:
     for filename in os.listdir(target_directory):
         print filename
         if os.path.isfile(os.path.join(target_directory, filename)):
-            rem_target_minima  = re.search(r'__minima.txt', filename)            
-            rem_target_samples = re.search(r'__samples.txt', filename)
+            rem_target_minima  = re.search(r'BLN__minima.txt', filename)            
+            rem_target_samples = re.search(r'BLN__samples.txt', filename)
 
             if rem_target_minima or rem_target_samples:
                 
@@ -71,7 +71,6 @@ for target_directory in target_directories:
 
                 print new_name
                 if rem_target_minima:
-
                     new_name += "__minima.txt"
                 else:
                     new_name += "__samples.txt"
@@ -79,5 +78,6 @@ for target_directory in target_directories:
                 cmd = "cp %s %s" % (os.path.join(target_directory, filename), os.path.join(options.\
 output_directory, new_name))
                 print cmd
+                
                 os.system(cmd)
 
