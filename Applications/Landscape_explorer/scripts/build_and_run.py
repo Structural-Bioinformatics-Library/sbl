@@ -20,7 +20,7 @@ class Build_and_run_explorer:
 
     def generate(self, config_spec, running = True):
         self.batch_data = BM_Batch()
-        self.batch_data.set_output_directory_prefix("/proj/abs/data/tmp/croth/bln-samplings/stratified-new")
+        self.batch_data.set_output_directory_prefix("/proj/abs/data/tmp/croth/bln-samplings/stratified-new-delta-01-05")
         self.batch_data.load_run_specification(config_spec)
         self.output_dir = self.batch_data.get_output_directory()
 #        os.system("rm -rf %s/*txt" % self.output_dir)
@@ -31,7 +31,7 @@ class Build_and_run_explorer:
     def generate_on_machines(self, config_spec, machines, password, running = True):
 
         self.batch_data = BM_Batch()
-        self.batch_data.set_output_directory_prefix("/proj/abs/data/tmp/croth/bln-samplings/stratified-new")
+        self.batch_data.set_output_directory_prefix("/proj/abs/data/tmp/croth/bln-samplings/stratified-new-delta-01-05")
         self.batch_data.load_run_specification(config_spec)
         if running:
             self.batch_data.run()
@@ -42,7 +42,7 @@ class Build_and_run_explorer:
 
         self.generate(config_spec, False)
         self.batch_run = BM_Batch()
-        self.batch_run.set_output_directory_prefix("/proj/abs/data/tmp/croth/bln-samplings/stratified-new")
+        self.batch_run.set_output_directory_prefix("/proj/abs/data/tmp/croth/bln-samplings/stratified-new-delta-01-05")
         self.batch_run.load_dataset(self.output_dir)
         self.batch_run.load_run_specification(run_spec)
         self.batch_run.print_batch()
@@ -59,6 +59,7 @@ class Build_and_run_explorer:
         func_name = "run_%s" % executable_name
         cmd_fabric = "from fabric.api import run\n"
         cmd_fabric += "import os\n\n"
+        cmd_fabric += "import multiprocessing\n\n"
         cmd_fabric += "from fabric.context_managers import cd\n\n"
 
         fp_fab.write(cmd_fabric)
@@ -68,8 +69,6 @@ class Build_and_run_explorer:
 
         executable_name = re.search(r'/([^/\.-]+)[^/]+$', batch.executable_path).group(1)
         fp_fab = open("fabfile_%s_%s.py" % (executable_name, machine), "a")
-
-        p = multiprocessing.Process(target=foo, name="Foo", args=(10,))
 
         func_name = "run_%s_%d" % (executable_name, index)
         cmd_fabric  = "def %s():\n" % func_name
@@ -89,7 +88,7 @@ class Build_and_run_explorer:
         func_name = "run_%s" % (executable_name)
         cmd_fabric  = "def %s():\n" % func_name
         for i in range(nb_funcs):
-            cmd_fabric += "\tp = multiprocessing.Process(target=run_%s_%d, name=\"Run_%s_%d\", args=())\n" % (executable_name, i, executable_name, i)
+            cmd_fabric += "\tp = multiprocessing.Process(target=run_%s_%d, name=\"Run_%s_%d\", args=())\n" % (executable_name, (i+1), executable_name, (i+1))
             cmd_fabric += "\tp.start()\n"
             cmd_fabric += "\tp.join(43200)\n"
             cmd_fabric += "\tif p.is_alive():\n"
@@ -102,7 +101,7 @@ class Build_and_run_explorer:
     def run_on_machines(self, config_spec, run_spec, machines, password, num_repeat, running = True):
 
         self.batch_run = BM_Batch()        
-        self.batch_run.set_output_directory_prefix("/proj/abs/data/tmp/croth/bln-samplings/stratified-new")
+        self.batch_run.set_output_directory_prefix("/proj/abs/data/tmp/croth/bln-samplings/stratified-new-delta-01-05")
         self.batch_run.load_dataset(self.output_dir)
         self.batch_run.load_run_specification(run_spec)
         batches = self.batch_run.split_per_NFO()
