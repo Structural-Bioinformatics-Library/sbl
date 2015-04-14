@@ -244,13 +244,13 @@ class Igag_data_collector:
                  rsp =    "IMGT-",
                  ibfn =   "sbl-intervor-IGAgW-fine-grained-atomic__",
                  ibsafn = "sbl-intervor-IGAgW-fine-grained-atomic__buried_surface_area.xml",
-                 vpfnig = "sbl-vorshell-bp-IGAgW-fine-grained-atomic__AgIG_packing.xml",
-                 vpfnag = "sbl-vorshell-bp-IGAgW-fine-grained-atomic__IGAg_packing.xml",
+                 vpfnig = "sbl-vorshell-bp-IGAgW-fine-grained-atomic__IGAg_packing.xml",
+                 vpfnag = "sbl-vorshell-bp-IGAgW-fine-grained-atomic__AgIG_packing.xml",
                  vlfn =   "sbl-vorlume-pdb-whole-output__surface_volumes.xml",
                  vsfn =   "sbl-vorshell-bp-IGAgW-fine-grained-atomic__IGAg_shelling_order_by_label.xml",
                  flaifn = "sbl-vorshell-bp-IGAgW-fine-grained-atomic__IGAg_frontiers_between_labels_lengths.xml",
                  flfn =   "sbl-vorshell-bp-IGAgW-fine-grained-atomic-outside-interface__IGAg_frontiers_between_labels_lengths.xml",
-                 lsfn =   "sbl-intervor-IGAgW-fine-grained-atomic__molecular_structure_classifier_report.xml",
+                 lsfn =   "sbl-intervor-IGAgW-fine-grained-atomic__structure_classifier.xml",
                  xfg =    "Ag*__interfaces.xml",
                  aid = False,
                  res_cut = sys.maxint):
@@ -277,8 +277,6 @@ class Igag_data_collector:
 
     def fill_dataset(self):
         for result_dir in self.dir_paths:
-            # DEBUG
-            # print(result_dir)
             self.current_result_dir = result_dir
             try:
                 entry = self.fetch_entry()
@@ -439,7 +437,7 @@ class Igag_data_collector:
         fname = ntpath.basename(fpath)
         cplx_name = self.label_re.match(fname).group(1) # e.g. AgH_CDR1 
         ig_side_name = cplx_name[2:] # e.g H_CDR1 
-
+        
         intervor_interf_DB = self.prepare_PALSE_database(fname)
         if not intervor_interf_DB:
             return False
@@ -465,7 +463,7 @@ class Igag_data_collector:
         except ParseError:
             name = name_med
             disp_name = name.replace("W-", "").replace("W", "")
-            # DEBGU
+            # DEBUG
             # print("Searching for %s instead" % name)
             # NB: this will exit if this second try did not work. This is the expected 
             # behaviour because every file should have either a tricolor (possibly only 
@@ -534,7 +532,6 @@ class Igag_data_collector:
             backbone_atom_count = 0
             sidechain_atom_count = 0
             for part in particles[0]:
-                print(part.get("object_id_reference"))
                 if part.find("label_str").text != "Ag":
                     if part.find("atom_name").text in ("CA", "N", "C", "O"):
                         backbone_atom_count += 1
@@ -543,7 +540,6 @@ class Igag_data_collector:
             total_atom_count = backbone_atom_count + sidechain_atom_count
             sidechain_prop =  utils.safediv(sidechain_atom_count, total_atom_count)
             entry.global_data["sidechain_proportion"] = sidechain_prop
-            sys.exit()
         return True
 
     def fetch_XML_interface_BSA(self, fpath, entry, check_area_values):
@@ -601,12 +597,13 @@ class Igag_data_collector:
         vorlume_DB = self.prepare_PALSE_database(fname)
         if not vorlume_DB:
             return False
+
         items = vorlume_DB.get_all_elements_from_database("restrictions/item")[0]
         for item in items:
             serial_number = int(item.find("particle/atom_serial_number").text)
             if serial_number in entry.interface_atoms_serial_number_ig_side:
                 volume = float(item.find("total_volume").text)
-                radius = float(item.find("particle/radius").text)
+                radius = float(item.find("particle/annotations/radius").text)
                 # Volume of the restriction divided by the volume of the SAS of atom
                 volume_ratio = volume / (FOUR_THIRD * math.pi * (radius + SAS_RADIUS_EXT) ** 3)
                 entry.volume_by_atom_ig_side.append(volume_ratio)
@@ -649,8 +646,6 @@ class Igag_data_collector:
         if not self.is_valid_entry(filepaths):
             return None
         entry.pdb_id = self.current_result_dir[-6:]
-        ## DEBUG
-        print(entry.pdb_id)
         ##       
         check_area_values = {}
         check_nb_part_values = {}
@@ -678,11 +673,11 @@ class Igag_data_collector:
         # ATT: MUST be run after fetch_XML_packing info
         ret = self.fetch_XML_volume_info(self.vorlume_file_name, entry)
         if not ret and not self.allow_incomplete_data:
-            return None            
+            return None
 
         ret = self.fetch_XML_nb_cdr_atoms_info(self.label_stats_file_name, entry.hierarchical_data_nb_atoms_by_cdr)
         if not ret and not self.allow_incomplete_data:
-            return None            
+            return None
 
         ret = self.fetch_XML_frontiers_lengths_info(self.frontiers_lengths_at_interface_file_name, 
                                                     entry.frontiers_between_cdr_lengths_at_interface)

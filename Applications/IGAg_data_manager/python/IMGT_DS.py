@@ -69,6 +69,10 @@ class IMGT_ligand(object):
     def chain_ids(self):
         return self._chain_ids
 
+    @chain_ids.setter
+    def chain_ids(self, ids):
+        self._chain_ids = ids
+
     @property
     def ligand_type(self):
         return self._ligand_type
@@ -553,13 +557,13 @@ class IMGT_chain(object):
         msg = []
         if self._cdr1.length != self._cdr1.computed_length:
             msg.append("    CDR1 annotated with %d residues, found %d" % \
-                       (self._cdr1.length, self._cdr1.computed_lenngth))
+                       (self._cdr1.length, self._cdr1.computed_length))
         if self._cdr2.length != self._cdr2.computed_length:
             msg.append("    CDR2 annotated with %d residues, found %d" % \
-                       (self._cdr2.length, self._cdr2.computed_lenngth))
+                       (self._cdr2.length, self._cdr2.computed_length))
         if self._cdr3.length != self._cdr3.computed_length:
             msg.append("    CDR3 annotated with %d residues, found %d" % \
-                       (self._cdr3.length, self._cdr3.computed_lenngth))
+                       (self._cdr3.length, self._cdr3.computed_length))
 
         if len(msg) > 0:
             raise Missing_Vregion_residues_exception(self._file_name, self._chain_id, "\n".join(msg))
@@ -627,6 +631,10 @@ class IMGT_specification_base(object):
     @property
     def ligands_infos(self):
         return self._ligands_infos        
+
+    @property
+    def ligands_counts(self):
+        return self._ligands_counts        
 
 
     ## Add a ligand to the current complex.
