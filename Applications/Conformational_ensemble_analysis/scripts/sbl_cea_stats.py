@@ -111,11 +111,14 @@ class SBL_CEA_stats_for_one_run:
     @staticmethod
     def load_bbox_values(cea_stats_db):
 
-        bbox_values = cea_stats_db.get_all_data_values_from_database("sampling_diversity/bbox/item", float)[0]
-        SBL_CEA_stats_for_one_run.bbox_mins.append(bbox_values[0])
-        SBL_CEA_stats_for_one_run.bbox_maxs.append(bbox_values[1])
-        SBL_CEA_stats_for_one_run.bbox_meds.append(bbox_values[2])
-        SBL_CEA_stats_for_one_run.bbox_means.append(bbox_values[3])
+        bbox_min = cea_stats_db.get_leftmost_data_values_from_database("sampling_diversity/bbox_min", float)[0]
+        SBL_CEA_stats_for_one_run.bbox_mins.append(bbox_min)
+        bbox_max = cea_stats_db.get_leftmost_data_values_from_database("sampling_diversity/bbox_max", float)[0]
+        SBL_CEA_stats_for_one_run.bbox_maxs.append(bbox_max)
+        bbox_mean = cea_stats_db.get_leftmost_data_values_from_database("sampling_diversity/bbox_mean", float)[0]
+        SBL_CEA_stats_for_one_run.bbox_means.append(bbox_mean)
+        bbox_median = cea_stats_db.get_leftmost_data_values_from_database("sampling_diversity/bbox_median", float)[0]
+        SBL_CEA_stats_for_one_run.bbox_meds.append(bbox_median)
 
     @staticmethod
     def load_rmsf_mean(cea_stats_db):
