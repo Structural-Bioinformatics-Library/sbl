@@ -53,7 +53,6 @@
 #include <assert.h>
 #endif
 
-//! [MolecularSystemLabelsTraits]
 namespace SBL
 {
 
@@ -201,6 +200,5 @@ namespace SBL
   }//end namespace Models
 
 }//end namespace SBL
-//! [MolecularSystemLabelsTraits]
 
 #endif
