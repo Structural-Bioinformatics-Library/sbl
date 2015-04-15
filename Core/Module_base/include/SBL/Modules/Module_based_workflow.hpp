@@ -1783,6 +1783,7 @@ namespace SBL
     {
       if(!this->is_valid_workflow(true, std::cerr))
 	return;
+      this->log() << std::fixed;
       this->run(this->verbose(), this->log());
       if(this->verbose())
 	this->statistics(this->log());

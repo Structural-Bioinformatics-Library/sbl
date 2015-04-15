@@ -10,7 +10,8 @@
 
 \tableofcontents
 
-\section particle-traits-goals Goals
+\section sec-ParticleTraits-introduction  Introduction
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
   A particle is an elementary physical object with geometrical,
   physical and chemical properties. For example, an atom and a
@@ -38,7 +39,20 @@
   show how to implement a traits class with a custom particle data
   structure.
 
-\section particle-traits-models Existing Models
+\section sec-ParticleTraits-user Using existing SBL models in Existing Applications
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+There is no command line option managed by the provided models of
+\sbl_ref_package{ParticleTraits}, so that end-users have no parameter
+to set programs using a model of \sbl_ref_package{ParticleTraits} are
+
+There is nothing in particular to notice from the end-user point of
+view, since there is no run-time option to manage. The only thing to
+notice is that the output of existing programs may differ depending on
+the model used \sbl_ref_package{ParticleTraits}
+
+\section sec-ParticleTraits-developer Using existing SBL Models for New Applications
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 \subsection particle-traits-models-default Atoms
 
@@ -183,8 +197,8 @@ ESBTL::Molecular_atom without the hierarchical structure.
 
   \toblue{TODO}
 	    					 
-
-\section particle-traits-programmer-requirements Requirements
+\section sec-ParticleTraits-contributor Developing new SBL Models
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
   The C++ concept \sbl_ref_package{ParticleTraits} has three requirements:
 
@@ -200,6 +214,9 @@ ESBTL::Molecular_atom without the hierarchical structure.
   \li the <em> Get_weighted_point_from_particle </em> type: it is a
   functor returning a weighted point representing the particle (only
   for the Space Filling Model group of applications).
+
+\section sec-ParticleTraits-examples Examples
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 \sbl_end_package_user_manual{ParticleTraits}
 */

@@ -10,8 +10,7 @@
 
 \tableofcontents
 
-
-\section sec-particle-annotator-goals  Goals
+\section sec-particle-annotator-intro  Introduction
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 <b> Annotations: Principles.</b> In the SBL, particles are either
@@ -65,7 +64,7 @@ per atom basis, returned by \vorlumeexepdb.  One may wish to aggregate
 these by atom types, say polar or charged. \sbl_end{example}
 
 
-\section sec-particle-annotator-using User's Guide: Using Annotations
+\section sec-ParticleAnnotator-user Using existing SBL models in Existing Applications
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 \subsection subsec-particle-annotator-compulsory Compulsory annotations
@@ -93,7 +92,7 @@ Caro 1.76
 <b>Compulsory annotations: loading from data structure present in main
 memory.</b> In that case, no file is loaded.  This mechanism must be
 integrated in the application design / implementation, as explained in
-section \ref sec-particle-annotator-prog.
+section \ref sec-ParticleAnnotator-developer .
 
  
 
@@ -136,7 +135,7 @@ ALA-C 18
 \endverbatim
 
 
-\section sec-particle-annotator-prog Programmer's Guide : Using Annotators
+\section sec-ParticleAnnotator-developer Using existing SBL Models for New Applications
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 In this section, we show how to use and compose existing
@@ -257,7 +256,7 @@ SBL::Models::T_Radius_annotator_for_particles_with_annotated_name , one
 must set first the annotated name (first template parameter), then
 the radius (second template parameter).
 
-\section sec-particle-annotator-contrib Programmer's Guide: Defining New Annotators
+\section sec-ParticleAnnotator-contributor Developing new SBL Models
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 If the model SBL::Models::T_Generic_annotator does not provide the
