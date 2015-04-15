@@ -620,6 +620,7 @@ namespace SBL
     {  
       std::string f_name = prefix + "_surface_volumes.xml";
       std::ofstream out_xml(f_name.c_str());
+      out_xml << std::fixed;
       OutputArchive* xml = new OutputArchive(out_xml);
       if(Self::s_is_exact)
 	this->template report<Volume_restriction_oserialization_exact, 
