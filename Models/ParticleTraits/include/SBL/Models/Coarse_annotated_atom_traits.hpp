@@ -122,7 +122,7 @@ namespace SBL
        <Name_and_radius_annotator, Dynamic_annotator>                                                             Annotator_default;
 
       //! \brief Functor returning a weighted point representing the coarse atom.
-      struct Get_weighted_point_from_particle
+      struct Get_geometric_representation
       {
     
       public:
@@ -142,7 +142,7 @@ namespace SBL
 	  return Weighted_point(Point_3(P.x(), P.y(), P.z()), w);
 	}
 
-      };//end struct Get_weighted_point_from_particle
+      };//end struct Get_geometric_representation
 
     };//end class T_Coarse_annotated_atom_traits
 

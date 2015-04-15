@@ -42,14 +42,24 @@
 \section sec-ParticleTraits-user Using existing SBL models in Existing Applications
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-There is no command line option managed by the provided models of
-\sbl_ref_package{ParticleTraits}, so that end-users have no parameter
-to set programs using a model of \sbl_ref_package{ParticleTraits} are
+On the end-user standpoint, there is no option to be careful of when
+running a program using a model of
+\sbl_ref_package{ParticleTraits}. However, two programs of an
+application using two different models may have different output in
+two ways:
 
-There is nothing in particular to notice from the end-user point of
-view, since there is no run-time option to manage. The only thing to
-notice is that the output of existing programs may differ depending on
-the model used \sbl_ref_package{ParticleTraits}
+\li (i) the models represent different biophysical particle types
+(e.g. an atom and a residue represented by a pseudo-atom), so that the
+output will not have the same meaning in both programs.
+
+\li (ii) the models represent the same biophysical particle type, but
+they are saved and loaded differently, so that the output will have
+the same meaning in both programs, but the saved information for each
+particle will not be the same.
+
+When an application is instantiated with several models of
+\sbl_ref_package{ParticleTraits}, the name of the corresponding
+programs contains a key-word identifying the type of the particle.
 
 \section sec-ParticleTraits-developer Using existing SBL Models for New Applications
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
@@ -195,8 +205,24 @@ ESBTL::Molecular_atom without the hierarchical structure.
 
 \subsection particle-traits-models-system-label  Particles with system's label
 
-  \toblue{TODO}
-	    					 
+  As explained in the user's manual of the package
+  \sbl_ref_package{MolecularSystemLabelTraits}, when particles are
+  part of a molecular complex, the particles are associated to one of
+  the partner of the complex, or to interfacial water, or even to
+  extra particles. The class
+  SBL::Models::T_Particle_with_system_label\<\sbl_tparam{ParticleTraitsBase},
+  \sbl_tparam{PartnerLabelsTraits}, \sbl_tparam{MediatorLabelsTraits},
+  \sbl_tparam{ExtraLabelsTraits}, \sbl_tparam{IsSerializedLabel}\>
+  provides a type of particle enriched with a system's label. The
+  template parameters are in order:
+
+  \li the base traits class of particle from which is derived the enriched type of particle,
+
+  \li traits classes defining the labels for the partners, mediators and extra particles,
+
+  \li a boolean tag for saving the label with the particles in output files (default is false).
+
+				 
 \section sec-ParticleTraits-contributor Developing new SBL Models
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
@@ -211,9 +237,9 @@ ESBTL::Molecular_atom without the hierarchical structure.
   structure representing the particle and it can be either a new data
   structure or a simple typedef of an existing data structure,
 
-  \li the <em> Get_weighted_point_from_particle </em> type: it is a
-  functor returning a weighted point representing the particle (only
-  for the Space Filling Model group of applications).
+  \li the <em> Get_geometric_representation </em> type: it is a
+  functor returning the geometric representation of a particle (e.g a
+  3D point, or a 3D weighted point).
 
 \section sec-ParticleTraits-examples Examples
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}

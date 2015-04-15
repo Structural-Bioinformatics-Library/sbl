@@ -212,6 +212,24 @@ namespace SBL
 
     public:
 
+      //! \brief Functor returning a weighted point representing the atom.
+      struct Get_geometric_representation
+      {
+
+      public:
+
+	typedef typename GeometricKernel::Point_3          Point_3;
+
+      public:
+
+	template <class ParticleBase>
+	inline Point_3 operator()(const ParticleBase& A)const
+	{	
+	  return Point_3(A.x(), A.y(), A.z());
+	}
+
+      };//end struct Get_geometric_representation
+
       struct Default_atoms_builder
       {
     
