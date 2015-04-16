@@ -17,7 +17,9 @@ this partner.
 \sbl_end{blue}
 
 
-\section mol-system-label-traits-intro Introduction
+\section sec-MolecularSystemLabelsTraits-introduction  Introduction
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
 
    This package aims to define a C++ concept for a hierarchical
    decomposition of a molecular system.
@@ -99,7 +101,14 @@ this partner.
    mediators.
    \sbl_end{remark}
 
-\section mol-system-label-traits-requirements Requirements
+\section sec-MolecularSystemLabelsTraits-user Using existing SBL models in Existing Applications
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+\section sec-MolecularSystemLabelsTraits-developer Using existing SBL Models for New Applications
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+\section sec-MolecularSystemLabelsTraits-contributor Developing new SBL Models
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 Conceptually, one may see a set of labels as a directed graph --
 possibly not connected, representing the systems label forest of this
@@ -139,7 +148,10 @@ The C++ concept \sbl_ref_package{MolecularSystemLabelsTraits} defines all the re
 
 \todo{Explain the Loader Role and the class SBL::Models::T_Primitive_labels_loader}
 
-\section mol-system-label-traits-examples Examples
+
+\section sec-MolecularSystemLabelsTraits-examples Examples
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
 
 This section aims to provide three different examples of C++ models of
 \sbl_ref_package{MolecularSystemLabelsTraits} to show how to make such a
