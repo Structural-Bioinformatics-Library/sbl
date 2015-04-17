@@ -53,7 +53,7 @@ class Box_plotter_for_landscape_explorers:
         robjects.globalenv[r_name_concatenated] = robjects.FloatVector([])    
 
        # rcommand0 = "data_r <- data.frame("
-        all_plotted_variale_values = []
+        all_plotted_variable_values = []
         all_model_names_rep =[]
         for model_name in Box_plotter_for_landscape_explorers.model_names:
             x = [model_name]
@@ -65,11 +65,11 @@ class Box_plotter_for_landscape_explorers:
             
         i = 0
         x_R = robjects.Vector(all_model_names_rep)
-        var_name_x = "%s_%s" % (plotted_variable_name, start_index)
+        var_name_x = "algo_vec"
+        var_name_y = "%s_%s" % (plotted_variable_name, start_index)
         robjects.globalenv[var_name_x] = x_R
 
         y_R = robjects.Vector(all_plotted_variable_values)
-        var_name_y = "algo" % plotted_variable_name
         robjects.globalenv[var_name_y] = y_R
 
         rcommand0  =  "data_r<- data.frame(Algo = %s , %s = %s)" % (var_name_x, plotted_variable_name, var_name_y)
