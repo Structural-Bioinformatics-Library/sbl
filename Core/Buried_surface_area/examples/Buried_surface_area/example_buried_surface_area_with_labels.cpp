@@ -11,8 +11,6 @@
 
 //Annotations as radius
 #include <SBL/Models/Particle_annotator_collector.hpp>
-#include <SBL/Models/Radius_annotator_for_particles_with_annotated_name.hpp>
-#include <SBL/Models/Name_annotator_for_atoms.hpp>
 
 //BSA engine
 #include <SBL/CSB/Buried_surface_area.hpp>
@@ -24,9 +22,7 @@ typedef SBL::Models::T_Particle_with_system_label_traits<Particle_traits_base,
 							 SBL::Models::Extra_label_traits> Particle_traits;
 typedef SBL::Models::T_PDB_file_loader<Particle_traits::Molecular_system>                 PDB_file_loader;
 
-typedef SBL::Models::T_Name_annotator_for_atoms<>                                              Name_annotator;
-typedef SBL::Models::T_Radius_annotator_for_particles_with_annotated_name<Particle_traits::FT> Radius_annotator;
-typedef SBL::Models::T_Particle_annotator_collector<Name_annotator, Radius_annotator>          Annotations_loader;
+typedef Particle_traits::Annotator_default                                                Annotations_loader;
 
 typedef SBL::CSB::T_Buried_surface_area_with_labels<Particle_traits>                      Buried_surface_area;
 typedef Buried_surface_area::Alpha_complex                                                Alpha_complex;
@@ -50,8 +46,7 @@ int main(int argc, char *argv[]){
     annotator(atoms[i]);
 
   //Construct the alpha-complex from the atoms in the first molecular
-  //system, with an expanded radius of 1.4 A, corresponding to the
-  //Solvent Accessible Surface model.
+  //system
   Triangulation T;
   T.insert(atoms.begin(), atoms.end());
   Alpha_complex A(T);

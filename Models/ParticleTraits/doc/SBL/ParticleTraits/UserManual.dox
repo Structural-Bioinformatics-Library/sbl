@@ -206,7 +206,7 @@ ESBTL::Molecular_atom without the hierarchical structure.
 \subsection particle-traits-models-system-label  Particles with system's label
 
   As explained in the user's manual of the package
-  \sbl_ref_package{MolecularSystemLabelTraits}, when particles are
+  \sbl_ref_package{MolecularSystemLabelsTraits}, when particles are
   part of a molecular complex, the particles are associated to one of
   the partner of the complex, or to interfacial water, or even to
   extra particles. The class
@@ -226,7 +226,7 @@ ESBTL::Molecular_atom without the hierarchical structure.
 \section sec-ParticleTraits-contributor Developing new SBL Models
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-  The C++ concept \sbl_ref_package{ParticleTraits} has three requirements:
+  The C++ concept \sbl_ref_package{ParticleTraits} has five requirements:
 
   \li the <em> Geometric_kernel </em> type: it defines a number of
   geometric primitives for dealing with 3D geometric objects (in
@@ -239,10 +239,43 @@ ESBTL::Molecular_atom without the hierarchical structure.
 
   \li the <em> Get_geometric_representation </em> type: it is a
   functor returning the geometric representation of a particle (e.g a
-  3D point, or a 3D weighted point).
+  3D point, or a 3D weighted point),
+
+  \li it has to be serializable has mentioned in the Boost
+  Serialization library,
+
+  \li it has to be drawable has mentioned in the package \sbl_ref_package{Molecular_drawers}.
 
 \section sec-ParticleTraits-examples Examples
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+In the following we show an example of use of particle traits at the tree levels:
+
+-- which program of an application to use depending on the particle type you need.
+
+-- if such a program does not exist, create your own program with the particle type you need.
+
+-- if the particle type does not exist, create it.
+
+\todo
+
+\include Alpha_complex_of_molecular_model/example_alpha_complex_of_molecular_model_module.cpp
+
+\subsection sec-particle-annotator-examples-user Running a program with particles
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+The first example will show the differences between two programs of an
+application using two different models of the concept
+\sbl_ref_package{ParticleTraits}. Let consider the programs of the
+application \sbl_ref_package{Space_filling_model_interface}, that
+investigates the interfaces between two partners.
+
+\subsection sec-particle-annotator-examples-prog Instantiating particle traits
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+\subsection sec-particle-annotator-examples-dev Defining its own particle traits
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
 
 \sbl_end_package_user_manual{ParticleTraits}
 */
