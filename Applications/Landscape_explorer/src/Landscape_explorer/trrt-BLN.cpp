@@ -19,8 +19,8 @@
 #include <SBL/CADS/ANN_meta.hpp>
 
 //Explorer
-#include "TRRT_tree_with_quench.hpp"
-//#include "TRRT_tree.hpp"
+//#include "TRRT_tree_with_quench.hpp"
+#include "TRRT_tree.hpp"
 #include "Parameters_loader_for_landscape_explorer.hpp"
 #include "Acceptance_tests.hpp"
 #include "Sample_selectors.hpp"
@@ -139,7 +139,7 @@ typedef T_RRTGraphTraits<EL_sample, NT>                                         
 //typedef T_TRRT_tree_with_quench< RRT_representation_graph_traits,Height_evaluator, Quencher>                                                Landscape_rep;   
 
 //#else
-typedef T_TRRT_tree_with_quench< RRT_representation_graph_traits,Height_evaluator,Quencher>                                                Landscape_rep;   
+typedef T_TRRT_tree< RRT_representation_graph_traits,Height_evaluator>                                                Landscape_rep;   
 //#endif 
 
 typedef Stop_criterion_nb_samples         Stop_criterion_1;
@@ -156,7 +156,7 @@ typedef T_Landscape_explorer_workflow<Landscape_explorer_traits>                
 int main(int argc, char *argv[])
 {
 
-  Workflow workflow("trrt-BLN", "");
+  Workflow workflow("trrt-moveset-BLN", "");
   workflow.start(argc, argv);
 
   return 0;
