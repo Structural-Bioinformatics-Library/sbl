@@ -91,7 +91,7 @@ namespace SBL
        \tparam Point3  Representation of the center of a 3D sphere\, that should be constructible from its coordinates.
        }
     */
-    template <class Sphere3, class Point3>
+    template <class Sphere3, class Point3 = typename Sphere3::Point>
     class T_Spheres_3_file_loader : public SBL::Modules::Loader_base
     {
 

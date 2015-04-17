@@ -162,7 +162,7 @@ C++ model.
 The C++ model SBL::Models::One_label_traits provides one simple label. It
 does not call for any comment.
 
-\snippet "SBL/Models/One_label_traits.hpp" MolecularSystemLabelsTraits
+\include  "SBL/Models/One_label_traits.hpp" 
 
 \subsection mol-system-label-traits-examples-ig-label Hierarchy of labels
 
@@ -179,7 +179,7 @@ requirements of the Loader C++ concept, as explained in the package
 defining which are the chains in the input PDB file corresponding to
 the light and heavy chains.
 
-\snippet "SBL/Models/IG_label_traits.hpp" MolecularSystemLabelsTraits
+\include "SBL/Models/IG_label_traits.hpp" 
 
 \subsection mol-system-label-traits-examples-loaded-label Loaded labels
 
