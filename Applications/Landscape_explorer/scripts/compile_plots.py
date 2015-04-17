@@ -7,6 +7,7 @@ import re
 from optparse import OptionParser
 from Batch_manager import *
 from PALSE import *
+import numpy as np
 
 import rpy2.robjects as robjects
 
@@ -33,6 +34,7 @@ class Box_plotter_for_landscape_explorers:
 
         model_names = []
         for name in Box_plotter_for_landscape_explorers.model_names:
+            
             model_names.append(name.replace('-', '_'))
       
         rcommand = "library(ggplot2)"
@@ -50,8 +52,29 @@ class Box_plotter_for_landscape_explorers:
         r_name_concatenated = "%s_%d" % (plotted_variable_name, start_index)
         robjects.globalenv[r_name_concatenated] = robjects.FloatVector([])    
 
-        rcommand0 = "data_r <- data.frame("
+       # rcommand0 = "data_r <- data.frame("
+        all_plotted_variale_values = []
+        all_model_names_rep =[]
+        for model_name in Box_plotter_for_landscape_explorers.model_names:
+            x = [model_name]
+            nb_times = len(Box_plotter_for_landscape_explorers.data[model_name][start_index])
+            repeated_x = x * nb_times
+            all_model_names_rep.append(repeated_x)
+            all_plotted_variable_values.append(Box_plotter_for_landscape_explorers.data[model_name][start_index][plotted_variable_name])
+            
+            
         i = 0
+        x_R = robjects.Vector(all_model_names_rep)
+        var_name_x = "%s_%s" % (plotted_variable_name, start_index)
+        robjects.globalenv[var_name_x] = x_R
+
+        y_R = robjects.Vector(all_plotted_variable_values)
+        var_name_y = "algo" % plotted_variable_name
+        robjects.globalenv[var_name_y] = y_R
+
+        rcommand0  =  "data_r<- data.frame(Algo = %s , %s = %s)" % (var_name_x, plotted_variable_name, var_name_y)
+
+        """
         for model_name in Box_plotter_for_landscape_explorers.model_names:
             i += 1
             while len(Box_plotter_for_landscape_explorers.data[model_name][start_index][plotted_variable_name]) < 10:
@@ -61,11 +84,15 @@ class Box_plotter_for_landscape_explorers:
             rcommand0 += "Model= c(%s_%s_%d)" % (plotted_variable_name, model_name.replace('-', '_'), start_index)
             if i < len(Box_plotter_for_landscape_explorers.model_names):
                 rcommand0 += ", "   
-        rcommand0 += ")"      
+        rcommand0 += ")"    
+        """  
+        
+
+        
         print rcommand0
         print(robjects.r(rcommand0))
         
-        rcommand1 = "p1 <- ggplot(data = data_r, aes(x = \"Model\" , y = \"%s\"))" % (plotted_variable_name)
+        rcommand1 = "p1 <- ggplot(data = data_r, aes(x = \"Algo\" , y = \"%s\"))" % (plotted_variable_name)
         robjects.r(rcommand1)
 
         rcommand2 = "p2 <- p1 + geom_boxplot(aes(fill=factor()))"
