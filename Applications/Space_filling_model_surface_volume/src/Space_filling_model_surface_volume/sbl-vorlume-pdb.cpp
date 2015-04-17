@@ -3,9 +3,6 @@
 #include <SBL/Models/Default_annotated_atom_traits.hpp>
 #include <SBL/Models/PDB_file_loader.hpp>
 
-#include "Space_filling_model_surface_volume_traits.hpp"
-#include "Space_filling_model_surface_volume_workflow.hpp"
-
 typedef SBL::Models::Default_annotated_atom_with_epick_traits             Particle_traits;
 typedef SBL::Models::T_PDB_file_loader<Particle_traits::Molecular_system> Particles_loader;
 typedef Particle_traits::Annotator_default                                Particle_annotator;
@@ -20,10 +17,13 @@ struct Particles_builder
   }
 };//end struct Particles_builder
 
+#include "Space_filling_model_surface_volume_traits.hpp"
+#include "Space_filling_model_surface_volume_workflow.hpp"
+
 typedef T_Space_filling_model_surface_volume_traits<Particle_traits, Particles_loader,
 						    Particle_annotator, Particles_builder>  Traits;
 //hierarchical used for skipping useless info on particles in the xml file
-//typedef T_Space_filling_model_surface_volume_workflow<Traits, boost::archive::xml_oarchive>  Workflow;
+//typedef T_Space_filling_model_surface_volume_workflow<Traits>                             Workflow;
 typedef T_Space_filling_model_surface_volume_workflow
 <Traits, SBL::IO::T_Hierarchical_serialization_xml_oarchive<Traits::Alpha_complex::Vertex> > Workflow;
 

@@ -4,9 +4,6 @@
 #include <SBL/Models/Spheres_3_file_loader.hpp>
 #include <SBL/Models/Geometric_particle_traits.hpp>
 
-#include "Space_filling_model_surface_volume_traits.hpp"
-#include "Space_filling_model_surface_volume_workflow.hpp"
-
 
 typedef CGAL::Exact_predicates_inexact_constructions_kernel                  K;
 typedef SBL::Models::T_Geometric_particle_traits<K>                          Particle_traits;
@@ -22,9 +19,12 @@ struct Particles_builder
   }
 };
 
+#include "Space_filling_model_surface_volume_traits.hpp"
+#include "Space_filling_model_surface_volume_workflow.hpp"
+
 typedef T_Space_filling_model_surface_volume_traits<Particle_traits, Particles_loader, 
 						    Particle_annotator,  Particles_builder> Traits;
-typedef T_Space_filling_model_surface_volume_workflow<Traits, boost::archive::xml_oarchive> Workflow;
+typedef T_Space_filling_model_surface_volume_workflow<Traits>                               Workflow;
 
 int main(int argc, char *argv[])
 {
