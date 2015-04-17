@@ -261,7 +261,7 @@ In the following we show an example of use of particle traits at the tree levels
 
 \include Alpha_complex_of_molecular_model/example_alpha_complex_of_molecular_model_module.cpp
 
-\subsection sec-particle-annotator-examples-user Running a program with particles
+\subsection sec-ParticleTraits-examples-user Running a program with particles
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 The first example will show the differences between two programs of an
@@ -294,7 +294,7 @@ decorated with the information contained in the input PDB file. For
 \vorlumeexetxt, the output files will be minimalist since only
 geometric information is contained in the input plain text file.
 
-\subsection sec-particle-annotator-examples-prog Instantiating particle traits
+\subsection sec-ParticleTraits-examples-prog Instantiating particle traits
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 This second example shows the simple ".cpp" file of the executable
@@ -337,7 +337,7 @@ Note that all the models of the concept
 \sbl_ref_package{ParticleTraits} that are provided have a type
 Annotator_default, so that this definition remains unchanged.
 
-\subsection sec-particle-annotator-examples-dev Defining its own particle traits
+\subsection sec-ParticleTraits-examples-dev Defining its own particle traits
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 This third example shows the model
@@ -358,7 +358,7 @@ There is an additional type
 SBL::Models::T_Geometric_particle_traits::Annotator_default that is
 not a requirement but that is used for simplifying the code when
 instantiating an application with several models of
-\sbl_ref_packag{ParticleTraits}.
+\sbl_ref_package{ParticleTraits}.
 
 
 \sbl_end_package_user_manual{ParticleTraits}
