@@ -267,14 +267,98 @@ In the following we show an example of use of particle traits at the tree levels
 The first example will show the differences between two programs of an
 application using two different models of the concept
 \sbl_ref_package{ParticleTraits}. Let consider the programs of the
-application \sbl_ref_package{Space_filling_model_interface}, that
-investigates the interfaces between two partners.
+application \sbl_ref_package{Space_filling_model_surface_volume}, that
+computes the volume and the surface area of an input molecule. The
+input molecule may be stored in files with different formats, as the
+PDB file format, or as a simple list of 3D spheres in a plain text
+file. Depending on the format, the way to load and to represent a
+particle will not be the same, so that two executables are provided:
+
+\li \vorlumeexepdb will load a PDB file, build the particles from the
+loaded atoms, and annotate the particles with default or loaded radii;
+
+\verbatim
+sbl-vorlume-pdb.exe -v -c -f demos/data/1vfb.pdb
+\endverbatim
+
+\li \vorlumeexetxt will load a plain text file and build the particles
+from the 3D spheres listed in the input file.
+
+\verbatim
+sbl-vorlume-txt.exe -v -c -f demos/data/spheres.txt
+\endverbatim
+
+The amount of information contained in a PDB file being more
+important, the output files of \vorlumeexepdb will be naturally
+decorated with the information contained in the input PDB file. For
+\vorlumeexetxt, the output files will be minimalist since only
+geometric information is contained in the input plain text file.
 
 \subsection sec-particle-annotator-examples-prog Instantiating particle traits
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
+This second example shows the simple ".cpp" file of the executable
+\vorlumeexepdb, and explains how to use different models of
+\sbl_ref_package{ParticleTraits} for this application:
+
+\include "sbl-vorlume-pdb.cpp"
+
+The first lines define the models used in \vorlumeexepdb for :
+
+\li representing the particles using a default model provided by the
+SBL (see SBL::Models::Default_annotated_atom_with_epick_traits),
+
+\li loading atoms from a PDB file (see SBL::Models::T_PDB_file_loader),
+
+\li annotating the particles using default annotator for this type of
+particle (see SBL::Models::T_Default_annotated_atom_traits::Annotator_default),
+
+\li building the particles from the loaded atoms.
+
+Then the next lines define the Traits class of the application and its
+Workflow, and then the main function running the program.
+
+The important part here are the first lines, and in particular the
+definition of the Particle_traits type: if one wants to use another
+model of the concept \sbl_ref_package{ParticleTraits}, he will have
+to:
+
+\li replace the definition of the type Particle_traits with its own
+type,
+
+\li possibly replace the definition of Particles_loader if the
+corresponding particle type is not constructible from atoms loaded
+from a PDB file,
+
+\li possibly replace the definition of Particles_builder if the
+particles have to be constructed in a different way.
+
+Note that all the models of the concept
+\sbl_ref_package{ParticleTraits} that are provided have a type
+Annotator_default, so that this definition remains unchanged.
+
 \subsection sec-particle-annotator-examples-dev Defining its own particle traits
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+This third example shows the model
+SBL::Models::T_Geometric_particle_traits of the concept
+\sbl_ref_package{ParticleTraits} representing a particle as a simple
+3D geometric object (a weighted point by default):
+
+\include "Geometric_particle_traits.hpp"
+
+While the three main types discussed in section \ref
+sec-ParticleTraits-contributor are defined in this header file, the
+serialization of the default type (the weighted point) is included
+from another header file (SBL/IO/Weighted_point_serialize.hpp), and
+the weighted-points are by default drawable using the package
+\sbl_ref_package{Molecular_drawers}.
+
+There is an additional type
+SBL::Models::T_Geometric_particle_traits::Annotator_default that is
+not a requirement but that is used for simplifying the code when
+instantiating an application with several models of
+\sbl_ref_packag{ParticleTraits}.
 
 
 \sbl_end_package_user_manual{ParticleTraits}

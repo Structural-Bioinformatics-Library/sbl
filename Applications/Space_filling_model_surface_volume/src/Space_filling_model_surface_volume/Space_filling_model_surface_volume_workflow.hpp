@@ -76,7 +76,7 @@ class T_Space_filling_model_surface_volume_workflow;
    
    }
 */
-template <class Traits, class OutputArchive>
+template <class Traits, class OutputArchive = boost::archive::xml_oarchive>
 class T_Space_filling_model_surface_volume_workflow
 {
 
@@ -84,7 +84,7 @@ class T_Space_filling_model_surface_volume_workflow
 
 public:
 
-  //! \copydoc T_Space_filling_model_surface_volume_traits::ParticleAnnotator  
+  //! \copydoc T_Space_filling_model_surface_volume_traits::Particle_annotator  
   typedef typename Traits::Particle_annotator                                             Particle_annotator;
 
   //! \copydoc T_Space_filling_model_surface_volume_traits::Particles_loader  
