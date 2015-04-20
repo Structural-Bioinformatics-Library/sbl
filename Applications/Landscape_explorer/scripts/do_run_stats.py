@@ -280,8 +280,8 @@ class Landscape_explorer_analyser:
         print("Rename and group output samples (and minima)")
         cmd = "%s -D \"%s/*\" -o %s/%s" % (self.__customize_name_script_path__, directory, directory, model_name)
         print(cmd)
-        if not print_mode:
-            os.system(cmd)
+        #if not print_mode:
+        #    os.system(cmd)
 
         #2 If necessary, quench samples to make minima file
         if quench:
