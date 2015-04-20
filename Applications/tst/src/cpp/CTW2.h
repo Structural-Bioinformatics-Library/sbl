@@ -139,6 +139,141 @@ public:
 
     }
 
+    
+    void reinitSEQCT(bool switching, int alphabet_size, bool removeGlobal, bool knownroot, typename Point_Cloud::P0Dist_T & p0Dist, int regT){
+      int iter_max = mixture_model.size();
+      for(int i=0; i<iter_max; i++) {
+          mixture_model[i].tree.initialize_SEQCT(switching,alphabet_size, removeGlobal, knownroot, p0Dist, (regression_type) regT);
+          mixture_model[i].posterior_weight[switching]=WP(1)/WP(iter_max);
+      }
+
+    }
+    
+    //switch and reset when detection occurs
+    void driftSwitchTest(Point_Cloud & pc, std::ofstream & ofs,size_type delta, typename Point_Cloud::P0Dist_T & p0Dist, double alpha){
+      
+      int regT = HISTO;
+      bool switching = true;
+      int alphabet_size = 2;
+      bool removeGlobal = false;
+      bool knownroot = true;
+      
+      
+      int iter_max = mixture_model.size();
+
+      vector<size_type> total_counters(2,0);
+      
+      //initialize trees and posterior for each tree
+      reinitSEQCT(switching,alphabet_size,removeGlobal,knownroot,p0Dist, regT);
+      
+      
+      WP seq_prob_CT_2 = 1;
+      WP seq_prob_P0 = 1;
+
+      double cum_gain=0;
+
+      
+      Point_cloud::size_type stopping_time;
+      Point_cloud::iterator last_break=pc.get_begin();
+      
+      //ofs<<"b1"<<"\t"<<"b2"<<"\t"<<"log_pvalue"<<std::endl;
+      
+      ofs<<alpha<<std::endl;
+      
+      for(typename Point_cloud::iterator it= pc.get_begin(); it!=pc.get_end(); it++) {
+
+          Point_d & ctxt = it->template get<0>();
+          Sym_Type & sym = it->template get<3>();
+
+        
+          WP sym_prob_trees_mixture=0;
+          //MIX USING POSTERIOR
+          for(int i=0; i<iter_max; i++) {
+              WP sym_prob=mixture_model[i].tree.CT_prob_symbol(switching,true, ctxt,sym);
+              sym_prob_trees_mixture+=sym_prob*mixture_model[i].posterior_weight[switching];
+
+          }
+
+          WP P0prob_sym=p0Dist[it->template get<3>()];
+
+          seq_prob_P0 *= P0prob_sym;
+
+          double gain=log2(sym_prob_trees_mixture)-log2(P0prob_sym);
+          cum_gain+=gain;
+
+          //it->template get<6>().push_back(gain);
+
+//           ofs2<<it->template get<0>()<< " " << it->template get<3>()<<" "
+//                   <<P0prob_sym<<" "
+//                   <<sym_prob_trees_mixture<<endl;
+// 
+//           ofs<<it->template get<0>()<< " " << it->template get<3>()<<" "
+//                   <<gain<<endl;
+          
+
+          seq_prob_CT_2*=sym_prob_trees_mixture;
+
+          //refTotal/total_prob<=alpha
+          double log_pvalue=(seq_prob_P0/seq_prob_CT_2).getLog2();
+          
+          total_counters[sym]++;
+
+          // - outputs p-value and [a,b] 
+          size_type b1= total_counters[0];
+          size_type b2= delta+total_counters[1];
+          
+      
+          int change= log_pvalue <= log2(alpha);
+          
+          ofs<<b1<<"\t"<<b2<<"\t"<<log_pvalue<<"\t"<<change<< std::endl;
+          std::cout<<b1<<"\t"<<b2<<"\t"<<log_pvalue<<"\t"<<change<< std::endl;
+
+          
+          if( change) {
+              stopping_time=it-last_break;
+              std::cout<<"breaking at "<<stopping_time<<std::endl;
+              
+              //reinitialize everything
+              last_break=it;
+              seq_prob_CT_2 = 1;
+              seq_prob_P0 = 1;
+              cum_gain=0;
+              
+              //initialize trees and posterior for each tree
+              reinitSEQCT(switching,alphabet_size,removeGlobal,knownroot,p0Dist, regT);
+
+              
+              
+          }else{
+
+            //UPDATE POSTERIOR WEIGHT
+            WP acc=0;
+            for(int i=0; i<iter_max; i++) {
+                mixture_model[i].posterior_weight[switching]=
+                    mixture_model[i].tree.get_root()->prob[switching] / WP(iter_max);
+                acc+=mixture_model[i].posterior_weight[switching];
+            }
+            for(int i=0; i<iter_max; i++)
+                mixture_model[i].posterior_weight[switching]/=acc;
+
+          }
+      }
+    }
+      
+
+      
+       
+
+        
+
+        
+      
+      
+      
+    
+    
+
+    
 
     //dr_counters in trees are assumed to be 0
     void driftTest(Point_Cloud & pc, std::ofstream & ofs, size_type window_size,size_type buffer_size,typename Point_Cloud::P0Dist_T & p0Dist){

@@ -124,8 +124,8 @@ protected:
   
   bool hard_clustering_natural;
   
-  double window_size;
-  double buffer_size;
+  int window_size;
+  int buffer_size;
   
 public:
 

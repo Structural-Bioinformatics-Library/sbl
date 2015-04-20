@@ -129,8 +129,8 @@ void Application_manager_blind::parse_command_line(int argc, char *argv[])
 
       ("naturalHardClustering,N","Use natural weights for hard clustering (with -T option). Otherwise use uniform weights for creation,accretion,merge shapes.")
 
-      ("window_size,w", boost_po::value<float>()->implicit_value(0.f), "window size. Value >0 : enables concept drift detection based on sequence given in filenamez. default: 0. no sliding window.")
-      ("buffer_size,b", boost_po::value<float>()->implicit_value(0.f), "buffer size. default: 0. no buffer")
+      ("window_size,w", boost_po::value<int>()->implicit_value(0), "window size. Value >0 : enables concept drift detection based on sequence given in filenamez. default: 0. no sliding window.")
+      ("buffer_size,b", boost_po::value<int>()->implicit_value(0), "buffer size. default: 0. no buffer")
       
       
       ;
@@ -468,10 +468,11 @@ void Application_manager_blind::parse_command_line(int argc, char *argv[])
     }
       
     if(vm.count("window_size"))
-      window_size = vm["window_size"].as<float>();
+      window_size = vm["window_size"].as<int>();
+
       
     if(vm.count("buffer_size"))
-      buffer_size = vm["buffer_size"].as<float>();
+      buffer_size = vm["buffer_size"].as<int>();
     
     
     if(vm.count("filenamez") && nperm>0){
@@ -1981,7 +1982,10 @@ void Application_manager_blind::drift_detection_application() {
 
     std::ofstream ofs(ofilename1.c_str());                            
                              
-    ctw2.driftTest(pc, ofs,window_size,buffer_size,P0Dist);
+    if(window_size>0)
+      ctw2.driftTest(pc, ofs,window_size,buffer_size,P0Dist);
+    else 
+      ctw2.driftSwitchTest(pc, ofs, buffer_size,P0Dist, alpha );
 
 
 
@@ -1991,7 +1995,7 @@ void Application_manager_blind::run_application()
 {
 //    if(!input_tree_fname.empty())
 //        pruning_application();
-    if(!if_namez.empty() && window_size>0){
+    if(!if_namez.empty() && buffer_size>0){
     
       drift_detection_application();
 
