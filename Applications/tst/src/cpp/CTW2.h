@@ -170,7 +170,7 @@ public:
       WP seq_prob_CT_2 = 1;
       WP seq_prob_P0 = 1;
 
-      double cum_gain=0;
+      //double cum_gain=0;
 
       
       Point_cloud::size_type stopping_time;
@@ -198,8 +198,8 @@ public:
 
           seq_prob_P0 *= P0prob_sym;
 
-          double gain=log2(sym_prob_trees_mixture)-log2(P0prob_sym);
-          cum_gain+=gain;
+          //double gain=log2(sym_prob_trees_mixture)-log2(P0prob_sym);
+          //cum_gain+=gain;
 
           //it->template get<6>().push_back(gain);
 
@@ -237,15 +237,28 @@ public:
               last_break=it;
               seq_prob_CT_2 = 1;
               seq_prob_P0 = 1;
-              cum_gain=0;
+              //cum_gain=0;
               
               //initialize trees and posterior for each tree
               reinitSEQCT(switching,alphabet_size,removeGlobal,knownroot,p0Dist, regT);
 
-              
+              //consume b2-b1 symbols 0 and the corresponding symbols 1
+              size_type to_consume=b2-b1;
+              while((to_consume>0) && ((it+1)!=pc.get_end())){
+                Sym_Type & sym2 = (++it)->template get<3>();
+                if(sym2==0)
+                  --to_consume;
+                total_counters[sym2]++;
+              }
               
           }else{
 
+            if(log_pvalue>0){
+              //reset cumulated probs
+              seq_prob_CT_2 = 1;
+              seq_prob_P0 = 1;
+            }
+            
             //UPDATE POSTERIOR WEIGHT
             WP acc=0;
             for(int i=0; i<iter_max; i++) {
