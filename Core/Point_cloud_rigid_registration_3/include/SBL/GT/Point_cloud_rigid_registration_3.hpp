@@ -256,7 +256,7 @@ namespace SBL
 	  points_2.push_back(Point_3(x, y, z));
 	}
 
-      return (*this)(points_1, points_2);
+      return (*this)(points_1, points_2, out);
     }
   
   }//end namespace GT
