@@ -208,14 +208,9 @@ namespace SBL
 
       //6. rotates X to Y, and translates it back from the centroid of Y
       Matrix U_X = U*X; // 2nd struct transformed 
-      FT distance = 0.;
       for(unsigned i = 0; i < x.size(); i++)
-	{
-	  std::vector<typename PointContainer1::value_type::R::FT> coordinates;
-	  for(unsigned j = 0; j < dimension; j++)
-	    coordinates.push_back(reverse_converter_1(U_X(j, i)) + centroid_y[j]);
-	  *out = typename PointContainer1::value_type(coordinates[0], coordinates[1], coordinates[2]);
-	}
+	for(unsigned j = 0; j < dimension; j++)
+	  *out = reverse_converter_1(U_X(j, i)) + centroid_y[j];
 
       return out;
     }
