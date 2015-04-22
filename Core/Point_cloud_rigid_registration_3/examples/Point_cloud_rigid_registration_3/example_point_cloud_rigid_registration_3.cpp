@@ -32,12 +32,12 @@ int main(int argc, char *argv[])
   in.close();
 
   Point_cloud_rigid_registration_3 registration;
-  std::vector<Point_3> points_registered;
+  std::vector<K::FT> points_registered;
 
   registration(points, points, std::back_inserter(points_registered));
   K::FT d = 0;
   for(unsigned i = 0;i < points.size(); i++)
-    d += (points[i] - points_registered[i]).squared_length()/(K::FT)points.size();
+    d += (points[i] - Point_3(points_registered[3*i], points_registered[3*i + 1], points_registered[3*i + 2])).squared_length()/(K::FT)points.size();
   std::cout << "Self Registration: " << d << std::endl;
 
   std::vector<Point_3> points_translated;
@@ -48,7 +48,7 @@ int main(int argc, char *argv[])
   registration(points, points_translated, std::back_inserter(points_registered));
   d = 0;
   for(unsigned i = 0;i < points.size(); i++)
-    d += (points[i] - points_registered[i]).squared_length()/(K::FT)points.size();
+    d += (points[i] - Point_3(points_registered[3*i], points_registered[3*i + 1], points_registered[3*i + 2])).squared_length()/(K::FT)points.size();
   std::cout << "Translated Registration: " << d << std::endl;
 
   std::vector<Point_3> points_rotated;
@@ -63,7 +63,7 @@ int main(int argc, char *argv[])
   registration(points, points_rotated, std::back_inserter(points_registered));
   d = 0;
   for(unsigned i = 0;i < points.size(); i++)
-    d += (points[i] - points_registered[i]).squared_length()/(K::FT)points.size();
+    d += (points[i] - Point_3(points_registered[3*i], points_registered[3*i + 1], points_registered[3*i + 2])).squared_length()/(K::FT)points.size();
   std::cout << "Rotated Registration: " << d << std::endl;
 
   std::vector<Point_3> points_transformed;
@@ -74,7 +74,7 @@ int main(int argc, char *argv[])
   registration(points, points_transformed, std::back_inserter(points_registered));
   d = 0;
   for(unsigned i = 0;i < points.size(); i++)
-    d += (points[i] - points_registered[i]).squared_length()/(K::FT)points.size();
+    d += (points[i] - Point_3(points_registered[3*i], points_registered[3*i + 1], points_registered[3*i + 2])).squared_length()/(K::FT)points.size();
   std::cout << "Rotated and Translated Registration: " << d << std::endl;
 
   std::vector<Point_3> points_unordered(points.begin(), points.end());
@@ -84,7 +84,7 @@ int main(int argc, char *argv[])
   registration(points, points_unordered, std::back_inserter(points_registered));
   d = 0;
   for(unsigned i = 0;i < points.size(); i++)
-    d += (points[i] - points_registered[i]).squared_length()/(K::FT)points.size();
+    d += (points[i] - Point_3(points_registered[3*i], points_registered[3*i + 1], points_registered[3*i + 2])).squared_length()/(K::FT)points.size();
   std::cout << "Unordered Registration: " << d << std::endl;
 
   return 0;
