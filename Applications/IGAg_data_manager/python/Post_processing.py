@@ -309,7 +309,7 @@ class  Partners_inferencer(object):
         self.check_chains_number()
         # prepare and run Intervor
         intervor = Intervor_handler.Intervor_handler()
-        intervor_options = "-l -v"
+        intervor_options = "-l -v -p 4"
 
         # prepare output directory
         if not os.path.isdir(temp_dir_name):
