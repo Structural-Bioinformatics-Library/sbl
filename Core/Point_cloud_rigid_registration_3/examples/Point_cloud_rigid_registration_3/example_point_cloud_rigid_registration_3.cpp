@@ -10,11 +10,11 @@
 
 //typedef CGAL::Cartesian<double> K;
 //typedef CGAL::Cartesian<CGAL::Interval_nt<false> > K;
-//typedef CGAL::Cartesian<CGAL::Gmpq> K;
+typedef CGAL::Cartesian<CGAL::Gmpq> K;
 //typedef CGAL::Exact_predicates_inexact_constructions_kernel K;
-typedef CGAL::Exact_predicates_exact_constructions_kernel K;
+//typedef CGAL::Exact_predicates_exact_constructions_kernel K;
 typedef K::Point_3              Point_3;
-typedef GT::T_Point_cloud_rigid_registration_3<> Point_cloud_rigid_registration_3;
+typedef SBL::GT::T_Point_cloud_rigid_registration_3<> Point_cloud_rigid_registration_3;
 
 int main(int argc, char *argv[])
 {
@@ -31,17 +31,25 @@ int main(int argc, char *argv[])
     }
   in.close();
 
-  Point_cloud_rigid_registration_3 distance;
+  Point_cloud_rigid_registration_3 registration;
+  std::vector<Point_3> points_registered;
 
-  std::cout << "Self Distance: "
-	    << distance(points, points) << std::endl;
+  registration(points, points, std::back_inserter(points_registered));
+  K::FT d = 0;
+  for(unsigned i = 0;i < points.size(); i++)
+    d += (points[i] - points_registered[i]).squared_length()/(K::FT)points.size();
+  std::cout << "Self Registration: " << d << std::endl;
 
   std::vector<Point_3> points_translated;
   for(unsigned i = 0; i < points.size(); i++)
     points_translated.push_back(Point_3(points[i].x() + 1, points[i].y(), points[i].z()));
 
-  std::cout << "Translated Distance: "
-	    << distance(points, points_translated) << std::endl;
+  points_registered.clear();
+  registration(points, points_translated, std::back_inserter(points_registered));
+  d = 0;
+  for(unsigned i = 0;i < points.size(); i++)
+    d += (points[i] - points_registered[i]).squared_length()/(K::FT)points.size();
+  std::cout << "Translated Registration: " << d << std::endl;
 
   std::vector<Point_3> points_rotated;
   for(unsigned i = 0; i < points.size(); i++)
@@ -50,21 +58,34 @@ int main(int argc, char *argv[])
       K::FT y = std::sin(CGAL_PI/4)*points[i].x() + std::cos(CGAL_PI/4)*points[i].y();
       points_rotated.push_back(Point_3(x, y, points[i].z()));
     }
-  std::cout << "Rotated Distance: "
-	    << distance(points, points_rotated) << std::endl;
+
+  points_registered.clear();
+  registration(points, points_rotated, std::back_inserter(points_registered));
+  d = 0;
+  for(unsigned i = 0;i < points.size(); i++)
+    d += (points[i] - points_registered[i]).squared_length()/(K::FT)points.size();
+  std::cout << "Rotated Registration: " << d << std::endl;
 
   std::vector<Point_3> points_transformed;
   for(unsigned i = 0; i < points_rotated.size(); i++)
     points_transformed.push_back(Point_3(points_rotated[i].x() + 1, points_rotated[i].y(), points_rotated[i].z()));
 
-  std::cout << "Rotated and Translated Distance: "
-	    << distance(points,	points_transformed) << std::endl;
+  points_registered.clear();
+  registration(points, points_transformed, std::back_inserter(points_registered));
+  d = 0;
+  for(unsigned i = 0;i < points.size(); i++)
+    d += (points[i] - points_registered[i]).squared_length()/(K::FT)points.size();
+  std::cout << "Rotated and Translated Registration: " << d << std::endl;
 
   std::vector<Point_3> points_unordered(points.begin(), points.end());
   std::random_shuffle(points_unordered.begin(), points_unordered.end());
 
-  std::cout << "Unordered Distance: "
-	    << distance(points, points_unordered) << std::endl;
+  points_registered.clear();
+  registration(points, points_unordered, std::back_inserter(points_registered));
+  d = 0;
+  for(unsigned i = 0;i < points.size(); i++)
+    d += (points[i] - points_registered[i]).squared_length()/(K::FT)points.size();
+  std::cout << "Unordered Registration: " << d << std::endl;
 
   return 0;
 }
