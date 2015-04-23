@@ -492,7 +492,7 @@ namespace SBL
 	inline bool set_options(boost::program_options::options_description& options)const
 	{
 	  options.add_options()
-	    ("loaded-labels",boost::program_options::value<std::string>(&Primitive_label_classifier::s_labels_file_name),"Specification file name for loaded labels");
+	    ("domain-labels",boost::program_options::value<std::string>(&Primitive_label_classifier::s_labels_file_name),"Specification file name for domain labels");
 	  return true;
 	}
 
