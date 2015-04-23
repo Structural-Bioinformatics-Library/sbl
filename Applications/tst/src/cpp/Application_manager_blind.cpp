@@ -1977,16 +1977,22 @@ void Application_manager_blind::drift_detection_application() {
     
     if(window_size>0)
     {
-      Point_cloud::size_type shiftForIntervals = 0;
+      ofs<<"a1"<<"\t"<<"b1"<<"\t"<<"a2"<<"\t"<<"b2"<<"\t"<<"log_pvalue"<<std::endl;
+      std::vector<Point_cloud::size_type> shiftForIntervals;
+      shiftForIntervals.push_back(0);
+      shiftForIntervals.push_back(window_size+buffer_size);
       while(pc.get_size()>0){
         std::cout<<"BUILDING TREES using up to max_z_samples (could be less if not enough)"<<std::endl;
         //build trees 
         
         ///TODO: make a copy from first segment of pc to pcz to pass to buildTrees
-        ctw2.buildTrees(res,pc,iter_max,delta,split_size_threshold);
+        pcz.copyFrom(pc,max_z_samples);
+        ctw2.buildTrees(res,pcz,iter_max,delta,split_size_threshold);
   
         std::pair<Point_cloud::iterator,Point_cloud::size_type> it_toConsume = ctw2.driftTest(pc, ofs,window_size,buffer_size,P0Dist,alpha,shiftForIntervals);
-        shiftForIntervals = pc.resizeConsume(it_toConsume.first,it_toConsume.second);
+        std::vector<Point_cloud::size_type> shiftForIntervalsAux = pc.resizeConsume(it_toConsume.first,it_toConsume.second);
+        shiftForIntervals[0]+=shiftForIntervalsAux[0];
+        shiftForIntervals[1]+=shiftForIntervalsAux[1];
       }
     }
     
@@ -2005,7 +2011,7 @@ void Application_manager_blind::run_application()
 {
 //    if(!input_tree_fname.empty())
 //        pruning_application();
-    if(!if_namez.empty() && buffer_size>0){
+    if(!if_nameD.empty() && buffer_size>0){
     
       drift_detection_application();
 

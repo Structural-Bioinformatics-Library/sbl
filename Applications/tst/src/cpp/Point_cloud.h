@@ -320,7 +320,11 @@ public:
   void assign_id_to_points();
   
   //starts from it and consumes toConsume symbols 0
-  size_type resizeConsume(iterator it,size_type toConsume);
+  std::vector<size_type> resizeConsume(iterator it,size_type toConsume);
+  
+  //first erase everything, then copy from from to this
+  void copyFrom(T_point_cloud & from, size_type max_samples);
+  
   
 };
 
@@ -328,25 +332,42 @@ public:
 // Implementation
 //i===============================================================================
 
+//first erase everything, then copy from from to this
+template <class Kernel>
+void T_point_cloud<Kernel>::copyFrom(T_point_cloud<Kernel> & from, size_type max_samples){
+  points.clear();
+  points.reserve(max_samples);
+  
+  for(iterator it=from.get_begin();(it!=from.get_end())&&(max_samples>0);it++,max_samples--)
+    points.push_back(*it);
+  
+}
+
+
+
 //starts from it and consumes toConsume symbols 0
 template <class Kernel>
-typename T_point_cloud<Kernel>::size_type T_point_cloud<Kernel>::resizeConsume(iterator it,size_type toConsume){
-  size_type shift=0;
+std::vector<typename T_point_cloud<Kernel>::size_type> T_point_cloud<Kernel>::resizeConsume(iterator it,size_type toConsume){
+  std::vector<size_type> shift(2,0);
+
+  shift[0]=toConsume;
+  shift[1]=0;
   while((toConsume>0) && (it!=this->get_end())){
     Sym_Type & sym2 = (it++)->template get<3>();
-    ++shift;
     if(sym2==0)
       --toConsume;
+    else
+      shift[1]++;
   }  
   
   vect newVec;
   size_type remainingSize = this->get_end()-it; 
   newVec.reserve(remainingSize);
   std::copy(it,this->get_end(),std::back_inserter(newVec));
-  points.resize(0);
+  points.clear();
   points.reserve(remainingSize);
   std::copy(newVec.begin(),newVec.end(),std::back_inserter(points));
-  
+   
   return shift;
     
 }

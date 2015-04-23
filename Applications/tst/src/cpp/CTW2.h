@@ -289,7 +289,7 @@ public:
     
 
     //dr_counters in trees are assumed to be 0
-    std::pair<Point_cloud::iterator,size_type> driftTest(Point_Cloud & pc, std::ofstream & ofs, size_type window_size,size_type buffer_size,typename Point_Cloud::P0Dist_T & p0Dist, double alpha, size_type shiftForIntervals){
+    std::pair<Point_cloud::iterator,size_type> driftTest(Point_Cloud & pc, std::ofstream & ofs, size_type window_size,size_type buffer_size,typename Point_Cloud::P0Dist_T & p0Dist, double alpha, std::vector<size_type> & shiftForIntervals){
       unsigned pc_window = 2*window_size;
       CGAL_precondition(pc.get_size()>=pc_window);
       
@@ -308,10 +308,11 @@ public:
       
       WP p0Prob(1.);
                        
-      ofs<<"a1"<<"\t"<<"b1"<<"\t"<<"a2"<<"\t"<<"b2"<<"\t"<<"log_pvalue"<<std::endl;
+      
       
       typename Point_cloud::iterator it;
       size_type to_consume=0;
+      size_type a1,a2,b1,b2;
       for(it= pc.get_begin(); it!=pc.get_end(); it++) { 
         //update counters in tree
         Point_d & ctxt = it->template get<0>();
@@ -360,10 +361,10 @@ public:
         }
         
         // - outputs p-value and [a,b] 
-        size_type a1= 1 + counters_before_window[0] + shiftForIntervals;
-        size_type a2= 1 + window_size+buffer_size+counters_before_window[1] + shiftForIntervals;
-        size_type b1= total_counters[0] + shiftForIntervals;
-        size_type b2= window_size+buffer_size+total_counters[1] + shiftForIntervals;
+        a1= 1 + counters_before_window[0] + shiftForIntervals[0];
+        a2= 1 + counters_before_window[1] + shiftForIntervals[1];
+        b1= total_counters[0] + shiftForIntervals[0];
+        b2= total_counters[1] + shiftForIntervals[1];
         
         double log_pvalue = (p0Prob/ctwProb).getLog2();
         
@@ -378,6 +379,8 @@ public:
         
       }
       
+      shiftForIntervals[0] = b1;
+      shiftForIntervals[1] = b2;
       return make_pair(it,to_consume);
       
     }
