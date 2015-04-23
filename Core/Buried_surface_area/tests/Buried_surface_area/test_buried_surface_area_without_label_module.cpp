@@ -3,7 +3,7 @@
 //Load a PDB file
 #include <SBL/Models/PDB_file_loader.hpp>
 //Particles definition: a simple atom
-#include <SBL/Models/Default_annotated_atom_traits.hpp>
+#include <SBL/Models/Atom_with_flat_info_and_annotations_traits.hpp>
 
 //Annotations as radius
 #include <SBL/Models/Particle_annotator_collector.hpp>
@@ -23,7 +23,7 @@
 class Traits
 {
 public:
-  typedef SBL::Models::Default_annotated_atom_with_epick_traits                   Particle_traits;
+  typedef SBL::Models::Atom_with_flat_info_and_annotations_traits_epick                   Particle_traits;
   typedef SBL::Models::T_PDB_file_loader<Particle_traits::Molecular_system>       Molecular_geometry_loader;
 
   typedef SBL::Models::T_Name_annotator_for_atoms<>                                              Name_annotator;

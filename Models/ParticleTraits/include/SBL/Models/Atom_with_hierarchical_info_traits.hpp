@@ -25,7 +25,7 @@
 #ifndef _SBL_MODELS_ESBTL_ATOM_TRAITS_HPP_
 #define _SBL_MODELS_ESBTL_ATOM_TRAITS_HPP_
 
-/** \file ESBTL_atom_traits.hpp
+/** \file Atom_with_hierarchical_info_traits.hpp
    \brief Model of ParticleTraits for defining atoms.
    \author Tom Dreyfus
    \details 
@@ -176,27 +176,27 @@ namespace SBL
   namespace Models
   {
     //List of classes
-    template <class GeometricKernel, class SystemItems> struct T_ESBTL_atom_traits;
-    struct ESBTL_atom_with_exact_traits;
-    struct ESBTL_atom_with_epeck_traits;
-    struct ESBTL_atom_with_epick_traits;
+    template <class GeometricKernel, class SystemItems> struct T_Atom_with_hierarchical_info_traits;
+    struct Atom_with_hierarchical_info_traits_exact;
+    struct Atom_with_hierarchical_info_traits_epeck;
+    struct Atom_with_hierarchical_info_traits_epick;
 
 
     /**
        \sbl_add_package_internal_class{ParticleTraits,
    
-       \struct T_ESBTL_atom_traits
+       \struct T_Atom_with_hierarchical_info_traits
 
        \brief Traits class defining atoms traits (biophysical and geometric properties).
        }
     */
     template <class GeometricKernel, class SystemItems>
-    struct T_ESBTL_atom_traits
+    struct T_Atom_with_hierarchical_info_traits
     {
 
     public:
 
-      typedef T_ESBTL_atom_traits<GeometricKernel, SystemItems>  Self;
+      typedef T_Atom_with_hierarchical_info_traits<GeometricKernel, SystemItems>  Self;
 
       //! \brief Geometric primitives for representing atoms with exact coordinates, from the CGAL library.
       typedef GeometricKernel                                      Geometric_kernel;
@@ -230,7 +230,7 @@ namespace SBL
 
       };//end struct Get_geometric_representation
 
-      struct Default_atoms_builder
+      struct Atom_with_flat_infos_builder
       {
     
 	template <class OutputIterator>
@@ -241,42 +241,42 @@ namespace SBL
 	  return out;      
 	}
 
-      };//end struct ESBTL_atoms_builder
+      };//end struct Atom_with_hierarchical_infos_builder
 
-    };//end struct T_ESBTL_atom_traits
+    };//end struct T_Atom_with_hierarchical_info_traits
 
     /**
-       \sbl_add_package_main_class{ParticleTraits, ESBTL_atom_with_exact_traits,
+       \sbl_add_package_main_class{ParticleTraits, Atom_with_hierarchical_info_traits_exact,
        Traits class defining atoms traits (biophysical and geometric properties).,
        Traits class defining atoms traits (biophysical and geometric properties).
        }
     */
-    struct ESBTL_atom_with_exact_traits :
-      public T_ESBTL_atom_traits<CGAL::Cartesian<CGAL::Gmpq>,
+    struct Atom_with_hierarchical_info_traits_exact :
+      public T_Atom_with_hierarchical_info_traits<CGAL::Cartesian<CGAL::Gmpq>,
 				   ESBTL::Default_system_items>
     {
     };
 
     /**
-       \sbl_add_package_main_class{ParticleTraits, ESBTL_atom_with_epeck_traits,
+       \sbl_add_package_main_class{ParticleTraits, Atom_with_hierarchical_info_traits_epeck,
        Traits class defining atoms traits (biophysical and geometric properties).,
        Traits class defining atoms traits (biophysical and geometric properties).
        }
     */
-    struct ESBTL_atom_with_epeck_traits :
-      public T_ESBTL_atom_traits<CGAL::Exact_predicates_exact_constructions_kernel,
+    struct Atom_with_hierarchical_info_traits_epeck :
+      public T_Atom_with_hierarchical_info_traits<CGAL::Exact_predicates_exact_constructions_kernel,
 				   ESBTL::Default_system_items>
     {
     };
 
     /**
-       \sbl_add_package_main_class{ParticleTraits, ESBTL_atom_with_epick_traits,
+       \sbl_add_package_main_class{ParticleTraits, Atom_with_hierarchical_info_traits_epick,
        Traits class defining atoms traits (biophysical and geometric properties).,
        Traits class defining atoms traits (biophysical and geometric properties).
        }
     */
-    struct ESBTL_atom_with_epick_traits :
-      public T_ESBTL_atom_traits<CGAL::Exact_predicates_inexact_constructions_kernel,
+    struct Atom_with_hierarchical_info_traits_epick :
+      public T_Atom_with_hierarchical_info_traits<CGAL::Exact_predicates_inexact_constructions_kernel,
 				   ESBTL::Default_system_items>
     {
     };

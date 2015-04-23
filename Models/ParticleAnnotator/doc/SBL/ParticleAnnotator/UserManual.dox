@@ -371,7 +371,7 @@ different optional annotations to add to the atoms.
 We now inspect the declaration of types at the beginning of the source
 file of the example for understanding how annotators are instantiated.
 The annotated particle traits classes provided by the \SBL (e.g
-SBL::Models::T_ESBTL_annotated_atom_with_epick_traits) define default
+SBL::Models::T_Atom_with_hierarchical_info_and_annotations_traits_epick) define default
 types for the annotations and the annotators:
 
 \li all annotated particles are annotated with a name, a radius
@@ -382,7 +382,7 @@ annotations
 \li all annotated particles traits classes define a default annotator
 that annotates the name, the radius and the dynamic annotations of all
 particles
-(SBL::Models::T_ESBTL_annotated_atom_with_epick_traits::Annotator_default).
+(SBL::Models::T_Atom_with_hierarchical_info_and_annotations_traits_epick::Annotator_default).
 
 These two features allow to handle the radii of atoms (case (i)) and
 the hydrophobic status of atoms (case (iii)).
@@ -395,7 +395,7 @@ at the beginning of the source file of the example for understanding
 how to make its own annotations and annotators. 
 
 Remember that the particles defined in
-SBL::Models::T_ESBTL_annotated_atom_with_epick_traits are decorated by
+SBL::Models::T_Atom_with_hierarchical_info_and_annotations_traits_epick are decorated by
 the SSE that contains them, but:
 
 \li accessing to the information is not trivial,

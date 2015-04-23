@@ -25,7 +25,7 @@
 #ifndef _SBL_MODELS_DEFAULT_ATOM_TRAITS_HPP_
 #define _SBL_MODELS_DEFAULT_ATOM_TRAITS_HPP_
 
-/** \file Default_atom_traits.hpp
+/** \file Atom_with_flat_info_traits.hpp
    \brief Model of ParticleTraits for defining atoms.
    \author Tom Dreyfus
    \details 
@@ -90,15 +90,15 @@ namespace SBL
   namespace Models
   {
     //List of classes
-    template <class NT> class T_Default_atom;
-    template <class GeometricKernel, class SystemItems> struct T_Default_atom_traits;
-    struct Default_atom_with_exact_traits;
-    struct Default_atom_with_epeck_traits;
-    struct Default_atom_with_epick_traits;
+    template <class NT> class T_Atom_with_flat_info;
+    template <class GeometricKernel, class SystemItems> struct T_Atom_with_flat_info_traits;
+    struct Atom_with_flat_info_traits_exact;
+    struct Atom_with_flat_info_traits_epeck;
+    struct Atom_with_flat_info_traits_epick;
 
     /**
        \sbl_add_package_internal_class{ParticleTraits,
-       \class T_Default_atom
+       \class T_Atom_with_flat_info
 
        \brief  Wrapper representing the atom.
 
@@ -106,12 +106,12 @@ namespace SBL
        }
     */
     template <class NT>
-    class T_Default_atom
+    class T_Atom_with_flat_info
       {
 
       public:
 
-	typedef T_Default_atom<NT>     Self;
+	typedef T_Atom_with_flat_info<NT>     Self;
 
 	typedef NT                     FT;
 
@@ -159,7 +159,7 @@ namespace SBL
 
       public:
 
-	inline T_Default_atom(void) : 
+	inline T_Atom_with_flat_info(void) : 
 	  m_is_fake(false),
 	  m_is_built(false),
 	  m_x(0),
@@ -172,7 +172,7 @@ namespace SBL
 	}
 
 	template <class ParticleBase>
-	inline T_Default_atom(const ParticleBase& particle) : 
+	inline T_Atom_with_flat_info(const ParticleBase& particle) : 
 	  m_is_fake(false),
 	  m_is_built(false),
 	  m_x(0),
@@ -583,27 +583,27 @@ namespace SBL
       	    this->m_is_built = true;
       	}
 
-      };//end struct T_Default_atom
+      };//end struct T_Atom_with_flat_info
 
     template <class FT> 
     int
-    T_Default_atom<FT>::s_count = 0;
+    T_Atom_with_flat_info<FT>::s_count = 0;
 
     /**
        \sbl_add_package_internal_class{ParticleTraits,
    
-       \struct T_Default_atom_traits
+       \struct T_Atom_with_flat_info_traits
 
        \brief Traits class defining atoms traits (biophysical and geometric properties).
        }
     */
     template <class GeometricKernel, class SystemItems>
-    struct T_Default_atom_traits
+    struct T_Atom_with_flat_info_traits
     {
 
     public:
 
-      typedef T_Default_atom_traits<GeometricKernel, SystemItems>  Self;
+      typedef T_Atom_with_flat_info_traits<GeometricKernel, SystemItems>  Self;
 
       //! \brief Geometric primitives for representing atoms with exact coordinates, from the CGAL library.
       typedef GeometricKernel                                      Geometric_kernel;
@@ -617,7 +617,7 @@ namespace SBL
       //! \brief Representation of an atom of a molecular system.
       typedef typename Molecular_system::Atom                      Atom;
 
-      typedef T_Default_atom<FT>                                   Particle_type;
+      typedef T_Atom_with_flat_info<FT>                                   Particle_type;
 
     public:
       //! \brief Functor returning a weighted point representing the atom.
@@ -638,7 +638,7 @@ namespace SBL
 
       };//end struct Get_geometric_representation
 
-      struct Default_atoms_builder
+      struct Atom_with_flat_infos_builder
       {
     
 	template <class OutputIterator>
@@ -649,42 +649,42 @@ namespace SBL
 	  return out;      
 	}
 
-      };//end struct Default_atoms_builder
+      };//end struct Atom_with_flat_infos_builder
 
-    };//end struct T_Default_atom_traits
+    };//end struct T_Atom_with_flat_info_traits
 
     /**
-       \sbl_add_package_main_class{ParticleTraits, Default_atom_with_exact_traits,
+       \sbl_add_package_main_class{ParticleTraits, Atom_with_flat_info_traits_exact,
        Traits class defining atoms traits (biophysical and geometric properties).,
        Traits class defining atoms traits (biophysical and geometric properties).
        }
     */
-    struct Default_atom_with_exact_traits :
-      public T_Default_atom_traits<CGAL::Cartesian<CGAL::Gmpq>,
+    struct Atom_with_flat_info_traits_exact :
+      public T_Atom_with_flat_info_traits<CGAL::Cartesian<CGAL::Gmpq>,
 				   ESBTL::Default_system_items>
     {
     };
 
     /**
-       \sbl_add_package_main_class{ParticleTraits, Default_atom_with_epeck_traits,
+       \sbl_add_package_main_class{ParticleTraits, Atom_with_flat_info_traits_epeck,
        Traits class defining atoms traits (biophysical and geometric properties).,
        Traits class defining atoms traits (biophysical and geometric properties).
        }
     */
-    struct Default_atom_with_epeck_traits :
-      public T_Default_atom_traits<CGAL::Exact_predicates_exact_constructions_kernel,
+    struct Atom_with_flat_info_traits_epeck :
+      public T_Atom_with_flat_info_traits<CGAL::Exact_predicates_exact_constructions_kernel,
 				   ESBTL::Default_system_items>
     {
     };
 
     /**
-       \sbl_add_package_main_class{ParticleTraits, Default_atom_with_epick_traits,
+       \sbl_add_package_main_class{ParticleTraits, Atom_with_flat_info_traits_epick,
        Traits class defining atoms traits (biophysical and geometric properties).,
        Traits class defining atoms traits (biophysical and geometric properties).
        }
     */
-    struct Default_atom_with_epick_traits :
-      public T_Default_atom_traits<CGAL::Exact_predicates_inexact_constructions_kernel,
+    struct Atom_with_flat_info_traits_epick :
+      public T_Atom_with_flat_info_traits<CGAL::Exact_predicates_inexact_constructions_kernel,
 				   ESBTL::Default_system_items>
     {
     };
@@ -695,9 +695,9 @@ namespace SBL
   {
 
     template <class Dummy, class FT>
-    struct Molecular_draw<T_VMD_drawer<Dummy>, SBL::Models::T_Default_atom<FT> >
+    struct Molecular_draw<T_VMD_drawer<Dummy>, SBL::Models::T_Atom_with_flat_info<FT> >
     {
-      inline Molecular_draw(T_VMD_drawer<Dummy>& drawer, const SBL::Models::T_Default_atom<FT>& p)
+      inline Molecular_draw(T_VMD_drawer<Dummy>& drawer, const SBL::Models::T_Atom_with_flat_info<FT>& p)
       {
 	std::ostringstream selection;
 	selection << "(chain " << p.chain_identifier() << " and resid " << p.residue_sequence_number() << " and name " << p.atom_name();
@@ -711,9 +711,9 @@ namespace SBL
     };
 
     template <class Dummy, class FT>
-    struct Molecular_draw<T_PyMOL_drawer<Dummy>, SBL::Models::T_Default_atom<FT> >
+    struct Molecular_draw<T_PyMOL_drawer<Dummy>, SBL::Models::T_Atom_with_flat_info<FT> >
     {
-      inline Molecular_draw(T_PyMOL_drawer<Dummy>& drawer, const SBL::Models::T_Default_atom<FT>& p)
+      inline Molecular_draw(T_PyMOL_drawer<Dummy>& drawer, const SBL::Models::T_Atom_with_flat_info<FT>& p)
       {
 	drawer << "if ('selection' in locals() or 'selection' in globals()) and selection != None:\n";
 	drawer << "   selection = selection + \" or (chain " << p.chain_identifier() << " and resid " << p.residue_sequence_number() << " and name " << p.atom_name();

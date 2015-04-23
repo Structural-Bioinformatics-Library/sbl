@@ -4,7 +4,7 @@
 #include <SBL/Models/PDB_file_loader.hpp>
 
 //Particles definition: a simple atom
-#include <SBL/Models/ESBTL_annotated_atom_traits.hpp>
+#include <SBL/Models/Atom_with_hierarchical_info_and_annotations_traits.hpp>
 
 //Adding an annotation
 #include <SBL/Models/Generic_annotator.hpp>
@@ -54,7 +54,7 @@ public:
 							Get_SSE_annotator_name>         Annotator_SSE;
     
   //Traits class defining the particle types
-  typedef SBL::Models::T_ESBTL_annotated_atom_with_epick_traits<SSE_annotation>         Particle_traits;
+  typedef SBL::Models::T_Atom_with_hierarchical_info_and_annotations_traits_epick<SSE_annotation>         Particle_traits;
 
   //Definition of the loaders and annotators
   typedef Particle_traits::Annotator_default                                            Annotator_default;

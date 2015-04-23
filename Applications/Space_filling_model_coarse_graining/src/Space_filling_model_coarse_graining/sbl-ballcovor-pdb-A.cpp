@@ -1,13 +1,13 @@
 //! \sbl_add_executable_to_Applications{sbl-ballcovor-pdb-A.exe, Coarse grain model of a molecule from an input PDB file (Amino Acids version), Space_filling_model_coarse_graining}
 
-#include <SBL/Models/Default_annotated_atom_traits.hpp>
+#include <SBL/Models/Atom_with_flat_info_and_annotations_traits.hpp>
 #include <SBL/Models/PDB_file_loader.hpp>
 
 #include "Space_filling_model_coarse_graining_traits.hpp"
 #include "Space_filling_model_coarse_graining_workflow.hpp"
 
 //Alpha complex definition
-typedef SBL::Models::Default_annotated_atom_with_epick_traits  Particle_traits;
+typedef SBL::Models::Atom_with_flat_info_and_annotations_traits_epick  Particle_traits;
 typedef Particle_traits::Annotator_default                     Particle_annotator;
 typedef Particle_traits::Atom                                  Particle_ESBTL;
 typedef Particle_traits::Molecular_system                      Molecular_system;
