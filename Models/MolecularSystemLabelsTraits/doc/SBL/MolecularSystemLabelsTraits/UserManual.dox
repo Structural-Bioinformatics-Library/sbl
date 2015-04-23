@@ -104,8 +104,63 @@ this partner.
 \section sec-MolecularSystemLabelsTraits-user Using existing SBL models in Existing Applications
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
+Applications using the concept
+\sbl_ref_package{MolecularSystemLabelsTraits} may be declined in
+several programs implementing different models of
+\sbl_ref_package{MolecularSystemLabelsTraits}: in such a case, the
+name of the program contains a short name of the model used,
+indicating to the user in which context the program is inscribed. For
+example, the Application
+\sbl_ref_package{Space_filling_model_interface} investigates particles
+at the interface between given partners of a molecular
+structure. There are different ways for defining partners in a
+molecular structure, leading to different programs using different
+models of \sbl_ref_package{MolecularSystemLabelsTraits}:
+
+\li \intervorEabwatomic : there are two partners A and B in the
+molecular structure. Defining which are the chains of a molecular
+structure in A or B is done using the command-line option
+<em>--partners</em> twice: the first occurrence must list the chains
+in A, the second occurrence must list the chains in B.
+
+\li \intervorEigagwatomic : the molecular structure is a
+antibody/antigen complex where the antibody is decomposed onto its
+heavy and light chains. Defining which are the chains of the antigen,
+and the light and heavy chains of the antibody, is done using the
+command-line options <em>--ag</em>, <em>--igL</em> and <em>--igH</em>
+
+Note that in the name of both programs, the letter \sbl_exe{W} means
+that the inter-facial water is used for mediating contacts between two
+partners.
+
+
+
+Each model of \sbl_ref_package{MolecularSystemLabelsTraits} has its
+own command-line option: any application depending on the concept
+\sbl_ref_package{MolecularSystemLabelsTraits} will have different
+command-line options depending on the model used. For example, the
+model SBL::Models::AB_label_traits requires the specification of the
+chains in the two partners A and B, while the model
+SBL::Models::IGAg_label_traits requires the specification of the
+chains in Ag, and the heavy and light chains of IG. There are also
+models that does not require any specification, such as the model
+SBL::Models::T_Chain_label_traits, considering each chain as a
+partner.
+
+Here, described the loaded label traits...
+
 \section sec-MolecularSystemLabelsTraits-developer Using existing SBL Models for New Applications
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+\subsection sec-MolecularSystemLabelsTraits-developer-chains Chain Label Traits
+
+\subsection sec-MolecularSystemLabelsTraits-developer-AB AB Label Traits
+
+\subsection sec-MolecularSystemLabelsTraits-developer-IGAg IGAg Label Traits
+
+\subsection sec-MolecularSystemLabelsTraits-developer-domain Domain Label Traits
+
+\subsection sec-MolecularSystemLabelsTraits-developer-partners Partners, Mediators and extra labels
 
 \section sec-MolecularSystemLabelsTraits-contributor Developing new SBL Models
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
@@ -181,15 +236,15 @@ the light and heavy chains.
 
 \include "SBL/Models/IG_label_traits.hpp" 
 
-\subsection mol-system-label-traits-examples-loaded-label Loaded labels
+\subsection mol-system-label-traits-examples-domain-label Domain labels
 
-The C++ model SBL::Models::Loaded_label_traits provides a way to load from
-a file user-defined labels corresponding to domains in a protein. In
-this case, the structure
-SBL::Models::T_Loaded_label_traits::Primitive_label_classifier allows
+The C++ model SBL::Models::Domain_label_traits provides a way to load
+from a file user-defined labels corresponding to domains in a
+protein. In this case, the structure
+SBL::Models::T_Domain_label_traits::Primitive_label_classifier allows
 to load a configuration file defining the domains of the chains of the
 protein to label. See the reference manual of
-SBL::Models::Loaded_label_traits for more details on these
+SBL::Models::Domain_label_traits for more details on these
 configuration files.
 
 \sbl_end_package_user_manual{MolecularSystemLabelsTraits}

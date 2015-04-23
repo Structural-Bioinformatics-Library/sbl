@@ -22,10 +22,10 @@
 //                 Tom Dreyfus <tom.dreyfus@inria.fr>
 //                
 //                
-#ifndef _SBL_MODELS_LOADED_LABEL_TRAITS_HPP_
-#define _SBL_MODELS_LOADED_LABEL_TRAITS_HPP_
+#ifndef _SBL_MODELS_DOMAIN_LABEL_TRAITS_HPP_
+#define _SBL_MODELS_DOMAIN_LABEL_TRAITS_HPP_
 
-/** \file Loaded_label_traits.hpp
+/** \file Domain_label_traits.hpp
    \brief Model of MolecularSystemLabelTraits for molecular complexes defined in a file
    \author Tom Dreyfus
    \details 
@@ -96,17 +96,17 @@ namespace SBL
 
     /**
        \sbl_add_package_internal_class{MolecularSystemLabelsTraits, 
-       \struct T_Loaded_label_traits
-       \copydoc SBL::Models::Loaded_label_traits
+       \struct T_Domain_label_traits
+       \copydoc SBL::Models::Domain_label_traits
        }
     */
     template <class Dummy = void>
-    struct T_Loaded_label_traits
+    struct T_Domain_label_traits
     {
 
     public:
 
-      typedef T_Loaded_label_traits<Dummy>  Self;
+      typedef T_Domain_label_traits<Dummy>  Self;
 
       typedef unsigned                      Label;
 
@@ -513,7 +513,7 @@ namespace SBL
 	{
 	  boost::filesystem::path path(Primitive_label_classifier::s_labels_file_name);
 	  std::ostringstream prefix_oss;
-	  prefix_oss << "_loaded_labels_"  << path.stem().string() << "_";
+	  prefix_oss << "_domain_labels_"  << path.stem().string() << "_";
 	  return prefix_oss.str();
 	}
 
@@ -567,33 +567,33 @@ namespace SBL
 
       };//end class Primitive_label_classifier
   
-    };//end class Loaded_label_traits
+    };//end class Domain_label_traits
 
     template <class Dummy>
-    unsigned T_Loaded_label_traits<Dummy>::s_number_of_primitive_labels = 0;
+    unsigned T_Domain_label_traits<Dummy>::s_number_of_primitive_labels = 0;
 
     template <class Dummy>
-    std::vector<typename T_Loaded_label_traits<Dummy>::Label> 
-    T_Loaded_label_traits<Dummy>::s_parents;
+    std::vector<typename T_Domain_label_traits<Dummy>::Label> 
+    T_Domain_label_traits<Dummy>::s_parents;
 
     template <class Dummy>
     std::vector<std::string> 
-    T_Loaded_label_traits<Dummy>::s_strings;
+    T_Domain_label_traits<Dummy>::s_strings;
 
     template <class Dummy>
-    std::multimap<int,  std::pair<std::string, typename T_Loaded_label_traits<Dummy>::Label> > 
-    T_Loaded_label_traits<Dummy>::s_residue_id_to_label;
+    std::multimap<int,  std::pair<std::string, typename T_Domain_label_traits<Dummy>::Label> > 
+    T_Domain_label_traits<Dummy>::s_residue_id_to_label;
 
     template <class Dummy>
-    std::map<std::string, typename T_Loaded_label_traits<Dummy>::Label>
-    T_Loaded_label_traits<Dummy>::s_chain_id_to_label;
+    std::map<std::string, typename T_Domain_label_traits<Dummy>::Label>
+    T_Domain_label_traits<Dummy>::s_chain_id_to_label;
 
     template <class Dummy>
     std::string
-    T_Loaded_label_traits<Dummy>::Primitive_label_classifier::s_labels_file_name = "";
+    T_Domain_label_traits<Dummy>::Primitive_label_classifier::s_labels_file_name = "";
 
     /**
-       \sbl_add_package_main_class{MolecularSystemLabelsTraits, Loaded_label_traits,
+       \sbl_add_package_main_class{MolecularSystemLabelsTraits, Domain_label_traits,
        Model of MolecularSystemLabelTraits for molecular complexes defined in a file,
 
        \details The specification follows these rules:
@@ -650,7 +650,7 @@ namespace SBL
        
        }
     */
-    struct Loaded_label_traits : public T_Loaded_label_traits<>
+    struct Domain_label_traits : public T_Domain_label_traits<>
     {
     };
 

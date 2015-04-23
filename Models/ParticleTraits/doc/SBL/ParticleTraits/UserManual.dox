@@ -257,9 +257,6 @@ In the following we show an example of use of particle traits at the tree levels
 
 -- if the particle type does not exist, create it.
 
-\todo
-
-\include Alpha_complex_of_molecular_model/example_alpha_complex_of_molecular_model_module.cpp
 
 \subsection sec-ParticleTraits-examples-user Running a program with particles
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
@@ -288,11 +285,12 @@ from the 3D spheres listed in the input file.
 sbl-vorlume-txt.exe -v -c -f demos/data/spheres.txt
 \endverbatim
 
-The amount of information contained in a PDB file being more
-important, the output files of \vorlumeexepdb will be naturally
-decorated with the information contained in the input PDB file. For
-\vorlumeexetxt, the output files will be minimalist since only
-geometric information is contained in the input plain text file.
+The amount of information contained in a PDB file being more important
+that the information contained in a text file listing 3D spheres, the
+output files of \vorlumeexepdb will be naturally decorated with the
+information contained in the input PDB file. For \vorlumeexetxt, the
+output files will be minimalist since only geometric information is
+contained in the input plain text file.
 
 \subsection sec-ParticleTraits-examples-prog Instantiating particle traits
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
