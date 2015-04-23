@@ -40,6 +40,11 @@
 #include <CGAL/Cartesian_d.h>
 #endif
 
+#ifndef _STL_FSTREAM_
+#define _STL_FSTREAM_
+#include <fstream>
+#endif
+
 #ifndef _CSB_LEAST_RMSD_CARTESIAN_HPP_
 #include <SBL/CSB/Least_RMSD_cartesian.hpp>
 #endif
@@ -58,7 +63,54 @@ typedef K::Point_d                                           Point_d;
 
 typedef Point_d                                              Conformation;
 
-typedef SBL::CSB::T_Least_RMSD_cartesian<Conformation>            LRMSD;
+typedef SBL::CSB::T_Least_RMSD_cartesian<Conformation>       LRMSD;
+
+typedef SBL::GT::T_Point_cloud_rigid_registration_3<FT>      Registration_3;
+ 
+template <class MolecularGeometryLoader>
+void parse_command_line(int argc, char*argv[], MolecularGeometryLoader& loader, bool& list_values, bool& save_registered_conformations)
+{
+  try
+    {
+      boost::program_options::options_description desc("Options");
+      desc.add_options()
+	("help,h","Print this help message.")
+	("list,l", 
+	 boost::program_options::value<bool>(&list_values)->default_value(true),
+	 "List individual lrmsd values");
+	("registered-conformations,r", 
+	 boost::program_options::value<bool>(&save_registered_conformations)->default_value(false)->implicit_value(true),
+	 "Save in a file the registered conformations");
+
+      desc.add(*loader.get_options());
+      boost::program_options::variables_map vm;        
+      boost::program_options::command_line_parser parser(argc,argv);
+      parser.allow_unregistered().options(desc);
+      boost::program_options::parsed_options parsed=parser.run();
+      boost::program_options::store(parsed, vm);
+      boost::program_options::notify(vm); // recognized options
+      
+      if(vm.count("help"))
+	{
+	  std::cerr << "Compute the least-RMSD between the first given conformation and all other ones." << std::endl;
+	  std::cerr << desc << std::endl;
+	  exit(EXIT_SUCCESS);
+	}  
+      
+      std::string message;
+      if(!loader.check_options(message))
+	{
+	  std::cerr << message << std::endl;
+	  exit(EXIT_FAILURE);
+	}  
+    }
+  catch(std::exception& e) 
+    {
+      std::cerr << "Program options error: " << e.what() << std::endl;
+      std::exit(1);
+    }
+
+}
 
 template <class MolecularGeometryLoader>
 void parse_command_line(int argc, char*argv[], MolecularGeometryLoader& loader, bool& list_values)
@@ -269,26 +321,44 @@ void compute_bounding_box(InputIterator begin, InputIterator end)
   //todo: compute the bounding box using CGAL
 }
 
-template <class InputIterator>
-void run_first_against_others(InputIterator begin, InputIterator end, bool list_values)
+template <class Conformation, class InputIterator>
+void run_first_against_others(const Conformation& ref, InputIterator begin, InputIterator end, bool list_values, bool save_registered_conformations)
 {
   LRMSD lrmsd;
-  if(begin == end)    return;
+  if(begin == end) return;
 
   boost::progress_display show_progress(std::distance(begin, end));
   
   // first structure is the reference one
   InputIterator it = begin; it++;
-  
+
+  std::ofstream* out = NULL;
+
   std::multiset<double> distances;
   double sum = 0.;
   for(unsigned i = 1; it != end; i++, it++){
-    double d = lrmsd(*begin, *it); sum += d;
+    double d = lrmsd(ref, *it); sum += d;
     if (list_values)
-      std::cout << "LRMSD between first and " << (i+1) << "th conformations: " << d << std::endl;
+      std::cout << "LRMSD between ref and " << (i+1) << "th conformations: " << d << std::endl;
+    if(save_registered_conformations)
+      {
+	if(out == NULL)
+	  out = new std::ofstream("registered_conformations.txt");
+	std::vector<FT> points_registered;
+	Registration_3()(ref.cartesian_begin(), ref.cartesian_end(),
+			 (*it).cartesian_begin(), (*it).cartesian_end(), std::back_inserter(points_registered));
+	*out << points_registered.size();
+	for(unsigned j = 0; j < points_registered.size(); j++)
+	  *out << " " << points_registered[j];
+	*out << std::endl;
+      }
     else ++show_progress;
     distances.insert(d);
   }
+
+  if(out != NULL)
+    delete out;
+
   typename std::multiset<double>::const_iterator median = distances.begin();
   std::advance(median, distances.size() / 2);
 
