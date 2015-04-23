@@ -34,6 +34,10 @@
 
 */
 
+#ifndef _SBL_CSB_ALPHA_COMPLEX_OF_MOLECULAR_MODEL_HPP_
+#include <SBL/CSB/Alpha_complex_of_molecular_model.hpp>
+#endif
+
 #ifndef _SBL_GT_UNION_OF_BALLS_BOUNDARY_3_DATA_STRUCTURE_HPP_
 #include <SBL/GT/Union_of_balls_boundary_3_data_structure.hpp>
 #endif
@@ -64,7 +68,7 @@
 #endif
 
 //List of classes
-template <class ParticleTraits, class MolecularGeometricModelLoader, class ParticleAnnotator, class ParticlesBuilder> 
+template <class ParticleTraits, class MolecularGeometryLoader, class ParticleAnnotator, class ParticlesBuilder> 
 struct T_Space_filling_model_coarse_graining_traits;
 
 
@@ -83,7 +87,7 @@ struct T_Space_filling_model_coarse_graining_traits;
    workflow independently over the residues of an input molecule. We
    need to define:
 
-   \li how to load the input data (\sbl_tparam{MolecularGeometricModelLoader})
+   \li how to load the input data (\sbl_tparam{MolecularGeometryLoader})
 
    \li how to represent the input data (\sbl_tparam{ParticleType})
 
@@ -95,7 +99,7 @@ struct T_Space_filling_model_coarse_graining_traits;
 
    \tparam ParticleTraits It is a model of the concept \sbl_ref_package{ParticleTraits}.
 
-   \tparam MolecularGeometricModelLoader It follows the concept \sbl_ref_package{MolecularGeometricModelLoader} and it can be either SBL::Models::T_PDB_file_loader when the input is a PDB file\, or SBL::Models::T_Spheres_3_file_loader when the input is a file listing spheres.
+   \tparam MolecularGeometryLoader It follows the concept \sbl_ref_package{MolecularGeometryLoader} and it can be either SBL::Models::T_PDB_file_loader when the input is a PDB file\, or SBL::Models::T_Spheres_3_file_loader when the input is a file listing spheres.
 
    \tparam ParticleAnnotator follows the concept \sbl_ref_package{ParticleAnnotator}.
 
@@ -103,7 +107,7 @@ struct T_Space_filling_model_coarse_graining_traits;
 
  }
 */
-template <class ParticleTraits, class MolecularGeometricModelLoader, class ParticleAnnotator, class ParticlesBuilder> 
+template <class ParticleTraits, class MolecularGeometryLoader, class ParticleAnnotator, class ParticlesBuilder> 
 struct T_Space_filling_model_coarse_graining_traits
 {
 
@@ -113,7 +117,7 @@ struct T_Space_filling_model_coarse_graining_traits
   typedef typename ParticleTraits::Particle_type                                   Particle_type;
 
   //! Loader for the input particles.
-  typedef MolecularGeometricModelLoader                                            Molecular_geometric_model_loader;
+  typedef MolecularGeometryLoader                                            Molecular_geometry_loader;
      
   //! Loader of annotations for the input particles.
   typedef ParticleAnnotator                                                        Particle_annotator;

@@ -89,7 +89,7 @@ namespace SBL
     class T_PDB_file_loader;
 
     /**
-       \sbl_add_loader{MolecularGeometricModelLoader, T_PDB_file_loader,
+       \sbl_add_loader{MolecularGeometryLoader, T_PDB_file_loader,
        Loader for one or more PDB files\, even listed in a file.,
 
        \details The different options are:

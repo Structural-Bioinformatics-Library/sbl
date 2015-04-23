@@ -10,17 +10,14 @@
 typedef SBL::Models::Coarse_annotated_atom_with_epick_traits               Particle_traits_base;
 typedef SBL::Models::IGAg_label_traits                                     Partner_labels_traits;
 typedef SBL::Models::Water_label_traits                                    Mediator_labels_traits;
+typedef Particle_traits_base::Annotator_default                            Particle_annotator;
 typedef Particle_traits_base::Coarse_atoms_two_barycenters_builder         Particles_builder;
 
-typedef Particle_traits_base::Annotator_default                            Annotations_loader;
-
-typedef T_Space_filling_model_interface_traits<Annotations_loader,
-					       Particle_traits_base,
-					       Particles_builder,
+typedef T_Space_filling_model_interface_traits<Particle_traits_base,
 					       Partner_labels_traits,
-					       Mediator_labels_traits>      Traits;
-
-
+					       Mediator_labels_traits,
+					       Particle_annotator,
+					       Particles_builder>           Traits;
 typedef T_Space_filling_model_interface_workflow<Traits>                    Workflow;
 
 int main(int argc, char *argv[])

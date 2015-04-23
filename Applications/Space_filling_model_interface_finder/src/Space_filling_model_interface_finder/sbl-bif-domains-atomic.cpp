@@ -6,15 +6,14 @@
 #include <SBL/Models/Domain_label_traits.hpp>
 
 typedef SBL::Models::Default_annotated_atom_with_epick_traits                           Particle_traits_base;
+typedef SBL::Models::Domain_label_traitsr                                               Partner_labels_traits;
 typedef Particle_traits_base::Default_atoms_builder                                     Particles_builder;
+typedef Particle_traits_base::Annotator_default                                         Particle_annotator;
 
-typedef Particle_traits_base::Annotator_default                                         Annotations_loader;
-
-typedef T_Space_filling_model_interface_finder_traits<Annotations_loader,
-						      Particle_traits_base, 
-						      Particles_builder,
-						      SBL::Models::Domain_label_traits> Traits;
-
+typedef T_Space_filling_model_interface_finder_traits<Particle_traits_base, 
+						      Partner_labels_traits,
+						      Particle_annotator,
+						      Particles_builder>                Traits;
 typedef T_Space_filling_model_interface_finder_workflow<Traits>                         Workflow;
 
 

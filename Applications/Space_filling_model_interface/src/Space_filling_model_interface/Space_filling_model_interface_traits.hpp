@@ -78,7 +78,7 @@
 #endif
 
 //List of classes
-template <class AnnotationsLoader, class ParticleTraitsBase, class ParticlesBuilder, class PartnerLabelsTraits, class MediatorLabelsTraits>
+template <class ParticleTraitsBase, class PartnerLabelsTraits, class MediatorLabelsTraits, class ParticleAnnotator, class ParticlesBuilder>
 struct T_Space_filling_model_interface_traits;
 
 /**
@@ -104,7 +104,7 @@ struct T_Space_filling_model_interface_traits;
    SBL::Models::Extra_label_traits\, that provides one label for all
    the extra particles.
 
-   \tparam AnnotationLoaders It follows the concept \sbl_ref_package{ParticleAnnotator}.
+   \tparam ParticleAnnotator It follows the concept \sbl_ref_package{ParticleAnnotator}.
 
    \tparam ParticleTraitsBase Traits class defining the type of particles (atoms or pseudo-atoms) following the concept \sbl_ref_package{ParticleTraits}.
 
@@ -115,16 +115,16 @@ struct T_Space_filling_model_interface_traits;
    \tparam MediatorLabelsTraits Traits class defining the type of system's labels for the mediators following the concept \sbl_ref_package{MolecularSystemLabelsTraits}.
  }
 */
-template <class AnnotationsLoader, class ParticleTraitsBase, class ParticlesBuilder, class PartnerLabelsTraits, class MediatorLabelsTraits>
+template <class ParticleTraitsBase, class PartnerLabelsTraits, class MediatorLabelsTraits, class ParticleAnnotator, class ParticlesBuilder>
 struct T_Space_filling_model_interface_traits
 {
      
   //! \copydoc SBL::Models::T_PDB_file_loader
   typedef SBL::Models::T_PDB_file_loader
-  <typename ParticleTraitsBase::Molecular_system>                                 Molecular_geometric_model_loader;
+  <typename ParticleTraitsBase::Molecular_system>                                 Molecular_geometry_loader;
      
   //! Loader of annotations for the input particles.
-  typedef AnnotationsLoader                                                       Annotations_loader;
+  typedef ParticleAnnotator                                                       Particle_annotator;
 
   //! \brief Functor building the particles to be used in the application from the atoms loaded from a PDB file.
   //! \details See \sbl_ref_package{ParticleTraits} for more details.

@@ -59,7 +59,7 @@ public:
   //Definition of the loaders and annotators
   typedef Particle_traits::Annotator_default                                            Annotator_default;
   typedef SBL::Models::T_Particle_annotator_collector<Annotator_default, Annotator_SSE> Annotator;
-  typedef SBL::Models::T_PDB_file_loader<Particle_traits::Molecular_system>             Molecular_geometric_model_loader;
+  typedef SBL::Models::T_PDB_file_loader<Particle_traits::Molecular_system>             Molecular_geometry_loader;
 
   //Requirements of the alpha-complex module
   typedef SBL::CSB::T_Alpha_complex_of_molecular_model<Particle_traits>                 Alpha_complex;
@@ -75,7 +75,7 @@ int main(int argc, char *argv[]){
   SBL::Modules::Module_based_workflow workflow;
 
   //add the loaders
-  Traits::Molecular_geometric_model_loader* file_loader = workflow.register_loader<Traits::Molecular_geometric_model_loader>("File Loader");
+  Traits::Molecular_geometry_loader* file_loader = workflow.register_loader<Traits::Molecular_geometry_loader>("File Loader");
   Traits::Annotator* annotator = workflow.register_loader<Traits::Annotator>("Annotator");
 
   //add the module, and link it to the start vertex (first module) and to the end vertex (report module)

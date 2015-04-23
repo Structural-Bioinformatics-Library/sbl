@@ -80,7 +80,7 @@ class T_Space_filling_model_shelling_diagram_surface_encoding_workflow;
 
    This workflow instantiates two loaders and four modules:
 
-    \li T_Space_filling_model_shelling_diagram_surface_encoding_workflow::Molecular_geometric_model_loader : loads the input particles from a given file.
+    \li T_Space_filling_model_shelling_diagram_surface_encoding_workflow::Molecular_geometry_loader : loads the input particles from a given file.
 
     \li T_Space_filling_model_shelling_diagram_surface_encoding_workflow::Labels_loader: sets the partners'\, mediators' and extras labels.
 
@@ -104,11 +104,11 @@ class T_Space_filling_model_shelling_diagram_surface_encoding_workflow
 
 public:
 
-  //! \copydoc T_Space_filling_model_shelling_diagram_surface_encoding_traits::Molecular_geometric_model_loader  
-  typedef typename Traits::Molecular_geometric_model_loader                       Molecular_geometric_model_loader;
+  //! \copydoc T_Space_filling_model_shelling_diagram_surface_encoding_traits::Molecular_geometry_loader  
+  typedef typename Traits::Molecular_geometry_loader                       Molecular_geometry_loader;
 
-  //! \copydoc T_Space_filling_model_shelling_diagram_surface_encoding_traits::Annotations_loader  
-  typedef typename Traits::Annotations_loader                                     Annotations_loader;
+  //! \copydoc T_Space_filling_model_shelling_diagram_surface_encoding_traits::Particle_annotator  
+  typedef typename Traits::Particle_annotator                                     Particle_annotator;
 
   //! \copydoc T_Space_filling_model_shelling_diagram_surface_encoding_traits::Labels_loader  
   typedef typename Traits::Labels_loader                                          Labels_loader;
@@ -214,9 +214,9 @@ private:
   //! Instance of the workflow representing this generic application.
   SBL::Modules::Module_based_workflow         m_workflow;
 
-  Annotations_loader*                         m_annotator;
+  Particle_annotator*                         m_annotator;
 
-  Molecular_geometric_model_loader*           m_molecule_loader;
+  Molecular_geometry_loader*           m_molecule_loader;
 
   Labels_loader*                              m_labels_loader;
 
@@ -502,8 +502,8 @@ void
 T_Space_filling_model_shelling_diagram_surface_encoding_workflow<Traits>::
 build(void)
 {
-  this->m_annotator = this->m_workflow.template register_loader<Annotations_loader>("Annotations Loader");
-  this->m_molecule_loader = this->m_workflow.template register_loader<Molecular_geometric_model_loader>("Molecular Geometric Model Loader");
+  this->m_annotator = this->m_workflow.template register_loader<Particle_annotator>("Particle Annotator");
+  this->m_molecule_loader = this->m_workflow.template register_loader<Molecular_geometry_loader>("Molecular Geometry Loader");
   this->m_labels_loader = this->m_workflow.template register_loader<Labels_loader>("Labels Loader");
 
   this->m_alpha_complex_vertex = this->m_workflow.template register_module<Alpha_complex_module>("Alpha Complex");
