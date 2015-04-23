@@ -15,13 +15,13 @@ typedef SBL::CSB::T_Alpha_complex_of_molecular_model
 
 //File loader definition
 typedef Particle_traits::Molecular_system                Molecular_system;
-typedef SBL::Models::T_PDB_file_loader<Molecular_system> File_loader;
+typedef SBL::Models::T_PDB_file_loader<Molecular_system> Molecular_geometric_model_loader;
 
 //Set the input of the alpha-complex
 struct Alpha_complex_input_builder
 {
   template <class AlphaComplexModule>
-  inline void operator()(File_loader& file_loader, unsigned i, AlphaComplexModule& module)
+  inline void operator()(Molecular_geometric_model_loader& file_loader, unsigned i, AlphaComplexModule& module)
   {
     assert(file_loader.get_data(i).has_model(file_loader.get_model_number()));
     typename Particle_traits::Default_atoms_builder()(file_loader.get_data(i).get_model(file_loader.get_model_number()),
@@ -31,7 +31,7 @@ struct Alpha_complex_input_builder
 
 typedef Particle_traits::Annotator_default                           Annotations_loader;
 
-typedef T_Space_filling_model_coarse_graining_traits<File_loader,
+typedef T_Space_filling_model_coarse_graining_traits<Molecular_geometric_model_loader,
 						     Annotations_loader,
 						     Particle_traits::Particle_type,
 						     Alpha_complex, Alpha_complex_input_builder>  Traits;

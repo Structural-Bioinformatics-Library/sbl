@@ -26,11 +26,11 @@ public:
   typedef SBL::Models::T_Radius_annotator_for_particles_with_annotated_name<Particle_traits::FT> Radius_annotator;
   typedef SBL::Models::T_Particle_annotator_collector<Name_annotator, Radius_annotator>          Annotations_loader;
   
-  typedef SBL::Models::T_PDB_file_loader<Particle_traits::Molecular_system> File_loader;
+  typedef SBL::Models::T_PDB_file_loader<Particle_traits::Molecular_system> Molecular_geometric_model_loader;
   typedef SBL::CSB::T_Alpha_complex_of_molecular_model<Particle_traits>     Alpha_complex;
   typedef std::vector<Particle_traits::Particle_type>                       Particles_container;
 };
-typedef SBL::Modules::T_Module_conjunction<Traits::File_loader, Traits::Annotations_loader>     Molecule_and_annotations_module;
+typedef SBL::Modules::T_Module_conjunction<Traits::Molecular_geometric_model_loader, Traits::Annotations_loader>     Molecule_and_annotations_module;
 typedef SBL::Modules::T_Alpha_complex_of_molecular_model_module<Traits>     Alpha_complex_module;
 
 //Joints
@@ -50,9 +50,9 @@ void set_annotated_particles(SBL::Modules::Module_base& module_in, SBL::Modules:
 int main(int argc, char *argv[]){
 
   SBL::Modules::Module_based_workflow workflow;
-  SBL::Modules::Module_based_workflow::Vertex file_loader = workflow.register_loader<Traits::File_loader>("File Loader");
+  SBL::Modules::Module_based_workflow::Vertex file_loader = workflow.register_loader<Traits::Molecular_geometric_model_loader>("File Loader");
   SBL::Modules::Module_based_workflow::Vertex annotations_loader = workflow.register_loader<Traits::Annotations_loader>("Annotations Loader");
-  SBL::Modules::Module_based_workflow::Vertex file_and_annotations = workflow.make_conjunction<Traits::File_loader, Traits::Annotations_loader>(file_loader, annotations_loader);
+  SBL::Modules::Module_based_workflow::Vertex file_and_annotations = workflow.make_conjunction<Traits::Molecular_geometric_model_loader, Traits::Annotations_loader>(file_loader, annotations_loader);
 
   SBL::Modules::Module_based_workflow::Vertex alpha_complex_module = workflow.register_module<Alpha_complex_module>("Alpha Complex");
   workflow.make_module_flow(file_and_annotations, alpha_complex_module, &set_annotated_particles, "annotated particles");

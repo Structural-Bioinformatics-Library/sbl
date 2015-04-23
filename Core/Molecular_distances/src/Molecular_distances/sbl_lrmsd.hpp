@@ -60,8 +60,8 @@ typedef Point_d                                              Conformation;
 
 typedef SBL::CSB::T_Least_RMSD_cartesian<Conformation>            LRMSD;
 
-template <class FileLoader>
-void parse_command_line(int argc, char*argv[], FileLoader& loader, bool& list_values)
+template <class MolecularGeometricModelLoader>
+void parse_command_line(int argc, char*argv[], MolecularGeometricModelLoader& loader, bool& list_values)
 {
   try
     {
@@ -102,8 +102,8 @@ void parse_command_line(int argc, char*argv[], FileLoader& loader, bool& list_va
 
 }
 
-template <class FileLoader>
-void parse_command_line(int argc, char*argv[], FileLoader& loader, FT& threshold)
+template <class MolecularGeometricModelLoader>
+void parse_command_line(int argc, char*argv[], MolecularGeometricModelLoader& loader, FT& threshold)
 {
   try
     {

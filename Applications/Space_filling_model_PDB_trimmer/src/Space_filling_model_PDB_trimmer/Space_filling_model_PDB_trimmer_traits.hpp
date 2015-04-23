@@ -117,7 +117,7 @@ struct T_Space_filling_model_PDB_trimmer_traits
      
   //! \copydoc SBL::Models::T_PDB_file_loader
   typedef SBL::Models::T_PDB_file_loader
-  <typename ParticleTraitsBase::Molecular_system>                                 File_loader;
+  <typename ParticleTraitsBase::Molecular_system>                                 Molecular_geometric_model_loader;
      
   //! Loader of annotations for the input particles.
   typedef AnnotationsLoader                                                       Annotations_loader;

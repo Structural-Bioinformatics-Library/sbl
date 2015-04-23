@@ -83,14 +83,14 @@
 namespace SBL
 {
 
-  namespace Models
+  namespace Modules
   {
 
     //List of classes
     template <class InputArchive, class SerializedData> class T_Archive_file_loader;
 
     /**
-       \sbl_add_loader{FileLoader, T_Archive_file_loader,  
+       \sbl_add_loader{MolecularGeometricModelLoader, T_Archive_file_loader,  
         Loader for one or more boost archive files,     
        
        \tparam Sphere3  Representation of a 3D sphere.
@@ -344,7 +344,7 @@ namespace SBL
     T_Archive_file_loader<InputArchive, SerializedData>::
     get_name(void)const
     {
-      return "SBL::Models::T_Archive_file_loader";
+      return "SBL::Modules::T_Archive_file_loader";
     }
 
     template <class InputArchive, class SerializedData>
@@ -387,7 +387,7 @@ namespace SBL
     {
     }
 
-  }//end namespace Models
+  }//end namespace Modules
 
 }//end namespace SBL
 

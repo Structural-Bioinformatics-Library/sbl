@@ -24,7 +24,7 @@ class Traits
 {
 public:
   typedef SBL::Models::Default_annotated_atom_with_epick_traits                   Particle_traits;
-  typedef SBL::Models::T_PDB_file_loader<Particle_traits::Molecular_system>       File_loader;
+  typedef SBL::Models::T_PDB_file_loader<Particle_traits::Molecular_system>       Molecular_geometric_model_loader;
 
   typedef SBL::Models::T_Name_annotator_for_atoms<>                                              Name_annotator;
   typedef SBL::Models::T_Radius_annotator_for_particles_with_annotated_name<Particle_traits::FT> Radius_annotator;
@@ -92,7 +92,7 @@ int main(int argc, char *argv[]){
 
   SBL::Modules::Module_based_workflow workflow;
   Traits::Annotations_loader* annotator = workflow.register_loader<Traits::Annotations_loader>("Annotations Loader");
-  Traits::File_loader* molecule_loader = workflow.register_loader<Traits::File_loader>("Molecule File Loader");
+  Traits::Molecular_geometric_model_loader* molecule_loader = workflow.register_loader<Traits::Molecular_geometric_model_loader>("Molecule File Loader");
 
   SBL::Modules::Module_based_workflow::Vertex alpha_complex_vertex = workflow.register_module<Alpha_complex_module>("Alpha Complex");
   workflow.set_start_module(alpha_complex_vertex);

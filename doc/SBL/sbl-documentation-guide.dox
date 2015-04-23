@@ -210,7 +210,7 @@ particular, it provides a geometric representation of the particle
 to use geometric and topological algorithms indifferently over 3D
 points or particles.
 
-\li \sbl_ref_package{FileLoader} : this concept provides classes
+\li \sbl_ref_package{MolecularGeometricModelLoader} : this concept provides classes
 loading biophysical data from files. For example, one can find SBL
 models for loading molecules from a PDB file, or conformations of a
 molecule from a plain text file containing conformations as

@@ -75,7 +75,7 @@ namespace SBL
     template <class Sphere3, class Point3> class T_Spheres_3_file_loader;
 
     /**
-       \sbl_add_loader{FileLoader, T_Spheres_3_file_loader,       
+       \sbl_add_loader{MolecularGeometricModelLoader, T_Spheres_3_file_loader,       
        Loader for one or more txt files listing 3D spheres,
 
        \details It simply loads one or more files listing 3D spheres
