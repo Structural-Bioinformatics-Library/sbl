@@ -44,8 +44,8 @@
    \li boost/serialization
 */
 
-#ifndef _SBL_MODULES_LOADER_BASE_HPP_
-#include <SBL/Modules/Loader_base.hpp>
+#ifndef _SBL_IO_LOADER_BASE_HPP_
+#include <SBL/IO/Loader_base.hpp>
 #endif
 
 #ifndef _BOOST_FILESYSTEM_HPP_
@@ -83,14 +83,14 @@ namespace SBL
        \brief Annotator that does not do anything.
        }
     */
-    class No_particle_annotator : public SBL::Modules::Loader_base
+    class No_particle_annotator : public SBL::IO::Loader_base
     {
 
     public:
 
       typedef No_particle_annotator      Self;
 
-      typedef SBL::Modules::Loader_base  Base;
+      typedef SBL::IO::Loader_base  Base;
 
     public:
 

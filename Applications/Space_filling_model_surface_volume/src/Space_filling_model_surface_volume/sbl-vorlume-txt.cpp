@@ -7,13 +7,13 @@
 
 typedef CGAL::Exact_predicates_inexact_constructions_kernel                  K;
 typedef SBL::Models::T_Geometric_particle_traits<K>                          Particle_traits;
-typedef SBL::Models::T_Spheres_3_file_loader<Particle_traits::Particle_type> Molecular_geometric_model_loader;
 typedef Particle_traits::Annotator_default                                   Particle_annotator;
+typedef SBL::Models::T_Spheres_3_file_loader<Particle_traits::Particle_type> Molecular_geometric_model_loader;
 
 struct Particles_builder
 {
   template <class OutputIterator>
-  OutputIterator operator()(Particles_loader& loader, OutputIterator out)const
+  OutputIterator operator()(Molecular_geometric_model_loader& loader, OutputIterator out)const
   {
     return std::copy(loader.get_data().begin(), loader.get_data().end(), out);
   }

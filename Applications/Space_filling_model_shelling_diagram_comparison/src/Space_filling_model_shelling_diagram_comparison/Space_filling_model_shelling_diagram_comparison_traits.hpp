@@ -34,8 +34,8 @@
 
  */
 
-#ifndef _SBL_MODELS_ARCHIVE_FILE_LOADER_HPP_
-#include <SBL/Models/Archive_file_loader.hpp>
+#ifndef _SBL_IO_ARCHIVE_FILE_LOADER_HPP_
+#include <SBL/IO/Archive_file_loader.hpp>
 #endif
 
 #ifndef _SBL_CADS_CELL_COMPLEX_SHELLING_DIAGRAM_HPP_
@@ -85,8 +85,8 @@ struct T_Space_filling_model_shelling_diagram_comparison_traits
   //! \copydoc SBL::CADS::T_Cell_complex_shelling_diagram
   typedef SBL::CADS::T_Cell_complex_shelling_diagram<Particle>      Atom_shelling_forest;
      
-  //! \copydoc SBL::Models::T_Archive_file_loader
-  typedef SBL::Models::T_Archive_file_loader
+  //! \copydoc SBL::IO::T_Archive_file_loader
+  typedef SBL::IO::T_Archive_file_loader
   <boost::archive::xml_iarchive,  Atom_shelling_forest>             Molecular_geometric_model_loader;
 
   //! @}

@@ -1,4 +1,4 @@
-//! \sbl_add_executable_to_Core{sbl-lrmsd-conformations.exe, Compute the l-RMSD distance between the first conformation and all other ones (input is one plain txt file), Molecular_distances}
+//! \sbl_add_executable_to_Core{sbl-lrmsd-all-pairs.exe, Compute the l-RMSD distance between the first conformation and all other ones (input is one plain txt file), Molecular_distances}
 
 #include "sbl_lrmsd.hpp"
 #include <SBL/Models/Points_d_file_loader.hpp>

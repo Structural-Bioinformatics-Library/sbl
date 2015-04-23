@@ -42,7 +42,7 @@
 */
 
 #ifndef _SBL_MODULE_LOADER_BASE_HPP_
-#include <SBL/Modules/Loader_base.hpp>
+#include <SBL/IO/Loader_base.hpp>
 #endif
 
 #ifndef _STL_ASSERT_
@@ -83,7 +83,7 @@ namespace SBL
        }
     */
     template <class PointD>
-    class T_Points_d_file_loader : public SBL::Modules::Loader_base
+    class T_Points_d_file_loader : public SBL::IO::Loader_base
     {
 
       //Types
@@ -92,7 +92,7 @@ namespace SBL
   
       typedef T_Points_d_file_loader<PointD>            Self;
 
-      typedef SBL::Modules::Loader_base                   Base;
+      typedef SBL::IO::Loader_base                   Base;
 
       //! Representation of a point.
       typedef PointD                                    Point;

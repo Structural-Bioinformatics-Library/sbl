@@ -22,8 +22,8 @@
 //                 Tom Dreyfus <tom.dreyfus@inria.fr>
 //                
 //                
-#ifndef _SBL_MODELS_ARCHIVE_FILE_LOADER_HPP_
-#define _SBL_MODELS_ARCHIVE_FILE_LOADER_HPP_
+#ifndef _SBL_IO_ARCHIVE_FILE_LOADER_HPP_
+#define _SBL_IO_ARCHIVE_FILE_LOADER_HPP_
 
 /** \file Archive_file_loader.hpp
    \brief Loader for one or more boost archive files
@@ -41,8 +41,8 @@
 
 */
 
-#ifndef _SBL_MODULE_LOADER_BASE_HPP_
-#include <SBL/Modules/Loader_base.hpp>
+#ifndef _SBL_IO_LOADER_BASE_HPP_
+#include <SBL/IO/Loader_base.hpp>
 #endif
 
 #ifndef _STL_ASSERT_
@@ -83,7 +83,7 @@
 namespace SBL
 {
 
-  namespace Modules
+  namespace IO
   {
 
     //List of classes
@@ -99,7 +99,7 @@ namespace SBL
        }
     */
     template <class InputArchive, class SerializedData>
-    class T_Archive_file_loader : public SBL::Modules::Loader_base
+    class T_Archive_file_loader : public SBL::IO::Loader_base
     {
 
       //Types
@@ -108,7 +108,7 @@ namespace SBL
   
       typedef T_Archive_file_loader<InputArchive, SerializedData>   Self;
 
-      typedef SBL::Modules::Loader_base                             Base;
+      typedef SBL::IO::Loader_base                                  Base;
 
       //! List of serialized data.
       typedef std::vector<SerializedData*>                          Data_vector;
@@ -344,7 +344,7 @@ namespace SBL
     T_Archive_file_loader<InputArchive, SerializedData>::
     get_name(void)const
     {
-      return "SBL::Modules::T_Archive_file_loader";
+      return "SBL::IO::T_Archive_file_loader";
     }
 
     template <class InputArchive, class SerializedData>
@@ -387,7 +387,7 @@ namespace SBL
     {
     }
 
-  }//end namespace Modules
+  }//end namespace IO
 
 }//end namespace SBL
 

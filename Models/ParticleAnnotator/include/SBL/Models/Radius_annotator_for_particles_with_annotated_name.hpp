@@ -44,8 +44,8 @@
    \li boost/serialization
 */
 
-#ifndef _SBL_MODULES_LOADER_BASE_HPP_
-#include <SBL/Modules/Loader_base.hpp>
+#ifndef _SBL_IO_LOADER_BASE_HPP_
+#include <SBL/IO/Loader_base.hpp>
 #endif
 
 #ifndef _BOOST_FILESYSTEM_HPP_
@@ -227,14 +227,14 @@ namespace SBL
        }
     */
     template <class NT = double, class SetRadius = Radius_annotator_for_particles_with_annotated_name_setter_default>
-    class T_Radius_annotator_for_particles_with_annotated_name : public SBL::Modules::Loader_base
+    class T_Radius_annotator_for_particles_with_annotated_name : public SBL::IO::Loader_base
     {
 
     public:
 
       typedef T_Radius_annotator_for_particles_with_annotated_name<NT, SetRadius> Self;
 
-      typedef SBL::Modules::Loader_base                                           Base;
+      typedef SBL::IO::Loader_base                                           Base;
       
       typedef NT                                                                  FT;
 
