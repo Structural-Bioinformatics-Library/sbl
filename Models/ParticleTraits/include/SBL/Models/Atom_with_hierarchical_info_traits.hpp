@@ -22,8 +22,8 @@
 //                 Tom Dreyfus <tom.dreyfus@inria.fr>
 //                
 //                
-#ifndef _SBL_MODELS_ESBTL_ATOM_TRAITS_HPP_
-#define _SBL_MODELS_ESBTL_ATOM_TRAITS_HPP_
+#ifndef _SBL_MODELS_ATOM_WITH_HIERARCHICAL_INFO_TRAITS_HPP_
+#define _SBL_MODELS_ATOM_WITH_HIERARCHICAL_INFO_TRAITS_HPP_
 
 /** \file Atom_with_hierarchical_info_traits.hpp
    \brief Model of ParticleTraits for defining atoms.
