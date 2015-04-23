@@ -12,8 +12,8 @@ int main(int argc, char *argv[])
   bool list_values = true;
   bool save_registered_conformations = false;
   parse_command_line(argc, argv, loader, list_values, save_registered_conformations);
-  loader.load();
-  loader.statistics(std::cout);
+  loader.load(true, std::cout);
+  //  loader.statistics(std::cout);
   if(loader.get_number_of_data() == 1)
     run_first_against_others(*loader.get_data().begin(), ++loader.get_data().begin(), loader.get_data().end(), list_values, save_registered_conformations);
   else
