@@ -99,10 +99,10 @@ struct Alpha_complex_input_builder
   }
 };//end struct Alpha_complex_input_builder
 
-typedef Particle_traits::Annotator_default                           Annotations_loader;
+typedef Particle_traits::Annotator_default                           Particle_annotator;
 
 typedef T_Space_filling_model_coarse_graining_traits<Molecular_geometric_model_loader,
-						     Annotations_loader,
+						     Particle_annotator,
 						     Particle_traits::Particle_type,
 						     Alpha_complex, Alpha_complex_input_builder>  Traits;
 typedef T_Space_filling_model_coarse_graining_workflow<Traits, boost::archive::xml_oarchive>                   Workflow;

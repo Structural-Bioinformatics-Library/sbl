@@ -64,7 +64,7 @@
 #endif
 
 //List of classes
-template <class MolecularGeometricModelLoader, class AnnotationsLoader, class ParticleType, class AlphaComplex, class AlphaComplexInputBuilder> 
+template <class MolecularGeometricModelLoader, class ParticleAnnotator, class ParticleType, class AlphaComplex, class AlphaComplexInputBuilder> 
 struct T_Space_filling_model_coarse_graining_traits;
 
 
@@ -105,15 +105,15 @@ struct T_Space_filling_model_coarse_graining_traits;
 
  }
 */
-template <class MolecularGeometricModelLoader, class AnnotationsLoader, class ParticleType, class AlphaComplex, class AlphaComplexInputBuilder> 
+template <class MolecularGeometricModelLoader, class ParticleAnnotator, class ParticleType, class AlphaComplex, class AlphaComplexInputBuilder> 
 struct T_Space_filling_model_coarse_graining_traits
 {
 
   //! Loader for the input particles.
-  typedef MolecularGeometricModelLoader                                                               Molecular_geometric_model_loader;
+  typedef MolecularGeometricModelLoader                                            Molecular_geometric_model_loader;
      
   //! Loader of annotations for the input particles.
-  typedef AnnotationsLoader                                                        Annotations_loader;
+  typedef ParticleAnnotator                                                        Particle_annotator;
 
   //! Representation of a particle.
   typedef ParticleType                                                             Particle;

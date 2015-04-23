@@ -105,7 +105,7 @@ class T_Space_filling_model_shelling_diagram_surface_encoding_workflow
 public:
 
   //! \copydoc T_Space_filling_model_shelling_diagram_surface_encoding_traits::Molecular_geometric_model_loader  
-  typedef typename Traits::Molecular_geometric_model_loader                                            Molecular_geometric_model_loader;
+  typedef typename Traits::Molecular_geometric_model_loader                       Molecular_geometric_model_loader;
 
   //! \copydoc T_Space_filling_model_shelling_diagram_surface_encoding_traits::Annotations_loader  
   typedef typename Traits::Annotations_loader                                     Annotations_loader;
@@ -216,7 +216,7 @@ private:
 
   Annotations_loader*                         m_annotator;
 
-  Molecular_geometric_model_loader*                                m_molecule_loader;
+  Molecular_geometric_model_loader*           m_molecule_loader;
 
   Labels_loader*                              m_labels_loader;
 
@@ -503,7 +503,7 @@ T_Space_filling_model_shelling_diagram_surface_encoding_workflow<Traits>::
 build(void)
 {
   this->m_annotator = this->m_workflow.template register_loader<Annotations_loader>("Annotations Loader");
-  this->m_molecule_loader = this->m_workflow.template register_loader<Molecular_geometric_model_loader>("Molecule File Loader");
+  this->m_molecule_loader = this->m_workflow.template register_loader<Molecular_geometric_model_loader>("Molecular Geometric Model Loader");
   this->m_labels_loader = this->m_workflow.template register_loader<Labels_loader>("Labels Loader");
 
   this->m_alpha_complex_vertex = this->m_workflow.template register_module<Alpha_complex_module>("Alpha Complex");
