@@ -163,7 +163,7 @@ library for drawing the graphs with different embedding.
 
 
 In the case of \b \bifED, the labels are defined from the class
-SBL::Models::T_Loaded_label_traits, which allows a user to specify his
+SBL::Models::Domain_label_traits, which allows a user to specify his
 own labels. These labels typically define domains within a protein.
 \sbl_begin{blue}
 The specification file allows to describe a template for
@@ -172,7 +172,7 @@ primitive label. Then, the template is attributed to selected chains,
 each selected chain being a hierarchical label.
 \sbl_end{blue}
 
-See the class SBL::Models::T_Loaded_label_traits for the detailed
+See the class SBL::Models::Domain_label_traits for the detailed
 specification of such labels.
 
 \sbl_begin{remark}
@@ -221,11 +221,11 @@ sbl-bif-domains-atomic.exe -f data/secret-C_elegans-EFF-1.pdb --loaded-labels da
 
 <tr><td>File Name </td> <td> Description </td></tr>
 
-<tr> <td> <a HREF="../demos/results/sbl-bif-domains-atomic__annotated_names___atomic_group_radii___f_secret-C_elegans-EFF-1__loaded_labels_secret-C_elegans-EFF-1-partners__log.txt"> Log file </a></td> <td> Log file containing high level information on the run of \b \bifED </td></tr>
+<tr> <td> <a HREF="../demos/results/sbl-bif-domains-atomic__annotated_names___atomic_group_radii___f_secret-C_elegans-EFF-1__domain_labels_secret-C_elegans-EFF-1-partners__log.txt"> Log file </a></td> <td> Log file containing high level information on the run of \b \bifED </td></tr>
 
-<tr> <td> <a HREF="../demos/results/sbl-bif-domains-atomic__f_secret-C_elegans-EFF-1__w__loaded_labels_secret-C_elegans-EFF-1-partners__interfaces_graph.xml"> Interfaces Graph xml file </a></td> <td> XML archive containing the serialized binary interfaces graph </td></tr>
+<tr> <td> <a HREF="../demos/results/sbl-bif-domains-atomic__f_secret-C_elegans-EFF-1__w__domain_labels_secret-C_elegans-EFF-1-partners__interfaces_graph.xml"> Interfaces Graph xml file </a></td> <td> XML archive containing the serialized binary interfaces graph </td></tr>
 
-<tr> <td> <a HREF="../demos/results/sbl-bif-domains-atomic__annotated_names___atomic_group_radii___f_secret-C_elegans-EFF-1__loaded_labels_secret-C_elegans-EFF-1-partners__interfaces_graph.dot"> Interfaces Graph dot file </a></td> <td> dot file for visualizing the binary interfaces graph using Graphviz</tr>
+<tr> <td> <a HREF="../demos/results/sbl-bif-domains-atomic__annotated_names___atomic_group_radii___f_secret-C_elegans-EFF-1__domain_labels_secret-C_elegans-EFF-1-partners__interfaces_graph.dot"> Interfaces Graph dot file </a></td> <td> dot file for visualizing the binary interfaces graph using Graphviz</tr>
 
 </table>
 <b> Output files for the runs described in section \ref sec-bif-using-domains-output .</b>

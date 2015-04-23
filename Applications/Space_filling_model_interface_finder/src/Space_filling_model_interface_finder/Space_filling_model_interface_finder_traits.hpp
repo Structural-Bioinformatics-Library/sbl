@@ -123,7 +123,7 @@ struct T_Space_filling_model_interface_finder_traits;
    \sbl_ref_package{MolecularSystemLabelsTraits})\, defined by the last
    template argument. It should be either
    SBL::Models::Chain_label_traits for representing the chain's level\,
-   or SBL::Models::Loaded_label_traits for representing the domain's
+   or SBL::Models::Domain_label_traits for representing the domain's
    level.
 
    \tparam AnnotationLoaders It follows the concept \sbl_ref_package{ParticleAnnotator}.

@@ -551,10 +551,10 @@ Models/MolecularSystemLabelsTraits/include
 └── SBL
     └── Models
         ├── AB_label_traits.hpp
+        ├── Domain_label_traits.hpp
         ├── Extra_label_traits.hpp
         ├── IGAg_label_traits.hpp
         ├── IG_label_traits.hpp
-        ├── Loaded_label_traits.hpp
         ├── No_label_traits.hpp
         ├── One_label_traits.hpp
         └── Water_label_traits.hpp
