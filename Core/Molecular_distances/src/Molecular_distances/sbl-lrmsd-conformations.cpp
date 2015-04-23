@@ -3,12 +3,12 @@
 #include "sbl_lrmsd.hpp"
 #include <SBL/Models/Points_d_file_loader.hpp>
 
-typedef SBL::Models::T_Points_d_file_loader<Conformation>  Molecular_geometric_model_loader;
+typedef SBL::Models::T_Points_d_file_loader<Conformation>  Molecular_geometry_loader;
 
 int main(int argc, char *argv[])
 {
 
-  Molecular_geometric_model_loader loader;
+  Molecular_geometry_loader loader;
   bool list_values = true;
   parse_command_line(argc, argv, loader, list_values);
   loader.load();

@@ -87,7 +87,7 @@ struct T_Space_filling_model_shelling_diagram_comparison_traits
      
   //! \copydoc SBL::IO::T_Archive_file_loader
   typedef SBL::IO::T_Archive_file_loader
-  <boost::archive::xml_iarchive,  Atom_shelling_forest>             Molecular_geometric_model_loader;
+  <boost::archive::xml_iarchive,  Atom_shelling_forest>             Molecular_geometry_loader;
 
   //! @}
   

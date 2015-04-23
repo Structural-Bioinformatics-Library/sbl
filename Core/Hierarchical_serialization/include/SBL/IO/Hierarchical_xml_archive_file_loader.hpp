@@ -79,7 +79,7 @@ namespace SBL
     template <class SecondaryArchive, class SecondaryData, class SerializedData> class T_Hierarchical_xml_archive_file_loader;
 
     /**
-       \sbl_add_loader{MolecularGeometricModelLoader, T_Hierarchical_xml_archive_file_loader,  
+       \sbl_add_loader{MolecularGeometryLoader, T_Hierarchical_xml_archive_file_loader,  
         Loader for one or more boost archive files,     
        
        }

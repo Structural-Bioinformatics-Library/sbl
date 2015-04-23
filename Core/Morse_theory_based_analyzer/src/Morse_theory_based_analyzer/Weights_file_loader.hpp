@@ -76,7 +76,7 @@ namespace SBL
 
 
     /**
-       \sbl_add_package_main_class{MolecularGeometricModelLoader, T_Weights_file_loader,
+       \sbl_add_package_main_class{MolecularGeometryLoader, T_Weights_file_loader,
        Loader for one or more txt files listing weights,
 
        \tparam FT  Representation of a weight.

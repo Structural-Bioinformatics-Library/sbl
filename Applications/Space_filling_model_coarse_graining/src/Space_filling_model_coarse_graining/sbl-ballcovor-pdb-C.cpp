@@ -1,8 +1,6 @@
 //! \sbl_add_executable_to_Applications{sbl-ballcovor-pdb-C.exe, Coarse grain model of a molecule from an input PDB file (Constrained version), Space_filling_model_coarse_graining}
 
 #include <SBL/Models/Default_annotated_atom_traits.hpp>
-#include <SBL/CSB/Alpha_complex_of_molecular_model.hpp>
-
 #include <SBL/Models/PDB_file_loader.hpp>
 
 #include "Space_filling_model_coarse_graining_traits.hpp"
@@ -12,9 +10,9 @@ typedef SBL::Models::Default_annotated_atom_with_epick_traits      Particle_trai
 typedef Particle_traits::Annotator_default                         Particle_annotator;
 typedef Particle_traits::Atom                                      Particle_ESBTL;
 typedef Particle_traits::Molecular_system                          Molecular_system;
-typedef SBL::Models::T_PDB_file_loader<Molecular_system>           Molecular_geometric_model_loader_base;
+typedef SBL::Models::T_PDB_file_loader<Molecular_system>           Molecular_geometry_loader_base;
 
-class Molecular_geometric_model_loader : public Molecular_geometric_model_loader_base
+class Molecular_geometry_loader : public Molecular_geometry_loader_base
 {
 
   //Attributes
@@ -27,17 +25,17 @@ private:
 
 public:
 
-  inline Molecular_geometric_model_loader(void)
-    : Molecular_geometric_model_loader_base()
+  inline Molecular_geometry_loader(void)
+    : Molecular_geometry_loader_base()
   {
   }
 
   inline boost::program_options::options_description add_options(void)const
   {
-    boost::program_options::options_description options = Molecular_geometric_model_loader_base::add_options();
+    boost::program_options::options_description options = Molecular_geometry_loader_base::add_options();
     options.add_options()
       ("constrain-residues,C", 
-       boost::program_options::value<std::vector<std::string> >(&Molecular_geometric_model_loader::s_constrained_residues), 
+       boost::program_options::value<std::vector<std::string> >(&Molecular_geometry_loader::s_constrained_residues), 
        "List of residues to constrained (name or serial number)");
     return options;
   }
@@ -51,7 +49,7 @@ public:
     return this->m_divided_systems.size();
   }
   
-  using Molecular_geometric_model_loader_base::get_name;
+  using Molecular_geometry_loader_base::get_name;
 
   inline const std::string& get_name(unsigned i)const
   {
@@ -72,26 +70,26 @@ public:
   {
     std::ostringstream oss_res; 
     oss_res << residue.residue_sequence_number();
-    for(unsigned i = 0; i < Molecular_geometric_model_loader::s_constrained_residues.size(); i++)
-      if(residue.residue_name().compare(Molecular_geometric_model_loader::s_constrained_residues[i]) == 0)	
+    for(unsigned i = 0; i < Molecular_geometry_loader::s_constrained_residues.size(); i++)
+      if(residue.residue_name().compare(Molecular_geometry_loader::s_constrained_residues[i]) == 0)	
 	return true;
-      else if(oss_res.str().compare(Molecular_geometric_model_loader::s_constrained_residues[i]) == 0)
+      else if(oss_res.str().compare(Molecular_geometry_loader::s_constrained_residues[i]) == 0)
 	return true;
     return false;
   }
 
   inline bool load(bool verbose, std::ostream& out)
   {
-    bool b = Molecular_geometric_model_loader_base::load(verbose, out);
+    bool b = Molecular_geometry_loader_base::load(verbose, out);
 
     //unconstrained residues are here
     this->m_divided_systems.push_back(std::make_pair("Complementary", std::vector<Particle_ESBTL>()));
 
     for(Molecular_system::Model::Residues_iterator 
-	  it = Molecular_geometric_model_loader_base::get_data().get_or_create_model
-	  (Molecular_geometric_model_loader_base::get_model_number()).residues_begin();
-	it != Molecular_geometric_model_loader_base::get_data().get_or_create_model
-	  (Molecular_geometric_model_loader_base::get_model_number()).residues_end(); it++)
+	  it = Molecular_geometry_loader_base::get_data().get_or_create_model
+	  (Molecular_geometry_loader_base::get_model_number()).residues_begin();
+	it != Molecular_geometry_loader_base::get_data().get_or_create_model
+	  (Molecular_geometry_loader_base::get_model_number()).residues_end(); it++)
 	{
 	  if(this->is_constrained_residue(*it))
 	    {
@@ -125,13 +123,13 @@ public:
 
 };
 
-std::vector<std::string> Molecular_geometric_model_loader::s_constrained_residues;
+std::vector<std::string> Molecular_geometry_loader::s_constrained_residues;
 
 class Particles_builder
 {
 public:
   template <class OutputIterator>
-  inline OutputIterator operator()(Molecular_geometric_model_loader& loader, unsigned i, std::string& molecule_name, OutputIterator out)const
+  inline OutputIterator operator()(Molecular_geometry_loader& loader, unsigned i, std::string& molecule_name, OutputIterator out)const
   {
     molecule_name = loader.get_name(i);
     return std::copy(loader.get_data(i).begin(), loader.get_data(i).end(), out); 
@@ -139,7 +137,7 @@ public:
 };
 
 //Instantiation of the application
-typedef T_Space_filling_model_coarse_graining_traits<Particle_traits, Molecular_geometric_model_loader, 
+typedef T_Space_filling_model_coarse_graining_traits<Particle_traits, Molecular_geometry_loader, 
 						     Particle_annotator,  Particles_builder>                 Traits;
 typedef T_Space_filling_model_coarse_graining_workflow<Traits>                                               Workflow;
 
