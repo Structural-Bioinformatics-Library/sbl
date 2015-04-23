@@ -226,17 +226,17 @@ computes the interfaces in a binary complex made of atoms, each atom
 being annotated with a name and a radius:
 
 \verbatim
-#include <SBL/Models/Default_annotated_atom_traits.hpp>
+#include <SBL/Models/Atom_with_flat_info_and_annotations_traits.hpp>
 #include <SBL/Models/AB_label_traits.hpp>
 #include <SBL/Models/Water_label_traits.hpp>
 
 #include "Space_filling_model_interface_traits.hpp"
 #include "Space_filling_model_interface_workflow.hpp"
 
-typedef SBL::Models::Default_annotated_atom_with_epick_traits              Particle_traits_base;
+typedef SBL::Models::Atom_with_flat_info_and_annotations_traits_epick              Particle_traits_base;
 typedef SBL::Models::AB_label_traits                                       Partner_labels_traits;
 typedef SBL::Models::Water_label_traits                                    Mediator_labels_traits;
-typedef Particle_traits_base::Default_atoms_builder                        Particles_builder;
+typedef Particle_traits_base::Atom_with_flat_infos_builder                        Particles_builder;
 typedef Particle_traits_base::Annotator_default                            Annotations_loader;
 
 typedef T_Space_filling_model_interface_traits<Annotations_loader,
@@ -270,13 +270,13 @@ Developing a C++ model consists to develop a C++ class that follows a C++
 concept described in one of the packages in \SBLM . For example, the
 C++ concept \sbl_ref_package{ParticleTraits} defines types defining a
 particle. A C++ model of this C++ concept is the class
-SBL::Models::Default_atom_with_epick_traits, that represents an atom
+SBL::Models::Atom_with_flat_info_traits_epick, that represents an atom
 where the coordinates are represented with double number type. For
 adding a radius to an atom, one should use the class
-SBL::Models::Default_annotated_atom_with_epick_traits that adds to the
+SBL::Models::Atom_with_flat_info_and_annotations_traits_epick that adds to the
 atom an annotated name and an annotated radius. In practice, the class
-SBL::Models::Default_annotated_atom_with_epick_traits inherits from
-the class SBL::Models::Default_atom_with_epick_traits and redefine
+SBL::Models::Atom_with_flat_info_and_annotations_traits_epick inherits from
+the class SBL::Models::Atom_with_flat_info_traits_epick and redefine
 some types related to the atom.
 
 All the requirements of a C++ concept is described in the user manual of

@@ -25,7 +25,7 @@
 #ifndef _SBL_MODELS_ESBTL_ANNOTATED_ATOM_TRAITS_HPP_
 #define _SBL_MODELS_ESBTL_ANNOTATED_ATOM_TRAITS_HPP_
 
-/** \file ESBTL_annotated_atom_traits.hpp
+/** \file Atom_with_hierarchical_info_and_annotations_traits.hpp
    \brief Model of ParticleTraits for defining atoms.
    \author Tom Dreyfus
    \details 
@@ -55,7 +55,7 @@
 #endif
 
 #ifndef _SBL_MODELS_ESBTL_ATOM_TRAITS_HPP_
-#include <SBL/Models/ESBTL_atom_traits.hpp>
+#include <SBL/Models/Atom_with_hierarchical_info_traits.hpp>
 #endif
 
 #ifndef _SBL_MODELS_PARTICLE_WITH_ANNOTATIONS_TRAITS_HPP_
@@ -96,13 +96,13 @@ namespace SBL
     //List of classes
     template <class SystemItemsBase, class System, class Point3, class Annotations> class T_Molecular_atom_with_annotations;
     template <class Annotations, class SystemItemsBase> class T_System_items_with_annotations;
-    template <class GeometricKernel, class SystemItems, class Annotations> struct T_ESBTL_annotated_atom_traits;
-    struct ESBTL_annotated_atom_with_exact_traits;
-    template <class Annotations> struct T_ESBTL_annotated_atom_with_exact_traits;
-    struct ESBTL_annotated_atom_with_epeck_traits;
-    template <class Annotations> struct T_ESBTL_annotated_atom_with_epeck_traits;
-    struct ESBTL_annotated_atom_with_epick_traits;
-    template <class Annotations> struct T_ESBTL_annotated_atom_with_epick_traits;
+    template <class GeometricKernel, class SystemItems, class Annotations> struct T_Atom_with_hierarchical_info_and_annotations_traits;
+    struct Atom_with_hierarchical_info_and_annotations_traits_exact;
+    template <class Annotations> struct T_Atom_with_hierarchical_info_and_annotations_traits_exact;
+    struct Atom_with_hierarchical_info_and_annotations_traits_epeck;
+    template <class Annotations> struct T_Atom_with_hierarchical_info_and_annotations_traits_epeck;
+    struct Atom_with_hierarchical_info_and_annotations_traits_epick;
+    template <class Annotations> struct T_Atom_with_hierarchical_info_and_annotations_traits_epick;
 
     /**
        \sbl_add_package_internal_class{ParticleTraits,
@@ -196,24 +196,24 @@ namespace SBL
     /**
        \sbl_add_package_internal_class{ParticleTraits,
    
-       \struct T_ESBTL_annotated_atom_traits
+       \struct T_Atom_with_hierarchical_info_and_annotations_traits
 
        \brief Traits class defining atoms traits with annotations (at least name and radius).
        }
     */
     template <class GeometricKernel, class SystemItems,
 	      class Annotations = std::list<SBL::Models::T_Dynamic_annotator_for_atoms<>::Dynamic_annotation> >
-    struct T_ESBTL_annotated_atom_traits : 
-      public T_ESBTL_atom_traits<GeometricKernel, 
+    struct T_Atom_with_hierarchical_info_and_annotations_traits : 
+      public T_Atom_with_hierarchical_info_traits<GeometricKernel, 
 				 T_System_items_with_annotations<T_Name_and_radius_annotations<typename GeometricKernel::FT, 
 											       typename SBL::Models::T_Dynamic_annotator_for_atoms<>::template T_Annotations_with_dynamic<Annotations> >, SystemItems> >
     {
 
     public:
 
-      typedef T_ESBTL_annotated_atom_traits<GeometricKernel, SystemItems, Annotations>                           Self;
+      typedef T_Atom_with_hierarchical_info_and_annotations_traits<GeometricKernel, SystemItems, Annotations>                           Self;
 
-      typedef T_ESBTL_atom_traits<GeometricKernel, 
+      typedef T_Atom_with_hierarchical_info_traits<GeometricKernel, 
 				 T_System_items_with_annotations
 				  <T_Name_and_radius_annotations<typename GeometricKernel::FT, Annotations>, SystemItems> > Base;
 
@@ -253,16 +253,16 @@ namespace SBL
 
       };//end struct Get_geometric_representation
 
-    };//end struct T_ESBTL_annotated_atom_traits
+    };//end struct T_Atom_with_hierarchical_info_and_annotations_traits
 
     /**
-       \sbl_add_package_main_class{ParticleTraits, ESBTL_annotated_atom_with_exact_traits,
+       \sbl_add_package_main_class{ParticleTraits, Atom_with_hierarchical_info_and_annotations_traits_exact,
        Traits class defining atoms traits (biophysical and geometric properties).,
        Traits class defining atoms traits (biophysical and geometric properties).
        }
     */
-    struct ESBTL_annotated_atom_with_exact_traits :
-      public T_ESBTL_annotated_atom_traits<CGAL::Cartesian<CGAL::Gmpq>,
+    struct Atom_with_hierarchical_info_and_annotations_traits_exact :
+      public T_Atom_with_hierarchical_info_and_annotations_traits<CGAL::Cartesian<CGAL::Gmpq>,
 					   ESBTL::Default_system_items>
     {
       typedef SBL::Models::T_Dynamic_annotator_for_atoms<>   Dynamic_annotator;
@@ -272,27 +272,27 @@ namespace SBL
     };
 
     /**
-       \sbl_add_package_main_class{ParticleTraits, T_ESBTL_annotated_atom_with_exact_traits,
+       \sbl_add_package_main_class{ParticleTraits, T_Atom_with_hierarchical_info_and_annotations_traits_exact,
        Traits class defining atoms traits (biophysical and geometric properties).,
        Traits class defining atoms traits (biophysical and geometric properties).
        }
     */
     template <class Annotations = void>
-    struct T_ESBTL_annotated_atom_with_exact_traits :
-      public T_ESBTL_annotated_atom_traits<CGAL::Cartesian<CGAL::Gmpq>,
+    struct T_Atom_with_hierarchical_info_and_annotations_traits_exact :
+      public T_Atom_with_hierarchical_info_and_annotations_traits<CGAL::Cartesian<CGAL::Gmpq>,
 					     ESBTL::Default_system_items,
 					     Annotations>
     {
     };
 
     /**
-       \sbl_add_package_main_class{ParticleTraits, ESBTL_annotated_atom_with_epeck_traits,
+       \sbl_add_package_main_class{ParticleTraits, Atom_with_hierarchical_info_and_annotations_traits_epeck,
        Traits class defining atoms traits (biophysical and geometric properties).,
        Traits class defining atoms traits (biophysical and geometric properties).
        }
     */
-    struct ESBTL_annotated_atom_with_epeck_traits :
-      public T_ESBTL_annotated_atom_traits<CGAL::Exact_predicates_exact_constructions_kernel,
+    struct Atom_with_hierarchical_info_and_annotations_traits_epeck :
+      public T_Atom_with_hierarchical_info_and_annotations_traits<CGAL::Exact_predicates_exact_constructions_kernel,
 					     ESBTL::Default_system_items>
     {
       typedef SBL::Models::T_Dynamic_annotator_for_atoms<>   Dynamic_annotator;
@@ -302,46 +302,46 @@ namespace SBL
     };
 
     /**
-       \sbl_add_package_main_class{ParticleTraits, T_ESBTL_annotated_atom_with_epeck_traits,
+       \sbl_add_package_main_class{ParticleTraits, T_Atom_with_hierarchical_info_and_annotations_traits_epeck,
        Traits class defining atoms traits (biophysical and geometric properties).,
        Traits class defining atoms traits (biophysical and geometric properties).
        }
     */
     template <class Annotations = void>
-    struct T_ESBTL_annotated_atom_with_epeck_traits :
-      public T_ESBTL_annotated_atom_traits<CGAL::Exact_predicates_exact_constructions_kernel,
+    struct T_Atom_with_hierarchical_info_and_annotations_traits_epeck :
+      public T_Atom_with_hierarchical_info_and_annotations_traits<CGAL::Exact_predicates_exact_constructions_kernel,
 					     ESBTL::Default_system_items,
 					     Annotations>
     {
     };
 
     /**
-       \sbl_add_package_main_class{ParticleTraits, ESBTL_annotated_atom_with_epick_traits,
+       \sbl_add_package_main_class{ParticleTraits, Atom_with_hierarchical_info_and_annotations_traits_epick,
        Traits class defining atoms traits (biophysical and geometric properties).,
        Traits class defining atoms traits (biophysical and geometric properties).
        }
     */
-    struct ESBTL_annotated_atom_with_epick_traits :
-      public T_ESBTL_annotated_atom_traits<CGAL::Exact_predicates_inexact_constructions_kernel,
+    struct Atom_with_hierarchical_info_and_annotations_traits_epick :
+      public T_Atom_with_hierarchical_info_and_annotations_traits<CGAL::Exact_predicates_inexact_constructions_kernel,
 					   ESBTL::Default_system_items>
     {
       typedef SBL::Models::T_Dynamic_annotator_for_atoms<>   Dynamic_annotator;
 
       typedef SBL::Models::T_Particle_annotator_collector
-      <T_ESBTL_annotated_atom_traits<CGAL::Exact_predicates_inexact_constructions_kernel,
+      <T_Atom_with_hierarchical_info_and_annotations_traits<CGAL::Exact_predicates_inexact_constructions_kernel,
 				     ESBTL::Default_system_items>::Annotator_default,
        Dynamic_annotator>                                     Annotator_default;
     };
 
     /**
-       \sbl_add_package_main_class{ParticleTraits, T_ESBTL_annotated_atom_with_epick_traits,
+       \sbl_add_package_main_class{ParticleTraits, T_Atom_with_hierarchical_info_and_annotations_traits_epick,
        Traits class defining atoms traits (biophysical and geometric properties).,
        Traits class defining atoms traits (biophysical and geometric properties).
        }
     */
     template <class Annotations = void>
-    struct T_ESBTL_annotated_atom_with_epick_traits :
-      public T_ESBTL_annotated_atom_traits<CGAL::Exact_predicates_inexact_constructions_kernel,
+    struct T_Atom_with_hierarchical_info_and_annotations_traits_epick :
+      public T_Atom_with_hierarchical_info_and_annotations_traits<CGAL::Exact_predicates_inexact_constructions_kernel,
 					   ESBTL::Default_system_items,
 					     Annotations>
     {

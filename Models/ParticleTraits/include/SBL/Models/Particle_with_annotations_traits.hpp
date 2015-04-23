@@ -45,7 +45,7 @@
 */
 
 #ifndef _SBL_MODELS_DEFAULT_ATOM_TRAITS_HPP_
-#include <SBL/Models/Default_atom_traits.hpp>
+#include <SBL/Models/Atom_with_flat_info_traits.hpp>
 #endif
 
 #ifndef _BOOST_SERIALIZATION_BASE_OBJECT_HPP_

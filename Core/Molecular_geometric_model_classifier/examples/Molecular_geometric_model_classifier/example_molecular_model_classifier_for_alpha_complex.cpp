@@ -1,7 +1,7 @@
 #include <iostream>
 
 //Representation of the atoms, with attached system's label
-#include <SBL/Models/Default_annotated_atom_traits.hpp>
+#include <SBL/Models/Atom_with_flat_info_and_annotations_traits.hpp>
 
 //Load a PDB file
 #include <SBL/Models/PDB_file_loader.hpp>
@@ -14,7 +14,7 @@
 #include <SBL/CSB/Alpha_complex_of_molecular_model.hpp>
 #include <SBL/CSB/Molecular_geometric_model_classifier_for_alpha_complex.hpp>
 
-typedef SBL::Models::Default_annotated_atom_with_epick_traits                  Particle_traits;
+typedef SBL::Models::Atom_with_flat_info_and_annotations_traits_epick                  Particle_traits;
 typedef SBL::Models::T_PDB_file_loader<Particle_traits::Molecular_system>      PDB_file_loader;
 typedef SBL::Models::T_Name_annotator_for_atoms<>                                              Name_annotator;
 typedef SBL::Models::T_Radius_annotator_for_particles_with_annotated_name<Particle_traits::FT> Radius_annotator;

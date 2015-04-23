@@ -25,7 +25,7 @@
 #ifndef _SBL_MODELS_COARSE_ATOM_TRAITS_HPP_
 #define _SBL_MODELS_COARSE_ATOM_TRAITS_HPP_
 
-/** \file Coarse_atom_traits.hpp
+/** \file Pseudo_atom_per_residue_spec_with_flat_info_traits.hpp
    \brief Model of ParticleTraits for defining coarse atoms.
    \author Tom Dreyfus
    \details 
@@ -70,7 +70,7 @@
 #endif
 
 #ifndef _SBL_MODELS_DEFAULT_ATOM_TRAITS_HPP_
-#include <SBL/Models/Default_atom_traits.hpp>
+#include <SBL/Models/Atom_with_flat_info_traits.hpp>
 #endif
 
 
@@ -85,16 +85,16 @@ namespace SBL
   {
 
     //List of classes
-    template <class NT> class T_Coarse_atom;
-    template <class GeometricKernel, class SystemItems> struct T_Coarse_atom_traits;
-    struct Coarse_atom_with_epeck_traits;
-    struct Coarse_atom_with_epick_traits;
+    template <class NT> class T_Pseudo_atom_per_residue_spec_with_flat_info;
+    template <class GeometricKernel, class SystemItems> struct T_Pseudo_atom_per_residue_spec_with_flat_info_traits;
+    struct Pseudo_atom_per_residue_spec_with_flat_info_traits_epeck;
+    struct Pseudo_atom_per_residue_spec_with_flat_info_traits_epick;
 
 
 
     /**
        \sbl_add_package_internal_class{ParticleTraits,
-       \class T_Coarse_atom
+       \class T_Pseudo_atom_per_residue_spec_with_flat_info
 
        \brief Wrapper representing the coarse atom.
 
@@ -102,12 +102,12 @@ namespace SBL
        }
     */
     template <class NT>
-    class T_Coarse_atom
+    class T_Pseudo_atom_per_residue_spec_with_flat_info
       {
 
       public:
 
-	typedef T_Coarse_atom<NT>      Self;
+	typedef T_Pseudo_atom_per_residue_spec_with_flat_info<NT>      Self;
 
 	typedef NT                     FT;
 
@@ -143,7 +143,7 @@ namespace SBL
 
       public:
 
-	T_Coarse_atom(void)
+	T_Pseudo_atom_per_residue_spec_with_flat_info(void)
 	  : m_instance_index(Self::s_count++),
 	    m_is_fake(false),
 	    m_is_built(false),
@@ -155,7 +155,7 @@ namespace SBL
 	}
 
 	template <class ParticleBase>
-	T_Coarse_atom(const ParticleBase& particle)
+	T_Pseudo_atom_per_residue_spec_with_flat_info(const ParticleBase& particle)
 	  : m_instance_index(Self::s_count++),
 	    m_is_fake(false),
 	    m_is_built(false),
@@ -244,7 +244,7 @@ namespace SBL
       public:
 
 	template <class Atom, class Point3>
-	void build(const ESBTL::Coarse_atom<Atom, Point3>& particle)
+	void build(const ESBTL::Pseudo_atom_per_residue_spec_with_flat_info<Atom, Point3>& particle)
 	{
 	  assert(!this->m_is_built);
 	  this->m_is_fake = false;
@@ -429,27 +429,27 @@ namespace SBL
 	    this->m_is_built = true;
 	}
 
-      };//end struct T_Coarse_atom
+      };//end struct T_Pseudo_atom_per_residue_spec_with_flat_info
 
 
     template <class FT>
-    unsigned T_Coarse_atom<FT>::s_count = 0;
+    unsigned T_Pseudo_atom_per_residue_spec_with_flat_info<FT>::s_count = 0;
 
     /**
        \sbl_add_package_internal_class{ParticleTraits,
    
-       \struct T_Coarse_atom_traits
+       \struct T_Pseudo_atom_per_residue_spec_with_flat_info_traits
 
        \brief Traits class defining pseudo-atoms traits (biophysical and geometric properties).
        }
     */
     template <class GeometricKernel, class SystemItems>
-    struct T_Coarse_atom_traits
+    struct T_Pseudo_atom_per_residue_spec_with_flat_info_traits
     {
 
     public:
 
-      typedef T_Coarse_atom_traits<GeometricKernel, SystemItems>   Self;
+      typedef T_Pseudo_atom_per_residue_spec_with_flat_info_traits<GeometricKernel, SystemItems>   Self;
 
       //! \brief Geometric primitives for representing coarse atoms with exact coordinates, from the CGAL library.
       typedef GeometricKernel                                      Geometric_kernel;
@@ -464,9 +464,9 @@ namespace SBL
       typedef typename Molecular_system::Atom                               Atom_base;
 
       //! \brief Rerpesentation of a coarse atom of a molecular system.
-      typedef ESBTL::Coarse_atom<Atom_base, typename Geometric_kernel::Point_3>  Atom;
+      typedef ESBTL::Pseudo_atom_per_residue_spec_with_flat_info<Atom_base, typename Geometric_kernel::Point_3>  Atom;
 
-      typedef T_Coarse_atom<FT>                                             Particle_type;
+      typedef T_Pseudo_atom_per_residue_spec_with_flat_info<FT>                                             Particle_type;
 
       //! \brief Functor returning a weighted point representing the atom.
       struct Get_geometric_representation
@@ -486,7 +486,7 @@ namespace SBL
 
       };//end struct Get_geometric_representation
 
-      struct Coarse_atoms_one_barycenter_builder
+      struct Pseudo_atom_per_residue_spec_with_flat_infos_one_barycenter_builder
       {
 
 	template <class OutputIterator>
@@ -505,9 +505,9 @@ namespace SBL
 	  return out;
 	}
     
-      };//end struct Coarse_atoms_one_barycenter_builder
+      };//end struct Pseudo_atom_per_residue_spec_with_flat_infos_one_barycenter_builder
 
-      struct Coarse_atoms_two_barycenters_builder
+      struct Pseudo_atom_per_residue_spec_with_flat_infos_two_barycenters_builder
       {
     
 	template <class OutputIterator>
@@ -524,30 +524,30 @@ namespace SBL
 	  return out;
 	}
     
-      };//end struct Coarse_atoms_two_barycenters_builder
+      };//end struct Pseudo_atom_per_residue_spec_with_flat_infos_two_barycenters_builder
   
-    };//end struct T_Coarse_atom_traits
+    };//end struct T_Pseudo_atom_per_residue_spec_with_flat_info_traits
 
     /**
-       \sbl_add_package_main_class{ParticleTraits, Coarse_atom_with_epeck_traits,
+       \sbl_add_package_main_class{ParticleTraits, Pseudo_atom_per_residue_spec_with_flat_info_traits_epeck,
        Traits class defining pseudo-atoms traits (biophysical and geometric properties).,
        Traits class defining pseudo-atoms traits (biophysical and geometric properties).
        }
     */
-    struct Coarse_atom_with_epeck_traits
-      : public T_Coarse_atom_traits<CGAL::Exact_predicates_exact_constructions_kernel,
+    struct Pseudo_atom_per_residue_spec_with_flat_info_traits_epeck
+      : public T_Pseudo_atom_per_residue_spec_with_flat_info_traits<CGAL::Exact_predicates_exact_constructions_kernel,
 				    ESBTL::System_items_with_coarse_grain>
     {
     };
 
     /**
-       \sbl_add_package_main_class{ParticleTraits, Coarse_atom_with_epick_traits,
+       \sbl_add_package_main_class{ParticleTraits, Pseudo_atom_per_residue_spec_with_flat_info_traits_epick,
        Traits class defining pseudo-atoms traits (biophysical and geometric properties).,
        Traits class defining pseudo-atoms traits (biophysical and geometric properties).
        }
     */
-    struct Coarse_atom_with_epick_traits
-      : public T_Coarse_atom_traits<CGAL::Exact_predicates_inexact_constructions_kernel,
+    struct Pseudo_atom_per_residue_spec_with_flat_info_traits_epick
+      : public T_Pseudo_atom_per_residue_spec_with_flat_info_traits<CGAL::Exact_predicates_inexact_constructions_kernel,
 				    ESBTL::System_items_with_coarse_grain>
     {
     };
@@ -558,9 +558,9 @@ namespace SBL
   {
 
     template <class Dummy>
-    struct Molecular_draw<T_VMD_drawer<Dummy>, SBL::Models::Coarse_atom_with_epick_traits::Particle_type>
+    struct Molecular_draw<T_VMD_drawer<Dummy>, SBL::Models::Pseudo_atom_per_residue_spec_with_flat_info_traits_epick::Particle_type>
     {
-      inline Molecular_draw(T_VMD_drawer<Dummy>& drawer, const SBL::Models::Coarse_atom_with_epick_traits::Particle_type& p)
+      inline Molecular_draw(T_VMD_drawer<Dummy>& drawer, const SBL::Models::Pseudo_atom_per_residue_spec_with_flat_info_traits_epick::Particle_type& p)
       {
 	double x = CGAL::to_double(p.x());
 	double y = CGAL::to_double(p.y());
@@ -581,9 +581,9 @@ namespace SBL
     };
 
     template <class Dummy>
-    struct Molecular_draw<T_PyMOL_drawer<Dummy>, SBL::Models::Coarse_atom_with_epick_traits::Particle_type>
+    struct Molecular_draw<T_PyMOL_drawer<Dummy>, SBL::Models::Pseudo_atom_per_residue_spec_with_flat_info_traits_epick::Particle_type>
     {
-      inline Molecular_draw(T_PyMOL_drawer<Dummy>& drawer, const SBL::Models::Coarse_atom_with_epick_traits::Particle_type& p)
+      inline Molecular_draw(T_PyMOL_drawer<Dummy>& drawer, const SBL::Models::Pseudo_atom_per_residue_spec_with_flat_info_traits_epick::Particle_type& p)
       {
 	double x = CGAL::to_double(p.x());
 	double y = CGAL::to_double(p.y());
@@ -606,9 +606,9 @@ namespace SBL
     };
 
     template <class Dummy>
-    struct Molecular_draw<T_VMD_drawer<Dummy>, SBL::Models::Coarse_atom_with_epeck_traits::Particle_type>
+    struct Molecular_draw<T_VMD_drawer<Dummy>, SBL::Models::Pseudo_atom_per_residue_spec_with_flat_info_traits_epeck::Particle_type>
     {
-      inline Molecular_draw(T_VMD_drawer<Dummy>& drawer, const SBL::Models::Coarse_atom_with_epeck_traits::Particle_type& p)
+      inline Molecular_draw(T_VMD_drawer<Dummy>& drawer, const SBL::Models::Pseudo_atom_per_residue_spec_with_flat_info_traits_epeck::Particle_type& p)
       {
 	double x = CGAL::to_double(p.x());
 	double y = CGAL::to_double(p.y());
@@ -620,9 +620,9 @@ namespace SBL
     };
 
     template <class Dummy>
-    struct Molecular_draw<T_PyMOL_drawer<Dummy>, SBL::Models::Coarse_atom_with_epeck_traits::Particle_type>
+    struct Molecular_draw<T_PyMOL_drawer<Dummy>, SBL::Models::Pseudo_atom_per_residue_spec_with_flat_info_traits_epeck::Particle_type>
     {
-      inline Molecular_draw(T_PyMOL_drawer<Dummy>& drawer, const SBL::Models::Coarse_atom_with_epeck_traits::Particle_type& p)
+      inline Molecular_draw(T_PyMOL_drawer<Dummy>& drawer, const SBL::Models::Pseudo_atom_per_residue_spec_with_flat_info_traits_epeck::Particle_type& p)
       {
 	double x = CGAL::to_double(p.x());
 	double y = CGAL::to_double(p.y());

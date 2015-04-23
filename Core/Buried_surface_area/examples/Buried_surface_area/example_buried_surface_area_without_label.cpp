@@ -4,12 +4,12 @@
 #include <SBL/Models/PDB_file_loader.hpp>
 
 //Particles definition: a simple atom
-#include <SBL/Models/Default_annotated_atom_traits.hpp>
+#include <SBL/Models/Atom_with_flat_info_and_annotations_traits.hpp>
 
 //BSA engine
 #include <SBL/CSB/Buried_surface_area.hpp>
 
-typedef SBL::Models::Default_annotated_atom_with_epick_traits                             Particle_traits;
+typedef SBL::Models::Atom_with_flat_info_and_annotations_traits_epick                             Particle_traits;
 typedef SBL::Models::T_PDB_file_loader<Particle_traits::Molecular_system>                 PDB_file_loader;
 typedef Particle_traits::Annotator_default                                                Annotations_loader;
 typedef SBL::CSB::T_Buried_surface_area_without_label<Particle_traits>                    Buried_surface_area;

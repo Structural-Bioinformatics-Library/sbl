@@ -1,5 +1,5 @@
 //Representation of the atoms, with attached system's label
-#include <SBL/Models/Default_annotated_atom_traits.hpp>
+#include <SBL/Models/Atom_with_flat_info_and_annotations_traits.hpp>
 #include <SBL/Models/Particle_with_system_label_traits.hpp>
 
 //There are two partners (A and B), one mediator (water) and no extra
@@ -44,7 +44,7 @@ public:
 						 Mediator_label_traits,
 						 Extra_label_traits>              Labels_loader;
 
-  typedef SBL::Models::Default_annotated_atom_with_epick_traits                   Particle_traits_base;
+  typedef SBL::Models::Atom_with_flat_info_and_annotations_traits_epick                   Particle_traits_base;
   typedef SBL::Models::T_Particle_with_system_label_traits<Particle_traits_base,
 							   Partner_label_traits,
 							   Mediator_label_traits,

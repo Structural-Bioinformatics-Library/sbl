@@ -9,7 +9,7 @@
 #include <SBL/Models/Name_annotator_for_atoms.hpp>
 
 //Particles definition: a simple atom
-#include <SBL/Models/Default_annotated_atom_traits.hpp>
+#include <SBL/Models/Atom_with_flat_info_and_annotations_traits.hpp>
 
 //Alpha-complex for particles
 #include <SBL/CSB/Alpha_complex_of_molecular_model.hpp>
@@ -17,10 +17,10 @@
 #include <SBL/CADS/Union_find.hpp>
 
 //Define a particle that is also a union-find vertex.
-class Particle_traits : public SBL::Models::Default_annotated_atom_with_epick_traits
+class Particle_traits : public SBL::Models::Atom_with_flat_info_and_annotations_traits_epick
 {
 public:
-  typedef SBL::CADS::T_Union_find_specializes<Default_annotated_atom_with_epick_traits::Particle_type> Union_find;
+  typedef SBL::CADS::T_Union_find_specializes<Atom_with_flat_info_and_annotations_traits_epick::Particle_type> Union_find;
   typedef Union_find::Vertex                                                                 Particle_type;
 };
 

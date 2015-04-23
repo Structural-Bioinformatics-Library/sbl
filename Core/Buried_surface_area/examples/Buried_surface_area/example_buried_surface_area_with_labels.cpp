@@ -3,7 +3,7 @@
 //Load a PDB file
 #include <SBL/Models/PDB_file_loader.hpp>
 //Particles definition: a simple atom
-#include <SBL/Models/Default_annotated_atom_traits.hpp>
+#include <SBL/Models/Atom_with_flat_info_and_annotations_traits.hpp>
 //Make one label per chain
 #include <SBL/Models/Chain_label_traits.hpp>
 //Adding Labels
@@ -15,7 +15,7 @@
 //BSA engine
 #include <SBL/CSB/Buried_surface_area.hpp>
 
-typedef SBL::Models::Default_annotated_atom_with_epick_traits                             Particle_traits_base;
+typedef SBL::Models::Atom_with_flat_info_and_annotations_traits_epick                             Particle_traits_base;
 typedef SBL::Models::T_Particle_with_system_label_traits<Particle_traits_base, 
 							 SBL::Models::Chain_label_traits,
 							 SBL::Models::No_label_traits,

@@ -1,6 +1,6 @@
 //! \sbl_add_executable_to_Applications{sbl-pdb-trimmer.exe, Output a PDB file with selected atoms, Space_filling_model_PDB_trimmer}
 
-#include <SBL/Models/Default_annotated_atom_traits.hpp>
+#include <SBL/Models/Atom_with_flat_info_and_annotations_traits.hpp>
 #include <SBL/Models/AB_label_traits.hpp>
 #include <SBL/Models/Water_label_traits.hpp>
 
@@ -13,10 +13,10 @@
 
 
 
-typedef SBL::Models::Default_annotated_atom_with_epick_traits              Particle_traits_base;
+typedef SBL::Models::Atom_with_flat_info_and_annotations_traits_epick              Particle_traits_base;
 typedef SBL::Models::AB_label_traits                                       Partner_labels_traits;
 typedef SBL::Models::Water_label_traits                                    Mediator_labels_traits;
-typedef Particle_traits_base::Default_atoms_builder                        Particles_builder;
+typedef Particle_traits_base::Atom_with_flat_infos_builder                        Particles_builder;
 
 typedef Particle_traits_base::Annotator_default                            Annotations_loader;
 

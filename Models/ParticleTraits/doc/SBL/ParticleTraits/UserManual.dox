@@ -76,7 +76,7 @@ inconvenience to be hard to serialize: in order to fully serialize an
 atom, one has to serialize the full molecule. Thus, the \SBL provides
 mechanisms for saving partially such atoms, but not for loading them.
 
-\li the SBL::Models::T_Default_atom data structure, that is a \"flat\"
+\li the SBL::Models::T_Atom_with_flat_info data structure, that is a \"flat\"
 data structure, in the sense that there is no hierarchy of classes:
 this data structure has more reduced information (e.g, one cannot
 directly access to all the atoms in the same residue), but is easily
@@ -86,7 +86,7 @@ The first data structure already exists in ESBTL, and the \SBL
 provides C++ traits classes for using the class ESBTL::Molecular_atom
 into the \SBL :
 
-\li SBL::Models::T_ESBTL_atom_traits\<\sbl_tparam{GeometricKernel},
+\li SBL::Models::T_Atom_with_hierarchical_info_traits\<\sbl_tparam{GeometricKernel},
 \sbl_tparam{SystemItems}\> : it is the generic version of the traits
 class; the template parameter \sbl_tparam{GeometricKernel} is a class
 defining the number type FT used for representing the coordinates of
@@ -96,15 +96,15 @@ them-selves as geometric entities; the template parameter
 representing atoms, residues, chains and models in a molecule (see the
 <a href="http://esbtl.sourceforge.net">ESBTL documentation</a>).
 
-\li SBL::Models::ESBTL_atom_with_exact_traits : it is a version of the
+\li SBL::Models::Atom_with_hierarchical_info_traits_exact : it is a version of the
     traits class using default classes for representing the atoms, and
     using exact number types for representing the geometric objects.
 
-\li SBL::Models::ESBTL_atom_with_epick_traits : it is a version of the
+\li SBL::Models::Atom_with_hierarchical_info_traits_epick : it is a version of the
     traits class using default classes for representing the atoms, and
     using double number types for representing the geometric objects.
 
-\li SBL::Models::ESBTL_atom_with_epeck_traits : it is a version of the
+\li SBL::Models::Atom_with_hierarchical_info_traits_epeck : it is a version of the
     traits class using default classes for representing the atoms, and
     using exact number types with filters for representing the
     geometric objects.
@@ -113,20 +113,20 @@ representing atoms, residues, chains and models in a molecule (see the
 The second data structure is implemented in the \SBL and has its own
 C++ traits classes :
 
-\li SBL::Models::T_Default_atom_traits\<\sbl_tparam{GeometricKernel},
+\li SBL::Models::T_Atom_with_flat_info_traits\<\sbl_tparam{GeometricKernel},
 \sbl_tparam{SystemItems}\> : it is the generic version of the traits
 class; it re-implements all the properties of the class
 ESBTL::Molecular_atom without the hierarchical structure.
 
-\li SBL::Models::Default_atom_with_exact_traits : it is a version of the
+\li SBL::Models::Atom_with_flat_info_traits_exact : it is a version of the
     traits class using default classes for representing the atoms, and
     using exact number types for representing the geometric objects.
 
-\li SBL::Models::Default_atom_with_epick_traits : it is a version of the
+\li SBL::Models::Atom_with_flat_info_traits_epick : it is a version of the
     traits class using default classes for representing the atoms, and
     using double number types for representing the geometric objects.
 
-\li SBL::Models::Default_atom_with_epeck_traits : it is a version of the
+\li SBL::Models::Atom_with_flat_info_traits_epeck : it is a version of the
     traits class using default classes for representing the atoms, and
     using exact number types with filters for representing the
     geometric objects.
@@ -136,12 +136,12 @@ ESBTL::Molecular_atom without the hierarchical structure.
   Algorithms of the \SBL are designed such that they work with any
   kind of particle, even pseudo-atoms. The \SBL provides a pseudo-atom
   class for representing residues with a fix number of
-  pseudo-atoms. It uses the ESBTL class ESBTL::Coarse_atom for
-  representing a pseudo-atom. However, the class ESBTL::Coarse_atom
+  pseudo-atoms. It uses the ESBTL class ESBTL::Pseudo_atom_per_residue_spec_with_flat_info for
+  representing a pseudo-atom. However, the class ESBTL::Pseudo_atom_per_residue_spec_with_flat_info
   having the same hierarchy as the class ESBTL::Molecular_atom, we
-  provide a \"flat\" class SBL::Models::T_Coarse_atom. Thus, we have
+  provide a \"flat\" class SBL::Models::T_Pseudo_atom_per_residue_spec_with_flat_info. Thus, we have
   the class
-  SBL::Models::T_Coarse_atom_traits\<\sbl_tparam{GeometricKernel},
+  SBL::Models::T_Pseudo_atom_per_residue_spec_with_flat_info_traits\<\sbl_tparam{GeometricKernel},
   \sbl_tparam{SystemItems}\> that is the generic traits class defining
   the types used in the algorithms of the \SBL.
 
@@ -169,17 +169,17 @@ ESBTL::Molecular_atom without the hierarchical structure.
   SBL::Models::T_Particle_with_annotations_traits:
 
   \li
-  \SBL::Models::T_ESBTL_annotated_atom_traits\<\sbl_tparam{GeometricKernel},
+  \SBL::Models::T_Atom_with_hierarchical_info_and_annotations_traits\<\sbl_tparam{GeometricKernel},
   \sbl_tparam{SystemItems}, \sbl_tparam{Annotations}\> and the
   specialized versions
 
   \li
-  \SBL::Models::T_Default_annotated_atom_traits\<\sbl_tparam{GeometricKernel},
+  \SBL::Models::T_Atom_with_flat_info_and_annotations_traits\<\sbl_tparam{GeometricKernel},
   \sbl_tparam{SystemItems}, \sbl_tparam{Annotations}\> and the
   specialized versions
 
   \li
-  \SBL::Models::T_Coarse_annotated_atom_traits\<\sbl_tparam{GeometricKernel},
+  \SBL::Models::T_Pseudo_atom_per_residue_spec_with_flat_info_and_annotations_traits\<\sbl_tparam{GeometricKernel},
   \sbl_tparam{SystemItems}, \sbl_tparam{Annotations}\> and the
   specialized versions
 
@@ -304,12 +304,12 @@ This second example shows the simple ".cpp" file of the executable
 The first lines define the models used in \vorlumeexepdb for :
 
 \li representing the particles using a default model provided by the
-SBL (see SBL::Models::Default_annotated_atom_with_epick_traits),
+SBL (see SBL::Models::Atom_with_flat_info_and_annotations_traits_epick),
 
 \li loading atoms from a PDB file (see SBL::Models::T_PDB_file_loader),
 
 \li annotating the particles using default annotator for this type of
-particle (see SBL::Models::T_Default_annotated_atom_traits::Annotator_default),
+particle (see SBL::Models::T_Atom_with_flat_info_and_annotations_traits::Annotator_default),
 
 \li building the particles from the loaded atoms.
 
