@@ -5,10 +5,10 @@
 
 // Loading the data used by the module
 //i===============================================================================
-class Numbers_file_loader : public SBL::Modules::Loader_base
+class Numbers_file_loader : public SB:::IO::Loader_base
 {
 public:
-  typedef SBL::Modules::Loader_base Base;  // First, define required types
+  typedef SB:::IO::Loader_base Base;  // First, define required types
   static std::string       s_file_name;                       // Name of the file to load
   std::vector<unsigned> m_numbers;                    // Output type: vector of natural numbers
 

@@ -10,7 +10,7 @@ typedef Particle_traits::Annotator_default                                Partic
 struct Particles_builder
 {
   template <class OutputIterator>
-  OutputIterator operator()(Particles_loader& loader, OutputIterator out)const
+  OutputIterator operator()(Molecular_geometric_model_loader& loader, OutputIterator out)const
   {
     assert(loader.get_data(i).has_model(loader.get_model_number()));
     typename Particle_traits::Default_atoms_builder()(loader.get_data().get_model(loader.get_model_number()), out);

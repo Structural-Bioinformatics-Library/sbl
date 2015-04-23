@@ -78,7 +78,7 @@ namespace SBL
 	      class ESBTLMolecularSystem = ESBTL::Molecular_system<ESBTL::Default_system_items, ESBTL::CGAL::EPIC_kernel_with_atom::Point_3>, 
 	      class PDBLineSelector = ESBTL::PDB_line_selector_chain, 
 	      class PDBLineFormat = ESBTL::PDB::Line_format<> >
-    class T_Conformations_file_loader : public SBL::Modules::Loader_base
+    class T_Conformations_file_loader : public SBL::IO::Loader_base
     {
 
       //Types
@@ -90,7 +90,7 @@ namespace SBL
 					  PDBLineSelector,
 					  PDBLineFormat>                  Self;
 
-      typedef SBL::Modules::Loader_base                                   Base;
+      typedef SBL::IO::Loader_base                                   Base;
 
       typedef typename ESBTL::CGAL::EPIC_kernel_with_atom::FT             FT;
 

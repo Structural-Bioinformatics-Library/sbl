@@ -59,8 +59,8 @@
 #include <SBL/Modules/Module_base.hpp>
 #endif
 
-#ifndef _SBL_MODULES_LOADER_BASE_HPP_
-#include <SBL/Modules/Loader_base.hpp>
+#ifndef _SBL_IO_LOADER_BASE_HPP_
+#include <SBL/IO/Loader_base.hpp>
 #endif
 
 #ifndef _SBL_MODULES_MODULE_CONJUNCTION_HPP_

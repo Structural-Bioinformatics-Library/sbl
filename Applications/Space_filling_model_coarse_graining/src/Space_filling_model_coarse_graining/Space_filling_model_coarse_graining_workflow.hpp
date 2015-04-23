@@ -100,7 +100,7 @@ class T_Space_filling_model_coarse_graining_workflow;
 
 }
 */
-template <class Traits, class OutputArchive>
+template <class Traits, class OutputArchive = boost::archive::xml_oarchive>
 class T_Space_filling_model_coarse_graining_workflow
 {
 
@@ -150,9 +150,9 @@ public:
 
   struct Individual_inner_approximation_input
   {
-    double volume;
+    double                                      volume;
     typename Traits::Union_of_balls_boundary_3* boundary;
-    std::string instance_name;
+    std::string                                 instance_name;
   };
 
   class Set_individual_boundary_and_volume_for_inner_approximation;
@@ -166,8 +166,8 @@ public:
   struct Individual_outer_approximation_input
   {
     std::vector<typename Traits::Alpha_complex::Geom_traits::Sphere_3>inner_approximation;
-    typename Traits::Union_of_balls_boundary_3* boundary;
-    std::string instance_name;
+    typename Traits::Union_of_balls_boundary_3*                       boundary;
+    std::string                                                       instance_name;
   };
 
   class Set_individual_inner_and_boundary_for_outer_approximation;
@@ -186,8 +186,8 @@ public:
   {
     std::vector<typename Traits::Alpha_complex::Geom_traits::Sphere_3>inner_approximation;
     std::vector<typename Traits::Alpha_complex::Geom_traits::Sphere_3>outer_approximation;
-    double volume;
-    std::string instance_name;
+    double                                                            volume;
+    std::string                                                       instance_name;
   };
 
   class Set_individual_volume_and_outer_for_interpolated_approximation;
@@ -202,8 +202,8 @@ private:
   //! \copydoc SBL::Modules::Module_based_workflow::Vertex
   typedef typename SBL::Modules::Module_based_workflow::Vertex             Workflow_vertex;
 
-  //! \copydoc T_Space_filling_model_surface_volume_traits::Alpha_complex_input_builder
-  typedef typename Traits::Alpha_complex_input_builder                     Alpha_complex_input_builder;
+  //! \copydoc T_Space_filling_model_surface_volume_traits::Particles_builder
+  typedef typename Traits::Particles_builder                     Particles_builder;
 
   //! \name Attributes
   //! @{
@@ -287,7 +287,9 @@ public:
   void operator()(Alpha_complex_module& alpha_complex_module, Individual_alpha_complex_input& individual_input)const
   {
     alpha_complex_module.get_particles() = new typename Alpha_complex_module::Particles_container();
-    Alpha_complex_input_builder()(*individual_input.molecule_loader, individual_input.index, alpha_complex_module);
+    std::string name = alpha_complex_module.get_instance_name();
+    Particles_builder()(*individual_input.molecule_loader, individual_input.index, name, std::back_inserter(*alpha_complex_module.get_particles()));
+    alpha_complex_module.set_instance_name(name);
     for(unsigned i = 0; i < alpha_complex_module.get_particles()->size(); i++)
       (*individual_input.annotator)((*alpha_complex_module.get_particles())[i]);
   }

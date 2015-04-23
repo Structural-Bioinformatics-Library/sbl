@@ -44,8 +44,8 @@
    \li boost/serialization
 */
 
-#ifndef _SBL_MODULES_LOADER_BASE_HPP_
-#include <SBL/Modules/Loader_base.hpp>
+#ifndef _SBL_IO_LOADER_BASE_HPP_
+#include <SBL/IO/Loader_base.hpp>
 #endif
 
 #ifndef _BOOST_FILESYSTEM_HPP_
@@ -125,14 +125,14 @@ namespace SBL
        }
     */
     template <class SetAnnotatedName = Name_annotator_for_pseudo_atoms_setter_default>
-    struct T_Name_annotator_for_pseudo_atoms : public SBL::Modules::Loader_base
+    struct T_Name_annotator_for_pseudo_atoms : public SBL::IO::Loader_base
     {
 
     public:
 
       typedef T_Name_annotator_for_pseudo_atoms<SetAnnotatedName> Self;
 
-      typedef SBL::Modules::Loader_base                           Base;
+      typedef SBL::IO::Loader_base                           Base;
 
     private:
 

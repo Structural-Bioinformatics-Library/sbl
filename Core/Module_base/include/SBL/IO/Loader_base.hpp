@@ -22,8 +22,8 @@
 //                 Tom Dreyfus <tom.dreyfus@inria.fr>
 //                
 //                
-#ifndef _SBL_MODULES_LOADER_BASE_HPP_
-#define _SBL_MODULES_LOADER_BASE_HPP_
+#ifndef _SBL_IO_LOADER_BASE_HPP_
+#define _SBL_IO_LOADER_BASE_HPP_
 
 /**
    \file Loader_base.hpp
@@ -50,7 +50,7 @@
 namespace SBL
 {
 
-  namespace Modules
+  namespace IO
   {
 
     //List of classes
@@ -63,16 +63,16 @@ namespace SBL
        Requirements are...
        }
     */
-    class  Loader_base : public T_Module_option_description<>
+    class  Loader_base : public SBL::Modules::T_Module_option_description<>
     {
 
       //Types
 
     public:
 
-      typedef Loader_base                   Self;
+      typedef Loader_base                                 Self;
 
-      typedef T_Module_option_description<> Base;
+      typedef SBL::Modules::T_Module_option_description<> Base;
 
       //Attributes
 
@@ -131,7 +131,7 @@ namespace SBL
 
     };//end class Loader_base
   
-  }//end namespace Modules
+  }//end namespace IO
 
 }//end namespace SBL
 

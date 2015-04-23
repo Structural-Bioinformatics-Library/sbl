@@ -42,7 +42,7 @@
 */
 
 #ifndef _SBL_MODULE_LOADER_BASE_HPP_
-#include <SBL/Modules/Loader_base.hpp>
+#include <SBL/IO/Loader_base.hpp>
 #endif
 
 #ifndef _STL_ASSERT_
@@ -92,7 +92,7 @@ namespace SBL
        }
     */
     template <class Sphere3, class Point3 = typename Sphere3::Point>
-    class T_Spheres_3_file_loader : public SBL::Modules::Loader_base
+    class T_Spheres_3_file_loader : public SBL::IO::Loader_base
     {
 
       //Types
@@ -101,7 +101,7 @@ namespace SBL
   
       typedef T_Spheres_3_file_loader<Sphere3, Point3>    Self;
 
-      typedef SBL::Modules::Loader_base                   Base;
+      typedef SBL::IO::Loader_base                   Base;
 
       //! \name Other Types
       //! @{
@@ -167,19 +167,19 @@ namespace SBL
     
     public:
 
-      //! \copydoc SBL::Modules::Loader_base::add_options
+      //! \copydoc SBL::IO::Loader_base::add_options
       inline boost::program_options::options_description add_options(void)const;
 
-      //! \copydoc SBL::Modules::Loader_base::load
+      //! \copydoc SBL::IO::Loader_base::load
       inline bool load(bool verbose, std::ostream& out);
 
-      //! \copydoc SBL::Modules::Loader_base::check_options
+      //! \copydoc SBL::IO::Loader_base::check_options
       inline bool check_options(std::string& message)const;
 
-      //! \copydoc SBL::Modules::Loader_base::get_output_prefix
+      //! \copydoc SBL::IO::Loader_base::get_output_prefix
       inline std::string get_output_prefix(void)const;
 
-      //! \copydoc SBL::Modules::Loader_base::get_name
+      //! \copydoc SBL::IO::Loader_base::get_name
       inline std::string get_name(void)const;
 
       //! @}

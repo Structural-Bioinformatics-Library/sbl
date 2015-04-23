@@ -41,8 +41,8 @@
 */
 
 
-#ifndef _SBL_MODULES_LOADER_BASE_HPP_
-#include <SBL/Modules/Loader_base.hpp>
+#ifndef _SBL_IO_LOADER_BASE_HPP_
+#include <SBL/IO/Loader_base.hpp>
 #endif
 
 #ifndef _SBL_MODELS_NO_LABEL_TRAITS_HPP_
@@ -92,7 +92,7 @@ namespace SBL
     template <class PartnerLabelsTraits,
 	      class MediatorLabelsTraits = SBL::Models::No_label_traits,
 	      class ExtraLabelsTraits = SBL::Models::Extra_label_traits>
-    class T_Primitive_labels_loader : public SBL::Modules::Loader_base
+    class T_Primitive_labels_loader : public SBL::IO::Loader_base
     {
 
       //Types
@@ -101,7 +101,7 @@ namespace SBL
   
       typedef T_Primitive_labels_loader<PartnerLabelsTraits, MediatorLabelsTraits, ExtraLabelsTraits>   Self;
   
-      typedef SBL::Modules::Loader_base                                                                 Base;
+      typedef SBL::IO::Loader_base                                                                 Base;
 
       //! \name Other Types
       //! @{
@@ -175,16 +175,16 @@ namespace SBL
     
     public:
 
-      //! \copydoc SBL::Modules::Loader_base::load
+      //! \copydoc SBL::IO::Loader_base::load
       inline bool load(bool verbose, std::ostream& out);
 
-      //! \copydoc SBL::Modules::Loader_base::check_options
+      //! \copydoc SBL::IO::Loader_base::check_options
       inline bool check_options(std::string& message)const;
 
-      //! \copydoc SBL::Modules::Loader_base::get_output_prefix
+      //! \copydoc SBL::IO::Loader_base::get_output_prefix
       inline std::string get_output_prefix(void)const;
 
-      //! \copydoc SBL::Modules::Loader_base::get_name
+      //! \copydoc SBL::IO::Loader_base::get_name
       inline std::string get_name(void)const;
 
       //! @}
@@ -193,7 +193,7 @@ namespace SBL
 
     public:
 
-      //! \copydoc SBL::Modules::Loader_base::add_options(void)const
+      //! \copydoc SBL::IO::Loader_base::add_options(void)const
       inline boost::program_options::options_description add_options(void)const;
 
       //! @}

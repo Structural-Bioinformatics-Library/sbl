@@ -295,12 +295,12 @@ process. The main class to use is the class
 SBL::Modules::Module_based_workflow , that offers all the
 functionality for creating this graph. If one wants to develop its own
 loaders and modules, it is possible by inheriting the base classes
-SBL::Modules::Loader_base and SBL::Modules::Module_base. These classes
+SB:::IO::Loader_base and SBL::Modules::Module_base. These classes
 have pure virtual methods, meaning that some methods will have to be
 re-implemented in order to use them in the workflow.
 
 For a detailed description of the classes
-SBL::Modules::Module_based_workflow, SBL::Modules::Loader_base and
+SBL::Modules::Module_based_workflow, SB:::IO::Loader_base and
 SBL::Modules::Module_base, and their underlying mechanisms, we refer
 you to the user manual of the package \sbl_ref_package{Module_base}.
 

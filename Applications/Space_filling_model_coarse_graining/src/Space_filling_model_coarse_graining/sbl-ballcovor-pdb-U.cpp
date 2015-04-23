@@ -8,33 +8,25 @@
 #include "Space_filling_model_coarse_graining_traits.hpp"
 #include "Space_filling_model_coarse_graining_workflow.hpp"
 
-//Alpha complex definition
 typedef SBL::Models::Default_annotated_atom_with_epick_traits         Particle_traits;
-typedef SBL::CSB::T_Alpha_complex_of_molecular_model<Particle_traits> Alpha_complex;
-
-//File loader definition
+typedef Particle_traits::Annotator_default                            Particle_annotator;
 typedef Particle_traits::Molecular_system                             Molecular_system;
 typedef SBL::Models::T_PDB_file_loader<Molecular_system>              Molecular_geometric_model_loader;
 
-//Set the input of the alpha-complex
-struct Alpha_complex_input_builder
+class Particles_builder
 {
-  template <class AlphaComplexModule>
-  inline void operator()(Molecular_geometric_model_loader& file_loader, unsigned i, AlphaComplexModule& module)
+public:
+  template <class OutputIterator>
+  inline OutputIterator operator()(Molecular_geometric_model_loader& loader, unsigned i, std::string& molecule_name, OutputIterator out)const
   {
-    assert(file_loader.get_data(i).has_model(file_loader.get_model_number()));
-    typename Particle_traits::Default_atoms_builder()(file_loader.get_data(i).get_model(file_loader.get_model_number()),
-						      std::back_inserter(*module.get_particles()));
+    assert(loader.get_data(i).has_model(loader.get_model_number()));
+    return typename Particle_traits::Default_atoms_builder()(loader.get_data(i).get_model(loader.get_model_number()), out);
   }
-};//end struct Alpha_complex_input_builder
+};
 
-typedef Particle_traits::Annotator_default                           Particle_annotator;
-
-typedef T_Space_filling_model_coarse_graining_traits<Molecular_geometric_model_loader,
-						     Particle_annotator,
-						     Particle_traits::Particle_type,
-						     Alpha_complex, Alpha_complex_input_builder>  Traits;
-typedef T_Space_filling_model_coarse_graining_workflow<Traits, boost::archive::xml_oarchive>                   Workflow;
+typedef T_Space_filling_model_coarse_graining_traits<Particle_traits, Molecular_geometric_model_loader, 
+						     Particle_annotator,  Particles_builder>                 Traits;
+typedef T_Space_filling_model_coarse_graining_workflow<Traits>                                               Workflow;
 
 int main(int argc, char *argv[])
 {
