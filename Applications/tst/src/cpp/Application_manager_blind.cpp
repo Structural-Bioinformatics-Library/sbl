@@ -462,8 +462,8 @@ void Application_manager_blind::parse_command_line(int argc, char *argv[])
     else
       hard_clustering_natural=false;
     
-    if(vm.count("window_size") && (!vm.count("filenamez"))){
-      std::cerr << "Can't specify window_size without filenamez." << std::endl;
+    if(vm.count("window_size") && (!vm.count("filenameD"))){
+      std::cerr << "Can't specify window_size without filenameD." << std::endl;
       exit(EXIT_FAILURE);
     }
       
@@ -480,7 +480,7 @@ void Application_manager_blind::parse_command_line(int argc, char *argv[])
       exit(EXIT_FAILURE);
     }
     
-    if(! (vm.count("filename0") || vm.count("filename_mixed") || vm.count("filenamez") || vm.count("input_tree_fname") )) {
+    if(! (vm.count("filename0") || vm.count("filename_mixed") || vm.count("filenameD") || vm.count("input_tree_fname") )) {
       std::cerr << "No input filename; run with --help" << std::endl;
       exit(EXIT_FAILURE);
     }
@@ -1872,8 +1872,8 @@ void Application_manager_blind::drift_detection_application() {
         exit(1);
     }
 
-    if(if_namez.empty()) {
-        std::cerr<<"filenamez required"<<endl;
+    if(if_nameD.empty()) {
+        std::cerr<<"filenameD required"<<endl;
         exit(1);
     }
 
@@ -1889,13 +1889,9 @@ void Application_manager_blind::drift_detection_application() {
 
     boost::random::mt19937 gen(rand_seed2+9999);
 
-    pcz.load_point_cloud(if_namez,max_z_samples);
-    pcz.assign_equal_weights();
 
-    if(if_nameD.empty())
-      pcD.load_point_cloud(if_namez);
-    else
-      pcD.load_point_cloud(if_nameD);
+    pcD.load_point_cloud(if_nameD);
+    pcD.assign_equal_weights();//required for RPTREE construction
 
     
     pc.sampleFromSerie(gen,&pcD,P0Dist,maxnsamples,window_size,buffer_size);
@@ -1961,14 +1957,6 @@ void Application_manager_blind::drift_detection_application() {
 
 
 
-
-    T_CTW2<RPTree> ctw2;
-
-    std::cout<<"BUILDING TREES BASED ON whole filenamez"<<std::endl;
-    //build trees from unlabeled data
-    ctw2.buildTrees(res,pcz,iter_max,delta,split_size_threshold);
-
-
    
     stringstream ss;//create a stringstream for the base name
     ss<< boost::filesystem::path(if_nameD).filename().string() +
@@ -1981,12 +1969,34 @@ void Application_manager_blind::drift_detection_application() {
                              boost::filesystem::path( ss.str()+".seq_logpvalue_CTW2.csv" )).string();
 
     std::ofstream ofs(ofilename1.c_str());                            
-                             
-    if(window_size>0)
-      ctw2.driftTest(pc, ofs,window_size,buffer_size,P0Dist);
-    else 
-      ctw2.driftSwitchTest(pc, ofs, buffer_size,P0Dist, alpha );
 
+    T_CTW2<RPTree> ctw2;
+
+    
+    
+    
+    if(window_size>0)
+    {
+      Point_cloud::size_type shiftForIntervals = 0;
+      while(pc.get_size()>0){
+        std::cout<<"BUILDING TREES using up to max_z_samples (could be less if not enough)"<<std::endl;
+        //build trees 
+        
+        ///TODO: make a copy from first segment of pc to pcz to pass to buildTrees
+        ctw2.buildTrees(res,pc,iter_max,delta,split_size_threshold);
+  
+        std::pair<Point_cloud::iterator,Point_cloud::size_type> it_toConsume = ctw2.driftTest(pc, ofs,window_size,buffer_size,P0Dist,alpha,shiftForIntervals);
+        shiftForIntervals = pc.resizeConsume(it_toConsume.first,it_toConsume.second);
+      }
+    }
+    
+    else{
+      std::cout<<"BUILDING TREES BASED ON filenamez up to max_z_samples"<<std::endl;
+      //build trees from unlabeled data
+      ctw2.buildTrees(res,pcz,iter_max,delta,split_size_threshold);
+ 
+      ctw2.driftSwitchTest(pc, ofs, buffer_size,P0Dist, alpha );
+    }
 
 
 }

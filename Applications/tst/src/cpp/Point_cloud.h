@@ -319,11 +319,39 @@ public:
   //must be called after everything is loaded
   void assign_id_to_points();
   
+  //starts from it and consumes toConsume symbols 0
+  size_type resizeConsume(iterator it,size_type toConsume);
+  
 };
 
 
 // Implementation
 //i===============================================================================
+
+//starts from it and consumes toConsume symbols 0
+template <class Kernel>
+typename T_point_cloud<Kernel>::size_type T_point_cloud<Kernel>::resizeConsume(iterator it,size_type toConsume){
+  size_type shift=0;
+  while((toConsume>0) && (it!=this->get_end())){
+    Sym_Type & sym2 = (it++)->template get<3>();
+    ++shift;
+    if(sym2==0)
+      --toConsume;
+  }  
+  
+  vect newVec;
+  size_type remainingSize = this->get_end()-it; 
+  newVec.reserve(remainingSize);
+  std::copy(it,this->get_end(),std::back_inserter(newVec));
+  points.resize(0);
+  points.reserve(remainingSize);
+  std::copy(newVec.begin(),newVec.end(),std::back_inserter(points));
+  
+  return shift;
+    
+}
+
+
 
 template <class Kernel>
 void T_point_cloud<Kernel>::assign_id_to_points(){
