@@ -22,8 +22,8 @@
 //                 Tom Dreyfus <tom.dreyfus@inria.fr>
 //                
 //                
-#ifndef _SBL_MODELS_COARSE_ANNOTATED_ATOM_TRAITS_HPP_
-#define _SBL_MODELS_COARSE_ANNOTATED_ATOM_TRAITS_HPP_
+#ifndef _SBL_MODELS_PSEUDO_ATOM_PER_RESIDUE_SPEC_WITH_FLAT_INFO_AND_ANNOTATIONS_TRAITS_HPP_
+#define _SBL_MODELS_PSEUDO_ATOM_PER_RESIDUE_SPEC_WITH_FLAT_INFO_AND_ANNOTATIONS_TRAITS_HPP_
 
 /** \file Pseudo_atom_per_residue_spec_with_flat_info_and_annotations_traits.hpp
    \brief Model of ParticleTraits for defining coarse atoms.
@@ -64,7 +64,7 @@
 #include <SBL/Models/Particle_annotator_collector.hpp>
 #endif
 
-#ifndef _SBL_MODELS_COARSE_ATOM_TRAITS_HPP_
+#ifndef _SBL_MODELS_PSEUDO_ATOM_PER_RESIDUE_SPEC_WITH_FLAT_INFO_TRAITS_HPP_
 #include <SBL/Models/Pseudo_atom_per_residue_spec_with_flat_info_traits.hpp>
 #endif
 

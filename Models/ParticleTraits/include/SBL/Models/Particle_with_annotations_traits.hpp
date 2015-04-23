@@ -44,7 +44,7 @@
    \li boost/serialization
 */
 
-#ifndef _SBL_MODELS_DEFAULT_ATOM_TRAITS_HPP_
+#ifndef _SBL_MODELS_ATOM_WITH_FLAT_INFO_TRAITS_HPP_
 #include <SBL/Models/Atom_with_flat_info_traits.hpp>
 #endif
 

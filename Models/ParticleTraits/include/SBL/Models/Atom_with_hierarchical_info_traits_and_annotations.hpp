@@ -22,8 +22,8 @@
 //                 Tom Dreyfus <tom.dreyfus@inria.fr>
 //                
 //                
-#ifndef _SBL_MODELS_ESBTL_ANNOTATED_ATOM_TRAITS_HPP_
-#define _SBL_MODELS_ESBTL_ANNOTATED_ATOM_TRAITS_HPP_
+#ifndef _SBL_MODELS_ATOM_WITH_HIERARCHICAL_INFO_AND_ANNOTATIONS_TRAITS_HPP_
+#define _SBL_MODELS_ATOM_WITH_HIERARCHICAL_INFO_AND_ANNOTATIONS_TRAITS_HPP_
 
 /** \file Atom_with_hierarchical_info_and_annotations_traits.hpp
    \brief Model of ParticleTraits for defining atoms.
@@ -54,7 +54,7 @@
 #include <boost/serialization/base_object.hpp>
 #endif
 
-#ifndef _SBL_MODELS_ESBTL_ATOM_TRAITS_HPP_
+#ifndef _SBL_MODELS_ATOM_WITH_HIERARCHICAL_INFO_TRAITS_HPP_
 #include <SBL/Models/Atom_with_hierarchical_info_traits.hpp>
 #endif
 

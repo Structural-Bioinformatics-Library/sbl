@@ -22,8 +22,8 @@
 //                 Tom Dreyfus <tom.dreyfus@inria.fr>
 //                
 //                
-#ifndef _SBL_MODELS_COARSE_ATOM_TRAITS_HPP_
-#define _SBL_MODELS_COARSE_ATOM_TRAITS_HPP_
+#ifndef _SBL_MODELS_PSEUDO_ATOM_PER_RESIDUE_SPEC_WITH_FLAT_INFO_TRAITS_HPP_
+#define _SBL_MODELS_PSEUDO_ATOM_PER_RESIDUE_SPEC_WITH_FLAT_INFO_TRAITS_HPP_
 
 /** \file Pseudo_atom_per_residue_spec_with_flat_info_traits.hpp
    \brief Model of ParticleTraits for defining coarse atoms.
@@ -69,7 +69,7 @@
 #include <boost/serialization/nvp.hpp>
 #endif
 
-#ifndef _SBL_MODELS_DEFAULT_ATOM_TRAITS_HPP_
+#ifndef _SBL_MODELS_ATOM_WITH_FLAT_INFO_TRAITS_HPP_
 #include <SBL/Models/Atom_with_flat_info_traits.hpp>
 #endif
 
@@ -244,7 +244,7 @@ namespace SBL
       public:
 
 	template <class Atom, class Point3>
-	void build(const ESBTL::Pseudo_atom_per_residue_spec_with_flat_info<Atom, Point3>& particle)
+	void build(const ESBTL::Coarse_atom<Atom, Point3>& particle)
 	{
 	  assert(!this->m_is_built);
 	  this->m_is_fake = false;
@@ -464,9 +464,9 @@ namespace SBL
       typedef typename Molecular_system::Atom                               Atom_base;
 
       //! \brief Rerpesentation of a coarse atom of a molecular system.
-      typedef ESBTL::Pseudo_atom_per_residue_spec_with_flat_info<Atom_base, typename Geometric_kernel::Point_3>  Atom;
+      typedef ESBTL::Coarse_atom<Atom_base, typename Geometric_kernel::Point_3>  Atom;
 
-      typedef T_Pseudo_atom_per_residue_spec_with_flat_info<FT>                                             Particle_type;
+      typedef T_Pseudo_atom_per_residue_spec_with_flat_info<FT>                  Particle_type;
 
       //! \brief Functor returning a weighted point representing the atom.
       struct Get_geometric_representation
