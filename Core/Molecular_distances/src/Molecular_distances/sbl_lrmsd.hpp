@@ -76,13 +76,13 @@ void parse_command_line(int argc, char*argv[], MolecularGeometryLoader& loader, 
       desc.add_options()
 	("help,h","Print this help message.")
 	("list,l", 
-	 boost::program_options::value<bool>(&list_values)->default_value(true),
-	 "List individual lrmsd values");
+	 boost::program_options::value<bool>(&list_values)->default_value(false)->implicit_value(true),
+	 "List individual lrmsd values")
 	("registered-conformations,r", 
 	 boost::program_options::value<bool>(&save_registered_conformations)->default_value(false)->implicit_value(true),
 	 "Save in a file the registered conformations");
 
-      desc.add(*loader.get_options());
+      desc.add(loader.add_options());
       boost::program_options::variables_map vm;        
       boost::program_options::command_line_parser parser(argc,argv);
       parser.allow_unregistered().options(desc);
@@ -124,7 +124,7 @@ void parse_command_line(int argc, char*argv[], MolecularGeometryLoader& loader, 
 	 boost::program_options::value<bool>(&list_values)->default_value(true),
 	 "List individual lrmsd values");
 
-      desc.add(*loader.get_options());
+      desc.add(loader.add_options());
       boost::program_options::variables_map vm;        
       boost::program_options::command_line_parser parser(argc,argv);
       parser.allow_unregistered().options(desc);
@@ -166,7 +166,7 @@ void parse_command_line(int argc, char*argv[], MolecularGeometryLoader& loader, 
 	 boost::program_options::value<double>(&threshold)->default_value(0.00001),
 	 "Set a threshold for the lrmsd when comparing conformations.");
 
-      desc.add(*loader.get_options());
+      desc.add(loader.add_options());
       boost::program_options::variables_map vm;        
       boost::program_options::command_line_parser parser(argc,argv);
       parser.allow_unregistered().options(desc);
@@ -310,7 +310,7 @@ void compute_bounding_box(InputIterator begin, InputIterator end)
   // make sure that 
   if(dim %3 == 0){
     int n_atoms = dim/3;
-    std::cout << "\nAssuming that the number of particles is the dimensin / 3 i.e. " << n_atoms << std::endl;
+    std::cout << "\nAssuming that the number of particles is the dimension / 3 i.e. " << n_atoms << std::endl;
     
     std::cout << "min length in bounding box normlized by sqrt(num_atoms): " << lengths.begin()->first/sqrt(1.*n_atoms) << std::endl;
     std::cout << "median length in bounding box normlized by sqrt(num_atoms): " << median->first/sqrt(1.*n_atoms) << std::endl;
@@ -327,7 +327,10 @@ void run_first_against_others(const Conformation& ref, InputIterator begin, Inpu
   LRMSD lrmsd;
   if(begin == end) return;
 
-  boost::progress_display show_progress(std::distance(begin, end));
+  boost::progress_display* show_progress = NULL;
+  if(!list_values)
+    show_progress = new boost::progress_display(std::distance(begin, end));
+    
   
   // first structure is the reference one
   InputIterator it = begin; it++;
@@ -340,6 +343,8 @@ void run_first_against_others(const Conformation& ref, InputIterator begin, Inpu
     double d = lrmsd(ref, *it); sum += d;
     if (list_values)
       std::cout << "LRMSD between ref and " << (i+1) << "th conformations: " << d << std::endl;
+    else 
+      ++(*show_progress);
     if(save_registered_conformations)
       {
 	if(out == NULL)
@@ -352,12 +357,13 @@ void run_first_against_others(const Conformation& ref, InputIterator begin, Inpu
 	  *out << " " << points_registered[j];
 	*out << std::endl;
       }
-    else ++show_progress;
     distances.insert(d);
   }
 
   if(out != NULL)
     delete out;
+  if(show_progress != NULL)
+    delete show_progress;
 
   typename std::multiset<double>::const_iterator median = distances.begin();
   std::advance(median, distances.size() / 2);
