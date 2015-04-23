@@ -56,8 +56,8 @@
 #include <SBL/Models/Name_annotator_for_pseudo_atoms.hpp>
 #endif
 
-#ifndef _SBL_MODELS_DYNAMIC_ANNOTATOR_FOR_ATOMS_HPP_
-#include <SBL/Models/Dynamic_annotator_for_atoms.hpp>
+#ifndef _SBL_MODELS_DYNAMIC_ANNOTATOR_FOR_RESIDUES_HPP_
+#include <SBL/Models/Dynamic_annotator_for_residues.hpp>
 #endif
 
 #ifndef _SBL_MODELS_PARTICLE_ANNOTATOR_COLLECTOR_HPP_
@@ -96,7 +96,7 @@ namespace SBL
     struct T_Coarse_annotated_atom_traits : public T_Particle_with_annotations_traits
     <T_Coarse_atom_traits<GeometricKernel, SystemItems>, 
      T_Name_and_radius_annotations<typename GeometricKernel::FT,  
-				   typename SBL::Models::T_Dynamic_annotator_for_atoms<>::template T_Annotations_with_dynamic<Annotations> > >
+				   typename SBL::Models::T_Dynamic_annotator_for_residues<>::template T_Annotations_with_dynamic<Annotations> > >
     {
 
     public:
@@ -113,7 +113,7 @@ namespace SBL
 
       typedef SBL::Models::T_Radius_annotator_for_particles_with_annotated_name<typename Base::FT>                Radius_annotator;
 
-      typedef SBL::Models::T_Dynamic_annotator_for_atoms<>                                                        Dynamic_annotator;
+      typedef SBL::Models::T_Dynamic_annotator_for_residues<>                                                     Dynamic_annotator;
 
       typedef SBL::Models::T_Particle_annotator_collector
        <Name_annotator, Radius_annotator>                                                                         Name_and_radius_annotator;

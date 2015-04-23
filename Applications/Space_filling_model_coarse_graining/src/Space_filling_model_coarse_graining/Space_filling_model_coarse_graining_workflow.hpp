@@ -108,20 +108,20 @@ class T_Space_filling_model_coarse_graining_workflow
 
 public:
 
-  //! \copydoc T_Space_filling_model_coarse_graining_traits::Annotations_loader  
-  typedef typename Traits::Annotations_loader                                             Annotations_loader;
+  //! \copydoc T_Space_filling_model_coarse_graining_traits::Particle_annotator  
+  typedef typename Traits::Particle_annotator                                             Particle_annotator;
 
   //! \copydoc T_Space_filling_model_coarse_graining_traits::Molecular_geometric_model_loader  
-  typedef typename Traits::Molecular_geometric_model_loader                                                    Molecular_geometric_model_loader;
+  typedef typename Traits::Molecular_geometric_model_loader                               Molecular_geometric_model_loader;
 
   //! \copydoc SBL::Modules::T_Alpha_complex_of_molecular_model_module
   typedef SBL::Modules::T_Alpha_complex_of_molecular_model_module<Traits>                 Alpha_complex_module;
 
   struct Individual_alpha_complex_input
   {
-    typename Traits::Molecular_geometric_model_loader*        file_loader;
-    typename Traits::Annotations_loader* annotator;
-    unsigned                             index;
+    typename Traits::Molecular_geometric_model_loader* molecule_loader;
+    typename Traits::Particle_annotator*               annotator;
+    unsigned                                           index;
   };
 
   class Set_individual_particles_container_for_alpha_complex;
@@ -213,9 +213,9 @@ private:
   //! Instance of the workflow representing this generic application.
   SBL::Modules::Module_based_workflow         m_workflow;
 
-  Annotations_loader*                         m_annotator;
+  Particle_annotator*                         m_annotator;
 
-  Molecular_geometric_model_loader*                                m_molecule_loader;
+  Molecular_geometric_model_loader*           m_molecule_loader;
   
   Workflow_vertex                             m_acomplexes_vertex;
 
@@ -287,7 +287,7 @@ public:
   void operator()(Alpha_complex_module& alpha_complex_module, Individual_alpha_complex_input& individual_input)const
   {
     alpha_complex_module.get_particles() = new typename Alpha_complex_module::Particles_container();
-    Alpha_complex_input_builder()(*individual_input.file_loader, individual_input.index, alpha_complex_module);
+    Alpha_complex_input_builder()(*individual_input.molecule_loader, individual_input.index, alpha_complex_module);
     for(unsigned i = 0; i < alpha_complex_module.get_particles()->size(); i++)
       (*individual_input.annotator)((*alpha_complex_module.get_particles())[i]);
   }
@@ -503,7 +503,7 @@ initialize(void)
   for(unsigned i = 0; i < this->m_molecule_loader->get_number_of_data(); i++)
     {
       inputs.push_back(Individual_alpha_complex_input());
-      inputs.back().file_loader = this->m_molecule_loader;
+      inputs.back().molecule_loader = this->m_molecule_loader;
       inputs.back().annotator   = this->m_annotator;
       inputs.back().index       = i;
     }
@@ -515,8 +515,8 @@ void
 T_Space_filling_model_coarse_graining_workflow<Traits, OutputArchive>::
 build(void)
 {
-  this->m_annotator = this->m_workflow.template register_loader<Annotations_loader>("Annotations Loader");
-  this->m_molecule_loader = this->m_workflow.template register_loader<Molecular_geometric_model_loader>("Molecule File Loader");
+  this->m_annotator = this->m_workflow.template register_loader<Particle_annotator>("Particle Annotator");
+  this->m_molecule_loader = this->m_workflow.template register_loader<Molecular_geometric_model_loader>("Molecular Geometric Model Loader");
 
   this->m_acomplexes_vertex = this->m_workflow.template register_module<Alpha_complex_modules_collection>("Alpha Complex (" + this->m_loop_name + ")");
   this->m_workflow.set_start_module(this->m_acomplexes_vertex);
