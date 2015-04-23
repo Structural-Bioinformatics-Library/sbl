@@ -10,17 +10,19 @@ int main(int argc, char *argv[])
 
   Molecular_geometry_loader loader;
   bool list_values = true;
-  parse_command_line(argc, argv, loader, list_values);
+  bool save_registered_conformations = false;
+  parse_command_line(argc, argv, loader, list_values, save_registered_conformations);
   loader.load();
   loader.statistics(std::cout);
-  run_first_against_others(loader.get_data().begin(), loader.get_data().end(), list_values);
-  compute_bounding_box(loader.get_data().begin(), loader.get_data().end());
+  if(loader.get_number_of_data() == 1)
+    run_first_against_others(*loader.get_data().begin(), ++loader.get_data().begin(), loader.get_data().end(), list_values, save_registered_conformations);
+  else
+    run_first_against_others(*loader.get_data(0).begin(), loader.get_data(1).begin(), loader.get_data(1).end(), list_values, save_registered_conformations);
     
-  //possibility to load from 2 files
-
-  //add stats on (min, max, med, mean) of lrmsd
-
-  //return registered conformations: option -r (new file __registered)
-
+  if(loader.get_number_of_data() == 1)
+    compute_bounding_box(loader.get_data().begin(), loader.get_data().end());
+  else
+    compute_bounding_box(loader.get_data(1).begin(), loader.get_data(1).end());
+    
   return 0;
 }
