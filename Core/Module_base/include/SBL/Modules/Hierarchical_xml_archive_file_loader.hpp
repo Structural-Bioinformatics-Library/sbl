@@ -72,19 +72,16 @@
 namespace SBL
 {
 
-  namespace Models
+  namespace Modules
   {
 
     //List of classes
     template <class SecondaryArchive, class SecondaryData, class SerializedData> class T_Hierarchical_xml_archive_file_loader;
 
     /**
-       \sbl_add_loader{FileLoader, T_Hierarchical_xml_archive_file_loader,  
+       \sbl_add_loader{MolecularGeometricModelLoader, T_Hierarchical_xml_archive_file_loader,  
         Loader for one or more boost archive files,     
        
-       \tparam Sphere3  Representation of a 3D sphere.
-       
-       \tparam Point3  Representation of the center of a 3D sphere.
        }
     */
     template <class SecondaryArchive, class SecondaryData, class SerializedData>
@@ -406,7 +403,7 @@ namespace SBL
       return true;
     }
 
-  }//end namespace Models
+  }//end namespace Modules
 
 }//end namespace SBL
 

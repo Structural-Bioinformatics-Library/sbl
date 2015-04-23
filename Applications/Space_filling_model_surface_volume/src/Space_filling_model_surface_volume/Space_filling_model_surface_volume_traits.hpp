@@ -76,7 +76,7 @@ struct T_Space_filling_model_surface_volume_traits;
 
    \li how to build the particles (\sbl_tparam{ParticlesBuilder})
 
-   \tparam ParticlesLoader It follows the concept \sbl_ref_package{FileLoader} and it can be either SBL::Models::T_PDB_file_loader when the input is a PDB file\, or SBL::Models::T_Spheres_3_file_loader when the input is a file listing spheres.
+   \tparam ParticlesLoader It follows the concept \sbl_ref_package{MolecularGeometricModelLoader} and it can be either SBL::Models::T_PDB_file_loader when the input is a PDB file\, or SBL::Models::T_Spheres_3_file_loader when the input is a file listing spheres.
 
    \tparam ParticleAnnotator It follows the concept \sbl_ref_package{ParticleAnnotator}.
 

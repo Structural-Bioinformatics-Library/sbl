@@ -4,7 +4,7 @@
 #include <SBL/Models/PDB_file_loader.hpp>
 typedef ESBTL::Molecular_system<ESBTL::Default_system_items, 
 				ESBTL::CGAL::EPIC_kernel_with_atom::Point_3> ESBTL_molecular_system;
-typedef SBL::Models::T_PDB_file_loader<ESBTL_molecular_system>               File_loader;
+typedef SBL::Models::T_PDB_file_loader<ESBTL_molecular_system>               Molecular_geometric_model_loader;
 
 
 //In ESBTL, the order of atoms is not the one reading from the PDB
@@ -42,7 +42,7 @@ OutputIterator copy_coordinates(InputIterator begin, InputIterator end, OutputIt
 int main(int argc, char *argv[])
 {
 
-  File_loader loader;
+  Molecular_geometric_model_loader loader;
   bool list_values;
   parse_command_line(argc, argv, loader, list_values);
   bool reading_ok = loader.load();

@@ -60,7 +60,7 @@ namespace SBL
     class T_Conformations_file_loader;
 
     /**
-       \sbl_add_package_main_class{FileLoader, T_Conformations_file_loader,
+       \sbl_add_package_main_class{MolecularGeometricModelLoader, T_Conformations_file_loader,
        Application allowing to load conformations from a list of PDB files using ESBTL\, or from a plain txt file listing the conformations as Point_d.,
 
         It combines the options from the SBL::Models::T_PDB_file_loader and the SBL::Models::T_Points_d_file_loader

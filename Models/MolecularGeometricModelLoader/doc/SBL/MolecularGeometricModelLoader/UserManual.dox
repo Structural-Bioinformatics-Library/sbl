@@ -1,11 +1,11 @@
 /**
-\sbl_new_Models_package{FileLoader, F. Cazals and T. Dreyfus, Here you should put an abstract of your package}
+\sbl_new_Models_package{MolecularGeometricModelLoader, F. Cazals and T. Dreyfus, Here you should put an abstract of your package}
 */
 
 /**
-\sbl_start_package_user_manual{FileLoader}
+\sbl_start_package_user_manual{MolecularGeometricModelLoader}
 
-\sbl_add_logo_legend{FileLoader}
+\sbl_add_logo_legend{MolecularGeometricModelLoader}
 \sbl_add_authors{F. Cazals and T. Dreyfus}
 
 \tableofcontents
@@ -23,7 +23,7 @@
 
 \section file-loader-models Models
 
- A C++ model of FileLoader has to define two methods:
+ A C++ model of MolecularGeometricModelLoader has to define two methods:
 
  \li get_options_descriptions(): it returns the description of the
  option using the boost::program_options::options_description data structure.
@@ -96,5 +96,5 @@ as follows:
 
 Here, you should provide the User Manual of your package.
 
-\sbl_end_package_user_manual{FileLoader}
+\sbl_end_package_user_manual{MolecularGeometricModelLoader}
 */

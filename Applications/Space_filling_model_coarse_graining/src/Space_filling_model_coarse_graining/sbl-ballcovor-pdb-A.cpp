@@ -16,9 +16,9 @@ typedef SBL::CSB::T_Alpha_complex_of_molecular_model
 //File loader definition
 typedef Particle_traits::Atom                            Particle_ESBTL;
 typedef Particle_traits::Molecular_system                Molecular_system;
-typedef SBL::Models::T_PDB_file_loader<Molecular_system> File_loader_base;
+typedef SBL::Models::T_PDB_file_loader<Molecular_system> Molecular_geometric_model_loader_base;
 
-struct File_loader : public File_loader_base
+struct Molecular_geometric_model_loader : public Molecular_geometric_model_loader_base
 {
 
   //Attributes
@@ -36,7 +36,7 @@ public:
     return this->m_divided_systems.size();
   }
   
-  using File_loader_base::get_name;
+  using Molecular_geometric_model_loader_base::get_name;
 
   inline const std::string& get_name(unsigned i)const
   {
@@ -55,13 +55,13 @@ public:
 
   inline bool load(bool verbose, std::ostream& out)
   {
-    bool b = File_loader_base::load(verbose, out);
+    bool b = Molecular_geometric_model_loader_base::load(verbose, out);
 
       for(Molecular_system::Model::Residues_iterator 
-	    it = File_loader_base::get_data().get_or_create_model
-	    (File_loader_base::get_model_number()).residues_begin();
-	  it != File_loader_base::get_data().get_or_create_model
-	    (File_loader_base::get_model_number()).residues_end(); it++)
+	    it = Molecular_geometric_model_loader_base::get_data().get_or_create_model
+	    (Molecular_geometric_model_loader_base::get_model_number()).residues_begin();
+	  it != Molecular_geometric_model_loader_base::get_data().get_or_create_model
+	    (Molecular_geometric_model_loader_base::get_model_number()).residues_end(); it++)
 	{
 	  std::ostringstream oss;
 	  oss << it->residue_name() << it->residue_sequence_number();
@@ -90,7 +90,7 @@ public:
 struct Alpha_complex_input_builder
 {
   template <class AlphaComplexModule>
-  inline void operator()(File_loader& file_loader, unsigned i, AlphaComplexModule& module)
+  inline void operator()(Molecular_geometric_model_loader& file_loader, unsigned i, AlphaComplexModule& module)
   {
     module.get_triangulation().clear();
     std::copy(file_loader.get_data(i).begin(), file_loader.get_data(i).end(),
@@ -101,7 +101,7 @@ struct Alpha_complex_input_builder
 
 typedef Particle_traits::Annotator_default                           Annotations_loader;
 
-typedef T_Space_filling_model_coarse_graining_traits<File_loader,
+typedef T_Space_filling_model_coarse_graining_traits<Molecular_geometric_model_loader,
 						     Annotations_loader,
 						     Particle_traits::Particle_type,
 						     Alpha_complex, Alpha_complex_input_builder>  Traits;

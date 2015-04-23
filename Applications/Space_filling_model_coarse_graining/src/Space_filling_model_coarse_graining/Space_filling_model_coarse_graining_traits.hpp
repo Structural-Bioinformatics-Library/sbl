@@ -64,7 +64,7 @@
 #endif
 
 //List of classes
-template <class FileLoader, class AnnotationsLoader, class ParticleType, class AlphaComplex, class AlphaComplexInputBuilder> 
+template <class MolecularGeometricModelLoader, class AnnotationsLoader, class ParticleType, class AlphaComplex, class AlphaComplexInputBuilder> 
 struct T_Space_filling_model_coarse_graining_traits;
 
 
@@ -83,7 +83,7 @@ struct T_Space_filling_model_coarse_graining_traits;
    workflow independently over the residues of an input molecule. We
    need to define:
 
-   \li how to load the input data (\sbl_tparam{FileLoader})
+   \li how to load the input data (\sbl_tparam{MolecularGeometricModelLoader})
 
    \li how to represent the input data (\sbl_tparam{ParticleType})
 
@@ -93,7 +93,7 @@ struct T_Space_filling_model_coarse_graining_traits;
    \li how to fill the input container of particles of the
    \sbl_eql{\alpha}-complex (\sbl_tparam{AlphaComplexInputBuilder}).
 
-   \tparam FileLoader It follows the concept \sbl_ref_package{FileLoader} and it can be either SBL::Models::T_PDB_file_loader when the input is a PDB file\, or SBL::Models::T_Spheres_3_file_loader when the input is a file listing spheres.
+   \tparam MolecularGeometricModelLoader It follows the concept \sbl_ref_package{MolecularGeometricModelLoader} and it can be either SBL::Models::T_PDB_file_loader when the input is a PDB file\, or SBL::Models::T_Spheres_3_file_loader when the input is a file listing spheres.
 
    \tparam AnnotationLoaders It follows the concept \sbl_ref_package{ParticleAnnotator}.
 
@@ -105,12 +105,12 @@ struct T_Space_filling_model_coarse_graining_traits;
 
  }
 */
-template <class FileLoader, class AnnotationsLoader, class ParticleType, class AlphaComplex, class AlphaComplexInputBuilder> 
+template <class MolecularGeometricModelLoader, class AnnotationsLoader, class ParticleType, class AlphaComplex, class AlphaComplexInputBuilder> 
 struct T_Space_filling_model_coarse_graining_traits
 {
 
   //! Loader for the input particles.
-  typedef FileLoader                                                               File_loader;
+  typedef MolecularGeometricModelLoader                                                               Molecular_geometric_model_loader;
      
   //! Loader of annotations for the input particles.
   typedef AnnotationsLoader                                                        Annotations_loader;

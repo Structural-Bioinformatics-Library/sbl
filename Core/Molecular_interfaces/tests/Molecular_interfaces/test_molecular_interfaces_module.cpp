@@ -51,7 +51,7 @@ public:
   typedef SBL::Models::T_Radius_annotator_for_particles_with_annotated_name<Particle_traits::FT> Radius_annotator;
   typedef SBL::Models::T_Particle_annotator_collector<Name_annotator, Radius_annotator>          Annotations_loader;
 
-  typedef SBL::Models::T_PDB_file_loader<Particle_traits::Molecular_system>       File_loader;
+  typedef SBL::Models::T_PDB_file_loader<Particle_traits::Molecular_system>       Molecular_geometric_model_loader;
   typedef SBL::CSB::T_Alpha_complex_of_molecular_model<Particle_traits>           Alpha_complex;
   typedef std::vector<Particle_traits::Particle_type>                             Particles_container;
 
@@ -88,7 +88,7 @@ int main(int argc, char *argv[])
 {
   SBL::Modules::Module_based_workflow workflow;
   Traits::Annotations_loader* annotator = workflow.register_loader<Traits::Annotations_loader>("Annotations Loader");
-  Traits::File_loader* molecule_loader = workflow.register_loader<Traits::File_loader>("Molecule File Loader");
+  Traits::Molecular_geometric_model_loader* molecule_loader = workflow.register_loader<Traits::Molecular_geometric_model_loader>("Molecule File Loader");
   Traits::Labels_loader* labels_loader = workflow.register_loader<Traits::Labels_loader>("Labels Loader");
 
   SBL::Modules::Module_based_workflow::Vertex alpha_complex_vertex = workflow.register_module<Alpha_complex_module>("Alpha Complex");
