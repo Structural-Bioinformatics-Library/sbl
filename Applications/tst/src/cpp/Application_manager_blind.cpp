@@ -1991,8 +1991,8 @@ void Application_manager_blind::drift_detection_application() {
   
         std::pair<Point_cloud::iterator,Point_cloud::size_type> it_toConsume = ctw2.driftTest(pc, ofs,window_size,buffer_size,P0Dist,alpha,shiftForIntervals);
         std::vector<Point_cloud::size_type> shiftForIntervalsAux = pc.resizeConsume(it_toConsume.first,it_toConsume.second);
-        shiftForIntervals[0]+=shiftForIntervalsAux[0];
-        shiftForIntervals[1]+=shiftForIntervalsAux[1];
+        shiftForIntervals[0]+=shiftForIntervalsAux[0];//shift by the number of consumed symbols
+        shiftForIntervals[1]+=shiftForIntervalsAux[1];//shift by the number of consumed symbols
       }
     }
     

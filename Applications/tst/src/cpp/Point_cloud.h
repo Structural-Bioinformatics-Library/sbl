@@ -363,7 +363,10 @@ std::vector<typename T_point_cloud<Kernel>::size_type> T_point_cloud<Kernel>::re
   vect newVec;
   size_type remainingSize = this->get_end()-it; 
   newVec.reserve(remainingSize);
+  std::cout<<"Copying from "<<it-this->get_begin()<<std::endl;
+
   std::copy(it,this->get_end(),std::back_inserter(newVec));
+  
   points.clear();
   points.reserve(remainingSize);
   std::copy(newVec.begin(),newVec.end(),std::back_inserter(points));

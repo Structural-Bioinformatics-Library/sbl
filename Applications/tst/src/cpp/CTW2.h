@@ -372,14 +372,15 @@ public:
         std::cout<<a1<<"\t"<<b1<<"\t"<<a2<<"\t"<<b2<<"\t"<<log_pvalue<<std::endl;
 
         if(log_pvalue <= log2(alpha)){
-          to_consume=a2-b1; 
-          it++; //since we are going to break
+          to_consume=a2-b1-1; 
+          it++; //since we are going to break, we need to increment it before
+          std::cout<<"Next symbol to process in the mixed sequence"<<it - pc.get_begin() << std::endl;
           break;
         }
         
       }
       
-      shiftForIntervals[0] = b1;
+      shiftForIntervals[0] = b1;//this is because the next windows will start from this positions + the shift obtained by the consumption
       shiftForIntervals[1] = b2;
       return make_pair(it,to_consume);
       
