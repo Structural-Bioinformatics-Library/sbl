@@ -312,7 +312,9 @@ public:
       
       typename Point_cloud::iterator it;
       size_type to_consume=0;
-      size_type a1,a2,b1,b2;
+      size_type a1,a2;
+      size_type b1 = shiftForIntervals[0]; //intialization not really needed, just in case pc is empty but it shouldn't be
+      size_type b2 = shiftForIntervals[1];//intialization not really needed, just in case pc is empty but it shouldn't be
       for(it= pc.get_begin(); it!=pc.get_end(); it++) { 
         //update counters in tree
         Point_d & ctxt = it->template get<0>();

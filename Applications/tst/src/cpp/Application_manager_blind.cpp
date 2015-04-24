@@ -1923,7 +1923,7 @@ void Application_manager_blind::drift_detection_application() {
     //typedef Point_cloud::size_type size_type;
     //typedef vector<size_type> CountVec;
     //typedef Point_cloud::FT FT;
-    typedef typename RPTree::WP WP;
+    //typedef typename RPTree::WP WP;
 
 #ifdef FIRSTUNIF
     SplitType::init_random_vec_gen(pc.get_dim(),rand_seed);
@@ -1962,7 +1962,7 @@ void Application_manager_blind::drift_detection_application() {
     ss<< boost::filesystem::path(if_nameD).filename().string() +
           boost::filesystem::path(if_namez).filename().string()+
           "_w" << window_size << "_b" << buffer_size << "_th" << theta0 <<
-          "_maxZ" << max_z_samples <<"_J" << iter_max << "_delta"<< delta ;
+          "_maxZ" << max_z_samples <<"_J" << iter_max << "_delta"<< delta << "_alpha" << alpha ;
 
 
     std::string ofilename1 =(boost::filesystem::path(xml_path) /
@@ -1977,6 +1977,7 @@ void Application_manager_blind::drift_detection_application() {
     
     if(window_size>0)
     {
+      ofs<<alpha<<std::endl;
       ofs<<"a1"<<"\t"<<"b1"<<"\t"<<"a2"<<"\t"<<"b2"<<"\t"<<"log_pvalue"<<std::endl;
       std::vector<Point_cloud::size_type> shiftForIntervals;
       shiftForIntervals.push_back(0);
