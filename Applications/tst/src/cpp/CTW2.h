@@ -289,7 +289,8 @@ public:
     
 
     //dr_counters in trees are assumed to be 0
-    std::pair<Point_cloud::iterator,size_type> driftTest(Point_Cloud & pc, std::ofstream & ofs, size_type window_size,size_type buffer_size,typename Point_Cloud::P0Dist_T & p0Dist, double alpha, std::vector<size_type> & shiftForIntervals){
+    size_type driftTest(Point_Cloud & pc, std::ofstream & ofs, size_type window_size,size_type buffer_size,
+                        typename Point_Cloud::P0Dist_T & p0Dist, double alpha, size_type shift){
       unsigned pc_window = 2*window_size;
       CGAL_precondition(pc.get_size()>=pc_window);
       
@@ -298,7 +299,7 @@ public:
       vector<size_type> counters_before_window(2,0);
       vector<size_type> total_counters(2,0);
 
-      size_type b;
+      //size_type b;
   
       bool  forget=false;      
       
@@ -311,10 +312,11 @@ public:
       
       
       typename Point_cloud::iterator it;
-      size_type to_consume=0;
-      size_type a1,a2;
-      size_type b1 = shiftForIntervals[0]; //intialization not really needed, just in case pc is empty but it shouldn't be
-      size_type b2 = shiftForIntervals[1];//intialization not really needed, just in case pc is empty but it shouldn't be
+      //size_type to_consume=0;
+      size_type a1,b1,b2;
+      size_type a2=0; //this value shouldn't be used
+//       size_type b1 = shiftForIntervals[0]; //intialization not really needed, just in case pc is empty but it shouldn't be
+//       size_type b2 = shiftForIntervals[1];//intialization not really needed, just in case pc is empty but it shouldn't be
       for(it= pc.get_begin(); it!=pc.get_end(); it++) { 
         //update counters in tree
         Point_d & ctxt = it->template get<0>();
@@ -363,10 +365,10 @@ public:
         }
         
         // - outputs p-value and [a,b] 
-        a1= 1 + counters_before_window[0] + shiftForIntervals[0];
-        a2= 1 + counters_before_window[1] + shiftForIntervals[1];
-        b1= total_counters[0] + shiftForIntervals[0];
-        b2= total_counters[1] + shiftForIntervals[1];
+        a1= 1 + counters_before_window[0] + shift; //+ shiftForIntervals[0];
+        a2= 1 + window_size+buffer_size + counters_before_window[1] + shift;//+ shiftForIntervals[1];
+        b1= total_counters[0] + shift;//+ shiftForIntervals[0];
+        b2= total_counters[1] + window_size+buffer_size + shift;//+ shiftForIntervals[1];
         
         double log_pvalue = (p0Prob/ctwProb).getLog2();
         
@@ -374,18 +376,20 @@ public:
         std::cout<<a1<<"\t"<<b1<<"\t"<<a2<<"\t"<<b2<<"\t"<<log_pvalue<<std::endl;
 
         if(log_pvalue <= log2(alpha)){
-          to_consume=a2-b1-1; 
-          it++; //since we are going to break, we need to increment it before
-          std::cout<<"Next symbol to process in the mixed sequence"<<it - pc.get_begin() << std::endl;
+          //to_consume=a2-b1-1; 
+          //it++; //since we are going to break, we need to increment it before
+          //std::cout<<"Next symbol to process in the mixed sequence"<<it - pc.get_begin() << std::endl;
+          //size_type shift = a2-1;
+          //std::cout<<"Shift in the original sequence: " << shift << std::endl;
           break;
         }
         
       }
       
-      shiftForIntervals[0] = b1;//this is because the next windows will start from this positions + the shift obtained by the consumption
-      shiftForIntervals[1] = b2;
-      return make_pair(it,to_consume);
-      
+//       shiftForIntervals[0] = b1;//this is because the next windows will start from this positions + the shift obtained by the consumption
+//       shiftForIntervals[1] = b2;
+//      return make_pair(it,to_consume);
+        return a2-1;
     }
     
     

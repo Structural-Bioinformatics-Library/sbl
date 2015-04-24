@@ -1891,10 +1891,9 @@ void Application_manager_blind::drift_detection_application() {
 
 
     pcD.load_point_cloud(if_nameD);
-    pcD.assign_equal_weights();//required for RPTREE construction
+    //pcD.assign_equal_weights();//required for RPTREE construction : not anymore
 
     
-    pc.sampleFromSerie(gen,&pcD,P0Dist,maxnsamples,window_size,buffer_size);
 //     for(typename Point_cloud::iterator it= pc.get_begin(); it!=pc.get_end(); it++) {
 //         cout <<it->get<0>()<< " " << it->get<3>()<<endl;
 //     }
@@ -1926,7 +1925,7 @@ void Application_manager_blind::drift_detection_application() {
     //typedef typename RPTree::WP WP;
 
 #ifdef FIRSTUNIF
-    SplitType::init_random_vec_gen(pc.get_dim(),rand_seed);
+    SplitType::init_random_vec_gen(pcD.get_dim(),rand_seed);
 #elif defined(RP)
     //****************simple VERSION
     CGAL::Random rng(rand_seed);
@@ -1979,10 +1978,17 @@ void Application_manager_blind::drift_detection_application() {
     {
       ofs<<alpha<<std::endl;
       ofs<<"a1"<<"\t"<<"b1"<<"\t"<<"a2"<<"\t"<<"b2"<<"\t"<<"log_pvalue"<<std::endl;
-      std::vector<Point_cloud::size_type> shiftForIntervals;
-      shiftForIntervals.push_back(0);
-      shiftForIntervals.push_back(window_size+buffer_size);
-      while(pc.get_size()>0){
+//       std::vector<Point_cloud::size_type> shiftForIntervals;
+//       shiftForIntervals.push_back(0);
+//       shiftForIntervals.push_back(window_size+buffer_size);
+      Point_cloud::size_type shift=0;
+
+      while(true){
+        pc.sampleFromSerie(gen,&pcD,P0Dist,maxnsamples,window_size,buffer_size,shift);
+
+        if(pc.get_size()<1)
+          break;
+
         std::cout<<"BUILDING TREES using up to max_z_samples (could be less if not enough)"<<std::endl;
         //build trees 
         
@@ -1990,10 +1996,12 @@ void Application_manager_blind::drift_detection_application() {
         pcz.copyFrom(pc,max_z_samples);
         ctw2.buildTrees(res,pcz,iter_max,delta,split_size_threshold);
   
-        std::pair<Point_cloud::iterator,Point_cloud::size_type> it_toConsume = ctw2.driftTest(pc, ofs,window_size,buffer_size,P0Dist,alpha,shiftForIntervals);
-        std::vector<Point_cloud::size_type> shiftForIntervalsAux = pc.resizeConsume(it_toConsume.first,it_toConsume.second);
-        shiftForIntervals[0]+=shiftForIntervalsAux[0];//shift by the number of consumed symbols
-        shiftForIntervals[1]+=shiftForIntervalsAux[1];//shift by the number of consumed symbols
+        shift = ctw2.driftTest(pc, ofs,window_size,buffer_size,P0Dist,alpha,shift);
+        
+        //std::pair<Point_cloud::iterator,Point_cloud::size_type> it_toConsume = ctw2.driftTest(pc, ofs,window_size,buffer_size,P0Dist,alpha,shiftForIntervals);
+        //std::vector<Point_cloud::size_type> shiftForIntervalsAux = pc.resizeConsume(it_toConsume.first,it_toConsume.second);
+        //shiftForIntervals[0]+=shiftForIntervalsAux[0];//shift by the number of consumed symbols
+        //shiftForIntervals[1]+=shiftForIntervalsAux[1];//shift by the number of consumed symbols
       }
     }
     

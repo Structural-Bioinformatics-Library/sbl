@@ -276,11 +276,12 @@ public:
   void sampleFromPops(RNGType & rng, std::vector<T_point_cloud*> pcs,std::vector<WP> * P0Dist,size_type n);
 
 
-  
-  //sample from pcs using two windows of size W each and separated by a buffer of size b intially
+  //deletes content of this and then
+  //samples from pcs using two windows of size W each and separated by a buffer of size b intially
   //until n samples are produced or no more samples are left from the selected pop
   template <class RNGType>
-  void sampleFromSerie(RNGType & rng, T_point_cloud* pcz,std::vector<WP> P0Dist,size_type n, size_type w, size_type b);
+  void sampleFromSerie(RNGType & rng, T_point_cloud* pcz,std::vector<WP> P0Dist,size_type n, size_type w, 
+                       size_type b, size_type shift=0);
 
   
   void add_point(Point_d p);
@@ -886,7 +887,8 @@ void T_point_cloud<Kernel>::sampleFromPops(RNGType & rng,std::vector<T_point_clo
 
 template <class Kernel>
 template <class RNGType>
-void T_point_cloud<Kernel>::sampleFromSerie(RNGType & rng, T_point_cloud* pcz,std::vector<WP> P0Dist,size_type maxn, size_type w, size_type b){
+void T_point_cloud<Kernel>::sampleFromSerie(RNGType & rng, T_point_cloud* pcz,std::vector<WP> P0Dist,
+                                            size_type maxn, size_type w, size_type b, size_type shift){
   unsigned npops = 2;
   dim = pcz->get_dim();
   
@@ -904,12 +906,13 @@ void T_point_cloud<Kernel>::sampleFromSerie(RNGType & rng, T_point_cloud* pcz,st
   boost::random::discrete_distribution<> dist(P0Double.begin(), P0Double.end());
 
   boost::variate_generator<RNGType&, boost::random::discrete_distribution<> > randomNumber(rng, dist);
-   
-  points.reserve(std::min(2*total_given_samples-w-b,maxn) );
+  
+  points.clear();
+  points.reserve(std::min(2*total_given_samples-w-b,maxn) );//could do - shift but not necessary
   
   //indices for each window
-  size_type i=0;
-  size_type j=w+b; 
+  size_type i = shift;
+  size_type j = shift + w + b; 
   
   for(size_type nsamples= 0;(nsamples<maxn) && (i<total_given_samples) && (j<total_given_samples);nsamples++){
     int randPop = randomNumber();
@@ -920,8 +923,8 @@ void T_point_cloud<Kernel>::sampleFromSerie(RNGType & rng, T_point_cloud* pcz,st
 
   }
 
-  std::cout<<"last index for first window: "<<i<<std::endl;
-  std::cout<<"last index for second window: "<<j<<std::endl;
+  //std::cout<<"last index for first window: "<<i<<std::endl;
+  //std::cout<<"last index for second window: "<<j<<std::endl;
   
 }
 
