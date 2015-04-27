@@ -239,7 +239,7 @@ access to all individual annotators through the methods
 SBL::Models::T_Particle_annotator_collector::get_annotator_1 and
 SBL::Models::T_Particle_annotator_collector::get_annotator_2. However,
 it is not convenient to name the modules by their template ordering:
-each annotator being a C++ model of SB:::IO::Loader_base, they
+each annotator being a C++ model of SBL::IO::Loader_base, they
 all have a (mutable) loader instance name, that is a name identifying
 the loader. Then, the method
 SBL::Models::T_Particle_annotator_collector::get_annotator returns an
@@ -265,11 +265,11 @@ required functionalities, one may develop his/her own C++ model of
 \sbl_ref_package{ParticleAnnotator} has the following two
 requirements:
 
-\li It must inherits from SB:::IO::Loader_base, even if the
+\li It must inherits from SBL::IO::Loader_base, even if the
 annotations are not loaded from a file (e.g, they are loaded from a
 C++ data structure); this requires to re-implement a number of virtual
 methods, as explained in the package \sbl_ref_package{Module_base}
-(e.g, the method SB:::IO::Loader_base::load is re-implemented for
+(e.g, the method SBL::IO::Loader_base::load is re-implemented for
 loading the annotations into a map (key, annotation))
 
 \li It must be a functor with a unique argument, namely the particle
@@ -284,7 +284,7 @@ identifying in an easy way the annotators in a collection, as
 explained in section \ref sec-particle-annotator-using-multiple. Note
 that the method
 SBL::Models::T_Particle_annotator_collector::get_annotator returns a
-pointer on a object of type SB:::IO::Loader_base : it is the null
+pointer on a object of type SBL::IO::Loader_base : it is the null
 pointer if the instance was not found, and a pointer over the
 annotator otherwise.
 
