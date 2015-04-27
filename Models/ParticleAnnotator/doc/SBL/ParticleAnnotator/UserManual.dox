@@ -353,10 +353,6 @@ file must be passed which specifies the hydrophobic properties of
 atoms/particles. See the example of Eisenberg's solvation parameters
 mentioned above.
 
-The example presented in this section illustrates these three situations.
-
-\include Alpha_complex_of_molecular_model/example_alpha_complex_of_molecular_model_module.cpp
-
 \subsection sec-particle-annotator-examples-user Running the Previous Program
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
@@ -368,8 +364,7 @@ the options related to the annotations are:
 Particle Annotator:
   --annotated-names arg                 Annotated names file name
   --atomic-group-radii arg              Atomic group radii file name
-  --radius-water arg (=1.3999999999999999)
-                                        Radius of the water probe for SAS model
+  --radius-water arg (=1.4)             Radius of the water probe for SAS model
                                         (default is 1.4).
   --annotations-file arg                Dynamic annotations file name
 \endverbatim
@@ -393,6 +388,8 @@ value taken
 (e.g the hydrophobic status of atoms); the option is called for each
 different optional annotations to add to the atoms.
 
+The example presented in this section illustrates these three situations.
+
 \subsection sec-particle-annotator-examples-prog Instantiating the annotators
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
@@ -414,6 +411,8 @@ particles
 
 These two features allow to handle the radii of atoms (case (i)) and
 the hydrophobic status of atoms (case (iii)).
+
+\snippet sbl-vorlume-pdb-sse.cpp particle-and-base-annotations
 
 \subsection sec-particle-annotator-examples-dev Defining Custom Annotators
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
@@ -451,5 +450,7 @@ SBL::Models::T_Particle_annotator_collector for joining both
 annotators in a unique one.
 
 This ends the example by handling the SSE annotations (case (ii)).
+
+\snippet sbl-vorlume-pdb-sse.cpp sse-annotations
 
 \sbl_end_package_user_manual{ParticleAnnotator} */

@@ -83,6 +83,27 @@ class SBL_labels_doc_manager:
         fp.write("%s\n\n" % fill_sharp)
 
 #i################################################################################
+    def __make_dictionary_for_programs__(self, fp):
+
+        
+        in_fp = open("%s/doc/SBL/Doxyfile" % self.root_dir, "r")
+
+        self.__make_labels_dictionary_name__("programs", fp)
+
+        for line in in_fp:
+            rem_program = re.search(r'ALIASES\s+\+=\s*\"(.+)=\\sbl_exe\{\s*(.+)\s*\}\s*\"', line)
+            if rem_program:
+                command = "\\" + rem_program.group(1)
+                reference = rem_program.group(2)
+                fill_blank = ""
+                for i in range(100 - len(command)):
+                    fill_blank += " "
+                fp.write("%s%s%s\n" % (command, fill_blank, reference))
+        in_fp.close()
+
+        fp.write("\n")
+
+#i################################################################################
     def __make_dictionary_for_groups__(self, fp):
 
         self.__make_labels_dictionary_name__("groups", fp)
@@ -146,6 +167,7 @@ class SBL_labels_doc_manager:
         self.__make_dictionary_for_pages__(fp)
         self.__make_dictionary_for_groups__(fp)
         self.__make_dictionary_for_packages__(fp)
+        self.__make_dictionary_for_programs__(fp)
 
         fp.close()
 
