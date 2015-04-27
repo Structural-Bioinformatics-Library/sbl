@@ -13,64 +13,93 @@
 \section sec-ParticleTraits-introduction  Introduction
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-  A particle is an elementary physical object with geometrical,
-  physical and chemical properties. For example, an atom and a
-  pseudo-atom representing a residue are two particles at two
-  different scales. Both particles should be treated in the same way
-  by the algorithms of the \SBL :
+\tored{fc. we should define what we mean by an application, early enough in the
+description of the lib}
 
-  \li in the \SBLA of \ref sbl-applications-sfm, a particle is used as a 3D
-     ball;
+In the \SBL, a number of low-level algorithms are based upon
+combinatorial, geometric and topological representations, so that
+these algorithms do not required any specific biophysical information.
+This fact allows developing several programs taking as input the same
+geometric objects, yet, in different biological contexts.
 
-  \li in \sfmintervor, a particle is used as a 3D ball with attached
-  labels identifying which partner it belongs to.
-     
-  The goal of this package is two-fold:
+<p> The iconic example is the calculation of molecules surfaces and
+volumes: such a calculation requires a set of balls, which may be
+atoms or pseudo-atoms.  For this reason, the \SBL proposes two
+programs, namely \vorlumeexepdb for atoms, and \vorlumeexetxt for a
+collection of balls out of any biomolecular context.
 
-  \li first, to handle any kind of data structure representing a
-  particle, just by providing a class that implements the operations
-  required by the algorithms of the \SBL; as we shall see, such a
-  class is called a Traits class and defines types used in the \SBL.
+<p> Another example related to the problem of detecting and modeling of
+interfaces between partners in a complex, using e.g. the executable.
+Again, this problem is geometric in nature, since one essentially
+seeks pairs of balls belonging to nearby partners. For example,
+\intervorEabwatomic provides such a calculation for proteins; and
+\intervorEigagwatomic uses the same geometric machinery to provide
+more accurate information for the case where the partners have a
+complex hierarchical structure (such as that of an antibody, whose
+binding site involves six loops, namely the Complementarity
+Determining Regions).
 
-\toblue{Modified Section:}
+<p> More generally, the very generic nature of prerequisites on
+objects makes it possible to use very generic algorithms within the
+\SBL. This is particularly true for particles, which may be atoms or
+pseudo-atoms.
 
-  \li second, to provide different models of a particle at different
-  scales, as for example at atom or residue scale.
-  
+A particle is an elementary physical object with geometric and
+biophysical properties. Because of the previous observation, we
+decouple the geometric information and the biophysical ones.  To this
+end, this package presents mechanisms to:
 
-\section sec-ParticleTraits-user Using existing SBL models in Existing Applications
-\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+\li model the geometric properties of particles, (section \ref xx),
 
+\li decorate them with biophysical properties (section \ref xx),
+
+\li assign them to sub-systems of a molecular structure (section \ref
+xx).
+
+\\tored{put into a comment:
 On the end-user standpoint, there is no option to be careful of when
 running a program using a model of
 \sbl_ref_package{ParticleTraits}. However, two programs of an
 application using two different models may have different output in
 two ways:
+     
+}
+ 
+  
 
-\li (i) the models represent different biophysical particle types
-(e.g. an atom and a residue represented by a pseudo-atom), so that the
-output will not have the same meaning in both programs.
+\section sec-ParticleTraits-user Using existing SBL models in Existing Applications
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+
+From the user standpoint, using  programs  resorting to
+models of \sbl_ref_package{ParticleTraits} has two implications:
+
+\li (i) since the models used by these programs represent different biophysical particle types
+(e.g. an atom and a residue represented by a pseudo-atom), the output
+will typically have different attributes.
+
+\li (ii) also, the models may refer to the same object, yet, with
+different attributes. for example, an atom may be accompanied by the
+SSE it belongs to in one case, but not the other.
+
 
 \li (ii) the models represent the same biophysical particle type, but
 they are saved and loaded differently, so that the output will have
 the same meaning in both programs, but the saved information for each
 particle will not be the same.
 
-When an application is instantiated with several models of
-\sbl_ref_package{ParticleTraits}, the name of the corresponding
-programs contains a key-word identifying the type of the particle (see
-section \ref sec-ParticleTraits-examples-user).
+To ease things, when an application is instantiated with several
+models of \sbl_ref_package{ParticleTraits}, the name of the
+corresponding programs contains a key-word identifying the type of the
+particle (see section \ref sec-ParticleTraits-examples-user).
 
 \section sec-ParticleTraits-developer Using existing SBL Models for New Applications
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 \subsection particle-traits-models-geom Geometric Representation
 
-Since the algorithms of the \SBL are based upon combinatorial,
-geometric and topological algorithms, few or none biophysical
-information are required for most of the algorithms: this means that
-it is possible to use most of the algorithms of the \SBL with a
-particle type reduced to geometric information. The class
+
+The class
 SBL::Models::T_Geometric_particle_traits\<\sbl_tparam{GeometricKernel},
 \sbl_tparam{GeometricRepresentation}\> defines a type of particle that
 is purely geometric and has no attached biophysical information. While
@@ -78,10 +107,16 @@ the template parameter \sbl_tparam{GeometricKernel} determines the
 geometric primitives used for representing a particle (number type,
 point type, etc...), the template parameter
 \sbl_tparam{GeometricRepresentation} is the geometric representation
-of the particle, i.e the particle it self in this case. The geometric
+of the particle, i.e the particle itself in this case. The geometric
 representation has a default type, that is a 3D weighted point.
 
+
+\tored{fc. above: ref clearly the CGAL package}
+
 \subsection particle-traits-models-default Atoms
+
+
+\tored{split clearly into 2 subusbsections}
 
 The \SBL provides two main data structures for handling atoms:
 
@@ -150,18 +185,17 @@ ESBTL::Molecular_atom without the hierarchical structure.
 
 \subsection particle-traits-models-pseudo Pseudo-atoms
 
-  Algorithms of the \SBL are designed such that they work with any
-  kind of particle, even pseudo-atoms. The \SBL provides a pseudo-atom
-  class for representing residues with a fix number of
-  pseudo-atoms. It uses the ESBTL class ESBTL::Coarse_atom for
-  representing a pseudo-atom. However, the class ESBTL::Coarse_atom
-  having the same hierarchy as the class ESBTL::Molecular_atom, we
-  provide a \"flat\" class
-  SBL::Models::T_Pseudo_atom_per_residue_spec_with_flat_info. Thus, we
-  have the class
-  SBL::Models::T_Pseudo_atom_per_residue_spec_with_flat_info_traits\<\sbl_tparam{GeometricKernel},
-  \sbl_tparam{SystemItems}\> that is the generic traits class defining
-  the types used in the algorithms of the \SBL.
+ The \SBL provides a pseudo-atom class
+for representing residues with a fix number of pseudo-atoms. It uses
+the ESBTL class ESBTL::Coarse_atom for representing a
+pseudo-atom. However, the class ESBTL::Coarse_atom having the same
+hierarchy as the class ESBTL::Molecular_atom, we provide a \"flat\"
+class
+SBL::Models::T_Pseudo_atom_per_residue_spec_with_flat_info. Thus, we
+have the class
+SBL::Models::T_Pseudo_atom_per_residue_spec_with_flat_info_traits\<\sbl_tparam{GeometricKernel},
+\sbl_tparam{SystemItems}\> that is the generic traits class defining
+the types used in the algorithms of the \SBL.
 
 \subsection particle-traits-models-annotations  Particles with annotations
 
