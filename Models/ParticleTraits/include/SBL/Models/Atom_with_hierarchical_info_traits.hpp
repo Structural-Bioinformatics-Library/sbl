@@ -230,7 +230,7 @@ namespace SBL
 
       };//end struct Get_geometric_representation
 
-      struct Atom_with_flat_infos_builder
+      struct Atom_with_hierarchical_infos_builder
       {
     
 	template <class OutputIterator>
