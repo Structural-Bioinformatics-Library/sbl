@@ -197,14 +197,14 @@ from another module or from a loader. Rewriting the last example with
 a loader is done on three steps:
 
 \li define the number loader: the module's framework provides a base
-class SB:::IO::Loader_base that implements base functionality for
+class SBL::IO::Loader_base that implements base functionality for
 loader classes.
 
 \li define a free method joining the loader to the module; the
 signature of such a method should always be :
 
 \verbatim
-void join(SB:::IO::Loader_base& loader_in, SBL::Modules::Module_base& module_out)
+void join(SBL::IO::Loader_base& loader_in, SBL::Modules::Module_base& module_out)
 \endverbatim
 
 or (in the case of joining a module to another one) :
