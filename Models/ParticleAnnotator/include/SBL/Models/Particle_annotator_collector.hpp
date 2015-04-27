@@ -106,16 +106,19 @@ namespace SBL
       {
       }
 
+      //! Returns the first annotator of this collector.
       inline ParticleAnnotator1& get_first_annotator(void)
       {
 	return this->m_annotator_1;
       }
 
+      //! Returns the second annotator of this collector.
       inline ParticleAnnotator2& get_second_annotator(void)
       {
 	return this->m_annotator_2;
       }
 
+      //! Returns the annotator in the collector whose instance name is the input name, or the NULL pointer if there is none.
       inline Base* get_annotator(const std::string& name)
       {
 	Base* annotator = NULL;

@@ -138,6 +138,7 @@ namespace SBL
 
       class Dynamic_annotation;
 
+      //! Default class for representing dynamic annotations (it refines a base class of annotations)
       template <class AnnotationBase, class DynamicAnnotation = Dynamic_annotation>
       class T_Annotations_with_dynamic : public AnnotationBase
       {
@@ -153,6 +154,7 @@ namespace SBL
 	}
       };
 
+      //! Default class for representing dynamic annotations (it is a base class of annotations)
       template <class DynamicAnnotation>
       class T_Annotations_with_dynamic<void, DynamicAnnotation>
       {

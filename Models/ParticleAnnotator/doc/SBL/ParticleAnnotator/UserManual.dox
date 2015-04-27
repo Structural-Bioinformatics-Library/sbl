@@ -151,7 +151,8 @@ read in a file.
 \li Couple to a data structure present in main memory: the annotator
 annotates from information found in that data structure.
 
-In both cases, the loader mechanism from \ref sbl-core-modules is used.
+In both cases, the loader mechanism from the package
+\sbl_ref_package{Module_base} is used.
 
 \subsection sec-particle-annotator-using-simple Simple Annotator
 
@@ -209,6 +210,26 @@ command line option display name for this annotator (by default, the
 display name is "Annotator"). Note that if the annotator is used
 within a collection of annotators, it has no display name.
 
+\toblue{Modified Section:}
+
+
+If one wants to use the generic annotator while loading the
+    annotations from a data structure in main memory, it is possible
+    to use a simpler class
+    SBL::Models::T_Generic_annotator_without_file having three
+    template parameters:
+
+\li \sbl_tparam{AnnotationType} : the type of the annotation to
+load. It must be readable from an input stream.
+
+\li \sbl_tparam{SetAnnotation} : the functor that takes as input an
+annotation and a reference to a particle, and annotates the particle
+with the input annotation.
+
+\li \sbl_tparam{GetInstanceName} : the functor that returns a name
+specific to an instance of a generic annotator (useful when using several generic annotators)
+
+
 
 \subsection sec-particle-annotator-using-multiple Handling Multiple Annotators
 
@@ -232,18 +253,20 @@ SBL::Models::T_Particle_annotator_collector collects all the options
 from all its annotators, loads the corresponding files, and initializes
 the corresponding annotators.
 
-\tored{below: cryptic}
+\toblue{Modified Section:}
 
-\li In the second case, it is possible to
-access to all individual annotators through the methods
-SBL::Models::T_Particle_annotator_collector::get_annotator_1 and
-SBL::Models::T_Particle_annotator_collector::get_annotator_2. However,
-it is not convenient to name the modules by their template ordering:
-each annotator being a C++ model of SBL::IO::Loader_base, they
-all have a (mutable) loader instance name, that is a name identifying
-the loader. Then, the method
-SBL::Models::T_Particle_annotator_collector::get_annotator returns an
-annotator by looking for his loader instance name.
+\li In the second case, each annotator in the collector must be
+initialized individually. The two annotators of the class
+SBL::Models::T_Particle_annotator_collector are accessible with the
+methods
+SBL::Models::T_Particle_annotator_collector::get_first_annotator and
+SBL::Models::T_Particle_annotator_collector::get_second_annotator .
+However, when the class SBL::Models::T_Particle_annotator_collector is
+used for more than two annotators, accessing each annotator may be
+difficult. To overcome this situation, each annotator has an instance
+name identifying it: the method
+SBL::Models::T_Particle_annotator_collector::get_annotator allows to
+find an annotator in the collector by its instance name.
 
 Note that some annotations have dependencies with one another. 
 For example the class
@@ -262,7 +285,7 @@ the radius (second template parameter).
 If the model SBL::Models::T_Generic_annotator does not provide the
 required functionalities, one may develop his/her own C++ model of
 \sbl_ref_package{ParticleAnnotator}. A C++ model of the C++ concept
-\sbl_ref_package{ParticleAnnotator} has the following two
+\sbl_ref_package{ParticleAnnotator} has the following three
 requirements:
 
 \li It must inherits from SBL::IO::Loader_base, even if the
@@ -382,7 +405,7 @@ annotations
 \li all annotated particles traits classes define a default annotator
 that annotates the name, the radius and the dynamic annotations of all
 particles
-(SBL::Models::T_Atom_with_hierarchical_info_and_annotations_traits_epick::Annotator_default).
+(SBL::Models::T_Atom_with_hierarchical_info_and_annotations_traits::Annotator_default).
 
 These two features allow to handle the radii of atoms (case (i)) and
 the hydrophobic status of atoms (case (iii)).
@@ -415,9 +438,10 @@ annotator loading the annotations from a data structure in memory, not
 in a file.
 
 Once the Annotator_SSE is defined, the annotated particle traits
-classes can be templated by the supplemental annotations. Note that,
-the class Annotator_default is independent from the class
-Annotator_SSE: one must use the class
+classes can be templated by the supplemental annotations. Note that
+the class
+SBL::Models::T_Atom_with_hierarchical_info_and_annotations_traits::Annotator_default
+is independent from the class Annotator_SSE: one must use the class
 SBL::Models::T_Particle_annotator_collector for joining both
 annotators in a unique one.
 
