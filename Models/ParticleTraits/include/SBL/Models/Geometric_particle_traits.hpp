@@ -80,6 +80,7 @@ namespace SBL
 
       typedef GeometricRepresentation                                                  Particle_type;
 
+      //! There is no annotation with this particle type, so that the default annotator do not annotate anything.
       typedef SBL::Models::No_particle_annotator                                       Annotator_default;
 
       //! \brief Functor returning a weighted point representing the atom.
