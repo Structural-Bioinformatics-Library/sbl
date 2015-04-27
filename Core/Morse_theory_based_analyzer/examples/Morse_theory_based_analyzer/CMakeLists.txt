@@ -6,7 +6,9 @@ if (SBL_FOUND)
 
   include( ${SBL_USE_FILE} )
 
-  create_sbl_program(example_Morse_theory_based_analyzer)
+  create_sbl_program(example_Morse_theory_based_analyzer_tetrahedron)
+  create_sbl_program(example_Morse_theory_based_analyzer_triangle)
+  #create_sbl_program(example_Morse_theory_based_analyzer)
 
 endif()
 
