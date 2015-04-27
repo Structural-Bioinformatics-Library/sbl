@@ -3,7 +3,10 @@
 #include <SBL/Models/Atom_with_flat_info_and_annotations_traits.hpp>
 #include <SBL/Models/PDB_file_loader.hpp>
 
-typedef SBL::Models::Atom_with_flat_info_and_annotations_traits_epick             Particle_traits;
+#include "Space_filling_model_surface_volume_traits.hpp"
+#include "Space_filling_model_surface_volume_workflow.hpp"
+
+typedef SBL::Models::Atom_with_flat_info_and_annotations_traits_epick     Particle_traits;
 typedef SBL::Models::T_PDB_file_loader<Particle_traits::Molecular_system> Molecular_geometry_loader;
 typedef Particle_traits::Annotator_default                                Particle_annotator;
 
@@ -16,9 +19,6 @@ struct Particles_builder
     typename Particle_traits::Atom_with_flat_infos_builder()(loader.get_data().get_model(loader.get_model_number()), out);
   }
 };//end struct Particles_builder
-
-#include "Space_filling_model_surface_volume_traits.hpp"
-#include "Space_filling_model_surface_volume_workflow.hpp"
 
 typedef T_Space_filling_model_surface_volume_traits<Particle_traits, Molecular_geometry_loader,
 						    Particle_annotator, Particles_builder>  Traits;
