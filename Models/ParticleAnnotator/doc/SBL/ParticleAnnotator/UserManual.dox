@@ -356,9 +356,9 @@ mentioned above.
 \subsection sec-particle-annotator-examples-user Running the Previous Program
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-Out of our three annotations,  only the hydrophobic status and the radii
-must  be loaded from files. When running the program of the example,
-the options related to the annotations are:
+Out of our three annotations, only the hydrophobic status and the
+radii must be loaded from files. When running the program of the
+example, the options related to the annotations are:
 
 \verbatim
 Particle Annotator:
@@ -393,64 +393,64 @@ The example presented in this section illustrates these three situations.
 \subsection sec-particle-annotator-examples-prog Instantiating the annotators
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-We now inspect the declaration of types at the beginning of the source
-file of the example for understanding how annotators are instantiated.
-The annotated particle traits classes provided by the \SBL (e.g
-SBL::Models::T_Atom_with_hierarchical_info_and_annotations_traits_epick) define default
-types for the annotations and the annotators:
+We now show how to instantiate annotations and their annotators. The
+\SBL provides two annotations for handling radii and optional
+annotations:
 
-\li all annotated particles are annotated with a name, a radius
-(SBL::Models::T_Name_and_radius_annotations) and a list of dynamic
-annotations
-(SBL::Models::T_Dynamic_annotator_for_atoms::T_Annotations_with_dynamic),
+\li SBL::Models::T_Name_and_radius_annotations : it is a simple data
+structure with a name field and a radius field.
 
-\li all annotated particles traits classes define a default annotator
-that annotates the name, the radius and the dynamic annotations of all
-particles
-(SBL::Models::T_Atom_with_hierarchical_info_and_annotations_traits::Annotator_default).
+\li
+SBL::Models::T_Dynamic_annotator_for_atoms::T_Annotations_with_dynamic
+: it is a list of dynamic annotations that may inherit from a base
+annotations class (e.g, name and radius annotations).
+
+\snippet sbl-vorlume-pdb.cpp annotations
+
+The annotations are loaded using annotators:
+
+\li SBL::Models::T_Radius_annotator_for_particles_with_annotated_name for the radii
+
+\li SBL::Models::T_Name_annotator_for_atoms for the names of the atoms
+
+\li SBL::Models::T_Dynamic_annotator_for_atoms for the optional annotations
+
+Note that for making one annotator from these three annotators, one
+has to use the class SBL::Models::T_Particle_annotator_collector
+twice.
+
+\snippet sbl-vorlume-pdb.cpp annotators
 
 These two features allow to handle the radii of atoms (case (i)) and
 the hydrophobic status of atoms (case (iii)).
 
-\snippet sbl-vorlume-pdb-sse.cpp particle-and-base-annotations
-
 \subsection sec-particle-annotator-examples-dev Defining Custom Annotators
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-We now inspect the definition of types of annotations and annotators
-at the beginning of the source file of the example for understanding
-how to make its own annotations and annotators. 
+We now show how to define a custom annotator for using SSE
+annotators. First, in addition to the previous annotations, a
+serializable annotation class has to be defined for representing the
+SSE information.
 
-Remember that the particles defined in
-SBL::Models::T_Atom_with_hierarchical_info_and_annotations_traits_epick are decorated by
-the SSE that contains them, but:
+\snippet sbl-vorlume-pdb-sse.cpp annotations
 
-\li accessing to the information is not trivial,
+Note that the SSE annotations are now a base for the name and radius
+annotations class. 
 
-\li serializing the information is not done.
+Then the class SBL::Models::T_Generic_annotator_without_file will be
+used for defining the annotator that will assign the SSE
+annotations. In addition to the SSE annotations class, two template
+parameters have to be defined:
 
-In order to overcome these two issues, one must define:
+\li a functor returning the name of the annotator: (Get_SSE_annotator_name)
 
-\li an annotation (SSE_annotation) attached to the atoms, that is
-serializable (in order to have the SSE in the output XML files),
+\li a functor setting the annotation of a particle: (Set_SSE_annotation)
 
-\li an annotator (Annotator_SSE) that sets the SSE of an atom.
+\snippet sbl-vorlume-pdb-sse.cpp annotators
 
-It is what is done in the example using the class
-SBL::Models::T_Generic_annotator_without_file that defines an
-annotator loading the annotations from a data structure in memory, not
-in a file.
-
-Once the Annotator_SSE is defined, the annotated particle traits
-classes can be templated by the supplemental annotations. Note that
-the class
-SBL::Models::T_Atom_with_hierarchical_info_and_annotations_traits::Annotator_default
-is independent from the class Annotator_SSE: one must use the class
-SBL::Models::T_Particle_annotator_collector for joining both
-annotators in a unique one.
+Note that all previous annotators are used with this new SSE annotator
+using the class SBL::Models::T_Particle_annotator_collector.
 
 This ends the example by handling the SSE annotations (case (ii)).
-
-\snippet sbl-vorlume-pdb-sse.cpp sse-annotations
 
 \sbl_end_package_user_manual{ParticleAnnotator} */
