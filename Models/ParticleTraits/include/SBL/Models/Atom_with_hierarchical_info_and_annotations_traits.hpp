@@ -226,6 +226,7 @@ namespace SBL
       typedef SBL::Models::T_Particle_annotator_collector
        <Name_annotator, Radius_annotator>                                                                          Name_and_radius_annotator;
 
+      //! Default annotator for name, radius and dynamic annotations decorating the base annotations of this particle type.
       typedef SBL::Models::T_Particle_annotator_collector
        <Name_and_radius_annotator, Dynamic_annotator>                                                              Annotator_default;
 
