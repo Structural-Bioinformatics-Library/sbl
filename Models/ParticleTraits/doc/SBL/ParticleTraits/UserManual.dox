@@ -234,8 +234,8 @@ the types used in the algorithms of the \SBL.
   \sbl_tparam{SystemItems}, \sbl_tparam{Annotations}\> and the
   specialized versions
 
-  In all cases, the annotations type that is added to the particle
-  type has to follow two requirements: 
+In all cases, the following requirements are put on annotations added
+to a particle:
 
   \li since all applications in the \SBL that are dealing with
   particles use \ref sbl-applications-sfm, all particles must be
