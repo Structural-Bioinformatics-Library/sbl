@@ -100,11 +100,9 @@ namespace SBL
 
 
     /**
-       \sbl_add_package_internal_class{ParticleTraits,
-   
-       \struct T_Atom_with_flat_info_and_annotations_traits
-
-       \brief Traits class defining atoms traits with annotations (at least name and radius).
+       \sbl_add_package_main_class{ParticleTraits, T_Atom_with_flat_info_and_annotations_traits,
+       Traits class defining atoms traits with annotations (at least name and radius).,
+       Traits class defining atoms traits with annotations (at least name and radius).
        }
     */
     template <class GeometricKernel, class SystemItems, class Annotations = void>
