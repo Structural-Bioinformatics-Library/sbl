@@ -2017,6 +2017,17 @@ ALIASES                += "ballcovorEC=\sbl_exe{ballcovor-pdb-C.exe}"
 ALIASES                += "palse=\sbl_ref_package{PALSE}"
 
 ##############################
+# (PUBLIC) REF TO OTHER LIBS
+##############################
+
+ALIASES                += "CGAL{1}=<a href=\"http://www.cgal.org\">\1</a>"
+ALIASES                += "CGAL=\CGAL{CGAL}"
+ALIASES                += "ESBTL{1}=<a href=\"http://esbtl.sourceforge.net\">\1</a>"
+ALIASES                += "ESBTL=\ESBTL{ESBTL}"
+ALIASES                += "BOOST_serialization{1}=<a href=\"http://www.boost.org/doc/libs/1_58_0/libs/serialization/doc/index.html\">\1</a>
+ALIASES                += "BOOST_serialization=\BOOST_serialization{Boost Serialization library}"
+
+##############################
 # (PUBLIC) LATEX LIKE ALIASES
 ##############################
 

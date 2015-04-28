@@ -434,13 +434,15 @@ SSE information.
 
 \snippet sbl-vorlume-pdb-sse.cpp annotations
 
-Note that the SSE annotations are now a base for the name and radius
-annotations class. 
+Note that the class SBL::Models::T_Name_and_radius_annotations has the
+SSE annotations as template parameter: the SSE annotations are now a
+base class for the class SBL::Models::T_Name_and_radius_annotations,
+combining all the annotations.
 
-Then the class SBL::Models::T_Generic_annotator_without_file will be
-used for defining the annotator that will assign the SSE
-annotations. In addition to the SSE annotations class, two template
-parameters have to be defined:
+The class SBL::Models::T_Generic_annotator_without_file is then used
+for defining the annotator that will assign the SSE annotations. In
+addition to the SSE annotations class, two template parameters have to
+be defined:
 
 \li a functor returning the name of the annotator: (Get_SSE_annotator_name)
 

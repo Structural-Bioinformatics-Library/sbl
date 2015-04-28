@@ -11,18 +11,9 @@
 \section doc-guide-intro Introduction
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-Here, you will find all the information for compiling and installing
-the \SBL library and its documentation. It is organized as follows:
-
-\li the section \ref install-dependencies shows all the common
-dependencies of the \SBL library with references to the main pages of
-the corresponding libraries,
-
-\li the section \ref install-quick shows two simple ways to use the
-\SBL library, without and with installation,
-
-\li the section \ref install-advanced shows different common options
-for compiling the library.
+Here, you will find all the information for navigating on the
+documentation. Each section present the documentation of one of the
+main part of the library (Applications, Models and Core).
 
 \anchor fig-doc-guide-sbl-architecture
 <center>
