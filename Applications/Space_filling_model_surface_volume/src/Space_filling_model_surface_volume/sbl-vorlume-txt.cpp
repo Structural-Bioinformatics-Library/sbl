@@ -4,20 +4,25 @@
 #include <SBL/Models/Spheres_3_file_loader.hpp>
 #include <SBL/Models/Geometric_particle_traits.hpp>
 
-
+//! [models-definition]
+//! [annotators]
 typedef CGAL::Exact_predicates_inexact_constructions_kernel                  K;
 typedef SBL::Models::T_Geometric_particle_traits<K>                          Particle_traits;
 typedef Particle_traits::Annotator_default                                   Particle_annotator;
+//! [annotators]
+
 typedef SBL::Models::T_Spheres_3_file_loader<Particle_traits::Particle_type> Molecular_geometry_loader;
 
-struct Particles_builder
+class Particles_builder
 {
+public:
   template <class OutputIterator>
   OutputIterator operator()(Molecular_geometry_loader& loader, OutputIterator out)const
   {
     return std::copy(loader.get_data().begin(), loader.get_data().end(), out);
   }
 };
+//! [models-definition]
 
 #include "Space_filling_model_surface_volume_traits.hpp"
 #include "Space_filling_model_surface_volume_workflow.hpp"

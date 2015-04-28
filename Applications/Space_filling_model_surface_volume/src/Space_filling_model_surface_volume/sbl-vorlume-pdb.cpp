@@ -5,6 +5,7 @@
 #include "Space_filling_model_surface_volume_traits.hpp"
 #include "Space_filling_model_surface_volume_workflow.hpp"
 
+//! [models-definition]
 //! [annotators]
 typedef SBL::Models::Atom_with_flat_info_and_annotations_traits_epick               Particle_traits;
 typedef Particle_traits::Annotator_default                                          Particle_annotator;
@@ -12,15 +13,16 @@ typedef Particle_traits::Annotator_default                                      
 
 typedef SBL::Models::T_PDB_file_loader<Particle_traits::Molecular_system>           Molecular_geometry_loader;
 
-struct Particles_builder
+class Particles_builder
 {
+public:
   template <class OutputIterator>
   OutputIterator operator()(Molecular_geometry_loader& loader, OutputIterator out)const
   {
-    assert(loader.get_data(i).has_model(loader.get_model_number()));
-    typename Particle_traits::Atom_with_flat_infos_builder()(loader.get_data().get_model(loader.get_model_number()), out);
+    return typename Particle_traits::Atom_with_flat_infos_builder()(loader.get_data().get_model(loader.get_model_number()), out);
   }
-};//end struct Particles_builder
+};
+//! [models-definition]
 
 typedef T_Space_filling_model_surface_volume_traits<Particle_traits, Molecular_geometry_loader,
 						    Particle_annotator, Particles_builder>  Traits;

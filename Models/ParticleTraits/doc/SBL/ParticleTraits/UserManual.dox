@@ -313,7 +313,7 @@ In the following we show different uses of models of
 \subsection sec-ParticleTraits-examples-user Running a program using particles
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-The first example will show the differences between two programs of an
+The first example shows the differences between two programs of an
 application using two different models of the concept
 \sbl_ref_package{ParticleTraits}. Let consider the programs of the
 application \sbl_ref_package{Space_filling_model_surface_volume}, that
@@ -336,10 +336,9 @@ sbl-vorlume-pdb.exe -v -c -f demos/data/1vfb.pdb
 \endverbatim
 
 \li \vorlumeexetxt uses the model
-SBL::Model::T_Geometric_particle_traits that defines an atom as a
-simple 3D weighted point representing a 3D sphere; it will load a
-plain text file and build the particles from the 3D spheres listed in
-the input file.
+SBL::Models::T_Geometric_particle_traits that defines an atom as a
+simple 3D sphere; it will load a plain text file and build the
+particles from the 3D spheres listed in the input file.
 
 \verbatim
 sbl-vorlume-txt.exe -v -c -f demos/data/spheres.txt
@@ -353,45 +352,34 @@ is contained in the input plain text file.
 \subsection sec-ParticleTraits-examples-prog Instantiating particle traits
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-This second example shows the simple ".cpp" file of the executable
+This second example shows the source file of the executable
 \vorlumeexepdb, and explains how to use different models of
 \sbl_ref_package{ParticleTraits} for this application:
 
-\include "sbl-vorlume-pdb.cpp"
+\include "sbl-vorlume-pdb.cpp" particle-traits
 
-The first lines define the models used in \vorlumeexepdb for :
+This source file is organized as follows:
 
-\li representing the particles using a default model provided by the
-SBL (see SBL::Models::Atom_with_flat_info_and_annotations_traits_epick),
+\li (i) first, a number definitions occur: the model of
+\sbl_ref_package{ParticleTraits} to be used and its particle type, the
+way to load those particles, and the way they are built.
 
-\li loading atoms from a PDB file (see SBL::Models::T_PDB_file_loader),
+\li (ii) second, the program use the Workflow framework for instantiating
+an Application Traits class and an Application Workflow clas.
 
-\li annotating the particles using default annotator for this type of
-particle (see SBL::Models::T_Atom_with_flat_info_and_annotations_traits::Annotator_default),
+\li (iii) third, the main function creates a Workflow and start it.
 
-\li building the particles from the loaded atoms.
+Note that it is sufficient to change the models used in (i) for making
+a new program with a new type of particle. When particles are atoms,
+one may use the model
+SBL::Models::Atom_with_flat_info_and_annotations_traits_epick as shown:
 
-Then the next lines define the Traits class of the application and its
-Workflow, and then the main function running the program.
+\snippet "sbl-vorlume-pdb.cpp" models-definition
 
-The important part here are the first lines, and in particular the
-definition of the Particle_traits type: if one wants to use another
-model of the concept \sbl_ref_package{ParticleTraits}, he will have
-to:
+When particles are simple 3D spheres, one may use the model
+SBL::Models::T_Geometric_particle_traits as shown:
 
-\li replace the definition of the type Particle_traits with its own
-type,
-
-\li possibly replace the definition of Particles_loader if the
-corresponding particle type is not constructible from atoms loaded
-from a PDB file,
-
-\li possibly replace the definition of Particles_builder if the
-particles have to be constructed in a different way.
-
-Note that all the models of the concept
-\sbl_ref_package{ParticleTraits} that are provided have a type
-Annotator_default, so that this definition remains unchanged.
+\snippet "sbl-vorlume-txt.cpp" models-definition
 
 \subsection sec-ParticleTraits-examples-dev Defining its own particle traits
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
@@ -401,7 +389,7 @@ SBL::Models::T_Geometric_particle_traits of the concept
 \sbl_ref_package{ParticleTraits} representing a particle as a simple
 3D geometric object (a weighted point by default):
 
-\include "Geometric_particle_traits.hpp"
+\snippet "Geometric_particle_traits.hpp" concept-particle-traits
 
 While the three main types discussed in section \ref
 sec-ParticleTraits-contributor are defined in this header file, the
