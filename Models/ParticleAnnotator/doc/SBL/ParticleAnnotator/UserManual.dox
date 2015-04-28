@@ -353,7 +353,7 @@ file must be passed which specifies the hydrophobic properties of
 atoms/particles. See the example of Eisenberg's solvation parameters
 mentioned above.
 
-\subsection sec-particle-annotator-examples-user Running the Previous Program
+\subsubsection sec-particle-annotator-examples-user Running the Previous Program
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 Out of our three annotations, only the hydrophobic status and the
@@ -390,7 +390,7 @@ different optional annotations to add to the atoms.
 
 The example presented in this section illustrates these three situations.
 
-\subsection sec-particle-annotator-examples-prog Instantiating the annotators
+\subsubsection sec-particle-annotator-examples-prog Instantiating the annotators
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 We now show how to instantiate annotations and their annotators. In
@@ -409,7 +409,7 @@ file.
 These two features allow to handle the radii of atoms (case (i)) and
 the hydrophobic status of atoms (case (iii)).
 
-\subsection sec-particle-annotator-examples-dev Defining Custom Annotators
+\subsubsection sec-particle-annotator-examples-dev Defining Custom Annotators
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 We now show how to define a custom annotator for using SSE
@@ -441,5 +441,19 @@ SBL::Models::T_Particle_annotator_collector with the SSE annotator and
 the default annotator available from the used particle traits class.
 
 This ends the example by handling the SSE annotations (case (ii)).
+
+\subsection sec-particle-annotator-examples-contr Defining a New Annotator
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+If the provided generic annotators are not adapted to the annotator a
+user wants to use, it is also possible to create a new model of
+\sbl_ref_package{ParticleAnnotator} that matches the requirements of
+section \ref sec-ParticleAnnotator-contributor . The following example
+is the source code of the class SBL::Models::No_particle_annotator
+that is a simple annotator that does nothing. However, all
+requirements are present, giving a template for models of
+\sbl_ref_package{ParticleAnnotator}:
+
+\snippet "No_particle_annotator.hpp" concept-particle-annotator
 
 \sbl_end_package_user_manual{ParticleAnnotator} */

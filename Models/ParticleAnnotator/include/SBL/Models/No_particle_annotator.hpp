@@ -77,6 +77,7 @@ namespace SBL
     //List of classes
     class No_particle_annotator;
 
+    //! [concept-particle-annotator]
     /**
        \sbl_add_package_internal_class{ParticleAnnotator, 
        \class No_particle_annotator
@@ -88,52 +89,29 @@ namespace SBL
 
     public:
 
-      typedef No_particle_annotator      Self;
+      typedef No_particle_annotator Self;
 
       typedef SBL::IO::Loader_base  Base;
 
-    public:
+      //Requirements from the loader base
 
-      inline No_particle_annotator(void)
-	: Base()
-      {
-      }
+      inline bool check_options(std::string& message)const{return true;}
 
-      inline ~No_particle_annotator(void)
-      {
-      }
+      inline std::string get_output_prefix(void)const{return "";}
 
-      inline bool check_options(std::string& message)const
-      {
-	return true;
-      }
+      inline bool load(bool verbose, std::ostream& out){return true;}
 
-      inline std::string get_output_prefix(void)const
-      {
-	return "";
-      }
+      inline std::string get_name(void)const{return "SBL::Models::No_particle_annotator";}
 
-      inline bool load(bool verbose, std::ostream& out)
-      {
-	return true;
-      }
+      //Functor: takes a particle as input and do nothing
 
-      inline Base* get_annotator(const std::string& name)
-      {
-	return NULL;
-      }
+      template <class Particle> inline void operator()(Particle& p)const{}
 
-      inline std::string get_name(void)const
-      { 
-	return "SBL::Models::No_particle_annotator";
-      }
+      //Get annotator: this annotator should never been accessed: return always NULL
 
-      template <class Particle>
-      void operator()(Particle& p)const
-      {
-      }
-
+      inline Base* get_annotator(const std::string& name){return NULL;}
     };
+    //! [concept-particle-annotator]
 
   }//end namespace Models
 
