@@ -6,7 +6,7 @@
 #include <SBL/Models/Domain_label_traits.hpp>
 
 typedef SBL::Models::Atom_with_flat_info_and_annotations_traits_epick                           Particle_traits_base;
-typedef SBL::Models::Domain_label_traitsr                                               Partner_labels_traits;
+typedef SBL::Models::Domain_label_traits                                               Partner_labels_traits;
 typedef Particle_traits_base::Atom_with_flat_infos_builder                                     Particles_builder;
 typedef Particle_traits_base::Annotator_default                                         Particle_annotator;
 
