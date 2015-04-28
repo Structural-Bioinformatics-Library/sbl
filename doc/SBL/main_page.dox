@@ -64,8 +64,10 @@ Overview of the SBL: main focus areas for end-users, developers, and contributor
 \section  home-introduction-end-user The SBL for end-users
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-The \SBL provides portable applications split into the following
-categories:
+\toblue{A \SBL application is a package solving a specific biophysical
+problem and providing a list of executables solving this problem but
+in different contexts. The \SBL applications split into the following
+categories:}
 
 <ul> 
 

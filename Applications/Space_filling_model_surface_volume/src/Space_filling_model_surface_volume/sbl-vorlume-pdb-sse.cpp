@@ -7,7 +7,7 @@
 #include "Space_filling_model_surface_volume_workflow.hpp"
 
 //! [annotations]
-//Annotation: contains at tag checking if the associated atom is in a SSE
+//Annotation for checking if an atom is in a secondary structure element
 struct SSE_annotation
 {
   bool is_in_sse;
@@ -17,8 +17,8 @@ struct SSE_annotation
   {ar & boost::serialization::make_nvp("is_in_sse", is_in_sse);}
 };
 
+//Add to the annotations a name, a radius, and a list of optional annotations
 typedef SBL::Models::T_Name_and_radius_annotations<double, SSE_annotation>                  Name_and_radius_and_SSE_annotations;
-
 typedef SBL::Models::T_Dynamic_annotator_for_atoms<>::T_Annotations_with_dynamic
 <Name_and_radius_and_SSE_annotations>                                                       Annotations;
 //! [annotations]
@@ -29,28 +29,25 @@ typedef Particle_traits::Particle_type                                          
 
 //! [annotators]
 
+//Defining the annotator for the SSE by defining the name of the annotator and how to set the annotation.
 struct Get_SSE_annotator_name
 {std::string operator()(void)const{return "SSE Annotator";}};
-
 struct Set_SSE_annotation{void operator()(Particle_type& p)const
   {p.get_annotations().is_in_sse = (p.residue().chain().model().system().get_secondary_structure_element_of(p) != NULL);}};
-
 typedef SBL::Models::T_Generic_annotator_without_file<SSE_annotation, 
 						      Set_SSE_annotation,
 						      Get_SSE_annotator_name>               SSE_annotator;
 
+//Defining the other base annotators for the name, radius and optional annotations
+typedef SBL::Models::T_Name_annotator_for_atoms<>                                           Name_annotator;
+typedef SBL::Models::T_Radius_annotator_for_particles_with_annotated_name <double>          Radius_annotator;
 typedef SBL::Models::T_Dynamic_annotator_for_atoms<>                                        Dynamic_annotator;
 
-typedef SBL::Models::T_Name_annotator_for_atoms<>                                           Name_annotator;
-
-typedef SBL::Models::T_Radius_annotator_for_particles_with_annotated_name <double>          Radius_annotator;
-
+//Combining all the annotators with the collector
 typedef SBL::Models::T_Particle_annotator_collector
 <SSE_annotator, Dynamic_annotator>                                                          SSE_and_dynamic_annotator;
-
 typedef SBL::Models::T_Particle_annotator_collector
 <Name_annotator, Radius_annotator>                                                          Name_and_radius_annotator;
-
 typedef SBL::Models::T_Particle_annotator_collector
 <SSE_and_dynamic_annotator, Name_and_radius_annotator>                                      Particle_annotator;
 //! [annotators]

@@ -81,8 +81,7 @@ href="http://perso.ens-lyon.fr/nathalie.revol/software.html">MPFI</a>
 is a library for multi-precision interval arithmetic.
 
 While <a href="http://gmplib.org">GMP</a> and <a
-href="http://www.mpfr.org">MPFR</a> are mandatory for using <a
-href="http://www.cgal.org">CGAL</a>, <a
+href="http://www.mpfr.org">MPFR</a> are mandatory for using \CGAL, <a
 href="http://perso.ens-lyon.fr/nathalie.revol/software.html">MPFI</a>
 is used only for volume computations in \SBL. However, it is
 recommended to install it since except \sfmpatchcomparison, all
@@ -95,36 +94,30 @@ to the root directory of the corresponding library.
 
 \subsection install-dependencies-prerequisites-CGAL CGAL
 
-<a href="http://www.cgal.org"> Computational Geometry Algorithms
-Library (CGAL) </a> provides various central geometric constructions.
-In particular, it is used in large number of packages in \SBLC. A
-number of libraries are provided with the <a
-href="http://www.cgal.org">CGAL</a> library, as the <a
-href="http://gmplib.org">GMP</a> and <a
-href="http://www.mpfr.org">MPFR</a> libraries. Note that the <a
+\CGAL{Computational Geometry Algorithms Library (CGAL)} provides
+various central geometric constructions.  In particular, it is used in
+large number of packages in \SBLC. A number of libraries are provided
+with the \CGAL library, as the <a href="http://gmplib.org">GMP</a> and
+<a href="http://www.mpfr.org">MPFR</a> libraries. Note that the <a
 href="http://perso.ens-lyon.fr/nathalie.revol/software.html">MPFI</a>
-is not provided with the <a href="http://www.cgal.org">CGAL</a>
-library, but is required for using the <a
-href="http://www.cgal.org">CGAL</a> library within the \SBL library. A
-detailed explanation on how to install the <a
-href="http://www.cgal.org">CGAL</a> library with <a
+is not provided with the \CGAL library, but is required for using the
+\CGAL library within the \SBL library. A detailed explanation on how
+to install the \CGAL library with <a
 href="http://perso.ens-lyon.fr/nathalie.revol/software.html">MPFI</a>
 is provided on the <a
 href="http://doc.cgal.org/latest/Manual/installation.html">CGAL
 installation guide</a>.
 
-Note that if the <a href="http://www.cgal.org">CGAL</a> library is
-installed in a non standard location, the CGAL_DIR environment
-variable must point to the root directory of <a
-href="http://www.cgal.org">CGAL</a>.
+Note that if the \CGAL library is installed in a non standard
+location, the CGAL_DIR environment variable must point to the root
+directory of \CGAL.
 
 \subsection install-dependencies-prerequisites-ESBTL ESBTL (Third party)
 
 The <a href="http://esbtl.sourceforge.net">Easy Structural Biology
 Template Library (ESBTL)</a> library is a generic C++ library
 (header-only) for parsing and managing data in a PDB file. It also
-provides geometric representations of molecules using the <a
-href="http://www.cgal.org">CGAL</a> library. 
+provides geometric representations of molecules using the \CGAL.
 
 The <a href="http://esbtl.sourceforge.net">ESBTL</a> library is
 provided with the \SBL library as third party, and no installation nor
