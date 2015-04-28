@@ -452,7 +452,7 @@ section \ref sec-ParticleAnnotator-contributor . The following example
 is the source code of the class SBL::Models::No_particle_annotator
 that is a simple annotator that does nothing. However, all
 requirements are present, giving a template for models of
-\sbl_ref_package{ParticleAnnotator}:
+\sbl_ref_package{ParticleAnnotator} :
 
 \snippet "No_particle_annotator.hpp" concept-particle-annotator
 
