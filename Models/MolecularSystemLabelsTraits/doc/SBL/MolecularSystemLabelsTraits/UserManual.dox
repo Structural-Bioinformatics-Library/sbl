@@ -172,7 +172,7 @@ is an example of such a specification file:
 
 \subsection sec-MolecularSystemLabelsTraits-developer-domain Domain Label Traits
 
-\subsection sec-MolecularSystemLabelsTraits-developer-partners Partners, Mediators and extra labels
+\subsection sec-MolecularSystemLabelsTraits-developer-partners Partners, Mediators and Extra labels
 
 \section sec-MolecularSystemLabelsTraits-contributor Developing new SBL Models
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
