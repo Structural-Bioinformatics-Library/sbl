@@ -5,29 +5,12 @@
 #include "Space_filling_model_surface_volume_traits.hpp"
 #include "Space_filling_model_surface_volume_workflow.hpp"
 
-//! [annotations]
-//Make annotations with a name, a radius, and a list of optional annotations
-typedef SBL::Models::T_Name_and_radius_annotations<double>                          Name_and_radius_annotations;
-typedef SBL::Models::T_Dynamic_annotator_for_atoms<>::T_Annotations_with_dynamic
-<Name_and_radius_annotations>                                                       Annotations;
-//! [annotations]
-
-typedef SBL::Models::T_Atom_with_flat_info_and_annotations_traits_epick<Annotations>Particle_traits;
+//! [annotators]
+typedef SBL::Models::Atom_with_flat_info_and_annotations_traits_epick               Particle_traits;
+typedef Particle_traits::Annotator_default                                          Particle_annotator;
+//! [annotators]
 
 typedef SBL::Models::T_PDB_file_loader<Particle_traits::Molecular_system>           Molecular_geometry_loader;
-
-//! [annotators]
-//Defining the base annotators for the name, radius and optional annotations
-typedef SBL::Models::T_Name_annotator_for_atoms<>                                   Name_annotator;
-typedef SBL::Models::T_Radius_annotator_for_particles_with_annotated_name<double>   Radius_annotator;
-typedef SBL::Models::T_Dynamic_annotator_for_atoms<>                                Dynamic_annotator;
-
-//Combining all the annotators with the collector
-typedef SBL::Models::T_Particle_annotator_collector
-<Name_annotator, Radius_annotator>                                                  Name_and_radius_annotator;
-typedef SBL::Models::T_Particle_annotator_collector
-<Name_and_radius_annotator, Dynamic_annotator>                                      Particle_annotator;
-//! [annotators]
 
 struct Particles_builder
 {
