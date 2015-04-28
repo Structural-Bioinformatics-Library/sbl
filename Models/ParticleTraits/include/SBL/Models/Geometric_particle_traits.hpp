@@ -58,6 +58,7 @@ namespace SBL
     //List of classes
     template <class GeometricKernel, class GeometricRepresentation> class T_Geometric_particle_traits; 
 
+    //! [concept-particle-traits]
     /**
        \sbl_add_package_main_class{ParticleTraits,T_Geometric_particle_traits,
 
@@ -97,6 +98,7 @@ namespace SBL
       };//end struct Get_geometric_representation
 
     };//end struct T_Geoemtric_particle_traits
+    //! [concept-particle-traits]
 
   }//end namespace Models
 
