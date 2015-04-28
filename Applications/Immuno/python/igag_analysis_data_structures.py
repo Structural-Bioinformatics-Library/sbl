@@ -81,6 +81,9 @@ class Entry:
         for label in self.cdr_labels:
             self.hierarchical_data_nb_atoms_by_cdr[label] = 0
 
+        self.hierarchical_data_nb_residues_at_interface_by_cdr = {}
+        for label in self.cdr_labels:
+            self.hierarchical_data_nb_residues_at_interface_by_cdr[label] = 0
 
         # each entry contains a list of the number of atoms
         # with shelling order equal to their index in the list
@@ -97,7 +100,7 @@ class Entry:
         self.packing_shelling_volume_by_atom_ag_side = []
 
         # volume for interface atoms of the Ig when removing the ligand
-        self.volume_by_atom_ig_side = []
+        self.volume_by_atom_ig_side_no_ag = []
 
         # Frontiers between the CDR indexed by CDR label pair.
         self.frontiers_between_cdr_lengths_at_interface = {}
@@ -131,7 +134,7 @@ class Entry:
         for hl in self.hierarchical_labels:
             res.append(hl + ": " + str(self.hierarchical_data_nb_atoms_at_interface[hl]))
         res.append("\n")
-        res.append("# hierachical_data_nb_atom_by_cdr")
+        res.append("# hierachical_data_nb_atoms_by_cdr")
         for hl in self.cdr_labels:
             res.append(hl + ": " + str(self.hierarchical_data_nb_atoms_by_cdr[hl]))
         res.append("\n")
@@ -151,7 +154,7 @@ class Entry:
             res.append(str(val))
         res.append("\n")
         res.append("# Volume of atoms at interface of the Ig after removal of the Ag")
-        for val in self.volume_by_atom_ig_side:
+        for val in self.volume_by_atom_ig_side_no_ag:
             res.append(str(val))
         res.append("\n")
         res.append("# Cumulative length of edges at frontiers between CDR (atoms at interface)")
@@ -244,13 +247,13 @@ class Igag_data_collector:
                  rsp =    "IMGT-",
                  ibfn =   "sbl-intervor-IGAgW-fine-grained-atomic__",
                  ibsafn = "sbl-intervor-IGAgW-fine-grained-atomic__buried_surface_area.xml",
-                 vpfnig = "sbl-vorshell-bp-IGAgW-fine-grained-atomic__AgIG_packing.xml",
-                 vpfnag = "sbl-vorshell-bp-IGAgW-fine-grained-atomic__IGAg_packing.xml",
+                 vpfnig = "sbl-vorshell-bp-IGAgW-fine-grained-atomic__IGAg_packing.xml",
+                 vpfnag = "sbl-vorshell-bp-IGAgW-fine-grained-atomic__AgIG_packing.xml",
                  vlfn =   "sbl-vorlume-pdb-whole-output__surface_volumes.xml",
                  vsfn =   "sbl-vorshell-bp-IGAgW-fine-grained-atomic__IGAg_shelling_order_by_label.xml",
                  flaifn = "sbl-vorshell-bp-IGAgW-fine-grained-atomic__IGAg_frontiers_between_labels_lengths.xml",
                  flfn =   "sbl-vorshell-bp-IGAgW-fine-grained-atomic-outside-interface__IGAg_frontiers_between_labels_lengths.xml",
-                 lsfn =   "sbl-intervor-IGAgW-fine-grained-atomic__molecular_structure_classifier_report.xml",
+                 lsfn =   "sbl-intervor-IGAgW-fine-grained-atomic__structure_classifier.xml",
                  xfg =    "Ag*__interfaces.xml",
                  aid = False,
                  res_cut = sys.maxint):
@@ -434,6 +437,26 @@ class Igag_data_collector:
             return None
         return palse_db
         
+    def _compute_nb_residues_at_interface_by_cdr(self, particles, container):
+        residues_set = set()
+        for part in particles:
+            label = part.find("label_str").text
+            # this is not a cdr
+            if label == "Ag":
+                continue
+            if not label in container:
+                return
+            m_label = label
+            chain_id = part.find("chain_identifier").text
+            seq_num = int(part.find("residue_sequence_number").text)
+            insert_code = chr(int(part.find("insertion_code").text))
+            # uniquely identifies a residue
+            residues_set.add((chain_id, seq_num, insert_code))
+        # DEBUG
+        print("#################################")
+        print(m_label, len(residues_set))
+        container.update({m_label: len(residues_set)})
+
                     
     def fetch_XML_interface_info(self, fpath, entry, check_nb_part_values):
         fname = ntpath.basename(fpath)
@@ -465,7 +488,7 @@ class Igag_data_collector:
         except ParseError:
             name = name_med
             disp_name = name.replace("W-", "").replace("W", "")
-            # DEBGU
+            # DEBUG
             # print("Searching for %s instead" % name)
             # NB: this will exit if this second try did not work. This is the expected 
             # behaviour because every file should have either a tricolor (possibly only 
@@ -490,6 +513,13 @@ class Igag_data_collector:
         check_nb_part_values[disp_name] = nb_particles
         # store values
         entry.hierarchical_data_nb_atoms_at_interface[disp_name] = nb_particles
+        current_particles = intervor_interf_DB.get_all_elements_from_database(
+            "%s_interface_output//%s_interface_details/connected_component/particles/particle" % (name, name))[0]
+        self._compute_nb_residues_at_interface_by_cdr(current_particles,
+                                                      entry.hierarchical_data_nb_residues_at_interface_by_cdr)
+        print("######################")
+        print(entry.hierarchical_data_nb_residues_at_interface_by_cdr)
+        
 
         ### only for the whole complex
         if (cplx_name == "AgIG"):
@@ -534,7 +564,6 @@ class Igag_data_collector:
             backbone_atom_count = 0
             sidechain_atom_count = 0
             for part in particles[0]:
-                print(part.get("object_id_reference"))
                 if part.find("label_str").text != "Ag":
                     if part.find("atom_name").text in ("CA", "N", "C", "O"):
                         backbone_atom_count += 1
@@ -543,7 +572,6 @@ class Igag_data_collector:
             total_atom_count = backbone_atom_count + sidechain_atom_count
             sidechain_prop =  utils.safediv(sidechain_atom_count, total_atom_count)
             entry.global_data["sidechain_proportion"] = sidechain_prop
-            sys.exit()
         return True
 
     def fetch_XML_interface_BSA(self, fpath, entry, check_area_values):
@@ -589,6 +617,7 @@ class Igag_data_collector:
             entry.packing_shelling_volume_by_atom_ig_side.append((shelling_order, volume_ratio, volume))
             serial_number = int(part.find("particle/atom_serial_number").text)
             entry.interface_atoms_serial_number_ig_side.add(serial_number)
+
         for part in particles_packing_ag:
             shelling_order = int(part.find("shelling_order").text)
             volume_ratio = float(part.find("volume_ratio").text)
@@ -606,10 +635,10 @@ class Igag_data_collector:
             serial_number = int(item.find("particle/atom_serial_number").text)
             if serial_number in entry.interface_atoms_serial_number_ig_side:
                 volume = float(item.find("total_volume").text)
-                radius = float(item.find("particle/radius").text)
+                radius = float(item.find("particle/annotations/radius").text)
                 # Volume of the restriction divided by the volume of the SAS of atom
                 volume_ratio = volume / (FOUR_THIRD * math.pi * (radius + SAS_RADIUS_EXT) ** 3)
-                entry.volume_by_atom_ig_side.append(volume_ratio)
+                entry.volume_by_atom_ig_side_no_ag.append(volume_ratio)
         return True
 
     def fetch_XML_frontiers_lengths_info(self, fpath, entry_container):
@@ -642,6 +671,17 @@ class Igag_data_collector:
             entry_container[label] = int(count)
         return True
 
+    def fetch_XML_label_stats_info(self, fpath, entry):
+        fname = ntpath.basename(fpath)
+        classifier_DB = self.prepare_PALSE_database(fname)
+        if not classifier_DB:
+            return False
+        labels = classifier_DB.get_all_elements_from_database("particles_by_label/item")[0]
+        for label in labels:
+            if label.find("first").text in entry.cdr_labels:
+                entry.hierarchical_data_nb_atoms_by_cdr[label] = int(label.find("second/count").text)
+        return True
+                
     def fetch_entry(self):
         entry = Entry()
         filepaths = glob.glob("%s/%s%s" % (self.current_result_dir, 
@@ -691,6 +731,11 @@ class Igag_data_collector:
 
         ret = self.fetch_XML_frontiers_lengths_info(self.frontiers_lengths_file_name, 
                                                     entry.frontiers_between_cdr_lengths)
+        if not ret and not self.allow_incomplete_data:
+            return None
+
+        ret = self.fetch_XML_label_stats_info(self.label_stats_file_name, 
+                                             entry)
         if not ret and not self.allow_incomplete_data:
             return None
 
