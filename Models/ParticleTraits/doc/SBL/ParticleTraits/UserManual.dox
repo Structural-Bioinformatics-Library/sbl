@@ -49,14 +49,12 @@ nature, but is potentially endowed with other properties. To handle
 these pieces of information, the \sbl_ref_package{ParticleTraits}
 package define classes to:
 
-\li model the geometric properties of particles, (sections \ref
-sec-particleTraits-models-geom, \ref particle-traits-models-default
+\li model the geometric properties of particles, (sections \ref sec-particleTraits-models-geom, \ref particle-traits-models-default
 and \ref particle-traits-models-pseudo),
 
-\li decorate particles with biophysical properties 
-(section \ref particle-traits-models-annotations)
+\li decorate particles with biophysical properties (section \ref particle-traits-models-annotations)
 
-\li assign particles to  molecular systems (see section \ref{def-molecular-system})
+\li assign particles to  molecular systems (see section \ref def-molecular-system)
 
 
 
@@ -84,6 +82,45 @@ models of \sbl_ref_package{ParticleTraits}, the name of the
 corresponding programs contains a key-word identifying the type of the
 particle (see section \ref sec-ParticleTraits-examples-user).
 
+\subsection sec-ParticleTraits-examples-user Example: Running a Program using Particles
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+The first example shows the differences between two programs of an
+application using two different models of the concept
+\sbl_ref_package{ParticleTraits}. Let consider the programs of the
+application \sbl_ref_package{Space_filling_model_surface_volume}, that
+computes the volume and the surface area of an input molecule. The
+input molecule may be stored in files with different formats, as the
+PDB file format, or as a simple list of 3D spheres in a plain text
+file. Depending on the format, the way to load and to represent a
+particle will not be the same, so that two executables are provided:
+
+\li \vorlumeexepdb uses the model
+SBL::Models::Atom_with_flat_info_and_annotations_traits_epick, that
+defines an atom with "flat" information, an annotated name, an
+annotated radius and a list of dynamic annotations; it will load a PDB
+file, build the particles from the loaded atoms, and annotate the
+particles with default or loaded names and radii (and possibly
+optional annotations);
+
+\verbatim
+sbl-vorlume-pdb.exe -v -c -f demos/data/1vfb.pdb
+\endverbatim
+
+\li \vorlumeexetxt uses the model
+SBL::Models::T_Geometric_particle_traits that defines an atom as a
+simple 3D sphere; it will load a plain text file and build the
+particles from the 3D spheres listed in the input file.
+
+\verbatim
+sbl-vorlume-txt.exe -v -c -f demos/data/spheres.txt
+\endverbatim
+
+The output files of \vorlumeexepdb will be naturally decorated with
+the information contained in the input PDB file. For \vorlumeexetxt,
+the output files will be minimalist since only geometric information
+is contained in the input plain text file.
+
 \section sec-ParticleTraits-developer Using existing SBL Models for New Applications
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
@@ -102,33 +139,29 @@ determines the geometric primitives used for representing a particle
 of the \CGAL library. The second template parameter
 \sbl_tparam{GeometricRepresentation} is the geometric representation
 of the particle, which may be represented by CGAL objects such as
-Weighted_point_3, Point_3, Sphere_3.  The default geometric
+Weighted_point, Point_3, Sphere_3.  The default geometric
 representation used is the Weighted_point type from \CGAL type.
-
-\toblue{tom: check above}
 
 \subsection particle-traits-models-default Atoms
 
 The \SBL provides two main data structures for handling atoms, that
 are presented just below:
 
-\toblue{savable:undef; defined (partially) serialization in Termin and Concepts; idem for flat and hiearchical}
+\li a partially serializable (see section \ref def-IO-serialization-partial) data structure with complete information
+in section \ref particle-traits-models-default-esbtl ,
 
-
-\li a complete but not fully savable atom data structure in section
-\ref particle-traits-models-default-esbtl ,
-
-\li a \"flat\" atom data structure fully savable but with less
-information than its counterpart in section \ref particle-traits-models-default-flat.
+\li a serializable data structure with less information than its
+counterpart in section \ref particle-traits-models-default-flat.
 
 \subsubsection particle-traits-models-default-esbtl ESBTL Molecular Atom as Particle Type
 
-\toblue{ 
-The \ESBTL provides the class ESBTL::Molecular_atom to represent
-an atom in a hierarchical manner--namely the atom belongs a residue
-which is itself in a chain which itself belongs to a molecular
-model. The \SBL provides models of \sbl_ref_package{ParticleTraits}
-for using the class ESBTL::Molecular_atom within the \SBL algorithms:}
+The \ESBTL provides the hierarchical data structure
+ESBTL::Molecular_atom \tored{(see section \ref def-IO-serialization-partial)}
+to represent an atom in a hierarchical manner--namely the atom belongs
+a residue which is itself in a chain which itself belongs to a
+molecular model. The \SBL provides models of
+\sbl_ref_package{ParticleTraits} for using the class
+ESBTL::Molecular_atom within the \SBL algorithms:
 
 \li
 SBL::Models::T_Atom_with_hierarchical_info_traits\<\sbl_tparam{GeometricKernel},
@@ -156,16 +189,17 @@ represent atoms, residues, chains and models in a molecule (see the
 
 \subsubsection particle-traits-models-default-flat SBL Atom as Particle Type
 
-\toblue{link to serialzation: in the SBL in the general concept / dvpt philo, to boost...}
 
-An issue from the \ESBTL Molecular Atom is the serialization: in order
-to serialize an atom, the entire molecule containing it has to be
-serialized. For this reason, in the \SBL, the \ESBTL Molecular Atom
-can only be partially saved in a file, and cannot be loaded from a
-file. In order to have a completely serializable data structure, the
-\SBL provides a \"flat\" data structure, in the sense that all the
-information on the atom is contained in the atom. The \SBL provides
-models of \sbl_ref_package{ParticleTraits} for this class:
+\tored{The \ESBTL Molecular Atom is a hierarchical data structure,
+meaning that it is partially serializable (see section \ref def-IO-serialization-partial):} 
+in order to serialize an
+atom, the entire molecule containing it has to be serialized. For this
+reason, in the \SBL, the \ESBTL Molecular Atom can only be partially
+saved in a file, and cannot be loaded from a file. In order to have a
+completely serializable data structure, the \SBL provides a \"flat\"
+data structure, in the sense that all the information on the atom is
+contained in the atom. The \SBL provides models of
+\sbl_ref_package{ParticleTraits} for this class:
 
 \li SBL::Models::T_Atom_with_flat_info_traits\<\sbl_tparam{GeometricKernel},
 \sbl_tparam{SystemItems}\> : it is the generic version of the traits
@@ -230,9 +264,7 @@ SBL::Models::T_Pseudo_atom_per_residue_spec_with_flat_info_traits\<\sbl_tparam{G
   \sbl_tparam{SystemItems}, \sbl_tparam{Annotations}\> and the
   specialized versions
 
-\toblue{fix bla bla}
-
-In any case, bla bla a such class inherits from the template parameter
+In any case, \tored{such classes have fixed annotations inheriting from} the template parameter
 \sbl_tparam{Annotations} (if not void) such that:
 
   \li the annotations type has a name and a radius field; all
@@ -262,97 +294,39 @@ In any case, bla bla a such class inherits from the template parameter
   provides a type of particle enriched with a system's label. The
   template parameters are,  in their order of appearance:
 
-\toblue{5 lines}
-
+\tored{
   \li the base traits class of particle from which is derived the enriched type of particle,
 
-  \li traits classes defining the labels for the partners, mediators and extra particles,
+  \li the traits class defining the labels for the partners particles (see package \sbl_ref_package{MolecularSystemLabelsTraits}),
+
+  \li the traits class defining the labels for the mediator particles (see package \sbl_ref_package{MolecularSystemLabelsTraits}),
+
+  \li the traits class defining the labels for the extra particles (see package \sbl_ref_package{MolecularSystemLabelsTraits}),
 
   \li a boolean tag for saving the label with the particles in output files (default is false).
 
+Note that when the tag \sbl_tparam{IsSerializedLabel} is false, when
+the particle type is serializable, saved particles may be loaded in
+other applications where the particle type is not anymore decorated
+with a label. For example, the application
+\sbl_ref_package{Space_filling_model_shelling_diagram_surface_encoding}
+requires that particles belong to partners and computes interface patches between partners. Those patches are saved and then loaded
+in another application
+\sbl_ref_package{Space_filling_model_shelling_diagram_comparison} :
+while the same type of particle is used, there is no need of partner
+definition. Thus, particles in output files from
+\sbl_ref_package{Space_filling_model_shelling_diagram_surface_encoding}
+should not have label in order to be used in \sbl_ref_package{Space_filling_model_shelling_diagram_comparison} }
 				 
-\section sec-ParticleTraits-contributor Developing new SBL Models
-\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-  The C++ concept \sbl_ref_package{ParticleTraits} has five requirements:
-
-  \li the <em> Geometric_kernel </em> type: defines a number of
-  geometric primitives for dealing with 3D geometric objects (in
-  particular, the 3D points and the number type of the coordinates of
-  the 3D points),
-
-  \li the <em> Particle_type </em> type: a serializable data
-  structure representing the particle; it  can be either a new data
-  structure, or a simple typedef of an existing data structure,
-
-  \li the <em> Get_geometric_representation </em> type: a
-  functor returning the geometric representation of a particle (e.g a
-  3D point, or a 3D weighted point),
-
-  \li it has to be serializable has mentioned in the \BOOST_serialization,
-
-  \li it has to be drawable as specified in the package \sbl_ref_package{Molecular_drawers}.
-
-\section sec-ParticleTraits-examples Examples
-\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
-
-In the following we show different uses of models of
-\sbl_ref_package{ParticleTraits} at three levels:
-
--- end-user level: difference between programs of an application depending on the particle type,
-
--- application developer level: use of existing models into new applications,
-
--- model developer level: creation of new models of the concept \sbl_ref_package{ParticleTraits}.
-
-
-\subsection sec-ParticleTraits-examples-user Running a Program using Particles
+\subsection sec-ParticleTraits-examples-prog  Example: Instantiating particle Traits
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-The first example shows the differences between two programs of an
-application using two different models of the concept
-\sbl_ref_package{ParticleTraits}. Let consider the programs of the
-application \sbl_ref_package{Space_filling_model_surface_volume}, that
-computes the volume and the surface area of an input molecule. The
-input molecule may be stored in files with different formats, as the
-PDB file format, or as a simple list of 3D spheres in a plain text
-file. Depending on the format, the way to load and to represent a
-particle will not be the same, so that two executables are provided:
-
-\li \vorlumeexepdb uses the model
-SBL::Models::Atom_with_flat_info_and_annotations_traits_epick, that
-defines an atom with "flat" information, an annotated name, an
-annotated radius and a list of dynamic annotations; it will load a PDB
-file, build the particles from the loaded atoms, and annotate the
-particles with default or loaded names and radii (and possibly
-optional annotations);
-
-\verbatim
-sbl-vorlume-pdb.exe -v -c -f demos/data/1vfb.pdb
-\endverbatim
-
-\li \vorlumeexetxt uses the model
-SBL::Models::T_Geometric_particle_traits that defines an atom as a
-simple 3D sphere; it will load a plain text file and build the
-particles from the 3D spheres listed in the input file.
-
-\verbatim
-sbl-vorlume-txt.exe -v -c -f demos/data/spheres.txt
-\endverbatim
-
-The output files of \vorlumeexepdb will be naturally decorated with
-the information contained in the input PDB file. For \vorlumeexetxt,
-the output files will be minimalist since only geometric information
-is contained in the input plain text file.
-
-\subsection sec-ParticleTraits-examples-prog Instantiating particle Traits
-\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
-
-This second example shows the source file of the executable
-\vorlumeexepdb, and explains how to use different models of
+This example shows the source file of the executable \vorlumeexepdb,
+and explains how to use different models of
 \sbl_ref_package{ParticleTraits} for this application:
 
-\include "sbl-vorlume-pdb.cpp" particle-traits
+\include "sbl-vorlume-pdb.cpp"
 
 This source file is organized as follows:
 
@@ -377,13 +351,35 @@ SBL::Models::T_Geometric_particle_traits as shown:
 
 \snippet "sbl-vorlume-txt.cpp" models-definition
 
-\subsection sec-ParticleTraits-examples-dev Defining Custom Particle Traits
+\section sec-ParticleTraits-contributor Developing new SBL Models
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+  The C++ concept \sbl_ref_package{ParticleTraits} has five requirements:
+
+  \li the <em> Geometric_kernel </em> type: defines a number of
+  geometric primitives for dealing with 3D geometric objects (in
+  particular, the 3D points and the number type of the coordinates of
+  the 3D points),
+
+  \li the <em> Particle_type </em> type: a serializable data
+  structure representing the particle; it  can be either a new data
+  structure, or a simple typedef of an existing data structure,
+
+  \li the <em> Get_geometric_representation </em> type: a
+  functor returning the geometric representation of a particle (e.g a
+  3D point, or a 3D weighted point),
+
+  \li it has to be serializable has mentioned in the \BOOST_serialization,
+
+  \li it has to be drawable as specified in the package \sbl_ref_package{Molecular_drawers}.
+
+\subsection sec-ParticleTraits-examples-dev  Example: Defining Custom Particle Traits
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-This third example shows the model
-SBL::Models::T_Geometric_particle_traits of the concept
-\sbl_ref_package{ParticleTraits} representing a particle as a simple
-3D geometric object (a weighted point by default):
+This example shows the model SBL::Models::T_Geometric_particle_traits
+of the concept \sbl_ref_package{ParticleTraits} representing a
+particle as a simple 3D geometric object (a weighted point by
+default):
 
 \snippet "Geometric_particle_traits.hpp" concept-particle-traits
 
