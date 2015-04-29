@@ -24,10 +24,9 @@ volumes: such a calculation requires a set of balls, which may be
 atoms or pseudo-atoms.  For this reason, the \SBL proposes two
 programs, namely \vorlumeexepdb for atoms, and \vorlumeexetxt for a
 collection of balls out of any biomolecular context. 
-\toblue{
-Such programs make up an <b> application</b>.}
+Such programs make up an <b> application</b>.
 
-
+\sbl_begin{comment}
 <p> Another example related to the problem of detecting and modeling of
 interfaces between partners in a complex, using e.g. the executable.
 Again, this problem is geometric in nature, since one essentially
@@ -38,26 +37,30 @@ more accurate information for the case where the partners have a
 complex hierarchical structure (such as that of an antibody, whose
 binding site involves six loops, namely the Complementarity
 Determining Regions).
+\sbl_end{comment}
 
-<p> More generally, the very generic nature of prerequisites on
+<p> In fact, the very generic nature of prerequisites on
 objects makes it possible to use very generic algorithms within the
-\SBL. This is particularly true for particles, which may be atoms or
-pseudo-atoms.
+\SBL. 
 
-A particle is an elementary physical object with geometric and
-biophysical properties. Because of the previous observation, we
-decouple the geometric information and the biophysical ones.  To this
-end, this package presents mechanisms to:
+
+A particle is an elementary physical object. It is of geometric
+nature, but is potentially endowed with other properties. To handle
+these pieces of information, the \sbl_ref_package{ParticleTraits}
+package define classes to:
 
 \li model the geometric properties of particles, (sections \ref
 sec-particleTraits-models-geom, \ref particle-traits-models-default
 and \ref particle-traits-models-pseudo),
 
-\li decorate them with biophysical properties (section \ref particle-traits-models-annotations),
+\li decorate particles with biophysical properties 
+(section \ref particle-traits-models-annotations)
 
-\li assign them to sub-systems of a molecular structure (section \ref particle-traits-models-system-label).
+\li assign particles to  molecular systems (see section \ref{def-molecular-system})
 
-\toblue{define ParticleTraits}
+
+
+
 
 \section sec-ParticleTraits-user Using existing SBL models in Existing Applications
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
@@ -92,7 +95,7 @@ SBL::Models::T_Geometric_particle_traits\<\sbl_tparam{GeometricKernel},
 \sbl_tparam{GeometricRepresentation}\> defines a type of particle that
 is purely geometric and has no attached biophysical information. 
 
-\toblue{The geometric part of the \SBL is based upon the \CGAL
+The geometric part of the \SBL is based upon the \CGAL
 library: the template parameter \sbl_tparam{GeometricKernel}
 determines the geometric primitives used for representing a particle
 (number type, point type, etc...), as explained in the documentation
@@ -100,14 +103,17 @@ of the \CGAL library. The second template parameter
 \sbl_tparam{GeometricRepresentation} is the geometric representation
 of the particle, which may be represented by CGAL objects such as
 Weighted_point_3, Point_3, Sphere_3.  The default geometric
-representation used is the Sphere_3 type from \CGAL type.}
+representation used is the Weighted_point type from \CGAL type.
+
+\toblue{tom: check above}
 
 \subsection particle-traits-models-default Atoms
 
 The \SBL provides two main data structures for handling atoms, that
 are presented just below:
 
-\toblue{savable:undef; mention serialization?}
+\toblue{savable:undef; defined (partially) serialization in Termin and Concepts; idem for flat and hiearchical}
+
 
 \li a complete but not fully savable atom data structure in section
 \ref particle-traits-models-default-esbtl ,
@@ -224,10 +230,10 @@ SBL::Models::T_Pseudo_atom_per_residue_spec_with_flat_info_traits\<\sbl_tparam{G
   \sbl_tparam{SystemItems}, \sbl_tparam{Annotations}\> and the
   specialized versions
 
-\toblue{sing or plural?}
+\toblue{fix bla bla}
 
-In all cases, the annotations added to the particles inherits from the
-template parameter \sbl_tparam{Annotations} (if not void) such that:
+In any case, bla bla a such class inherits from the template parameter
+\sbl_tparam{Annotations} (if not void) such that:
 
   \li the annotations type has a name and a radius field; all
   applications in the \SBL using particles require a radius (see \ref
@@ -256,7 +262,7 @@ template parameter \sbl_tparam{Annotations} (if not void) such that:
   provides a type of particle enriched with a system's label. The
   template parameters are,  in their order of appearance:
 
-\toblue{3 or 5?}
+\toblue{5 lines}
 
   \li the base traits class of particle from which is derived the enriched type of particle,
 
@@ -378,8 +384,6 @@ This third example shows the model
 SBL::Models::T_Geometric_particle_traits of the concept
 \sbl_ref_package{ParticleTraits} representing a particle as a simple
 3D geometric object (a weighted point by default):
-
-\toblue{pb with concept-particle-traits}
 
 \snippet "Geometric_particle_traits.hpp" concept-particle-traits
 
