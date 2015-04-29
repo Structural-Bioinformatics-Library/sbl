@@ -83,6 +83,27 @@ class SBL_labels_doc_manager:
         fp.write("%s\n\n" % fill_sharp)
 
 #i################################################################################
+    def __make_dictionary_for_terminology__(self, fp):
+
+        
+        in_fp = open("%s/doc/SBL/sbl-terminology.dox" % self.root_dir, "r")
+
+        self.__make_labels_dictionary_name__("terminology", fp)
+
+        for line in in_fp:
+            rem_terminology = re.search(r'\\s?u?b?section\s+([-\w]+)\s+(.*)', line)
+            if rem_terminology:
+                reference = "\\ref{" + rem_terminology.group(1) + "}"
+                title = rem_terminology.group(2)
+                fill_blank = ""
+                for i in range(100 - len(reference)):
+                    fill_blank += " "
+                fp.write("%s%s%s\n" % (reference, fill_blank, title))
+        in_fp.close()
+
+        fp.write("\n")
+
+#i################################################################################
     def __make_dictionary_for_programs__(self, fp):
 
         
@@ -166,6 +187,7 @@ class SBL_labels_doc_manager:
        
         self.__make_dictionary_for_pages__(fp)
         self.__make_dictionary_for_groups__(fp)
+        self.__make_dictionary_for_terminology__(fp)
         self.__make_dictionary_for_packages__(fp)
         self.__make_dictionary_for_programs__(fp)
 

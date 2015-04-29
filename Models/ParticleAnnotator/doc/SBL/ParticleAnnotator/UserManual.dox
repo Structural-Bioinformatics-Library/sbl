@@ -1,5 +1,5 @@
 /**
-\sbl_new_Models_package{ParticleAnnotator, F. Cazals and T. Dreyfus, Here you must put an abstract of your package}
+\sbl_new_Models_package{ParticleAnnotator, F. Cazals and T. Dreyfus, Concept defining how to decorate particles with supplemental information.}
 */
 
 /**
@@ -105,7 +105,7 @@ section \ref sec-ParticleAnnotator-developer .
 Such annotations must be loaded from a file.  Note that all optional
 annotations use the same annotator, so that the header of any optional
 annotation file specifies the same three properties (see example in
-section \ref sec-particle-annotator-examples):
+section \ref sec-particle-annotator-examples-user):
 
 \li the name of the annotation: a simple string (one word
 without space character) that identifies the set of annotations in the
@@ -138,6 +138,75 @@ ALA-CA 18
 ALA-C 18
 ...
 \endverbatim
+
+
+\subsection sec-particle-annotator-examples-user Example : Running a Program With a Particle Annotator
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+Assume that one wishes to run the program \vorlumeexepdb on a
+molecule, and to make analysis on volume of Secondary Structure
+Elements (SSE), and on the exposure of atoms related to their
+hydrophobic status. Such analysis require three different
+annotations:
+
+\li (i) the radii of atoms, for representing the atoms of the input molecule as 3D balls,
+
+\li (ii) the SSE containing an atom, if any,
+
+\li (iii) the hydrophoby class of an atom.
+
+The status of these annotations are as follows:
+
+(i) A compulsory annotation: all particles have a field radius, which
+is initialized with the corresponding annotator. The annotator setting
+the radius is
+SBL::Models::T_Radius_annotator_for_particles_with_annotated_name, and
+use either default values (van der Walls radii or group radii), or an
+annotations file for its initialization.
+
+(ii) An optional annotation, only used as post-processing. However,
+SSE are contained in PDB files headers, and are loaded with the
+particles. Thus, SSE annotations are treated as a compulsory
+annotation -- in particular each particle will be naturally decorated
+by its SSE in the output files.
+
+(iii) An optional annotation, since it is only used as
+post-processing. Since this information is not present in PDB files, a
+file must be passed which specifies the hydrophobic properties of
+atoms/particles. See the example of Eisenberg's solvation parameters
+mentioned above.
+
+Out of our three annotations, only the hydrophobic status and the
+radii must be loaded from files. When running the program of the
+example, the options related to the annotations are:
+
+\verbatim
+Particle Annotator:
+  --annotated-names arg                 Annotated names file name
+  --atomic-group-radii arg              Atomic group radii file name
+  --radius-water arg (=1.4)             Radius of the water probe for SAS model
+                                        (default is 1.4).
+  --annotations-file arg                Dynamic annotations file name
+\endverbatim
+
+
+\li <em>--annotated-names</em>: file listing names of atoms for
+setting radii related to these names; if the file is omitted, default
+values are loaded as described in the class
+SBL::Models::T_Name_annotator_for_atoms
+
+\li <em>--atomic-group-radii</em>: file listing radii of atoms
+depending on their name; if the file is omitted, default values are
+loaded as described in the class
+SBL::Models::T_Radius_annotator_for_particles_with_annotated_name
+
+\li <em>--radius-water</em>: value to add to all radii of atoms,
+mimicking a water probe; if the value is omitted, 1.4 is the default
+value taken
+
+\li <em>--annotations-file</em>: file listing optional annotations
+(e.g the hydrophobic status of atoms); the option is called for each
+different optional annotations to add to the atoms.
 
 
 \section sec-ParticleAnnotator-developer Using existing SBL Models for New Applications
@@ -278,126 +347,20 @@ SBL::Models::T_Radius_annotator_for_particles_with_annotated_name , one
 must set first the annotated name (first template parameter), then
 the radius (second template parameter).
 
-\section sec-ParticleAnnotator-contributor Developing new SBL Models
-\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
-
-If the model SBL::Models::T_Generic_annotator does not provide the
-required functionalities, one may develop his/her own C++ model of
-\sbl_ref_package{ParticleAnnotator}. A C++ model of the C++ concept
-\sbl_ref_package{ParticleAnnotator} has the following three
-requirements:
-
-\li It must inherits from SBL::IO::Loader_base, even if the
-annotations are not loaded from a file (e.g, they are loaded from a
-C++ data structure); this requires to re-implement a number of virtual
-methods, as explained in the package \sbl_ref_package{Module_base}
-(e.g, the method SBL::IO::Loader_base::load is re-implemented for
-loading the annotations into a map (key, annotation))
-
-\li It must be a functor with a unique argument, namely the particle
-to annotate. This functor is the method called for annotating the
-input particle -- it builds a key from the particle and looks for the
-corresponding annotation in a map loaded from an annotation file or a
-C++ data structure.
-
-\li It must define the method
-SBL::Models::T_Particle_annotator_collector::get_annotator for
-identifying in an easy way the annotators in a collection, as
-explained in section \ref sec-particle-annotator-using-multiple. Note
-that the method
-SBL::Models::T_Particle_annotator_collector::get_annotator returns a
-pointer on a object of type SBL::IO::Loader_base : it is the null
-pointer if the instance was not found, and a pointer over the
-annotator otherwise.
 
 
-\section sec-particle-annotator-examples Examples
-\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
-
-
-\subsection sec-particle-annotator-example-combining An Example Combining Compulsory and Optional Annotations
+\subsection sec-particle-annotator-examples-prog Example: Instantiating the annotators
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-
-Assume that one wishes to run the program \vorlumeexepdb on a
-molecule, and to make analysis on volume of Secondary Structure
-Elements (SSE), and on the exposure of atoms related to their
-hydrophobic status. Such analysis require three different
-annotations:
-
-\li (i) the radii of atoms, for representing the atoms of the input molecule as 3D balls,
-
-\li (ii) the SSE containing an atom, if any,
-
-\li (iii) the hydrophoby class of an atom.
-
-The status of these annotations are as follows:
-
-(i) A compulsory annotation: all particles have a field radius, which
-is initialized with the corresponding annotator. The annotator setting
-the radius is
-SBL::Models::T_Radius_annotator_for_particles_with_annotated_name, and
-use either default values (van der Walls radii or group radii), or an
-annotations file for its initialization.
-
-(ii) An optional annotation, only used as post-processing. However,
-SSE are contained in PDB files headers, and are loaded with the
-particles. Thus, SSE annotations are treated as a compulsory
-annotation -- in particular each particle will be naturally decorated
-by its SSE in the output files.
-
-(iii) An optional annotation, since it is only used as
-post-processing. Since this information is not present in PDB files, a
-file must be passed which specifies the hydrophobic properties of
-atoms/particles. See the example of Eisenberg's solvation parameters
-mentioned above.
-
-\subsubsection sec-particle-annotator-examples-user Running the Previous Program
-\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
-
-Out of our three annotations, only the hydrophobic status and the
-radii must be loaded from files. When running the program of the
-example, the options related to the annotations are:
-
-\verbatim
-Particle Annotator:
-  --annotated-names arg                 Annotated names file name
-  --atomic-group-radii arg              Atomic group radii file name
-  --radius-water arg (=1.4)             Radius of the water probe for SAS model
-                                        (default is 1.4).
-  --annotations-file arg                Dynamic annotations file name
-\endverbatim
-
-
-\li <em>--annotated-names</em>: file listing names of atoms for
-setting radii related to these names; if the file is omitted, default
-values are loaded as described in the class
-SBL::Models::T_Name_annotator_for_atoms
-
-\li <em>--atomic-group-radii</em>: file listing radii of atoms
-depending on their name; if the file is omitted, default values are
-loaded as described in the class
-SBL::Models::T_Radius_annotator_for_particles_with_annotated_name
-
-\li <em>--radius-water</em>: value to add to all radii of atoms,
-mimicking a water probe; if the value is omitted, 1.4 is the default
-value taken
-
-\li <em>--annotations-file</em>: file listing optional annotations
-(e.g the hydrophobic status of atoms); the option is called for each
-different optional annotations to add to the atoms.
-
-The example presented in this section illustrates these three situations.
-
-\subsubsection sec-particle-annotator-examples-prog Instantiating the annotators
-\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
-
-We now show how to instantiate annotations and their annotators. In
-the \SBL, annotated particles are minimally decorated with a name, a
-radius and a list of optional annotations. This means that each time
-an annotated particle type is used, it has at least these
-requirements. For example, in the source file of the program
-\vorlumeexepdb, the class
+Consider the example of section \ref sec-particle-annotator-examples-user ,
+where one wants to run the program \vorlumeexepdb on a molecule, and
+to make analysis on volume of Secondary Structure Elements (SSE), and
+on the exposure of atoms related to their hydrophobic status: we now show how to instantiate
+annotations and their annotators. In the \SBL, annotated particles are
+minimally decorated with a name, a radius and a list of optional
+annotations. This means that each time an annotated particle type is
+used, it has at least these requirements. For example, in the source
+file of the program \vorlumeexepdb, the class
 SBL::Models::Atom_with_flat_info_and_annotations_traits_epick is used
 for having a particle type with an annotated radius deduced from an
 annotated name, and possibly with optional annotations loaded from a
@@ -408,7 +371,8 @@ file.
 These two features allow to handle the radii of atoms (case (i)) and
 the hydrophobic status of atoms (case (iii)).
 
-\subsubsection sec-particle-annotator-examples-dev Defining Custom Annotators
+
+\subsection sec-particle-annotator-examples-dev Example: Defining Custom Annotators
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 We now show how to define a custom annotator for using SSE
@@ -441,7 +405,39 @@ the default annotator available from the used particle traits class.
 
 This ends the example by handling the SSE annotations (case (ii)).
 
-\subsection sec-particle-annotator-examples-contr Defining a New Annotator
+\section sec-ParticleAnnotator-contributor Developing new SBL Models
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+If the model SBL::Models::T_Generic_annotator does not provide the
+required functionalities, one may develop his/her own C++ model of
+\sbl_ref_package{ParticleAnnotator}. A C++ model of the C++ concept
+\sbl_ref_package{ParticleAnnotator} has the following three
+requirements:
+
+\li It must inherits from SBL::IO::Loader_base, even if the
+annotations are not loaded from a file (e.g, they are loaded from a
+C++ data structure); this requires to re-implement a number of virtual
+methods, as explained in the package \sbl_ref_package{Module_base}
+(e.g, the method SBL::IO::Loader_base::load is re-implemented for
+loading the annotations into a map (key, annotation))
+
+\li It must be a functor with a unique argument, namely the particle
+to annotate. This functor is the method called for annotating the
+input particle -- it builds a key from the particle and looks for the
+corresponding annotation in a map loaded from an annotation file or a
+C++ data structure.
+
+\li It must define the method
+SBL::Models::T_Particle_annotator_collector::get_annotator for
+identifying in an easy way the annotators in a collection, as
+explained in section \ref sec-particle-annotator-using-multiple. Note
+that the method
+SBL::Models::T_Particle_annotator_collector::get_annotator returns a
+pointer on a object of type SBL::IO::Loader_base : it is the null
+pointer if the instance was not found, and a pointer over the
+annotator otherwise.
+
+\subsection sec-particle-annotator-examples-contr Example: Defining a New Annotator
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 If the provided generic annotators are not adapted to the annotator a
