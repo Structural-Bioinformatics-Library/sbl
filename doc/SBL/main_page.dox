@@ -32,7 +32,7 @@ organized into four categories:
 <ul> 
 
 <li> \SBLA : end-user applications solving specific applied problems. </li>
-
+\toblue{why not here?}
 
 <li> \SBLC : low-level generic C++ classes templated by traits classes
      specifying C++ concepts. (The design has been guided by that used
@@ -64,10 +64,14 @@ Overview of the SBL: main focus areas for end-users, developers, and contributor
 \section  home-introduction-end-user The SBL for end-users
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-\toblue{A \SBL application is a package solving a specific biophysical
-problem and providing a list of executables solving this problem but
-in different contexts. The \SBL applications split into the following
-categories:}
+In the \SBL, an <b>application</b> is a package providing executables
+solving a specific biophysical problem, using inputs of different
+kinds, yet carrying the same semantic. An iconic example is the
+calculation of molecular surfaces and volumes, see the input consists
+of a collection of balls which may be atoms or pseudo-atoms of any
+kind, see \sbl_ref_package{Space_filling_model_surface_volume}:
+
+The \SBL applications split into the following categories:
 
 <ul> 
 
