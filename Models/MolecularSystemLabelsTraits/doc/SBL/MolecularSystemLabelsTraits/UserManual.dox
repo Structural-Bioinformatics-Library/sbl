@@ -1,5 +1,5 @@
 /**
-\sbl_new_Models_package{MolecularSystemLabelsTraits, F. Cazals and T. Dreyfus, C++ concept representing the labels of a molecular system}
+\sbl_new_Models_package{MolecularSystemLabelsTraits, F. Cazals and T. Dreyfus, Concept defining labels of a molecular system associated to a molecular structure}
 */
 /**
 \sbl_start_package_user_manual{MolecularSystemLabelsTraits}
