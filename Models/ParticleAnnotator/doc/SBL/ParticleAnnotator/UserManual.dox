@@ -61,13 +61,15 @@ created iff the corresponding annotations are loaded.
 
 \sbl_begin{example} Consider the exposed surface areas, computed on a
 per atom basis, returned by \vorlumeexepdb.  One may wish to aggregate
-these by atom types, say polar or charged. \sbl_end{example}
+these by atom types, say polar or charged. Such an annotation is used
+at the post-processing stage and is optional.
+\sbl_end{example}
 
 
 \section sec-ParticleAnnotator-user Using existing SBL models in Existing Applications
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-\subsection subsec-particle-annotator-compulsory Compulsory annotations
+\subsection subsec-particle-annotator-compulsory Compulsory Annotations
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 Such annotations can be loaded in two ways: from a file, or from a
@@ -97,7 +99,7 @@ section \ref sec-ParticleAnnotator-developer .
  
 
 
-\subsection subsec-particle-annotator-optional Optional annotations
+\subsection subsec-particle-annotator-optional Optional Annotations
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 Such annotations must be loaded from a file.  Note that all optional
@@ -107,9 +109,7 @@ section \ref sec-particle-annotator-examples):
 
 \li the name of the annotation: a simple string (one word
 without space character) that identifies the set of annotations in the
-file. 
-
-<p> Example below: solvation_parameter.
+file. In the example below: solvation_parameter.
 
 \li the composition of the key: a sequence of tags separated by the
 minus character; this allows to specify how to read the key in the
@@ -117,18 +117,17 @@ file, and how to make a key from a particle. The possibilities are :
 CHAIN, RES_NAME, RES_ID, ATOM_NAME, ATOM_ID and ELEMENT. For example,
 a key composed of a chain identifier and a residue name is specified
 with CHAIN-RES_NAME.
-
-<p> Example below:  RES_NAME-ATOM_NAME
+In the example below:  RES_NAME-ATOM_NAME
 
 \li the type of the annotation: a C++ primitive type or a
 string; it specifies the c++ type of the annotation.
+In the example below: double.
 
 Note that the character '#' on a line allows to discard the entire line.
 
 <b>Optional annotation file: the example of Eisenberg's solvation
 parameters, see \cite eisenberg1.</b>
 
-p> Example below: double.
 
 \verbatim
 # First line: 3 keywords i.e. (i) annotation name (ii) key composition (iii) type of annotation
