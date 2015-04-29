@@ -43,12 +43,6 @@ class Entry:
             "sidechain_proportion": 0,
             "ag_size": 0,
             "ag_names": "",
-            "hcdr1_length": 0,
-            "hcdr2_length": 0,
-            "hcdr3_length": 0,
-            "lcdr1_length": 0,
-            "lcdr2_length": 0,
-            "lcdr3_length": 0,
             "unsigned_curvature_Ag_binding_patch": 0,
             "unsigned_curvature_IG_binding_patch": 0,
             "signed_curvature_Ag_binding_patch": 0,
@@ -84,6 +78,10 @@ class Entry:
         self.hierarchical_data_nb_residues_at_interface_by_cdr = {}
         for label in self.cdr_labels:
             self.hierarchical_data_nb_residues_at_interface_by_cdr[label] = 0
+
+        self.hierarchical_data_nb_residues_by_cdr = {}
+        for label in self.cdr_labels:
+            self.hierarchical_data_nb_residues_by_cdr[label] = 0
 
         # each entry contains a list of the number of atoms
         # with shelling order equal to their index in the list
@@ -137,6 +135,14 @@ class Entry:
         res.append("# hierachical_data_nb_atoms_by_cdr")
         for hl in self.cdr_labels:
             res.append(hl + ": " + str(self.hierarchical_data_nb_atoms_by_cdr[hl]))
+        res.append("\n")
+        res.append("# hierachical_data_nb_residues_at_interface_by_cdr")
+        for hl in self.hierarchical_labels:
+            res.append(hl + ": " + str(self.hierarchical_data_nb_residues_at_interface_by_cdr[hl]))
+        res.append("\n")
+        res.append("# hierachical_data_nb_residues_by_cdr")
+        for hl in self.cdr_labels:
+            res.append(hl + ": " + str(self.hierarchical_data_nb_residues_by_cdr[hl]))
         res.append("\n")
         res.append("# Shelling order of CDRs (atoms at interface)")
         for val in self.cdr_shelling_order_at_interface:
@@ -268,8 +274,8 @@ class Igag_data_collector:
         self.frontiers_lengths_at_interface_file_name = flaifn
         self.frontiers_lengths_file_name = flfn
         self.label_stats_file_name = lsfn
-        self.dir_paths = glob.glob(self.res_dir_name + "/" + \
-                                   self.res_subdir_prefix + "*")
+        self.dir_paths = sorted(glob.glob(self.res_dir_name + "/" + \
+                                   self.res_subdir_prefix + "*"))
         self.xml_files_glob = xfg
         self.allow_incomplete_data = aid
         self.label_re = re.compile(self.intervor_base_file_name + "(.*)__")
@@ -344,13 +350,13 @@ class Igag_data_collector:
             entry.categories["vl_gene"] = LVJ_allele[0]
             entry.categories["jl_gene"] = LVJ_allele[1]
             hcdr_lengths = map(int, fh.readline().strip().split())
-            entry.global_data["hcdr1_length"] = hcdr_lengths[0]
-            entry.global_data["hcdr2_length"] = hcdr_lengths[1]
-            entry.global_data["hcdr3_length"] = hcdr_lengths[2]
+            entry.hierarchical_data_nb_residues_by_cdr["H_CDR1"] = hcdr_lengths[0]
+            entry.hierarchical_data_nb_residues_by_cdr["H_CDR2"] = hcdr_lengths[1]
+            entry.hierarchical_data_nb_residues_by_cdr["H_CDR3"] = hcdr_lengths[2]
             lcdr_lengths = map(int, fh.readline().strip().split())
-            entry.global_data["lcdr1_length"] = lcdr_lengths[0]
-            entry.global_data["lcdr2_length"] = lcdr_lengths[1]
-            entry.global_data["lcdr3_length"] = lcdr_lengths[2]
+            entry.hierarchical_data_nb_residues_by_cdr["L_CDR1"] = lcdr_lengths[0]
+            entry.hierarchical_data_nb_residues_by_cdr["L_CDR2"] = lcdr_lengths[1]
+            entry.hierarchical_data_nb_residues_by_cdr["L_CDR3"] = lcdr_lengths[2]
             entry.global_data["ag_size"] = int(fh.readline().strip())
             entry.global_data["ag_names"] = fh.readline().strip()
             entry.categories["class"] = fh.readline().strip()
@@ -452,9 +458,6 @@ class Igag_data_collector:
             insert_code = chr(int(part.find("insertion_code").text))
             # uniquely identifies a residue
             residues_set.add((chain_id, seq_num, insert_code))
-        # DEBUG
-        print("#################################")
-        print(m_label, len(residues_set))
         container.update({m_label: len(residues_set)})
 
                     
@@ -516,10 +519,7 @@ class Igag_data_collector:
         current_particles = intervor_interf_DB.get_all_elements_from_database(
             "%s_interface_output//%s_interface_details/connected_component/particles/particle" % (name, name))[0]
         self._compute_nb_residues_at_interface_by_cdr(current_particles,
-                                                      entry.hierarchical_data_nb_residues_at_interface_by_cdr)
-        print("######################")
-        print(entry.hierarchical_data_nb_residues_at_interface_by_cdr)
-        
+                                                      entry.hierarchical_data_nb_residues_at_interface_by_cdr)       
 
         ### only for the whole complex
         if (cplx_name == "AgIG"):
