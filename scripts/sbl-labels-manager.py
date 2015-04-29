@@ -93,7 +93,7 @@ class SBL_labels_doc_manager:
         for line in in_fp:
             rem_terminology = re.search(r'\\s?u?b?section\s+([-\w]+)\s+(.*)', line)
             if rem_terminology:
-                reference = "\\ref{" + rem_terminology.group(1) + "}"
+                reference = "\\ref " + rem_terminology.group(1)
                 title = rem_terminology.group(2)
                 fill_blank = ""
                 for i in range(100 - len(reference)):
