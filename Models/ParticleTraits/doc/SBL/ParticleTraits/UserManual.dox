@@ -63,6 +63,8 @@ and \ref particle-traits-models-pseudo),
 \section sec-ParticleTraits-user Using existing SBL models in Existing Applications
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
+\subsection sec-ParticleTraits-guidelines Guidelines
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 From the user standpoint, using  programs  resorting to
 models of \sbl_ref_package{ParticleTraits} has two implications:
@@ -85,7 +87,7 @@ particle (see section \ref sec-ParticleTraits-examples-user).
 \subsection sec-ParticleTraits-examples-user Example: Running a Program using Particles
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-The first example shows the differences between two programs of an
+The following example shows the differences between two programs of an
 application using two different models of the concept
 \sbl_ref_package{ParticleTraits}. Let consider the programs of the
 application \sbl_ref_package{Space_filling_model_surface_volume}, that
@@ -156,12 +158,13 @@ counterpart in section \ref particle-traits-models-default-flat.
 \subsubsection particle-traits-models-default-esbtl ESBTL Molecular Atom as Particle Type
 
 The \ESBTL provides the hierarchical data structure
-ESBTL::Molecular_atom \tored{(see section \ref def-IO-serialization-partial)}
-to represent an atom in a hierarchical manner--namely the atom belongs
+ESBTL::Molecular_atom to represent an atom in a hierarchical manner--namely the atom belongs
 a residue which is itself in a chain which itself belongs to a
 molecular model. The \SBL provides models of
 \sbl_ref_package{ParticleTraits} for using the class
 ESBTL::Molecular_atom within the \SBL algorithms:
+
+
 
 \li
 SBL::Models::T_Atom_with_hierarchical_info_traits\<\sbl_tparam{GeometricKernel},
@@ -187,17 +190,18 @@ represent atoms, residues, chains and models in a molecule (see the
     using exact number types with filters to represent the
     geometric objects.
 
+\sbl_begin{remark}
+Note that this data structure is only partially serializable, see section \ref def-IO-serialization-partial.
+\sbl_end{remark}
+
 \subsubsection particle-traits-models-default-flat SBL Atom as Particle Type
 
-
-\tored{The \ESBTL Molecular Atom is a hierarchical data structure,
-meaning that it is partially serializable (see section \ref def-IO-serialization-partial):} 
-in order to serialize an
-atom, the entire molecule containing it has to be serialized. For this
-reason, in the \SBL, the \ESBTL Molecular Atom can only be partially
-saved in a file, and cannot be loaded from a file. In order to have a
-completely serializable data structure, the \SBL provides a \"flat\"
-data structure, in the sense that all the information on the atom is
+Due to the previous remark, in order to serialize an atom, the entire
+molecule containing it has to be serialized. For this reason, in the
+\SBL, the \ESBTL Molecular Atom can only be partially saved in a file,
+and cannot be loaded from a file. In order to have a completely
+serializable data structure, the \SBL provides a \"flat\" data
+structure, in the sense that all the information on the atom is
 contained in the atom. The \SBL provides models of
 \sbl_ref_package{ParticleTraits} for this class:
 
@@ -264,8 +268,8 @@ SBL::Models::T_Pseudo_atom_per_residue_spec_with_flat_info_traits\<\sbl_tparam{G
   \sbl_tparam{SystemItems}, \sbl_tparam{Annotations}\> and the
   specialized versions
 
-In any case, \tored{such classes have fixed annotations inheriting from} the template parameter
-\sbl_tparam{Annotations} (if not void) such that:
+In any case, such classes have fixed annotations inheriting from the
+template parameter \sbl_tparam{Annotations} (if not void) such that:
 
   \li the annotations type has a name and a radius field; all
   applications in the \SBL using particles require a radius (see \ref
@@ -294,30 +298,33 @@ In any case, \tored{such classes have fixed annotations inheriting from} the tem
   provides a type of particle enriched with a system's label. The
   template parameters are,  in their order of appearance:
 
-\tored{
-  \li the base traits class of particle from which is derived the enriched type of particle,
+\tored{extra becomes extra partners everywhere}
 
-  \li the traits class defining the labels for the partners particles (see package \sbl_ref_package{MolecularSystemLabelsTraits}),
+\li the base traits class used to derive the enriched particle type,
 
-  \li the traits class defining the labels for the mediator particles (see package \sbl_ref_package{MolecularSystemLabelsTraits}),
+\li the traits class defining the labels to assign particles to partners (see package \sbl_ref_package{MolecularSystemLabelsTraits}),
 
-  \li the traits class defining the labels for the extra particles (see package \sbl_ref_package{MolecularSystemLabelsTraits}),
+\li the traits class defining the labels to assign particles to mediators  (see package \sbl_ref_package{MolecularSystemLabelsTraits}),
 
-  \li a boolean tag for saving the label with the particles in output files (default is false).
+  \li the traits class defining the labels to assign particles to extra partners  (see package \sbl_ref_package{MolecularSystemLabelsTraits}),
 
-Note that when the tag \sbl_tparam{IsSerializedLabel} is false, when
-the particle type is serializable, saved particles may be loaded in
-other applications where the particle type is not anymore decorated
-with a label. For example, the application
+\li a boolean tag to save the system's label when serialazing the particle (default is false).
+
+\tored{programs replaces executables and binaries}
+
+\sbl_begin{remark}[Advanced]
+Suppose that the  tag \sbl_tparam{IsSerializedLabel} is false. 
+If the particle type is serializable, saved particles may be loaded by
+another  application using particle devoid of labels.
+
+For example, the application
 \sbl_ref_package{Space_filling_model_shelling_diagram_surface_encoding}
-requires that particles belong to partners and computes interface patches between partners. Those patches are saved and then loaded
-in another application
-\sbl_ref_package{Space_filling_model_shelling_diagram_comparison} :
-while the same type of particle is used, there is no need of partner
-definition. Thus, particles in output files from
-\sbl_ref_package{Space_filling_model_shelling_diagram_surface_encoding}
-should not have label in order to be used in \sbl_ref_package{Space_filling_model_shelling_diagram_comparison} }
-				 
+requires particle belonging to partners, so as to compute binding
+patches on these partners.  Those patches can then be loaded by a program
+which does not use the notion of partner. Example such programs
+can be found in the application
+\sbl_ref_package{Space_filling_model_shelling_diagram_comparison}.
+\sbl_end{remark}
 
 \subsection sec-ParticleTraits-examples-prog  Example: Instantiating particle Traits
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
@@ -383,7 +390,7 @@ default):
 
 \snippet "Geometric_particle_traits.hpp" concept-particle-traits
 
-<While the three main types discussed in section \ref
+While the three main types discussed in section \ref
 sec-ParticleTraits-contributor are defined in this header file, the
 serialization of the default type (the weighted point) is included
 from another header file (SBL/IO/Weighted_point_serialize.hpp), and
