@@ -31,7 +31,7 @@ organized into four categories:
 
 <ul> 
 
-<li> \SBLA : a package for end-user providing executables solving a
+<li> \SBLA : a package for end-user providing programs solving a
 specific biophysical problem, using inputs of different kinds, yet
 carrying the same semantic.  </li>
 

@@ -349,31 +349,35 @@ the radius (second template parameter).
 
 
 
-\subsection sec-particle-annotator-examples-prog Example: Instantiating the annotators
+\subsection sec-particle-annotator-examples-prog Example: Instantiating the Annotators
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-Consider the example of section \ref sec-particle-annotator-examples-user ,
-where one wants to run the program \vorlumeexepdb on a molecule, and
-to make analysis on volume of Secondary Structure Elements (SSE), and
-on the exposure of atoms related to their hydrophobic status: we now show how to instantiate
-annotations and their annotators. In the \SBL, annotated particles are
-minimally decorated with a name, a radius and a list of optional
-annotations. This means that each time an annotated particle type is
-used, it has at least these requirements. For example, in the source
-file of the program \vorlumeexepdb, the class
+Consider the example of section \ref
+sec-particle-annotator-examples-user, where one wants to run the
+program \vorlumeexepdb on a molecule, and post process the result to
+analyze the volume of Secondary Structure Elements (SSE), and 
+the exposure of atoms depending on their hydrophobic properties.
+We now show how to instantiate annotations and their annotators to
+carry out such analysis.
+
+<p> In the \SBL, annotated particles are minimally decorated with a
+name, a radius and a list of optional annotations. This means that
+each time an annotated particle type is used, it has at least these
+requirements. For example, in the source file of the program
+\vorlumeexepdb, the class
 SBL::Models::Atom_with_flat_info_and_annotations_traits_epick is used
-for having a particle type with an annotated radius deduced from an
-annotated name, and possibly with optional annotations loaded from a
-file.
+to represent a particle type with an annotated radius deduced from an
+annotated name, and possibly holding optional annotations loaded from
+a file.
 
 \snippet sbl-vorlume-pdb.cpp annotators
 
-These two features allow to handle the radii of atoms (case (i)) and
-the hydrophobic status of atoms (case (iii)).
 
 
 \subsection sec-particle-annotator-examples-dev Example: Defining Custom Annotators
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+\tored{link to serialization}
 
 We now show how to define a custom annotator for using SSE
 annotators. First, in addition to the previous annotations, a
@@ -408,6 +412,9 @@ This ends the example by handling the SSE annotations (case (ii)).
 \section sec-ParticleAnnotator-contributor Developing new SBL Models
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
+\subsection sec-particle-annotator-requirements Requirements
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
 If the model SBL::Models::T_Generic_annotator does not provide the
 required functionalities, one may develop his/her own C++ model of
 \sbl_ref_package{ParticleAnnotator}. A C++ model of the C++ concept
@@ -440,12 +447,12 @@ annotator otherwise.
 \subsection sec-particle-annotator-examples-contr Example: Defining a New Annotator
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-If the provided generic annotators are not adapted to the annotator a
-user wants to use, it is also possible to create a new model of
-\sbl_ref_package{ParticleAnnotator} that matches the requirements of
-section \ref sec-ParticleAnnotator-contributor . The following example
+If the provided generic annotators do not fulfill one's needs,
+it is also possible to create a new model of
+\sbl_ref_package{ParticleAnnotator} following  the requirements of
+section \ref sec-ParticleAnnotator-contributor. The following example
 is the source code of the class SBL::Models::No_particle_annotator
-that is a simple annotator that does nothing. However, all
+which is a dummy annotator. However, all
 requirements are present, giving a template for models of
 \sbl_ref_package{ParticleAnnotator} :
 
