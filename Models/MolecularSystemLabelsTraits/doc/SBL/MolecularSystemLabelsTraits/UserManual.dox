@@ -1,5 +1,5 @@
 /**
-\sbl_new_Models_package{MolecularSystemLabelsTraits, F. Cazals and T. Dreyfus, Concept defining labels of a molecular system associated to a molecular structure}
+\sbl_new_Models_package{MolecularSystemLabelsTraits, F. Cazals and T. Dreyfus, Concept defining labels to identify particles in a molecular system associated to a molecular structure}
 */
 /**
 \sbl_start_package_user_manual{MolecularSystemLabelsTraits}
@@ -104,28 +104,82 @@ this partner.
 \section sec-MolecularSystemLabelsTraits-user Using existing SBL models in Existing Applications
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-Applications using the concept
-\sbl_ref_package{MolecularSystemLabelsTraits} may be declined in
-several programs implementing different models of
-\sbl_ref_package{MolecularSystemLabelsTraits} : in such a case, the
-name of the program contains a short name of the model used,
-indicating to the user in which context the program is inscribed. Some
-of the provided models of the concept
-\sbl_ref_package{MolecularSystemLabelsTraits} require a specification
-of the partners that is passed in the command line option. Two things
-have to be noticed:
+From the user standpoint, using  programs  resorting to
+models of \sbl_ref_package{MolecularSystemLabelsTraits} has two implications:
 
-\li when using two different programs of the same \SBLA but with
-different models of \sbl_ref_package{MolecularSystemLabelsTraits}, the
-command line options will differ for specifying the partners, if any;
+\li (i) the models used by these programs represent different
+molecular systems (e.g. a binary system or an antibody/antigen
+system). Thus, the calculations and the output will be decomposed
+differently.
 
-\li when using a program with the model
-SBL::Models::Domain_label_traits, the partners are specified in a
-specification file. The syntax used for this specification file is
-described in section \ref sec-MolecularSystemLabelsTraits-developer-domain .
+\li (ii) the models may require different user specifications. For
+example, a binary system requires that the user specifies which chains
+are in which partner. Thus, the command line options may differ (see sections \ref sec-MolecularSystemLabelsTraits-user-intervor).
+
+To ease things, when an application is instantiated with several
+models of \sbl_ref_package{MolecularSystemLabelsTraits}, the name of
+the corresponding programs contains a key-word identifying the type of
+partners and mediators (if any) (see section \ref
+sec-MolecularSystemLabelsTraits-user-intervor). 
+
+When the name of the program contains the key-word "domain", the model
+is SBL::Models::Domain_labels_traits. This model requires the user to
+specify a file describing how to decompose the chains of the input
+molecular structure into domains. A complete description of this
+specification file can be found in the reference manual of
+SBL::Models::Domain_labels_traits (see section \ref sec-MolecularSystemLabelsTraits-user-bif).
+
+\subsection sec-MolecularSystemLabelsTraits-user-intervor Example: Running Intervor
+
+The application \sbl_ref_package{Space_filling_model_interface} investigates
+particles at the interface between given partners of a molecular
+structure. There are different ways for defining partners in a
+molecular structure, leading to different programs using different
+models of \sbl_ref_package{MolecularSystemLabelsTraits} :
+
+\li \intervorEabwatomic : there are two partners A and B in the
+molecular structure. Defining which are the chains of a molecular
+structure in A or B is done using the command-line option
+<em>--partners</em> twice: the first occurrence must list the chains
+in A, the second occurrence must list the chains in B.
+
+\li \intervorEigagwatomic : the molecular structure is a
+antibody/antigen complex where the antibody is decomposed onto its
+heavy and light chains. Defining which are the chains of the antigen,
+and the light and heavy chains of the antibody, is done using the
+command-line options <em>--ag</em>, <em>--igL</em> and <em>--igH</em>
+
+Note that in the name of both programs, the letter \sbl_exe{W} means
+that the inter-facial water is used for mediating contacts between two
+partners.
+
+\subsection sec-MolecularSystemLabelsTraits-user-bif Example: Running BIF
+
+The application \sbl_ref_package{Space_filling_model_interface_finder}
+investigates possible interfaces in a molecular structure to make a
+graph where each vertex is a partner, and an edge connects two
+partners sharing an interface. Two programs use two different models
+of \sbl_ref_package{MolecularSystemLabelsTraits} :
+
+\li \bifEC: each chain is a partner in the molecular structure. In
+this case, there is no command-line option, since all the information
+is contained in the input PDB file.
+
+\li \bifED: the partners are defined by group of chains, each of them
+possibly decomposed by domains. In this case, the user has to specify
+how to group the chains, and how to decompose the desired chains onto
+domains. This is done with a specification file passed with the
+command-line option <em>--domain-labels</em>, as described in the
+reference manual of the class SBL::Models::Domain_label_traits. Here
+is an example of such a specification file:
+
+\include "../demos/data/secret-C_elegans-EFF-1-partners.txt"
+
 
 \section sec-MolecularSystemLabelsTraits-developer Using existing SBL Models for New Applications
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+
 
 \subsection sec-MolecularSystemLabelsTraits-developer-chains Chain Label Traits
 
@@ -209,72 +263,14 @@ The C++ concept \sbl_ref_package{MolecularSystemLabelsTraits} defines all the re
 
 \toblue{Explain the Loader Role and the class SBL::Models::T_Primitive_labels_loader}
 
-
-\section sec-MolecularSystemLabelsTraits-examples Examples
-\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
-
-
-In the following, two different examples are given for illustrating
-the management of the different options depending on the different
-models of \sbl_ref_package{MolecularSystemLabelsTraits}.
-
-\subsection sec-MolecularSystemLabelsTraits-examples-user Running Applications using MolecularSystemLabelsTraits
-
-\subsubsection sec-MolecularSystemLabelsTraits-user-intervor Intervor Example
-
-The \SBLA \sbl_ref_package{Space_filling_model_interface} investigates
-particles at the interface between given partners of a molecular
-structure. There are different ways for defining partners in a
-molecular structure, leading to different programs using different
-models of \sbl_ref_package{MolecularSystemLabelsTraits} :
-
-\li \intervorEabwatomic : there are two partners A and B in the
-molecular structure. Defining which are the chains of a molecular
-structure in A or B is done using the command-line option
-<em>--partners</em> twice: the first occurrence must list the chains
-in A, the second occurrence must list the chains in B.
-
-\li \intervorEigagwatomic : the molecular structure is a
-antibody/antigen complex where the antibody is decomposed onto its
-heavy and light chains. Defining which are the chains of the antigen,
-and the light and heavy chains of the antibody, is done using the
-command-line options <em>--ag</em>, <em>--igL</em> and <em>--igH</em>
-
-Note that in the name of both programs, the letter \sbl_exe{W} means
-that the inter-facial water is used for mediating contacts between two
-partners.
-
-\subsubsection sec-MolecularSystemLabelsTraits-user-bif BIF Example
-
-The \SBLA \sbl_ref_package{Space_filling_model_interface_finder}
-investigates possible interfaces in a molecular structure to make a
-graph where each vertex is a partner, and an edge connects two
-partners sharing an interface. Two programs use two different models
-of \sbl_ref_package{MolecularSystemLabelsTraits} :
-
-\li \bifEC: each chain is a partner in the molecular structure. In
-this case, there is no command-line option, since all the information
-is contained in the input PDB file.
-
-\li \bifED: the partners are defined by group of chains, each of them
-possibly decomposed by domains. In this case, the user has to specify
-how to group the chains, and how to decompose the desired chains onto
-domains. This is done with a specification file passed with the
-command-line option <em>--domain-labels</em>, as described in the
-reference manual of the class SBL::Models::Domain_label_traits. Here
-is an example of such a specification file:
-
-\include "../demos/data/secret-C_elegans-EFF-1-partners.txt"
-
-
-\subsection mol-system-label-traits-examples-one-label One label
+\subsection mol-system-label-traits-examples-one-label Example: One label
 
 The C++ model SBL::Models::One_label_traits provides one simple label. It
 does not call for any comment.
 
 \include  "SBL/Models/One_label_traits.hpp" 
 
-\subsection mol-system-label-traits-examples-ig-label Hierarchy of labels
+\subsection mol-system-label-traits-examples-ig-label Example: Hierarchy of labels
 
 The C++ model SBL::Models::IG_label_traits provides a simple decomposition
 of an immunoglobulin onto its heavy and light chains. Note that the
@@ -290,17 +286,6 @@ defining which are the chains in the input PDB file corresponding to
 the light and heavy chains.
 
 \include "SBL/Models/IG_label_traits.hpp" 
-
-\subsection mol-system-label-traits-examples-domain-label Domain labels
-
-The C++ model SBL::Models::Domain_label_traits provides a way to load
-from a file user-defined labels corresponding to domains in a
-protein. In this case, the structure
-SBL::Models::T_Domain_label_traits::Primitive_label_classifier allows
-to load a configuration file defining the domains of the chains of the
-protein to label. See the reference manual of
-SBL::Models::Domain_label_traits for more details on these
-configuration files.
 
 \sbl_end_package_user_manual{MolecularSystemLabelsTraits}
 */
