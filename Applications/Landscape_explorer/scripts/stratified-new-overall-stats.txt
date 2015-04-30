@@ -1,0 +1,45 @@
+start 4
+
+nb_finished_jobs 10
+nb_total_jobs    10
+time 9531.94 11872.70 13541.70 13698.10 13724.40 14510.70 16177.30 19782.00 21692.70 25151.30
+nb_minima 3123 3308 3357 3373 3442 3502 3526 3608 3704 3707
+minima_nb_found_minima 1 1 1 1 1 1 1 1 1 1
+minima_minima_indices_overall 4
+minima_bbox_medians 6.71 6.83 6.84 6.86 6.89 6.94 7.08 7.25 7.34 7.77
+minima_diameters 98.46 99.55 100.43 102.83 103.04 103.72 104.02 108.12 109.49 116.30
+minima_mean_rmsf 1.56 1.60 1.62 1.62 1.64 1.68 1.68 1.74 1.76 1.95
+minima_mean_energy -22.75 -19.22 -18.28 -18.17 -17.86 -17.05 -14.47 -14.13 -13.99 -8.38
+minima_median_energy -22.89 -18.75 -18.45 -18.32 -17.36 -16.36 -14.70 -13.82 -13.00 -8.60
+
+
+start 5
+
+nb_finished_jobs 8
+nb_total_jobs    9
+time 10736.70 11305.10 11594.00 17865.10 18101.90 22239.00 23308.60 31596.10
+nb_minima 2078 2263 2933 3016 3056 3189 3216 3311 3414
+minima_nb_found_minima 1 1 1 1 1 1 1 1 1
+minima_minima_indices_overall 5
+minima_bbox_medians 7.25 7.51 7.69 7.79 7.89 7.91 8.05 8.62 8.77
+minima_diameters 105.88 114.68 116.53 117.99 118.28 118.87 123.04 132.08 139.67
+minima_mean_rmsf 1.78 1.98 2.01 2.08 2.13 2.13 2.16 2.24 2.91
+minima_mean_energy -13.22 -12.11 -11.79 -11.63 -11.08 -9.39 -5.45 -4.52 6.20
+minima_median_energy -13.56 -12.70 -12.38 -10.75 -10.74 -10.52 -6.77 -5.79 9.42
+
+
+start 6
+
+nb_finished_jobs 8
+nb_total_jobs    8
+time 14326.40 16080.40 19532.10 21865.00 25049.50 26043.90 28015.90 36053.10
+nb_minima 846 1536 1595 1978 2273 2289 3138
+minima_nb_found_minima 1 1 1 1 1 1 1
+minima_minima_indices_overall 6
+minima_bbox_medians 9.27 9.28 9.37 9.99 10.20 10.42 10.80
+minima_diameters 137.71 144.36 152.47 154.10 155.93 167.77 171.72
+minima_mean_rmsf 2.52 2.85 2.98 2.98 3.02 3.20 3.80
+minima_mean_energy -10.46 -1.93 -1.18 2.36 4.59 8.83 10.47
+minima_median_energy -13.44 -0.82 1.02 7.71 9.50 17.18 19.01
+
+

@@ -221,24 +221,36 @@ namespace SBL
     inline void 
     T_Conformational_ensemble_sampling_diversity_analysis_module<ModuleTraits>:: serialize(Archive& ar, const unsigned BOOST_PFTO int version) 
     {
+      std::list<double> bbox_stats; 
       std::list<double> bbox; 
       std::list<double> rmsf;
       
       std::copy(m_rmsf.begin(), m_rmsf.end(), std::back_inserter(rmsf));
 
-      std::cout<<"RMSF" << m_rmsf.size() << rmsf.size()<<std::endl;
+      // std::cout<<"RMSF" << m_rmsf.size() << rmsf.size()<<std::endl;
 	             typename std::multimap<double, unsigned>::const_iterator median = m_lengths_bb.begin();
       std::advance(median, m_lengths_bb.size() / 2);
 
       double mean = 0;
+      double diameter = 0;
       for(typename std::multimap<double, unsigned>::const_iterator it = m_lengths_bb.begin(); it != m_lengths_bb.end(); it++)
-        mean += it->first / m_lengths_bb.size();
+	{
+	  diameter += it->first*it->first;
+	  mean += it->first / m_lengths_bb.size();
+	  bbox.push_back(it->first);
+	}
+      diameter = CGAL::sqrt(diameter);
 
-      bbox.push_back(m_lengths_bb.begin()->first);
-      bbox.push_back(m_lengths_bb.rbegin()->first);
-      bbox.push_back(median->first);
-      bbox.push_back(mean);
-
+      double v = m_lengths_bb.begin()->first;
+      ar & boost::serialization::make_nvp("bbox_min", v);
+      v = m_lengths_bb.rbegin()->first;
+      ar & boost::serialization::make_nvp("bbox_max", v);
+      v = median->first;
+      ar & boost::serialization::make_nvp("bbox_median", v);
+      v = mean;
+      ar & boost::serialization::make_nvp("bbox_mean", v);
+      v = diameter;
+      ar & boost::serialization::make_nvp("bbox_diameter", v);
       ar & boost::serialization::make_nvp("bbox", bbox);
       ar & boost::serialization::make_nvp("rmsf", rmsf);
 
