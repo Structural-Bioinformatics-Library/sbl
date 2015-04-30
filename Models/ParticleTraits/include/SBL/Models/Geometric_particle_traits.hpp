@@ -61,8 +61,7 @@ namespace SBL
     //! [concept-particle-traits]
     /**
        \sbl_add_package_main_class{ParticleTraits,T_Geometric_particle_traits,
-
-       \brief Particle represented by a simple geometric object (a 3D point\, a 3D sphere or a 3D weighted point).,
+       Particle represented by a simple geometric object (a 3D point\, a 3D sphere or a 3D weighted point).,
 
        \tparam GeometricKernel Kernel defining 3D geometric primitives
 
