@@ -19,7 +19,7 @@
 #include <SBL/Models/Name_annotator_for_atoms.hpp>
 
 //Load the labels
-#include <SBL/Models/Primitive_labels_loader.hpp>
+#include <SBL/IO/Primitive_labels_loader.hpp>
 
 #include <SBL/CSB/Molecular_structure_classifier.hpp>
 #include <SBL/CSB/Molecular_interfaces_builder.hpp>
@@ -37,7 +37,7 @@ public:
   typedef SBL::Models::AB_label_traits                                            Partner_label_traits;
   typedef SBL::Models::Water_label_traits                                         Mediator_label_traits;
   typedef SBL::Models::No_label_traits                                            Extra_label_traits;
-  typedef SBL::Models::T_Primitive_labels_loader<Partner_label_traits, 
+  typedef SBL::IO::T_Primitive_labels_loader<Partner_label_traits, 
 						 Mediator_label_traits,
 						 Extra_label_traits>              Labels_loader;
 

@@ -95,14 +95,16 @@ namespace SBL
   {
 
     /**
-       \sbl_add_package_main_class{MolecularSystemLabelsTraits, T_Chain_label_traits,
-       Model of MolecularSystemLabelTraits for chains.,
+       \sbl_add_package_internal_class{MolecularSystemLabelsTraits, 
+       \class T_Chain_label_traits
+
+       \brief Model of MolecularSystemLabelTraits for chains.
 
        \details ...       
        }
     */
     template <class Dummy = void>
-    struct T_Chain_label_traits
+    class T_Chain_label_traits
     {
 
     public:
@@ -201,7 +203,17 @@ namespace SBL
     std::map<std::string, typename T_Chain_label_traits<Dummy>::Label> 
     T_Chain_label_traits<Dummy>::s_registered_chains;
 
-    typedef T_Chain_label_traits<> Chain_label_traits;
+
+    /**
+       \sbl_add_package_main_class{MolecularSystemLabelsTraits, Chain_label_traits,
+       Model of MolecularSystemLabelTraits for chains.,
+
+       \details ...       
+       }
+    */
+    class Chain_label_traits : public T_Chain_label_traits<>
+    {
+    };
 
   }//end namespace Models
 

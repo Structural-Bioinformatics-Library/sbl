@@ -1,19 +1,14 @@
 #include <iostream>
 
-//Representation of the atoms, with attached system's label
-#include <SBL/Models/Atom_with_flat_info_and_annotations_traits.hpp>
-#include <SBL/Models/Particle_with_system_label_traits.hpp>
-
-//Annotations as radius
-#include <SBL/Models/Particle_annotator_collector.hpp>
-#include <SBL/Models/Radius_annotator_for_particles_with_annotated_name.hpp>
-#include <SBL/Models/Name_annotator_for_atoms.hpp>
-
 //There are two partners (A and B), one mediator (water) and no extra
 //label.
 #include <SBL/Models/AB_label_traits.hpp>
 #include <SBL/Models/Water_label_traits.hpp>
 #include <SBL/Models/No_label_traits.hpp>
+
+//Representation of the atoms, with attached system's label
+#include <SBL/Models/Atom_with_flat_info_traits.hpp>
+#include <SBL/Models/Particle_with_system_label_traits.hpp>
 
 //Load a PDB file
 #include <SBL/Models/PDB_file_loader.hpp>
@@ -23,20 +18,17 @@
 typedef SBL::Models::AB_label_traits                                           Partner_label_traits;
 typedef SBL::Models::Water_label_traits                                        Mediator_label_traits;
 typedef SBL::Models::No_label_traits                                           Extra_label_traits;
-typedef SBL::Models::Atom_with_flat_info_and_annotations_traits_epick                  Particle_traits_base;
 
+typedef SBL::Models::Atom_with_flat_info_traits_epick                          Particle_traits_base;
 typedef SBL::Models::T_Particle_with_system_label_traits<Particle_traits_base,
 							 Partner_label_traits,
 							 Mediator_label_traits,
 							 Extra_label_traits>   Particle_traits;
 
 typedef SBL::Models::T_PDB_file_loader<Particle_traits::Molecular_system>      PDB_file_loader;
-typedef SBL::Models::T_Name_annotator_for_atoms<>                                              Name_annotator;
-typedef SBL::Models::T_Radius_annotator_for_particles_with_annotated_name<Particle_traits::FT> Radius_annotator;
-typedef SBL::Models::T_Particle_annotator_collector<Name_annotator, Radius_annotator>          Annotations_loader;
 
 typedef SBL::CSB::T_Molecular_structure_classifier<Particle_traits>            Structure_classifier;
-typedef Structure_classifier::Molecular_geometric_model_classifier                       Model_classifier;
+typedef Structure_classifier::Molecular_geometric_model_classifier             Model_classifier;
 typedef Model_classifier::Molecular_model                                      Alpha_complex;
 typedef Alpha_complex::Triangulation_of_molecular_model                        Triangulation;
 
@@ -50,16 +42,7 @@ int main(int argc, char *argv[])
   loader.add_input_file_name(argv[1]);
   loader.load(true, std::cout);
 
-  //Annotates the loaded atoms.
-  Annotations_loader annotator;
-  std::vector<Particle_traits::Particle_type> atoms(loader.get_data().get_model(loader.get_model_number()).atoms_begin(),
-						    loader.get_data().get_model(loader.get_model_number()).atoms_end());
-  for(unsigned i = 0; i < atoms.size(); i++)
-    annotator(atoms[i]);
-
-  //Construct the alpha-complex from the atoms in the first molecular
-  //system, with an expanded radius of 1.4 A, corresponding to the
-  //Solvent Accessible Surface model.
+  //Construct the alpha-complex from the atoms in the first molecular system.
   Triangulation T;
   T.insert(atoms.begin(), atoms.end());
   Alpha_complex A(T);

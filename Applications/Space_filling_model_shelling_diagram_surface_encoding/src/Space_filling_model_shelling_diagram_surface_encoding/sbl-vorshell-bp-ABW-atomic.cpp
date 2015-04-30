@@ -6,7 +6,7 @@
 #include "Space_filling_model_shelling_diagram_surface_encoding_traits.hpp"
 #include "Space_filling_model_shelling_diagram_surface_encoding_workflow.hpp"
 
-typedef SBL::Models::Atom_with_flat_info_and_annotations_traits_epick              Particle_traits_base;
+typedef SBL::Models::T_Atom_with_flat_info_and_annotations_traits<>        Particle_traits_base;
 typedef SBL::Models::AB_label_traits                                       Partner_labels_traits;
 typedef SBL::Models::Water_label_traits                                    Mediator_labels_traits;
 typedef Particle_traits_base::Annotator_default                            Particle_annotator;

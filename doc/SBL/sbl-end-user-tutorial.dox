@@ -83,7 +83,7 @@ We now focus on the general options and describe their use:
 
 \li <em>--workflow</em> : a tag that reports the workflow of this
     application into a file in .dot format. Such a file is the input
-    of <a href="http://www.graphviz.org/"> Graphviz</a> software, as
+    of \Graphviz software, as
     explained in the section \ref end-use-tuto-applis-post-graphviz :
     it will produce an image containing the graph of the workflow. For
     example, generating the JPEG image file example_workflow.jpg from
@@ -252,7 +252,7 @@ radii, and the last operation removes the selection.
 \subsection end-use-tuto-applis-post-graphviz Graphviz (Graph visualization)
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-<a href="http://www.graphviz.org/">Graphviz</a> is a graph
+\Graphviz is a graph
 visualization software especially useful to plot <a
 href="http://www.graphviz.org/Gallery.php">various types of diagrams
 </a>. Input files follow the <em>dot</em> file format, and different

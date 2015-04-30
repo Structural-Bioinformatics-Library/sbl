@@ -79,10 +79,6 @@
 #include <SBL/Models/Particle_annotator_collector.hpp>
 #endif
 
-//! \cond
-using namespace boost::serialization;
-//! \endcond
-
 namespace SBL
 {
 
@@ -90,23 +86,23 @@ namespace SBL
   {
 
     //List of classes
-    template <class GeometricKernel, class SystemItems, class Annotations> struct T_Atom_with_flat_info_and_annotations_traits;
-    struct Atom_with_flat_info_and_annotations_traits_exact;
-    template <class Annotations> struct T_Atom_with_flat_info_and_annotations_traits_exact;
-    struct Atom_with_flat_info_and_annotations_traits_epeck;
-    template <class Annotations> struct T_Atom_with_flat_info_and_annotations_traits_epeck;
-    struct Atom_with_flat_info_and_annotations_traits_epick;
-    template <class Annotations> struct T_Atom_with_flat_info_and_annotations_traits_epick;
-
+    template <class Annotations, class GeometricKernel, class SystemItems> class T_Atom_with_flat_info_and_annotations_traits;
 
     /**
        \sbl_add_package_main_class{ParticleTraits, T_Atom_with_flat_info_and_annotations_traits,
-       Traits class defining atoms traits with annotations (at least name and radius).,
-       Traits class defining atoms traits with annotations (at least name and radius).
+       Defines a generic serializable atom with annotations (default is name\, radius and optional annotations),
+
+       \tparam Annotations Base type of annotations to add to the particle type (default is void, i.e empty base).
+
+       \tparam GeometricKernel Defines a number type and geometric primitives (default is Epick kernel from \CGAL).
+
+       \tparam SystemItems Defines the different components of a molecular structure (default is \ESBTL default items).
        }
     */
-    template <class GeometricKernel, class SystemItems, class Annotations = void>
-    struct T_Atom_with_flat_info_and_annotations_traits : public T_Particle_with_annotations_traits
+    template <class Annotations = void,
+	      class GeometricKernel = CGAL::Exact_predicates_inexact_constructions_kernel, 
+	      class SystemItems = ESBTL::Default_system_items>
+    class T_Atom_with_flat_info_and_annotations_traits : public T_Particle_with_annotations_traits
     <T_Atom_with_flat_info_traits<GeometricKernel, SystemItems>,
      T_Name_and_radius_annotations<typename GeometricKernel::FT, 
 				   typename SBL::Models::T_Dynamic_annotator_for_atoms<>::template T_Annotations_with_dynamic<Annotations> > >
@@ -114,7 +110,7 @@ namespace SBL
 
     public:
 
-      typedef T_Atom_with_flat_info_and_annotations_traits<GeometricKernel, SystemItems, Annotations>                           Self;
+      typedef T_Atom_with_flat_info_and_annotations_traits<Annotations, GeometricKernel, SystemItems>                     Self;
 
       typedef T_Particle_with_annotations_traits<T_Atom_with_flat_info_traits<GeometricKernel, SystemItems>, Annotations> Base;
 
@@ -131,7 +127,7 @@ namespace SBL
        <Name_and_radius_annotator, Dynamic_annotator>                                                              Annotator_default;
 
       //! \brief Functor returning a weighted point representing the atom.
-      struct Get_geometric_representation
+      class Get_geometric_representation
       {
 
       public:
@@ -144,118 +140,27 @@ namespace SBL
 
       public:
 
-	template <class ParticleBase>
-	inline Weighted_point operator()(const ParticleBase& A)const
+	template <class ParticleType>
+	inline Weighted_point operator()(const ParticleType& A)const
 	{	
 	  FT w = A.get_annotations().radius;
 	  w *= w;
 	  return Weighted_point(Point_3(A.x(), A.y(), A.z()), w);
 	}
 
-      };//end struct Get_geometric_representation
+      };//end class Get_geometric_representation
 
     };//end struct T_Atom_with_flat_info_and_annotations_traits
 
-    /**
-       \sbl_add_package_main_class{ParticleTraits, Atom_with_flat_info_and_annotations_traits_exact,
-       Traits class defining atoms traits (biophysical and geometric properties).,
-       Traits class defining atoms traits (biophysical and geometric properties).
-       }
-    */
-    struct Atom_with_flat_info_and_annotations_traits_exact :
-      public T_Atom_with_flat_info_and_annotations_traits<CGAL::Cartesian<CGAL::Gmpq>,
-					     ESBTL::Default_system_items>
-    {
-      typedef SBL::Models::T_Dynamic_annotator_for_atoms<>   Dynamic_annotator;
-
-      typedef SBL::Models::T_Particle_annotator_collector
-      <Name_annotator, Radius_annotator>                     Annotator_default;
-    };
-
-    /**
-       \sbl_add_package_main_class{ParticleTraits, T_Atom_with_flat_info_and_annotations_traits_exact,
-       Traits class defining atoms traits (biophysical and geometric properties).,
-       Traits class defining atoms traits (biophysical and geometric properties).
-       }
-    */
-    template <class Annotations = void>
-    struct T_Atom_with_flat_info_and_annotations_traits_exact :
-      public T_Atom_with_flat_info_and_annotations_traits<CGAL::Cartesian<CGAL::Gmpq>,
-					     ESBTL::Default_system_items,
-					     Annotations>
-    {
-    };
-
-    /**
-       \sbl_add_package_main_class{ParticleTraits, Atom_with_flat_info_and_annotations_traits_epeck,
-       Traits class defining atoms traits (biophysical and geometric properties).,
-       Traits class defining atoms traits (biophysical and geometric properties).
-       }
-    */
-    struct Atom_with_flat_info_and_annotations_traits_epeck :
-      public T_Atom_with_flat_info_and_annotations_traits<CGAL::Exact_predicates_exact_constructions_kernel,
-					     ESBTL::Default_system_items>
-    {
-      typedef SBL::Models::T_Dynamic_annotator_for_atoms<>   Dynamic_annotator;
-
-      typedef SBL::Models::T_Particle_annotator_collector
-      <Name_annotator, Radius_annotator>                     Annotator_default;
-    };
-
-    /**
-       \sbl_add_package_main_class{ParticleTraits, T_Atom_with_flat_info_and_annotations_traits_epeck,
-       Traits class defining atoms traits (biophysical and geometric properties).,
-       Traits class defining atoms traits (biophysical and geometric properties).
-       }
-    */
-    template <class Annotations = void>
-    struct T_Atom_with_flat_info_and_annotations_traits_epeck :
-      public T_Atom_with_flat_info_and_annotations_traits<CGAL::Exact_predicates_exact_constructions_kernel,
-					     ESBTL::Default_system_items,
-					     Annotations>
-    {
-    };
-
-    /**
-       \sbl_add_package_main_class{ParticleTraits, Atom_with_flat_info_and_annotations_traits_epick,
-       Traits class defining atoms traits (biophysical and geometric properties).,
-       Traits class defining atoms traits (biophysical and geometric properties).
-       }
-    */
-    struct Atom_with_flat_info_and_annotations_traits_epick :
-      public T_Atom_with_flat_info_and_annotations_traits<CGAL::Exact_predicates_inexact_constructions_kernel,
-					     ESBTL::Default_system_items>
-    {
-      typedef SBL::Models::T_Dynamic_annotator_for_atoms<>   Dynamic_annotator;
-
-      typedef SBL::Models::T_Particle_annotator_collector
-      <T_Atom_with_flat_info_and_annotations_traits<CGAL::Exact_predicates_inexact_constructions_kernel,
-				       ESBTL::Default_system_items>::Annotator_default,
-       Dynamic_annotator>                                     Annotator_default;
-    };
-
-    /**
-       \sbl_add_package_main_class{ParticleTraits, T_Atom_with_flat_info_and_annotations_traits_epick,
-       Traits class defining atoms traits (biophysical and geometric properties).,
-       Traits class defining atoms traits (biophysical and geometric properties).
-       }
-    */
-    template <class Annotations = void>
-    struct T_Atom_with_flat_info_and_annotations_traits_epick :
-      public T_Atom_with_flat_info_and_annotations_traits<CGAL::Exact_predicates_inexact_constructions_kernel,
-					     ESBTL::Default_system_items,
-					     Annotations>
-    {
-    };
-
   }//end namespace Models
+
   namespace IO
   {
 
     template <class Dummy, class FT, class Annotations> 
-    struct Molecular_draw<T_VMD_drawer<Dummy>, SBL::Models::T_Particle_with_annotations<SBL::Models::T_Atom_with_flat_info<FT>, Annotations> >
+    class Molecular_draw<T_VMD_drawer<Dummy>, SBL::Models::T_Particle_with_annotations<SBL::Models::T_Atom_with_flat_info<FT>, Annotations> >
     {
-
+    public:
       inline Molecular_draw(T_VMD_drawer<Dummy>& drawer, const SBL::Models::T_Particle_with_annotations<SBL::Models::T_Atom_with_flat_info<FT>, Annotations>& p)
       {
 	std::ostringstream selection;
@@ -271,8 +176,9 @@ namespace SBL
     };
 
     template <class Dummy, class FT, class Annotations> 
-    struct Molecular_draw<T_PyMOL_drawer<Dummy>, SBL::Models::T_Particle_with_annotations<SBL::Models::T_Atom_with_flat_info<FT>, Annotations> >
+    class Molecular_draw<T_PyMOL_drawer<Dummy>, SBL::Models::T_Particle_with_annotations<SBL::Models::T_Atom_with_flat_info<FT>, Annotations> >
     {
+    public:
       inline Molecular_draw(T_PyMOL_drawer<Dummy>& drawer, const SBL::Models::T_Particle_with_annotations<SBL::Models::T_Atom_with_flat_info<FT>, Annotations>& p)
       {
 	drawer << "if ('selection' in locals() or 'selection' in globals()) and selection != None:\n";

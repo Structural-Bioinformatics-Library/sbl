@@ -7,7 +7,7 @@
 
 //! [models-definition]
 //! [annotators]
-typedef SBL::Models::Atom_with_flat_info_and_annotations_traits_epick               Particle_traits;
+typedef SBL::Models::T_Atom_with_flat_info_and_annotations_traits<>                 Particle_traits;
 typedef Particle_traits::Annotator_default                                          Particle_annotator;
 //! [annotators]
 

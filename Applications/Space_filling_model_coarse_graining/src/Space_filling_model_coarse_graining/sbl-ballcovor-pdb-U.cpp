@@ -6,7 +6,7 @@
 #include "Space_filling_model_coarse_graining_traits.hpp"
 #include "Space_filling_model_coarse_graining_workflow.hpp"
 
-typedef SBL::Models::Atom_with_flat_info_and_annotations_traits_epick         Particle_traits;
+typedef SBL::Models::T_Atom_with_flat_info_and_annotations_traits<>   Particle_traits;
 typedef Particle_traits::Annotator_default                            Particle_annotator;
 typedef Particle_traits::Molecular_system                             Molecular_system;
 typedef SBL::Models::T_PDB_file_loader<Molecular_system>              Molecular_geometry_loader;

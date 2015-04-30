@@ -68,10 +68,10 @@ namespace SBL
        \tparam GeometricRepresentation 3D geometric representation of the particle (default is a 3D weighted point)
        }
     */
-    template <class GeometricKernel, class GeometricRepresentation = CGAL::Weighted_point<typename GeometricKernel::Point_3, typename GeometricKernel::FT> >
-    struct T_Geometric_particle_traits 
+    template <class GeometricKernel = CGAL::Exact_predicates_inexact_constructions_kernel,
+	      class GeometricRepresentation = CGAL::Weighted_point<typename GeometricKernel::Point_3, typename GeometricKernel::FT> >
+    class T_Geometric_particle_traits 
     {
-
     public:
 
       typedef T_Geometric_particle_traits<GeometricKernel, GeometricRepresentation>    Self;
@@ -84,19 +84,20 @@ namespace SBL
       typedef SBL::Models::No_particle_annotator                                       Annotator_default;
 
       //! \brief Functor returning a weighted point representing the atom.
-      struct Get_geometric_representation
+      class Get_geometric_representation
       {
 
       public:
 
-	inline const GeometricRepresentation& operator()(const Particle_type& A)const
+	template <class ParticleType>
+	inline const GeometricRepresentation& operator()(const ParticleType& A)const
 	{	
 	  return A;
 	}
 
-      };//end struct Get_geometric_representation
+      };//end class Get_geometric_representation
 
-    };//end struct T_Geoemtric_particle_traits
+    };//end class T_Geoemtric_particle_traits
     //! [concept-particle-traits]
 
   }//end namespace Models

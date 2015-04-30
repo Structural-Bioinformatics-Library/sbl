@@ -18,8 +18,8 @@ struct SSE_annotation
 };
   
 //Make a particle type with default annotations (name, radius and optional annotations) and SSE annotations
-typedef SBL::Models::T_Atom_with_hierarchical_info_and_annotations_traits_epick<SSE_annotation>Particle_traits;
-typedef Particle_traits::Particle_type                                                         Particle_type;
+typedef SBL::Models::T_Atom_with_hierarchical_info_and_annotations_traits<SSE_annotation>Particle_traits;
+typedef Particle_traits::Particle_type                                                   Particle_type;
 //! [annotations]
 
 //! [annotators]

@@ -9,6 +9,8 @@
 
 \tableofcontents
 
+\toblue{the following should be move in PDB loader ???}
+
 \sbl_begin{blue}
 Important Note about hetero atoms: When dealing with hetero
 atoms, these ones may be associated to a chain. If the chain is
@@ -179,48 +181,100 @@ is an example of such a specification file:
 \section sec-MolecularSystemLabelsTraits-developer Using existing SBL Models for New Applications
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
+In this section, the existing models of
+\sbl_ref_package{MolecularSystemLabelsTraits} are discussed. These
+models are divided in two groups: the models that are typically used
+for partners specification and the ones for mediators
+specification. There is also one model for representing extra
+particles, namely SBL::Models::Extra_labels_traits, that provides one
+label "X" for all extra particles. We also discuss how to combine
+partner, mediator and extra specification.
+
+\subsection sec-MolecularSystemLabelsTraits-developer-partners Partner Labels Traits
+
+The provided models of \sbl_ref_package{MolecularSystemLabelsTraits} are:
+
+\li SBL::Models::One_label_traits: defines a unique partner that is
+the whole molecular structure (no user specification required).
+
+\li SBL::Models::Chain_label_traits: defines one partner per chain (no
+user specification required).
+
+\li SBL::Models::AB_label_traits: defines two partners (the user must
+specify which chains are in both partners, option <em>--partner</em>).
+
+\li SBL::Models::IG_label_traits: defines one partner immunoglobulin,
+with the immunoglobulin being decomposed by its heavy and light chains
+(the user must specify which chains are the light and heavy chains, options <em>--igL</em> and <em>--igH</em>)
+
+\li SBL::Models::IGAg_label_traits: same as before but with a second
+partner that is the antigen (in addition to the previous
+specification, the user must specify which chains are in the antigen, option <em>--ag</em>).
+
+\li SBL::Models::Domain_label_traits: decomposes the input molecular
+structure as specified by the user in an input file with the option
+<em>--domain-labels</em>; the decomposition may go to a domain level,
+that is a sequence of residues.
+
+\subsection sec-MolecularSystemLabelsTraits-developer-mediators Mediator Labels Traits
+
+The provided models of \sbl_ref_package{MolecularSystemLabelsTraits} are:
+
+\li SBL::Models::Water_label_traits: defines interfacial water
+molecules as mediator particles (no user specification required).
+
+\li SBL::Models::No_label_traits: defines no mediator particle (no
+user specification required).
+
+\subsection sec-MolecularSystemLabelsTraits-developer-combine Combining Partner, Mediator and Extra Labels Traits
+
+Each model of \sbl_ref_package{MolecularSystemLabelsTraits} defines a
+class Primitive_label_classifier that has two purposes:
+
+\li loading user-defined specifications if any,
+
+\li returning the primitive system's label of a given particle.
+
+In order to combine the classifiers for partners, mediators and extra
+particles, in particular for loading their user-defined
+specifications, the \SBL provides the class
+SBL::IO::T_Primitive_labels_loader\<\sbl_tparam{PartnerLabelsTraits},
+\sbl_tparam{MediatorLabelsTraits}, \sbl_tparam{ExtraLabelsTraits}\> :
+
+\li \sbl_tparam{PartnerLabelsTraits} : the corresponding partner labels traits,
+
+\li \sbl_tparam{MediatorLabelsTraits} : the corresponding mediator labels traits (default is SBL::Models::No_label_traits),
+
+\li \sbl_tparam{ExtraLabelsTraits} : the corresponding extra labels traits (default is SBL::Models::Extra_label_traits).
 
 
-\subsection sec-MolecularSystemLabelsTraits-developer-chains Chain Label Traits
+\subsection sec-MolecularSystemLabelsTraits-developer-example-print Example: Printing the Partners' Forests
 
-The model SBL::Models::Chain_label_traits defines one partner per
-chain in the input molecule. There is no required specification on the
-command line option.
+The following example shows how to print the partners' forest in dot
+format (see \ref end-use-tuto-applis-post-graphviz):
 
-\subsection sec-MolecularSystemLabelsTraits-developer-AB AB Label Traits
+\li (i) defines all the models of
+\sbl_ref_package{MolecularSystemLabelsTraits} that will be used,
 
-The model SBL::Models::AB_label_traits defines a molecular system with
-two partners (A and B). The user has to specify which chains are in A
-and B using the command line option <em>-P</em>.
+\li (ii) defines the particle type enriched with a system's label
+(SBL::Models::T_Particle_with_system_label_traits),
 
-\subsection sec-MolecularSystemLabelsTraits-developer-IGAg IGAg Label Traits
+\li (iii) defines a traits class that contains the partners' forest type.
 
-The model SBL::Models::IGAg_label_traits defines a molecular system
-for an immunoglobulin / antigen complex, where the immunoglobulin is
-decomposed onto its heavy and light chains. The user has to specify
-which chains are in the light and heavy chains of the immunoglobulin,
-and in the antigen, using the command line options <em>--igL</em>,
-<em>--igH</em> and <em>--ag</em>
+Then, the main method consists simply to create the forest and to save
+it in a file.
 
-\subsection sec-MolecularSystemLabelsTraits-developer-domain Domain Label Traits
+\include "Molecular_structure_classifier/example_molecular_structure_traits.cpp"
 
-The model SBL::Models::Domain_label_traits defines a molecular system
-for a user defined number of partners, where each partner is a group
-of chains, and each chain may be decomposed onto domains. The user has
-to specify a specification file using the command line option
-<em>--domain-labels</em>
 
-\subsection sec-MolecularSystemLabelsTraits-developer-partners Mediators and Extra labels
+\subsection sec-MolecularSystemLabelsTraits-developer-example-load Example: Primitive Labels Loader
 
-Usually, mediators are interfacial water molecule, and extra particles
-are not considered, so that most of the programs of the applications
-using the concept \sbl_ref_package{MolecularSystemLabelsTraits} are
-using the models SBL::Models::Water_label_traits for the mediators,
-and SBL::Models::Extra_label_traits for the extra particles. When a
-program does not need to specify mediators and / or extra particle,
-the corresponding model of
-\sbl_ref_package{MolecularSystemLabelsTraits} is
-SBL::Models::No_label_traits .
+The following example shows how to classify the particles of an input
+molecule w.r.t the given system's labels.
+
+\toblue{Here, some design questions on the primitive labels loader}
+
+\include "Molecular_structure_classifier/example_molecular_structure_classifier.cpp"
 
 \section sec-MolecularSystemLabelsTraits-contributor Developing new SBL Models
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
@@ -260,15 +314,12 @@ The C++ concept \sbl_ref_package{MolecularSystemLabelsTraits} defines all the re
   \sbl_ref_package{Module_base}.
   \sbl_end{blue}
 
-
-\toblue{Explain the Loader Role and the class SBL::Models::T_Primitive_labels_loader}
-
 \subsection mol-system-label-traits-examples-one-label Example: One label
 
 The C++ model SBL::Models::One_label_traits provides one simple label. It
 does not call for any comment.
 
-\include  "SBL/Models/One_label_traits.hpp" 
+\snippet  "SBL/Models/One_label_traits.hpp" definition
 
 \subsection mol-system-label-traits-examples-ig-label Example: Hierarchy of labels
 
@@ -285,7 +336,7 @@ requirements of the Loader C++ concept, as explained in the package
 defining which are the chains in the input PDB file corresponding to
 the light and heavy chains.
 
-\include "SBL/Models/IG_label_traits.hpp" 
+\snippet "SBL/Models/IG_label_traits.hpp" definition
 
 \sbl_end_package_user_manual{MolecularSystemLabelsTraits}
 */
