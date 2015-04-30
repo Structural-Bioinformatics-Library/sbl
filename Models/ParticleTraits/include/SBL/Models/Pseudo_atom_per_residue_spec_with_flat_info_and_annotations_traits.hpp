@@ -80,20 +80,18 @@ namespace SBL
   {
 
     //List of classes
-    template <class GeometricKernel, class SystemItems, class Annotations> struct T_Pseudo_atom_per_residue_spec_with_flat_info_and_annotations_traits;
-    struct Pseudo_atom_per_residue_spec_with_flat_info_and_annotations_traits_epeck;
-    struct Pseudo_atom_per_residue_spec_with_flat_info_and_annotations_traits_epick;
+    template <class Annotations, class GeometricKernel, class SystemItems> class T_Pseudo_atom_per_residue_spec_with_flat_info_and_annotations_traits;
 
     /**
-       \sbl_add_package_internal_class{ParticleTraits,
-   
-       \struct T_Pseudo_atom_per_residue_spec_with_flat_info_and_annotations_traits
-
-       \brief Traits class defining pseudo-atoms traits (biophysical and geometric properties).
+       \sbl_add_package_main_class{ParticleTraits, T_Pseudo_atom_per_residue_spec_with_flat_info_and_annotations_traits,
+       Traits class defining pseudo-atoms traits (biophysical and geometric properties).,
+       Traits class defining pseudo-atoms traits (biophysical and geometric properties).
        }
     */
-    template <class GeometricKernel, class SystemItems, class Annotations = void>
-    struct T_Pseudo_atom_per_residue_spec_with_flat_info_and_annotations_traits : public T_Particle_with_annotations_traits
+    template <class Annotations = void, 
+	      class GeometricKernel = CGAL::Exact_predicates_inexact_constructions_kernel, 
+	      class SystemItems = ESBTL::System_items_with_coarse_grain>
+    class T_Pseudo_atom_per_residue_spec_with_flat_info_and_annotations_traits : public T_Particle_with_annotations_traits
     <T_Pseudo_atom_per_residue_spec_with_flat_info_traits<GeometricKernel, SystemItems>, 
      T_Name_and_radius_annotations<typename GeometricKernel::FT,  
 				   typename SBL::Models::T_Dynamic_annotator_for_residues<>::template T_Annotations_with_dynamic<Annotations> > >
@@ -102,8 +100,7 @@ namespace SBL
     public:
 
       typedef T_Pseudo_atom_per_residue_spec_with_flat_info_and_annotations_traits
-      <GeometricKernel, SystemItems, 
-       T_Name_and_radius_annotations<typename GeometricKernel::FT, Annotations> >                                Self;
+      <Annotations, GeometricKernel, SystemItems>                                                                 Self;
 
       typedef T_Particle_with_annotations_traits
       <T_Pseudo_atom_per_residue_spec_with_flat_info_traits<GeometricKernel, SystemItems>, 
@@ -119,10 +116,10 @@ namespace SBL
        <Name_annotator, Radius_annotator>                                                                         Name_and_radius_annotator;
 
       typedef SBL::Models::T_Particle_annotator_collector
-       <Name_and_radius_annotator, Dynamic_annotator>                                                             Annotator_default;
+       <Name_and_radius_annotator, Dynamic_annotator>                                                             Annotator_default;     
 
       //! \brief Functor returning a weighted point representing the coarse atom.
-      struct Get_geometric_representation
+      class Get_geometric_representation
       {
     
       public:
@@ -135,48 +132,27 @@ namespace SBL
 
       public:
 
-	Weighted_point operator()(const typename Base::Particle_type& P)const
+	template <class ParticleType>
+	Weighted_point operator()(const ParticleType& P)const
 	{
 	  FT w = P.get_annotations().radius;
 	  w *= w;
+	  std::cout << w << std::endl;
 	  return Weighted_point(Point_3(P.x(), P.y(), P.z()), w);
 	}
 
-      };//end struct Get_geometric_representation
+      };//end class Get_geometric_representation
 
     };//end class T_Pseudo_atom_per_residue_spec_with_flat_info_and_annotations_traits
-
-    /**
-       \sbl_add_package_main_class{ParticleTraits, Pseudo_atom_per_residue_spec_with_flat_info_and_annotations_traits_epeck,
-       Traits class defining pseudo-atoms traits (biophysical and geometric properties).,
-       Traits class defining pseudo-atoms traits (biophysical and geometric properties).
-       }
-    */
-    struct Pseudo_atom_per_residue_spec_with_flat_info_and_annotations_traits_epeck
-      : public T_Pseudo_atom_per_residue_spec_with_flat_info_and_annotations_traits<CGAL::Exact_predicates_exact_constructions_kernel,
-					      ESBTL::System_items_with_coarse_grain>
-    {
-    };
-
-    /**
-       \sbl_add_package_main_class{ParticleTraits, Pseudo_atom_per_residue_spec_with_flat_info_and_annotations_traits_epick,
-       Traits class defining pseudo-atoms traits (biophysical and geometric properties).,
-       Traits class defining pseudo-atoms traits (biophysical and geometric properties).
-       }
-    */
-    struct Pseudo_atom_per_residue_spec_with_flat_info_and_annotations_traits_epick
-      : public T_Pseudo_atom_per_residue_spec_with_flat_info_and_annotations_traits<CGAL::Exact_predicates_inexact_constructions_kernel,
-					      ESBTL::System_items_with_coarse_grain>
-    {
-    };
 
   }//end namespace Models
 
   namespace IO
   {
     template <class Dummy, class FT, class Annotations>
-    struct Molecular_draw<T_VMD_drawer<Dummy>, SBL::Models::T_Particle_with_annotations<SBL::Models::T_Pseudo_atom_per_residue_spec_with_flat_info<FT>, Annotations> >
+    class Molecular_draw<T_VMD_drawer<Dummy>, SBL::Models::T_Particle_with_annotations<SBL::Models::T_Pseudo_atom_per_residue_spec_with_flat_info<FT>, Annotations> >
     {
+    public:
       inline Molecular_draw(T_VMD_drawer<Dummy>& drawer, const SBL::Models::T_Particle_with_annotations<SBL::Models::T_Pseudo_atom_per_residue_spec_with_flat_info<FT>, Annotations>& p)
       {
 	double x = CGAL::to_double(p.x());
@@ -189,8 +165,9 @@ namespace SBL
     };
 
     template <class Dummy, class FT, class Annotations>
-    struct Molecular_draw<T_PyMOL_drawer<Dummy>, SBL::Models::T_Particle_with_annotations<SBL::Models::T_Pseudo_atom_per_residue_spec_with_flat_info<FT>, Annotations> >
+    class Molecular_draw<T_PyMOL_drawer<Dummy>, SBL::Models::T_Particle_with_annotations<SBL::Models::T_Pseudo_atom_per_residue_spec_with_flat_info<FT>, Annotations> >
     {
+    public:
       inline Molecular_draw(T_PyMOL_drawer<Dummy>& drawer, const SBL::Models::T_Particle_with_annotations<SBL::Models::T_Pseudo_atom_per_residue_spec_with_flat_info<FT>, Annotations>& p)
       {
 	double x = CGAL::to_double(p.x());

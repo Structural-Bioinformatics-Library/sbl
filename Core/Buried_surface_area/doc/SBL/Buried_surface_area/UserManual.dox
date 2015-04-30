@@ -251,7 +251,7 @@ modules:
 
 \li SBL::Models::T_PDB_file_loader for loading the input molecular model,
 
-\li SBL::Models::T_Primitive_labels_loader for loading the specifications on the systems' labels,
+\li SBL::IO::T_Primitive_labels_loader for loading the specifications on the systems' labels,
 
 \li SBL::Models::T_Particle_annotator_collector for eventually loading annotations related to name and radius of the atoms, and annotating them,
 

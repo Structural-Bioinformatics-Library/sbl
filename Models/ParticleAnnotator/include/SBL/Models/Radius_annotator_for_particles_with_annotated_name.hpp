@@ -223,7 +223,7 @@ namespace SBL
 
        \tparam NT Number type used for representing the radius.
 
-       \tparam SetRadius Functor setting the radius of an inpu particle
+       \tparam SetRadius Functor setting the radius of an input particle
        }
     */
     template <class NT = double, class SetRadius = Radius_annotator_for_particles_with_annotated_name_setter_default>
@@ -262,7 +262,7 @@ namespace SBL
       inline bool set_options(boost::program_options::options_description& options)const
       {
 	options.add_options()
-	  ("atomic-group-radii",boost::program_options::value<std::string>(&Self::s_radii_file_name),"Atomic group radii file name")
+	  ("group-radii",boost::program_options::value<std::string>(&Self::s_radii_file_name),"Group radii file name")
 	  ("radius-water", 
 	   boost::program_options::value<double>(&Self::s_radius_water)->default_value(1.4), 
 	   "Radius of the water probe for SAS model (default is 1.4).");

@@ -9,11 +9,11 @@
 
 
 
-typedef SBL::Models::Atom_with_flat_info_and_annotations_traits_epick              Particle_traits_base;
+typedef SBL::Models::T_Atom_with_flat_info_and_annotations_traits<>        Particle_traits_base;
 typedef SBL::Models::AB_label_traits                                       Partner_labels_traits;
 typedef SBL::Models::Water_label_traits                                    Mediator_labels_traits;
 typedef Particle_traits_base::Annotator_default                            Particle_annotator;
-typedef Particle_traits_base::Atom_with_flat_infos_builder                        Particles_builder;
+typedef Particle_traits_base::Atom_with_flat_infos_builder                 Particles_builder;
 
 typedef T_Space_filling_model_interface_traits<Particle_traits_base,
 					       Partner_labels_traits,

@@ -90,11 +90,10 @@ namespace SBL
   {
     
     /**
-       \sbl_add_package_internal_class{ParticleTraits,
+       \sbl_add_package_main_class{ParticleTraits,T_Particle_with_system_label_traits,
+       Model of ParticleTraits for defining particles with a system\'s label.,
 
-       \struct T_Particle_with_system_label_traits
-
-       \brief  Model of ParticleTraits for defining particles with a system\'s label.
+       \details ...
 
        \tparam ParticleTraitsBase Base model of \sbl_ref_package{ParticleTraits}.
 
@@ -112,7 +111,7 @@ namespace SBL
 	      class MediatorLabelsTraits = SBL::Models::No_label_traits, 
 	      class ExtraLabelsTraits = SBL::Models::Extra_label_traits,
 	      bool IsSerializedLabel = false>
-    struct T_Particle_with_system_label_traits : public ParticleTraitsBase
+    class T_Particle_with_system_label_traits : public ParticleTraitsBase
     {
 
     public:

@@ -14,7 +14,7 @@
 #include <SBL/Models/Radius_annotator_for_particles_with_annotated_name.hpp>
 #include <SBL/Models/Name_annotator_for_atoms.hpp>
 
-#include <SBL/Models/Primitive_labels_loader.hpp>
+#include <SBL/IO/Primitive_labels_loader.hpp>
 //Alpha-complex
 #include <SBL/CSB/Alpha_complex_of_molecular_model.hpp>
 //Structure classifier
@@ -40,7 +40,7 @@ public:
   typedef SBL::Models::T_Particle_annotator_collector<Name_annotator, Radius_annotator>          Annotations_loader;
 
   typedef SBL::Models::T_PDB_file_loader<Particle_traits::Molecular_system>       Molecular_geometry_loader;
-  typedef SBL::Models::T_Primitive_labels_loader
+  typedef SBL::IO::T_Primitive_labels_loader
   <SBL::Models::Chain_label_traits, SBL::Models::No_label_traits, 
    SBL::Models::Extra_label_traits>                                               Labels_loader;
 

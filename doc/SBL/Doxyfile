@@ -2026,6 +2026,8 @@ ALIASES                += "ESBTL{1}=<a href=\"http://esbtl.sourceforge.net\">\1<
 ALIASES                += "ESBTL=\ESBTL{ESBTL}"
 ALIASES                += "BOOST_serialization{1}=<a href=\"http://www.boost.org/doc/libs/1_58_0/libs/serialization/doc/index.html\">\1</a>"
 ALIASES                += "BOOST_serialization=\BOOST_serialization{Boost Serialization library}"
+ALIASES                += "Graphviz{1}=<a href="http://www.graphviz.org/">\1</a>"
+ALIASES                += "Graphviz=\Graphviz{Graphviz}"
 
 ##############################
 # (PUBLIC) LATEX LIKE ALIASES

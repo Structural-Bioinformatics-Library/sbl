@@ -57,8 +57,8 @@
 #include <SBL/Models/PDB_file_loader.hpp>
 #endif
 
-#ifndef _SBL_MODELS_PRIMITIVE_LABELS_LOADER_HPP_
-#include <SBL/Models/Primitive_labels_loader.hpp>
+#ifndef _SBL_IO_PRIMITIVE_LABELS_LOADER_HPP_
+#include <SBL/IO/Primitive_labels_loader.hpp>
 #endif
 
 //Requirements for modules
@@ -153,8 +153,8 @@ public:
   //! \details See \sbl_ref_package{ParticleTraits} for more details.
   typedef ParticlesBuilder                                                        Particles_builder;
 
-  //! \copydoc SBL::Models::T_Primitive_labels_loader
-  typedef SBL::Models::T_Primitive_labels_loader
+  //! \copydoc SBL::IO::T_Primitive_labels_loader
+  typedef SBL::IO::T_Primitive_labels_loader
   <PartnerLabelTraits, SBL::Models::Water_label_traits, 
    SBL::Models::No_label_traits>                                                  Labels_loader;
 

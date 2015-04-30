@@ -22,8 +22,8 @@
 //                 Tom Dreyfus <tom.dreyfus@inria.fr>
 //                
 //                
-#ifndef _SBL_MODELS_PRIMITIVE_LABELS_LOADER_HPP_
-#define _SBL_MODELS_PRIMITIVE_LABELS_LOADER_HPP_
+#ifndef _SBL_IO_PRIMITIVE_LABELS_LOADER_HPP_
+#define _SBL_IO_PRIMITIVE_LABELS_LOADER_HPP_
 
 /** \file Primitive_labels_loader.hpp
    \brief  Loader for systems' labels specification.
@@ -56,7 +56,7 @@
 namespace SBL
 {
 
-  namespace Models
+  namespace IO
   {
 
     //List of classes
@@ -303,7 +303,7 @@ namespace SBL
     T_Primitive_labels_loader<PartnerLabelsTraits, MediatorLabelsTraits, ExtraLabelsTraits>::
     get_name(void)const
     {
-      return "SBL::Models::T_Primitive_labels_loader";
+      return "SBL::IO::T_Primitive_labels_loader";
     }
   
     template <class PartnerLabelsTraits, class MediatorLabelsTraits, class ExtraLabelsTraits>
@@ -318,7 +318,7 @@ namespace SBL
       return options;
     }
 
-  }//end namespace Models
+  }//end namespace IO
 
 }//end namespace SBL
 

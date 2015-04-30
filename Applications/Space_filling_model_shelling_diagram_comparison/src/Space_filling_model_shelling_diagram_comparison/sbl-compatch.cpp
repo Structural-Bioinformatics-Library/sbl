@@ -5,7 +5,7 @@
 #include "Space_filling_model_shelling_diagram_comparison_traits.hpp"
 #include "Space_filling_model_shelling_diagram_comparison_workflow.hpp"
 
-typedef SBL::Models::Atom_with_flat_info_and_annotations_traits_epick                                Particle_traits;
+typedef SBL::Models::T_Atom_with_flat_info_and_annotations_traits<>                Particle_traits;
 
 
 typedef T_Space_filling_model_shelling_diagram_comparison_traits<Particle_traits>  Traits;

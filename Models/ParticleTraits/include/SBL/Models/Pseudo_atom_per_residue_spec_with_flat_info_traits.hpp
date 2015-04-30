@@ -86,9 +86,7 @@ namespace SBL
 
     //List of classes
     template <class NT> class T_Pseudo_atom_per_residue_spec_with_flat_info;
-    template <class GeometricKernel, class SystemItems> struct T_Pseudo_atom_per_residue_spec_with_flat_info_traits;
-    struct Pseudo_atom_per_residue_spec_with_flat_info_traits_epeck;
-    struct Pseudo_atom_per_residue_spec_with_flat_info_traits_epick;
+    template <class GeometricKernel, class SystemItems> class T_Pseudo_atom_per_residue_spec_with_flat_info_traits;
 
 
 
@@ -436,15 +434,14 @@ namespace SBL
     unsigned T_Pseudo_atom_per_residue_spec_with_flat_info<FT>::s_count = 0;
 
     /**
-       \sbl_add_package_internal_class{ParticleTraits,
-   
-       \struct T_Pseudo_atom_per_residue_spec_with_flat_info_traits
-
-       \brief Traits class defining pseudo-atoms traits (biophysical and geometric properties).
+       \sbl_add_package_main_class{ParticleTraits, T_Pseudo_atom_per_residue_spec_with_flat_info_traits,
+       Traits class defining pseudo-atoms traits (biophysical and geometric properties).,
+       Traits class defining pseudo-atoms traits (biophysical and geometric properties).
        }
     */
-    template <class GeometricKernel, class SystemItems>
-    struct T_Pseudo_atom_per_residue_spec_with_flat_info_traits
+    template <class GeometricKernel = CGAL::Exact_predicates_inexact_constructions_kernel, 
+	      class SystemItems = ESBTL::Default_system_items>
+    class T_Pseudo_atom_per_residue_spec_with_flat_info_traits
     {
 
     public:
@@ -469,7 +466,7 @@ namespace SBL
       typedef T_Pseudo_atom_per_residue_spec_with_flat_info<FT>                  Particle_type;
 
       //! \brief Functor returning a weighted point representing the atom.
-      struct Get_geometric_representation
+      class Get_geometric_representation
       {
 
       public:
@@ -478,27 +475,25 @@ namespace SBL
 
       public:
 
-	template <class ParticleBase>
-	inline Point_3 operator()(const ParticleBase& A)const
+	template <class ParticleType>
+	inline Point_3 operator()(const ParticleType& A)const
 	{	
 	  return Point_3(A.x(), A.y(), A.z());
 	}
 
       };//end struct Get_geometric_representation
 
-      struct Pseudo_atom_per_residue_spec_with_flat_infos_one_barycenter_builder
+      class Pseudo_atom_per_residue_spec_with_flat_infos_one_barycenter_builder
       {
+      public:
 
 	template <class OutputIterator>
-	inline OutputIterator operator()(typename Molecular_system::Model& model,
-					 OutputIterator out)const
+	inline OutputIterator operator()(typename Molecular_system::Model& model, OutputIterator out)const
 	{
 	  ESBTL::Coarse_creator_closest_to_barycenter<typename Molecular_system::Residue, 
 						      typename Geometric_kernel::FT> creator;
   
-	  for(typename Molecular_system::Model::Residues_iterator 
-		it = model.residues_begin();
-	      it != model.residues_end(); it++)
+	  for(typename Molecular_system::Model::Residues_iterator it = model.residues_begin(); it != model.residues_end(); it++)
 	    if(it->residue_name().compare("HOH") != 0)
 	      it->create_coarse_atoms(creator);
 	  out = std::copy(ESBTL::coarse_atoms_begin(model), ESBTL::coarse_atoms_end(model), out);
@@ -507,18 +502,16 @@ namespace SBL
     
       };//end struct Pseudo_atom_per_residue_spec_with_flat_infos_one_barycenter_builder
 
-      struct Pseudo_atom_per_residue_spec_with_flat_infos_two_barycenters_builder
+      class Pseudo_atom_per_residue_spec_with_flat_infos_two_barycenters_builder
       {
+      public:
     
 	template <class OutputIterator>
-	inline OutputIterator operator()(typename Molecular_system::Model& model,
-					 OutputIterator out)const
+	inline OutputIterator operator()(typename Molecular_system::Model& model, OutputIterator out)const	
 	{
 	  ESBTL::Coarse_creator_two_barycenters<typename Molecular_system::Residue> creator;
   
-	  for(typename Molecular_system::Model::Residues_iterator 
-		it = model.residues_begin();
-	      it != model.residues_end(); it++)
+	  for(typename Molecular_system::Model::Residues_iterator it = model.residues_begin(); it != model.residues_end(); it++)
 	    it->create_coarse_atoms(creator);
 	  out = std::copy(ESBTL::coarse_atoms_begin(model), ESBTL::coarse_atoms_end(model), out);
 	  return out;
@@ -528,87 +521,16 @@ namespace SBL
   
     };//end struct T_Pseudo_atom_per_residue_spec_with_flat_info_traits
 
-    /**
-       \sbl_add_package_main_class{ParticleTraits, Pseudo_atom_per_residue_spec_with_flat_info_traits_epeck,
-       Traits class defining pseudo-atoms traits (biophysical and geometric properties).,
-       Traits class defining pseudo-atoms traits (biophysical and geometric properties).
-       }
-    */
-    struct Pseudo_atom_per_residue_spec_with_flat_info_traits_epeck
-      : public T_Pseudo_atom_per_residue_spec_with_flat_info_traits<CGAL::Exact_predicates_exact_constructions_kernel,
-				    ESBTL::System_items_with_coarse_grain>
-    {
-    };
-
-    /**
-       \sbl_add_package_main_class{ParticleTraits, Pseudo_atom_per_residue_spec_with_flat_info_traits_epick,
-       Traits class defining pseudo-atoms traits (biophysical and geometric properties).,
-       Traits class defining pseudo-atoms traits (biophysical and geometric properties).
-       }
-    */
-    struct Pseudo_atom_per_residue_spec_with_flat_info_traits_epick
-      : public T_Pseudo_atom_per_residue_spec_with_flat_info_traits<CGAL::Exact_predicates_inexact_constructions_kernel,
-				    ESBTL::System_items_with_coarse_grain>
-    {
-    };
-
   }//end namespace Models
 
   namespace IO
   {
 
-    template <class Dummy>
-    struct Molecular_draw<T_VMD_drawer<Dummy>, SBL::Models::Pseudo_atom_per_residue_spec_with_flat_info_traits_epick::Particle_type>
+    template <class Dummy, class FT>
+    class Molecular_draw<T_VMD_drawer<Dummy>, SBL::Models::T_Pseudo_atom_per_residue_spec_with_flat_info<FT> >
     {
-      inline Molecular_draw(T_VMD_drawer<Dummy>& drawer, const SBL::Models::Pseudo_atom_per_residue_spec_with_flat_info_traits_epick::Particle_type& p)
-      {
-	double x = CGAL::to_double(p.x());
-	double y = CGAL::to_double(p.y());
-	double z = CGAL::to_double(p.z());
-	drawer << "graphics top sphere {" << x << " " << y << " " << z 
-	       << "} radius " << drawer.get_vertex_radius() << " resolution " << drawer.get_vertex_resolution()
-	       << "\n";
-      }
-      template <class InputIterator>
-      inline Molecular_draw(T_VMD_drawer<Dummy>& drawer, const std::pair<InputIterator, InputIterator>& range)
-      {	
-	drawer << "set numr [molinfo top get numreps]\n";
-	drawer << "set n [expr $numr -1]\n";
-	drawer << "mol modselect $n top none\n";
-	for(InputIterator it = range.first; it != range.second; it++)
-	  drawer << *it;
-      }
-    };
-
-    template <class Dummy>
-    struct Molecular_draw<T_PyMOL_drawer<Dummy>, SBL::Models::Pseudo_atom_per_residue_spec_with_flat_info_traits_epick::Particle_type>
-    {
-      inline Molecular_draw(T_PyMOL_drawer<Dummy>& drawer, const SBL::Models::Pseudo_atom_per_residue_spec_with_flat_info_traits_epick::Particle_type& p)
-      {
-	double x = CGAL::to_double(p.x());
-	double y = CGAL::to_double(p.y());
-	double z = CGAL::to_double(p.z());
-	drawer << "cgolist = [COLOR, " << drawer.get_default_color().template get<0>() << ", " << drawer.get_default_color().template get<1>() << ", " << drawer.get_default_color().template get<2>() << ", BEGIN, POINTS, VERTEX, " << x << ", " << y << ", " << z << ", END]\n";
-      }
-      template <class InputIterator>
-      inline Molecular_draw(T_PyMOL_drawer<Dummy>& drawer, const std::pair<InputIterator, InputIterator>& range)
-      {	
-	drawer << "cgolist = [COLOR, " << drawer.get_default_color().template get<0>() << ", " << drawer.get_default_color().template get<1>() << ", " << drawer.get_default_color().template get<2>()  << ", BEGIN, POINTS";
-	for(InputIterator it = range.first; it != range.second; it++)
-	  { 
-	    double x = CGAL::to_double((*it).x());
-	    double y = CGAL::to_double((*it).y());
-	    double z = CGAL::to_double((*it).z());
-	    drawer << ", VERTEX, " << x << ", " << y << ", " << z;
-	  }
-	drawer << ", END]\n";
-      }
-    };
-
-    template <class Dummy>
-    struct Molecular_draw<T_VMD_drawer<Dummy>, SBL::Models::Pseudo_atom_per_residue_spec_with_flat_info_traits_epeck::Particle_type>
-    {
-      inline Molecular_draw(T_VMD_drawer<Dummy>& drawer, const SBL::Models::Pseudo_atom_per_residue_spec_with_flat_info_traits_epeck::Particle_type& p)
+    public:
+      inline Molecular_draw(T_VMD_drawer<Dummy>& drawer, const SBL::Models::T_Pseudo_atom_per_residue_spec_with_flat_info<FT>& p)
       {
 	double x = CGAL::to_double(p.x());
 	double y = CGAL::to_double(p.y());
@@ -619,22 +541,21 @@ namespace SBL
       }
     };
 
-    template <class Dummy>
-    struct Molecular_draw<T_PyMOL_drawer<Dummy>, SBL::Models::Pseudo_atom_per_residue_spec_with_flat_info_traits_epeck::Particle_type>
+    template <class Dummy, class FT>
+    class Molecular_draw<T_PyMOL_drawer<Dummy>, SBL::Models::T_Pseudo_atom_per_residue_spec_with_flat_info<FT> >
     {
-      inline Molecular_draw(T_PyMOL_drawer<Dummy>& drawer, const SBL::Models::Pseudo_atom_per_residue_spec_with_flat_info_traits_epeck::Particle_type& p)
+    public:
+      inline Molecular_draw(T_PyMOL_drawer<Dummy>& drawer, const SBL::Models::T_Pseudo_atom_per_residue_spec_with_flat_info<FT>& p)
       {
 	double x = CGAL::to_double(p.x());
 	double y = CGAL::to_double(p.y());
 	double z = CGAL::to_double(p.z());
 	drawer << "if ('cgolist' in locals() or 'cgolist' in globals()) and cgolist != None:\n";
-	drawer << "if 'cgolist' in locals() or 'cgolist' in globals():\n";
-	drawer << "   cgolist.extend([VERTEX, " << x << ", " << y << ", " << z << "])\n";
+	drawer << "   cgolist.extend([BEGIN, POINTS, VERTEX, " << x << ", " << y << ", " << z << ", END])\n";
 	drawer << "else:\n";
-	drawer << "   cgolist = [COLOR, " << drawer.get_default_color().template get<0>() << ", " << drawer.get_default_color().template get<1>() << ", " << drawer.get_default_color().template get<2>() << ", BEGIN, POINTS, VERTEX, " << x << ", " << y << ", " << z << "]\n";
+	drawer << "   cgolist = ([COLOR, " << drawer.get_default_color().template get<0>() << ", " << drawer.get_default_color().template get<1>() << ", " << drawer.get_default_color().template get<2>() << ", BEGIN, POINTS, VERTEX, " << x << ", " << y << ", " << z << ", END])\n";
       }
     };
-    
 
   }//end namespace IO
 

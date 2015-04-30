@@ -48,8 +48,8 @@
 #include <SBL/Models/PDB_file_loader.hpp>
 #endif
 
-#ifndef _SBL_MODELS_PRIMITIVE_LABELS_LOADER_HPP_
-#include <SBL/Models/Primitive_labels_loader.hpp>
+#ifndef _SBL_IO_PRIMITIVE_LABELS_LOADER_HPP_
+#include <SBL/IO/Primitive_labels_loader.hpp>
 #endif
 
 //Requirements for modules
@@ -132,8 +132,8 @@ struct T_Space_filling_model_shelling_diagram_surface_encoding_traits
   //! \details See \sbl_ref_package{ParticleTraits} for more details.
   typedef ParticlesBuilder                                                        Particles_builder;
 
-  //! \copydoc SBL::Models::T_Primitive_labels_loader
-  typedef SBL::Models::T_Primitive_labels_loader
+  //! \copydoc SBL::IO::T_Primitive_labels_loader
+  typedef SBL::IO::T_Primitive_labels_loader
   <PartnerLabelsTraits, MediatorLabelsTraits>                                     Labels_loader;
 
   //! Traits class defining the type of system's labels for the partners following the concept \sbl_ref_package{MolecularSystemLabelsTraits}.

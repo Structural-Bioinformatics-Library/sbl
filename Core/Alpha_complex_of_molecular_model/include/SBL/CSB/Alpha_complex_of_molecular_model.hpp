@@ -632,7 +632,8 @@ namespace SBL
     T_Triangulation_of_molecular_model<ParticleTraits, TAlphaComplexVertexBase, TAlphaComplexCellBase>::
     insert(typename ParticleTraits::Particle_type& p)
     {
-      Particle_vertex_handle v = Base::insert(this->m_get_geometric_rep(p));
+      typename Base::Point point = this->m_get_geometric_rep(p);
+      Particle_vertex_handle v = Base::insert(point);
       if(this->is_vertex(v))
 	v->set_particle(p);
       return v;
