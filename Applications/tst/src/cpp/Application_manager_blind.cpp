@@ -1993,7 +1993,10 @@ void Application_manager_blind::drift_detection_application() {
         //build trees 
         
         ///TODO: make a copy from first segment of pc to pcz to pass to buildTrees
-        pcz.copyFrom(pc,max_z_samples);
+        //pcz.copyFrom(pc,max_z_samples);
+        pcz.copyFrom(pcD,max_z_samples,shift);
+        
+        
         ctw2.buildTrees(res,pcz,iter_max,delta,split_size_threshold);
   
         shift = ctw2.driftTest(pc, ofs,window_size,buffer_size,P0Dist,alpha,shift);

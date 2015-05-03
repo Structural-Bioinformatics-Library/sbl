@@ -324,7 +324,8 @@ public:
   std::vector<size_type> resizeConsume(iterator it,size_type toConsume);
   
   //first erase everything, then copy from from to this
-  void copyFrom(T_point_cloud & from, size_type max_samples);
+  void copyFrom(T_point_cloud & from, size_type max_samples, size_type shift=0);
+  
   
   
 };
@@ -333,13 +334,15 @@ public:
 // Implementation
 //i===============================================================================
 
+
+
 //first erase everything, then copy from from to this
 template <class Kernel>
-void T_point_cloud<Kernel>::copyFrom(T_point_cloud<Kernel> & from, size_type max_samples){
+void T_point_cloud<Kernel>::copyFrom(T_point_cloud<Kernel> & from, size_type max_samples, size_type shift){
   points.clear();
   points.reserve(max_samples);
   
-  for(iterator it=from.get_begin();(it!=from.get_end())&&(max_samples>0);it++,max_samples--)
+  for(iterator it=from.get_begin()+shift;(it!=from.get_end())&&(max_samples>0);it++,max_samples--)
     points.push_back(*it);
   
 }
