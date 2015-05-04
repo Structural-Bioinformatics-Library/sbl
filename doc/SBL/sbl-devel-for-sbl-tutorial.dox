@@ -227,7 +227,7 @@ a dash instead of an underscore. By default, the package
 \sbl_ref_package{Space_filling_model_interface} contains the
 intervor-ABW-atomic.cpp source file.
 
-\li demos: it contains the base information for running the executable
+\li demos: it contains the base information for running the program
 files of the package. In particular, there is a data sub-directory
 containing example input files, a results sub-directory containing the
 results of the applications using the input files in the data
@@ -448,19 +448,19 @@ to the data structures of the package (e.g, output for VMD).
 \li \ref subsec-package-tests (part: \SBLC): it contains the black-box
 unit tests of the package. By unit test, we refer to a test for a
 section of functionalities.  Note that the associated CMakeLists.txt
-has to specify that the executables in this directory are tests.
+has to specify that the programs in this directory are tests.
 
 \li\ref subsec-package-examples (part: \SBLC): it contains the examples of the package.
 
 \li \ref subsec-package-src (part: \SBLA \SBLC): it contains the .cpp files for blind application
 (i.e. the command line application), and utilities 
 (i.e. short command line programs available from packages in \SBLC). Note
-that the associated CMakeLists.txt has to specify that the executables
+that the associated CMakeLists.txt has to specify that the programs
 in this directory have to be installed in a bin directory, if anyone
 was declared.
 
 \li \ref subsec-package-demos (part: \SBLA): it contains the necessary
-files for running the executable files of the applications of the
+files for running the program files of the applications of the
 corresponding package.
 
 \li \ref subsec-package-plugins (part: \SBLA): it contains the plugins for VMD and pymol.

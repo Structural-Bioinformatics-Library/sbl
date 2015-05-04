@@ -51,7 +51,7 @@ you can visualize them in the shell using the completion or the
 \endverbatim
 
 The name after <em>sbl-</em> corresponds to the generic name of the
-application: all the binaries starting with this same prefix solve the
+application: all the programs starting with this same prefix solve the
 same problem. For example <em>sbl-vorlume-txt.exe</em> and
 <em>sbl-vorlume-pdb.exe</em> compute the surface area and the volume
 of the input. The suffix indicates for which C++ model the application is

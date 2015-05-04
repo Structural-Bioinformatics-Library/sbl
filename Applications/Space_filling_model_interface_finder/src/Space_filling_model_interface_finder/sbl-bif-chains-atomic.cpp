@@ -1,4 +1,4 @@
-//! \sbl_add_executable_to_Applications{sbl-bif-chains-atomic.exe, List all water mediated binary interfaces between chains of an input molecular complex, Space_filling_model_interface_finder}
+//! \sbl_add_program_to_Applications{sbl-bif-chains-atomic.exe, List all water mediated binary interfaces between chains of an input molecular complex, Space_filling_model_interface_finder}
 
 #include "Space_filling_model_interface_finder_traits.hpp"
 #include "Space_filling_model_interface_finder_workflow.hpp"

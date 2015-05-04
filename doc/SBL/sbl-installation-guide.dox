@@ -210,7 +210,7 @@ set to ON) and copy the following targets:
 
 \li the Python source code of Python packages into /usr/lib/python,
 
-\li the compiled binaries and python scripts into /usr/bin,
+\li the compiled programs and python scripts into /usr/bin,
 
 \li the cmake files of the library into /usr/share/cmake,
 
@@ -266,7 +266,7 @@ the sources of the examples or installed (in /usr/share/doc).
 
 \subsection install-advanced-compile-mode Debug vs Release
 
-It is possible to compile the binaries in Debug or in Release mode
+It is possible to compile the programs in Debug or in Release mode
 using the cmake variable CMAKE_BUILD_TYPE. However, since the \SBL
 library is only made of headers and programs, we recommend the Debug
 mode only for the developers. For compiling in Debug mode, one can run

@@ -162,7 +162,7 @@ typedefs warning) if compiling in debug mode,
 cmake variable <em>BUILD_STATIC_TYPE</em> was defined and set to
 <em>ON</em>.
 
-\subsection devel-with-sbl-compile-create Creating an executable
+\subsection devel-with-sbl-compile-create Creating an program
 
 We provide two methods for creating a program using the \SBL library:
 
@@ -172,10 +172,10 @@ all other optional arguments are other source files (<em>.cpp</em>)
 required for compiling the main source file.
 
 \li <em>create_sbl_application</em> : it does the same, but in
-addition offers the possibility to install the resulting binary, i.e
+addition offers the possibility to install the resulting program, i.e
 to copy it in a <em>bin</em> target directory.
 
-In both cases, a binary will be created with the name of the main
+In both cases, a program will be created with the name of the main
 source file, and the extension <em>.exe</em>. It is also in this
 method that all the libraries listed in <em>SBL_USE_LIBS</em> (or the
 flags in <em>SBL_COMMON_LIBS</em>) are linked.

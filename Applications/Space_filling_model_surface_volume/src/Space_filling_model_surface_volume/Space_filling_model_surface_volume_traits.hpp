@@ -83,7 +83,7 @@ struct T_Space_filling_model_surface_volume_traits;
    \tparam ParticleTraits Particle_type defined in the concept of \sbl_ref_package{ParticleTraits}
 
 
-   \tparam ParticlesContainer Type of container for paritcles used in the \eql{\alpha}-complex modulie.
+   \tparam ParticlesContainer Type of container for paritcles used in the \sbl_eql{\alpha}-complex modulie.
 
    \tparam ParticlesBuilder Functor building the input of the \sbl_eql{\alpha}-complex\, typically used when the input is a PDB file\, and one wants to use a coarse grained model derived from this PDB file; in particular\, it takes as input a file loader and a module of type SBL::Modules::T_Alpha_complex_of_molecular_model_module\, and fill the input container of particles of the module with the particles of the file loader.
 

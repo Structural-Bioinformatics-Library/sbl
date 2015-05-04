@@ -1,4 +1,4 @@
-//! \sbl_add_executable_to_Applications{sbl-bif-domains-atomic.exe, List all binary interfaces in an input molecular complex induced by loaded labels from an input file, Space_filling_model_interface_finder}
+//! \sbl_add_program_to_Applications{sbl-bif-domains-atomic.exe, List all binary interfaces in an input molecular complex induced by loaded labels from an input file, Space_filling_model_interface_finder}
 
 #include "Space_filling_model_interface_finder_traits.hpp"
 #include "Space_filling_model_interface_finder_workflow.hpp"

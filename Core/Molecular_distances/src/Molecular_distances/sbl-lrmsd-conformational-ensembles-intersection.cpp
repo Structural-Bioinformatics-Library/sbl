@@ -1,4 +1,4 @@
-//! \sbl_add_executable_to_Core{sbl-lrmsd-conformational-ensembles-intersection.exe, Compute the symmetric difference of two sets of conformations using the l-RMSD distance between the conformations (one least per input plain txt file), Molecular_distances}
+//! \sbl_add_program_to_Core{sbl-lrmsd-conformational-ensembles-intersection.exe, Compute the symmetric difference of two sets of conformations using the l-RMSD distance between the conformations (one least per input plain txt file), Molecular_distances}
 
 #include "sbl_lrmsd.hpp"
 #include <SBL/Models/Points_d_file_loader.hpp>

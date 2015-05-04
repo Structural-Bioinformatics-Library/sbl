@@ -53,7 +53,7 @@ to run batches.
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 <b> Dataset.</b> A <em>dataset</em> is a coherent collection of
-files, meant for processing by a given executable, say P.exe in the
+files, meant for processing by a given program, say P.exe in the
 sequel.
 
 <p> A dataset is identified by the directory containing it.
@@ -71,7 +71,7 @@ database.
 \subsubsection  sec-batch-manager-using-prereqs-run-specification Run Specification
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-We wish to run the executable P.exe on a dataset. Also assume that
+We wish to run the program P.exe on a dataset. Also assume that
 P.exe has a number of command-line options, complying with the
 following usual conventions:
 
@@ -105,7 +105,7 @@ specification tuples -- see section \ref sec-batch-manager-using-input.
 
 When the argument of an option is an input file, the option is termed
 an <em> Input File Option </em> (IFO). The number of IFO of an
-executable determines its <em> arity </em>. 
+program determines its <em> arity </em>. 
 
 Specifying an IFO requires three ingredients: (i) the name of the
 option, (ii) a dataset containing the possible input files of the
@@ -132,20 +132,20 @@ defining the dataset.
 to specify the name-value-pairs. We illustrate each of them with an
 example;
 
-\li <em> none </em> rule : when an executable has no IFO, there is no rule.
+\li <em> none </em> rule : when an program has no IFO, there is no rule.
 
 \verbatim 
 IFO-ASSOC-RULE none
 \endverbatim
 
-\li <em> unary </em> rule : when an executable has a unique IFO, one
+\li <em> unary </em> rule : when an program has a unique IFO, one
 name-value-pair is created for each file in an input dataset.
 
 \verbatim 
 IFO-ASSOC-RULE unary
 \endverbatim
 
-\li <em> combinatorial </em> rule : when an executable has an arity
+\li <em> combinatorial </em> rule : when an program has an arity
 \sbl_eql{k > 1} with a dataset of \sbl_eql{n \geq k} files, a \sbl_eql{k}-tuple
 of name-value-pairs is created for all \sbl_eql{\{n\choose k\}}
 possible combinations of files in the input dataset. 
@@ -154,7 +154,7 @@ possible combinations of files in the input dataset.
 IFO-ASSOC-RULE combinatorial
 \endverbatim
 
-\li <em> cartesian-product </em> rule : when an executable has an
+\li <em> cartesian-product </em> rule : when an program has an
 arity \sbl_eql{k > 1} with a dataset of \sbl_eql{n \geq k} files, a
 \sbl_eql{k}-tuple of name-value-pairs is created per run for all \sbl_eql{n^k}
 possible tuples of files in the input dataset. Note that this options
@@ -164,7 +164,7 @@ only makes sense provided that the ordering of files matters.
 IFO-ASSOC-RULE cartesian-product
 \endverbatim
 
-\li <em> common-regex </em> rule : when an executable has an arity
+\li <em> common-regex </em> rule : when an program has an arity
 \sbl_eql{k > 1}, a \sbl_eql{k}-tuple of name-value-pairs is created per run
 for all possible combination of files in the input dataset that share
 a common given regular expression.
@@ -213,7 +213,7 @@ A <em> run specification file </em> is a file specifying the IFO and
 NFO options just discussed.  Each command line of the specification
 file starts with a keyword, and there are four such keywords:
 
-\li EXECUTABLE : specifies the path to the executable to run.
+\li PROGRAM : specifies the path to the program to run.
 
 \li IFO : specifies one input file option (see section \ref
 sec-batch-manager-using-prereqs-ifo).
@@ -250,14 +250,14 @@ taking the cartesian product of the previous two ensembles.
 
 A batch yields an output directory containing the output file, the
 directory name being automatically inferred.  A default output
-directory name is given as the name of the executable without
+directory name is given as the name of the program without
 extension followed by the name of the directory of the dataset. For
-example, if on wants to run the executable <b> P.exe </b> with the
+example, if on wants to run the program <b> P.exe </b> with the
 dataset <b> data </b>, the name of the output directory will be <b>
 P-data </b>.
 
 In fact, when running a batch, the output directory is created, and
-the executable is run from this output directory.
+the program is run from this output directory.
 
 \subsubsection sec-batch-manager-using-prereqs-batch-splitting Splitting Batches
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
@@ -303,7 +303,7 @@ batch.load_dataset("input-data", ".*", False)
 \endverbatim
 
 \li the run specification file: it specifies the path to the
-executable, the list of IFO with an association rule, and the list of
+program, the list of IFO with an association rule, and the list of
 NFO and their possible values. A run specification file is loaded with
 the method Batch_manager::BM_Batch::load_run_specification. This
 method takes as unique argument the path to the run specification
@@ -355,7 +355,7 @@ generated this data.
 If one wants to create scripts for running each execution
 separately (e.g when using other systems for running the batch, as <a
 href="http://www.delafond.org/traducmanfr/man/man1/qsub.1.html"> QSUB
-</a>), the method make_scripts create one executable python script for
+</a>), the method make_scripts create one program python script for
 each execution:
 \sbl_end{blue}
 
@@ -408,7 +408,7 @@ convention of the section \ref sec-batch-manager-using-prereqs-batches
 \sbl_begin{remark}
 Consider the case where the specification file contains NFO, e.g. NFO
 a a-one a-two, where the function split_per_NFO() is called, and where
-the executable called does not incorporate the values of the NFO
+the program called does not incorporate the values of the NFO
 options in the output filenames. In that case, the output directory
 does not contains the values of NFO, and the files found in that
 directory do not contain them either. In other words, the files
@@ -458,8 +458,8 @@ structure. The second file is the python script running the batches.
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 In this example, \sbl_ref_package{Batch_manager} is first used to generate
-data using one executable (dumping a collection of balls into a file),
-and then to process these data using a second executable (computing
+data using one program (dumping a collection of balls into a file),
+and then to process these data using a second program (computing
 the volume of the union of balls generated).
 
 This pipeline requires two specification files, namely one 

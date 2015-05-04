@@ -1,4 +1,4 @@
-//! \sbl_add_executable_to_Applications{sbl-vorshell-bp-ABW-atomic.exe, Compute the Atom Shelling Trees of atoms at a binary molecular interface, Space_filling_model_shelling_diagram_surface_encoding}
+//! \sbl_add_program_to_Applications{sbl-vorshell-bp-ABW-atomic.exe, Compute the Atom Shelling Trees of atoms at a binary molecular interface, Space_filling_model_shelling_diagram_surface_encoding}
 
 #include <SBL/Models/Atom_with_flat_info_and_annotations_traits.hpp>
 #include <SBL/Models/AB_label_traits.hpp>

@@ -28,7 +28,7 @@ this partner.
 
    Let \f$L\f$ be a list of labels, defined as the union of three lists,
    respectively called the list of partners' (\f$L_P\f$) / mediators'
-   (\f$L_M\f$) / extra (\f$L_X\f$) labels: \f$ L = L_P \cup L_M \cup L_X \f$.
+   (\f$L_M\f$) / extra partners' (\f$L_X\f$) labels: \f$ L = L_P \cup L_M \cup L_X \f$.
 
    We assume that the labels in each of these three lists correspond to
    the vertices of rooted trees in a forest. The leaves of these trees are
@@ -56,8 +56,9 @@ this partner.
    particles sandwiched in-between two particles
    whose labels are partners' labels.
 
-   \li the <b>extra labels</b>: these labels identify all the
-   remaining particles (ions, metabolites, etc).
+   \li the <b>extra partners' labels</b> (extra for short): these
+   labels identify all the remaining particles (ions, metabolites,
+   etc).
 
    Note that abusing terminology, we may use partner and mediator to
    refer either to the labels or the systems associated to these labels.

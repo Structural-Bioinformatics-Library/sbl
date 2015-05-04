@@ -1894,14 +1894,14 @@ ALIASES                += "sbl_add_module{4}=\ingroup sbl-core-modules \1-ref-ma
 ALIASES                += "sbl_add_loader{4}=\ingroup sbl-core-modules \1-ref-manual \n @{ \n \class \2 \"\" \"\" \brief \3 \n \4 \n @} \n \sbl_add_main_class{\1,\2,\3} \n \nosubgrouping"
 
 ##########################################
-# (PUBLIC) EXECUTABLES DOC BUILDING
+# (PUBLIC) PROGRAMS DOC BUILDING
 ##########################################
 
-#Adds this executable to the list of executables on the Applications page: arguments are the name of the executable, a brief and the name of its package
-ALIASES                += sbl_add_executable_to_Applications{3}="\addtogroup sbl-applications \n @{ \n -- <b>\1</b> : \2 (\ref \3-package) \n @}\n"
+#Adds this program to the list of programs on the Applications page: arguments are the name of the program, a brief and the name of its package
+ALIASES                += sbl_add_program_to_Applications{3}="\addtogroup sbl-applications \n @{ \n -- <b>\1</b> : \2 (\ref \3-package) \n @}\n"
 
-#Adds this executable to the list of executables on the Applications page: arguments are the name of the executable, a brief and the name of its package
-ALIASES                += sbl_add_executable_to_Core{3}="\addtogroup sbl-applications \n @{ \n -- <b>\1</b> : \2 (\ref \3-package) \n @}\n"
+#Adds this program to the list of programs on the Applications page: arguments are the name of the program, a brief and the name of its package
+ALIASES                += sbl_add_program_to_Core{3}="\addtogroup sbl-applications \n @{ \n -- <b>\1</b> : \2 (\ref \3-package) \n @}\n"
 
 
 
@@ -1954,7 +1954,7 @@ ALIASES                 += "sbl_exe{1}=<b><tt>\1</tt></b>"
 #Shortcut to the main page of Intervor
 ALIASES                += "sfmintervor=\sbl_ref_package{Space_filling_model_interface}"
 
-#Names of the executables
+#Names of the programs
 ALIASES                += "intervorEabwatomic=\sbl_exe{intervor-ABW-atomic.exe}"
 ALIASES                += "intervorEigagwatomic=\sbl_exe{intervor-IGAgW-atomic.exe}"
 
@@ -1964,7 +1964,7 @@ ALIASES                += "intervorEigagwatomic=\sbl_exe{intervor-IGAgW-atomic.e
 #Shortcut to the main page of Bif
 ALIASES                += "sfmbif=\sbl_ref_package{Space_filling_model_interface_finder}"
 
-#Names of the executables
+#Names of the programs
 ALIASES                += "bifEC=\sbl_exe{sbl-bif-chains-atomic.exe}"
 ALIASES                += "bifED=\sbl_exe{sbl-bif-domains-atomic.exe}"
 
@@ -1975,7 +1975,7 @@ ALIASES                += "bifED=\sbl_exe{sbl-bif-domains-atomic.exe}"
 # sfmvorlume -> vorlumepack
 ALIASES                += "vorlumepack=\sbl_ref_package{Space_filling_model_surface_volume}"
 
-#Names of the executables
+#Names of the programs
 # vorlumeEP -> vorlumeexepdb
 # vorlumeET -> vorlumeexetxt
 ALIASES                += "vorlumeexepdb=\sbl_exe{sbl-vorlume-pdb.exe}"
@@ -1994,7 +1994,7 @@ ALIASES                += "vorshellE=\sbl_exe{sbl-vorshell-bp.exe}"
 #Shortcut to the main page of Compatch
 ALIASES                += "sfmpatchcomparison=\sbl_ref_package{Space_filling_model_shelling_diagram_comparison}"
 
-#Names of the executables
+#Names of the programs
 ALIASES                += "compatchE=\sbl_exe{sbl-compatch.exe}"
 
 # Ballcovor
@@ -2003,7 +2003,7 @@ ALIASES                += "compatchE=\sbl_exe{sbl-compatch.exe}"
 #Shortcut to the main page of Ballcovor
 ALIASES                += "sfmballcovor=\sbl_ref_package{Space_filling_model_coarse_graining}"
 
-#Names of the executables
+#Names of the programs
 ALIASES                += "ballcovorET=\sbl_exe{ballcovor-txt.exe}"
 ALIASES                += "ballcovorEM=\sbl_exe{ballcovor-pdb-M.exe}"
 ALIASES                += "ballcovorEU=\sbl_exe{ballcovor-pdb-U.exe}"

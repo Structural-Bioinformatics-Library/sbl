@@ -1,4 +1,4 @@
-//! \sbl_add_executable_to_Applications{sbl-pdb-trimmer.exe, Output a PDB file with selected atoms, Space_filling_model_PDB_trimmer}
+//! \sbl_add_program_to_Applications{sbl-pdb-trimmer.exe, Output a PDB file with selected atoms, Space_filling_model_PDB_trimmer}
 
 #include <SBL/Models/Atom_with_flat_info_and_annotations_traits.hpp>
 #include <SBL/Models/AB_label_traits.hpp>

@@ -1,4 +1,4 @@
-//! \sbl_add_executable_to_Applications{sbl-vorlume-pdb.exe, Computes the volume of a molecular complex from a PDB file, Space_filling_model_surface_volume}
+//! \sbl_add_program_to_Applications{sbl-vorlume-pdb.exe, Computes the volume of a molecular complex from a PDB file, Space_filling_model_surface_volume}
 
 #include <SBL/Models/Atom_with_flat_info_and_annotations_traits.hpp>
 #include <SBL/Models/PDB_file_loader.hpp>
@@ -37,7 +37,7 @@ typedef T_Space_filling_model_surface_volume_workflow
 
 int main(int argc, char *argv[])
 {
-  Workflow workflow("sbl-vorlume-pdb", "This executable takes as input a PDB file.");
+  Workflow workflow("sbl-vorlume-pdb", "This program takes as input a PDB file.");
   workflow.start(argc, argv);
 
   return 0;

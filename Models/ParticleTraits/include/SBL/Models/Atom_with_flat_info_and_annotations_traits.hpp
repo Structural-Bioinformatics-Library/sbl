@@ -92,7 +92,7 @@ namespace SBL
        \sbl_add_package_main_class{ParticleTraits, T_Atom_with_flat_info_and_annotations_traits,
        Defines a generic serializable atom with annotations (default is name\, radius and optional annotations),
 
-       \tparam Annotations Base type of annotations to add to the particle type (default is void, i.e empty base).
+       \tparam Annotations Base type of annotations to add to the particle type (default is void\, i.e empty base).
 
        \tparam GeometricKernel Defines a number type and geometric primitives (default is Epick kernel from \CGAL).
 
