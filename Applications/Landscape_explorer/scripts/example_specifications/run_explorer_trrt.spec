@@ -7,6 +7,8 @@ IFO-ASSOC-RULE unary
 IFO f ".*txt"
 
 NFO e a
-NFO criterion-number 1
-NFO test-number 2
-NFO multi-check-point ../checkpoint_gm.txt
+NFO criterion 1
+NFO test 2
+NFO multi ../checkpoint_gm.txt
+NFO v
+NFO l

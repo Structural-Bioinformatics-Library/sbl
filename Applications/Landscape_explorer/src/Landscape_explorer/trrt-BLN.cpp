@@ -19,7 +19,7 @@
 #include <SBL/CADS/ANN_meta.hpp>
 
 //Explorer
-//#include "TRRT_tree_with_quench.hpp"
+#include "TRRT_tree_with_quench.hpp"
 #include "TRRT_tree.hpp"
 #include "Parameters_loader_for_landscape_explorer.hpp"
 #include "Acceptance_tests.hpp"
@@ -136,7 +136,7 @@ typedef T_Multitple_acceptance_tests<Acceptance_test_1, Acceptance_test_2, Accep
 typedef T_RRTGraphTraits<EL_sample, NT>                                         RRT_representation_graph_traits;
 
 //#ifdef WITH_QUENCH
-//typedef T_TRRT_tree_with_quench< RRT_representation_graph_traits,Height_evaluator, Quencher>                                                Landscape_rep;   
+//typedef T_TRRT_tree_with_quench< RRT_representation_graph_traits,Height_evaluator, Quencher>                          Landscape_rep;   
 
 //#else
 typedef T_TRRT_tree< RRT_representation_graph_traits,Height_evaluator>                                                Landscape_rep;   

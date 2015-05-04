@@ -538,13 +538,13 @@ protected:
 
   Mode  m_current_mode; 
 
-  unsigned m_nb_switch_rrt;
+  static unsigned s_nb_switch_rrt;
 
   unsigned m_nb_select_bh;
 
 public:
   
-  T_Sample_selector_for_RRT_BH(): m_current_mode(BH),m_nb_switch_rrt(10), m_nb_select_bh(0)  {
+  T_Sample_selector_for_RRT_BH(): m_current_mode(BH), m_nb_select_bh(0)  {
   }
 
   inline void set_log(bool verbose, std::ostream& log) {Base_BH::set_log(verbose, log); Base_RRT::set_log(verbose, log);}
@@ -578,6 +578,8 @@ public:
   {
     Base_RRT::set_options(options);
     Base_BH::set_options(options);
+    options.add_options()
+     ("switch-rrt", boost::program_options::value<unsigned>(&s_nb_switch_rrt)->default_value(10), " Nb of steps of BH before an RRT selection is made");
   }
   inline bool check_options(std::string& message)const
   {
@@ -612,7 +614,7 @@ public:
 
     if (m_current_mode == BH){
       m_nb_select_bh++;
-      if (m_nb_switch_rrt == m_nb_select_bh){
+      if (s_nb_switch_rrt == m_nb_select_bh){
 	update_mode(RRT);
 	m_nb_select_bh = 0 ;
       }
@@ -637,3 +639,6 @@ public:
   }
 
 };
+
+template <class PointD, class SampleGenerator,class NNQuery>
+unsigned T_Sample_selector_for_RRT_BH<PointD, SampleGenerator, NNQuery>::s_nb_switch_rrt = 10;
