@@ -39,22 +39,36 @@ typedef Particle_traits::Annotator_default                                      
 typedef SBL::Models::T_Particle_annotator_collector<SSE_annotator, Annotator_default>       Particle_annotator;
 //! [annotators]
 
-
 typedef SBL::Models::T_PDB_file_loader<Particle_traits::Molecular_system>                   Molecular_geometry_loader;
 
-struct Particles_builder
+class Particles_container
 {
+public:
+  //iteration over atoms of the input model
+  Particle_traits::Molecular_system::Model* model;
+  Particle_traits::Molecular_system::Model::Atoms_iterator begin(void){return this->model->atoms_begin();}
+  Particle_traits::Molecular_system::Model::Atoms_iterator end(void){return this->model->atoms_end();}
+  //definitions for using back inserter for initializing this container.
+  typedef Particle_traits::Molecular_system::Model& const_reference;
+  void push_back(const_reference m){this->model = &m;}
+};//end class Particles_container
+
+class Particles_builder
+{
+public:
   template <class OutputIterator>
   OutputIterator operator()(Molecular_geometry_loader& loader, OutputIterator out)const
   {
-    assert(loader.get_data().has_model(loader.get_model_number()));
-    return Particle_traits::Atom_with_hierarchical_infos_builder()(loader.get_data().get_model(loader.get_model_number()), out);
+    *out = loader.get_data().get_model(loader.get_model_number());
+    return out;
   }
-};//end struct Particles_builder
+};//end class Particles_builder
   
+
+
   
 typedef T_Space_filling_model_surface_volume_traits<Particle_traits, Molecular_geometry_loader,
-						    Particle_annotator, Particles_builder>  Traits;
+						    Particle_annotator, Particles_container, Particles_builder>  Traits;
 //hierarchical used for skipping useless info on particles in the xml file
 typedef T_Space_filling_model_surface_volume_workflow<Traits>                               Workflow;
 

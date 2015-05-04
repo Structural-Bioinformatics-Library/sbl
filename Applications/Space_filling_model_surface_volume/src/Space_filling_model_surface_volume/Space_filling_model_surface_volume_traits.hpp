@@ -54,7 +54,7 @@
 #endif
 
 //List of classes
-template <class ParticleTraits, class ParticlesLoader, class ParticleAnnotator, class ParticlesBuilder>
+template <class ParticleTraits, class ParticlesLoader, class ParticleAnnotator, class ParticlesContainer, class ParticlesBuilder>
 struct T_Space_filling_model_surface_volume_traits;
 
 /**
@@ -76,17 +76,20 @@ struct T_Space_filling_model_surface_volume_traits;
 
    \li how to build the particles (\sbl_tparam{ParticlesBuilder})
 
-   \tparam MolecularGeometryLoader It follows the concept \sbl_ref_package{MolecularGeometryLoader} and it can be either SBL::Models::T_PDB_file_loader when the input is a PDB file\, or SBL::Models::T_Spheres_3_file_loader when the input is a file listing spheres.
+   \tparam MolecularGeometryLoader Follow the concept \sbl_ref_package{MolecularGeometryLoader} and it can be either SBL::Models::T_PDB_file_loader when the input is a PDB file\, or SBL::Models::T_Spheres_3_file_loader when the input is a file listing spheres.
 
-   \tparam ParticleAnnotator It follows the concept \sbl_ref_package{ParticleAnnotator}.
+   \tparam ParticleAnnotator Follow the concept \sbl_ref_package{ParticleAnnotator}.
 
-   \tparam ParticleTraits It is the Particle_type defined in the concept of \sbl_ref_package{ParticleTraits}
+   \tparam ParticleTraits Particle_type defined in the concept of \sbl_ref_package{ParticleTraits}
+
+
+   \tparam ParticlesContainer Type of container for paritcles used in the \eql{\alpha}-complex modulie.
 
    \tparam ParticlesBuilder Functor building the input of the \sbl_eql{\alpha}-complex\, typically used when the input is a PDB file\, and one wants to use a coarse grained model derived from this PDB file; in particular\, it takes as input a file loader and a module of type SBL::Modules::T_Alpha_complex_of_molecular_model_module\, and fill the input container of particles of the module with the particles of the file loader.
 
  }
 */
-template <class ParticleTraits, class MolecularGeometryLoader, class ParticleAnnotator, class ParticlesBuilder>
+template <class ParticleTraits, class MolecularGeometryLoader, class ParticleAnnotator, class ParticlesContainer, class ParticlesBuilder>
 struct T_Space_filling_model_surface_volume_traits
 {
      
@@ -100,7 +103,7 @@ struct T_Space_filling_model_surface_volume_traits
   typedef typename ParticleTraits::Particle_type                                   Particle_type;
 
   //! \copydoc SBL::Modules::T_Alpha_complex_of_molecular_model_module::Particles_container
-  typedef std::vector<Particle_type>                                               Particles_container;
+  typedef ParticlesContainer                                                       Particles_container;
 
   //! Functor filling the container of input particles of the module SBL::Modules::T_Alpha_complex_of_molecular_model_module
   typedef ParticlesBuilder                                                         Particles_builder;

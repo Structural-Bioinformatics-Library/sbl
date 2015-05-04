@@ -13,6 +13,8 @@ typedef Particle_traits::Annotator_default                                   Par
 
 typedef SBL::Models::T_Spheres_3_file_loader<Particle_traits::Particle_type> Molecular_geometry_loader;
 
+typedef std::vector<typename Particle_traits::Particle_type>                 Particles_container;
+
 class Particles_builder
 {
 public:
@@ -28,8 +30,9 @@ public:
 #include "Space_filling_model_surface_volume_workflow.hpp"
 
 typedef T_Space_filling_model_surface_volume_traits<Particle_traits, Molecular_geometry_loader, 
-						    Particle_annotator,  Particles_builder> Traits;
-typedef T_Space_filling_model_surface_volume_workflow<Traits>                               Workflow;
+						    Particle_annotator,  Particles_container,
+						    Particles_builder>                         Traits;
+typedef T_Space_filling_model_surface_volume_workflow<Traits>                                  Workflow;
 
 int main(int argc, char *argv[])
 {
