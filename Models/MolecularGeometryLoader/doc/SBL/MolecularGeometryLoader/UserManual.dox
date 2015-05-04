@@ -1,5 +1,5 @@
 /**
-\sbl_new_Models_package{MolecularGeometryLoader, F. Cazals and T. Dreyfus, Here you should put an abstract of your package}
+\sbl_new_Models_package{MolecularGeometryLoader, F. Cazals and T. Dreyfus, Concept defining how to load a molecular geometric model from a file.}
 */
 
 /**
