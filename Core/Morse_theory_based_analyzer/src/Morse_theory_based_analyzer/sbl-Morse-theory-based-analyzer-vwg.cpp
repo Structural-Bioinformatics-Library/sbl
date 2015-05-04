@@ -1,4 +1,4 @@
-//! \sbl_add_executable_to_Applications{sbl-Morse-theory-based-analyzer-vwg.exe, Computes the watershed transform of an ensemble of d-dimensional points with a given weight, Morse_Smale_Witten_chain_complex}
+//! \sbl_add_program_to_Applications{sbl-Morse-theory-based-analyzer-vwg.exe, Computes the watershed transform of an ensemble of d-dimensional points with a given weight, Morse_Smale_Witten_chain_complex}
 
 #include "Morse_theory_based_analyzer_for_vertex_weighted_graph_traits.hpp"
 #include "Morse_theory_based_analyzer_for_vertex_weighted_graph_workflow.hpp"

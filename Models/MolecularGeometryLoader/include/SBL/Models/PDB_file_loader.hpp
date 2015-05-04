@@ -115,7 +115,7 @@ namespace SBL
 
        \li For PDB models\, all occupancy factors to be equal to 1. If not and for
        a more elaborate processing\, the user should retrieve the binary
-       executable\, learn about the strategies offered in case of factors < 1\,
+       program\, learn about the strategies offered in case of factors < 1\,
        and proceed accordingly.
        
        \li In case of alternates\, the first occurrence is the one selected.

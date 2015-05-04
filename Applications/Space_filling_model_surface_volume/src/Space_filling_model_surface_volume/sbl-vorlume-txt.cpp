@@ -1,4 +1,4 @@
-//! \sbl_add_executable_to_Applications{sbl-vorlume-txt.exe, Computes the volume of a molecular complex from a txt file listing 3D spheres, Space_filling_model_surface_volume}
+//! \sbl_add_program_to_Applications{sbl-vorlume-txt.exe, Computes the volume of a molecular complex from a txt file listing 3D spheres, Space_filling_model_surface_volume}
 
 #include <CGAL/Exact_predicates_inexact_constructions_kernel.h>
 #include <SBL/Models/Spheres_3_file_loader.hpp>
@@ -36,7 +36,7 @@ typedef T_Space_filling_model_surface_volume_workflow<Traits>                   
 
 int main(int argc, char *argv[])
 {
-  Workflow workflow("sbl-vorlume-txt", "This executable takes as input a txt file listing 3D spheres.");
+  Workflow workflow("sbl-vorlume-txt", "This program takes as input a txt file listing 3D spheres.");
   workflow.start(argc, argv);
 
   return 0;

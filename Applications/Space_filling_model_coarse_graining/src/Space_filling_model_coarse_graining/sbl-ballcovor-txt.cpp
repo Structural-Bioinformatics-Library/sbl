@@ -1,4 +1,4 @@
-//! \sbl_add_executable_to_Applications{sbl-ballcovor-txt.exe, Coarse grain model of a list of input spheres in a plain txt file, Space_filling_model_coarse_graining}
+//! \sbl_add_program_to_Applications{sbl-ballcovor-txt.exe, Coarse grain model of a list of input spheres in a plain txt file, Space_filling_model_coarse_graining}
 
 #include <SBL/Models/Geometric_particle_traits.hpp>
 #include <SBL/Models/Spheres_3_file_loader.hpp>

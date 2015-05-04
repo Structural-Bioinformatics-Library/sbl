@@ -29,7 +29,7 @@ data, with three goals in mind:
 \li <em> Raw data perenniality.</em>  Make the raw data perennial by
   ensuring that anyone can make sense out of them even once decoupled
   from the program that generated them. This is non trivial since the
-  executable and scripts / other programs parsing the output need to
+  program and scripts / other programs parsing the output need to
   co-evolve.
 
 \li <em> Raw data availability.</em> Make the perennial raw data

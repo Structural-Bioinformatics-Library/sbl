@@ -5,9 +5,9 @@
 
 \defgroup sbl-applications Applications
 
-\brief Unsorted executable programs of the SBL library.
+\brief Unsorted program programs of the SBL library.
 
-\details This page lists all executable programs of the SBL library.
+\details This page lists all program programs of the SBL library.
 These programs are either applications, or short programs associated
 with packages from the Core.
 

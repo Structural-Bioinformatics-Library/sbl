@@ -28,7 +28,7 @@ Such programs make up an <b> application</b>.
 
 \sbl_begin{comment}
 <p> Another example related to the problem of detecting and modeling of
-interfaces between partners in a complex, using e.g. the executable.
+interfaces between partners in a complex, using e.g. the program.
 Again, this problem is geometric in nature, since one essentially
 seeks pairs of balls belonging to nearby partners. For example,
 \intervorEabwatomic provides such a calculation for proteins; and
@@ -95,10 +95,10 @@ computes the volume and the surface area of an input molecule. The
 input molecule may be stored in files with different formats, as the
 PDB file format, or as a simple list of 3D spheres in a plain text
 file. Depending on the format, the way to load and to represent a
-particle will not be the same, so that two executables are provided:
+particle will not be the same, so that two programs are provided:
 
 \li \vorlumeexepdb uses the model
-SBL::Models::Atom_with_flat_info_and_annotations_traits_epick, that
+SBL::Models::T_Atom_with_flat_info_and_annotations_traits, that
 defines an atom with "flat" information, an annotated name, an
 annotated radius and a list of dynamic annotations; it will load a PDB
 file, build the particles from the loaded atoms, and annotate the
@@ -158,37 +158,20 @@ counterpart in section \ref particle-traits-models-default-flat.
 \subsubsection particle-traits-models-default-esbtl ESBTL Molecular Atom as Particle Type
 
 The \ESBTL provides the hierarchical data structure
-ESBTL::Molecular_atom to represent an atom in a hierarchical manner--namely the atom belongs
-a residue which is itself in a chain which itself belongs to a
-molecular model. The \SBL provides models of
-\sbl_ref_package{ParticleTraits} for using the class
-ESBTL::Molecular_atom within the \SBL algorithms:
-
-
-
-\li
+ESBTL::Molecular_atom to represent an atom in a hierarchical
+manner--namely the atom belongs a residue which is itself in a chain
+which itself belongs to a molecular model. The \SBL provides the model
 SBL::Models::T_Atom_with_hierarchical_info_traits\<\sbl_tparam{GeometricKernel},
-\sbl_tparam{SystemItems}\> : the generic version of the traits
-class; the template parameter \sbl_tparam{GeometricKernel} is a class
-defining the number type FT used to represent the coordinates of
-the atoms, and the type Point_3 used to represent the atoms
-themselves as geometric entities; the template parameter
-\sbl_tparam{SystemItems} is a class defining the base classes used to
-represent atoms, residues, chains and models in a molecule (see the
-\ESBTL documentation).
-
-\li SBL::Models::Atom_with_hierarchical_info_traits_exact : a version of the
-    traits class using default classes to represent the atoms, and
-    using exact number types to represent the geometric objects.
-
-\li SBL::Models::Atom_with_hierarchical_info_traits_epick : a version of the
-    traits class using default classes to represent the atoms, and
-    using double number types to represent the geometric objects.
-
-\li SBL::Models::Atom_with_hierarchical_info_traits_epeck : it is a version of the
-    traits class using default classes to represent the atoms, and
-    using exact number types with filters to represent the
-    geometric objects.
+\sbl_tparam{SystemItems}\> for using the class ESBTL::Molecular_atom
+within the \SBL algorithms. The template parameter
+\sbl_tparam{GeometricKernel} is a class defining the number type FT
+used to represent the coordinates of the atoms, and the type Point_3
+used to represent the atoms themselves as geometric entities. It has a
+default type for defining geometric objects with float coordinates and
+calculations. The template parameter \sbl_tparam{SystemItems} is a
+class defining the base classes used to represent atoms, residues,
+chains and models in a molecule (see the \ESBTL documentation). It has
+the default type from the \ESBTL library.
 
 \sbl_begin{remark}
 Note that this data structure is only partially serializable, see section \ref def-IO-serialization-partial.
@@ -202,26 +185,9 @@ molecule containing it has to be serialized. For this reason, in the
 and cannot be loaded from a file. In order to have a completely
 serializable data structure, the \SBL provides a \"flat\" data
 structure, in the sense that all the information on the atom is
-contained in the atom. The \SBL provides models of
-\sbl_ref_package{ParticleTraits} for this class:
-
-\li SBL::Models::T_Atom_with_flat_info_traits\<\sbl_tparam{GeometricKernel},
-\sbl_tparam{SystemItems}\> : it is the generic version of the traits
-class; it re-implements all the properties of the class
-ESBTL::Molecular_atom without the hierarchical structure.
-
-\li SBL::Models::Atom_with_flat_info_traits_exact : it is a version of the
-    traits class using default classes to represent the atoms, and
-    using exact number types to represent the geometric objects.
-
-\li SBL::Models::Atom_with_flat_info_traits_epick : it is a version of the
-    traits class using default classes to represent the atoms, and
-    using double number types to represent the geometric objects.
-
-\li SBL::Models::Atom_with_flat_info_traits_epeck : it is a version of the
-    traits class using default classes to represent the atoms, and
-    using exact number types with filters to represent the
-    geometric objects.
+contained in the atom. The \SBL provides the model
+SBL::Models::T_Atom_with_flat_info_traits\<\sbl_tparam{GeometricKernel},
+\sbl_tparam{SystemItems}\>. The two template parameters are the same ones as explained in section \ref particle-traits-models-default-esbtl .
 
 \subsection particle-traits-models-pseudo Pseudo-atoms
 
@@ -254,19 +220,16 @@ SBL::Models::T_Pseudo_atom_per_residue_spec_with_flat_info_traits\<\sbl_tparam{G
   SBL::Models::T_Particle_with_annotations_traits:
 
   \li
-  \SBL::Models::T_Atom_with_hierarchical_info_and_annotations_traits\<\sbl_tparam{GeometricKernel},
-  \sbl_tparam{SystemItems}, \sbl_tparam{Annotations}\> and the
-  specialized versions
+  \SBL::Models::T_Atom_with_hierarchical_info_and_annotations_traits\<\sbl_tparam{Annotations}, \sbl_tparam{GeometricKernel},
+  \sbl_tparam{SystemItems}\>
 
   \li
-  SBL::Models::T_Atom_with_flat_info_and_annotations_traits\<\sbl_tparam{GeometricKernel},
-  \sbl_tparam{SystemItems}, \sbl_tparam{Annotations}\> and the
-  specialized versions
+  SBL::Models::T_Atom_with_flat_info_and_annotations_traits\<\sbl_tparam{Annotations}, \sbl_tparam{GeometricKernel},
+  \sbl_tparam{SystemItems}\>
 
   \li
-  \SBL::Models::T_Pseudo_atom_per_residue_spec_with_flat_info_and_annotations_traits\<\sbl_tparam{GeometricKernel},
-  \sbl_tparam{SystemItems}, \sbl_tparam{Annotations}\> and the
-  specialized versions
+  \SBL::Models::T_Pseudo_atom_per_residue_spec_with_flat_info_and_annotations_traits\<\sbl_tparam{Annotations}, \sbl_tparam{GeometricKernel},
+  \sbl_tparam{SystemItems}\>
 
 In any case, such classes have fixed annotations inheriting from the
 template parameter \sbl_tparam{Annotations} (if not void) such that:
@@ -298,8 +261,6 @@ template parameter \sbl_tparam{Annotations} (if not void) such that:
   provides a type of particle enriched with a system's label. The
   template parameters are,  in their order of appearance:
 
-\tored{extra becomes extra partners everywhere}
-
 \li the base traits class used to derive the enriched particle type,
 
 \li the traits class defining the labels to assign particles to partners (see package \sbl_ref_package{MolecularSystemLabelsTraits}),
@@ -310,13 +271,10 @@ template parameter \sbl_tparam{Annotations} (if not void) such that:
 
 \li a boolean tag to save the system's label when serialazing the particle (default is false).
 
-\tored{programs replaces executables and binaries}
-
-\sbl_begin{remark}[Advanced]
+\sbl_begin{remark}[<b>Advanced</b>]
 Suppose that the  tag \sbl_tparam{IsSerializedLabel} is false. 
 If the particle type is serializable, saved particles may be loaded by
 another  application using particle devoid of labels.
-
 For example, the application
 \sbl_ref_package{Space_filling_model_shelling_diagram_surface_encoding}
 requires particle belonging to partners, so as to compute binding
@@ -329,7 +287,7 @@ can be found in the application
 \subsection sec-ParticleTraits-examples-prog  Example: Instantiating particle Traits
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-This example shows the source file of the executable \vorlumeexepdb,
+This example shows the source file of the program \vorlumeexepdb,
 and explains how to use different models of
 \sbl_ref_package{ParticleTraits} for this application:
 
@@ -349,7 +307,7 @@ an Application Traits class and an Application Workflow clas.
 Note that it is sufficient to change the models used in (i) for making
 a new program with a new type of particle. When particles are atoms,
 one may use the model
-SBL::Models::Atom_with_flat_info_and_annotations_traits_epick as shown:
+SBL::Models::T_Atom_with_flat_info_and_annotations_traits as shown:
 
 \snippet "sbl-vorlume-pdb.cpp" models-definition
 

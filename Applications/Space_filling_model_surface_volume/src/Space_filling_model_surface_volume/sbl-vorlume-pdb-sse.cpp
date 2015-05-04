@@ -1,4 +1,4 @@
-//! \sbl_add_executable_to_Applications{sbl-vorlume-pdb-sse.exe, Computes the volume of a molecular complex from a PDB file, and stores SSE information per atom in the output files, Space_filling_model_surface_volume}
+//! \sbl_add_program_to_Applications{sbl-vorlume-pdb-sse.exe, Computes the volume of a molecular complex from a PDB file, and stores SSE information per atom in the output files, Space_filling_model_surface_volume}
 
 #include <SBL/Models/Atom_with_hierarchical_info_and_annotations_traits.hpp>
 #include <SBL/Models/Generic_annotator.hpp>
@@ -74,7 +74,7 @@ typedef T_Space_filling_model_surface_volume_workflow<Traits>                   
 
 int main(int argc, char *argv[])
 {
-  Workflow workflow("sbl-vorlume-pdb-sse", "This executable takes as input a PDB file.");
+  Workflow workflow("sbl-vorlume-pdb-sse", "This program takes as input a PDB file.");
   workflow.start(argc, argv);
 
   return 0;

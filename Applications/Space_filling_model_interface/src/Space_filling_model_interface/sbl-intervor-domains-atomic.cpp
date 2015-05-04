@@ -1,4 +1,4 @@
-//! \sbl_add_executable_to_Applications{sbl-intervor-domains-atomic.exe, Provide statistics on molecular interfaces with loaded labels from a file, Space_filling_model_interface}
+//! \sbl_add_program_to_Applications{sbl-intervor-domains-atomic.exe, Provide statistics on molecular interfaces with loaded labels from a file, Space_filling_model_interface}
 
 #include <SBL/Models/Atom_with_flat_info_and_annotations_traits.hpp>
 #include <SBL/Models/Domain_label_traits.hpp>

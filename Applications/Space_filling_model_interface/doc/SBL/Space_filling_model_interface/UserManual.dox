@@ -251,7 +251,7 @@ of the Voronoi interface.
 
 The IG found in file 1vfb.pdb consists of two chains tagged as A and B
 in the PDB file, while the antigen (lysozyme) is chain C. The main
-workflow of the \intervorEabwatomic executable is shown on
+workflow of the \intervorEabwatomic program is shown on
 Fig. \sbl_ref{fig-intervor-workflow, Workflow}. We use the options <em>
 -P AB -P C </em> to define the two partners, <em> -r 1.4 </em> to
 define the \sbl_ref{def-SAS-model}. (Note that one could also decide to

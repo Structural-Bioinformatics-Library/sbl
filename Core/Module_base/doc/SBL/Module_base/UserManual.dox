@@ -65,7 +65,7 @@ elaborated way to use them.
 
 \subsection sec-application-module-base-using-simple Simple Example
 
-Let say that we want to create an executable taking as input (in the
+Let say that we want to create an program taking as input (in the
 command line option) a natural number, and returning its factorial.
 The simplest way to do that is done with the following code:
 
@@ -143,7 +143,7 @@ Then running the application consists on three steps in the main method:
 
 \include example_module_simple.cpp
 
-Once compiled, seven default options are available when running the executable:
+Once compiled, seven default options are available when running the program:
 
 \li <b>--help</b> : it prints on the standard output all the available commands of the application, with a brief description.
 
