@@ -194,9 +194,8 @@ namespace SBL
        }
     */
     template <class Annotations = void,
-	      class GeometricKernel, 
-	      class SystemItems,
-	       >
+	      class GeometricKernel = CGAL::Epick, 
+	      class SystemItems = ESBTL::Default_system_items>
     class T_Atom_with_hierarchical_info_and_annotations_traits : 
       public T_Atom_with_hierarchical_info_traits<GeometricKernel, 
 				 T_System_items_with_annotations<T_Name_and_radius_annotations<typename GeometricKernel::FT, 

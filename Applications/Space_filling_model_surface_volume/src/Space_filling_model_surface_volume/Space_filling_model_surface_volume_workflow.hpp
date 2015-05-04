@@ -153,6 +153,10 @@ private :
   static inline void set_boundary_for_volume(SBL::Modules::Module_base& module_in, 
 					     SBL::Modules::Module_base& module_out);
 
+  //! During initialization, annotates all the particles
+  template <class InputIterator>
+  inline void annotate(InputIterator begin, InputIterator end);
+
   //! Initializes the modules of the workflow with the loaded data
   inline void initialize(void);
 
@@ -213,6 +217,16 @@ set_boundary_for_volume(SBL::Modules::Module_base& module_in,
 }
 
 template <class Traits, class OutputArchive>
+template <class InputIterator>
+void
+T_Space_filling_model_surface_volume_workflow<Traits, OutputArchive>::
+annotate(InputIterator begin, InputIterator end)
+{
+  for(InputIterator it = begin; it != end; it++)
+    (*this->m_annotator)(*it); 
+}
+
+template <class Traits, class OutputArchive>
 void
 T_Space_filling_model_surface_volume_workflow<Traits, OutputArchive>::
 initialize(void)
@@ -221,8 +235,7 @@ initialize(void)
 
   alpha_complex_module.get_particles() = new typename Alpha_complex_module::Particles_container();
   Particles_builder()(*this->m_molecule_loader, std::back_inserter(*alpha_complex_module.get_particles()));
-  for(unsigned i = 0; i < alpha_complex_module.get_particles()->size(); i++)
-    (*this->m_annotator)((*alpha_complex_module.get_particles())[i]); 
+  this->annotate(alpha_complex_module.get_particles()->begin(), alpha_complex_module.get_particles()->end());
 }
 
 template <class Traits, class OutputArchive>
