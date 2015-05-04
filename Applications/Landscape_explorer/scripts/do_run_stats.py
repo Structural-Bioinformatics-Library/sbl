@@ -101,6 +101,7 @@ class Landscape_explorer_analyser:
                 fp_nb_samples = open("nb_samples.txt", "r")
                 for line in fp_nb_samples:
                     rem_nb = re.search(r'(\d+)', line)
+                    print(line)
                     if rem_nb:
                         nb_samples.append(int(rem_nb.group(1)))
                 fp_nb_samples.close()
@@ -170,6 +171,21 @@ class Landscape_explorer_analyser:
             
         cea_stats_db = PALSE_xml_DB()
         cea_stats_db.load_from_directory(analysis_dir, "start_%d" % start_point)
+
+        all_bbox_lengths = sorted(cea_stats_db.get_all_data_values_from_database("sampling_diversity/bbox/item", float))  
+        bbox_volumes = []
+        for bbox_lengths in all_bbox_lengths:
+            bbox_volume = 1
+            for length in bbox_lengths:
+                bbox_volume *= length
+            bbox_volumes.append(pow(bbox_volume, 1./float(len(bbox_lengths)))) 
+        if is_samples:
+            fp.write("samples_bbox_volumes")
+        else:
+            fp.write("minima_bbox_volumes") 
+        for volume in sorted(bbox_volumes):
+            fp.write(' %.2f'% volume)
+        fp.write('\n')
 
         bbox_medians = sorted(cea_stats_db.get_leftmost_data_values_from_database("sampling_diversity/bbox_median", float))  
         if is_samples:
@@ -300,12 +316,12 @@ class Landscape_explorer_analyser:
             print("Run analysis and comparisons for samples")
             cmd = "%s -r -e %s -E %s --regular-expression \".*samples\.txt\" -i %s/%s" % (self.__conformation_ensembles_analyser_script_path__, self.__analyzer_path__, self.__comparator_path__, directory, model_name)
             print(cmd)
-            if not print_mode:
-                os.system(cmd)
+            #if not print_mode:
+            #    os.system(cmd)
             cmd = "mv sbl-conf-ensemble-analysis-%s sbl-conf-ensemble-analysis-%s-samples; mv sbl-conf-ensemble-comparison-%s sbl-conf-ensemble-comparison-%s-samples"  % (model_name, model_name, model_name, model_name)
             print(cmd)
-            if not print_mode:
-                os.system(cmd)
+            #if not print_mode:
+            #    os.system(cmd)
 
         #4 Run the analysis over the minima conformations
         if minima:

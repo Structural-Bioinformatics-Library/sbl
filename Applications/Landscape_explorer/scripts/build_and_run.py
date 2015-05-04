@@ -18,9 +18,9 @@ class Build_and_run_explorer:
         self.batch_run = BM_Batch()
         self.output_dir = ""
 
-    def generate(self, config_spec, running = True):
+    def generate(self, config_spec, output_dirname, running = True):
         self.batch_data = BM_Batch()
-        self.batch_data.set_output_directory_prefix("/proj/abs/data/tmp/croth/bln-samplings/trrt-moveset-a")
+        self.batch_data.set_output_directory_prefix("/proj/abs/data/tmp/croth/bln-samplings/%s" % output_dirname)
         self.batch_data.load_run_specification(config_spec)
         self.output_dir = self.batch_data.get_output_directory()
 #        os.system("rm -rf %s/*txt" % self.output_dir)
@@ -28,21 +28,21 @@ class Build_and_run_explorer:
             self.batch_data.run()
         print "OUTPUT DIR CONFIGS " + self.output_dir
 
-    def generate_on_machines(self, config_spec, machines, password, running = True):
+    def generate_on_machines(self, config_spec, output_dirname, machines, password, running = True):
 
         self.batch_data = BM_Batch()
-        self.batch_data.set_output_directory_prefix("/proj/abs/data/tmp/croth/bln-samplings/trrt-moveset-a")
+        self.batch_data.set_output_directory_prefix("/proj/abs/data/tmp/croth/bln-samplings/%s" % output_dirname)
         self.batch_data.load_run_specification(config_spec)
         if running:
             self.batch_data.run()
         self.output_dir = self.batch_data.get_output_directory()
         print "OUTPUT DIR CONFIGS " + self.output_dir
 
-    def run(self, config_spec, run_spec, num_repeat, running = True):
+    def run(self, config_spec, run_spec, output_dirname, num_repeat, running = True):
 
         self.generate(config_spec, False)
         self.batch_run = BM_Batch()
-        self.batch_run.set_output_directory_prefix("/proj/abs/data/tmp/croth/bln-samplings/trrt-moveset-a")
+        self.batch_run.set_output_directory_prefix("/proj/abs/data/tmp/croth/bln-samplings/%s" % output_dirname)
         self.batch_run.load_dataset(self.output_dir)
         self.batch_run.load_run_specification(run_spec)
         self.batch_run.print_batch()
@@ -98,10 +98,10 @@ class Build_and_run_explorer:
         fp_fab.close()
 
 
-    def run_on_machines(self, config_spec, run_spec, machines, password, num_repeat, running = True):
+    def run_on_machines(self, config_spec, run_spec, output_dirname, machines, password, num_repeat, running = True):
 
         self.batch_run = BM_Batch()        
-        self.batch_run.set_output_directory_prefix("/proj/abs/data/tmp/croth/bln-samplings/trrt-moveset-a")
+        self.batch_run.set_output_directory_prefix("/proj/abs/data/tmp/croth/bln-samplings/%s" % output_dirname)
         self.batch_run.load_dataset(self.output_dir)
         self.batch_run.load_run_specification(run_spec)
         batches = self.batch_run.split_per_NFO()
@@ -136,6 +136,7 @@ class Build_and_run_explorer:
 parser = OptionParser()
 
 parser.add_option("-c", "--config-spec", dest="config_spec", type=str, help="Load a specification file for generating the configuration files")
+parser.add_option("-o", "--output-directory", dest="output_directory", type=str, help="Name (without path) of the output directory")
 parser.add_option("-e", "--explorer-spec", dest="run_spec", type=str, help="Load a specification file for generating the run of explorer")
 parser.add_option("-g", "--generate", dest="generate", action="store_true", default=False, help="Generate the configuration files")
 parser.add_option("-r", "--run", dest="run", action="store_true", default=False, help="Run the calculations")
@@ -158,11 +159,11 @@ if options.run and (not options.config_spec or not options.run_spec):
 engine = Build_and_run_explorer()
 if not options.machines:
     if options.generate:
-        engine.generate(options.config_spec)
+        engine.generate(options.config_spec, options.output_directory)
     if options.run:
-        engine.run(options.config_spec, options.run_spec, options.num_repeat, not options.print_only)
+        engine.run(options.config_spec, options.run_spec, options.output_directory, options.num_repeat, not options.print_only)
 else:
     if options.generate:
-        engine.generate_on_machines(options.config_spec, options.machines.split(";"), options.password, not options.print_only)
+        engine.generate_on_machines(options.config_spec, options.output_directory, options.machines.split(";"), options.password, not options.print_only)
     if options.run:
-        engine.run_on_machines(options.config_spec, options.run_spec, options.machines.split(";"), options.password, options.num_repeat, not options.print_only)
+        engine.run_on_machines(options.config_spec, options.run_spec, options.output_directory, options.machines.split(";"), options.password, options.num_repeat, not options.print_only)
