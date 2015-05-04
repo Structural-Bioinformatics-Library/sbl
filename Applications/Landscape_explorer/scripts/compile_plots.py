@@ -242,6 +242,28 @@ class Box_plotter_for_landscape_explorers:
         fp.close()
         return data_model
     
+    def generate_tex(self, file_names): 
+        fp = open("%s" % (self.options.tex),'w')
+        i = 0
+        for file_name in file_names:
+            input_file_name = file_name
+            if i % 4 == 0:
+                caption = "\\caption{{\\bf Top Left}: %s, " % re.sub('_', '-', input_file_name)
+                fp.write("\\begin{figure}[H]\n\n")
+                fp.write("\\centerline{\\includegraphics[height=10cm]{%s}\n" % (input_file_name))
+            elif i % 4 == 1:
+                caption += "{\\bf Top Right}: %s, " % re.sub('_', '-', input_file_name)
+                fp.write("\\includegraphics[height=10cm]{%s}}\n\n" % (input_file_name))
+            elif i % 4 == 2:
+                caption += "{\\bf Bottom Left}: %s, " % re.sub('_', '-', input_file_name)
+                fp.write("\\centerline{\\includegraphics[height=10cm]{%s}\n" % (input_file_name))
+            elif i % 4 == 3:
+                caption += "{\\bf Bottom Right}: %s}" % re.sub('_', '-', input_file_name)
+                fp.write("\\includegraphics[height=10cm]{%s}}\n\n" % (input_file_name))
+                fp.write("%s\n\n" % caption)
+                fp.write("\\end{figure}\n\n")
+            i += 1
+        fp.close()
 
     def run(self):
     
@@ -251,6 +273,8 @@ class Box_plotter_for_landscape_explorers:
         for variable_name in Box_plotter_for_landscape_explorers.plotted_variable_names:
             for start_index in Box_plotter_for_landscape_explorers.data[model]:
                 self.Rboxplot(start_index, variable_name)
+        if self.options.tex != "":
+            self.generate_tex(Box_plotter_for_landscape_explorers.output_fnames)
 
     
     
@@ -272,7 +296,7 @@ parser.add_option("-m", "--models", dest="model_names", help = "List of models t
 parser.add_option("-v", "--variables", dest="plotted_variable_names", help = "List of variables")
 
 parser.add_option("-a", "--all-initial-points", dest="with_all_initial_points", help = "")
-parser.add_option("-l", "--latex-fn", dest="latex_wrapper", help = "Name of latex wrapper")
+parser.add_option("-l", "--latex-fn", dest="tex", help = "Name of latex wrapper")
 
 ## Main
 #i################################################################################
