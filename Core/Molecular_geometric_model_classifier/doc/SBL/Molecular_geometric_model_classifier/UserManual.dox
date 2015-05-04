@@ -1,5 +1,5 @@
 /**
-\sbl_new_CSB_package{Molecular_geometric_model_classifier, F. Cazals and T. Dreyfus, Here you should put an abstract of your package}
+\sbl_new_CSB_package{Molecular_geometric_model_classifier, F. Cazals and T. Dreyfus, Data structure classifying the contacts between atoms of a molecular geometric model.}
 */
 
 /**

@@ -1,5 +1,5 @@
 /**
-\sbl_new_CADS_package{Dijkstra_shortest_paths_with_landmarks, F. Cazals and T.Dreyfus and A. Lheritier, Here you should put an abstract of your package}
+\sbl_new_CADS_package{Dijkstra_shortest_paths_with_landmarks, F. Cazals and T.Dreyfus and A. Lheritier, Algorithm computing the shortest paths on a graph passing through given landmarks.}
 */
 
 /**

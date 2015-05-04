@@ -77,13 +77,13 @@ namespace SBL
     //List of classes
     class No_particle_annotator;
 
-    //! [concept-particle-annotator]
     /**
        \sbl_add_package_internal_class{ParticleAnnotator, 
        \class No_particle_annotator
        \brief Annotator that does not do anything.
        }
     */
+    /**[concept-particle-annotator]*/
     class No_particle_annotator : public SBL::IO::Loader_base
     {
 
@@ -111,7 +111,7 @@ namespace SBL
 
       inline Base* get_annotator(const std::string& name){return NULL;}
     };
-    //! [concept-particle-annotator]
+    /**[concept-particle-annotator]*/
 
   }//end namespace Models
 

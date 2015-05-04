@@ -1,5 +1,5 @@
 /**
-\sbl_new_GT_package{Triangulations_extensions_3, F. Cazals and T. Dreyfus, Supplemental predicates and constructions for the CGAL Triangulations}
+\sbl_new_GT_package{Triangulations_extensions_3, F. Cazals and T. Dreyfu, Data structures and algorithms enriching the 3D Triangulations of CGAL}
 */
 /**
 \sbl_start_package_user_manual{Triangulations_extensions_3}

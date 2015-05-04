@@ -1,5 +1,5 @@
 /**
-\sbl_new_CSB_package{Molecular_structure_classifier, F. Cazals and T. Dreyfus, Data structure classifying \f$\alpha\f$-complex edges defining molecular interfaces}
+\sbl_new_CSB_package{Molecular_structure_classifier, F. Cazals and T. Dreyfus, Data structure classifying contacts between atoms of different partners in a molecule}
 */
 
 /**

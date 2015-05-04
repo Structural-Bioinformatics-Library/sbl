@@ -1,5 +1,4 @@
-/** \sbl_new_CSB_package{Alpha_complex_of_molecular_model, F. Cazals and T. Dreyfus, Representation
-of a molecular model with a weighted \f$\alpha\f$-complex} */
+/** \sbl_new_CSB_package{Alpha_complex_of_molecular_model, F. Cazals and T. Dreyfus, 3D weighted \f$\alpha\f$-complex from the CGAL library where vertices have an attached particle} */
 
 /**
 \sbl_start_package_user_manual{Alpha_complex_of_molecular_model}

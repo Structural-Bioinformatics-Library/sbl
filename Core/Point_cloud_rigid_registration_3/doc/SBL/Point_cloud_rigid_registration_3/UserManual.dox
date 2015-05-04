@@ -1,5 +1,5 @@
 /**
-\sbl_new_GT_package{Point_cloud_rigid_registration_3, F. Cazals and T. Dreyfus, Here you should put an abstract of your package}
+\sbl_new_GT_package{Point_cloud_rigid_registration_3, F. Cazals and T. Dreyfus, Algorithm superimposing two 3D points' clouds by rotating and translating them.}
 */
 
 /**

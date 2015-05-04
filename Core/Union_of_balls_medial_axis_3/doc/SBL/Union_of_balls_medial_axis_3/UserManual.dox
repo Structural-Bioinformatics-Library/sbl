@@ -1,5 +1,5 @@
 /**
-\sbl_new_GT_package{Union_of_balls_medial_axis_3, F. Cazals and T. Dreyfus, Here you should put an abstract of your package}
+\sbl_new_GT_package{Union_of_balls_medial_axis_3, F. Cazals and T. Dreyfus, Data structure and algorithm to compute the medial-axis of the union of a family of 3D balls.}
 */
 
 /**

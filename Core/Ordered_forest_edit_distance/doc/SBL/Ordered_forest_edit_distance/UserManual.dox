@@ -1,5 +1,5 @@
 /**
-\sbl_new_CADS_package{Ordered_forest_edit_distance, F. Cazals and T. Dreyfus and N. Malod-Dognin, Here you should put an abstract of your package}
+\sbl_new_CADS_package{Ordered_forest_edit_distance, F. Cazals and T. Dreyfus and N. Malod-Dognin, Algorithm computing the distance between two graphs by morphing the source graph to the target graph.}
 */
 
 /**

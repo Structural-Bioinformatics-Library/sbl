@@ -59,14 +59,13 @@ namespace SBL
   namespace Models
   {
 
-    //![definition]
-
     /**
        \sbl_add_package_main_class{MolecularSystemLabelsTraits, One_label_traits,
        Traits class defining one partner's label.,
        Traits class defining one partner's label.
        }
     */
+    /**[definition]*/
     class One_label_traits
     {
 
@@ -110,8 +109,7 @@ namespace SBL
       };//end class Primitive_label_classifier
 
     };//end class One_label_traits
-
-    //![definition]
+    /**[definition]*/
 
   }//end namespace Models
 
