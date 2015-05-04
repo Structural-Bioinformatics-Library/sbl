@@ -58,7 +58,6 @@ namespace SBL
     //List of classes
     template <class GeometricKernel, class GeometricRepresentation> class T_Geometric_particle_traits; 
 
-    //! [concept-particle-traits]
     /**
        \sbl_add_package_main_class{ParticleTraits,T_Geometric_particle_traits,
        Particle represented by a simple geometric object (a 3D point\, a 3D sphere or a 3D weighted point).,
@@ -68,6 +67,7 @@ namespace SBL
        \tparam GeometricRepresentation 3D geometric representation of the particle (default is a 3D weighted point)
        }
     */
+    /**[concept-particle-traits]*/
     template <class GeometricKernel = CGAL::Exact_predicates_inexact_constructions_kernel,
 	      class GeometricRepresentation = CGAL::Weighted_point<typename GeometricKernel::Point_3, typename GeometricKernel::FT> >
     class T_Geometric_particle_traits 
@@ -98,7 +98,7 @@ namespace SBL
       };//end class Get_geometric_representation
 
     };//end class T_Geoemtric_particle_traits
-    //! [concept-particle-traits]
+    /**[concept-particle-traits]*/
 
   }//end namespace Models
 

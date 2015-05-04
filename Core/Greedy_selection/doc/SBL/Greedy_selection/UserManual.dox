@@ -1,5 +1,5 @@
 /**
-\sbl_new_CADS_package{Greedy_selection, F. Cazals and T.Dreyfus, Here you should put an abstract of your package}
+\sbl_new_CADS_package{Greedy_selection, F. Cazals and T.Dreyfus, Algorithms for a greedy selection of arrangements of cells minimizing their overlaps.}
 */
 
 /**

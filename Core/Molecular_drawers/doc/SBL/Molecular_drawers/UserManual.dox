@@ -1,5 +1,5 @@
 /**
-\sbl_new_IO_package{Molecular_drawers, F. Cazals and T. Dreyfus, Here you should put an abstract of your package}
+\sbl_new_IO_package{Molecular_drawers, F. Cazals and T. Dreyfus, Data structures and framework for writing visualization files for molecular softwares.}
 */
 
 /**

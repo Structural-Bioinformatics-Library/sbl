@@ -1,5 +1,5 @@
 /**
-\sbl_new_GT_package{Union_of_balls_boundary_patch_shelling_3, F. Cazals and T. Dreyfus, Here you should put an abstract of your package}
+\sbl_new_GT_package{Union_of_balls_boundary_patch_shelling_3, F. Cazals and T. Dreyfus, Data structure and algorithm to compute the depth of 3D balls in a patch at the surface of the union of 3D balls.}
 */
 
 /**

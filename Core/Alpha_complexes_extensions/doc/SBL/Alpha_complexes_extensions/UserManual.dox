@@ -1,5 +1,5 @@
 /**
-\sbl_new_GT_package{Alpha_complexes_extensions, F. Cazals and T. Dreyfus, Here you should put an abstract of your package}
+\sbl_new_GT_package{Alpha_complexes_extensions, F. Cazals and T. Dreyfus, Data structures and algorithms enriching the \sbl_eql{\alpha}-complex data structure of \CGAL}
 */
 
 /**
@@ -17,12 +17,12 @@ The 3D weighted \sbl_eql{\alpha}-complex is intensively used in the \SBL
 library for modeling molecules. This package provides two major tools
 for:
 
-\li visualizing a 3D weighted \sbl_eql{\alpha}-complex using Molecular viewers, 
+\li visualizing a 3D weighted \sbl_eql{\alpha}-complex using molecular viewers, 
 
 \li serializing a 3D weighted \sbl_eql{\alpha}-complex.
 
 These functionality are provided for the 3D weighted
-\sbl_eql{\alpha}-complex data structures of the CGAL library, namely
+\sbl_eql{\alpha}-complex data structures of the \CGAL library, namely
 CGAL::Alpha_shape_3 and CGAL::Fixed_alpha_shape_3.
 
 \section sec-Alpha_complexes_extensions-funct Functionality

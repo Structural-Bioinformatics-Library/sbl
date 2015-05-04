@@ -1,5 +1,5 @@
 /**
-\sbl_new_CADS_package{Cell_complex_shelling_diagram, F. Cazals and T. Dreyfus, Here you should put an abstract of your package}
+\sbl_new_CADS_package{Cell_complex_shelling_diagram, F. Cazals and T. Dreyfus, Directed acyclic graph representing the depth of the cells of a cell complex.}
 
 Here, you should provide the User Manual of your package.
 
