@@ -95,7 +95,7 @@ class Entry:
         # Packing properties for each interface atom + shelling order
         # type of elements: tuple (shelling order, volume_ratio)
         self.packing_shelling_volume_by_atom_ig_side = []
-        self.packing_shelling_volume_by_atom_ag_side = []
+        # self.packing_shelling_volume_by_atom_ag_side = []
 
         # volume for interface atoms of the Ig when removing the ligand
         self.volume_by_atom_ig_side_no_ag = []
@@ -109,7 +109,7 @@ class Entry:
 
     # Return a list with a meaningfull ordering from the 
     # internal dictionary representation
-    def hierachical_data_ordered_list(self, data):
+    def hierarchical_data_ordered_list(self, data):
         res = []
         for lab in self.hierarchical_labels:
             res.append(data[lab])
@@ -155,10 +155,10 @@ class Entry:
         res.append("# Packing and shelling by atom, IG side")
         for val in self.packing_shelling_volume_by_atom_ig_side:
             res.append(str(val))
-        res.append("# Packing and shelling by atom, Ag side")
-        for val in self.packing_shelling_volume_by_atom_ag_side:
-            res.append(str(val))
-        res.append("\n")
+        # res.append("# Packing and shelling by atom, Ag side")
+        # for val in self.packing_shelling_volume_by_atom_ag_side:
+        #     res.append(str(val))
+        # res.append("\n")
         res.append("# Volume of atoms at interface of the Ig after removal of the Ag")
         for val in self.volume_by_atom_ig_side_no_ag:
             res.append(str(val))
@@ -262,7 +262,8 @@ class Igag_data_collector:
                  lsfn =   "sbl-intervor-IGAgW-fine-grained-atomic__structure_classifier.xml",
                  xfg =    "Ag*__interfaces.xml",
                  aid = False,
-                 res_cut = sys.maxint):
+                 res_cut = sys.maxint,
+                 alvs = False):
         self.res_dir_name = rdn
         self.res_subdir_prefix = rsp
         self.intervor_base_file_name = ibfn
@@ -282,10 +283,13 @@ class Igag_data_collector:
         self.dataset = Dataset()
         self.current_result_dir = ""
         self.resolution_cutoff = res_cut # NB: inclusive
+        self.atomic_level_volume_stats = alvs
         # print(self.__str__(True))
 
     def fill_dataset(self):
         for result_dir in self.dir_paths:
+            # DEBUG
+            print(result_dir)
             self.current_result_dir = result_dir
             try:
                 entry = self.fetch_entry()
@@ -601,13 +605,15 @@ class Igag_data_collector:
         
     def fetch_XML_packing_info(self, fpath_ig, fpath_ag, entry):
         fname_ig = ntpath.basename(fpath_ig)
-        fname_ag = ntpath.basename(fpath_ag)
+        # fname_ag = ntpath.basename(fpath_ag)
         vorshell_packing_DB_ig = self.prepare_PALSE_database(fname_ig)
-        vorshell_packing_DB_ag = self.prepare_PALSE_database(fname_ag)
-        if not (vorshell_packing_DB_ig and vorshell_packing_DB_ag):
+        # vorshell_packing_DB_ag = self.prepare_PALSE_database(fname_ag)
+        # if not (vorshell_packing_DB_ig and vorshell_packing_DB_ag):
+        #     return False
+        if not (vorshell_packing_DB_ig):
             return False
         particles_packing_ig = vorshell_packing_DB_ig.get_all_elements_from_database("packing/particle_packing")[0]
-        particles_packing_ag = vorshell_packing_DB_ag.get_all_elements_from_database("packing/particle_packing")[0]
+        # particles_packing_ag = vorshell_packing_DB_ag.get_all_elements_from_database("packing/particle_packing")[0]
         for part in particles_packing_ig:
             shelling_order = int(part.find("shelling_order").text)
             volume_ratio = float(part.find("volume_ratio").text)
@@ -616,11 +622,11 @@ class Igag_data_collector:
             serial_number = int(part.find("particle/atom_serial_number").text)
             entry.interface_atoms_serial_number_ig_side.add(serial_number)
 
-        for part in particles_packing_ag:
-            shelling_order = int(part.find("shelling_order").text)
-            volume_ratio = float(part.find("volume_ratio").text)
-            volume = float(part.find("volume").text)
-            entry.packing_shelling_volume_by_atom_ag_side.append((shelling_order, volume_ratio, volume))
+        # for part in particles_packing_ag:
+        #     shelling_order = int(part.find("shelling_order").text)
+        #     volume_ratio = float(part.find("volume_ratio").text)
+        #     volume = float(part.find("volume").text)
+        #     entry.packing_shelling_volume_by_atom_ag_side.append((shelling_order, volume_ratio, volume))
         return True
 
     def fetch_XML_volume_info(self, fpath, entry):
@@ -656,19 +662,19 @@ class Igag_data_collector:
             entry_container[partner_labels] = frontier_size
         return True
 
-    def fetch_XML_nb_cdr_atoms_info(self, fpath, entry_container):
-        fname = ntpath.basename(fpath)
-        nb_cdr_atoms_frontiers_DB = self.prepare_PALSE_database(fname)
-        if not nb_cdr_atoms_frontiers_DB:
-            return False
-        atom_counts = nb_cdr_atoms_frontiers_DB.get_all_elements_from_database("particles_by_label/item")[0]
-        for atom_count in atom_counts:
-            label = atom_count.find("first").text
-            if label not in entry_container:
-                continue
-            count = atom_count.find("second/count").text
-            entry_container[label] = int(count)
-        return True
+    # def fetch_XML_nb_cdr_atoms_info(self, fpath, entry_container):
+    #     fname = ntpath.basename(fpath)
+    #     nb_cdr_atoms_frontiers_DB = self.prepare_PALSE_database(fname)
+    #     if not nb_cdr_atoms_frontiers_DB:
+    #         return False
+    #     atom_counts = nb_cdr_atoms_frontiers_DB.get_all_elements_from_database("particles_by_label/item")[0]
+    #     for atom_count in atom_counts:
+    #         label = atom_count.find("first").text
+    #         if label not in entry_container:
+    #             continue
+    #         count = atom_count.find("second/count").text
+    #         entry_container[label] = int(count)
+    #     return True
 
     def fetch_XML_label_stats_info(self, fpath, entry):
         fname = ntpath.basename(fpath)
@@ -694,52 +700,54 @@ class Igag_data_collector:
 
         self.fetch_global_info(entry)
 
-        # One file per interface independently from each other (AgIG, AgH_CDR, AgL_CDR, ...)
-        for fpath in filepaths:
-            ret = self.fetch_XML_interface_info(fpath, entry, check_nb_part_values)
+        if (self.atomic_level_volume_stats):
+            ret = self.fetch_XML_packing_info(self.vorshell_packing_file_name_ig, self.vorshell_packing_file_name_ag, entry)
             if not ret and not self.allow_incomplete_data:
                 return None
 
-        ret = self.fetch_XML_interface_BSA(self.intervor_bsa_file_name, entry, check_area_values)
-        if not ret and not self.allow_incomplete_data:
-            return None
+            # ATT: MUST be run after fetch_XML_packing info
+            ret = self.fetch_XML_volume_info(self.vorlume_file_name, entry)
+            if not ret and not self.allow_incomplete_data:
+                return None
 
-        ret = self.fetch_XML_shelling_info(self.vorshell_file_name, entry, entry.cdr_shelling_order_at_interface)
-        if not ret and not self.allow_incomplete_data:
-            return None
+        else:
+            # One file per interface independently from each other (AgIG, AgH_CDR, AgL_CDR, ...)
+            for fpath in filepaths:
+                ret = self.fetch_XML_interface_info(fpath, entry, check_nb_part_values)
+                if not ret and not self.allow_incomplete_data:
+                    return None
 
-        ret = self.fetch_XML_packing_info(self.vorshell_packing_file_name_ig, self.vorshell_packing_file_name_ag, entry)
-        if not ret and not self.allow_incomplete_data:
-            return None
+            ret = self.fetch_XML_interface_BSA(self.intervor_bsa_file_name, entry, check_area_values)
+            if not ret and not self.allow_incomplete_data:
+                return None
 
-        # ATT: MUST be run after fetch_XML_packing info
-        ret = self.fetch_XML_volume_info(self.vorlume_file_name, entry)
-        if not ret and not self.allow_incomplete_data:
-            return None
+            ret = self.fetch_XML_shelling_info(self.vorshell_file_name, entry, entry.cdr_shelling_order_at_interface)
+            if not ret and not self.allow_incomplete_data:
+                return None
 
-        ret = self.fetch_XML_nb_cdr_atoms_info(self.label_stats_file_name, entry.hierarchical_data_nb_atoms_by_cdr)
-        if not ret and not self.allow_incomplete_data:
-            return None
+            # ret = self.fetch_XML_nb_cdr_atoms_info(self.label_stats_file_name, entry.hierarchical_data_nb_atoms_by_cdr)
+            # if not ret and not self.allow_incomplete_data:
+            #     return None
 
-        ret = self.fetch_XML_frontiers_lengths_info(self.frontiers_lengths_at_interface_file_name, 
-                                                    entry.frontiers_between_cdr_lengths_at_interface)
-        if not ret and not self.allow_incomplete_data:
-            return None
+            ret = self.fetch_XML_frontiers_lengths_info(self.frontiers_lengths_at_interface_file_name, 
+                                                        entry.frontiers_between_cdr_lengths_at_interface)
+            if not ret and not self.allow_incomplete_data:
+                return None
 
-        ret = self.fetch_XML_frontiers_lengths_info(self.frontiers_lengths_file_name, 
-                                                    entry.frontiers_between_cdr_lengths)
-        if not ret and not self.allow_incomplete_data:
-            return None
+            ret = self.fetch_XML_frontiers_lengths_info(self.frontiers_lengths_file_name, 
+                                                        entry.frontiers_between_cdr_lengths)
+            if not ret and not self.allow_incomplete_data:
+                return None
 
-        ret = self.fetch_XML_label_stats_info(self.label_stats_file_name, 
-                                             entry)
-        if not ret and not self.allow_incomplete_data:
-            return None
+            ret = self.fetch_XML_label_stats_info(self.label_stats_file_name, 
+                                                 entry)
+            if not ret and not self.allow_incomplete_data:
+                return None
 
-        # Check that the number of particles and the BSA add well between 
-        # hierarchical labels 
-        self.check_hierarchical_data_consistency(check_area_values)
-        self.check_hierarchical_data_consistency(check_nb_part_values)
+            # Check that the number of particles and the BSA add well between 
+            # hierarchical labels 
+            self.check_hierarchical_data_consistency(check_area_values)
+            self.check_hierarchical_data_consistency(check_nb_part_values)
         
         return entry
         
