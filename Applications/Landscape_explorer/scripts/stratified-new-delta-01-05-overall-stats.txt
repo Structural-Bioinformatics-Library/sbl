@@ -19,7 +19,7 @@ nb_finished_jobs 10
 nb_total_jobs    10
 time 4974.86 7047.98 7069.91 8154.59 9805.57 10028.00 10422.70 11375.10 13052.20 16921.60
 nb_minima 2576 2894 3013 3026 3039 3121 3147 3155 3196 3287
-minima_nb_found_minima 0 1 1 1 1 1 1 1 1 1
+minima_nb_found_minima 1 1 1 1 1 1 1 1 1 1
 minima_minima_indices_overall 4
 minima_bbox_medians 6.24 6.58 6.66 6.93 6.95 6.97 7.01 7.12 7.60 8.07
 minima_diameters 93.83 98.01 98.30 101.29 101.31 102.96 103.63 106.65 112.88 117.04
