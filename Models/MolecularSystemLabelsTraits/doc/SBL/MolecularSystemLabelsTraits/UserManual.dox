@@ -9,16 +9,6 @@
 
 \tableofcontents
 
-\toblue{the following should be move in PDB loader ???}
-
-\sbl_begin{blue}
-Important Note about hetero atoms: When dealing with hetero
-atoms, these ones may be associated to a chain. If the chain is
-associated to a partner, these hetero atoms will be also associated to
-this partner.
-\sbl_end{blue}
-
-
 \section sec-MolecularSystemLabelsTraits-introduction  Introduction
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
@@ -143,15 +133,13 @@ structure. There are different ways for defining partners in a
 molecular structure, leading to different programs using different
 models of \sbl_ref_package{MolecularSystemLabelsTraits} :
 
-\toblue{change names in Doxyfile}
-
-\li \intervorEabwatomic : there are two partners A and B in the
+\li \intervorexeabwatomic : there are two partners A and B in the
 molecular structure. Defining which are the chains of a molecular
 structure in A or B is done using the command-line option
-<em>--partners</em> twice: the first occurrence must list the chains
+<em>--partners </em> twice: the first occurrence must list the chains
 in A, the second occurrence must list the chains in B.
 
-\li \intervorEigagwatomic : the molecular structure is a
+\li \intervorexeigagwatomic : the molecular structure is a
 antibody/antigen complex where the antibody is decomposed onto its
 heavy and light chains. Defining which are the chains of the antigen,
 and the light and heavy chains of the antibody, is done using the
@@ -195,8 +183,6 @@ There is also one model for representing extra
 particles, namely SBL::Models::Extra_labels_traits, that provides one
 label "X" for all extra particles. We also discuss how to combine
 specifications for partner, mediators and extra partners.
-
-\toblue{extra becomes extra partners}
 
 \subsection sec-MolecularSystemLabelsTraits-developer-partners Partner Labels Traits
 
@@ -321,17 +307,15 @@ The C++ concept \sbl_ref_package{MolecularSystemLabelsTraits} defines all the re
   forest, returns its string version.
 
 
-  \li \sbl_begin{blue} the <em> Primitive_label_classifier </em>
-  structure: it is a functor that, given a particle, returns a pair
-  (boolean, Label) stating if the input particle has one of the
-  primitive label defined in this class. If true (i.e. the boolean
-  holds True), the label returned is the primitive label. 
-
-Note that the classification of particles may depend on user-defined
-  data (see the example of user defined protein domains above) : the
-  Primitive_label_classifier structure follows the <b>Loader</b> C++
-  concept, as explained in the package \sbl_ref_package{Module_base}.
-  \sbl_end{blue}
+  \li \toblue{the <em> Primitive_label_classifier </em> class: it is a
+  functor that, given a particle, returns a pair (boolean, Label)
+  stating if the input particle has one of the primitive label defined
+  in this class. If true (i.e. the boolean holds True), the label
+  returned is the primitive label.  Note that the classification of
+  particles may depend on user-defined data (see the example of user
+  defined protein domains above) : the Primitive_label_classifier
+  structure follows the <b>Loader</b> C++ concept, as explained in the
+  package \sbl_ref_package{Module_base}.}
 
 \subsection mol-system-label-traits-examples-one-label Example: One label
 

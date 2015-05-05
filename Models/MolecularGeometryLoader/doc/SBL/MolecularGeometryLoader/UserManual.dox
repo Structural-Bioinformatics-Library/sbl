@@ -13,6 +13,16 @@
 \section sec-MolecularGeometryLoader-introduction  Introduction
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
+
+\toblue{the following should be move in PDB loader ???}
+
+\sbl_begin{blue}
+Important Note about hetero atoms: When dealing with hetero
+atoms, these ones may be associated to a chain. If the chain is
+associated to a partner, these hetero atoms will be also associated to
+this partner.
+\sbl_end{blue}
+
 \tored{model is conformation or conformational ensemble ???}
 
   This package aims to define a C++ concept for loading in memory

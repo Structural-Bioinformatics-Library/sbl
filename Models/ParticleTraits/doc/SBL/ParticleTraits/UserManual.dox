@@ -31,8 +31,8 @@ Such programs make up an <b> application</b>.
 interfaces between partners in a complex, using e.g. the program.
 Again, this problem is geometric in nature, since one essentially
 seeks pairs of balls belonging to nearby partners. For example,
-\intervorEabwatomic provides such a calculation for proteins; and
-\intervorEigagwatomic uses the same geometric machinery to provide
+\intervorexeabwatomic provides such a calculation for proteins; and
+\intervorexeigagwatomic uses the same geometric machinery to provide
 more accurate information for the case where the partners have a
 complex hierarchical structure (such as that of an antibody, whose
 binding site involves six loops, namely the Complementarity
