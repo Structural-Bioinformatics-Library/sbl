@@ -13,6 +13,11 @@ import math
 from xml.etree.ElementTree import ParseError
 import analysis_utils as utils
 
+from memory_profiler import profile
+# from processify import processify
+# from multiprocessing import Process
+
+
 # constants
 FOUR_THIRD = 4/3
 SAS_RADIUS_EXT = 1.4
@@ -128,16 +133,16 @@ class Entry:
         for hl in self.hierarchical_labels:
             res.append(hl + ": " + str(self.hierarchical_data_bsa[hl]))
         res.append("\n")
-        res.append("# hierachical_data_nb_atoms_at_interface")
+        res.append("# hierarchical_data_nb_atoms_at_interface")
         for hl in self.hierarchical_labels:
             res.append(hl + ": " + str(self.hierarchical_data_nb_atoms_at_interface[hl]))
         res.append("\n")
-        res.append("# hierachical_data_nb_atoms_by_cdr")
+        res.append("# hierarchical_data_nb_atoms_by_cdr")
         for hl in self.cdr_labels:
             res.append(hl + ": " + str(self.hierarchical_data_nb_atoms_by_cdr[hl]))
         res.append("\n")
         res.append("# hierachical_data_nb_residues_at_interface_by_cdr")
-        for hl in self.hierarchical_labels:
+        for hl in self.cdr_labels:
             res.append(hl + ": " + str(self.hierarchical_data_nb_residues_at_interface_by_cdr[hl]))
         res.append("\n")
         res.append("# hierachical_data_nb_residues_by_cdr")
@@ -158,7 +163,7 @@ class Entry:
         # res.append("# Packing and shelling by atom, Ag side")
         # for val in self.packing_shelling_volume_by_atom_ag_side:
         #     res.append(str(val))
-        # res.append("\n")
+        res.append("\n")
         res.append("# Volume of atoms at interface of the Ig after removal of the Ag")
         for val in self.volume_by_atom_ig_side_no_ag:
             res.append(str(val))
@@ -286,6 +291,7 @@ class Igag_data_collector:
         self.atomic_level_volume_stats = alvs
         # print(self.__str__(True))
 
+    @profile
     def fill_dataset(self):
         for result_dir in self.dir_paths:
             # DEBUG
@@ -462,7 +468,8 @@ class Igag_data_collector:
             residues_set.add((chain_id, seq_num, insert_code))
         container.update({m_label: len(residues_set)})
 
-                    
+    # @profile
+    # @processify
     def fetch_XML_interface_info(self, fpath, entry, check_nb_part_values):
         fname = ntpath.basename(fpath)
         cplx_name = self.label_re.match(fname).group(1) # e.g. AgH_CDR1 
@@ -471,6 +478,7 @@ class Igag_data_collector:
         intervor_interf_DB = self.prepare_PALSE_database(fname)
         if not intervor_interf_DB:
             return False
+        
         intervor_interf_DB.duplicate_boost_archive_references()
         # prepare the tag names to be searched
         # if there is only a mediated interface
@@ -517,7 +525,8 @@ class Igag_data_collector:
         # used later to check for consistency
         check_nb_part_values[disp_name] = nb_particles
         # store values
-        entry.hierarchical_data_nb_atoms_at_interface[disp_name] = nb_particles
+        # entry.hierarchical_data_nb_atoms_at_interface[disp_name] = nb_particles
+        entry.hierarchical_data_nb_atoms_at_interface.update({disp_name: nb_particles})
         current_particles = intervor_interf_DB.get_all_elements_from_database(
             "%s_interface_output//%s_interface_details/connected_component/particles/particle" % (name, name))[0]
         self._compute_nb_residues_at_interface_by_cdr(current_particles,
@@ -528,21 +537,25 @@ class Igag_data_collector:
             
             # number of atoms at interface
             if first_partner == "Ag":
-                entry.hierarchical_data_nb_atoms_at_interface["Ag"] = int(intervor_interf_DB.get_leftmost_data_values_from_database(
+                nb_atoms_at_interface_ag = int(intervor_interf_DB.get_leftmost_data_values_from_database(
                     "%s_interface_output/%s_interface_statistics/number_of_particles_of_first_partner" % (name, name))[0])
             else:
-                entry.hierarchical_data_nb_atoms_at_interface["Ag"] = int(intervor_interf_DB.get_leftmost_data_values_from_database(
+                nb_atoms_at_interface_ag = int(intervor_interf_DB.get_leftmost_data_values_from_database(
                     "%s_interface_output/%s_interface_statistics/number_of_particles_of_second_partner" % (name, name))[0])
+                # entry.hierarchical_data_nb_atoms_at_interface["Ag"] = nb_atoms_interface_ag
+                entry.hierarchical_data_nb_atoms_at_interface.update({"Ag": nb_atoms_interface_ag})
 
             # number of atoms of mediator
             nb_med_part = int(intervor_interf_DB.get_leftmost_data_values_from_database(
                 "%s_interface_output/%s_interface_statistics/number_of_particles_of_mediator" % (name, name))[0])
-            entry.global_data["mediator_mol_nb"] = nb_med_part
+            # entry.global_data["mediator_mol_nb"] = nb_med_part
+            entry.global_data.update({"mediator_mol_nb": nb_med_part})
 
             # number of connected components:
             nb_cc = int(intervor_interf_DB.get_leftmost_data_values_from_database(
                 "%s_interface_output/%s_interface_details/number_of_connected_components" % (name, name))[0])
-            entry.global_data["number_of_connected_components"] = nb_cc
+            # entry.global_data["number_of_connected_components"] = nb_cc
+            entry.global_data.update({"number_of_connected_components": nb_cc})
             
             # curvature values
             ucag = float(intervor_interf_DB.get_leftmost_data_values_from_database(
@@ -553,10 +566,10 @@ class Igag_data_collector:
                 "%s_interface_output/mean_signed_curvature_of_Agtotal" % name)[0])
             scig = float(intervor_interf_DB.get_leftmost_data_values_from_database(
                 "%s_interface_output/mean_signed_curvature_of_IGtotal" % name)[0])
-            entry.global_data["unsigned_curvature_Ag_binding_patch"] = ucag
-            entry.global_data["unsigned_curvature_IG_binding_patch"] = ucig
-            entry.global_data["signed_curvature_Ag_binding_patch"] = scag
-            entry.global_data["signed_curvature_IG_binding_patch"] = scig
+            entry.global_data.update({"unsigned_curvature_Ag_binding_patch": ucag})
+            entry.global_data.update({"unsigned_curvature_IG_binding_patch": ucig})
+            entry.global_data.update({"signed_curvature_Ag_binding_patch": scag})
+            entry.global_data.update({"signed_curvature_IG_binding_patch": scig})
             
    
         ### backbone vs sidechain statistics:
@@ -612,16 +625,27 @@ class Igag_data_collector:
         #     return False
         if not (vorshell_packing_DB_ig):
             return False
+        data_by_sernum_ig = []
         particles_packing_ig = vorshell_packing_DB_ig.get_all_elements_from_database("packing/particle_packing")[0]
         # particles_packing_ag = vorshell_packing_DB_ag.get_all_elements_from_database("packing/particle_packing")[0]
+        # DEBUG
+        # print("################################\nshelling_packing")
         for part in particles_packing_ig:
             shelling_order = int(part.find("shelling_order").text)
             volume_ratio = float(part.find("volume_ratio").text)
             volume = float(part.find("volume").text)
-            entry.packing_shelling_volume_by_atom_ig_side.append((shelling_order, volume_ratio, volume))
+            # entry.packing_shelling_volume_by_atom_ig_side.append((shelling_order, volume_ratio, volume))
             serial_number = int(part.find("particle/atom_serial_number").text)
+            data_by_sernum_ig.append((serial_number, shelling_order, volume_ratio, volume))
             entry.interface_atoms_serial_number_ig_side.add(serial_number)
-
+            # DEBUG
+            # print(serial_number)
+            
+        data_by_sernum_ig.sort(key=lambda x: x[0])
+        entry.packing_shelling_volume_by_atom_ig_side.extend([x[1:4] for x in data_by_sernum_ig])
+        # DEBUG
+        # entry.packing_shelling_volume_by_atom_ig_side.extend([x for x in data_by_sernum_ig])
+        
         # for part in particles_packing_ag:
         #     shelling_order = int(part.find("shelling_order").text)
         #     volume_ratio = float(part.find("volume_ratio").text)
@@ -634,18 +658,29 @@ class Igag_data_collector:
         vorlume_DB = self.prepare_PALSE_database(fname)
         if not vorlume_DB:
             return False
-
         items = vorlume_DB.get_all_elements_from_database("restrictions/item")[0]
+        data_by_sernum = []
+        # DEBUG
+        # print("################################\nvolume")
         for item in items:
             serial_number = int(item.find("particle/atom_serial_number").text)
             if serial_number in entry.interface_atoms_serial_number_ig_side:
+                # DEBUG
+                # print(serial_number)
                 volume = float(item.find("total_volume").text)
                 radius = float(item.find("particle/annotations/radius").text)
                 # Volume of the restriction divided by the volume of the SAS of atom
                 volume_ratio = volume / (FOUR_THIRD * math.pi * (radius + SAS_RADIUS_EXT) ** 3)
-                entry.volume_by_atom_ig_side_no_ag.append(volume_ratio)
+                # entry.volume_by_atom_ig_side_no_ag.append(volume_ratio)
+                data_by_sernum.append((serial_number, volume_ratio))
+
+        data_by_sernum.sort(key=lambda x: x[0])
+        entry.volume_by_atom_ig_side_no_ag.extend([x[1] for x in data_by_sernum])
+        # DEBUG
+        # entry.volume_by_atom_ig_side_no_ag.extend([x for x in data_by_sernum])
         return True
 
+    # @profile
     def fetch_XML_frontiers_lengths_info(self, fpath, entry_container):
         fname = ntpath.basename(fpath)
         frontiers_DB = self.prepare_PALSE_database(fname)
@@ -683,10 +718,12 @@ class Igag_data_collector:
             return False
         labels = classifier_DB.get_all_elements_from_database("particles_by_label/item")[0]
         for label in labels:
-            if label.find("first").text in entry.cdr_labels:
-                entry.hierarchical_data_nb_atoms_by_cdr[label] = int(label.find("second/count").text)
+            label_str = label.find("first").text
+            if  label_str in entry.cdr_labels:
+                entry.hierarchical_data_nb_atoms_by_cdr[label_str] = int(label.find("second/count").text)
         return True
-                
+
+    # @profile
     def fetch_entry(self):
         entry = Entry()
         filepaths = glob.glob("%s/%s%s" % (self.current_result_dir, 
@@ -713,8 +750,11 @@ class Igag_data_collector:
         else:
             # One file per interface independently from each other (AgIG, AgH_CDR, AgL_CDR, ...)
             for fpath in filepaths:
-                ret = self.fetch_XML_interface_info(fpath, entry, check_nb_part_values)
-                if not ret and not self.allow_incomplete_data:
+                #p = Process(target=self.fetch_XML_interface_info, args=(fpath, entry, check_nb_part_values))
+                #p.start()
+                #p.join()
+                 ret = self.fetch_XML_interface_info(fpath, entry, check_nb_part_values)
+                 if not ret and not self.allow_incomplete_data:
                     return None
 
             ret = self.fetch_XML_interface_BSA(self.intervor_bsa_file_name, entry, check_area_values)
@@ -739,6 +779,9 @@ class Igag_data_collector:
             if not ret and not self.allow_incomplete_data:
                 return None
 
+            #p = Process(target=self.fetch_XML_label_stats_info, args=(self.label_stats_file_name, entry))
+            #p.start()
+            #p.join()
             ret = self.fetch_XML_label_stats_info(self.label_stats_file_name, 
                                                  entry)
             if not ret and not self.allow_incomplete_data:
