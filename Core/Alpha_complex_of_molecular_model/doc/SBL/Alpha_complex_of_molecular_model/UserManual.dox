@@ -97,6 +97,16 @@
   \sbl_tparam{TAlphaComplexCellBase}\>, whose template parameters were
   already described.
 
+  Finally, types such as geometric and combinatorial primitives, and
+  the base data structure of the 3D triangulation are automatically
+  instantiated from the traits class
+  SBL::CSB::T_Alpha_complex_of_molecular_model_traits\<
+  \sbl_ref_package{ParticleTraits},
+  \sbl_tparam{TAlphaComplexVertexBase},
+  \sbl_tparam{TAlphaComplexCellBase}\>, where the template parameters
+  are the same as the class
+  SBL::CSB::T_Triangulation_of_molecular_model.
+
   Three examples are given for illustrating the different
   possibilities of use of the class
   SBL::CSB::T_Alpha_complex_of_molecular_model :
