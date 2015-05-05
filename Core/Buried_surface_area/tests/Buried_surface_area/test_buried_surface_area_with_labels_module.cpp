@@ -3,13 +3,9 @@
 #include <SBL/Models/Particle_with_system_label_traits.hpp>
 #include <SBL/Models/PDB_file_loader.hpp>
 #include <SBL/CSB/Buried_surface_area.hpp>
-#include <SBL/CSB/Molecular_geometric_model_classifier_for_alpha_complex.hpp>
-#include <SBL/CSB/Molecular_structure_classifier.hpp>
 #include <iostream>
 
-//Modules
-#include <SBL/Modules/Alpha_complex_of_molecular_model_module.hpp>
-#include <SBL/Modules/Molecular_structure_classifier_module.hpp>
+//Module
 #include <SBL/Modules/Buried_surface_area_with_labels_module.hpp>
 
 
@@ -25,21 +21,11 @@ typedef Particle_traits::Annotator_default                                      
 //Module Traits
 class Module_traits
 {
-public:
-
-  typedef SBL::CSB::T_Buried_surface_area_with_labels<Particle_traits>                      Buried_surface_area;
-  
-  typedef Buried_surface_area::Alpha_complex                                                Alpha_complex;
-  typedef std::vector<Particle_traits::Particle_type>                                       Particles_container;
-
-  typedef SBL::CSB::T_Molecular_geometric_model_classifier_for_alpha_complex<Alpha_complex> Molecular_geometric_model_classifier;
-  typedef SBL::CSB::T_Molecular_structure_classifier<Particle_traits,
-						     Molecular_geometric_model_classifier>  Molecular_structure_classifier;
+public: 
+  typedef SBL::CSB::T_Alpha_complex_of_molecular_model<Particle_traits>                     Alpha_complex;
 };
 
-//Used modules
-typedef SBL::Modules::T_Alpha_complex_of_molecular_model_module<Module_traits>               Alpha_complex_module;
-typedef SBL::Modules::T_Molecular_structure_classifier_module<Module_traits>                 Molecular_structure_classifier_module;
+//Module
 typedef SBL::Modules::T_Buried_surface_area_with_labels_module<Module_traits>                BSA_module;
 
 int main(int argc, char *argv[]){
@@ -54,27 +40,25 @@ int main(int argc, char *argv[]){
   //Annotates the loaded atoms (default radii + 1.4 A from SAS model).
   Particle_annotator annotator;
   annotator.load(true, std::cout);
-  Module_traits::Particles_container atoms;
-  for(Particle_traits::Molecular_system::Model::Atoms_iterator it = loader.get_geometric_model().get_model(loader.get_model_number()).atoms_begin();
-      it != loader.get_geometric_model().get_model(loader.get_model_number()).atoms_end(); it++)
-    for(unsigned i = 0; i < atoms.size(); i++)
+  std::vector<Particle_traits::Particle_type> atoms(loader.get_geometric_model().get_model(loader.get_model_number()).atoms_begin(),
+						    loader.get_geometric_model().get_model(loader.get_model_number()).atoms_end());
+  for(unsigned i = 0; i < atoms.size(); i++)
     annotator(atoms[i]);
 
-  //initialize and run the alpha-complex module with the loaded atoms
-  Alpha_complex_module alpha_complex_module;
-  alpha_complex_module.get_particles() = &atoms;
-  alpha_complex_module.run(true, std::cout);
-  alpha_complex_module.statistics(std::cout);
+  //Builds the alpha-complex of the loaded atoms.
+  Module_traits::Alpha_complex::Triangulation T(atoms.begin(), atoms.end());
+  Module_traits::Alpha_complex A(T);
 
-  //initialize and run the structure classifier module with the alpha-complex
-  Molecular_structure_classifier_module classifier_module;
-  classifier_module.get_molecular_model() = &alpha_complex_module.get_alpha_complex();
-  classifier_module.run(true, std::cout);
-  classifier_module.statistics(std::cout);
+  //Attribute a label to all particles.
+  SBL::Models::Chain_label_traits::Primitive_label_classifier chain_label_classifier;
+  SBL::Models::No_label_traits::Primitive_label_classifier    no_label_classifier;
+  SBL::Models::Extra_label_traits::Primitive_label_classifier extra_label_classifier;
+  for(Module_traits::Alpha_complex::Finite_vertices_iterator it = A.finite_vertices_begin(); it != A.finite_vertices_end(); it++)
+    it->get_particle().set_system_label(chain_label_classifier, no_label_classifier, extra_label_classifier);
 
   //initialize and run the BSA module with the labelled alpha-complex
   BSA_module bsa_module;
-  bsa_module.get_alpha_complex() = &alpha_complex_module.get_alpha_complex();
+  bsa_module.get_alpha_complex() = &A;
   bsa_module.run(true, std::cout);
   bsa_module.statistics(std::cout);
 

@@ -150,8 +150,22 @@ to H and L is the BSA of the restriction to IG.
 
 \section sec-bsa-implementation Implementation
 
-The package \sbl_ref_package{Buried_surface_area} provides two ways for
-computing the BSA:
+
+In the context of a molecular structure, each particle has a system's
+label identifying which partner, mediator or extra partner it belongs
+to. This information is mandatory for computing the BSA, but it may
+happen that in some context, the partners are not clearly identified,
+so that the particles has no label.
+
+In section \ref sec-bsa-implementation-main, one can find the two main
+classes provided by the package \sbl_ref_package{Buried_surface_area}
+corresponding to the two possible situations. Then, each of these two
+main class leads to a module shown in section \ref sec-bsa-implementation-modules .
+
+\subsection sec-bsa-implementation-main Main classes
+
+The package \sbl_ref_package{Buried_surface_area} provides two ways
+for computing the BSA:
 
 \li when the partners can be specified using labels, one should use
 the class
@@ -202,102 +216,67 @@ SBL::CSB::T_Buried_surface_area_with_labels ,
 SBL::CSB::T_Buried_surface_area_without_label
 
 In both cases, the functor returns the BSA of the particles in the
-input partner. In addition to these two classes, two modules are
-available:
+input partner.
+
+\subsection sec-bsa-implementation-modules Modules
+
+In addition to these two classes, two modules are available:
 
 \li
 SBL::Modules::T_Buried_surface_area_with_labels_module<\sbl_tparam{ModuleTraits}>
-: see \ref sec-bsa-example-with-labels-module for an example.
+: the template parameter \sbl_tparam{ModuleTraits} has to define the
+type Alpha_complex that is used for computing the surface area of the
+partners. See an example in section \ref sec-bsa-example-with-labels-module .
 
 
 \li
 SBL::Modules::T_Buried_surface_area_without_label_module<\sbl_tparam{ModuleTraits}>
-: see \ref sec-bsa-example-without-label-module for an example.
+: the template parameter \sbl_tparam{ModuleTraits} has to define the
+type Alpha_complex that is used for computing the surface area of the
+partner, and the type Is_in_partner that is a predicate checking if a
+particle is in the partner. See an example in section \ref
+sec-bsa-example-without-label-module .
 
 \section sec-bsa-examples Examples
 
 \subsection sec-bsa-example-with-labels Computing the BSA with partner's labels
 
-This example shows how to compute the BSA associated to all primitive
-parnters' labels in a molecular structure where the atoms have an
-associated label:
-
-\li 1) it loads the molecule using the class
-SBL::Models::T_PDB_file_loader and annotates the loaded atoms with
-names and radii using SBL::Models::T_Name_annotator_for_atoms and
-SBL::Models::T_Radius_annotator_for_particles_with_annotated_name. 
-
-\li 2) it constructs the \sbl_eql{\alpha}-complex of the input molecular
-model using the class SBL::CSB::T_Buried_surface_area_with_labels::Alpha_complex.
-
-\li 3) it classifies the atoms in the \sbl_eql{\alpha}-complex by
-attributing a partner's label to each atom of the input molecular
-model. More precisely, it uses the class \em
-Primitive_label_classifier of the models of the concept
-\sbl_ref_package{MolecularSystemLabelsTraits} for classifying the atoms. In
-this case, each chain of the input molecular model is a partner.
-
-\li 4) it computes the BSA using
-SBL::CSB::T_Buried_surface_area_with_labels and print on the standard
-output the BSA for each chain.
+In this example, atoms of a molecule are loaded from a PDB file, then
+annotated with default radii and systems' label, and inserted in a
+\sbl_eql{\alpha}-complex data structure. Then, the BSA data structure
+is created from the \sbl_eql{\alpha}-complex and the BSA of each chain
+is then printed.
 
 \include example_buried_surface_area_with_labels.cpp
 
 \subsection sec-bsa-example-with-labels-module Using the module computing the BSA with partner's labels
 
-This example shows how to instantiate and use the module computing the
-BSA with partner's labels. It uses in particular three loaders and three
-modules:
-
-\li SBL::Models::T_PDB_file_loader for loading the input molecular model,
-
-\li SBL::IO::T_Primitive_labels_loader for loading the specifications on the systems' labels,
-
-\li SBL::Models::T_Particle_annotator_collector for eventually loading annotations related to name and radius of the atoms, and annotating them,
-
-\li SBL::Modules::T_Alpha_complex_of_molecular_model_module for computing the \sbl_eql{\alpha}-complex of the input molecular model,
-
-\li SBL::Modules::T_Molecular_structure_classifier_module for classifying the atoms of the input molecular model,
-
-\li SBL::Modules::T_Buried_surface_area_with_labels_module for computing the BSA associated to all the primitive partners' labels.
+This example does the same work as the example of section \ref sec-bsa-example-with-labels, 
+but using the module SBL::CSB::T_Buried_surface_area_with_labels_module.
 
 \include example_buried_surface_area_with_labels_module.cpp
 
 \subsection sec-bsa-example-without-label Computing the BSA with a predicate
 
 This example shows how to compute the BSA associated to selected
-partners in a molecular structure when atoms where the atoms do not
-have an associated label:
-
-\li 1) it loads the molecule using the class
-SBL::Models::T_PDB_file_loader and annotates the loaded atoms with
-names and radii using SBL::Models::T_Name_annotator_for_atoms and
-SBL::Models::T_Radius_annotator_for_particles_with_annotated_name. 
-
-\li 2) it constructs the \sbl_eql{\alpha}-complex of the input molecular
-model using the class SBL::CSB::T_Buried_surface_area_with_labels::Alpha_complex.
-
-\li 3) it computes the BSA using
-SBL::CSB::T_Buried_surface_area_without_label and print on the
-standard output the BSA for the chains A, B and C. Note that for each
-chain, there is a predicate checking if a particle is in this chain or
-not.
+partners in a molecular structure when atoms do not have an associated
+system's label. Assuming the input molecule is composed of three
+chains A, B and C, three predicates are defined for checking whether
+an atom is in a chain or another one. Then, after loading, annotating
+the particles and inserting them in the \sbl_eql{\alpha}-complex, the
+BSA is computed for each chain using the three predicates.
 
 \include example_buried_surface_area_without_label.cpp
 
 \subsection sec-bsa-example-without-label-module Using the module computing the BSA with a predicate
 
-This example shows how to instantiate and use the module computing the
-BSA without partner's label. It uses in particular two loaders and two
-modules:
-
-\li SBL::Models::T_PDB_file_loader for loading the input molecular model,
-
-\li SBL::Models::T_Particle_annotator_collector for eventually loading annotations related to name and radius of the atoms, and annotating them,
-
-\li SBL::Modules::T_Alpha_complex_of_molecular_model_module for computing the \sbl_eql{\alpha}-complex of the input molecular model,
-
-\li SBL::Modules::T_Buried_surface_area_without_label_module for computing the BSA associated to each chain of the input molecular model.
+This example generalizes the work done by the example of section \ref
+sec-bsa-example-without-label by using the module
+SBL::CSB::T_Buried_surface_area_without_label_module. The main
+difference is that a generic predicate Is_in_partner is defined such
+that it is possible to iterate over the chains of the input molecule
+and to set the chain identifier of the current chain as the chain
+identifier of the predicate.
 
 \include example_buried_surface_area_without_label_module.cpp
 

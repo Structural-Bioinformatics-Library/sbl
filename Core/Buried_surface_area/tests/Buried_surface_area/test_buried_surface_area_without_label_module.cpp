@@ -3,8 +3,7 @@
 #include <SBL/CSB/Buried_surface_area.hpp>
 #include <iostream>
 
-//Modules
-#include <SBL/Modules/Alpha_complex_of_molecular_model_module.hpp>
+//Module
 #include <SBL/Modules/Buried_surface_area_without_label_module.hpp>
 
 typedef SBL::Models::T_Atom_with_flat_info_and_annotations_traits<>                       Particle_traits;
@@ -15,11 +14,8 @@ typedef Particle_traits::Annotator_default                                      
 class Module_traits
 {
 public:
-
-  typedef SBL::CSB::T_Buried_surface_area_without_label<Particle_traits>                    Buried_surface_area;
   
-  typedef Buried_surface_area::Alpha_complex                                                Alpha_complex;
-  typedef std::vector<Particle_traits::Particle_type>                                       Particles_container;
+  typedef SBL::CSB::T_Alpha_complex_of_molecular_model<Particle_traits>                    Alpha_complex;
 
   class Is_in_partner
   {
@@ -30,8 +26,7 @@ public:
   };//end class Is_in_partner
 };
 
-//Used modules
-typedef SBL::Modules::T_Alpha_complex_of_molecular_model_module<Module_traits>                Alpha_complex_module;
+//Module
 typedef SBL::Modules::T_Buried_surface_area_without_label_module<Module_traits>               BSA_module;
 
 int main(int argc, char *argv[]){
@@ -46,24 +41,21 @@ int main(int argc, char *argv[]){
   //Annotates the loaded atoms (default radii + 1.4 A from SAS model).
   Particle_annotator annotator;
   annotator.load(true, std::cout);
-  Module_traits::Particles_container atoms;
-  for(Particle_traits::Molecular_system::Model::Atoms_iterator it = loader.get_geometric_model().get_model(loader.get_model_number()).atoms_begin();
-      it != loader.get_geometric_model().get_model(loader.get_model_number()).atoms_end(); it++)
-    for(unsigned i = 0; i < atoms.size(); i++)
+  std::vector<Particle_traits::Particle_type> atoms(loader.get_geometric_model().get_model(loader.get_model_number()).atoms_begin(),
+						    loader.get_geometric_model().get_model(loader.get_model_number()).atoms_end());
+  for(unsigned i = 0; i < atoms.size(); i++)
     annotator(atoms[i]);
 
-  //initialize and run the alpha-complex module with the loaded atoms
-  Alpha_complex_module alpha_complex_module;
-  alpha_complex_module.get_particles() = &atoms;
-  alpha_complex_module.run(true, std::cout);
-  alpha_complex_module.statistics(std::cout);
+  //Builds the alpha-complex of the loaded atoms.
+  Module_traits::Alpha_complex::Triangulation T(atoms.begin(), atoms.end());
+  Module_traits::Alpha_complex A(T);
 
   //for each chain in the input molecule, run the BSA module:
   for(Particle_traits::Molecular_system::Model::Chains_iterator it = loader.get_geometric_model().get_model(loader.get_model_number()).chains_begin();
       it != loader.get_geometric_model().get_model(loader.get_model_number()).chains_end(); it++)
     {
       BSA_module bsa_module;
-      bsa_module.get_alpha_complex() = &alpha_complex_module.get_alpha_complex();
+      bsa_module.get_alpha_complex() = &A;
       bsa_module.get_is_in_partner().m_chain = (*it).chain_identifier();
       bsa_module.run(true, std::cout);
       bsa_module.statistics(std::cout);

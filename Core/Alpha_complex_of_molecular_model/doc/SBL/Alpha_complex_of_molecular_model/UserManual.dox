@@ -156,7 +156,7 @@ annotated with default radii, and finally inserted in a
 \sbl_eql{\alpha}-complex data structure. The number of finite
 simplices is printed at the end of calculations.
 
-\include "Alpha_complex_of_molecular_model/example_alpha_complex_of_molecular_model.cpp"
+\include example_alpha_complex_of_molecular_model.cpp
 
 \subsection sec-alpha-complex-molecular-model-examples-unfixed Varying Alpha
 
@@ -180,7 +180,7 @@ our case.
 \li if the user gives an \sbl_eql{\alpha} value, the \sbl_eql{\alpha}
 value of the \sbl_eql{\alpha}-complex is changed and statistics are computed again.
 
-\include "Alpha_complex_of_molecular_model/example_unfixed_alpha_complex_of_molecular_model.cpp"
+\include example_unfixed_alpha_complex_of_molecular_model.cpp
 
 \subsection sec-alpha-complex-molecular-model-examples-union-find Running Union-Find over the Vertices
 
@@ -189,7 +189,7 @@ container of custom particle types. In particular, it adds a
 Union-Find structure to the particles and compute the number of
 connected component in the \sbl_eql{\alpha}-complex.
 
-\include "Alpha_complex_of_molecular_model/example_alpha_complex_of_molecular_model_with_union_find.cpp"
+\include example_alpha_complex_of_molecular_model_with_union_find.cpp
 
 \subsection sec-alpha-complex-molecular-model-examples-draw Drawing the Simplices
 
@@ -208,7 +208,7 @@ the following steps:
 
 \li drawing the edges and faces of the \sbl_eql{\alpha}-complex.
 
-\include "Alpha_complex_of_molecular_model/example_alpha_complex_of_molecular_model_VMD_draw.cpp"
+\include example_alpha_complex_of_molecular_model_VMD_draw.cpp
 
 \subsection sec-alpha-complex-molecular-model-examples-module Using the Module
 
@@ -229,7 +229,7 @@ created and initialized with the input atoms.
 
 Third, the module is run and statistics are printed.
 
-\include "Alpha_complex_of_molecular_model/example_alpha_complex_of_molecular_model_module.cpp"
+\include example_alpha_complex_of_molecular_model_module.cpp
 
 \sbl_end_package_user_manual{Alpha_complex_of_molecular_model}
 */
