@@ -233,6 +233,8 @@ class Primitive_label_classifier serving two purposes:
 
 \toblue{2 or 3 goals?}
 
+\tored{problem: do not use combine since you define load and return}
+
 \li loading user-defined specifications if any,
 
 \li returning the primitive label of a given particle.
@@ -314,8 +316,8 @@ The C++ concept \sbl_ref_package{MolecularSystemLabelsTraits} defines all the re
   returned is the primitive label.  Note that the classification of
   particles may depend on user-defined data (see the example of user
   defined protein domains above) : the Primitive_label_classifier
-  structure follows the <b>Loader</b> C++ concept, as explained in the
-  package \sbl_ref_package{Module_base}.}
+  class defines methods for loading the user-specified data
+  (see examples in sections \ref mol-system-label-traits-examples-one-label and \ref mol-system-label-traits-examples-ig-label .}
 
 \subsection mol-system-label-traits-examples-one-label Example: One label
 
