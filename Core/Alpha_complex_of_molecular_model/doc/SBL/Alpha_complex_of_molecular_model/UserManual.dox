@@ -62,10 +62,10 @@
   (Get_geometric_representation).
 
   \li \sbl_tparam{TAlphaComplexBase} : base representation of the
-  \sbl_ref{\alpha}-complex templated by its underlying triangulation
+  \sbl_eql{\alpha}-complex templated by its underlying triangulation
   and a tag checking if critical values of \sbl_eql{\alpha} are
   exactly compared during the algorithm computing the
-  \sbl_ref{\alpha}-complex. Two models exist: (i) the \CGAL class
+  \sbl_eql{\alpha}-complex. Two models exist: (i) the \CGAL class
   CGAL::Alpha_shape_3, or (ii) the \SBL class
   SBL::CSB::T_Alpha_complex_base_3 that directly inherits from the
   \CGAL class CGAL::Fixed_alpha_shape_3. While (i) allows to
@@ -74,7 +74,7 @@
 
   \li \sbl_tparam{TAlphaComplexVertexBase} : base representation of a
   vertex in the underlying triangulation of the
-  \sbl_ref{\alpha}-complex. It is templated itself such that tow
+  \sbl_eql{\alpha}-complex. It is templated itself such that tow
   models can be used: (i) the \CGAL class
   CGAL::Alpha_shape_vertex_base_3 or (ii) the \SBL class
   SBL::CSB::T_Alpha_complex_vertex_base_3 that directly inherits from
@@ -83,7 +83,7 @@
 
   \li \sbl_tparam{TAlphaComplexCellBase} : base representation of a
   cell in the underlying triangulation of the
-  \sbl_ref{\alpha}-complex. It is templated itself such that tow
+  \sbl_eql{\alpha}-complex. It is templated itself such that tow
   models can be used: (i) the \CGAL class
   CGAL::Alpha_shape_cell_base_3 or (ii) the \SBL class
   SBL::CSB::T_Alpha_complex_cell_base_3 that directly inherits from
@@ -97,6 +97,16 @@
   \sbl_tparam{TAlphaComplexCellBase}\>, whose template parameters were
   already described.
 
+  Three examples are given for illustrating the different
+  possibilities of use of the class
+  SBL::CSB::T_Alpha_complex_of_molecular_model :
+
+  \li the simplest case is shown in section \ref sec-alpha-complex-molecular-model-examples-simple .
+
+  \li a case using the \CGAL class CGAL::Alpha_shape_3 is shown in section \ref sec-alpha-complex-molecular-model-examples-unfixed .
+
+  \li a case with a custom particle type is shown in section \ref sec-alpha-complex-molecular-model-examples-union-find .
+
 \subsection sec-alpha-complex-molecular-model-implementation-serialization Serialization
 
 Vertices of the \CGAL \sbl_eql{\alpha}-complex data structures are
@@ -104,14 +114,17 @@ partially serialized from the package
 \sbl_ref_package{Alpha_complexes_extensions}. In addition, the base
 class SBL::CSB::T_Particle_vertex_base, used for representing vertices
 in the \sbl_eql{\alpha}-complex with an attached particle, is
-serialized. 
+serialized. In order to use the serialization of the vertices, one
+just has to include the file
+\"SBL/IO/Alpha_complex_of_molecular_model_serialize.hpp\" in its own
+source file.
 
 \subsection sec-alpha-complex-molecular-model-implementation-drawer Molecular Drawers
 
 Vertices, edges and faces of the \sbl_eql{\alpha}-complex of particles
 are drawable by including the file
 \"SBL/IO/Alpha_complex_of_molecular_model_molecular_draw.hpp\", as
-explained in the package \sbl_ref_package{Molecular_drawers}.
+explained in the package \sbl_ref_package{Molecular_drawers}. An example of use is shown on in section \ref sec-alpha-complex-molecular-model-examples-draw
 
 \subsection sec-alpha-complex-molecular-model-implementation-module Module
 
@@ -122,6 +135,7 @@ particles and computes statistics on the topology of the output
 \sbl_eql{\alpha}-complex. The parameter \sbl_tparam{ModuleTraits} just
 has to define the input container type (Particles_container) and the
 output \sbl_eql{\alpha}-complex type (Alpha_complex).
+An example of use is shown on in section \ref sec-alpha-complex-molecular-model-examples-module
 
 \section sec-alpha-complex-molecular-model-examples Examples
 
@@ -191,8 +205,7 @@ the following steps:
 This example shows how to use the module
 SBL::Modules::T_Alpha_complex_of_molecular_model_module with the
 particle type
-SBL::Models::T_Atom_with_hierarchical_info_and_annotations_traits
-. 
+SBL::Models::T_Atom_with_hierarchical_info_and_annotations_traits. 
 
 First, the Module_traits class has to define the type Alpha_complex
 and the type Particles_container. In order to avoid any duplication of
