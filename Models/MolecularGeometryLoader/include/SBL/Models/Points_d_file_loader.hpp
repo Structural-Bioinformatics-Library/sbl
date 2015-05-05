@@ -155,19 +155,19 @@ namespace SBL
       inline std::vector<Point_d_vector>& get_all_data(void);
 
       //! Number of containers of points.
-      inline unsigned get_number_of_data(void)const;
+      inline unsigned get_number_of_loaded_geometric_models(void)const;
 
       //! ith container of points corresponding to the ith input file (const).
-      inline const Point_d_vector& get_data(unsigned i)const;
+      inline const Point_d_vector& get_geometric_model(unsigned i)const;
 
       //! ith container of points corresponding to the ith input file.
-      inline Point_d_vector& get_data(unsigned i);
+      inline Point_d_vector& get_geometric_model(unsigned i);
 
       //! Container of points (use only if one input file was provided) (const).
-      inline const Point_d_vector& get_data(void)const;
+      inline const Point_d_vector& get_geometric_model(void)const;
 
       //! Container of points (use only if one input file was provided).
-      inline Point_d_vector& get_data(void);
+      inline Point_d_vector& get_geometric_model(void);
 
       //! Once the command line options were parsed, build the containers of points from the input files.
       inline bool load(bool verbose = false, std::ostream& out = std::cout);
@@ -222,7 +222,7 @@ namespace SBL
     template <class PointD>
     unsigned
     T_Points_d_file_loader<PointD>::
-    get_number_of_data(void)const
+    get_number_of_loaded_geometric_models(void)const
     {
       return this->m_points.size();
     }
@@ -230,36 +230,36 @@ namespace SBL
     template <class PointD>
     const typename T_Points_d_file_loader<PointD>::Point_d_vector&
     T_Points_d_file_loader<PointD>::
-    get_data(unsigned i)const
+    get_geometric_model(unsigned i)const
     {
-      assert(i < this->get_number_of_data());
+      assert(i < this->get_number_of_loaded_geometric_models());
       return this->m_points[i];
     }
 
     template <class PointD>
     typename T_Points_d_file_loader<PointD>::Point_d_vector&
     T_Points_d_file_loader<PointD>::
-    get_data(unsigned i)
+    get_geometric_model(unsigned i)
     {
-      assert(i < this->get_number_of_data());
+      assert(i < this->get_number_of_loaded_geometric_models());
       return this->m_points[i];
     }
 
     template <class PointD>
     const typename T_Points_d_file_loader<PointD>::Point_d_vector&
     T_Points_d_file_loader<PointD>::
-    get_data(void)const
+    get_geometric_model(void)const
     {
-      assert(this->get_number_of_data() == 1);
+      assert(this->get_number_of_loaded_geometric_models() == 1);
       return this->m_points[0];
     }
 
     template <class PointD>
     typename T_Points_d_file_loader<PointD>::Point_d_vector&
     T_Points_d_file_loader<PointD>::
-    get_data(void)
+    get_geometric_model(void)
     {
-      assert(this->get_number_of_data() == 1);
+      assert(this->get_number_of_loaded_geometric_models() == 1);
       return this->m_points[0];
     }
 

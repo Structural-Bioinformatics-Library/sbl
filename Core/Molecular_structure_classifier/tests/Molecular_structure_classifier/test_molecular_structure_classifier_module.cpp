@@ -90,8 +90,8 @@ int main(int argc, char *argv[])
 
   Alpha_complex_module& alpha_complex_module = (Alpha_complex_module&)workflow.get_module(alpha_complex_vertex);
   alpha_complex_module.get_particles() = new Alpha_complex_module::Particles_container();
-  std::copy(molecule_loader->get_data().get_model(molecule_loader->get_model_number()).atoms_begin(),
-	    molecule_loader->get_data().get_model(molecule_loader->get_model_number()).atoms_end(),
+  std::copy(molecule_loader->get_geometric_model().get_model(molecule_loader->get_model_number()).atoms_begin(),
+	    molecule_loader->get_geometric_model().get_model(molecule_loader->get_model_number()).atoms_end(),
 	    std::back_inserter(*alpha_complex_module.get_particles()));
   for(unsigned i = 0; i < alpha_complex_module.get_particles()->size(); i++)
     (*annotator)((*alpha_complex_module.get_particles())[i]); 

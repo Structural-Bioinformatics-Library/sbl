@@ -59,7 +59,7 @@ public:
   template <class OutputIterator>
   OutputIterator operator()(Molecular_geometry_loader& loader, OutputIterator out)const
   {
-    *out = loader.get_data().get_model(loader.get_model_number());
+    *out = loader.get_geometric_model().get_model(loader.get_model_number());
     return out;
   }
 };//end class Particles_builder

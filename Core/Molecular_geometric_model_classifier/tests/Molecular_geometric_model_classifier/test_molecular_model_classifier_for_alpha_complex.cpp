@@ -35,8 +35,8 @@ int main(int argc, char *argv[])
 
   //Annotates the loaded atoms.
   Annotations_loader annotator;
-  std::vector<Particle_traits::Particle_type> atoms(loader.get_data().get_model(loader.get_model_number()).atoms_begin(),
-						    loader.get_data().get_model(loader.get_model_number()).atoms_end());
+  std::vector<Particle_traits::Particle_type> atoms(loader.get_geometric_model().get_model(loader.get_model_number()).atoms_begin(),
+						    loader.get_geometric_model().get_model(loader.get_model_number()).atoms_end());
   for(unsigned i = 0; i < atoms.size(); i++)
     annotator(atoms[i]);
 

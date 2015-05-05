@@ -485,7 +485,7 @@ initialize(void)
   Alpha_complex_module& alpha_complex_module = (Alpha_complex_module&)this->m_workflow.get_module(this->m_alpha_complex_vertex);
 
   alpha_complex_module.get_particles() = new typename Alpha_complex_module::Particles_container();
-  Particles_builder()(this->m_molecule_loader->get_data().get_model(this->m_molecule_loader->get_model_number()),
+  Particles_builder()(this->m_molecule_loader->get_geometric_model().get_model(this->m_molecule_loader->get_model_number()),
  		      std::back_inserter(*alpha_complex_module.get_particles()));
   for(unsigned i = 0; i < alpha_complex_module.get_particles()->size(); i++)
     (*this->m_annotator)((*alpha_complex_module.get_particles())[i]); 

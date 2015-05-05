@@ -295,23 +295,23 @@ namespace SBL
       static inline std::string get_loaded_chains(unsigned i);
 
       //! Number of loaded PDB files.
-      inline unsigned get_number_of_data(void)const;
+      inline unsigned get_number_of_loaded_geometric_models(void)const;
 
       //! ith ESBTL system corresponding to the ith loaded PDb file (const).
       //! \pre there are at least (i+1) loaded PDB files.
-      inline const ESBTLMolecularSystem& get_data(unsigned i)const;
+      inline const ESBTLMolecularSystem& get_geometric_model(unsigned i)const;
 
       //! ith ESBTL system corresponding to the ith loaded PDb file.
       //! \pre there are at least (i+1) loaded PDB files.
-      inline ESBTLMolecularSystem& get_data(unsigned i);
+      inline ESBTLMolecularSystem& get_geometric_model(unsigned i);
 
       //! ESBTL system containing the atoms of the loaded PDB file (const).
       //! \pre Only one PDB file name was given.
-      inline const ESBTLMolecularSystem& get_data(void)const;
+      inline const ESBTLMolecularSystem& get_geometric_model(void)const;
 
       //! ESBTL system containing the atoms of the loaded PDB file.
       //! \pre Only one PDB file name was given.
-      inline ESBTLMolecularSystem& get_data(void);
+      inline ESBTLMolecularSystem& get_geometric_model(void);
 
       //! @}
       //! \name Modifiers
@@ -559,7 +559,7 @@ namespace SBL
     template <class ESBTLMolecularSystem, class PDBLineSelector, class PDBLineFormat>
     unsigned
     T_PDB_file_loader<ESBTLMolecularSystem, PDBLineSelector, PDBLineFormat>::
-    get_number_of_data(void)const
+    get_number_of_loaded_geometric_models(void)const
     {
       return this->m_systems.size();
     }
@@ -567,36 +567,36 @@ namespace SBL
     template <class ESBTLMolecularSystem, class PDBLineSelector, class PDBLineFormat>
     const ESBTLMolecularSystem&
     T_PDB_file_loader<ESBTLMolecularSystem, PDBLineSelector, PDBLineFormat>::
-    get_data(unsigned i)const
+    get_geometric_model(unsigned i)const
     {
-      assert(i < this->get_number_of_data());
+      assert(i < this->get_number_of_loaded_geometric_models());
       return (*this->m_systems[i])[0];
     }
 
     template <class ESBTLMolecularSystem, class PDBLineSelector, class PDBLineFormat>
     ESBTLMolecularSystem&
     T_PDB_file_loader<ESBTLMolecularSystem, PDBLineSelector, PDBLineFormat>::
-    get_data(unsigned i)
+    get_geometric_model(unsigned i)
     {
-      assert(i < this->get_number_of_data());
+      assert(i < this->get_number_of_loaded_geometric_models());
       return (*this->m_systems[i])[0];
     }
 
     template <class ESBTLMolecularSystem, class PDBLineSelector, class PDBLineFormat>
     const ESBTLMolecularSystem&
     T_PDB_file_loader<ESBTLMolecularSystem, PDBLineSelector, PDBLineFormat>::
-    get_data(void)const
+    get_geometric_model(void)const
     {
-      assert(this->get_number_of_data() == 1);
+      assert(this->get_number_of_loaded_geometric_models() == 1);
       return (*this->m_systems.front())[0];
     }
 
     template <class ESBTLMolecularSystem, class PDBLineSelector, class PDBLineFormat>
     ESBTLMolecularSystem&
     T_PDB_file_loader<ESBTLMolecularSystem, PDBLineSelector, PDBLineFormat>::
-    get_data(void)
+    get_geometric_model(void)
     {
-      assert(this->get_number_of_data() == 1);
+      assert(this->get_number_of_loaded_geometric_models() == 1);
       return (*this->m_systems.front())[0];
     }
 
@@ -918,17 +918,17 @@ namespace SBL
     T_PDB_file_loader<ESBTLMolecularSystem, PDBLineSelector, PDBLineFormat>::
     statistics(std::ostream& out)
     {
-      out << "Number of loaded PDB files: " << this->get_number_of_data() << std::endl;
+      out << "Number of loaded PDB files: " << this->get_number_of_loaded_geometric_models() << std::endl;
       out << "Details for each file:" << std::endl;
 
-      for(unsigned i = 0; i < this->get_number_of_data(); i++)
+      for(unsigned i = 0; i < this->get_number_of_loaded_geometric_models(); i++)
 	{
 	  out << "-- file " << (i+1) << ":" << std::endl;
-      	  out << "-- -- Number of models: " << this->get_data(i).number_of_models() << std::endl;
+      	  out << "-- -- Number of models: " << this->get_geometric_model(i).number_of_models() << std::endl;
       	  out << "-- -- Number of loaded atoms: "
 	      << std::distance
-	    (this->get_data(i).get_or_create_model(Self::s_model_number).atoms_begin(),
-	     this->get_data(i).get_or_create_model(Self::s_model_number).atoms_end())
+	    (this->get_geometric_model(i).get_or_create_model(Self::s_model_number).atoms_begin(),
+	     this->get_geometric_model(i).get_or_create_model(Self::s_model_number).atoms_end())
 	      << std::endl;
 
 	  //stats on discarded atoms / hetatoms / hydrogens

@@ -21,7 +21,7 @@ public:
   template <class OutputIterator>
   OutputIterator operator()(Molecular_geometry_loader& loader, OutputIterator out)const
   {
-    return std::copy(loader.get_data().begin(), loader.get_data().end(), out);
+    return std::copy(loader.get_geometric_model().begin(), loader.get_geometric_model().end(), out);
   }
 };
 //! [models-definition]
