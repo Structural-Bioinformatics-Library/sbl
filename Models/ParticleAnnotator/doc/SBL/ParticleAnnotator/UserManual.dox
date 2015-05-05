@@ -380,7 +380,7 @@ a file.
 We now show how to define a custom annotator for using SSE
 annotators. First, in addition to the previous annotations, a
 serializable annotation class has to be defined for representing the
-SSE information. \toblue{See \ref def-IO-serialization for a definition of serializable.}
+SSE information. See \ref def-IO-serialization for a definition of serializable.
 
 \snippet sbl-vorlume-pdb-sse.cpp annotations
 
