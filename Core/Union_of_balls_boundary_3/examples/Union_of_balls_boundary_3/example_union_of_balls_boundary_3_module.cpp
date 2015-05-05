@@ -59,7 +59,7 @@ int main(int argc, char *argv[]){
   Alpha_complex_module& alpha_complex_module = (Alpha_complex_module&)workflow.get_module(alpha_complex_vertex);
   
   alpha_complex_module.get_particles() = new Traits::Particles_container();
-  std::copy(spheres_loader->get_data().begin(), spheres_loader->get_data().end(),
+  std::copy(spheres_loader->get_geometric_model().begin(), spheres_loader->get_geometric_model().end(),
 	    std::back_inserter(*alpha_complex_module.get_particles()));
   workflow.start();
 

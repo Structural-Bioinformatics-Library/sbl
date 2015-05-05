@@ -222,17 +222,22 @@ public:
   
 public:
 
-  template <class ParticleHandle>
-  inline result_type operator()(ParticleHandle p)const
+  inline result_type operator()(typename Particle_traits::Particle_type& p)const
   {
     std::ostringstream oss;
-    std::pair<bool, typename Partner_label_traits::Label> pair = (*this->m_classifier)(p->get_particle());
+    std::pair<bool, typename Partner_label_traits::Label> pair = (*this->m_classifier)(p);
     if(!pair.first)
       return "";
     else
       {
 	return Partner_label_traits::to_string(pair.second);
       }
+  }  
+
+  template <class ParticleHandle>
+  inline result_type operator()(ParticleHandle p)const
+  {
+    return (*this)(p->get_particle());
   }
 
 public:
@@ -298,8 +303,7 @@ public:
 public:
 
   //! Simple check that a particle is in the partner with the identifier given at the construction.
-  template <class ParticleHandle>
-  inline bool operator()(ParticleHandle p)const
+  inline bool operator()(typename Particle_traits::Particle_type p)const
   {
     assert(this->m_get_identifier != NULL);
     return this->m_identifier.compare((*this->m_get_identifier)(p)) == 0;

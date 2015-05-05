@@ -13,6 +13,8 @@
 \section sec-MolecularGeometryLoader-introduction  Introduction
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
+\tored{model is conformation or conformational ensemble ???}
+
   This package aims to define a C++ concept for loading in memory
   molecular geometric models stored in a file. The type of molecular
   geometric model, and the file format from which the geometric model
@@ -23,7 +25,7 @@
 
   \li the \ref sec-SFM , that are collections of 3D balls representing particles in a molecule,
 
-  \li the \ref sec-CA "Conformations", that are collections of dD
+  \li the \ref sec-CA "Conformation Ensembles", that are collections of dD
   points, each dD point representing the concatenated coordinates of
   particles of a moving molecule.
 

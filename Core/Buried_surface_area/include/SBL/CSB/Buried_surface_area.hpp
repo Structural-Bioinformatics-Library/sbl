@@ -212,7 +212,7 @@ namespace SBL
 
     private:
 
-      typedef typename Alpha_complex::Particle_vertex_handle                           Particle_vertex_handle;
+      typedef typename Alpha_complex::Particle_vertex_handle                    Particle_vertex_handle;
 
       typedef typename Alpha_complex::Triangulation_of_molecular_model          Triangulation;
       
@@ -455,11 +455,12 @@ namespace SBL
 
       for(typename Alpha_complex::Finite_vertices_iterator it = this->m_alpha_complex->finite_vertices_begin();
 	  it != this->m_alpha_complex->finite_vertices_end(); it++)
-	if(is_in_partner(it))
-	  {
-	    Particle_vertex_handle v = T_partner.insert((*it).get_particle());
-	    particles_map_partner.insert(std::make_pair(v, it));
-	  }
+	if((*it).has_particle())
+	  if(is_in_partner((*it).get_particle()))
+	    {
+	      Particle_vertex_handle v = T_partner.insert((*it).get_particle());
+	      particles_map_partner.insert(std::make_pair(v, it));
+	    }
 
       Alpha_complex alpha_complex_partner(T_partner, this->m_alpha_complex->get_alpha());
       if(alpha_complex_partner.number_of_vertices() == 0)

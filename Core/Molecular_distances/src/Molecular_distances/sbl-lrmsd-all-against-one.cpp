@@ -14,15 +14,15 @@ int main(int argc, char *argv[])
   parse_command_line(argc, argv, loader, list_values, save_registered_conformations);
   loader.load(true, std::cout);
   //  loader.statistics(std::cout);
-  if(loader.get_number_of_data() == 1)
-    run_first_against_others(*loader.get_data().begin(), ++loader.get_data().begin(), loader.get_data().end(), list_values, save_registered_conformations);
+  if(loader.get_number_of_loaded_geometric_models() == 1)
+    run_first_against_others(*loader.get_geometric_model().begin(), ++loader.get_geometric_model().begin(), loader.get_geometric_model().end(), list_values, save_registered_conformations);
   else
-    run_first_against_others(*loader.get_data(0).begin(), loader.get_data(1).begin(), loader.get_data(1).end(), list_values, save_registered_conformations);
+    run_first_against_others(*loader.get_geometric_model(0).begin(), loader.get_geometric_model(1).begin(), loader.get_geometric_model(1).end(), list_values, save_registered_conformations);
     
-  if(loader.get_number_of_data() == 1)
-    compute_bounding_box(loader.get_data().begin(), loader.get_data().end());
+  if(loader.get_number_of_loaded_geometric_models() == 1)
+    compute_bounding_box(loader.get_geometric_model().begin(), loader.get_geometric_model().end());
   else
-    compute_bounding_box(loader.get_data(1).begin(), loader.get_data(1).end());
+    compute_bounding_box(loader.get_geometric_model(1).begin(), loader.get_geometric_model(1).end());
     
   return 0;
 }

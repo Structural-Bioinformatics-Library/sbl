@@ -143,23 +143,23 @@ namespace SBL
     public:
 
       //! Number of loaded files.
-      inline unsigned get_number_of_data(void)const;
+      inline unsigned get_number_of_loaded_geometric_models(void)const;
 
       //! \brief ith container of the loaded 3D spheres from the ith file (const).
       //! \pre there are at least (i+1) loaded files.
-      inline const Sphere_3_vector& get_data(unsigned i)const;
+      inline const Sphere_3_vector& get_geometric_model(unsigned i)const;
 
       //! \brief ith container of the loaded 3D spheres from the ith file.
       //! \pre there are at least (i+1) loaded files.
-      inline Sphere_3_vector& get_data(unsigned i);
+      inline Sphere_3_vector& get_geometric_model(unsigned i);
 
       //! \brief Container of the loaded 3D spheres (const).
       //! \pre Only one text file name was given.
-      inline const Sphere_3_vector& get_data(void)const;
+      inline const Sphere_3_vector& get_geometric_model(void)const;
 
       //! \brief Container of the loaded 3D spheres.
       //! \pre Only one text file name was given.
-      inline Sphere_3_vector& get_data(void);
+      inline Sphere_3_vector& get_geometric_model(void);
 
       //! @}
       //! \name Mandatory Requirements
@@ -214,7 +214,7 @@ namespace SBL
     template <class Sphere3, class Point3>
     unsigned
     T_Spheres_3_file_loader<Sphere3, Point3>::
-    get_number_of_data(void)const
+    get_number_of_loaded_geometric_models(void)const
     {
       return this->m_spheres.size();
     }
@@ -222,36 +222,36 @@ namespace SBL
     template <class Sphere3, class Point3>
     const typename T_Spheres_3_file_loader<Sphere3, Point3>::Sphere_3_vector&
     T_Spheres_3_file_loader<Sphere3, Point3>::
-    get_data(unsigned i)const
+    get_geometric_model(unsigned i)const
     {
-      assert(i < this->get_number_of_data());
+      assert(i < this->get_number_of_loaded_geometric_models());
       return this->m_spheres[i];
     }
 
     template <class Sphere3, class Point3>
     typename T_Spheres_3_file_loader<Sphere3, Point3>::Sphere_3_vector&
     T_Spheres_3_file_loader<Sphere3, Point3>::
-    get_data(unsigned i)
+    get_geometric_model(unsigned i)
     {
-      assert(i < this->get_number_of_data());
+      assert(i < this->get_number_of_loaded_geometric_models());
       return this->m_spheres[i];
     }
 
     template <class Sphere3, class Point3>
     const typename T_Spheres_3_file_loader<Sphere3, Point3>::Sphere_3_vector&
     T_Spheres_3_file_loader<Sphere3, Point3>::
-    get_data(void)const
+    get_geometric_model(void)const
     {
-      assert(this->get_number_of_data() == 1);
+      assert(this->get_number_of_loaded_geometric_models() == 1);
       return this->m_spheres.front();
     }
 
     template <class Sphere3, class Point3>
     typename T_Spheres_3_file_loader<Sphere3, Point3>::Sphere_3_vector&
     T_Spheres_3_file_loader<Sphere3, Point3>::
-    get_data(void)
+    get_geometric_model(void)
     {
-      assert(this->get_number_of_data() == 1);
+      assert(this->get_number_of_loaded_geometric_models() == 1);
       return this->m_spheres.front();
     }
 

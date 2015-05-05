@@ -44,7 +44,7 @@ public:
 
 public:
 
-  inline unsigned get_number_of_data(void)const
+  inline unsigned get_number_of_loaded_geometric_models(void)const
   {
     return this->m_divided_systems.size();
   }
@@ -56,12 +56,12 @@ public:
     return this->m_divided_systems[i].first;
   }
 
-  inline const std::vector<Particle_ESBTL>& get_data(unsigned i)const
+  inline const std::vector<Particle_ESBTL>& get_geometric_model(unsigned i)const
   {
     return this->m_divided_systems[i].second;
   }
 
-  inline std::vector<Particle_ESBTL>& get_data(unsigned i)
+  inline std::vector<Particle_ESBTL>& get_geometric_model(unsigned i)
   {
     return this->m_divided_systems[i].second;
   }
@@ -86,9 +86,9 @@ public:
     this->m_divided_systems.push_back(std::make_pair("Complementary", std::vector<Particle_ESBTL>()));
 
     for(Molecular_system::Model::Residues_iterator 
-	  it = Molecular_geometry_loader_base::get_data().get_or_create_model
+	  it = Molecular_geometry_loader_base::get_geometric_model().get_or_create_model
 	  (Molecular_geometry_loader_base::get_model_number()).residues_begin();
-	it != Molecular_geometry_loader_base::get_data().get_or_create_model
+	it != Molecular_geometry_loader_base::get_geometric_model().get_or_create_model
 	  (Molecular_geometry_loader_base::get_model_number()).residues_end(); it++)
 	{
 	  if(this->is_constrained_residue(*it))
@@ -113,12 +113,12 @@ public:
 
   inline void statistics(std::ostream& out)
   {
-    out << "Number of models to be approximated: " << this->get_number_of_data() << std::endl;
-    for(unsigned i = 1; i < this->get_number_of_data(); i++)
-      out << this->get_data(i).front().residue_name()
-	  << this->get_data(i).front().residue_sequence_number() 
-	  << ": " << this->get_data(i).size() << " particles." << std::endl;
-    out << "Complementary: " << this->get_data(0).size() << " particles." << std::endl;
+    out << "Number of models to be approximated: " << this->get_number_of_loaded_geometric_models() << std::endl;
+    for(unsigned i = 1; i < this->get_number_of_loaded_geometric_models(); i++)
+      out << this->get_geometric_model(i).front().residue_name()
+	  << this->get_geometric_model(i).front().residue_sequence_number() 
+	  << ": " << this->get_geometric_model(i).size() << " particles." << std::endl;
+    out << "Complementary: " << this->get_geometric_model(0).size() << " particles." << std::endl;
   }
 
 };
@@ -132,7 +132,7 @@ public:
   inline OutputIterator operator()(Molecular_geometry_loader& loader, unsigned i, std::string& molecule_name, OutputIterator out)const
   {
     molecule_name = loader.get_name(i);
-    return std::copy(loader.get_data(i).begin(), loader.get_data(i).end(), out); 
+    return std::copy(loader.get_geometric_model(i).begin(), loader.get_geometric_model(i).end(), out); 
   }
 };
 

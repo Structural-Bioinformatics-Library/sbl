@@ -17,7 +17,7 @@ public:
   template <class OutputIterator>
   inline OutputIterator operator()(Molecular_geometry_loader& loader, unsigned i, std::string& molecule_name, OutputIterator out)const
   {
-    return std::copy(loader.get_data(i).begin(), loader.get_data(i).end(), out);
+    return std::copy(loader.get_geometric_model(i).begin(), loader.get_geometric_model(i).end(), out);
   }
 };
 
