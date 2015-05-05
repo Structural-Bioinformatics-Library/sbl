@@ -313,12 +313,10 @@ namespace SBL
 	if(Self::s_radii_file_name.compare("") == 0)
 	  {
 	    Default_radii_for_particles_with_annotated_name()(this->m_radii_map);
-
 	    return true;
 	  }
 
 	std::ifstream in(Self::s_radii_file_name.c_str());
-
 	while(!in.eof())
 	  {
 	    std::string name;
