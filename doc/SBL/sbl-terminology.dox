@@ -92,11 +92,11 @@ molecular system.
 
 \toblue{This is useful when one wants to investigate the interface
 between two partners in a molecular structure: a simple investigation
-can be done using the program \intervorEabwatomic from the Application
+can be done using the program \intervorexeabwatomic from the Application
 \sfmintervor. It is also possible to decompose one of the partners
 with the hierarchy induced by the forest of labels and to investigate
 more precisely the interface, as it is done for antibody/antigen
-complexes with the program \intervorEigagwatomic from the Application
+complexes with the program \intervorexeigagwatomic from the Application
 \sfmintervor.}
 
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}

@@ -1955,8 +1955,8 @@ ALIASES                 += "sbl_exe{1}=<b><tt>\1</tt></b>"
 ALIASES                += "sfmintervor=\sbl_ref_package{Space_filling_model_interface}"
 
 #Names of the programs
-ALIASES                += "intervorEabwatomic=\sbl_exe{intervor-ABW-atomic.exe}"
-ALIASES                += "intervorEigagwatomic=\sbl_exe{intervor-IGAgW-atomic.exe}"
+ALIASES                += "intervorexeabwatomic=\sbl_exe{intervor-ABW-atomic.exe}"
+ALIASES                += "intervorexeigagwatomic=\sbl_exe{intervor-IGAgW-atomic.exe}"
 
 # Bif
 ########################################
