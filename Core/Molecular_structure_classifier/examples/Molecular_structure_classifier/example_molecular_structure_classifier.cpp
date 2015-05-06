@@ -46,7 +46,7 @@ int main(int argc, char *argv[]){
   std::vector<Particle_traits::Particle_type> atoms(loader.get_geometric_model().get_model(loader.get_model_number()).atoms_begin(),
 						    loader.get_geometric_model().get_model(loader.get_model_number()).atoms_end());
 
-  //Construct the alpha-complex from the atoms in the first molecular system.
+  //Constructs the alpha-complex from the atoms in the first molecular system.
   Triangulation T(atoms.begin(), atoms.end());
   Alpha_complex A(T);
 
