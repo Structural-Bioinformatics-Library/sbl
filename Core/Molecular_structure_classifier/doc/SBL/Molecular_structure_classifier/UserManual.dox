@@ -10,36 +10,35 @@
 
 \tableofcontents
 
-\todo Merge with Hierarchical_labels_forest package
-
-\todo Find another name for the classifier that includes the alpha-complex
-
 \section sec-mol-model-classifier-intro Introduction
 
-   Let \f$L\f$ be a list of labels, as defined for the
-   \sbl_ref_package{MolecularSystemLabelsTraits} concept.  Given a list of
-   particles \f$ \cal A \f$, \f$L\f$ induces a unique partition of \f$
-   \cal A \f$, so that the <b>system classifier</b> associated with
-   \f$L\f$ is the mapping from \f$ \cal{A}\f$ to the list of all
-   labels \f$P\f$: \f$f_L: {\cal A} \mapsto P\f$.  Formally, a
-   <b>molecular system</b> associated with a label\f$l\f$,
-   \f$l\f$-system for short, is the pre-image of \f$ P(l) \f$ under
-   the particle classifier \f$ f_L \f$, i.e
-   \f$f_L^{(-1)}(P(l))\f$. Phrased differently, the system consists of
-   the particles having the label \f$ l \f$.
+   A molecular structure is a representation of a molecule with two
+   side -- see section \ref def-molecular-structure :
 
-   This package provides a data structure representing the hierarchy
-   of labels. Used in the context of structural biology, a label
-   allows to group the particles of a molecular structure (e.g., atoms
-   of a chain of a protein), providing a data structure for
-   representing hierarchically the molecular structure.
+   \li the molecular geometric model: definition of shape and position of
+   particles in a molecule -- see section \ref def-molecular-geometric-model,
 
-   Using a system classifier and a geometric model classifier, as
-   defined in the \sbl_ref_package{Molecular_geometric_model_classifier}, this
-   package also defines a molecular structure classifier, allowing to
-   classify all the particles of a molecular structure following their
-   neighborhood (from the geometry) and the system they belong (from
-   the system's labels).
+   \li the molecular systems: partition of particles of the molecule --
+   see section \ref def-molecular-system .
+
+   In one hand, as explained in the package
+   \sbl_ref_package{Molecular_geometric_model_classifier}, classifying
+   a molecular geometric model consists to list the particles of the
+   molecule, its binary contacts, etc. In another hand, as explained
+   for the concept \sbl_ref_package{MolecularSystemLabelsTraits},
+   classifying molecular systems consists to make a partition of the
+   particles depending on their system's labels.
+
+   Classifying a molecular structure consists to list the particles
+   sharing the same system's label, the binary contacts between
+   particles having specified system's labels, etc. The package
+   \sbl_ref_package{Molecular_structure_classifier} provides data
+   structures handling this classification of a molecular
+   structure. Furthermore, it provides a forest data structure for
+   visiting the hierarchical and primitive labels of a forest of
+   labels. Using the molecular structure classifier together with the
+   forest data structure is a mandatory tool for refined inspections
+   of the molecular systems of a molecule.
 
  \section sec-mol-model-classifier-impl Implementation
 
@@ -87,7 +86,7 @@
 
 \section sec-mol-model-classifier-example Examples
 
-\subsection label-forest-examples-forest Hierarchical_labels_forest
+\subsection label-forest-examples-forest Dumping a Forest of Partners' Labels
 
  This examples shows how to use the
  SBL::CSB::T_Hierarchical_labels_forest. For a given hierarchy of labels,
@@ -112,9 +111,9 @@
  that is exactly our requirement when the mediators are reduced to the
  water molecules.
 
- Second, it creates the \f$\alpha\f$-complex associated to the
+ Second, it creates the \sbl_eql{\alpha}-complex associated to the
  molecular complex, and creates the classifier associated to this
- \f$\alpha\f$-complex.
+ \sbl_eql{\alpha}-complex.
 
  Finally, it prints the number of vertices and edges at the mentioned interface.
 
