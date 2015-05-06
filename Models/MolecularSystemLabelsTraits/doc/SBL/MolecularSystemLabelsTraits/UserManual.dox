@@ -166,11 +166,20 @@ possibly decomposed by domains. In this case, the user has to specify
 how to group the chains, and how to decompose the desired chains onto
 domains. This is done with a specification file passed with the
 command-line option <em>--domain-labels</em>, as described in the
-reference manual of the class SBL::Models::Domain_label_traits. Here
-is an example of such a specification file:
+reference manual of the class
+SBL::Models::Domain_label_traits. 
+\toblue{
+Here are two examples of such a specification file for decomposing the
+immunoglobulin / antigen complex 1a2y (IMGT version):
 
-\include "../demos/data/secret-C_elegans-EFF-1-partners.txt"
+by chains
 
+\include "../demos/data/1a2y-igag.txt" 
+
+or by CDRs
+
+\include "../demos/data/1a2y-imgt-cdrs.txt"
+}
 
 \section sec-MolecularSystemLabelsTraits-developer Using existing SBL Models for New Applications
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
@@ -207,12 +216,12 @@ partner corresponding to the antigen is specified. The specification
 of chains making up the antigen is done using the option
 <em>--ag</em>).
 
-\li SBL::Models::Domain_label_traits:  defines a hierarchy of labels using a decomposition
-of polypeptide chains into their domains, as specified in file loaded 
-with the option  <em>--domain-labels</em>. The decomposition may go to a domain level,
-that is a sequence of residues.
-
-\toblue{2 examples: chains only; chains and domains}
+\li SBL::Models::Domain_label_traits: defines a hierarchy of labels
+using a decomposition of polypeptide chains into their domains, as
+specified in file loaded with the option <em>--domain-labels</em>. The
+decomposition may go to a domain level, that is a sequence of
+residues. \toblue{See example of section \ref sec-MolecularSystemLabelsTraits-user-bif for two decompositions, one
+at the chain level, the other one at the domain level.}
 
 \subsection sec-MolecularSystemLabelsTraits-developer-mediators Mediator Labels Traits
 
@@ -251,15 +260,28 @@ SBL::IO::T_Primitive_labels_loader\<\sbl_tparam{PartnerLabelsTraits},
 
 \li \sbl_tparam{ExtraLabelsTraits} : traits for labels of extra partners (default is SBL::Models::Extra_label_traits).
 
-
 \subsection sec-MolecularSystemLabelsTraits-developer-example-print Example: Dumping the Forest of Labels for Partners
 
-\toblue{pdf of a complex forest, eg with a decompo into domains}
+\toblue{
+The following example shows how to dump the forest of partners
+corresponding to the second example of section \ref sec-MolecularSystemLabelsTraits-user-bif . The forest is dumped in dot
+format (see \ref end-use-tuto-applis-post-graphviz) and then converted
+into jpg format. Such a visualization is indeed of interest in case of
+complex hierarchies of labels, see Fig. \ref fig-1a2y-imgt-cdrs "Decomposition of 1a2y into CDRS".}
 
-The following example shows how to dump the forest of partners in dot
-format (see \ref end-use-tuto-applis-post-graphviz). Such a
-visualization is indeed of interest in case of complex hierarchies of
-labels. This example:
+\anchor fig-1a2y-imgt-cdrs
+<center>
+<table  border="1" class="image">
+<tr><td>
+<IMG align="MIDDLE" src="../fig/1a2y_imgt_cdrs_forest.jpg" height="200"/>
+</td></tr>
+<tr><td class="caption"> 
+<b>Decomposition of 1a2y into CDRS</b> 1a2y is a immunoglobulin / antigen complex where C is the antigen, A the light and B the heavy chain of the immunoglobulin.
+</td></tr>
+</table>
+</center>
+
+This example:
 
 \li (i) defines all the models of
 \sbl_ref_package{MolecularSystemLabelsTraits} used,
@@ -269,20 +291,10 @@ labels. This example:
 
 \li (iii) defines a traits class  containing the partners' forest type.
 
-Then, the main method consists simply to create the forest and to save
-it in a file.
+Then, the main method consists simply to load the specifications of
+labels, create the forest and save it in a file.
 
 \include "Molecular_structure_classifier/example_molecular_structure_traits.cpp"
-
-
-\subsection sec-MolecularSystemLabelsTraits-developer-example-load Example: Primitive Labels Loader
-
-The following example shows how to classify the particles of an input
-molecule w.r.t the given system's labels.
-
-\toblue{Here, some design questions on the primitive labels loader}
-
-\include "Molecular_structure_classifier/example_molecular_structure_classifier.cpp"
 
 \section sec-MolecularSystemLabelsTraits-contributor Developing New SBL Models
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
@@ -307,7 +319,6 @@ The C++ concept \sbl_ref_package{MolecularSystemLabelsTraits} defines all the re
 
   \li  <em> to_string </em> static method: given a label of the
   forest, returns its string version.
-
 
   \li \toblue{the <em> Primitive_label_classifier </em> class: it is a
   functor that, given a particle, returns a pair (boolean, Label)
