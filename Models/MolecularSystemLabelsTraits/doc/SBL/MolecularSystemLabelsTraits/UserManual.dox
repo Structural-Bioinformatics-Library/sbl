@@ -240,10 +240,6 @@ applications requiring mediator's labels, see the application \sbl_ref_package{S
 Each model of \sbl_ref_package{MolecularSystemLabelsTraits} defines a
 class Primitive_label_classifier serving two purposes:
 
-\toblue{2 or 3 goals?}
-
-\tored{problem: do not use combine since you define load and return}
-
 \li loading user-defined specifications if any,
 
 \li returning the primitive label of a given particle.
