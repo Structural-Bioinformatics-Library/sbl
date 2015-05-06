@@ -248,17 +248,19 @@ class Primitive_label_classifier serving two purposes:
 
 \li returning the primitive label of a given particle.
 
-In order to combine the classifiers for partners, mediators and extra
-particles, in particular for loading their user-defined
-specifications, the \SBL provides the class
+\toblue{However, when a molecule has partners, mediators and possibly
+extra partners, one needs a mechanism to load all user-defined
+specifications and to check in which partner / mediator / extra
+partner a particle belongs to. The class
 SBL::IO::T_Primitive_labels_loader\<\sbl_tparam{PartnerLabelsTraits},
-\sbl_tparam{MediatorLabelsTraits}, \sbl_tparam{ExtraLabelsTraits}\> :
-
-\li \sbl_tparam{PartnerLabelsTraits} : traits for labels of partners,
-
-\li \sbl_tparam{MediatorLabelsTraits} : traits for labels of  mediators (default is SBL::Models::No_label_traits),
-
-\li \sbl_tparam{ExtraLabelsTraits} : traits for labels of extra partners (default is SBL::Models::Extra_label_traits).
+\sbl_tparam{MediatorLabelsTraits}, \sbl_tparam{ExtraLabelsTraits}\> is
+a model of the Loader concept loading the user-defined specifications
+and initializing three instances of the class
+Primitive_label_classifier for partners, mediators and extra
+partners. Then, particles enriched with labels update their label with
+the method
+SBL::Models::T_Particle_with_system_label_traits::Particle_type::set_system_label,
+that uses the three classifiers of primitive labels.}
 
 \subsection sec-MolecularSystemLabelsTraits-developer-example-print Example: Dumping the Forest of Labels for Partners
 

@@ -52,7 +52,7 @@ int main(int argc, char *argv[]){
 
   Partner_label_traits::Primitive_label_classifier  partner_classifier;
   partner_classifier.add_partner(argv[2]);
-  partner_classifier.add_partner(argv[3]);
+  partner_classifier.add_partner(argv[3]); 
   Mediator_label_traits::Primitive_label_classifier mediator_classifier;
   Extra_label_traits::Primitive_label_classifier    extra_classifier;
 
