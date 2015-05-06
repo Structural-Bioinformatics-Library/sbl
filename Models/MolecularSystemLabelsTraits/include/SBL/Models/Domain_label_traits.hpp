@@ -489,6 +489,11 @@ namespace SBL
 
       public:
 
+	inline static void set_specification_file(const std::string& filename)
+	{
+	  Primitive_label_classifier::s_labels_file_name = filename;
+	}
+
 	inline bool set_options(boost::program_options::options_description& options)const
 	{
 	  options.add_options()
