@@ -2069,6 +2069,7 @@ ALIASES                += "sbl_def_fig{2}=\anchor \1 \image html \"\1\" \"\2\""
 
 #Uses Latex math mode for printing formulae
 ALIASES                += "sbl_eql{1}=\f$ \1 \f$"
+ALIASES                += "eql{1}=\sbl_eql{\1}"
 
 #Uses Latex math mode for printing  equations on a line
 ALIASES                += "sbl_eqlc{1}=<center> \f$ \1 \f$ </center>"
