@@ -287,7 +287,7 @@ This example:
 \li (ii) defines the particle type enriched with a system's label
 (SBL::Models::T_Particle_with_system_label_traits),
 
-\li (iii) defines a traits class  containing the partners' forest type.
+\li (iii) instantiates the class SBL::CSB::T_Molecular_structure_traits defining the partners' forest data structure.
 
 Then, the main method consists simply to load the specifications of
 labels, create the forest and save it in a file.
