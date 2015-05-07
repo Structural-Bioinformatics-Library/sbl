@@ -291,7 +291,7 @@ class Igag_data_collector:
         self.atomic_level_volume_stats = alvs
         # print(self.__str__(True))
 
-    @profile
+    # @profile
     def fill_dataset(self):
         for result_dir in self.dir_paths:
             # DEBUG
@@ -697,20 +697,6 @@ class Igag_data_collector:
             entry_container[partner_labels] = frontier_size
         return True
 
-    # def fetch_XML_nb_cdr_atoms_info(self, fpath, entry_container):
-    #     fname = ntpath.basename(fpath)
-    #     nb_cdr_atoms_frontiers_DB = self.prepare_PALSE_database(fname)
-    #     if not nb_cdr_atoms_frontiers_DB:
-    #         return False
-    #     atom_counts = nb_cdr_atoms_frontiers_DB.get_all_elements_from_database("particles_by_label/item")[0]
-    #     for atom_count in atom_counts:
-    #         label = atom_count.find("first").text
-    #         if label not in entry_container:
-    #             continue
-    #         count = atom_count.find("second/count").text
-    #         entry_container[label] = int(count)
-    #     return True
-
     def fetch_XML_label_stats_info(self, fpath, entry):
         fname = ntpath.basename(fpath)
         classifier_DB = self.prepare_PALSE_database(fname)
@@ -750,9 +736,6 @@ class Igag_data_collector:
         else:
             # One file per interface independently from each other (AgIG, AgH_CDR, AgL_CDR, ...)
             for fpath in filepaths:
-                #p = Process(target=self.fetch_XML_interface_info, args=(fpath, entry, check_nb_part_values))
-                #p.start()
-                #p.join()
                  ret = self.fetch_XML_interface_info(fpath, entry, check_nb_part_values)
                  if not ret and not self.allow_incomplete_data:
                     return None
@@ -765,10 +748,6 @@ class Igag_data_collector:
             if not ret and not self.allow_incomplete_data:
                 return None
 
-            # ret = self.fetch_XML_nb_cdr_atoms_info(self.label_stats_file_name, entry.hierarchical_data_nb_atoms_by_cdr)
-            # if not ret and not self.allow_incomplete_data:
-            #     return None
-
             ret = self.fetch_XML_frontiers_lengths_info(self.frontiers_lengths_at_interface_file_name, 
                                                         entry.frontiers_between_cdr_lengths_at_interface)
             if not ret and not self.allow_incomplete_data:
@@ -779,9 +758,6 @@ class Igag_data_collector:
             if not ret and not self.allow_incomplete_data:
                 return None
 
-            #p = Process(target=self.fetch_XML_label_stats_info, args=(self.label_stats_file_name, entry))
-            #p.start()
-            #p.join()
             ret = self.fetch_XML_label_stats_info(self.label_stats_file_name, 
                                                  entry)
             if not ret and not self.allow_incomplete_data:
