@@ -37,11 +37,20 @@
    structure. Furthermore, it provides a forest data structure for
    visiting the hierarchical and primitive labels of a forest of
    labels. Using the molecular structure classifier together with the
-   forest data structure is a mandatory tool for refined inspections
-   of the molecular systems of a molecule.
+   forest data structure is a mandatory tool for refined
+   investigations of the molecular systems of a molecule.
 
  \section sec-mol-model-classifier-impl Implementation
 
+ 
+
+ \subsection sec-alpha-complex-molecular-model-implementation-classifier Molecular Structure Classifier
+
+ \subsection sec-alpha-complex-molecular-model-implementation-types Labels Forest and Related Types
+
+ \subsection sec-alpha-complex-molecular-model-implementation-module Module
+
+  
   The hierarchy is represented with the
   SBL::CSB::T_Hierarchical_labels_forest <\sbl_tparam{HierarchicalLabelTraits}>
   class, that implements a SBL::CADS::T_Directed_acyclic_graph. The
