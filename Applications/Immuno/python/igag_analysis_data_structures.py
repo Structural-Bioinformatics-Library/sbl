@@ -642,7 +642,8 @@ class Igag_data_collector:
                 volume = float(item.find("total_volume").text)
                 radius = float(item.find("particle/annotations/radius").text)
                 # Volume of the restriction divided by the volume of the SAS of atom
-                volume_ratio = volume / (FOUR_THIRD * math.pi * (radius + SAS_RADIUS_EXT) ** 3)
+                # volume_ratio = volume / (FOUR_THIRD * math.pi * (radius + SAS_RADIUS_EXT) ** 3)
+                volume_ratio = volume / (FOUR_THIRD * math.pi * radius ** 3)
                 entry.volume_by_atom_ig_side_no_ag.append(volume_ratio)
         return True
 
