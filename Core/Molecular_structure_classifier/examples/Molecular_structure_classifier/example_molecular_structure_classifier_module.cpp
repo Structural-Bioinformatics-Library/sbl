@@ -16,7 +16,7 @@
 #include <SBL/IO/Primitive_labels_loader.hpp>
 
 
-//Modules
+//Module
 #include <SBL/Modules/Molecular_structure_classifier_module.hpp>
 
 typedef SBL::Models::AB_label_traits                                           Partner_label_traits;

@@ -24,14 +24,15 @@
    In one hand, as explained in the package
    \sbl_ref_package{Molecular_geometric_model_classifier}, classifying
    a molecular geometric model consists to list the particles of the
-   molecule, its binary contacts, etc. In another hand, as explained
-   for the concept \sbl_ref_package{MolecularSystemLabelsTraits},
-   classifying molecular systems consists to make a partition of the
-   particles depending on their system's labels.
+   molecule, and contacts between its particles. In another hand, as
+   explained for the concept
+   \sbl_ref_package{MolecularSystemLabelsTraits}, classifying
+   molecular systems consists to make a partition of the particles
+   depending on their system's labels.
 
    Classifying a molecular structure consists to list the particles
-   sharing the same system's label, the binary contacts between
-   particles having specified system's labels, etc. The package
+   sharing the same system's label, and the contacts between particles
+   having specified different system's labels, etc. The package
    \sbl_ref_package{Molecular_structure_classifier} provides data
    structures handling this classification of a molecular
    structure. Furthermore, it provides a forest data structure for
@@ -42,43 +43,32 @@
 
  \section sec-mol-model-classifier-impl Implementation
 
- 
 
  \subsection sec-alpha-complex-molecular-model-implementation-classifier Molecular Structure Classifier
 
- \subsection sec-alpha-complex-molecular-model-implementation-types Labels Forest and Related Types
+   The classification of particles in a molecular structure is done
+   through the data structure
+   SBL::CSB::T_Molecular_structure_classifier
+   <\sbl_tparam{ParticleWithSystemLabelTraits} ,
+   \sbl_tparam{MolecularModelClassifier} >. The first template
+   parameter \sbl_tparam{ParticleWithSystemLabelTraits} follows the
+   concept \sbl_ref_package{ParticleTraits} with the constraint that
+   the particle type it defines has an attached system's label. The
+   second template parameter \sbl_tparam{MolecularModelClassifier} is
+   a molecular geometric model classifier, as explained in the package
+   \sbl_tparam{Molecular_geometric_model_classifier}. The default type
+   for sbl_tparam{MolecularModelClassifier} is 
+   SBL::CSB::T_Molecular_geometric_model_classifier_for_alpha_complex
+   (see \sbl_ref_package{Molecular_geometric_model_classifier}).
 
- \subsection sec-alpha-complex-molecular-model-implementation-module Module
-
-  
-  The hierarchy is represented with the
-  SBL::CSB::T_Hierarchical_labels_forest <\sbl_tparam{HierarchicalLabelTraits}>
-  class, that implements a SBL::CADS::T_Directed_acyclic_graph. The
-  template parameter is a traits class defining the labels. The
-  \sbl_ref_package{MolecularSystemLabelsTraits} concept defines the
-  requirements for \sbl_tparam{HierarchicalLabelTraits}.
-
-  For visualizing the forest, the
-  SBL::CSB::T_Hierarchical_labels_forest_dot_output allows to dump in a stream
-  the forest in the DOT file format.
-
-   The class SBL::CSB::T_Molecular_structure_classifier
-   <\sbl_tparam{MolecularSystemTraits}, \sbl_tparam{MolecularModelClassifier}
-   > allows to classify the particles, pairwise and triple contacts of
-   a molecular structure. The first template parameter
-   \sbl_tparam{MolecularSystemTraits} defines the Particle type enriched
-   with a system's label (this is an intrinsic system classifier). The
-   second template parameter \sbl_tparam{MolecularModelClassifier} should
-   be a model of a geometric model classifier. A default one is
-   provided as SBL::CSB::T_Molecular_geometric_model_classifier_for_alpha_complex
-   (see \sbl_ref_package{Molecular_geometric_model_classifier}). The functionality of
-   SBL::CSB::T_Molecular_structure_classifier is divided on three categories:
+   The functionality of SBL::CSB::T_Molecular_structure_classifier is
+   divided on three categories:
 
    \li classifying the particles,
 
-   \li classifying the pairwise contacts,
+   \li classifying the pairwise and mediated contacts between two systems,
 
-   \li classifying the contacts of order 3.
+   \li classifying the contacts between three particles.
 
    Each category defines methods accessing to an entire set of items
    (the particles, the pairwise contacts or the contacts of order 3),
@@ -92,6 +82,30 @@
    \sbl_tparam{MolecularModelClassifier}.
 
    An example is provided in the \ref sec-mol-model-classifier-example-classifier section.
+
+ \subsection sec-alpha-complex-molecular-model-implementation-types Labels Forest and Related Types
+  
+ The class SBL::CSB::T_Molecular_structure_traits\<\sbl_tparam{ParticleWithSystemLabelTraits}, \sbl_tparam{MolecularModel}\>  
+ defines a number of types to be commonly used while dealing with a molecular structure:
+
+ \li the particle type,
+
+ \li the system's labels for partners, mediators and extra partners,
+
+ \li the hierarchy of system's labels.
+
+  The hierarchy is accessible via the forest data structure
+  SBL::CSB::T_Hierarchical_labels_forest
+  \<\sbl_tparam{MolecularSystemLabelsTraits}\> : it provides an easy
+  way to iterate over all the primitive labels having as ancestor a
+  given label. The template parameter is a model of the concept
+  \sbl_ref_package{MolecularSystemLabelsTraits} for defining the
+  systems' labels.
+
+  See section \ref label-forest-examples-forest for an example of use.
+
+ \subsection sec-alpha-complex-molecular-model-implementation-module Module
+
 
 \section sec-mol-model-classifier-example Examples
 
