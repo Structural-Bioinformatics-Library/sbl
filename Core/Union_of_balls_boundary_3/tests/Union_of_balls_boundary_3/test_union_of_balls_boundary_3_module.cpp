@@ -1,67 +1,52 @@
-//Load a file listing the spheres
-#include <SBL/Models/Spheres_3_file_loader.hpp>
-//CGAL alpha complex
-#include <CGAL/Exact_predicates_inexact_constructions_kernel.h>
-#include <CGAL/Regular_triangulation_euclidean_traits_3.h>
-#include <CGAL/Regular_triangulation_3.h>
-#include <CGAL/Fixed_alpha_shape_vertex_base_3.h>
-#include <CGAL/Fixed_alpha_shape_cell_base_3.h>
-#include <CGAL/Fixed_alpha_shape_3.h>
-//Boundary
+#include <SBL/CSB/Alpha_complex_of_molecular_model.hpp>
 #include <SBL/GT/Union_of_balls_boundary_3_data_structure.hpp>
-//Modules
-#include <SBL/Modules/Alpha_complex_of_molecular_model_module.hpp>
-#include <SBL/Modules/Union_of_balls_boundary_3_module.hpp>
-#include <SBL/Modules/Module_based_workflow.hpp>
+#include <SBL/Models/Atom_with_flat_info_and_annotations_traits.hpp>
+#include <SBL/Models/PDB_file_loader.hpp>
+#include <iostream>
 
-//Traits and Modules
-class Traits
+//Module
+#include <SBL/Modules/Union_of_balls_boundary_3_module.hpp>
+
+//Traits class defining the particle types
+typedef SBL::Models::T_Atom_with_flat_info_and_annotations_traits<>                       Particle_traits;
+typedef Particle_traits::Annotator_default                                                Particle_annotator;
+typedef SBL::Models::T_PDB_file_loader<Particle_traits::Molecular_system>                 Molecular_geometry_loader;
+  typedef SBL::CSB::T_Alpha_complex_of_molecular_model<Particle_traits>                   Alpha_complex;
+
+//Module Traits
+class Module_traits
 {
 public:
-  typedef CGAL::Exact_predicates_inexact_constructions_kernel                K;
-  typedef SBL::Models::T_Spheres_3_file_loader
-  <CGAL::Weighted_point<K::Point_3, K::FT>, K::Point_3>                      Molecular_geometry_loader;
-  typedef CGAL::Regular_triangulation_euclidean_traits_3<K>                  RTraits;
-  typedef CGAL::Fixed_alpha_shape_vertex_base_3<RTraits>                     Vb;
-  typedef CGAL::Fixed_alpha_shape_cell_base_3<RTraits>                       Cb;
-  typedef CGAL::Triangulation_data_structure_3<Vb, Cb>                       Tds;
-  typedef CGAL::Regular_triangulation_3<RTraits, Tds>                        Rt;
-  typedef CGAL::Fixed_alpha_shape_3<Rt>                                      Alpha_complex;
-  typedef std::vector<CGAL::Weighted_point<K::Point_3, K::FT> >              Particles_container;
-  typedef SBL::GT::T_Union_of_balls_boundary_3_data_structure<Alpha_complex> Union_of_balls_boundary_3;
-};
-typedef SBL::Modules::T_Alpha_complex_of_molecular_model_module<Traits>      Alpha_complex_module;
-typedef SBL::Modules::T_Union_of_balls_boundary_3_module<Traits>             Boundary_module;
 
-//Joints
-void set_alpha_complex(SBL::Modules::Module_base& module_in, SBL::Modules::Module_base& module_out)
-{
-  Alpha_complex_module& alpha_complex_module = (Alpha_complex_module&)module_in;
-  Boundary_module& boundary_module = (Boundary_module&)module_out;
-  
-  boundary_module.get_alpha_complex() = &alpha_complex_module.get_alpha_complex();
-}
+  typedef SBL::GT::T_Union_of_balls_boundary_3_data_structure<Alpha_complex>              Union_of_balls_boundary_3;
+};
+typedef SBL::Modules::T_Union_of_balls_boundary_3_module<Module_traits>                   Boundary_module;
 
 int main(int argc, char *argv[]){
-
-  SBL::Modules::Module_based_workflow workflow;
-  Traits::Molecular_geometry_loader* spheres_loader = workflow.register_loader<Traits::Molecular_geometry_loader>("File Loader");
-  SBL::Modules::Module_based_workflow::Vertex alpha_complex_vertex = workflow.register_module<Alpha_complex_module>("Alpha Complex");
-  workflow.set_start_module(alpha_complex_vertex);
-
-  SBL::Modules::Module_based_workflow::Vertex boundary_vertex = workflow.register_module<Boundary_module>("Boundary");
-  workflow.make_module_flow(alpha_complex_vertex, boundary_vertex, &set_alpha_complex, "alpha-complex");
-
-  workflow.set_end_module(boundary_vertex);
-
-  workflow.parse_command_line(argc, argv);
-  workflow.load();
-  Alpha_complex_module& alpha_complex_module = (Alpha_complex_module&)workflow.get_module(alpha_complex_vertex);
+  if(argc < 2)
+      return -1;
   
-  alpha_complex_module.get_particles() = new Traits::Particles_container();
-  std::copy(spheres_loader->get_geometric_model().begin(), spheres_loader->get_geometric_model().end(),
-	    std::back_inserter(*alpha_complex_module.get_particles()));
-  workflow.start();
+  //Loads a PDB file.
+  Molecular_geometry_loader loader;
+  loader.add_input_file_name(argv[1]);
+  loader.load(true, std::cout);
+
+  //Annotates the loaded atoms (default radii + 1.4 A from SAS model).
+  Particle_annotator annotator;
+  annotator.load(true, std::cout);
+  std::vector<Particle_traits::Particle_type> atoms(loader.get_geometric_model().get_model(loader.get_model_number()).atoms_begin(),
+						    loader.get_geometric_model().get_model(loader.get_model_number()).atoms_end());
+  for(unsigned i = 0; i < atoms.size(); i++)
+    annotator(atoms[i]);
+
+  //Builds the alpha-complex of the loaded atoms.
+  Alpha_complex::Triangulation T(atoms.begin(), atoms.end());
+  Alpha_complex A(T);
+
+  Boundary_module boundary_module;
+  boundary_module.get_alpha_complex() = &A;
+  boundary_module.run(true, std::cout);
+  boundary_module.statistics(std::cout);
 
   return 0;
 }

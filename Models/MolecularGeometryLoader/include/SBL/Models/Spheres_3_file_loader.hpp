@@ -142,6 +142,9 @@ namespace SBL
     
     public:
 
+      //! \brief Add manually the name of an input text file.
+      static inline void add_input_file_name(const std::string& file_name);
+
       //! Number of loaded files.
       inline unsigned get_number_of_loaded_geometric_models(void)const;
 
@@ -210,6 +213,14 @@ namespace SBL
     }
 
     //! \endcond
+
+    template <class Sphere3, class Point3>
+    void
+    T_Spheres_3_file_loader<Sphere3, Point3>::
+    add_input_file_name(const std::string& file_name)
+    {
+      Self::s_file_names.push_back(file_name);
+    }
 
     template <class Sphere3, class Point3>
     unsigned

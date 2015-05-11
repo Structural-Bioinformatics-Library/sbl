@@ -41,6 +41,11 @@
 
 */
 
+#ifndef _CGAL_EXACT_PREDICATES_INEXACT_CONSTRUCTIONS_KERNEL_H_
+#define _CGAL_EXACT_PREDICATES_INEXACT_CONSTRUCTIONS_KERNEL_H_
+#include <CGAL/Exact_predicates_inexact_constructions_kernel.h>
+#endif
+
 #ifndef _SBL_IO_WEIGHTED_POINT_SERIALIZE_HPP_
 #include <SBL/IO/Weighted_point_serialize.hpp>
 #endif
