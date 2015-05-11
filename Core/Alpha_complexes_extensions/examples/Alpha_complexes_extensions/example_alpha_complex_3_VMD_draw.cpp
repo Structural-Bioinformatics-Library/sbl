@@ -5,6 +5,7 @@
 #include <CGAL/Regular_triangulation_euclidean_traits_3.h>
 #include <CGAL/Regular_triangulation_3.h>
 #include <CGAL/Alpha_shape_3.h>
+
 #include <SBL/IO/VMD_drawer.hpp>
 #include <SBL/IO/Alpha_complex_3_molecular_draw.hpp>
 
