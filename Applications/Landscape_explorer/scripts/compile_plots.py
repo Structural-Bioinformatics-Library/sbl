@@ -26,7 +26,7 @@ class Box_plotter_for_landscape_explorers:
         Box_plotter_for_landscape_explorers.model_names =  options.model_names.split(";")
 
         #Box_plotter_for_landscape_explorers.plotted_variable_names = ["time", "nb_minima", "minima_nb_found_minima", "minima_found_minima_overall", "minima_bbox_medians", "minima_diameters", "minima_mean_rmsf", "minima_mean_energy", "minima_median_energy"]
-        Box_plotter_for_landscape_explorers.plotted_variable_names = ["time", "nb_minima", "minima_nb_found_minima", "minima_bbox_medians", "minima_diameters","minima_bbox_volumes" "minima_mean_rmsf", "minima_mean_energy", "minima_median_energy"]
+        Box_plotter_for_landscape_explorers.plotted_variable_names = ["time", "nb_minima", "minima_nb_found_minima", "minima_bbox_medians", "minima_diameters","minima_bbox_volumes", "minima_mean_rmsf", "minima_mean_energy", "minima_median_energy"]
 
     def Rboxplot(self, start_index, plotted_variable_name):
 

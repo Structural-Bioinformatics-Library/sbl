@@ -84,6 +84,35 @@ class Landscape_explorer_analyser:
         for t in times:
             fp.write(' %.2f'% t)
         fp.write("\n")
+
+    def __record_info_from_all_explorer_xml__(self, directory, model_name, start_point, fp):
+
+        nb_finished_job = 0
+        nb_total_job    = 0
+        times = []
+        for run_dir in os.listdir(directory):
+            if os.path.isdir(os.path.join(directory, run_dir)):
+                rem_run_dir = re.search(r'.*start_%d.*' % start_point, run_dir)
+                if rem_run_dir:
+
+                    for xml_file in os.listdir(os.path.join(directory, run_dir)):
+                        rem_xml_file = re.search(r'.*_landscape_sampler\.xml$', xml_file)
+                        if rem_xml_file:
+                            
+                            database = PALSE_xml_DB()
+                            database.load_from_directory(os.path.join(directory, run_dir), xml_file)
+                    
+                            temperatures = database.get_all_data_values_from_database("accept/temperatures/item", float)[0]
+                            fp_temp = open("%s/%s/%s__temperatures.ps" % (directory, model_name, run_dir), "w")
+                            for temp in temperatures:
+                                fp_temp.write("%.5f\n" % temp)
+                            fp_temp.close()
+                    
+                            deltas = database.get_all_data_values_from_database("extend/deltas/item", float)[0]                    
+                            fp_delta = open("%s/%s/%s__deltas.ps" % (directory, model_name, run_dir), "w")
+                            for delta in deltas:
+                                fp_delta.write("%.5f\n" % delta)
+                            fp_delta.close()
         
     def __record_number_of_samples__(self, directory, model_name, start_point, is_samples, fp):
 
@@ -177,8 +206,8 @@ class Landscape_explorer_analyser:
         for bbox_lengths in all_bbox_lengths:
             bbox_volume = 1
             for length in bbox_lengths:
-                bbox_volume *= length
-            bbox_volumes.append(pow(bbox_volume, 1./float(len(bbox_lengths)))) 
+                bbox_volume *= pow(length, 1./float(len(bbox_lengths)))
+            bbox_volumes.append(bbox_volume) 
         if is_samples:
             fp.write("samples_bbox_volumes")
         else:
@@ -276,6 +305,7 @@ class Landscape_explorer_analyser:
         for start_point in start_points:
             fp.write("start %d\n\n" % start_point)
             self.__record_info_from_all_logs__(directory, model_name, start_point, fp)
+            #self.__record_info_from_all_explorer_xml__(directory, model_name, start_point, fp)
             if minima:
                 self.__record_number_of_samples__(directory, model_name, start_point, False, fp)
                 self.__record_info_from_all_comparisons__(model_name, start_point, False, fp)
@@ -296,8 +326,8 @@ class Landscape_explorer_analyser:
         print("Rename and group output samples (and minima)")
         cmd = "%s -D \"%s/*\" -o %s/%s" % (self.__customize_name_script_path__, directory, directory, model_name)
         print(cmd)
-        #if not print_mode:
-        #    os.system(cmd)
+        if not print_mode:
+            os.system(cmd)
 
         #2 If necessary, quench samples to make minima file
         if quench:
@@ -352,8 +382,8 @@ class Landscape_explorer_analyser:
 
         #7 Make compiled statistics in plain text format for Andreea's super script
         print("Make text files for plotting script")
-        if not print_mode:
-            self.__prepare_text_file__(directory, model_name, minima, samples)
+        #if not print_mode:
+        self.__prepare_text_file__(directory, model_name, minima, samples)
 
 ## Parser
 #i################################################################################
