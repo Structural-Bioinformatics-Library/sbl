@@ -74,10 +74,10 @@ An example of partial serialization of SBL::GT::T_Union_of_Balls_surface_volume_
 \subsection sec-union-balls-volume-implementation-module Module
 
 This package provides also the module
-SBL::CSB:T_Union_of_balls_surface_volume_3_module\<\sbl_tparam{ModuleTraits}, \sbl_tparam{OutputArchive}\>
+SBL::CSB::T_Union_of_balls_surface_volume_3_module\<\sbl_tparam{ModuleTraits}, \sbl_tparam{OutputArchive}\>
 that computes the surface area and the volume of the union of a family of 3D balls that are represented by:
 
-\li a \sbl_eql{\alpha}-complex data structure or,
+\li a \eql{\alpha}-complex data structure or,
 
 \li a boundary data structure.
 
@@ -105,13 +105,39 @@ An example of usage of this module is shown in section \ref sec-union-balls-volu
 
 \subsection sec-union-balls-volume-examples-main Computing the Volume and Surface Area of Input 3D Balls
 
+This example shows how to compute the surface area and the volume of
+the union of a family of 3D balls:
+
+\li (i) the 2D balls are loaded from a given file,
+
+\li (ii) the surface are and volume is computed at the creation of the corresponding data structure,
+
+\li  (iii) and the volume and surface area are printed in the standard output.
+
 \include "Union_of_balls_surface_volume_3/example_union_of_balls_surface_volume_3.cpp"
 
 \subsection sec-union-balls-volume-examples-serialization Serializing the Contributions of 3D Balls to the Volume and Surface Area of their Union
 
+This example shows how to partially serialize the data structure
+SBL::CSB::T_Union_of_balls_surface_volume_3. The steps are the same as
+the example of section \ref sec-union-balls-volume-examples-main,
+except the third step, for which a Boost XML archive is created, and
+then the contribution of each 3D ball is partially serialized in this
+archive.
+
 \include "Union_of_balls_surface_volume_3/example_union_of_balls_surface_volume_3_serialize.cpp"
 
-\subsection sec-union-balls-volume-examples-module Using Modules for Computing the Volume and Surface Area.
+\subsection sec-union-balls-volume-examples-module Using Modules for Computing the Volume and Surface Area
+
+This example shows how to use the module SBL::CSB::T_Union_of_balls_surface_volume_3_module:
+
+\li (i) the class Module_traits defines only the Alpha_complex type,
+
+\li (ii) the input 3D balls are loaded using the loader SBL::Models::T_Spheres_3_file_loader (see the concept \sbl_ref_package{MolecularGeometryLoader}),
+
+\li (iii) the \eql{\alpha}-complex of the input balls is computed,
+
+\li (iv) and the module is initialized and run, with statistics dumping at the end of the run.
 
 \include "Union_of_balls_surface_volume_3/example_union_of_balls_surface_volume_3_module.cpp"
 
