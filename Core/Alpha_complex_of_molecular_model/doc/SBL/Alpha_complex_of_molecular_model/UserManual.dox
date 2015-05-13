@@ -138,7 +138,7 @@ explained in the package \sbl_ref_package{Molecular_drawers}. An example of use 
 
 \subsection sec-alpha-complex-molecular-model-implementation-module Module
 
-This package provides also a module
+This package provides also the module
 SBL::CSB:T_Alpha_complex_of_molecular_model_module\<\sbl_tparam{ModuleTraits}\>
 that computes the \sbl_eql{\alpha}-complex of an input container of
 particles and computes statistics on the topology of the output
