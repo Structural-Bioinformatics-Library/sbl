@@ -10,7 +10,20 @@
 
 \tableofcontents
 
-Here, you should provide the User Manual of your package.
+\section sec-union-balls-medial-axis-intro Introduction
+
+\section sec-union-balls-medial-axis-implementation Implementation
+
+
+\section sec-union-balls-medial-axis-example Examples
+
+\subsection sec-union-balls-medial-axis-example-building Building the Medial-Axis of the Union of a Family of 3D Balls
+
+\include "Union_of_balls_mesh_3/example_union_of_balls_medial_axis_3_builder.cpp"
+
+\subsection sec-union-balls-medial-axis-example-drawer Visualizing the Medial-Axis Using VMD
+
+\include "Union_of_balls_mesh_3/example_union_of_balls_medial_axis_3_VMD_draw.cpp"
 
 \sbl_end_package_user_manual{Union_of_balls_medial_axis_3}
 */
