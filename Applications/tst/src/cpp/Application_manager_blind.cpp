@@ -1032,7 +1032,9 @@ void Application_manager_blind::twopass_application(){
 void Application_manager_blind::CTW_regressor_application(){
   //This is needed just to define Cut_geometry
 
-#define FIRSTUNIF
+//#define FIRSTUNIF
+#define RP
+  
 #ifdef FIRSTUNIF
     //FIRST SPLIT AT UNIFORM POINT
   cout<<"using T_RPMAX_splitter_functor"<<endl;
