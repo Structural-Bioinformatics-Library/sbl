@@ -557,6 +557,19 @@ public:
   }
 
   inline void update(EL_sample& p){
+    if (m_current_mode == BH){
+      m_nb_select_bh++;
+      if (s_nb_switch_rrt == m_nb_select_bh){
+	update_mode(RRT);
+	m_nb_select_bh = 0 ;
+      }
+    }
+    else if (m_current_mode == RRT){
+      
+      //*Base_BH::m_log<<"Switching to TRRT"<<s_nb_switch_rrt<<std::endl;
+       update_mode(BH);
+    }
+      
     Base_RRT::update_query(p);
     Base_BH::update(p);
     
@@ -607,17 +620,17 @@ public:
     SBL::Models::default_sample(p);
     if (m_current_mode == RRT){
 
-      //    (*this->m_log)<<"Switching to TRRT"<<std::endl;
-      update_mode(BH);
+      // *Base_BH::m_log<<"Switching to TRRT"<<s_nb_switch_rrt<<std::endl;
+      //update_mode(BH);
       p = Base_RRT::operator()();
     }
 
     if (m_current_mode == BH){
-      m_nb_select_bh++;
+      /* m_nb_select_bh++;
       if (s_nb_switch_rrt == m_nb_select_bh){
 	update_mode(RRT);
 	m_nb_select_bh = 0 ;
-      }
+	}*/
       p = Base_BH::operator()();
 
       }
