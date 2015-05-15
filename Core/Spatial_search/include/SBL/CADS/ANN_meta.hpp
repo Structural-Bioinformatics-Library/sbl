@@ -204,7 +204,7 @@ namespace SBL
     {
       this->clear();
       for(unsigned i = 0; i < this->m_anns.size(); i++)
-	delete this->m_anns[i];
+          delete this->m_anns[i];
       this->m_anns.clear();
     }
 

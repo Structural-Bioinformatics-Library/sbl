@@ -1481,17 +1481,16 @@ void Application_manager_blind::knn_application() {
     boost::progress_display show_progress(pc.get_end() - pc.get_begin());
 
     for(typename Point_cloud::iterator it= pc.get_begin(); it!=pc.get_end(); it++){
-      WP knn_prob = knn_pfs.predict(it->template get<1>(),it->template get<0>());
-      WP p0_prob = const_pfs.predict(it->template get<1>(),it->template get<0>());
+      WP knn_prob_0 = knn_pfs.predict(0,it->template get<0>());
+      WP p0_prob_0 = const_pfs.predict(0,it->template get<0>());
       //expect_gain: jensen-shannon estimation
       double expec_gain=0;
-      if(knn_prob.getWeightProb()>0)
-        expec_gain+= knn_prob.getWeightProb() * (log2(knn_prob.getWeightProb()) -log2(p0_prob.getWeightProb()));
-      if(1-knn_prob.getWeightProb()>0)
-        expec_gain+= (1-knn_prob.getWeightProb()) * (log2(1-knn_prob.getWeightProb()) - log2(1-p0_prob.getWeightProb()));
+      if(knn_prob_0.getWeightProb()>0)
+        expec_gain+= knn_prob_0.getWeightProb() * (knn_prob_0 / p0_prob_0).getLog2();
+      if(1-knn_prob_0.getWeightProb()>0)
+        expec_gain+= (WP(1)-knn_prob_0).getWeightProb() * ((WP(1)-knn_prob_0)/(WP(1)-p0_prob_0)).getLog2();
       it->template get<6>().resize(1,expec_gain);
-      double pcond0 = (it->template get<1>()==0?knn_prob.getWeightProb():1-knn_prob.getWeightProb()) ; //prob given by knn to symbol 0
-      it->template get<8>()=pcond0;
+      it->template get<8>()=knn_prob_0.getWeightProb();
       ++show_progress;
     }
  
