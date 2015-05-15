@@ -133,6 +133,7 @@ void Application_manager_blind::parse_command_line(int argc, char *argv[])
       ("buffer_size,b", boost_po::value<int>()->implicit_value(0), "buffer size. default: 0. no buffer")
       
       ("knn_app,K", "knn application")
+      ("bucket_maximal_size,M", boost_po::value<int>()->implicit_value(200), "bucket_maximal_size for proximity trees. default 200")
       
       ;
     
@@ -479,6 +480,9 @@ void Application_manager_blind::parse_command_line(int argc, char *argv[])
       
     if(vm.count("buffer_size"))
       buffer_size = vm["buffer_size"].as<int>();
+
+    if(vm.count("bucket_maximal_size"))
+      bucket_maximal_size = vm["bucket_maximal_size"].as<int>();
     
     
     if(vm.count("filenamez") && nperm>0){
@@ -561,6 +565,8 @@ void Application_manager_blind::generate_output_expec_gain(string fname_base, bo
         ofs2<<it->get<7>()<< " " << it->get<3>()<<" "<<it->get<6>()[0]<<endl; 
     }
 
+    ofs2.close();
+    
     if(!justVerticesFile){
     std::string ofilename1 =(boost::filesystem::path(xml_path) /
                              boost::filesystem::path(  prefix + fname_base+".expec_gains.csv" )).string();
@@ -589,7 +595,7 @@ void Application_manager_blind::generate_output_expec_gain(string fname_base, bo
     for(typename Point_cloud::iterator it= pc.get_begin(); it!=pc.get_end(); it++) {
         ofs <<it->get<0>()<< " " << it->get<3>()<<" "<<it->get<6>()[0]<<" "<<it->get<8>()<<endl;
     }
-      
+    ofs.close();
     }
     
     if(!graphFname.empty()){
@@ -601,7 +607,9 @@ void Application_manager_blind::generate_output_expec_gain(string fname_base, bo
           ofs3 << p->get<7>() << " " << p2->get<7>() << " "
                 << p->get<6>()[0] * p2->get<6>()[0] / std::pow(CGAL::sqrt(sq_dist(p->get<0>(),p2->get<0>())),power) << endl;
         }
-    }    
+        ofs3.close();
+    }  
+
 }
 
 
@@ -1434,14 +1442,14 @@ void Application_manager_blind::knn_application() {
     //typedef CADS::T_ANN_FLANN_wrapper<Distance<Kernel_d, Pair>, Get_point<Pair> >       KNN;
     typedef CADS::T_ANN_meta<ANN_proximity_tree, Is_lower_point<Pair> > KNN;
     int nTrees=iter_max;
-    ANN_proximity_tree::set_bucket_maximal_size(k_of_n(pc.get_size())+1);
+    //ANN_proximity_tree::set_bucket_maximal_size(k_of_n(pc.get_size())+1);
     //int nTrees=100;
-    //ANN_proximity_tree::set_bucket_maximal_size(200);
+    ANN_proximity_tree::set_bucket_maximal_size(bucket_maximal_size);
     stringstream ss2;
     ss2<<"ANN_proximity_tree nTrees=" << nTrees << " bucket_maximal_size=" << ANN_proximity_tree::get_bucket_maximal_size();
     res.knn_parameters =  ss2.str();
     
-    cout<<"random seed for sws_pfs proximity trees: "<<rand_seed2<<endl;
+    cout<<"random seed for proximity trees: "<<rand_seed2<<endl;
     ANN_proximity_tree::Splitter::set_random_seed(rand_seed2);
 
     cout<<"ANN parameters (proximity trees): "<<res.knn_parameters<<endl;
@@ -1470,7 +1478,8 @@ void Application_manager_blind::knn_application() {
       exit(1);
     }
       
-    //        ofs2<<it->get<7>()<< " " << it->get<3>()<<" "<<it->get<6>()[0]<<endl; 
+    boost::progress_display show_progress(pc.get_end() - pc.get_begin());
+
     for(typename Point_cloud::iterator it= pc.get_begin(); it!=pc.get_end(); it++){
       WP knn_prob = knn_pfs.predict(it->template get<1>(),it->template get<0>());
       WP p0_prob = const_pfs.predict(it->template get<1>(),it->template get<0>());
@@ -1483,6 +1492,7 @@ void Application_manager_blind::knn_application() {
       it->template get<6>().resize(1,expec_gain);
       double pcond0 = (it->template get<1>()==0?knn_prob.getWeightProb():1-knn_prob.getWeightProb()) ; //prob given by knn to symbol 0
       it->template get<8>()=pcond0;
+      ++show_progress;
     }
  
     res.max_iter=iter_max;//NUMBER OF TREES USED FOR PROXIMITY TREES
@@ -2282,6 +2292,7 @@ void Application_manager_blind::run_application()
             pc.set_P0Dist_as_ML();
         }
         cout<<"after setting P0Dist as ML"<<endl;
+        cout.flush();
         res.theta0 = pc.get_P0Dist()[0].getWeightProb();
         mutinfo_res.theta0 = pc.get_P0Dist()[0].getWeightProb();
 

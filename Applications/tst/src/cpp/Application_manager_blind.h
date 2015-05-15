@@ -128,6 +128,8 @@ protected:
   int window_size;
   int buffer_size;
   
+  int bucket_maximal_size;
+  
 public:
 
   Application_manager_blind() {}

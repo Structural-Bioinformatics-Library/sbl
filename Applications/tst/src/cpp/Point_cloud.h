@@ -783,7 +783,7 @@ void T_point_cloud<Kernel>::set_P0Dist_as_ML()
   //build ML dist
   std::cout << "using ML dist as reference (normally, no theta0 sampling was used)" << std::endl;
   unsigned npops=counts.size();
-  P0Dist.resize(npops);
+  P0Dist.resize(npops); 
   for(unsigned s=0;s<npops;s++){
     P0Dist[s]= WP(counts[s])/WP(points.size());
     std::cout << P0Dist[s].getWeightProb() << " ";
