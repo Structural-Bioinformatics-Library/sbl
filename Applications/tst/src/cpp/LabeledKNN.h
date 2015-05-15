@@ -3,9 +3,9 @@
 #include <boost/concept_check.hpp>
 
 
+#include "Dim_d_tools.h"
 
-
-//KNN must be instantiated with pairs (Point_d*,Sym_type)
+//KNN must be instantiated with pairs (Point_d*,Sym_type*)
 //builds a cache structure that starts to be reused when use_cache is set to true
 //the exact same queries in the same order need to be performed (a check is done anyway to avoid inconsistencies)
 //since we use pointers to sym_type, the current labels are seen, 
@@ -33,16 +33,22 @@ typedef std::list<qpoint_k_knn> cacheType;
 typedef typename cacheType::iterator cacheIterator;
 cacheType cache;
 cacheIterator cachePtr;
-bool training;
+//bool training;
+
+bool use_cache;//use_cache=false: means cache not filled yet
 
 public:
 
-  static bool use_cache;//use_cache=false: means cache not filled yet
+  static std::string knnParams;
   
-   
+  void set_cache(bool _use_cache){
+    use_cache=_use_cache;
+  }
   
-  LabeledKNN(KNN & _knn):knn(_knn){
-    training = true;
+  LabeledKNN():use_cache(false){}//needed for boost serialization...
+  
+  LabeledKNN(KNN & _knn):knn(_knn),use_cache(false){
+    //training = true;
     cachePtr = cache.end();
     //Iterators are not invalidated after inserts. http://stackoverflow.com/questions/13080013/does-the-value-of-stdlisttend-change-after-modifying-list
     //but in fact end() iterator seems to change...
@@ -115,9 +121,48 @@ public:
       counts[*(i->second)]++;
   }
   
+  
+  template <class FT>
+  FT predict1_without_querysample (const Point_d & c, const Sym_type & x,  size_type k, Sym_type alphaCard){
+
+    CountVec counts(alphaCard);
+    
+    knn.set_number_of_neighbors(k+1);//x is going to come in the query, I need to remove it
+    std::vector<Pair> res;
+    Sym_type* dummy=0;//query point's label doesn't matter
+   
+    //query
+    knn(Pair(&c,dummy), std::back_inserter(res));
+    
+
+    //finally count labels of each type
+    // assume counts is of proper size.
+    bool removed=false;
+    for(typename std::vector<Pair>::iterator i=res.begin();i!=res.end();i++){
+      //cout<<*(i->first)<< "-------" << c<<endl;
+      if( (*(i->first)==c)&& (*(i->second)==x) && ! removed){      //remove the query sample (only once: might be repeated)
+          removed=true;
+        //cout<< "removed" << endl;
+      }else
+        counts[*(i->second)]++;
+      }
+    return MLEstimator<FT>( counts , 1);
+    
+  }
+
+  
+  std::string toString(){
+    std::stringstream ss;
+    ss<<"use_cache="<<use_cache<<" "<<knnParams;
+    return ss.str();
+  }
 };
 
+//template<class Count_Vec, class KNN> 
+//bool LabeledKNN<Count_Vec, KNN>::use_cache = false;
+
 template<class Count_Vec, class KNN> 
-bool LabeledKNN<Count_Vec, KNN>::use_cache = false;
+std::string LabeledKNN<Count_Vec, KNN>::knnParams;
+
 
 #endif

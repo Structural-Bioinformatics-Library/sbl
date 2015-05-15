@@ -31,7 +31,8 @@ protected:
   std::string if_name_mixed;// input(training) file name for mixed populations population 
   Point_cloud::size_type max_z_samples;
 
-
+  bool knn_app;
+  
   std::string cy_name;// classify file name
   //std::string cy_name1;// classify file name for pop 1
   std::string twosample;// twosample test output file name
@@ -150,7 +151,7 @@ public:
   //template <class SplitType>
   //  void mutinfo_applicationNN(std::string typestr);
   
-  void nonSeqMutInfo_application();
+  //void nonSeqMutInfo_application();
   
   void CTW_regressor_application();
 
@@ -161,7 +162,7 @@ public:
 
   void twopass_application_perm();
   
-  void switching_application();
+  //void switching_application();
   //void switching_application2(std::string typestr);
 
   //unsigned RP_KS_iter(double alpha, unsigned iter_max,std::vector<double> & pvalues, double & combined_pvalue);
@@ -169,14 +170,15 @@ public:
 
   void drift_detection_application();
   
-
+  void knn_application();
+  
 /*  template <class TreeTraits>
   void mutinfo_application2(string typestr);*/
 
   void generate_output(std::string fname_base,bool rp=true);//, std::string typestr);
   void generate_outputGTest(std::string fname_base);
   void generate_mutinfo_output(std::string fname_base);//, std::string typestr);
-  void generate_output_expec_gain(std::string fname_base, bool rp, std::string header, bool nonseq, std::string graphFname);
+  void generate_output_expec_gain(std::string fname_base, bool rp, std::string header, bool nonseq, std::string graphFname, bool justVerticesFile);
 
   
   void generate_outputPermTest(std::string fname_base);

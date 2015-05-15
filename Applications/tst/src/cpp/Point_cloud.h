@@ -202,12 +202,18 @@ public:
     //perm_gen.seed(unif(gen));
   }
   
+  ~T_point_cloud(){
+    std::cout<<"Destructor of point_cloud called"<<std::endl;
+    
+  }
+
 //   ~T_point_cloud(){
 //     if(saved_state!=NULL)
 //       delete saved_state;
 //     saved_state=NULL;
 //   }
 
+  
   ///this is used when number of pops are known in advance
   ///you can't call load_point_cloud after this
   ///points need to be added only by means of add_point or add_tuple
@@ -780,7 +786,7 @@ void T_point_cloud<Kernel>::set_P0Dist_as_ML()
   P0Dist.resize(npops);
   for(unsigned s=0;s<npops;s++){
     P0Dist[s]= WP(counts[s])/WP(points.size());
-    std::cout << P0Dist[s] << " ";
+    std::cout << P0Dist[s].getWeightProb() << " ";
   }
   std::cout << std::endl;
 

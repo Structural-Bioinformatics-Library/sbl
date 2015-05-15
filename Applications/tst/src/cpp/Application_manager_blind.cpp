@@ -132,6 +132,7 @@ void Application_manager_blind::parse_command_line(int argc, char *argv[])
       ("window_size,w", boost_po::value<int>()->implicit_value(0), "window size. Value >0 : enables concept drift detection based on sequence given in filenamez. default: 0. no sliding window.")
       ("buffer_size,b", boost_po::value<int>()->implicit_value(0), "buffer size. default: 0. no buffer")
       
+      ("knn_app,K", "knn application")
       
       ;
     
@@ -142,6 +143,11 @@ void Application_manager_blind::parse_command_line(int argc, char *argv[])
     
     //pull back values into static class variables
     if (vm.count("help")) {std::cerr << desc << std::endl; exit(EXIT_FAILURE);}
+    
+    if(vm.count("knn_app"))
+      knn_app=true;
+    else
+      knn_app=false;
     
     if (vm.count("Rdescriptor"))  
       Rdescriptor_files=true; 
@@ -529,7 +535,7 @@ void Application_manager_blind::parse_command_line(int argc, char *argv[])
 
 
 // ATTENTION: this will use the last gains
-void Application_manager_blind::generate_output_expec_gain(string fname_base, bool rp, string header,bool nonseq, string graphFname) {
+void Application_manager_blind::generate_output_expec_gain(string fname_base, bool rp, string header,bool nonseq, string graphFname, bool justVerticesFile) {
     //    std::string ofilename1 =(boost::filesystem::path(xml_path) /
 //                           boost::filesystem::path( ss.str()+".a_posteriori_probs.csv" )).string();
     
@@ -539,20 +545,28 @@ void Application_manager_blind::generate_output_expec_gain(string fname_base, bo
 //   else 
 //     prefix="output_MDL_";
   
-  std::string ofilename1 =(boost::filesystem::path(xml_path) /
-                             boost::filesystem::path(  prefix + fname_base+".expec_gains.csv" )).string();
 
   std::string ofilename2 =(boost::filesystem::path(xml_path) /
                              boost::filesystem::path(  prefix + fname_base+".vertices" )).string();
                              
                              
     //feedback: expected gain in each location stored in 6th element of point tuple
-    std::ofstream ofs(ofilename1.c_str());
     std::ofstream ofs2(ofilename2.c_str());
 
-    //first line shows no-hypercompression and perm p_value for CTW2
-    //res.cts2_pvalue_bound
 
+
+    //DO THIS FOR EACH SYMBOL: SHOWING ALL a posteriori probs GAINS :
+    // ATTENTION: this will use the last gains recorded in 6th record of tuples
+    for(typename Point_cloud::iterator it= pc.get_begin(); it!=pc.get_end(); it++) {
+        ofs2<<it->get<7>()<< " " << it->get<3>()<<" "<<it->get<6>()[0]<<endl; 
+    }
+
+    if(!justVerticesFile){
+    std::string ofilename1 =(boost::filesystem::path(xml_path) /
+                             boost::filesystem::path(  prefix + fname_base+".expec_gains.csv" )).string();
+    std::ofstream ofs(ofilename1.c_str());
+
+    
     //this is for the first line in the expected gain file
     if(nonseq){
       ofs<<header<<mutinfo_res.nonseq_knn_perm_pvalue;
@@ -568,14 +582,16 @@ void Application_manager_blind::generate_output_expec_gain(string fname_base, bo
     }
 
     ofs<<", theta0="<<res.theta0<<endl;
-
+      
+      
     //DO THIS FOR EACH SYMBOL: SHOWING ALL a posteriori probs GAINS :
     // ATTENTION: this will use the last gains recorded in 6th record of tuples
     for(typename Point_cloud::iterator it= pc.get_begin(); it!=pc.get_end(); it++) {
         ofs <<it->get<0>()<< " " << it->get<3>()<<" "<<it->get<6>()[0]<<" "<<it->get<8>()<<endl;
-        ofs2<<it->get<7>()<< " " << it->get<3>()<<" "<<it->get<6>()[0]<<endl; 
     }
-
+      
+    }
+    
     if(!graphFname.empty()){
       std::ofstream ofs3(graphFname.c_str());
       
@@ -1150,7 +1166,7 @@ void Application_manager_blind::CTW_regressor_application(){
 
     
     if(compute_expectedGain)
-      generate_output_expec_gain(ss.str(),true, "", false, graphfilename);
+      generate_output_expec_gain(ss.str(),true, "", false, graphfilename,false);
 
     //generate_output(ss.str());//,typestr);
   }
@@ -1396,6 +1412,98 @@ double no_hypercompression_pvalue(Point_cloud::WP p0_prob,Point_cloud::WP cond_p
   return std::min((p0_prob/cond_prob).getWeightProb(),1.0);
 }
 
+void Application_manager_blind::knn_application() {
+    cout<<"Starting KNN application"<<endl;
+  
+    typedef Point_cloud::WP WP;
+    typedef Point_cloud::Point_d Point_d;
+    typedef Point_cloud::CountVec CountVec;
+    typedef Point_cloud::Sym_Type Sym_type;
+    typedef Point_cloud::P0Dist_T P0Dist_T;
+    typedef Point_cloud::size_type size_type;
+    typedef T_Pair<Point_d,Sym_type> Pair;
+    
+    typedef K_power_of_N<size_type> Kofn; 
+    Kofn::setPower(1.0/3.0);
+    Kofn k_of_n;
+
+    res.knn_k_of_n = Kofn::toString();
+    cout<<k_of_n.toString()<<endl;
+    
+    typedef CADS::T_ANN_metric_space_proximity_tree<Distance<Kernel_d, Pair> >    ANN_proximity_tree;
+    //typedef CADS::T_ANN_FLANN_wrapper<Distance<Kernel_d, Pair>, Get_point<Pair> >       KNN;
+    typedef CADS::T_ANN_meta<ANN_proximity_tree, Is_lower_point<Pair> > KNN;
+    int nTrees=iter_max;
+    ANN_proximity_tree::set_bucket_maximal_size(k_of_n(pc.get_size())+1);
+    //int nTrees=100;
+    //ANN_proximity_tree::set_bucket_maximal_size(200);
+    stringstream ss2;
+    ss2<<"ANN_proximity_tree nTrees=" << nTrees << " bucket_maximal_size=" << ANN_proximity_tree::get_bucket_maximal_size();
+    res.knn_parameters =  ss2.str();
+    
+    cout<<"random seed for sws_pfs proximity trees: "<<rand_seed2<<endl;
+    ANN_proximity_tree::Splitter::set_random_seed(rand_seed2);
+
+    cout<<"ANN parameters (proximity trees): "<<res.knn_parameters<<endl;
+
+    KNN knn(nTrees);
+    
+    typedef LabeledKNN<CountVec, KNN> LKNN;
+    
+    LKNN lknn(knn);
+
+    
+    Sym_type alphaCard = pc.get_number_of_pops();
+    
+    Constant_PFS<Sym_type, Point_d, WP, P0Dist_T,Point_cloud::sym_type_iterator, Point_cloud::point_d_iterator > const_pfs(pc.get_P0Dist(),alphaCard);
+
+    //lambda=WP(1.0) <=> just ML estimation
+    KNN_PFS<LKNN, Sym_type, Point_d, WP, Kofn,Point_cloud::sym_type_iterator, Point_cloud::point_d_iterator,Point_cloud::P0Dist_T> 
+      knn_pfs(lknn,alphaCard,WP(1.0),const_pfs,k_of_n);
+    
+    
+    
+    knn_pfs.processAll(pc.get_begin_sym_type(),pc.get_end_sym_type(),pc.get_begin_point_d(), pc.get_end_point_d() );
+    
+    if(pc.get_number_of_pops()!=2){
+      cerr<<"number of pops must be 2"<<endl;
+      exit(1);
+    }
+      
+    //        ofs2<<it->get<7>()<< " " << it->get<3>()<<" "<<it->get<6>()[0]<<endl; 
+    for(typename Point_cloud::iterator it= pc.get_begin(); it!=pc.get_end(); it++){
+      WP knn_prob = knn_pfs.predict(it->template get<1>(),it->template get<0>());
+      WP p0_prob = const_pfs.predict(it->template get<1>(),it->template get<0>());
+      //expect_gain: jensen-shannon estimation
+      double expec_gain=0;
+      if(knn_prob.getWeightProb()>0)
+        expec_gain+= knn_prob.getWeightProb() * (log2(knn_prob.getWeightProb()) -log2(p0_prob.getWeightProb()));
+      if(1-knn_prob.getWeightProb()>0)
+        expec_gain+= (1-knn_prob.getWeightProb()) * (log2(1-knn_prob.getWeightProb()) - log2(1-p0_prob.getWeightProb()));
+      it->template get<6>().resize(1,expec_gain);
+      double pcond0 = (it->template get<1>()==0?knn_prob.getWeightProb():1-knn_prob.getWeightProb()) ; //prob given by knn to symbol 0
+      it->template get<8>()=pcond0;
+    }
+ 
+    res.max_iter=iter_max;//NUMBER OF TREES USED FOR PROXIMITY TREES
+    
+    std::string fname0,fname1;
+    if(!if_name_mixed.empty()){
+      fname0 = boost::filesystem::path(if_name_mixed).filename().string();
+    }else{
+      fname0 = boost::filesystem::path(if_name0).filename().string();
+      fname1 = boost::filesystem::path(if_name1).filename().string();
+    }
+    
+    stringstream file_base;
+    file_base  << fname0+"_"+fname1 + "_";
+ 
+    generate_output(file_base.str(), false);
+    generate_output_expec_gain(file_base.str() +  "KNN_NONSEQ",false, "", true,"",true);
+ 
+}
+
+#if 0
 void Application_manager_blind::switching_application() {
     typedef Point_cloud::WP WP;
     typedef Point_cloud::Point_d Point_d;
@@ -1633,7 +1741,6 @@ void Application_manager_blind::switching_application() {
 }
 
 
-
 void Application_manager_blind::nonSeqMutInfo_application() {
     typedef Point_cloud::WP WP;
     typedef Point_cloud::FT FT;
@@ -1812,6 +1919,8 @@ void Application_manager_blind::nonSeqMutInfo_application() {
     
     
 }
+#endif
+
 
 void Application_manager_blind::pruning_application(){
   //no splitter will be used since tree comes as input
@@ -2035,7 +2144,7 @@ void Application_manager_blind::run_application()
 
         // Create the R instance that will be used throughout the application
         //  RInside R(argv,argc);          // create an embedded R instance
-        RInside R;          // create an embedded R instance
+        //RInside R;          // create an embedded R instance
         
         
         
@@ -2172,6 +2281,7 @@ void Application_manager_blind::run_application()
             res.use_random_device = false;
             pc.set_P0Dist_as_ML();
         }
+        cout<<"after setting P0Dist as ML"<<endl;
         res.theta0 = pc.get_P0Dist()[0].getWeightProb();
         mutinfo_res.theta0 = pc.get_P0Dist()[0].getWeightProb();
 
@@ -2206,19 +2316,23 @@ void Application_manager_blind::run_application()
         }
 
 
-        if(0)
-            nonSeqMutInfo_application();
+//         if(0)
+//             nonSeqMutInfo_application();
 
-        if(0) {
-            cout<<"shuffling point cloud (required for switching)..." <<endl;
-            pc.full_shuffle(gen);
-            switching_application();
-        }
+//         if(0) {
+//             cout<<"shuffling point cloud (required for switching)..." <<endl;
+//             pc.full_shuffle(gen);
+//             switching_application();
+//         }
 
 //         if(twopass)
 //             twopass_application();
 //         else
-            CTW_regressor_application();
+
+        if(knn_app)
+          knn_application();
+        else
+          CTW_regressor_application();
 
         //switching_application2(oss.str());
         //RP_KS_application(oss.str());

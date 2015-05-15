@@ -6,6 +6,7 @@
 #include <iostream>
 #include <cstdlib>
 #include <boost/concept_check.hpp>
+#include <boost/serialization/nvp.hpp>
 
 //see : http://stackoverflow.com/questions/12760828/how-to-use-boost-auto-cpu-timer-and-progress-display-at-the-same-time
 #define timer   timer_class
@@ -42,6 +43,7 @@ class Core{
   typedef std::vector<WP> Vect;
   typedef typename Vect::size_type size_type;
   typedef typename Vect::iterator VectIter;
+  typedef Core Self;
  protected:
   Vect weights;
 
@@ -52,7 +54,11 @@ class Core{
 
  Core(){}
 
+ void init(size_type n_weights){
+    weights.resize(n_weights);
+  }
 
+ 
   /// construct a core with initial weights
   template <class Iterator>
     Core(Iterator weights_beg, Iterator weights_end): weights(std::distance(weights_beg, weights_end)){
@@ -65,8 +71,8 @@ class Core{
   virtual ~Core() { }
 
 
-  virtual Core * clone(){
-    return new Core(*this);
+  virtual Self * clone(){
+    return new Self(*this);
   }
 
   /// Updates the weights for all prediction strategies based on the
@@ -125,6 +131,8 @@ public:
   typedef typename Core<WP>::size_type size_type;
   typedef typename Core<WP>::Vect Vect;
   typedef typename  Core<WP>::VectIter VectIter;
+  typedef SwitchCore Self;
+  typedef Core<WP> Parent;
 
 protected:
   size_type N; //number of processed outcomes
@@ -134,7 +142,8 @@ protected:
   
   //mu() returns the conditional probability mu(M=m | M >= m), which
   // has to be constant because m is unknown by the algorithm.
-  WP mu(){
+  //dummy n : but function can be redefined by subclasses
+  virtual WP mu(size_type n){ 
     return WP(0.5);
   }
   
@@ -149,7 +158,7 @@ protected:
   }  
 
   //tau(n) returns the conditional probability tau(T=n | T>=n)
-  WP tau(size_type n){
+  virtual WP tau(size_type n){
     return WP(1.0)/WP(n+1);
   }
 
@@ -168,15 +177,22 @@ protected:
   VectIter w_sw_end(){
     return this->weights.end();
   }
-
-
+  
  public:
   /// switch_core(K_stable, K_switching)
-  /// Constructs a switch core for the given numbers of PFSs
- SwitchCore(size_type K_switching, size_type K_stable):Core<WP>(K_switching+K_stable){
+  /// Constructs a switch core 
+  SwitchCore(){
+    Kst=0;
+    N=0;
+  }
+
+   
+   //init needs to be outside constructor otherwise virtual calls do not work
+  virtual void init(size_type K_switching, size_type K_stable){
+    Parent::init(K_switching+K_stable);
     N=0; 
     Kst = K_stable;
-    WP p_stabilize = mu();
+    WP p_stabilize = mu(N);
     VectIter st_it=w_st_beg();
     for(size_type l=1;l<=K_stable;l++,st_it++)
       *st_it = p_stabilize * lambda(l, K_stable, 0);
@@ -187,14 +203,12 @@ protected:
     
     
   }
+  
+  
+  
 
-  SwitchCore(){
-    Kst=0;
-    N=0;
-  }
-
-  SwitchCore * clone(){
-    return new SwitchCore(*this);
+  Self * clone(){
+    return new Self(*this);
   }
 
 
@@ -202,6 +216,15 @@ protected:
     return Kst;
   }
 
+  size_type stableOffset(){
+    return 0;
+  }
+
+  size_type switchingOffset(){
+    return Kst;
+  }
+
+  
   /// Updates the weights for all prediction strategies based on the
   /// probabilities they assigned to the observed outcome.
   virtual void update(Vect & probs){
@@ -215,7 +238,7 @@ protected:
     //redistribute weight
     N++;
     WP p_switch = tau(N);
-    WP p_stabilize = mu();
+    WP p_stabilize = mu(N);
     size_type kst = Kst;
     size_type ksw = w_sw_end()-w_sw_beg();
 
@@ -238,17 +261,105 @@ protected:
 
 };
 
+/// switch distribution.
+template <class WP>
+class StdCore: public SwitchCore<WP>{
+public:
+  typedef SwitchCore<WP> Parent;
+  typedef typename Parent::size_type size_type;
+  
+  StdCore():Parent(){}
+  
+//   stdCore(size_type K_switching, size_type K_stable):Parent(K_switching,K_stable){
+//     std::cout<<"BUILDING a stdCore"<<std::endl;
+//   }
+
+
+  //mu() returns the conditional probability mu(M=m | M >= m)
+  //mu(1) means final switch occurs after observing symbol 1
+  //mu(0) means final switch occurs before starting
+  WP mu(size_type n){ 
+    //std::cout<<"overriden mu"<<std::endl;
+    return WP(1.0)/WP(n+2);
+  }
+  
+  //tau(n) returns the conditional probability tau(T=n | T>=n)
+  WP tau(size_type n){
+    //std::cout<<"overriden tau"<<std::endl;
+    return WP(1.0);
+  }
+
+  
+
+};
+
+
+/// switch distribution.
+template <class WP>
+class UnifCore: public SwitchCore<WP>{
+public:
+  typedef SwitchCore<WP> Parent;
+  typedef typename Parent::size_type size_type;
+  
+protected:
+  size_type horizon;
+public:
+  
+  
+  UnifCore(size_type h):Parent(),horizon(h){}
+  
+//   stdCore(size_type K_switching, size_type K_stable):Parent(K_switching,K_stable){
+//     std::cout<<"BUILDING a stdCore"<<std::endl;
+//   }
+
+
+  //mu() returns the conditional probability mu(M=m | M >= m)
+  //mu(1) means final switch occurs after observing symbol 1
+  //mu(0) means final switch occurs before starting
+  WP mu(size_type n){ 
+    //std::cout<<"overriden mu"<<std::endl;
+    if(n==horizon)
+      return WP(1.0);//this value shouldn't be used
+    else
+      return WP(1.0)/WP(horizon-n);
+  }
+  
+  //tau(n) returns the conditional probability tau(T=n | T>=n)
+  WP tau(size_type n){
+    //std::cout<<"overriden tau"<<std::endl;
+    return WP(1.0);
+  }
+
+  
+
+};
+
 
 /// PFS
 /// An abstract class modelling a prequential forecasting system.
-template <class Sym_type, class Ctxt, class WP>
+template <class Sym_type, class Ctxt, class WP,  class Sym_iterator, class Ctxt_iterator>
 class PFS{
 protected:
+    typedef typename Core<WP>::size_type size_type;
+
     Sym_type alphaCard; //alphabet cardinality=last valid symbol+1 
 
  public:
 
+   struct PFSResult{
+      PFS* pfs;
+      double cum_gain;
+      double pvalue;
+      WP total_prob;
+      double alpha;
+      size_type stoppingTime;
+   };
+
+   
    typedef typename WP::FT_Type FT;
+   
+   //default constructor is needed for boost serialization. BOOST_CLASS_EXPORT uses it
+   PFS(){}
    
    PFS(Sym_type _alphaCard):alphaCard(_alphaCard){}
    
@@ -260,6 +371,13 @@ protected:
   /// Updates the inner state of the PFS with the given observation
   virtual void process (const Sym_type & x, const Ctxt & c)=0;  
 
+  //gives description and parameters of the PFS
+  virtual std::string toString() = 0;
+
+  //gives short description of the PFS
+  virtual std::string toSString() = 0;
+
+  
   // Ensures to invoke actual object destructor
   virtual ~PFS() { }
 
@@ -269,6 +387,9 @@ protected:
   /// "freezing" strategies for the slow and fast switch distributions.
   virtual PFS *clone() = 0;
 
+  //this is used in knn_pfs to reset k(n) when using cache
+  virtual void reset_n() = 0;
+  
   WP predict_and_process(const Sym_type & x, const Ctxt & c){
     WP p = this->predict(x,c);
     this->process(x,c);
@@ -276,28 +397,79 @@ protected:
   }
 
   
-  template <class Sym_iterator, class Ctxt_iterator>
-  WP predict_and_process(Sym_iterator sym_begin, Sym_iterator sym_end, Ctxt_iterator ctxt_begin, Ctxt_iterator ctxt_end){
+  virtual WP predict_and_process(Sym_iterator sym_begin, Sym_iterator sym_end, Ctxt_iterator ctxt_begin, Ctxt_iterator ctxt_end, 
+                                 size_type & stoppingTime, double alpha=0.05, PFS * pfsRef=NULL, bool verbose=true){
     if(sym_end-sym_begin!=ctxt_end-ctxt_begin){
       std::cerr<<"PFS::predict_and_process : Lists of different size."<<std::endl;
       exit(1);
     }
     WP total_prob(1);
     
-    boost::progress_display show_progress(sym_end - sym_begin); 
+    boost::progress_display* show_progress=NULL;
+    if(verbose)
+      show_progress= new boost::progress_display(sym_end - sym_begin); 
+    
+    WP refTotal(1);
+    Sym_iterator sym_it=sym_begin;
+    Ctxt_iterator ctxt_it=ctxt_begin;
+    stoppingTime = sym_end-sym_begin-1;
+    for(;sym_it!=sym_end;sym_it++,ctxt_it++){
+      total_prob *= predict_and_process(*sym_it,*ctxt_it);
+      
+      if(pfsRef!=NULL)
+        refTotal *= pfsRef->predict_and_process(*sym_it,*ctxt_it);
+
+      if(alpha>0)
+        if(refTotal/total_prob<=alpha){
+          stoppingTime = sym_it-sym_begin;
+          std::cout<<"breaking at "<<stoppingTime<<std::endl;
+          break;
+        }
+      //std::cout<< total_prob << std::endl;
+      //std::cout.flush();
+      if(show_progress!=NULL)
+        ++(*show_progress);
+    }
+   if(show_progress!=NULL)
+    delete(show_progress);
+   
+   return total_prob;
+  }
+
+  
+  WP predict_and_process_skip(unsigned long skip, Sym_iterator sym_begin, Sym_iterator sym_end, Ctxt_iterator ctxt_begin, Ctxt_iterator ctxt_end, bool verbose=true){
+    if(sym_end-sym_begin!=ctxt_end-ctxt_begin){
+      std::cerr<<"PFS::predict_and_process : Lists of different size."<<std::endl;
+      exit(1);
+    }
+    WP total_prob(1);
+    
+    boost::progress_display* show_progress=NULL;
+    if(verbose)
+      show_progress= new boost::progress_display(sym_end - sym_begin); 
+
     
     Sym_iterator sym_it=sym_begin;
     Ctxt_iterator ctxt_it=ctxt_begin;
+    unsigned long processed=0;
     for(;sym_it!=sym_end;sym_it++,ctxt_it++){
-      total_prob *= predict_and_process(*sym_it,*ctxt_it);
+      WP prob = predict_and_process(*sym_it,*ctxt_it);
+      if(processed>=skip)
+        total_prob *= prob;
+      processed++;
       //std::cout<< total_prob << std::endl;
       //std::cout.flush();
-      ++show_progress;
+      if(show_progress!=NULL)
+        ++(*show_progress);
     }
+    if(show_progress!=NULL)
+      delete(show_progress);
+    
     return total_prob;
   }
 
-  template <class Sym_iterator, class Ctxt_iterator, class T_unsigned>
+  
+  template < class T_unsigned>
   WP process_then_predict_and_process(T_unsigned startAt, Sym_iterator sym_begin, Sym_iterator sym_end, Ctxt_iterator ctxt_begin, Ctxt_iterator ctxt_end, PFS & ref_pfs){
     if(sym_end-sym_begin!=ctxt_end-ctxt_begin){
       std::cerr<<"PFS::predict_and_process : Lists of different size."<<std::endl;
@@ -328,7 +500,7 @@ protected:
 
   
   
-  template <class Sym_iterator, class Ctxt_iterator>
+
   void processAll(Sym_iterator sym_begin, Sym_iterator sym_end, Ctxt_iterator ctxt_begin, Ctxt_iterator ctxt_end){
     if(sym_end-sym_begin!=ctxt_end-ctxt_begin){
       std::cerr<<"PFS::process : Lists of different size."<<std::endl;
@@ -348,7 +520,7 @@ protected:
   }
   
     ///returns normalized sum of expected gains
-    template <class Ctxt_iterator, class Out_gain_iterator, class Out_pcond_iterator>
+    template < class Out_gain_iterator, class Out_pcond_iterator>
     FT compute_expectedGain(PFS & ref_pfs,Ctxt_iterator ctxt_begin, Ctxt_iterator ctxt_end,
                             Out_gain_iterator out_beg,Out_gain_iterator out_end, 
                             Out_pcond_iterator pcond_out_beg,Out_pcond_iterator pcond_out_end,bool display_progress=false ) {
@@ -402,6 +574,60 @@ protected:
         return expec_expec_gain/FT(ctxt_end - ctxt_begin);
     }
 
+  static double no_hypercompression_pvalue(Point_cloud::WP p0_prob,Point_cloud::WP cond_prob ){
+    return std::min((p0_prob/cond_prob).getWeightProb(),1.0);
+  }
+
+    
+  template < class PFSRes_iterator, class PFS_iterator>
+  static void predict_all_and_process_base(PFSRes_iterator all_begin, PFSRes_iterator all_end,
+                                    PFS_iterator base_begin, PFS_iterator base_end,
+                                    Sym_iterator sym_begin, Sym_iterator sym_end, 
+                                    Ctxt_iterator ctxt_begin, Ctxt_iterator ctxt_end){
+    if(sym_end-sym_begin!=ctxt_end-ctxt_begin){
+      std::cerr<<"PFS::predict_all_and_process_base : Lists of different size."<<std::endl;
+      exit(1);
+    }
+
+    //init
+    for(PFSRes_iterator pfsres_it=all_begin;pfsres_it!=all_end;pfsres_it++)
+        pfsres_it->total_prob = 1;
+
+
+    boost::progress_display show_progress(sym_end - sym_begin); 
+    
+    Sym_iterator sym_it=sym_begin;
+    Ctxt_iterator ctxt_it=ctxt_begin;
+    for(;sym_it!=sym_end;sym_it++,ctxt_it++){
+      
+      for(PFSRes_iterator pfsres_it=all_begin;pfsres_it!=all_end;pfsres_it++)
+        pfsres_it->total_prob *= pfsres_it->pfs->predict(*sym_it,*ctxt_it);
+
+      //process only for base pfs
+      
+      ///////////// i  put all just for testing!!!
+      
+      for(PFSRes_iterator pfsres_it=all_begin;pfsres_it!=all_end;pfsres_it++)
+        pfsres_it->pfs->process(*sym_it,*ctxt_it);
+
+      
+      ++show_progress;
+    }
+    //the first pfs is the one taken as reference
+    for(PFSRes_iterator pfsres_it=all_begin;pfsres_it!=all_end;pfsres_it++){
+      pfsres_it->cum_gain =  log2(pfsres_it->total_prob)-log2(all_begin->total_prob);
+      pfsres_it->pvalue = no_hypercompression_pvalue(all_begin->total_prob,pfsres_it->total_prob);
+    }
+
+  }
+
+    
+    
+    
+  template<class Archive>
+  void serialize(Archive & ar, const unsigned int version)
+  { }
+
   
 };
 
@@ -410,19 +636,25 @@ protected:
 /// PFS_mixture
 /// Interface for mixtures of PFSs, itself a PFS. It manages the set of
 /// prediction strategies that are mixed over.
-template <class Sym_type, class Ctxt, class WP>
-  class PFS_mixture : public PFS<Sym_type, Ctxt, WP>{
+template <class Sym_type, class Ctxt, class WP,class Sym_iterator, class Ctxt_iterator>
+  class PFS_mixture : public PFS<Sym_type, Ctxt, WP,Sym_iterator, Ctxt_iterator>{
     ///the core maintains all the weights
     /// i want it private in order to check integrity with number of PFSs
   Core<WP> * core_ptr;
 
+  
  protected:
-    typedef std::vector<PFS<Sym_type, Ctxt, WP>*> Vect;
+  typedef PFS<Sym_type, Ctxt, WP,Sym_iterator, Ctxt_iterator> Parent;
+  typedef PFS_mixture<Sym_type, Ctxt, WP,Sym_iterator, Ctxt_iterator> Self;
+
+  typedef std::vector<Parent*> Vect;
   typedef typename Vect::size_type size_type;
   typedef typename Vect::iterator VectIter;
   typedef typename Vect::const_iterator VectConstIter;
   
-
+  //says whether experts were cloned or not
+  bool cloned_experts;
+  
   ///the set of PFSs to mix over
   Vect PFSs; 
   ///the number of PFSs that have not been frozen
@@ -461,8 +693,12 @@ template <class Sym_type, class Ctxt, class WP>
   }
 
  public:
-  typedef PFS<Sym_type, Ctxt, WP> Parent;
-   
+
+  //nothing to do here
+  void reset_n(){}
+  
+  PFS_mixture(){}
+  
   PFS_mixture(Sym_type alphaCard):Parent(alphaCard){
     core_ptr=NULL;
   }
@@ -470,16 +706,21 @@ template <class Sym_type, class Ctxt, class WP>
   // PFS_mixture(PFSs, core)
   // Constructs a PFS_mixture with the specified PFSs and core
   template <class Iterator>
-    PFS_mixture(Iterator PFS_ptr_beg, Iterator PFS_ptr_end,  size_type nact,Sym_type alphaCard):Parent(alphaCard){
+    PFS_mixture(Iterator PFS_ptr_beg, Iterator PFS_ptr_end,  size_type nact,Sym_type alphaCard, bool clone_experts):Parent(alphaCard){
+    cloned_experts=clone_experts;
     for(Iterator it=PFS_ptr_beg;it!=PFS_ptr_end;it++)
-      PFSs.push_back((*it)->clone());
-
+      if(cloned_experts)
+        PFSs.push_back((*it)->clone());
+      else
+        PFSs.push_back(*it);
+      
     core_ptr=NULL;
     Nactive=nact;
   }
 
 
  PFS_mixture(const PFS_mixture & other):Parent(other){
+    cloned_experts=true;
     this->core_ptr = other.core_ptr->clone();
     this->Nactive = other.Nactive;
     for(VectConstIter it=other.PFSs.begin();it!=other.PFSs.end();it++)
@@ -488,6 +729,7 @@ template <class Sym_type, class Ctxt, class WP>
   
 
   PFS_mixture& operator=( const PFS_mixture& rhs ) {
+    cloned_experts=true;
     if(this->core_ptr)
       delete this->core_ptr;
     this->core_ptr= rhs.core_ptr->clone();
@@ -506,9 +748,10 @@ template <class Sym_type, class Ctxt, class WP>
   virtual ~PFS_mixture() {
     if(core_ptr)
       delete core_ptr;
-    for(VectIter it=PFSs.begin();it!=PFSs.end();it++)
-      if(*it)
-	delete *it;
+    if(cloned_experts)//experts must be deleted by this class only if they were created by this class via clone()
+      for(VectIter it=PFSs.begin();it!=PFSs.end();it++)
+        if(*it)
+          delete *it;
   }
 
 
@@ -555,24 +798,31 @@ template <class Sym_type, class Ctxt, class WP>
   // appropriate for consistent model selection.
   virtual void model_weights(std::vector<WP> & out)=0;
 
+    template<class Archive>
+  void serialize(Archive & ar, const unsigned int version){
+    ar & BOOST_SERIALIZATION_BASE_OBJECT_NVP(Parent);
+  }
+  
 };  
   
 
 
 /// BMA
 /// Implementation of Bayesian Model Averaging
-template <class Sym_type, class Ctxt, class WP>
-  class BMA : public PFS_mixture<Sym_type, Ctxt, WP>{
+template <class Sym_type, class Ctxt, class WP,class Sym_iterator, class Ctxt_iterator>
+  class BMA : public PFS_mixture<Sym_type, Ctxt, WP,Sym_iterator, Ctxt_iterator>{
 
  public:
-  typedef PFS_mixture<Sym_type,Ctxt, WP> Parent;
+   typedef BMA<Sym_type, Ctxt, WP,Sym_iterator, Ctxt_iterator> Self;
+  typedef PFS_mixture<Sym_type,Ctxt, WP,Sym_iterator, Ctxt_iterator> Parent;
   typedef typename Parent::size_type size_type;
   
-
+  BMA(){}
+  
   /// BMA(PFSs)
   /// Constructs a BMA PFS over the given set of PFSs.
   template <class Iterator>
-    BMA(Iterator PFS_ptr_beg, Iterator PFS_ptr_end, Sym_type alphaCard): Parent(PFS_ptr_beg,PFS_ptr_end,std::distance(PFS_ptr_beg,PFS_ptr_end),alphaCard){
+    BMA(Iterator PFS_ptr_beg, Iterator PFS_ptr_end, Sym_type alphaCard,bool clone_experts=true): Parent(PFS_ptr_beg,PFS_ptr_end,std::distance(PFS_ptr_beg,PFS_ptr_end),alphaCard,clone_experts){
     
     std::vector<WP> prior;
     prior.reserve(this->Nactive);
@@ -582,8 +832,8 @@ template <class Sym_type, class Ctxt, class WP>
     this->setCore(new Core<WP>(prior.begin(),prior.end()));
   }
        
-  PFS<Sym_type, Ctxt, WP> * clone(){
-    return new BMA(*this);
+  Self * clone(){
+    return new Self(*this);
   }
 
  
@@ -615,6 +865,26 @@ template <class Sym_type, class Ctxt, class WP>
     return WP(1.0)/WP(lmax);
   }  
 
+  
+  std::string toString(){
+    std::stringstream ss;
+    ss<<"BMA PFS" ;
+    return ss.str(); 
+  }
+
+    std::string toSString(){
+      return "BMA";
+    }
+  
+  template<class Archive>
+void serialize(Archive & ar, const unsigned int version)
+{
+    //boost::serialization::void_cast_register<Self, Parent>();
+    ar & BOOST_SERIALIZATION_BASE_OBJECT_NVP(Parent);
+    std::string aux(toString());
+    ar & boost::serialization::make_nvp("BMA_PFS",aux);
+}
+
     
 };
 
@@ -623,16 +893,19 @@ template <class Sym_type, class Ctxt, class WP>
 /// Perhaps the most intuitive implementation of switching, and although we
 /// cannot prove optimal risk convergence for this version, it works fine in practice.
 /// The switching experts and the stable experts are the same set.
-template <class Sym_type, class Ctxt, class WP>
-  class SwitchDefault : public PFS_mixture<Sym_type, Ctxt, WP>{
+template <class Sym_type, class Ctxt, class WP,class Sym_iterator, class Ctxt_iterator>
+  class SwitchDefault : public PFS_mixture<Sym_type, Ctxt, WP,Sym_iterator, Ctxt_iterator>{
     
     //pointer the core as switchCore (parent class has a pointer to Core)
     //SwitchCore * sw_core;
 
  public:
-    typedef PFS_mixture<Sym_type, Ctxt, WP> Parent;
+    typedef SwitchDefault<Sym_type, Ctxt, WP,Sym_iterator, Ctxt_iterator> Self;
+
+    typedef PFS_mixture<Sym_type, Ctxt, WP,Sym_iterator, Ctxt_iterator> Parent;
     typedef typename Parent::size_type size_type;
 
+    SwitchDefault(){}
 
     /// switch_default(PFSs)
     /// Constructs a switch_default PFS over the given set of PFSs.
@@ -652,12 +925,38 @@ template <class Sym_type, class Ctxt, class WP>
       this->setCore(sw_core);
       this->Nactive=2*Kst;
       
+    }
+
+    template <class Iterator, class SWCore> //templates in constructor must be deduced from parameters , hence dummy is used
+      SwitchDefault(Iterator PFS_nonfinal_ptr_beg, Iterator PFS_nonfinal_ptr_end,
+                    Iterator PFS_final_ptr_beg, Iterator PFS_final_ptr_end,
+                    Sym_type alphaCard, SWCore *sw_core):Parent(alphaCard){
+
+      size_type Kst=std::distance(PFS_final_ptr_beg,PFS_final_ptr_end); //stable 
+      size_type Ksw=std::distance(PFS_nonfinal_ptr_beg,PFS_nonfinal_ptr_end);
+      //SWCore *sw_core=new SWCore();
+      sw_core->init(Ksw,Kst);
+
+      
+      this->PFSs.resize(Kst+Ksw);
+      //let' s insert them at right place 
+      size_t at=sw_core->stableOffset();
+      for(Iterator it=PFS_final_ptr_beg;it!=PFS_final_ptr_end;it++,at++)
+        this->PFSs[at]=(*it)->clone();
+      
+      at=sw_core->switchingOffset();
+      for(Iterator it=PFS_nonfinal_ptr_beg;it!=PFS_nonfinal_ptr_end;it++,at++)
+        this->PFSs[at]=(*it)->clone();
+    
+      this->setCore(sw_core);
+      this->Nactive=Ksw+Kst;
       
     }
+
     
 
-    PFS<Sym_type, Ctxt, WP> * clone(){
-      return new SwitchDefault(*this);
+    Self * clone(){
+      return new Self(*this);
     }
 
     
@@ -684,7 +983,24 @@ template <class Sym_type, class Ctxt, class WP>
 	out.push_back(this->get_weight(l) + this->get_weight(l+kst) );
     }
         
+  std::string toString(){
+    std::stringstream ss;
+    ss<<"SwitchDefault PFS" ;
+    return ss.str(); 
+  }
+  
+  std::string toSString(){
+    return "SwitchDefault";
+  }
 
+template<class Archive>
+void serialize(Archive & ar, const unsigned int version)
+{
+    //boost::serialization::void_cast_register<Self, Parent>();
+    ar & BOOST_SERIALIZATION_BASE_OBJECT_NVP(Parent);
+    std::string aux(toString());
+    ar & boost::serialization::make_nvp("SwitchDefault_PFS",aux);
+}
 
 
 
@@ -696,22 +1012,25 @@ template <class Sym_type, class Ctxt, class WP>
 /// BE CAREFUL: the idea of freezing experts is to stop gathering statistics 
 /// and to FREEZE THE CONTEXT: YES for markov, NOT for regression, think of regression example see p.382
 /// not sure about this ...
-template <class Sym_type, class Ctxt, class WP>
-  class SwitchSlow : public PFS_mixture<Sym_type, Ctxt, WP>{
+template <class Sym_type, class Ctxt, class WP, class Sym_iterator, class Ctxt_iterator>
+  class SwitchSlow : public PFS_mixture<Sym_type, Ctxt, WP,Sym_iterator, Ctxt_iterator>{
     
     //pointer the core as switchCore (parent class has a pointer to Core)
     //SwitchCore * sw_core;
 
  public:
 
-    typedef typename PFS_mixture<Sym_type, Ctxt, WP>::size_type size_type;
+    typedef SwitchSlow Self;
+    typedef PFS_mixture<Sym_type, Ctxt, WP,Sym_iterator, Ctxt_iterator> Parent;
+    typedef typename Parent::size_type size_type;
 
-
+    SwitchSlow(){}
+    
   /// switch_slow(PFSs)
   /// Constructs a switch_slow over the given set of PFSs.
   /// The switching set grows linearly in the sample size.
   template <class Iterator>
-  SwitchSlow(Iterator PFS_ptr_beg, Iterator PFS_ptr_end){
+  SwitchSlow(Iterator PFS_ptr_beg, Iterator PFS_ptr_end, Sym_type alphaCard):Parent(alphaCard){
     std::cerr<<"creating switchslow"<<std::endl;
     size_type Kst=std::distance(PFS_ptr_beg,PFS_ptr_end);
     
@@ -729,8 +1048,8 @@ template <class Sym_type, class Ctxt, class WP>
 
   }
         
-    PFS<Sym_type, Ctxt, WP> * clone(){
-      return new SwitchSlow(*this);
+    Self * clone(){
+      return new Self(*this);
     }
 
 
@@ -753,7 +1072,7 @@ template <class Sym_type, class Ctxt, class WP>
       this->PFSs.push_back(this->PFSs[i]->clone());
 
     //parent's process
-    PFS_mixture<Sym_type, Ctxt, WP>::process(x,c);
+    PFS_mixture<Sym_type, Ctxt, WP,Sym_iterator, Ctxt_iterator>::process(x,c);
 
   }
 
@@ -801,12 +1120,15 @@ class UnsignedAlphabetValidity{
 
 
 /// Constant prequential forecasting system.
-template <class Sym_type, class Point_d, class WP, class P0Dist_T>
-class Constant_PFS: public PFS<Sym_type, Point_d, WP>{
+template <class Sym_type, class Point_d, class WP, class P0Dist_T,class Sym_iterator, class Ctxt_iterator>
+class Constant_PFS: public PFS<Sym_type, Point_d, WP, Sym_iterator, Ctxt_iterator>{
   P0Dist_T P0Dist;
-  typedef Constant_PFS<Sym_type,Point_d,WP,P0Dist_T> Self;
-  typedef PFS<Sym_type,Point_d, WP> Parent;
+  typedef Constant_PFS<Sym_type,Point_d,WP,P0Dist_T,Sym_iterator, Ctxt_iterator> Self;
+  typedef PFS<Sym_type,Point_d, WP,Sym_iterator, Ctxt_iterator> Parent;
 public:
+  void reset_n(){}
+  
+  Constant_PFS(){}
   Constant_PFS(const P0Dist_T & p0dist,Sym_type alphaCard):Parent(alphaCard),P0Dist(p0dist){}
   
     bool isValid(const Sym_type & x){
@@ -824,11 +1146,30 @@ public:
     NULL;
   }
 
+  
+  std::string toString(){
+    std::stringstream ss;
+    ss<<"Constant PFS - theta0="<< P0Dist[0];
+    return ss.str(); 
+  }
 
+  
+    std::string toSString(){
+      return "Constant";
+    }
+  
   Self * clone(){
     return new Self(*this); 
   }
 
+template<class Archive>
+void serialize(Archive & ar, const unsigned int version)
+{
+    //boost::serialization::void_cast_register<Self, Parent>();
+    ar & BOOST_SERIALIZATION_BASE_OBJECT_NVP(Parent);
+    std::string aux(toString());
+    ar & boost::serialization::make_nvp("Constant_PFS",aux);
+}
 
   
 };
@@ -841,9 +1182,12 @@ public:
 ///alpha must be consistent with symbols that are actually processed
 ///BE CAREFUL: this class doesn't keep the state, the state(context) comes from outside
 ///clone() doesn't freeze the context!!! (as in Peter's Markov.m )
-template<size_t alpha, class Sym_type, class Ctxt, class ValidSym, class ContextFilter, class Comp, class WP>
-  class Ctxt_KT : public PFS<Sym_type, Ctxt, WP>{
+template<size_t alpha, class Sym_type, class Ctxt, class ValidSym, class ContextFilter, class Comp,
+class WP,class Sym_iterator, class Ctxt_iterator>
+  class Ctxt_KT : public PFS<Sym_type, Ctxt, WP,Sym_iterator, Ctxt_iterator>{
  public:  
+   typedef Ctxt_KT<alpha,Sym_type,Ctxt,ValidSym,ContextFilter,Comp,WP,Sym_iterator,Ctxt_iterator> Self; 
+   
     typedef unsigned long long int Ct_type;
     //Filtered context type
     typedef typename ContextFilter::FilteredCtxt FCtxt;
@@ -929,8 +1273,8 @@ template<size_t alpha, class Sym_type, class Ctxt, class ValidSym, class Context
   }
 
 
-  Ctxt_KT<alpha, Sym_type,Ctxt, ValidSym, ContextFilter, Comp, WP > * clone(){
-    return new Ctxt_KT<alpha, Sym_type,Ctxt, ValidSym, ContextFilter, Comp, WP >(*this);
+  Self * clone(){
+    return new Self(*this);
   }
 
   WP KTSeqEst(Ct_type sym_ct, Ct_type total_ct){
@@ -1059,5 +1403,189 @@ class CtxtCounts{
 
 };
 */
+
+
+
+
+template <class Sym_type, class Ctxt, class WP,class Sym_iterator, class Ctxt_iterator>
+class SimpleSwitch : public PFS<Sym_type, Ctxt, WP,Sym_iterator, Ctxt_iterator>{
+  
+  typedef SimpleSwitch<Sym_type, Ctxt, WP,Sym_iterator, Ctxt_iterator> Self;
+  typedef PFS<Sym_type,Ctxt, WP,Sym_iterator, Ctxt_iterator> Parent;
+  typedef typename Parent::size_type size_type;
+  
+  Parent* pfs0;
+  Parent* pfs1;
+  bool uniform_prior;
+
+public:  
+  
+   //default constructor is needed for boost serialization. BOOST_CLASS_EXPORT uses it
+  SimpleSwitch():pfs0(NULL),pfs1(NULL),uniform_prior(false){}
+
+  
+  SimpleSwitch(Parent* _pfs0,Parent* _pfs1,bool unifPrior):pfs0(_pfs0->clone()),pfs1(_pfs1->clone()),uniform_prior(unifPrior){}
+  
+  void reset_n(){}
+  
+  WP predict (const Sym_type & x, const Ctxt & c){
+    std::cerr<<"cant use SimpleSwitch sequentially"<<std::endl;
+    exit(1);
+  }
+
+  void process (const Sym_type & x, const Ctxt & c){
+    std::cerr<<"cant use SimpleSwitch sequentially"<<std::endl;
+    exit(1);
+  }
+
+  std::string toString(){
+    std::stringstream ss;
+    ss<<"SimpleSwitch pfs0:"<<pfs0->toString()<<" pfs1:"<<pfs1->toString()<<(uniform_prior?" unifPrior":" stdPrior");
+    return  ss.str();
+  }
+
+  std::string toSString(){
+    std::stringstream ss;
+    ss<<"SimpleSwitch_"<<pfs0->toSString()<<"_"<<pfs1->toSString()<<(uniform_prior?" unifPrior":" stdPrior");
+    return  ss.str();
+  }
+
+  
+//   template <class Sym_iterator, class Ctxt_iterator>
+//   WP inefficient_predict_and_process(Sym_iterator sym_begin, Sym_iterator sym_end, Ctxt_iterator ctxt_begin, Ctxt_iterator ctxt_end){
+// 
+//     if(sym_end-sym_begin!=ctxt_end-ctxt_begin){
+//       std::cerr<<"PFS::predict_and_process : Lists of different size."<<std::endl;
+//       exit(1);
+//     }
+//     
+//     boost::progress_display show_progress(sym_end - sym_begin); 
+//     
+//     //std::cout<<"SIMPLE SWITCH"<<std::endl;
+// 
+//     Point_cloud::sym_type_iterator sym_it=sym_begin;
+//     Point_cloud::point_d_iterator ctxt_it=ctxt_begin;
+//     unsigned long s=1;
+//     WP total_prob_ssw(0);
+//     //note that this necessarily switches
+//     for(; sym_it!=sym_end; sym_it++,ctxt_it++) {
+//         WP total_prob_one_ssw(1);
+//         pfs0->reset_n(); //but n has to be reset, for a proper calculation of k
+//         pfs1->reset_n(); //but n has to be reset, for a proper calculation of k
+//         total_prob_one_ssw *= pfs0->predict_and_process(sym_begin,sym_it+1,ctxt_begin, ctxt_it+1,false );
+//         total_prob_one_ssw *= pfs1->predict_and_process_skip(s,sym_begin,sym_end,ctxt_begin, ctxt_end, false);
+// 
+//         //std::cout<< -log2(total_prob_one_ssw) << std::endl;
+//         WP pi_s;
+//         if(!uniform_prior)
+//           pi_s = 1./(s*(s+1));
+//         else
+//           pi_s = 1./(sym_end-sym_begin);
+//         
+//         //std::cout<< "pi(s)="<<pi_s<<std::endl;
+//         total_prob_one_ssw *= pi_s;
+//         total_prob_ssw+=total_prob_one_ssw;
+//         //std::cout.flush();
+//         s++;
+//         ++show_progress;
+// 
+//     }
+// 
+//     
+//     
+//     return total_prob_ssw;
+//   }
+
+    WP predict_and_process(Sym_iterator sym_begin, Sym_iterator sym_end, Ctxt_iterator ctxt_begin, Ctxt_iterator ctxt_end,
+                           size_type & stoppingTime,double alpha=0.05, Parent * pfsRef=NULL,bool verbose=true) {
+
+        if(sym_end-sym_begin!=ctxt_end-ctxt_begin) {
+            std::cerr<<"PFS::predict_and_process : Lists of different size."<<std::endl;
+            exit(1);
+        }
+
+        boost::progress_display show_progress(sym_end - sym_begin);
+
+        //std::cout<<"SIMPLE SWITCH"<<std::endl;
+
+        Point_cloud::sym_type_iterator sym_it=sym_begin;
+        Point_cloud::point_d_iterator ctxt_it=ctxt_begin;
+
+
+        typename std::vector< WP>::size_type n=ctxt_end-ctxt_begin;
+
+        //each element represent the total probability for a switch
+        //element i: switch after element i
+        //element n-1: never switches
+        std::vector< WP> total_prob_ssw(n);
+
+        for(typename std::vector< WP>::iterator it=total_prob_ssw.begin(); it!=total_prob_ssw.end(); it++ )
+            *it=1;
+
+        pfs0->reset_n(); //but n has to be reset, for a proper calculation of k
+        pfs1->reset_n(); //but n has to be reset, for a proper calculation of k
+
+        //index in the sequence
+        Point_cloud::size_type i=0;
+
+        WP refTotal(1);
+        WP total_prob(0);
+        stoppingTime = sym_end-sym_begin-1;
+        //note that this necessarily switches
+        for(; sym_it!=sym_end; sym_it++,ctxt_it++,i++) {
+            //predict with each experts and multiply the prob depending on the index
+
+            WP p0=pfs0->predict_and_process(*sym_it,*ctxt_it);
+            WP p1=pfs1->predict_and_process(*sym_it,*ctxt_it);
+            
+            if(pfsRef!=NULL)
+              refTotal *= pfsRef->predict_and_process(*sym_it,*ctxt_it);
+            
+            total_prob=0;
+            for(typename std::vector< WP>::size_type s=0; s<total_prob_ssw.size(); s++){
+                // s means to switch just before s
+                total_prob_ssw[s]*=(i>=s?p1:p0);
+                total_prob+=total_prob_ssw[s]*(uniform_prior?1./n : 1./((s+1)*(s+2)));
+            }
+
+            if(alpha>0)
+              if(refTotal/total_prob<=alpha){
+                stoppingTime = sym_it-sym_begin;
+                std::cout<<"breaking at "<<stoppingTime<<std::endl;
+                break;
+              }
+              
+            ++show_progress;
+
+        }
+
+//         //add up
+//         WP total(0);
+//         for(typename std::vector< WP>::size_type s=0; s<total_prob_ssw.size(); s++)
+//             total+=total_prob_ssw[s]*(uniform_prior?1./n : 1./((s+1)*(s+2)));
+
+
+        return total_prob;
+    }
+
+  
+   Self * clone(){
+      return new Self(*this);
+   }
+
+   template<class Archive>
+    void serialize(Archive & ar, const unsigned int version)
+    {
+        //boost::serialization::void_cast_register<Self, Parent>();
+        ar & BOOST_SERIALIZATION_BASE_OBJECT_NVP(Parent);
+        std::string aux(toString());
+        ar & boost::serialization::make_nvp("SIMPLESWITCH_PFS",aux);
+    }
+
+  
+  
+};
+
+
 
 #endif
