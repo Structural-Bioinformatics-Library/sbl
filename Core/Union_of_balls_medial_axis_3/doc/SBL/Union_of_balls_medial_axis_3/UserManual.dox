@@ -12,18 +12,94 @@
 
 \section sec-union-balls-medial-axis-intro Introduction
 
+ This package provides a generic geometric data structure and
+ algorithm for computing the medial-axis of the union of a family of
+ 3D balls. It uses the \CGAL library for representing the geometric
+ objects and implements the algorithm described in \cite ak-maub-01 . 
+
+
 \section sec-union-balls-medial-axis-implementation Implementation
+
+\subsection sec-union-balls-medial-axis-implementation-main Main Classes
+
+ Building the medial-axis of the union of a family of 3D balls
+ requires two ingredients:
+
+ \li the medial-axis data structure: SBL::GT::T_Union_of_balls_medial_axis_3_data_structure ,
+
+ \li the algorithm for building it: SBL::GT::T_Union_of_balls_medial_axis_3_builder
+
+The data structure
+   SBL::GT::T_Union_of_balls_medial_axis_3_data_structure\<\sbl_tparam{WeightedAlphaComplex3},
+   \sbl_tparam{NTBoundary}, \sbl_tparam{HalfedgeDSBase}\> provides the
+   base functionalities for visiting the vertices, edges and faces of
+   a medial-axis. It provides also methods for building the maximal
+   spheres that are centered on the vertices of the medial-axis. The
+   template parameters are:
+
+\li \sbl_tparam{WeightedAlphaComplex3} : a representation of the 3D
+weighted \sbl_eql{\alpha}-complex; it could be either the
+\sbl_eql{\alpha}-complex data structures provided by the \CGAL
+library, or the class \SBL::CSB::T_Alpha_complex_of_molecular_model
+from the package \sbl_ref_package{Alpha_complex_of_molecular_model} .
+
+\li \sbl_tparam{NTBoundary} : the number type used for representing
+points on the boundary of 3D balls; it could be any number type
+supporting degree two algebraic computations; there is a default type
+that is the \CGAL data structure CGAL::Interval_nt for interval
+arithmetics.
+
+\li \sbl_tparam{HalfedgeDSBase} : base \CGAL combinatorial data
+structure for representing the vertices, edges and faces of the
+medial-axis; there is a default type that is the \CGAL data structure
+CGAL::HalfedgeDS_default .
+
+The data structure has to be initialized with a boundary data
+structure providing the \sbl_eql{\alpha}-complex of the union of the
+corresponding 3D balls, and the set of intersection points of the 3D
+balls on their boundary.
+
+The algorithm from \cite ak-maub-01 is encoded in the class
+SBL::GT::T_Union_of_balls_medial_axis_3_builder\<\sbl_tparam{UnionOfBallsMedialAxis3}\>:
+it defines a functor that takes an initialized medial-axis data
+structure and fill it. The template parameter is simply the
+medial-axis data structure type to be filled.
+
+En example of construction of the medial-axis of the union of a
+familyl of 3D balls is given in section \ref sec-union-balls-medial-axis-example-building .
+
+\subsection sec-union-balls-medial-axis-implementation-drawer Molecular Drawers
+
+Vertices, edges and faces of the medial-axis are drawable by including
+the file \"SBL/IO/Union_of_balls_medial_axis_3_molecular_draw.hpp\",
+as explained inthe package \sbl_ref_package{Molecular_drawers}. An
+example of use is shown in section \ref sec-union-balls-medial-axis-example-drawer .
 
 
 \section sec-union-balls-medial-axis-example Examples
 
 \subsection sec-union-balls-medial-axis-example-building Building the Medial-Axis of the Union of a Family of 3D Balls
 
-\include "Union_of_balls_mesh_3/example_union_of_balls_medial_axis_3_builder.cpp"
+This example shows how to build the medial-axis of the union of a
+family of 3D balls, then shows some statistics and the built
+medial-axis. There are three steps:
+
+\li (i) loads the 3D balls from a text file,
+
+\li (ii) builds the boundary of the union of the input 3D balls,
+
+\li (iii) builds the medial-axis of the union of the input 3D balls.
+
+\include "Union_of_balls_medial_axis_3/example_union_of_balls_medial_axis_3_builder.cpp"
 
 \subsection sec-union-balls-medial-axis-example-drawer Visualizing the Medial-Axis Using VMD
 
-\include "Union_of_balls_mesh_3/example_union_of_balls_medial_axis_3_VMD_draw.cpp"
+This example does the same as the example of section \ref
+sec-union-balls-medial-axis-example-building, but creates in addition
+a VMD visualization state file for the maximal spheres and simplices
+of the medial-axis.
+
+\include "Union_of_balls_medial_axis_3/example_union_of_balls_medial_axis_3_VMD_draw.cpp"
 
 \sbl_end_package_user_manual{Union_of_balls_medial_axis_3}
 */

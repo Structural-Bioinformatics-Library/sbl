@@ -598,6 +598,9 @@ namespace SBL
 
     private:
 
+      //! Only used for initializing the alpha-complex from a range of spheres.
+      typename WeightedAlphaComplex3::Triangulation m_T;
+
       WeightedAlphaComplex3*          m_Ac_ptr;
 
       bool                            m_is_external_ac;
@@ -1013,14 +1016,18 @@ namespace SBL
     template<class WeightedAlphaComplex3, bool IS_CCW, class HalfedgeDSBase>
     T_Union_of_balls_boundary_3_data_structure<WeightedAlphaComplex3, IS_CCW, HalfedgeDSBase>::
     T_Union_of_balls_boundary_3_data_structure(void)
-      : m_Ac_ptr(NULL), m_is_external_ac(true)
+      : m_T(),
+	m_Ac_ptr(NULL), 
+	m_is_external_ac(true)
     {
     }
 
     template<class WeightedAlphaComplex3, bool IS_CCW, class HalfedgeDSBase>
     T_Union_of_balls_boundary_3_data_structure<WeightedAlphaComplex3, IS_CCW, HalfedgeDSBase>::
     T_Union_of_balls_boundary_3_data_structure(WeightedAlphaComplex3& Ac)
-      : m_Ac_ptr(&Ac), m_is_external_ac(true)
+      : m_T(),
+	m_Ac_ptr(&Ac),
+	m_is_external_ac(true)
     {
       if(this->m_Ac_ptr->dimension() < 3)
 	this->add_fake_vertices();
@@ -1030,13 +1037,13 @@ namespace SBL
     template<class InputIterator>
     T_Union_of_balls_boundary_3_data_structure<WeightedAlphaComplex3, IS_CCW, HalfedgeDSBase>::
     T_Union_of_balls_boundary_3_data_structure(InputIterator begin, InputIterator end, const FT& alpha)
-      : m_Ac_ptr(new WeightedAlphaComplex3
-		 (boost::transform_iterator
-		  <Get_weighted_point_from_sphere, 
-		  InputIterator>(begin, Get_weighted_point_from_sphere()),
-		  boost::transform_iterator
-		  <Get_weighted_point_from_sphere, 
-		  InputIterator>(end, Get_weighted_point_from_sphere()), alpha)),
+      : m_T(boost::transform_iterator
+	    <Get_weighted_point_from_sphere, 
+	    InputIterator>(begin, Get_weighted_point_from_sphere()),
+	    boost::transform_iterator
+	    <Get_weighted_point_from_sphere, 
+	    InputIterator>(end, Get_weighted_point_from_sphere())),
+        m_Ac_ptr(new WeightedAlphaComplex3(this->m_T, alpha)),
 	m_is_external_ac(false)
     {
       if(this->m_Ac_ptr->dimension() < 3)
