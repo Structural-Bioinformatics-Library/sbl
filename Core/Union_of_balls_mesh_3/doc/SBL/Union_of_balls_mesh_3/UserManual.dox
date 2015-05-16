@@ -27,6 +27,8 @@
 
 \section sec-union-balls-mesh-implementation Implementation
 
+\subsection sec-union-balls-mesh-implementation-main Main Class
+
 The main class is
 SBL::GT::T_Union_of_balls_epsilon_mesh_3\<\sbl_ref_package{Union_of_balls_boundary_3, UnionOfBallsBoundary3}, \sbl_tparam{EXTERIOR_TAG}\> : it is a
 functor taking as input a boundary data structure and an epsilon
