@@ -266,7 +266,7 @@ class IMGT_analyzer(object):
         vmd_dir = self.global_out_dir + "/"+ self.vmd_out_dir
         # TODO: replace by h_chain-l_chain-ag_chain(s)
         # to uniquely identify results even if several complexes come from the same file
-        sub = 0
+        # sub = 0
         for ig_ag_spec in self.ig_ag_specs:
             if not self.check_and_update_redundancy(ig_ag_spec):
                 continue
@@ -279,12 +279,12 @@ class IMGT_analyzer(object):
             print(suffix)
 
             # make a vmd file  with highlighted CDRs
-            ig_ag_spec.vmd_all(self.current_file, sub, vmd_dir)
+            ig_ag_spec.vmd_all(self.current_file, suffix, vmd_dir)
 
             # prepare the output directory
             out_dir = self.global_out_dir + "/" + \
                       os.path.splitext(os.path.basename(self.current_file))[0]
-            out_dir = out_dir + "_" + str(sub)
+            out_dir = out_dir + "_" + str(suffix)
             
             # skip if directory exists
             if os.path.isdir(out_dir):
@@ -300,11 +300,11 @@ class IMGT_analyzer(object):
             
             # possibly run some SBL applications
             if self.prog_options.sbl_configuration_file:
-                self.process_with_sbl(ig_ag_spec, out_dir, vmd_dir, sub)
+                self.process_with_sbl(ig_ag_spec, out_dir, vmd_dir, suffix)
                 
             # store the results
             self.IGs.append(ig_ag_spec)
-            sub += 1
+            # sub += 1
             
         logger.info("Successfully processed")
         self.__reset__per__file()
