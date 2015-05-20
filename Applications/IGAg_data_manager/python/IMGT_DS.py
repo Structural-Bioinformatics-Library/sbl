@@ -135,7 +135,7 @@ class IMGT_receptor(object):
         self._protein_name = ""
         self._receptor_label = ""
         self._species = ""
-        self._chain_ids_list = set()
+        self._chain_ids = set()
 
     @property
     def protein_name(self):
@@ -162,16 +162,16 @@ class IMGT_receptor(object):
         self._species = name
 
     @property
-    def chain_ids_list(self):
-        return self._chain_ids_list
+    def chain_ids(self):
+        return self._chain_ids
 
     ## Return the label of the receptor
     def add_chain_id(self,id):
-        self._chain_ids_list.add(id)
+        self._chain_ids.add(id)
         
     ## Predicate: is the chain ID in this receptor?
     def has_chain_id(self, id):
-        return id in self._chain_ids_list
+        return id in self._chain_ids
 
     ## convert to ligand type
     def to_ligand(self):
@@ -179,17 +179,17 @@ class IMGT_receptor(object):
         # a receptor has to be a protein
         lig.ligand_type = "Protein"
         lig.ligand_info = self._protein_name # or self.receptor_label?
-        lig.chain_ids = self._chain_ids_list
+        lig.chain_ids = self._chain_ids
         return lig
 
     """
     def __str__(self):
         return "+-+IMGT::Receptor label <%s> from <%s> with chain_ids %s" % \
-        (self.receptor_label, self.species, self.chain_ids_list)
+        (self.receptor_label, self.species, self.chain_ids)
 
     def __repr__(self):
-        return "IMGT_receptor(protein_name=%r, receptor_label=%r, species=%r, chain_ids_list=%r)" % \
-            (self.protein_name,  self.receptor_label, self.species, self.chain_ids_list)
+        return "IMGT_receptor(protein_name=%r, receptor_label=%r, species=%r, chain_ids=%r)" % \
+            (self.protein_name,  self.receptor_label, self.species, self.chain_ids)
     """
 
 ##\sbl_add_package_internal_class{IGAg_data_manager, 

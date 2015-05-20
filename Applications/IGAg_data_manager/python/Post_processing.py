@@ -185,8 +185,8 @@ class File_specification_processor(object):
             # find a receptor with the right chains
             receptor_found = False
             for receptor in self.file_specification.receptors_infos:
-                if h_chain.chain_id in receptor.chain_ids_list and \
-                l_chain.chain_id in receptor.chain_ids_list:
+                if h_chain.chain_id in receptor.chain_ids and \
+                l_chain.chain_id in receptor.chain_ids:
                     receptor_found = True
                     ig_ag_spec.receptor_info = receptor
                     break
@@ -309,7 +309,9 @@ class  Partners_inferencer(object):
         self.check_chains_number()
         # prepare and run Intervor
         intervor = Intervor_handler.Intervor_handler()
-        intervor_options = "-l -v -p 4"
+        chains_to_load = self.h_chain_ids | self.l_chain_ids | self.ag_chain_ids
+        chains_to_load_str = "".join(chains_to_load)
+        intervor_options = "-l -v -p 4 --load-chains %s" % chains_to_load_str
 
         # prepare output directory
         if not os.path.isdir(temp_dir_name):
@@ -320,15 +322,13 @@ class  Partners_inferencer(object):
         # files
         if not intervor.run(self.file_name, intervor_exec_name, \
                                      intervor_options, temp_dir_name):
-            # TODO  clean up again
             # clean up
             shutil.rmtree(temp_dir_name, ignore_errors=True)
             return
         # infer complexes from Intervor's ouptut
         # parse information with PALSE
-        contact_count = self._get_info_from_xml(temp_dir_name, lh_contact_count, \
+        self._get_info_from_xml(temp_dir_name, lh_contact_count, \
                                                 ag_contact_count)
-        # TODO clean up again
         # clean up
         shutil.rmtree(temp_dir_name, ignore_errors=True)
 
@@ -383,13 +383,9 @@ class  Partners_inferencer(object):
         # fill the dictionnaries
         for contact in contacts:
             pair =  contact.find("property_value").text
-            # DEBUG
-            #print(pair)
             p1_id = pair[0]
             p2_id = pair[1]
             value = int(contact.find("property_base/property_value").text)
-            # DEBUG
-            #print(value)
 
             if not(p1_id in all_chains and p2_id in all_chains):
                 continue
@@ -478,14 +474,7 @@ class  Partners_inferencer(object):
                     chains_in_contact.append(lh[0:2])
                 else:
                     nb_igag_contacts = 0
-
-                # No longer used but might be useful later on
-                # TODO make it clean with a dedicated class
-                # xsm: dump number of atoms at interface for statistics (define cutoff)
-                #
-                # ltype = self.ig_ag_spec.get_ligand_by_chain_id(ag).ligand_type            
-                # ag_fh.write("%s %s\n" % (ltype, nb_igag_contacts))
-                
+               
                 # record the LH chain making the highest number of contacts
                 if nb_igag_contacts > max_val:
                     max_val = nb_igag_contacts
