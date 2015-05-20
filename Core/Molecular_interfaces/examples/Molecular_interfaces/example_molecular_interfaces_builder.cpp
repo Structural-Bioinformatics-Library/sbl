@@ -50,8 +50,8 @@ int main(int argc, char *argv[])
   //Annotates the loaded atoms (default radii + 1.4 A from SAS model).
   Particle_annotator annotator;
   annotator.load(true, std::cout);
-  std::vector<Particle_traits::Particle_type> atoms(loader.get_geometric_model().get_model(loader.get_model_number()).atoms_begin(),
-						    loader.get_geometric_model().get_model(loader.get_model_number()).atoms_end());
+  std::vector<Particle_traits::Particle_type> atoms(loader.get_geometric_model().atoms_begin(),
+						    loader.get_geometric_model().atoms_end());
 
   //Constructs the alpha-complex from the atoms in the first molecular system.
   Triangulation T(atoms.begin(), atoms.end());

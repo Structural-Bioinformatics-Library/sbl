@@ -86,10 +86,8 @@ public:
     this->m_divided_systems.push_back(std::make_pair("Complementary", std::vector<Particle_ESBTL>()));
 
     for(Molecular_system::Model::Residues_iterator 
-	  it = Molecular_geometry_loader_base::get_geometric_model().get_or_create_model
-	  (Molecular_geometry_loader_base::get_model_number()).residues_begin();
-	it != Molecular_geometry_loader_base::get_geometric_model().get_or_create_model
-	  (Molecular_geometry_loader_base::get_model_number()).residues_end(); it++)
+	  it = Molecular_geometry_loader_base::get_geometric_model().residues_begin();
+	it != Molecular_geometry_loader_base::get_geometric_model().residues_end(); it++)
 	{
 	  if(this->is_constrained_residue(*it))
 	    {

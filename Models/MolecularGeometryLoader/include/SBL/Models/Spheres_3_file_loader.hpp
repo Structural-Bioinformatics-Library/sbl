@@ -101,7 +101,7 @@ namespace SBL
   
       typedef T_Spheres_3_file_loader<Sphere3, Point3>    Self;
 
-      typedef SBL::IO::Loader_base                   Base;
+      typedef SBL::IO::Loader_base                        Base;
 
       //! \name Other Types
       //! @{
@@ -109,7 +109,7 @@ namespace SBL
     private:
 
       //! Container of the 3D spheres loaded from one file.
-      typedef std::vector<Sphere3>                        Sphere_3_vector;
+      typedef std::vector<Sphere3>                        Molecular_geometric_model;
 
       //! @}
       //! \name Attributes
@@ -121,7 +121,7 @@ namespace SBL
       static std::vector<std::string>             s_file_names;
 
       //! Containers for the 3D spheres, one per file.
-      std::vector<Sphere_3_vector>                m_spheres;
+      std::vector<Molecular_geometric_model>      m_spheres;
 
       //! \cond INTERNAL_PUBLIC_METHODS
 
@@ -150,19 +150,19 @@ namespace SBL
 
       //! \brief ith container of the loaded 3D spheres from the ith file (const).
       //! \pre there are at least (i+1) loaded files.
-      inline const Sphere_3_vector& get_geometric_model(unsigned i)const;
+      inline const Molecular_geometric_model& get_geometric_model(unsigned i)const;
 
       //! \brief ith container of the loaded 3D spheres from the ith file.
       //! \pre there are at least (i+1) loaded files.
-      inline Sphere_3_vector& get_geometric_model(unsigned i);
+      inline Molecular_geometric_model& get_geometric_model(unsigned i);
 
       //! \brief Container of the loaded 3D spheres (const).
       //! \pre Only one text file name was given.
-      inline const Sphere_3_vector& get_geometric_model(void)const;
+      inline const Molecular_geometric_model& get_geometric_model(void)const;
 
       //! \brief Container of the loaded 3D spheres.
       //! \pre Only one text file name was given.
-      inline Sphere_3_vector& get_geometric_model(void);
+      inline Molecular_geometric_model& get_geometric_model(void);
 
       //! @}
       //! \name Mandatory Requirements
@@ -231,7 +231,7 @@ namespace SBL
     }
 
     template <class Sphere3, class Point3>
-    const typename T_Spheres_3_file_loader<Sphere3, Point3>::Sphere_3_vector&
+    const typename T_Spheres_3_file_loader<Sphere3, Point3>::Molecular_geometric_model&
     T_Spheres_3_file_loader<Sphere3, Point3>::
     get_geometric_model(unsigned i)const
     {
@@ -240,7 +240,7 @@ namespace SBL
     }
 
     template <class Sphere3, class Point3>
-    typename T_Spheres_3_file_loader<Sphere3, Point3>::Sphere_3_vector&
+    typename T_Spheres_3_file_loader<Sphere3, Point3>::Molecular_geometric_model&
     T_Spheres_3_file_loader<Sphere3, Point3>::
     get_geometric_model(unsigned i)
     {
@@ -249,7 +249,7 @@ namespace SBL
     }
 
     template <class Sphere3, class Point3>
-    const typename T_Spheres_3_file_loader<Sphere3, Point3>::Sphere_3_vector&
+    const typename T_Spheres_3_file_loader<Sphere3, Point3>::Molecular_geometric_model&
     T_Spheres_3_file_loader<Sphere3, Point3>::
     get_geometric_model(void)const
     {
@@ -258,7 +258,7 @@ namespace SBL
     }
 
     template <class Sphere3, class Point3>
-    typename T_Spheres_3_file_loader<Sphere3, Point3>::Sphere_3_vector&
+    typename T_Spheres_3_file_loader<Sphere3, Point3>::Molecular_geometric_model&
     T_Spheres_3_file_loader<Sphere3, Point3>::
     get_geometric_model(void)
     {
@@ -288,7 +288,7 @@ namespace SBL
       for(unsigned i = 0; i < Self::s_file_names.size(); i++)
 	{
 	  std::ifstream in(Self::s_file_names[i].c_str());
-	  this->m_spheres.push_back(Sphere_3_vector());
+	  this->m_spheres.push_back(Molecular_geometric_model());
 	  while(!in.eof())
 	    {
       

@@ -31,8 +31,8 @@ int main(int argc, char *argv[]){
   annotator.load(true, std::cout);
   std::list<Particle_traits::Particle_type> atoms;
   for(Particle_traits::Molecular_system::Model::Atoms_iterator 
-	it = loader.get_geometric_model().get_model(loader.get_model_number()).atoms_begin();
-      it != loader.get_geometric_model().get_model(loader.get_model_number()).atoms_end(); it++)
+	it = loader.get_geometric_model().atoms_begin();
+      it != loader.get_geometric_model().atoms_end(); it++)
     {
       atoms.push_back(Particle_traits::Particle_type());
       atoms.back().build(*it);

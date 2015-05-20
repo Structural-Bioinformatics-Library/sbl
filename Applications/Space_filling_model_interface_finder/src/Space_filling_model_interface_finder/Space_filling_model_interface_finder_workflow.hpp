@@ -227,7 +227,7 @@ initialize(void)
   BIF_module&  bif_module  = (BIF_module&)this->m_workflow.get_module(this->m_bif_vertex);
 
   bif_module.get_particles() = new typename BIF_module::Particles_container();
-  Particles_builder()(this->m_molecule_loader->get_geometric_model().get_model(this->m_molecule_loader->get_model_number()),
+  Particles_builder()(this->m_molecule_loader->get_geometric_model(),
 		      std::back_inserter(*bif_module.get_particles()));
 
   for(unsigned i = 0; i < bif_module.get_particles()->size(); i++)
