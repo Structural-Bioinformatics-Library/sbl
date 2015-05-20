@@ -98,7 +98,7 @@ namespace SBL
       typedef PointD                                    Point;
 
       //! List of points in a file.
-      typedef std::vector<PointD>                       Point_d_vector;
+      typedef std::vector<PointD>                       Molecular_geometric_model;
 
       //! \name Attributes
       //! @{
@@ -109,7 +109,7 @@ namespace SBL
       static std::vector<std::string>             s_file_names;
 
       //! Containers for the points, one per file.
-      std::vector<Point_d_vector>                 m_points;
+      std::vector<Molecular_geometric_model>                 m_points;
 
       //! @}
       //! \name Constructors
@@ -149,25 +149,25 @@ namespace SBL
     public:
 
       //! Access to all the containers of points (const).
-      inline const std::vector<Point_d_vector>& get_all_data(void)const;
+      inline const std::vector<Molecular_geometric_model>& get_all_data(void)const;
 
       //! Access to all the containers of points.
-      inline std::vector<Point_d_vector>& get_all_data(void);
+      inline std::vector<Molecular_geometric_model>& get_all_data(void);
 
       //! Number of containers of points.
       inline unsigned get_number_of_loaded_geometric_models(void)const;
 
       //! ith container of points corresponding to the ith input file (const).
-      inline const Point_d_vector& get_geometric_model(unsigned i)const;
+      inline const Molecular_geometric_model& get_geometric_model(unsigned i)const;
 
       //! ith container of points corresponding to the ith input file.
-      inline Point_d_vector& get_geometric_model(unsigned i);
+      inline Molecular_geometric_model& get_geometric_model(unsigned i);
 
       //! Container of points (use only if one input file was provided) (const).
-      inline const Point_d_vector& get_geometric_model(void)const;
+      inline const Molecular_geometric_model& get_geometric_model(void)const;
 
       //! Container of points (use only if one input file was provided).
-      inline Point_d_vector& get_geometric_model(void);
+      inline Molecular_geometric_model& get_geometric_model(void);
 
       //! Once the command line options were parsed, build the containers of points from the input files.
       inline bool load(bool verbose = false, std::ostream& out = std::cout);
@@ -204,7 +204,7 @@ namespace SBL
     }
 
     template <class PointD>
-    const std::vector<typename T_Points_d_file_loader<PointD>::Point_d_vector>&
+    const std::vector<typename T_Points_d_file_loader<PointD>::Molecular_geometric_model>&
     T_Points_d_file_loader<PointD>::
     get_all_data(void)const
     {
@@ -212,7 +212,7 @@ namespace SBL
     }
 
     template <class PointD>
-    std::vector<typename T_Points_d_file_loader<PointD>::Point_d_vector>&
+    std::vector<typename T_Points_d_file_loader<PointD>::Molecular_geometric_model>&
     T_Points_d_file_loader<PointD>::
     get_all_data(void)
     {
@@ -228,7 +228,7 @@ namespace SBL
     }
 
     template <class PointD>
-    const typename T_Points_d_file_loader<PointD>::Point_d_vector&
+    const typename T_Points_d_file_loader<PointD>::Molecular_geometric_model&
     T_Points_d_file_loader<PointD>::
     get_geometric_model(unsigned i)const
     {
@@ -237,7 +237,7 @@ namespace SBL
     }
 
     template <class PointD>
-    typename T_Points_d_file_loader<PointD>::Point_d_vector&
+    typename T_Points_d_file_loader<PointD>::Molecular_geometric_model&
     T_Points_d_file_loader<PointD>::
     get_geometric_model(unsigned i)
     {
@@ -246,7 +246,7 @@ namespace SBL
     }
 
     template <class PointD>
-    const typename T_Points_d_file_loader<PointD>::Point_d_vector&
+    const typename T_Points_d_file_loader<PointD>::Molecular_geometric_model&
     T_Points_d_file_loader<PointD>::
     get_geometric_model(void)const
     {
@@ -255,7 +255,7 @@ namespace SBL
     }
 
     template <class PointD>
-    typename T_Points_d_file_loader<PointD>::Point_d_vector&
+    typename T_Points_d_file_loader<PointD>::Molecular_geometric_model&
     T_Points_d_file_loader<PointD>::
     get_geometric_model(void)
     {
@@ -323,7 +323,7 @@ namespace SBL
       for(unsigned i = 0; i < Self::s_file_names.size(); i++)
 	{
 	  std::ifstream in(Self::s_file_names[i].c_str());
-	  this->m_points.push_back(Point_d_vector());
+	  this->m_points.push_back(Molecular_geometric_model());
 	  while(!in.eof())
 	    {
 	      Point p;

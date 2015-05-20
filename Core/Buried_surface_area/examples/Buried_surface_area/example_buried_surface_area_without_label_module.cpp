@@ -41,8 +41,8 @@ int main(int argc, char *argv[]){
   //Annotates the loaded atoms (default radii + 1.4 A from SAS model).
   Particle_annotator annotator;
   annotator.load(true, std::cout);
-  std::vector<Particle_traits::Particle_type> atoms(loader.get_geometric_model().get_model(loader.get_model_number()).atoms_begin(),
-						    loader.get_geometric_model().get_model(loader.get_model_number()).atoms_end());
+  std::vector<Particle_traits::Particle_type> atoms(loader.get_geometric_model().atoms_begin(),
+						    loader.get_geometric_model().atoms_end());
   for(unsigned i = 0; i < atoms.size(); i++)
     annotator(atoms[i]);
 
@@ -51,8 +51,8 @@ int main(int argc, char *argv[]){
   Module_traits::Alpha_complex A(T);
 
   //for each chain in the input molecule, run the BSA module:
-  for(Particle_traits::Molecular_system::Model::Chains_iterator it = loader.get_geometric_model().get_model(loader.get_model_number()).chains_begin();
-      it != loader.get_geometric_model().get_model(loader.get_model_number()).chains_end(); it++)
+  for(Particle_traits::Molecular_system::Model::Chains_iterator it = loader.get_geometric_model().chains_begin();
+      it != loader.get_geometric_model().chains_end(); it++)
     {
       BSA_module bsa_module;
       bsa_module.get_alpha_complex() = &A;

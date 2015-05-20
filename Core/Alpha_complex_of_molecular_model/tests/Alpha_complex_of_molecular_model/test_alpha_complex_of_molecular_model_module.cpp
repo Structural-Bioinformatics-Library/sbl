@@ -46,7 +46,7 @@ int main(int argc, char *argv[]){
   Particle_annotator annotator;
   annotator.load(true, std::cout);
   Module_traits::Particles_container atoms;
-  atoms.model =  &loader.get_geometric_model().get_model(loader.get_model_number());
+  atoms.model =  &loader.get_geometric_model();
   for(Particle_traits::Molecular_system::Model::Atoms_iterator it = atoms.begin(); it != atoms.end(); it++)
     annotator(*it);
 

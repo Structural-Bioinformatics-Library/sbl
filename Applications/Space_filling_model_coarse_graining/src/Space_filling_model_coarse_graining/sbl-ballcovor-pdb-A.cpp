@@ -53,10 +53,8 @@ public:
     bool b = Molecular_geometry_loader_base::load(verbose, out);
 
       for(Molecular_system::Model::Residues_iterator 
-	    it = Molecular_geometry_loader_base::get_geometric_model().get_or_create_model
-	    (Molecular_geometry_loader_base::get_model_number()).residues_begin();
-	  it != Molecular_geometry_loader_base::get_geometric_model().get_or_create_model
-	    (Molecular_geometry_loader_base::get_model_number()).residues_end(); it++)
+	    it = Molecular_geometry_loader_base::get_geometric_model().residues_begin();
+	  it != Molecular_geometry_loader_base::get_geometric_model().residues_end(); it++)
 	{
 	  std::ostringstream oss;
 	  oss << it->residue_name() << it->residue_sequence_number();

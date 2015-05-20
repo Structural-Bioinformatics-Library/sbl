@@ -96,7 +96,8 @@ namespace SBL
 
       typedef ConformationType                                            Conformation;
 
-      typedef std::vector<Conformation>                                   Conformations_ensemble;
+      typedef std::vector<Conformation>                                   Molecular_geometric_model;
+      
 
     private:
   
@@ -171,7 +172,7 @@ namespace SBL
       bool                                        m_pdb_to_points;
 
       //! Collection of loaded ensembles.
-      std::vector<Conformations_ensemble>         m_ensembles;
+      std::vector<Molecular_geometric_model>         m_ensembles;
 
       //! @}
       //! \name Constructors
@@ -215,16 +216,16 @@ namespace SBL
       inline unsigned get_number_of_loaded_geometric_models(void)const;
 
       //! ith Conformations ensemble (const).
-      inline const Conformations_ensemble& get_geometric_model(unsigned i)const;
+      inline const Molecular_geometric_model& get_geometric_model(unsigned i)const;
 
       //! ith Conformations ensemble.
-      inline Conformations_ensemble& get_geometric_model(unsigned i);
+      inline Molecular_geometric_model& get_geometric_model(unsigned i);
 
       //! Conformations ensemble. (use only if one input file was provided) (const).
-      inline const Conformations_ensemble& get_geometric_model(void)const;
+      inline const Molecular_geometric_model& get_geometric_model(void)const;
 
       //! onformations ensemble. (use only if one input file was provided).
-      inline Conformations_ensemble& get_geometric_model(void);
+      inline Molecular_geometric_model& get_geometric_model(void);
 
       //! @}
       //! \name Requirements
@@ -408,7 +409,7 @@ namespace SBL
     }
 
     template <class ConformationType, class ESBTLMolecularSystem, class PDBLineSelector, class PDBLineFormat>
-    const typename T_Conformations_file_loader<ConformationType, ESBTLMolecularSystem, PDBLineSelector, PDBLineFormat>::Conformations_ensemble&
+    const typename T_Conformations_file_loader<ConformationType, ESBTLMolecularSystem, PDBLineSelector, PDBLineFormat>::Molecular_geometric_model&
     T_Conformations_file_loader<ConformationType, ESBTLMolecularSystem, PDBLineSelector, PDBLineFormat>::
     get_geometric_model(unsigned i)const
     {
@@ -417,7 +418,7 @@ namespace SBL
     }
 
     template <class ConformationType, class ESBTLMolecularSystem, class PDBLineSelector, class PDBLineFormat>
-    typename T_Conformations_file_loader<ConformationType, ESBTLMolecularSystem, PDBLineSelector, PDBLineFormat>::Conformations_ensemble&
+    typename T_Conformations_file_loader<ConformationType, ESBTLMolecularSystem, PDBLineSelector, PDBLineFormat>::Molecular_geometric_model&
     T_Conformations_file_loader<ConformationType, ESBTLMolecularSystem, PDBLineSelector, PDBLineFormat>::
     get_geometric_model(unsigned i)
     {
@@ -426,7 +427,7 @@ namespace SBL
     }
 
     template <class ConformationType, class ESBTLMolecularSystem, class PDBLineSelector, class PDBLineFormat>
-    const typename T_Conformations_file_loader<ConformationType, ESBTLMolecularSystem, PDBLineSelector, PDBLineFormat>::Conformations_ensemble&
+    const typename T_Conformations_file_loader<ConformationType, ESBTLMolecularSystem, PDBLineSelector, PDBLineFormat>::Molecular_geometric_model&
     T_Conformations_file_loader<ConformationType, ESBTLMolecularSystem, PDBLineSelector, PDBLineFormat>::
     get_geometric_model(void)const
     {
@@ -435,7 +436,7 @@ namespace SBL
     }
 
     template <class ConformationType, class ESBTLMolecularSystem, class PDBLineSelector, class PDBLineFormat>
-    typename T_Conformations_file_loader<ConformationType, ESBTLMolecularSystem, PDBLineSelector, PDBLineFormat>::Conformations_ensemble&
+    typename T_Conformations_file_loader<ConformationType, ESBTLMolecularSystem, PDBLineSelector, PDBLineFormat>::Molecular_geometric_model&
     T_Conformations_file_loader<ConformationType, ESBTLMolecularSystem, PDBLineSelector, PDBLineFormat>::
     get_geometric_model(void)
     {
@@ -625,7 +626,7 @@ namespace SBL
     T_Conformations_file_loader<ConformationType, ESBTLMolecularSystem, PDBLineSelector, PDBLineFormat>::
     load_ensemble_from_pdb(InputIterator begin, InputIterator end)
     {
-      this->m_ensembles.push_back(Conformations_ensemble());
+      this->m_ensembles.push_back(Molecular_geometric_model());
       for(InputIterator it = begin; it != end; it++)
 	{
 	  std::pair<Conformation, bool> pair = this->load_conformation_from_pdb(*it);
@@ -661,7 +662,7 @@ namespace SBL
     T_Conformations_file_loader<ConformationType, ESBTLMolecularSystem, PDBLineSelector, PDBLineFormat>::
     load_ensemble_from_points(const std::string& file_name)
     {
-      this->m_ensembles.push_back(Conformations_ensemble());
+      this->m_ensembles.push_back(Molecular_geometric_model());
       std::ifstream in(file_name.c_str());
       while(!in.eof())
 	{

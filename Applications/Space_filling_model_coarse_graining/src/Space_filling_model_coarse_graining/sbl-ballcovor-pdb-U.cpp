@@ -17,8 +17,7 @@ public:
   template <class OutputIterator>
   inline OutputIterator operator()(Molecular_geometry_loader& loader, unsigned i, std::string& molecule_name, OutputIterator out)const
   {
-    assert(loader.get_geometric_model(i).has_model(loader.get_model_number()));
-    return typename Particle_traits::Atom_with_flat_infos_builder()(loader.get_geometric_model(i).get_model(loader.get_model_number()), out);
+    return typename Particle_traits::Atom_with_flat_infos_builder()(loader.get_geometric_model(i), out);
   }
 };
 

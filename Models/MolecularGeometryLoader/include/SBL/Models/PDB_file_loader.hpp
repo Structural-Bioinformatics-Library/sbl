@@ -139,7 +139,7 @@ namespace SBL
   
       typedef T_PDB_file_loader<ESBTLMolecularSystem, PDBLineSelector, PDBLineFormat>  Self;
 
-      typedef SBL::IO::Loader_base                                                Base;
+      typedef SBL::IO::Loader_base                                                     Base;
 
       typedef ESBTLMolecularSystem                                                     ESBTL_molecular_system;
 
@@ -147,6 +147,8 @@ namespace SBL
       //! @{
 
     private:
+
+      typedef typename ESBTL_molecular_system::Model                     Molecular_geometric_model;
   
       //! Occupancy policy: there is no occupancy.
       typedef ESBTL::No_occupancy_policy<PDBLineFormat>                  No_occupancy_policy;
@@ -299,19 +301,19 @@ namespace SBL
 
       //! ith ESBTL system corresponding to the ith loaded PDb file (const).
       //! \pre there are at least (i+1) loaded PDB files.
-      inline const ESBTLMolecularSystem& get_geometric_model(unsigned i)const;
+      inline const  Molecular_geometric_model& get_geometric_model(unsigned i)const;
 
       //! ith ESBTL system corresponding to the ith loaded PDb file.
       //! \pre there are at least (i+1) loaded PDB files.
-      inline ESBTLMolecularSystem& get_geometric_model(unsigned i);
+      inline  Molecular_geometric_model& get_geometric_model(unsigned i);
 
       //! ESBTL system containing the atoms of the loaded PDB file (const).
       //! \pre Only one PDB file name was given.
-      inline const ESBTLMolecularSystem& get_geometric_model(void)const;
+      inline const  Molecular_geometric_model& get_geometric_model(void)const;
 
       //! ESBTL system containing the atoms of the loaded PDB file.
       //! \pre Only one PDB file name was given.
-      inline ESBTLMolecularSystem& get_geometric_model(void);
+      inline  Molecular_geometric_model& get_geometric_model(void);
 
       //! @}
       //! \name Modifiers
@@ -570,7 +572,7 @@ namespace SBL
     get_geometric_model(unsigned i)const
     {
       assert(i < this->get_number_of_loaded_geometric_models());
-      return (*this->m_systems[i])[0];
+      return (*this->m_systems[i])[0].get_or_create_model(Self::get_model_number());
     }
 
     template <class ESBTLMolecularSystem, class PDBLineSelector, class PDBLineFormat>
@@ -579,7 +581,7 @@ namespace SBL
     get_geometric_model(unsigned i)
     {
       assert(i < this->get_number_of_loaded_geometric_models());
-      return (*this->m_systems[i])[0];
+      return (*this->m_systems[i])[0].get_or_create_model(Self::get_model_number());
     }
 
     template <class ESBTLMolecularSystem, class PDBLineSelector, class PDBLineFormat>
@@ -588,7 +590,7 @@ namespace SBL
     get_geometric_model(void)const
     {
       assert(this->get_number_of_loaded_geometric_models() == 1);
-      return (*this->m_systems.front())[0];
+      return (*this->m_systems.front())[0].get_or_create_model(Self::get_model_number());
     }
 
     template <class ESBTLMolecularSystem, class PDBLineSelector, class PDBLineFormat>
@@ -597,7 +599,7 @@ namespace SBL
     get_geometric_model(void)
     {
       assert(this->get_number_of_loaded_geometric_models() == 1);
-      return (*this->m_systems.front())[0];
+      return (*this->m_systems.front())[0].get_or_create_model(Self::get_model_number());
     }
 
     template <class ESBTLMolecularSystem, class PDBLineSelector, class PDBLineFormat>
@@ -924,11 +926,11 @@ namespace SBL
       for(unsigned i = 0; i < this->get_number_of_loaded_geometric_models(); i++)
 	{
 	  out << "-- file " << (i+1) << ":" << std::endl;
-      	  out << "-- -- Number of models: " << this->get_geometric_model(i).number_of_models() << std::endl;
+      	  out << "-- -- Number of models: " << (*this->m_systems[i])[0].number_of_models() << std::endl;
       	  out << "-- -- Number of loaded atoms: "
 	      << std::distance
-	    (this->get_geometric_model(i).get_or_create_model(Self::s_model_number).atoms_begin(),
-	     this->get_geometric_model(i).get_or_create_model(Self::s_model_number).atoms_end())
+	    (this->get_geometric_model(i).atoms_begin(),
+	     this->get_geometric_model(i).atoms_end())
 	      << std::endl;
 
 	  //stats on discarded atoms / hetatoms / hydrogens
