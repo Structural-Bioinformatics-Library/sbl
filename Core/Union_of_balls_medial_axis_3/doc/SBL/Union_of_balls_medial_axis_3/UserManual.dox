@@ -78,7 +78,7 @@ example of use is shown in section \ref sec-union-balls-medial-axis-example-draw
 
 \section sec-union-balls-medial-axis-example Examples
 
-\subsection sec-union-balls-medial-axis-example-building Building the Medial-Axis of the Union of a Family of 3D Balls
+\subsection sec-union-balls-medial-axis-example-building Example: Building the Medial-Axis of the Union of a Family of 3D Balls
 
 This example shows how to build the medial-axis of the union of a
 family of 3D balls, then shows some statistics and the built

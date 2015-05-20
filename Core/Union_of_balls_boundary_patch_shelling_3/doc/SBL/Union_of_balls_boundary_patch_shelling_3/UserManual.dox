@@ -11,133 +11,192 @@
 \tableofcontents
 
 
-\section sec-patch-shelling-intro Goals
+\section sec-union-balls-patch-shelling-intro Introduction
 
-Hierarchical vorshell: means that we explore all the possible
-interfaces between the roots of the partners' labels forest and report
-the different binding patches. For each binding patch, we then
-decompose the binding patch following the primitive labels and do the
-stats related to the primitive labels.
+ <p> <b>Boundary patch.</b> As specified in the package
+ \sbl_ref_package{Union_of_balls_boundary_3}, the boundary of the
+ union of a family of 3D balls is a 2D cell complex made of faces (the
+ spherical caps bounding 3D balls), edges (the circular arcs
+ intersection of two spherical caps) and vertices (the intersections
+ of two circular arcs). A <em>boundary patch</em>, for short patch, is
+ a connected sub-complex of the boundary, i.e it is possible to reach
+ every faces of the patch from any face by walking through faces
+ sharing common edges. The edges adjacents to two faces, one in the
+ patch, one out of the patch are called the <em> frontiers </em> of
+ the patch.
+
+\sbl_begin{remark} Note that a patch may have no frontier. This
+happens when a patch covers an entire connected component of the
+boundary of the union of a family of 3D balls.
+\sbl_end{remark}
+
+ <p> <b>Face shelling order.</b> A classical dissection of a patch consists
+of partially ordering its faces related to their distance to the
+frontiers of the patch. Each face is attributed an integer called the
+<em>shelling order</em>, that is the smallest number of edges to cross
+by adjacency to reach a face not in the patch. Then, faces directly
+adjacent to a frontier have order 1, the faces sharing an edge with
+faces of order 1 have order 2, and so on. A connected component of
+faces with the same shelling order is called a <em> shell
+</em>. Shells are partially ordered by shelling orders: this partial
+order is represented by a directed tree called the <em> face shelling
+tree </em>. The root of the face shelling tree is the shell of order 1
+with all faces adjacent to the frontiers, while the leaves are the
+shells whose faces with the same order that are strongly connected in
+the patch.
+
+\sbl_begin{remark} If a patch has no frontier, it is not possible to
+define shelling orders of faces. However, by convention, it is
+possible to say that all the faces of the patch has the same order and
+that is 1.
+\sbl_end{remark}
+
+<p> <b>Ball shelling order.</b> Each face bounding a 3D ball, it is
+possible to deduce a <em> ball shelling order </em> from the face
+shelling order by replacing the faces by the 3D balls they are
+bounding. Since several faces may bound the same 3D ball, the
+counterpart of the face shelling tree may be a directed acyclic
+graph. However, it is possible to remove unambiguously all duplicated
+3D balls that are involved in different shells to build up a <em> ball
+shelling tree </em>. The encoding just defined can be used for a
+number of analysis:
+
+\li characterizing the morphology of a patch, e.g. by studying the
+variation of the number of balls as a function of their shelling order.
+
+\li comparing patches: patches can actually be compared from the
+geometric or topological standpoints, via their encoding into shelling
+trees using the package \sbl_ref_package{Ordered_forest_edit_distance} .
+
+This package provides data structures and algorithms for computing
+face shelling trees and ball shelling trees of patches at the boundary
+of the union of a family of 3D balls.
 
 \section sec-patch-shelling-algos Algorithms
 
-The algorithm follows five steps:
+Remind that a patch is a connected sub-complex of the
+boundary. However, the following algorithm is adaptable to
+disconnected sub-complexes of the boundary. In such a case, each
+connected component of such sub-complexes make a patch, and the union
+of their ball shelling trees is the ball shelling forest. The
+following algorithm computes the ball shelling forest of the union of
+patches in five steps.
 
-\li Step 1: 
+\subsection sec-patch-shelling-algos-step-1 Step 1: Computes the connected components of the boundary (CCB)
 
-       Computes the CCBS of binding patches of the two partners using Union-Find over the halfedges.
+ The CCBs of patches are the connected components of frontiers of
+ those patches. They are computed using the package
+ \sbl_ref_package{Union_find} where each node of the Union-Find data
+ structure represents a frontier. The algorithm consists on linking
+ frontiers sharing a common vertex.
 
-       The CCBs are simply computed using Union-Find operations over
-       the half-edges bounding the binding patch.  As mentioned in
-       T_Space_filling_model_shelling_diagram_surface_encoding_manager::step_4_build_binding_patches_boundaries
-       , the class SBL::CADS::T_Union_find_specializes<\sbl_tparam{T}> is
-       used, where \sbl_tparam{T} is the base half-edge type of the
-       HDS. The vertices of the Union-Find structure inherits from
-       this base half-edge type and then are used as half-edges
-       themselves.
+\subsection sec-patch-shelling-algos-step-2 Step 2: Computes the connected components (CC)
 
-\li Step 2: 
+ The CCs of patches are the connected components of faces of those
+ patches. They are computed using the package
+ \sbl_ref_package{Union_find} where each node of the Union-Find data
+ structure represents a face in the patches. The algorithm consists on
+ linking the faces sharing a common edge. After this step, each patch
+ is totally defined by one CC and a set of CCBs bounding its CC.
 
-       Computes the CCS of binding patches of the two partners using Union-Find over the faces.
+\subsection sec-patch-shelling-algos-step-3 Step 3: Marks the largest CCB
 
-       The CCs are also computed using Union-Find operations by
-       connecting all the faces of the HDS in a patch sharing opposite
-       half-edges. Again, the class
-       SBL::CADS::T_Union_find_specializes<\sbl_tparam{T}> is used, where
-       \sbl_tparam{T} is the base face type of the HDS.
+ For each patch, its largest CCB is computed and and marked as the
+ exterior CCB. All other CCBs bounding a patch are considered bounding
+ holes. The faces bounding the exterior CCB are marked as at the
+ boundary of their CC. As mentionned in section \ref
+ sec-patches-properties, only marking the faces of the largest CCB is
+ not sufficient for computing the shelling forest. The algorithm
+ consists on:
 
-\li Step 3: 
+ \li for each CC, we find the largest CCB bounding the CC;
 
-       Marks the largest CCB for each binding patch of the two partners.
+ \li we glue together the CCBs having each one edge bounding the same
+ ball: in this way, we glue the holes to larger CCBs sharing a common
+ ball;
 
-       The largest CCB of each CC is marked as the boundary of the CC,
-       all other CCBs being considered as holes. As mentionned in
-       section \ref sec-patches-properties, only marking the faces of
-       the largest CCB is not sufficient for computing the shelling
-       forest. This step is done as follows:
+ \li we mark the faces bounding an edge in the recorded largest CCBs
+  as at the boundary of its CC;
 
-       \li for each CC, we find the largest CCB bounding the CC;
+\sbl_begin{remark} 
+If a patch has no frontier, it has no CCB. In such a case, there are two
+possibilities: (i) all the faces of the patch are marked at the
+boundary of their CC, or (ii) none of the faces of the patch are
+marked. This choice is user dependent and is a parameter of the algorithm.
+\sbl_end{remark}
 
-       \li we glue together the CCBS having each one halfedge bounding
-       the same particle: in this way, we glue the holes to larger
-       CCBS sharing a common particle;
 
-       \li we mark the faces bounding a halfedge in the recorded
-       largest CCBS as at the boundary of its CC;
+\subsection sec-patch-shelling-algos-step-4 Step 4: Builds the face shelling forest
 
-       \li if a binding patch has no boundary, we mark all the faces
-       of the corresponding CC as at the boundary of this CC;
+ The face shelling forest is computed using the package
+ \sbl_ref_package{Cell_complex_shelling_diagram}. This package
+ provides data structures and algorithms for computing the shelling
+ order diagram of the (d,d-1)-skeleton of a cell complex of dimension
+ d. In particular, the class
+ SBL::CADS::T_Cell_complex_shelling_diagram<\sbl_tparam{Cell},\sbl_tparam{IsLowerCell}>
+ allows to construct such a diagram from a given cell complex. The
+ parameter \sbl_tparam{Cell} is the representation of the cell in the
+ cell-complex, that is a face of the boundary in this case. The
+ parameter \sbl_tparam{IsLowerCell} is a less-operator for the cells
+ and is set by default to the default less operator, if any. (NB: this
+ operator is a <em>less</em> operator, not an operator checking that a
+ cell is a face of codimension one of another cell.)`
 
-\li Step 4: 
+ The construction of the shelling order diagram is done with the
+ method SBL::CADS::T_Cell_complex_shelling_diagram::build
+ <\sbl_tparam{CellComplexTraits}>(CellComplexTraits::Cell_complex)
+ that performs the following operations:
 
-       Builds the Face Shelling Forests of the two partners using the SBL::CADS::T_Cell_complex_shelling_diagram builder.
+ \li compute the dual graph of the (d,d-1)-skeleton of the input cell
+ complex, where all cells located on the boundary are glued into a
+ unique vertex called the boundary vertex.
 
-       The face shelling forest is computed using the package
-       \sbl_ref_package{Cell_complex_shelling_diagram}. This package
-       provides data structures and algorithms for computing the
-       shelling order diagram of the (d,d-1)-skeleton of a cell
-       complex of dimension d. In particular, the class
-       SBL::CADS::T_Cell_complex_shelling_diagram<\sbl_tparam{Cell},\sbl_tparam{IsLowerCell}>
-       allows to construct such a diagram from a given cell
-       complex. The parameter \sbl_tparam{Cell} is the representation of
-       the cell in the cell-complex, that is a face of the HDS in this
-       case. The parameter \sbl_tparam{IsLowerCell} is a less-operator for
-       the cells and is set by default to the default less operator,
-       if any. (NB: this operator is a <em>less</em> operator, not an
-       operator checking that a cell is a face of codimension one of
-       another cell.)`
+ \li compute the distance of all vertices of the dual graph from the
+ boundary vertex and set the shelling order of each cell following
+ this distance,
 
-       The construction of the shelling order diagram is done with the
-       method SBL::CADS::T_Cell_complex_shelling_diagram::build
-       <\sbl_tparam{CellComplexTraits}>(CellComplexTraits::Cell_complex)
-       that performs the following operations:
+ \li compute the connected components of cells having the same
+ shelling order using Union-Find operations, and create one shell per
+ connected component,
 
-       \li compute the dual graph of the (d,d-1)-skeleton of the input
-       cell complex, where all cells located on the boundary are glued
-       into a unique vertex called the boundary vertex.
+ \li link the shells of consecutive orders that are incident, i.e
+ having at least two cells that are neighbors in the cell complex.
 
-       \li compute the distance of all vertices of the dual graph from
-       the boundary vertex and set the shelling order of each cell
-       following this distance,
+ For the requirements of the template parameter
+ \sbl_tparam{CellComplexTraits}, see the package
+ \sbl_ref_package{Cell_complex_shelling_diagram}.
 
-       \li compute the connected components of cells having the same
-       shelling order using Union-Find operations, and create one
-       shell per connected component,
-
-       \li link the shells of consecutive orders that are incident,
-       i.e having at least two cells that are neighbors in the cell
-       complex.
-
-       For the requirements of the template parameter
-       \sbl_tparam{CellComplexTraits}, see the package
-       \sbl_ref_package{Cell_complex_shelling_diagram}.
-
-\li Step 5: 
+\subsection sec-patch-shelling-algos-step-5 Step 5: Builds the ball shelling forest
     
-       Builds the Atom Shelling Forests of the two partners by editing the corresponding Face Shelling Forests.
+  The ball shelling forest is build by copying and editing the face
+  shelling forest. It is also computed using the package
+  \sbl_ref_package{Cell_complex_shelling_diagram}. However, since the
+  topology of the ball shelling forest can be deduced from the
+  topology of the face shelling forest, we use the edit properties of
+  the class SBL::CADS::T_Cell_complex_shelling_diagram. In particular,
+  one can:
 
-       The atom shelling tree is also computed using the package
-       \sbl_ref_package{Cell_complex_shelling_diagram}. However, since the
-       topology of the atom shelling tree can be deduced from the
-       topology of the face shelling forest, we use the edit
-       properties of the class
-       SBL::CADS::T_Cell_complex_shelling_diagram. In particular, one
-       can:
+  \li copy a tree rooted at a given shell into a new
+  SBL::CADS::T_Cell_complex_shelling_diagram (note that the shells in
+  the new diagram will be empty, only the topology is copied),
 
-       \li copy a tree rooted at a given shell into a new
-       SBL::CADS::T_Cell_complex_shelling_diagram (note that the
-       shells in the new diagram will be empty, only the topology is
-       copied),
-
-       \li add any cell to a given shell,
+  \li add any cell to a given shell,
    
-       \li remove the empty shells that are not incident to any shell
-       of higher order,
+  \li remove the empty shells that are not incident to any shell of
+  higher order,
    
-       \li reorder all the shells incident to a given shell of lower
-       order by increasing size of cells,
+  \li reorder all the shells incident to a given shell of lower order
+  by increasing size of cells,
 
-       These four operations yield the atom shelling tree.
+  These four operations yield the ball shelling forest.
+
+\section sec-union-balls-patch-shelling-implementation Implementation
+
+\subsection sec-union-balls-patch-shelling-implementation-main Main Class
+
+\subsection sec-union-balls-patch-shelling-implementation-module Module
+
+\section sec-union-balls-patch-shelling-example-module Example : Using the Module
 
 \sbl_end_package_user_manual{Union_of_balls_boundary_patch_shelling_3}
 */
