@@ -109,21 +109,17 @@ class IMGT_analyzer(object):
     def __init__per__file(self):
         # creating instances of classes
         self.imgt_parser = IMGT_parser.IMGT_PDB_parser(self.exception_handlers,
+                                                       self.prog_options.proteolytic_labels_file_name,
+                                                       self.prog_options.forbidden_ligands_regexp,
                                                        self.prog_options.verbose_dump_flag)
-        # self.imgt_renumberer=IMGT_parser.IMGT_renumbering()
-        # self.intervor_handler = Intervor_handler.Intervor_handler()
         self.ig_ag_specs = list()
         
     def __reset__per__file(self):
         # creating instances of classes
         del self.imgt_parser
-        # del self.imgt_renumberer
-        # del self.intervor_handler
         
         # creating the instance of the class
         del self.ig_ag_specs
-
-        #del self.hll_key
 
     # if no filter was passed, all files are kept    
     def filter_results(self):
@@ -173,7 +169,7 @@ class IMGT_analyzer(object):
         fh.write(str(vals) + "\n")
         # ligand names
         for info in ig_ag_spec.ligands_infos:
-            fh.write(info.ligand_info + " ")
+            fh.write(info.ligand_info + " + ")
         fh.write("\n")
         # IG name (contains the isotype)
         fh.write(ig_ag_spec.receptor_info.receptor_label)
@@ -211,8 +207,6 @@ class IMGT_analyzer(object):
             # Add Voronoi cells to the original VMD representation
             vmd_file = os.path.basename(self.current_file).replace('.pdb', '_' + str(sub) + '.vmd')
 
-            # TODO TOCHECK: next glob has not been verified because vmd files were missing
-            # interface_vmd_file = glob.glob("%s/*intervor*AgIG*interfaces*vmd" % out_dir)[0]
             test_xml_instead_of_vmd = glob.glob("%s/*intervor*AgIG*interfaces*xml" % out_dir)
             # DEBUG
             # print(out_dir)
@@ -276,6 +270,13 @@ class IMGT_analyzer(object):
         for ig_ag_spec in self.ig_ag_specs:
             if not self.check_and_update_redundancy(ig_ag_spec):
                 continue
+
+            suffix = "".join([ig_ag_spec.h_chain.chain_id, 
+                              ig_ag_spec.l_chain.chain_id,
+                              "".join(
+                                  ["".join(info.chain_ids) for info in ig_ag_spec.ligands_infos]
+                               )])
+            print(suffix)
 
             # make a vmd file  with highlighted CDRs
             ig_ag_spec.vmd_all(self.current_file, sub, vmd_dir)
