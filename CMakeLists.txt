@@ -113,6 +113,15 @@ if ( SBL_VMD_PLUGINS )
 
 # list VMD plugins
 file(GLOB VMD_PLUGINS_ARCHIVE "${CMAKE_CURRENT_SOURCE_DIR}/scripts/vmd/*tgz")
+foreach(dir ${SBL_APPLICATIONS_CONFIGURED_PACKAGES})
+  if (EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/Applications/${dir}/plugins/vmd) 
+    file(GLOB vmd_application_plugins "${CMAKE_CURRENT_SOURCE_DIR}/Applications/${dir}/plugins/vmd/*tgz")
+    foreach(plugin "${vmd_application_plugins}")
+      list(APPEND VMD_PLUGINS_ARCHIVE ${plugin})
+    endforeach()
+  endif()
+endforeach()
+
 foreach(plugin ${VMD_PLUGINS_ARCHIVE})
 
     #untar the archived plugin
