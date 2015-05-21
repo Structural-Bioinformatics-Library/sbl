@@ -114,14 +114,19 @@ if ( SBL_VMD_PLUGINS )
 # list VMD plugins
 file(GLOB VMD_PLUGINS_ARCHIVE "${CMAKE_CURRENT_SOURCE_DIR}/scripts/vmd/*tgz")
 foreach(plugin ${VMD_PLUGINS_ARCHIVE})
-    string(REGEX MATCHALL "[^/]+" plugin_regex ${plugin})
-    list(LENGTH plugin_regex num)
-    list(GET plugin_regex -1 plugin_archive)
-    string(REPLACE ".tgz" "1.0" plugin_dir ${plugin_archive})
-    string(REPLACE ".tgz" "" plugin_name ${plugin_archive})
 
     #untar the archived plugin
     execute_process(COMMAND "tar" "-xzf${plugin}")
+
+    string(REGEX MATCHALL "[^/]+" plugin_regex ${plugin})
+
+    list(LENGTH plugin_regex num)
+    list(GET plugin_regex -1 plugin_archive)
+
+    string(REPLACE ".tgz" "" plugin_name ${plugin_archive})
+    file(GLOB plugin_dir RELATIVE "${CMAKE_CURRENT_BINARY_DIR}" "${CMAKE_CURRENT_BINARY_DIR}/${plugin_name}*")
+
+
 
     #move the plugins in VMD directory
     if(NOT EXISTS "${SBL_VMD_PLUGINS}/lib/vmd/plugins/noarch/tcl/${plugin_dir}")

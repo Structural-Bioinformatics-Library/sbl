@@ -209,12 +209,25 @@ the group radius of a \sbl_eql{C_{\alpha}} atom. Note that this latter
 radius comes from the application itself (to be precise, from the
 package \sbl_ref_package{ParticleAnnotator}), rather than from VMD.
 
-Note also that using the loading state option of VMD may take a lot of
-time for loading our visualization state files, and particularly when
-these files contain geometric objects rather than selections. In order
-to speed-up the process, the \SBL library provides a VMD plugin called
-fast-load that can be found in the git repository, in the sub-directory
-<em>scripts/vmd</em>.
+\toblue{check the following}
+
+The \SBL library also provides a number of plugins for VMD that can be
+automatically installed using the cmake variable SBL_VMD_PLUGINS as
+the root directory of VMD (the directory that contains the lib
+folder. Two important plugins are:
+
+\li Fast Load : upload visualization state files a lot faster than the
+load option. This is mandatory for the output VMD files from programs
+of the \SBL library that may be very long to be
+uploaded.
+
+\li Atomic Group Radii : modify the radii of the atoms of the current
+molecule. The \SBL library use specific radii for the atoms: if
+default radii are used, this plugin set by default the same radii,
+otherwise it uploads new radii from a given file. It is also possible
+to add a constant value to all radii, e.g 1.4 angstroms for the SAS
+model.
+
 
 \subsection end-use-tuto-applis-post-pymol PyMOL
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
