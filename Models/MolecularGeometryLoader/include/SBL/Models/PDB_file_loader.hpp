@@ -567,7 +567,7 @@ namespace SBL
     }
 
     template <class ESBTLMolecularSystem, class PDBLineSelector, class PDBLineFormat>
-    const ESBTLMolecularSystem&
+    const typename T_PDB_file_loader<ESBTLMolecularSystem, PDBLineSelector, PDBLineFormat>::Molecular_geometric_model&
     T_PDB_file_loader<ESBTLMolecularSystem, PDBLineSelector, PDBLineFormat>::
     get_geometric_model(unsigned i)const
     {
@@ -576,7 +576,7 @@ namespace SBL
     }
 
     template <class ESBTLMolecularSystem, class PDBLineSelector, class PDBLineFormat>
-    ESBTLMolecularSystem&
+    typename T_PDB_file_loader<ESBTLMolecularSystem, PDBLineSelector, PDBLineFormat>::Molecular_geometric_model&
     T_PDB_file_loader<ESBTLMolecularSystem, PDBLineSelector, PDBLineFormat>::
     get_geometric_model(unsigned i)
     {
@@ -585,7 +585,7 @@ namespace SBL
     }
 
     template <class ESBTLMolecularSystem, class PDBLineSelector, class PDBLineFormat>
-    const ESBTLMolecularSystem&
+    const typename T_PDB_file_loader<ESBTLMolecularSystem, PDBLineSelector, PDBLineFormat>::Molecular_geometric_model&
     T_PDB_file_loader<ESBTLMolecularSystem, PDBLineSelector, PDBLineFormat>::
     get_geometric_model(void)const
     {
@@ -594,7 +594,7 @@ namespace SBL
     }
 
     template <class ESBTLMolecularSystem, class PDBLineSelector, class PDBLineFormat>
-    ESBTLMolecularSystem&
+    typename T_PDB_file_loader<ESBTLMolecularSystem, PDBLineSelector, PDBLineFormat>::Molecular_geometric_model&
     T_PDB_file_loader<ESBTLMolecularSystem, PDBLineSelector, PDBLineFormat>::
     get_geometric_model(void)
     {
