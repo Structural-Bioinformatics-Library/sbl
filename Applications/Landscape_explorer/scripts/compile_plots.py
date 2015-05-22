@@ -114,7 +114,12 @@ class Box_plotter_for_landscape_explorers:
             elif i == 3:
                 rcommand1 += "\"#F0E442\""
             elif i == 4:
+                rcommand1 += "\"#B3B3B3\""
+            elif i == 5:
                 rcommand1 += "\"#0072B2\""
+            elif i == 6:
+                rcommand1 += "\"#E5C494\"" 
+            
             i += 1
             if i < len(Box_plotter_for_landscape_explorers.model_names):
                 rcommand1 += ", "
