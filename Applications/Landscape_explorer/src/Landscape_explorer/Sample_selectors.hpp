@@ -653,10 +653,6 @@ public:
 
 };
 
-
-template <class PointD, class SampleGenerator, class NNQuery>
-std::string T_Sample_selector_for_RRT<PointD, SampleGenerator, NNQuery>::s_multi_init_point_file_name = "";
-
 template <class PointD, class SampleGenerator, class NNQuery>
 class T_Sample_selector_for_stratified_RRT{
 public:
