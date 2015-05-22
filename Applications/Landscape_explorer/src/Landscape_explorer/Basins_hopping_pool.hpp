@@ -183,7 +183,7 @@ public:
     // (*this->m_log)<<"recording sample with energy : "<<get_energy(p) << " " << get_energy(q)<<std::endl;
     Vertex u,v;
     //if first node add p to the minima graph as well
-    if (init()){
+    if (SBL::Models::get_sample(p).get_secondary_index() < 0){
       u = record_sample(p);
     }
     assert(select.is_existing(p));
@@ -192,6 +192,7 @@ public:
     v = record_sample(q);
 	
     //add the edge
+    assert(SBL::Models::get_sample(p).get_secondary_index() >= 0);
     u = SBL::Models::get_sample(p).get_secondary_index();
     Edge e = boost::add_edge(v,u, m_minima_graph).first;
 
