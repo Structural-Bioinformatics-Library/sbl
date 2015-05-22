@@ -600,7 +600,7 @@ namespace SBL
     void T_VMD_drawer<Dummy>::
     set_graphics_color(const std::string& color)
     {
-      // this->m_out << "graphics top color " << this->get_color_id(color) << std::endl;
+      this->m_out << "graphics top color " << this->get_color_id(color) << std::endl;
       this->m_color_id = this->get_color_id(color);
     }
       

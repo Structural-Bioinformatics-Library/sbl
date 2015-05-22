@@ -194,7 +194,7 @@ homotrimer secret-C_elegans-EFF-1, dividing its three chains onto
 their domains:
 
 \verbatim
-sbl-bif-domains-atomic.exe -f data/secret-C_elegans-EFF-1.pdb --loaded-labels data/secret-C_elegans-EFF-1-partners.txt -v -o -l -d results
+sbl-bif-domains-atomic.exe -f data/secret-C_elegans-EFF-1.pdb --domain-labels data/secret-C_elegans-EFF-1-partners.txt -v -o -l -d results
 \endverbatim
 
 \anchor table-bif-domains-input-files
@@ -223,7 +223,7 @@ sbl-bif-domains-atomic.exe -f data/secret-C_elegans-EFF-1.pdb --loaded-labels da
 
 <tr> <td> <a HREF="../demos/results/sbl-bif-domains-atomic__annotated_names___atomic_group_radii___f_secret-C_elegans-EFF-1__domain_labels_secret-C_elegans-EFF-1-partners__log.txt"> Log file </a></td> <td> Log file containing high level information on the run of \b \bifED </td></tr>
 
-<tr> <td> <a HREF="../demos/results/sbl-bif-domains-atomic__f_secret-C_elegans-EFF-1__w__domain_labels_secret-C_elegans-EFF-1-partners__interfaces_graph.xml"> Interfaces Graph xml file </a></td> <td> XML archive containing the serialized binary interfaces graph </td></tr>
+<tr> <td> <a HREF="../demos/results/sbl-bif-domains-atomic__annotated_names___atomic_group_radii___f_secret-C_elegans-EFF-1__domain_labels_secret-C_elegans-EFF-1-partners__interfaces_graph.xml"> Interfaces Graph xml file </a></td> <td> XML archive containing the serialized binary interfaces graph </td></tr>
 
 <tr> <td> <a HREF="../demos/results/sbl-bif-domains-atomic__annotated_names___atomic_group_radii___f_secret-C_elegans-EFF-1__domain_labels_secret-C_elegans-EFF-1-partners__interfaces_graph.dot"> Interfaces Graph dot file </a></td> <td> dot file for visualizing the binary interfaces graph using Graphviz</tr>
 

@@ -301,8 +301,8 @@ End Run
 
 General Statistics:
 Times elapsed for computations (in seconds):
--- Alpha Complex: 0.165000
--- Structure Classifier: 0.142000
--- Molecular Interfaces Builder: 0.403000
-Total: 0.710000
+-- Alpha Complex: 0.174000
+-- Structure Classifier: 0.143000
+-- Molecular Interfaces Builder: 0.381000
+Total: 0.698000
 

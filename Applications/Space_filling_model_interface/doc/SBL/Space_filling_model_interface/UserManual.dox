@@ -284,6 +284,8 @@ Thus, the calculation is launched as follows:
 
 <tr> <td> <a HREF="../demos/results/sbl-intervor-ABW-atomic__annotated_names___atomic_group_radii___f_1vfb__P_AB__P_C___alpha_0__log.txt"> Log file </a></td> <td> Log file containing high level information on the run of \b \intervorexeabwatomic </td></tr>
 
+<tr> <td> <a HREF="../demos/results/sbl-intervor-ABW-atomic__annotated_names___atomic_group_radii___f_1vfb__P_AB__P_C___alpha_0__structure_classifier.xml"> AB structure classifier xml file </a></td> <td> XML archive listing particles per partner and contacts between partners </td></tr>
+
 <tr> <td> <a HREF="../demos/results/sbl-intervor-ABW-atomic__annotated_names___atomic_group_radii___f_1vfb__P_AB__P_C___alpha_0__AB__interfaces.xml"> AB Voronoi Interfaces xml file </a></td> <td> XML archive containing the serialized Voronoi interfaces between A and B </td></tr>
 
 <tr> <td> <a HREF="../demos/results/sbl-intervor-ABW-atomic__annotated_names___atomic_group_radii___f_1vfb__P_AB__P_C___alpha_0__AB__interfaces.vmd"> AB  Voronoi Interfaces VMD file </a></td> <td> Visualization state file of the Voronoi interfaces between A and B for the VMD software</tr>
@@ -510,6 +512,8 @@ specified separately, namely: <em> -igL A -igH B -ag C</em>).
 <tr><td>File Name </td> <td> Description </td></tr>
 
 <tr> <td> <a HREF="../demos/results/sbl-intervor-IGAgW-atomic__annotated_names___atomic_group_radii___f_1vfb__igL_A__igH_B__ag_C__alpha_0__log.txt"> Log file </a></td> <td> Log file containing high level information on the run of \b \intervorexeigagwatomic </td></tr>
+
+<tr> <td> <a HREF="../demos/results/sbl-intervor-IGAgW-atomic__annotated_names___atomic_group_radii___f_1vfb__igL_A__igH_B__ag_C__alpha_0__structure_classifier.xml"> IGAgW structure classifier xml file </a></td> <td> XML archive listing particles per partner and contacts between partners </td></tr>
 
 <tr> <td> <a HREF="../demos/results/sbl-intervor-IGAgW-atomic__annotated_names___atomic_group_radii___f_1vfb__igL_A__igH_B__ag_C__alpha_0__AgIG__interfaces.xml"> AgIG Voronoi Interfaces xml file </a></td> <td> XML archive containing the serialized Voronoi interfaces between Ag and IG </td></tr>
 
