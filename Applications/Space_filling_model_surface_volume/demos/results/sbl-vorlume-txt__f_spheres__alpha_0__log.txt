@@ -1,9 +1,9 @@
-Running:  ../src/Space_filling_model_surface_volume/build/sbl-vorlume-txt.exe -f data/spheres.txt -d results -v -o -l --boundary-drawer vmd
+Running:  sbl-vorlume-txt.exe -f data/spheres.txt -d results -v -o -l --boundary-drawer vmd
 
-Annotations Loader
+Particle Annotator
 Statistics:
 
-Molecule File Loader
+Molecular Geometry Loader
 Statistics:
 Spheres 3 File Loader statistics: 
 Number of loaded data: 1
@@ -27,8 +27,8 @@ Report...
 
 Surface / Volume
 Statistics:
-Total volume      : 8585.5
-Total surface area: 10002
+Total volume      : 8585.53490
+Total surface area: 10001.72365
 
 Report...
 
@@ -36,8 +36,8 @@ End Run
 
 General Statistics:
 Times elapsed for computations (in seconds):
--- Alpha Complex: 0.048
--- Boundary: 0.746
--- Surface / Volume: 0.729
-Total: 1.523
+-- Alpha Complex: 0.052000
+-- Boundary: 0.686000
+-- Surface / Volume: 0.566000
+Total: 1.304000
 
