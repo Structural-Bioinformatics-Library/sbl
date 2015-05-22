@@ -545,13 +545,11 @@ public:
     if (m_current_mode == BH){
       m_nb_select_bh++;
       if (s_nb_switch_rrt == m_nb_select_bh){
-	std::cout<<"UPDATING MODE TO RRT"<<std::endl;
 	update_mode(RRT);
 	m_nb_select_bh = 0 ;
       }
     }
     else if (m_current_mode == RRT){
-      std::cout << "UPDATING MODE TO BH" << std::endl;
        update_mode(BH);
     }
       
