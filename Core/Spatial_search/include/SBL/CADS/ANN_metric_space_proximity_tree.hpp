@@ -348,24 +348,24 @@ namespace SBL
     private:
 
       template <class OutputIterator>
-      inline std::pair<OutputIterator, unsigned> k_nearest_neighbors_in_bucket(unsigned k, const Point& p, OutputIterator out)const;
+      inline std::pair<OutputIterator, unsigned> k_nearest_neighbors_in_bucket(unsigned k, const Point& p, bool self_allowed, OutputIterator out)const;
 
       template <class OutputIterator>
-      inline std::pair<OutputIterator, unsigned> k_nearest_neighbors_in_sons(unsigned k, const Point& p, OutputIterator out)const;
+      inline std::pair<OutputIterator, unsigned> k_nearest_neighbors_in_sons(unsigned k, const Point& p, bool self_allowed, OutputIterator out)const;
 
       template <class OutputIterator>
-      inline std::pair<OutputIterator, unsigned> k_nearest_neighbors(unsigned k, const Point& p, OutputIterator out)const;
+      inline std::pair<OutputIterator, unsigned> k_nearest_neighbors(unsigned k, const Point& p, bool self_allowed, OutputIterator out)const;
 
       template <class OutputIterator>
-      inline OutputIterator range_nearest_neighbors(const Point& p, OutputIterator out)const;
+      inline OutputIterator range_nearest_neighbors(const Point& p, bool self_allowed, OutputIterator out)const;
 
     public:
 
-      inline const Point& operator()(const Point& p)const;
+      inline const Point& operator()(const Point& p, bool self_allowed)const;
 
       //Note that their operator for k NN cannot return more than tau neighbors (they return only the lead containing the query)
       template <class OutputIterator>
-      inline OutputIterator operator()(const Point& p, OutputIterator out)const;
+      inline OutputIterator operator()(const Point& p, bool self_allowed, OutputIterator out)const;
 
     };//end class T_ANN_metric_space_proximity_tree
 
@@ -699,7 +699,7 @@ namespace SBL
     {
       if(this->m_number_of_points > 0)
 	{
-	  const Point& q = (*this)(p);
+	  const Point& q = (*this)(p, false);
 	  FT dist = this->get_distance(p, q);
 	  assert(CGAL::Uncertain<bool>(dist > 0).is_certain() &&
 		 CGAL::Uncertain<bool>(dist > 0));
@@ -927,7 +927,7 @@ namespace SBL
     template <class OutputIterator>
     std::pair<OutputIterator, unsigned>
     T_ANN_metric_space_proximity_tree<DistanceFunction, SplitterFunction>::
-    k_nearest_neighbors_in_bucket(unsigned k, const Point& p, OutputIterator out)const
+    k_nearest_neighbors_in_bucket(unsigned k, const Point& p, bool self_allowed, OutputIterator out)const
     {
       assert(!this->is_split_bucket());
       if(this->get_bucket_size() <= k)
@@ -942,7 +942,7 @@ namespace SBL
       unsigned i = 0;
       while(i < k)
 	{
-	  if(pq.top().second == 0)
+	  if(!self_allowed && pq.top().second == 0)
 	    {
 	      pq.pop();
 	      continue;
@@ -960,7 +960,7 @@ namespace SBL
     template <class OutputIterator>
     std::pair<OutputIterator, unsigned>
     T_ANN_metric_space_proximity_tree<DistanceFunction, SplitterFunction>::
-    k_nearest_neighbors_in_sons(unsigned k, const Point& p, OutputIterator out)const
+    k_nearest_neighbors_in_sons(unsigned k, const Point& p, bool self_allowed, OutputIterator out)const
     {
       assert(this->is_split_bucket());
 
@@ -968,16 +968,16 @@ namespace SBL
       typename Splitter::Side side = this->m_splitter(p);
       switch(side)
 	{
-	case Splitter::LEFT : pair = this->m_left_son->k_nearest_neighbors(k, p, out); break;
-	case Splitter::RIGHT: pair = this->m_right_son->k_nearest_neighbors(k, p, out); break;
+	case Splitter::LEFT : pair = this->m_left_son->k_nearest_neighbors(k, p, self_allowed, out); break;
+	case Splitter::RIGHT: pair = this->m_right_son->k_nearest_neighbors(k, p, self_allowed, out); break;
 	default             : assert(false);
 	}
 
       if(pair.second > 0)
 	switch(side)
 	  {
-	  case Splitter::LEFT : pair = this->m_right_son->k_nearest_neighbors(pair.second, p, pair.first); break;
-	  case Splitter::RIGHT: pair = this->m_left_son->k_nearest_neighbors(pair.second, p, pair.first); break;
+	  case Splitter::LEFT : pair = this->m_right_son->k_nearest_neighbors(pair.second, p, self_allowed, pair.first); break;
+	  case Splitter::RIGHT: pair = this->m_left_son->k_nearest_neighbors(pair.second, p, self_allowed, pair.first); break;
 	  default             : assert(false);
 	  }
 
@@ -988,25 +988,25 @@ namespace SBL
     template <class OutputIterator>
     std::pair<OutputIterator, unsigned>
     T_ANN_metric_space_proximity_tree<DistanceFunction, SplitterFunction>::
-    k_nearest_neighbors(unsigned k, const Point& p, OutputIterator out)const
+    k_nearest_neighbors(unsigned k, const Point& p, bool self_allowed, OutputIterator out)const
     {
       if(!this->is_split_bucket())
-	return this->k_nearest_neighbors_in_bucket(k, p, out);
+	return this->k_nearest_neighbors_in_bucket(k, p, self_allowed, out);
       else
-	return this->k_nearest_neighbors_in_sons(k, p, out);
+	return this->k_nearest_neighbors_in_sons(k, p, self_allowed, out);
     }
 
     template<class DistanceFunction, class SplitterFunction>
     template <class OutputIterator>
     OutputIterator
     T_ANN_metric_space_proximity_tree<DistanceFunction, SplitterFunction>::
-    range_nearest_neighbors(const Point& p, OutputIterator out)const
+    range_nearest_neighbors(const Point& p, bool self_allowed, OutputIterator out)const
     {
       if(this->is_split_bucket())
 	switch(this->m_splitter(p))
 	  {
-	  case Splitter::LEFT : return this->m_left_son->range_nearest_neighbors(p, out); break;
-	  case Splitter::RIGHT: return this->m_right_son->range_nearest_neighbors(p, out); break;
+	  case Splitter::LEFT : return this->m_left_son->range_nearest_neighbors(p, self_allowed, out); break;
+	  case Splitter::RIGHT: return this->m_right_son->range_nearest_neighbors(p, self_allowed, out); break;
 	  default             : assert(false);
 	  }
       else
@@ -1014,9 +1014,12 @@ namespace SBL
 	      it = this->m_bucket.begin(); it != this->m_bucket.end(); it++)
 	  {
 	    FT d = this->get_distance(p, *it);
-	    CGAL::Uncertain<bool> b1(d == 0);
-	    if(b1.is_certain() && b1)
-	      continue;
+	    if(!self_allowed)
+	      {
+		CGAL::Uncertain<bool> b1(d == 0);
+		if(b1.is_certain() && b1)
+		  continue;
+	      }
 	    CGAL::Uncertain<bool> b2(d <= Self::s_range);
 	    if(b2.is_certain() && b2)
 	      {
@@ -1031,13 +1034,13 @@ namespace SBL
     template<class DistanceFunction, class SplitterFunction>
     const typename DistanceFunction::Point&
     T_ANN_metric_space_proximity_tree<DistanceFunction, SplitterFunction>::
-    operator()(const Point& p)const
+    operator()(const Point& p, bool self_allowed)const
     {
       if(this->is_split_bucket())
 	switch(this->m_splitter(p))
 	  {
-	  case Splitter::LEFT : return (*this->m_left_son)(p); break;
-	  case Splitter::RIGHT: return (*this->m_right_son)(p); break;
+	  case Splitter::LEFT : return (*this->m_left_son)(p, self_allowed); break;
+	  case Splitter::RIGHT: return (*this->m_right_son)(p, self_allowed); break;
 	  default             : assert(false);
 	  }
       else
@@ -1046,13 +1049,16 @@ namespace SBL
 	  typename Point_container::const_iterator min_it = it;
 	  FT min = this->get_distance(p, *min_it);
 	  it++;
-	  //do not take the point itself, if possible
-	  CGAL::Uncertain<bool> b1(min == 0);
-	  if(b1.is_certain() && b1 && it != this->m_bucket.end())
+	  if(!self_allowed)
 	    {
-	      min_it = it;
-	      min = this->get_distance(p, *min_it);
-	      it++;
+	      //do not take the point itself, if possible
+	      CGAL::Uncertain<bool> b1(min == 0);
+	      if(b1.is_certain() && b1 && it != this->m_bucket.end())
+		{
+		  min_it = it;
+		  min = this->get_distance(p, *min_it);
+		  it++;
+		}
 	    }
 	  for(; it != this->m_bucket.end(); it++)
 	    {
@@ -1076,12 +1082,12 @@ namespace SBL
     template <class OutputIterator>
     OutputIterator
     T_ANN_metric_space_proximity_tree<DistanceFunction, SplitterFunction>::
-    operator()(const Point& p, OutputIterator out)const
+    operator()(const Point& p, bool self_allowed, OutputIterator out)const
     {
       switch(Self::s_query_type)
 	{
-	case ANN_BY_K    : out = this->k_nearest_neighbors(Self::get_number_of_neighbors(), p, out).first; break;
-	case ANN_BY_RANGE: out = this->range_nearest_neighbors(p, out); break;
+	case ANN_BY_K    : out = this->k_nearest_neighbors(Self::get_number_of_neighbors(), p, self_allowed, out).first; break;
+	case ANN_BY_RANGE: out = this->range_nearest_neighbors(p, self_allowed, out); break;
 	}
       return out;
     }

@@ -186,7 +186,8 @@ public:
     if (init()){
       u = record_sample(p);
     }
-    
+    assert(select.is_existing(p));
+
     //add the q node in the minima graph
     v = record_sample(q);
 	
