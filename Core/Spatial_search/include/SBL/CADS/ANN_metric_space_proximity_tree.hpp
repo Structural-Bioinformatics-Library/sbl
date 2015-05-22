@@ -1063,9 +1063,12 @@ namespace SBL
 	  for(; it != this->m_bucket.end(); it++)
 	    {
 	      FT dist = this->get_distance(p, *it);
-	      CGAL::Uncertain<bool> b2(dist == 0);
-	      if(b2.is_certain() && b2)
-		continue;
+	      if(!self_allowed)
+		{
+		  CGAL::Uncertain<bool> b2(dist == 0);
+		  if(b2.is_certain() && b2)
+		    continue;
+		}
 	      CGAL::Uncertain<bool> b3(dist < min);
 	      if(b3.is_certain() && b3)
 		{
