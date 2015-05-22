@@ -83,13 +83,13 @@ public:
     if(m_nn_query->get_number_of_points() == 0)
       return false;
 
-    EL_sample q = (*m_nn_query)(p);
+    EL_sample q = (*m_nn_query)(p, true);
 
     if(p == q)
       return true;
 
-    assert(SBL::Models::get_sample(p).has_height());
-    if(SBL::Models::get_sample(q).has_height())
+    //    assert(SBL::Models::get_sample(p).has_height());
+    if(SBL::Models::get_sample(p).has_height() && SBL::Models::get_sample(q).has_height())
       {
 	FT delta = SBL::Models::get_sample(p).get_height() - SBL::Models::get_sample(q).get_height();
 	if(delta < 0)
@@ -99,22 +99,7 @@ public:
       }
 
     CGAL::Uncertain<bool> b1(m_nn_query->get_distance(p, q) <= 1e-3);
-    if(!SBL::Models::get_sample(q).has_height())
-      return !b1.is_certain() || b1;
-
-    assert(SBL::Models::get_sample(q).has_height());
-
-
-    // if(!((b1.is_certain() && b1) || (b2.is_certain() && b2)))
-    //   {
-    // 	(*this->m_log) << "compare energies: " << std::setprecision(10) << SBL::Models::get_sample(p).get_height() << " vs " << SBL::Models::get_sample(q).get_height() << std::endl;
-    // 	(*this->m_log) << "delta: " << delta << " vs " << 1e-3 << std::endl;
-    // 	(*this->m_log) << "is existing related to energy ? " << (b2.is_certain() && b2) << std::endl;
-    // 	(*this->m_log) << "is existing ? " << ((b1.is_certain() && b1) || (b2.is_certain() && b2)) << std::endl;
-    //   }
-    
-   
-    return (b1.is_certain() && b1);
+    return !b1.is_certain() || b1;
   }
     
   inline void update_query(EL_sample& p){
@@ -167,7 +152,7 @@ public:
     if(!this->m_is_initialized)
       this->load_init_points();
 
-    EL_sample nn = (*m_nn_query)(p_rand);
+    EL_sample nn = (*m_nn_query)(p_rand, false);
 
     std::vector<EL_sample> neighbours;
 
@@ -560,13 +545,13 @@ public:
     if (m_current_mode == BH){
       m_nb_select_bh++;
       if (s_nb_switch_rrt == m_nb_select_bh){
+	std::cout<<"UPDATING MODE TO RRT"<<std::endl;
 	update_mode(RRT);
 	m_nb_select_bh = 0 ;
       }
     }
     else if (m_current_mode == RRT){
-      
-      //*Base_BH::m_log<<"Switching to TRRT"<<s_nb_switch_rrt<<std::endl;
+      std::cout << "UPDATING MODE TO BH" << std::endl;
        update_mode(BH);
     }
       
@@ -582,7 +567,6 @@ public:
   }
 
   inline EL_sample set_init_point(const std::vector<FT>& coords){
-
     Base_RRT::set_init_point(coords);
     return Base_BH::set_init_point(coords);
 
@@ -599,10 +583,7 @@ public:
     return Base_RRT::check_options(message) && Base_BH::check_options(message);
   }
   inline bool is_existing(EL_sample& p){
-    if(m_current_mode == RRT)
-      return Base_RRT::is_existing(p);
-    else
-      return Base_BH::is_existing(p);
+    return Base_RRT::is_existing(p) || Base_BH::is_existing(p);
   }
   
   inline const EL_sample& get_last_generated_sample(void)const
@@ -630,10 +611,14 @@ public:
       if (s_nb_switch_rrt == m_nb_select_bh){
 	update_mode(RRT);
 	m_nb_select_bh = 0 ;
-	}*/
+	}*/    
+
       p = Base_BH::operator()();
 
-      }
+      //for the first sample, in case of multi-init, RRT was not initialized...
+      if(!Base_RRT::m_is_initialized)
+	Base_RRT::load_init_points();
+    }
 
     return p;
   }
@@ -653,129 +638,129 @@ public:
 
 };
 
-template <class PointD, class SampleGenerator, class NNQuery>
-class T_Sample_selector_for_stratified_RRT{
-public:
-  typedef NNQuery                                           NN_query;
-  typedef SampleGenerator                                   Sample_generator;
-  typedef typename Sample_generator::EL_sample          EL_sample;
-  typedef T_Sample_selector_for_RRT<PointD, Sample_generator, NN_query>            Sample_selector_for_RRT;
+// template <class PointD, class SampleGenerator, class NNQuery>
+// class T_Sample_selector_for_stratified_RRT{
+// public:
+//   typedef NNQuery                                           NN_query;
+//   typedef SampleGenerator                                   Sample_generator;
+//   typedef typename Sample_generator::EL_sample          EL_sample;
+//   typedef T_Sample_selector_for_RRT<PointD, Sample_generator, NN_query>            Sample_selector_for_RRT;
              
-  typedef typename NNQuery::Distance::FT                 FT;
+//   typedef typename NNQuery::Distance::FT                 FT;
 
-protected: 
+// protected: 
 
-  std::vector<Sample_selector_for_RRT*> m_sample_selectors;
+//   std::vector<Sample_selector_for_RRT*> m_sample_selectors;
 
-  unsigned int m_current_layer;
+//   unsigned int m_current_layer;
 
-  Sample_generator* m_sample_gen;
+//   Sample_generator* m_sample_gen;
   
-  bool          m_verbose;
-  std::ostream* m_log;
+//   bool          m_verbose;
+//   std::ostream* m_log;
 
 
-public:
+// public:
 
-  T_Sample_selector_for_stratified_RRT(unsigned nb_selectors = 2)
-    : m_sample_selectors(nb_selectors, NULL),
-      m_current_layer(1),
-      m_sample_gen(NULL)
+//   T_Sample_selector_for_stratified_RRT(unsigned nb_selectors = 2)
+//     : m_sample_selectors(nb_selectors, NULL),
+//       m_current_layer(1),
+//       m_sample_gen(NULL)
       
-  { 
-    for(unsigned i = 0; i < m_sample_selectors.size(); i++)
-      m_sample_selectors[i] = new Sample_selector_for_RRT();
-    assert(nb_selectors > 1);
-  }
-  ~T_Sample_selector_for_stratified_RRT()
-  {
-    for(unsigned i = 0; i < m_sample_selectors.size(); i++)
-      delete m_sample_selectors[i];
-    m_sample_selectors.clear();
-  }
+//   { 
+//     for(unsigned i = 0; i < m_sample_selectors.size(); i++)
+//       m_sample_selectors[i] = new Sample_selector_for_RRT();
+//     assert(nb_selectors > 1);
+//   }
+//   ~T_Sample_selector_for_stratified_RRT()
+//   {
+//     for(unsigned i = 0; i < m_sample_selectors.size(); i++)
+//       delete m_sample_selectors[i];
+//     m_sample_selectors.clear();
+//   }
 
-  inline void set_log(bool verbose, std::ostream& log) {m_verbose = verbose; m_log = & log;}
+//   inline void set_log(bool verbose, std::ostream& log) {m_verbose = verbose; m_log = & log;}
 
 
-  inline FT get_delta(){
-    assert(m_current_layer < m_sample_selectors.size());
-    return m_sample_selectors[m_current_layer]->get_delta();
-  }
-  inline void init_query(){
-    for (unsigned i = 0; i < m_sample_selectors.size(); i++)  
-      m_sample_selectors[i]->init_query();
-  }
-  inline void set_sample_gen(Sample_generator& sample_gen){
-    m_sample_gen = &sample_gen;
-    for (unsigned i = 0; i < m_sample_selectors.size(); i++) m_sample_selectors[i]->set_sample_gen(*m_sample_gen);
-  }
-  inline const EL_sample& get_last_generated_sample(void)const
-  {
-    return m_sample_selectors[m_current_layer]->get_last_generated_sample();
-  }
-  inline void set_options(boost::program_options::options_description& options)const
-  {
-    m_sample_selectors[0]->set_options(options);
-  }
-  inline bool check_options(std::string& message)const
-  {
-    return m_sample_selectors[0]->check_options(message);
-  }
-  // inline void update(EL_sample& p_quenched, unsigned layer  EL_sample& p){
-  //   assert(m_current_layer < m_sample_selectors.size());
-  //   m_sample_selectors[m_current_layer].update(p);
-  //   (*this->m_log) << p_quenched.get_point() << std::endl;
-  //   m_sample_selectors[0].update(p_quenched);
-  //   if (m_current_layer + 1 < m_sample_selectors.size()) m_current_layer ++;
-  //   else m_current_layer = 0;
+//   inline FT get_delta(){
+//     assert(m_current_layer < m_sample_selectors.size());
+//     return m_sample_selectors[m_current_layer]->get_delta();
+//   }
+//   inline void init_query(){
+//     for (unsigned i = 0; i < m_sample_selectors.size(); i++)  
+//       m_sample_selectors[i]->init_query();
+//   }
+//   inline void set_sample_gen(Sample_generator& sample_gen){
+//     m_sample_gen = &sample_gen;
+//     for (unsigned i = 0; i < m_sample_selectors.size(); i++) m_sample_selectors[i]->set_sample_gen(*m_sample_gen);
+//   }
+//   inline const EL_sample& get_last_generated_sample(void)const
+//   {
+//     return m_sample_selectors[m_current_layer]->get_last_generated_sample();
+//   }
+//   inline void set_options(boost::program_options::options_description& options)const
+//   {
+//     m_sample_selectors[0]->set_options(options);
+//   }
+//   inline bool check_options(std::string& message)const
+//   {
+//     return m_sample_selectors[0]->check_options(message);
+//   }
+//   // inline void update(EL_sample& p_quenched, unsigned layer  EL_sample& p){
+//   //   assert(m_current_layer < m_sample_selectors.size());
+//   //   m_sample_selectors[m_current_layer].update(p);
+//   //   (*this->m_log) << p_quenched.get_point() << std::endl;
+//   //   m_sample_selectors[0].update(p_quenched);
+//   //   if (m_current_layer + 1 < m_sample_selectors.size()) m_current_layer ++;
+//   //   else m_current_layer = 0;
 
-  //   (*this->m_log)<<"Current layer"<<m_current_layer<<std::endl;
-  // }
+//   //   (*this->m_log)<<"Current layer"<<m_current_layer<<std::endl;
+//   // }
 
-  inline bool is_existing(EL_sample& p)const{
-    // (*this->m_log) << "LAYER: " << m_current_layer << std::endl;
-    return m_sample_selectors[m_current_layer]->is_existing(p);
-  }
+//   inline bool is_existing(EL_sample& p)const{
+//     // (*this->m_log) << "LAYER: " << m_current_layer << std::endl;
+//     return m_sample_selectors[m_current_layer]->is_existing(p);
+//   }
 
-  inline bool is_existing(EL_sample& p, unsigned layer)const{
-    assert(layer < m_sample_selectors.size());
-    // (*this->m_log) << "LAYER: " << layer << std::endl;
-    return m_sample_selectors[layer]->is_existing(p);
-  }
+//   inline bool is_existing(EL_sample& p, unsigned layer)const{
+//     assert(layer < m_sample_selectors.size());
+//     // (*this->m_log) << "LAYER: " << layer << std::endl;
+//     return m_sample_selectors[layer]->is_existing(p);
+//   }
 
-  inline void update_query(EL_sample& p, unsigned layer){
-    assert(layer < m_sample_selectors.size());
-    assert(!this->is_existing(p, layer));
-    m_sample_selectors[layer]->update_query(p);
-  }
-  inline void update_layer(unsigned layer){
-    assert(layer < m_sample_selectors.size());
-    m_current_layer = layer;
-    m_sample_selectors[layer]->load_init_points();
-  }
-  inline Sample_selector_for_RRT& operator[](unsigned i){
-    assert(i < m_sample_selectors.size());
-    // (*this->m_log)<<"get delta current layer: " <<i<<std::endl;
-    //TODO: constructe the sample selectors before (as we said, with a vector of pointers, or with a list of selectors...)
-    return *m_sample_selectors[i];
-  }
+//   inline void update_query(EL_sample& p, unsigned layer){
+//     assert(layer < m_sample_selectors.size());
+//     assert(!this->is_existing(p, layer));
+//     m_sample_selectors[layer]->update_query(p);
+//   }
+//   inline void update_layer(unsigned layer){
+//     assert(layer < m_sample_selectors.size());
+//     m_current_layer = layer;
+//     m_sample_selectors[layer]->load_init_points();
+//   }
+//   inline Sample_selector_for_RRT& operator[](unsigned i){
+//     assert(i < m_sample_selectors.size());
+//     // (*this->m_log)<<"get delta current layer: " <<i<<std::endl;
+//     //TODO: constructe the sample selectors before (as we said, with a vector of pointers, or with a list of selectors...)
+//     return *m_sample_selectors[i];
+//   }
 
-  inline EL_sample operator()(){
-    assert(m_current_layer < m_sample_selectors.size());
-    return (*m_sample_selectors[m_current_layer])();
-  }
-    //Serialization
+//   inline EL_sample operator()(){
+//     assert(m_current_layer < m_sample_selectors.size());
+//     return (*m_sample_selectors[m_current_layer])();
+//   }
+//     //Serialization
       
-  public:
+//   public:
 
-  friend class access;
+//   friend class access;
 
-  template <class Archive>
-  inline void serialize(Archive& ar, const unsigned BOOST_PFTO int version)
-  {
-    ar & boost::serialization::make_nvp("selectors", m_sample_selectors);      
-  }
-};
+//   template <class Archive>
+//   inline void serialize(Archive& ar, const unsigned BOOST_PFTO int version)
+//   {
+//     ar & boost::serialization::make_nvp("selectors", m_sample_selectors);      
+//   }
+// };
 
 template <class PointD, class SampleGenerator,class NNQuery>
 unsigned T_Sample_selector_for_RRT_BH<PointD, SampleGenerator, NNQuery>::s_nb_switch_rrt = 10;

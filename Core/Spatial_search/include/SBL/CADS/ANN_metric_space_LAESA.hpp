@@ -203,16 +203,16 @@ namespace SBL
 
     public:
 
-      inline const Point& operator()(const Point& query);
+      inline const Point& operator()(const Point& query, bool self_allowed);
 
       template <class OutputIterator>
-      inline OutputIterator operator()(const Point& query, OutputIterator out);
+      inline OutputIterator operator()(const Point& query, bool self_allowed, OutputIterator out);
 
       template <class OutputIterator>
-      inline OutputIterator operator()(const Point& query, unsigned k, OutputIterator out);
+      inline OutputIterator operator()(const Point& query, unsigned k, bool self_allowed, OutputIterator out);
 
       template <class OutputIterator>
-      inline OutputIterator operator()(const Point& query, const FT& range, OutputIterator out);
+      inline OutputIterator operator()(const Point& query, const FT& range, bool self_allowed, OutputIterator out);
 
       //Accessors
 
@@ -347,32 +347,32 @@ namespace SBL
 
       inline void collect_lower_bounds(unsigned query_index, unsigned pivot_index, Lower_bound_container& lower_bounds);
 
-      inline unsigned nearest_neighbor_naive(unsigned query_index);
+      inline unsigned nearest_neighbor_naive(unsigned query_index, bool self_allowed);
 
       inline unsigned nearest_neighbor(unsigned query_index, unsigned pivot_index,
-				       Lower_bound_container& lower_bounds);
+				       Lower_bound_container& lower_bounds, bool self_allowed);
 
       inline unsigned nearest_neighbors_naive(unsigned query_index, 
-					      Sorted_neighbors_container& sorted_knn);
+					      Sorted_neighbors_container& sorted_knn, bool self_allowed);
 
       inline unsigned nearest_neighbors(unsigned query_index, unsigned pivot_index,
 					Lower_bound_container& lower_bounds,
-					Sorted_neighbors_container& sorted_knn);
+					Sorted_neighbors_container& sorted_knn, bool self_allowed);
 
-      inline unsigned nearest_neighbor_of_index(unsigned query_index, unsigned recompute_pivots = 0);
+      inline unsigned nearest_neighbor_of_index(unsigned query_index, bool self_allowed, unsigned recompute_pivots = 0);
 
-      inline const Point& nearest_neighbor_of_point(const Point& query, unsigned recompute_pivots = 0);
+      inline const Point& nearest_neighbor_of_point(const Point& query, bool self_allowed, unsigned recompute_pivots = 0);
 
       template <class OutputIterator>
-      inline OutputIterator k_nearest_neighbors_of_index(unsigned query_index, unsigned k, OutputIterator out, unsigned recompute_pivots = 0);
+      inline OutputIterator k_nearest_neighbors_of_index(unsigned query_index, unsigned k, bool self_allowed, OutputIterator out, unsigned recompute_pivots = 0);
       template <class OutputIterator>
-      inline OutputIterator k_nearest_neighbors_of_point(const Point& query, unsigned k, OutputIterator out, unsigned recompute_pivots = 0);
+      inline OutputIterator k_nearest_neighbors_of_point(const Point& query, unsigned k, bool self_allowed, OutputIterator out, unsigned recompute_pivots = 0);
 
       //This has to be moved in a RNN instead of KNN
       template <class OutputIterator>
-      inline OutputIterator nearest_neighbors_by_range_of_index(unsigned query_index, const FT& range, OutputIterator out, unsigned recompute_pivots = 0);
+      inline OutputIterator nearest_neighbors_by_range_of_index(unsigned query_index, const FT& range, bool self_allowed, OutputIterator out, unsigned recompute_pivots = 0);
       template <class OutputIterator>
-      inline OutputIterator nearest_neighbors_by_range_of_point(const Point& query, const FT& range, OutputIterator out, unsigned recompute_pivots = 0);
+      inline OutputIterator nearest_neighbors_by_range_of_point(const Point& query, const FT& range, bool self_allowed, OutputIterator out, unsigned recompute_pivots = 0);
 
     };
 
@@ -445,21 +445,21 @@ namespace SBL
     template<class GetDistance, bool ExcludedPivots>
     const typename GetDistance::Point&
     T_ANN_metric_space_LAESA<GetDistance, ExcludedPivots>::
-    operator()(const Point& query)
+    operator()(const Point& query, bool self_allowed)
     {
-      return this->nearest_neighbor_of_point(query);
+      return this->nearest_neighbor_of_point(query, self_allowed);
     }
 
     template<class GetDistance, bool ExcludedPivots>
     template <class OutputIterator>
     OutputIterator
     T_ANN_metric_space_LAESA<GetDistance, ExcludedPivots>::
-    operator()(const Point& query, OutputIterator out)
+    operator()(const Point& query, bool self_allowed, OutputIterator out)
     {
       switch(this->m_query_type)
 	{
-	case ANN_BY_K    : return this->k_nearest_neighbors_of_point(query, this->m_number_of_neighbors, out);
-	case ANN_BY_RANGE: return this->nearest_neighbors_by_range_of_point(query, this->m_range, out);
+	case ANN_BY_K    : return this->k_nearest_neighbors_of_point(query, this->m_number_of_neighbors, self_allowed, out);
+	case ANN_BY_RANGE: return this->nearest_neighbors_by_range_of_point(query, this->m_range, self_allowed, out);
 	default          : assert(false);
 	}
     }
@@ -468,18 +468,18 @@ namespace SBL
     template <class OutputIterator>
     OutputIterator
     T_ANN_metric_space_LAESA<GetDistance, ExcludedPivots>::
-    operator()(const Point& query, const FT& range, OutputIterator out)
+    operator()(const Point& query, const FT& range, bool self_allowed, OutputIterator out)
     {
-      return this->nearest_neighbors_by_range_of_point(query, this->m_range, out);
+      return this->nearest_neighbors_by_range_of_point(query, this->m_range, self_allowed, out);
     }
 
     template<class GetDistance, bool ExcludedPivots>
     template <class OutputIterator>
     OutputIterator
     T_ANN_metric_space_LAESA<GetDistance, ExcludedPivots>::
-    operator()(const Point& query, unsigned k,  OutputIterator out)
+    operator()(const Point& query, unsigned k, bool self_allowed,  OutputIterator out)
     {
-      return this->k_nearest_neighbors_of_point(query, k, out);
+      return this->k_nearest_neighbors_of_point(query, k, self_allowed, out);
     }
 
     template<class GetDistance, bool ExcludedPivots>
@@ -864,7 +864,7 @@ namespace SBL
 
     template<class GetDistance, bool ExcludedPivots>
     unsigned T_ANN_metric_space_LAESA<GetDistance, ExcludedPivots>::
-    nearest_neighbor_naive(unsigned query_index)
+    nearest_neighbor_naive(unsigned query_index, bool self_allowed)
     {  
       //if less than two points, it is this point
       if(this->m_points.size() <= 1)
@@ -877,6 +877,8 @@ namespace SBL
 	  if(i != query_index)
 	    {
 	      FT d = this->get_distance_from_indices(query_index, i);
+	      if(!self_allowed && d == 0)
+		continue;
 	      if(min < 0 || d < min)
 		{
 		  min = d;
@@ -888,7 +890,7 @@ namespace SBL
 
     template<class GetDistance, bool ExcludedPivots>
     unsigned T_ANN_metric_space_LAESA<GetDistance, ExcludedPivots>::
-    nearest_neighbor(unsigned query_index, unsigned pivot_index, Lower_bound_container& lower_bounds)
+    nearest_neighbor(unsigned query_index, unsigned pivot_index, Lower_bound_container& lower_bounds, bool self_allowed)
     {  
       unsigned min_index = this->m_pivots[pivot_index];
       FT min_distance = this->get_distance_from_indices(min_index, query_index);
@@ -903,7 +905,7 @@ namespace SBL
 	    {
 	      FT distance = this->get_distance_from_indices(query_index, pair.second);
 	      //if the same point, we do not want it.
-	      if(distance == 0)
+	      if(!self_allowed && distance == 0)
 		continue;
 	      if(distance < min_distance)
 		{
@@ -919,11 +921,15 @@ namespace SBL
     template<class GetDistance, bool ExcludedPivots>
     unsigned T_ANN_metric_space_LAESA<GetDistance, ExcludedPivots>::
     nearest_neighbors_naive(unsigned query_index,
-			    Sorted_neighbors_container& sorted_knn)
+			    Sorted_neighbors_container& sorted_knn, bool self_allowed)
     {  
       for(unsigned i = 0; i < this->m_points.size(); i++)
 	if(i != query_index)
-	  sorted_knn.push(std::make_pair(this->get_distance_from_indices(query_index, i), i));
+	  {
+	    FT distance = this->get_distance_from_indices(query_index, i);
+	    if(self_allowed || distance > 0)
+	      sorted_knn.push(std::make_pair(distance, i));
+	  }
       return sorted_knn.size();
     }
 
@@ -931,7 +937,7 @@ namespace SBL
     unsigned T_ANN_metric_space_LAESA<GetDistance, ExcludedPivots>::
     nearest_neighbors(unsigned query_index, unsigned pivot_index, 
 		      Lower_bound_container& lower_bounds,
-		      Sorted_neighbors_container& sorted_knn)
+		      Sorted_neighbors_container& sorted_knn, bool self_allowed)
     {  
       unsigned min_index = this->m_pivots[pivot_index];
 
@@ -951,7 +957,7 @@ namespace SBL
 	    {
 	      FT distance = this->get_distance_from_indices(query_index, point_index);
 	      //if the same point, we do not want it.
-	      if(distance == 0)
+	      if(!self_allowed && distance == 0)
 		continue;
 	      sorted_knn.push(std::make_pair(distance, point_index));
 	      if(distance < min_distance)
@@ -968,13 +974,13 @@ namespace SBL
 
     template<class GetDistance, bool ExcludedPivots>
     unsigned T_ANN_metric_space_LAESA<GetDistance, ExcludedPivots>::
-    nearest_neighbor_of_index(unsigned query_index, unsigned recompute_pivots)
+    nearest_neighbor_of_index(unsigned query_index, bool self_allowed, unsigned recompute_pivots)
     {  
       if(recompute_pivots > 0)
 	this->reset(recompute_pivots);
     
       if(this->m_pivots.empty())
-	return this->nearest_neighbor_naive(query_index);
+	return this->nearest_neighbor_naive(query_index, self_allowed);
 
       //Step 1
       unsigned pivot_index = this->get_nearest_pivot(query_index);
@@ -985,16 +991,16 @@ namespace SBL
       this->collect_lower_bounds(query_index, pivot_index, lower_bounds);
 
       //Step 3
-      return this->nearest_neighbor(query_index, pivot_index, lower_bounds);
+      return this->nearest_neighbor(query_index, pivot_index, lower_bounds, self_allowed);
     }
 
     template<class GetDistance, bool ExcludedPivots>
     const typename GetDistance::Point&
     T_ANN_metric_space_LAESA<GetDistance, ExcludedPivots>::
-    nearest_neighbor_of_point(const Point& query, unsigned recompute_pivots)
+    nearest_neighbor_of_point(const Point& query, bool self_allowed, unsigned recompute_pivots)
     {  
       unsigned query_index = this->add_new_point(query);
-      const Point& nn = (*this)[this->nearest_neighbor_of_index(query_index, recompute_pivots)];
+      const Point& nn = (*this)[this->nearest_neighbor_of_index(query_index, self_allowed, recompute_pivots)];
       this->remove_last_point();
       return nn;
     }
@@ -1002,7 +1008,7 @@ namespace SBL
     template<class GetDistance, bool ExcludedPivots>
     template <class OutputIterator>
     OutputIterator T_ANN_metric_space_LAESA<GetDistance, ExcludedPivots>::
-    k_nearest_neighbors_of_index(unsigned query_index, unsigned k, OutputIterator out, unsigned recompute_pivots)
+    k_nearest_neighbors_of_index(unsigned query_index, unsigned k, bool self_allowed, OutputIterator out, unsigned recompute_pivots)
     {
       if(recompute_pivots > 0)
 	this->reset(recompute_pivots);
@@ -1022,7 +1028,7 @@ namespace SBL
 	  this->collect_lower_bounds(query_index, pivot_index, lower_bounds);
       
 	  //Step 3
-	  this->nearest_neighbors(query_index, pivot_index, lower_bounds, sorted_knn);
+	  this->nearest_neighbors(query_index, pivot_index, lower_bounds, sorted_knn, self_allowed);
 	}
 
       //Step 4
@@ -1040,11 +1046,11 @@ namespace SBL
     template<class GetDistance, bool ExcludedPivots>
     template <class OutputIterator>
     OutputIterator T_ANN_metric_space_LAESA<GetDistance, ExcludedPivots>::
-    k_nearest_neighbors_of_point(const Point& query, unsigned k, OutputIterator out, unsigned recompute_pivots)
+    k_nearest_neighbors_of_point(const Point& query, unsigned k, bool self_allowed, OutputIterator out, unsigned recompute_pivots)
     {  
       unsigned query_index = this->add_new_point(query);
       std::vector<unsigned> indices;
-      this->k_nearest_neighbors_of_index(query_index, k, std::back_inserter(indices), recompute_pivots);
+      this->k_nearest_neighbors_of_index(query_index, k, self_allowed, std::back_inserter(indices), recompute_pivots);
       for(unsigned i = 0; i < indices.size(); i++)
 	{  
 	  *out = (*this)[indices[i] ];
@@ -1058,7 +1064,7 @@ namespace SBL
     template<class GetDistance, bool ExcludedPivots>
     template <class OutputIterator>
     OutputIterator T_ANN_metric_space_LAESA<GetDistance, ExcludedPivots>::
-    nearest_neighbors_by_range_of_index(unsigned query_index, const FT& range, OutputIterator out, unsigned recompute_pivots)
+    nearest_neighbors_by_range_of_index(unsigned query_index, const FT& range, bool self_allowed, OutputIterator out, unsigned recompute_pivots)
     {
       if(recompute_pivots > 0)
 	this->reset(recompute_pivots);
@@ -1079,7 +1085,7 @@ namespace SBL
 	  this->collect_lower_bounds(query_index, pivot_index, lower_bounds);
       
 	  //Step 3
-	  this->nearest_neighbors(query_index, pivot_index, lower_bounds, sorted_knn);
+	  this->nearest_neighbors(query_index, pivot_index, lower_bounds, sorted_knn, self_allowed);
 	}
 
       //Step 4
@@ -1096,11 +1102,11 @@ namespace SBL
     template<class GetDistance, bool ExcludedPivots>
     template <class OutputIterator>
     OutputIterator T_ANN_metric_space_LAESA<GetDistance, ExcludedPivots>::
-    nearest_neighbors_by_range_of_point(const Point& query, const FT& range, OutputIterator out, unsigned recompute_pivots)
+    nearest_neighbors_by_range_of_point(const Point& query, const FT& range, bool self_allowed, OutputIterator out, unsigned recompute_pivots)
     {  
       unsigned query_index = this->add_new_point(query);
       std::vector<unsigned> indices;
-      this->nearest_neighbors_by_range_of_index(query_index, range, std::back_inserter(indices), recompute_pivots);
+      this->nearest_neighbors_by_range_of_index(query_index, range, self_allowed, std::back_inserter(indices), recompute_pivots);
       for(unsigned i = 0; i < indices.size(); i++)
 	{  
 	  *out = (*this)[indices[i] ];
