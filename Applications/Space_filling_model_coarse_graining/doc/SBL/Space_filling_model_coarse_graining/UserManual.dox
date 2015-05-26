@@ -45,8 +45,8 @@ An  approximation by excess since the union of the
 its volume matches that of the union of the input particles. The shape
 defined by the \sbl_eql{k} balls is sandwiched between the inner and
 outer approximations, whence the name
-<em>interpolated</em>. \toblue{Such an approximation is said
-<em>volume preserving</em>.}
+<em>interpolated</em>. Such an approximation is termed
+<em>volume preserving</em>.
 
 
 As we shall see, volume preserving approximations of atomic models can
@@ -87,11 +87,10 @@ balls used.
    models. 
 
 
-\sbl_begin{remark} We can envision a strategy where one ball would be
-   imposed for the Calpha carbon. This allows defining a covalent
-   structure on the CG model, offering the possibility to compute
-   normal modes, etc.
-\sbl_end{remark}
+\sbl_begin{remark} One could envision a strategy where one ball would
+   be imposed for each \eql{\Calpha} carbon. Doing so would allow
+   defining a covalent structure on the coarse-grain model.
+ \sbl_end{remark}
 
 \li \ballcovorEC (\b C for Constrained) A class of models intermediate
    between \ballcovorEU and \ballcovorEA.  The coarse-graining is
@@ -102,25 +101,23 @@ balls used.
 \subsection sec-ballcovor-goals-hier-CG Hierarchical Coarse Grain Models
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
+\tored{below: change macro}
+
 The aforementioned algorithm can be used iteratively to produce a
 hierarchy of models. For example, in the context of reconstruction by
-data integration, one may build a hierarchy of coarse-to-fine models.
-\toblue{For example, one can use the program \ballcovorEU for
-computing the interpolated approximation of a molecule of 10000 atoms,
-with 1000 balls. The output interpolated approximation can then be
-used as the input of the program \ballcovorET, for computing an
-interpolated approximation with 100 balls. This operations can then be
-repeated again to compute an interpolated approximation of 10 balls,
-resulting on hierarchical CG with 1000, 100 and 10 pseudo-atoms, all
-of them preserving the volume of the input molecule.}
-
-\tored{fc: write a paragraph; cite the recent paper by robinson. we shall also write some 
-C++ code to produce such models}
+data integration \cite aal-iddsda-08, one may build a hierarchy of coarse-to-fine models.
+In a first step, one uses the program \ballcovorEU to compute an
+interpolated approximation of a molecule with N (=10000) atoms, using
+n (=1000) balls. Then, one iteratively feeds the balls of the
+approximation obtained to \ballcovorET to obtain an ever simpler
+approximation of the same volume.  For example, starting with N=10,000
+atoms and selecting at each step 10% of the balls yields models of
+size 1000, 100 and 10.
 
 \section sec-ballcovor-using Using Ballcovor for Coarse Graining a Family of 3D Balls
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-\toblue{This section describes how to use the program \ballcovorET .}
+This section describes how to use the program \ballcovorET.
 
 \subsection sec-ballcovor-using-balls-prereqs Pre-requisites: Volumetric Approximation Schemes
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
@@ -253,8 +250,11 @@ launched as follows:
 \section sec-ballcovor-using-pdb  Using Ballcovor for Coarse Graining Molecules
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-\toblue{This section describes how to use the programs \ballcovorEU and \ballcovorEC in different contexts.}
-Since the algorithms are identical to \ballcovorET, there is no pre-requisite. 
+\tored{fix bla bla}
+
+This section describes how to use the programs \ballcovorEU and
+\ballcovorEC in different contexts.  The pre-requisites being identical to those
+of  \ballcovorET, the reader is referred to section  bla bla.
 
 \subsection sec-ballcovor-using-pdb-input Input: Specifications and Files Types
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
@@ -456,10 +456,10 @@ The computation of the expansion radii without computing the partition
 of the boundary of the input object induced by the Apollonius Voronoi
 diagram is presented in section \ref sec-ballcovor-algos-expansion-radii.}
 
-\toblue{The class T_Space_filling_model_coarse_graining_outer_cover
+The class T_Space_filling_model_coarse_graining_outer_cover
 implements this computation without computing the partition of the
 boundary of the input object induced by the Apollonius Voronoi
-diagram.}
+diagram.
 
 \subsection sec-ballcovor-algos-interp Interpolated Approximation
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
@@ -485,7 +485,7 @@ requires a binary search on \sbl_eql{t\in[0,1]}.  Practically, the binary
 search is stopped when the discrepancy between the volumes is less
 than \sbl_eql{\eps_V=10^{-5}}.
 
-\toblue{The class T_Space_filling_model_coarse_graining_interpolated_cover implements this algorithm.}
+The class T_Space_filling_model_coarse_graining_interpolated_cover implements this algorithm.
 
 \sbl_begin{comment}
 // Problem specification: parameters                               
