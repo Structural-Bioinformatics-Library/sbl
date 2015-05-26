@@ -53,8 +53,11 @@ contributed by a sub-unit strongly correlates with the interface area
 average 10 squared Angstroms \cite jbc-ppiqs-08.}
 
 
-\section sec-bif-using-chains Using \bifEC
+
+\section sec-bif-using-chains Using BIF: Finding Binary Interfaces Between Chains of a Molecule
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+\toblue{This section shows how to use \bifEC.}
 
 \subsection sec-bif-using-chains-prereqs Pre-requisites
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
@@ -69,7 +72,7 @@ representation of the particles of the model, and term an edge <em>
 bicolor</em> provided that its endpoints carry two different primitive
 labels. 
 \sbl_begin{blue}
-Futhermore, if a particle in a mediator is sandwiched
+Furthermore, if a particle in a mediator is sandwiched
 in between two particles with different primitive labels (i.e, there
 is an edge from both partners' particles to the mediator's particle),
 we say that there is a <em> mediated </em> contact between the two partners'
@@ -103,6 +106,11 @@ immunoglobulin-antigen complex 1vfb :
 \verbatim
 sbl-bif-chains-atomic.exe -f data/1vfb.pdb -v -o -l -d results
 \endverbatim
+
+\sbl_begin{options}
+\sbl_program_options_header{\bifEC}
+\sbl_program_option_string{-f,PDB file of the input molecule}
+\sbl_end{options}
 
 \anchor table-bif-chains-input-files
 <center>
@@ -155,8 +163,10 @@ library for drawing the graphs with different embedding.
 </table>
 </center>
 
-\section sec-bif-using-domains Using \bifED
+\section sec-bif-using-domains Using BIF: Finding Binary Interfaces Between Domains of a Molecule
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+\toblue{This section shows how to use \bifED.}
 
 \subsection sec-bif-using-domains-prereqs Pre-requisites
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
@@ -196,6 +206,12 @@ their domains:
 \verbatim
 sbl-bif-domains-atomic.exe -f data/secret-C_elegans-EFF-1.pdb --domain-labels data/secret-C_elegans-EFF-1-partners.txt -v -o -l -d results
 \endverbatim
+
+\sbl_begin{options}
+\sbl_program_options_header{\bifED}
+\sbl_program_option_string{-f,PDB file of the input molecule}
+\sbl_program_option_string{--domain-labels,file specifying the domains of the input molecule}
+\sbl_end{options}
 
 \anchor table-bif-domains-input-files
 <center>
@@ -237,6 +253,8 @@ sbl-bif-domains-atomic.exe -f data/secret-C_elegans-EFF-1.pdb --domain-labels da
 
 \sbl_begin{red}fc: to make this self-contained, I will explain briefly what a mediated interface is\sbl_end{red}
 
+\toblue{mediated contacts have been introduced before, see blue text}
+
 To see how the applications proceed,  assume that:
 
 \li one molecular system has been created for each label,
@@ -246,10 +264,11 @@ chains have been identified.
 
 The  applications perform two tasks:
 
-\li First, for each primitive and mediated interface (by the water
-molecules), the following pieces of information are reported: the
-number of atoms contributed by each partner, the number of water
-molecules sandwiched, and the number of contacts of the three types.
+\li First, for each \toblue{primitive mediated interface (i.e interfaces with
+bicolor and mediated contacts by the water molecules)}, the following
+pieces of information are reported: the number of atoms contributed by
+each partner, the number of water molecules sandwiched, and the number
+of contacts of the three types.
 
 \li Second, a Union-Find algorithm is run on the mediated interfaces,
 so as to identify the connected components between the previous

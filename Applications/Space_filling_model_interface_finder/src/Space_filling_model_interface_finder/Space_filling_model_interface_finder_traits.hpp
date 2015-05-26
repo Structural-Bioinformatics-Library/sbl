@@ -108,32 +108,28 @@ struct T_Space_filling_model_interface_finder_traits;
    \sbl_add_package_main_class{Space_filling_model_interface_finder, T_Space_filling_model_interface_finder_traits,
    Traits class for instantiating the workflow T_Space_filling_model_interface_finder_workflow.,
 
-   \details The three main features that are parametrized are:
+   \details It defines the main types used in the modules of the
+   workflow from the biophysical concepts represented by the template
+   parameters. This design allows to use the same workflow within
+   different biophysical contexts to make new programs. For using the
+   workflow T_Space_filling_model_interface_finder_workflow\, one needs
+   to define:
 
-   \li the type of the input particles (atoms or pseudo-atoms\, see
-   \sbl_ref_package{ParticleTraits})\, defined by the first template
-   argument\,
+   \li what is a particle (atoms or pseudo-atoms)\,
 
-   \li the way to build the input particles from a collection of atoms
-   (in particular when the particles' type is pseudo-atom\, see
-   \sbl_ref_package{ParticleTraits})\, defined by the second template
-   argument\,
+   \li what are the partners (e.g a binary complex\, an IG/Ag complex\, etc.)\,
 
-   \li the types of partner's labels (see
-   \sbl_ref_package{MolecularSystemLabelsTraits})\, defined by the last
-   template argument. It should be either
-   SBL::Models::Chain_label_traits for representing the chain's level\,
-   or SBL::Models::Domain_label_traits for representing the domain's
-   level.
+   \li how to annotate the particles\,
 
-   \tparam AnnotationLoaders It follows the concept \sbl_ref_package{ParticleAnnotator}.
+   \li how to build a particle if non-trivial steps are required (e.g.\, building pseudo-atoms from residues in a protein).
 
-   \tparam ParticleTraitsBase Traits class defining the type of particles (atoms or pseudo-atoms) following the concept \sbl_ref_package{ParticleTraits}.
+   \tparam ParticleTraitsBase Traits class defining the type of particles (atoms or pseudo-atoms) following the concept \sbl_ref_package{ParticleTraits}. It is a base for the class SBL::Models::T_Particle_with_system_label_traits that adds a system's label to each particle.
 
-   \tparam ParticlesBuilder Functor building the particles to be used in the application from the atoms loaded from a PDB file (see \sbl_ref_package{ParticleTraits} for more details).
+   \tparam PartnerLabelsTraits Traits class defining the type of system's labels for the partners following the concept \sbl_ref_package{MolecularSystemLabelsTraits}.
 
-   \tparam PartnerLabelTraits Traits class defining the type of system's labels for the partners following the concept \sbl_ref_package{MolecularSystemLabelsTraits}.
+   \tparam ParticleAnnotator Follow the concept \sbl_ref_package{ParticleAnnotator}.
 
+   \tparam ParticlesBuilder Functor building the input particles\, as defined in the concept \sbl_ref_package{ParticleTraits}.
  }
 */
 template <class ParticleTraitsBase, class PartnerLabelTraits, class ParticleAnnotator, class ParticlesBuilder>
