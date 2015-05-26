@@ -69,6 +69,10 @@ href="http://www.boost.org">Boost</a>.
 
 \subsection install-dependencies-prerequisites-MPFI GMP, MPFR and MPFI
 
+\toblue{MPFI does multiprecision, not boost interval
+arithmetic. however, boost offers multiprecision on intervals through
+mpfi. The question is about portability on Windows of MPFI... do some comments on that}
+
 These libraries provide classes and algorithms for arithmetic purposes:
 
 \li  <a href="http://gmplib.org">GMP</a> is a library for arbitrary precision arithmetic,

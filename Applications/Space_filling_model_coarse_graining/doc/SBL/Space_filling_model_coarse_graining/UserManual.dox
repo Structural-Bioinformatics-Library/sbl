@@ -101,8 +101,6 @@ balls used.
 \subsection sec-ballcovor-goals-hier-CG Hierarchical Coarse Grain Models
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-\tored{below: change macro}
-
 The aforementioned algorithm can be used iteratively to produce a
 hierarchy of models. For example, in the context of reconstruction by
 data integration \cite aal-iddsda-08, one may build a hierarchy of coarse-to-fine models.
@@ -250,11 +248,9 @@ launched as follows:
 \section sec-ballcovor-using-pdb  Using Ballcovor for Coarse Graining Molecules
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-\tored{fix bla bla}
-
 This section describes how to use the programs \ballcovorEU and
-\ballcovorEC in different contexts.  The pre-requisites being identical to those
-of  \ballcovorET, the reader is referred to section  bla bla.
+\ballcovorEC in different contexts. The pre-requisites being identical to those
+of \ballcovorET, the reader is referred to section \ref sec-ballcovor-using-balls-prereqs .
 
 \subsection sec-ballcovor-using-pdb-input Input: Specifications and Files Types
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
@@ -346,8 +342,6 @@ also provide functions to answer the following two types of questions:
 In this section, we sketch the algorithms used to compute the three
 geometric approximations.
 
-\todo{Tom: we need to find a way to insert pseudo-code, see below}
- 
 \subsection sec-ballcovor-algos-inner Inner Approximation
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
@@ -430,7 +424,7 @@ following generalized distance \cite bwy-cvd-06 :
 
 
 \anchor eq-apollonius-distance
-\sbl_eql{\delta_i(p) = \sbl_vvnorm{p-c_i} - r_i}.
+\sbl_eqlc{\delta_i(p) = \sbl_vvnorm{p-c_i} - r_i}.
 
 Note that the Apollonius distance is merely the Euclidean distance to
 the sphere \sbl_eql{S_i} bounding \sbl_eql{B_i}.  For each ball \sbl_eql{B_i} of
@@ -444,7 +438,7 @@ If this restriction is non empty, we define the expansion radius
 
 
 \anchor eq-expansion-radius
-\sbl_eql{r_i^+ = \max_{p\in \partial\domainO\cap \vorCellApo{B_i}  \text{ and } p\not\in\domainS} \delta_i(p)}
+\sbl_eqlc{r_i^+ = \max_{p\in \partial\domainO\cap \vorCellApo{B_i}  \text{ and } p\not\in\domainS} \delta_i(p)}
 
 If this restriction is empty, the expansion radius is set to the
 original radius, that is \sbl_eql{r_i^+ = r_i}.  Expanding each ball of
