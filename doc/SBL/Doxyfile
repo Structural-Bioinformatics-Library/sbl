@@ -2013,11 +2013,10 @@ ALIASES                += "compatchE=\sbl_exe{sbl-compatch.exe}"
 ALIASES                += "sfmballcovor=\sbl_ref_package{Space_filling_model_coarse_graining}"
 
 #Names of the programs
-ALIASES                += "ballcovorET=\sbl_exe{ballcovor-txt.exe}"
-ALIASES                += "ballcovorEM=\sbl_exe{ballcovor-pdb-M.exe}"
-ALIASES                += "ballcovorEU=\sbl_exe{ballcovor-pdb-U.exe}"
-ALIASES                += "ballcovorEA=\sbl_exe{ballcovor-pdb-A.exe}"
-ALIASES                += "ballcovorEC=\sbl_exe{ballcovor-pdb-C.exe}"
+ALIASES                += "ballcovorET=\sbl_exe{sbl-ballcovor-txt.exe}"
+ALIASES                += "ballcovorEU=\sbl_exe{sbl-ballcovor-pdb-U.exe}"
+ALIASES                += "ballcovorEA=\sbl_exe{sbl-ballcovor-pdb-A.exe}"
+ALIASES                += "ballcovorEC=\sbl_exe{sbl-ballcovor-pdb-C.exe}"
 
 # PALSE
 ########################################

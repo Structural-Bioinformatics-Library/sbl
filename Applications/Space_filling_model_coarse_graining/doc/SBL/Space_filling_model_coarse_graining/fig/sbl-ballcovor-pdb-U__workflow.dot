@@ -1,5 +1,5 @@
 digraph G {
-rankdir=LR;
+
 graph [label=< <font color="black"><b>Workflow</b></font> >];
 graph [overlap=false];
 graph [ratio=0.5];
@@ -12,15 +12,15 @@ graph [ratio=0.5];
 6[fontsize=10, label=< <font color="black"><b>Outer Approximation (no loop)</b></font><br/><font color="black">--epsilon-sampling<br align="left"/></font> >, style="dashed"shape="tripleoctagon", URL="\ref SBL::Modules::T_Space_filling_model_outer_approximation_module"];
 7[fontsize=10, label=< <font color="black"><b>AND</b></font>>, shape=triangle, fillcolor=gray, style=filled];
 8[fontsize=10, label=< <font color="black"><b>Interpolated Approximation (no loop)</b></font><br/><font color="black">--epsilon-interpolation<br align="left"/></font> >, style="dashed"shape="tripleoctagon", URL="\ref SBL::Modules::T_Space_filling_model_interpolated_approximation_module"];
-0->2 ;
+0->2
 2->3 [fontsize=10, label="alpha-complex"];
 3->4 [fontsize=10, label="boundary"];
 4->5 [fontsize=10, label="boundary and volume"];
-5->1 ;
+5->1
 5->6 [fontsize=10, label="boundary and inner approximation"];
-6->1 ;
-4->7 ;
-6->7 ;
+6->1
+4->7
+6->7
 7->8 [fontsize=10, label="volume, inner and outer approximations"];
-8->1 ;
+8->1
 }
