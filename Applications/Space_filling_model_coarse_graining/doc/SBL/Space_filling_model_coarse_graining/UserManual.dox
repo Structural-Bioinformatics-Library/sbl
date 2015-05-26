@@ -373,6 +373,14 @@ selection done using a priority queue -- see package
 \sbl_eql{B_i}, we recompute the volume increments of the remaining
 candidate balls intersecting \sbl_eql{B_i}.
 
+\sbl_begin{remark}
+Computing the volume of a union of balls is a difficult problem, from
+a combinatorial, but also numerical standpoint---inverse
+trigonometric functions are involved. We use our certified algorithm
+\cite ckl-cvub-11 which returns an interval certified to contain
+the exact volume -- see package \sbl_ref_package{Union_of_balls_surface_volume_3}.
+\sbl_end{remark}
+
 That is the specification of the algorithm requires a collection of
 balls \sbl_eql{\calO} defining a region \sbl_eql{\domainO}, a selection size
 \sbl_eql{k} or a target ratio \sbl_eql{\tau} between the volume of
@@ -443,12 +451,15 @@ original radius, that is \sbl_eql{r_i^+ = r_i}.  Expanding each ball of
 the selection \sbl_eql{\calS} by its expansion radius yields an outer
 cover of the input domain. 
 
-
+\sbl_comment{
 The computation of the expansion radii without computing the partition
 of the boundary of the input object induced by the Apollonius Voronoi
-diagram is presented in section \ref sec-ballcovor-algos-expansion-radii.
+diagram is presented in section \ref sec-ballcovor-algos-expansion-radii.}
 
-\toblue{The class SBL::CSB::T_Space_filling_model_coarse_graining_outer_cover implements this algorithm.}
+\toblue{The class T_Space_filling_model_coarse_graining_outer_cover
+implements this computation without computing the partition of the
+boundary of the input object induced by the Apollonius Voronoi
+diagram.}
 
 \subsection sec-ballcovor-algos-interp Interpolated Approximation
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
@@ -474,8 +485,9 @@ requires a binary search on \sbl_eql{t\in[0,1]}.  Practically, the binary
 search is stopped when the discrepancy between the volumes is less
 than \sbl_eql{\eps_V=10^{-5}}.
 
-\toblue{The class SBL::CSB::T_Space_filling_model_coarse_graining_interpolated_cover implements this algorithm.}
+\toblue{The class T_Space_filling_model_coarse_graining_interpolated_cover implements this algorithm.}
 
+\sbl_begin{comment}
 // Problem specification: parameters                               
 
 //Input balls \sbl_eql{\calO} defining the domain \sbl_eql{\domainO}
@@ -531,113 +543,14 @@ interpolated approximation, as specified in section
   of a domain \sbl_eql{\domainO} defined as a union of balls: overview.</b>
 
 
-\subsection sec-ballcovor-algos-DT-input-balls The Delaunay triangulation DTB of the input balls and its alpha-complex 
-\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
-
-\subsection sec-ballcovor-algos-kernels-for-ballcovor kernels
-
-Following classical usage, we call \sbl_eql{K} the kernel used to
-instantiate the CGAL classes \sbl_eql{\codec{Regular\_triangulation\_3}} and
-\sbl_eql{\codec{Alpha\_shape\_3}}. Two options for \sbl_eql{K} are discussed below.
-
-The two options for \sbl_eql{K}, referred to as the \em inexact and the \em
-  exact kernels in the sequel, are:
-
-\li  \sbl_eql{\codec{Exact\_predicates\_inexact\_constructions\_kernel}},
-the underlying number type (NT) to store the coordinates of the
-boundary points being a \sbl_eql{\codec{double}}.
-
-\li
-\sbl_eql{\codec{Exact\_predicates\_exact\_constructions\_kernel\_with\_sqrt}}
-the underlying number type to store the coordinates being either
-\sbl_eql{\codec{CORE::Expr}} or \sbl_eql{\codec{LEDA::real}}.
-
-
-\subsection sec-ballcovor-algos-DTV The Delaunay triangulation DTV of the boundary points of the input domain
-
-
-The Voronoi diagram \sbl_eql{\dtvs} is the dual of the Delaunay triangulation
-\sbl_eql{\dtv} of the boundary points of \sbl_eql{\domainOB}.  
-
-\sbl_begin{red}These boundary points are determined as explained in the
-package boundary-of-the-union.  Additionally, a map is used to
-associate a singular or regular facet from the \sbl_eql{\alpha}-shape of
-\sbl_eql{\dtb} to each boundary point.\sbl_end{red}
-
-
-Two difficulties are faced to construct \sbl_eql{\dtv}:
-
-\li First,  more than three co-planar points are generic in \sbl_eql{dtv}
-\cite amenta2001pcu
-
-\li Second, since a boundary point is found at the intersection of
-three input spheres, its coordinates are degree two algebraic numbers.
-We therefore store these points using the CGAL spherical kernel
-\sbl_eql{\codec{Spherical\_kernel\_3}} \cite cclt-dcska-09 , instantiated with
-\sbl_eql{K}.
-
-To handle these difficulties, we implemented a dedicated kernel
-denoted \sbl_eql{\codec{DTV\_kernel}}, defining a new point type for the
-boundary points. This kernel is actually templated by two
-parameters:
-
-\li First, a ball identifier, used to record the three input spheres
-defining a boundary point. These identifiers are used to handle the
-aforementioned special cases, so as to avoid the numerical calculation
-of a predicate whose sign can be inferred from the fact that the input
-points lie on a set of known input spheres.  Practically and since an
-input ball corresponds to a vertex of the \sbl_eql{\alpha}-shape of
-\sbl_eql{\dtb}, the vertex handle of the \sbl_eql{\alpha}-shape is taken as
-identifier.
-
-\li Second, a number type used to represent the coordinates of the
-boundary points, the two options being the NT associated to the
-aforementioned inexact and exact kernels.
-
-One final comment is in order about the Voronoi diagram \sbl_eql{\dtvs},
-which is the dual of \sbl_eql{\dtv}, since medial balls associated to
-selected Voronoi vertices are used by the greedy selection.
-\sbl_comment{%%} With the inexact kernel, the input points of \sbl_eql{\dtv}
-are approximations of the exact boundary points, since the degree two
-algebraic number get converted to doubles. For these points, the
-combinatorial structures of \sbl_eql{\dtv} and \sbl_eql{\dtvs} are exact
-(exact predicates are used), but the embedding of the Voronoi vertices
-of \sbl_eql{\dtvs} is inexact (inexact constructions are used).
-\sbl_comment{%%} With the exact kernel, the input points of \sbl_eql{\dtv} are
-exactly the boundary points. Moreover, the embedding of the Voronoi
-vertices is exact (exact constructions are used).
-
-
-\subsection sec-ballcovor-algos-MA The  medial-axis of the union of input balls
-
-\sbl_begin{red}fc: to be revised once the MA will be complete\sbl_end{red}
-
-We compute the MA of the input shape by restricting the Voronoi
-diagram \sbl_eql{\dtvs} of the boundary points located within regular
-components of the \sbl_eql{\alpha}-shape \cite amenta2001pcu .
-
-We store the medial axis as a container of polygons, possibly
-degenerate for singular vertices and edges of the \sbl_eql{\alpha}-shape
-\cite amenta2001pcu .  \sbl_comment{%%} Our polygon class inherits from the
-CGAL class \sbl_eql{\codec{Polygon\_2}} (embedded in 3D), instantiated with the
-kernel \sbl_eql{K}.  \sbl_comment{%%} It offers new features, in particular
-the computation of the maximal ball centered at a point of the
-polygon. Such a ball has a center which is a \sbl_eql{\codec{Point\_3}} from
-\sbl_eql{K}, and a squared radius whose type is \sbl_eql{\codec{NT}}.
-
-\subsection sec-ballcovor-algos-candidate-balls The set \sbl_eql{\calC} of candidate balls
+subsection sec-ballcovor-algos-candidate-balls The set \sbl_eql{\calC} of candidate balls
 
 As recalled in section \ref sec-ballcovor-algos-inner, the candidate
 balls defining the set \sbl_eql{\calC} are only centered on the vertices
 of the medial axis.
 
-\subsection sec-ballcovor-algos-volume-selection The volume of the selected balls
+subsection sec-ballcovor-algos-volume-selection The volume of the selected balls
 
-Computing the volume of a union of balls is a difficult problem, from
-a combinatorial, but also numerical standpoint---inverse
-trigonometric functions are involved. We use our certified algorithm
-\cite ckl-cvub-11 which returns an interval certified to contain
-the exact volume.
 \sbl_comment{%%}
 More precisely, due to the impossibility to obtain a volume as an
 exact number type, whatever the kernel used (exact, inexact), the
@@ -654,38 +567,7 @@ all\_exact).
 Practically, we use the pair (double, faster) for the inexact kernel,
 and (interval, all\_exact) for the exact kernel.
 
-
-\subsection sec-ballcovor-algos-expansion-radii Effective computation of the Expansion Radii for the Outer Cover
-
-In this section, we present a strategy to compute the expansion radii
-of Eq. \ref eq-expansion-radius.
-
-Assume that \sbl_eql{\domainOB} has been sampled, and denote \sbl_eql{\domainOP} the
-corresponding point cloud.  We assume that for some \sbl_eql{\eps_M > 0}, the
-one-sided Hausdorff distance between the boundary and the samples
-satisfies \sbl_eql{\HDist{\domainOB}{\domainOP} \leq \eps_M}.
-\sbl_comment{%%}
-Let \sbl_eql{C_p\subset \domainOP} be a point set initially consisting of the
-points from the sampled boundary not covered by \sbl_eql{\domainS}.
-\sbl_comment{%%}
-Let \sbl_eql{C_B} be the set of balls to be expanded, initialized as the
-subset of balls from the selection contributing to \sbl_eql{\domainSB}.
-\sbl_comment{%%}
-For a given ball \sbl_eql{B_i\in C_B}, we proceed in two stages. First, the
-point in \sbl_eql{C_p \cap \vorCellApo{B_i}} maximizing \sbl_eql{\delta_i(p)} is
-computed. 
-\sbl_comment{%%}
-To account for the discretization, the corresponding additive distance
-is increased by \sbl_eql{\eps_M}.
-\sbl_comment{%%}
-Second, the ball \sbl_eql{B_i} is removed from \sbl_eql{C_B}, and all points
-in \sbl_eql{C_p\cap \vorCellApo{B_i}} are removed from \sbl_eql{C_p}. The process is
-iterated until exhaustion of \sbl_eql{C_p}.
-
-Note that the previous algorithm does not require computing
-\sbl_eql{\vorCellApo{B_i}}, since the assignment of a point to its Apollonius
-Voronoi cell only requires computing its additive distances to all
-balls in \sbl_eql{C_B}.
+\sbl_end{comment}
 
 \section sec-ballcovor-code Programmer's Workflow
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
@@ -696,20 +578,6 @@ developed.
 
 In order to derive such versions, there are two important ingredients,
 that are the workflow class, and its traits class.
-
-\subsection sec-ballcovor-code-prereqs Pre-requisites
-
-These applications require the following libraries to be installed:
-
-\li <a
-href="http://perso.ens-lyon.fr/nathalie.revol/software.html">MPFI</a>
-: for using interval arithmetic, used for the computation of the
-buried surface area. Note that the <a
-href="http://www.cgal.org">CGAL</a> library should be installed with
-the <a
-href="http://perso.ens-lyon.fr/nathalie.revol/software.html">MPFI</a>
-library, see the <a
-href="http://doc.cgal.org/latest/Manual/installation.html#title24">Installation guide</a>.
 
 \subsection sec-ballcovor-code-workflow-class The Workflow Class
 
