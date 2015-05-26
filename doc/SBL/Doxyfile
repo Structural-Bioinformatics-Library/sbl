@@ -1952,9 +1952,9 @@ ALIASES                 += "sbl_exe{1}=<b><tt>\1</tt></b>"
 ALIASES                 += "sbl_program_options_header{1}= The main options of the program \1 are:<br/>"
 ALIASES                 += "sbl_program_option{2}=<b><tt>\1</tt></b>: \2<br/>"
 ALIASES                 += "sbl_program_option_int{2}=<b><tt>\1</tt> <em>int</em></b>: \2<br/>"
-ALIASES                 += "sbl_program_option_int{3}=<b><tt>\1</tt> <em>int=\2</em></b>: \3<br/>"
+ALIASES                 += "sbl_program_option_int{3}=<b><tt>\1</tt> <em>int(=\2)</em></b>: \3<br/>"
 ALIASES                 += "sbl_program_option_string{2}=<b><tt>\1</tt> <em>string</em></b>: \2<br/>"
-ALIASES                 += "sbl_program_option_string{3}=<b><tt>\1</tt> <em>string=\2</em></b>: \3<br/>"
+ALIASES                 += "sbl_program_option_string{3}=<b><tt>\1</tt> <em>string(=\2)</em></b>: \3<br/>"
 #WARNING: Applications references are not anymore prefixed by sbl_
 
 # Intervor
@@ -1964,8 +1964,8 @@ ALIASES                 += "sbl_program_option_string{3}=<b><tt>\1</tt> <em>stri
 ALIASES                += "sfmintervor=\sbl_ref_package{Space_filling_model_interface}"
 
 #Names of the programs
-ALIASES                += "intervorexeabwatomic=\sbl_exe{intervor-ABW-atomic.exe}"
-ALIASES                += "intervorexeigagwatomic=\sbl_exe{intervor-IGAgW-atomic.exe}"
+ALIASES                += "intervorexeabwatomic=\sbl_exe{sbl-intervor-ABW-atomic.exe}"
+ALIASES                += "intervorexeigagwatomic=\sbl_exe{sbl-intervor-IGAgW-atomic.exe}"
 
 # Bif
 ########################################
