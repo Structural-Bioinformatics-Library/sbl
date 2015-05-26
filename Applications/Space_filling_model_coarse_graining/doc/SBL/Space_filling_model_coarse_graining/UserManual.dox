@@ -472,7 +472,7 @@ Given a parameter \sbl_eql{t\in [0, 1]}, we define the interpolated radius of
 the \sbl_eql{i}th ball as
 
 \anchor eq-interpolated-radius
-\sbl_eql{r_i(t) = (1-t)r_i + tr_i^+}
+\sbl_eqlc{r_i(t) = (1-t)r_i + tr_i^+}
 
 An <em> interpolated approximation</em> is the union of these interpolated balls;
 it is called <em> volume preserving</em> if its volume matches that of the
