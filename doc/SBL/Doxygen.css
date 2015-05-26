@@ -1238,7 +1238,6 @@ div.example:before {
 	content: "Example " counter(example) ".";
 }
 
-
 div.remark {
         counter-increment: remark;
 	font-weight: italic;
@@ -1275,4 +1274,15 @@ div.equation:before {
 	font-weight: bold;
 	text-decoration: underline;
 	content: "Equation " counter(equation) ".";
+}
+
+div.options {
+	font-weight: italic;
+	background-color: silver;
+}
+
+div.options:before {
+	font-weight: bold;
+	text-decoration: underline;
+	content: "Program Options:";
 }

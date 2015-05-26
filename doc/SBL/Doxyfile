@@ -1887,6 +1887,9 @@ ALIASES                += "sbl_add_package_main_class{4}=\addtogroup \1-ref-manu
 #Adds a class into a package (the class will be only reference in the reference manual). The arguments are: the name of the package and its description.
 ALIASES                += "sbl_add_package_internal_class{2}=\addtogroup \1-ref-manual \n @{ \n \2 \n @} \n \nosubgrouping"
 
+#Adds a class into a package (the class will be only reference in the reference manual). The arguments are: the name of the package and its description.
+ALIASES                += "sbl_add_package_internal_class{4}=\addtogroup \1-ref-manual \n @{ \n \class \2 \"\" \"\" \brief \3 \n \4 \n @} \n \nosubgrouping"
+
 #Adds a Module (the module will be listed in the Modules page). The arguments are: the name of the package, the name of the module, its brief and its complete description.
 ALIASES                += "sbl_add_module{4}=\ingroup sbl-core-modules \1-ref-manual \n @{ \n \class \2 \"\" \"\" \brief \3 \n \4 \n @} \n \sbl_add_main_class{\1,\2,\3} \n \nosubgrouping"
 
@@ -1946,6 +1949,12 @@ ALIASES                += "sbl_ref_reference_manual{1}= \ref \1-ref-manual-ancho
 ######################################
 
 ALIASES                 += "sbl_exe{1}=<b><tt>\1</tt></b>"
+ALIASES                 += "sbl_program_options_header{1}= The main options of the program \1 are:<br/>"
+ALIASES                 += "sbl_program_option{2}=<b><tt>\1</tt></b>: \2<br/>"
+ALIASES                 += "sbl_program_option_int{2}=<b><tt>\1</tt> <em>int</em></b>: \2<br/>"
+ALIASES                 += "sbl_program_option_int{3}=<b><tt>\1</tt> <em>int=\2</em></b>: \3<br/>"
+ALIASES                 += "sbl_program_option_string{2}=<b><tt>\1</tt> <em>string</em></b>: \2<br/>"
+ALIASES                 += "sbl_program_option_string{3}=<b><tt>\1</tt> <em>string=\2</em></b>: \3<br/>"
 #WARNING: Applications references are not anymore prefixed by sbl_
 
 # Intervor
@@ -2044,6 +2053,7 @@ ALIASES                += "Graphviz=\Graphviz{Graphviz}"
 #-- red
 #-- comment
 #-- equation
+#-- options
 #For adding other environments, see the ones already done in Doxygen.css
 ALIASES                += "sbl_begin{1}=<div class=\"\1\">"
 ALIASES                += "sbl_end{1}=</div>"
@@ -2059,7 +2069,7 @@ ALIASES                += "fc{1}= \sbl_begin{red}FC says: \1\sbl_end{red}"
 #Defines ref / label as latex style. Ideally, it puts the num of the section / fig / table, etc... 
 ALIASES                += "sbl_label{1}=\anchor \1"
 ALIASES                += "sbl_ref{1}=\ref \1"
-ALIASES                += "sbl_ref{2}=\ref \1 \2"
+ALIASES                += "sbl_ref{2}=\ref \1 \"\2\""
 
 #Adds a figure in HTML with a legend. The name of the figure makes its label.
 ALIASES                += "sbl_def_fig{2}=\anchor \1 \image html \"\1\" \"\2\""
