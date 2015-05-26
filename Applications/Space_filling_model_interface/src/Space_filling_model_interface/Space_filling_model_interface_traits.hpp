@@ -89,7 +89,7 @@ struct T_Space_filling_model_interface_traits;
    workflow from the biophysical concepts represented by the template
    parameters. This design allows to use the same workflow within
    different biophysical contexts to make new programs. For using the
-   workflow T_Space_filling_model_coarse_graining_workflow\, one needs
+   workflow T_Space_filling_model_interface_workflow\, one needs
    to define:
 
    \li what is a particle (atoms or pseudo-atoms)\,
