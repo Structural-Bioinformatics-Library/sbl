@@ -264,20 +264,6 @@ protein or nucleic acids, both at atomic or coarse-grain resolution.
 
 In order to derive such versions, there are two important ingredients, that are the workflow class, and its traits class.
 
-\subsection sec-bif-code-prereqs Pre-requisites
-
-These applications require the following libraries to be installed:
-
-\li <a
-href="http://perso.ens-lyon.fr/nathalie.revol/software.html">MPFI</a>
-: for using interval arithmetic, used for the computation of the
-buried surface area. Note that the <a
-href="http://www.cgal.org">CGAL</a> library should be installed with
-the <a
-href="http://perso.ens-lyon.fr/nathalie.revol/software.html">MPFI</a>
-library, see the <a
-href="http://doc.cgal.org/latest/Manual/installation.html#title24">Installation guide</a>.
-
 \subsection sec-bif-code-workflow-class The Workflow Class
 
 T_Space_filling_model_interface_finder_workflow:

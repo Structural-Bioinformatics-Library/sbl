@@ -313,9 +313,10 @@ curvature of circle arcs, and also angle tilts when two circle arcs
 bounding the spherical cap meet. Note that this latter operation
 involves an arc cosine which is computed using arithmetic interval
 from the <a
-HREF="http://perso.ens-lyon.fr/nathalie.revol/software.html"> MPFI
-library</a>.  (Note that the result is stored as a pair of doubles
-representing an interval containing the true result.)
+HREF="http://www.boost.org/doc/libs/1_37_0/libs/numeric/interval/doc/interval.htm">
+Boost Interval Arithmetic Library</a>.  (Note that the result is
+stored as a pair of doubles representing an interval containing the
+true result.)
 
 
 
@@ -354,20 +355,6 @@ The applications of \vorlumepack described above are based upon generic C++
 classes, so that additional versions can easily be developed.
 
 In order to derive such versions, there are two important ingredients, that are the workflow class, and its traits class.
-
-\subsection sec-volume-code-prereqs Pre-requisites
-
-These applications require the following libraries to be installed:
-
-\li <a
-href="http://perso.ens-lyon.fr/nathalie.revol/software.html">MPFI</a>
-: for using interval arithmetic, used for the computation of the
-buried surface area. Note that the <a
-href="http://www.cgal.org">CGAL</a> library should be installed with
-the <a
-href="http://perso.ens-lyon.fr/nathalie.revol/software.html">MPFI</a>
-library, see the <a
-href="http://doc.cgal.org/latest/Manual/installation.html#title24">Installation guide</a>.
 
 \subsection sec-vorlume-code-workflow-class The Workflow Class
 
