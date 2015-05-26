@@ -112,7 +112,7 @@ approximation of the same volume.  For example, starting with N=10,000
 atoms and selecting at each step 10% of the balls yields models of
 size 1000, 100 and 10.
 
-\section sec-ballcovor-using Using Ballcovor for Coarse Graining a Family of 3D Balls
+\section sec-ballcovor-using Using Ballcovor: Coarse Graining a Family of 3D Balls
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 This section describes how to use the program \ballcovorET.
@@ -245,7 +245,7 @@ launched as follows:
 <b> Output files for the run described in section sec-ballcovor-using-balls-input .</b>
 </center>
 
-\section sec-ballcovor-using-pdb  Using Ballcovor for Coarse Graining Molecules
+\section sec-ballcovor-using-pdb  Using Ballcovor: Coarse Graining Molecules
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 This section describes how to use the programs \ballcovorEU and
