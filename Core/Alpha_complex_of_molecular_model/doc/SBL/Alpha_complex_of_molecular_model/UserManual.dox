@@ -160,7 +160,7 @@ simplices is printed at the end of calculations.
 
 \subsection sec-alpha-complex-molecular-model-examples-unfixed Varying Alpha
 
-This example shows how to use the \CGAL class CGAL::Alpha_shape_3 with
+This example presents the \CGAL class CGAL::Alpha_shape_3 with
 the \SBL class SBL::CSB:T_Alpha_complex_of_molecular_model for varying
 the parameter \sbl_eql{\alpha} after constructing the
 \sbl_eql{\alpha}-complex. This example is very similar to the example
@@ -212,7 +212,7 @@ the following steps:
 
 \subsection sec-alpha-complex-molecular-model-examples-module Using the Module
 
-This example shows how to use the module
+This example presents the module
 SBL::Modules::T_Alpha_complex_of_molecular_model_module with the
 particle type
 SBL::Models::T_Atom_with_hierarchical_info_and_annotations_traits. 

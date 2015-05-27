@@ -77,11 +77,13 @@ pseudo-atoms per residue is also provided.
 
 \section sec-intervor-binary Using Intervor: Dissecting the Interface of a Binary Complex
 
-In this section, we introduce the basic application of \sfmintervor \toblue{through the program \intervorexeabwatomic}, used to
-model the interaction between two partners \sbl_eql{A} and \sbl_eql{B}, mediated
-by interfacial water molecules \sbl_eql{W}. The input is assumed to be a
-high resolution crystal structure of the complex, so that the
-particles represent atoms, using their \sbl_ref{def-atomic-radii, atomic group radii}.
+In this section, we introduce the basic application of \sfmintervor
+using the program \intervorexeabwatomic, which is used to model the
+interaction between two partners \sbl_eql{A} and \sbl_eql{B}, mediated
+by interfacial water molecules \sbl_eql{W}. The input is assumed to be
+a high resolution crystal structure of the complex, so that the
+particles represent atoms, using their \sbl_ref{def-atomic-radii,
+atomic group radii}.
 
 
 We represent this atomic structure by its \sbl_ref{def-SAS-model, solvent accessible model}, that is,
@@ -249,9 +251,9 @@ of the Voronoi interface.
 The IG found in file 1vfb.pdb consists of two chains tagged as A and B
 in the PDB file, while the antigen (lysozyme) is chain C. The main
 workflow of the \intervorexeabwatomic program is shown on
-Fig. \sbl_ref{fig-intervor-workflow, Workflow}. \toblue{Note that a
+Fig. \sbl_ref{fig-intervor-workflow, Workflow}. Note that a
 default radius of \sbl_eql{1.4 \AA} is added to all atoms to define
-the \sbl_ref{def-SAS-model} of the input molecule.} Thus, the
+the \sbl_ref{def-SAS-model} of the input molecule. Thus, the
 calculation is launched as follows:
 
 \verbatim
@@ -358,7 +360,7 @@ PALSE_statistic_handle.Rhist2d(surface_areas_at_AB, "hist-interface-areas-AB.eps
 
 \section sec-intervor-H Using Intervor: Dissecting the Interface of a Complex whose Partners have a Hierarchical Structure
 
-\toblue{This section shows how to use the program \intervorexeigagwatomic .}
+This section presents the program \intervorexeigagwatomic.
 
 \subsection sec-intervor-H-motivation Motivation
 

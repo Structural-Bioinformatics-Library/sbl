@@ -57,7 +57,7 @@ average 10 squared Angstroms \cite jbc-ppiqs-08.}
 \section sec-bif-using-chains Using BIF: Finding Binary Interfaces Between Chains of a Molecule
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-\toblue{This section shows how to use \bifEC.}
+\toblue{This section presents \bifEC.}
 
 \subsection sec-bif-using-chains-prereqs Pre-requisites
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
@@ -166,7 +166,7 @@ library for drawing the graphs with different embedding.
 \section sec-bif-using-domains Using BIF: Finding Binary Interfaces Between Domains of a Molecule
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-\toblue{This section shows how to use \bifED.}
+\toblue{This section presents \bifED.}
 
 \subsection sec-bif-using-domains-prereqs Pre-requisites
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}

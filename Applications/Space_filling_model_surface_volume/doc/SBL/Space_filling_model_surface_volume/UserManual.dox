@@ -80,7 +80,7 @@ are represented by green curves.
 \section sec-using-vorlume Using Vorlume: Computing Surface Area and Volume of a Family of 3D Balls
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-\toblue{This section shows how to use the program \vorlumeexetxt .}
+\toblue{This section presents the program \vorlumeexetxt .}
 
 \subsection sec-vorlume-using-prereq Pre-requisites
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
@@ -226,7 +226,7 @@ delivered with the library (in the scripts/vmd directory).
 \section sec-using-vorlume-pdb Using Vorlume: Computing Surface Area and Volume of a Molecule
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-\toblue{This section shows how to use the program \vorlumeexepdb . The
+\toblue{This section presents the program \vorlumeexepdb . The
 pre-requisites being identical to those of \vorlumeexetxt\, the reader
 is referred to section \ref sec-vorlume-using-prereq .}
 

@@ -83,7 +83,7 @@ CGAL library is generic and consists only of C++ header files.
 
 \section sec-spherical-kernel-3-extension-example Example
 
-The following example shows how to use the
+The following example presents the
 SBL::GT::T_Spherical_kernel_extension_3::Is_counter_clockwise_oriented
 predicate, with exact or inexact computations.
 
