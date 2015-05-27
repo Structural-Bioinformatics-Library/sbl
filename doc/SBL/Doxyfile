@@ -1995,7 +1995,7 @@ ALIASES                += "vorlumeexetxt=\sbl_exe{sbl-vorlume-txt.exe}"
 
 #Shortcut to the main page of Vorshell
 ALIASES                += "sfmpatchencoding=\sbl_ref_package{Space_filling_model_shelling_diagram_surface_encoding}"
-ALIASES                += "vorshellE=\sbl_exe{sbl-vorshell-bp.exe}"
+ALIASES                += "vorshellE=\sbl_exe{sbl-vorshell-bp-ABW-atomic.exe}"
 
 # Compatch
 ########################################

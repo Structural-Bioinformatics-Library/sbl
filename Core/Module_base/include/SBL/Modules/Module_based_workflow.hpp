@@ -714,7 +714,15 @@ namespace SBL
 	    if(this->m_self->is_modules_collection_vertex(v))
 	      out << "shape=\"tripleoctagon\"";
 
-	    out << ", URL=\"\\ref " << this->m_self->get_module(v).get_name() << "\"]";	
+	    std::string url_name = "group_" + this->m_self->get_module(v).get_name()  + "-package.html";
+	    int i = url_name.size() - 1;
+	    while(i >= 0)
+	      {
+		if(url_name[i] == '_')
+		  url_name.insert(i+1, 1, '_');
+		i--;
+	      }
+	    out << ", URL=\"" << url_name << "\"]";	
 	  }
 	else
 	  assert(false);
@@ -765,7 +773,6 @@ namespace SBL
       {
       }
       inline void operator()(std::ostream& out)const {
-	out << "rankdir=LR;" << std::endl;
 	out << "graph [label=< <font color=\"black\"><b>Workflow</b></font> >];" << std::endl;
 	out << "graph [overlap=false];" << std::endl;
 	out << "graph [ratio=0.5];" << std::endl;

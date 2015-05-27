@@ -64,12 +64,17 @@ struct T_Space_filling_model_shelling_diagram_comparison_traits;
    \sbl_add_package_main_class{Space_filling_model_shelling_diagram_comparison, T_Space_filling_model_shelling_diagram_comparison_traits,
    Traits class for instantiating the workflow T_Space_filling_model_shelling_diagram_comparison_workflow.,
   
-   \details The only input being the shelling diagrams\, this
-   application is designed such that any shelling diagram whose cells
-   are particles can be used. The definition of the particle used in
-   the shelling diagrams as to be defined in a model of the concept \sbl_ref_package{ParticleTraits}.
+   \details It defines the main types used in the modules of the
+   workflow from the biophysical concepts represented by the template
+   parameters. This design allows to use the same workflow within
+   different biophysical contexts to make new programs. For using the
+   workflow
+   T_Space_filling_model_shelling_diagram_comparison_workflow\, one
+   needs to define:
 
-   \tparam ParticleTraits Traits class defining the type of particles (atoms or pseudo-atoms) following the concept \sbl_ref_package{ParticleTraits}.
+   \li what is a particle\, and how to represent it.
+
+   \tparam ParticleTraits Model of the concept \sbl_ref_package{ParticleTraits}.
  }
 */
 template <class ParticleTraits>

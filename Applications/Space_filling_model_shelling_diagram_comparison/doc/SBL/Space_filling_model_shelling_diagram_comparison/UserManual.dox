@@ -112,8 +112,10 @@ binding patches, either from a geometric or topological standpoint.
 \endhtmlonly
 
 
-\section sec-compatch-using Using sbl-compatch.exe
+\section sec-compatch-using Using Compatch: Comparing Two Atom Shelling Forests
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+\toblue{This section show how to use the program \compatchE .}
 
 \subsection sec-compatch-using-prereqs Prerequisites 
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
@@ -280,11 +282,11 @@ run of \compatchE is given as follows:
 > sbl-compatch.exe --shelling-forest data/1vfb_atom_shelling_tree_A.xml --shelling-forest data/1vfb_atom_shelling_tree_B.xml -d results --comparison-mode g -v -o -l
 \endverbatim
 
-The two options <em> --shelling-forest
-data/1vfb_atom_shelling_tree_A.xml </em> and <em> --shelling-forest
-data/1vfb_atom_shelling_tree_B.xml </em> determine the source tree and
-the target tree for the tree edit distance. The option <em> --comparison-mode g </em>
-is the mode used for the cost (g for geometric).
+\sbl_begin{options}
+\sbl_program_options_header{\compatchE}
+\sbl_program_option_string{--shelling-forest,XML archive file of an atom shelling forest (one archive for each shelling forest)}
+\sbl_program_option_string{--comparison-mode,t,Comparison of shells\, either geometric (g) or topological (t)}
+\sbl_end{options}
 
 \anchor table-compatch-input-files
 

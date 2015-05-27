@@ -855,7 +855,7 @@ namespace SBL
     T_Space_filling_model_shelling_diagram_comparison_module<ModuleTraits>::
     get_name(void)const
     {
-      return "SBL::Modules::T_Space_filling_model_shelling_diagram_comparison_module";
+      return "Space_filling_model_shelling_diagram_comparison";
     }
 
     template<class ModuleTraits>

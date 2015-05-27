@@ -549,7 +549,7 @@ namespace SBL
     T_Union_of_balls_surface_volume_3_module<ModuleTraits, OutputArchive>::
     get_name(void)const
     {
-      return "SBL::Modules::T_Union_of_balls_surface_volume_3_module";
+      return "Union_of_balls_surface_volume_3";
     }
 
     template <class ModuleTraits, class OutputArchive>

@@ -388,7 +388,7 @@ namespace SBL
     std::string T_Nearest_neighbors_graph_builder_module<ModuleTraits>::
     get_name(void)const
     {
-      return "SBL::Modules::T_Nearest_neighbors_graph_builder_module";
+      return "Nearest_neighbors_graph_builder";
     }
 
     template <class ModuleTraits>

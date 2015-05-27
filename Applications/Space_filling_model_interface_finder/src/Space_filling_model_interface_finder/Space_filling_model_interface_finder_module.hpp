@@ -701,7 +701,7 @@ std::string
 T_Space_filling_model_interface_finder_module<ModuleTraits>::
 get_name(void)const
 {
-  return "T_Space_filling_model_interface_finder_module";
+  return "Space_filling_model_interface_finder";
 }
 
 template <class ModuleTraits>

@@ -1007,7 +1007,7 @@ namespace SBL
     T_Molecular_interfaces_module<ModuleTraits>::
     get_name(void)const
     {
-      return "SBL::Modules::T_Molecular_interfaces_module";
+      return "Molecular_interfaces";
     }
 
     template <class ModuleTraits>
