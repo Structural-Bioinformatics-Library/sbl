@@ -426,7 +426,7 @@ namespace SBL
     T_Alpha_complex_of_molecular_model_module<ModuleTraits>::
     get_name(void)const
     {
-      return "SBL::Modules::T_Alpha_complex_of_molecular_model_module";
+      return "Alpha_complex_of_molecular_model";
     }
 
     template <class ModuleTraits>

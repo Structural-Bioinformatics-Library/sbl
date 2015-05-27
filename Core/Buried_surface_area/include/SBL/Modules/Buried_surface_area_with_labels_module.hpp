@@ -331,7 +331,7 @@ namespace SBL
     T_Buried_surface_area_with_labels_module<ModuleTraits>::
     get_name(void)const
     {
-      return "SBL::Modules::T_Buried_surface_area_with_labels_module";
+      return "Buried_surface_area";
     }
 
     template <class ModuleTraits>

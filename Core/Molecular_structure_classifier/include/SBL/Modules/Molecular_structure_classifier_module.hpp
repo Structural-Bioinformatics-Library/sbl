@@ -448,7 +448,7 @@ namespace SBL
     T_Molecular_structure_classifier_module<ModuleTraits>::
     get_name(void)const
     {
-      return "SBL::Modules::T_Molecular_structure_classifier_module";
+      return "Molecular_structure_classifier";
     }
 
     template <class ModuleTraits>

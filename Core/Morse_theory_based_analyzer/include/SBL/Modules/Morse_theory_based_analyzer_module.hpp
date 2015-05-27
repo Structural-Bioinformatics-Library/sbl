@@ -933,7 +933,7 @@ namespace SBL
     T_Morse_theory_based_analyzer_module<ModuleTraits, MorseSmaleWittenChainComplex>::
     get_name(void)const
     {
-      return "SBL::Modules::T_Morse_theory_based_analyzer_module";
+      return "Morse_theory_based_analyzer";
     }
 
     template <class ModuleTraits, class MorseSmaleWittenChainComplex>
@@ -1340,7 +1340,7 @@ namespace SBL
     T_Morse_theory_based_analyzer_for_NNG_module<ModuleTraits>::
     get_name(void)const
     {
-      return "SBL::Modules::T_Morse_theory_based_analyzer_for_NNG_module";
+      return "Morse_theory_based_analyzer";
     }
 
 
@@ -1462,7 +1462,7 @@ namespace SBL
     T_Morse_theory_based_analyzer_for_vertex_weighted_graph_module<ModuleTraits>::
     get_name(void)const
     {
-      return "SBL::Modules::T_Morse_theory_based_analyzer_for_vertex_weighted_graph_module";
+      return "Morse_theory_based_analyzer";
     }
 
     template <class ModuleTraits>
@@ -1572,7 +1572,7 @@ namespace SBL
     T_Morse_theory_based_analyzer_for_weighted_graph_module<ModuleTraits>::
     get_name(void)const
     {
-      return "SBL::Modules::T_Morse_theory_based_analyzer_for_weighted_graph_module";
+      return "Morse_theory_based_analyzer";
     }
 
     template <class ModuleTraits>

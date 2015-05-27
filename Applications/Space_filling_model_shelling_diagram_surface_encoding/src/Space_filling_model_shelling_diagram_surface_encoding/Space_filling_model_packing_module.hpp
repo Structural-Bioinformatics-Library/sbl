@@ -343,7 +343,7 @@ namespace SBL
     T_Space_filling_model_packing_module<ModuleTraits, BallShellingForest, Volume>::
     get_name(void)const
     {
-      return "SBL::Modules::T_Space_filling_model_packing_module";
+      return "Space_filling_model_shelling_diagram_surface_encoding";
     }
 
   }

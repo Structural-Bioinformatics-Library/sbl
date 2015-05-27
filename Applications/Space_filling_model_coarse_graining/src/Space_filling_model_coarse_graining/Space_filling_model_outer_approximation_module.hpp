@@ -396,7 +396,7 @@ namespace SBL
     T_Space_filling_model_outer_approximation_module<ModuleTraits>::
     get_name(void)const
     {
-      return "SBL::Modules::T_Space_filling_model_outer_approximation_module";
+      return "Space_filling_model_coarse_graining";
     }
 
     template<class ModuleTraits>
