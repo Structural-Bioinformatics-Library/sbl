@@ -156,6 +156,13 @@ follows:
 > sbl-vorlume-txt.exe -f data/spheres.txt -d results -v -o -l --boundary-drawer vmd
 \endverbatim
 
+\sbl_begin{options}
+\sbl_program_options_header{\vorlumeexetxt}
+\sbl_program_option_string{-f,file listing the input family of 3D balls}
+\sbl_program_option_string{--boundary-drawer,none,create a file for visualizing the boundary arcs with vmd or pymol}
+\sbl_program_option{-E,switch to more exact but longer calculations}
+\sbl_end{options}
+
 \sbl_begin{remark}
 The option <em>-E</em> switches to a computation mode using an exact
 representation for the intersection points on the boundary of the
@@ -238,13 +245,20 @@ launched as follows:
 > sbl-vorlume-pdb.exe -f data/1vfb.pdb -d results -v -o -l --boundary-drawer vmd
 \endverbatim
 
+\sbl_begin{options}
+\sbl_program_options_header{\vorlumeexepdb}
+\sbl_program_option_string{-f,PDB file of the molecule to coarse grain}
+\sbl_program_option_string{--boundary-drawer,none,create a file for visualizing the boundary arcs with vmd or pymol}
+\sbl_program_option{-E,switch to more exact but longer calculations}
+\sbl_end{options}
+
 \sbl_begin{remark}
-In this case, the option <em>-r \<value\></em> adds a fixed value to
-all radii, that is of particular interest when processing a PDB file
-when one wants the \sbl_ref{def-SAS-model, solvent accessible model} of
-a molecule. This is radically different from the option <em>--alpha
-\<value\></em> that add a fixed weight to the squared radius of all
-spheres during the computation of the \sbl_eql{\alpha}-complex.
+\toblue{A default radius of \sbl_eql{1.4 \AA} is added to all atoms to
+define the \sbl_ref{def-SAS-model} of the input molecule. This value
+can be modified with the option <em>-r \<value\></em>. This is
+radically different from the option <em>--alpha \<value\></em> that
+add a fixed weight to the squared radius of all balls during the
+computation of the \sbl_eql{\alpha}-complex.
 \sbl_end{remark}
 
 \anchor table-pdb-txt-input-files
@@ -279,9 +293,6 @@ classified by particle.
 </table>
 <b> Output files for the runs described in section \ref sec-vorlume-using-pdb-input .</b>
 </center>
-
-\section sec-vorlume-algos Algorithms and Methods
-\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 \section sec-volume-code-workflow Programmer's Workflow
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
