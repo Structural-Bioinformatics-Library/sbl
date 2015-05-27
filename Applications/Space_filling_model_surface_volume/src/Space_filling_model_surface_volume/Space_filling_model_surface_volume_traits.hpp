@@ -84,7 +84,7 @@ struct T_Space_filling_model_surface_volume_traits;
 
    \tparam ParticleAnnotator Follow the concept \sbl_ref_package{ParticleAnnotator}.
 
-   \tparam ParticlesContainer Type of container for particles used in the \sbl_eql{\alpha}-complex module. This is used in particular for iterating either over particles inserted in this container, or over an existing container that needs to be wrapped by this data structure.
+   \tparam ParticlesContainer Type of container for particles used in the \sbl_eql{\alpha}-complex module. This is used in particular for iterating either over particles inserted in this container\, or over an existing container that needs to be wrapped by this data structure. The type ParticlesContainer just needs to define the methods begin() and end()\, and the method push_back(const_reference).
 
    \tparam ParticlesBuilder Functor building the input particles\, as defined in the concept \sbl_ref_package{ParticleTraits}.
 

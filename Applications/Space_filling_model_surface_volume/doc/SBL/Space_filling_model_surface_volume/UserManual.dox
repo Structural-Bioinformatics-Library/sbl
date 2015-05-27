@@ -77,7 +77,6 @@ are represented by green curves.
 </center>
 
 
-
 \section sec-using-vorlume Using Vorlume: Computing Surface Area and Volume of a Family of 3D Balls
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
@@ -228,7 +227,7 @@ delivered with the library (in the scripts/vmd directory).
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 \toblue{This section shows how to use the program \vorlumeexepdb . The
-pre-requisites being identical to those of \vorlumeexetxt, the reader
+pre-requisites being identical to those of \vorlumeexetxt\, the reader
 is referred to section \ref sec-vorlume-using-prereq .}
 
 \subsection sec-vorlume-using-pdb-input Input : Specifications and File Types
@@ -251,11 +250,11 @@ launched as follows:
 \sbl_program_option_string{--boundary-drawer,none,create a file for visualizing the boundary arcs with vmd or pymol}
 \sbl_program_option{-E,switch to more exact but longer calculations}
 \sbl_end{options}
-
+<br/>
 \sbl_begin{remark}
 \toblue{A default radius of \sbl_eql{1.4 \AA} is added to all atoms to
 define the \sbl_ref{def-SAS-model} of the input molecule. This value
-can be modified with the option <em>-r \<value\></em>. This is
+can be modified with the option <em>-r \<value\></em>.} This is
 radically different from the option <em>--alpha \<value\></em> that
 add a fixed weight to the squared radius of all balls during the
 computation of the \sbl_eql{\alpha}-complex.
