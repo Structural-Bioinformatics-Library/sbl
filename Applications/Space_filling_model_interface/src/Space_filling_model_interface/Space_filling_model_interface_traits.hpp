@@ -85,9 +85,9 @@ struct T_Space_filling_model_interface_traits;
    \sbl_add_package_main_class{Space_filling_model_interface, T_Space_filling_model_interface_traits,
    Traits class for instantiating the workflow T_Space_filling_model_interface_workflow.,
 
-   \details It defines the main types used in the modules of the
-   workflow from the biophysical concepts represented by the template
-   parameters. This design allows to use the same workflow within
+   \details This class defines the main types used in the modules of the
+   workflow. It is templated by the biophysical concepts required by these modules.
+   his design allows to use the same workflow within
    different biophysical contexts to make new programs. For using the
    workflow T_Space_filling_model_interface_workflow\, one needs
    to define:

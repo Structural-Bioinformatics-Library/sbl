@@ -192,7 +192,7 @@ archive.
 
 \subsection sec-union-balls-volume-examples-module Using Modules for Computing the Volume and Surface Area
 
-This example shows how to use the module SBL::CSB::T_Union_of_balls_surface_volume_3_module:
+This example presents the module SBL::CSB::T_Union_of_balls_surface_volume_3_module:
 
 \li (i) the class Module_traits defines only the Alpha_complex type,
 

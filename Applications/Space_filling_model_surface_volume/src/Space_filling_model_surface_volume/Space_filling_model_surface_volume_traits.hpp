@@ -61,7 +61,7 @@ struct T_Space_filling_model_surface_volume_traits;
    \sbl_add_package_main_class{Space_filling_model_surface_volume, T_Space_filling_model_surface_volume_traits ,
    Traits class for instantiating the workflow T_Space_filling_model_surface_volume_workflow.,
    
-   \details It defines the main types used in the modules of the
+   \details This class defines the main types used in the modules of the
    workflow from the biophysical concepts represented by the template
    parameters. This design allows to use the same workflow within
    different biophysical contexts to make new programs. For using the

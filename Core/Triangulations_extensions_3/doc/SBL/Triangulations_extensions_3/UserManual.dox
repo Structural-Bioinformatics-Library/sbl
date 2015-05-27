@@ -141,7 +141,7 @@ are using this package.
 
 \subsection sec-triangulations-extensions_3-examples-triangulation Triangulation_extension_3 Example
 
-The following example shows how to use the class
+The following example presents the class
 SBL::GT::T_Triangulation_extension_3 with a simple triangulation from
 CGAL. It reads a file containing three dimensional points and insert
 them in the triangulation. Then, it stores and sorts all the facets of
@@ -153,7 +153,7 @@ facet.
 
 \subsection sec-triangulations-extensions_3-examples-delaunay Delaunay_triangulation_extension_3 Example
 
-The following example shows how to use the class
+The following example presents the class
 SBL::GT::T_Delaunay_triangulation_extension_3 with a Delaunay triangulation
 from CGAL. It reads a file containing three dimensional points and
 insert them in the triangulation. Then, it compute the area of the
@@ -163,7 +163,7 @@ dual of all finite edges in the triangulation.
 
 \subsection sec-triangulations-extensions_3-examples-regular Regular_triangulation_extension Example
 
-The following example shows how to use the class
+The following example presents the class
 SBL::GT::T_Regular_triangulation_extension_3 with a 3D regular
 triangulation from CGAL. It reads a file containing three dimensional
 spheres and insert them in a weighted \f$\alpha\f$-complex. Then, for
