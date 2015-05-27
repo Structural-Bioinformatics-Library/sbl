@@ -57,7 +57,7 @@ average 10 squared Angstroms \cite jbc-ppiqs-08.}
 \section sec-bif-using-chains Using BIF: Finding Binary Interfaces Between Chains of a Molecule
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-\toblue{This section presents \bifEC.}
+This section presents the program \bifEC.
 
 \subsection sec-bif-using-chains-prereqs Pre-requisites
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
@@ -68,18 +68,25 @@ particle has been assigned a primitive label,
 as defined in the concept \sbl_ref_package{MolecularSystemLabelsTraits}.
 
 Consider the \sbl_eql{\alpha}-complex of the solvent accessible
-representation of the particles of the model, and term an edge <em>
-bicolor</em> provided that its endpoints carry two different primitive
-labels. 
-\sbl_begin{blue}
-Furthermore, if a particle in a mediator is sandwiched
-in between two particles with different primitive labels (i.e, there
-is an edge from both partners' particles to the mediator's particle),
-we say that there is a <em> mediated </em> contact between the two partners'
-particles.
-\sbl_end{blue}
+representation of the particles of the model--see package
+\sbl_ref_package{Alpha_complex_of_molecular_model}.
 
-In the case of \b \bifEC, the labels are defined from the class
+Our focus in on contacts, which are of two types, <em>bicolor</em> and
+<em>mediated</em>.  In the sequel, we briefly recall the definitions of these concepts, and
+refer the reader to the package 
+\sbl_ref_package{Space_filling_model_interface}  for more details.
+
+<p> An edge in the alpha complex defines a bicolor
+contact provided that its endpoints carry two different primitive
+labels.  To define a mediated contact, consider a mediator particle
+sandwiched between two particles with different primitive labels (i.e,
+there is an edge from both partners' particles to the mediator's
+particle).  Such a particle induces two mediated contacts, one with
+each particle carrying a primitive label.
+
+\tored{add a fig to define mediated contact:we have it in the original intervor paper}
+
+For the program \b \bifEC, the labels are defined from the class
 SBL::Models::T_Chain_label_traits, which defines one primitive label
 per chain, without any hierarchy.
 
@@ -166,24 +173,28 @@ library for drawing the graphs with different embedding.
 \section sec-bif-using-domains Using BIF: Finding Binary Interfaces Between Domains of a Molecule
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-\toblue{This section presents \bifED.}
+This section presents the program \bifED.
 
 \subsection sec-bif-using-domains-prereqs Pre-requisites
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 
-In the case of \b \bifED, the labels are defined from the class
+For the program \b \bifED, the labels are defined from the class
 SBL::Models::Domain_label_traits, which allows a user to specify his
 own labels. These labels typically define domains within a protein.
-\sbl_begin{blue}
-The specification file allows to describe a template for
-dissecting any chain onto domains, each domain resulting on a
-primitive label. Then, the template is attributed to selected chains,
-each selected chain being a hierarchical label.
-\sbl_end{blue}
 
-See the class SBL::Models::Domain_label_traits for the detailed
-specification of such labels.
+
+Using the specification file, one can define a template dissecting a
+chain into domains--or other segments, resulting in one primitive
+label for each segment. This template can be used for several chains,
+resulting in a hierarchy of labels for each chain.
+
+\tored{
+An example of such template file is found bla bla.
+For a precise specification, see the model bla bla
+of the concept 
+See also the class SBL::Models::Domain_label_traits for the detailed
+specification of such labels.}
 
 \sbl_begin{remark}
 If one defines an incomplete template that is attributed to a chain,
@@ -251,11 +262,11 @@ sbl-bif-domains-atomic.exe -f data/secret-C_elegans-EFF-1.pdb --domain-labels da
 \section sec-bif-algos Algorithms and Methods
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-\sbl_begin{red}fc: to make this self-contained, I will explain briefly what a mediated interface is\sbl_end{red}
 
-\toblue{mediated contacts have been introduced before, see blue text}
+\tored{ref to intro; fix the text below}
 
-To see how the applications proceed,  assume that:
+Using the notions of bicolor and mediated contacts recalled in Introduction, 
+assume that
 
 \li one molecular system has been created for each label,
 
