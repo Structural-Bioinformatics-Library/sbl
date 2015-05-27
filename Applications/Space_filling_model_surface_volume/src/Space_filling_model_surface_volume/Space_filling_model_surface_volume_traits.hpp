@@ -54,38 +54,39 @@
 #endif
 
 //List of classes
-template <class ParticleTraits, class ParticlesLoader, class ParticleAnnotator, class ParticlesContainer, class ParticlesBuilder>
+template <class ParticleTraits, class MolecularGeometryLoader, class ParticleAnnotator, class ParticlesContainer, class ParticlesBuilder>
 struct T_Space_filling_model_surface_volume_traits;
 
 /**
    \sbl_add_package_main_class{Space_filling_model_surface_volume, T_Space_filling_model_surface_volume_traits ,
    Traits class for instantiating the workflow T_Space_filling_model_surface_volume_workflow.,
+   
+   \details It defines the main types used in the modules of the
+   workflow from the biophysical concepts represented by the template
+   parameters. This design allows to use the same workflow within
+   different biophysical contexts to make new programs. For using the
+   workflow T_Space_filling_model_surface_volume_workflow\, one needs
+   to define:
 
-   \details It is designed such that the workflow works when the input
-   is a molecular structure loaded from a PDB file\, that is an
-   ensemble of particles that can be atoms or pseudo-atoms\, as
-   defined in \sbl_ref_package{ParticleTraits}\, or when the input is a
-   collection of spheres loaded from a text file. In order to do so\,
-   we need to define:
+   \li what is a particle\, and how to represent it\,
 
-   \li how to represent the particles (\sbl_tparam{ParticleTraits})
+   \li how to load particles from an input file\,
 
-   \li how to load the particles from a file (\sbl_tparam{ParticlesLoader})
+   \li how to annotate the particles\,
 
-   \li how to annotate the particles (\sbl_tparam{ParticleAnnotator})
+   \li how to iterate over the set of particles\,
 
-   \li how to build the particles (\sbl_tparam{ParticlesBuilder})
+   \li how to build a particle if non-trivial steps are required (e.g.\, building pseudo-atoms from residues in a protein).
 
-   \tparam MolecularGeometryLoader Follow the concept \sbl_ref_package{MolecularGeometryLoader} and it can be either SBL::Models::T_PDB_file_loader when the input is a PDB file\, or SBL::Models::T_Spheres_3_file_loader when the input is a file listing spheres.
+   \tparam ParticleTraits Model of the concept \sbl_ref_package{ParticleTraits}.
+
+   \tparam MolecularGeometryLoader Follow the concept \sbl_ref_package{MolecularGeometryLoader} and can be either SBL::Models::T_PDB_file_loader when the input is a PDB file\, or SBL::Models::T_Spheres_3_file_loader when the input is a file listing spheres.
 
    \tparam ParticleAnnotator Follow the concept \sbl_ref_package{ParticleAnnotator}.
 
-   \tparam ParticleTraits Particle_type defined in the concept of \sbl_ref_package{ParticleTraits}
+   \tparam ParticlesContainer Type of container for particles used in the \sbl_eql{\alpha}-complex module. This is used in particular for iterating either over particles inserted in this container, or over an existing container that needs to be wrapped by this data structure.
 
-
-   \tparam ParticlesContainer Type of container for paritcles used in the \sbl_eql{\alpha}-complex modulie.
-
-   \tparam ParticlesBuilder Functor building the input of the \sbl_eql{\alpha}-complex\, typically used when the input is a PDB file\, and one wants to use a coarse grained model derived from this PDB file; in particular\, it takes as input a file loader and a module of type SBL::Modules::T_Alpha_complex_of_molecular_model_module\, and fill the input container of particles of the module with the particles of the file loader.
+   \tparam ParticlesBuilder Functor building the input particles\, as defined in the concept \sbl_ref_package{ParticleTraits}.
 
  }
 */
