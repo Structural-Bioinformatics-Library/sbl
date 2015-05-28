@@ -57,7 +57,7 @@ robjects.r(delta_data_frame)
 #plots using ggplot
 cmd = "g <- ggplot(dfd, aes(time_delta))"
 for i in range(len(deltas)):
-    cmd += " + geom_line(aes(y=delta_%d), colour=\'red\')\n" % i
+    cmd += " + geom_line(aes(y=delta_%d), colour=\'red\')" % i
 print cmd
 robjects.r(cmd)
 robjects.r("dev.off()")
