@@ -9,7 +9,7 @@ IFO f ".*txt"
 NFO e a
 NFO criterion 1
 NFO test 3
-NFO switch 1000
+NFO switch 100
 #NFO multi ../checkpoint_gm.txt
 NFO l
 NFO v

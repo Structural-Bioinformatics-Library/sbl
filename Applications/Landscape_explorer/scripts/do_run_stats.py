@@ -305,7 +305,7 @@ class Landscape_explorer_analyser:
         for start_point in start_points:
             fp.write("start %d\n\n" % start_point)
             self.__record_info_from_all_logs__(directory, model_name, start_point, fp)
-            #self.__record_info_from_all_explorer_xml__(directory, model_name, start_point, fp)
+            self.__record_info_from_all_explorer_xml__(directory, model_name, start_point, fp)
             if minima:
                 self.__record_number_of_samples__(directory, model_name, start_point, False, fp)
                 self.__record_info_from_all_comparisons__(model_name, start_point, False, fp)
@@ -320,26 +320,27 @@ class Landscape_explorer_analyser:
         fp.close()
         
 
-    def run(self, print_mode, directory, model_name, quench, minima, samples):
+    def run(self, print_mode, directory, model_name, quench, minima, samples, analysis):
 
-        #1 Move and rename all output samples and minima in one output dir
-        print("Rename and group output samples (and minima)")
-        cmd = "%s -D \"%s/*\" -o %s/%s" % (self.__customize_name_script_path__, directory, directory, model_name)
-        print(cmd)
-        if not print_mode:
-            os.system(cmd)
+        if not analysis:
+            #1 Move and rename all output samples and minima in one output dir
+            print("Rename and group output samples (and minima)")
+            cmd = "%s -D \"%s/*\" -o %s/%s" % (self.__customize_name_script_path__, directory, directory, model_name)
+            print(cmd)
+            if not print_mode:
+                os.system(cmd)
 
-        #2 If necessary, quench samples to make minima file
-        if quench:
-            print("Quench samples")
-            for fname in os.listdir("%s/%s" % (directory, model_name)):
-                if os.path.isfile(os.path.join("%s/%s" % (directory, model_name), fname)):
-                    rem_samples_file = re.search(r'(.*)__samples.txt', fname)
-                    if rem_samples_file:
-                        cmd = "%s -c %s -o %s" % (self.__quencher_path__, os.path.join("%s/%s" % (directory, model_name), fname), rem_samples_file.group(1))
-                        print(cmd)
-                        if not print_mode:
-                            os.system(cmd)
+            #2 If necessary, quench samples to make minima file
+            if quench:
+                print("Quench samples")
+                for fname in os.listdir("%s/%s" % (directory, model_name)):
+                    if os.path.isfile(os.path.join("%s/%s" % (directory, model_name), fname)):
+                        rem_samples_file = re.search(r'(.*)__samples.txt', fname)
+                        if rem_samples_file:
+                            cmd = "%s -c %s -o %s" % (self.__quencher_path__, os.path.join("%s/%s" % (directory, model_name), fname), rem_samples_file.group(1))
+                            print(cmd)
+                            if not print_mode:
+                                os.system(cmd)
 
         #3 Run the analysis over the sample conformations
         if samples:
@@ -396,6 +397,7 @@ parser.add_option("-m", "--model-name", dest="model_name", help="Name of the mod
 parser.add_option("-q", "--quench", dest="quench", action="store_true", help="Use the quencher for creating minima file")
 parser.add_option("-M", "--Minima", dest="minima", action="store_true", help="Run the script for minima")
 parser.add_option("-S", "--Samples", dest="samples", action="store_true", help="Run the script for samples")
+parser.add_option("-a", "--analysis", action="store_true", dest="analysis", help="Do not make the first step, only the analysis")
 
 ## Main
 #i################################################################################
@@ -407,5 +409,5 @@ if not options.directory:
 if not options.model_name:
     sys.exit("Model name is missing (option -m)")
 
-Landscape_explorer_analyser().run(options.print_mode, options.directory, options.model_name, options.quench, options.minima, options.samples)
+Landscape_explorer_analyser().run(options.print_mode, options.directory, options.model_name, options.quench, options.minima, options.samples, options.analysis)
     
