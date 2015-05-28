@@ -47,7 +47,7 @@ for i in range(len(deltas)):
     delta_y_R = robjects.FloatVector(deltas[i])
     robjects.globalenv["time_%d" % i] = delta_x_R
     robjects.globalenv["delta_%d" % i] = delta_y_R
-    string_plot = "plot(time_%d,delta_%d, pch=4)\n" % (i, i)
+    string_plot = "plot(time_%d,delta_%d, pch=4, col = %d)\n" % (i, i, i+1)
     robjects.r(string_plot)
     robjects.r("par(new=TRUE)")
 robjects.r("dev.off()")
