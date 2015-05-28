@@ -109,7 +109,7 @@ def plot_all_starts(directory):
     #output on the screen the latex for including all the produced graphics
     print "\\begin{figure}[H]"
     for start_number in sorted(set(starts)):
-        print "\\centerline{\\includegraphics[height=%dcm]{%s_%d_deltas}\\hfill\\includegraphics[height=%dcm]{%s_%d_temperatures}}" % (s.path.basename(directory), 20./len(sorted(set(starts))), s.path.basename(directory), 20./len(sorted(set(starts))))
+        print "\\centerline{\\includegraphics[height=%dcm]{%s_%d_deltas}\\hfill\\includegraphics[height=%dcm]{%s_%d_temperatures}}" % (os.path.basename(directory), 20./len(sorted(set(starts))), os.path.basename(directory), 20./len(sorted(set(starts))))
     print "\\end{figure}[H]"
     
 
