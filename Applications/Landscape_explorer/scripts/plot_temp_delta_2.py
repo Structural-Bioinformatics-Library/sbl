@@ -29,8 +29,8 @@ for i in range(len(deltas)):
     if len(deltas[i]) > max_number_of_delta:
         max_number_of_delta = len(deltas[i])
 
-#import ggplot
-cmd = "library(ggplot2)"
+#import ggplot in R
+cmd = "library(ggplot2)\n"
 robjects.r(cmd)
 
 #make the data frame of delta
