@@ -60,7 +60,7 @@ for i in range(len(deltas)):
 temps = []
 for filename in os.listdir(options.directory):
     if os.path.isfile(os.path.join(options.directory, filename)):
-        rem_temp = re.search(r'.*start_%d_.*__temps.ps' % options.start_number, filename)
+        rem_temp = re.search(r'.*start_%d_.*__temperatures.ps' % options.start_number, filename)
         if rem_temp:
             temps.append([])
             fp_temps = open(os.path.join(options.directory, filename), "r")
