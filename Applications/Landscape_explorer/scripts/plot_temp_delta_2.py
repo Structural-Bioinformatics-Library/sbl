@@ -29,6 +29,9 @@ for i in range(len(deltas)):
     if len(deltas[i]) > max_number_of_delta:
         max_number_of_delta = len(deltas[i])
 
+#import ggplot
+cmd = "library(ggplot2)"
+robjects.r(cmd)
 
 #make the data frame of delta
 robjects.globalenv["time_delta"] = range(max_number_of_delta)
