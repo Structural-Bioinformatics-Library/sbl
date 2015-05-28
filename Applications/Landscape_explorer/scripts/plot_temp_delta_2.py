@@ -33,6 +33,9 @@ for i in range(len(deltas)):
 cmd = "library(ggplot2)\n"
 robjects.r(cmd)
 
+#output file name for delta
+robjects.r("par(pdf=deltas.pdf)" % 16)
+
 #make the data frame of delta
 robjects.globalenv["time_delta"] = range(max_number_of_delta)
 delta_data_frame = "dfd <- data.frame(time_delta"
@@ -47,6 +50,13 @@ cmd = "ggplot(dfd, aes(time_delta))"
 for i in range(len(deltas)):
     cmd += " + geom_line(aes(y=delta_%d))" % i
 robjects.r(cmd)
+robjects.r("dev.off()")
+
+
+
+
+#output file name for delta
+robjects.r("par(pdf=temps.pdf)" % 16)
 
 #loading temps
 temps = []
@@ -80,15 +90,5 @@ cmd = "ggplot(dft, aes(time_temp))"
 for i in range(len(temps)):
     cmd += "\n + geom_line(aes(y=temp_%d))" % i
 robjects.r(cmd)
-
-#loading temps                                                                                         
-temps = []
-for filename in os.listdir(options.directory):
-    if os.path.isfile(os.path.join(options.directory, filename)):
-        rem_temp = re.search(r'.*__temperatures.ps', filename)
-        if rem_temp:
-            temps.append([])
-            fp_temps = open(os.path.join(options.directory, filename), "r")
-            for line in fp_temps:
-                temps[-1].append(float(line))
+robjects.r("dev.off()")
 
