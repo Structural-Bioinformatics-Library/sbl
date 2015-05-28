@@ -1,5 +1,4 @@
 digraph G {
-rankdir=LR;
 graph [label=< <font color="black"><b>Workflow</b></font> >];
 graph [overlap=false];
 0[fontsize=10, label=< <font color="black"><b>Start</b></font><br/><font color="black">--volume<br align="left"/>--packing<br align="left"/></font> >, shape=diamond, fillcolor=gray, style=filled];

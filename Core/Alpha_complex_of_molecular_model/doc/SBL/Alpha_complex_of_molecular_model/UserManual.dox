@@ -147,6 +147,18 @@ has to define the input container type (Particles_container) and the
 output \sbl_eql{\alpha}-complex type (Alpha_complex).
 An example of use is shown on in section \ref sec-alpha-complex-molecular-model-examples-module
 
+\sbl_begin{remark} 
+This module requires that particles has a radius, that generally can
+be modified via options of the program. For example, default radii of
+atoms as defined in the package \sbl_ref_package{ParticleAnnotator}
+are increased by \sbl_eql{1.4 \AA} to define the
+\sbl_ref{def-SAS-model} of the input molecule. This value can be
+modified with the option <em>-r \<value\></em>. Note that this option
+differs from the option <em>--alpha \<value\></em> of this module,
+which adds a fixed weight (homogeneous to a squared radius) to all
+balls during the computation of the \sbl_eql{\alpha}-complex.
+\sbl_end{remark}
+
 \section sec-alpha-complex-molecular-model-examples Examples
 
 \subsection sec-alpha-complex-molecular-model-examples-simple A Simple Example

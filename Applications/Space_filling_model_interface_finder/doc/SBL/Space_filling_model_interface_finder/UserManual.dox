@@ -62,15 +62,14 @@ This section presents the program \bifEC.
 \subsection sec-bif-using-chains-prereqs Pre-requisites
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-\toblue{fix}
 <b> Contacts.</b>
-
-<b> Interfaces.</b>
-
 Consider a model in a PDB file. This model consists of chains, and the
 residues within a chain are unique. We assume (details below), that each
 particle has been assigned a primitive label, 
 as defined in the concept \sbl_ref_package{MolecularSystemLabelsTraits}.
+\toblue{For the program \bifEC, the labels are defined from the class
+SBL::Models::T_Chain_label_traits, which defines one primitive label
+per chain, without any hierarchy.}
 
 Consider the \sbl_eql{\alpha}-complex of the solvent accessible
 representation of the particles of the model--see package
@@ -81,29 +80,27 @@ Our focus in on contacts, which are of two types, <em>bicolor</em> and
 of these concepts, and refer the reader to the package
 \sbl_ref_package{Space_filling_model_interface} for more details.
 
-<p> An edge in the alpha complex defines a bicolor
-contact provided that its endpoints carry two different primitive
-labels.  To define a mediated contact, consider a mediator particle
-sandwiched between two particles with different primitive labels (i.e,
-there is an edge from both partners' particles to the mediator's
-particle).  Such a particle induces two mediated contacts, one with
-each particle carrying a primitive label -- see Fig. \ref fig-bif-mediated-contact.
+An edge in the alpha complex defines a bicolor contact provided that
+its endpoints carry two different primitive labels.  To define a
+mediated contact, consider a mediator particle sandwiched between two
+particles with different primitive labels (i.e, there is an edge from
+both partners' particles to the mediator's particle).  Such a particle
+induces two mediated contacts, one with each particle carrying a
+primitive label -- see Fig. \ref fig-bif-mediated-contact.
 
-For the program \b \bifEC, the labels are defined from the class
-SBL::Models::T_Chain_label_traits, which defines one primitive label
-per chain, without any hierarchy.
+<b> Interfaces.</b> \toblue{The contacts between partners are edges of
+the \sbl_eql{\alpha}-complex: these edges have a dual face in the dual
+Voronoi diagram called <em> Voronoi tiles </em>. The set of all
+Voronoi tiles involving only bicolor (resp. mediated) contacts is
+called the <em> bicolor (resp. mediated) interface </em>. The union of
+bicolor and mediated interfaces of two given partners makes the <em>
+tricolor interface </em>, also simply called <em> interface
+</em>. 
 
-\b \bifEC collects all bicolor and mediated contacts, groups them by pair
-of labels. Such a group defines an interface, for which two parameters
-are reported: first, the number of particles involved, and second, the
-number of connected components.
-
-\toblue{Voronoi  tile in caption}
-
-\sbl_begin{remark}
-The bicolor and mediated edges correspond to tricolor interfaces as
-defined in \sfmintervor.
-\sbl_end{remark}
+\bifEC collects all bicolor and mediated contacts in a molecular
+structure, and groups them by interface. For each interface, two
+parameters are reported: first, the number of particles involved, and
+second, the number of connected components.}
 
 
 \anchor fig-bif-mediated-contact
@@ -114,11 +111,13 @@ defined in \sfmintervor.
 </td></tr>
 <tr><td class="caption"> 
 
-\toblue{<b>voronoi interfaces: bicolor and mediated.</b> This
-fictitious molecular structure involves two partners A (red) and
-B(blue) and two water molecules (gray). A and B make one bicolor
-contact; the water molecule \eql{w_1} makes two mediated contacts.}
-</td></tr>
+<b>Voronoi interfaces: bicolor and mediated.</b> This fictitious
+molecular structure involves two partners A (red) and B (blue) and two
+water molecules (gray). A and B make one bicolor contact; the water
+molecule \eql{w_1} makes two mediated contacts.
+
+</td>
+</tr> 
 </table>
 </center>
 
@@ -140,6 +139,9 @@ sbl-bif-chains-atomic.exe -f data/1vfb.pdb -v -o -l -d results
 \sbl_program_options_header{\bifEC}
 \sbl_program_option_string{-f,PDB file of the input molecule}
 \sbl_end{options}
+
+Note that a default radius of \sbl_eql{1.4 \AA} is added to all atoms
+to define the \sbl_ref{def-SAS-model} of the input molecule.
 
 \anchor table-bif-chains-input-files
 <center>

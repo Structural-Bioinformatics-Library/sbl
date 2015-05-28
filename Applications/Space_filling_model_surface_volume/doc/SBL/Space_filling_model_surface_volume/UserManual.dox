@@ -233,11 +233,13 @@ is referred to section \ref sec-vorlume-using-prereq.
 \subsection sec-vorlume-using-pdb-input Input : Specifications and File Types
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-The main input of \vorlumeexepdb is a molecular structure loaded from a
-PDB file. In such a case, the ESBTL library is used for deducing the
+The main input of \vorlumeexepdb is a molecular structure loaded from
+a PDB file. In such a case, the ESBTL library is used for deducing the
 set of balls corresponding to the molecule. Various options are
 available for tunning the set of balls representing the molecule (see
-the class SBL::Models::T_PDB_file_loader). A basic calculation is
+the class SBL::Models::T_PDB_file_loader). Note that a default radius
+of \sbl_eql{1.4 \AA} is added to all atoms to define the
+\sbl_ref{def-SAS-model} of the input molecule. A basic calculation is
 launched as follows:
 
 \verbatim
@@ -251,17 +253,6 @@ launched as follows:
 \sbl_program_option{-E,switch to more exact but longer calculations}
 \sbl_end{options}
 <br/>
-
-\sbl_begin{remark}
-A default radius of \sbl_eql{1.4 \AA} is added to all atoms to
-define the \sbl_ref{def-SAS-model} of the input molecule. This value
-can be modified with the option <em>-r \<value\></em>. Note that
-this option differs from the option <em>--alpha \<value\></em>,
-which adds a fixed weight (homogeneous to a squared radius) to 
-all  balls during the computation of the \sbl_eql{\alpha}-complex.
-\sbl_end{remark}
-
-\toblue{move into alpha-shape}
 
 \anchor table-pdb-txt-input-files
 <center>
