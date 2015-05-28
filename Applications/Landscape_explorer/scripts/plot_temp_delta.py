@@ -51,7 +51,7 @@ for i in range(len(deltas)):
     delta_y_R = robjects.FloatVector(deltas[i])
     robjects.globalenv["time_%d" % i] = delta_x_R
     robjects.globalenv["delta_%d" % i] = delta_y_R
-    string_plot = "plot(time_%d,delta_%d, pch=4, col = %d, type = \"l\", xlim=c(0, %d))\n" % (i, i, i+1, max_number_of_delta)
+    string_plot = "plot(time_%d,delta_%d, pch=4, col = %d, type = \"l\", xlim=c(0, %d), ylim=c(%d, %d))\n" % (i, i, i+1, max_number_of_delta, min(deltas), max(deltas))
     robjects.r(string_plot)
     robjects.r("par(new=TRUE)")
 robjects.r("dev.off()")
@@ -72,7 +72,7 @@ for i in range(len(temps)):
     temp_y_R = robjects.FloatVector(temps[i])
     robjects.globalenv["time_%d" % i] = temp_x_R
     robjects.globalenv["temp_%d" % i] = temp_y_R
-    string_plot = "plot(time_%d,temp_%d, pch=4, col = %d, type = \"l\", xlim=c(0, %d))\n" % (i, i, i+1, max_number_of_temp)
+    string_plot = "plot(time_%d,temp_%d, pch=4, col = %d, type = \"l\", xlim=c(0, %d), ylim=c(%d, %d))\n" % (i, i, i+1, max_number_of_temp, min(temps), max(temps))
     robjects.r(string_plot)
     robjects.r("par(new=TRUE)")
 robjects.r("dev.off()")
