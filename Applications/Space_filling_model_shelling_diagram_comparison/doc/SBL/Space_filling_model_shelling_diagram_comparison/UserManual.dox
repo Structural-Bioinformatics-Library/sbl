@@ -115,7 +115,7 @@ binding patches, either from a geometric or topological standpoint.
 \section sec-compatch-using Using Compatch: Comparing Two Atom Shelling Forests
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-\toblue{This section show how to use the program \compatchE .}
+This section presents the program \compatchE.
 
 \subsection sec-compatch-using-prereqs Prerequisites 
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}

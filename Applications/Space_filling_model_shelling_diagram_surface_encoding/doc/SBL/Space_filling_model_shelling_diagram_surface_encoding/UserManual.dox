@@ -149,7 +149,7 @@ background, respectively consist of one and two atoms.</td></tr>
 \section sec-vorshell-using Using Vorshell: Shelling Binding Patches at a Binary Interface
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-\toblue{This section show how to use the program \vorshellE .}
+This section presents the program \vorshellE.
 
 \subsection sec-vorshell-using-prereq Pre-requisites
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
@@ -320,9 +320,9 @@ of \vorshellE is given as follows:
 \sbl_program_option_string{--patch-drawer,none,create a file for visualizing the binding patches and their shelling with vmd or pymol}
 \sbl_end{options}
 
-\toblue{Note that a default radius of \sbl_eql{1.4 \AA} is added to
+Note that a default radius of \sbl_eql{1.4 \AA} is added to
 all atoms to define the \sbl_ref{def-SAS-model} of the input
-molecule.}
+molecule.
 
 \anchor table-vorshell-input-files
 <center>
