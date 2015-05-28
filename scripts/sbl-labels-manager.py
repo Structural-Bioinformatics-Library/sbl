@@ -12,7 +12,10 @@ class SBL_labels_doc_manager:
 #i################################################################################
     def __init__(self):
 
-        self.output_dir = "/tmp/sbl_doc"
+        self.output_dir = self.__getenv__("SBL_DIR_DOC")
+        if self.output_dir in "NULL":
+            self.output_dir = "/tmp/sbl_doc"
+
         self.root_dir = self.__getenv__("SBL_DIR")
         self.__create_ackrc_sbl_file__()
         self.re_label_group = re.compile("\\\\defgroup\s+(\S+)\s+(.+)")

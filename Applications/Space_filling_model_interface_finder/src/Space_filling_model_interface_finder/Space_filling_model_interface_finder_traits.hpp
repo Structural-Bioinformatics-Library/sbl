@@ -108,12 +108,7 @@ struct T_Space_filling_model_interface_finder_traits;
    \sbl_add_package_main_class{Space_filling_model_interface_finder, T_Space_filling_model_interface_finder_traits,
    Traits class for instantiating the workflow T_Space_filling_model_interface_finder_workflow.,
 
-   \details This class defines the main types used in the modules of the
-   workflow from the biophysical concepts represented by the template
-   parameters. This design allows to use the same workflow within
-   different biophysical contexts to make new programs. For using the
-   workflow T_Space_filling_model_interface_finder_workflow\, one needs
-   to define:
+   \details \sbl_applications_traits_doc_header{T_Space_filling_model_interface_finder_workflow}
 
    \li what is a particle (atoms or pseudo-atoms)\,
 

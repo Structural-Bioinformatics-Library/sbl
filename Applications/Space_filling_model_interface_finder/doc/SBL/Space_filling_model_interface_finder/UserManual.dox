@@ -82,9 +82,7 @@ labels.  To define a mediated contact, consider a mediator particle
 sandwiched between two particles with different primitive labels (i.e,
 there is an edge from both partners' particles to the mediator's
 particle).  Such a particle induces two mediated contacts, one with
-each particle carrying a primitive label.
-
-\tored{add a fig to define mediated contact:we have it in the original intervor paper}
+each particle carrying a primitive label -- see Fig. \ref fig-bif-mediated-contact.
 
 For the program \b \bifEC, the labels are defined from the class
 SBL::Models::T_Chain_label_traits, which defines one primitive label
@@ -99,6 +97,19 @@ number of connected components.
 The bicolor and mediated edges correspond to tricolor interfaces as
 defined in \sfmintervor.
 \sbl_end{remark}
+
+
+\anchor fig-bif-mediated-contact
+<center>
+<table  border="1" class="image">
+<tr><td>
+<IMG align="MIDDLE" src="../fig/mediated_contact.jpg" height="500"/>
+</td></tr>
+<tr><td class="caption"> 
+\toblue{<b>2D sketch of a mediated interface</b> There are two partners A (red) and B(blue) and two water molecules (gray). A and B make one bicolor contact and two mediated contacts through one water molecule.}
+</td></tr>
+</table>
+</center>
 
 
 \subsection sec-bif-using-chains-input Input: Specifications and File Types
@@ -189,12 +200,11 @@ chain into domains--or other segments, resulting in one primitive
 label for each segment. This template can be used for several chains,
 resulting in a hierarchy of labels for each chain.
 
-\tored{
-An example of such template file is found bla bla.
-For a precise specification, see the model bla bla
-of the concept 
-See also the class SBL::Models::Domain_label_traits for the detailed
-specification of such labels.}
+An example of such template file is found in Table \ref
+table-bif-domains-input-files. See also the class
+SBL::Models::Domain_label_traits of the concept
+\sbl_ref_package{MolecularSystemLabelsTraits} for the detailed
+specification of such labels.
 
 \sbl_begin{remark}
 If one defines an incomplete template that is attributed to a chain,
@@ -262,24 +272,20 @@ sbl-bif-domains-atomic.exe -f data/secret-C_elegans-EFF-1.pdb --domain-labels da
 \section sec-bif-algos Algorithms and Methods
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-
-\tored{ref to intro; fix the text below}
-
-Using the notions of bicolor and mediated contacts recalled in Introduction, 
+Using the notions of bicolor and mediated contacts recalled in the section \ref sec-bif-using-chains-prereqs, 
 assume that
 
-\li one molecular system has been created for each label,
+\li each particle of the partners has been attributed a primitive partner's label
 
-\li and that the water molecules sandwiched between any pair of these
-chains have been identified.
+\li water molecules sandwiched between any pair of partners have been identified.
 
 The  applications perform two tasks:
 
-\li First, for each \toblue{primitive mediated interface (i.e interfaces with
-bicolor and mediated contacts by the water molecules)}, the following
-pieces of information are reported: the number of atoms contributed by
-each partner, the number of water molecules sandwiched, and the number
-of contacts of the three types.
+\li First, for each \toblue{interface composed of bicolor and mediated
+contacts involving primitive partners' labels}, the following pieces
+of information are reported: the number of atoms contributed by each
+partner, the number of water molecules sandwiched, and the number of
+contacts of the three types.
 
 \li Second, a Union-Find algorithm is run on the mediated interfaces,
 so as to identify the connected components between the previous

@@ -813,7 +813,8 @@ HTML_FOOTER            =
 # the style sheet file to the HTML output directory, so don't put your own
 # style sheet in the HTML output directory as well, or it will be erased!
 
-HTML_STYLESHEET        = "Doxygen.css" 
+HTML_STYLESHEET        = 
+HTML_EXTRA_STYLESHEET  = "sbl.css" 
 
 # The HTML_EXTRA_FILES tag can be used to specify one or more extra images or
 # other source files which should be copied to the HTML output directory. Note
@@ -1612,8 +1613,8 @@ DIRECTORY_GRAPH        = YES
 # HTML_FILE_EXTENSION to xhtml in order to make the SVG files
 # visible in IE 9+ (other browsers do not have this requirement).
 
-DOT_IMAGE_FORMAT       = png
-#DOT_IMAGE_FORMAT       = svg
+#DOT_IMAGE_FORMAT       = png
+DOT_IMAGE_FORMAT       = svg
 
 
 # If DOT_IMAGE_FORMAT is set to svg, then this option can be set to YES to
@@ -1623,13 +1624,13 @@ DOT_IMAGE_FORMAT       = png
 # need to set HTML_FILE_EXTENSION to xhtml in order to make the SVG files
 # visible. Older versions of IE do not have SVG support.
 
-INTERACTIVE_SVG        = NO
-#INTERACTIVE_SVG        = YES
+#INTERACTIVE_SVG        = NO
+INTERACTIVE_SVG        = YES
 
 # The tag DOT_PATH can be used to specify the path where the dot tool can be
 # found. If left blank, it is assumed the dot tool can be found in the path.
 
-DOT_PATH               =
+DOT_PATH               = 
 
 # The DOTFILE_DIRS tag can be used to specify one or more directories that
 # contain dot files that are included in the documentation (see the
@@ -1958,8 +1959,9 @@ ALIASES                 += "sbl_program_option_int{2}=<b><tt>\1</tt> <em>int</em
 ALIASES                 += "sbl_program_option_int{3}=<b><tt>\1</tt> <em>int(=\2)</em></b>: \3<br/>"
 ALIASES                 += "sbl_program_option_string{2}=<b><tt>\1</tt> <em>string</em></b>: \2<br/>"
 ALIASES                 += "sbl_program_option_string{3}=<b><tt>\1</tt> <em>string(=\2)</em></b>: \3<br/>"
-#WARNING: Applications references are not anymore prefixed by sbl_
+ALIASES                 += "sbl_applications_traits_doc_header{1}=This class defines the main types used in the modules of the workflow. It is templated by the biophysical concepts required by these modules. This design allows to use the same workflow within different biophysical contexts to make new programs. For using the workflow \1 \, one needs to define:"
 
+#WARNING: Applications references are not anymore prefixed by sbl_
 # Intervor
 ########################################
 
@@ -2064,8 +2066,9 @@ ALIASES                += "sbl_end{1}=</div>"
 ALIASES                += "sbl_comment{1}="
 
 #coloring and comment
-ALIASES                += "tored{1}= \sbl_begin{red}\1\sbl_end{red}"
-ALIASES                += "toblue{1}= \sbl_begin{blue}\1\sbl_end{blue}"
+ALIASES                += "tored{1}= <b class="tored">\1</b>"
+ALIASES                += "toblue{1}= <b class="toblue">\1</b>"
+ALIASES                += "togray{1}= <b class="togray">\1</b>"
 ALIASES                += "fc{1}= \sbl_begin{red}FC says: \1\sbl_end{red}"
 
 #Defines ref / label as latex style. Ideally, it puts the num of the section / fig / table, etc... 
