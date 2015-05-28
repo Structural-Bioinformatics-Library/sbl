@@ -773,9 +773,9 @@ namespace SBL
       {
       }
       inline void operator()(std::ostream& out)const {
+	out << "rankdir LR;" << std::endl;
 	out << "graph [label=< <font color=\"black\"><b>Workflow</b></font> >];" << std::endl;
 	out << "graph [overlap=false];" << std::endl;
-	out << "graph [ratio=0.5];" << std::endl;
       }
     };//end class Graph_property_label_writer
 
