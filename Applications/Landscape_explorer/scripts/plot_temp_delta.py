@@ -68,6 +68,7 @@ robjects.r("dev.off()")
 max_number_of_temp = 0
 for i in range(len(temps)):
     if len(temps[i]) > max_number_of_temp:
+        max_number_of_temp = len(temps[i])
 
 min_temp = 0
 max_temp = 0
