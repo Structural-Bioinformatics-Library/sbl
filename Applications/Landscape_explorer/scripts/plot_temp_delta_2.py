@@ -29,6 +29,12 @@ for i in range(len(deltas)):
     if len(deltas[i]) > max_number_of_delta:
         max_number_of_delta = len(deltas[i])
 
+for i in range(len(deltas)):
+    if len(deltas[i]) < max_number_of_delta:
+        last_value = deltas[i][-1]
+        for j in range(max_number_of_delta - len(deltas[i])):
+            deltas[i].append(last_value)
+
 #import ggplot in R
 cmd = "library(ggplot2)\n"
 robjects.r(cmd)
@@ -45,12 +51,14 @@ for i in range(len(deltas)):
     robjects.globalenv["delta_%d" % i] = deltas[i]
     delta_data_frame += ", delta_%d" % i
 delta_data_frame += ")"
+print delta_data_frame
 robjects.r(delta_data_frame)
 
 #plots using ggplot
-cmd = "g <- ggplot(dfd, aes(time_delta))\n"
+cmd = "g <- ggplot(dfd, aes(time_delta))"
 for i in range(len(deltas)):
-    cmd += "g <- g + geom_line(aes(y=delta_%d))\n" % i
+    cmd += " + geom_line(aes(y=delta_%d), colour=\'red\')\n" % i
+print cmd
 robjects.r(cmd)
 robjects.r("dev.off()")
 
@@ -79,6 +87,12 @@ max_number_of_temp = 0
 for i in range(len(temps)):
     if len(temps[i]) > max_number_of_temp:
         max_number_of_temp = len(temps[i])
+
+for i in range(len(temps)):
+    if len(temps[i]) < max_number_of_temp:
+        last_value = temps[i][-1]
+        for j in range(max_number_of_temp - len(temps[i])):
+            temps[i].append(last_value)
 
 
 #make the data frame of temp
