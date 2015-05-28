@@ -63,9 +63,7 @@ robjects.r(cmd)
 robjects.r("dev.off()")
 
 
-
-
-
+"""
 #output file name for temp
 cmd = "pdf(\"temps.pdf\")"
 robjects.r(cmd)
@@ -110,4 +108,4 @@ for i in range(len(temps)):
     cmd += "\n + geom_line(aes(y=temp_%d))" % i
 robjects.r(cmd)
 robjects.r("dev.off()")
-
+"""
