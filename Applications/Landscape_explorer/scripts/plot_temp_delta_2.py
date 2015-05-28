@@ -45,7 +45,7 @@ robjects.r(delta_data_frame)
 #plots using ggplot
 cmd = "ggplot(dfd, aes(time_delta))"
 for i in range(len(deltas)):
-    cmd += "\n + geom_line(aes(y=delta_%d))" % i
+    cmd += " + geom_line(aes(y=delta_%d))" % i
 robjects.r(cmd)
 
 #loading temps
