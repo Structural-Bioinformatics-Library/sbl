@@ -35,7 +35,11 @@ for filename in os.listdir(options.directory):
                 temps[-1].append(float(line))
 
  
-#make the data frame for deltas
+#what is maximal amount of delta ?
+max_number_of_delta = 0
+for i in range(len(deltas)):
+    if len(deltas[i]) > max_number_of_delta:
+        max_number_of_delta = len(deltas[i])
 
 
 #setting up R object for deltas
@@ -47,10 +51,17 @@ for i in range(len(deltas)):
     delta_y_R = robjects.FloatVector(deltas[i])
     robjects.globalenv["time_%d" % i] = delta_x_R
     robjects.globalenv["delta_%d" % i] = delta_y_R
-    string_plot = "plot(time_%d,delta_%d, pch=4, col = %d, type = \"l\")\n" % (i, i, i+1)
+    string_plot = "plot(time_%d,delta_%d, pch=4, col = %d, type = \"l\", xlim=c(0, %d))\n" % (i, i, i+1, max_number_of_delta)
     robjects.r(string_plot)
     robjects.r("par(new=TRUE)")
 robjects.r("dev.off()")
+
+#what is maximal amount of temp ?
+max_number_of_temp = 0
+for i in range(len(temps)):
+    if len(temps[i]) > max_number_of_temp:
+        max_number_of_temp = len(temps[i])
+
 
 #setting up R object for temps                                                                        
 rcommand1 = "pdf(\"temps.pdf\")"
@@ -61,7 +72,7 @@ for i in range(len(temps)):
     temp_y_R = robjects.FloatVector(temps[i])
     robjects.globalenv["time_%d" % i] = temp_x_R
     robjects.globalenv["temp_%d" % i] = temp_y_R
-    string_plot = "plot(time_%d,temp_%d, pch=4, col = %d, type = \"l\")\n" % (i, i, i+1)
+    string_plot = "plot(time_%d,temp_%d, pch=4, col = %d, type = \"l\", xlim=c(0, %d))\n" % (i, i, i+1, max_number_of_temp)
     robjects.r(string_plot)
     robjects.r("par(new=TRUE)")
 robjects.r("dev.off()")
