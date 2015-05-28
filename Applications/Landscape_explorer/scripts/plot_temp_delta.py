@@ -36,7 +36,7 @@ def plot_one(directory, start_number):
 
 
     #setting up R object for deltas
-    rcommand1 = "pdf(\"%s_%d_deltas.pdf\")" % (os.path.basename(direcotry), start_number)
+    rcommand1 = "pdf(\"%s_%d_deltas.pdf\")" % (os.path.basename(directory), start_number)
     robjects.r(rcommand1)
     robjects.r("par(ps=10)")
     for i in range(len(deltas)):
@@ -78,7 +78,7 @@ def plot_one(directory, start_number):
 
 
     #setting up R object for temps
-    rcommand1 = "pdf(\"%s_%d_temperatures.pdf\")" % (os.path.basename(direcotry), start_number)
+    rcommand1 = "pdf(\"%s_%d_temperatures.pdf\")" % (os.path.basename(directory), start_number)
     robjects.r(rcommand1)
     robjects.r("par(ps=10)")
     for i in range(len(temps)):
