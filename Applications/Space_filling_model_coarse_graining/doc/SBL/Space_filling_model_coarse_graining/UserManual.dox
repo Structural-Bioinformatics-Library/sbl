@@ -210,6 +210,9 @@ launched as follows:
 \sbl_program_option{--interpolated,run the interpolated approximation}
 \sbl_end{options}
 
+Note that a default radius of \sbl_eql{1.4 \AA} is added to all atoms
+to define the \sbl_ref{def-SAS-model} of the input molecule.
+
 \anchor table-ballcovor-input-balls-files
 <center>
 <table  border="1" class="image">
