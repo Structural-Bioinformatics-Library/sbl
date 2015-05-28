@@ -34,7 +34,7 @@ cmd = "library(ggplot2)\n"
 robjects.r(cmd)
 
 #output file name for delta
-robjects.r("par(pdf=deltas.pdf)" % 16)
+robjects.r("par(pdf=deltas.pdf)")
 
 #make the data frame of delta
 robjects.globalenv["time_delta"] = range(max_number_of_delta)
@@ -56,7 +56,7 @@ robjects.r("dev.off()")
 
 
 #output file name for delta
-robjects.r("par(pdf=temps.pdf)" % 16)
+robjects.r("par(pdf=temps.pdf)")
 
 #loading temps
 temps = []
