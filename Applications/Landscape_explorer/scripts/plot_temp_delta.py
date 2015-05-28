@@ -24,17 +24,6 @@ for filename in os.listdir(options.directory):
             for line in fp_deltas:
                 deltas[-1].append(float(line))
 
-#loading temps                                                                                         
-temps = []
-for filename in os.listdir(options.directory):
-    if os.path.isfile(os.path.join(options.directory, filename)):
-        rem_temp = re.search(r'.*start_%d_.*__temps.ps' % options.start_number, filename)
-        if rem_temp:
-            temps.append([])
-            fp_temps = open(os.path.join(options.directory, filename), "r")
-            for line in fp_temps:
-                temps[-1].append(float(line))
-
  
 #what is maximal amount of delta ?
 max_number_of_delta = 0
@@ -63,7 +52,20 @@ for i in range(len(deltas)):
     string_plot = "plot(time_%d,delta_%d, pch=4, col = %d, type = \"l\", xlim=c(0, %d), ylim=c(%d, %d))\n" % (i, i, i+1, max_number_of_delta, min_delta, max_delta)
     robjects.r(string_plot)
     robjects.r("par(new=TRUE)")
-robjects.r("dev.off()")
+
+
+
+
+#loading temps                                                                                         
+temps = []
+for filename in os.listdir(options.directory):
+    if os.path.isfile(os.path.join(options.directory, filename)):
+        rem_temp = re.search(r'.*start_%d_.*__temps.ps' % options.start_number, filename)
+        if rem_temp:
+            temps.append([])
+            fp_temps = open(os.path.join(options.directory, filename), "r")
+            for line in fp_temps:
+                temps[-1].append(float(line))
 
 #what is maximal amount of temp ?
 max_number_of_temp = 0
