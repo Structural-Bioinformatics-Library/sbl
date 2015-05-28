@@ -48,9 +48,9 @@ delta_data_frame += ")"
 robjects.r(delta_data_frame)
 
 #plots using ggplot
-cmd = "ggplot(dfd, aes(time_delta))"
+cmd = "g <- ggplot(dfd, aes(time_delta))\n"
 for i in range(len(deltas)):
-    cmd += " + geom_line(aes(y=delta_%d))" % i
+    cmd += "g <- g + geom_line(aes(y=delta_%d))\n" % i
 robjects.r(cmd)
 robjects.r("dev.off()")
 
