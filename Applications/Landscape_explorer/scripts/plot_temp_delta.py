@@ -9,6 +9,7 @@ import re
 parser = OptionParser()
 
 parser.add_option("--directory", dest="directory", type="string", help="Directory containing all the files with the delta and temp values")
+parser.add_option("--start-number", dest="start_number", type="int", help="Number of the start to consider")
 
 (options, args) = parser.parse_args()
 
@@ -16,7 +17,7 @@ parser.add_option("--directory", dest="directory", type="string", help="Director
 deltas = []
 for filename in os.listdir(options.directory):
     if os.path.isfile(os.path.join(options.directory, filename)):
-        rem_delta = re.search(r'.*__deltas.ps', filename)
+        rem_delta = re.search(r'.*start_%d_.*__deltas.ps' % options.start_number, filename)
         if rem_delta:
             deltas.append([])
             fp_deltas = open(os.path.join(options.directory, filename), "r")
@@ -27,7 +28,7 @@ for filename in os.listdir(options.directory):
 temps = []
 for filename in os.listdir(options.directory):
     if os.path.isfile(os.path.join(options.directory, filename)):
-        rem_temp = re.search(r'.*__temperatures.ps', filename)
+        rem_temp = re.search(r'.*start_%d_.*__temps.ps' % options.start_number, filename)
         if rem_temp:
             temps.append([])
             fp_temps = open(os.path.join(options.directory, filename), "r")
