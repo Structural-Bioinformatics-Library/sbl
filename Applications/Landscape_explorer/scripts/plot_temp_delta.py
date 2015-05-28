@@ -41,6 +41,14 @@ for i in range(len(deltas)):
     if len(deltas[i]) > max_number_of_delta:
         max_number_of_delta = len(deltas[i])
 
+min_delta = 0
+max_delta = 0
+for i in range(len(deltas)):
+    if min_delta == 0 or min_delta > min(deltas[i]):
+        min_delta = min(deltas[i])
+    if max_delta == 0 or max_delta < max(deltas[i]):
+        max_delta = max(deltas[i])
+
 
 #setting up R object for deltas
 rcommand1 = "pdf(\"deltas.pdf\")"
@@ -51,7 +59,7 @@ for i in range(len(deltas)):
     delta_y_R = robjects.FloatVector(deltas[i])
     robjects.globalenv["time_%d" % i] = delta_x_R
     robjects.globalenv["delta_%d" % i] = delta_y_R
-    string_plot = "plot(time_%d,delta_%d, pch=4, col = %d, type = \"l\", xlim=c(0, %d), ylim=c(%d, %d))\n" % (i, i, i+1, max_number_of_delta, min(deltas), max(deltas))
+    string_plot = "plot(time_%d,delta_%d, pch=4, col = %d, type = \"l\", xlim=c(0, %d), ylim=c(%d, %d))\n" % (i, i, i+1, max_number_of_delta, min_delta, max_delta)
     robjects.r(string_plot)
     robjects.r("par(new=TRUE)")
 robjects.r("dev.off()")
@@ -60,10 +68,17 @@ robjects.r("dev.off()")
 max_number_of_temp = 0
 for i in range(len(temps)):
     if len(temps[i]) > max_number_of_temp:
-        max_number_of_temp = len(temps[i])
+
+min_temp = 0
+max_temp = 0
+for i in range(len(temps)):
+    if min_temp == 0 or min_temp > min(temps[i]):
+        min_temp = min(temps[i])
+    if max_temp == 0 or max_temp < max(temps[i]):
+        max_temp = max(temps[i])
 
 
-#setting up R object for temps                                                                        
+#setting up R object for temps
 rcommand1 = "pdf(\"temps.pdf\")"
 robjects.r(rcommand1)
 robjects.r("par(ps=10)")
@@ -72,9 +87,8 @@ for i in range(len(temps)):
     temp_y_R = robjects.FloatVector(temps[i])
     robjects.globalenv["time_%d" % i] = temp_x_R
     robjects.globalenv["temp_%d" % i] = temp_y_R
-    string_plot = "plot(time_%d,temp_%d, pch=4, col = %d, type = \"l\", xlim=c(0, %d), ylim=c(%d, %d))\n" % (i, i, i+1, max_number_of_temp, min(temps), max(temps))
+    string_plot = "plot(time_%d,temp_%d, pch=4, col = %d, type = \"l\", xlim=c(0, %d), ylim=c(%d, %d))\n" % (i, i, i+1, max_number_of_temp, min_temp, max_temp)
     robjects.r(string_plot)
     robjects.r("par(new=TRUE)")
 robjects.r("dev.off()")
-
 
