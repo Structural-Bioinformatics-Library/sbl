@@ -38,6 +38,7 @@ def plot_one(directory, start_number):
     #setting up R object for deltas
     rcommand1 = "pdf(\"%s_%d_deltas.pdf\")" % (os.path.basename(directory), start_number)
     robjects.r(rcommand1)
+    robjects.r("par(ps=10)")
     for i in range(len(deltas)):
         delta_x_R = robjects.FloatVector(range(len(deltas[i])))
         delta_y_R = robjects.FloatVector(deltas[i])
@@ -45,7 +46,7 @@ def plot_one(directory, start_number):
         robjects.globalenv["delta_%d" % i] = delta_y_R
         string_plot = "plot(time_%d,delta_%d, pch=4, col = %d, type = \"l\", xlim=c(0, %d), ylim=c(%d, %d))\n" % (i, i, i+1, max_number_of_delta, min_delta, max_delta)
         robjects.r(string_plot)
-        #robjects.r("par(new=TRUE)")
+        robjects.r("par(new=TRUE)")
 
 
 
@@ -79,6 +80,7 @@ def plot_one(directory, start_number):
     #setting up R object for temps
     rcommand1 = "pdf(\"%s_%d_temperatures.pdf\")" % (os.path.basename(directory), start_number)
     robjects.r(rcommand1)
+    robjects.r("par(ps=10)")
     for i in range(len(temps)):
         temp_x_R = robjects.FloatVector(range(len(temps[i])))
         temp_y_R = robjects.FloatVector(temps[i])
@@ -86,7 +88,7 @@ def plot_one(directory, start_number):
         robjects.globalenv["temp_%d" % i] = temp_y_R
         string_plot = "plot(time_%d,temp_%d, pch=4, col = %d, type = \"l\", xlim=c(0, %d), ylim=c(%d, %d))\n" % (i, i, i+1, max_number_of_temp, min_temp, max_temp)
         robjects.r(string_plot)
-        #robjects.r("par(new=TRUE)")
+        robjects.r("par(new=TRUE)")
     robjects.r("dev.off()")
 
 
@@ -101,7 +103,6 @@ def plot_all_starts(directory):
                 starts.append(int(rem_delta.group(1)))
         
     #plot for each start
-    robjects.r("mfrow=c(%d,2)" % len(sorted(set(starts))))
     for start_number in sorted(set(starts)):
         plot_one(directory, start_number)
 
