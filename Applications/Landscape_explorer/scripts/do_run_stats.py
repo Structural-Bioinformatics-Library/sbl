@@ -57,6 +57,28 @@ class Landscape_explorer_analyser:
         fp_log.close()
         return [False, 0]
         
+    def __record_info_from_log__(self, directory, fname, model_name, run_dir):
+
+        fp_log = open(fname, 'r')
+        fp_energies = open("%s/%s/%s_energies.txt" % (directory, model_name, run_dir), 'w')
+        fp_deltas = open("%s/%s/%s_deltas.txt" % (directory, model_name, run_dir), 'w')
+        fp_temperatures = open("%s/%s/%s_temperatures.txt"% (directory, model_name, run_dir),  'w')
+
+        last_index = -1
+        for line in fp_log:
+            rem_log_line = re.search(r'\#samples:\s(\d+),\slast\senergy:\s(\-?\d+\.?\d*),\stemperature:\s(\-?\d+\.?\d*),\sdisplace\sdelta:\s(\-?\d+\.?\d*)', line)
+            if rem_log_line:
+                if last_index < rem_log_line.group(1):
+                    last_index = int(rem_log_line.group(1))
+                    fp_energies.write("$s\n" % rem_log_line.group(2))
+                    fp_temperatures.write("$s\n" % rem_log_line.group(3))
+                    fp_deltas.write("$s\n" % rem_log_line.group(4))
+
+        fp_log.close()
+        fp_energies.close()
+        fp_deltas.close()
+        fp_temperatures.close()
+        
         
     def __record_info_from_all_logs__(self, directory, model_name, start_point, fp):
 
@@ -72,6 +94,7 @@ class Landscape_explorer_analyser:
                             rem_log = re.search(r'(.*)__log.txt$', fname)
                             if rem_log:
                                 [found_time, time]= self.__find_time_from_log__(os.path.join(os.path.join(directory, run_dir), fname))
+                                self.__record_info_from_log__(directory, os.path.join(os.path.join(directory, run_dir), fname), model_name, run_dir):
                                 if found_time:
                                     nb_finished_job += 1
                                     times.append(time)
@@ -85,11 +108,8 @@ class Landscape_explorer_analyser:
             fp.write(' %.2f'% t)
         fp.write("\n")
 
-    def __record_info_from_all_explorer_xml__(self, directory, model_name, start_point, fp):
+    def __record_info_from_all_explorer_xml__(self, directory, model_name, start_point):
 
-        nb_finished_job = 0
-        nb_total_job    = 0
-        times = []
         for run_dir in os.listdir(directory):
             if os.path.isdir(os.path.join(directory, run_dir)):
                 rem_run_dir = re.search(r'.*start_%d.*' % start_point, run_dir)
@@ -305,7 +325,7 @@ class Landscape_explorer_analyser:
         for start_point in start_points:
             fp.write("start %d\n\n" % start_point)
             self.__record_info_from_all_logs__(directory, model_name, start_point, fp)
-            self.__record_info_from_all_explorer_xml__(directory, model_name, start_point, fp)
+            #self.__record_info_from_all_explorer_xml__(directory, model_name, start_point)
             if minima:
                 self.__record_number_of_samples__(directory, model_name, start_point, False, fp)
                 self.__record_info_from_all_comparisons__(model_name, start_point, False, fp)
