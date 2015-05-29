@@ -12,7 +12,7 @@ def plot_one_stat(directory, start_number, stat_name):
     stat_values = []
     for filename in os.listdir(directory):
         if os.path.isfile(os.path.join(directory, filename)):
-            rem_stat = re.search(r'.*start_%d_.*__%s.txt' % (start_number, stat_name), filename)
+            rem_stat = re.search(r'.*start_%d_.*_%s.txt' % (start_number, stat_name), filename)
             if rem_stat:
                 stat_values.append([])
                 fp_stats = open(os.path.join(directory, filename), "r")
@@ -47,13 +47,13 @@ def plot_one_stat(directory, start_number, stat_name):
         robjects.r(string_plot)
         robjects.r("par(new=TRUE)")
 
-def plot_all_starts(directory):
+def plot_all_starts(directory, with_energies):
 
     #detect the starts
     starts = []
     for filename in os.listdir(directory):
         if os.path.isfile(os.path.join(directory, filename)):
-            rem_delta = re.search(r'.*start_(\d+)_.*__deltas.ps', filename)
+            rem_delta = re.search(r'.*start_(\d+)_.*_deltas.txt', filename)
             if rem_delta:
                 starts.append(int(rem_delta.group(1)))
         
@@ -63,22 +63,35 @@ def plot_all_starts(directory):
         plot_one_stat(directory, start_number, "temperatures")
         plot_one_stat(directory, start_number, "energies")
         robjects.r("dev.off()")
-        
+     
+
     #output on the screen the latex for including all the produced graphics
-    print "\\begin{figure}[H]"
-    caption = "\\caption{Evolution of energy (left), delta (middle) and temperature (right) for %s; from top to bottom, the start point is :" % os.path.basename(directory)
-    for start_number in sorted(set(starts)):
-        print "\\centerline{\\includegraphics[width=0.3\\linewidth]{%s_%d_energies}\\hfill\\includegraphics[width=0.3\\linewidth]{%s_%d_deltas}\\hfill\\includegraphics[width=0.3\\linewidth]{%s_%d_temperatures}}" % (os.path.basename(directory), start_number, os.path.basename(directory), start_number, os.path.basename(directory), start_number)
-        caption += "%d " % start_number
-    caption += "}"
-    print caption
-    print "\\end{figure}"
-    print "\\newpage"
-    
+    if with_energies:
+        for start_number in sorted(set(starts)):
+            print "\\begin{figure}[H]"
+            print "\\centerline{\\includegraphics[height=0.3\\paperheight]{%s_%d_energies}}" % (os.path.basename(directory), start_number)
+            print "\\centerline{\\includegraphics[width=0.3\\paperheight]{%s_%d_deltas}}" % (os.path.basename(directory), start_number)
+            print "\\centerline{\\includegraphics[width=0.3\\paperheight]{%s_%d_temperatures}}" % (os.path.basename(directory), start_number)
+            caption = "\\caption{Evolution of energy (top), delta (middle) and temperature (bottom) for %s, start point %d}" % (os.path.basename(directory), start_number)
+            print caption
+            print "\\end{figure}"
+            print "\\newpage"
+    else:
+        #output on the screen the latex for including all the produced graphics                            
+        print "\\begin{figure}[H]"
+        caption = "\\caption{Evolution of delta (left) and temperature (right) for %s, start point being (from top to bottom): " % (os.path.basename(directory))
+
+        for start_number in sorted(set(starts)):
+            print "\\centerline{\\includegraphics[width=0.5\\linewidth]{%s_%d_deltas}\\hfill\\includegraphics[height=0.5\\linewidth]{%s_%d_temperatures}}" % (os.path.basename(directory), start_number, os.path.basename(directory), start_number)
+            caption += " %d" % start_number
+        print caption + "}"
+        print "\\end{figure}"
+        print "\\newpage"  
 
 parser = OptionParser()
 
 parser.add_option("--directory", dest="directory", type="string", help="Directory containing all the files with the delta and temp values")
+parser.add_option("--with-energies", dest="with_energies", action="store_true", help="Print also energies evolution (huge files)")
 
 (options, args) = parser.parse_args()
-plot_all_starts(options.directory)
+plot_all_starts(options.directory, options.with_energies)
