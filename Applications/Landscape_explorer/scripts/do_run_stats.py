@@ -103,13 +103,13 @@ class Landscape_explorer_analyser:
                             database.load_from_directory(os.path.join(directory, run_dir), xml_file)
                     
                             temperatures = database.get_all_data_values_from_database("accept/temperatures/item", float)[0]
-                            fp_temp = open("%s/%s/%s__temperatures.ps" % (directory, model_name, run_dir), "w")
+                            fp_temp = open("%s/%s/%s__temperatures.txt" % (directory, model_name, run_dir), "w")
                             for temp in temperatures:
                                 fp_temp.write("%.5f\n" % temp)
                             fp_temp.close()
                     
                             deltas = database.get_all_data_values_from_database("extend/deltas/item", float)[0]                    
-                            fp_delta = open("%s/%s/%s__deltas.ps" % (directory, model_name, run_dir), "w")
+                            fp_delta = open("%s/%s/%s__deltas.txt" % (directory, model_name, run_dir), "w")
                             for delta in deltas:
                                 fp_delta.write("%.5f\n" % delta)
                             fp_delta.close()
