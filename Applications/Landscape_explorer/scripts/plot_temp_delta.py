@@ -41,9 +41,9 @@ def plot_one_stat(directory, start_number, stat_name):
     for i in range(len(stat_values)):
         stat_x_R = robjects.FloatVector(range(len(stat_values[i])))
         stat_y_R = robjects.FloatVector(stat_values[i])
-        robjects.globalenv["time_%d" % i] = stat_x_R
+        robjects.globalenv["nb_samples_%d" % i] = stat_x_R
         robjects.globalenv["%s_%d" % (stat_name, i)] = stat_y_R
-        string_plot = "plot(time_%d,%s_%d, pch=4, col = %d, type = \"l\", xlim=c(0, %d), ylim=c(%.2f, %.2f))\n" % (i, stat_name, i, i+1, max_number_of_stat_values, min_stat, max_stat)
+        string_plot = "plot(nb_samples_%d,%s_%d, pch=4, col = %d, type = \"l\", xlim=c(0, %d), ylim=c(%.2f, %.2f))\n" % (i, stat_name, i, i+1, max_number_of_stat_values, min_stat, max_stat)
         robjects.r(string_plot)
         robjects.r("par(new=TRUE)")
 
