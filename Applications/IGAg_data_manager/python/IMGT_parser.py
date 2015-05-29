@@ -310,7 +310,6 @@ class IMGT_PDB_parser(object):
 
     def __init__(self, exc_handlers, plfname, flregexp, a_chains, v_flag = False):
         self.pdb_fname_under_processing = ""
-        self.probable_chain_ids = ""
         self.verbose_dump_flag = v_flag
         self.exception_handlers = exc_handlers
         self.forbidden_ligands_regexp = flregexp

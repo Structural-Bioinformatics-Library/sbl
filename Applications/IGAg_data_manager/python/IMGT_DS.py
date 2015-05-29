@@ -111,12 +111,12 @@ class IMGT_ligand(object):
     def __str__(self):
         info = "+-+IMGT::Ligand-dump <%s> has chain_ids: %s with %s atoms\n" \
                % (self.ligand_type, self.chain_ids, self.atom_nb)
-        info += "    IMGT::Ligand-info <%s>" % self.ligand_info
+        info += "    IMGT::Ligand-info <%s>" % self._ligand_info
         return info
 
     def __repr__(self):
         return "IMGT_ligand(ligand_type=%r, ligand_info=%r, chain_ids=%r, atom_nb=%r)" % \
-            (self.ligand_type, self.ligand_info, self.chain_ids, self.atom_nb)
+            (self.ligand_type, self._ligand_info, self.chain_ids, self.atom_nb)
     """
 
 ##\sbl_add_package_internal_class{IGAg_data_manager, 
@@ -178,18 +178,18 @@ class IMGT_receptor(object):
         lig = IMGT_ligand()
         # a receptor has to be a protein
         lig.ligand_type = "Protein"
-        lig.ligand_info = self._protein_name # or self.receptor_label?
+        lig.ligand_info = self._protein_name # or self._receptor_label?
         lig.chain_ids = self._chain_ids
         return lig
 
     """
     def __str__(self):
         return "+-+IMGT::Receptor label <%s> from <%s> with chain_ids %s" % \
-        (self.receptor_label, self.species, self.chain_ids)
+        (self._receptor_label, self.species, self.chain_ids)
 
     def __repr__(self):
         return "IMGT_receptor(protein_name=%r, receptor_label=%r, species=%r, chain_ids=%r)" % \
-            (self.protein_name,  self.receptor_label, self.species, self.chain_ids)
+            (self.protein_name,  self._receptor_label, self.species, self.chain_ids)
     """
 
 ##\sbl_add_package_internal_class{IGAg_data_manager, 
@@ -304,7 +304,7 @@ class IMGT_cdr(object):
     """
     def __repr__(self):
         return "IMGT_cdr(chain_id=%r, HL_type=%r, cdr_id=%r)" % \
-            (self.chain_id, self.HL_type, self.cdr_id)
+            (self._chain_id, self._HL_type, self._cdr_id)
     """
 
 ##\sbl_add_package_internal_class{IGAg_data_manager, 
@@ -580,15 +580,15 @@ class IMGT_chain(object):
     ## TODO: UPDATE
     ## __str__
     def __str__(self):
-        info = "+-+IMGT::chain spec<chain_id:%s; HL_type:%s; VJ types: %s %s; chain_description:%s; lengths:%s>\n" % \
-               (self._chain_id, self._HL_type, self._v_gene_allele, self._j_gene_allele, self._chain_description, self._cdrl)
+        info = "+-+IMGT::chain spec<chain_id:%s; HL_type:%s; VJ types: %s %s; chain_description:%s;\n" % \
+               (self._chain_id, self._HL_type, self._v_gene_allele, self._j_gene_allele, self._chain_description)
         info += "    with CDR numbering states: %s" % self._cdrs_check_numbering_state
         return info
 
     ## TODO: UPDATE
     def __repr__(self):
-        return ("IMGT_chain(HL_type=%r, chain_description=%r, v_gene_allele=%r, j_gene_allele=%r, cdrl=%r, variable_domain_description=%r, " % \
-                (self._HL_type, self._chain_description, self._v_gene_allele, self._j_gene_allele, self._cdrl, self._variable_domain_description) + 
+        return ("IMGT_chain(HL_type=%r, chain_description=%r, v_gene_allele=%r, j_gene_allele=%r, variable_domain_description=%r, " % \
+                (self._HL_type, self._chain_description, self._v_gene_allele, self._j_gene_allele, self._variable_domain_description) + 
                 "cdrs_check_numbering_state=%r, " % \
                 (self._cdrs_check_numbering_state) +
                 "cdr1=%r, cdr2=%r, cdr3=%r" % (self._cdr1, self._cdr2, self._cdr3))
@@ -774,7 +774,7 @@ class IMGT_IG_Ag_specification(IMGT_specification_base):
                 fp.write("#Second selection: the ligand\n")
                 fp.write("mol representation CPK\n")
                 fp.write("mol color Name\n")
-                #fp.write( ("mol selection { chain %s} \n" % self.ligands_infos[0].chain_ids[0]) )
+                #fp.write( ("mol selection { chain %s} \n" % self._ligands_infos[0].chain_ids[0]) )
                 fp.write( ("mol selection { %s} \n" % ligand_chains) )
                 fp.write("mol addrep top\n\n")
             
