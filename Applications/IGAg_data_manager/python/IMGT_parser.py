@@ -226,7 +226,7 @@ class IMGT_proteolytic_frags_aka_receptors_labels(object):
         try:
             imgt_labels_fp = Line_file_handler(open(file_name, "r"))
         except IOError:
-            msg = "Error: could not open file %s" % file_name
+            msg = "Error: could not open file <%s>" % file_name
             logger.info(msg)
             sys.exit(msg)
 
@@ -308,12 +308,13 @@ class Line_file_handler(object):
 ##    }
 class IMGT_PDB_parser(object):
 
-    def __init__(self, exc_handlers, plfname, flregexp, v_flag = False):
+    def __init__(self, exc_handlers, plfname, flregexp, a_chains, v_flag = False):
         self.pdb_fname_under_processing = ""
         self.probable_chain_ids = ""
         self.verbose_dump_flag = v_flag
         self.exception_handlers = exc_handlers
         self.forbidden_ligands_regexp = flregexp
+        self.allowed_chains = a_chains
         self.proteolytic_labels_file_name = plfname
         
     def parse_IMGT_pdb(self, fname, ig_ag_specs):
@@ -659,7 +660,7 @@ class IMGT_PDB_parser(object):
         try:
             imgt_pdb_fp = Line_file_handler(open(fname, "r"))
         except IOError:
-            sys.exit("FATAL-ERROR-FILE could not open <%s>" % fname)
+            sys.exit("Error: could not open file <%s>" % fname)
 
         while True:
             line = imgt_pdb_fp.readline()
@@ -683,11 +684,14 @@ class IMGT_PDB_parser(object):
                 receptor_info = IMGT_DS.IMGT_receptor()
                 try:
                     self.parse_receptor_block(fname, imgt_pdb_fp, line, proteolytic_labels, receptor_info)
-                    file_spec.add_receptor_info(receptor_info)
+                    print("Allowed chains (parser) %s" % self.allowed_chains)
+                    if (not self.allowed_chains) or receptor_info.chain_ids.issubset(self.allowed_chains):
+                        file_spec.add_receptor_info(receptor_info)
                 except (Proteolytic_label_exception) as e:
                     # if the receptor is not an Ig, we set it as a ligand
                     if not re.match(self.forbidden_ligands_regexp, receptor_info.protein_name.lower()):
-                        file_spec.add_ligand_info(receptor_info.to_ligand())
+                        if (not self.allowed_chains) or receptor_info.chain_ids.issubset(self.allowed_chains):
+                            file_spec.add_ligand_info(receptor_info.to_ligand())
                     # DEBUG
                     else:
                         print("Forbidden ligand: %s %s %s" % (fname, receptor_info.chain_ids, receptor_info.protein_name))
@@ -703,8 +707,9 @@ class IMGT_PDB_parser(object):
             if rem_chainid:
                 chain_info = IMGT_DS.IMGT_chain(fname)
                 try:
-                    if self.parse_chainid_block(fname, imgt_pdb_fp, line, proteolytic_labels,chain_info):
-                        file_spec.add_chain_info(chain_info)
+                    if self.parse_chainid_block(fname, imgt_pdb_fp, line, proteolytic_labels, chain_info):
+                        if (not self.allowed_chains) or chain_info.chain_id in self.allowed_chains:
+                            file_spec.add_chain_info(chain_info)
                 except  IMGT_exception as e :
                     self.exception_handlers["special"].record(e)
                 except (Regexp_exception, Chain_description_exception) as e:
@@ -717,7 +722,8 @@ class IMGT_PDB_parser(object):
                 try:
                     self.parse_ligand_block(fname, imgt_pdb_fp, ligand_info)
                     if not re.match(self.forbidden_ligands_regexp, ligand_info.ligand_info.lower()):
-                        file_spec.add_ligand_info(ligand_info)
+                        if (not self.allowed_chains) or ligand_info.chain_ids.issubset(self.allowed_chains):
+                            file_spec.add_ligand_info(ligand_info)
                     # DEBUG
                     else:
                         print("Forbidden ligand: %s %s %s" % (fname, ligand_info.chain_ids, ligand_info.ligand_info))

@@ -89,6 +89,9 @@ class IMGT_analyzer(object):
             self.sbl_igag_handler = SBL_IGAg_handler.SBL_IGAg_handler(self.prog_options.sbl_configuration_file)
             # buggy => forkbomb
             # self.sbl_igag_handler = SBL_IGAg_handler.SBL_IGAg_handler_parallel(self.prog_options.sbl_configuration_file)
+        self.current_file = ""
+        self.current_allowed_chains = set()
+        self.imgt_parser = None
  
     def __del__(self):
         self.report_file_handler.close()
@@ -111,6 +114,7 @@ class IMGT_analyzer(object):
         self.imgt_parser = IMGT_parser.IMGT_PDB_parser(self.exception_handlers,
                                                        self.prog_options.proteolytic_labels_file_name,
                                                        self.prog_options.forbidden_ligands_regexp,
+                                                       self.current_allowed_chains,
                                                        self.prog_options.verbose_dump_flag)
         self.ig_ag_specs = list()
         
@@ -120,6 +124,8 @@ class IMGT_analyzer(object):
         
         # creating the instance of the class
         del self.ig_ag_specs
+
+        self.current_allowed_chains.clear()
 
     # if no filter was passed, all files are kept    
     def filter_results(self):
@@ -260,6 +266,7 @@ class IMGT_analyzer(object):
         # global_out_dir = "IGAg_data_manager_results"
         self.submitted_files += 1 
         # parse the file
+        print("Allowed chains %s" % self.current_allowed_chains)
         if not self.imgt_parser.parse_IMGT_pdb(self.current_file, self.ig_ag_specs):
             logger.info("Processing failed, see the report")
             return
@@ -276,7 +283,6 @@ class IMGT_analyzer(object):
                               "".join(
                                   ["".join(info.chain_ids) for info in ig_ag_spec.ligands_infos]
                                )])
-            print(suffix)
 
             # make a vmd file  with highlighted CDRs
             ig_ag_spec.vmd_all(self.current_file, sub, vmd_dir)
@@ -312,10 +318,10 @@ class IMGT_analyzer(object):
 
     ## Process a list of files
     # Assumes file names are separated by whitespaces
-    def prepare_file(self,fn):
+    def prepare_file(self, fn):
         candidate = ""
         # make sure we have it... possibly untar
-        find_cmd = "find %s/IMGT3DFlatFiles -iname \"*%s*\" " % (self.imgt_dir,fn)
+        find_cmd = "find %s/IMGT3DFlatFiles -iname \"[^.#~]*%s*\" " % (self.imgt_dir,fn)
 
         for file in os.popen(find_cmd).readlines():     # run find command
             candidate = file[:-1]                       # strip '\n'
@@ -335,7 +341,14 @@ class IMGT_analyzer(object):
         for line in imgt_list_fp:
             if re.match("^#",line) or len(line.strip()) == 0:
                 continue
-            fn = self.prepare_file(line.strip())
+            line_elts = " ".join(line.split())
+            line_elts = line_elts.split(" ")
+            # check if we have a pre-defined list of allowed chains
+            if len(line_elts) > 1:
+                fn = self.prepare_file(line_elts[0])
+                self.current_allowed_chains.update(line_elts[1:])
+            else:
+                fn = self.prepare_file(line.strip())
             if fn == "":
                 logger.info("\nFile not found: %s" % line)
                 continue
