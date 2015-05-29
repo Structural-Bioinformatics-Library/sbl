@@ -73,23 +73,21 @@ def plot_all_starts(directory, with_energies, smoothing):
 
     #output on the screen the latex for including all the produced graphics
     report = Latex_reporter("%s_statistics.tex" % (os.path.basename(directory)))
-    section = report.add_new_section(os.path.basename(directory), "section-label", "%s_statistics.tex" % (os.path.basename(directory)))
+    section = report.add_section(os.path.basename(directory), "section-label", "%s_statistics.tex" % (os.path.basename(directory)))
     if with_energies:
         for start_number in sorted(set(starts)):
-            page = section.add_new_page()
-            figure = page.add_new_figure("Evolution of Energy, Delta and Temperature of %s for start %d" % (os.path.basename(directory), start_number), "{\\bf Top}: energies; {\\bf Middle}: delta; {\\bf Bottom}: temperature", "fig-%d" % start_number)
-            figure.add_new_line_of_images(3)
-            figure.add_new_image("%s_%d_energies" % (os.path.basename(directory), start_number), 0)
-            figure.add_new_image("%s_%d_deltas" % (os.path.basename(directory), start_number), 1)
-            figure.add_new_image("%s_%d_temperatures" % (os.path.basename(directory), start_number), 2)
+            page = section.add_page()
+            figure = page.add_figure("Evolution of Energy, Delta and Temperature of %s for start %d" % (os.path.basename(directory), start_number), "{\\bf Top}: energies; {\\bf Middle}: delta; {\\bf Bottom}: temperature", "fig-%d" % start_number)
+            
+            figure.add_row(["%s_%d_energies" % (os.path.basename(directory), start_number)])
+            figure.add_row(["%s_%d_deltas" % (os.path.basename(directory), start_number)])
+            figure.add_row(["%s_%d_temperatures" % (os.path.basename(directory), start_number)])
     else:
         #output on the screen the latex for including all the produced graphics 
-        page = section.add_new_page()
+        page = section.add_page()
         for start_number in sorted(set(starts)):
-            figure = page.add_new_figure("Evolution of Delta and Temperature of %s for start %d" % (os.path.basename(directory), start_number), "{\\bf Top}: delta; {\\bf Bottom}: temperature", "fig-%d" % start_number)
-            figure.add_new_line_of_images(1)
-            figure.add_new_image("%s_%d_deltas" % (os.path.basename(directory), start_number), 0)
-            figure.add_new_image("%s_%d_temperatures" % (os.path.basename(directory), start_number), 0)
+            figure = page.add_figure("Evolution of Delta and Temperature of %s for start %d" % (os.path.basename(directory), start_number), "{\\bf Top}: delta; {\\bf Bottom}: temperature", "fig-%d" % start_number)
+            figure.add_row(["%s_%d_deltas" % (os.path.basename(directory), start_number), "%s_%d_temperatures" % (os.path.basename(directory), start_number)])
 
     report.run()
 
