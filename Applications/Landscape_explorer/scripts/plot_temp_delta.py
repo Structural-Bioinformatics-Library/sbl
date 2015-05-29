@@ -12,7 +12,7 @@ def plot_one(directory, start_number):
     deltas = []
     for filename in os.listdir(directory):
         if os.path.isfile(os.path.join(directory, filename)):
-            rem_delta = re.search(r'.*start_%d_.*__deltas.ps' % start_number, filename)
+            rem_delta = re.search(r'.*start_%d_.*__deltas.txt' % start_number, filename)
             if rem_delta:
                 deltas.append([])
                 fp_deltas = open(os.path.join(directory, filename), "r")
@@ -55,7 +55,7 @@ def plot_one(directory, start_number):
     temps = []
     for filename in os.listdir(directory):
         if os.path.isfile(os.path.join(directory, filename)):
-            rem_temp = re.search(r'.*start_%d_.*__temperatures.ps' % start_number, filename)
+            rem_temp = re.search(r'.*start_%d_.*__temperatures.txt' % start_number, filename)
             if rem_temp:
                 temps.append([])
                 fp_temps = open(os.path.join(directory, filename), "r")
