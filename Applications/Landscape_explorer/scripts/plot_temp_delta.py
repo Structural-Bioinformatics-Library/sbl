@@ -5,6 +5,7 @@ from optparse import OptionParser
 import rpy2.robjects as robjects
 import os
 import re
+from Latex_reporter import *
 
 def plot_one_stat(directory, start_number, stat_name, smoothing):
 
@@ -71,27 +72,26 @@ def plot_all_starts(directory, with_energies, smoothing):
      
 
     #output on the screen the latex for including all the produced graphics
+    report = Latex_reporter("%s_statistics.tex" % (os.path.basename(directory)))
+    section = report.add_new_section(os.path.basename(directory), "section-label", "%s_statistics.tex" % (os.path.basename(directory)))
     if with_energies:
         for start_number in sorted(set(starts)):
-            print "\\begin{figure}[H]"
-            print "\\centerline{\\includegraphics[height=0.3\\paperheight]{%s_%d_energies}}" % (os.path.basename(directory), start_number)
-            print "\\centerline{\\includegraphics[width=0.3\\paperheight]{%s_%d_deltas}}" % (os.path.basename(directory), start_number)
-            print "\\centerline{\\includegraphics[width=0.3\\paperheight]{%s_%d_temperatures}}" % (os.path.basename(directory), start_number)
-            caption = "\\caption{Evolution of energy (top), delta (middle) and temperature (bottom) for %s, start point %d}" % (os.path.basename(directory), start_number)
-            print caption
-            print "\\end{figure}"
-            print "\\newpage"
+            page = section.add_new_page()
+            figure = page.add_new_figure("Evolution of Energy, Delta and Temperature of %s for start %d" % (os.path.basename(directory), start_number), "{\\bf Top}: energies; {\\bf Middle}: delta; {\\bf Bottom}: temperature", "fig-%d" % start_number)
+            figure.add_new_line_of_images(3)
+            figure.add_new_image("%s_%d_energies" % (os.path.basename(directory), start_number), 0)
+            figure.add_new_image("%s_%d_deltas" % (os.path.basename(directory), start_number), 1)
+            figure.add_new_image("%s_%d_temperatures" % (os.path.basename(directory), start_number), 2)
     else:
-        #output on the screen the latex for including all the produced graphics                            
-        print "\\begin{figure}[H]"
-        caption = "\\caption{Evolution of delta (left) and temperature (right) for %s, start point being (from top to bottom): " % (os.path.basename(directory))
-
+        #output on the screen the latex for including all the produced graphics 
+        page = section.add_new_page()
         for start_number in sorted(set(starts)):
-            print "\\centerline{\\includegraphics[width=0.5\\linewidth]{%s_%d_deltas}\\hfill\\includegraphics[height=0.5\\linewidth]{%s_%d_temperatures}}" % (os.path.basename(directory), start_number, os.path.basename(directory), start_number)
-            caption += " %d" % start_number
-        print caption + "}"
-        print "\\end{figure}"
-        print "\\newpage"  
+            figure = page.add_new_figure("Evolution of Delta and Temperature of %s for start %d" % (os.path.basename(directory), start_number), "{\\bf Top}: delta; {\\bf Bottom}: temperature", "fig-%d" % start_number)
+            figure.add_new_line_of_images(1)
+            figure.add_new_image("%s_%d_deltas" % (os.path.basename(directory), start_number), 0)
+            figure.add_new_image("%s_%d_temperatures" % (os.path.basename(directory), start_number), 0)
+
+    report.run()
 
 parser = OptionParser()
 
@@ -99,6 +99,7 @@ parser.add_option("--directory", dest="directory", type="string", help="Director
 parser.add_option("--with-energies", dest="with_energies", action="store_true", help="Print also energies evolution (huge files)")
 parser.add_option("--smoothing", dest="smoothing", type="float", default=-1., help="Smooth the curves with a factor > 0 (higher it is, smoother it is)")
 
+Latex_reporter.add_program_options(parser)
 
 (options, args) = parser.parse_args()
 plot_all_starts(options.directory, options.with_energies, options.smoothing)
