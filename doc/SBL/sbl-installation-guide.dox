@@ -30,7 +30,7 @@ for compiling the library.
 A number of generic packages rely on external dependencies, which have
 to be installed to use these packages. For a specific package, the
 optional dependencies are listed at the end of the implementation
-section of the User Manual. For the sake of a synthetic view, all
+section of the user manual. For the sake of a synthetic view, all
 dependencices are summarized thereafter.
 
 \subsection install-dependencies-prerequisites-Boost Boost

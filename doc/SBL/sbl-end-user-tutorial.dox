@@ -237,7 +237,7 @@ model.
 <b> PyMOL </b> The program <a href="http://www.pymol.org/"> PyMOL</a>
 is a molecular visualization system on an open-source foundation.  See
 <a href="http://pymol.sourceforge.net/newman/user/toc.html/"> PyMOL
-User manuals </a> for more details. 
+user manuals </a> for more details. 
 
 \sbl_begin{blue} Usually, one can choose in between VMD or PyMOL for
 the output format of visualization files, and both are used in the

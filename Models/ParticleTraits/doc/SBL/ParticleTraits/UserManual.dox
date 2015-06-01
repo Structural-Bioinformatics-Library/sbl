@@ -203,7 +203,7 @@ SBL::Models::T_Pseudo_atom_per_residue_spec_with_flat_info_traits\<\sbl_tparam{G
 
 \subsection particle-traits-models-annotations  Particles with Annotations
 
-  As explained in the user's manual of the package
+  As explained in the user manual of the package
   \sbl_ref_package{ParticleAnnotator}, a particle may be decorated
   with annotations: these annotations may be compulsory or optional,
   depending on the context. 
@@ -250,7 +250,7 @@ template parameter \sbl_tparam{Annotations} (if not void) such that:
 
 \subsection particle-traits-models-system-label  Particles with System's Label
 
-  As explained in the user's manual of the package
+  As explained in the user manual of the package
   \sbl_ref_package{MolecularSystemLabelsTraits}, when particles are
   part of a molecular structure, the particles are associated to one
   of the partner of the structure, or to interfacial water, or even to

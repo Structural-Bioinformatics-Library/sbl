@@ -13,7 +13,8 @@
 
 Here, you will find all the information for navigating on the
 documentation. Each section present the documentation of one of the
-main part of the library (Applications, Models and Core).
+main part of the library (Applications, Models and Core)\toblue{\, and then the
+composition of the reference manuals of the packages of the library}.
 
 \anchor fig-doc-guide-sbl-architecture
 <center>
@@ -46,23 +47,21 @@ All the applications grouped in a category are accessible by clicking
 on the name of the corresponding category: this action shows a page
 listing all the applications, with a short description and a link to
 their reference and user manuals. While the user manual explains the
-problems solved by the applications and presents the programs,
-the reference manual lists the classes specifically used for the
-application with their detailed description.
+problems solved by the applications and \toblue{how to basically use
+the programs}, the reference manual lists the classes specifically
+used for the application with their detailed description.
 
 In the following, we explain what is:
 
 \li an Application package in section \ref doc-guide-applis-package,
 
-\li the user manual of an application in section \ref doc-guide-applis-user,
-
-\li the reference manual of an application in section \ref doc-guide-applis-ref.
+\li the user manual of an application in section \ref doc-guide-applis-user.
 
 
 
 \subsection doc-guide-applis-package Application packages i.e. packages from Applications
 
-An application package, see \ref sbl-applications, defines a set of
+An application package -- see \ref sbl-applications, defines a set of
 utilities i.e. computer programs solving related problems, or solving
 the same problems with different algorithms.  We illustrate this with
 two examples:
@@ -77,11 +76,11 @@ on the same algorithms, and are grouped in the same package.
 \li Package \sfmballcovor : Coarse graining molecular geometric models. The
 specification of a coarse-graining task may vary: one may want to
 coarse-grain a protein as a whole, or may want to coarse grain the
-lysines independently from the other amino-acids (e.g. to model
-mass-spec cross link experiments), etc. Since all such tasks rely on
+lysines independently from the other amino-acids \sbl_comment{(e.g. to model
+mass-spec cross link experiments)}, etc. Since all such tasks rely on
 the same algorithms, the corresponding programs are grouped in the
 same package.
-\subsection doc-guide-applis-user Application User Manual
+\subsection doc-guide-applis-user Application User manual
 
 The <b> user manual </b> is articulated around the following sections:
 
@@ -90,7 +89,7 @@ The <b> user manual </b> is articulated around the following sections:
 by the application.</li>
 
 <li> <b>Using the Application</b>: demonstrations of the use of the
-programs, one subsection per program. Each demonstration relies upon an
+programs, one \toblue{section} per program. Each demonstration relies upon an
 execution of a program with input files and options. All the
 demonstrations are accessible from the
 \<install_directory\>/share/doc/SBL/demos </li>
@@ -154,24 +153,6 @@ graph.}
 </ul>
 
 
-\subsection doc-guide-applis-ref Applications Reference Manual
-
-
-The <b> reference manual</b> of the applications lists the classes
-specific to the corresponding application. One expect the following classes:
-
-\li The workflow class: it is the main class where the workflow of the
-application is designed as a graph connecting loaders and modules.
-
-\li The traits class: it is the class defining the types used in the
-workflow class.
-
-\li The specific modules and loaders: when calculations are specific
-to an application, the corresponding steps are encoded directly in the
-application. This leads to classes corresponding to modules or loaders
-that are in the reference manual of the application.
-
-
 \section doc-guide-models Documentation for Models
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
@@ -203,7 +184,7 @@ models for loading molecules from a PDB file, or conformations of a
 molecule from a plain text file containing conformations as
 D-dimensional points.
 
-\subsection doc-guide-models-user User Manual for Models
+\subsection doc-guide-models-user User manual for Models
 
 The <b> user manual </b> is articulated around the following sections:
 
@@ -222,9 +203,57 @@ within an application.
 the requirements of the SBL concept discussed--these requirements must
 be implemented by any model following this SBL concept.
 
-\li <b>Examples</b>: list of the examples referenced in this user's manual
+\li <b>Examples</b>: a list of the examples referenced in this user manual
 
-\subsection doc-guide-models-ref Models Reference Manual
+
+\section doc-guide-core Documentation for Core
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+\subsection doc-guide-core-package Core packages i.e. packages from Core
+
+A package in \SBLC solves a specific problem by providing algorithms
+and / or data structures. The \SBLC packages are divided in several
+groups depending on the problem they solve -- see main page of \SBLC
+. \ref sbl-core-cads , \ref sbl-core-gt and \ref sbl-core-csb .
+
+
+\subsection doc-guide-core-user User manual for Core
+
+\toblue{
+The <b> user manual </b> is articulated around the following sections:
+
+\li <b>Introduction</b>: definition of the problem solved by the
+package together with the algorithms and data structures used for
+solving it.
+
+\li <b>Implementation</b>: a presentation of the main classes of the package.
+
+\li <b>Examples</b>: a list of the examples referenced in this user manual
+}
+
+
+\section doc-guide-ref Reference Manuals
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+\toblue{The <b> reference manual</b> of a package lists the classes
+specific to the package. The composition differs depending on the main
+part of the package:
+
+\li \SBLA : it has at least (i) the workflow class where is designed
+the workflow of the application as a graph connecting modules, (ii)
+the traits class defining the types used in the workflow class, and
+(iii) the specific modules used in the corresponding application.
+
+\li \SBLM : it lists at least all the models of the concept of the
+corresponding package.
+
+\li \SBLC : it lists all the classes defined in the corresponding
+package.
+
+While the reference manual lists all classes of the packages with no
+distinction, the guard page of each package lists the most important
+classes of the package. A user should first check the main classes
+before inspecting all other classes.}
 
 
 */

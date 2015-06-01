@@ -93,7 +93,7 @@ namespace SBL
        href="http://doc.cgal.org/latest/HalfedgeDS/index.html">
        HalfEdgeDataStructure </a> of the <a
        href="http://www.cgal.org">CGAL</a> library. As fully explained
-       in the user's manual
+       in the user manual
        \sbl_ref_package{Union_of_balls_boundary_patch_shelling_3}\, the
        computation is done on five steps:
 

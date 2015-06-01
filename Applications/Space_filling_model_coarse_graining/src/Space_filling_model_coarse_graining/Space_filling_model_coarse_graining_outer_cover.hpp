@@ -76,7 +76,7 @@
 
    \li an inner approximation \sbl_eql{\calS} of \sbl_eql{\domainO}
    has been computed -- see section \ref sec-ballcovor-algos-inner of
-   user's manual of
+   user manual of
    \sbl_ref_package{Space_filling_model_coarse_graining}\,
 
    \li for some \sbl_eql{\eps_M > 0}\, the one-sided Hausdorff
