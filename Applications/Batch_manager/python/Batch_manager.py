@@ -77,7 +77,7 @@ class BM_Dataset:
                                 if re.search(file_name_re, item):
                                         self._add_data(directory + "/" + item)  
                         elif recursive and os.path.isdir(os.path.join(directory, item)):
-                                self.load_from_directory(os.path.join(directory, item), file_name_re, recursive)
+                                self._load_from_directory_recursive(os.path.join(directory, item), file_name_re, recursive)
 
         ##Add all file names in an input directory matching the input regular expression (default is all) with a possible recursive rule (default is False).
         ##\details The directory must exist.
@@ -95,6 +95,7 @@ class BM_Dataset:
                         print "Error at BM_Dataset::load_from_directory Entry is not a boolean"
                         exit(1)
                                       
+                print directory
                 self.directory = os.path.abspath(directory)
                 self._load_from_directory_recursive(self.directory, file_name_re, recursive)
 
@@ -1233,6 +1234,10 @@ class BM_Batch:
         def get_output_directory(self):
 
                 return self.output_directory
+
+        def set_output_directory(self, output_directory):
+
+                self.output_directory = output_directory
 
         ##\brief Simple access to the run specification of each run.
         def get_run_commands(self):
