@@ -774,7 +774,10 @@ class IMGT_PDB_parser(object):
         # The parsing is over, and at that point, file_spec may not be canonical (a canonical IG has one receptor
         # formed by one H and ne L chain, and has one Ag).
         try:
+            # specify how to handle multiple Ag, Igs (default here)
+            partners_policy = Post_processing.Partners_inferencer.partners_policy()
             fpp = Post_processing.File_specification_processor(file_spec, self.exception_handlers)
+            fpp.partners_inferencer.partners_policy = partners_policy
             ig_ag_specs.extend(fpp.get_canonical_specifications())
         except (Stoichiometry_exception, Not_enough_chains_left_exception) as e:
             self.exception_handlers["post_processing"].record(e)

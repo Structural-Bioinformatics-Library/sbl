@@ -59,6 +59,7 @@ class File_specification_processor(object):
     def __init__(self, file_spec, exc_handlers):
         self.file_specification = file_spec
         self.exception_handlers = exc_handlers
+        self.partners_inferencer = Partners_inferencer(file_spec, exc_handlers)
 
     ## \brief Returns a list of canonical IMGT_IG_Ag_specifications from the IMGT_file_specification. Raises exception if impossible
     ## \throws Not_enough_chains_left_exception
@@ -115,8 +116,9 @@ class File_specification_processor(object):
     ## Return a list of canonical IMGT_IG_Ag_specificaitons from a non-canonical IMGT_file_specification
     def _split_file_specification(self):
         # inferencer to get the complexes in contact
-        inferencer = Partners_inferencer(self.file_specification, 
-                                         self.exception_handlers)
+        # inferencer = Partners_inferencer(self.file_specification, 
+        #                                  self.exception_handlers)
+
         complexes = []
         IG_Ag_specs = []
 
@@ -124,7 +126,7 @@ class File_specification_processor(object):
         #   [H1, L1, [Ag1a, Ag1b, ...]], 
         #   [H2, L2, [Ag2a, Ag2b, ...]], 
         #   ...]
-        inferencer.infer_complexes(complexes)
+        self.partners_inferencer.infer_complexes(complexes)
 
         # build canonical IMGT_IG_Ag_specifications
         for compx in complexes:
@@ -238,6 +240,19 @@ class File_specification_processor(object):
 ##    chain if they are in contact.}
 class  Partners_inferencer(object):
 
+    class partners_policy:
+        def __init__(self, macpi=True, matpi=False, mipa=True):
+            allow_multiple_ag_chains_per_ig = macpi
+            allow_multiple_ag_types_per_ig = matpi
+            allow_multiple_ig_per_ag = mipa
+
+    class igag_complex:
+        def __init__(self):
+            self.h = None
+            self.l = None
+            self.ags = set()
+            self.ag_types = set()
+
     def __init__(self, spec, exc_handlers):
         self.h_chain_ids = set()
         self.l_chain_ids = set()
@@ -245,6 +260,7 @@ class  Partners_inferencer(object):
         self.ig_ag_spec = spec
         self.file_name = self.ig_ag_spec.file_name
         self.exception_handlers = exc_handlers
+        self._partners_policy = None
 
         # Retrieve all complete, correctly numbered H chains
         for chain in self.ig_ag_spec.heavy_chains_infos:
@@ -283,6 +299,14 @@ class  Partners_inferencer(object):
             for chain_id in ligand.chain_ids:
                 self.ag_chain_ids.add(chain_id)
 
+    @property
+    def partners_policy(self):
+        return self.partners_policy
+
+    @partner_policy.setter
+    def partners_policy(self, partners_policy_instance):
+        self._partners_policy = partners_policy_instance
+
     ## \brief Check that, after renumbering checks, enough chains are remaning for the inference to be performed.
     # \throws Not_enough_chains_left_exception
     def check_chains_number(self):
@@ -295,6 +319,9 @@ class  Partners_inferencer(object):
     ##   [H2, L2, [Ag2a, Ag2b, ...]], 
     ##   ...]
     def infer_complexes(self, complexes):
+        if (self._partners_policy is None):
+            sys.exit("Partners_inferencer::infer_complexes(): partners_policy must be set before running.")
+
         temp_dir_name = "temp_intervor/complex_inference_" + \
                         os.path.splitext(os.path.basename(self.file_name))[0]
         intervor_exec_name = "sbl-bif-chains-atomic.exe"
@@ -402,16 +429,25 @@ class  Partners_inferencer(object):
                     lh_contact_dict[key] = value
             # Ag vs Ag contact we do not care
             # else: pass
-                            
+
+    def policy_predicate(current_complex, current_ag, ag_type, ag_types, ag_to_hl_map):
+        # do we add the current Ag if there is already one?
+        if (not self._partners_policy.allow_multiple_ag_chains_per_ig) and (len(current_complex) > 2):
+            return False
+        # do we allow ligands of different types in the same complex?
+        if (not self._partners_policy.allow_multiple_ag_types_per_ig) and (ag_type not in ag_types):
+            return False
+        # do we allow an Ag to take part to multiple complexes?
+        if (not self._partners_policy.allow_multiple_ig_per_ag) and (current_complex[0:2] in ag_to_hl_map(current_ag)):
+            return False
+        return True
+
     ## \brief Infer which chains form a complex based on the number of contacts between pairs of chains. 
     ## \details A complex must have exactly one H chain, one L chain, and
     ## one or more Ags.
     ## Returns a list of complexes. A complex is a list were the two first elements
     ## are H and L chains (unordered) and the remaining elements are the Ag chains.
     def _find_3_parts_complexes(self, lh_contact_dict, ag_contact_dict):
-        # to dump the number of atoms at the interfaces
-        # ag_fh = open("ag_nb_atoms.txt", "a")
-
         # convert the dictionary to a list, remove pairs with 
         # nb_contact < CONTACT_NB_CUTOFF (non-specific contacts)
         lh_contact_list = []
@@ -432,9 +468,11 @@ class  Partners_inferencer(object):
         # reverse-sorted list) so that no chain appears in two LH pairs
         for cont in lh_contact_list:
             if not (cont[0][0] in taken or cont[0][1] in taken):
-                best_lh.append(list(cont[0]))
+                best_lh.append(sorted(list(cont[0])))
                 taken.add(cont[0][0])
                 taken.add(cont[0][1])
+
+        # lh_contact_list, taken, self.ag_chain_ids, ag_contact_dict, result
 
         # for each Ag, select the LH pair for which the number
         # of contacts is maximal
@@ -448,15 +486,17 @@ class  Partners_inferencer(object):
             chains_in_contact = []
             for lh in best_lh:
                 # make sure the key is in the right order
-                if lh[0] < ag:
-                    key1 = (lh[0], ag)
-                else:
-                    key1 = (ag, lh[0])
-                if lh[1] < ag:
-                    key2 = (lh[1], ag)
-                else:
-                    key2 = (ag, lh[1])
-                        
+                # if lh[0] < ag:
+                #     key1 = (lh[0], ag)
+                # else:
+                #     key1 = (ag, lh[0])
+                # if lh[1] < ag:
+                #     key2 = (lh[1], ag)
+                # else:
+                #     key2 = (ag, lh[1])
+                key1 = sorted([lh[0], ag])
+                key2 = sorted([lh[1], ag])
+
                 # compute HL/Ag number of contacts
                 # not found -> no contacts
                 if key1 in ag_contact_dict:
@@ -494,7 +534,6 @@ class  Partners_inferencer(object):
             if len(elt) > 2:
                 result.append(elt)
                 
-        # ag_fh.close()
         return result
 
     ## Dump number of atoms at the interfaces for statistics.
