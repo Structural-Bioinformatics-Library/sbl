@@ -10,7 +10,7 @@
 
 \tableofcontents
 
-Here, you should provide the User Manual of your package.
+Here, you should provide the user manual of your package.
 
 \sbl_end_package_user_manual{Maximum_clique}
 */

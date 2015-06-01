@@ -189,7 +189,7 @@ package in \SBLC grouping all the tests (C++ source files) related
 to the components defined in the corresponding package.
 
 \li \ref subsubsec-library-doc : it contains all the doxygen source
-files and all the User Manuals of all packages in \SBL.
+files and all the user manuals of all packages in \SBL.
 
 \li \ref subsubsec-library-cmake : it contains all the cmake related
 files for compiling any program that uses \SBL using cmake.
@@ -488,7 +488,7 @@ directory. The UserManual.dox is composed as follows:
 and a package abstract. In the case of \SBLA, a fourth parameter
 allows to determine a group this package belongs. 
 
-\li the second macro is a shell for the User Manual.
+\li the second macro is a shell for the user manual.
 
 Note that the Reference Manual is generated from the source code (one
 should use the macro \\sbl_add_package_main_class{NameOfPackage} before each
