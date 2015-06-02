@@ -62,14 +62,13 @@ This section presents the program \bifEC.
 \subsection sec-bif-using-chains-prereqs Pre-requisites
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-<b> Contacts.</b>
-Consider a model in a PDB file. This model consists of chains, and the
-residues within a chain are unique. We assume (details below), that each
-particle has been assigned a primitive label, 
-as defined in the concept \sbl_ref_package{MolecularSystemLabelsTraits}.
-\toblue{For the program \bifEC, the labels are defined from the class
-SBL::Models::T_Chain_label_traits, which defines one primitive label
-per chain, without any hierarchy.}
+<b> Contacts.</b> Consider a model in a PDB file. This model consists
+of chains, and the residues within a chain are unique. We assume
+(details below), that each particle has been assigned a primitive
+label, as defined in the concept
+\sbl_ref_package{MolecularSystemLabelsTraits}.  For the program
+\bifEC, there is one primitive label per chain, without any hierarchy.
+
 
 Consider the \sbl_eql{\alpha}-complex of the solvent accessible
 representation of the particles of the model--see package
@@ -88,19 +87,19 @@ both partners' particles to the mediator's particle).  Such a particle
 induces two mediated contacts, one with each particle carrying a
 primitive label -- see Fig. \ref fig-bif-mediated-contact.
 
-<b> Interfaces.</b> \toblue{The contacts between partners are edges of
-the \sbl_eql{\alpha}-complex: these edges have a dual face in the dual
-Voronoi diagram called <em> Voronoi tiles </em>. The set of all
-Voronoi tiles involving only bicolor (resp. mediated) contacts is
+<b> Interfaces.</b> The contacts between partners are edges of the
+\sbl_eql{\alpha}-complex: these edges have a dual face termed <em>
+Voronoi tile</em> in the associated Voronoi diagram called. The set of
+all Voronoi tiles involving only bicolor (resp. mediated) contacts is
 called the <em> bicolor (resp. mediated) interface </em>. The union of
-bicolor and mediated interfaces of two given partners makes the <em>
-tricolor interface </em>, also simply called <em> interface
-</em>. 
+bicolor and mediated interfaces of two given partners defines the <em>
+tricolor interface </em>, plainly called <em> interface </em> if there is no 
+ambiguity.
 
-\bifEC collects all bicolor and mediated contacts in a molecular
-structure, and groups them by interface. For each interface, two
-parameters are reported: first, the number of particles involved, and
-second, the number of connected components.}
+The program \bifEC collects all bicolor and mediated contacts in a
+molecular structure, and groups them by interface. For each interface,
+two parameters are reported: first, the number of particles involved,
+and second, the number of connected components.
 
 
 \anchor fig-bif-mediated-contact
