@@ -52,9 +52,9 @@ Morse Coalescence Forest
 
 -> 
 
--> has the possibility to run union find until a threshold for returning the sublevelsets.
+-> has the possibility to run Union Find until a threshold for returning the sublevelsets.
 
--> has the possibility to run union find with a persistence threshold for returning a stable manifold partition ???
+-> has the possibility to run Union Find with a persistence threshold for returning a stable manifold partition ???
 
 \tableofcontents
 

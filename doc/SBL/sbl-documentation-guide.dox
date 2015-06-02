@@ -214,12 +214,35 @@ be implemented by any model following this SBL concept.
 A package in \SBLC solves a specific problem by providing algorithms
 and / or data structures. The \SBLC packages are divided in several
 groups depending on the problem they solve -- see main page of \SBLC
-. \ref sbl-core-cads , \ref sbl-core-gt and \ref sbl-core-csb .
+. \ref sbl-core-cads , \ref sbl-core-gt and \ref sbl-core-csb . Each
+part has its own namespace. While a major part of the classes in a
+package are in the corresponding namespace, it is not necessarily the
+case for all the classes of the package. This is illustrated with the
+two following examples:
+
+\li \sbl_ref_package{Union_find} : this package provides data
+structures for maintaining the number of connected components of a set
+of data. Since it provides combinatorial data structures, it is a
+package of \ref sbl-core-cads . Furthermore, all the classes defined
+in \sbl_ref_package{Union_find} are embedded in the namespace \ref sbl-core-cads .
+
+\li \sbl_ref_package{Alpha_complex_of_molecular_model} : this package
+provides a data structure for computing the 3D
+\sbl_eql{\alpha}-complex of a molecular model, where the particles of
+this model are represented by 3D balls. Since it provides a data
+structure in a biophysical context, i t is a package of \ref
+sbl-core-csb . While the main classes are embedded in the namespace
+\ref sbl-core-csb, classes and methods for serializing and visualizing
+the \sbl_eql{\alpha}-complex are embedded in the namespace
+\ref sbl-core-io . Furthermore, there is an additional class corresponding
+to a module -- i.e a black box facilitating the computation, analysis
+and serialization of the \sbl_eql{\alpha}-complex, that is embedded in
+the namespace \ref sbl-core-modules .
+
 
 
 \subsection doc-guide-core-user User manual for Core
 
-\toblue{
 The <b> user manual </b> is articulated around the following sections:
 
 \li <b>Introduction</b>: definition of the problem solved by the
@@ -229,7 +252,6 @@ solving it.
 \li <b>Implementation</b>: a presentation of the main classes of the package.
 
 \li <b>Examples</b>: a list of the examples referenced in this user manual
-}
 
 
 \section doc-guide-ref Reference Manuals

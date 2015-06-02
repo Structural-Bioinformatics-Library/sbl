@@ -69,7 +69,7 @@ sbl-core-modules.
  SBL require combinatorial data structures and operations on them. The
  CADS set of packages provides such data structures and
  algorithms. The former category provides representations for trees
- and forests, directed acyclic graphs, union find data structures, and
+ and forests, directed acyclic graphs, Union Find data structures, and
  shelling diagrams.  The latter category provides algorithms on these
  data structures.
 
