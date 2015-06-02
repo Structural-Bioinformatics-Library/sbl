@@ -694,7 +694,7 @@ class IMGT_PDB_parser(object):
                             file_spec.add_ligand_info(receptor_info.to_ligand())
                     # DEBUG
                     else:
-                        print("Forbidden ligand: %s %s %s" % (fname, receptor_info.chain_ids, receptor_info.protein_name))
+                        print("Forbidden ligand: %s %s %s" % (os.path.basename(fname), receptor_info.chain_ids, receptor_info.protein_name))
                     self.exception_handlers["parsing"].record(e)
                 except (IMGT_exception) as e :
                     self.exception_handlers["special"].record(e)
@@ -726,7 +726,7 @@ class IMGT_PDB_parser(object):
                             file_spec.add_ligand_info(ligand_info)
                     # DEBUG
                     else:
-                        print("Forbidden ligand: %s %s %s" % (fname, ligand_info.chain_ids, ligand_info.ligand_info))
+                        print("Forbidden ligand: %s %s %s" % (os.path.basename(fname), ligand_info.chain_ids, ligand_info.ligand_info))
                 except  IMGT_exception as e :
                     self.exception_handlers["special"].record(e)
                 except Regexp_exception as e:
