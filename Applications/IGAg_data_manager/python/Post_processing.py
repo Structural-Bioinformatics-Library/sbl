@@ -240,19 +240,6 @@ class File_specification_processor(object):
 ##    chain if they are in contact.}
 class  Partners_inferencer(object):
 
-    class partners_policy:
-        def __init__(self, macpi=True, matpi=False, mipa=True):
-            allow_multiple_ag_chains_per_ig = macpi
-            allow_multiple_ag_types_per_ig = matpi
-            allow_multiple_ig_per_ag = mipa
-
-    class igag_complex:
-        def __init__(self):
-            self.h = None
-            self.l = None
-            self.ags = set()
-            self.ag_types = set()
-
     def __init__(self, spec, exc_handlers):
         self.h_chain_ids = set()
         self.l_chain_ids = set()
@@ -260,7 +247,6 @@ class  Partners_inferencer(object):
         self.ig_ag_spec = spec
         self.file_name = self.ig_ag_spec.file_name
         self.exception_handlers = exc_handlers
-        self._partners_policy = None
 
         # Retrieve all complete, correctly numbered H chains
         for chain in self.ig_ag_spec.heavy_chains_infos:
@@ -299,14 +285,6 @@ class  Partners_inferencer(object):
             for chain_id in ligand.chain_ids:
                 self.ag_chain_ids.add(chain_id)
 
-    @property
-    def partners_policy(self):
-        return self.partners_policy
-
-    @partner_policy.setter
-    def partners_policy(self, partners_policy_instance):
-        self._partners_policy = partners_policy_instance
-
     ## \brief Check that, after renumbering checks, enough chains are remaning for the inference to be performed.
     # \throws Not_enough_chains_left_exception
     def check_chains_number(self):
@@ -319,9 +297,6 @@ class  Partners_inferencer(object):
     ##   [H2, L2, [Ag2a, Ag2b, ...]], 
     ##   ...]
     def infer_complexes(self, complexes):
-        if (self._partners_policy is None):
-            sys.exit("Partners_inferencer::infer_complexes(): partners_policy must be set before running.")
-
         temp_dir_name = "temp_intervor/complex_inference_" + \
                         os.path.splitext(os.path.basename(self.file_name))[0]
         intervor_exec_name = "sbl-bif-chains-atomic.exe"
@@ -347,20 +322,19 @@ class  Partners_inferencer(object):
         # if intervor cannot run (e.g. missing env variable) just leave.
         # <complexes> will be empty and the analysis will carry on for other 
         # files
-        if not intervor.run(self.file_name, intervor_exec_name, \
+        if not intervor.run(self.file_name, intervor_exec_name, 
                                      intervor_options, temp_dir_name):
             # clean up
             shutil.rmtree(temp_dir_name, ignore_errors=True)
             return
         # infer complexes from Intervor's ouptut
         # parse information with PALSE
-        self._get_info_from_xml(temp_dir_name, lh_contact_count, \
+        self._get_info_from_xml(temp_dir_name, lh_contact_count, 
                                                 ag_contact_count)
         # clean up
         shutil.rmtree(temp_dir_name, ignore_errors=True)
-
-        # find H/L/Ag contacts
-        inferred_complexes =  self._find_3_parts_complexes(lh_contact_count, \
+        # find H/L/Ag(s) contacts
+        inferred_complexes =  self._find_3_parts_complexes(lh_contact_count, 
                                                            ag_contact_count)
         # Structure the output
         # complexes = [
@@ -404,8 +378,9 @@ class  Partners_inferencer(object):
             contacts = interface_db.get_all_elements_from_database(
                 "interfaces_graph/edge_property/property_base")[0]
         except IndexError:
-            raise IMGT_exception("Error during partners inference: empty graph from sbl-intervor-bif", self.file_name)
-            
+            raise IMGT_exception("Error during partners inference: " + \
+                                 "empty graph from sbl-intervor-bif", 
+                                 self.file_name)
 
         # fill the dictionnaries
         for contact in contacts:
@@ -430,24 +405,19 @@ class  Partners_inferencer(object):
             # Ag vs Ag contact we do not care
             # else: pass
 
-    def policy_predicate(current_complex, current_ag, ag_type, ag_types, ag_to_hl_map):
-        # do we add the current Ag if there is already one?
-        if (not self._partners_policy.allow_multiple_ag_chains_per_ig) and (len(current_complex) > 2):
-            return False
-        # do we allow ligands of different types in the same complex?
-        if (not self._partners_policy.allow_multiple_ag_types_per_ig) and (ag_type not in ag_types):
-            return False
-        # do we allow an Ag to take part to multiple complexes?
-        if (not self._partners_policy.allow_multiple_ig_per_ag) and (current_complex[0:2] in ag_to_hl_map(current_ag)):
-            return False
-        return True
+    def _get_nb_ag_contacts(self, lh, ag, ag_contact_dict):
+        key1 = tuple(sorted([lh[0], ag]))
+        key2 = tuple(sorted([lh[1], ag]))
+        h_contacts = 0
+        l_contacts = 0
+        if key1 in ag_contact_dict:
+            h_contacts = ag_contact_dict[key1]
+        if key2 in ag_contact_dict:
+            l_contacts = ag_contact_dict[key2]
+        nb_igag_contacts = h_contacts + l_contacts
+        return nb_igag_contacts
 
-    ## \brief Infer which chains form a complex based on the number of contacts between pairs of chains. 
-    ## \details A complex must have exactly one H chain, one L chain, and
-    ## one or more Ags.
-    ## Returns a list of complexes. A complex is a list were the two first elements
-    ## are H and L chains (unordered) and the remaining elements are the Ag chains.
-    def _find_3_parts_complexes(self, lh_contact_dict, ag_contact_dict):
+    def _get_lh_partners(self, lh_contact_dict):
         # convert the dictionary to a list, remove pairs with 
         # nb_contact < CONTACT_NB_CUTOFF (non-specific contacts)
         lh_contact_list = []
@@ -455,15 +425,11 @@ class  Partners_inferencer(object):
             if elt[1] >= CONTACT_NB_CUTOFF:
                 lh_contact_list.append(elt)
         # reverse-sort by number of contacts
-        lh_contact_list.sort(key = lambda x: x[1], reverse=True)
-        
+        lh_contact_list.sort(key = lambda x: x[1], reverse=True)       
         # chains already included in a LH complex
         taken = set()
         # pairs of LH with highest number of contacts
         best_lh = []
-        # list of comnplexes
-        result = []
-
         # take the best LH pairs (highest number of contacts)from the 
         # reverse-sorted list) so that no chain appears in two LH pairs
         for cont in lh_contact_list:
@@ -471,58 +437,30 @@ class  Partners_inferencer(object):
                 best_lh.append(sorted(list(cont[0])))
                 taken.add(cont[0][0])
                 taken.add(cont[0][1])
+        return best_lh   
 
-        # lh_contact_list, taken, self.ag_chain_ids, ag_contact_dict, result
 
-        # for each Ag, select the LH pair for which the number
-        # of contacts is maximal
-        # xsm: Warning: one Ag chain may be bounded to several IGs
-        # which we do not consider here
+    ## \brief Infer which chains form a complex based on the number of contacts between pairs of chains. 
+    ## \details A complex must have exactly one H chain, one L chain, and
+    ## one or more Ags.
+    ## Returns a list of complexes. A complex is a list were the two first elements
+    ## are H and L chains (unordered) and the remaining elements are the Ag chains.
+    def _find_3_parts_complexes(self, lh_contact_dict, ag_contact_dict):
+        # list of comnplexes
+        result = []
+        best_lh = self._get_lh_partners(lh_contact_dict)
         for ag in self.ag_chain_ids:
             ag_multiplicity = 0
-            max_val = 0
-            max_indx = -1
-            res = []
+            # max_val = 0
+            # max_indx = -1
+            # res = []
             chains_in_contact = []
             for lh in best_lh:
-                # make sure the key is in the right order
-                # if lh[0] < ag:
-                #     key1 = (lh[0], ag)
-                # else:
-                #     key1 = (ag, lh[0])
-                # if lh[1] < ag:
-                #     key2 = (lh[1], ag)
-                # else:
-                #     key2 = (ag, lh[1])
-                key1 = sorted([lh[0], ag])
-                key2 = sorted([lh[1], ag])
-
-                # compute HL/Ag number of contacts
-                # not found -> no contacts
-                if key1 in ag_contact_dict:
-                    h_contacts = ag_contact_dict[key1]
-                else:
-                    h_contacts = 0
-                if key2 in ag_contact_dict:
-                    l_contacts = ag_contact_dict[key2]
-                else:
-                    l_contacts = 0
-
-                nb_igag_contacts = h_contacts + l_contacts
+                nb_igag_contacts = self._get_nb_ag_contacts(lh, ag, ag_contact_dict)
                 if nb_igag_contacts >= CONTACT_NB_CUTOFF:
                     ag_multiplicity += 1
                     chains_in_contact.append(lh[0:2])
-                else:
-                    nb_igag_contacts = 0
-               
-                # record the LH chain making the highest number of contacts
-                if nb_igag_contacts > max_val:
-                    max_val = nb_igag_contacts
-                    max_indx =  best_lh.index(lh)
-
-            # add the Ag chain to the LH chain making the highest number of contacts
-            if max_indx > -1:                    
-                best_lh[max_indx].append(ag)
+                    lh.append(ag)
 
             # Issue an exception if an Ag is in contact with several IGs
             if ag_multiplicity > 1:
@@ -555,3 +493,93 @@ class  Partners_inferencer(object):
                (self.h_chain_ids,  self.l_chain_ids,  self.ag_chain_ids) + 
                "ig_ag_spec=%r, file_name=%r, exception_handlers=%r)" % \
                (self.ig_ag_spec, self.file_name, self.exception_handlers))
+
+
+"""
+def _infer_partners_macpi_mipa_policy(lh_chains, ag_chains, 
+                                      ag_contact_dict, complexes):
+# for each IG, add all Ags in contact with it, even if the Ag was in
+# contacts with other IGs.
+    for lh in lh_chains:
+        for ag in ag_chains:
+            nb_igag_contacts = self._get_nb_ag_contacts(lh, ag, ag_contact_dict)
+            if nb_igag_contacts >= CONTACT_NB_CUTOFF:
+                if lh not in complexes:
+                    complexes[lh] = set()
+                complexes[lh].add(ag)
+
+def _infer_partners_not_macpi_mipa_policy(lh_chains, ag_chains, 
+                                      ag_contact_dict, complexes):
+# for each IG, only add the Ag with highest number of contacts, even
+# if it was selected by other IGs
+    for lh in lh_chains:
+        max_contacts = 0
+        max_contact_ags = []
+        for ag in ag_chains:
+            nb_igag_contacts = self._get_nb_ag_contacts(lh, ag, ag_contact_dict)
+            if nb_igag_contacts >= CONTACT_NB_CUTOFF:
+                if nb_igag_contacts > max_contacts:
+                    max_contacts = nb_igag_contacts
+                    max_contact_ags = [ag]
+                elif nb_igag_contacts == max_contacts:
+                    max_contact_ags.append(ag)
+        if len(max_contact_ags > 1):
+            msg = "Warning: Partners_inferencer::_infer_partners_not_macpi_mipa_policy(): " + \
+                  "tie between several Ag (%s), first one taken" % ", ".join(max_contact_ags)
+            print(msg)
+            logger.warning(msg)
+        # there must be at least one Ag
+        if lh not in complexes and max_contacts_ag:
+            complexes[lh] = set()
+        complexes[lh].add(max_contact_ag[0])
+
+def _infer_partners_macpi_not_mipa_policy(lh_chains, ag_chains, 
+                                          ag_contact_dict, complexes):
+# for each Ag, only add the IG with highest number of contacts, even
+# if it was selected by other Ags
+    for ag in ag_chains:
+        max_contacts = 0
+        max_contact_lh = []
+        for lh in lh_chains:
+            nb_igag_contacts = self._get_nb_ag_contacts(lh, ag, ag_contact_dict)
+            if nb_igag_contacts >= CONTACT_NB_CUTOFF:
+                if nb_igag_contacts > max_contacts:
+                    max_contacts = nb_igag_contacts
+                    max_contact_lh = [lh]
+                elif nb_igag_contacts == max_contacts:
+                    max_contact_lh.append(lh)
+        if len(max_contact_lh > 1):
+            msg = "Warning: Partners_inferencer::_infer_partners_macpi_not_mipa_policy(): " + \
+                  "tie between several IG (%s), first one taken" % ", ".join(max_contact_lh)
+            print(msg)
+            logger.warning(msg)
+        if max_contact_lh[0] not in complexes:
+            complexes[max_contact_lh[0]] = set()
+        complexes[max_contact_lh[0]].add(ag)
+            
+def _infer_partners_not_macpi_not_mipa_policy(lh_chains, ag_chains, 
+                                              ag_contact_dict, complexes):
+# Only put together IG and Ags which are mutual partners with the
+# maximum number of contacts
+    max_lh_for_ag = {}
+    max_ag_for_lh = {}
+    # get the best Ag/IG for all IG/Ag
+    for lh in lh_chains:
+        for ag in ag_chains:
+            nb_igag_contacts = self._get_nb_ag_contacts(lh, ag, ag_contact_dict)
+            if nb_igag_contacts >= CONTACT_NB_CUTOFF:
+                if (not lh in max_ag_for_lh) or (nb_igag_contacts > max_ag_for_lh[lh][1]):
+                    max_ag_for_lh[lh] = (ag, nb_igag_contacts)
+                if (not ag in max_lh_for_ag) or (nb_igag_contacts > max_lh_for_ag[ag][1]):
+                    max_lh_for_ag[ag] = (lh, nb_igag_contacts)
+    # given the best Ag for an IG, check that the IG is best for the Ag
+    for lh in lh_chains:
+        for ag in ag_chains:
+            if max_lh_for_ag[lh] == max_lh_for_lh[ag]:
+                complexes[lh] = set([ag])
+            else:
+                msg = "Warning: Partners_inferencer::_infer_partners_not_macpi_not_mipa_policy(): " + \
+                      "the configuration cannot be solved."
+                print(msg)
+                logger.warning(msg)
+"""
