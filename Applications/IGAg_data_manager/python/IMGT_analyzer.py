@@ -266,7 +266,8 @@ class IMGT_analyzer(object):
         # global_out_dir = "IGAg_data_manager_results"
         self.submitted_files += 1 
         # parse the file
-        print("Allowed chains %s" % self.current_allowed_chains)
+        # DEBUG
+        # print("Allowed chains %s" % self.current_allowed_chains)
         if not self.imgt_parser.parse_IMGT_pdb(self.current_file, self.ig_ag_specs):
             logger.info("Processing failed, see the report")
             return
