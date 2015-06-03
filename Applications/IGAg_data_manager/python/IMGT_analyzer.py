@@ -111,10 +111,14 @@ class IMGT_analyzer(object):
 
     def __init__per__file(self):
         # creating instances of classes
+        file_spec_policy = (self.prog_options.allow_multiple_chain_ligands,
+                            self.prog_options.allow_multiple_type_ligands,
+                            self.prog_options.allow_ags_with_multiple_igs)
         self.imgt_parser = IMGT_parser.IMGT_PDB_parser(self.exception_handlers,
                                                        self.prog_options.proteolytic_labels_file_name,
                                                        self.prog_options.forbidden_ligands_regexp,
                                                        self.current_allowed_chains,
+                                                       file_spec_policy,
                                                        self.prog_options.verbose_dump_flag)
         self.ig_ag_specs = list()
         
@@ -330,7 +334,7 @@ class IMGT_analyzer(object):
             if re.match("^#",line) or len(line.strip()) == 0:
                 continue
             # DEBUG
-            print(line)
+            print(line.strip())
             line_elts = " ".join(line.split())
             line_elts = line_elts.split(" ")
             # check if we have a pre-defined list of allowed chains

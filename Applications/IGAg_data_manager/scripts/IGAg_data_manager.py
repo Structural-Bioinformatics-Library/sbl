@@ -20,7 +20,7 @@ Documentation for this module.
 More details.
 """
 
-
+# TODO update optparse to argparse
 class IMGT_application_manager:
 
     """
@@ -89,6 +89,15 @@ class IMGT_application_manager:
         parser.add_option("-p", "--proteolytic-labels-file", dest="proteolytic_labels_file_name", metavar="FILE",
                           help="FILE containing the proteolytic labels used to identify fragments of IG",
                           default = "data/txt/IMGT_Ig_proteolytic_fragments_labels.txt")
+
+        parser.add_option("-c", "--allow-multiple-chain-ligands", action="store_true", dest="allow_multiple_chain_ligands", 
+                          default=False,  help="Keep complexes whose ligand is made of several chains")
+
+        parser.add_option("-t", "--allow-multiple-type-ligands", action="store_true", dest="allow_multiple_type_ligands", 
+                          default=False,  help="Keep complexes whose ligand has chains of multiple types")
+
+        parser.add_option("-i", "--allow-ags-with-multiple-igs", action="store_true", dest="allow_ags_with_multiple_igs", 
+                          default=False,  help="Keep complexes which have a common ligand")
 
         if len(sys.argv) == 1:
             parser.print_help()

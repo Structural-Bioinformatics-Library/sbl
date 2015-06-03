@@ -56,16 +56,36 @@ L_H_NB_CONTACT_CUTOFF = 1
 ##                     }
 class File_specification_processor(object):
 
+    class File_specification_policy(object):
+        def __init__(self, mcl=True, mtl=False, awmi=True):
+            self.allow_multiple_chain_ligands = mcl
+            self.allow_multiple_type_ligands = mtl
+            self.allow_ags_with_multiple_igs = awmi            
+
     def __init__(self, file_spec, exc_handlers):
         self.file_specification = file_spec
         self.exception_handlers = exc_handlers
         self.partners_inferencer = Partners_inferencer(file_spec, exc_handlers)
+        self._file_specification_policy = None
+
+    @property
+    def file_specification_policy(self):
+        return self._file_specification_policy
+        
+    @file_specification_policy.setter
+    def file_specification_policy(self, fsp):
+        self._file_specification_policy = fsp
 
     ## \brief Returns a list of canonical IMGT_IG_Ag_specifications from the IMGT_file_specification. Raises exception if impossible
     ## \throws Not_enough_chains_left_exception
     ## \throws Stoichiometry_exception
     def get_canonical_specifications(self):
-        # one canonical complex has been found (Yay)
+        if self._file_specification_policy is None:
+            msg = "Error: File_specification_processor: file_specification policy must be set before running"
+            logger.error(msg)
+            sys.exit(msg)
+
+        # one canonical complex has been found
         if self.file_specification.is_canonical():
             # Convert in IMGT_IG_Ag_specification
             try:
@@ -89,29 +109,62 @@ class File_specification_processor(object):
                 # if the file is canonical but one chain is badly numbered,
                 # we virtually remove it and therefore, it is no longer canonical
                 raise Not_enough_chains_left_exception(self.file_specification)
-            # Paranoid: if there is one ligand (since the file is canonical),
-            # their should be one ligand and one ligand type
+            return [IG_Ag_spec]
+        # Non canonical specification. Infer canonical complexes
+        elif self.file_specification.can_be_split() and IS_PALSE_FOUND:
+            self.exception_handlers["post_processing"].record(
+                Stoichiometry_exception(self.file_specification))
+            split_specs = self._split_file_specification()
+        # No can do: abort for this file
+        else:
+            raise Stoichiometry_exception(self.file_specification)
+
+        to_be_removed = {}
+        # record which IGs are in contact with the ligand(s)
+        ag_to_hl = {}
+        for spec in split_specs:
+            all_ligand_chains = set()
+            for lig in spec.ligands_infos:
+                all_ligand_chains.update(lig.chain_ids)
+            for key in all_ligand_chains:
+                if key not in ag_to_hl:
+                    ag_to_hl[key] = []
+                ag_to_hl[key].append((spec.h_chain.chain_id, spec.l_chain.chain_id))
+        for elt in ag_to_hl:
+            if len(ag_to_hl[elt]) > 1:
+                to_be_removed[tuple(ag_to_hl[elt])] = elt
+        
+        IG_Ag_specs = []
+        for spec in split_specs:
+            is_good = True
+            # A single ligand can be made of multiple chains (e.g. Integrin).
+            # In that case, one may want to discard the complex
             try:
-                IG_Ag_spec.check_ligand_chains_number()
+                spec.check_ligand_chains_number()
             except Multiple_ligands_chains_exception as e:
                 self.exception_handlers["post_processing"].record(e)
+                if not self._file_specification_policy.allow_multiple_chain_ligands:
+                    is_good = False
+            # If a ligand has multiple types (which in principle
+            # should not happen) one may want to discard the complex
             try:
-                IG_Ag_spec.check_ligand_types_number()
-                return [IG_Ag_spec]
+                spec.check_ligand_types_number()
             except Multiple_ligands_types_exception as e:
                 self.exception_handlers["post_processing"].record(e)
-            # only one complex was found but it had several ligand types
-            # therefore, we return nothing
-            return []
-
-        # Non canonical specification. Infer canonical complexes
-        if self.file_specification.can_be_split() and IS_PALSE_FOUND:
+                if not self._file_specification_policy.allow_multiple_type_ligands:
+                    is_good = False
+            # If a ligand is in contact with multiple IGs, one may
+            # want to discard all the complexes
+            key = (spec.h_chain.chain_id, spec.l_chain.chain_id)
+            if key in to_be_removed:
                 self.exception_handlers["post_processing"].record(
-                    Stoichiometry_exception(self.file_specification))
-                return self._split_file_specification()
-                
-        # No can do: abort for this file
-        raise Stoichiometry_exception(self.file_specification)
+                    Ag_with_multiple_IGs_exception(self.file_name,to_be_removed[key] , key))
+                if not self._file_specification_policy.allow_ags_with_multiple_igs:
+                    is_good = True
+            if is_good:
+                IG_Ag_specs.append(spec)
+            
+        return IG_Ag_specs
         
     ## Return a list of canonical IMGT_IG_Ag_specificaitons from a non-canonical IMGT_file_specification
     def _split_file_specification(self):
@@ -204,20 +257,8 @@ class File_specification_processor(object):
               # set as the receptor of the IMGT_IG_Ag_specification
               ig_ag_spec.receptor_info = new_receptor
 
-            # if several ligands, record for the report
-            try:
-                ig_ag_spec.check_ligand_chains_number()
-            except Multiple_ligands_chains_exception as e:
-                self.exception_handlers["post_processing"].record(e)
+            IG_Ag_specs.append(ig_ag_spec)
 
-            # add the IMGT_IG_Ag_specification to the list to be returned
-            # except if several ligands with distinct types are present
-            try:
-                ig_ag_spec.check_ligand_types_number()
-                IG_Ag_specs.append(ig_ag_spec)
-            except Multiple_ligands_types_exception as e:
-                self.exception_handlers["post_processing"].record(e)
-        
         return IG_Ag_specs
 
     def __str__(self):
@@ -251,42 +292,31 @@ class  Partners_inferencer(object):
                             os.path.splitext(os.path.basename(self.file_name))[0]
         self.intervor_exec_name = "sbl-bif-chains-atomic.exe"
 
-        # Retrieve all complete, correctly numbered H chains
-        for chain in self.ig_ag_spec.heavy_chains_infos:
-            chain_is_ok = True
-            try:
-                chain.check_cdrs_state()
-            except Missing_Vregion_residues_exception as e:
-                self.exception_handlers["post_processing"].record(e)
-                chain_is_ok = False
-            try:
-                chain.check_cdrs_numbering_state()
-            except Numbering_exception as e:
-                self.exception_handlers["post_processing"].record(e)
-                chain_is_ok = False
-            if chain_is_ok:
-                self.h_chain_ids.add(chain.chain_id)
-                
-        # Retrieve all complete, correctly numbered L chains
-        for chain in self.ig_ag_spec.light_chains_infos:
-            chain_is_ok = True
-            try:
-                chain.check_cdrs_state()
-            except Missing_Vregion_residues_exception as e:
-                self.exception_handlers["post_processing"].record(e)
-                chain_is_ok = False
-            try:
-                chain.check_cdrs_numbering_state()
-            except Numbering_exception as e:
-                self.exception_handlers["post_processing"].record(e)
-                chain_is_ok = False
-            if chain_is_ok:
-                self.l_chain_ids.add(chain.chain_id)
-
+        self._retrieve_correct_chains(self.ig_ag_spec.heavy_chains_infos, 
+                                      self.h_chain_ids)
+        self._retrieve_correct_chains(self.ig_ag_spec.light_chains_infos, 
+                                      self.l_chain_ids)
         # Retrieve ligand chain(s)
         for ligand in self.ig_ag_spec.ligands_infos:
             for chain_id in ligand.chain_ids:
                 self.ag_chain_ids.add(chain_id)
+
+    def _retrieve_correct_chains(self, chains, chain_ids):
+        for chain in chains:
+            chain_is_ok = True
+            try:
+                chain.check_cdrs_state()
+            except Missing_Vregion_residues_exception as e:
+                self.exception_handlers["post_processing"].record(e)
+                chain_is_ok = False
+            try:
+                chain.check_cdrs_numbering_state()
+            except Numbering_exception as e:
+                self.exception_handlers["post_processing"].record(e)
+                chain_is_ok = False
+            if chain_is_ok:
+                chain_ids.add(chain.chain_id)
+
 
     ## \brief Check that, after renumbering checks, enough chains are remaning for the inference to be performed.
     # \throws Not_enough_chains_left_exception
@@ -449,28 +479,16 @@ class  Partners_inferencer(object):
         result = []
         best_lh = self._get_lh_partners(lh_contact_dict)
         for ag in self.ag_chain_ids:
-            ag_multiplicity = 0
-            # max_val = 0
-            # max_indx = -1
-            # res = []
             chains_in_contact = []
             for lh in best_lh:
                 nb_igag_contacts = self._get_nb_ag_contacts(lh, ag, ag_contact_dict)
                 if nb_igag_contacts >= CONTACT_NB_CUTOFF:
-                    ag_multiplicity += 1
                     chains_in_contact.append(lh[0:2])
                     lh.append(ag)
-
-            # Issue an exception if an Ag is in contact with several IGs
-            if ag_multiplicity > 1:
-                self.exception_handlers["post_processing"].record(
-                    Ag_with_multiple_IGs_exception(self.file_name, ag, chains_in_contact))
-
         # if there is an Ag with the H and L chains
         for elt in best_lh:
             if len(elt) > 2:
                 result.append(elt)
-                
         return result
 
     ## Dump number of atoms at the interfaces for statistics.
@@ -492,93 +510,3 @@ class  Partners_inferencer(object):
                (self.h_chain_ids,  self.l_chain_ids,  self.ag_chain_ids) + 
                "ig_ag_spec=%r, file_name=%r, exception_handlers=%r)" % \
                (self.ig_ag_spec, self.file_name, self.exception_handlers))
-
-
-"""
-def _infer_partners_macpi_mipa_policy(lh_chains, ag_chains, 
-                                      ag_contact_dict, complexes):
-# for each IG, add all Ags in contact with it, even if the Ag was in
-# contacts with other IGs.
-    for lh in lh_chains:
-        for ag in ag_chains:
-            nb_igag_contacts = self._get_nb_ag_contacts(lh, ag, ag_contact_dict)
-            if nb_igag_contacts >= CONTACT_NB_CUTOFF:
-                if lh not in complexes:
-                    complexes[lh] = set()
-                complexes[lh].add(ag)
-
-def _infer_partners_not_macpi_mipa_policy(lh_chains, ag_chains, 
-                                      ag_contact_dict, complexes):
-# for each IG, only add the Ag with highest number of contacts, even
-# if it was selected by other IGs
-    for lh in lh_chains:
-        max_contacts = 0
-        max_contact_ags = []
-        for ag in ag_chains:
-            nb_igag_contacts = self._get_nb_ag_contacts(lh, ag, ag_contact_dict)
-            if nb_igag_contacts >= CONTACT_NB_CUTOFF:
-                if nb_igag_contacts > max_contacts:
-                    max_contacts = nb_igag_contacts
-                    max_contact_ags = [ag]
-                elif nb_igag_contacts == max_contacts:
-                    max_contact_ags.append(ag)
-        if len(max_contact_ags > 1):
-            msg = "Warning: Partners_inferencer::_infer_partners_not_macpi_mipa_policy(): " + \
-                  "tie between several Ag (%s), first one taken" % ", ".join(max_contact_ags)
-            print(msg)
-            logger.warning(msg)
-        # there must be at least one Ag
-        if lh not in complexes and max_contacts_ag:
-            complexes[lh] = set()
-        complexes[lh].add(max_contact_ag[0])
-
-def _infer_partners_macpi_not_mipa_policy(lh_chains, ag_chains, 
-                                          ag_contact_dict, complexes):
-# for each Ag, only add the IG with highest number of contacts, even
-# if it was selected by other Ags
-    for ag in ag_chains:
-        max_contacts = 0
-        max_contact_lh = []
-        for lh in lh_chains:
-            nb_igag_contacts = self._get_nb_ag_contacts(lh, ag, ag_contact_dict)
-            if nb_igag_contacts >= CONTACT_NB_CUTOFF:
-                if nb_igag_contacts > max_contacts:
-                    max_contacts = nb_igag_contacts
-                    max_contact_lh = [lh]
-                elif nb_igag_contacts == max_contacts:
-                    max_contact_lh.append(lh)
-        if len(max_contact_lh > 1):
-            msg = "Warning: Partners_inferencer::_infer_partners_macpi_not_mipa_policy(): " + \
-                  "tie between several IG (%s), first one taken" % ", ".join(max_contact_lh)
-            print(msg)
-            logger.warning(msg)
-        if max_contact_lh[0] not in complexes:
-            complexes[max_contact_lh[0]] = set()
-        complexes[max_contact_lh[0]].add(ag)
-            
-def _infer_partners_not_macpi_not_mipa_policy(lh_chains, ag_chains, 
-                                              ag_contact_dict, complexes):
-# Only put together IG and Ags which are mutual partners with the
-# maximum number of contacts
-    max_lh_for_ag = {}
-    max_ag_for_lh = {}
-    # get the best Ag/IG for all IG/Ag
-    for lh in lh_chains:
-        for ag in ag_chains:
-            nb_igag_contacts = self._get_nb_ag_contacts(lh, ag, ag_contact_dict)
-            if nb_igag_contacts >= CONTACT_NB_CUTOFF:
-                if (not lh in max_ag_for_lh) or (nb_igag_contacts > max_ag_for_lh[lh][1]):
-                    max_ag_for_lh[lh] = (ag, nb_igag_contacts)
-                if (not ag in max_lh_for_ag) or (nb_igag_contacts > max_lh_for_ag[ag][1]):
-                    max_lh_for_ag[ag] = (lh, nb_igag_contacts)
-    # given the best Ag for an IG, check that the IG is best for the Ag
-    for lh in lh_chains:
-        for ag in ag_chains:
-            if max_lh_for_ag[lh] == max_lh_for_lh[ag]:
-                complexes[lh] = set([ag])
-            else:
-                msg = "Warning: Partners_inferencer::_infer_partners_not_macpi_not_mipa_policy(): " + \
-                      "the configuration cannot be solved."
-                print(msg)
-                logger.warning(msg)
-"""
