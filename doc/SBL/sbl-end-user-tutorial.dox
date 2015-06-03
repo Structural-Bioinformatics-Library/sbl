@@ -81,7 +81,7 @@ We now focus on the general options and describe their use:
     end-use-tuto-applis-post-graphviz : it will produce an image
     containing the graph of the workflow. For example, generating the
     JPEG image file example_workflow.jpg from the workflow dot file of
-    the program \sbl_exe{sbl-corlume-pdb.exe} is done as follows --
+    the program \latex{vorlumeEP} is done as follows --
     see Fig. \ref fig-example-workflow  for the output graph:
 
 \verbatim

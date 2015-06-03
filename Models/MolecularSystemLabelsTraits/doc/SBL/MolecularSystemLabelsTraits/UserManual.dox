@@ -133,20 +133,20 @@ structure. There are different ways for defining partners in a
 molecular structure, leading to different programs using different
 models of \sbl_ref_package{MolecularSystemLabelsTraits} :
 
-\li \intervorexeabwatomic : there are two partners A and B in the
+\li \latex{\intervorEABW} : there are two partners A and B in the
 molecular structure. Defining which are the chains of a molecular
 structure in A or B is done using the command-line option
 <em>--partners </em> twice: the first occurrence must list the chains
 in A, the second occurrence must list the chains in B.
 
-\li \intervorexeigagwatomic : the molecular structure is a
+\li \latex{\intervorEIGAGW} : the molecular structure is a
 antibody/antigen complex where the antibody is decomposed onto its
 heavy and light chains. Defining which are the chains of the antigen,
 and the light and heavy chains of the antibody, is done using the
 command-line options <em>--ag</em>, <em>--igL</em> and <em>--igH</em>
 
-Note that in the name of both programs, the letter \sbl_exe{W} means
-that the inter-facial water is used for mediating contacts between two
+Note that in the name of both programs, the letter \eql{W} means that
+the inter-facial water is used for mediating contacts between two
 partners.
 
 \subsection sec-MolecularSystemLabelsTraits-user-bif Example: Running Binary Interface Finder (BIF)
@@ -157,11 +157,11 @@ graph where each vertex is a partner, and an edge connects two
 partners sharing an interface. Two programs use two different models
 of \sbl_ref_package{MolecularSystemLabelsTraits} :
 
-\li \bifEC: each chain is a partner in the molecular structure. In
+\li \latex{\bifEC}: each chain is a partner in the molecular structure. In
 this case, there is no command-line option, since all the information
 is contained in the input PDB file.
 
-\li \bifED: the partners are defined by group of chains, each of them
+\li \latex{\bifED}: the partners are defined by group of chains, each of them
 possibly decomposed by domains. In this case, the user has to specify
 how to group the chains, and how to decompose the desired chains onto
 domains. This is done with a specification file passed with the

@@ -1169,7 +1169,7 @@ PAPER_TYPE             = a4
 # packages that should be included in the LaTeX output.
 
 #"formulas" 
-EXTRA_PACKAGES         = comment amssymb amsmath xspace "../macros-sfm" "../macros-code" "../macros-symbols"  "../volume-macros" "../ballcovor-macros" "../binding-patches-macros" "../npc-macros"
+EXTRA_PACKAGES         = comment amssymb amsmath xspace "../macros-sfm" "../macros-code" "../macros-symbols"  "../volume-macros" "../ballcovor-macros" "../binding-patches-macros" "../npc-macros" "../macros-SBL"
 
 # The LATEX_HEADER tag can be used to specify a personal LaTeX header for
 # the generated latex document. The header should contain everything until
@@ -1947,12 +1947,23 @@ ALIASES                += "sbl_ref_user_manual{1}=\ref \1-user-manual"
 #Links to the page of the Reference Manual of the input package
 ALIASES                += "sbl_ref_reference_manual{1}= \ref \1-ref-manual-anchor \"Reference Manual\" "
 
-
 ######################################
 # (PUBLIC) APPLICATIONS REFERENCES
 ######################################
 
-ALIASES                 += "sbl_exe{1}=<b><tt>\1</tt></b>"
+ALIASES                += "sfmintervor=\sbl_ref_package{Space_filling_model_interface}"
+ALIASES                += "sfmbif=\sbl_ref_package{Space_filling_model_interface_finder}"
+ALIASES                += "vorlumepack=\sbl_ref_package{Space_filling_model_surface_volume}"
+ALIASES                += "sfmpatchencoding=\sbl_ref_package{Space_filling_model_shelling_diagram_surface_encoding}"
+ALIASES                += "sfmpatchcomparison=\sbl_ref_package{Space_filling_model_shelling_diagram_comparison}"
+ALIASES                += "sfmballcovor=\sbl_ref_package{Space_filling_model_coarse_graining}"
+ALIASES                += "palse=\sbl_ref_package{PALSE}"
+
+
+######################################
+# (PUBLIC) APPLICATIONS DOCUMENTATION
+######################################
+
 ALIASES                 += "sbl_program_options_header{1}= The main options of the program \1 are:<br/>"
 ALIASES                 += "sbl_program_option{2}=<b><tt>\1</tt></b>: \2<br/>"
 ALIASES                 += "sbl_program_option_int{2}=<b><tt>\1</tt> <em>int</em></b>: \2<br/>"
@@ -1960,74 +1971,6 @@ ALIASES                 += "sbl_program_option_int{3}=<b><tt>\1</tt> <em>int(=\2
 ALIASES                 += "sbl_program_option_string{2}=<b><tt>\1</tt> <em>string</em></b>: \2<br/>"
 ALIASES                 += "sbl_program_option_string{3}=<b><tt>\1</tt> <em>string(=\2)</em></b>: \3<br/>"
 ALIASES                 += "sbl_applications_traits_doc_header{1}=This class defines the main types used in the modules of the workflow. It is templated by the biophysical concepts required by these modules. This design allows to use the same workflow within different biophysical contexts to make new programs. For using the workflow \1 \, one needs to define:"
-
-#WARNING: Applications references are not anymore prefixed by sbl_
-# Intervor
-########################################
-
-#Shortcut to the main page of Intervor
-ALIASES                += "sfmintervor=\sbl_ref_package{Space_filling_model_interface}"
-
-#Names of the programs
-ALIASES                += "intervorexeabwatomic=\sbl_exe{sbl-intervor-ABW-atomic.exe}"
-ALIASES                += "intervorexeigagwatomic=\sbl_exe{sbl-intervor-IGAgW-atomic.exe}"
-
-# Bif
-########################################
-
-#Shortcut to the main page of Bif
-ALIASES                += "sfmbif=\sbl_ref_package{Space_filling_model_interface_finder}"
-
-#Names of the programs
-ALIASES                += "bifEC=\sbl_exe{sbl-bif-chains-atomic.exe}"
-ALIASES                += "bifED=\sbl_exe{sbl-bif-domains-atomic.exe}"
-
-# Vorlume
-########################################
-
-#Shortcut to the main page of Vorlume
-# sfmvorlume -> vorlumepack
-ALIASES                += "vorlumepack=\sbl_ref_package{Space_filling_model_surface_volume}"
-
-#Names of the programs
-# vorlumeEP -> vorlumeexepdb
-# vorlumeET -> vorlumeexetxt
-ALIASES                += "vorlumeexepdb=\sbl_exe{sbl-vorlume-pdb.exe}"
-ALIASES                += "vorlumeexetxt=\sbl_exe{sbl-vorlume-txt.exe}"
-
-# Vorshell
-########################################
-
-#Shortcut to the main page of Vorshell
-ALIASES                += "sfmpatchencoding=\sbl_ref_package{Space_filling_model_shelling_diagram_surface_encoding}"
-ALIASES                += "vorshellE=\sbl_exe{sbl-vorshell-bp-ABW-atomic.exe}"
-
-# Compatch
-########################################
-
-#Shortcut to the main page of Compatch
-ALIASES                += "sfmpatchcomparison=\sbl_ref_package{Space_filling_model_shelling_diagram_comparison}"
-
-#Names of the programs
-ALIASES                += "compatchE=\sbl_exe{sbl-compatch.exe}"
-
-# Ballcovor
-########################################
-
-#Shortcut to the main page of Ballcovor
-ALIASES                += "sfmballcovor=\sbl_ref_package{Space_filling_model_coarse_graining}"
-
-#Names of the programs
-ALIASES                += "ballcovorET=\sbl_exe{sbl-ballcovor-txt.exe}"
-ALIASES                += "ballcovorEU=\sbl_exe{sbl-ballcovor-pdb-U.exe}"
-ALIASES                += "ballcovorEA=\sbl_exe{sbl-ballcovor-pdb-A.exe}"
-ALIASES                += "ballcovorEC=\sbl_exe{sbl-ballcovor-pdb-C.exe}"
-
-# PALSE
-########################################
-
-#Shortcut to the main page of PALSE
-ALIASES                += "palse=\sbl_ref_package{PALSE}"
 
 ##############################
 # (PUBLIC) REF TO OTHER LIBS
@@ -2115,6 +2058,8 @@ ALIASES                += "sbl_def_fig{2}=\anchor \1 \image html \"\1\" \"\2\""
 #Uses Latex math mode for printing formulae
 ALIASES                += "sbl_eql{1}=\f$ \1 \f$"
 ALIASES                += "eql{1}=\sbl_eql{\1}"
+ALIASES                += "sbl_latex{1}=\sbl_eql{\text{\1}}"
+ALIASES                += "latex{1}=\sbl_latex{\1}"
 
 #Uses Latex math mode for printing  equations on a line
 ALIASES                += "sbl_eqlc{1}=<center> \f$ \1 \f$ </center>"
