@@ -521,6 +521,12 @@ public:
     m_nb_fails_delta_max = i;
   }
 
+  inline void reinitialize_parameters(){
+    Base::m_displace_delta = *(m_displace_deltas.begin());  
+    std::cout<<"Delta reinitialized"<<Base::m_displace_delta
+	     <<std::endl;
+    
+  }
   inline ELSample operator()(const ELSample& p){
 
     std::pair<bool, ELSample> quenched_q; 

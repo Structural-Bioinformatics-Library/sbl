@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.1415926-2.5-1.40.14 (TeX Live 2013) (format=pdflatex 2014.7.24)  22 MAY 2015 09:07
+This is pdfTeX, Version 3.1415926-2.5-1.40.14 (TeX Live 2013) (format=pdflatex 2014.12.12)  22 MAY 2015 09:12
 entering extended mode
  restricted \write18 enabled.
  %&-line parsing enabled.
@@ -554,7 +554,7 @@ mean_energy_6.pdf>] [5 <./hybrid-no-bbox_minima_median_energy_1.pdf> <./hybrid-
 no-bbox_minima_median_energy_6.pdf>] (./wrapper.aux) ) 
 Here is how much of TeX's memory you used:
  2543 strings out of 495035
- 36891 string characters out of 6181702
+ 36891 string characters out of 6181701
  89365 words of memory out of 5000000
  5702 multiletter control sequences out of 15000+600000
  4261 words of font info for 16 fonts, out of 8000000 for 9000

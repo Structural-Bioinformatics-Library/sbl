@@ -159,9 +159,10 @@ public:
   inline void update_params(SampleSelector& select, SampleExtender& extend, AcceptTest& accept, StopCriterion& stop){
     
     accept.update();
+
     
 
-    // (*this->m_log) << "update extend" << std::endl;
+    (*this->m_log) << "update extend" << select.get_delta()<< std::endl;
 
     extend.update(select.get_delta());
 
@@ -201,14 +202,23 @@ public:
       m_minima_graph[e].delta_energy = get_energy(m_minima_graph[v].sample) - get_energy(m_minima_graph[u].sample);
     else
       m_minima_graph[e].delta_energy = get_energy(m_minima_graph[u].sample) - get_energy(m_minima_graph[v].sample); 
-
+    
     select.update(q);
+    //AR temporary function call for hybrid testing
+    reset_params(select, accept, extend);
     stop.update(*this);
     
 
     return true;
   }
+  template < class SampleSelector, class SampleExtender,class AcceptTest>
+  inline void reset_params(SampleSelector& select, AcceptTest& accept, SampleExtender& extend)
+  {   
+    if (select.is_in_RRT_mode()){
+      accept.reinitialize_parameters();
+      extend.reinitialize_parameters();}
 
+  }
   inline Vertex record_sample(EL_sample& p){
     
     

@@ -279,6 +279,14 @@ public:
       default: assert(false);
       }
   }
+  inline void reinitialize_parameters(){
+    switch(Self::s_test_number)
+      {
+      case 3: 
+	m_test_3.reinitialize_parameters();
+      }
+  }
+
 
 };
 
@@ -898,6 +906,10 @@ public:
     m_T = T;
     m_temperatures.push_back(m_T);
     
+  }
+  inline void reinitialize_parameters(){
+    m_T = *(m_temperatures.begin());
+    //   std::cout<<"New temp init"<<m_T<<std::endl;
   }
   inline FT get_temperature(void)const{return m_T;}
   inline void set_lambda(const FT& lambda){
