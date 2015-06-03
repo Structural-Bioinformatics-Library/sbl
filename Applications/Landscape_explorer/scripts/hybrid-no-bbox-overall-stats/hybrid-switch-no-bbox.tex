@@ -1,15 +1,19 @@
 \begin{figure}[H]
 
+
+
 \centerline{\includegraphics[height=10cm]{hybrid-no-bbox_time_1}
 \includegraphics[height=10cm]{hybrid-no-bbox_time_6}}
 
 \centerline{\includegraphics[height=10cm]{hybrid-no-bbox_nb_minima_1}
 \includegraphics[height=10cm]{hybrid-no-bbox_nb_minima_6}}
 
-\caption{{\bf Top Left}: hybrid-no-bbox-time-1, {\bf Top Right}: hybrid-no-bbox-time-6, {\bf Bottom Left}: hybrid-no-bbox-nb-minima-1, {\bf Bottom Right}: hybrid-no-bbox-nb-minima-6}
+\caption{Computation time for reaching $10000$ samples in a maximum of 12h, {\bf Top Left}:starting in the vecinity of the first cluster(GM) {\bf Top Right}: starting in the vecinity of the second cluster. Number of minima reached by all runs(even the unfinished ones){\bf Bottom Left}: starting in the vecinity of the first cluster(GM), {\bf Bottom Right}:starting in the vecinity of the second cluster}
 
 \end{figure}
 
+{\bf Comments:}
+As expected, the computation time is higher for the hybrid approach. This is due to the maintainance of the nearest neighbor data structure and even more, the queries themselves. Each RRT step taken implies such a query and each insertion of a point in the sampling implies an insertion in the data structure(computation of distances to pivots)
 \begin{figure}[H]
 
 \centerline{\includegraphics[height=10cm]{hybrid-no-bbox_minima_nb_found_minima_1}
@@ -18,9 +22,14 @@
 \centerline{\includegraphics[height=10cm]{hybrid-no-bbox_minima_bbox_medians_1}
 \includegraphics[height=10cm]{hybrid-no-bbox_minima_bbox_medians_6}}
 
-\caption{{\bf Top Left}: hybrid-no-bbox-minima-nb-found-minima-1, {\bf Top Right}: hybrid-no-bbox-minima-nb-found-minima-6, {\bf Bottom Left}: hybrid-no-bbox-minima-bbox-medians-1, {\bf Bottom Right}: hybrid-no-bbox-minima-bbox-medians-6}
+\caption{Number of minima in the wales top 10 found by the runs, {\bf Top Left}:starting in the vecinity of the first cluster(GM) {\bf Top Right}: starting in the vecinity of the second cluster. Median values of the lenghts of the bounding boxes {\bf Bottom Left}: starting in the vecinity of the first cluster(GM), {\bf Bottom Right}:starting in the vecinity of the second cluster}
 
 \end{figure}
+
+{\bf Comments:}
+As expected, the computation time is higher for the hybrid approach. This is due to the maintainance of the nearest neighbor data structure and even more, the queries themselves. Each RRT step taken implies such a query and each insertion of a point in the sampling implies an insertion in the data structure(computation of distances to pivots)
+
+
 
 \begin{figure}[H]
 

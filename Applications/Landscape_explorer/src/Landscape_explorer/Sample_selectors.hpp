@@ -540,13 +540,19 @@ public:
   inline void update_mode(Mode mode){
     m_current_mode =  mode;
   }
-
+  inline void reset_params(){
+    // set_delta();
+  }
+  inline bool is_in_RRT_mode(){
+    return (m_current_mode == RRT);
+  }
   inline void update(EL_sample& p){
     if (m_current_mode == BH){
       m_nb_select_bh++;
       if (s_nb_switch_rrt == m_nb_select_bh){
 	update_mode(RRT);
 	m_nb_select_bh = 0 ;
+	//	reset_params();
       }
     }
     else if (m_current_mode == RRT){
@@ -557,7 +563,6 @@ public:
     Base_BH::update(p);
     
   }
-
   inline void set_sample_gen(Sample_generator& sample_gen){
     Base_BH::set_sample_gen(sample_gen);
     Base_RRT::set_sample_gen(sample_gen);
