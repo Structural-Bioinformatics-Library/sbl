@@ -46,13 +46,11 @@
 %% SBL Applications 
 %%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
-
 %% Space Filling Models
-%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-
+%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
 
 %% Space Filling Models: Programs
-%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%iii--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--
 
 \newcommand{\intervorEABW}{\codecx{sbl-intervor-ABW-atomic.exe}}
 \newcommand{\intervorEIGAGW}{\codecx{sbl-intervor-IGAg-atomic.exe}}
@@ -69,7 +67,7 @@
 
 
 %% Space Filling Models: General Notations
-%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%iii--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--
 
 %A family of balls
 \newcommand{\balls}{\calB}
@@ -100,17 +98,18 @@
 \newcommand{\apocell}[2]{\apo{#1}(#2)}
 \newcommand{\apoballscell}[1]{\apoballs{#1}}
 \newcommand{\apoballscelli}{\apoballscell{\balli}}
+\newcommand{\vorCellApo}[1]{\text{Vor}_{\text{Apo.}}(#1)} % Voro region in Apollonius diagram
 
 %Boundary operator
 \newcommand{\boundary}[1]{\partial #1}
 
 %Volumes and Areas
-%\newcommand{\volume}[1]{\text{Vol}(#1)}
+\newcommand{\volume}[1]{\text{Vol}(#1)}
 \newcommand{\area}[1]{\text{Area}(#1)
 
 
 %% Space Filling Models: Vorlume Notations
-%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%iii--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--
 
 \newcommand{\predicates}[0]{\noindent $\triangleright$ {\tt Predicates.}}
 \newcommand{\constructions}[0]{\noindent $\triangleright$ {\tt Constructions.}}
@@ -124,8 +123,6 @@
 \newcommand{\progmc}[0]{\funcname{MonteCarlo}}
 \newcommand{\progmcc}[0]{\funcname{McC-et-al}}
 \newcommand{\progus}[0]{\funcname{Vorlume}}
-
-
 
 \newcommand{\voidoo}[0]{\funcname{Voidoo}}
 \newcommand{\naccess}[0]{\funcname{Naccess}}
@@ -142,33 +139,13 @@
 
 \newcommand{\scap}[1]{K^{i}_{#1}}
 \newcommand{\scapij}[0]{K_{ij}}
-\newcommand{\fij}[0]{F_{ij}}
 \newcommand{\hij}[0]{h_{ij}}
 \newcommand{\oij}[0]{o_{ij}}
 \newcommand{\piij}[0]{\pi_{ij}}
-%\newcommand{\pij}[0]{P^{i}_{ij}}
-\newcommand{\pij}[0]{P_{ij}}
-%\newcommand{\qij}[0]{Q^{i}_{j}}
-\newcommand{\qij}[0]{Q_{ij}}
 \newcommand{\carc}[1]{A_{#1}}
-
 
 \newcommand{\uballs}[0]{\bigcup B_i}
 \newcommand{\buballs}[0]{\partial \bigcup B_i}
-
-% \newcommand{\diverg}[1]{\text{div}\ #1}
-
-% \newcommand{\bvec}[1]{{\mathbf{#1}}}
-
-
-% \newcommand{\dotp}[2]{{#1} \cdot {#2}}
-% \newcommand{\wedgep}[2]{{#1 \wedge #2}}
-% \newcommand{\mixedp}[3]{\dotp{\wedgep {#1} {#2} }{#3}}
-
-% \newcommand{\added}[1]{\textcolor{blue}{#1}}
-% \newcommand{\removed}[1]{\textcolor{blue}{\st{#1}}}
-
-% \newcommand{\npdb}[0]{N_{PDB}}
 
 
 %%--------------------------------------------------------------------------------
@@ -189,23 +166,10 @@
 
 
 %% Space Filling Models: Ballcovor Notations
-%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-
-
-%this paper
-%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-
-% \newcommand{\arr}[0]{\calA_{\mid \calS}}
-% \newcommand{\hats}[0]{\hat{\calS}}
-
-% %% \newcommand{\Ca}[0]{de}
-
-% \newcommand{\indicator}[2]{\indicfuncTwo{#1}{#2}}
-
+%%iii--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--
 
 
 %% macros from the ACM TCBB paper
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \newcommand{\random}[0]{{\tt Random}}
 \newcommand{\hclust}[0]{{\tt HClust}}
 \newcommand{\greedy}[0]{{\tt Greedy}}
@@ -220,7 +184,6 @@
 \newcommand{\selk}[1]{\calS_{#1}}
 
 %% new macros for the collballs paper
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \newcommand{\domain}[1]{\calF_{#1}}        % space filling diagram
 \newcommand{\domainE}[2]{\calF_{#1}^{#2}}  % enlarged space filling diagram
 
@@ -254,12 +217,6 @@
 \newcommand{\sHDist}[2]{s_H(#1, #2)}
 \newcommand{\sHDistS}[2]{S(#1, #2)}
 
-
-
-
-%\newcommand{\volm}[1]{\nu(#1)}
-\newcommand{\volume}[1]{\text{Vol}(#1)}
-
 \newcommand{\dtvs}{DTV^{*}}
 \newcommand{\dtb}{DTB}
 \newcommand{\dtbs}{DTB^{*}}
@@ -269,16 +226,9 @@
 \newcommand{\matball}[1]{B_{#1}^{*}}
 
 %% Hausdorff distance
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-
 \newcommand{\Hone}[2]{H(#1, #2)}
 
-%% Apollonius diagram
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\newcommand{\vorCellApo}[1]{\text{Vor}_{\text{Apo.}}(#1)} % Voro region in Apollonius diagram
-
 %% Timings
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \newcommand{\timePProc}{t_P}
 \newcommand{\timeInner}{t_{In}}
 \newcommand{\timeConnect}{t_{C}}
@@ -288,8 +238,7 @@
 
 
 %% Space Filling Models: Vorshell Notations
-%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-
+%%iii--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--
 
 % binding patch graph dual
 \newcommand{\dgraph}[0]{G^{*}_{BP}}
@@ -317,16 +266,16 @@
 \newcommand{\Pc}{P^c}
 \newcommand{\Pp}{P_{\backslash p}}
 
-%\newcommand{\hitP}{H_P}
 \newcommand{\hitPp}{H_{P\backslash p}}
 \newcommand{\hitPo}{H_{\overline{P}}}
 \newcommand{\hitPc}{H_c}
-
-
 \newcommand{\hitPf}{H_{P \leq 5}}
 
 \newcommand{\rel}[1]{\mbox{#1}}
 \newcommand{\notrel}[1]{\not{\mbox{#1}}}
+
+%% Space Filling Models: Compatch Notations
+%%iii--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--
 
 \newcommand{\simta}{\text{SIM}_t}% algorithm: no arg
 \newcommand{\simga}{\text{SIM}_g}% algorithm: no arg
@@ -348,20 +297,6 @@
 
 \newcommand{\ipl}{\text{IPL}}
 
-%% stats
-\begin{comment}
-\newcommand{\pear}{\text{P}_\text{ea}}
-\newcommand{\pearf}[1]{\text{P}_\text{ea}(#1)}
-
-\newcommand{\spear}{\text{S}_\text{pe}}
-\newcommand{\spearf}[1]{\text{S}_\text{pe}(#1)}
-
-\newcommand{\mic}{\text{MIC}}
-\newcommand{\micf}[1]{\text{MIC}(#1)}
-\end{comment}
-
-
-
 \newcommand{\pear}{\text{C}_\text{Pea}}
 \newcommand{\pearf}[1]{\text{C}_\text{Pea}(#1)}
 
@@ -372,6 +307,5 @@
 \newcommand{\micf}[1]{\text{C}_\text{MIC}(#1)}
 
 %% affinity
-\newcommand{\Kd}{K_d}
 \newcommand{\Dasa}{\Delta ASA}     % delta ASA
 
