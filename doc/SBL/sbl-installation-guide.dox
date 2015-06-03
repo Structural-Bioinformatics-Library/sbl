@@ -78,7 +78,7 @@ These libraries provide classes and algorithms for arithmetic purposes:
 \li \MPFR is a library for
 multiple-precision floating-point computations with correct rounding,
 
-Note that \GMP and \MPFR are mandatory for using \CGAL . For each
+Note that \GMP and \MPFR are mandatory for using \latex{\CGAL} . For each
 library, if one of them is installed in a non-standard location, the
 \<LIBRARY_NAME\>_DIR environment variable needs to point to the root
 directory of the corresponding library.
