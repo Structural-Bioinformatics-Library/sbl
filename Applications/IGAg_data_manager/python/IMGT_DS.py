@@ -881,6 +881,7 @@ class IMGT_file_specification(IMGT_specification_base):
             
             
     ## Check if the current file consists only in a canonical complex.
+    ## NB: a single ligand can be made of multiple chains
     def is_canonical(self):
         if len(self._receptors_infos) == 1 and len(self._heavy_chains_infos) == 1 and \
            len(self._light_chains_infos) == 1 and len(self._ligands_infos) == 1:

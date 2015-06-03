@@ -308,13 +308,14 @@ class Line_file_handler(object):
 ##    }
 class IMGT_PDB_parser(object):
 
-    def __init__(self, exc_handlers, plfname, flregexp, a_chains, v_flag = False):
+    def __init__(self, exc_handlers, plfname, flregexp, a_chains, fs_policy, v_flag = False):
         self.pdb_fname_under_processing = ""
         self.verbose_dump_flag = v_flag
         self.exception_handlers = exc_handlers
         self.forbidden_ligands_regexp = flregexp
         self.allowed_chains = a_chains
         self.proteolytic_labels_file_name = plfname
+        self.file_spec_policy = fs_policy
         
     def parse_IMGT_pdb(self, fname, ig_ag_specs):
 
@@ -684,18 +685,18 @@ class IMGT_PDB_parser(object):
                     # print("Allowed chains (parser) %s" % self.allowed_chains)
                     if (not self.allowed_chains) or receptor_info.chain_ids.intersection(self.allowed_chains):
                         # DEBUG
-                        print("receptor: %s" % receptor_info.chain_ids)
+                        # print("receptor: %s" % receptor_info.chain_ids)
                         file_spec.add_receptor_info(receptor_info)
                 except (Proteolytic_label_exception) as e:
                     # if the receptor is not an Ig, we set it as a ligand
                     if not re.match(self.forbidden_ligands_regexp, receptor_info.protein_name.lower()):
                         if (not self.allowed_chains) or receptor_info.chain_ids.intersection(self.allowed_chains):
                             # DEBUG
-                            print("receptor to ligand: %s" % receptor_info.chain_ids)
+                            # print("receptor to ligand: %s" % receptor_info.chain_ids)
                             file_spec.add_ligand_info(receptor_info.to_ligand())
                     # DEBUG
-                    else:
-                        print("Forbidden ligand: %s %s %s" % (os.path.basename(fname), receptor_info.chain_ids, receptor_info.protein_name))
+                    # else:
+                        # print("Forbidden ligand: %s %s %s" % (os.path.basename(fname), receptor_info.chain_ids, receptor_info.protein_name))
                     self.exception_handlers["parsing"].record(e)
                 except (IMGT_exception) as e :
                     self.exception_handlers["special"].record(e)
@@ -725,7 +726,7 @@ class IMGT_PDB_parser(object):
                     if not re.match(self.forbidden_ligands_regexp, ligand_info.ligand_info.lower()):
                         if (not self.allowed_chains) or ligand_info.chain_ids.intersection(self.allowed_chains):
                             # DEBUG
-                            print("ligand: %s" % ligand_info.chain_ids)
+                            # print("ligand: %s" % ligand_info.chain_ids)
                             file_spec.add_ligand_info(ligand_info)
                     # DEBUG
                     # else:
@@ -779,6 +780,9 @@ class IMGT_PDB_parser(object):
         # formed by one H and ne L chain, and has one Ag).
         try:
             fpp = Post_processing.File_specification_processor(file_spec, self.exception_handlers)
+            # set the policy for multiple chain/type ligands and Ag with multiple IGs
+            fpp.file_specification_policy = Post_processing.File_specification_processor.File_specification_policy(
+                *self.file_spec_policy)
             ig_ag_specs.extend(fpp.get_canonical_specifications())
         except (Stoichiometry_exception, Not_enough_chains_left_exception) as e:
             self.exception_handlers["post_processing"].record(e)
