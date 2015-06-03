@@ -373,7 +373,7 @@ an empty gap between the range [1,13] and [15,438].
 \subsection sec-vorshell-ten-steps Summary of Main Steps
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-We recap by summarizing the main tasks accomplished by \vorshellE:
+We recap by summarizing the main tasks accomplished by \latex{\vorshellE}:
 
 <b>Step 1: Identifying binding patches and their atoms.</b> Given a
 complex, the interface atoms are identified as explained in

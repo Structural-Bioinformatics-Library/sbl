@@ -33,7 +33,7 @@ pairwise interfaces observed.
 \li Given a protein complex, be it a homomer or a multimer, report the
 contact between the domains of the proteins involved. 
 
-The applications \b \bifEC and \b \bifED, for Binary Interfaces Finder,
+The applications \b \latex{\bifEC} and \b \latex{\bifED}, for Binary Interfaces Finder,
 automate this task. The information returned is twofold, namely:
 
 \li The number of particles involved at each interface.
@@ -57,7 +57,7 @@ average 10 squared Angstroms \cite jbc-ppiqs-08.}
 \section sec-bif-using-chains Using BIF: Finding Binary Interfaces Between Chains of a Molecule
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-This section presents the program \bifEC.
+This section presents the program \latex{\bifEC}.
 
 \subsection sec-bif-using-chains-prereqs Pre-requisites
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
@@ -67,7 +67,7 @@ of chains, and the residues within a chain are unique. We assume
 (details below), that each particle has been assigned a primitive
 label, as defined in the concept
 \sbl_ref_package{MolecularSystemLabelsTraits}.  For the program
-\bifEC, there is one primitive label per chain, without any hierarchy.
+\latex{\bifEC}, there is one primitive label per chain, without any hierarchy.
 
 
 Consider the \sbl_eql{\alpha}-complex of the solvent accessible
@@ -96,7 +96,7 @@ bicolor and mediated interfaces of two given partners defines the <em>
 tricolor interface </em>, plainly called <em> interface </em> if there is no 
 ambiguity.
 
-The program \bifEC collects all bicolor and mediated contacts in a
+The program \latex{\bifEC} collects all bicolor and mediated contacts in a
 molecular structure, and groups them by interface. For each interface,
 two parameters are reported: first, the number of particles involved,
 and second, the number of connected components.
@@ -124,10 +124,10 @@ molecule \eql{w_1} makes two mediated contacts.
 \subsection sec-bif-using-chains-input Input: Specifications and File Types
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-Running \bifEC requires only one input file, that is the input PDB
-file. Note that \bifEC works with water molecules that are loaded by
+Running \latex{\bifEC} requires only one input file, that is the input PDB
+file. Note that \latex{\bifEC} works with water molecules that are loaded by
 default: removing them is done using the options <em> --no-water
-</em>. The following command runs \bifEC over the
+</em>. The following command runs \latex{\bifEC} over the
 immunoglobulin-antigen complex 1vfb :
 
 \verbatim
@@ -135,7 +135,7 @@ sbl-bif-chains-atomic.exe -f data/1vfb.pdb -v -o -l -d results
 \endverbatim
 
 \sbl_begin{options}
-\sbl_program_options_header{\bifEC}
+\sbl_program_options_header{\latex{\bifEC}}
 \sbl_program_option_string{-f,PDB file of the input molecule}
 \sbl_end{options}
 
@@ -164,7 +164,7 @@ to define the \sbl_ref{def-SAS-model} of the input molecule.
 
 <tr><td>File Name </td> <td> Description </td></tr>
 
-<tr> <td> <a HREF="../demos/results/sbl-bif-chains-atomic__annotated_names___atomic_group_radii___f_1vfb__log.txt"> Log file </a></td> <td> Log file containing high level information on the run of \b \bifEC </td></tr>
+<tr> <td> <a HREF="../demos/results/sbl-bif-chains-atomic__annotated_names___atomic_group_radii___f_1vfb__log.txt"> Log file </a></td> <td> Log file containing high level information on the run of \b \latex{\bifEC} </td></tr>
 
 <tr> <td> <a HREF="../demos/results/sbl-bif-chains-atomic__annotated_names___atomic_group_radii___f_1vfb__interfaces_graph.xml"> Interfaces Graph xml file </a></td> <td> XML archive containing the serialized binary interfaces graph </td></tr>
 
@@ -196,13 +196,13 @@ library for drawing the graphs with different embedding.
 \section sec-bif-using-domains Using BIF: Finding Binary Interfaces Between Domains of a Molecule
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-This section presents the program \bifED.
+This section presents the program \latex{\bifED}.
 
 \subsection sec-bif-using-domains-prereqs Pre-requisites
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 
-For the program \b \bifED, the labels are defined from the class
+For the program \b \latex{\bifED}, the labels are defined from the class
 SBL::Models::Domain_label_traits, which allows a user to specify his
 own labels. These labels typically define domains within a protein.
 
@@ -231,8 +231,8 @@ defined.
 \subsection sec-bif-using-domains-input Input: Specifications and File Types
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-Running \bifED requires two input files: the input PDB file, and the
-labels specification file. The following command runs \bifED over the
+Running \latex{\bifED} requires two input files: the input PDB file, and the
+labels specification file. The following command runs \latex{\bifED} over the
 homotrimer secret-C_elegans-EFF-1, dividing its three chains onto
 their domains:
 
@@ -241,7 +241,7 @@ sbl-bif-domains-atomic.exe -f data/secret-C_elegans-EFF-1.pdb --domain-labels da
 \endverbatim
 
 \sbl_begin{options}
-\sbl_program_options_header{\bifED}
+\sbl_program_options_header{\latex{\bifED}}
 \sbl_program_option_string{-f,PDB file of the input molecule}
 \sbl_program_option_string{--domain-labels,file specifying the domains of the input molecule}
 \sbl_end{options}
@@ -270,7 +270,7 @@ sbl-bif-domains-atomic.exe -f data/secret-C_elegans-EFF-1.pdb --domain-labels da
 
 <tr><td>File Name </td> <td> Description </td></tr>
 
-<tr> <td> <a HREF="../demos/results/sbl-bif-domains-atomic__annotated_names___atomic_group_radii___f_secret-C_elegans-EFF-1__domain_labels_secret-C_elegans-EFF-1-partners__log.txt"> Log file </a></td> <td> Log file containing high level information on the run of \b \bifED </td></tr>
+<tr> <td> <a HREF="../demos/results/sbl-bif-domains-atomic__annotated_names___atomic_group_radii___f_secret-C_elegans-EFF-1__domain_labels_secret-C_elegans-EFF-1-partners__log.txt"> Log file </a></td> <td> Log file containing high level information on the run of \b \latex{\bifED} </td></tr>
 
 <tr> <td> <a HREF="../demos/results/sbl-bif-domains-atomic__annotated_names___atomic_group_radii___f_secret-C_elegans-EFF-1__domain_labels_secret-C_elegans-EFF-1-partners__interfaces_graph.xml"> Interfaces Graph xml file </a></td> <td> XML archive containing the serialized binary interfaces graph </td></tr>
 

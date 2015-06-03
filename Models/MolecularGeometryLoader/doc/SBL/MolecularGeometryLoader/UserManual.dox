@@ -86,7 +86,7 @@ In an application using the concept
 \sbl_ref_package{MolecularGeometryLoader}, two programs using
 different models of \sbl_ref_package{MolecularGeometryLoader} will
 contain in their name a key-word specifying which model is used. For
-example, the program \vorlumeexepdb of the application
+example, the program \latex{\vorlumeEP} of the application
 \sbl_ref_package{Space_filling_model_surface_volume} contains the
 key-word \"pdb\" in its name: it specifies the file format used to
 load the molecular geometric model.

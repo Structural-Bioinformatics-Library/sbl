@@ -63,7 +63,7 @@ geometric model \sbl_eql{S} represented by its
 In this context, we actually provide several alternatives:
 
 
-\li \ballcovorEU (\b U for Uniform). The coarse-graining is carried out
+\li \latex{\ballcovorEU} (\b U for Uniform). The coarse-graining is carried out
 on the volume defined by the solvent accessible model of the molecular
 geometric model \sbl_eql{S}. In doing so, large balls filling the \em middle of the
 shape are used -- such balls typically cover several amino acids.
@@ -81,7 +81,7 @@ balls used.
     within a CG model.
 }
 
-\li \ballcovorEA (\b A for amino-acids) The coarse-graining is carried
+\li \latex{\ballcovorEA} (\b A for amino-acids) The coarse-graining is carried
    out separately on each amino acid of the molecular geometric model
    \sbl_eql{S}. The CG model return is the union of these local CG
    models. 
@@ -92,8 +92,8 @@ balls used.
    defining a covalent structure on the coarse-grain model.
  \sbl_end{remark}
 
-\li \ballcovorEC (\b C for Constrained) A class of models intermediate
-   between \ballcovorEU and \ballcovorEA.  The coarse-graining is
+\li \latex{\ballcovorEC} (\b C for Constrained) A class of models intermediate
+   between \latex{\ballcovorEU} and \latex{\ballcovorEA}.  The coarse-graining is
    carried out independently on selected a.a., and on their
    complement. For example, to model cross-linking experiments, one
    may impose pseudo-atoms to model the exposed LYS separately.
@@ -104,10 +104,10 @@ balls used.
 The aforementioned algorithm can be used iteratively to produce a
 hierarchy of models. For example, in the context of reconstruction by
 data integration \cite aal-iddsda-08, one may build a hierarchy of coarse-to-fine models.
-In a first step, one uses the program \ballcovorEU to compute an
+In a first step, one uses the program \latex{\ballcovorEU} to compute an
 interpolated approximation of a molecule with N (=10000) atoms, using
 n (=1000) balls. Then, one iteratively feeds the balls of the
-approximation obtained to \ballcovorET to obtain an ever simpler
+approximation obtained to \latex{\ballcovorET} to obtain an ever simpler
 approximation of the same volume.  For example, starting with N=10,000
 atoms and selecting at each step 10% of the balls yields models of
 size 1000, 100 and 10.
@@ -115,7 +115,7 @@ size 1000, 100 and 10.
 \section sec-ballcovor-using Using Ballcovor: Coarse Graining a Family of 3D Balls
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-This section describes how to use the program \ballcovorET.
+This section describes how to use the program \latex{\ballcovorET}.
 
 \subsection sec-ballcovor-using-balls-prereqs Pre-requisites: Volumetric Approximation Schemes
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
@@ -194,7 +194,7 @@ approximations.
 \subsection sec-ballcovor-using-balls-input  Input: Specifications and Files Types
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-The main input of \ballcovorET is a collection of balls. The file
+The main input of \latex{\ballcovorET} is a collection of balls. The file
 format used is a text file listing the balls. A basic calculation is
 launched as follows:
 
@@ -203,7 +203,7 @@ launched as follows:
 \endverbatim
 
 \sbl_begin{options}
-\sbl_program_options_header{\ballcovorET}
+\sbl_program_options_header{\latex{\ballcovorET}}
 \sbl_program_option_string{-f,file listing the input family of 3D balls}
 \sbl_program_option_int{--n-inner-balls,number of balls to select in the inner approximation}
 \sbl_program_option{--outer,run the outer approximation}
@@ -234,7 +234,7 @@ to define the \sbl_ref{def-SAS-model} of the input molecule.
 
 <tr><td>File Name </td> <td> Description </td></tr>
 
-<tr> <td> <a HREF="../demos/results/sbl-ballcovor-txt__f_spheres__alpha_0__n_inner_balls_20__log.txt"> Log file </a></td> <td> Log file containing high level information on the run of \ballcovorET </td></tr>
+<tr> <td> <a HREF="../demos/results/sbl-ballcovor-txt__f_spheres__alpha_0__n_inner_balls_20__log.txt"> Log file </a></td> <td> Log file containing high level information on the run of \latex{\ballcovorET} </td></tr>
 
 <tr> <td> <a HREF="../demos/results/sbl-ballcovor-txt__f_spheres__alpha_0__n_inner_balls_20__inner_approximation.txt"> Inner approximation text file </a></td> <td> Text file listing the balls in the inner approximation </td></tr>
 
@@ -251,14 +251,14 @@ to define the \sbl_ref{def-SAS-model} of the input molecule.
 \section sec-ballcovor-using-pdb  Using Ballcovor: Coarse Graining Molecules
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-This section describes how to use the programs \ballcovorEU and
-\ballcovorEC in different contexts. The pre-requisites being identical to those
-of \ballcovorET, the reader is referred to section \ref sec-ballcovor-using-balls-prereqs .
+This section describes how to use the programs \latex{\ballcovorEU} and
+\latex{\ballcovorEC} in different contexts. The pre-requisites being identical to those
+of \latex{\ballcovorET}, the reader is referred to section \ref sec-ballcovor-using-balls-prereqs .
 
 \subsection sec-ballcovor-using-pdb-input Input: Specifications and Files Types
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-The main input of \ballcovorEU is a molecular model loaded from a PDB
+The main input of \latex{\ballcovorEU} is a molecular model loaded from a PDB
 file. A basic calculation is launched as follows:
 
 \verbatim
@@ -266,7 +266,7 @@ file. A basic calculation is launched as follows:
 \endverbatim
 
 \sbl_begin{options}
-\sbl_program_options_header{\ballcovorEU}
+\sbl_program_options_header{\latex{\ballcovorEU}}
 \sbl_program_option_string{-f,PDB file of the molecule to coarse grain}
 \sbl_program_option_int{--n-inner-balls,number of balls to select in the inner approximation}
 \sbl_program_option{--outer,run the outer approximation}
@@ -295,7 +295,7 @@ file. A basic calculation is launched as follows:
 
 <tr><td>File Name </td> <td> Description </td></tr>
 
-<tr> <td> <a HREF="../demos/results/sbl-ballcovor-pdb-U__annotated_names___atomic_group_radii___f_1vfb__alpha_0__n_inner_balls_20__log.txt"> Log file </a></td> <td> Log file containing high level information on the run of \ballcovorEU </td></tr>
+<tr> <td> <a HREF="../demos/results/sbl-ballcovor-pdb-U__annotated_names___atomic_group_radii___f_1vfb__alpha_0__n_inner_balls_20__log.txt"> Log file </a></td> <td> Log file containing high level information on the run of \latex{\ballcovorEU} </td></tr>
 
 <tr> <td> <a HREF="../demos/results/sbl-ballcovor-pdb-U__annotated_names___atomic_group_radii___f_1vfb__alpha_0__n_inner_balls_20__inner_approximation.txt"> Inner approximation text file </a></td> <td> Text file listing the balls in the inner approximation </td></tr>
 
@@ -312,13 +312,13 @@ file. A basic calculation is launched as follows:
 \subsection sec-ballcovor-using-XL-models Example Application: Modeling Cross-linking Experiments
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-We provide one example application of the algorithm \ballcovorEC.
+We provide one example application of the algorithm \latex{\ballcovorEC}.
 Given a macro-molecular model, cross-link experiments report pairs of
 LYS which get \em cross-linked. In order for two LYS to cross-link,
 two conditions are necessary: these LYS must be exposed, and their
 distance must be compatible with the size of the cross-linker.
 
-We can therefore use algorithm \ballcovorEC to design CG models of a
+We can therefore use algorithm \latex{\ballcovorEC} to design CG models of a
 molecular model, so as to CG separately the exposed LYS and the atoms
 of all remaining a.a.
 
