@@ -144,8 +144,8 @@ int main(int argc, char *argv[])
   std::ofstream out1(name1.c_str());
   // std::ofstream out1("_edges_msf.txt");
 
-  int degrees[num_source_vertices];
-  for(int i = 0 ; i < num_source_vertices ; i++) {
+  int degrees[num_source_vertices + num_demand_vertices];
+  for(int i = 0 ; i < num_source_vertices + num_demand_vertices; i++) {
     degrees[i] = 0;
   }
   
@@ -167,11 +167,13 @@ int main(int argc, char *argv[])
 
       // record the set of edges: u1, ..., un for source nodes and v1, ..., vm for demand nodes
       if(index_1 < num_source_vertices) {
+	degrees[index_2] = degrees[index_2] + 1; 
 	index_2 = index_2 - num_source_vertices;
 	out1 << "u " << index_1 << " v " << index_2 << " " << boost::get(boost::edge_weight, G, e) << std::endl;
 	degrees[index_1] = degrees[index_1] + 1;
 	left_weight_msf = left_weight_msf + boost::get(boost::edge_weight, G, e);
       } else {
+	degrees[index_1] = degrees[index_1] + 1;
 	index_1 = index_1 - num_source_vertices;
 	out1 << "u " << index_2 << " v " << index_1 << " " << boost::get(boost::edge_weight, G, e) << std::endl;
 	degrees[index_2] = degrees[index_2] + 1;
@@ -202,12 +204,22 @@ int main(int argc, char *argv[])
     out3 << "u" << i << " = " << degrees[i] << std::endl;
   }
   
-  //std::sort(degrees,degrees+num_source_vertices);
-  //for(int i = 0 ; i < num_source_vertices ; i++) {
-  //  printf("degree (percentage) = %f\n",100.0*(0.0+degrees[i])/(0.0+num_source_vertices+num_demand_vertices));
-  //}
-  
   out3.close();
+
+
+
+  std::string nameDegreeDemand = "sbl-MSF_" + loader.get_output_prefix() + "_degree_demand_msf.txt";
+  std::ofstream outDegreeDemand(nameDegreeDemand.c_str());
+
+  // print the degrees of the demand nodes
+  for(int j = num_source_vertices; j < num_source_vertices + num_demand_vertices; j++) {
+    outDegreeDemand << "v" << j << " = " << degrees[j] << std::endl;
+  }
+  
+  outDegreeDemand.close();
+
+
+
 
   MSF_builder::Minimal_spanning_forest MSF;
   builder(G, MSF);
