@@ -284,14 +284,14 @@ class IMGT_cdr(object):
             # First selection: all AA of the CDR
             #mol representation VDW 1.000000 8.000000
 
-            str = "chain %s and %s" % (self._chain_id, self._format_pdb_bounds_for_vmd())
+            str = 'chain "%s" and %s' % (self._chain_id, self._format_pdb_bounds_for_vmd())
         
             fp.write(("\n\n# chain %s, selection for cdr %s\n" % (self._chain_id, self._cdr_id)))
             #fp.write("mol representation VDW 1.000000 8.000000\n")
             #fp.write("mol representation NewRibbons 0.660000 15.000000 3.020000 0\n")
             fp.write("mol representation Licorice 0.2\n")
             fp.write( ("mol color ColorID %s\n" % self._get_vmd_cdr_color()) )
-            fp.write(("mol selection { %s }\n" % str))
+            fp.write(('mol selection { %s }\n' % str))
             fp.write("mol addrep top")
 
             # Second selection: interface AA of the CDR
@@ -764,7 +764,7 @@ class IMGT_IG_Ag_specification(IMGT_specification_base):
                 ligand_chains = ""
                 for info in self._ligands_infos   :
                     for chain in info.chain_ids:
-                        ligand_chains += "chain %s or " % chain
+                        ligand_chains += 'chain "%s" or ' % chain
                 
                 # remove last "and "
                 ligand_chains = ligand_chains[:-3]
@@ -774,8 +774,7 @@ class IMGT_IG_Ag_specification(IMGT_specification_base):
                 fp.write("#Second selection: the ligand\n")
                 fp.write("mol representation CPK\n")
                 fp.write("mol color Name\n")
-                #fp.write( ("mol selection { chain %s} \n" % self._ligands_infos[0].chain_ids[0]) )
-                fp.write( ("mol selection { %s} \n" % ligand_chains) )
+                fp.write( ('mol selection { %s} \n' % ligand_chains) )
                 fp.write("mol addrep top\n\n")
             
                 # Note that the reps for the CDR are dumped from IMGT_cdr::vmd_dump
