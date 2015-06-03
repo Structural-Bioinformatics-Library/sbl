@@ -247,6 +247,9 @@ class  Partners_inferencer(object):
         self.ig_ag_spec = spec
         self.file_name = self.ig_ag_spec.file_name
         self.exception_handlers = exc_handlers
+        self.temp_dir_name = "temp_intervor/complex_inference_" + \
+                            os.path.splitext(os.path.basename(self.file_name))[0]
+        self.intervor_exec_name = "sbl-bif-chains-atomic.exe"
 
         # Retrieve all complete, correctly numbered H chains
         for chain in self.ig_ag_spec.heavy_chains_infos:
@@ -296,11 +299,7 @@ class  Partners_inferencer(object):
     ##   [H1, L1, [Ag1a, Ag1b, ...]], 
     ##   [H2, L2, [Ag2a, Ag2b, ...]], 
     ##   ...]
-    def infer_complexes(self, complexes):
-        temp_dir_name = "temp_intervor/complex_inference_" + \
-                        os.path.splitext(os.path.basename(self.file_name))[0]
-        intervor_exec_name = "sbl-bif-chains-atomic.exe"
-        
+    def infer_complexes(self, complexes):       
         # number of contacts between each L and and each H chains 
         # (not defined means no contact)
         lh_contact_count = {}
@@ -316,23 +315,23 @@ class  Partners_inferencer(object):
         intervor_options = "-l -v -p 4 --load-chains %s" % chains_to_load_str
 
         # prepare output directory
-        if not os.path.isdir(temp_dir_name):
-            os.makedirs(temp_dir_name)
+        if not os.path.isdir(self.temp_dir_name):
+            os.makedirs(self.temp_dir_name)
 
         # if intervor cannot run (e.g. missing env variable) just leave.
         # <complexes> will be empty and the analysis will carry on for other 
         # files
-        if not intervor.run(self.file_name, intervor_exec_name, 
-                                     intervor_options, temp_dir_name):
+        if not intervor.run(self.file_name, self.intervor_exec_name, 
+                                     intervor_options, self.temp_dir_name):
             # clean up
-            shutil.rmtree(temp_dir_name, ignore_errors=True)
+            shutil.rmtree(self.temp_dir_name, ignore_errors=True)
             return
         # infer complexes from Intervor's ouptut
         # parse information with PALSE
-        self._get_info_from_xml(temp_dir_name, lh_contact_count, 
+        self._get_info_from_xml(self.temp_dir_name, lh_contact_count, 
                                                 ag_contact_count)
         # clean up
-        shutil.rmtree(temp_dir_name, ignore_errors=True)
+        shutil.rmtree(self.temp_dir_name, ignore_errors=True)
         # find H/L/Ag(s) contacts
         inferred_complexes =  self._find_3_parts_complexes(lh_contact_count, 
                                                            ag_contact_count)

@@ -214,13 +214,7 @@ class IMGT_analyzer(object):
             vmd_file = os.path.basename(self.current_file).replace('.pdb', '_' + str(sub) + '.vmd')
 
             test_xml_instead_of_vmd = glob.glob("%s/*intervor*AgIG*interfaces*xml" % out_dir)
-            # DEBUG
-            # print(out_dir)
-            # print(test_xml_instead_of_vmd)
-            #if len(interface_vmd_file > 1):
-            #    sys.exit("Several files found!")
             return
-            # END DEBUG
             with open(vmd_dir +  '/' + vmd_file, 'a') as vmd:
                 with open(interface_vmd_file, 'r') as intervor_in:
                     for line in intervor_in:
@@ -266,18 +260,16 @@ class IMGT_analyzer(object):
         # global_out_dir = "IGAg_data_manager_results"
         self.submitted_files += 1 
         # parse the file
-        # DEBUG
-        # print("Allowed chains %s" % self.current_allowed_chains)
         if not self.imgt_parser.parse_IMGT_pdb(self.current_file, self.ig_ag_specs):
             logger.info("Processing failed, see the report")
             return
         vmd_dir = self.global_out_dir + "/"+ self.vmd_out_dir
-        # TODO: replace by h_chain-l_chain-ag_chain(s)
-        # to uniquely identify results even if several complexes come from the same file
-        sub = 0
         for ig_ag_spec in self.ig_ag_specs:
             if not self.check_and_update_redundancy(ig_ag_spec):
                 continue
+                            
+            # store the results
+            self.IGs.append(ig_ag_spec)
 
             suffix = "".join([ig_ag_spec.h_chain.chain_id, 
                               ig_ag_spec.l_chain.chain_id,
@@ -286,12 +278,12 @@ class IMGT_analyzer(object):
                                )])
 
             # make a vmd file  with highlighted CDRs
-            ig_ag_spec.vmd_all(self.current_file, sub, vmd_dir)
+            ig_ag_spec.vmd_all(self.current_file, suffix, vmd_dir)
 
             # prepare the output directory
             out_dir = self.global_out_dir + "/" + \
                       os.path.splitext(os.path.basename(self.current_file))[0]
-            out_dir = out_dir + "_" + str(sub)
+            out_dir = out_dir + "_" + str(suffix)
             
             # skip if directory exists
             if os.path.isdir(out_dir):
@@ -307,14 +299,9 @@ class IMGT_analyzer(object):
             
             # possibly run some SBL applications
             if self.prog_options.sbl_configuration_file:
-                self.process_with_sbl(ig_ag_spec, out_dir, vmd_dir, sub)
-                
-            # store the results
-            self.IGs.append(ig_ag_spec)
-            sub += 1
+                self.process_with_sbl(ig_ag_spec, out_dir, vmd_dir, suffix)
             
         logger.info("Successfully processed")
-        self.__reset__per__file()
         self.processed_files += 1
 
     ## Process a list of files
@@ -342,6 +329,8 @@ class IMGT_analyzer(object):
         for line in imgt_list_fp:
             if re.match("^#",line) or len(line.strip()) == 0:
                 continue
+            # DEBUG
+            print(line)
             line_elts = " ".join(line.split())
             line_elts = line_elts.split(" ")
             # check if we have a pre-defined list of allowed chains
@@ -362,6 +351,7 @@ class IMGT_analyzer(object):
             self.exception_handlers["special"].add_file_name(short_fn)
             
             self.process_current_file()
+            self.__reset__per__file()
 
         logger.info("\n--- %s file names submitted. Processed files: %s" % \
                     (self.submitted_files, self.processed_files))
