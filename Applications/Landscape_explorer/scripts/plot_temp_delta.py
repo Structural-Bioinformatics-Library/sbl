@@ -77,10 +77,13 @@ def plot_all_starts(directory, with_energies, smoothing):
     if with_energies:
         for start_number in sorted(set(starts)):
             page = section.add_page()
-            figure = page.add_figure("Evolution of Energy, Delta and Temperature of %s for start %d" % (os.path.basename(directory), start_number), "{\\bf Top}: energies; {\\bf Middle}: delta; {\\bf Bottom}: temperature", "fig-%d" % start_number)
-            
+            figure = page.add_figure("Evolution of Energy of %s for start %d" % (os.path.basename(directory), start_number), "", "fig-%d-energy" % start_number)
             figure.add_row(["%s_%d_energies" % (os.path.basename(directory), start_number)])
+            page = section.add_page()
+            figure = page.add_figure("Evolution of Delta of %s for start %d" % (os.path.basename(directory), start_number), "", "fig-%d-delta" % start_number)
             figure.add_row(["%s_%d_deltas" % (os.path.basename(directory), start_number)])
+            page = section.add_page()
+            figure = page.add_figure("Evolution of Temperature of %s for start %d" % (os.path.basename(directory), start_number), "", "fig-%d-temperature" % start_number)
             figure.add_row(["%s_%d_temperatures" % (os.path.basename(directory), start_number)])
     else:
         #output on the screen the latex for including all the produced graphics 
