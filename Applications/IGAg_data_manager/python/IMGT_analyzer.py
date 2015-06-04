@@ -89,6 +89,9 @@ class IMGT_analyzer(object):
             self.sbl_igag_handler = SBL_IGAg_handler.SBL_IGAg_handler(self.prog_options.sbl_configuration_file)
             # buggy => forkbomb
             # self.sbl_igag_handler = SBL_IGAg_handler.SBL_IGAg_handler_parallel(self.prog_options.sbl_configuration_file)
+        self.current_file = ""
+        self.current_allowed_chains = set()
+        self.imgt_parser = None
  
     def __del__(self):
         self.report_file_handler.close()
@@ -108,9 +111,14 @@ class IMGT_analyzer(object):
 
     def __init__per__file(self):
         # creating instances of classes
+        file_spec_policy = (self.prog_options.allow_multiple_chain_ligands,
+                            self.prog_options.allow_multiple_type_ligands,
+                            self.prog_options.allow_ags_with_multiple_igs)
         self.imgt_parser = IMGT_parser.IMGT_PDB_parser(self.exception_handlers,
                                                        self.prog_options.proteolytic_labels_file_name,
                                                        self.prog_options.forbidden_ligands_regexp,
+                                                       self.current_allowed_chains,
+                                                       file_spec_policy,
                                                        self.prog_options.verbose_dump_flag)
         self.ig_ag_specs = list()
         
@@ -120,6 +128,8 @@ class IMGT_analyzer(object):
         
         # creating the instance of the class
         del self.ig_ag_specs
+
+        self.current_allowed_chains.clear()
 
     # if no filter was passed, all files are kept    
     def filter_results(self):
@@ -208,13 +218,7 @@ class IMGT_analyzer(object):
             vmd_file = os.path.basename(self.current_file).replace('.pdb', '_' + str(sub) + '.vmd')
 
             test_xml_instead_of_vmd = glob.glob("%s/*intervor*AgIG*interfaces*xml" % out_dir)
-            # DEBUG
-            # print(out_dir)
-            # print(test_xml_instead_of_vmd)
-            #if len(interface_vmd_file > 1):
-            #    sys.exit("Several files found!")
             return
-            # END DEBUG
             with open(vmd_dir +  '/' + vmd_file, 'a') as vmd:
                 with open(interface_vmd_file, 'r') as intervor_in:
                     for line in intervor_in:
@@ -264,19 +268,18 @@ class IMGT_analyzer(object):
             logger.info("Processing failed, see the report")
             return
         vmd_dir = self.global_out_dir + "/"+ self.vmd_out_dir
-        # TODO: replace by h_chain-l_chain-ag_chain(s)
-        # to uniquely identify results even if several complexes come from the same file
-        # sub = 0
         for ig_ag_spec in self.ig_ag_specs:
             if not self.check_and_update_redundancy(ig_ag_spec):
                 continue
+                            
+            # store the results
+            self.IGs.append(ig_ag_spec)
 
             suffix = "".join([ig_ag_spec.h_chain.chain_id, 
                               ig_ag_spec.l_chain.chain_id,
                               "".join(
                                   ["".join(info.chain_ids) for info in ig_ag_spec.ligands_infos]
                                )])
-            print(suffix)
 
             # make a vmd file  with highlighted CDRs
             ig_ag_spec.vmd_all(self.current_file, suffix, vmd_dir)
@@ -301,21 +304,16 @@ class IMGT_analyzer(object):
             # possibly run some SBL applications
             if self.prog_options.sbl_configuration_file:
                 self.process_with_sbl(ig_ag_spec, out_dir, vmd_dir, suffix)
-                
-            # store the results
-            self.IGs.append(ig_ag_spec)
-            # sub += 1
             
         logger.info("Successfully processed")
-        self.__reset__per__file()
         self.processed_files += 1
 
     ## Process a list of files
     # Assumes file names are separated by whitespaces
-    def prepare_file(self,fn):
+    def prepare_file(self, fn):
         candidate = ""
         # make sure we have it... possibly untar
-        find_cmd = "find %s/IMGT3DFlatFiles -iname \"*%s*\" " % (self.imgt_dir,fn)
+        find_cmd = "find %s/IMGT3DFlatFiles -iname \"[^.#~]*%s*\" " % (self.imgt_dir,fn)
 
         for file in os.popen(find_cmd).readlines():     # run find command
             candidate = file[:-1]                       # strip '\n'
@@ -335,7 +333,16 @@ class IMGT_analyzer(object):
         for line in imgt_list_fp:
             if re.match("^#",line) or len(line.strip()) == 0:
                 continue
-            fn = self.prepare_file(line.strip())
+            # DEBUG
+            print(line.strip())
+            line_elts = " ".join(line.split())
+            line_elts = line_elts.split(" ")
+            # check if we have a pre-defined list of allowed chains
+            if len(line_elts) > 1:
+                fn = self.prepare_file(line_elts[0])
+                self.current_allowed_chains.update(line_elts[1:])
+            else:
+                fn = self.prepare_file(line.strip())
             if fn == "":
                 logger.info("\nFile not found: %s" % line)
                 continue
@@ -348,6 +355,7 @@ class IMGT_analyzer(object):
             self.exception_handlers["special"].add_file_name(short_fn)
             
             self.process_current_file()
+            self.__reset__per__file()
 
         logger.info("\n--- %s file names submitted. Processed files: %s" % \
                     (self.submitted_files, self.processed_files))
