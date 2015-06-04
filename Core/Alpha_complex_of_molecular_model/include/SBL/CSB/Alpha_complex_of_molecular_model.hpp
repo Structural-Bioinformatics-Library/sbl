@@ -411,7 +411,7 @@ namespace SBL
       //! \brief Base class for the representation of a cell in the \f$\alpha\f$-complex.
       typedef TAlphaComplexCellBase
       <Triangulation_traits,
-       CGAL::Triangulation_cell_base_3<Triangulation_traits>,
+       CGAL::Regular_triangulation_cell_base_3<Triangulation_traits>,
        CGAL::Tag_false, CGAL::Tag_true>                                               Cell_base;
 
       typedef CGAL::Triangulation_data_structure_3<Vertex_base, Cell_base>            Triangulation_DS;
