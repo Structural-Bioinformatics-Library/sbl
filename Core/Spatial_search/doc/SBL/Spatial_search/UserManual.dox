@@ -1,5 +1,5 @@
 /**
-\sbl_new_CADS_package{Spatial_search, F. Cazals and T. Dreyfus, Here you should put an abstract of your package}
+\sbl_new_CADS_package{Spatial_search, F. Cazals and T. Dreyfus, Data structures and algorithms to search the nearest neighbors of an input point in a data base of points.}
 */
 
 /**
@@ -10,6 +10,6 @@
 
 \tableofcontents
 
-Here, you should provide the User Manual of your package.
+Here, you should provide the user manual of your package.
 \sbl_end_package_user_manual{Spatial_search}
 */

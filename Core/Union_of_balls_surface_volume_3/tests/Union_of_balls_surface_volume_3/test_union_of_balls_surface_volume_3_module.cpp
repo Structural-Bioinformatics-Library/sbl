@@ -22,7 +22,7 @@ class Traits
 public:
   typedef CGAL::Exact_predicates_inexact_constructions_kernel                K;
   typedef SBL::Models::T_Spheres_3_file_loader
-  <CGAL::Weighted_point<K::Point_3, K::FT>, K::Point_3>                      File_loader;
+  <CGAL::Weighted_point<K::Point_3, K::FT>, K::Point_3>                      Molecular_geometry_loader;
   typedef CGAL::Regular_triangulation_euclidean_traits_3<K>                  RTraits;
   typedef CGAL::Fixed_alpha_shape_vertex_base_3<RTraits>                     Vb;
   typedef CGAL::Fixed_alpha_shape_cell_base_3<RTraits>                       Cb;
@@ -47,7 +47,7 @@ void set_alpha_complex(SBL::Modules::Module_base& module_in, SBL::Modules::Modul
 int main(int argc, char *argv[]){
 
   SBL::Modules::Module_based_workflow workflow;
-  Traits::File_loader* spheres_loader = workflow.register_loader<Traits::File_loader>("File Loader");
+  Traits::Molecular_geometry_loader* spheres_loader = workflow.register_loader<Traits::Molecular_geometry_loader>("File Loader");
   SBL::Modules::Module_based_workflow::Vertex alpha_complex_vertex = workflow.register_module<Alpha_complex_module>("Alpha Complex");
   workflow.set_start_module(alpha_complex_vertex);
 
@@ -61,7 +61,7 @@ int main(int argc, char *argv[]){
   Alpha_complex_module& alpha_complex_module = (Alpha_complex_module&)workflow.get_module(alpha_complex_vertex);
   
   alpha_complex_module.get_particles() = new Traits::Particles_container();
-  std::copy(spheres_loader->get_data().begin(), spheres_loader->get_data().end(),
+  std::copy(spheres_loader->get_geometric_model().begin(), spheres_loader->get_geometric_model().end(),
 	    std::back_inserter(*alpha_complex_module.get_particles()));
   workflow.start();
 

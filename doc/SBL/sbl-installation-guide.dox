@@ -30,123 +30,105 @@ for compiling the library.
 A number of generic packages rely on external dependencies, which have
 to be installed to use these packages. For a specific package, the
 optional dependencies are listed at the end of the implementation
-section of the User Manual. For the sake of a synthetic view, all
+section of the user manual. For the sake of a synthetic view, all
 dependencices are summarized thereafter.
 
 \subsection install-dependencies-prerequisites-Boost Boost
 
 The reference C++ Boost provides various tools used throughout the
-library --- see <a href="http://www.boost.org">Boost home page</a> for
+library --- see \BOOST{Boost home page} for
 more details. 
 
 While the generic components of Boost are
 directly integrated in \SBLC, the following not generic packages of Boost are
 used in the applications:
 
-\li Boost Serialization: it provides tools for serializing the data
+\li \BOOST_serialization : it provides tools for serializing the data
 structures, i.e to store them in an archive such that it is possible
 to reconstruct them from this archive. In \SBLA, an archive is a XML
 file, allowing to use PALSE for analyzing the output data of an
 application.
 
-\li Boost Program Options: it provides tools for generating the
+\li \BOOST_program_options : it provides tools for generating the
 command line options of an application, and for parsing
-them.
+them. \toblue{Program options are used together with the workflows and
+the \ref sbl-core-modules allowing to classify the options per
+module.}
 
-\li Boost Regex: it provides tools for manipulating regular
+\li \BOOST_regex : it provides tools for manipulating regular
 expressions.
 
-\li Boost FileSystem: it provides tools for manipulating files, directories and paths.
+\li \BOOST_filesystem : it provides tools for manipulating files, directories and paths.
 
-\li Boost Thread: it provides classes and functions for managing multiple threads.
+\li \BOOST_thread : it provides classes and functions for managing multiple threads.
 
-\li Boost System: it provides simple and light-weight tools for managing errors.
+\li \BOOST_system : it provides simple and light-weight tools for managing errors.
 
-If <a href="http://www.boost.org">Boost</a> is installed in a
-non-standard location, the BOOST_ROOT environment variable needs to
-point to the root directory of <a
-href="http://www.boost.org">Boost</a>.
+\li \toblue{\BOOST_date_time : it provides complete tools for managing date and time format.}
 
-\subsection install-dependencies-prerequisites-MPFI GMP, MPFR and MPFI
+If \BOOST is installed in a non-standard location, the BOOST_ROOT
+environment variable needs to point to the root directory of \BOOST .
+
+\subsection install-dependencies-prerequisites-numerics GMP and MPFR
 
 These libraries provide classes and algorithms for arithmetic purposes:
 
-\li  <a href="http://gmplib.org">GMP</a> is a library for arbitrary precision arithmetic,
+\li  \GMP is a library for arbitrary precision arithmetic,
 
-\li <a href="http://www.mpfr.org/">MPFR</a> is a library for
+\li \MPFR is a library for
 multiple-precision floating-point computations with correct rounding,
 
-\li <a
-href="http://perso.ens-lyon.fr/nathalie.revol/software.html">MPFI</a>
-is a library for multi-precision interval arithmetic.
-
-While <a href="http://gmplib.org">GMP</a> and <a
-href="http://www.mpfr.org">MPFR</a> are mandatory for using <a
-href="http://www.cgal.org">CGAL</a>, <a
-href="http://perso.ens-lyon.fr/nathalie.revol/software.html">MPFI</a>
-is used only for volume computations in \SBL. However, it is
-recommended to install it since except \sfmpatchcomparison, all
-applications in \ref sbl-applications-sfm requires <a
-href="http://perso.ens-lyon.fr/nathalie.revol/software.html">MPFI</a>.
-
-For each library, if one of them is installed in a non-standard
-location, the \<LIBRARY_NAME\>_DIR environment variable needs to point
-to the root directory of the corresponding library.
+Note that \GMP and \MPFR are mandatory for using \CGAL . For each
+library, if one of them is installed in a non-standard location, the
+\<LIBRARY_NAME\>_DIR environment variable needs to point to the root
+directory of the corresponding library.
 
 \subsection install-dependencies-prerequisites-CGAL CGAL
 
-<a href="http://www.cgal.org"> Computational Geometry Algorithms
-Library (CGAL) </a> provides various central geometric constructions.
-In particular, it is used in large number of packages in \SBLC. A
-number of libraries are provided with the <a
-href="http://www.cgal.org">CGAL</a> library, as the <a
-href="http://gmplib.org">GMP</a> and <a
-href="http://www.mpfr.org">MPFR</a> libraries. Note that the <a
-href="http://perso.ens-lyon.fr/nathalie.revol/software.html">MPFI</a>
-is not provided with the <a href="http://www.cgal.org">CGAL</a>
-library, but is required for using the <a
-href="http://www.cgal.org">CGAL</a> library within the \SBL library. A
-detailed explanation on how to install the <a
-href="http://www.cgal.org">CGAL</a> library with <a
-href="http://perso.ens-lyon.fr/nathalie.revol/software.html">MPFI</a>
-is provided on the <a
+\CGAL{Computational Geometry Algorithms Library (CGAL)} provides
+various central geometric constructions.  In particular, it is used in
+large number of packages in \SBLC. A number of libraries are provided
+with the \CGAL library, as the \GMP and \MPFR libraries. A detailed
+explanation on how to install the \CGAL library is provided on the <a
 href="http://doc.cgal.org/latest/Manual/installation.html">CGAL
 installation guide</a>.
 
-Note that if the <a href="http://www.cgal.org">CGAL</a> library is
-installed in a non standard location, the CGAL_DIR environment
-variable must point to the root directory of <a
-href="http://www.cgal.org">CGAL</a>.
+Note that if the \CGAL library is installed in a non standard
+location, the CGAL_DIR environment variable must point to the root
+directory of \CGAL.
 
 \subsection install-dependencies-prerequisites-ESBTL ESBTL (Third party)
 
-The <a href="http://esbtl.sourceforge.net">Easy Structural Biology
-Template Library (ESBTL)</a> library is a generic C++ library
-(header-only) for parsing and managing data in a PDB file. It also
-provides geometric representations of molecules using the <a
-href="http://www.cgal.org">CGAL</a> library. 
+The \ESBTL{Easy Structural Biology Template Library (ESBTL)}
+library is a generic C++ library (header-only) for parsing and
+managing data in a PDB file. It also provides geometric
+representations of molecules using the \CGAL.
 
-The <a href="http://esbtl.sourceforge.net">ESBTL</a> library is
-provided with the \SBL library as third party, and no installation nor
-setting is necessary. However, if you want to use your own version of
-the <a href="http://esbtl.sourceforge.net">ESBTL</a> library, you can
-set the environment variable ESBTL_DIR to the root directory of your
-own version.
+The \ESBTL library is provided with the \SBL library as third party,
+and no installation nor setting is necessary. However, if you want to
+use your own version of the \ESBTL library, you can set the
+environment variable ESBTL_DIR to the root directory of your own
+version.
+
+\subsection install-dependencies-prerequisites-mpfi MPFI (optional)
+
+\toblue{In the \SBL, the interval arithmetic is managed using the
+\BOOST library. However, in order to use multi-precision interval
+arithmetic, the library \MPFI has to be installed. It is particularly
+used for volume computations in \SBL. If \MPFI is installed in a
+non-standard location, the \<LIBRARY_NAME\>_DIR environment variable
+needs to point to the root directory of the library.  }
 
 \subsection install-dependencies-prerequisites-EIGEN Eigen (optional)
 
-The <a href="http://eigen.tuxfamily.org/index.php?title=Main_Page">
-Eigen </a> library is used for matrices' eigen values computation. It
+The \Eigen library is used for matrices' eigen values computation. It
 is used in particular to compute the rigid registration of two sets of
 3D points, as for example in the calculation of the least-RMSD between
 two molecular conformations.
 
-If the <a
-href="http://eigen.tuxfamily.org/index.php?title=Main_Page">Eigen</a>
-is installed in a non-standard location, the EIGEN_DIR environment
-variable needs to point to the root directory of the <a
-href="http://eigen.tuxfamily.org/index.php?title=Main_Page">Eigen</a>
-library.
+If the \Eigen is installed in a non-standard location, the EIGEN_DIR
+environment variable needs to point to the root directory of the
+\Eigen library.
 
 
 \section install-quick Quick Use
@@ -167,19 +149,19 @@ directory.
 
 If a new version of the library is available, it is sufficient to
 update your local git repository for updating your library. However,
-the examples, tests and applications have to be compiled one by one,
+the examples, tests and programs have to be compiled one by one,
 so we recommend you to use this method only if you are a developer
 using the \SBL library as a header-only library.
 
 \subsection install-quick-git-install Installation from Sources
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-For compiling and installing the library from sources, we use <a
-href="http://www.cmake.org/">CMake</a>. The version 2.6 or latter of
-<a href="http://www.cmake.org">CMake</a> is recommended for compiling
-and installing the library. Note that the following installation
-requires root rights: if you do not have them, please see the \ref
-sbl-end-user-tutorial. Installing the library is done in four steps:
+For compiling and installing the library from sources, we use \CMake
+. The version 2.6 or latter of \CMake is recommended for compiling and
+installing the library. Note that the following installation requires
+root rights: if you do not have them \toblue{, please see the section
+\ref install-advanced-directory}. Installing the library is done in
+four steps:
 
 \li 1) cloning the library using git; a read-only git repository is
 available by cloning it:
@@ -195,20 +177,21 @@ temporary directory where you will build the library:
 > mkdir build_sbl; cd build_sbl
 \endverbatim
 
-\li 3) running cmake; if you want to compile the applications during
-the installation, you can set the SBL_APPLICATIONS tag to ON.
+\li 3) running cmake; if you want to compile the programs during
+the installation, you can set the SBL_APPLICATIONS tag to ON. 
 
 \verbatim
 > cmake \<path/to/your/sbl/git/directory\> -DSBL_APPLICATIONS=ON
 \endverbatim
 
-\li 4) running the compilation and the installation:
+\li 4) running the compilation and the installation (note
+that the compilation of the programs may be long) :
 
 \verbatim
 > make; make install
 \endverbatim
 
-This last step will compile the applications (if SBL_APPLICATIONS is
+This last step will compile the programs (if SBL_APPLICATIONS is
 set to ON) and copy the following targets:
 
 \li the include directory of each package in \SBLM and \SBLC in the /usr/include directory,
@@ -217,7 +200,7 @@ set to ON) and copy the following targets:
 
 \li the Python source code of Python packages into /usr/lib/python,
 
-\li the compiled binaries and python scripts into /usr/bin,
+\li the compiled programs and python scripts into /usr/bin,
 
 \li the cmake files of the library into /usr/share/cmake,
 
@@ -268,12 +251,13 @@ the following command:
 > make test
 \endverbatim
 
-Note that the examples and tests are only compiled locally and only
-the sources of the examples or installed (in /usr/share/doc).
+\toblue{Note that there is no need of installation step since} the
+examples and tests are only compiled locally and only the sources of
+the examples are installed for documentation (in /usr/share/doc).
 
 \subsection install-advanced-compile-mode Debug vs Release
 
-It is possible to compile the binaries in Debug or in Release mode
+It is possible to compile the programs in Debug or in Release mode
 using the cmake variable CMAKE_BUILD_TYPE. However, since the \SBL
 library is only made of headers and programs, we recommend the Debug
 mode only for the developers. For compiling in Debug mode, one can run
@@ -288,9 +272,9 @@ Note that by default, the Release mode is used. Note also that if you
 want debug symbols from other libraries that are not header-only, you
 will have to compile them in Debug mode.
 
-\subsection install-advanced-static Static Applications
+\subsection install-advanced-static Static Programs
 
-It is possible to create static versions of the applications by
+It is possible to create static versions of the programs by
 setting to ON the cmake variable BUILD_STATIC_SBL:
 
 \verbatim
@@ -299,18 +283,32 @@ setting to ON the cmake variable BUILD_STATIC_SBL:
 \endverbatim
 
 Note that in order to have a "as most as possible static"
-applications, all the libraries that are used need to be compiled in
-static mode. Note also that only the applications are compiled in
+programs, all the libraries that are used need to be compiled in
+static mode. Note also that only the programs are compiled in
 static mode since the examples and tests are not installed. If one
 wants to compile static examples or static tests, the compilation
 should be done locally for the desired examples or tests.
 
+\subsection install-advanced-vmd Installing VMD Plugins
+
+The \SBL library provides \VMD plugins for visualizing the output of
+the programs (see section \ref end-use-tuto-applis-post-VMD for more
+details). It is possible to automatically install the \VMD plugins by
+using cmake variable SBL_VMD_PLUGINS as the path to the root directory
+of \VMD :
+
+\verbatim
+> cmake \</path/to/sbl/directory\> -DSBL_VMD_PLUGINS=\</path/to/VMD/root/directory\>
+> make ; make install
+\endverbatim
+
+Note that the \VMD plugins do not require compilation, just installation.
+
 \subsection install-advanced-compile-doc Documentation Compilation
 
-The documentation is written in <a
-href="http://www.stack.nl/~dimitri/doxygen">Doxygen</a>
-format. Compiling the documentation in your current directory is done
-with the following command-line:
+The documentation is written in \Doxygen format. Compiling the
+documentation in your current directory is done with the following
+command-line:
 
 \verbatim
 > doxygen \</path/to/installed/sbl/directory\>/share/doc/SBL/Doxyfile

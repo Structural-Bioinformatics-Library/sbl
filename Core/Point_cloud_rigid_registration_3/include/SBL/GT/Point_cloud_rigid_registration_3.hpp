@@ -120,6 +120,16 @@ namespace SBL
 
     public: 
   
+  
+      //! Make the rigid registration of the second container wrt the first container, and return it in the output iterator.
+      template <class PointContainer1, class PointContainer2, class OutputIterator>
+      inline OutputIterator operator()(const PointContainer1& points_1, const PointContainer2& points_2, OutputIterator out)const; 
+  
+      //! Same as before, but points are represented by input iterators.
+      template <class InputIterator1, class InputIterator2, class OutputIterator>
+      inline OutputIterator operator()(InputIterator1 begin_1, InputIterator1 end_1,
+				       InputIterator2 begin_2, InputIterator2 end_2, OutputIterator out)const;
+  
       //Distance between two list of points
       template <class PointContainer1, class PointContainer2>
       inline FT operator()(const PointContainer1& points_1,const PointContainer2& points_2)const;
@@ -133,13 +143,14 @@ namespace SBL
     };//end class T_Point_cloud_rigid_registration_3
 
     //Implementation
-  
+
     template <class FT>
-    template <class PointContainer1, class PointContainer2>
-    FT
-    T_Point_cloud_rigid_registration_3<FT>::operator()(const PointContainer1& x,const PointContainer2& y)const
+    template <class PointContainer1, class PointContainer2, class OutputIterator>
+    OutputIterator 
+    T_Point_cloud_rigid_registration_3<FT>::operator()(const PointContainer1& y,const PointContainer2& x, OutputIterator out)const
     {
       CGAL::NT_converter<typename PointContainer1::value_type::R::FT, FT> converter_1;
+      CGAL::NT_converter<FT, typename PointContainer1::value_type::R::FT> reverse_converter_1;
       CGAL::NT_converter<typename PointContainer2::value_type::R::FT, FT> converter_2;
       
       assert(!x.empty());
@@ -180,7 +191,7 @@ namespace SBL
       //assert failed : not exact calculations...
       // assert(V.determinant() == 1);
       // assert(W.determinant() == 1);
-      assert(CGAL::sign((W*V.transpose()).determinant()) == CGAL::sign(C.determinant()));
+      assert(CGAL::sign(C.determinant()) == CGAL::ZERO || CGAL::sign((W*V.transpose()).determinant()) == CGAL::sign(C.determinant()));
 
 
       //5 Computes the optimal rotation as U = W * E * V^t
@@ -195,24 +206,20 @@ namespace SBL
 	    E(i, j) = 0;
       Matrix U = W * E * V.transpose();
 
-      //6. the l-rmsd by rotating X to Y
+      //6. rotates X to Y, and translates it back from the centroid of Y
       Matrix U_X = U*X; // 2nd struct transformed 
-      FT distance = 0.;
       for(unsigned i = 0; i < x.size(); i++)
 	for(unsigned j = 0; j < dimension; j++)
-	  {
-	    FT xij = U_X(j, i) - Y(j, i);
-	    distance += xij*xij;
-	  }
+	  *out = reverse_converter_1(U_X(j, i)) + centroid_y[j];
 
-      return CGAL::sqrt(distance / x.size());
+      return out;
     }
   
     template <class FT>
-    template <class InputIterator1, class InputIterator2>
-    FT
+    template <class InputIterator1, class InputIterator2, class OutputIterator>
+    OutputIterator
     T_Point_cloud_rigid_registration_3<FT>::operator()(InputIterator1 begin_1, InputIterator1 end_1,
-						       InputIterator2 begin_2, InputIterator2 end_2)const
+						       InputIterator2 begin_2, InputIterator2 end_2, OutputIterator out)const
     {
       typedef typename CGAL::Cartesian<FT>::Point_3 Point_3;
 
@@ -249,9 +256,9 @@ namespace SBL
 	  points_2.push_back(Point_3(x, y, z));
 	}
 
-      return (*this)(points_1, points_2);
+      return (*this)(points_1, points_2, out);
     }
-
+  
   }//end namespace GT
 
 }//end namespace SBL

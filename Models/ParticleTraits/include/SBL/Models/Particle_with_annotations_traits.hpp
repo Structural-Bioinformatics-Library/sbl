@@ -44,8 +44,8 @@
    \li boost/serialization
 */
 
-#ifndef _SBL_MODELS_DEFAULT_ATOM_TRAITS_HPP_
-#include <SBL/Models/Default_atom_traits.hpp>
+#ifndef _SBL_MODELS_ATOM_WITH_FLAT_INFO_TRAITS_HPP_
+#include <SBL/Models/Atom_with_flat_info_traits.hpp>
 #endif
 
 #ifndef _BOOST_SERIALIZATION_BASE_OBJECT_HPP_
@@ -66,7 +66,7 @@ namespace SBL
     /**
        \sbl_add_package_internal_class{ParticleTraits,
    
-       \struct T_Particle_with_annotations
+       \class T_Particle_with_annotations
 
        \brief Traits class defining particles traits with annotations.
        }
@@ -93,16 +93,16 @@ namespace SBL
       {
       }
 
-      template <class Particle>
-      inline T_Particle_with_annotations(const Particle& p) : 
-	Base(p),
-	m_annotations()
-      {
-      }
-
       inline T_Particle_with_annotations(const Self& p) : 
 	Base((const Base&)p),
 	m_annotations(p.get_annotations())
+      {
+      }
+
+      template <class Particle>
+      inline T_Particle_with_annotations(const Particle& p) : 
+       	Base(p),
+       	m_annotations()
       {
       }
 
@@ -120,23 +120,6 @@ namespace SBL
 	return this->m_annotations;
       }
 
-      inline void build(void)
-      {
-	Base::build();
-      }
-
-      template <class Particle>
-      inline void build(const Particle& particle)
-      {
-	Base::build(particle);
-      }
-
-      inline void build(const Self& particle)
-      {
-	Base::build((const Base&)particle);
-	this->m_annotations = particle.m_annotations;
-      }
-
     public:
 
       friend class access;
@@ -151,11 +134,9 @@ namespace SBL
     };//end class T_Particle_with_annotations
 
     /**
-       \sbl_add_package_internal_class{ParticleTraits,
-   
-       \struct T_Particle_with_annotations_traits
-
-       \brief Traits class defining patricles traits with annotations.
+       \sbl_add_package_main_class{ParticleTraits,T_Particle_with_annotations_traits,
+       Traits class defining patricles traits with annotations.,
+       \details Traits class defining patricles traits with annotations.
        }
     */
     template <class ParticleTraitsBase, class AnnotationsType>

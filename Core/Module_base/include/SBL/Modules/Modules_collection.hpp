@@ -54,7 +54,7 @@ namespace SBL
     class T_Modules_collection;
 
     /**
-       \sbl_add_package_main_class{Modules_collection, Modules_collection,
+       \sbl_add_package_main_class{Module_base, Modules_collection,
        Base module from which any module should inherit.,
        
        Requirements are...
@@ -78,10 +78,13 @@ namespace SBL
 
       std::vector<Module*> m_modules;
 
+      bool                 m_is_initialized;
+
     public:
 
       inline T_Modules_collection(void)
-	: Base()
+	: Base(),
+	  m_is_initialized(false)
       {
 	this->m_modules.push_back(new Module());
       }
@@ -97,6 +100,7 @@ namespace SBL
 	for(unsigned i = 0; i < this->m_modules.size(); i++)
 	  delete this->m_modules[i];
 	this->m_modules.clear();
+	this->m_is_initialized = false;
       }
 
       //! \name Collection Management
@@ -134,7 +138,10 @@ namespace SBL
       template <class InputIterator>
       void set_individual_inputs(InputIterator begin, InputIterator end)
       {
-	assert(begin != end);
+	if(begin == end)
+	  return;
+
+	this->m_is_initialized = true;
 	SetIndividualInput set_individual_input;
 	InputIterator it = begin;
 	set_individual_input(*this->get_template_module(), *it);
@@ -160,7 +167,10 @@ namespace SBL
       //! Runs the module following the input options.
       void run(bool verbose = true, std::ostream& out = std::cout)
       {
+	if(!this->m_is_initialized)
+	  return;
 	int n = this->get_number_of_modules();
+
 #ifdef SBL_OPENMP
 #pragma omp parallel for
 #endif
@@ -179,6 +189,8 @@ namespace SBL
       //! Reports high-level statistics on the module.
       void statistics(std::ostream& out)
       {
+	if(!this->m_is_initialized)
+	  return;
 	for(unsigned i = 0; i < this->get_number_of_modules(); i++)
 	  {
 	    out << "Statistics for instance " << this->get_module(i)->get_module_instance_name() << std::endl;
@@ -225,6 +237,8 @@ namespace SBL
       //! Reports the output and statistics in output files.
       void report(const std::string& prefix) 
       {
+	if(!this->m_is_initialized)
+	  return;
 	for(unsigned i = 0; i < this->get_number_of_modules(); i++)
 	  {
 	    if(Base::get_report_mode() == std::ios_base::app)

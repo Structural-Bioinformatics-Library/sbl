@@ -65,6 +65,16 @@
 #include <CGAL/NT_converter.h>
 #endif
 
+#ifndef _CGAL_SQRT_EXTENSION_H_
+#define _CGAL_SQRT_EXTENSION_H_
+#include <CGAL/Sqrt_extension.h>
+#endif
+
+#ifndef _BOOST_TUPLE_TUPLE_HPP_
+#define _BOOST_TUPLE_TUPLE_HPP_
+#include <boost/tuple/tuple.hpp>
+#endif
+
 #ifndef _SBL_GT_TRIGONOMETRIC_INTERVAL_KERNEL_HPP_
 #include <SBL/GT/Trigonometric_interval_kernel.hpp>
 #endif
@@ -694,10 +704,10 @@ namespace SBL
 	boost::tuple<FT2,FT2,FT2,FT2> t1 = this->template multiply_sqrt_extensions<FT2>(a10, m1);
 	boost::tuple<FT2,FT2,FT2,FT2> t2 = this->template multiply_sqrt_extensions<FT2>(a20, m2);
     
-	FT2 a = t0.get<0>() - t1.get<0>() + t2.get<0>();
-	FT2 b = t0.get<1>() - t1.get<1>() + t2.get<1>();
-	FT2 c = t0.get<2>() - t1.get<2>() + t2.get<2>();
-	FT2 d = t0.get<3>() - t1.get<3>() + t2.get<3>();
+	FT2 a = t0.template get<0>() - t1.template get<0>() + t2.template get<0>();
+	FT2 b = t0.template get<1>() - t1.template get<1>() + t2.template get<1>();
+	FT2 c = t0.template get<2>() - t1.template get<2>() + t2.template get<2>();
+	FT2 d = t0.template get<3>() - t1.template get<3>() + t2.template get<3>();
 
 	Sqrt_extension pr1(FT2(0), b, a00.root());
 	Sqrt_extension pr2(FT2(0), c, m0.root());

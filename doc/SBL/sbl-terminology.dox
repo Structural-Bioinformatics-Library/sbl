@@ -92,11 +92,11 @@ molecular system.
 
 \toblue{This is useful when one wants to investigate the interface
 between two partners in a molecular structure: a simple investigation
-can be done using the program \intervorEabwatomic from the Application
+can be done using the program \latex{\intervorEABW} from the Application
 \sfmintervor. It is also possible to decompose one of the partners
 with the hierarchy induced by the forest of labels and to investigate
 more precisely the interface, as it is done for antibody/antigen
-complexes with the program \intervorEigagwatomic from the Application
+complexes with the program \latex{\intervorEIGAGW} from the Application
 \sfmintervor.}
 
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
@@ -294,10 +294,8 @@ The coordinates of that conformation are recorded separately in some
 container (list, vector, matrix), and are accessed from that
 container.
 
-\li It is useful for IO operations,  in particular in the context of 
-<a
-HREF="http://www.boost.org/doc/libs/1_55_0/libs/serialization/doc/index.html">
-serialization.</a>
+\li It is useful for IO operations, in particular in the context of
+\BOOST_serialization{serialization}
 
 In particular, this allows a two level serialization of data structures:
 
@@ -376,21 +374,87 @@ that its output is a new geometric object. Reusing the previous
 example, the function returning the center of the circle
 circumscribing the triangle \sbl_eql{p_1,p_2,p_3} is a construction.
 
-Our library follows the design rules of CGAL, that is, we use \em
+Our library follows the design rules of \CGAL, that is, we use \em
 kernels, namely C++ classes specifying geometric objects together with
 the predicates and constructions which apply to them. For example:
 
-\li A kernel whose name contains EPIC refers to the Exact Predicates Inexact Constructions from CGAL.
+\li A kernel whose name contains EPIC refers to the Exact Predicates Inexact Constructions from \CGAL.
 
 \li A kernel whose name contains EPEC refers to the Exact Predicates
-Exact Constructions from CGAL.
+Exact Constructions from \CGAL.
 
-The reader is referred to <a HREF="http://www.cgal.org"> CGAL </a> for further details.
-
-
+The reader is referred to \CGAL for further details.
 
 
+\subsection def-IO-serialization IO operations, Serialization
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
+The \SBL uses intensively the \BOOST_serialization for saving and
+loading the data structures of the different programs. In the
+\BOOST_serialization, 
 
+\"the term serialization means the reversible
+deconstruction of an arbitrary set of C++ data structures to a
+sequence of bytes.\"
+
+\subsubsection def-IO-serialization-hierch Hierarchical Serialization
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+\toblue{mention what is hierarchical serialization}
+
+\subsubsection def-IO-serialization-partial Partial Serialization
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+\toblue{find another name than hierarchical, already used for package hierarchical serialization: leads to confusion}
+
+While the serialization is a powerful framework for saving and loading
+data structures, it is not always possible to do so due to the
+complexity of some data structures. In the following, we introduce the
+terminology for explaining these cases.
+
+\sbl_begin{definition} 
+Given two data structures A and B:
+<ul>
+<li> A is <em>composed</em> from B iff A has an attribute of type B
+that is destroyed when A is destroyed; </li>
+<li> A <em>aggregates</em> B iff A has an attribute of type B that is
+not destroyed when A is destroyed. </li>
+</ul>
+\sbl_end{definition}
+
+\sbl_begin{definition} 
+Let A be a data structure: 
+<ul>
+<li>A is \em hierarchical iff A has an attribute of type B such that A aggregates B and B is composed of A.</li>
+<li>A is \em flat iff A is not hierarchical.</li>
+</ul>
+\sbl_end{definition}
+
+Hierarchical data structures occur when a part of a whole references
+the whole it-self. For example, a residue has a list of atoms, but
+each atom may refer to their residue to access information on the
+residue. Hierarchical data structures cannot be serialized
+independently: for serializing one atom, the whole residue has to be
+serialized. 
+
+When a data structure cannot be serialized because it is hierarchical,
+we say that the data structure is <em> partially serializable
+</em>. In other words, when the data structure in memory is saved into
+a file, a maximal amount of information is saved, but this amount of
+information is not sufficient for reconstructing the data structure in
+memory from the file. Partially serializable data structures use also
+the \BOOST_serialization for saving data : the only difference with
+serializable data structures is that they cannot be loaded from a file.
+
+Note that if A is a hierarchical data structure because of a data
+structure B, there is no reason for B to be hierarchical. For example,
+an atom is hierarchical because it references the residue it belongs
+to. A residue is hierarchical because it references the chain it
+belongs to. The chain is hierarchical because it references the
+geometric model it belongs to. The model is hierarchical because it
+references the molecular structure it belongs to. The molecular
+structure is flat because it makes no reference to a data structure
+that contains it. In order to serialize an atom, one has to serialize
+the molecular structure it contains.
 
 */

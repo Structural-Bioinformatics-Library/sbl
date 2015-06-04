@@ -1,24 +1,19 @@
-//! \sbl_add_executable_to_Applications{sbl-ballcovor-pdb-A.exe, Coarse grain model of a molecule from an input PDB file (Amino Acids version), Space_filling_model_coarse_graining}
+//! \sbl_add_program_to_Applications{sbl-ballcovor-pdb-A.exe, Coarse grain model of a molecule from an input PDB file (Amino Acids version), Space_filling_model_coarse_graining}
 
-#include <SBL/Models/Default_annotated_atom_traits.hpp>
-#include <SBL/CSB/Alpha_complex_of_molecular_model.hpp>
-
+#include <SBL/Models/Atom_with_flat_info_and_annotations_traits.hpp>
 #include <SBL/Models/PDB_file_loader.hpp>
 
 #include "Space_filling_model_coarse_graining_traits.hpp"
 #include "Space_filling_model_coarse_graining_workflow.hpp"
 
 //Alpha complex definition
-typedef SBL::Models::Default_annotated_atom_with_epick_traits  Particle_traits;
-typedef SBL::CSB::T_Alpha_complex_of_molecular_model
-<Particle_traits>                                        Alpha_complex;
+typedef SBL::Models::T_Atom_with_flat_info_and_annotations_traits<> Particle_traits;
+typedef Particle_traits::Annotator_default                          Particle_annotator;
+typedef Particle_traits::Atom                                       Particle_ESBTL;
+typedef Particle_traits::Molecular_system                           Molecular_system;
+typedef SBL::Models::T_PDB_file_loader<Molecular_system>            Molecular_geometry_loader_base;
 
-//File loader definition
-typedef Particle_traits::Atom                            Particle_ESBTL;
-typedef Particle_traits::Molecular_system                Molecular_system;
-typedef SBL::Models::T_PDB_file_loader<Molecular_system> File_loader_base;
-
-struct File_loader : public File_loader_base
+struct Molecular_geometry_loader : public Molecular_geometry_loader_base
 {
 
   //Attributes
@@ -31,37 +26,35 @@ private:
 
 public:
 
-  inline unsigned get_number_of_data(void)const
+  inline unsigned get_number_of_loaded_geometric_models(void)const
   {
     return this->m_divided_systems.size();
   }
   
-  using File_loader_base::get_name;
+  using Molecular_geometry_loader_base::get_name;
 
   inline const std::string& get_name(unsigned i)const
   {
     return this->m_divided_systems[i].first;
   }
 
-  inline const std::vector<Particle_ESBTL>& get_data(unsigned i)const
+  inline const std::vector<Particle_ESBTL>& get_geometric_model(unsigned i)const
   {
     return this->m_divided_systems[i].second;
   }
 
-  inline std::vector<Particle_ESBTL>& get_data(unsigned i)
+  inline std::vector<Particle_ESBTL>& get_geometric_model(unsigned i)
   {
     return this->m_divided_systems[i].second;
   }
 
   inline bool load(bool verbose, std::ostream& out)
   {
-    bool b = File_loader_base::load(verbose, out);
+    bool b = Molecular_geometry_loader_base::load(verbose, out);
 
       for(Molecular_system::Model::Residues_iterator 
-	    it = File_loader_base::get_data().get_or_create_model
-	    (File_loader_base::get_model_number()).residues_begin();
-	  it != File_loader_base::get_data().get_or_create_model
-	    (File_loader_base::get_model_number()).residues_end(); it++)
+	    it = Molecular_geometry_loader_base::get_geometric_model().residues_begin();
+	  it != Molecular_geometry_loader_base::get_geometric_model().residues_end(); it++)
 	{
 	  std::ostringstream oss;
 	  oss << it->residue_name() << it->residue_sequence_number();
@@ -78,34 +71,29 @@ public:
 
   inline void statistics(std::ostream& out)
   {
-    out << "Number of models to be approximated: " << this->get_number_of_data() << std::endl;
-    for(unsigned i = 0; i < this->get_number_of_data(); i++)
+    out << "Number of models to be approximated: " << this->get_number_of_loaded_geometric_models() << std::endl;
+    for(unsigned i = 0; i < this->get_number_of_loaded_geometric_models(); i++)
       out << this->get_name(i)
-	  << ": " << this->get_data(i).size() << " particles." << std::endl;
+	  << ": " << this->get_geometric_model(i).size() << " particles." << std::endl;
   }
 
 };
 
-//Set the input of the alpha-complex
-struct Alpha_complex_input_builder
+class Particles_builder
 {
-  template <class AlphaComplexModule>
-  inline void operator()(File_loader& file_loader, unsigned i, AlphaComplexModule& module)
+public:
+  template <class OutputIterator>
+  inline OutputIterator operator()(Molecular_geometry_loader& loader, unsigned i, std::string& molecule_name, OutputIterator out)const
   {
-    module.get_triangulation().clear();
-    std::copy(file_loader.get_data(i).begin(), file_loader.get_data(i).end(),
-	      std::back_inserter(*module.get_particles()));
-    module.set_module_instance_name(file_loader.get_name(i));
+    molecule_name = loader.get_name(i);
+    return std::copy(loader.get_geometric_model(i).begin(), loader.get_geometric_model(i).end(), out); 
   }
-};//end struct Alpha_complex_input_builder
+};
 
-typedef Particle_traits::Annotator_default                           Annotations_loader;
-
-typedef T_Space_filling_model_coarse_graining_traits<File_loader,
-						     Annotations_loader,
-						     Particle_traits::Particle_type,
-						     Alpha_complex, Alpha_complex_input_builder>  Traits;
-typedef T_Space_filling_model_coarse_graining_workflow<Traits, boost::archive::xml_oarchive>                   Workflow;
+//Instantiation of the application
+typedef T_Space_filling_model_coarse_graining_traits<Particle_traits, Molecular_geometry_loader, 
+						     Particle_annotator,  Particles_builder>                 Traits;
+typedef T_Space_filling_model_coarse_graining_workflow<Traits>                                               Workflow;
 
 int main(int argc, char *argv[])
 {

@@ -1,5 +1,5 @@
 /**
-\sbl_new_CADS_package{Minimal_spanning_forest, F. Cazals and T.Dreyfus and D. Mazauric, Here you should put an abstract of your package}
+\sbl_new_CADS_package{Minimal_spanning_forest, F. Cazals and T. Dreyfus and D. Mazauric, Algorithm for computing the Minimal Spanning Forest of a graph.}
 */
 
 /**
@@ -10,7 +10,7 @@
 
 \tableofcontents
 
-Here, you should provide the User Manual of your package.
+Here, you should provide the user manual of your package.
 
 \sbl_end_package_user_manual{Minimal_spanning_forest}
 */

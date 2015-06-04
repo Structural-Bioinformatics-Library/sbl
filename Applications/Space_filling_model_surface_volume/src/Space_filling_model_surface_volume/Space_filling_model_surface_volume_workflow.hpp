@@ -62,7 +62,7 @@ class T_Space_filling_model_surface_volume_workflow;
   
    \details This workflow instantiates one loader and three modules:
   
-   \li T_Space_filling_model_surface_volume_workflow::File_loader : loads the input particles from a given file.
+   \li T_Space_filling_model_surface_volume_workflow::Molecular_geometry_loader : loads the input particles from a given file.
    
    \li T_Space_filling_model_surface_volume_workflow::Alpha_complex_module: computes the \sbl_eql{\alpha}-complex of an input set of particles.
 
@@ -76,7 +76,7 @@ class T_Space_filling_model_surface_volume_workflow;
    
    }
 */
-template <class Traits, class OutputArchive>
+template <class Traits, class OutputArchive = boost::archive::xml_oarchive>
 class T_Space_filling_model_surface_volume_workflow
 {
 
@@ -84,11 +84,11 @@ class T_Space_filling_model_surface_volume_workflow
 
 public:
 
-  //! \copydoc T_Space_filling_model_surface_volume_traits::Annotations_loader  
-  typedef typename Traits::Annotations_loader                                             Annotations_loader;
+  //! \copydoc T_Space_filling_model_surface_volume_traits::Particle_annotator  
+  typedef typename Traits::Particle_annotator                                             Particle_annotator;
 
-  //! \copydoc T_Space_filling_model_surface_volume_traits::File_loader  
-  typedef typename Traits::File_loader                                                    File_loader;
+  //! \copydoc T_Space_filling_model_surface_volume_traits::Molecular_geometry_loader  
+  typedef typename Traits::Molecular_geometry_loader                               Molecular_geometry_loader;
 
   //! \copydoc SBL::Modules::T_Alpha_complex_of_molecular_model_module
   typedef SBL::Modules::T_Alpha_complex_of_molecular_model_module<Traits>                 Alpha_complex_module;
@@ -104,8 +104,8 @@ private:
   //! \copydoc SBL::Modules::Module_based_workflow::Vertex
   typedef typename SBL::Modules::Module_based_workflow::Vertex             Workflow_vertex;
 
-  //! \copydoc T_Space_filling_model_surface_volume_traits::Alpha_complex_input_builder
-  typedef typename Traits::Alpha_complex_input_builder                     Alpha_complex_input_builder;
+  //! \copydoc T_Space_filling_model_surface_volume_traits::Particles_builder
+  typedef typename Traits::Particles_builder                     Particles_builder;
 
   //! \name Attributes
   //! @{
@@ -115,9 +115,9 @@ private:
   //! Instance of the workflow representing this generic application.
   SBL::Modules::Module_based_workflow         m_workflow;
 
-  Annotations_loader*                         m_annotator;
+  Particle_annotator*                         m_annotator;
 
-  File_loader*                                m_molecule_loader;
+  Molecular_geometry_loader*           m_molecule_loader;
 
   Workflow_vertex                             m_alpha_complex_vertex;
 
@@ -152,6 +152,10 @@ private :
   //! Sets the boundary for the surface-volume module.
   static inline void set_boundary_for_volume(SBL::Modules::Module_base& module_in, 
 					     SBL::Modules::Module_base& module_out);
+
+  //! During initialization, annotates all the particles
+  template <class InputIterator>
+  inline void annotate(InputIterator begin, InputIterator end);
 
   //! Initializes the modules of the workflow with the loaded data
   inline void initialize(void);
@@ -213,6 +217,16 @@ set_boundary_for_volume(SBL::Modules::Module_base& module_in,
 }
 
 template <class Traits, class OutputArchive>
+template <class InputIterator>
+void
+T_Space_filling_model_surface_volume_workflow<Traits, OutputArchive>::
+annotate(InputIterator begin, InputIterator end)
+{
+  for(InputIterator it = begin; it != end; it++)
+    (*this->m_annotator)(*it); 
+}
+
+template <class Traits, class OutputArchive>
 void
 T_Space_filling_model_surface_volume_workflow<Traits, OutputArchive>::
 initialize(void)
@@ -220,9 +234,8 @@ initialize(void)
   Alpha_complex_module& alpha_complex_module = (Alpha_complex_module&)this->m_workflow.get_module(this->m_alpha_complex_vertex);
 
   alpha_complex_module.get_particles() = new typename Alpha_complex_module::Particles_container();
-  Alpha_complex_input_builder()(*this->m_molecule_loader, alpha_complex_module);
-  for(unsigned i = 0; i < alpha_complex_module.get_particles()->size(); i++)
-    (*this->m_annotator)((*alpha_complex_module.get_particles())[i]); 
+  Particles_builder()(*this->m_molecule_loader, std::back_inserter(*alpha_complex_module.get_particles()));
+  this->annotate(alpha_complex_module.get_particles()->begin(), alpha_complex_module.get_particles()->end());
 }
 
 template <class Traits, class OutputArchive>
@@ -230,8 +243,8 @@ void
 T_Space_filling_model_surface_volume_workflow<Traits, OutputArchive>::
 build(void)
 {
-  this->m_annotator = this->m_workflow.template register_loader<Annotations_loader>("Annotations Loader");
-  this->m_molecule_loader = this->m_workflow.template register_loader<File_loader>("Molecule File Loader");
+  this->m_annotator = this->m_workflow.template register_loader<Particle_annotator>("Particle Annotator");
+  this->m_molecule_loader = this->m_workflow.template register_loader<Molecular_geometry_loader>("Molecular Geometry Loader");
   
   this->m_alpha_complex_vertex = this->m_workflow.template register_module<Alpha_complex_module>("Alpha Complex");
   this->m_workflow.set_start_module(this->m_alpha_complex_vertex);

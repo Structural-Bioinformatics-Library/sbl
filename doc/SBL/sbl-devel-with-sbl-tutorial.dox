@@ -162,7 +162,7 @@ typedefs warning) if compiling in debug mode,
 cmake variable <em>BUILD_STATIC_TYPE</em> was defined and set to
 <em>ON</em>.
 
-\subsection devel-with-sbl-compile-create Creating an executable
+\subsection devel-with-sbl-compile-create Creating an program
 
 We provide two methods for creating a program using the \SBL library:
 
@@ -172,10 +172,10 @@ all other optional arguments are other source files (<em>.cpp</em>)
 required for compiling the main source file.
 
 \li <em>create_sbl_application</em> : it does the same, but in
-addition offers the possibility to install the resulting binary, i.e
+addition offers the possibility to install the resulting program, i.e
 to copy it in a <em>bin</em> target directory.
 
-In both cases, a binary will be created with the name of the main
+In both cases, a program will be created with the name of the main
 source file, and the extension <em>.exe</em>. It is also in this
 method that all the libraries listed in <em>SBL_USE_LIBS</em> (or the
 flags in <em>SBL_COMMON_LIBS</em>) are linked.
@@ -226,17 +226,17 @@ computes the interfaces in a binary complex made of atoms, each atom
 being annotated with a name and a radius:
 
 \verbatim
-#include <SBL/Models/Default_annotated_atom_traits.hpp>
+#include <SBL/Models/Atom_with_flat_info_and_annotations_traits.hpp>
 #include <SBL/Models/AB_label_traits.hpp>
 #include <SBL/Models/Water_label_traits.hpp>
 
 #include "Space_filling_model_interface_traits.hpp"
 #include "Space_filling_model_interface_workflow.hpp"
 
-typedef SBL::Models::Default_annotated_atom_with_epick_traits              Particle_traits_base;
+typedef SBL::Models::Atom_with_flat_info_and_annotations_traits_epick              Particle_traits_base;
 typedef SBL::Models::AB_label_traits                                       Partner_labels_traits;
 typedef SBL::Models::Water_label_traits                                    Mediator_labels_traits;
-typedef Particle_traits_base::Default_atoms_builder                        Particles_builder;
+typedef Particle_traits_base::Atom_with_flat_infos_builder                        Particles_builder;
 typedef Particle_traits_base::Annotator_default                            Annotations_loader;
 
 typedef T_Space_filling_model_interface_traits<Annotations_loader,
@@ -270,13 +270,13 @@ Developing a C++ model consists to develop a C++ class that follows a C++
 concept described in one of the packages in \SBLM . For example, the
 C++ concept \sbl_ref_package{ParticleTraits} defines types defining a
 particle. A C++ model of this C++ concept is the class
-SBL::Models::Default_atom_with_epick_traits, that represents an atom
+SBL::Models::Atom_with_flat_info_traits_epick, that represents an atom
 where the coordinates are represented with double number type. For
 adding a radius to an atom, one should use the class
-SBL::Models::Default_annotated_atom_with_epick_traits that adds to the
+SBL::Models::Atom_with_flat_info_and_annotations_traits_epick that adds to the
 atom an annotated name and an annotated radius. In practice, the class
-SBL::Models::Default_annotated_atom_with_epick_traits inherits from
-the class SBL::Models::Default_atom_with_epick_traits and redefine
+SBL::Models::Atom_with_flat_info_and_annotations_traits_epick inherits from
+the class SBL::Models::Atom_with_flat_info_traits_epick and redefine
 some types related to the atom.
 
 All the requirements of a C++ concept is described in the user manual of
@@ -284,6 +284,7 @@ the corresponding package in \SBLM. Furthermore, each time that a
 class has as template argument a C++ concept represented by a package in
 \SBLM, this template argument is documented and references the
 corresponding package in \SBLM.
+
 
 \section devel-with-sbl-workflow Creating Workflow, Modules and Loaders
 
@@ -294,12 +295,12 @@ process. The main class to use is the class
 SBL::Modules::Module_based_workflow , that offers all the
 functionality for creating this graph. If one wants to develop its own
 loaders and modules, it is possible by inheriting the base classes
-SBL::Modules::Loader_base and SBL::Modules::Module_base. These classes
+SBL::IO::Loader_base and SBL::Modules::Module_base. These classes
 have pure virtual methods, meaning that some methods will have to be
 re-implemented in order to use them in the workflow.
 
 For a detailed description of the classes
-SBL::Modules::Module_based_workflow, SBL::Modules::Loader_base and
+SBL::Modules::Module_based_workflow, SBL::IO::Loader_base and
 SBL::Modules::Module_base, and their underlying mechanisms, we refer
 you to the user manual of the package \sbl_ref_package{Module_base}.
 

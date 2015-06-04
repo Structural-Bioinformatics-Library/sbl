@@ -361,7 +361,7 @@ public slots:
     loader_content_oss << std::endl;
 
     loader_content_oss << "template <class ModuleTraits>" << std::endl;
-    loader_content_oss << "class T_" << loader_name << " : public SBL::Modules::Loader_base" << std::endl;
+    loader_content_oss << "class T_" << loader_name << " : public SBL::IO::Loader_base" << std::endl;
     loader_content_oss << "{" << std::endl;
 
     loader_content_oss << std::endl;
@@ -369,7 +369,7 @@ public slots:
     loader_content_oss << "  //Types" << std::endl << std::endl;
     loader_content_oss << "public:" << std::endl << std::endl;
     loader_content_oss << "  typedef T_" << loader_name << "<ModuleTraits>  Self;" << std::endl << std::endl;
-    loader_content_oss << "  typedef SBL::Modules::Loader_base Base;" << std::endl << std::endl;
+    loader_content_oss << "  typedef SBL::IO::Loader_base Base;" << std::endl << std::endl;
 
     loader_content_oss << "  //Attributes" << std::endl << std::endl;
     loader_content_oss << "private:" << std::endl << std::endl;

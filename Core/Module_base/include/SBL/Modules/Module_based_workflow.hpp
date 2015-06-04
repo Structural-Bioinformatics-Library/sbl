@@ -59,8 +59,8 @@
 #include <SBL/Modules/Module_base.hpp>
 #endif
 
-#ifndef _SBL_MODULES_LOADER_BASE_HPP_
-#include <SBL/Modules/Loader_base.hpp>
+#ifndef _SBL_IO_LOADER_BASE_HPP_
+#include <SBL/IO/Loader_base.hpp>
 #endif
 
 #ifndef _SBL_MODULES_MODULE_CONJUNCTION_HPP_
@@ -273,7 +273,7 @@ namespace SBL
 
     private:
 
-      std::vector<boost::tuple<Loader_base*, std::string, bool> >      m_loaders;
+      std::vector<boost::tuple<IO::Loader_base*, std::string, bool> >      m_loaders;
 
       //! The workflow itself
       Workflow_graph                                                   m_graph;
@@ -504,9 +504,9 @@ namespace SBL
 
     public:
 
-      inline Loader_base& get_loader(unsigned i);
+      inline IO::Loader_base& get_loader(unsigned i);
 
-      inline const Loader_base& get_loader(unsigned i)const;
+      inline const IO::Loader_base& get_loader(unsigned i)const;
 
       inline Module_base& get_module(Vertex u);
 
@@ -564,7 +564,7 @@ namespace SBL
 
     private:
 
-      inline void run_loader(Loader_base& loader, bool verbose, std::ostream& out);
+      inline void run_loader(IO::Loader_base& loader, bool verbose, std::ostream& out);
 
       inline void run_module(Vertex u, bool verbose, std::ostream& out);
 
@@ -714,7 +714,15 @@ namespace SBL
 	    if(this->m_self->is_modules_collection_vertex(v))
 	      out << "shape=\"tripleoctagon\"";
 
-	    out << ", URL=\"\\ref " << this->m_self->get_module(v).get_name() << "\"]";	
+	    std::string url_name = "group_" + this->m_self->get_module(v).get_name()  + "-package.html";
+	    int i = url_name.size() - 1;
+	    while(i >= 0)
+	      {
+		if(url_name[i] == '_')
+		  url_name.insert(i+1, 1, '_');
+		i--;
+	      }
+	    out << ", URL=\"" << url_name << "\"]";	
 	  }
 	else
 	  assert(false);
@@ -765,10 +773,8 @@ namespace SBL
       {
       }
       inline void operator()(std::ostream& out)const {
-	out << "rankdir=LR;" << std::endl;
 	out << "graph [label=< <font color=\"black\"><b>Workflow</b></font> >];" << std::endl;
 	out << "graph [overlap=false];" << std::endl;
-	out << "graph [ratio=0.5];" << std::endl;
       }
     };//end class Graph_property_label_writer
 
@@ -825,7 +831,7 @@ namespace SBL
     }
 
     template <class Dummy>
-    void T_Module_based_workflow<Dummy>::run_loader(Loader_base& loader, bool verbose, std::ostream& out)
+    void T_Module_based_workflow<Dummy>::run_loader(IO::Loader_base& loader, bool verbose, std::ostream& out)
     {
       if(verbose)
 	{
@@ -1469,7 +1475,7 @@ namespace SBL
     }      
 
     template <class Dummy> 
-    Loader_base& 
+    IO::Loader_base& 
     T_Module_based_workflow<Dummy>::get_loader(unsigned i)
     {
       assert(i < this->get_number_of_loaders() && this->m_loaders[i].get<0>() != NULL);
@@ -1477,7 +1483,7 @@ namespace SBL
     }
 
     template <class Dummy> 
-    const Loader_base& 
+    const IO::Loader_base& 
     T_Module_based_workflow<Dummy>::get_loader(unsigned i)const
     {
       assert(i < this->get_number_of_loaders() && this->m_loaders[i].get<0>() != NULL);
@@ -1783,6 +1789,7 @@ namespace SBL
     {
       if(!this->is_valid_workflow(true, std::cerr))
 	return;
+      this->log() << std::fixed;
       this->run(this->verbose(), this->log());
       if(this->verbose())
 	this->statistics(this->log());

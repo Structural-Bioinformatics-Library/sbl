@@ -64,7 +64,7 @@ class T_Space_filling_model_interface_finder_workflow;
 
    \details This workflow instantiates two loaders and two modules:
 
-   \li T_Space_filling_model_interface_finder_workflow::File_loader : loads the input particles from a given file.
+   \li T_Space_filling_model_interface_finder_workflow::Molecular_geometry_loader : loads the input particles from a given file.
    
    \li T_Space_filling_model_interface_finder_workflow::Labels_loader: sets the partners'\, mediators' and extras labels.
 
@@ -84,11 +84,11 @@ class T_Space_filling_model_interface_finder_workflow
 
 public:
 
-  //! \copydoc T_Space_filling_model_interface_finder_traits::Annotations_loader  
-  typedef typename Traits::Annotations_loader                              Annotations_loader;
+  //! \copydoc T_Space_filling_model_interface_finder_traits::Particle_annotator  
+  typedef typename Traits::Particle_annotator                              Particle_annotator;
 
-  //! \copydoc T_Space_filling_model_interface_finder_traits::File_loader  
-  typedef typename Traits::File_loader                                     File_loader;
+  //! \copydoc T_Space_filling_model_interface_finder_traits::Molecular_geometry_loader  
+  typedef typename Traits::Molecular_geometry_loader                Molecular_geometry_loader;
 
   //! \copydoc T_Space_filling_model_interface_finder_traits::Labels_loader  
   typedef typename Traits::Labels_loader                                   Labels_loader;
@@ -122,9 +122,9 @@ private:
   //! Instance of the workflow representing this generic application.
   SBL::Modules::Module_based_workflow         m_workflow;
 
-  Annotations_loader*                         m_annotator;
+  Particle_annotator*                         m_annotator;
 
-  File_loader*                                m_molecule_loader;
+  Molecular_geometry_loader*           m_molecule_loader;
 
   Labels_loader*                              m_labels_loader;
 
@@ -227,7 +227,7 @@ initialize(void)
   BIF_module&  bif_module  = (BIF_module&)this->m_workflow.get_module(this->m_bif_vertex);
 
   bif_module.get_particles() = new typename BIF_module::Particles_container();
-  Particles_builder()(this->m_molecule_loader->get_data().get_model(this->m_molecule_loader->get_model_number()),
+  Particles_builder()(this->m_molecule_loader->get_geometric_model(),
 		      std::back_inserter(*bif_module.get_particles()));
 
   for(unsigned i = 0; i < bif_module.get_particles()->size(); i++)
@@ -241,8 +241,8 @@ void
 T_Space_filling_model_interface_finder_workflow<Traits>::
 build(void)
 {
-  this->m_annotator = this->m_workflow.template register_loader<Annotations_loader>("Annotations Loader");
-  this->m_molecule_loader = this->m_workflow.template register_loader<File_loader>("Molecule File Loader");
+  this->m_annotator = this->m_workflow.template register_loader<Particle_annotator>("Particle Annotator");
+  this->m_molecule_loader = this->m_workflow.template register_loader<Molecular_geometry_loader>("Molecular Geometry Loader");
   this->m_labels_loader = this->m_workflow.template register_loader<Labels_loader>("Labels Loader");
 
   this->m_bif_vertex = this->m_workflow.template register_module<BIF_module>("BIF");

@@ -1,20 +1,22 @@
-Running:  ../src/Space_filling_model_shelling_diagram_surface_encoding/build/sbl-vorshell-bp-ABW-atomic.exe -f data/1vfb.pdb -P AB -P C -d results -v -o -l --is-tree --patch-drawer vmd
+Running:  sbl-vorshell-bp-ABW-atomic.exe -f data/1vfb.pdb -P AB -P C -d results -v -o -l --is-tree --patch-drawer vmd
 
-Annotations Loader
+Particle Annotator
 Statistics:
 
-Molecule File Loader
+Molecular Geometry Loader
 Statistics:
 Number of loaded PDB files: 1
 Details for each file:
 -- file 1:
 -- -- Number of models: 1
--- -- Number of loaded atoms: 2772
+-- -- Number of loaded atoms: 2779
 -- -- Number of discarded waters: 0
 -- -- Number of discarded hetatoms: 0
 -- -- Number of discarded hydrogens: 677
--- -- Number of discarded atoms: 7
+-- -- Number of discarded atoms: 0
 -- -- No alternate location
+-- -- Number of atoms with not null occupancy < 1: 0
+-- -- Number of atoms with null occupancy: 0
 
 Labels Loader
 Statistics:
@@ -25,17 +27,17 @@ Attribution of labels:
 Alpha Complex
 Statistics:
 Triangulation: 
--- number of finite simplices (from vertices to tetrahedra): 2772 21103 36583 18251
+-- number of finite simplices (from vertices to tetrahedra): 2779 21162 36685 18301
 Alpha-complex: 
--- number of finite simplices (from vertices to tetrahedra): 2772 18680 30288 14371
--- Betti numbers (d=0, 1, 2): 1 7 15
--- Euler characteristic: 9
+-- number of finite simplices (from vertices to tetrahedra): 2779 18725 30359 14405
+-- Betti numbers (d=0, 1, 2): 1 7 14
+-- Euler characteristic: 8
 
 Structure Classifier
 Statistics:
 interface ABW : 
 -- contacts (bicolor + mediated): 751 = 240 + 511
--- particles: (A) 155 / 1730              (B) 135 / 994              (W) 39 / 48
+-- particles: (A) 155 / 1730              (B) 135 / 1001              (W) 39 / 48
 
 Alpha Complex (loop over root partner labels)
 Running instance A
@@ -50,11 +52,11 @@ Alpha-complex:
 -- Euler characteristic: 6
 Statistics for instance B
 Triangulation: 
--- number of finite simplices (from vertices to tetrahedra): 994 7418 12790 6365
+-- number of finite simplices (from vertices to tetrahedra): 1001 7476 12890 6414
 Alpha-complex: 
--- number of finite simplices (from vertices to tetrahedra): 994 6443 10268 4815
--- Betti numbers (d=0, 1, 2): 1 2 5
--- Euler characteristic: 4
+-- number of finite simplices (from vertices to tetrahedra): 1001 6488 10339 4849
+-- Betti numbers (d=0, 1, 2): 1 2 4
+-- Euler characteristic: 3
 
 Boundary of Partner (loop over alpha-complexes)
 Running instance A
@@ -65,7 +67,7 @@ Number of items on the boundary:
 -- (vertices / halfedges / faces): 2098 6298 1066
 Statistics for instance B
 Number of items on the boundary: 
--- (vertices / halfedges / faces): 1276 3832 650
+-- (vertices / halfedges / faces): 1282 3850 651
 
 Shelling of Patch at Interface (loop over pairs of boundaries)
 Running instance AB
@@ -90,10 +92,10 @@ End Run
 
 General Statistics:
 Times elapsed for computations (in seconds):
--- Alpha Complex: 0.173
--- Structure Classifier: 0.049
--- Alpha Complex (loop over root partner labels): 0.119
--- Boundary of Partner (loop over alpha-complexes): 0.143
--- Shelling of Patch at Interface (loop over pairs of boundaries): 0.456
-Total: 0.94
+-- Alpha Complex: 0.173000
+-- Structure Classifier: 0.048000
+-- Alpha Complex (loop over root partner labels): 0.117000
+-- Boundary of Partner (loop over alpha-complexes): 0.136000
+-- Shelling of Patch at Interface (loop over pairs of boundaries): 0.025000
+Total: 0.499000
 

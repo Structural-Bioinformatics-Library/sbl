@@ -57,11 +57,11 @@ public:
 
   inline void set_points_for_graph(void)
   {
-    if(m_points_loader->get_number_of_data() == 0)
+    if(m_points_loader->get_number_of_loaded_geometric_models() == 0)
       return;
     m_nng_module->get_points() = new typename NNG_module::Points_vector();
-    for(unsigned i = 0; i != m_points_loader->get_data(0).size(); i++)
-      m_nng_module->get_points()->push_back(m_points_loader->get_data(0)[i]);
+    for(unsigned i = 0; i != m_points_loader->get_geometric_model(0).size(); i++)
+      m_nng_module->get_points()->push_back(m_points_loader->get_geometric_model(0)[i]);
   }
 
   static inline void set_NNG(SBL::Modules::Module_base& module_in, SBL::Modules::Module_base& module_out)

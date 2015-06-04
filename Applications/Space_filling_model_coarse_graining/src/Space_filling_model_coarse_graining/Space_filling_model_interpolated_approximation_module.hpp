@@ -106,7 +106,7 @@ namespace SBL
 
 
     /**
-       \sbl_add_package_main_class{Space_filling_model_coarse_graining, T_Space_filling_model_interpolated_approximation_module,
+       \sbl_add_package_internal_class{Space_filling_model_coarse_graining, T_Space_filling_model_interpolated_approximation_module,
        Module building the interpolated approximation of an input set of particles from their inner and outer approximations,
        
        \details It uses the algorithm described in
@@ -394,7 +394,7 @@ namespace SBL
     T_Space_filling_model_interpolated_approximation_module<ModuleTraits>::
     get_name(void)const
     {
-      return "SBL::Modules::T_Space_filling_model_interpolated_approximation_module";
+      return "Space_filling_model_coarse_graining";
     }
 
     template<class ModuleTraits>

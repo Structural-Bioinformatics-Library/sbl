@@ -44,8 +44,8 @@
    \li boost/serialization
 */
 
-#ifndef _SBL_MODULES_LOADER_BASE_HPP_
-#include <SBL/Modules/Loader_base.hpp>
+#ifndef _SBL_IO_LOADER_BASE_HPP_
+#include <SBL/IO/Loader_base.hpp>
 #endif
 
 #ifndef _BOOST_FILESYSTEM_HPP_
@@ -127,17 +127,18 @@ namespace SBL
        }
     */
     template <class SetDynamicAnnotation = Set_dynamic_annotation_default>
-    class T_Dynamic_annotator_for_atoms : public SBL::Modules::Loader_base
+    class T_Dynamic_annotator_for_atoms : public SBL::IO::Loader_base
     {
 
     public:
 
       typedef T_Dynamic_annotator_for_atoms<SetDynamicAnnotation> Self;
 
-      typedef SBL::Modules::Loader_base                                    Base;
+      typedef SBL::IO::Loader_base                                    Base;
 
       class Dynamic_annotation;
 
+      //! Default class for representing dynamic annotations (it refines a base class of annotations)
       template <class AnnotationBase, class DynamicAnnotation = Dynamic_annotation>
       class T_Annotations_with_dynamic : public AnnotationBase
       {
@@ -148,11 +149,12 @@ namespace SBL
 	template <class Archive>
 	void serialize(Archive& ar, const unsigned BOOST_PFTO int version) 
 	{
-	  ar & boost::serialization::serialize(boost::serialization::base_object<AnnotationBase>(*this));
+	  boost::serialization::serialize(ar, boost::serialization::base_object<AnnotationBase>(*this), version);
 	  ar & boost::serialization::make_nvp("dynamic_annotations", dynamic_annotations);
 	}
       };
 
+      //! Default class for representing dynamic annotations (it is a base class of annotations)
       template <class DynamicAnnotation>
       class T_Annotations_with_dynamic<void, DynamicAnnotation>
       {

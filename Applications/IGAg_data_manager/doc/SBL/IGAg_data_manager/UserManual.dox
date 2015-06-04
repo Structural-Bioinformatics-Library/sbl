@@ -85,12 +85,16 @@ The following environment variables must be set:
 \li \p $IMGT_DIR: pointing to a directory containing the sub-directory 
       \p IMGT3DFlatFiles/ in which the IMGT-PDB files can be found.
 
+<<<<<<< HEAD
 
 \li \p $SBL_BIN_DIR: pointing to a directory containing the
        executables to be used (see Sections \ref sec-igagdm-using-input and
        \ref sec-igagdm-dependencies).
 
 \li \p $INTERVOR: pointing to a directory containing the executables
+=======
+\li \p $INTERVOR: pointing to a directory containing the programs
+>>>>>>> develop
        from the \sbl_ref_package{Space_filling_model_interface} package, if using them (see
        Section \ref sec-igagdm-dependencies).
 
@@ -611,7 +615,7 @@ infer which H and L chains are together and which ligand they contact.
 To this end, we track all pairs of interacting atoms (the atoms in a
 pair must belong to two different chains), based on the
 \sbl_eql{\alpha}-complex of the solvent accessible model \cite mmmii-10 .
-The executable Intervor-bif, from the package \sbl_ref_package{Space_filling_model_interface_finder},
+The program Intervor-bif, from the package \sbl_ref_package{Space_filling_model_interface_finder},
 allows collecting such pairs without a prescription on which chains
 are being studied.  The \sbl_ref_package{PALSE} library used to parse the corresponding
 results is provided as well (see Section \ref sec-igagdm-using-prereqs-env-variables and
@@ -768,12 +772,12 @@ files (consisting of one receptor, one H chain, one L chain and one
 ligand chain), then no external library or software is needed.
 
 If the user also wants to extract complexes from a non-canonical file,
-the executable \p intervor-bif-atomic.exe must be found in \p $INTERVOR.
+the program \p intervor-bif-atomic.exe must be found in \p $INTERVOR.
 Moreover, the \sbl_ref_package{PALSE} library is used for parsing the result
 files and must be found in the \p $PYTHONPATH environment variable.
 
 Finally, to obtain the individual interfaces between the IG chains, CDRs, FRs and
-ligand chains within a complex, it is necessary to provide an executable for 
+ligand chains within a complex, it is necessary to provide an program for 
 \sbl_ref_package{Space_filling_model_interface} (specified by the -i switch and which can be found in \p $INTERVOR.
 
 

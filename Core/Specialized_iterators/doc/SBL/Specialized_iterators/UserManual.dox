@@ -59,7 +59,7 @@ This package has no internal nor external dependency.
 
 \subsection specialized-iterators-example-coci Container of Containers Iterator Example
 
-This example shows how to use SBL::CADS::T_Container_of_containers_const_iterator :
+This example presents SBL::CADS::T_Container_of_containers_const_iterator :
 
 \include "Specialized_iterators/example_container_of_containers_iterator.cpp"
 

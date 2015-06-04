@@ -1,5 +1,5 @@
 /**
-\sbl_new_GT_package{Betti_numbers, F. Cazals and T. Dreyfus, Here you should put an abstract of your package}
+\sbl_new_GT_package{Betti_numbers, F. Cazals and T. Dreyfus, Algorithms for computing Betti numbers from graphs and \sbl_eql{\alpha}-complex}
 */
 
 /**
@@ -29,6 +29,12 @@ combinatorial way to compute the topology of this family. This package
 provides functors for computing the Betti numbers of a graph, of a 3D
 weighted \sbl_eql{\alpha}-complex or of the union of a family of 3D
 balls.
+
+\section sec-Betti_numbers-funct Algorithms
+
+The computation of Betti numbers is performed using the incremental algorithm from
+\cite de-iabns-93 , on the \sbl_eql{\alpha}-complex of the union of balls.
+
 
 \section sec-Betti_numbers-funct Functionality
 

@@ -44,8 +44,8 @@
    \li boost/serialization
 */
 
-#ifndef _SBL_MODULES_LOADER_BASE_HPP_
-#include <SBL/Modules/Loader_base.hpp>
+#ifndef _SBL_IO_LOADER_BASE_HPP_
+#include <SBL/IO/Loader_base.hpp>
 #endif
 
 #ifndef _BOOST_FILESYSTEM_HPP_
@@ -223,18 +223,18 @@ namespace SBL
 
        \tparam NT Number type used for representing the radius.
 
-       \tparam SetRadius Functor setting the radius of an inpu particle
+       \tparam SetRadius Functor setting the radius of an input particle
        }
     */
     template <class NT = double, class SetRadius = Radius_annotator_for_particles_with_annotated_name_setter_default>
-    class T_Radius_annotator_for_particles_with_annotated_name : public SBL::Modules::Loader_base
+    class T_Radius_annotator_for_particles_with_annotated_name : public SBL::IO::Loader_base
     {
 
     public:
 
       typedef T_Radius_annotator_for_particles_with_annotated_name<NT, SetRadius> Self;
 
-      typedef SBL::Modules::Loader_base                                           Base;
+      typedef SBL::IO::Loader_base                                           Base;
       
       typedef NT                                                                  FT;
 
@@ -262,7 +262,7 @@ namespace SBL
       inline bool set_options(boost::program_options::options_description& options)const
       {
 	options.add_options()
-	  ("atomic-group-radii",boost::program_options::value<std::string>(&Self::s_radii_file_name),"Atomic group radii file name")
+	  ("group-radii",boost::program_options::value<std::string>(&Self::s_radii_file_name),"Group radii file name")
 	  ("radius-water", 
 	   boost::program_options::value<double>(&Self::s_radius_water)->default_value(1.4), 
 	   "Radius of the water probe for SAS model (default is 1.4).");
@@ -313,12 +313,10 @@ namespace SBL
 	if(Self::s_radii_file_name.compare("") == 0)
 	  {
 	    Default_radii_for_particles_with_annotated_name()(this->m_radii_map);
-
 	    return true;
 	  }
 
 	std::ifstream in(Self::s_radii_file_name.c_str());
-
 	while(!in.eof())
 	  {
 	    std::string name;

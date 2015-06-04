@@ -787,7 +787,7 @@ namespace SBL
     T_Morse_Smale_Witten_chain_complex<MorseFunction, StableManifoldTraits>::
     cancel_pair(Critical_vertex u, Critical_vertex v)
     {
-      assert(this->get_Morse_index(u) == 0 && this->get_Morse_index(v) == 1);
+      //assert(this->get_Morse_index(u) == 0 && this->get_Morse_index(v) == 1);
       assert(this->is_face_of(u, v));
 
       //See paper of Cazals and Cohen-Steiner Nov. 2010

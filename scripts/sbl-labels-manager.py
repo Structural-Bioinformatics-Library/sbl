@@ -12,7 +12,10 @@ class SBL_labels_doc_manager:
 #i################################################################################
     def __init__(self):
 
-        self.output_dir = "/tmp/sbl_doc"
+        self.output_dir = self.__getenv__("SBL_DIR_DOC")
+        if self.output_dir in "NULL":
+            self.output_dir = "/tmp/sbl_doc"
+
         self.root_dir = self.__getenv__("SBL_DIR")
         self.__create_ackrc_sbl_file__()
         self.re_label_group = re.compile("\\\\defgroup\s+(\S+)\s+(.+)")
@@ -64,12 +67,12 @@ class SBL_labels_doc_manager:
         os.system(find_exec_cmd)
 
 #i################################################################################
-    def __make_reference_title_dictionary_line__(self, reference, title, fp):
+    def __make_reference_title_dictionary_line__(self, reference, title, command, fp):
 
         fill_blank = ""
-        for i in range(70 - len(title)):
+        for i in range(100 - len(command + "{" + title + "}")):
             fill_blank += " "
-        fp.write("%s%s%s\n" % (title, fill_blank, reference))
+        fp.write("%s{%s}%s%s\n" % (command, title, fill_blank, reference))
 
 #i################################################################################
     def __make_labels_dictionary_name__(self, name, fp):
@@ -83,6 +86,48 @@ class SBL_labels_doc_manager:
         fp.write("%s\n\n" % fill_sharp)
 
 #i################################################################################
+    def __make_dictionary_for_terminology__(self, fp):
+
+        
+        in_fp = open("%s/doc/SBL/sbl-terminology.dox" % self.root_dir, "r")
+
+        self.__make_labels_dictionary_name__("terminology", fp)
+
+        for line in in_fp:
+            rem_terminology = re.search(r'\\s?u?b?section\s+([-\w]+)\s+(.*)', line)
+            if rem_terminology:
+                reference = "\\ref " + rem_terminology.group(1)
+                title = rem_terminology.group(2)
+                fill_blank = ""
+                for i in range(100 - len(reference)):
+                    fill_blank += " "
+                fp.write("%s%s%s\n" % (reference, fill_blank, title))
+        in_fp.close()
+
+        fp.write("\n")
+
+#i################################################################################
+    def __make_dictionary_for_programs__(self, fp):
+
+        
+        in_fp = open("%s/doc/SBL/Doxyfile" % self.root_dir, "r")
+
+        self.__make_labels_dictionary_name__("programs", fp)
+
+        for line in in_fp:
+            rem_program = re.search(r'ALIASES\s+\+=\s*\"(.+)=\\sbl_exe\{\s*(.+)\s*\}\s*\"', line)
+            if rem_program:
+                command = "\\" + rem_program.group(1)
+                reference = rem_program.group(2)
+                fill_blank = ""
+                for i in range(100 - len(command)):
+                    fill_blank += " "
+                fp.write("%s%s%s\n" % (command, fill_blank, reference))
+        in_fp.close()
+
+        fp.write("\n")
+
+#i################################################################################
     def __make_dictionary_for_groups__(self, fp):
 
         self.__make_labels_dictionary_name__("groups", fp)
@@ -94,7 +139,7 @@ class SBL_labels_doc_manager:
             line = line[:-1]
             rem_label_group = self.re_label_group.search(line)
             if rem_label_group:
-                self.__make_reference_title_dictionary_line__(rem_label_group.group(2), rem_label_group.group(1), fp)
+                self.__make_reference_title_dictionary_line__(rem_label_group.group(2), rem_label_group.group(1), "\\ref", fp)
 
         fp.write("\n")
 #i################################################################################
@@ -110,7 +155,7 @@ class SBL_labels_doc_manager:
 
             rem_label_page = self.re_label_page.search(line)
             if rem_label_page:
-                self.__make_reference_title_dictionary_line__(rem_label_page.group(2), rem_label_page.group(1), fp)
+                self.__make_reference_title_dictionary_line__(rem_label_page.group(2), rem_label_page.group(1), "\\ref", fp)
 
         fp.write("\n")
 
@@ -135,7 +180,7 @@ class SBL_labels_doc_manager:
         for key in classified_packages.keys():
             self.__make_labels_dictionary_name__("%s packages" % key, fp)
             for value in classified_packages[key]:
-                self.__make_reference_title_dictionary_line__(value, value, fp)
+                self.__make_reference_title_dictionary_line__(value, value, "\\sbl_ref_package", fp)
             fp.write("\n")
 
 #i################################################################################
@@ -145,7 +190,9 @@ class SBL_labels_doc_manager:
        
         self.__make_dictionary_for_pages__(fp)
         self.__make_dictionary_for_groups__(fp)
+        self.__make_dictionary_for_terminology__(fp)
         self.__make_dictionary_for_packages__(fp)
+        self.__make_dictionary_for_programs__(fp)
 
         fp.close()
 
