@@ -2033,7 +2033,7 @@ ALIASES                += "Doxygen=\Doxygen{Doxygen}"
 #-- options
 #For adding other environments, see the ones already done in Doxygen.css
 ALIASES                += "sbl_begin{1}=<div class=\"\1\">"
-ALIASES                += "sbl_end{1}=</div>"
+ALIASES                += "sbl_end{1}=</div><br/>"
 
 #A shortcut for commenting a portion of text
 ALIASES                += "sbl_comment{1}="

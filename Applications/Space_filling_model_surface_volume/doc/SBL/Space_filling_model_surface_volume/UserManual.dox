@@ -252,7 +252,6 @@ launched as follows:
 \sbl_program_option_string{--boundary-drawer,none,create a file for visualizing the boundary arcs with vmd or pymol}
 \sbl_program_option{-E,switch to more exact but longer calculations}
 \sbl_end{options}
-<br/>
 
 \anchor table-pdb-txt-input-files
 <center>
