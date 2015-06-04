@@ -111,12 +111,12 @@ class IMGT_ligand(object):
     def __str__(self):
         info = "+-+IMGT::Ligand-dump <%s> has chain_ids: %s with %s atoms\n" \
                % (self.ligand_type, self.chain_ids, self.atom_nb)
-        info += "    IMGT::Ligand-info <%s>" % self.ligand_info
+        info += "    IMGT::Ligand-info <%s>" % self._ligand_info
         return info
 
     def __repr__(self):
         return "IMGT_ligand(ligand_type=%r, ligand_info=%r, chain_ids=%r, atom_nb=%r)" % \
-            (self.ligand_type, self.ligand_info, self.chain_ids, self.atom_nb)
+            (self.ligand_type, self._ligand_info, self.chain_ids, self.atom_nb)
     """
 
 ##\sbl_add_package_internal_class{IGAg_data_manager, 
@@ -178,18 +178,18 @@ class IMGT_receptor(object):
         lig = IMGT_ligand()
         # a receptor has to be a protein
         lig.ligand_type = "Protein"
-        lig.ligand_info = self._protein_name # or self.receptor_label?
+        lig.ligand_info = self._protein_name # or self._receptor_label?
         lig.chain_ids = self._chain_ids
         return lig
 
     """
     def __str__(self):
         return "+-+IMGT::Receptor label <%s> from <%s> with chain_ids %s" % \
-        (self.receptor_label, self.species, self.chain_ids)
+        (self._receptor_label, self.species, self.chain_ids)
 
     def __repr__(self):
         return "IMGT_receptor(protein_name=%r, receptor_label=%r, species=%r, chain_ids=%r)" % \
-            (self.protein_name,  self.receptor_label, self.species, self.chain_ids)
+            (self.protein_name,  self._receptor_label, self.species, self.chain_ids)
     """
 
 ##\sbl_add_package_internal_class{IGAg_data_manager, 
@@ -284,14 +284,14 @@ class IMGT_cdr(object):
             # First selection: all AA of the CDR
             #mol representation VDW 1.000000 8.000000
 
-            str = "chain %s and %s" % (self._chain_id, self._format_pdb_bounds_for_vmd())
+            str = 'chain "%s" and %s' % (self._chain_id, self._format_pdb_bounds_for_vmd())
         
             fp.write(("\n\n# chain %s, selection for cdr %s\n" % (self._chain_id, self._cdr_id)))
             #fp.write("mol representation VDW 1.000000 8.000000\n")
             #fp.write("mol representation NewRibbons 0.660000 15.000000 3.020000 0\n")
             fp.write("mol representation Licorice 0.2\n")
             fp.write( ("mol color ColorID %s\n" % self._get_vmd_cdr_color()) )
-            fp.write(("mol selection { %s }\n" % str))
+            fp.write(('mol selection { %s }\n' % str))
             fp.write("mol addrep top")
 
             # Second selection: interface AA of the CDR
@@ -304,7 +304,7 @@ class IMGT_cdr(object):
     """
     def __repr__(self):
         return "IMGT_cdr(chain_id=%r, HL_type=%r, cdr_id=%r)" % \
-            (self.chain_id, self.HL_type, self.cdr_id)
+            (self._chain_id, self._HL_type, self._cdr_id)
     """
 
 ##\sbl_add_package_internal_class{IGAg_data_manager, 
@@ -580,15 +580,15 @@ class IMGT_chain(object):
     ## TODO: UPDATE
     ## __str__
     def __str__(self):
-        info = "+-+IMGT::chain spec<chain_id:%s; HL_type:%s; VJ types: %s %s; chain_description:%s; lengths:%s>\n" % \
-               (self._chain_id, self._HL_type, self._v_gene_allele, self._j_gene_allele, self._chain_description, self._cdrl)
+        info = "+-+IMGT::chain spec<chain_id:%s; HL_type:%s; VJ types: %s %s; chain_description:%s;\n" % \
+               (self._chain_id, self._HL_type, self._v_gene_allele, self._j_gene_allele, self._chain_description)
         info += "    with CDR numbering states: %s" % self._cdrs_check_numbering_state
         return info
 
     ## TODO: UPDATE
     def __repr__(self):
-        return ("IMGT_chain(HL_type=%r, chain_description=%r, v_gene_allele=%r, j_gene_allele=%r, cdrl=%r, variable_domain_description=%r, " % \
-                (self._HL_type, self._chain_description, self._v_gene_allele, self._j_gene_allele, self._cdrl, self._variable_domain_description) + 
+        return ("IMGT_chain(HL_type=%r, chain_description=%r, v_gene_allele=%r, j_gene_allele=%r, variable_domain_description=%r, " % \
+                (self._HL_type, self._chain_description, self._v_gene_allele, self._j_gene_allele, self._variable_domain_description) + 
                 "cdrs_check_numbering_state=%r, " % \
                 (self._cdrs_check_numbering_state) +
                 "cdr1=%r, cdr2=%r, cdr3=%r" % (self._cdr1, self._cdr2, self._cdr3))
@@ -764,7 +764,7 @@ class IMGT_IG_Ag_specification(IMGT_specification_base):
                 ligand_chains = ""
                 for info in self._ligands_infos   :
                     for chain in info.chain_ids:
-                        ligand_chains += "chain %s or " % chain
+                        ligand_chains += 'chain "%s" or ' % chain
                 
                 # remove last "and "
                 ligand_chains = ligand_chains[:-3]
@@ -774,8 +774,7 @@ class IMGT_IG_Ag_specification(IMGT_specification_base):
                 fp.write("#Second selection: the ligand\n")
                 fp.write("mol representation CPK\n")
                 fp.write("mol color Name\n")
-                #fp.write( ("mol selection { chain %s} \n" % self.ligands_infos[0].chain_ids[0]) )
-                fp.write( ("mol selection { %s} \n" % ligand_chains) )
+                fp.write( ('mol selection { %s} \n' % ligand_chains) )
                 fp.write("mol addrep top\n\n")
             
                 # Note that the reps for the CDR are dumped from IMGT_cdr::vmd_dump
@@ -882,6 +881,7 @@ class IMGT_file_specification(IMGT_specification_base):
             
             
     ## Check if the current file consists only in a canonical complex.
+    ## NB: a single ligand can be made of multiple chains
     def is_canonical(self):
         if len(self._receptors_infos) == 1 and len(self._heavy_chains_infos) == 1 and \
            len(self._light_chains_infos) == 1 and len(self._ligands_infos) == 1:

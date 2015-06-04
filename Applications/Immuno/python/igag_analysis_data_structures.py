@@ -310,6 +310,8 @@ class Igag_data_collector:
             if entry:
                 if self.resolution_cutoff and entry.global_data["resolution"] <= self.resolution_cutoff:
                     self.dataset.update_from_entry(entry)
+                # DEBUG
+                # print(entry)
 
     # Check that at least one CDR or FR is in contact with the
     # antigen.  If not, the complex is probably not specific
@@ -466,7 +468,7 @@ class Igag_data_collector:
             insert_code = chr(int(part.find("insertion_code").text))
             # uniquely identifies a residue
             residues_set.add((chain_id, seq_num, insert_code))
-        container.update({m_label: len(residues_set)})
+        container[m_label] = len(residues_set)
 
     # @profile
     # @processify
@@ -525,8 +527,7 @@ class Igag_data_collector:
         # used later to check for consistency
         check_nb_part_values[disp_name] = nb_particles
         # store values
-        # entry.hierarchical_data_nb_atoms_at_interface[disp_name] = nb_particles
-        entry.hierarchical_data_nb_atoms_at_interface.update({disp_name: nb_particles})
+        entry.hierarchical_data_nb_atoms_at_interface[disp_name] = nb_particles
         current_particles = intervor_interf_DB.get_all_elements_from_database(
             "%s_interface_output//%s_interface_details/connected_component/particles/particle" % (name, name))[0]
         self._compute_nb_residues_at_interface_by_cdr(current_particles,
@@ -542,20 +543,17 @@ class Igag_data_collector:
             else:
                 nb_atoms_at_interface_ag = int(intervor_interf_DB.get_leftmost_data_values_from_database(
                     "%s_interface_output/%s_interface_statistics/number_of_particles_of_second_partner" % (name, name))[0])
-                # entry.hierarchical_data_nb_atoms_at_interface["Ag"] = nb_atoms_interface_ag
-                entry.hierarchical_data_nb_atoms_at_interface.update({"Ag": nb_atoms_interface_ag})
+            entry.hierarchical_data_nb_atoms_at_interface["Ag"] = nb_atoms_at_interface_ag
 
             # number of atoms of mediator
             nb_med_part = int(intervor_interf_DB.get_leftmost_data_values_from_database(
                 "%s_interface_output/%s_interface_statistics/number_of_particles_of_mediator" % (name, name))[0])
-            # entry.global_data["mediator_mol_nb"] = nb_med_part
-            entry.global_data.update({"mediator_mol_nb": nb_med_part})
+            entry.global_data["mediator_mol_nb"] = nb_med_part
 
             # number of connected components:
             nb_cc = int(intervor_interf_DB.get_leftmost_data_values_from_database(
                 "%s_interface_output/%s_interface_details/number_of_connected_components" % (name, name))[0])
-            # entry.global_data["number_of_connected_components"] = nb_cc
-            entry.global_data.update({"number_of_connected_components": nb_cc})
+            entry.global_data["number_of_connected_components"] = nb_cc
             
             # curvature values
             ucag = float(intervor_interf_DB.get_leftmost_data_values_from_database(
@@ -566,10 +564,10 @@ class Igag_data_collector:
                 "%s_interface_output/mean_signed_curvature_of_Agtotal" % name)[0])
             scig = float(intervor_interf_DB.get_leftmost_data_values_from_database(
                 "%s_interface_output/mean_signed_curvature_of_IGtotal" % name)[0])
-            entry.global_data.update({"unsigned_curvature_Ag_binding_patch": ucag})
-            entry.global_data.update({"unsigned_curvature_IG_binding_patch": ucig})
-            entry.global_data.update({"signed_curvature_Ag_binding_patch": scag})
-            entry.global_data.update({"signed_curvature_IG_binding_patch": scig})
+            entry.global_data["unsigned_curvature_Ag_binding_patch"] = ucag
+            entry.global_data["unsigned_curvature_IG_binding_patch"] = ucig
+            entry.global_data["signed_curvature_Ag_binding_patch"] = scag
+            entry.global_data["signed_curvature_IG_binding_patch"] = scig
             
    
         ### backbone vs sidechain statistics:
