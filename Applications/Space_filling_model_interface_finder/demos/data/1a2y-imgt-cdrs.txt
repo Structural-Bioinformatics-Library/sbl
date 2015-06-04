@@ -1,0 +1,27 @@
+#example with 1a2y decomposed by CDR
+
+#the first line starts the template and give it a name
+domains-template-begin CDRS
+#the following lines contain: the name of the label, then the ranges
+#of residues corresponding to this label (including the bounds)
+CDR1      27-38
+CDR2      56-65
+CDR3      105-117
+
+#the star denotes the complementary, i.e all residues not
+#mentionned before in the template
+COIL    *
+
+#terminates the template
+end
+
+#defines the partners
+chains-enumeration-begin
+AB like CDRS
+C
+end
+
+#groups the chains 
+chains-hierarchy-begin
+IG A B
+end

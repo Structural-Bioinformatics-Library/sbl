@@ -44,8 +44,8 @@
    \li boost/serialization
 */
 
-#ifndef _SBL_MODULES_LOADER_BASE_HPP_
-#include <SBL/Modules/Loader_base.hpp>
+#ifndef _SBL_IO_LOADER_BASE_HPP_
+#include <SBL/IO/Loader_base.hpp>
 #endif
 
 #ifndef _BOOST_FILESYSTEM_HPP_
@@ -79,14 +79,14 @@ namespace SBL
        }
     */
     template <class ParticleAnnotator1, class ParticleAnnotator2>
-    class T_Particle_annotator_collector : public SBL::Modules::Loader_base
+    class T_Particle_annotator_collector : public SBL::IO::Loader_base
     {
 
     public:
 
       typedef T_Particle_annotator_collector<ParticleAnnotator1, ParticleAnnotator2> Self;
 
-      typedef SBL::Modules::Loader_base                                              Base;
+      typedef SBL::IO::Loader_base                                              Base;
 
     private:
 
@@ -106,16 +106,19 @@ namespace SBL
       {
       }
 
+      //! Returns the first annotator of this collector.
       inline ParticleAnnotator1& get_first_annotator(void)
       {
 	return this->m_annotator_1;
       }
 
+      //! Returns the second annotator of this collector.
       inline ParticleAnnotator2& get_second_annotator(void)
       {
 	return this->m_annotator_2;
       }
 
+      //! Returns the annotator in the collector whose instance name is the input name, or the NULL pointer if there is none.
       inline Base* get_annotator(const std::string& name)
       {
 	Base* annotator = NULL;

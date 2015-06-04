@@ -1,68 +1,55 @@
-//CGAL alpha complex
-#include <CGAL/Exact_predicates_inexact_constructions_kernel.h>
-#include <CGAL/Regular_triangulation_euclidean_traits_3.h>
-#include <CGAL/Regular_triangulation_3.h>
-#include <CGAL/Fixed_alpha_shape_vertex_base_3.h>
-#include <CGAL/Fixed_alpha_shape_cell_base_3.h>
-#include <CGAL/Fixed_alpha_shape_3.h>
+#include <iostream>
+#include <fstream>
 
+#include <SBL/Models/Geometric_particle_traits.hpp>
+
+#include <SBL/CSB/Alpha_complex_of_molecular_model.hpp>
 #include <SBL/GT/Union_of_balls_boundary_3_data_structure.hpp>
 #include <SBL/GT/Union_of_balls_boundary_3_builder.hpp>
 
-#include <iostream>
-#include <fstream>
 #include <SBL/IO/VMD_drawer.hpp>
 #include <SBL/IO/Union_of_balls_boundary_3_molecular_draw.hpp>
 
-typedef CGAL::Exact_predicates_inexact_constructions_kernel      K;
-typedef CGAL::Regular_triangulation_euclidean_traits_3<K>        Traits;
-typedef CGAL::Fixed_alpha_shape_vertex_base_3<Traits>            Vb;
-typedef CGAL::Fixed_alpha_shape_cell_base_3<Traits>              Cb;
-typedef CGAL::Triangulation_data_structure_3<Vb, Cb>             Tds;
-typedef CGAL::Regular_triangulation_3<Traits, Tds>               Rt;
-typedef CGAL::Fixed_alpha_shape_3<Rt>                            Alpha_complex;
+typedef SBL::Models::T_Geometric_particle_traits<>                            Particle_traits;
+typedef Particle_traits::Geometric_kernel                                     K;
 
-typedef SBL::GT::T_Union_of_balls_boundary_3_data_structure
-<Alpha_complex>                                                  Boundary;
+typedef SBL::CSB::T_Alpha_complex_of_molecular_model<Particle_traits>         Alpha_complex;
+typedef SBL::GT::T_Union_of_balls_boundary_3_data_structure<Alpha_complex>    Boundary;
+typedef SBL::GT::T_Union_of_balls_boundary_3_builder<Boundary>                Boundary_builder;
 
-typedef SBL::GT::T_Union_of_balls_boundary_3_builder<Boundary>   Boundary_builder;
-  
-typedef K::Point_3                                               Point_3;
-typedef K::Sphere_3                                              Sphere_3;
-typedef std::vector<Sphere_3>                                    Sphere_vector;
+int main(int argc, char *argv[]){
 
-int main(int argc, char *argv[])
-{
+  if(argc < 2) return -1;
+
   std::ifstream in(argv[1]);
-  if(!in.is_open()) return -1;
-
-  Sphere_vector spheres;
+  std::vector<K::Sphere_3> spheres;
   while(!in.eof())
     {
-      double x, y, z, r;
-      in >> x >> y >> z >> r;
-      if(in.eof())
-	continue;
-      spheres.push_back(Sphere_3(Point_3(x, y, z), r*r));
+      K::Point_3 p;
+      K::FT r;
+      in >> p >> r;
+      if(!in.eof())
+	spheres.push_back(K::Sphere_3(p, r*r));
     }
   in.close();
 
   Boundary boundary(spheres.begin(), spheres.end());
-  Boundary_builder builder;
-  builder(boundary);
+  Boundary_builder boundary_builder;
+  boundary_builder(boundary);
 
   std::ofstream out("boundary.vmd");
-  SBL::IO::VMD_drawer drawer(out);
-  drawer.make_new_molecule("Boundary Halfedges");
-  drawer.set_graphics_color("red");
-  drawer.delete_first_representation();
-  drawer.add_new_representation();
-  for(Boundary::Halfedge_iterator it = boundary.halfedges_begin(); it != boundary.halfedges_end(); (it++)++)
-    {
-      drawer << std::make_pair((const Boundary*)(&boundary), (Boundary::Halfedge_handle)it);
-      out << std::endl;
-    }
-  
+  {
+    SBL::IO::VMD_drawer drawer(out);
+    drawer.make_new_molecule("Boundary Halfedges");
+    drawer.set_graphics_color("red");
+    drawer.delete_first_representation();
+    drawer.add_new_representation();
+    for(Boundary::Halfedge_iterator it = boundary.halfedges_begin(); it != boundary.halfedges_end(); (it++)++)
+      {
+	drawer << std::make_pair((const Boundary*)(&boundary), (Boundary::Halfedge_handle)it);
+	out << std::endl;
+      }
+  }
   out.close();
 
   return 0;

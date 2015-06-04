@@ -6,9 +6,9 @@ endif()
 if(NOT MPFI_LIBRARIES)
   set(MPFI_in_cache FALSE)
 endif()
+set(SBL_WITH_MPFI ON)
 
 # Is it already configured?
-
 if (MPFI_in_cache)
 
   set(MPFI_FOUND TRUE)

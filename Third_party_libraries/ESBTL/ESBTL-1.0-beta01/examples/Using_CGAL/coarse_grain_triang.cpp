@@ -111,8 +111,8 @@ int main(int argc, char** argv){
       
       const My_system::Model& model=*it_model;
 
-      typedef ESBTL::Generic_classifier<ESBTL::Radius_of_coarse_atom<double,My_system::Residue::Coarse_atom> > T_Coarse_atom_classifier;
-      T_Coarse_atom_classifier classifier;
+      typedef ESBTL::Generic_classifier<ESBTL::Radius_of_coarse_atom<double,My_system::Residue::Pseudo_atom_per_residue_spec_with_flat_info> > T_Coarse_atom_classifier;
+      T_Pseudo_atom_per_residue_spec_with_flat_info_classifier classifier;
       
       for (My_system::Model::Atoms_const_iterator it_atm=model.atoms_begin();it_atm!=model.atoms_end();++it_atm){
         ++nb_atom;
@@ -120,17 +120,17 @@ int main(int argc, char** argv){
       std::cout << "nb atoms " << nb_atom << std::endl;
       std::cout << "Nb res "<< nb_residue << std::endl;
       
-      typedef ESBTL::Coarse_atoms_iterators<My_system::Model>::const_iterator Coarse_atoms_iterator;
+      typedef ESBTL::Pseudo_atom_per_residue_spec_with_flat_infos_iterators<My_system::Model>::const_iterator Coarse_atoms_iterator;
       
       unsigned nb_coarse=0;
-      for (Coarse_atoms_iterator itc=coarse_atoms_begin(model);itc!=coarse_atoms_end(model);++itc){
+      for (Pseudo_atom_per_residue_spec_with_flat_infos_iterator itc=coarse_atoms_begin(model);itc!=coarse_atoms_end(model);++itc){
         ++nb_coarse;
         Kernel::FT radius=classifier.get_properties(*itc).value();
         assert(radius > 0);
       }
       const My_system::Model& solvant=*systems[2].models_begin();
       unsigned nb_fake_sol=0;
-      for (Coarse_atoms_iterator itc=coarse_atoms_begin(solvant);itc!=coarse_atoms_end(solvant);++itc){
+      for (Pseudo_atom_per_residue_spec_with_flat_infos_iterator itc=coarse_atoms_begin(solvant);itc!=coarse_atoms_end(solvant);++itc){
         ++nb_fake_sol;
       }
       assert( nb_coarse_created==nb_coarse );
@@ -145,7 +145,7 @@ int main(int argc, char** argv){
       
       std::cout << "Delaunay " << dt.number_of_vertices()<< std::endl;
       
-      write_to_cgo("/tmp/cgo.py",coarse_atoms_begin(model),coarse_atoms_end(model),classifier,ESBTL::Color_of_atom<My_system::Residue::Coarse_atom>());
+      write_to_cgo("/tmp/cgo.py",coarse_atoms_begin(model),coarse_atoms_end(model),classifier,ESBTL::Color_of_atom<My_system::Residue::Pseudo_atom_per_residue_spec_with_flat_info>());
       std::cout << "CGO file created for first model of system 0 in /tmp/cgo.py\n";
     }
   }

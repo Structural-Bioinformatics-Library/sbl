@@ -31,7 +31,9 @@ organized into four categories:
 
 <ul> 
 
-<li> \SBLA : end-user applications solving specific applied problems. </li>
+<li> \SBLA : a package for end-user providing programs solving a
+specific biophysical problem, using inputs of different kinds, yet
+carrying the same semantic.  </li>
 
 
 <li> \SBLC : low-level generic C++ classes templated by traits classes
@@ -47,11 +49,30 @@ into an output. With modules, an application workflow consists of
 interconnected modules.  Modules are C++ classes parameterized by
 classes from the \SBLC and \SBLM.
 
+\anchor fig-intro-sbl-architecture
+<center>
+<table  border="1" class="image">
+<tr><td>
+<IMG align="MIDDLE" src="../fig/sbl-documentation-architecture.jpg" height="350"/>
+</td></tr>
+<tr><td class="caption"> 
+<b>
+Overview of the SBL: main focus areas for end-users, developers, and contributors.
+</b>
+</td></tr>
+</table>
+</center>
+
 \section  home-introduction-end-user The SBL for end-users
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-The \SBL provides portable applications split into the following
-categories:
+
+Applications have been defined above.  An iconic example is the
+calculation of molecular surfaces and volumes--the input may indeed
+consist of a collection of balls which can be atoms or pseudo-atoms of
+any kind, see \sbl_ref_package{Space_filling_model_surface_volume}.
+
+The \SBL applications split into the following categories:
 
 <ul> 
 
@@ -180,7 +201,10 @@ Bugzilla is used to handle user's feedback and bug tracking.
 \section  home-introduction-others Other Resources
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-Six important resources are the following ones:
+Seven important resources are the following ones:
+
+\li The \ref sbl-documentation-guide provides a guide through the
+documentation.
 
 \li The \ref sbl-installation-guide provides installation
 instructions.

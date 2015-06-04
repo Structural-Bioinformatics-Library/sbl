@@ -44,8 +44,8 @@
    \li boost/serialization
 */
 
-#ifndef _SBL_MODULES_LOADER_BASE_HPP_
-#include <SBL/Modules/Loader_base.hpp>
+#ifndef _SBL_IO_LOADER_BASE_HPP_
+#include <SBL/IO/Loader_base.hpp>
 #endif
 
 #ifndef _BOOST_FILESYSTEM_HPP_
@@ -86,6 +86,9 @@ namespace SBL
     class Get_annotator_option_display_name_default;
     class Make_no_annotation_key;
     class Get_no_annotator_option_name;
+    template <class KeyType, class AnnotationType, class MakeKey, class SetAnnotation, 
+	      class GetOptionName, class GetOptionHelp, class GetOptionDisplayName>
+    class T_Generic_annotator;
     template <class AnnotationType, class SetAnnotation, class GetInstanceName>
     class T_Generic_annotator_without_file;
     
@@ -183,7 +186,7 @@ namespace SBL
 	      class GetOptionName = Get_annotator_option_name_default, 
 	      class GetOptionHelp = Get_annotator_option_help_default,
 	      class GetOptionDisplayName = Get_annotator_option_display_name_default>
-    class T_Generic_annotator : public SBL::Modules::Loader_base
+    class T_Generic_annotator : public SBL::IO::Loader_base
     {
 
     public:
@@ -191,7 +194,7 @@ namespace SBL
       typedef T_Generic_annotator<KeyType, AnnotationType, MakeKey, SetAnnotation,
 				  GetOptionName, GetOptionHelp, GetOptionDisplayName> Self;
 
-      typedef SBL::Modules::Loader_base                                             Base;
+      typedef SBL::IO::Loader_base                                             Base;
 
     private:
 
@@ -309,15 +312,28 @@ namespace SBL
     template <class KeyType, class AnnotationType, class MakeKey, class SetAnnotation, class GetOptionName, class GetOptionHelp, class GetOptionDisplayName>
     std::string T_Generic_annotator<KeyType, AnnotationType, MakeKey, SetAnnotation, GetOptionName, GetOptionHelp, GetOptionDisplayName>::s_annotations_file_name = "";
 
+    /**
+       \sbl_add_package_main_class{ParticleAnnotator, T_Generic_annotator_without_file,
+       Model of ParticleAnnotator for attributing any annotation to a particle without loading a file.,
+
+       It loads the annotations from a C++ data structure into a map.
+
+       \tparam AnnotationType Type of the annotation.
+
+       \tparam SetAnnotation Functor taking a particle and its annotation as input and setting the annotation of the particle.
+
+       \tparam GetInstanceName Functor returning the instance name of this annotator.
+       }
+    */
     template <class AnnotationType, class SetAnnotation, class GetInstanceName>
-    class T_Generic_annotator_without_file : public SBL::Modules::Loader_base
+    class T_Generic_annotator_without_file : public SBL::IO::Loader_base
     {
 
     public:
 
       typedef T_Generic_annotator_without_file<AnnotationType, SetAnnotation, GetInstanceName> Self;
 
-      typedef SBL::Modules::Loader_base                                                        Base;
+      typedef SBL::IO::Loader_base                                                        Base;
 
     private:
 

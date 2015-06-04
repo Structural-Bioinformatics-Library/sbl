@@ -1,0 +1,174 @@
+/**
+\sbl_new_Models_package{MolecularGeometryLoader, F. Cazals and T. Dreyfus, Concept defining how to load a molecular geometric model from a file.}
+*/
+
+/**
+\sbl_start_package_user_manual{MolecularGeometryLoader}
+
+\sbl_add_logo_legend{MolecularGeometryLoader}
+\sbl_add_authors{F. Cazals and T. Dreyfus}
+
+\tableofcontents
+
+\section sec-MolecularGeometryLoader-introduction  Introduction
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+
+\toblue{the following should be move in PDB loader ???}
+
+\sbl_begin{blue}
+Important Note about hetero atoms: When dealing with hetero
+atoms, these ones may be associated to a chain. If the chain is
+associated to a partner, these hetero atoms will be also associated to
+this partner.
+\sbl_end{blue}
+
+\tored{model is conformation or conformational ensemble ???}
+
+  This package aims to define a C++ concept for loading in memory
+  molecular geometric models stored in a file. The type of molecular
+  geometric model, and the file format from which the geometric model
+  is loaded, determine the model of
+  \sbl_ref_package{MolecularGeometryLoader} to use.
+
+  There are two important types of molecular geometric models:
+
+  \li the \ref sec-SFM , that are collections of 3D balls representing particles in a molecule,
+
+  \li the \ref sec-CA "Conformation Ensembles", that are collections of dD
+  points, each dD point representing the concatenated coordinates of
+  particles of a moving molecule.
+
+
+  Three file formats are used in the \SBL for storing the molecular geometric models:
+
+  \li the PDB file format: the standard file format to store molecular
+  geometric models from bio-informatics or bio-physical experiments:
+
+\verbatim
+ATOM    137  CG  GLU A  17      46.697  26.649  -9.999  1.00 34.67           C  
+ATOM    138  CD  GLU A  17      45.260  26.976 -10.409  1.00 39.87           C
+...
+\endverbatim
+
+  \li the plain text format for 3D balls: a simple text file listing
+  3D balls, one per line with first the coordinates, then the radius:
+
+\verbatim
+x_1 y_1 z_1 r_1
+x_2 y_2 z_2 r_2
+...
+\endverbatim
+
+  \li the plain text format for dD points: a simple text file listing
+  the conformations as dD points, one per line with first dimension,
+  then the coordinates:
+
+\verbatim
+6 x_1_1 x_1_2 x_1_3 x_1_4 x_1_5 x_1_6
+6 x_2_1 x_2_2 x_2_3 x_2_4 x_2_5 x_2_6
+...
+\endverbatim
+
+
+\section sec-MolecularGeometryLoader-user Using existing SBL models in Existing Applications
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+As exposed in section \ref sec-MolecularGeometryLoader-introduction,
+the \SBL relies on two types of molecular geometry, each type being
+used in a group of \SBLA . Usually, there is no need to specify which
+type of molecular geometry is used since the context is generally
+without ambiguity: \ref sec-SFM are used in applications of the group
+\ref sbl-applications-sfm, and \ref sec-CA "Conformations" are used in
+applications of the group \ref sbl-applications-conf .
+
+In an application using the concept
+\sbl_ref_package{MolecularGeometryLoader}, two programs using
+different models of \sbl_ref_package{MolecularGeometryLoader} will
+contain in their name a key-word specifying which model is used. For
+example, the program \latex{\vorlumeEP} of the application
+\sbl_ref_package{Space_filling_model_surface_volume} contains the
+key-word \"pdb\" in its name: it specifies the file format used to
+load the molecular geometric model.
+
+\section sec-MolecularGeometryLoader-developer Using existing SBL Models for New Applications
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+
+\subsection file-loader-models-pdb Space Filling Model Loaders
+
+  The class
+  T_PDB_file_loader<\sbl_tparam{ESBTLMolecularSystem},\sbl_tparam{PDBLineSelector},\sbl_tparam{PDBLineFormat}>
+  allows to load a PDB file using the ESBTL machinery.
+  \sbl_tparam{ESBTLMolecularSystem} determines the architecture of the
+  containers of the atoms to be loaded. \sbl_tparam{PDBLineSelector} is a
+  class providing a classification of the lines of an input PDB file
+  by associating the lines of the PDB file to a ESBTL molecular
+  system. \sbl_tparam{PDBLineFormat} is a class representing the format of
+  a line in a PDB file.
+
+  Note that all the template parameters have default values, allowing
+  to use the class T_PDB_file_loader<> for default ESBTL molecular
+  systems, with an input PDB file with a default line format, and
+  using a line selector associating a system to a group of chains in
+  the PDB file. In order to load the PDB file, the method
+  build_systems(begin, end) is provided, where the range [begin, end)
+  describes sets of labels to be used by the line selector (one set of
+  labels per ESBTL molecular system to be constructed). For example,
+  the set of labels corresponding to the default line selector is a
+  string representing the list of chains to be included in a ESBTL
+  molecular system.
+
+
+
+\todo{move this into the corresponding package; will be reused by all applis}
+
+\sbl_begin{red}When running a version of Intervor whose particles are atoms, the
+class \em PDB_line_selector_chain is used to infer the primitive label
+of one atom, from the corresponding line of the PDB file: a partner
+being represented by a list of chains (each of them represented by a
+letter), the \em PDB_line_selector_chain classifies the lines of a PDB
+file, meaning that if a line corresponds to an atom, it will return
+the system containing this atom.\sbl_end{red}
+
+
+\sbl_begin{red}When running a version of Intervor where particles are pseudo-atoms,
+the same machinery is used, but the system's label of a pseudo-atom is
+inferred from the group of atoms it represents.\sbl_end{red}
+
+\sbl_begin{red}
+Note that the systems in ESBTL are identified by consecutive integers
+starting at 1: for \sbl_eql{p} partners, there are at most \sbl_eql{(p+2)}
+systems with the \sbl_eql{p} first systems representing the partners, the
+\sbl_eql{(p+1)}-th system containing water molecules if any, and the
+\sbl_eql{(p+2)}-th system containing the extra atoms if any. When using \em
+PDB_line_selector_chain, this enumeration is used for matching the
+systems' indices in ESBTL and the systems' labels attached to the
+atoms, so that the order of the input partners when running a version
+of Intervor is important.\sbl_end{red}
+
+\sbl_begin{red}fc:this is common to pdb loading: should be put in the main\sbl_end{red}
+
+Note that water molecules and hydrogen atoms are not loaded by
+default: to allow their load, one can use the respective options <em>
+-w </em> and <em> --hydrogens </em>. Thus, the calculation is launched
+as follows:
+
+\subsection file-loader-models-conformation Conformation Loaders
+
+\section sec-MolecularGeometryLoader-contributor Developing new SBL Models
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+ A C++ model of MolecularGeometryLoader inherits from the class
+ SBL::Modules::Loader_base and has to implement the pure virtual
+ methods declared in SBL::Modules::Loader_base. In addition, a model
+ of MolecularGeometryLoader must define two methods:
+
+ \li  the <em> get_number_of_loaded_geometric_models </em> method: it returns the number of
+ geometric models loaded by this loader,
+
+ \li the <em> get_geometric_model </em> method: given an input integer
+ i, it returns the ith loaded geometric loader.
+
+\sbl_end_package_user_manual{MolecularGeometryLoader}
+*/

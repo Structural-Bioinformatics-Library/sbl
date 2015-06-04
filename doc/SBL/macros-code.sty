@@ -1,4 +1,18 @@
+%% Std programs
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\newcommand{\charmm}{\codecx{CHARMM}}
+\newcommand{\amber}{\codecx{AMBER}}
+\newcommand{\gromacs}{\codecx{gromacs}}
 
+\newcommand{\rosetta}{\codecx{Rosetta}}
+\newcommand{\modeller}{\codecx{MODELLER}}
+
+\newcommand{\pymol}{\codecx{Pymol}}
+\newcommand{\vmd}{\codecx{VMD}}
+
+\newcommand{\algoApurva}{\codecx{Apurva}}
+
+\newcommand{\gmin}{\codecx{gmin}}
 
 %% describing classes: cf Tom's thesis
 %%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -35,23 +49,16 @@
 {$\rightarrow$ {\em Description:} #5}
 }
 
-\newcommand{\codec}[1]{{\sc \text{#1}}\xspace} %code convention
+\newcommand{\codec}[1]{{\tt \text{#1}}} %code convention
+\newcommand{\codecx}[1]{{\tt \text{#1}}\xspace} %code convention
+\newcommand{\codectt}[1]{{\tt \text{#1}}} %code convention
+%%\newcommand{\codec}[1]{{\sc \text{#1}}\xspace} %code convention
 
 %% Std programs
 %%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \newcommand{\cecill}{\codec{CeCILL}}
 
-%% Std programs
-%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\newcommand{\gromacs}{\codec{gromacs}}
 
-% computing volumes
-\newcommand{\Volmcc}{\codec{McC-et-al}}
-\newcommand{\Volvoidoo}{\codec{Voidoo}}
-\newcommand{\Volnaccess}{\codec{Naccess}}
-
-\newcommand{\pymol}{\codec{Pymol}}
-\newcommand{\vmd}{\codec{VMD}}
 
 %% ABS programs
 %%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -61,81 +68,83 @@
 \newcommand{\titane}{\codec{TITANE}}
 \newcommand{\coati}{\codec{COATI}}
 
-%% macros for the Core
-%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
-\newcommand{\abssuite}{\codec{ABS$^2$-SUITE}}
-\newcommand{\absssuite}{\codec{ABS$^2$-SUITE}}
-\newcommand{\abscore}{\codec{ABS$^2$-CORE}}
-\newcommand{\abslib}{\codec{ABS$^2$-LIB}}
-\newcommand{\absmodels}{\codec{ABS$^2$-MODELS}}
-\newcommand{\absplugins}{\codec{ABS$^2$-PLUGINS}}
-\newcommand{\absutils}{\codec{ABS$^2$-LIB-UTILS}}
 
-\newcommand{\abscads}{\codec{ABS$^2$-LIB-CADS}}
-\newcommand{\absgt}{\codec{ABS$^2$-LIB-GT}}
-\newcommand{\abscsb}{\codec{ABS$^2$-LIB-CSB}}
-\newcommand{\absvisualcsb}{\codec{ABS$^2$-LIB-VISUALCSB}}
 
-\newcommand{\absapplis}{\codec{ABS$^2$-APPLIS}}
-\newcommand{\absfront}{\codec{ABS$^2$-FRONT}}
-
-\newcommand{\esbtl}{\codec{ESBTL}}
-
-%% macros for the Applications
+%% macros for ABS-applications
 %%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
 \newcommand{\nuagespc}{\codec{Nuages-PointCloud}}
 
-\newcommand{\intervor}{\codec{INTERVOR}}
-\newcommand{\vorlume}{\codec{VORLUME}}
 
-\newcommand{\vorpatch}{\codec{VORPATCH}}
-\newcommand{\compatch}{\codec{COMPATCH}}
+%% macros for Conformational Analysis
 
-\newcommand{\ballcovor}{\codec{BALLCOVOR}}
+\newcommand{\greedysel}{\codec{Greedy-SEL}}
 
-\newcommand{\ballcovorM}{\codec{BALLCOVOR-M}}
-\newcommand{\ballcovorU}{\codec{BALLCOVOR-U}}
-\newcommand{\ballcovorA}{\codec{BALLCOVOR-A}}
-\newcommand{\ballcovorC}{\codec{BALLCOVOR-C}}
+\newcommand{\statsgen}{\codec{Stats\_gen}}
+\newcommand{\dmapsegmenter}{\codec{Dmap-segmenter}}
+\newcommand{\dmapseg}{\codec{Dmap-segmenter}}
+\newcommand{\voratom}{\codec{Voratom}}
 
-\newcommand{\greedysel}{\codec{GREEDY-SEL}}
 
-\newcommand{\statsgen}{\codec{STATS\_GEN}}
-\newcommand{\dmapsegmenter}{\codec{dmap\_segmenter}}
-\newcommand{\voratom}{\codec{VORATOM}}
-\newcommand{\dmapseg}{\codec{DMAP\_SEGMENTER}}
-
-\newcommand{\tomdes}{\codec{TOM\_DESIGNER}}
-\newcommand{\tomdesigner}{\codec{TOM\_designer}}
-\newcommand{\hdengine}{\codec{HD\_ENGINE}}
-\newcommand{\graphmat}{\codec{GRAPH\_MATCHER}}
+\newcommand{\tomdes}{\codec{TOM-designer}}
+\newcommand{\tomdesigner}{\codec{TOM-designer}}
+\newcommand{\hdengine}{\codec{HD-engine}}
+\newcommand{\graphmat}{\codec{Graph-matcher}}
 \newcommand{\graphmatcher}{\graphmat}
 
-\newcommand{\hdmorse}{\codec{HD\_MORSE}}
-\newcommand{\hdmorsep}{\codec{HD\_MORSE\_PERSISTENCE}}
+\newcommand{\hdmorse}{\codec{HD-Morse}}
+\newcommand{\hdmorsep}{\codec{HD-Morse-persistence}}
+\newcommand{\landsketch}{\codec{Land-sketch}}
+\newcommand{\flexit}{\codec{FlexIt}}
 
+\newcommand{\palse}{\codec{PALSE}}
 \newcommand{\dimovo}{\codec{DiMoVo}}
 \newcommand{\vorscore}{\codec{VorScore}}
 
-\newcommand{\addict}{\codec{addict}}
-\newcommand{\palse}{\codec{PALSE}}
+\newcommand{\tstfeed}{\codec{TST-feedback}}
+\newcommand{\classific}{\codec{ClassifIC}}
 
-\newcommand{\tomato}{\codec{Tomato}}
-\newcommand{\samsdiag}{\codec{SaMSDiag}}
+\newcommand{\addict}{\codec{addict}}
+\newcommand{\msaddict}{\codec{MS-addict}}
+\newcommand{\msconnect}{\codec{MS-connect}}
+
+
+
+\newcommand{\algoIsomap}{\codec{ISOMAP}}
+
+\newcommand{\algoTomato}{\codec{Tomato}}
+\newcommand{\algoSamsdiag}{\codec{SaMSDiag}}
+
+%% Persistent LEvel Set Extraction
+\newcommand{\algoPlese}{\codec{PLeSE}}
+
+
 \newcommand{\etpa}{\codec{ETPA}}
+
+
+
 
 %% Themes and PhD topics
 %%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
-\newcommand{\tdThesis}{Assessing the Reconstruction of  Macro-molecular Assemblies: the Example of the Nuclear Pore Complex}
-\newcommand{\slThesis}{Arrangements of Circles on a   Sphere:  Algorithms and Applications to molecular models represented   by union of balls}
 
-\newcommand{\mpThesis}{Geometry of surfaces: from the estimation of   local differential quantities to the robust extraction of global differential features}
+\newcommand{\rtThesis}{Structural alignments: beyond the rigid case\xspace}
+\newcommand{\smThesis}{Modeling immunoglobulin-antigen complexes\xspace}
+\newcommand{\arThesis}{Modeling energy landscapes: from biophysics to  Morse theory\xspace}
+\newcommand{\alThesis}{Highlighting data discrepancies in high-dimensional spaces\xspace}
 
-\newcommand{\arThesis}{Towards Morse Theory for Point Cloud Data, with Application to Energy Landscapes\xspace}
-\newcommand{\daThesis}{Modeling Macro-Molecular Complexes From Mass Spectrometry Data\xspace}
-\newcommand{\alThesis}{High-Dimensional Two-Sample Tests   and Classification Algorithms\xspace}
-\newcommand{\smThesis}{Modeling Immunoglobulin-Antigen Complexes\xspace}
+%%Modeling Macro-Molecular Complexes From Mass Spectrometry Data
+
+%%High-Dimensional Two-Sample Tests   and Classification Algorithms
+\newcommand{\daThesis}{Topics in mass spectrometry based structure  determination\xspace}
+\newcommand{\mpThesis}{Geometry of surfaces: from the estimation of   local differential quantities to the robust extraction of global differential features\xspace}
+\newcommand{\tdThesis}{Assessing the Reconstruction of  Macro-molecular Assemblies: the Example of the Nuclear Pore Complex\xspace}
+\newcommand{\slThesis}{Arrangements of Circles on a   Sphere:  Algorithms and Applications to molecular models represented by union of balls\xspace}
+
+%% Institutions
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\newcommand{\inravimlong}{Unit\'e de recherche Virologie et Immunologie  Mol\'eculaires\xspace}
+
+
 
 %% ABS: research topics
 %%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -143,7 +152,12 @@
 % no capital
 \newcommand{\ABSFoundations}{Geometric, topological and algorithmic foundations\xspace}
 \newcommand{\ABSAtomic}{Modeling atomic resolution macro-molecular complexes\xspace}
-\newcommand{\ABSCoarse}{Modeling large macro-molecular assemblies\xspace}
+\newcommand{\ABSFlex}{Modeling the flexibility of proteins\xspace}
+
+\newcommand{\ABSLargeAssemblies}{Modeling large macro-molecular
+  assemblies\xspace}
+\newcommand{\ABSCoarse}{\ABSLargeAssemblies}
+
 \newcommand{\ABSImmuno}{Modeling in immunology}
 
 % with capitals
@@ -160,15 +174,22 @@
 
 %% Inria names
 %%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\newcommand{\inria}{Inria\xspace}
 
-\newcommand{\joel}{Jo\"el}
+\newcommand{\inria}{\codec{Inria}\xspace}
+\newcommand{\inra}{\codec{INRA}\xspace}
+
+
+\newcommand{\frederic}{Fr\'ed\'eric\xspace}
+\newcommand{\frederict}{Fr\a'ed\a'eric\xspace}
+
+\newcommand{\joel}{Jo\"el\xspace}
 \newcommand{\noel}{No\"el\xspace}
 \newcommand{\seb}{S\'ebastien\xspace}
-
-\newcommand{\bocker}{B\"ocker}
-\newcommand{\lheritier}{Lh\'eritier}
-\newcommand{\grunwald}{Gr\"unwald}
+\newcommand{\cortes}{Cort\'es\xspace}
+\newcommand{\bocker}{B\"ocker\xspace}
+\newcommand{\lheritier}{Lh\'eritier\xspace}
+\newcommand{\grunwald}{Gr\"unwald\xspace}
+\newcommand{\boltz}{Boltzmann\xspace}
 
 \newcommand{\crisam}{Inria Sophia-Antipolis - M\'editerran\'ee\xspace}
 \newcommand{\cglFull}{Computational Geometric Learning\xspace} 
@@ -180,5 +201,10 @@
 
 %% Misc names
 %%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\newcommand{\imgtSdb}{IMGT/3Dstructure-DB}
-\newcommand{\imgtdb}{IMGT/3Dstructure-DB}
+%\newcommand{\imgtSdb}{IMGT/3Dstructure-DB}
+%\newcommand{\imgtdb}{IMGT/3Dstructure-DB}
+%\newcommand{\imgtStruct}{IMGT/3Dstructure-DB}
+
+\newcommand{\imgtsdb}{IMGT/3Dstructure-DB}
+
+\newcommand{\swissprot}{Swiss-Prot}

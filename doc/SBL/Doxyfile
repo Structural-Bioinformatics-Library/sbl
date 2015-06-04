@@ -38,7 +38,7 @@ PROJECT_NUMBER         =
 # for a project that appears at the top of each page and should give viewer
 # a quick idea about the purpose of the project. Keep the description short.
 
-PROJECT_BRIEF          = "The software developments carried out within the ABS project team."
+PROJECT_BRIEF          = "Template C++ / Python API for developping structural bioinformatics applications."
 
 # With the PROJECT_LOGO tag one can specify an logo or icon that is
 # included in the documentation. The maximum height of the logo should not
@@ -640,7 +640,7 @@ EXCLUDE_SYMBOLS        = boost::serialization::*
 # the \include command).
 
 #EXAMPLE_PATH           = "examples" "demos"
-EXAMPLE_PATH           = "examples" "demos" "../../../include/SBL/Models"
+EXAMPLE_PATH           = "examples" "demos" "src" "../../../include/SBL/Models"
 
 # If the value of the EXAMPLE_PATH tag contains directories, you can use the
 # EXAMPLE_PATTERNS tag to specify one or more wildcard pattern (like *.cpp
@@ -813,7 +813,8 @@ HTML_FOOTER            =
 # the style sheet file to the HTML output directory, so don't put your own
 # style sheet in the HTML output directory as well, or it will be erased!
 
-HTML_STYLESHEET        = "Doxygen.css" 
+HTML_STYLESHEET        = 
+HTML_EXTRA_STYLESHEET  = "sbl.css" 
 
 # The HTML_EXTRA_FILES tag can be used to specify one or more extra images or
 # other source files which should be copied to the HTML output directory. Note
@@ -1121,7 +1122,7 @@ SEARCHENGINE           = YES
 # full text search. The disadvantages are that it is more difficult to setup
 # and does not have live searching capabilities.
 
-SERVER_BASED_SEARCH    = NO
+SERVER_BASED_SEARCH    = YES
 
 #---------------------------------------------------------------------------
 # configuration options related to the LaTeX output
@@ -1168,7 +1169,7 @@ PAPER_TYPE             = a4
 # packages that should be included in the LaTeX output.
 
 #"formulas" 
-EXTRA_PACKAGES         = comment amssymb amsmath xspace "../macros-sfm" "../macros-code" "../macros-symbols"  "../volume-macros" "../ballcovor-macros" "../binding-patches-macros" "../npc-macros"
+EXTRA_PACKAGES         = comment amssymb amsmath xspace xparse "../macros-code" "../macros-SBL" "../macros-symbols"
 
 # The LATEX_HEADER tag can be used to specify a personal LaTeX header for
 # the generated latex document. The header should contain everything until
@@ -1613,6 +1614,8 @@ DIRECTORY_GRAPH        = YES
 # visible in IE 9+ (other browsers do not have this requirement).
 
 DOT_IMAGE_FORMAT       = png
+#DOT_IMAGE_FORMAT       = svg
+
 
 # If DOT_IMAGE_FORMAT is set to svg, then this option can be set to YES to
 # enable generation of interactive SVG images that allow zooming and panning.
@@ -1622,11 +1625,12 @@ DOT_IMAGE_FORMAT       = png
 # visible. Older versions of IE do not have SVG support.
 
 INTERACTIVE_SVG        = NO
+#INTERACTIVE_SVG        = YES
 
 # The tag DOT_PATH can be used to specify the path where the dot tool can be
 # found. If left blank, it is assumed the dot tool can be found in the path.
 
-DOT_PATH               =
+DOT_PATH               = "/usr/bin/neato"
 
 # The DOTFILE_DIRS tag can be used to specify one or more directories that
 # contain dot files that are included in the documentation (see the
@@ -1887,6 +1891,9 @@ ALIASES                += "sbl_add_package_main_class{4}=\addtogroup \1-ref-manu
 #Adds a class into a package (the class will be only reference in the reference manual). The arguments are: the name of the package and its description.
 ALIASES                += "sbl_add_package_internal_class{2}=\addtogroup \1-ref-manual \n @{ \n \2 \n @} \n \nosubgrouping"
 
+#Adds a class into a package (the class will be only reference in the reference manual). The arguments are: the name of the package and its description.
+ALIASES                += "sbl_add_package_internal_class{4}=\addtogroup \1-ref-manual \n @{ \n \class \2 \"\" \"\" \brief \3 \n \4 \n @} \n \nosubgrouping"
+
 #Adds a Module (the module will be listed in the Modules page). The arguments are: the name of the package, the name of the module, its brief and its complete description.
 ALIASES                += "sbl_add_module{4}=\ingroup sbl-core-modules \1-ref-manual \n @{ \n \class \2 \"\" \"\" \brief \3 \n \4 \n @} \n \sbl_add_main_class{\1,\2,\3} \n \nosubgrouping"
 
@@ -1894,14 +1901,14 @@ ALIASES                += "sbl_add_module{4}=\ingroup sbl-core-modules \1-ref-ma
 ALIASES                += "sbl_add_loader{4}=\ingroup sbl-core-modules \1-ref-manual \n @{ \n \class \2 \"\" \"\" \brief \3 \n \4 \n @} \n \sbl_add_main_class{\1,\2,\3} \n \nosubgrouping"
 
 ##########################################
-# (PUBLIC) EXECUTABLES DOC BUILDING
+# (PUBLIC) PROGRAMS DOC BUILDING
 ##########################################
 
-#Adds this executable to the list of executables on the Applications page: arguments are the name of the executable, a brief and the name of its package
-ALIASES                += sbl_add_executable_to_Applications{3}="\addtogroup sbl-applications \n @{ \n -- <b>\1</b> : \2 (\ref \3-package) \n @}\n"
+#Adds this program to the list of programs on the Applications page: arguments are the name of the program, a brief and the name of its package
+ALIASES                += sbl_add_program_to_Applications{3}="\addtogroup sbl-applications \n @{ \n -- <b>\1</b> : \2 (\ref \3-package) \n @}\n"
 
-#Adds this executable to the list of executables on the Applications page: arguments are the name of the executable, a brief and the name of its package
-ALIASES                += sbl_add_executable_to_Core{3}="\addtogroup sbl-applications \n @{ \n -- <b>\1</b> : \2 (\ref \3-package) \n @}\n"
+#Adds this program to the list of programs on the Applications page: arguments are the name of the program, a brief and the name of its package
+ALIASES                += sbl_add_program_to_Core{3}="\addtogroup sbl-applications \n @{ \n -- <b>\1</b> : \2 (\ref \3-package) \n @}\n"
 
 
 
@@ -1940,81 +1947,73 @@ ALIASES                += "sbl_ref_user_manual{1}=\ref \1-user-manual"
 #Links to the page of the Reference Manual of the input package
 ALIASES                += "sbl_ref_reference_manual{1}= \ref \1-ref-manual-anchor \"Reference Manual\" "
 
-
 ######################################
 # (PUBLIC) APPLICATIONS REFERENCES
 ######################################
 
-ALIASES                 += "sbl_exe{1}=<b><tt>\1</tt></b>"
-#WARNING: Applications references are not anymore prefixed by sbl_
-
-# Intervor
-########################################
-
-#Shortcut to the main page of Intervor
 ALIASES                += "sfmintervor=\sbl_ref_package{Space_filling_model_interface}"
-
-#Names of the executables
-ALIASES                += "intervorEabwatomic=\sbl_exe{intervor-ABW-atomic.exe}"
-ALIASES                += "intervorEigagwatomic=\sbl_exe{intervor-IGAgW-atomic.exe}"
-
-# Bif
-########################################
-
-#Shortcut to the main page of Bif
 ALIASES                += "sfmbif=\sbl_ref_package{Space_filling_model_interface_finder}"
-
-#Names of the executables
-ALIASES                += "bifEC=\sbl_exe{sbl-bif-chains-atomic.exe}"
-ALIASES                += "bifED=\sbl_exe{sbl-bif-domains-atomic.exe}"
-
-# Vorlume
-########################################
-
-#Shortcut to the main page of Vorlume
-# sfmvorlume -> vorlumepack
 ALIASES                += "vorlumepack=\sbl_ref_package{Space_filling_model_surface_volume}"
-
-#Names of the executables
-# vorlumeEP -> vorlumeexepdb
-# vorlumeET -> vorlumeexetxt
-ALIASES                += "vorlumeexepdb=\sbl_exe{sbl-vorlume-pdb.exe}"
-ALIASES                += "vorlumeexetxt=\sbl_exe{sbl-vorlume-txt.exe}"
-
-# Vorshell
-########################################
-
-#Shortcut to the main page of Vorshell
 ALIASES                += "sfmpatchencoding=\sbl_ref_package{Space_filling_model_shelling_diagram_surface_encoding}"
-ALIASES                += "vorshellE=\sbl_exe{sbl-vorshell-bp.exe}"
-
-# Compatch
-########################################
-
-#Shortcut to the main page of Compatch
 ALIASES                += "sfmpatchcomparison=\sbl_ref_package{Space_filling_model_shelling_diagram_comparison}"
-
-#Names of the executables
-ALIASES                += "compatchE=\sbl_exe{sbl-compatch.exe}"
-
-# Ballcovor
-########################################
-
-#Shortcut to the main page of Ballcovor
 ALIASES                += "sfmballcovor=\sbl_ref_package{Space_filling_model_coarse_graining}"
-
-#Names of the executables
-ALIASES                += "ballcovorET=\sbl_exe{ballcovor-txt.exe}"
-ALIASES                += "ballcovorEM=\sbl_exe{ballcovor-pdb-M.exe}"
-ALIASES                += "ballcovorEU=\sbl_exe{ballcovor-pdb-U.exe}"
-ALIASES                += "ballcovorEA=\sbl_exe{ballcovor-pdb-A.exe}"
-ALIASES                += "ballcovorEC=\sbl_exe{ballcovor-pdb-C.exe}"
-
-# PALSE
-########################################
-
-#Shortcut to the main page of PALSE
 ALIASES                += "palse=\sbl_ref_package{PALSE}"
+
+
+######################################
+# (PUBLIC) APPLICATIONS DOCUMENTATION
+######################################
+
+ALIASES                 += "sbl_program_options_header{1}= The main options of the program \1 are:<br/>"
+ALIASES                 += "sbl_program_option{2}=<b><tt>\1</tt></b>: \2<br/>"
+ALIASES                 += "sbl_program_option_int{2}=<b><tt>\1</tt> <em>int</em></b>: \2<br/>"
+ALIASES                 += "sbl_program_option_int{3}=<b><tt>\1</tt> <em>int(=\2)</em></b>: \3<br/>"
+ALIASES                 += "sbl_program_option_string{2}=<b><tt>\1</tt> <em>string</em></b>: \2<br/>"
+ALIASES                 += "sbl_program_option_string{3}=<b><tt>\1</tt> <em>string(=\2)</em></b>: \3<br/>"
+ALIASES                 += "sbl_applications_traits_doc_header{1}=This class defines the main types used in the modules of the workflow. It is templated by the biophysical concepts required by these modules. This design allows to use the same workflow within different biophysical contexts to make new programs. For using the workflow \1 \, one needs to define:"
+
+##############################
+# (PUBLIC) REF TO OTHER LIBS
+##############################
+
+ALIASES                += "CGAL{1}=<a href=\"http://www.cgal.org\">\1</a>"
+ALIASES                += "CGAL=\CGAL{CGAL}"
+ALIASES                += "ESBTL{1}=<a href=\"http://esbtl.sourceforge.net\">\1</a>"
+ALIASES                += "ESBTL=\ESBTL{ESBTL}"
+ALIASES                += "BOOST{1}=<a href=\"http://www.boost.org\">\1</a>"
+ALIASES                += "BOOST=\BOOST{Boost}"
+ALIASES                += "BOOST_serialization{1}=<a href=\"http://www.boost.org/doc/libs/1_58_0/libs/serialization/doc/index.html\">\1</a>"
+ALIASES                += "BOOST_serialization=\BOOST_serialization{Boost Serialization}"
+ALIASES                += "BOOST_program_options{1}=<a href=\"http://www.boost.org/doc/libs/1_58_0/doc/html/program_options.html\">\1</a>"
+ALIASES                += "BOOST_program_options=\BOOST_program_options{Boost Program Options}"
+ALIASES                += "BOOST_regex{1}=<a href=\"http://www.boost.org/doc/libs/1_58_0/libs/regex/doc/html/index.html\">\1</a>"
+ALIASES                += "BOOST_regex=\BOOST_regex{Boost Regex}"
+ALIASES                += "BOOST_filesystem{1}=<a href=\"http://www.boost.org/doc/libs/1_58_0/libs/filesystem/doc/index.htm\">\1</a>"
+ALIASES                += "BOOST_filesystem=\BOOST_filesystem{Boost FileSystem}"
+ALIASES                += "BOOST_system{1}=<a href=\"http://www.boost.org/doc/libs/1_58_0/libs/system/doc/index.html\">\1</a>"
+ALIASES                += "BOOST_system=\BOOST_system{Boost System}"
+ALIASES                += "BOOST_thread{1}=<a href=\"http://www.boost.org/doc/libs/1_58_0/doc/html/thread.html\">\1</a>"
+ALIASES                += "BOOST_thread=\BOOST_thread{Boost Thread}"
+ALIASES                += "BOOST_date_time{1}=<a href=\"http://www.boost.org/doc/libs/1_58_0/doc/html/date_time.html\">\1</a>"
+ALIASES                += "BOOST_date_time=\BOOST_thread{Boost Date Time}"
+ALIASES                += "GMP{1}=<a href="http://gmplib.org">\1</a>"
+ALIASES                += "GMP=\GMP{GMP}"
+ALIASES                += "MPFR{1}=<a href="http://www.mpfr.org">\1</a>"
+ALIASES                += "MPFR=\MPFR{MPFR}"
+ALIASES                += "MPFI{1}=<a href="http://perso.ens-lyon.fr/nathalie.revol/software.html">\1</a>"
+ALIASES                += "MPFI=\MPFI{MPFI}"
+ALIASES                += "Eigen{1}= <a href="http://eigen.tuxfamily.org/index.php?title=Main_Page">\1</a>"
+ALIASES                += "Eigen=\Eigen{Eigen}"
+ALIASES                += "Graphviz{1}=<a href="http://www.graphviz.org/">\1</a>"
+ALIASES                += "Graphviz=\Graphviz{Graphviz}"
+ALIASES                += "VMD{1}=<a href=\"http://www.ks.uiuc.edu/Research/vmd\">\1</a>"
+ALIASES                += "VMD=\VMD{VMD}"
+ALIASES                += "PyMOL{1}=<a href=\"http://www.pymol.org\">\1</a>"
+ALIASES                += "PyMOL=\PyMOL{PyMOL}"
+ALIASES                += "CMake{1}=<a href="http://www.cmake.org/">\1</a>"
+ALIASES                += "CMake=\CMake{CMake}"
+ALIASES                += "Doxygen{1}=<a href="http://www.stack.nl/~dimitri/doxygen">\1</a>"
+ALIASES                += "Doxygen=\Doxygen{Doxygen}"
 
 ##############################
 # (PUBLIC) LATEX LIKE ALIASES
@@ -2031,22 +2030,24 @@ ALIASES                += "palse=\sbl_ref_package{PALSE}"
 #-- red
 #-- comment
 #-- equation
+#-- options
 #For adding other environments, see the ones already done in Doxygen.css
 ALIASES                += "sbl_begin{1}=<div class=\"\1\">"
-ALIASES                += "sbl_end{1}=</div>"
+ALIASES                += "sbl_end{1}=</div><br/>"
 
 #A shortcut for commenting a portion of text
 ALIASES                += "sbl_comment{1}="
 
 #coloring and comment
-ALIASES                += "tored{1}= \sbl_begin{red}\1\sbl_end{red}"
-ALIASES                += "toblue{1}= \sbl_begin{blue}\1\sbl_end{blue}"
+ALIASES                += "tored{1}= <b class="tored">\1</b>"
+ALIASES                += "toblue{1}= <b class="toblue">\1</b>"
+ALIASES                += "togray{1}= <b class="togray">\1</b>"
 ALIASES                += "fc{1}= \sbl_begin{red}FC says: \1\sbl_end{red}"
 
 #Defines ref / label as latex style. Ideally, it puts the num of the section / fig / table, etc... 
 ALIASES                += "sbl_label{1}=\anchor \1"
 ALIASES                += "sbl_ref{1}=\ref \1"
-ALIASES                += "sbl_ref{2}=\ref \1 \2"
+ALIASES                += "sbl_ref{2}=\ref \1 \"\2\""
 
 #Adds a figure in HTML with a legend. The name of the figure makes its label.
 ALIASES                += "sbl_def_fig{2}=\anchor \1 \image html \"\1\" \"\2\""
@@ -2056,6 +2057,9 @@ ALIASES                += "sbl_def_fig{2}=\anchor \1 \image html \"\1\" \"\2\""
 
 #Uses Latex math mode for printing formulae
 ALIASES                += "sbl_eql{1}=\f$ \1 \f$"
+ALIASES                += "eql{1}=\sbl_eql{\1}"
+ALIASES                += "sbl_latex{1}=\sbl_eql{\text{\1}}"
+ALIASES                += "latex{1}=\sbl_latex{\1}"
 
 #Uses Latex math mode for printing  equations on a line
 ALIASES                += "sbl_eqlc{1}=<center> \f$ \1 \f$ </center>"

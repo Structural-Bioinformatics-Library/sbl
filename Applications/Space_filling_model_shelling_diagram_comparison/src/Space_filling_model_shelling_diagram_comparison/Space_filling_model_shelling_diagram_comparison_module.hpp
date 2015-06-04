@@ -103,7 +103,7 @@ namespace SBL
 
 
     /**
-       \sbl_add_package_main_class{Space_filling_model_shelling_diagram_comparison, T_Space_filling_model_shelling_diagram_comparison_module,
+       \sbl_add_package_internal_class{Space_filling_model_shelling_diagram_comparison, T_Space_filling_model_shelling_diagram_comparison_module,
        Module comparing two input shelling forests using the ordered forest edit distance,
 
        \details It computes the ordered forest edit distance from the
@@ -855,7 +855,7 @@ namespace SBL
     T_Space_filling_model_shelling_diagram_comparison_module<ModuleTraits>::
     get_name(void)const
     {
-      return "SBL::Modules::T_Space_filling_model_shelling_diagram_comparison_module";
+      return "Space_filling_model_shelling_diagram_comparison";
     }
 
     template<class ModuleTraits>

@@ -1,19 +1,22 @@
-Running:  ../src/Space_filling_model_interface/build/sbl-intervor-ABW-atomic.exe -f data/1vfb.pdb -P AB -P C -d results -v -o -l --interface-drawer vmd
+Running:  sbl-intervor-ABW-atomic.exe -f data/1vfb.pdb -P AB -P C -d results -v -o -l --interface-drawer vmd
 
-Annotations Loader
+Particle Annotator
 Statistics:
 
-Molecule File Loader
+Molecular Geometry Loader
 Statistics:
 Number of loaded PDB files: 1
 Details for each file:
 -- file 1:
 -- -- Number of models: 1
--- -- Number of loaded atoms: 2772
+-- -- Number of loaded atoms: 2779
 -- -- Number of discarded waters: 0
 -- -- Number of discarded hetatoms: 0
 -- -- Number of discarded hydrogens: 677
--- -- Number of discarded atoms: 7
+-- -- Number of discarded atoms: 0
+-- -- No alternate location
+-- -- Number of atoms with not null occupancy < 1: 0
+-- -- Number of atoms with null occupancy: 0
 
 Labels Loader
 Statistics:
@@ -24,17 +27,17 @@ Attribution of labels:
 Alpha Complex
 Statistics:
 Triangulation: 
--- number of finite simplices (from vertices to tetrahedra): 2772 21103 36583 18251
+-- number of finite simplices (from vertices to tetrahedra): 2779 21162 36685 18301
 Alpha-complex: 
--- number of finite simplices (from vertices to tetrahedra): 2772 18680 30288 14371
--- Betti numbers (d=0, 1, 2): 1 7 15
--- Euler characteristic: 9
+-- number of finite simplices (from vertices to tetrahedra): 2779 18725 30359 14405
+-- Betti numbers (d=0, 1, 2): 1 7 14
+-- Euler characteristic: 8
 
 Structure Classifier
 Statistics:
 interface ABW : 
 -- contacts (bicolor + mediated): 751 = 240 + 511
--- particles: (A) 155 / 1730              (B) 135 / 994              (W) 39 / 48
+-- particles: (A) 155 / 1730              (B) 135 / 1001              (W) 39 / 48
 
 Report...
 
@@ -48,17 +51,17 @@ Bicolor interface AB statistics:
 -- -- 6 140 9
 -- -- Total: 154
 -- number of contacts per connected component with interface area (in squared Angstrom): 
--- -- (6, 11.2645) (226, 245.179) (8, 4.77627)
--- -- Total: (240, 261.22)
+-- -- (6, 11.264511) (226, 245.179215) (8, 4.776268)
+-- -- Total: (240, 261.219994)
 -- size of frontier per connected component with perimeter (in Angstrom): 
--- -- (15, 18.1046) (196, 214.49) (19, 15.6212)
--- -- Total: (230, 248.216)
+-- -- (15, 18.104616) (196, 214.490233) (19, 15.621217)
+-- -- Total: (230, 248.216066)
 -- mean signed curvature per connected component (both sides): 
--- --  (-0.614567, 0.614567) (-32.5579, 32.5579) (2.90962, -2.90962)
--- -- Total: (-30.2629, 30.2629)
+-- --  (-0.614567, 0.614567) (-32.557921, 32.557921) (2.909617, -2.909617)
+-- -- Total: (-30.262870, 30.262870)
 -- mean unsigned curvature per connected component (both sides): 
--- --  (1.99511, 1.99511) (264.815, 264.815) (3.12189, 3.12189)
--- -- Total: (269.932, 269.932)
+-- --  (1.995112, 1.995112) (264.814506, 264.814506) (3.121891, 3.121891)
+-- -- Total: (269.931509, 269.931509)
 
 Mediated interface AW-BW statistics:
 -- number of connected components: 7
@@ -66,20 +69,20 @@ Mediated interface AW-BW statistics:
 -- -- 87 20 134 31 8 50 18
 -- -- Total: 305
 -- number of contacts (A side) per connected component with interface area (in squared Angstrom): 
--- -- (71, 88.7637) (5, 3.84092) (113, 198.711) (25, 31.6596) (2, 29.3757) (34, 84.4753) (13, 25.9584)
--- -- Total: (263, 462.785)
+-- -- (71, 88.763739) (5, 3.840922) (113, 198.711213) (25, 31.659594) (2, 29.375732) (34, 84.475285) (13, 25.958429)
+-- -- Total: (263, 462.784915)
 -- number of contacts (B side) per connected component with interface area (in squared Angstrom): 
--- -- (63, 105.472) (14, 15.4504) (116, 172.359) (12, 14.3318) (5, 30.4069) (34, 99.1923) (4, 11.6161)
--- -- Total: (248, 448.829)
+-- -- (63, 105.472208) (14, 15.450382) (116, 172.358995) (12, 14.331759) (5, 30.406947) (34, 99.192329) (4, 11.616056)
+-- -- Total: (248, 448.828677)
 -- size of frontier per connected component with perimeter (in Angstrom): 
--- -- (43, 56.7982) (0, 0) (88, 173.893) (0, 0) (19, 40.6808) (59, 121.237) (16, 22.3128)
--- -- Total: (225, 414.922)
+-- -- (43, 56.798198) (0, 0.000000) (88, 173.893110) (0, 0.000000) (19, 40.680778) (59, 121.236983) (16, 22.312830)
+-- -- Total: (225, 414.921899)
 -- mean signed curvature per connected component (both sides): 
--- --  (-42.9598, -50.0268) (-2.13188, -28.5833) (-57.3232, -88.1304) (-33.9871, -6.48572) (0, -3.70858) (-18.8473, -25.4695) (-8.40563, -2.41414)
--- -- Total: (-163.655, -204.818)
+-- --  (-42.959826, -50.026778) (-2.131876, -28.583343) (-57.323242, -88.130363) (-33.987052, -6.485719) (0.000000, -3.708578) (-18.847284, -25.469487) (-8.405633, -2.414142)
+-- -- Total: (-163.654911, -204.818410)
 -- mean unsigned curvature per connected component (both sides): 
--- --  (96.8934, 103.944) (2.13188, 28.5833) (156.237, 174.77) (44.0913, 10.4201) (0, 3.70858) (37.3777, 45.8094) (8.40563, 2.41414)
--- -- Total: (345.137, 369.65)
+-- --  (96.893447, 103.944330) (2.131876, 28.583343) (156.237031, 174.770247) (44.091315, 10.420114) (0.000000, 3.708578) (37.377661, 45.809367) (8.405633, 2.414142)
+-- -- Total: (345.136962, 369.650120)
 
 Tricolor interface ABW statistics:
 -- number of connected components: 1
@@ -87,20 +90,20 @@ Tricolor interface ABW statistics:
 -- -- 329
 -- -- Total: 329
 -- number of contacts (A side) per connected component with interface area (in squared Angstrom): 
--- -- (503, 724.005)
--- -- Total: (503, 724.005)
+-- -- (503, 724.004909)
+-- -- Total: (503, 724.004909)
 -- number of contacts (B side) per connected component with interface area (in squared Angstrom): 
--- -- (488, 710.049)
--- -- Total: (488, 710.049)
+-- -- (488, 710.048671)
+-- -- Total: (488, 710.048671)
 -- size of frontier per connected component with perimeter (in Angstrom): 
--- -- (245, 436.429)
--- -- Total: (245, 436.429)
+-- -- (245, 436.429107)
+-- -- Total: (245, 436.429107)
 -- mean signed curvature per connected component (both sides): 
--- --  (-22.2705, -7.81183)
--- -- Total: (-22.2705, -7.81183)
+-- --  (-22.270459, -7.811834)
+-- -- Total: (-22.270459, -7.811834)
 -- mean unsigned curvature per connected component (both sides): 
--- --  (786.716, 806.325)
--- -- Total: (786.716, 806.325)
+-- --  (786.715794, 806.325334)
+-- -- Total: (786.715794, 806.325334)
 
 Report...
 
@@ -108,8 +111,8 @@ End Run
 
 General Statistics:
 Times elapsed for computations (in seconds):
--- Alpha Complex: 0.175
--- Structure Classifier: 0.147
--- Molecular Interfaces Builder: 0.133
-Total: 0.455
+-- Alpha Complex: 0.173000
+-- Structure Classifier: 0.140000
+-- Molecular Interfaces Builder: 0.138000
+Total: 0.451000
 

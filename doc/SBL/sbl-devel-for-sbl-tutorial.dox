@@ -189,7 +189,7 @@ package in \SBLC grouping all the tests (C++ source files) related
 to the components defined in the corresponding package.
 
 \li \ref subsubsec-library-doc : it contains all the doxygen source
-files and all the User Manuals of all packages in \SBL.
+files and all the user manuals of all packages in \SBL.
 
 \li \ref subsubsec-library-cmake : it contains all the cmake related
 files for compiling any program that uses \SBL using cmake.
@@ -227,7 +227,7 @@ a dash instead of an underscore. By default, the package
 \sbl_ref_package{Space_filling_model_interface} contains the
 intervor-ABW-atomic.cpp source file.
 
-\li demos: it contains the base information for running the executable
+\li demos: it contains the base information for running the program
 files of the package. In particular, there is a data sub-directory
 containing example input files, a results sub-directory containing the
 results of the applications using the input files in the data
@@ -448,19 +448,19 @@ to the data structures of the package (e.g, output for VMD).
 \li \ref subsec-package-tests (part: \SBLC): it contains the black-box
 unit tests of the package. By unit test, we refer to a test for a
 section of functionalities.  Note that the associated CMakeLists.txt
-has to specify that the executables in this directory are tests.
+has to specify that the programs in this directory are tests.
 
 \li\ref subsec-package-examples (part: \SBLC): it contains the examples of the package.
 
 \li \ref subsec-package-src (part: \SBLA \SBLC): it contains the .cpp files for blind application
 (i.e. the command line application), and utilities 
 (i.e. short command line programs available from packages in \SBLC). Note
-that the associated CMakeLists.txt has to specify that the executables
+that the associated CMakeLists.txt has to specify that the programs
 in this directory have to be installed in a bin directory, if anyone
 was declared.
 
 \li \ref subsec-package-demos (part: \SBLA): it contains the necessary
-files for running the executable files of the applications of the
+files for running the program files of the applications of the
 corresponding package.
 
 \li \ref subsec-package-plugins (part: \SBLA): it contains the plugins for VMD and pymol.
@@ -488,7 +488,7 @@ directory. The UserManual.dox is composed as follows:
 and a package abstract. In the case of \SBLA, a fourth parameter
 allows to determine a group this package belongs. 
 
-\li the second macro is a shell for the User Manual.
+\li the second macro is a shell for the user manual.
 
 Note that the Reference Manual is generated from the source code (one
 should use the macro \\sbl_add_package_main_class{NameOfPackage} before each
@@ -551,10 +551,10 @@ Models/MolecularSystemLabelsTraits/include
 └── SBL
     └── Models
         ├── AB_label_traits.hpp
+        ├── Domain_label_traits.hpp
         ├── Extra_label_traits.hpp
         ├── IGAg_label_traits.hpp
         ├── IG_label_traits.hpp
-        ├── Loaded_label_traits.hpp
         ├── No_label_traits.hpp
         ├── One_label_traits.hpp
         └── Water_label_traits.hpp

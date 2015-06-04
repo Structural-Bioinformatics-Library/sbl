@@ -169,7 +169,7 @@ public slots:
     //class declaration
     out << std::endl;
     out << "    template <class LoaderTraits>" << std::endl;
-    out << "    class T_" << content.name << " : public SBL::Modules::Loader_base" << std::endl;
+    out << "    class T_" << content.name << " : public SBL::IO::Loader_base" << std::endl;
     out << "    {" << std::endl;
 
     //types declaration
@@ -177,7 +177,7 @@ public slots:
     out << "      //Types" << std::endl << std::endl;
     out << "    public:" << std::endl << std::endl;
     out << "      typedef T_" << content.name << "<LoaderTraits>  Self;" << std::endl << std::endl;
-    out << "      typedef SBL::Modules::Loader_base Base;" << std::endl << std::endl;
+    out << "      typedef SBL::IO::Loader_base Base;" << std::endl << std::endl;
     for(std::set<std::string>::const_iterator it = content.traits_types.begin(); it != content.traits_types.end(); it++)
       out << "      typedef typename LoaderTraits::" << *it << "  " << *it << std::endl << std::endl;
 

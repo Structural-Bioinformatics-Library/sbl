@@ -90,17 +90,16 @@ namespace SBL
   {
     
     /**
-       \sbl_add_package_internal_class{ParticleTraits,
+       \sbl_add_package_main_class{ParticleTraits,T_Particle_with_system_label_traits,
+       Model of ParticleTraits for defining particles with a system's label.,
 
-       \struct T_Particle_with_system_label_traits
-
-       \brief  Model of ParticleTraits for defining particles with a system\'s label.
+       \details ...
 
        \tparam ParticleTraitsBase Base model of \sbl_ref_package{ParticleTraits}.
 
-       \tparam PartnerLabelsTraits Model of \sbl_ref_package{MolecularSystemLabelsTraits} for partners\' labels.
+       \tparam PartnerLabelsTraits Model of \sbl_ref_package{MolecularSystemLabelsTraits} for partners' labels.
 
-       \tparam MediatorLabelsTraits Model of \sbl_ref_package{MolecularSystemLabelsTraits} for mediators\' labels.
+       \tparam MediatorLabelsTraits Model of \sbl_ref_package{MolecularSystemLabelsTraits} for mediators' labels.
 
        \tparam ExtraLabelsTraits Model of \sbl_ref_package{MolecularSystemLabelsTraits} for extra labels.
 
@@ -112,7 +111,7 @@ namespace SBL
 	      class MediatorLabelsTraits = SBL::Models::No_label_traits, 
 	      class ExtraLabelsTraits = SBL::Models::Extra_label_traits,
 	      bool IsSerializedLabel = false>
-    struct T_Particle_with_system_label_traits : public ParticleTraitsBase
+    class T_Particle_with_system_label_traits : public ParticleTraitsBase
     {
 
     public:
@@ -156,8 +155,10 @@ namespace SBL
       };
 
       //! Representation of a particle with attached Molecular system information.
-      struct Particle_type : public ParticleTraitsBase::Particle_type
+      class Particle_type : public ParticleTraitsBase::Particle_type
       {
+
+      public:
 
 	typedef typename ParticleTraitsBase::Particle_type Base;
 
@@ -188,6 +189,9 @@ namespace SBL
 	    m_is_init(false)
 	{
 	}
+
+	//! \name Labels Management
+	//! @{
 
 	inline bool is_partner(void)const
 	{
@@ -222,8 +226,6 @@ namespace SBL
 	  return this->m_label.extra;
 	}
 
-      public:
-
 	void set_partner_label(Partner_label label)
 	{
 	  this->m_is_partner = true;
@@ -248,6 +250,7 @@ namespace SBL
 	  this->m_is_init = true;
 	}
 
+	//! Updates the system's label of this particle using the input classifiers of primitive labels.
 	bool set_system_label(const  Primitive_partner_classifier& partner_classifier = Primitive_partner_classifier(),
 			      const  Primitive_mediator_classifier& mediator_classifier = Primitive_mediator_classifier(),
 			      const  Primitive_extra_classifier& extra_classifier = Primitive_extra_classifier())
@@ -272,6 +275,7 @@ namespace SBL
 	  return true;      
 	}
 
+	//!@}
 
       public:
       

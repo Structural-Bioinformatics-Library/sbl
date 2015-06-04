@@ -1,5 +1,5 @@
 /**
-\sbl_new_Modules_package{Module_base, F. Cazals and T. Dreyfus, Here you should put an abstract of your package}
+\sbl_new_Modules_package{Module_base, F. Cazals and T. Dreyfus, Framework for building generic blocks of algorithms and generic workflows for applications.}
 */
 
 /**
@@ -65,7 +65,7 @@ elaborated way to use them.
 
 \subsection sec-application-module-base-using-simple Simple Example
 
-Let say that we want to create an executable taking as input (in the
+Let say that we want to create an program taking as input (in the
 command line option) a natural number, and returning its factorial.
 The simplest way to do that is done with the following code:
 
@@ -143,7 +143,7 @@ Then running the application consists on three steps in the main method:
 
 \include example_module_simple.cpp
 
-Once compiled, seven default options are available when running the executable:
+Once compiled, seven default options are available when running the program:
 
 \li <b>--help</b> : it prints on the standard output all the available commands of the application, with a brief description.
 
@@ -197,14 +197,14 @@ from another module or from a loader. Rewriting the last example with
 a loader is done on three steps:
 
 \li define the number loader: the module's framework provides a base
-class SBL::Modules::Loader_base that implements base functionality for
+class SBL::IO::Loader_base that implements base functionality for
 loader classes.
 
 \li define a free method joining the loader to the module; the
 signature of such a method should always be :
 
 \verbatim
-void join(SBL::Modules::Loader_base& loader_in, SBL::Modules::Module_base& module_out)
+void join(SBL::IO::Loader_base& loader_in, SBL::Modules::Module_base& module_out)
 \endverbatim
 
 or (in the case of joining a module to another one) :

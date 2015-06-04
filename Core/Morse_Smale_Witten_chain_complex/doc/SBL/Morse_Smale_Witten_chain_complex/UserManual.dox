@@ -1,5 +1,5 @@
 /**
-\sbl_new_GT_package{Morse_Smale_Witten_chain_complex, F. Cazals and T. Dreyfus and C. Roth, Here you should put an abstract of your package}
+\sbl_new_GT_package{Morse_Smale_Witten_chain_complex, F. Cazals and T. Dreyfus and C. Roth, Data structure and algorithms for building the Morse Smale Witten Chain Complex from an elevated graph.}
 */
 
 /**
@@ -52,9 +52,9 @@ Morse Coalescence Forest
 
 -> 
 
--> has the possibility to run union find until a threshold for returning the sublevelsets.
+-> has the possibility to run Union Find until a threshold for returning the sublevelsets.
 
--> has the possibility to run union find with a persistence threshold for returning a stable manifold partition ???
+-> has the possibility to run Union Find with a persistence threshold for returning a stable manifold partition ???
 
 \tableofcontents
 

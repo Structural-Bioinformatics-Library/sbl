@@ -34,6 +34,10 @@
 
 */
 
+#ifndef _SBL_CSB_ALPHA_COMPLEX_OF_MOLECULAR_MODEL_HPP_
+#include <SBL/CSB/Alpha_complex_of_molecular_model.hpp>
+#endif
+
 #ifndef _SBL_GT_UNION_OF_BALLS_BOUNDARY_3_DATA_STRUCTURE_HPP_
 #include <SBL/GT/Union_of_balls_boundary_3_data_structure.hpp>
 #endif
@@ -64,7 +68,7 @@
 #endif
 
 //List of classes
-template <class FileLoader, class AnnotationsLoader, class ParticleType, class AlphaComplex, class AlphaComplexInputBuilder> 
+template <class ParticleTraits, class MolecularGeometryLoader, class ParticleAnnotator, class ParticlesBuilder> 
 struct T_Space_filling_model_coarse_graining_traits;
 
 
@@ -72,63 +76,52 @@ struct T_Space_filling_model_coarse_graining_traits;
    \sbl_add_package_main_class{Space_filling_model_coarse_graining,T_Space_filling_model_coarse_graining_traits,
    Traits class for instantiating the workflow T_Space_filling_model_coarse_graining_workflow.,
    
-   \details It is designed such that the input of the application may
-   be either a family of 3D balls loaded from a txt file\, or a
-   molecular structure loaded from a PDB file. In the latter case\, a
-   molecular structure is an ensemble of particles that can be atoms
-   or pseudo-atoms\, as defined in \sbl_ref_package{ParticleTraits}. In
-   addition\, if several set of particles are loaded\, it is possible
-   to run the calculations over each input set of particles. For
-   example\, this is particularly useful when one wants to run the
-   workflow independently over the residues of an input molecule. We
-   need to define:
+   \details \sbl_applications_traits_doc_header{T_Space_filling_model_coarse_graining_workflow}
 
-   \li how to load the input data (\sbl_tparam{FileLoader})
+   \li what is a particle\, and how to represent it\,
 
-   \li how to represent the input data (\sbl_tparam{ParticleType})
+   \li how to load particles from an input file\,
 
-   \li how to represent the \sbl_eql{\alpha}-complex used for computing
-   the volume (\sbl_tparam{AlphaComplex}).
+   \li how to annotate the particles\,
 
-   \li how to fill the input container of particles of the
-   \sbl_eql{\alpha}-complex (\sbl_tparam{AlphaComplexInputBuilder}).
+   \li how to build a particle if non-trivial steps are required (e.g.\, building pseudo-atoms from residues in a protein).
 
-   \tparam FileLoader It follows the concept \sbl_ref_package{FileLoader} and it can be either SBL::Models::T_PDB_file_loader when the input is a PDB file\, or SBL::Models::T_Spheres_3_file_loader when the input is a file listing spheres.
+   \tparam ParticleTraits Model of the concept \sbl_ref_package{ParticleTraits}.
 
-   \tparam AnnotationLoaders It follows the concept \sbl_ref_package{ParticleAnnotator}.
+   \tparam MolecularGeometryLoader Follow the concept \sbl_ref_package{MolecularGeometryLoader} and can be either SBL::Models::T_PDB_file_loader when the input is a PDB file\, or SBL::Models::T_Spheres_3_file_loader when the input is a file listing spheres.
 
-   \tparam ParticleType It can be either the Particle_type type defined in the concept of \sbl_ref_package{ParticleTraits}\, or a pure geometric type such as the class <a href="http://doc.cgal.org/latest/Triangulation_2/classCGAL_1_1Weighted__point.html"> Weighted_point </a> from the <a href="http://www.cgal.org">CGAL</a> library.
+   \tparam ParticleAnnotator Follow the concept \sbl_ref_package{ParticleAnnotator}.
 
-   \tparam AlphaComplex It can be either the class SBL::CSB::T_Alpha_complex_of_molecular_model\, or one of the models following the concept <a href="http://doc.cgal.org/latest/Alpha_shapes_3/index.html">AlphaShape3</a> of the <a href="http://www.cgal.org">CGAL</a> library.
-   
-   \tparam AlphaComplexInputBuilder Functor building the input of the \sbl_eql{\alpha}-complex\, typically used when the input is a PDB file\, and one wants to use a coarse grained model derived from this PDB file; in particular\, it takes as input a file loader and a module of type SBL::Modules::T_Alpha_complex_of_molecular_model_module\, and fill the input container of particles of the module with the particles of the file loader.
+   \tparam ParticlesBuilder Functor building the input particles\, as defined in the concept \sbl_ref_package{ParticleTraits}.
 
  }
 */
-template <class FileLoader, class AnnotationsLoader, class ParticleType, class AlphaComplex, class AlphaComplexInputBuilder> 
+template <class ParticleTraits, class MolecularGeometryLoader, class ParticleAnnotator, class ParticlesBuilder> 
 struct T_Space_filling_model_coarse_graining_traits
 {
 
-  //! Loader for the input particles.
-  typedef FileLoader                                                               File_loader;
-     
-  //! Loader of annotations for the input particles.
-  typedef AnnotationsLoader                                                        Annotations_loader;
+  typedef ParticleTraits                                                           Particle_traits;
 
   //! Representation of a particle.
-  typedef ParticleType                                                             Particle;
+  typedef typename ParticleTraits::Particle_type                                   Particle_type;
+
+  //! Loader for the input particles.
+  typedef MolecularGeometryLoader                                            Molecular_geometry_loader;
+     
+  //! Loader of annotations for the input particles.
+  typedef ParticleAnnotator                                                        Particle_annotator;
 
   //! \copydoc SBL::Modules::T_Alpha_complex_of_molecular_model_module::Particles_container
-  typedef std::vector<Particle>                                                    Particles_container;
+  typedef std::vector<Particle_type>                                               Particles_container;
 
-  //! \copydoc SBL::Modules::T_Alpha_complex_of_molecular_model_module::Alpha_complex
-  typedef AlphaComplex                                                            Alpha_complex;
+  //! \copydoc SBL::CSB::T_Alpha_complex_of_molecular_model
+  typedef SBL::CSB::T_Alpha_complex_of_molecular_model<Particle_traits>            Alpha_complex;
 
-  //! Functor filling the container of input particles of the module SBL::Modules::T_Alpha_complex_of_molecular_model_module
-  typedef AlphaComplexInputBuilder                                               Alpha_complex_input_builder;
+  //! Functor filling the container of input particles
+  typedef ParticlesBuilder                                                         Particles_builder;
 
   //! \copydoc SBL::GT::T_Union_of_balls_boundary_3_data_structure
-  typedef SBL::GT::T_Union_of_balls_boundary_3_data_structure<Alpha_complex>    Union_of_balls_boundary_3;
+  typedef SBL::GT::T_Union_of_balls_boundary_3_data_structure<Alpha_complex>       Union_of_balls_boundary_3;
     
 };//end struct T_Space_filling_model_coarse_graining_traits
 

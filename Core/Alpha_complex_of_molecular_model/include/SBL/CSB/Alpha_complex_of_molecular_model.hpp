@@ -365,7 +365,7 @@ namespace SBL
        \f$\alpha\f$-complex\, and for attaching atom data to their
        corresponding vertex.
 
-       \tparam ParticleTraits Traits classes defining biophysical and geometric properties of a particle.
+       \tparam ParticleTraits Traits classes defining geometric properties of a particle.
        }
     */
     template <class ParticleTraits,
@@ -376,57 +376,48 @@ namespace SBL
 
       //Types
 
-      typedef T_Alpha_complex_of_molecular_model_traits<ParticleTraits,
-							TAlphaComplexVertexBase,
-							TAlphaComplexCellBase>  Self;
-
     public:
 
-      //! Alias for the template parameter.
-      typedef ParticleTraits                                  Particle_traits;
+      typedef T_Alpha_complex_of_molecular_model_traits<ParticleTraits,
+							TAlphaComplexVertexBase,
+							TAlphaComplexCellBase>        Self;
+
+      typedef ParticleTraits                                                          Particle_traits;
 
       //! Representation of a particle of a molecular model.
-      typedef typename ParticleTraits::Particle_type          Particle_type;
+      typedef typename ParticleTraits::Particle_type                                  Particle_type;
 
       //! Geometric kernel used for representing coordinates of the particle.
-      typedef typename ParticleTraits::Geometric_kernel       Geometric_kernel;
+      typedef typename ParticleTraits::Geometric_kernel                               Geometric_kernel;
 
       //! Number type used for representing the coordinates of the particle.
-      typedef typename Geometric_kernel::FT                   FT;
+      typedef typename Geometric_kernel::FT                                           FT;
 
       //! Functor constructing the 3D weighted point representing a particle.
-      typedef typename ParticleTraits::
-      Get_weighted_point_from_particle                        Get_weighted_point_from_particle;
+      typedef typename ParticleTraits::Get_geometric_representation                   Get_geometric_representation;
 
-      //! \internal
       //! \brief Traits class for predicates and constructions of a 3D Regular triangulation.
-      typedef CGAL::Regular_triangulation_euclidean_traits_3
-      <Geometric_kernel>                                      Triangulation_traits;
+      typedef CGAL::Regular_triangulation_euclidean_traits_3<Geometric_kernel>        Triangulation_traits;
 
-      //! \internal
       //! \brief Instantiation of the base vertex specialized into a particle.
       typedef T_Particle_vertex_base
       <ParticleTraits, Triangulation_traits, 
-       CGAL::Triangulation_vertex_base_3<Triangulation_traits> > Particle_vertex_base;
+       CGAL::Triangulation_vertex_base_3<Triangulation_traits> >                      Particle_vertex_base;
 
-      //! \internal
       //! \brief Base class for the representation of a vertex in the \f$\alpha\f$-complex
       typedef TAlphaComplexVertexBase
-      <Triangulation_traits, Particle_vertex_base, CGAL::Tag_false, CGAL::Tag_true>    Vertex_base;
+      <Triangulation_traits, Particle_vertex_base, CGAL::Tag_false, CGAL::Tag_true>   Vertex_base;
 
-      //! \internal
       //! \brief Base class for the representation of a cell in the \f$\alpha\f$-complex.
       typedef TAlphaComplexCellBase
       <Triangulation_traits,
        CGAL::Triangulation_cell_base_3<Triangulation_traits>,
        CGAL::Tag_false, CGAL::Tag_true>                                               Cell_base;
 
-      typedef CGAL::Triangulation_data_structure_3<Vertex_base, Cell_base>   Triangulation_DS;
+      typedef CGAL::Triangulation_data_structure_3<Vertex_base, Cell_base>            Triangulation_DS;
 
-      //! \internal
       //! \brief Base regular triangulation of the \f$\alpha\f$-complex.
-      typedef CGAL::Regular_triangulation_3
-      <Triangulation_traits, Triangulation_DS>                  Regular_triangulation_3_base;
+      typedef CGAL::Regular_triangulation_3<Triangulation_traits, Triangulation_DS>   Triangulation_3_base;
     
     };//end class T_Alpha_complex_of_molecular_model_traits
         
@@ -437,48 +428,62 @@ namespace SBL
 
        \details It uses ParticleTraits for determining the geometrical
        kernel used for the representation and computation of the regular
-       triangulation\, and for attaching atom data to their corresponding
-       vertex.
+       triangulation\, and for attaching particle data to their corresponding vertex.
 
-       \tparam ParticleTraits Traits classes defining biophysical and geometric properties of a particle.
+       \tparam ParticleTraits Traits class defining geometric properties of a particle.
+
+       \tparam TAlphaComplexVertexBase Base class for representing a
+       vertex in the 3D \sbl_eql{\alpha}-complex. It has
+       SBL::CSB::T_Alpha_complex_vertex_base_3 as default type.
+
+       \tparam TAlphaComplexCellBase Base class for representing a
+       cell in the 3D \sbl_eql{\alpha}-complex. It has
+       SBL::CSB::T_Alpha_complex_cell_base_3 as default type.
        }
     */
     template <class ParticleTraits, 
-	      template <class Traits, class Vb, class ExactAlphaComparisonTag, class WeightedTag> class TAlphaComplexVertexBase = T_Alpha_complex_vertex_base_3, 
-	      template <class Traits, class Cb, class ExactAlphaComparisonTag, class WeightedTag> class TAlphaComplexCellBase = T_Alpha_complex_cell_base_3>  
+	      template <class Traits, class Vb, class ExactAlphaComparisonTag, class WeightedTag> 
+	      class TAlphaComplexVertexBase = T_Alpha_complex_vertex_base_3,
+	      template <class Traits, class Cb, class ExactAlphaComparisonTag, class WeightedTag>
+	      class TAlphaComplexCellBase = T_Alpha_complex_cell_base_3>  
     class T_Triangulation_of_molecular_model : 
-      public T_Alpha_complex_of_molecular_model_traits<ParticleTraits, TAlphaComplexVertexBase, TAlphaComplexCellBase>::Regular_triangulation_3_base
+      public T_Alpha_complex_of_molecular_model_traits<ParticleTraits, TAlphaComplexVertexBase, TAlphaComplexCellBase>::Triangulation_3_base
     {
 
       //Types
 
     public:
 
-      typedef T_Triangulation_of_molecular_model<ParticleTraits> Self;
+      typedef T_Triangulation_of_molecular_model<ParticleTraits>      Self;
 
+      //! \copydoc T_Alpha_complex_of_molecular_model_traits
       typedef T_Alpha_complex_of_molecular_model_traits
       <ParticleTraits, 
-       TAlphaComplexVertexBase, TAlphaComplexCellBase>           Alpha_complex_of_molecular_model_traits;
+       TAlphaComplexVertexBase, TAlphaComplexCellBase>                Alpha_complex_of_molecular_model_traits;
 
+      //! \copydoc T_Alpha_complex_of_molecular_model_traits::Triangulation_3_base
       typedef typename Alpha_complex_of_molecular_model_traits::
-      Regular_triangulation_3_base                               Base;
+      Triangulation_3_base                                            Base;
 
+      //! \copydoc T_Alpha_complex_of_molecular_model_traits::FT
+      typedef typename Alpha_complex_of_molecular_model_traits::FT    FT;
+
+      //! \copydoc T_Alpha_complex_of_molecular_model_traits::Get_geometric_representation
       typedef typename Alpha_complex_of_molecular_model_traits::
-      FT                                                         FT;
+      Get_geometric_representation                                    Get_geometric_representation;
 
-      typedef typename Alpha_complex_of_molecular_model_traits::
-      Get_weighted_point_from_particle                           Get_weighted_point_from_particle;
+      //! Representation of a vertex in the 3D triangulation.
+      typedef typename Base::Vertex                                   Particle_vertex;
 
-      typedef typename Base::Vertex                              Particle_vertex;
-
-      typedef typename Base::Vertex_handle                       Particle_vertex_handle;
+      //! Handler of a vertex in the 3D triangulation.
+      typedef typename Base::Vertex_handle                            Particle_vertex_handle;
     
       //! \name Attributes
       //! @{
 
     private:
 
-      Get_weighted_point_from_particle m_get_weighted_point;
+      Get_geometric_representation m_get_geometric_rep;
 
       //! @}
       //! \name Constructors
@@ -486,8 +491,10 @@ namespace SBL
 
     public:
 
+      //! Default constructor calling  the default constructor of the base triangulation.
       T_Triangulation_of_molecular_model(void);
 
+      //! Constructor initializing this triangulation by inserting the input range of particles.
       template <class InputIterator>
       T_Triangulation_of_molecular_model(InputIterator begin, InputIterator end);
 
@@ -518,15 +525,32 @@ namespace SBL
 
        \details It uses ParticleTraits for determining the geometrical
        kernel used for the representation and computation of the
-       \f$\alpha\f$-complex\, and for attaching atom data to their
+       \sbl_eql{\alpha}-complex\, and for attaching atom data to their
        corresponding vertex.
 
-       \tparam ParticleTraits Traits classes defining biophysical and geometric properties of a particle.
+       \tparam ParticleTraits Traits class defining geometric properties of a particle.
+
+       \tparam TAlphaComplexVertexBase Base class for representing a
+       vertex in the 3D \sbl_eql{\alpha}-complex. It has
+       SBL::CSB::T_Alpha_complex_vertex_base_3 as default type.
+
+       \tparam TAlphaComplexCellBase Base class for representing a
+       cell in the 3D \sbl_eql{\alpha}-complex. It has
+       SBL::CSB::T_Alpha_complex_cell_base_3 as default type.
+
+       \tparam TAlphaComplexBase Base template representation of the
+       \sbl_eql{\alpha}-complex it-self without biological context. It
+       allows to switch easily between the class
+       CGAL::Fixed_alpha_shape_3 and the class CGAL::Alpha_shape_3. It
+       has SBL::CSB::T_Alpha_complex_base_3 as default type\, that is a
+       wrapper for using both CGAL data structures.  
        }
     */
     template <class ParticleTraits, 
-	      template <class Traits, class Vb, class ExactAlphaComparisonTag, class WeightedTag> class TAlphaComplexVertexBase = T_Alpha_complex_vertex_base_3, 
-	      template <class Traits, class Cb, class ExactAlphaComparisonTag, class WeightedTag> class TAlphaComplexCellBase = T_Alpha_complex_cell_base_3,
+	      template <class Traits, class Vb, class ExactAlphaComparisonTag, class WeightedTag>
+	      class TAlphaComplexVertexBase = T_Alpha_complex_vertex_base_3, 
+	      template <class Traits, class Cb, class ExactAlphaComparisonTag, class WeightedTag> 
+	      class TAlphaComplexCellBase = T_Alpha_complex_cell_base_3,
 	      template <class Dt, class AlphaExactComparisonTag> class TAlphaComplexBase = T_Alpha_complex_base_3>  
     class T_Alpha_complex_of_molecular_model : 
       public 
@@ -554,7 +578,7 @@ namespace SBL
       typedef typename Alpha_complex_of_molecular_model_traits::FT       FT;
 
       typedef typename Alpha_complex_of_molecular_model_traits::
-      Get_weighted_point_from_particle                                   Get_weighted_point_from_particle;
+      Get_geometric_representation                                            Get_geometric_representation;
 
       typedef typename Base::Vertex                                      Particle_vertex;
 
@@ -565,7 +589,7 @@ namespace SBL
 
     private:
 
-      Get_weighted_point_from_particle m_get_weighted_point;
+      Get_geometric_representation m_get_geometric_rep;
 
       //! @}
       //! \name Constructors
@@ -632,7 +656,8 @@ namespace SBL
     T_Triangulation_of_molecular_model<ParticleTraits, TAlphaComplexVertexBase, TAlphaComplexCellBase>::
     insert(typename ParticleTraits::Particle_type& p)
     {
-      Particle_vertex_handle v = Base::insert(this->m_get_weighted_point(p));
+      typename Base::Point point = this->m_get_geometric_rep(p);
+      Particle_vertex_handle v = Base::insert(point);
       if(this->is_vertex(v))
 	v->set_particle(p);
       return v;
@@ -682,7 +707,7 @@ namespace SBL
     T_Alpha_complex_of_molecular_model<ParticleTraits, TAlphaComplexVertexBase, TAlphaComplexCellBase, TAlphaComplexBase>::
     insert(typename ParticleTraits::Particle_type& p)
     {
-      Particle_vertex_handle v = Base::insert(this->m_get_weighted_point(p));
+      Particle_vertex_handle v = Base::insert(this->m_get_geometric_rep(p));
       if(Base::is_vertex(v))
 	v->set_particle(p);
       return v;

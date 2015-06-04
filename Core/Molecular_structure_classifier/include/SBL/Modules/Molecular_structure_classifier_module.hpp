@@ -80,9 +80,9 @@ namespace SBL
 
        \li the geometric models level: one wishes to find all the
        contacts in a molecular model. The
-       \sbl_ref_package{Molecular_model_classifier} provides different
+       \sbl_ref_package{Molecular_geometric_model_classifier} provides different
        geometric model classifiers. In particular\, the
-       SBL::CSB::T_Molecular_model_classifier_for_alpha_complex class
+       SBL::CSB::T_Molecular_geometric_model_classifier_for_alpha_complex class
        is used when the geometric model is an \sbl_eql{\alpha}-complex.
 
        \li the systems level: one wishes to find all the particles
@@ -142,11 +142,11 @@ namespace SBL
 
     public:
 
-      //! \copydoc SBL::CSB::T_Molecular_structure_classifier::Molecular_model_classifier
-      typedef typename Molecular_structure_classifier::Molecular_model_classifier          Molecular_model_classifier;
+      //! \copydoc SBL::CSB::T_Molecular_structure_classifier::Molecular_geometric_model_classifier
+      typedef typename Molecular_structure_classifier::Molecular_geometric_model_classifier          Molecular_geometric_model_classifier;
 
       //! \copydoc SBL::CSB::T_Molecular_structure_classifier::Molecular_model
-      typedef typename Molecular_model_classifier::Molecular_model                         Molecular_model;
+      typedef typename Molecular_geometric_model_classifier::Molecular_model                         Molecular_model;
 
       //! \copydoc SBL::CSB::T_Molecular_structure_classifier::Partner_label_classifier
       typedef typename Molecular_structure_classifier::Partner_label_classifier            Partner_label_classifier;
@@ -176,7 +176,7 @@ namespace SBL
       Extra_label_classifier*         m_extra_classifier;
 
       //! Output model classifier.
-      Molecular_model_classifier*     m_model_classifier;
+      Molecular_geometric_model_classifier*     m_model_classifier;
 
       //! Output structure classifier.
       Molecular_structure_classifier* m_structure_classifier;
@@ -448,7 +448,7 @@ namespace SBL
     T_Molecular_structure_classifier_module<ModuleTraits>::
     get_name(void)const
     {
-      return "SBL::Modules::T_Molecular_structure_classifier_module";
+      return "Molecular_structure_classifier";
     }
 
     template <class ModuleTraits>
@@ -511,7 +511,7 @@ namespace SBL
     {
       if(this->m_model_classifier != NULL)
 	delete this->m_model_classifier;
-      this->m_model_classifier = new Molecular_model_classifier(model);
+      this->m_model_classifier = new Molecular_geometric_model_classifier(model);
 
       if(this->m_structure_classifier != NULL)
 	delete this->m_structure_classifier;

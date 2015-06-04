@@ -1,5 +1,5 @@
 /**
-\sbl_new_IO_package{Hierarchical_serialization, F. Cazals and T. Dreyfus, Here you should put an abstract of your package}
+\sbl_new_IO_package{Hierarchical_serialization, F. Cazals and T. Dreyfus, Boost based framework for serializing a data structure over multiple files.}
 */
 
 /**

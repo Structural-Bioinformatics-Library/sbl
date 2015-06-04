@@ -36,7 +36,7 @@
     
    <b>Dependency list</b> : None
 
-   \li SBL/CSB/Alpha_complex_of_molecular_model_classifier.hpp
+   \li SBL/CSB/Molecular_geometric_model_classifier_for_alpha_complex.hpp
  
    <b>External Dependency list</b> : 
 
@@ -56,8 +56,8 @@
 #include <SBL/CSB/Molecular_structure_traits.hpp>
 #endif
 
-#ifndef _SBL_CSB_MOLECULAR_MODEL_CLASSIFIER_FOR_ALPHA_COMPLEX_HPP_
-#include <SBL/CSB/Molecular_model_classifier_for_alpha_complex.hpp>
+#ifndef _SBL_CSB_MOLECULAR_GEOMETRIC_MODEL_CLASSIFIER_FOR_ALPHA_COMPLEX_HPP_
+#include <SBL/CSB/Molecular_geometric_model_classifier_for_alpha_complex.hpp>
 #endif
 
 namespace SBL
@@ -91,7 +91,7 @@ namespace SBL
     */
     template<class ParticleWithSystemLabelTraits, 
 	     class MolecularModelClassifier = 
-	     T_Molecular_model_classifier_for_alpha_complex
+	     T_Molecular_geometric_model_classifier_for_alpha_complex
 	     <CSB::T_Alpha_complex_of_molecular_model<ParticleWithSystemLabelTraits> >
 	     >
     class T_Molecular_structure_classifier
@@ -111,7 +111,7 @@ namespace SBL
       typedef ParticleWithSystemLabelTraits                                Particle_traits;
 
       //! \brief Alias for the model classifier. 
-      typedef MolecularModelClassifier                                     Molecular_model_classifier;
+      typedef MolecularModelClassifier                                     Molecular_geometric_model_classifier;
 
       //! \brief Type of molecular model for the model classifier.
       typedef typename MolecularModelClassifier::Molecular_model           Molecular_model;
@@ -192,7 +192,9 @@ namespace SBL
 
     private:
 
-      MolecularModelClassifier&                m_model_classifier;
+      MolecularModelClassifier*                m_model_classifier;
+
+      bool                                     m_is_internal_model_classifier;
 
       Particle_to_contacts_map_by_labels       m_particles_to_contacts_map;
 
@@ -211,6 +213,11 @@ namespace SBL
     public:
 
       inline T_Molecular_structure_classifier(MolecularModelClassifier& model_classifier,
+					      Partner_label_classifier& partners_classifier,
+					      Mediator_label_classifier& mediators_classifier,
+					      Extra_label_classifier& extras_classifier);
+
+      inline T_Molecular_structure_classifier(Molecular_model& model,
 					      Partner_label_classifier& partners_classifier,
 					      Mediator_label_classifier& mediators_classifier,
 					      Extra_label_classifier& extras_classifier);
@@ -414,7 +421,27 @@ namespace SBL
 				     Partner_label_classifier& partners_classifier,
 				     Mediator_label_classifier& mediators_classifier,
 				     Extra_label_classifier& extras_classifier)
-      : m_model_classifier(model_classifier),
+      : m_model_classifier(&model_classifier),
+	m_is_internal_model_classifier(false),
+	m_particles_to_contacts_map(Partner_labels_traits::get_number_of_primitive_labels() + 
+				    Mediator_labels_traits::get_number_of_primitive_labels()),
+	m_contacts_counter_map(Partner_labels_traits::get_number_of_primitive_labels() * 
+			       Partner_labels_traits::get_number_of_primitive_labels() * 
+			       (Mediator_labels_traits::get_number_of_primitive_labels()+1)),
+      m_partner_labels_forest(NULL),
+      m_mediator_labels_forest(NULL)
+    {
+      this->initialize(partners_classifier, mediators_classifier, extras_classifier);
+    }
+
+    template <class ParticleWithSystemLabelTraits, class MolecularModelClassifier>
+    T_Molecular_structure_classifier<ParticleWithSystemLabelTraits, MolecularModelClassifier>::
+    T_Molecular_structure_classifier(Molecular_model& model,
+				     Partner_label_classifier& partners_classifier,
+				     Mediator_label_classifier& mediators_classifier,
+				     Extra_label_classifier& extras_classifier)
+      : m_model_classifier(new MolecularModelClassifier(model)),
+	m_is_internal_model_classifier(true),
 	m_particles_to_contacts_map(Partner_labels_traits::get_number_of_primitive_labels() + 
 				    Mediator_labels_traits::get_number_of_primitive_labels()),
 	m_contacts_counter_map(Partner_labels_traits::get_number_of_primitive_labels() * 
@@ -432,6 +459,8 @@ namespace SBL
     T_Molecular_structure_classifier<ParticleWithSystemLabelTraits, MolecularModelClassifier>::
     ~T_Molecular_structure_classifier(void)
     {
+      if(this->m_is_internal_model_classifier)
+	delete this->m_model_classifier;
       if(this->m_partner_labels_forest != NULL)
 	delete this->m_partner_labels_forest;
       if(this->m_mediator_labels_forest != NULL)
@@ -674,7 +703,7 @@ namespace SBL
     T_Molecular_structure_classifier<ParticleWithSystemLabelTraits, MolecularModelClassifier>::
     get_model_classifier(void)
     {
-      return this->m_model_classifier;
+      return (*this->m_model_classifier);
     }
 
     template <class ParticleWithSystemLabelTraits, class MolecularModelClassifier>
@@ -682,7 +711,7 @@ namespace SBL
     T_Molecular_structure_classifier<ParticleWithSystemLabelTraits, MolecularModelClassifier>::
     get_model_classifier(void)const
     {
-      return this->m_model_classifier;
+      return (*this->m_model_classifier);
     }
 
     template <class ParticleWithSystemLabelTraits, class MolecularModelClassifier>
@@ -910,7 +939,7 @@ namespace SBL
     T_Molecular_structure_classifier<ParticleWithSystemLabelTraits, MolecularModelClassifier>::
     get_neighborhood(Particle_vertex_handle particle, OutputIterator out)const
     {
-      return this->m_model_classifier.get_neighborhood(particle, out);
+      return (*this->m_model_classifier).get_neighborhood(particle, out);
     }
 
     template <class ParticleWithSystemLabelTraits, class MolecularModelClassifier>
@@ -928,7 +957,7 @@ namespace SBL
 	{
 	  Particle_vertex_handle r = particles[i];
 
-	  if(!this->m_model_classifier(q, r))
+	  if(!(*this->m_model_classifier)(q, r))
 	    continue;
 
 	  if(r == p || !r->get_particle().is_partner())
@@ -956,7 +985,7 @@ namespace SBL
 	{
 	  Particle_vertex_handle r = particles[i];
 
-	  if(!this->m_model_classifier(q, r))
+	  if(!(*this->m_model_classifier)(q, r))
 	    continue;
 
 	  if(r == p || !r->get_particle().is_partner())
@@ -998,7 +1027,7 @@ namespace SBL
     get_neighborhood(const Contact& contact, 
 		     OutputIterator out)const
     {
-      return this->m_model_classifier.get_neighborhood(contact.get<0>(), contact.get<1>(), out);
+      return (*this->m_model_classifier).get_neighborhood(contact.get<0>(), contact.get<1>(), out);
     }
       
     template <class ParticleWithSystemLabelTraits, class MolecularModelClassifier>
@@ -1123,7 +1152,7 @@ namespace SBL
     {
       //initialize the set of particles sorted by labels
       Particle_vector particles;
-      this->m_model_classifier.get_particles(std::back_inserter(particles));
+      (*this->m_model_classifier).get_particles(std::back_inserter(particles));
 
       for(unsigned i = 0; i < particles.size(); i++)
 	particles[i]->get_particle().set_system_label(partners_classifier, mediators_classifier, extras_classifier);
@@ -1145,7 +1174,7 @@ namespace SBL
 	this->add_particle(particles[i]);
 		      
       Contact_vector contacts;
-      this->m_model_classifier.get_contacts_order_2(std::back_inserter(contacts));
+      (*this->m_model_classifier).get_contacts_order_2(std::back_inserter(contacts));
     
       //Add the contacts to the map
       this->initialize_particle_map(contacts.begin(), contacts.end());

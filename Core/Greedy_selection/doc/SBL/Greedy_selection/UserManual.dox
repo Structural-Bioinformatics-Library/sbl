@@ -1,5 +1,5 @@
 /**
-\sbl_new_CADS_package{Greedy_selection, F. Cazals and T.Dreyfus, Here you should put an abstract of your package}
+\sbl_new_CADS_package{Greedy_selection, F. Cazals and T.Dreyfus, Algorithms for a greedy selection of arrangements of cells minimizing their overlaps.}
 */
 
 /**
@@ -10,7 +10,7 @@
 
 \tableofcontents
 
-Here, you should provide the User Manual of your package.
+Here, you should provide the user manual of your package.
 
 \sbl_end_package_user_manual{Greedy_selection}
 */

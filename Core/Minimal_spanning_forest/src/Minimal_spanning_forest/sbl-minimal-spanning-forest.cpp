@@ -1,4 +1,4 @@
-//! \sbl_add_executable_to_Core{sbl-minimal-spanning-forest.exe, From two dD point clouds, constructs a bipartite graph where the edges are weighted by the distances between the points, and computes the MSF, Minimal_spanning_forest}
+//! \sbl_add_program_to_Core{sbl-minimal-spanning-forest.exe, From two dD point clouds, constructs a bipartite graph where the edges are weighted by the distances between the points, and computes the MSF, Minimal_spanning_forest}
 
 #include <CGAL/Cartesian_d.h>
 #include <SBL/Models/Points_d_file_loader.hpp>
@@ -84,11 +84,11 @@ int main(int argc, char *argv[])
   parse_command_line(argc, argv, loader);
 
   loader.load(true, std::cout);
-  assert(loader.get_number_of_data() == 2);
+  assert(loader.get_number_of_loaded_geometric_models() == 2);
 
   Graph G;
-  create_bipartite_graph(loader.get_data(0).begin(),loader.get_data(0).end(),
-			 loader.get_data(1).begin(),loader.get_data(1).end(),
+  create_bipartite_graph(loader.get_geometric_model(0).begin(),loader.get_data(0).end(),
+			 loader.get_geometric_model(1).begin(),loader.get_data(1).end(),
 			 G);
 
   std::vector<Edge> msf;
@@ -96,7 +96,7 @@ int main(int argc, char *argv[])
   builder(G, std::back_inserter(msf));
 
   std::ofstream out("msf.txt");
-  unsigned nb_first_vertices = loader.get_data(0).size();
+  unsigned nb_first_vertices = loader.get_geometric_model(0).size();
   for(unsigned i = 0; i < msf.size(); i++)
     {
       unsigned index_1 = boost::source(msf[i], G);

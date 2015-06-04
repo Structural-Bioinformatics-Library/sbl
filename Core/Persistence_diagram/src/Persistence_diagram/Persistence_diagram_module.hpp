@@ -79,7 +79,7 @@ namespace SBL
        \sbl_add_package_main_class{Persistence_diagram, T_Persistence_diagram_module,
        Application's module for building the alpha-complex of a molecular model.,
 
-       \tparam ModuleTraits Traits class for the module (see \sbl_ref_user_manual{Persistence_diagram} user's manual).
+       \tparam ModuleTraits Traits class for the module (see \sbl_ref_user_manual{Persistence_diagram} user manual).
 
        \tparam ModuleInput should define weighted_edges_begin and weighted_edges_end
        }

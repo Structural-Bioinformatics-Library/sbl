@@ -1,0 +1,13 @@
+#example with 1a2y, decomposed by chains
+
+#defines the partners
+chains-enumeration-begin
+ABC
+end
+
+#groups the chains 
+chains-hierarchy-begin
+IG A B
+end
+
+

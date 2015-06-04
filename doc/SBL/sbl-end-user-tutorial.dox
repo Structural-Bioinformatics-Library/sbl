@@ -1,7 +1,7 @@
 /**
 \page sbl-end-user-tutorial End-User: Tutorial
 
-\brief Tutorial guiding an end-user for using the \SBL applications.
+\brief Tutorial guiding an end-user for using the \SBL programs.
 
 \details
 
@@ -11,203 +11,49 @@
 \section end-use-tuto-intro Introduction
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-This tutorial aims to explain how to use the applications developed
+This tutorial aims to explain how to use the programs developed
 within \SBL. It is organized as follows:
 
-\li the section \ref end-use-tuto-applis-doc explains how is organized
-the documentation of each application.
-
 \li the section \ref end-use-tuto-applis-run explains generalities on
-the run of an application, from the location of the programs to the
-meaning of the options common to all applications.
+the run of an programs, from the location of the programs to the
+meaning of the options common to all programs.
 
 \li the section \ref end-use-tuto-applis-post explains the different
 existing visualization and post-processing tools that are providing
-for analyzing the output of an application.
+for analyzing the output of a program.
 
 Note that it is assumed that the \SBL library was installed as
 specified in the \ref sbl-installation-guide.
 
 
-\section end-use-tuto-applis-doc Documentation of Applications
+\section end-use-tuto-applis-run Programs Run
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-The documentation of the applications is accessible from the \ref
-home_page "home page", in the section \ref home-introduction, or on
-the side bar by developing the <b>Structural Bioinformatics
-Library</b> item, then the <b>Packages</b> item, then by clicking on
-the <b>Applications</b> item. On the \SBLA resulting page, different
-categories are displayed, grouping the applications by context. Except
-the \ref sbl-applications-data category, each category corresponds to
-a major release of the \SBL library. Furthermore, all available
-binaries are listed under the categories.
+In the following, we describe where are located the \SBL programs and
+the basic options that are common to all the \SBL programs.
 
-All the applications grouped in a category are accessible by clicking
-on the name of the corresponding category: this action shows a page
-listing all the applications, with a short description and a link to
-their reference and user manuals. While the user manual explains the
-problems solved by the applications and shows how to use the binaries,
-the reference manual lists the classes specifically used for the
-application with their detailed description.
-
-In the following, we explain what is:
-
-\li an Application package in section \ref end-use-tuto-applis-doc-package,
-
-\li the user manual of an application in section \ref end-use-tuto-applis-doc-user,
-
-\li the reference manual of an application in section \ref end-use-tuto-applis-doc-ref.
-
-\subsection end-use-tuto-applis-doc-package Application packages i.e. packages from Applications
-
-An application package defines a set of utilities i.e. computer
-programs solving related problems, or solving the same problems with
-different algorithms.  We illustrate this on two examples:
-
-\li Package \vorlumepack : Computing molecular surfaces and volumes for
-\ref sec-SFM "space filling models".  van der Waals or Solvent Accessible Models are
-space filling models defined by union of balls, and so are
-coarse-grain models whose balls represent pseudo-atoms. The programs
-computing the surface areas or the volume of such unions of balls rely
-on the same algorithms, and are grouped in the same package.
-
-\li Package \sfmballcovor : Coarse graining molecular geometric models. The
-specification of a coarse-graining task may vary: one may want to
-coarse-grain a protein as a whole, or may want to coarse grain the
-lysines independently from the other amino-acids (e.g. to model
-mass-spec cross link experiments), etc. Since all such tasks rely on
-the same algorithms, the corresponding programs are grouped in the
-same package.
-
-\subsection end-use-tuto-applis-doc-user Application User Manual
-
-The <b> user manual </b> is articulated around the following sections:
-
-<ul>
-<li> <b>Goal</b>: a light and user friendly presentation of the functionalities provided
-by the application.</li>
-
-<li> <b>Using the Application</b>: demonstrations of the use of the
-binaries, one subsection per binary. Each demonstration relies upon an
-execution of a binary with input files and options. All the
-demonstrations are accessible from the
-\<install_directory\>/share/doc/SBL/demos </li>
-
-\li Pre-requisites: a formal presentation of the objects manipulated, either as input
-or output
-
-\li <em>Input: Specifications and File Types</em> a description of the
-mandatory input objects, together with the file types involved, if
-any.
-
-\li <em> Output: Specifications and File Types</em>: a description of
-the mandatory output objects, together with the file types involved,
-if any.
-
-<li> <b>Algorithms and Methods</b>: a concise description of the algorithms underlying the application, 
-and bibliographical pointers if appropriate.</li>
-
-<li> <b>Programmers's Workflow</b>: a concise description of the C++ classes
-(and their template parameters) used in the implementation of the
-application. This is meant to ease the development of twin
-applications, using different types (in C++ terminology: different
-C++ models matching a given C++ concept),  or undertaking similar tasks.
-
-Programmer's workflows are automatically generated by the binaries and
-are represented using <a href="http://www.uml.org">UML</a>-like
-diagrams. An example workflow for computing the volume and surface
-area of a molecule is presented on Fig. \ref fig-example-workflow. The
-gray rhombus represents the start and the end of the application:
-
-\li the out-going edges from the start indicates the first steps
-(without particular order) that will be processed. When some steps are
-optional, the options to set for processing these optional steps are
-indicated with the start rhombus.
-
-\li the in-going edges to the end indicates the steps for which there
-will be output files (low-level statistics, visualization files,
-serialized data structures, etc...)
-
-The white rectangles indicate the loaders, i.e steps that will allow
-to load from input files or from command-lines the input of the
-application. The white ellipses indicate the modules, i.e steps that
-will transform an input into an output. Note that modules have always
-only one input. If several inputs are required, one needs to use
-binary logical operators (and , or), that are represented by white
-triangles in the workflow: a logical operator has always two in-going
-edges and one out-going edge. When loaders and modules have options,
-these options are listed under the name of the step. Optional modules
-are indicated by a dashed white ellipse. It is possible that one or
-more steps have to be repeated a number of time, as these steps were
-in a loop. When a step is at the start of a loop, its in-going edge is
-represented with multiple arrows with different shades of gray. All
-the steps that are reachable from the start of the loop are also in
-the loop.
-
-\anchor fig-example-workflow 
-
-\dotfile "sbl-vorlume-pdb__workflow.dot" 
-
-  Note that the workflow is depending on the binary: an application
-  computing the surface area and the volume of the input does not
-  describe enough the input.
-
-</li>
-</ul>
-
-
-\subsection end-use-tuto-applis-doc-ref Applications Reference Manual
-
-
-The <b> reference manual</b> of the applications lists the classes
-specific to the corresponding application. One expect the following classes:
-
-\li The workflow class: it is the main class where the workflow of the
-application is designed as a graph connecting loaders and modules.
-
-\li The traits class: it is the class defining the types used in the
-workflow class.
-
-\li The specific modules and loaders: when calculations are specific
-to an application, the corresponding steps are encoded directly in the
-application. This leads to classes corresponding to modules or loaders
-that are in the reference manual of the application.
-
-
-\section end-use-tuto-applis-run Applications Run
-\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
-
-In the following, we describe where are located the applications and
-the basic options that are common to all the \SBL applications.
-
-\subsection  end-use-tuto-applis-run-location Applications Location and Name
+\subsection  end-use-tuto-applis-run-location Programs Location and Name
 
 If the cmake variable SBL_APPLICATIONS was set to ON during the
-installation, all the \SBL applications have been compiled and copied
+installation, all the \SBL programs have been compiled and copied
 in the target bin directory. If no target was specified, the standard
-path is assumed (e.g /usr/bin) such that the \SBL applications are
+path is assumed (e.g /usr/bin) such that the \SBL programs are
 automatically added to your path. If not, you can add the target bin
 directory to your path (i.e to add the path to your bin directory to
 the environment variable PATH).
 
-All \SBL applications start with the prefix <em>sbl-</em> such that
-you can visualize them in the shell using the completion or the
-<em>ls</em> command:
-
-\verbatim
-> ls </path/to/sbl/bin/directory>/sbl-*
-\endverbatim
-
-The name after <em>sbl-</em> corresponds to the generic name of the
-application: all the binaries starting with this same prefix solve the
+All programs in the \SBL start with the prefix <em>sbl-</em> such that
+you can visualize them in the shell using the completion. The name
+after <em>sbl-</em> corresponds to the generic name of the
+application: all the programs starting with this same prefix solve the
 same problem. For example <em>sbl-vorlume-txt.exe</em> and
 <em>sbl-vorlume-pdb.exe</em> compute the surface area and the volume
-of the input. The suffix indicates for which C++ model the application is
-made for (e.g <em>-txt</em> for a list of 3D balls in a plain text
+of the input. The suffix indicates for which C++ model the program
+is made for (e.g <em>-txt</em> for a list of 3D balls in a plain text
 file, or <em>-pdb</em> for a molecule in a PDB file). For example, the
-application <em>sbl-intervor-ABW-atomic.exe</em> computes the
+program <em>sbl-intervor-ABW-atomic.exe</em> computes the
 interfaces between two partners mediated by water molecules (ABW)
-where the input is a family of atoms (atomic), while the application
+where the input is a family of atoms (atomic), while the program
 <em>sbl-intervor-IGAgW-coarse-grain-one-per-residue.exe</em> computes
 the interfaces found in antibody-antigen complex mediated by water
 molecules (IGAgW) where the input is a family of pseudo-atoms
@@ -215,14 +61,14 @@ molecules (IGAgW) where the input is a family of pseudo-atoms
 
 \subsection end-use-tuto-applis-run-options General Options
 
-All the \SBL applications are based on \ref sbl-core-modules
+All the \SBLA are based on \ref sbl-core-modules
 and use a set of common useful options. The first of them is
 the option <em>--help</em> that prints on the standard output the list
-of all options of the application. All the options are grouped by module,
+of all options of the program. All the options are grouped by module,
 with two exceptions:
 
 \li General Options: it lists all the options that are not contextual
-and common to all applications,
+and common to all programs,
 
 \li Optional Modules: it lists tags for running modules that are
 optional, if any (an optional module will not be run by default).
@@ -231,23 +77,24 @@ We now focus on the general options and describe their use:
 
 \li <em>--workflow</em> : a tag that reports the workflow of this
     application into a file in .dot format. Such a file is the input
-    of <a href="http://www.graphviz.org/"> Graphviz</a> software, as
-    explained in the section \ref end-use-tuto-applis-post-graphviz :
-    it will produce an image containing the graph of the workflow. For
-    example, generating the JPEG image file example_workflow.jpg from
-    a workflow dot file is done as follows:
+    of \Graphviz software, as explained in the section \ref
+    end-use-tuto-applis-post-graphviz : it will produce an image
+    containing the graph of the workflow. For example, generating the
+    JPEG image file example_workflow.jpg from the workflow dot file of
+    the program \latex{vorlumeEP} is done as follows --
+    see Fig. \ref fig-example-workflow  for the output graph:
 
 \verbatim
-> dot -Tjpg </path/to/workflow/dot/file> -o example_workflow.jpg
+> dot -Tjpg sbl-vorlume-pdb__workflow.dot -o example_workflow.jpg
 \endverbatim
 
 \li <em>--log</em> : a tag redirecting the standard output of the
-application on to a plain text file. The name of this file is always
-terminated by __log.
+program on to a plain text file. The name of this file is always
+terminated by __log .
 
 \li <em>--verbose</em> : a tag for dumping the high level statistics
 associated to the different calculations and the details on the run of
-the application such as which module is currently running or the time
+the program such as which module is currently running or the time
 spend in the calculations in a module. Usually, nothing is printed if
 the verbose tag is not set.
 
@@ -260,50 +107,62 @@ green, and the report steps in blue.
 
 \li <em>--directory-output</em> \</path/to/output/directory\> : an
 option for indicating the directory that will contain the output files
-of the application. By default, it is the current directory. Note that
+of the program. By default, it is the current directory. Note that
 the input path has to correspond to an existing directory.
 
 \li <em>--output-prefix</em> [prefix] : an option for prefixing all
 the output files in a personalized manner. If not specified, all the
 output files will be prefixed only by the name of the
-application. However, when the same application is run multiple times,
+program. However, when the same program is run multiple times,
 it could be necessary to identify to which run a file is
 associated. When using the option <em>--output-prefix</em> without any
-argument, a prefix composed by the name of the application and all
+argument, a prefix composed by the name of the program and all
 options used that may change the calculations is automatically
 generated. If an input prefix is given, all the output files will be
 prefixed only by this input prefix. Note that if the input prefix is
 "IMPLICIT", the effect will be the same as using the option without
 any argument.
 
+\li <em>--uid</em> : the option <em>--output-prefix</em> may be not
+enough for specifying a unique prefix for the files. For example, if a
+program has to be run several times with the exact same options, there
+is a risk that the output files will be overwritten. This option
+allows to add a suffix that uniquely identifies a run of a program. It
+is composed by the date and the time (at a millisecond scale) of the
+execution of the program.
+
+\anchor fig-example-workflow 
+
+\dotfile "sbl-vorlume-pdb__workflow.dot" 
+
 \section end-use-tuto-applis-post Visualization and Post-processing
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-Most of the programs from the \SBL applications produce XML files and
-/ or visualization files for standard software. This section shows how
-to process these files:
+Most of the programs from the \SBLA produce XML files and / or
+visualization files for standard software. This section shows how to
+process these files:
 
 \li in section \ref end-use-tuto-applis-post-PALSE for using
 \sbl_ref_package{PALSE} scripts for parsing XML files and reporting
 specific statistics,
 
 \li in section \ref end-use-tuto-applis-post-VMD and \ref
-end-use-tuto-applis-post-pymol for visualizing the 3D outputs of an
-application,
+end-use-tuto-applis-post-pymol for visualizing the 3D outputs of a
+program,
 
 \li in section \ref end-use-tuto-applis-post-graphviz for visualizing
-output graphs of an application.
+output graphs of a program.
 
 \subsection end-use-tuto-applis-post-PALSE PALSE (XML easy parsing)
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-The XML output files of programs of \SBL applications can be parsed
-easily using the package \sbl_ref_package{PALSE} : it is a python package
-for loading XML files having the same hierarchy of tags, and
-collecting selected data with the possibility to use some graphical
-and statistical tools (2D plots, histograms, etc...). Using
-\sbl_ref_package{PALSE} reduces a possibly long python script for analyzing
-the results to few lines.
+The XML output files of the \SBL programs can be parsed easily using
+the package \sbl_ref_package{PALSE} : it is a python package for
+loading XML files having the same hierarchy of tags, and collecting
+selected data with the possibility to use some graphical and
+statistical tools (2D plots, histograms, etc...). Using
+\sbl_ref_package{PALSE} reduces a possibly long python script for
+analyzing the results to few lines.
 
 A description of the package and an explanation on how to use it is
 provided in the user manual of \sbl_ref_package{PALSE}.
@@ -312,25 +171,24 @@ provided in the user manual of \sbl_ref_package{PALSE}.
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 
-<b> Visual Molecular Dynamics (VMD) </b> The program <a
-href="http://www.ks.uiuc.edu/Research/vmd/"> VMD</a> is used to
-visualize various output results, be they collections of atoms
-extracted from PDB files, or geometric constructions related to the
-particular problem being solved (molecular interfaces, binding
-patches, coarse-grain approximations, etc). The vizualisation state
-format of VMD is used for storing the output. Note that two categories
-of objects are printed in a VMD output file:
+The program \VMD is used to visualize various output results, be they
+collections of atoms extracted from PDB files, or geometric
+constructions related to the particular problem being solved
+(molecular interfaces, binding patches, coarse-grain approximations,
+etc). The vizualisation state format of \VMD is used for storing the
+output. Note that two categories of objects are printed in a \VMD
+output file:
 
 \li objects containing atoms directly loaded from a PDB file. These objects are amenable
-to the usual coloring and selection mechanisms provided by VMD.
+to the usual coloring and selection mechanisms provided by \VMD .
 
 \li objects containing simple primitives (balls, line segments,
-polygons, etc) provided by VMD.
+polygons, etc) provided by \VMD .
 
 Note that in representing atoms with balls, several sets of radii may
 be used:
 
-\li van der Waals radii provided by VMD (based on the element type);
+\li van der Waals radii provided by \VMD (based on the element type);
 
 \li group radii,   as defined in section  \ref def-atomic-radii;
 
@@ -342,8 +200,8 @@ This multiplicity of choices imposes a specific processing to
 visualize an atom in its expanded solvent accessible
 representation. Consider for example \sbl_eql{C_{\alpha}} carbons to be
 visualized, upon being viewed identified by an application such as
-\sfmintervor or \sfmpatchencoding. The visualization instructions dumped by the
-application (\sfmintervor or \sfmpatchencoding) into the VMD file to be loaded by
+\sfmintervor or \sfmpatchencoding. The visualization instructions dumped by a
+program (from \sfmintervor or \sfmpatchencoding) into the \VMD file to be loaded by
 <em> Load state</em>, are as follows:
 
 \verbatim
@@ -354,32 +212,44 @@ $sel set radius 3.1
 The first line creates a selection with the proper atoms. The second
 one sets the proper radius, by adding the radius of a water probe to
 the group radius of a \sbl_eql{C_{\alpha}} atom. Note that this latter
-radius comes from the application itself (to be precise, from the
-package \sbl_ref_package{ParticleAnnotator}), rather than from VMD.
+radius comes from the program itself (to be precise, from the
+package \sbl_ref_package{ParticleAnnotator}), rather than from \VMD .
 
-Note also that using the loading state option of VMD may take a lot of
-time for loading our visualization state files, and particularly when
-these files contain geometric objects rather than selections. In order
-to speed-up the process, the \SBL library provides a VMD plugin called
-fast-load that can be found in the git repository, in the sub-directory
-<em>scripts/vmd</em>.
+\toblue{check the following}
 
-\subsection end-use-tuto-applis-post-pymol PyMOL
+The \SBL library also provides a number of plugins for \VMD that can
+be automatically installed as specified in section \ref
+install-advanced-vmd . Two important plugins are:
+
+\li Fast Load : upload visualization state files a lot faster than the
+load option. This is mandatory for the output \VMD files from programs
+of the \SBL library that may be very long to be
+uploaded.
+
+\li Atomic Group Radii : modify the radii of the atoms of the current
+molecule. The \SBL library use specific radii for the atoms: if
+default radii are used, this plugin set by default the same radii,
+otherwise it uploads new radii from a given file. It is also possible
+to add a constant value to all radii, e.g 1.4 \sbl_eql{\AA} for the
+SAS model.
+
+
+\subsection end-use-tuto-applis-post-pymol PyMOL (Python Based Molecular Visualization System)
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 \todo the code is not yet prepared
 
-<b> PyMOL </b> The program <a href="http://www.pymol.org/"> PyMOL</a>
-is a molecular visualization system on an open-source foundation.  See
-<a href="http://pymol.sourceforge.net/newman/user/toc.html/"> PyMOL
-User manuals </a> for more details. 
+The program \PyMOL is a molecular visualization system on an
+open-source foundation.  See <a
+href="http://pymol.sourceforge.net/newman/user/toc.html/"> PyMOL user
+manuals </a> for more details.
 
-\sbl_begin{blue} Usually, one can choose in between VMD or PyMOL for
+\sbl_begin{blue} Usually, one can choose in between \VMD or \PyMOL for
 the output format of visualization files, and both are used in the
-same way. The visualization files for PyMOL are python scripts that
-can be run directly from PyMOL. As mentioned in the section \ref
+same way. The visualization files for \PyMOL are python scripts that
+can be run directly from \PyMOL. As mentioned in the section \ref
 end-use-tuto-applis-post-VMD, the radii of the atoms may be adjusted,
-depending on the application. In PyMOL, this action corresponds to
+depending on the program. In \PyMOL, this action corresponds to
 make a selection of all the atoms sharing the same radius, and to set
 to the new radius associated to the selection:
 
@@ -400,15 +270,14 @@ radii, and the last operation removes the selection.
 \subsection end-use-tuto-applis-post-graphviz Graphviz (Graph visualization)
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-<a href="http://www.graphviz.org/">Graphviz</a> is a graph
-visualization software especially useful to plot <a
-href="http://www.graphviz.org/Gallery.php">various types of diagrams
-</a>. Input files follow the <em>dot</em> file format, and different
-programs allow to generate pictures of the graphs such as <em>dot</em>
-(for a hierarchical embedding), <em>circo</em> (for a circular
-embedding), etc...  The <em>dot</em> file format is used in our \SBLA
-when an output is a graph, and in particular for visualizing the
-workflow of an application.
+\Graphviz is a graph visualization software especially useful to plot
+<a href="http://www.graphviz.org/Gallery.php">various types of
+diagrams </a>. Input files follow the <em>dot</em> file format, and
+different programs allow to generate pictures of the graphs such as
+<em>dot</em> (for a hierarchical embedding), <em>circo</em> (for a
+circular embedding), etc...  The <em>dot</em> file format is used in
+our \SBLA when an output is a graph, or for visualizing the workflow
+of an application.
 
 
 */
