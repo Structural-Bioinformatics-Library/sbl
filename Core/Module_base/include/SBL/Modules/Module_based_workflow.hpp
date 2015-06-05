@@ -775,6 +775,108 @@ namespace SBL
       inline void operator()(std::ostream& out)const {
 	out << "graph [label=< <font color=\"black\"><b>Workflow</b></font> >];" << std::endl;
 	out << "graph [overlap=false];" << std::endl;
+
+	//Draw the legend
+	out << "subgraph cluster_Legend" << std::endl;
+	out << "{" << std::endl;
+	out << "graph [label=< <font color=\"black\"><i>Legend</i></font> >, color=gray];" << std::endl;
+
+	//legend for start vertex
+	out << "l0Out[style=invis];" << std::endl;
+	out << "l0[fontsize=10, label=< <font color=\"black\"><b>Start</b><br/><i>--optional-module</i></font> >, shape=diamond, style=filled];" << std::endl;
+	out << "{rank=same l0 l0Out};" << std::endl;
+	out << "l0 -> l0Out[fontsize=10, label=< <font color=\"black\"><i>first module</i></font> >];" << std::endl;
+
+	//legend for end vertex
+	out <<  "l1[fontsize=10, label=< <font color=\"black\"><b>End</b></font> >, shape=diamond, style=filled];" << std::endl;
+	out << "l1In[style=invis];" << std::endl;
+	out <<  "{rank=same l1 l1In};" << std::endl;
+	out << "l1In -> l1 [fontsize=10, label=< <font color=\"black\"><i>report module</i></font> >];" << std::endl;
+
+	out << "l0 -> l1 [style=invis];" << std::endl;
+
+	//legend for modules, if any
+	std::string last_vertex_name = "l1";
+	if(this->m_self->m_optional_modules_tags.size() != this->m_self->m_step_names.size())
+	  {
+	    out <<  "l2Out[style=invis];" << std::endl;
+	    out <<  "l2[fontsize=10, label=< <font color=\"black\"><b>Module</b><br/><i>--module-option</i></font> >, shape=ellipse];" << std::endl;
+	    out <<  "l2In[style=invis];" << std::endl;
+	    out <<  "{rank=same l2 l2In l2Out};" << std::endl;
+	    out <<  "l2In -> l2[fontsize=10, label=< <font color=\"black\"><i>Input</i></font> >];" << std::endl;
+	    out <<  "l2 -> l2Out[fontsize=10, label=< <font color=\"black\"><i>Output</i></font> >];" << std::endl;
+	    out <<  last_vertex_name << " -> l2[style=invis];" << std::endl;
+	    last_vertex_name = "l2";
+	  }
+
+	//legend for optional modules, if any
+	if(!this->m_self->m_optional_modules_tags.empty())
+	  {
+	    out <<  "l3Out[style=invis];" << std::endl;
+	    out <<  "l3[fontsize=10, label=< <font color=\"black\"><b>Optional module</b><br/><i>--module-option</i></font> >, shape=ellipse, style=dashed];" << std::endl;
+	    out <<  "l3In[style=invis];" << std::endl;
+	    out <<  "{rank=same l3 l3In l3Out};" << std::endl;
+	    out <<  "l3In -> l3[fontsize=10, label=< <font color=\"black\"><i>Input</i></font> >];" << std::endl;
+	    out <<  "l3 -> l3Out[fontsize=10, label=< <font color=\"black\"><i>Output</i></font> >];" << std::endl;
+	    out <<  last_vertex_name << " -> l3[style=invis];" << std::endl;
+	    last_vertex_name = "l3";
+	  }
+
+	//legend for collections of modules, if any
+	bool has_collection = false;
+	for(typename Workflow_graph_traits::vertex_iterator 
+	      it = boost::vertices(this->m_self->m_graph).first; it != boost::vertices(this->m_self->m_graph).second && !has_collection; it++)
+	  if(this->m_self->is_modules_collection_vertex(*it))
+	    has_collection = true;
+	if(has_collection)
+	  {
+	    out <<  "l4Out[style=invis];" << std::endl;
+	    out <<  "l4[fontsize=10, label=< <font color=\"black\"><b>Modules Collection</b><br/><i>--module-option</i></font> >, shape=ellipse, style=tripleoctagon];" << std::endl;
+	    out <<  "l4In[style=invis];" << std::endl;
+	    out <<  "{rank=same l4 l4In l4Out};" << std::endl;
+	    out <<  "l4In -> l4[fontsize=10, label=< <font color=\"black\"><i>Input</i></font> >];" << std::endl;
+	    out <<  "l4 -> l4Out[fontsize=10, label=< <font color=\"black\"><i>Output</i></font> >];" << std::endl;
+	    out <<  last_vertex_name << " -> l4[style=invis];" << std::endl;
+	    last_vertex_name = "l4";
+	  }
+	
+	//legend for logical operators, if any
+	bool has_logical_operator = false;
+	for(typename Workflow_graph_traits::vertex_iterator 
+	      it = boost::vertices(this->m_self->m_graph).first; it != boost::vertices(this->m_self->m_graph).second && !has_collection; it++)
+	  if(this->m_self->is_logical_module_vertex(*it))
+	    has_logical_operator = true;
+	if(has_logical_operator)
+	  {
+	    out <<  "l5Ina[style=invis];" << std::endl;
+	    out <<  "l5Inb[style=invis];" << std::endl;
+	    out <<  "l6Ina[style=invis];" << std::endl;
+	    out <<  "l6Inb[style=invis];" << std::endl;
+	    out <<  "{rank=same l5Ina l5Inb l6Ina l6Inb};" << std::endl;
+
+	    out <<  last_vertex_name << " -> l5Ina [style=invis];" << std::endl;
+	    out <<  last_vertex_name << " -> l5Inb [style=invis];" << std::endl;
+	    out <<  last_vertex_name << " -> l6Ina [style=invis];" << std::endl;
+	    out <<  last_vertex_name << " -> l6Inb [style=invis];" << std::endl;
+
+	    out <<  "l5[fontsize=10, label=< <font color=\"black\"><b>OR</b></font> >, shape=triangle, style=filled];;" << std::endl;
+	    out <<  "l6[fontsize=10, label=< <font color=\"black\"><b>AND</b></font> >, shape=triangle, style=filled];;" << std::endl;
+	    out <<  "{rank=same l5 l6};" << std::endl;
+	    out <<  "l5Ina -> l5;" << std::endl;
+	    out <<  "l5Inb -> l5;" << std::endl;
+	    out <<  "l6Ina -> l6;" << std::endl;
+	    out <<  "l6Inb -> l6;" << std::endl;
+
+	    out <<  "l5Out [style=invis];" << std::endl;
+	    out <<  "l6Out [style=invis];" << std::endl;
+
+	    out <<  "l5 -> l5Out;" << std::endl;
+	    out <<  "l6 -> l6Out;" << std::endl;
+	  }
+
+	out <<  "}" << std::endl;
+
+	
       }
     };//end class Graph_property_label_writer
 

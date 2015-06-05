@@ -79,7 +79,7 @@
 
    From a topological standpoint, the primitive bicolor and mediated
    interfaces are so-called manifold interfaces 
-   \cite fc:intervor-algos-cazals06 . In a nutshell, this means that in a
+   \cite mmmii-10 . In a nutshell, this means that in a
    triangle of the Delaunay triangulation, as most two edges contribute
    to this primitive interface. Note that the primitive tricolor
    interface is not manifold.
