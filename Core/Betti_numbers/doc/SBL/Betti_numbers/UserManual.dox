@@ -30,7 +30,7 @@ provides functors for computing the Betti numbers of a graph, of a 3D
 weighted \sbl_eql{\alpha}-complex or of the union of a family of 3D
 balls.
 
-\section sec-Betti_numbers-funct Algorithms
+\section sec-Betti_numbers-algos Algorithms
 
 The computation of Betti numbers is performed using the incremental algorithm from
 \cite de-iabns-93 , on the \sbl_eql{\alpha}-complex of the union of balls.
@@ -60,7 +60,7 @@ as input a graph, and returns a Boost tuple of two numbers, namely
 
 See \ref sec-Betti_numbers-examples-graph for an example.
 
-\subsection sec-Betti_numbers-funct-graph Betti numbers for 3D weighted alpha-complex
+\subsection sec-Betti_numbers-funct-acomplex Betti numbers for 3D weighted alpha-complex
 
 In order to compute the Betti numbers of a 3D weighted
 \sbl_eql{\alpha}-complex, a Union-Find algorithm is also used over the

@@ -82,7 +82,7 @@ We now focus on the general options and describe their use:
     containing the graph of the workflow. For example, generating the
     JPEG image file example_workflow.jpg from the workflow dot file of
     the program \latex{vorlumeEP} is done as follows --
-    see Fig. \ref fig-example-workflow  for the output graph:
+    see Fig. \ref fig-example-vorlume-workflow  for the output graph:
 
 \verbatim
 > dot -Tjpg sbl-vorlume-pdb__workflow.dot -o example_workflow.jpg
@@ -131,7 +131,7 @@ allows to add a suffix that uniquely identifies a run of a program. It
 is composed by the date and the time (at a millisecond scale) of the
 execution of the program.
 
-\anchor fig-example-workflow 
+\anchor fig-example-vorlume-workflow 
 
 \dotfile "sbl-vorlume-pdb__workflow.dot" 
 
