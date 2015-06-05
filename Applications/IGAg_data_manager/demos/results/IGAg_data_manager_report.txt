@@ -1,0 +1,5591 @@
+852 files submitted. Processed: 580 out of 852 found
+657 complexes were extracted
+
+
+## Special exceptions:
+##############################
+# Exception type Counts:
+    Blocking_exception: 272
+# Exception type Counts per file:
+    Blocking_exception: 272
+# Files with at least one exception: 272
+
+## Parsing exceptions:
+##############################
+# Exception type Counts:
+    Proteolytic_label_exception: 315
+    Chain_description_exception: 211
+    Regexp_exception: 33
+# Exception type Counts per file:
+    Proteolytic_label_exception: 170
+    Chain_description_exception: 99
+    Regexp_exception: 18
+# Files with at least one exception: 190
+# Regexp comment count:
+    <Chain ID block: Missing_chain_description>: 1
+    <Receptor_block: Missing_receptor_chain_id_header>: 14
+    <Receptor block: Missing_receptor_chain_id_values>: 18
+# Regexp comment count per file:
+    <Chain ID block: Missing_chain_description>: 1
+    <Receptor_block: Missing_receptor_chain_id_header>: 8
+    <Receptor block: Missing_receptor_chain_id_values>: 9
+
+#%%%%%%%%%%%%%%%%%%%%%%%%%%%
+## Summary per file:
+#IMGT-3K3Q.pdb
+Proteolytic_label_exception: unknown receptor label <(VH)>
+--
+ 
+#IMGT-3EOB.pdb
+Proteolytic_label_exception: unknown receptor label <(INTEGRIN-ALPHA-L)>
+Proteolytic_label_exception: unknown receptor label <(INTEGRIN-ALPHA-L)>
+--
+Chain_description_exception: unknown chain label <INTEGRIN-ALPHA-L>
+Chain_description_exception: unknown chain label <INTEGRIN-ALPHA-L>
+--
+ 
+#IMGT-2VDN.pdb
+Proteolytic_label_exception: unknown receptor label <INTEGRIN-ALPHA-IIB_BETA-3>
+--
+Chain_description_exception: unknown chain label <1C-LIKE>
+Chain_description_exception: unknown chain label <1C-LIKE>
+--
+ 
+#IMGT-1I7Z.pdb
+Regexp_exception. Diagnosis: Comment: Receptor_block: Missing_receptor_chain_id_header. line 298.
+    expected like: REMARK 410 Chain ID
+    read: REMARK 410 1i7z_C,1i7z_D
+Regexp_exception. Diagnosis: Comment: Receptor_block: Missing_receptor_chain_id_header. line 308.
+    expected like: REMARK 410 Chain ID
+    read: REMARK 410 1i7z_A,1i7z_B
+--
+ 
+#IMGT-3B5G.pdb
+Proteolytic_label_exception: unknown receptor label <(V-LAMBDA)>
+Proteolytic_label_exception: unknown receptor label <(V-LAMBDA)>
+--
+ 
+#IMGT-2B2X.pdb
+Proteolytic_label_exception: unknown receptor label <(INTEGRIN-ALPHA-1)>
+Proteolytic_label_exception: unknown receptor label <(INTEGRIN-ALPHA-1)>
+--
+Chain_description_exception: unknown chain label <1C-LIKE>
+Chain_description_exception: unknown chain label <1C-LIKE>
+--
+ 
+#IMGT-1L6X.pdb
+Proteolytic_label_exception: unknown receptor label <(CH2-CH3)>
+--
+ 
+#IMGT-1MCK.pdb
+Proteolytic_label_exception: unknown receptor label <(L-LAMBDA)>
+Proteolytic_label_exception: unknown receptor label <(L-LAMBDA)>
+--
+ 
+#IMGT-1ZV5.pdb
+Proteolytic_label_exception: unknown receptor label <(VH)>
+--
+ 
+#IMGT-3K1K.pdb
+Proteolytic_label_exception: unknown receptor label <(VH)>
+Proteolytic_label_exception: unknown receptor label <(VH)>
+--
+ 
+#IMGT-2ZNW.pdb
+Proteolytic_label_exception: unknown receptor label <SCFV-KAPPA-HEAVY>
+Proteolytic_label_exception: unknown receptor label <SCFV-KAPPA-HEAVY>
+--
+Chain_description_exception: unknown chain label <SCFV-KAPPA-HEAVY>
+Chain_description_exception: unknown chain label <SCFV-KAPPA-HEAVY>
+--
+ 
+#IMGT-2GHW.pdb
+Regexp_exception. Diagnosis: Comment: Receptor block: Missing_receptor_chain_id_values. line 401.
+    expected like: REMARK 410 1yej_H,1yej_L,...
+    read: REMARK 410 2ghw_B
+Regexp_exception. Diagnosis: Comment: Receptor block: Missing_receptor_chain_id_values. line 412.
+    expected like: REMARK 410 1yej_H,1yej_L,...
+    read: REMARK 410 2ghw_D
+--
+ 
+#IMGT-2I26.pdb
+Proteolytic_label_exception: unknown receptor label <(VH_VH)>
+Proteolytic_label_exception: unknown receptor label <(VH)>
+Proteolytic_label_exception: unknown receptor label <(VH)>
+--
+ 
+#IMGT-2X89.pdb
+Proteolytic_label_exception: unknown receptor label <(B2M_B2M)>
+Proteolytic_label_exception: unknown receptor label <(B2M_B2M)>
+Proteolytic_label_exception: unknown receptor label <(VH)>
+Proteolytic_label_exception: unknown receptor label <(VH)>
+Proteolytic_label_exception: unknown receptor label <(VH)>
+Proteolytic_label_exception: unknown receptor label <(B2M_B2M)>
+Proteolytic_label_exception: unknown receptor label <(B2M_B2M)>
+--
+Chain_description_exception: unknown chain label <B2M>
+Chain_description_exception: unknown chain label <B2M>
+Chain_description_exception: unknown chain label <B2M>
+Chain_description_exception: unknown chain label <B2M>
+--
+ 
+#IMGT-2ARJ.pdb
+Proteolytic_label_exception: unknown receptor label <1V-LIKE_1V-LIKE>
+--
+Chain_description_exception: unknown chain label <1V-LIKE>
+Chain_description_exception: unknown chain label <1V-LIKE>
+--
+ 
+#IMGT-2VOL.pdb
+Proteolytic_label_exception: unknown receptor label <(CH2-CH3)>
+--
+ 
+#IMGT-1JP5.pdb
+Proteolytic_label_exception: unknown receptor label <SCFV-KAPPA-HEAVY>
+Proteolytic_label_exception: unknown receptor label <SCFV-KAPPA-HEAVY>
+--
+Chain_description_exception: unknown chain label <SCFV-KAPPA-HEAVY>
+Chain_description_exception: unknown chain label <SCFV-KAPPA-HEAVY>
+--
+ 
+#IMGT-2NY1.pdb
+Proteolytic_label_exception: unknown receptor label <1V-1C-LIKE>
+--
+Chain_description_exception: unknown chain label <1V-1C-LIKE>
+--
+ 
+#IMGT-1E4K.pdb
+Proteolytic_label_exception: unknown receptor label <2C-LIKE>
+--
+Chain_description_exception: unknown chain label <2C-LIKE>
+--
+ 
+#IMGT-2P4A.pdb
+Proteolytic_label_exception: unknown receptor label <(VH)>
+Proteolytic_label_exception: unknown receptor label <(VH)>
+--
+ 
+#IMGT-3RY6.pdb
+Proteolytic_label_exception: unknown receptor label <2C-LIKE>
+--
+Chain_description_exception: unknown chain label <2C-LIKE>
+--
+ 
+#IMGT-1Y18.pdb
+Chain_description_exception: unknown chain label <1C-LIKE>
+Chain_description_exception: unknown chain label <1C-LIKE>
+Chain_description_exception: unknown chain label <1C-LIKE>
+Chain_description_exception: unknown chain label <1C-LIKE>
+--
+ 
+#IMGT-2P49.pdb
+Proteolytic_label_exception: unknown receptor label <(VH)>
+--
+ 
+#IMGT-1T6V.pdb
+Proteolytic_label_exception: unknown receptor label <(VH)>
+Proteolytic_label_exception: unknown receptor label <(VH)>
+--
+ 
+#IMGT-1JTO.pdb
+Proteolytic_label_exception: unknown receptor label <(VH)>
+Proteolytic_label_exception: unknown receptor label <(VH)>
+--
+ 
+#IMGT-3B9K.pdb
+Proteolytic_label_exception: unknown receptor label <1V-LIKE_1V-LIKE>
+Proteolytic_label_exception: unknown receptor label <1V-LIKE_1V-LIKE>
+--
+Chain_description_exception: unknown chain label <1V-LIKE>
+Chain_description_exception: unknown chain label <1V-LIKE>
+Chain_description_exception: unknown chain label <1V-LIKE>
+Chain_description_exception: unknown chain label <1V-LIKE>
+--
+ 
+#IMGT-1TY3.pdb
+Proteolytic_label_exception: unknown receptor label <(B-Propeller_PSI-Hybrid-1-BETA-1-Hybrid-2)>
+--
+Chain_description_exception: unknown chain label <B-Propeller>
+Chain_description_exception: unknown chain label <PSI-Hybrid-1-BETA-1-Hybrid-2>
+--
+ 
+#IMGT-2VYR.pdb
+Proteolytic_label_exception: unknown receptor label <(VH)>
+Proteolytic_label_exception: unknown receptor label <(VH)>
+Proteolytic_label_exception: unknown receptor label <(VH)>
+Proteolytic_label_exception: unknown receptor label <(VH)>
+Proteolytic_label_exception: unknown receptor label <(VH)>
+Proteolytic_label_exception: unknown receptor label <(VH)>
+Proteolytic_label_exception: unknown receptor label <(VH)>
+Proteolytic_label_exception: unknown receptor label <(VH)>
+--
+ 
+#IMGT-1MCS.pdb
+Proteolytic_label_exception: unknown receptor label <(L-LAMBDA)>
+Proteolytic_label_exception: unknown receptor label <(L-LAMBDA)>
+--
+ 
+#IMGT-1FC2.pdb
+Proteolytic_label_exception: unknown receptor label <(CH2-CH3)>
+--
+ 
+#IMGT-3QXU.pdb
+Proteolytic_label_exception: unknown receptor label <(VH)>
+Proteolytic_label_exception: unknown receptor label <(VH)>
+Proteolytic_label_exception: unknown receptor label <(VH)>
+Proteolytic_label_exception: unknown receptor label <(VH)>
+--
+ 
+#IMGT-3EOA.pdb
+Proteolytic_label_exception: unknown receptor label <(INTEGRIN-ALPHA-L)>
+Proteolytic_label_exception: unknown receptor label <(INTEGRIN-ALPHA-L)>
+--
+Chain_description_exception: unknown chain label <INTEGRIN-ALPHA-L>
+Chain_description_exception: unknown chain label <INTEGRIN-ALPHA-L>
+--
+ 
+#IMGT-1NFD.pdb
+Proteolytic_label_exception: unknown receptor label <(V-KAPPA-C-LAMBDA_VH-CH1)>
+Proteolytic_label_exception: unknown receptor label <(V-KAPPA-C-LAMBDA_VH-CH1)>
+Proteolytic_label_exception: unknown receptor label <TR-ALPHA_BETA-1>
+Proteolytic_label_exception: unknown receptor label <TR-ALPHA_BETA-1>
+--
+Chain_description_exception: unknown chain label <1C-LIKE>
+Chain_description_exception: unknown chain label <1C-LIKE>
+Chain_description_exception: unknown chain label <TR-ALPHA>
+Chain_description_exception: unknown chain label <TR-BETA-1>
+Chain_description_exception: unknown chain label <TR-ALPHA>
+Chain_description_exception: unknown chain label <TR-BETA-1>
+--
+ 
+#IMGT-1I1A.pdb
+Proteolytic_label_exception: unknown receptor label <MH1-ALPHA-LIKE_B2M>
+Proteolytic_label_exception: unknown receptor label <FC-GAMMA-2A>
+--
+Chain_description_exception: unknown chain label <I-ALPHA-LIKE>
+Chain_description_exception: unknown chain label <B2M>
+--
+ 
+#IMGT-3BD4.pdb
+Proteolytic_label_exception: unknown receptor label <(V-KAPPA)>
+Proteolytic_label_exception: unknown receptor label <(V-KAPPA)>
+--
+ 
+#IMGT-3K74.pdb
+Proteolytic_label_exception: unknown receptor label <(VH)>
+--
+ 
+#IMGT-3ETB.pdb
+Proteolytic_label_exception: unknown receptor label <SCFV-KAPPA-HEAVY>
+Proteolytic_label_exception: unknown receptor label <SCFV-KAPPA-HEAVY>
+Proteolytic_label_exception: unknown receptor label <SCFV-KAPPA-HEAVY>
+Proteolytic_label_exception: unknown receptor label <SCFV-KAPPA-HEAVY>
+--
+Chain_description_exception: unknown chain label <SCFV-KAPPA-HEAVY>
+Chain_description_exception: unknown chain label <SCFV-KAPPA-HEAVY>
+Chain_description_exception: unknown chain label <SCFV-KAPPA-HEAVY>
+Chain_description_exception: unknown chain label <SCFV-KAPPA-HEAVY>
+--
+ 
+#IMGT-1MCB.pdb
+Proteolytic_label_exception: unknown receptor label <(L-LAMBDA)>
+Proteolytic_label_exception: unknown receptor label <(L-LAMBDA)>
+--
+ 
+#IMGT-1W72.pdb
+Proteolytic_label_exception: unknown receptor label <MH1-ALPHA_B2M>
+Proteolytic_label_exception: unknown receptor label <MH1-ALPHA_B2M>
+--
+Chain_description_exception: unknown chain label <I-ALPHA>
+Chain_description_exception: unknown chain label <B2M>
+Chain_description_exception: unknown chain label <I-ALPHA>
+Chain_description_exception: unknown chain label <B2M>
+--
+ 
+#IMGT-2VDO.pdb
+Proteolytic_label_exception: unknown receptor label <INTEGRIN-ALPHA-IIB_BETA-3>
+--
+Chain_description_exception: unknown chain label <1C-LIKE>
+Chain_description_exception: unknown chain label <1C-LIKE>
+--
+ 
+#IMGT-3K7U.pdb
+Proteolytic_label_exception: unknown receptor label <(VH)>
+--
+ 
+#IMGT-3V4V.pdb
+Proteolytic_label_exception: unknown receptor label <RPI-integrin>
+Proteolytic_label_exception: unknown receptor label <RPI-integrin>
+--
+Chain_description_exception: unknown chain label <1C-LIKE>
+Chain_description_exception: unknown chain label <1C-LIKE>
+Chain_description_exception: unknown chain label <1C-LIKE>
+Chain_description_exception: unknown chain label <1C-LIKE>
+--
+ 
+#IMGT-1RJC.pdb
+Proteolytic_label_exception: unknown receptor label <(VH)>
+--
+ 
+#IMGT-4FFY.pdb
+Proteolytic_label_exception: unknown receptor label <(VH)>
+--
+ 
+#IMGT-2VDP.pdb
+Proteolytic_label_exception: unknown receptor label <INTEGRIN-ALPHA-IIB_BETA-3>
+--
+Chain_description_exception: unknown chain label <1C-LIKE>
+Chain_description_exception: unknown chain label <1C-LIKE>
+--
+ 
+#IMGT-1OP9.pdb
+Proteolytic_label_exception: unknown receptor label <(VH)>
+--
+ 
+#IMGT-1T83.pdb
+Proteolytic_label_exception: unknown receptor label <2C-LIKE>
+--
+Chain_description_exception: unknown chain label <2C-LIKE>
+--
+ 
+#IMGT-1MCH.pdb
+Proteolytic_label_exception: unknown receptor label <(L-LAMBDA)>
+Proteolytic_label_exception: unknown receptor label <(L-LAMBDA)>
+--
+ 
+#IMGT-2NY6.pdb
+Proteolytic_label_exception: unknown receptor label <1V-1C-LIKE>
+--
+Chain_description_exception: unknown chain label <1V-1C-LIKE>
+--
+ 
+#IMGT-3HI6.pdb
+Proteolytic_label_exception: unknown receptor label <(INTEGRIN-ALPHA-L)>
+Proteolytic_label_exception: unknown receptor label <(INTEGRIN-ALPHA-L)>
+--
+Chain_description_exception: unknown chain label <1C-LIKE>
+Chain_description_exception: unknown chain label <1C-LIKE>
+--
+ 
+#IMGT-2VDR.pdb
+Proteolytic_label_exception: unknown receptor label <INTEGRIN-ALPHA-IIB_BETA-3>
+--
+Chain_description_exception: unknown chain label <1C-LIKE>
+Chain_description_exception: unknown chain label <1C-LIKE>
+--
+ 
+#IMGT-3LRG.pdb
+Proteolytic_label_exception: unknown receptor label <(V-LAMBDA)>
+Proteolytic_label_exception: unknown receptor label <(V-LAMBDA)>
+--
+ 
+#IMGT-1OAX.pdb
+Proteolytic_label_exception: unknown receptor label <(V-LAMBDA)>
+Proteolytic_label_exception: unknown receptor label <(V-LAMBDA)>
+--
+ 
+#IMGT-3JWO.pdb
+Proteolytic_label_exception: unknown receptor label <Species>
+--
+Chain_description_exception: unknown chain label <1V-1C-LIKE>
+--
+ 
+#IMGT-1MCL.pdb
+Proteolytic_label_exception: unknown receptor label <(L-LAMBDA)>
+Proteolytic_label_exception: unknown receptor label <(L-LAMBDA)>
+--
+ 
+#IMGT-3H9Y.pdb
+Proteolytic_label_exception: unknown receptor label <(CH3-CH4)>
+Proteolytic_label_exception: unknown receptor label <(CH3-CH4)>
+Proteolytic_label_exception: unknown receptor label <(CH3-CH4)>
+--
+Chain_description_exception: unknown chain label <CH3-CH4>
+Chain_description_exception: unknown chain label <CH3-CH4>
+Chain_description_exception: unknown chain label <CH3-CH4>
+--
+ 
+#IMGT-1IGY.pdb
+Proteolytic_label_exception: unknown receptor label <IG-GAMMA-1_KAPPA>
+Proteolytic_label_exception: unknown receptor label <IG-GAMMA-1_KAPPA>
+--
+Chain_description_exception: unknown chain label <1C-LIKE>
+Chain_description_exception: unknown chain label <1C-LIKE>
+--
+ 
+#IMGT-3V4P.pdb
+Proteolytic_label_exception: unknown receptor label <RPI-integrin>
+Proteolytic_label_exception: unknown receptor label <RPI-integrin>
+--
+Chain_description_exception: unknown chain label <1C-LIKE>
+Chain_description_exception: unknown chain label <1C-LIKE>
+Chain_description_exception: unknown chain label <1C-LIKE>
+Chain_description_exception: unknown chain label <1C-LIKE>
+--
+ 
+#IMGT-1ZVY.pdb
+Proteolytic_label_exception: unknown receptor label <(VH)>
+--
+ 
+#IMGT-1G9N.pdb
+Proteolytic_label_exception: unknown receptor label <1V-1C-LIKE>
+--
+Chain_description_exception: unknown chain label <1V-1C-LIKE>
+--
+ 
+#IMGT-2XZC.pdb
+Proteolytic_label_exception: unknown receptor label <(V-LAMBDA-C-KAPPA_VH-CH1)>
+--
+Chain_description_exception: unknown chain label <1C-LIKE>
+--
+ 
+#IMGT-1FNS.pdb
+Proteolytic_label_exception: unknown receptor label <Protein>
+--
+Chain_description_exception: unknown chain label <I-DOMAIN>
+--
+ 
+#IMGT-2KH2.pdb
+Proteolytic_label_exception: unknown receptor label <SCFV-KAPPA-HEAVY>
+--
+Chain_description_exception: unknown chain label <SCFV-KAPPA-HEAVY>
+--
+ 
+#IMGT-3K80.pdb
+Proteolytic_label_exception: unknown receptor label <(VH)>
+Proteolytic_label_exception: unknown receptor label <(VH)>
+--
+ 
+#IMGT-3EBA.pdb
+Proteolytic_label_exception: unknown receptor label <(VH)>
+--
+ 
+#IMGT-2NY5.pdb
+Proteolytic_label_exception: unknown receptor label <1V-1C-LIKE>
+--
+Chain_description_exception: unknown chain label <1V-1C-LIKE>
+--
+ 
+#IMGT-1NGX.pdb
+Regexp_exception. Diagnosis: Comment: Receptor_block: Missing_receptor_chain_id_header. line 257.
+    expected like: REMARK 410 Chain ID
+    read: REMARK 410 1ngx_A,1ngx_B
+Regexp_exception. Diagnosis: Comment: Receptor_block: Missing_receptor_chain_id_header. line 277.
+    expected like: REMARK 410 Chain ID
+    read: REMARK 410 1ngx_H,1ngx_L
+--
+ 
+#IMGT-1MCQ.pdb
+Proteolytic_label_exception: unknown receptor label <(L-LAMBDA)>
+Proteolytic_label_exception: unknown receptor label <(L-LAMBDA)>
+--
+ 
+#IMGT-2NXY.pdb
+Proteolytic_label_exception: unknown receptor label <1V-1C-LIKE>
+--
+Chain_description_exception: unknown chain label <1V-1C-LIKE>
+--
+ 
+#IMGT-1JTT.pdb
+Proteolytic_label_exception: unknown receptor label <(VH)>
+--
+ 
+#IMGT-3U79.pdb
+Proteolytic_label_exception: unknown receptor label <(V-KAPPA_V-KAPPA)>
+Proteolytic_label_exception: unknown receptor label <(V-KAPPA_V-KAPPA)>
+Proteolytic_label_exception: unknown receptor label <(V-KAPPA_V-KAPPA)>
+Proteolytic_label_exception: unknown receptor label <(V-KAPPA_V-KAPPA)>
+--
+ 
+#IMGT-1IIX.pdb
+Proteolytic_label_exception: unknown receptor label <2C-LIKE>
+--
+Chain_description_exception: unknown chain label <2C-LIKE>
+--
+ 
+#IMGT-1SVZ.pdb
+Regexp_exception. Diagnosis: Comment: Receptor block: Missing_receptor_chain_id_values. line 265.
+    expected like: REMARK 410 1yej_H,1yej_L,...
+    read: REMARK 410 1svz_A
+Regexp_exception. Diagnosis: Comment: Receptor block: Missing_receptor_chain_id_values. line 298.
+    expected like: REMARK 410 1yej_H,1yej_L,...
+    read: REMARK 410 1svz_B
+--
+Chain_description_exception: unknown chain label <SCFV-KAPPA-HEAVY>
+Chain_description_exception: unknown chain label <SCFV-KAPPA-HEAVY>
+--
+ 
+#IMGT-1G9M.pdb
+Proteolytic_label_exception: unknown receptor label <1V-1C-LIKE>
+--
+Chain_description_exception: unknown chain label <1V-1C-LIKE>
+--
+ 
+#IMGT-2ZNX.pdb
+Proteolytic_label_exception: unknown receptor label <SCFV-KAPPA-HEAVY>
+Proteolytic_label_exception: unknown receptor label <SCFV-KAPPA-HEAVY>
+--
+Chain_description_exception: unknown chain label <SCFV-KAPPA-HEAVY>
+Chain_description_exception: unknown chain label <SCFV-KAPPA-HEAVY>
+--
+ 
+#IMGT-2WQR.pdb
+Proteolytic_label_exception: unknown receptor label <1C-LIKE_1C-LIKE>
+--
+Chain_description_exception: unknown chain label <1C-LIKE>
+Chain_description_exception: unknown chain label <1C-LIKE>
+--
+ 
+#IMGT-1IIS.pdb
+Proteolytic_label_exception: unknown receptor label <2C-LIKE>
+--
+Chain_description_exception: unknown chain label <2C-LIKE>
+--
+ 
+#IMGT-1EEU.pdb
+Proteolytic_label_exception: unknown receptor label <(V-KAPPA)>
+Proteolytic_label_exception: unknown receptor label <(V-KAPPA)>
+--
+ 
+#IMGT-1I9R.pdb
+Regexp_exception. Diagnosis: Comment: Receptor_block: Missing_receptor_chain_id_header. line 263.
+    expected like: REMARK 410 Chain ID
+    read: REMARK 410 1i9r_X,1i9r_Y
+Regexp_exception. Diagnosis: Comment: Receptor_block: Missing_receptor_chain_id_header. line 273.
+    expected like: REMARK 410 Chain ID
+    read: REMARK 410 1i9r_K,1i9r_M
+Regexp_exception. Diagnosis: Comment: Receptor_block: Missing_receptor_chain_id_header. line 293.
+    expected like: REMARK 410 Chain ID
+    read: REMARK 410 1i9r_H,1i9r_L
+--
+ 
+#IMGT-1KXQ.pdb
+Proteolytic_label_exception: unknown receptor label <(VH)>
+Proteolytic_label_exception: unknown receptor label <(VH)>
+Proteolytic_label_exception: unknown receptor label <(VH)>
+Proteolytic_label_exception: unknown receptor label <(VH)>
+--
+ 
+#IMGT-2WZP.pdb
+Proteolytic_label_exception: unknown receptor label <(VH)>
+Proteolytic_label_exception: unknown receptor label <(VH)>
+Proteolytic_label_exception: unknown receptor label <(VH)>
+Proteolytic_label_exception: unknown receptor label <(VH)>
+Proteolytic_label_exception: unknown receptor label <(VH)>
+Proteolytic_label_exception: unknown receptor label <(VH)>
+--
+ 
+#IMGT-3NID.pdb
+Proteolytic_label_exception: unknown receptor label <INTEGRIN-ALPHA-IIB_BETA-3>
+Proteolytic_label_exception: unknown receptor label <INTEGRIN-ALPHA-IIB_BETA-3>
+--
+Chain_description_exception: unknown chain label <INTEGRIN-ALPHA-IIB>
+Chain_description_exception: unknown chain label <INTEGRIN-BETA-3>
+Chain_description_exception: unknown chain label <INTEGRIN-ALPHA-IIB>
+Chain_description_exception: unknown chain label <INTEGRIN-BETA-3>
+--
+ 
+#IMGT-1MVF.pdb
+Proteolytic_label_exception: unknown receptor label <(VH)>
+Proteolytic_label_exception: unknown receptor label <(VH)>
+--
+ 
+#IMGT-3GJF.pdb
+Proteolytic_label_exception: unknown receptor label <MH1-ALPHA_B2M>
+Proteolytic_label_exception: unknown receptor label <MH1-ALPHA_B2M>
+--
+Chain_description_exception: unknown chain label <I-ALPHA>
+Chain_description_exception: unknown chain label <B2M>
+Chain_description_exception: unknown chain label <I-ALPHA>
+Chain_description_exception: unknown chain label <B2M>
+--
+ 
+#IMGT-1JTP.pdb
+Proteolytic_label_exception: unknown receptor label <(VH)>
+Proteolytic_label_exception: unknown receptor label <(VH)>
+--
+ 
+#IMGT-1BZQ.pdb
+Proteolytic_label_exception: unknown receptor label <(VH)>
+Proteolytic_label_exception: unknown receptor label <(VH)>
+Proteolytic_label_exception: unknown receptor label <(VH)>
+Proteolytic_label_exception: unknown receptor label <(VH)>
+--
+ 
+#IMGT-3O2V.pdb
+Regexp_exception. Diagnosis: Comment: Receptor_block: Missing_receptor_chain_id_header. line 434.
+    expected like: REMARK 410 Chain ID
+    read: REMARK 410 3o2v_H,3o2v_L
+--
+ 
+#IMGT-2ADF.pdb
+Proteolytic_label_exception: unknown receptor label <Protein>
+--
+Chain_description_exception: unknown chain label <1C-LIKE>
+--
+ 
+#IMGT-3UPC.pdb
+Proteolytic_label_exception: unknown receptor label <(VH)>
+Proteolytic_label_exception: unknown receptor label <(VH)>
+Proteolytic_label_exception: unknown receptor label <(VH)>
+Proteolytic_label_exception: unknown receptor label <(VH)>
+Proteolytic_label_exception: unknown receptor label <(VH)>
+Proteolytic_label_exception: unknown receptor label <(VH)>
+Proteolytic_label_exception: unknown receptor label <(VH)>
+Proteolytic_label_exception: unknown receptor label <(VH)>
+Proteolytic_label_exception: unknown receptor label <(VH)>
+Proteolytic_label_exception: unknown receptor label <(VH)>
+--
+ 
+#IMGT-1G6V.pdb
+Proteolytic_label_exception: unknown receptor label <(VH)>
+--
+ 
+#IMGT-1TXV.pdb
+Proteolytic_label_exception: unknown receptor label <INTEGRIN-ALPHA-IIB_BETA-3>
+--
+Chain_description_exception: unknown chain label <INTEGRIN-ALPHA-IIB>
+Chain_description_exception: unknown chain label <INTEGRIN-BETA-3>
+--
+ 
+#IMGT-3BD3.pdb
+Proteolytic_label_exception: unknown receptor label <(V-KAPPA)>
+Proteolytic_label_exception: unknown receptor label <(V-KAPPA)>
+--
+ 
+#IMGT-1KXV.pdb
+Proteolytic_label_exception: unknown receptor label <(VH)>
+Proteolytic_label_exception: unknown receptor label <(VH)>
+--
+ 
+#IMGT-1RZK.pdb
+Proteolytic_label_exception: unknown receptor label <1V-1C-LIKE>
+--
+Chain_description_exception: unknown chain label <1V-1C-LIKE>
+--
+ 
+#IMGT-3O2D.pdb
+Proteolytic_label_exception: unknown receptor label <1V-1C-LIKE>
+--
+Chain_description_exception: unknown chain label <1V-1C-LIKE>
+--
+ 
+#IMGT-2VDL.pdb
+Proteolytic_label_exception: unknown receptor label <INTEGRIN-ALPHA-IIB_BETA-3>
+--
+Chain_description_exception: unknown chain label <1C-LIKE>
+Chain_description_exception: unknown chain label <1C-LIKE>
+--
+ 
+#IMGT-2NY3.pdb
+Proteolytic_label_exception: unknown receptor label <1V-1C-LIKE>
+--
+Chain_description_exception: unknown chain label <1V-1C-LIKE>
+--
+ 
+#IMGT-2Y7Q.pdb
+Proteolytic_label_exception: unknown receptor label <2C-LIKE>
+--
+Chain_description_exception: unknown chain label <2C-LIKE>
+--
+ 
+#IMGT-1GC1.pdb
+Proteolytic_label_exception: unknown receptor label <1V-1C-LIKE>
+--
+Chain_description_exception: unknown chain label <1V-1C-LIKE>
+--
+ 
+#IMGT-1Y0L.pdb
+Chain_description_exception: unknown chain label <1C-LIKE>
+Chain_description_exception: unknown chain label <1C-LIKE>
+Chain_description_exception: unknown chain label <1C-LIKE>
+Chain_description_exception: unknown chain label <1C-LIKE>
+--
+ 
+#IMGT-1MCF.pdb
+Proteolytic_label_exception: unknown receptor label <(L-LAMBDA)>
+Proteolytic_label_exception: unknown receptor label <(L-LAMBDA)>
+--
+ 
+#IMGT-1MCI.pdb
+Proteolytic_label_exception: unknown receptor label <(L-LAMBDA)>
+Proteolytic_label_exception: unknown receptor label <(L-LAMBDA)>
+--
+ 
+#IMGT-1N7M.pdb
+Regexp_exception. Diagnosis: Comment: Receptor_block: Missing_receptor_chain_id_header. line 254.
+    expected like: REMARK 410 Chain ID
+    read: REMARK 410 1n7m_H,1n7m_L
+--
+ 
+#IMGT-3U0T.pdb
+Regexp_exception. Diagnosis: Comment: Receptor_block: Missing_receptor_chain_id_header. line 499.
+    expected like: REMARK 410 Chain ID
+    read: REMARK 410 3u0t_A,3u0t_B
+Regexp_exception. Diagnosis: Comment: Receptor_block: Missing_receptor_chain_id_header. line 521.
+    expected like: REMARK 410 Chain ID
+    read: REMARK 410 3u0t_C,3u0t_D
+--
+ 
+#IMGT-1PKQ.pdb
+Proteolytic_label_exception: unknown receptor label <1V-LIKE>
+Proteolytic_label_exception: unknown receptor label <1V-LIKE>
+--
+Chain_description_exception: unknown chain label <1V-LIKE>
+Chain_description_exception: unknown chain label <1V-LIKE>
+--
+ 
+#IMGT-1TY5.pdb
+Proteolytic_label_exception: unknown receptor label <(B-Propeller_PSI-Hybrid-1-BETA-1-Hybrid-2)>
+--
+Chain_description_exception: unknown chain label <B-Propeller>
+Chain_description_exception: unknown chain label <PSI-Hybrid-1-BETA-1-Hybrid-2>
+--
+ 
+#IMGT-3H9Z.pdb
+Proteolytic_label_exception: unknown receptor label <(CH3-CH4_CH3-CH4)>
+Proteolytic_label_exception: unknown receptor label <(CH3-CH4_CH3-CH4)>
+--
+Chain_description_exception: unknown chain label <CH3-CH4>
+Chain_description_exception: unknown chain label <CH3-CH4>
+Chain_description_exception: unknown chain label <CH3-CH4>
+Chain_description_exception: unknown chain label <CH3-CH4>
+--
+ 
+#IMGT-1MCE.pdb
+Proteolytic_label_exception: unknown receptor label <(L-LAMBDA)>
+Proteolytic_label_exception: unknown receptor label <(L-LAMBDA)>
+--
+ 
+#IMGT-3BDX.pdb
+Proteolytic_label_exception: unknown receptor label <(V-LAMBDA)>
+Proteolytic_label_exception: unknown receptor label <(V-LAMBDA)>
+Proteolytic_label_exception: unknown receptor label <(V-LAMBDA)>
+--
+ 
+#IMGT-4ETQ.pdb
+Proteolytic_label_exception: unknown receptor label <(L-KAPPA_VH-VH-CH1)>
+Proteolytic_label_exception: unknown receptor label <(L-KAPPA_VH-VH-CH1)>
+--
+ 
+#IMGT-3S36.pdb
+Proteolytic_label_exception: unknown receptor label <KDR(Pr225-325_d3,326-327)>
+--
+Chain_description_exception: unknown chain label <1C-LIKE>
+--
+ 
+#IMGT-4GT7.pdb
+Proteolytic_label_exception: unknown receptor label <(CH3-CH4_CH3-CH4)>
+Proteolytic_label_exception: unknown receptor label <(CH3-CH4_CH3-CH4)>
+--
+Chain_description_exception: unknown chain label <CH3-CH4>
+Chain_description_exception: unknown chain label <CH3-CH4>
+Chain_description_exception: unknown chain label <CH3-CH4>
+Chain_description_exception: unknown chain label <CH3-CH4>
+--
+ 
+#IMGT-3FKU.pdb
+Regexp_exception. Diagnosis: Comment: Receptor block: Missing_receptor_chain_id_values. line 646.
+    expected like: REMARK 410 1yej_H,1yej_L,...
+    read: REMARK 410 3fku_T
+Regexp_exception. Diagnosis: Comment: Receptor block: Missing_receptor_chain_id_values. line 667.
+    expected like: REMARK 410 1yej_H,1yej_L,...
+    read: REMARK 410 3fku_S
+Regexp_exception. Diagnosis: Comment: Receptor block: Missing_receptor_chain_id_values. line 708.
+    expected like: REMARK 410 1yej_H,1yej_L,...
+    read: REMARK 410 3fku_Z
+Regexp_exception. Diagnosis: Comment: Receptor block: Missing_receptor_chain_id_values. line 749.
+    expected like: REMARK 410 1yej_H,1yej_L,...
+    read: REMARK 410 3fku_Y
+Regexp_exception. Diagnosis: Comment: Receptor block: Missing_receptor_chain_id_values. line 812.
+    expected like: REMARK 410 1yej_H,1yej_L,...
+    read: REMARK 410 3fku_U
+Regexp_exception. Diagnosis: Comment: Receptor block: Missing_receptor_chain_id_values. line 843.
+    expected like: REMARK 410 1yej_H,1yej_L,...
+    read: REMARK 410 3fku_X
+--
+ 
+#IMGT-2NXZ.pdb
+Proteolytic_label_exception: unknown receptor label <1V-1C-LIKE>
+--
+Chain_description_exception: unknown chain label <1V-1C-LIKE>
+--
+ 
+#IMGT-2X6M.pdb
+Proteolytic_label_exception: unknown receptor label <(VH)>
+--
+ 
+#IMGT-3MUH.pdb
+Proteolytic_label_exception: unknown receptor label <(L-LAMBDA)>
+--
+ 
+#IMGT-2NY4.pdb
+Proteolytic_label_exception: unknown receptor label <1V-1C-LIKE>
+--
+Chain_description_exception: unknown chain label <1V-1C-LIKE>
+--
+ 
+#IMGT-1KXT.pdb
+Proteolytic_label_exception: unknown receptor label <(VH)>
+Proteolytic_label_exception: unknown receptor label <(VH)>
+Proteolytic_label_exception: unknown receptor label <(VH)>
+--
+ 
+#IMGT-1FE8.pdb
+Proteolytic_label_exception: unknown receptor label <Protein>
+Proteolytic_label_exception: unknown receptor label <Protein>
+Proteolytic_label_exception: unknown receptor label <Protein>
+--
+Chain_description_exception: unknown chain label <I-DOMAIN>
+Chain_description_exception: unknown chain label <I-DOMAIN>
+Chain_description_exception: unknown chain label <I-DOMAIN>
+--
+ 
+#IMGT-3R08.pdb
+Proteolytic_label_exception: unknown receptor label <Protein>
+--
+Regexp_exception. Diagnosis: Comment: Chain ID block: Missing_chain_description. line 459.
+    expected like: REMARK 410 IMGT chain description  V-KAPPA
+    read: REMARK 410 IMGT chain description
+--
+ 
+#IMGT-1ZVH.pdb
+Proteolytic_label_exception: unknown receptor label <(VH)>
+--
+ 
+#IMGT-1ZMY.pdb
+Proteolytic_label_exception: unknown receptor label <(VH)>
+--
+ 
+#IMGT-3QSK.pdb
+Proteolytic_label_exception: unknown receptor label <(VH)>
+--
+ 
+#IMGT-3MIQ.pdb
+Proteolytic_label_exception: unknown receptor label <(VH)>
+Proteolytic_label_exception: unknown receptor label <(VH)>
+Proteolytic_label_exception: unknown receptor label <(VH)>
+Proteolytic_label_exception: unknown receptor label <(VH)>
+--
+ 
+#IMGT-1H8S.pdb
+Regexp_exception. Diagnosis: Comment: Receptor block: Missing_receptor_chain_id_values. line 267.
+    expected like: REMARK 410 1yej_H,1yej_L,...
+    read: REMARK 410 1h8s_A
+Regexp_exception. Diagnosis: Comment: Receptor block: Missing_receptor_chain_id_values. line 289.
+    expected like: REMARK 410 1yej_H,1yej_L,...
+    read: REMARK 410 1h8s_B
+--
+Chain_description_exception: unknown chain label <SCFV-KAPPA-HEAVY>
+Chain_description_exception: unknown chain label <SCFV-KAPPA-HEAVY>
+--
+ 
+#IMGT-3S37.pdb
+Proteolytic_label_exception: unknown receptor label <KDR(Pr225-325_d3,326-327)>
+--
+Chain_description_exception: unknown chain label <1C-LIKE>
+--
+ 
+#IMGT-4HC1.pdb
+Proteolytic_label_exception: unknown receptor label <(MADCAM1(Pr>
+Proteolytic_label_exception: unknown receptor label <(MADCAM1(Pr>
+--
+Chain_description_exception: unknown chain label <MADCAM1>
+Chain_description_exception: unknown chain label <MADCAM1>
+--
+ 
+#IMGT-1OAY.pdb
+Proteolytic_label_exception: unknown receptor label <(V-LAMBDA)>
+Proteolytic_label_exception: unknown receptor label <(V-LAMBDA)>
+--
+ 
+#IMGT-3OGO.pdb
+Proteolytic_label_exception: unknown receptor label <(VH)>
+Proteolytic_label_exception: unknown receptor label <(VH)>
+Proteolytic_label_exception: unknown receptor label <(VH)>
+Proteolytic_label_exception: unknown receptor label <(VH)>
+--
+ 
+#IMGT-3NIG.pdb
+Proteolytic_label_exception: unknown receptor label <INTEGRIN-ALPHA-IIB_BETA-3>
+Proteolytic_label_exception: unknown receptor label <INTEGRIN-ALPHA-IIB_BETA-3>
+--
+Chain_description_exception: unknown chain label <INTEGRIN-ALPHA-IIB>
+Chain_description_exception: unknown chain label <INTEGRIN-BETA-3>
+Chain_description_exception: unknown chain label <INTEGRIN-ALPHA-IIB>
+Chain_description_exception: unknown chain label <INTEGRIN-BETA-3>
+--
+ 
+#IMGT-1T89.pdb
+Proteolytic_label_exception: unknown receptor label <2C-LIKE>
+--
+Chain_description_exception: unknown chain label <2C-LIKE>
+--
+ 
+#IMGT-1D6V.pdb
+Regexp_exception. Diagnosis: Comment: Receptor_block: Missing_receptor_chain_id_header. line 280.
+    expected like: REMARK 410 Chain ID
+    read: REMARK 410 1d6v_H,1d6v_L
+--
+ 
+#IMGT-3NIF.pdb
+Proteolytic_label_exception: unknown receptor label <INTEGRIN-ALPHA-IIB_BETA-3>
+Proteolytic_label_exception: unknown receptor label <INTEGRIN-ALPHA-IIB_BETA-3>
+--
+Chain_description_exception: unknown chain label <INTEGRIN-ALPHA-IIB>
+Chain_description_exception: unknown chain label <INTEGRIN-BETA-3>
+Chain_description_exception: unknown chain label <INTEGRIN-ALPHA-IIB>
+Chain_description_exception: unknown chain label <INTEGRIN-BETA-3>
+--
+ 
+#IMGT-1TY7.pdb
+Proteolytic_label_exception: unknown receptor label <(B-Propeller_PSI-Hybrid-1-BETA-1-Hybrid-2)>
+--
+Chain_description_exception: unknown chain label <B-Propeller>
+Chain_description_exception: unknown chain label <PSI-Hybrid-1-BETA-1-Hybrid-2>
+--
+ 
+#IMGT-2VDM.pdb
+Proteolytic_label_exception: unknown receptor label <INTEGRIN-ALPHA-IIB_BETA-3>
+--
+Chain_description_exception: unknown chain label <1C-LIKE>
+Chain_description_exception: unknown chain label <1C-LIKE>
+--
+ 
+#IMGT-1MCN.pdb
+Proteolytic_label_exception: unknown receptor label <(L-LAMBDA)>
+Proteolytic_label_exception: unknown receptor label <(L-LAMBDA)>
+--
+ 
+#IMGT-3LRH.pdb
+Proteolytic_label_exception: unknown receptor label <(V-LAMBDA)>
+Proteolytic_label_exception: unknown receptor label <(V-LAMBDA)>
+Proteolytic_label_exception: unknown receptor label <(V-LAMBDA)>
+Proteolytic_label_exception: unknown receptor label <(V-LAMBDA)>
+Proteolytic_label_exception: unknown receptor label <(V-LAMBDA)>
+Proteolytic_label_exception: unknown receptor label <(V-LAMBDA)>
+Proteolytic_label_exception: unknown receptor label <(V-LAMBDA)>
+Proteolytic_label_exception: unknown receptor label <(V-LAMBDA)>
+--
+ 
+#IMGT-1MCR.pdb
+Proteolytic_label_exception: unknown receptor label <(L-LAMBDA)>
+Proteolytic_label_exception: unknown receptor label <(L-LAMBDA)>
+--
+ 
+#IMGT-1FCC.pdb
+Proteolytic_label_exception: unknown receptor label <(CH2-CH3)>
+--
+Regexp_exception. Diagnosis: Comment: Receptor block: Missing_receptor_chain_id_values. line 317.
+    expected like: REMARK 410 1yej_H,1yej_L,...
+    read: REMARK 410 1fcc_B
+--
+ 
+#IMGT-3AY4.pdb
+Proteolytic_label_exception: unknown receptor label <2C-LIKE>
+--
+Chain_description_exception: unknown chain label <2C-LIKE>
+--
+ 
+#IMGT-1MEL.pdb
+Proteolytic_label_exception: unknown receptor label <(VH)>
+Proteolytic_label_exception: unknown receptor label <(VH)>
+--
+ 
+#IMGT-2VDQ.pdb
+Proteolytic_label_exception: unknown receptor label <INTEGRIN-ALPHA-IIB_BETA-3>
+--
+Chain_description_exception: unknown chain label <1C-LIKE>
+Chain_description_exception: unknown chain label <1C-LIKE>
+--
+ 
+#IMGT-1DZB.pdb
+Regexp_exception. Diagnosis: Comment: Receptor block: Missing_receptor_chain_id_values. line 286.
+    expected like: REMARK 410 1yej_H,1yej_L,...
+    read: REMARK 410 1dzb_B
+Regexp_exception. Diagnosis: Comment: Receptor block: Missing_receptor_chain_id_values. line 297.
+    expected like: REMARK 410 1yej_H,1yej_L,...
+    read: REMARK 410 1dzb_A
+--
+ 
+#IMGT-3MJ6.pdb
+Proteolytic_label_exception: unknown receptor label <2V-LIKE>
+--
+Chain_description_exception: unknown chain label <2V-LIKE>
+--
+ 
+#IMGT-1FRT.pdb
+Proteolytic_label_exception: unknown receptor label <MH1-ALPHA-LIKE_B2M>
+Proteolytic_label_exception: unknown receptor label <(CH2-CH3)>
+--
+Chain_description_exception: unknown chain label <I-ALPHA-LIKE>
+Chain_description_exception: unknown chain label <B2M>
+--
+ 
+#IMGT-3QXV.pdb
+Proteolytic_label_exception: unknown receptor label <(VH)>
+Proteolytic_label_exception: unknown receptor label <(VH)>
+Proteolytic_label_exception: unknown receptor label <(VH)>
+Proteolytic_label_exception: unknown receptor label <(VH)>
+Proteolytic_label_exception: unknown receptor label <(VH)>
+--
+ 
+#IMGT-1XFP.pdb
+Proteolytic_label_exception: unknown receptor label <(VH)>
+--
+ 
+#IMGT-2BSE.pdb
+Proteolytic_label_exception: unknown receptor label <(VH)>
+Proteolytic_label_exception: unknown receptor label <(VH)>
+Proteolytic_label_exception: unknown receptor label <(VH)>
+--
+ 
+#IMGT-1OW0.pdb
+Proteolytic_label_exception: unknown receptor label <2C-LIKE>
+Proteolytic_label_exception: unknown receptor label <2C-LIKE>
+--
+Chain_description_exception: unknown chain label <2C-LIKE>
+Chain_description_exception: unknown chain label <2C-LIKE>
+--
+ 
+#IMGT-4GRG.pdb
+Proteolytic_label_exception: unknown receptor label <(CH3-CH4_CH3-CH4)>
+--
+Chain_description_exception: unknown chain label <CH3-CH4>
+Chain_description_exception: unknown chain label <CH3-CH4>
+--
+ 
+#IMGT-3SGK.pdb
+Proteolytic_label_exception: unknown receptor label <2C-LIKE>
+--
+Chain_description_exception: unknown chain label <2C-LIKE>
+--
+ 
+#IMGT-3SGJ.pdb
+Proteolytic_label_exception: unknown receptor label <2C-LIKE>
+--
+Chain_description_exception: unknown chain label <2C-LIKE>
+--
+ 
+#IMGT-3LIZ.pdb
+Proteolytic_label_exception: unknown receptor label <(L-KAPPA_VH-CH1-HINGE-REGION)>
+--
+Chain_description_exception: unknown chain label <VH-CH1-HINGE-REGION>
+--
+ 
+#IMGT-1F6A.pdb
+Proteolytic_label_exception: unknown receptor label <(CH3-CH4_CH3-CH4)>
+Proteolytic_label_exception: unknown receptor label <2C-LIKE>
+--
+Chain_description_exception: unknown chain label <CH3-CH4>
+Chain_description_exception: unknown chain label <CH3-CH4>
+Chain_description_exception: unknown chain label <2C-LIKE>
+--
+ 
+#IMGT-3JWD.pdb
+Proteolytic_label_exception: unknown receptor label <1V-1C-LIKE>
+--
+Chain_description_exception: unknown chain label <1V-1C-LIKE>
+Chain_description_exception: unknown chain label <1V-1C-LIKE>
+--
+ 
+#IMGT-3HAE.pdb
+Proteolytic_label_exception: unknown receptor label <MH1-ALPHA_B2M>
+Proteolytic_label_exception: unknown receptor label <MH1-ALPHA_B2M>
+Proteolytic_label_exception: unknown receptor label <MH1-ALPHA_B2M>
+Proteolytic_label_exception: unknown receptor label <MH1-ALPHA_B2M>
+--
+Chain_description_exception: unknown chain label <I-ALPHA>
+Chain_description_exception: unknown chain label <B2M>
+Chain_description_exception: unknown chain label <I-ALPHA>
+Chain_description_exception: unknown chain label <B2M>
+Chain_description_exception: unknown chain label <I-ALPHA>
+Chain_description_exception: unknown chain label <B2M>
+Chain_description_exception: unknown chain label <I-ALPHA>
+Chain_description_exception: unknown chain label <B2M>
+--
+ 
+#IMGT-2VDK.pdb
+Proteolytic_label_exception: unknown receptor label <INTEGRIN-ALPHA-IIB_BETA-3>
+--
+Chain_description_exception: unknown chain label <1C-LIKE>
+Chain_description_exception: unknown chain label <1C-LIKE>
+--
+ 
+#IMGT-1RZJ.pdb
+Proteolytic_label_exception: unknown receptor label <1V-1C-LIKE>
+--
+Chain_description_exception: unknown chain label <1V-1C-LIKE>
+--
+ 
+#IMGT-1NGW.pdb
+Regexp_exception. Diagnosis: Comment: Receptor_block: Missing_receptor_chain_id_header. line 279.
+    expected like: REMARK 410 Chain ID
+    read: REMARK 410 1ngw_H,1ngw_L
+Regexp_exception. Diagnosis: Comment: Receptor_block: Missing_receptor_chain_id_header. line 289.
+    expected like: REMARK 410 Chain ID
+    read: REMARK 410 1ngw_A,1ngw_B
+--
+ 
+#IMGT-2NY2.pdb
+Proteolytic_label_exception: unknown receptor label <1V-1C-LIKE>
+--
+Chain_description_exception: unknown chain label <1V-1C-LIKE>
+--
+ 
+#IMGT-3GM0.pdb
+Regexp_exception. Diagnosis: Comment: Receptor block: Missing_receptor_chain_id_values. line 266.
+    expected like: REMARK 410 1yej_H,1yej_L,...
+    read: REMARK 410 3gm0_A
+--
+ 
+#IMGT-1IVL.pdb
+Proteolytic_label_exception: unknown receptor label <(V-KAPPA)>
+Proteolytic_label_exception: unknown receptor label <(V-KAPPA)>
+--
+ 
+#IMGT-1KB5.pdb
+Proteolytic_label_exception: unknown receptor label <FV-ALPHA_BETA>
+--
+Chain_description_exception: unknown chain label <V-ALPHA>
+Chain_description_exception: unknown chain label <V-BETA>
+--
+ 
+#IMGT-1MHP.pdb
+Proteolytic_label_exception: unknown receptor label <(I-DOMAIN)>
+Proteolytic_label_exception: unknown receptor label <(I-DOMAIN)>
+--
+Chain_description_exception: unknown chain label <1C-LIKE>
+Chain_description_exception: unknown chain label <1C-LIKE>
+--
+ 
+#IMGT-1MCD.pdb
+Proteolytic_label_exception: unknown receptor label <(L-LAMBDA)>
+Proteolytic_label_exception: unknown receptor label <(L-LAMBDA)>
+--
+ 
+#IMGT-3QXT.pdb
+Proteolytic_label_exception: unknown receptor label <(VH)>
+Proteolytic_label_exception: unknown receptor label <(VH)>
+--
+ 
+#IMGT-3K81.pdb
+Proteolytic_label_exception: unknown receptor label <(VH)>
+Proteolytic_label_exception: unknown receptor label <(VH)>
+--
+ 
+#IMGT-3H3B.pdb
+Proteolytic_label_exception: unknown receptor label <SCFV-KAPPA-HEAVY>
+Proteolytic_label_exception: unknown receptor label <SCFV-KAPPA-HEAVY>
+--
+Chain_description_exception: unknown chain label <SCFV-KAPPA-HEAVY>
+Chain_description_exception: unknown chain label <SCFV-KAPPA-HEAVY>
+--
+ 
+#IMGT-3GKZ.pdb
+Regexp_exception. Diagnosis: Comment: Receptor block: Missing_receptor_chain_id_values. line 257.
+    expected like: REMARK 410 1yej_H,1yej_L,...
+    read: REMARK 410 3gkz_A
+--
+ 
+#IMGT-3LQA.pdb
+Proteolytic_label_exception: unknown receptor label <1V-1C-LIKE>
+--
+Chain_description_exception: unknown chain label <1V-1C-LIKE>
+--
+ 
+#IMGT-1F3R.pdb
+Regexp_exception. Diagnosis: Comment: Receptor block: Missing_receptor_chain_id_values. line 127.
+    expected like: REMARK 410 1yej_H,1yej_L,...
+    read: REMARK 410 1f3r_B
+--
+ 
+#IMGT-3KDM.pdb
+Chain_description_exception: unknown chain label <1C-LIKE>
+Chain_description_exception: unknown chain label <1C-LIKE>
+--
+ 
+#IMGT-3G9A.pdb
+Proteolytic_label_exception: unknown receptor label <(VH)>
+--
+ 
+#IMGT-3S35.pdb
+Proteolytic_label_exception: unknown receptor label <KDR(Pr225-325_d3,326-327)>
+--
+Chain_description_exception: unknown chain label <1C-LIKE>
+--
+ 
+#IMGT-2NY0.pdb
+Proteolytic_label_exception: unknown receptor label <1V-1C-LIKE>
+--
+Chain_description_exception: unknown chain label <1V-1C-LIKE>
+--
+ 
+#IMGT-1QGC.pdb
+Proteolytic_label_exception: unknown receptor label <(L-KAPPA)>
+--
+ 
+#IMGT-1YJD.pdb
+Proteolytic_label_exception: unknown receptor label <1V-LIKE>
+--
+Chain_description_exception: unknown chain label <1V-LIKE>
+--
+ 
+#IMGT-1OAK.pdb
+Proteolytic_label_exception: unknown receptor label <Protein>
+--
+Chain_description_exception: unknown chain label <I-DOMAIN>
+--
+ 
+#IMGT-2I25.pdb
+Proteolytic_label_exception: unknown receptor label <(VH)>
+Proteolytic_label_exception: unknown receptor label <(VH)>
+--
+ 
+#IMGT-1SY6.pdb
+Proteolytic_label_exception: unknown receptor label <2C-LIKE>
+--
+Chain_description_exception: unknown chain label <2C-LIKE>
+--
+ 
+#IMGT-1MCC.pdb
+Proteolytic_label_exception: unknown receptor label <(L-LAMBDA)>
+Proteolytic_label_exception: unknown receptor label <(L-LAMBDA)>
+--
+ 
+#IMGT-3BD5.pdb
+Proteolytic_label_exception: unknown receptor label <(V-KAPPA)>
+Proteolytic_label_exception: unknown receptor label <(V-KAPPA)>
+--
+ 
+#IMGT-3HA0.pdb
+Proteolytic_label_exception: unknown receptor label <(CH3-CH4_CH3-CH4)>
+Proteolytic_label_exception: unknown receptor label <(CH3-CH4_CH3-CH4)>
+Proteolytic_label_exception: unknown receptor label <(CH3-CH4_CH3-CH4)>
+--
+Chain_description_exception: unknown chain label <CH3-CH4>
+Chain_description_exception: unknown chain label <CH3-CH4>
+Chain_description_exception: unknown chain label <CH3-CH4>
+Chain_description_exception: unknown chain label <CH3-CH4>
+Chain_description_exception: unknown chain label <CH3-CH4>
+Chain_description_exception: unknown chain label <CH3-CH4>
+--
+ 
+#IMGT-3CVH.pdb
+Proteolytic_label_exception: unknown receptor label <MH1-ALPHA_B2M>
+Proteolytic_label_exception: unknown receptor label <MH1-ALPHA_B2M>
+--
+Chain_description_exception: unknown chain label <I-ALPHA>
+Chain_description_exception: unknown chain label <B2M>
+Chain_description_exception: unknown chain label <I-ALPHA>
+Chain_description_exception: unknown chain label <B2M>
+--
+ 
+#IMGT-3NPS.pdb
+Proteolytic_label_exception: unknown receptor label <(V-LAMBDA-C-KAPPA_VH-CH1)>
+--
+Chain_description_exception: unknown chain label <1C-LIKE>
+--
+ 
+#IMGT-2XTJ.pdb
+Chain_description_exception: unknown chain label <C-KAPPA>
+Chain_description_exception: unknown chain label <CH1>
+--
+ 
+#IMGT-1MCJ.pdb
+Proteolytic_label_exception: unknown receptor label <(L-LAMBDA)>
+Proteolytic_label_exception: unknown receptor label <(L-LAMBDA)>
+--
+ 
+#IMGT-1RI8.pdb
+Proteolytic_label_exception: unknown receptor label <(VH)>
+--
+ 
+#IMGT-3GJG.pdb
+Proteolytic_label_exception: unknown receptor label <MH1-ALPHA_B2M>
+Proteolytic_label_exception: unknown receptor label <MH1-ALPHA_B2M>
+Proteolytic_label_exception: unknown receptor label <MH1-ALPHA_B2M>
+Proteolytic_label_exception: unknown receptor label <MH1-ALPHA_B2M>
+--
+Chain_description_exception: unknown chain label <I-ALPHA>
+Chain_description_exception: unknown chain label <B2M>
+Chain_description_exception: unknown chain label <I-ALPHA>
+Chain_description_exception: unknown chain label <B2M>
+Chain_description_exception: unknown chain label <I-ALPHA>
+Chain_description_exception: unknown chain label <B2M>
+Chain_description_exception: unknown chain label <I-ALPHA>
+Chain_description_exception: unknown chain label <B2M>
+--
+ 
+#IMGT-1TY6.pdb
+Proteolytic_label_exception: unknown receptor label <(B-Propeller_PSI-Hybrid-1-BETA-1-Hybrid-2)>
+--
+Chain_description_exception: unknown chain label <1C-LIKE>
+Chain_description_exception: unknown chain label <1C-LIKE>
+--
+ 
+
+## Post_processing exceptions:
+##############################
+# Exception type Counts:
+    Stoichiometry_exception: 544
+    Numbering_exception: 229
+    Multiple_ligands_types_exception: 114
+    Ag_with_multiple_IGs_exception: 156
+    Not_enough_chains_left_exception: 127
+# Exception type Counts per file:
+    Stoichiometry_exception: 544
+    Numbering_exception: 135
+    Multiple_ligands_types_exception: 94
+    Ag_with_multiple_IGs_exception: 71
+    Not_enough_chains_left_exception: 127
+# Files with at least one exception: 599
+# Stoichiometry code count (Receptor(s), H chain(s), L chain(s), ligand chain(s)):
+    N: Not enough, O: Ok, T: Too many
+    ('N', 'T', 'T', 'O'): 1
+    ('O', 'T', 'N', 'T'): 20
+    ('T', 'T', 'T', 'T'): 199
+    ('T', 'T', 'T', 'O'): 28
+    ('N', 'N', 'T', 'N'): 2
+    ('N', 'N', 'O', 'O'): 2
+    ('N', 'N', 'O', 'T'): 1
+    ('O', 'T', 'N', 'O'): 1
+    ('N', 'N', 'N', 'T'): 14
+    ('T', 'T', 'N', 'T'): 3
+    ('N', 'O', 'O', 'O'): 1
+    ('N', 'T', 'N', 'O'): 3
+    ('N', 'T', 'N', 'T'): 27
+    ('T', 'T', 'T', 'N'): 9
+    ('N', 'N', 'N', 'O'): 2
+    ('N', 'T', 'N', 'N'): 1
+    ('O', 'O', 'O', 'T'): 160
+    ('N', 'T', 'T', 'T'): 5
+    ('O', 'O', 'O', 'N'): 10
+    ('N', 'N', 'T', 'O'): 14
+    ('N', 'O', 'N', 'O'): 19
+    ('N', 'O', 'N', 'T'): 8
+    ('O', 'T', 'T', 'T'): 2
+    ('N', 'N', 'T', 'T'): 9
+    ('N', 'O', 'O', 'T'): 3
+# Numbering code count:
+    (0, 1, 0, 0, 1, 1): 1
+    (1, 0, 0, 1, 1, 1): 1
+    (1, 0, 1, 1, 1, 1): 1
+    (0, 0, 0, 0, 1, 0): 2
+    (1, 1, 0, 1, 1, 0): 1
+    (0, 1, 1, 1, 1, 1): 3
+    (0, 0, 0, 0, 0, 0): 216
+    (1, 1, 1, 1, 1, 0): 3
+    (1, 1, 0, 0, 1, 1): 1
+# Numbering code count per file:
+    (0, 1, 0, 0, 1, 1): 1
+    (1, 0, 0, 1, 1, 1): 1
+    (1, 0, 1, 1, 1, 1): 1
+    (0, 0, 0, 0, 1, 0): 1
+    (1, 1, 0, 1, 1, 0): 1
+    (0, 1, 1, 1, 1, 1): 2
+    (0, 0, 0, 0, 0, 0): 128
+    (1, 1, 1, 1, 1, 0): 3
+    (1, 1, 0, 0, 1, 1): 1
+
+#%%%%%%%%%%%%%%%%%%%%%%%%%%%
+## Summary per file:
+#IMGT-3IVK.pdb
+Stoichiometry_exception. Diagnosis: Too many receptors (2) | Too many heavy chains (2) | Too many light chains (2) | Too many ligand chains (6)
+--
+Numbering_exception. Diagnosis: In Chain H: Diagnosis: Bad numbering for the whole V-region
+Numbering_exception. Diagnosis: In Chain A: Diagnosis: Bad numbering for the whole V-region
+Numbering_exception. Diagnosis: In Chain L: Diagnosis: Bad numbering for the whole V-region
+Numbering_exception. Diagnosis: In Chain B: Diagnosis: Bad numbering for the whole V-region
+--
+Not_enough_chains_left_exception. Diagnosis: Some chains have a numbering issue
+--
+ 
+#IMGT-4ALA.pdb
+Numbering_exception. Diagnosis: In Chain H: Diagnosis: Bad numbering for the whole V-region
+--
+Not_enough_chains_left_exception. Diagnosis: Some chains have a numbering issue
+--
+ 
+#IMGT-1OAU.pdb
+Stoichiometry_exception. Diagnosis: Too many receptors (4) | Too many heavy chains (4) | Too many light chains (4) | Too many ligand chains (6)
+--
+Numbering_exception. Diagnosis: In Chain I: Diagnosis: Numbering code (CDRx starts, CDRx stops for x in [1,3]): (0, 0, 0, 0, 1, 0)
+Numbering_exception. Diagnosis: In Chain K: Diagnosis: Numbering code (CDRx starts, CDRx stops for x in [1,3]): (0, 0, 0, 0, 1, 0)
+Numbering_exception. Diagnosis: In Chain O: Diagnosis: Bad numbering for the CDR3
+Numbering_exception. Diagnosis: In Chain M: Diagnosis: Numbering code (CDRx starts, CDRx stops for x in [1,3]): (1, 1, 0, 1, 1, 0)
+--
+Multiple_ligands_types_exception. Diagnosis:The following ligand types were found: Amino Chemical
+--
+ 
+#IMGT-1I7Z.pdb
+Stoichiometry_exception. Diagnosis: No receptors | Too many heavy chains (2) | Too many light chains (2) | Too many ligand chains (2)
+--
+ 
+#IMGT-1EGJ.pdb
+Stoichiometry_exception. Diagnosis: Too many ligand chains (2)
+--
+Multiple_ligands_types_exception. Diagnosis:The following ligand types were found: Carbohydrate Protein
+--
+ 
+#IMGT-3B5G.pdb
+Stoichiometry_exception. Diagnosis: No receptors | No heavy chain | Too many light chains (2) | Too many ligand chains (4)
+--
+ 
+#IMGT-4DTG.pdb
+Stoichiometry_exception. Diagnosis: Too many ligand chains (4)
+--
+ 
+#IMGT-3FB8.pdb
+Stoichiometry_exception. Diagnosis: Too many ligand chains (3)
+--
+ 
+#IMGT-3KR3.pdb
+Numbering_exception. Diagnosis: In Chain L: Diagnosis: Bad numbering for the whole V-region
+--
+Not_enough_chains_left_exception. Diagnosis: Some chains have a numbering issue
+--
+ 
+#IMGT-3FB7.pdb
+Stoichiometry_exception. Diagnosis: Too many ligand chains (2)
+--
+ 
+#IMGT-1L6X.pdb
+Stoichiometry_exception. Diagnosis: No receptors | No light chain | Too many ligand chains (4)
+--
+ 
+#IMGT-1FJ1.pdb
+Stoichiometry_exception. Diagnosis: Too many receptors (2) | Too many heavy chains (2) | Too many light chains (2) | Too many ligand chains (2)
+--
+Ag_with_multiple_IGs_exception. Diagnosis: Ag chain E bound to ['A', 'B'], ['C', 'D']
+Ag_with_multiple_IGs_exception. Diagnosis: Ag chain F bound to ['A', 'B'], ['C', 'D']
+--
+ 
+#IMGT-1MCK.pdb
+Stoichiometry_exception. Diagnosis: No receptors | No heavy chain | Too many light chains (2)
+--
+ 
+#IMGT-2FED.pdb
+Stoichiometry_exception. Diagnosis: Too many receptors (2) | Too many heavy chains (2) | Too many light chains (2)
+--
+Numbering_exception. Diagnosis: In Chain F: Diagnosis: Bad numbering for the whole V-region
+Numbering_exception. Diagnosis: In Chain D: Diagnosis: Bad numbering for the whole V-region
+--
+Not_enough_chains_left_exception. Diagnosis: Some chains have a numbering issue
+--
+ 
+#IMGT-3DET.pdb
+Stoichiometry_exception. Diagnosis: Too many receptors (2) | Too many heavy chains (2) | Too many light chains (2)
+--
+Numbering_exception. Diagnosis: In Chain D: Diagnosis: Bad numbering for the whole V-region
+Numbering_exception. Diagnosis: In Chain F: Diagnosis: Bad numbering for the whole V-region
+--
+Not_enough_chains_left_exception. Diagnosis: Some chains have a numbering issue
+--
+ 
+#IMGT-3TT1.pdb
+Stoichiometry_exception. Diagnosis: Too many receptors (2) | Too many heavy chains (2) | Too many light chains (2) | Too many ligand chains (7)
+--
+ 
+#IMGT-1NCC.pdb
+Stoichiometry_exception. Diagnosis: Too many ligand chains (2)
+--
+ 
+#IMGT-1MH5.pdb
+Stoichiometry_exception. Diagnosis: Too many receptors (2) | Too many heavy chains (2) | Too many light chains (2) | Too many ligand chains (2)
+--
+ 
+#IMGT-2ARJ.pdb
+Stoichiometry_exception. Diagnosis: Too many receptors (2) | Too many heavy chains (2) | Too many light chains (2) | No ligand chain
+--
+ 
+#IMGT-3BSZ.pdb
+Stoichiometry_exception. Diagnosis: Too many receptors (2) | Too many heavy chains (2) | Too many light chains (2) | Too many ligand chains (6)
+--
+ 
+#IMGT-1TZH.pdb
+Stoichiometry_exception. Diagnosis: Too many receptors (2) | Too many heavy chains (2) | Too many light chains (2)
+--
+Ag_with_multiple_IGs_exception. Diagnosis: Ag chain W bound to ['H', 'L'], ['A', 'B']
+Ag_with_multiple_IGs_exception. Diagnosis: Ag chain V bound to ['H', 'L'], ['A', 'B']
+--
+ 
+#IMGT-3MXW.pdb
+Stoichiometry_exception. Diagnosis: Too many ligand chains (2)
+--
+Multiple_ligands_types_exception. Diagnosis:The following ligand types were found: Ion Protein
+--
+ 
+#IMGT-3QCV.pdb
+Stoichiometry_exception. Diagnosis: Too many receptors (2) | Too many heavy chains (2) | Too many light chains (2) | Too many ligand chains (2)
+--
+ 
+#IMGT-2NY1.pdb
+Stoichiometry_exception. Diagnosis: Too many ligand chains (4)
+--
+Multiple_ligands_types_exception. Diagnosis:The following ligand types were found: Glucid Protein
+--
+ 
+#IMGT-1E4K.pdb
+Stoichiometry_exception. Diagnosis: Too many heavy chains (2) | No light chain | Too many ligand chains (2)
+--
+ 
+#IMGT-1KC5.pdb
+Numbering_exception. Diagnosis: In Chain H: Diagnosis: Bad numbering for the whole V-region
+--
+Not_enough_chains_left_exception. Diagnosis: Some chains have a numbering issue
+--
+ 
+#IMGT-2P4A.pdb
+Stoichiometry_exception. Diagnosis: No receptors | Too many heavy chains (2) | No light chain | Too many ligand chains (2)
+--
+ 
+#IMGT-1IGY.pdb
+Stoichiometry_exception. Diagnosis: No receptors | No heavy chain | Too many light chains (2) | Too many ligand chains (4)
+--
+ 
+#IMGT-2VXS.pdb
+Stoichiometry_exception. Diagnosis: Too many receptors (4) | Too many heavy chains (4) | Too many light chains (4) | Too many ligand chains (2)
+--
+Ag_with_multiple_IGs_exception. Diagnosis: Ag chain A bound to ['H', 'L'], ['I', 'M']
+Ag_with_multiple_IGs_exception. Diagnosis: Ag chain C bound to ['J', 'N'], ['K', 'O']
+Ag_with_multiple_IGs_exception. Diagnosis: Ag chain B bound to ['H', 'L'], ['I', 'M']
+Ag_with_multiple_IGs_exception. Diagnosis: Ag chain D bound to ['J', 'N'], ['K', 'O']
+--
+ 
+#IMGT-3OR7.pdb
+Stoichiometry_exception. Diagnosis: Too many ligand chains (2)
+--
+ 
+#IMGT-4FFW.pdb
+Stoichiometry_exception. Diagnosis: Too many receptors (2) | Too many heavy chains (2) | Too many light chains (2) | Too many ligand chains (3)
+--
+Ag_with_multiple_IGs_exception. Diagnosis: Ag chain A bound to ['H', 'L'], ['C', 'D']
+Ag_with_multiple_IGs_exception. Diagnosis: Ag chain B bound to ['H', 'L'], ['C', 'D']
+--
+ 
+#IMGT-1YMH.pdb
+Stoichiometry_exception. Diagnosis: Too many receptors (2) | Too many heavy chains (2) | Too many light chains (2) | Too many ligand chains (2)
+--
+ 
+#IMGT-3W14.pdb
+Stoichiometry_exception. Diagnosis: Too many receptors (2) | Too many heavy chains (2) | Too many light chains (2) | Too many ligand chains (5)
+--
+Ag_with_multiple_IGs_exception. Diagnosis: Ag chain E bound to ['P', 'Q'], ['C', 'D']
+Ag_with_multiple_IGs_exception. Diagnosis: Ag chain F bound to ['P', 'Q'], ['C', 'D']
+--
+ 
+#IMGT-3FO1.pdb
+Stoichiometry_exception. Diagnosis: Too many receptors (2) | Too many heavy chains (2) | Too many light chains (2) | Too many ligand chains (2)
+--
+Numbering_exception. Diagnosis: In Chain H: Diagnosis: Bad numbering for the whole V-region
+Numbering_exception. Diagnosis: In Chain B: Diagnosis: Bad numbering for the whole V-region
+--
+Not_enough_chains_left_exception. Diagnosis: Some chains have a numbering issue
+--
+ 
+#IMGT-2EXY.pdb
+Stoichiometry_exception. Diagnosis: Too many receptors (2) | Too many heavy chains (2) | Too many light chains (2)
+--
+Numbering_exception. Diagnosis: In Chain D: Diagnosis: Bad numbering for the whole V-region
+Numbering_exception. Diagnosis: In Chain F: Diagnosis: Bad numbering for the whole V-region
+--
+Not_enough_chains_left_exception. Diagnosis: Some chains have a numbering issue
+--
+ 
+#IMGT-1T03.pdb
+Stoichiometry_exception. Diagnosis: Too many ligand chains (3)
+--
+ 
+#IMGT-1P84.pdb
+Stoichiometry_exception. Diagnosis: Too many ligand chains (14)
+--
+ 
+#IMGT-2A6D.pdb
+Stoichiometry_exception. Diagnosis: Too many receptors (2) | Too many heavy chains (2) | Too many light chains (2)
+--
+ 
+#IMGT-2A6K.pdb
+Stoichiometry_exception. Diagnosis: Too many receptors (2) | Too many heavy chains (2) | Too many light chains (2)
+--
+ 
+#IMGT-4FG6.pdb
+Stoichiometry_exception. Diagnosis: Too many receptors (2) | Too many heavy chains (2) | Too many light chains (2)
+--
+Numbering_exception. Diagnosis: In Chain F: Diagnosis: Bad numbering for the whole V-region
+Numbering_exception. Diagnosis: In Chain D: Diagnosis: Bad numbering for the whole V-region
+--
+Not_enough_chains_left_exception. Diagnosis: Some chains have a numbering issue
+--
+ 
+#IMGT-1MCB.pdb
+Stoichiometry_exception. Diagnosis: No receptors | No heavy chain | Too many light chains (2)
+--
+ 
+#IMGT-3CSY.pdb
+Stoichiometry_exception. Diagnosis: Too many receptors (4) | Too many heavy chains (4) | Too many light chains (4) | Too many ligand chains (12)
+--
+Multiple_ligands_types_exception. Diagnosis:The following ligand types were found: Carbohydrate Protein
+Multiple_ligands_types_exception. Diagnosis:The following ligand types were found: Carbohydrate Protein
+Multiple_ligands_types_exception. Diagnosis:The following ligand types were found: Carbohydrate Protein
+Multiple_ligands_types_exception. Diagnosis:The following ligand types were found: Carbohydrate Protein
+--
+ 
+#IMGT-3V4V.pdb
+Stoichiometry_exception. Diagnosis: Too many receptors (2) | Too many heavy chains (2) | Too many light chains (2) | Too many ligand chains (9)
+--
+ 
+#IMGT-1RJC.pdb
+Stoichiometry_exception. Diagnosis: No receptors | No light chain
+--
+ 
+#IMGT-2IBZ.pdb
+Stoichiometry_exception. Diagnosis: Too many ligand chains (8)
+--
+ 
+#IMGT-3LRH.pdb
+Stoichiometry_exception. Diagnosis: No receptors | No heavy chain | Too many light chains (8) | Too many ligand chains (8)
+--
+ 
+#IMGT-1MRF.pdb
+Stoichiometry_exception. Diagnosis: Too many ligand chains (2)
+--
+Multiple_ligands_types_exception. Diagnosis:The following ligand types were found: Chemical Nucleotid
+--
+ 
+#IMGT-1CZ8.pdb
+Stoichiometry_exception. Diagnosis: Too many receptors (2) | Too many heavy chains (2) | Too many light chains (2)
+--
+Ag_with_multiple_IGs_exception. Diagnosis: Ag chain W bound to ['H', 'L'], ['X', 'Y']
+Ag_with_multiple_IGs_exception. Diagnosis: Ag chain V bound to ['H', 'L'], ['X', 'Y']
+--
+ 
+#IMGT-1UB5.pdb
+Stoichiometry_exception. Diagnosis: Too many receptors (2) | Too many heavy chains (2) | Too many light chains (2) | Too many ligand chains (2)
+--
+ 
+#IMGT-1FNS.pdb
+Stoichiometry_exception. Diagnosis: No ligand chain
+--
+ 
+#IMGT-1YQV.pdb
+Numbering_exception. Diagnosis: In Chain L: Diagnosis: Bad numbering for the whole V-region
+--
+Not_enough_chains_left_exception. Diagnosis: Some chains have a numbering issue
+--
+ 
+#IMGT-1P4B.pdb
+Numbering_exception. Diagnosis: In Chain H: Diagnosis: Bad numbering for the whole V-region
+--
+Not_enough_chains_left_exception. Diagnosis: Some chains have a numbering issue
+--
+ 
+#IMGT-1BJ1.pdb
+Stoichiometry_exception. Diagnosis: Too many receptors (2) | Too many heavy chains (2) | Too many light chains (2)
+--
+Ag_with_multiple_IGs_exception. Diagnosis: Ag chain W bound to ['J', 'K'], ['H', 'L']
+Ag_with_multiple_IGs_exception. Diagnosis: Ag chain V bound to ['J', 'K'], ['H', 'L']
+--
+ 
+#IMGT-1HYS.pdb
+Stoichiometry_exception. Diagnosis: Too many ligand chains (2)
+--
+ 
+#IMGT-3K80.pdb
+Stoichiometry_exception. Diagnosis: No receptors | Too many heavy chains (2) | No light chain
+--
+ 
+#IMGT-1MCL.pdb
+Stoichiometry_exception. Diagnosis: No receptors | No heavy chain | Too many light chains (2)
+--
+ 
+#IMGT-3GGW.pdb
+Stoichiometry_exception. Diagnosis: Too many receptors (2) | Too many heavy chains (2) | Too many light chains (2) | Too many ligand chains (2)
+--
+ 
+#IMGT-2HLF.pdb
+Stoichiometry_exception. Diagnosis: Too many receptors (2) | Too many heavy chains (2) | Too many light chains (2) | Too many ligand chains (3)
+--
+Numbering_exception. Diagnosis: In Chain F: Diagnosis: Bad numbering for the whole V-region
+Numbering_exception. Diagnosis: In Chain D: Diagnosis: Bad numbering for the whole V-region
+--
+Not_enough_chains_left_exception. Diagnosis: Some chains have a numbering issue
+--
+ 
+#IMGT-3MLS.pdb
+Stoichiometry_exception. Diagnosis: Too many receptors (4) | Too many heavy chains (4) | Too many light chains (4) | Too many ligand chains (4)
+--
+Ag_with_multiple_IGs_exception. Diagnosis: Ag chain Q bound to ['I', 'M'], ['H', 'L'], ['J', 'N']
+Ag_with_multiple_IGs_exception. Diagnosis: Ag chain P bound to ['I', 'M'], ['H', 'L'], ['K', 'O']
+--
+ 
+#IMGT-3HR5.pdb
+Stoichiometry_exception. Diagnosis: Too many receptors (4) | Too many heavy chains (4) | Too many light chains (4) | Too many ligand chains (4)
+--
+Ag_with_multiple_IGs_exception. Diagnosis: Ag chain S bound to ['J', 'Q'], ['I', 'P'], ['A', 'B']
+Ag_with_multiple_IGs_exception. Diagnosis: Ag chain R bound to ['J', 'Q'], ['H', 'L']
+Ag_with_multiple_IGs_exception. Diagnosis: Ag chain T bound to ['J', 'Q'], ['I', 'P']
+Ag_with_multiple_IGs_exception. Diagnosis: Ag chain V bound to ['J', 'Q'], ['I', 'P']
+--
+ 
+#IMGT-1YY9.pdb
+Stoichiometry_exception. Diagnosis: Too many ligand chains (7)
+--
+Multiple_ligands_types_exception. Diagnosis:The following ligand types were found: Carbohydrate Protein
+--
+ 
+#IMGT-3OR6.pdb
+Stoichiometry_exception. Diagnosis: Too many ligand chains (3)
+--
+ 
+#IMGT-1ZWI.pdb
+Stoichiometry_exception. Diagnosis: Too many ligand chains (5)
+--
+Multiple_ligands_types_exception. Diagnosis:The following ligand types were found: Carbohydrate Protein
+--
+ 
+#IMGT-1HEZ.pdb
+Stoichiometry_exception. Diagnosis: Too many receptors (2) | Too many heavy chains (2) | Too many light chains (2) | Too many ligand chains (3)
+--
+Ag_with_multiple_IGs_exception. Diagnosis: Ag chain E bound to ['A', 'B'], ['C', 'D']
+--
+Multiple_ligands_types_exception. Diagnosis:The following ligand types were found: IMGT_no_ligand_label Protein
+--
+ 
+#IMGT-1TJH.pdb
+Stoichiometry_exception. Diagnosis: Too many ligand chains (2)
+--
+Multiple_ligands_types_exception. Diagnosis:The following ligand types were found: IMGT_no_ligand_label Peptide
+--
+ 
+#IMGT-3BN9.pdb
+Stoichiometry_exception. Diagnosis: Too many receptors (2) | Too many heavy chains (2) | Too many light chains (2) | Too many ligand chains (3)
+--
+Ag_with_multiple_IGs_exception. Diagnosis: Ag chain B bound to ['E', 'F'], ['C', 'D']
+--
+ 
+#IMGT-2VWE.pdb
+Stoichiometry_exception. Diagnosis: Too many receptors (2) | Too many heavy chains (2) | Too many light chains (2)
+--
+Ag_with_multiple_IGs_exception. Diagnosis: Ag chain A bound to ['C', 'E'], ['J', 'L']
+Ag_with_multiple_IGs_exception. Diagnosis: Ag chain B bound to ['C', 'E'], ['J', 'L']
+--
+ 
+#IMGT-2EXW.pdb
+Stoichiometry_exception. Diagnosis: Too many receptors (2) | Too many heavy chains (2) | Too many light chains (2)
+--
+Numbering_exception. Diagnosis: In Chain F: Diagnosis: Bad numbering for the whole V-region
+Numbering_exception. Diagnosis: In Chain D: Diagnosis: Bad numbering for the whole V-region
+--
+Not_enough_chains_left_exception. Diagnosis: Some chains have a numbering issue
+--
+ 
+#IMGT-1SVZ.pdb
+Stoichiometry_exception. Diagnosis: No receptors | No heavy chain | No light chain | Too many ligand chains (2)
+--
+ 
+#IMGT-1IIS.pdb
+Stoichiometry_exception. Diagnosis: Too many heavy chains (2) | No light chain | Too many ligand chains (3)
+--
+ 
+#IMGT-1UZ8.pdb
+Stoichiometry_exception. Diagnosis: Too many receptors (2) | Too many heavy chains (2) | Too many light chains (2) | Too many ligand chains (2)
+--
+Ag_with_multiple_IGs_exception. Diagnosis: Ag chain 1 bound to ['A', 'B'], ['H', 'L']
+Ag_with_multiple_IGs_exception. Diagnosis: Ag chain 2 bound to ['A', 'B'], ['H', 'L']
+--
+ 
+#IMGT-2B0S.pdb
+Stoichiometry_exception. Diagnosis: Too many ligand chains (4)
+--
+Multiple_ligands_types_exception. Diagnosis:The following ligand types were found: Ion Peptide
+--
+ 
+#IMGT-1N6Q.pdb
+Stoichiometry_exception. Diagnosis: Too many ligand chains (2)
+--
+ 
+#IMGT-2NY7.pdb
+Stoichiometry_exception. Diagnosis: Too many ligand chains (2)
+--
+Multiple_ligands_types_exception. Diagnosis:The following ligand types were found: Carbohydrate Protein
+--
+ 
+#IMGT-2WZP.pdb
+Stoichiometry_exception. Diagnosis: No receptors | Too many heavy chains (6) | No light chain | Too many ligand chains (3)
+--
+ 
+#IMGT-2IWG.pdb
+Stoichiometry_exception. Diagnosis: Too many heavy chains (2) | No light chain | Too many ligand chains (6)
+--
+ 
+#IMGT-3GJF.pdb
+Stoichiometry_exception. Diagnosis: Too many receptors (2) | Too many heavy chains (2) | Too many light chains (2) | Too many ligand chains (2)
+--
+ 
+#IMGT-1NL0.pdb
+Stoichiometry_exception. Diagnosis: Too many ligand chains (2)
+--
+Numbering_exception. Diagnosis: In Chain H: Diagnosis: Bad numbering for the whole V-region
+--
+Not_enough_chains_left_exception. Diagnosis: Some chains have a numbering issue
+--
+ 
+#IMGT-1QKZ.pdb
+Stoichiometry_exception. Diagnosis: Too many ligand chains (2)
+--
+Multiple_ligands_types_exception. Diagnosis:The following ligand types were found: Peptide Protein
+--
+ 
+#IMGT-3F7Y.pdb
+Stoichiometry_exception. Diagnosis: Too many ligand chains (2)
+--
+ 
+#IMGT-1E4X.pdb
+Stoichiometry_exception. Diagnosis: Too many receptors (2) | Too many heavy chains (2) | Too many light chains (2) | Too many ligand chains (2)
+--
+ 
+#IMGT-3F5W.pdb
+Stoichiometry_exception. Diagnosis: Too many ligand chains (2)
+--
+ 
+#IMGT-1C12.pdb
+Numbering_exception. Diagnosis: In Chain B: Diagnosis: Bad numbering for the whole V-region
+--
+Not_enough_chains_left_exception. Diagnosis: Some chains have a numbering issue
+--
+ 
+#IMGT-3GB7.pdb
+Stoichiometry_exception. Diagnosis: Too many ligand chains (2)
+--
+ 
+#IMGT-3MJ6.pdb
+Stoichiometry_exception. Diagnosis: No receptors | No heavy chain | No light chain | Too many ligand chains (9)
+--
+ 
+#IMGT-3OGO.pdb
+Stoichiometry_exception. Diagnosis: No receptors | Too many heavy chains (4) | No light chain | Too many ligand chains (4)
+--
+ 
+#IMGT-3L95.pdb
+Stoichiometry_exception. Diagnosis: Too many receptors (2) | Too many heavy chains (2) | Too many light chains (2) | Too many ligand chains (3)
+--
+ 
+#IMGT-3I02.pdb
+Stoichiometry_exception. Diagnosis: Too many receptors (2) | Too many heavy chains (2) | Too many light chains (2) | Too many ligand chains (2)
+--
+ 
+#IMGT-2Y7Q.pdb
+Stoichiometry_exception. Diagnosis: Too many heavy chains (2) | No light chain
+--
+ 
+#IMGT-1Y0L.pdb
+Stoichiometry_exception. Diagnosis: Too many receptors (4) | Too many heavy chains (4) | No light chain | Too many ligand chains (4)
+--
+ 
+#IMGT-1MCF.pdb
+Stoichiometry_exception. Diagnosis: No receptors | No heavy chain | Too many light chains (2)
+--
+ 
+#IMGT-1MCI.pdb
+Stoichiometry_exception. Diagnosis: No receptors | No heavy chain | Too many light chains (2)
+--
+ 
+#IMGT-1N7M.pdb
+Stoichiometry_exception. Diagnosis: No receptors
+--
+ 
+#IMGT-3QEH.pdb
+Stoichiometry_exception. Diagnosis: Too many receptors (4) | Too many heavy chains (4) | Too many light chains (4) | Too many ligand chains (2)
+--
+ 
+#IMGT-2VXQ.pdb
+Numbering_exception. Diagnosis: In Chain L: Diagnosis: Bad numbering for the whole V-region
+--
+Not_enough_chains_left_exception. Diagnosis: Some chains have a numbering issue
+--
+ 
+#IMGT-3H9Z.pdb
+Stoichiometry_exception. Diagnosis: No receptors | No heavy chain | No light chain | Too many ligand chains (3)
+--
+ 
+#IMGT-3LH2.pdb
+Stoichiometry_exception. Diagnosis: Too many receptors (4) | Too many heavy chains (4) | Too many light chains (4) | Too many ligand chains (2)
+--
+Numbering_exception. Diagnosis: In Chain L: Diagnosis: Bad numbering for the whole V-region
+Numbering_exception. Diagnosis: In Chain N: Diagnosis: Bad numbering for the whole V-region
+Numbering_exception. Diagnosis: In Chain O: Diagnosis: Bad numbering for the whole V-region
+--
+ 
+#IMGT-3O45.pdb
+Stoichiometry_exception. Diagnosis: Too many receptors (2) | Too many heavy chains (2) | Too many light chains (2) | Too many ligand chains (2)
+--
+Ag_with_multiple_IGs_exception. Diagnosis: Ag chain P bound to ['H', 'L'], ['A', 'B']
+--
+ 
+#IMGT-4ETQ.pdb
+Stoichiometry_exception. Diagnosis: No receptors | Too many heavy chains (2) | Too many light chains (2) | Too many ligand chains (8)
+--
+Ag_with_multiple_IGs_exception. Diagnosis: Ag chain C bound to ['H', 'L'], ['A', 'B']
+--
+Multiple_ligands_types_exception. Diagnosis:The following ligand types were found: IMGT_no_ligand_label Ion
+Multiple_ligands_types_exception. Diagnosis:The following ligand types were found: IMGT_no_ligand_label Ion
+--
+ 
+#IMGT-3MUH.pdb
+Stoichiometry_exception. Diagnosis: No receptors | No heavy chain
+--
+ 
+#IMGT-2IH1.pdb
+Stoichiometry_exception. Diagnosis: Too many ligand chains (3)
+--
+ 
+#IMGT-2NY4.pdb
+Stoichiometry_exception. Diagnosis: Too many ligand chains (4)
+--
+Multiple_ligands_types_exception. Diagnosis:The following ligand types were found: Glucid Protein
+--
+ 
+#IMGT-1TET.pdb
+Stoichiometry_exception. Diagnosis: Too many ligand chains (2)
+--
+Multiple_ligands_types_exception. Diagnosis:The following ligand types were found: IMGT_no_ligand_label Peptide
+--
+ 
+#IMGT-1FE8.pdb
+Stoichiometry_exception. Diagnosis: Too many receptors (3) | Too many heavy chains (3) | Too many light chains (3) | Too many ligand chains (4)
+--
+Numbering_exception. Diagnosis: In Chain I: Diagnosis: Bad numbering for the whole V-region
+Numbering_exception. Diagnosis: In Chain J: Diagnosis: Bad numbering for the whole V-region
+Numbering_exception. Diagnosis: In Chain H: Diagnosis: Bad numbering for the whole V-region
+--
+Not_enough_chains_left_exception. Diagnosis: Some chains have a numbering issue
+--
+ 
+#IMGT-1ZVH.pdb
+Stoichiometry_exception. Diagnosis: No receptors | No light chain
+--
+ 
+#IMGT-1YNT.pdb
+Stoichiometry_exception. Diagnosis: Too many receptors (2) | Too many heavy chains (2) | Too many light chains (2) | Too many ligand chains (3)
+--
+Ag_with_multiple_IGs_exception. Diagnosis: Ag chain E bound to ['C', 'D'], ['A', 'B']
+--
+ 
+#IMGT-4FFV.pdb
+Stoichiometry_exception. Diagnosis: Too many receptors (2) | Too many heavy chains (2) | Too many light chains (2)
+--
+Ag_with_multiple_IGs_exception. Diagnosis: Ag chain A bound to ['H', 'L'], ['C', 'D']
+Ag_with_multiple_IGs_exception. Diagnosis: Ag chain B bound to ['H', 'L'], ['C', 'D']
+--
+ 
+#IMGT-3PGF.pdb
+Stoichiometry_exception. Diagnosis: Too many ligand chains (4)
+--
+ 
+#IMGT-3ZTJ.pdb
+Stoichiometry_exception. Diagnosis: Too many receptors (3) | Too many heavy chains (3) | Too many light chains (3) | Too many ligand chains (15)
+--
+Ag_with_multiple_IGs_exception. Diagnosis: Ag chain A bound to ['I', 'J'], ['G', 'H']
+Ag_with_multiple_IGs_exception. Diagnosis: Ag chain C bound to ['K', 'L'], ['I', 'J']
+Ag_with_multiple_IGs_exception. Diagnosis: Ag chain B bound to ['I', 'J'], ['G', 'H']
+Ag_with_multiple_IGs_exception. Diagnosis: Ag chain E bound to ['K', 'L'], ['G', 'H']
+Ag_with_multiple_IGs_exception. Diagnosis: Ag chain D bound to ['K', 'L'], ['I', 'J']
+Ag_with_multiple_IGs_exception. Diagnosis: Ag chain F bound to ['K', 'L'], ['G', 'H']
+--
+Multiple_ligands_types_exception. Diagnosis:The following ligand types were found: Carbohydrate Protein
+Multiple_ligands_types_exception. Diagnosis:The following ligand types were found: Carbohydrate Protein
+Multiple_ligands_types_exception. Diagnosis:The following ligand types were found: Carbohydrate Protein
+--
+ 
+#IMGT-2J4W.pdb
+Numbering_exception. Diagnosis: In Chain L: Diagnosis: Bad numbering for the whole V-region
+--
+Not_enough_chains_left_exception. Diagnosis: Some chains have a numbering issue
+--
+ 
+#IMGT-1R3L.pdb
+Stoichiometry_exception. Diagnosis: Too many ligand chains (4)
+--
+Multiple_ligands_types_exception. Diagnosis:The following ligand types were found: IMGT_no_ligand_label Protein
+--
+ 
+#IMGT-2DQF.pdb
+Stoichiometry_exception. Diagnosis: Too many receptors (2) | Too many heavy chains (2) | Too many light chains (2) | Too many ligand chains (2)
+--
+Ag_with_multiple_IGs_exception. Diagnosis: Ag chain C bound to ['D', 'E'], ['A', 'B']
+Ag_with_multiple_IGs_exception. Diagnosis: Ag chain F bound to ['D', 'E'], ['A', 'B']
+--
+ 
+#IMGT-1OQX.pdb
+Stoichiometry_exception. Diagnosis: Too many heavy chains (2) | No light chain | Too many ligand chains (4)
+--
+ 
+#IMGT-1TY7.pdb
+Stoichiometry_exception. Diagnosis: Too many ligand chains (3)
+--
+ 
+#IMGT-3UJT.pdb
+Stoichiometry_exception. Diagnosis: Too many receptors (2) | Too many heavy chains (2) | Too many light chains (2) | Too many ligand chains (3)
+--
+ 
+#IMGT-2VDM.pdb
+Stoichiometry_exception. Diagnosis: Too many ligand chains (4)
+--
+ 
+#IMGT-1YEJ.pdb
+Stoichiometry_exception. Diagnosis: Too many ligand chains (3)
+--
+Multiple_ligands_types_exception. Diagnosis:The following ligand types were found: Chemical IMGT_no_ligand_label Ion
+--
+ 
+#IMGT-1V7N.pdb
+Stoichiometry_exception. Diagnosis: Too many receptors (4) | Too many heavy chains (4) | Too many light chains (4) | Too many ligand chains (4)
+--
+Ag_with_multiple_IGs_exception. Diagnosis: Ag chain Y bound to ['I', 'M'], ['J', 'N'], ['H', 'L']
+Ag_with_multiple_IGs_exception. Diagnosis: Ag chain X bound to ['I', 'M'], ['J', 'N']
+Ag_with_multiple_IGs_exception. Diagnosis: Ag chain Z bound to ['I', 'M'], ['H', 'L'], ['K', 'O']
+Ag_with_multiple_IGs_exception. Diagnosis: Ag chain V bound to ['H', 'L'], ['K', 'O']
+--
+ 
+#IMGT-3MNW.pdb
+Numbering_exception. Diagnosis: In Chain A: Diagnosis: Bad numbering for the whole V-region
+--
+Not_enough_chains_left_exception. Diagnosis: Some chains have a numbering issue
+--
+ 
+#IMGT-3FJT.pdb
+Stoichiometry_exception. Diagnosis: Too many heavy chains (2) | No light chain | Too many ligand chains (2)
+--
+ 
+#IMGT-43CA.pdb
+Stoichiometry_exception. Diagnosis: Too many receptors (4) | Too many heavy chains (4) | Too many light chains (4) | Too many ligand chains (4)
+--
+ 
+#IMGT-2X6M.pdb
+Stoichiometry_exception. Diagnosis: No receptors | No light chain
+--
+ 
+#IMGT-3W12.pdb
+Stoichiometry_exception. Diagnosis: Too many ligand chains (6)
+--
+Multiple_ligands_types_exception. Diagnosis:The following ligand types were found: Glucid Peptide
+--
+ 
+#IMGT-4GRG.pdb
+Stoichiometry_exception. Diagnosis: No receptors | No heavy chain | No light chain | Too many ligand chains (2)
+--
+ 
+#IMGT-3DVN.pdb
+Stoichiometry_exception. Diagnosis: Too many receptors (2) | Too many heavy chains (2) | Too many light chains (2) | Too many ligand chains (4)
+--
+ 
+#IMGT-3QWO.pdb
+Stoichiometry_exception. Diagnosis: Too many receptors (2) | Too many heavy chains (2) | Too many light chains (2) | Too many ligand chains (2)
+--
+Numbering_exception. Diagnosis: In Chain L: Diagnosis: Bad numbering for the whole V-region
+Numbering_exception. Diagnosis: In Chain B: Diagnosis: Bad numbering for the whole V-region
+--
+Not_enough_chains_left_exception. Diagnosis: Some chains have a numbering issue
+--
+ 
+#IMGT-1RZG.pdb
+Stoichiometry_exception. Diagnosis: Too many receptors (2) | Too many heavy chains (2) | Too many light chains (2) | Too many ligand chains (7)
+--
+Multiple_ligands_types_exception. Diagnosis:The following ligand types were found: Amino Glucid
+--
+ 
+#IMGT-2HVJ.pdb
+Stoichiometry_exception. Diagnosis: Too many ligand chains (5)
+--
+Multiple_ligands_types_exception. Diagnosis:The following ligand types were found: Chemical Protein
+--
+ 
+#IMGT-1FSK.pdb
+Stoichiometry_exception. Diagnosis: Too many receptors (4) | Too many heavy chains (4) | Too many light chains (4) | Too many ligand chains (4)
+--
+Ag_with_multiple_IGs_exception. Diagnosis: Ag chain A bound to ['K', 'L'], ['B', 'C'], ['H', 'I']
+Ag_with_multiple_IGs_exception. Diagnosis: Ag chain J bound to ['K', 'L'], ['H', 'I']
+--
+ 
+#IMGT-1RZJ.pdb
+Stoichiometry_exception. Diagnosis: Too many ligand chains (8)
+--
+ 
+#IMGT-3MUG.pdb
+Stoichiometry_exception. Diagnosis: Too many receptors (6) | Too many heavy chains (6) | Too many light chains (6) | Too many ligand chains (2)
+--
+Numbering_exception. Diagnosis: In Chain L: Diagnosis: Bad numbering for the whole V-region
+Numbering_exception. Diagnosis: In Chain F: Diagnosis: Bad numbering for the whole V-region
+Numbering_exception. Diagnosis: In Chain B: Diagnosis: Bad numbering for the whole V-region
+Numbering_exception. Diagnosis: In Chain J: Diagnosis: Bad numbering for the whole V-region
+Numbering_exception. Diagnosis: In Chain D: Diagnosis: Bad numbering for the whole V-region
+Numbering_exception. Diagnosis: In Chain H: Diagnosis: Bad numbering for the whole V-region
+Numbering_exception. Diagnosis: In Chain I: Diagnosis: Bad numbering for the whole V-region
+--
+Not_enough_chains_left_exception. Diagnosis: Some chains have a numbering issue
+--
+ 
+#IMGT-3IFO.pdb
+Stoichiometry_exception. Diagnosis: Too many receptors (2) | Too many heavy chains (2) | Too many light chains (2) | Too many ligand chains (2)
+--
+Ag_with_multiple_IGs_exception. Diagnosis: Ag chain P bound to ['A', 'B'], ['H', 'L']
+--
+ 
+#IMGT-3EYS.pdb
+Numbering_exception. Diagnosis: In Chain H: Diagnosis: Bad numbering for the whole V-region
+--
+Not_enough_chains_left_exception. Diagnosis: Some chains have a numbering issue
+--
+ 
+#IMGT-3RIA.pdb
+Stoichiometry_exception. Diagnosis: Too many receptors (5) | Too many heavy chains (5) | Too many light chains (5) | Too many ligand chains (13)
+--
+Ag_with_multiple_IGs_exception. Diagnosis: Ag chain A bound to ['J', 'M'], ['H', 'L']
+Ag_with_multiple_IGs_exception. Diagnosis: Ag chain C bound to ['G', 'K'], ['F', 'N']
+Ag_with_multiple_IGs_exception. Diagnosis: Ag chain B bound to ['H', 'L'], ['F', 'N']
+Ag_with_multiple_IGs_exception. Diagnosis: Ag chain E bound to ['J', 'M'], ['I', 'O']
+Ag_with_multiple_IGs_exception. Diagnosis: Ag chain D bound to ['I', 'O'], ['G', 'K']
+--
+ 
+#IMGT-1OB1.pdb
+Stoichiometry_exception. Diagnosis: Too many receptors (2) | Too many heavy chains (2) | Too many light chains (2) | Too many ligand chains (4)
+--
+Numbering_exception. Diagnosis: In Chain D: Diagnosis: Bad numbering for the whole V-region
+Numbering_exception. Diagnosis: In Chain A: Diagnosis: Bad numbering for the whole V-region
+--
+Not_enough_chains_left_exception. Diagnosis: Some chains have a numbering issue
+--
+ 
+#IMGT-3GM0.pdb
+Stoichiometry_exception. Diagnosis: No receptors | No light chain
+--
+ 
+#IMGT-1Q9W.pdb
+Stoichiometry_exception. Diagnosis: Too many receptors (2) | Too many heavy chains (2) | Too many light chains (2) | Too many ligand chains (2)
+--
+ 
+#IMGT-1MLC.pdb
+Stoichiometry_exception. Diagnosis: Too many receptors (2) | Too many heavy chains (2) | Too many light chains (2) | Too many ligand chains (2)
+--
+Ag_with_multiple_IGs_exception. Diagnosis: Ag chain F bound to ['C', 'D'], ['A', 'B']
+--
+ 
+#IMGT-2I26.pdb
+Stoichiometry_exception. Diagnosis: No receptors | Too many heavy chains (3) | No light chain | Too many ligand chains (3)
+--
+ 
+#IMGT-3H3P.pdb
+Stoichiometry_exception. Diagnosis: Too many receptors (2) | Too many heavy chains (2) | Too many light chains (2) | Too many ligand chains (2)
+--
+ 
+#IMGT-1OTU.pdb
+Stoichiometry_exception. Diagnosis: Too many receptors (2) | Too many heavy chains (2) | Too many light chains (2) | Too many ligand chains (3)
+--
+Numbering_exception. Diagnosis: In Chain F: Diagnosis: Bad numbering for the whole V-region
+Numbering_exception. Diagnosis: In Chain D: Diagnosis: Bad numbering for the whole V-region
+--
+Not_enough_chains_left_exception. Diagnosis: Some chains have a numbering issue
+--
+ 
+#IMGT-1I3G.pdb
+Stoichiometry_exception. Diagnosis: No ligand chain
+--
+ 
+#IMGT-1KYO.pdb
+Stoichiometry_exception. Diagnosis: Too many receptors (2) | Too many heavy chains (2) | Too many light chains (2) | Too many ligand chains (15)
+--
+ 
+#IMGT-3FO0.pdb
+Numbering_exception. Diagnosis: In Chain H: Diagnosis: Bad numbering for the whole V-region
+--
+Not_enough_chains_left_exception. Diagnosis: Some chains have a numbering issue
+--
+ 
+#IMGT-3HI6.pdb
+Stoichiometry_exception. Diagnosis: Too many receptors (2) | Too many heavy chains (2) | Too many light chains (2) | No ligand chain
+--
+ 
+#IMGT-3QG7.pdb
+Stoichiometry_exception. Diagnosis: Too many ligand chains (2)
+--
+Multiple_ligands_types_exception. Diagnosis:The following ligand types were found: Chemical Ion
+--
+ 
+#IMGT-1XGQ.pdb
+Numbering_exception. Diagnosis: In Chain A: Diagnosis: Bad numbering for the whole V-region
+--
+Not_enough_chains_left_exception. Diagnosis: Some chains have a numbering issue
+--
+ 
+#IMGT-2G5B.pdb
+Stoichiometry_exception. Diagnosis: Too many receptors (4) | Too many heavy chains (4) | Too many light chains (4) | Too many ligand chains (8)
+--
+Ag_with_multiple_IGs_exception. Diagnosis: Ag chain I bound to ['C', 'D'], ['A', 'B']
+Ag_with_multiple_IGs_exception. Diagnosis: Ag chain K bound to ['E', 'F'], ['G', 'H']
+Ag_with_multiple_IGs_exception. Diagnosis: Ag chain J bound to ['C', 'D'], ['A', 'B']
+Ag_with_multiple_IGs_exception. Diagnosis: Ag chain L bound to ['E', 'F'], ['G', 'H']
+Ag_with_multiple_IGs_exception. Diagnosis: Ag chain 1 bound to ['C', 'D'], ['A', 'B']
+Ag_with_multiple_IGs_exception. Diagnosis: Ag chain 3 bound to ['E', 'F'], ['G', 'H']
+Ag_with_multiple_IGs_exception. Diagnosis: Ag chain 2 bound to ['C', 'D'], ['A', 'B']
+Ag_with_multiple_IGs_exception. Diagnosis: Ag chain 4 bound to ['E', 'F'], ['G', 'H']
+--
+Multiple_ligands_types_exception. Diagnosis:The following ligand types were found: Glucid Peptide
+Multiple_ligands_types_exception. Diagnosis:The following ligand types were found: Glucid Peptide
+Multiple_ligands_types_exception. Diagnosis:The following ligand types were found: Glucid Peptide
+Multiple_ligands_types_exception. Diagnosis:The following ligand types were found: Glucid Peptide
+--
+ 
+#IMGT-1A6V.pdb
+Stoichiometry_exception. Diagnosis: Too many receptors (3) | Too many heavy chains (3) | Too many light chains (3) | Too many ligand chains (3)
+--
+Ag_with_multiple_IGs_exception. Diagnosis: Ag chain 1 bound to ['H', 'L'], ['I', 'M']
+Ag_with_multiple_IGs_exception. Diagnosis: Ag chain 2 bound to ['J', 'N'], ['I', 'M']
+--
+ 
+#IMGT-1SY6.pdb
+Stoichiometry_exception. Diagnosis: No ligand chain
+--
+ 
+#IMGT-3NTC.pdb
+Stoichiometry_exception. Diagnosis: Too many ligand chains (2)
+--
+Multiple_ligands_types_exception. Diagnosis:The following ligand types were found: Chemical Ion
+--
+ 
+#IMGT-3BD5.pdb
+Stoichiometry_exception. Diagnosis: No receptors | No heavy chain | Too many light chains (2)
+--
+ 
+#IMGT-3FN0.pdb
+Numbering_exception. Diagnosis: In Chain L: Diagnosis: Bad numbering for the whole V-region
+--
+Not_enough_chains_left_exception. Diagnosis: Some chains have a numbering issue
+--
+ 
+#IMGT-1MRD.pdb
+Stoichiometry_exception. Diagnosis: Too many ligand chains (2)
+--
+Multiple_ligands_types_exception. Diagnosis:The following ligand types were found: Chemical IMGT_no_ligand_label
+--
+ 
+#IMGT-3CVH.pdb
+Stoichiometry_exception. Diagnosis: Too many receptors (2) | Too many heavy chains (2) | Too many light chains (2) | Too many ligand chains (2)
+--
+ 
+#IMGT-4FQJ.pdb
+Stoichiometry_exception. Diagnosis: Too many ligand chains (4)
+--
+Multiple_ligands_types_exception. Diagnosis:The following ligand types were found: Glucid IMGT_no_ligand_label
+--
+ 
+#IMGT-2OSL.pdb
+Stoichiometry_exception. Diagnosis: Too many receptors (2) | Too many heavy chains (2) | Too many light chains (2) | Too many ligand chains (2)
+--
+ 
+#IMGT-4FQV.pdb
+Stoichiometry_exception. Diagnosis: Too many receptors (3) | Too many heavy chains (3) | Too many light chains (3)
+--
+ 
+#IMGT-1OQO.pdb
+Stoichiometry_exception. Diagnosis: Too many heavy chains (2) | No light chain | Too many ligand chains (4)
+--
+ 
+#IMGT-1RUM.pdb
+Numbering_exception. Diagnosis: In Chain H: Diagnosis: Bad numbering for the whole V-region
+--
+Not_enough_chains_left_exception. Diagnosis: Some chains have a numbering issue
+--
+ 
+#IMGT-2HTK.pdb
+Stoichiometry_exception. Diagnosis: Too many receptors (2) | Too many heavy chains (2) | Too many light chains (2) | Too many ligand chains (3)
+--
+Numbering_exception. Diagnosis: In Chain D: Diagnosis: Bad numbering for the whole V-region
+Numbering_exception. Diagnosis: In Chain F: Diagnosis: Bad numbering for the whole V-region
+--
+Not_enough_chains_left_exception. Diagnosis: Some chains have a numbering issue
+--
+ 
+#IMGT-1CT8.pdb
+Stoichiometry_exception. Diagnosis: Too many receptors (2) | Too many heavy chains (2) | Too many light chains (2) | Too many ligand chains (2)
+--
+Ag_with_multiple_IGs_exception. Diagnosis: Ag chain 1 bound to ['A', 'B'], ['C', 'D']
+Ag_with_multiple_IGs_exception. Diagnosis: Ag chain 2 bound to ['A', 'B'], ['C', 'D']
+--
+ 
+#IMGT-1ORQ.pdb
+Stoichiometry_exception. Diagnosis: Too many ligand chains (2)
+--
+ 
+#IMGT-1RI8.pdb
+Stoichiometry_exception. Diagnosis: No receptors | No light chain
+--
+ 
+#IMGT-2J5L.pdb
+Numbering_exception. Diagnosis: In Chain B: Diagnosis: Bad numbering for the whole V-region
+--
+Not_enough_chains_left_exception. Diagnosis: Some chains have a numbering issue
+--
+ 
+#IMGT-4FQH.pdb
+Stoichiometry_exception. Diagnosis: Too many receptors (2) | Too many heavy chains (2) | Too many light chains (2) | Too many ligand chains (2)
+--
+Ag_with_multiple_IGs_exception. Diagnosis: Ag chain 2 bound to ['A', 'B'], ['H', 'L']
+--
+ 
+#IMGT-3RI5.pdb
+Stoichiometry_exception. Diagnosis: Too many receptors (5) | Too many heavy chains (5) | Too many light chains (5) | Too many ligand chains (14)
+--
+Ag_with_multiple_IGs_exception. Diagnosis: Ag chain A bound to ['J', 'M'], ['H', 'L']
+Ag_with_multiple_IGs_exception. Diagnosis: Ag chain C bound to ['G', 'K'], ['F', 'N']
+Ag_with_multiple_IGs_exception. Diagnosis: Ag chain B bound to ['H', 'L'], ['F', 'N']
+Ag_with_multiple_IGs_exception. Diagnosis: Ag chain E bound to ['J', 'M'], ['I', 'O']
+Ag_with_multiple_IGs_exception. Diagnosis: Ag chain D bound to ['I', 'O'], ['G', 'K']
+--
+ 
+#IMGT-2B2X.pdb
+Stoichiometry_exception. Diagnosis: Too many receptors (2) | Too many heavy chains (2) | Too many light chains (2) | No ligand chain
+--
+ 
+#IMGT-3GNM.pdb
+Numbering_exception. Diagnosis: In Chain H: Diagnosis: Bad numbering for the whole V-region
+--
+Not_enough_chains_left_exception. Diagnosis: Some chains have a numbering issue
+--
+ 
+#IMGT-1S5H.pdb
+Stoichiometry_exception. Diagnosis: Too many ligand chains (5)
+--
+Multiple_ligands_types_exception. Diagnosis:The following ligand types were found: IMGT_no_ligand_label Protein
+--
+ 
+#IMGT-4FFY.pdb
+Stoichiometry_exception. Diagnosis: No receptors | Too many ligand chains (2)
+--
+Multiple_ligands_types_exception. Diagnosis:The following ligand types were found: IMGT_no_ligand_label Protein
+--
+ 
+#IMGT-1FBI.pdb
+Stoichiometry_exception. Diagnosis: Too many receptors (2) | Too many heavy chains (2) | Too many light chains (2) | Too many ligand chains (2)
+--
+ 
+#IMGT-3P30.pdb
+Numbering_exception. Diagnosis: In Chain H: Diagnosis: Bad numbering for the whole V-region
+--
+Not_enough_chains_left_exception. Diagnosis: Some chains have a numbering issue
+--
+ 
+#IMGT-1MJ7.pdb
+Numbering_exception. Diagnosis: In Chain H: Diagnosis: Numbering code (CDRx starts, CDRx stops for x in [1,3]): (0, 1, 1, 1, 1, 1)
+--
+Not_enough_chains_left_exception. Diagnosis: Some chains have a numbering issue
+--
+ 
+#IMGT-3AB0.pdb
+Stoichiometry_exception. Diagnosis: Too many receptors (2) | Too many heavy chains (2) | Too many light chains (2) | Too many ligand chains (2)
+--
+Numbering_exception. Diagnosis: In Chain F: Diagnosis: Bad numbering for the whole V-region
+Numbering_exception. Diagnosis: In Chain C: Diagnosis: Bad numbering for the whole V-region
+--
+Not_enough_chains_left_exception. Diagnosis: Some chains have a numbering issue
+--
+ 
+#IMGT-3MLW.pdb
+Stoichiometry_exception. Diagnosis: Too many receptors (2) | Too many heavy chains (2) | Too many light chains (2) | Too many ligand chains (3)
+--
+Multiple_ligands_types_exception. Diagnosis:The following ligand types were found: Ion Peptide
+--
+ 
+#IMGT-2ZNW.pdb
+Stoichiometry_exception. Diagnosis: No receptors | No heavy chain | No light chain | Too many ligand chains (4)
+--
+ 
+#IMGT-2GHW.pdb
+Stoichiometry_exception. Diagnosis: No receptors | Too many heavy chains (2) | No light chain | Too many ligand chains (2)
+--
+ 
+#IMGT-2XQY.pdb
+Stoichiometry_exception. Diagnosis: Too many receptors (2) | Too many heavy chains (2) | Too many light chains (2) | Too many ligand chains (7)
+--
+Multiple_ligands_types_exception. Diagnosis:The following ligand types were found: Carbohydrate Protein
+Multiple_ligands_types_exception. Diagnosis:The following ligand types were found: Carbohydrate Protein
+--
+ 
+#IMGT-2BOC.pdb
+Stoichiometry_exception. Diagnosis: Too many ligand chains (3)
+--
+ 
+#IMGT-2GJ7.pdb
+Stoichiometry_exception. Diagnosis: Too many heavy chains (2) | No light chain | Too many ligand chains (6)
+--
+ 
+#IMGT-1Q0Y.pdb
+Numbering_exception. Diagnosis: In Chain L: Diagnosis: Bad numbering for the whole V-region
+--
+Not_enough_chains_left_exception. Diagnosis: Some chains have a numbering issue
+--
+ 
+#IMGT-3IXT.pdb
+Stoichiometry_exception. Diagnosis: Too many receptors (2) | Too many heavy chains (2) | Too many light chains (2) | Too many ligand chains (2)
+--
+ 
+#IMGT-3OGC.pdb
+Stoichiometry_exception. Diagnosis: Too many ligand chains (2)
+--
+ 
+#IMGT-3K81.pdb
+Stoichiometry_exception. Diagnosis: No receptors | Too many heavy chains (2) | No light chain | Too many ligand chains (2)
+--
+ 
+#IMGT-1Y18.pdb
+Stoichiometry_exception. Diagnosis: Too many receptors (4) | Too many heavy chains (4) | No light chain | Too many ligand chains (4)
+--
+ 
+#IMGT-1JTO.pdb
+Stoichiometry_exception. Diagnosis: No receptors | Too many heavy chains (2) | No light chain | Too many ligand chains (2)
+--
+ 
+#IMGT-1KTR.pdb
+Stoichiometry_exception. Diagnosis: Too many ligand chains (2)
+--
+ 
+#IMGT-1ZA3.pdb
+Stoichiometry_exception. Diagnosis: Too many receptors (2) | Too many heavy chains (2) | Too many light chains (2) | Too many ligand chains (2)
+--
+Numbering_exception. Diagnosis: In Chain L: Diagnosis: Bad numbering for the whole V-region
+Numbering_exception. Diagnosis: In Chain A: Diagnosis: Bad numbering for the whole V-region
+--
+Not_enough_chains_left_exception. Diagnosis: Some chains have a numbering issue
+--
+ 
+#IMGT-4FQK.pdb
+Stoichiometry_exception. Diagnosis: Too many receptors (2) | Too many heavy chains (2) | Too many light chains (2) | Too many ligand chains (10)
+--
+Multiple_ligands_types_exception. Diagnosis:The following ligand types were found: Glucid IMGT_no_ligand_label
+Multiple_ligands_types_exception. Diagnosis:The following ligand types were found: Glucid IMGT_no_ligand_label
+--
+ 
+#IMGT-3FO2.pdb
+Stoichiometry_exception. Diagnosis: Too many receptors (2) | Too many heavy chains (2) | Too many light chains (2) | Too many ligand chains (2)
+--
+Numbering_exception. Diagnosis: In Chain B: Diagnosis: Bad numbering for the whole V-region
+Numbering_exception. Diagnosis: In Chain H: Diagnosis: Bad numbering for the whole V-region
+--
+Not_enough_chains_left_exception. Diagnosis: Some chains have a numbering issue
+--
+ 
+#IMGT-1ZEA.pdb
+Stoichiometry_exception. Diagnosis: Too many ligand chains (3)
+--
+Multiple_ligands_types_exception. Diagnosis:The following ligand types were found: Chemical Peptide
+--
+ 
+#IMGT-1KEN.pdb
+Stoichiometry_exception. Diagnosis: Too many receptors (2) | Too many heavy chains (2) | Too many light chains (2) | Too many ligand chains (5)
+--
+Ag_with_multiple_IGs_exception. Diagnosis: Ag chain C bound to ['H', 'L'], ['T', 'U']
+--
+Multiple_ligands_types_exception. Diagnosis:The following ligand types were found: Glucid Protein
+Multiple_ligands_types_exception. Diagnosis:The following ligand types were found: Glucid Protein
+--
+ 
+#IMGT-3BD4.pdb
+Stoichiometry_exception. Diagnosis: No receptors | No heavy chain | Too many light chains (2)
+--
+ 
+#IMGT-1T66.pdb
+Stoichiometry_exception. Diagnosis: Too many receptors (2) | Too many heavy chains (2) | Too many light chains (2) | Too many ligand chains (2)
+--
+ 
+#IMGT-1KCS.pdb
+Numbering_exception. Diagnosis: In Chain H: Diagnosis: Bad numbering for the whole V-region
+--
+Not_enough_chains_left_exception. Diagnosis: Some chains have a numbering issue
+--
+ 
+#IMGT-1YYL.pdb
+Stoichiometry_exception. Diagnosis: Too many receptors (2) | Too many heavy chains (2) | Too many light chains (2) | Too many ligand chains (5)
+--
+ 
+#IMGT-3JWD.pdb
+Stoichiometry_exception. Diagnosis: Too many receptors (2) | Too many heavy chains (2) | Too many light chains (2) | Too many ligand chains (3)
+--
+ 
+#IMGT-2X89.pdb
+Stoichiometry_exception. Diagnosis: No receptors | Too many heavy chains (3) | No light chain | No ligand chain
+--
+ 
+#IMGT-3ETB.pdb
+Stoichiometry_exception. Diagnosis: No receptors | No heavy chain | No light chain | Too many ligand chains (4)
+--
+ 
+#IMGT-1YUH.pdb
+Stoichiometry_exception. Diagnosis: Too many receptors (2) | Too many heavy chains (2) | Too many light chains (2) | Too many ligand chains (2)
+--
+ 
+#IMGT-3IU3.pdb
+Stoichiometry_exception. Diagnosis: Too many receptors (3) | Too many heavy chains (3) | Too many light chains (3) | Too many ligand chains (4)
+--
+Ag_with_multiple_IGs_exception. Diagnosis: Ag chain J bound to ['C', 'D'], ['H', 'L']
+Ag_with_multiple_IGs_exception. Diagnosis: Ag chain 3 bound to ['A', 'B'], ['C', 'D']
+Ag_with_multiple_IGs_exception. Diagnosis: Ag chain 2 bound to ['A', 'B'], ['C', 'D']
+--
+Multiple_ligands_types_exception. Diagnosis:The following ligand types were found: Carbohydrate Protein
+Multiple_ligands_types_exception. Diagnosis:The following ligand types were found: Carbohydrate Protein
+Multiple_ligands_types_exception. Diagnosis:The following ligand types were found: Carbohydrate Protein
+--
+ 
+#IMGT-3R08.pdb
+Stoichiometry_exception. Diagnosis: No ligand chain
+--
+ 
+#IMGT-1WCB.pdb
+Stoichiometry_exception. Diagnosis: Too many receptors (2) | Too many heavy chains (2) | Too many light chains (2) | Too many ligand chains (4)
+--
+Numbering_exception. Diagnosis: In Chain L: Diagnosis: Bad numbering for the whole V-region
+Numbering_exception. Diagnosis: In Chain A: Diagnosis: Bad numbering for the whole V-region
+--
+Not_enough_chains_left_exception. Diagnosis: Some chains have a numbering issue
+--
+ 
+#IMGT-4ENE.pdb
+Stoichiometry_exception. Diagnosis: Too many receptors (2) | Too many heavy chains (2) | Too many light chains (2) | Too many ligand chains (9)
+--
+Numbering_exception. Diagnosis: In Chain F: Diagnosis: Bad numbering for the whole V-region
+Numbering_exception. Diagnosis: In Chain D: Diagnosis: Bad numbering for the whole V-region
+--
+Not_enough_chains_left_exception. Diagnosis: Some chains have a numbering issue
+--
+ 
+#IMGT-1T83.pdb
+Stoichiometry_exception. Diagnosis: Too many heavy chains (2) | No light chain | Too many ligand chains (4)
+--
+ 
+#IMGT-3HAE.pdb
+Stoichiometry_exception. Diagnosis: Too many receptors (4) | Too many heavy chains (4) | Too many light chains (4) | Too many ligand chains (4)
+--
+ 
+#IMGT-2ZPK.pdb
+Stoichiometry_exception. Diagnosis: Too many receptors (2) | Too many heavy chains (2) | Too many light chains (2) | Too many ligand chains (2)
+--
+Numbering_exception. Diagnosis: In Chain H: Diagnosis: Bad numbering for the whole V-region
+Numbering_exception. Diagnosis: In Chain I: Diagnosis: Bad numbering for the whole V-region
+Numbering_exception. Diagnosis: In Chain L: Diagnosis: Bad numbering for the whole V-region
+Numbering_exception. Diagnosis: In Chain M: Diagnosis: Bad numbering for the whole V-region
+--
+Not_enough_chains_left_exception. Diagnosis: Some chains have a numbering issue
+--
+ 
+#IMGT-3EO1.pdb
+Stoichiometry_exception. Diagnosis: Too many receptors (4) | Too many heavy chains (4) | Too many light chains (4) | Too many ligand chains (2)
+--
+Ag_with_multiple_IGs_exception. Diagnosis: Ag chain I bound to ['G', 'H'], ['J', 'K']
+Ag_with_multiple_IGs_exception. Diagnosis: Ag chain C bound to ['A', 'B'], ['D', 'E']
+Ag_with_multiple_IGs_exception. Diagnosis: Ag chain L bound to ['G', 'H'], ['J', 'K']
+Ag_with_multiple_IGs_exception. Diagnosis: Ag chain F bound to ['A', 'B'], ['D', 'E']
+--
+ 
+#IMGT-3C2A.pdb
+Stoichiometry_exception. Diagnosis: Too many receptors (2) | Too many heavy chains (2) | Too many light chains (2) | Too many ligand chains (2)
+--
+ 
+#IMGT-3S35.pdb
+Stoichiometry_exception. Diagnosis: Too many ligand chains (2)
+--
+Multiple_ligands_types_exception. Diagnosis:The following ligand types were found: Carbohydrate Ion
+--
+ 
+#IMGT-3G5V.pdb
+Stoichiometry_exception. Diagnosis: Too many ligand chains (6)
+--
+Multiple_ligands_types_exception. Diagnosis:The following ligand types were found: Chemical Ion Peptide
+--
+ 
+#IMGT-1NMC.pdb
+Stoichiometry_exception. Diagnosis: Too many receptors (2) | Too many heavy chains (2) | Too many light chains (2) | Too many ligand chains (4)
+--
+ 
+#IMGT-3O0R.pdb
+Stoichiometry_exception. Diagnosis: Too many ligand chains (3)
+--
+ 
+#IMGT-1ZVY.pdb
+Stoichiometry_exception. Diagnosis: No receptors | No light chain
+--
+ 
+#IMGT-2XZC.pdb
+Stoichiometry_exception. Diagnosis: No receptors | No light chain
+--
+ 
+#IMGT-1YEG.pdb
+Stoichiometry_exception. Diagnosis: Too many ligand chains (3)
+--
+Multiple_ligands_types_exception. Diagnosis:The following ligand types were found: Chemical Ion
+--
+ 
+#IMGT-1NGX.pdb
+Stoichiometry_exception. Diagnosis: No receptors | Too many heavy chains (2) | Too many light chains (2) | Too many ligand chains (2)
+--
+ 
+#IMGT-1MCQ.pdb
+Stoichiometry_exception. Diagnosis: No receptors | No heavy chain | Too many light chains (2)
+--
+ 
+#IMGT-1RU9.pdb
+Numbering_exception. Diagnosis: In Chain H: Diagnosis: Bad numbering for the whole V-region
+--
+Not_enough_chains_left_exception. Diagnosis: Some chains have a numbering issue
+--
+ 
+#IMGT-3IJS.pdb
+Stoichiometry_exception. Diagnosis: Too many receptors (2) | Too many heavy chains (2) | Too many light chains (2) | Too many ligand chains (2)
+--
+ 
+#IMGT-3U79.pdb
+Stoichiometry_exception. Diagnosis: No receptors | No heavy chain | Too many light chains (8) | Too many ligand chains (11)
+--
+ 
+#IMGT-1NMA.pdb
+Stoichiometry_exception. Diagnosis: Too many ligand chains (2)
+--
+Multiple_ligands_types_exception. Diagnosis:The following ligand types were found: Carbohydrate Protein
+--
+ 
+#IMGT-3DVG.pdb
+Stoichiometry_exception. Diagnosis: Too many ligand chains (2)
+--
+ 
+#IMGT-2WQR.pdb
+Stoichiometry_exception. Diagnosis: No receptors | No heavy chain | No light chain | Too many ligand chains (3)
+--
+ 
+#IMGT-3IF1.pdb
+Stoichiometry_exception. Diagnosis: Too many receptors (2) | Too many heavy chains (2) | Too many light chains (2) | Too many ligand chains (3)
+--
+Multiple_ligands_types_exception. Diagnosis:The following ligand types were found: Carbohydrate Ion
+--
+ 
+#IMGT-1S78.pdb
+Stoichiometry_exception. Diagnosis: Too many receptors (2) | Too many heavy chains (2) | Too many light chains (2) | Too many ligand chains (7)
+--
+ 
+#IMGT-1EEU.pdb
+Stoichiometry_exception. Diagnosis: No receptors | No heavy chain | Too many light chains (2) | No ligand chain
+--
+ 
+#IMGT-1KXQ.pdb
+Stoichiometry_exception. Diagnosis: No receptors | Too many heavy chains (4) | No light chain | Too many ligand chains (4)
+--
+ 
+#IMGT-1MRE.pdb
+Stoichiometry_exception. Diagnosis: Too many ligand chains (2)
+--
+Multiple_ligands_types_exception. Diagnosis:The following ligand types were found: Chemical Nucleotid
+--
+ 
+#IMGT-1R0A.pdb
+Stoichiometry_exception. Diagnosis: Too many ligand chains (5)
+--
+Multiple_ligands_types_exception. Diagnosis:The following ligand types were found: Glucid Protein
+--
+ 
+#IMGT-3RVV.pdb
+Numbering_exception. Diagnosis: In Chain C: Diagnosis: Bad numbering for the whole V-region
+--
+Not_enough_chains_left_exception. Diagnosis: Some chains have a numbering issue
+--
+ 
+#IMGT-1DEE.pdb
+Stoichiometry_exception. Diagnosis: Too many receptors (3) | Too many heavy chains (3) | Too many light chains (3) | Too many ligand chains (2)
+--
+ 
+#IMGT-3DSF.pdb
+Stoichiometry_exception. Diagnosis: Too many ligand chains (2)
+--
+Numbering_exception. Diagnosis: In Chain L: Diagnosis: Bad numbering for the whole V-region
+--
+Not_enough_chains_left_exception. Diagnosis: Some chains have a numbering issue
+--
+ 
+#IMGT-3O2V.pdb
+Stoichiometry_exception. Diagnosis: No receptors | Too many ligand chains (13)
+--
+Multiple_ligands_types_exception. Diagnosis:The following ligand types were found: Chemical Ion
+--
+ 
+#IMGT-1MCS.pdb
+Stoichiometry_exception. Diagnosis: No receptors | No heavy chain | Too many light chains (2)
+--
+ 
+#IMGT-1TXV.pdb
+Stoichiometry_exception. Diagnosis: Too many ligand chains (3)
+--
+ 
+#IMGT-1KXV.pdb
+Stoichiometry_exception. Diagnosis: No receptors | Too many heavy chains (2) | No light chain | Too many ligand chains (2)
+--
+ 
+#IMGT-1RZK.pdb
+Stoichiometry_exception. Diagnosis: Too many ligand chains (4)
+--
+ 
+#IMGT-1WC7.pdb
+Stoichiometry_exception. Diagnosis: Too many receptors (2) | Too many heavy chains (2) | Too many light chains (2) | Too many ligand chains (2)
+--
+Numbering_exception. Diagnosis: In Chain A: Diagnosis: Bad numbering for the whole V-region
+Numbering_exception. Diagnosis: In Chain L: Diagnosis: Bad numbering for the whole V-region
+--
+Not_enough_chains_left_exception. Diagnosis: Some chains have a numbering issue
+--
+ 
+#IMGT-1IGJ.pdb
+Stoichiometry_exception. Diagnosis: Too many receptors (2) | Too many heavy chains (2) | Too many light chains (2) | Too many ligand chains (2)
+--
+ 
+#IMGT-1XGR.pdb
+Numbering_exception. Diagnosis: In Chain B: Diagnosis: Bad numbering for the whole V-region
+--
+Not_enough_chains_left_exception. Diagnosis: Some chains have a numbering issue
+--
+ 
+#IMGT-4GT7.pdb
+Stoichiometry_exception. Diagnosis: No receptors | No heavy chain | No light chain | Too many ligand chains (4)
+--
+ 
+#IMGT-1GC1.pdb
+Stoichiometry_exception. Diagnosis: Too many ligand chains (5)
+--
+ 
+#IMGT-2BOB.pdb
+Stoichiometry_exception. Diagnosis: Too many ligand chains (3)
+--
+ 
+#IMGT-2ZNX.pdb
+Stoichiometry_exception. Diagnosis: No receptors | No heavy chain | No light chain | Too many ligand chains (4)
+--
+ 
+#IMGT-3FKU.pdb
+Stoichiometry_exception. Diagnosis: No receptors | Too many heavy chains (6) | No light chain | Too many ligand chains (14)
+--
+ 
+#IMGT-3RY6.pdb
+Stoichiometry_exception. Diagnosis: Too many heavy chains (2) | No light chain | Too many ligand chains (7)
+--
+ 
+#IMGT-1V7M.pdb
+Stoichiometry_exception. Diagnosis: Too many receptors (2) | Too many heavy chains (2) | Too many light chains (2) | Too many ligand chains (2)
+--
+Ag_with_multiple_IGs_exception. Diagnosis: Ag chain X bound to ['I', 'M'], ['H', 'L']
+--
+ 
+#IMGT-3BDX.pdb
+Stoichiometry_exception. Diagnosis: No receptors | No heavy chain | Too many light chains (3) | Too many ligand chains (4)
+--
+ 
+#IMGT-3EJZ.pdb
+Stoichiometry_exception. Diagnosis: Too many receptors (2) | Too many heavy chains (2) | Too many light chains (2) | Too many ligand chains (3)
+--
+Numbering_exception. Diagnosis: In Chain D: Diagnosis: Bad numbering for the whole V-region
+Numbering_exception. Diagnosis: In Chain F: Diagnosis: Bad numbering for the whole V-region
+--
+Not_enough_chains_left_exception. Diagnosis: Some chains have a numbering issue
+--
+ 
+#IMGT-2AJZ.pdb
+Stoichiometry_exception. Diagnosis: Too many receptors (2) | Too many heavy chains (2) | Too many light chains (2) | Too many ligand chains (2)
+--
+ 
+#IMGT-4FQI.pdb
+Stoichiometry_exception. Diagnosis: Too many ligand chains (6)
+--
+ 
+#IMGT-2HT4.pdb
+Stoichiometry_exception. Diagnosis: Too many receptors (2) | Too many heavy chains (2) | Too many light chains (2) | Too many ligand chains (3)
+--
+Numbering_exception. Diagnosis: In Chain F: Diagnosis: Bad numbering for the whole V-region
+Numbering_exception. Diagnosis: In Chain D: Diagnosis: Bad numbering for the whole V-region
+--
+Not_enough_chains_left_exception. Diagnosis: Some chains have a numbering issue
+--
+ 
+#IMGT-2XKN.pdb
+Stoichiometry_exception. Diagnosis: Too many receptors (2) | Too many heavy chains (2) | Too many light chains (2) | Too many ligand chains (4)
+--
+ 
+#IMGT-3MIQ.pdb
+Stoichiometry_exception. Diagnosis: No receptors | Too many heavy chains (4) | No light chain | Too many ligand chains (4)
+--
+ 
+#IMGT-1OAY.pdb
+Stoichiometry_exception. Diagnosis: Too many receptors (2) | Too many heavy chains (2) | Too many light chains (4) | Too many ligand chains (2)
+--
+Numbering_exception. Diagnosis: In Chain M: Diagnosis: Numbering code (CDRx starts, CDRx stops for x in [1,3]): (1, 0, 0, 1, 1, 1)
+Numbering_exception. Diagnosis: In Chain O: Diagnosis: Numbering code (CDRx starts, CDRx stops for x in [1,3]): (1, 0, 1, 1, 1, 1)
+--
+ 
+#IMGT-3NIG.pdb
+Stoichiometry_exception. Diagnosis: Too many receptors (2) | Too many heavy chains (2) | Too many light chains (2) | Too many ligand chains (8)
+--
+ 
+#IMGT-35C8.pdb
+Numbering_exception. Diagnosis: In Chain L: Diagnosis: Bad numbering for the whole V-region
+--
+Not_enough_chains_left_exception. Diagnosis: Some chains have a numbering issue
+--
+ 
+#IMGT-3KJ4.pdb
+Stoichiometry_exception. Diagnosis: Too many receptors (2) | Too many heavy chains (2) | Too many light chains (2) | Too many ligand chains (4)
+--
+Multiple_ligands_types_exception. Diagnosis:The following ligand types were found: Carbohydrate Protein
+--
+ 
+#IMGT-1D6V.pdb
+Stoichiometry_exception. Diagnosis: No receptors | Too many ligand chains (2)
+--
+Multiple_ligands_types_exception. Diagnosis:The following ligand types were found: Chemical IMGT_no_ligand_label
+--
+ 
+#IMGT-3QPX.pdb
+Stoichiometry_exception. Diagnosis: Too many ligand chains (3)
+--
+Multiple_ligands_types_exception. Diagnosis:The following ligand types were found: Chemical Ion
+--
+ 
+#IMGT-2WUB.pdb
+Stoichiometry_exception. Diagnosis: Too many receptors (2) | Too many heavy chains (2) | Too many light chains (2) | Too many ligand chains (6)
+--
+Numbering_exception. Diagnosis: In Chain Q: Diagnosis: Bad numbering for the whole V-region
+Numbering_exception. Diagnosis: In Chain L: Diagnosis: Bad numbering for the whole V-region
+--
+Not_enough_chains_left_exception. Diagnosis: Some chains have a numbering issue
+--
+ 
+#IMGT-3FO9.pdb
+Stoichiometry_exception. Diagnosis: Too many receptors (2) | Too many heavy chains (2) | Too many light chains (2) | Too many ligand chains (2)
+--
+ 
+#IMGT-3EJY.pdb
+Stoichiometry_exception. Diagnosis: Too many receptors (2) | Too many heavy chains (2) | Too many light chains (2) | Too many ligand chains (3)
+--
+Numbering_exception. Diagnosis: In Chain F: Diagnosis: Bad numbering for the whole V-region
+Numbering_exception. Diagnosis: In Chain D: Diagnosis: Bad numbering for the whole V-region
+--
+Not_enough_chains_left_exception. Diagnosis: Some chains have a numbering issue
+--
+ 
+#IMGT-1XGY.pdb
+Stoichiometry_exception. Diagnosis: Too many receptors (2) | Too many heavy chains (2) | Too many light chains (2) | Too many ligand chains (2)
+--
+Ag_with_multiple_IGs_exception. Diagnosis: Ag chain Q bound to ['H', 'L'], ['I', 'M']
+--
+ 
+#IMGT-1F3D.pdb
+Stoichiometry_exception. Diagnosis: Too many receptors (2) | Too many heavy chains (2) | Too many light chains (2) | Too many ligand chains (2)
+--
+ 
+#IMGT-3IGA.pdb
+Stoichiometry_exception. Diagnosis: Too many ligand chains (2)
+--
+ 
+#IMGT-1MEL.pdb
+Stoichiometry_exception. Diagnosis: No receptors | Too many heavy chains (2) | No light chain | Too many ligand chains (2)
+--
+ 
+#IMGT-3SM5.pdb
+Stoichiometry_exception. Diagnosis: Too many receptors (3) | Too many heavy chains (3) | Too many light chains (3) | Too many ligand chains (7)
+--
+Numbering_exception. Diagnosis: In Chain M: Diagnosis: Bad numbering for the whole V-region
+Numbering_exception. Diagnosis: In Chain N: Diagnosis: Bad numbering for the whole V-region
+Numbering_exception. Diagnosis: In Chain L: Diagnosis: Bad numbering for the whole V-region
+--
+Not_enough_chains_left_exception. Diagnosis: Some chains have a numbering issue
+--
+ 
+#IMGT-3QXV.pdb
+Stoichiometry_exception. Diagnosis: No receptors | Too many heavy chains (5) | No light chain | Too many ligand chains (5)
+--
+ 
+#IMGT-3LHP.pdb
+Stoichiometry_exception. Diagnosis: Too many receptors (2) | Too many heavy chains (2) | Too many light chains (2) | Too many ligand chains (2)
+--
+ 
+#IMGT-1K4D.pdb
+Stoichiometry_exception. Diagnosis: Too many ligand chains (3)
+--
+Multiple_ligands_types_exception. Diagnosis:The following ligand types were found: IMGT_no_ligand_label Protein
+--
+ 
+#IMGT-3LZF.pdb
+Stoichiometry_exception. Diagnosis: Too many ligand chains (4)
+--
+ 
+#IMGT-3SGK.pdb
+Stoichiometry_exception. Diagnosis: Too many heavy chains (2) | No light chain | Too many ligand chains (6)
+--
+ 
+#IMGT-1F6A.pdb
+Stoichiometry_exception. Diagnosis: No receptors | No heavy chain | No light chain | Too many ligand chains (8)
+--
+ 
+#IMGT-3FB6.pdb
+Stoichiometry_exception. Diagnosis: Too many ligand chains (2)
+--
+ 
+#IMGT-1NCB.pdb
+Stoichiometry_exception. Diagnosis: Too many ligand chains (3)
+--
+ 
+#IMGT-3GBM.pdb
+Stoichiometry_exception. Diagnosis: Too many receptors (2) | Too many heavy chains (2) | Too many light chains (2) | Too many ligand chains (8)
+--
+Ag_with_multiple_IGs_exception. Diagnosis: Ag chain A bound to ['H', 'L'], ['I', 'M']
+--
+Multiple_ligands_types_exception. Diagnosis:The following ligand types were found: Chemical Protein
+--
+ 
+#IMGT-1UWX.pdb
+Stoichiometry_exception. Diagnosis: Too many receptors (2) | Too many heavy chains (2) | Too many light chains (2) | Too many ligand chains (4)
+--
+Numbering_exception. Diagnosis: In Chain K: Diagnosis: Bad numbering for the whole V-region
+Numbering_exception. Diagnosis: In Chain L: Diagnosis: Bad numbering for the whole V-region
+--
+Not_enough_chains_left_exception. Diagnosis: Some chains have a numbering issue
+--
+ 
+#IMGT-3GKZ.pdb
+Stoichiometry_exception. Diagnosis: No receptors | No light chain
+--
+ 
+#IMGT-2HMI.pdb
+Stoichiometry_exception. Diagnosis: Too many ligand chains (2)
+--
+ 
+#IMGT-2NY2.pdb
+Stoichiometry_exception. Diagnosis: Too many ligand chains (5)
+--
+Multiple_ligands_types_exception. Diagnosis:The following ligand types were found: Glucid IMGT_no_ligand_label Protein
+--
+ 
+#IMGT-1NC4.pdb
+Stoichiometry_exception. Diagnosis: Too many receptors (2) | Too many heavy chains (2) | Too many light chains (2) | Too many ligand chains (2)
+--
+Numbering_exception. Diagnosis: In Chain B: Diagnosis: Bad numbering for the whole V-region
+--
+ 
+#IMGT-2JK5.pdb
+Stoichiometry_exception. Diagnosis: Too many ligand chains (5)
+--
+Multiple_ligands_types_exception. Diagnosis:The following ligand types were found: Chemical Protein
+--
+ 
+#IMGT-1F3R.pdb
+Stoichiometry_exception. Diagnosis: No receptors | No light chain
+--
+ 
+#IMGT-1BVK.pdb
+Stoichiometry_exception. Diagnosis: Too many receptors (2) | Too many heavy chains (2) | Too many light chains (2) | Too many ligand chains (2)
+--
+ 
+#IMGT-2NY0.pdb
+Stoichiometry_exception. Diagnosis: Too many ligand chains (3)
+--
+ 
+#IMGT-3GBN.pdb
+Stoichiometry_exception. Diagnosis: Too many ligand chains (5)
+--
+Multiple_ligands_types_exception. Diagnosis:The following ligand types were found: Carbohydrate Protein
+--
+ 
+#IMGT-3DUS.pdb
+Stoichiometry_exception. Diagnosis: Too many receptors (2) | Too many heavy chains (2) | Too many light chains (2) | Too many ligand chains (2)
+--
+ 
+#IMGT-3MLX.pdb
+Stoichiometry_exception. Diagnosis: Too many receptors (2) | Too many heavy chains (2) | Too many light chains (2) | Too many ligand chains (2)
+--
+Ag_with_multiple_IGs_exception. Diagnosis: Ag chain P bound to ['I', 'M'], ['H', 'L']
+--
+ 
+#IMGT-3QPQ.pdb
+Stoichiometry_exception. Diagnosis: Too many receptors (4) | Too many heavy chains (4) | Too many light chains (4)
+--
+Numbering_exception. Diagnosis: In Chain D: Diagnosis: Bad numbering for the whole V-region
+Numbering_exception. Diagnosis: In Chain H: Diagnosis: Bad numbering for the whole V-region
+Numbering_exception. Diagnosis: In Chain F: Diagnosis: Bad numbering for the whole V-region
+Numbering_exception. Diagnosis: In Chain J: Diagnosis: Bad numbering for the whole V-region
+--
+Not_enough_chains_left_exception. Diagnosis: Some chains have a numbering issue
+--
+ 
+#IMGT-2I25.pdb
+Stoichiometry_exception. Diagnosis: No receptors | Too many heavy chains (2) | No light chain | Too many ligand chains (2)
+--
+ 
+#IMGT-1A14.pdb
+Stoichiometry_exception. Diagnosis: Too many ligand chains (2)
+--
+Numbering_exception. Diagnosis: In Chain L: Diagnosis: Bad numbering for the CDR3
+--
+Not_enough_chains_left_exception. Diagnosis: Some chains have a numbering issue
+--
+ 
+#IMGT-2VDP.pdb
+Stoichiometry_exception. Diagnosis: Too many ligand chains (5)
+--
+ 
+#IMGT-1RUA.pdb
+Stoichiometry_exception. Diagnosis: Too many ligand chains (2)
+--
+Numbering_exception. Diagnosis: In Chain H: Diagnosis: Bad numbering for the whole V-region
+--
+Not_enough_chains_left_exception. Diagnosis: Some chains have a numbering issue
+--
+ 
+#IMGT-3EYV.pdb
+Stoichiometry_exception. Diagnosis: Too many receptors (2) | Too many heavy chains (2) | Too many light chains (2)
+--
+ 
+#IMGT-3LDB.pdb
+Stoichiometry_exception. Diagnosis: Too many ligand chains (3)
+--
+ 
+#IMGT-1I8I.pdb
+Numbering_exception. Diagnosis: In Chain A: Diagnosis: Bad numbering for the whole V-region
+--
+Not_enough_chains_left_exception. Diagnosis: Some chains have a numbering issue
+--
+ 
+#IMGT-3O2D.pdb
+Stoichiometry_exception. Diagnosis: No ligand chain
+--
+ 
+#IMGT-3NFP.pdb
+Stoichiometry_exception. Diagnosis: Too many receptors (2) | Too many heavy chains (2) | Too many light chains (2) | Too many ligand chains (2)
+--
+ 
+#IMGT-2DWE.pdb
+Stoichiometry_exception. Diagnosis: Too many ligand chains (4)
+--
+Multiple_ligands_types_exception. Diagnosis:The following ligand types were found: Ion Protein
+--
+ 
+#IMGT-3NH7.pdb
+Stoichiometry_exception. Diagnosis: Too many receptors (4) | Too many heavy chains (4) | Too many light chains (4) | Too many ligand chains (4)
+--
+Numbering_exception. Diagnosis: In Chain N: Diagnosis: Bad numbering for the whole V-region
+Numbering_exception. Diagnosis: In Chain M: Diagnosis: Bad numbering for the whole V-region
+Numbering_exception. Diagnosis: In Chain L: Diagnosis: Bad numbering for the whole V-region
+Numbering_exception. Diagnosis: In Chain O: Diagnosis: Bad numbering for the whole V-region
+--
+Not_enough_chains_left_exception. Diagnosis: Some chains have a numbering issue
+--
+ 
+#IMGT-1NMB.pdb
+Stoichiometry_exception. Diagnosis: Too many ligand chains (2)
+--
+Multiple_ligands_types_exception. Diagnosis:The following ligand types were found: Carbohydrate Protein
+--
+ 
+#IMGT-3DUU.pdb
+Stoichiometry_exception. Diagnosis: Too many receptors (2) | Too many heavy chains (2) | Too many light chains (2) | Too many ligand chains (2)
+--
+Ag_with_multiple_IGs_exception. Diagnosis: Ag chain 1 bound to ['A', 'B'], ['C', 'D']
+--
+ 
+#IMGT-1G9M.pdb
+Stoichiometry_exception. Diagnosis: Too many ligand chains (6)
+--
+ 
+#IMGT-2WUC.pdb
+Stoichiometry_exception. Diagnosis: Too many ligand chains (4)
+--
+Numbering_exception. Diagnosis: In Chain L: Diagnosis: Bad numbering for the whole V-region
+--
+Not_enough_chains_left_exception. Diagnosis: Some chains have a numbering issue
+--
+ 
+#IMGT-2XWT.pdb
+Stoichiometry_exception. Diagnosis: Too many ligand chains (3)
+--
+ 
+#IMGT-3K3Q.pdb
+Stoichiometry_exception. Diagnosis: No receptors | No light chain
+--
+ 
+#IMGT-2VDN.pdb
+Stoichiometry_exception. Diagnosis: Too many ligand chains (6)
+--
+ 
+#IMGT-3RVX.pdb
+Stoichiometry_exception. Diagnosis: Too many ligand chains (2)
+--
+Numbering_exception. Diagnosis: In Chain C: Diagnosis: Bad numbering for the whole V-region
+--
+Not_enough_chains_left_exception. Diagnosis: Some chains have a numbering issue
+--
+ 
+#IMGT-2VUO.pdb
+Stoichiometry_exception. Diagnosis: Too many heavy chains (2) | No light chain | Too many ligand chains (9)
+--
+ 
+#IMGT-1KB9.pdb
+Stoichiometry_exception. Diagnosis: Too many ligand chains (13)
+--
+ 
+#IMGT-1OTS.pdb
+Stoichiometry_exception. Diagnosis: Too many receptors (2) | Too many heavy chains (2) | Too many light chains (2) | Too many ligand chains (3)
+--
+Numbering_exception. Diagnosis: In Chain F: Diagnosis: Bad numbering for the whole V-region
+Numbering_exception. Diagnosis: In Chain D: Diagnosis: Bad numbering for the whole V-region
+--
+Not_enough_chains_left_exception. Diagnosis: Some chains have a numbering issue
+--
+ 
+#IMGT-3K1K.pdb
+Stoichiometry_exception. Diagnosis: No receptors | Too many heavy chains (2) | No light chain | Too many ligand chains (2)
+--
+ 
+#IMGT-3SKJ.pdb
+Stoichiometry_exception. Diagnosis: Too many receptors (2) | Too many heavy chains (2) | Too many light chains (2) | Too many ligand chains (2)
+--
+Ag_with_multiple_IGs_exception. Diagnosis: Ag chain E bound to ['I', 'M'], ['H', 'L']
+--
+ 
+#IMGT-2IFF.pdb
+Numbering_exception. Diagnosis: In Chain L: Diagnosis: Bad numbering for the whole V-region
+--
+Not_enough_chains_left_exception. Diagnosis: Some chains have a numbering issue
+--
+ 
+#IMGT-3LEV.pdb
+Stoichiometry_exception. Diagnosis: Too many ligand chains (3)
+--
+Multiple_ligands_types_exception. Diagnosis:The following ligand types were found: Chemical Nucleotide Protein
+--
+ 
+#IMGT-1Q1J.pdb
+Stoichiometry_exception. Diagnosis: Too many receptors (2) | Too many heavy chains (2) | Too many light chains (2) | Too many ligand chains (2)
+--
+ 
+#IMGT-4FFZ.pdb
+Stoichiometry_exception. Diagnosis: Too many receptors (2) | Too many heavy chains (2) | Too many light chains (2) | Too many ligand chains (2)
+--
+Ag_with_multiple_IGs_exception. Diagnosis: Ag chain A bound to ['Y', 'Z'], ['H', 'L']
+--
+ 
+#IMGT-2VOL.pdb
+Stoichiometry_exception. Diagnosis: No receptors | No light chain | Too many ligand chains (2)
+--
+ 
+#IMGT-3AGV.pdb
+Stoichiometry_exception. Diagnosis: Too many heavy chains (2) | No light chain | Too many ligand chains (4)
+--
+ 
+#IMGT-1JNN.pdb
+Numbering_exception. Diagnosis: In Chain L: Diagnosis: Bad numbering for the whole V-region
+--
+Not_enough_chains_left_exception. Diagnosis: Some chains have a numbering issue
+--
+ 
+#IMGT-1NDG.pdb
+Stoichiometry_exception. Diagnosis: Too many ligand chains (2)
+--
+Multiple_ligands_types_exception. Diagnosis:The following ligand types were found: Ion Protein
+--
+ 
+#IMGT-1LO3.pdb
+Stoichiometry_exception. Diagnosis: Too many receptors (2) | Too many heavy chains (2) | Too many light chains (2) | Too many ligand chains (2)
+--
+ 
+#IMGT-3EOB.pdb
+Stoichiometry_exception. Diagnosis: Too many receptors (2) | Too many heavy chains (2) | Too many light chains (2) | No ligand chain
+--
+ 
+#IMGT-1TY3.pdb
+Stoichiometry_exception. Diagnosis: Too many ligand chains (3)
+--
+ 
+#IMGT-2FL5.pdb
+Stoichiometry_exception. Diagnosis: Too many receptors (4) | Too many heavy chains (4) | Too many light chains (4) | Too many ligand chains (4)
+--
+Ag_with_multiple_IGs_exception. Diagnosis: Ag chain 1 bound to ['C', 'D'], ['H', 'L']
+Ag_with_multiple_IGs_exception. Diagnosis: Ag chain 2 bound to ['A', 'B'], ['E', 'F']
+--
+ 
+#IMGT-1ETZ.pdb
+Stoichiometry_exception. Diagnosis: Too many receptors (2) | Too many heavy chains (2) | Too many light chains (2) | Too many ligand chains (2)
+--
+Numbering_exception. Diagnosis: In Chain L: Diagnosis: Bad numbering for the whole V-region
+Numbering_exception. Diagnosis: In Chain A: Diagnosis: Bad numbering for the whole V-region
+--
+Not_enough_chains_left_exception. Diagnosis: Some chains have a numbering issue
+--
+ 
+#IMGT-1WEJ.pdb
+Stoichiometry_exception. Diagnosis: Too many ligand chains (2)
+--
+ 
+#IMGT-3KLH.pdb
+Stoichiometry_exception. Diagnosis: Too many ligand chains (4)
+--
+ 
+#IMGT-2X7L.pdb
+Stoichiometry_exception. Diagnosis: Too many receptors (6) | Too many heavy chains (6) | Too many light chains (6) | Too many ligand chains (6)
+--
+Numbering_exception. Diagnosis: In Chain J: Diagnosis: Bad numbering for the whole V-region
+Numbering_exception. Diagnosis: In Chain H: Diagnosis: Bad numbering for the whole V-region
+Numbering_exception. Diagnosis: In Chain E: Diagnosis: Bad numbering for the whole V-region
+Numbering_exception. Diagnosis: In Chain A: Diagnosis: Bad numbering for the whole V-region
+Numbering_exception. Diagnosis: In Chain C: Diagnosis: Bad numbering for the whole V-region
+Numbering_exception. Diagnosis: In Chain G: Diagnosis: Bad numbering for the whole V-region
+Numbering_exception. Diagnosis: In Chain K: Diagnosis: Bad numbering for the whole V-region
+Numbering_exception. Diagnosis: In Chain L: Diagnosis: Bad numbering for the whole V-region
+Numbering_exception. Diagnosis: In Chain F: Diagnosis: Bad numbering for the whole V-region
+Numbering_exception. Diagnosis: In Chain B: Diagnosis: Bad numbering for the whole V-region
+Numbering_exception. Diagnosis: In Chain D: Diagnosis: Bad numbering for the whole V-region
+Numbering_exception. Diagnosis: In Chain I: Diagnosis: Bad numbering for the whole V-region
+--
+Not_enough_chains_left_exception. Diagnosis: Some chains have a numbering issue
+--
+ 
+#IMGT-3NGB.pdb
+Stoichiometry_exception. Diagnosis: Too many receptors (4) | Too many heavy chains (4) | Too many light chains (4) | Too many ligand chains (31)
+--
+Ag_with_multiple_IGs_exception. Diagnosis: Ag chain A bound to ['J', 'K'], ['B', 'C'], ['H', 'L']
+Ag_with_multiple_IGs_exception. Diagnosis: Ag chain D bound to ['E', 'F'], ['H', 'L']
+Ag_with_multiple_IGs_exception. Diagnosis: Ag chain G bound to ['E', 'F'], ['H', 'L']
+Ag_with_multiple_IGs_exception. Diagnosis: Ag chain I bound to ['J', 'K'], ['B', 'C']
+Ag_with_multiple_IGs_exception. Diagnosis: Ag chain 1 bound to ['J', 'K'], ['E', 'F']
+Ag_with_multiple_IGs_exception. Diagnosis: Ag chain 0 bound to ['J', 'K'], ['E', 'F'], ['B', 'C']
+Ag_with_multiple_IGs_exception. Diagnosis: Ag chain 3 bound to ['E', 'F'], ['B', 'C']
+Ag_with_multiple_IGs_exception. Diagnosis: Ag chain 5 bound to ['J', 'K'], ['E', 'F']
+Ag_with_multiple_IGs_exception. Diagnosis: Ag chain 4 bound to ['B', 'C'], ['H', 'L']
+Ag_with_multiple_IGs_exception. Diagnosis: Ag chain 7 bound to ['J', 'K'], ['B', 'C']
+Ag_with_multiple_IGs_exception. Diagnosis: Ag chain 9 bound to ['J', 'K'], ['H', 'L']
+Ag_with_multiple_IGs_exception. Diagnosis: Ag chain 8 bound to ['J', 'K'], ['E', 'F'], ['H', 'L']
+--
+Multiple_ligands_types_exception. Diagnosis:The following ligand types were found: Carbohydrate Chemical Protein
+Multiple_ligands_types_exception. Diagnosis:The following ligand types were found: Carbohydrate Protein
+Multiple_ligands_types_exception. Diagnosis:The following ligand types were found: Carbohydrate Protein
+--
+ 
+#IMGT-1KFA.pdb
+Stoichiometry_exception. Diagnosis: Too many receptors (2) | Too many heavy chains (2) | Too many light chains (2) | Too many ligand chains (2)
+--
+ 
+#IMGT-1FC2.pdb
+Stoichiometry_exception. Diagnosis: No receptors | No light chain | Too many ligand chains (2)
+--
+ 
+#IMGT-1NFD.pdb
+Stoichiometry_exception. Diagnosis: No receptors | Too many heavy chains (2) | No light chain | Too many ligand chains (5)
+--
+ 
+#IMGT-1R3J.pdb
+Stoichiometry_exception. Diagnosis: Too many ligand chains (4)
+--
+Multiple_ligands_types_exception. Diagnosis:The following ligand types were found: IMGT_no_ligand_label Protein
+--
+ 
+#IMGT-1I1A.pdb
+Stoichiometry_exception. Diagnosis: No receptors | Too many heavy chains (2) | No light chain | Too many ligand chains (8)
+--
+ 
+#IMGT-1AHW.pdb
+Stoichiometry_exception. Diagnosis: Too many receptors (2) | Too many heavy chains (2) | Too many light chains (2) | Too many ligand chains (2)
+--
+Ag_with_multiple_IGs_exception. Diagnosis: Ag chain F bound to ['D', 'E'], ['A', 'B']
+--
+ 
+#IMGT-1NAK.pdb
+Stoichiometry_exception. Diagnosis: Too many receptors (2) | Too many heavy chains (2) | Too many light chains (2) | Too many ligand chains (2)
+--
+ 
+#IMGT-1W72.pdb
+Stoichiometry_exception. Diagnosis: Too many receptors (2) | Too many heavy chains (2) | Too many light chains (2) | Too many ligand chains (3)
+--
+ 
+#IMGT-2Y6S.pdb
+Stoichiometry_exception. Diagnosis: Too many receptors (2) | Too many heavy chains (2) | Too many light chains (2) | Too many ligand chains (2)
+--
+ 
+#IMGT-2VDO.pdb
+Stoichiometry_exception. Diagnosis: Too many ligand chains (5)
+--
+ 
+#IMGT-1OP9.pdb
+Stoichiometry_exception. Diagnosis: No receptors | No light chain
+--
+ 
+#IMGT-1H0D.pdb
+Stoichiometry_exception. Diagnosis: Too many ligand chains (2)
+--
+Multiple_ligands_types_exception. Diagnosis:The following ligand types were found: Chemical Protein
+--
+ 
+#IMGT-2ZJS.pdb
+Stoichiometry_exception. Diagnosis: Too many ligand chains (2)
+--
+ 
+#IMGT-1MCH.pdb
+Stoichiometry_exception. Diagnosis: No receptors | No heavy chain | Too many light chains (2)
+--
+ 
+#IMGT-2Z93.pdb
+Stoichiometry_exception. Diagnosis: Too many receptors (2) | Too many heavy chains (2) | Too many light chains (2)
+--
+Numbering_exception. Diagnosis: In Chain A: Diagnosis: Numbering code (CDRx starts, CDRx stops for x in [1,3]): (1, 1, 0, 0, 1, 1)
+Numbering_exception. Diagnosis: In Chain B: Diagnosis: Numbering code (CDRx starts, CDRx stops for x in [1,3]): (0, 1, 0, 0, 1, 1)
+--
+ 
+#IMGT-2VDR.pdb
+Stoichiometry_exception. Diagnosis: Too many ligand chains (5)
+--
+ 
+#IMGT-3LD8.pdb
+Stoichiometry_exception. Diagnosis: Too many ligand chains (4)
+--
+ 
+#IMGT-1OTT.pdb
+Stoichiometry_exception. Diagnosis: Too many receptors (2) | Too many heavy chains (2) | Too many light chains (2) | Too many ligand chains (3)
+--
+Numbering_exception. Diagnosis: In Chain F: Diagnosis: Bad numbering for the whole V-region
+Numbering_exception. Diagnosis: In Chain D: Diagnosis: Bad numbering for the whole V-region
+--
+Not_enough_chains_left_exception. Diagnosis: Some chains have a numbering issue
+--
+ 
+#IMGT-2HH0.pdb
+Numbering_exception. Diagnosis: In Chain H: Diagnosis: Bad numbering for the whole V-region
+--
+Not_enough_chains_left_exception. Diagnosis: Some chains have a numbering issue
+--
+ 
+#IMGT-1EM4.pdb
+Numbering_exception. Diagnosis: In Chain H: Diagnosis: Bad numbering for the whole V-region
+--
+Not_enough_chains_left_exception. Diagnosis: Some chains have a numbering issue
+--
+ 
+#IMGT-3RIF.pdb
+Stoichiometry_exception. Diagnosis: Too many receptors (5) | Too many heavy chains (5) | Too many light chains (5) | Too many ligand chains (18)
+--
+Ag_with_multiple_IGs_exception. Diagnosis: Ag chain A bound to ['H', 'L'], ['J', 'M']
+Ag_with_multiple_IGs_exception. Diagnosis: Ag chain C bound to ['G', 'K'], ['F', 'N']
+Ag_with_multiple_IGs_exception. Diagnosis: Ag chain B bound to ['H', 'L'], ['F', 'N']
+Ag_with_multiple_IGs_exception. Diagnosis: Ag chain E bound to ['I', 'O'], ['J', 'M']
+Ag_with_multiple_IGs_exception. Diagnosis: Ag chain D bound to ['I', 'O'], ['G', 'K']
+--
+ 
+#IMGT-1HIM.pdb
+Stoichiometry_exception. Diagnosis: Too many receptors (2) | Too many heavy chains (2) | Too many light chains (2) | Too many ligand chains (2)
+--
+ 
+#IMGT-2KH2.pdb
+Stoichiometry_exception. Diagnosis: No receptors | No heavy chain | No light chain
+--
+ 
+#IMGT-1XGT.pdb
+Numbering_exception. Diagnosis: In Chain A: Diagnosis: Bad numbering for the whole V-region
+--
+Not_enough_chains_left_exception. Diagnosis: Some chains have a numbering issue
+--
+ 
+#IMGT-2XTJ.pdb
+Stoichiometry_exception. Diagnosis: Too many ligand chains (2)
+--
+Numbering_exception. Diagnosis: In Chain B: Diagnosis: Bad numbering for the whole V-region
+--
+Not_enough_chains_left_exception. Diagnosis: Some chains have a numbering issue
+--
+ 
+#IMGT-3W11.pdb
+Stoichiometry_exception. Diagnosis: Too many ligand chains (6)
+--
+Multiple_ligands_types_exception. Diagnosis:The following ligand types were found: Glucid Peptide
+--
+ 
+#IMGT-2NXY.pdb
+Stoichiometry_exception. Diagnosis: Too many ligand chains (7)
+--
+Multiple_ligands_types_exception. Diagnosis:The following ligand types were found: IMGT_no_ligand_label Protein
+--
+ 
+#IMGT-3HFL.pdb
+Numbering_exception. Diagnosis: In Chain H: Diagnosis: Bad numbering for the whole V-region
+--
+Not_enough_chains_left_exception. Diagnosis: Some chains have a numbering issue
+--
+ 
+#IMGT-4HGW.pdb
+Numbering_exception. Diagnosis: In Chain B: Diagnosis: Bad numbering for the CDR3
+--
+Not_enough_chains_left_exception. Diagnosis: Some chains have a numbering issue
+--
+ 
+#IMGT-1IIX.pdb
+Stoichiometry_exception. Diagnosis: Too many heavy chains (2) | No light chain | Too many ligand chains (3)
+--
+ 
+#IMGT-3KS0.pdb
+Stoichiometry_exception. Diagnosis: Too many receptors (2) | Too many heavy chains (2) | Too many light chains (2) | Too many ligand chains (4)
+--
+Ag_with_multiple_IGs_exception. Diagnosis: Ag chain A bound to ['J', 'K'], ['H', 'L']
+Ag_with_multiple_IGs_exception. Diagnosis: Ag chain 1 bound to ['J', 'K'], ['H', 'L']
+Ag_with_multiple_IGs_exception. Diagnosis: Ag chain B bound to ['J', 'K'], ['H', 'L']
+--
+Multiple_ligands_types_exception. Diagnosis:The following ligand types were found: Chemical Protein
+Multiple_ligands_types_exception. Diagnosis:The following ligand types were found: Chemical Protein
+--
+ 
+#IMGT-3D6G.pdb
+Stoichiometry_exception. Diagnosis: Too many heavy chains (2) | No light chain | Too many ligand chains (4)
+--
+ 
+#IMGT-2ATK.pdb
+Stoichiometry_exception. Diagnosis: Too many ligand chains (3)
+--
+Multiple_ligands_types_exception. Diagnosis:The following ligand types were found: IMGT_no_ligand_label Protein
+--
+ 
+#IMGT-1MVF.pdb
+Stoichiometry_exception. Diagnosis: No receptors | Too many heavy chains (2) | No light chain
+--
+ 
+#IMGT-1JTP.pdb
+Stoichiometry_exception. Diagnosis: No receptors | Too many heavy chains (2) | No light chain | Too many ligand chains (8)
+--
+ 
+#IMGT-2BFV.pdb
+Numbering_exception. Diagnosis: In Chain H: Diagnosis: Bad numbering for the whole V-region
+--
+Not_enough_chains_left_exception. Diagnosis: Some chains have a numbering issue
+--
+ 
+#IMGT-2PCP.pdb
+Stoichiometry_exception. Diagnosis: Too many receptors (2) | Too many heavy chains (2) | Too many light chains (2) | Too many ligand chains (2)
+--
+ 
+#IMGT-3FCT.pdb
+Stoichiometry_exception. Diagnosis: Too many receptors (2) | Too many heavy chains (2) | Too many light chains (2) | Too many ligand chains (2)
+--
+Numbering_exception. Diagnosis: In Chain A: Diagnosis: Bad numbering for the whole V-region
+Numbering_exception. Diagnosis: In Chain C: Diagnosis: Bad numbering for the whole V-region
+--
+Not_enough_chains_left_exception. Diagnosis: Some chains have a numbering issue
+--
+ 
+#IMGT-1LO0.pdb
+Stoichiometry_exception. Diagnosis: Too many receptors (2) | Too many heavy chains (2) | Too many light chains (2) | Too many ligand chains (2)
+--
+ 
+#IMGT-1EJO.pdb
+Numbering_exception. Diagnosis: In Chain H: Diagnosis: Bad numbering for the whole V-region
+--
+Not_enough_chains_left_exception. Diagnosis: Some chains have a numbering issue
+--
+ 
+#IMGT-1YYM.pdb
+Stoichiometry_exception. Diagnosis: Too many receptors (2) | Too many heavy chains (2) | Too many light chains (2) | Too many ligand chains (6)
+--
+ 
+#IMGT-1OAZ.pdb
+Stoichiometry_exception. Diagnosis: Too many receptors (2) | Too many heavy chains (2) | Too many light chains (2) | Too many ligand chains (2)
+--
+ 
+#IMGT-3R1G.pdb
+Numbering_exception. Diagnosis: In Chain L: Diagnosis: Bad numbering for the whole V-region
+--
+Not_enough_chains_left_exception. Diagnosis: Some chains have a numbering issue
+--
+ 
+#IMGT-3J1S.pdb
+Numbering_exception. Diagnosis: In Chain H: Diagnosis: Bad numbering for the whole V-region
+--
+Not_enough_chains_left_exception. Diagnosis: Some chains have a numbering issue
+--
+ 
+#IMGT-2NY3.pdb
+Stoichiometry_exception. Diagnosis: Too many ligand chains (4)
+--
+Multiple_ligands_types_exception. Diagnosis:The following ligand types were found: Glucid Protein
+--
+ 
+#IMGT-4DW2.pdb
+Numbering_exception. Diagnosis: In Chain L: Diagnosis: Bad numbering for the whole V-region
+--
+Not_enough_chains_left_exception. Diagnosis: Some chains have a numbering issue
+--
+ 
+#IMGT-2AP2.pdb
+Stoichiometry_exception. Diagnosis: Too many receptors (2) | Too many heavy chains (2) | Too many light chains (2) | Too many ligand chains (4)
+--
+Numbering_exception. Diagnosis: In Chain A: Diagnosis: Bad numbering for the whole V-region
+Numbering_exception. Diagnosis: In Chain C: Diagnosis: Bad numbering for the whole V-region
+--
+Not_enough_chains_left_exception. Diagnosis: Some chains have a numbering issue
+--
+ 
+#IMGT-1ND0.pdb
+Stoichiometry_exception. Diagnosis: Too many receptors (4) | Too many heavy chains (4) | Too many light chains (4) | Too many ligand chains (4)
+--
+Numbering_exception. Diagnosis: In Chain D: Diagnosis: Bad numbering for the whole V-region
+Numbering_exception. Diagnosis: In Chain H: Diagnosis: Bad numbering for the whole V-region
+Numbering_exception. Diagnosis: In Chain B: Diagnosis: Bad numbering for the whole V-region
+Numbering_exception. Diagnosis: In Chain F: Diagnosis: Bad numbering for the whole V-region
+--
+Not_enough_chains_left_exception. Diagnosis: Some chains have a numbering issue
+--
+ 
+#IMGT-3JWO.pdb
+Stoichiometry_exception. Diagnosis: Too many ligand chains (4)
+--
+ 
+#IMGT-3U0T.pdb
+Stoichiometry_exception. Diagnosis: No receptors | Too many heavy chains (2) | Too many light chains (2) | Too many ligand chains (2)
+--
+Ag_with_multiple_IGs_exception. Diagnosis: Ag chain E bound to ['A', 'B'], ['C', 'D']
+Ag_with_multiple_IGs_exception. Diagnosis: Ag chain F bound to ['A', 'B'], ['C', 'D']
+--
+ 
+#IMGT-1PKQ.pdb
+Stoichiometry_exception. Diagnosis: Too many receptors (2) | Too many heavy chains (2) | Too many light chains (2) | No ligand chain
+--
+ 
+#IMGT-3NPS.pdb
+Stoichiometry_exception. Diagnosis: No receptors | No light chain | Too many ligand chains (2)
+--
+ 
+#IMGT-3S36.pdb
+Stoichiometry_exception. Diagnosis: No ligand chain
+--
+ 
+#IMGT-3BGF.pdb
+Stoichiometry_exception. Diagnosis: Too many receptors (2) | Too many heavy chains (2) | Too many light chains (2) | Too many ligand chains (2)
+--
+Ag_with_multiple_IGs_exception. Diagnosis: Ag chain A bound to ['B', 'C'], ['H', 'L']
+Ag_with_multiple_IGs_exception. Diagnosis: Ag chain S bound to ['B', 'C'], ['H', 'L']
+--
+ 
+#IMGT-2HT2.pdb
+Stoichiometry_exception. Diagnosis: Too many receptors (2) | Too many heavy chains (2) | Too many light chains (2) | Too many ligand chains (3)
+--
+Numbering_exception. Diagnosis: In Chain F: Diagnosis: Bad numbering for the whole V-region
+Numbering_exception. Diagnosis: In Chain D: Diagnosis: Bad numbering for the whole V-region
+--
+Not_enough_chains_left_exception. Diagnosis: Some chains have a numbering issue
+--
+ 
+#IMGT-1KXT.pdb
+Stoichiometry_exception. Diagnosis: No receptors | Too many heavy chains (3) | No light chain | Too many ligand chains (3)
+--
+ 
+#IMGT-1CFV.pdb
+Numbering_exception. Diagnosis: In Chain H: Diagnosis: Bad numbering for the whole V-region
+--
+Not_enough_chains_left_exception. Diagnosis: Some chains have a numbering issue
+--
+ 
+#IMGT-1ZMY.pdb
+Stoichiometry_exception. Diagnosis: No receptors | No light chain | Too many ligand chains (2)
+--
+ 
+#IMGT-1I8K.pdb
+Numbering_exception. Diagnosis: In Chain A: Diagnosis: Bad numbering for the whole V-region
+--
+Not_enough_chains_left_exception. Diagnosis: Some chains have a numbering issue
+--
+ 
+#IMGT-3QG6.pdb
+Stoichiometry_exception. Diagnosis: Too many receptors (2) | Too many heavy chains (2) | Too many light chains (2) | Too many ligand chains (2)
+--
+ 
+#IMGT-3L5Y.pdb
+Numbering_exception. Diagnosis: In Chain H: Diagnosis: Bad numbering for the whole V-region
+--
+Not_enough_chains_left_exception. Diagnosis: Some chains have a numbering issue
+--
+ 
+#IMGT-2W65.pdb
+Stoichiometry_exception. Diagnosis: Too many receptors (2) | Too many heavy chains (2) | Too many light chains (2) | Too many ligand chains (2)
+--
+Ag_with_multiple_IGs_exception. Diagnosis: Ag chain E bound to ['A', 'B'], ['C', 'D']
+Ag_with_multiple_IGs_exception. Diagnosis: Ag chain F bound to ['A', 'B'], ['C', 'D']
+--
+ 
+#IMGT-3EYF.pdb
+Stoichiometry_exception. Diagnosis: Too many receptors (2) | Too many heavy chains (2) | Too many light chains (2) | Too many ligand chains (2)
+--
+Numbering_exception. Diagnosis: In Chain A: Diagnosis: Bad numbering for the whole V-region
+Numbering_exception. Diagnosis: In Chain C: Diagnosis: Bad numbering for the whole V-region
+--
+Not_enough_chains_left_exception. Diagnosis: Some chains have a numbering issue
+--
+ 
+#IMGT-3DUR.pdb
+Stoichiometry_exception. Diagnosis: Too many receptors (2) | Too many heavy chains (2) | Too many light chains (2) | Too many ligand chains (2)
+--
+ 
+#IMGT-25C8.pdb
+Numbering_exception. Diagnosis: In Chain L: Diagnosis: Bad numbering for the whole V-region
+--
+Not_enough_chains_left_exception. Diagnosis: Some chains have a numbering issue
+--
+ 
+#IMGT-1K4C.pdb
+Stoichiometry_exception. Diagnosis: Too many ligand chains (5)
+--
+Multiple_ligands_types_exception. Diagnosis:The following ligand types were found: IMGT_no_ligand_label Protein
+--
+ 
+#IMGT-1JP5.pdb
+Stoichiometry_exception. Diagnosis: No receptors | No heavy chain | No light chain | Too many ligand chains (2)
+--
+ 
+#IMGT-1YEK.pdb
+Stoichiometry_exception. Diagnosis: Too many ligand chains (2)
+--
+Multiple_ligands_types_exception. Diagnosis:The following ligand types were found: Chemical IMGT_no_ligand_label
+--
+ 
+#IMGT-3LOH.pdb
+Stoichiometry_exception. Diagnosis: Too many receptors (2) | Too many heavy chains (2) | Too many light chains (2)
+--
+Ag_with_multiple_IGs_exception. Diagnosis: Ag chain E bound to ['A', 'B'], ['C', 'D']
+--
+ 
+#IMGT-3NID.pdb
+Stoichiometry_exception. Diagnosis: Too many receptors (2) | Too many heavy chains (2) | Too many light chains (2) | Too many ligand chains (8)
+--
+ 
+#IMGT-3MME.pdb
+Stoichiometry_exception. Diagnosis: Too many receptors (3) | Too many heavy chains (3) | Too many light chains (3) | Too many ligand chains (2)
+--
+Ag_with_multiple_IGs_exception. Diagnosis: Ag chain 1 bound to ['H', 'L'], ['C', 'D']
+--
+ 
+#IMGT-1RJL.pdb
+Stoichiometry_exception. Diagnosis: Too many ligand chains (2)
+--
+ 
+#IMGT-1FL3.pdb
+Stoichiometry_exception. Diagnosis: Too many receptors (2) | Too many heavy chains (2) | Too many light chains (2) | Too many ligand chains (2)
+--
+Numbering_exception. Diagnosis: In Chain H: Diagnosis: Bad numbering for the whole V-region
+Numbering_exception. Diagnosis: In Chain A: Diagnosis: Bad numbering for the whole V-region
+Numbering_exception. Diagnosis: In Chain L: Diagnosis: Bad numbering for the whole V-region
+Numbering_exception. Diagnosis: In Chain B: Diagnosis: Bad numbering for the whole V-region
+--
+Not_enough_chains_left_exception. Diagnosis: Some chains have a numbering issue
+--
+ 
+#IMGT-3GHB.pdb
+Stoichiometry_exception. Diagnosis: Too many receptors (2) | Too many heavy chains (2) | Too many light chains (2) | Too many ligand chains (2)
+--
+ 
+#IMGT-1MCN.pdb
+Stoichiometry_exception. Diagnosis: No receptors | No heavy chain | Too many light chains (2)
+--
+ 
+#IMGT-2DDQ.pdb
+Stoichiometry_exception. Diagnosis: Too many ligand chains (2)
+--
+Numbering_exception. Diagnosis: In Chain H: Diagnosis: Bad numbering for the whole V-region
+--
+Not_enough_chains_left_exception. Diagnosis: Some chains have a numbering issue
+--
+ 
+#IMGT-3T2N.pdb
+Stoichiometry_exception. Diagnosis: Too many receptors (2) | Too many heavy chains (2) | Too many light chains (2) | Too many ligand chains (2)
+--
+ 
+#IMGT-3MLY.pdb
+Stoichiometry_exception. Diagnosis: Too many receptors (2) | Too many heavy chains (2) | Too many light chains (2) | Too many ligand chains (2)
+--
+Ag_with_multiple_IGs_exception. Diagnosis: Ag chain P bound to ['I', 'M'], ['H', 'L']
+--
+ 
+#IMGT-1FCC.pdb
+Stoichiometry_exception. Diagnosis: No receptors | Too many heavy chains (2) | No light chain | Too many ligand chains (2)
+--
+ 
+#IMGT-2AEP.pdb
+Stoichiometry_exception. Diagnosis: Too many ligand chains (5)
+--
+Multiple_ligands_types_exception. Diagnosis:The following ligand types were found: Glucid Ion Protein
+--
+ 
+#IMGT-1DZB.pdb
+Stoichiometry_exception. Diagnosis: No receptors | Too many heavy chains (2) | No light chain | Too many ligand chains (2)
+--
+ 
+#IMGT-3IYW.pdb
+Stoichiometry_exception. Diagnosis: Too many receptors (2) | Too many heavy chains (2) | Too many light chains (2) | Too many ligand chains (4)
+--
+Numbering_exception. Diagnosis: In Chain H: Diagnosis: Bad numbering for the whole V-region
+Numbering_exception. Diagnosis: In Chain K: Diagnosis: Bad numbering for the whole V-region
+--
+Not_enough_chains_left_exception. Diagnosis: Some chains have a numbering issue
+--
+ 
+#IMGT-1FRT.pdb
+Stoichiometry_exception. Diagnosis: No receptors | No light chain | Too many ligand chains (3)
+--
+ 
+#IMGT-3LEX.pdb
+Stoichiometry_exception. Diagnosis: Too many receptors (2) | Too many heavy chains (2) | Too many light chains (2) | Too many ligand chains (2)
+--
+ 
+#IMGT-1XFP.pdb
+Stoichiometry_exception. Diagnosis: No receptors | No light chain | Too many ligand chains (7)
+--
+ 
+#IMGT-2BSE.pdb
+Stoichiometry_exception. Diagnosis: No receptors | Too many heavy chains (3) | No light chain
+--
+ 
+#IMGT-2W0F.pdb
+Stoichiometry_exception. Diagnosis: Too many ligand chains (3)
+--
+Multiple_ligands_types_exception. Diagnosis:The following ligand types were found: Chemical Protein
+--
+ 
+#IMGT-2C1P.pdb
+Stoichiometry_exception. Diagnosis: Too many receptors (2) | Too many heavy chains (2) | Too many light chains (2) | Too many ligand chains (2)
+--
+ 
+#IMGT-1NCA.pdb
+Stoichiometry_exception. Diagnosis: Too many ligand chains (2)
+--
+ 
+#IMGT-3SGJ.pdb
+Stoichiometry_exception. Diagnosis: Too many heavy chains (2) | No light chain | Too many ligand chains (7)
+--
+ 
+#IMGT-3LIZ.pdb
+Stoichiometry_exception. Diagnosis: No receptors | No heavy chain | Too many ligand chains (3)
+--
+ 
+#IMGT-3SY0.pdb
+Stoichiometry_exception. Diagnosis: Too many ligand chains (2)
+--
+Multiple_ligands_types_exception. Diagnosis:The following ligand types were found: Chemical Ion
+--
+ 
+#IMGT-3QOT.pdb
+Numbering_exception. Diagnosis: In Chain L: Diagnosis: Bad numbering for the whole V-region
+--
+Not_enough_chains_left_exception. Diagnosis: Some chains have a numbering issue
+--
+ 
+#IMGT-2R1Y.pdb
+Stoichiometry_exception. Diagnosis: Too many ligand chains (2)
+--
+Multiple_ligands_types_exception. Diagnosis:The following ligand types were found: Chemical Ion
+--
+ 
+#IMGT-1NGW.pdb
+Stoichiometry_exception. Diagnosis: No receptors | Too many heavy chains (2) | Too many light chains (2) | Too many ligand chains (2)
+--
+Numbering_exception. Diagnosis: In Chain H: Diagnosis: Bad numbering for the whole V-region
+Numbering_exception. Diagnosis: In Chain B: Diagnosis: Bad numbering for the whole V-region
+--
+Not_enough_chains_left_exception. Diagnosis: Some chains have a numbering issue
+--
+ 
+#IMGT-3QCU.pdb
+Stoichiometry_exception. Diagnosis: Too many receptors (2) | Too many heavy chains (2) | Too many light chains (2) | Too many ligand chains (2)
+--
+ 
+#IMGT-2BRR.pdb
+Stoichiometry_exception. Diagnosis: Too many receptors (2) | Too many heavy chains (2) | Too many light chains (2) | Too many ligand chains (2)
+--
+Numbering_exception. Diagnosis: In Chain Y: Diagnosis: Bad numbering for the whole V-region
+--
+ 
+#IMGT-1IVL.pdb
+Stoichiometry_exception. Diagnosis: No receptors | No heavy chain | Too many light chains (2) | No ligand chain
+--
+ 
+#IMGT-1KB5.pdb
+Stoichiometry_exception. Diagnosis: No ligand chain
+--
+ 
+#IMGT-1MHP.pdb
+Stoichiometry_exception. Diagnosis: Too many receptors (2) | Too many heavy chains (2) | Too many light chains (2) | No ligand chain
+--
+ 
+#IMGT-3QXT.pdb
+Stoichiometry_exception. Diagnosis: No receptors | Too many heavy chains (2) | No light chain | Too many ligand chains (3)
+--
+ 
+#IMGT-3L5X.pdb
+Stoichiometry_exception. Diagnosis: Too many ligand chains (2)
+--
+Numbering_exception. Diagnosis: In Chain H: Diagnosis: Bad numbering for the whole V-region
+--
+Not_enough_chains_left_exception. Diagnosis: Some chains have a numbering issue
+--
+ 
+#IMGT-3KDM.pdb
+Stoichiometry_exception. Diagnosis: Too many receptors (2) | Too many heavy chains (2) | No light chain | Too many ligand chains (2)
+--
+ 
+#IMGT-3H3B.pdb
+Stoichiometry_exception. Diagnosis: No receptors | No heavy chain | No light chain | Too many ligand chains (2)
+--
+ 
+#IMGT-3G9A.pdb
+Stoichiometry_exception. Diagnosis: No receptors | No light chain
+--
+ 
+#IMGT-1BZQ.pdb
+Stoichiometry_exception. Diagnosis: No receptors | Too many heavy chains (4) | No light chain | Too many ligand chains (4)
+--
+ 
+#IMGT-1LO2.pdb
+Stoichiometry_exception. Diagnosis: Too many receptors (2) | Too many heavy chains (2) | Too many light chains (2) | Too many ligand chains (2)
+--
+ 
+#IMGT-1YJD.pdb
+Stoichiometry_exception. Diagnosis: No ligand chain
+--
+ 
+#IMGT-2EZ0.pdb
+Stoichiometry_exception. Diagnosis: Too many receptors (2) | Too many heavy chains (2) | Too many light chains (2) | Too many ligand chains (3)
+--
+Numbering_exception. Diagnosis: In Chain F: Diagnosis: Bad numbering for the whole V-region
+Numbering_exception. Diagnosis: In Chain D: Diagnosis: Bad numbering for the whole V-region
+--
+Not_enough_chains_left_exception. Diagnosis: Some chains have a numbering issue
+--
+ 
+#IMGT-3HA0.pdb
+Stoichiometry_exception. Diagnosis: No receptors | No heavy chain | No light chain | Too many ligand chains (6)
+--
+ 
+#IMGT-3B9K.pdb
+Stoichiometry_exception. Diagnosis: Too many receptors (2) | Too many heavy chains (2) | Too many light chains (2) | No ligand chain
+--
+ 
+#IMGT-3QRG.pdb
+Stoichiometry_exception. Diagnosis: Too many ligand chains (3)
+--
+Numbering_exception. Diagnosis: In Chain H: Diagnosis: Bad numbering for the whole V-region
+--
+Not_enough_chains_left_exception. Diagnosis: Some chains have a numbering issue
+--
+ 
+#IMGT-3RHW.pdb
+Stoichiometry_exception. Diagnosis: Too many receptors (5) | Too many heavy chains (5) | Too many light chains (5) | Too many ligand chains (13)
+--
+Ag_with_multiple_IGs_exception. Diagnosis: Ag chain A bound to ['J', 'M'], ['H', 'L']
+Ag_with_multiple_IGs_exception. Diagnosis: Ag chain C bound to ['G', 'K'], ['F', 'N']
+Ag_with_multiple_IGs_exception. Diagnosis: Ag chain B bound to ['H', 'L'], ['F', 'N']
+Ag_with_multiple_IGs_exception. Diagnosis: Ag chain E bound to ['J', 'M'], ['I', 'O']
+Ag_with_multiple_IGs_exception. Diagnosis: Ag chain D bound to ['I', 'O'], ['G', 'K']
+--
+ 
+#IMGT-2R56.pdb
+Stoichiometry_exception. Diagnosis: Too many receptors (2) | Too many heavy chains (2) | Too many light chains (2) | Too many ligand chains (4)
+--
+ 
+#IMGT-3UPC.pdb
+Stoichiometry_exception. Diagnosis: No receptors | Too many heavy chains (10) | No light chain | Too many ligand chains (2)
+--
+ 
+#IMGT-3G04.pdb
+Stoichiometry_exception. Diagnosis: Too many ligand chains (2)
+--
+Numbering_exception. Diagnosis: In Chain A: Diagnosis: Bad numbering for the whole V-region
+--
+Not_enough_chains_left_exception. Diagnosis: Some chains have a numbering issue
+--
+ 
+#IMGT-2DTG.pdb
+Stoichiometry_exception. Diagnosis: Too many receptors (2) | Too many heavy chains (2) | Too many light chains (2)
+--
+Ag_with_multiple_IGs_exception. Diagnosis: Ag chain E bound to ['A', 'B'], ['C', 'D']
+--
+ 
+#IMGT-3BE1.pdb
+Stoichiometry_exception. Diagnosis: Too many ligand chains (2)
+--
+Multiple_ligands_types_exception. Diagnosis:The following ligand types were found: Chemical Protein
+--
+ 
+#IMGT-3GJG.pdb
+Stoichiometry_exception. Diagnosis: Too many receptors (4) | Too many heavy chains (4) | Too many light chains (4) | Too many ligand chains (4)
+--
+ 
+#IMGT-1TY6.pdb
+Stoichiometry_exception. Diagnosis: Too many ligand chains (4)
+--
+ 
+#IMGT-3EHB.pdb
+Stoichiometry_exception. Diagnosis: Too many ligand chains (23)
+--
+Multiple_ligands_types_exception. Diagnosis:The following ligand types were found: Carbohydrate Protein
+--
+ 
+#IMGT-2YBR.pdb
+Stoichiometry_exception. Diagnosis: Too many receptors (3) | Too many heavy chains (3) | Too many light chains (3) | Too many ligand chains (3)
+--
+Numbering_exception. Diagnosis: In Chain H: Diagnosis: Bad numbering for the whole V-region
+Numbering_exception. Diagnosis: In Chain B: Diagnosis: Bad numbering for the whole V-region
+Numbering_exception. Diagnosis: In Chain E: Diagnosis: Bad numbering for the whole V-region
+--
+Not_enough_chains_left_exception. Diagnosis: Some chains have a numbering issue
+--
+ 
+#IMGT-3RKD.pdb
+Stoichiometry_exception. Diagnosis: Too many receptors (2) | Too many heavy chains (2) | Too many light chains (2) | Too many ligand chains (2)
+--
+ 
+#IMGT-2D03.pdb
+Stoichiometry_exception. Diagnosis: Too many ligand chains (2)
+--
+Multiple_ligands_types_exception. Diagnosis:The following ligand types were found: Chemical IMGT_no_ligand_label
+--
+ 
+#IMGT-3PJS.pdb
+Stoichiometry_exception. Diagnosis: Too many receptors (2) | Too many heavy chains (2) | Too many light chains (2)
+--
+Ag_with_multiple_IGs_exception. Diagnosis: Ag chain L bound to ['C', 'D'], ['A', 'B']
+--
+ 
+#IMGT-2HTL.pdb
+Stoichiometry_exception. Diagnosis: Too many receptors (2) | Too many heavy chains (2) | Too many light chains (2) | Too many ligand chains (3)
+--
+Numbering_exception. Diagnosis: In Chain F: Diagnosis: Bad numbering for the whole V-region
+Numbering_exception. Diagnosis: In Chain D: Diagnosis: Bad numbering for the whole V-region
+--
+Not_enough_chains_left_exception. Diagnosis: Some chains have a numbering issue
+--
+ 
+#IMGT-1ZV5.pdb
+Stoichiometry_exception. Diagnosis: No receptors | No light chain
+--
+ 
+#IMGT-3W13.pdb
+Stoichiometry_exception. Diagnosis: Too many ligand chains (6)
+--
+Multiple_ligands_types_exception. Diagnosis:The following ligand types were found: Glucid Peptide
+--
+ 
+#IMGT-3O41.pdb
+Stoichiometry_exception. Diagnosis: Too many receptors (2) | Too many heavy chains (2) | Too many light chains (2) | Too many ligand chains (2)
+--
+Ag_with_multiple_IGs_exception. Diagnosis: Ag chain P bound to ['H', 'L'], ['A', 'B']
+--
+ 
+#IMGT-2HVK.pdb
+Stoichiometry_exception. Diagnosis: Too many ligand chains (6)
+--
+Multiple_ligands_types_exception. Diagnosis:The following ligand types were found: Chemical Protein
+--
+ 
+#IMGT-2R1X.pdb
+Stoichiometry_exception. Diagnosis: Too many ligand chains (2)
+--
+ 
+#IMGT-2FEC.pdb
+Stoichiometry_exception. Diagnosis: Too many receptors (2) | Too many heavy chains (2) | Too many light chains (2)
+--
+Numbering_exception. Diagnosis: In Chain L: Diagnosis: Bad numbering for the whole V-region
+Numbering_exception. Diagnosis: In Chain O: Diagnosis: Bad numbering for the whole V-region
+--
+Not_enough_chains_left_exception. Diagnosis: Some chains have a numbering issue
+--
+ 
+#IMGT-2H2P.pdb
+Stoichiometry_exception. Diagnosis: Too many receptors (2) | Too many heavy chains (2) | Too many light chains (2)
+--
+Numbering_exception. Diagnosis: In Chain F: Diagnosis: Bad numbering for the whole V-region
+Numbering_exception. Diagnosis: In Chain D: Diagnosis: Bad numbering for the whole V-region
+--
+Not_enough_chains_left_exception. Diagnosis: Some chains have a numbering issue
+--
+ 
+#IMGT-3F7V.pdb
+Stoichiometry_exception. Diagnosis: Too many ligand chains (2)
+--
+ 
+#IMGT-2FJH.pdb
+Stoichiometry_exception. Diagnosis: Too many receptors (2) | Too many heavy chains (2) | Too many light chains (2) | Too many ligand chains (2)
+--
+Ag_with_multiple_IGs_exception. Diagnosis: Ag chain W bound to ['H', 'L'], ['A', 'B']
+--
+ 
+#IMGT-1XGP.pdb
+Numbering_exception. Diagnosis: In Chain A: Diagnosis: Bad numbering for the whole V-region
+--
+Not_enough_chains_left_exception. Diagnosis: Some chains have a numbering issue
+--
+ 
+#IMGT-2A0L.pdb
+Stoichiometry_exception. Diagnosis: Too many receptors (2) | Too many heavy chains (2) | Too many light chains (2) | Too many ligand chains (2)
+--
+ 
+#IMGT-1AFV.pdb
+Stoichiometry_exception. Diagnosis: Too many receptors (2) | Too many heavy chains (2) | Too many light chains (2)
+--
+ 
+#IMGT-1T6V.pdb
+Stoichiometry_exception. Diagnosis: No receptors | Too many heavy chains (2) | No light chain | Too many ligand chains (2)
+--
+ 
+#IMGT-1KCR.pdb
+Numbering_exception. Diagnosis: In Chain H: Diagnosis: Bad numbering for the whole V-region
+--
+Not_enough_chains_left_exception. Diagnosis: Some chains have a numbering issue
+--
+ 
+#IMGT-2HJF.pdb
+Stoichiometry_exception. Diagnosis: Too many ligand chains (2)
+--
+ 
+#IMGT-1R3I.pdb
+Stoichiometry_exception. Diagnosis: Too many ligand chains (4)
+--
+Multiple_ligands_types_exception. Diagnosis:The following ligand types were found: IMGT_no_ligand_label Protein
+--
+ 
+#IMGT-3RVW.pdb
+Stoichiometry_exception. Diagnosis: Too many ligand chains (3)
+--
+Numbering_exception. Diagnosis: In Chain C: Diagnosis: Bad numbering for the whole V-region
+--
+Not_enough_chains_left_exception. Diagnosis: Some chains have a numbering issue
+--
+ 
+#IMGT-2Z92.pdb
+Stoichiometry_exception. Diagnosis: Too many ligand chains (2)
+--
+ 
+#IMGT-2VYR.pdb
+Stoichiometry_exception. Diagnosis: No receptors | Too many heavy chains (8) | No light chain | Too many ligand chains (4)
+--
+ 
+#IMGT-1RUL.pdb
+Stoichiometry_exception. Diagnosis: Too many ligand chains (2)
+--
+Numbering_exception. Diagnosis: In Chain H: Diagnosis: Bad numbering for the whole V-region
+--
+Not_enough_chains_left_exception. Diagnosis: Some chains have a numbering issue
+--
+ 
+#IMGT-3IJY.pdb
+Stoichiometry_exception. Diagnosis: Too many receptors (2) | Too many heavy chains (2) | Too many light chains (2) | Too many ligand chains (2)
+--
+ 
+#IMGT-2AJY.pdb
+Stoichiometry_exception. Diagnosis: Too many ligand chains (2)
+--
+ 
+#IMGT-3QXU.pdb
+Stoichiometry_exception. Diagnosis: No receptors | Too many heavy chains (4) | No light chain | Too many ligand chains (6)
+--
+ 
+#IMGT-3EOA.pdb
+Stoichiometry_exception. Diagnosis: Too many receptors (2) | Too many heavy chains (2) | Too many light chains (2) | No ligand chain
+--
+ 
+#IMGT-1JNH.pdb
+Stoichiometry_exception. Diagnosis: Too many receptors (4) | Too many heavy chains (4) | Too many light chains (4) | Too many ligand chains (4)
+--
+Ag_with_multiple_IGs_exception. Diagnosis: Ag chain 1 bound to ['A', 'B'], ['E', 'F']
+Ag_with_multiple_IGs_exception. Diagnosis: Ag chain 3 bound to ['A', 'B'], ['E', 'F']
+Ag_with_multiple_IGs_exception. Diagnosis: Ag chain 2 bound to ['G', 'H'], ['C', 'D']
+Ag_with_multiple_IGs_exception. Diagnosis: Ag chain 4 bound to ['G', 'H'], ['C', 'D'], ['E', 'F']
+--
+ 
+#IMGT-3K74.pdb
+Stoichiometry_exception. Diagnosis: No receptors | No light chain
+--
+ 
+#IMGT-1N5Y.pdb
+Stoichiometry_exception. Diagnosis: Too many ligand chains (2)
+--
+ 
+#IMGT-1NCW.pdb
+Numbering_exception. Diagnosis: In Chain H: Diagnosis: Bad numbering for the whole V-region
+--
+Not_enough_chains_left_exception. Diagnosis: Some chains have a numbering issue
+--
+ 
+#IMGT-3K7U.pdb
+Stoichiometry_exception. Diagnosis: No receptors | No light chain
+--
+ 
+#IMGT-1GGI.pdb
+Stoichiometry_exception. Diagnosis: Too many receptors (2) | Too many heavy chains (2) | Too many light chains (2) | Too many ligand chains (2)
+--
+Ag_with_multiple_IGs_exception. Diagnosis: Ag chain Q bound to ['J', 'M'], ['H', 'L']
+--
+ 
+#IMGT-3O2W.pdb
+Stoichiometry_exception. Diagnosis: Too many ligand chains (12)
+--
+Multiple_ligands_types_exception. Diagnosis:The following ligand types were found: Chemical Ion
+--
+ 
+#IMGT-1CF8.pdb
+Numbering_exception. Diagnosis: In Chain L: Diagnosis: Bad numbering for the whole V-region
+--
+Not_enough_chains_left_exception. Diagnosis: Some chains have a numbering issue
+--
+ 
+#IMGT-3SE8.pdb
+Stoichiometry_exception. Diagnosis: Too many ligand chains (3)
+--
+Multiple_ligands_types_exception. Diagnosis:The following ligand types were found: Chemical Protein
+--
+ 
+#IMGT-1EZV.pdb
+Stoichiometry_exception. Diagnosis: Too many ligand chains (9)
+--
+ 
+#IMGT-2VDQ.pdb
+Stoichiometry_exception. Diagnosis: Too many ligand chains (5)
+--
+ 
+#IMGT-2NY6.pdb
+Stoichiometry_exception. Diagnosis: Too many ligand chains (2)
+--
+Multiple_ligands_types_exception. Diagnosis:The following ligand types were found: Glucid Protein
+--
+ 
+#IMGT-2R1W.pdb
+Stoichiometry_exception. Diagnosis: Too many ligand chains (4)
+--
+Multiple_ligands_types_exception. Diagnosis:The following ligand types were found: Chemical Ion
+--
+ 
+#IMGT-3L5W.pdb
+Stoichiometry_exception. Diagnosis: Too many receptors (2) | Too many heavy chains (2) | Too many light chains (2) | Too many ligand chains (2)
+--
+Ag_with_multiple_IGs_exception. Diagnosis: Ag chain I bound to ['H', 'L'], ['A', 'B']
+--
+ 
+#IMGT-1OAX.pdb
+Stoichiometry_exception. Diagnosis: Too many receptors (2) | Too many heavy chains (2) | Too many light chains (4) | Too many ligand chains (2)
+--
+ 
+#IMGT-1QFU.pdb
+Stoichiometry_exception. Diagnosis: Too many ligand chains (3)
+--
+ 
+#IMGT-2FR4.pdb
+Stoichiometry_exception. Diagnosis: Too many receptors (2) | Too many heavy chains (2) | Too many light chains (2) | Too many ligand chains (2)
+--
+Ag_with_multiple_IGs_exception. Diagnosis: Ag chain M bound to ['H', 'L'], ['A', 'B']
+Ag_with_multiple_IGs_exception. Diagnosis: Ag chain N bound to ['H', 'L'], ['A', 'B']
+--
+ 
+#IMGT-3IDY.pdb
+Stoichiometry_exception. Diagnosis: Too many receptors (2) | Too many heavy chains (2) | Too many light chains (2) | Too many ligand chains (6)
+--
+Ag_with_multiple_IGs_exception. Diagnosis: Ag chain A bound to ['H', 'L'], ['B', 'C']
+--
+Multiple_ligands_types_exception. Diagnosis:The following ligand types were found: Carbohydrate Protein
+Multiple_ligands_types_exception. Diagnosis:The following ligand types were found: Carbohydrate Protein
+--
+ 
+#IMGT-1TZG.pdb
+Stoichiometry_exception. Diagnosis: Too many receptors (2) | Too many heavy chains (2) | Too many light chains (2) | Too many ligand chains (2)
+--
+ 
+#IMGT-3V4P.pdb
+Stoichiometry_exception. Diagnosis: Too many receptors (2) | Too many heavy chains (2) | Too many light chains (2) | Too many ligand chains (8)
+--
+ 
+#IMGT-1TY5.pdb
+Stoichiometry_exception. Diagnosis: Too many ligand chains (3)
+--
+ 
+#IMGT-1EO8.pdb
+Stoichiometry_exception. Diagnosis: Too many ligand chains (3)
+--
+ 
+#IMGT-1RUP.pdb
+Numbering_exception. Diagnosis: In Chain H: Diagnosis: Bad numbering for the whole V-region
+--
+Not_enough_chains_left_exception. Diagnosis: Some chains have a numbering issue
+--
+ 
+#IMGT-3EBA.pdb
+Stoichiometry_exception. Diagnosis: No receptors | No light chain
+--
+ 
+#IMGT-2NY5.pdb
+Stoichiometry_exception. Diagnosis: Too many ligand chains (3)
+--
+Multiple_ligands_types_exception. Diagnosis:The following ligand types were found: Glucid Protein
+--
+ 
+#IMGT-1J5O.pdb
+Stoichiometry_exception. Diagnosis: Too many ligand chains (2)
+--
+ 
+#IMGT-1QGC.pdb
+Stoichiometry_exception. Diagnosis: No receptors | No heavy chain
+--
+ 
+#IMGT-2HT3.pdb
+Stoichiometry_exception. Diagnosis: Too many receptors (2) | Too many heavy chains (2) | Too many light chains (2) | Too many ligand chains (3)
+--
+Numbering_exception. Diagnosis: In Chain D: Diagnosis: Bad numbering for the whole V-region
+Numbering_exception. Diagnosis: In Chain F: Diagnosis: Bad numbering for the whole V-region
+--
+Not_enough_chains_left_exception. Diagnosis: Some chains have a numbering issue
+--
+ 
+#IMGT-3MLV.pdb
+Stoichiometry_exception. Diagnosis: Too many receptors (2) | Too many heavy chains (2) | Too many light chains (2) | Too many ligand chains (2)
+--
+ 
+#IMGT-1KNO.pdb
+Stoichiometry_exception. Diagnosis: Too many receptors (3) | Too many heavy chains (3) | Too many light chains (3) | Too many ligand chains (3)
+--
+Numbering_exception. Diagnosis: In Chain E: Diagnosis: Bad numbering for the whole V-region
+Numbering_exception. Diagnosis: In Chain C: Diagnosis: Bad numbering for the whole V-region
+Numbering_exception. Diagnosis: In Chain A: Diagnosis: Bad numbering for the whole V-region
+--
+Not_enough_chains_left_exception. Diagnosis: Some chains have a numbering issue
+--
+ 
+#IMGT-3DO3.pdb
+Stoichiometry_exception. Diagnosis: Too many heavy chains (2) | No light chain | Too many ligand chains (4)
+--
+ 
+#IMGT-3IKC.pdb
+Stoichiometry_exception. Diagnosis: Too many receptors (2) | Too many heavy chains (2) | Too many light chains (2) | Too many ligand chains (4)
+--
+ 
+#IMGT-1I9R.pdb
+Stoichiometry_exception. Diagnosis: No receptors | Too many heavy chains (3) | Too many light chains (3)
+--
+Ag_with_multiple_IGs_exception. Diagnosis: Ag chain A bound to ['H', 'L'], ['X', 'Y']
+Ag_with_multiple_IGs_exception. Diagnosis: Ag chain C bound to ['X', 'Y'], ['K', 'M']
+Ag_with_multiple_IGs_exception. Diagnosis: Ag chain B bound to ['H', 'L'], ['K', 'M']
+--
+ 
+#IMGT-1SM3.pdb
+Numbering_exception. Diagnosis: In Chain L: Diagnosis: Bad numbering for the whole V-region
+--
+Not_enough_chains_left_exception. Diagnosis: Some chains have a numbering issue
+--
+ 
+#IMGT-1QFW.pdb
+Stoichiometry_exception. Diagnosis: Too many receptors (2) | Too many heavy chains (2) | Too many light chains (2)
+--
+Ag_with_multiple_IGs_exception. Diagnosis: Ag chain A bound to ['I', 'M'], ['H', 'L']
+Ag_with_multiple_IGs_exception. Diagnosis: Ag chain B bound to ['I', 'M'], ['H', 'L']
+--
+ 
+#IMGT-3RA7.pdb
+Stoichiometry_exception. Diagnosis: Too many receptors (2) | Too many heavy chains (2) | Too many light chains (2) | Too many ligand chains (2)
+--
+ 
+#IMGT-1MHH.pdb
+Stoichiometry_exception. Diagnosis: Too many receptors (2) | Too many heavy chains (2) | Too many light chains (2) | Too many ligand chains (2)
+--
+Ag_with_multiple_IGs_exception. Diagnosis: Ag chain E bound to ['C', 'D'], ['A', 'B']
+Ag_with_multiple_IGs_exception. Diagnosis: Ag chain F bound to ['C', 'D'], ['A', 'B']
+--
+ 
+#IMGT-1G6V.pdb
+Stoichiometry_exception. Diagnosis: No receptors | No light chain
+--
+ 
+#IMGT-3BD3.pdb
+Stoichiometry_exception. Diagnosis: No receptors | No heavy chain | Too many light chains (2)
+--
+ 
+#IMGT-3D85.pdb
+Stoichiometry_exception. Diagnosis: Too many ligand chains (3)
+--
+Multiple_ligands_types_exception. Diagnosis:The following ligand types were found: Chemical Protein
+--
+ 
+#IMGT-1Z3G.pdb
+Stoichiometry_exception. Diagnosis: Too many receptors (2) | Too many heavy chains (2) | Too many light chains (2) | Too many ligand chains (2)
+--
+ 
+#IMGT-3MNZ.pdb
+Numbering_exception. Diagnosis: In Chain A: Diagnosis: Bad numbering for the whole V-region
+--
+Not_enough_chains_left_exception. Diagnosis: Some chains have a numbering issue
+--
+ 
+#IMGT-2FJG.pdb
+Stoichiometry_exception. Diagnosis: Too many receptors (2) | Too many heavy chains (2) | Too many light chains (2)
+--
+Ag_with_multiple_IGs_exception. Diagnosis: Ag chain W bound to ['A', 'B'], ['H', 'L']
+Ag_with_multiple_IGs_exception. Diagnosis: Ag chain V bound to ['A', 'B'], ['H', 'L']
+--
+ 
+#IMGT-1A4K.pdb
+Stoichiometry_exception. Diagnosis: Too many receptors (2) | Too many heavy chains (2) | Too many light chains (2) | Too many ligand chains (2)
+--
+ 
+#IMGT-3FB5.pdb
+Stoichiometry_exception. Diagnosis: Too many ligand chains (2)
+--
+ 
+#IMGT-3H9Y.pdb
+Stoichiometry_exception. Diagnosis: No receptors | No heavy chain | No light chain | Too many ligand chains (3)
+--
+ 
+#IMGT-3N85.pdb
+Stoichiometry_exception. Diagnosis: Too many ligand chains (3)
+--
+ 
+#IMGT-3NCY.pdb
+Stoichiometry_exception. Diagnosis: Too many receptors (2) | Too many heavy chains (2) | Too many light chains (2) | Too many ligand chains (2)
+--
+ 
+#IMGT-1MCE.pdb
+Stoichiometry_exception. Diagnosis: No receptors | No heavy chain | Too many light chains (2) | Too many ligand chains (2)
+--
+ 
+#IMGT-3V7A.pdb
+Stoichiometry_exception. Diagnosis: Too many receptors (2) | Too many heavy chains (2) | Too many light chains (2)
+--
+ 
+#IMGT-3SDY.pdb
+Stoichiometry_exception. Diagnosis: Too many ligand chains (6)
+--
+Numbering_exception. Diagnosis: In Chain H: Diagnosis: Bad numbering for the whole V-region
+--
+Not_enough_chains_left_exception. Diagnosis: Some chains have a numbering issue
+--
+ 
+#IMGT-2NXZ.pdb
+Stoichiometry_exception. Diagnosis: Too many ligand chains (5)
+--
+Multiple_ligands_types_exception. Diagnosis:The following ligand types were found: Glucid IMGT_no_ligand_label Protein
+--
+ 
+#IMGT-3IFP.pdb
+Stoichiometry_exception. Diagnosis: Too many receptors (4) | Too many heavy chains (4) | Too many light chains (4) | Too many ligand chains (4)
+--
+ 
+#IMGT-1MJJ.pdb
+Stoichiometry_exception. Diagnosis: Too many receptors (2) | Too many heavy chains (2) | Too many light chains (2) | Too many ligand chains (2)
+--
+Numbering_exception. Diagnosis: In Chain B: Diagnosis: Bad numbering for the whole V-region
+Numbering_exception. Diagnosis: In Chain H: Diagnosis: Bad numbering for the whole V-region
+--
+Not_enough_chains_left_exception. Diagnosis: Some chains have a numbering issue
+--
+ 
+#IMGT-3HQK.pdb
+Stoichiometry_exception. Diagnosis: Too many receptors (2) | Too many heavy chains (2) | Too many light chains (2) | Too many ligand chains (2)
+--
+ 
+#IMGT-2DWD.pdb
+Stoichiometry_exception. Diagnosis: Too many ligand chains (5)
+--
+Multiple_ligands_types_exception. Diagnosis:The following ligand types were found: Ion Protein
+--
+ 
+#IMGT-3QSK.pdb
+Stoichiometry_exception. Diagnosis: No receptors | No light chain
+--
+ 
+#IMGT-1LK3.pdb
+Stoichiometry_exception. Diagnosis: Too many receptors (2) | Too many heavy chains (2) | Too many light chains (2) | Too many ligand chains (2)
+--
+Ag_with_multiple_IGs_exception. Diagnosis: Ag chain B bound to ['I', 'M'], ['H', 'L']
+--
+ 
+#IMGT-1H8S.pdb
+Stoichiometry_exception. Diagnosis: No receptors | No heavy chain | No light chain
+--
+ 
+#IMGT-3S37.pdb
+Stoichiometry_exception. Diagnosis: No ligand chain
+--
+ 
+#IMGT-2AEQ.pdb
+Stoichiometry_exception. Diagnosis: Too many ligand chains (5)
+--
+Multiple_ligands_types_exception. Diagnosis:The following ligand types were found: Glucid Protein
+--
+ 
+#IMGT-1T89.pdb
+Stoichiometry_exception. Diagnosis: Too many heavy chains (2) | No light chain | Too many ligand chains (4)
+--
+ 
+#IMGT-1OAR.pdb
+Stoichiometry_exception. Diagnosis: Too many receptors (4) | Too many heavy chains (4) | Too many light chains (4) | Too many ligand chains (9)
+--
+Numbering_exception. Diagnosis: In Chain K: Diagnosis: Numbering code (CDRx starts, CDRx stops for x in [1,3]): (0, 1, 1, 1, 1, 1)
+Numbering_exception. Diagnosis: In Chain M: Diagnosis: Numbering code (CDRx starts, CDRx stops for x in [1,3]): (0, 1, 1, 1, 1, 1)
+--
+Multiple_ligands_types_exception. Diagnosis:The following ligand types were found: Chemical Ion
+--
+ 
+#IMGT-3NIF.pdb
+Stoichiometry_exception. Diagnosis: Too many receptors (2) | Too many heavy chains (2) | Too many light chains (2) | Too many ligand chains (10)
+--
+ 
+#IMGT-2P49.pdb
+Stoichiometry_exception. Diagnosis: No receptors | No light chain
+--
+ 
+#IMGT-3CXD.pdb
+Stoichiometry_exception. Diagnosis: Too many ligand chains (2)
+--
+Numbering_exception. Diagnosis: In Chain L: Diagnosis: Bad numbering for the whole V-region
+--
+Not_enough_chains_left_exception. Diagnosis: Some chains have a numbering issue
+--
+ 
+#IMGT-1NC2.pdb
+Stoichiometry_exception. Diagnosis: Too many receptors (2) | Too many heavy chains (2) | Too many light chains (2) | Too many ligand chains (2)
+--
+Numbering_exception. Diagnosis: In Chain B: Diagnosis: Bad numbering for the whole V-region
+--
+ 
+#IMGT-1N0X.pdb
+Stoichiometry_exception. Diagnosis: Too many receptors (2) | Too many heavy chains (2) | Too many light chains (2) | Too many ligand chains (3)
+--
+Ag_with_multiple_IGs_exception. Diagnosis: Ag chain P bound to ['K', 'M'], ['H', 'L']
+Ag_with_multiple_IGs_exception. Diagnosis: Ag chain R bound to ['K', 'M'], ['H', 'L']
+--
+Multiple_ligands_types_exception. Diagnosis:The following ligand types were found: IMGT_no_ligand_label Protein
+--
+ 
+#IMGT-1MCR.pdb
+Stoichiometry_exception. Diagnosis: No receptors | No heavy chain | Too many light chains (2)
+--
+ 
+#IMGT-3BPC.pdb
+Stoichiometry_exception. Diagnosis: Too many ligand chains (4)
+--
+Multiple_ligands_types_exception. Diagnosis:The following ligand types were found: Chemical Ion
+--
+ 
+#IMGT-1JTT.pdb
+Stoichiometry_exception. Diagnosis: No receptors | No light chain | Too many ligand chains (8)
+--
+ 
+#IMGT-3IET.pdb
+Stoichiometry_exception. Diagnosis: Too many receptors (2) | Too many heavy chains (2) | Too many light chains (2) | Too many ligand chains (4)
+--
+Ag_with_multiple_IGs_exception. Diagnosis: Ag chain Q bound to ['A', 'B'], ['C', 'D']
+--
+Multiple_ligands_types_exception. Diagnosis:The following ligand types were found: Carbohydrate Peptide
+Multiple_ligands_types_exception. Diagnosis:The following ligand types were found: Carbohydrate Peptide
+--
+ 
+#IMGT-1SEQ.pdb
+Numbering_exception. Diagnosis: In Chain L: Diagnosis: Bad numbering for the whole V-region
+--
+Not_enough_chains_left_exception. Diagnosis: Some chains have a numbering issue
+--
+ 
+#IMGT-3HPL.pdb
+Stoichiometry_exception. Diagnosis: Too many ligand chains (3)
+--
+ 
+#IMGT-1XF2.pdb
+Stoichiometry_exception. Diagnosis: Too many receptors (2) | Too many heavy chains (2) | Too many light chains (2)
+--
+Ag_with_multiple_IGs_exception. Diagnosis: Ag chain T bound to ['A', 'B'], ['H', 'L']
+--
+ 
+#IMGT-1OW0.pdb
+Stoichiometry_exception. Diagnosis: Too many heavy chains (2) | No light chain | Too many ligand chains (10)
+--
+ 
+#IMGT-3MLT.pdb
+Stoichiometry_exception. Diagnosis: Too many receptors (4) | Too many heavy chains (4) | Too many light chains (4) | Too many ligand chains (2)
+--
+ 
+#IMGT-3OB0.pdb
+Stoichiometry_exception. Diagnosis: Too many receptors (2) | Too many heavy chains (2) | Too many light chains (2) | Too many ligand chains (2)
+--
+Numbering_exception. Diagnosis: In Chain K: Diagnosis: Bad numbering for the whole V-region
+Numbering_exception. Diagnosis: In Chain L: Diagnosis: Bad numbering for the whole V-region
+--
+Not_enough_chains_left_exception. Diagnosis: Some chains have a numbering issue
+--
+ 
+#IMGT-2FD6.pdb
+Stoichiometry_exception. Diagnosis: Too many ligand chains (5)
+--
+Numbering_exception. Diagnosis: In Chain H: Diagnosis: Bad numbering for the whole V-region
+--
+Not_enough_chains_left_exception. Diagnosis: Some chains have a numbering issue
+--
+ 
+#IMGT-1NCD.pdb
+Stoichiometry_exception. Diagnosis: Too many ligand chains (3)
+--
+ 
+#IMGT-2VDK.pdb
+Stoichiometry_exception. Diagnosis: Too many ligand chains (5)
+--
+ 
+#IMGT-1P2C.pdb
+Stoichiometry_exception. Diagnosis: Too many receptors (2) | Too many heavy chains (2) | Too many light chains (2) | Too many ligand chains (2)
+--
+Ag_with_multiple_IGs_exception. Diagnosis: Ag chain F bound to ['A', 'B'], ['D', 'E']
+--
+ 
+#IMGT-4F2M.pdb
+Stoichiometry_exception. Diagnosis: Too many receptors (2) | Too many heavy chains (2) | Too many light chains (2) | Too many ligand chains (6)
+--
+Multiple_ligands_types_exception. Diagnosis:The following ligand types were found: IMGT_no_ligand_label Ion
+Multiple_ligands_types_exception. Diagnosis:The following ligand types were found: IMGT_no_ligand_label Ion
+--
+ 
+#IMGT-3AY4.pdb
+Stoichiometry_exception. Diagnosis: Too many heavy chains (2) | No light chain | Too many ligand chains (4)
+--
+ 
+#IMGT-3RAJ.pdb
+Numbering_exception. Diagnosis: In Chain H: Diagnosis: Bad numbering for the whole V-region
+--
+Not_enough_chains_left_exception. Diagnosis: Some chains have a numbering issue
+--
+ 
+#IMGT-3OAY.pdb
+Stoichiometry_exception. Diagnosis: Too many heavy chains (2) | Too many light chains (2) | Too many ligand chains (4)
+--
+Numbering_exception. Diagnosis: In Chain K: Diagnosis: Bad numbering for the whole V-region
+Numbering_exception. Diagnosis: In Chain L: Diagnosis: Bad numbering for the whole V-region
+--
+Not_enough_chains_left_exception. Diagnosis: Some chains have a numbering issue
+--
+ 
+#IMGT-4HC1.pdb
+Stoichiometry_exception. Diagnosis: Too many receptors (2) | Too many heavy chains (2) | Too many light chains (2) | No ligand chain
+--
+ 
+#IMGT-2HRP.pdb
+Stoichiometry_exception. Diagnosis: Too many receptors (2) | Too many heavy chains (2) | Too many light chains (2) | Too many ligand chains (2)
+--
+ 
+#IMGT-1JRH.pdb
+Numbering_exception. Diagnosis: In Chain H: Diagnosis: Bad numbering for the whole V-region
+--
+Not_enough_chains_left_exception. Diagnosis: Some chains have a numbering issue
+--
+ 
+#IMGT-3U30.pdb
+Stoichiometry_exception. Diagnosis: Too many receptors (2) | Too many heavy chains (2) | Too many light chains (2) | Too many ligand chains (2)
+--
+ 
+#IMGT-1MCD.pdb
+Stoichiometry_exception. Diagnosis: No receptors | No heavy chain | Too many light chains (2) | Too many ligand chains (4)
+--
+ 
+#IMGT-2H2S.pdb
+Stoichiometry_exception. Diagnosis: Too many receptors (2) | Too many heavy chains (2) | Too many light chains (2)
+--
+Numbering_exception. Diagnosis: In Chain D: Diagnosis: Bad numbering for the whole V-region
+Numbering_exception. Diagnosis: In Chain F: Diagnosis: Bad numbering for the whole V-region
+--
+Not_enough_chains_left_exception. Diagnosis: Some chains have a numbering issue
+--
+ 
+#IMGT-4I9W.pdb
+Stoichiometry_exception. Diagnosis: Too many receptors (2) | Too many heavy chains (2) | Too many light chains (2) | Too many ligand chains (3)
+--
+Ag_with_multiple_IGs_exception. Diagnosis: Ag chain A bound to ['D', 'E'], ['F', 'G']
+Ag_with_multiple_IGs_exception. Diagnosis: Ag chain B bound to ['D', 'E'], ['F', 'G']
+--
+ 
+#IMGT-2FEE.pdb
+Stoichiometry_exception. Diagnosis: Too many receptors (2) | Too many heavy chains (2) | Too many light chains (2)
+--
+Numbering_exception. Diagnosis: In Chain L: Diagnosis: Bad numbering for the whole V-region
+Numbering_exception. Diagnosis: In Chain O: Diagnosis: Bad numbering for the whole V-region
+--
+Not_enough_chains_left_exception. Diagnosis: Some chains have a numbering issue
+--
+ 
+#IMGT-1RUK.pdb
+Stoichiometry_exception. Diagnosis: Too many ligand chains (2)
+--
+Numbering_exception. Diagnosis: In Chain H: Diagnosis: Bad numbering for the whole V-region
+--
+Not_enough_chains_left_exception. Diagnosis: Some chains have a numbering issue
+--
+ 
+#IMGT-1F90.pdb
+Numbering_exception. Diagnosis: In Chain H: Diagnosis: Bad numbering for the whole V-region
+--
+Not_enough_chains_left_exception. Diagnosis: Some chains have a numbering issue
+--
+ 
+#IMGT-1TJI.pdb
+Stoichiometry_exception. Diagnosis: Too many ligand chains (2)
+--
+Multiple_ligands_types_exception. Diagnosis:The following ligand types were found: IMGT_no_ligand_label Peptide
+--
+ 
+#IMGT-2YC1.pdb
+Stoichiometry_exception. Diagnosis: Too many receptors (2) | Too many heavy chains (2) | Too many light chains (2) | Too many ligand chains (3)
+--
+Numbering_exception. Diagnosis: In Chain B: Diagnosis: Bad numbering for the whole V-region
+Numbering_exception. Diagnosis: In Chain E: Diagnosis: Bad numbering for the whole V-region
+--
+Not_enough_chains_left_exception. Diagnosis: Some chains have a numbering issue
+--
+ 
+#IMGT-3IJH.pdb
+Stoichiometry_exception. Diagnosis: Too many receptors (2) | Too many heavy chains (2) | Too many light chains (2) | Too many ligand chains (2)
+--
+ 
+#IMGT-2VDL.pdb
+Stoichiometry_exception. Diagnosis: Too many ligand chains (5)
+--
+ 
+#IMGT-1G9N.pdb
+Stoichiometry_exception. Diagnosis: Too many ligand chains (4)
+--
+ 
+#IMGT-1DN2.pdb
+Stoichiometry_exception. Diagnosis: Too many heavy chains (2) | No light chain | Too many ligand chains (4)
+--
+ 
+#IMGT-3BDY.pdb
+Numbering_exception. Diagnosis: In Chain H: Diagnosis: Bad numbering for the whole V-region
+--
+Not_enough_chains_left_exception. Diagnosis: Some chains have a numbering issue
+--
+ 
+#IMGT-3ZTN.pdb
+Stoichiometry_exception. Diagnosis: Too many ligand chains (4)
+--
+Multiple_ligands_types_exception. Diagnosis:The following ligand types were found: Carbohydrate Protein
+--
+ 
+#IMGT-1OAK.pdb
+Stoichiometry_exception. Diagnosis: No ligand chain
+--
+ 
+#IMGT-3LRG.pdb
+Stoichiometry_exception. Diagnosis: No receptors | No heavy chain | Too many light chains (2) | Too many ligand chains (2)
+--
+ 
+#IMGT-3C09.pdb
+Stoichiometry_exception. Diagnosis: Too many receptors (2) | Too many heavy chains (2) | Too many light chains (2) | Too many ligand chains (5)
+--
+Ag_with_multiple_IGs_exception. Diagnosis: Ag chain A bound to ['H', 'L'], ['B', 'C']
+Ag_with_multiple_IGs_exception. Diagnosis: Ag chain D bound to ['H', 'L'], ['B', 'C']
+--
+ 
+#IMGT-1MCC.pdb
+Stoichiometry_exception. Diagnosis: No receptors | No heavy chain | Too many light chains (2)
+--
+ 
+#IMGT-2ZUQ.pdb
+Stoichiometry_exception. Diagnosis: Too many receptors (2) | Too many heavy chains (2) | Too many light chains (2) | Too many ligand chains (4)
+--
+ 
+#IMGT-2IH3.pdb
+Stoichiometry_exception. Diagnosis: Too many ligand chains (4)
+--
+ 
+#IMGT-3OAZ.pdb
+Stoichiometry_exception. Diagnosis: Too many heavy chains (2) | Too many light chains (2) | Too many ligand chains (5)
+--
+Numbering_exception. Diagnosis: In Chain K: Diagnosis: Bad numbering for the whole V-region
+Numbering_exception. Diagnosis: In Chain L: Diagnosis: Bad numbering for the whole V-region
+--
+Not_enough_chains_left_exception. Diagnosis: Some chains have a numbering issue
+--
+ 
+#IMGT-3I9G.pdb
+Stoichiometry_exception. Diagnosis: Too many ligand chains (3)
+--
+Multiple_ligands_types_exception. Diagnosis:The following ligand types were found: Chemical Ion
+--
+ 
+#IMGT-1MCJ.pdb
+Stoichiometry_exception. Diagnosis: No receptors | No heavy chain | Too many light chains (2) | Too many ligand chains (3)
+--
+ 
+#IMGT-3IDX.pdb
+Stoichiometry_exception. Diagnosis: Too many ligand chains (4)
+--
+Multiple_ligands_types_exception. Diagnosis:The following ligand types were found: Carbohydrate Chemical Protein
+--
+ 
+#IMGT-1R3K.pdb
+Stoichiometry_exception. Diagnosis: Too many ligand chains (3)
+--
+ 
+#IMGT-1BQL.pdb
+Numbering_exception. Diagnosis: In Chain L: Diagnosis: Bad numbering for the whole V-region
+--
+Not_enough_chains_left_exception. Diagnosis: Some chains have a numbering issue
+--
+ 
+
+####################
+## Files with no exception: 251
+IMGT-1HYY.pdb
+IMGT-3E8U.pdb
+IMGT-1U8H.pdb
+IMGT-1AR1.pdb
+IMGT-1IGC.pdb
+IMGT-4FAB.pdb
+IMGT-1CE1.pdb
+IMGT-2R2B.pdb
+IMGT-1UJ3.pdb
+IMGT-1HIN.pdb
+IMGT-1U8I.pdb
+IMGT-3SQO.pdb
+IMGT-2B1A.pdb
+IMGT-1IC4.pdb
+IMGT-1U8M.pdb
+IMGT-1Q9R.pdb
+IMGT-1UA6.pdb
+IMGT-3EGS.pdb
+IMGT-1FDL.pdb
+IMGT-3DRT.pdb
+IMGT-1F58.pdb
+IMGT-3OKN.pdb
+IMGT-1G7H.pdb
+IMGT-1U8J.pdb
+IMGT-3V4U.pdb
+IMGT-1UAC.pdb
+IMGT-1EAP.pdb
+IMGT-2AJV.pdb
+IMGT-3HZM.pdb
+IMGT-1U8N.pdb
+IMGT-1U95.pdb
+IMGT-1FPT.pdb
+IMGT-3H0T.pdb
+IMGT-1U92.pdb
+IMGT-1KIQ.pdb
+IMGT-1PZ5.pdb
+IMGT-1NGP.pdb
+IMGT-1ORS.pdb
+IMGT-1TQB.pdb
+IMGT-2IGF.pdb
+IMGT-2DQD.pdb
+IMGT-2MCP.pdb
+IMGT-1Q9Q.pdb
+IMGT-1IBG.pdb
+IMGT-1U8P.pdb
+IMGT-1MRC.pdb
+IMGT-3OKL.pdb
+IMGT-1DBM.pdb
+IMGT-2XZQ.pdb
+IMGT-3HNT.pdb
+IMGT-3A67.pdb
+IMGT-3OKD.pdb
+IMGT-2MPA.pdb
+IMGT-2Y06.pdb
+IMGT-1J1X.pdb
+IMGT-2A6I.pdb
+IMGT-3BKY.pdb
+IMGT-1C5C.pdb
+IMGT-3T65.pdb
+IMGT-3MLU.pdb
+IMGT-1N64.pdb
+IMGT-3EYU.pdb
+IMGT-1FLR.pdb
+IMGT-3HNV.pdb
+IMGT-2R2H.pdb
+IMGT-1Q9V.pdb
+IMGT-1NBY.pdb
+IMGT-2VIS.pdb
+IMGT-2XRA.pdb
+IMGT-1JHL.pdb
+IMGT-2DQG.pdb
+IMGT-3MOD.pdb
+IMGT-2Y07.pdb
+IMGT-2CGR.pdb
+IMGT-3IFN.pdb
+IMGT-3IDG.pdb
+IMGT-1BAF.pdb
+IMGT-3G6D.pdb
+IMGT-2DQC.pdb
+IMGT-3LS4.pdb
+IMGT-1QNZ.pdb
+IMGT-2AK1.pdb
+IMGT-3T4Y.pdb
+IMGT-1CBV.pdb
+IMGT-1IQD.pdb
+IMGT-1HH9.pdb
+IMGT-2DD8.pdb
+IMGT-3DV6.pdb
+IMGT-1U93.pdb
+IMGT-1Q72.pdb
+IMGT-2AJX.pdb
+IMGT-1IIF.pdb
+IMGT-1JGL.pdb
+IMGT-2BJM.pdb
+IMGT-3CK0.pdb
+IMGT-3BAE.pdb
+IMGT-3T77.pdb
+IMGT-1IC5.pdb
+IMGT-1INE.pdb
+IMGT-1IC7.pdb
+IMGT-1XGU.pdb
+IMGT-1JPS.pdb
+IMGT-4ERS.pdb
+IMGT-3OKE.pdb
+IMGT-3FFD.pdb
+IMGT-3FMG.pdb
+IMGT-2VIT.pdb
+IMGT-1F4X.pdb
+IMGT-4DGY.pdb
+IMGT-1N8Z.pdb
+IMGT-3HFM.pdb
+IMGT-1KIR.pdb
+IMGT-1A0Q.pdb
+IMGT-1U8K.pdb
+IMGT-1HYX.pdb
+IMGT-1DBA.pdb
+IMGT-1CU4.pdb
+IMGT-1ACY.pdb
+IMGT-2DQH.pdb
+IMGT-3A6B.pdb
+IMGT-1JGU.pdb
+IMGT-1CFT.pdb
+IMGT-2DQU.pdb
+IMGT-1CFS.pdb
+IMGT-2CK0.pdb
+IMGT-2BDN.pdb
+IMGT-3L1O.pdb
+IMGT-3MOA.pdb
+IMGT-2F58.pdb
+IMGT-3IDM.pdb
+IMGT-1BOG.pdb
+IMGT-1OBE.pdb
+IMGT-3UO1.pdb
+IMGT-3OKK.pdb
+IMGT-1A3R.pdb
+IMGT-1L7S.pdb
+IMGT-3I50.pdb
+IMGT-3DRO.pdb
+IMGT-1IND.pdb
+IMGT-3IDI.pdb
+IMGT-2DBL.pdb
+IMGT-2Y36.pdb
+IMGT-2HFM.pdb
+IMGT-1T2Q.pdb
+IMGT-3MLZ.pdb
+IMGT-1IFH.pdb
+IMGT-1MPA.pdb
+IMGT-1C08.pdb
+IMGT-2VIR.pdb
+IMGT-1G7M.pdb
+IMGT-1KIP.pdb
+IMGT-3GI8.pdb
+IMGT-1EHL.pdb
+IMGT-4G6M.pdb
+IMGT-2DQJ.pdb
+IMGT-1DL7.pdb
+IMGT-1RIU.pdb
+IMGT-2VXV.pdb
+IMGT-1ZTX.pdb
+IMGT-3HNS.pdb
+IMGT-1HH6.pdb
+IMGT-1DBJ.pdb
+IMGT-1Q9T.pdb
+IMGT-1DQJ.pdb
+IMGT-3KJ6.pdb
+IMGT-1MVU.pdb
+IMGT-1QLE.pdb
+IMGT-1MEX.pdb
+IMGT-1G7I.pdb
+IMGT-4FQY.pdb
+IMGT-1HI6.pdb
+IMGT-1RIV.pdb
+IMGT-3DV4.pdb
+IMGT-3GKW.pdb
+IMGT-3OAU.pdb
+IMGT-4DGV.pdb
+IMGT-1A6W.pdb
+IMGT-3IDN.pdb
+IMGT-3A6C.pdb
+IMGT-3D9A.pdb
+IMGT-3IDJ.pdb
+IMGT-3PP4.pdb
+IMGT-2DQE.pdb
+IMGT-1I9J.pdb
+IMGT-2VXT.pdb
+IMGT-3HZV.pdb
+IMGT-1U8Q.pdb
+IMGT-1J1P.pdb
+IMGT-3HZK.pdb
+IMGT-2DQI.pdb
+IMGT-1AI1.pdb
+IMGT-1U91.pdb
+IMGT-2R23.pdb
+IMGT-3GHE.pdb
+IMGT-3PHO.pdb
+IMGT-1FRG.pdb
+IMGT-1AJ7.pdb
+IMGT-3V52.pdb
+IMGT-1VFB.pdb
+IMGT-1NBZ.pdb
+IMGT-1A3L.pdb
+IMGT-3HZY.pdb
+IMGT-1A2Y.pdb
+IMGT-2DQT.pdb
+IMGT-2XQB.pdb
+IMGT-2AJS.pdb
+IMGT-1TPX.pdb
+IMGT-3SOB.pdb
+IMGT-3DRQ.pdb
+IMGT-1G7L.pdb
+IMGT-2JEL.pdb
+IMGT-3OKO.pdb
+IMGT-3D0V.pdb
+IMGT-1C1E.pdb
+IMGT-1OSP.pdb
+IMGT-2B1H.pdb
+IMGT-1E4W.pdb
+IMGT-2W9E.pdb
+IMGT-1DBK.pdb
+IMGT-1U8L.pdb
+IMGT-1IKF.pdb
+IMGT-2F5B.pdb
+IMGT-3UYR.pdb
+IMGT-1TJG.pdb
+IMGT-1J1O.pdb
+IMGT-1NDM.pdb
+IMGT-3MOB.pdb
+IMGT-4G6J.pdb
+IMGT-3MLR.pdb
+IMGT-1RVF.pdb
+IMGT-1TZI.pdb
+IMGT-3F58.pdb
+IMGT-1DBB.pdb
+IMGT-1CFN.pdb
+IMGT-1G7J.pdb
+IMGT-3PHQ.pdb
+IMGT-2R2E.pdb
+IMGT-2H1P.pdb
+IMGT-3G5Y.pdb
+IMGT-1YNK.pdb
+IMGT-3GO1.pdb
+IMGT-1E6J.pdb
+IMGT-1WZ1.pdb
+IMGT-1TQC.pdb
+IMGT-1NSN.pdb
+IMGT-3IFL.pdb
+IMGT-1U8O.pdb
+IMGT-3D0L.pdb
+IMGT-1YNL.pdb
+IMGT-1FIG.pdb
+IMGT-3LEY.pdb
+
+## Files with either Parsing or Post-processing exceptions: 413
+IMGT-2WUC.pdb
+IMGT-4ALA.pdb
+IMGT-1OAU.pdb
+IMGT-3BSZ.pdb
+IMGT-2XWT.pdb
+IMGT-3FB8.pdb
+IMGT-3KR3.pdb
+IMGT-3FB7.pdb
+IMGT-1FJ1.pdb
+IMGT-3GGW.pdb
+IMGT-2FED.pdb
+IMGT-3DET.pdb
+IMGT-3TT1.pdb
+IMGT-1NCC.pdb
+IMGT-1MH5.pdb
+IMGT-1NMC.pdb
+IMGT-3MXW.pdb
+IMGT-3QCV.pdb
+IMGT-1KC5.pdb
+IMGT-3FO0.pdb
+IMGT-3OR7.pdb
+IMGT-4FFW.pdb
+IMGT-1YMH.pdb
+IMGT-3W14.pdb
+IMGT-3FO1.pdb
+IMGT-2EXY.pdb
+IMGT-1T03.pdb
+IMGT-1RJL.pdb
+IMGT-2A6D.pdb
+IMGT-2A6K.pdb
+IMGT-4FG6.pdb
+IMGT-3CSY.pdb
+IMGT-2IBZ.pdb
+IMGT-1MRF.pdb
+IMGT-1CZ8.pdb
+IMGT-1UB5.pdb
+IMGT-1YQV.pdb
+IMGT-1P4B.pdb
+IMGT-1BJ1.pdb
+IMGT-1HYS.pdb
+IMGT-2HLF.pdb
+IMGT-3MLS.pdb
+IMGT-3HR5.pdb
+IMGT-1YY9.pdb
+IMGT-3OR6.pdb
+IMGT-1ZWI.pdb
+IMGT-1HEZ.pdb
+IMGT-1TJH.pdb
+IMGT-3BN9.pdb
+IMGT-2EXW.pdb
+IMGT-1YYM.pdb
+IMGT-1UZ8.pdb
+IMGT-2B0S.pdb
+IMGT-1N6Q.pdb
+IMGT-2NY7.pdb
+IMGT-2IWG.pdb
+IMGT-3LEX.pdb
+IMGT-1NL0.pdb
+IMGT-1QKZ.pdb
+IMGT-1E4X.pdb
+IMGT-3F5W.pdb
+IMGT-1C12.pdb
+IMGT-1NMA.pdb
+IMGT-3W13.pdb
+IMGT-3L95.pdb
+IMGT-3I02.pdb
+IMGT-3QEH.pdb
+IMGT-2VXQ.pdb
+IMGT-3LH2.pdb
+IMGT-3O45.pdb
+IMGT-2IH1.pdb
+IMGT-1TET.pdb
+IMGT-1YNT.pdb
+IMGT-4FFV.pdb
+IMGT-3ZTJ.pdb
+IMGT-2J4W.pdb
+IMGT-1R3L.pdb
+IMGT-2DQF.pdb
+IMGT-1OQX.pdb
+IMGT-2VXS.pdb
+IMGT-3UJT.pdb
+IMGT-1YEJ.pdb
+IMGT-1V7N.pdb
+IMGT-3MNW.pdb
+IMGT-3FJT.pdb
+IMGT-43CA.pdb
+IMGT-3W12.pdb
+IMGT-3DVN.pdb
+IMGT-3QWO.pdb
+IMGT-1RZG.pdb
+IMGT-2HVJ.pdb
+IMGT-1FSK.pdb
+IMGT-3MUG.pdb
+IMGT-3IFO.pdb
+IMGT-3RIA.pdb
+IMGT-1OB1.pdb
+IMGT-4FQH.pdb
+IMGT-1Q9W.pdb
+IMGT-1MLC.pdb
+IMGT-3H3P.pdb
+IMGT-1DEE.pdb
+IMGT-1I3G.pdb
+IMGT-1KYO.pdb
+IMGT-3LQA.pdb
+IMGT-3QG7.pdb
+IMGT-1XGQ.pdb
+IMGT-2G5B.pdb
+IMGT-1A6V.pdb
+IMGT-3NTC.pdb
+IMGT-3FN0.pdb
+IMGT-1MRD.pdb
+IMGT-4FQJ.pdb
+IMGT-2OSL.pdb
+IMGT-4FQV.pdb
+IMGT-1OQO.pdb
+IMGT-1RUM.pdb
+IMGT-2HTK.pdb
+IMGT-1CT8.pdb
+IMGT-1ORQ.pdb
+IMGT-2J5L.pdb
+IMGT-3RI5.pdb
+IMGT-3GNM.pdb
+IMGT-1S5H.pdb
+IMGT-1FBI.pdb
+IMGT-3P30.pdb
+IMGT-1MJ7.pdb
+IMGT-3AB0.pdb
+IMGT-3MLW.pdb
+IMGT-2XQY.pdb
+IMGT-2BOC.pdb
+IMGT-1OTT.pdb
+IMGT-1Q0Y.pdb
+IMGT-3IXT.pdb
+IMGT-3OGC.pdb
+IMGT-1KTR.pdb
+IMGT-1ZA3.pdb
+IMGT-4FQK.pdb
+IMGT-3FO2.pdb
+IMGT-1ZEA.pdb
+IMGT-1KEN.pdb
+IMGT-1T66.pdb
+IMGT-1KCS.pdb
+IMGT-1YYL.pdb
+IMGT-1EO8.pdb
+IMGT-1YUH.pdb
+IMGT-3IU3.pdb
+IMGT-1WCB.pdb
+IMGT-4ENE.pdb
+IMGT-2ZPK.pdb
+IMGT-3EO1.pdb
+IMGT-1A4K.pdb
+IMGT-3G5V.pdb
+IMGT-1TZH.pdb
+IMGT-3O0R.pdb
+IMGT-1YEG.pdb
+IMGT-2VWE.pdb
+IMGT-1RU9.pdb
+IMGT-3IJS.pdb
+IMGT-3GB7.pdb
+IMGT-3IF1.pdb
+IMGT-1S78.pdb
+IMGT-1MRE.pdb
+IMGT-1R0A.pdb
+IMGT-3RVV.pdb
+IMGT-1OTU.pdb
+IMGT-3DSF.pdb
+IMGT-2ADF.pdb
+IMGT-1WC7.pdb
+IMGT-1IGJ.pdb
+IMGT-1XGR.pdb
+IMGT-2BOB.pdb
+IMGT-1V7M.pdb
+IMGT-3EJZ.pdb
+IMGT-2AJZ.pdb
+IMGT-4FQI.pdb
+IMGT-2HT4.pdb
+IMGT-2XKN.pdb
+IMGT-35C8.pdb
+IMGT-3KJ4.pdb
+IMGT-3QPX.pdb
+IMGT-1QFU.pdb
+IMGT-2WUB.pdb
+IMGT-3FO9.pdb
+IMGT-3EJY.pdb
+IMGT-1XGY.pdb
+IMGT-1F3D.pdb
+IMGT-3IGA.pdb
+IMGT-3SM5.pdb
+IMGT-3LHP.pdb
+IMGT-1K4D.pdb
+IMGT-3LZF.pdb
+IMGT-3FB6.pdb
+IMGT-1NCB.pdb
+IMGT-3GBM.pdb
+IMGT-1UWX.pdb
+IMGT-2HMI.pdb
+IMGT-1NC4.pdb
+IMGT-2JK5.pdb
+IMGT-1BVK.pdb
+IMGT-3GBN.pdb
+IMGT-3DUS.pdb
+IMGT-3QPQ.pdb
+IMGT-1A14.pdb
+IMGT-1RUA.pdb
+IMGT-3EYV.pdb
+IMGT-3LDB.pdb
+IMGT-1I8I.pdb
+IMGT-3LD8.pdb
+IMGT-2DWE.pdb
+IMGT-3NH7.pdb
+IMGT-1NMB.pdb
+IMGT-3DUU.pdb
+IMGT-3IVK.pdb
+IMGT-4DTG.pdb
+IMGT-3RVX.pdb
+IMGT-2VUO.pdb
+IMGT-1KB9.pdb
+IMGT-1OTS.pdb
+IMGT-3SKJ.pdb
+IMGT-2IFF.pdb
+IMGT-3LEV.pdb
+IMGT-1Q1J.pdb
+IMGT-4FFZ.pdb
+IMGT-3AGV.pdb
+IMGT-1JNN.pdb
+IMGT-1NDG.pdb
+IMGT-1LO3.pdb
+IMGT-2FL5.pdb
+IMGT-1ETZ.pdb
+IMGT-1WEJ.pdb
+IMGT-3KLH.pdb
+IMGT-2X7L.pdb
+IMGT-3NGB.pdb
+IMGT-1KFA.pdb
+IMGT-1R3J.pdb
+IMGT-3DVG.pdb
+IMGT-1AHW.pdb
+IMGT-1NAK.pdb
+IMGT-2Y6S.pdb
+IMGT-1H0D.pdb
+IMGT-2ZJS.pdb
+IMGT-2Z93.pdb
+IMGT-3NFP.pdb
+IMGT-2HH0.pdb
+IMGT-1EM4.pdb
+IMGT-3RIF.pdb
+IMGT-1HIM.pdb
+IMGT-1XGT.pdb
+IMGT-3W11.pdb
+IMGT-3HFL.pdb
+IMGT-4HGW.pdb
+IMGT-3R1G.pdb
+IMGT-3D6G.pdb
+IMGT-2ATK.pdb
+IMGT-1NCA.pdb
+IMGT-2BFV.pdb
+IMGT-2PCP.pdb
+IMGT-3FCT.pdb
+IMGT-1LO0.pdb
+IMGT-1EJO.pdb
+IMGT-1OAZ.pdb
+IMGT-3KS0.pdb
+IMGT-3J1S.pdb
+IMGT-4DW2.pdb
+IMGT-2AP2.pdb
+IMGT-1ND0.pdb
+IMGT-3BGF.pdb
+IMGT-2HT2.pdb
+IMGT-1CFV.pdb
+IMGT-1I8K.pdb
+IMGT-3QG6.pdb
+IMGT-3L5Y.pdb
+IMGT-2W65.pdb
+IMGT-3EYF.pdb
+IMGT-3DUR.pdb
+IMGT-25C8.pdb
+IMGT-1K4C.pdb
+IMGT-2GJ7.pdb
+IMGT-2FD6.pdb
+IMGT-3LOH.pdb
+IMGT-3MME.pdb
+IMGT-1P84.pdb
+IMGT-1FL3.pdb
+IMGT-3GHB.pdb
+IMGT-2DDQ.pdb
+IMGT-3T2N.pdb
+IMGT-3MLY.pdb
+IMGT-2AEP.pdb
+IMGT-3F7Y.pdb
+IMGT-3IYW.pdb
+IMGT-2W0F.pdb
+IMGT-2C1P.pdb
+IMGT-3SY0.pdb
+IMGT-3QOT.pdb
+IMGT-2R1Y.pdb
+IMGT-3QCU.pdb
+IMGT-2BRR.pdb
+IMGT-3L5X.pdb
+IMGT-1LO2.pdb
+IMGT-2EZ0.pdb
+IMGT-3QRG.pdb
+IMGT-3RHW.pdb
+IMGT-2R56.pdb
+IMGT-3G04.pdb
+IMGT-2DTG.pdb
+IMGT-3BE1.pdb
+IMGT-3EHB.pdb
+IMGT-2YBR.pdb
+IMGT-3RKD.pdb
+IMGT-1R3I.pdb
+IMGT-3PJS.pdb
+IMGT-2HTL.pdb
+IMGT-1JRH.pdb
+IMGT-2HVK.pdb
+IMGT-2R1X.pdb
+IMGT-3EYS.pdb
+IMGT-2H2P.pdb
+IMGT-3F7V.pdb
+IMGT-2FJH.pdb
+IMGT-1XGP.pdb
+IMGT-2A0L.pdb
+IMGT-1AFV.pdb
+IMGT-1KCR.pdb
+IMGT-1RUL.pdb
+IMGT-2D03.pdb
+IMGT-3RVW.pdb
+IMGT-2Z92.pdb
+IMGT-2HJF.pdb
+IMGT-3IJY.pdb
+IMGT-2AJY.pdb
+IMGT-1JNH.pdb
+IMGT-1N5Y.pdb
+IMGT-1NCW.pdb
+IMGT-1GGI.pdb
+IMGT-3O2W.pdb
+IMGT-1CF8.pdb
+IMGT-3SE8.pdb
+IMGT-1EZV.pdb
+IMGT-2R1W.pdb
+IMGT-3L5W.pdb
+IMGT-1EGJ.pdb
+IMGT-2FR4.pdb
+IMGT-3IDY.pdb
+IMGT-1TZG.pdb
+IMGT-1RUP.pdb
+IMGT-1J5O.pdb
+IMGT-2HT3.pdb
+IMGT-3MLV.pdb
+IMGT-1KNO.pdb
+IMGT-3DO3.pdb
+IMGT-3IKC.pdb
+IMGT-2FEC.pdb
+IMGT-1SM3.pdb
+IMGT-1QFW.pdb
+IMGT-3RA7.pdb
+IMGT-1MHH.pdb
+IMGT-3D85.pdb
+IMGT-1Z3G.pdb
+IMGT-2FJG.pdb
+IMGT-3C2A.pdb
+IMGT-3FB5.pdb
+IMGT-3N85.pdb
+IMGT-3NCY.pdb
+IMGT-3V7A.pdb
+IMGT-3SDY.pdb
+IMGT-3IFP.pdb
+IMGT-1MJJ.pdb
+IMGT-3HQK.pdb
+IMGT-2DWD.pdb
+IMGT-1LK3.pdb
+IMGT-3MLX.pdb
+IMGT-2AEQ.pdb
+IMGT-1OAR.pdb
+IMGT-3CXD.pdb
+IMGT-1NC2.pdb
+IMGT-1N0X.pdb
+IMGT-3BPC.pdb
+IMGT-3IET.pdb
+IMGT-1SEQ.pdb
+IMGT-3HPL.pdb
+IMGT-1XF2.pdb
+IMGT-3MLT.pdb
+IMGT-3OB0.pdb
+IMGT-1YEK.pdb
+IMGT-1NCD.pdb
+IMGT-1P2C.pdb
+IMGT-4F2M.pdb
+IMGT-3RAJ.pdb
+IMGT-3OAY.pdb
+IMGT-2HRP.pdb
+IMGT-3O41.pdb
+IMGT-3U30.pdb
+IMGT-2H2S.pdb
+IMGT-4I9W.pdb
+IMGT-2FEE.pdb
+IMGT-1RUK.pdb
+IMGT-1F90.pdb
+IMGT-1TJI.pdb
+IMGT-2YC1.pdb
+IMGT-3IJH.pdb
+IMGT-3PGF.pdb
+IMGT-1DN2.pdb
+IMGT-3BDY.pdb
+IMGT-3ZTN.pdb
+IMGT-3MNZ.pdb
+IMGT-3C09.pdb
+IMGT-2ZUQ.pdb
+IMGT-2IH3.pdb
+IMGT-3OAZ.pdb
+IMGT-3I9G.pdb
+IMGT-3IDX.pdb
+IMGT-1R3K.pdb
+IMGT-1BQL.pdb
+
+## Files with both exceptions: 188
+IMGT-3K3Q.pdb
+IMGT-2VDN.pdb
+IMGT-1I7Z.pdb
+IMGT-3B5G.pdb
+IMGT-2B2X.pdb
+IMGT-1F6A.pdb
+IMGT-1L6X.pdb
+IMGT-1MCK.pdb
+IMGT-1ZV5.pdb
+IMGT-3K1K.pdb
+IMGT-2ZNW.pdb
+IMGT-2GHW.pdb
+IMGT-2X89.pdb
+IMGT-2ARJ.pdb
+IMGT-2VOL.pdb
+IMGT-1JP5.pdb
+IMGT-2NY1.pdb
+IMGT-1E4K.pdb
+IMGT-2P4A.pdb
+IMGT-3RY6.pdb
+IMGT-1Y18.pdb
+IMGT-2P49.pdb
+IMGT-1T6V.pdb
+IMGT-1JTO.pdb
+IMGT-3EOB.pdb
+IMGT-1TY3.pdb
+IMGT-3B9K.pdb
+IMGT-2VYR.pdb
+IMGT-1NGW.pdb
+IMGT-3BD4.pdb
+IMGT-1FC2.pdb
+IMGT-3QXU.pdb
+IMGT-3EOA.pdb
+IMGT-1NFD.pdb
+IMGT-1I1A.pdb
+IMGT-3K74.pdb
+IMGT-3ETB.pdb
+IMGT-1MCB.pdb
+IMGT-1W72.pdb
+IMGT-2VDO.pdb
+IMGT-3K7U.pdb
+IMGT-3V4V.pdb
+IMGT-1RJC.pdb
+IMGT-4FFY.pdb
+IMGT-2VDP.pdb
+IMGT-1OP9.pdb
+IMGT-1T83.pdb
+IMGT-1MCH.pdb
+IMGT-2NY6.pdb
+IMGT-3HI6.pdb
+IMGT-2VDR.pdb
+IMGT-3LRG.pdb
+IMGT-1OAX.pdb
+IMGT-3JWO.pdb
+IMGT-1MCL.pdb
+IMGT-3H9Y.pdb
+IMGT-1IGY.pdb
+IMGT-3V4P.pdb
+IMGT-1ZVY.pdb
+IMGT-1G9N.pdb
+IMGT-2XZC.pdb
+IMGT-1FNS.pdb
+IMGT-2KH2.pdb
+IMGT-3K80.pdb
+IMGT-3EBA.pdb
+IMGT-2NY5.pdb
+IMGT-1NGX.pdb
+IMGT-1MCQ.pdb
+IMGT-2NXY.pdb
+IMGT-1JTT.pdb
+IMGT-1IIX.pdb
+IMGT-1SVZ.pdb
+IMGT-1G9M.pdb
+IMGT-2WQR.pdb
+IMGT-1IIS.pdb
+IMGT-1EEU.pdb
+IMGT-1I9R.pdb
+IMGT-1KXQ.pdb
+IMGT-2WZP.pdb
+IMGT-3NID.pdb
+IMGT-1MVF.pdb
+IMGT-3GJF.pdb
+IMGT-1JTP.pdb
+IMGT-1BZQ.pdb
+IMGT-3O2V.pdb
+IMGT-3UPC.pdb
+IMGT-3U79.pdb
+IMGT-1TXV.pdb
+IMGT-3BD3.pdb
+IMGT-1KXV.pdb
+IMGT-1RZK.pdb
+IMGT-3O2D.pdb
+IMGT-2VDL.pdb
+IMGT-2NY3.pdb
+IMGT-1GC1.pdb
+IMGT-2ZNX.pdb
+IMGT-1MCF.pdb
+IMGT-1MCI.pdb
+IMGT-1G6V.pdb
+IMGT-1N7M.pdb
+IMGT-3U0T.pdb
+IMGT-1PKQ.pdb
+IMGT-1TY5.pdb
+IMGT-3H9Z.pdb
+IMGT-1MCE.pdb
+IMGT-3BDX.pdb
+IMGT-3S36.pdb
+IMGT-4GT7.pdb
+IMGT-3FKU.pdb
+IMGT-2NXZ.pdb
+IMGT-4ETQ.pdb
+IMGT-3MUH.pdb
+IMGT-2Y7Q.pdb
+IMGT-1KXT.pdb
+IMGT-1FE8.pdb
+IMGT-3R08.pdb
+IMGT-1ZVH.pdb
+IMGT-2I26.pdb
+IMGT-1ZMY.pdb
+IMGT-3QSK.pdb
+IMGT-3MIQ.pdb
+IMGT-1H8S.pdb
+IMGT-3S37.pdb
+IMGT-4HC1.pdb
+IMGT-1OAY.pdb
+IMGT-3OGO.pdb
+IMGT-3NIG.pdb
+IMGT-1T89.pdb
+IMGT-1D6V.pdb
+IMGT-3NIF.pdb
+IMGT-1TY7.pdb
+IMGT-2VDM.pdb
+IMGT-1Y0L.pdb
+IMGT-1MCN.pdb
+IMGT-3LRH.pdb
+IMGT-1MCR.pdb
+IMGT-1FCC.pdb
+IMGT-1MEL.pdb
+IMGT-2VDQ.pdb
+IMGT-1DZB.pdb
+IMGT-2NY4.pdb
+IMGT-3MJ6.pdb
+IMGT-1FRT.pdb
+IMGT-3QXV.pdb
+IMGT-1XFP.pdb
+IMGT-2BSE.pdb
+IMGT-1OW0.pdb
+IMGT-4GRG.pdb
+IMGT-3SGK.pdb
+IMGT-3SGJ.pdb
+IMGT-3LIZ.pdb
+IMGT-2X6M.pdb
+IMGT-3JWD.pdb
+IMGT-3HAE.pdb
+IMGT-2VDK.pdb
+IMGT-1RZJ.pdb
+IMGT-3AY4.pdb
+IMGT-2NY2.pdb
+IMGT-3GM0.pdb
+IMGT-1MCS.pdb
+IMGT-1IVL.pdb
+IMGT-1KB5.pdb
+IMGT-1MHP.pdb
+IMGT-1MCD.pdb
+IMGT-3QXT.pdb
+IMGT-3K81.pdb
+IMGT-3H3B.pdb
+IMGT-3GKZ.pdb
+IMGT-1F3R.pdb
+IMGT-3KDM.pdb
+IMGT-3G9A.pdb
+IMGT-3S35.pdb
+IMGT-2NY0.pdb
+IMGT-1QGC.pdb
+IMGT-1YJD.pdb
+IMGT-1OAK.pdb
+IMGT-2I25.pdb
+IMGT-1SY6.pdb
+IMGT-1MCC.pdb
+IMGT-3BD5.pdb
+IMGT-3HA0.pdb
+IMGT-3CVH.pdb
+IMGT-3NPS.pdb
+IMGT-2XTJ.pdb
+IMGT-1MCJ.pdb
+IMGT-1RI8.pdb
+IMGT-3GJG.pdb
+IMGT-1TY6.pdb
+#%%%%%%%%%%%%%%%%%%%
