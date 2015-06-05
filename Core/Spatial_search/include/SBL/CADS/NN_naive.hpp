@@ -186,18 +186,18 @@ namespace SBL
     private:
 
       template <class OutputIterator>
-      inline std::pair<OutputIterator, unsigned> k_nearest_neighbors(unsigned k, const Point& p, OutputIterator out)const;
+      inline std::pair<OutputIterator, unsigned> k_nearest_neighbors(unsigned k, const Point& p, bool self_allowed, OutputIterator out)const;
 
       template <class OutputIterator>
-      inline OutputIterator range_nearest_neighbors(const Point& p, OutputIterator out)const;
+      inline OutputIterator range_nearest_neighbors(const Point& p, bool self_allowed, OutputIterator out)const;
 
     public:
 
-      inline const Point& operator()(const Point& p)const;
+      inline const Point& operator()(const Point& p, bool self_allowed)const;
 
       //Note that their operator for k NN cannot return more than tau neighbors (they return only the lead containing the query)
       template <class OutputIterator>
-      inline OutputIterator operator()(const Point& p, OutputIterator out)const;
+      inline OutputIterator operator()(const Point& p, bool self_allowed, OutputIterator out)const;
 
     };//end class T_NN_naive
 
@@ -390,7 +390,7 @@ namespace SBL
     template <class OutputIterator>
     std::pair<OutputIterator, unsigned>
     T_NN_naive<DistanceFunction>::
-    k_nearest_neighbors(unsigned k, const Point& p, OutputIterator out)const
+    k_nearest_neighbors(unsigned k, const Point& p, bool self_allowed, OutputIterator out)const
     {
       if(this->get_number_of_points() <= k)
 	return  std::make_pair(std::copy(this->m_database.begin(), this->m_database.end(), out),
@@ -404,7 +404,7 @@ namespace SBL
       unsigned i = 0;
       while(i < k)
 	{
-	  if(pq.top().second == 0)
+	  if(!self_allowed && pq.top().second == 0)
 	    {
 	      pq.pop();
 	      continue;
@@ -422,15 +422,18 @@ namespace SBL
     template <class OutputIterator>
     OutputIterator
     T_NN_naive<DistanceFunction>::
-    range_nearest_neighbors(const Point& p, OutputIterator out)const
+    range_nearest_neighbors(const Point& p, bool self_allowed, OutputIterator out)const
     {
       for(typename Point_container::const_iterator 
 	    it = this->m_database.begin(); it != this->m_database.end(); it++)
 	{
 	  FT d = this->get_distance(p, *it);
-	  CGAL::Uncertain<bool> b1(d == 0);
-	  if(b1.is_certain()  && b1)
-	    continue;
+	  if(!self_allowed)
+	    {
+	      CGAL::Uncertain<bool> b1(d == 0);
+	      if(b1.is_certain()  && b1)
+		continue;
+	    }
 	  CGAL::Uncertain<bool> b2(d <= this->m_range);
 	  if(b2.is_certain()  && b2)
 	    {
@@ -445,19 +448,22 @@ namespace SBL
     template<class DistanceFunction>
     const typename DistanceFunction::Point&
     T_NN_naive<DistanceFunction>::
-    operator()(const Point& p)const
+    operator()(const Point& p, bool self_allowed)const
     {
       typename Point_container::const_iterator it = this->m_database.begin();
       typename Point_container::const_iterator min_it = it;
       FT min = this->get_distance(p, *min_it);
       it++;
-      //do not take the point itself, if possible
-      CGAL::Uncertain<bool> b(min == 0);
-      if(b.is_certain() && b && it != this->m_database.end())
+      if(!self_allowed)
 	{
-	  min_it = it;
-	  min = this->get_distance(p, *min_it);
-	  it++;
+	  //do not take the point itself, if possible
+	  CGAL::Uncertain<bool> b(min == 0);
+	  if(b.is_certain() && b && it != this->m_database.end())
+	    {
+	      min_it = it;
+	      min = this->get_distance(p, *min_it);
+	      it++;
+	    }
 	}
       for(; it != this->m_database.end(); it++)
 	{
@@ -480,12 +486,12 @@ namespace SBL
     template <class OutputIterator>
     OutputIterator
     T_NN_naive<DistanceFunction>::
-    operator()(const Point& p, OutputIterator out)const
+    operator()(const Point& p, bool self_allowed, OutputIterator out)const
     {
       switch(this->m_query_type)
 	{
-	case ANN_BY_K    : out = this->k_nearest_neighbors(Self::get_number_of_neighbors(), p, out).first; break;
-	case ANN_BY_RANGE: out = this->range_nearest_neighbors(p, out); break;
+	case ANN_BY_K    : out = this->k_nearest_neighbors(Self::get_number_of_neighbors(), p, self_allowed, out).first; break;
+	case ANN_BY_RANGE: out = this->range_nearest_neighbors(p, self_allowed, out); break;
 	}
       return out;
     }
