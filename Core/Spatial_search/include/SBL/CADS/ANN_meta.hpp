@@ -180,10 +180,10 @@ namespace SBL
 
       inline unsigned get_number_of_points(unsigned i = 0)const;
 
-      inline const Point& operator()(const Point& p)const;
+      inline const Point& operator()(const Point& p, bool self_allowed)const;
 
       template <class OutputIterator>
-      inline OutputIterator operator()(const Point& p, OutputIterator out)const;
+      inline OutputIterator operator()(const Point& p, bool self_allowed, OutputIterator out)const;
 
     };//end class T_ANN_meta
 
@@ -348,13 +348,13 @@ namespace SBL
     template<class RandomizedANN, class IsLowerPoint>
     const typename T_ANN_meta<RandomizedANN, IsLowerPoint>::Point& 
     T_ANN_meta<RandomizedANN, IsLowerPoint>::
-    operator()(const Point& p)const
+    operator()(const Point& p, bool self_allowed)const
     {
-      const Point* min = &(*this->m_anns[0])(p);
+      const Point* min = &(*this->m_anns[0])(p, self_allowed);
       FT min_d = this->get_distance(p, *min);
       for(unsigned i = 1; i < this->m_anns.size(); i++)
 	{
-	  const Point& q = (*this->m_anns[i])(p);
+	  const Point& q = (*this->m_anns[i])(p, self_allowed);
 	  FT d = this->get_distance(p, q);
 	  //do not take the point itself
 	  CGAL::Uncertain<bool> b1(d == 0);
@@ -376,12 +376,12 @@ namespace SBL
     template <class OutputIterator>
     OutputIterator
     T_ANN_meta<RandomizedANN, IsLowerPoint>::
-    operator()(const Point& p, OutputIterator out)const
+    operator()(const Point& p, bool self_allowed, OutputIterator out)const
     {
       //a set for eliminating redudancy. Note that the Point type needs a less comparator
       std::set<Point, IsLowerPoint> results;
       for(unsigned i = 0; i < this->m_anns.size(); i++)
-	(*this->m_anns[i])(p, std::inserter(results, results.begin()));
+	(*this->m_anns[i])(p, self_allowed, std::inserter(results, results.begin()));
 
       Priority_queue sorted_results; 
       for(typename std::set<Point, IsLowerPoint>::const_iterator it = results.begin(); it != results.end(); it++)

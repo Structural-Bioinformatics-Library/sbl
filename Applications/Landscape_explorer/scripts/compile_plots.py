@@ -26,7 +26,7 @@ class Box_plotter_for_landscape_explorers:
         Box_plotter_for_landscape_explorers.model_names =  options.model_names.split(";")
 
         #Box_plotter_for_landscape_explorers.plotted_variable_names = ["time", "nb_minima", "minima_nb_found_minima", "minima_found_minima_overall", "minima_bbox_medians", "minima_diameters", "minima_mean_rmsf", "minima_mean_energy", "minima_median_energy"]
-        Box_plotter_for_landscape_explorers.plotted_variable_names = ["time", "nb_minima", "minima_nb_found_minima", "minima_bbox_medians", "minima_diameters", "minima_mean_rmsf", "minima_mean_energy", "minima_median_energy"]
+        Box_plotter_for_landscape_explorers.plotted_variable_names = ["time", "nb_minima", "minima_nb_found_minima", "minima_bbox_medians", "minima_diameters","minima_bbox_volumes", "minima_mean_rmsf", "minima_mean_energy", "minima_median_energy"]
 
     def Rboxplot(self, start_index, plotted_variable_name):
 
@@ -114,7 +114,12 @@ class Box_plotter_for_landscape_explorers:
             elif i == 3:
                 rcommand1 += "\"#F0E442\""
             elif i == 4:
+                rcommand1 += "\"#B3B3B3\""
+            elif i == 5:
                 rcommand1 += "\"#0072B2\""
+            elif i == 6:
+                rcommand1 += "\"#E5C494\"" 
+            
             i += 1
             if i < len(Box_plotter_for_landscape_explorers.model_names):
                 rcommand1 += ", "
@@ -215,7 +220,14 @@ class Box_plotter_for_landscape_explorers:
                 minima_diameterss = rem_minima_diameters.group(1).split()
                 data_model[current_start]["minima_diameters"] = []
                 for t in minima_diameterss:
-                    data_model[current_start]["minima_diameters"].append(float(t))
+                     data_model[current_start]["minima_diameters"].append(float(t))
+         
+            rem_minima_volumes = re.search(r"^minima_bbox_volumes\s(.*)", line)
+            if rem_minima_volumes:
+                minima_volumess = rem_minima_volumes.group(1).split()
+                data_model[current_start]["minima_bbox_volumes"] = []
+                for t in minima_volumess:
+                    data_model[current_start]["minima_bbox_volumes"].append(float(t))    
 
             rem_minima_mean_rmsf = re.search(r"^minima_mean_rmsf\s(.*)", line)
             if rem_minima_mean_rmsf:
@@ -242,6 +254,28 @@ class Box_plotter_for_landscape_explorers:
         fp.close()
         return data_model
     
+    def generate_tex(self, file_names): 
+        fp = open("%s" % (self.options.tex),'w')
+        i = 0
+        for file_name in file_names:
+            input_file_name = file_name
+            if i % 4 == 0:
+                caption = "\\caption{{\\bf Top Left}: %s, " % re.sub('_', '-', input_file_name)
+                fp.write("\\begin{figure}[H]\n\n")
+                fp.write("\\centerline{\\includegraphics[height=10cm]{%s}\n" % (input_file_name))
+            elif i % 4 == 1:
+                caption += "{\\bf Top Right}: %s, " % re.sub('_', '-', input_file_name)
+                fp.write("\\includegraphics[height=10cm]{%s}}\n\n" % (input_file_name))
+            elif i % 4 == 2:
+                caption += "{\\bf Bottom Left}: %s, " % re.sub('_', '-', input_file_name)
+                fp.write("\\centerline{\\includegraphics[height=10cm]{%s}\n" % (input_file_name))
+            elif i % 4 == 3:
+                caption += "{\\bf Bottom Right}: %s}" % re.sub('_', '-', input_file_name)
+                fp.write("\\includegraphics[height=10cm]{%s}}\n\n" % (input_file_name))
+                fp.write("%s\n\n" % caption)
+                fp.write("\\end{figure}\n\n")
+            i += 1
+        fp.close()
 
     def run(self):
     
@@ -251,6 +285,8 @@ class Box_plotter_for_landscape_explorers:
         for variable_name in Box_plotter_for_landscape_explorers.plotted_variable_names:
             for start_index in Box_plotter_for_landscape_explorers.data[model]:
                 self.Rboxplot(start_index, variable_name)
+        if self.options.tex != "":
+            self.generate_tex(Box_plotter_for_landscape_explorers.output_fnames)
 
     
     
@@ -272,7 +308,7 @@ parser.add_option("-m", "--models", dest="model_names", help = "List of models t
 parser.add_option("-v", "--variables", dest="plotted_variable_names", help = "List of variables")
 
 parser.add_option("-a", "--all-initial-points", dest="with_all_initial_points", help = "")
-parser.add_option("-l", "--latex-fn", dest="latex_wrapper", help = "Name of latex wrapper")
+parser.add_option("-l", "--latex-fn", dest="tex", help = "Name of latex wrapper")
 
 ## Main
 #i################################################################################

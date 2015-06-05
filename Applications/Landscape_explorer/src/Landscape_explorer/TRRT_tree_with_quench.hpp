@@ -241,7 +241,7 @@ public:
 
     if (m_nb_fails_exploration != 0){
       if ( m_nb_fails_exploration < 300) m_nb_fails_exploration++;
-      else accept.update(nb_fails_exploration);
+      //      else accept.update(nb_fails_exploration);
       
     } 
 
@@ -249,7 +249,7 @@ public:
     assert(false);
     bool check_point_reached = false;
     if (check_point_reached) {
-      accept.update(nb_fails_refinement);
+      //accept.update(nb_fails_refinement);
       m_nb_fails_exploration++;
     }
     return true;
@@ -263,7 +263,7 @@ public:
       return;
 
     if(m_quenches_file == NULL)
-      m_quenches_file = new std::ofstream((m_prefix + "_quenches.txt").c_str());
+      m_quenches_file = new std::ofstream((m_prefix + "_minima.txt").c_str());
     (*m_quenches_file) << SBL::Models::get_sample(p);
   }
   bool check_quenched_sample(EL_sample& p){

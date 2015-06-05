@@ -38,8 +38,9 @@ for target_directory in target_directories:
 
     if not os.path.isdir(options.output_directory):
         os.system("mkdir -p %s" % options.output_directory)
-       
+    
     print target_directory
+    
     for filename in os.listdir(target_directory):
         print filename
         if os.path.isfile(os.path.join(target_directory, filename)):

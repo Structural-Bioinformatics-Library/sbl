@@ -14,5 +14,5 @@ NFO lambda-temp 0.95
 NFO tau-delta 0.95
 NFO fails-delta 5
 NFO points-file "$SBL_DIR/Applications/Landscape_explorer/scripts/pathsample-mins-ordered-10-lowest.pointd"
-NFO num-point 1 4 5 6
+NFO num-point 1
 NFO e "a"

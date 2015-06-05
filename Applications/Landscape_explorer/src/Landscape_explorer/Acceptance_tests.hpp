@@ -279,6 +279,14 @@ public:
       default: assert(false);
       }
   }
+  inline void reinitialize_parameters(){
+    switch(Self::s_test_number)
+      {
+      case 3: 
+	m_test_3.reinitialize_parameters();
+      }
+  }
+
 
 };
 
@@ -314,6 +322,8 @@ protected:
 
   // number of consecutive failures
   FT m_T;
+
+  std::list<FT> m_temperatures;
   long int m_nb_fails;    
   // num of consecutive failures to increase T
   long int m_nb_fails_max; 
@@ -385,6 +395,7 @@ public:
   }
   inline void set_T_init(const FT& T){
     m_T = T;
+    m_temperatures.push_back(m_T);
   }
   inline FT get_temperature(void)const{return m_T;}
   inline void set_lambda(const FT& lambda){
@@ -421,6 +432,7 @@ public:
       if (accept_metro){
 	// decrease temp
 	m_T  *= m_lambda_Tmf; 
+	m_temperatures.push_back(m_T);
 	// reset failure counter
 	m_nb_fails = 0;              
 	Tmf_divisions += 1;
@@ -432,7 +444,8 @@ public:
 	m_nb_rejected++;
 	m_nb_fails++;           
 	if(m_nb_fails >= m_nb_fails_max){
-	  m_T /= m_lambda_Tmf; // increase temp	  
+	  m_T /= m_lambda_Tmf; // increase temp	  	
+	  m_temperatures.push_back(m_T);
 	  Tmf_multiplications += 1;
 	  m_nb_fails = 0;
 	}
@@ -462,7 +475,8 @@ public:
   inline void serialize(Archive& ar, const unsigned BOOST_PFTO int version)
   {
     ar & boost::serialization::make_nvp("nb_rejected", m_nb_rejected);
-    ar & boost::serialization::make_nvp("T", m_T);
+    ar & boost::serialization::make_nvp("T", m_T);    
+    ar & boost::serialization::make_nvp("temperatures", m_temperatures);
     ar & boost::serialization::make_nvp("LambdaTmf", m_lambda_Tmf);
     ar & boost::serialization::make_nvp("Tmf_multiplications",Tmf_multiplications);
     ar & boost::serialization::make_nvp("Tmf_divisions",Tmf_divisions);
@@ -489,6 +503,7 @@ protected:
 
   // number of consecutive failures
   FT m_T;
+  std::list<FT> m_temperatures;
   long int m_nb_fails;    
   // num of consecutive failures to increase T
   long int m_nb_fails_max; 
@@ -562,6 +577,7 @@ public:
   }
   inline void set_T_init(const FT& T){
     m_T = T;
+    m_temperatures.push_back(m_T);
   }
   inline FT get_temperature(void)const{return m_T;}
   inline void set_lambda(const FT& lambda){
@@ -632,8 +648,10 @@ public:
             //(*this->m_log) << "delta_h: " << delta_h << std::endl;
 	    //(*this->m_log) << "division factor for temperature: " << pow(2., cost_var) << std::endl;
 	  }
-	if(T_tmp > 0)
+	if(T_tmp > 0){
 	  m_T = T_tmp;
+	  m_temperatures.push_back(m_T);
+	}
 
 	// reset failure counter
 	m_nb_fails = 0;              
@@ -644,8 +662,11 @@ public:
       else{
 	// increment the failure counter and the overall rejection counter
 	m_nb_rejected++;
-	m_T *= pow(2, m_lambda_Tmf); // increase temp	  
-	Tmf_multiplications += 1;
+	m_T *= pow(2, m_lambda_Tmf); // increase temp	 	 
+	m_temperatures.push_back(m_T);
+
+	
+	Tmf_multiplications += 1;      
       }
     }
     
@@ -675,7 +696,10 @@ public:
   inline void serialize(Archive& ar, const unsigned BOOST_PFTO int version)
   {
     ar & boost::serialization::make_nvp("nb_rejected", m_nb_rejected);
-    ar & boost::serialization::make_nvp("T", m_T);
+    ar & boost::serialization::make_nvp("T", m_T);    
+    ar & boost::serialization::make_nvp("temperatures", m_temperatures);
+
+
     ar & boost::serialization::make_nvp("LambdaTmf", m_lambda_Tmf);
     ar & boost::serialization::make_nvp("Tmf_multiplications",Tmf_multiplications);
     ar & boost::serialization::make_nvp("Tmf_divisions",Tmf_divisions);
@@ -796,6 +820,7 @@ protected:
 
   // number of consecutive failures
   FT m_T;
+  std::list<FT> m_temperatures;
   long int m_nb_fails;    
   // num of consecutive failures to increase T
 
@@ -879,6 +904,12 @@ public:
   }
   inline void set_T_init(const FT& T){
     m_T = T;
+    m_temperatures.push_back(m_T);
+    
+  }
+  inline void reinitialize_parameters(){
+    m_T = *(m_temperatures.begin());
+    //   std::cout<<"New temp init"<<m_T<<std::endl;
   }
   inline FT get_temperature(void)const{return m_T;}
   inline void set_lambda(const FT& lambda){
@@ -939,6 +970,8 @@ public:
     else 
       m_T /=  m_lambda_Tmf;
 
+    m_temperatures.push_back(m_T);
+
     // (*this->m_log) << "proba vs proba_accept: " << proba << " " << m_proba_accept << std::endl;	
     // (*this->m_log) << "adjusting temperature: " << m_T << std::endl;
   }
@@ -953,7 +986,8 @@ public:
   inline void serialize(Archive& ar, const unsigned BOOST_PFTO int version)
   {
     ar & boost::serialization::make_nvp("nb_rejected", m_nb_rejected);
-    ar & boost::serialization::make_nvp("T", m_T);
+    ar & boost::serialization::make_nvp("T", m_T);    
+    ar & boost::serialization::make_nvp("temperatures", m_temperatures);
     ar & boost::serialization::make_nvp("LambdaTmf", m_lambda_Tmf);
     ar & boost::serialization::make_nvp("Tmf_multiplications",Tmf_multiplications);
     ar & boost::serialization::make_nvp("Tmf_divisions",Tmf_divisions);

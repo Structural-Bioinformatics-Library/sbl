@@ -57,6 +57,34 @@ class Landscape_explorer_analyser:
         fp_log.close()
         return [False, 0]
         
+    def __record_info_from_log__(self, directory, fname, model_name, run_dir):
+
+        fp_log = open(fname, 'r')
+        fp_energies = open("%s/%s/%s_energies.txt" % (directory, model_name, run_dir), 'w')
+        fp_deltas = open("%s/%s/%s_deltas.txt" % (directory, model_name, run_dir), 'w')
+        fp_temperatures = open("%s/%s/%s_temperatures.txt"% (directory, model_name, run_dir),  'w')
+
+        last_index = -1
+        for line in fp_log:
+            rem_nb_samples = re.search(r'samples:\s+(\d+)', line)
+            rem_energy = re.search(r'energy:\s+(\-?\d+\.?\d*)', line)
+            rem_delta = re.search(r'delta:\s+(\-?\d+\.?\d*)', line)
+            rem_temperature = re.search(r'temperature:\s+(\-?\d+\.?\d*)', line)
+            if rem_nb_samples:
+                if last_index < int(rem_nb_samples.group(1)):
+                    last_index = int(rem_nb_samples.group(1))
+                    if rem_energy:
+                        fp_energies.write("%s\n" % rem_energy.group(1))
+                    if rem_temperature:
+                        fp_temperatures.write("%s\n" % rem_temperature.group(1))
+                    if rem_delta:
+                        fp_deltas.write("%s\n" % rem_delta.group(1))
+
+        fp_log.close()
+        fp_energies.close()
+        fp_deltas.close()
+        fp_temperatures.close()
+        
         
     def __record_info_from_all_logs__(self, directory, model_name, start_point, fp):
 
@@ -72,6 +100,7 @@ class Landscape_explorer_analyser:
                             rem_log = re.search(r'(.*)__log.txt$', fname)
                             if rem_log:
                                 [found_time, time]= self.__find_time_from_log__(os.path.join(os.path.join(directory, run_dir), fname))
+                                self.__record_info_from_log__(directory, os.path.join(os.path.join(directory, run_dir), fname), model_name, run_dir)
                                 if found_time:
                                     nb_finished_job += 1
                                     times.append(time)
@@ -84,6 +113,32 @@ class Landscape_explorer_analyser:
         for t in times:
             fp.write(' %.2f'% t)
         fp.write("\n")
+
+    def __record_info_from_all_explorer_xml__(self, directory, model_name, start_point):
+
+        for run_dir in os.listdir(directory):
+            if os.path.isdir(os.path.join(directory, run_dir)):
+                rem_run_dir = re.search(r'.*start_%d.*' % start_point, run_dir)
+                if rem_run_dir:
+
+                    for xml_file in os.listdir(os.path.join(directory, run_dir)):
+                        rem_xml_file = re.search(r'.*_landscape_sampler\.xml$', xml_file)
+                        if rem_xml_file:
+                            
+                            database = PALSE_xml_DB()
+                            database.load_from_directory(os.path.join(directory, run_dir), xml_file)
+                    
+                            temperatures = database.get_all_data_values_from_database("accept/temperatures/item", float)[0]
+                            fp_temp = open("%s/%s/%s__temperatures.txt" % (directory, model_name, run_dir), "w")
+                            for temp in temperatures:
+                                fp_temp.write("%.5f\n" % temp)
+                            fp_temp.close()
+                    
+                            deltas = database.get_all_data_values_from_database("extend/deltas/item", float)[0]                    
+                            fp_delta = open("%s/%s/%s__deltas.txt" % (directory, model_name, run_dir), "w")
+                            for delta in deltas:
+                                fp_delta.write("%.5f\n" % delta)
+                            fp_delta.close()
         
     def __record_number_of_samples__(self, directory, model_name, start_point, is_samples, fp):
 
@@ -101,6 +156,7 @@ class Landscape_explorer_analyser:
                 fp_nb_samples = open("nb_samples.txt", "r")
                 for line in fp_nb_samples:
                     rem_nb = re.search(r'(\d+)', line)
+                    print(line)
                     if rem_nb:
                         nb_samples.append(int(rem_nb.group(1)))
                 fp_nb_samples.close()
@@ -170,6 +226,21 @@ class Landscape_explorer_analyser:
             
         cea_stats_db = PALSE_xml_DB()
         cea_stats_db.load_from_directory(analysis_dir, "start_%d" % start_point)
+
+        all_bbox_lengths = sorted(cea_stats_db.get_all_data_values_from_database("sampling_diversity/bbox/item", float))  
+        bbox_volumes = []
+        for bbox_lengths in all_bbox_lengths:
+            bbox_volume = 1
+            for length in bbox_lengths:
+                bbox_volume *= pow(length, 1./float(len(bbox_lengths)))
+            bbox_volumes.append(bbox_volume) 
+        if is_samples:
+            fp.write("samples_bbox_volumes")
+        else:
+            fp.write("minima_bbox_volumes") 
+        for volume in sorted(bbox_volumes):
+            fp.write(' %.2f'% volume)
+        fp.write('\n')
 
         bbox_medians = sorted(cea_stats_db.get_leftmost_data_values_from_database("sampling_diversity/bbox_median", float))  
         if is_samples:
@@ -260,6 +331,7 @@ class Landscape_explorer_analyser:
         for start_point in start_points:
             fp.write("start %d\n\n" % start_point)
             self.__record_info_from_all_logs__(directory, model_name, start_point, fp)
+            #self.__record_info_from_all_explorer_xml__(directory, model_name, start_point)
             if minima:
                 self.__record_number_of_samples__(directory, model_name, start_point, False, fp)
                 self.__record_info_from_all_comparisons__(model_name, start_point, False, fp)
@@ -274,69 +346,72 @@ class Landscape_explorer_analyser:
         fp.close()
         
 
-    def run(self, print_mode, directory, model_name, quench, minima, samples):
+    def run(self, print_mode, directory, model_name, quench, minima, samples, analysis, statistics):
 
-        #1 Move and rename all output samples and minima in one output dir
-        print("Rename and group output samples (and minima)")
-        cmd = "%s -D \"%s/*\" -o %s/%s" % (self.__customize_name_script_path__, directory, directory, model_name)
-        print(cmd)
-        #if not print_mode:
-        #    os.system(cmd)
-
-        #2 If necessary, quench samples to make minima file
-        if quench:
-            print("Quench samples")
-            for fname in os.listdir("%s/%s" % (directory, model_name)):
-                if os.path.isfile(os.path.join("%s/%s" % (directory, model_name), fname)):
-                    rem_samples_file = re.search(r'(.*)__samples.txt', fname)
-                    if rem_samples_file:
-                        cmd = "%s -c %s -o %s" % (self.__quencher_path__, os.path.join("%s/%s" % (directory, model_name), fname), rem_samples_file.group(1))
-                        print(cmd)
-                        if not print_mode:
-                            os.system(cmd)
-
-        #3 Run the analysis over the sample conformations
-        if samples:
-            print("Run analysis and comparisons for samples")
-            cmd = "%s -r -e %s -E %s --regular-expression \".*samples\.txt\" -i %s/%s" % (self.__conformation_ensembles_analyser_script_path__, self.__analyzer_path__, self.__comparator_path__, directory, model_name)
-            print(cmd)
-            if not print_mode:
-                os.system(cmd)
-            cmd = "mv sbl-conf-ensemble-analysis-%s sbl-conf-ensemble-analysis-%s-samples; mv sbl-conf-ensemble-comparison-%s sbl-conf-ensemble-comparison-%s-samples"  % (model_name, model_name, model_name, model_name)
+        if not analysis and not statistics:
+            #1 Move and rename all output samples and minima in one output dir
+            print("Rename and group output samples (and minima)")
+            cmd = "%s -D \"%s/*\" -o %s/%s" % (self.__customize_name_script_path__, directory, directory, model_name)
             print(cmd)
             if not print_mode:
                 os.system(cmd)
 
-        #4 Run the analysis over the minima conformations
-        if minima:
-            print("Run analysis and comparisons for minima")
-            cmd = "%s -r -e %s -E %s --regular-expression \".*minima\.txt\" -i %s/%s" % (self.__conformation_ensembles_analyser_script_path__, self.__analyzer_path__, self.__comparator_path__, directory, model_name)
-            print(cmd)
-            if not print_mode:
-                os.system(cmd)
-            cmd = "mv sbl-conf-ensemble-analysis-%s sbl-conf-ensemble-analysis-%s-minima; mv sbl-conf-ensemble-comparison-%s sbl-conf-ensemble-comparison-%s-minima"  % (model_name, model_name, model_name, model_name)
-            print(cmd)
-            if not print_mode:
-                os.system(cmd)
+            #2 If necessary, quench samples to make minima file
+            if quench:
+                print("Quench samples")
+                for fname in os.listdir("%s/%s" % (directory, model_name)):
+                    if os.path.isfile(os.path.join("%s/%s" % (directory, model_name), fname)):
+                        rem_samples_file = re.search(r'(.*)__samples.txt', fname)
+                        if rem_samples_file:
+                            cmd = "%s -c %s -o %s" % (self.__quencher_path__, os.path.join("%s/%s" % (directory, model_name), fname), rem_samples_file.group(1))
+                            print(cmd)
+                            if not print_mode:
+                                os.system(cmd)
 
-        #5 Make the tex stats for the samples
-        if samples:
-            print("Make Latex stats for samples")
-            cmd = "%s -D sbl-conf-ensemble-analysis-%s-samples -C sbl-conf-ensemble-comparison-%s-samples -o %s-samples" % (self.__conformation_ensembles_stats_script_path__, model_name, model_name, model_name)
-            if not print_mode:
-                os.system(cmd)
+        if analysis and not statistics:
+            #3 Run the analysis over the sample conformations
+            if samples:
+                print("Run analysis and comparisons for samples")
+                cmd = "%s -r -e %s -E %s --regular-expression \".*samples\.txt\" -i %s/%s" % (self.__conformation_ensembles_analyser_script_path__, self.__analyzer_path__, self.__comparator_path__, directory, model_name)
+                print(cmd)
+                if not print_mode:
+                    os.system(cmd)
+                cmd = "mv sbl-conf-ensemble-analysis-%s sbl-conf-ensemble-analysis-%s-samples; mv sbl-conf-ensemble-comparison-%s sbl-conf-ensemble-comparison-%s-samples"  % (model_name, model_name, model_name, model_name)
+                print(cmd)
+                if not print_mode:
+                    os.system(cmd)
 
-        #6 Make the tex stats for the minima
-        if minima:
-            print("Make Latex stats for minima")
-            cmd = "%s -D sbl-conf-ensemble-analysis-%s-minima -C sbl-conf-ensemble-comparison-%s-minima -o %s-minima" % (self.__conformation_ensembles_stats_script_path__, model_name, model_name, model_name)
-            print(cmd)
-            if not print_mode:
-                os.system(cmd)
+            #4 Run the analysis over the minima conformations
+            if minima:
+                print("Run analysis and comparisons for minima")
+                cmd = "%s -r -e %s -E %s --regular-expression \".*minima\.txt\" -i %s/%s" % (self.__conformation_ensembles_analyser_script_path__, self.__analyzer_path__, self.__comparator_path__, directory, model_name)
+                print(cmd)
+                if not print_mode:
+                    os.system(cmd)
+                cmd = "mv sbl-conf-ensemble-analysis-%s sbl-conf-ensemble-analysis-%s-minima; mv sbl-conf-ensemble-comparison-%s sbl-conf-ensemble-comparison-%s-minima"  % (model_name, model_name, model_name, model_name)
+                print(cmd)
+                if not print_mode:
+                    os.system(cmd)
 
-        #7 Make compiled statistics in plain text format for Andreea's super script
-        print("Make text files for plotting script")
-        if not print_mode:
+        if not analysis and statistics:
+            #5 Make the tex stats for the samples
+            if samples:
+                print("Make Latex stats for samples")
+                cmd = "%s -D sbl-conf-ensemble-analysis-%s-samples -C sbl-conf-ensemble-comparison-%s-samples -o %s-samples" % (self.__conformation_ensembles_stats_script_path__, model_name, model_name, model_name)
+                if not print_mode:
+                    os.system(cmd)
+
+            #6 Make the tex stats for the minima
+            if minima:
+                print("Make Latex stats for minima")
+                cmd = "%s -D sbl-conf-ensemble-analysis-%s-minima -C sbl-conf-ensemble-comparison-%s-minima -o %s-minima" % (self.__conformation_ensembles_stats_script_path__, model_name, model_name, model_name)
+                print(cmd)
+                if not print_mode:
+                    os.system(cmd)
+
+            #7 Make compiled statistics in plain text format for Andreea's super script
+            print("Make text files for plotting script")
+            #if not print_mode:
             self.__prepare_text_file__(directory, model_name, minima, samples)
 
 ## Parser
@@ -350,6 +425,8 @@ parser.add_option("-m", "--model-name", dest="model_name", help="Name of the mod
 parser.add_option("-q", "--quench", dest="quench", action="store_true", help="Use the quencher for creating minima file")
 parser.add_option("-M", "--Minima", dest="minima", action="store_true", help="Run the script for minima")
 parser.add_option("-S", "--Samples", dest="samples", action="store_true", help="Run the script for samples")
+parser.add_option("-a", "--analysis", action="store_true", dest="analysis", help="Perform only analysis, not first step and statistics print")
+parser.add_option("-s", "--statistics", action="store_true", dest="statistics", help="Perform only statistics print, not first step and analysis")
 
 ## Main
 #i################################################################################
@@ -361,5 +438,5 @@ if not options.directory:
 if not options.model_name:
     sys.exit("Model name is missing (option -m)")
 
-Landscape_explorer_analyser().run(options.print_mode, options.directory, options.model_name, options.quench, options.minima, options.samples)
+Landscape_explorer_analyser().run(options.print_mode, options.directory, options.model_name, options.quench, options.minima, options.samples, options.analysis, options.statistics)
     

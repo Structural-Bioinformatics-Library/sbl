@@ -306,6 +306,8 @@ public:
   
 protected:
 
+  std::list<FT> m_displace_deltas;
+
   unsigned m_nb_fails_delta;
 
   unsigned m_nb_fails_delta_max;
@@ -343,8 +345,9 @@ public:
       m_nb_attempts(0),
       m_interval_check_stepsize(30)
   {
-    m_timer.reset();
-  }
+    m_timer.reset();    
+
+    }
 
   inline void set_log(bool verbose, std::ostream& log)
   {
@@ -422,7 +425,11 @@ public:
       Base::m_displace_delta /= m_tau_Dmf;
     else Base::m_displace_delta *= m_tau_Dmf;
     //	(*this->m_log) << "proba vs target_proba_min: " << proba << " " << m_target_proba_min << std::endl; 
-    //	(*this->m_log) << "adjust delta: " << Base::m_displace_delta << std::endl;
+    //	(*this->m_log) << "adjust delta: " << Base::m_displace_delta << std::endl;  
+
+    m_displace_deltas.push_back(Base::m_displace_delta);
+
+    
   }
   public:
 
@@ -433,7 +440,10 @@ public:
   {  
     ar & boost::serialization::make_nvp("base", boost::serialization::base_object<Base>(*this));
     double time = m_timer.time();
-    ar & boost::serialization::make_nvp("quenched_time", time);
+    ar & boost::serialization::make_nvp("quenched_time", time);   
+    ar & boost::serialization::make_nvp("deltas", m_displace_deltas);
+
+    
   }
 
 };
@@ -476,6 +486,7 @@ protected:
 
   std::ostream* m_log;
 
+  std::list<FT> m_displace_deltas;
 public:
 
   inline T_Adaptative_stepsize_sample_extender(void)
@@ -510,6 +521,12 @@ public:
     m_nb_fails_delta_max = i;
   }
 
+  inline void reinitialize_parameters(){
+    Base::m_displace_delta = *(m_displace_deltas.begin());  
+    //std::cout<<"Delta reinitialized"<<Base::m_displace_delta
+    //	     <<std::endl;
+    
+  }
   inline ELSample operator()(const ELSample& p){
 
     std::pair<bool, ELSample> quenched_q; 
@@ -557,6 +574,7 @@ public:
   }
   //Serialization
   inline void adjust_delta(){
+    
     // (*this->m_log)<<"nb fails /attempts"<< (double) m_nb_fails_delta/ (double) m_nb_attempts<<std::endl;
     
     FT proba = 1. - (double) m_nb_fails_delta / (double) m_nb_attempts;
@@ -565,6 +583,7 @@ public:
     else Base::m_displace_delta *= m_tau_Dmf;
     //	(*this->m_log) << "proba vs target_proba_min: " << proba << " " << m_target_proba_min << std::endl; 
     //	(*this->m_log) << "adjust delta: " << Base::m_displace_delta << std::endl;
+    m_displace_deltas.push_back(Base::m_displace_delta);
   }
   public:
 
@@ -576,6 +595,8 @@ public:
     ar & boost::serialization::make_nvp("base", boost::serialization::base_object<Base>(*this));
     double time = m_timer.time();
     ar & boost::serialization::make_nvp("quenched_time", time);
+
+    ar & boost::serialization::make_nvp("deltas", m_displace_deltas);
   }
 
 };
