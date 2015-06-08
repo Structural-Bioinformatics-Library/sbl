@@ -73,6 +73,7 @@ public:
 
   inline void update(const FT& delta){
     set_delta(delta);
+    
   }
 
   inline EL_sample operator()(const EL_sample& p){
@@ -306,7 +307,7 @@ public:
   
 protected:
 
-  std::list<FT> m_displace_deltas;
+  std::vector<FT> m_displace_deltas;
 
   unsigned m_nb_fails_delta;
 
@@ -449,6 +450,7 @@ public:
 };
 
 
+
 template <class ELSample, class DistanceFunction, class Quencher, class EnergyEvaluator>
 class T_Adaptative_stepsize_sample_extender: public T_BLN_sample_extender<ELSample, DistanceFunction>{
 
@@ -486,7 +488,9 @@ protected:
 
   std::ostream* m_log;
 
-  std::list<FT> m_displace_deltas;
+  std::vector<FT> m_displace_deltas;
+
+  bool m_reinit_params; 
 public:
 
   inline T_Adaptative_stepsize_sample_extender(void)
@@ -497,9 +501,11 @@ public:
       m_epsilon(1e-3),
       m_tau_Dmf(0.95),
       m_nb_attempts(0),
-      m_interval_check_stepsize(30)
+      m_interval_check_stepsize(30),
+      m_reinit_params(false)
   {
     m_timer.reset();
+    m_displace_deltas.push_back(Base::m_displace_delta);
   }
 
   inline void set_log(bool verbose, std::ostream& log)
@@ -521,18 +527,39 @@ public:
     m_nb_fails_delta_max = i;
   }
 
-  inline void reinitialize_parameters(){
-    Base::m_displace_delta = *(m_displace_deltas.begin());  
+  
+
+  inline void reinitialize_parameters(bool trrt_or_bh){
+
+    m_reinit_params = trrt_or_bh;
+    m_displace_deltas.push_back(Base::m_displace_delta);
+
+    //  Base::m_displace_delta = 
+    //Base::m_displace_delta = *(m_displace_deltas.begin());  
+    //std::cout<<"Delta reinitialized"<<Base::m_displace_delta
+    //	     <<std::endl;
+    
+  }  
+  inline void reinitialize_parameters(unsigned i){
+    Base::m_displace_delta = m_displace_deltas[i];  
     //std::cout<<"Delta reinitialized"<<Base::m_displace_delta
     //	     <<std::endl;
     
   }
+
   inline ELSample operator()(const ELSample& p){
 
     std::pair<bool, ELSample> quenched_q; 
     quenched_q.first = false;
     // unsigned i = 0;
     ELSample q;
+    if(m_reinit_params){
+      unsigned i = SBL::Models::get_sample(p).get_secondary_index();
+      std::cout<<"Sample extended: "<<i<<" "<<Base::m_displace_delta<<std::endl;
+      std::cout<<"Sample extended 2: "<<m_displace_deltas.size()<<" "<<std::endl;
+      Base::m_displace_delta = m_displace_deltas[i];
+      
+    }
 
 
     while(!quenched_q.first)
@@ -583,7 +610,7 @@ public:
     else Base::m_displace_delta *= m_tau_Dmf;
     //	(*this->m_log) << "proba vs target_proba_min: " << proba << " " << m_target_proba_min << std::endl; 
     //	(*this->m_log) << "adjust delta: " << Base::m_displace_delta << std::endl;
-    m_displace_deltas.push_back(Base::m_displace_delta);
+    // m_displace_deltas.push_back(Base::m_displace_delta);
   }
   public:
 

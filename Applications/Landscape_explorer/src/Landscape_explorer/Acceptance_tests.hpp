@@ -279,11 +279,11 @@ public:
       default: assert(false);
       }
   }
-  inline void reinitialize_parameters(){
+  inline void reinitialize_parameters(bool trrt_or_bh){
     switch(Self::s_test_number)
       {
       case 3: 
-	m_test_3.reinitialize_parameters();
+	m_test_3.reinitialize_parameters(trrt_or_bh);
       }
   }
 
@@ -323,7 +323,8 @@ protected:
   // number of consecutive failures
   FT m_T;
 
-  std::list<FT> m_temperatures;
+  std::vector<FT> m_temperatures;
+
   long int m_nb_fails;    
   // num of consecutive failures to increase T
   long int m_nb_fails_max; 
@@ -503,7 +504,7 @@ protected:
 
   // number of consecutive failures
   FT m_T;
-  std::list<FT> m_temperatures;
+  std::vector<FT> m_temperatures;
   long int m_nb_fails;    
   // num of consecutive failures to increase T
   long int m_nb_fails_max; 
@@ -820,7 +821,7 @@ protected:
 
   // number of consecutive failures
   FT m_T;
-  std::list<FT> m_temperatures;
+  std::vector<FT> m_temperatures;
   long int m_nb_fails;    
   // num of consecutive failures to increase T
 
@@ -847,6 +848,8 @@ protected:
 
   bool          m_verbose;
   std::ostream* m_log;
+
+  bool m_reinit_params;
     
 public:
 
@@ -859,7 +862,8 @@ public:
     Tmf_divisions(0), 
     m_nb_rejected(0), 
     m_nb_accepted(0), 
-    m_decrease_energy(0)
+    m_decrease_energy(0),
+    m_reinit_params(false)
   {
     rng = new RNGType(time(NULL));
 
@@ -907,16 +911,35 @@ public:
     m_temperatures.push_back(m_T);
     
   }
-  inline void reinitialize_parameters(){
-    m_T = *(m_temperatures.begin());
+  inline void reinitialize_parameters(bool trrt_or_bh){
+
+    m_reinit_params = trrt_or_bh;
+    m_temperatures.push_back(m_T);
+    //  m_T = *(m_temperatures.begin());
+    //   std::cout<<"New temp init"<<m_T<<std::endl;
+  }  
+  inline void reinitialize_parameters(unsigned i){
+    m_T = m_temperatures[i];
     //   std::cout<<"New temp init"<<m_T<<std::endl;
   }
+  
   inline FT get_temperature(void)const{return m_T;}
   inline void set_lambda(const FT& lambda){
     m_lambda_Tmf = lambda;
   }
   template<class ELSample>
   inline bool operator()(const ELSample& p, const ELSample& q){
+    std::cout<<"Temp is : "<<m_T<<std::endl;
+
+    if (m_reinit_params){
+      unsigned i = SBL::Models::get_sample(p).get_secondary_index();
+      m_T = m_temperatures[i];
+
+      std::cout<<"In rrt mode; temp is: "<<i<<
+					     " "<<m_temperatures.size()<<" "<<m_T<<std::endl;
+    }
+
+    
     assert(SBL::Models::get_sample(p).has_height());
     assert(SBL::Models::get_sample(q).has_height());
     
@@ -970,7 +993,7 @@ public:
     else 
       m_T /=  m_lambda_Tmf;
 
-    m_temperatures.push_back(m_T);
+    // m_temperatures.push_back(m_T);
 
     // (*this->m_log) << "proba vs proba_accept: " << proba << " " << m_proba_accept << std::endl;	
     // (*this->m_log) << "adjusting temperature: " << m_T << std::endl;
