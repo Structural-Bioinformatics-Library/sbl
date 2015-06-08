@@ -29,9 +29,11 @@ int main(int argc, char *argv[])
 	  if(i == j)
 	    out << "   0    ";
 	  else if(i < j)
-	    out << lrmsds[i][j-i] << " ";
+	    {
+	      out << lrmsds[i][j-i-1] << " ";
+	    }
 	  else
-	    out << lrmsds[j][i-j] << " ";
+	    out << lrmsds[j][i-j-1] << " ";
 	}
       out << std::endl;
     }
