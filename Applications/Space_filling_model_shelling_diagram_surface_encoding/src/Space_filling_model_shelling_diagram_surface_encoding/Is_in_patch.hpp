@@ -2,8 +2,8 @@
 #include <SBL/CSB/Alpha_complex_of_molecular_model.hpp>
 #endif
 
-#ifndef _SBL_CSB_MOLECULAR_MODEL_CLASSIFIER_FOR_ALPHA_COMPLEX_HPP_
-#include <SBL/CSB/Molecular_model_classifier_for_alpha_complex.hpp>
+#ifndef _SBL_CSB_MOLECULAR_GEOMETRIC_MODEL_CLASSIFIER_FOR_ALPHA_COMPLEX_HPP_
+#include <SBL/CSB/Molecular_geometric_model_classifier_for_alpha_complex.hpp>
 #endif
 
 #ifndef _SBL_MODELS_PARTICLE_WITH_SYSTEM_LABEL_TRAITS_HPP_
@@ -46,7 +46,7 @@ public:
   typedef SBL::CSB::T_Alpha_complex_of_molecular_model<Particle_traits>           Alpha_complex;
   
   //! \copydoc SBL::CSB::T_Molecular_model_classifier_for_alpha_complex
-  typedef SBL::CSB::T_Molecular_model_classifier_for_alpha_complex<Alpha_complex> Molecular_model_classifier;
+  typedef SBL::CSB::T_Molecular_geometric_model_classifier_for_alpha_complex<Alpha_complex> Molecular_model_classifier;
   
   //! \copydoc SBL::CSB::T_Molecular_structure_classifier
   typedef SBL::CSB::T_Molecular_structure_classifier<Particle_traits,

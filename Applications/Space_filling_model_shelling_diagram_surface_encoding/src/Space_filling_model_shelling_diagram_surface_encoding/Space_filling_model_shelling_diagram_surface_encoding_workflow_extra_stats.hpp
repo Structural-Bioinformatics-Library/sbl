@@ -115,14 +115,11 @@ class T_Space_filling_model_shelling_diagram_surface_encoding_workflow_extra_sta
 
 public:
 
-  //! \copydoc T_Space_filling_model_shelling_diagram_surface_encoding_traits::File_loader  
-  typedef typename Traits::File_loader                                            File_loader;
+  //! \copydoc T_Space_filling_model_shelling_diagram_surface_encoding_traits_extra_stats::Molecular_geometry_loader  
+  typedef typename Traits::Molecular_geometry_loader                       Molecular_geometry_loader;
 
-  //! \copydoc T_Space_filling_model_shelling_diagram_surface_encoding_traits::Annotations_loader  
-  typedef typename Traits::Annotations_loader                                     Annotations_loader;
-
-  //! \copydoc SBL::Modules::T_Module_conjunction
-  // typedef SBL::Modules::T_Module_conjunction<Annotations_loader, File_loader>     Annotations_and_molecule_module;
+  //! \copydoc T_Space_filling_model_shelling_diagram_surface_encoding_traits_extra_stats::Particle_annotator  
+  typedef typename Traits::Particle_annotator                                     Particle_annotator;
 
   //! \copydoc T_Space_filling_model_shelling_diagram_surface_encoding_traits::Labels_loader  
   typedef typename Traits::Labels_loader                                          Labels_loader;
@@ -132,10 +129,6 @@ public:
 
   //! \copydoc SBL::Modules::T_Union_of_balls_surface_volume_3_module
   typedef SBL::Modules::T_Union_of_balls_surface_volume_3_module<Traits>          Surface_volume_module;
-
-  //! \copydoc SBL::Modules::T_Module_conjunction
-  //typedef SBL::Modules::T_Module_conjunction<Labels_loader,
-  //				     Alpha_complex_module>                Labels_and_alpha_complex_module;
 
   //! \copydoc SBL::Modules::T_Molecular_structure_classifier_module
   typedef SBL::Modules::T_Molecular_structure_classifier_module<Traits>           Structure_classifier_module;
@@ -263,9 +256,9 @@ private:
   //! Instance of the workflow representing this generic application.
   SBL::Modules::Module_based_workflow         m_workflow;
 
-  Annotations_loader*                         m_annotator;
+  Particle_annotator*                         m_annotator;
 
-  File_loader*                                m_molecule_loader;
+  Molecular_geometry_loader*                   m_molecule_loader;
 
   Labels_loader*                              m_labels_loader;
 
@@ -654,7 +647,7 @@ initialize(void)
   Alpha_complex_module& alpha_complex_module = (Alpha_complex_module&)this->m_workflow.get_module(this->m_alpha_complex_vertex);
 
   alpha_complex_module.get_particles() = new typename Alpha_complex_module::Particles_container();
-  Particles_builder()(this->m_molecule_loader->get_data().get_model(this->m_molecule_loader->get_model_number()),
+  Particles_builder()(this->m_molecule_loader->get_geometric_model(),
  		      std::back_inserter(*alpha_complex_module.get_particles()));
   for(unsigned i = 0; i < alpha_complex_module.get_particles()->size(); i++)
     (*this->m_annotator)((*alpha_complex_module.get_particles())[i]); 
@@ -671,20 +664,15 @@ void
 T_Space_filling_model_shelling_diagram_surface_encoding_workflow_extra_stats<Traits>::
 build(void)
 {
-  this->m_annotator = this->m_workflow.template register_loader<Annotations_loader>("Annotations Loader");
-  this->m_molecule_loader = this->m_workflow.template register_loader<File_loader>("Molecule File Loader");
+  this->m_annotator = this->m_workflow.template register_loader<Particle_annotator>("Annotations Loader");
+  this->m_molecule_loader = this->m_workflow.template register_loader<Molecular_geometry_loader>("Molecule File Loader");
   this->m_labels_loader = this->m_workflow.template register_loader<Labels_loader>("Labels Loader");
 
   this->m_alpha_complex_vertex = this->m_workflow.template register_module<Alpha_complex_module>("Alpha Complex");
   this->m_workflow.set_start_module(this->m_alpha_complex_vertex);
-  // this->m_workflow.make_module_flow(annotations_and_mol, acomplex, &set_annotated_molecule_for_acomplex, "annotated molecule");
-
-  // Workflow_vertex annotations_and_mol = this->m_workflow.template make_conjunction<Annotations_loader, File_loader>(annotations_loader, mol_loader);
-  // Workflow_vertex labels_and_alpha_complex = this->m_workflow.template make_conjunction<Labels_loader, Alpha_complex_module>(labels_loader, acomplex);
 
   this->m_classifier_vertex = this->m_workflow.template register_module<Structure_classifier_module>("Structure Classifier");  
   this->m_workflow.make_module_flow(this->m_alpha_complex_vertex, this->m_classifier_vertex, &set_geometric_model_for_structure_classifier, "labels and molecular model");
-  // this->m_workflow.make_module_flow(this->m_alpha_complex_vertex, this->m_classifier_vertex, &set_labels_and_geometric_model_for_structure_classifier, "labels and molecular model");
 
   Workflow_vertex acomplexps = this->m_workflow.template register_module<Alpha_complex_modules_collection>("Alpha Complex (loop over root partner labels)");
   this->m_workflow.make_module_flow(this->m_classifier_vertex, acomplexps, &set_particles_for_acomplex_of_partner, "root partners");
