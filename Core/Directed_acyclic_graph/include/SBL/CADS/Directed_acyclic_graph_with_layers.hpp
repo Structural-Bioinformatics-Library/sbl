@@ -312,7 +312,7 @@ namespace SBL
 
     public:
 
-      //! \copybrief SBL::CADS::T_Directed_acyclic_graph::is_ancestor.
+      //! \copybrief SBL::CADS::T_Directed_acyclic_graph::is_ancestor
       //! \details In particular, if the height of u is lower or equal
       //! to the height of v, it returns false.
       inline bool is_ancestor(Vertex u, Vertex v)const;
