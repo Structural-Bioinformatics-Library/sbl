@@ -81,11 +81,11 @@ explain how to write a simple python script performing this task.}
 \sbl_comment{%%iii--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%-}
 
 XML provides a hierarchical representation of a document, which may be
-seen as a rooted ordered tree of nodes called <em>Elements</em>
-(\sbl_ref{fig-palse-xml-tree,1} , and \sbl_ref{fig-palse-workflow, 2}
-).  Each Element is characterized by a tag-name, and possibly contains
-attributes, a text field and a number of child Elements --- there is
-also an optional tail string which is not supported by \palse):
+seen as a rooted ordered tree of nodes called <em>Elements</em> -- see
+Fig. \sbl_ref{fig-palse-xml-tree}.  Each Element is characterized by a
+tag-name, and possibly contains attributes, a text field and a number
+of child Elements --- there is also an optional tail string which is
+not supported by \palse):
 
 \sbl_begin{definition} 
 The <em>tag-name</em> of an Element \sbl_eql{e}
@@ -130,6 +130,22 @@ However, in the XML tree, all prefixes are replaced by their
 corresponding uri, so that the tag name of the Element \sbl_eql{e} is
 represented in the XML tree by <em> {uri}tag</em>.
 
+
+\anchor fig-palse-xml-tree
+\htmlonly
+<center>
+<table border>
+<th Align=center>
+<IMG align="MIDDLE" src="../fig//PALSE-xml-tree.jpg" width="500"/>
+</th>
+</table>
+
+<caption> <b> The XML trees handled by PALSE</b> 
+Note that a tree $T$ is  recursively defined from Elements
+</caption>
+</center>
+
+\endhtmlonly
 
 \subsubsection sec-palse-using-prereqs-query The XPath Query Language
 \sbl_comment{%%iii--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%-}
@@ -275,8 +291,30 @@ This is done with the following python script:
 \section sec-palse-methods Algorithms and Methods
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-This section describes more precisely the different steps used in the
-\palse methodology.
+This section describes more precisely the five different steps used in the
+\palse methodology. These five steps are summarized on Fig. \sbl_ref{fig-palse-workflow}.
+
+\anchor fig-palse-workflow
+\htmlonly
+<center>
+<table border>
+<th Align=center>
+<IMG align="MIDDLE" src="../fig/PALSE-workflow.jpg" height="500"/>
+</th>
+</table>
+
+<caption> <b>The PALSE workflow</b> The five steps: (1) the native
+data types of the application(s) are first serialized into XML
+archives, stored into XML files. It is assumed that one file is
+generated for each (computer) experiment (2) \palse\ loads these XML
+files into databases of XML trees (3) Raw data are extracted from the
+databases using XPath queries (4) these data are prepared (sorted,
+filtered, etc) (5) the manipulated data are used to perform various
+data analyses (statistics, etc).
+</caption>
+</center>
+
+\endhtmlonly
 
 \subsection sec-palse-step-one Step 1: Raw Data Generation
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
@@ -312,14 +350,13 @@ In python, the recursive structure of dictionaries makes conversion of
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 Consider a set of XML archives, one per (computer) experiment.  \palse
-imports each such file as an XML trees. A <em> database</em>
+imports each such file as an XML tree. A <em> database</em>
 corresponds to a set of <em>isomorphic</em> trees corresponding to
 experiments generated with varying parameters.  Therefore, several
 databases may be used to accommodate several sets of parameters, or to
 store results from different sources. The creation of the trees from
-the files is delegated to the lxml library (lxml is an easy-to-use
-library for handling XML and HTML in Python, see the <a
-href="http://lxml.de">documentation page</a>).
+the files is delegated to the \lxml library (\lxml is an easy-to-use
+library for handling XML and HTML in Python, see the \lxml{documentation page}.
 
 \subsection sec-palse-step-three Step 3: Raw Data Querying
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
@@ -327,78 +364,63 @@ href="http://lxml.de">documentation page</a>).
 
 Given the XML trees stored in database(s), the retrieval of the values
 of interest for graphical and statistical analysis combines features
-of the XML and XPath languages.
+of the XML and XPath, as discussed in section \sbl_ref{sec-palse-using-prereqs-query} .
 
+<p> <b>Functions offered in \palse .</b> The three XPath modes
+discussed in section \sbl_ref{sec-palse-using-prereqs-query} are used by
+\palse functions to query the database, in order to retrieve selected
+Elements or their data values (either from text fields or attributes):
 
-<p> <b>Functions offered in \palse.</b>
-The three XPath modes just discussed are used by \palse functions to
-query the database, in order to retrieve selected Elements or their
-data values (either from text fields or attributes).
-%%
-Before describing these functions, we note that each of them operates
-on the whole database, so that each function returns a list of lists
-(one per XML tree).
-\n\n
+\li data values: the method
+PALSE::PALSE_xml_DB::get_all_data_values_from_database (xpath_query)
+returns a list of lists of data values (one list per XML tree in the
+database) pointed by the input XPath query, while the method
+PALSE::PALSE_xml_DB::get_leftmost_data_values_from_database
+(xpath_query) returns a simple list of data values, each data value
+being the first (leftmost) data value of each tree in the database
+that matches the input XPath query.
 
-<p>Function  PALSE_xml_DB::get_all_elements_from_database(xpath_query): targets
-all the matching Elements.
+\sbl_begin{remark}
+For data values, if the XPath query ends with a tag, it is a text
+field. Otherwise, it ends with an attribute and the data value is the
+value of this attribute.
+\sbl_end{remark}
 
-<p> Function 
-PALSE_xml_DB::get_all_data_values_from_database(xpath_query):
-targets the list of data values of elements:
-
-\li   if the XPath query is of type (i), the data value is the value of
-  the text field;
-
-\li  if the XPath query is of type (ii) or (iii), and is ended by an
-  attribute (whose value is given or not), the data value is the value
-  of this last attribute \sbl_eql{att}.
-
-
-To target the first Element (or data value) only in an XML tree that
-matches the specified XPath:
-
-<p> Function PALSE_xml_DB::get_leftmost_elements_from_database(xpath_query)
-
-<p> Function  PALSE_xml_DB::get_leftmost_data_values_from_database(xpath_query)
-
-
-Finally, given a list of Elements \sbl_eql{L}, a XPath query \sbl_eql{X}, a data value
-\sbl_eql{v} and a comparator \sbl_eql{comp}, it is possible to select Elements \sbl_eql{e} of
-\sbl_eql{L} such that the specified Xpath \sbl_eql{X} from \sbl_eql{e} has a data value \sbl_eql{v_e}
-positively compared with \sbl_eql{v} using \sbl_eql{comp}, a functionality also
-provided for basic comparators (e.g. on integers):
-
-<p> Function 
-PALSE_xml_DB::filter_elements_by_data_values_compare_to(\sbl_eql{L}, \sbl_eql{X}, \sbl_eql{v},
-  \sbl_eql{comp})
-
-<p> Function  comparators of integers\\
-PALSE_xml_DB::filter_elements_by_data_values_lower_than_integer(\sbl_eql{L},
-  \sbl_eql{X}, \sbl_eql{v})
+While queries on data values return directly a list that can be
+treated with simple statistical tools, queries on Elements return a
+list that can be used to filter even more the Elements. Given a list
+of Elements \sbl_eql{L}, a XPath query \sbl_eql{X}, a data value
+\sbl_eql{v} and a comparator \sbl_eql{comp}, the method
+PALSE::PALSE_xml_DB::filter_elements_by_data_values_compare_to
+(\sbl_eql{L}, \sbl_eql{X}, \sbl_eql{v}, \sbl_eql{comp}) selects the
+Elements \sbl_eql{e} of \sbl_eql{L} such that the specified Xpath
+\sbl_eql{X} from \sbl_eql{e} has a data value \sbl_eql{v_e} positively
+compared with \sbl_eql{v} using \sbl_eql{comp}, a functionality also
+provided for basic comparators
+(e.g,  PALSE::PALSE_xml_DB::filter_elements_by_data_values_lower_than
+(\sbl_eql{L}, \sbl_eql{X}, \sbl_eql{v})).
 
 We also note that upon calling a function returning Elements, the
 selection can be converted into strings thanks to the function
-PALSE_xml_DB::get_data_values_from_elements(\sbl_eql{L}, \sbl_eql{X}), with \sbl_eql{L} and \sbl_eql{X}
+PALSE::PALSE_xml_DB::get_data_values_from_elements (\sbl_eql{L}, \sbl_eql{X}), with \sbl_eql{L} and \sbl_eql{X}
 the arguments described above.
 
 
-<p><b> \palse using BioPython: Bio\palse.</b>
-%%
+<p><b> \palse using \biopython : BioPALSE.</b>
 \palse offers also functionality handling PDB files treated by the
 BioPython module. There are three main functionality allowing to
 convert the PDB files into XML trees:
 
 \li
-  BioPDB_vs_XML_Etree::load_PDB_file(filename): it returns the XML tree
+  PALSE::BioPDB_vs_XML_Etree::load_PDB_file (filename): it returns the XML tree
   corresponding to the PDB file of name filename.
 
 \li
-  BioPDB_vs_XML_Etree::load_PDB_files(filelist): it returns a database of XML
+  PALSE::BioPDB_vs_XML_Etree::load_PDB_files (filelist): it returns a database of XML
   trees corresponding to the list of PDB files listed in filelist.
 
 \li
-  BioPDB_vs_XML_Etree::load_PDB_files_from_directory(input_dir, regex = ""):
+  PALSE::BioPDB_vs_XML_Etree::load_PDB_files_from_directory (input_dir, regex = ""):
   it returns a database of XML trees corresponding to the list of PDB
   files in the input directory that matches the input regular
   expression. Note that if no regular expression is given, all the PDB
@@ -435,55 +457,13 @@ strings) or lists of allowed keys or values.
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 The lists just produced are ready for graphical and statistical
-analysis. \palse encapsulates functionalities from SciPython
-and R for computing Pearson, Spearman or Kendall's tau correlations
+analysis. \palse encapsulates functionalities from \scipy
+and \rpy for computing Pearson, Spearman or Kendall's tau correlations
 between the collected values, as well as Mann-Whitney rank-sum test.
-%%
 More generally, any package interface with python can be used, 
-%%
-e.g.  gmpy if unlimited-precision integers / rationals / floats must
+e.g. \gmpy if unlimited-precision integers / rationals / floats must
 be used to ensure numerical correctness,
-%%
-gnuplot-py to generate eye-candy plots and charts, etc.
-
-\anchor fig-palse-workflow
-\htmlonly
-<center>
-<table border>
-<th Align=center>
-<IMG align="MIDDLE" src="../fig/PALSE-workflow.jpg" height="500"/>
-</th>
-</table>
-
-<caption> 
-<b>The \palse workflow</b>  The five steps: (1) the native
-  data types of the application(s) are first serialized into XML
-  archives, stored into XML files. It is assumed that one file is
-  generated for each (computer) experiment (2) \palse\ loads these XML
-  files into databases of XML trees (3) Raw data are extracted from
-  the databases using XPath queries (4) these data are prepared
-  (sorted, filtered, ...) (5) the manipulated data are used to perform
-  various data analyses (statistics, plots, \dots).
-</caption>
-</center>
-\endhtmlonly
-
-
-\anchor fig-palse-xml-tree
-\htmlonly
-<center>
-<table border>
-<th Align=center>
-<IMG align="MIDDLE" src="../fig//PALSE-xml-tree.jpg" width="500"/>
-</th>
-</table>
-
-<caption> <b> The XML trees handled by \palse</b> 
-Note that a tree $T$ is  recursively defined from Elements
-</caption>
-</center>
-
-\endhtmlonly
+or \gnuplot to generate eye-candy plots and charts, etc.
 
 \sbl_begin{comment}
 

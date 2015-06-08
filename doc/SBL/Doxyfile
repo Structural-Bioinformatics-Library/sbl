@@ -1986,6 +1986,18 @@ ALIASES                += "CMake{1}=<a href="http://www.cmake.org/">\1</a>"
 ALIASES                += "CMake=\CMake{CMake}"
 ALIASES                += "Doxygen{1}=<a href="http://www.stack.nl/~dimitri/doxygen">\1</a>"
 ALIASES                += "Doxygen=\Doxygen{Doxygen}"
+ALIASES                += "lxml{1}=<a href=\"http://lxml.de\">\1</a>"
+ALIASES                += "lxml=\lxml{lxml}"
+ALIASES                += "scipy{1}=<a href=\"http://www.scipy.org\">\1</a>"
+ALIASES                += "scipy=\scipy{SciPython}"
+ALIASES                += "gnuplot{1}=<a href=\"http://www.gnuplot.info\">\1</a>"
+ALIASES                += "gnuplot=\gnuplot{gnuplot}"
+ALIASES                += "gmpy{1}=<a href=\"http://www.gmpy.org\">\1</a>"
+ALIASES                += "gmpy=\gmpy{gmpy}"
+ALIASES                += "rpy{1}=<a href=\"http://rpy.sourceforge.net/rpy2/doc-2.5/html/overview.html\">\1</a>"
+ALIASES                += "rpy=\rpy{R}"
+ALIASES                += "biopython{1}=<a href=\"http://biopython.org/wiki/Main_Page\">\1</a>"
+ALIASES                += "biopython=\biopython{BioPython}"
 
 ##############################
 # (PUBLIC) LATEX LIKE ALIASES
