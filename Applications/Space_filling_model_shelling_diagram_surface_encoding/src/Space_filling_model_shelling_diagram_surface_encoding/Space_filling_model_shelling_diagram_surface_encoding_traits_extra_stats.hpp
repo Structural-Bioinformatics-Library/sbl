@@ -24,8 +24,8 @@
 #include <SBL/Models/PDB_file_loader.hpp>
 #endif
 
-#ifndef _SBL_MODELS_PRIMITIVE_LABELS_LOADER_HPP_
-#include <SBL/Models/Primitive_labels_loader.hpp>
+#ifndef _SBL_IO_PRIMITIVE_LABELS_LOADER_HPP_
+#include <SBL/IO/Primitive_labels_loader.hpp>
 #endif
 
 //Requirements for modules
@@ -34,8 +34,8 @@
 #include <SBL/CSB/Alpha_complex_of_molecular_model.hpp>
 #endif
 
-#ifndef _SBL_CSB_MOLECULAR_MODEL_CLASSIFIER_FOR_ALPHA_COMPLEX_HPP_
-#include <SBL/CSB/Molecular_model_classifier_for_alpha_complex.hpp>
+#ifndef _SBL_CSB_MOLECULAR_GEOMETRIC_MODEL_CLASSIFIER_FOR_ALPHA_COMPLEX_HPP_
+#include <SBL/CSB/Molecular_geometric_model_classifier_for_alpha_complex.hpp>
 #endif
 
 #ifndef _SBL_CSB_MOLECULAR_STRUCTURE_CLASSIFIER_HPP_
@@ -59,7 +59,9 @@
 #endif
 
 //List of classes
-template <bool is_at_interface, class AnnotationsLoader, class ParticleTraitsBase, class ParticlesBuilder, class PartnerLabelsTraits, class MediatorLabelsTraits>struct T_Space_filling_model_shelling_diagram_surface_encoding_traits_extra_stats;
+// template <bool is_at_interface, class AnnotationsLoader, class ParticleTraitsBase, class ParticlesBuilder, class PartnerLabelsTraits, class MediatorLabelsTraits>
+template <bool is_at_interface, class ParticleTraitsBase, class PartnerLabelsTraits, class MediatorLabelsTraits, class ParticleAnnotator, class ParticlesBuilder>
+struct T_Space_filling_model_shelling_diagram_surface_encoding_traits_extra_stats;
 
 /**
    \addPackageComponent{Space_filling_model_shelling_diagram_surface_encoding, T_Space_filling_model_shelling_diagram_surface_encoding_traits_extra_stats,
@@ -95,23 +97,24 @@ template <bool is_at_interface, class AnnotationsLoader, class ParticleTraitsBas
    \tparam MediatorLabelsTraits Traits class defining the type of system's labels for the mediators following the concept \refPackage{MolecularSystemLabelsTraits}.
    }
 */
-template <bool is_at_interface, class AnnotationsLoader, class ParticleTraitsBase, class ParticlesBuilder, class PartnerLabelsTraits, class MediatorLabelsTraits>
+// template <bool is_at_interface, class AnnotationsLoader, class ParticleTraitsBase, class ParticlesBuilder, class PartnerLabelsTraits, class MediatorLabelsTraits>
+template <bool is_at_interface, class ParticleTraitsBase, class PartnerLabelsTraits, class MediatorLabelsTraits, class ParticleAnnotator, class ParticlesBuilder>
 struct T_Space_filling_model_shelling_diagram_surface_encoding_traits_extra_stats
 {
      
   //! \copydoc SBL::Models::T_PDB_file_loader
   typedef SBL::Models::T_PDB_file_loader
-  <typename ParticleTraitsBase::Molecular_system>                                 File_loader;
+  <typename ParticleTraitsBase::Molecular_system>                                 Molecular_geometry_loader;
 
   //! Loader of annotations for the input particles.
-  typedef AnnotationsLoader                                                       Annotations_loader;
+  typedef ParticleAnnotator                                                       Particle_annotator;
 
   //! \brief Functor building the particles to be used in the application from the atoms loaded from a PDB file.
   //! \details See \refPackage{ParticleTraits} for more details.
   typedef ParticlesBuilder                                                        Particles_builder;
 
-  //! \copydoc SBL::Models::T_Primitive_labels_loader
-  typedef SBL::Models::T_Primitive_labels_loader
+  //! \copydoc SBL::IO::T_Primitive_labels_loader
+  typedef SBL::IO::T_Primitive_labels_loader
   <PartnerLabelsTraits, MediatorLabelsTraits>                                     Labels_loader;
 
   //! Traits class defining the type of system's labels for the partners following the concept \refPackage{MolecularSystemLabelsTraits}.
@@ -128,12 +131,12 @@ struct T_Space_filling_model_shelling_diagram_surface_encoding_traits_extra_stat
   //! \copydoc SBL::CSB::T_Alpha_complex_of_molecular_model
   typedef SBL::CSB::T_Alpha_complex_of_molecular_model<Particle_traits>           Alpha_complex;
 
-  //! \copydoc SBL::CSB::T_Molecular_model_classifier_for_alpha_complex
-  typedef SBL::CSB::T_Molecular_model_classifier_for_alpha_complex<Alpha_complex> Molecular_model_classifier;
+  //! \copydoc SBL::CSB::T_Molecular_geometric_model_classifier_for_alpha_complex
+  typedef SBL::CSB::T_Molecular_geometric_model_classifier_for_alpha_complex<Alpha_complex> Molecular_geometric_model_classifier;
 
   //! \copydoc SBL::CSB::T_Molecular_structure_classifier
   typedef SBL::CSB::T_Molecular_structure_classifier<Particle_traits,
-						     Molecular_model_classifier>  Molecular_structure_classifier;
+						     Molecular_geometric_model_classifier>  Molecular_structure_classifier;
 
   //! \copydoc SBL::GT::T_Union_of_balls_boundary_3_data_structure
   typedef SBL::GT::T_Union_of_balls_boundary_3_data_structure<Alpha_complex>      Union_of_balls_boundary_3;
@@ -144,7 +147,7 @@ struct T_Space_filling_model_shelling_diagram_surface_encoding_traits_extra_stat
 
   //! \copydoc SBL::GT::T_Union_of_balls_boundary_patch_shelling_3
   typedef SBL::GT::T_Union_of_balls_boundary_patch_shelling_3
-      <Union_of_balls_boundary_3, Is_in_patch>                                    Union_of_balls_boundary_patch_shelling_3;
+  <Union_of_balls_boundary_3, Is_in_patch>                                    Union_of_balls_boundary_patch_shelling_3;
 
   //! @}
   
