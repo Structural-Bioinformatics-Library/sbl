@@ -10,7 +10,7 @@
 
 \tableofcontents
 
-\section sec-mol-model-classifier-intro Introduction
+\section sec-mol-struct-classifier-intro Introduction
 
    A molecular structure is a representation of a molecule with two
    side -- see section \ref def-molecular-structure :
@@ -41,10 +41,10 @@
    forest data structure is a mandatory tool for refined
    investigations of the molecular systems of a molecule.
 
- \section sec-mol-model-classifier-impl Implementation
+ \section sec-mol-struct-classifier-impl Implementation
 
 
- \subsection sec-alpha-complex-molecular-model-implementation-classifier Molecular Structure Classifier
+ \subsection sec-mol-struct-classifier-implementation-classifier Molecular Structure Classifier
 
    The classification of particles in a molecular structure is done
    through the data structure
@@ -81,9 +81,9 @@
    Note that the notion of neighborhood has to be defined in the
    \sbl_tparam{MolecularModelClassifier}.
 
-   An example is provided in the \ref sec-mol-model-classifier-example-classifier section.
+   An example is provided in the \ref sec-mol-struct-classifier-example-classifier section.
 
- \subsection sec-alpha-complex-molecular-model-implementation-types Labels Forest and Related Types
+ \subsection sec-mol-struct-classifier-implementation-types Labels Forest and Related Types
   
  The class SBL::CSB::T_Molecular_structure_traits\<\sbl_tparam{ParticleWithSystemLabelTraits}, \sbl_tparam{MolecularModel}\>  
  defines a number of types to be commonly used while dealing with a molecular structure:
@@ -104,10 +104,10 @@
 
   See section \ref label-forest-examples-forest for an example of use.
 
- \subsection sec-alpha-complex-molecular-model-implementation-module Module
+ \subsection sec-mol-struct-classifier-implementation-module Module
 
 
-\section sec-mol-model-classifier-example Examples
+\section sec-mol-struct-classifier-example Examples
 
 \subsection label-forest-examples-forest Dumping a Forest of Partners' Labels
 
@@ -117,7 +117,7 @@
 
  \include example_molecular_structure_traits.cpp
 
-\subsection sec-mol-model-classifier-example-classifier Molecular_structure_classifier
+\subsection sec-mol-struct-classifier-example-classifier Molecular_structure_classifier
 
  This example presents the SBL::CSB::T_Molecular_structure_classifier
  class. Given a molecular complex and two partners, the example
