@@ -121,6 +121,8 @@ namespace SBL
 
       typedef typename boost::graph_traits<Disconnectivity_forest>::adjacency_iterator     Disconnectivity_adjacency_iterator;
 
+      typedef typename boost::graph_traits<Disconnectivity_forest>::edge_iterator          Disconnectivity_edges_iterator;
+
       typedef std::map<Critical_vertex, Disconnectivity_vertex>                            Disconnectivity_forest_map;
 
       typedef SBL::CADS::T_Union_find_contains_with_map<Critical_vertex>                   Union_find;
@@ -181,6 +183,9 @@ namespace SBL
       //! @{  
 
     public:
+
+      template <class OutputIterator>
+      inline OutputIterator get_infinite_persistent_critical_vertices(OutputIterator out)const;
 
       inline const Persistence_diagram& get_persistence_diagram(void)const;
 
@@ -489,6 +494,33 @@ namespace SBL
     }
 
     template <class MorseSmaleWittenChainComplex>
+    template <class OutputIterator>
+    OutputIterator 
+    T_Morse_theory_based_analyzer<MorseSmaleWittenChainComplex>::
+    get_infinite_persistent_critical_vertices(OutputIterator out)const
+    {
+      SBL::CADS::Union_find_default uf;
+      for(unsigned i = 0; i < boost::num_vertices(this->m_disconnectivity_forest); i++)
+	uf.make_set();
+      for(Disconnectivity_edges_iterator it = boost::edges(this->m_disconnectivity_forest).first;
+	  it != boost::edges(this->m_disconnectivity_forest).second; it++)
+	uf.union_sets(uf[boost::source(*it, this->m_disconnectivity_forest)], uf[boost::target(*it, this->m_disconnectivity_forest)]);
+
+      for(SBL::CADS::Union_find_default::Leaders_iterator it = uf.leaders_begin(); it != uf.leaders_end(); it++)
+	{
+	  Disconnectivity_vertex min = (*it)->get_union_find_index();
+	  for(SBL::CADS::Union_find_default::Independent_set_iterator jt = uf.independent_set_begin(*it); jt != uf.independent_set_end(*it); jt++)
+	    {
+	      if(this->get_Morse_function_value(min) > this->get_Morse_function_value((*jt)->get_union_find_index()))
+		min = (*jt)->get_union_find_index();
+	    }
+	  *out = min;
+	}
+	  
+      return out;
+    }
+
+    template <class MorseSmaleWittenChainComplex>
     const typename T_Morse_theory_based_analyzer<MorseSmaleWittenChainComplex>::Persistence_diagram&
     T_Morse_theory_based_analyzer<MorseSmaleWittenChainComplex>::
     get_persistence_diagram(void)const
@@ -539,8 +571,8 @@ namespace SBL
 	{
 	  typename OutputIterator::container_type::value_type stable_manifold;
 	  if(!this->m_complex->is_abstract_critical_vertex(*it))
-	    stable_manifold.insert(stable_manifold.begin(), this->m_complex->get_critical_point(*it));
-	  Stable_manifold_traits::get_points(this->m_complex->get_stable_manifold(*it), std::inserter(stable_manifold, stable_manifold.begin()));
+	    stable_manifold.insert(stable_manifold.end(), this->m_complex->get_critical_point(*it));
+	  Stable_manifold_traits::get_points(this->m_complex->get_stable_manifold(*it), std::inserter(stable_manifold, stable_manifold.end()));
 
 	  //Be careful here: we put the saddles and their stable manifolds on the lowest incident minimum.
 	  for(typename MorseSmaleWittenChainComplex::Cofaces_iterator
@@ -556,8 +588,8 @@ namespace SBL
 		{
 		  visited_saddles.insert(*jt);
 		  if(!this->m_complex->is_abstract_critical_vertex(*jt))
-		    stable_manifold.insert(stable_manifold.begin(), this->m_complex->get_critical_point(*jt));
-		  Stable_manifold_traits::get_points(this->m_complex->get_stable_manifold(*jt), std::inserter(stable_manifold, stable_manifold.begin()));
+		    stable_manifold.insert(stable_manifold.end(), this->m_complex->get_critical_point(*jt));
+		  Stable_manifold_traits::get_points(this->m_complex->get_stable_manifold(*jt), std::inserter(stable_manifold, stable_manifold.end()));
 		}
 	    }
 	  

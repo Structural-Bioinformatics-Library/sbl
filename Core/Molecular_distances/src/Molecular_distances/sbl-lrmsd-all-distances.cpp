@@ -16,11 +16,25 @@ int main(int argc, char *argv[])
   std::ofstream out("all_distances.txt");
   std::vector<std::vector<double> > lrmsds;
   run_all_against_all(loader.get_data().begin(), loader.get_data().end(), std::back_inserter(lrmsds));
-     
+
+  out << std::setprecision(5) << std::fixed;
+  // lrmsd of (i,j), i and j starting at 0, is given by:
+  // 0                if i = j
+  // lrmsds[i][j-i]     if i < j
+  // lrmsds[j][i-j]     if j < i
   for(unsigned i = 0; i < lrmsds.size(); i++)
     {
-      for(unsigned j = 0; j < lrmsds[i].size(); j++)
-	out << lrmsds[i][j] << " ";
+      for(unsigned j = 0; j < lrmsds.size(); j++)
+	{
+	  if(i == j)
+	    out << "   0    ";
+	  else if(i < j)
+	    {
+	      out << lrmsds[i][j-i-1] << " ";
+	    }
+	  else
+	    out << lrmsds[j][i-j-1] << " ";
+	}
       out << std::endl;
     }
   
