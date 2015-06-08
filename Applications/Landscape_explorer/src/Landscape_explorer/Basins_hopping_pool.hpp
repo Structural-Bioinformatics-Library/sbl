@@ -213,16 +213,16 @@ public:
   }
   template < class SampleSelector, class SampleExtender,class AcceptTest>
   inline void reset_params(SampleSelector& select, AcceptTest& accept, SampleExtender& extend)
-  {   
-    if (select.is_in_RRT_mode()){
-      accept.reinitialize_parameters();
-      extend.reinitialize_parameters();}
+  {  
+      accept.reinitialize_parameters(select.is_in_RRT_mode());
+      extend.reinitialize_parameters(select.is_in_RRT_mode());
 
   }
   inline Vertex record_sample(EL_sample& p){
     
     
     Vertex u = boost::add_vertex(m_minima_graph);
+    std::cout<<"Setting index: "<<u<<std::endl;
     SBL::Models::get_sample(p).set_secondary_index(u);
       
     if(m_minima_file == NULL)

@@ -199,7 +199,7 @@ inline EL_sample operator()(){
       p_select = get_nearest_neighbour(this->m_p_rand, dist_ok);
       //SBL::Models::delete_sample(this->m_p_rand);
     }
-
+    std::cout<<"Selected point of index :"<<SBL::Models::get_sample(p_select).get_secondary_index()<<std::endl;
     return p_select;
 }
 
