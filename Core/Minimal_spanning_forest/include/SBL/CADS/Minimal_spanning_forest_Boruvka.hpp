@@ -151,6 +151,7 @@ namespace SBL
 	// find the adjacent edge of v with the minimum weight
 	for(; itb != ite; itb++) {
 	  e = *itb;
+	  // printf("verif poids %f\n",boost::get(boost::edge_weight,G,e));
 	  if(boost::get(boost::edge_weight,G,e) < minimum_weight) {
 	    minimum_weight = boost::get(boost::edge_weight,G,e);
 	    minimum_weight_edge = e;
