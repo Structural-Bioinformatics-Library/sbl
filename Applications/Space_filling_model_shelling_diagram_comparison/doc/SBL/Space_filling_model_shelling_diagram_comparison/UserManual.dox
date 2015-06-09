@@ -19,8 +19,8 @@ set of atoms involved in an interaction with a partner in a complex,
 as defined in the applications of \sfmpatchencoding.
 
 The classical way to compare two patches \sbl_eql{P_1} and \sbl_eql{P_2}
-consists of finding subsets of atoms \sbl_eql{M_1\subset P_1} and
-\sbl_eql{M_2\subset P_2}, in one-to-one correspondence -- in particular
+consists of finding subsets of atoms \sbl_eql{M_1\subseteq P_1} and
+\sbl_eql{M_2\subseteq P_2}, in one-to-one correspondence -- in particular
 \sbl_eql{M_1} and \sbl_eql{M_2} are of the same size, in such a way that there
 exists a rigid motion superimposing \sbl_eql{M_1} onto \sbl_eql{M_2}.  The
 quality of such a match is typically assessed using the
@@ -29,7 +29,9 @@ quality of such a match is typically assessed using the
 
 This approach has two main limitations:
 
-\li It relies on the computation of maximum cliques, a NP-hard problem \cite karp72 .
+\tored{Suggestion: speaking about maximum clique as main issue may be not appropriate...}
+
+\li It relies on the computation of a maximum clique, an NP-hard problem \cite karp72 .
 
 \li Finding set of atoms in correspondence via a rigid motion is
 rather strict, and does not allow comparing set of atoms undergoing
@@ -39,7 +41,7 @@ flexible deformations.
 comparisons favoring either geometric or topological features, as
 illustrated on Fig.  \sbl_ref{ fig-lego-interface-flat-curved-montage}.
 
-To present them, recall that \sfmpatchencoding computes a topological encoding
+To present them, \tored{recall} that \sfmpatchencoding computes a topological encoding
 of binding patches, by aggregating the atoms of a binding patch into
 <em>shells</em>, a shell being a collection of neighboring atoms
 located at a fixed distance of the binding patch boundary.  The
@@ -49,11 +51,11 @@ Fig. \sbl_ref{fig-shelling-tree}.
 
 The fact that the tree is ordered is important: using dynamic
 programming, ordered trees can be compared via a simple operation
-known as the Tree Edit Distance \cite bille2005survey .  In a nutshell,
-the TED algorithm is a generic algorithm computing the cost of
+known as the Tree Edit Distance \toblue{(TED)} \cite bille2005survey .  In a nutshell,
+the \toblue{algorithm for TED} is a generic algorithm computing the cost of
 morphing a tree \sbl_eql{T_1} into a tree \sbl_eql{T_2}, based upon three
 costs, namely the deletion of a node from \sbl_eql{T_1}, the insertion of
-a node into \sbl_eql{T_2}, and the transformation of a node of \sbl_eql{T_1}
+a node into \sbl_eql{T_1}, and the transformation of a node of \sbl_eql{T_1}
 into a node of \sbl_eql{T_2}.
 
 Interestingly, adjusting the semantics of the three aforementioned
@@ -117,23 +119,22 @@ This section presents the program \latex{\compatchE}.
 A shell \sbl_eql{v_1} of a shelling tree is an ancestor of
 a shell \sbl_eql{v_2} if there is an oriented path from \sbl_eql{v_1} to \sbl_eql{v_2} in the
 shelling tree.
-%%
 Two shells \sbl_eql{(v_1,w_1)\in T_1} are isotopologic to the shells
 \sbl_eql{(v_2,w_2) \in T_2} if either:
-%%
 (i) \sbl_eql{v_1=w_1} and \sbl_eql{v_2=w_2}, or
-%%
-(ii) \sbl_eql{v_1} is an ancestor of \sbl_eql{w_1} and \sbl_eql{v_2} is an ancestor of \sbl_eql{w_2}, or
-%%
+(ii) \sbl_eql{v_1} is an ancestor of \sbl_eql{w_1} and \sbl_eql{v_2} is an ancestor of \sbl_eql{w_2},
 (iii) or \sbl_eql{v_1} is to the left of \sbl_eql{w_1} iff \sbl_eql{v_2} is to the left of
 \sbl_eql{w_2} (Recall that trees are ordered).
 Two atoms of \sbl_eql{T_1} and two atoms of \sbl_eql{T_2} are isotopologic iff the
 shells containing them are isotopologic. Between \sbl_eql{T_1} and \sbl_eql{T_2}, a
-subset of atoms \sbl_eql{V_1\subset T_1} is isotopologic to a subset
-\sbl_eql{V_2\subset T_2} if there exists a one-to-one  mapping  between the
+subset of atoms \sbl_eql{V_1\subseteq T_1} is isotopologic to a subset
+\sbl_eql{V_2\subseteq T_2} if there exists a one-to-one  mapping  between the
 atoms of \sbl_eql{V_1} and the ones of \sbl_eql{V_2} such that any two atoms in \sbl_eql{V_1}
 are isotopologic to their counterparts in \sbl_eql{V_2}.
 
+\tored{Suggestion: (iii) can be divided in two subcases, more clear from Dorian}
+
+\tored{Suggestion: problem statement should be modified a little}
 
 <p><b>Problem statement.</b>
 The comparison problem reduces to an ordered Tree Edit Distance problem

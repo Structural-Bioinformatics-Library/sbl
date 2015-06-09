@@ -160,3 +160,8 @@ div.options:before {
 .caption:before{
     content: "Fig. " counter(figure)
 }
+
+
+b.strike{
+    text-decoration:line-through;
+}
