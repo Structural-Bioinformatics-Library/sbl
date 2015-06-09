@@ -18,7 +18,7 @@
 \subsection sec-goals-shelling-cell-complex Shelling a cell complex
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-\anchor 
+\anchor fig-vorshell-2d-example
 <center>
 <table  border="1" class="image">
 <tr>
@@ -118,7 +118,7 @@ their properties (biochemical properties, but also conservation).
 can actually be compared from the geometric or topological standpoints, via their
 encoding into shelling trees.
 
-\sbl_begin_fig{vorshell-1vfb-atom-shelling-tree-B.jpg, The shelling tree of the binding patch of the IG in the complex of Fig. \sbl_ref{fig-1vfb-binding-patches, Binding patches}., fig-shelling-tree, 300}
+\sbl_begin_fig{vorshell-1vfb-atom-shelling-tree-B.jpg, The shelling tree of the binding patch of the IG in the complex of Fig. \ref fig-1vfb-binding-patches., fig-shelling-tree, 300}
 
 The binding patch is
 partitioned into 6 shells: for example, the first one (white atoms),

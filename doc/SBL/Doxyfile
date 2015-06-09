@@ -1937,12 +1937,13 @@ ALIASES                += "palse=\sbl_ref_package{PALSE}"
 ######################################
 
 ALIASES                 += "sbl_program_options_header{1}= The main options of the program \1 are:<br/>"
+ALIASES                 += "sbl_program_option_header{1}= The main option of the program \1 is:<br/>"
 ALIASES                 += "sbl_program_option{2}=<b><tt>\1</tt></b>: \2<br/>"
 ALIASES                 += "sbl_program_option_int{2}=<b><tt>\1</tt> <em>int</em></b>: \2<br/>"
 ALIASES                 += "sbl_program_option_int{3}=<b><tt>\1</tt> <em>int(=\2)</em></b>: \3<br/>"
 ALIASES                 += "sbl_program_option_string{2}=<b><tt>\1</tt> <em>string</em></b>: \2<br/>"
 ALIASES                 += "sbl_program_option_string{3}=<b><tt>\1</tt> <em>string(=\2)</em></b>: \3<br/>"
-ALIASES                 += "sbl_applications_traits_doc_header{1}=This class defines the main types used in the modules of the workflow. It is templated by the classes of the biophysical concepts required by these modules. This design allows to use the same workflow within different biophysical contexts to make new programs. For using the workflow \1 \, one needs to define:"
+ALIASES                 += "sbl_applications_traits_doc_header{1}=This class defines the main types used in the modules of the workflow. It is templated by the \toblue{classes of the} biophysical concepts required by these modules. This design allows \old{to use the same} \toblue{thge use of the same} workflow within different biophysical contexts to make new programs. For using the workflow \1 \, one needs to define:"
 
 ##############################
 # (PUBLIC) REF TO OTHER LIBS
@@ -2027,6 +2028,7 @@ ALIASES                += "tored{1}= <b class="tored">\1</b>"
 ALIASES                += "toblue{1}= <b class="toblue">\1</b>"
 ALIASES                += "togray{1}= <b class="togray">\1</b>"
 ALIASES                += "fc{1}= \sbl_begin{red}FC says: \1\sbl_end{red}"
+ALIASES                += "old{1}= <b class="strike">\1</b>"
 
 #Defines ref / label as latex style. Ideally, it puts the num of the section / fig / table, etc... 
 ALIASES                += "sbl_label{1}=\anchor \1"
