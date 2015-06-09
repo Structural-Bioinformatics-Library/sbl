@@ -505,7 +505,6 @@ public:
       m_reinit_params(false)
   {
     m_timer.reset();
-    m_displace_deltas.push_back(Base::m_displace_delta);
   }
 
   inline void set_log(bool verbose, std::ostream& log)
@@ -525,6 +524,12 @@ public:
   inline void set_nb_fails_delta_max(unsigned i)
   {
     m_nb_fails_delta_max = i;
+  }
+  inline void set_delta(const FT& delta)
+  {
+    m_displace_deltas.clear();
+    m_displace_deltas.push_back(delta); 
+    Base::set_delta(delta);
   }
 
   
@@ -554,7 +559,8 @@ public:
     // unsigned i = 0;
     ELSample q;
     if(m_reinit_params){
-      unsigned i = SBL::Models::get_sample(p).get_secondary_index();
+      int i = SBL::Models::get_sample(p).get_secondary_index();
+      assert(i >= 0);
       std::cout<<"Sample extended: "<<i<<" "<<Base::m_displace_delta<<std::endl;
       std::cout<<"Sample extended 2: "<<m_displace_deltas.size()<<" "<<std::endl;
       Base::m_displace_delta = m_displace_deltas[i];
@@ -595,6 +601,8 @@ public:
 	  }
 	}
       }
+
+    std::cout << "end while !" << std::endl;
     return quenched_q.second;
 
     // return q;

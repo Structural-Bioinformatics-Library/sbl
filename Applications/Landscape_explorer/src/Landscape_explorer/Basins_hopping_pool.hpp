@@ -185,9 +185,11 @@ public:
     Vertex u,v;
     //if first node add p to the minima graph as well
     if (SBL::Models::get_sample(p).get_secondary_index() < 0){
+      assert(SBL::Models::get_sample(p).get_index() == 0);
       u = record_sample(p);
     }
     assert(select.is_existing(p));
+    assert(SBL::Models::get_sample(p).get_index() != 0 || SBL::Models::get_sample(p).get_secondary_index() >= 0);
 
     //add the q node in the minima graph
     v = record_sample(q);
