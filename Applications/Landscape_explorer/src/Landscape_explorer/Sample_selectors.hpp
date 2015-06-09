@@ -447,6 +447,13 @@ public:
     m_sample_gen = &sample_gen;
   }
 
+  inline EL_sample set_init_point(EL_sample& sample)
+  {
+    m_last_sample = sample;
+    initialized = true;
+    return m_last_sample;
+  }
+  
   inline EL_sample set_init_point(const std::vector<FT>& coords){
     SBL::Models::make_sample(coords.size(), coords.begin(), coords.end(), m_last_sample);
     initialized = true;
@@ -570,8 +577,9 @@ public:
   }
 
   inline EL_sample set_init_point(const std::vector<FT>& coords){
-    Base_RRT::set_init_point(coords);
-    return Base_BH::set_init_point(coords);
+    EL_sample p = Base_RRT::set_init_point(coords);
+    Base_BH::set_init_point(p);
+    return p;
 
   }
   inline void set_options(boost::program_options::options_description& options)const
@@ -608,7 +616,7 @@ public:
       //update_mode(BH);
       p = Base_RRT::operator()();
     }
-
+    
     if (m_current_mode == BH){
       /* m_nb_select_bh++;
       if (s_nb_switch_rrt == m_nb_select_bh){

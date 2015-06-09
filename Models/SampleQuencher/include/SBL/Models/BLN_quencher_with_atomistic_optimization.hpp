@@ -413,7 +413,7 @@ namespace SBL
       app->Options()->SetStringValue("hessian_approximation" , "limited-memory");
       app->Options()->SetStringValue("output_file", "ipopt.out");
 #ifndef NDEBUG
-      app->Options()->SetIntegerValue("print_level",5);
+      app->Options()->SetIntegerValue("print_level",1);
 #else
       app->Options()->SetIntegerValue("print_level",0);
 #endif

@@ -67,8 +67,8 @@ struct Euclidean_distance
 {
 
   typedef Kernel_d             Kernel;
-  typedef Squared_distance::FT FT;
-  typedef EL_sample          Point;
+  typedef Kernel::FT           FT;
+  typedef EL_sample            Point;
   typedef FT                   ElementType;
   typedef FT                   ResultType;
   typedef bool                 is_kdtree_distance;
