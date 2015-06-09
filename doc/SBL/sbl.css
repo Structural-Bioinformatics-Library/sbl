@@ -4,6 +4,7 @@ body {
 	counter-reset: definition;
 	counter-reset: problem;
 	counter-reset: equation;
+	counter-reset: figure;
 }
 
 b.tored {
@@ -36,7 +37,7 @@ h1 {
 }
 
 h1 a.anchor:before  { 
-        content: counter(section) "."; 
+    content: counter(section) ".";
 } 
 
 h2 {
@@ -150,4 +151,12 @@ div.options:before {
 	font-weight: bold;
 	text-decoration: underline;
 	content: "Program Options:";
+}
+
+.caption{
+    counter-increment :figure;
+}
+
+.caption:before{
+    content: "Fig. " counter(figure)
 }

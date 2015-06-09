@@ -773,8 +773,8 @@ namespace SBL
       {
       }
       inline void operator()(std::ostream& out)const {
-	out << "graph [label=< <font color=\"black\"><b>Workflow</b></font> >];" << std::endl;
-	out << "graph [overlap=false];" << std::endl;
+	//Name of the graph, do not allow overlapping edges, allowsto make edges between clusters
+	out << "graph [label=< <font color=\"black\"><b>Workflow</b></font> >, overlap=false, compound=true];" << std::endl;
 
 	//Draw the legend
 	out << "subgraph cluster_Legend" << std::endl;
@@ -783,12 +783,12 @@ namespace SBL
 
 	//legend for start vertex
 	out << "l0Out[style=invis];" << std::endl;
-	out << "l0[fontsize=10, label=< <font color=\"black\"><b>Start</b><br/><i>--optional-module</i></font> >, shape=diamond, style=filled];" << std::endl;
+	out << "l0[fontsize=10, label=< <font color=\"black\"><b>Workflow Start</b><br/><i>options to launch <br/> optional modules</i></font> >, shape=diamond, style=filled];" << std::endl;
 	out << "{rank=same l0 l0Out};" << std::endl;
 	out << "l0 -> l0Out[fontsize=10, label=< <font color=\"black\"><i>first module</i></font> >];" << std::endl;
 
 	//legend for end vertex
-	out <<  "l1[fontsize=10, label=< <font color=\"black\"><b>End</b></font> >, shape=diamond, style=filled];" << std::endl;
+	out <<  "l1[fontsize=10, label=< <font color=\"black\"><b>Workflow End</b></font> >, shape=diamond, style=filled];" << std::endl;
 	out << "l1In[style=invis];" << std::endl;
 	out <<  "{rank=same l1 l1In};" << std::endl;
 	out << "l1In -> l1 [fontsize=10, label=< <font color=\"black\"><i>report module</i></font> >];" << std::endl;
@@ -800,7 +800,7 @@ namespace SBL
 	if(this->m_self->m_optional_modules_tags.size() != this->m_self->m_step_names.size())
 	  {
 	    out <<  "l2Out[style=invis];" << std::endl;
-	    out <<  "l2[fontsize=10, label=< <font color=\"black\"><b>Module</b><br/><i>--module-option</i></font> >, shape=ellipse];" << std::endl;
+	    out <<  "l2[fontsize=10, label=< <font color=\"black\"><b>Compulsory Module</b><br/><i>options of the module</i></font> >, shape=ellipse];" << std::endl;
 	    out <<  "l2In[style=invis];" << std::endl;
 	    out <<  "{rank=same l2 l2In l2Out};" << std::endl;
 	    out <<  "l2In -> l2[fontsize=10, label=< <font color=\"black\"><i>Input</i></font> >];" << std::endl;
@@ -813,7 +813,7 @@ namespace SBL
 	if(!this->m_self->m_optional_modules_tags.empty())
 	  {
 	    out <<  "l3Out[style=invis];" << std::endl;
-	    out <<  "l3[fontsize=10, label=< <font color=\"black\"><b>Optional module</b><br/><i>--module-option</i></font> >, shape=ellipse, style=dashed];" << std::endl;
+	    out <<  "l3[fontsize=10, label=< <font color=\"black\"><b>Optional module</b><br/><i>options of the module</i></font> >, shape=ellipse, style=dashed];" << std::endl;
 	    out <<  "l3In[style=invis];" << std::endl;
 	    out <<  "{rank=same l3 l3In l3Out};" << std::endl;
 	    out <<  "l3In -> l3[fontsize=10, label=< <font color=\"black\"><i>Input</i></font> >];" << std::endl;
@@ -831,7 +831,7 @@ namespace SBL
 	if(has_collection)
 	  {
 	    out <<  "l4Out[style=invis];" << std::endl;
-	    out <<  "l4[fontsize=10, label=< <font color=\"black\"><b>Modules Collection</b><br/><i>--module-option</i></font> >, shape=ellipse, style=tripleoctagon];" << std::endl;
+	    out <<  "l4[fontsize=10, label=< <font color=\"black\"><b>Modules Collection</b><br/><i>options of the module</i></font> >, shape=ellipse, style=tripleoctagon];" << std::endl;
 	    out <<  "l4In[style=invis];" << std::endl;
 	    out <<  "{rank=same l4 l4In l4Out};" << std::endl;
 	    out <<  "l4In -> l4[fontsize=10, label=< <font color=\"black\"><i>Input</i></font> >];" << std::endl;
@@ -875,6 +875,20 @@ namespace SBL
 	  }
 
 	out <<  "}" << std::endl;
+	
+	//Declare  the workflow of the cluster:
+	out << "subgraph cluster_Workflow" << std::endl;
+	out << "{" << std::endl;
+	//No label and no border for this cluster
+	out << "graph[color=white, label=\"\"]" << std::endl;
+	out << "}" << std::endl;
+	
+	//Link the clusters with an invisible edge such that Legend is after Workflow
+	out << "0 -> l0[weight=0.001, ltail=cluster_Workflow, lhead=cluster_Legend, style=invis]" << std::endl;
+
+	//Re-open the Workflow cluster for vertices and edges definition.
+	out << "subgraph cluster_Workflow" << std::endl;
+	out << "{" << std::endl;
 
 	
       }
@@ -1171,6 +1185,8 @@ namespace SBL
       Edge_property_label_writer epw(this);
       Graph_property_label_writer gpw(this);
       boost::write_graphviz(out, this->m_graph, vpw, epw, gpw);
+      //close the graph since the last bracket closed the cluster Workflow, see graph property label writer
+      out << "}" << std::endl;
       out.close();
     }
 

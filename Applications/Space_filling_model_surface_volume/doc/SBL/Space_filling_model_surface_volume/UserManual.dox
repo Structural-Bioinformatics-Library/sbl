@@ -58,23 +58,13 @@ cavities are returned -- see package \sbl_ref_package{Union_of_balls_surface_vol
 
 \li Computation of the volume of the cavities, if any -- see package \sbl_ref_package{Union_of_balls_surface_volume_3}.
 
+\sbl_begin_fig{vorlume-restrictions.jpg, A union of five balls in 3D., fig-vorlume-restrictions}
 
-\anchor fig-vorlume-restrictions
-<center>
-<table  border="1" class="image">
-<tr><td>
-<IMG align="MIDDLE" src="../fig/vorlume-restrictions.jpg" height="300"/>
-</td></tr>
-<tr><td class="caption"> 
-
-<b> A union of five balls in 3D.</b>
 This union decomposes into five restrictions, each bounded by
 spherical caps and planar faces. The 1-skeleton of the restrictions
 are represented by green curves.
 
-</td></tr>
-</table>
-</center>
+\sbl_end_fig
 
 
 \section sec-using-vorlume Using Vorlume: Computing Surface Area and Volume of a Family of 3D Balls

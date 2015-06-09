@@ -210,21 +210,13 @@ interface \sbl_eql{AB} has three connected components, which get sealed by
 the interfaces involving the water molecules.
 \sbl_end{example}
 
-\anchor fig-intervor-bioinfo
-<center>
-<table  border="1" class="image">
-<tr><td>
-<IMG align="MIDDLE" src="../fig/fig_intervor_bioinfo.jpg" height="500"/>
-</td></tr>
-<tr><td class="caption"> 
-<b>Voronoi Interfaces</b> (a) 2D illustration (b c d) Illustration for an
-IG-Ag complex, whose interaction is mediated by water molecules.
-</td></tr>
-</table>
-</center>
 
+\sbl_begin_fig{fig_intervor_bioinfo.jpg, Voronoi Interfaces, fig-intervor-bioinfo}
 
+(a) 2D illustration (b c d) Illustration for an IG-Ag complex, whose
+interaction is mediated by water molecules.
 
+\sbl_end_fig
 
 
 <b> (a) </b> The Voronoi diagram of four balls (one red particle, one blue
@@ -465,24 +457,17 @@ interface</em>: \sbl_eql{IGW-AgW =(L \cup H)W-AgW = (LW-AgW) \cup
 (HW-AgW)}\n <em>Hierarchical tricolor interface</em>: \sbl_eql{IGAgW =
 IGAg\cup (IGW-AgW)}}
 
-\anchor fig-intervor-hierarchy-overview
-<center>
-<table  border="1" class="image">
-<tr><td>
-<IMG align="MIDDLE" src="../fig/intervor-hierarchy-overview.jpg" height="500"/>
-</td></tr>
-<tr><td class="caption"> 
-<b>Hierarchical interfaces</b> Decomposition of the IG-Ag complex
-into molecular systems and hierarchical interfaces
-<b>(Top Left)</b> Schematic representation of an IG-Ag complex with
-the different labels of the molecular systems involved. <b>(Top
-Right)</b> Corresponding partners' and mediators' forests. Note that
-the partners' forest has two trees. <b>(Bottom)</b> Representation of
-all possible primitive interfaces (bicolor and mediated on the matrix,
-tricolor under the matrix).
-</td></tr>
-</table>
-</center>
+\sbl_begin_fig{intervor-hierarchy-overview.jpg, Hierarchical interfaces, fig-intervor-hierarchy-overview}
+
+Decomposition of the IG-Ag complex into molecular systems and
+hierarchical interfaces <b>(Top Left)</b> Schematic representation of
+an IG-Ag complex with the different labels of the molecular systems
+involved. <b>(Top Right)</b> Corresponding partners' and mediators'
+forests. Note that the partners' forest has two trees. <b>(Bottom)</b>
+Representation of all possible primitive interfaces (bicolor and
+mediated on the matrix, tricolor under the matrix).
+
+\sbl_end_fig
 
 
 \subsection intervor-hierarchical-input Input: Specifications and File Types
@@ -664,7 +649,6 @@ T_Space_filling_model_interface_workflow:
 T_Space_filling_model_interface_traits:
 
 \copydetails T_Space_filling_model_interface_traits
-
 
 \sbl_end_package_user_manual{Space_filling_model_interface}
 */
