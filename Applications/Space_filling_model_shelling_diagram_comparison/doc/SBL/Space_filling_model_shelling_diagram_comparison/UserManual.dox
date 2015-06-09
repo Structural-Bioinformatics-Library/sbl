@@ -86,30 +86,20 @@ topological TED; \sbl_eql{c}: Clique; \sbl_eql{g}: geometrical TED). Abusing
 terminology, we shall indistinctly speak of a shell or its node
 representation in the shelling tree.
 
-\anchor fig-lego-interface-flat-curved-montage
-\htmlonly
-<center>
-<table border>
-<th Align=center>
-<IMG align="MIDDLE" src="../fig/lego-interface-flat-curved-montage.png" height="300"/>
-</th>
-</table>
+\sbl_begin_fig{lego-interface-flat-curved-montage.png, An idealized illustration of the topological rigidity handled in \sfmpatchcomparison, fig-lego-interface-flat-curved-montage, 300}
 
-<caption> <b>An idealized illustration of the topological rigidity
-handled in \sfmpatchcomparison</b>. For the sake of illustration, a fictitious
-binding patch is presented, each lego block meant to represent one
-atom. The color coding of the atoms codes the shelling order of the
-patch, as defined in \sfmpatchencoding.  From left to right, the binding patch
-bends: while the relative position of the atoms in 3D changes, each
-particular atom retains exactly the same neighbors, which we
-illustrate with the blue atom.  Such a binding patch is termed
-<em>geometrically flexible</em>, but <em>topologically rigid</em>.
-\sfmpatchcomparison provides methods to assess the rigidity / flexibility of
-binding patches, either from a geometric or topological standpoint.
-</caption>
+For the sake of illustration, a fictitious binding patch is presented,
+each lego block meant to represent one atom. The color coding of the
+atoms codes the shelling order of the patch, as defined in
+\sfmpatchencoding.  From left to right, the binding patch bends: while
+the relative position of the atoms in 3D changes, each particular atom
+retains exactly the same neighbors, which we illustrate with the blue
+atom.  Such a binding patch is termed <em>geometrically flexible</em>,
+but <em>topologically rigid</em>.  \sfmpatchcomparison provides
+methods to assess the rigidity / flexibility of binding patches,
+either from a geometric or topological standpoint.
 
-</center>
-\endhtmlonly
+\sbl_end_fig
 
 
 \section sec-compatch-using Using Compatch: Comparing Two Atom Shelling Forests

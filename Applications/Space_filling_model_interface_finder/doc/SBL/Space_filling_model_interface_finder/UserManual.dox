@@ -101,24 +101,13 @@ molecular structure, and groups them by interface. For each interface,
 two parameters are reported: first, the number of particles involved,
 and second, the number of connected components.
 
+\sbl_begin_fig{mediated_contact.jpg, Voronoi interfaces: bicolor and mediated., fig-bif-mediated-contact}
 
-\anchor fig-bif-mediated-contact
-<center>
-<table  border="1" class="image">
-<tr><td>
-<IMG align="MIDDLE" src="../fig/mediated_contact.jpg" height="500"/>
-</td></tr>
-<tr><td class="caption"> 
+This fictitious molecular structure involves two partners A (red) and
+B (blue) and two water molecules (gray). A and B make one bicolor
+contact; the water molecule \eql{w_1} makes two mediated contacts.
 
-<b>Voronoi interfaces: bicolor and mediated.</b> This fictitious
-molecular structure involves two partners A (red) and B (blue) and two
-water molecules (gray). A and B make one bicolor contact; the water
-molecule \eql{w_1} makes two mediated contacts.
-
-</td>
-</tr> 
-</table>
-</center>
+\sbl_end_fig
 
 
 \subsection sec-bif-using-chains-input Input: Specifications and File Types
@@ -180,18 +169,12 @@ site</a>), and using the circo software for drawing the graph from a
 .dot file. Note that there are other software from the Graphviz
 library for drawing the graphs with different embedding.
 
+\sbl_begin_fig{4D10-COP9signalosome-bif-montage.jpg, Binary Interfaces Graph of the signalosome (4D10-COP9)., fig-bif-example}
 
-\anchor fig-bif-example
-<center>
-<table  border="1" class="image">
-<tr><td>
-<IMG align="MIDDLE" src="../fig/4D10-COP9signalosome-bif-montage.jpg" height="500"/>
-</td></tr>
-<tr><td class="caption"> 
-<b>Binary Interfaces Graph of the signalosome (4D10-COP9)</b> (left) The complex contains ?? chains (right) the binary interfaces graph where interfaces with less than 15 atoms were removed.
-</td></tr>
-</table>
-</center>
+(left) The complex contains ?? chains (right) the binary interfaces
+graph where interfaces with less than 15 atoms were removed.
+
+\sbl_end_fig
 
 \section sec-bif-using-domains Using BIF: Finding Binary Interfaces Between Domains of a Molecule
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}

@@ -1942,7 +1942,7 @@ ALIASES                 += "sbl_program_option_int{2}=<b><tt>\1</tt> <em>int</em
 ALIASES                 += "sbl_program_option_int{3}=<b><tt>\1</tt> <em>int(=\2)</em></b>: \3<br/>"
 ALIASES                 += "sbl_program_option_string{2}=<b><tt>\1</tt> <em>string</em></b>: \2<br/>"
 ALIASES                 += "sbl_program_option_string{3}=<b><tt>\1</tt> <em>string(=\2)</em></b>: \3<br/>"
-ALIASES                 += "sbl_applications_traits_doc_header{1}=This class defines the main types used in the modules of the workflow. It is templated by the biophysical concepts required by these modules. This design allows to use the same workflow within different biophysical contexts to make new programs. For using the workflow \1 \, one needs to define:"
+ALIASES                 += "sbl_applications_traits_doc_header{1}=This class defines the main types used in the modules of the workflow. It is templated by the classes of the biophysical concepts required by these modules. This design allows to use the same workflow within different biophysical contexts to make new programs. For using the workflow \1 \, one needs to define:"
 
 ##############################
 # (PUBLIC) REF TO OTHER LIBS
@@ -2035,6 +2035,14 @@ ALIASES                += "sbl_ref{2}=\ref \1 \"\2\""
 
 #Adds a figure in HTML with a legend. The name of the figure makes its label.
 ALIASES                += "sbl_def_fig{2}=\anchor \1 \image html \"\1\" \"\2\""
+
+#put a figure in the documentation: \1 is the file name (without path,
+# should be in fig directory), \2 is the title, \3 is the label name
+# and \4 is the height (default is 500).
+ALIASES                += "sbl_begin_fig{4}=\anchor \3 <center> <table  border=\"1\" class=\"image\"> <tr><td> <IMG align=\"MIDDLE\" src=\"../fig/\1\" height=\"\4\"/></td></tr><tr><td class=\"caption\"> <b>\2</b><br/>"
+ALIASES                += "sbl_begin_fig{3}=\anchor \3 <center> <table  border=\"1\" class=\"image\"> <tr><td> <IMG align=\"MIDDLE\" src=\"../fig/\1\" height=\"500\"/></td></tr><tr><td class=\"caption\"><b>\2</b><br/>"
+ALIASES                += "sbl_end_fig=</td></tr></table></center>"
+
 
 # Latex maths
 ########################################

@@ -159,22 +159,12 @@ It is termed \em concentric if the balls used to define
 \sbl_eql{\domainS} are concentric with those of an inner approximation.
 \sbl_end{definition}
 
-\anchor fig-1fin-montage-v2
-<center>
-<table  border="1" class="image">
-<tr><td>
-<IMG ALIGN="MIDDLE" src="../fig/1fin-montage-v2.jpg"  WIDTH="500"/>
-</td></tr>
+\sbl_begin_fig{1fin-montage-v2.jpg, Geometric approximations: inner / outer / interpolated., fig-1fin-montage-v2}
 
-<tr><td class="caption"> 
-
-<b> Geometric approximations: inner / outer / interpolated. </b>
 Illustrations on a protein complex consisting of 9060 atoms (PDB id:
 1fin)
 
-</td></tr>
-</table>
-</center>
+\sbl_end_fig
 
 
 In this package, we provide a general (and optimal) solution to
