@@ -91,9 +91,9 @@ struct T_Space_filling_model_shelling_diagram_surface_encoding_traits;
 
    \li what is a particle (atoms or pseudo-atoms)\,
 
-   \li what are the partners (e.g a binary complex\, an IG/Ag complex\, etc.)\,
+   \li what are the partners (e.g. a binary complex\, an IG/Ag complex\, etc.)\,
 
-   \li what are the mediators (e.g water molecules)\,
+   \li what are the mediators (e.g. water molecules)\,
 
    \li how to annotate the particles\,
 
