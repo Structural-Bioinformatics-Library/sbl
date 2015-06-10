@@ -58,7 +58,7 @@ shelling tree</em>.
 Consider a binary complex involving two partners, represented with
 their \sbl_ref{def-SAS-model, solvent accessible models}.  Given these
 partners, which typically correspond to a <em>receptor</em> and a
-<em>ligand </em>, a <em>binding patch</em> or <em>patch</em> for short
+<em>ligand</em>, a <em>binding patch</em> or <em>patch</em> for short
 is the collection of atoms of a given partner that account for key
 features of the interaction with the second partner. Such atoms can be
 defined in a number of ways (using a distance threshold or the loss of
@@ -101,11 +101,11 @@ on the boundary of the patch is one).
 \li Let a <em>shell</em> be a group of connected atoms, with the same
 SO. The <em> atom shelling tree</em> of the binding patch is the tree that
 encodes the relative position of these atoms, as depicted on
-Fig. \sbl_ref{fig-shelling-tree, Shelling tree}.
+Fig. \sbl_ref{fig-shelling-tree}.
 
 
 The encoding just defined can be used for a number of structural
-studies, as detailed in \cite cazals-bpatches-2012 and the references
+studies, as detailed in  \cite cazals-bpatches-2012 and the references
 cited therein:
 
 \li To characterize the morphology of a patch, e.g. by studying the
@@ -147,7 +147,7 @@ partners or subunits, and denote \sbl_eql{W} the water molecules that are squeez
 in-between them. Let the \em restriction of a ball \sbl_eql{B_i} be
 the 3D region defined by the intersection between \sbl_eql{B_i} and its
 Voronoi region (to be precise, the Voronoi region refers to the
-region of the ball in the power diagram \cite by-ag-98 of the balls of the 
+region of the ball in the power diagram  \cite by-ag-98 of the balls of the 
 \sbl_ref{def-SAS-model, Solvent Accessible Model}).
 Two atoms are called \em neighbors provided that their
 restrictions intersect. A water molecule is called \em interfacial
@@ -248,7 +248,9 @@ defined as follows:
 unit. Let \sbl_eql{s} and \sbl_eql{t} be the shells containing these faces,
 and assume that \sbl_eql{\socap{s} + 1 = \socap{t}}: the face shelling
 tree contains one arc from \sbl_eql{\sgnode{s}} to \sbl_eql{\sgnode{t}}.  The
-number of outgoing arcs of a node is called its <em> arity</em>.
+number of outgoing edges of a node is called its <em> arity</em>.
+
+\tored{Dorian said: A rooted tree does not need to be directed.}
 
 Thus, the face shelling tree merely encodes the relative positions of the
 shells.  It can be converted into an <em>ordered shelling tree</em> by
