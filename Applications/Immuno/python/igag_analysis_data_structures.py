@@ -34,7 +34,7 @@ class Entry:
         # can be used for filtering / marginalising
         self.categories = {
             "species": "",
-            "ag_type": "",
+            "ag_type": set(),
             "vh_gene": "",
             "vl_gene": "",
             "jh_gene": "",
@@ -197,7 +197,10 @@ class Dataset:
         
     def update_from_entry(self, entry):
         for cat in self.categories:
-            self.categories[cat].add(entry.categories[cat])
+            if type(entry.categories[cat]) == type(set()):
+                self.categories[cat].update(entry.categories[cat])
+            else:
+                self.categories[cat].add(entry.categories[cat])
         self.entries.append(entry)
 
     def __str__(self):
@@ -341,13 +344,17 @@ class Igag_data_collector:
     # Only one ligand type is allowed. Check that there 
     # is only one and return it.
     def _get_ligand_types(self, line):
-        tmp = line.split(" ")
-        if tmp > 1:
-            for i in range(len(tmp) - 1):
-                if tmp[i] != tmp[i+1]:
-                    sys.exit("Error: multiple ag types found")
-            return tmp[0].strip()
-        return line
+        tmp = line.strip().split(" ")
+        # if tmp > 1:
+        #    for i in range(len(tmp) - 1):
+        #        if tmp[i] != tmp[i+1]:
+        #            sys.exit("Error: multiple ag types found")
+        #    return tmp[0].strip()
+        #return line
+        return set(tmp)
+        # tmp_set = set(tmp)
+        # return ",".join(tmp_set)
+        
 
     def fetch_global_info(self, entry):
         with open(self.current_result_dir + "/complex_info.txt", "r") as fh:
