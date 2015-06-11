@@ -722,7 +722,7 @@ class Igag_data_collector:
                                           self.intervor_base_file_name, self.xml_files_glob))
         if not self.is_valid_entry(filepaths):
             return None
-        entry.pdb_id = self.current_result_dir[-6:]
+        entry.pdb_id = os.path.basename(self.current_result_dir).replace("IMGT-", "")
         ##       
         check_area_values = {}
         check_nb_part_values = {}
