@@ -178,7 +178,6 @@ Note that this data structure is only partially serializable, see section \ref d
 \sbl_end{remark}
 
 \subsubsection particle-traits-models-default-flat SBL Atom as Particle Type
-
 Due to the previous remark, in order to serialize an atom, the entire
 molecule containing it has to be serialized. For this reason, in the
 \SBL, the \ESBTL Molecular Atom can only be partially saved in a file,

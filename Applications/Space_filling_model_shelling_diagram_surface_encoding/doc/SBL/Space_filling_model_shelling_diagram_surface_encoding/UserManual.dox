@@ -385,6 +385,13 @@ classes, so that additional versions can easily be developed.
 In order to derive such versions, there are two important ingredients,
 that are the workflow class, and its traits class.
 
+\subsection sec-vorshell-code-workflow-traits The Traits Class
+
+T_Space_filling_model_shelling_diagram_surface_encoding_traits:
+
+\copydetails T_Space_filling_model_shelling_diagram_surface_encoding_traits
+
+
 \subsection sec-vorshell-code-workflow-class The Workflow Class
 
 T_Space_filling_model_shelling_diagram_surface_encoding_workflow:
@@ -392,13 +399,6 @@ T_Space_filling_model_shelling_diagram_surface_encoding_workflow:
 \anchor fig-vorshell-workflow 
 
 \dotfile "sbl-vorshell-bp-ABW-atomic__workflow.dot" 
-
-\subsection sec-vorshell-code-workflow-traits The Traits Class
-
-T_Space_filling_model_shelling_diagram_surface_encoding_traits:
-
-\copydetails T_Space_filling_model_shelling_diagram_surface_encoding_traits
-
 
 \sbl_end_package_user_manual{Space_filling_model_shelling_diagram_surface_encoding}
 */

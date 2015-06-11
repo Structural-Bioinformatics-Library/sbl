@@ -296,6 +296,12 @@ protein or nucleic acids, both at atomic or coarse-grain resolution.
 
 In order to derive such versions, there are two important ingredients, that are the workflow class, and its traits class.
 
+\subsection sec-bif-code-workflow-traits The Traits Class
+
+T_Space_filling_model_interface_finder_traits:
+
+\copydetails T_Space_filling_model_interface_finder_traits
+
 \subsection sec-bif-code-workflow-class The Workflow Class
 
 T_Space_filling_model_interface_finder_workflow:
@@ -303,12 +309,6 @@ T_Space_filling_model_interface_finder_workflow:
 \anchor fig-bif-workflow 
 
 \dotfile "sbl-bif-domains-atomic__workflow.dot" 
-
-\subsection sec-bif-code-workflow-traits The Traits Class
-
-T_Space_filling_model_interface_finder_traits:
-
-\copydetails T_Space_filling_model_interface_finder_traits
 
 \sbl_end_package_user_manual{Space_filling_model_interface_finder}
 */
