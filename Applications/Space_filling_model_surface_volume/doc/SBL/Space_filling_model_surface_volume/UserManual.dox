@@ -287,6 +287,12 @@ classes, so that additional versions can easily be developed.
 
 In order to derive such versions, there are two important ingredients \old{, that are the workflow class, and its traits class} \toblue{: the workflow class and the traits class}.
 
+\subsection sec-vorlume-code-workflow-traits The Traits Class
+
+T_Space_filling_model_surface_volume_traits:
+
+\copydetails T_Space_filling_model_surface_volume_traits
+
 \subsection sec-vorlume-code-workflow-class The Workflow Class
 
 T_Space_filling_model_surface_volume_workflow:
@@ -294,12 +300,6 @@ T_Space_filling_model_surface_volume_workflow:
 \anchor fig-vorlume-workflow 
 
 \dotfile "sbl-vorlume-pdb__workflow.dot" 
-
-\subsection sec-vorlume-code-workflow-traits The Traits Class
-
-T_Space_filling_model_surface_volume_traits:
-
-\copydetails T_Space_filling_model_surface_volume_traits
 
 
 \sbl_end_package_user_manual{Space_filling_model_surface_volume}

@@ -831,7 +831,7 @@ namespace SBL
 	if(has_collection)
 	  {
 	    out <<  "l4Out[style=invis];" << std::endl;
-	    out <<  "l4[fontsize=10, label=< <font color=\"black\"><b>Modules Collection</b><br/><i>options of the module</i></font> >, shape=ellipse, style=tripleoctagon];" << std::endl;
+	    out <<  "l4[fontsize=10, label=< <font color=\"black\"><b>Modules Collection</b><br/><i>options of the module</i></font> >, shape=tripleoctagon];" << std::endl;
 	    out <<  "l4In[style=invis];" << std::endl;
 	    out <<  "{rank=same l4 l4In l4Out};" << std::endl;
 	    out <<  "l4In -> l4[fontsize=10, label=< <font color=\"black\"><i>Input</i></font> >];" << std::endl;

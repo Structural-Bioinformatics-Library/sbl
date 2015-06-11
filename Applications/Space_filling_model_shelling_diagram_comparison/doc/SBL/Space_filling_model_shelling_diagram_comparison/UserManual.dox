@@ -404,6 +404,12 @@ developed.
 
 In order to derive such versions, there are two important ingredients, that are the workflow class, and its traits class.
 
+\subsection sec-compatch-code-workflow-traits The Traits Class
+
+T_Space_filling_model_shelling_diagram_comparison_traits:
+
+\copydetails T_Space_filling_model_shelling_diagram_comparison_traits
+
 \subsection sec-compatch-code-workflow-class The Workflow Class
 
 T_Space_filling_model_shelling_diagram_comparison_workflow:
@@ -411,12 +417,6 @@ T_Space_filling_model_shelling_diagram_comparison_workflow:
 \anchor fig-compatch-workflow 
 
 \dotfile "sbl-compatch__workflow.dot" 
-
-\subsection sec-compatch-code-workflow-traits The Traits Class
-
-T_Space_filling_model_shelling_diagram_comparison_traits:
-
-\copydetails T_Space_filling_model_shelling_diagram_comparison_traits
 
 \sbl_end_package_user_manual{Space_filling_model_shelling_diagram_comparison}
 */

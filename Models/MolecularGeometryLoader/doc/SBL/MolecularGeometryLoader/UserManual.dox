@@ -35,9 +35,9 @@ this partner.
 
   \li the \ref sec-SFM , that are collections of 3D balls representing particles in a molecule,
 
-  \li the \ref sec-CA "Conformation Ensembles", that are collections of dD
-  points, each dD point representing the concatenated coordinates of
-  particles of a moving molecule.
+  \li the \ref sec-CA "Conformations", that are dD points, each dD
+  point representing the concatenated coordinates of particles of a
+  flexible molecule.
 
 
   Three file formats are used in the \SBL for storing the molecular geometric models:
@@ -88,8 +88,16 @@ different models of \sbl_ref_package{MolecularGeometryLoader} will
 contain in their name a key-word specifying which model is used. For
 example, the program \latex{\vorlumeEP} of the application
 \sbl_ref_package{Space_filling_model_surface_volume} contains the
-key-word \"pdb\" in its name: it specifies the file format used to
+key-word \"pdb\", specifying the file format used to
 load the molecular geometric model.
+
+Note that molecular geometric models stored in text files contains a
+minimal amount of information, and there is no particular option when
+loading them. At the opposite, pdb files contain numerous
+informations, so that options can be set when loading a molecular
+geometric model. For example, one can set the number of the model to
+load (when multiple models are in the pdb file), set a threshold on
+the B factor, discard water molecules, load hydrogen atoms, etc...
 
 \section sec-MolecularGeometryLoader-developer Using existing SBL Models for New Applications
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
@@ -98,28 +106,16 @@ load the molecular geometric model.
 \subsection file-loader-models-pdb Space Filling Model Loaders
 
   The class
-  T_PDB_file_loader<\sbl_tparam{ESBTLMolecularSystem},\sbl_tparam{PDBLineSelector},\sbl_tparam{PDBLineFormat}>
-  allows to load a PDB file using the ESBTL machinery.
+  SBL::Models::T_PDB_file_loader<\sbl_tparam{ESBTLMolecularSystem},\sbl_tparam{PDBLineFormat}>
+  loads a PDB file using the ESBTL machinery.
   \sbl_tparam{ESBTLMolecularSystem} determines the architecture of the
-  containers of the atoms to be loaded. \sbl_tparam{PDBLineSelector} is a
-  class providing a classification of the lines of an input PDB file
-  by associating the lines of the PDB file to a ESBTL molecular
-  system. \sbl_tparam{PDBLineFormat} is a class representing the format of
-  a line in a PDB file.
+  containers of the atoms to be loaded. \sbl_tparam{PDBLineFormat}
+  represents the format of a line in a PDB file.
 
   Note that all the template parameters have default values, allowing
-  to use the class T_PDB_file_loader<> for default ESBTL molecular
-  systems, with an input PDB file with a default line format, and
-  using a line selector associating a system to a group of chains in
-  the PDB file. In order to load the PDB file, the method
-  build_systems(begin, end) is provided, where the range [begin, end)
-  describes sets of labels to be used by the line selector (one set of
-  labels per ESBTL molecular system to be constructed). For example,
-  the set of labels corresponding to the default line selector is a
-  string representing the list of chains to be included in a ESBTL
-  molecular system.
-
-
+  to use the class SBL::Models::T_PDB_file_loader<> for default ESBTL
+  molecular systems, with an input PDB file with a default line
+  format. 
 
 \todo{move this into the corresponding package; will be reused by all applis}
 

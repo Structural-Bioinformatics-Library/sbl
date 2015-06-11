@@ -566,6 +566,12 @@ developed.
 In order to derive such versions, there are two important ingredients,
 that are the workflow class, and its traits class.
 
+\subsection sec-ballcovor-code-workflow-traits The Traits Class
+
+T_Space_filling_model_coarse_graining_traits:
+
+\copydetails T_Space_filling_model_coarse_graining_traits
+
 \subsection sec-ballcovor-code-workflow-class The Workflow Class
 
 T_Space_filling_model_coarse_graining_workflow:
@@ -573,12 +579,6 @@ T_Space_filling_model_coarse_graining_workflow:
 \anchor fig-ballcovor-workflow 
 
 \dotfile "sbl-ballcovor-pdb-U__workflow.dot" 
-
-\subsection sec-ballcovor-code-workflow-traits The Traits Class
-
-T_Space_filling_model_coarse_graining_traits:
-
-\copydetails T_Space_filling_model_coarse_graining_traits
 
 \sbl_end_package_user_manual{Space_filling_model_coarse_graining}
 */

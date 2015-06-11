@@ -645,19 +645,19 @@ protein or nucleic acids, both at atomic or coarse-grain resolution.
 
 In order to derive such versions, there are two important ingredients, that are the workflow class, and its traits class.
 
+\subsection sec-intervor-code-workflow-traits The Traits Class
+
+T_Space_filling_model_interface_traits:
+
+\copydetails T_Space_filling_model_interface_traits
+
 \subsection sec-intervor-code-workflow-class The Workflow Class
 
 T_Space_filling_model_interface_workflow:
 
 \anchor fig-intervor-workflow 
 
-\dotfile "sbl-intervor-ABW-atomic__workflow.dot" 
-
-\subsection sec-intervor-code-workflow-traits The Traits Class
-
-T_Space_filling_model_interface_traits:
-
-\copydetails T_Space_filling_model_interface_traits
+\dotfile "sbl-intervor-ABW-atomic__workflow.dot"
 
 \sbl_end_package_user_manual{Space_filling_model_interface}
 */
