@@ -33,6 +33,7 @@ private:
 
 private:
   boost::program_options::variables_map vm;
+    std::ofstream log_stream;
 
 public:
   Application_manager(void) {}

@@ -15,7 +15,7 @@ parse_command_line(int argc, char *argv[])
     boost_po::options_description desc("Allowed options");
     desc.add_options()
       ("help,h", "Produce this help message")
-      ("input-file,i", boost_po::value<std::string>(), "Fasta file to be treated")
+      ("input-file,i", boost_po::value<std::string>(), "Sequence file to be treated")
       ("context-length,k", boost_po::value<unsigned int>(), "Length of the context (maximum sequence length - 1)")
       // ("output-file,o", boost_po::value<std::string>()->default_value("out.txt"), "Name of the output file")
       ("file-alphabet,a", boost_po::value<std::string>()->default_value("amino_acid_alphabet_symbols.xml"), 
@@ -85,7 +85,12 @@ run_application(void)
   unsigned int max_context_len =                this->vm["context-length"].as<unsigned int>();
   bool special_out_of_sequence_symbol =         this->vm["positional-info"].as<bool>();
   unsigned int verbosity =                      this->vm["verbose"].as<unsigned int>();
+  
   bool convert_alphabet = false;
+  Line_parser lp(fpath);
+  std::string line;
+  std::string outfile = fname;
+  std::string log_fname = fname;
   
   // take the alphabet_map and analysis_alphabet file names only if
   // there is an alternative alphabet for the analysis
@@ -93,29 +98,40 @@ run_application(void)
     assert(alphabet_map_fname != "None");
     convert_alphabet = true;
   }
-  
-  std::cout << "Parameters:" << std::endl
-	    << "    Processed file: " << fname << std::endl
-	    << "    Maximum context length: " << max_context_len << std::endl
-	    << "    Use a special symbol if out of the sequence: "
-	    << (special_out_of_sequence_symbol ? "yes" : "no") << std::endl
-	    << "    Verbosity level: " << verbosity << std::endl
-            << "    File alphabet file name: " << file_alphabet_fname << std::endl
-            << "    Analysis alphabet file name: " << analysis_alphabet_fname << std::endl
-            << "    Alphabet conversion map file name: " << alphabet_map_fname << std::endl
-            << std::endl;
-  
-  Line_parser lp(fpath);
-  std::string line;
-  std::string outfile = fname;
+   
   // specify some parameters in the file name
   if (convert_alphabet)
-    outfile += "_alpha-conv";
+    {
+      std::string alpha_conv = "_alpha-conv";
+      outfile += alpha_conv;
+      log_fname += alpha_conv;
+    }
   if (special_out_of_sequence_symbol)
-    outfile += "_pos.out";
+    {
+      outfile += "_pos.out";
+      log_fname += "_pos_log.txt";
+    }
   else
-    outfile += "_npos.out";  
+    {
+      outfile += "_npos.out";
+      log_fname += "_npos_log.txt";
+    }
 
+  this->log_stream.open(log_fname.c_str());
+  assert(this->log_stream.good());
+
+  this->log_stream << "Parameters:" << std::endl
+		   << "    Processed file: " << fpath << std::endl
+		   << "    Maximum context length: " << max_context_len << std::endl
+		   << "    Use a special symbol if out of the sequence: "
+		   << (special_out_of_sequence_symbol ? "yes" : "no") << std::endl
+		   << "    Verbosity level: " << verbosity << std::endl
+		   << "    File alphabet file name: " << file_alphabet_fname << std::endl
+		   << "    Analysis alphabet file name: " << analysis_alphabet_fname << std::endl
+		   << "    Alphabet conversion map file name: " << alphabet_map_fname << std::endl
+		   << std::endl;
+
+  
   Sequence_analyzer sana(max_context_len, outfile);
   Sequence_converter sequence_converter;
   
@@ -171,16 +187,16 @@ run_application(void)
   //:::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::
   */
 
-  std::cout << "Building file alphabet from file " << file_alphabet_fname << " ..." << std::endl;
+  this->log_stream << "Building file alphabet from file " << file_alphabet_fname << " ..." << std::endl;
   Alphabet file_alphabet(file_alphabet_fname); // to read the file
-  std::cout << "    File alphabet size: " << file_alphabet.get_size() << std::endl; 
+  this->log_stream << "    File alphabet size: " << file_alphabet.get_size() << std::endl; 
 
   Alphabet analysis_alphabet;                  // for the analysis
   Alphabet_map alphabet_conversion_map;
   unsigned analysis_alphabet_size;             // also depends on special_out_of_sequence_symbol
   if (convert_alphabet)
     {
-      std::cout << "Building analysis alphabet from file " << analysis_alphabet_fname << " ..." << std::endl;
+      this->log_stream << "Building analysis alphabet from file " << analysis_alphabet_fname << " ..." << std::endl;
       analysis_alphabet = Alphabet(analysis_alphabet_fname);
       alphabet_conversion_map = get_map_from_file(alphabet_map_fname);
     } 
@@ -192,11 +208,11 @@ run_application(void)
     analysis_alphabet_size = analysis_alphabet.get_size() + 1;
   else
     analysis_alphabet_size = analysis_alphabet.get_size();
-  std::cout << "    Analysis alphabet size: " << analysis_alphabet_size << std::endl;
+  this->log_stream << "    Analysis alphabet size: " << analysis_alphabet_size << std::endl;
 
   Sequence::m_alphabet = analysis_alphabet; // set the alphabet which will be used by the Sequence_analyzer
 
-  std::cout << "Computing sequence statistics ..." << std::endl;
+  this->log_stream << "Computing sequence statistics ..." << std::endl;
   while (lp.get_next_entry(line))
     {
       Sequence seq(line.length());
@@ -207,7 +223,7 @@ run_application(void)
       for (unsigned i = 0; i < line.length(); i++)
 	seq[i] = line[i];
       // DEBUG
-      // std::cout << "Sequence:" << seq << std::endl;
+      // this->log_stream << "Sequence:" << seq << std::endl;
       bool is_valid_sequence = false;
       if (convert_alphabet)
 	{
@@ -223,14 +239,15 @@ run_application(void)
 	}
       // invalid character in the sequence
       if (! is_valid_sequence)
-	std::cerr << "Discarded: " << seq << std::endl;
+	this->log_stream << "Discarded: " << seq << std::endl;
     }
   
-  std::cout << "Evaluating masks ..." << std::endl << std::endl;
+  this->log_stream << "Evaluating masks ..." << std::endl << std::endl;
   sana.run_exhaustive_evaluation(analysis_alphabet_size, verbosity);
   
   if (verbosity > 0)
     sana.dump_statistics();
 
-  std::cout << "Run Successfull" << std::endl;
+  this->log_stream << "Run Successfull" << std::endl;
+  this->log_stream.close();
 }
