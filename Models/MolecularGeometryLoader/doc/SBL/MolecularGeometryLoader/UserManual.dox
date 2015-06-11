@@ -23,8 +23,6 @@ associated to a partner, these hetero atoms will be also associated to
 this partner.
 \sbl_end{blue}
 
-\tored{model is conformation or conformational ensemble ???}
-
   This package aims to define a C++ concept for loading in memory
   molecular geometric models stored in a file. The type of molecular
   geometric model, and the file format from which the geometric model
@@ -97,7 +95,7 @@ loading them. At the opposite, pdb files contain numerous
 informations, so that options can be set when loading a molecular
 geometric model. For example, one can set the number of the model to
 load (when multiple models are in the pdb file), set a threshold on
-the B factor, discard water molecules, load hydrogen atoms, etc...
+the B factor, discard water molecules, load hydrogen atoms, etc.
 
 \section sec-MolecularGeometryLoader-developer Using existing SBL Models for New Applications
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
@@ -105,17 +103,28 @@ the B factor, discard water molecules, load hydrogen atoms, etc...
 
 \subsection file-loader-models-pdb Space Filling Model Loaders
 
-  The class
+  Tow loaders can be used for loading space filling models:	    
+
+  \li
   SBL::Models::T_PDB_file_loader<\sbl_tparam{ESBTLMolecularSystem},\sbl_tparam{PDBLineFormat}>
   loads a PDB file using the ESBTL machinery.
   \sbl_tparam{ESBTLMolecularSystem} determines the architecture of the
   containers of the atoms to be loaded. \sbl_tparam{PDBLineFormat}
-  represents the format of a line in a PDB file.
+  represents the format of a line in a PDB file. Note that all the
+  template parameters have default values, allowing to use the class
+  SBL::Models::T_PDB_file_loader <> for default ESBTL molecular
+  systems, with an input PDB file with a default line format.
 
-  Note that all the template parameters have default values, allowing
-  to use the class SBL::Models::T_PDB_file_loader<> for default ESBTL
-  molecular systems, with an input PDB file with a default line
-  format. 
+  \li
+  SBL::Models::T_Spheres_3_file_loader<\sbl_tparam{Sphere3},\sbl_tparam{Point_3}>
+  loads a text file listing 3D balls.  \sbl_tparam{Sphere3} determines
+  the type of the 3D ball represented by its bounding sphere, while
+  \sbl_tparam{Point3} determines the type of the center ofthe 3D
+  ball. \sbl_tparam{Sphere3} can be a geometric object from the \CGAL
+  library (CGAL::Weighted_point or CGAL::Sphere_3), or the particle
+  type of the class SBL::Models::T_Geometric_particle_traits . By
+  default, \sbl_tparam{Point3} is inferred from the center type of
+  \sbl_tparam{Sphere3}.
 
 \todo{move this into the corresponding package; will be reused by all applis}
 
@@ -151,6 +160,30 @@ default: to allow their load, one can use the respective options <em>
 as follows:
 
 \subsection file-loader-models-conformation Conformation Loaders
+
+  Tow loaders can be used for loading conformations:	    
+
+  \li
+  SBL::Models::T_PDB_file_loader<\sbl_tparam{ESBTLMolecularSystem},\sbl_tparam{PDBLineFormat}>
+  loads a PDB file using the ESBTL machinery.
+  \sbl_tparam{ESBTLMolecularSystem} determines the architecture of the
+  containers of the atoms to be loaded. \sbl_tparam{PDBLineFormat}
+  represents the format of a line in a PDB file. Note that all the
+  template parameters have default values, allowing to use the class
+  SBL::Models::T_PDB_file_loader <> for default ESBTL molecular
+  systems, with an input PDB file with a default line format.
+
+  \li
+  SBL::Models::T_Spheres_3_file_loader<\sbl_tparam{Sphere3},\sbl_tparam{Point_3}>
+  loads a text file listing 3D balls.  \sbl_tparam{Sphere3} determines
+  the type of the 3D ball represented by its bounding sphere, while
+  \sbl_tparam{Point3} determines the type of the center ofthe 3D
+  ball. \sbl_tparam{Sphere3} can be a geometric object from the \CGAL
+  library (CGAL::Weighted_point or CGAL::Sphere_3), or the particle
+  type of the class SBL::Models::T_Geometric_particle_traits . By
+  default, \sbl_tparam{Point3} is inferred from the center type of
+  \sbl_tparam{Sphere3}.
+
 
 \section sec-MolecularGeometryLoader-contributor Developing new SBL Models
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
