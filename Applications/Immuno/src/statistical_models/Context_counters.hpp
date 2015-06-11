@@ -652,7 +652,13 @@ public:
 template<class Alphabet, class CompletionFunctor> 
 Alphabet T_Sequence_on_alphabet<Alphabet,CompletionFunctor>::m_alphabet;
 
-// return the size symbols before pos as a Context  
+// return the size symbols before pos as a Context
+// Example: sequence: "abcdefghij", size=5, position=8
+//                     0123456789
+//                  => defgh
+// Example: sequence: "abcdefghij", size=5, position=3
+//                     0123456789
+//                  => XXabc
 template<class Alphabet, class CompletionFunctor>
 typename T_Sequence_on_alphabet<Alphabet, CompletionFunctor>::Context
 T_Sequence_on_alphabet<Alphabet, CompletionFunctor>::

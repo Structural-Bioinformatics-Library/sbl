@@ -225,7 +225,7 @@ void
 T_PDB_sequence_alignment<Alignment_traits>::_get_sequences_from_PDB(std::vector<std::string> &sequences)
 {  
   // checks
-  if (this->file_loader->get_number_of_data() != 2)
+  if (this->file_loader->get_number_of_loaded_geometric_models() != 2)
     {
       std::cout << "error: two files should be provided" << std::endl;
       exit(EXIT_FAILURE);
@@ -237,11 +237,11 @@ T_PDB_sequence_alignment<Alignment_traits>::_get_sequences_from_PDB(std::vector<
     }
 
   // for each (of the two mandatory) file(s)
-  for (unsigned i = 0; i < this->file_loader->get_number_of_data(); i++)
+  for (unsigned i = 0; i < this->file_loader->get_number_of_loaded_geometric_models(); i++)
     {
       std::stringstream ss;
       // get all data from the file
-      Molecular_system::Model mol_mod = this->file_loader->get_data(i).get_model(this->file_loader->get_model_number());
+      Molecular_system::Model mol_mod = this->file_loader->get_geometric_model(i);
       Molecular_system::Chain mol_chain = mol_mod.get_chain(this->chain_ids[i]);
       
       // iterators on the residues of the chain
@@ -297,14 +297,14 @@ T_PDB_sequence_alignment<Alignment_traits>::_match_residues_and_atoms(std::vecto
 {
   assert(aligned_sequences.size() == 2);
   assert(aligned_sequences[0].size() == aligned_sequences[1].size());
-  assert(this->file_loader->get_number_of_data() == 2);
+  assert(this->file_loader->get_number_of_loaded_geometric_models() == 2);
   assert(this->chain_ids.size() == 2);
 
-  Molecular_system::Model mol_mod_1 = this->file_loader->get_data(0).get_model(this->file_loader->get_model_number());
+  Molecular_system::Model mol_mod_1 = this->file_loader->get_geometric_model(0);
   Molecular_system::Chain mol_chain_1 = mol_mod_1.get_chain(this->chain_ids[0]);
   Molecular_system::Chain::Residues_iterator rit1 = mol_chain_1.residues_begin();
 
-  Molecular_system::Model mol_mod_2 = this->file_loader->get_data(1).get_model(this->file_loader->get_model_number());
+  Molecular_system::Model mol_mod_2 = this->file_loader->get_geometric_model(1);
   Molecular_system::Chain mol_chain_2 = mol_mod_2.get_chain(this->chain_ids[1]);
   Molecular_system::Chain::Residues_iterator rit2 = mol_chain_2.residues_begin();
 
