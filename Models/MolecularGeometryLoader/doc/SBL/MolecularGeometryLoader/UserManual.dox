@@ -126,6 +126,7 @@ the B factor, discard water molecules, load hydrogen atoms, etc.
   default, \sbl_tparam{Point3} is inferred from the center type of
   \sbl_tparam{Sphere3}.
 
+\sbl_begin{comment}
 \todo{move this into the corresponding package; will be reused by all applis}
 
 \sbl_begin{red}When running a version of Intervor whose particles are atoms, the
@@ -158,6 +159,7 @@ Note that water molecules and hydrogen atoms are not loaded by
 default: to allow their load, one can use the respective options <em>
 -w </em> and <em> --hydrogens </em>. Thus, the calculation is launched
 as follows:
+\sbl_end{comment}
 
 \subsection file-loader-models-conformation Conformation Loaders
 
@@ -191,12 +193,14 @@ as follows:
  A C++ model of MolecularGeometryLoader inherits from the class
  SBL::Modules::Loader_base and has to implement the pure virtual
  methods declared in SBL::Modules::Loader_base. In addition, a model
- of MolecularGeometryLoader must define two methods:
+ of MolecularGeometryLoader must provide access to the loaded
+ molecular geometric models. While space filling models are more
+ focussed on one particular model, conformations are currently grouped
+ by ensembles. Hence, models of MolecularGeometryLoader of the first
+ group must define a method <em> get_geometric_model </em>, models of
+ MolecularGeometryLoader of the second group must define a method <em>
+ get_geometric_model_ensemble </em>.
 
- \li  the <em> get_number_of_loaded_geometric_models </em> method: it returns the number of
- geometric models loaded by this loader,
-
- \li the <em> get_geometric_model </em> method: given an input integer
  i, it returns the ith loaded geometric loader.
 
 \sbl_end_package_user_manual{MolecularGeometryLoader}
