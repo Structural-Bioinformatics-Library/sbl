@@ -569,41 +569,41 @@ namespace SBL
 
     }
 
-    template <class AlphaComplex3, class SphericalKernel3, class UnionOfBallsBoundary3> 
-    template <class InputIterator> 
-    typename
-    T_Union_of_balls_surface_volume_3<AlphaComplex3, SphericalKernel3, UnionOfBallsBoundary3>::
-    FT_output
-    T_Union_of_balls_surface_volume_3<AlphaComplex3, SphericalKernel3, UnionOfBallsBoundary3>::
-    build_volume_from_cavity(InputIterator begin, InputIterator end)const
-    {
-      for(InputIterator it begin; it != end; it++)
-	{
-	  //First, we have to found all incident boundary vertices and to take their dual faces
+    // template <class AlphaComplex3, class SphericalKernel3, class UnionOfBallsBoundary3> 
+    // template <class InputIterator> 
+    // typename
+    // T_Union_of_balls_surface_volume_3<AlphaComplex3, SphericalKernel3, UnionOfBallsBoundary3>::
+    // FT_output
+    // T_Union_of_balls_surface_volume_3<AlphaComplex3, SphericalKernel3, UnionOfBallsBoundary3>::
+    // build_volume_from_cavity(InputIterator begin, InputIterator end)const
+    // {
+    //   for(InputIterator it begin; it != end; it++)
+    // 	{
+    // 	  //First, we have to found all incident boundary vertices and to take their dual faces
 	  
-	  //We compute the area of the dual faces
+    // 	  //We compute the area of the dual faces
 	  
-	  //1) compute the area of the bounding Voronoi faces
-	  //get the area from the face
-	  FT_output area = this->m_areas_per_face[*it];
+    // 	  //1) compute the area of the bounding Voronoi faces
+    // 	  //get the area from the face
+    // 	  FT_output area = this->m_areas_per_face[*it];
 
-	  this->m_volumes_per_vertex.insert
-	    (std::make_pair(it->get_dual_simplex(),
-			    this->build_volume_from_spherical_cap(it, area_it->second)));
-	  this->m_exposed_vertices_set.insert(it->get_dual_simplex());
+    // 	  this->m_volumes_per_vertex.insert
+    // 	    (std::make_pair(it->get_dual_simplex(),
+    // 			    this->build_volume_from_spherical_cap(it, area_it->second)));
+    // 	  this->m_exposed_vertices_set.insert(it->get_dual_simplex());
 	
-	}
-      //iterate over the faces bounding a cavity, and for each face:
+    // 	}
+    //   //iterate over the faces bounding a cavity, and for each face:
 
-      //-- build the volume from the spherical cap
-      //-- build the volume from the restriction
-      //-- make the difference, and add to the total
+    //   //-- build the volume from the spherical cap
+    //   //-- build the volume from the restriction
+    //   //-- make the difference, and add to the total
       
-      FT_input squared_height = 
-	face->get_dual_simplex()->point().weight() + this->get_alpha_complex().get_alpha();
+    //   FT_input squared_height = 
+    // 	face->get_dual_simplex()->point().weight() + this->get_alpha_complex().get_alpha();
 
-      return area * CGAL::sqrt(this->m_ft_converter(squared_height / 9));
-    }
+    //   return area * CGAL::sqrt(this->m_ft_converter(squared_height / 9));
+    // }
 
     template <class AlphaComplex3, class SphericalKernel3, class UnionOfBallsBoundary3> 
     void
