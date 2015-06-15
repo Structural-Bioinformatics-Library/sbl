@@ -209,7 +209,7 @@ value taken
 different optional annotations to add to the atoms.
 
 
-\section sec-ParticleAnnotator-developer Using existing SBL Models for New Applications
+\section sec-ParticleAnnotator-developer Using existing SBL Models to Develop New Applications
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 In this section, we show how to use and compose existing

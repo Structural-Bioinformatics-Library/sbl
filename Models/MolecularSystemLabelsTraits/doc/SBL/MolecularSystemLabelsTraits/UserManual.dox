@@ -181,7 +181,7 @@ or by CDRs
 \include "../demos/data/1a2y-imgt-cdrs.txt"
 }
 
-\section sec-MolecularSystemLabelsTraits-developer Using existing SBL Models for New Applications
+\section sec-MolecularSystemLabelsTraits-developer Using existing SBL Models to Develop New Applications
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 In this section, the existing models of
