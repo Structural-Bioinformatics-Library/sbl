@@ -42,7 +42,7 @@ molecules. Its description has two components: the
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 
-By <em> molecular geometric model </em>, we refer to the three-dimensional
+By <b> molecular geometric model </b>, we refer to the three-dimensional
 arrangement of the particles constituting a molecule or a complex.
 
 Practically, we consider two classes of representations for molecular geometries:
@@ -61,7 +61,7 @@ more specific space filling models are involved, as for section \ref def-SAS-mod
 \subsection def-molecular-system Molecular System
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-A <em> molecular system </em> is a grouping of the particles of a
+A <b> molecular system </b> is a grouping of the particles of a
 molecular structure. Given a molecular structure, a set of labels L,
 together with a mapping from each particle to the set L, the molecular
 system associated to a label l is the set of all the particles having
@@ -69,14 +69,14 @@ l as label.
 
 The labels may have a hierarchical structure, in which case they are
 encoded by a forest of trees. The leaves of these trees are called
-<em>primitive labels</em>, and the internal nodes are called
-<em>hierarchical labels</em>. The set of all primitive labels is denoted
+<b>primitive labels</b>, and the internal nodes are called
+<b>hierarchical labels</b>. The set of all primitive labels is denoted
 \sbl_eql{P}, and given a label \sbl_eql{l}, the set of primitive labels in the
 sub-tree rooted at \sbl_eql{l} is denoted \sbl_eql{P(l)}. Note that if \sbl_eql{l}
 is a primitive label, then \sbl_eql{P(l)=\{l\}}.
 
 Given a list of particles \sbl_eql{ \cal A }, \sbl_eql{L} induces a unique
-partition of \sbl_eql{ \cal A }, so that the <em>particle classifier</em>
+partition of \sbl_eql{ \cal A }, so that the <b>particle classifier</b>
 associated with \sbl_eql{L} is the mapping from \sbl_eql{ \cal{A}} to the list
 of all primitive labels \sbl_eql{P}: \sbl_eql{f_L: {\cal A} \mapsto P}.
 
@@ -135,7 +135,7 @@ the atomic type and on its covalent environment.
 In dealing with crystal structures, the radii may be adapted, depending
 on the presence or not of hydrogen atoms. When all H atoms have not
 been reported, which is in general the case, a common strategy
-consists of using so-called <em> group radii</em>: the group radius of
+consists of using so-called <b> group radii</b>: the group radius of
 one heavy atom accounts for its own size together with that of the H
 atoms it is covalently bonded to, see \cite cj-pppr-75 .
 
@@ -157,17 +157,17 @@ def-SAS-model),
 \subsection def-SAS-model Solvent Accessible Model
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-The <em> Solvent Accessible Model (SAM) </em> is a molecular geometric
+The <b> Solvent Accessible Model (SAM) </b> is a molecular geometric
 model where the particle radii are expanded by the mean radius of a
-water molecule (circa \sbl_eql{1.4\AA}). Doing so results in a <em>
-space filling model</em>, where particles nearby in 3D space, yet,
+water molecule (circa \sbl_eql{1.4\AA}). Doing so results in a <b>
+space filling model</b>, where particles nearby in 3D space, yet,
 not covalently linked, intersect.
 
-The <em> Solvent Accessible Surface (SAS) </em> of a SAM is the
+The <b> Solvent Accessible Surface (SAS) </b> of a SAM is the
 boundary of the balls defining the SAM. The SAS consists of spherical
 polygons, circle arcs (found at the intersection of two spheres), and
 vertices (found at the intersection of three spheres), \toblue{as defined in the package \sbl_ref_package{Union_of_balls_boundary_3}}. The area of the
-SAS is called the <em> Solvent Accessible Surface Area (SASA) </em>.
+SAS is called the <b> Solvent Accessible Surface Area (SASA) </b>.
 
 \subsection def-bsa-core-rim-models Interfaces, Buried Surface Area,  and Core-rim Models
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
@@ -179,15 +179,15 @@ following: any particle contributing to the SAS of its subunit, part
 of this exposed surface being covered in the complex \sbl_eql{C}. Phrased
 differently, the particle contributes to the SAS of its subunit, but
 part (possibly all) of this surface is covered by the partner. The
-<em> buried surface area (BSA)</em> of the complex is defined by:
+<b> buried surface area (BSA)</b> of the complex is defined by:
 
 \sbl_eql{BSA(A \cup B) =  
 \marea{SAS(A)}+\marea{SAS(B)} - \marea{SAS(A\cup B)} }
 
 See also the  \sbl_ref_package{Buried_surface_area} package for more details.
 
-Using this model, the \em core and the \em rim of an interface are
-easily defined \cite llc-jj-aspprs-99 : the \em rim consists of the
+Using this model, the <b> core </b> and the <b> rim </b> of an interface are
+easily defined \cite llc-jj-aspprs-99 : the <b> rim </b> consists of the
 particles retaining solvent accessibility in the complex, while the core
 consists of the particles which are buried in the complex.
 
@@ -335,7 +335,7 @@ difficulties may arise.  These two difficulties are in fact inherently
 coupled with the way numerical computations are carried out on a
 computer, in particular regarding fixed precision floating point (FP)
 calculations. (FP numbers are types whose mantissa and exponent have
-fixed size; for example \em float or \em double types in C/C++.)  On
+fixed size; for example <b> float </b> or <b> double </b> types in C/C++.)  On
 the one hand, FP calculations have been standardized by the IEEE 754
 norm.  On the other hand, this norm involves rounding operations:
 whenever the result of an operation cannot be represented exactly, a
@@ -357,9 +357,9 @@ the classroom examples presented in
 
 These difficulties motivated the development of the Computational
 Geometry Algorithms Library, with in particular the distinction
-between \em predicates and \em constructions.  In a nutshell:
+between <b> predicates </b> and <b> constructions </b>.  In a nutshell:
 
-\li A predicate is a function of a set of input objects,
+\li A <b> predicate </b> is a function of a set of input objects,
 whose output belongs to a finite set. A typical example is the
 so-called <em>in_circle</em> predicate, which we illustrate in 2D:
 given three points \sbl_eql{p_1,p_2,p_3}, locate a fourth point \sbl_eql{p}
@@ -368,13 +368,13 @@ by \sbl_eql{p_1,p_2,p_3}. Here, the output set is the triple \sbl_eql{-1, 0,
 +1}, depending on whether point \sbl_eql{p} is located inside, outside, or
 on the circle \sbl_eql{C}.
 
-\li A \em construction is a function of a set of input objects, such
+\li A <b> construction </b> is a function of a set of input objects, such
 that its output is a new geometric object. Reusing the previous
 example, the function returning the center of the circle
 circumscribing the triangle \sbl_eql{p_1,p_2,p_3} is a construction.
 
-Our library follows the design rules of \CGAL, that is, we use \em
-kernels, namely C++ classes specifying geometric objects together with
+Our library follows the design rules of \CGAL, that is, we use <b>
+kernels </b>, namely C++ classes specifying geometric objects together with
 the predicates and constructions which apply to them. For example:
 
 \li A kernel whose name contains EPIC refers to the Exact Predicates Inexact Constructions from \CGAL.
@@ -414,9 +414,9 @@ terminology for explaining these cases.
 \sbl_begin{definition} 
 Given two data structures A and B:
 <ul>
-<li> A is <em>composed</em> from B iff A has an attribute of type B
+<li> A is <b>composed</b> from B iff A has an attribute of type B
 that is destroyed when A is destroyed; </li>
-<li> A <em>aggregates</em> B iff A has an attribute of type B that is
+<li> A <b>aggregates</b> B iff A has an attribute of type B that is
 not destroyed when A is destroyed. </li>
 </ul>
 \sbl_end{definition}
@@ -424,8 +424,8 @@ not destroyed when A is destroyed. </li>
 \sbl_begin{definition} 
 Let A be a data structure: 
 <ul>
-<li>A is \em hierarchical iff A has an attribute of type B such that A aggregates B and B is composed of A.</li>
-<li>A is \em flat iff A is not hierarchical.</li>
+<li>A is <b> hierarchical </b> iff A has an attribute of type B such that A aggregates B and B is composed of A.</li>
+<li>A is <b> flat </b> iff A is not hierarchical.</li>
 </ul>
 \sbl_end{definition}
 
@@ -437,8 +437,8 @@ independently: for serializing one atom, the whole residue has to be
 serialized. 
 
 When a data structure cannot be serialized because it is hierarchical,
-we say that the data structure is <em> partially serializable
-</em>. In other words, when the data structure in memory is saved into
+we say that the data structure is <b> partially serializable
+</b>. In other words, when the data structure in memory is saved into
 a file, a maximal amount of information is saved, but this amount of
 information is not sufficient for reconstructing the data structure in
 memory from the file. Partially serializable data structures use also
