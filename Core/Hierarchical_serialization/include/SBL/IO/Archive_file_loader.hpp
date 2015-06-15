@@ -93,9 +93,11 @@ namespace SBL
        \sbl_add_loader{MolecularGeometryLoader, T_Archive_file_loader,  
         Loader for one or more boost archive files,     
        
-       \tparam Sphere3  Representation of a 3D sphere.
+	\details Loader for one or more boost archive files.
+
+	\tparam InputArchive Type of the boost archive from which the data structure will be loaded.
        
-       \tparam Point3  Representation of the center of a 3D sphere.
+	\tparam SerializedData Type of the data serialized in the archive.
        }
     */
     template <class InputArchive, class SerializedData>

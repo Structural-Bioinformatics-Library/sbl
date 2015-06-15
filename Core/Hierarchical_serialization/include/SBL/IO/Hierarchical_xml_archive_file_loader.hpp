@@ -80,7 +80,15 @@ namespace SBL
 
     /**
        \sbl_add_loader{MolecularGeometryLoader, T_Hierarchical_xml_archive_file_loader,  
-        Loader for one or more boost archive files,     
+        Loader for one or more hierarchical xml archive files,  
+       
+	\details Loader for one or more hierarchical xml archive files.
+
+	\tparam SecondaryArchive Type of the secondary archive where the full data are stored.
+
+	\tparam SecondaryData Type of the data fully stored in the secondary archive.
+       
+	\tparam SerializedData Type of the data serialized in the archive.   
        
        }
     */

@@ -30,9 +30,8 @@ shift the def of the SAS here}
 
 \fc{use BOLD outside defs}
 
-We assume that a molecule or a molecular complex consists of <b
-particles </b>, namely atoms, or pseudo-atoms for coarse-grain
-models.
+We assume that a molecule or a molecular complex consists of <b>
+particles </b>, namely atoms, or pseudo-atoms for coarse-grain models.
 
 A <b> molecular structure </b> is a representation of one or more
 molecules. Its description has two components: the
