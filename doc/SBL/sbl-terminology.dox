@@ -23,19 +23,19 @@ We now introduce the general terminology used throughout the library.
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 
-\sbl_begin{red}fc: we need to mention vdW models; indeed, we do not have much
+\fc{we need to mention vdW models; indeed, we do not have much
 on internal coordinates. where is the topology of a molecule??? we may
-shift the def of the SAS here\sbl_end{red}
+shift the def of the SAS here}
 
 
-We assume that a molecule or a molecular complex consists of <em>
-particles </em>, namely atoms, or pseudo-atoms for coarse-grain
+\fc{use BOLD outside defs}
+
+We assume that a molecule or a molecular complex consists of <b
+particles </b>, namely atoms, or pseudo-atoms for coarse-grain
 models.
 
-A <em> molecular structure </em> is a representation of one or more
-molecules.
-
-The description of a molecular structure has two components: the
+A <b> molecular structure </b> is a representation of one or more
+molecules. Its description has two components: the
 \sbl_ref{def-molecular-geometric-model} and the
 \sbl_ref{def-molecular-system}, as described below.
 

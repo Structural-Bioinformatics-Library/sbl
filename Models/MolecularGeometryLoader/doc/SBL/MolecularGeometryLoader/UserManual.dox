@@ -68,6 +68,7 @@ x_2 y_2 z_2 r_2
 ...
 \endverbatim
 
+\fc{ref pointd in cgal}
 
 \section sec-MolecularGeometryLoader-user Using existing SBL models in Existing Applications
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
@@ -80,6 +81,8 @@ without ambiguity: \ref sec-SFM are used in applications of the group
 \ref sbl-applications-sfm, and \ref sec-CA "Conformations" are used in
 applications of the group \ref sbl-applications-conf .
 
+\fc{mention vorlume-txt}
+
 In an application using the concept
 \sbl_ref_package{MolecularGeometryLoader}, two programs using
 different models of \sbl_ref_package{MolecularGeometryLoader} will
@@ -89,6 +92,7 @@ example, the program \latex{\vorlumeEP} of the application
 key-word \"pdb\", specifying the file format used to
 load the molecular geometric model.
 
+\sbl_begin{remark}
 Note that molecular geometric models stored in text files contains a
 minimal amount of information, and there is no particular option when
 loading them. At the opposite, pdb files contain numerous
@@ -96,6 +100,10 @@ informations, so that options can be set when loading a molecular
 geometric model. For example, one can set the number of the model to
 load (when multiple models are in the pdb file), set a threshold on
 the B factor, discard water molecules, load hydrogen atoms, etc.
+\sbl_end{remark}
+
+
+\fc{change: for New to to Develop New}
 
 \section sec-MolecularGeometryLoader-developer Using existing SBL Models for New Applications
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
@@ -189,6 +197,9 @@ as follows:
 
 \section sec-MolecularGeometryLoader-contributor Developing new SBL Models
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+
+\fc{put empty framework for those willing to develop a loader targeting  some format used in molecular modeling}
 
  A C++ model of MolecularGeometryLoader inherits from the class
  SBL::Modules::Loader_base and has to implement the pure virtual
