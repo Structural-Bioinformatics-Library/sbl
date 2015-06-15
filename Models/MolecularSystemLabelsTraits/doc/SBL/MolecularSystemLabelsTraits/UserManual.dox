@@ -13,7 +13,7 @@
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 
-This package aims to define a C++ concept for a hierarchical
+This package defines a C++ concept for a hierarchical
    decomposition of a molecular structure (see section \ref
    def-molecular-structure) into molecular systems (see section \ref
    def-molecular-system).
@@ -125,7 +125,7 @@ molecular structure into domains. A complete description of this
 specification file can be found in the reference manual of
 SBL::Models::Domain_labels_traits (see section \ref sec-MolecularSystemLabelsTraits-user-bif).
 
-\subsection sec-MolecularSystemLabelsTraits-user-intervor Example: Running Intervor
+\subsection sec-MolecularSystemLabelsTraits-user-intervor Example: Intervor
 
 The application \sbl_ref_package{Space_filling_model_interface} investigates
 particles at the interface between given partners of a molecular
@@ -149,7 +149,7 @@ Note that in the name of both programs, the letter \eql{W} means that
 the inter-facial water is used for mediating contacts between two
 partners.
 
-\subsection sec-MolecularSystemLabelsTraits-user-bif Example: Running Binary Interface Finder (BIF)
+\subsection sec-MolecularSystemLabelsTraits-user-bif Example: Binary Interface Finder (BIF)
 
 The application \sbl_ref_package{Space_filling_model_interface_finder}
 investigates possible interfaces in a molecular structure to make a
