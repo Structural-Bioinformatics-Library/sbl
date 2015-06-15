@@ -1,7 +1,33 @@
 /**
 
 
-Morse and Tomato
+
+\section Web site SBL
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+Agnes :
+-> envoie le nom de l'outil pour verifier l'apercu du site
+en fonction des supports
+-> regarde comment on fait avec wordpress
+pour faire en sorte que le site s'adapte au support
+
+PAGE D'ACCUEIL
+-> regarder parametre pour la taille des menus en page d'accueil
+(bulles-boites vertes)
+-> bugtracker lien vers un nouvel onglet (tab)
+
+ENSEMBLE DU SITE
+-> centrer tous les contenus
+-> rajouter le login
+-> "code" : re-use style from the documentation
+-> attention a utiliser toujours le même style pour les bullets
+-> diminuer la taille des titres de pages
+-> verifier quel type de recherche se fait avec la loupe
+-> mettre le logo Inria
+
+
+\section Morse and Tomato
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
 
 -- Morse coalescence tree (MCT) aka Disconnectivity Forest
