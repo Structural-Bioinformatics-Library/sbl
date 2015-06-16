@@ -3,7 +3,6 @@ import os
 import subprocess
 import shutil
 
-# DEBUG
 # get an unbuffered stdout to cope with the unbuffered output of the
 # c++ code
 unbuffered_std_out = os.fdopen(sys.stdout.fileno(), 'w', 0)
@@ -48,7 +47,7 @@ class PDB_complex_to_unbound_partners_matcher(object):
         #
         if enxp is None:
             self._emboss_needle_executable_path = os.environ["SBL_DIR"] + \
-                                                  "/Applications/Immuno/src/protein_sequence_alignment/EMBOSS-6.6.0/emboss/needle"
+                                                  "/Third_party_libraries/EMBOSS-6.6.0/emboss/needle"
         else:
             self._emboss_needle_executable_path = enxp
         #
