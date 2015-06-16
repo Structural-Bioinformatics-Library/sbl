@@ -309,22 +309,6 @@ INLINE_SIMPLE_STRUCTS  = YES
 
 TYPEDEF_HIDES_STRUCT   = YES
 
-# The SYMBOL_CACHE_SIZE determines the size of the internal cache use to
-# determine which symbols to keep in memory and which to flush to disk.
-# When the cache is full, less often used symbols will be written to disk.
-# For small to medium size projects (<1000 input files) the default value is
-# probably good enough. For larger projects a too small cache size can cause
-# doxygen to be busy swapping symbols to and from disk most of the time
-# causing a significant performance penalty.
-# If the system has enough physical memory increasing the cache will improve the
-# performance by keeping more symbols in memory. Note that the value works on
-# a logarithmic scale so increasing the size by one will roughly double the
-# memory usage. The cache size is given by this formula:
-# 2^(16+SYMBOL_CACHE_SIZE). The valid range is 0..9, the default is 0,
-# corresponding to a cache size of 2^16 = 65536 symbols.
-
-SYMBOL_CACHE_SIZE      = 0
-
 # Similar to the SYMBOL_CACHE_SIZE the size of the symbol lookup cache can be
 # set using LOOKUP_CACHE_SIZE. This cache is used to resolve symbols given
 # their name and scope. Since this can be an expensive process and often the
@@ -1169,7 +1153,7 @@ PAPER_TYPE             = a4
 # packages that should be included in the LaTeX output.
 
 #"formulas" 
-EXTRA_PACKAGES         = comment amssymb amsmath xspace xparse "../macros-code" "../macros-SBL" "../macros-symbols"
+EXTRA_PACKAGES         = comment amssymb amsmath xspace xparse "../macros-symbols" "../macros-code" "../macros-SBL" 
 
 # The LATEX_HEADER tag can be used to specify a personal LaTeX header for
 # the generated latex document. The header should contain everything until
@@ -1309,18 +1293,6 @@ GENERATE_XML           = NO
 # put in front of it. If left blank `xml' will be used as the default path.
 
 XML_OUTPUT             = xml
-
-# The XML_SCHEMA tag can be used to specify an XML schema,
-# which can be used by a validating XML parser to check the
-# syntax of the XML files.
-
-XML_SCHEMA             =
-
-# The XML_DTD tag can be used to specify an XML DTD,
-# which can be used by a validating XML parser to check the
-# syntax of the XML files.
-
-XML_DTD                =
 
 # If the XML_PROGRAMLISTING tag is set to YES Doxygen will
 # dump the program listings (including syntax highlighting
@@ -1965,12 +1937,13 @@ ALIASES                += "palse=\sbl_ref_package{PALSE}"
 ######################################
 
 ALIASES                 += "sbl_program_options_header{1}= The main options of the program \1 are:<br/>"
+ALIASES                 += "sbl_program_option_header{1}= The main option of the program \1 is:<br/>"
 ALIASES                 += "sbl_program_option{2}=<b><tt>\1</tt></b>: \2<br/>"
 ALIASES                 += "sbl_program_option_int{2}=<b><tt>\1</tt> <em>int</em></b>: \2<br/>"
 ALIASES                 += "sbl_program_option_int{3}=<b><tt>\1</tt> <em>int(=\2)</em></b>: \3<br/>"
 ALIASES                 += "sbl_program_option_string{2}=<b><tt>\1</tt> <em>string</em></b>: \2<br/>"
 ALIASES                 += "sbl_program_option_string{3}=<b><tt>\1</tt> <em>string(=\2)</em></b>: \3<br/>"
-ALIASES                 += "sbl_applications_traits_doc_header{1}=This class defines the main types used in the modules of the workflow. It is templated by the biophysical concepts required by these modules. This design allows to use the same workflow within different biophysical contexts to make new programs. For using the workflow \1 \, one needs to define:"
+ALIASES                 += "sbl_applications_traits_doc_header{1}=This class defines the main types used in the modules of the workflow. It is templated by the \toblue{classes of the} biophysical concepts required by these modules. This design allows \old{to use the same} \toblue{thge use of the same} workflow within different biophysical contexts to make new programs. For using the workflow \1 \, one needs to define:"
 
 ##############################
 # (PUBLIC) REF TO OTHER LIBS
@@ -2014,6 +1987,18 @@ ALIASES                += "CMake{1}=<a href="http://www.cmake.org/">\1</a>"
 ALIASES                += "CMake=\CMake{CMake}"
 ALIASES                += "Doxygen{1}=<a href="http://www.stack.nl/~dimitri/doxygen">\1</a>"
 ALIASES                += "Doxygen=\Doxygen{Doxygen}"
+ALIASES                += "lxml{1}=<a href=\"http://lxml.de\">\1</a>"
+ALIASES                += "lxml=\lxml{lxml}"
+ALIASES                += "scipy{1}=<a href=\"http://www.scipy.org\">\1</a>"
+ALIASES                += "scipy=\scipy{SciPython}"
+ALIASES                += "gnuplot{1}=<a href=\"http://www.gnuplot.info\">\1</a>"
+ALIASES                += "gnuplot=\gnuplot{gnuplot}"
+ALIASES                += "gmpy{1}=<a href=\"http://www.gmpy.org\">\1</a>"
+ALIASES                += "gmpy=\gmpy{gmpy}"
+ALIASES                += "rpy{1}=<a href=\"http://rpy.sourceforge.net/rpy2/doc-2.5/html/overview.html\">\1</a>"
+ALIASES                += "rpy=\rpy{R}"
+ALIASES                += "biopython{1}=<a href=\"http://biopython.org/wiki/Main_Page\">\1</a>"
+ALIASES                += "biopython=\biopython{BioPython}"
 
 ##############################
 # (PUBLIC) LATEX LIKE ALIASES
@@ -2043,6 +2028,7 @@ ALIASES                += "tored{1}= <b class="tored">\1</b>"
 ALIASES                += "toblue{1}= <b class="toblue">\1</b>"
 ALIASES                += "togray{1}= <b class="togray">\1</b>"
 ALIASES                += "fc{1}= \sbl_begin{red}FC says: \1\sbl_end{red}"
+ALIASES                += "old{1}= <b class="strike">\1</b>"
 
 #Defines ref / label as latex style. Ideally, it puts the num of the section / fig / table, etc... 
 ALIASES                += "sbl_label{1}=\anchor \1"
@@ -2051,6 +2037,14 @@ ALIASES                += "sbl_ref{2}=\ref \1 \"\2\""
 
 #Adds a figure in HTML with a legend. The name of the figure makes its label.
 ALIASES                += "sbl_def_fig{2}=\anchor \1 \image html \"\1\" \"\2\""
+
+#put a figure in the documentation: \1 is the file name (without path,
+# should be in fig directory), \2 is the title, \3 is the label name
+# and \4 is the height (default is 500).
+ALIASES                += "sbl_begin_fig{4}=\anchor \3 <center> <table  border=\"1\" class=\"image\"> <tr><td> <IMG align=\"MIDDLE\" src=\"../fig/\1\" height=\"\4\"/></td></tr><tr><td class=\"caption\"> <b>\2</b><br/>"
+ALIASES                += "sbl_begin_fig{3}=\anchor \3 <center> <table  border=\"1\" class=\"image\"> <tr><td> <IMG align=\"MIDDLE\" src=\"../fig/\1\" height=\"500\"/></td></tr><tr><td class=\"caption\"><b>\2</b><br/>"
+ALIASES                += "sbl_end_fig=</td></tr></table></center>"
+
 
 # Latex maths
 ########################################

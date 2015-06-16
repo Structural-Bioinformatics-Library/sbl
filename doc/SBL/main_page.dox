@@ -41,7 +41,7 @@ carrying the same semantic.  </li>
      in <a href="http://www.cgal.org">CGAL, the Computational Geometry
      Algorithm Library</a>.) </li>
 
-<li> \SBLM : C++ <em> models </em> matching the C++ concepts required
+<li> \SBLM : C++ <b> models </b> matching the C++ concepts required
 to instantiate classes from \SBLC. </li>
 
 <li> \ref sbl-core-modules : a module is a black box transforming an input

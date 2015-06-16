@@ -392,7 +392,7 @@ balls, as computed in \cite akkiraju1996tsm . A certified embedding in
 <b>Step 3: Computing the Connected Component of the Boundary (CCB).</b>
 The CCB are the cycles bounding the patches.
 Given the HDS, finding all CCB of a patch requires running a Union-Find
-algorithm  \cite t-dsna-83 , which has (almost) linear complexity.
+algorithm  \cite fc:t-dsna-83 , which has (almost) linear complexity.
 
 <b>Step 4: Computing the Connected Component of Half-edges (CC).</b>
 To identify the connected components of a patch, 

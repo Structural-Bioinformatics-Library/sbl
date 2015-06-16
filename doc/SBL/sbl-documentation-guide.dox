@@ -1,7 +1,7 @@
 /**
 \page sbl-documentation-guide Documentation Guide
 
-\brief Tutorial guiding the documentation of the library.
+\brief Tutorial delineating the structure of the documentation of the library.
 
 \details
 
@@ -11,10 +11,10 @@
 \section doc-guide-intro Introduction
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-Here, you will find all the information for navigating on the
-documentation. Each section present the documentation of one of the
-main part of the library (Applications, Models and Core)\toblue{\, and then the
-composition of the reference manuals of the packages of the library}.
+In the sequel, we outline the structure of the user and reference
+manuals for each main part of the library (Applications, Models and
+Core).
+
 
 \anchor fig-doc-guide-sbl-architecture
 <center>
@@ -97,11 +97,11 @@ demonstrations are accessible from the
 \li Pre-requisites: a formal presentation of the objects manipulated, either as input
 or output
 
-\li <em>Input: Specifications and File Types</em> a description of the
+\li <b>Input: Specifications and File Types</b> a description of the
 mandatory input objects, together with the file types involved, if
 any.
 
-\li <em> Output: Specifications and File Types</em>: a description of
+\li <b> Output: Specifications and File Types</b>: a description of
 the mandatory output objects, together with the file types involved,
 if any.
 

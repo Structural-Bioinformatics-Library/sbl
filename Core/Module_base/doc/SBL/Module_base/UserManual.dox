@@ -367,7 +367,7 @@ output prefix,
 
 \li Module_base::report : for reporting the output on files.
 
-\subsection sec-application-module-base-impl-modules-base Loader Base Class
+\subsection sec-application-module-base-impl-loader-base Loader Base Class
 
 \subsection sec-application-module-base-modules-traits Module Traits
 
@@ -430,7 +430,7 @@ SBL::Modules::T_Alpha_complex_of_molecular_model_module::get_options. Note
 also that it is possible to re-implement the method SBL::Modules::T_Alpha_complex_of_molecular_model_module::get_options
 
 
-\subsection sec-application-module-base-impl-modules-base Workflow Class
+\subsection sec-application-module-base-impl-workflow Workflow Class
 
 \section sec-application-module-base-applications Writing an Application using Modules
 
