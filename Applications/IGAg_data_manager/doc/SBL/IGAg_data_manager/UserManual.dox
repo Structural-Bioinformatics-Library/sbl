@@ -40,8 +40,8 @@ IMGT-PDB files. More precisely, given an IMGT file, from the <a
 HREF="http://www.imgt.org/3Dstructure-DB/"> IMGT-3D structure
 database</a>, the ultimate goal is to identify protein complexes, each
 involving the heavy (H) and light (L) chains of an immunoglobulin
-(IG), and one ligand.  Once such a complex has been identified,
-various modeling tasks can be undertaken, such as:
+(IG), and one or more ligand(s).  Once such a complex has been
+identified, various modeling tasks can be undertaken, such as:
 
 \li Understanding which amino-acids account for the contact between the IG
 and the Ag, and dissecting these contacts into contributions from the
@@ -85,16 +85,11 @@ The following environment variables must be set:
 \li \p $IMGT_DIR: pointing to a directory containing the sub-directory 
       \p IMGT3DFlatFiles/ in which the IMGT-PDB files can be found.
 
-<<<<<<< HEAD
-
 \li \p $SBL_BIN_DIR: pointing to a directory containing the
        executables to be used (see Sections \ref sec-igagdm-using-input and
        \ref sec-igagdm-dependencies).
 
 \li \p $INTERVOR: pointing to a directory containing the executables
-=======
-\li \p $INTERVOR: pointing to a directory containing the programs
->>>>>>> develop
        from the \sbl_ref_package{Space_filling_model_interface} package, if using them (see
        Section \ref sec-igagdm-dependencies).
 
@@ -115,7 +110,7 @@ aspects:
 following sub-sections: </li>
 
 <ul>
-<li> \p ligand(s) which we call <em>ligand block</em>. It
+<li> \p Ligand(s) which we call <em>ligand block</em>. It
           usually contains the name, description and chain IDs of all
           the ligands in the file. </li>
 
@@ -147,11 +142,14 @@ following sub-sections: </li>
 \sbl_comment{%%iii--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%-}
 
 A <em>protein complex</em> or \em complex for short refers to one IG
-receptor, one H chain, one L chain and one partner which may consists
-of several chains. For example, the ligand may consist of a protein
-with two sub-units, of a protein with an ion, etc. In the latter case,
-the identification of these chains making up the complex requires a
-contact analysis, as described in section \ref sec-igagdm-algos-partners.
+receptor, one H chain, one L chain and one or more partner each
+consisting in one or several chains. For example, the ligand may
+consist of a protein with two sub-units, of a protein and a peptide,
+etc... In the case where the file contains multiple chains, the
+identification of these chains making up the complex requires a
+contact analysis, as described in section \ref
+sec-igagdm-algos-partners.
+
 The receptor is the entity formed by the H and L chains.
 
 Such a complex is the unit on which all the analyses are carried out.
@@ -207,40 +205,47 @@ and in Fig. \ref fig-exc-rel .
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 
-\refPackage{IGAg_data_manager} can be called on individual files using
+\sbl_ref_package{IGAg_data_manager} can be called on individual files using
 the -f switch followed by the file path.
 
-\sbl_ref_package{IGAg_data_manager} can be called on a file list for automatic processing (-l
-switch). In that case, the file should consist in the PDB IDs of the
-files (e.g. 1G9M) separated by line breaks. Lines starting with a "#"
-are considered as comments.
 
-
-\refPackage{IGAg_data_manager} can be called on a file list for
+\sbl_ref_package{IGAg_data_manager} can be called on a file list for
 automatic processing (-l switch). In that case, the file should
 consist in the PDB IDs of the files (e.g. 1G9M) separated by line
 breaks. Lines starting with a "#" are considered as comments. The
 files will be fetched in <code>${IMGT_DIR}/IMGT3DFlatFiles. </code>
+When known in advance, the chains forming a complex can be specified
+on the same line as the PDB ID, separated by a space (e.g. "1G9M H L
+A").
 
-\refPackage{IGAg_data_manager} can run any program on the complexes
+\sbl_ref_package{IGAg_data_manager} can run any program on the complexes
 which have been extracted from a file. For this, the user can specify
-a file path with the -s switch, which contains the commands to be
+a \em specification \em file path with the -s switch, which contains the commands to be
 executed and the following terms:
 <ul>
-<li> \<imgt_pdb_file_name\> will be replaced by the path to the IMGT-PDB
-file </li>
-<li> \<h_chain\>            will be replaced by the PDB ID of the heavy
-chain </li>
-<li> \<l_chain\>            will be replaced by the PDB ID of the light
-chain </li>
-<li> \<ag_chain\>           will be replaced by the PDB ID of the ligand
-chain(s) </li>
+<li> \<imgt_pdb_file_name\> will be replaced by the path to the IMGT-PDB file </li>
+<li> \<h_chain\>            will be replaced by the PDB ID of the heavy chain </li>
+<li> \<h_v-region_bounds\>  will be replaced by the first and last residue sequence numbers of the heavy chain's V-region</li>
+<li> \<h_cdr1_bounds\>      will be replaced by the first and last residue sequence numbers of VH CDR1</li>
+<li> \<h_cdr2_bounds\>      will be replaced by the first and last residue sequence numbers of VH CDR2</li>
+<li> \<h_cdr3_bounds\>      will be replaced by the first and last residue sequence numbers of VH CDR3</li>
+<li> \<l_chain\>            will be replaced by the PDB ID of the light chain </li>
+<li> \<l_v-region_bounds\>  will be replaced by the first and last residue sequence numbers of the light chain's V-region</li>
+<li> \<l_cdr1_bounds\>      will be replaced by the first and last residue sequence numbers of VL CDR1</li>
+<li> \<l_cdr2_bounds\>      will be replaced by the first and last residue sequence numbers of VL CDR2</li>
+<li> \<l_cdr3_bounds\>      will be replaced by the first and last residue sequence numbers of VL CDR3</li>
+<li> \<ag_chain\>           will be replaced by the PDB ID of the ligand chain(s) </li>
 </ul>
 
 Examples:
 <code>
 sbl-vorshell-bp-IGAgW-atomic.exe -f <imgt_pdb_file_name> --igH <h_chain> --igL <l_chain> --ag <ag_chain> -v -w -l
-sbl-vorpack-ABW.exe -f <imgt_pdb_file_name> -P <h_chain><l_chain> -P <ag_chain> -v -w -l 
+</code>
+<code>
+sbl-vorpack-ABW.exe -f <imgt_pdb_file_name> -P <h_chain><l_chain> -P <ag_chain> -v -w -l
+</code>
+<code>
+sbl-vorshell-bp-IGAgW-fine-grained-atomic.exe -f  <imgt_pdb_file_name> --load-chains <h_chain><l_chain><ag_chain> --igH <h_chain> --h-cdr1-bounds <h_cdr1_bounds> --h-cdr2-bounds <h_cdr2_bounds> --h-cdr3-bounds <h_cdr3_bounds> --h-v-region-bounds <h_v-region_bounds> --igL <l_chain> --l-cdr1-bounds <l_cdr1_bounds> --l-cdr2-bounds <l_cdr2_bounds> --l-cdr3-bounds <l_cdr3_bounds> --l-v-region-bounds <l_v-region_bounds> --ag <ag_chain> --hetatoms --no-boundary-shell -v -l -p 4 --volume --packing
 </code>
 
 The executables will be fetched in <code>$SBL_BIN_DIR</code>
@@ -257,9 +262,8 @@ The <b> log file</b> merely lists the individual files processed, the
 chains found in a file, and the completion status ("Successfully
 processed", "Processing failed, see the report") for each file.
 
-The log file also contains one command line per complex found, to
-study a given complex using applications from the
-\sbl_ref_package{Space_filling_model_interface} package.
+The log file also displays the commands listed in the specification as
+they were executed on the complex (after substitutions, see the previous section).
 
 \subsubsection sec-igagdm-using-output-report-file Report File
 \sbl_comment{%%iii--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%-}
@@ -329,8 +333,8 @@ It also prints the summary of exceptions raised for every file.
 <li> Section 4: global counts
 
 \li Files which passed all tests;
-\li Files having either one parsing or one post-processing exception;
-\li Files that have both.
+\li Files which triggered either one parsing or one post-processing exception;
+\li Files which triggered both.
 </li>
 </ul>
 
@@ -348,26 +352,21 @@ directory containing the visualization of the complexes with
 highlighted and colored CDRs, using <a
 HREF="http://www.ks.uiuc.edu/Research/vmd/"> Visual Molecular Dynamics</a>. 
 
-\todo the following sentence is no longer true. Waiting to see the output format of intervor, and vorshell
+<li> In the directory <tt>IGAg_data_manager_results/results_\<IMGT-PDB
+ID\>\<chains\></tt>: corresponding to the complex consisting of chains
+\<chains\> found in the file IMGT-\<IMGT-PDB ID\>.pdb.
 
-If Intervor from the \refPackage{Space_filling_model_interface}
-package has been run, the resulting interfaces are overlaid on the
-structure.</li>
-
-<li> In the directory <tt>IGAg_data_manager_results/results_IMGT-1GGI_i</tt> (Only
-if Intervor from the \sbl_ref_package{Space_filling_model_interface} package has been run):
-corresponding to the i-th complex found in the file.
-
-<li> In the directory <tt>IGAg_data_manager_results/results_\<IMGT-PDB ID\>_i</tt>:
-corresponding to the i-th complex found in the file IMGT-\<IMGT-PDB ID\>.pdb.
-
-<ul> <li> A file <tt>complex_info.txt</tt> listing various information about that complex:
-Ligand type, Species, gemline VH gene, germline JH gene, germline VL gene, germline JL gene, 
-CDRH lengths, CDRL lengths, number of atoms of the ligand, name of the ligand, label of the IG/Fab (information about the isotype and finer classification, see the <a href="http://www.imgt.org/IMGTScientificChart/SequenceDescription/IMGT3Dkeywords.html#Ipf"> IMGT scientific chart </a>).
-</li>
+<ul> <li> A file <tt>complex_info.txt</tt> listing various information
+about that complex: Ligand type, Species, gemline VH gene, germline JH
+gene, germline VL gene, germline JL gene, VH CDR lengths, VL CDR
+lengths, number of atoms of the ligand, name of the ligand, label of
+the IG/Fab (information about the isotype and finer classification,
+see the <a
+href="http://www.imgt.org/IMGTScientificChart/SequenceDescription/IMGT3Dkeywords.html#Ipf">
+IMGT scientific chart </a>), resolution.  </li>
 
 <li> All the output files of the programs which were called using the
--s switch (see Section \ref sec-igagdm-using-input) </li>
+-s switch and specification file (see Section \ref sec-igagdm-using-input) </li>
 </ul>
 </ul>
 
@@ -607,7 +606,7 @@ Fig. \ref fig-exc-rel.
 
 
 
-\subsection sec-igagdm-algos-partners Inferring Complexes within Non-Canonical Files
+\subsection sec-igagdm-algos-partners Inferring Complexes in file with multiple chains
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 When a file is not canonical, contacts between chains are used to
