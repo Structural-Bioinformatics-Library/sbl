@@ -192,7 +192,7 @@ class IMGT_analyzer(object):
         fh.write("\n")
         fh.close()
 
-    def process_with_sbl(self, ig_ag_spec, out_dir, vmd_dir, sub):
+    def process_with_sbl(self, ig_ag_spec, out_dir, vmd_dir, suf):
         # prepare the partners
         h_partner = ig_ag_spec.H_chain_id
         l_partner = ig_ag_spec.L_chain_id
@@ -213,9 +213,10 @@ class IMGT_analyzer(object):
                                   h_partner, h_cdr_bounds, h_v_region_bounds,
                                   l_partner, l_cdr_bounds, l_v_region_bounds, 
                                   ag_partner, out_dir)
+        """
         try:
             # Add Voronoi cells to the original VMD representation
-            vmd_file = os.path.basename(self.current_file).replace('.pdb', '_' + str(sub) + '.vmd')
+            vmd_file = os.path.basename(self.current_file).replace('.pdb', '_' + str(suf) + '.vmd')
 
             test_xml_instead_of_vmd = glob.glob("%s/*intervor*AgIG*interfaces*xml" % out_dir)
             return
@@ -234,6 +235,7 @@ class IMGT_analyzer(object):
         except IOError as e:
             logger.error(e)
             print(e, file=sys.stderr)
+        """
 
     ## check that the current IG_Ag_specification does not have the 
     ## same chain labels and ligand name.
@@ -287,7 +289,7 @@ class IMGT_analyzer(object):
             # prepare the output directory
             out_dir = self.global_out_dir + "/" + \
                       os.path.splitext(os.path.basename(self.current_file))[0]
-            out_dir = out_dir + "_" + str(suffix)
+            out_dir = out_dir + "_" + suffix
             
             # skip if directory exists
             if os.path.isdir(out_dir):
