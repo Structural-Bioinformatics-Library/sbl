@@ -147,6 +147,8 @@ namespace SBL
 
       typedef typename Morse_theory_based_analyzer::FT                                          FT;
 
+      typedef typename Morse_theory_based_analyzer::Persistence_diagram                         Persistence_diagram;
+
       typedef std::vector<std::pair<FT, FT> >                                                   Persistence_intervals_container;
 
       typedef typename Morse_theory_based_analyzer::Disconnectivity_forest                      Disconnectivity_forest;
@@ -838,7 +840,7 @@ namespace SBL
 	}
 
       this->m_analyzer->get_stable_manifold_partition(std::back_inserter(this->m_stable_manifold_partition));
-      this->m_analyzer->get_persistence_intervals(std::back_inserter(this->m_persistence_intervals));
+      this->m_analyzer->get_persistence_intervals(std::inserter(this->m_persistence_intervals, this->m_persistence_intervals.begin()));
 
     }
 
@@ -1003,8 +1005,11 @@ namespace SBL
       //Report histogram of persistences
       std::string out_hist_filename = prefix + "_persistence_histogram.txt";
       std::ofstream out_hist(out_hist_filename.c_str());
-      for(unsigned i = 0; i < this->m_persistence_intervals.size(); i++)
-	out_hist << (this->m_persistence_intervals[i].second - this->m_persistence_intervals[i].first) << std::endl;
+      for(typename Persistence_diagram::const_reverse_iterator it = this->m_analyzer->get_persistence_diagram().rbegin();  
+	  it != this->m_analyzer->get_persistence_diagram().rend(); it++)
+	out_hist << (this->m_analyzer->get_Morse_function_value((*it).second) - 
+		     this->m_analyzer->get_Morse_function_value((*it).first))
+		 << std::endl;
       out_hist.close();
       std::string out_filename_r = prefix + "_persistence_histogram.r";
       std::ofstream out_r(out_filename_r.c_str());
@@ -1154,11 +1159,28 @@ namespace SBL
     {	  
       std::string out_filename = prefix + "_persistence_diagram.txt";
       std::ofstream out(out_filename.c_str());
-      for(unsigned i = 0; i < this->m_persistence_intervals.size(); i++)
-	out << this->m_persistence_intervals[i].first << " " << this->m_persistence_intervals[i].second << std::endl;
+      //First plot the infinite persistent minima
+      //add infinity
+      std::vector<typename boost::graph_traits<Disconnectivity_forest>::vertex_descriptor> minima;
+      this->m_analyzer->get_infinite_persistent_critical_vertices(std::back_inserter(minima));
+      for(unsigned i = 0; i < minima.size(); i++)
+	out << this->m_analyzer->get_point(minima[i])
+	    << " infinity "
+	    << this->m_analyzer->get_Morse_function_value(minima[i])
+	    << std::endl;
+	
+      //Then plot the other minima by decreasing persistence
+      for(typename Persistence_diagram::const_reverse_iterator it = this->m_analyzer->get_persistence_diagram().rbegin();  
+	  it != this->m_analyzer->get_persistence_diagram().rend(); it++)
+	out << this->m_analyzer->get_point((*it).first)
+	    << " "
+	    << this->m_analyzer->get_Morse_function_value((*it).second)  
+	    << " "
+	    << this->m_analyzer->get_Morse_function_value((*it).first)
+	    << std::endl;
       out.close();
 
-      if(show && this->m_persistence_intervals.size() < 2)
+      if(show && this->m_analyzer->get_persistence_diagram().size() < 2)
 	{
 	  std::cerr << "Warning: less than two persistence intervals in the diagram, no diagram will be shown" << std::endl;
 	  return;
@@ -1171,7 +1193,7 @@ namespace SBL
 	  out_plot << "set nokey" << std::endl;
 	  out_plot << "set terminal pdf" << std::endl;
 	  out_plot << "set output \"" << prefix << "_persistence_diagram.pdf\"" << std::endl;
-	  out_plot << "plot \"" << out_filename << "\" notitle" << std::endl;
+	  out_plot << "plot \"" << out_filename << "\"using 2:3 notitle" << std::endl;
 	  out_plot << "set terminal pdf" << std::endl;
 	  out_plot << "set output \"" << prefix << "_persistence_diagram.pdf\"" << std::endl;
 	  out_plot << "minr = GPVAL_DATA_X_MIN" << std::endl;
@@ -1190,7 +1212,7 @@ namespace SBL
 	  out_plot << "set nokey" << std::endl;
 	  out_plot << "set terminal pdf" << std::endl;
 	  out_plot << "set output '/dev/null'" << std::endl;
-	  out_plot << "plot \"" << out_filename << "\" notitle" << std::endl;
+	  out_plot << "plot \"" << out_filename << "\"using 2:3 notitle" << std::endl;
 	  out_plot << "minr = GPVAL_DATA_X_MIN" << std::endl;
 	  out_plot << "if(GPVAL_DATA_X_MIN > GPVAL_DATA_Y_MIN) minr = GPVAL_DATA_Y_MIN" << std::endl;
 	  out_plot << "maxr = GPVAL_DATA_X_MAX" << std::endl;

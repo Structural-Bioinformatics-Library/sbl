@@ -16,23 +16,26 @@ solvent accessible model.} */
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 Surface areas and volumes of molecular models are fundamental
-quantities in structural bioinformatics, two models widely used being
-van der Waals and \sbl_ref{def-SAS-model, solvent accessible models}. These
-two models being defined as a union of balls, the applications of \vorlumepack
-computes the surface area and the volume of a model defined by a union
-of balls. The underlying algorithm partitions the volume into the
-restrictions of the balls to their respective Voronoi cells 
-\cite ckl-cvub-11 , exploiting properties of the \sbl_eql{\alpha}-complex of the
-balls. Two points need to be stressed.
+quantities in structural bioinformatics\old{, two models widely used
+being van der Waals and} \toblue{. Two widely used models are the van
+der Waals model and the} \sbl_ref{def-SAS-model, solvent accessible models}. 
+\old{These two models being defined as a union of balls, the
+applications} \toblue{The programs} of \vorlumepack compute the
+surface area and the volume of a model defined by a union of balls
+\toblue{, following the two aforementioned models}. The underlying
+algorithm partitions the volume into the restrictions of the balls to
+their respective Voronoi cells \cite ckl-cvub-11 , exploiting
+properties of the \sbl_eql{\alpha}-complex of the balls. Two points
+need to be stressed.
 
-The surface area and volume computations are numerically challenging,
+\old{The surface} \toblue{Surface} area and volume computations are numerically challenging,
 due to the geometric constructions involved (see
 \sbl_ref{def-robust-geometric-software}).  Unlike all previous
 approaches which have systematically used fixed precision floating
-point (FP) calculations, applications of \vorlumepack advanced numerics (interval
+point (FP) calculations, programs of \vorlumepack \toblue{use} advanced numerics (interval
 arithmetic and calculations on degree two algebraic numbers) to \em
-certify the surface areas and volumes reported. That is, any results
-is returned in the form of an interval of FP numbers, which is
+certify the surface areas and volumes reported. That is, \old{any} \toblue{all} results
+\old{is} \toblue{are} returned in the form of an interval of FP numbers, which is
 certified to contain the true result. This strategy has been used to
 shown that (i) calculations based solely on FP numbers systematically
 incur errors --- of typically 20\%, and (ii) that the running time
@@ -58,23 +61,13 @@ cavities are returned -- see package \sbl_ref_package{Union_of_balls_surface_vol
 
 \li Computation of the volume of the cavities, if any -- see package \sbl_ref_package{Union_of_balls_surface_volume_3}.
 
+\sbl_begin_fig{vorlume-restrictions.jpg, A union of five balls in 3D., fig-vorlume-restrictions}
 
-\anchor fig-vorlume-restrictions
-<center>
-<table  border="1" class="image">
-<tr><td>
-<IMG align="MIDDLE" src="../fig/vorlume-restrictions.jpg" height="300"/>
-</td></tr>
-<tr><td class="caption"> 
-
-<b> A union of five balls in 3D.</b>
 This union decomposes into five restrictions, each bounded by
 spherical caps and planar faces. The 1-skeleton of the restrictions
 are represented by green curves.
 
-</td></tr>
-</table>
-</center>
+\sbl_end_fig
 
 
 \section sec-using-vorlume Using Vorlume: Computing Surface Area and Volume of a Family of 3D Balls
@@ -167,7 +160,7 @@ The option <em>-E</em> switches to a computation mode using an exact
 representation for the intersection points on the boundary of the
 union of balls -- instead of using a representation based on interval
 arithmetic. This results in more precise surface areas and volumes,
-but a more time consuming computation.
+but a more time consuming computation -- \toblue{see package \sbl_ref_package{Union_of_balls_surface_volume_3} for more details.}
 \sbl_end{remark}
 
 \anchor table-vorlume-txt-input-files
@@ -194,7 +187,7 @@ digits, (one can switch to the interval representation with the option
 using \sbl_ref_package{PALSE}. An example of serialization is available in the
  user manual of \sbl_ref_package{Hierarchical_serialization}.
 
-The sum of all volumes and areas are also dumped on the log, together
+The sum of all volumes and areas are also \old{dumped on} \toblue{recorded into} the log, together
 with a number of statistics (the number of simplices in the underlying
 triangulation, the number of faces on the boundary of the union of
 balls, the Betti numbers, etc..).
@@ -234,7 +227,7 @@ is referred to section \ref sec-vorlume-using-prereq.
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 The main input of \latex{\vorlumeEP} is a molecular structure loaded from
-a PDB file. In such a case, the ESBTL library is used for deducing the
+a PDB file. In \old{such a} \toblue{this} case, the ESBTL library is used for deducing the
 set of balls corresponding to the molecule. Various options are
 available for tunning the set of balls representing the molecule (see
 the class SBL::Models::T_PDB_file_loader). Note that a default radius
@@ -289,10 +282,16 @@ classified by particle.
 \section sec-volume-code-workflow Programmer's Workflow
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-The applications of \vorlumepack described above are based upon generic C++
+The applications of \vorlumepack described above are based \old{upon} \toblue{on} generic C++
 classes, so that additional versions can easily be developed.
 
-In order to derive such versions, there are two important ingredients, that are the workflow class, and its traits class.
+In order to derive such versions, there are two important ingredients \old{, that are the workflow class, and its traits class} \toblue{: the workflow class and the traits class}.
+
+\subsection sec-vorlume-code-workflow-traits The Traits Class
+
+T_Space_filling_model_surface_volume_traits:
+
+\copydetails T_Space_filling_model_surface_volume_traits
 
 \subsection sec-vorlume-code-workflow-class The Workflow Class
 
@@ -301,12 +300,6 @@ T_Space_filling_model_surface_volume_workflow:
 \anchor fig-vorlume-workflow 
 
 \dotfile "sbl-vorlume-pdb__workflow.dot" 
-
-\subsection sec-vorlume-code-workflow-traits The Traits Class
-
-T_Space_filling_model_surface_volume_traits:
-
-\copydetails T_Space_filling_model_surface_volume_traits
 
 
 \sbl_end_package_user_manual{Space_filling_model_surface_volume}

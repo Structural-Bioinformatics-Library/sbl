@@ -54,27 +54,27 @@ the library.
 
 \subsection devel-for-sbl-notations-component Components
 
-In C++, a \em component is a set of C++ classes. It is represented by
-a <em> physical interface </em> (ideally one file .hpp) and possibly a
-<em> physical definition </em> (ideally one file .cpp). A component is
-said \em generic when it has no physical definition (as we shall see,
+In C++, a <b> component </b> is a set of C++ classes. It is represented by
+a <b> physical interface </b> (ideally one file .hpp) and possibly a
+<b> physical definition </b> (ideally one file .cpp). A component is
+said <b> generic </b> when it has no physical definition (as we shall see,
 it is the case for all components that can be found in \SBLC and \SBLM
 libraries).
 
 \subsection devel-for-sbl-notations-dependency Dependencies
 
-A \em dependency of a component C is a component D that has to be
+A <b> dependency </b> of a component C is a component D that has to be
 defined before any definition of the component C. We distinguish two
-kind of dependencies: the \em internal dependencies refer to
-components defined in \SBL, and the \em external dependencies refer
+kind of dependencies: the <b> internal dependencies </b> refer to
+components defined in \SBL, and the <b> external dependencies </b> refer
 to components defined outside of \SBL . Assuming that dependencies
-are a-cyclic, a component C has a <em> dependency level </em>
+are a-cyclic, a component C has a <b> dependency level </b>
 representing the depth of internal dependence of C. It is computed as
 follows: if there is no internal dependency, it is 0; otherwise, it is
 one plus the highest dependency level of its internal dependencies.
 
-When a component C includes all its dependencies, C is said <em>
-self-contained </em>. All components defined in \SBL are
+When a component C includes all its dependencies, C is said <b>
+self-contained </b>. All components defined in \SBL are
 self-contained.
 
 \subsection devel-for-sbl-notations-concepts C++ concepts and C++ models
@@ -99,18 +99,18 @@ first word, and all words are separated by an underscore.
 \subsection devel-for-sbl-notations-template Templates
 
 Components of the \SBLC library are designed so as to be generic: we
-use the template paradigm. Each template class has <em> template
-parameters </em>, that are C++ concepts used in the template class. We
+use the template paradigm. Each template class has <b> template
+parameters </b>, that are C++ concepts used in the template class. We
 distinguish two types of template parameters:
 
-\li the \em internal type. For such a type, at least one C++ model is
+\li the <b> internal type </b>. For such a type, at least one C++ model is
  defined in the component itself or in a dependency of this component,
  and a default C++ model is always provided. For example \b
  SequenceContainer is a C++ concept for a container that will be used for
  storing the data in a template class, and the C++ model \b std::vector
  from the STL may be used as the default C++ model.
 
-\li the \em external type. For such a type, no C++ model is provided ---
+\li the <b> external type </b>. For such a type, no C++ model is provided ---
 neither in the component nor in a dependency of this component.  As
 opposed to the internal type, no default C++ model is provided since these
 types are application dependent. For example, the external types of
@@ -128,11 +128,11 @@ template parameter is set as that of a C++ concept.
 
 \subsection devel-for-sbl-notations-package Packages
 
-A \em package is an ensemble of components, C++ main source files and
+A <b> package </b> is an ensemble of components, C++ main source files and
 plugins aiming to solve a well-defined problem. As for components, a
-package has <em> dependencies </em> (i.e packages containing
-dependencies of components of this package) and is <em> self-contained
-</em>.
+package has <b> dependencies </b> (i.e packages containing
+dependencies of components of this package) and is <b> self-contained
+</b>.
 
 The following comments are in order about the packages found in the various sections of the libraries:
 
@@ -610,7 +610,7 @@ the  corresponding package.
 
 In developing components, the following principles have been used:
 
-\li <em> component macro </em>: the physical interface of each
+\li <b> component macro </b>: the physical interface of each
   component starts with a macro identifying the component, ensuring to
   include each component once. The macro is the name of the file
   containing the component with capitals, and all characters that are
@@ -618,42 +618,42 @@ In developing components, the following principles have been used:
   suffixed by the name of the section (and of the part if the section
   is \SBLC)
 
-\li <em> file header </em>: after the definition of the component
+\li <b> file header </b>: after the definition of the component
   macro, the physical interface of each component starts with a header
   with the license followed by a doxygen comment describing the file
   (file name, authors, brief description of the component, dependency
   levels, internal and external dependencies)
 
-\li <em> include guards </em>: each file included in a component are
+\li <b> include guards </b>: each file included in a component are
   surrounded by a \b ifndef, \b endif directive, where the name of the
   macro is the name of the file with capitals, and all characters that
   are not alpha-numerical are replace by an underscore. The role of
   includes guards is double: not including a header file twice, and
   saving compilation time.
 
-\li <em> list of classes </em>: after the \b include directives, the
+\li <b> list of classes </b>: after the \b include directives, the
   list of all classes and structures defined in the component are
   listed.  This allows to have a quick overview of the elements of the
   component, and to use independently all the elements defined in the
   component.
 
-\li <em> attribute names </em>: the name of all the non-static
+\li <b> attribute names </b>: the name of all the non-static
   attributes are prefixed by m_; the name of all the static attributes
   that are not constant are prefixed by s_; the name of all the
   const-static attributes are written with capitals.
 
-\li <em> code organization</em> In a given class, functionalities are
+\li <b> code organization</b> In a given class, functionalities are
 grouped semantically -- all functions concerned with the same data
 members are grouped together. Moreover, in such a <b> section</b>,
 trival functions appear before non trivial ones. The latter are
 targetted by unit tests, see below.
 
-\li <em> declaration before definition </em>: all the methods of a
+\li <b> declaration before definition </b>: all the methods of a
 class are defined at the end of the file, in a section called
 implementation. The separation declaration vs implementation allows a
 quick overview of the features provided by the class.
 
-\li <em> doxygen documentation </em>: we use doxygen for documenting
+\li <b> doxygen documentation </b>: we use doxygen for documenting
   the code. See section \ref subsec-package-doc for more details.
 
 
@@ -672,7 +672,7 @@ which all managers are inherited.
 
 In developing the applications of packages in \SBLA, the following principles have been used:
 
-\li <em> traits and manager classes </em>: each application has a
+\li <b> traits and manager classes </b>: each application has a
   traits class defining the types used in the application, and a
   manager providing the methods for reading command-line input and
   running the application following the input. 
@@ -693,7 +693,7 @@ In developing the applications of packages in \SBLA, the following principles ha
   The classes should be named with the application name suffixed by
   "_traits" for the traits class and "_manager" for the manager class.
 
-\li <em> minimal cpp files </em>: each application has a number of
+\li <b> minimal cpp files </b>: each application has a number of
   .cpp files corresponding to different versions of the
   application. These .cpp files should only instantiate the traits and
   manager classes of the application, and run the manager in its main

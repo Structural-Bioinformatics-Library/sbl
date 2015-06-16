@@ -4,27 +4,25 @@ body {
 	counter-reset: definition;
 	counter-reset: problem;
 	counter-reset: equation;
+	counter-reset: figure;
+        counter-reset: section; 
+        counter-reset: sub-section; 
+        counter-reset: sub-sub-section; 
 }
 
-b.tored {
+.tored {
         color: red;
 	font-weight: bold;
 }
 
-b.toblue {
+.toblue {
         color: blue;
 	font-weight: bold;
 }
 
-b.togray {
+.togray {
         color: gray;
 	font-weight: bold;
-}
-
-div {
-        counter-reset: section; 
-        counter-reset: sub-section; 
-        counter-reset: sub-sub-section; 
 }
 
 /* @group Heading Levels */
@@ -36,7 +34,7 @@ h1 {
 }
 
 h1 a.anchor:before  { 
-        content: counter(section) "."; 
+    content: counter(section) ".";
 } 
 
 h2 {
@@ -60,94 +58,107 @@ h3 {
 
 /* latex like environments */
 
-div.red {
+.red {
         color: red;
 	font-weight: bold;
 }
 
-div.blue {
+.blue {
         color: blue;
 	font-weight: bold;
 }
 
-div.gray {
+.gray {
         color: gray;
 	font-weight: bold;
 }
 
-div.comment {
+.comment {
         display: none
 }
 
-div.definition {
+.definition {
         counter-increment: definition;
 	font-weight: italic;
 	background-color: silver;
 }
 
-div.definition:before {
+.definition:before {
 	font-weight: bold;
 	text-decoration: underline;
 	content: "Definition " counter(definition) ".";
 }
 
-div.example {
+.example {
         counter-increment: example;
 	font-weight: italic;
 	background-color: silver;
 }
 
-div.example:before {
+.example:before {
 	font-weight: bold;
 	text-decoration: underline;
 	content: "Example " counter(example) ".";
 }
 
-div.remark {
+.remark {
         counter-increment: remark;
 	font-weight: italic;
 	background-color: silver;
 }
 
-div.remark:before {
+.remark:before {
 	font-weight: bold;
 	text-decoration: underline;
 	content: "Remark " counter(remark) ".";
 }
 
 
-div.problem {
+.problem {
         counter-increment: problem;
 	font-weight: italic;
 	background-color: silver;
 }
 
-div.problem:before {
+.problem:before {
 	font-weight: bold;
 	text-decoration: underline;
 	content: "Problem " counter(problem) ".";
 }
 
 
-div.equation {
+.equation {
         counter-increment: equation;
 	font-weight: italic;
 	background-color: silver;
 }
 
-div.equation:before {
+.equation:before {
 	font-weight: bold;
 	text-decoration: underline;
 	content: "Equation " counter(equation) ".";
 }
 
-div.options {
+.options {
 	font-weight: italic;
 	background-color: silver;
 }
 
-div.options:before {
+.options:before {
 	font-weight: bold;
 	text-decoration: underline;
 	content: "Program Options:";
+}
+
+.caption{
+    counter-increment :figure;
+}
+
+.caption:before{
+    content: "Fig. " counter(figure)
+}
+
+
+b.strike{
+    text-decoration:line-through;
 }

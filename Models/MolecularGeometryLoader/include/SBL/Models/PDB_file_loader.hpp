@@ -85,7 +85,7 @@ namespace SBL
     //etc..., occupancy less than 1, etc...)
 
     //List of classes
-    template <class ESBTLMolecularSystem, class PDBLineSelector, class PDBLineFormat>
+    template <class ESBTLMolecularSystem, class PDBLineFormat>
     class T_PDB_file_loader;
 
     /**
@@ -107,6 +107,17 @@ namespace SBL
        \li if several models of the structure coexist\, which one do we consider.
 
 
+
+       \toblue{the following should be move in PDB loader ???}
+
+       \sbl_begin{blue}
+       Important Note about hetero atoms: When dealing with hetero
+       atoms\, these ones may be associated to a chain. If the chain is
+       associated to a partner\, these hetero atoms will be also associated to
+       this partner.
+       \sbl_end{blue}
+
+
        \sbl_begin{red}fc: this is misplaced: loaders??? also mention
        loading/no loading for H and W atoms/ molecules\sbl_end{red}
 
@@ -122,13 +133,10 @@ namespace SBL
        
        \tparam ESBTLMolecularSystem Representation of a molecular system in ESBTL (default is ESBTL::Default_system)
 
-       \tparam PDBLineSelector Predicate for selecting in which system an atom will be included (default is ESBTL::PDB_line_selector_chain)
-
        \tparam PDBLineFormat Format of a line in a PDB file\, determining wether a field of a line is mandatory or not (default is ESBTL::PDB::Line_format<>)
        }
     */
     template <class ESBTLMolecularSystem = ESBTL::Molecular_system<ESBTL::Default_system_items, ESBTL::CGAL::EPIC_kernel_with_atom::Point_3>, 
-	      class PDBLineSelector = ESBTL::PDB_line_selector_chain, 
 	      class PDBLineFormat = ESBTL::PDB::Line_format<> >
     class T_PDB_file_loader : public SBL::IO::Loader_base
     {
@@ -137,7 +145,7 @@ namespace SBL
 
     public:
   
-      typedef T_PDB_file_loader<ESBTLMolecularSystem, PDBLineSelector, PDBLineFormat>  Self;
+      typedef T_PDB_file_loader<ESBTLMolecularSystem, PDBLineFormat>  Self;
 
       typedef SBL::IO::Loader_base                                                     Base;
 
@@ -374,8 +382,8 @@ namespace SBL
 
     //! \cond INTERNAL_PUBLIC_METHODS
 
-    template <class ESBTLMolecularSystem, class PDBLineSelector, class PDBLineFormat>
-    struct T_PDB_file_loader<ESBTLMolecularSystem, PDBLineSelector, PDBLineFormat>::
+    template <class ESBTLMolecularSystem, class PDBLineFormat>
+    struct T_PDB_file_loader<ESBTLMolecularSystem, PDBLineFormat>::
       Is_loaded_atom
     {
       bool m_no_load_water;
@@ -432,45 +440,45 @@ namespace SBL
 
     };//end struct Is_loaded_atom
 
-    template <class ESBTLMolecularSystem, class PDBLineSelector, class PDBLineFormat>
-    std::vector<std::string> T_PDB_file_loader<ESBTLMolecularSystem, PDBLineSelector, PDBLineFormat>::s_file_names;
+    template <class ESBTLMolecularSystem, class PDBLineFormat>
+    std::vector<std::string> T_PDB_file_loader<ESBTLMolecularSystem, PDBLineFormat>::s_file_names;
 
-    template <class ESBTLMolecularSystem, class PDBLineSelector, class PDBLineFormat>
-    std::string T_PDB_file_loader<ESBTLMolecularSystem, PDBLineSelector, PDBLineFormat>::s_file_name_list = "";
+    template <class ESBTLMolecularSystem, class PDBLineFormat>
+    std::string T_PDB_file_loader<ESBTLMolecularSystem, PDBLineFormat>::s_file_name_list = "";
 
-    template <class ESBTLMolecularSystem, class PDBLineSelector, class PDBLineFormat>
-    bool T_PDB_file_loader<ESBTLMolecularSystem, PDBLineSelector, PDBLineFormat>::s_no_load_water = false;
+    template <class ESBTLMolecularSystem, class PDBLineFormat>
+    bool T_PDB_file_loader<ESBTLMolecularSystem, PDBLineFormat>::s_no_load_water = false;
 
-    template <class ESBTLMolecularSystem, class PDBLineSelector, class PDBLineFormat>
-    bool T_PDB_file_loader<ESBTLMolecularSystem, PDBLineSelector, PDBLineFormat>::s_load_hetatms = false;
+    template <class ESBTLMolecularSystem, class PDBLineFormat>
+    bool T_PDB_file_loader<ESBTLMolecularSystem, PDBLineFormat>::s_load_hetatms = false;
 
-    template <class ESBTLMolecularSystem, class PDBLineSelector, class PDBLineFormat>
-    bool T_PDB_file_loader<ESBTLMolecularSystem, PDBLineSelector, PDBLineFormat>::s_load_hydrogens = false;
+    template <class ESBTLMolecularSystem, class PDBLineFormat>
+    bool T_PDB_file_loader<ESBTLMolecularSystem, PDBLineFormat>::s_load_hydrogens = false;
 
-    template <class ESBTLMolecularSystem, class PDBLineSelector, class PDBLineFormat>
-    char T_PDB_file_loader<ESBTLMolecularSystem, PDBLineSelector, PDBLineFormat>::s_alternate_selected = ' ';
+    template <class ESBTLMolecularSystem, class PDBLineFormat>
+    char T_PDB_file_loader<ESBTLMolecularSystem, PDBLineFormat>::s_alternate_selected = ' ';
 
-    template <class ESBTLMolecularSystem, class PDBLineSelector, class PDBLineFormat>
-    unsigned T_PDB_file_loader<ESBTLMolecularSystem, PDBLineSelector, PDBLineFormat>::s_occupancy_mode = 2;
+    template <class ESBTLMolecularSystem, class PDBLineFormat>
+    unsigned T_PDB_file_loader<ESBTLMolecularSystem, PDBLineFormat>::s_occupancy_mode = 2;
 
-    template <class ESBTLMolecularSystem, class PDBLineSelector, class PDBLineFormat>
-    double T_PDB_file_loader<ESBTLMolecularSystem, PDBLineSelector, PDBLineFormat>::s_water_B_factor_limit = 80;
+    template <class ESBTLMolecularSystem, class PDBLineFormat>
+    double T_PDB_file_loader<ESBTLMolecularSystem, PDBLineFormat>::s_water_B_factor_limit = 80;
 
-    template <class ESBTLMolecularSystem, class PDBLineSelector, class PDBLineFormat>
-    unsigned T_PDB_file_loader<ESBTLMolecularSystem, PDBLineSelector, PDBLineFormat>::s_model_number = 1;
+    template <class ESBTLMolecularSystem, class PDBLineFormat>
+    unsigned T_PDB_file_loader<ESBTLMolecularSystem, PDBLineFormat>::s_model_number = 1;
 
-    template <class ESBTLMolecularSystem, class PDBLineSelector, class PDBLineFormat>
-    std::vector<std::string> T_PDB_file_loader<ESBTLMolecularSystem, PDBLineSelector, PDBLineFormat>::s_loaded_chains;
+    template <class ESBTLMolecularSystem, class PDBLineFormat>
+    std::vector<std::string> T_PDB_file_loader<ESBTLMolecularSystem, PDBLineFormat>::s_loaded_chains;
 
-    template <class ESBTLMolecularSystem, class PDBLineSelector, class PDBLineFormat>
-    T_PDB_file_loader<ESBTLMolecularSystem, PDBLineSelector, PDBLineFormat>::
+    template <class ESBTLMolecularSystem, class PDBLineFormat>
+    T_PDB_file_loader<ESBTLMolecularSystem, PDBLineFormat>::
     T_PDB_file_loader(void)
       : Base()
     {
     }
 
-    template <class ESBTLMolecularSystem, class PDBLineSelector, class PDBLineFormat>
-    T_PDB_file_loader<ESBTLMolecularSystem, PDBLineSelector, PDBLineFormat>::
+    template <class ESBTLMolecularSystem, class PDBLineFormat>
+    T_PDB_file_loader<ESBTLMolecularSystem, PDBLineFormat>::
     ~T_PDB_file_loader(void)
     {
       for(unsigned i = 0; i < this->m_systems.size(); i++)
@@ -480,33 +488,33 @@ namespace SBL
 
     //! \endcond
 
-    template <class ESBTLMolecularSystem, class PDBLineSelector, class PDBLineFormat>
+    template <class ESBTLMolecularSystem, class PDBLineFormat>
     unsigned
-    T_PDB_file_loader<ESBTLMolecularSystem, PDBLineSelector, PDBLineFormat>::
+    T_PDB_file_loader<ESBTLMolecularSystem, PDBLineFormat>::
     get_model_number(void)
     {
       return Self::s_model_number;
     }
 
-    template <class ESBTLMolecularSystem, class PDBLineSelector, class PDBLineFormat>
+    template <class ESBTLMolecularSystem, class PDBLineFormat>
     bool
-    T_PDB_file_loader<ESBTLMolecularSystem, PDBLineSelector, PDBLineFormat>::
+    T_PDB_file_loader<ESBTLMolecularSystem, PDBLineFormat>::
     is_loaded_water(void)
     {
       return !Self::s_no_load_water;
     }
 
-    template <class ESBTLMolecularSystem, class PDBLineSelector, class PDBLineFormat>
+    template <class ESBTLMolecularSystem, class PDBLineFormat>
     bool
-    T_PDB_file_loader<ESBTLMolecularSystem, PDBLineSelector, PDBLineFormat>::
+    T_PDB_file_loader<ESBTLMolecularSystem, PDBLineFormat>::
     is_loaded_hydrogen(void)
     {
       return Self::s_load_hydrogens;
     }
 
-    template <class ESBTLMolecularSystem, class PDBLineSelector, class PDBLineFormat>
+    template <class ESBTLMolecularSystem, class PDBLineFormat>
     std::string
-    T_PDB_file_loader<ESBTLMolecularSystem, PDBLineSelector, PDBLineFormat>::
+    T_PDB_file_loader<ESBTLMolecularSystem, PDBLineFormat>::
     get_loaded_chains(void)
     {
       if(Self::s_loaded_chains.empty())
@@ -515,9 +523,9 @@ namespace SBL
 	return Self::s_loaded_chains[0];
     }
 
-    template <class ESBTLMolecularSystem, class PDBLineSelector, class PDBLineFormat>
+    template <class ESBTLMolecularSystem, class PDBLineFormat>
     std::string
-    T_PDB_file_loader<ESBTLMolecularSystem, PDBLineSelector, PDBLineFormat>::
+    T_PDB_file_loader<ESBTLMolecularSystem, PDBLineFormat>::
     get_loaded_chains(unsigned i)
     {
       assert(Self::s_loaded_chains.empty() || i < Self::s_loaded_chains.size());
@@ -527,9 +535,9 @@ namespace SBL
 	return Self::s_loaded_chains[i];
     }
 
-    template <class ESBTLMolecularSystem, class PDBLineSelector, class PDBLineFormat>
+    template <class ESBTLMolecularSystem, class PDBLineFormat>
     const std::string&
-    T_PDB_file_loader<ESBTLMolecularSystem, PDBLineSelector, PDBLineFormat>::
+    T_PDB_file_loader<ESBTLMolecularSystem, PDBLineFormat>::
     get_input_file_name(void)
     {
       if(Self::s_file_name_list.compare("") != 0)
@@ -541,78 +549,78 @@ namespace SBL
 	}
     }
 
-    template <class ESBTLMolecularSystem, class PDBLineSelector, class PDBLineFormat>
+    template <class ESBTLMolecularSystem, class PDBLineFormat>
     const std::string&
-    T_PDB_file_loader<ESBTLMolecularSystem, PDBLineSelector, PDBLineFormat>::
+    T_PDB_file_loader<ESBTLMolecularSystem, PDBLineFormat>::
     get_input_file_name(unsigned i)
     {
       assert(i < Self::s_file_names.size());
       return Self::s_file_names[i];
     }
 
-    template <class ESBTLMolecularSystem, class PDBLineSelector, class PDBLineFormat>
+    template <class ESBTLMolecularSystem, class PDBLineFormat>
     void
-    T_PDB_file_loader<ESBTLMolecularSystem, PDBLineSelector, PDBLineFormat>::
+    T_PDB_file_loader<ESBTLMolecularSystem, PDBLineFormat>::
     add_input_file_name(const std::string& file_name)
     {
       Self::s_file_names.push_back(file_name);
     }
 
-    template <class ESBTLMolecularSystem, class PDBLineSelector, class PDBLineFormat>
+    template <class ESBTLMolecularSystem, class PDBLineFormat>
     unsigned
-    T_PDB_file_loader<ESBTLMolecularSystem, PDBLineSelector, PDBLineFormat>::
+    T_PDB_file_loader<ESBTLMolecularSystem, PDBLineFormat>::
     get_number_of_loaded_geometric_models(void)const
     {
       return this->m_systems.size();
     }
 
-    template <class ESBTLMolecularSystem, class PDBLineSelector, class PDBLineFormat>
-    const typename T_PDB_file_loader<ESBTLMolecularSystem, PDBLineSelector, PDBLineFormat>::Molecular_geometric_model&
-    T_PDB_file_loader<ESBTLMolecularSystem, PDBLineSelector, PDBLineFormat>::
+    template <class ESBTLMolecularSystem, class PDBLineFormat>
+    const typename T_PDB_file_loader<ESBTLMolecularSystem, PDBLineFormat>::Molecular_geometric_model&
+    T_PDB_file_loader<ESBTLMolecularSystem, PDBLineFormat>::
     get_geometric_model(unsigned i)const
     {
       assert(i < this->get_number_of_loaded_geometric_models());
       return (*this->m_systems[i])[0].get_or_create_model(Self::get_model_number());
     }
 
-    template <class ESBTLMolecularSystem, class PDBLineSelector, class PDBLineFormat>
-    typename T_PDB_file_loader<ESBTLMolecularSystem, PDBLineSelector, PDBLineFormat>::Molecular_geometric_model&
-    T_PDB_file_loader<ESBTLMolecularSystem, PDBLineSelector, PDBLineFormat>::
+    template <class ESBTLMolecularSystem, class PDBLineFormat>
+    typename T_PDB_file_loader<ESBTLMolecularSystem, PDBLineFormat>::Molecular_geometric_model&
+    T_PDB_file_loader<ESBTLMolecularSystem, PDBLineFormat>::
     get_geometric_model(unsigned i)
     {
       assert(i < this->get_number_of_loaded_geometric_models());
       return (*this->m_systems[i])[0].get_or_create_model(Self::get_model_number());
     }
 
-    template <class ESBTLMolecularSystem, class PDBLineSelector, class PDBLineFormat>
-    const typename T_PDB_file_loader<ESBTLMolecularSystem, PDBLineSelector, PDBLineFormat>::Molecular_geometric_model&
-    T_PDB_file_loader<ESBTLMolecularSystem, PDBLineSelector, PDBLineFormat>::
+    template <class ESBTLMolecularSystem, class PDBLineFormat>
+    const typename T_PDB_file_loader<ESBTLMolecularSystem, PDBLineFormat>::Molecular_geometric_model&
+    T_PDB_file_loader<ESBTLMolecularSystem, PDBLineFormat>::
     get_geometric_model(void)const
     {
       assert(this->get_number_of_loaded_geometric_models() == 1);
       return (*this->m_systems.front())[0].get_or_create_model(Self::get_model_number());
     }
 
-    template <class ESBTLMolecularSystem, class PDBLineSelector, class PDBLineFormat>
-    typename T_PDB_file_loader<ESBTLMolecularSystem, PDBLineSelector, PDBLineFormat>::Molecular_geometric_model&
-    T_PDB_file_loader<ESBTLMolecularSystem, PDBLineSelector, PDBLineFormat>::
+    template <class ESBTLMolecularSystem, class PDBLineFormat>
+    typename T_PDB_file_loader<ESBTLMolecularSystem, PDBLineFormat>::Molecular_geometric_model&
+    T_PDB_file_loader<ESBTLMolecularSystem, PDBLineFormat>::
     get_geometric_model(void)
     {
       assert(this->get_number_of_loaded_geometric_models() == 1);
       return (*this->m_systems.front())[0].get_or_create_model(Self::get_model_number());
     }
 
-    template <class ESBTLMolecularSystem, class PDBLineSelector, class PDBLineFormat>
+    template <class ESBTLMolecularSystem, class PDBLineFormat>
     void
-    T_PDB_file_loader<ESBTLMolecularSystem, PDBLineSelector, PDBLineFormat>::
+    T_PDB_file_loader<ESBTLMolecularSystem, PDBLineFormat>::
     set_loaded_water(bool b)
     {
       Self::s_no_load_water = !b;
     }
 
-    template <class ESBTLMolecularSystem, class PDBLineSelector, class PDBLineFormat>
+    template <class ESBTLMolecularSystem, class PDBLineFormat>
     boost::program_options::options_description
-    T_PDB_file_loader<ESBTLMolecularSystem, PDBLineSelector, PDBLineFormat>::
+    T_PDB_file_loader<ESBTLMolecularSystem, PDBLineFormat>::
     add_options(void)const
     {
       boost::program_options::options_description options("PDB loader");
@@ -660,9 +668,9 @@ namespace SBL
       return options;
     }
 
-    template <class ESBTLMolecularSystem, class PDBLineSelector, class PDBLineFormat>
+    template <class ESBTLMolecularSystem, class PDBLineFormat>
     bool
-    T_PDB_file_loader<ESBTLMolecularSystem, PDBLineSelector, PDBLineFormat>::
+    T_PDB_file_loader<ESBTLMolecularSystem, PDBLineFormat>::
     load(bool verbose, std::ostream& out)
     {
       std::string message;
@@ -682,9 +690,9 @@ namespace SBL
       return true;
     }
 
-    template <class ESBTLMolecularSystem, class PDBLineSelector, class PDBLineFormat>
+    template <class ESBTLMolecularSystem, class PDBLineFormat>
     bool
-    T_PDB_file_loader<ESBTLMolecularSystem, PDBLineSelector, PDBLineFormat>::
+    T_PDB_file_loader<ESBTLMolecularSystem, PDBLineFormat>::
     check_options(std::string& message)const
     {
       std::ostringstream oss;
@@ -739,9 +747,9 @@ namespace SBL
       return true;
     }
 
-    template <class ESBTLMolecularSystem, class PDBLineSelector, class PDBLineFormat>
+    template <class ESBTLMolecularSystem, class PDBLineFormat>
     std::string
-    T_PDB_file_loader<ESBTLMolecularSystem, PDBLineSelector, PDBLineFormat>::
+    T_PDB_file_loader<ESBTLMolecularSystem, PDBLineFormat>::
     get_output_prefix(const std::string& file_name)const
     {
       boost::filesystem::path path(file_name);
@@ -750,17 +758,17 @@ namespace SBL
       return prefix_oss.str();
     }
 
-    template <class ESBTLMolecularSystem, class PDBLineSelector, class PDBLineFormat>
+    template <class ESBTLMolecularSystem, class PDBLineFormat>
     std::string
-    T_PDB_file_loader<ESBTLMolecularSystem, PDBLineSelector, PDBLineFormat>::
+    T_PDB_file_loader<ESBTLMolecularSystem, PDBLineFormat>::
     get_name(void)const
     {
       return "SBL::Models::T_PDB_file_loader";
     }
 
-    template <class ESBTLMolecularSystem, class PDBLineSelector, class PDBLineFormat>
+    template <class ESBTLMolecularSystem, class PDBLineFormat>
     std::string
-    T_PDB_file_loader<ESBTLMolecularSystem, PDBLineSelector, PDBLineFormat>::
+    T_PDB_file_loader<ESBTLMolecularSystem, PDBLineFormat>::
     get_output_prefix(void)const
     {
       std::ostringstream prefix_oss;
@@ -786,9 +794,9 @@ namespace SBL
       return prefix_oss.str();
     }
 
-    template <class ESBTLMolecularSystem, class PDBLineSelector, class PDBLineFormat>
+    template <class ESBTLMolecularSystem, class PDBLineFormat>
     bool
-    T_PDB_file_loader<ESBTLMolecularSystem, PDBLineSelector, PDBLineFormat>::
+    T_PDB_file_loader<ESBTLMolecularSystem, PDBLineFormat>::
     check_options(const std::string& file_name, std::string& message)const
     {
       std::ostringstream oss;
@@ -814,9 +822,9 @@ namespace SBL
       return true;
     }
 
-    template <class ESBTLMolecularSystem, class PDBLineSelector, class PDBLineFormat>
+    template <class ESBTLMolecularSystem, class PDBLineFormat>
     bool
-    T_PDB_file_loader<ESBTLMolecularSystem, PDBLineSelector, PDBLineFormat>::
+    T_PDB_file_loader<ESBTLMolecularSystem, PDBLineFormat>::
     build(const std::string& pdb_filename, std::vector<ESBTLMolecularSystem>& systems, const std::string& loaded_chains)
     {
       Is_loaded_atom is_loaded_atom(Self::s_no_load_water, Self::s_load_hydrogens, Self::s_load_hetatms, Self::s_water_B_factor_limit, loaded_chains);
@@ -868,9 +876,9 @@ namespace SBL
       return reading_ok;
     }
 
-    template <class ESBTLMolecularSystem, class PDBLineSelector, class PDBLineFormat>
+    template <class ESBTLMolecularSystem, class PDBLineFormat>
     bool
-    T_PDB_file_loader<ESBTLMolecularSystem, PDBLineSelector, PDBLineFormat>::
+    T_PDB_file_loader<ESBTLMolecularSystem, PDBLineFormat>::
     build(void)
     {
       for(unsigned i = 0; i < this->m_systems.size(); i++)
@@ -915,9 +923,9 @@ namespace SBL
       return reading_ok;
     }
 
-    template <class ESBTLMolecularSystem, class PDBLineSelector, class PDBLineFormat>
+    template <class ESBTLMolecularSystem, class PDBLineFormat>
     void
-    T_PDB_file_loader<ESBTLMolecularSystem, PDBLineSelector, PDBLineFormat>::
+    T_PDB_file_loader<ESBTLMolecularSystem, PDBLineFormat>::
     statistics(std::ostream& out)
     {
       out << "Number of loaded PDB files: " << this->get_number_of_loaded_geometric_models() << std::endl;

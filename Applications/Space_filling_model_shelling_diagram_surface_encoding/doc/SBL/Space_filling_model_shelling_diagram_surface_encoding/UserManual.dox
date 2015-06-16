@@ -18,8 +18,7 @@
 \subsection sec-goals-shelling-cell-complex Shelling a cell complex
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-
-\anchor fig-shelling-vor-diagram
+\anchor fig-vorshell-2d-example
 <center>
 <table  border="1" class="image">
 <tr>
@@ -59,7 +58,7 @@ shelling tree</em>.
 Consider a binary complex involving two partners, represented with
 their \sbl_ref{def-SAS-model, solvent accessible models}.  Given these
 partners, which typically correspond to a <em>receptor</em> and a
-<em>ligand </em>, a <em>binding patch</em> or <em>patch</em> for short
+<em>ligand</em>, a <em>binding patch</em> or <em>patch</em> for short
 is the collection of atoms of a given partner that account for key
 features of the interaction with the second partner. Such atoms can be
 defined in a number of ways (using a distance threshold or the loss of
@@ -72,22 +71,16 @@ The patches contributed by the partners can be used to define the
 the sequel, the focus is on the patches, as illustrated below:
 
 
-\anchor fig-1vfb-binding-patches
-<center>
-<table border="1" class="image">
-<tr><td><IMG align="MIDDLE" src="../fig/vorshell-1vfb-interfaces.jpg" height="300"/></td></tr>
-<tr><td class="caption">
+\sbl_begin_fig{vorshell-1vfb-interfaces.jpg, Binding patches of a protein complex., fig-1vfb-binding-patches, 300}
 
-<b> Binding patches of a protein complex.</b> A protein - protein
-complex involving an antibody (PDB 1vfb, chains A and B in blue) and
-an antigen (chain C in red).  <b>(Left)</b> The two partners with the
-atoms at the interface represented with the solvent accessible (SAS)
-model. The interfacial water molecules are represented in gray. <b>
-(Right)</b> The interface atoms of each partner define its binding
-patch.  </td></tr>
+A protein - protein complex involving an antibody (PDB 1vfb, chains A
+and B in blue) and an antigen (chain C in red).  <b>(Left)</b> The two
+partners with the atoms at the interface represented with the solvent
+accessible (SAS) model. The interfacial water molecules are
+represented in gray. <b> (Right)</b> The interface atoms of each
+partner define its binding patch.
 
-</table>
-</center>
+\sbl_end_fig
 
 Once a patch has been defined, a classical dissection consists of
 segregating its atoms into 
@@ -108,11 +101,11 @@ on the boundary of the patch is one).
 \li Let a <em>shell</em> be a group of connected atoms, with the same
 SO. The <em> atom shelling tree</em> of the binding patch is the tree that
 encodes the relative position of these atoms, as depicted on
-Fig. \sbl_ref{fig-shelling-tree, Shelling tree}.
+Fig. \sbl_ref{fig-shelling-tree}.
 
 
 The encoding just defined can be used for a number of structural
-studies, as detailed in \cite cazals-bpatches-2012 and the references
+studies, as detailed in  \cite cazals-bpatches-2012 and the references
 cited therein:
 
 \li To characterize the morphology of a patch, e.g. by studying the
@@ -125,14 +118,7 @@ their properties (biochemical properties, but also conservation).
 can actually be compared from the geometric or topological standpoints, via their
 encoding into shelling trees.
 
-\anchor fig-shelling-tree
-<center>
-<table border="1" class="image">
-<tr><td><IMG align="MIDDLE" src="../fig/vorshell-1vfb-atom-shelling-tree-B.jpg" height="300"/></td></tr>
-<tr><td class="caption">
-<b> The shelling tree of the binding patch
-of the IG in the complex of Fig. \sbl_ref{fig-1vfb-binding-patches, Binding patches}.
-</b>  
+\sbl_begin_fig{vorshell-1vfb-atom-shelling-tree-B.jpg, The shelling tree of the binding patch of the IG in the complex of Fig. \ref fig-1vfb-binding-patches., fig-shelling-tree, 300}
 
 The binding patch is
 partitioned into 6 shells: for example, the first one (white atoms),
@@ -140,9 +126,8 @@ which may be called the rim of the binding patch, consists of 36 atoms
 located at distance one from the background atoms (grey-blue atoms);
 the two innermost shells, which are located at distance five from the
 background, respectively consist of one and two atoms.</td></tr>
-</table>
-</center>
 
+\sbl_end_fig
 
 
 
@@ -162,7 +147,7 @@ partners or subunits, and denote \sbl_eql{W} the water molecules that are squeez
 in-between them. Let the \em restriction of a ball \sbl_eql{B_i} be
 the 3D region defined by the intersection between \sbl_eql{B_i} and its
 Voronoi region (to be precise, the Voronoi region refers to the
-region of the ball in the power diagram \cite by-ag-98 of the balls of the 
+region of the ball in the power diagram  \cite by-ag-98 of the balls of the 
 \sbl_ref{def-SAS-model, Solvent Accessible Model}).
 Two atoms are called \em neighbors provided that their
 restrictions intersect. A water molecule is called \em interfacial
@@ -207,20 +192,13 @@ accessible surface: such atoms are not represented in a binding
 patch.
 \sbl_end{remark}
 
-\anchor fig-cell-complex-spherical-caps-hds
-<center>
-<table  border="1" class="image">
-<tr><td>
-<IMG align="MIDDLE" src="../fig/1vfb-AB-shell-crop-final.jpg" height="300"/>
-</td></tr>
-<tr><td class="caption">
-<b>The cell complex defined by the half-edge data structure encoding
-the boundary of a union of balls.</b> The cell complex consists of
-2-cells (spherical polygons), 1-cells (circle arcs), and 0-cells
-(points at the intersection of three spheres).
-</td></tr>
-</table>
-</center>
+\sbl_begin_fig{1vfb-AB-shell-crop-final.jpg, The cell complex defined by the half-edge data structure encoding the boundary of a union of balls., fig-cell-complex-spherical-caps-hds, 300}
+
+The cell complex consists of 2-cells (spherical polygons), 1-cells
+(circle arcs), and 0-cells (points at the intersection of three
+spheres).
+
+\sbl_end_fig
 
 
 \subsubsection  sec-vorshell-using-prereq-face-shelling-tree Face Shelling Tree
@@ -270,7 +248,9 @@ defined as follows:
 unit. Let \sbl_eql{s} and \sbl_eql{t} be the shells containing these faces,
 and assume that \sbl_eql{\socap{s} + 1 = \socap{t}}: the face shelling
 tree contains one arc from \sbl_eql{\sgnode{s}} to \sbl_eql{\sgnode{t}}.  The
-number of outgoing arcs of a node is called its <em> arity</em>.
+number of outgoing edges of a node is called its <em> arity</em>.
+
+\tored{Dorian said: A rooted tree does not need to be directed.}
 
 Thus, the face shelling tree merely encodes the relative positions of the
 shells.  It can be converted into an <em>ordered shelling tree</em> by
@@ -405,6 +385,13 @@ classes, so that additional versions can easily be developed.
 In order to derive such versions, there are two important ingredients,
 that are the workflow class, and its traits class.
 
+\subsection sec-vorshell-code-workflow-traits The Traits Class
+
+T_Space_filling_model_shelling_diagram_surface_encoding_traits:
+
+\copydetails T_Space_filling_model_shelling_diagram_surface_encoding_traits
+
+
 \subsection sec-vorshell-code-workflow-class The Workflow Class
 
 T_Space_filling_model_shelling_diagram_surface_encoding_workflow:
@@ -412,13 +399,6 @@ T_Space_filling_model_shelling_diagram_surface_encoding_workflow:
 \anchor fig-vorshell-workflow 
 
 \dotfile "sbl-vorshell-bp-ABW-atomic__workflow.dot" 
-
-\subsection sec-vorshell-code-workflow-traits The Traits Class
-
-T_Space_filling_model_shelling_diagram_surface_encoding_traits:
-
-\copydetails T_Space_filling_model_shelling_diagram_surface_encoding_traits
-
 
 \sbl_end_package_user_manual{Space_filling_model_shelling_diagram_surface_encoding}
 */

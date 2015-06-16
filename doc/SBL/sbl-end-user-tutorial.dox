@@ -46,18 +46,16 @@ All programs in the \SBL start with the prefix <em>sbl-</em> such that
 you can visualize them in the shell using the completion. The name
 after <em>sbl-</em> corresponds to the generic name of the
 application: all the programs starting with this same prefix solve the
-same problem. For example <em>sbl-vorlume-txt.exe</em> and
-<em>sbl-vorlume-pdb.exe</em> compute the surface area and the volume
-of the input. The suffix indicates for which C++ model the program
-is made for (e.g <em>-txt</em> for a list of 3D balls in a plain text
-file, or <em>-pdb</em> for a molecule in a PDB file). For example, the
-program <em>sbl-intervor-ABW-atomic.exe</em> computes the
-interfaces between two partners mediated by water molecules (ABW)
-where the input is a family of atoms (atomic), while the program
-<em>sbl-intervor-IGAgW-coarse-grain-one-per-residue.exe</em> computes
-the interfaces found in antibody-antigen complex mediated by water
-molecules (IGAgW) where the input is a family of pseudo-atoms
-(coarse-grain), one per residue (one-per-residue).
+same problem. For example \latex{\vorlumeET} and \latex{\vorlumeEP}
+compute the surface area and the volume of the input. The suffix
+indicates for which C++ model the program is made for (e.g
+<em>-txt</em> for a list of 3D balls in a plain text file, or
+<em>-pdb</em> for a molecule in a PDB file). For example, the program
+\latex{\intervorEABW} computes the interfaces between two partners
+mediated by water molecules (ABW) where the input is a family of atoms
+(atomic), while the program \latex{\intervorEIGAGW} computes the
+interfaces found in antibody-antigen complex mediated by water
+molecules (IGAgW) where the input is a family of atoms (atomic).
 
 \subsection end-use-tuto-applis-run-options General Options
 
@@ -82,7 +80,7 @@ We now focus on the general options and describe their use:
     containing the graph of the workflow. For example, generating the
     JPEG image file example_workflow.jpg from the workflow dot file of
     the program \latex{vorlumeEP} is done as follows --
-    see Fig. \ref fig-example-workflow  for the output graph:
+    see Fig. \ref fig-example-vorlume-workflow  for the output graph:
 
 \verbatim
 > dot -Tjpg sbl-vorlume-pdb__workflow.dot -o example_workflow.jpg
@@ -131,7 +129,7 @@ allows to add a suffix that uniquely identifies a run of a program. It
 is composed by the date and the time (at a millisecond scale) of the
 execution of the program.
 
-\anchor fig-example-workflow 
+\anchor fig-example-vorlume-workflow 
 
 \dotfile "sbl-vorlume-pdb__workflow.dot" 
 

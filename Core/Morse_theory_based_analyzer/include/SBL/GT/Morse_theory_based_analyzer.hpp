@@ -121,6 +121,8 @@ namespace SBL
 
       typedef typename boost::graph_traits<Disconnectivity_forest>::adjacency_iterator     Disconnectivity_adjacency_iterator;
 
+      typedef typename boost::graph_traits<Disconnectivity_forest>::edge_iterator          Disconnectivity_edges_iterator;
+
       typedef std::map<Critical_vertex, Disconnectivity_vertex>                            Disconnectivity_forest_map;
 
       typedef SBL::CADS::T_Union_find_contains_with_map<Critical_vertex>                   Union_find;
@@ -181,6 +183,9 @@ namespace SBL
       //! @{  
 
     public:
+
+      template <class OutputIterator>
+      inline OutputIterator get_infinite_persistent_critical_vertices(OutputIterator out)const;
 
       inline const Persistence_diagram& get_persistence_diagram(void)const;
 
@@ -486,6 +491,33 @@ namespace SBL
     get_Morse_function_value(Disconnectivity_vertex u)const
     {
       return this->m_complex->get_Morse_function_value(this->m_disconnectivity_forest[u]);
+    }
+
+    template <class MorseSmaleWittenChainComplex>
+    template <class OutputIterator>
+    OutputIterator 
+    T_Morse_theory_based_analyzer<MorseSmaleWittenChainComplex>::
+    get_infinite_persistent_critical_vertices(OutputIterator out)const
+    {
+      SBL::CADS::Union_find_default uf;
+      for(unsigned i = 0; i < boost::num_vertices(this->m_disconnectivity_forest); i++)
+	uf.make_set();
+      for(Disconnectivity_edges_iterator it = boost::edges(this->m_disconnectivity_forest).first;
+	  it != boost::edges(this->m_disconnectivity_forest).second; it++)
+	uf.union_sets(uf[boost::source(*it, this->m_disconnectivity_forest)], uf[boost::target(*it, this->m_disconnectivity_forest)]);
+
+      for(SBL::CADS::Union_find_default::Leaders_iterator it = uf.leaders_begin(); it != uf.leaders_end(); it++)
+	{
+	  Disconnectivity_vertex min = (*it)->get_union_find_index();
+	  for(SBL::CADS::Union_find_default::Independent_set_iterator jt = uf.independent_set_begin(*it); jt != uf.independent_set_end(*it); jt++)
+	    {
+	      if(this->get_Morse_function_value(min) > this->get_Morse_function_value((*jt)->get_union_find_index()))
+		min = (*jt)->get_union_find_index();
+	    }
+	  *out = min;
+	}
+	  
+      return out;
     }
 
     template <class MorseSmaleWittenChainComplex>
