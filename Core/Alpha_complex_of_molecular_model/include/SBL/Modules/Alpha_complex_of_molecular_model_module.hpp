@@ -461,7 +461,7 @@ namespace SBL
 	  std::ostringstream oss;
 	  oss << Self::s_alpha;
 	  std::string alpha = oss.str();
-	  int i = alpha.find_first_of('.');
+	  unsigned i = alpha.find_first_of('.');
 	  if(i != std::string::npos)
 	    alpha = alpha.replace(i, 1, "_dot_");
 	  return "_alpha_"  + alpha + "_";

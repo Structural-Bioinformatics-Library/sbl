@@ -1874,7 +1874,7 @@ namespace SBL
       if(this->verbose())
 	{
 	  this->log() << "Running: ";
-	  for(unsigned i = 0; i < argc; i++)
+	  for(int i = 0; i < argc; i++)
 	    this->log() << " " << argv[i];
 	  this->log() << std::endl << std::endl;
 	}

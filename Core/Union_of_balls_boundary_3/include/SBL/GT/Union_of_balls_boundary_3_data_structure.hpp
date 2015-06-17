@@ -613,7 +613,7 @@ namespace SBL
 
       Index_vector                    m_interior_ccs;
 
-      Index_vector                    m_cavities;
+      std::vector<int>                m_cavities;
 
       unsigned                        m_nb_cavities;
 
@@ -732,7 +732,7 @@ namespace SBL
       template <class SphericalKernel3>
       inline typename SphericalKernel3::Sphere_3 get_supporting_sphere(Face_handle f)const;
 
-      inline bool is_connected_component_of_faces_bounding_cavity(unsigned i, unsigned j)const;
+      inline bool is_connected_component_of_faces_bounding_cavity(unsigned i, int j)const;
 
       //! @}
       //! \name Traversals
@@ -1038,7 +1038,8 @@ namespace SBL
     T_Union_of_balls_boundary_3_data_structure(void)
       : m_T(),
 	m_Ac_ptr(NULL), 
-	m_is_external_ac(true)
+	m_is_external_ac(true),
+	m_nb_cavities(0)
     {
     }
 
@@ -1047,7 +1048,8 @@ namespace SBL
     T_Union_of_balls_boundary_3_data_structure(WeightedAlphaComplex3& Ac)
       : m_T(),
 	m_Ac_ptr(&Ac),
-	m_is_external_ac(true)
+	m_is_external_ac(true),
+	m_nb_cavities(0)
     {
       if(this->m_Ac_ptr->dimension() < 3)
 	this->add_fake_vertices();
@@ -1064,7 +1066,8 @@ namespace SBL
 	    <Get_weighted_point_from_sphere, 
 	    InputIterator>(end, Get_weighted_point_from_sphere())),
         m_Ac_ptr(new WeightedAlphaComplex3(this->m_T, alpha)),
-	m_is_external_ac(false)
+	m_is_external_ac(false),
+	m_nb_cavities(0)
     {
       if(this->m_Ac_ptr->dimension() < 3)
 	this->add_fake_vertices();
@@ -1356,9 +1359,9 @@ namespace SBL
     {
       assert(this->m_cc_of_faces.size() > i);
       while(this->m_cavities.size() <= i)
-	this->m_cavities.push_back(0);
-      this->m_nb_cavities++;
+	this->m_cavities.push_back(-1);
       this->m_cavities[i] = this->m_nb_cavities;
+      this->m_nb_cavities++;
     }
 
     template<class WeightedAlphaComplex3, bool IS_CCW, class HalfedgeDSBase>
@@ -1368,7 +1371,7 @@ namespace SBL
     {
       assert(this->m_cc_of_faces.size() > i && this->m_cc_of_faces.size() > j);
       while(this->m_cavities.size() <= i)
-	this->m_cavities.push_back(0);
+	this->m_cavities.push_back(-1);
       this->m_cavities[i] = this->m_cavities[j];
     }
 
@@ -1553,7 +1556,7 @@ namespace SBL
     template<class WeightedAlphaComplex3, bool IS_CCW, class HalfedgeDSBase>
     bool
     T_Union_of_balls_boundary_3_data_structure<WeightedAlphaComplex3, IS_CCW, HalfedgeDSBase>::
-    is_connected_component_of_faces_bounding_cavity(unsigned i, unsigned j)const
+    is_connected_component_of_faces_bounding_cavity(unsigned i, int j)const
     {
       return this->m_cavities[i] == j;
     }

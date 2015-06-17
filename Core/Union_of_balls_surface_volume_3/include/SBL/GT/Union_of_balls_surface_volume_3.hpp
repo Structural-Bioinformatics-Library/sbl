@@ -74,6 +74,10 @@
 #include <SBL/GT/Alpha_complex_3_edge_dual_restriction.hpp>
 #endif
 
+#ifndef _SBL_GT_DELAUNAY_TRIANGULATION_EXTENSION_3_HPP_
+#include <SBL/GT/Delaunay_triangulation_extension_3.hpp>
+#endif
+
 namespace SBL
 {
 
@@ -151,6 +155,12 @@ namespace SBL
       typedef typename Converter_traits::Point_3_converter         Point_converter;
 
       typedef typename Converter_traits::FT_converter              FT_converter;
+
+      typedef SBL::GT::T_Delaunay_triangulation_extension_3
+      <AlphaComplex3>                                              Delaunay_triangulation_extension_3;
+
+      typedef typename Delaunay_triangulation_extension_3::
+      Get_area_of_dual_of_edge                                     Get_area_of_dual_of_edge;
 
       //! \name Attributes
       //! @{
@@ -248,11 +258,19 @@ namespace SBL
       //! \name Cavities
       //! @{
 
+      private:
+
+      inline FT_output get_area_of_Voronoi_facet_in_cavity(typename UnionOfBallsBoundary3::Halfedge_handle h)const;
+
+      inline FT_output get_volume_from_Voronoi_facet_in_cavity(typename UnionOfBallsBoundary3::Halfedge_handle h)const;
+
     public:
 
       inline unsigned get_number_of_cavities(void)const;
 
       inline FT_output get_area_of_cavity(unsigned i)const;
+
+      inline FT_output get_volume_of_cavity(unsigned i)const;
 
       //! @}
       //! \name Build Volumes
@@ -456,6 +474,97 @@ namespace SBL
       return this->get_alpha_complex().classify(v) == AlphaComplex3::INTERIOR;
     }
 
+    //Adapted from Sebatien Loriot
+    template <class AlphaComplex3, class SphericalKernel3, class UnionOfBallsBoundary3>
+    typename T_Union_of_balls_surface_volume_3<AlphaComplex3, SphericalKernel3, UnionOfBallsBoundary3>::
+    FT_output
+    T_Union_of_balls_surface_volume_3<AlphaComplex3, SphericalKernel3, UnionOfBallsBoundary3>::
+    get_area_of_Voronoi_facet_in_cavity(typename UnionOfBallsBoundary3::Halfedge_handle h)const
+    {
+      //Compute the area from Voronoi face (entire face if exterior,
+      //face minus circle if singular, and similar behavior to usual
+      //if regular. None if interior.)
+      FT_output area = 0;
+      Get_area_of_dual_of_edge get_area(this->get_alpha_complex());
+      Trigonometric_interval_kernel::Multiply_by_pi  multiply_by_pi;
+      Trigonometric_interval_kernel::Get_arc_cosinus get_arc_cos;
+      Trigonometric_interval_kernel::Get_sinus       get_sin;
+      
+      switch(this->get_alpha_complex().classify(h->get_dual_simplex()))
+	{
+	case AlphaComplex3::EXTERIOR :
+	  { 
+	    area = this->m_ft_converter(get_area(h->get_dual_simplex()));
+	    break;
+	  }
+	case AlphaComplex3::SINGULAR :
+	  {
+	    area = this->m_ft_converter(get_area(h->get_dual_simplex()));
+	    area -= multiply_by_pi(this->m_boundary->template get_supporting_circle<SphericalKernel3>(h).area_divided_by_pi());
+	    break;
+	  }
+	case AlphaComplex3::REGULAR :
+	  {
+	    typename Edge_dual_restriction::Point_3_input source(h->opposite()->vertex()->get_dual_simplex());
+	    typename Edge_dual_restriction::Point_3_input target(h->vertex()->get_dual_simplex());
+
+	    //First, compute the area of the polygon delimited by the
+	    //vertices ofthe halfedge and the Voronoi vertices in the
+	    //cavity. Add this area.
+	    FT_output base = CGAL::sqrt((target.get_output_point(this->get_alpha_complex()) - source.get_output_point(this->get_alpha_complex())).squared_length());
+	    typename AlphaComplex3::Cell_circulator it(h->get_dual_simplex());
+	    typename AlphaComplex3::Cell_circulator end = it;
+
+	    //WARNING
+	    //TODO
+	    //Here, we need to find a better initialization
+	    while(this->get_alpha_complex().classify(it) != AlphaComplex3::EXTERIOR)
+	      it++;
+
+	    do
+	      {		
+		typename Edge_dual_restriction::Point_3_input p(it);
+		FT_output side_1 = CGAL::sqrt((target.get_output_point(this->get_alpha_complex()) - p.get_output_point(this->get_alpha_complex())).squared_length());
+		FT_output side_2 = CGAL::sqrt((source.get_output_point(this->get_alpha_complex()) - p.get_output_point(this->get_alpha_complex())).squared_length());
+		FT_output s = (base + side_1 + side_2)/2;
+		area += CGAL::sqrt(s*(s - base)*(s - side_1)*(s - side_2));
+		it++;
+	      }
+	    while(it != end && this->get_alpha_complex().classify(it) == AlphaComplex3::EXTERIOR);
+	    
+	    //Second, compute ther area of the segment of circular arc
+	    //defined by the halfedge. Remove this area.
+	    typename SphericalKernel3::Circular_arc_3 C = this->m_boundary->template get_circular_arc<SphericalKernel3>(h);
+	    typename Edge_dual_restriction::Point_3_output center(this->m_ft_converter(C.center().x()), this->m_ft_converter(C.center().y()), this->m_ft_converter(C.center().z()));
+	    
+	    //area of the segment of the circular arc of radius r and angle alpha made by the halfedge: r^2(alpha -  sin(alpha)/2)
+	    FT_output angle = get_arc_cos(((source.get_output_point(this->get_alpha_complex()) - center) *
+					   (target.get_output_point(this->get_alpha_complex()) - center))/this->m_ft_converter(C.squared_radius()));
+	    
+	    area -= this->m_ft_converter(C.squared_radius())*(angle - get_sin(angle))/2;
+	    break;
+	  }
+	case AlphaComplex3::INTERIOR :
+	  {
+	    assert(false);
+	    break;
+	  }
+	}
+      return area;
+    }
+
+    template <class AlphaComplex3, class SphericalKernel3, class UnionOfBallsBoundary3>
+    typename T_Union_of_balls_surface_volume_3<AlphaComplex3, SphericalKernel3, UnionOfBallsBoundary3>::
+    FT_output
+    T_Union_of_balls_surface_volume_3<AlphaComplex3, SphericalKernel3, UnionOfBallsBoundary3>::
+    get_volume_from_Voronoi_facet_in_cavity(typename UnionOfBallsBoundary3::Halfedge_handle h)const
+    {
+      FT_input squared_distance =
+	(h->face()->get_dual_simplex()->point().point() - h->opposite()->face()->get_dual_simplex()->point().point()).squared_length();
+
+      return this->get_area_of_Voronoi_facet_in_cavity(h) * CGAL::sqrt(this->m_ft_converter(squared_distance / 9));
+    }
+
     template <class AlphaComplex3, class SphericalKernel3, class UnionOfBallsBoundary3>
     unsigned
     T_Union_of_balls_surface_volume_3<AlphaComplex3, SphericalKernel3, UnionOfBallsBoundary3>::
@@ -476,10 +585,69 @@ namespace SBL
       for(unsigned j = 0; j < this->m_boundary->get_number_of_connected_components_of_faces(); j++)
 	if(this->m_boundary->is_connected_component_of_faces_bounding_cavity(j, i))
 	  for(typename UnionOfBallsBoundary3::Face_connected_component::const_iterator
-		it = this->m_boundary->get_connected_component_of_faces(i).begin();
-	      it != this->m_boundary->get_connected_component_of_faces(i).end(); it++)
+		it = this->m_boundary->get_connected_component_of_faces(j).begin();
+	      it != this->m_boundary->get_connected_component_of_faces(j).end(); it++)
 	    area += this->area(*it);
       return area;
+    }
+
+    template <class AlphaComplex3, class SphericalKernel3, class UnionOfBallsBoundary3>
+    typename T_Union_of_balls_surface_volume_3<AlphaComplex3, SphericalKernel3, UnionOfBallsBoundary3>::
+    FT_output
+    T_Union_of_balls_surface_volume_3<AlphaComplex3, SphericalKernel3, UnionOfBallsBoundary3>::
+    get_volume_of_cavity(unsigned i)const
+    {
+      CGAL::Protect_FPU_rounding<true> protector(CGAL_FE_TONEAREST);
+      assert(i <= this->get_number_of_cavities());
+      
+      FT_output cavity_volume = 0;
+      std::set<typename AlphaComplex3::Edge> computed_volumes;
+      
+      //Computing the volume of cavities from Voronoi faces     
+      for(unsigned j = 0; j < this->m_boundary->get_number_of_connected_components_of_faces(); j++)
+	if(this->m_boundary->is_connected_component_of_faces_bounding_cavity(j, i))
+	  for(typename UnionOfBallsBoundary3::Face_connected_component::const_iterator
+		it = this->m_boundary->get_connected_component_of_faces(j).begin();
+	      it != this->m_boundary->get_connected_component_of_faces(j).end(); it++)
+	    {
+	      //1) Find the contribution of the face to the volume
+	      cavity_volume -= this->build_volume_from_spherical_cap(*it, this->m_areas_per_face.find(*it)->second);
+	  
+	      //2) Find all bounding Voronoi faces from bounding circular arcs that were not yet computed
+	      typename UnionOfBallsBoundary3::Halfedge_handle h = (*it)->halfedge();
+	      typename UnionOfBallsBoundary3::Halfedge_handle h_end = h;
+	      do
+		{
+		  if(computed_volumes.find(h->get_dual_simplex()) != computed_volumes.end())
+		    continue;
+		  computed_volumes.insert(h->get_dual_simplex());
+		  cavity_volume += this->get_volume_from_Voronoi_facet_in_cavity(h);
+		  h = h->next();
+		}
+	      while(h != h_end);
+	  
+	      //3) Find all bounding Voronoi faces from circular arcs bounding holes that were not yet computed, if any:
+	      if(this->m_boundary->get_number_of_holes(*it) > 0)
+		{
+		  for(typename UnionOfBallsBoundary3::Hole_leader_iterator
+			jt = this->m_boundary->holes_begin(*it);  jt != this->m_boundary->holes_end(*it); jt++)
+		    {
+		      typename UnionOfBallsBoundary3::Halfedge_handle hole = *jt;
+		      typename UnionOfBallsBoundary3::Halfedge_handle hole_end = hole;
+		      do
+			{
+			  if(computed_volumes.find(hole->get_dual_simplex()) != computed_volumes.end())
+			    continue;
+			  computed_volumes.insert(hole->get_dual_simplex());
+			  cavity_volume += this->get_volume_from_Voronoi_facet_in_cavity(hole);
+			  hole = hole->next();
+			}
+		      while(hole != hole_end);
+		    }
+		}	
+	    }
+
+      return cavity_volume;
     }
 
     template <class AlphaComplex3, class SphericalKernel3, class UnionOfBallsBoundary3> 
@@ -562,68 +730,6 @@ namespace SBL
 	}
 
     }
-
-    // template <class AlphaComplex3, class SphericalKernel3, class UnionOfBallsBoundary3> 
-    // void
-    // T_Union_of_balls_surface_volume_3<AlphaComplex3, SphericalKernel3, UnionOfBallsBoundary3>::
-    // build_volumes_of_cavities_from_spherical_caps(void)  
-    // {
-    //   this->m_cavity_volumes.clear();
-    //   this->m_cavity_volumes.resize(this->get_number_of_cavities(), 0);
-    //   std::set<Alpha_complex_edge> computed_volumes;
-      
-    //   //Computing the volume of cavities from Voronoi faces     
-    //   for(typename UnionOfBallsBoundary3::Face_iterator 
-    // 	    it = this->m_boundary->faces_begin();
-    // 	  it != this->m_boundary->faces_end(); it++)
-    // 	{
-    // 	  //1) For each boundary face, test if it is the boundary of a cavity, i.e the face is interior to the boundary
-    // 	  if((*it)->is_exterior())
-    // 	    continue;
-
-    // 	  //2) Find the cavity it belongs to (todo in boundary data structure)
-    // 	  int cavity = 0;
-
-    // 	  //3) Find the contribution of the face to the volume
-    // 	  cavity_volumes[cavity] -= this->build_volume_from_spherical_cap(*it, this->m_areas_per_face.find(it));
-	  
-    // 	  //4) Find all bounding Voronoi faces from bounding circular arcs that were not yet computed
-    // 	  Halfedge_handle h = (*it)->halfedge();
-    // 	  Halfedge_handle h_end = h;
-    // 	  do
-    // 	    {
-    // 	      if(computed_volumes.find(h->get_dual_simplex()) != computed_volumes.end())
-    // 		continue;
-    // 	      computed_volumes.insert(h->get_dual_simplex());
-    // 	      //Compute volume from Voronoi face
-    // 	      cavity_volumes[cavity] += volume_contribution;
-    // 	      h = h->next();
-    // 	    }
-    // 	  while(h != h_end);
-	  
-    // 	  //5) Find all bounding Voronoi faces from circular arcs bounding holes that were not yet computed, if any:
-    // 	  if(this->m_boundary->get_number_of_holes() > 0)
-    // 	    {
-    // 	      for(Hole_leader_iterator jt = this->m_boundary->holes_begin(*it);  jt != this->m_boundary->holes_end(*it); jt++)
-    // 		{
-    // 		  Halfedge_handle hole = *jt;
-    // 		  Halfedge_handle hole_end = hole;
-    // 		  do
-    // 		    {
-    // 		      if(computed_volumes.find(hole->get_dual_simplex()) != computed_volumes.end())
-    // 			continue;
-    // 		      computed_volumes.insert(hole->get_dual_simplex());
-    // 		      //Compute volume from Voronoi face
-    // 		      cavity_volumes[cavity] -= volume_contribution;
-    // 		      hole = hole->next();
-    // 		    }
-    // 		  while(hole != hole_end);
-    // 		}
-    // 	    }	
-    // 	}
-
-
-    // }
 
     template <class AlphaComplex3, class SphericalKernel3, class UnionOfBallsBoundary3> 
     void
