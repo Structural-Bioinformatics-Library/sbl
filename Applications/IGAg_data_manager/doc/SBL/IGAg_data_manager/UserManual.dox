@@ -1,5 +1,5 @@
 /**
-\sbl_new_Data_package{IGAg_data_manager, S. Marillet and F. Cazals, A package to parse IMGT files and check their consistency.}
+\sbl_new_Data_package{IGAg_data_manager, S. Marillet and F. Cazals, A package to parse IMGT files, check their consistency and run analysis software on them.}
 */
 
 /**
@@ -41,14 +41,16 @@ HREF="http://www.imgt.org/3Dstructure-DB/"> IMGT-3D structure
 database</a>, the ultimate goal is to identify protein complexes, each
 involving the heavy (H) and light (L) chains of an immunoglobulin
 (IG), and one or more ligand(s).  Once such a complex has been
-identified, various modeling tasks can be undertaken, such as:
+identified, various modeling and analysis tasks can be undertaken,
+such as:
 
-\li Understanding which amino-acids account for the contact between the IG
-and the Ag, and dissecting these contacts into contributions from the
-Complementarity Determining Regions (CDR) and framework regions (FR);
+\li Understanding which atoms and/or amino-acids account for the
+contacts between the IG and the Ag, and dissecting these contacts into
+contributions from the Complementarity Determining Regions (CDR) and
+framework regions (FR);
 
-\li Investigating the conformations of the CDR versus those of the backbones of the 
-H and L chains;
+\sbl_comment{\li Investigating the conformations of the CDR versus those of the backbones of the 
+H and L chains;}
 
 \li Studying the stability and the specificity of the interaction;
 
@@ -150,7 +152,7 @@ identification of these chains making up the complex requires a
 contact analysis, as described in section \ref
 sec-igagdm-algos-partners.
 
-The receptor is the entity formed by the H and L chains.
+The \em receptor is the entity formed by the H and L chains.
 
 Such a complex is the unit on which all the analyses are carried out.
 
@@ -496,9 +498,6 @@ We now detail the three  aforementioned classes of exceptions:
       carbohydrate, ...). This may, in certain cases, 
       indicate a problem during partners inference and can be an issue 
       when computing ligand-specific statistics.
-      Note that, although this exception is non-blocking, such
-      complexes are currently discarded (which is materialized by the
-      red frame around the box in Figure \ref fig-exc-rel).
 
 \li Multiple_ligands_chains_exception: an IG is in contact with
       several antigenes. This might, in certain cases, indicate a 
@@ -514,7 +513,6 @@ We now detail the three  aforementioned classes of exceptions:
 \li Ag_with_multiple_IGs_exception: an antigene is in contact with
       several IGs. It is recommended to check the file manually.
 
-
 Figure \ref fig-exc-rel displays the direct or indirect causality
 relationship between the exceptions. For instance, a
 Not_enough_chains_left_exception will directly raise a blocking
@@ -526,6 +524,13 @@ describing a light chain.
 Whenever an exception is raised (except for Blocking and IMGT
 exceptions), it is stored to be reported at the end of the program's
 execution.
+
+Using the flags <tt>"-c, --allow-multiple-chain-ligands"</tt>,
+            	<tt>"-t, --allow-multiple-types-ligands"</tt> and
+      	      	<tt>"-i, --allow-ags-with-multiple-igs"</tt>
+(all false by default), the user can define a policy concerning
+particular cases.  This policy will not change the recording of the
+exceptions above, but will change which complex are stored.
 
 \anchor fig-exc-rel
 <center>
@@ -542,12 +547,10 @@ exceptions. </b> Solid arrows mean that the pointed exception will
 directly trigger the pointing exception upon being caught. On the
 other hand, dashed arrows indicate that the pointed exception may not
 always or indirectly trigger the pointing exception, depending on the
-context. The red frame around Multiple ligand types indicate that 
-complexes triggering this exception are discarded.
+context.
 </td></tr>
 </table>
 </center>
-
 
 
 \subsection sec-igagdm-algos-parsing Parsing
