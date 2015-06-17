@@ -391,7 +391,7 @@ namespace SBL
       Get_arc_cosinus      m_get_arc_cosinus;
 
       Multiply_by_pi       m_multiply_by_pi;
-
+      
       // Constructor
 
     public:

@@ -511,42 +511,74 @@ namespace SBL
 	{
 	  if(Self::s_is_exact)
 	    {
-	      out << "Total volume      : " << this->m_surface_volume.exact->volume() << std::endl;
-	      out << "Total surface area: " << this->m_surface_volume.exact->area() << std::endl;
-	      out << "Cavities surface area:";
-	      for(unsigned j = 1; j <= this->m_surface_volume.exact->get_number_of_cavities(); j++)
-		out << " " << this->m_surface_volume.exact->get_area_of_cavity(j);
-	      out << std::endl;
+	      typename Union_of_balls_surface_volume_3_SK_exact::FT_output cavities_area = 0;
+	      for(unsigned j = 0; j < this->m_surface_volume.exact->get_number_of_cavities(); j++)
+		cavities_area += this->m_surface_volume.exact->get_area_of_cavity(j);
+	      out << "Surface area: " << std::endl;
+	      out << " -- Exterior: " << this->m_surface_volume.exact->area() - cavities_area << std::endl;
+	      out << " -- Cavities: " << cavities_area << std::endl;
+	      out << " -- Total   : " << this->m_surface_volume.exact->area() << std::endl;
+	      typename Union_of_balls_surface_volume_3_SK_exact::FT_output cavities_volume = 0;
+	      for(unsigned j = 0; j < this->m_surface_volume.exact->get_number_of_cavities(); j++)
+		cavities_volume += this->m_surface_volume.exact->get_volume_of_cavity(j);
+	      out << "Volume      : " << std::endl;
+	      out << " -- Inside  : " << this->m_surface_volume.exact->volume() << std::endl;
+	      out << " -- Cavities: " << cavities_volume << std::endl;
+	      out << " -- Total   : " << cavities_volume + this->m_surface_volume.exact->volume() << std::endl;
 	    }
 	  else
 	    {
-	      out << "Total volume      : " << this->m_surface_volume.inexact->volume() << std::endl;
-	      out << "Total surface area: " << this->m_surface_volume.inexact->area() << std::endl;
-	      out << "Cavities surface area:";
-	      for(unsigned j = 1; j <= this->m_surface_volume.inexact->get_number_of_cavities(); j++)
-		out << " " << this->m_surface_volume.inexact->get_area_of_cavity(j);
-	      out << std::endl;
+	      typename Union_of_balls_surface_volume_3_SK_interval::FT_output cavities_area = 0;
+	      for(unsigned j = 0; j < this->m_surface_volume.inexact->get_number_of_cavities(); j++)
+		cavities_area += this->m_surface_volume.inexact->get_area_of_cavity(j);
+	      out << "Surface area: " << std::endl;
+	      out << " -- Exterior: " << this->m_surface_volume.inexact->area() - cavities_area << std::endl;
+	      out << " -- Cavities: " << cavities_area << std::endl;
+	      out << " -- Total   : " << this->m_surface_volume.inexact->area() << std::endl;
+	      typename Union_of_balls_surface_volume_3_SK_interval::FT_output cavities_volume = 0;
+	      for(unsigned j = 0; j < this->m_surface_volume.inexact->get_number_of_cavities(); j++)
+		cavities_volume += this->m_surface_volume.inexact->get_volume_of_cavity(j);
+	      out << "Volume      : " << std::endl;
+	      out << " -- Inside  : " << this->m_surface_volume.inexact->volume() << std::endl;
+	      out << " -- Cavities: " << cavities_volume << std::endl;
+	      out << " -- Total   : " << cavities_volume + this->m_surface_volume.inexact->volume() << std::endl;
 	    }
 	}
       else
 	{
 	  if(Self::s_is_exact)
 	    {
-	      out << "Total volume      : " << CGAL::to_double(this->m_surface_volume.exact->volume()) << std::endl;
-	      out << "Total surface area: " << CGAL::to_double(this->m_surface_volume.exact->area())<< std::endl;
-	      out << "Cavities surface area:";
-	      for(unsigned j = 1; j <= this->m_surface_volume.exact->get_number_of_cavities(); j++)
-		out << " " << CGAL::to_double(this->m_surface_volume.exact->get_area_of_cavity(j));
-	      out << std::endl;
+	      typename Union_of_balls_surface_volume_3_SK_exact::FT_output cavities_area = 0;
+	      for(unsigned j = 0; j < this->m_surface_volume.exact->get_number_of_cavities(); j++)
+		cavities_area += this->m_surface_volume.exact->get_area_of_cavity(j);
+	      out << "Surface area: " << std::endl;
+	      out << " -- Cavities: " << CGAL::to_double(cavities_area) << std::endl;
+	      out << " -- Exterior: " << CGAL::to_double(this->m_surface_volume.exact->area() - cavities_area) << std::endl;
+	      out << " -- Total   : " << CGAL::to_double(this->m_surface_volume.exact->area()) << std::endl;
+	      typename Union_of_balls_surface_volume_3_SK_exact::FT_output cavities_volume = 0;
+	      for(unsigned j = 0; j < this->m_surface_volume.exact->get_number_of_cavities(); j++)
+		cavities_volume += this->m_surface_volume.exact->get_volume_of_cavity(j);
+	      out << "Volume      : " << std::endl;
+	      out << " -- Inside  : " << CGAL::to_double(this->m_surface_volume.exact->volume()) << std::endl;
+	      out << " -- Cavities: " << CGAL::to_double(cavities_volume) << std::endl;
+	      out << " -- Total   : " << CGAL::to_double(cavities_volume + this->m_surface_volume.exact->volume()) << std::endl;
 	    }
 	  else
 	    {
-	      out << "Total volume      : " << CGAL::to_double(this->m_surface_volume.inexact->volume()) << std::endl;
-	      out << "Total surface area: " << CGAL::to_double(this->m_surface_volume.inexact->area())<< std::endl;
-	      out << "Cavities surface area:";
-	      for(unsigned j = 1; j <= this->m_surface_volume.inexact->get_number_of_cavities(); j++)
-		out << " " << CGAL::to_double(this->m_surface_volume.inexact->get_area_of_cavity(j));
-	      out << std::endl;
+	      typename Union_of_balls_surface_volume_3_SK_interval::FT_output cavities_area = 0;
+	      for(unsigned j = 0; j < this->m_surface_volume.inexact->get_number_of_cavities(); j++)
+		cavities_area += this->m_surface_volume.inexact->get_area_of_cavity(j);
+	      out << "Surface area: " << std::endl;
+	      out << " -- Cavities: " << CGAL::to_double(cavities_area) << std::endl;
+	      out << " -- Exterior: " << CGAL::to_double(this->m_surface_volume.inexact->area() - cavities_area) << std::endl;
+	      out << " -- Total   : " << CGAL::to_double(this->m_surface_volume.inexact->area()) << std::endl;
+	      typename Union_of_balls_surface_volume_3_SK_interval::FT_output cavities_volume = 0;
+	      for(unsigned j = 0; j < this->m_surface_volume.inexact->get_number_of_cavities(); j++)
+		cavities_volume += this->m_surface_volume.inexact->get_volume_of_cavity(j);
+	      out << "Volume      : " << std::endl;
+	      out << " -- Inside  : " << CGAL::to_double(this->m_surface_volume.inexact->volume()) << std::endl;
+	      out << " -- Cavities: " << CGAL::to_double(cavities_volume) << std::endl;
+	      out << " -- Total   : " << CGAL::to_double(cavities_volume + this->m_surface_volume.inexact->volume()) << std::endl;
 	    }
 	}
       out << std::setprecision(i);
