@@ -513,11 +513,19 @@ namespace SBL
 	    {
 	      out << "Total volume      : " << this->m_surface_volume.exact->volume() << std::endl;
 	      out << "Total surface area: " << this->m_surface_volume.exact->area() << std::endl;
+	      out << "Cavities surface area:";
+	      for(unsigned j = 1; j <= this->m_surface_volume.exact->get_number_of_cavities(); j++)
+		out << " " << this->m_surface_volume.exact->get_area_of_cavity(j);
+	      out << std::endl;
 	    }
 	  else
 	    {
 	      out << "Total volume      : " << this->m_surface_volume.inexact->volume() << std::endl;
 	      out << "Total surface area: " << this->m_surface_volume.inexact->area() << std::endl;
+	      out << "Cavities surface area:";
+	      for(unsigned j = 1; j <= this->m_surface_volume.inexact->get_number_of_cavities(); j++)
+		out << " " << this->m_surface_volume.inexact->get_area_of_cavity(j);
+	      out << std::endl;
 	    }
 	}
       else
@@ -526,11 +534,19 @@ namespace SBL
 	    {
 	      out << "Total volume      : " << CGAL::to_double(this->m_surface_volume.exact->volume()) << std::endl;
 	      out << "Total surface area: " << CGAL::to_double(this->m_surface_volume.exact->area())<< std::endl;
+	      out << "Cavities surface area:";
+	      for(unsigned j = 1; j <= this->m_surface_volume.exact->get_number_of_cavities(); j++)
+		out << " " << CGAL::to_double(this->m_surface_volume.exact->get_area_of_cavity(j));
+	      out << std::endl;
 	    }
 	  else
 	    {
 	      out << "Total volume      : " << CGAL::to_double(this->m_surface_volume.inexact->volume()) << std::endl;
 	      out << "Total surface area: " << CGAL::to_double(this->m_surface_volume.inexact->area())<< std::endl;
+	      out << "Cavities surface area:";
+	      for(unsigned j = 1; j <= this->m_surface_volume.inexact->get_number_of_cavities(); j++)
+		out << " " << CGAL::to_double(this->m_surface_volume.inexact->get_area_of_cavity(j));
+	      out << std::endl;
 	    }
 	}
       out << std::setprecision(i);

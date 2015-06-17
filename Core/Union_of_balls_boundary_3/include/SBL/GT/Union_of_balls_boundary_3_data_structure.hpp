@@ -613,6 +613,10 @@ namespace SBL
 
       Index_vector                    m_interior_ccs;
 
+      Index_vector                    m_cavities;
+
+      unsigned                        m_nb_cavities;
+
       //! @}
       //! \name Constructors
       //! @{
@@ -646,6 +650,8 @@ namespace SBL
 
       inline unsigned get_number_of_connected_components_of_faces(void)const;
 
+      inline const Face_connected_component& get_connected_component_of_faces(unsigned i)const;
+      
       inline unsigned get_number_of_exterior_connected_components_of_faces(void)const;
 
       inline const Face_connected_component& get_exterior_connected_component_of_faces(unsigned i)const;
@@ -653,6 +659,10 @@ namespace SBL
       inline unsigned get_number_of_interior_connected_components_of_faces(void)const;
 
       inline const Face_connected_component& get_interior_connected_component_of_faces(unsigned i)const;
+
+      inline unsigned get_number_of_cavities(void)const;
+
+      inline unsigned get_number_of_connected_components_of_faces_of_cavity(unsigned i)const;
 
       //! @}
       //! \name Modifiers
@@ -690,6 +700,10 @@ namespace SBL
       inline void push_back_exterior_connected_component(unsigned i);
 
       inline void push_back_interior_connected_component(unsigned i);
+      
+      inline void add_new_cavity(unsigned i);
+
+      inline void add_interior_connected_component_to_cavity(unsigned i, unsigned j);
 
       //! @}
       //! \name Queries
@@ -718,6 +732,8 @@ namespace SBL
       template <class SphericalKernel3>
       inline typename SphericalKernel3::Sphere_3 get_supporting_sphere(Face_handle f)const;
 
+      inline bool is_connected_component_of_faces_bounding_cavity(unsigned i, unsigned j)const;
+
       //! @}
       //! \name Traversals
       //! @{
@@ -731,6 +747,10 @@ namespace SBL
       Face_connected_component_vector_iterator connected_components_of_faces_begin(void)const;
 
       Face_connected_component_vector_iterator connected_components_of_faces_end(void)const;
+
+      // Face_connected_component_vector_iterator connected_components_of_cavity_begin(void)const;
+
+      // Face_connected_component_vector_iterator connected_components_of_cavity_end(void)const;
       
       //! @}
 
@@ -1085,6 +1105,16 @@ namespace SBL
     }
 
     template<class WeightedAlphaComplex3, bool IS_CCW, class HalfedgeDSBase>
+    const typename T_Union_of_balls_boundary_3_data_structure<WeightedAlphaComplex3, IS_CCW, HalfedgeDSBase>::
+    Face_connected_component&
+    T_Union_of_balls_boundary_3_data_structure<WeightedAlphaComplex3, IS_CCW, HalfedgeDSBase>::
+    get_connected_component_of_faces(unsigned i)const
+    {
+      assert(i < this->m_cc_of_faces.size());
+      return this->m_cc_of_faces[i];
+    }
+
+    template<class WeightedAlphaComplex3, bool IS_CCW, class HalfedgeDSBase>
     unsigned 
     T_Union_of_balls_boundary_3_data_structure<WeightedAlphaComplex3, IS_CCW, HalfedgeDSBase>::
     get_number_of_exterior_connected_components_of_faces(void)const
@@ -1120,6 +1150,26 @@ namespace SBL
     {
       assert(i < this->m_interior_ccs.size());
       return this->m_cc_of_faces[this->m_interior_ccs[i] ];
+    }
+
+    template<class WeightedAlphaComplex3, bool IS_CCW, class HalfedgeDSBase>
+    unsigned 
+    T_Union_of_balls_boundary_3_data_structure<WeightedAlphaComplex3, IS_CCW, HalfedgeDSBase>::
+    get_number_of_cavities(void)const
+    {
+      return this->m_nb_cavities;
+    }
+
+    template<class WeightedAlphaComplex3, bool IS_CCW, class HalfedgeDSBase>
+    unsigned 
+    T_Union_of_balls_boundary_3_data_structure<WeightedAlphaComplex3, IS_CCW, HalfedgeDSBase>::
+    get_number_of_connected_components_of_faces_of_cavity(unsigned i)const
+    {
+      unsigned n = 0;
+      for(unsigned j = 0; j < this->m_nb_cavities; j++)
+	if(this->m_cavities[j] == i)
+	  n++;
+      return n;
     }
   
     template<class WeightedAlphaComplex3, bool IS_CCW, class HalfedgeDSBase>
@@ -1300,6 +1350,29 @@ namespace SBL
     }
 
     template<class WeightedAlphaComplex3, bool IS_CCW, class HalfedgeDSBase>
+    void
+    T_Union_of_balls_boundary_3_data_structure<WeightedAlphaComplex3, IS_CCW, HalfedgeDSBase>::
+    add_new_cavity(unsigned i)
+    {
+      assert(this->m_cc_of_faces.size() > i);
+      while(this->m_cavities.size() <= i)
+	this->m_cavities.push_back(0);
+      this->m_nb_cavities++;
+      this->m_cavities[i] = this->m_nb_cavities;
+    }
+
+    template<class WeightedAlphaComplex3, bool IS_CCW, class HalfedgeDSBase>
+    void
+    T_Union_of_balls_boundary_3_data_structure<WeightedAlphaComplex3, IS_CCW, HalfedgeDSBase>::
+    add_interior_connected_component_to_cavity(unsigned i, unsigned j)
+    {
+      assert(this->m_cc_of_faces.size() > i && this->m_cc_of_faces.size() > j);
+      while(this->m_cavities.size() <= i)
+	this->m_cavities.push_back(0);
+      this->m_cavities[i] = this->m_cavities[j];
+    }
+
+    template<class WeightedAlphaComplex3, bool IS_CCW, class HalfedgeDSBase>
     bool
     T_Union_of_balls_boundary_3_data_structure<WeightedAlphaComplex3, IS_CCW, HalfedgeDSBase>::
     is_internal_alpha_complex(void)const
@@ -1475,6 +1548,14 @@ namespace SBL
 	 (f->get_dual_simplex()->point().point()),
 	 CGAL::NT_converter<FT, typename SphericalKernel3::FT>()
 	 (f->get_dual_simplex()->point().weight() + this->m_Ac_ptr->get_alpha()));
+    }
+
+    template<class WeightedAlphaComplex3, bool IS_CCW, class HalfedgeDSBase>
+    bool
+    T_Union_of_balls_boundary_3_data_structure<WeightedAlphaComplex3, IS_CCW, HalfedgeDSBase>::
+    is_connected_component_of_faces_bounding_cavity(unsigned i, unsigned j)const
+    {
+      return this->m_cavities[i] == j;
     }
 
     template<class WeightedAlphaComplex3, bool IS_CCW, class HalfedgeDSBase>
