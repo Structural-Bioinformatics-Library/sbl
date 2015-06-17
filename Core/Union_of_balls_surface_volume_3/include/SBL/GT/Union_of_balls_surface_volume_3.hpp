@@ -27,8 +27,6 @@
 #ifndef _SBL_GT_UNION_OF_BALLS_SURFACE_VOLUME_3_HPP_
 #define _SBL_GT_UNION_OF_BALLS_SURFACE_VOLUME_3_HPP_
 
-#define CAVITY_DONE 0
-
 /** \file Union_of_balls_surface_volume_3.hpp
     \brief Volume for the boundary of the union of 3D balls with a half-edge data structure for CGAL.
     \author Tom Dreyfus
@@ -463,10 +461,7 @@ namespace SBL
     T_Union_of_balls_surface_volume_3<AlphaComplex3, SphericalKernel3, UnionOfBallsBoundary3>::
     get_number_of_cavities(void)const
     {
-      // assert(CAVITY_DONE);
-      //This is not the number of cavity: I have to use union_find algorithm
-      return 0;
-      // return this->m_boundary->get_number_of_interior_connected_components_of_faces();
+      return this->m_boundary->get_number_of_cavities();
     }
 
     template <class AlphaComplex3, class SphericalKernel3, class UnionOfBallsBoundary3>
@@ -475,16 +470,15 @@ namespace SBL
     T_Union_of_balls_surface_volume_3<AlphaComplex3, SphericalKernel3, UnionOfBallsBoundary3>::
     get_area_of_cavity(unsigned i)const
     {
-#warning ("Warning : Cavity calculations are not yet implemented")
-      return 0;
-      // assert(CAVITY_DONE);
       CGAL::Protect_FPU_rounding<true> protector(CGAL_FE_TONEAREST);
-      assert(i < this->get_number_of_cavities());
+      assert(i <= this->get_number_of_cavities());
       FT_output area = 0;
-      for(typename UnionOfBallsBoundary3::Face_connected_component::const_iterator
-	    it = this->m_boundary->get_interior_connected_component_of_faces(i).begin();
-	  it != this->m_boundary->get_interior_connected_component_of_faces(i).end(); it++)
-	area += this->area(*it);
+      for(unsigned j = 0; j < this->m_boundary->get_number_of_connected_components_of_faces(); j++)
+	if(this->m_boundary->is_connected_component_of_faces_bounding_cavity(j, i))
+	  for(typename UnionOfBallsBoundary3::Face_connected_component::const_iterator
+		it = this->m_boundary->get_connected_component_of_faces(i).begin();
+	      it != this->m_boundary->get_connected_component_of_faces(i).end(); it++)
+	    area += this->area(*it);
       return area;
     }
 
@@ -570,39 +564,65 @@ namespace SBL
     }
 
     // template <class AlphaComplex3, class SphericalKernel3, class UnionOfBallsBoundary3> 
-    // template <class InputIterator> 
-    // typename
+    // void
     // T_Union_of_balls_surface_volume_3<AlphaComplex3, SphericalKernel3, UnionOfBallsBoundary3>::
-    // FT_output
-    // T_Union_of_balls_surface_volume_3<AlphaComplex3, SphericalKernel3, UnionOfBallsBoundary3>::
-    // build_volume_from_cavity(InputIterator begin, InputIterator end)const
+    // build_volumes_of_cavities_from_spherical_caps(void)  
     // {
-    //   for(InputIterator it begin; it != end; it++)
-    // 	{
-    // 	  //First, we have to found all incident boundary vertices and to take their dual faces
-	  
-    // 	  //We compute the area of the dual faces
-	  
-    // 	  //1) compute the area of the bounding Voronoi faces
-    // 	  //get the area from the face
-    // 	  FT_output area = this->m_areas_per_face[*it];
-
-    // 	  this->m_volumes_per_vertex.insert
-    // 	    (std::make_pair(it->get_dual_simplex(),
-    // 			    this->build_volume_from_spherical_cap(it, area_it->second)));
-    // 	  this->m_exposed_vertices_set.insert(it->get_dual_simplex());
-	
-    // 	}
-    //   //iterate over the faces bounding a cavity, and for each face:
-
-    //   //-- build the volume from the spherical cap
-    //   //-- build the volume from the restriction
-    //   //-- make the difference, and add to the total
+    //   this->m_cavity_volumes.clear();
+    //   this->m_cavity_volumes.resize(this->get_number_of_cavities(), 0);
+    //   std::set<Alpha_complex_edge> computed_volumes;
       
-    //   FT_input squared_height = 
-    // 	face->get_dual_simplex()->point().weight() + this->get_alpha_complex().get_alpha();
+    //   //Computing the volume of cavities from Voronoi faces     
+    //   for(typename UnionOfBallsBoundary3::Face_iterator 
+    // 	    it = this->m_boundary->faces_begin();
+    // 	  it != this->m_boundary->faces_end(); it++)
+    // 	{
+    // 	  //1) For each boundary face, test if it is the boundary of a cavity, i.e the face is interior to the boundary
+    // 	  if((*it)->is_exterior())
+    // 	    continue;
 
-    //   return area * CGAL::sqrt(this->m_ft_converter(squared_height / 9));
+    // 	  //2) Find the cavity it belongs to (todo in boundary data structure)
+    // 	  int cavity = 0;
+
+    // 	  //3) Find the contribution of the face to the volume
+    // 	  cavity_volumes[cavity] -= this->build_volume_from_spherical_cap(*it, this->m_areas_per_face.find(it));
+	  
+    // 	  //4) Find all bounding Voronoi faces from bounding circular arcs that were not yet computed
+    // 	  Halfedge_handle h = (*it)->halfedge();
+    // 	  Halfedge_handle h_end = h;
+    // 	  do
+    // 	    {
+    // 	      if(computed_volumes.find(h->get_dual_simplex()) != computed_volumes.end())
+    // 		continue;
+    // 	      computed_volumes.insert(h->get_dual_simplex());
+    // 	      //Compute volume from Voronoi face
+    // 	      cavity_volumes[cavity] += volume_contribution;
+    // 	      h = h->next();
+    // 	    }
+    // 	  while(h != h_end);
+	  
+    // 	  //5) Find all bounding Voronoi faces from circular arcs bounding holes that were not yet computed, if any:
+    // 	  if(this->m_boundary->get_number_of_holes() > 0)
+    // 	    {
+    // 	      for(Hole_leader_iterator jt = this->m_boundary->holes_begin(*it);  jt != this->m_boundary->holes_end(*it); jt++)
+    // 		{
+    // 		  Halfedge_handle hole = *jt;
+    // 		  Halfedge_handle hole_end = hole;
+    // 		  do
+    // 		    {
+    // 		      if(computed_volumes.find(hole->get_dual_simplex()) != computed_volumes.end())
+    // 			continue;
+    // 		      computed_volumes.insert(hole->get_dual_simplex());
+    // 		      //Compute volume from Voronoi face
+    // 		      cavity_volumes[cavity] -= volume_contribution;
+    // 		      hole = hole->next();
+    // 		    }
+    // 		  while(hole != hole_end);
+    // 		}
+    // 	    }	
+    // 	}
+
+
     // }
 
     template <class AlphaComplex3, class SphericalKernel3, class UnionOfBallsBoundary3> 
