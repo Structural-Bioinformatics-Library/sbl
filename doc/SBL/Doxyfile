@@ -2066,3 +2066,5 @@ ALIASES                += "sbl_vvnorm{1}=\mid\mid~{\1}~\mid\mid"
 
 #Font for specifying a template parameter of a class
 ALIASES                += "sbl_tparam{1}=<b><em> \1 </em></b>"
+ALIASES                += "sbl_include{2}=<div id=\"\" style=\"overflow:auto; height:\2px;\">\include \1</div>"
+ALIASES                += "sbl_include{1}=\sbl_include{\1, 300}"
