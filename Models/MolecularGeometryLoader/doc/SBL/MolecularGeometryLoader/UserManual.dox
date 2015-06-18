@@ -24,8 +24,8 @@
   \li the \ref sec-SFM , that are collections of 3D balls representing particles in a molecule,
 
   \li the \ref sec-CA "Conformations", that are dD points, each dD
-  point representing the concatenated coordinates of particles of a
-  flexible molecule.
+  point representing the concatenated coordinates \toblue{(either
+  internal or cartesian)} of particles of a flexible molecule.
 
   \toblue{Note that the \SBL uses the \CGAL library for representing
   the geometric primitives, such as 3D balls and dD points.}
@@ -91,13 +91,27 @@ load (when multiple models are in the pdb file), set a threshold on
 the B factor, discard water molecules, load hydrogen atoms, etc.
 \sbl_end{remark}
 
+\sbl_begin{remark}
+\toblue{
+For any program dealing with particles, it
+is possible to annotate the particles with user-defined annotations
+using the option <em> --annotations-file </em> -- see section \ref
+subsec-particle-annotator-optional . This option takes a specification
+file as input that follows the syntax described in section \ref
+subsec-particle-annotator-optional . It is possible to load multiple
+annotations using multiple specification files. For more details about
+annotations, the reader is reffered to the package
+\sbl_ref_package{ParticleAnnotator}.
+}
+\sbl_end{remark}
+
 \section sec-MolecularGeometryLoader-developer Using existing SBL Models to Develop New Applications
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 
 \subsection file-loader-models-pdb Space Filling Model Loaders
 
-  Tow loaders can be used for loading \ref sec-SFM :
+  Two loaders can be used for loading \ref sec-SFM :
 
   \li
   SBL::Models::T_Spheres_3_file_loader<\sbl_tparam{Sphere3},\sbl_tparam{Point_3}>
@@ -157,19 +171,18 @@ as follows:
 
 \subsection file-loader-models-conformation Conformation Loaders
 
-  Tow loaders can be used for loading conformations:	
-
-  \li SBL::Models::T_Points_d_file_loader<\sbl_tparam{PointD}> loads a
-  text file listing \ref sec-CA "Conformations" as dD points. \sbl_tparam{PointD}
-  determines the type of the dD point, that is the usually the class
-  CGAL::Point_d from the \CGAL library.
-
-  \li
-  SBL::Models::T_Conformations_file_loader<\sbl_tparam{ConformationType},
+  \toblue{
+  The class
+  SBL::Models::T_Conformations_file_loader<\sbl_tparam{ConformationType},\sbl_tparam{ConformationBuilder},
   \sbl_tparam{ESBTLMolecularSystem},\sbl_tparam{PDBLineFormat}> loads
-  a list of PDB files -- one per conformation, using the ESBTL
-  machinery. \sbl_tparam{ConformationType} is the geometric type of
-  the Conformation (e.g, a dD point),
+  a list of dD points, or a list of PDB files -- one per conformation,
+  using the ESBTL machinery. \sbl_tparam{ConformationType} is the
+  geometric type of the Conformation (e.g, a dD point),
+  \sbl_tparam{ConformationBuilder} is a functor building one
+  conformation from a loaded PDB file or a loaded dD point (e.g, if
+  the conformation was loaded from a PDB file, and the conformation
+  type is represented with internal coordinates, the builder
+  constructs its internal coordinates from the PDB file)},
   \sbl_tparam{ESBTLMolecularSystem} determines the architecture of the
   containers of the atoms to be loaded. \sbl_tparam{PDBLineFormat}
   represents the format of a line in a PDB file. Note that all the
