@@ -8,7 +8,7 @@ import shutil
 import IMGT_DS
 from Exception_handling import *
 from HL_chain_enum import HL_enum
-import Intervor_handler
+import Intervor_bif_handler
 
 # logging stuff
 import logging
@@ -339,7 +339,7 @@ class  Partners_inferencer(object):
         # check that we have enough data
         self.check_chains_number()
         # prepare and run Intervor
-        intervor = Intervor_handler.Intervor_handler()
+        intervor = Intervor_bif_handler.Intervor_bif_handler()
         chains_to_load = self.h_chain_ids | self.l_chain_ids | self.ag_chain_ids
         chains_to_load_str = "".join(chains_to_load)
         intervor_options = "-l -v -p 4 --load-chains %s" % chains_to_load_str
