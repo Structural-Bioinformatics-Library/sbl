@@ -26,14 +26,16 @@ There are two important types of molecular geometric models used within the \SBL
   by a sphere, we use balls and spheres interchangeably.
 
   \li the \ref sec-CA "Conformations" \toblue{of a flexible molecule
-or complex, represented using either in Cartesian or internal
+or complex, represented \old{using} either in Cartesian or internal
 coordinates.  In the former case, the conformation is represented as a
 d-dimensional point (dD point for short); in the latter, various
 formats may be used to store the conformation.}
 
 Note that the \SBL uses the \CGAL library for representing geometric
   primitives in general, and 3D balls as well as d-dimensional points
-  in particular.
+  in particular. It also uses the \ESBTL library for loading the
+  molecular models from PDB files.
+  
 
 
 Three file formats are currently supported in the \SBL for storing the
@@ -137,12 +139,12 @@ reader is reffered to the package \sbl_ref_package{ParticleAnnotator}.
 
   \li
   SBL::Models::T_PDB_file_loader<\sbl_tparam{ESBTLMolecularSystem},\sbl_tparam{PDBLineFormat}>
-  loads a PDB file using the ESBTL machinery.
+  loads a PDB file using the \ESBTL machinery.
   \sbl_tparam{ESBTLMolecularSystem} determines the architecture of the
   containers of the atoms to be loaded. \sbl_tparam{PDBLineFormat}
   represents the format of a line in a PDB file. Note that all the
   template parameters have default values, allowing to use the class
-  SBL::Models::T_PDB_file_loader <> for default ESBTL molecular
+  SBL::Models::T_PDB_file_loader <> for default \ESBTL molecular
   systems, with an input PDB file with a default line format.
 
 \sbl_begin{comment}
@@ -162,13 +164,13 @@ the same machinery is used, but the system's label of a pseudo-atom is
 inferred from the group of atoms it represents.\sbl_end{red}
 
 \sbl_begin{red}
-Note that the systems in ESBTL are identified by consecutive integers
+Note that the systems in \ESBTL are identified by consecutive integers
 starting at 1: for \sbl_eql{p} partners, there are at most \sbl_eql{(p+2)}
 systems with the \sbl_eql{p} first systems representing the partners, the
 \sbl_eql{(p+1)}-th system containing water molecules if any, and the
 \sbl_eql{(p+2)}-th system containing the extra atoms if any. When using \em
 PDB_line_selector_chain, this enumeration is used for matching the
-systems' indices in ESBTL and the systems' labels attached to the
+systems' indices in \ESBTL and the systems' labels attached to the
 atoms, so that the order of the input partners when running a version
 of Intervor is important.\sbl_end{red}
 
@@ -186,7 +188,7 @@ The class
 SBL::Models::T_Conformations_file_loader<\sbl_tparam{ConformationType},\sbl_tparam{ConformationBuilder},
 \sbl_tparam{ESBTLMolecularSystem},\sbl_tparam{PDBLineFormat}> loads a
 list of dD points, or a list of PDB files -- one per conformation,
-using the ESBTL machinery.
+using the \ESBTL machinery.
 
 The parameters of this class are as follows:
 
@@ -209,7 +211,7 @@ represents the format of a line in a PDB file.
 
 <p> Note that all the template parameters have default value,
 allowing to use the class SBL::Models::T_Conformations_file_loader<>
-for default ESBTL molecular systems, with an input PDB file with a
+for default \ESBTL molecular systems, with an input PDB file with a
 default line format, and to store the \ref sec-CA "Conformations" in
 \CGAL dD points where coordinates are floating number types. Note also
 that the class SBL::Models::T_Conformations_file_loader offers the
@@ -248,8 +250,6 @@ get_geometric_model_ensemble() </em> that returns the loaded geoemtric
 models ensemble, if only one ensemble was loaded, and <em>
 get_geometric_model_ensemble(i) </em> that returns the ith loaded
 ensemble if several were loaded.
-
-\fc{empty include on my computer}
 
 \include example_conformations_loader.hpp
 
