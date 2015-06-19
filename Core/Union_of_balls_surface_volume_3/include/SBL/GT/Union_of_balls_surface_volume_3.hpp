@@ -522,7 +522,7 @@ namespace SBL
 	      it++;
 	    
 	    //Stop at the cell incident to the target
-	    typename AlphaComplex3::Cell_handle end = h->vertex()->get_dual_simplex().first;
+	    typename AlphaComplex3::Cell_handle end = h->vertex()->get_dual_simplex().first->neighbor(h->vertex()->get_dual_simplex().second);
 
 	    //WARNING TODO Here, we need to find in which sense we have to iterate
 	    do
@@ -631,7 +631,7 @@ namespace SBL
 	    {
 	      //1) Find the contribution of the face to the volume
 	      cavity_volume -= this->build_volume_from_spherical_cap(*it, this->m_areas_per_face.find(*it)->second);
-
+		
 	      //2) If the face is a full sphere, the volume is the sum
 	      //of the volumes from the bounding Voronoi facets:
 	      if((*it)->is_full_sphere())
@@ -654,10 +654,11 @@ namespace SBL
 	      typename UnionOfBallsBoundary3::Halfedge_handle h_end = h;
 	      do
 		{
-		  if(computed_volumes.find(h->get_dual_simplex()) != computed_volumes.end())
-		    continue;
-		  computed_volumes.insert(h->get_dual_simplex());
-		  cavity_volume += this->get_volume_from_Voronoi_facet_in_cavity(h);
+		  if(computed_volumes.find(h->get_dual_simplex()) == computed_volumes.end())
+		    {
+		      computed_volumes.insert(h->get_dual_simplex());
+		      cavity_volume += this->get_volume_from_Voronoi_facet_in_cavity(h);
+		    }
 		  h = h->next();
 		}
 	      while(h != h_end);
@@ -672,10 +673,11 @@ namespace SBL
 		      typename UnionOfBallsBoundary3::Halfedge_handle hole_end = hole;
 		      do
 			{
-			  if(computed_volumes.find(hole->get_dual_simplex()) != computed_volumes.end())
-			    continue;
-			  computed_volumes.insert(hole->get_dual_simplex());
-			  cavity_volume += this->get_volume_from_Voronoi_facet_in_cavity(hole);
+			  if(computed_volumes.find(hole->get_dual_simplex()) == computed_volumes.end())
+			    {
+			      computed_volumes.insert(hole->get_dual_simplex());
+			      cavity_volume += this->get_volume_from_Voronoi_facet_in_cavity(hole);
+			    }
 			  hole = hole->next();
 			}
 		      while(hole != hole_end);
