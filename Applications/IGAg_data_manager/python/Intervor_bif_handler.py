@@ -19,14 +19,14 @@ logger.propagate = False
 
 #i#
 
-# Class Intervor_handler: handles interface calculation with Intervor.
+# Class Intervor_bif_handler: handles binary interface search calculation with Intervor_bif.
 
 #i#
-##\sbl_add_package_main_class{IGAg_data_manager, Intervor_handler::Intervor_handler, 
-##                     Interface to run Intervor., 
-##                     Interface to run Intervor.
+##\sbl_add_package_main_class{IGAg_data_manager, Intervor_bif_handler::Intervor_bif_handler, 
+##                     Interface to run Intervor_bif., 
+##                     Interface to run Intervor_bif.
 ## }
-class Intervor_handler(object):
+class Intervor_bif_handler(object):
 
     """
     A call to Intervor is performed to characterize the interface of the IG-Ag complex.

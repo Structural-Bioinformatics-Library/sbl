@@ -11,8 +11,7 @@ import pdb # debug
 import glob
 
 import IMGT_parser                              # IMGT parsing
-# import Intervor_handler                       # for calling intervor
-import SBL_IGAg_handler                              # to call SBL applications
+import SBL_IGAg_handler                         # to call SBL applications
 from HL_chain_enum import HL_enum
 from Exception_handling import *
 
