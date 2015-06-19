@@ -26,7 +26,7 @@ logger.propagate = False
 #i#
 
 #i#
-##\addPackageComponent{IGAg_data_manager, SBL_handler::SBL_handler, 
+##\addPackageComponent{IGAg_data_manager, SBL_handler::SBL_IGAg_handler, 
 ##                     Interface with SBL applications., 
 ##                     Interface with SBL applications.
 ## }
