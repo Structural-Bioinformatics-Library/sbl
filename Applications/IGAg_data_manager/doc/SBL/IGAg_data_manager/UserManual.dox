@@ -153,9 +153,9 @@ The \em receptor is the entity formed by the H and L chains.
 A complex is the unit on which all the analyses are carried out.
 
 A <em>canonical file</em> is an IMGT-PDB file containing one receptor
- consisting of one H and one L chains, involved in a unique protein
- complex. A non-canonical file does not yield a protein complex
- directly, which calls for further analysis.
+ consisting of one H and one L chains, and one ligand chain. A
+ non-canonical file may not yield a protein complex directly, which
+ calls for further analysis.
 
 <b> Identifying receptors.</b>
  Receptors found in an IMGT-PDB file may
@@ -476,8 +476,8 @@ We now detail the three  aforementioned classes of exceptions:
 <b> Post-processing exceptions. </b> These  exceptions are:
 
 \li Stoichiometry_exception: the file is not canonical. A diagnosis is
-      reported describing what was lacking or in excess (receptor(s),
-      chain(s), ligand(s)).
+      reported describing what was lacking or possibly in excess
+      (receptor(s), chain(s), ligand(s)).
 
 \li Numbering_exception: one of the CDRs is numbered incorrectly
       because the first and/or the last residue of one or more CDRs
@@ -752,12 +752,13 @@ The core classes of the application are the following:
     data structures accordingly and possibly raises exceptions (in
     green in \ref fig-exc-rel).
 
-\li Post_processing::File_specification_processor: Performs various checks on a file
-    specification. Namely checks whether it is canonical, or if it can be
-    split in several complexes, and whether its chains are correctly
-    numbered (see Fig \ref fig-workflow). If necessary calls
-    Partners_inferencer and builds the inferred complexes. Possibly
-    raises exceptions (in blue in \ref fig-exc-rel)
+\li Post_processing::File_specification_processor: Performs various
+    checks on a file specification. Namely checks whether it is
+    canonical, whether one or more complexes can be extracted, and
+    whether its chains are correctly numbered (see Fig \ref
+    fig-workflow). If necessary calls Partners_inferencer and builds
+    the inferred complexes. Possibly raises exceptions (in blue in
+    \ref fig-exc-rel)
 
 \li Post_processing::Partners_inferencer: given a IMGT_PDB file and the corresponding
     file specification, performs a contact analysis to infer which
@@ -771,19 +772,21 @@ The core classes of the application are the following:
 
 \section sec-igagdm-dependencies External dependencies
 
-Depending on the usage, \sbl_ref_package{IGAg_data_manager} has from none to three
-external dependencies. If the user only wants to analyze \em canonical
-files (consisting of one receptor, one H chain, one L chain and one
-ligand chain), then no external library or software is needed.
+Depending on the usage, \sbl_ref_package{IGAg_data_manager} has from
+none to two external dependencies. If the user only wants to analyze
+files with one receptor, one H chain, one L chain and one ligand
+chain, then no external library or software is needed.
 
 If the user also wants to extract complexes from a non-canonical file,
-the program \p intervor-bif-atomic.exe must be found in \p $INTERVOR.
+the program \p intervor-bif-atomic.exe must be found in \p $SBL_BIN_DIR.
 Moreover, the \sbl_ref_package{PALSE} library is used for parsing the result
 files and must be found in the \p $PYTHONPATH environment variable.
 
-Finally, to obtain the individual interfaces between the IG chains, CDRs, FRs and
-ligand chains within a complex, it is necessary to provide an program for 
-\sbl_ref_package{Space_filling_model_interface} (specified by the -i switch and which can be found in \p $INTERVOR.
+\sbl_comment{Finally, to obtain the individual interfaces between the
+IG chains, CDRs, FRs and ligand chains within a complex, it is
+necessary to provide an program for
+\sbl_ref_package{Space_filling_model_interface} (specified by the -i
+switch and which can be found in \p $SBL_BIN_DIR.}
 
 
 \sbl_end_package_user_manual{IGAg_data_manager}
