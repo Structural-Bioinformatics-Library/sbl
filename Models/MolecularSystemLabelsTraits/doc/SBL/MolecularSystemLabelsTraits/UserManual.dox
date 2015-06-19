@@ -13,16 +13,35 @@
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 
-This package defines a C++ concept for a hierarchical
+This package defines a C++ concept to perform a hierarchical
    decomposition of a molecular structure (see section \ref
    def-molecular-structure) into molecular systems (see section \ref
-   def-molecular-system).
+   def-molecular-system).  \toblue{The primary goal of such decompositions is
+   to study interfaces--see the application
+   \sbl_ref_package{Space_filling_model_interface}.}
+
 
 We assume a list  \sbl_eql{ L = L_P \cup L_M \cup L_X }  of labels  defined as the union of three lists:
 
 \li \sbl_eql{L_P} the list of partners,
 \li \sbl_eql{L_M} the list of mediators,
 \li  \sbl_eql{L_X} the list of  extra partners.
+
+
+The semantics associated with these lists of labels is the following:
+
+   \li the <b>partners' labels</b>: these labels identify all the
+   particles involved in molecular interfaces of interest.
+
+   \li the <b>mediators' labels</b>: these labels identify all the
+   particles sandwiched in-between two particles
+   whose labels are partners' labels.
+
+   \li the <b>extra partners' labels</b> (extra for short): these
+   labels identify all the remaining particles (ions, metabolites,
+   etc).
+
+
 
 We assume that the labels in each of these three lists correspond to
    the vertices of rooted trees in a forest. The leaves of these trees are
@@ -39,19 +58,6 @@ consists of the set of particles within \sbl_eql{ \cal B } having \sbl_eql{l}
 as label.
 
 
-   The semantics associated with the three aforementioned lists of
-   labels is the following:
-
-   \li the <b>partners' labels</b>: these labels identify all the
-   particles involved in molecular interfaces of interest.
-
-   \li the <b>mediators' labels</b>: these labels identify all the
-   particles sandwiched in-between two particles
-   whose labels are partners' labels.
-
-   \li the <b>extra partners' labels</b> (extra for short): these
-   labels identify all the remaining particles (ions, metabolites,
-   etc).
 
    Note that abusing terminology, we may use partner and mediator to
    refer either to the labels or the systems associated to these labels.
@@ -62,18 +68,18 @@ as label.
    mediators is called the <b>mediators' forest</b>.
 
    \sbl_begin{example}
-   The simple case corresponds to a protein-protein
+   The simplest case corresponds to a protein-protein
    complex, with the partners' forest reduced to two trees, each
    reduced to its root, which defines a primitive label.
    \sbl_end{example}
 
-   \n
+\fc{it would be nice to have a fig for the rooted forests for these 2 examples}
 
    \sbl_begin{example}
    An antibody (or immunoglobulin or IG) is a
    molecule from the immune system coming in several isotypes, see the <a
    HREF="http://en.wikipedia.org/wiki/Antibody"> Wikipedia Antibody </a>
-   page.  Consider an antibody whose isotype is IgD or IgE or IgG --- the
+   page.  Consider an antibody whose isotype is IgG--the
    IG involves one monomer of two heavy and two light chains, and assume
    this IG makes up an IG - Ag complex.  Such a complex can be modeled
    with two partners' labels, that of the receptor (the IG) and that of
@@ -90,6 +96,8 @@ as label.
 
    \n
 
+\fc{I am not sure this remark helps}
+
    \sbl_begin{remark}
    Consider the situation where the mediators' forest is
    composed of several trees: one can add an abstract mediator as the
@@ -104,58 +112,70 @@ From the user standpoint, using  programs  resorting to
 models of \sbl_ref_package{MolecularSystemLabelsTraits} has two implications:
 
 \li (i) the models used by these programs represent different
-molecular systems (e.g. a binary system or an antibody/antigen
-system). Thus, the calculations and the output will be decomposed
-differently.
+molecular systems. The simplest case is that of a binary complex,
+e.g. an antibody/antigen system. Thus, the calculations carried out
+and the corresponding output depend on the specification used.
+
+\fc{above: could we make a ref to a section  in this manual, to give an example?}
 
 \li (ii) the models may require different user specifications. For
-example, a binary system requires that the user specifies which chains
-are in which partner. Thus, the command line options may differ (see sections \ref sec-MolecularSystemLabelsTraits-user-intervor).
+example, for a binary complex involving proteins, the user needs to
+specify which polypeptide chains define each partner.  Such
+specification is typically passed through the command line of the
+program (see e.g. sections \ref
+sec-MolecularSystemLabelsTraits-user-intervor).  If on the other hand
+the specification more complex, e.g. the decomposition of a
+polypeptide chain into domains, a file may be used to pass it.
 
-To ease things, when an application is instantiated with several
-models of \sbl_ref_package{MolecularSystemLabelsTraits}, the name of
-the corresponding programs contains a key-word identifying the type of
+To ease things, when an application involves programs resorting to
+different models of \sbl_ref_package{MolecularSystemLabelsTraits}, the
+name of each program contains a key-word identifying the type of
 partners and mediators (if any) (see section \ref
-sec-MolecularSystemLabelsTraits-user-intervor). 
+sec-MolecularSystemLabelsTraits-user-intervor).
 
-When the name of the program contains the key-word "domain", the model
+\toblue{When the name of the program contains the key-word "domain", the model
 is SBL::Models::Domain_labels_traits. This model requires the user to
-specify a file describing how to decompose the chains of the input
-molecular structure into domains. A complete description of this
+specify a file describing the decomposition of the input polypeptide
+chains into their domains.  A complete description of this
 specification file can be found in the reference manual of
-SBL::Models::Domain_labels_traits (see section \ref sec-MolecularSystemLabelsTraits-user-bif).
+SBL::Models::Domain_labels_traits (see section \ref
+sec-MolecularSystemLabelsTraits-user-bif).}
 
-\subsection sec-MolecularSystemLabelsTraits-user-intervor Example: Intervor
+\subsection sec-MolecularSystemLabelsTraits-user-intervor Example 1: Intervor
 
-The application \sbl_ref_package{Space_filling_model_interface} investigates
-particles at the interface between given partners of a molecular
-structure. There are different ways for defining partners in a
-molecular structure, leading to different programs using different
-models of \sbl_ref_package{MolecularSystemLabelsTraits} :
+The application \sbl_ref_package{Space_filling_model_interface}
+provides methods to study interfaces between partners of a molecular
+structure. Different strategies to define these partners yield
+different programs using different models of
+\sbl_ref_package{MolecularSystemLabelsTraits} :
 
-\li \latex{\intervorEABW} : there are two partners A and B in the
-molecular structure. Defining which are the chains of a molecular
-structure in A or B is done using the command-line option
-<em>--partners </em> twice: the first occurrence must list the chains
-in A, the second occurrence must list the chains in B.
+\li \latex{\intervorEABW} : a program studying interfaces between two
+partners, called A and B for convenience, in the molecular
+structure. Defining which chains of the molecular structure define A
+or B is done using the command-line option <em>--partners </em> twice:
+the first occurrence lists the chains in A, the second occurrence
+lists the chains in B.
 
-\li \latex{\intervorEIGAGW} : the molecular structure is a
-antibody/antigen complex where the antibody is decomposed onto its
-heavy and light chains. Defining which are the chains of the antigen,
-and the light and heavy chains of the antibody, is done using the
-command-line options <em>--ag</em>, <em>--igL</em> and <em>--igH</em>
+\li \latex{\intervorEIGAGW} : a program studying interfaces in an
+ antibody - antigen complex, the antibody consisting of two heavy and
+ light chains. Defining which are the chains of the antigen, and the
+ light and heavy chains of the antibody, is done using the
+ command-line options <em>--ag</em>, <em>--igL</em> and <em>--igH</em>
+
+\fc{Att: I do not see the W in the expanded name for the second program}
 
 Note that in the name of both programs, the letter \eql{W} means that
 the inter-facial water is used for mediating contacts between two
 partners.
 
-\subsection sec-MolecularSystemLabelsTraits-user-bif Example: Binary Interface Finder (BIF)
+\subsection sec-MolecularSystemLabelsTraits-user-bif Example 2: Binary Interface Finder (BIF)
 
 The application \sbl_ref_package{Space_filling_model_interface_finder}
-investigates possible interfaces in a molecular structure to make a
-graph where each vertex is a partner, and an edge connects two
-partners sharing an interface. Two programs use two different models
-of \sbl_ref_package{MolecularSystemLabelsTraits} :
+finds possible interfaces in a molecular structure, producing a graph
+with one vertex is a partner, and an edge connecting two partners
+sharing an interface. Two programs use two different models of
+\sbl_ref_package{MolecularSystemLabelsTraits}, so as to specify the
+notion of partner:
 
 \li \latex{\bifEC}: each chain is a partner in the molecular structure. In
 this case, there is no command-line option, since all the information
@@ -168,7 +188,12 @@ domains. This is done with a specification file passed with the
 command-line option <em>--domain-labels</em>, as described in the
 reference manual of the class
 SBL::Models::Domain_label_traits. 
-\toblue{
+
+\fc{example below: you need to explain us which partners (nodes of the graph) are
+defined in your examples. also, use a single example is an include, and mention
+the corresponding program}
+
+
 Here are two examples of such a specification file for decomposing the
 immunoglobulin / antigen complex 1a2y (IMGT version):
 
@@ -179,7 +204,7 @@ by chains
 or by CDRs
 
 \include "../demos/data/1a2y-imgt-cdrs.txt"
-}
+
 
 \section sec-MolecularSystemLabelsTraits-developer Using existing SBL Models to Develop New Applications
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
