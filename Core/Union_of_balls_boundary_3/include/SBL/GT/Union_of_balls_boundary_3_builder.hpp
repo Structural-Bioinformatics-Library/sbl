@@ -1725,6 +1725,7 @@ namespace SBL
       unsigned i = 0;
       for(InputIterator it = begin; it != end; it++)
 	{
+	  assert(ubb.get_alpha_complex().classify(*(*(*it).begin())->incident_cells_begin()) == Weighted_alpha_complex_3::EXTERIOR);
 	  if(ufc.find_set(infinite_cell) == ufc.find_set(*(*(*it).begin())->incident_cells_begin()))
 	    ubb.push_back_exterior_connected_component(i);
 	  else
@@ -1738,11 +1739,13 @@ namespace SBL
 	      bool found_cavity = false;
 	      unsigned j = 0;
 	      for(InputIterator jt = begin; jt != it && !found_cavity; jt++, j++)
-		if(ufc.find_set(*(*(*it).begin())->incident_cells_begin()) == ufc.find_set(*(*(*jt).begin())->incident_cells_begin()))
-		  {
-		    found_cavity = true;
-		    ubb.add_interior_connected_component_to_cavity(i, j);
+		{
+		  if(ufc.find_set(*(*(*it).begin())->incident_cells_begin()) == ufc.find_set(*(*(*jt).begin())->incident_cells_begin()))
+		    {
+		      found_cavity = true;
+		      ubb.add_interior_connected_component_to_cavity(i, j);
 		  }
+		}
 	      if(!found_cavity)
 		ubb.add_new_cavity(i);
 	      
