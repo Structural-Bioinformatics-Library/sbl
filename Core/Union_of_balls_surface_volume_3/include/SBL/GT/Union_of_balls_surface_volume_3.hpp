@@ -606,7 +606,10 @@ namespace SBL
 	  for(typename UnionOfBallsBoundary3::Face_connected_component::const_iterator
 		it = this->m_boundary->get_connected_component_of_faces(j).begin();
 	      it != this->m_boundary->get_connected_component_of_faces(j).end(); it++)
-	    area += this->area(*it);
+	    {
+	      assert(!(*it)->is_exterior());
+	      area += this->area(*it);
+	    }
       return area;
     }
 
