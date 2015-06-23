@@ -15,13 +15,13 @@ COIL    *
 #terminates the template
 end
 
-#defines the partners
+#enumerates the chains and possibly associates template to them
 chains-enumeration-begin
 AB like CDRS
 C
 end
 
-#groups the chains 
+#groups hierarchically the chains 
 chains-hierarchy-begin
 IG A B
 end

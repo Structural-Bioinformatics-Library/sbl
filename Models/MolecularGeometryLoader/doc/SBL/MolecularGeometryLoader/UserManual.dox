@@ -233,9 +233,9 @@ the concept \sbl_ref_package{MolecularGeometryLoader}.
  SBL::Modules::Loader_base and has to implement the pure virtual
  methods declared in SBL::Modules::Loader_base. In addition, a model
  of MolecularGeometryLoader must provide access to the loaded
- molecular geometric models. While \ref sec-SFM are more
- focussed on one particular model, \ref sec-CA "Conformations" are currently grouped
- by \toblue{ensembles???}. Hence, following the context, one has to implement the
+ molecular geometric models. While \ref sec-SFM are more focussed on
+ one particular model, \ref sec-CA "Conformations" are currently
+ grouped by ensembles following the context, one has to implement the
  following methods:
 
 \li \ref sec-SFM requires the method <em> get_geometric_model() </em>
