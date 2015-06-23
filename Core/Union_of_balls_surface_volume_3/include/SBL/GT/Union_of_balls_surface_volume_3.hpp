@@ -620,7 +620,8 @@ namespace SBL
       assert(i <= this->get_number_of_cavities());
       
       FT_output cavity_volume = 0;
-      std::set<typename AlphaComplex3::Edge> computed_volumes;
+      std::set<std::pair<typename T_Triangulation_extension_3<AlphaComplex3>::Vertex_handle_with_order,
+			 typename T_Triangulation_extension_3<AlphaComplex3>::Vertex_handle_with_order> > computed_volumes;
       
       //Computing the volume of cavities from Voronoi faces     
       for(unsigned j = 0; j < this->m_boundary->get_number_of_connected_components_of_faces(); j++)
@@ -631,7 +632,7 @@ namespace SBL
 	    {
 	      //1) Find the contribution of the face to the volume
 	      cavity_volume -= this->build_volume_from_spherical_cap(*it, this->m_areas_per_face.find(*it)->second);
-		
+	      
 	      //2) If the face is a full sphere, the volume is the sum
 	      //of the volumes from the bounding Voronoi facets:
 	      if((*it)->is_full_sphere())
@@ -640,9 +641,11 @@ namespace SBL
 		  this->get_alpha_complex().incident_edges((*it)->get_dual_simplex(), std::back_inserter(incident_edges));
 		  for(unsigned k = 0; k < incident_edges.size(); k++)
 		    {
-		      if(computed_volumes.find(incident_edges[k]) != computed_volumes.end())
+		      typename T_Triangulation_extension_3<AlphaComplex3>::Vertex_handle_with_order u = incident_edges[k].first->vertex(incident_edges[k].second);
+		      typename T_Triangulation_extension_3<AlphaComplex3>::Vertex_handle_with_order v = incident_edges[k].first->vertex(incident_edges[k].third);
+		      if(computed_volumes.find((u < v) ? std::make_pair(u, v) : std::make_pair(v, u)) != computed_volumes.end())
 			continue;
-		      computed_volumes.insert(incident_edges[k]);
+		      computed_volumes.insert((u < v) ? std::make_pair(u, v) : std::make_pair(v, u));
 		      cavity_volume += this->get_volume_from_Voronoi_facet_in_cavity(incident_edges[k]);
 
 		    }
@@ -654,9 +657,11 @@ namespace SBL
 	      typename UnionOfBallsBoundary3::Halfedge_handle h_end = h;
 	      do
 		{
-		  if(computed_volumes.find(h->get_dual_simplex()) == computed_volumes.end())
+		  typename T_Triangulation_extension_3<AlphaComplex3>::Vertex_handle_with_order u = h->get_dual_simplex().first->vertex(h->get_dual_simplex().second);
+		  typename T_Triangulation_extension_3<AlphaComplex3>::Vertex_handle_with_order v = h->get_dual_simplex().first->vertex(h->get_dual_simplex().third);
+		  if(computed_volumes.find((u < v) ? std::make_pair(u, v) : std::make_pair(v, u)) == computed_volumes.end())
 		    {
-		      computed_volumes.insert(h->get_dual_simplex());
+		      computed_volumes.insert((u < v) ? std::make_pair(u, v) : std::make_pair(v, u));
 		      cavity_volume += this->get_volume_from_Voronoi_facet_in_cavity(h);
 		    }
 		  h = h->next();
@@ -673,9 +678,11 @@ namespace SBL
 		      typename UnionOfBallsBoundary3::Halfedge_handle hole_end = hole;
 		      do
 			{
-			  if(computed_volumes.find(hole->get_dual_simplex()) == computed_volumes.end())
+			  typename T_Triangulation_extension_3<AlphaComplex3>::Vertex_handle_with_order u = hole->get_dual_simplex().first->vertex(hole->get_dual_simplex().second);
+			  typename T_Triangulation_extension_3<AlphaComplex3>::Vertex_handle_with_order v = hole->get_dual_simplex().first->vertex(hole->get_dual_simplex().third);
+			  if(computed_volumes.find((u < v) ? std::make_pair(u, v) : std::make_pair(v, u)) == computed_volumes.end())
 			    {
-			      computed_volumes.insert(hole->get_dual_simplex());
+			      computed_volumes.insert((u < v) ? std::make_pair(u, v) : std::make_pair(v, u));
 			      cavity_volume += this->get_volume_from_Voronoi_facet_in_cavity(hole);
 			    }
 			  hole = hole->next();
