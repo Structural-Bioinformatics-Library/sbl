@@ -1265,6 +1265,7 @@ namespace SBL
     T_Union_of_balls_boundary_3_data_structure<WeightedAlphaComplex3, IS_CCW, HalfedgeDSBase>::
     vertices_push_back(const typename WeightedAlphaComplex3::Facet& facet, bool is_degenerated)
     {
+      assert(this->m_Ac_ptr->classify(facet.first) == WeightedAlphaComplex3::EXTERIOR);
       Vertex_handle v =  Base::vertices_push_back(typename Base::Vertex());
       v->set_dual_simplex(facet);
       v->set_index(this->size_of_vertices() - 1);
@@ -1558,6 +1559,8 @@ namespace SBL
     T_Union_of_balls_boundary_3_data_structure<WeightedAlphaComplex3, IS_CCW, HalfedgeDSBase>::
     is_connected_component_of_faces_bounding_cavity(unsigned i, int j)const
     {
+      if(i >= this->m_cavities.size())
+	return false;
       return this->m_cavities[i] == j;
     }
 
