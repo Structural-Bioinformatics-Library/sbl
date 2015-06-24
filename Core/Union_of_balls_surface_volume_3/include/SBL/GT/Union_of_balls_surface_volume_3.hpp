@@ -489,7 +489,6 @@ namespace SBL
       FT_output area = 0;
       Get_area_of_dual_of_edge get_area(this->get_alpha_complex());
       Trigonometric_interval_kernel::Multiply_by_pi  multiply_by_pi;
-      Trigonometric_interval_kernel::Get_arc_cosinus get_arc_cos;
       Trigonometric_interval_kernel::Get_sinus       get_sin;
       
       switch(this->get_alpha_complex().classify(h->get_dual_simplex()))
@@ -509,11 +508,8 @@ namespace SBL
 	  {
 	    typename Edge_dual_restriction::Point_3_input source(h->opposite()->vertex()->get_dual_simplex());
 	    typename Edge_dual_restriction::Point_3_input target(h->vertex()->get_dual_simplex());
-
-	    //First, compute the area of the polygon delimited by the
-	    //vertices of the halfedge and the Voronoi vertices in the
-	    //cavity. Add this area.
-	    FT_output base = CGAL::sqrt((target.get_output_point(this->get_alpha_complex()) - source.get_output_point(this->get_alpha_complex())).squared_length());
+	    typename SphericalKernel3::Circular_arc_3 C = this->m_boundary->template get_circular_arc<SphericalKernel3>(h);
+	    typename Edge_dual_restriction::Point_3_output center(this->m_ft_converter(C.center().x()), this->m_ft_converter(C.center().y()), this->m_ft_converter(C.center().z()));
 
 	    //Start at the cell incident to the source
 	    typename AlphaComplex3::Cell_circulator it(h->get_dual_simplex());
@@ -524,51 +520,67 @@ namespace SBL
 	    //Stop at the cell incident to the target
 	    typename AlphaComplex3::Cell_handle end = h->vertex()->get_dual_simplex().first->neighbor(h->vertex()->get_dual_simplex().second);
 
+	    // //Collect the points bounding the region
+	    // std::vector<typename Edge_dual_restriction::Point_3_input> points;
+	    // points.push_back(target);
+	    // points.push_back(source);
+	    // do
+	    //   {	
+	    // 	assert(this->get_alpha_complex().classify(it) == AlphaComplex3::EXTERIOR);
+	    // 	assert(!this->get_alpha_complex().is_infinite(it));	
+	    // 	points.push_back(typename Edge_dual_restriction::Point_3_input(it));
+	    // 	it++;
+	    //   }
+	    // while(it != end);
+	    // points.push_back(target);
+
+	    // //Compute the area
+	    // for(unsigned i = 0; i + 1 < points.size(); i++)
+	    //   {
+	    // 	std::cout << "area of triangles:" << center << " / " << points[i].get_output_point(this->get_alpha_complex()) << " / " <<  points[i+1].get_output_point(this->get_alpha_complex()) << " ===> " <<  typename Output_kernel::Compute_area_3()(center, points[i].get_output_point(this->get_alpha_complex()), points[i+1].get_output_point(this->get_alpha_complex()))  << std::endl;
+	    // 	area += typename Output_kernel::Compute_area_3()(center, points[i].get_output_point(this->get_alpha_complex()), points[i+1].get_output_point(this->get_alpha_complex()));
+	    //   }
+
+	    // if(area > 0)
+	    //   {
+	    // 	//Second, compute the area of the circular arc
+	    // 	//defined by the halfedge. Remove this area.
+	    // 	FT_output angle = typename SBL::GT::T_Spherical_kernel_extension_3<SphericalKernel3>::template T_Construct_circular_arc_oriented_angle_3<FT_output>()(C);
+	    // 	std::cout << angle*this->m_ft_converter(C.squared_radius()) << " " << points.size() << " " << area << std::endl;
+	    // 	if(angle < 0)
+	    // 	  angle +=  multiply_by_pi(2);
+	    // 	area -= angle*this->m_ft_converter(C.squared_radius());
+	    //   }
+
+	    //First, compute the area of the polygon delimited by the
+	    //vertices of the halfedge and the Voronoi vertices in the
+	    //cavity. Add this area.
+	    FT_output base = CGAL::sqrt((target.get_output_point(this->get_alpha_complex()) - source.get_output_point(this->get_alpha_complex())).squared_length());
 	    //WARNING TODO Here, we need to find in which sense we have to iterate
 	    do
 	      {	
-		assert(this->get_alpha_complex().classify(it) == AlphaComplex3::EXTERIOR);	
-		typename Edge_dual_restriction::Point_3_input p(it);
-		FT_output side_1 = CGAL::sqrt((target.get_output_point(this->get_alpha_complex()) - p.get_output_point(this->get_alpha_complex())).squared_length());
-		FT_output side_2 = CGAL::sqrt((source.get_output_point(this->get_alpha_complex()) - p.get_output_point(this->get_alpha_complex())).squared_length());
-		FT_output s = (base + side_1 + side_2)/2;
-		area += CGAL::sqrt(s*(s - base)*(s - side_1)*(s - side_2));
-		it++;
+	    	assert(this->get_alpha_complex().classify(it) == AlphaComplex3::EXTERIOR);
+	    	assert(!this->get_alpha_complex().is_infinite(it));	
+	    	typename Edge_dual_restriction::Point_3_input p(it);
+	    	FT_output side_1 = CGAL::sqrt((target.get_output_point(this->get_alpha_complex()) - p.get_output_point(this->get_alpha_complex())).squared_length());
+	    	FT_output side_2 = CGAL::sqrt((source.get_output_point(this->get_alpha_complex()) - p.get_output_point(this->get_alpha_complex())).squared_length());
+	    	FT_output s = (base + side_1 + side_2)/2;
+	    	area += CGAL::sqrt(s*(s - base)*(s - side_1)*(s - side_2));
+	    	it++;
 	      }
 	    while(it != end);
 	    
-	    //Second, compute ther area of the segment of circular arc
-	    //defined by the halfedge. Remove this area.
-	    typename SphericalKernel3::Circular_arc_3 C = this->m_boundary->template get_circular_arc<SphericalKernel3>(h);
-	    typename Edge_dual_restriction::Point_3_output center(this->m_ft_converter(C.center().x()), this->m_ft_converter(C.center().y()), this->m_ft_converter(C.center().z()));
-	    
-	    FT_output angle = get_arc_cos(((source.get_output_point(this->get_alpha_complex()) - center) *
-					   (target.get_output_point(this->get_alpha_complex()) - center))/this->m_ft_converter(C.squared_radius()));
+	    //Second, compute the area of the segment of circular arc
+	    //defined by the halfedge. Remove this area.	    
+	    FT_output angle = typename SBL::GT::T_Spherical_kernel_extension_3<SphericalKernel3>::template T_Construct_circular_arc_oriented_angle_3<FT_output>()(C);
+	    if(angle < 0)
+	      angle +=  multiply_by_pi(2);
 	    //area of the segment of the circular arc of radius r and angle alpha made by the halfedge: r^2(alpha -  sin(alpha)/2)
 	    FT_output circular_arc_segment_area = this->m_ft_converter(C.squared_radius())*(angle - get_sin(angle))/2;
 	    
-	    //Note that we take account if the circular arc is the
-	    //largest portion of the circle. We need an exact
-	    //predicate, so that we filter cases that are not
-	    //decidable with an exact kernel.
-	    CGAL::Sign sign;
-	    try
+	    if(CGAL::sign(multiply_by_pi(1) - angle) == CGAL::NEGATIVE)
 	      {
-		typename SphericalKernel3::Sphere_3 S_1 = this->m_boundary->template get_supporting_sphere<SphericalKernel3>(h->face());
-		typename SphericalKernel3::Sphere_3 S_2 = this->m_boundary->template get_supporting_sphere<SphericalKernel3>(h->opposite()->face());
-		sign = typename SBL::GT::T_Spherical_kernel_extension_3<SphericalKernel3>::Is_largest_circular_arc_3()(C, S_1, S_2);
-	      }
-	    catch(CGAL::Uncertain_conversion_exception e)
-	      {
-		typename CGAL::Exact_spherical_kernel_3::Circular_arc_3 C = this->m_boundary->template get_circular_arc<CGAL::Exact_spherical_kernel_3>(h);
-		typename CGAL::Exact_spherical_kernel_3::Sphere_3 S_1 = this->m_boundary->template get_supporting_sphere<CGAL::Exact_spherical_kernel_3>(h->face());
-		typename CGAL::Exact_spherical_kernel_3::Sphere_3 S_2 = this->m_boundary->template get_supporting_sphere<CGAL::Exact_spherical_kernel_3>(h->opposite()->face());
-		sign = typename SBL::GT::T_Spherical_kernel_extension_3<CGAL::Exact_spherical_kernel_3>::Is_largest_circular_arc_3()(C, S_1, S_2);
-	      }
-	    std::cout << multiply_by_pi(this->m_ft_converter(C.squared_radius())) << " " << circular_arc_segment_area << " " << sign << std::endl;
-	    if(sign == CGAL::POSITIVE)
-	      {
-		circular_arc_segment_area = multiply_by_pi(this->m_ft_converter(C.squared_radius())) - circular_arc_segment_area;
+	    	circular_arc_segment_area = multiply_by_pi(this->m_ft_converter(C.squared_radius())) - circular_arc_segment_area;
 	      }
 	    
 	    area -= circular_arc_segment_area;
