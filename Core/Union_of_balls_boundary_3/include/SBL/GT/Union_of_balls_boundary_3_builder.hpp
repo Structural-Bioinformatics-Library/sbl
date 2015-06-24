@@ -1723,15 +1723,16 @@ namespace SBL
 				     ubb.get_alpha_complex().finite_facets_end(),
 				     ufc);
       unsigned i = 0;
-      for(InputIterator it = begin; it != end; it++)
+      for(InputIterator it = begin; it != end; it++, i++)
 	{
 	  assert(ubb.get_alpha_complex().classify(*(*(*it).begin())->incident_cells_begin()) == Weighted_alpha_complex_3::EXTERIOR);
 	  if(ufc.find_set(infinite_cell) == ufc.find_set(*(*(*it).begin())->incident_cells_begin()))
-	    ubb.push_back_exterior_connected_component(i);
+	    {
+	      ubb.push_back_exterior_connected_component(i);
+	    }
 	  else
 	    {
 	      ubb.push_back_interior_connected_component(i);
-
 	      //Find if the interior connected component is in the
 	      //same cc as an already added interior connected
 	      //component. Yes means same cavity, No means a new
@@ -1752,7 +1753,7 @@ namespace SBL
 	    }
 
 	  
-	  i++;
+	 
 	}
     }
   

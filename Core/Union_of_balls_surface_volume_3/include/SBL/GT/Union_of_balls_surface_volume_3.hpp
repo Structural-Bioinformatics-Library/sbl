@@ -511,7 +511,7 @@ namespace SBL
 	    typename Edge_dual_restriction::Point_3_input target(h->vertex()->get_dual_simplex());
 
 	    //First, compute the area of the polygon delimited by the
-	    //vertices ofthe halfedge and the Voronoi vertices in the
+	    //vertices of the halfedge and the Voronoi vertices in the
 	    //cavity. Add this area.
 	    FT_output base = CGAL::sqrt((target.get_output_point(this->get_alpha_complex()) - source.get_output_point(this->get_alpha_complex())).squared_length());
 
@@ -542,11 +542,36 @@ namespace SBL
 	    typename SphericalKernel3::Circular_arc_3 C = this->m_boundary->template get_circular_arc<SphericalKernel3>(h);
 	    typename Edge_dual_restriction::Point_3_output center(this->m_ft_converter(C.center().x()), this->m_ft_converter(C.center().y()), this->m_ft_converter(C.center().z()));
 	    
-	    //area of the segment of the circular arc of radius r and angle alpha made by the halfedge: r^2(alpha -  sin(alpha)/2)
 	    FT_output angle = get_arc_cos(((source.get_output_point(this->get_alpha_complex()) - center) *
 					   (target.get_output_point(this->get_alpha_complex()) - center))/this->m_ft_converter(C.squared_radius()));
+	    //area of the segment of the circular arc of radius r and angle alpha made by the halfedge: r^2(alpha -  sin(alpha)/2)
+	    FT_output circular_arc_segment_area = this->m_ft_converter(C.squared_radius())*(angle - get_sin(angle))/2;
 	    
-	    area -= this->m_ft_converter(C.squared_radius())*(angle - get_sin(angle))/2;
+	    //Note that we take account if the circular arc is the
+	    //largest portion of the circle. We need an exact
+	    //predicate, so that we filter cases that are not
+	    //decidable with an exact kernel.
+	    CGAL::Sign sign;
+	    try
+	      {
+		typename SphericalKernel3::Sphere_3 S_1 = this->m_boundary->template get_supporting_sphere<SphericalKernel3>(h->face());
+		typename SphericalKernel3::Sphere_3 S_2 = this->m_boundary->template get_supporting_sphere<SphericalKernel3>(h->opposite()->face());
+		sign = typename SBL::GT::T_Spherical_kernel_extension_3<SphericalKernel3>::Is_largest_circular_arc_3()(C, S_1, S_2);
+	      }
+	    catch(CGAL::Uncertain_conversion_exception e)
+	      {
+		typename CGAL::Exact_spherical_kernel_3::Circular_arc_3 C = this->m_boundary->template get_circular_arc<CGAL::Exact_spherical_kernel_3>(h);
+		typename CGAL::Exact_spherical_kernel_3::Sphere_3 S_1 = this->m_boundary->template get_supporting_sphere<CGAL::Exact_spherical_kernel_3>(h->face());
+		typename CGAL::Exact_spherical_kernel_3::Sphere_3 S_2 = this->m_boundary->template get_supporting_sphere<CGAL::Exact_spherical_kernel_3>(h->opposite()->face());
+		sign = typename SBL::GT::T_Spherical_kernel_extension_3<CGAL::Exact_spherical_kernel_3>::Is_largest_circular_arc_3()(C, S_1, S_2);
+	      }
+	    std::cout << multiply_by_pi(this->m_ft_converter(C.squared_radius())) << " " << circular_arc_segment_area << " " << sign << std::endl;
+	    if(sign == CGAL::POSITIVE)
+	      {
+		circular_arc_segment_area = multiply_by_pi(this->m_ft_converter(C.squared_radius())) - circular_arc_segment_area;
+	      }
+	    
+	    area -= circular_arc_segment_area;
 	    break;
 	  }
 	case AlphaComplex3::INTERIOR :
@@ -599,7 +624,7 @@ namespace SBL
     get_area_of_cavity(unsigned i)const
     {
       CGAL::Protect_FPU_rounding<true> protector(CGAL_FE_TONEAREST);
-      assert(i <= this->get_number_of_cavities());
+      assert(i < this->get_number_of_cavities());
       FT_output area = 0;
       for(unsigned j = 0; j < this->m_boundary->get_number_of_connected_components_of_faces(); j++)
 	if(this->m_boundary->is_connected_component_of_faces_bounding_cavity(j, i))
@@ -620,7 +645,7 @@ namespace SBL
     get_volume_of_cavity(unsigned i)const
     {
       CGAL::Protect_FPU_rounding<true> protector(CGAL_FE_TONEAREST);
-      assert(i <= this->get_number_of_cavities());
+      assert(i < this->get_number_of_cavities());
       
       FT_output cavity_volume = 0;
       std::set<std::pair<typename T_Triangulation_extension_3<AlphaComplex3>::Vertex_handle_with_order,
