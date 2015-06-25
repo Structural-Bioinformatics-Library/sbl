@@ -1263,7 +1263,7 @@ class BM_Batch:
 
                 if not self.is_built:
                         self.build_run_commands()
-
+                        
                 self.run_specifications.run(self.output_directory, nb_instances)
         
 
