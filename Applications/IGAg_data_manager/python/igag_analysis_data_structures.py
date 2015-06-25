@@ -56,16 +56,18 @@ class Entry:
             "resolution": 0
         }
 
+        # sm: recently changed: 25/06/2015
         self.hierarchical_labels = (
-            "Ag", "IG", "H", "H_CDR", "H_CDR1", "H_CDR2", "H_CDR3",
-            "H_FR", "H_FR1", "H_FR2", "H_FR3", "H_FR4", "H_OTHER",
-            "L", "L_CDR", "L_CDR1", "L_CDR2", "L_CDR3", "L_FR",
-            "L_FR1", "L_FR2", "L_FR3", "L_FR4", "L_OTHER"
+            "Ag", "IG", "VH", "VH CDR", "VH CDR1", "VH CDR2", "VH CDR3",
+            "VH FR", "VH FR1", "VH FR2", "VH FR3", "VH FR4", "VH OTHER",
+            "VL", "VL CDR", "VL CDR1", "VL CDR2", "VL CDR3", "VL FR",
+            "VL FR1", "VL FR2", "VL FR3", "VL FR4", "VL OTHER"
         )
-        
+
+        # sm: recently changed: 25/06/2015
         self.cdr_labels = (
-            "H_CDR1", "H_CDR2", "H_CDR3", "L_CDR1",
-            "L_CDR2", "L_CDR3" 
+            "VH CDR1", "VH CDR2", "VH CDR3", "VL CDR1",
+            "VL CDR2", "VL CDR3" 
         )
 
         self.hierarchical_data_bsa = {}
