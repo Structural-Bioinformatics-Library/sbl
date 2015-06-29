@@ -520,52 +520,35 @@ namespace SBL
 	    //Stop at the cell incident to the target
 	    typename AlphaComplex3::Cell_handle end = h->vertex()->get_dual_simplex().first->neighbor(h->vertex()->get_dual_simplex().second);
 
-	    // //Collect the points bounding the region
-	    // std::vector<typename Edge_dual_restriction::Point_3_input> points;
-	    // points.push_back(target);
-	    // points.push_back(source);
-	    // do
-	    //   {	
-	    // 	assert(this->get_alpha_complex().classify(it) == AlphaComplex3::EXTERIOR);
-	    // 	assert(!this->get_alpha_complex().is_infinite(it));	
-	    // 	points.push_back(typename Edge_dual_restriction::Point_3_input(it));
-	    // 	it++;
-	    //   }
-	    // while(it != end);
-	    // points.push_back(target);
-
-	    // //Compute the area
-	    // for(unsigned i = 0; i + 1 < points.size(); i++)
-	    //   {
-	    // 	std::cout << "area of triangles:" << center << " / " << points[i].get_output_point(this->get_alpha_complex()) << " / " <<  points[i+1].get_output_point(this->get_alpha_complex()) << " ===> " <<  typename Output_kernel::Compute_area_3()(center, points[i].get_output_point(this->get_alpha_complex()), points[i+1].get_output_point(this->get_alpha_complex()))  << std::endl;
-	    // 	area += typename Output_kernel::Compute_area_3()(center, points[i].get_output_point(this->get_alpha_complex()), points[i+1].get_output_point(this->get_alpha_complex()));
-	    //   }
-
-	    // if(area > 0)
-	    //   {
-	    // 	//Second, compute the area of the circular arc
-	    // 	//defined by the halfedge. Remove this area.
-	    // 	FT_output angle = typename SBL::GT::T_Spherical_kernel_extension_3<SphericalKernel3>::template T_Construct_circular_arc_oriented_angle_3<FT_output>()(C);
-	    // 	std::cout << angle*this->m_ft_converter(C.squared_radius()) << " " << points.size() << " " << area << std::endl;
-	    // 	if(angle < 0)
-	    // 	  angle +=  multiply_by_pi(2);
-	    // 	area -= angle*this->m_ft_converter(C.squared_radius());
-	    //   }
-
 	    //First, compute the area of the polygon delimited by the
 	    //vertices of the halfedge and the Voronoi vertices in the
 	    //cavity. Add this area.
-	    FT_output base = CGAL::sqrt((target.get_output_point(this->get_alpha_complex()) - source.get_output_point(this->get_alpha_complex())).squared_length());
+
+	    
 	    //WARNING TODO Here, we need to find in which sense we have to iterate
+	    typename AlphaComplex3::Cell_circulator last = it;
 	    do
 	      {	
 	    	assert(this->get_alpha_complex().classify(it) == AlphaComplex3::EXTERIOR);
 	    	assert(!this->get_alpha_complex().is_infinite(it));	
 	    	typename Edge_dual_restriction::Point_3_input p(it);
-	    	FT_output side_1 = CGAL::sqrt((target.get_output_point(this->get_alpha_complex()) - p.get_output_point(this->get_alpha_complex())).squared_length());
-	    	FT_output side_2 = CGAL::sqrt((source.get_output_point(this->get_alpha_complex()) - p.get_output_point(this->get_alpha_complex())).squared_length());
-	    	FT_output s = (base + side_1 + side_2)/2;
-	    	area += CGAL::sqrt(s*(s - base)*(s - side_1)*(s - side_2));
+		//Filter to catch degenerated cases where successive
+		//circumcenters are superimposed: we avoid the
+		//recomputation of the same area
+		CGAL::Uncertain<bool> is_degenerated_circumcenter = false;
+		if(last != it)
+		  {
+		    typename Edge_dual_restriction::Point_3_input q(last);
+		    FT_output d = (q.get_output_point(this->get_alpha_complex()) - p.get_output_point(this->get_alpha_complex())).squared_length();
+		    is_degenerated_circumcenter = (d <= 0);
+		  }
+		if(!is_degenerated_circumcenter.is_certain() || !is_degenerated_circumcenter)
+		  area += typename Output_kernel::Compute_area_3()(target.get_output_point(this->get_alpha_complex()),
+								   source.get_output_point(this->get_alpha_complex()),
+								   p.get_output_point(this->get_alpha_complex()));
+
+		if(last != it)
+		  last++;
 	    	it++;
 	      }
 	    while(it != end);
@@ -604,7 +587,8 @@ namespace SBL
       FT_input squared_distance =
 	(h->face()->get_dual_simplex()->point().point() - h->opposite()->face()->get_dual_simplex()->point().point()).squared_length();
 
-      return this->get_area_of_Voronoi_facet_in_cavity(h) * CGAL::sqrt(this->m_ft_converter(squared_distance / 9));
+      FT_output volume = this->get_area_of_Voronoi_facet_in_cavity(h) * CGAL::sqrt(this->m_ft_converter(squared_distance))/3;
+      return volume;
     }
 
     template <class AlphaComplex3, class SphericalKernel3, class UnionOfBallsBoundary3>
