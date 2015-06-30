@@ -17,15 +17,17 @@ parse_command_line(int argc, char *argv[])
       ("help,h", "Produce this help message")
       ("input-file,i", boost_po::value<std::string>(), "Sequence file to be treated")
       ("context-length,k", boost_po::value<unsigned int>(), "Length of the context (maximum sequence length - 1)")
-      // ("output-file,o", boost_po::value<std::string>()->default_value("out.txt"), "Name of the output file")
       ("file-alphabet,a", boost_po::value<std::string>()->default_value("amino_acid_alphabet_symbols.xml"), 
-                                                                        "Name of the file containing the alphabet used to read the sequences.")
+           "Name of the file containing the alphabet used to read the sequences.")
       ("analysis-alphabet,b", boost_po::value<std::string>()->default_value("None"), 
-                                                         "Name of the file containing the alphabet used for analysis.")
+           "Name of the file containing the alphabet used for analysis.")
       ("alphabet-conversion-map,m", boost_po::value<std::string>()->default_value("None"), 
-                                                         "Name of the file containing the map from file-alphabet to analysis-alphabet.")
-      ("positional-info,p", boost_po::value<bool>()->default_value(false)->implicit_value(true), "Uses a special symbol when the context is out of the sequence")
+           "Name of the file containing the map from file-alphabet to analysis-alphabet.")
+      ("positional-info,p", boost_po::value<bool>()->default_value(false)->implicit_value(true),
+           "Use a special symbol when the context is out of the sequence")
       ("verbose,v", boost_po::value<unsigned int>()->default_value(0), "Verbosity level in {0,1,2}")
+      ("quiet,q", boost_po::value<bool>()->default_value(false)->implicit_value(true),
+           "Don't show the progress bar for batch runs")
       ;
       
     //transfer command line arguments to variable this->vm
@@ -85,6 +87,7 @@ run_application(void)
   unsigned int max_context_len =                this->vm["context-length"].as<unsigned int>();
   bool special_out_of_sequence_symbol =         this->vm["positional-info"].as<bool>();
   unsigned int verbosity =                      this->vm["verbose"].as<unsigned int>();
+  bool is_quiet =                               this->vm["quiet"].as<bool>();
   
   bool convert_alphabet = false;
   Line_parser lp(fpath);
@@ -243,7 +246,7 @@ run_application(void)
     }
   
   this->log_stream << "Evaluating masks ..." << std::endl << std::endl;
-  sana.run_exhaustive_evaluation(analysis_alphabet_size, verbosity);
+  sana.run_exhaustive_evaluation(analysis_alphabet_size, verbosity, is_quiet);
   
   if (verbosity > 0)
     sana.dump_statistics();
