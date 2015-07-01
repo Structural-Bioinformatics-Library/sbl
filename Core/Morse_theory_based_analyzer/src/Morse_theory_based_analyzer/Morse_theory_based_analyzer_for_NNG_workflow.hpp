@@ -64,12 +64,12 @@ public:
 
   inline void set_points_for_graph(void)
   {
-    if(m_points_loader->get_number_of_loaded_geometric_models() == 0)
+    if(m_points_loader->get_number_of_loaded_geometric_model_ensembles() == 0)
       return;
 
     m_nng_module->get_points() = new typename NNG_module::Points_vector();
-    for(unsigned i = 0; i != m_points_loader->get_geometric_model().size(); i++)
-      m_nng_module->get_points()->push_back(std::make_pair(m_points_loader->get_geometric_model()[i], m_weights_loader->get_data()[i]));
+    for(unsigned i = 0; i != m_points_loader->get_geometric_model_ensemble(0).size(); i++)
+      m_nng_module->get_points()->push_back(std::make_pair(m_points_loader->get_geometric_model_ensemble(0)[i], m_weights_loader->get_data()[i]));
   }
 
   static inline void set_NNG(SBL::Modules::Module_base& module_in, SBL::Modules::Module_base& module_out)

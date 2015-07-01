@@ -63,6 +63,10 @@
 #include <SBL/IO/Loader_base.hpp>
 #endif
 
+#ifndef _SBL_IO_INDEX_WRAPPER_HPP_
+#include <SBL/IO/Index_wrapper.hpp>
+#endif
+
 #ifndef _SBL_MODULES_MODULE_CONJUNCTION_HPP_
 #include <SBL/Modules/Module_conjunction.hpp>
 #endif
@@ -1315,7 +1319,10 @@ namespace SBL
 	 "Prefix to add to all output file names.")
 	("uid,u",
 	 boost::program_options::value<bool>(&this->m_is_uid_prefix)->default_value(false)->implicit_value(true), 
-	 "Add a unique identifier to file prefixes based on local time.");
+	 "Add a unique identifier to file prefixes based on local time.")
+	("indices-from-1",
+	 boost::program_options::value<bool>(&SBL::IO::T_Index_wrapper<>::is_starting_at_1())->default_value(false)->implicit_value(true), 
+	 "Printed indices start from 1 rather than 0.");
       
     }
 
