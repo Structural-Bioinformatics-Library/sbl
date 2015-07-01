@@ -197,7 +197,6 @@ namespace SBL
 
       //! Input file for the MSW to load if any
       static std::string                              s_MSW_filename;
-
       //! Parameter for setting the persistence threshold.
       static double                                   s_persistence_threshold;
 
@@ -708,7 +707,7 @@ namespace SBL
 
     template <class ModuleTraits, class MorseSmaleWittenChainComplex>
     bool T_Morse_theory_based_analyzer_module<ModuleTraits, MorseSmaleWittenChainComplex>::s_is_dg_with_labels = false;
-
+    
     //! \cond INTERNAL_PUBLIC_METHODS
 
     template <class ModuleTraits, class MorseSmaleWittenChainComplex>
@@ -1045,6 +1044,7 @@ namespace SBL
 	{
 	  std::string filename = prefix + "_stable_manifold_partition.xml";
 	  std::ofstream out(filename.c_str());
+	  //TODO: if start from 1 instead 0 !!!!!!!
 	  boost::archive::xml_oarchive* xml = new boost::archive::xml_oarchive(out);
 	  *xml << boost::serialization::make_nvp("stable_manifold_partition", this->m_stable_manifold_partition);
 	  delete xml;
@@ -1072,6 +1072,7 @@ namespace SBL
 	    {
 	      std::string filename = prefix + "_sublevelsets_connected_components.xml";
 	      std::ofstream out(filename.c_str());
+	      //TODO: if start from 1 instead 0 !!!!!!!
 	      boost::archive::xml_oarchive* xml = new boost::archive::xml_oarchive(out);
 	      *xml << boost::serialization::make_nvp("sublevelsets_connected_components", this->m_sublevelsets_connected_components);
 	      delete xml;
@@ -1088,6 +1089,7 @@ namespace SBL
     {
       std::ifstream in(Self::s_MSW_filename.c_str());
       boost::archive::xml_iarchive* xml = new boost::archive::xml_iarchive(in);
+      //TODO: if start from 1 instead 0 !!!!!!!
       *xml >> boost::serialization::make_nvp("MSW_chain_complex", *MSW);
       delete xml;
       in.close();
@@ -1164,10 +1166,12 @@ namespace SBL
       std::vector<typename boost::graph_traits<Disconnectivity_forest>::vertex_descriptor> minima;
       this->m_analyzer->get_infinite_persistent_critical_vertices(std::back_inserter(minima));
       for(unsigned i = 0; i < minima.size(); i++)
-	out << this->m_analyzer->get_point(minima[i])
-	    << " infinity "
-	    << this->m_analyzer->get_Morse_function_value(minima[i])
-	    << std::endl;
+	{
+	  out << this->m_analyzer->get_point(minima[i])
+	      << " infinity "
+	      << this->m_analyzer->get_Morse_function_value(minima[i])
+	      << std::endl;
+	}
 	
       //Then plot the other minima by decreasing persistence
       for(typename Persistence_diagram::const_reverse_iterator it = this->m_analyzer->get_persistence_diagram().rbegin();  
@@ -1242,8 +1246,8 @@ namespace SBL
       for(typename boost::graph_traits<Disconnectivity_forest>::vertex_iterator
 	    it = boost::vertices(forest).first; it != boost::vertices(forest).second; it++)
 	{
-	  if(boost::degree(*it, forest) == 0)
-	    drawer(*it);
+	  // if(boost::degree(*it, forest) == 0)
+	  //   drawer(*it);
 	  if(Self::s_is_dg_with_labels && boost::out_degree(*it, forest) == 0)
 	    {
 	      std::ostringstream oss;

@@ -109,7 +109,7 @@ namespace SBL
       static std::vector<std::string>             s_file_names;
 
       //! Containers for the points, one per file.
-      Molecular_geometric_model_ensemble          m_points;
+      std::vector<Molecular_geometric_model_ensemble>  m_points;
 
       //! @}
       //! \name Constructors
