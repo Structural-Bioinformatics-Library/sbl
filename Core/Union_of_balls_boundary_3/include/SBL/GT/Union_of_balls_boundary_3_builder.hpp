@@ -1745,10 +1745,22 @@ namespace SBL
 		    {
 		      found_cavity = true;
 		      ubb.add_interior_connected_component_to_cavity(i, j);
-		  }
+		      for(typename Union_find_engine_for_cells::Independent_set_iterator
+			    kt = ufc.independent_set_begin(ufc.find_set(*(*(*it).begin())->incident_cells_begin()));
+			  kt != ufc.independent_set_end(ufc.find_set(*(*(*it).begin())->incident_cells_begin()));
+			  kt++)
+			ubb.add_cell_to_cavity_of_ith_cc_of_faces((*kt)->data(), i);
+		    }
 		}
 	      if(!found_cavity)
-		ubb.add_new_cavity(i);
+		{
+		  ubb.add_new_cavity(i);
+		  for(typename Union_find_engine_for_cells::Independent_set_iterator
+			kt = ufc.independent_set_begin(ufc.find_set(*(*(*it).begin())->incident_cells_begin()));
+		      kt != ufc.independent_set_end(ufc.find_set(*(*(*it).begin())->incident_cells_begin()));
+		      kt++)
+		    ubb.add_cell_to_cavity_of_ith_cc_of_faces((*kt)->data(), i);
+		}
 	      
 	    }
 

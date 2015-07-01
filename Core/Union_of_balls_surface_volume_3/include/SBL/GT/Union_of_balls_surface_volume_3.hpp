@@ -260,9 +260,9 @@ namespace SBL
 
       private:
 
-      inline FT_output get_area_of_Voronoi_facet_in_cavity(typename UnionOfBallsBoundary3::Halfedge_handle h)const;
+      inline FT_output get_area_of_Voronoi_facet_in_cavity(typename UnionOfBallsBoundary3::Halfedge_handle h, unsigned i)const;
 
-      inline FT_output get_volume_from_Voronoi_facet_in_cavity(typename UnionOfBallsBoundary3::Halfedge_handle h)const;
+      inline FT_output get_volume_from_Voronoi_facet_in_cavity(typename UnionOfBallsBoundary3::Halfedge_handle h, unsigned i)const;
 
       inline FT_output get_volume_from_Voronoi_facet_in_cavity(const typename AlphaComplex3::Edge& e)const;
 
@@ -481,7 +481,7 @@ namespace SBL
     typename T_Union_of_balls_surface_volume_3<AlphaComplex3, SphericalKernel3, UnionOfBallsBoundary3>::
     FT_output
     T_Union_of_balls_surface_volume_3<AlphaComplex3, SphericalKernel3, UnionOfBallsBoundary3>::
-    get_area_of_Voronoi_facet_in_cavity(typename UnionOfBallsBoundary3::Halfedge_handle h)const
+    get_area_of_Voronoi_facet_in_cavity(typename UnionOfBallsBoundary3::Halfedge_handle h, unsigned i)const
     {
       //Compute the area from Voronoi face (entire face if exterior,
       //face minus circle if singular, and similar behavior to usual
@@ -512,31 +512,33 @@ namespace SBL
 	    typename Edge_dual_restriction::Point_3_output center(this->m_ft_converter(C.center().x()), this->m_ft_converter(C.center().y()), this->m_ft_converter(C.center().z()));
 
 	    //Start at the cell incident to the source
-	    typename AlphaComplex3::Cell_circulator it(h->get_dual_simplex());
+	    typename AlphaComplex3::Cell_circulator begin(h->get_dual_simplex());
 	    typename AlphaComplex3::Cell_handle source_cell = h->opposite()->vertex()->get_dual_simplex().first;
-	    while(it != source_cell)
-	      it++;
+	    
+	    while(begin != source_cell)
+	      begin++;
 	    
 	    //Stop at the cell incident to the target
 	    typename AlphaComplex3::Cell_handle end = h->vertex()->get_dual_simplex().first->neighbor(h->vertex()->get_dual_simplex().second);
-
+	    
+	      
 	    //First, compute the area of the polygon delimited by the
 	    //vertices of the halfedge and the Voronoi vertices in the
 	    //cavity. Add this area.
-
+	    typename AlphaComplex3::Cell_circulator last = begin;
+	    bool reversed_orientation =  false;
 	    
-	    //WARNING TODO Here, we need to find in which sense we have to iterate
-	    typename AlphaComplex3::Cell_circulator last = it;
 	    do
 	      {	
-	    	assert(this->get_alpha_complex().classify(it) == AlphaComplex3::EXTERIOR);
-	    	assert(!this->get_alpha_complex().is_infinite(it));	
-	    	typename Edge_dual_restriction::Point_3_input p(it);
+	    	assert(this->m_boundary->is_cell_in_cavity(begin, i));
+	    	assert(this->get_alpha_complex().classify(begin) == AlphaComplex3::EXTERIOR);
+	    	assert(!this->get_alpha_complex().is_infinite(begin));	
+	    	typename Edge_dual_restriction::Point_3_input p(begin);
 		//Filter to catch degenerated cases where successive
 		//circumcenters are superimposed: we avoid the
 		//recomputation of the same area
 		CGAL::Uncertain<bool> is_degenerated_circumcenter = false;
-		if(last != it)
+		if(last != begin)
 		  {
 		    typename Edge_dual_restriction::Point_3_input q(last);
 		    FT_output d = (q.get_output_point(this->get_alpha_complex()) - p.get_output_point(this->get_alpha_complex())).squared_length();
@@ -547,11 +549,11 @@ namespace SBL
 								   source.get_output_point(this->get_alpha_complex()),
 								   p.get_output_point(this->get_alpha_complex()));
 
-		if(last != it)
+		if(last != begin)
 		  last++;
-	    	it++;
+		begin++;
 	      }
-	    while(it != end);
+	    while(begin != end);
 	    
 	    //Second, compute the area of the segment of circular arc
 	    //defined by the halfedge. Remove this area.	    
@@ -582,12 +584,12 @@ namespace SBL
     typename T_Union_of_balls_surface_volume_3<AlphaComplex3, SphericalKernel3, UnionOfBallsBoundary3>::
     FT_output
     T_Union_of_balls_surface_volume_3<AlphaComplex3, SphericalKernel3, UnionOfBallsBoundary3>::
-    get_volume_from_Voronoi_facet_in_cavity(typename UnionOfBallsBoundary3::Halfedge_handle h)const
+    get_volume_from_Voronoi_facet_in_cavity(typename UnionOfBallsBoundary3::Halfedge_handle h, unsigned i)const
     {
       FT_input squared_distance =
 	(h->face()->get_dual_simplex()->point().point() - h->opposite()->face()->get_dual_simplex()->point().point()).squared_length();
 
-      FT_output volume = this->get_area_of_Voronoi_facet_in_cavity(h) * CGAL::sqrt(this->m_ft_converter(squared_distance))/3;
+      FT_output volume = this->get_area_of_Voronoi_facet_in_cavity(h, i) * CGAL::sqrt(this->m_ft_converter(squared_distance))/3;
       return volume;
     }
 
@@ -602,7 +604,7 @@ namespace SBL
       
       Get_area_of_dual_of_edge get_area(this->get_alpha_complex());
       
-      return this->m_ft_converter(get_area(e)) * CGAL::sqrt(this->m_ft_converter(squared_distance / 9));
+      return this->m_ft_converter(get_area(e)) * CGAL::sqrt(this->m_ft_converter(squared_distance))/3;
     }
 
     template <class AlphaComplex3, class SphericalKernel3, class UnionOfBallsBoundary3>
@@ -686,7 +688,7 @@ namespace SBL
 		  if(computed_volumes.find((u < v) ? std::make_pair(u, v) : std::make_pair(v, u)) == computed_volumes.end())
 		    {
 		      computed_volumes.insert((u < v) ? std::make_pair(u, v) : std::make_pair(v, u));
-		      cavity_volume += this->get_volume_from_Voronoi_facet_in_cavity(h);
+		      cavity_volume += this->get_volume_from_Voronoi_facet_in_cavity(h, i);
 		    }
 		  h = h->next();
 		}
@@ -707,7 +709,7 @@ namespace SBL
 			  if(computed_volumes.find((u < v) ? std::make_pair(u, v) : std::make_pair(v, u)) == computed_volumes.end())
 			    {
 			      computed_volumes.insert((u < v) ? std::make_pair(u, v) : std::make_pair(v, u));
-			      cavity_volume += this->get_volume_from_Voronoi_facet_in_cavity(hole);
+			      cavity_volume += this->get_volume_from_Voronoi_facet_in_cavity(hole, i);
 			    }
 			  hole = hole->next();
 			}
@@ -729,7 +731,7 @@ namespace SBL
       FT_input squared_height = 
 	face->get_dual_simplex()->point().weight() + this->get_alpha_complex().get_alpha();
 
-      return area * CGAL::sqrt(this->m_ft_converter(squared_height / 9));
+      return area * CGAL::sqrt(this->m_ft_converter(squared_height))/3;
     }
 
     template <class AlphaComplex3, class SphericalKernel3, class UnionOfBallsBoundary3> 
@@ -765,10 +767,8 @@ namespace SBL
     {
       FT_input squared_length = CGAL::squared_distance(u->point().point(), v->point().point());
 
-      FT_input squared_height = (squared_length + u->point().weight() -  v->point().weight());
-      squared_height *= squared_height / (4*squared_length);
-
-      return area * CGAL::sqrt(this->m_ft_converter(squared_height / 9)) ;
+      FT_output height = this->m_ft_converter((squared_length + u->point().weight() -  v->point().weight())) / (2*CGAL::sqrt(this->m_ft_converter(squared_length)));
+      return area * height / 3 ;
     }
 
     template <class AlphaComplex3, class SphericalKernel3, class UnionOfBallsBoundary3> 

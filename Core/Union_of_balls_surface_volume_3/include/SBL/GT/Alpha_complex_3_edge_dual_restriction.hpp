@@ -684,7 +684,7 @@ namespace SBL
 	this->m_Voronoi_facet_center;
       
       return
-	CGAL::sqrt(CGAL::cross_product(u, v).squared_length()/ 4) * (this->is_positively_oriented(edge) ? 1 : -1);
+	CGAL::sqrt(CGAL::cross_product(u, v).squared_length()) / 2 * (this->is_positively_oriented(edge) ? 1 : -1);
     }
 
     template <class AlphaComplex3, class SphericalKernel3, class LinearIntervalKernel3> 
@@ -725,9 +725,11 @@ namespace SBL
     {
       CGAL::Protect_FPU_rounding<true> protector(CGAL_FE_TONEAREST);
       typename SphericalKernel3::FT squared_radius = 0;
+
       //do the computation iff there is at least one area computation from circular arc boundary.
       if((*this->m_alpha_complex).classify(this->m_edge) != AlphaComplex3::INTERIOR)
 	squared_radius = this->get_circle_squared_radius();
+      
       FT_output area = 0;
       if(this->is_full_circle())
 	return this->multiply_by_pi(squared_radius);
