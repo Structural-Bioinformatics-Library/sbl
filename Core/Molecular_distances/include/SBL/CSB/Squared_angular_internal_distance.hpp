@@ -47,6 +47,11 @@
 #include <CGAL/utility.h>
 #endif
 
+#ifndef _CGAL_NUMBER_TYPE_BASIC_H_
+#define _CGAL_NUMBER_TYPE_BASIC_H_
+#include<CGAL/number_type_basic.h>
+#endif
+
 namespace SBL
 {
 
