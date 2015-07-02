@@ -117,6 +117,8 @@ namespace SBL
       inline T_Index_wrapper(const Self& other);
 
       inline T_Index_wrapper(const Index_type& index);
+
+      inline Self& operator=(const Index_type& index);
       
       //! @}
       //!\name Accessors
@@ -159,7 +161,7 @@ namespace SBL
     //Implementation
 
     template <class IndexType, class PrintedIndexType>
-    bool T_Index_wrapper<IndexType, PrintedIndexType>::s_is_starting_at_1 = false;
+    bool T_Index_wrapper<IndexType, PrintedIndexType>::s_is_starting_at_1 = true;
     
     template <class IndexType, class PrintedIndexType>
     T_Index_wrapper<IndexType, PrintedIndexType>::T_Index_wrapper(void)
@@ -177,6 +179,15 @@ namespace SBL
     T_Index_wrapper<IndexType, PrintedIndexType>::T_Index_wrapper(const Index_type& index)
       : m_index(index)
     {
+    }
+    
+
+    template <class IndexType, class PrintedIndexType>
+    T_Index_wrapper<IndexType, PrintedIndexType>&
+    T_Index_wrapper<IndexType, PrintedIndexType>::operator=(const Index_type& index)
+    {
+      this->m_index = index;
+      return *this;
     }
     
     template <class IndexType, class PrintedIndexType>

@@ -197,21 +197,21 @@ save_new_transition_graph(void)
       it++)
     {
       typename Traits::Transition_graph_traits_standard::Minimum
-	m_nng = ((MTB_analyzer_module&)this->m_workflow.get_module(this->m_mtb_module)).get_Morse_Smale_Witten_chain_complex()->get_critical_point(*it);
+	m_nng = ((MTB_analyzer_module&)this->m_workflow.get_module(this->m_mtb_module)).get_Morse_Smale_Witten_chain_complex()->get_critical_point(*it).index();
 
       typename Traits::Transition_graph_traits::Minimum m = Traits::Transition_graph_traits::add_minimum(nng[m_nng], G);
       minima_map.insert(std::make_pair(m_nng, m));
 
       double weight = Traits::Transition_graph_traits_standard::get_weight(nng, m_nng);
-      std::vector<typename Traits::Transition_graph_traits_standard::Minimum> basin;
+      std::vector<typename Traits::Morse_function::Point> basin;
       std::copy(((MTB_analyzer_module&)this->m_workflow.get_module(this->m_mtb_module)).
 		get_Morse_Smale_Witten_chain_complex()->get_stable_manifold(*it).begin(),
 		((MTB_analyzer_module&)this->m_workflow.get_module(this->m_mtb_module)).
 		get_Morse_Smale_Witten_chain_complex()->get_stable_manifold(*it).end(),
 		std::back_inserter(basin));
       for(unsigned i = 0; i < basin.size(); i++)
-	if(Traits::Transition_graph_traits_standard::is_minimum(basin[i], nng))
-	  weight += Traits::Transition_graph_traits_standard::get_weight(nng, basin[i]);
+	if(Traits::Transition_graph_traits_standard::is_minimum(basin[i].index(), nng))
+	  weight += Traits::Transition_graph_traits_standard::get_weight(nng, basin[i].index());
 	        
       Traits::Transition_graph_traits::set_weight(G, m, weight);
     }
@@ -224,7 +224,7 @@ save_new_transition_graph(void)
       it++)
     {
       typename Traits::Transition_graph_traits_standard::Transition_state
-	ts_nng = ((MTB_analyzer_module&)this->m_workflow.get_module(this->m_mtb_module)).get_Morse_Smale_Witten_chain_complex()->get_critical_point(*it);
+	ts_nng = ((MTB_analyzer_module&)this->m_workflow.get_module(this->m_mtb_module)).get_Morse_Smale_Witten_chain_complex()->get_critical_point(*it).index();
       
       //check that there are exactly two incident minima to the 1-saddle
       assert(((MTB_analyzer_module&)this->m_workflow.get_module(this->m_mtb_module)).get_Morse_Smale_Witten_chain_complex()->get_number_of_faces(*it) == 2);
@@ -232,11 +232,11 @@ save_new_transition_graph(void)
       typename Traits::Transition_graph_traits_standard::Minimum
 	m1_nng = ((MTB_analyzer_module&)this->m_workflow.get_module(this->m_mtb_module)).get_Morse_Smale_Witten_chain_complex()->
 	get_critical_point(*((MTB_analyzer_module&)this->m_workflow.get_module(this->m_mtb_module)).
-			   get_Morse_Smale_Witten_chain_complex()->faces_begin(*it));
+			   get_Morse_Smale_Witten_chain_complex()->faces_begin(*it)).index();
       typename Traits::Transition_graph_traits_standard::Minimum
 	m2_nng = ((MTB_analyzer_module&)this->m_workflow.get_module(this->m_mtb_module)).get_Morse_Smale_Witten_chain_complex()->
 	get_critical_point(*(++((MTB_analyzer_module&)this->m_workflow.get_module(this->m_mtb_module)).
-			     get_Morse_Smale_Witten_chain_complex()->faces_begin(*it)));
+			     get_Morse_Smale_Witten_chain_complex()->faces_begin(*it))).index();
       
       Traits::Transition_graph_traits::add_transition_state(minima_map[m1_nng], minima_map[m2_nng], nng[ts_nng], G);
     }

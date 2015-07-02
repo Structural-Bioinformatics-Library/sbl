@@ -15,6 +15,7 @@
 
 #include <SBL/Models/Sample_manipulators.hpp>
 
+#include <SBL/IO/Index_wrapper.hpp>
 
 
 //List of classes
@@ -48,7 +49,8 @@ public:
   {
   public:
     typedef typename Kernel::FT FT;
-    typedef typename boost::graph_traits<Nearest_neighbors_graph>::vertex_descriptor Point;
+    typedef typename boost::graph_traits<Nearest_neighbors_graph>::vertex_descriptor Vertex;
+    typedef SBL::IO::T_Index_wrapper<Vertex>                                         Point;
   private:
     const Nearest_neighbors_graph* m_graph;
   public:
@@ -59,7 +61,7 @@ public:
     }
     inline FT operator()(const Point& u, const Point& v)const
     {
-      return Distance()(SBL::Models::get_sample((*this->m_graph)[u]), SBL::Models::get_sample((*this->m_graph)[v]));
+      return Distance()(SBL::Models::get_sample((*this->m_graph)[u.index()]), SBL::Models::get_sample((*this->m_graph)[v.index()]));
     } 
   };
 
@@ -67,14 +69,15 @@ public:
   {
   public:
     typedef typename Kernel::FT FT;
-    typedef typename Transition_graph_traits_standard::Vertex Point;
+    typedef typename Transition_graph_traits_standard::Vertex Vertex;
+    typedef SBL::IO::T_Index_wrapper<Vertex>                  Point;
   private:
     Nearest_neighbors_graph* m_G;
   public:
     inline Morse_function(Nearest_neighbors_graph* G = NULL) : m_G(G){}
     inline const FT& operator()(const Point& u)const
     {
-      return SBL::Models::get_sample((*this->m_G)[u]).get_height();
+      return SBL::Models::get_sample((*this->m_G)[u.index()]).get_height();
     }
   };//end class Morse_function
 
