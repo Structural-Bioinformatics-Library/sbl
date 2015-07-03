@@ -6,7 +6,7 @@
 #include <boost/unordered_set.hpp>
 
 #include "ssw_cpp.h"
-#include "Parsing.h"
+#include "../parsing/Parsing.hpp"
 
 void fill_ids_set(char *file_name, boost::unordered_set<std::string> &ids_set);
 
@@ -35,10 +35,12 @@ int main (int argc, char *argv[])
       std::cerr << "Usage: " << argv[0] << " reads_file.fasta templates.fasta [IDs_file.txt]" << std::endl;
       exit(EXIT_FAILURE);
     }
+  std::string reads_fname(argv[1]);
+  std::string templates_fname(argv[2]);
   // Prepare to get the reads
-  Fasta_parser parser_reads(argv[1]);
+  Fasta_parser parser_reads(reads_fname);
   // Prepare to get the template sequences
-  Fasta_parser parser_temp(argv[2]);
+  Fasta_parser parser_temp(templates_fname);
 
   // Contain the ids of reads to be processed. Other will be ignored.
   if (argc == 4)
@@ -88,6 +90,7 @@ int main (int argc, char *argv[])
 	    second_best_score = alignment.sw_score;
 	}
 
+      /*
       std::cout << "Query: " << query_id << std::endl;
       // std::cout << query_seq << std::endl;
       std::cout << "Template: " <<  best_template.first << std::endl;
@@ -96,6 +99,10 @@ int main (int argc, char *argv[])
 		<< "; Second best score (S): " << second_best_score
 		<< "; (B - S)/B: " << float(best_score - second_best_score)/best_score
 		<< std::endl << std::endl;
+      */
+      
+      std::cout << query_id << " " << best_template.first << std::endl;
+      
     }
 
   return 0;  
