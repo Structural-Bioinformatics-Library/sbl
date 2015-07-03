@@ -72,20 +72,6 @@
 \begin{document}
 \maketitle
 
-Guidelines from the e-mail of Thierry Turletti:
-
-
-Le processus est simplifié et nous ne demandons plus aux ingénieurs de rédiger un rapport de 6-10 pages, mais uniquement une courte fiche de suivi (2 pages maximum), contenant les informations suivantes:
-
-- un résumé de 10 lignes maximum des principaux travaux effectués au cours de l'année
-– les livrables prévus (fait, partiellement fait, pas fait, abandonné) ;
-– les éventuels nouveaux livrables prévus ;
-– l’organisation mise en place et son état de fonctionnement (en place, partiellement en place, pas en place) ;
-– les relations avec les partenaires lorsque ceci est approprié ;
-– les éventuelles difficultés rencontrées par les ingénieurs (problèmes de compétence, de motivation, etc.) ;
-– la réalisation éventuelle de livrables non programmés et les motivations pour ces travaux ;
-– l'évolution des perspectives d’impact et de valorisation de l’ADT.
-
 \begin{abstract}
 This document summarizes the development of the \absssuite carried out
 during the third year of my position as engineer, within the \abs
@@ -212,9 +198,14 @@ Four goals were focuses for this year:
 
 \paragraph{Future content.}
 %%
--- visual interface for creating workflow
-
--- 
+In addition to the contents that were planed to be integrated this
+year, we also plan to add a visual interface for managing the workflow
+of applications. It will is a graph editor for creating application's
+workflows using predefined components of the library. This step will
+definitively put the library at a new accessible level for end-users.
+%%
+Also, additional plugins for VMD, PyMOL and Samson will be provided
+for using the applications of the library with a visual interface.
 
 \paragraph{Infrastructure and deployment.}
 %%
@@ -261,12 +252,63 @@ feedbacks from different kind of users, etc.
 
 \paragraph{Additional content.}
 %%
-First release with mwci
+The first release of the library will be delivered with additional
+packages:
+%%
+\begin{itemize}
+%%
+\item Connectivity\_inference : an Applications package inferring the
+  most possible contacts in a large assembly only from a list of
+  sub-complexes experimentally determined.
+%%
+\item ParticleAnnotator : a Models package allowing to annotate
+  particles (atoms or pseudo-atoms), even dynamically (the annotations
+  to add to the particles are defined at the run-time).
+%%
+\item Morse\_Smale\_Witten\_chain\_complex : a Core package providing
+  topological data structure used in Morse homology for encoding the
+  critical points of a Morse function.
+%%
+\item Morse\_theory\_based\_analyzer : a Core package providing a
+  persistence-based algorithm for analyzing a graph where the vertices
+  are elevated by a Morse function.
+%%
+\end{itemize}
 
 
 
 \paragraph{Perspectives on the impact and valorisation of the ADT.}
 %%
+\toblue{Can you make a proposition ?}
+
+\newpage
+
+Guidelines from the e-mail of Thierry Turletti:
+
+
+Le processus est simplifié et nous ne demandons plus aux ingénieurs de rédiger un rapport de 6-10 pages, mais uniquement une courte fiche de suivi (2 pages maximum), contenant les informations suivantes:
+
+- un résumé de 10 lignes maximum des principaux travaux effectués au
+cours de l'année
+
+– les livrables prévus (fait, partiellement fait, pas fait, abandonné) ;
+
+– les éventuels nouveaux livrables prévus ;
+
+– l’organisation mise en place et son état de fonctionnement (en place, partiellement en place, pas en place) ;
+
+– les relations avec les partenaires lorsque ceci est approprié ;
+
+– les éventuelles difficultés rencontrées par les ingénieurs (problèmes de compétence, de motivation, etc.) ;
+
+– la réalisation éventuelle de livrables non programmés et les motivations pour ces travaux ;
+
+– l'évolution des perspectives d’impact et de valorisation de l’ADT.
+
+
+\toblue{Note: I added the first paragraph in addition, otherwise it is
+difficult to speak about what we have done.}
+
 
 
 \end{document}
