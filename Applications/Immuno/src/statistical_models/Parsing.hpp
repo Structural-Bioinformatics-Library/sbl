@@ -15,7 +15,20 @@
  *
  */
 
-class Fasta_parser{
+class Sequence_parser
+{
+private:
+  std::string fn;
+  std::ifstream fs;
+
+public:
+  virtual bool get_next_entry(std::string &seq) = 0;
+  virtual unsigned long int get_all_entries(std::vector<std::string> &seqs)= 0;
+};
+
+
+class Fasta_parser: public Sequence_parser
+{
 
 private:
   std::string fn;
@@ -25,28 +38,46 @@ public:
   Fasta_parser(std::string& file_name);
   ~Fasta_parser();
 
-  /* Reads a fasta file entry by entry. Fills the std::pair with the
-   *  header and the sequence.  <sra_header> is used for SRA files
-   *  whose header contain several informations. Returns the completion
-   *  status.
+  std::string read_next_header(std::string &line);
+  std::string read_next_sequence(std::string &line);
+  
+  /* 
+   * Reads a fasta file entry by entry. Fills the std::pair with the
+   * header and the sequence.  <sra_header> is used for SRA files
+   * whose header contain several informations. Returns the completion
+   * status.
    */
   bool get_next_entry(std::pair<std::string, std::string> &result, bool sra_header = false);
 
-  /* Fills the data structure in argument with the content of the
-   *  whole file and returns the number of characters read
+  /* 
+   * Similar as above but only returns sequences without header
+   */
+  bool get_next_entry(std::string &seq);
+  
+  /* 
+   * Fills the data structure in argument with the content of the
+   * whole file and returns the number of characters read
    */
   unsigned long int get_all_entries(std::vector< std::pair<std::string, std::string> > &result, bool sra_header = false);
 
-  /* Gets the sequence ID from a SRA header.  Headers are formatted as
-   *  follows: 
-   *  SRR017328.2 000463_1049_1253 length=103 
-   *  and we want the middle part: 
-   *  000463_1049_1253
+  /* 
+   * Similar as above but only returns sequences without header
+   */
+  unsigned long int get_all_entries(std::vector<std::string> &seqs);
+  
+  /* 
+   * Gets the sequence ID from a SRA header.  Headers are formatted as
+   * follows: 
+   * SRR017328.2 000463_1049_1253 length=103 
+   * and we want the middle part: 
+   * 000463_1049_1253
    */
   std::string get_seq_id_from_SRA_fasta_header(std::string &header);
 };
 
-class Line_parser{
+
+class Line_parser: public Sequence_parser
+{
 
 private:
   std::string fn;
@@ -62,7 +93,8 @@ public:
    */
   bool get_next_entry(std::string& seq);
 
-  /* Fills the data structure in argument with the content of the whole file
+  /* 
+   * Fills the data structure in argument with the content of the whole file
    * and returns the number of characters read
    */
   unsigned long int get_all_entries(std::vector<std::string>& seqs);
