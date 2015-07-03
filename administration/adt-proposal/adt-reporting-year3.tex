@@ -1,0 +1,272 @@
+\documentclass{article}
+
+%% packages
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\usepackage{amssymb}
+\usepackage{amsmath}
+%%\usepackage{amsthm}
+\usepackage{algorithm}
+\usepackage[noend]{algorithmic}
+
+\usepackage{hyperref} %% inclusion after algorithm: mandatory
+\usepackage{url}
+
+\usepackage{boxedminipage}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{rotating}
+
+\usepackage{xspace}
+\usepackage{nicefrac}
+%\usepackage{lineno}
+%\usepackage{underscore}
+
+\usepackage{comment}
+\usepackage{soul}
+\usepackage{verbatim}%%block comment
+%% writing in French!
+%\usepackage[latin1]{inputenc}
+%warning:  Missing \endcsname inserted + \unhbox
+\usepackage[utf8]{inputenc}
+%\usepackage[french]{babel}
+\usepackage{csquotes} % 	extquote{}
+
+%% Misc 
+\usepackage{xcolor}
+%\usepackage{fp}       % floating point calculations: cf macro GanttLine
+\usepackage{xparse}   % \NewDocumentCommand
+%\usepackage{eurosym}  % \euro symbol
+
+
+
+
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\input{.latex_location_macros.sty}
+
+%\input{sty-abs/macros-envs.sty}
+\input{sty-abs/macros-proposals.sty}
+\input{sty-abs/macros-comments.sty}
+\input{sty-abs/macros-code.sty}
+\input{sty-abs/macros-symbols.sty}
+\input{sty-abs/macros-SBL.sty}
+
+%\input{macros-local.sty}
+%\renewcommand{	ored}{color{black}}
+%\renewcommand{	oblue}{color{black}}
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\setlength{\voffset}{-1.5cm}
+\textheight 23cm
+\topmargin 0.5cm
+\textwidth 16cm
+\oddsidemargin 0.5cm
+\evensidemargin 0cm
+
+\restylefloat{figure}
+\restylefloat{table}
+
+\title{\absssuite: Activity Report, Second Year}
+\author{Tom.Dreyfus@inria.fr}
+\date{17/09/2014}
+
+\begin{document}
+\maketitle
+
+Guidelines from the e-mail of Thierry Turletti:
+
+
+Le processus est simplifié et nous ne demandons plus aux ingénieurs de rédiger un rapport de 6-10 pages, mais uniquement une courte fiche de suivi (2 pages maximum), contenant les informations suivantes:
+
+- un résumé de 10 lignes maximum des principaux travaux effectués au cours de l'année
+– les livrables prévus (fait, partiellement fait, pas fait, abandonné) ;
+– les éventuels nouveaux livrables prévus ;
+– l’organisation mise en place et son état de fonctionnement (en place, partiellement en place, pas en place) ;
+– les relations avec les partenaires lorsque ceci est approprié ;
+– les éventuelles difficultés rencontrées par les ingénieurs (problèmes de compétence, de motivation, etc.) ;
+– la réalisation éventuelle de livrables non programmés et les motivations pour ces travaux ;
+– l'évolution des perspectives d’impact et de valorisation de l’ADT.
+
+\begin{abstract}
+This document summarizes the development of the \absssuite carried out
+during the third year of my position as engineer, within the \abs
+project-team.
+
+To report on year 3 of the ADT, we first re-introduce the subject
+briefly for terminology, then proceed as specified.
+\end{abstract}
+
+
+\paragraph{Reminder on the structure of the library.}
+%%
+The library was renamed SBL (Structural Bioinformatics Library). It is
+divided in packages "a la CGAL", partitionned into three parts:
+%%
+\begin{itemize}
+  %%
+\item Applications: each package provides programs (i.e executables)
+  solveing the same specific biophysical problem, but with different
+  input data (e.g, the package Space\_filling\_model\_surface\_volume
+  provides programs for computing the volume of a molecule, either
+  represented with atoms or pseudo-atoms).
+  %%
+\item Models: each package provides C++ models of a common C++ concept
+  corresponding to a biophysical context (e.g, the package
+  ParticleTraits provides classes for representing an atom or a
+  pseudo-atom).
+  %%
+\item Core: each package provides algorithms and data structures
+  solving a specific problem in combinatorics, topology, geometry,
+  or even directly in biophysics (e.g, the package
+  Union\_of\_balls\_surface\_volume\_3 provides algorithms and data
+  structures for computing the surface area and the volume of an union
+  of 3D balls).
+  %%
+\end{itemize}
+%%
+The release of the SBL was scheduled in three times, each release
+corresponding to a group of applications targetting the same
+biophysical context:
+%%
+\begin{itemize}
+  %%
+\item Space Filling Models: applications solving problems where
+  molecules are represented by union of 3D balls, corresponding to
+  atoms or pseudo-atoms.
+  %%
+\item Conformational Analysis: applications solving problems where a
+  flexible molecule of $N$ atoms is represented by points in dimension
+  $3\times N$ representing the different states of this molecule.
+  %%
+\item Large Assemblies: applications solving problems on large protein
+  complexes with few or fuzzy information on the structure of those
+  complexes.
+  %%
+\end{itemize}
+%%
+
+\paragraph{Summary of the works done in the third year of the ADT.}
+%%
+The works done this year can be grouped on three layers: (i) the
+deployement infrastructure (creation of the site-web and hosting the
+library and of the support), (ii) the applications documentation, and
+(iii) the support of team members and collaborators.
+%%
+\begin{itemize}
+  %%
+\item At the first layer, we created a gateway
+  (\url{http://sbl.inria.fr}) from which downloads, documentation and
+  supports are easily accessible. We use an Inria server on a virtual
+  machine for hosting the web-site, and wordpress for developping the
+  web-site.
+  %%
+\item At the second layer, we optimized the user manuals of the
+  applications and the models, together with the tutorials for using
+  the library. The interaction between the different components of the
+  library, and the complexity of some of its contents, made this task
+  particularly chalenging.
+  %%
+\item At the third layer, the PhD students and collaborators working
+  with the library at different levels (as end-user, developer or
+  contributor) gived us interesting feedback that were integrating as
+  soon as possible. For example, the workflow framework was
+  simplified, all applications allow to annotate atoms with
+  user-defined properties, plugins for VMD are automatically
+  installed, etc. I also helped the different users in their use of
+  the library.
+  %%
+\item In addition, we also integrated a new application from a PhD
+  student (D. Agarwal) of particular interest for a number of
+  potential collaborators (names ???).
+  %%
+\end{itemize}
+
+
+\paragraph{Scheduled content.}
+%%
+Four goals were focuses for this year:
+%%
+\begin{itemize}
+  %%
+\item exploitation of the feedback from users and animation of the
+  community : while the feedback from internal (PhD students) and
+  external (collaborators) users was extensively done, we believe that
+  we start to make the community aware of the importance of the
+  library; in particular, a number of scientists are waiting for the
+  release of the library.
+  %%
+\item release of the applications of the Conformational analysis group : the
+  code of thoses applications is almost finished while their
+  documentation is not yet done; this is on the priority list right
+  after the first release of the library.
+  %%
+\item release of the applications of the Large assemblies group :
+  except for one application that is integrated to the first release
+  and ready to be delivered, all other applications were not yet finished
+  %%
+\item optimization of the technological transfer : at this step,
+  several discussions are ongoing on how the engineer will continue to
+  work on the library; all the points detailed the past year remains
+  valid, but are waiting the first release of the library to be fixed.
+  %%
+\end{itemize}
+
+\paragraph{Future content.}
+%%
+-- visual interface for creating workflow
+
+-- 
+
+\paragraph{Infrastructure and deployment.}
+%%
+The main infrastructure for the library is a server on a virtual
+machine of Inria: it hosts a gateway web-site
+\url{http://sbl.inria.fr} only accessible from the Inria network (it
+will be open at the first release). This gateway provides fast access
+to the library (via git or tarballs), to its documentation, and to
+support. The support consists on a mailing list (sbl-contact@inria.fr)
+and a bug-tracker (bugzilla).
+%%
+The maintenance of the library is done using the continuous integration
+platform of Inria together with Jenkins.
+
+\paragraph{Relationships with partners.}
+%%
+At this step, we already have a number of collaborations with
+biologists and bioinformaticians on the use of the applications
+provided by the library: on space filling models (), conformational
+analysis (David Wales, Cambridge), and larges assemblies (???)
+%%
+From the feedback we have from our partners, we believe that the
+applications delivered with the library are a key of the understanding
+of the structure of proteins.
+%%
+In addition, we also have ongoing collaboration with Stephane Redon of
+Inria Grenoble for embedding the applications of the library in their
+own visual interface Samson.
+
+
+\paragraph{Difficulties during the development.}
+%%
+A particularly difficult task was the documentation design and the
+user manual documentation of the packages. Remind that the library
+targets a large community grouping biologists and developers: the
+different pieces of the library has to be easily accessible for both
+categories without loss of precision and consision.
+%%
+A second difficulty was the variety of tasks: developing new packages
+and fixing bugs, writing documentation and tutorials, managing a
+web-site and associated infra-structures, managing a variety of
+feedbacks from different kind of users, etc.
+
+
+\paragraph{Additional content.}
+%%
+First release with mwci
+
+
+
+\paragraph{Perspectives on the impact and valorisation of the ADT.}
+%%
+
+
+\end{document}
