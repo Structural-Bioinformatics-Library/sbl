@@ -15,17 +15,28 @@ parse_command_line(int argc, char *argv[])
     boost_po::options_description desc("Allowed options");
     desc.add_options()
       ("help,h", "Produce this help message")
+
       ("input-file,i", boost_po::value<std::string>(), "Sequence file to be treated")
-      ("context-length,k", boost_po::value<unsigned int>(), "Length of the context (maximum sequence length - 1)")
+
+      ("fasta-format,f", boost_po::value<bool>()->default_value(false)->implicit_value(true),
+       "The input file format is fasta")
+
+      ("context-length,k", boost_po::value<unsigned int>(), "Length of the context (e.g. maximum sequence length - 1)")
+
       ("file-alphabet,a", boost_po::value<std::string>()->default_value("amino_acid_alphabet_symbols.xml"), 
            "Name of the file containing the alphabet used to read the sequences.")
+
       ("analysis-alphabet,b", boost_po::value<std::string>()->default_value("None"), 
            "Name of the file containing the alphabet used for analysis.")
+
       ("alphabet-conversion-map,m", boost_po::value<std::string>()->default_value("None"), 
            "Name of the file containing the map from file-alphabet to analysis-alphabet.")
+
       ("positional-info,p", boost_po::value<bool>()->default_value(false)->implicit_value(true),
            "Use a special symbol when the context is out of the sequence")
+
       ("verbose,v", boost_po::value<unsigned int>()->default_value(0), "Verbosity level in {0,1,2}")
+
       ("quiet,q", boost_po::value<bool>()->default_value(false)->implicit_value(true),
            "Don't show the progress bar for batch runs")
       ;
@@ -81,6 +92,7 @@ run_application(void)
   // parameters
   std::string fpath(                            this->vm["input-file"].as<std::string>() );
   std::string fname =                           boost::filesystem::path(fpath).stem().string();
+  bool is_fasta_format =                        this->vm["fasta-format"].as<bool>();
   std::string file_alphabet_fname(              this->vm["file-alphabet"].as<std::string>() );
   std::string analysis_alphabet_fname(          this->vm["analysis-alphabet"].as<std::string>() );
   std::string alphabet_map_fname(               this->vm["alphabet-conversion-map"].as<std::string>() );
@@ -90,10 +102,16 @@ run_application(void)
   bool is_quiet =                               this->vm["quiet"].as<bool>();
   
   bool convert_alphabet = false;
-  Line_parser lp(fpath);
+  
+  Sequence_parser *parser;
   std::string line;
   std::string outfile = fname;
   std::string log_fname = fname;
+
+  if (is_fasta_format)
+    parser = new Fasta_parser(fpath);
+  else
+    parser = new Line_parser(fpath);
   
   // take the alphabet_map and analysis_alphabet file names only if
   // there is an alternative alphabet for the analysis
@@ -216,7 +234,7 @@ run_application(void)
   Sequence::m_alphabet = analysis_alphabet; // set the alphabet which will be used by the Sequence_analyzer
 
   this->log_stream << "Computing sequence statistics ..." << std::endl;
-  while (lp.get_next_entry(line))
+  while (parser->get_next_entry(line))
     {
       Sequence seq(line.length());
       if (special_out_of_sequence_symbol)
@@ -253,4 +271,5 @@ run_application(void)
 
   this->log_stream << "Run Successfull" << std::endl;
   this->log_stream.close();
+  delete parser;
 }
