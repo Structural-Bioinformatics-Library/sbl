@@ -633,7 +633,7 @@ public:
     assert(pos < this->m_sequence.size());
     return this->m_sequence[pos];
   }
-  
+
   Symbol operator[](unsigned pos) const 
   {
     assert(pos < this->m_sequence.size());
@@ -870,7 +870,7 @@ process_one_sequence(Sequence& seq)
 {
   for (unsigned i = 0; i < seq.size(); i++)
     if (! Sequence::m_alphabet.is_valid(seq[i]))
-	return false;
+      return false;
   for(unsigned i = 0; i < seq.size(); i++)
     {
       Context c = seq.get_width_k_context(this->m_max_context_size, i);

@@ -55,7 +55,7 @@ bool Fasta_parser::get_next_entry(std::pair<std::string, std::string> &result, b
   // read the first header
   if (start)
     {
-      while(line.length() == 0)
+      while(!this->fs.eof() && line.length() == 0)
 	{
 	  getline(this->fs, line);
 	  boost::algorithm::trim(line);
@@ -153,7 +153,9 @@ Line_parser::~Line_parser()
 bool Line_parser::get_next_entry(std::string& seq)
 {
   std::string line;
-  getline(this->fs, line);
+  while(!this->fs.eof() && line.length() == 0){
+    getline(this->fs, line);
+  }
   if (this->fs.eof())
     return false;
   boost::algorithm::trim(line);
