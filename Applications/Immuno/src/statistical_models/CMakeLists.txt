@@ -14,7 +14,7 @@ if (SBL_FOUND)
   include(${SBL_USE_FILE}) 
 
   set(SFILES Appli_manager.cpp)
-  set(CFILES Parsing.cpp)
+  set(CFILES ../parsing/Parsing.cpp)
 
   add_library (SBase STATIC ${SFILES})
   add_library (CBase STATIC ${CFILES})
