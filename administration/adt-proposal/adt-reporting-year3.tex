@@ -65,7 +65,7 @@
 \restylefloat{figure}
 \restylefloat{table}
 
-\title{\absssuite: Activity Report, Second Year}
+\title{\absssuite: Activity Report, Third Year}
 \author{Tom.Dreyfus@inria.fr}
 \date{17/09/2014}
 
@@ -74,7 +74,7 @@
 
 \begin{abstract}
 This document summarizes the development of the \absssuite carried out
-during the third year of my position as engineer, within the \abs
+during the third year of my position as engineer, within the \abs\
 project-team.
 
 To report on year 3 of the ADT, we first re-introduce the subject
@@ -82,15 +82,15 @@ briefly for terminology, then proceed as specified.
 \end{abstract}
 
 
-\paragraph{Reminder on the structure of the library.}
+\paragraph{Recollection on the structure of the library.}
 %%
 The library was renamed SBL (Structural Bioinformatics Library). It is
-divided in packages "a la CGAL", partitionned into three parts:
+divided in packages "a la CGAL", partitioned into three parts:
 %%
 \begin{itemize}
   %%
 \item Applications: each package provides programs (i.e executables)
-  solveing the same specific biophysical problem, but with different
+  solving the same specific biophysical problem, but with different
   input data (e.g, the package Space\_filling\_model\_surface\_volume
   provides programs for computing the volume of a molecule, either
   represented with atoms or pseudo-atoms).
@@ -109,8 +109,8 @@ divided in packages "a la CGAL", partitionned into three parts:
   %%
 \end{itemize}
 %%
-The release of the SBL was scheduled in three times, each release
-corresponding to a group of applications targetting the same
+The release of the SBL is scheduled in three rounds,  each release
+corresponding to a group of applications targeting the same
 biophysical context:
 %%
 \begin{itemize}
@@ -120,8 +120,8 @@ biophysical context:
   atoms or pseudo-atoms.
   %%
 \item Conformational Analysis: applications solving problems where a
-  flexible molecule of $N$ atoms is represented by points in dimension
-  $3\times N$ representing the different states of this molecule.
+  conformation of a flexible molecule of $N$ atoms is represented by
+  points in dimension $3\times N$.
   %%
 \item Large Assemblies: applications solving problems on large protein
   complexes with few or fuzzy information on the structure of those
@@ -132,83 +132,86 @@ biophysical context:
 
 \paragraph{Summary of the works done in the third year of the ADT.}
 %%
-The works done this year can be grouped on three layers: (i) the
-deployement infrastructure (creation of the site-web and hosting the
-library and of the support), (ii) the applications documentation, and
+The works done this year can be grouped on three main tasks: (i) the
+deployment infrastructure (creation of the site-web and hosting the
+library and of the support), (ii) documentation writing, and
 (iii) the support of team members and collaborators.
 %%
 \begin{itemize}
   %%
-\item At the first layer, we created a gateway
+\item For the first task,  we created a gateway
   (\url{http://sbl.inria.fr}) from which downloads, documentation and
   supports are easily accessible. We use an Inria server on a virtual
-  machine for hosting the web-site, and wordpress for developping the
+  machine for hosting the web-site, and wordpress for developing the
   web-site.
   %%
-\item At the second layer, we optimized the user manuals of the
+\item For the second task, we optimized the user manuals of the
   applications and the models, together with the tutorials for using
   the library. The interaction between the different components of the
   library, and the complexity of some of its contents, made this task
-  particularly chalenging.
+  particularly long and challenging.
   %%
-\item At the third layer, the PhD students and collaborators working
+\item For the third task,  the PhD students and collaborators working
   with the library at different levels (as end-user, developer or
-  contributor) gived us interesting feedback that were integrating as
-  soon as possible. For example, the workflow framework was
-  simplified, all applications allow to annotate atoms with
-  user-defined properties, plugins for VMD are automatically
-  installed, etc. I also helped the different users in their use of
-  the library.
+  contributor) gives us interesting feedback related to design issues
+  and/or bugs. This feedback was integrated whenever relevant.
+%%
+For example, the workflow framework was simplified, all applications
+now offer the possibility to annotate atoms with user-defined
+properties, plugins for VMD are automatically installed, etc. I also
+helped the different users in their use of the library.
   %%
-\item In addition, we also integrated a new application from a PhD
-  student (D. Agarwal) of particular interest for a number of
-  potential collaborators (names ???).
-  %%
+\item In addition, we also integrated a new application from
+  the  PhD thesis of D. Agarwal. The paper associated with this
+  work has just been published in a high impact journal, and we wanted
+  to make the corresponding software available.
 \end{itemize}
 
+\fc{below: comments on the release???}
 
 \paragraph{Scheduled content.}
 %%
-Four goals were focuses for this year:
+Four goals \rred{had been set} for this year:
 %%
 \begin{itemize}
   %%
 \item exploitation of the feedback from users and animation of the
-  community : while the feedback from internal (PhD students) and
-  external (collaborators) users was extensively done, we believe that
+  community. As noticed above, feedback from collaborators has been
+  fully taken into account. 
+We   believe that
   we start to make the community aware of the importance of the
   library; in particular, a number of scientists are waiting for the
   release of the library.
   %%
 \item release of the applications of the Conformational analysis group : the
-  code of thoses applications is almost finished while their
-  documentation is not yet done; this is on the priority list right
-  after the first release of the library.
-  %%
+  code of those applications is almost finished while their
+  documentation is not yet done; this is the top priority for September.
+
 \item release of the applications of the Large assemblies group :
   except for one application that is integrated to the first release
-  and ready to be delivered, all other applications were not yet finished
-  %%
+  and ready to be delivered, all other applications were not
+  finished yet.
+
 \item optimization of the technological transfer : at this step,
   several discussions are ongoing on how the engineer will continue to
   work on the library; all the points detailed the past year remains
-  valid, but are waiting the first release of the library to be fixed.
-  %%
+  valid, but are waiting to see how much interest will be raised by
+  the    first release of the library.
 \end{itemize}
 
 \paragraph{Future content.}
-%%
 In addition to the contents that were planed to be integrated this
 year, we also plan to add a visual interface for managing the workflow
-of applications. It will is a graph editor for creating application's
-workflows using predefined components of the library. This step will
-definitively put the library at a new accessible level for end-users.
+of applications. This interface will consists of a graph editor for
+creating application's workflows using predefined components of the
+library. This step will definitively put the library at a new
+accessible level for end-users.
 %%
-Also, additional plugins for VMD, PyMOL and Samson will be provided
+Also, additional plugins for VMD, PyMOL and Samson (developed by
+colleagues from the Nano-D project team) will be provided
 for using the applications of the library with a visual interface.
 
 \paragraph{Infrastructure and deployment.}
-%%
 The main infrastructure for the library is a server on a virtual
 machine of Inria: it hosts a gateway web-site
 \url{http://sbl.inria.fr} only accessible from the Inria network (it
@@ -221,12 +224,17 @@ The maintenance of the library is done using the continuous integration
 platform of Inria together with Jenkins.
 
 \paragraph{Relationships with partners.}
-%%
 At this step, we already have a number of collaborations with
 biologists and bioinformaticians on the use of the applications
 provided by the library: on space filling models (), conformational
-analysis (David Wales, Cambridge), and larges assemblies (???)
-%%
+analysis (David Wales, Cambridge), and larges assemblies (Perditta
+Barran, Manchester).
+
+It should also be stressed that the individual applications which we
+were distributing individually prior to the SBL era had been
+downloaded of the order of one thousand time. We expect all these
+users to get hooked on the SBL.
+
 From the feedback we have from our partners, we believe that the
 applications delivered with the library are a key of the understanding
 of the structure of proteins.
@@ -237,12 +245,12 @@ own visual interface Samson.
 
 
 \paragraph{Difficulties during the development.}
-%%
-A particularly difficult task was the documentation design and the
-user manual documentation of the packages. Remind that the library
+A particularly difficult task has been and still is the documentation,
+as we believe that high quality user manuals are required.
+Remind that the library
 targets a large community grouping biologists and developers: the
 different pieces of the library has to be easily accessible for both
-categories without loss of precision and consision.
+categories without loss of precision and concision.
 %%
 A second difficulty was the variety of tasks: developing new packages
 and fixing bugs, writing documentation and tutorials, managing a
@@ -251,25 +259,24 @@ feedbacks from different kind of users, etc.
 
 
 \paragraph{Additional content.}
-%%
-The first release of the library will be delivered with additional
-packages:
+The first release of the library, during this summer, will be
+delivered with additional packages:
 %%
 \begin{itemize}
 %%
-\item Connectivity\_inference : an Applications package inferring the
+\item Connectivity\_inference : an {\em Applications} package inferring the
   most possible contacts in a large assembly only from a list of
   sub-complexes experimentally determined.
 %%
-\item ParticleAnnotator : a Models package allowing to annotate
+\item ParticleAnnotator : a {\em Models} package allowing to annotate
   particles (atoms or pseudo-atoms), even dynamically (the annotations
   to add to the particles are defined at the run-time).
 %%
-\item Morse\_Smale\_Witten\_chain\_complex : a Core package providing
+\item Morse\_Smale\_Witten\_chain\_complex : a {\em Core} package providing
   topological data structure used in Morse homology for encoding the
   critical points of a Morse function.
 %%
-\item Morse\_theory\_based\_analyzer : a Core package providing a
+\item Morse\_theory\_based\_analyzer : a {\em Core} package providing a
   persistence-based algorithm for analyzing a graph where the vertices
   are elevated by a Morse function.
 %%
