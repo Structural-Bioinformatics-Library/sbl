@@ -544,7 +544,11 @@ namespace SBL
 		    FT_output d = (q.get_output_point(this->get_alpha_complex()) - p.get_output_point(this->get_alpha_complex())).squared_length();
 		    is_degenerated_circumcenter = (d <= 0);
 		  }
-		if(!is_degenerated_circumcenter.is_certain() || !is_degenerated_circumcenter)
+
+		
+		//Opposite of "If i am certain, then I check that I am degenerated"
+		if(is_degenerated_circumcenter.is_certain() && !is_degenerated_circumcenter)
+		//if(!is_degenerated_circumcenter.is_certain() || !is_degenerated_circumcenter)
 		  area += typename Output_kernel::Compute_area_3()(target.get_output_point(this->get_alpha_complex()),
 								   source.get_output_point(this->get_alpha_complex()),
 								   p.get_output_point(this->get_alpha_complex()));
@@ -567,8 +571,11 @@ namespace SBL
 	      {
 	    	circular_arc_segment_area = multiply_by_pi(this->m_ft_converter(C.squared_radius())) - circular_arc_segment_area;
 	      }
-	    
+
 	    area -= circular_arc_segment_area;
+	    CGAL::Uncertain<bool> is_null_area = (area <= 0);
+	    if(!is_null_area.is_certain() || is_null_area)
+	      std::cout << area << std::endl;
 	    break;
 	  }
 	case AlphaComplex3::INTERIOR :
@@ -603,7 +610,6 @@ namespace SBL
 	(e.first->vertex(e.second)->point().point() - e.first->vertex(e.third)->point().point()).squared_length();
       
       Get_area_of_dual_of_edge get_area(this->get_alpha_complex());
-      
       return this->m_ft_converter(get_area(e)) * CGAL::sqrt(this->m_ft_converter(squared_distance))/3;
     }
 
