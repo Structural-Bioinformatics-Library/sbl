@@ -28,7 +28,7 @@ one C++ namespace):
 </ul>
    
 <li> \SBLM : contains C++ classes defining biophysical and structural
-biology models and utility classes used in the applications.
+biology models used in the applications.
 
 <li> \SBLA : contains the applications of \SBL,
 namely the source files and plugins (VMD, Pymol).
@@ -37,7 +37,7 @@ namely the source files and plugins (VMD, Pymol).
 </ul>
 
 
-In the following, after introducing the notations an terminology used
+In the following, after introducing the notations and terminology used
 for developing the \SBL library in section \ref
 devel-for-sbl-notations , we first explain how the library is built in
 section \ref devel-for-sbl-lib-architecture . Then, we explain how to
@@ -95,37 +95,6 @@ in capital and all words attached; the name of a C++ model of a C++ concept is
 written with minuscule characters except for the first letter of the
 first word, and all words are separated by an underscore.
 
-
-\subsection devel-for-sbl-notations-template Templates
-
-Components of the \SBLC library are designed so as to be generic: we
-use the template paradigm. Each template class has <b> template
-parameters </b>, that are C++ concepts used in the template class. We
-distinguish two types of template parameters:
-
-\li the <b> internal type </b>. For such a type, at least one C++ model is
- defined in the component itself or in a dependency of this component,
- and a default C++ model is always provided. For example \b
- SequenceContainer is a C++ concept for a container that will be used for
- storing the data in a template class, and the C++ model \b std::vector
- from the STL may be used as the default C++ model.
-
-\li the <b> external type </b>. For such a type, no C++ model is provided ---
-neither in the component nor in a dependency of this component.  As
-opposed to the internal type, no default C++ model is provided since these
-types are application dependent. For example, the external types of
-classes in the \SBLC library are classes with a biological semantic,
-which are defined within the \SBLM library.
-
-Note that a component containing a template class with an external
-template parameter remains self-contained since the C++ models of an
-external template parameter are not dependencies of that component
-(including such a C++ model before or after the component does not matter).
-
-By convention, the name of a template class is set as that of a C++ model,
-but with a supplemental T_ at the beginning of the name; the name of a
-template parameter is set as that of a C++ concept.
-
 \subsection devel-for-sbl-notations-package Packages
 
 A <b> package </b> is an ensemble of components, C++ main source files and
@@ -139,7 +108,7 @@ The following comments are in order about the packages found in the various sect
 \li Packages from \SBLC (e.g \sbl_ref_package{Union_find}): such
 packages are generic C++ classes. That is, they provide algorithms and
 methods which can be used in a number of settings, by providing the
-appropriate template parameters.
+appropriate template parameters -- see section devel-for-sbl-notations-template.
 
 \li Packages from \SBLM (e.g \sbl_ref_package{ParticleTraits}):
 such packages group C++ models following the same C++ concept (see
@@ -151,16 +120,76 @@ utility for the applications defined in \SBLA.
 \sbl_ref_package{Space_filling_model_interface}): such packages are
 applications solving a given problem in structural biological.
 
+Classes in components of a package fall on two categories :
+
+\li <b>internal classes</b>: these classes aim to be used only
+in the components of the package and should not be used in any other
+package.
+
+\li <b>main classes</b>: these classes aim to be used outside of
+the package.
+
+
+\subsection devel-for-sbl-notations-template Templates
+
+Main classes of the \SBLC library are designed so as to be generic:
+we use the template paradigm. Each template class has <b> template
+parameters </b>, that are C++ concepts used in the template class. We
+distinguish two types of template parameters:
+
+\li the <b>internal type</b>. Such a type represents data structures
+and algorithms that are used internally to the template class. A C++
+model of such a type is a primitive type, or is defined in the
+component itself or in a dependency of this component. In addition, a
+default C++ model is always provided. For example, NumberType is a C++
+concept for representing numbers in data structures and algorithms:
+depending on the context, it can be a simple double, a rational number
+(see <a
+href="http://doc.cgal.org/latest/Number_types/classCGAL_1_1Gmpq.html">CGAL::Gmpq</a>),
+or even an interval (see <a
+href="http://doc.cgal.org/latest/Number_types/classCGAL_1_1Interval__nt.html">CGAL::Interval_nt</a>). The
+default C++ model can be any of these types.
+
+\li the <b>external type</b>. Such a type represents data structures
+that differs depending on the context the template class is used. No
+C++ model of such a type is provided --- neither in the component nor
+in a dependency of this component.  As opposed to the internal type,
+no default C++ model is provided since these types are application
+dependent. For example, the external types of classes in the \SBLC
+part are classes with a biological semantic, which are defined within
+the \SBLM part.
+
+Note that a component containing a template class with an external
+template parameter remains self-contained since the C++ models of an
+external template parameter are not dependencies of that component
+(including such a C++ model before or after the component does not matter).
+
+By convention, the name of a template class is set as that of a C++ model,
+but with a supplemental T_ at the beginning of the name; the name of a
+template parameter is set as that of a C++ concept.
+
 \section devel-for-sbl-lib-architecture Library Architecture
 
-Two architectures i.e. hierarchies of directories are actually used
-for \SBL:
+Three architectures i.e. hierarchies of directories are actually used
+for \SBL, as shown on Fig, \sbl_ref{fig-sbl-architecture}:
 
-\li The <b>released architecture</b> refers to the delivered library,
-on which one runs cmake and make.
+\li the <b>internal architecture</b> refers to the library for
+developers partitioned into packages, available as a read-only \git
+repository,
 
-\li The <b>installed architecture</b> refers to the structure obtained
-upon running make install on the released architecture.
+\li the <b>released architecture</b> refers to stable releases of the
+library obtained from the internal architecture using CPack, or
+delivered as tarballs,
+
+\li the <b>installed architecture</b> refers to the structure obtained
+upon installing the library from its internal or released
+architecture.
+
+\sbl_begin_fig{sbl-library-architecture.jpg, SBL Architectures, fig-sbl-architecture}
+The three architectures are represented by ellipses with the name of
+the architecture and, if any, the availability. The arrows indicate
+how one architecture can be obtained from another one.
+\sbl_end_fig
 
 \image html "sbl-architectures.jpg"
 
@@ -356,7 +385,6 @@ feature is ready, it is first merged onto the develop branch. A pass
 over the code and the documentation is done in order to fully
 integrate the feature onto the library. Finally, the develop branch is
 merged onto the master branch when ready.
-
 
 \section devel-for-sbl-package Creating a Package
 
@@ -603,8 +631,6 @@ the  corresponding package.
 
 
 \section sec-developing Developing a Package within \SBL
-
-\subsection subsec-developing-conventions Internal Conventions
 
 \subsection subsec-developing-conventions-general Components
 
