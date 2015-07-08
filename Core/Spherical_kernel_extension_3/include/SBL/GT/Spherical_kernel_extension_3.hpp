@@ -425,22 +425,57 @@ namespace SBL
 
         if(C.is_full())
 	  return by_pi(2);
+	
+	// typename CGAL::NT_converter<typename SphericalKernel::Root_of_2 , InexactFT > converter;
+	// InexactFT x1 = converter(C.source().x());
+	// InexactFT y1 = converter(C.source().y());
+	// InexactFT z1 = converter(C.source().z());
+	// InexactFT x2 = converter(C.target().x());
+	// InexactFT y2 = converter(C.target().y());
+	// InexactFT z2 = converter(C.target().z());
+	// InexactFT dx = x2-x1;
+	// InexactFT dy = y2-y1;
+	// InexactFT dz = z2-z1;
+	// InexactFT d_sq = dx*dx + dy*dy + dz*dz;
+	// InexactFT r_sq = converter(C.squared_radius());
+
+	// InexactFT ac_ang = acos(0.5 * CGAL::sqrt(d_sq / r_sq));
+	// InexactFT as_ang = (by_pi(0.5) - ac_ang);
+	// InexactFT ap_ang = 2 * as_ang;
+
+      	// //Patch considering the orientation of the supporting circle
+      	// typename SphericalKernel::Plane_3 P = C.supporting_plane();
+      	// CGAL::Sign sign;
+      	// if(P.a() > 0 || (P.a() == 0 && P.b() > 0) || (P.a() == 0 && P.b() == 0 && P.c() > 0))
+      	//   sign = CGAL::POSITIVE;
+      	// else
+      	//   sign = CGAL::NEGATIVE;
+
+        // if(C.sign_cross_product() == CGAL::NEGATIVE)
+	//   return sign*(by_pi(2) - ap_ang);
+        // else
+	//   return sign*ap_ang;
+	
 	typename CGAL::NT_converter<typename SphericalKernel::Root_of_2 , InexactFT > converter;
-	InexactFT x1 = converter(C.source().x());
-	InexactFT y1 = converter(C.source().y());
-	InexactFT z1 = converter(C.source().z());
-	InexactFT x2 = converter(C.target().x());
-	InexactFT y2 = converter(C.target().y());
-	InexactFT z2 = converter(C.target().z());
-	InexactFT dx = x2-x1;
-	InexactFT dy = y2-y1;
-	InexactFT dz = z2-z1;
-	InexactFT d_sq = dx*dx + dy*dy + dz*dz;
+	InexactFT xp = converter(C.source().x());
+	InexactFT yp = converter(C.source().y());
+	InexactFT zp = converter(C.source().z());
+	InexactFT xq = converter(C.target().x());
+	InexactFT yq = converter(C.target().y());
+	InexactFT zq = converter(C.target().z());
+	InexactFT xo = converter(C.supporting_circle().center().x());
+	InexactFT yo = converter(C.supporting_circle().center().y());
+	InexactFT zo = converter(C.supporting_circle().center().z());
+	InexactFT opx = xp-xo;
+	InexactFT opy = yp-yo;
+	InexactFT opz = zp-zo;
+	InexactFT oqx = xq-xo;
+	InexactFT oqy = yq-yo;
+	InexactFT oqz = zq-zo;
+	InexactFT d_sq = opx*oqx + opy*oqy + opz*oqz;
 	InexactFT r_sq = converter(C.squared_radius());
 
-	InexactFT ac_ang = acos(0.5 * CGAL::sqrt(d_sq / r_sq));
-	InexactFT as_ang = (by_pi(0.5) - ac_ang);
-	InexactFT ap_ang = 2 * as_ang;
+	InexactFT angle = acos(d_sq / r_sq);
 
       	//Patch considering the orientation of the supporting circle
       	typename SphericalKernel::Plane_3 P = C.supporting_plane();
@@ -451,9 +486,9 @@ namespace SBL
       	  sign = CGAL::NEGATIVE;
 
         if(C.sign_cross_product() == CGAL::NEGATIVE)
-	  return sign*(by_pi(2) - ap_ang);
+	  return sign*(by_pi(2) - angle);
         else
-	  return sign*ap_ang;
+	  return sign*angle;
 
       }
 

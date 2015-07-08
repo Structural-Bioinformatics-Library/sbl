@@ -526,7 +526,7 @@ namespace SBL
 	    //vertices of the halfedge and the Voronoi vertices in the
 	    //cavity. Add this area.
 	    typename AlphaComplex3::Cell_circulator last = begin;
-	    bool reversed_orientation =  false;
+
 	    
 	    do
 	      {	
@@ -536,22 +536,27 @@ namespace SBL
 	    	typename Edge_dual_restriction::Point_3_input p(begin);
 		//Filter to catch degenerated cases where successive
 		//circumcenters are superimposed: we avoid the
-		//recomputation of the same area
+		//recomputation of the same area, or null area
 		CGAL::Uncertain<bool> is_degenerated_circumcenter = false;
 		if(last != begin)
 		  {
 		    typename Edge_dual_restriction::Point_3_input q(last);
 		    FT_output d = (q.get_output_point(this->get_alpha_complex()) - p.get_output_point(this->get_alpha_complex())).squared_length();
 		    is_degenerated_circumcenter = (d <= 0);
-		  }
-
 		
-		//Opposite of "If i am certain, then I check that I am degenerated"
-		if(is_degenerated_circumcenter.is_certain() && !is_degenerated_circumcenter)
-		//if(!is_degenerated_circumcenter.is_certain() || !is_degenerated_circumcenter)
-		  area += typename Output_kernel::Compute_area_3()(target.get_output_point(this->get_alpha_complex()),
-								   source.get_output_point(this->get_alpha_complex()),
-								   p.get_output_point(this->get_alpha_complex()));
+		    //Opposite of "If i am certain, then I check that I am degenerated"
+		    if(is_degenerated_circumcenter.is_certain() && !is_degenerated_circumcenter)
+		      area += typename Output_kernel::Compute_area_3()(target.get_output_point(this->get_alpha_complex()),
+								       q.get_output_point(this->get_alpha_complex()),
+								       p.get_output_point(this->get_alpha_complex()));
+
+		  }
+		else
+		  {
+		    area += typename Output_kernel::Compute_area_3()(target.get_output_point(this->get_alpha_complex()),
+								     source.get_output_point(this->get_alpha_complex()),
+								     p.get_output_point(this->get_alpha_complex()));
+		  }
 
 		if(last != begin)
 		  last++;
@@ -563,7 +568,9 @@ namespace SBL
 	    //defined by the halfedge. Remove this area.	    
 	    FT_output angle = typename SBL::GT::T_Spherical_kernel_extension_3<SphericalKernel3>::template T_Construct_circular_arc_oriented_angle_3<FT_output>()(C);
 	    if(angle < 0)
-	      angle +=  multiply_by_pi(2);
+	      {
+		angle +=  multiply_by_pi(2);
+	      }
 	    //area of the segment of the circular arc of radius r and angle alpha made by the halfedge: r^2(alpha -  sin(alpha)/2)
 	    FT_output circular_arc_segment_area = this->m_ft_converter(C.squared_radius())*(angle - get_sin(angle))/2;
 	    
@@ -573,9 +580,6 @@ namespace SBL
 	      }
 
 	    area -= circular_arc_segment_area;
-	    CGAL::Uncertain<bool> is_null_area = (area <= 0);
-	    if(!is_null_area.is_certain() || is_null_area)
-	      std::cout << area << std::endl;
 	    break;
 	  }
 	case AlphaComplex3::INTERIOR :
