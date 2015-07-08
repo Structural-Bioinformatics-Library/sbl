@@ -68,7 +68,7 @@ int main (int argc, char *argv[])
     {
       int best_score = 0;
       int second_best_score = 0;
-      std::pair<std::string, std::string> best_template;
+      std::pair<std::string, std::string> best_template, second_best_template;
       std::string query_id = entry.first, query_seq = entry.second;
 
       // we have a set of IDs but this ID is not in it
@@ -86,8 +86,10 @@ int main (int argc, char *argv[])
 	      best_score = alignment.sw_score;
 	      best_template = *it;
 	    }
-	  else if (alignment.sw_score > second_best_score)
+	  else if (alignment.sw_score > second_best_score){
 	    second_best_score = alignment.sw_score;
+	    second_best_template = *it;
+	    }
 	}
 
       /*
@@ -100,9 +102,13 @@ int main (int argc, char *argv[])
 		<< "; (B - S)/B: " << float(best_score - second_best_score)/best_score
 		<< std::endl << std::endl;
       */
-      
-      std::cout << query_id << " " << best_template.first << std::endl;
-      
+      std::cout << query_id << " " << best_template.first << " " << best_score;
+      /*
+	if (best_score == second_best_score)
+	std::cout << second_best_template.first << " " << second_best_score;
+      */
+      std::cout << std::endl;  
+
     }
 
   return 0;  
