@@ -22,6 +22,13 @@ from memory_profiler import profile
 FOUR_THIRD = 4/3
 SAS_RADIUS_EXT = 1.4
 
+"""
+
+TODO: self.hierarchical_labels and self.cdr_labels should be
+class members
+
+"""
+
 class Entry:
     """
     Contains the information for one complex from the output of 
@@ -56,7 +63,6 @@ class Entry:
             "resolution": 0
         }
 
-        # sm: recently changed: 25/06/2015
         self.hierarchical_labels = (
             "Ag", "IG", "H", "H_CDR", "H_CDR1", "H_CDR2", "H_CDR3",
             "H_FR", "H_FR1", "H_FR2", "H_FR3", "H_FR4", "H_OTHER",
@@ -64,7 +70,6 @@ class Entry:
             "L_FR1", "L_FR2", "L_FR3", "L_FR4", "L_OTHER"
         )
 
-        # sm: recently changed: 25/06/2015
         self.cdr_labels = (
             "H_CDR1", "H_CDR2", "H_CDR3", "L_CDR1",
             "L_CDR2", "L_CDR3" 
