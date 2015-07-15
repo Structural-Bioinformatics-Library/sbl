@@ -267,6 +267,9 @@ private:
   //! Initializes the modules of the workflow with the loaded data
   inline void initialize(void);
 
+  //! Extra method for dumping the binding patches as PDB files
+  inline void finalize(void);
+
   //! Initializes the workflow by adding loaders, modules, and flows.
   inline void build(void);
 
@@ -367,6 +370,7 @@ start(int argc, char *argv[])
   this->m_workflow.load(); 
   this->initialize();
   this->m_workflow.start(); 
+  this->finalize();
 }
 
 template <class Traits>
@@ -495,6 +499,32 @@ initialize(void)
   classifier_module.get_mediator_classifier() = &this->m_labels_loader->get_mediator_classifier();
   classifier_module.get_extra_classifier()    = &this->m_labels_loader->get_extra_classifier();
 
+}
+
+
+template <class Traits>
+void
+T_Space_filling_model_shelling_diagram_surface_encoding_workflow<Traits>::
+finalize(void)
+{
+  Structure_classifier_module& classifier_module = (Structure_classifier_module&)this->m_workflow.get_module(this->m_classifier_vertex);
+  typename Traits::Molecular_structure_classifier& classifier = classifier_module.get_classifier();
+  typename Traits::Molecular_structure_classifier::Partner_labels_forest forest;
+  for(typename Traits::Molecular_structure_classifier::Partner_labels_forest::Labels_iterator it = forest.labels_begin(); it != forest.labels_end(); it++)
+    for(typename Traits::Molecular_structure_classifier::Partner_labels_forest::Labels_iterator jt = it; jt != forest.labels_end(); jt++)
+      if(it != jt && !forest.is_ancestor(*it, *jt) && !forest.is_ancestor(*jt, *it))
+	{
+	  std::vector<typename Traits::Molecular_structure_classifier::Particle_vertex_handle> interface;
+	  classifier.get_particles_at_interface(*it, *jt, std::inserter(interface, interface.begin()));
+	  for(unsigned i = 1; i <= Traits::Molecular_structure_classifier::Mediator_labels_traits::get_number_of_primitive_labels(); i++)
+	    classifier.get_particles_at_interface(*it, *jt, typename Traits::Molecular_structure_classifier::Mediator_labels_traits::Label(i),
+						  std::inserter(interface, interface.begin()));
+	  
+	  std::ofstream out((this->m_workflow.get_output_prefix() + "__interface_" + Traits::Molecular_structure_classifier::Partner_labels_traits::to_string(*it) + Traits::Molecular_structure_classifier::Partner_labels_traits::to_string(*jt) + ".pdb").c_str());
+	  for(unsigned i = 0; i < interface.size(); i++)
+	    out << interface[i]->get_particle().to_pdb() << std::endl;
+	  out.close();
+	}
 }
 
 template <class Traits>
