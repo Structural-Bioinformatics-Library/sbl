@@ -185,15 +185,33 @@ delivered as tarballs,
 upon installing the library from its internal or released
 architecture.
 
+In the following, we describe the structure of the three
+architectures.
+
 \sbl_begin_fig{sbl-library-architecture.jpg, SBL Architectures, fig-sbl-architecture}
 The three architectures are represented by ellipses with the name of
 the architecture and, if any, the availability. The arrows indicate
 how one architecture can be obtained from another one.
 \sbl_end_fig
 
-\image html "sbl-architectures.jpg"
+\subsection subsec-architecture-installed Installed Architecture
 
-In the following, we describe the structure of each architecture.
+Installing the library consists on copying directories and files in
+target locations. On Unix system, a standard location is under the
+<em>/usr</em> directory, and files are split in different sub-directories:
+
+\li <em>/usr/bin</em> : all compiled C++ programs and Python scripts,
+
+\li <em>/usr/include</em> : all C++ header files from \SBLC and \SBLM,
+
+\li <em>/usr/lib/python</em> : all Python modules,
+
+\li <em>/usr/share/doc</em> : all documentation files,
+
+\li <em>/usr/share/cmake</em> : all configuration files for CMake.
+
+
+\image html "sbl-architectures.jpg"
 
 \subsection subsec-architecture-released Released Architecture
 

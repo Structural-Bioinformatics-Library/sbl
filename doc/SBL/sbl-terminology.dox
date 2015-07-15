@@ -27,9 +27,6 @@ We now introduce the general terminology used throughout the library.
 on internal coordinates. where is the topology of a molecule??? we may
 shift the def of the SAS here}
 
-
-\fc{use BOLD outside defs}
-
 We assume that a molecule or a molecular complex consists of <b>
 particles </b>, namely atoms, or pseudo-atoms for coarse-grain models.
 
