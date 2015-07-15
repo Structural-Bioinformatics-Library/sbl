@@ -1,4 +1,4 @@
-#include <CGAL/Exact_predicates_inexact_constructions_kernel.h>
+#include <CGAL/Exact_predicates_exact_constructions_kernel.h>
 #include <CGAL/Regular_triangulation_euclidean_traits_3.h>
 #include <CGAL/Regular_triangulation_3.h>
 #include <CGAL/Fixed_alpha_shape_vertex_base_3.h>
@@ -11,7 +11,7 @@
 #include <iostream>
 #include <fstream>
 
-typedef CGAL::Exact_predicates_inexact_constructions_kernel      K;
+typedef CGAL::Exact_predicates_exact_constructions_kernel      K;
 typedef CGAL::Regular_triangulation_euclidean_traits_3<K>        Traits;
 typedef CGAL::Fixed_alpha_shape_vertex_base_3<Traits>            Vb;
 typedef CGAL::Fixed_alpha_shape_cell_base_3
@@ -54,7 +54,7 @@ int main(int argc, char *argv[])
   for(Alpha_complex::Finite_vertices_iterator it = A_init.finite_vertices_begin(); it != A_init.finite_vertices_end(); it++)
     if(A_init.classify(it) != Alpha_complex::EXTERIOR && A_init.classify(it) != Alpha_complex::INTERIOR)
       {
-	out << it->point().point() << " " << CGAL::sqrt(it->point().weight()) << std::endl;
+	out << it->point().point() << " " << CGAL::sqrt(CGAL::to_double(it->point().weight())) << std::endl;
 	not_interior_spheres.push_back(it->point());
       }
   out.close();
