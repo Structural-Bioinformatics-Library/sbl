@@ -307,6 +307,18 @@ namespace SBL
       //! Number of loaded PDB files.
       inline unsigned get_number_of_loaded_geometric_models(void)const;
 
+      //! n-th ESBTL molecular model from the ith ESBTL system
+      //! corresponding to the ith loaded PDb file (const).
+      //! \pre there are at least (i+1) loaded PDB files.
+      //! \pre there are at least n models in the i-th loaded PDB file.
+      inline const  Molecular_geometric_model& get_geometric_model(unsigned i, unsigned n) const;
+      
+      //! n-th ESBTL molecular model from the ith ESBTL system
+      //! corresponding to the ith loaded PDb file (const).
+      //! \pre there are at least (i+1) loaded PDB files.
+      //! \pre there are at least n models in the i-th loaded PDB file.
+      inline Molecular_geometric_model& get_geometric_model(unsigned i, unsigned n);
+      
       //! ith ESBTL system corresponding to the ith loaded PDb file (const).
       //! \pre there are at least (i+1) loaded PDB files.
       inline const  Molecular_geometric_model& get_geometric_model(unsigned i)const;
@@ -577,10 +589,29 @@ namespace SBL
     template <class ESBTLMolecularSystem, class PDBLineFormat>
     const typename T_PDB_file_loader<ESBTLMolecularSystem, PDBLineFormat>::Molecular_geometric_model&
     T_PDB_file_loader<ESBTLMolecularSystem, PDBLineFormat>::
-    get_geometric_model(unsigned i)const
+    get_geometric_model(unsigned i, unsigned n)const
     {
       assert(i < this->get_number_of_loaded_geometric_models());
-      return (*this->m_systems[i])[0].get_or_create_model(Self::get_model_number());
+      assert(n < (*this->m_systems[i])[0].number_of_models());
+      return (*this->m_systems[i])[0].get_or_create_model(n);
+    }
+
+    template <class ESBTLMolecularSystem, class PDBLineFormat>
+    typename T_PDB_file_loader<ESBTLMolecularSystem, PDBLineFormat>::Molecular_geometric_model&
+    T_PDB_file_loader<ESBTLMolecularSystem, PDBLineFormat>::
+    get_geometric_model(unsigned i, unsigned n)
+    {
+      assert(i < this->get_number_of_loaded_geometric_models());
+      assert(n < (*this->m_systems[i])[0].number_of_models());
+      return (*this->m_systems[i])[0].get_or_create_model(n);
+    }
+
+    template <class ESBTLMolecularSystem, class PDBLineFormat>
+    const typename T_PDB_file_loader<ESBTLMolecularSystem, PDBLineFormat>::Molecular_geometric_model&
+    T_PDB_file_loader<ESBTLMolecularSystem, PDBLineFormat>::
+    get_geometric_model(unsigned i)const
+    {
+      return this->get_geometric_model(i, Self::get_model_number());
     }
 
     template <class ESBTLMolecularSystem, class PDBLineFormat>
@@ -588,8 +619,7 @@ namespace SBL
     T_PDB_file_loader<ESBTLMolecularSystem, PDBLineFormat>::
     get_geometric_model(unsigned i)
     {
-      assert(i < this->get_number_of_loaded_geometric_models());
-      return (*this->m_systems[i])[0].get_or_create_model(Self::get_model_number());
+      return this->get_geometric_model(i, Self::get_model_number());
     }
 
     template <class ESBTLMolecularSystem, class PDBLineFormat>
@@ -597,8 +627,7 @@ namespace SBL
     T_PDB_file_loader<ESBTLMolecularSystem, PDBLineFormat>::
     get_geometric_model(void)const
     {
-      assert(this->get_number_of_loaded_geometric_models() == 1);
-      return (*this->m_systems.front())[0].get_or_create_model(Self::get_model_number());
+      return this->get_geometric_model(0, Self::get_model_number());
     }
 
     template <class ESBTLMolecularSystem, class PDBLineFormat>
@@ -606,8 +635,7 @@ namespace SBL
     T_PDB_file_loader<ESBTLMolecularSystem, PDBLineFormat>::
     get_geometric_model(void)
     {
-      assert(this->get_number_of_loaded_geometric_models() == 1);
-      return (*this->m_systems.front())[0].get_or_create_model(Self::get_model_number());
+      return this->get_geometric_model(0, Self::get_model_number());
     }
 
     template <class ESBTLMolecularSystem, class PDBLineFormat>
