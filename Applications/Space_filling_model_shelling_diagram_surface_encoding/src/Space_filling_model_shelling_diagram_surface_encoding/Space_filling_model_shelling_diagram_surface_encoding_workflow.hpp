@@ -511,7 +511,7 @@ finalize(void)
   typename Traits::Molecular_structure_classifier& classifier = classifier_module.get_classifier();
   typename Traits::Molecular_structure_classifier::Partner_labels_forest forest;
   for(typename Traits::Molecular_structure_classifier::Partner_labels_forest::Labels_iterator it = forest.labels_begin(); it != forest.labels_end(); it++)
-    for(typename Traits::Molecular_structure_classifier::Partner_labels_forest::Labels_iterator jt = it; jt != forest.labels_end(); jt++)
+    for(typename Traits::Molecular_structure_classifier::Partner_labels_forest::Labels_iterator jt = forest.labels_begin(); jt != forest.labels_end(); jt++)
       if(it != jt && !forest.is_ancestor(*it, *jt) && !forest.is_ancestor(*jt, *it))
 	{
 	  std::vector<typename Traits::Molecular_structure_classifier::Particle_vertex_handle> interface;
@@ -520,7 +520,7 @@ finalize(void)
 	    classifier.get_particles_at_interface(*it, *jt, typename Traits::Molecular_structure_classifier::Mediator_labels_traits::Label(i),
 						  std::inserter(interface, interface.begin()));
 	  
-	  std::ofstream out((this->m_workflow.get_output_prefix() + "__interface_" + Traits::Molecular_structure_classifier::Partner_labels_traits::to_string(*it) + Traits::Molecular_structure_classifier::Partner_labels_traits::to_string(*jt) + ".pdb").c_str());
+	  std::ofstream out((this->m_workflow.get_output_prefix() + "_interface_" + Traits::Molecular_structure_classifier::Partner_labels_traits::to_string(*it) + Traits::Molecular_structure_classifier::Partner_labels_traits::to_string(*jt) + ".pdb").c_str());
 	  for(unsigned i = 0; i < interface.size(); i++)
 	    out << interface[i]->get_particle().to_pdb() << std::endl;
 	  out.close();
