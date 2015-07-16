@@ -3,7 +3,6 @@
 from __future__ import division
 import sys
 import os
-# from PALSE import *
 from PALSE import PALSE_xml_DB
 import re
 import glob
@@ -14,8 +13,6 @@ from xml.etree.ElementTree import ParseError
 import analysis_utils as utils
 
 from memory_profiler import profile
-# from processify import processify
-# from multiprocessing import Process
 
 
 # constants
@@ -277,8 +274,7 @@ class Igag_data_collector:
                  lsfn =   "sbl-intervor-IGAgW-fine-grained-atomic__structure_classifier.xml",
                  xfg =    "Ag*__interfaces.xml",
                  aid = False,
-                 res_cut = sys.maxint,
-                 alvs = False):
+                 res_cut = sys.maxint):
         self.res_dir_name = rdn
         self.res_subdir_prefix = rsp
         self.intervor_base_file_name = ibfn
@@ -298,7 +294,7 @@ class Igag_data_collector:
         self.dataset = Dataset()
         self.current_result_dir = ""
         self.resolution_cutoff = res_cut # NB: inclusive
-        self.atomic_level_volume_stats = alvs
+        # DEBUG
         # print(self.__str__(True))
 
     # @profile
@@ -736,52 +732,50 @@ class Igag_data_collector:
 
         self.fetch_global_info(entry)
 
-        if (self.atomic_level_volume_stats):
-            ret = self.fetch_XML_packing_info(self.vorshell_packing_file_name_ig, self.vorshell_packing_file_name_ag, entry)
-            if not ret and not self.allow_incomplete_data:
+        ret = self.fetch_XML_packing_info(self.vorshell_packing_file_name_ig, self.vorshell_packing_file_name_ag, entry)
+        if not ret and not self.allow_incomplete_data:
+            return None
+
+        # ATT: MUST be run after fetch_XML_packing info
+        ret = self.fetch_XML_volume_info(self.vorlume_file_name, entry)
+        if not ret and not self.allow_incomplete_data:
+            return None
+
+        # One file per interface independently from each other (AgIG, AgH_CDR, AgL_CDR, ...)
+        for fpath in filepaths:
+             ret = self.fetch_XML_interface_info(fpath, entry, check_nb_part_values)
+             if not ret and not self.allow_incomplete_data:
                 return None
 
-            # ATT: MUST be run after fetch_XML_packing info
-            ret = self.fetch_XML_volume_info(self.vorlume_file_name, entry)
-            if not ret and not self.allow_incomplete_data:
-                return None
+        ret = self.fetch_XML_interface_BSA(self.intervor_bsa_file_name, entry, check_area_values)
+        if not ret and not self.allow_incomplete_data:
+            return None
 
-        else:
-            # One file per interface independently from each other (AgIG, AgH_CDR, AgL_CDR, ...)
-            for fpath in filepaths:
-                 ret = self.fetch_XML_interface_info(fpath, entry, check_nb_part_values)
-                 if not ret and not self.allow_incomplete_data:
-                    return None
+        ret = self.fetch_XML_shelling_info(self.vorshell_file_name, entry, entry.cdr_shelling_order_at_interface)
+        if not ret and not self.allow_incomplete_data:
+            return None
 
-            ret = self.fetch_XML_interface_BSA(self.intervor_bsa_file_name, entry, check_area_values)
-            if not ret and not self.allow_incomplete_data:
-                return None
+        ret = self.fetch_XML_frontiers_lengths_info(self.frontiers_lengths_at_interface_file_name, 
+                                                    entry.frontiers_between_cdr_lengths_at_interface)
+        if not ret and not self.allow_incomplete_data:
+            return None
 
-            ret = self.fetch_XML_shelling_info(self.vorshell_file_name, entry, entry.cdr_shelling_order_at_interface)
-            if not ret and not self.allow_incomplete_data:
-                return None
-
-            ret = self.fetch_XML_frontiers_lengths_info(self.frontiers_lengths_at_interface_file_name, 
-                                                        entry.frontiers_between_cdr_lengths_at_interface)
-            if not ret and not self.allow_incomplete_data:
-                return None
-
-            ret = self.fetch_XML_frontiers_lengths_info(self.frontiers_lengths_file_name, 
-                                                        entry.frontiers_between_cdr_lengths)
-            if not ret and not self.allow_incomplete_data:
-                return None
+        ret = self.fetch_XML_frontiers_lengths_info(self.frontiers_lengths_file_name, 
+                                                    entry.frontiers_between_cdr_lengths)
+        if not ret and not self.allow_incomplete_data:
+            return None
 
 
-            ret = self.fetch_XML_label_stats_info(self.label_stats_file_name, 
-                                                 entry)
-            if not ret and not self.allow_incomplete_data:
-                return None
+        ret = self.fetch_XML_label_stats_info(self.label_stats_file_name, 
+                                             entry)
+        if not ret and not self.allow_incomplete_data:
+            return None
 
 
-            # Check that the number of particles and the BSA add well between 
-            # hierarchical labels 
-            self.check_hierarchical_data_consistency(check_area_values)
-            self.check_hierarchical_data_consistency(check_nb_part_values)
+        # Check that the number of particles and the BSA add well between 
+        # hierarchical labels 
+        self.check_hierarchical_data_consistency(check_area_values)
+        self.check_hierarchical_data_consistency(check_nb_part_values)
         
         return entry
         
