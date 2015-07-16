@@ -36,6 +36,9 @@ private:
 
   // how to represent gaps in the containers
   char gap_symbol;
+
+  // specific model number per file
+  unsigned model_number1, model_number2;
   
   // amino acid one-letter representation
   std::vector<std::pair<char, char> > residue_matches;
@@ -61,7 +64,9 @@ public:
 			   std::vector<char> chain_ids_ = std::vector<char>(),
 			   Alignment_algorithm *aligner_ = new Alignment_algorithm,
 			   Alignment_loader align_loader_ = Alignment_loader(),
-			   char gap_symbol_ = '-'
+			   char gap_symbol_ = '-',
+			   unsigned mn1_= 1,
+			   unsigned mn2_ = 1
 			   ):
     options(boost::program_options::options_description("General options")),
     file_loader(file_loader_),
@@ -69,6 +74,8 @@ public:
     aligner(aligner_),
     align_loader(align_loader_),
     gap_symbol(gap_symbol_),
+    model_number1(mn1_),
+    model_number2(mn2_),
     residue_matches(std::vector<std::pair<char, char> >()),
     residue_seq_pos_matches(std::vector<std::pair<std::string, std::string> >()), 
     residue_mismatches(std::vector<std::pair<char, char> >()),
@@ -78,8 +85,18 @@ public:
     
     this->options.add_options()
       ("help,h", "Print this help message")
-      ("output-dir-and-prefix", boost::program_options::value<std::string>(&this->outdir_and_prefix)->default_value(""),
-       "Output directory and file prefix as \"outdir/exp1_param1_\"");
+      
+      ("output-dir-and-prefix",
+       boost::program_options::value<std::string>(&this->outdir_and_prefix)->default_value(""),
+       "Output directory and file prefix as \"outdir/exp1_param1_\"")
+      
+      ("model-number1",
+       boost::program_options::value<unsigned>(&this->model_number1)->default_value(1),
+       "Model number to be used for the first file")
+      
+      ("model-number2",
+       boost::program_options::value<unsigned>(&this->model_number2)->default_value(1),
+       "Model number to be used for the second file");
   }
   
   ~T_PDB_sequence_alignment(void)
@@ -118,6 +135,7 @@ public:
 
 
 // implementation
+
 template <class Alignment_traits> 
 const std::map<std::string, char>
 T_PDB_sequence_alignment<Alignment_traits>::_t_to_o = 
@@ -162,7 +180,7 @@ T_PDB_sequence_alignment<Alignment_traits>::parse_command_line(int argc, char **
     }
   if (!unknown_options.empty())
     {
-      std::cerr << "Fatal error: unrecognized option(s): ";
+      std::cerr << "Error: unrecognized option(s): ";
       std::copy(unknown_options.begin(), unknown_options.end(),
 		std::ostream_iterator<std::string>(std::cerr," "));
       std::cerr << "\n";
@@ -227,21 +245,27 @@ T_PDB_sequence_alignment<Alignment_traits>::_get_sequences_from_PDB(std::vector<
   // checks
   if (this->file_loader->get_number_of_loaded_geometric_models() != 2)
     {
-      std::cout << "error: two files should be provided" << std::endl;
+      std::cout << "error: exactly two files should be provided" << std::endl;
       exit(EXIT_FAILURE);
     }  
   if (this->chain_ids.size() != 2)
     {
-      std::cout << "error: two chains IDs should be provided" << std::endl;
+      std::cout << "error: exactly two chains IDs should be provided" << std::endl;
       exit(EXIT_FAILURE);
     }
 
-  // for each (of the two mandatory) file(s)
+  // for each (of the two mandatory) file(s)?
   for (unsigned i = 0; i < this->file_loader->get_number_of_loaded_geometric_models(); i++)
     {
       std::stringstream ss;
+      // either i == 0 or i == 1; see checks above
+      unsigned model_number = (i == 0 ? this->model_number1 : this->model_number2);
+
+      // DEBUG
+      std::cerr << "########## MODEL: " << model_number << std::endl;
+      
       // get all data from the file
-      Molecular_system::Model mol_mod = this->file_loader->get_geometric_model(i);
+      Molecular_system::Model mol_mod = this->file_loader->get_geometric_model(i, model_number);
       Molecular_system::Chain mol_chain = mol_mod.get_chain(this->chain_ids[i]);
       
       // iterators on the residues of the chain

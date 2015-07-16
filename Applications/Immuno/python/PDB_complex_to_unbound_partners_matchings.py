@@ -13,7 +13,7 @@ class PDB_complex_to_unbound_partners_matcher(object):
     """
     Given two PDB files and their respective selected chains, infer
       the matchings at the chain, residue and atom level. This is
-      straiforward if there is one chain specified per PDB.
+      straightforward if there is one chain specified per PDB.
     If there are several, we assume that several chains in the complex
       can be matched to the same chain in the unbound version. This is
       motivated mostly by the cases when the receptor is an homodimer
@@ -28,7 +28,7 @@ class PDB_complex_to_unbound_partners_matcher(object):
                  pdbxp=None, enxp=None, ensmp=None, 
                  amfs="atom_matchings.txt", 
                  rmfs="residue_matchings.txt",
-                 occ=1):
+                 occ=1, mn1=1, mn2=1):
         #
         self._bound_pdb_file_path = bpfp
         self._unbound_pdb_file_path = upfp
@@ -38,6 +38,8 @@ class PDB_complex_to_unbound_partners_matcher(object):
         self._atom_matchings_file_suffix = amfs
         self._residue_matchings_file_suffix = rmfs
         self._occupancy_policy_index = occ
+        self._model_number1 = mn1
+        self._model_number2 = mn2
         #
         if pdbxp is None:
             self._pdb_sequence_alignment_executable_path = os.environ["SBL_BIN_DIR"] + \
@@ -86,7 +88,9 @@ class PDB_complex_to_unbound_partners_matcher(object):
                             "-x", self._emboss_needle_executable_path,
                             "--matrix", self._emboss_needle_scoring_matrix_path,
                             "--output-dir-and-prefix", out_dir + "/" + prefix,
-                            "-p ", str(self._occupancy_policy_index)])
+                            "-p ", str(self._occupancy_policy_index),
+                            "--model-number1", str(self._model_number1),
+                            "--model-number2", str(self._model_number2)])
         # DEBUG
         print("")
         print(command)
@@ -97,7 +101,8 @@ class PDB_complex_to_unbound_partners_matcher(object):
         # which chains have already been matched
         used_complex_chains = set()
         tmp_out_dir = "_tmp_matchings_dir"
-        os.mkdir(tmp_out_dir)
+        if not os.path.isdir("_tmp_matchings_dir"):
+            os.mkdir(tmp_out_dir)
         #
         # try all combinations of chains
         for bound_chain in self._bound_chains:
@@ -137,6 +142,8 @@ class PDB_complex_to_unbound_partners_matcher(object):
             
             atom_out_fpath = max_atom_fpath.replace(tmp_out_dir, self._output_directory)
             residue_out_fpath = max_residue_fpath.replace(tmp_out_dir, self._output_directory)
+            if not os.path.isdir(self._output_directory):
+                os.makedirs(self._output_directory)
             os.rename(max_atom_fpath, atom_out_fpath)
             os.rename(max_residue_fpath, residue_out_fpath)
 
