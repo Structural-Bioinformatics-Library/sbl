@@ -169,17 +169,17 @@ namespace SBL
 
     //! \cond INTERNAL_PUBLIC_METHODS
 
-      struct Get_topological_cost;
+      class Get_topological_cost;
 
-      struct Is_product_edge;
+      class Is_product_edge;
 
-      struct Get_geometric_cost;
+      class Get_geometric_cost;
 
-      struct Get_cost;
+      class Get_cost;
 
-      struct Is_less_shell;
+      class Is_less_shell;
 
-      struct Serialized_edit_unit_path;
+      class Serialized_edit_unit_path;
 
       //! \endcond
 
@@ -324,7 +324,7 @@ namespace SBL
 
       //! @}
 
-    };//end struct T_Space_filling_model_shelling_diagram_comparison_module
+    };//end class T_Space_filling_model_shelling_diagram_comparison_module
 
     //Implementation
 
@@ -333,7 +333,7 @@ namespace SBL
     //! \brief Simple less comparator between the shells of an atom shelling forest (requirement of SBL::CADS::T_Ordered_forest_edit_distance)
     //! \details It simply compares the number of cells in the shells.
     template<class ModuleTraits>
-    struct T_Space_filling_model_shelling_diagram_comparison_module<ModuleTraits>::
+    class T_Space_filling_model_shelling_diagram_comparison_module<ModuleTraits>::
       Is_less_shell
     {
 
@@ -373,11 +373,11 @@ namespace SBL
 
       //! @}
 
-    };//end struct Is_less_shell
+    };//end class Is_less_shell
 
     //! Topological cost that just compares the number of cells in shells of two atom shelling forests (see section \ref sec-compatch-spec-topo-cmp of user manual).
     template<class ModuleTraits>
-    struct T_Space_filling_model_shelling_diagram_comparison_module<ModuleTraits>::
+    class T_Space_filling_model_shelling_diagram_comparison_module<ModuleTraits>::
       Get_topological_cost
     {
 
@@ -412,11 +412,11 @@ namespace SBL
 
       //! @}
 
-    };//end struct Get_topological_cost
+    };//end class Get_topological_cost
 
     //! Predicate checking if two product vertices are linked by a product edge by comparing the distances between the pair of vertices of each product vertex.
     template<class ModuleTraits>
-    struct T_Space_filling_model_shelling_diagram_comparison_module<ModuleTraits>::
+    class T_Space_filling_model_shelling_diagram_comparison_module<ModuleTraits>::
       Is_product_edge
     {
 
@@ -459,7 +459,7 @@ namespace SBL
 
       //! @} 
 
-    };//end struct Is_product_edge
+    };//end class Is_product_edge
 
     template<class ModuleTraits>
     typename T_Space_filling_model_shelling_diagram_comparison_module<ModuleTraits>::Input_kernel::FT
@@ -467,7 +467,7 @@ namespace SBL
 
     //! Geometric cost that compares the distances between particles within a shell with another shell (see section \ref sec-compatch-spec-geom-cmp of user manual).
     template<class ModuleTraits>
-    struct T_Space_filling_model_shelling_diagram_comparison_module<ModuleTraits>::
+    class T_Space_filling_model_shelling_diagram_comparison_module<ModuleTraits>::
       Get_geometric_cost
     {
 
@@ -535,6 +535,8 @@ namespace SBL
 	Maximum_clique_finder finder;
 	finder(P, std::back_inserter(clique));
 
+	//remind the distance between two pack of atoms
+
 	//return the number of particles not common to D1 and D2
 	assert(boost::num_vertices(D1) >= clique.size());
 	assert(boost::num_vertices(D2) >= clique.size());
@@ -572,11 +574,11 @@ namespace SBL
 
       //! @} 
     
-    };//end struct  Get_geometric_cost
+    };//end class  Get_geometric_cost
 
     //! Wrapper for the cost allowing to switch between topological and geometric cost (see section \ref sec-compatch-goals of user manual).
     template<class ModuleTraits>
-    struct T_Space_filling_model_shelling_diagram_comparison_module<ModuleTraits>::
+    class T_Space_filling_model_shelling_diagram_comparison_module<ModuleTraits>::
       Get_cost
     {
 
@@ -640,14 +642,14 @@ namespace SBL
 
       //! @}
 
-    };//end struct Get_cost
+    };//end class Get_cost
 
     template<class ModuleTraits>
     char T_Space_filling_model_shelling_diagram_comparison_module<ModuleTraits>::Get_cost::mode = 't';
 
     //! Serialized data structure for the Edit_unit_path.
     template<class ModuleTraits>
-    struct T_Space_filling_model_shelling_diagram_comparison_module<ModuleTraits>::
+    class T_Space_filling_model_shelling_diagram_comparison_module<ModuleTraits>::
       Serialized_edit_unit_path
     {
 
@@ -722,7 +724,7 @@ namespace SBL
 
       //! @}
 
-    };//end struct Serialized_edit_unit_path
+    };//end class Serialized_edit_unit_path
 
     template<class ModuleTraits>
     const typename T_Space_filling_model_shelling_diagram_comparison_module<ModuleTraits>::Atom_shelling_forest*
