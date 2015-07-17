@@ -43,8 +43,6 @@
 */
 
 
-#define VERSION "0.1047-3.6-Ic-107"
-
 #ifndef _SBL_MODULES_MODULE_BASE_HPP_
 #include <SBL/Modules/Module_base.hpp>
 #endif
@@ -89,6 +87,10 @@
 #ifndef _BOOST_SERIALIZATION_LIST_HPP_
 #define _BOOST_SERIALIZATION_LIST_HPP_
 #include <boost/serialization/list.hpp>
+#endif
+
+#ifndef _SBL_GT_POINT_CLOUD_RIGID_REGISTRATION_3_HPP_
+#include <SBL/GT/Point_cloud_rigid_registration_3.hpp>
 #endif
 
 namespace SBL
@@ -446,15 +448,9 @@ namespace SBL
       { 
 	assert((u1 == v1 || boost::edge(u1, v1, G1).second) && (u2 == v2 || boost::edge(u2, v2, G2).second));
 	assert(u1 != v1 || u2 != v2);
-	if(u1 == v1 || u2 == v2)
-	  return false;
-
 	typename Input_kernel::FT d1 = (u1 == v1) ? 0 : boost::get(boost::edge_weight, G1, boost::edge(u1, v1, G1).first);
 	typename Input_kernel::FT d2 = (u2 == v2) ? 0 : boost::get(boost::edge_weight, G2, boost::edge(u2, v2, G2).first);
-	if(d1 < d2)
-	  return d2 - d1 <= Is_product_edge::epsilon;
-	else
-	  return d1 - d2 <= Is_product_edge::epsilon;
+	return CGAL::abs(d2 - d1) <= Is_product_edge::epsilon;
       }   
 
       //! @} 
@@ -463,7 +459,7 @@ namespace SBL
 
     template<class ModuleTraits>
     typename T_Space_filling_model_shelling_diagram_comparison_module<ModuleTraits>::Input_kernel::FT
-    T_Space_filling_model_shelling_diagram_comparison_module<ModuleTraits>::Is_product_edge::epsilon = 0.00001;
+    T_Space_filling_model_shelling_diagram_comparison_module<ModuleTraits>::Is_product_edge::epsilon = 1;
 
     //! Geometric cost that compares the distances between particles within a shell with another shell (see section \ref sec-compatch-spec-geom-cmp of user manual).
     template<class ModuleTraits>
@@ -501,7 +497,7 @@ namespace SBL
       }
 
       //! Morphing cost, that is the size of a maximum clique of the vertex product graph of distance matrices of the input shells.
-      FT operator()(Shell u, Shell v, const Graph& G1, const Graph& G2)const
+      FT operator()(Shell u, Shell v, const Graph& G1, const Graph& G2, typename Input_kernel::FT& lmsd)const
       { 
 	//construct distances...
 	Distance_graph D1;
@@ -523,7 +519,7 @@ namespace SBL
 	    if(it != jt)
 	      { 
 		typename boost::graph_traits<Distance_graph>::edge_descriptor e = boost::add_edge(*it, *jt, D2).first;
-		boost::put(boost::edge_weight, D1, e, this->get_distance(D2[*it], D2[*jt]));
+		boost::put(boost::edge_weight, D2, e, this->get_distance(D2[*it], D2[*jt]));
 	      }
 
 	//construct the product graph
@@ -535,12 +531,43 @@ namespace SBL
 	Maximum_clique_finder finder;
 	finder(P, std::back_inserter(clique));
 
-	//remind the distance between two pack of atoms
-
+	//computes the Lmsd from the clique
+	std::vector<typename Input_kernel::Point_3> particles_1;
+	std::vector<typename Input_kernel::Point_3> particles_2;
+	for(unsigned i = 0; i < clique.size(); i++)
+	  {
+	    particles_1.push_back(typename Input_kernel::Point_3(D1[P[clique[i]].element_1].x(),
+								 D1[P[clique[i]].element_1].y(),
+								 D1[P[clique[i]].element_1].z()));
+	    particles_2.push_back(typename Input_kernel::Point_3(D2[P[clique[i]].element_2].x(),
+								 D2[P[clique[i]].element_2].y(),
+								 D2[P[clique[i]].element_2].z()));
+	  }
+	SBL::GT::T_Point_cloud_rigid_registration_3<typename Input_kernel::FT> registration;
+	std::vector<typename Input_kernel::FT> registered_particles_2;
+	registration(particles_1, particles_2, std::back_inserter(registered_particles_2));
+	
+	lmsd = 0;
+	
+	for(unsigned i = 0; i < clique.size(); i++)
+	  {
+	    typename Input_kernel::FT xx =  particles_1[i].x() - registered_particles_2[3*i];
+	    typename Input_kernel::FT yy =  particles_1[i].y() - registered_particles_2[3*i + 1];
+	    typename Input_kernel::FT zz =  particles_1[i].z() - registered_particles_2[3*i + 2];
+	    lmsd += xx*xx + yy*yy + zz*zz;
+	  }
+	
 	//return the number of particles not common to D1 and D2
 	assert(boost::num_vertices(D1) >= clique.size());
 	assert(boost::num_vertices(D2) >= clique.size());
 	return boost::num_vertices(D1) + boost::num_vertices(D2) - 2*clique.size();
+      }
+
+      //! Morphing cost, that is the size of a maximum clique of the vertex product graph of distance matrices of the input shells.
+      FT operator()(Shell u, Shell v, const Graph& G1, const Graph& G2)const
+      {
+	typename Input_kernel::FT lmsd;
+	return Self::operator()(u, v, G1, G2, lmsd);
       }
 
       //! @} 
@@ -550,12 +577,18 @@ namespace SBL
     private:
 
       //! Euclidean distance between two particles.
-      typename Input_kernel::FT get_distance(const Particle& p1, const Particle& p2)const
+      typename Input_kernel::FT get_squared_distance(const Particle& p1, const Particle& p2)const
       { 
 	typename Input_kernel::FT x = p1.x() - p2.x();
 	typename Input_kernel::FT y = p1.y() - p2.y();
 	typename Input_kernel::FT z = p1.z() - p2.z();
-	return CGAL::sqrt(x*x + y*y + z*z);
+	return x*x + y*y + z*z;
+      }
+
+      //! Euclidean distance between two particles.
+      typename Input_kernel::FT get_distance(const Particle& p1, const Particle& p2)const
+      {
+	return CGAL::sqrt(this->get_squared_distance(p1, p2));
       }
 
     public:
@@ -841,6 +874,40 @@ namespace SBL
       out << "-- -- " << nb_morph << " matching" << std::endl;
       out << "-- -- " << nb_ins << " insertions" << std::endl;
       out << "-- -- " << nb_del << " deletions" << std::endl;
+
+      if(Get_cost::mode == 'g')
+	{
+	  out << "-- (#particles in source, #particles in target, #aligned particles, lRMSD) per match:" << std::endl;
+	  typename Input_kernel::FT total_lmsd = 0;
+	  FT total_number_of_aligned_particles = 0;
+	  FT total_number_of_cells_source = 0;
+	  FT total_number_of_cells_target = 0;
+	  for(unsigned i = 0; i < this->m_path.size(); i++)
+	    if(this->m_path[i].get<0>() == Ordered_forest_edit_distance::MORPHING)
+	      {
+		FT number_of_aligned_particles = (this->m_source->get_number_of_cells_in_shell(this->m_path[i].get<1>()) + this->m_target->get_number_of_cells_in_shell(this->m_path[i].get<2>()) - this->m_path[i].get<3>())/2;
+		total_number_of_aligned_particles += number_of_aligned_particles;
+		typename Input_kernel::FT lmsd = 0;
+		Get_geometric_cost()(this->m_path[i].get<1>(), this->m_path[i].get<2>(), this->m_source->get_graph(), this->m_target->get_graph(), lmsd);
+		total_lmsd += lmsd;
+		total_number_of_cells_source += this->m_source->get_number_of_cells_in_shell(this->m_path[i].get<1>());
+		total_number_of_cells_target += this->m_target->get_number_of_cells_in_shell(this->m_path[i].get<2>());
+		out << "-- -- (" << this->m_source->get_number_of_cells_in_shell(this->m_path[i].get<1>()) << ", "
+		    << this->m_target->get_number_of_cells_in_shell(this->m_path[i].get<2>()) << ", "
+		    << number_of_aligned_particles << ", " << CGAL::sqrt(lmsd/number_of_aligned_particles) << ")" << std::endl;
+	      }
+	    else if(this->m_path[i].get<0>() == Ordered_forest_edit_distance::DELETION)
+	      {
+		total_number_of_cells_source += this->m_source->get_number_of_cells_in_shell(this->m_path[i].get<1>());
+	      }
+	    else if(this->m_path[i].get<0>() == Ordered_forest_edit_distance::INSERTION)
+	      {
+		total_number_of_cells_target += this->m_target->get_number_of_cells_in_shell(this->m_path[i].get<2>());
+	      }
+	  out << "-- -- Total: (" << total_number_of_cells_source << ", "
+	      << total_number_of_cells_target << ", "
+	      << total_number_of_aligned_particles << ", " << CGAL::sqrt(total_lmsd/total_number_of_aligned_particles) << ")" << std::endl;
+	}
 
     }
 
