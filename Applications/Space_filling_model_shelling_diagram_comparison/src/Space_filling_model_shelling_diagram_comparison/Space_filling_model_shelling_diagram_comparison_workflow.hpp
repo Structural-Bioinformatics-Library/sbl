@@ -55,7 +55,7 @@ class T_Space_filling_model_shelling_diagram_comparison_workflow;
 
     This workflow instantiates one loader and one module:
 
-    \li T_Space_filling_model_shelling_diagram_workflow::Molecular_geometry_loader : loads the input shelling diagrams.
+    \li T_Space_filling_model_shelling_diagram_workflow::Atom_shelling_forest_loader : loads the input shelling diagrams.
 
     \li T_Space_filling_model_shelling_diagram_workflow::Comparison_module : compares the two input shelling diagrams.
 
@@ -69,9 +69,10 @@ class T_Space_filling_model_shelling_diagram_comparison_workflow
   // Types
 
 public:
-
-  //! \copydoc T_Space_filling_model_shelling_diagram_comparison_traits::Molecular_geometry_loader
-  typedef typename Traits::Molecular_geometry_loader                                                            Molecular_geometry_loader;
+     
+  //! \copydoc SBL::IO::T_Archive_file_loader
+  typedef SBL::IO::T_Archive_file_loader
+  <boost::archive::xml_iarchive, typename Traits::Atom_shelling_forest>                          Atom_shelling_forest_loader;
 
   //! \copydoc SBL::Modules::T_Space_filling_model_shelling_diagram_comparison_module
   typedef SBL::Modules::T_Space_filling_model_shelling_diagram_comparison_module<Traits>          Comparison_module;
@@ -90,7 +91,7 @@ private:
   SBL::Modules::Module_based_workflow m_workflow;
 
   //! File loader that has to be initialized separately (for options' names).
-  Molecular_geometry_loader                         m_loader;
+  Atom_shelling_forest_loader         m_loader;
 
   Workflow_vertex                     m_comparator_vertex;
 

@@ -130,16 +130,6 @@ namespace SBL
       inline OutputIterator operator()(InputIterator1 begin_1, InputIterator1 end_1,
 				       InputIterator2 begin_2, InputIterator2 end_2, OutputIterator out)const;
   
-      //Distance between two list of points
-      template <class PointContainer1, class PointContainer2>
-      inline FT operator()(const PointContainer1& points_1,const PointContainer2& points_2)const;
-  
-      //Distance betwwen two list of points of the input dimension such
-      //that the coordinates are concatenated
-      template <class InputIterator1, class InputIterator2>
-      inline FT operator()(InputIterator1 begin_1, InputIterator1 end_1,
-			   InputIterator2 begin_2, InputIterator2 end_2)const;
-  
     };//end class T_Point_cloud_rigid_registration_3
 
     //Implementation
