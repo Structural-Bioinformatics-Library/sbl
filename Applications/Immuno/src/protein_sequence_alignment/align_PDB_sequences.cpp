@@ -63,6 +63,13 @@ int main (int argc, char **argv)
       std::pair<std::string, std::string> p = residue_matches[i];
       residues_ofs << p.first << " " << p.second  << std::endl;
     }
+
+  // DEBUG
+  // for (unsigned i = 0; i < alignment.residue_matches.size(); i++)
+  //   {
+  //     std::cout << alignment.residue_matches[i].first << " "
+  // 		<< alignment.residue_matches[i].second << std::endl;
+  //   }
   
   atoms_ofs.close();
   residues_ofs.close();

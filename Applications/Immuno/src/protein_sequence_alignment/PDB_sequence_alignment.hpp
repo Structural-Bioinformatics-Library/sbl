@@ -39,10 +39,10 @@ private:
 
   // specific model number per file
   unsigned model_number1, model_number2;
-  
+
   // amino acid one-letter representation
   std::vector<std::pair<char, char> > residue_matches;
-  std::vector<std::pair<std::string, std::string> >   residue_seq_pos_matches;
+  std::vector<std::pair<std::string, std::string> >   residue_seq_pos_matches;  
   std::vector<std::pair<char, char> > residue_mismatches;
   std::vector<std::pair<char, char> > residue_gap_mismatches;
   // atom serial number
@@ -216,6 +216,12 @@ T_PDB_sequence_alignment<Alignment_traits>::align(void)
   this->align_loader.read_alignment_and_statistics(aligned_sequences, stats);
   this->_match_residues_and_atoms(aligned_sequences);
   this->aligner->clean_temporary_files();
+
+  // DEBUG
+  // for (unsigned i = 0; i < aligned_sequences.size(); i++)
+  //   {
+  //     std::cout << aligned_sequences[i] << std::endl;
+  //   }
 }
 
 
@@ -262,7 +268,7 @@ T_PDB_sequence_alignment<Alignment_traits>::_get_sequences_from_PDB(std::vector<
       unsigned model_number = (i == 0 ? this->model_number1 : this->model_number2);
 
       // DEBUG
-      std::cerr << "########## MODEL: " << model_number << std::endl;
+      // std::cerr << "########## MODEL: " << model_number << std::endl;
       
       // get all data from the file
       Molecular_system::Model mol_mod = this->file_loader->get_geometric_model(i, model_number);
@@ -276,8 +282,8 @@ T_PDB_sequence_alignment<Alignment_traits>::_get_sequences_from_PDB(std::vector<
       sequences.push_back(ss.str());
     }
   // DEBUG
-  //for (unsigned i = 0; i < sequences.size(); i++)
-  //  std::cout << sequences[i] << std::endl;
+  // for (unsigned i = 0; i < sequences.size(); i++)
+  //   std::cout << sequences[i] << std::endl;
 }
 
 // return the atom serial number of matching atoms in residues.
@@ -286,7 +292,7 @@ T_PDB_sequence_alignment<Alignment_traits>::_get_sequences_from_PDB(std::vector<
 template <class Alignment_traits>
 void 
 T_PDB_sequence_alignment<Alignment_traits>::_match_atoms_serial_numbers(Molecular_system::Chain::Residues_iterator rit1,
-							 Molecular_system::Chain::Residues_iterator rit2)
+									Molecular_system::Chain::Residues_iterator rit2)
 {
   assert(rit1->residue_name() == rit2->residue_name());
 
@@ -308,9 +314,9 @@ T_PDB_sequence_alignment<Alignment_traits>::_match_atoms_serial_numbers(Molecula
       this->atom_matches.push_back(std::make_pair<unsigned, unsigned>(ait1->atom_serial_number(), 
 								      ait2->atom_serial_number()));
       //DEBUG
-      //std::cout << "   " << ait1->atom_name() << " " << ait1->atom_serial_number() 
-      //	<< " <-> " << ait2->atom_name() << " " << ait2->atom_serial_number() 
-      //	<< std::endl;
+      // std::cout << "   " << ait1->atom_name() << " " << ait1->atom_serial_number() 
+      // 	<< " <-> " << ait2->atom_name() << " " << ait2->atom_serial_number() 
+      // 	<< std::endl;
     }
 
 }
@@ -324,11 +330,11 @@ T_PDB_sequence_alignment<Alignment_traits>::_match_residues_and_atoms(std::vecto
   assert(this->file_loader->get_number_of_loaded_geometric_models() == 2);
   assert(this->chain_ids.size() == 2);
 
-  Molecular_system::Model mol_mod_1 = this->file_loader->get_geometric_model(0);
+  Molecular_system::Model mol_mod_1 = this->file_loader->get_geometric_model(0, this->model_number1);
   Molecular_system::Chain mol_chain_1 = mol_mod_1.get_chain(this->chain_ids[0]);
   Molecular_system::Chain::Residues_iterator rit1 = mol_chain_1.residues_begin();
 
-  Molecular_system::Model mol_mod_2 = this->file_loader->get_geometric_model(1);
+  Molecular_system::Model mol_mod_2 = this->file_loader->get_geometric_model(1, this->model_number2);
   Molecular_system::Chain mol_chain_2 = mol_mod_2.get_chain(this->chain_ids[1]);
   Molecular_system::Chain::Residues_iterator rit2 = mol_chain_2.residues_begin();
 
@@ -341,6 +347,11 @@ T_PDB_sequence_alignment<Alignment_traits>::_match_residues_and_atoms(std::vecto
 	  assert(rit2 != mol_chain_2.residues_end());
 	  this->residue_matches.push_back(std::make_pair<char, char>(this->_three_letters_to_one_letter_aa_code(rit1->residue_name()), 
 								     this->_three_letters_to_one_letter_aa_code(rit2->residue_name())));
+
+	  std::cout << this->_three_letters_to_one_letter_aa_code(rit1->residue_name())
+		    << " <-> "
+		    << this->_three_letters_to_one_letter_aa_code(rit2->residue_name())
+		    << std::endl;
 	
 	  std::stringstream ss;
 	  if (rit1->insertion_code() == ' ')
@@ -356,6 +367,7 @@ T_PDB_sequence_alignment<Alignment_traits>::_match_residues_and_atoms(std::vecto
 	  else
 	    ss << rit2->residue_sequence_number() << "." << rit2->insertion_code();
 	  std::string position2 = ss.str();
+	  
 	  this->residue_seq_pos_matches.push_back(std::make_pair<std::string, std::string>(position1, 
 											   position2));
 	  this->_match_atoms_serial_numbers(rit1, rit2);

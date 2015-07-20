@@ -1,7 +1,6 @@
 // file Emboss_needle_markx10_alignment_loader.cpp
 
 #include "Emboss_needle_markx10_alignment_loader.hpp"
-// DEBUG
 #include <iostream>
 #include <fstream>
 
@@ -86,6 +85,6 @@ read_alignment_and_statistics(std::vector<std::string> &aligned_sequences,
 	}
     }
   // push the last sequence in the container
-  aligned_sequences.push_back(current_seq);  
+  aligned_sequences.push_back(current_seq); 
   align_fs.close();
 }

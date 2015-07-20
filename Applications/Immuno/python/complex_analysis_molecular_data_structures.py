@@ -482,7 +482,7 @@ class Complex_data_collector(object):
             res_name = item.find("particle/residue_name").text
             res_icode = chr(int(item.find("particle/insertion_code").text))
             chain_id = item.find("particle/chain_identifier").text
-            solvation_elt = item.find("particle/annotations/item")
+            solvation_elt = item.find("particle/annotations/dynamic_annotations/item")
             if solvation_elt is None:
                 solvation = 0
             else:
