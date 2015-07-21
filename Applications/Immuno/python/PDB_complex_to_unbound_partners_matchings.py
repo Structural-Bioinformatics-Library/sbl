@@ -28,7 +28,8 @@ class PDB_complex_to_unbound_partners_matcher(object):
                  pdbxp=None, enxp=None, ensmp=None, 
                  amfs="atom_matchings.txt", 
                  rmfs="residue_matchings.txt",
-                 occ=1, mn1=1, mn2=1):
+                 occ=1, mn1=1, mn2=1,
+                 tod = "_tmp_matchings_dir"):
         #
         self._bound_pdb_file_path = bpfp
         self._unbound_pdb_file_path = upfp
@@ -40,6 +41,7 @@ class PDB_complex_to_unbound_partners_matcher(object):
         self._occupancy_policy_index = occ
         self._model_number1 = mn1
         self._model_number2 = mn2
+        self._tmp_out_dir = tod
         #
         if pdbxp is None:
             self._pdb_sequence_alignment_executable_path = os.environ["SBL_BIN_DIR"] + \
@@ -92,29 +94,28 @@ class PDB_complex_to_unbound_partners_matcher(object):
                             "--model-number1", str(self._model_number1),
                             "--model-number2", str(self._model_number2)])
         # DEBUG
-        print("")
-        print(command)
-        print("")
+        # print("")
+        # print(command)
+        # print("")
         subprocess.call(command, shell=True)
 
     def _write_best_matchings(self):
         # which chains have already been matched
         used_complex_chains = set()
-        tmp_out_dir = "_tmp_matchings_dir"
         if not os.path.isdir("_tmp_matchings_dir"):
-            os.mkdir(tmp_out_dir)
+            os.mkdir(self._tmp_out_dir)
         #
         # try all combinations of chains
         for bound_chain in self._bound_chains:
             identities = {}
             for unbound_chain in self._unbound_chains:
                 tmp_prefix = "%s_%s_%s_" % (self._get_unbound_pdb_id(), bound_chain, unbound_chain)
-                tmp_fprefix = tmp_out_dir + "/" + tmp_prefix
+                tmp_fprefix = self._tmp_out_dir + "/" + tmp_prefix
                 tmp_fpath = tmp_fprefix + self._atom_matchings_file_suffix
                 # DEBUG
                 # print(tmp_fprefix)
 
-                self._write_one_to_one_matchings(bound_chain, unbound_chain, tmp_out_dir, tmp_prefix)
+                self._write_one_to_one_matchings(bound_chain, unbound_chain, self._tmp_out_dir, tmp_prefix)
                 # get the identity between the chains
                 with open(tmp_fpath) as fh:
                     for line in fh:
@@ -135,19 +136,19 @@ class PDB_complex_to_unbound_partners_matcher(object):
                     break
             # DEBUG
             assert(identities_sorted != [])
-            print(identities_sorted)
-            print("MATCHED CHAINS: %s " % max_atom_fpath)
+            # print(identities_sorted)
+            # print("MATCHED CHAINS: %s " % max_atom_fpath)
 
             max_residue_fpath = max_atom_fpath.replace("atom", "residue")
             
-            atom_out_fpath = max_atom_fpath.replace(tmp_out_dir, self._output_directory)
-            residue_out_fpath = max_residue_fpath.replace(tmp_out_dir, self._output_directory)
+            atom_out_fpath = max_atom_fpath.replace(self._tmp_out_dir, self._output_directory)
+            residue_out_fpath = max_residue_fpath.replace(self._tmp_out_dir, self._output_directory)
             if not os.path.isdir(self._output_directory):
                 os.makedirs(self._output_directory)
             os.rename(max_atom_fpath, atom_out_fpath)
             os.rename(max_residue_fpath, residue_out_fpath)
 
-        shutil.rmtree(tmp_out_dir)
+        shutil.rmtree(self._tmp_out_dir)
 
     @property
     def bound_pdb_file_path(self):
