@@ -347,11 +347,6 @@ T_PDB_sequence_alignment<Alignment_traits>::_match_residues_and_atoms(std::vecto
 	  assert(rit2 != mol_chain_2.residues_end());
 	  this->residue_matches.push_back(std::make_pair<char, char>(this->_three_letters_to_one_letter_aa_code(rit1->residue_name()), 
 								     this->_three_letters_to_one_letter_aa_code(rit2->residue_name())));
-
-	  std::cout << this->_three_letters_to_one_letter_aa_code(rit1->residue_name())
-		    << " <-> "
-		    << this->_three_letters_to_one_letter_aa_code(rit2->residue_name())
-		    << std::endl;
 	
 	  std::stringstream ss;
 	  if (rit1->insertion_code() == ' ')

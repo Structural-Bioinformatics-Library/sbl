@@ -54,7 +54,7 @@ run_alignment(std::vector<std::string> &sequences)
 		      " -bsequence " + tmp_fnames[1] + 
 		      params);
   // DEBUG
-  std::cout << "Running: " << command << std::endl;
+  std::cout << "Emboss_needle_alignment_wrapper::run_alignment(): Running < " << command << " >" << std::endl;
   // run the commands line
   system(command.c_str());
 }
