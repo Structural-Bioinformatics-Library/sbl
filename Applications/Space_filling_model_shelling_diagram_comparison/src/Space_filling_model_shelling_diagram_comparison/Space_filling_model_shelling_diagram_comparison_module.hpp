@@ -497,7 +497,8 @@ namespace SBL
       }
 
       //! Morphing cost, that is the size of a maximum clique of the vertex product graph of distance matrices of the input shells.
-      FT operator()(Shell u, Shell v, const Graph& G1, const Graph& G2, typename Input_kernel::FT& lmsd)const
+      template <class OutputIterator>
+      FT operator()(Shell u, Shell v, const Graph& G1, const Graph& G2, typename Input_kernel::FT& lmsd, OutputIterator out)const
       { 
 	//construct distances...
 	Distance_graph D1;
@@ -536,6 +537,7 @@ namespace SBL
 	std::vector<typename Input_kernel::Point_3> particles_2;
 	for(unsigned i = 0; i < clique.size(); i++)
 	  {
+	    *out = std::make_pair(D1[P[clique[i]].element_1], D2[P[clique[i]].element_2]);
 	    particles_1.push_back(typename Input_kernel::Point_3(D1[P[clique[i]].element_1].x(),
 								 D1[P[clique[i]].element_1].y(),
 								 D1[P[clique[i]].element_1].z()));
@@ -561,6 +563,13 @@ namespace SBL
 	assert(boost::num_vertices(D1) >= clique.size());
 	assert(boost::num_vertices(D2) >= clique.size());
 	return boost::num_vertices(D1) + boost::num_vertices(D2) - 2*clique.size();
+      }
+
+      //! Morphing cost, that is the size of a maximum clique of the vertex product graph of distance matrices of the input shells.
+      FT operator()(Shell u, Shell v, const Graph& G1, const Graph& G2, typename Input_kernel::FT& lmsd)const
+      {
+	std::vector<std::pair<Particle, Particle> > matches;
+	return Self::operator()(u, v, G1, G2, lmsd, std::back_inserter(matches));
       }
 
       //! Morphing cost, that is the size of a maximum clique of the vertex product graph of distance matrices of the input shells.
@@ -878,18 +887,17 @@ namespace SBL
       if(Get_cost::mode == 'g')
 	{
 	  out << "-- (#particles in source, #particles in target, #aligned particles, lRMSD) per match:" << std::endl;
-	  typename Input_kernel::FT total_lmsd = 0;
 	  FT total_number_of_aligned_particles = 0;
 	  FT total_number_of_cells_source = 0;
 	  FT total_number_of_cells_target = 0;
+	  std::vector<std::pair<Particle, Particle> > matches;
 	  for(unsigned i = 0; i < this->m_path.size(); i++)
 	    if(this->m_path[i].get<0>() == Ordered_forest_edit_distance::MORPHING)
 	      {
 		FT number_of_aligned_particles = (this->m_source->get_number_of_cells_in_shell(this->m_path[i].get<1>()) + this->m_target->get_number_of_cells_in_shell(this->m_path[i].get<2>()) - this->m_path[i].get<3>())/2;
 		total_number_of_aligned_particles += number_of_aligned_particles;
 		typename Input_kernel::FT lmsd = 0;
-		Get_geometric_cost()(this->m_path[i].get<1>(), this->m_path[i].get<2>(), this->m_source->get_graph(), this->m_target->get_graph(), lmsd);
-		total_lmsd += lmsd;
+		Get_geometric_cost()(this->m_path[i].get<1>(), this->m_path[i].get<2>(), this->m_source->get_graph(), this->m_target->get_graph(), lmsd, std::back_inserter(matches));
 		total_number_of_cells_source += this->m_source->get_number_of_cells_in_shell(this->m_path[i].get<1>());
 		total_number_of_cells_target += this->m_target->get_number_of_cells_in_shell(this->m_path[i].get<2>());
 		out << "-- -- (" << this->m_source->get_number_of_cells_in_shell(this->m_path[i].get<1>()) << ", "
@@ -904,6 +912,32 @@ namespace SBL
 	      {
 		total_number_of_cells_target += this->m_target->get_number_of_cells_in_shell(this->m_path[i].get<2>());
 	      }
+
+	//computes the Lmsd from the clique
+	  std::vector<typename Input_kernel::Point_3> particles_1;
+	  std::vector<typename Input_kernel::Point_3> particles_2;
+	  for(unsigned i = 0; i < matches.size(); i++)
+	    {
+	      particles_1.push_back(typename Input_kernel::Point_3(matches[i].first.x(),
+								   matches[i].first.y(),
+								   matches[i].first.z()));
+	      particles_2.push_back(typename Input_kernel::Point_3(matches[i].second.x(),
+								   matches[i].second.y(),
+								   matches[i].second.z()));
+	    }
+	  SBL::GT::T_Point_cloud_rigid_registration_3<typename Input_kernel::FT> registration;
+	  std::vector<typename Input_kernel::FT> registered_particles_2;
+	  registration(particles_1, particles_2, std::back_inserter(registered_particles_2));
+	
+	  typename Input_kernel::FT total_lmsd = 0;	
+	  for(unsigned i = 0; i < matches.size(); i++)
+	    {
+	      typename Input_kernel::FT xx =  particles_1[i].x() - registered_particles_2[3*i];
+	      typename Input_kernel::FT yy =  particles_1[i].y() - registered_particles_2[3*i + 1];
+	      typename Input_kernel::FT zz =  particles_1[i].z() - registered_particles_2[3*i + 2];
+	      total_lmsd += xx*xx + yy*yy + zz*zz;
+	    }
+	  
 	  out << "-- -- Total: (" << total_number_of_cells_source << ", "
 	      << total_number_of_cells_target << ", "
 	      << total_number_of_aligned_particles << ", " << CGAL::sqrt(total_lmsd/total_number_of_aligned_particles) << ")" << std::endl;

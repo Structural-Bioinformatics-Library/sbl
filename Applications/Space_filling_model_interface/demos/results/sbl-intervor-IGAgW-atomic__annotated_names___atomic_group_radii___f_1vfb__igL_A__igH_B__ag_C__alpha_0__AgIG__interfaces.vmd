@@ -1,3 +1,4 @@
+graphics top color 7
 lassign [molinfo top get filename] fname
 mol load pdb $fname
 set mol22 [molinfo top]
@@ -697,6 +698,7 @@ graphics top triangle {37.1218 -3.4929 0.160721} {37.1325 -6.13208 -1.74569} {38
 graphics top triangle {37.1218 -3.4929 0.160721} {38.683 -4.55039 -1.51663} {38.2338 -3.88564 -0.774481}
 graphics top triangle {37.1218 -3.4929 0.160721} {38.2338 -3.88564 -0.774481} {37.5391 -3.54495 -0.121587}
 graphics top triangle {37.1218 -3.4929 0.160721} {37.5391 -3.54495 -0.121587} {37.2251 -3.4416 0.137016}
+graphics top color 2
 graphics top cylinder {52.5705 -9.01102 -9.20454} {52.5434 -9.12329 -8.98633} radius 0.05
 graphics top cylinder {52.5705 -9.01102 -9.20454} {52.8165 -8.73662 -9.22454} radius 0.05
 graphics top cylinder {52.8538 -8.78227 -8.99788} {52.8165 -8.73662 -9.22454} radius 0.05
@@ -928,6 +930,7 @@ graphics top cylinder {51.9049 -3.95215 -5.14626} {51.9068 -3.97002 -5.14436} ra
 graphics top cylinder {49.7633 -5.90124 -4.03906} {50.2487 -5.33792 -4.08009} radius 0.05
 graphics top cylinder {49.7607 -5.90489 -4.03983} {49.7633 -5.90124 -4.03906} radius 0.05
 set sblisexisting [info exist sblatomselect]; if {$sblisexisting} then {mol modselect 0 top $sblatomselect; unset sblatomselect} else {}
+graphics top color 0
 lassign [molinfo top get filename] fname
 mol load pdb $fname
 set mol23 [molinfo top]
@@ -1083,6 +1086,7 @@ set sblisexisting [info exist sblatomselect]; if {$sblisexisting} then {mol mods
 mol modstyle 0 top vdw
 graphics top color 0
 mol modcolor 0 top "ColorID 0"
+graphics top color 1
 lassign [molinfo top get filename] fname
 mol load pdb $fname
 set mol24 [molinfo top]
@@ -1258,6 +1262,7 @@ set sblisexisting [info exist sblatomselect]; if {$sblisexisting} then {mol mods
 mol modstyle 0 top vdw
 graphics top color 1
 mol modcolor 0 top "ColorID 1"
+graphics top color 7
 lassign [molinfo top get filename] fname
 mol load pdb $fname
 set mol25 [molinfo top]
@@ -3063,6 +3068,7 @@ graphics top triangle {30.902 -9.71095 1.50505} {25.948 -5.45705 4.56358} {25.54
 graphics top triangle {30.902 -9.71095 1.50505} {25.5458 -5.34284 4.63354} {24.638 -6.43635 3.74878}
 graphics top triangle {30.902 -9.71095 1.50505} {24.638 -6.43635 3.74878} {25.5757 -11.1539 0.151012}
 graphics top triangle {30.902 -9.71095 1.50505} {25.5757 -11.1539 0.151012} {28.4011 -12.0092 -0.381255}
+graphics top color 2
 graphics top cylinder {59.2601 -14.2192 -15.8752} {61.2597 -16.839 -16.7254} radius 0.05
 graphics top cylinder {62.7041 -17.1891 -16.476} {59.2601 -14.2192 -15.8752} radius 0.05
 graphics top cylinder {51.6616 -14.3458 -15.6001} {53.4351 -15.7201 -16.0759} radius 0.05
@@ -3289,6 +3295,7 @@ graphics top cylinder {32.4072 -12.4063 6.25586} {31.2303 -10.5378 7.03403} radi
 graphics top cylinder {29.8868 -6.655 6.40549} {30.3859 -8.54768 7.02934} radius 0.05
 graphics top cylinder {30.3859 -8.54768 7.02934} {30.4772 -8.84663 7.10249} radius 0.05
 set sblisexisting [info exist sblatomselect]; if {$sblisexisting} then {mol modselect 0 top $sblatomselect; unset sblatomselect} else {}
+graphics top color 0
 lassign [molinfo top get filename] fname
 mol load pdb $fname
 set mol26 [molinfo top]
@@ -3556,6 +3563,7 @@ set sblisexisting [info exist sblatomselect]; if {$sblisexisting} then {mol mods
 mol modstyle 0 top vdw
 graphics top color 0
 mol modcolor 0 top "ColorID 0"
+graphics top color 1
 lassign [molinfo top get filename] fname
 mol load pdb $fname
 set mol27 [molinfo top]
@@ -3843,6 +3851,7 @@ set sblisexisting [info exist sblatomselect]; if {$sblisexisting} then {mol mods
 mol modstyle 0 top vdw
 graphics top color 1
 mol modcolor 0 top "ColorID 1"
+graphics top color 2
 lassign [molinfo top get filename] fname
 mol load pdb $fname
 set mol28 [molinfo top]
