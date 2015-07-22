@@ -12,7 +12,7 @@
 //rational number types.
 typedef CGAL::Exact_predicates_inexact_constructions_kernel                K;
 typedef CGAL::Regular_triangulation_euclidean_traits_3<K>                  RTraits;
-typedef CGAL::Alpha_shape_cell_base_3<RTraits>                             Cb;
+typedef CGAL::Alpha_shape_cell_base_3<RTraits, CGAL::Regular_triangulation_cell_base_3<RTraits> >                             Cb;
 typedef CGAL::Alpha_shape_vertex_base_3<RTraits>                           Vb;
 typedef CGAL::Triangulation_data_structure_3<Vb, Cb>                       Tds;
 typedef CGAL::Regular_triangulation_3<RTraits, Tds>                        Regular_triangulation_3;
