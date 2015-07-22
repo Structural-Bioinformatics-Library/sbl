@@ -7,9 +7,8 @@ if(CGAL_FOUND)
 
   message(STATUS "CGAL library found: ${CGAL_DIR}")
 
-  #include_directories("${CGAL_DIR}/../../include" "${CGAL_DIR}/include")
-  #link_directories("${CGAL_DIR}/.." "${CGAL_DIR}/lib")
-  include("UseCgal.cmake")
+  include_directories("${CGAL_DIR}/../../include" "${CGAL_DIR}/include")
+  link_directories("${CGAL_DIR}/.." "${CGAL_DIR}/lib")
   if(SBL_COMMON_LIBS)
     set(SBL_COMMON_LIBS ${SBL_COMMON_LIBS} CGAL CGAL_Core)
   else()
