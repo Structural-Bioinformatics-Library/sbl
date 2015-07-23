@@ -642,9 +642,9 @@ namespace SBL
 		for(typename Contact_set::const_iterator
 		      jt = (*it).second[i_m].begin(); jt != (*it).second[i_m].end(); jt++)
 		  {
-		    Particle_vertex_handle_with_order p = (*jt).get<0>();
+		    Particle_vertex_handle_with_order p = boost::get<0>((*jt));
 		    if(!p->get_particle().is_mediator())
-		      p = (*jt).get<1>();
+		      p = boost::get<1>((*jt));
 		    if(!this->m_particles_to_contacts_map[i_m].find(p)->second[i_2].empty())
 		      {
 			particles.insert((*it).first);
@@ -828,10 +828,10 @@ namespace SBL
 	  }
 
       for(typename std::set<Contact_with_order>::iterator it = contacts.begin(); it != contacts.end(); it++)
-	if((*it).get<0>() < (*it).get<1>())
-	  *out = boost::make_tuple(*(*it).get<0>(), *(*it).get<1>());
+	if(boost::get<0>((*it)) < boost::get<1>((*it)))
+	  *out = boost::make_tuple(*boost::get<0>((*it)), *boost::get<1>((*it)));
 	else
-	  *out = boost::make_tuple(*(*it).get<1>(), *(*it).get<0>());
+	  *out = boost::make_tuple(*boost::get<1>((*it)), *boost::get<0>((*it)));
       return out;
     }
 
@@ -875,10 +875,10 @@ namespace SBL
 
 
       for(typename std::set<Contact_with_order>::iterator it = contacts.begin(); it != contacts.end(); it++)
-	if((*it).get<0>() < (*it).get<1>())
-	  *out = boost::make_tuple(*(*it).get<0>(), *(*it).get<1>());
+	if(boost::get<0>((*it)) < boost::get<1>((*it)))
+	  *out = boost::make_tuple(*boost::get<0>((*it)), *boost::get<1>((*it)));
 	else
-	  *out = boost::make_tuple(*(*it).get<1>(), *(*it).get<0>());
+	  *out = boost::make_tuple(*boost::get<1>((*it)), *boost::get<0>((*it)));
       return out;
     }
 
@@ -1027,7 +1027,7 @@ namespace SBL
     get_neighborhood(const Contact& contact, 
 		     OutputIterator out)const
     {
-      return (*this->m_model_classifier).get_neighborhood(contact.get<0>(), contact.get<1>(), out);
+      return (*this->m_model_classifier).get_neighborhood(boost::get<0>(contact), boost::get<1>(contact), out);
     }
       
     template <class ParticleWithSystemLabelTraits, class MolecularModelClassifier>
@@ -1074,7 +1074,7 @@ namespace SBL
       assert(found != this->m_particles_to_contacts_map[i_p].end());
 
       Contact_with_order c(p, q);
-      if(c.get<1>() < c.get<0>())
+      if(boost::get<1>(c) < boost::get<0>(c))
 	c = Contact_with_order(q, p);
 
       assert(found->second[i_q].find(c) == found->second[i_q].end());
@@ -1088,12 +1088,12 @@ namespace SBL
     initialize_particle_map(InputIterator begin, InputIterator end)
     {
       for(InputIterator it = begin; it != end; it++)
-	if(this->is_interface_partner_partner_contact( (*it).get<0>(), (*it).get<1>())  ||
-	   this->is_interface_partner_mediator_contact((*it).get<0>(), (*it).get<1>()) ||
-	   this->is_interface_partner_mediator_contact((*it).get<1>(), (*it).get<0>()))
+	if(this->is_interface_partner_partner_contact( boost::get<0>((*it)), boost::get<1>((*it)))  ||
+	   this->is_interface_partner_mediator_contact(boost::get<0>((*it)), boost::get<1>((*it))) ||
+	   this->is_interface_partner_mediator_contact(boost::get<1>((*it)), boost::get<0>((*it))))
 	  {
-	    this->initialize_particle_map((*it).get<0>(), (*it).get<1>());
-	    this->initialize_particle_map((*it).get<1>(), (*it).get<0>());
+	    this->initialize_particle_map(boost::get<0>((*it)), boost::get<1>((*it)));
+	    this->initialize_particle_map(boost::get<1>((*it)), boost::get<0>((*it)));
 	  }
     }
     
