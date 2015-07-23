@@ -34,9 +34,9 @@ public:
   
   static int  s_number;   //Input type: natural number  
 
-  int         m_number;
-
   unsigned    m_factorial;//Output type: for the factorial
+
+  int         m_number;
 
   //Second, define the command line options of the module
 

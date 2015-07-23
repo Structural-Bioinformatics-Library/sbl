@@ -144,7 +144,7 @@ namespace SBL
 
     public:
 
-      friend boost::serialization::access;
+      friend class boost::serialization::access;
 
       template <class Archive>
       inline void save(Archive& ar, const unsigned BOOST_PFTO int version)const;
