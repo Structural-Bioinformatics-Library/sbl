@@ -496,20 +496,33 @@ namespace SBL
 
       //remove from the map the shells that are not mandatory               
       Balls_to_shell_map  removed_balls_to_shell;
+
+      //In clang C++ standard and c++11, erase works with const iterators, but not in gcc without c++11
+#ifdef __clang__
+#if __clang__ == 1
+      typename Balls_to_shell_map::const_iterator it = balls_to_shell.begin();
+#else
       typename Balls_to_shell_map::iterator it = balls_to_shell.begin();
+#endif
+#else
+      typename Balls_to_shell_map::iterator it = balls_to_shell.begin();
+#endif
       while(it != balls_to_shell.end())
 	{
+#ifdef __clang__
+#if __clang__ == 1
+	  typename Balls_to_shell_map::const_iterator next = it;
+#else
 	  typename Balls_to_shell_map::iterator next = it;
+#endif
+#else
+	  typename Balls_to_shell_map::iterator next = it;
+#endif
 	  next++;
 	  if(mandatory_shells.find(it->second) == mandatory_shells.end())
 	    {
 	      removed_balls_to_shell.insert(std::make_pair(it->first, it->second));
-	      //In c++11, erase returns an iterator, and the call of erase become ambiguous if the returned type is not specified.
-#if __cplusplus > 199711L
-	      typename Balls_to_shell_map::iterator removed = balls_to_shell.erase(it);
-#else
 	      balls_to_shell.erase(it);
-#endif
 	    }
 	  it = next;
 	}
