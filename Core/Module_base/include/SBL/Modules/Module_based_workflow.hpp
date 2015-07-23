@@ -930,7 +930,7 @@ namespace SBL
 
       for(unsigned i = 0; i < this->get_number_of_loaders(); i++)
 	if(boost::get<2>(this->m_loaders[i]))
-	  delete this->m_loaders[i].get<0>();
+	  delete boost::get<0>(this->m_loaders[i]);
       this->m_loaders.clear();
 
       for(typename Workflow_graph_traits::vertex_iterator 
@@ -1603,16 +1603,16 @@ namespace SBL
     IO::Loader_base& 
     T_Module_based_workflow<Dummy>::get_loader(unsigned i)
     {
-      assert(i < this->get_number_of_loaders() && this->m_loaders[i].get<0>() != NULL);
-      return *this->m_loaders[i].get<0>();
+      assert(i < this->get_number_of_loaders() && boost::get<0>(this->m_loaders[i]) != NULL);
+      return *boost::get<0>(this->m_loaders[i]);
     }
 
     template <class Dummy> 
     const IO::Loader_base& 
     T_Module_based_workflow<Dummy>::get_loader(unsigned i)const
     {
-      assert(i < this->get_number_of_loaders() && this->m_loaders[i].get<0>() != NULL);
-      return *this->m_loaders[i].get<0>();
+      assert(i < this->get_number_of_loaders() && boost::get<0>(this->m_loaders[i]) != NULL);
+      return *boost::get<0>(this->m_loaders[i]);
     }
 
     template <class Dummy> 
@@ -1629,7 +1629,7 @@ namespace SBL
     {
       this->m_loaders.push_back(boost::make_tuple(&loader, name, false));
 
-      return dynamic_cast<Loader*>(this->m_loaders.back().get<0>());
+      return dynamic_cast<Loader*>(boost::get<0>(this->m_loaders.back()));
     }
 
     template <class Dummy> 
@@ -1639,7 +1639,7 @@ namespace SBL
     {
       this->m_loaders.push_back(boost::make_tuple(new Loader(), name, true));
 
-      return dynamic_cast<Loader*>(this->m_loaders.back().get<0>());
+      return dynamic_cast<Loader*>(boost::get<0>(this->m_loaders.back()));
     }
 
     template <class Dummy> 
@@ -1898,7 +1898,7 @@ namespace SBL
 	    {
 	      if(this->m_is_colored_log)
 		this->log() << "\x1b[31;1m";
-	      this->log() << this->m_loaders[i].get<1>();
+	      this->log() << boost::get<1>(this->m_loaders[i]);
 	      if(this->m_is_colored_log)
 		this->log() << "\x1b[0m";
 	      this->log() << std::endl;
