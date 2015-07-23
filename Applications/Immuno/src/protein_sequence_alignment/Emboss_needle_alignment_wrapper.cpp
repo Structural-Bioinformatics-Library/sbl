@@ -1,6 +1,8 @@
 // file Emboss_needle_alignment_wrapper.cpp
 
 #include "Emboss_needle_alignment_wrapper.hpp"
+// DEBUG
+// #include <boost/filesystem.hpp>
 
 // the output format is harcoded because it is probably useless to change it if we have the right parser
 void 
@@ -54,9 +56,13 @@ run_alignment(std::vector<std::string> &sequences)
 		      " -bsequence " + tmp_fnames[1] + 
 		      params);
   // DEBUG
-  std::cout << "Emboss_needle_alignment_wrapper::run_alignment(): Running < " << command << " >" << std::endl;
+  // std::cerr << "Emboss_needle_alignment_wrapper::run_alignment(): Running < " << command << " >" << std::endl;
   // run the commands line
+  // DEBUG
+  // std::cout <<"PATH:::::::::::::::::::: " << boost::filesystem::current_path() << std::endl;
   system(command.c_str());
+  // DEBUG
+  // std::cerr << "Emboss_needle_alignment_wrapper::run_alignment(): Done < " << command << " >" << std::endl << std::endl;
 }
 
 void
