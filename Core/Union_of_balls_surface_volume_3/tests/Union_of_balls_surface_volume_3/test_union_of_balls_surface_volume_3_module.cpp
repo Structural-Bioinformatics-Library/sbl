@@ -25,7 +25,7 @@ public:
   <CGAL::Weighted_point<K::Point_3, K::FT>, K::Point_3>                      Molecular_geometry_loader;
   typedef CGAL::Regular_triangulation_euclidean_traits_3<K>                  RTraits;
   typedef CGAL::Fixed_alpha_shape_vertex_base_3<RTraits>                     Vb;
-  typedef CGAL::Fixed_alpha_shape_cell_base_3<RTraits>                       Cb;
+  typedef CGAL::Fixed_alpha_shape_cell_base_3<RTraits, CGAL::Regular_triangulation_cell_base_3<RTraits> >                       Cb;
   typedef CGAL::Triangulation_data_structure_3<Vb, Cb>                       Tds;
   typedef CGAL::Regular_triangulation_3<RTraits, Tds>                        Rt;
   typedef CGAL::Fixed_alpha_shape_3<Rt>                                      Alpha_complex;
