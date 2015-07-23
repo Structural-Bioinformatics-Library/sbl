@@ -29,7 +29,8 @@ class PDB_complex_to_unbound_partners_matcher(object):
                  amfs="atom_matchings.txt", 
                  rmfs="residue_matchings.txt",
                  occ=1, mn1=1, mn2=1,
-                 tod = "_tmp_matchings_dir"):
+                 tod = "_tmp_matchings_dir",
+                 cm={}):
         #
         self._bound_pdb_file_path = bpfp
         self._unbound_pdb_file_path = upfp
@@ -42,6 +43,7 @@ class PDB_complex_to_unbound_partners_matcher(object):
         self._model_number1 = mn1
         self._model_number2 = mn2
         self._tmp_out_dir = tod
+        self._chain_matchings = cm
         #
         if pdbxp is None:
             self._pdb_sequence_alignment_executable_path = os.environ["SBL_BIN_DIR"] + \
@@ -73,15 +75,32 @@ class PDB_complex_to_unbound_partners_matcher(object):
     def write_matchings_files(self):
         # for homo-multimers with only one correponding unbound chain
         assert(len(self._bound_chains) >= len(self._unbound_chains))
-        if len(self._bound_chains) == 1:
-            prefix = "%s_%s_%s_" % (self._get_unbound_pdb_id(), self._bound_chains[0], 
-                                    self._unbound_chains[0])
-            self._write_one_to_one_matchings(self._bound_chains[0], self._unbound_chains[0],
-                                             self._output_directory, prefix)
-        else:
-            self._write_best_matchings()
+
+        try:
+            if self._chain_matchings:
+                for bound_chain in self._chain_matchings:
+                    unbound_chain = self._chain_matchings[bound_chain]
+                    prefix = "%s_%s_%s_" % (self._get_unbound_pdb_id(), bound_chain,
+                                            unbound_chain)
+                    self._write_one_to_one_matchings(bound_chain, unbound_chain,
+                                                     self._output_directory, prefix)
+            elif len(self._bound_chains) == 1:
+                prefix = "%s_%s_%s_" % (self._get_unbound_pdb_id(), self._bound_chains[0], 
+                                        self._unbound_chains[0])
+                self._write_one_to_one_matchings(self._bound_chains[0], self._unbound_chains[0],
+                                                 self._output_directory, prefix)
+            else:
+                self._write_best_matchings()
+        except subprocess.CalledProcessError as e:
+            sys.stderr.write("PDB_complex_to_unbound_partners_matcher::_write_best_matchings(): Exception raised < %s >\n\n" % e)
+
 
     def _write_one_to_one_matchings(self, bound_chain, unbound_chain, out_dir, prefix):
+        if not os.path.isdir(out_dir):
+            os.makedirs(out_dir)
+        # run external programs in the result directory
+        anchor = os.getcwd()
+        os.chdir(out_dir)               
         command = " ".join([self._pdb_sequence_alignment_executable_path, 
                             "-f", self._bound_pdb_file_path, 
                             "-f", self._unbound_pdb_file_path,
@@ -94,10 +113,10 @@ class PDB_complex_to_unbound_partners_matcher(object):
                             "--model-number1", str(self._model_number1),
                             "--model-number2", str(self._model_number2)])
         # DEBUG
-        # print("")
-        # print(command)
-        # print("")
-        subprocess.call(command, shell=True)
+        print("PDB_complex_to_unbound_partners_matcher::_write_one_to_one_matchings(): Running < %s >\n\n" % command)
+        subprocess.check_call(command, shell=True)
+        print("PDB_complex_to_unbound_partners_matcher::_write_one_to_one_matchings(): Done < %s >\n\n" % command)
+        os.chdir(anchor)
 
     def _write_best_matchings(self):
         # which chains have already been matched
@@ -112,10 +131,9 @@ class PDB_complex_to_unbound_partners_matcher(object):
                 tmp_prefix = "%s_%s_%s_" % (self._get_unbound_pdb_id(), bound_chain, unbound_chain)
                 tmp_fprefix = self._tmp_out_dir + "/" + tmp_prefix
                 tmp_fpath = tmp_fprefix + self._atom_matchings_file_suffix
-                # DEBUG
-                # print(tmp_fprefix)
 
                 self._write_one_to_one_matchings(bound_chain, unbound_chain, self._tmp_out_dir, tmp_prefix)
+                    
                 # get the identity between the chains
                 with open(tmp_fpath) as fh:
                     for line in fh:
@@ -143,8 +161,6 @@ class PDB_complex_to_unbound_partners_matcher(object):
             
             atom_out_fpath = max_atom_fpath.replace(self._tmp_out_dir, self._output_directory)
             residue_out_fpath = max_residue_fpath.replace(self._tmp_out_dir, self._output_directory)
-            if not os.path.isdir(self._output_directory):
-                os.makedirs(self._output_directory)
             os.rename(max_atom_fpath, atom_out_fpath)
             os.rename(max_residue_fpath, residue_out_fpath)
 

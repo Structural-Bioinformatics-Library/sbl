@@ -266,10 +266,7 @@ T_PDB_sequence_alignment<Alignment_traits>::_get_sequences_from_PDB(std::vector<
       std::stringstream ss;
       // either i == 0 or i == 1; see checks above
       unsigned model_number = (i == 0 ? this->model_number1 : this->model_number2);
-
-      // DEBUG
-      // std::cerr << "########## MODEL: " << model_number << std::endl;
-      
+     
       // get all data from the file
       Molecular_system::Model mol_mod = this->file_loader->get_geometric_model(i, model_number);
       Molecular_system::Chain mol_chain = mol_mod.get_chain(this->chain_ids[i]);
