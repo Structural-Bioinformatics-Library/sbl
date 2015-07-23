@@ -40,6 +40,11 @@
     \li boost
 */
 
+#ifndef _MPFR_H_
+#define _MPFR_H_
+#include <mpfr.h>
+#endif
+
 #ifndef _CGAL_INTERVAL_NT_H_
 #define _CGAL_INTERVAL_NT_H_
 #include <CGAL/Interval_nt.h>
