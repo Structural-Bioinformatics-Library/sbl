@@ -929,7 +929,7 @@ namespace SBL
 	this->close_log();
 
       for(unsigned i = 0; i < this->get_number_of_loaders(); i++)
-	if(this->m_loaders[i].get<2>())
+	if(boost::get<2>(this->m_loaders[i]))
 	  delete this->m_loaders[i].get<0>();
       this->m_loaders.clear();
 
