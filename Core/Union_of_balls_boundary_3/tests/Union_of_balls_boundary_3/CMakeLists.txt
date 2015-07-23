@@ -19,7 +19,7 @@ if(SBL_FOUND)
    
   file(GLOB TEST_PDB_DATA_SET RELATIVE "${CMAKE_CURRENT_SOURCE_DIR}/data" "${CMAKE_CURRENT_SOURCE_DIR}/data/*pdb")
   foreach(f ${TEST_PDB_DATA_SET})
-      add_test(test_union_of_balls_boundary_3_module_${f} test_union_of_balls_boundary_3_module.exe -f "${CMAKE_CURRENT_SOURCE_DIR}/data/${f}" -v -o -l)
+      add_test(test_union_of_balls_boundary_3_module_${f} test_union_of_balls_boundary_3_module.exe "${CMAKE_CURRENT_SOURCE_DIR}/data/${f}")
   endforeach()
 
   include(CTest)
