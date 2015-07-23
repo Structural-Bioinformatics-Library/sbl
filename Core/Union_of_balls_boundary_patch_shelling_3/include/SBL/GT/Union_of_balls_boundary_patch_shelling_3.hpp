@@ -504,7 +504,12 @@ namespace SBL
 	  if(mandatory_shells.find(it->second) == mandatory_shells.end())
 	    {
 	      removed_balls_to_shell.insert(std::make_pair(it->first, it->second));
+	      //In c++11, erase returns an iterator, and the call of erase become ambiguous if the returned type is not specified.
+#if __cplusplus > 199711L
+	      typename Balls_to_shell_map::iterator removed = balls_to_shell.erase(it);
+#else
 	      balls_to_shell.erase(it);
+#endif
 	    }
 	  it = next;
 	}
