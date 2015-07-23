@@ -8,8 +8,7 @@
 class Particle_traits : public SBL::Models::T_Atom_with_flat_info_and_annotations_traits<>
 {
 public:
-  typedef T_Atom_with_flat_info_and_annotations_traits<> Base;
-  typedef SBL::CADS::T_Union_find_specializes<Base::Particle_type> Union_find;
+  typedef SBL::CADS::T_Union_find_specializes<SBL::Models::T_Atom_with_flat_info_and_annotations_traits<>::Particle_type> Union_find;
   typedef Union_find::Vertex                                       Particle_type;
 };//end class Particle_traits
 
