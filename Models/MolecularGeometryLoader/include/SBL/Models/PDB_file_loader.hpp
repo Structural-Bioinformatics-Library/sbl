@@ -592,7 +592,7 @@ namespace SBL
     get_geometric_model(unsigned i, unsigned n)const
     {
       assert(i < this->get_number_of_loaded_geometric_models());
-      assert(n < (*this->m_systems[i])[0].number_of_models());
+      assert(n <= (*this->m_systems[i])[0].number_of_models());
       return (*this->m_systems[i])[0].get_or_create_model(n);
     }
 
@@ -602,7 +602,7 @@ namespace SBL
     get_geometric_model(unsigned i, unsigned n)
     {
       assert(i < this->get_number_of_loaded_geometric_models());
-      assert(n < (*this->m_systems[i])[0].number_of_models());
+      assert(n <= (*this->m_systems[i])[0].number_of_models());
       return (*this->m_systems[i])[0].get_or_create_model(n);
     }
 
