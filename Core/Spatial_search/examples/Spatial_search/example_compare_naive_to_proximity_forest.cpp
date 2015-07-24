@@ -7,7 +7,7 @@
 #include <SBL/CADS/ANN_FLANN_wrapper.hpp>
 
 typedef CGAL::Cartesian_d<double> K;
-using namespace SBL;
+
 class Is_lower_point
 {
 public:
@@ -23,7 +23,7 @@ public:
 };
 
 //Comparison
-typedef CADS::T_ANN_compare_algorithms<K> Compare;
+typedef SBL::CADS::T_ANN_compare_algorithms<K> Compare;
 
 class Distance
 {
@@ -76,9 +76,9 @@ public:
   }
 };
 
-typedef CADS::T_ANN_metric_space_proximity_tree<Distance>    ANN_proximity_tree;
-typedef CADS::T_ANN_meta<ANN_proximity_tree, Is_lower_point> ANN1;
-typedef CADS::T_ANN_FLANN_wrapper<Distance, Get_point>       ANN2;
+typedef SBL::CADS::T_ANN_metric_space_proximity_tree<Distance>    ANN_proximity_tree;
+typedef SBL::CADS::T_ANN_meta<ANN_proximity_tree, Is_lower_point> ANN1;
+typedef SBL::CADS::T_ANN_FLANN_wrapper<Distance, Get_point>       ANN2;
 
 int main( int argc, char **argv )
 {

@@ -93,13 +93,8 @@ namespace SBL
 
       typedef typename RandomizedANN::Distance       Distance;
 
-      typedef typename RandomizedANN::ANN_query_type Randomized_ANN_query_type;
+      typedef typename RandomizedANN::ANN_query_type ANN_query_type;
 
-      enum ANN_query_type
-	{
-	  ANN_BY_K,
-	  ANN_BY_RANGE
-	};
 
     private:
 
@@ -274,15 +269,8 @@ namespace SBL
     set_query_type(ANN_query_type query_type)
     {
       this->m_query_type = query_type;
-      Randomized_ANN_query_type rquery_type;
-      switch(this->m_query_type)
-	{
-	case ANN_BY_K    : rquery_type = RandomizedANN::ANN_BY_K; break;
-	case ANN_BY_RANGE: rquery_type = RandomizedANN::ANN_BY_RANGE; break;
-	default          : assert(false);
-	}
       for(unsigned i = 0; i < this->m_anns.size(); i++)
-	this->m_anns[i]->set_query_type(rquery_type);
+	this->m_anns[i]->set_query_type(this->m_query_type);
     }
 
     template<class RandomizedANN, class IsLowerPoint>
@@ -368,7 +356,7 @@ namespace SBL
 
       unsigned k = 0;
       unsigned n = this->get_number_of_neighbors();
-      if(this->m_query_type == ANN_BY_RANGE)
+      if(this->m_query_type == RandomizedANN::ANN_BY_RANGE)
 	n = sorted_results.size();
 
       while(!sorted_results.empty() && k < n)
