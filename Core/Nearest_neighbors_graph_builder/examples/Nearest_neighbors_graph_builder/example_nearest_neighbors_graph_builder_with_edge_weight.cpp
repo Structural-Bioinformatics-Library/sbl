@@ -38,9 +38,9 @@ public:
   }
 };
 
-typedef CADS::T_ANN_metric_space_proximity_tree<Distance>      ANN_proximity_tree;
-typedef CADS::T_ANN_meta<ANN_proximity_tree>                   ANN;
-typedef CADS::Nearest_neighbors_graph_builder_with_edge_weight NNG_builder;
+typedef SBL::CADS::T_ANN_metric_space_proximity_tree<Distance>      ANN_proximity_tree;
+typedef SBL::CADS::T_ANN_meta<ANN_proximity_tree>                   ANN;
+typedef SBL::CADS::Nearest_neighbors_graph_builder_with_edge_weight NNG_builder;
 
 int main(){
 
