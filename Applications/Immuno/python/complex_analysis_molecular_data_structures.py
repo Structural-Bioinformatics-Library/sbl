@@ -139,6 +139,52 @@ class Atom_data(object):
         ret.append("\n")
         return "\n" .join(ret)
 
+
+class Contact_data(object):
+    
+    def __init__(self, pid=None, atm1=None, atm2=None, are=None):
+        self._pdb_id = pid
+        self._atom1 = atm1
+        self._atom2 = atm2
+        self._area = are
+        self._contact_type = None
+        #
+        assert((self._atom1 is not None) and (self._atom2 is not None))
+        self._contact_type = tuple(sorted([self._atom1.residue.residue_type,
+                                           self._atom2.residue.residue_type]))
+
+    @property
+    def pdb_id(self):
+        return self._pdb_id
+
+    @property
+    def atom1(self):
+        return self._atom1
+
+    @property
+    def atom2(self):
+        return self._atom2
+
+    @property
+    def area(self):
+        return self._area
+
+    @property
+    def contact_type(self):
+        return self._contact_type
+
+    def __str__(self):
+        ret = ["Contact_data"]
+        ret.append("  pdb_id: %s" %                        self._pdb_id)
+        ret.append("  atom1: %s" %                         self._atom1)
+        ret.append("  atom2: %s" %                         self._atom2)
+        ret.append("  area: %s" %                          self._area)
+        ret.append("  contact_type: %s" %                  self._contact_type)
+        ret.append("\n")
+        return "\n".join(ret)
+
+
+
 #i################################################################################
 ## The properties of a residue as given by
 ## intervor/vorshell/vorlume
