@@ -118,6 +118,8 @@ namespace SBL
 
       typedef UnionOfBallsBoundary3                                Union_of_balls_boundary_3;
 
+      typedef AlphaComplex3                                        Alpha_complex_3;
+
       typedef typename AlphaComplex3::Geom_traits::Kernel          Input_kernel;
 
       typedef CGAL::Simple_cartesian<CGAL::Interval_nt<false> >    Output_kernel;
@@ -138,6 +140,10 @@ namespace SBL
 
       typedef typename std::multimap<typename T_Triangulation_extension_3<AlphaComplex3>::Vertex_handle_with_order,
 				     FT_output>     Vertex_to_FT_output_map;
+
+      typedef typename std::multimap<std::pair<typename T_Triangulation_extension_3<AlphaComplex3>::Vertex_handle_with_order,
+					       typename T_Triangulation_extension_3<AlphaComplex3>::Vertex_handle_with_order>,
+				     FT_output>     Vertex_pair_to_FT_output_map;
 
       typedef T_Union_of_balls_boundary_3_builder
       <UnionOfBallsBoundary3>                                      Boundary_builder;
@@ -184,6 +190,8 @@ namespace SBL
       FT_output_vector             m_areas;
 
       Vertex_to_FT_output_map      m_areas_per_vertex;
+
+      Vertex_pair_to_FT_output_map m_areas_per_restriction;
 
       Face_to_FT_output_map        m_areas_per_face;
 
@@ -250,6 +258,9 @@ namespace SBL
       //return the area of the exposed surface of vertex v in the alpha-complex.
       inline FT_output area(Vertex_handle v)const;
 
+      //return the area of the restriction dual of the edge e in the alpha-complex.
+      inline FT_output area(const typename AlphaComplex3::Edge& e)const;
+
       inline bool is_buried(unsigned i)const;
 
       inline bool is_buried(Vertex_handle v)const;
@@ -285,7 +296,7 @@ namespace SBL
       inline void build_volumes_from_spherical_caps(void);
 
       inline FT_output build_volume_from_restriction(Vertex_handle u, Vertex_handle v, 
-						     const FT_output& area)const;
+						     const FT_output& area);
 
       inline void build_volumes_from_restrictions(void);
 
@@ -457,6 +468,24 @@ namespace SBL
       for(typename Vertex_to_FT_output_map::const_iterator it = range.first; it != range.second; it++)
 	area += (*it).second;
       return area;
+    }
+
+    template <class AlphaComplex3, class SphericalKernel3, class UnionOfBallsBoundary3> 
+    typename
+    T_Union_of_balls_surface_volume_3<AlphaComplex3, SphericalKernel3, UnionOfBallsBoundary3>::
+    FT_output
+    T_Union_of_balls_surface_volume_3<AlphaComplex3, SphericalKernel3, UnionOfBallsBoundary3>::
+    area(const typename AlphaComplex3::Edge& e)const
+    {
+      if(this->get_alpha_complex().classify(e) == AlphaComplex3::EXTERIOR)
+	return 0;
+
+      typename T_Triangulation_extension_3<AlphaComplex3>::Vertex_handle_with_order u(e.first->vertex(e.second));
+      typename T_Triangulation_extension_3<AlphaComplex3>::Vertex_handle_with_order v(e.first->vertex(e.third));
+      if(u < v)
+	return this->m_areas_per_restriction.find(std::make_pair(u, v))->second;
+      else
+	return this->m_areas_per_restriction.find(std::make_pair(v, u))->second;
     }
 
     template <class AlphaComplex3, class SphericalKernel3, class UnionOfBallsBoundary3>
@@ -773,8 +802,15 @@ namespace SBL
     T_Union_of_balls_surface_volume_3<AlphaComplex3, SphericalKernel3, UnionOfBallsBoundary3>::
     FT_output
     T_Union_of_balls_surface_volume_3<AlphaComplex3, SphericalKernel3, UnionOfBallsBoundary3>::
-    build_volume_from_restriction(Vertex_handle u, Vertex_handle v, const FT_output& area)const
+    build_volume_from_restriction(Vertex_handle u, Vertex_handle v, const FT_output& area)
     {
+      typename T_Triangulation_extension_3<AlphaComplex3>::Vertex_handle_with_order uo(u);
+      typename T_Triangulation_extension_3<AlphaComplex3>::Vertex_handle_with_order vo(v);
+      if(uo < vo)
+	this->m_areas_per_restriction.insert(std::make_pair(std::make_pair(uo, vo), area));
+      else
+	this->m_areas_per_restriction.insert(std::make_pair(std::make_pair(vo, uo), area));
+	  
       FT_input squared_length = CGAL::squared_distance(u->point().point(), v->point().point());
 
       FT_output height = this->m_ft_converter((squared_length + u->point().weight() -  v->point().weight())) / (2*CGAL::sqrt(this->m_ft_converter(squared_length)));
