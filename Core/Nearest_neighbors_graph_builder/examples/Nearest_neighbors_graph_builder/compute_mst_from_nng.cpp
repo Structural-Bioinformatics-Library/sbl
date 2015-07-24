@@ -19,7 +19,7 @@ typedef boost::graph_traits<Graph>::edge_descriptor                             
 
 typedef SBL::CSB::T_Least_RMSD_cartesian<Point_d> Distance_base;
 
-class Distance : Distance_base
+class Distance : public Distance_base
 {
 public:
   typedef Vertex Point;
