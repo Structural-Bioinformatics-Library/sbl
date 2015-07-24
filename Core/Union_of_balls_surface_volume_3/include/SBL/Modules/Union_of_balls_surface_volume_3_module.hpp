@@ -232,6 +232,16 @@ namespace SBL
       typedef SBL::IO::T_Union_of_balls_surface_volume_3_restriction_oserialization
       <Union_of_balls_surface_volume_3_SK_interval>                             Volume_restriction_oserialization_interval;
 
+      //! \brief Serialization of output of restrictions' area with exact calculations.
+      //! \copydetails SBL::IO::T_Union_of_balls_surface_volume_3_restriction_area_oserialization
+      typedef SBL::IO::T_Union_of_balls_surface_volume_3_restriction_area_oserialization
+      <Union_of_balls_surface_volume_3_SK_exact>                                Area_restriction_oserialization_exact;
+
+      //! \brief Serialization of output of restrictions' area with interval arithmetics.
+      //! \copydetails SBL::IO::T_Union_of_balls_surface_volume_3_restriction_area_oserialization
+      typedef SBL::IO::T_Union_of_balls_surface_volume_3_restriction_area_oserialization
+      <Union_of_balls_surface_volume_3_SK_interval>                             Area_restriction_oserialization_interval;
+
       //! \brief Serialization of output of cavities' volume and surface computation with exact calculations.
       //! \copydetails SBL::IO::T_Union_of_balls_surface_volume_3_cavity_oserialization
       typedef SBL::IO::T_Union_of_balls_surface_volume_3_cavity_oserialization
@@ -262,6 +272,9 @@ namespace SBL
 
       //! Parameter checking that the output volumes and surface areas are returned as intervals.
       static bool                                  s_is_interval;
+
+      //! Parameter for reporting the areas of restrictions in output file.
+      static bool                                  s_is_restrictions_area;
 
       //! Parameter for the number of digits to show for output volumes and surface areas.
       static unsigned                              s_precision;
@@ -354,7 +367,7 @@ namespace SBL
     
     private:
 
-      template <class RestrictionSerialization, class CavitySerialization, class Volume>
+      template <class RestrictionSerialization, class RestrictionAreaSerialization, class CavitySerialization, class Volume>
       inline void report(Volume& volume, OutputArchive& ar);
 
       //! \brief Run the module by building the shelling forest of the input boundary and patch.
@@ -413,6 +426,9 @@ namespace SBL
 
     template <class ModuleTraits, class OutputArchive>
     bool T_Union_of_balls_surface_volume_3_module<ModuleTraits, OutputArchive>::s_is_interval = false;
+
+    template <class ModuleTraits, class OutputArchive>
+    bool T_Union_of_balls_surface_volume_3_module<ModuleTraits, OutputArchive>::s_is_restrictions_area = false;
 
     template <class ModuleTraits, class OutputArchive>
     unsigned T_Union_of_balls_surface_volume_3_module<ModuleTraits, OutputArchive>::s_precision = 5;
@@ -615,7 +631,10 @@ namespace SBL
 	 "Areas and Volumes are reported as intervals")
 	("precision",
 	 boost::program_options::value<unsigned>(&Self::s_precision)->default_value(5), 
-	 "Number of decimals for the output areas and volumes");
+	 "Number of decimals for the output areas and volumes")
+	("restrictions-area",
+	 boost::program_options::value<bool>(&Self::s_is_restrictions_area)->default_value(false)->implicit_value(true), 
+	 "If reported, results include also the area of the restrictions");
 #else    
       options.add_options()
 	("exact",
@@ -626,7 +645,10 @@ namespace SBL
 	 "Areas and Volumes are reported as intervals")
 	("precision",
 	 boost::program_options::value<unsigned>(&Self::s_precision)->default_value(5), 
-	 "Number of decimals for the output areas and volumes");
+	 "Number of decimals for the output areas and volumes")
+	("restrictions-area",
+	 boost::program_options::value<bool>(&Self::s_is_restrictions_area)->default_value(false)->implicit_value(true), 
+	 "If reported, results include also the area of the restrictions");
 #endif
       return options;
     }
@@ -672,9 +694,11 @@ namespace SBL
       OutputArchive* xml = new OutputArchive(out_xml);
       if(Self::s_is_exact)
 	this->template report<Volume_restriction_oserialization_exact, 
+			      Area_restriction_oserialization_exact, 
 			      Volume_cavity_oserialization_exact>(*this->m_surface_volume.exact, *xml);
       else
 	this->template report<Volume_restriction_oserialization_interval, 
+			      Area_restriction_oserialization_interval, 
 			      Volume_cavity_oserialization_interval>(*this->m_surface_volume.inexact, *xml);
       delete xml;
       out_xml.close();
@@ -698,7 +722,7 @@ namespace SBL
     }
 
     template <class ModuleTraits, class OutputArchive>
-    template <class RestrictionSerialization, class CavitySerialization, class Volume>
+    template <class RestrictionSerialization, class RestrictionAreaSerialization, class CavitySerialization, class Volume>
     void
     T_Union_of_balls_surface_volume_3_module<ModuleTraits, OutputArchive>::
     report(Volume& volume, OutputArchive& ar)
@@ -743,6 +767,17 @@ namespace SBL
 	restrictions.push_back(RestrictionSerialization(&volume, it, Self::s_is_interval, Self::s_precision));
       
       ar << boost::serialization::make_nvp("restrictions", restrictions);
+      
+      if(Self::s_is_restrictions_area)
+	{
+	  std::list<RestrictionAreaSerialization> restriction_areas;
+	  for(typename Alpha_complex::Finite_edges_iterator 
+		it = volume.get_alpha_complex().finite_edges_begin(); 
+	      it != volume.get_alpha_complex().finite_edges_end(); it++)
+	    if(volume.get_alpha_complex().classify(*it) != Alpha_complex::EXTERIOR)
+	      restriction_areas.push_back(RestrictionAreaSerialization(&volume, *it, Self::s_is_interval, Self::s_precision));
+	  ar << boost::serialization::make_nvp("restriction_areas", restriction_areas);
+	}
 
       std::list<CavitySerialization> cavities;
       typename Volume::FT_output area = 0;
