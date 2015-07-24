@@ -97,7 +97,7 @@ int main(int argc, char *argv[]){
 					       SBL::IO::T_Disconnectivity_forest_embedder<Disconnectivity_forest, 
 											  MSW_CC> >
     drawer(embedder, out);
-  for(typename boost::graph_traits<Disconnectivity_forest>::edge_iterator
+  for(boost::graph_traits<Disconnectivity_forest>::edge_iterator
 	it = boost::edges(analyzer.get_disconnectivity_forest()).first; it != boost::edges(analyzer.get_disconnectivity_forest()).second; it++)
     drawer(boost::source(*it, analyzer.get_disconnectivity_forest()), boost::target(*it, analyzer.get_disconnectivity_forest()), 
 	   analyzer.get_disconnectivity_forest());
