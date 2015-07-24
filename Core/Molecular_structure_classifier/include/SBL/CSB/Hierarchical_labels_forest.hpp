@@ -516,7 +516,8 @@ namespace SBL
     T_Hierarchical_labels_forest<MolecularSystemLabelsTraits>::
     is_primitive_label(Label label)const
     {
-      return (label <= MolecularSystemLabelsTraits::get_number_of_primitive_labels());
+      std::size_t num = label;
+      return (num <= MolecularSystemLabelsTraits::get_number_of_primitive_labels());
     }
 
     template<class MolecularSystemLabelsTraits> 
