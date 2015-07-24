@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 2.6)
 
-set(SBL_USE_LIBS Boost)
+set(SBL_USE_LIBS CGAL Eigen MPFR GMP Boost)
 find_package(SBL)
 if (SBL_FOUND)
 
@@ -8,7 +8,8 @@ if (SBL_FOUND)
 
   create_sbl_program(example_Morse_theory_based_analyzer_tetrahedron)
   create_sbl_program(example_Morse_theory_based_analyzer_triangle)
-  #create_sbl_program(example_Morse_theory_based_analyzer)
+  create_sbl_program(example_Morse_theory_based_analyzer)
+  create_sbl_program(example_Morse_theory_based_analyzer_with_all_persistences)
 
 endif()
 
