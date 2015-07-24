@@ -16,12 +16,13 @@
 This package defines a C++ concept to perform a hierarchical
    decomposition of a molecular structure (see section \ref
    def-molecular-structure) into molecular systems (see section \ref
-   def-molecular-system).  \toblue{The primary goal of such decompositions is
+   def-molecular-system).  The primary goal of such decompositions is
    to study interfaces--see the application
-   \sbl_ref_package{Space_filling_model_interface}.}
+   \sbl_ref_package{Space_filling_model_interface}.
 
 
-We assume a list  \sbl_eql{ L = L_P \cup L_M \cup L_X }  of labels  defined as the union of three lists:
+We assume a list \sbl_eql{ L = L_P \cup L_M \cup L_X } of labels meant
+to tag the particles, defined as the union of three lists:
 
 \li \sbl_eql{L_P} the list of partners,
 \li \sbl_eql{L_M} the list of mediators,
@@ -134,19 +135,21 @@ polypeptide chain into domains, a file may be used to pass it.
 
 To ease things, when an application involves programs resorting to
 different models of \sbl_ref_package{MolecularSystemLabelsTraits}, the
-name of each program contains a key-word identifying the type of
+name of each program contains a keyword identifying the type of
 partners and mediators (if any) (see section \ref
 sec-MolecularSystemLabelsTraits-user-intervor).
 
-\toblue{When the name of the program contains the key-word "domain", the model
+When the name of the program contains the keyword "domain", the model
 is SBL::Models::Domain_labels_traits. This model requires the user to
 specify a file describing the decomposition of the input polypeptide
 chains into their domains.  A complete description of this
 specification file can be found in the reference manual of
 SBL::Models::Domain_labels_traits (see section \ref
-sec-MolecularSystemLabelsTraits-user-bif).}
+sec-MolecularSystemLabelsTraits-user-bif).
 
 \subsection sec-MolecularSystemLabelsTraits-user-intervor Example 1: Intervor
+
+\fc{add W in applications intervor / bif / vorshell}
 
 The application \sbl_ref_package{Space_filling_model_interface}
 provides methods to study interfaces between partners of a molecular
@@ -159,23 +162,23 @@ partners, called A and B for convenience, in the molecular
 structure. Defining which chains of the molecular structure define A
 or B is done using the command-line option <em>--partners </em> twice:
 the first occurrence lists the chains in A, the second occurrence
-lists the chains in B. \toblue{The program will produce an XML archive
+lists the chains in B. The program produces an XML archive
 containing information and statistics on the different interfaces
-between A and B, including the mediated interfaces.}
+between A and B, including the mediated interfaces.
 
 \li \latex{\intervorEIGAGW} : a program studying interfaces in an
  antibody - antigen complex, the antibody consisting of two heavy and
  light chains. Defining which are the chains of the antigen, and the
  light and heavy chains of the antibody, is done using the
  command-line options <em>--ag</em>, <em>--igL</em> and
- <em>--igH</em>.  \toblue{The program will produce an XML archive for
- each pair of partner's labels that have no common ancestor, each XML
- archive containing information and statistics on the different
- interfaces between the corresponding partner's labels, including the
- mediated interfaces.}
+ <em>--igH</em>.  The program produces an XML archive for each pair of
+ partner's labels that have no common ancestor, each XML archive
+ containing information and statistics on the different interfaces
+ between the corresponding partner's labels, including the mediated
+ interfaces.
 
-\tored{We have to change the macro intervorEIGaGW in macros-SBL.sty in
- abs soft common}
+\fc{Tom: did you do the following: We have to change the macro
+ intervorEIGaGW in macros-SBL.sty in abs soft common}
 
 Note that in the name of both programs, the letter \eql{W} means that
 the inter-facial water is used for mediating contacts between two
@@ -185,8 +188,8 @@ partners.
 
 The application \sbl_ref_package{Space_filling_model_interface_finder}
 finds possible interfaces in a molecular structure, producing a graph
-with one vertex \toblue{per primitive partner}, and an edge connecting
-two \toblue{primitive partners} sharing an interface. Two programs use
+with one vertex per primitive partner, and an edge connecting
+two primitive partners sharing an interface. Two programs use
 two different models of \sbl_ref_package{MolecularSystemLabelsTraits},
 so as to specify the notion of partner:
 
@@ -196,14 +199,15 @@ is contained in the input PDB file.
 
 \li \latex{\bifED}: the partners are defined by group of chains, each of them
 possibly decomposed by domains. In this case, the user has to specify
-how to group the chains, and how to decompose the desired chains onto
+how to group the chains, and how to decompose the desired chains into
 domains. This is done with a specification file passed with the
 command-line option <em>--domain-labels</em>, as described in the
 reference manual of the class
 SBL::Models::Domain_label_traits. 
 
 Here is an example of such a specification file for decomposing the
-immunoglobulin / antigen complex 1a2y (IMGT version) by CDRS :
+immunoglobulin / antigen complex 1a2y (IMGT version) by
+complementarity determining regions (CDR):
 
 \li (i) by creating a template of decomposition of chains (keyword <em>domains-template-begin</em>)
 
@@ -216,6 +220,8 @@ specifying if necessary the template they are following (keyword
 
 \include "../demos/data/1a2y-imgt-cdrs.txt"
 
+\fc{remove the following, right?}
+
 Note that grouping the chains hierarchically is not necessary for the
 program \latex{\bifED} since it uses only primitive partners. However,
 other programs may use this hierarchy, as for example \latex{\intervorEDW}.
@@ -226,7 +232,7 @@ other programs may use this hierarchy, as for example \latex{\intervorEDW}.
 
 In this section, the existing models of
 \sbl_ref_package{MolecularSystemLabelsTraits} are discussed. These
-models are divided in two groups: the models that are typically used
+models are divided into two groups: the models that are typically used
 for partners and those used for mediators.
 There is also one model for representing extra
 particles, namely SBL::Models::Extra_labels_traits, that provides one
@@ -260,8 +266,9 @@ of chains making up the antigen is done using the option
 using a decomposition of polypeptide chains into their domains, as
 specified in file loaded with the option <em>--domain-labels</em>. The
 decomposition may go to a domain level, that is a sequence of
-residues. \toblue{See example of section \ref sec-MolecularSystemLabelsTraits-user-bif for two decompositions, one
-at the chain level, the other one at the domain level.}
+residues. See example of section \ref
+sec-MolecularSystemLabelsTraits-user-bif for two decompositions, one
+at the chain level, the other one at the domain level.
 
 \subsection sec-MolecularSystemLabelsTraits-developer-mediators Mediator Labels Traits
 
@@ -280,32 +287,33 @@ applications requiring mediator's labels, see the application \sbl_ref_package{S
 Each model of \sbl_ref_package{MolecularSystemLabelsTraits} defines a
 class Primitive_label_classifier serving two purposes:
 
-\li loading user-defined specifications if any,
+\li loading user defined specifications if any,
 
 \li returning the primitive label of a given particle.
 
-\toblue{However, when a molecule has partners, mediators and possibly
-extra partners, one needs a mechanism to load all user-defined
+However, when a molecule has partners, mediators and possibly extra
+partners, one needs a mechanism to load all user defined
 specifications and to check in which partner / mediator / extra
 partner a particle belongs to. The class
 SBL::IO::T_Primitive_labels_loader\<\sbl_tparam{PartnerLabelsTraits},
 \sbl_tparam{MediatorLabelsTraits}, \sbl_tparam{ExtraLabelsTraits}\> is
-a model of the Loader concept loading the user-defined specifications
+a model of the Loader concept loading the user defined specifications
 and initializing three instances of the class
 Primitive_label_classifier for partners, mediators and extra
 partners. Then, particles enriched with labels update their label with
 the method
 SBL::Models::T_Particle_with_system_label_traits::Particle_type::set_system_label,
-that uses the three classifiers of primitive labels.}
+that uses the three classifiers of primitive labels.
 
 \subsection sec-MolecularSystemLabelsTraits-developer-example-print Example: Dumping the Forest of Labels for Partners
 
-\toblue{
 The following example shows how to dump the forest of partners
-corresponding to the second example of section \ref sec-MolecularSystemLabelsTraits-user-bif . The forest is dumped in dot
+corresponding to the second example of section \ref
+sec-MolecularSystemLabelsTraits-user-bif . The forest is dumped in dot
 format (see \ref end-use-tuto-applis-post-graphviz) and then converted
 into jpg format. Such a visualization is indeed of interest in case of
-complex hierarchies of labels, see Fig. \ref fig-1a2y-imgt-cdrs "Decomposition of 1a2y into CDRS".}
+complex hierarchies of labels, see Fig. \ref fig-1a2y-imgt-cdrs
+"Decomposition of 1a2y into CDRs".
 
 \anchor fig-1a2y-imgt-cdrs
 <center>
@@ -314,7 +322,12 @@ complex hierarchies of labels, see Fig. \ref fig-1a2y-imgt-cdrs "Decomposition o
 <IMG align="MIDDLE" src="../fig/1a2y_imgt_cdrs_forest.jpg" height="200"/>
 </td></tr>
 <tr><td class="caption"> 
-<b>Decomposition of 1a2y into CDRS</b> 1a2y is a immunoglobulin / antigen complex where C is the antigen, A the light and B the heavy chain of the immunoglobulin.
+
+<b>Decomposing an immunoglobulin (IG) - antigen complex (PDBID: 1a2y).
+The IG consists in a light chain (A) and a heavy chain (B), whose
+variable domains are decomposed into complementarity determining
+regions (CDRs). The antigen consists in the chain C.
+
 </td></tr>
 </table>
 </center>
@@ -358,15 +371,16 @@ The C++ concept \sbl_ref_package{MolecularSystemLabelsTraits} defines all the re
   \li  <em> to_string </em> static method: given a label of the
   forest, returns its string version.
 
-  \li \toblue{the <em> Primitive_label_classifier </em> class: it is a
-  functor that, given a particle, returns a pair (boolean, Label)
-  stating if the input particle has one of the primitive label defined
-  in this class. If true (i.e. the boolean holds True), the label
-  returned is the primitive label.  Note that the classification of
-  particles may depend on user-defined data (see the example of user
-  defined protein domains above) : the Primitive_label_classifier
-  class defines methods for loading the user-specified data
-  (see examples in sections \ref mol-system-label-traits-examples-one-label and \ref mol-system-label-traits-examples-ig-label .}
+  \li the <em> Primitive_label_classifier </em> class: a functor that,
+  given a particle, returns a pair (boolean, Label) stating if the
+  input particle has one of the primitive label defined in this
+  class. If true (i.e. the boolean holds True), the label returned is
+  the primitive label.  Note that the classification of particles may
+  depend on user defined data (see the example of user defined protein
+  domains above) : the Primitive_label_classifier class defines
+  methods for loading the user-specified data (see examples in
+  sections \ref mol-system-label-traits-examples-one-label and \ref
+  mol-system-label-traits-examples-ig-label .
 
 \subsection mol-system-label-traits-examples-one-label Example: One label
 

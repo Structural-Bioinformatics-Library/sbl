@@ -25,11 +25,11 @@ There are two important types of molecular geometric models used within the \SBL
   particles in a molecule or complex. Abusing terminology, we since a ball is bounded
   by a sphere, we use balls and spheres interchangeably.
 
-  \li the \ref sec-CA "Conformations" \toblue{of a flexible molecule
+  \li the \ref sec-CA "Conformations" of a flexible molecule
 or complex, represented \old{using} either in Cartesian or internal
 coordinates.  In the former case, the conformation is represented as a
 d-dimensional point (dD point for short); in the latter, various
-formats may be used to store the conformation.}
+formats may be used to store the conformation.
 
 Note that the \SBL uses the \CGAL library for representing geometric
   primitives in general, and 3D balls as well as d-dimensional points
@@ -59,9 +59,10 @@ x_2 y_2 z_2 r_2
 ...
 \endverbatim
 
-\li the <b> plain text format for dD points</b>: a simple text file listing
-  the \ref sec-CA "Conformations" as dD points, one per line with first dimension,
-  then the coordinates:
+\li the <b> plain text format for dD points</b>: a simple text file
+  listing the \ref sec-CA "Conformations" as dD points, one per line
+  with first the dimension, then the coordinates (in the following example
+  each line contains 6 coordinates):
 
 \verbatim
 6 x_1_1 x_1_2 x_1_3 x_1_4 x_1_5 x_1_6
@@ -90,11 +91,11 @@ the application context.
 <p> In an application using the concept
 \sbl_ref_package{MolecularGeometryLoader}, two programs using
 different models of \sbl_ref_package{MolecularGeometryLoader} will
-contain in their name a key-word specifying which model is used. Consider for example the application computing molecular surfaces and volumes:
+contain in their name a keyword specifying which model is used. Consider for example the application computing molecular surfaces and volumes:
 
 \li  the program \latex{\vorlumeEP} of the application
 \sbl_ref_package{Space_filling_model_surface_volume} contains the
-key-word \"pdb\", specifying the file format used to load the
+keyword \"pdb\", specifying the file format used to load the
 molecular geometric model;
 
 \li the program using plain text files for loading the molecular
@@ -109,7 +110,7 @@ multiple models are in the pdb file), set a threshold on the B factor,
 discard water molecules, load hydrogen atoms, etc.  \sbl_end{remark}
 
 \sbl_begin{remark} For any program dealing with particles, it
-is possible to annotate the particles with user-defined annotations
+is possible to annotate the particles with user defined annotations
 using the option <em> --annotations-file </em> -- see section \ref
 subsec-particle-annotator-optional . This option takes a specification
 file as input--see section \ref subsec-particle-annotator-optional for
@@ -124,7 +125,7 @@ reader is reffered to the package \sbl_ref_package{ParticleAnnotator}.
 
 \subsection file-loader-models-pdb Space Filling Model Loaders
 
-  Two loaders can be used for loading \ref sec-SFM :
+  Two loaders can be used to load \ref sec-SFM :
 
   \li
   SBL::Models::T_Spheres_3_file_loader<\sbl_tparam{Sphere3},\sbl_tparam{Point_3}>
@@ -204,8 +205,6 @@ builder constructs the internal coordinates from the PDB file.
 \li \sbl_tparam{ESBTLMolecularSystem} determines the architecture of the
 containers of the atoms to be loaded.
 
-\fc{above: ref / link needed I think}
-
 \li \sbl_tparam{PDBLineFormat}
 represents the format of a line in a PDB file.
 
@@ -246,7 +245,7 @@ geometric loaded if several models were loaded;
 \include example_space_filling_model_loader.hpp
 
 \li \ref sec-CA "Conformations" require the method <em>
-get_geometric_model_ensemble() </em> that returns the loaded geoemtric
+get_geometric_model_ensemble() </em> that returns the loaded geometric
 models ensemble, if only one ensemble was loaded, and <em>
 get_geometric_model_ensemble(i) </em> that returns the ith loaded
 ensemble if several were loaded.
