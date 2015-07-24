@@ -83,10 +83,6 @@ struct T_Space_filling_model_shelling_diagram_comparison_traits
 
   //! \copydoc SBL::CADS::T_Cell_complex_shelling_diagram
   typedef SBL::CADS::T_Cell_complex_shelling_diagram<Particle>      Atom_shelling_forest;
-     
-  //! \copydoc SBL::IO::T_Archive_file_loader
-  typedef SBL::IO::T_Archive_file_loader
-  <boost::archive::xml_iarchive,  Atom_shelling_forest>             Molecular_geometry_loader;
 
   //! @}
   

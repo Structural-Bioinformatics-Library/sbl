@@ -46,6 +46,8 @@
 
 #include <SBL/CADS/Union_find.hpp>
 
+#include <SBL/IO/Index_wrapper.hpp>
+
 namespace SBL
 { 
 
@@ -80,7 +82,11 @@ namespace SBL
 
       typedef T_Distance_default_for_graph<GraphType, NT>                Self;
 
-      typedef typename boost::graph_traits<GraphType>::vertex_descriptor Point;
+      //Here, a point is an index. We need to provide a serializable
+      //wrapper allowing to change the index system
+      
+      typedef typename boost::graph_traits<GraphType>::vertex_descriptor Vertex;
+      typedef typename SBL::IO::T_Index_wrapper<Vertex> Point;
 
       typedef NT                                                         FT;
  

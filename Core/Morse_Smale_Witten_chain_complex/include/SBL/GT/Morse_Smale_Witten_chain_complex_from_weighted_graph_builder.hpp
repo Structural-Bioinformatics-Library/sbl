@@ -119,7 +119,7 @@ namespace SBL
 
       };
 
-      typedef T_Stable_manifold_as_list_traits<Vertex>                                                      Stable_manifold_traits;
+      typedef T_Stable_manifold_as_list_traits<typename Morse_function::Point>                              Stable_manifold_traits;
 
       typedef T_Morse_Smale_Witten_chain_complex<Morse_function, Stable_manifold_traits>                    Morse_Smale_Witten_chain_complex;
 
@@ -196,14 +196,14 @@ namespace SBL
 	  this->m_graph = graph;
 	}
 
-	inline FT operator()(Vertex p)const
+	inline FT operator()(const Point& p)const
 	{
 	  return GetVertexWeight()(p, *this->m_graph);
 	}
 
       };
 
-      typedef T_Stable_manifold_as_list_traits<Vertex>                                                      Stable_manifold_traits;
+      typedef T_Stable_manifold_as_list_traits<typename Morse_function::Point>                              Stable_manifold_traits;
 
       typedef T_Morse_Smale_Witten_chain_complex<Morse_function, Stable_manifold_traits>                    Morse_Smale_Witten_chain_complex;
 

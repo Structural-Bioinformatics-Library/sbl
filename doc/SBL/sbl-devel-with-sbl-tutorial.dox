@@ -162,7 +162,7 @@ typedefs warning) if compiling in debug mode,
 cmake variable <em>BUILD_STATIC_TYPE</em> was defined and set to
 <em>ON</em>.
 
-\subsection devel-with-sbl-compile-create Creating an program
+\subsection devel-with-sbl-compile-create Creating a program
 
 We provide two methods for creating a program using the \SBL library:
 

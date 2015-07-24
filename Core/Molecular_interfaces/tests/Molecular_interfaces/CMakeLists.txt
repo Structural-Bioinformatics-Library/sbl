@@ -7,7 +7,6 @@ if(SBL_FOUND)
   include(${SBL_USE_FILE}) 
 
   create_sbl_program(test_molecular_interfaces_builder)
-  create_sbl_program(test_molecular_interfaces_VMD_draw)
   create_sbl_program(test_molecular_interfaces_serialize)
   create_sbl_program(test_molecular_interfaces_module)
 
@@ -18,9 +17,8 @@ if(SBL_FOUND)
     list(GET PDB_PARTNERS 0 PDB_PARTNER_A)
     list(GET PDB_PARTNERS 1 PDB_PARTNER_B)
     add_test(test_molecular_interfaces_builder_${f}_${PDB_PARTNER_A}_${PDB_PARTNER_B} test_molecular_interfaces_builder.exe "${CMAKE_CURRENT_SOURCE_DIR}/data/${f}" "${PDB_PARTNER_A}" "${PDB_PARTNER_B}")
-    add_test(test_molecular_interfaces_VMD_draw_${f}_${PDB_PARTNER_A}_${PDB_PARTNER_B} test_molecular_interfaces_VMD_draw.exe "${CMAKE_CURRENT_SOURCE_DIR}/data/${f}" "${PDB_PARTNER_A}" "${PDB_PARTNER_B}")
     add_test(test_molecular_interfaces_serialize_${f}_${PDB_PARTNER_A}_${PDB_PARTNER_B} test_molecular_interfaces_serialize.exe "${CMAKE_CURRENT_SOURCE_DIR}/data/${f}" "${PDB_PARTNER_A}" "${PDB_PARTNER_B}")
-    add_test(test_molecular_interfaces_module_${f}_${PDB_PARTNER_A}_${PDB_PARTNER_B} test_molecular_interfaces_module.exe -f "${CMAKE_CURRENT_SOURCE_DIR}/data/${f}" -P "${PDB_PARTNER_A}" -P "${PDB_PARTNER_B}" -v -o -l)
+    add_test(test_molecular_interfaces_module_${f}_${PDB_PARTNER_A}_${PDB_PARTNER_B} test_molecular_interfaces_module.exe "${CMAKE_CURRENT_SOURCE_DIR}/data/${f}" "${PDB_PARTNER_A}" "${PDB_PARTNER_B}")
   endforeach()
 
   include(CTest)

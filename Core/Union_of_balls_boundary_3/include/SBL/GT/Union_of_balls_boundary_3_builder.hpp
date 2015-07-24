@@ -1723,13 +1723,49 @@ namespace SBL
 				     ubb.get_alpha_complex().finite_facets_end(),
 				     ufc);
       unsigned i = 0;
-      for(InputIterator it = begin; it != end; it++)
+      for(InputIterator it = begin; it != end; it++, i++)
 	{
+	  assert(ubb.get_alpha_complex().classify(*(*(*it).begin())->incident_cells_begin()) == Weighted_alpha_complex_3::EXTERIOR);
 	  if(ufc.find_set(infinite_cell) == ufc.find_set(*(*(*it).begin())->incident_cells_begin()))
-	    ubb.push_back_exterior_connected_component(i);
+	    {
+	      ubb.push_back_exterior_connected_component(i);
+	    }
 	  else
-	    ubb.push_back_interior_connected_component(i);
-	  i++;
+	    {
+	      ubb.push_back_interior_connected_component(i);
+	      //Find if the interior connected component is in the
+	      //same cc as an already added interior connected
+	      //component. Yes means same cavity, No means a new
+	      //cavity.
+	      bool found_cavity = false;
+	      unsigned j = 0;
+	      for(InputIterator jt = begin; jt != it && !found_cavity; jt++, j++)
+		{
+		  if(ufc.find_set(*(*(*it).begin())->incident_cells_begin()) == ufc.find_set(*(*(*jt).begin())->incident_cells_begin()))
+		    {
+		      found_cavity = true;
+		      ubb.add_interior_connected_component_to_cavity(i, j);
+		      for(typename Union_find_engine_for_cells::Independent_set_iterator
+			    kt = ufc.independent_set_begin(ufc.find_set(*(*(*it).begin())->incident_cells_begin()));
+			  kt != ufc.independent_set_end(ufc.find_set(*(*(*it).begin())->incident_cells_begin()));
+			  kt++)
+			ubb.add_cell_to_cavity_of_ith_cc_of_faces((*kt)->data(), i);
+		    }
+		}
+	      if(!found_cavity)
+		{
+		  ubb.add_new_cavity(i);
+		  for(typename Union_find_engine_for_cells::Independent_set_iterator
+			kt = ufc.independent_set_begin(ufc.find_set(*(*(*it).begin())->incident_cells_begin()));
+		      kt != ufc.independent_set_end(ufc.find_set(*(*(*it).begin())->incident_cells_begin()));
+		      kt++)
+		    ubb.add_cell_to_cavity_of_ith_cc_of_faces((*kt)->data(), i);
+		}
+	      
+	    }
+
+	  
+	 
 	}
     }
   
@@ -1780,7 +1816,8 @@ namespace SBL
 
 			   ubb.faces_end());
 
-	  //find and store the cc of faces that are exterior
+	  //find and store the cc of faces that are exterior, and link
+	  //the interior ccs bounding the same cavity
 	  this->store_exterior_connected_components_of_faces(ubb,
 							     ubb.connected_components_of_faces_begin(),
 							     ubb.connected_components_of_faces_end());

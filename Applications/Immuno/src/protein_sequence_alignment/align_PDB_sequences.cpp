@@ -4,6 +4,8 @@
 #include <fstream>
 #include <sstream>
 
+#include <cstdlib>
+
 #include <boost/filesystem.hpp>
 
 #include "PDB_sequence_alignment.hpp"
@@ -15,10 +17,15 @@ int main (int argc, char **argv)
   alignment.align();
   std::string outdir_and_prefix = alignment.get_outdir_and_prefix();
   boost::filesystem::path outdir_and_prefix_path(outdir_and_prefix);
-  if (! boost::filesystem::is_directory(outdir_and_prefix_path.parent_path())
-        && ! outdir_and_prefix_path.parent_path().empty())
-      boost::filesystem::create_directory(outdir_and_prefix_path.parent_path());
-
+  boost::filesystem::path outdir = outdir_and_prefix_path.parent_path();
+  
+  if (! boost::filesystem::is_directory(outdir)) // && ! outdir.empty())
+    {
+      std::cerr << "Error: output directory < " << outdir << " > does not exist" << std::endl;
+      exit(EXIT_FAILURE);
+      // boost::filesystem::create_directory(outdir_and_prefix_path.parent_path());
+    }
+  
 
   std::vector<char> chains_ids = alignment.get_chain_ids();
 
