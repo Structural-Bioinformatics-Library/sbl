@@ -63,6 +63,10 @@
 #include <SBL/IO/Loader_base.hpp>
 #endif
 
+#ifndef _SBL_IO_INDEX_WRAPPER_HPP_
+#include <SBL/IO/Index_wrapper.hpp>
+#endif
+
 #ifndef _SBL_MODULES_MODULE_CONJUNCTION_HPP_
 #include <SBL/Modules/Module_conjunction.hpp>
 #endif
@@ -925,8 +929,8 @@ namespace SBL
 	this->close_log();
 
       for(unsigned i = 0; i < this->get_number_of_loaders(); i++)
-	if(this->m_loaders[i].get<2>())
-	  delete this->m_loaders[i].get<0>();
+	if(boost::get<2>(this->m_loaders[i]))
+	  delete boost::get<0>(this->m_loaders[i]);
       this->m_loaders.clear();
 
       for(typename Workflow_graph_traits::vertex_iterator 
@@ -1315,7 +1319,10 @@ namespace SBL
 	 "Prefix to add to all output file names.")
 	("uid,u",
 	 boost::program_options::value<bool>(&this->m_is_uid_prefix)->default_value(false)->implicit_value(true), 
-	 "Add a unique identifier to file prefixes based on local time.");
+	 "Add a unique identifier to file prefixes based on local time.")
+	("indices-from-1",
+	 boost::program_options::value<bool>(&SBL::IO::T_Index_wrapper<>::is_starting_at_1())->default_value(false)->implicit_value(true), 
+	 "Printed indices start from 1 rather than 0.");
       
     }
 
@@ -1596,16 +1603,16 @@ namespace SBL
     IO::Loader_base& 
     T_Module_based_workflow<Dummy>::get_loader(unsigned i)
     {
-      assert(i < this->get_number_of_loaders() && this->m_loaders[i].get<0>() != NULL);
-      return *this->m_loaders[i].get<0>();
+      assert(i < this->get_number_of_loaders() && boost::get<0>(this->m_loaders[i]) != NULL);
+      return *boost::get<0>(this->m_loaders[i]);
     }
 
     template <class Dummy> 
     const IO::Loader_base& 
     T_Module_based_workflow<Dummy>::get_loader(unsigned i)const
     {
-      assert(i < this->get_number_of_loaders() && this->m_loaders[i].get<0>() != NULL);
-      return *this->m_loaders[i].get<0>();
+      assert(i < this->get_number_of_loaders() && boost::get<0>(this->m_loaders[i]) != NULL);
+      return *boost::get<0>(this->m_loaders[i]);
     }
 
     template <class Dummy> 
@@ -1622,7 +1629,7 @@ namespace SBL
     {
       this->m_loaders.push_back(boost::make_tuple(&loader, name, false));
 
-      return dynamic_cast<Loader*>(this->m_loaders.back().get<0>());
+      return dynamic_cast<Loader*>(boost::get<0>(this->m_loaders.back()));
     }
 
     template <class Dummy> 
@@ -1632,7 +1639,7 @@ namespace SBL
     {
       this->m_loaders.push_back(boost::make_tuple(new Loader(), name, true));
 
-      return dynamic_cast<Loader*>(this->m_loaders.back().get<0>());
+      return dynamic_cast<Loader*>(boost::get<0>(this->m_loaders.back()));
     }
 
     template <class Dummy> 
@@ -1874,7 +1881,7 @@ namespace SBL
       if(this->verbose())
 	{
 	  this->log() << "Running: ";
-	  for(unsigned i = 0; i < argc; i++)
+	  for(int i = 0; i < argc; i++)
 	    this->log() << " " << argv[i];
 	  this->log() << std::endl << std::endl;
 	}
@@ -1891,7 +1898,7 @@ namespace SBL
 	    {
 	      if(this->m_is_colored_log)
 		this->log() << "\x1b[31;1m";
-	      this->log() << this->m_loaders[i].get<1>();
+	      this->log() << boost::get<1>(this->m_loaders[i]);
 	      if(this->m_is_colored_log)
 		this->log() << "\x1b[0m";
 	      this->log() << std::endl;

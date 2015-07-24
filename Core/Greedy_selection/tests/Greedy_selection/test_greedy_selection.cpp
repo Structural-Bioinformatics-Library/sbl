@@ -78,7 +78,7 @@ int main(int argv, char *argc[])
 
   long unsigned n = arrangements.size();
   if(argv > 2) 
-    n = std::min((long unsigned)atol(argc[2]), arrangements.size());
+    n = std::min((long unsigned)atol(argc[2]), (long unsigned)arrangements.size());
   std::cout << "Total weight: " << get_weight(arrangements.begin(), arrangements.end()) << std::endl;
   for(long unsigned i = 0; i < n; i++)
     {

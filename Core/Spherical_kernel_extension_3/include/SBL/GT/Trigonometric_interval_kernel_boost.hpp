@@ -40,6 +40,11 @@
     \li boost
 */
 
+#ifndef _MPFR_H_
+#define _MPFR_H_
+#include <mpfr.h>
+#endif
+
 #ifndef _CGAL_INTERVAL_NT_H_
 #define _CGAL_INTERVAL_NT_H_
 #include <CGAL/Interval_nt.h>
@@ -75,7 +80,7 @@ namespace SBL
     private:
 
       //From Boost example transc.cpp for using MPFR
-      class full_rounding : public boost::numeric::interval_lib::rounded_arith_opp<double>
+      class full_rounding : public boost::numeric::interval_lib::rounded_transc_exact<double>
       {
       private:
 	typedef int mpfr_func(mpfr_t, const __mpfr_struct*, mp_rnd_t);
@@ -116,6 +121,8 @@ namespace SBL
       class Multiply_by_pi;
 
       class Get_arc_cosinus;
+
+      class Get_sinus;
 
     };//end class Trigonometric_interval_kernel;
 
@@ -201,6 +208,31 @@ namespace SBL
       }
 
     };//end class Get_arc_cosinus
+
+    class Trigonometric_interval_kernel::Get_sinus
+    {
+
+      //Functors
+    
+    public:
+
+      inline double operator()(double angle)const
+      {           
+	return std::sin(angle);
+      }
+
+      template <bool PROTECTED>
+      inline CGAL::Interval_nt<PROTECTED> operator()(const CGAL::Interval_nt<PROTECTED>& angle)const
+      {           
+	CGAL::Protect_FPU_rounding<true> protector(CGAL_FE_TONEAREST);
+	boost::numeric::interval<double, boost::numeric::interval_lib::policies<boost::numeric::interval_lib::save_state<full_rounding>,
+										boost::numeric::interval_lib::checking_strict<double> > >
+	  v(angle.inf(), angle.sup());
+	v = boost::numeric::sin(v);
+	return CGAL::Interval_nt<PROTECTED>(boost::numeric::lower(v), boost::numeric::upper(v));
+      }
+
+    };//end class Get_sinus
 
   }//end namespace GT
 

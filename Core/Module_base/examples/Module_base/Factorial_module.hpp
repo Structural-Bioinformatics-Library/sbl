@@ -34,17 +34,15 @@ public:
   
   static int  s_number;   //Input type: natural number  
 
-  int         m_number;
-
   unsigned    m_factorial;//Output type: for the factorial
+
+  int         m_number;
 
   //Second, define the command line options of the module
 
   T_Factorial_module(void)
     : SBL::Modules::Module_base(), m_factorial(1), m_number(-1)
   {
-    SBL::Modules::Module_base::get_options()->add_options()
-      ("number,n", boost::program_options::value<int>(&T_Factorial_module<Dummy>::s_number), "Input number whose factorial is computed");
   }
 
   T_Factorial_module(const T_Factorial_module<Dummy>& other)

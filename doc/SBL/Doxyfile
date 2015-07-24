@@ -1602,7 +1602,7 @@ INTERACTIVE_SVG        = NO
 # The tag DOT_PATH can be used to specify the path where the dot tool can be
 # found. If left blank, it is assumed the dot tool can be found in the path.
 
-DOT_PATH               = "/usr/bin/neato"
+DOT_PATH               = 
 
 # The DOTFILE_DIRS tag can be used to specify one or more directories that
 # contain dot files that are included in the documentation (see the
@@ -2066,3 +2066,5 @@ ALIASES                += "sbl_vvnorm{1}=\mid\mid~{\1}~\mid\mid"
 
 #Font for specifying a template parameter of a class
 ALIASES                += "sbl_tparam{1}=<b><em> \1 </em></b>"
+ALIASES                += "sbl_include{2}=<div id=\"\" style=\"overflow:auto; height:\2px;\">\include \1</div>"
+ALIASES                += "sbl_include{1}=\sbl_include{\1, 300}"

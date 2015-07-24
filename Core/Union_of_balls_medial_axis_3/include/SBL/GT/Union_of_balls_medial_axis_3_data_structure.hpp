@@ -425,8 +425,12 @@ namespace SBL
        }
      
     */
-    template<class WeightedAlphaComplex3, 
+    template<class WeightedAlphaComplex3,
+#ifndef NDEBUG
+	     class NTBoundary = typename CGAL::Exact_predicates_exact_constructions_kernel_with_sqrt::FT,
+#else
 	     class NTBoundary = CGAL::Interval_nt<false>,
+#endif
 	     class HalfedgeDSBase = 
 	     CGAL::HalfedgeDS_default<T_Delaunay_triangulation_spherical_traits_3
 				      <NTBoundary, typename WeightedAlphaComplex3::Vertex_handle>,
@@ -790,7 +794,17 @@ namespace SBL
 	      p.add_sphere(it->get_dual_simplex().first->
 			   vertex((it->get_dual_simplex().second + 3) % 4));
 	      unsigned n = this->m_Delaunay.number_of_vertices();
-	      typename Delaunay_triangulation_3::Vertex_handle v = this->m_Delaunay.insert(p);
+	      typename Delaunay_triangulation_3::Vertex_handle v;
+	      try
+		{
+		  v = this->m_Delaunay.insert(p);
+		}
+	      catch(CGAL::Uncertain_conversion_exception e)
+		{
+		  //if the point already exists in the Delaunay and cannot be inserted, find the vertex
+		  v = this->m_Delaunay.nearest_vertex(p);
+		}
+
 	      //if the point already exists in the Delaunay, add the spheres to the existing vertex.
 	      if(n == this->m_Delaunay.number_of_vertices())
 		{

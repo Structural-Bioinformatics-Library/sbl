@@ -779,7 +779,10 @@ namespace SBL
       if(this->is_abstract_critical_vertex(u))
 	return this->m_dag[u].lower_bound;
       else
-	return (*this->m_Morse_function)(this->m_dag[u].critical_point);
+	{
+	  assert(this->m_Morse_function != NULL);
+	  return (*this->m_Morse_function)(this->m_dag[u].critical_point);
+	}
     }
 
     template <class MorseFunction, class StableManifoldTraits>

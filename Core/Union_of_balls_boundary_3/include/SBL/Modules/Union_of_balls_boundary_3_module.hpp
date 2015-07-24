@@ -350,6 +350,7 @@ namespace SBL
       out << this->get_boundary().size_of_vertices() << " ";
       out << this->get_boundary().size_of_halfedges() << " " ;
       out << this->get_boundary().size_of_faces() << std::endl; 
+      out << "Number of cavities: " << this->get_boundary().get_number_of_cavities() << std::endl;
 
     }
 
@@ -410,30 +411,47 @@ namespace SBL
 	{
 	  std::ofstream out((prefix + "_boundary.vmd").c_str());
 	  SBL::IO::VMD_drawer drawer(out);
-	  drawer.set_graphics_color("red");
+	  drawer.set_color_id(drawer.get_color_id("red"));
 	  for(typename Union_of_balls_boundary_3::Halfedge_iterator it = this->m_boundary->halfedges_begin(); 
 	      it != this->m_boundary->halfedges_end(); it++)
 	    if(it == this->m_boundary->halfedges_begin())
-	      drawer << std::make_pair("Boundary_Halfedges", std::make_pair((const Union_of_balls_boundary_3*)this->m_boundary, 
-									    (typename Union_of_balls_boundary_3::Halfedge_handle)it));
+	      {
+		if(it->face()->is_exterior())
+		  drawer.set_color_id(drawer.get_color_id("red"));
+		else
+		  drawer.set_color_id(drawer.get_color_id("blue"));
+		drawer << std::make_pair("Boundary_Halfedges", std::make_pair((const Union_of_balls_boundary_3*)this->m_boundary, 
+									      (typename Union_of_balls_boundary_3::Halfedge_handle)it));
+	      }
 	    else
-	      drawer << std::make_pair((const Union_of_balls_boundary_3*)this->m_boundary, 
-				       (typename Union_of_balls_boundary_3::Halfedge_handle)it);
+	      {
+		if(it->face()->is_exterior())
+		  drawer.set_graphics_color("red");
+		else
+		  drawer.set_graphics_color("blue");
+		drawer << std::make_pair((const Union_of_balls_boundary_3*)this->m_boundary, 
+					 (typename Union_of_balls_boundary_3::Halfedge_handle)it);
+	      }
 	  drawer.finalize_molecule();
 	}
       else if(Self::s_molecular_drawer_name.compare("pymol") == 0)
 	{
 	  std::ofstream out((prefix + "_boundary.py").c_str());
 	  SBL::IO::PyMOL_drawer drawer(out);
-	  drawer.set_graphics_color("red");
 	  for(typename Union_of_balls_boundary_3::Halfedge_iterator it = this->m_boundary->halfedges_begin(); 
 	      it != this->m_boundary->halfedges_end(); it++)
-	    if(it == this->m_boundary->halfedges_begin())
-	      drawer << std::make_pair("Boundary_Halfedges", std::make_pair((const Union_of_balls_boundary_3*)this->m_boundary, 
-									    (typename Union_of_balls_boundary_3::Halfedge_handle)it));
-	    else
-	      drawer << std::make_pair((const Union_of_balls_boundary_3*)this->m_boundary, 
-				       (typename Union_of_balls_boundary_3::Halfedge_handle)it);
+	    {
+	      if(it->face()->is_exterior())
+		drawer.set_graphics_color("red");
+	      else
+		drawer.set_graphics_color("blue");
+	      if(it == this->m_boundary->halfedges_begin())
+		drawer << std::make_pair("Boundary_Halfedges", std::make_pair((const Union_of_balls_boundary_3*)this->m_boundary, 
+									      (typename Union_of_balls_boundary_3::Halfedge_handle)it));
+	      else
+		drawer << std::make_pair((const Union_of_balls_boundary_3*)this->m_boundary, 
+					 (typename Union_of_balls_boundary_3::Halfedge_handle)it);
+	    }
 	  drawer.finalize_molecule();
 	}
     }

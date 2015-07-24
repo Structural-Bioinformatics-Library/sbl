@@ -424,8 +424,8 @@ namespace SBL
       template<class Archive>
       void save(Archive& ar, const unsigned version)const
       {
-	ar << boost::serialization::make_nvp("particle_1", this->m_contact.get<0>()->get_particle());
-	ar << boost::serialization::make_nvp("particle_2", this->m_contact.get<1>()->get_particle());
+	ar << boost::serialization::make_nvp("particle_1", boost::get<0>(this->m_contact)->get_particle());
+	ar << boost::serialization::make_nvp("particle_2", boost::get<1>(this->m_contact)->get_particle());
       }
     
       template<class Archive>
@@ -463,9 +463,9 @@ namespace SBL
       template<class Archive>
       void save(Archive& ar, const unsigned version)const
       {
-	ar << boost::serialization::make_nvp("particle_1", this->m_contact_order_3.get<0>()->get_particle());
-	ar << boost::serialization::make_nvp("particle_2", this->m_contact_order_3.get<1>()->get_particle());
-	ar << boost::serialization::make_nvp("particle_3", this->m_contact_order_3.get<2>()->get_particle());
+	ar << boost::serialization::make_nvp("particle_1", boost::get<0>(this->m_contact_order_3)->get_particle());
+	ar << boost::serialization::make_nvp("particle_2", boost::get<1>(this->m_contact_order_3)->get_particle());
+	ar << boost::serialization::make_nvp("particle_3", boost::get<2>(this->m_contact_order_3)->get_particle());
       }
     
       template<class Archive>

@@ -95,7 +95,6 @@ class BM_Dataset:
                         print "Error at BM_Dataset::load_from_directory Entry is not a boolean"
                         exit(1)
                                       
-                print directory
                 self.directory = os.path.abspath(directory)
                 self._load_from_directory_recursive(self.directory, file_name_re, recursive)
 
@@ -529,9 +528,13 @@ class BM_Run_specification_tuple:
         ##Set the executable file path.
         def set_executable_path(self, executable_path):
 
-                p = which(executable_path)
+                try:
+                        p = which(executable_path)
+		except:
+                        print "Error at BM_Run_specification_tuple::__init__ Input executable is not a file: %s" % executable_path
+                        exit(1)
                 if p == None:
-                        print "Error at BM_Run_specification_tuple::__init__ Input executable is not a file"
+                        print "Error at BM_Run_specification_tuple::__init__ Input executable is not a file: %s" % executable_path
                         exit(1)
                 self.executable_path = os.path.abspath(p)
 

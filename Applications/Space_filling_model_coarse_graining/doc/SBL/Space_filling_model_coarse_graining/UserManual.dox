@@ -14,25 +14,31 @@
 \section sec-ballcovor-goals Goal: Designing Volume Based Coarse Grain Models
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
+\tored{general remark of Romain: model represed by a model, or model of a model, weird ...}
+
+\tored{general remark of Romain: repetition of the same words in the same sentence...}
+
 In this application, we present various volume based geometric
-approximation schemes, so as to design (hierarchical) coarse grain
-(CG) models of a molecular geometric model. While our focus is on the
-preservation of molecular volumes, the geometric models generated can
-further be decorated with bio-physical properties.
+approximation schemes, so as to design (hierarchical) \tored{coarse
+grain (CG) models of a molecular geometric model}. While our focus is
+on the preservation of molecular volumes, the geometric models
+generated can further be decorated with bio-physical properties.
 
 
 \subsection sec-ballcovor-goals-vol-approx Volumetric Approximations
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
+\tored{Romain: apprxomiation by default, ambiguous with default value}
+
 Consider a molecular geometric model \sbl_eql{S} defined as a union of balls, e.g.
 the \sbl_ref{def-SAS-model, solvent accessible model} of an atomic
 resolution system.  Also assume that one has a <em>geometric approximation</em> 
-scheme to approximate a collection of \sbl_eql{n}
+\tored{scheme to approximate} a collection of \sbl_eql{n}
 particles (atoms or pseudo-atoms) by a set of \sbl_eql{k} balls, with
 \sbl_eql{k<n}.  In section \ref sec-ballcovor-algos , we shall actually deal
 with three such schemes:
 
-\li <em> Inner approximation</em>.  An approximation by default since
+\li <em> Inner approximation</em>.  An approximation \tored{by default} since
 the union of the \sbl_eql{k} balls defining the approximation is contained
 within the union of the \sbl_eql{n} input particles.
 
@@ -57,9 +63,11 @@ atoms.
 \subsection sec-ballcovor-goals-atomic-CG From Atomic to Coarse Grain Models
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-Our algorithms are of special interest to coarse grain a molecular
+\tored{Romain: mode represented by a model...}
+
+Our algorithms are of special interest to coarse grain a \tored{molecular
 geometric model \sbl_eql{S} represented by its 
-\sbl_ref{def-SAS-model, solvent accessible model}. 
+\sbl_ref{def-SAS-model, solvent accessible model} }. 
 In this context, we actually provide several alternatives:
 
 
@@ -83,7 +91,7 @@ balls used.
 
 \li \latex{\ballcovorEA} (\b A for amino-acids) The coarse-graining is carried
    out separately on each amino acid of the molecular geometric model
-   \sbl_eql{S}. The CG model return is the union of these local CG
+   \sbl_eql{S}. The \toblue{returned} CG model \sbl_old{return} is the union of these local CG
    models. 
 
 
@@ -166,9 +174,10 @@ Illustrations on a protein complex consisting of 9060 atoms (PDB id:
 
 \sbl_end_fig
 
+\tored{Romain: why in the other hand ?}
 
 In this package, we provide a general (and optimal) solution to
-problem \ref pb-inner-coverering . On the other hand, we only address
+problem \ref pb-inner-coverering . \sbl_old{On the other hand} \toblue{However}, we only address
 the design of concentric outer and interpolated approximations.  The
 reason for doing so is twofold.  \sbl_comment{%%} First, defining an outer
 approximation by growing the balls of an inner approximation defines a
@@ -181,7 +190,7 @@ shapes and positions of the sub-units \cite cd-tolm-cw-10 ,
 see, growing tight inner approximations produces tight outer
 approximations.
 
-\subsection sec-ballcovor-using-balls-input  Input: Specifications and Files Types
+\subsection sec-ballcovor-using-balls-input  Input: Specifications and File Types
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 The main input of \latex{\ballcovorET} is a collection of balls. The file
@@ -245,7 +254,7 @@ This section describes how to use the programs \latex{\ballcovorEU} and
 \latex{\ballcovorEC} in different contexts. The pre-requisites being identical to those
 of \latex{\ballcovorET}, the reader is referred to section \ref sec-ballcovor-using-balls-prereqs .
 
-\subsection sec-ballcovor-using-pdb-input Input: Specifications and Files Types
+\subsection sec-ballcovor-using-pdb-input Input: Specifications and File Types
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 The main input of \latex{\ballcovorEU} is a molecular model loaded from a PDB
@@ -308,8 +317,10 @@ LYS which get \em cross-linked. In order for two LYS to cross-link,
 two conditions are necessary: these LYS must be exposed, and their
 distance must be compatible with the size of the cross-linker.
 
-We can therefore use algorithm \latex{\ballcovorEC} to design CG models of a
-molecular model, so as to CG separately the exposed LYS and the atoms
+\tored{Romain: Model of a model}
+
+We can therefore use algorithm \latex{\ballcovorEC} to design \tored{CG models of a
+molecular model}, so as to CG separately the exposed LYS and the atoms
 of all remaining a.a.
 
 Moreover, let \sbl_eql{L} be the approximations obtained for the LYS.  We
@@ -328,6 +339,8 @@ also provide functions to answer the following two types of questions:
   approximation since a shortest path on the boundary of the union may
   cross the interior of a spherical cap: recall indeed that geodesics
   on spheres are portions of great circles \cite cl-eacs1-09 .)
+
+\tored{before: hard to understance for Romain}
 
 \section sec-ballcovor-algos Algorithms and Methods
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
@@ -356,15 +369,17 @@ covering of \sbl_eql{\domainO}, that is, one has \sbl_eql{\domainO =
 \li The algorithm consists of iteratively selecting from
 \sbl_eql{\calC} the ball providing the best volume increment --- a
 selection done using a priority queue -- see package
-\sbl_ref_package{Greedy_selection}. Upon selecting ball say
+\sbl_ref_package{Greedy_selection}. Upon selecting \toblue{a} ball \sbl_old{say}
 \sbl_eql{B_i}, we recompute the volume increments of the remaining
 candidate balls intersecting \sbl_eql{B_i}.
+
+\tored{Romain: certified repeated}
 
 \sbl_begin{remark}
 Computing the volume of a union of balls is a difficult problem, from
 a combinatorial, but also numerical standpoint---inverse
 trigonometric functions are involved. We use our certified algorithm
-\cite ckl-cvub-11 which returns an interval certified to contain
+\cite ckl-cvub-11 which returns an interval \sbl_old{certified} \toblue{guarenteed} to contain
 the exact volume -- see package \sbl_ref_package{Union_of_balls_surface_volume_3}.
 \sbl_end{remark}
 
@@ -375,6 +390,8 @@ balls \sbl_eql{\calO} defining a region \sbl_eql{\domainO}, a selection size
 \sbl_eql{\volume{\domainS} / \volume{\domainO} \geq \tau}.  The output
 consists of an ordered set of balls \sbl_eql{\calS \subset \calC},
 together with the increment in volume associated to each ball.
+
+\tored{Romain: increment repeated.}
 
 <b>Lazy ball selection</b>. One comment is in order about the
 incremental selection of the ball yielding the best increment, called
@@ -389,15 +406,18 @@ volume increment needs to be recomputed.
 
 More precisely:
 
-\li Step 0. Upon selecting a ball, and the candidate balls not selected yet
-and intersecting that ball are tagged as obsolete.
+\li Step 0. Upon selecting a ball, \sbl_old{and the candidate balls
+not selected yet and intersecting} \toblue{the candidate balls which
+are yet to be selected that intersect} that ball are tagged as
+obsolete.
 
 \li Step 1. We then pop the top ball from the priority queue and recompute its
 volume if it is obsolete. 
 
-\li Step 2. If this ball still yields the best increment, it gets selected,
-and the candidate balls not selected yet and intersecting that ball
-are tagged as obsolete.
+\li Step 2. If this ball still yields the best increment, it gets
+selected,\sbl_old{and the candidate balls not selected yet and
+intersecting} \toblue{the candidate balls which are yet to be selected
+that intersect}that ball are tagged as obsolete.
 
 \li Step 3. Else, the ball is re-inserted into the priority queue, and
 we move back to step (1).
@@ -406,6 +426,10 @@ we move back to step (1).
 
 \subsection sec-ballcovor-algos-outer Outer Approximation
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+\tored{Romain: boundary operator not defined before}
+
+\tored{Romain: outer problem vs Outer approximation: confusion ?}
 
 To solve the outer problem, we enlarge the balls from the set
 \sbl_eql{\calS}, so as to cover the portion of \sbl_eql{\domainOB} <em>

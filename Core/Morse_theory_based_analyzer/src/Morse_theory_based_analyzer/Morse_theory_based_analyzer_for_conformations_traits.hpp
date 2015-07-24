@@ -32,6 +32,7 @@
 
 #include <boost/serialization/utility.hpp>
 #include <boost/graph/adjacency_list.hpp>
+#include <SBL/IO/Index_wrapper.hpp>
 
 //List of classes
 template <class Kernel, class DistanceBase, template <class Graph> class TMorseFunction>
@@ -70,7 +71,8 @@ struct T_Morse_theory_based_analyzer_for_conformations_traits
   {
   public:
     typedef typename Kernel::FT FT;
-    typedef typename boost::graph_traits<Nearest_neighbors_graph>::vertex_descriptor Point;
+    typedef typename boost::graph_traits<Nearest_neighbors_graph>::vertex_descriptor Vertex;
+    typedef typename SBL::IO::T_Index_wrapper<Vertex>                                Point;
   private:
     const Nearest_neighbors_graph* m_graph;
   public:
@@ -81,7 +83,7 @@ struct T_Morse_theory_based_analyzer_for_conformations_traits
     }
     inline FT operator()(const Point& u, const Point& v)const
     {
-      return Nearest_neighbors_distance()((*this->m_graph)[u], (*this->m_graph)[v]);
+      return Nearest_neighbors_distance()((*this->m_graph)[u.index()], (*this->m_graph)[v.index()]);
     } 
   };
 

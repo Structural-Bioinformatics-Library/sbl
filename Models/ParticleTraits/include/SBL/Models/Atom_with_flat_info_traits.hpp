@@ -150,7 +150,7 @@ namespace SBL
 
 	int              m_system_index;
 
-	static int       s_count;
+	static unsigned  s_count;
 
 	unsigned         m_index;
 
@@ -583,7 +583,7 @@ namespace SBL
       };//end struct T_Atom_with_flat_info
 
     template <class FT> 
-    int
+    unsigned
     T_Atom_with_flat_info<FT>::s_count = 0;
 
     /**

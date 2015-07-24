@@ -528,12 +528,12 @@ namespace SBL
 	//! Compare two contacts lexicographically using the natural order over the particles.
 	inline friend bool operator<(const Cell& c, const Cell& d)
 	{
-	  typename Molecular_structure_classifier::Particle_vertex_handle_with_order c1 = c.contact.get<0>();
-	  typename Molecular_structure_classifier::Particle_vertex_handle_with_order c2 = c.contact.get<1>();
+	  typename Molecular_structure_classifier::Particle_vertex_handle_with_order c1 = boost::get<0>(c.contact);
+	  typename Molecular_structure_classifier::Particle_vertex_handle_with_order c2 = boost::get<1>(c.contact);
 	  if(c2 < c1)
 	    std::swap(c1, c2);
-	  typename Molecular_structure_classifier::Particle_vertex_handle_with_order d1 = d.contact.get<0>();
-	  typename Molecular_structure_classifier::Particle_vertex_handle_with_order d2 = d.contact.get<1>();
+	  typename Molecular_structure_classifier::Particle_vertex_handle_with_order d1 = boost::get<0>(d.contact);
+	  typename Molecular_structure_classifier::Particle_vertex_handle_with_order d2 = boost::get<1>(d.contact);
 	  if(d2 < d1)
 	    std::swap(d1, d2);
 	  return
@@ -550,8 +550,8 @@ namespace SBL
 	template<class Archive> 
 	inline void save(Archive& ar, const unsigned version)const
 	{
-	  ar & boost::serialization::make_nvp("particle_1", contact.get<0>()->get_particle());
-	  ar & boost::serialization::make_nvp("particle_2", contact.get<1>()->get_particle());
+	  ar & boost::serialization::make_nvp("particle_1", boost::get<0>(contact)->get_particle());
+	  ar & boost::serialization::make_nvp("particle_2", boost::get<1>(contact)->get_particle());
 	}
 
 	//! Load a contact (not implemented).
@@ -660,10 +660,10 @@ namespace SBL
 	{
 	  assert(this->m_it != this->m_end);
 	  assert(this->m_it->second > 1);
-	  std::pair<Cell, Cell> p(Cell(boost::make_tuple(this->m_it->first.get<0>(),
-							 this->m_it->first.get<1>())),
-				  Cell(boost::make_tuple(this->m_it->first.get<1>(), 
-							 this->m_it->first.get<2>())));
+	  std::pair<Cell, Cell> p(Cell(boost::make_tuple(boost::get<0>(this->m_it->first),
+							 boost::get<1>(this->m_it->first))),
+				  Cell(boost::make_tuple(boost::get<1>(this->m_it->first), 
+							 boost::get<2>(this->m_it->first))));
 	  return p;
 	}
       
@@ -1545,7 +1545,7 @@ namespace SBL
 	{
 	  typename Alpha_complex::Cell_handle c;
 	  int i, j;
-	  this->get_structure_classifier()->get_model_classifier().get_geometric_model().is_edge((*it).get<0>(), (*it).get<1>(), c, i, j);
+	  this->get_structure_classifier()->get_model_classifier().get_geometric_model().is_edge(boost::get<0>(*it), boost::get<1>(*it), c, i, j);
 	  contacts.push_back(std::make_pair(&this->get_structure_classifier()->get_model_classifier().get_geometric_model(),
 					    typename Alpha_complex::Edge(c, i, j)));
 	}
@@ -1555,7 +1555,7 @@ namespace SBL
 	{
 	  typename Alpha_complex::Cell_handle c;
 	  int i, j ,k;
-	  this->get_structure_classifier()->get_model_classifier().get_geometric_model().is_facet((*it).get<0>(), (*it).get<1>(), (*it).get<2>(), c, i, j, k);
+	  this->get_structure_classifier()->get_model_classifier().get_geometric_model().is_facet(boost::get<0>(*it), boost::get<1>(*it), boost::get<2>(*it), c, i, j, k);
 	  frontier.push_back(std::make_pair(&this->get_structure_classifier()->get_model_classifier().get_geometric_model(),
 					    typename Alpha_complex::Facet(c, 6 - (i + j + k))));
 	}
@@ -1681,8 +1681,8 @@ namespace SBL
 	    {
 	      typename Alpha_complex::Cell_handle c;
 	      int i, j;
-	      this->get_structure_classifier()->get_model_classifier().get_geometric_model().is_edge(jt->contact.get<0>(),
-												     jt->contact.get<1>(), c, i, j);
+	      this->get_structure_classifier()->get_model_classifier().get_geometric_model().is_edge(boost::get<0>(jt->contact),
+												     boost::get<1>(jt->contact), c, i, j);
 	      contacts.push_back(std::make_pair(&this->get_structure_classifier()->get_model_classifier().get_geometric_model(),
 						typename Alpha_complex::Edge(c, i, j)));
 	    }
@@ -1698,7 +1698,7 @@ namespace SBL
 	{
 	  typename Alpha_complex::Cell_handle c;
 	  int i, j ,k;
-	  this->get_structure_classifier()->get_model_classifier().get_geometric_model().is_facet((*it).get<0>(), (*it).get<1>(), (*it).get<2>(), c, i, j, k);
+	  this->get_structure_classifier()->get_model_classifier().get_geometric_model().is_facet(boost::get<0>(*it), boost::get<1>(*it), boost::get<2>(*it), c, i, j, k);
 	  frontier.push_back(std::make_pair(&this->get_structure_classifier()->get_model_classifier().get_geometric_model(),
 					    typename Alpha_complex::Facet(c, 6 - (i + j + k))));
 	}
