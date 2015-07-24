@@ -45,8 +45,8 @@ typedef SBL::CADS::Nearest_neighbors_graph_builder_with_edge_weight NNG_builder;
 int main(){
 
   std::vector<Point_type> points;
-  for(double i = 0; i < 1000; i++)
-    for(double j = 0; j < 1000; j++)
+  for(double i = 0; i < 100; i++)
+    for(double j = 0; j < 100; j++)
       points.push_back(Point_type(i, j));
 
   Graph G;
