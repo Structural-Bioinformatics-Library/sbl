@@ -446,11 +446,12 @@ namespace SBL
     {
       try
 	{
-	  return this->template is_largest_part_of_circle<SphericalKernel3>(h);
+	  return CGAL::get_certain(this->template is_largest_part_of_circle<SphericalKernel3>(h));
 	}
       catch(CGAL::Uncertain_conversion_exception e)
 	{
-	  return this->template is_largest_part_of_circle<CGAL::Exact_spherical_kernel_3>(h);
+	  CGAL::Uncertain<CGAL::Sign> s = this->template is_largest_part_of_circle<CGAL::Exact_spherical_kernel_3>(h);
+	  return CGAL::is_certain(s) ? CGAL::get_certain(s) : CGAL::ZERO;
 	}
     }
 
@@ -468,7 +469,7 @@ namespace SBL
 
       typename TempSphericalKernel::Sphere_3 S_2 = 
 	this->m_boundary.template get_supporting_sphere<TempSphericalKernel>(h->opposite()->face());
-
+      
       return typename SBL::GT::T_Spherical_kernel_extension_3<TempSphericalKernel>::Is_largest_circular_arc_3()(C, S_1, S_2);
     }
 
@@ -480,11 +481,12 @@ namespace SBL
     {
       try
 	{
-	  return this->template is_incident_to_face_of_smallest_part_of_sphere<SphericalKernel3>(h);
+	  return CGAL::get_certain(this->template is_incident_to_face_of_smallest_part_of_sphere<SphericalKernel3>(h));
 	}
       catch(CGAL::Uncertain_conversion_exception e)
 	{	
-	  return this->template is_incident_to_face_of_smallest_part_of_sphere<CGAL::Exact_spherical_kernel_3>(h);
+	  CGAL::Uncertain<bool> b = this->template is_incident_to_face_of_smallest_part_of_sphere<CGAL::Exact_spherical_kernel_3>(h);
+	  return CGAL::is_certain(b) ? CGAL::get_certain(b) : false;
 	}	
     }
 
@@ -501,7 +503,8 @@ namespace SBL
 	this->m_boundary.template get_supporting_sphere<TempSphericalKernel>(h->face());
       typename TempSphericalKernel::Sphere_3 S_2 = 
 	this->m_boundary.template get_supporting_sphere<TempSphericalKernel>(h->opposite()->face());
-    
+
+      CGAL::Uncertain<typename TempSphericalKernel::FT> d = (C.center() - S_1.center()) * (C.center() - S_2.center());
       //if centers of spheres are on both sides of the plane containing the intersection circle, it is false.
       if((C.center() - S_1.center()) * (C.center() - S_2.center()) < 0)
 	return false;
