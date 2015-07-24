@@ -746,14 +746,15 @@ namespace SBL
     {
       try
 	{
-	  return this->is_last_edge_positively_oriented
-	    <Geom_traits, SphericalKernel3>(source, target);
+	  return CGAL::get_certain(this->is_last_edge_positively_oriented
+				   <Geom_traits, SphericalKernel3>(source, target));
 	}
       catch(CGAL::Uncertain_conversion_exception e)
-	{	
-	  return this->is_last_edge_positively_oriented
+	{
+	  CGAL::Uncertain<CGAL::Sign> s = this->is_last_edge_positively_oriented
 	    <Exact_geom_traits, Exact_spherical_kernel>(source, target);
-	}	
+	  return CGAL::is_certain(s) ? CGAL::get_certain(s) : CGAL::ZERO;
+	}
     }
 
     template <class AlphaComplex3, class SphericalKernel3, class LinearIntervalKernel3>

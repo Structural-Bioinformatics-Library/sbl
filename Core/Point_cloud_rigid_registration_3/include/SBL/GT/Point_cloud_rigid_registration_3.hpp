@@ -149,7 +149,7 @@ namespace SBL
       assert(x.front().dimension() == 3);
       assert(x.size() == y.size());
 
-      int dimension = x.front().dimension();
+      unsigned dimension = x.front().dimension();
 
       Matrix X(dimension, x.size());
       Matrix Y(dimension, y.size());
