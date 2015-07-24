@@ -25,13 +25,6 @@ typedef MSW_builder::Morse_Smale_Witten_chain_complex  MSW_CC;
 
 int main(int argc, char *argv[]){
 
-  int n = 0;
-  int m = 0;
-  if(argc > 1)
-    n = atoi(argv[1]);
-  if(argc > 2)
-    m = atoi(argv[2]);
-
   std::cout << "Landscape is: " << std::endl;
   std::cout << "\\     _" << std::endl;
   std::cout << " \\   / \\   _             _" << std::endl;
@@ -92,20 +85,6 @@ int main(int argc, char *argv[]){
   std::cout << "Number of remaining minima / saddles: " << MSW.get_number_of_critical_vertices(0) << " / " << MSW.get_number_of_critical_vertices(1) << std::endl;
 
 
-  std::vector<std::vector<Vertex> > clusters;
-  MSW.get_sublevelsets(m, std::back_inserter(clusters));
-  for(unsigned i = 0; i < clusters.size(); i++)
-    {
-      std::cout << "Cluster:";
-      for(unsigned j = 0; j < clusters[i].size(); j++)
-	std::cout << " " << clusters[i][j];
-      std::cout << std::endl;
-    }
-
-  MSW_CC::Coalescence_forest forest;
-  MSW.build_coalescence_forest(forest, m);
-  std::cout << "Number of vertices / edges in forest: " << boost::num_vertices(forest) << " / " << boost::num_edges(forest) << std::endl;
-  
   std::ofstream out("forest.xml");
   boost::archive::xml_oarchive* xml_out = new boost::archive::xml_oarchive(out);
   *xml_out << boost::serialization::make_nvp("msw_cc", MSW);

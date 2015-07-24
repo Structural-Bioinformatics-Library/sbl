@@ -710,7 +710,7 @@ namespace SBL
 
 
       //-- run dijkstra for computing the shelling orders
-      std::vector<int> p;
+      std::vector<Dual_vertex> p;
       p.reserve(boost::num_vertices(G)); 
       p.resize(boost::num_vertices(G));
       std::vector<int> d;

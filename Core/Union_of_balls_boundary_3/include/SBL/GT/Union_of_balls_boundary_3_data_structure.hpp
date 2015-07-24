@@ -1187,7 +1187,6 @@ namespace SBL
     add_fake_vertex(void)
     {
       assert(this->m_Ac_ptr->number_of_vertices() > 0);
-      typename WeightedAlphaComplex3::Vertex_handle v = this->m_Ac_ptr->finite_vertices_begin();
       CGAL::Bbox_3 bbox(0, 0, 0, 1, 1, 1);
 
       for(typename WeightedAlphaComplex3::Finite_vertices_iterator 

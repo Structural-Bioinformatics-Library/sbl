@@ -16,7 +16,7 @@ if (GMP_in_cache)
 else()
 
   find_path(GMP_INCLUDE_DIR
-            NAMES mpfr.h
+            NAMES gmp.h
             HINTS ENV GMP_INC_DIR
                   ENV GMP_DIR
             PATH_SUFFIXES include

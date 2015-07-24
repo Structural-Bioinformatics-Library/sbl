@@ -30,7 +30,7 @@ public:
 
 
 
-typedef CADS::T_ANN_metric_space_LAESA<Distance> ANN;
+typedef SBL::CADS::T_ANN_metric_space_LAESA<Distance> ANN;
 
 int main( int argc, char **argv ){
 
