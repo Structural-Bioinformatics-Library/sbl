@@ -22,7 +22,7 @@
 //                 Tom Dreyfus <tom.dreyfus@inria.fr>
 //                
 //                
-#ifndef _SBL_CSB_GET_PARTICLE_DEFAULT_HPP__
+#ifndef _SBL_CSB_GET_PARTICLE_DEFAULT_HPP_
 #define _SBL_CSB_GET_PARTICLE_DEFAULT_HPP_
 
 /** \file Get_particle_default.hpp
