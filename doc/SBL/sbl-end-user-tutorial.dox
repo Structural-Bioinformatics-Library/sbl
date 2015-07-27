@@ -26,15 +26,15 @@ Note that it is assumed that the \SBL library was installed as
 specified in the \ref sbl-installation-guide.
 
 
-\section end-use-tuto-applis-run Programs Run
+\section end-use-tuto-applis-run Running Programs from the \SBL
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 In the following, we describe where are located the \SBL programs and
 the basic options that are common to all the \SBL programs.
 
-\subsection  end-use-tuto-applis-run-location Programs Location and Name
+\subsection  end-use-tuto-applis-location Programs: Location
 
-If the cmake variable SBL_APPLICATIONS was set to ON during the
+<p> If the cmake variable SBL_APPLICATIONS was set to ON during the
 installation, all the \SBL programs have been compiled and copied
 in the target bin directory. If no target was specified, the standard
 path is assumed (e.g /usr/bin) such that the \SBL programs are
@@ -42,128 +42,151 @@ automatically added to your path. If not, you can add the target bin
 directory to your path (i.e to add the path to your bin directory to
 the environment variable PATH).
 
-All programs in the \SBL start with the prefix <em>sbl-</em> such that
-you can visualize them in the shell using the completion. The name
-after <em>sbl-</em> corresponds to the generic name of the
-application: all the programs starting with this same prefix solve the
-same problem. For example \latex{\vorlumeET} and \latex{\vorlumeEP}
-compute the surface area and the volume of the input. The suffix
-indicates for which C++ model the program is made for (e.g
-<em>-txt</em> for a list of 3D balls in a plain text file, or
-<em>-pdb</em> for a molecule in a PDB file). For example, the program
-\latex{\intervorEABW} computes the interfaces between two partners
-mediated by water molecules (ABW) where the input is a family of atoms
-(atomic), while the program \latex{\intervorEIGAGW} computes the
-interfaces found in antibody-antigen complex mediated by water
+<p> In the \SBL, recall that an application is a package for end-users,
+providing programs solving a specific biophysical problem, using
+inputs of different kinds, yet carrying the same semantic.
+
+\subsection  end-use-tuto-applis-naming Programs: Naming Convention
+
+<p> Program names in the \SBL consists in three parts:
+
+\li First, the prefix <em>sbl-</em> allows one to easily locate all
+programs in a shell using the completion.
+
+\li Second, the name after <em>sbl-</em> corresponds to the generic
+name of the application: all the programs starting with this same
+prefix solve the same problem. For example \latex{\vorlumeET} and
+\latex{\vorlumeEP} compute the surface area and the volume of the
+input.
+
+\li Third, the suffix indicates for which C++ model (intuitively: data
+type, see \ref sbl-models for more details) the program is made for.
+For example,  <em>-txt</em> for a list of 3D balls in a plain text
+file, or <em>-pdb</em> for a molecule in a PDB file). For example, the
+program \latex{\intervorEABW} computes the interfaces between two
+partners mediated by water molecules (ABW) where the input is a family
+of atoms (atomic), while the program \latex{\intervorEIGAGW} computes
+the interfaces found in antibody-antigen complex mediated by water
 molecules (IGAgW) where the input is a family of atoms (atomic).
 
-\subsection end-use-tuto-applis-run-options General Options
+\subsection end-use-tuto-applis-run-options Programs: General Options
 
-All the \SBLA are based on \ref sbl-core-modules
-and use a set of common useful options. The first of them is
-the option <em>--help</em> that prints on the standard output the list
-of all options of the program. All the options are grouped by module,
-with two exceptions:
+All the programs use a workflow which consists of interconnected 
+\ref sbl-core-modules. These modules provide command-line options.
 
-\li General Options: it lists all the options that are not contextual
-and common to all programs,
+<p> The first and possibly most important option is
+<em>--help</em> that prints on the standard output the list of all
+options of the program. All the options are grouped by module, with
+two exceptions:
 
-\li Optional Modules: it lists tags for running modules that are
+\li General Options: lists all the options that are not contextual, 
+and that are also common to all programs,
+
+\li Optional Modules: lists tags for running modules that are
 optional, if any (an optional module will not be run by default).
 
-We now focus on the general options and describe their use:
+We now describe the general options common to all programs:
 
-\li <em>--workflow</em> : a tag that reports the workflow of this
-    application into a file in .dot format. Such a file is the input
-    of \Graphviz software, as explained in the section \ref
-    end-use-tuto-applis-post-graphviz : it will produce an image
-    containing the graph of the workflow. For example, generating the
-    JPEG image file example_workflow.jpg from the workflow dot file of
-    the program \latex{vorlumeEP} is done as follows --
-    see Fig. \ref fig-example-vorlume-workflow  for the output graph:
+\li <em>--workflow</em> : a tag triggering the dump of the workflow
+into a file in .dot format. Once fed to the \Graphviz software, as
+explained in the section \ref end-use-tuto-applis-post-graphviz, the
+user gets an image containing the graph of the workflow of the
+program. For example, generating the JPEG image file
+example_workflow.jpg from the workflow dot file of the program
+\latex{vorlumeEP} is done as follows -- see Fig. \ref
+fig-example-vorlume-workflow for the output graph:
 
 \verbatim
 > dot -Tjpg sbl-vorlume-pdb__workflow.dot -o example_workflow.jpg
 \endverbatim
 
-\li <em>--log</em> : a tag redirecting the standard output of the
-program on to a plain text file. The name of this file is always
+\li <em>--log</em> : a tag for redirecting the standard output of the
+program into a plain text file. The name of this file is always
 terminated by __log .
 
-\li <em>--verbose</em> : a tag for dumping the high level statistics
-associated to the different calculations and the details on the run of
-the program such as which module is currently running or the time
-spend in the calculations in a module. Usually, nothing is printed if
-the verbose tag is not set.
+\li <em>--verbose</em> : a tag to obtain various pieces of information
+(high level statistics associated to the different calculations,
+details on the run of the program and in particular the sequence of
+modules called and the time spent in each of them, ...)
+Usually, is verbose is off, the program is silent.
 
 \li <em>--colored-log</em> : a tag for coloring the log in the
-standard output, making it a lot more readable. Note that the
+standard output, making it much more  readable. Note that the
 coloration depends on the output and will work only on the standard
 output (e.g, it does not work with the option <em>--log</em>). The
 different steps of the application are shown in red, the statistics in
-green, and the report steps in blue.
+green, and the report for the various steps in blue.
 
 \li <em>--directory-output</em> \</path/to/output/directory\> : an
-option for indicating the directory that will contain the output files
-of the program. By default, it is the current directory. Note that
-the input path has to correspond to an existing directory.
+option for indicating the directory hosting the output files of the
+program. By default, it is the current directory. Note that the path
+given must correspond to an existing directory.
 
 \li <em>--output-prefix</em> [prefix] : an option for prefixing all
-the output files in a personalized manner. If not specified, all the
-output files will be prefixed only by the name of the
-program. However, when the same program is run multiple times,
-it could be necessary to identify to which run a file is
-associated. When using the option <em>--output-prefix</em> without any
-argument, a prefix composed by the name of the program and all
-options used that may change the calculations is automatically
-generated. If an input prefix is given, all the output files will be
-prefixed only by this input prefix. Note that if the input prefix is
-"IMPLICIT", the effect will be the same as using the option without
-any argument.
+the output files in a personalized manner and informative. If not
+specified, all the output files will be prefixed only by the name of
+the program. However, when the same program is run multiple times, it
+could be necessary to identify to which run a file is associated. When
+using the option <em>--output-prefix</em> without any argument, a
+prefix composed by the name of the program together with the options
+used is automatically generated. If an input prefix is given, all the
+output files will be prefixed only by this input prefix. Note that if
+the input prefix is "IMPLICIT", the effect will be the same as using
+the option without any argument.
 
 \li <em>--uid</em> : the option <em>--output-prefix</em> may be not
 enough for specifying a unique prefix for the files. For example, if a
-program has to be run several times with the exact same options, there
-is a risk that the output files will be overwritten. This option
-allows to add a suffix that uniquely identifies a run of a program. It
-is composed by the date and the time (at a millisecond scale) of the
-execution of the program.
+program has to be run several times with the exact same options
+(e.g. to assess the incidence of randomness), the output files will be
+overwritten. This option triggers the addition of a suffix that
+uniquely identifies a run of a program. It is composed by the date and
+the time (at a millisecond scale) of the execution of the program.
 
 \anchor fig-example-vorlume-workflow 
 
 \dotfile "sbl-vorlume-pdb__workflow.dot" 
 
-\section end-use-tuto-applis-post Visualization and Post-processing
+
+\section end-use-tuto-applis-post-process Post-processing and Analysis of Results
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
 
 Most of the programs from the \SBLA produce XML files and / or
 visualization files for standard software. This section shows how to
 process these files:
 
-\li in section \ref end-use-tuto-applis-post-PALSE for using
-\sbl_ref_package{PALSE} scripts for parsing XML files and reporting
-specific statistics,
-
-\li in section \ref end-use-tuto-applis-post-VMD and \ref
-end-use-tuto-applis-post-pymol for visualizing the 3D outputs of a
-program,
-
-\li in section \ref end-use-tuto-applis-post-graphviz for visualizing
-output graphs of a program.
-
-\subsection end-use-tuto-applis-post-PALSE PALSE (XML easy parsing)
-\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
-
-The XML output files of the \SBL programs can be parsed easily using
-the package \sbl_ref_package{PALSE} : it is a python package for
-loading XML files having the same hierarchy of tags, and collecting
-selected data with the possibility to use some graphical and
-statistical tools (2D plots, histograms, etc...). Using
-\sbl_ref_package{PALSE} reduces a possibly long python script for
-analyzing the results to few lines.
+<p> The XML output files of the \SBL programs can be parsed easily using
+the package \sbl_ref_package{PALSE}, which provides python functions
+to load XML files having the same hierarchy of tags, collect selected
+data with the possibility to use some graphical and/or statistical
+tools (2D plots, histograms, etc...). Using \sbl_ref_package{PALSE}
+reduces a possibly long python script for analyzing the results to few
+lines.
 
 A description of the package and an explanation on how to use it is
 provided in the user manual of \sbl_ref_package{PALSE}.
+
+
+\section end-use-tuto-applis-visu Visualization
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+In the following, we comment on various visualization facilities:
+
+\li VMD and pymol, used to visualize molecules and various geometric
+representations (sections \ref end-use-tuto-applis-post-VMD and \ref
+end-use-tuto-applis-post-pymol)
+
+\li graphviz, which is used to visualize output graphs of a program
+ (section \ref end-use-tuto-applis-post-graphviz)
+
+\subsection end-use-tuto-visu-gen Generalities
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+
+\fc{explain here the generic features: loading molecules or geometric objects created
+by our programs; then, in the 2 subsections below, give the instantiations for vmd and pymol}
+
+
 
 \subsection end-use-tuto-applis-post-VMD VMD (Visual Molecular Dynamics)
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
@@ -174,7 +197,9 @@ collections of atoms extracted from PDB files, or geometric
 constructions related to the particular problem being solved
 (molecular interfaces, binding patches, coarse-grain approximations,
 etc). The vizualisation state format of \VMD is used for storing the
-output. Note that two categories of objects are printed in a \VMD
+output.
+
+<p> Note that two categories of objects are printed in a \VMD
 output file:
 
 \li objects containing atoms directly loaded from a PDB file. These objects are amenable
@@ -183,8 +208,8 @@ to the usual coloring and selection mechanisms provided by \VMD .
 \li objects containing simple primitives (balls, line segments,
 polygons, etc) provided by \VMD .
 
-Note that in representing atoms with balls, several sets of radii may
-be used:
+<p> Note also that in representing atoms with balls, several sets of radii
+may be used:
 
 \li van der Waals radii provided by \VMD (based on the element type);
 
@@ -201,6 +226,8 @@ visualized, upon being viewed identified by an application such as
 \sfmintervor or \sfmpatchencoding. The visualization instructions dumped by a
 program (from \sfmintervor or \sfmpatchencoding) into the \VMD file to be loaded by
 <em> Load state</em>, are as follows:
+
+\fc{3.1 and stuff: too detailed; we are in a user}
 
 \verbatim
 set sel [atomselect top "name CA"]
@@ -219,17 +246,22 @@ The \SBL library also provides a number of plugins for \VMD that can
 be automatically installed as specified in section \ref
 install-advanced-vmd . Two important plugins are:
 
-\li Fast Load : upload visualization state files a lot faster than the
-load option. This is mandatory for the output \VMD files from programs
-of the \SBL library that may be very long to be
-uploaded.
+\li Fast Load : a plugin to load visualization state files faster than with the 
+load option. This is mandatory for the output \VMD files created by
+programs of the  \SBL, which typically contains detailed geometric descriptors.
 
-\li Atomic Group Radii : modify the radii of the atoms of the current
-molecule. The \SBL library use specific radii for the atoms: if
-default radii are used, this plugin set by default the same radii,
-otherwise it uploads new radii from a given file. It is also possible
-to add a constant value to all radii, e.g 1.4 \sbl_eql{\AA} for the
-SAS model.
+\fc{below: link to files with the group radii etc?}
+
+\fc{default = radii of VMD or our group radii?}
+
+\li Atomic Group Radii : a plugin to modify the radii of the atoms of
+the current VMD molecule. To see why, recall that \SBL library use
+specific radii for the atoms, in particular so-called group radii.
+
+default = ???
+
+It is also possible to add a constant value to all radii, e.g 1.4
+\sbl_eql{\AA} for the SAS model.
 
 
 \subsection end-use-tuto-applis-post-pymol PyMOL (Python Based Molecular Visualization System)
