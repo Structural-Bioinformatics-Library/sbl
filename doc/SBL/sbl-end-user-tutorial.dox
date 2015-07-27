@@ -220,15 +220,46 @@ Most of the programs from the \SBLA produce visualization files for
 standard software. In the following, we comment on various
 visualization facilities:
 
-\li VMD and pymol, used to visualize molecules and various geometric
-representations (sections \ref end-user-tuto-applis-post-VMD and \ref
-end-user-tuto-applis-post-pymol)
+\li Molecular visualization softwares, as \VMD and \PyMOL , used to
+visualize molecules and various geometric representations -- see
+section \ref end-user-tuto-applis-mol-visu .
 
 \li graphviz, which is used to visualize output graphs of a program
  (section \ref end-user-tuto-applis-post-graphviz)
 
-\subsection end-user-tuto-visu-gen Generalities
+\subsection end-user-tuto-applis-mol-visu Molecular Visualization Softwares
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+\subsubsection end-user-tuto-visu-gen Generalities
+\sbl_comment{%%iii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+The visualization softwares are used to visualize various output
+results, be they collections of atoms extracted from PDB files, or
+geometric constructions related to the particular problem being solved
+(molecular interfaces, binding patches, coarse-grain approximations,
+etc). When a calculation leads to an output result that can be
+visualized, an option containing the keyword <em>drawer</em> is
+available. Such an option can be set to none (no output), vmd (\VMD)
+or pymol (\PyMOL). Since visualization files may be heavy, those
+options are set to none by default. If set to one of the available
+file formats, a visualization file of the corresponding format will be
+produced when reporting the results.
+
+When visualizing the results using a visualization software, two kind
+of objects fundamentally different may be seen:
+
+\li the selection of atoms of the input molecule(s), requiring a
+preloaded molecule in the visualization software from which the
+selection is performed,
+
+\li the geometric objects created during the run of the program,
+requiring that the visualization software creates new objects rather
+than selecting existing ones.
+
+While the selections are dynamical (once it is loaded, a user can
+modify the selection), the geometric objects are static (once it is
+loaded, the geometric objects cannot be modified).
+
 
 
 \fc{explain here the generic features: loading molecules or geometric objects created
@@ -236,114 +267,41 @@ by our programs; then, in the 2 subsections below, give the instantiations for v
 
 
 
-\subsection end-user-tuto-applis-post-VMD VMD (Visual Molecular Dynamics)
-\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+\subsubsection end-user-tuto-applis-post-VMD VMD (Visual Molecular Dynamics)
+\sbl_comment{%%iii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-
-The program \VMD is used to visualize various output results, be they
-collections of atoms extracted from PDB files, or geometric
-constructions related to the particular problem being solved
-(molecular interfaces, binding patches, coarse-grain approximations,
-etc). The vizualisation state format of \VMD is used for storing the
-output.
-
-<p> Note that two categories of objects are printed in a \VMD
-output file:
-
-\li objects containing atoms directly loaded from a PDB file. These objects are amenable
-to the usual coloring and selection mechanisms provided by \VMD .
-
-\li objects containing simple primitives (balls, line segments,
-polygons, etc) provided by \VMD .
-
-<p> Note also that in representing atoms with balls, several sets of radii
-may be used:
-
-\li van der Waals radii provided by \VMD (based on the element type);
-
-\li group radii,   as defined in section  \ref def-atomic-radii;
-
-\li expanded group radii used to represent solvent accessible models, 
-as defined in section \ref def-SAS-model.
-
-
-This multiplicity of choices imposes a specific processing to
-visualize an atom in its expanded solvent accessible
-representation. Consider for example \sbl_eql{C_{\alpha}} carbons to be
-visualized, upon being viewed identified by an application such as
-\sfmintervor or \sfmpatchencoding. The visualization instructions dumped by a
-program (from \sfmintervor or \sfmpatchencoding) into the \VMD file to be loaded by
-<em> Load state</em>, are as follows:
-
-\fc{3.1 and stuff: too detailed; we are in a user}
-
-\verbatim
-set sel [atomselect top "name CA"]
-$sel set radius 3.1
-\endverbatim
-
-The first line creates a selection with the proper atoms. The second
-one sets the proper radius, by adding the radius of a water probe to
-the group radius of a \sbl_eql{C_{\alpha}} atom. Note that this latter
-radius comes from the program itself (to be precise, from the
-package \sbl_ref_package{ParticleAnnotator}), rather than from \VMD .
-
-\toblue{check the following}
-
-The \SBL library also provides a number of plugins for \VMD that can
-be automatically installed as specified in section \ref
+\VMD is a molecular visualization program for displaying molecules
+using 3-D graphics. In addition to the visualization files in \VMD
+format, the \SBL library also provides a number of plugins for \VMD
+that can be automatically installed as specified in section \ref
 install-advanced-vmd . Two important plugins are:
 
 \li Fast Load : a plugin to load visualization state files faster than with the 
 load option. This is mandatory for the output \VMD files created by
 programs of the  \SBL, which typically contains detailed geometric descriptors.
 
-\fc{below: link to files with the group radii etc?}
-
-\fc{default = radii of VMD or our group radii?}
-
 \li Atomic Group Radii : a plugin to modify the radii of the atoms of
 the current VMD molecule. To see why, recall that \SBL library use
-specific radii for the atoms, in particular so-called group radii.
+specific radii for the atoms, in particular so-called group radii. If
+no particular group radii is specified, the default one used in the
+\SBL is used, that may be different from the one used in \VMD (see the
+class
+SBL::Models::T_Radius_annotator_for_particles_with_annotated_name for
+more details on the default group radii in the \SBL). It is also
+possible to add a constant value to all radii, e.g 1.4 \sbl_eql{\AA}
+for the SAS model.
 
-default = ???
 
-It is also possible to add a constant value to all radii, e.g 1.4
-\sbl_eql{\AA} for the SAS model.
-
-
-\subsection end-user-tuto-applis-post-pymol PyMOL (Python Based Molecular Visualization System)
-\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+\subsubsection end-user-tuto-applis-post-pymol PyMOL (Python Based Molecular Visualization System)
+\sbl_comment{%%iii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 \todo the code is not yet prepared
 
 The program \PyMOL is a molecular visualization system on an
 open-source foundation.  See <a
 href="http://pymol.sourceforge.net/newman/user/toc.html/"> PyMOL user
-manuals </a> for more details.
-
-\sbl_begin{blue} Usually, one can choose in between \VMD or \PyMOL for
-the output format of visualization files, and both are used in the
-same way. The visualization files for \PyMOL are python scripts that
-can be run directly from \PyMOL. As mentioned in the section \ref
-end-user-tuto-applis-post-VMD, the radii of the atoms may be adjusted,
-depending on the program. In \PyMOL, this action corresponds to
-make a selection of all the atoms sharing the same radius, and to set
-to the new radius associated to the selection:
-
-\verbatim
-cmd.select('sele', "element C and name CA")
-cmd.alter('sele', "vdw=3.1")
-cmd.rebuild()
-cmd.delete('sele')
-\endverbatim
-
-The first line creates a selection with the proper atoms. The second
-one sets the proper radius, by adding the radius of a water probe to
-the group radius of a \sbl_eql{C_{\alpha}} atom. The third operation
-rebuilds the visual objects so as to see the spheres with the new
-radii, and the last operation removes the selection.
-\sbl_end{blue} 
+manuals </a> for more details. The visualization files for \PyMOL are
+python scripts that can be run directly from \PyMOL .
 
 \subsection end-user-tuto-applis-post-graphviz Graphviz (Graph visualization)
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
