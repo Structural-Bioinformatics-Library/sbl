@@ -95,19 +95,15 @@ class PDB_complex_to_unbound_partners_matcher(object):
             sys.stderr.write("PDB_complex_to_unbound_partners_matcher::_write_best_matchings(): Exception raised < %s >\n\n" % e)
 
 
-    def _write_one_to_one_matchings(self, bound_chain, unbound_chain, out_dir, prefix):
-        # DEBUG
-        print(os.getcwd())
-        
+    def _write_one_to_one_matchings(self, bound_chain, unbound_chain, out_dir, prefix, cleanup=True):       
         if not os.path.isdir(out_dir):
             os.makedirs(out_dir)
+        if not os.path.isdir(self._tmp_out_dir):
+            os.mkdir(self._tmp_out_dir)
         # run external programs in the result directory
-        # anchor = os.getcwd()
-        # os.chdir(out_dir)
+        anchor = os.getcwd()
+        os.chdir(self._tmp_out_dir)
 
-        # DEBUG
-        print(os.getcwd())
-        
         command = " ".join([self._pdb_sequence_alignment_executable_path, 
                             "-f", self._bound_pdb_file_path, 
                             "-f", self._unbound_pdb_file_path,
@@ -121,20 +117,20 @@ class PDB_complex_to_unbound_partners_matcher(object):
                             "--model-number2", str(self._model_number2)])
         # DEBUG
         print("PDB_complex_to_unbound_partners_matcher::_write_one_to_one_matchings(): Running < %s >\n\n" % command)
-        subprocess.check_call(command, shell=True)
+        try:
+            subprocess.check_call(command, shell=True)
+        except subprocess.CalledProcessError as e:
+            os.chdir(anchor)
+            raise e
         print("PDB_complex_to_unbound_partners_matcher::_write_one_to_one_matchings(): Done < %s >\n\n" % command)
-        # os.chdir(anchor)
-
-        # DEBUG
-        print(os.getcwd())
-
-    def _write_best_matchings(self):
-        # DEBUG
-        print(os.getcwd())
+        os.chdir(anchor)
+        if cleanup:
+            shutil.rmtree(self._tmp_out_dir)
         
+    def _write_best_matchings(self):
         # which chains have already been matched
         used_complex_chains = set()
-        if not os.path.isdir("_tmp_matchings_dir"):
+        if not os.path.isdir(self._tmp_out_dir):
             os.mkdir(self._tmp_out_dir)
         #
         # try all combinations of chains
@@ -145,10 +141,7 @@ class PDB_complex_to_unbound_partners_matcher(object):
                 tmp_fprefix = self._tmp_out_dir + "/" + tmp_prefix
                 tmp_fpath = tmp_fprefix + self._atom_matchings_file_suffix
 
-                self._write_one_to_one_matchings(bound_chain, unbound_chain, self._tmp_out_dir, tmp_prefix)
-
-                # DEBUG
-                print(os.getcwd())
+                self._write_one_to_one_matchings(bound_chain, unbound_chain, self._tmp_out_dir, tmp_prefix, False)
 
                 # get the identity between the chains
                 with open(tmp_fpath) as fh:
