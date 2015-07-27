@@ -91,7 +91,7 @@ balls used.
 
 \li \latex{\ballcovorEA} (\b A for amino-acids) The coarse-graining is carried
    out separately on each amino acid of the molecular geometric model
-   \sbl_eql{S}. The \toblue{returned} CG model \sbl_old{return} is the union of these local CG
+   \sbl_eql{S}. The \toblue{returned} CG model \old{return} is the union of these local CG
    models. 
 
 
@@ -177,7 +177,7 @@ Illustrations on a protein complex consisting of 9060 atoms (PDB id:
 \tored{Romain: why in the other hand ?}
 
 In this package, we provide a general (and optimal) solution to
-problem \ref pb-inner-coverering . \sbl_old{On the other hand} \toblue{However}, we only address
+problem \ref pb-inner-coverering . \old{On the other hand} \toblue{However}, we only address
 the design of concentric outer and interpolated approximations.  The
 reason for doing so is twofold.  \sbl_comment{%%} First, defining an outer
 approximation by growing the balls of an inner approximation defines a
@@ -369,7 +369,7 @@ covering of \sbl_eql{\domainO}, that is, one has \sbl_eql{\domainO =
 \li The algorithm consists of iteratively selecting from
 \sbl_eql{\calC} the ball providing the best volume increment --- a
 selection done using a priority queue -- see package
-\sbl_ref_package{Greedy_selection}. Upon selecting \toblue{a} ball \sbl_old{say}
+\sbl_ref_package{Greedy_selection}. Upon selecting \toblue{a} ball \old{say}
 \sbl_eql{B_i}, we recompute the volume increments of the remaining
 candidate balls intersecting \sbl_eql{B_i}.
 
@@ -379,7 +379,7 @@ candidate balls intersecting \sbl_eql{B_i}.
 Computing the volume of a union of balls is a difficult problem, from
 a combinatorial, but also numerical standpoint---inverse
 trigonometric functions are involved. We use our certified algorithm
-\cite ckl-cvub-11 which returns an interval \sbl_old{certified} \toblue{guarenteed} to contain
+\cite ckl-cvub-11 which returns an interval \old{certified} \toblue{guarenteed} to contain
 the exact volume -- see package \sbl_ref_package{Union_of_balls_surface_volume_3}.
 \sbl_end{remark}
 
@@ -406,7 +406,7 @@ volume increment needs to be recomputed.
 
 More precisely:
 
-\li Step 0. Upon selecting a ball, \sbl_old{and the candidate balls
+\li Step 0. Upon selecting a ball, \old{and the candidate balls
 not selected yet and intersecting} \toblue{the candidate balls which
 are yet to be selected that intersect} that ball are tagged as
 obsolete.
@@ -415,7 +415,7 @@ obsolete.
 volume if it is obsolete. 
 
 \li Step 2. If this ball still yields the best increment, it gets
-selected,\sbl_old{and the candidate balls not selected yet and
+selected,\old{and the candidate balls not selected yet and
 intersecting} \toblue{the candidate balls which are yet to be selected
 that intersect}that ball are tagged as obsolete.
 

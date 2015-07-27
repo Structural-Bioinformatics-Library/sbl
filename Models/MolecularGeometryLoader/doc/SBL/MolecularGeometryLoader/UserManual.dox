@@ -75,7 +75,7 @@ x_2 y_2 z_2 r_2
 
 As exposed in section \ref sec-MolecularGeometryLoader-introduction,
 the \SBL relies on two types of molecular geometric models, each type being
-used in a group of \SBLA:
+used in a group of \SBLA :
 
 \li \ref sec-SFM are used in applications of the group
 \ref sbl-applications-sfm,
