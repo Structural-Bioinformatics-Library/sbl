@@ -1,4 +1,4 @@
-Running:  sbl-bif-chains-atomic.exe -f data/1vfb.pdb -v -o -l -d results
+Running:  sbl-bif-chainsW-atomic.exe -f data/1vfb.pdb -v -o -l -d results
 
 Particle Annotator
 Statistics:

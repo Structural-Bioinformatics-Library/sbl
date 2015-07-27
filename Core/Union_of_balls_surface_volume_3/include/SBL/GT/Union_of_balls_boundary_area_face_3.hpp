@@ -503,8 +503,7 @@ namespace SBL
 	this->m_boundary.template get_supporting_sphere<TempSphericalKernel>(h->face());
       typename TempSphericalKernel::Sphere_3 S_2 = 
 	this->m_boundary.template get_supporting_sphere<TempSphericalKernel>(h->opposite()->face());
-
-      CGAL::Uncertain<typename TempSphericalKernel::FT> d = (C.center() - S_1.center()) * (C.center() - S_2.center());
+    
       //if centers of spheres are on both sides of the plane containing the intersection circle, it is false.
       if((C.center() - S_1.center()) * (C.center() - S_2.center()) < 0)
 	return false;

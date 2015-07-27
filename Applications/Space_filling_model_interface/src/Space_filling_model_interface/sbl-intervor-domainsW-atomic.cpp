@@ -1,4 +1,4 @@
-//! \sbl_add_program_to_Applications{sbl-intervor-domains-atomic.exe, Provide statistics on molecular interfaces with loaded labels from a file, Space_filling_model_interface}
+//! \sbl_add_program_to_Applications{sbl-intervor-domainsW-atomic.exe, Provide statistics on molecular interfaces with loaded labels from a file, Space_filling_model_interface}
 
 #include <SBL/Models/Atom_with_flat_info_and_annotations_traits.hpp>
 #include <SBL/Models/Domain_label_traits.hpp>
@@ -22,7 +22,7 @@ typedef T_Space_filling_model_interface_workflow<Traits>                    Work
 
 int main(int argc, char *argv[])
 {
-  Workflow workflow("sbl-intervor-domains-atomic", "");
+  Workflow workflow("sbl-intervor-domainsW-atomic", "");
   workflow.start(argc, argv);
 
   return 0;
