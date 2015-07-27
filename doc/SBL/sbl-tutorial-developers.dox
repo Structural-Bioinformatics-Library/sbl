@@ -277,7 +277,7 @@ adding a radius to an atom, one should use the class
 SBL::Models::T_Atom_with_flat_info_and_annotations_traits that adds to the
 atom an annotated name and an annotated radius. In practice, the class
 SBL::Models::T_Atom_with_flat_info_and_annotations_traits inherits from
-the class SBL::Models::T_Atom_with_flat_info_traits and redefine
+the class SBL::Models::T_Atom_with_flat_info_traits and redefines
 some types related to the atom.
 
 All the requirements of a C++ concept is described in the user manual of
