@@ -1,10 +1,3 @@
-#This modules tries to find SBL
-# Once done this will define
-#
-#  SBL_FOUND - Set to true when SBL is found.
-#  SBL_USE_FILE - CMake file to use SBL.
-# 
-
 #If Win32, forbids the use of some packages(like Hierarchical Serialization)
 if(${WIN32} OR ${WIN64})
     add_definitions(-DWINDOWS_PLATFORM)

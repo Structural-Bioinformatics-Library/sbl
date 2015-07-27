@@ -88,10 +88,13 @@ that requires only the \SBL library. If the files are not in the standard
 path, it is possible to indicate the directories that contain them
 using the cmake variable <em>CMAKE_MODULE_PATH</em>.
 
+\toblue{The following example shows the file <em>SBL_UseGMP.cmake</em>
+for using the \GMP library within the SBL:
 
-\fc{put a simple example here; the text below explains the details}
+\include "SBL_UseGMP.cmake"
+}
 
-<p> If one wishes to to use his/her own libraries, or libraries that
+<p> If one wishes to use his/her own libraries, or libraries that
 were not previously used with the \SBL , the following steps are
 required:
 
@@ -123,8 +126,6 @@ without duplicating the configuration code.
 
 \subsection devel-with-sbl-compile-find Finding SBL location 
 
-\fc{here too: exple missing}
-
 In order to find the location of the \SBL library, the cmake
 method <em>find_package</em> is used: this method looks for a
 <em>SBLConfig.cmake</em> file (or possibly a <em>FindSBL.cmake</em>
@@ -133,6 +134,12 @@ devel-with-sbl-compile-libs , if your library is not in a standard
 path, the cmake variable <em>CMAKE_MODULE_PATH</em> lists all the
 directories where <a href="http://www.cmake.org/">CMake</a> should
 look for these files.
+
+\toblue{The following example is the <em>SBLConfig.cmake</em> file
+implemented in the library for finding all the cmake configuration
+files relted to the \SBL:}
+
+\include "SBLConfig.cmake"
 
 When found, this file is processed and a cmake variable
 <em>SBL_FOUND</em> is created and set to <em>ON</em>, indicating that
@@ -172,6 +179,10 @@ typedefs warning) if compiling in debug mode,
 cmake variable <em>BUILD_STATIC_TYPE</em> was defined and set to
 <em>ON</em>.
 
+All this operations are done in  <em>cmake/Modules/UseSBL.cmake</em>:
+
+\include "UseSBL.cmake"
+
 \subsection devel-with-sbl-compile-create Creating a program
 
 
@@ -193,7 +204,9 @@ source file, and the extension <em>.exe</em>. It is also in this
 method that all the libraries listed in <em>SBL_USE_LIBS</em> (or the
 flags in <em>SBL_COMMON_LIBS</em>) are linked.
 
-These methods are defined in the file <em>cmake/Modules/SBL_CreateSBLProgram.cmake</em>
+These methods are defined in the file <em>cmake/Modules/SBL_CreateSBLProgram.cmake</em>:
+
+\include "SBL_CreateSBLProgram.cmake"
 
 
 \section devel-with-sbl-models Creating one's programs based on existing Applications
@@ -243,37 +256,7 @@ Here is an example of a program for the \sfmintervor application that
 computes the interfaces in a binary complex made of atoms, each atom
 being annotated with a name and a radius:
 
-\verbatim
-#include <SBL/Models/Atom_with_flat_info_and_annotations_traits.hpp>
-#include <SBL/Models/AB_label_traits.hpp>
-#include <SBL/Models/Water_label_traits.hpp>
-
-#include "Space_filling_model_interface_traits.hpp"
-#include "Space_filling_model_interface_workflow.hpp"
-
-typedef SBL::Models::Atom_with_flat_info_and_annotations_traits_epick              Particle_traits_base;
-typedef SBL::Models::AB_label_traits                                       Partner_labels_traits;
-typedef SBL::Models::Water_label_traits                                    Mediator_labels_traits;
-typedef Particle_traits_base::Atom_with_flat_infos_builder                        Particles_builder;
-typedef Particle_traits_base::Annotator_default                            Annotations_loader;
-
-typedef T_Space_filling_model_interface_traits<Annotations_loader,
-					       Particle_traits_base,
-					       Particles_builder,
-					       Partner_labels_traits,
-					       Mediator_labels_traits>      Traits;
-
-
-typedef T_Space_filling_model_interface_workflow<Traits>                    Workflow;
-
-int main(int argc, char *argv[])
-{
-  Workflow workflow("sbl-intervor-ABW-atomic", "");
-  workflow.start(argc, argv);
-
-  return 0;
-}
-\endverbatim
+\include "Space_filling_model_interface/sbl-intervor-ABW-atomic.cpp"
 
 To use this with different C++ models, it is sufficient to replace the
 corresponding C++ model of interest when instantiating the Traits
@@ -288,13 +271,13 @@ Developing a C++ model consists of developing a C++ class that follows a C++
 concept described in one of the packages in \SBLM . For example, the
 C++ concept \sbl_ref_package{ParticleTraits} defines types defining a
 particle. A C++ model of this C++ concept is the class
-SBL::Models::Atom_with_flat_info_traits_epick, that represents an atom
+SBL::Models::T_Atom_with_flat_info_traits, that represents an atom
 where the coordinates are represented with double number type. For
 adding a radius to an atom, one should use the class
-SBL::Models::Atom_with_flat_info_and_annotations_traits_epick that adds to the
+SBL::Models::T_Atom_with_flat_info_and_annotations_traits that adds to the
 atom an annotated name and an annotated radius. In practice, the class
-SBL::Models::Atom_with_flat_info_and_annotations_traits_epick inherits from
-the class SBL::Models::Atom_with_flat_info_traits_epick and redefine
+SBL::Models::T_Atom_with_flat_info_and_annotations_traits inherits from
+the class SBL::Models::T_Atom_with_flat_info_traits and redefine
 some types related to the atom.
 
 All the requirements of a C++ concept is described in the user manual of
@@ -306,13 +289,11 @@ corresponding package in \SBLM.
 
 \section devel-with-sbl-workflow Creating Workflow, Modules and Loaders
 
-\fc{ref to workflow class: user manual ideally?}
-
-
 	    
-All \SBL applications are designed with a workflow class (see
-\sbl_ref_package{Workflow_builder}). Such as class registers modules
-and loaders, and links them in a directed graph describing the flow of
+All \SBL applications are designed with a workflow class (see class
+SBL::Modules::Module_based_workflow in package
+\sbl_ref_package{Module_base}). Such as class registers modules and
+loaders, and links them in a directed graph describing the flow of
 calculations along the run process.  The main class to use is the
 class SBL::Modules::Module_based_workflow , which offers all the
 functionalities to create and manage the previous graph.
