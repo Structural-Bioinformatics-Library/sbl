@@ -177,7 +177,7 @@ cmake variable <em>BUILD_STATIC_TYPE</em> was defined and set to
 
 We provide two methods for creating a program using the \SBL
 library--see also illustrations in section \ref
-devel-with-sbl-compile:
+devel-with-sbl-compile :
 
 \li <em>create_sbl_program</em> : takes at least one argument, that
 is the name of the main source file (<em>.cpp</em>) without extension;
