@@ -324,7 +324,7 @@ Three categories of output files are created from the last command line:
 
 \li two xml files representing the atom shelling trees for partner A and for partner B.
 
-\li two input files for Graphviz (see section \ref end-use-tuto-applis-post-graphviz) so as
+\li two input files for Graphviz (see section \ref end-user-tuto-applis-post-graphviz) so as
 to visualize the atom shelling trees. For the cases where Graphviz is
 not installed, the option <em> --eps-format </em> tells the program to
 also dump encapsulated postscript (eps) files.

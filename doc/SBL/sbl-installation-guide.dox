@@ -292,7 +292,7 @@ should be done locally for the desired examples or tests.
 \subsection install-advanced-vmd Installing VMD Plugins
 
 The \SBL library provides \VMD plugins for visualizing the output of
-the programs (see section \ref end-use-tuto-applis-post-VMD for more
+the programs (see section \ref end-user-tuto-applis-post-VMD for more
 details). It is possible to automatically install the \VMD plugins by
 using cmake variable SBL_VMD_PLUGINS as the path to the root directory
 of \VMD :
