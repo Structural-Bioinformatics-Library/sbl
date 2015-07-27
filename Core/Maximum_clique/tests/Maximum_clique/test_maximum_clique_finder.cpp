@@ -8,7 +8,7 @@ typedef boost::graph_traits<Graph>::vertex_descriptor Vertex;
 typedef SBL::CADS::T_Maximum_clique_finder<Graph> Finder;
 
 /*
- * From file data/graph_edges.txt:
+ * from file data/graph_edges.txt:
  * this creates the following graph, and test max clique on it
  *
  *  (0)       (1)
