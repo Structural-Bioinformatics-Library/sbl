@@ -1977,6 +1977,8 @@ ALIASES                += "MPFI{1}=<a href="http://perso.ens-lyon.fr/nathalie.re
 ALIASES                += "MPFI=\MPFI{MPFI}"
 ALIASES                += "Eigen{1}= <a href="http://eigen.tuxfamily.org/index.php?title=Main_Page">\1</a>"
 ALIASES                += "Eigen=\Eigen{Eigen}"
+ALIASES                += "git{1}=<a href="https://git-scm.com/">\1</a>"
+ALIASES                += "git=\git{Git}"
 ALIASES                += "Graphviz{1}=<a href="http://www.graphviz.org/">\1</a>"
 ALIASES                += "Graphviz=\Graphviz{Graphviz}"
 ALIASES                += "VMD{1}=<a href=\"http://www.ks.uiuc.edu/Research/vmd\">\1</a>"

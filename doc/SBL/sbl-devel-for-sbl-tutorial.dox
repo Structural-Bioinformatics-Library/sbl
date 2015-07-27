@@ -171,7 +171,7 @@ template parameter is set as that of a C++ concept.
 \section devel-for-sbl-lib-architecture Library Architecture
 
 Three architectures i.e. hierarchies of directories are actually used
-for \SBL, as shown on Fig, \sbl_ref{fig-sbl-architecture}:
+for \SBL, as shown on Fig, \sbl_ref{fig-sbl-architecture} :
 
 \li the <b>internal architecture</b> refers to the library for
 developers partitioned into packages, available as a read-only \git
