@@ -20,7 +20,7 @@ run_alignment(std::vector<std::string> &sequences)
   std::stringstream params_ss;
   params_ss << " -gapopen "    <<  this->gapopen    << 
                " -gapextend "  <<  this->gapextend  << 
-               " -outfile "    <<  this->output_alignment_path << 
+               " -outfile "    <<  this->output_alignment_file_path << 
                " -aformat_outfile markx10 -aglobal_outfile ";
 
   if (this->score_matrix_path != "default")
@@ -33,13 +33,14 @@ run_alignment(std::vector<std::string> &sequences)
   this->clean_temporary_files();
   // clean previous temporary alignment files to make sure we do not
   // use those of an older run
-  // std::remove(this->output_alignment_path.c_str());
+  // std::remove(this->output_alignment_file_path.c_str());
 
   // create the sequence files
   for (unsigned i = 0; i < 2; i++)
     {
       std::stringstream ss;
-      ss << this->tmp_sequence_file_prefix << i << this->tmp_sequence_file_extension;
+      ss << this->tmp_sequence_file_prefix
+	 << i << this->tmp_sequence_file_extension;
       std::string fname = ss.str();
       // delete previous temporary sequence files  to make sure we do not
       // use those of an older run
@@ -56,20 +57,20 @@ run_alignment(std::vector<std::string> &sequences)
 		      " -bsequence " + tmp_fnames[1] + 
 		      params);
   // DEBUG
-  // std::cerr << "Emboss_needle_alignment_wrapper::run_alignment(): Running < " << command << " >" << std::endl;
+  std::cerr << "Emboss_needle_alignment_wrapper::run_alignment(): Running < " << command << " >" << std::endl;
   // run the commands line
   // DEBUG
   // std::cout <<"PATH:::::::::::::::::::: " << boost::filesystem::current_path() << std::endl;
   system(command.c_str());
   // DEBUG
-  // std::cerr << "Emboss_needle_alignment_wrapper::run_alignment(): Done < " << command << " >" << std::endl << std::endl;
+  std::cerr << "Emboss_needle_alignment_wrapper::run_alignment(): Done < " << command << " >" << std::endl << std::endl;
 }
 
 void
 Emboss_needle_alignment_wrapper::
 clean_temporary_files(void)
 {
-  std::remove(this->output_alignment_path.c_str());
+  std::remove(this->output_alignment_file_path.c_str());
   for (unsigned i = 0; i < 2 ; i++)
     {
       std::stringstream ss;
