@@ -102,7 +102,6 @@ one sets the proper radius, by adding the radius of a water probe to
 the group radius of a \sbl_eql{C_{\alpha}} atom. The third operation
 rebuilds the visual objects so as to see the spheres with the new
 radii, and the last operation removes the selection.
-\sbl_end{blue} 
 
 
 \sbl_end_package_user_manual{Molecular_drawers}
