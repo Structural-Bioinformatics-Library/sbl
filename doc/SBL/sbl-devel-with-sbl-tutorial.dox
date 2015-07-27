@@ -9,23 +9,27 @@
 
 \section devel-with-sbl-intro Introduction
 
-This tutorial aims to help developers for programming using the \SBL
-library. Each section focus on a particular task:
+As seen from Fig.  \ref fig-intro-sbl-architecture , the \SBL is a
+library providing various resources for developers. The goal of this
+tutorial is to help developers willing to develop programs based on
+the \SBL library. In the following, each section focuses on a
+particular task:
 
--- in section \ref devel-with-sbl-compile : compiling a program that uses the \SBL library,
+-- in section \ref devel-with-sbl-compile : compiling a program using the \SBL library,
 
 -- in section \ref devel-with-sbl-models : using the existing \SBLA with different \SBLM, or user-defined \SBLM ,
 
--- in section \ref devel-with-sbl-workflow : creating its own application using the \ref sbl-core-modules framework.
+-- in section \ref devel-with-sbl-workflow : creating an application using the \ref sbl-core-modules framework.
 
 \section devel-with-sbl-compile Compiling with SBL
 
-As mentioned in the \ref sbl-installation-guide , we use <a
-href="http://www.cmake.org/">CMake</a> for compiling programs based on
-the \SBL library : it works with a configuration file called
-<em>CMakeLists.txt</em> that creates the make file required for
-compiling all the programs configured in the <em>CMakeLists.txt</em>
-file. Here is an example configuration file:
+As mentioned in the \ref sbl-installation-guide , <a
+href="http://www.cmake.org/">CMake</a> is used to compile programs based on
+the \SBL library. CMake uses a configuration file called
+<em>CMakeLists.txt</em>, from which the makefile monitoring the
+compilation of individual targets is created.  Here is an example
+configuration file used to compile files found in the standard
+distribution:
 
 \include "Alpha_complex_of_molecular_model/CMakeLists.txt"
 
@@ -35,36 +39,38 @@ The different functions used in the <em>CMakeLists.txt</em> file are:
 cmake_minimum_required(VERSION 2.6)
 \endverbatim
 
-It checks that the current version of <a href="http://www.cmake.org/">CMake</a> is at least 2.6.
+This function checks whether the current version
+of <a href="http://www.cmake.org/">CMake</a> is at least 2.6.
 
 \verbatim
 set(SBL_USE_LIBS ESBTL CGAL MPFR GMP Boost)
 \endverbatim
 
-It sets all the libraries used by the \SBL libraries for compiling the
-programs, as explained in section \ref devel-with-sbl-compile-libs .
+This function sets all the libraries used by the \SBL libraries for
+compiling the programs, as explained in section \ref
+devel-with-sbl-compile-libs .
 
 \verbatim
 find_package(SBL)
 \endverbatim
 
-It looks for a file <em>SBLConfig.cmake</em> on standard path of cmake,
-or on a directory pointed by the environment variable SBL_DIR, as
+This function seeks a  file <em>SBLConfig.cmake</em> on standard path of cmake,
+or in  a directory pointed by the environment variable SBL_DIR, as
 explained in section \ref devel-with-sbl-compile-find . 
 
 \verbatim
 include(${SBL_USE_FILE}) 
 \endverbatim
 
-It sets a number of flags for including headers and linking to
-libraries during the compilation, as explained in section \ref
+This function sets a number of flags for including headers and linking
+to libraries during the compilation, as explained in section \ref
 devel-with-sbl-compile-use-file .
 
 \verbatim
 create_sbl_program(example_alpha_complex_of_molecular_model)
 \endverbatim
 
-It creates a target in the make file for compiling the
+This function creates a target in the make file for compiling the
 example_alpha_complex_of_molecular_model.cpp source file, as explained
 in section \ref devel-with-sbl-compile-create .
 
@@ -73,8 +79,8 @@ in section \ref devel-with-sbl-compile-create .
 
 The \SBL library relies upon a number of libraries that needs to be
 included or linked during the compilation: the variable
-<em>SBL_USE_LIBS</em> aims to list all of them. Note that the
-libraries listed in <em>SBL_USE_LIBS</em> needs to have an associated
+<em>SBL_USE_LIBS</em> must list all of them. Note that the
+libraries listed in <em>SBL_USE_LIBS</em> need to have an associated
 <em>SBL_Use\<LIB_NAME\>.cmake</em> file in a standard path or in a
 path <a href="http://www.cmake.org/">CMake</a> can find it. Such files
 are provided for all the libraries required for compiling a program
@@ -82,42 +88,46 @@ that requires only the \SBL library. If the files are not in the standard
 path, it is possible to indicate the directories that contain them
 using the cmake variable <em>CMAKE_MODULE_PATH</em>.
 
-It is possible that one wants to use its own libraries, or libraries
-that were not previously used with the \SBL . To do that, the
-following steps are required:
 
-\li finds the library location, for example using the cmake function
+\fc{put a simple example here; the text below explains the details}
+
+<p> If one wishes to to use his/her own libraries, or libraries that
+were not previously used with the \SBL , the following steps are
+required:
+
+\li find the library location, for example using the cmake function
 <em>find_package</em>, as explained in section \ref
 devel-with-sbl-compile-find (note that some libraries are using other
 software than <a href="http://www.cmake.org/">CMake</a> for
 configuring the make files: please check that it is supported by <a
 href="http://www.cmake.org/">CMake</a> on its documentation),
 
-\li includes the directories containing the headers using the cmake
+\li include the directories containing the headers using the cmake
 function <em>include_directories</em>,
 
-\li links the libraries (if necessary) by adding the flags to the cmake
+\li link the libraries (if necessary) by adding the flags to the cmake
 variable SBL_COMMON_LIBS (note that the cmake method
 <em>target_link_libraries</em> allows to link the libraries, but in
 order to have an homogeneous way to link all the libraries during the
-compilation, we recommend you to use the cmake variable
-SBL_COMMON_LIBS).
+compilation, using the cmake variable SBL_COMMON_LIBS) is recommended.
 
 All these steps may be directly included in your
 <em>CMakeLists.txt</em> file, or in a file called
-<em>SBL_Use\<LIB_NAME\>.cmake</em>. In the latter case, you can just
-use the cmake variable <em>SBL_USE_LIBS</em> in your
+<em>SBL_Use\<LIB_NAME\>.cmake</em>. In the latter case, one uses
+the cmake variable <em>SBL_USE_LIBS</em> in your
 <em>CMakeLists.txt</em> file: for each library listed in
 <em>SBL_USE_LIBS</em>, a cmake configuration file of this library will
 be searched and used for setting the includes and links. This
-framework allows to use your libraries in different projects without
-duplicating the configuration code.
+framework allows one to use his/her libraries in different projects
+without duplicating the configuration code.
 
 \subsection devel-with-sbl-compile-find Finding SBL location 
 
-In order to find the location of the \SBL library, we use the cmake
-method <em>find_package</em>: this method looks for a
-<em>SBLConfig.cmake</em> file (or eventually a <em>FindSBL.cmake</em>
+\fc{here too: exple missing}
+
+In order to find the location of the \SBL library, the cmake
+method <em>find_package</em> is used: this method looks for a
+<em>SBLConfig.cmake</em> file (or possibly a <em>FindSBL.cmake</em>
 file) in the cmake path. As mentioned in section \ref
 devel-with-sbl-compile-libs , if your library is not in a standard
 path, the cmake variable <em>CMAKE_MODULE_PATH</em> lists all the
@@ -164,16 +174,19 @@ cmake variable <em>BUILD_STATIC_TYPE</em> was defined and set to
 
 \subsection devel-with-sbl-compile-create Creating a program
 
-We provide two methods for creating a program using the \SBL library:
 
-\li <em>create_sbl_program</em> : it takes at least one argument, that
+We provide two methods for creating a program using the \SBL
+library--see also illustrations in section \ref
+devel-with-sbl-compile:
+
+\li <em>create_sbl_program</em> : takes at least one argument, that
 is the name of the main source file (<em>.cpp</em>) without extension;
 all other optional arguments are other source files (<em>.cpp</em>)
-required for compiling the main source file.
+required to compile the main source file.
 
-\li <em>create_sbl_application</em> : it does the same, but in
-addition offers the possibility to install the resulting program, i.e
-to copy it in a <em>bin</em> target directory.
+\li <em>create_sbl_application</em> : does the same, but offers in
+ addition the possibility to install the resulting program, i.e to
+ copy it in a <em>bin</em> target directory.
 
 In both cases, a program will be created with the name of the main
 source file, and the extension <em>.exe</em>. It is also in this
@@ -182,17 +195,22 @@ flags in <em>SBL_COMMON_LIBS</em>) are linked.
 
 These methods are defined in the file <em>cmake/Modules/SBL_CreateSBLProgram.cmake</em>
 
-\section devel-with-sbl-models Creating your own programs based on existing Applications
+
+\section devel-with-sbl-models Creating one's programs based on existing Applications
 
 All the \SBLA in the \SBL library are instantiated with one or more
-C++ models, leading to different programs solving the same problem, with
-different input or different algorithms. It is possible to easily
-create its own program by re-using the main classes defined for the
-\SBLA , and instantiating the \SBLA with existing \SBLM , or even with
-your own \SBLM . In this section, we show in section \ref
-devel-with-sbl-models-reuse how is designed an application , and how
-to make your own program, then in section \ref
-devel-with-sbl-models-devel, how to create your own C++ models.
+C++ models, leading to different programs solving the same problem,
+with different input or different algorithms.
+
+<p> Reusing C++ classes from the \SBL, developers may
+  create programs re-using the main classes defined for the
+  \SBLA , in two ways:
+
+  \li by instantiating the \SBLA with existing \SBLM
+  (section \ref devel-with-sbl-models-reuse),
+  
+  \li (more ambitious) by instantiating the \SBLA with novel models
+(section   \ref devel-with-sbl-models-devel)
 
 \subsection devel-with-sbl-models-reuse Re-using existing SBL C++ models
 
@@ -257,16 +275,16 @@ int main(int argc, char *argv[])
 }
 \endverbatim
 
-For using the same application, but with different C++ models, it is
-sufficient to replace the corresponding C++ model when instantiating the
-Traits class by a new C++ model. The usable C++ models for each template
-parameter of the Traits class are described in the reference manual of
-the Traits class. Note that each template parameter is documented and
-refers to the C++ concept it represents in the \SBLM documentation.
+To use this with different C++ models, it is sufficient to replace the
+corresponding C++ model of interest when instantiating the Traits
+class.  The usable C++ models for each template parameter of the
+Traits class are described in the reference manual of the Traits
+class. Note that each template parameter is documented and refers to
+the C++ concept it represents in the \SBLM documentation.
 
 \subsection devel-with-sbl-models-devel Developing SBL C++ Models
 
-Developing a C++ model consists to develop a C++ class that follows a C++
+Developing a C++ model consists of developing a C++ class that follows a C++
 concept described in one of the packages in \SBLM . For example, the
 C++ concept \sbl_ref_package{ParticleTraits} defines types defining a
 particle. A C++ model of this C++ concept is the class
@@ -288,16 +306,22 @@ corresponding package in \SBLM.
 
 \section devel-with-sbl-workflow Creating Workflow, Modules and Loaders
 
-All \SBL applications are designed with a workflow class, that is a
-class that registers modules and loaders, and link them in a directed
-graph such that it describes how the calculations are run along the
-process. The main class to use is the class
-SBL::Modules::Module_based_workflow , that offers all the
-functionality for creating this graph. If one wants to develop its own
-loaders and modules, it is possible by inheriting the base classes
-SBL::IO::Loader_base and SBL::Modules::Module_base. These classes
-have pure virtual methods, meaning that some methods will have to be
-re-implemented in order to use them in the workflow.
+\fc{ref to workflow class: user manual ideally?}
+
+
+	    
+All \SBL applications are designed with a workflow class (see
+\sbl_ref_package{Workflow_builder}). Such as class registers modules
+and loaders, and links them in a directed graph describing the flow of
+calculations along the run process.  The main class to use is the
+class SBL::Modules::Module_based_workflow , which offers all the
+functionalities to create and manage the previous graph.
+
+<p> To create one's  loaders and modules, it is sufficient to
+inherit from the base classes SBL::IO::Loader_base and
+SBL::Modules::Module_base. These classes have pure virtual methods,
+so that selected methods will have to be re-implemented in order to
+use them in the workflow.
 
 For a detailed description of the classes
 SBL::Modules::Module_based_workflow, SBL::IO::Loader_base and
