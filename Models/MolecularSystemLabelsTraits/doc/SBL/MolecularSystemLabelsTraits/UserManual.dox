@@ -304,7 +304,7 @@ that uses the three classifiers of primitive labels.
 The following example shows how to dump the forest of partners
 corresponding to the second example of section \ref
 sec-MolecularSystemLabelsTraits-user-bif . The forest is dumped in dot
-format (see \ref end-use-tuto-applis-post-graphviz) and then converted
+format (see \ref end-user-tuto-applis-post-graphviz) and then converted
 into jpg format. Such a visualization is indeed of interest in case of
 complex hierarchies of labels, see Fig. \ref fig-1a2y-imgt-cdrs
 "Decomposition of 1a2y into CDRs".

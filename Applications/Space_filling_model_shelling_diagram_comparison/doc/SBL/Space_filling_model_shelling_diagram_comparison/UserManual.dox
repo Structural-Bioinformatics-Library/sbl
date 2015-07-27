@@ -327,7 +327,7 @@ There are two output files that are created from the last command line:
 \li one xml file encoding the tree edit script for moving from the
 source tree to the target tree.
 
-\li one input file for Graphviz (see section \ref end-use-tuto-applis-post-graphviz) so as
+\li one input file for Graphviz (see section \ref end-user-tuto-applis-post-graphviz) so as
 to visualize the matching between the two input atom shelling
 trees. For the cases where Graphviz is not installed, the option <em>
 --eps-format </em> tells the program to also dump encapsulated
