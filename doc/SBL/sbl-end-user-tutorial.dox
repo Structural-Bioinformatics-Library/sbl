@@ -8,31 +8,34 @@
 \tableofcontents
 
 
-\section end-use-tuto-intro Introduction
+\section end-user-tuto-intro Introduction
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 This tutorial aims to explain how to use the programs developed
 within \SBL. It is organized as follows:
 
-\li the section \ref end-use-tuto-applis-run explains generalities on
-the run of an programs, from the location of the programs to the
+\li the section \ref end-user-tuto-applis-run explains generalities on
+the run of programs, from the location of the programs to the
 meaning of the options common to all programs.
 
-\li the section \ref end-use-tuto-applis-post explains the different
-existing visualization and post-processing tools that are providing
-for analyzing the output of a program.
+\li \toblue{the section \ref end-user-tuto-applis-post-process explains the different
+existing post-processing tools that are providing
+for analyzing the output of a program.}
+
+\li \toblue{the section \ref end-user-tuto-applis-visu explains the
+different existing visualization tools that are providing.}
 
 Note that it is assumed that the \SBL library was installed as
 specified in the \ref sbl-installation-guide.
 
 
-\section end-use-tuto-applis-run Running Programs from the \SBL
+\section end-user-tuto-applis-run Running Programs from the \SBL
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 In the following, we describe where are located the \SBL programs and
 the basic options that are common to all the \SBL programs.
 
-\subsection  end-use-tuto-applis-location Programs: Location
+\subsection  end-user-tuto-applis-location Programs: Location
 
 <p> If the cmake variable SBL_APPLICATIONS was set to ON during the
 installation, all the \SBL programs have been compiled and copied
@@ -46,7 +49,7 @@ the environment variable PATH).
 providing programs solving a specific biophysical problem, using
 inputs of different kinds, yet carrying the same semantic.
 
-\subsection  end-use-tuto-applis-naming Programs: Naming Convention
+\subsection  end-user-tuto-applis-naming Programs: Naming Convention
 
 <p> Program names in the \SBL consists in three parts:
 
@@ -69,7 +72,7 @@ of atoms (atomic), while the program \latex{\intervorEIGAGW} computes
 the interfaces found in antibody-antigen complex mediated by water
 molecules (IGAgW) where the input is a family of atoms (atomic).
 
-\subsection end-use-tuto-applis-run-options Programs: General Options
+\subsection end-user-tuto-applis-run-options Programs: General Options
 
 All the programs use a workflow which consists of interconnected 
 \ref sbl-core-modules. These modules provide command-line options.
@@ -89,7 +92,7 @@ We now describe the general options common to all programs:
 
 \li <em>--workflow</em> : a tag triggering the dump of the workflow
 into a file in .dot format. Once fed to the \Graphviz software, as
-explained in the section \ref end-use-tuto-applis-post-graphviz, the
+explained in the section \ref end-user-tuto-applis-post-graphviz, the
 user gets an image containing the graph of the workflow of the
 program. For example, generating the JPEG image file
 example_workflow.jpg from the workflow dot file of the program
@@ -147,13 +150,12 @@ the time (at a millisecond scale) of the execution of the program.
 \dotfile "sbl-vorlume-pdb__workflow.dot" 
 
 
-\section end-use-tuto-applis-post-process Post-processing and Analysis of Results
+\section end-user-tuto-applis-post-process Post-processing and Analysis of Results
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 
-Most of the programs from the \SBLA produce XML files and / or
-visualization files for standard software. This section shows how to
-process these files:
+Most of the programs from the \SBLA produce XML files for standard
+software. This section shows how to process these files:
 
 <p> The XML output files of the \SBL programs can be parsed easily using
 the package \sbl_ref_package{PALSE}, which provides python functions
@@ -163,23 +165,69 @@ tools (2D plots, histograms, etc...). Using \sbl_ref_package{PALSE}
 reduces a possibly long python script for analyzing the results to few
 lines.
 
-A description of the package and an explanation on how to use it is
-provided in the user manual of \sbl_ref_package{PALSE}.
+\toblue{For a detailed description of the package and an explanation
+on how to use it, we refer the reader to the user manual of
+\sbl_ref_package{PALSE}.}
 
+\subsection end-user-tuto-applis-post-process-hierarchy Getting the common hierarchy of elements in a dataset of XML files
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-\section end-use-tuto-applis-visu Visualization
+The output XML files of the \SBL programs may have complicated
+hierarchies, and / or large numbers of tags. For example, the program
+\latex{\vorlumeEP} outputs an XML file listing the volumei n a per-atom
+base: for a molecule with thousands of atoms, each atom being
+annotated with tens of properties, the output XML file will be heavy
+to read.
+
+\sbl_ref_package{PALSE} offers a simple utility for summing up the
+common hierarchy of a dataset of XML files. More precisely, given a
+dataset of XML files, PALSE will load all the XML files, compute for
+each XML file a tree representing its hierarchy, and compute the
+largest common subtree of all constructed trees. Two methods allow to
+access to this common hierarchy in two different ways:
+
+\li PALSE::PALSE_xml_DB::get_common_hierarchy_as_xml : this method
+will return a string that represents the common hierarchy as an XML
+file,
+
+\li PALSE::PALSE_xml_DB::get_common_hierarchy_as_list : this method
+will return a string that lists all the possible paths from the root
+tag in the common hierarchy, with one path per line.
+
+Hence, visualizing the common hierarchy is simply done by printing the
+output of one of these methods.
+
+\subsection end-user-tuto-applis-post-process-stats Analyzing a dataset of XML files
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+Once the hierarchy is obtained, one wants to analyze the dataset of
+XML files: \sbl_ref_package{PALSE} offers a simple methodology in
+three steps:
+
+\li loading the dataset of XML files using the method
+PALSE::PALSE_xml_DB::load_from_directory ,
+
+\li finding the information in the common hierarchy using all the
+accessors provided by the class PALSE::PALSE_xml_DB ,
+
+\li analyzing the information using statistics and graph tools
+provided by the class PALSE::PALSE_statistic_handle .
+
+\section end-user-tuto-applis-visu Visualization
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-In the following, we comment on various visualization facilities:
+Most of the programs from the \SBLA produce visualization files for
+standard software. In the following, we comment on various
+visualization facilities:
 
 \li VMD and pymol, used to visualize molecules and various geometric
-representations (sections \ref end-use-tuto-applis-post-VMD and \ref
-end-use-tuto-applis-post-pymol)
+representations (sections \ref end-user-tuto-applis-post-VMD and \ref
+end-user-tuto-applis-post-pymol)
 
 \li graphviz, which is used to visualize output graphs of a program
- (section \ref end-use-tuto-applis-post-graphviz)
+ (section \ref end-user-tuto-applis-post-graphviz)
 
-\subsection end-use-tuto-visu-gen Generalities
+\subsection end-user-tuto-visu-gen Generalities
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 
@@ -188,7 +236,7 @@ by our programs; then, in the 2 subsections below, give the instantiations for v
 
 
 
-\subsection end-use-tuto-applis-post-VMD VMD (Visual Molecular Dynamics)
+\subsection end-user-tuto-applis-post-VMD VMD (Visual Molecular Dynamics)
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 
@@ -264,7 +312,7 @@ It is also possible to add a constant value to all radii, e.g 1.4
 \sbl_eql{\AA} for the SAS model.
 
 
-\subsection end-use-tuto-applis-post-pymol PyMOL (Python Based Molecular Visualization System)
+\subsection end-user-tuto-applis-post-pymol PyMOL (Python Based Molecular Visualization System)
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 \todo the code is not yet prepared
@@ -278,7 +326,7 @@ manuals </a> for more details.
 the output format of visualization files, and both are used in the
 same way. The visualization files for \PyMOL are python scripts that
 can be run directly from \PyMOL. As mentioned in the section \ref
-end-use-tuto-applis-post-VMD, the radii of the atoms may be adjusted,
+end-user-tuto-applis-post-VMD, the radii of the atoms may be adjusted,
 depending on the program. In \PyMOL, this action corresponds to
 make a selection of all the atoms sharing the same radius, and to set
 to the new radius associated to the selection:
@@ -297,7 +345,7 @@ rebuilds the visual objects so as to see the spheres with the new
 radii, and the last operation removes the selection.
 \sbl_end{blue} 
 
-\subsection end-use-tuto-applis-post-graphviz Graphviz (Graph visualization)
+\subsection end-user-tuto-applis-post-graphviz Graphviz (Graph visualization)
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 \Graphviz is a graph visualization software especially useful to plot
