@@ -149,8 +149,6 @@ sec-MolecularSystemLabelsTraits-user-bif).
 
 \subsection sec-MolecularSystemLabelsTraits-user-intervor Example 1: Intervor
 
-\fc{add W in applications intervor / bif / vorshell}
-
 The application \sbl_ref_package{Space_filling_model_interface}
 provides methods to study interfaces between partners of a molecular
 structure. Different strategies to define these partners yield
@@ -176,9 +174,6 @@ between A and B, including the mediated interfaces.
  containing information and statistics on the different interfaces
  between the corresponding partner's labels, including the mediated
  interfaces.
-
-\fc{Tom: did you do the following: We have to change the macro
- intervorEIGaGW in macros-SBL.sty in abs soft common}
 
 Note that in the name of both programs, the letter \eql{W} means that
 the inter-facial water is used for mediating contacts between two
@@ -220,12 +215,11 @@ specifying if necessary the template they are following (keyword
 
 \include "../demos/data/1a2y-imgt-cdrs.txt"
 
-\fc{remove the following, right?}
-
+\sbl_begin{comment}
 Note that grouping the chains hierarchically is not necessary for the
 program \latex{\bifED} since it uses only primitive partners. However,
 other programs may use this hierarchy, as for example \latex{\intervorEDW}.
-
+\sbl_end{comment}
 
 \section sec-MolecularSystemLabelsTraits-developer Using existing SBL Models to Develop New Applications
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
