@@ -416,6 +416,7 @@ class PALSE_xml_DB:
                 for tree in self.database:
                         for element in tree.iter():
                                 self.__duplicate_boost_id_reference_recursive__(element, id_dict)
+                                
         ## @}
         ## \name Hierarchy of Dataset
         ## @{
@@ -461,13 +462,20 @@ class PALSE_xml_DB:
                 str_paths = ""
                 
                 for tag in paths.keys():
+                        if deepness > 0:
+                                str_paths += "\n"
                         for i in range(deepness*3):
                                 str_paths += " "
-                        str_paths += "<%s>\n" % tag
-                        str_paths += self.__make_path_strings_as_xml_recursive__(deepness + 1, paths[tag])
-                        for i in range(deepness*3):
-                                str_paths += " "
-                        str_paths += "</%s>\n" % tag
+                        str_paths += "<%s>" % tag
+                        str_sub_paths = self.__make_path_strings_as_xml_recursive__(deepness + 1, paths[tag])
+                        if str_sub_paths in "":
+                                str_paths += "</%s>" % tag
+                        else:
+                                str_paths += str_sub_paths
+                                str_paths += "\n"
+                                for i in range(deepness*3):
+                                        str_paths += " "
+                                str_paths += "</%s>" % tag
 
                 return str_paths
 	

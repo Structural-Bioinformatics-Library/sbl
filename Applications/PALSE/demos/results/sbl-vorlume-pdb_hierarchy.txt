@@ -19,11 +19,8 @@
 /boost_serialization/restrictions/item/particle/annotations/name
 /boost_serialization/restrictions/item/total_volume
 /boost_serialization/exposed_particles
-/boost_serialization/cavities
-/boost_serialization/cavities/count
 /boost_serialization/total_area
 /boost_serialization/total_volume
-/boost_serialization/total_cavity_volume
 /boost_serialization/total_particles
 /boost_serialization/buried_particles
 
