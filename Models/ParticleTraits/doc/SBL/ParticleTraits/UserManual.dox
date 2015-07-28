@@ -335,7 +335,7 @@ SBL::Models::T_Geometric_particle_traits as shown:
 
   \li it has to be serializable has mentioned in the \BOOST_serialization,
 
-  \li it has to be drawable as specified in the package \sbl_ref_package{Molecular_drawers}.
+  \li it has to be drawable as specified in the package \sbl_ref_package{Molecular_viewers}.
 
 \subsection sec-ParticleTraits-examples-dev  Example: Defining Custom Particle Traits
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
@@ -352,7 +352,7 @@ sec-ParticleTraits-contributor are defined in this header file, the
 serialization of the default type (the weighted point) is included
 from another header file (SBL/IO/Weighted_point_serialize.hpp), and
 the weighted-points are by default drawable using the package
-\sbl_ref_package{Molecular_drawers}.
+\sbl_ref_package{Molecular_viewers}.
 
 There is an additional type
 SBL::Models::T_Geometric_particle_traits::Annotator_default that is

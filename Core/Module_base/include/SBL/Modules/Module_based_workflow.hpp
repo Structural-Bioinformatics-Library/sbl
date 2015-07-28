@@ -780,7 +780,7 @@ namespace SBL
 	//Name of the graph, do not allow overlapping edges, allowsto make edges between clusters
 	out << "graph [label=< <font color=\"black\"><b>Workflow</b></font> >, overlap=false, compound=true];" << std::endl;
 
-	//Draw the legend
+	//View the legend
 	out << "subgraph cluster_Legend" << std::endl;
 	out << "{" << std::endl;
 	out << "graph [label=< <font color=\"black\"><i>Legend</i></font> >, color=gray];" << std::endl;

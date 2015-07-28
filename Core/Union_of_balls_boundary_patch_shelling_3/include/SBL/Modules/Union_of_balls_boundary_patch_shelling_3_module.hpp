@@ -59,16 +59,16 @@
 #include <SBL/Modules/Module_base.hpp>
 #endif
 
-#ifndef _SBL_IO_VMD_DRAWER_HPP_
-#include <SBL/IO/VMD_drawer.hpp>
+#ifndef _SBL_IO_VMD_VIEWER_HPP_
+#include <SBL/IO/VMD_viewer.hpp>
 #endif
 
-#ifndef _SBL_IO_PYMOL_DRAWER_HPP_
-#include <SBL/IO/PyMOL_drawer.hpp>
+#ifndef _SBL_IO_PYMOL_VIEWER_HPP_
+#include <SBL/IO/PyMOL_viewer.hpp>
 #endif
 
-#ifndef _SBL_IO_UNION_OF_BALLS_BOUNDARY_3_MOLECULAR_DRAW_HPP_
-#include <SBL/IO/Union_of_balls_boundary_3_molecular_draw.hpp>
+#ifndef _SBL_IO_UNION_OF_BALLS_BOUNDARY_3_MOLECULAR_VIEW_HPP_
+#include <SBL/IO/Union_of_balls_boundary_3_molecular_view.hpp>
 #endif
 
 namespace SBL
@@ -210,9 +210,9 @@ namespace SBL
       //! Parameter checking that the Face Shelling Forest will be also reported.
       static bool                                  s_report_faces;
 
-      static std::string                           s_molecular_drawer_name;
+      static std::string                           s_molecular_viewer_name;
 
-      static bool                                  s_draw_boundaries;
+      static bool                                  s_view_boundaries;
     
       //! \cond INTERNAL_PUBLIC_METHODS
 
@@ -308,9 +308,9 @@ namespace SBL
       //! Runs the module by building the shelling forest of the input boundary and patch.
       inline void run(Union_of_balls_boundary_3& boundary, const Is_in_patch& is_in_patch = Is_in_patch());
 
-      //! Report the shelling for the drawer.
-      template <class Drawer>
-      inline void report_drawer(Drawer& drawer);
+      //! Report the shelling for the viewer.
+      template <class Viewer>
+      inline void report_viewer(Viewer& viewer);
 
       //! @}
 
@@ -331,10 +331,10 @@ namespace SBL
     bool T_Union_of_balls_boundary_patch_shelling_3_module<ModuleTraits, OutputArchive>::s_report_faces = false;
 
     template <class ModuleTraits, class OutputArchive>
-    std::string T_Union_of_balls_boundary_patch_shelling_3_module<ModuleTraits, OutputArchive>::s_molecular_drawer_name = "none";
+    std::string T_Union_of_balls_boundary_patch_shelling_3_module<ModuleTraits, OutputArchive>::s_molecular_viewer_name = "none";
 
     template <class ModuleTraits, class OutputArchive>
-    bool T_Union_of_balls_boundary_patch_shelling_3_module<ModuleTraits, OutputArchive>::s_draw_boundaries = false;
+    bool T_Union_of_balls_boundary_patch_shelling_3_module<ModuleTraits, OutputArchive>::s_view_boundaries = false;
 
     //! \cond INTERNAL_PUBLIC_METHODS
 
@@ -499,11 +499,11 @@ namespace SBL
 	("report-face-shelling-forest",
 	 boost::program_options::value<bool>(&Self::s_report_faces)->default_value(false)->implicit_value(true), 
 	 "Report the face shelling forest and do its statistics in addition")
-	("patch-drawer",
-	 boost::program_options::value<std::string>(&Self::s_molecular_drawer_name)->default_value("none"), "Drawer for the patches (none, vmd or pymol)")
-	("draw-patch-boundaries",
-	 boost::program_options::value<bool>(&Self::s_draw_boundaries)->default_value(false)->implicit_value(true),
-	 "If the patch is drawn, draw also the boundaries (could be heavy)");
+	("patch-viewer",
+	 boost::program_options::value<std::string>(&Self::s_molecular_viewer_name)->default_value("none"), "Viewer for the patches (none, vmd or pymol)")
+	("view-patch-boundaries",
+	 boost::program_options::value<bool>(&Self::s_view_boundaries)->default_value(false)->implicit_value(true),
+	 "If the patch is viewn, draw also the boundaries (could be heavy)");
 
       return options;
     }
@@ -513,9 +513,9 @@ namespace SBL
     T_Union_of_balls_boundary_patch_shelling_3_module<ModuleTraits, OutputArchive>::
     check_options(std::string& message)const
     {
-      if(Self::s_molecular_drawer_name.compare("none") != 0 && Self::s_molecular_drawer_name.compare("vmd") != 0 && Self::s_molecular_drawer_name.compare("pymol") != 0)
+      if(Self::s_molecular_viewer_name.compare("none") != 0 && Self::s_molecular_viewer_name.compare("vmd") != 0 && Self::s_molecular_viewer_name.compare("pymol") != 0)
 	{
-	  message = "Error: molecular drawer should be none, vmd or pymol !";
+	  message = "Error: molecular viewer should be none, vmd or pymol !";
 	  return false;
 	}
       return Base::check_options(message);
@@ -580,23 +580,23 @@ namespace SBL
       delete xml_balls;
       out_xml_balls.close();
 
-      if(Self::s_molecular_drawer_name.compare("vmd") == 0)
+      if(Self::s_molecular_viewer_name.compare("vmd") == 0)
 	{
 	  std::ostringstream f_name_balls_vmd;
 	  f_name_balls_vmd << prefix << "_ball_shelling_forest.vmd";
 	  std::ofstream out_vmd_balls(f_name_balls_vmd.str().c_str());
-	  SBL::IO::VMD_drawer drawer(out_vmd_balls);
-	  drawer.set_cloning(true);
-	  this->report_drawer(drawer);
+	  SBL::IO::VMD_viewer viewer(out_vmd_balls);
+	  viewer.set_cloning(true);
+	  this->report_viewer(viewer);
 	}
-      else if(Self::s_molecular_drawer_name.compare("pymol") == 0)
+      else if(Self::s_molecular_viewer_name.compare("pymol") == 0)
 	{
 	  std::ostringstream f_name_balls_pymol;
 	  f_name_balls_pymol << prefix << "_ball_shelling_forest.py";
 	  std::ofstream out_pymol_balls(f_name_balls_pymol.str().c_str());
-	  SBL::IO::PyMOL_drawer drawer(out_pymol_balls);
-	  drawer.set_cloning(true);
-	  this->report_drawer(drawer);
+	  SBL::IO::PyMOL_viewer viewer(out_pymol_balls);
+	  viewer.set_cloning(true);
+	  this->report_viewer(viewer);
 	}
 
 
@@ -619,17 +619,17 @@ namespace SBL
     }
 
     template <class ModuleTraits, class OutputArchive>
-    template <class Drawer>
+    template <class Viewer>
     void
     T_Union_of_balls_boundary_patch_shelling_3_module<ModuleTraits, OutputArchive>::
-    report_drawer(Drawer& drawer)
+    report_viewer(Viewer& viewer)
     {
 
       std::list<std::pair<const Union_of_balls_boundary_3*, typename Union_of_balls_boundary_3::Halfedge_handle> > boundaries;
       for(unsigned i = 1; i <= this->m_ball_shelling_forest.get_maximal_shelling_order(); i++)
 	{
 	  std::list<typename Union_of_balls_boundary_3::Weighted_alpha_complex_3::Vertex*> particles;
-	  //drawing particles with same shelling color
+	  //viewing particles with same shelling color
 	  for(typename Ball_shelling_forest::Shells_of_same_order_iterator 
 		it = this->m_ball_shelling_forest.shells_of_same_order_begin(i); it != this->m_ball_shelling_forest.shells_of_same_order_end(i); it++)
 	    {
@@ -642,13 +642,13 @@ namespace SBL
 
 	  std::ostringstream oss;
 	  oss << "Shells_order_" << i;
-	  drawer << std::make_pair(oss.str().c_str(), std::make_pair(particles.begin(), particles.end()));
-	  drawer.finalize_molecule();
-	  drawer.set_representation("vdw");
-	  drawer.set_color(this->m_ball_shelling_forest.get_color_of_shell(*this->m_ball_shelling_forest.shells_of_same_order_begin(i)));
-	  drawer.set_graphics_color(this->m_ball_shelling_forest.get_color_of_shell(*this->m_ball_shelling_forest.shells_of_same_order_begin(i)));
+	  viewer << std::make_pair(oss.str().c_str(), std::make_pair(particles.begin(), particles.end()));
+	  viewer.finalize_molecule();
+	  viewer.set_representation("vdw");
+	  viewer.set_color(this->m_ball_shelling_forest.get_color_of_shell(*this->m_ball_shelling_forest.shells_of_same_order_begin(i)));
+	  viewer.set_graphics_color(this->m_ball_shelling_forest.get_color_of_shell(*this->m_ball_shelling_forest.shells_of_same_order_begin(i)));
 	  
-	  if(Self::s_draw_boundaries)
+	  if(Self::s_view_boundaries)
 	    {
 	      for(typename Face_shelling_forest::Shells_of_same_order_iterator 
 		    it = this->m_face_shelling_forest.shells_of_same_order_begin(i); it != this->m_face_shelling_forest.shells_of_same_order_end(i); it++)
@@ -673,11 +673,11 @@ namespace SBL
 	}
 
       
-      if(Self::s_draw_boundaries)
+      if(Self::s_view_boundaries)
 	{
-	  drawer.set_graphics_color("green");
-	  drawer << std::make_pair("Shell_Boundaries", std::make_pair(boundaries.begin(), boundaries.end()));
-	  drawer.finalize_molecule();
+	  viewer.set_graphics_color("green");
+	  viewer << std::make_pair("Shell_Boundaries", std::make_pair(boundaries.begin(), boundaries.end()));
+	  viewer.finalize_molecule();
 	}
     }
 

@@ -1,7 +1,7 @@
 #include <SBL/GT/Morse_Smale_Witten_chain_complex.hpp>
 #include <SBL/GT/Morse_theory_based_analyzer.hpp>
 #include <SBL/IO/Disconnectivity_forest_embedder.hpp>
-#include <SBL/IO/Disconnectivity_forest_drawer_eps.hpp>
+#include <SBL/IO/Disconnectivity_forest_viewer_eps.hpp>
 #include<fstream>
 #include<iostream>
 
@@ -64,13 +64,13 @@ int main(int argc, char *argv[]){
   std::ofstream out("disconnectivity_forest.eps");
   SBL::IO::T_Disconnectivity_forest_embedder<Disconnectivity_forest, MSW_CC> 
     embedder(analyzer.get_disconnectivity_forest(), msw);
-  SBL::IO::T_Disconnectivity_forest_drawer_eps<Disconnectivity_forest, 
+  SBL::IO::T_Disconnectivity_forest_viewer_eps<Disconnectivity_forest, 
 					       SBL::IO::T_Disconnectivity_forest_embedder<Disconnectivity_forest, 
 											  MSW_CC> >
-    drawer(embedder, out);
+    viewer(embedder, out);
   for(boost::graph_traits<Disconnectivity_forest>::edge_iterator
 	it = boost::edges(analyzer.get_disconnectivity_forest()).first; it != boost::edges(analyzer.get_disconnectivity_forest()).second; it++)
-    drawer(boost::source(*it, analyzer.get_disconnectivity_forest()), boost::target(*it, analyzer.get_disconnectivity_forest()), 
+    viewer(boost::source(*it, analyzer.get_disconnectivity_forest()), boost::target(*it, analyzer.get_disconnectivity_forest()), 
 	   analyzer.get_disconnectivity_forest());
   
   out.close();

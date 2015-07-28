@@ -19,7 +19,7 @@
 #include <SBL/GT/Union_of_balls_boundary_patch_shelling_3.hpp>
 
 //Module
-#include <SBL/IO/Alpha_complex_of_molecular_model_molecular_draw.hpp>
+#include <SBL/IO/Alpha_complex_of_molecular_model_molecular_view.hpp>
 #include <SBL/Modules/Union_of_balls_boundary_patch_shelling_3_module.hpp>
 
 typedef SBL::Models::AB_label_traits                                            Partner_label_traits;

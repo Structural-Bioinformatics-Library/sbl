@@ -72,16 +72,16 @@
 #include <SBL/IO/Hierarchical_serialization_xml_archive.hpp>
 #endif
 
-#ifndef _SBL_IO_MOLECULAR_DRAW_HPP_
-#include <SBL/IO/Molecular_draw.hpp>
+#ifndef _SBL_IO_MOLECULAR_VIEW_HPP_
+#include <SBL/IO/Molecular_view.hpp>
 #endif
 
-#ifndef _SBL_IO_VMD_DRAWER_HPP_
-#include <SBL/IO/VMD_drawer.hpp>
+#ifndef _SBL_IO_VMD_VIEWER_HPP_
+#include <SBL/IO/VMD_viewer.hpp>
 #endif
 
-#ifndef _SBL_IO_PYMOL_DRAWER_HPP_
-#include <SBL/IO/PyMOL_drawer.hpp>
+#ifndef _SBL_IO_PYMOL_VIEWER_HPP_
+#include <SBL/IO/PyMOL_viewer.hpp>
 #endif
 
 namespace std
@@ -247,10 +247,10 @@ namespace SBL
   {
 
     template<class Dummy, class SystemItems, class Point3>
-    class Molecular_draw<T_VMD_drawer<Dummy>, ESBTL::Molecular_atom<SystemItems, Point3> >
+    class Molecular_view<T_VMD_viewer<Dummy>, ESBTL::Molecular_atom<SystemItems, Point3> >
     {
     public:
-      inline Molecular_draw(T_VMD_drawer<Dummy>& drawer, const  ESBTL::Molecular_atom<SystemItems, Point3>& p)
+      inline Molecular_view(T_VMD_viewer<Dummy>& viewer, const  ESBTL::Molecular_atom<SystemItems, Point3>& p)
       {
     	std::ostringstream selection;
     	selection << "(chain " << p.chain_identifier() << " and resid " << p.residue_sequence_number() << " and name " << p.atom_name();
@@ -259,25 +259,25 @@ namespace SBL
 	if(p.insertion_code() != ' ')
 	  selection << " and insertion " << p.insertion_code();	
 	selection << ")";
-    	drawer << "set sblisexisting [info exist sblatomselect]; if {$sblisexisting} then {append sblatomselect \" or " << selection.str() << "\"} else {set sblatomselect \"" << selection.str() << "\"}\n";
+    	viewer << "set sblisexisting [info exist sblatomselect]; if {$sblisexisting} then {append sblatomselect \" or " << selection.str() << "\"} else {set sblatomselect \"" << selection.str() << "\"}\n";
       }
     };
 
     template<class Dummy, class SystemItems, class Point3>
-    class Molecular_draw<T_PyMOL_drawer<Dummy>, ESBTL::Molecular_atom<SystemItems, Point3> >
+    class Molecular_view<T_PyMOL_viewer<Dummy>, ESBTL::Molecular_atom<SystemItems, Point3> >
     {
     public:
-      inline Molecular_draw(T_PyMOL_drawer<Dummy>& drawer, const  ESBTL::Molecular_atom<SystemItems, Point3>& p)
+      inline Molecular_view(T_PyMOL_viewer<Dummy>& viewer, const  ESBTL::Molecular_atom<SystemItems, Point3>& p)
       {
-    	drawer << "if ('selection' in locals() or 'selection' in globals()) and selection != None:\n";
-    	drawer << "   selection = selection + \" or (chain " << p.chain_identifier() << " and resid " << p.residue_sequence_number() << " and name " << p.atom_name();
+    	viewer << "if ('selection' in locals() or 'selection' in globals()) and selection != None:\n";
+    	viewer << "   selection = selection + \" or (chain " << p.chain_identifier() << " and resid " << p.residue_sequence_number() << " and name " << p.atom_name();
 	if(p.alternate_location() != ' ')
-	  drawer << " and altloc " << p.alternate_location();
+	  viewer << " and altloc " << p.alternate_location();
 	if(p.insertion_code() != ' ')
-	  drawer << " and insertion " << p.insertion_code();	
-	drawer << ")\"\n";
-    	drawer << "else:\n";
-    	drawer << "   selection = \"(chain " << p.chain_identifier() << " and resid " << p.residue_sequence_number() << " and name " << p.atom_name() << ")\"\n";
+	  viewer << " and insertion " << p.insertion_code();	
+	viewer << ")\"\n";
+    	viewer << "else:\n";
+    	viewer << "   selection = \"(chain " << p.chain_identifier() << " and resid " << p.residue_sequence_number() << " and name " << p.atom_name() << ")\"\n";
       }
     };    
 
