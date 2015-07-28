@@ -31,31 +31,28 @@ Core).
 \section doc-guide-applis Documentation for Applications
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-
-
 The documentation of the applications is accessible from the \ref
 home_page "home page", in the section \ref home-introduction, or on
 the side bar by developing the <b>Structural Bioinformatics
 Library</b> item, then the <b>Packages</b> item, then by clicking on
 the <b>Applications</b> item. On the \SBLA resulting page, different
-categories are displayed, grouping the applications by context. Except
-the \ref sbl-applications-data category, each category corresponds to
-a major release of the \SBL library. Furthermore, all available
-programs are listed under the categories.
+categories are displayed, together  with the programs available in
+these applications. 
 
-All the applications grouped in a category are accessible by clicking
-on the name of the corresponding category: this action shows a page
-listing all the applications, with a short description and a link to
-their reference and user manuals. While the user manual explains the
-problems solved by the applications and \toblue{how to basically use
-the programs}, the reference manual lists the classes specifically
-used for the application with their detailed description.
+<p> A given application comes with a short description and a link to
+its reference and user manuals. The former discusses the problems
+solved by the application, and the basic programs used. (NB: since an
+application comes with generic C++ code, it may be instantiated to
+generate new programs solving the same problem, but with different
+data.) The latter discusses in detail the classes specifically used
+for the application.
 
-In the following, we explain what is:
 
-\li an Application package in section \ref doc-guide-applis-package,
+In the following, we present
 
-\li the user manual of an application in section \ref doc-guide-applis-user.
+\li the structure of an Application package (section \ref doc-guide-applis-package),
+
+\li the structure of the user manual of an application (section \ref doc-guide-applis-user).
 
 
 
@@ -84,18 +81,16 @@ same package.
 
 The <b> user manual </b> is articulated around the following sections:
 
-<ul>
-<li> <b>Goal</b>: a light and user friendly presentation of the functionalities provided
-by the application.</li>
 
-<li> <b>Using the Application</b>: demonstrations of the use of the
-programs, one \toblue{section} per program. Each demonstration relies upon an
-execution of a program with input files and options. All the
-demonstrations are accessible from the
-\<install_directory\>/share/doc/SBL/demos </li>
+<b>Goal</b>: a light and user friendly presentation of the functionalities provided
+by the application.
 
-\li Pre-requisites: a formal presentation of the objects manipulated, either as input
-or output
+<b>Using the Application</b>: example calls of the programs, with
+  example input files and options. The input and output files are
+  accessible from the \<install_directory\>/share/doc/SBL/demos.
+
+<b>Pre-requisites</b>: a formal presentation of the objects manipulated,
+either as input or output.
 
 \li <b>Input: Specifications and File Types</b> a description of the
 mandatory input objects, together with the file types involved, if
@@ -105,10 +100,10 @@ any.
 the mandatory output objects, together with the file types involved,
 if any.
 
-<li> <b>Algorithms and Methods</b>: a concise description of the algorithms underlying the application, 
-and bibliographical pointers if appropriate.</li>
+<b>Algorithms and Methods</b>: a concise description of the algorithms underlying the application, 
+and bibliographical pointers if appropriate.
 
-<li> <b>Programmers's Workflow</b>: a concise description of the C++ classes
+<b>Programmers's Workflow</b>: a concise description of the C++ classes
 (and their template parameters) used in the implementation of the
 application. This is meant to ease the development of twin
 applications, using different types (in C++ terminology: different
@@ -120,37 +115,51 @@ diagrams. An example workflow for computing the volume and surface
 area of a molecule is presented on Fig. \ref fig-example-workflow. The
 gray rhombus represents the start and the end of the application:
 
-\li the out-going edges from the start indicates the first steps
+<ul>
+<li> the out-going edges from the start indicates the first steps
 (without particular order) that will be processed. When some steps are
 optional, the options to set for processing these optional steps are
-indicated with the start rhombus.
+indicated with the start rhombus.</li>
 
-\li the in-going edges to the end indicates the steps for which there
+<li> the in-going edges to the end indicates the steps for which there
 will be output files (low-level statistics, visualization files,
-serialized data structures, etc...)
+serialized data structures, etc...)</li>
+</ul>
+  
+\tored{
+  The white ellipses indicate the modules (see
+  \sbl_ref{sbl-core-modules}), whose main features are:
+<ul>
+<li> A module is a step transforming an input  into an output.</li>
 
-\toblue{The white ellipses indicate the modules, i.e steps that will
-transform an input into an output. Note that modules have always only
-one input. If several inputs are required, one needs to use binary
-logical operators (and , or), that are represented by white triangles
-in the workflow: a logical operator has always two in-going edges and
-one out-going edge. When modules have options, these options are
-listed under the name of the step. Optional modules are indicated by a
-dashed white ellipse. It is possible that one or more steps have to be
-repeated a number of time, as these steps were in a loop: such modules
-are in a collection of modules represented by nested ellipses.}
+<li> A  module always has a single input. 
+  If
+several inputs are required, one needs to use binary logical operators
+(and , or), that are represented by white triangles in the workflow: a
+logical operator has always two in-going edges and one out-going
+  edge.</li>
 
+<li> When modules have options, these options are listed under the
+name of the step. Optional modules are indicated by a dashed white
+  ellipse.</li>
+
+<li>
+The processing carried out by a module may be repeated a number
+of times, as these steps were in a loop: such modules are in a
+collection of modules represented by nested ellipses.</li>
+</ul>
+}
+  
 \anchor fig-example-workflow 
 
 \dotfile "sbl-vorlume-pdb__workflow.dot" 
 
-\toblue{Note that the workflow graph must depend as most as possible
-only on the workflow class, not the programs instantiating the
-workflow. For this reason, loaders are not shown in the workflow
-graph.}
+\sbl_begin{remark}
+The  workflow graph focuses on the processing steps, that is, eludes
+the load steps carried out by loaders. For this reason, the workflow
+is valid for all programs found in a given application.
+\sbl_end{remark}
 
-</li>
-</ul>
 
 
 \section doc-guide-models Documentation for Models
@@ -188,22 +197,22 @@ D-dimensional points.
 
 The <b> user manual </b> is articulated around the following sections:
 
-\li <b>Introduction</b>: a definition of the SBL concept with the notations used in the package.
+<b>Introduction</b>: a definition of the SBL concept with the notations used in the package.
 
-\li <b>Using existing SBL models in existing Applications</b>:
+<b>Using existing SBL models in existing Applications</b>:
 a section for end-users, illustrating the use of programs
 involving a model of the SBL concept discussed.
 
-\li <b>Using existing SBL models for new Applications</b>: a section
+<b>Using existing SBL models for new Applications</b>: a section
 for developers, listing the main C++ models provided for the SBL
 concept discussed, and discussing the integration of such models
 within an application.
 
-\li <b>Developing new SBL models</b>: a section for developers, listing
+<b>Developing new SBL models</b>: a section for developers, listing
 the requirements of the SBL concept discussed--these requirements must
 be implemented by any model following this SBL concept.
 
-\li <b>Examples</b>: a list of the examples referenced in this user manual
+<b>Examples</b>: a list of the examples referenced in this user manual
 
 
 \section doc-guide-core Documentation for Core
@@ -245,37 +254,42 @@ the namespace \ref sbl-core-modules .
 
 The <b> user manual </b> is articulated around the following sections:
 
-\li <b>Introduction</b>: definition of the problem solved by the
+<b>Introduction</b>: definition of the problem solved by the
 package together with the algorithms and data structures used for
 solving it.
 
-\li <b>Implementation</b>: a presentation of the main classes of the package.
+<b>Implementation</b>: a presentation of the main classes of the package.
 
-\li <b>Examples</b>: a list of the examples referenced in this user manual
+<b>Examples</b>: a list of the examples referenced in this user manual
 
 
 \section doc-guide-ref Reference Manuals
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-\toblue{The <b> reference manual</b> of a package lists the classes
-specific to the package. The composition differs depending on the main
+The <b> reference manual</b> of a package lists the classes
+specific to that package. The composition differs depending on the main
 part of the package:
 
-\li \SBLA : it has at least (i) the workflow class where is designed
+<ul>
+<li> \SBLA : one need to document  (i) the workflow class where is designed
 the workflow of the application as a graph connecting modules, (ii)
 the traits class defining the types used in the workflow class, and
 (iii) the specific modules used in the corresponding application.
+</li>
 
-\li \SBLM : it lists at least all the models of the concept of the
-corresponding package.
+<li> \SBLM : one needs to document all the models of the concept of
+the corresponding package.
+  </li>
 
-\li \SBLC : it lists all the classes defined in the corresponding
+<li> \SBLC : one needs to document all the classes defined in the corresponding
 package.
-
+  </li>
+    </ul>
+      
 While the reference manual lists all classes of the packages with no
 distinction, the guard page of each package lists the most important
-classes of the package. A user should first check the main classes
-before inspecting all other classes.}
+classes of that package. A user should first check the main classes
+before inspecting all other classes.
 
 
 */
