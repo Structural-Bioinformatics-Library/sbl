@@ -1,0 +1,32 @@
+<boost_serialization>
+   <restrictions>
+      <count></count>
+      <item>
+         <hierarchical_archive_index></hierarchical_archive_index>
+         <total_area></total_area>
+         <is_buried></is_buried>
+         <particle>
+            <insertion_code></insertion_code>
+            <atom_serial_number></atom_serial_number>
+            <residue_name></residue_name>
+            <atom_name></atom_name>
+            <chain_identifier></chain_identifier>
+            <residue_sequence_number></residue_sequence_number>
+            <annotations>
+               <dynamic_annotations>
+                  <count></count>
+               </dynamic_annotations>
+               <radius></radius>
+               <name></name>
+            </annotations>
+         </particle>
+         <total_volume></total_volume>
+      </item>
+   </restrictions>
+   <exposed_particles></exposed_particles>
+   <total_area></total_area>
+   <total_volume></total_volume>
+   <total_particles></total_particles>
+   <buried_particles></buried_particles>
+</boost_serialization>
+

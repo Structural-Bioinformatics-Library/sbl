@@ -195,29 +195,25 @@ gather data by traversing paths in this tree.
 
 Consider for example a case where one has generated an XML file to
 describe the volume of the restrictions of the atoms to their Voronoi
-cells. Assume that each such XML file is as follows:
+cells. \toblue{First, to have a look on the hierarchy of the XML file,
+one can use the method
+PALSE::PALSE_xml_DB::get_common_hierarchy_as_xml for generating a
+string representation of this hierarchy:}
 
+\include "../demos/results/sbl-vorlume-pdb_hierarchy.xml"
 
-\verbatim
-<boost_serialization signature="serialization::archive" version="10">
-...
-<restrictions>
-	<count>2779</count>
-	<item>
-		<particle>
-			<atom_name>N</atom_name>
-			<atom_serial_number>1</atom_serial_number>
-			<residue_name>ASP</residue_name>
-			<residue_sequence_number>1</residue_sequence_number>
-			<insertion_code>32</insertion_code>
-			<chain_identifier>A</chain_identifier>
-		</particle>
-		<total_volume>53.907</total_volume>
-	</item>
-        ...
-</restrictions>
-</boost_serialization>
-\endverbatim
+\sbl_begin{remark}
+Note that a database has to be created first, even with only one XML
+file. If the database contains several XML files, only the common
+hierarchy from the root of the XML files will be shown.
+\sbl_end{remark}
+
+It is also possible to access to the list of all paths from the root
+of XML files rather than the XML format, using the method
+PALSE::PALSE_xml_DB::get_common_hierarchy_as_list : 
+
+\include "../demos/results/sbl-vorlume-pdb_hierarchy.txt"
+
 
 Computing the average volume of the restrictions requires the following step:
 
