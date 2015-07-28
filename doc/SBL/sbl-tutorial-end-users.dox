@@ -234,7 +234,7 @@ section \ref end-user-tuto-applis-mol-visu .
 \subsubsection end-user-tuto-visu-gen Generalities
 \sbl_comment{%%iii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-\fc{drawer : 3D_VIEWER much better}
+\fc{drawer : VIEWER much better}
   
 The visualization softwares are used to visualize various output
 results, be they collections of atoms extracted from PDB files, or
@@ -290,7 +290,10 @@ more details on the default group radii in the \SBL). It is also
 possible to add a constant value to all radii, e.g 1.4 \sbl_eql{\AA}
 for the SAS model.
 
-\fc{where do we find the files with the radii?}
+\fc{link to access the sets of radii: 
+we need an itemize with direct link to the file of radii, for the
+  following: vdw, group radii, pseudo-atoms etc
+}
 
 \subsubsection end-user-tuto-applis-post-pymol PyMOL (Python Based Molecular Visualization System)
 \sbl_comment{%%iii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
