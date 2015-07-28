@@ -126,11 +126,12 @@ will be output files (low-level statistics, visualization files,
 serialized data structures, etc...)</li>
 </ul>
   
-\tored{
-  The white ellipses indicate the modules (see
+The white ellipses indicate the modules (see
   \sbl_ref{sbl-core-modules}), whose main features are:
+
 <ul>
-<li> A module is a step transforming an input  into an output.</li>
+
+<li> A module is a step transforming an input into an output.</li>
 
 <li> A  module always has a single input. 
   If
@@ -148,7 +149,6 @@ The processing carried out by a module may be repeated a number
 of times, as these steps were in a loop: such modules are in a
 collection of modules represented by nested ellipses.</li>
 </ul>
-}
   
 \anchor fig-example-workflow 
 
