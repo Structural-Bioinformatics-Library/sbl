@@ -13,7 +13,7 @@ typedef Particle_traits::Annotator_default                                      
 
 typedef SBL::Models::T_PDB_file_loader<Particle_traits::Molecular_system>           Molecular_geometry_loader;
 
-typedef std::vector<typename Particle_traits::Particle_type>                        Particles_container;
+typedef std::vector<Particle_traits::Particle_type>                        Particles_container;
 
 class Particles_builder
 {
