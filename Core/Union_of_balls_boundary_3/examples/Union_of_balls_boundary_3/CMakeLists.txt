@@ -8,7 +8,7 @@ if(SBL_FOUND)
   include(${SBL_USE_FILE})  
 
   create_sbl_program(example_union_of_balls_boundary_3_builder)
-  create_sbl_program(example_union_of_balls_boundary_3_VMD_draw)
+  create_sbl_program(example_union_of_balls_boundary_3_VMD_view)
   create_sbl_program(example_union_of_balls_boundary_3_module)
 
 endif()

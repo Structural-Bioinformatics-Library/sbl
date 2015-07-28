@@ -1,4 +1,4 @@
-Running:  sbl-vorlume-pdb.exe -f data/1vfb.pdb -d results -v -o -l --boundary-drawer vmd
+Running:  sbl-vorlume-pdb.exe -f data/1vfb.pdb -d results -v -o -l --boundary-viewer vmd
 
 Particle Annotator
 Statistics:

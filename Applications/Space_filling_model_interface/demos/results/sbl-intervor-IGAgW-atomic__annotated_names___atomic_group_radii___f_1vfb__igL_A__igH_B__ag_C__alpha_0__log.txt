@@ -1,4 +1,4 @@
-Running:  sbl-intervor-IGAgW-atomic.exe -f data/1vfb.pdb --igL A --igH B --ag C -d results -v -o -l --interface-drawer vmd
+Running:  sbl-intervor-IGAgW-atomic.exe -f data/1vfb.pdb --igL A --igH B --ag C -d results -v -o -l --interface-viewer vmd
 
 Particle Annotator
 Statistics:
