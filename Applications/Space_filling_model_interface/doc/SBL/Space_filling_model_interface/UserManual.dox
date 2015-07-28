@@ -249,14 +249,14 @@ the \sbl_ref{def-SAS-model} of the input molecule. Thus, the
 calculation is launched as follows:
 
 \verbatim
-> sbl-intervor-ABW-atomic.exe -f data/1vfb.pdb -P AB -P C -d results -v -o -l --interface-drawer vmd
+> sbl-intervor-ABW-atomic.exe -f data/1vfb.pdb -P AB -P C -d results -v -o -l --interface-viewer vmd
 \endverbatim
 
 \sbl_begin{options}
 \sbl_program_options_header{\latex{\intervorEABW}}
 \sbl_program_option_string{-f,PDB file of the input molecule}
 \sbl_program_option_string{-P,specifiation of the chains of one partner (use it twice for both partners)}
-\sbl_program_option_string{--interface-drawer,none,create a file for visualizing the interfaces with vmd or pymol}
+\sbl_program_option_string{--interface-viewer,none,create a file for visualizing the interfaces with vmd or pymol}
 \sbl_end{options}
 
 \anchor table-intervor-abw-input-files
@@ -484,7 +484,7 @@ one we saw before, except that the heavy and light chains have to be
 specified separately, namely: <em> -igL A -igH B -ag C</em>).
 
 \verbatim
-> sbl-intervor-IGAgW-atomic.exe -f data/1vfb.pdb --igL A --igH B --ag C -d results -v -o -l --interface-drawer vmd
+> sbl-intervor-IGAgW-atomic.exe -f data/1vfb.pdb --igL A --igH B --ag C -d results -v -o -l --interface-viewer vmd
 \endverbatim
 
 \sbl_begin{options}
@@ -493,7 +493,7 @@ specified separately, namely: <em> -igL A -igH B -ag C</em>).
 \sbl_program_option_string{--igL,specifiation of the light chains of the immunoglobulin}
 \sbl_program_option_string{--igH,specifiation of the heavy chains of the immunoglobulin}
 \sbl_program_option_string{--ag,specifiation of the chains of the antigen}
-\sbl_program_option_string{--interface-drawer,none,create a file for visualizing the interfaces with vmd or pymol}
+\sbl_program_option_string{--interface-viewer,none,create a file for visualizing the interfaces with vmd or pymol}
 \sbl_end{options}
 
 \anchor table-intervor-igagw-input-files

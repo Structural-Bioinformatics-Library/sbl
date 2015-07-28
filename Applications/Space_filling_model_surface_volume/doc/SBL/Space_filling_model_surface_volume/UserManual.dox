@@ -145,13 +145,13 @@ text file listing the balls. A basic calculation is launched as
 follows:
 
 \verbatim
-> sbl-vorlume-txt.exe -f data/spheres.txt -d results -v -o -l --boundary-drawer vmd
+> sbl-vorlume-txt.exe -f data/spheres.txt -d results -v -o -l --boundary-viewer vmd
 \endverbatim
 
 \sbl_begin{options}
 \sbl_program_options_header{\latex{\vorlumeET}}
 \sbl_program_option_string{-f,file listing the input family of 3D balls}
-\sbl_program_option_string{--boundary-drawer,none,create a file for visualizing the boundary arcs with vmd or pymol}
+\sbl_program_option_string{--boundary-viewer,none,create a file for visualizing the boundary arcs with vmd or pymol}
 \sbl_program_option{-E,switch to more exact but longer calculations}
 \sbl_end{options}
 
@@ -236,13 +236,13 @@ of \sbl_eql{1.4 \AA} is added to all atoms to define the
 launched as follows:
 
 \verbatim
-> sbl-vorlume-pdb.exe -f data/1vfb.pdb -d results -v -o -l --boundary-drawer vmd
+> sbl-vorlume-pdb.exe -f data/1vfb.pdb -d results -v -o -l --boundary-viewer vmd
 \endverbatim
 
 \sbl_begin{options}
 \sbl_program_options_header{\latex{\vorlumeEP}}
 \sbl_program_option_string{-f,PDB file of the molecule to coarse grain}
-\sbl_program_option_string{--boundary-drawer,none,create a file for visualizing the boundary arcs with vmd or pymol}
+\sbl_program_option_string{--boundary-viewer,none,create a file for visualizing the boundary arcs with vmd or pymol}
 \sbl_program_option{-E,switch to more exact but longer calculations}
 \sbl_end{options}
 

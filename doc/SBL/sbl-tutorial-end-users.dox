@@ -234,14 +234,14 @@ section \ref end-user-tuto-applis-mol-visu .
 \subsubsection end-user-tuto-visu-gen Generalities
 \sbl_comment{%%iii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-\fc{drawer : VIEWER much better}
+\fc{viewer : VIEWER much better}
   
 The visualization softwares are used to visualize various output
 results, be they collections of atoms extracted from PDB files, or
 geometric constructions related to the particular problem being solved
 (molecular interfaces, binding patches, coarse-grain approximations,
 etc). When a calculation generates an output to be visualized, an
-option containing the keyword <em>drawer</em> is available. Such an
+option containing the keyword <em>viewer</em> is available. Such an
 option can be set to none (no output), vmd (\VMD) or pymol
 (\PyMOL). Since visualization files may be heavy, those options are
 set to none by default. If set for one of the aforementioned systems,

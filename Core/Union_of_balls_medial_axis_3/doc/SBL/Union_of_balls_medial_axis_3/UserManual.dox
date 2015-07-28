@@ -164,12 +164,12 @@ medial-axis data structure type to be filled.
 En example of construction of the medial-axis of the union of a
 familyl of 3D balls is given in section \ref sec-union-balls-medial-axis-example-building .
 
-\subsection sec-union-balls-medial-axis-implementation-drawer Molecular Drawers
+\subsection sec-union-balls-medial-axis-implementation-viewer Molecular Viewers
 
 Vertices, edges and faces of the medial-axis are drawable by including
 the file \"SBL/IO/Union_of_balls_medial_axis_3_molecular_draw.hpp\",
-as explained inthe package \sbl_ref_package{Molecular_drawers}. An
-example of use is shown in section \ref sec-union-balls-medial-axis-example-drawer .
+as explained inthe package \sbl_ref_package{Molecular_viewers}. An
+example of use is shown in section \ref sec-union-balls-medial-axis-example-viewer .
 
 
 \section sec-union-balls-medial-axis-example Examples
@@ -188,7 +188,7 @@ medial-axis. There are three steps:
 
 \include "Union_of_balls_medial_axis_3/example_union_of_balls_medial_axis_3_builder.cpp"
 
-\subsection sec-union-balls-medial-axis-example-drawer Visualizing the Medial-Axis Using VMD
+\subsection sec-union-balls-medial-axis-example-viewer Visualizing the Medial-Axis Using VMD
 
 This example does the same as the example of section \ref
 sec-union-balls-medial-axis-example-building, but creates in addition

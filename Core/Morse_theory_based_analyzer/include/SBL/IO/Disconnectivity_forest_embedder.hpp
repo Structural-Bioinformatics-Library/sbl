@@ -149,7 +149,7 @@ namespace SBL
 	    it++;
 	  }
 
-	//if it is not decided, we do not care since this means that we can draw in any sense, the forest is flat...
+	//if it is not decided, we do not care since this means that we can view in any sense, the forest is flat...
 
 	std::set<Vertex> not_roots;
 	for(typename boost::graph_traits<Forest>::edge_iterator it = boost::edges(forest).first; it != boost::edges(forest).second; it++)

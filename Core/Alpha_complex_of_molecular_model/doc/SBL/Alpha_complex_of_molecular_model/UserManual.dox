@@ -129,12 +129,12 @@ just has to include the file
 \"SBL/IO/Alpha_complex_of_molecular_model_serialize.hpp\" in its own
 source file.
 
-\subsection sec-alpha-complex-molecular-model-implementation-drawer Molecular Drawers
+\subsection sec-alpha-complex-molecular-model-implementation-viewer Molecular Viewers
 
 Vertices, edges and faces of the \sbl_eql{\alpha}-complex of particles
 are drawable by including the file
 \"SBL/IO/Alpha_complex_of_molecular_model_molecular_draw.hpp\", as
-explained in the package \sbl_ref_package{Molecular_drawers}. An example of use is shown on in section \ref sec-alpha-complex-molecular-model-examples-draw
+explained in the package \sbl_ref_package{Molecular_viewers}. An example of use is shown on in section \ref sec-alpha-complex-molecular-model-examples-draw
 
 \subsection sec-alpha-complex-molecular-model-implementation-module Module
 
@@ -207,7 +207,7 @@ connected component in the \sbl_eql{\alpha}-complex.
 
 This example shows how to draw the simplices of an
 \sbl_eql{\alpha}-complex in a visualization state file for VMD. In
-particular, it uses the molecular drawer SBL::IO::VMD_drawer and does
+particular, it uses the molecular viewer SBL::IO::VMD_viewer and does
 the following steps:
 
 \li cloning an existing PDB file in VMD for selecting the atoms of this PDB file,

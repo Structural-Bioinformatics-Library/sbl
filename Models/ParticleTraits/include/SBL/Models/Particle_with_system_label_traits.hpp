@@ -67,16 +67,16 @@
 #include <SBL/IO/Hierarchical_serialization_xml_archive.hpp>
 #endif
 
-#ifndef _SBL_IO_MOLECULAR_DRAW_HPP_
-#include <SBL/IO/Molecular_draw.hpp>
+#ifndef _SBL_IO_MOLECULAR_VIEW_HPP_
+#include <SBL/IO/Molecular_view.hpp>
 #endif
 
-#ifndef _SBL_IO_VMD_DRAWER_HPP_
-#include <SBL/IO/VMD_drawer.hpp>
+#ifndef _SBL_IO_VMD_VIEWER_HPP_
+#include <SBL/IO/VMD_viewer.hpp>
 #endif
 
-#ifndef _SBL_IO_PYMOL_DRAWER_HPP_
-#include <SBL/IO/PyMOL_drawer.hpp>
+#ifndef _SBL_IO_PYMOL_VIEWER_HPP_
+#include <SBL/IO/PyMOL_viewer.hpp>
 #endif
 
 //! \cond
@@ -336,16 +336,16 @@ namespace SBL
 	  
 	}
 
-	template <class Drawer>
-	static inline void Molecular_draw(Drawer& drawer, Particle_type& p)
+	template <class Viewer>
+	static inline void Molecular_view(Viewer& viewer, Particle_type& p)
 	{
-	  SBL::IO::Molecular_draw<Drawer, Base>(drawer, p);
+	  SBL::IO::Molecular_view<Viewer, Base>(viewer, p);
 	}
 
-	template <class Drawer, class InputIterator>
-	static inline void Molecular_draw(Drawer& drawer, const std::pair<InputIterator, InputIterator>& range)
+	template <class Viewer, class InputIterator>
+	static inline void Molecular_view(Viewer& viewer, const std::pair<InputIterator, InputIterator>& range)
 	{
-	  SBL::IO::Molecular_draw<Drawer, Base>(drawer, range);
+	  SBL::IO::Molecular_view<Viewer, Base>(viewer, range);
 	}
 
       };//end struct Particle_type
