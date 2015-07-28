@@ -151,6 +151,17 @@ def-SAS-model),
 
 \li to set the radius of an input particle.
 
+\toblue{For atoms, two group radii are available: from Chothia et al
+in 1975 \cite chothia1975structural (the default ones, available <a
+href="../../../../include/SBL/Models/Chothia_1975_atom_group_radii.txt">here</a>),
+and from Tsai et al in 1999 \cite gerstein-packing-99 (avalaible <a
+href="../../../../include/SBL/Models/Tsai_1999_atomic_group_radii.txt">here</a>). When
+using pseudo-atoms representing the residues, there is one radius per
+residue type. The radius of an amino acid is computed as the radius of
+a 3D sphere from the average volume of the residue \cite richards-77
+(available <a
+href="../../../../include/SBL/Models/Richards_1977_amino_acids_group_radii.txt">here</a>).}
+
 \subsection def-SAS-model Solvent Accessible Model
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
