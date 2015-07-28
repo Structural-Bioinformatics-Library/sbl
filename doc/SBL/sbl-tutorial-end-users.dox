@@ -233,8 +233,6 @@ section \ref end-user-tuto-applis-mol-visu .
 
 \subsubsection end-user-tuto-visu-gen Generalities
 \sbl_comment{%%iii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
-
-\fc{viewer : VIEWER much better}
   
 The visualization softwares are used to visualize various output
 results, be they collections of atoms extracted from PDB files, or
