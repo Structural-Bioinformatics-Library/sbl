@@ -18,12 +18,13 @@ within \SBL. It is organized as follows:
 the run of programs, from the location of the programs to the
 meaning of the options common to all programs.
 
-\li \toblue{the section \ref end-user-tuto-applis-post-process explains the different
-existing post-processing tools that are providing
-for analyzing the output of a program.}
+\li the section \ref end-user-tuto-applis-post-process presents the
+different existing post-processing tools provided to
+analyze the output of a program.
 
-\li \toblue{the section \ref end-user-tuto-applis-visu explains the
-different existing visualization tools that are providing.}
+\li the section \ref end-user-tuto-applis-visu explains the
+different existing visualization tools that are provided to visually
+inspect the results of calculations.
 
 Note that it is assumed that the \SBL library was installed as
 specified in the \ref sbl-installation-guide.
@@ -165,9 +166,9 @@ tools (2D plots, histograms, etc...). Using \sbl_ref_package{PALSE}
 reduces a possibly long python script for analyzing the results to few
 lines.
 
-\toblue{For a detailed description of the package and an explanation
-on how to use it, we refer the reader to the user manual of
-\sbl_ref_package{PALSE}.}
+For a detailed description of the package and a presentation of the
+  main functionalities, the reader is referred to the user manual of
+  \sbl_ref_package{PALSE}.
 
 \subsection end-user-tuto-applis-post-process-hierarchy Getting the common hierarchy of elements in a dataset of XML files
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
@@ -233,17 +234,19 @@ section \ref end-user-tuto-applis-mol-visu .
 \subsubsection end-user-tuto-visu-gen Generalities
 \sbl_comment{%%iii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
+\fc{drawer : 3D_VIEWER much better}
+  
 The visualization softwares are used to visualize various output
 results, be they collections of atoms extracted from PDB files, or
 geometric constructions related to the particular problem being solved
 (molecular interfaces, binding patches, coarse-grain approximations,
-etc). When a calculation leads to an output result that can be
-visualized, an option containing the keyword <em>drawer</em> is
-available. Such an option can be set to none (no output), vmd (\VMD)
-or pymol (\PyMOL). Since visualization files may be heavy, those
-options are set to none by default. If set to one of the available
-file formats, a visualization file of the corresponding format will be
-produced when reporting the results.
+etc). When a calculation generates an output to be visualized, an
+option containing the keyword <em>drawer</em> is available. Such an
+option can be set to none (no output), vmd (\VMD) or pymol
+(\PyMOL). Since visualization files may be heavy, those options are
+set to none by default. If set for one of the aforementioned systems,
+a visualization file of the corresponding format will be produced when
+reporting the results.
 
 When visualizing the results using a visualization software, two kind
 of objects fundamentally different may be seen:
@@ -255,17 +258,13 @@ selection is performed,
 \li the geometric objects created during the run of the program,
 requiring that the visualization software creates new objects rather
 than selecting existing ones.
-
+As a simple example, one may consider the Voronoi interface in a
+  complex, which consists in polygons separating the partners (see the
+  application \sbl_ref_package{Space_filling_model_interface}).
+  
 While the selections are dynamical (once it is loaded, a user can
 modify the selection), the geometric objects are static (once it is
 loaded, the geometric objects cannot be modified).
-
-
-
-\fc{explain here the generic features: loading molecules or geometric objects created
-by our programs; then, in the 2 subsections below, give the instantiations for vmd and pymol}
-
-
 
 \subsubsection end-user-tuto-applis-post-VMD VMD (Visual Molecular Dynamics)
 \sbl_comment{%%iii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
@@ -277,7 +276,7 @@ that can be automatically installed as specified in section \ref
 install-advanced-vmd . Two important plugins are:
 
 \li Fast Load : a plugin to load visualization state files faster than with the 
-load option. This is mandatory for the output \VMD files created by
+default load option. This is mandatory for the \VMD files created by
 programs of the  \SBL, which typically contains detailed geometric descriptors.
 
 \li Atomic Group Radii : a plugin to modify the radii of the atoms of
@@ -291,6 +290,7 @@ more details on the default group radii in the \SBL). It is also
 possible to add a constant value to all radii, e.g 1.4 \sbl_eql{\AA}
 for the SAS model.
 
+\fc{where do we find the files with the radii?}
 
 \subsubsection end-user-tuto-applis-post-pymol PyMOL (Python Based Molecular Visualization System)
 \sbl_comment{%%iii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}

@@ -75,7 +75,8 @@ example_alpha_complex_of_molecular_model.cpp source file, as explained
 in section \ref devel-with-sbl-compile-create .
 
 
-\subsection devel-with-sbl-compile-libs Linking Libraries to SBL programs
+\subsection devel-with-sbl-compile-libs Linking libraries to SBL programs
+
 
 The \SBL library relies upon a number of libraries that needs to be
 included or linked during the compilation: the variable
@@ -88,11 +89,10 @@ that requires only the \SBL library. If the files are not in the standard
 path, it is possible to indicate the directories that contain them
 using the cmake variable <em>CMAKE_MODULE_PATH</em>.
 
-\toblue{The following example shows the file <em>SBL_UseGMP.cmake</em>
-for using the \GMP library within the SBL:
+The following example shows the file <em>SBL_UseGMP.cmake</em>
+to use the \GMP library within the SBL:
 
 \include "SBL_UseGMP.cmake"
-}
 
 <p> If one wishes to use his/her own libraries, or libraries that
 were not previously used with the \SBL , the following steps are
@@ -114,7 +114,7 @@ variable SBL_COMMON_LIBS (note that the cmake method
 order to have an homogeneous way to link all the libraries during the
 compilation, using the cmake variable SBL_COMMON_LIBS) is recommended.
 
-All these steps may be directly included in your
+All these steps may be directly included in one's
 <em>CMakeLists.txt</em> file, or in a file called
 <em>SBL_Use\<LIB_NAME\>.cmake</em>. In the latter case, one uses
 the cmake variable <em>SBL_USE_LIBS</em> in your
@@ -124,20 +124,20 @@ be searched and used for setting the includes and links. This
 framework allows one to use his/her libraries in different projects
 without duplicating the configuration code.
 
-\subsection devel-with-sbl-compile-find Finding SBL location 
+\subsection devel-with-sbl-compile-find Finding the SBL location 
 
 In order to find the location of the \SBL library, the cmake
 method <em>find_package</em> is used: this method looks for a
 <em>SBLConfig.cmake</em> file (or possibly a <em>FindSBL.cmake</em>
 file) in the cmake path. As mentioned in section \ref
-devel-with-sbl-compile-libs , if your library is not in a standard
+devel-with-sbl-compile-libs , if one's copy of the \SBL s not in a standard
 path, the cmake variable <em>CMAKE_MODULE_PATH</em> lists all the
 directories where <a href="http://www.cmake.org/">CMake</a> should
 look for these files.
 
-\toblue{The following example is the <em>SBLConfig.cmake</em> file
-implemented in the library for finding all the cmake configuration
-files relted to the \SBL:}
+The following example is the <em>SBLConfig.cmake</em> file implemented
+in the library, to find all the cmake configuration files related to
+the \SBL:
 
 \include "SBLConfig.cmake"
 
@@ -186,7 +186,7 @@ All this operations are done in  <em>cmake/Modules/UseSBL.cmake</em>:
 \subsection devel-with-sbl-compile-create Creating a program
 
 
-We provide two methods for creating a program using the \SBL
+We provide two methods to create a program using the \SBL
 library--see also illustrations in section \ref
 devel-with-sbl-compile :
 
@@ -253,12 +253,12 @@ created and the method <em>start</em> of the class Workflow is
 called.
 
 Here is an example of a program for the \sfmintervor application that
-computes the interfaces in a binary complex made of atoms, each atom
+computes the interface in a binary complex made of atoms, each atom
 being annotated with a name and a radius:
 
 \include "Space_filling_model_interface/sbl-intervor-ABW-atomic.cpp"
 
-To use this with different C++ models, it is sufficient to replace the
+To use this code with different C++ models, it is sufficient to replace the
 corresponding C++ model of interest when instantiating the Traits
 class.  The usable C++ models for each template parameter of the
 Traits class are described in the reference manual of the Traits
