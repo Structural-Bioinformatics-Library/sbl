@@ -38,7 +38,7 @@ class Entry:
         # can be used for filtering / marginalising
         self.categories = {
             "species": "",
-            "ag_type": set(),
+            "ag_types": set(),
             "vh_gene": "",
             "vl_gene": "",
             "jh_gene": "",
@@ -191,7 +191,7 @@ class Dataset:
     def __init__(self):
         self.categories = {
             "species": set(),
-            "ag_type": set(),
+            "ag_types": set(),
             "vh_gene": set(),
             "vl_gene": set(),
             "jh_gene": set(),
@@ -361,7 +361,7 @@ class Igag_data_collector:
 
     def fetch_global_info(self, entry):
         with open(self.current_result_dir + "/complex_info.txt", "r") as fh:
-            entry.categories["ag_type"] = self._get_ligand_types(fh.readline().strip())
+            entry.categories["ag_types"] = self._get_ligand_types(fh.readline().strip())
             entry.categories["species"] = self._clean_species(fh.readline().strip())
             HVJ_allele = fh.readline().strip().split(" ")
             entry.categories["vh_gene"] = HVJ_allele[0]
