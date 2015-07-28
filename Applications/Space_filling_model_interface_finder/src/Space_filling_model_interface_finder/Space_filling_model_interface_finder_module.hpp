@@ -782,7 +782,7 @@ get_number_of_connected_components(Particles_set& particles, Contacts_set& conta
 
   //link incident particles.
   for(typename Contacts_set::iterator it = contacts.begin(); it != contacts.end(); it++)
-    uf.union_sets(*(*it).get<0>(), *(*it).get<1>());
+    uf.union_sets(boost::get<0>(*(*it)), boost::get<1>(*(*it)));
   return uf.get_number_of_independent_sets();
 }
 
@@ -880,12 +880,12 @@ run(InputIterator begin, InputIterator end, Interfaces_graph& graph , unsigned t
   std::vector<boost::tuple<Particle_vertex_handle, Particle_vertex_handle> > contacts;
   model_classifier.get_contacts_order_2(std::back_inserter(contacts));
   for(unsigned i = 0; i < contacts.size(); i++)
-    if(this->is_contact(contacts[i].get<0>(), contacts[i].get<1>()))
-      this->record_contact(contacts[i].get<0>(), contacts[i].get<1>(), interfaces);
-    else if(this->is_mediated_contact(contacts[i].get<0>(), contacts[i].get<1>()))
-      this->record_mediated_contact(contacts[i].get<0>(), contacts[i].get<1>(), model_classifier, interfaces);
-    else if(this->is_mediated_contact(contacts[i].get<1>(), contacts[i].get<0>()))
-      this->record_mediated_contact(contacts[i].get<1>(), contacts[i].get<0>(), model_classifier, interfaces);
+    if(this->is_contact(boost::get<0>(contacts[i]), boost::get<1>(contacts[i])))
+      this->record_contact(boost::get<0>(contacts[i]), boost::get<1>(contacts[i]), interfaces);
+    else if(this->is_mediated_contact(boost::get<0>(contacts[i]), boost::get<1>(contacts[i])))
+      this->record_mediated_contact(boost::get<0>(contacts[i]), boost::get<1>(contacts[i]), model_classifier, interfaces);
+    else if(this->is_mediated_contact(boost::get<1>(contacts[i]), boost::get<0>(contacts[i])))
+      this->record_mediated_contact(boost::get<1>(contacts[i]), boost::get<0>(contacts[i]), model_classifier, interfaces);
 
   //if threshold is positive, we remove the interfaces with less than the given number of particles
   typename Interfaces_to_contacts::iterator remover = interfaces.begin();
