@@ -416,8 +416,93 @@ class PALSE_xml_DB:
                 for tree in self.database:
                         for element in tree.iter():
                                 self.__duplicate_boost_id_reference_recursive__(element, id_dict)
-                
+        ## @}
+        ## \name Hierarchy of Dataset
+        ## @{
+	
 
+        def __get_path_recursive__(self, tree, path, paths):
+
+                is_existing_path = False
+                last_path = paths.copy()
+                for i in range(len(path) - 1):
+                        last_path = last_path[path[i]].copy()
+                if tree.tag not in last_path[path[-1]].keys():
+                        last_path[path[-1]][tree.tag] = {}
+                        path.append(tree.tag)
+                        for element in tree:
+                                self.__get_path_recursive__(element, path, paths)
+                        path.pop()
+
+        def __get_intersection_of_paths__(self, paths_1, paths_2):
+
+                intersection = set(paths_1.keys()).intersection(set(paths_2.keys()))
+
+                paths_intersection = {}
+                for p in intersection:
+                        paths_intersection[p] = self.__get_intersection_of_paths__(paths_1[p], paths_2[p])
+
+                return paths_intersection	
+
+        def __make_path_strings_as_list_recursive__(self, path, paths):
+
+                str_paths = ""
+                
+                for tag in paths.keys():
+                        elongated_path = "%s/%s" % (path, tag)
+                        str_paths += "%s\n" % elongated_path
+                        str_paths += self.__make_path_strings_as_list_recursive__(elongated_path, paths[tag])
+
+                return str_paths
+	
+
+        def __make_path_strings_as_xml_recursive__(self, deepness, paths):
+
+                str_paths = ""
+                
+                for tag in paths.keys():
+                        for i in range(deepness*3):
+                                str_paths += " "
+                        str_paths += "<%s>\n" % tag
+                        str_paths += self.__make_path_strings_as_xml_recursive__(deepness + 1, paths[tag])
+                        for i in range(deepness*3):
+                                str_paths += " "
+                        str_paths += "</%s>\n" % tag
+
+                return str_paths
+	
+        ##Return the different paths that are common to all XML files in the dataset as a dictionnary. Note that only paths that are identical from the root of each XML file are stored.
+        def get_common_hierarchy(self):
+
+                #Collect all the paths
+                all_paths = {}
+                for i in range(len(self.database)):
+                        paths = {}
+                        if self.database[i].getroot().tag not in paths:
+                                paths[self.database[i].getroot().tag] = {}
+                        for element in self.database[i].getroot():
+                                self.__get_path_recursive__(element, [self.database[i].getroot().tag], paths)
+
+                        if len(all_paths) == 0:
+                                all_paths = copy.deepcopy(paths)
+                        else:
+                                all_paths = self.__get_intersection_of_paths__(all_paths, paths)
+
+                return all_paths
+	
+        ##Return the different paths that are common to all XML files in the dataset as a list of paths. Note that only paths that are identical from the root of each XML file are stored.
+        def get_common_hierarchy_as_xml(self):
+
+                #Print them as a XML file
+                print self.__make_path_strings_as_xml_recursive__(0, self.get_common_hierarchy())
+	
+        ##Return the different paths that are common to all XML files in the dataset as a XML file. Note that only paths that are identical from the root of each XML file are stored.
+        def get_common_hierarchy_as_list(self):
+
+                #Print them as a list
+                print self.__make_path_strings_as_list_recursive__("", self.get_common_hierarchy())
+
+                
         ## @}
         ## \name Queries
         ## @{
