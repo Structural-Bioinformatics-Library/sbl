@@ -782,7 +782,7 @@ get_number_of_connected_components(Particles_set& particles, Contacts_set& conta
 
   //link incident particles.
   for(typename Contacts_set::iterator it = contacts.begin(); it != contacts.end(); it++)
-    uf.union_sets(boost::get<0>(*(*it)), boost::get<1>(*(*it)));
+    uf.union_sets(*boost::get<0>(*it), *boost::get<1>(*it));
   return uf.get_number_of_independent_sets();
 }
 
