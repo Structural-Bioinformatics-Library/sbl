@@ -283,17 +283,10 @@ programs of the  \SBL, which typically contains detailed geometric descriptors.
 the current VMD molecule. To see why, recall that \SBL library use
 specific radii for the atoms, in particular so-called group radii. If
 no particular group radii is specified, the default one used in the
-\SBL is used, that may be different from the one used in \VMD (see the
-class
-SBL::Models::T_Radius_annotator_for_particles_with_annotated_name for
-more details on the default group radii in the \SBL). It is also
+\SBL is used, that may be different from the one used in \VMD (see \ref def-atomic-radii for
+more details on the group radii in the \SBL). It is also
 possible to add a constant value to all radii, e.g 1.4 \sbl_eql{\AA}
 for the SAS model.
-
-\fc{link to access the sets of radii: 
-we need an itemize with direct link to the file of radii, for the
-  following: vdw, group radii, pseudo-atoms etc
-}
 
 \subsubsection end-user-tuto-applis-post-pymol PyMOL (Python Based Molecular Visualization System)
 \sbl_comment{%%iii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
