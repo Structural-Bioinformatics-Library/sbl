@@ -494,13 +494,13 @@ class PALSE_xml_DB:
         def get_common_hierarchy_as_xml(self):
 
                 #Print them as a XML file
-                print self.__make_path_strings_as_xml_recursive__(0, self.get_common_hierarchy())
+                return self.__make_path_strings_as_xml_recursive__(0, self.get_common_hierarchy())
 	
         ##Return the different paths that are common to all XML files in the dataset as a XML file. Note that only paths that are identical from the root of each XML file are stored.
         def get_common_hierarchy_as_list(self):
 
                 #Print them as a list
-                print self.__make_path_strings_as_list_recursive__("", self.get_common_hierarchy())
+                return self.__make_path_strings_as_list_recursive__("", self.get_common_hierarchy())
 
                 
         ## @}
