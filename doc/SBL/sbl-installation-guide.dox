@@ -164,8 +164,6 @@ the following installation requires root privileges: if you do not have
 
 <p>   The installation runs through four steps:
 
-  \fc{read only???}
-  
 \li 1) cloning the library using git; a read-only git repository is
 available by cloning it:
 
@@ -187,10 +185,9 @@ the installation, you can set the SBL_APPLICATIONS tag to ON.
 > cmake \<path/to/your/sbl/git/directory\> -DSBL_APPLICATIONS=ON
 \endverbatim
 
-    \fc{take minutes or hours???}
-    
-\li 4) running the compilation and the installation (note
-that the compilation of the programs may be long) :
+\li 4) running the compilation and the installation (note that the
+compilation of the programs may be long\toblue{, from tens of minutes
+to hours depending on the machine}) :
 
 \verbatim
 > make; make install
@@ -199,8 +196,11 @@ that the compilation of the programs may be long) :
 This last step will compile the programs (if SBL_APPLICATIONS is
 set to ON) and copy the following targets:
 
-\li the include directory of each package is copied into \SBLM
-    \tored{and /or???} \SBLC in the /usr/include directory,
+\li \toblue{the content of the include directory of each package is
+    copied in the /usr/include directory -- the organisation of the
+    include directories of the packages make an automatic segregation
+    of the header files into corresponding subdirectories, i.e Models,
+    CADS, GT, CSB, IO and Modules},
 
 \li the include directory of the ESBTL library is copied into the /usr/include directory,
 
