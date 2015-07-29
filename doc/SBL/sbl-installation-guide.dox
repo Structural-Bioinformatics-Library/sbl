@@ -164,10 +164,8 @@ the following installation requires root privileges: if you do not have
 
 <p>   The installation runs through four steps:
 
-  \fc{read only???}
-  
 \li 1) cloning the library using git; a read-only git repository is
-available by cloning it:
+available, and can be cloned as follows :
 
 \verbatim
 > git clone git+ssh://sbl.inria.fr//sbl
@@ -187,10 +185,8 @@ the installation, you can set the SBL_APPLICATIONS tag to ON.
 > cmake \<path/to/your/sbl/git/directory\> -DSBL_APPLICATIONS=ON
 \endverbatim
 
-    \fc{take minutes or hours???}
-    
-\li 4) running the compilation and the installation (note
-that the compilation of the programs may be long) :
+\li 4) running the compilation and the installation (note that the
+compilation of the programs may take up to about twenty minutes) :
 
 \verbatim
 > make; make install
@@ -199,8 +195,8 @@ that the compilation of the programs may be long) :
 This last step will compile the programs (if SBL_APPLICATIONS is
 set to ON) and copy the following targets:
 
-\li the include directory of each package is copied into \SBLM
-    \tored{and /or???} \SBLC in the /usr/include directory,
+\li the include directory of each package is copied in the
+    /usr/include directory,
 
 \li the include directory of the ESBTL library is copied into the /usr/include directory,
 
@@ -287,7 +283,7 @@ It is possible to create static versions of the programs by
 setting to ON the cmake variable BUILD_STATIC_SBL:
 
 \verbatim
-> cmake \</path/to/sbl/directory\> -DBUILD_STATIC_BUILD=ON
+> cmake \</path/to/sbl/directory\> -DBUILD_STATIC_SBL=ON
 > make 
 \endverbatim
 
