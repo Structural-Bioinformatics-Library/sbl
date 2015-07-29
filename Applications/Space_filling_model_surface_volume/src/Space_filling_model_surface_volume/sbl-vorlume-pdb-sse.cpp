@@ -44,13 +44,13 @@ typedef SBL::Models::T_PDB_file_loader<Particle_traits::Molecular_system>       
 class Particles_container
 {
 public:
-  typedef Particle_traits::Molecular_system::Atom value_type;
   //iteration over atoms of the input model
   Particle_traits::Molecular_system::Model* model;
   Particle_traits::Molecular_system::Model::Atoms_iterator begin(void){return this->model->atoms_begin();}
   Particle_traits::Molecular_system::Model::Atoms_iterator end(void){return this->model->atoms_end();}
   //definitions for using back inserter for initializing this container.
   typedef Particle_traits::Molecular_system::Model& const_reference;
+  typedef Particle_traits::Molecular_system::Model  value_type;
   void push_back(const_reference m){this->model = &m;}
 };//end class Particles_container
 
