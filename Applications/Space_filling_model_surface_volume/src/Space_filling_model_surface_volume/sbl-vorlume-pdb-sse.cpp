@@ -44,6 +44,7 @@ typedef SBL::Models::T_PDB_file_loader<Particle_traits::Molecular_system>       
 class Particles_container
 {
 public:
+  typedef Particle_traits::Molecular_system::Atom value_type;
   //iteration over atoms of the input model
   Particle_traits::Molecular_system::Model* model;
   Particle_traits::Molecular_system::Model::Atoms_iterator begin(void){return this->model->atoms_begin();}
