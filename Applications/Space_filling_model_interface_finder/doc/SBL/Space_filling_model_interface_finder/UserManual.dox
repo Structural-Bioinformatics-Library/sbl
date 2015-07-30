@@ -41,9 +41,8 @@ automate this task. The information returned is twofold, namely:
 \li The number of connected components of each interface.
 
 These pieces of information provide a first indication on the various
-contacts between the molecules in presence, e.g. to \old{selected}
-\toblue{select} interfaces to further investigate using the
-applications of \sfmintervor.
+contacts between the molecules in presence, e.g. to select interfaces
+to further investigate using the applications of \sfmintervor.
 
 \sbl_comment{
 Recall in particular
@@ -62,9 +61,8 @@ This section presents the program \latex{\bifEC}.
 \subsection sec-bif-using-chains-prereqs Pre-requisites
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-<b> Contacts.</b> Consider a model in a PDB file\old{. This model
-consists of chains, and the residues within a chain are unique}
-\toblue{ consisting of chains made of particles}. We assume (details
+<b> Contacts.</b> Consider a model in a PDB file,
+consisting of chains made of particles. We assume (details
 below), that each particle has been assigned a primitive label, as
 defined in the concept \sbl_ref_package{MolecularSystemLabelsTraits}.
 For the program \latex{\bifEC}, there is one primitive label per
@@ -102,7 +100,7 @@ molecular structure, and groups them by interface. For each interface,
 two parameters are reported: first, the number of particles involved,
 and second, the number of connected components.
 
-\sbl_begin_fig{mediated_contact.jpg, Voronoi interfaces: bicolor and mediated., fig-bif-mediated-contact}
+\sbl_begin_fig{mediated_contact.jpg, Voronoi interfaces: bicolor and mediated., fig-bif-mediated-contact,400}
 
 This fictitious molecular structure involves two partners A (red) and
 B (blue) and two water molecules (gray). A and B make one bicolor
