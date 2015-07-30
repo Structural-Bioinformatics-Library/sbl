@@ -49,9 +49,11 @@ public:
   Particle_traits::Molecular_system::Model::Atoms_iterator begin(void){return this->model->atoms_begin();}
   Particle_traits::Molecular_system::Model::Atoms_iterator end(void){return this->model->atoms_end();}
   //definitions for using back inserter for initializing this container.
-  typedef Particle_traits::Molecular_system::Model& const_reference;
+  typedef Particle_traits::Molecular_system::Model&       reference;
+  typedef const Particle_traits::Molecular_system::Model& const_reference;
   typedef Particle_traits::Molecular_system::Model  value_type;
-  void push_back(const_reference m){this->model = &m;}
+  void push_back(reference m){this->model = &m;}
+  void push_back(const_reference m){this->model = const_cast<Particle_traits::Molecular_system::Model*>(&m);}
 };//end class Particles_container
 
 class Particles_builder
