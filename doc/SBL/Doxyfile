@@ -1943,7 +1943,13 @@ ALIASES                 += "sbl_program_option_int{2}=<b><tt>\1</tt> <em>int</em
 ALIASES                 += "sbl_program_option_int{3}=<b><tt>\1</tt> <em>int(=\2)</em></b>: \3<br/>"
 ALIASES                 += "sbl_program_option_string{2}=<b><tt>\1</tt> <em>string</em></b>: \2<br/>"
 ALIASES                 += "sbl_program_option_string{3}=<b><tt>\1</tt> <em>string(=\2)</em></b>: \3<br/>"
-ALIASES                 += "sbl_applications_traits_doc_header{1}=This class defines the main types used in the modules of the workflow. It is templated by the \toblue{classes of the} biophysical concepts required by these modules. This design allows \old{to use the same} \toblue{thge use of the same} workflow within different biophysical contexts to make new programs. For using the workflow \1 \, one needs to define:"
+
+ALIASES += "sbl_applications_traits_doc_header{1}=This class defines\
+the main types used in the modules of the workflow. It is templated by\
+the classes of the concepts required by these modules. This design\
+make it possible to use the same workflow within different\
+(biophysical) contexts to make new programs. To use the workflow \1 \,\
+one needs to define:"
 
 ##############################
 # (PUBLIC) REF TO OTHER LIBS

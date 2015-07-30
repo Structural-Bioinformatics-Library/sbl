@@ -250,8 +250,6 @@ and assume that \sbl_eql{\socap{s} + 1 = \socap{t}}: the face shelling
 tree contains one arc from \sbl_eql{\sgnode{s}} to \sbl_eql{\sgnode{t}}.  The
 number of outgoing edges of a node is called its <em> arity</em>.
 
-\tored{Dorian said: A rooted tree does not need to be directed.}
-
 Thus, the face shelling tree merely encodes the relative positions of the
 shells.  It can be converted into an <em>ordered shelling tree</em> by
 sorting the descendant of a given node by decreasing size.
