@@ -634,6 +634,7 @@ namespace SBL
 
       };//end class Get_geometric_representation
 
+      //! Builder for containers of Particle_type
       class Atom_with_flat_infos_builder
       {
       public:

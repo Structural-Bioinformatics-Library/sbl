@@ -238,6 +238,15 @@ V_1}.
 \section sec-loading-structures-models Loading Structures and Geometric Models
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
+\toblue{Loading structures and geometric models refers to the action
+to build data structures in memory and fill these data structures with
+the structures and geometric models stored in files. These data
+structures have to keep as most as possible the information contained
+in the files so as to be used in the largest number of contextes. In
+the following, we will detail the information contained in the
+different loadable file formats, and in which contextes they can be
+used.}
+
 \subsection def-loading-PDB-files Loading PDB Files
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
@@ -269,12 +278,78 @@ information contained in a PDB file. See the documentation of the
 class SBL::Models::T_PDB_file_loader for a more detailed description
 of the available options.
 
+\toblue{A molecule loaded using the class
+SBL::Models::T_PDB_file_loader is represented by the \ESBTL class
+ESBTL::Molecular_model . Note that if a molecule is represented by
+several models in the PDB file, one instance of ESBTL::Molecular_model
+is created for each model. It is possible to access to these data
+structures using the method
+SBL::Models::T_PDB_file_loader::get_geometric_model . Then, depending
+on the context, one has to use an associated <em>builder</em> data
+structure, i.e a data structure that takes as input an instance of
+ESBTL::Molecular_model, and fills an output data structure dedicated
+to a particular context. For example, in \ref sec-SFM, the data
+structure can be a container of particles, each particle being
+represented by a 3D ball -- see
+SBL::Models::T_Atom_with_flat_info_traits::Atom_with_flat_infos_builder
+. In \ref sec-CA, the data structure can be a conformation, that is
+represented by a D-dimensional point -- see
+SBL::Models::T_Conformation_as_d_point_traits::Conformation_as_d_point_builder.}
+
+
+\toblue{Problem: first speak about loading a file format, second speak
+about loading into a data structure... The different file formats that
+we have are: PDB (2 loaders), balls (1 loader) and d-points
+(1-loader). I should rename Conformations_file_loader to
+PDB_ensemble_loader.}
+
+\subsection def-loading-balls Loading 3D balls
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+In the \SBL, the application implement combinatorial, geometric and
+topological in a biophysical context. While loading a PDB file gives a
+great number of biophysical properties, one may use the applications
+on molecules stored in much more basic formats. The simplest format
+for representing a particle is a 3D ball (or its bounding 3D
+sphere). A file listing 3D balls as follows:
+
+\verbatim
+x_1 y_1 z_1 r_1
+...
+\endverbatim
+
+can be loaded using the loader SBL::Models::T_Spheres_3_loader .
+
+The class SBL::Models::T_Geometric_particle_traits defines a particle
+reduced to its geometric representation. Then, it is possible to
+annotate these geometric particles using the annotators provided by
+the package \sbl_ref_package{ParticleAnnotator}, as explained in
+section \ref def-decorating-models .
+
+\subsection def-loading-d-points Loading D-dimensional points
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+When dealing with conformations, the same problem as section \ref
+def-loading-balls occurs. The simplest format for representing a
+conformation is a D-dimensional point, that is a concatenation of all
+the coordinates of the particles of a molecule. A file listing
+D-dimensional points as follows:
+
+\verbatim
+6 x_1 y_1 z_1 x_2 y_2 z_2
+...
+\endverbatim
+
+can be loaded using the loader SBL::Models::T_Points_d_loader .
+
+The class SBL::Models::T_Geometric_conformation_traits defines a conformation
+reduced to its geometric representation.
+
+
+\toblue{I think that the following should be moved in to Conformations section}
 
 \subsection def-loading-conformations Loading Conformations
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
-
-
-\sbl_begin{red}fc: we need to polish this together\sbl_end{red}
 
 In dealing with flexible molecules, one faces the problem of loading
 multiples conformations. The conformation of a molecule involving
@@ -287,7 +362,6 @@ information information as follows:
 
 \li The indices of the conformations. An index,
 in the range \sbl_eql{0..N-1}, uniquely identifies a conformation.
-
 
 This design has several advantages:
 
@@ -313,12 +387,24 @@ the tree example above.
 \li Partial serialization: the DS is serialized, but an index is dumped
 for each conformation -- instead of its full coordinates. 
 
-See the package Hierarchical_serialization for more details.
+See the package \sbl_ref_package{Hierarchical_serialization} for more details.
+
+\toblue{While the loader SBL::Models::T_PDB_file_loader is designed
+for loading one or more PDB files, it can be more usefull to load
+several ensembles of PDB files. For example, if one wants to compare
+two different ensembles of conformations encoded in PDB files, it is
+mandatory to separate these two ensembles when loading the
+conformations. For this reason, the loader
+SBL::Models::T_Conformations_file_loader allows to load several
+ensembles of PDB files listed in different text files.}
 
 \subsection def-decorating-models Decorating Models
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 \sbl_begin{red}we need to comment on this\sbl_end{red}
+
+The \SBL offers the possibility to annotate the particles with
+user-defined properties.
 
 
 
