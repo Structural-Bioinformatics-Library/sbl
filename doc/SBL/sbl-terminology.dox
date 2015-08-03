@@ -318,11 +318,8 @@ represented by a D-dimensional point -- see
 SBL::Models::T_Conformation_as_d_point_traits::Conformation_as_d_point_builder.}
 
 
-\toblue{Problem: first speak about loading a file format, second speak
-about loading into a data structure... The different file formats that
-we have are: PDB (2 loaders), balls (1 loader) and d-points
-(1-loader). I should rename Conformations_file_loader to
-PDB_ensemble_loader.}
+\toblue{I have to move the potatoe on conformations here. Also add an
+illustration (ipe) file -> loader -> data structure.}
 
 \subsection def-loading-balls Loading 3D balls
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
