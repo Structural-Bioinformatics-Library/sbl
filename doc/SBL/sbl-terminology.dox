@@ -263,10 +263,15 @@ V_1}.
 to build data structures in memory and fill these data structures with
 the structures and geometric models stored in files. These data
 structures have to keep as most as possible the information contained
-in the files so as to be used in the largest number of contextes. In
-the following, we will detail the information contained in the
-different loadable file formats, and in which contextes they can be
-used.}
+in the files so as to be used in the largest number of contextes. The
+Fig. \ref fig-terminology-loader shows an overview on how the data in
+files are handled and loaded in memory into data structures.  In the
+following, we will detail the information contained in the different
+loadable file formats, and in which contextes they can be used.}
+
+\sbl_begin_fig{sbl-from-file-to-data.jpg, Data flow from files to data structures, fig-terminology-loader}
+
+\sbl_end_fig
 
 \subsection def-loading-PDB-files Loading PDB Files
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
