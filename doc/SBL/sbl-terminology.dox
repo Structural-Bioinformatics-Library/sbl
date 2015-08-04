@@ -53,10 +53,10 @@ Practically, we consider two classes of representations for molecular geometries
 For the input / output operations on these molecular geometric models,
 see section \ref def-loading-conformations.
 
-\toblue{In the \SBL, models are typically used in applications
-gathered in eponymous parts. For example, space filling models,
-defined in section \ref sec-SFM, are used in the part of the library
-using such models i.e. \sbl_ref{sbl-applications-sfm}.}
+In the \SBL, models are typically used in applications gathered in
+eponymous parts. For example, space filling models, defined in section
+\ref sec-SFM, are used in the part of the library using such models
+i.e. \sbl_ref{sbl-applications-sfm}.
 
 
 \subsection def-molecular-system Molecular Systems
@@ -67,11 +67,11 @@ using such models i.e. \sbl_ref{sbl-applications-sfm}.}
 
 A <b> molecular system </b> is a grouping of the particles of a
 molecular structure. Such grouping are used when the groups formed
-have specific properties, or when one wishes to investigated
+have specific properties, or when one wishes to investigate
 interactions between such groups.
 
 <p> Given a molecular structure, a set of labels \eql{L}, together
-with a mapping from each particle to the set \eql{L}, the molecular
+with a mapping from the particles to the set \eql{L}, the molecular
 system associated to a label \eql{l} is the set of all the particles
 having \eql{l} as label.
 
@@ -96,14 +96,13 @@ f_L^{(-1)}(x)}.
 
   
 \sbl_begin{example}
-As a simple example, one may consider a set of labels is composed of the names
+As a simple example, one may consider a set of labels composed of the names
 of the chains of a protein complex whose structure is stored in the PDB
   format. In that case, each polypeptide chain defines a
 molecular system.
-sbl_comment{%%}
 Such labels may be used to study the interface between the proteins
-defining the complex, using the program \sfmintervor from the
-application \latex{\intervorEABW}.
+defining the complex, using the program \sfmbif from the
+application \latex{\bifED}.
 \sbl_end{example}
 
 \sbl_begin{comment}Concept defining labels to identify particles in a molecular system
@@ -123,8 +122,8 @@ application \latex{\intervorEABW}.
 A space filling model is a molecular geometric model where each
 particle is represented by a 3D ball. Such models are of special
 interest to represent molecular surfaces and volumes, as well as
-interfaces. \toblue{Applications using space filling models are
-grouped in the Applications page \ref sbl-applications-sfm .}
+interfaces. Applications using space filling models are grouped in the
+Applications page \ref sbl-applications-sfm .
 
 
 \subsection def-space-filling-model Space Filling Models: Notations
@@ -172,8 +171,8 @@ def-SAS-model),
 
 \li to set the radius of an input particle.
 
-\toblue{For atoms, two group radii are available: from Chothia et al
-in 1975 \cite chothia1975structural (the default ones, available <a
+For atoms, two group radii are available: from Chothia et al in 1975
+\cite chothia1975structural (the default ones, available <a
 href="../../../../include/SBL/Models/Chothia_1975_atom_group_radii.txt">here</a>),
 and from Tsai et al in 1999 \cite gerstein-packing-99 (avalaible <a
 href="../../../../include/SBL/Models/Tsai_1999_atomic_group_radii.txt">here</a>). When
@@ -181,7 +180,7 @@ using pseudo-atoms representing the residues, there is one radius per
 residue type. The radius of an amino acid is computed as the radius of
 a 3D sphere from the average volume of the residue \cite richards-77
 (available <a
-href="../../../../include/SBL/Models/Richards_1977_amino_acids_group_radii.txt">here</a>).}
+href="../../../../include/SBL/Models/Richards_1977_amino_acids_group_radii.txt">here</a>).
 
 \subsection def-SAS-model Solvent Accessible Model
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
@@ -195,7 +194,7 @@ not covalently linked, intersect.
 The <b> Solvent Accessible Surface (SAS) </b> of a SAM is the
 boundary of the balls defining the SAM. The SAS consists of spherical
 polygons, circle arcs (found at the intersection of two spheres), and
-vertices (found at the intersection of three spheres), \toblue{as defined in the package \sbl_ref_package{Union_of_balls_boundary_3}}. The area of the
+vertices (found at the intersection of three spheres), as defined in the package \sbl_ref_package{Union_of_balls_boundary_3}. The area of the
 SAS is called the <b> Solvent Accessible Surface Area (SASA) </b>.
 
 \subsection def-bsa-core-rim-models Interfaces, Buried Surface Area,  and Core-rim Models
@@ -220,7 +219,7 @@ easily defined \cite llc-jj-aspprs-99 : the <b> rim </b> consists of the
 particles retaining solvent accessibility in the complex, while the core
 consists of the particles which are buried in the complex.
 
-This model is related to Voronoi models of interfaces \cite cpj-rdppi-06 ,
+This model is related to Voronoi models of <b>interfaces</b> \cite cpj-rdppi-06 ,
 \cite bgnc-svipp-09 , and \cite pp-interf-algos:10 , which may
 be seen as improvements in several respects, in particular:
 
@@ -270,7 +269,12 @@ following, we will detail the information contained in the different
 loadable file formats, and in which contextes they can be used.}
 
 \sbl_begin_fig{sbl-from-file-to-data.jpg, Data flow from files to data structures, fig-terminology-loader}
-
+The files (first row) containing the data are loaded using loaders
+(second row) into internal data structures. Then, builders transform
+these internal data structures into data structures (third row) that
+are usable by the different components of the \SBL. Depending on the
+context, these data structures may be defined by different models
+(last row).
 \sbl_end_fig
 
 \subsection def-loading-PDB-files Loading PDB Files
@@ -326,7 +330,7 @@ SBL::Models::T_Conformation_as_d_point_traits::Conformation_as_d_point_builder.}
 \toblue{I have to move the potatoe on conformations here. Also add an
 illustration (ipe) file -> loader -> data structure.}
 
-\subsection def-loading-balls Loading 3D balls
+\subsection def-loading-balls Loading 3D spheres
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 In the \SBL, the application implement combinatorial, geometric and
@@ -334,7 +338,7 @@ topological in a biophysical context. While loading a PDB file gives a
 great number of biophysical properties, one may use the applications
 on molecules stored in much more basic formats. The simplest format
 for representing a particle is a 3D ball (or its bounding 3D
-sphere). A file listing 3D balls as follows:
+sphere). A file listing 3D spheres as follows:
 
 \verbatim
 x_1 y_1 z_1 r_1
@@ -370,6 +374,14 @@ reduced to its geometric representation.
 
 
 \toblue{I think that the following should be moved in to Conformations section}
+
+\subsection def-decorating-models Decorating Models
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+\sbl_begin{red}we need to comment on this\sbl_end{red}
+
+The \SBL offers the possibility to annotate the particles with
+user-defined properties.
 
 \subsection def-loading-conformations Loading Conformations
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
@@ -420,14 +432,6 @@ mandatory to separate these two ensembles when loading the
 conformations. For this reason, the loader
 SBL::Models::T_Conformations_file_loader allows to load several
 ensembles of PDB files listed in different text files.}
-
-\subsection def-decorating-models Decorating Models
-\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
-
-\sbl_begin{red}we need to comment on this\sbl_end{red}
-
-The \SBL offers the possibility to annotate the particles with
-user-defined properties.
 
 
 
