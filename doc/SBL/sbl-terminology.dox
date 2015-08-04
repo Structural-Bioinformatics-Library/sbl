@@ -120,11 +120,19 @@ application \latex{\bifED}.
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 A space filling model is a molecular geometric model where each
-particle is represented by a 3D ball. Such models are of special
+particle is represented by a 3D ball.  Such models are of special
 interest to represent molecular surfaces and volumes, as well as
-interfaces. Applications using space filling models are grouped in the
-Applications page \ref sbl-applications-sfm .
+interfaces.  In the \SBL, applications using space filling models are grouped
+in the Applications page \ref sbl-applications-sfm .
 
+<p> In the sequel, we review some basic facts about these models.  For a
+discussion of such models from the biophysical standpoint, the reader
+may consult \cite mg-fmr-pgvad-02 as well as \cite toto and the
+references therein. For a treatment of selected aspects of such
+models, \eql{\alpha}-shapes in particular, the reader may consult
+\cite he-gtmg-01.
+
+\fc{above: add ref}
 
 \subsection def-space-filling-model Space Filling Models: Notations
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
@@ -157,9 +165,10 @@ one heavy atom accounts for its own size together with that of the H
 atoms it is covalently bonded to, see \cite cj-pppr-75 .
 
 In the \SBL, the radii of particles are annotations attached to the
-particles, loaded from a file specifying the radii for each type of
-particle. In particular, the class
-SBL::Models::T_Radius_annotator_for_particles_with_annotated_name allows:
+particles, loaded from a file specifying the radius for each particle
+type.  In particular, the class
+SBL::Models::T_Radius_annotator_for_particles_with_annotated_name
+allows:
 
 \li to load the radii from a specification file, or to load default
 radii if no file is given (default radii are the ones from \cite cj-pppr-75 ,
@@ -235,16 +244,40 @@ boundary of the interface.
 \section sec-CA Conformational Analysis
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-\tored{see intro of the JCC paper}
+
+In the \SBL, topics related to conformational analysis are studied in
+the more general setting of energy landscapes \cite w-el-03.  The
+second release of the \SBL (fall 2015), will provide numerous tools to
+sample EL and study the resulting sets of conformations, as detailed
+in \cite cazals2015conformational.
+
+<p> The corresponding applications are gathered in the part
+\sbl_ref{sbl-applications-conf}. The corresponding C++ code hinges on
+the following concepts:
+
+\li Conformations and their representations
+
+\li Energy landscapes and their representations
+
+\li Algorithms to explore energy landscapes
+
+\li Algorithms to compare (sampled) energy landscapes
 
 
+
+\sbl_begin{comment}
 \subsection def-rmsd Least Root Mean Square Deviation
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-\sbl_eql{RMSD_d(V_1, V_2) = \sqrt{\sum_{i<j} (|d_{i.j} -
-d_{k.l}|^2)/\binom{n}{2}}}, where \sbl_eql{n = |V_1| = |V_2|}, and where \sbl_eql{k\in
-V_2} and \sbl_eql{l\in V_2} are the counterparts of \sbl_eql{i\in V_1} and \sbl_eql{j\in
-V_1}.
+\sbl_eql{
+RMSD_d(V_1, V_2) = 
+\sqrt{\sum_{i<j} (|d_{i.j} - d_{k.l}|^2)/\binom{n}{2}}}},
+
+where \sbl_eql{n = |V_1| = |V_2|}, and where 
+\sbl_eql{k\in V_2} and \sbl_eql{l\in V_2} are the counterparts of \sbl_eql{i\in V_1} 
+and \sbl_eql{j\in V_1}.
+\sbl_end{comment}
+
 
 
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
@@ -258,15 +291,21 @@ V_1}.
 \section sec-loading-structures-models Loading Structures and Geometric Models
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-\toblue{Loading structures and geometric models refers to the action
-to build data structures in memory and fill these data structures with
-the structures and geometric models stored in files. These data
-structures have to keep as most as possible the information contained
-in the files so as to be used in the largest number of contextes. The
-Fig. \ref fig-terminology-loader shows an overview on how the data in
-files are handled and loaded in memory into data structures.  In the
-following, we will detail the information contained in the different
-loadable file formats, and in which contextes they can be used.}
+Loading structures and geometric models is the action which consists
+of building main memory data structures, and filling these with the
+structures and geometric models stored in a file. These data
+structures have to retain as most as possible the information
+contained in the files so as to be used in variety of contexts.  
+
+As seen from Fig.  \ref fig-terminology-loader,  loading involves three ingredients, namely:
+
+\li The input file
+\li The loader
+\li The targetted data structure(s).
+
+<p> In the following, we will detail the information contained in the
+different loadable file formats, and in which contextes they can be
+used.
 
 \sbl_begin_fig{sbl-from-file-to-data.jpg, Data flow from files to data structures, fig-terminology-loader}
 The files (first row) containing the data are loaded using loaders
@@ -282,9 +321,11 @@ context, these data structures may be defined by different models
 
 
 <a HREF="http://www.rcsb.org">The Protein Data Bank</a> is the
-reference resource for structures of macro-molecules and complexes.
-For general information on structures, one may consult:
-\li 
+reference resource for structures of macro-molecules and their
+complexes.  For general information on structures, one may consult:
+
+
+\li
 <a
 HREF="http://www.rcsb.org/pdb/101/static101.do?p=education_discussion/Looking-at-Structures/bioassembly_tutorial.html">
 Introduction to Biological Assemblies and the PDB Archive</a>
@@ -301,32 +342,39 @@ For information on the PDB file format, one may consult:
 \li <a HREF="http://deposit.rcsb.org/adit/docs/pdb_atom_format.html"> PDB format: Coordinate File Description</a>
 
 In the \SBL, the PDB files are loaded into C++ data structures using
-the class SBL::Models::T_PDB_file_loader: this class use the <a
+the class SBL::Models::T_PDB_file_loader: this class uses the <a
 href="http://esbtl.sourceforge.net">(ESBTL)</a> for parsing PDB files
-and using efficient data structures for storing the hierarchy of
+and uses parsimonious  data structures to store the  hierarchical 
 information contained in a PDB file. See the documentation of the
 class SBL::Models::T_PDB_file_loader for a more detailed description
 of the available options.
 
-\toblue{A molecule loaded using the class
+A molecule loaded using the class
 SBL::Models::T_PDB_file_loader is represented by the \ESBTL class
-ESBTL::Molecular_model . Note that if a molecule is represented by
+ESBTL::Molecular_model .  Two comments are in order.
+
+<p><b>Multiple models.</b> First,  if a molecule is represented by
 several models in the PDB file, one instance of ESBTL::Molecular_model
 is created for each model. It is possible to access to these data
 structures using the method
-SBL::Models::T_PDB_file_loader::get_geometric_model . Then, depending
-on the context, one has to use an associated <em>builder</em> data
-structure, i.e a data structure that takes as input an instance of
+SBL::Models::T_PDB_file_loader::get_geometric_model . 
+
+<p> <b>Conversions.</b> Depending on the context, the PDB format
+may have to be converted to a different data format,
+using a  <em>builder</em>. Such a class
+takes as input an instance of
 ESBTL::Molecular_model, and fills an output data structure dedicated
-to a particular context. For example, in \ref sec-SFM, the data
-structure can be a container of particles, each particle being
-represented by a 3D ball -- see
+to a particular context. 
+
+<p> For example, in \ref sec-SFM, the data structure can be a
+container of particles, each particle being represented by a 3D ball
+-- see
 SBL::Models::T_Atom_with_flat_info_traits::Atom_with_flat_infos_builder
 . In \ref sec-CA, the data structure can be a conformation, that is
 represented by a D-dimensional point -- see
-SBL::Models::T_Conformation_as_d_point_traits::Conformation_as_d_point_builder.}
+SBL::Models::T_Conformation_as_d_point_traits::Conformation_as_d_point_builder.
 
-
+\fc{???}
 \toblue{I have to move the potatoe on conformations here. Also add an
 illustration (ipe) file -> loader -> data structure.}
 
@@ -372,7 +420,7 @@ can be loaded using the loader SBL::Models::T_Points_d_loader .
 The class SBL::Models::T_Geometric_conformation_traits defines a conformation
 reduced to its geometric representation.
 
-
+\fc{???}
 \toblue{I think that the following should be moved in to Conformations section}
 
 \subsection def-decorating-models Decorating Models
@@ -442,6 +490,9 @@ While the serialization is a powerful framework for saving and loading
 data structures, it is not always possible to do so due to the
 complexity of some data structures. In the following, we introduce the
 terminology for explaining these cases.
+
+
+\fc{what about: A owns B;; A borrows B???}
 
 \sbl_begin{definition} 
 Given two data structures A and B:
