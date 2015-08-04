@@ -378,10 +378,118 @@ reduced to its geometric representation.
 \subsection def-decorating-models Decorating Models
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-\sbl_begin{red}we need to comment on this\sbl_end{red}
+When using the programs of the \SBL, one may want to decorate the
+particles of the input molecule(s) to analyze the output as a function
+of some properties. For example, to compute the ratio of buried
+residues in a protein that are hydrophobic, one may use the program
+\latex{\vorlumeEP}. The output provides the exposure of each atom,
+each atom being decorated by the residue containing it. However, the
+hydrophobicity of a residue being not available from a PDB file, one
+has to add this information.
 
-The \SBL offers the possibility to annotate the particles with
-user-defined properties.
+The \SBL offers the possibility to annotate <em>dynamically</em> the
+particles of a molecule with user-defined properties. The term
+<em>dynamical</em> refers to the possibility to load new properties
+when starting the program, and to decorate each particle with this new
+property. It is opposed to <em>static</em> that refers to properties
+that are already decorating the particles, but that can be modified
+(e.g, the atomic group radii). Therefore, an atom that is reported in
+an output file will be reported with all its annotations.
+
+
+In all the programs of \sbl_ref{sbl-applications-sfm}, dynamical
+properties can be loaded using the option <em>--annotations-file
+\<path/to/file\></em>. A file describing such properties has to follow
+simple rules, as shown in the following example:
+
+\verbatim
+# First line: 3 keywords i.e. (i) annotation name (ii) key composition (iii) type of annotation
+# Subsequent lines: 
+hydrophobicity RES_NAME char
+ALA H
+ARG C
+GLU P
+...
+\endverbatim
+
+For more details on annotations, see the package \sbl_ref_package{ParticleAnnotator}.
+
+
+\section def-IO-serialization IO operations, Serialization
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+The \SBL uses intensively the \BOOST_serialization for saving and
+loading the data structures of the different programs. In the
+\BOOST_serialization, 
+
+\"the term serialization means the reversible
+deconstruction of an arbitrary set of C++ data structures to a
+sequence of bytes.\"
+
+\subsection def-IO-serialization-hierch Hierarchical Serialization
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+\toblue{mention what is hierarchical serialization}
+
+\subsection def-IO-serialization-partial Partial Serialization
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+\toblue{find another name than hierarchical, already used for package hierarchical serialization: leads to confusion}
+
+\toblue{what about cyclic ?}
+
+While the serialization is a powerful framework for saving and loading
+data structures, it is not always possible to do so due to the
+complexity of some data structures. In the following, we introduce the
+terminology for explaining these cases.
+
+\sbl_begin{definition} 
+Given two data structures A and B:
+<ul>
+<li> A is <b>composed</b> from B iff A has an attribute of type B
+that is destroyed when A is destroyed; </li>
+<li> A <b>aggregates</b> B iff A has an attribute of type B that is
+not destroyed when A is destroyed. </li>
+</ul>
+\sbl_end{definition}
+
+\sbl_begin{definition} 
+Let A be a data structure: 
+<ul>
+<li>A is <b> hierarchical </b> iff A has an attribute of type B such that A aggregates B and B is composed of A.</li>
+<li>A is <b> flat </b> iff A is not cyclic.</li>
+</ul>
+\sbl_end{definition}
+
+Hierarchical data structures occur when a part of a whole references
+the whole it-self. For example, a residue has a list of atoms, but
+each atom may refer to their residue to access information on the
+residue. Hierarchical data structures cannot be serialized
+independently: for serializing one atom, the whole residue has to be
+serialized. 
+
+When a data structure cannot be serialized because it is hierarchical,
+we say that the data structure is <b> partially serializable
+</b>. In other words, when the data structure in memory is saved into
+a file, a maximal amount of information is saved, but this amount of
+information is not sufficient for reconstructing the data structure in
+memory from the file. Partially serializable data structures use also
+the \BOOST_serialization for saving data : the only difference with
+serializable data structures is that they cannot be loaded from a file.
+
+Note that if A is a hierarchical data structure because of a data
+structure B, there is no reason for B to be hierarchical. For example,
+an atom is hierarchical because it references the residue it belongs
+to, that references its polypeptidic chain, that reference its
+geoemtric model, that references its molecular structure. The
+molecular structure is flat because it makes no reference to a data
+structure that contains it. In order to serialize an atom, one has to
+fully serialize the molecular structure it contains.
+
+
+
+
+\toblue{TODO: move the following in user manual for conformations}
 
 \subsection def-loading-conformations Loading Conformations
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
@@ -504,77 +612,5 @@ the predicates and constructions which apply to them. For example:
 Exact Constructions from \CGAL.
 
 The reader is referred to \CGAL for further details.
-
-
-\subsection def-IO-serialization IO operations, Serialization
-\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
-
-The \SBL uses intensively the \BOOST_serialization for saving and
-loading the data structures of the different programs. In the
-\BOOST_serialization, 
-
-\"the term serialization means the reversible
-deconstruction of an arbitrary set of C++ data structures to a
-sequence of bytes.\"
-
-\subsubsection def-IO-serialization-hierch Hierarchical Serialization
-\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
-
-\toblue{mention what is hierarchical serialization}
-
-\subsubsection def-IO-serialization-partial Partial Serialization
-\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
-
-\toblue{find another name than hierarchical, already used for package hierarchical serialization: leads to confusion}
-
-While the serialization is a powerful framework for saving and loading
-data structures, it is not always possible to do so due to the
-complexity of some data structures. In the following, we introduce the
-terminology for explaining these cases.
-
-\sbl_begin{definition} 
-Given two data structures A and B:
-<ul>
-<li> A is <b>composed</b> from B iff A has an attribute of type B
-that is destroyed when A is destroyed; </li>
-<li> A <b>aggregates</b> B iff A has an attribute of type B that is
-not destroyed when A is destroyed. </li>
-</ul>
-\sbl_end{definition}
-
-\sbl_begin{definition} 
-Let A be a data structure: 
-<ul>
-<li>A is <b> hierarchical </b> iff A has an attribute of type B such that A aggregates B and B is composed of A.</li>
-<li>A is <b> flat </b> iff A is not hierarchical.</li>
-</ul>
-\sbl_end{definition}
-
-Hierarchical data structures occur when a part of a whole references
-the whole it-self. For example, a residue has a list of atoms, but
-each atom may refer to their residue to access information on the
-residue. Hierarchical data structures cannot be serialized
-independently: for serializing one atom, the whole residue has to be
-serialized. 
-
-When a data structure cannot be serialized because it is hierarchical,
-we say that the data structure is <b> partially serializable
-</b>. In other words, when the data structure in memory is saved into
-a file, a maximal amount of information is saved, but this amount of
-information is not sufficient for reconstructing the data structure in
-memory from the file. Partially serializable data structures use also
-the \BOOST_serialization for saving data : the only difference with
-serializable data structures is that they cannot be loaded from a file.
-
-Note that if A is a hierarchical data structure because of a data
-structure B, there is no reason for B to be hierarchical. For example,
-an atom is hierarchical because it references the residue it belongs
-to. A residue is hierarchical because it references the chain it
-belongs to. The chain is hierarchical because it references the
-geometric model it belongs to. The model is hierarchical because it
-references the molecular structure it belongs to. The molecular
-structure is flat because it makes no reference to a data structure
-that contains it. In order to serialize an atom, one has to serialize
-the molecular structure it contains.
 
 */
