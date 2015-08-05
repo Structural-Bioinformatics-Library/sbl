@@ -47,8 +47,8 @@
 #include <SBL/IO/Cell_complex_shelling_diagram_serialize.hpp>
 #endif
 
-#ifndef _SBL_IO_HIERARCHCIAL_SERIALIZATION_XML_ARCHIVE_HPP_
-#include <SBL/IO/Hierarchical_serialization_xml_archive.hpp>
+#ifndef _SBL_IO_MULTIPLE_ARCHIVES_SERIALIZATION_XML_ARCHIVE_HPP_
+#include <SBL/IO/Multiple_archives_serialization_xml_archive.hpp>
 #endif
 
 #ifndef  _SBL_GT_UNION_OF_BALLS_BOUNDARY_PATCH_SHELLING_3_HPP_
@@ -135,7 +135,7 @@ namespace SBL
        SBL::Modules::T_Union_of_balls_boundary_patch_shelling_3_module::Union_of_balls_boundary_3 and 
        SBL::Modules::T_Union_of_balls_boundary_patch_shelling_3_module::Is_in_patch.
        
-       \tparam OutputArchive <a href="http://www.boost.org/doc/libs/1_39_0/libs/serialization/doc/archives.html">Archive</a> concept from the <a href="http://www.boost.org">Boost</a> library\, allowing to switch between a full serialization of the output data with for example the class <a href="http://www.boost.org/doc/libs/1_39_0/boost/archive/xml_oarchive.hpp"> boost::archive::xml_oarchive</a>\, or a hierarchical serialization with the class SBL::IO::T_Hierarchical_serialization_xml_oarchive. 
+       \tparam OutputArchive <a href="http://www.boost.org/doc/libs/1_39_0/libs/serialization/doc/archives.html">Archive</a> concept from the <a href="http://www.boost.org">Boost</a> library\, allowing to switch between a full serialization of the output data with for example the class <a href="http://www.boost.org/doc/libs/1_39_0/boost/archive/xml_oarchive.hpp"> boost::archive::xml_oarchive</a>\, or a multiple archives serialization with the class SBL::IO::T_Multiple_archives_serialization_xml_oarchive. 
 
        }
     */

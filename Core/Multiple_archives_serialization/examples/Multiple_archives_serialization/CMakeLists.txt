@@ -9,7 +9,7 @@ if(SBL_FOUND)
 
   create_sbl_program(example_xml_serialization_non_intrusive)
   create_sbl_program(example_xml_serialization_splitted)
-  create_sbl_program(example_hierarchical_serialization_xml_oarchive)
-  create_sbl_program(example_hierarchical_serialization_xml_iarchive)
+  create_sbl_program(example_multiple_archives_serialization_xml_oarchive)
+  create_sbl_program(example_multiple_archives_serialization_xml_iarchive)
 
 endif()

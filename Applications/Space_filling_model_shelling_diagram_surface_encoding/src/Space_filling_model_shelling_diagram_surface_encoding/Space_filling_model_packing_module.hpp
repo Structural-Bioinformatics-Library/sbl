@@ -37,7 +37,7 @@
 //Biological models
 
 #ifndef _SBL_IO_HIERARCHICAL_SERIALIZATION_XML_ARCHIVE_HPP_
-#include <SBL/IO/Hierarchical_serialization_xml_archive.hpp>
+#include <SBL/IO/Multiple_archives_serialization_xml_archive.hpp>
 #endif
 
 #ifndef _STL_IOSTREAM_
@@ -325,8 +325,8 @@ namespace SBL
       std::string file_name = prefix + "_packing.xml";
       std::ofstream out(file_name.c_str());
 #ifndef WINDOWS_PLATFORM
-      SBL::IO::T_Hierarchical_serialization_xml_oarchive<typename Alpha_complex::Particle_vertex>* xml = 
-	new SBL::IO::T_Hierarchical_serialization_xml_oarchive<typename Alpha_complex::Particle_vertex>(out);
+      SBL::IO::T_Multiple_archives_serialization_xml_oarchive<typename Alpha_complex::Particle_vertex>* xml = 
+	new SBL::IO::T_Multiple_archives_serialization_xml_oarchive<typename Alpha_complex::Particle_vertex>(out);
 #else
       boost::archive::xml_oarchive* xml = new boost::archive::xml_oarchive(out);
 #endif

@@ -603,7 +603,7 @@ the tree example above.
 \li Partial serialization: the DS is serialized, but an index is dumped
 for each conformation -- instead of its full coordinates. 
 
-See the package \sbl_ref_package{Hierarchical_serialization} for more details.
+See the package \sbl_ref_package{Multiple_archives_serialization} for more details.
 
 \toblue{While the loader SBL::Models::T_PDB_file_loader is designed
 for loading one or more PDB files, it can be more usefull to load

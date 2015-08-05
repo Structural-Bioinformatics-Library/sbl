@@ -22,10 +22,10 @@
 //                 Tom Dreyfus <tom.dreyfus@inria.fr>
 //                
 //                
-#ifndef _SBL_IO_HIERARCHICAL_XML_ARCHIVE_FILE_LOADER_HPP_
-#define _SBL_IO_HIERARCHICAL_XML_ARCHIVE_FILE_LOADER_HPP_
+#ifndef _SBL_IO_MULTIPLE_ARCHIVES_XML_ARCHIVE_FILE_LOADER_HPP_
+#define _SBL_IO_MULTIPLE_ARCHIVES_XML_ARCHIVE_FILE_LOADER_HPP_
 
-/** \file Hierarchical_xml_archive_file_loader.hpp
+/** \file Multiple_archives_xml_archive_file_loader.hpp
    \brief Loader for one or more boost archive files
    \author Tom Dreyfus
    \details 
@@ -65,8 +65,8 @@
 #include <iostream>
 #endif
 
-#ifndef _SBL_IO_HIERARCHICAL_SERIALIZATION_XML_ARCHIVE_HPP_
-#include <SBL/IO/Hierarchical_serialization_xml_archive.hpp>
+#ifndef _SBL_IO_MULTIPLE_ARCHIVES_SERIALIZATION_XML_ARCHIVE_HPP_
+#include <SBL/IO/Multiple_archives_serialization_xml_archive.hpp>
 #endif
 
 namespace SBL
@@ -76,13 +76,13 @@ namespace SBL
   {
 
     //List of classes
-    template <class SecondaryArchive, class SecondaryData, class SerializedData> class T_Hierarchical_xml_archive_file_loader;
+    template <class SecondaryArchive, class SecondaryData, class SerializedData> class T_Multiple_archives_xml_archive_file_loader;
 
     /**
-       \sbl_add_loader{MolecularGeometryLoader, T_Hierarchical_xml_archive_file_loader,  
-        Loader for one or more hierarchical xml archive files,  
+       \sbl_add_loader{Multiple_archives_serialization, T_Multiple_archives_xml_archive_file_loader,  
+        Loader for one or more multiple archives xml archive files,  
        
-	\details Loader for one or more hierarchical xml archive files.
+	\details Loader for one or more multiple archives xml archive files.
 
 	\tparam SecondaryArchive Type of the secondary archive where the full data are stored.
 
@@ -93,16 +93,16 @@ namespace SBL
        }
     */
     template <class SecondaryArchive, class SecondaryData, class SerializedData>
-    class T_Hierarchical_xml_archive_file_loader : public SBL::IO::Loader_base
+    class T_Multiple_archives_xml_archive_file_loader : public SBL::IO::Loader_base
     {
 
       //Types
 
     public:
   
-      typedef T_Hierarchical_xml_archive_file_loader<SecondaryArchive, SecondaryData, SerializedData>   Self;
+      typedef T_Multiple_archives_xml_archive_file_loader<SecondaryArchive, SecondaryData, SerializedData>   Self;
 
-      typedef SBL::IO::T_Hierarchical_serialization_xml_iarchive<SecondaryData, SecondaryArchive>       Input_archive;
+      typedef SBL::IO::T_Multiple_archives_serialization_xml_iarchive<SecondaryData, SecondaryArchive>       Input_archive;
 
       typedef SBL::IO::Loader_base                             Base;
 
@@ -137,7 +137,7 @@ namespace SBL
     public:
 
       //! Default constructor
-      inline T_Hierarchical_xml_archive_file_loader(const std::string& tag, const std::string& sec_helper = "Secondary archive file name", const std::string& sec_option_name = "secondary-archive", const std::string& helper = "", const std::string& option_name = "");
+      inline T_Multiple_archives_xml_archive_file_loader(const std::string& tag, const std::string& sec_helper = "Secondary archive file name", const std::string& sec_option_name = "secondary-archive", const std::string& helper = "", const std::string& option_name = "");
 
       //! @}
       //! \name Options Descriptions
@@ -198,13 +198,13 @@ namespace SBL
 
       //! @}
 
-    };//end class T_Hierarchical_xml_archive_file_loader
+    };//end class T_Multiple_archives_xml_archive_file_loader
 
     //Implementation
 
     template <class SecondaryArchive, class SecondaryData, class SerializedData>
-    T_Hierarchical_xml_archive_file_loader<SecondaryArchive, SecondaryData, SerializedData>::
-    T_Hierarchical_xml_archive_file_loader(const std::string& tag, const std::string& sec_helper, const std::string& sec_option_name, const std::string& helper, const std::string& option_name)
+    T_Multiple_archives_xml_archive_file_loader<SecondaryArchive, SecondaryData, SerializedData>::
+    T_Multiple_archives_xml_archive_file_loader(const std::string& tag, const std::string& sec_helper, const std::string& sec_option_name, const std::string& helper, const std::string& option_name)
       : Base(sec_helper),
 	m_tag(tag),
 	m_sec_option_name(sec_option_name),
@@ -226,16 +226,16 @@ namespace SBL
     }
 
     template <class SecondaryArchive, class SecondaryData, class SerializedData>
-    const typename T_Hierarchical_xml_archive_file_loader<SecondaryArchive, SecondaryData, SerializedData>::Data_vector&
-    T_Hierarchical_xml_archive_file_loader<SecondaryArchive, SecondaryData, SerializedData>::
+    const typename T_Multiple_archives_xml_archive_file_loader<SecondaryArchive, SecondaryData, SerializedData>::Data_vector&
+    T_Multiple_archives_xml_archive_file_loader<SecondaryArchive, SecondaryData, SerializedData>::
     get_all_data(void)const
     {
       return this->m_data;
     }
 
     template <class SecondaryArchive, class SecondaryData, class SerializedData>
-    typename T_Hierarchical_xml_archive_file_loader<SecondaryArchive, SecondaryData, SerializedData>::Data_vector&
-    T_Hierarchical_xml_archive_file_loader<SecondaryArchive, SecondaryData, SerializedData>::
+    typename T_Multiple_archives_xml_archive_file_loader<SecondaryArchive, SecondaryData, SerializedData>::Data_vector&
+    T_Multiple_archives_xml_archive_file_loader<SecondaryArchive, SecondaryData, SerializedData>::
     get_all_data(void)
     {
       return this->m_data;
@@ -243,7 +243,7 @@ namespace SBL
 
     template <class SecondaryArchive, class SecondaryData, class SerializedData>
     unsigned
-    T_Hierarchical_xml_archive_file_loader<SecondaryArchive, SecondaryData, SerializedData>::
+    T_Multiple_archives_xml_archive_file_loader<SecondaryArchive, SecondaryData, SerializedData>::
     get_number_of_data(void)const
     {
       return this->m_data.size();
@@ -251,7 +251,7 @@ namespace SBL
 
     template <class SecondaryArchive, class SecondaryData, class SerializedData>
     const SerializedData&
-    T_Hierarchical_xml_archive_file_loader<SecondaryArchive, SecondaryData, SerializedData>::
+    T_Multiple_archives_xml_archive_file_loader<SecondaryArchive, SecondaryData, SerializedData>::
     get_data(unsigned i)const
     {
       assert(i < this->get_number_of_data());
@@ -260,7 +260,7 @@ namespace SBL
 
     template <class SecondaryArchive, class SecondaryData, class SerializedData>
     SerializedData&
-    T_Hierarchical_xml_archive_file_loader<SecondaryArchive, SecondaryData, SerializedData>::
+    T_Multiple_archives_xml_archive_file_loader<SecondaryArchive, SecondaryData, SerializedData>::
     get_data(unsigned i)
     {
       assert(i < this->get_number_of_data());
@@ -269,7 +269,7 @@ namespace SBL
 
     template <class SecondaryArchive, class SecondaryData, class SerializedData>
     const SerializedData&
-    T_Hierarchical_xml_archive_file_loader<SecondaryArchive, SecondaryData, SerializedData>::
+    T_Multiple_archives_xml_archive_file_loader<SecondaryArchive, SecondaryData, SerializedData>::
     get_data(void)const
     {
       assert(this->get_number_of_data() == 1);
@@ -278,7 +278,7 @@ namespace SBL
 
     template <class SecondaryArchive, class SecondaryData, class SerializedData>
     SerializedData&
-    T_Hierarchical_xml_archive_file_loader<SecondaryArchive, SecondaryData, SerializedData>::
+    T_Multiple_archives_xml_archive_file_loader<SecondaryArchive, SecondaryData, SerializedData>::
     get_data(void)
     {
       assert(this->get_number_of_data() == 1);
@@ -287,7 +287,7 @@ namespace SBL
 
     template <class SecondaryArchive, class SecondaryData, class SerializedData>
     const std::vector<SecondaryData>&
-    T_Hierarchical_xml_archive_file_loader<SecondaryArchive, SecondaryData, SerializedData>::
+    T_Multiple_archives_xml_archive_file_loader<SecondaryArchive, SecondaryData, SerializedData>::
     get_secondary_data(void)const
     {
       return this->m_secondary_data;
@@ -295,7 +295,7 @@ namespace SBL
 
     template <class SecondaryArchive, class SecondaryData, class SerializedData>
     std::vector<SecondaryData>&
-    T_Hierarchical_xml_archive_file_loader<SecondaryArchive, SecondaryData, SerializedData>::
+    T_Multiple_archives_xml_archive_file_loader<SecondaryArchive, SecondaryData, SerializedData>::
     get_secondary_data(void)
     {
       return this->m_secondary_data;
@@ -303,7 +303,7 @@ namespace SBL
 
     template <class SecondaryArchive, class SecondaryData, class SerializedData>
     std::string
-    T_Hierarchical_xml_archive_file_loader<SecondaryArchive, SecondaryData, SerializedData>::
+    T_Multiple_archives_xml_archive_file_loader<SecondaryArchive, SecondaryData, SerializedData>::
     get_output_prefix(void)const
     {
       std::ostringstream prefix_oss;
@@ -332,7 +332,7 @@ namespace SBL
 
     template <class SecondaryArchive, class SecondaryData, class SerializedData>
     bool
-    T_Hierarchical_xml_archive_file_loader<SecondaryArchive, SecondaryData, SerializedData>::
+    T_Multiple_archives_xml_archive_file_loader<SecondaryArchive, SecondaryData, SerializedData>::
     check_options(std::string& message)const
     {
       std::ostringstream oss;
@@ -365,7 +365,7 @@ namespace SBL
 
     template <class SecondaryArchive, class SecondaryData, class SerializedData>
     bool
-    T_Hierarchical_xml_archive_file_loader<SecondaryArchive, SecondaryData, SerializedData>::
+    T_Multiple_archives_xml_archive_file_loader<SecondaryArchive, SecondaryData, SerializedData>::
     load(bool verbose, std::ostream& out)
     {
       this->m_data.clear();

@@ -72,7 +72,7 @@ public:
   
 typedef T_Space_filling_model_surface_volume_traits<Particle_traits, Molecular_geometry_loader,
 						    Particle_annotator, Particles_container, Particles_builder>  Traits;
-//hierarchical used for skipping useless info on particles in the xml file
+
 typedef T_Space_filling_model_surface_volume_workflow<Traits>                               Workflow;
 
 int main(int argc, char *argv[])
