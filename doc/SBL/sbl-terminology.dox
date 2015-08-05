@@ -470,20 +470,16 @@ sequence of bytes.\"
 \subsection def-IO-serialization-partial Partial Serialization
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-\toblue{find another name than hierarchical, already used for package hierarchical serialization: leads to confusion}
-
-\toblue{what about cyclic ?}
-
 While the serialization is a powerful framework for saving and loading
 data structures, it is not always possible to do so due to the
 complexity of some data structures. In the following, we introduce the
-terminology for explaining these cases.
+terminology to handle such cases.
 
-
-\fc{what about: A owns B;; A borrows B???}
+\fc{relation between types or instances ... cf pointers?}
+\fc{role of destroyed unclear}
 
 \sbl_begin{definition} 
-Given two data structures A and B:
+Given instances a and b of two data structures A and B:
 <ul>
 <li> A <b>owns</b> B iff A has an attribute of type B
 that is destroyed when A is destroyed; </li>
@@ -496,19 +492,24 @@ not destroyed when A is destroyed. </li>
 Let A be a data structure: 
 <ul>
 <li>A is <b> hierarchical </b> iff A has an attribute of type B such that A borrows B and B owns A.</li>
-<li>A is <b> flat </b> iff A is not cyclic.</li>
+
+<li>A is <b> hierarchical </b> iff A owns B, B borrows A, and B has  an attribute of type A.</li>
+<li>A is <b> flat </b> iff A is not hierarchical.</li>
 </ul>
 \sbl_end{definition}
 
-Hierarchical data structures occur when a part of a whole references
-the whole it-self. For example, a residue has a list of atoms, but
-each atom may refer to their residue to access information on the
-residue. Hierarchical data structures cannot be serialized
-independently: for serializing one atom, the whole residue has to be
-serialized. 
+Hierarchical data structures occur when a part of the data structure
+references the whole data structure itself--a dependence hindering the
+serialization.
 
-When a data structure cannot be serialized because it is hierarchical,
-we say that the data structure is <b> partially serializable
+<p> For example, in the previous definition, let A be a residue and B
+be an atom: the residue has a list of atoms, and each each atom
+references information on the residue. Thus, to serialize the atom,
+the whole residue must be serialized too.
+
+<p> When a data structure cannot be serialized because it is
+hierarchical, we say that the data structure is <b> partially
+serializable
 </b>. In other words, when the data structure in memory is saved into
 a file, a maximal amount of information is saved, but this amount of
 information is not sufficient for reconstructing the data structure in
@@ -525,6 +526,11 @@ molecular structure is flat because it makes no reference to a data
 structure that contains it. In order to serialize an atom, one has to
 fully serialize the molecular structure it contains.
 
+\sbl_begin{remark}
+The notion of hierarchical serialization should not be confused with that of 
+<em>multiple archives serialization</em>, which merely consists of
+splitting the information into multiple archives.
+\sbl_end{remark}
 
 \subsection def-IO-serialization-hierch Hierarchical Serialization
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
@@ -532,7 +538,7 @@ fully serialize the molecular structure it contains.
 \toblue{mention what is hierarchical serialization}
 
 Another problem encountered in serializing data is the amount of
-information contained in an archive.
+information contained within an archive.
 
 For example, an archive listing the atoms of a molecule contains all
 the properties of the atom in order to reconstruct in memory this
@@ -653,9 +659,8 @@ with an erroneous answer, a more pernicious situation.
 a surface or volume, its  accuracy must be assessed.
 
 
-Examples in the geometric setting, the reader is referred to
-the classroom examples presented in 
-\cite kettner2008classroom .
+For examples in the geometric setting, the reader is referred to the
+classroom examples presented in \cite kettner2008classroom .
 
 These difficulties motivated the development of the Computational
 Geometry Algorithms Library, with in particular the distinction
@@ -670,10 +675,10 @@ by \sbl_eql{p_1,p_2,p_3}. Here, the output set is the triple \sbl_eql{-1, 0,
 +1}, depending on whether point \sbl_eql{p} is located inside, outside, or
 on the circle \sbl_eql{C}.
 
-\li A <b> construction </b> is a function of a set of input objects, such
-that its output is a new geometric object. Reusing the previous
-example, the function returning the center of the circle
-circumscribing the triangle \sbl_eql{p_1,p_2,p_3} is a construction.
+\li A <b> construction </b> is a function of a set of input objects,
+such that its output is a new geometric object. Reusing the previous
+example, the function returning the center of the circle \eql{C} is a
+construction.
 
 Our library follows the design rules of \CGAL, that is, we use <b>
 kernels </b>, namely C++ classes specifying geometric objects together with
