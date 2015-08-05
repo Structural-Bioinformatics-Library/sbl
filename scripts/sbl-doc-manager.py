@@ -38,6 +38,8 @@ class SBL_package_doc_manager:
         if self.sbl in "NULL":
             sys.exit("environment variable SBL_DIR is not defined !")
 
+        self.Bibtex = options.Bibtex
+
 #i################################################################################
     def getenv(self, name):
         if not(name in os.environ.keys()):
@@ -146,6 +148,9 @@ class SBL_package_doc_manager:
                 
     def run(self):
 
+        if self.Bibtex:
+            os.system("cp %s/latex/bib/*bib %s/doc/SBL" % (self.getenv("ABS_SOFT_COMMON"), self.getenv("SBL_DIR")))
+
         if self.cleaning:
             os.system("rm -rf %s" % (self.output_directory))
         
@@ -166,6 +171,7 @@ parser.add_option("-b", dest="browser", choices=["NULL", "f","g","c"], default="
 parser.add_option("-i", dest="internal_docs", action="store_true", help="Build the internal version of the doc.")
 parser.add_option("-p", dest="package_doc", help="Make the documentation of one package.")
 parser.add_option("-c", dest="cleaning", action="store_true", help="Clean the documentation before running.")
+parser.add_option("-B", dest="Bibtex", action="store_true", help="Renice the bibtex files by copying the original ones into the SBL (requires the env. ABS_SOFT_COMMON).")
 
 
 (options, args) = parser.parse_args()
