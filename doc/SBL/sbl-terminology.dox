@@ -426,11 +426,6 @@ loading the data structures of the different programs. In the
 deconstruction of an arbitrary set of C++ data structures to a
 sequence of bytes.\"
 
-\subsection def-IO-serialization-hierch Hierarchical Serialization
-\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
-
-\toblue{mention what is hierarchical serialization}
-
 \subsection def-IO-serialization-partial Partial Serialization
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
@@ -487,6 +482,40 @@ structure that contains it. In order to serialize an atom, one has to
 fully serialize the molecular structure it contains.
 
 
+\subsection def-IO-serialization-hierch Hierarchical Serialization
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+\toblue{mention what is hierarchical serialization}
+
+Another problem encountered in serializing data is the amount of
+information contained in an archive.
+
+For example, an archive listing the atoms of a molecule contains all
+the properties of the atom in order to reconstruct in memory this
+atom. However, when analyzing the output of a program of the \SBL, the
+different analysis will not require necessarily all the information
+contained in the archive.
+
+Another example, an archive listing thousands of conformations of a
+molecule, the molecule having thousands of atoms, contain millions of
+lines (at least one per coordinate of each atom, for each
+conformation): this kind of file is hard to naviguate through.
+
+A solution provided by the \SBL consists on storing the information
+contained in a data structure in a separate file, and only referring
+to indices representing
+
+organizing hierarchically the
+information contained in a data structure. More preciselseparating two
+kind of information:
+
+-- the minimal information identifying a data structure
+
+-- the supplemental information that decorates the data structure.
+
+: if the molecule contains
+thousands of atoms, the corresponding archive may be very
+heavy
 
 
 \toblue{TODO: move the following in user manual for conformations}
