@@ -168,7 +168,78 @@ By convention, the name of a template class is set as that of a C++ model,
 but with a supplemental T_ at the beginning of the name; the name of a
 template parameter is set as that of a C++ concept.
 
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+\section sec-software Software Generalities
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+
+\sbl_begin{red}fc: mis-placed???? into the tuto for programmers???\sbl_end{red}
+
+As discussed above, for an overview of the biological concepts for
+which we provide C++ models, the reader is referred to the \ref
+sbl-models "main page of Models".
+
+
+
+\subsection def-robust-geometric-software Robust Geometric Software, Predicates, Constructions
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+Geometric calculations are based on coordinates, so that numerical
+difficulties may arise.  These two difficulties are in fact inherently
+coupled with the way numerical computations are carried out on a
+computer, in particular regarding fixed precision floating point (FP)
+calculations. (FP numbers are types whose mantissa and exponent have
+fixed size; for example <b> float </b> or <b> double </b> types in C/C++.)  On
+the one hand, FP calculations have been standardized by the IEEE 754
+norm.  On the other hand, this norm involves rounding operations:
+whenever the result of an operation cannot be represented exactly, a
+rounded version of this result is returned. These rounding steps may
+have dramatic consequences:
+
+\li On the logical side, geometric algorithms involving decisions for
+branching need to resort to certified such decisions. A wrong decision
+may indeed end up with a program crashing, looping, or terminating
+with an erroneous answer, a more pernicious situation. 
+
+\li On the numerical side, whenever a geometric quantity is computed, say
+a surface or volume, its  accuracy must be assessed.
+
+
+For examples in the geometric setting, the reader is referred to the
+classroom examples presented in \cite kettner2008classroom .
+
+These difficulties motivated the development of the Computational
+Geometry Algorithms Library, with in particular the distinction
+between <b> predicates </b> and <b> constructions </b>.  In a nutshell:
+
+\li A <b> predicate </b> is a function of a set of input objects,
+whose output belongs to a finite set. A typical example is the
+so-called <em>in_circle</em> predicate, which we illustrate in 2D:
+given three points \sbl_eql{p_1,p_2,p_3}, locate a fourth point \sbl_eql{p}
+with respect to the circle \sbl_eql{C} circumscribing the triangle defined
+by \sbl_eql{p_1,p_2,p_3}. Here, the output set is the triple \sbl_eql{-1, 0,
++1}, depending on whether point \sbl_eql{p} is located inside, outside, or
+on the circle \sbl_eql{C}.
+
+\li A <b> construction </b> is a function of a set of input objects,
+such that its output is a new geometric object. Reusing the previous
+example, the function returning the center of the circle \eql{C} is a
+construction.
+
+Our library follows the design rules of \CGAL, that is, we use <b>
+kernels </b>, namely C++ classes specifying geometric objects together with
+the predicates and constructions which apply to them. For example:
+
+\li A kernel whose name contains EPIC refers to the Exact Predicates Inexact Constructions from \CGAL.
+
+\li A kernel whose name contains EPEC refers to the Exact Predicates
+Exact Constructions from \CGAL.
+
+The reader is referred to \CGAL for further details.
+
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 \section devel-for-sbl-lib-architecture Library Architecture
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 Three architectures i.e. hierarchies of directories are actually used
 for \SBL, as shown on Fig, \sbl_ref{fig-sbl-architecture} :
