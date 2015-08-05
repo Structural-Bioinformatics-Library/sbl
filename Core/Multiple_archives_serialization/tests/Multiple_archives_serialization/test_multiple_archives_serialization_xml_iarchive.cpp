@@ -1,18 +1,17 @@
-#include <SBL/IO/Hierarchical_serialization_xml_archive.hpp>
+#include <SBL/IO/Multiple_archives_serialization_xml_archive.hpp>
 #include <iostream>
 #include <fstream>
 #include <boost/serialization/list.hpp>
 
 //Simple structure with an index.
-class Item
+struct Item
 {
-public:
   int index;
  static int count;
 
   Item():index(count++) {}
 
-};//end class Item
+};//end struct Item
 
 int Item::count = 0;
 
@@ -26,11 +25,11 @@ struct Items
 namespace boost {
   namespace serialization {
 
-    // Serialization of Item: if the archive is hierarchical, we do not serialize the index.
+    // Serialization of Item: if the archive is the main one, we do not serialize the index.
     template<class Archive>
     void serialize(Archive& ar, Item& item, const unsigned BOOST_PFTO int version)
     {
-      if(!SBL::IO::is_hierarchical_archive(ar))
+      if(!SBL::IO::is_main_archive(ar))
 	ar & boost::serialization::make_nvp("index", item.index);
     }    
 
@@ -44,24 +43,6 @@ namespace boost {
   } // namespace serialization
 } // namespace boost
 
-typedef SBL::IO::T_Hierarchical_serialization_xml_iarchive<Item> Archive;
-
-// #include <boost/archive/impl/basic_xml_iarchive.ipp>
-// #include <boost/archive/impl/xml_iarchive_impl.ipp>
-// #include <boost/archive/impl/archive_serializer_map.ipp>
-
-// namespace boost
-// {
-//   namespace archive
-//   {
-//     template class basic_xml_iarchive<Archive>;
-//     template class xml_iarchive_impl<Archive>;
-//     template class detail::archive_serializer_map<Archive>;
-//   }
-// }
-
-// BOOST_SERIALIZATION_REGISTER_ARCHIVE(Archive) 
-
 int main()
 {
   //Items to load from the xml.
@@ -71,8 +52,9 @@ int main()
   std::ifstream in("archive.xml");
   std::ifstream sec_in("secondary_archive.txt");
 
-  // Open the hierarchical archive.
-  Archive* xml = new Archive(in, sec_in);
+  // Open the main archive.
+  SBL::IO::T_Multiple_archives_serialization_xml_iarchive<Item>*
+    xml = new SBL::IO::T_Multiple_archives_serialization_xml_iarchive<Item>(in, sec_in);
 
   // Load the items from the xml.
   *xml >> boost::serialization::make_nvp("items", items);

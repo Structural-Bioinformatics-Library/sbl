@@ -22,11 +22,11 @@
 //                 Tom Dreyfus <tom.dreyfus@inria.fr>
 //                
 //                
-#ifndef _SBL_IO_HIERARCHICAL_SERIALIZATION_XML_ARCHIVE_HPP_
-#define _SBL_IO_HIERARCHICAL_SERIALIZATION_XML_ARCHIVE_HPP_
+#ifndef _SBL_IO_MULTIPLE_ARCHIVES_SERIALIZATION_XML_ARCHIVE_HPP_
+#define _SBL_IO_MULTIPLE_ARCHIVES_SERIALIZATION_XML_ARCHIVE_HPP_
 
 /**
-   \file Hierarchical_serialization_xml_archive.hpp
+   \file Multiple_archives_serialization_xml_archive.hpp
    \brief XML archives for partially serializing data.
    \author Tom Dreyfus
    \details
@@ -170,28 +170,27 @@ namespace SBL
     
     //List of classes
     template <class DataType, class OutputArchive, class IsLessData>
-    class T_Hierarchical_serialization_xml_oarchive;
+    class T_Multiple_archives_serialization_xml_oarchive;
     template <class DataType, class InputArchive>
-    class T_Hierarchical_serialization_xml_iarchive;
+    class T_Multiple_archives_serialization_xml_iarchive;
 
-    //! \brief Check that the input archive is a hierarchical archive. 
-    //! \details By default, any archive is not a hierarchical
+    //! \brief Check that the input archive is a main archive. 
+    //! \details By default, any archive is not a main
     //! archive. Use partial template specialization for overriding
-    //! this method for a particular archive type that you want to be
-    //! hierarchical.
+    //! this method for a particular archive type that you want to be a main one.
     template <class Archive>
-    inline static bool is_hierarchical_archive(Archive& ar);
+    inline static bool is_main_archive(Archive& ar);
 
-    //! \brief Check that T_Hierarchical_serialization_xml_oarchive is a hierarchical archive.
+    //! \brief Check that T_Multiple_archives_serialization_xml_oarchive is a main archive.
     template <class T, class OutputArchive, class IsLessData>
-    inline static bool is_hierarchical_archive(T_Hierarchical_serialization_xml_oarchive<T, OutputArchive, IsLessData>& ar);
+    inline static bool is_main_archive(T_Multiple_archives_serialization_xml_oarchive<T, OutputArchive, IsLessData>& ar);
 
-    //! \brief Check that T_Hierarchical_serialization_xml_iarchive is a hierarchical archive.
+    //! \brief Check that T_Multiple_archives_serialization_xml_iarchive is a main archive.
     template <class T, class InputArchive>
-    inline static bool is_hierarchical_archive(T_Hierarchical_serialization_xml_iarchive<T, InputArchive>& ar);
+    inline static bool is_main_archive(T_Multiple_archives_serialization_xml_iarchive<T, InputArchive>& ar);
 
     /**
-       \sbl_add_package_main_class{Hierarchical_serialization,T_Hierarchical_serialization_xml_oarchive
+       \sbl_add_package_main_class{Multiple_archives_serialization,T_Multiple_archives_serialization_xml_oarchive
        ,XML output archive decoupling the data to put in the archive and data to possibly put in a secondary file,
        
        \details It attributes to each data an index that will be used
@@ -210,15 +209,15 @@ namespace SBL
        }
     */
     template <class DataType, class OutputArchive = boost::archive::text_oarchive, class IsLessData = std::less<DataType> >
-    class T_Hierarchical_serialization_xml_oarchive : 
-      public boost::archive::xml_oarchive_impl<T_Hierarchical_serialization_xml_oarchive<DataType, OutputArchive, IsLessData> >
+    class T_Multiple_archives_serialization_xml_oarchive : 
+      public boost::archive::xml_oarchive_impl<T_Multiple_archives_serialization_xml_oarchive<DataType, OutputArchive, IsLessData> >
     {
 
       // Types
 
     public:
       
-      typedef T_Hierarchical_serialization_xml_oarchive<DataType, OutputArchive, IsLessData> Self;
+      typedef T_Multiple_archives_serialization_xml_oarchive<DataType, OutputArchive, IsLessData> Self;
 
       typedef boost::archive::xml_oarchive_impl<Self>                            Base;
 
@@ -253,16 +252,16 @@ namespace SBL
     public:
 
       //! Initializes with a file for the xml archive, but without any secondary archive.
-      inline T_Hierarchical_serialization_xml_oarchive(std::ostream& out, const unsigned BOOST_PFTO int flags = 0);
+      inline T_Multiple_archives_serialization_xml_oarchive(std::ostream& out, const unsigned BOOST_PFTO int flags = 0);
 
       //! Initializes with a file for the xml archive, and a file for the secondary archive.
-      inline T_Hierarchical_serialization_xml_oarchive(std::ostream& out, std::ostream& sec_out, const unsigned BOOST_PFTO int flags = 0);
+      inline T_Multiple_archives_serialization_xml_oarchive(std::ostream& out, std::ostream& sec_out, const unsigned BOOST_PFTO int flags = 0);
 
       //! Initializes with a file for the xml archive, and fill the data map with an existing one.
-      inline T_Hierarchical_serialization_xml_oarchive(std::ostream& out, Self& other, const unsigned BOOST_PFTO int flags = 0);
+      inline T_Multiple_archives_serialization_xml_oarchive(std::ostream& out, Self& other, const unsigned BOOST_PFTO int flags = 0);
 
       //! Deletes the secondary archive, if any.
-      inline ~T_Hierarchical_serialization_xml_oarchive(void);
+      inline ~T_Multiple_archives_serialization_xml_oarchive(void);
 
       //! @}
       //! \name Storing Data
@@ -318,10 +317,10 @@ namespace SBL
 
       //! @}
 
-    };//end class T_Hierarchical_serialization_xml_oarchive
+    };//end class T_Multiple_archives_serialization_xml_oarchive
 
     /**
-       \sbl_add_package_main_class{Hierarchical_serialization,T_Hierarchical_serialization_xml_iarchive
+       \sbl_add_package_main_class{Multiple_archives_serialization,T_Multiple_archives_serialization_xml_iarchive
        ,XML input archive coupling the data from a secondary archive to the main xml archive.,
        
        \details It reads from an archive all the data of type DataType
@@ -337,15 +336,15 @@ namespace SBL
        }
     */
     template <class DataType, class InputArchive = boost::archive::text_iarchive>
-    class T_Hierarchical_serialization_xml_iarchive : 
-      public boost::archive::xml_iarchive_impl<T_Hierarchical_serialization_xml_iarchive<DataType, InputArchive> >
+    class T_Multiple_archives_serialization_xml_iarchive : 
+      public boost::archive::xml_iarchive_impl<T_Multiple_archives_serialization_xml_iarchive<DataType, InputArchive> >
     {
 
       // Types
 
     public:
       
-      typedef T_Hierarchical_serialization_xml_iarchive<DataType, InputArchive> Self;
+      typedef T_Multiple_archives_serialization_xml_iarchive<DataType, InputArchive> Self;
 
       typedef boost::archive::xml_iarchive_impl<Self>                           Base;
 
@@ -370,15 +369,15 @@ namespace SBL
     public:
 
       //! Initializes with a file for the xml archive, and a file for the secondary archive.
-      inline T_Hierarchical_serialization_xml_iarchive(std::istream& in, std::istream& sec_in, const unsigned BOOST_PFTO int flags = 0);
+      inline T_Multiple_archives_serialization_xml_iarchive(std::istream& in, std::istream& sec_in, const unsigned BOOST_PFTO int flags = 0);
 
 
       //! Initializes with a file for the xml archive, and fill the data map with an existing one.
-      inline T_Hierarchical_serialization_xml_iarchive(std::istream& in, Self& other, const unsigned BOOST_PFTO int flags = 0);
+      inline T_Multiple_archives_serialization_xml_iarchive(std::istream& in, Self& other, const unsigned BOOST_PFTO int flags = 0);
 
       //! Initializes with a file for the xml archive, and fill the data map with an existing one.
       template <class InputIterator>
-      inline T_Hierarchical_serialization_xml_iarchive(std::istream& in, InputIterator begin, InputIterator end, const unsigned BOOST_PFTO int flags = 0);
+      inline T_Multiple_archives_serialization_xml_iarchive(std::istream& in, InputIterator begin, InputIterator end, const unsigned BOOST_PFTO int flags = 0);
 
       //! @}
       //! \name Access Data
@@ -436,31 +435,31 @@ namespace SBL
 
       //! @}
 
-    };//end class T_Hierarchical_serialization_xml_iarchive
+    };//end class T_Multiple_archives_serialization_xml_iarchive
 
     //Implementation
 
     template <class Archive>
-    inline static bool is_hierarchical_archive(Archive& ar)
+    inline static bool is_main_archive(Archive& ar)
     {
       return false;
     }
 
     template <class T, class OutputArchive, class IsLessData>
-    inline static bool is_hierarchical_archive(T_Hierarchical_serialization_xml_oarchive<T, OutputArchive, IsLessData>& ar)
+    inline static bool is_main_archive(T_Multiple_archives_serialization_xml_oarchive<T, OutputArchive, IsLessData>& ar)
     {
       return true;
     }
 
     template <class T, class InputArchive>
-    inline static bool is_hierarchical_archive(T_Hierarchical_serialization_xml_iarchive<T, InputArchive>& ar)
+    inline static bool is_main_archive(T_Multiple_archives_serialization_xml_iarchive<T, InputArchive>& ar)
     {
       return true;
     }
 
     //Simple predicate wrapping the natural order of DataType for pointers over DataType.
     template <class DataType, class OutputArchive, class IsLessData>
-    class T_Hierarchical_serialization_xml_oarchive<DataType, OutputArchive, IsLessData>::
+    class T_Multiple_archives_serialization_xml_oarchive<DataType, OutputArchive, IsLessData>::
       Is_less_data
     {
 
@@ -485,8 +484,8 @@ namespace SBL
     };//end class Is_less_data
 
     template <class DataType, class OutputArchive, class IsLessData>
-    T_Hierarchical_serialization_xml_oarchive<DataType, OutputArchive, IsLessData>::
-    T_Hierarchical_serialization_xml_oarchive(std::ostream& out, const unsigned BOOST_PFTO int flags)
+    T_Multiple_archives_serialization_xml_oarchive<DataType, OutputArchive, IsLessData>::
+    T_Multiple_archives_serialization_xml_oarchive(std::ostream& out, const unsigned BOOST_PFTO int flags)
       : Base(out, flags),
 	m_sec_ar(NULL),
 	m_internal_secondary_archive(false)
@@ -494,8 +493,8 @@ namespace SBL
     }
 
     template <class DataType, class OutputArchive, class IsLessData>
-    T_Hierarchical_serialization_xml_oarchive<DataType, OutputArchive, IsLessData>::
-    T_Hierarchical_serialization_xml_oarchive(std::ostream& out, std::ostream& sec_out, const unsigned BOOST_PFTO int flags)
+    T_Multiple_archives_serialization_xml_oarchive<DataType, OutputArchive, IsLessData>::
+    T_Multiple_archives_serialization_xml_oarchive(std::ostream& out, std::ostream& sec_out, const unsigned BOOST_PFTO int flags)
       : Base(out, flags),
 	m_sec_ar(new OutputArchive(sec_out)),
 	m_internal_secondary_archive(true)
@@ -503,8 +502,8 @@ namespace SBL
     }
 
     template <class DataType, class OutputArchive, class IsLessData>
-    T_Hierarchical_serialization_xml_oarchive<DataType, OutputArchive, IsLessData>::
-    T_Hierarchical_serialization_xml_oarchive(std::ostream& out, Self& other, const unsigned BOOST_PFTO int flags)
+    T_Multiple_archives_serialization_xml_oarchive<DataType, OutputArchive, IsLessData>::
+    T_Multiple_archives_serialization_xml_oarchive(std::ostream& out, Self& other, const unsigned BOOST_PFTO int flags)
       : Base(out, flags),
 	m_sec_ar(other.m_sec_ar),
 	m_internal_secondary_archive(false),
@@ -514,8 +513,8 @@ namespace SBL
     }
 
     template <class DataType, class OutputArchive, class IsLessData>
-    T_Hierarchical_serialization_xml_oarchive<DataType, OutputArchive, IsLessData>::
-    ~T_Hierarchical_serialization_xml_oarchive(void)
+    T_Multiple_archives_serialization_xml_oarchive<DataType, OutputArchive, IsLessData>::
+    ~T_Multiple_archives_serialization_xml_oarchive(void)
     {
       if(this->m_internal_secondary_archive)
 	{
@@ -525,7 +524,7 @@ namespace SBL
 
     template <class DataType, class OutputArchive, class IsLessData>
     unsigned
-    T_Hierarchical_serialization_xml_oarchive<DataType, OutputArchive, IsLessData>::
+    T_Multiple_archives_serialization_xml_oarchive<DataType, OutputArchive, IsLessData>::
     store_data(const DataType& t)
     {
       return this->store_data(&t);
@@ -533,7 +532,7 @@ namespace SBL
 
     template <class DataType, class OutputArchive, class IsLessData>
     unsigned
-    T_Hierarchical_serialization_xml_oarchive<DataType, OutputArchive, IsLessData>::
+    T_Multiple_archives_serialization_xml_oarchive<DataType, OutputArchive, IsLessData>::
     store_data(const DataType* t)
     {
       typename std::map<const DataType*, unsigned, Is_less_data>::const_iterator find = this->m_data.find(t);
@@ -551,7 +550,7 @@ namespace SBL
     template <class DataType, class OutputArchive, class IsLessData>
     template <class T>
     void
-    T_Hierarchical_serialization_xml_oarchive<DataType, OutputArchive, IsLessData>::
+    T_Multiple_archives_serialization_xml_oarchive<DataType, OutputArchive, IsLessData>::
     save_override(const T& t, const unsigned BOOST_PFTO int flags)
     {
       Base::save_override(t, flags);
@@ -559,17 +558,17 @@ namespace SBL
 
     template <class DataType, class OutputArchive, class IsLessData>
     void
-    T_Hierarchical_serialization_xml_oarchive<DataType, OutputArchive, IsLessData>::
+    T_Multiple_archives_serialization_xml_oarchive<DataType, OutputArchive, IsLessData>::
     save_override(boost::serialization::nvp<DataType> t, const unsigned BOOST_PFTO int flags)
     {
       unsigned i = this->store_data(t.const_value());
-      Base::save_override(boost::serialization::make_nvp("hierarchical_archive_index", i), flags);
+      Base::save_override(boost::serialization::make_nvp("main_archive_index", i), flags);
       Base::save_override(boost::serialization::make_nvp(t.name(), t.const_value()), flags);
     }
 
     template <class DataType, class OutputArchive, class IsLessData>
     void
-    T_Hierarchical_serialization_xml_oarchive<DataType, OutputArchive, IsLessData>::
+    T_Multiple_archives_serialization_xml_oarchive<DataType, OutputArchive, IsLessData>::
     save_override(boost::serialization::nvp<DataType*> t, const unsigned BOOST_PFTO int flags)
     {
       Self::save_override(boost::serialization::make_nvp(t.name(), *t.value()), flags);
@@ -578,7 +577,7 @@ namespace SBL
     template <class DataType, class OutputArchive, class IsLessData>
     template <class T, class Allocator>
     void
-    T_Hierarchical_serialization_xml_oarchive<DataType, OutputArchive, IsLessData>::
+    T_Multiple_archives_serialization_xml_oarchive<DataType, OutputArchive, IsLessData>::
     save_override(boost::serialization::nvp<std::list<T, Allocator> > t, const unsigned BOOST_PFTO int flags)
     {
       unsigned i = t.const_value().size();
@@ -596,7 +595,7 @@ namespace SBL
     template <class DataType, class OutputArchive, class IsLessData>
     template <class T, class Allocator>
     void
-    T_Hierarchical_serialization_xml_oarchive<DataType, OutputArchive, IsLessData>::
+    T_Multiple_archives_serialization_xml_oarchive<DataType, OutputArchive, IsLessData>::
     save_override(boost::serialization::nvp<std::vector<T, Allocator> > t, const unsigned BOOST_PFTO int flags)
     {
       unsigned i = t.const_value().size();
@@ -614,7 +613,7 @@ namespace SBL
     template <class DataType, class OutputArchive, class IsLessData>
     template <class T, class Compare, class Allocator>
     void
-    T_Hierarchical_serialization_xml_oarchive<DataType, OutputArchive, IsLessData>::
+    T_Multiple_archives_serialization_xml_oarchive<DataType, OutputArchive, IsLessData>::
     save_override(boost::serialization::nvp<std::set<T, Compare, Allocator> > t, const unsigned BOOST_PFTO int flags)
     {
       unsigned i = t.const_value().size();
@@ -632,7 +631,7 @@ namespace SBL
     template <class DataType, class OutputArchive, class IsLessData>
     template <class T, class Compare, class Allocator>
     void
-    T_Hierarchical_serialization_xml_oarchive<DataType, OutputArchive, IsLessData>::
+    T_Multiple_archives_serialization_xml_oarchive<DataType, OutputArchive, IsLessData>::
     save_override(boost::serialization::nvp<std::multiset<T, Compare, Allocator> > t, const unsigned BOOST_PFTO int flags)
     {
       unsigned i = t.const_value().size();
@@ -650,7 +649,7 @@ namespace SBL
     template <class DataType, class OutputArchive, class IsLessData>
     template <class Key, class T, class Compare, class Allocator>
     void
-    T_Hierarchical_serialization_xml_oarchive<DataType, OutputArchive, IsLessData>::
+    T_Multiple_archives_serialization_xml_oarchive<DataType, OutputArchive, IsLessData>::
     save_override(boost::serialization::nvp<std::map<Key, T, Compare, Allocator> > t, const unsigned BOOST_PFTO int flags)
     {
       unsigned i = t.const_value().size();
@@ -668,7 +667,7 @@ namespace SBL
     template <class DataType, class OutputArchive, class IsLessData>
     template <class Key, class T, class Compare, class Allocator>
     void
-    T_Hierarchical_serialization_xml_oarchive<DataType, OutputArchive, IsLessData>::
+    T_Multiple_archives_serialization_xml_oarchive<DataType, OutputArchive, IsLessData>::
     save_override(boost::serialization::nvp<std::multimap<Key, T, Compare, Allocator> > t, const unsigned BOOST_PFTO int flags)
     {
       unsigned i = t.const_value().size();
@@ -684,16 +683,16 @@ namespace SBL
     }
 
     template <class DataType, class InputArchive>
-    T_Hierarchical_serialization_xml_iarchive<DataType, InputArchive>::
-    T_Hierarchical_serialization_xml_iarchive(std::istream& in, std::istream& sec_in, const unsigned BOOST_PFTO int flags)
+    T_Multiple_archives_serialization_xml_iarchive<DataType, InputArchive>::
+    T_Multiple_archives_serialization_xml_iarchive(std::istream& in, std::istream& sec_in, const unsigned BOOST_PFTO int flags)
       : Base(in, flags)
     {
       Self::get_data(sec_in, std::back_inserter(this->m_data));
     }
 
     template <class DataType, class InputArchive>
-    T_Hierarchical_serialization_xml_iarchive<DataType, InputArchive>::
-    T_Hierarchical_serialization_xml_iarchive(std::istream& in, Self& other, const unsigned BOOST_PFTO int flags)
+    T_Multiple_archives_serialization_xml_iarchive<DataType, InputArchive>::
+    T_Multiple_archives_serialization_xml_iarchive(std::istream& in, Self& other, const unsigned BOOST_PFTO int flags)
       : Base(in, flags),
 	m_data(other.m_data.begin(), other.m_data.end())
     {
@@ -701,8 +700,8 @@ namespace SBL
 
     template <class DataType, class InputArchive>
     template <class InputIterator>
-    T_Hierarchical_serialization_xml_iarchive<DataType, InputArchive>::
-    T_Hierarchical_serialization_xml_iarchive(std::istream& in, InputIterator begin, InputIterator end, const unsigned BOOST_PFTO int flags)
+    T_Multiple_archives_serialization_xml_iarchive<DataType, InputArchive>::
+    T_Multiple_archives_serialization_xml_iarchive(std::istream& in, InputIterator begin, InputIterator end, const unsigned BOOST_PFTO int flags)
       : Base(in, flags),
 	m_data(begin, end)
     {
@@ -711,7 +710,7 @@ namespace SBL
     template <class DataType, class InputArchive>
     template <class OutputIterator>
     OutputIterator
-    T_Hierarchical_serialization_xml_iarchive<DataType, InputArchive>::
+    T_Multiple_archives_serialization_xml_iarchive<DataType, InputArchive>::
     get_data(std::istream& in, OutputIterator out)
     {
       InputArchive* ar = new InputArchive(in);
@@ -736,7 +735,7 @@ namespace SBL
     template <class DataType, class InputArchive>
     template <class OutputIterator>
     OutputIterator
-    T_Hierarchical_serialization_xml_iarchive<DataType, InputArchive>::
+    T_Multiple_archives_serialization_xml_iarchive<DataType, InputArchive>::
     get_data(OutputIterator out)
     {
       return std::copy(this->m_data.begin(), this->m_data.end(), out);
@@ -745,7 +744,7 @@ namespace SBL
     template <class DataType, class InputArchive>
     template <class T>
     void
-    T_Hierarchical_serialization_xml_iarchive<DataType, InputArchive>::
+    T_Multiple_archives_serialization_xml_iarchive<DataType, InputArchive>::
     load_override(T& t, const unsigned BOOST_PFTO int flags)
     {
       Base::load_override(t, flags);
@@ -753,12 +752,12 @@ namespace SBL
 
     template <class DataType, class InputArchive>
     void
-    T_Hierarchical_serialization_xml_iarchive<DataType, InputArchive>::
+    T_Multiple_archives_serialization_xml_iarchive<DataType, InputArchive>::
     load_override(boost::serialization::nvp<DataType> t, const unsigned BOOST_PFTO int flags)
     {
       unsigned i;
 	
-      Base::load_override(boost::serialization::make_nvp("hierarchical_archive_index", i), flags);
+      Base::load_override(boost::serialization::make_nvp("main_archive_index", i), flags);
       Base::load_override(boost::serialization::make_nvp(t.name(), t.value()), flags);
 
       t.value() = *this->m_data[i];
@@ -766,12 +765,12 @@ namespace SBL
 
     template <class DataType, class InputArchive>
     void
-    T_Hierarchical_serialization_xml_iarchive<DataType, InputArchive>::
+    T_Multiple_archives_serialization_xml_iarchive<DataType, InputArchive>::
     load_override(boost::serialization::nvp<DataType*> t, const unsigned BOOST_PFTO int flags)
     {
       unsigned i;
 	
-      Base::load_override(boost::serialization::make_nvp("hierarchical_archive_index", i), flags);
+      Base::load_override(boost::serialization::make_nvp("main_archive_index", i), flags);
       Base::load_override(boost::serialization::make_nvp(t.name(), *t.value()), flags);
 
       t.value() = this->m_data[i];
@@ -780,7 +779,7 @@ namespace SBL
     template <class DataType, class InputArchive>
     template <class T, class Allocator>
     void
-    T_Hierarchical_serialization_xml_iarchive<DataType, InputArchive>::
+    T_Multiple_archives_serialization_xml_iarchive<DataType, InputArchive>::
     load_override(boost::serialization::nvp<std::list<T, Allocator> > t, const unsigned BOOST_PFTO int flags)
     {
       unsigned n;
@@ -799,7 +798,7 @@ namespace SBL
     template <class DataType, class InputArchive>
     template <class T, class Allocator>
     void
-    T_Hierarchical_serialization_xml_iarchive<DataType, InputArchive>::
+    T_Multiple_archives_serialization_xml_iarchive<DataType, InputArchive>::
     load_override(boost::serialization::nvp<std::vector<T, Allocator> > t, const unsigned BOOST_PFTO int flags)
     {
       unsigned n;
@@ -818,7 +817,7 @@ namespace SBL
     template <class DataType, class InputArchive>
     template <class T, class Compare, class Allocator>
     void
-    T_Hierarchical_serialization_xml_iarchive<DataType, InputArchive>::
+    T_Multiple_archives_serialization_xml_iarchive<DataType, InputArchive>::
     load_override(boost::serialization::nvp<std::set<T, Compare, Allocator> > t, const unsigned BOOST_PFTO int flags)
     {
       unsigned n;
@@ -837,7 +836,7 @@ namespace SBL
     template <class DataType, class InputArchive>
     template <class T, class Compare, class Allocator>
     void
-    T_Hierarchical_serialization_xml_iarchive<DataType, InputArchive>::
+    T_Multiple_archives_serialization_xml_iarchive<DataType, InputArchive>::
     load_override(boost::serialization::nvp<std::multiset<T, Compare, Allocator> > t, const unsigned BOOST_PFTO int flags)
     {
       unsigned n;
@@ -856,7 +855,7 @@ namespace SBL
     template <class DataType, class InputArchive>
     template <class Key, class T, class Compare, class Allocator>
     void
-    T_Hierarchical_serialization_xml_iarchive<DataType, InputArchive>::
+    T_Multiple_archives_serialization_xml_iarchive<DataType, InputArchive>::
     load_override(boost::serialization::nvp<std::map<Key, T, Compare, Allocator> > t, const unsigned BOOST_PFTO int flags)
     {
       unsigned n;
@@ -875,7 +874,7 @@ namespace SBL
     template <class DataType, class InputArchive>
     template <class Key, class T, class Compare, class Allocator>
     void
-    T_Hierarchical_serialization_xml_iarchive<DataType, InputArchive>::
+    T_Multiple_archives_serialization_xml_iarchive<DataType, InputArchive>::
     load_override(boost::serialization::nvp<std::multimap<Key, T, Compare, Allocator> > t, const unsigned BOOST_PFTO int flags)
     {
       unsigned n;

@@ -1,4 +1,4 @@
-#include <SBL/IO/Hierarchical_serialization_xml_archive.hpp>
+#include <SBL/IO/Multiple_archives_serialization_xml_archive.hpp>
 #include <iostream>
 #include <fstream>
 
@@ -11,12 +11,12 @@ public:
 
   Item():index(count++) {}
 
-  //Necessary ordering over the items for sorting them in the hierarchical output xml archive.
+  //Necessary ordering over the items for sorting them in the main output xml archive.
   friend inline bool operator<(const Item& u, const Item& v)
   {
     return u.index < v.index;
   }
-};//end class Item
+};//end struct Item
 
 int Item::count = 0;
 
@@ -30,11 +30,11 @@ struct Items
 namespace boost {
   namespace serialization {
 
-    // Serialization of Item: if the archive is hierarchical, we do not serialize the index.
+    // Serialization of Item: if the archive is the main one, we do not serialize the index.
     template<class Archive>
     void serialize(Archive& ar, Item& item, const unsigned BOOST_PFTO int version)
     {
-      if(!SBL::IO::is_hierarchical_archive(ar))
+      if(!SBL::IO::is_main_archive(ar))
 	ar & boost::serialization::make_nvp("index", item.index);
     }    
 
@@ -60,8 +60,8 @@ int main()
   std::ofstream out("archive.xml");
   std::ofstream sec_out("secondary_archive.txt");
 
-  // Open the hierarchical archive.
-  SBL::IO::T_Hierarchical_serialization_xml_oarchive<Item> xml(out, sec_out);
+  // Open the main archive.
+  SBL::IO::T_Multiple_archives_serialization_xml_oarchive<Item> xml(out, sec_out);
 
   // Register the items in the internal map (and in the secondary archive, if any).
   // for(std::list<Item>::const_iterator it = items.list.begin(); it != items.list.end(); it++)

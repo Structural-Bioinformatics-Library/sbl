@@ -68,8 +68,8 @@
 #include <boost/serialization/split_free.hpp>
 #endif
 
-#ifndef _SBL_IO_HIERARCHICAL_SERIALIZATION_XML_ARCHIVE_HPP_
-#include <SBL/IO/Hierarchical_serialization_xml_archive.hpp>
+#ifndef _SBL_IO_MULTIPLE_ARCHIVES_SERIALIZATION_XML_ARCHIVE_HPP_
+#include <SBL/IO/Multiple_archives_serialization_xml_archive.hpp>
 #endif
 
 #ifndef _SBL_IO_MOLECULAR_VIEW_HPP_
@@ -108,7 +108,7 @@ namespace boost
     template<class Archive, class SystemItems, class Point3>
     inline void save(Archive& ar, const ESBTL::Molecular_atom<SystemItems, Point3>& a, const unsigned BOOST_PFTO int version)
     {
-      if(!SBL::IO::is_hierarchical_archive(ar))
+      if(!SBL::IO::is_main_archive(ar))
 	{
 	  bool is_atom = !a.is_hetatm();
 	  ar & boost::serialization::make_nvp("is_atom", is_atom);

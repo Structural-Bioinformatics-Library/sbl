@@ -1,4 +1,4 @@
-#include <SBL/IO/Hierarchical_serialization_xml_archive.hpp>
+#include <SBL/IO/Multiple_archives_serialization_xml_archive.hpp>
 #include <iostream>
 #include <fstream>
 #include <boost/serialization/list.hpp>
@@ -25,11 +25,11 @@ struct Items
 namespace boost {
   namespace serialization {
 
-    // Serialization of Item: if the archive is hierarchical, we do not serialize the index.
+    // Serialization of Item: if the archive is the main one, we do not serialize the index.
     template<class Archive>
     void serialize(Archive& ar, Item& item, const unsigned BOOST_PFTO int version)
     {
-      if(!SBL::IO::is_hierarchical_archive(ar))
+      if(!SBL::IO::is_main_archive(ar))
 	ar & boost::serialization::make_nvp("index", item.index);
     }    
 
@@ -52,9 +52,9 @@ int main()
   std::ifstream in("archive.xml");
   std::ifstream sec_in("secondary_archive.txt");
 
-  // Open the hierarchical archive.
-  SBL::IO::T_Hierarchical_serialization_xml_iarchive<Item>*
-    xml = new SBL::IO::T_Hierarchical_serialization_xml_iarchive<Item>(in, sec_in);
+  // Open the main archive.
+  SBL::IO::T_Multiple_archives_serialization_xml_iarchive<Item>*
+    xml = new SBL::IO::T_Multiple_archives_serialization_xml_iarchive<Item>(in, sec_in);
 
   // Load the items from the xml.
   *xml >> boost::serialization::make_nvp("items", items);

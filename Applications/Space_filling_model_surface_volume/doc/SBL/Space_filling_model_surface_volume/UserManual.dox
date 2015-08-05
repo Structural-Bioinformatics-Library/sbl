@@ -185,7 +185,7 @@ digits, (one can switch to the interval representation with the option
 <em>-I</em>, and change the number of digits using <em>-D \<value\>
 </em>). All these data are stored in a XML file for an easy parsing
 using \sbl_ref_package{PALSE}. An example of serialization is available in the
- user manual of \sbl_ref_package{Hierarchical_serialization}.
+ user manual of \sbl_ref_package{Multiple_archives_serialization}.
 
 The sum of all volumes and areas are also recorded into the log,
 together with a number of statistics (the number of simplices in the

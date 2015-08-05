@@ -64,8 +64,8 @@
 #include <CGAL/Cartesian.h>
 #endif
 
-#ifndef _SBL_IO_HIERARCHICAL_SERIALIZATION_XML_ARCHIVE_HPP_
-#include <SBL/IO/Hierarchical_serialization_xml_archive.hpp>
+#ifndef _SBL_IO_MULTIPLE_ARCHIVES_SERIALIZATION_XML_ARCHIVE_HPP_
+#include <SBL/IO/Multiple_archives_serialization_xml_archive.hpp>
 #endif
 
 #ifndef _SBL_IO_MOLECULAR_VIEW_HPP_
@@ -525,7 +525,7 @@ namespace SBL
       	{
       	  if(!this->m_is_fake)
       	    {
-	      if(!SBL::IO::is_hierarchical_archive(ar))
+	      if(!SBL::IO::is_main_archive(ar))
 		{
 		  ar & boost::serialization::make_nvp("is_atom", this->m_is_atom);
 		  ar & boost::serialization::make_nvp("atom_serial_number", this->m_atom_serial_number);
@@ -570,7 +570,7 @@ namespace SBL
 		  this->m_chain_identifier = str[0];
 		}
       	    }
-	  if(!SBL::IO::is_hierarchical_archive(ar))
+	  if(!SBL::IO::is_main_archive(ar))
 	    {
 	      ar & boost::serialization::make_nvp("index", this->m_index);
 	      if(this->m_index > Self::s_count)

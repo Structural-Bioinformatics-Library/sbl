@@ -155,7 +155,7 @@ the type Alpha_complex,
 partial serialization; it can be the Boost output archives (default is
 boost::archive::xml_oarchive, for a XML archive), or the custom
 archives provided by the package
-\sbl_ref_package{Hierarchical_serialization}.
+\sbl_ref_package{Multiple_archives_serialization}.
 
 The module provides also options for switching between different
 computation modes (exact or interval arithmetics, number of floating

@@ -63,8 +63,8 @@
 #include <SBL/Models/Extra_label_traits.hpp>
 #endif
 
-#ifndef _SBL_IO_HIERARCHICAL_SERIALIZATION_XML_ARCHIVE_HPP_
-#include <SBL/IO/Hierarchical_serialization_xml_archive.hpp>
+#ifndef _SBL_IO_MULTIPLE_ARCHIVES_SERIALIZATION_XML_ARCHIVE_HPP_
+#include <SBL/IO/Multiple_archives_serialization_xml_archive.hpp>
 #endif
 
 #ifndef _SBL_IO_MOLECULAR_VIEW_HPP_
@@ -315,7 +315,7 @@ namespace SBL
 		  label_str = 
 		    ExtraLabelsTraits::to_string(this->get_extra_label());
 		}
-	      if(!SBL::IO::is_hierarchical_archive(ar))
+	      if(!SBL::IO::is_main_archive(ar))
 		{
 		  ar & boost::serialization::make_nvp("is_partner", is_partner);
 		  this->m_is_partner = is_partner;
