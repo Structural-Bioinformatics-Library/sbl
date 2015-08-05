@@ -74,7 +74,7 @@ state file for VMD the vertices, edges and faces of the
 \sbl_eql{\alpha}-complex. Note that the vertices are represented as 3D
 transparent red spheres, while the other simplices are represented with opaque red geometric objects.
 
-\include example_alpha_complex_3_VMD_draw.cpp
+\include example_alpha_complex_3_VMD_view.cpp
 
 \subsection sec-Alpha_complexes_extensions-example-serial Serializing the vertices
 

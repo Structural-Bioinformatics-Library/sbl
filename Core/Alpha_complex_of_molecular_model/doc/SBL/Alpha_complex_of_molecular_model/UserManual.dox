@@ -220,7 +220,7 @@ the following steps:
 
 \li drawing the edges and faces of the \sbl_eql{\alpha}-complex.
 
-\include example_alpha_complex_of_molecular_model_VMD_draw.cpp
+\include example_alpha_complex_of_molecular_model_VMD_view.cpp
 
 \subsection sec-alpha-complex-molecular-model-examples-module Using the Module
 

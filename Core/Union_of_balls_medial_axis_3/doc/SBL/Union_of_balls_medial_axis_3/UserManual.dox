@@ -195,7 +195,7 @@ sec-union-balls-medial-axis-example-building, but creates in addition
 a VMD visualization state file for the maximal spheres and simplices
 of the medial-axis.
 
-\include "Union_of_balls_medial_axis_3/example_union_of_balls_medial_axis_3_VMD_draw.cpp"
+\include "Union_of_balls_medial_axis_3/example_union_of_balls_medial_axis_3_VMD_view.cpp"
 
 \sbl_end_package_user_manual{Union_of_balls_medial_axis_3}
 */
