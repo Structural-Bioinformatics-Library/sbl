@@ -374,14 +374,10 @@ SBL::Models::T_Atom_with_flat_info_traits::Atom_with_flat_infos_builder
 represented by a D-dimensional point -- see
 SBL::Models::T_Conformation_as_d_point_traits::Conformation_as_d_point_builder.
 
-\fc{???}
-\toblue{I have to move the potatoe on conformations here. Also add an
-illustration (ipe) file -> loader -> data structure.}
-
 \subsection def-loading-balls Loading 3D spheres
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-In the \SBL, the application implement combinatorial, geometric and
+In the \SBL, the applications implement combinatorial, geometric and
 topological in a biophysical context. While loading a PDB file gives a
 great number of biophysical properties, one may use the applications
 on molecules stored in much more basic formats. The simplest format
@@ -393,7 +389,7 @@ x_1 y_1 z_1 r_1
 ...
 \endverbatim
 
-can be loaded using the loader SBL::Models::T_Spheres_3_loader .
+can be loaded using the loader SBL::Models::T_Spheres_3_file_loader .
 
 The class SBL::Models::T_Geometric_particle_traits defines a particle
 reduced to its geometric representation. Then, it is possible to
@@ -415,13 +411,10 @@ D-dimensional points as follows:
 ...
 \endverbatim
 
-can be loaded using the loader SBL::Models::T_Points_d_loader .
+can be loaded using the loader SBL::Models::T_Points_d_file_loader .
 
 The class SBL::Models::T_Geometric_conformation_traits defines a conformation
 reduced to its geometric representation.
-
-\fc{???}
-\toblue{I think that the following should be moved in to Conformations section}
 
 \subsection def-decorating-models Decorating Models
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
@@ -492,9 +485,9 @@ terminology for explaining these cases.
 \sbl_begin{definition} 
 Given two data structures A and B:
 <ul>
-<li> A is <b>composed</b> from B iff A has an attribute of type B
+<li> A <b>owns</b> B iff A has an attribute of type B
 that is destroyed when A is destroyed; </li>
-<li> A <b>aggregates</b> B iff A has an attribute of type B that is
+<li> A <b>borrows</b> B iff A has an attribute of type B that is
 not destroyed when A is destroyed. </li>
 </ul>
 \sbl_end{definition}
@@ -502,7 +495,7 @@ not destroyed when A is destroyed. </li>
 \sbl_begin{definition} 
 Let A be a data structure: 
 <ul>
-<li>A is <b> hierarchical </b> iff A has an attribute of type B such that A aggregates B and B is composed of A.</li>
+<li>A is <b> hierarchical </b> iff A has an attribute of type B such that A borrows B and B owns A.</li>
 <li>A is <b> flat </b> iff A is not cyclic.</li>
 </ul>
 \sbl_end{definition}
