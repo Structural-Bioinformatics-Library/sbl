@@ -125,14 +125,12 @@ interest to represent molecular surfaces and volumes, as well as
 interfaces.  In the \SBL, applications using space filling models are grouped
 in the Applications page \ref sbl-applications-sfm .
 
-<p> In the sequel, we review some basic facts about these models.  For a
-discussion of such models from the biophysical standpoint, the reader
-may consult \cite mg-fmr-pgvad-02 as well as \cite toto and the
-references therein. For a treatment of selected aspects of such
-models, \eql{\alpha}-shapes in particular, the reader may consult
-\cite he-gtmg-01.
-
-\fc{above: add ref}
+<p> In the sequel, we review some basic facts about these models.  For
+a discussion of such models from the biophysical standpoint, the
+reader may consult \cite mg-fmr-pgvad-02 as well as 
+\cite gavezzoti2007molecular and the references therein. For a treatment of
+selected aspects of such models, \eql{\alpha}-shapes in particular,
+the reader may consult \cite he-gtmg-01.
 
 \subsection def-space-filling-model Space Filling Models: Notations
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
@@ -475,9 +473,6 @@ data structures, it is not always possible to do so due to the
 complexity of some data structures. In the following, we introduce the
 terminology to handle such cases.
 
-\fc{relation between types or instances ... cf pointers?}
-\fc{role of destroyed unclear}
-
 \sbl_begin{definition}
 Given an instance a of a data structure A, the <b>lifetime</b> of a is
 the interval of time between its creation and its destruction.
@@ -493,23 +488,24 @@ Given a data structure A:
 
 \sbl_begin{example}
 Consider the class SBL::Models::T_Atom_with_flat_info_traits::Particle_type
-that represents an atom: an instance of this class contains only
+representing an atom: an instance of this class contains only
 attributes that are initialized when the atom is constructed and
-destroyed when the atom is destroyed : this class is flat.
+get destroyed when the atom is destroyed : this class is flat.
 \sbl_end{example}
 
 \sbl_begin{example}
 Consider the class
-SBL::Models::T_Atom_with_hierarchical_info_traits::Particle_type that
-represents an atom: an instance of this class contains a reference to
-the residue that contains this atom. Then, the residue was created
-before the atom, and will be destroyed after the atom is destroyed :
+SBL::Models::T_Atom_with_hierarchical_info_traits::Particle_type 
+representing an atom: an instance of this class contains a reference to
+the residue  containing this atom. The residue is created
+before the atom, and is  destroyed after the atom is destroyed :
 this class is hierarchical.
 \sbl_end{example}
 
-<p> In this last example, in order to serialize such an atom, one has
-to serialize the residue that contains it, and so on until the whole
-molecular structure.
+<p> \toblue{In order to o serialize an atom as in the previous example,
+one has to serialize the residue containing it. The process may be
+recursive, unwinding the hierarchy residue > chain > model = molecular
+structure.}
 
 \sbl_begin{comment}
 \sbl_begin{definition} 
@@ -542,15 +538,17 @@ references information on the residue. Thus, to serialize the atom,
 the whole residue must be serialized too.
 \sbl_end{comment}
 
-<p> When a data structure cannot be serialized because it is
-hierarchical, we say that the data structure is <b> partially
-serializable
-</b>. In other words, when the data structure in memory is saved into
-a file, a maximal amount of information is saved, but this amount of
-information is not sufficient for reconstructing the data structure in
-memory from the file. Partially serializable data structures use also
-the \BOOST_serialization for saving data : the only difference with
-serializable data structures is that they cannot be loaded from a file.
+<p> A data structure is termed <b> partially serializable</b> when it
+cannot be serialized because it is hierarchical.  In other words, when
+the data structure in memory is saved into a file, the pieces of
+information saved are not sufficient to reconstruct the data structure
+in main memory from that file.  In our previous example, the atom will
+not be able to access the information on its residue.
+
+Partially serializable data structures use also the
+\BOOST_serialization for saving data : the only difference with
+serializable data structures is that they cannot be loaded from a
+file.
 
 \sbl_begin{comment}
 Note that if A is a hierarchical data structure because of a data
@@ -572,22 +570,26 @@ splitting the information into multiple archives.
 \subsection def-IO-serialization-hierch Multiple Archives Serialization
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
+\fc{mention formats or archives; mention XML +  palse???}
+
 Another problem encountered in serializing data is the amount of
 information contained within an archive.
 
 For example, an archive listing the atoms of a molecule contains all
 the properties of the atom in order to reconstruct in memory this
-atom. However, when analyzing the output of a program of the \SBL, the
-different analysis will not require necessarily all the information
-contained in the archive.
+atom. However, when analyzing the output of a program of the \SBL with
+\sbl_ref_package{PALSE}, the different analysis may not require
+all the pieces of information contained in the archive.
 
-Another example, an archive listing thousands of conformations of a
-molecule, the molecule having thousands of atoms, contains millions of
-lines (at least one per coordinate of each atom, for each
-conformation): this kind of file is hard to naviguate through.
+As a second example, consider an archive listing thousands of
+conformations of a molecule involving of the order of one thousand
+atoms: the corresponding archive contains millions of lines and is
+hard to navigate through.
 
-A solution provided by the \SBL consists on storing the information
+A solution provided by the \SBL consists in storing the information
 contained in a data structure in different files:
+
+\fc{I do not get the specificities of these files}
 
 \li all information for reconstructing an instance of this data
     structure is stored in an archive that could be a binary, in plain
@@ -598,7 +600,7 @@ contained in a data structure in different files:
     instance in the first archive.
 
 The class SBL::IO::T_Multiple_archives_serialization_xml_oarchive
-provides functionality for loading a serializable data structure from
+provides functionalities to load  a serializable data structure from
 multiple files, while the class
 SBL::IO::T_Multiple_archives_serialization_xml_iarchive is dedicated
 to store a serializable data structure into multiple files.
@@ -611,8 +613,10 @@ instance of SBL::IO::T_Multiple_archives_serialization_xml_oarchive,
 \li by providing only the path to the main archive, in which case the
 information that is not in the main archive is lost.
 
-The second case is usefull when the archive does not aim to be loaded
-again, and the lost information is not necessary for further
+<p><b> First case:??</b> ???
+
+<p><b> Second case: archive does not aim to be loaded
+again.</b> The information lost is not necessary for further
 analysis. When loading data, there are two ways to load from two
 archives:
 
