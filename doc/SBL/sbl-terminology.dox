@@ -478,6 +478,40 @@ terminology to handle such cases.
 \fc{relation between types or instances ... cf pointers?}
 \fc{role of destroyed unclear}
 
+\sbl_begin{definition}
+Given an instance a of a data structure A, the <b>lifetime</b> of a is
+the interval of time between its creation and its destruction.
+\sbl_end{definition}
+
+\sbl_begin{definition} 
+Given a data structure A:
+<ul>
+<li>A is <b>flat</b> iff the lifetimes of all the attributes of an instance a of A is included in the lifetime of a;</li>
+<li>A is <b>hierarchical</b> iff A is not flat.</li>
+</ul>
+\sbl_end{definition}
+
+\sbl_begin{example}
+Consider the class SBL::Models::T_Atom_with_flat_info_traits::Particle_type
+that represents an atom: an instance of this class contains only
+attributes that are initialized when the atom is constructed and
+destroyed when the atom is destroyed : this class is flat.
+\sbl_end{example}
+
+\sbl_begin{example}
+Consider the class
+SBL::Models::T_Atom_with_hierarchical_info_traits::Particle_type that
+represents an atom: an instance of this class contains a reference to
+the residue that contains this atom. Then, the residue was created
+before the atom, and will be destroyed after the atom is destroyed :
+this class is hierarchical.
+\sbl_end{example}
+
+<p> In this last example, in order to serialize such an atom, one has
+to serialize the residue that contains it, and so on until the whole
+molecular structure.
+
+\sbl_begin{comment}
 \sbl_begin{definition} 
 Given instances a and b of two data structures A and B:
 <ul>
@@ -506,6 +540,7 @@ serialization.
 be an atom: the residue has a list of atoms, and each each atom
 references information on the residue. Thus, to serialize the atom,
 the whole residue must be serialized too.
+\sbl_end{comment}
 
 <p> When a data structure cannot be serialized because it is
 hierarchical, we say that the data structure is <b> partially
@@ -517,6 +552,7 @@ memory from the file. Partially serializable data structures use also
 the \BOOST_serialization for saving data : the only difference with
 serializable data structures is that they cannot be loaded from a file.
 
+\sbl_begin{comment}
 Note that if A is a hierarchical data structure because of a data
 structure B, there is no reason for B to be hierarchical. For example,
 an atom is hierarchical because it references the residue it belongs
@@ -531,11 +567,10 @@ The notion of hierarchical serialization should not be confused with that of
 <em>multiple archives serialization</em>, which merely consists of
 splitting the information into multiple archives.
 \sbl_end{remark}
+\sbl_end{comment}
 
-\subsection def-IO-serialization-hierch Hierarchical Serialization
+\subsection def-IO-serialization-hierch Multiple Archives Serialization
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
-
-\toblue{mention what is hierarchical serialization}
 
 Another problem encountered in serializing data is the amount of
 information contained within an archive.
@@ -547,28 +582,50 @@ different analysis will not require necessarily all the information
 contained in the archive.
 
 Another example, an archive listing thousands of conformations of a
-molecule, the molecule having thousands of atoms, contain millions of
+molecule, the molecule having thousands of atoms, contains millions of
 lines (at least one per coordinate of each atom, for each
 conformation): this kind of file is hard to naviguate through.
 
 A solution provided by the \SBL consists on storing the information
-contained in a data structure in a separate file, and only referring
-to indices representing
+contained in a data structure in different files:
 
-organizing hierarchically the
-information contained in a data structure. More preciselseparating two
-kind of information:
+\li all information for reconstructing an instance of this data
+    structure is stored in an archive that could be a binary, in plain
+    text format or even in XML format,
 
--- the minimal information identifying a data structure
+\li the main archive in XML format contains only the important
+    information for the analysis, with an index identifying the
+    instance in the first archive.
 
--- the supplemental information that decorates the data structure.
+The class SBL::IO::T_Multiple_archives_serialization_xml_oarchive
+provides functionality for loading a serializable data structure from
+multiple files, while the class
+SBL::IO::T_Multiple_archives_serialization_xml_iarchive is dedicated
+to store a serializable data structure into multiple files.
 
-: if the molecule contains
-thousands of atoms, the corresponding archive may be very
-heavy
+There are two ways to store a serializable data structure using SBL::IO::T_Multiple_archives_serialization_xml_oarchive :
 
+\li by providing the path to the two archives when constructing an
+instance of SBL::IO::T_Multiple_archives_serialization_xml_oarchive,
 
-\toblue{TODO: move the following in user manual for conformations}
+\li by providing only the path to the main archive, in which case the
+information that is not in the main archive is lost.
+
+The second case is usefull when the archive does not aim to be loaded
+again, and the lost information is not necessary for further
+analysis. When loading data, there are two ways to load from two
+archives:
+
+\li by providing the path to the two archives when constructing an
+instance of
+SBL::IO::T_Multiple_archives_serialization_xml_iarchive,
+
+\li by providing only the path to the main archive, and loading
+separatly the second archive using the method
+SBL::IO::T_Multiple_archives_serialization_xml_iarchive::get_data .
+
+For more detailed information on multiple archives serialization, see
+the package \sbl_ref_package{Multiple_archives_serialization} .
 
 \subsection def-loading-conformations Loading Conformations
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}

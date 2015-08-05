@@ -613,6 +613,7 @@ namespace SBL
       //! \brief Representation of an atom of a molecular system.
       typedef typename Molecular_system::Atom                      Atom;
 
+      //! \copybrief T_Atom_with_flat_info
       typedef T_Atom_with_flat_info<FT>                                   Particle_type;
 
     public:

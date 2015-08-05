@@ -122,7 +122,7 @@ This section describes how to use the program \latex{\ballcovorET}.
 
 To present the user's workflow, we specify more carefully the
  <em>geometric approximation</em> schemes introduced in 
-\cite greedy-collballs-13 to approximate a collection of balls by a smaller
+\cite greedy-collballs-14 to approximate a collection of balls by a smaller
  set of balls (Fig. \sbl_ref{fig-1fin-montage-v2, Geometric
  approximations}).
 
@@ -343,7 +343,7 @@ geometric approximations.
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 The main ingredients of the inner approximation are as follows
-\cite greedy-collballs-13 :
+\cite greedy-collballs-14 :
 
 \li  the input consists of a collection of balls \sbl_eql{\calO} defining a region
 \sbl_eql{\domainO}, 

@@ -170,7 +170,7 @@ spheres and insert them in a weighted \f$\alpha\f$-complex. Then, for
 each finite cell with a regular or singular facet, it checks the
 orientation of this facet.
 
-\include "Triangulations_extensions_3/example_regular_triangulation_3_VMD_draw.cpp"
+\include "Triangulations_extensions_3/example_regular_triangulation_3_VMD_view.cpp"
 
 \sbl_end_package_user_manual{Triangulations_extensions_3}
 */

@@ -149,7 +149,7 @@ class SBL_package_doc_manager:
     def run(self):
 
         if self.Bibtex:
-            os.system("cp %s/latex/bib/*bib %s/doc/SBL" % (self.getenv("ABS_SOFT_COMMON"), self.getenv("SBL_DIR")))
+            os.system("cp %s/tex/bib/*bib %s/doc/SBL" % (self.getenv("ABS_SOFT_COMMON"), self.getenv("SBL_DIR")))
 
         if self.cleaning:
             os.system("rm -rf %s" % (self.output_directory))
