@@ -1153,7 +1153,7 @@ PAPER_TYPE             = a4
 # packages that should be included in the LaTeX output.
 
 #"formulas" 
-EXTRA_PACKAGES         = comment amssymb amsmath xspace xparse "../macros-symbols" "../macros-code" "../macros-SBL" "../macros-space-filling-models"
+EXTRA_PACKAGES         = comment amssymb amsmath xspace xparse "../macros-symbols" "../macros-code" "../macros-SBL" "../macros-space-filling-models" "../macros-connectivity-inference"
 
 # The LATEX_HEADER tag can be used to specify a personal LaTeX header for
 # the generated latex document. The header should contain everything until
@@ -1943,6 +1943,8 @@ ALIASES                 += "sbl_program_option_int{2}=<b><tt>\1</tt> <em>int</em
 ALIASES                 += "sbl_program_option_int{3}=<b><tt>\1</tt> <em>int(=\2)</em></b>: \3<br/>"
 ALIASES                 += "sbl_program_option_string{2}=<b><tt>\1</tt> <em>string</em></b>: \2<br/>"
 ALIASES                 += "sbl_program_option_string{3}=<b><tt>\1</tt> <em>string(=\2)</em></b>: \3<br/>"
+ALIASES                 += "sbl_program_option_float{2}=<b><tt>\1</tt> <em>float</em></b>: \2<br/>"
+ALIASES                 += "sbl_program_option_float{3}=<b><tt>\1</tt> <em>float(=\2)</em></b>: \3<br/>"
 
 ALIASES += "sbl_applications_traits_doc_header{1}=This class defines\
 the main types used in the modules of the workflow. It is templated by\
@@ -2007,6 +2009,14 @@ ALIASES                += "rpy{1}=<a href=\"http://rpy.sourceforge.net/rpy2/doc-
 ALIASES                += "rpy=\rpy{R}"
 ALIASES                += "biopython{1}=<a href=\"http://biopython.org/wiki/Main_Page\">\1</a>"
 ALIASES                += "biopython=\biopython{BioPython}"
+ALIASES                += "glpk{1}=<a HREF=\"http://www.gnu.org/software/glpk\">\1</a>"
+ALIASES                += "glpk=\glpk{GLPK}"
+ALIASES                += "cbc{1}=<a HREF=\"http://projects.coin-or.org/Cbc\">\1</a>"
+ALIASES                += "cbc=\cbc{CBC / Coin-OR}"
+ALIASES                += "cplex{1}=<a HREF=\"http://www-01.ibm.com/software/commerce/optimization/cplex-optimizer\">\1</a>"
+ALIASES                += "cplex=\cplex{CPLEX}"
+ALIASES                += "sage{1}=<a HREF=\"http://www.sagemath.org\">\1</a>"
+ALIASES                += "sage=\sage{SAGE}"
 
 ##############################
 # (PUBLIC) LATEX LIKE ALIASES
