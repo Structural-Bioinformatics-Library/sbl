@@ -465,6 +465,34 @@ loading the data structures of the different programs. In the
 deconstruction of an arbitrary set of C++ data structures to a
 sequence of bytes.\"
 
+\toblue{
+The file containing this sequence of bytes is called an
+<b>archive</b>. There are three main file formats for an archive:
+plain text, binary and XML. In the \SBL, the serialization is used for
+two different goals:
+
+<ul>
+<li> for saving a data structure in an archive that will be possibly
+loaded by another program of the \SBL,</li>
+
+<li> for analysing output and statistics made by the programs of the
+\SBL using the package \sbl_ref_package{PALSE} .</li>
+</ul>
+
+Since input files for \sbl_ref_package{PALSE} are XML files, all the
+archives in the \SBL are XML files. In the following, two issues are
+discussed:
+
+<ul>
+<li> some data structures cannot be fully saved into an archive, and
+cannot be loaded again -- see section \ref def-IO-serialization-partial,</li>
+
+<li> some data structures may be heavy to store in a single archive --
+see section \ref def-IO-serialization-hierch . </li>
+</ul>
+}
+
+
 \subsection def-IO-serialization-partial Partial Serialization
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
@@ -502,10 +530,10 @@ before the atom, and is  destroyed after the atom is destroyed :
 this class is hierarchical.
 \sbl_end{example}
 
-<p> \toblue{In order to o serialize an atom as in the previous example,
+<p> In order to serialize an atom as in the previous example,
 one has to serialize the residue containing it. The process may be
-recursive, unwinding the hierarchy residue > chain > model = molecular
-structure.}
+recursive, unwinding the hierarchy residue > chain > model > molecular
+structure.
 
 \sbl_begin{comment}
 \sbl_begin{definition} 
@@ -570,8 +598,6 @@ splitting the information into multiple archives.
 \subsection def-IO-serialization-hierch Multiple Archives Serialization
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-\fc{mention formats or archives; mention XML +  palse???}
-
 Another problem encountered in serializing data is the amount of
 information contained within an archive.
 
@@ -586,47 +612,69 @@ conformations of a molecule involving of the order of one thousand
 atoms: the corresponding archive contains millions of lines and is
 hard to navigate through.
 
+\toblue{
 A solution provided by the \SBL consists in storing the information
-contained in a data structure in different files:
+contained in a data structure in at least two different archives:
 
-\fc{I do not get the specificities of these files}
+<ul>
 
-\li all information for reconstructing an instance of this data
-    structure is stored in an archive that could be a binary, in plain
-    text format or even in XML format,
+<li> the <b>main archive</b> contains reduced information where the
+heavy part is replaced by a simple index,</li>
 
-\li the main archive in XML format contains only the important
-    information for the analysis, with an index identifying the
-    instance in the first archive.
+<li> the <b>secondary archives</b> contain all the heavy information,
+each piece being indexed.
+</ul>
 
-The class SBL::IO::T_Multiple_archives_serialization_xml_oarchive
-provides functionalities to load  a serializable data structure from
-multiple files, while the class
-SBL::IO::T_Multiple_archives_serialization_xml_iarchive is dedicated
-to store a serializable data structure into multiple files.
+\sbl_begin{example}
+Consider the program \latex{\vorlumeEP} that output a
+list of atoms, each atom having information on its contribution to the
+surface area and volume of the molecule. When storing this data
+structure, the atoms in the main archive are replaced by indices,
+while the secondary archive lists all the atoms with their
+corresponding index.
+\sbl_end{example}
 
-There are two ways to store a serializable data structure using SBL::IO::T_Multiple_archives_serialization_xml_oarchive :
+\sbl_begin{remark}
+Usually, only the information in the main archive is used for further
+analysis, in particular with \sbl_ref_package{PALSE} : for that
+reason, the main archive is generally in XML format, while there is no
+particular requirement for the secondary archive. Even more, if the
+data structure will not be loaded in another program of the \SBL,
+there is no need of a secondary archive.
+\sbl_end{remark}
 
-\li by providing the path to the two archives when constructing an
-instance of SBL::IO::T_Multiple_archives_serialization_xml_oarchive,
+\sbl_begin{remark}
+It is possible that some important information stored in the secondary archive
+are required in the main archive: there are mechanisms for specifying which
+data is enough important to be in both main and secondary archives
+\sbl_end{remark}
 
-\li by providing only the path to the main archive, in which case the
-information that is not in the main archive is lost.
+<b>Saving in multiple archives.</b> The class
+SBL::IO::T_Multiple_archives_serialization_xml_oarchive provides
+functionalities to save a serializable data structure into multiple
+archives. There are two ways to store a serializable data structure:
 
-<p><b> First case:??</b> ???
+<ul>
 
-<p><b> Second case: archive does not aim to be loaded
-again.</b> The information lost is not necessary for further
-analysis. When loading data, there are two ways to load from two
-archives:
+<li> by providing the path to both main and secondary archives when
+constructing an instance of
+SBL::IO::T_Multiple_archives_serialization_xml_oarchive,</li>
 
-\li by providing the path to the two archives when constructing an
-instance of
-SBL::IO::T_Multiple_archives_serialization_xml_iarchive,
+<li> by providing only the path to the main archive, in which case the
+information that is not in the main archive is lost.</li>
 
-\li by providing only the path to the main archive, and loading
-separatly the second archive using the method
-SBL::IO::T_Multiple_archives_serialization_xml_iarchive::get_data .
+</ul>
+
+In the last case, the data structure cannot be loaded since the
+information is lost.
+
+<b>Loading from multiple archives.</b> The class
+SBL::IO::T_Multiple_archives_serialization_xml_iarchive provides
+functionalities to load a serializable data structure from multiple
+archives. The only way to load a serializable data structure is to
+specify the path to the main and secondary archives when constructing
+an instance of SBL::IO::T_Multiple_archives_serialization_xml_iarchive
+.
 
 For more detailed information on multiple archives serialization, see
 the package \sbl_ref_package{Multiple_archives_serialization} .
