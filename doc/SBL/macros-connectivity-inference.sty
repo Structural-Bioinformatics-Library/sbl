@@ -1,0 +1,183 @@
+
+
+
+
+
+
+
+% names
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\def\minci{\textsc{Minimum Connectivity Inference}\xspace}
+\def\mincipb{\textsc{Minimum Connectivity Inference} problem\xspace}
+\def\mincipbF{\textsc{Inf\'erence de Connectivit\'e Minimale}\xspace} % Francais
+\def\cipb{decision version of the \textsc{Connectivity Inference} problem\xspace}
+\def\Cipb{Decision version of the \textsc{Connectivity Inference} problem\xspace}
+\def\mci{MCI\xspace}
+\def\mwci{MWCI\xspace}
+\def\ci{CI\xspace}
+\def\minccpb{\textsc{Minimum Color Cover} problem\xspace}
+\def\colorcoverproblem{\textsc{Color Cover} problem\xspace}
+\def\mcc{MCC\xspace}
+\def\MCC{MCC\xspace}
+\def\setcoverproblem{\textsc{Set Cover} problem\xspace}
+\def\OPT{\text{OPT}\xspace}
+
+%% \graphicspath{{figs/}}
+
+
+\newcommand{\mtimestamp}{\ifnum\day<10 0\fi\the\day.\,%
+\ifnum\month<10 0\fi\the\month.\,%
+\the\year, \xxivtime\,h}
+
+\def\nitbf{\noindent\textbf}
+
+
+
+% ESA submission: macros defined by the LNCS style
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+
+%% technical macros for this paper
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+%\newcommand{\gcit}[2]{G_{#1}^{#2}}
+\newcommand{\gcit}[2]{G^{#2}[V_{#1}]}
+
+
+\newcommand{\allEdges}{\binom{V}{2}}
+\newcommand{\allEdgesCi}{\binom{C_i}{2}}
+\newcommand{\find}[1]{\codec{Find}(#1)}
+\newcommand{\findv}[1]{\codec{Find\_vertices}(#1)}
+\newcommand{\union}[2]{\codec{Union}(#1,#2)}
+
+
+%% sets of contacts
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\newcommand{\contactsRef}{\text{E}_\text{Ref}}
+\newcommand{\contactRefp}{\text{E}_\text{Ref}(p)}
+%\newcommand{\Cref}{\contactRef}
+\newcommand{\contactXtal}{\text{C}_\text{Xtal}}  % X-ray Crystal structure contacts
+\newcommand{\contactXtalMinus}{\text{C}^{-}_\text{Xtal}}  % X-ray Crystal structure contacts
+\newcommand{\contactDim}{\text{C}_\text{Dim}}  % X-ray Crystal structure contacts
+\newcommand{\contactCryo}{\text{C}_\text{Cryo}} % From cryo-EM reconstruction
+\newcommand{\contactXL}{\text{C}_\text{XL}} % cross-linked contacts
+\newcommand{\contactYTH}{\text{C}_\text{Y2H}} % cross-linked contacts
+
+%\newcommand{\contactIn}{\text{C}_\text{In}}  % Interface contacts
+\newcommand{\contactAX}{\text{C}_\text{AUX}}  % Auxiliary/supporting contacts
+% reliable experimental contacts
+
+%\newcommand{\contactExp}{\text{C}_\text{Exp}} % cross-linked contacts
+
+
+
+% of an edge wrt an edge set
+\newcommand{\priority}[2]{\text{priority}(#1, #2)}
+
+\newcommand{\algoA}{\codec{A}\xspace}
+\newcommand{\algoMILP}{\codec{MILP}\xspace}
+\newcommand{\algoMILPW}{\codec{MILP-W}\xspace}
+\newcommand{\algoMILPWB}{\codec{MILP-W}\ensuremath{_{\text{B}}}\xspace} %% bootstrap
+\newcommand{\algoGreedy}{\codec{Greedy}\xspace}
+\newcommand{\algoNI}{\codec{NI}\xspace}
+
+
+%%  unweighted case
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% solutions and consensus solutions
+\newcommand{\solSet}{{\calS}}
+\newcommand{\solSetAlgoA}{{\calS}_{\algoA}}
+\newcommand{\solSetGreedy}{{\calS}_{\algoGreedy}}
+%\newcommand{\solSetCons}{{\calS}^{cons.}}
+\newcommand{\solSetConsAlgoA}{{\calS}^{cons.}_{\algoA}}
+\newcommand{\solSetConsGreedy}{{\calS}_{Greedy}^{cons.}} % set of consensus solutions
+
+
+%% Algorithm A: edges
+\newcommand{\edgeSetAlgoA}{\ensuremath{{\calE}_{\algoA}}}
+\newcommand{\edgeSetAlgoAp}{\ensuremath{{\calE}_{\algoA}(p)}}
+
+
+%% MILP: solutions / consensus solutions / contacts / consensus contacts
+\newcommand{\solSetMILP}{\ensuremath{{\calS}_{\algoMILP}}}                % set of all opt solutions
+\newcommand{\solSetMILPCons}{\ensuremath{{\calS}_{\algoMILP}^{cons.}}} % set of consensus solutions
+
+\newcommand{\edgeSetMILP}{\ensuremath{{\calE}_{\algoMILP}}}
+\newcommand{\edgeSetMILPCons}{\ensuremath{{\calE}_{\algoMILP}^{cons.}}}
+
+
+%%  weighted case
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\newcommand{\solSetMILPW}{{\calS}_{\algoMILPW}}           % set of all opt solutions
+\newcommand{\solSetMILPWCons}{{\calS}_{\algoMILPW}^{cons.}} % set of consensus solutions
+\newcommand{\edgeSetMILPW}{{\calE}_{\algoMILPW}}
+\newcommand{\edgeSetMILPWCons}{{\calE}_{\algoMILPW}^{cons.}}
+
+\newcommand{\solSetMILPWB}{{\calS}_{\algoMILPWB}}           % set of all opt solutions
+\newcommand{\solSetMILPWBCons}{{\calS}_{\algoMILPWB}^{cons.}} % set of consensus solutions
+\newcommand{\edgeSetMILPWB}{{\calE}_{\algoMILPWB}}
+\newcommand{\edgeSetMILPWBCons}{{\calE}_{\algoMILPWB}^{cons.}}
+%\newcommand{\edgeSetMILPWB}{{\calE}_{\algoMILPWB}}
+
+
+%\NewDocumentCommand\edgeSetMILPiter{g}{
+%\IfNoValueTF{#1}
+%{{\calE}_{MILP}}
+%{ {\calE}_{\text{MILP;}_{#1}}}
+%}
+
+
+
+
+%  #1: algo  #2: ref set #3: sol set of set of solutions
+\newcommand{\precisionAlgoRefSol}[3]{P_{#1;#2}(#3)}
+\newcommand{\precisionAlgoARefSol}[2]{\precisionAlgoRefSol{A}{#1}{#2}} % algo A: generic
+\newcommand{\precisionNIRefSol}[2]    {\precisionAlgoRefSol{\algoNI}{#1}{#2}}
+\newcommand{\precisionMILPRefSol}[2]   {\precisionAlgoRefSol{\algoMILP}{#1}{#2}}
+\newcommand{\precisionGreedyRefSol}[2]{\precisionAlgoRefSol{\algoGreedy}{#1}{#2}}
+
+% contacts provided by algorithms
+%% xfc: used to be S_: a solution is now a set of edges; 1 edge still
+%% called 1 contact in the validation section
+\newcommand{\contactsA}{\text{E}_\text{A}}
+\newcommand{\contactsNI}{\text{E}_\text{NI}}
+\newcommand{\contactsG}{\text{E}_\text{G}}
+\newcommand{\contactsMILP}{\text{E}_\text{MILP}}
+
+\newcommand{\oligosleq}[1]{\calO_{\leq #1}} % oligos with upper bound on size
+\newcommand{\poolE}[1]{\text{Pool}_{\text{E}}(#1)}  % pool of edges defined by an oligo set
+\newcommand{\poolEAll}{\text{Pool}_{\text{E}}(\calO)}  % maximum pool
+
+
+\newcommand{\truePos}{\text{TP}\xspace}
+\newcommand{\trueNeg}{\text{TP}\xspace}
+\newcommand{\falsePos}{\text{FP}\xspace}
+\newcommand{\falseNeg}{\text{FN}\xspace}
+
+\newcommand{\costae}{ C_{\alpha}(e) }     % param by alpha and edge
+\newcommand{\costade}{ C_{\alpha,d}(e) }     % param by alpha and d and edge
+
+\newcommand{\costape}{ C_{\alpha^{'}}(e) } % param by alpha' and edge
+
+%\newcommand{\covscore}[1]{
+\NewDocumentCommand\covscore{g}{
+\IfNoValueTF{#1}
+{ \text{Cvg} }
+{ \text{Cvg}(#1)}
+}
+
+
+% names of molecules
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\newcommand{\assembly}[1]{\noindent{$\triangleright$ \em {#1}}}
+\newcommand{\eifb}{\text{eIFb}\xspace}
+\newcommand{\eift}{\text{eIF3}\xspace}
+
+\newcommand{\MMM}[1]{\text{MMM}(#1)}
+\newcommand{\deltaSL}{\Delta_s^{left}}
+\newcommand{\deltaSC}{\Delta_s^{center}}
+\newcommand{\deltaSR}{\Delta_s^{right}}
+
+% name of program
+\newcommand{\mwciE}{\codecx{sbl-mwci.py}}
