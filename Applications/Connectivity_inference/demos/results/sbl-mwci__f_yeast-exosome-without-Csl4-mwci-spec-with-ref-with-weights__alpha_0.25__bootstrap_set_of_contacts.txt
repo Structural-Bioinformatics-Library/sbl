@@ -1,0 +1,454 @@
+Initial set of consensus contacts: set([(Rrp41, Rrp42), (Mtr3, Rrp42), (Dis3, Rrp43), (Dis3, Rrp42), (Dis3, Rrp41), (Rrp4, Rrp45), (Rrp43, Rrp46), (Rrp4, Rrp42), (Rrp40, Rrp45), (Dis3, Rrp45), (Rrp45, Rrp46), (Rrp4, Rrp41), (Rrp41, Rrp45)])
+Size of the initial set: 13
+
+###Number of contacts forbidden at a time: 1
+Consensus contacts enriched: set([(Rrp42, Rrp45), (Rrp41, Rrp43), (Mtr3, Rrp43), (Dis3, Rrp42), (Rrp42, Rrp43), (Dis3, Rrp40), (Rrp43, Rrp46), (Rrp4, Rrp42), (Rrp40, Rrp45), (Rrp45, Rrp46), (Rrp40, Rrp46), (Rrp41, Rrp42), (Mtr3, Rrp42), (Dis3, Rrp43), (Rrp40, Rrp43), (Dis3, Rrp41), (Rrp43, Rrp45), (Rrp4, Rrp45), (Rrp4, Rrp43), (Dis3, Rrp45), (Rrp4, Rrp41), (Rrp41, Rrp45)])
+Size of enriched set: 22
+False positives: set([(Rrp4, Rrp43), (Rrp42, Rrp43), (Rrp42, Rrp45), (Rrp41, Rrp43), (Dis3, Rrp40)])
+
+####stats for cumulative enriched set with number of forbidden contacts upto: 1
+Consensus contacts enriched cumulative: set([(Rrp42, Rrp45), (Rrp41, Rrp43), (Mtr3, Rrp43), (Dis3, Rrp42), (Rrp42, Rrp43), (Dis3, Rrp40), (Rrp43, Rrp46), (Rrp4, Rrp42), (Rrp40, Rrp45), (Rrp45, Rrp46), (Rrp40, Rrp46), (Rrp41, Rrp42), (Mtr3, Rrp42), (Dis3, Rrp43), (Rrp40, Rrp43), (Dis3, Rrp41), (Rrp43, Rrp45), (Rrp4, Rrp45), (Rrp4, Rrp43), (Dis3, Rrp45), (Rrp4, Rrp41), (Rrp41, Rrp45)])
+Size of enriched set cumulative: 22
+False positives: set([(Rrp4, Rrp43), (Rrp42, Rrp43), (Rrp42, Rrp45), (Rrp41, Rrp43), (Dis3, Rrp40)])
+
+###Number of contacts forbidden at a time: 2
+ValueError: contacts insufficient
+Consensus contacts enriched: set([(Rrp42, Rrp45), (Rrp41, Rrp43), (Mtr3, Rrp43), (Dis3, Rrp42), (Rrp42, Rrp43), (Rrp40, Rrp42), (Dis3, Rrp40), (Rrp43, Rrp46), (Rrp4, Rrp42), (Rrp40, Rrp45), (Rrp45, Rrp46), (Mtr3, Rrp40), (Rrp40, Rrp46), (Rrp41, Rrp42), (Mtr3, Rrp42), (Dis3, Rrp43), (Rrp40, Rrp43), (Dis3, Rrp41), (Rrp43, Rrp45), (Rrp4, Rrp45), (Rrp4, Rrp43), (Dis3, Rrp45), (Rrp4, Rrp41), (Rrp41, Rrp45)])
+Size of enriched set: 24
+False positives: set([(Rrp42, Rrp45), (Rrp41, Rrp43), (Rrp42, Rrp43), (Rrp40, Rrp42), (Dis3, Rrp40), (Rrp4, Rrp43), (Mtr3, Rrp40)])
+
+####stats for cumulative enriched set with number of forbidden contacts upto: 2
+Consensus contacts enriched cumulative: set([(Rrp42, Rrp45), (Rrp41, Rrp43), (Mtr3, Rrp43), (Dis3, Rrp42), (Rrp42, Rrp43), (Rrp40, Rrp42), (Dis3, Rrp40), (Rrp43, Rrp46), (Rrp4, Rrp42), (Rrp40, Rrp45), (Rrp45, Rrp46), (Mtr3, Rrp40), (Rrp40, Rrp46), (Rrp41, Rrp42), (Mtr3, Rrp42), (Dis3, Rrp43), (Rrp40, Rrp43), (Dis3, Rrp41), (Rrp43, Rrp45), (Rrp4, Rrp45), (Rrp4, Rrp43), (Dis3, Rrp45), (Rrp4, Rrp41), (Rrp41, Rrp45)])
+Size of enriched set cumulative: 24
+False positives: set([(Rrp42, Rrp45), (Rrp41, Rrp43), (Rrp42, Rrp43), (Rrp40, Rrp42), (Dis3, Rrp40), (Rrp4, Rrp43), (Mtr3, Rrp40)])
+
+###Number of contacts forbidden at a time: 3
+ValueError: contacts insufficient
+ValueError: contacts insufficient
+ValueError: contacts insufficient
+ValueError: contacts insufficient
+ValueError: contacts insufficient
+ValueError: contacts insufficient
+ValueError: contacts insufficient
+ValueError: contacts insufficient
+Solution assertion error: no solutions found
+Consensus contacts enriched: set([(Rrp42, Rrp45), (Rrp41, Rrp43), (Mtr3, Rrp43), (Dis3, Rrp42), (Rrp42, Rrp43), (Rrp40, Rrp42), (Dis3, Rrp40), (Rrp43, Rrp46), (Rrp4, Rrp42), (Rrp40, Rrp45), (Rrp45, Rrp46), (Dis3, Rrp4), (Mtr3, Rrp40), (Rrp41, Rrp42), (Rrp4, Rrp41), (Mtr3, Rrp42), (Dis3, Rrp43), (Rrp40, Rrp43), (Dis3, Rrp41), (Rrp43, Rrp45), (Rrp4, Rrp45), (Rrp4, Rrp43), (Dis3, Rrp45), (Rrp41, Rrp45), (Rrp40, Rrp46)])
+Size of enriched set: 25
+False positives: set([(Rrp42, Rrp45), (Rrp41, Rrp43), (Rrp42, Rrp43), (Rrp40, Rrp42), (Dis3, Rrp40), (Rrp4, Rrp43), (Dis3, Rrp4), (Mtr3, Rrp40)])
+
+####stats for cumulative enriched set with number of forbidden contacts upto: 3
+Consensus contacts enriched cumulative: set([(Rrp42, Rrp45), (Rrp41, Rrp43), (Mtr3, Rrp43), (Dis3, Rrp42), (Rrp42, Rrp43), (Rrp40, Rrp42), (Dis3, Rrp40), (Rrp43, Rrp46), (Rrp4, Rrp42), (Rrp40, Rrp45), (Rrp45, Rrp46), (Dis3, Rrp4), (Mtr3, Rrp40), (Rrp40, Rrp46), (Rrp41, Rrp42), (Mtr3, Rrp42), (Dis3, Rrp43), (Rrp40, Rrp43), (Dis3, Rrp41), (Rrp43, Rrp45), (Rrp4, Rrp45), (Rrp4, Rrp43), (Dis3, Rrp45), (Rrp4, Rrp41), (Rrp41, Rrp45)])
+Size of enriched set cumulative: 25
+False positives: set([(Rrp42, Rrp45), (Rrp41, Rrp43), (Rrp42, Rrp43), (Rrp40, Rrp42), (Dis3, Rrp40), (Rrp4, Rrp43), (Dis3, Rrp4), (Mtr3, Rrp40)])
+
+###Number of contacts forbidden at a time: 4
+ValueError: contacts insufficient
+Solution assertion error: no solutions found
+ValueError: contacts insufficient
+ValueError: contacts insufficient
+ValueError: contacts insufficient
+Solution assertion error: no solutions found
+ValueError: contacts insufficient
+ValueError: contacts insufficient
+ValueError: contacts insufficient
+ValueError: contacts insufficient
+ValueError: contacts insufficient
+ValueError: contacts insufficient
+ValueError: contacts insufficient
+ValueError: contacts insufficient
+ValueError: contacts insufficient
+ValueError: contacts insufficient
+Solution assertion error: no solutions found
+ValueError: contacts insufficient
+ValueError: contacts insufficient
+ValueError: contacts insufficient
+ValueError: contacts insufficient
+ValueError: contacts insufficient
+ValueError: contacts insufficient
+ValueError: contacts insufficient
+Solution assertion error: no solutions found
+ValueError: contacts insufficient
+ValueError: contacts insufficient
+ValueError: contacts insufficient
+ValueError: contacts insufficient
+ValueError: contacts insufficient
+ValueError: contacts insufficient
+Solution assertion error: no solutions found
+ValueError: contacts insufficient
+ValueError: contacts insufficient
+Solution assertion error: no solutions found
+Consensus contacts enriched: set([(Rrp42, Rrp45), (Rrp41, Rrp43), (Mtr3, Rrp43), (Dis3, Rrp42), (Rrp42, Rrp43), (Dis3, Rrp40), (Rrp43, Rrp46), (Rrp4, Rrp42), (Rrp40, Rrp45), (Rrp45, Rrp46), (Dis3, Rrp4), (Rrp41, Rrp42), (Mtr3, Rrp42), (Dis3, Rrp43), (Rrp40, Rrp43), (Rrp41, Rrp45), (Dis3, Rrp41), (Rrp43, Rrp45), (Rrp4, Rrp45), (Rrp4, Rrp43), (Dis3, Rrp45), (Rrp4, Rrp41), (Rrp40, Rrp46)])
+Size of enriched set: 23
+False positives: set([(Rrp42, Rrp45), (Rrp41, Rrp43), (Rrp42, Rrp43), (Dis3, Rrp40), (Rrp4, Rrp43), (Dis3, Rrp4)])
+
+####stats for cumulative enriched set with number of forbidden contacts upto: 4
+Consensus contacts enriched cumulative: set([(Rrp42, Rrp45), (Rrp41, Rrp43), (Mtr3, Rrp43), (Dis3, Rrp42), (Rrp42, Rrp43), (Rrp40, Rrp42), (Dis3, Rrp40), (Rrp43, Rrp46), (Rrp4, Rrp42), (Rrp40, Rrp45), (Rrp45, Rrp46), (Dis3, Rrp4), (Mtr3, Rrp40), (Rrp40, Rrp46), (Rrp41, Rrp42), (Mtr3, Rrp42), (Dis3, Rrp43), (Rrp40, Rrp43), (Dis3, Rrp41), (Rrp43, Rrp45), (Rrp4, Rrp45), (Rrp4, Rrp43), (Dis3, Rrp45), (Rrp4, Rrp41), (Rrp41, Rrp45)])
+Size of enriched set cumulative: 25
+False positives: set([(Rrp42, Rrp45), (Rrp41, Rrp43), (Rrp42, Rrp43), (Rrp40, Rrp42), (Dis3, Rrp40), (Rrp4, Rrp43), (Dis3, Rrp4), (Mtr3, Rrp40)])
+
+###Number of contacts forbidden at a time: 5
+ValueError: contacts insufficient
+ValueError: contacts insufficient
+ValueError: contacts insufficient
+ValueError: contacts insufficient
+ValueError: contacts insufficient
+ValueError: contacts insufficient
+ValueError: contacts insufficient
+Solution assertion error: no solutions found
+ValueError: contacts insufficient
+ValueError: contacts insufficient
+ValueError: contacts insufficient
+ValueError: contacts insufficient
+Solution assertion error: no solutions found
+ValueError: contacts insufficient
+ValueError: contacts insufficient
+ValueError: contacts insufficient
+Solution assertion error: no solutions found
+Solution assertion error: no solutions found
+ValueError: contacts insufficient
+ValueError: contacts insufficient
+Solution assertion error: no solutions found
+ValueError: contacts insufficient
+ValueError: contacts insufficient
+ValueError: contacts insufficient
+ValueError: contacts insufficient
+ValueError: contacts insufficient
+ValueError: contacts insufficient
+ValueError: contacts insufficient
+ValueError: contacts insufficient
+ValueError: contacts insufficient
+ValueError: contacts insufficient
+ValueError: contacts insufficient
+ValueError: contacts insufficient
+ValueError: contacts insufficient
+Solution assertion error: no solutions found
+ValueError: contacts insufficient
+ValueError: contacts insufficient
+Solution assertion error: no solutions found
+ValueError: contacts insufficient
+Solution assertion error: no solutions found
+ValueError: contacts insufficient
+ValueError: contacts insufficient
+ValueError: contacts insufficient
+ValueError: contacts insufficient
+Solution assertion error: no solutions found
+ValueError: contacts insufficient
+Solution assertion error: no solutions found
+ValueError: contacts insufficient
+ValueError: contacts insufficient
+ValueError: contacts insufficient
+ValueError: contacts insufficient
+Solution assertion error: no solutions found
+Solution assertion error: no solutions found
+ValueError: contacts insufficient
+ValueError: contacts insufficient
+ValueError: contacts insufficient
+ValueError: contacts insufficient
+ValueError: contacts insufficient
+ValueError: contacts insufficient
+ValueError: contacts insufficient
+ValueError: contacts insufficient
+ValueError: contacts insufficient
+ValueError: contacts insufficient
+ValueError: contacts insufficient
+ValueError: contacts insufficient
+ValueError: contacts insufficient
+ValueError: contacts insufficient
+Solution assertion error: no solutions found
+ValueError: contacts insufficient
+ValueError: contacts insufficient
+ValueError: contacts insufficient
+ValueError: contacts insufficient
+ValueError: contacts insufficient
+ValueError: contacts insufficient
+Solution assertion error: no solutions found
+ValueError: contacts insufficient
+Consensus contacts enriched: set([(Rrp42, Rrp45), (Rrp41, Rrp43), (Mtr3, Rrp43), (Dis3, Rrp42), (Rrp42, Rrp43), (Dis3, Rrp40), (Rrp43, Rrp46), (Rrp4, Rrp42), (Dis3, Rrp46), (Rrp40, Rrp45), (Rrp45, Rrp46), (Dis3, Rrp4), (Rrp41, Rrp42), (Rrp4, Rrp41), (Mtr3, Rrp42), (Dis3, Rrp43), (Rrp40, Rrp43), (Dis3, Rrp41), (Rrp43, Rrp45), (Rrp4, Rrp45), (Rrp4, Rrp43), (Dis3, Rrp45), (Rrp41, Rrp45), (Rrp40, Rrp46)])
+Size of enriched set: 24
+False positives: set([(Rrp42, Rrp45), (Rrp41, Rrp43), (Rrp42, Rrp43), (Dis3, Rrp40), (Dis3, Rrp46), (Dis3, Rrp4), (Rrp4, Rrp43)])
+
+####stats for cumulative enriched set with number of forbidden contacts upto: 5
+Consensus contacts enriched cumulative: set([(Rrp42, Rrp43), (Dis3, Rrp40), (Rrp43, Rrp46), (Rrp4, Rrp42), (Rrp40, Rrp45), (Rrp45, Rrp46), (Mtr3, Rrp40), (Dis3, Rrp41), (Rrp43, Rrp45), (Rrp4, Rrp45), (Dis3, Rrp45), (Rrp4, Rrp41), (Rrp40, Rrp46), (Rrp42, Rrp45), (Rrp41, Rrp43), (Mtr3, Rrp43), (Dis3, Rrp42), (Rrp40, Rrp42), (Dis3, Rrp46), (Dis3, Rrp4), (Rrp41, Rrp42), (Mtr3, Rrp42), (Dis3, Rrp43), (Rrp40, Rrp43), (Rrp4, Rrp43), (Rrp41, Rrp45)])
+Size of enriched set cumulative: 26
+False positives: set([(Rrp42, Rrp45), (Rrp41, Rrp43), (Rrp42, Rrp43), (Rrp40, Rrp42), (Dis3, Rrp40), (Dis3, Rrp46), (Dis3, Rrp4), (Mtr3, Rrp40), (Rrp4, Rrp43)])
+
+###Number of contacts forbidden at a time: 6
+ValueError: contacts insufficient
+ValueError: contacts insufficient
+ValueError: contacts insufficient
+ValueError: contacts insufficient
+ValueError: contacts insufficient
+ValueError: contacts insufficient
+ValueError: contacts insufficient
+ValueError: contacts insufficient
+Solution assertion error: no solutions found
+ValueError: contacts insufficient
+ValueError: contacts insufficient
+Solution assertion error: no solutions found
+ValueError: contacts insufficient
+ValueError: contacts insufficient
+ValueError: contacts insufficient
+ValueError: contacts insufficient
+ValueError: contacts insufficient
+ValueError: contacts insufficient
+ValueError: contacts insufficient
+ValueError: contacts insufficient
+ValueError: contacts insufficient
+ValueError: contacts insufficient
+ValueError: contacts insufficient
+ValueError: contacts insufficient
+ValueError: contacts insufficient
+Solution assertion error: no solutions found
+ValueError: contacts insufficient
+ValueError: contacts insufficient
+ValueError: contacts insufficient
+ValueError: contacts insufficient
+ValueError: contacts insufficient
+ValueError: contacts insufficient
+ValueError: contacts insufficient
+ValueError: contacts insufficient
+ValueError: contacts insufficient
+ValueError: contacts insufficient
+ValueError: contacts insufficient
+ValueError: contacts insufficient
+Solution assertion error: no solutions found
+ValueError: contacts insufficient
+ValueError: contacts insufficient
+ValueError: contacts insufficient
+Solution assertion error: no solutions found
+Solution assertion error: no solutions found
+ValueError: contacts insufficient
+Solution assertion error: no solutions found
+Solution assertion error: no solutions found
+ValueError: contacts insufficient
+Solution assertion error: no solutions found
+ValueError: contacts insufficient
+ValueError: contacts insufficient
+ValueError: contacts insufficient
+ValueError: contacts insufficient
+ValueError: contacts insufficient
+ValueError: contacts insufficient
+ValueError: contacts insufficient
+ValueError: contacts insufficient
+ValueError: contacts insufficient
+ValueError: contacts insufficient
+Solution assertion error: no solutions found
+ValueError: contacts insufficient
+ValueError: contacts insufficient
+ValueError: contacts insufficient
+ValueError: contacts insufficient
+Solution assertion error: no solutions found
+ValueError: contacts insufficient
+ValueError: contacts insufficient
+Solution assertion error: no solutions found
+Solution assertion error: no solutions found
+ValueError: contacts insufficient
+ValueError: contacts insufficient
+ValueError: contacts insufficient
+ValueError: contacts insufficient
+Solution assertion error: no solutions found
+ValueError: contacts insufficient
+ValueError: contacts insufficient
+ValueError: contacts insufficient
+ValueError: contacts insufficient
+ValueError: contacts insufficient
+ValueError: contacts insufficient
+ValueError: contacts insufficient
+ValueError: contacts insufficient
+Solution assertion error: no solutions found
+ValueError: contacts insufficient
+ValueError: contacts insufficient
+ValueError: contacts insufficient
+ValueError: contacts insufficient
+ValueError: contacts insufficient
+ValueError: contacts insufficient
+ValueError: contacts insufficient
+ValueError: contacts insufficient
+ValueError: contacts insufficient
+ValueError: contacts insufficient
+ValueError: contacts insufficient
+ValueError: contacts insufficient
+ValueError: contacts insufficient
+Solution assertion error: no solutions found
+ValueError: contacts insufficient
+ValueError: contacts insufficient
+ValueError: contacts insufficient
+Consensus contacts enriched: set([(Rrp42, Rrp45), (Rrp41, Rrp43), (Mtr3, Rrp43), (Dis3, Rrp42), (Rrp42, Rrp43), (Dis3, Rrp40), (Rrp43, Rrp46), (Rrp4, Rrp42), (Dis3, Rrp46), (Rrp40, Rrp45), (Rrp45, Rrp46), (Dis3, Rrp4), (Rrp41, Rrp42), (Rrp4, Rrp41), (Mtr3, Rrp42), (Dis3, Rrp43), (Rrp40, Rrp43), (Dis3, Rrp41), (Rrp43, Rrp45), (Rrp4, Rrp45), (Rrp4, Rrp43), (Dis3, Rrp45), (Rrp40, Rrp46), (Rrp41, Rrp45)])
+Size of enriched set: 24
+False positives: set([(Rrp42, Rrp45), (Rrp41, Rrp43), (Rrp42, Rrp43), (Dis3, Rrp40), (Dis3, Rrp46), (Dis3, Rrp4), (Rrp4, Rrp43)])
+
+####stats for cumulative enriched set with number of forbidden contacts upto: 6
+Consensus contacts enriched cumulative: set([(Rrp42, Rrp43), (Dis3, Rrp40), (Rrp43, Rrp46), (Rrp4, Rrp42), (Rrp40, Rrp45), (Rrp45, Rrp46), (Mtr3, Rrp40), (Dis3, Rrp41), (Rrp43, Rrp45), (Rrp4, Rrp45), (Dis3, Rrp45), (Rrp4, Rrp41), (Rrp40, Rrp46), (Rrp42, Rrp45), (Rrp41, Rrp43), (Mtr3, Rrp43), (Dis3, Rrp42), (Rrp40, Rrp42), (Dis3, Rrp46), (Dis3, Rrp4), (Rrp41, Rrp42), (Mtr3, Rrp42), (Dis3, Rrp43), (Rrp40, Rrp43), (Rrp4, Rrp43), (Rrp41, Rrp45)])
+Size of enriched set cumulative: 26
+False positives: set([(Rrp42, Rrp45), (Rrp41, Rrp43), (Rrp42, Rrp43), (Rrp40, Rrp42), (Dis3, Rrp40), (Dis3, Rrp46), (Dis3, Rrp4), (Mtr3, Rrp40), (Rrp4, Rrp43)])
+
+###Number of contacts forbidden at a time: 7
+ValueError: contacts insufficient
+ValueError: contacts insufficient
+ValueError: contacts insufficient
+ValueError: contacts insufficient
+ValueError: contacts insufficient
+ValueError: contacts insufficient
+ValueError: contacts insufficient
+ValueError: contacts insufficient
+ValueError: contacts insufficient
+ValueError: contacts insufficient
+ValueError: contacts insufficient
+ValueError: contacts insufficient
+Solution assertion error: no solutions found
+ValueError: contacts insufficient
+ValueError: contacts insufficient
+ValueError: contacts insufficient
+ValueError: contacts insufficient
+Solution assertion error: no solutions found
+ValueError: contacts insufficient
+ValueError: contacts insufficient
+ValueError: contacts insufficient
+ValueError: contacts insufficient
+ValueError: contacts insufficient
+ValueError: contacts insufficient
+ValueError: contacts insufficient
+ValueError: contacts insufficient
+ValueError: contacts insufficient
+ValueError: contacts insufficient
+ValueError: contacts insufficient
+ValueError: contacts insufficient
+ValueError: contacts insufficient
+ValueError: contacts insufficient
+ValueError: contacts insufficient
+ValueError: contacts insufficient
+Solution assertion error: no solutions found
+ValueError: contacts insufficient
+ValueError: contacts insufficient
+ValueError: contacts insufficient
+ValueError: contacts insufficient
+ValueError: contacts insufficient
+ValueError: contacts insufficient
+ValueError: contacts insufficient
+ValueError: contacts insufficient
+ValueError: contacts insufficient
+ValueError: contacts insufficient
+Solution assertion error: no solutions found
+ValueError: contacts insufficient
+ValueError: contacts insufficient
+ValueError: contacts insufficient
+ValueError: contacts insufficient
+ValueError: contacts insufficient
+ValueError: contacts insufficient
+ValueError: contacts insufficient
+ValueError: contacts insufficient
+ValueError: contacts insufficient
+ValueError: contacts insufficient
+ValueError: contacts insufficient
+ValueError: contacts insufficient
+ValueError: contacts insufficient
+ValueError: contacts insufficient
+ValueError: contacts insufficient
+ValueError: contacts insufficient
+ValueError: contacts insufficient
+ValueError: contacts insufficient
+ValueError: contacts insufficient
+ValueError: contacts insufficient
+ValueError: contacts insufficient
+ValueError: contacts insufficient
+ValueError: contacts insufficient
+ValueError: contacts insufficient
+Solution assertion error: no solutions found
+ValueError: contacts insufficient
+ValueError: contacts insufficient
+ValueError: contacts insufficient
+Solution assertion error: no solutions found
+Solution assertion error: no solutions found
+Solution assertion error: no solutions found
+Solution assertion error: no solutions found
+ValueError: contacts insufficient
+ValueError: contacts insufficient
+ValueError: contacts insufficient
+Consensus contacts enriched: set([(Rrp42, Rrp45), (Rrp41, Rrp43), (Mtr3, Rrp43), (Dis3, Rrp42), (Rrp42, Rrp43), (Dis3, Rrp40), (Rrp43, Rrp46), (Rrp4, Rrp42), (Dis3, Rrp46), (Rrp40, Rrp45), (Rrp45, Rrp46), (Dis3, Rrp4), (Rrp41, Rrp42), (Rrp4, Rrp41), (Mtr3, Rrp42), (Dis3, Rrp43), (Rrp40, Rrp43), (Dis3, Rrp41), (Rrp43, Rrp45), (Rrp4, Rrp45), (Rrp4, Rrp43), (Dis3, Rrp45), (Rrp41, Rrp45), (Rrp40, Rrp46)])
+Size of enriched set: 24
+False positives: set([(Rrp42, Rrp45), (Rrp41, Rrp43), (Rrp42, Rrp43), (Dis3, Rrp40), (Dis3, Rrp46), (Dis3, Rrp4), (Rrp4, Rrp43)])
+
+####stats for cumulative enriched set with number of forbidden contacts upto: 7
+Consensus contacts enriched cumulative: set([(Rrp42, Rrp43), (Dis3, Rrp40), (Rrp43, Rrp46), (Rrp4, Rrp42), (Rrp40, Rrp45), (Rrp45, Rrp46), (Mtr3, Rrp40), (Dis3, Rrp41), (Rrp43, Rrp45), (Rrp4, Rrp45), (Dis3, Rrp45), (Rrp4, Rrp41), (Rrp40, Rrp46), (Rrp42, Rrp45), (Rrp41, Rrp43), (Mtr3, Rrp43), (Dis3, Rrp42), (Rrp40, Rrp42), (Dis3, Rrp46), (Dis3, Rrp4), (Rrp41, Rrp42), (Mtr3, Rrp42), (Dis3, Rrp43), (Rrp40, Rrp43), (Rrp4, Rrp43), (Rrp41, Rrp45)])
+Size of enriched set cumulative: 26
+False positives: set([(Rrp42, Rrp45), (Rrp41, Rrp43), (Rrp42, Rrp43), (Rrp40, Rrp42), (Dis3, Rrp40), (Dis3, Rrp46), (Dis3, Rrp4), (Mtr3, Rrp40), (Rrp4, Rrp43)])
+
+###Number of contacts forbidden at a time: 8
+ValueError: contacts insufficient
+ValueError: contacts insufficient
+ValueError: contacts insufficient
+ValueError: contacts insufficient
+ValueError: contacts insufficient
+ValueError: contacts insufficient
+ValueError: contacts insufficient
+ValueError: contacts insufficient
+ValueError: contacts insufficient
+ValueError: contacts insufficient
+ValueError: contacts insufficient
+Solution assertion error: no solutions found
+ValueError: contacts insufficient
+Solution assertion error: no solutions found
+ValueError: contacts insufficient
+ValueError: contacts insufficient
+ValueError: contacts insufficient
+ValueError: contacts insufficient
+ValueError: contacts insufficient
+ValueError: contacts insufficient
+ValueError: contacts insufficient
+ValueError: contacts insufficient
+ValueError: contacts insufficient
+ValueError: contacts insufficient
+ValueError: contacts insufficient
+ValueError: contacts insufficient
+ValueError: contacts insufficient
+ValueError: contacts insufficient
+ValueError: contacts insufficient
+ValueError: contacts insufficient
+ValueError: contacts insufficient
+ValueError: contacts insufficient
+ValueError: contacts insufficient
+ValueError: contacts insufficient
+ValueError: contacts insufficient
+ValueError: contacts insufficient
+ValueError: contacts insufficient
+ValueError: contacts insufficient
+ValueError: contacts insufficient
+Consensus contacts enriched: set([(Rrp42, Rrp45), (Rrp41, Rrp43), (Mtr3, Rrp43), (Rrp42, Rrp43), (Dis3, Rrp40), (Rrp43, Rrp46), (Rrp4, Rrp42), (Dis3, Rrp46), (Rrp40, Rrp45), (Rrp45, Rrp46), (Dis3, Rrp4), (Rrp4, Rrp41), (Mtr3, Rrp42), (Rrp40, Rrp43), (Rrp43, Rrp45), (Rrp4, Rrp45), (Rrp4, Rrp43), (Rrp41, Rrp45), (Rrp40, Rrp46)])
+Size of enriched set: 19
+False positives: set([(Rrp42, Rrp45), (Rrp41, Rrp43), (Rrp42, Rrp43), (Dis3, Rrp40), (Dis3, Rrp46), (Dis3, Rrp4), (Rrp4, Rrp43)])
+
+####stats for cumulative enriched set with number of forbidden contacts upto: 8
+Consensus contacts enriched cumulative: set([(Rrp42, Rrp43), (Dis3, Rrp40), (Rrp43, Rrp46), (Rrp4, Rrp42), (Rrp40, Rrp45), (Rrp45, Rrp46), (Mtr3, Rrp40), (Dis3, Rrp41), (Rrp43, Rrp45), (Rrp4, Rrp45), (Dis3, Rrp45), (Rrp4, Rrp41), (Rrp40, Rrp46), (Rrp42, Rrp45), (Rrp41, Rrp43), (Mtr3, Rrp43), (Dis3, Rrp42), (Rrp40, Rrp42), (Dis3, Rrp46), (Dis3, Rrp4), (Rrp41, Rrp42), (Mtr3, Rrp42), (Dis3, Rrp43), (Rrp40, Rrp43), (Rrp4, Rrp43), (Rrp41, Rrp45)])
+Size of enriched set cumulative: 26
+False positives: set([(Rrp42, Rrp45), (Rrp41, Rrp43), (Rrp42, Rrp43), (Rrp40, Rrp42), (Dis3, Rrp40), (Dis3, Rrp46), (Dis3, Rrp4), (Mtr3, Rrp40), (Rrp4, Rrp43)])
+
+###Number of contacts forbidden at a time: 9
+ValueError: contacts insufficient
+ValueError: contacts insufficient
+ValueError: contacts insufficient
+ValueError: contacts insufficient
+ValueError: contacts insufficient
+ValueError: contacts insufficient
+ValueError: contacts insufficient
+ValueError: contacts insufficient
+ValueError: contacts insufficient
+ValueError: contacts insufficient
+Consensus contacts enriched: set([])
+Size of enriched set: 0
+False positives: set([])
+
+####stats for cumulative enriched set with number of forbidden contacts upto: 9
+Consensus contacts enriched cumulative: set([(Rrp42, Rrp43), (Dis3, Rrp40), (Rrp43, Rrp46), (Rrp4, Rrp42), (Rrp40, Rrp45), (Rrp45, Rrp46), (Mtr3, Rrp40), (Dis3, Rrp41), (Rrp43, Rrp45), (Rrp4, Rrp45), (Dis3, Rrp45), (Rrp4, Rrp41), (Rrp40, Rrp46), (Rrp42, Rrp45), (Rrp41, Rrp43), (Mtr3, Rrp43), (Dis3, Rrp42), (Rrp40, Rrp42), (Dis3, Rrp46), (Dis3, Rrp4), (Rrp41, Rrp42), (Mtr3, Rrp42), (Dis3, Rrp43), (Rrp40, Rrp43), (Rrp4, Rrp43), (Rrp41, Rrp45)])
+Size of enriched set cumulative: 26
+False positives: set([(Rrp42, Rrp45), (Rrp41, Rrp43), (Rrp42, Rrp43), (Rrp40, Rrp42), (Dis3, Rrp40), (Dis3, Rrp46), (Dis3, Rrp4), (Mtr3, Rrp40), (Rrp4, Rrp43)])
+
+###Number of contacts forbidden at a time: 10
+ValueError: contacts insufficient
+Consensus contacts enriched: set([])
+Size of enriched set: 0
+False positives: set([])
+
+####stats for cumulative enriched set with number of forbidden contacts upto: 10
+Consensus contacts enriched cumulative: set([(Rrp42, Rrp43), (Dis3, Rrp40), (Rrp43, Rrp46), (Rrp4, Rrp42), (Rrp40, Rrp45), (Rrp45, Rrp46), (Mtr3, Rrp40), (Dis3, Rrp41), (Rrp43, Rrp45), (Rrp4, Rrp45), (Dis3, Rrp45), (Rrp4, Rrp41), (Rrp40, Rrp46), (Rrp42, Rrp45), (Rrp41, Rrp43), (Mtr3, Rrp43), (Dis3, Rrp42), (Rrp40, Rrp42), (Dis3, Rrp46), (Dis3, Rrp4), (Rrp41, Rrp42), (Mtr3, Rrp42), (Dis3, Rrp43), (Rrp40, Rrp43), (Rrp4, Rrp43), (Rrp41, Rrp45)])
+Size of enriched set cumulative: 26
+False positives: set([(Rrp42, Rrp45), (Rrp41, Rrp43), (Rrp42, Rrp43), (Rrp40, Rrp42), (Dis3, Rrp40), (Dis3, Rrp46), (Dis3, Rrp4), (Mtr3, Rrp40), (Rrp4, Rrp43)])
