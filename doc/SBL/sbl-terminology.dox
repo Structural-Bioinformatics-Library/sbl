@@ -675,6 +675,7 @@ archives. The only way to load a serializable data structure is to
 specify the path to the main and secondary archives when constructing
 an instance of SBL::IO::T_Multiple_archives_serialization_xml_iarchive
 .
+}
 
 For more detailed information on multiple archives serialization, see
 the package \sbl_ref_package{Multiple_archives_serialization} .
