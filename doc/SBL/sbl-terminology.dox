@@ -465,18 +465,19 @@ loading the data structures of the different programs. In the
 deconstruction of an arbitrary set of C++ data structures to a
 sequence of bytes.\"
 
-\toblue{
 The file containing this sequence of bytes is called an
 <b>archive</b>. There are three main file formats for an archive:
-plain text, binary and XML. In the \SBL, the serialization is used for
-two different goals:
+plain text, binary and XML. 
+
+<p> In the \SBL, the serialization is used for two different goals:
 
 <ul>
-<li> for saving a data structure in an archive that will be possibly
-loaded by another program of the \SBL,</li>
+<li> for saving a data structure in an archive, that will possibly
+be loaded by another program of the \SBL,</li>
 
-<li> for analysing output and statistics made by the programs of the
-\SBL using the package \sbl_ref_package{PALSE} .</li>
+<li> to analyze the output of programs from the \SBL, and compute
+statistics, in particular using the package \sbl_ref_package{PALSE}
+.</li>
 </ul>
 
 Since input files for \sbl_ref_package{PALSE} are XML files, all the
@@ -487,10 +488,10 @@ discussed:
 <li> some data structures cannot be fully saved into an archive, and
 cannot be loaded again -- see section \ref def-IO-serialization-partial,</li>
 
-<li> some data structures may be heavy to store in a single archive --
-see section \ref def-IO-serialization-hierch . </li>
+<li> some data structures may be too heavy to be stored within a
+single archive -- see section \ref def-IO-serialization-hierch . </li>
 </ul>
-}
+
 
 
 \subsection def-IO-serialization-partial Partial Serialization
@@ -612,7 +613,7 @@ conformations of a molecule involving of the order of one thousand
 atoms: the corresponding archive contains millions of lines and is
 hard to navigate through.
 
-\toblue{
+
 A solution provided by the \SBL consists in storing the information
 contained in a data structure in at least two different archives:
 
@@ -621,32 +622,36 @@ contained in a data structure in at least two different archives:
 <li> the <b>main archive</b> contains reduced information where the
 heavy part is replaced by a simple index,</li>
 
-<li> the <b>secondary archives</b> contain all the heavy information,
-each piece being indexed.
+<li> the <b>secondary archive</b> contain all the heavy information,
+each piece being indexed, so as to be accessed from the first archive.
 </ul>
 
 \sbl_begin{example}
-Consider the program \latex{\vorlumeEP} that output a
-list of atoms, each atom having information on its contribution to the
-surface area and volume of the molecule. When storing this data
-structure, the atoms in the main archive are replaced by indices,
-while the secondary archive lists all the atoms with their
-corresponding index.
+Consider the program \latex{\vorlumeEP}, which outputs a
+list of atoms, each endowed with information on its contribution to the
+surface area and volume of the molecule. 
+The main archive consists in a list of indices together with the main
+contributions of each atom to the aforementioned surface area and
+volume.
+The secondary archive consists in the list of atoms (with the pieces
+of information contained say in the input PDB file), each with an
+associated index.
 \sbl_end{example}
 
 \sbl_begin{remark}
 Usually, only the information in the main archive is used for further
 analysis, in particular with \sbl_ref_package{PALSE} : for that
-reason, the main archive is generally in XML format, while there is no
-particular requirement for the secondary archive. Even more, if the
-data structure will not be loaded in another program of the \SBL,
+reason, the main archive is generally in XML format. Subsequently, there is no
+particular requirement for the type of the secondary archive. In fact, if the
+data structure is not to be loaded by  another program of the \SBL,
 there is no need of a secondary archive.
 \sbl_end{remark}
 
-\sbl_begin{remark}
-It is possible that some important information stored in the secondary archive
-are required in the main archive: there are mechanisms for specifying which
-data is enough important to be in both main and secondary archives
+\sbl_begin{remark} Some pieces of information stored in the secondary
+archive may be necessary to complete some analysis in conjunction with
+the information contained in the main archive.  In that case, to avoid
+loading the secondary archive, we provide mechanisms to duplicate such
+pieces on information in the main archive.
 \sbl_end{remark}
 
 <b>Saving in multiple archives.</b> The class
@@ -656,8 +661,8 @@ archives. There are two ways to store a serializable data structure:
 
 <ul>
 
-<li> by providing the path to both main and secondary archives when
-constructing an instance of
+<li> by providing the paths to both the main and the
+secondary archives when constructing an instance of
 SBL::IO::T_Multiple_archives_serialization_xml_oarchive,</li>
 
 <li> by providing only the path to the main archive, in which case the
@@ -675,7 +680,7 @@ archives. The only way to load a serializable data structure is to
 specify the path to the main and secondary archives when constructing
 an instance of SBL::IO::T_Multiple_archives_serialization_xml_iarchive
 .
-}
+
 
 For more detailed information on multiple archives serialization, see
 the package \sbl_ref_package{Multiple_archives_serialization} .
