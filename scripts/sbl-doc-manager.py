@@ -98,6 +98,7 @@ class SBL_package_doc_manager:
         os.chdir("share/doc/SBL")
 
         if self.internal_docs:
+            os.system("cp %s/administration/doc/* ." % self.sbl)
             doxyfile = open("Doxyfile", "a")
             doxy_internal = open("DoxyfileInternalSwitch", "r")
             for line in doxy_internal:
@@ -127,6 +128,7 @@ class SBL_package_doc_manager:
         os.chdir("share/doc/SBL")
 
         if self.internal_docs:
+            os.system("cp %s/administration/doc/* ." % self.sbl)
             doxyfile = open("Doxyfile", "a")
             doxy_internal = open("DoxyfileInternalSwitch", "r")
             for line in doxy_internal:

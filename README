@@ -1,0 +1,39 @@
+How to make a release ?
+
+The first thing is to prepare the working repository with the packages
+to include in the new release. This is done using the script
+sbl-release.py
+
+The second thing is about updating the local repository that is accessible to the public.
+
+If it does not exist yet, here are the commands for creating such a repository:
+
+1) go on the web-site sbl.inria.fr in ssh
+
+2) the local repository should be in /srv/www/git. In order to have the rights, the git directory is a symbolic link to $HOME/git (you have to create it if not already done)
+
+3) > cd $HOME/git; mkdir sbl; cd dbl; git init #creates and init the git repository
+
+4) > touch toto; git add toto; git commit -m "first commit" # init the master branch with a fake file
+
+5) > git rm toto; git commit -m "removing init file" # clean the repository
+
+6) > git branch fake-branch #create a second branch, allowing to be out of the master when pushing in this repository
+
+From your local repository (on your machine), you will now add the repository on the web-site: > git add remote release sbl.inria.fr:/git/sbl
+
+
+Now, in order to update the repository on the web-site, you need first
+to update your local repository, then to push your master branch onto
+the master branch on the web-site repository:
+
+#On sbl.inria.fr:/git/sbl
+1) > git checkout fake-branch # On the web-site sbl.inria.fr, switch the branch if not already done
+
+#On your machine, in your local repository
+2) > git pull release # merge the web-site repository into your local one, nothing should happen
+
+3) > git push release # merge your local repository into the web-site one
+
+#On sbl.inria.fr:/git/sbl
+4) > git checkout master # On the web-site sbl.inria.fr, switch back to the master branch

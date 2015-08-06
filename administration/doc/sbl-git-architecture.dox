@@ -1,0 +1,119 @@
+/**
+\page sbl-git-architecture Git Architecture
+
+\brief Description of the architecture of the SBL on Git with details on how to update the public repository.
+
+\details
+
+\tableofcontents
+
+
+\section doc-git-intro Introduction
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+blabla
+
+\section doc-git-manipulations Using Git
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+In order to fully understand this tutorial, it is important to
+understand how Git works. A lot of resources exist on how to use Git :
+
+<ul>
+<li> <a HREF="http://git-scm.com/documentation"> From the official website</a></li>
+
+<li> <a HREF="http://www.gitguys.com/"> GitGuys</a></li>
+
+<li> <a HREF="http://www.gitguys.com/topics/git-and-remote-repositories/">
+    The repositories</a>
+</ul>
+
+In this section, we will introduce the following notions:
+
+<ul>
+
+<li> getting the Git philosophy -- see section \ref doc-git-manipulations-philosophy ,</li>
+
+<li> cloning or creating a new local repository -- see section \ref doc-git-manipulations-repository ,</li>
+
+<li> creating, deleting and manipulating branches -- see section \ref doc-git-manipulations-branches ,</li>
+
+<li> pushing, pulling and merging branches -- see section \ref doc-git-manipulations-merging,</li>
+
+</ul>
+
+\subsection doc-git-manipulations-philosophy Git Philosophy
+\sbl_comment{%%ii%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+Git is a version control system based on <b>local</b> and
+<b>remote</b> <b>repositories</b>. Local means that a user will have a
+personnal repository on his machine that we will be able to manipulate
+as he wants. Remote means that a user will access to a repository
+common to a group of users for sharing its work or getting the most
+recent works. It allows a parallel development of multiple versions of
+a project, each version living on a <b>branch</b> of a
+repository. Each repository has its own branches: modifying a branch
+in your local repository will not modify other repositories. However,
+it is possible to track branches from other repositories for
+automatically merge the local and target remote branches each time it
+is required.
+
+Here is a simple example of project under Git : there is one main
+repository living on a server, let say at
+<em>scm.gforge.inria.fr/gitroot/sbl/sbl.git</em> . On this repository,
+there are two different branches: the branch <em>master</em>
+corresponding to a stable and released version of the project, and
+<em>develop</em> corresponding to an under-development version of the
+project.
+
+When a user wants to download the source code of this project, he will
+<b>clone</b> the repository, creating a local version of the main
+repository. His local repository will be set on the master branch, and
+he will be able to use the project for its own purposes. Each time
+that the master branch of the main repository is updated, the user has
+to update its own master branch by <b>pulling</b> the changes from the
+master branch in the main repository.
+
+If this user wants to contribute to the project, he will have to
+create a new branch corresponding to its work. Then, each time that
+the user wants to share its work, he will <b>push</b> its work onto a
+new created branch of the main repository, with the same name as the
+local branch. When the community around the project decides that the
+shared work is enough mature to be fully included in the project, it
+is first <b>merged</b> into the develop branch, and then in the master
+branch for the next release.
+
+\toblue{Here should be a picture on the basic concepts for Git}
+
+\subsection doc-git-manipulations-repository Cloning or Creating Repositories
+\sbl_comment{%%ii%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+\subsection doc-git-manipulations-branches Manipulating Branches Locally
+\sbl_comment{%%ii%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+\subsection doc-git-manipulations-merging Pushing, Pulling and Merging
+\sbl_comment{%%ii%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+\section doc-git-repositories Git Repositories
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+\subsection doc-git-repositories-gforge On Inria GForge
+\sbl_comment{%%ii%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+\subsection doc-git-repositories-web On sbl.inria.fr
+\sbl_comment{%%ii%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+\subsection doc-git-repositories-local On your machine
+\sbl_comment{%%ii%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+\section doc-git-updating Updating Web Repository
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+\subsection doc-git-updating-preparing Preparing the Release
+\sbl_comment{%%ii%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+\subsection doc-git-updating-pushing Pushing the Release
+\sbl_comment{%%ii%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+
+*/
