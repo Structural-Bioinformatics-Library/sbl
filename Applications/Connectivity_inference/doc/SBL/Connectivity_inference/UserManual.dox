@@ -339,7 +339,6 @@ program \latex{\mwciE}, while the dashed edges are not present in the solution.
 \sbl_end_fig
 
 
-
 \subsection sec-MWCI-input Input: Specifications and File Types
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
@@ -538,7 +537,7 @@ on selected edges -- see Table
 <b> Input files for the first run described in section \ref sec-MWCI-weighted-yeast-input .</b>
 </center>
 
-\subsection sec-MWCI-weighted-output Output: Specifications and File Types
+\subsection sec-MWCI-weighted-yeast-output Output: Specifications and File Types
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 The output files of the run described in section
