@@ -1,0 +1,2 @@
+sbl-vorlume-pdb.exe -f data/1vfb.pdb -d results -v -o -l --boundary-viewer vmd
+sbl-vorlume-txt.exe -f data/spheres.txt -d results -v -o -l --boundary-viewer vmd

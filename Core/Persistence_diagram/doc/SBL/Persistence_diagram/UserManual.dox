@@ -1,0 +1,55 @@
+/**
+\sbl_new_GT_package{Persistence_diagram, F. Cazals and T. Dreyfus and C. Roth, Here you should put an abstract of your package}
+*/
+
+/**
+\sbl_start_package_user_manual{Persistence_diagram}
+
+\sbl_add_logo_legend{Persistence_diagram}
+\sbl_add_authors{F. Cazals and T. Dreyfus and C. Roth}
+
+\tableofcontents
+
+class CADS::GT::T_Persistence_diagram_for_connected_components<\sbl_tparam{DateType}, \sbl_tparam{UnionFind}>
+
+DateType is a number type for the birth and death dates defining the persistence intervals.
+
+UnionFind is a Union-Find algorithm from the package \sbl_ref_package{Union_find}. All models of UnionFind works.
+
+
+The two main methods are:
+
+\li
+CADS::GT::T_Persistence_diagram_for_connected_components::make_new_connected_component:
+the first argument is either a Union-Find vertex, or a data type
+depending on the Union-Find engine used; the second argument is the
+birth date of the singleton just inserted.
+
+\li
+CADS::GT::T_Persistence_diagram_for_connected_components::merge_connected_components:
+the two first arguments are either Union-Find vertices, or data types
+depending on the Union-Find engine used; the third argument is the
+date of merging the two connected components of the two input vertices
+or data. 
+
+While the order of creations of connected components does not matter,
+this is not the case for the merge of connected components: if one
+tries to link two vertices or data in the same connected component,
+nothing happens, so the merge date may be not the same following the
+different orders of merge.
+
+
+The main output is the list of persistence intervals using the method
+CADS::GT::T_Persistence_diagram_for_connected_components::get_finite_persistence_intervals. Note
+that the output container is not sorted, so one has to use a set for
+sorting the intervals.
+
+The persistence diagram can be drawn in eps file format using the
+class SBL::IO::Persistence_diagram_viewer_eps : it takes as argument
+iterators over intervals, and the output file where to print the
+diagram. Note that an automatic scale is applied such that all figures
+are in a squared bounding box of 500 pt (PostScript point) of length.
+
+
+\sbl_end_package_user_manual{Persistence_diagram}
+*/

@@ -1,0 +1,16 @@
+/**
+\sbl_new_CSB_package{Molecular_conformation, F. Cazals and T. Dreyfus, Here you should put an abstract of your package}
+*/
+
+/**
+\sbl_start_package_user_manual{Molecular_conformation}
+
+\sbl_add_logo_legend{Molecular_conformation}
+\sbl_add_authors{F. Cazals and T. Dreyfus}
+
+\tableofcontents
+
+Here, you should provide the user manual of your package.
+
+\sbl_end_package_user_manual{Molecular_conformation}
+*/

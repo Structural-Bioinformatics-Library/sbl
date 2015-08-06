@@ -1,0 +1,201 @@
+/**
+\sbl_new_GT_package{Union_of_balls_medial_axis_3, F. Cazals and T. Dreyfus, Data structure and algorithm to compute the medial-axis of the union of a family of 3D balls.}
+*/
+
+/**
+\sbl_start_package_user_manual{Union_of_balls_medial_axis_3}
+
+\sbl_add_logo_legend{Union_of_balls_medial_axis_3}
+\sbl_add_authors{F. Cazals and T. Dreyfus}
+
+\tableofcontents
+
+\section sec-union-balls-medial-axis-intro Introduction
+
+ This package provides a generic geometric data structure and
+ algorithm for computing the medial-axis of the union of a family of
+ 3D balls. It uses the \CGAL library for representing the geometric
+ objects and implements the algorithm described in \cite ak-maub-01 . 
+
+\section sec-union-balls-medial-axis-algos Algorithms
+
+\subsection sec-ballcovor-algos-DT-input-balls The Delaunay triangulation DTB of the input balls and its alpha-complex 
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+\subsection sec-union-balls-medial-axis-algos-kernels Kernels
+
+Following classical usage, we call \sbl_eql{K} the kernel used to
+instantiate the CGAL classes \sbl_eql{\codec{Regular\_triangulation\_3}} and
+\sbl_eql{\codec{Alpha\_shape\_3}}. Two options for \sbl_eql{K} are discussed below.
+
+The two options for \sbl_eql{K}, referred to as the \em inexact and the \em
+  exact kernels in the sequel, are:
+
+\li  \sbl_eql{\codec{Exact\_predicates\_inexact\_constructions\_kernel}},
+the underlying number type (NT) to store the coordinates of the
+boundary points being a \sbl_eql{\codec{double}}.
+
+\li
+\sbl_eql{\codec{Exact\_predicates\_exact\_constructions\_kernel\_with\_sqrt}}
+the underlying number type to store the coordinates being either
+\sbl_eql{\codec{CORE::Expr}} or \sbl_eql{\codec{LEDA::real}}.
+
+
+\subsection sec-union-balls-medial-axis-algos-DTV The Delaunay triangulation DTV of the boundary points of the input domain
+
+
+The Voronoi diagram \sbl_eql{\dtvs} is the dual of the Delaunay triangulation
+\sbl_eql{\dtv} of the boundary points of \sbl_eql{\domainOB}.  
+
+\sbl_begin{red}These boundary points are determined as explained in the
+package boundary-of-the-union.  Additionally, a map is used to
+associate a singular or regular facet from the \sbl_eql{\alpha}-shape of
+\sbl_eql{\dtb} to each boundary point.\sbl_end{red}
+
+
+Two difficulties are faced to construct \sbl_eql{\dtv}:
+
+\li First,  more than three co-planar points are generic in \sbl_eql{dtv}
+\cite amenta2001pcu
+
+\li Second, since a boundary point is found at the intersection of
+three input spheres, its coordinates are degree two algebraic numbers.
+We therefore store these points using the CGAL spherical kernel
+\sbl_eql{\codec{Spherical\_kernel\_3}} \cite cclt-dcska-09 , instantiated with
+\sbl_eql{K}.
+
+To handle these difficulties, we implemented a dedicated kernel
+denoted \sbl_eql{\codec{DTV\_kernel}}, defining a new point type for the
+boundary points. This kernel is actually templated by two
+parameters:
+
+\li First, a ball identifier, used to record the three input spheres
+defining a boundary point. These identifiers are used to handle the
+aforementioned special cases, so as to avoid the numerical calculation
+of a predicate whose sign can be inferred from the fact that the input
+points lie on a set of known input spheres.  Practically and since an
+input ball corresponds to a vertex of the \sbl_eql{\alpha}-shape of
+\sbl_eql{\dtb}, the vertex handle of the \sbl_eql{\alpha}-shape is taken as
+identifier.
+
+\li Second, a number type used to represent the coordinates of the
+boundary points, the two options being the NT associated to the
+aforementioned inexact and exact kernels.
+
+One final comment is in order about the Voronoi diagram \sbl_eql{\dtvs},
+which is the dual of \sbl_eql{\dtv}, since medial balls associated to
+selected Voronoi vertices are used by the greedy selection.
+\sbl_comment{%%} With the inexact kernel, the input points of \sbl_eql{\dtv}
+are approximations of the exact boundary points, since the degree two
+algebraic number get converted to doubles. For these points, the
+combinatorial structures of \sbl_eql{\dtv} and \sbl_eql{\dtvs} are exact
+(exact predicates are used), but the embedding of the Voronoi vertices
+of \sbl_eql{\dtvs} is inexact (inexact constructions are used).
+\sbl_comment{%%} With the exact kernel, the input points of \sbl_eql{\dtv} are
+exactly the boundary points. Moreover, the embedding of the Voronoi
+vertices is exact (exact constructions are used).
+
+
+\subsection sec-union-balls-medial-axis-algos-MA The  medial-axis of the union of input balls
+
+\sbl_begin{red}fc: to be revised once the MA will be complete\sbl_end{red}
+
+We compute the MA of the input shape by restricting the Voronoi
+diagram \sbl_eql{\dtvs} of the boundary points located within regular
+components of the \sbl_eql{\alpha}-shape \cite amenta2001pcu .
+
+We store the medial axis as a container of polygons, possibly
+degenerate for singular vertices and edges of the \sbl_eql{\alpha}-shape
+\cite amenta2001pcu .  \sbl_comment{%%} Our polygon class inherits from the
+CGAL class \sbl_eql{\codec{Polygon\_2}} (embedded in 3D), instantiated with the
+kernel \sbl_eql{K}.  \sbl_comment{%%} It offers new features, in particular
+the computation of the maximal ball centered at a point of the
+polygon. Such a ball has a center which is a \sbl_eql{\codec{Point\_3}} from
+\sbl_eql{K}, and a squared radius whose type is \sbl_eql{\codec{NT}}.
+
+
+\section sec-union-balls-medial-axis-implementation Implementation
+
+\subsection sec-union-balls-medial-axis-implementation-main Main Classes
+
+ Building the medial-axis of the union of a family of 3D balls
+ requires two ingredients:
+
+ \li the medial-axis data structure: SBL::GT::T_Union_of_balls_medial_axis_3_data_structure ,
+
+ \li the algorithm for building it: SBL::GT::T_Union_of_balls_medial_axis_3_builder
+
+The data structure
+   SBL::GT::T_Union_of_balls_medial_axis_3_data_structure\<\sbl_tparam{WeightedAlphaComplex3},
+   \sbl_tparam{NTBoundary}, \sbl_tparam{HalfedgeDSBase}\> provides the
+   base functionalities for visiting the vertices, edges and faces of
+   a medial-axis. It provides also methods for building the maximal
+   spheres that are centered on the vertices of the medial-axis. The
+   template parameters are:
+
+\li \sbl_tparam{WeightedAlphaComplex3} : a representation of the 3D
+weighted \sbl_eql{\alpha}-complex; it could be either the
+\sbl_eql{\alpha}-complex data structures provided by the \CGAL
+library, or the class \SBL::CSB::T_Alpha_complex_of_molecular_model
+from the package \sbl_ref_package{Alpha_complex_of_molecular_model} .
+
+\li \sbl_tparam{NTBoundary} : the number type used for representing
+points on the boundary of 3D balls; it could be any number type
+supporting degree two algebraic computations; there is a default type
+that is the \CGAL data structure CGAL::Interval_nt for interval
+arithmetics.
+
+\li \sbl_tparam{HalfedgeDSBase} : base \CGAL combinatorial data
+structure for representing the vertices, edges and faces of the
+medial-axis; there is a default type that is the \CGAL data structure
+CGAL::HalfedgeDS_default .
+
+The data structure has to be initialized with a boundary data
+structure providing the \sbl_eql{\alpha}-complex of the union of the
+corresponding 3D balls, and the set of intersection points of the 3D
+balls on their boundary.
+
+The algorithm from \cite ak-maub-01 is encoded in the class
+SBL::GT::T_Union_of_balls_medial_axis_3_builder\<\sbl_tparam{UnionOfBallsMedialAxis3}\>:
+it defines a functor that takes an initialized medial-axis data
+structure and fill it. The template parameter is simply the
+medial-axis data structure type to be filled.
+
+En example of construction of the medial-axis of the union of a
+familyl of 3D balls is given in section \ref sec-union-balls-medial-axis-example-building .
+
+\subsection sec-union-balls-medial-axis-implementation-viewer Molecular Viewers
+
+Vertices, edges and faces of the medial-axis are drawable by including
+the file \"SBL/IO/Union_of_balls_medial_axis_3_molecular_draw.hpp\",
+as explained inthe package \sbl_ref_package{Molecular_viewers}. An
+example of use is shown in section \ref sec-union-balls-medial-axis-example-viewer .
+
+
+\section sec-union-balls-medial-axis-example Examples
+
+\subsection sec-union-balls-medial-axis-example-building Example: Building the Medial-Axis of the Union of a Family of 3D Balls
+
+This example shows how to build the medial-axis of the union of a
+family of 3D balls, then shows some statistics and the built
+medial-axis. There are three steps:
+
+\li (i) loads the 3D balls from a text file,
+
+\li (ii) builds the boundary of the union of the input 3D balls,
+
+\li (iii) builds the medial-axis of the union of the input 3D balls.
+
+\include "Union_of_balls_medial_axis_3/example_union_of_balls_medial_axis_3_builder.cpp"
+
+\subsection sec-union-balls-medial-axis-example-viewer Visualizing the Medial-Axis Using VMD
+
+This example does the same as the example of section \ref
+sec-union-balls-medial-axis-example-building, but creates in addition
+a VMD visualization state file for the maximal spheres and simplices
+of the medial-axis.
+
+\include "Union_of_balls_medial_axis_3/example_union_of_balls_medial_axis_3_VMD_view.cpp"
+
+\sbl_end_package_user_manual{Union_of_balls_medial_axis_3}
+*/

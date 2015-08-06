@@ -1,0 +1,2 @@
+sbl-ballcovor-txt.exe -f data/spheres.txt --n-inner-balls 20 --outer --interpolated -d results -v -o -l
+sbl-ballcovor-pdb-U.exe -f data/1vfb.pdb --n-inner-balls 20 --outer --interpolated -d results -v -o -l

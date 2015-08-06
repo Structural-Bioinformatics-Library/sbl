@@ -1,0 +1,94 @@
+
+
+
+PORTAL: PROPOSAL
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+Links:  http://ibr.genouest.org/ : login = passwd =  ibr
+
+This ADT is meant to  make available demos of bioinformatics software
+developed by Inria teams. The protal is about demos, not production.
+
+Note that production software is made available through platforms such
+as:
+
+Genouest, RENABI (now IFB: Inst. Francais de Bioinformatique)
+
+
+Key idea is to chain workflows 
+
+http://biosciences-resources.redmine.irisa.fr/
+
+
+About MOBYLE
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+Mobyle is a flow management system, used by the portal.
+
+http://mobyle.pasteur.fr/						Mobyle at Pasteur:  
+http://en.wikipedia.org/wiki/Bioinformatics_workflow_management_system	
+
+
+About Galaxy
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+another  management system, which requres:
+
+* writing input descriptors (xml files, see below), to chain the
+  programs. here are exmaple from David Sherman:
+
+https://github.com/thata/galaxy-dist/blob/master/tools/encode/gencode_partition.xml
+https://github.com/thata/galaxy-dist/blob/master/tools/fasta_tools/fasta_compute_length.xml
+
+
+Voici un exemple plus compliqué avec un peu de logique dans la construction de la ligne de commande :
+
+https://github.com/thata/galaxy-dist/blob/master/tools/sr_mapping/mosaik.xml
+
+
+* to include tool into galaxy: provide tar with binary file and xml
+file for specs
+
+*  then, the Galaxy infracstructure is as follows:
+
+(i) one provides a tarball (binaries + input spec in XML)
+(ii) the admin places this into a server of applications
+(iii) from  one's client, one download the application (like App for a smartphone?)
+
+NB: Galaxy not very trendy in structural biology, but key for clinical
+applications, NGS (new generation sequencing), etc.
+
+
+ONTOLOGIES
+%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
+
+The ADT portal proposes a classification of software based on  ontologies:
+
+EDAM: EMBRACE data and methods
+http://edamontology.org/page
+http://bioinformatics.oxfordjournals.org/content/29/10/1325.full
+
+List of ontologies
+http://bioportal.bioontology.org/ontologies
+
+TODOLIST
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+-- the ontology thing should be seen like an engine: useful to run
+   queries in the background, but not friendly enough for
+   biologists. biologists like to think in terms of "specific task" or
+   "type of data"
+
+-- the public targeted is unclear, in particular since the target  is
+   about demos, not production.
+
+the possibility  to run demos is a big plus: this is not in general
+available from web sites. the button plugging example data in the
+applications is also very interesting.
+
+-- The portal could get inspired from  services available from web sites:
+
+Craig Venter  Inst.: http://www.jcvi.org/
+EBI:  	      	     http://www.ebi.ac.uk/services
+
+

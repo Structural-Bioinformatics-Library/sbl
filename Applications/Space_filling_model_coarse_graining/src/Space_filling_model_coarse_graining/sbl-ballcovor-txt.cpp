@@ -1,0 +1,36 @@
+//! \sbl_add_program_to_Applications{sbl-ballcovor-txt.exe, Coarse grain model of a list of input spheres in a plain txt file, Space_filling_model_coarse_graining}
+
+#include <SBL/Models/Geometric_particle_traits.hpp>
+#include <SBL/Models/Spheres_3_file_loader.hpp>
+#include <SBL/Models/No_particle_annotator.hpp>
+
+#include "Space_filling_model_coarse_graining_traits.hpp"
+#include "Space_filling_model_coarse_graining_workflow.hpp"
+
+typedef SBL::Models::T_Geometric_particle_traits<>                           Particle_traits;
+typedef SBL::Models::No_particle_annotator                                   Particle_annotator;
+typedef SBL::Models::T_Spheres_3_file_loader<Particle_traits::Particle_type> Molecular_geometry_loader;
+
+class Particles_builder
+{
+public:
+  template <class OutputIterator>
+  inline OutputIterator operator()(Molecular_geometry_loader& loader, unsigned i, std::string& molecule_name, OutputIterator out)const
+  {
+    return std::copy(loader.get_geometric_model(i).begin(), loader.get_geometric_model(i).end(), out);
+  }
+};
+
+//Instantiation of the application
+typedef T_Space_filling_model_coarse_graining_traits<Particle_traits, Molecular_geometry_loader, 
+						     Particle_annotator,  Particles_builder>                 Traits;
+typedef T_Space_filling_model_coarse_graining_workflow<Traits>                                               Workflow;
+
+int main(int argc, char *argv[])
+{
+  std::string specific_help = "";
+  Workflow workflow("sbl-ballcovor-txt", specific_help, "no loop");
+  workflow.start(argc, argv);
+
+  return 0;
+}

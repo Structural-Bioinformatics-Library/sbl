@@ -1,0 +1,5 @@
+#### Contacts Assessment ####
+
+FP, TP, FN: 1, 9, 11
+
+Sensitivity, Specificity, Coverage Score: 0.45, 0.94, -0.15

@@ -1,0 +1,67 @@
+/**
+\sbl_new_CADS_package{Specialized_iterators, F. Cazals and T. Dreyfus, Iterators over different kind of containers}
+*/
+/**
+\sbl_start_package_user_manual{Specialized_iterators}
+
+\sbl_add_logo_legend{Specialized_iterators}
+\sbl_add_authors{F. Cazals and T. Dreyfus}
+
+\tableofcontents
+
+\section specialized-iterators-intro Introduction
+
+This package is dedicated to iterators over containers with particular
+  specifications. 
+
+\li Container of Containers Iterator.  The class
+SBL::CADS::T_Container_of_containers_iterator allows iterating over all the
+elements of all the containers in a container.
+
+\section specialized-iterators-implementation Implementation
+
+\subsection specialized-iterators-implementation-coci Container of Containers Iterator
+
+Two iterators are defined:
+
+  \li SBL::CADS::T_Container_of_containers_iterator<
+  \sbl_tparam{OuterContainerIterator}> for iterating over a mutable
+  container of mutable containers,
+
+  \li
+  SBL::CADS::T_Container_of_containers_const_iterator<\sbl_tparam{OuterContainerConstIterator}>
+  for iterating over a non mutable container of non mutable
+  containers.
+
+The template parameter \sbl_tparam{OuterContainerIterator} specifies the
+iterator over the mutable outer container, while
+\sbl_tparam{OuterContainerConstIterator} specifies the iterator over the
+non-mutable outer container.
+
+\internal
+\subsubsection specialized-iterators-intro-coci-details Details
+
+The base functionality of both classes
+SBL::CADS::T_Container_of_containers_iterator and
+SBL::CADS::T_Container_of_containers_const_iterator are implemented in the
+base class
+SBL::CADS::T_Container_of_containers_iterator_base<\sbl_tparam{OuterContainerIterator},
+\sbl_tparam{InnerContainedIterator}>. While \sbl_tparam{OuterContainerIterator} matches
+the first template parameter of the two derived classes,
+\sbl_tparam{InnerContainedIterator} is required for directly accessing to the
+iterator type of the inner container.
+
+\subsection specialized-iterators-intro-coci-dependencies Dependencies
+
+This package has no internal nor external dependency.
+
+\section specialized-iterators-examples Examples
+
+\subsection specialized-iterators-example-coci Container of Containers Iterator Example
+
+This example presents SBL::CADS::T_Container_of_containers_const_iterator :
+
+\include "Specialized_iterators/example_container_of_containers_iterator.cpp"
+
+\sbl_end_package_user_manual{Specialized_iterators}
+*/

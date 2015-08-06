@@ -1,0 +1,32 @@
+
+
+Research Team
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+The algorithms - Biology - Structure project-team, from INRIA
+Sophia-Antipolis Méditerranée, see http://team.inria.fr/abs/,
+undertakes algorithmic developments for structural bioinformatics,
+with two privileged applications, namely modeling protein complexes
+and modeling macro-molecular flexibility.
+
+These  developments involve advanced geometric and
+topological modeling, coupled to scientific software development.
+
+Rough
+%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
+
+These studies aim at unraveling the relationship between the structure
+of proteins and their function, by bridging the gap between models of
+macro-molecular complexes, and experiments of various kinds (X-ray
+crystallography, cryo-electron microscopy, etc). 
+
+From a computer
+science perspective, the developments involve advanced geometric and
+topological modeling, coupled to scientific software development in
+C++ and python.
+
+
+Assignment
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+In-silico  

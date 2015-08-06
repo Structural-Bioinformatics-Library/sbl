@@ -1,0 +1,71 @@
+Running:  sbl-ballcovor-txt.exe -f data/spheres.txt --n-inner-balls 20 --outer --interpolated -d results -v -o -l
+
+Particle Annotator
+Statistics:
+
+Molecular Geometry Loader
+Statistics:
+Spheres 3 File Loader statistics: 
+Number of loaded data: 1
+-- Number of loaded spheres: 718
+
+Alpha Complex (no loop)
+Running instance 
+Statistics:
+Statistics for instance 
+Triangulation: 
+-- number of finite simplices (from vertices to tetrahedra): 718 5238 8994 4473
+Alpha-complex: 
+-- number of finite simplices (from vertices to tetrahedra): 718 1928 1471 311
+-- Betti numbers (d=0, 1, 2): 8 58 0
+-- Euler characteristic: -50
+
+Boundary (no loop)
+Running instance 
+Statistics:
+Statistics for instance 
+Number of items on the boundary: 
+-- (vertices / halfedges / faces): 1698 5278 912
+
+Surface / Volume (no loop)
+Running instance 
+Statistics:
+Statistics for instance 
+Total volume      : 8585.53490
+Total surface area: 10001.72365
+
+Inner Approximation (no loop)
+Running instance 
+[2Kparticles, arrangements, selection ratio, volume ratio, ccs: 718, 1/1187, 0.001393, 0.003190, 1[2Kparticles, arrangements, selection ratio, volume ratio, ccs: 718, 2/1187, 0.002786, 0.006381, 2[2Kparticles, arrangements, selection ratio, volume ratio, ccs: 718, 3/1187, 0.004178, 0.009571, 3[2Kparticles, arrangements, selection ratio, volume ratio, ccs: 718, 4/1187, 0.005571, 0.012762, 4[2Kparticles, arrangements, selection ratio, volume ratio, ccs: 718, 5/1187, 0.006964, 0.015952, 5[2Kparticles, arrangements, selection ratio, volume ratio, ccs: 718, 6/1187, 0.008357, 0.019142, 6[2Kparticles, arrangements, selection ratio, volume ratio, ccs: 718, 7/1187, 0.009749, 0.022333, 7[2Kparticles, arrangements, selection ratio, volume ratio, ccs: 718, 8/1187, 0.011142, 0.025523, 8[2Kparticles, arrangements, selection ratio, volume ratio, ccs: 718, 9/1187, 0.012535, 0.028714, 9[2Kparticles, arrangements, selection ratio, volume ratio, ccs: 718, 10/1187, 0.013928, 0.031904, 10[2Kparticles, arrangements, selection ratio, volume ratio, ccs: 718, 11/1187, 0.015320, 0.035094, 11[2Kparticles, arrangements, selection ratio, volume ratio, ccs: 718, 12/1187, 0.016713, 0.038285, 12[2Kparticles, arrangements, selection ratio, volume ratio, ccs: 718, 13/1187, 0.018106, 0.041475, 13[2Kparticles, arrangements, selection ratio, volume ratio, ccs: 718, 14/1187, 0.019499, 0.044666, 14[2Kparticles, arrangements, selection ratio, volume ratio, ccs: 718, 15/1187, 0.020891, 0.047856, 15[2Kparticles, arrangements, selection ratio, volume ratio, ccs: 718, 16/1187, 0.022284, 0.051047, 16[2Kparticles, arrangements, selection ratio, volume ratio, ccs: 718, 17/1187, 0.023677, 0.054237, 17[2Kparticles, arrangements, selection ratio, volume ratio, ccs: 718, 18/1187, 0.025070, 0.057427, 18[2Kparticles, arrangements, selection ratio, volume ratio, ccs: 718, 19/1187, 0.026462, 0.060618, 19[2Kparticles, arrangements, selection ratio, volume ratio, ccs: 718, 20/1187, 0.027855, 0.063808, 20
+Statistics:
+Statistics for instance 
+[2Kparticles, arrangements, selection ratio, volume ratio, ccs: 718, 20/1187, 0.027855, 0.063808, 20
+
+Report...
+
+Outer Approximation (no loop)
+Running instance 
+Statistics:
+Statistics for instance 
+
+Report...
+
+Interpolated Approximation (no loop)
+Running instance 
+Statistics:
+Statistics for instance 
+
+Report...
+
+End Run
+
+General Statistics:
+Times elapsed for computations (in seconds):
+-- Alpha Complex (no loop): 0.056000
+-- Boundary (no loop): 0.069000
+-- Surface / Volume (no loop): 0.904000
+-- Inner Approximation (no loop): 0.909000
+-- Outer Approximation (no loop): 16.810000
+-- Interpolated Approximation (no loop): 0.171000
+Total: 18.919000
+

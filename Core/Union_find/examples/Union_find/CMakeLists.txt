@@ -1,0 +1,14 @@
+cmake_minimum_required(VERSION 2.6)
+
+find_package(SBL)
+
+if(SBL_FOUND)
+
+  include(${SBL_USE_FILE})  
+
+  create_sbl_program(example_union_find_default)
+  create_sbl_program(example_union_find_contains)  
+  create_sbl_program(example_union_find_contains_with_map)  
+  create_sbl_program(example_union_find_specializes)  
+
+endif()

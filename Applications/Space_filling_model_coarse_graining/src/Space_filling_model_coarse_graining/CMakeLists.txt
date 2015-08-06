@@ -1,0 +1,21 @@
+project(Space_filling_model_coarse_graining)
+
+cmake_minimum_required(VERSION 2.6)
+
+set(SBL_USE_LIBS ESBTL CGAL MPFR GMP Boost)
+find_package(SBL)
+
+if(SBL_INCREMENTAL_GREEDY)
+add_definitions(-DSBL_INCREMENTAL_GREEDY)
+endif()
+
+if (SBL_FOUND)
+
+  include(${SBL_USE_FILE}) 
+
+  create_sbl_application(sbl-ballcovor-txt)
+  create_sbl_application(sbl-ballcovor-pdb-U)
+  create_sbl_application(sbl-ballcovor-pdb-A)
+  create_sbl_application(sbl-ballcovor-pdb-C)
+
+endif()
