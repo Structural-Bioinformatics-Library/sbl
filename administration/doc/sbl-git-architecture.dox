@@ -88,8 +88,68 @@ branch for the next release.
 \subsection doc-git-manipulations-repository Cloning or Creating Repositories
 \sbl_comment{%%ii%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
+Creating a new local repository can be done either by <b>cloning</b>
+an existing remote repository, either by <b>initializing</b> a new
+project.
+
+<p>Cloning an existing remote repository means to copy a repository specified by
+an adress (local, on the netweork, or on the web). This is the
+solution for a user that wants to work on an existing project. If the
+remote repository is located at
+<em>scm.gforge.inria.fr/gitroot/sbl/sbl.git</em>, the following
+command will create on the current directory a local repository called
+<em>sbl</em>:
+
+\verbatim
+> git clone git+ssh://username@scm.gforge.inria.fr/gitroot/sbl/sbl.git
+\endverbatim
+
+On its local repository, the user has now the version of the project
+on the master branch of the remote repository.
+
+<p>Initializing a new project means to create a repository from
+scratch. This is the solution for creating a new repository from which
+a user will work. The following command initialize the current
+directory as the new repository:
+
+\verbatim
+> git init
+\endverbatim
+
+Now the local repository is initialized with a master branch. Note
+that this new local repository is designed for a user that works on
+it. It has a <b>working tree</b> corresponding to architecture of the
+project on the local branch. If different users want to push their
+works on this local repository, conflicts between the different
+working trees may occur. In order to avoid working trees, it is
+recommanded to initialize a bare repository : such a repository has no
+working tree. This is done with the following command:
+
+\verbatim
+> git init --bare
+\endverbatim
+
+It is not possible to work from a bare repository since it has no
+working tree, but users can clone, push or pull from a bare
+repository, and then share their works. By convention, the name of a
+bare repository (i.e the name of the corresponding folder) terminates
+by <em>.git</em>
+
 \subsection doc-git-manipulations-branches Manipulating Branches Locally
 \sbl_comment{%%ii%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+Once a local repository is created, only one version of the project is
+available : the master branch. This can be checked with the following
+command listing all the local branches:
+
+\verbatim
+> git branch
+\endverbatim
+
+The branch name with a star is the current branch. If the repository
+was cloned,
+
+
 
 \subsection doc-git-manipulations-merging Pushing, Pulling and Merging
 \sbl_comment{%%ii%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
@@ -112,8 +172,32 @@ branch for the next release.
 \subsection doc-git-updating-preparing Preparing the Release
 \sbl_comment{%%ii%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
+The first thing is to prepare the working repository with the packages
+to include in the new release. This is done using the script
+sbl-release.py
+
+
 \subsection doc-git-updating-pushing Pushing the Release
 \sbl_comment{%%ii%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+The second thing is about updating the local repository that is accessible to the public.
+
+If it does not exist yet, here are the commands for creating such a repository:
+
+1) go on the web-site sbl.inria.fr in ssh
+
+2) the local repository should be in /srv/www/git. In order to have the rights, the git directory is a symbolic link to $HOME/git (you have to create it if not already done)
+
+3) > cd $HOME/git; mkdir sbl.git; cd sbl.git; git init --bare #creates and init a bare git repository
+
+From your local repository (on your machine), you will now add the repository on the web-site: > git add remote release sbl.inria.fr:/git/sbl.git
+
+
+Now, in order to update the repository on the web-site, you need first
+to update your local repository, then to push your master branch onto the web-site repository:
+
+#On your machine, in your local repository
+1) > git push release # merge your local repository into the web-site one
 
 
 */
