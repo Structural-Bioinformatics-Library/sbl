@@ -94,6 +94,7 @@ class Box_plotter_for_landscape_explorers:
         
         rcommand1 = "p1 <- ggplot(data = data_r, aes(x = factor(Algo) , y = %s))" % (plotted_variable_name)
         rcommand1 += " + geom_boxplot(aes(fill=Algo))"
+        rcommand1 += "bp + guides(fill=FALSE)"
         rcommand1 += " + geom_point(aes(color = Algo))"
         rcommand1 += " + scale_colour_manual(labels = c("
         i = 0
