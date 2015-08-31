@@ -11,39 +11,45 @@ Status are
 -- R  to be reviewed (1/4 day)
 -- D  done (0 day)
 
-R Alpha_complexes_extensions
-R Alpha_complex_of_molecular_model
-R Betti_numbers
-R Buried_surface_area
+
+Structure du User: Intro /  Implementation / Examples / Advanced (Design choices etc)
+
+
 N Cell_complex_shelling_diagram
 N Dijkstra_shortest_paths_with_landmarks
-R Directed_acyclic_graph
 N Earth_mover_distance
 N Greedy_selection
 N Maximum_clique
 N Minimal_spanning_forest
-P Module_base
 N Molecular_distances
 N Molecular_geometric_model_classifier
-P Molecular_interfaces
-P Molecular_structure_classifier
-P Molecular_viewers
-P Morse_Smale_Witten_chain_complex
-P Morse_theory_based_analyzer
-R Multiple_archives_serialization
 N Nearest_neighbors_graph_builder
 N Ordered_forest_edit_distance
 N Point_cloud_rigid_registration_3
 N Product_graph
 N Spatial_search
+N Union_of_balls_boundary_3
+
+P Module_base
+P Molecular_interfaces
+P Molecular_structure_classifier
+P Molecular_viewers
+P Morse_Smale_Witten_chain_complex
+P Morse_theory_based_analyzer
+P Union_of_balls_boundary_patch_shelling_3
+P Union_of_balls_medial_axis_3
+P Union_of_balls_mesh_3
+
+R Alpha_complexes_extensions
+R Alpha_complex_of_molecular_model
+R Betti_numbers
+R Buried_surface_area
+R Directed_acyclic_graph
+R Multiple_archives_serialization
 R Specialized_iterators
 R Spherical_kernel_extension_3
 R Triangulations_extensions_3
 R Union_find
-N Union_of_balls_boundary_3
-P Union_of_balls_boundary_patch_shelling_3
-P Union_of_balls_medial_axis_3
-P Union_of_balls_mesh_3
 R Union_of_balls_surface_volume_3
 
 Time to spend: ~ 3 weeks
@@ -58,17 +64,13 @@ develop.
 
 Applications to release:
 
--- Landscape_explorer : Requires some work for it to be clean (max 1 week)
-   
 -- Conformational_ensemble_analysis : Few works (1 day)
-
 -- Conformational_ensemble_comparison : Few works (1 day)
-
 -- Transition_graph_builder : Few works (1 day)
-
 -- Energy_landscape_analysis : Few works (1 day)
-
 -- Energy_landscape_comparison : Few works (1 day)
+
+-- Landscape_explorer : Requires some work for it to be clean (max 1 week)
 
 Time to spend: ~ 2 weeks
 
