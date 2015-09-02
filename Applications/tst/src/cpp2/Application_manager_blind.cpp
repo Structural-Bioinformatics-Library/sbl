@@ -1195,9 +1195,18 @@ void Application_manager_blind::switching_application(boost::archive::xml_oarchi
 
 #endif
 
+
+
+
+
+
+
+
 void Application_manager_blind::run_application()
 {
 
+
+ 
     // Create the R instance that will be used throughout the application
     //  RInside R(argv,argc);          // create an embedded R instance
     //RInside R;          // create an embedded R instance
