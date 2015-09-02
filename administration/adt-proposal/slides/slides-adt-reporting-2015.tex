@@ -295,6 +295,60 @@ within a single C++ library.
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\subsection{Released}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+%%startslide
+\begin{frame}
+  \frametitle{Status After Year Three:\\ Released}
+  \small
+
+\begin{tabbing}
+  \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \kill
+  \sred{First Release in Beginning of August.}\\
+%%
+  \> {\bf Infrastructure} ready\\
+%%
+  \> \> $\rightarrow$ web-site, bug-tracking, support and continuous
+  integration platform\\
+%%
+  \> \> $\rightarrow$ end-user and developer documentation ready\\
+%%
+\> {\bf Applications :}\\
+%%
+  \> \> $\rightarrow$ Space Filling Models (7 applications)\\
+%%
+  \> \> $\rightarrow$ Large Assemblies (1 application)\\
+%%
+\> {\bf Other Packages :}\\
+%%
+  \> \> $\rightarrow$ Spatial Search Engines\\
+%%
+  \> \> $\rightarrow$ Morse Theory Based Analysis\\
+%%
+  \sred{Second Release planned for September-October.}\\
+%%
+\> {\bf Contributors' Documentation :}\\
+%%
+  \> \> $\rightarrow$ reference manuals\\
+%%
+  \> \> $\rightarrow$ contributors' guide for packages\\
+%%
+\> {\bf Conformational Analysis :}\\
+%%
+  \> \> $\rightarrow$ Landscape Explorer\\
+%%
+  \> \> $\rightarrow$ 5 other applications for landscape analysis
+%%
+\end{tabbing} 
+
+\end{frame}
+%%endslide
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \subsection{Deviations}
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -331,9 +385,9 @@ within a single C++ library.
 %%
   \sred{Availibility.}\\
 %%
-  \> {\bf Busy} team leader\\
+  \> {\bf Availability} of the team leader\\
 %%
-  \> \> $\rightarrow$ slow down communication and progress on the library
+  \> \> $\rightarrow$ hindered  progress to some extent
 \end{tabbing} 
 
 
@@ -346,13 +400,13 @@ within a single C++ library.
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\subsection{Conformational Analysis}
+\subsubsection{Conformational Analysis}
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
 %%startslide
 \begin{frame}
-  \frametitle{First Major Deviation:\\Conformational Analysis}
+  \frametitle{First Major Deviation: Conformational Analysis}
   \small
 
 \begin{tabbing}
@@ -380,18 +434,17 @@ within a single C++ library.
 %%
 \end{tabbing} 
 
-\centerline {\bf Complex architecture handling most cases in sampling an energy
-  landscape.}
+\centerline {\bf Complex architecture required to handle all explorations schemes coherently}
 
 \begin{tabbing}
-  \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \kill
-  \sred{Collaboration.}\\
-%%
-  \> {\bf TROPICS team} for TAPENADE \\
-%%
-  \> \> $\rightarrow$ automatic differentiation of an energy function\\
-%%
-  \> \> $\rightarrow$ generalized generation of new conformations
+\hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \kill
+\sred{Collaborations}\\
+\> {\bf TROPICS team} for TAPENADE \\
+\> \> $\rightarrow$ automatic differentiation of an energy function\\
+\> {\bf IBPC / CNRS} (C.H. Robert)\\
+\>\>  New exploration schemes\\
+\> {\bf Wales' group}, Cambridge Univ.\\
+\>\> Analysis and exploration of landscapes
 \end{tabbing} 
 
 \end{frame}
@@ -399,18 +452,18 @@ within a single C++ library.
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\subsection{Morse Theory Based Analysis}
+\subsubsection{Morse Theory Based Analysis}
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
 %%startslide
 \begin{frame}
-  \frametitle{Second Major Deviation:\\Morse Theory Based Analysis}
+  \frametitle{Second Major Deviation: Morse Theory Based Analysis}
   \small
 
 \begin{tabbing}
   \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \kill
-  \sred{Various Contextes.}\\
+  \sred{Various Contexts.}\\
 %%
   \> {\bf Analyzing Energy Landscapes}\\
 %%
@@ -421,21 +474,21 @@ within a single C++ library.
 %%
   \> \> $\rightarrow$ persistence of pairs of residues elevated by a conservation score\\
 %%
-  \> {\bf Comparing Two Points Clouds}\\
+  \> {\bf Comparing Two Points Clouds (statistical analysis)}\\
 %%
   \> \> $\rightarrow$ cluster of points elevated by a divergence score
   between the clouds\\
 %%
   \sred{Requirements for Generic Representation.}\\
 %%
-  \> {\bf Space Definition}\\
+  \> {\bf Ground space representation}\\
 %%
   \> \> $\rightarrow$ a point can be a conformation, a pair of
   residues, etc.\\
 %%
-  \> {\bf Morse Function}\\
+  \> {\bf Real valued function used (i.e. Morse Function)}\\
 %%
-  \> \> $\rightarrow$ the meaning change with the context.\\
+  \> \> $\rightarrow$ context dependent semantics, see above\\
 %%
   \sred{New Architecture.}\\
 %%
@@ -455,13 +508,13 @@ within a single C++ library.
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\subsection{Minor Deviations}
+\subsubsection{Minor Deviations}
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
 %%startslide
 \begin{frame}
-  \frametitle{Status After Year Three:\\ Minor Deviations}
+  \frametitle{Status After Year Three: Minor Deviations}
   \small
 
 
@@ -473,8 +526,6 @@ within a single C++ library.
   \> \> $\rightarrow$ enumerate the possible protein complexes from
   a mixture\\
 %%
-  \> \> $\rightarrow$ integrated in the current release (instead of
-  Large Assemblies)\\
 %%
   \> {\bf Contributors}\\
 %%
@@ -503,70 +554,17 @@ within a single C++ library.
 \end{frame}
 %%endslide
 
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\subsection{Actual Releases}
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-
-%%startslide
-\begin{frame}
-  \frametitle{Status After Year Three:\\ Actual Releases}
-  \small
-
-\begin{tabbing}
-  \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \kill
-  \sred{Frist Release in Beginning of August.}\\
-%%
-  \> {\bf Infrastructure} ready\\
-%%
-  \> \> $\rightarrow$ web-site, bug-tracking, support and continuous
-  integration platform\\
-%%
-  \> \> $\rightarrow$ end-user and developer documentation ready,
-  contributor not yet finished\\
-%%
-\> {\bf Applications :}\\
-%%
-  \> \> $\rightarrow$ Space Filling Models\\
-%%
-  \> \> $\rightarrow$ Connectivity Inference (from Large Assemblies)\\
-%%
-\> {\bf Other Packages :}\\
-%%
-  \> \> $\rightarrow$ Spatial Search Engines\\
-%%
-  \> \> $\rightarrow$ Morse Theory Based Analysis\\
-%%
-  \sred{Second Release planned for September-October.}\\
-%%
-\> {\bf Contributors' Documentation :}\\
-%%
-  \> \> $\rightarrow$ reference manuals\\
-%%
-  \> \> $\rightarrow$ contributors' guide for packages\\
-%%
-\> {\bf Conformational Analysis :}\\
-%%
-  \> \> $\rightarrow$ Landscape Explorer\\
-%%
-  \> \> $\rightarrow$ 5 other applications for landscape analysis
-%%
-\end{tabbing} 
-
-\end{frame}
-%%endslide
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\subsection{Overview of Library Evolution}
+\subsection{Overview of the Library Evolution}
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
 
 %%startslide 
 \begin{frame}
-\frametitle{Status After Year Three:\\ Overview of Library Evolution}
+\frametitle{Status After Year Three:\\ Overview of the Library Evolution}
 %\small
 \footnotesize
 %\scriptsize
@@ -633,7 +631,7 @@ within a single C++ library.
       \> \codec{Conformational Analysis} (110 classes, 49k lines, 800 pages of doc.):\\
       \> \> $\rightarrow$ {\bf September-October 2015}\\ 
       \> \codec{Large Assemblies} (No statistics yet):\\
-      \> \> $\rightarrow$  {\bf Febrary 2016}\\
+      \> \> $\rightarrow$  {\bf February 2016}\\
       %%
       \sred{Software Licence:}\\
       \> {\bf Research and Academic} uses:\\
@@ -677,7 +675,7 @@ within a single C++ library.
       \> {\bf Pharmaceutical industries:}\\
       \> \> $\rightarrow$ {\bf Sanofi}\\
       %%
-      \sred{Carnot engineer position.}\\
+      \sred{Carnot engineer position, 12 months from Dec. 2015 onward}\\
       \> Collaboration with MS Vision (mass spectrometry) in Netherlands
     \end{tabbing}
 
@@ -686,7 +684,7 @@ within a single C++ library.
 
 %%startslide
 \begin{frame}
-  \frametitle{Next Years:\\ Personal Future}
+  \frametitle{Assessment: a Personal Perspective}
   \small
 
   \begin{tabbing}
@@ -702,13 +700,13 @@ within a single C++ library.
     \> {\bf Development Management}\\
     \> \> $\rightarrow$ time prevision for developing\\
     \> \> $\rightarrow$ multiple packages and unexpected developments\\
-    \sred{After the ADT:}\\
-    \> {\bf Individual SAS}\\
-    \> \> $\rightarrow$ developing and maintaining the library\\
-    \> \> $\rightarrow$ developing for scientific projects\\
-    \> {\bf Research and Development Company}\\
-    \> \> $\rightarrow$ developing Biomedecine tools\\
-    \> \> $\rightarrow$ possible partnership with Inria ?
+%%
+    \sred{After the ADT: moving towards  entrepreneurship}\\
+    \> \> $\rightarrow$ developments for scientific projects (biomedicine)\\
+    \> \> $\rightarrow$ possible partnership with Inria ?\\
+%%
+   \sred{With respect to the SBL}\\
+    \> \> $\rightarrow$ help to develop and maintain the library (open source)
   \end{tabbing}
 
 \end{frame}
@@ -741,7 +739,7 @@ within a single C++ library.
       \> {\bf Two releases}:\\
       \> \> $\rightarrow$ September-October 2015, \codec{Conformational Analysis}.\\
       \> \> $\rightarrow$ February 2016, \codec{Large Assemblies}.\\
-      \> {\bf Promotion}:\\
+      \> {\bf Advertising}:\\
       \> \> $\rightarrow$ at the next release (through mailing-list
       and scientific articles).\\
       \> {\bf Community feedback} expected on three levels :\\
