@@ -105,6 +105,54 @@ file(GLOB ESBTL_VERSIONS_DIRECTORIES "${CMAKE_CURRENT_SOURCE_DIR}/Third_party_li
 
 install(DIRECTORY ${ESBTL_VERSIONS_DIRECTORIES}/include DESTINATION .)
 
+#--------------------------------------------------------------------#
+#                            Installing VMD Plugins                  #
+#--------------------------------------------------------------------#
+
+if ( SBL_VMD_PLUGINS ) 
+
+# list VMD plugins
+file(GLOB VMD_PLUGINS_ARCHIVE "${CMAKE_CURRENT_SOURCE_DIR}/scripts/vmd/*tgz")
+foreach(dir ${SBL_APPLICATIONS_CONFIGURED_PACKAGES})
+  if (EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/Applications/${dir}/plugins/vmd) 
+    file(GLOB vmd_application_plugins "${CMAKE_CURRENT_SOURCE_DIR}/Applications/${dir}/plugins/vmd/*tgz")
+    foreach(plugin "${vmd_application_plugins}")
+      list(APPEND VMD_PLUGINS_ARCHIVE ${plugin})
+    endforeach()
+  endif()
+endforeach()
+
+foreach(plugin ${VMD_PLUGINS_ARCHIVE})
+
+    #untar the archived plugin
+    execute_process(COMMAND "tar" "-xzf${plugin}")
+
+    string(REGEX MATCHALL "[^/]+" plugin_regex ${plugin})
+
+    list(LENGTH plugin_regex num)
+    list(GET plugin_regex -1 plugin_archive)
+
+    string(REPLACE ".tgz" "" plugin_name ${plugin_archive})
+    file(GLOB plugin_dir RELATIVE "${CMAKE_CURRENT_BINARY_DIR}" "${CMAKE_CURRENT_BINARY_DIR}/${plugin_name}*")
+
+
+
+    #move the plugins in VMD directory
+    if(NOT EXISTS "${SBL_VMD_PLUGINS}/lib/vmd/plugins/noarch/tcl/${plugin_dir}")
+      message(STATUS "Installing VMD plugin ${plugin_name}...")
+      file(STRINGS "${CMAKE_CURRENT_BINARY_DIR}/${plugin_dir}/${plugin_name}.tcl" vmd_install_extension_comment LIMIT_COUNT "1")
+      string(REPLACE "#" "" vmd_install_extension ${vmd_install_extension_comment})
+      file(APPEND "${SBL_VMD_PLUGINS}/lib/vmd/.vmdrc" "${vmd_install_extension}\n")
+      execute_process(COMMAND "mv" "${CMAKE_CURRENT_BINARY_DIR}/${plugin_dir}" "${SBL_VMD_PLUGINS}/lib/vmd/plugins/noarch/tcl")
+      
+    endif()
+
+endforeach()
+
+include(CTest) 
+
+endif()
+
 
 #--------------------------------------------------------------------#
 #                            Installing CMake                        #

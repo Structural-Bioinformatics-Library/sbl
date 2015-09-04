@@ -1,3 +1,30 @@
+
+\newcommand{\wpq}[1]{w_{#1}} % weight
+
+\NewDocumentCommand\pij{g}{%
+\IfNoValueTF{#1}
+{p_{ij}}
+{p_{#1}}
+}
+
+\NewDocumentCommand\qij{g}{%
+\IfNoValueTF{#1}
+{q_{ij}}
+{q_{#1}}
+}
+
+\NewDocumentCommand\fij{g}{%
+\IfNoValueTF{#1}
+{f_{ij}}
+{f_{#1}}
+}
+
+
+
+
+
+
+
 %% complexity classes
 \newcommand{\NP}{\mathbf{NP}}
 \newcommand{\NPcc}{\mathbf{NP}}
@@ -10,6 +37,9 @@
 \newcommand{\closedset}[1]{\overline{#1}}
 \newcommand{\relint}[1]{\text{RelInt}(#1)}
 
+
+%% indicator should be: \mathds{1} ... fix at some point!
+
 %% Operations on sets
 \newcommand{\charFunc}[1]{{\bf 1}_{#1}}  % characteristic function
 \newcommand{\indic}[1]{{\bf 1}_{#1}}  % characteristic function
@@ -19,6 +49,7 @@
 \newcommand{\indicfuncAx}[2]{{\bf 1}_{#1}(#2)}  % indicator function of x wrt A
 
 \newcommand{\symd}[2]{ {#1} \Delta {#2}} % symmetric difference
+\newcommand{\symDiffTripleSizes}[2]{{#1} \Delta_s {#2}}
 
 %Power Series
 %\Coeff[z][n][f(z)]
@@ -27,12 +58,36 @@
 %integer functions: floor / ceiling
 \newcommand{\ffloor}[1]{\lfloor #1 \rfloor}
 \newcommand{\cceil}[1]{\lceil #1 \rceil}
+\newcommand{\floor}[1]{\lfloor #1 \rfloor}
+\newcommand{\ceil}[1]{\lceil #1 \rceil}
 
 %numbers
 \newcommand{\Nnt}{\mathbb{N}}
 \newcommand{\Znt}{\mathbb{Z}}
 \newcommand{\Qnt}{\mathbb{Q}}
-\newcommand{\Rnt}{\mathbb{R}}
+
+%\newcommand{\Rnt}{\mathbb{R}}
+\NewDocumentCommand\Rnt{g}{%
+\IfNoValueTF{#1}
+{\mathbb{R}}
+{\mathbb{R}^{#1}}
+}
+
+\NewDocumentCommand\dist{g}{%
+\IfNoValueTF{#1}
+{\text{dist}}
+{\text{dist}(#1)}
+}
+
+
+\NewDocumentCommand\command{m+g}{%
+\IfNoValueTF{#2}
+{command-1}
+{ command-2 }%
+}
+
+
+
 
 \newcommand{\Rd}{\mathbb{R}^d}
 \newcommand{\Rn}{\mathbb{R}^n}
@@ -64,6 +119,8 @@
 %%usual shortcuts
 \newcommand{\eps}{\varepsilon}
 
+%% diameter
+\newcommand{\diam}[1]{\text{diam}(#1)}
 
 %vectors
 \newcommand{\twoPtsVec}[2]{{\bf #1#2}}
@@ -87,12 +144,59 @@
 %sign
 \newcommand{\sign}[1]{\text{sign}({#1})}
 
-%norms
+%norms and distances
 \newcommand{\vnorm}[1]{\mid~{#1}~\mid}
-\newcommand{\vvnorm}[1]{\mid\mid~{#1}~\mid\mid}
-\newcommand{\size}[1]{\mid #1 \mid}
+
+%\newcommand{\vvnorm}[1]{\left\lVert {#1} \right\rVert}
+\NewDocumentCommand\vvnorm{g}{
+\IfNoValueTF{#1}
+{\left\lVert \cdot \right\rVert}{\left\lVert {#1} \right\rVert}
+}
+% p norm ie ||_p
+\NewDocumentCommand\vvnormp{g}{
+\IfNoValueTF{#1}
+{\left\lVert \cdot \right\rVert_p}{\left\lVert {#1} \right\rVert_p}
+}
+% k norm ie ||_k
+\NewDocumentCommand\vvnormk{g}{
+\IfNoValueTF{#1}
+{\left\lVert \cdot \right\rVert_k}{\left\lVert {#1} \right\rVert_k}
+}
+% euclid norm ie ||_2
+\NewDocumentCommand\vvnormt{g}{
+\IfNoValueTF{#1}
+{\left\lVert \cdot \right\rVert_2}{\left\lVert {#1} \right\rVert_2}
+}
+
+
+% \newcommand{\vvnorms}[1]{\left\lVert {#1} \right\rVert^2}
+% \newcommand{\vvnormTwo}[1]{\left\lVert {#1}\right\rVert_{2}}
+% \newcommand{\vvnormInf}[1]{\left\lVert {#1}\right\rVert_{\infty}}
+
+\newcommand{\distTwo}[2]{ d_2(#1,#2) }
+\newcommand{\distInf}[2]{ d_{\infty}(#1,#2) }
+
+\newcommand{\size}[1]{\lvert #1 \rvert}
 \newcommand{\fabs}[1]{\mid #1 \mid}
 \newcommand{\lfabs}[1]{\arrowvert #1 \arrowvert}
+
+
+% statistics
+
+\newcommand{\average}[1]{\overline{#1}}
+
+\NewDocumentCommand\median{g}{%
+\IfNoValueTF{#1}
+{\text{median}}
+{\text{median}(#1)}
+}
+
+
+%\newcommand{\rocsens}{\text{ROC}_{sens.}}
+%\newcommand{\rocspec}{\text{ROC}_{spec.}}
+\newcommand{\rocsens}{\ensuremath{\text{ROC}_{sens.}}}
+\newcommand{\rocspec}{\ensuremath{\text{ROC}_{spec.}}}
+
 
 % cardinal and size
 \newcommand{\card}[1]{{\mid\! #1 \!\mid}}
@@ -173,18 +277,119 @@
 
 %% molecules
 %%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\newcommand{\Calpha}{C_{\alpha}}
+%% 1: molecule 2: atoms index
+\newcommand{\atomi}[2]{{#1} [#2]}
 
-\newcommand{\msa}[1]{MSA}
+\newcommand{\Calpha}{\ensuremath{C_{\alpha}}}
+
+\newcommand{\msa}[1]{MSA\xspace}
 \newcommand{\msaa}[1]{MSA(#1)}%%or SASA!!!
 
+\NewDocumentCommand\SASA{g}{%
+\IfNoValueTF{#1}
+{\ensuremath{\text{SASA}}}
+{\ensuremath{\text{SASA}(#1)}}
+}
+
+
 \newcommand{\carmsd}{$C_{\alpha}$\text{-RMSD}}
-\newcommand{\irmsd}{\text{iRMSD}}
-\newcommand{\lrmsd}{\text{lRMSD}}
+\newcommand{\irmsd}{\text{iRMSD}\xspace}
+
+\newcommand{\drmsd}{\text{dRMSD}\xspace}
+
+\newcommand{\rmsf}{\text{RMSF}\xspace}
+
+
+%% exposed and buried surface areas
+%% where is BSA???
+\newcommand{\ESA}{\text{ESA}}
+\newcommand{\ESApol}{\text{ESA}_{\text{pol}}}
+\newcommand{\ESAcharged}{\text{ESA}_{\text{char}}}
+
+
+
+
+
 
 %% graphs
 %%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \newcommand{\indgraph}[2]{{#1}[{#2}]} % induced graph: G[V_i] or V_i[E]
 
+%% special notation for graphs: we may choose from several options,
+%% see Latex companion p. 176; for now, bold font
+%\newcommand{\ggfont}[1]{\mathbf{#1}}
+%%\newcommand{\graphf}[1]{\mathsf{#1}}   % graph font: sans serif
+\newcommand{\graphf}[1]{ #1}   % graph font: sans serif
+
+% graph: vertices and edges
+\newcommand{\VG}[1]{V[\graphf{#1}]}
+\newcommand{\EG}[1]{E[\graphf{#1}]}
+\newcommand{\VSet}[1]{V[\graphf{#1}]}
+\newcommand{\ESet}[1]{E[\graphf{#1}]}
+
+%\newcommand{\nng}[1]{\text{NNG(#1)}}
+\newcommand{\NNG}[1]{\text{NNG(#1)}}
+
+
+\NewDocumentCommand\MST{g}{%
+\IfNoValueTF{#1}
+{\text{MST}}
+{\text{MST}(#1)}
+}
+
+% nearest neighbor
+\newcommand{\NN}[2]{\text{NN}(#1,#2)}
+
 % equal sign with Def above it
 \newcommand{\equaldef}{\overset{\mbox{def}}{=}}
+
+%% (bio-)chemistry
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\newcommand{\Kd}{\ensuremath{K_d}\xspace}            % dissociation constant 
+\newcommand{\Koff}{\ensuremath{K_{\text{off}}}\xspace}            % dissociation constant 
+\newcommand{\Kon}{\ensuremath{K_{\text{on}}}\xspace}            % dissociation constant 
+
+\newcommand{\DeltaGd}{\ensuremath{\Delta G_d}\xspace}
+
+%% differential topology / Morse theory
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+% Critical points: smooth setting
+%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
+
+% stable and unstable manifolds
+%\newcommand{\uman}[1]{W^{(u)}(#1)}
+%\newcommand{\sman}[1]{W^{(s)}(#1)}
+\newcommand{\critpi}[1]{\sigma^{(#1)}}
+\newcommand{\critpij}[2]{\sigma^{(#1)}_{#2}}
+\newcommand{\cpindex}[1]{\lambda_{#1}} % index of crit point
+\newcommand{\sman}[1]{W^s(#1)}
+\newcommand{\uman}[1]{W^u(#1)}
+\newcommand{\usman}[2]{W(#1, #2)}             % intersection of U(a) \cap S(b)
+\newcommand{\usmanC}[2]{\overline{W({#1, #2)}}} % the latter, compactified
+
+\newcommand{\usmanQ}[2]{{\calM}_{#1, #2}}            % associated quotient space
+\newcommand{\usmanQC}[2]{\overline{{\calM}_{#1, #2}}} % the latter, compactified
+
+\newcommand{\cpsucc}[2]{ {#1} \succ {#2}} % succ for critical points
+
+
+%% misc algorithms
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\newcommand{\algoLASSOlong}{Least Absolute Shrinkage and Selection  Operator\xspace}
+\newcommand{\algolassolong}{\algoLASSOlong\xspace}
+\newcommand{\algoLASSO}{\text{LASSO}\xspace}
+\newcommand{\algolasso}{\text{LASSO}\xspace}
+
+%% probas
+%% see also macros in the course for Centrale
+%% in the apres T on mmd
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\newcommand{\probaL}[1]{\text{Pr}(#1)} % L for local
+
+
+%% misc
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\newcommand{\Emax}{E_{\text{max}}}

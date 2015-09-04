@@ -23,6 +23,10 @@ class SBL_package_doc_manager:
         self.package_doc = options.package_doc
 
         self.output_directory = options.directory_output
+        if self.output_directory in "NULL":
+            self.output_directory = self.getenv("SBL_DIR_DOC")
+        if self.output_directory in "NULL":
+            self.output_directory = "/tmp/sbl_doc"
 
         self.sbl = options.sbl
 
@@ -33,6 +37,8 @@ class SBL_package_doc_manager:
 
         if self.sbl in "NULL":
             sys.exit("environment variable SBL_DIR is not defined !")
+
+        self.Bibtex = options.Bibtex
 
 #i################################################################################
     def getenv(self, name):
@@ -92,6 +98,7 @@ class SBL_package_doc_manager:
         os.chdir("share/doc/SBL")
 
         if self.internal_docs:
+            os.system("cp %s/administration/doc/* ." % self.sbl)
             doxyfile = open("Doxyfile", "a")
             doxy_internal = open("DoxyfileInternalSwitch", "r")
             for line in doxy_internal:
@@ -121,6 +128,7 @@ class SBL_package_doc_manager:
         os.chdir("share/doc/SBL")
 
         if self.internal_docs:
+            os.system("cp %s/administration/doc/* ." % self.sbl)
             doxyfile = open("Doxyfile", "a")
             doxy_internal = open("DoxyfileInternalSwitch", "r")
             for line in doxy_internal:
@@ -142,13 +150,16 @@ class SBL_package_doc_manager:
                 
     def run(self):
 
-        if self.cleaning:
-            os.system("rm -rf %s" % (self.output_directory))
-        
-        if self.options.package_doc:
-            self.one_package_doc()
+        if self.Bibtex:
+            os.system("cp %s/tex/bib/*bib %s/doc/SBL" % (self.getenv("ABS_SOFT_COMMON"), self.getenv("SBL_DIR")))
         else:
-            self.overall_doc()
+            if self.cleaning:
+                os.system("rm -rf %s" % (self.output_directory))
+        
+            if self.options.package_doc:
+                self.one_package_doc()
+            else:
+                self.overall_doc()
 
 
 # main
@@ -157,11 +168,12 @@ class SBL_package_doc_manager:
 parser = OptionParser()
 
 parser.add_option("-w", dest="sbl", default="NULL", help="Working directory pointing to the root of the project")
-parser.add_option("-d", dest="directory_output", default="/tmp/sbl_doc", help="Output directory containing the built documentation (default is sbl_doc)")
+parser.add_option("-d", dest="directory_output", default="NULL", help="Output directory containing the built documentation (default is sbl_doc)")
 parser.add_option("-b", dest="browser", choices=["NULL", "f","g","c"], default="NULL", help="Browser used: f:firefox  g:google c:chrome")
 parser.add_option("-i", dest="internal_docs", action="store_true", help="Build the internal version of the doc.")
 parser.add_option("-p", dest="package_doc", help="Make the documentation of one package.")
 parser.add_option("-c", dest="cleaning", action="store_true", help="Clean the documentation before running.")
+parser.add_option("-B", dest="Bibtex", action="store_true", help="Renice the bibtex files by copying the original ones into the SBL (requires the env. ABS_SOFT_COMMON).")
 
 
 (options, args) = parser.parse_args()

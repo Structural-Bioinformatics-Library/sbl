@@ -64,8 +64,8 @@
 #include <SBL/CSB/Molecular_structure_traits.hpp>
 #endif
 
-#ifndef _SBL_CSB_MOLECULAR_MODEL_CLASSIFIER_FOR_ALPHA_COMPLEX_HPP_
-#include <SBL/CSB/Molecular_model_classifier_for_alpha_complex.hpp>
+#ifndef _SBL_CSB_MOLECULAR_GEOMETRIC_MODEL_CLASSIFIER_FOR_ALPHA_COMPLEX_HPP_
+#include <SBL/CSB/Molecular_geometric_model_classifier_for_alpha_complex.hpp>
 #endif
 
 #ifndef BOOST_NO_HASH
@@ -121,7 +121,6 @@ class T_Space_filling_model_interface_finder_module;
    returns a reference toi the particles' container. It is also
    possible to add a constant value to the radius of all particles
    with the method
-   T_Space_filling_model_interface_finder_traits::get_added_radius. 
 
    The primitive label of a particle is identified using the functor
    T_Space_filling_model_interface_finder_traits::Get_label_identifier. The
@@ -191,11 +190,11 @@ private:
   typedef SBL::CSB::T_Molecular_structure_traits<Particle_traits, 
 						 Alpha_complex>          Molecular_structure_traits;
 
-  //! \copydoc SBL::CSB::T_Molecular_structure_traits::Particle_handle
-  typedef typename Molecular_structure_traits::Particle_handle            Particle_handle;
+  //! \copydoc SBL::CSB::T_Molecular_structure_traits::Particle_vertex_handle
+  typedef typename Molecular_structure_traits::Particle_vertex_handle            Particle_vertex_handle;
 
-  //! \copydoc SBL::CSB::T_Molecular_structure_traits::Particle_handle_with_order
-  typedef typename Molecular_structure_traits::Particle_handle_with_order Particle_handle_with_order;
+  //! \copydoc SBL::CSB::T_Molecular_structure_traits::Particle_vertex_handle_with_order
+  typedef typename Molecular_structure_traits::Particle_vertex_handle_with_order Particle_vertex_handle_with_order;
 
   //! \copydoc SBL::CSB::T_Molecular_structure_traits::Contact
   typedef typename Molecular_structure_traits::Contact                    Contact;
@@ -203,12 +202,12 @@ private:
   //! \copydoc SBL::CSB::T_Molecular_structure_traits::Contact_with_order
   typedef typename Molecular_structure_traits::Contact_with_order         Contact_with_order;
 
-  //! \copydoc SBL::CSB::T_Molecular_model_classifier_for_alpha_complex
-  typedef SBL::CSB::T_Molecular_model_classifier_for_alpha_complex
+  //! \copydoc SBL::CSB::T_Molecular_geometric_model_classifier_for_alpha_complex
+  typedef SBL::CSB::T_Molecular_geometric_model_classifier_for_alpha_complex
   <Alpha_complex>                                                        Model_classifier;
 
   //! Set of particles sorted by their atomic serial number (for atoms) or by their indices (pseudo-atoms).
-  typedef std::set<Particle_handle_with_order>                           Particles_set;
+  typedef std::set<Particle_vertex_handle_with_order>                           Particles_set;
 
   //! Set of contacts sorted using the lexicographical order over the particles they connect.
   typedef std::set<Contact_with_order>                                   Contacts_set;
@@ -276,10 +275,7 @@ private:
 private:
 
   //! Input container of particles.
-  Particles_container   m_particles;
-
-  //! Input radius to add to all particles.
-  FT                    m_added_radius;
+  Particles_container*   m_particles;
 
   //! Input functor identifying the labels.
   Get_label_identifier  m_identifier;
@@ -322,10 +318,7 @@ public:
 public:
 
   //! Reference to the container of particles.
-  inline Particles_container& get_particles(void);
-
-  //! Reference to the radius to add to all the input particles.
-  inline FT& get_added_radius(void);
+  inline Particles_container*& get_particles(void);
 
   //! Reference to the functor labeling the particles.
   inline Get_label_identifier& get_label_identifier(void);
@@ -401,20 +394,20 @@ private:
   unsigned get_number_of_connected_components(Particles_set& particles, Contacts_set& contacts)const;
 
   //! Reports the particles making a mediated contact with the same mediator's particle.
-  void record_mediated_contact(Particle_handle p, Particle_handle q, const Model_classifier& classifier, Interfaces_to_contacts& interfaces)const;
+  void record_mediated_contact(Particle_vertex_handle p, Particle_vertex_handle q, const Model_classifier& classifier, Interfaces_to_contacts& interfaces)const;
 
   //! Report particles making a contact.
-  inline void record_contact(Particle_handle p, Particle_handle q, Interfaces_to_contacts& interfaces)const;
+  inline void record_contact(Particle_vertex_handle p, Particle_vertex_handle q, Interfaces_to_contacts& interfaces)const;
 
   //! Checks that p is in a partner, q in a mediator, and that q makes a contact with p and another particles in another partner.
-  inline bool is_mediated_contact(Particle_handle p, Particle_handle q)const;
+  inline bool is_mediated_contact(Particle_vertex_handle p, Particle_vertex_handle q)const;
 
   //! Checks that p and q are in different partners and make a contact.
-  inline bool is_contact(Particle_handle p, Particle_handle q)const;
+  inline bool is_contact(Particle_vertex_handle p, Particle_vertex_handle q)const;
 
   //! Constructs the interfaces_graph from the input range of particles, with a possible added radius to all particles, and a possible threshold on the size of the interfaces to be reported.
   template <class InputIterator>
-  inline void run(InputIterator begin, InputIterator end, const FT& added_radius, Interfaces_graph& graph, unsigned threshold = 0);
+  inline void run(InputIterator begin, InputIterator end, Interfaces_graph& graph, unsigned threshold = 0);
 
   //! Prints the graph on dot format into an output stream.
   inline void print(const Interfaces_graph& graph, std::ostream& out)const;
@@ -451,7 +444,7 @@ public:
 private:
 
   //! Particle associated to the Union-Find vertex.
-  Particle_handle m_p;
+  Particle_vertex_handle m_p;
 
   //! @}
   //! \name Constructors
@@ -460,7 +453,7 @@ private:
 public:
 
   //! Initialize the wrapper with a particle.
-  inline Particle_for_union_find(Particle_handle p)
+  inline Particle_for_union_find(Particle_vertex_handle p)
     : m_p(p)
   {  
   }
@@ -580,7 +573,6 @@ template <class ModuleTraits>
 T_Space_filling_model_interface_finder_module<ModuleTraits>::
 T_Space_filling_model_interface_finder_module(void)
   : Base(),
-    m_added_radius(0),
     m_alpha_complex(NULL)
 {
 }
@@ -589,7 +581,6 @@ template <class ModuleTraits>
 T_Space_filling_model_interface_finder_module<ModuleTraits>::
 T_Space_filling_model_interface_finder_module(const Self& other)
   : Base(other),
-    m_added_radius(other.m_added_radius),
     m_alpha_complex(other.m_alpha_complex)
 {
 }
@@ -606,19 +597,11 @@ T_Space_filling_model_interface_finder_module<ModuleTraits>::
 //!   \endcond
 
 template <class ModuleTraits>
-typename T_Space_filling_model_interface_finder_module<ModuleTraits>::Particles_container&
+typename T_Space_filling_model_interface_finder_module<ModuleTraits>::Particles_container*&
 T_Space_filling_model_interface_finder_module<ModuleTraits>::
 get_particles(void)
 {
   return this->m_particles;
-}
-
-template <class ModuleTraits>
-typename T_Space_filling_model_interface_finder_module<ModuleTraits>::FT&
-T_Space_filling_model_interface_finder_module<ModuleTraits>::
-get_added_radius(void)
-{
-  return this->m_added_radius;
 }
 
 template <class ModuleTraits>
@@ -667,7 +650,7 @@ T_Space_filling_model_interface_finder_module<ModuleTraits>::
 run(bool verbose, std::ostream& out)
 {
   this->m_graph.clear();
-  this->run(this->m_particles.begin(), this->m_particles.end(), this->m_added_radius, this->m_graph, Self::s_threshold);
+  this->run(this->m_particles->begin(), this->m_particles->end(), this->m_graph, Self::s_threshold);
 }
 
 template <class ModuleTraits>
@@ -675,7 +658,7 @@ bool
 T_Space_filling_model_interface_finder_module<ModuleTraits>::
 is_runnable(void)const
 {
-  return !this->m_particles.empty();
+  return !this->m_particles->empty();
 }
 
 template <class ModuleTraits>
@@ -718,7 +701,7 @@ std::string
 T_Space_filling_model_interface_finder_module<ModuleTraits>::
 get_name(void)const
 {
-  return "T_Space_filling_model_interface_finder_module";
+  return "Space_filling_model_interface_finder";
 }
 
 template <class ModuleTraits>
@@ -799,29 +782,29 @@ get_number_of_connected_components(Particles_set& particles, Contacts_set& conta
 
   //link incident particles.
   for(typename Contacts_set::iterator it = contacts.begin(); it != contacts.end(); it++)
-    uf.union_sets(*(*it).get<0>(), *(*it).get<1>());
+    uf.union_sets(*boost::get<0>(*it), *boost::get<1>(*it));
   return uf.get_number_of_independent_sets();
 }
 
 template <class ModuleTraits>
 void
 T_Space_filling_model_interface_finder_module<ModuleTraits>::
-record_mediated_contact(Particle_handle p, Particle_handle q, const Model_classifier& classifier, Interfaces_to_contacts& interfaces)const
+record_mediated_contact(Particle_vertex_handle p, Particle_vertex_handle q, const Model_classifier& classifier, Interfaces_to_contacts& interfaces)const
 {
-  std::vector<Particle_handle> incident_particles;
+  std::vector<Particle_vertex_handle> incident_particles;
   classifier.get_neighborhood(q, std::back_inserter(incident_particles));
   for(unsigned i = 0; i < incident_particles.size(); i++)
-    if(incident_particles[i]->is_partner() &&
+    if(incident_particles[i]->get_particle().is_partner() &&
        this->m_identifier(incident_particles[i]) != this->m_identifier(p) &&
        classifier(incident_particles[i], q))
-      if(!Self::s_only_interchains_contacts || p->chain_identifier() != incident_particles[i]->chain_identifier())
+      if(!Self::s_only_interchains_contacts || p->get_particle().chain_identifier() != incident_particles[i]->get_particle().chain_identifier())
 	this->record_contact(p, incident_particles[i], interfaces);
 }
 
 template <class ModuleTraits>
 void
 T_Space_filling_model_interface_finder_module<ModuleTraits>::
-record_contact(Particle_handle p, Particle_handle q, Interfaces_to_contacts& interfaces)const
+record_contact(Particle_vertex_handle p, Particle_vertex_handle q, Interfaces_to_contacts& interfaces)const
 {
   Identifier_type id;
   if(this->m_identifier(p) < this->m_identifier(q))
@@ -844,18 +827,18 @@ record_contact(Particle_handle p, Particle_handle q, Interfaces_to_contacts& int
 template <class ModuleTraits>
 bool
 T_Space_filling_model_interface_finder_module<ModuleTraits>::
-is_mediated_contact(Particle_handle p, Particle_handle q)const
+is_mediated_contact(Particle_vertex_handle p, Particle_vertex_handle q)const
 {
-  return p->is_partner() && q->is_mediator();
+  return p->get_particle().is_partner() && q->get_particle().is_mediator();
 }
 
 template <class ModuleTraits>
 bool
 T_Space_filling_model_interface_finder_module<ModuleTraits>::
-is_contact(Particle_handle p, Particle_handle q)const
+is_contact(Particle_vertex_handle p, Particle_vertex_handle q)const
 { 
-  if(p->is_partner() && q->is_partner())
-    if(!Self::s_only_interchains_contacts || p->chain_identifier() != q->chain_identifier())
+  if(p->get_particle().is_partner() && q->get_particle().is_partner())
+    if(!Self::s_only_interchains_contacts || p->get_particle().chain_identifier() != q->get_particle().chain_identifier())
       return this->m_identifier(p) != this->m_identifier(q);
     else
       return false;
@@ -867,25 +850,25 @@ template <class ModuleTraits>
 template <class InputIterator>
 void
 T_Space_filling_model_interface_finder_module<ModuleTraits>::
-run(InputIterator begin, InputIterator end, const FT& added_radius, Interfaces_graph& graph , unsigned threshold)
+run(InputIterator begin, InputIterator end, Interfaces_graph& graph , unsigned threshold)
 {
-  Triangulation T(begin, end, added_radius);
+  Triangulation T(begin, end);
   if(this->m_alpha_complex!= NULL)
     delete this->m_alpha_complex;
   this->m_alpha_complex = new Alpha_complex(T);
   Model_classifier model_classifier(*this->m_alpha_complex);
   //Step 0: find all the identifiers and mark mediators
-  std::multimap<Identifier_type, Particle_handle> identifiers;
+  std::multimap<Identifier_type, Particle_vertex_handle> identifiers;
   Mediator_classifier mediator_classifier;
-  std::vector<Particle_handle> particles;
+  std::vector<Particle_vertex_handle> particles;
   model_classifier.get_particles(std::back_inserter(particles));
   for(unsigned i = 0; i < particles.size(); i++)
-    if(mediator_classifier(*particles[i]).first)
-      particles[i]->set_mediator_label(mediator_classifier(*particles[i]).second);
+    if(mediator_classifier(particles[i]->get_particle()).first)
+      particles[i]->get_particle().set_mediator_label(mediator_classifier(particles[i]->get_particle()).second);
       
     else if(!this->m_identifier.is_null_identifier(particles[i]))
       {
-	particles[i]->set_partner_label(SBL::Models::One_label_traits::A_LABEL);
+	particles[i]->get_particle().set_partner_label(SBL::Models::One_label_traits::A_LABEL);
 	identifiers.insert(std::make_pair(this->m_identifier(particles[i]), particles[i]));
       }
   
@@ -894,15 +877,15 @@ run(InputIterator begin, InputIterator end, const FT& added_radius, Interfaces_g
 
   //Step 1: for each contact in the model, record it in a map
   Interfaces_to_contacts interfaces;
-  std::vector<boost::tuple<Particle_handle, Particle_handle> > contacts;
+  std::vector<boost::tuple<Particle_vertex_handle, Particle_vertex_handle> > contacts;
   model_classifier.get_contacts_order_2(std::back_inserter(contacts));
   for(unsigned i = 0; i < contacts.size(); i++)
-    if(this->is_contact(contacts[i].get<0>(), contacts[i].get<1>()))
-      this->record_contact(contacts[i].get<0>(), contacts[i].get<1>(), interfaces);
-    else if(this->is_mediated_contact(contacts[i].get<0>(), contacts[i].get<1>()))
-      this->record_mediated_contact(contacts[i].get<0>(), contacts[i].get<1>(), model_classifier, interfaces);
-    else if(this->is_mediated_contact(contacts[i].get<1>(), contacts[i].get<0>()))
-      this->record_mediated_contact(contacts[i].get<1>(), contacts[i].get<0>(), model_classifier, interfaces);
+    if(this->is_contact(boost::get<0>(contacts[i]), boost::get<1>(contacts[i])))
+      this->record_contact(boost::get<0>(contacts[i]), boost::get<1>(contacts[i]), interfaces);
+    else if(this->is_mediated_contact(boost::get<0>(contacts[i]), boost::get<1>(contacts[i])))
+      this->record_mediated_contact(boost::get<0>(contacts[i]), boost::get<1>(contacts[i]), model_classifier, interfaces);
+    else if(this->is_mediated_contact(boost::get<1>(contacts[i]), boost::get<0>(contacts[i])))
+      this->record_mediated_contact(boost::get<1>(contacts[i]), boost::get<0>(contacts[i]), model_classifier, interfaces);
 
   //if threshold is positive, we remove the interfaces with less than the given number of particles
   typename Interfaces_to_contacts::iterator remover = interfaces.begin();
@@ -918,7 +901,7 @@ run(InputIterator begin, InputIterator end, const FT& added_radius, Interfaces_g
       
 
   //Step 2: add one vertex in the graph for each identifier
-  for(typename std::multimap<Identifier_type, Particle_handle>::const_iterator
+  for(typename std::multimap<Identifier_type, Particle_vertex_handle>::const_iterator
 	it = identifiers.begin(); it != identifiers.end(); it = identifiers.upper_bound(it->first))
     {
       Interfaces_graph_vertex v = boost::add_vertex(graph);

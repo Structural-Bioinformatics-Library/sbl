@@ -43,8 +43,6 @@
 */
 
 
-#define VERSION "0.1047-3.6-Ic-107"
-
 #ifndef _SBL_MODULES_MODULE_BASE_HPP_
 #include <SBL/Modules/Module_base.hpp>
 #endif
@@ -91,6 +89,10 @@
 #include <boost/serialization/list.hpp>
 #endif
 
+#ifndef _SBL_GT_POINT_CLOUD_RIGID_REGISTRATION_3_HPP_
+#include <SBL/GT/Point_cloud_rigid_registration_3.hpp>
+#endif
+
 namespace SBL
 {
 
@@ -103,7 +105,7 @@ namespace SBL
 
 
     /**
-       \sbl_add_package_main_class{Space_filling_model_shelling_diagram_comparison, T_Space_filling_model_shelling_diagram_comparison_module,
+       \sbl_add_package_internal_class{Space_filling_model_shelling_diagram_comparison, T_Space_filling_model_shelling_diagram_comparison_module,
        Module comparing two input shelling forests using the ordered forest edit distance,
 
        \details It computes the ordered forest edit distance from the
@@ -169,17 +171,17 @@ namespace SBL
 
     //! \cond INTERNAL_PUBLIC_METHODS
 
-      struct Get_topological_cost;
+      class Get_topological_cost;
 
-      struct Is_product_edge;
+      class Is_product_edge;
 
-      struct Get_geometric_cost;
+      class Get_geometric_cost;
 
-      struct Get_cost;
+      class Get_cost;
 
-      struct Is_less_shell;
+      class Is_less_shell;
 
-      struct Serialized_edit_unit_path;
+      class Serialized_edit_unit_path;
 
       //! \endcond
 
@@ -190,7 +192,7 @@ namespace SBL
       typedef typename Atom_shelling_forest::Shells_iterator                                      Shells_iterator;
 
       //! Representation of a particle .
-      typedef typename Particle_traits::Particle_base                                             Particle;
+      typedef typename Particle_traits::Particle_type                                             Particle;
 
       //! 3D Geometric kernel used for representing the particles (see \sbl_ref_package{ParticleModuleTraits}).
       typedef typename Particle_traits::Geometric_kernel                                          Input_kernel;
@@ -324,7 +326,7 @@ namespace SBL
 
       //! @}
 
-    };//end struct T_Space_filling_model_shelling_diagram_comparison_module
+    };//end class T_Space_filling_model_shelling_diagram_comparison_module
 
     //Implementation
 
@@ -333,7 +335,7 @@ namespace SBL
     //! \brief Simple less comparator between the shells of an atom shelling forest (requirement of SBL::CADS::T_Ordered_forest_edit_distance)
     //! \details It simply compares the number of cells in the shells.
     template<class ModuleTraits>
-    struct T_Space_filling_model_shelling_diagram_comparison_module<ModuleTraits>::
+    class T_Space_filling_model_shelling_diagram_comparison_module<ModuleTraits>::
       Is_less_shell
     {
 
@@ -373,11 +375,11 @@ namespace SBL
 
       //! @}
 
-    };//end struct Is_less_shell
+    };//end class Is_less_shell
 
     //! Topological cost that just compares the number of cells in shells of two atom shelling forests (see section \ref sec-compatch-spec-topo-cmp of user manual).
     template<class ModuleTraits>
-    struct T_Space_filling_model_shelling_diagram_comparison_module<ModuleTraits>::
+    class T_Space_filling_model_shelling_diagram_comparison_module<ModuleTraits>::
       Get_topological_cost
     {
 
@@ -412,11 +414,11 @@ namespace SBL
 
       //! @}
 
-    };//end struct Get_topological_cost
+    };//end class Get_topological_cost
 
     //! Predicate checking if two product vertices are linked by a product edge by comparing the distances between the pair of vertices of each product vertex.
     template<class ModuleTraits>
-    struct T_Space_filling_model_shelling_diagram_comparison_module<ModuleTraits>::
+    class T_Space_filling_model_shelling_diagram_comparison_module<ModuleTraits>::
       Is_product_edge
     {
 
@@ -446,28 +448,22 @@ namespace SBL
       { 
 	assert((u1 == v1 || boost::edge(u1, v1, G1).second) && (u2 == v2 || boost::edge(u2, v2, G2).second));
 	assert(u1 != v1 || u2 != v2);
-	if(u1 == v1 || u2 == v2)
-	  return false;
-
 	typename Input_kernel::FT d1 = (u1 == v1) ? 0 : boost::get(boost::edge_weight, G1, boost::edge(u1, v1, G1).first);
 	typename Input_kernel::FT d2 = (u2 == v2) ? 0 : boost::get(boost::edge_weight, G2, boost::edge(u2, v2, G2).first);
-	if(d1 < d2)
-	  return d2 - d1 <= Is_product_edge::epsilon;
-	else
-	  return d1 - d2 <= Is_product_edge::epsilon;
+	return CGAL::abs(d2 - d1) <= Is_product_edge::epsilon;
       }   
 
       //! @} 
 
-    };//end struct Is_product_edge
+    };//end class Is_product_edge
 
     template<class ModuleTraits>
     typename T_Space_filling_model_shelling_diagram_comparison_module<ModuleTraits>::Input_kernel::FT
-    T_Space_filling_model_shelling_diagram_comparison_module<ModuleTraits>::Is_product_edge::epsilon = 0.00001;
+    T_Space_filling_model_shelling_diagram_comparison_module<ModuleTraits>::Is_product_edge::epsilon = 1;
 
     //! Geometric cost that compares the distances between particles within a shell with another shell (see section \ref sec-compatch-spec-geom-cmp of user manual).
     template<class ModuleTraits>
-    struct T_Space_filling_model_shelling_diagram_comparison_module<ModuleTraits>::
+    class T_Space_filling_model_shelling_diagram_comparison_module<ModuleTraits>::
       Get_geometric_cost
     {
 
@@ -501,7 +497,8 @@ namespace SBL
       }
 
       //! Morphing cost, that is the size of a maximum clique of the vertex product graph of distance matrices of the input shells.
-      FT operator()(Shell u, Shell v, const Graph& G1, const Graph& G2)const
+      template <class OutputIterator>
+      FT operator()(Shell u, Shell v, const Graph& G1, const Graph& G2, typename Input_kernel::FT& lmsd, OutputIterator out)const
       { 
 	//construct distances...
 	Distance_graph D1;
@@ -523,7 +520,7 @@ namespace SBL
 	    if(it != jt)
 	      { 
 		typename boost::graph_traits<Distance_graph>::edge_descriptor e = boost::add_edge(*it, *jt, D2).first;
-		boost::put(boost::edge_weight, D1, e, this->get_distance(D2[*it], D2[*jt]));
+		boost::put(boost::edge_weight, D2, e, this->get_distance(D2[*it], D2[*jt]));
 	      }
 
 	//construct the product graph
@@ -535,10 +532,51 @@ namespace SBL
 	Maximum_clique_finder finder;
 	finder(P, std::back_inserter(clique));
 
+	//computes the Lmsd from the clique
+	std::vector<typename Input_kernel::Point_3> particles_1;
+	std::vector<typename Input_kernel::Point_3> particles_2;
+	for(unsigned i = 0; i < clique.size(); i++)
+	  {
+	    *out = std::make_pair(D1[P[clique[i]].element_1], D2[P[clique[i]].element_2]);
+	    particles_1.push_back(typename Input_kernel::Point_3(D1[P[clique[i]].element_1].x(),
+								 D1[P[clique[i]].element_1].y(),
+								 D1[P[clique[i]].element_1].z()));
+	    particles_2.push_back(typename Input_kernel::Point_3(D2[P[clique[i]].element_2].x(),
+								 D2[P[clique[i]].element_2].y(),
+								 D2[P[clique[i]].element_2].z()));
+	  }
+	SBL::GT::T_Point_cloud_rigid_registration_3<typename Input_kernel::FT> registration;
+	std::vector<typename Input_kernel::FT> registered_particles_2;
+	registration(particles_1, particles_2, std::back_inserter(registered_particles_2));
+	
+	lmsd = 0;
+	
+	for(unsigned i = 0; i < clique.size(); i++)
+	  {
+	    typename Input_kernel::FT xx =  particles_1[i].x() - registered_particles_2[3*i];
+	    typename Input_kernel::FT yy =  particles_1[i].y() - registered_particles_2[3*i + 1];
+	    typename Input_kernel::FT zz =  particles_1[i].z() - registered_particles_2[3*i + 2];
+	    lmsd += xx*xx + yy*yy + zz*zz;
+	  }
+	
 	//return the number of particles not common to D1 and D2
 	assert(boost::num_vertices(D1) >= clique.size());
 	assert(boost::num_vertices(D2) >= clique.size());
 	return boost::num_vertices(D1) + boost::num_vertices(D2) - 2*clique.size();
+      }
+
+      //! Morphing cost, that is the size of a maximum clique of the vertex product graph of distance matrices of the input shells.
+      FT operator()(Shell u, Shell v, const Graph& G1, const Graph& G2, typename Input_kernel::FT& lmsd)const
+      {
+	std::vector<std::pair<Particle, Particle> > matches;
+	return Self::operator()(u, v, G1, G2, lmsd, std::back_inserter(matches));
+      }
+
+      //! Morphing cost, that is the size of a maximum clique of the vertex product graph of distance matrices of the input shells.
+      FT operator()(Shell u, Shell v, const Graph& G1, const Graph& G2)const
+      {
+	typename Input_kernel::FT lmsd;
+	return Self::operator()(u, v, G1, G2, lmsd);
       }
 
       //! @} 
@@ -548,12 +586,18 @@ namespace SBL
     private:
 
       //! Euclidean distance between two particles.
-      typename Input_kernel::FT get_distance(const Particle& p1, const Particle& p2)const
+      typename Input_kernel::FT get_squared_distance(const Particle& p1, const Particle& p2)const
       { 
 	typename Input_kernel::FT x = p1.x() - p2.x();
 	typename Input_kernel::FT y = p1.y() - p2.y();
 	typename Input_kernel::FT z = p1.z() - p2.z();
-	return CGAL::sqrt(x*x + y*y + z*z);
+	return x*x + y*y + z*z;
+      }
+
+      //! Euclidean distance between two particles.
+      typename Input_kernel::FT get_distance(const Particle& p1, const Particle& p2)const
+      {
+	return CGAL::sqrt(this->get_squared_distance(p1, p2));
       }
 
     public:
@@ -572,11 +616,11 @@ namespace SBL
 
       //! @} 
     
-    };//end struct  Get_geometric_cost
+    };//end class  Get_geometric_cost
 
     //! Wrapper for the cost allowing to switch between topological and geometric cost (see section \ref sec-compatch-goals of user manual).
     template<class ModuleTraits>
-    struct T_Space_filling_model_shelling_diagram_comparison_module<ModuleTraits>::
+    class T_Space_filling_model_shelling_diagram_comparison_module<ModuleTraits>::
       Get_cost
     {
 
@@ -640,14 +684,14 @@ namespace SBL
 
       //! @}
 
-    };//end struct Get_cost
+    };//end class Get_cost
 
     template<class ModuleTraits>
     char T_Space_filling_model_shelling_diagram_comparison_module<ModuleTraits>::Get_cost::mode = 't';
 
     //! Serialized data structure for the Edit_unit_path.
     template<class ModuleTraits>
-    struct T_Space_filling_model_shelling_diagram_comparison_module<ModuleTraits>::
+    class T_Space_filling_model_shelling_diagram_comparison_module<ModuleTraits>::
       Serialized_edit_unit_path
     {
 
@@ -690,7 +734,7 @@ namespace SBL
       inline void serialize(Archive& ar, const unsigned version)
       {
 	std::string type;
-	switch(this->m_path.get<0>())
+	switch(boost::get<0>(this->m_path))
 	  {
 	  case Ordered_forest_edit_distance::NULL_EDITION :
 	    assert(false);
@@ -707,22 +751,22 @@ namespace SBL
 	  }
 
 	ar & boost::serialization::make_nvp("type", type);
-	if(this->m_path.get<0>() != Ordered_forest_edit_distance::INSERTION)
+	if(boost::get<0>(this->m_path) != Ordered_forest_edit_distance::INSERTION)
 	  {
-	    std::list<Particle> particles_A(this->m_forest_A->cells_begin(this->m_path.get<1>()), this->m_forest_A->cells_end(this->m_path.get<1>()));
+	    std::list<Particle> particles_A(this->m_forest_A->cells_begin(boost::get<1>(this->m_path)), this->m_forest_A->cells_end(boost::get<1>(this->m_path)));
 	    ar & boost::serialization::make_nvp("source", particles_A);
 	  }
-	if(this->m_path.get<0>() != Ordered_forest_edit_distance::DELETION)
+	if(boost::get<0>(this->m_path) != Ordered_forest_edit_distance::DELETION)
 	  {
-	    std::list<Particle> particles_B(this->m_forest_B->cells_begin(this->m_path.get<2>()), this->m_forest_B->cells_end(this->m_path.get<2>()));
+	    std::list<Particle> particles_B(this->m_forest_B->cells_begin(boost::get<2>(this->m_path)), this->m_forest_B->cells_end(boost::get<2>(this->m_path)));
 	    ar & boost::serialization::make_nvp("target", particles_B);
 	  }
-	ar & boost::serialization::make_nvp("cost", this->m_path.get<3>());
+	ar & boost::serialization::make_nvp("cost", boost::get<3>(this->m_path));
       }    
 
       //! @}
 
-    };//end struct Serialized_edit_unit_path
+    };//end class Serialized_edit_unit_path
 
     template<class ModuleTraits>
     const typename T_Space_filling_model_shelling_diagram_comparison_module<ModuleTraits>::Atom_shelling_forest*
@@ -815,8 +859,8 @@ namespace SBL
       unsigned nb_del = 0;
       for(unsigned i = 0; i < this->m_path.size(); i++)
 	{
-	  cost += this->m_path[i].get<3>();
-	  switch(this->m_path[i].get<0>())
+	  cost += boost::get<3>(this->m_path[i]);
+	  switch(boost::get<0>(this->m_path[i]))
 	    {
 	    case Ordered_forest_edit_distance::MORPHING  : nb_morph++; break;
 	    case Ordered_forest_edit_distance::INSERTION : nb_ins++; break;
@@ -840,6 +884,65 @@ namespace SBL
       out << "-- -- " << nb_ins << " insertions" << std::endl;
       out << "-- -- " << nb_del << " deletions" << std::endl;
 
+      if(Get_cost::mode == 'g')
+	{
+	  out << "-- (#particles in source, #particles in target, #aligned particles, lRMSD) per match:" << std::endl;
+	  FT total_number_of_aligned_particles = 0;
+	  FT total_number_of_cells_source = 0;
+	  FT total_number_of_cells_target = 0;
+	  std::vector<std::pair<Particle, Particle> > matches;
+	  for(unsigned i = 0; i < this->m_path.size(); i++)
+	    if(boost::get<0>(this->m_path[i]) == Ordered_forest_edit_distance::MORPHING)
+	      {
+		FT number_of_aligned_particles = (this->m_source->get_number_of_cells_in_shell(boost::get<1>(this->m_path[i])) + this->m_target->get_number_of_cells_in_shell(boost::get<2>(this->m_path[i])) - boost::get<3>(this->m_path[i]))/2;
+		total_number_of_aligned_particles += number_of_aligned_particles;
+		typename Input_kernel::FT lmsd = 0;
+		Get_geometric_cost()(boost::get<1>(this->m_path[i]), boost::get<2>(this->m_path[i]), this->m_source->get_graph(), this->m_target->get_graph(), lmsd, std::back_inserter(matches));
+		total_number_of_cells_source += this->m_source->get_number_of_cells_in_shell(boost::get<1>(this->m_path[i]));
+		total_number_of_cells_target += this->m_target->get_number_of_cells_in_shell(boost::get<2>(this->m_path[i]));
+		out << "-- -- (" << this->m_source->get_number_of_cells_in_shell(boost::get<1>(this->m_path[i])) << ", "
+		    << this->m_target->get_number_of_cells_in_shell(boost::get<2>(this->m_path[i])) << ", "
+		    << number_of_aligned_particles << ", " << CGAL::sqrt(lmsd/number_of_aligned_particles) << ")" << std::endl;
+	      }
+	    else if(boost::get<0>(this->m_path[i]) == Ordered_forest_edit_distance::DELETION)
+	      {
+		total_number_of_cells_source += this->m_source->get_number_of_cells_in_shell(boost::get<1>(this->m_path[i]));
+	      }
+	    else if(boost::get<0>(this->m_path[i]) == Ordered_forest_edit_distance::INSERTION)
+	      {
+		total_number_of_cells_target += this->m_target->get_number_of_cells_in_shell(boost::get<2>(this->m_path[i]));
+	      }
+
+	//computes the Lmsd from the clique
+	  std::vector<typename Input_kernel::Point_3> particles_1;
+	  std::vector<typename Input_kernel::Point_3> particles_2;
+	  for(unsigned i = 0; i < matches.size(); i++)
+	    {
+	      particles_1.push_back(typename Input_kernel::Point_3(matches[i].first.x(),
+								   matches[i].first.y(),
+								   matches[i].first.z()));
+	      particles_2.push_back(typename Input_kernel::Point_3(matches[i].second.x(),
+								   matches[i].second.y(),
+								   matches[i].second.z()));
+	    }
+	  SBL::GT::T_Point_cloud_rigid_registration_3<typename Input_kernel::FT> registration;
+	  std::vector<typename Input_kernel::FT> registered_particles_2;
+	  registration(particles_1, particles_2, std::back_inserter(registered_particles_2));
+	
+	  typename Input_kernel::FT total_lmsd = 0;	
+	  for(unsigned i = 0; i < matches.size(); i++)
+	    {
+	      typename Input_kernel::FT xx =  particles_1[i].x() - registered_particles_2[3*i];
+	      typename Input_kernel::FT yy =  particles_1[i].y() - registered_particles_2[3*i + 1];
+	      typename Input_kernel::FT zz =  particles_1[i].z() - registered_particles_2[3*i + 2];
+	      total_lmsd += xx*xx + yy*yy + zz*zz;
+	    }
+	  
+	  out << "-- -- Total: (" << total_number_of_cells_source << ", "
+	      << total_number_of_cells_target << ", "
+	      << total_number_of_aligned_particles << ", " << CGAL::sqrt(total_lmsd/total_number_of_aligned_particles) << ")" << std::endl;
+	}
+
     }
 
     template<class ModuleTraits>
@@ -855,7 +958,7 @@ namespace SBL
     T_Space_filling_model_shelling_diagram_comparison_module<ModuleTraits>::
     get_name(void)const
     {
-      return "SBL::Modules::T_Space_filling_model_shelling_diagram_comparison_module";
+      return "Space_filling_model_shelling_diagram_comparison";
     }
 
     template<class ModuleTraits>
@@ -971,12 +1074,12 @@ namespace SBL
       out << "}" << std::endl;
 
       for(unsigned i = 0; i < this->m_path.size(); i++)
-	if(this->m_path[i].get<0>() == Ordered_forest_edit_distance::MORPHING)
+	if(boost::get<0>(this->m_path[i]) == Ordered_forest_edit_distance::MORPHING)
 	  {
-	    out << "U" << to_indices_A[this->m_path[i].get<1>()] << " -> "
-		<< "V" << to_indices_B[this->m_path[i].get<2>()] 
+	    out << "U" << to_indices_A[boost::get<1>(this->m_path[i])] << " -> "
+		<< "V" << to_indices_B[boost::get<2>(this->m_path[i])] 
 		<< "[constraint=false, style=dashed, label=\""
-		<< this->m_path[i].get<3>() << "\"]" << std::endl;
+		<< boost::get<3>(this->m_path[i]) << "\"]" << std::endl;
 	  }
       
       out << "}" << std::endl;

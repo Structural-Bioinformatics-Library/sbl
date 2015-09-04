@@ -32,7 +32,7 @@ int main(int argc, char *argv[])
 	    << Extension::Is_counter_clockwise_oriented()(S_1, S_2, S_3, p_ref_1)
 	    << " == "
 	    << Extension::Is_counter_clockwise_oriented()(S_2, S_1, S_3, p_ref_2)
-	    << std::endl;
+	    << std::endl;  
 
   return 0;
 }

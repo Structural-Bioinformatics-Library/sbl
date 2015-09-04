@@ -30,8 +30,8 @@
 #include <utility>
 #endif
 
-#ifndef _SBL_IO_DISCONNECTIVITY_FOREST_DRAWER_EPS_HPP_
-#include <SBL/IO/Disconnectivity_forest_drawer_eps.hpp>
+#ifndef _SBL_IO_DISCONNECTIVITY_FOREST_VIEWER_EPS_HPP_
+#include <SBL/IO/Disconnectivity_forest_viewer_eps.hpp>
 #endif
 
 #ifndef _SBL_IO_DISCONNECTIVITY_FOREST_EMBEDDER_HPP_
@@ -40,12 +40,12 @@
 
 //List of classes
 template <class NumberType, class IndexType, template <class G> class TDisconnectivityForestEmbedder,
-	  template <class G, class DisconnectivityForestEmbedder> class TDisconnectivityForestDrawer>
+	  template <class G, class DisconnectivityForestEmbedder> class TDisconnectivityForestViewer>
 struct T_Persistence_diagram_traits;
 
 template <class NumberType, class IndexType,
 	  template <class G> class TDisconnectivityForestEmbedder = SBL::IO::T_Disconnectivity_forest_embedder,
-	  template <class G, class DisconnectivityForestEmbedder> class TDisconnectivityForestDrawer = SBL::IO::T_Disconnectivity_forest_drawer_eps>
+	  template <class G, class DisconnectivityForestEmbedder> class TDisconnectivityForestViewer = SBL::IO::T_Disconnectivity_forest_viewer_eps>
 struct T_Persistence_diagram_traits
 {
 
@@ -68,8 +68,8 @@ struct T_Persistence_diagram_traits
 
   typedef TDisconnectivityForestEmbedder<Simplified_graph>                   Disconnectivity_forest_embedder;
 
-  typedef TDisconnectivityForestDrawer<Simplified_graph, 
-				       Disconnectivity_forest_embedder>      Disconnectivity_forest_drawer;
+  typedef TDisconnectivityForestViewer<Simplified_graph, 
+				       Disconnectivity_forest_embedder>      Disconnectivity_forest_viewer;
 
 };//end Persistence_diagram_traits
 

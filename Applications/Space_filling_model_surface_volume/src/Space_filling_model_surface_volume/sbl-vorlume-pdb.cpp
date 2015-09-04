@@ -1,51 +1,43 @@
-//! \sbl_add_executable_to_Applications{sbl-vorlume-pdb.exe, Computes the volume of a molecular complex from a PDB file, Space_filling_model_surface_volume}
+//! \sbl_add_program_to_Applications{sbl-vorlume-pdb.exe, Computes the volume of a molecular complex from a PDB file, Space_filling_model_surface_volume}
 
-
-#include <SBL/Models/Default_annotated_atom_traits.hpp>
+#include <SBL/Models/Atom_with_flat_info_and_annotations_traits.hpp>
 #include <SBL/Models/PDB_file_loader.hpp>
-#include <SBL/Models/Particle_annotator_collector.hpp>
-#include <SBL/Models/Radius_annotator_for_particles_with_annotated_name.hpp>
-#include <SBL/Models/Name_annotator_for_atoms.hpp>
-
-#include <SBL/CSB/Alpha_complex_of_molecular_model.hpp>
-#include <SBL/IO/Alpha_complex_of_molecular_model_molecular_draw.hpp>
-
 #include "Space_filling_model_surface_volume_traits.hpp"
 #include "Space_filling_model_surface_volume_workflow.hpp"
 
-typedef SBL::Models::Default_annotated_atom_with_epick_traits             Particle_traits;
-typedef SBL::Models::T_PDB_file_loader<Particle_traits::Molecular_system> File_loader;
-typedef SBL::Models::T_Name_annotator_for_atoms<>                         Name_annotator;
-typedef SBL::Models::T_Radius_annotator_for_particles_with_annotated_name
-<Particle_traits::FT>                                                     Radius_annotator;
-typedef SBL::Models::T_Particle_annotator_collector
-<Name_annotator, Radius_annotator>                                        Annotations_loader;
+//! [models-definition]
+//! [annotators]
+typedef SBL::Models::T_Atom_with_flat_info_and_annotations_traits<>                 Particle_traits;
+typedef Particle_traits::Annotator_default                                          Particle_annotator;
+//! [annotators]
 
-typedef SBL::CSB::T_Alpha_complex_of_molecular_model<Particle_traits>     Alpha_complex;
+typedef SBL::Models::T_PDB_file_loader<Particle_traits::Molecular_system>           Molecular_geometry_loader;
 
-struct Alpha_complex_input_builder 
+typedef std::vector<Particle_traits::Particle_type>                        Particles_container;
+
+class Particles_builder
 {
-  template <class AlphaComplexModule>
-  void operator()(File_loader& loader, AlphaComplexModule& module)
+public:
+  template <class OutputIterator>
+  OutputIterator operator()(Molecular_geometry_loader& loader, OutputIterator out)const
   {
-    assert(loader.get_data().has_model(loader.get_model_number()));
-    Particle_traits::Default_atoms_builder()(loader.get_data().get_model(loader.get_model_number()), 
-					     std::back_inserter(module.get_particles()));
-    module.get_triangulation().set_added_radius(loader.get_radius_of_water_probe());    
+    return typename Particle_traits::Atom_with_flat_infos_builder()(loader.get_geometric_model(), out);
   }
-
 };
+//! [models-definition]
 
-typedef T_Space_filling_model_surface_volume_traits<File_loader, Annotations_loader, 
-						    Particle_traits::Particle_base, 
-						    Alpha_complex, Alpha_complex_input_builder>  Traits;
-//hierarchical used for skipping useless info on particles in the xml file
+
+typedef T_Space_filling_model_surface_volume_traits<Particle_traits, Molecular_geometry_loader, 
+						    Particle_annotator,  Particles_container,
+						    Particles_builder>                         Traits;
+//multiple archives used for skipping useless info on particles in the xml file
+//typedef T_Space_filling_model_surface_volume_workflow<Traits>                                  Workflow;
 typedef T_Space_filling_model_surface_volume_workflow
-<Traits, SBL::IO::T_Hierarchical_serialization_xml_oarchive<Alpha_complex::Vertex> >             Workflow;
+<Traits, SBL::IO::T_Multiple_archives_serialization_xml_oarchive<Traits::Alpha_complex::Vertex> >   Workflow;
 
 int main(int argc, char *argv[])
 {
-  Workflow workflow("sbl-vorlume-pdb", "This executable takes as input a PDB file.");
+  Workflow workflow("sbl-vorlume-pdb", "This program takes as input a PDB file.");
   workflow.start(argc, argv);
 
   return 0;

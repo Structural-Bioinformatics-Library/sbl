@@ -44,8 +44,8 @@
    \li boost/serialization
 */
 
-#ifndef _SBL_MODULES_LOADER_BASE_HPP_
-#include <SBL/Modules/Loader_base.hpp>
+#ifndef _SBL_IO_LOADER_BASE_HPP_
+#include <SBL/IO/Loader_base.hpp>
 #endif
 
 #ifndef _BOOST_FILESYSTEM_HPP_
@@ -75,62 +75,43 @@ namespace SBL
 
 
     //List of classes
-    struct No_particle_annotator;
+    class No_particle_annotator;
 
     /**
-       \sbl_add_package_internal_class{ParticleAnnotator,
-   
-       \struct No_particle_annotator
-
-       \brief Annotator that does nnot do anything.
+       \sbl_add_package_internal_class{ParticleAnnotator, 
+       \class No_particle_annotator
+       \brief Annotator that does not do anything.
        }
     */
-    struct No_particle_annotator : public SBL::Modules::Loader_base
+    /**[concept-particle-annotator]*/
+    class No_particle_annotator : public SBL::IO::Loader_base
     {
 
     public:
 
-      typedef No_particle_annotator      Self;
+      typedef No_particle_annotator Self;
 
-      typedef SBL::Modules::Loader_base  Base;
+      typedef SBL::IO::Loader_base  Base;
 
-    public:
+      //Requirements from the loader base
 
-      inline No_particle_annotator(void)
-	: Base()
-      {
-      }
+      inline bool check_options(std::string& message)const{return true;}
 
-      inline ~No_particle_annotator(void)
-      {
-      }
+      inline std::string get_output_prefix(void)const{return "";}
 
-      inline bool check_options(std::string& message)const
-      {
-	return true;
-      }
+      inline bool load(bool verbose, std::ostream& out){return true;}
 
-      inline std::string get_output_prefix(void)const
-      {
-	return "";
-      }
+      inline std::string get_name(void)const{return "SBL::Models::No_particle_annotator";}
 
-      inline bool load(bool verbose, std::ostream& out)
-      {
-	return true;
-      }
+      //Functor: takes a particle as input and do nothing
 
-      inline std::string get_name(void)const
-      { 
-	return "SBL::Models::No_particle_annotator";
-      }
+      template <class Particle> inline void operator()(Particle& p)const{}
 
-      template <class Particle>
-      void operator()(Particle& p)const
-      {
-      }
+      //Get annotator: this annotator should never been accessed: return always NULL
 
+      inline Base* get_annotator(const std::string& name){return NULL;}
     };
+    /**[concept-particle-annotator]*/
 
   }//end namespace Models
 

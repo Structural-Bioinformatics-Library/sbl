@@ -187,8 +187,8 @@ namespace SBL
 
       template <class InputIterator>
       inline T_Greedy_selection_incremental(InputIterator begin, InputIterator end,
-					    GetWeightOfArrangement* get_weight,
-					    GetOverlappingArrangements* get_overlap);
+					    GetWeightOfArrangement* get_weight = NULL,
+					    GetOverlappingArrangements* get_overlap = NULL);
 
       inline ~T_Greedy_selection_incremental(void);
 
@@ -379,8 +379,8 @@ namespace SBL
     template <class InputIterator>
     T_Greedy_selection_incremental<Arrangement, GetWeightOfArrangement, GetOverlappingArrangements>::
     T_Greedy_selection_incremental(InputIterator begin, InputIterator end, 
-				   GetWeightOfArrangement* get_weight = NULL, 
-				   GetOverlappingArrangements* get_overlap = NULL)
+				   GetWeightOfArrangement* get_weight, 
+				   GetOverlappingArrangements* get_overlap)
       : m_get_weight((get_weight == NULL) ? new GetWeightOfArrangement() : get_weight),
 	m_get_overlap((get_overlap == NULL) ? new GetOverlappingArrangements(begin, end) : get_overlap),
       m_is_internal_get_weight(get_weight == NULL),

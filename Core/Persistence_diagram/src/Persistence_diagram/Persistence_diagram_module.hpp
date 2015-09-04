@@ -52,8 +52,8 @@
 #include <SBL/CADS/Disconnectivity_forest_with_persistence_traits.hpp>
 #endif
 
-#ifndef _SBL_IO_PERSISTENCE_DIAGRAM_DRAWER_EPS_HPP_
-#include <SBL/IO/Persistence_diagram_drawer_eps.hpp>
+#ifndef _SBL_IO_PERSISTENCE_DIAGRAM_VIEWER_EPS_HPP_
+#include <SBL/IO/Persistence_diagram_viewer_eps.hpp>
 #endif
 
 #ifndef _SBL_MODULES_MODULE_BASE_HPP_
@@ -79,7 +79,7 @@ namespace SBL
        \sbl_add_package_main_class{Persistence_diagram, T_Persistence_diagram_module,
        Application's module for building the alpha-complex of a molecular model.,
 
-       \tparam ModuleTraits Traits class for the module (see \sbl_ref_user_manual{Persistence_diagram} user's manual).
+       \tparam ModuleTraits Traits class for the module (see \sbl_ref_user_manual{Persistence_diagram} user manual).
 
        \tparam ModuleInput should define weighted_edges_begin and weighted_edges_end
        }
@@ -116,7 +116,7 @@ namespace SBL
 
       typedef typename ModuleTraits::Disconnectivity_forest_embedder Disconnectivity_forest_embedder;
 
-      typedef typename ModuleTraits::Disconnectivity_forest_drawer   Disconnectivity_forest_drawer;
+      typedef typename ModuleTraits::Disconnectivity_forest_viewer   Disconnectivity_forest_viewer;
       
       //! @}
       //! \name Internal Types
@@ -488,9 +488,9 @@ namespace SBL
       std::vector<std::pair<FT, FT> > persistences;
       Disconnectivity_forest_traits::get_finite_persistence_intervals(this->m_forest, std::back_inserter(persistences));
 
-      SBL::IO::Persistence_diagram_drawer_eps drawer;
+      SBL::IO::Persistence_diagram_viewer_eps viewer;
       std::ofstream out((prefix + "_persistences.eps").c_str());
-      drawer(persistences.begin(), persistences.end(), out);
+      viewer(persistences.begin(), persistences.end(), out);
       out.close();
 
       std::ofstream out2((prefix + "_persistences.txt").c_str());
@@ -508,9 +508,9 @@ namespace SBL
       Disconnectivity_forest_traits::copy(this->m_forest, G, 0, std::back_inserter(vertices_map));
       
       Disconnectivity_forest_embedder embedder(G);
-      Disconnectivity_forest_drawer drawer_dt(embedder, out4);
+      Disconnectivity_forest_viewer viewer_dt(embedder, out4);
       for(typename boost::graph_traits<Simplified_graph>::edge_iterator it = boost::edges(G).first; it != boost::edges(G).second; it++)
-	drawer_dt(boost::source(*it, G), boost::target(*it, G), G);
+	viewer_dt(boost::source(*it, G), boost::target(*it, G), G);
 
       out4.close();
       

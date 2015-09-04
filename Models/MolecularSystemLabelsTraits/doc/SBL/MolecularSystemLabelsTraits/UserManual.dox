@@ -1,5 +1,5 @@
 /**
-\sbl_new_Models_package{MolecularSystemLabelsTraits, F. Cazals and T. Dreyfus, Concept representing the labels of a molecular system}
+\sbl_new_Models_package{MolecularSystemLabelsTraits, F. Cazals and T. Dreyfus, Concept defining labels to identify particles in a molecular system associated to a molecular structure}
 */
 /**
 \sbl_start_package_user_manual{MolecularSystemLabelsTraits}
@@ -9,41 +9,27 @@
 
 \tableofcontents
 
-\sbl_begin{blue}
-Important Note about hetero atoms: When dealing with hetero
-atoms, these ones may be associated to a chain. If the chain is
-associated to a partner, these hetero atoms will be also associated to
-this partner.
-\sbl_end{blue}
+\section sec-MolecularSystemLabelsTraits-introduction  Introduction
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 
-\section mol-system-label-traits-intro Introduction
+This package defines a C++ concept to perform a hierarchical
+   decomposition of a molecular structure (see section \ref
+   def-molecular-structure) into molecular systems (see section \ref
+   def-molecular-system).  The primary goal of such decompositions is
+   to study interfaces--see the application
+   \sbl_ref_package{Space_filling_model_interface}.
 
-   This package aims to define a concept for a hierarchical
-   decomposition of a molecular system.
 
-   Let \f$L\f$ be a list of labels, defined as the union of three lists,
-   respectively called the list of partners' (\f$L_P\f$) / mediators'
-   (\f$L_M\f$) / extra (\f$L_X\f$) labels: \f$ L = L_P \cup L_M \cup L_X \f$.
+We assume a list \sbl_eql{ L = L_P \cup L_M \cup L_X } of labels meant
+to tag the particles, defined as the union of three lists:
 
-   We assume that the labels in each of these three lists correspond to
-   the vertices of rooted trees in a forest. The leaves of these trees are
-   called <b>primitive labels</b>, and the internal vertices are called
-   <b>hierarchical labels</b>. The set of all primitive labels is denoted
-   \f$P\f$, and given a label \f$l\f$, the set of primitive labels in the
-   sub-tree rooted at \f$l\f$ is denoted \f$P(l)\f$. Note that if \f$l\f$
-   is a primitive label, then \f$P(l)=\{l\}\f$.
+\li \sbl_eql{L_P} the list of partners,
+\li \sbl_eql{L_M} the list of mediators,
+\li  \sbl_eql{L_X} the list of  extra partners.
 
-   \sbl_begin{blue}
-    Given the list of particles of a molecular system \f$ \cal
-   B \f$, \f$P\f$ induces a unique partition of \f$ \cal B \f$. The
-   restriction \f$ {\cal B}[l]\f$ of \f$ \cal B \f$ to the label
-   \f$l\f$, is the set of particles within \f$ \cal B \f$ having
-   \f$l\f$ as label.
-   \sbl_end{blue}	
 
-   The semantics associated with the three aforementioned lists of
-   labels is the following:
+The semantics associated with these lists of labels is the following:
 
    \li the <b>partners' labels</b>: these labels identify all the
    particles involved in molecular interfaces of interest.
@@ -52,8 +38,27 @@ this partner.
    particles sandwiched in-between two particles
    whose labels are partners' labels.
 
-   \li the <b>extra labels</b>: these labels identify all the
-   remaining particles (ions, metabolites, etc).
+   \li the <b>extra partners' labels</b> (extra for short): these
+   labels identify all the remaining particles (ions, metabolites,
+   etc).
+
+
+
+We assume that the labels in each of these three lists correspond to
+   the vertices of rooted trees in a forest. The leaves of these trees are
+   called <b>primitive labels</b>, and the internal vertices are called
+   <b>hierarchical labels</b>. The set of all primitive labels is denoted
+   \sbl_eql{P}, and given a label \sbl_eql{l}, the set of primitive labels in the
+   sub-tree rooted at \sbl_eql{l} is denoted \sbl_eql{P(l)}. Note that if \sbl_eql{l}
+   is a primitive label, then \sbl_eql{P(l)=\{l\}}.
+
+Given the list of particles of a molecular structure \sbl_eql{ \cal B }, the
+primitive labels \sbl_eql{P} induce a partition of \sbl_eql{ \cal B }. The
+restriction \sbl_eql{ {\cal B}[l]} of \sbl_eql{ \cal B } to the label \sbl_eql{l}
+consists of the set of particles within \sbl_eql{ \cal B } having \sbl_eql{l}
+as label.
+
+
 
    Note that abusing terminology, we may use partner and mediator to
    refer either to the labels or the systems associated to these labels.
@@ -63,34 +68,40 @@ this partner.
    the <b>partners' forest</b>, and the one associated to the
    mediators is called the <b>mediators' forest</b>.
 
-   \sbl_begin{example}
-   The simple case corresponds to a protein-protein
-   complex, with the partners' forest reduced to two trees, each
-   reduced to its root, which defines a primitive label.
+   \sbl_begin{example} The simplest case corresponds to a
+   protein-protein complex, with the partners' forest reduced to two
+   trees, each reduced to its root, which defines a primitive label --
+   see Fig. \sbl_ref{fig-example-labels-forest} (Left).
    \sbl_end{example}
 
-   \n
-
-   \sbl_begin{example}
-   An antibody (or immunoglobulin or IG) is a
-   molecule from the immune system coming in several isotypes, see the <a
-   HREF="http://en.wikipedia.org/wiki/Antibody"> Wikipedia Antibody </a>
-   page.  Consider an antibody whose isotype is IgD or IgE or IgG --- the
-   IG involves one monomer of two heavy and two light chains, and assume
+   \sbl_begin{example} An antibody (or immunoglobulin or IG) is a
+   molecule from the immune system coming in several isotypes, see the
+   <a HREF="http://en.wikipedia.org/wiki/Antibody"> Wikipedia Antibody
+   </a> page.  Consider an antibody whose isotype is IgG--the IG
+   involves one monomer of two heavy and two light chains, and assume
    this IG makes up an IG - Ag complex.  Such a complex can be modeled
-   with two partners' labels, that of the receptor (the IG) and that of
-   the ligand (the Ag). Moreover, the partner label for the IG can be
-   modeled in a hierarchical fashion: the IG has two fragment antigen
-   binding (FAB) regions, each involving one heavy and one light
-   chain. This results in a partners' forest with five primitive labels
-   (the Ag, the two heavy chains and the two light chains of IG), and
-   three hierarchical labels (the two FAB regions and the IG itself).\n
-   Note that the decomposition can even be refined, since the variable
+   with two partners' labels, that of the receptor (the IG) and that
+   of the ligand (the Ag). Moreover, the partner label for the IG can
+   be modeled in a hierarchical fashion: the IG has two fragment
+   antigen binding (FAB) regions, each involving one heavy and one
+   light chain. This results in a partners' forest with five primitive
+   labels (the Ag, the two heavy chains and the two light chains of
+   IG), and three hierarchical labels (the two FAB regions and the IG
+   itself) -- see Fig. \sbl_ref{fig-example-labels-forest} (Right).\n Note
+   that the decomposition can even be refined, since the variable
    domain of each chain can be decomposed into three complementarity
    determining regions (CDR) flanked by four framework regions.
    \sbl_end{example}
 
-   \n
+\sbl_begin_fig{label_forest_examples.jpg, Examples of Labels' Forest : ABW and IGAgW, fig-example-labels-forest}
+Partners' and Mediators' labels forest in two cases: (Left) a binary
+complex (partners A and B) mediated by water molecules (W), and
+(Right) a immunoglobulin (IG)/ antigen (Ag) complex mediated by water
+molecules (W).
+\sbl_end_fig
+
+\sbl_comment{
+\fc{I am not sure this remark helps}
 
    \sbl_begin{remark}
    Consider the situation where the mediators' forest is
@@ -98,87 +109,298 @@ this partner.
    root of all the mediators' trees, allowing to aggregate all the
    mediators.
    \sbl_end{remark}
+   }
 
-\section mol-system-label-traits-requirements Requirements
+\section sec-MolecularSystemLabelsTraits-user Using existing SBL Models in Existing Applications
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-Conceptually, one may see a set of labels as a directed graph --
-possibly not connected, representing the systems label forest of this
-set.
+From the user standpoint, using  programs  resorting to
+models of \sbl_ref_package{MolecularSystemLabelsTraits} has two implications:
 
-The MolecularSystemLabelsTraits concept defines all the requirements
-  common to a system's labels forest. These requirements are:
+\li (i) the models used by these programs represent different
+molecular systems. The simplest case is that of a binary complex,
+e.g. an antibody/antigen system. Thus, the calculations carried out
+and the corresponding output depend on the specification used -- see
+example in section
+\sbl_ref{sec-MolecularSystemLabelsTraits-user-intervor} .
 
-  \li the <em> Label </em> type: it enumerates all the
+\li (ii) the models may require different user specifications. For
+example, for a binary complex involving proteins, the user needs to
+specify which polypeptide chains define each partner.  Such
+specification is typically passed through the command line of the
+program (see e.g. sections \ref
+sec-MolecularSystemLabelsTraits-user-intervor).  If on the other hand
+the specification is more complex, e.g. the decomposition of a
+polypeptide chain into domains, a file may be used to pass it.
+
+To ease things, when an application involves programs resorting to
+different models of \sbl_ref_package{MolecularSystemLabelsTraits}, the
+name of each program contains a keyword identifying the type of
+partners and mediators (if any) (see section \ref
+sec-MolecularSystemLabelsTraits-user-intervor).
+
+When the name of the program contains the keyword "domain", the model
+is SBL::Models::Domain_labels_traits. This model requires the user to
+specify a file describing the decomposition of the input polypeptide
+chains into their domains.  A complete description of this
+specification file can be found in the reference manual of
+SBL::Models::Domain_labels_traits (see section \ref
+sec-MolecularSystemLabelsTraits-user-bif).
+
+\subsection sec-MolecularSystemLabelsTraits-user-intervor Example 1: Intervor
+
+The application \sbl_ref_package{Space_filling_model_interface}
+provides methods to study interfaces between partners of a molecular
+structure. Different strategies to define these partners yield
+different programs using different models of
+\sbl_ref_package{MolecularSystemLabelsTraits} :
+
+\li \latex{\intervorEABW} : a program studying interfaces between two
+partners, called A and B for convenience, in the molecular
+structure. Defining which chains of the molecular structure define A
+or B is done using the command-line option <em>--partners </em> twice:
+the first occurrence lists the chains in A, the second occurrence
+lists the chains in B. The program produces an XML archive
+containing information and statistics on the different interfaces
+between A and B, including the mediated interfaces.
+
+\li \latex{\intervorEIGAGW} : a program studying interfaces in an
+ antibody - antigen complex, the antibody consisting of two heavy and
+ light chains. Defining which are the chains of the antigen, and the
+ light and heavy chains of the antibody, is done using the
+ command-line options <em>--ag</em>, <em>--igL</em> and
+ <em>--igH</em>.  The program produces an XML archive for each pair of
+ partner's labels that have no common ancestor, each XML archive
+ containing information and statistics on the different interfaces
+ between the corresponding partner's labels, including the mediated
+ interfaces.
+
+Note that in the name of both programs, the letter \eql{W} means that
+the inter-facial water is used for mediating contacts between two
+partners.
+
+\subsection sec-MolecularSystemLabelsTraits-user-bif Example 2: Binary Interface Finder (BIF)
+
+The application \sbl_ref_package{Space_filling_model_interface_finder}
+finds possible interfaces in a molecular structure, producing a graph
+with one vertex per primitive partner, and an edge connecting
+two primitive partners sharing an interface. Two programs use
+two different models of \sbl_ref_package{MolecularSystemLabelsTraits},
+so as to specify the notion of partner:
+
+\li \latex{\bifEC}: each chain is a partner in the molecular structure. In
+this case, there is no command-line option, since all the information
+is contained in the input PDB file.
+
+\li \latex{\bifED}: the partners are defined by group of chains, each of them
+possibly decomposed by domains. In this case, the user has to specify
+how to group the chains, and how to decompose the desired chains into
+domains. This is done with a specification file passed with the
+command-line option <em>--domain-labels</em>, as described in the
+reference manual of the class
+SBL::Models::Domain_label_traits. 
+
+Here is an example of such a specification file for decomposing the
+immunoglobulin / antigen complex 1a2y (IMGT version) by
+complementarity determining regions (CDR):
+
+\li (i) by creating a template of decomposition of chains (keyword <em>domains-template-begin</em>)
+
+\li (ii) by enumerating the chains of the molecular structure,
+specifying if necessary the template they are following (keyword
+<em>chains-enumeration-begin</em>)
+
+\li (iii) by grouping the chains hierarchically (keyword
+<em>chains-hierarchy-begin</em>)
+
+\include "../demos/data/1a2y-imgt-cdrs.txt"
+
+\sbl_begin{comment}
+Note that grouping the chains hierarchically is not necessary for the
+program \latex{\bifED} since it uses only primitive partners. However,
+other programs may use this hierarchy, as for example \latex{\intervorEDW}.
+\sbl_end{comment}
+
+\section sec-MolecularSystemLabelsTraits-developer Using existing SBL Models to Develop New Applications
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+In this section, the existing models of
+\sbl_ref_package{MolecularSystemLabelsTraits} are discussed. These
+models are divided into two groups: the models that are typically used
+for partners and those used for mediators.
+There is also one model for representing extra
+particles, namely SBL::Models::Extra_labels_traits, that provides one
+label "X" for all extra particles. We also discuss how to combine
+specifications for partner, mediators and extra partners.
+
+\subsection sec-MolecularSystemLabelsTraits-developer-partners Partner Labels Traits
+
+The provided models of \sbl_ref_package{MolecularSystemLabelsTraits} are:
+
+\li SBL::Models::One_label_traits: defines a unique partner that is
+the whole molecular structure--no user specification required.
+
+\li SBL::Models::Chain_label_traits: defines one partner per chain (no
+user specification required).
+
+\li SBL::Models::AB_label_traits: defines two partners from two groups of chains
+specified by the user, option <em>--partner</em>).
+
+\li SBL::Models::IG_label_traits: defines a hierarchy of labels for an
+immunoglobulin, which is decomposed into heavy and light chains. The
+user must specify which chains are the light and heavy chains, with
+the options <em>--igL</em> and <em>--igH</em>.
+
+\li SBL::Models::IGAg_label_traits: as above, except that a second
+partner corresponding to the antigen is specified. The specification
+of chains making up the antigen is done using the option
+<em>--ag</em>).
+
+\li SBL::Models::Domain_label_traits: defines a hierarchy of labels
+using a decomposition of polypeptide chains into their domains, as
+specified in file loaded with the option <em>--domain-labels</em>. The
+decomposition may go to a domain level, that is a sequence of
+residues. See example of section \ref
+sec-MolecularSystemLabelsTraits-user-bif for two decompositions, one
+at the chain level, the other one at the domain level.
+
+\subsection sec-MolecularSystemLabelsTraits-developer-mediators Mediator Labels Traits
+
+The provided models of \sbl_ref_package{MolecularSystemLabelsTraits} are:
+
+\li SBL::Models::Water_label_traits: defines interfacial water
+molecules as mediator particles--no user specification required.
+
+\li SBL::Models::No_label_traits: a dummy mediator label--no particle
+shall be carry this label. (NB: this class is used to instantiate
+applications requiring mediator's labels, see the application \sbl_ref_package{Space_filling_model_interface}.)
+
+
+\subsection sec-MolecularSystemLabelsTraits-developer-combine Combining Partner, Mediator and Extra Labels Traits
+
+Each model of \sbl_ref_package{MolecularSystemLabelsTraits} defines a
+class Primitive_label_classifier serving two purposes:
+
+\li loading user defined specifications if any,
+
+\li returning the primitive label of a given particle.
+
+However, when a molecule has partners, mediators and possibly extra
+partners, one needs a mechanism to load all user defined
+specifications and to check in which partner / mediator / extra
+partner a particle belongs to. The class
+SBL::IO::T_Primitive_labels_loader\<\sbl_tparam{PartnerLabelsTraits},
+\sbl_tparam{MediatorLabelsTraits}, \sbl_tparam{ExtraLabelsTraits}\> is
+a model of the Loader concept loading the user defined specifications
+and initializing three instances of the class
+Primitive_label_classifier for partners, mediators and extra
+partners. Then, particles enriched with labels update their label with
+the method
+SBL::Models::T_Particle_with_system_label_traits::Particle_type::set_system_label,
+that uses the three classifiers of primitive labels.
+
+\subsection sec-MolecularSystemLabelsTraits-developer-example-print Example: Dumping the Forest of Labels for Partners
+
+The following example shows how to dump the forest of partners
+corresponding to the second example of section \ref
+sec-MolecularSystemLabelsTraits-user-bif . The forest is dumped in dot
+format (see \ref end-user-tuto-applis-post-graphviz) and then converted
+into jpg format. Such a visualization is indeed of interest in case of
+complex hierarchies of labels, see Fig. \ref fig-1a2y-imgt-cdrs
+"Decomposition of 1a2y into CDRs".
+
+\anchor fig-1a2y-imgt-cdrs
+<center>
+<table  border="1" class="image">
+<tr><td>
+<IMG align="MIDDLE" src="../fig/1a2y_imgt_cdrs_forest.jpg" height="200"/>
+</td></tr>
+<tr><td class="caption"> 
+
+<b>Decomposing an immunoglobulin (IG) - antigen complex (PDBID: 1a2y).</b>
+The IG consists in a light chain (A) and a heavy chain (B), whose
+variable domains are decomposed into complementarity determining
+regions (CDRs). The antigen consists in the chain C.
+
+</td></tr>
+</table>
+</center>
+
+This example:
+
+\li (i) defines all the models of
+\sbl_ref_package{MolecularSystemLabelsTraits} used,
+
+\li (ii) defines the particle type enriched with a system's label
+(SBL::Models::T_Particle_with_system_label_traits),
+
+\li (iii) instantiates the class SBL::CSB::T_Molecular_structure_traits defining the partners' forest data structure.
+
+Then, the main method consists simply to load the specifications of
+labels, create the forest and save it in a file.
+
+\include "Molecular_structure_classifier/example_molecular_structure_traits.cpp"
+
+\section sec-MolecularSystemLabelsTraits-contributor Developing New SBL Models
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+Conceptually, one may see a set of labels as forest. Internally, we
+store this forest a directed graph--possibly not connected.
+
+The C++ concept \sbl_ref_package{MolecularSystemLabelsTraits} defines all the requirements:
+
+  \li  <em> Label </em> type: enumerates all the
   labels of the forest; in particular, it enumerates first the
-  primitive labels, and then the hierarchical labels, with consecutive
-  increasing integers starting at 1,
+  primitive labels, and then the hierarchical labels. 
 
-  \li the <em> get_number_of_labels </em> static method: it
+  \li  <em> get_number_of_labels </em> static method: 
   returns the number of labels in the forest,
 
-  \li the <em> get_number_of_primitive_labels </em> static
-  method: it returns the number of primitive labels in the forest,
+  \li  <em> get_number_of_primitive_labels </em> static
+  method: returns the number of primitive labels in the forest,
 
-  \li the <em> get_parent_of </em> static method: given a label of the
-  forest, it returns its parent if any, the label itself otherwise,
+  \li  <em> get_parent_of </em> static method: given a label of the
+  forest,  returns its parent if any, the label itself otherwise,
 
-  \li the <em> to_string </em> static method: given a label of the
-  forest, it returns its string version.
+  \li  <em> to_string </em> static method: given a label of the
+  forest, returns its string version.
 
+  \li the <em> Primitive_label_classifier </em> class: a functor that,
+  given a particle, returns a pair (boolean, Label) stating if the
+  input particle has one of the primitive label defined in this
+  class. If true (i.e. the boolean holds True), the label returned is
+  the primitive label.  Note that the classification of particles may
+  depend on user defined data (see the example of user defined protein
+  domains above) : the Primitive_label_classifier class defines
+  methods for loading the user-specified data (see examples in
+  sections \ref mol-system-label-traits-examples-one-label and \ref
+  mol-system-label-traits-examples-ig-label .
 
-  \li \sbl_begin{blue} the <em> Primitive_label_classifier </em> structure: it
-  is a functor that, given a particle, returns a pair (boolean, Label)
-  stating if the input particle has one of the primitive label defined
-  in this class, and if it is the case, this primitive label. Note
-  that the classification of particles following the labels may depend
-  on user-defined data : the Primitive_label_classifier structure
-  follows the <b>Loader</b> concept, as explained in the package
-  \sbl_ref_package{Module_base}.
-  \sbl_end{blue}
+\subsection mol-system-label-traits-examples-one-label Example: One label
 
-
-\todo{Explain the Loader Role and the class SBL::Models::T_Primitive_labels_loader}
-
-\section mol-system-label-traits-examples Examples
-
-This section aims to provide three different examples of models of
-\sbl_ref_package{MolecularSystemLabelsTraits} to show how to make such a
-model.
-
-\subsection mol-system-label-traits-examples-one-label One label
-
-The model SBL::Models::One_label_traits provides one simple label. It
+The C++ model SBL::Models::One_label_traits provides one simple label. It
 does not call for any comment.
 
-\snippet "SBL/Models/One_label_traits.hpp" MolecularSystemLabelsTraits
+\snippet  "SBL/Models/One_label_traits.hpp" definition
 
-\subsection mol-system-label-traits-examples-ig-label Hierarchy of labels
+\subsection mol-system-label-traits-examples-ig-label Example: Hierarchy of labels
 
-The model SBL::Models::IG_label_traits provides a simple decomposition
-of an immunoglobulin onto its heavy and light chains. Note that the
-enumeration of the labels starts with the two primitive labels with
-consecutive numbers starting at 1. Note also that the attribution of a
-primitive label to a particle is depending on the input
-immunoglobulin, since the light and heavy chains may be named
-differently in different PDB files: in such a case, the structure
+As discussed above, the C++ model SBL::Models::IG_label_traits
+provides a simple decomposition of an immunoglobulin onto its heavy
+and light chains. 
+
+Note that the identification of the H and L chains must be provided
+by the user. In the code below, the H and L chains are defined from the
+command line using the 
 SBL::Models::IG_label_traits::Primitive_label_classifier defines the
-requirements of the Loader concept, as explained in the package
-\sbl_ref_package{Module_base}, allowing to define command line options for
-defining which are the chains in the input PDB file corresponding to
-the light and heavy chains.
+requirements of the Loader C++ concept, as explained in the package
+\sbl_ref_package{Module_base}, 
 
-\snippet "SBL/Models/IG_label_traits.hpp" MolecularSystemLabelsTraits
+allowing to define command line options
+for defining which are the chains in the input PDB file corresponding
+to the light and heavy chains.
 
-\subsection mol-system-label-traits-examples-loaded-label Loaded labels
-
-The model SBL::Models::Loaded_label_traits provides a way to load from
-a file user-defined labels corresponding to domains in a protein. In
-this case, the structure
-SBL::Models::T_Loaded_label_traits::Primitive_label_classifier allows
-to load a configuration file defining the domains of the chains of the
-protein to label. See the reference manual of
-SBL::Models::Loaded_label_traits for more details on these
-configuration files.
+\snippet "SBL/Models/IG_label_traits.hpp" definition
 
 \sbl_end_package_user_manual{MolecularSystemLabelsTraits}
 */

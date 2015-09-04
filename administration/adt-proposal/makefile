@@ -22,6 +22,9 @@ one:
 two:
 	pdflatex adt-reporting-year2.tex 
 
+three:
+	pdflatex adt-reporting-year3.tex 
+
 
 send:
 	cp adt.pdf ~/posting_papers/12-adt

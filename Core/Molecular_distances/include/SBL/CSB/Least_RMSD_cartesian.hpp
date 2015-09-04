@@ -213,7 +213,7 @@ namespace SBL
       assert(p.dimension() == q.dimension());
       assert(p.dimension() % 3 == 0);
     
-      int n = p.dimension() / 3;
+      unsigned n = p.dimension() / 3;
 
       std::vector<Particle_rep> points_1(n);
       for(unsigned i = 0; i < n; i++)
@@ -222,7 +222,19 @@ namespace SBL
       std::vector<Particle_rep> points_2(n);
       for(unsigned i = 0; i < n; i++)
 	points_2[(*this->m_alignment)(i)] = (*this->m_get_particle)(q, i);
-      return this->m_registration(points_1, points_2);
+
+      std::vector<FT> points_2_mapped;
+      this->m_registration(points_1, points_2, std::back_inserter(points_2_mapped));
+      FT d = 0;
+      for(unsigned i = 0; i < n; i++)
+	{
+	  unsigned dim = points_1[i].dimension();
+	  for(unsigned j = 0; j < dim; j++)
+	    d += (points_1[i][j] - points_2_mapped[3*i + j])*(points_1[i][j] - points_2_mapped[3*i + j]);
+	}
+      
+      return CGAL::sqrt(d/n);
+	
     }
   
     template <class Conformation, class GetParticle, class MolecularAlignment>

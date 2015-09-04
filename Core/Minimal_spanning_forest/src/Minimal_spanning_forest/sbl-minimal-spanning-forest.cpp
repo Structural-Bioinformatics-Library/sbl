@@ -1,4 +1,4 @@
-//! \sbl_add_executable_to_Core{sbl-minimal-spanning-forest.exe, From two dD point clouds, constructs a bipartite graph where the edges are weighted by the distances between the points, and computes the MSF, Minimal_spanning_forest}
+//! \sbl_add_program_to_Core{sbl-minimal-spanning-forest.exe, From two dD point clouds, constructs a bipartite graph where the edges are weighted by the distances between the points, and computes the MSF, Minimal_spanning_forest}
 
 
 #include <CGAL/Cartesian_d.h>
@@ -124,14 +124,13 @@ int main(int argc, char *argv[])
   parse_command_line(argc, argv, loader);
   
   loader.load(true, std::cout);
- 
-  prefix_name = loader.get_output_prefix();
+  assert(loader.get_number_of_loaded_geometric_models() == 2);
 
   assert(loader.get_number_of_data() == 2);
   
   Graph G;
-  create_bipartite_graph(loader.get_data(0).begin(),loader.get_data(0).end(),
-			 loader.get_data(1).begin(),loader.get_data(1).end(),
+  create_bipartite_graph(loader.get_geometric_model(0).begin(),loader.get_data(0).end(),
+			 loader.get_geometric_model(1).begin(),loader.get_data(1).end(),
 			 G);
   
   std::vector<Edge> msf;
@@ -211,26 +210,9 @@ int main(int argc, char *argv[])
   std::string nameDegreeDemand = "sbl-MSF_" + loader.get_output_prefix() + "_degree_demand_msf.txt";
   std::ofstream outDegreeDemand(nameDegreeDemand.c_str());
 
-  // print the degrees of the demand nodes
-  for(int j = num_source_vertices; j < num_source_vertices + num_demand_vertices; j++) {
-    outDegreeDemand << "v" << j << " = " << degrees[j] << std::endl;
-  }
-  
-  outDegreeDemand.close();
-
-
-
-
-  MSF_builder::Minimal_spanning_forest MSF;
-  builder(G, MSF);
-
-  MSF_builder::Minimal_spanning_graph MSG;
-  builder(G, MSG);
-  
-  // with vector
-  /*
-    bool source_first = false; // to indicate if the edge has been chosen by the source incident node or the demand incident node
-    for(unsigned i = 0; i < msf.size(); i++)
+  std::ofstream out("msf.txt");
+  unsigned nb_first_vertices = loader.get_geometric_model(0).size();
+  for(unsigned i = 0; i < msf.size(); i++)
     {
     unsigned index_1 = boost::source(msf[i], G);
     if(index_1 >= num_source_vertices)
@@ -246,7 +228,6 @@ int main(int argc, char *argv[])
     out << "v" << index_1 << " u" << index_2 << " " << boost::get(boost::edge_weight, G, msf[i]) << std::endl;
     }
     }
-  */
 
   return 0;
 }

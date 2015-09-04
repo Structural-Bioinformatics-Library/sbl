@@ -144,7 +144,7 @@ Graphviz (see <a href="http://www.graphviz.org"> Graphviz homepage
 
 \subsection dag-example Directed_acyclic_graph example
 
- This example shows how to use the SBL::CADS::T_Directed_acyclic_graph
+ This example presents the SBL::CADS::T_Directed_acyclic_graph
  <\sbl_tparam{VertexProperty}, \sbl_tparam{EdgeProperty}> class. A DAG is
  built from the partially ordered set of the example 1, and then
  printed in Dot format. Note that the DAG is maximal-root oriented,
@@ -154,7 +154,7 @@ Graphviz (see <a href="http://www.graphviz.org"> Graphviz homepage
 
 \subsection layer-dag-example Directed_acyclic_graph_with_layers example
 
-This example shows how to use the
+This example presents the
  SBL::CADS::T_Directed_acyclic_graph_with_layers <\sbl_tparam{VertexProperty},
  \sbl_tparam{EdgeProperty}>. Let a protein complex consists of a set of
  protein types, a type being represented by a string. In a protein

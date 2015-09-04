@@ -80,16 +80,16 @@
 #include <boost/serialization/list.hpp>
 #endif
 
-#ifndef  _SBL_IO_VMD_DRAWER_HPP_
-#include <SBL/IO/VMD_drawer.hpp>
+#ifndef  _SBL_IO_VMD_VIEWER_HPP_
+#include <SBL/IO/VMD_viewer.hpp>
 #endif
 
-#ifndef  _SBL_IO_PYMOL_DRAWER_HPP_
-#include <SBL/IO/PyMOL_drawer.hpp>
+#ifndef  _SBL_IO_PYMOL_VIEWER_HPP_
+#include <SBL/IO/PyMOL_viewer.hpp>
 #endif
 
-#ifndef  _SBL_IO_SPHERE_3_MOLECULAR_DRAW_HPP_
-#include <SBL/IO/Sphere_3_molecular_draw.hpp>
+#ifndef  _SBL_IO_SPHERE_3_MOLECULAR_VIEW_HPP_
+#include <SBL/IO/Sphere_3_molecular_view.hpp>
 #endif
 
 //TODO bug avec sbl-ballcovor-pdb-A.exe
@@ -106,7 +106,7 @@ namespace SBL
 
 
     /**
-       \sbl_add_package_main_class{Space_filling_model_coarse_graining, T_Space_filling_model_interpolated_approximation_module,
+       \sbl_add_package_internal_class{Space_filling_model_coarse_graining, T_Space_filling_model_interpolated_approximation_module,
        Module building the interpolated approximation of an input set of particles from their inner and outer approximations,
        
        \details It uses the algorithm described in
@@ -175,7 +175,7 @@ namespace SBL
       //! \copydoc T_Space_filling_model_coarse_graining_interpolated_cover::Point_3
       typedef typename Interpolated_approximation_builder::Point_3                               Point_3;
 
-      //! Representation of a ball used for drawing a ball in VMD.
+      //! Representation of a ball used for viewing a ball in VMD.
       typedef CGAL::Weighted_point<Point_3, double>                                              Weighted_point;
 
       //! @}
@@ -394,7 +394,7 @@ namespace SBL
     T_Space_filling_model_interpolated_approximation_module<ModuleTraits>::
     get_name(void)const
     {
-      return "SBL::Modules::T_Space_filling_model_interpolated_approximation_module";
+      return "Space_filling_model_coarse_graining";
     }
 
     template<class ModuleTraits>
@@ -454,17 +454,17 @@ namespace SBL
       //      std::ofstream out2(f_name2.c_str(), Base::get_report_mode());
       std::ofstream out2(f_name2.c_str(), std::ios_base::app);
 
-      SBL::IO::VMD_drawer drawer(out2);
+      SBL::IO::VMD_viewer viewer(out2);
       if(Base::get_report_mode() == std::ios_base::app)
-	drawer.set_top_molecule("Interpolated Approximation");
+	viewer.set_top_molecule("Interpolated Approximation");
       else
-	drawer.make_new_molecule("Interpolated Approximation");
+	viewer.make_new_molecule("Interpolated Approximation");
 
-      drawer.set_graphics_color("cyan");
-      drawer.set_graphics_transparent(true);
+      viewer.set_graphics_color("cyan");
+      viewer.set_graphics_transparent(true);
       
       for(unsigned j = 0; j < this->m_interpolated_approximation.size(); j++)
-      	drawer << this->m_interpolated_approximation[j];
+      	viewer << this->m_interpolated_approximation[j];
       
       out2.close();
     }

@@ -88,7 +88,7 @@ namespace SBL
     */
     template<class ParticleWithSystemLabelTraits,
 	     class MolecularModelClassifier = 
-	     T_Molecular_model_classifier_for_alpha_complex
+	     T_Molecular_geometric_model_classifier_for_alpha_complex
 	     <CSB::T_Alpha_complex_of_molecular_model<ParticleWithSystemLabelTraits> >
 	     >
     class T_Molecular_interfaces_builder
@@ -161,15 +161,13 @@ namespace SBL
 
     private:
 
-      typedef typename Molecular_structure_traits::Particle          Particle;
+      typedef typename Molecular_structure_traits::Particle_vertex_handle   Particle_vertex_handle;
 
-      typedef typename Molecular_structure_traits::Particle_handle   Particle_handle;
+      typedef typename Molecular_structure_traits::Contact                  Contact;
 
-      typedef boost::tuple<Particle_handle, Particle_handle>                  Contact;
+      typedef boost::tuple<Particle_vertex_handle, Particle_vertex_handle, Particle_vertex_handle>        Contact_order_3;
 
-      typedef boost::tuple<Particle_handle, Particle_handle, Particle_handle>        Contact_order_3;
-
-      typedef std::vector<Particle_handle>                             Particle_vector;
+      typedef std::vector<Particle_vertex_handle>                             Particle_vector;
 
       typedef std::vector<Contact>                              Contact_vector;
 
@@ -551,11 +549,11 @@ namespace SBL
 	  this->m_classifier.get_neighborhood(*it, std::back_inserter(particles));
 	  for(unsigned i = 0; i < particles.size(); i++)
 	    {
-	      Contact_order_3 contact_order_3((*it).get<0>(), (*it).get<1>(), particles[i]);
-	      if(contact_order_3.get<1>() > contact_order_3.get<2>())
-		std::swap(contact_order_3.get<1>(), contact_order_3.get<2>());
-	      if(contact_order_3.get<0>() > contact_order_3.get<1>())
-		std::swap(contact_order_3.get<0>(), contact_order_3.get<1>());
+	      Contact_order_3 contact_order_3(boost::get<0>(*it), boost::get<1>(*it), particles[i]);
+	      if(boost::get<1>(contact_order_3) > boost::get<2>(contact_order_3))
+		std::swap(boost::get<1>(contact_order_3), boost::get<2>(contact_order_3));
+	      if(boost::get<0>(contact_order_3) > boost::get<1>(contact_order_3))
+		std::swap(boost::get<0>(contact_order_3), boost::get<1>(contact_order_3));
 	      contacts_order_3_to_uf.insert(std::make_pair(contact_order_3, u));
 	    }
 	}	
@@ -631,20 +629,20 @@ namespace SBL
 	  this->m_classifier.get_neighborhood(c, std::back_inserter(particles));
 	  for(unsigned i = 0; i < particles.size(); i++)
 	    {
-	      Particle_handle p = particles[i];
-	      if(*c.get<0>() < *p)
-		found = unvisited_contacts.find(Contact(c.get<0>(), p));
+	      Particle_vertex_handle p = particles[i];
+	      if(*boost::get<0>(c) < *p)
+		found = unvisited_contacts.find(Contact(boost::get<0>(c), p));
 	      else
-		found = unvisited_contacts.find(Contact(p, c.get<0>()));
+		found = unvisited_contacts.find(Contact(p, boost::get<0>(c)));
 	      if(found != unvisited_contacts.end())
 		{
 		  contacts_stack.push(*found) ;
 		  unvisited_contacts.erase(found);
 		}
-	      if(*c.get<1>() < *p)
-		found = unvisited_contacts.find(Contact(c.get<1>(), p));
+	      if(*boost::get<1>(c) < *p)
+		found = unvisited_contacts.find(Contact(boost::get<1>(c), p));
 	      else
-		found = unvisited_contacts.find(Contact(p, c.get<1>()));
+		found = unvisited_contacts.find(Contact(p, boost::get<1>(c)));
 	      if(found != unvisited_contacts.end())
 		{
 		  contacts_stack.push(*found) ;
@@ -773,9 +771,9 @@ namespace SBL
 	{
 	  Contact c = (*(*it)->data())->front();
 
-	  if(c.get<0>()->is_partner() && c.get<1>()->is_partner())
+	  if(boost::get<0>(c)->get_particle().is_partner() && boost::get<1>(c)->get_particle().is_partner())
 	    bicolor_cc.push_back(*(*it)->data());
-	  else if(c.get<0>()->is_mediator() xor c.get<1>()->is_mediator())
+	  else if(boost::get<0>(c)->get_particle().is_mediator() xor boost::get<1>(c)->get_particle().is_mediator())
 	    mediated_cc.push_back(*(*it)->data());
 	  else
 	    assert(false);

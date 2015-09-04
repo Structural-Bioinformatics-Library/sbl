@@ -10,8 +10,6 @@ statistics describing the interfaces.}  */
 \sbl_add_authors{F. Cazals and T. Dreyfus and S. Loriot (?)}
 \sbl_add_logo_legend{Space_filling_model_interface}
 
-\todo put a tag for  shelling order
-
 \tableofcontents
 
 \section sec-intervor-goals Goal: Dissecting Macro-molecular Interfaces
@@ -28,7 +26,7 @@ particles. At this stage, we just notice that when the particles
 represent atoms, the geometric model used is the
 \sbl_ref{def-SAS-model,solvent accessible model}.
 
-In this context, \sfminterface is a package of applications computing a parameter free
+In this context, \sfmintervor is a package of applications computing a parameter free
 representation of macro-molecular interfaces between systems, based on
 the \sbl_eql{\alpha}-complex of the particles. The benefits of such a
 model, over classical ones such as the distance footprint (the sets of
@@ -62,29 +60,30 @@ interface residues, or on interfacial water dynamics that were obtained in
 \cite bgnc-svipp-09 , \cite bp-matching-prib:11 , \cite cpj-rdppi-06 .
 
 
-\sfminterface is based on generic c++ code, so that new applications are easily
+\sfmintervor is based on generic c++ code, so that new applications are easily
 obtained for specific biophysical models, e.g. for specific atomic or
 coarse-grain models. By default, the following atomic resolution
-applications of \sfminterface are provided:
+applications of \sfmintervor are provided:
 
-\li <em> \intervorEabwatomic </em>, to model atomic resolution
+\li <em> \latex{\intervorEABW} </em>, to model atomic resolution
 binary complexes which may involve interfacial water molecules.
 
-\li <em> \intervorEigagwatomic </em> , to model atomic resolution
+\li <em> \latex{\intervorEIGAGW} </em> , to model atomic resolution
 immunoglobulin - antigen complexes (IG-Ag), the IG being decomposed
 hierarchically into its heavy and light chains.
 
-Applications of \sfminterface for coarse-grain models with one or two
+Applications of \sfmintervor for coarse-grain models with one or two
 pseudo-atoms per residue is also provided.
 
-\section sec-intervor-binary Using intervor-ABW-atomic.exe: Dissecting the Interface of a Binary Complex
+\section sec-intervor-binary Using Intervor: Dissecting the Interface of a Binary Complex
 
-
-In this section, we introduce the basic application of \sfminterface, used to
-model the interaction between two partners \sbl_eql{A} and \sbl_eql{B}, mediated
-by interfacial water molecules \sbl_eql{W}. The input is assumed to be a
-high resolution crystal structure of the complex, so that the
-particles represent atoms, using their \sbl_ref{def-atomic-radii, atomic group radii}.
+In this section, we introduce the basic application of \sfmintervor
+using the program \latex{\intervorEABW}, which is used to model the
+interaction between two partners \sbl_eql{A} and \sbl_eql{B}, mediated
+by interfacial water molecules \sbl_eql{W}. The input is assumed to be
+a high resolution crystal structure of the complex, so that the
+particles represent atoms, using their \sbl_ref{def-atomic-radii,
+atomic group radii}.
 
 
 We represent this atomic structure by its \sbl_ref{def-SAS-model, solvent accessible model}, that is,
@@ -102,7 +101,7 @@ water molecules (\sbl_eql{W}).
 To specify a binary complex, we need to identify the partners and
 qualify their geometry: these two aspects correspond to the
 specification of \sbl_ref{def-molecular-system, molecular systems} and of
-a \sbl_ref{def-molecular-model, molecular model}.
+a \sbl_ref{def-molecular-geometric-model, molecular geometry}.
 
 The \sbl_ref{def-molecular-system, molecular systems'} decomposition
 refers to the assignment of labels to the particles.  Each molecular
@@ -125,7 +124,7 @@ a water molecule reduces to its oxygen atom.
 
 \subsubsection sec-intervor-binary-prereq-model Geometric Model
 
-The \sbl_ref{def-molecular-model, molecular model} refers to the geometric
+The \sbl_ref{def-molecular-geometric-model, molecular geometry} refers to the geometric
 representation of the complex studied. In this case, since we take as
 input a high resolution crystal structure, we use a \sbl_ref{def-SAS-model,
 solvent accessible model}. This model is used to build two geometric
@@ -211,21 +210,13 @@ interface \sbl_eql{AB} has three connected components, which get sealed by
 the interfaces involving the water molecules.
 \sbl_end{example}
 
-\anchor fig-intervor-bioinfo
-<center>
-<table  border="1" class="image">
-<tr><td>
-<IMG align="MIDDLE" src="../fig/fig_intervor_bioinfo.jpg" height="500"/>
-</td></tr>
-<tr><td class="caption"> 
-<b>Voronoi Interfaces</b> (a) 2D illustration (b c d) Illustration for an
-IG-Ag complex, whose interaction is mediated by water molecules.
-</td></tr>
-</table>
-</center>
 
+\sbl_begin_fig{fig_intervor_bioinfo.jpg, Voronoi Interfaces, fig-intervor-bioinfo}
 
+(a) 2D illustration (b c d) Illustration for an IG-Ag complex, whose
+interaction is mediated by water molecules.
 
+\sbl_end_fig
 
 
 <b> (a) </b> The Voronoi diagram of four balls (one red particle, one blue
@@ -241,7 +232,7 @@ molecules (gray) squeezed in-between the two partners.  <b>(c)</b> The
 bicolor interface \sbl_eql{AB} features one Voronoi facet for each pair of
 particles labelled \sbl_eql{A} and \sbl_eql{B} found in the \sbl_eql{0}-complex. Each
 such Vononoi facet corresponds to a direct interaction between the
-partners. Note also the interfacial water molecule punching holes at
+partners. Note also the interfacial water molecules punching holes at
 this interface.  <b> (d) </b> The tricolor interface, defined as the
 union of the \sbl_eql{AB} and \sbl_eql{AW-BW} interfaces.  The Voronoi facets
 have been color coded as a function of their distance to the boundary
@@ -251,16 +242,22 @@ of the Voronoi interface.
 
 The IG found in file 1vfb.pdb consists of two chains tagged as A and B
 in the PDB file, while the antigen (lysozyme) is chain C. The main
-workflow of the \intervorEabwatomic executable is shown on
-Fig. \sbl_ref{fig-intervor-workflow, Workflow}. We use the options <em>
--P AB -P C </em> to define the two partners, <em> -r 1.4 </em> to
-define the \sbl_ref{def-SAS-model}. (Note that one could also decide to
-discard the water molecules with the option <em> --no-water </em>.)
-Thus, the calculation is launched as follows:
+workflow of the \latex{\intervorEABW} program is shown on
+Fig. \sbl_ref{fig-intervor-workflow, Workflow}. Note that a
+default radius of \sbl_eql{1.4 \AA} is added to all atoms to define
+the \sbl_ref{def-SAS-model} of the input molecule. Thus, the
+calculation is launched as follows:
 
 \verbatim
-> sbl-intervor-ABW-atomic.exe -f data/1vfb.pdb -P AB -P C -d results -v -o -l --interface-drawer vmd
+> sbl-intervor-ABW-atomic.exe -f data/1vfb.pdb -P AB -P C -d results -v -o -l --interface-viewer vmd
 \endverbatim
+
+\sbl_begin{options}
+\sbl_program_options_header{\latex{\intervorEABW}}
+\sbl_program_option_string{-f,PDB file of the input molecule}
+\sbl_program_option_string{-P,specifiation of the chains of one partner (use it twice for both partners)}
+\sbl_program_option_string{--interface-viewer,none,create a file for visualizing the interfaces with vmd or pymol}
+\sbl_end{options}
 
 \anchor table-intervor-abw-input-files
 <center>
@@ -282,7 +279,9 @@ Thus, the calculation is launched as follows:
 
 <tr><td>File Name </td> <td> Description </td></tr>
 
-<tr> <td> <a HREF="../demos/results/sbl-intervor-ABW-atomic__annotated_names___atomic_group_radii___f_1vfb__P_AB__P_C___alpha_0__log.txt"> Log file </a></td> <td> Log file containing high level information on the run of \b \intervorEabwatomic </td></tr>
+<tr> <td> <a HREF="../demos/results/sbl-intervor-ABW-atomic__annotated_names___atomic_group_radii___f_1vfb__P_AB__P_C___alpha_0__log.txt"> Log file </a></td> <td> Log file containing high level information on the run of \b \latex{\intervorEABW} </td></tr>
+
+<tr> <td> <a HREF="../demos/results/sbl-intervor-ABW-atomic__annotated_names___atomic_group_radii___f_1vfb__P_AB__P_C___alpha_0__structure_classifier.xml"> AB structure classifier xml file </a></td> <td> XML archive listing particles per partner and contacts between partners </td></tr>
 
 <tr> <td> <a HREF="../demos/results/sbl-intervor-ABW-atomic__annotated_names___atomic_group_radii___f_1vfb__P_AB__P_C___alpha_0__AB__interfaces.xml"> AB Voronoi Interfaces xml file </a></td> <td> XML archive containing the serialized Voronoi interfaces between A and B </td></tr>
 
@@ -299,7 +298,7 @@ visualization state files. The loading of visualization state files
 may be long, but is a lot faster using the fastload VMD script
 delivered with the library (in the scripts/vmd directory).
 
-\subsection intervor-sbl-stats Analysis: Interface Statistics with \palse
+\subsection intervor-sbl-stats Analysis: Interface Statistics with PALSE
 
 Bicolor and mediated interfaces come with a number of built-in
    geometric and topological statistics, <i> which are provided per
@@ -312,8 +311,10 @@ Bicolor and mediated interfaces come with a number of built-in
 the Voronoi facets, \sbl_ref{def-bsa-core-rim-models,buried surface area}
 of the interface atoms, length of the perimeter of the Voronoi interface.
 
-\li Biochemistry: number of particles per patch, dissection of these
-particles as a function of their types and properties.
+\li Biochemistry: number of particles per patch, tagging of these
+particles as a function of their types and properties--the PDB atom
+names and user defined annotations as explained in
+\sbl_ref_package{ParticleAnnotator}.
 
 Tricolor interfaces also have specific built-in statistics:
 
@@ -322,11 +323,9 @@ Tricolor interfaces also have specific built-in statistics:
    gaps between connected components of bicolor interfaces.
 
 \li Shelling order: an interface can be shelled into concentric
-   shells, so as to define a depth of the particles at the interface, thus
-   going beyond the traditional dissection of interface particles into a
-   core and a rim. (NB: this notion is defined for any interface, but
-   is of special interest once mediators have been taken into
-   account.)
+   shells, so as to define a depth of the particles at the interface,
+   thus going beyond the traditional dissection of interface particles
+into \sbl_ref{def-bsa-core-rim-models, a core and a rim}.
 
 Assuming that we run intervor over a number of binary complexes, one
 would want to know statistics about the number of interface particles, or
@@ -353,6 +352,7 @@ PALSE_statistic_handle.Rhist2d(surface_areas_at_AB, "hist-interface-areas-AB.eps
 
 \section sec-intervor-H Using Intervor: Dissecting the Interface of a Complex whose Partners have a Hierarchical Structure
 
+This section presents the program \latex{\intervorEIGAGW}.
 
 \subsection sec-intervor-H-motivation Motivation
 
@@ -367,7 +367,7 @@ Antibody </a> or the <a HREF="http://www.imgt.org/"> ImMunoGeneTics
 information system (IMGT) </a> pages), and assume this IG makes up an
 IG-Ag complex.  Such an IG may be considered in three guises:
 
-\li as a whole (which was the case in section \ref sec-intervor-binary;
+\li as a whole (which was the case in section \ref sec-intervor-binary);
 
 \li it may be decomposed into its heavy and light chains;
 
@@ -391,7 +391,7 @@ the extras. Recall that the molecular system associated with a label
 \sbl_eql{l} is denoted system(\sbl_eql{l}).
 
 Note that each category of labels (the partners, the mediators and the
-extras) yields a forest of labels {whose leaves are called primitive
+extras) yields a forest of labels whose leaves are called primitive
 labels. The forest is possibly reduced to a tree, itself possibly
 reduced to a singleton.
 
@@ -457,24 +457,17 @@ interface</em>: \sbl_eql{IGW-AgW =(L \cup H)W-AgW = (LW-AgW) \cup
 (HW-AgW)}\n <em>Hierarchical tricolor interface</em>: \sbl_eql{IGAgW =
 IGAg\cup (IGW-AgW)}}
 
-\anchor fig-intervor-hierarchy-overview
-<center>
-<table  border="1" class="image">
-<tr><td>
-<IMG align="MIDDLE" src="../fig/intervor-hierarchy-overview.jpg" height="500"/>
-</td></tr>
-<tr><td class="caption"> 
-<b>Hierarchical interfaces</b> Decomposition of the IG-Ag complex
-into molecular systems and hierarchical interfaces
-<b>(Top Left)</b> Schematic representation of an IG-Ag complex with
-the different labels of the molecular systems involved. <b>(Top
-Right)</b> Corresponding partners' and mediators' forests. Note that
-the partners' forest has two trees. <b>(Bottom)</b> Representation of
-all possible primitive interfaces (bicolor and mediated on the matrix,
-tricolor under the matrix).
-</td></tr>
-</table>
-</center>
+\sbl_begin_fig{intervor-hierarchy-overview.jpg, Hierarchical interfaces, fig-intervor-hierarchy-overview}
+
+Decomposition of the IG-Ag complex into molecular systems and
+hierarchical interfaces <b>(Top Left)</b> Schematic representation of
+an IG-Ag complex with the different labels of the molecular systems
+involved. <b>(Top Right)</b> Corresponding partners' and mediators'
+forests. Note that the partners' forest has two trees. <b>(Bottom)</b>
+Representation of all possible primitive interfaces (bicolor and
+mediated on the matrix, tricolor under the matrix).
+
+\sbl_end_fig
 
 
 \subsection intervor-hierarchical-input Input: Specifications and File Types
@@ -486,8 +479,17 @@ one we saw before, except that the heavy and light chains have to be
 specified separately, namely: <em> -igL A -igH B -ag C</em>).
 
 \verbatim
-> sbl-intervor-IGAgW-atomic.exe -f data/1vfb.pdb --igL A --igH B --ag C -d results -v -o -l --interface-drawer vmd
+> sbl-intervor-IGAgW-atomic.exe -f data/1vfb.pdb --igL A --igH B --ag C -d results -v -o -l --interface-viewer vmd
 \endverbatim
+
+\sbl_begin{options}
+\sbl_program_options_header{\latex{\intervorEIGAGW}}
+\sbl_program_option_string{-f,PDB file of the input molecule}
+\sbl_program_option_string{--igL,specifiation of the light chains of the immunoglobulin}
+\sbl_program_option_string{--igH,specifiation of the heavy chains of the immunoglobulin}
+\sbl_program_option_string{--ag,specifiation of the chains of the antigen}
+\sbl_program_option_string{--interface-viewer,none,create a file for visualizing the interfaces with vmd or pymol}
+\sbl_end{options}
 
 \anchor table-intervor-igagw-input-files
 <center>
@@ -509,19 +511,21 @@ specified separately, namely: <em> -igL A -igH B -ag C</em>).
 
 <tr><td>File Name </td> <td> Description </td></tr>
 
-<tr> <td> <a HREF="../demos/results/sbl-intervor-IGAgW-atomic__annotated_names___atomic_group_radii___f_1vfb__igL_A__igH_B__ag_C__alpha_0__log.txt"> Log file </a></td> <td> Log file containing high level information on the run of \b \intervorEigagwatomic </td></tr>
+<tr> <td> <a HREF="../demos/results/sbl-intervor-IGAgW-atomic__annotated_names___atomic_group_radii___f_1vfb__igL_A__igH_B__ag_C__alpha_0__log.txt"> Log file </a></td> <td> Log file containing high level information on the run of \b \latex{\intervorEIGAGW} </td></tr>
+
+<tr> <td> <a HREF="../demos/results/sbl-intervor-IGAgW-atomic__annotated_names___atomic_group_radii___f_1vfb__igL_A__igH_B__ag_C__alpha_0__structure_classifier.xml"> IGAgW structure classifier xml file </a></td> <td> XML archive listing particles per partner and contacts between partners </td></tr>
 
 <tr> <td> <a HREF="../demos/results/sbl-intervor-IGAgW-atomic__annotated_names___atomic_group_radii___f_1vfb__igL_A__igH_B__ag_C__alpha_0__AgIG__interfaces.xml"> AgIG Voronoi Interfaces xml file </a></td> <td> XML archive containing the serialized Voronoi interfaces between Ag and IG </td></tr>
 
 <tr> <td> <a HREF="../demos/results/sbl-intervor-IGAgW-atomic__annotated_names___atomic_group_radii___f_1vfb__igL_A__igH_B__ag_C__alpha_0__AgIG__interfaces.vmd"> AgIG  Voronoi Interfaces VMD file </a></td> <td> Visualization state file of the Voronoi interfaces between Ag and IG for the VMD software</tr>
 
-<tr> <td> <a HREF="../demos/results/sbl-intervor-IGAgW-atomic__annotated_names___atomic_group_radii___f_1vfb__igL_A__igH_B__ag_C__alpha_0__HAg__interfaces.xml"> HAg Voronoi Interfaces xml file </a></td> <td> XML archive containing the serialized Voronoi interfaces between the heavy chain of IG and Ag </td></tr>
+<tr> <td> <a HREF="../demos/results/sbl-intervor-IGAgW-atomic__annotated_names___atomic_group_radii___f_1vfb__igL_A__igH_B__ag_C__alpha_0__HAg__interfaces.xml"> AgH Voronoi Interfaces xml file </a></td> <td> XML archive containing the serialized Voronoi interfaces between the heavy chain of IG and Ag </td></tr>
 
-<tr> <td> <a HREF="../demos/results/sbl-intervor-IGAgW-atomic__annotated_names___atomic_group_radii___f_1vfb__igL_A__igH_B__ag_C__alpha_0__HAg__interfaces.vmd"> HAg Voronoi Interfaces VMD file </a></td> <td> Visualization state file of the Voronoi interfaces between the heavy chain of IG and Ag for the VMD software</tr>
+<tr> <td> <a HREF="../demos/results/sbl-intervor-IGAgW-atomic__annotated_names___atomic_group_radii___f_1vfb__igL_A__igH_B__ag_C__alpha_0__HAg__interfaces.vmd"> AgH Voronoi Interfaces VMD file </a></td> <td> Visualization state file of the Voronoi interfaces between the heavy chain of IG and Ag for the VMD software</tr>
 
-<tr> <td> <a HREF="../demos/results/sbl-intervor-IGAgW-atomic__annotated_names___atomic_group_radii___f_1vfb__igL_A__igH_B__ag_C__alpha_0__LAg__interfaces.xml"> LAg Voronoi Interfaces xml file </a></td> <td> XML archive containing the serialized Voronoi interfaces between the light chain of IG and Ag </td></tr>
+<tr> <td> <a HREF="../demos/results/sbl-intervor-IGAgW-atomic__annotated_names___atomic_group_radii___f_1vfb__igL_A__igH_B__ag_C__alpha_0__LAg__interfaces.xml"> AgL Voronoi Interfaces xml file </a></td> <td> XML archive containing the serialized Voronoi interfaces between the light chain of IG and Ag </td></tr>
 
-<tr> <td> <a HREF="../demos/results/sbl-intervor-IGAgW-atomic__annotated_names___atomic_group_radii___f_1vfb__igL_A__igH_B__ag_C__alpha_0__LAg__interfaces.vmd"> LAg Voronoi Interfaces VMD file </a></td> <td> Visualization state file of the Voronoi interfaces between the light chain of IG and Ag for the VMD software</tr>
+<tr> <td> <a HREF="../demos/results/sbl-intervor-IGAgW-atomic__annotated_names___atomic_group_radii___f_1vfb__igL_A__igH_B__ag_C__alpha_0__LAg__interfaces.vmd"> AgL Voronoi Interfaces VMD file </a></td> <td> Visualization state file of the Voronoi interfaces between the light chain of IG and Ag for the VMD software</tr>
 
 <tr> <td> <a HREF="../demos/results/sbl-intervor-IGAgW-atomic__annotated_names___atomic_group_radii___f_1vfb__igL_A__igH_B__ag_C__alpha_0__LH__interfaces.xml"> LH Voronoi Interfaces xml file </a></td> <td> XML archive containing the serialized Voronoi interfaces between the light and heavy chains of IG </td></tr>
 
@@ -531,7 +535,7 @@ specified separately, namely: <em> -igL A -igH B -ag C</em>).
 <b> Output files for the runs described in section \ref intervor-hierarchical-input.</b>
 </center>
 
-The generated log is identical to that generated by  <em> \intervorEabwatomic </em>,
+The generated log is identical to that generated by  <em> \latex{\intervorEABW} </em>,
 except that there are statistics for each non-empty (bicolor,
 mediated or tricolor) interface. Furthermore, for each couple of
 partners with a non-empty bicolor interface, one triple of files (XML,
@@ -540,7 +544,7 @@ VMD and PDB) is generated.
 \section sec-intervor-algos Algorithms and Methods
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-The algorithm used in the applications of \sfminterface are standard ones, which we only briefly sketch in the sequel
+The algorithm used in the applications of \sfmintervor are standard ones, which we only briefly sketch in the sequel
 --- see  \cite pp-interf-algos:10 for a detailed treatment.
 
 \subsection sec-contacts Contacts
@@ -598,15 +602,9 @@ The curvature of each connected component of all Voronoi interfaces
 (hierarchical or primitive, bicolor, mediated or tricolor) is computed
 twice, one calculation for each partner. First, all the Voronoi edges
 in the interior of the connected component involving the selected
-partner are gathered. At this step, there are only two possibilities:
-
-\li there is only one involved particle in the selected partner,
-
-\li there are two involved particles in the selected partner.
-
-In both cases, we orientate the Delaunay edges dual of the Voronoi
-faces incident to the Voronoi edges such that the particles in the
-selected partner are the sources of these Delaunay edges. Then, we
+partner are gathered. We orientate the Delaunay edges dual of the
+Voronoi faces incident to the Voronoi edges such that the particles in
+the selected partner are the sources of these Delaunay edges. Then, we
 compute the curvature associated to a Voronoi edge using:
 
 \li the orientated angle between the two Delaunay edges,
@@ -626,33 +624,11 @@ Voronoi edges, the absolute value of the curvature is considered).
 \section sec-intervor-code-workflow Programmer's Workflow
 \sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-The applications of \sfminterface described above are based upon generic C++
+The applications of \sfmintervor described above are based upon generic C++
 classes, so that additional versions can easily be developed for
 protein or nucleic acids, both at atomic or coarse-grain resolution.
 
 In order to derive such versions, there are two important ingredients, that are the workflow class, and its traits class.
-
-\subsection sec-intervor-code-prereqs Pre-requisites
-
-These applications require the following libraries to be installed:
-
-\li <a
-href="http://perso.ens-lyon.fr/nathalie.revol/software.html">MPFI</a>
-: for using interval arithmetic, used for the computation of the
-buried surface area. Note that the <a
-href="http://www.cgal.org">CGAL</a> library should be installed with
-the <a
-href="http://perso.ens-lyon.fr/nathalie.revol/software.html">MPFI</a>
-library, see the <a
-href="http://doc.cgal.org/latest/Manual/installation.html#title24">Installation guide</a>.
-
-\subsection sec-intervor-code-workflow-class The Workflow Class
-
-T_Space_filling_model_interface_workflow:
-
-\anchor fig-intervor-workflow 
-
-\dotfile "sbl-intervor-ABW-atomic__workflow.dot" 
 
 \subsection sec-intervor-code-workflow-traits The Traits Class
 
@@ -660,6 +636,13 @@ T_Space_filling_model_interface_traits:
 
 \copydetails T_Space_filling_model_interface_traits
 
+\subsection sec-intervor-code-workflow-class The Workflow Class
+
+T_Space_filling_model_interface_workflow:
+
+\anchor fig-intervor-workflow 
+
+\dotfile "sbl-intervor-ABW-atomic__workflow.dot"
 
 \sbl_end_package_user_manual{Space_filling_model_interface}
 */

@@ -1,7 +1,36 @@
 /**
 
 
-Morse and Tomato
+
+\section Web site SBL
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+Styles a tester: Sento, BRIX, Flat responsive
+
+
+Agnes :
+-> envoie le nom de l'outil pour verifier l'apercu du site
+en fonction des supports
+-> regarde comment on fait avec wordpress
+pour faire en sorte que le site s'adapte au support
+
+PAGE D'ACCUEIL
+-> regarder parametre pour la taille des menus en page d'accueil
+(bulles-boites vertes)
+-> bugtracker lien vers un nouvel onglet (tab)
+
+ENSEMBLE DU SITE
+-> centrer tous les contenus
+-> rajouter le login
+-> "code" : re-use style from the documentation
+-> attention a utiliser toujours le même style pour les bullets
+-> diminuer la taille des titres de pages
+-> verifier quel type de recherche se fait avec la loupe
+-> mettre le logo Inria
+
+
+\section Morse and Tomato
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
 
 -- Morse coalescence tree (MCT) aka Disconnectivity Forest
@@ -104,22 +133,22 @@ http://www.bugzilla.org/
 \section Todo Frederic
 %%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
--- Look at User Manuals in GT and CSB and propose introductions:
+-- Look at User manuals in GT and CSB and propose introductions:
 
--- Look at MolecularSystemLabelsTraits User Manual
--- Look at ParticleTraits User Manual
+-- Look at MolecularSystemLabelsTraits User manual
+-- Look at ParticleTraits User manual
 
--- Look at Alpha_complex_of_molecular_model User Manual
--- Look at Molecular_model_classifier User Manual
--- Look at Molecular_system_traits User Manual
--- Look at Molecular_system_classifier User Manual
--- Look at Molecular_interface_data_structures User Manual
+-- Look at Alpha_complex_of_molecular_model User manual
+-- Look at Molecular_geometric_model_classifier User manual
+-- Look at Molecular_system_traits User manual
+-- Look at Molecular_system_classifier User manual
+-- Look at Molecular_interface_data_structures User manual
 
--- Look at Spherical_kernel_3_extension User Manual
--- Look at Triangulations_3_extensions User Manual
--- Look at Alpha_complexes_3_extensions User Manual
--- Look at Union_of_balls_3_boundary User Manual
--- Look at Union_of_balls_3_volume User Manual
+-- Look at Spherical_kernel_3_extension User manual
+-- Look at Triangulations_3_extensions User manual
+-- Look at Alpha_complexes_3_extensions User manual
+-- Look at Union_of_balls_3_boundary User manual
+-- Look at Union_of_balls_3_volume User manual
 
 
 \section Todo Tom
