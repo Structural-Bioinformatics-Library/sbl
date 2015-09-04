@@ -6,31 +6,11 @@ body, table, div, p, dl {
 	line-height: 1.3;
 }
 
-body {
-        counter-reset: remark;
-	counter-reset: example;
-	counter-reset: definition;
-	counter-reset: problem;
-	counter-reset: equation;
-}
-
-div {
-        counter-reset: section; 
-        counter-reset: sub-section; 
-        counter-reset: sub-sub-section; 
-}
-
 /* @group Heading Levels */
 
 h1 {
-        counter-increment: section;
-        counter-reset: sub-section; 
 	font-size: 150%;
 }
-
-h1 a.anchor:before  { 
-        content: counter(section) "."; 
-} 
 
 .title {
 	font-size: 150%;
@@ -38,19 +18,8 @@ h1 a.anchor:before  {
 	margin: 10px 2px;
 }
 
-h2 {
-        counter-increment: sub-section;
-        counter-reset: sub-sub-section; 
+h2 { 
 	font-size: 120%;
-}
-
-h2 a.anchor:before  { 
-        content: counter(section) "." counter(sub-section) "."; 
-}
-
-h3 a.anchor:before  { 
-        counter-increment: sub-sub-section;
-        content: counter(section) "." counter(sub-section) "." counter(sub-sub-section) "."; 
 }
 
 h3 {
@@ -1192,82 +1161,3 @@ tr.heading h2 {
   }
 }
 
-
-/* latex like environments */
-
-div.red {
-        color: red;
-	font-weight: bold;
-}
-
-div.blue {
-        color: blue;
-	font-weight: bold;
-}
-
-div.comment {
-        display: none
-}
-
-div.definition {
-        counter-increment: definition;
-	font-weight: italic;
-	background-color: silver;
-}
-
-div.definition:before {
-	font-weight: bold;
-	text-decoration: underline;
-	content: "Definition " counter(definition) ".";
-}
-
-div.example {
-        counter-increment: example;
-	font-weight: italic;
-	background-color: silver;
-}
-
-div.example:before {
-	font-weight: bold;
-	text-decoration: underline;
-	content: "Example " counter(example) ".";
-}
-
-
-div.remark {
-        counter-increment: remark;
-	font-weight: italic;
-	background-color: silver;
-}
-
-div.remark:before {
-	font-weight: bold;
-	text-decoration: underline;
-	content: "Remark " counter(remark) ".";
-}
-
-
-div.problem {
-        counter-increment: problem;
-	font-weight: italic;
-	background-color: silver;
-}
-
-div.problem:before {
-	font-weight: bold;
-	text-decoration: underline;
-	content: "Problem " counter(problem) ".";
-}
-
-
-div.equation {
-        counter-increment: equation;
-	font-weight: italic;
-	background-color: silver;
-}
-
-div.equation:before {
-	font-weight: bold;
-	text-decoration: underline;
-	content: "Equation " counter(equation) ".";
-}

@@ -1,5 +1,5 @@
 /**
-\sbl_new_CSB_package{Molecular_interfaces, F. Cazals and T. Dreyfus, Here you should put an abstract of your package}
+\sbl_new_CSB_package{Molecular_interfaces, F. Cazals and T. Dreyfus, Data structures and algorithms for computing the interface patches between different partners in a molecule}
 */
 
 /**
@@ -79,7 +79,7 @@
 
    From a topological standpoint, the primitive bicolor and mediated
    interfaces are so-called manifold interfaces 
-   \cite fc:intervor-algos-cazals06 . In a nutshell, this means that in a
+   \cite mmmii-10 . In a nutshell, this means that in a
    triangle of the Delaunay triangulation, as most two edges contribute
    to this primitive interface. Note that the primitive tricolor
    interface is not manifold.

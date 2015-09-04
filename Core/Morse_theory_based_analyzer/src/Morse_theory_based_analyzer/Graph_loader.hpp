@@ -42,7 +42,7 @@
 */
 
 #ifndef _SBL_MODULE_LOADER_BASE_HPP_
-#include <SBL/Modules/Loader_base.hpp>
+#include <SBL/IO/Loader_base.hpp>
 #endif
 
 #ifndef _STL_ASSERT_
@@ -76,14 +76,14 @@ namespace SBL
 
 
     /**
-       \sbl_add_package_main_class{FileLoader, T_Graph_loader,
+       \sbl_add_package_main_class{MolecularGeometryLoader, T_Graph_loader,
        Loader for one or more txt files listing weights,
 
        \tparam FT  Representation of a weight.
        }
     */
     template <class GraphType, class FT>
-    class T_Graph_loader : public SBL::Modules::Loader_base
+    class T_Graph_loader : public SBL::IO::Loader_base
     {
 
       //Types
@@ -92,7 +92,7 @@ namespace SBL
   
       typedef T_Graph_loader<GraphType, FT>                              Self;
 
-      typedef SBL::Modules::Loader_base                                  Base;
+      typedef SBL::IO::Loader_base                                  Base;
 
       typedef typename boost::graph_traits<GraphType>::vertex_descriptor Vertex;
 

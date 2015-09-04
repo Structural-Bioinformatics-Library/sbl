@@ -80,9 +80,9 @@ namespace SBL
 
        \li the geometric models level: one wishes to find all the
        contacts in a molecular model. The
-       \sbl_ref_package{Molecular_model_classifier} provides different
+       \sbl_ref_package{Molecular_geometric_model_classifier} provides different
        geometric model classifiers. In particular\, the
-       SBL::CSB::T_Molecular_model_classifier_for_alpha_complex class
+       SBL::CSB::T_Molecular_geometric_model_classifier_for_alpha_complex class
        is used when the geometric model is an \sbl_eql{\alpha}-complex.
 
        \li the systems level: one wishes to find all the particles
@@ -142,11 +142,11 @@ namespace SBL
 
     public:
 
-      //! \copydoc SBL::CSB::T_Molecular_structure_classifier::Molecular_model_classifier
-      typedef typename Molecular_structure_classifier::Molecular_model_classifier          Molecular_model_classifier;
+      //! \copydoc SBL::CSB::T_Molecular_structure_classifier::Molecular_geometric_model_classifier
+      typedef typename Molecular_structure_classifier::Molecular_geometric_model_classifier          Molecular_geometric_model_classifier;
 
       //! \copydoc SBL::CSB::T_Molecular_structure_classifier::Molecular_model
-      typedef typename Molecular_model_classifier::Molecular_model                         Molecular_model;
+      typedef typename Molecular_geometric_model_classifier::Molecular_model                         Molecular_model;
 
       //! \copydoc SBL::CSB::T_Molecular_structure_classifier::Partner_label_classifier
       typedef typename Molecular_structure_classifier::Partner_label_classifier            Partner_label_classifier;
@@ -176,7 +176,7 @@ namespace SBL
       Extra_label_classifier*         m_extra_classifier;
 
       //! Output model classifier.
-      Molecular_model_classifier*     m_model_classifier;
+      Molecular_geometric_model_classifier*     m_model_classifier;
 
       //! Output structure classifier.
       Molecular_structure_classifier* m_structure_classifier;
@@ -412,10 +412,10 @@ namespace SBL
 		unsigned nb_contacts_with_mediator = 
 		  this->m_structure_classifier->get_number_of_contacts_at_interface(*it, *jt, *kt)
 		  + this->m_structure_classifier->get_number_of_contacts_at_interface(*jt, *it, *kt);
-		std::set<typename Molecular_structure_classifier::Particle_handle_with_order> partner_1_interface;
+		std::set<typename Molecular_structure_classifier::Particle_vertex_handle_with_order> partner_1_interface;
 		this->m_structure_classifier->get_particles_at_interface(*it, *jt, std::inserter(partner_1_interface, partner_1_interface.begin()));
 		this->m_structure_classifier->get_particles_at_interface(*it, *jt, *kt, std::inserter(partner_1_interface, partner_1_interface.begin()));
-		std::set<typename Molecular_structure_classifier::Particle_handle_with_order> partner_2_interface;
+		std::set<typename Molecular_structure_classifier::Particle_vertex_handle_with_order> partner_2_interface;
 		this->m_structure_classifier->get_particles_at_interface(*jt, *it, std::inserter(partner_2_interface, partner_2_interface.begin()));
 		this->m_structure_classifier->get_particles_at_interface(*jt, *it, *kt, std::inserter(partner_2_interface, partner_2_interface.begin()));
 		unsigned nb_mediators = 
@@ -448,7 +448,7 @@ namespace SBL
     T_Molecular_structure_classifier_module<ModuleTraits>::
     get_name(void)const
     {
-      return "SBL::Modules::T_Molecular_structure_classifier_module";
+      return "Molecular_structure_classifier";
     }
 
     template <class ModuleTraits>
@@ -473,26 +473,26 @@ namespace SBL
     report(const std::string& prefix)
     {
 
-      std::list<std::pair<std::string, std::list<typename Molecular_structure_classifier::Particle> > > particles_by_label;
+      std::list<std::pair<std::string, std::list<typename Molecular_structure_classifier::Particle_traits::Particle_type*> > > particles_by_label;
 
       for (typename Molecular_structure_classifier::Partner_labels_forest::Primitive_labels_iterator 
 	     it = this->m_structure_classifier->get_partners_forest().primitive_labels_begin();
 	   it !=  this->m_structure_classifier->get_partners_forest().primitive_labels_end();
 	   ++it)
 	{
-	  particles_by_label.push_back(std::pair<std::string, std::list<typename Molecular_structure_classifier::Particle> >());
+	  particles_by_label.push_back(std::pair<std::string, std::list<typename Molecular_structure_classifier::Particle_traits::Particle_type*> >());
 	  typename Molecular_structure_classifier::Partner_labels_traits::Label label = *it;
 	  particles_by_label.back().first = Molecular_structure_classifier::Partner_labels_traits::to_string(label);
-	  std::vector<typename Molecular_structure_classifier::Particle_handle> particles;
+	  std::vector<typename Molecular_structure_classifier::Particle_vertex_handle> particles;
 	  this->m_structure_classifier->get_particles(label, std::back_inserter(particles));
 	  for(unsigned i = 0; i < particles.size(); i++)
-	    particles_by_label.back().second.push_back(*particles[i]);
+	    particles_by_label.back().second.push_back(&particles[i]->get_particle());
 	    
 	}
 
       // output
       std::stringstream fss;
-      fss << prefix << "_molecular_structure_classifier_report.xml";
+      fss << prefix << "_structure_classifier.xml";
       std::ofstream ofs(fss.str().c_str());
       assert(ofs.good());
       // scope to close the archive before the file handle
@@ -511,7 +511,7 @@ namespace SBL
     {
       if(this->m_model_classifier != NULL)
 	delete this->m_model_classifier;
-      this->m_model_classifier = new Molecular_model_classifier(model);
+      this->m_model_classifier = new Molecular_geometric_model_classifier(model);
 
       if(this->m_structure_classifier != NULL)
 	delete this->m_structure_classifier;

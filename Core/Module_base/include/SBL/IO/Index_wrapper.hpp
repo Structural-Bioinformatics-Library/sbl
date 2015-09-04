@@ -144,7 +144,7 @@ namespace SBL
 
     public:
 
-      friend boost::serialization::access;
+      friend class boost::serialization::access;
 
       template <class Archive>
       inline void save(Archive& ar, const unsigned BOOST_PFTO int version)const;
@@ -161,7 +161,7 @@ namespace SBL
     //Implementation
 
     template <class IndexType, class PrintedIndexType>
-    bool T_Index_wrapper<IndexType, PrintedIndexType>::s_is_starting_at_1 = true;
+    bool T_Index_wrapper<IndexType, PrintedIndexType>::s_is_starting_at_1 = false;
     
     template <class IndexType, class PrintedIndexType>
     T_Index_wrapper<IndexType, PrintedIndexType>::T_Index_wrapper(void)

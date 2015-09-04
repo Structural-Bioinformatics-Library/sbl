@@ -408,28 +408,45 @@ class SBL_package_creator:
     def write_user_manual_applications_sections(self, f):
 
         f.write("\\section sec-%s-goals  Goals: bla bla\n" % self.package_name)
-        f.write("\\comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}\n\n")
+        f.write("\\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}\n\n")
 
         f.write("\\section sec-%s-using  Using %s\n" % (self.package_name, self.package_name))
-        f.write("\\comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}\n\n")
+        f.write("\\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}\n\n")
 
         f.write("\\subsection sec-%s-using-prereqs Pre-requisites\n" % self.package_name)
-        f.write("\\comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}\n\n")
+        f.write("\\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}\n\n")
 
         f.write("\\subsection sec-%s-using-input Input: Specifications and File Types\n" % self.package_name)
-        f.write("\\comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}\n\n")
+        f.write("\\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}\n\n")
 
         f.write("\\subsection sec-%s-using-output Output: Specifications and File Types\n" % self.package_name)
-        f.write("\\comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}\n\n")
+        f.write("\\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}\n\n")
 
         f.write("\\section sec-%s-algos   Algorithms and Methods\n" % self.package_name)
+        f.write("\\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}\n\n")
+
+        f.write("\\sbl_section sec-%s-code  Programmer's Workflow\n" % self.package_name)
         f.write("\\comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}\n\n")
 
-        f.write("\\section sec-%s-code  Programmer's Workflow\n" % self.package_name)
+        f.write("\\sbl_section sec-%s-depend  External dependencies\n" % self.package_name)
         f.write("\\comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}\n\n")
 
-        f.write("\\section sec-%s-depend  External dependencies\n" % self.package_name)
-        f.write("\\comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}\n\n")
+    def write_user_manual_models_sections(self, f):
+
+        f.write("\\section sec-%s-introduction  Introduction: bla bla\n" % self.package_name)
+        f.write("\\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}\n\n")
+
+        f.write("\\section sec-%s-user Using existing SBL models in existing Applications\n" % (self.package_name))
+        f.write("\\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}\n\n")
+
+        f.write("\\section sec-%s-developer Using existing SBL models for new Applications\n" % self.package_name)
+        f.write("\\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}\n\n")
+
+        f.write("\\section sec-%s-contributor Developing new SBL models\n" % self.package_name)
+        f.write("\\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}\n\n")
+
+        f.write("\\section sec-%s-examples Examples\n" % self.package_name)
+        f.write("\\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}\n\n")
 
     def make_package_description_file(self):
 
@@ -459,31 +476,32 @@ class SBL_package_creator:
         f.write("/**\n")
         if typeP in "Applications":
             if self.application_group in "Data Analysis":
-                f.write("\\newDataPackage{%s, %s, Here you should put an abstract of your package}\n" % (self.package_name, self.authors))
+                f.write("\\sbl_new_Data_package{%s, %s, Here you should put an abstract of your package}\n" % (self.package_name, self.authors))
             elif self.application_group in "Space Filling Model":
-                f.write("\\newSFMPackage{%s, %s, Here you should put an abstract of your package}\n" % (self.package_name, self.authors))
+                f.write("\\sbl_new_SFM_package{%s, %s, Here you should put an abstract of your package}\n" % (self.package_name, self.authors))
             elif self.application_group in "Conformational Analysis":
-                f.write("\\newConformationalPackage{%s, %s, Here you should put an abstract of your package}\n" % (self.package_name, self.authors))
+                f.write("\\sbl_new_Conformational_package{%s, %s, Here you should put an abstract of your package}\n" % (self.package_name, self.authors))
             elif self.application_group in "Assemblies":
-                f.write("\\newAssembliesPackage{%s, %s, Here you should put an abstract of your package}\n" % (self.package_name, self.authors))
+                f.write("\\sbl_new_Assemblies_package{%s, %s, Here you should put an abstract of your package}\n" % (self.package_name, self.authors))
             else:
                 print "Not an existing group !"
                 exit(1)
         else:
-            f.write("\\new%sPackage{%s, Here you should put an abstract of your package}\n" % (typeP, self.package_name))
+            f.write("\\sbl_new_%s_package{%s, Here you should put an abstract of your package}\n" % (typeP, self.package_name))
             
         f.write("*/\n\n")
 
         f.write("/**\n")
-        f.write("\\startPackageUserManual{%s}\n\n" % self.package_name)
-        if typeP in "Applications":
-            f.write("\\addAuthors{%s}\n\n" % self.authors)
-        f.write("\\addLogoLegend{%s}\n\n" % self.package_name)
+        f.write("\\sbl_start_package_user_manual{%s}\n\n" % self.package_name)
+        f.write("\\sbl_add_logo_legend{%s}\n\n" % self.package_name)
+        f.write("\\sbl_add_authors{%s}\n\n" % self.authors)
         f.write("\\tableofcontents\n\n")
         f.write("Here, you should provide the User Manual of your package.\n\n")
         if typeP in "Applications":
             self.write_user_manual_applications_sections(f)
-        f.write("\\endPackageUserManual{%s}\n" % self.package_name)
+        if typeP in "Models":
+            self.write_user_manual_models_sections(f)
+        f.write("\\sbl_end_package_user_manual{%s}\n" % self.package_name)
         f.write("*/\n")
 
         f.close()
@@ -543,9 +561,9 @@ parser.add_option("-D", dest="Dependencies", action="store_true", default=False,
 
 (options, args) = parser.parse_args()
 
-if not options.dependencies and not options.Dependencies and not options.list_packages and not options.package_rename:
-    if options.package_type in "Applications" and (not options.application_group or not options.authors):
-        sys.exit("For applications, you have to provide a group of applications (-g) and the authors (-a) !")
+#if not options.dependencies and not options.Dependencies and not options.list_packages and not options.package_rename:
+#    if not options.application_group or not options.authors:
+#        sys.exit("You have to provide a group of applications (-g) and the authors (-a) !")
 
 if (options.package_type and options.package_name) or options.list_packages or options.dependencies or options.Dependencies:
     manager = SBL_package_creator(options)

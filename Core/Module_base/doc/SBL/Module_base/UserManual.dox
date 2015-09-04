@@ -1,5 +1,5 @@
 /**
-\sbl_new_Modules_package{Module_base, F. Cazals and T. Dreyfus, Here you should put an abstract of your package}
+\sbl_new_Modules_package{Module_base, F. Cazals and T. Dreyfus, Framework for building generic blocks of algorithms and generic workflows for applications.}
 */
 
 /**
@@ -65,7 +65,7 @@ elaborated way to use them.
 
 \subsection sec-application-module-base-using-simple Simple Example
 
-Let say that we want to create an executable taking as input (in the
+Let say that we want to create an program taking as input (in the
 command line option) a natural number, and returning its factorial.
 The simplest way to do that is done with the following code:
 
@@ -143,7 +143,7 @@ Then running the application consists on three steps in the main method:
 
 \include example_module_simple.cpp
 
-Once compiled, six default options are available when running the executable:
+Once compiled, seven default options are available when running the program:
 
 \li <b>--help</b> : it prints on the standard output all the available commands of the application, with a brief description.
 
@@ -158,6 +158,22 @@ file is printed on the standard output.
 \li <b>--directory-output</b> : all the output files are created in the specified directory (the directory must exist).
 
 \li <b>--output-prefix</b> : if specified with an argument, it will put the specified prefix to all output files; if not specified, it will generate an output prefix based on the SBL::Modules::Module_base::get_output_prefix method of each registered module.
+
+\li \toblue{<b>--uid</b> : it adds to the end of the output prefix a unique identifier, corresponding to the local date and time, at micro-seconds scale.}
+
+The two latter options add a common prefix to all output files of a
+run of a program, identifying the output of a process. There are six
+possibilities for the value of the prefix:
+
+<center>
+<table  border="1" class="image">
+
+<tr> <td>                             </td> <td> Without uid                                   </td> <td> With uid                                               </td> </tr>
+<tr> <td> Without output prefix       </td> <td> \<application-name\>                          </td> <td> \<application-name\>__\<uid\>                          </td> </tr>
+<tr> <td> With implicit output prefix </td> <td> \<application-name\>__\<input-option-values\> </td> <td> \<application-name\>__\<input-option-values\>__\<uid\> </td> </tr>
+<tr> <td> With explicit output prefix </td> <td> \<explicit-prefix\>                           </td> <td>  \<explicit-prefix\>__\<uid\>                          </td> </tr>
+</table>
+</center>
 
 \subsection sec-application-module-base-using-loader Example with a File Loader
 
@@ -181,14 +197,14 @@ from another module or from a loader. Rewriting the last example with
 a loader is done on three steps:
 
 \li define the number loader: the module's framework provides a base
-class SBL::Modules::Loader_base that implements base functionality for
+class SBL::IO::Loader_base that implements base functionality for
 loader classes.
 
 \li define a free method joining the loader to the module; the
 signature of such a method should always be :
 
 \verbatim
-void join(SBL::Modules::Loader_base& loader_in, SBL::Modules::Module_base& module_out)
+void join(SBL::IO::Loader_base& loader_in, SBL::Modules::Module_base& module_out)
 \endverbatim
 
 or (in the case of joining a module to another one) :
@@ -284,7 +300,7 @@ statistics and report methods.
 
 
 
-\include example_module_with_loop_flow.cpp
+\include example_module_with_collection.cpp
 
 \subsection sec-application-module-base-using-alpha-complex Example with the alpha-complex
 
@@ -314,48 +330,6 @@ then insert the ones corresponding to mandatory input.
 \include example_alpha_complex_of_molecular_model_module.cpp
 
 \section sec-application-module-base-tricks Other tricks on the workflow
-
-\subsection sec-application-module-base-tricks-loop More on the loops
-
-Let a module M in the workflow with two incident edges:
-
-\li the first one is a simple edge,
-
-\li the second one is also a normal edge, but its source has an incident loop edge.
-
-If we first visit M through the first edge, it will not be run until
-the second edge is visited. But since the source of the second edge
-will be executed several times, M will be executed several times.
-
-Now, if we first visit M through the second edge, it will not be run
-until the first edge is visited. But this time, M will be visited only
-once through the first edge, and will be executed only once.
-
-When inserting the edges in the workflow, all these tricks should be
-considered.
-
-Fixed: each vertex is associated to a loop level corresponding to t he
-number of loops he is in. Then, the module in a vertex will be pushed
-in the stack iff it comes from the flow with the right number of
-loops.
-
-Furthermore, if a module is not runnable, instead of being removing,
-the deepest vertex in the stack is run instead. In such a way, we do
-not break the flow.
-
-
-
-\subsection sec-application-module-base-tricks-input More on the input
-
-It is possible that a module is executed several times, in particular
-when using loops: in such a case, if all the input is not set at once
-before executing again a module, all the non-updated input will be
-reused for the execution. If this is not the desired behavior, it is
-possible to ... (what to do here ?)
-
-Fixed: now, vertices are ensured to be inserted only once in the
-stack, with a correction corresponding to their loop level, if any.
-
 
 \subsection sec-application-module-base-tricks-input More on the output
 
@@ -393,7 +367,7 @@ output prefix,
 
 \li Module_base::report : for reporting the output on files.
 
-\subsection sec-application-module-base-impl-modules-base Loader Base Class
+\subsection sec-application-module-base-impl-loader-base Loader Base Class
 
 \subsection sec-application-module-base-modules-traits Module Traits
 
@@ -456,7 +430,7 @@ SBL::Modules::T_Alpha_complex_of_molecular_model_module::get_options. Note
 also that it is possible to re-implement the method SBL::Modules::T_Alpha_complex_of_molecular_model_module::get_options
 
 
-\subsection sec-application-module-base-impl-modules-base Workflow Class
+\subsection sec-application-module-base-impl-workflow Workflow Class
 
 \section sec-application-module-base-applications Writing an Application using Modules
 

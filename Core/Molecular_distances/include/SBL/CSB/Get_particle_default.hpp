@@ -22,7 +22,7 @@
 //                 Tom Dreyfus <tom.dreyfus@inria.fr>
 //                
 //                
-#ifndef _SBL_CSB_GET_PARTICLE_DEFAULT_HPP__
+#ifndef _SBL_CSB_GET_PARTICLE_DEFAULT_HPP_
 #define _SBL_CSB_GET_PARTICLE_DEFAULT_HPP_
 
 /** \file Get_particle_default.hpp
@@ -88,8 +88,9 @@ namespace SBL
     T_Get_particle_default<Conformation, ParticleRep>::
     operator()(const Conformation& p, unsigned i)const
     {
-      assert(p.dimension() % 3 == 0);
-      assert(i < p.dimension() / 3);
+      unsigned dim = p.dimension();
+      assert(dim % 3 == 0);
+      assert(i < dim / 3);
     
       return ParticleRep(p[i*3], p[i*3 + 1], p[i*3 + 2]);
     }

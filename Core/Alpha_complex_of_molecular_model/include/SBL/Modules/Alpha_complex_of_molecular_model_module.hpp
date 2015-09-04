@@ -167,7 +167,7 @@ namespace SBL
     private:
 
       //! Input container of particles.
-      Particles_container                          m_particles;
+      Particles_container*                         m_particles;
 
       //! Underlaying triangulation of the \sbl_eql{\alpha}-complex.
       Triangulation                                m_triangulation;
@@ -204,7 +204,7 @@ namespace SBL
     public:
 
       //! Reference to the input particles container.
-      inline Particles_container& get_particles(void);
+      inline Particles_container*& get_particles(void);
 
       //! Reference to the underlying triangulation of the output \sbl_eql{\alpha}-complex.
       inline Triangulation& get_triangulation(void);
@@ -315,7 +315,7 @@ namespace SBL
     //! \endcond
 
     template <class ModuleTraits>
-    typename T_Alpha_complex_of_molecular_model_module<ModuleTraits>::Particles_container&
+    typename T_Alpha_complex_of_molecular_model_module<ModuleTraits>::Particles_container*&
     T_Alpha_complex_of_molecular_model_module<ModuleTraits>::
     get_particles(void)
     {
@@ -356,7 +356,7 @@ namespace SBL
       if(this->get_triangulation().number_of_vertices() > 0)
 	this->run(this->get_triangulation());
       else
-	this->run(this->get_particles().begin(), this->get_particles().end(), this->get_triangulation());
+	this->run(this->get_particles()->begin(), this->get_particles()->end(), this->get_triangulation());
     }
 
     template <class ModuleTraits>
@@ -426,7 +426,7 @@ namespace SBL
     T_Alpha_complex_of_molecular_model_module<ModuleTraits>::
     get_name(void)const
     {
-      return "SBL::Modules::T_Alpha_complex_of_molecular_model_module";
+      return "Alpha_complex_of_molecular_model";
     }
 
     template <class ModuleTraits>
@@ -461,7 +461,7 @@ namespace SBL
 	  std::ostringstream oss;
 	  oss << Self::s_alpha;
 	  std::string alpha = oss.str();
-	  int i = alpha.find_first_of('.');
+	  unsigned i = alpha.find_first_of('.');
 	  if(i != std::string::npos)
 	    alpha = alpha.replace(i, 1, "_dot_");
 	  return "_alpha_"  + alpha + "_";

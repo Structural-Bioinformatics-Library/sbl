@@ -1,30 +1,28 @@
-#This modules tries to find SBL
-# Once done this will define
-#
-#  SBL_FOUND - Set to true when SBL is found.
-#  SBL_USE_FILE - CMake file to use SBL.
-# 
+#If Win32, forbids the use of some packages(like Hierarchical Serialization)
+if(${WIN32} OR ${WIN64})
+    add_definitions(-DWINDOWS_PLATFORM)
+endif()
+
 
 #set the version number to add to all applications
-
 if (EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/VERSION) 
    file (STRINGS ${CMAKE_CURRENT_SOURCE_DIR}/VERSION SBL_VERSION)
 else()
-   set(SBL_VERSION "\"1.0.0\"")
+   set(SBL_VERSION "1.0.0")
 endif()
+string(REPLACE "." ";" SBL_VERSION_LIST ${SBL_VERSION})
+list(GET SBL_VERSION_LIST 0 SBL_VERSION_MAJOR)
+add_definitions(-DSBL_VERSION_MAJOR=${SBL_VERSION_MAJOR})
+list(GET SBL_VERSION_LIST 1 SBL_VERSION_MINOR)
+add_definitions(-DSBL_VERSION_MINOR=${SBL_VERSION_MINOR})
+list(GET SBL_VERSION_LIST 2 SBL_VERSION_PATCH)
+add_definitions(-DSBL_VERSION_PATCH=${SBL_VERSION_PATCH})
 
 if(NOT CMAKE_BUILD_TYPE)
   set(CMAKE_BUILD_TYPE Release)
 endif()
 message(STATUS "Building in ${CMAKE_BUILD_TYPE} mode...")
 
-if(EXISTS ${SBL_DIR}/cmake/Modules/SBLConfig.h.in)
-  configure_file ("${SBL_DIR}/cmake/Modules/SBLConfig.h.in" "${PROJECT_BINARY_DIR}/SBLConfig.h")
-else()
-  if(EXISTS ${SBL_DIR}/share/cmake/Modules/SBLConfig.h.in)
-    configure_file ("${SBL_DIR}/share/cmake/Modules/SBLConfig.h.in" "${PROJECT_BINARY_DIR}/SBLConfig.h")
-  endif()
-endif()
 
 include_directories("${PROJECT_BINARY_DIR}")
 

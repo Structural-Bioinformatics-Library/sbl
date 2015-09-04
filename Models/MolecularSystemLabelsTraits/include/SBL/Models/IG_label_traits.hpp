@@ -53,22 +53,18 @@
 #include <assert.h>
 #endif
 
-//! [MolecularSystemLabelsTraits]
 namespace SBL
 {
 
   namespace Models
   {
 
-    /**
-       \sbl_add_package_main_class{MolecularSystemLabelsTraits, IG_label_traits,
-       Traits class defining  hierarchical partners' labels for immunoglobulin (IG).,
-       Traits class defining  hierarchical partners' labels for immunoglobulin (IG).
-       }
-    */
+    //![definition]
     template <class Dummy = void>
-    struct T_IG_label_traits
+    class T_IG_label_traits
     {
+
+    public:
 
       typedef T_IG_label_traits<Dummy> Self;
 
@@ -113,7 +109,7 @@ namespace SBL
       //! \brief Functor returning a pair classifying a particle.
       //! \details The first member is a boolean checking that the input particle is a partner.
       //! The second member is the corresponding primitive label.
-      struct Primitive_label_classifier
+      class Primitive_label_classifier
       {
 
       private:
@@ -190,17 +186,24 @@ namespace SBL
 
     };
 
+    //![definition]
+
     template <class Dummy>
     std::string T_IG_label_traits<Dummy>::Primitive_label_classifier::s_igL = "";
 
     template <class Dummy>
     std::string T_IG_label_traits<Dummy>::Primitive_label_classifier::s_igH = "";
 
-    struct IG_label_traits : public T_IG_label_traits<>{};
+    /**
+       \sbl_add_package_main_class{MolecularSystemLabelsTraits, IG_label_traits,
+       Traits class defining  hierarchical partners' labels for immunoglobulin (IG).,
+       Traits class defining  hierarchical partners' labels for immunoglobulin (IG).
+       }
+    */
+    class IG_label_traits : public T_IG_label_traits<>{};
 
   }//end namespace Models
 
 }//end namespace SBL
-//! [MolecularSystemLabelsTraits]
 
 #endif

@@ -40,6 +40,8 @@
    <b>External Dependency list</b> : None
 */
 
+#include<stack>
+
 #include<set>
 
 #include <algorithm>
@@ -777,7 +779,10 @@ namespace SBL
       if(this->is_abstract_critical_vertex(u))
 	return this->m_dag[u].lower_bound;
       else
-	return (*this->m_Morse_function)(this->m_dag[u].critical_point);
+	{
+	  assert(this->m_Morse_function != NULL);
+	  return (*this->m_Morse_function)(this->m_dag[u].critical_point);
+	}
     }
 
     template <class MorseFunction, class StableManifoldTraits>
@@ -785,7 +790,7 @@ namespace SBL
     T_Morse_Smale_Witten_chain_complex<MorseFunction, StableManifoldTraits>::
     cancel_pair(Critical_vertex u, Critical_vertex v)
     {
-      assert(this->get_Morse_index(u) == 0 && this->get_Morse_index(v) == 1);
+      //assert(this->get_Morse_index(u) == 0 && this->get_Morse_index(v) == 1);
       assert(this->is_face_of(u, v));
 
       //See paper of Cazals and Cohen-Steiner Nov. 2010

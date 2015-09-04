@@ -119,19 +119,19 @@ int main(int argc, char** argv){
       std::cout << "nb atoms " << nb_atom << std::endl;
       std::cout << "Nb res "<< nb_residue << std::endl;
       
-      typedef ESBTL::Coarse_atoms_iterators<System::Model>::const_iterator Coarse_atoms_iterator;
+      typedef ESBTL::Pseudo_atom_per_residue_spec_with_flat_infos_iterators<System::Model>::const_iterator Coarse_atoms_iterator;
       
       unsigned nb_coarse=0;
       //~ std::cout << "from pymol.cgo import *\n"; //commented for development
       //~ std::cout << "from pymol import cmd\n";   //commented for development
       //~ std::cout << "obj=[COLOR, 1.0, 0, 0\n";   //commented for development
-      for (Coarse_atoms_iterator itc=coarse_atoms_begin(model);itc!=coarse_atoms_end(model);++itc){
+      for (Pseudo_atom_per_residue_spec_with_flat_infos_iterator itc=coarse_atoms_begin(model);itc!=coarse_atoms_end(model);++itc){
         ++nb_coarse;
         //~ std::cout << ",SPHERE, " <<itc->x() << ", " << itc->y() << ", " << itc->z() << ", " << 3 << std::endl; //commented for development
       }
       const System::Model& solvant=*systems[2].models_begin();
       unsigned nb_fake_sol=0;
-      for (Coarse_atoms_iterator itc=coarse_atoms_begin(solvant);itc!=coarse_atoms_end(solvant);++itc){
+      for (Pseudo_atom_per_residue_spec_with_flat_infos_iterator itc=coarse_atoms_begin(solvant);itc!=coarse_atoms_end(solvant);++itc){
         ++nb_fake_sol;
         //~ std::cout << ",SPHERE, " <<itc->x() << ", " << itc->y() << ", " << itc->z() << ", " << 1 << std::endl; //commented for development
       }

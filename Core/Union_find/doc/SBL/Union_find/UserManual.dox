@@ -199,7 +199,7 @@ This package has no internal nor external dependency.
 
 \subsection subsec-union-find-example-default SBL::CADS::Union_find_default
 
-This example shows how to use the SBL::CADS::Union_find_default class, with
+This example presents the SBL::CADS::Union_find_default class, with
 a graph encoded in a file. In particular, when the n vertices of the
 graph are represented by the n first not negative integers , the
 vertices of the graph can be used as the vertices of the UF DS.
@@ -211,7 +211,7 @@ with the size of their independent set.
 
 \subsection subsec-union-find-example-contains SBL::CADS::T_Union_find_contains
 
-This example shows how to use the SBL::CADS::T_Union_find_contains class,
+This example presents the SBL::CADS::T_Union_find_contains class,
 using the Rewind functionality. It fills the Union-Find data structure
 with n vertices representing proteins, makes an arbitrary union of
 them, rewinds the Union-Find data structure to the last insertion, and
@@ -228,7 +228,7 @@ data).
 
 \subsection subsec-union-find-example-contains-with-map SBL::CADS::T_Union_find_contains_with_map
 
-This example shows how to use the SBL::CADS::T_Union_find_contains_with_map
+This example presents the SBL::CADS::T_Union_find_contains_with_map
 class. It uses the last example, but uses directly the data as input
 of Union-Find methods.
 
@@ -236,7 +236,7 @@ of Union-Find methods.
 
 \subsection subsec-union-find-example-specializes SBL::CADS::T_Union_find_specializes
 
-This example shows how to use the the SBL::CADS::T_Union_find_specializes class.
+This example presents the the SBL::CADS::T_Union_find_specializes class.
 
 Consider a set of proteins with a set of known contacts between
 them. First, we use the Union-Find data structure for maintaining the

@@ -1,0 +1,134 @@
+\documentclass{beamer}
+%% packages
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\usepackage{amssymb}
+\usepackage{amsmath}
+%%\usepackage{amsthm}
+\usepackage{algorithm}
+\usepackage[noend]{algorithmic}
+
+\usepackage{hyperref} %% inclusion after algorithm: mandatory
+\usepackage{url}
+
+\usepackage{boxedminipage}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{rotating}
+
+\usepackage{xspace}
+\usepackage{nicefrac}
+%\usepackage{underscore}
+
+\usepackage{comment}
+\usepackage{soul}
+\usepackage{verbatim}%%block comment
+
+%% writing in French!
+\usepackage[utf8]{inputenc}
+\usepackage{csquotes} % \textquote{}
+
+%% Misc 
+\usepackage{xparse}   % \NewDocumentCommand
+%\usepackage{fp}       % floating point calculations: cf macro GanttLine
+%\usepackage{eurosym}  % \euro symbol
+%\usepackage{bibtopic}
+% beamer
+\usepackage{multimedia} % beamer: yes
+
+% new font style
+%\usepackage[OT1]{fontenc}
+%\usepackage{outline}
+%\renewcommand*\familydefault{ocmss}
+
+%theme for blocks
+%\usetheme{Madrid}
+
+
+%% If for macros
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%% if  and control structures for talk-include
+\newif\ifSLIDES
+\SLIDEStrue
+
+\newif\iflongTalk
+\longTalkfalse
+%\longTalktrue
+
+\newif\ifshortTalk
+\shortTalkfalse
+%\shortTalktrue
+
+\newif\ifevalTalk
+\evalTalkfalse
+%\evalTalktrue
+
+\newcommand{\beamercodec}[1]{{\color{lightgray}\codec{#1}}}
+
+\newcommand{\talkTitle}{The Structural Bioinformatics Library}
+\input{sty-abs/macros-beamer.sty}
+
+%% macros
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\input{.latex_location_macros.sty}
+
+%\input{sty-abs/macros-envs.sty}
+\input{sty-abs/macros-comments.sty}
+\input{sty-abs/macros-code.sty}
+\input{sty-abs/macros-symbols.sty}
+\input{sty-abs/macros-SBL.sty}
+
+%%\input{macros-local.sty}
+%\renewcommand{	ored}{\color{black}}
+%\renewcommand{	oblue}{\color{black}}
+
+
+
+%\setbeamertemplate{navigation symbols}{}
+%% Main
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\begin{document}
+
+%%startslide 
+\begin{frame}
+\frametitle{The Structural Bioinformatics Library: the SBL}
+
+%\small
+\footnotesize
+%\scriptsize
+%\tiny
+
+
+\centerline{\includegraphics[width=7cm]{FIG/1vfb-analysis}}
+\end{frame}
+%%endslide
+
+
+% %%startslide 
+% \begin{frame}
+% \frametitle{The Structural Bioinformatics Library: the SBL}
+% %\small
+% \footnotesize
+% %\scriptsize
+% %\tiny
+
+% \tableofcontents
+
+% \end{frame}
+% %%endslide
+
+
+\input{sbl-overview.tex}
+%\input{sbl-getting-started.tex}
+% \input{sbl-applications.tex}
+% \input{sbl-developers.tex}
+% \input{sbl-contributors.tex}
+
+
+%\section{Misc: a handful of slides to be squeezed in Talks on  different topics}
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+%%\input{dico-include.tex}
+
+
+\end{document}
+

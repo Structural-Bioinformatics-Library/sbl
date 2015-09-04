@@ -37,8 +37,8 @@ public:
 
 
 
-typedef CADS::T_ANN_metric_space_proximity_tree<Distance> ANN_proximity_tree;
-typedef CADS::T_ANN_meta<ANN_proximity_tree>              ANN;
+typedef SBL::CADS::T_ANN_metric_space_proximity_tree<Distance> ANN_proximity_tree;
+typedef SBL::CADS::T_ANN_meta<ANN_proximity_tree>              ANN;
 
 int main( int argc, char **argv ){
 
@@ -55,7 +55,7 @@ int main( int argc, char **argv ){
   std::cout << "Nearest Neighbor of [50, 50]: " <<  query(Point_type(50, 50)) << std::endl;
 
   std::vector<Point_type> results;
-  query.set_query_type(ANN_proximity_tree::ANN_BY_K);
+  query.set_query_type(ANN::ANN_BY_K);
   query.set_number_of_neighbors(10);
   query(Point_type(50, 50), std::back_inserter(results)); 
   std::cout << "10 Nearest Neighbors of [50, 50]: " << std::endl;
@@ -63,7 +63,7 @@ int main( int argc, char **argv ){
     std::cout <<  results[i] << std::endl;
 
   results.clear();
-  query.set_query_type(ANN_proximity_tree::ANN_BY_RANGE);
+  query.set_query_type(ANN::ANN_BY_RANGE);
   query.set_range(3);
   query(Point_type(50, 50), std::back_inserter(results)); 
   std::cout << "Nearest Neighbors of [50, 50] at range 3: " << std::endl;

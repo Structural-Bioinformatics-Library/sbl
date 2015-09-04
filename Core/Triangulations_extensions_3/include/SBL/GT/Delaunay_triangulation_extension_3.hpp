@@ -447,8 +447,6 @@ namespace SBL
       {
 	assert(!this->m_t_ptr->is_infinite(facet.first) ||
 	       !this->m_t_ptr->is_infinite(facet.first->neighbor(facet.second)));
-	Cell_handle c_1 = facet.first;
-	Cell_handle c_2 = facet.first->neighbor(facet.second);
 	CGAL::Object O = this->m_t_ptr->dual(facet);
 	Dual_type D;
 	is_infinite = !CGAL::assign(D.segment, O);

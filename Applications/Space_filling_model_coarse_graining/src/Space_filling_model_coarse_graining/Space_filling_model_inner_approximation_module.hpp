@@ -98,16 +98,16 @@
 #include <boost/serialization/list.hpp>
 #endif
 
-#ifndef  _SBL_IO_VMD_DRAWER_HPP_
-#include <SBL/IO/VMD_drawer.hpp>
+#ifndef  _SBL_IO_VMD_VIEWER_HPP_
+#include <SBL/IO/VMD_viewer.hpp>
 #endif
 
-#ifndef  _SBL_IO_PYMOL_DRAWER_HPP_
-#include <SBL/IO/PyMOL_drawer.hpp>
+#ifndef  _SBL_IO_PYMOL_VIEWER_HPP_
+#include <SBL/IO/PyMOL_viewer.hpp>
 #endif
 
-#ifndef  _SBL_IO_SPHERE_3_MOLECULAR_DRAW_HPP_
-#include <SBL/IO/Sphere_3_molecular_draw.hpp>
+#ifndef  _SBL_IO_SPHERE_3_MOLECULAR_VIEW_HPP_
+#include <SBL/IO/Sphere_3_molecular_view.hpp>
 #endif
 
 namespace SBL
@@ -122,7 +122,7 @@ namespace SBL
 
 
     /**
-       \sbl_add_package_main_class{Space_filling_model_coarse_graining, T_Space_filling_model_inner_approximation_module,
+       \sbl_add_package_internal_class{Space_filling_model_coarse_graining, T_Space_filling_model_inner_approximation_module,
        Module building the inner approximation of a set of particles using their medial-axis and a greedy selection algorithm.,
 
        \details It uses the algorithm described in
@@ -794,7 +794,7 @@ namespace SBL
     T_Space_filling_model_inner_approximation_module<ModuleTraits>::
     get_name(void)const
     {
-      return "SBL::Modules::T_Space_filling_model_inner_approximation_module";
+      return "Space_filling_model_coarse_graining";
     }
 
     template<class ModuleTraits>
@@ -884,17 +884,17 @@ namespace SBL
       std::string f_name2 = prefix + "_approximations.vmd";
       std::ofstream out2(f_name2.c_str(), Base::get_report_mode());
 
-      SBL::IO::VMD_drawer drawer(out2);
+      SBL::IO::VMD_viewer viewer(out2);
       if(Base::get_report_mode() == std::ios_base::app)
-	drawer.set_top_molecule("Inner Approximation");
+	viewer.set_top_molecule("Inner Approximation");
       else
-	drawer.make_new_molecule("Inner Approximation");
+	viewer.make_new_molecule("Inner Approximation");
 
-      drawer.set_graphics_color("blue");
-      drawer.set_graphics_transparent(false);
+      viewer.set_graphics_color("blue");
+      viewer.set_graphics_transparent(false);
       
       for(unsigned j = 0; j < this->m_selection.size(); j++)
-      	drawer << this->m_selection[j]->get_maximal_sphere();
+      	viewer << this->m_selection[j]->get_maximal_sphere();
      
       out2.close();
     }

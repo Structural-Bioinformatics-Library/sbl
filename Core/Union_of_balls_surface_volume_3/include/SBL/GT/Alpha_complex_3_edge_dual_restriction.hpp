@@ -391,7 +391,7 @@ namespace SBL
       Get_arc_cosinus      m_get_arc_cosinus;
 
       Multiply_by_pi       m_multiply_by_pi;
-
+      
       // Constructor
 
     public:
@@ -559,7 +559,7 @@ namespace SBL
     get_source(Boundary_edge& edge)
     {
       assert(!this->is_full_circle());
-      return edge.get<0>();
+      return boost::get<0>(edge);
     }
 
     template <class AlphaComplex3, class SphericalKernel3, class LinearIntervalKernel3>
@@ -569,7 +569,7 @@ namespace SBL
     get_target(Boundary_edge& edge)
     {
       assert(!this->is_full_circle());
-      return this->get_source(this->m_boundary_edges[edge.get<1>()]);
+      return this->get_source(this->m_boundary_edges[boost::get<1>(edge)]);
     }
 
     template <class AlphaComplex3, class SphericalKernel3, class LinearIntervalKernel3>
@@ -579,7 +579,7 @@ namespace SBL
     get_source(const Boundary_edge& edge)const
     {
       assert(!this->is_full_circle());
-      return edge.get<0>();
+      return boost::get<0>(edge);
     }
 
     template <class AlphaComplex3, class SphericalKernel3, class LinearIntervalKernel3>
@@ -589,7 +589,7 @@ namespace SBL
     get_target(const Boundary_edge& edge)const
     {
       assert(!this->is_full_circle());
-      return this->get_source(this->m_boundary_edges[edge.get<1>()]);
+      return this->get_source(this->m_boundary_edges[boost::get<1>(edge)]);
     }
 
     template <class AlphaComplex3, class SphericalKernel3, class LinearIntervalKernel3>
@@ -598,7 +598,7 @@ namespace SBL
     is_boundary_Voronoi_segment(const Boundary_edge& edge)const
     {
       assert(!this->is_full_circle());
-      return edge.get<2>();
+      return boost::get<2>(edge);
     }
 
     template <class AlphaComplex3, class SphericalKernel3, class LinearIntervalKernel3>
@@ -616,7 +616,7 @@ namespace SBL
     is_positively_oriented(const Boundary_edge& edge)const
     {
       assert(!this->is_full_circle());
-      return edge.get<3>();
+      return boost::get<3>(edge);
     }
 
     template <class AlphaComplex3, class SphericalKernel3, class LinearIntervalKernel3>
@@ -684,7 +684,7 @@ namespace SBL
 	this->m_Voronoi_facet_center;
       
       return
-	CGAL::sqrt(CGAL::cross_product(u, v).squared_length()/ 4) * (this->is_positively_oriented(edge) ? 1 : -1);
+	CGAL::sqrt(CGAL::cross_product(u, v).squared_length()) / 2 * (this->is_positively_oriented(edge) ? 1 : -1);
     }
 
     template <class AlphaComplex3, class SphericalKernel3, class LinearIntervalKernel3> 
@@ -725,9 +725,11 @@ namespace SBL
     {
       CGAL::Protect_FPU_rounding<true> protector(CGAL_FE_TONEAREST);
       typename SphericalKernel3::FT squared_radius = 0;
+
       //do the computation iff there is at least one area computation from circular arc boundary.
       if((*this->m_alpha_complex).classify(this->m_edge) != AlphaComplex3::INTERIOR)
 	squared_radius = this->get_circle_squared_radius();
+      
       FT_output area = 0;
       if(this->is_full_circle())
 	return this->multiply_by_pi(squared_radius);
@@ -744,14 +746,15 @@ namespace SBL
     {
       try
 	{
-	  return this->is_last_edge_positively_oriented
-	    <Geom_traits, SphericalKernel3>(source, target);
+	  return CGAL::get_certain(this->is_last_edge_positively_oriented
+				   <Geom_traits, SphericalKernel3>(source, target));
 	}
       catch(CGAL::Uncertain_conversion_exception e)
-	{	
-	  return this->is_last_edge_positively_oriented
+	{
+	  CGAL::Uncertain<CGAL::Sign> s = this->is_last_edge_positively_oriented
 	    <Exact_geom_traits, Exact_spherical_kernel>(source, target);
-	}	
+	  return CGAL::is_certain(s) ? CGAL::get_certain(s) : CGAL::ZERO;
+	}
     }
 
     template <class AlphaComplex3, class SphericalKernel3, class LinearIntervalKernel3>
@@ -874,11 +877,11 @@ namespace SBL
       if(!this->m_boundary_edges.empty())
 	{
 	  CGAL::Sign sign = this->is_last_edge_positively_oriented_filtered
-	    (this->m_boundary_edges.back().get<0>(), point);
+	    (boost::get<0>(this->m_boundary_edges.back()), point);
 	  if(sign == CGAL::NEGATIVE)
 	    {
 	      this->m_is_center_positively_oriented = false;
-	      this->m_boundary_edges.back().get<3>() = false;
+	      boost::get<3>(this->m_boundary_edges.back()) = false;
 	    }
 	}
     
@@ -898,11 +901,11 @@ namespace SBL
       if(!this->m_boundary_edges.empty())
 	{
 	  CGAL::Sign sign = this->is_last_edge_positively_oriented_filtered
-	    (this->m_boundary_edges.back().get<0>(), point);
+	    (boost::get<0>(this->m_boundary_edges.back()), point);
 	  if(sign == CGAL::NEGATIVE)
 	    {
 	      this->m_is_center_positively_oriented = false;
-	      this->m_boundary_edges.back().get<3>() = false;
+	      boost::get<3>(this->m_boundary_edges.back()) = false;
 	    }
 	}
       this->m_boundary_edges.push_back(Boundary_edge(point, 
@@ -1013,14 +1016,14 @@ namespace SBL
 	    this->add_boundary_circular_arc_source(facet_starting_arc);
 	}
     
-      this->m_boundary_edges.back().get<1>() = 0;
+      boost::get<1>(this->m_boundary_edges.back()) = 0;
       CGAL::Sign sign = this->is_last_edge_positively_oriented_filtered
 	(this->get_source(this->m_boundary_edges.back()),
 	 this->get_target(this->m_boundary_edges.back()));
       if(sign == CGAL::NEGATIVE)
 	{
 	  this->m_is_center_positively_oriented = false;
-	  this->m_boundary_edges.back().get<3>() = false;
+	  boost::get<3>(this->m_boundary_edges.back()) = false;
 	}
     }
 
