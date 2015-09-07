@@ -6,8 +6,8 @@
 #include <CGAL/Cartesian_d.h>
 #endif
 
-#ifndef _SBL_IO_HIERARCHICAL_SERIALIZATION_XML_ARCHIVE_HPP_
-#include <SBL/IO/Hierarchical_serialization_xml_archive.hpp>
+#ifndef _SBL_IO_MULTIPLE_ARCHIVES_SERIALIZATION_XML_ARCHIVE_HPP_
+#include <SBL/IO/Multiple_archives_serialization_xml_archive.hpp>
 #endif
 
 #ifndef _BOOST_SERIALIZATION_SPLIT_FREE_HPP_
@@ -106,7 +106,7 @@ namespace boost
     template <class Archive, class FT>
     inline void save(Archive& ar, const SBL::Models::T_Sample_as_point_d<FT>& p, typename boost::serialization::version_type flags)
     {
-      if(!SBL::IO::is_hierarchical_archive(ar))
+      if(!SBL::IO::is_main_archive(ar))
 	{
 	  std::list<double> coords(p.cartesian_begin(), p.cartesian_end());
 	  ar & boost::serialization::make_nvp("coordinates", coords);
@@ -116,7 +116,7 @@ namespace boost
     template <class Archive, class FT>
     inline void load(Archive& ar,  SBL::Models::T_Sample_as_point_d<FT>& p, typename boost::serialization::version_type flags)
     {
-      if(!SBL::IO::is_hierarchical_archive(ar))
+      if(!SBL::IO::is_main_archive(ar))
 	{
 	  std::list<double> coords;
 	  ar & boost::serialization::make_nvp("coordinates", coords);

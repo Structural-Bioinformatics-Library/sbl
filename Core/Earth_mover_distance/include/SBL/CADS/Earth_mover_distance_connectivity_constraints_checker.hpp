@@ -53,7 +53,7 @@ struct T_Earth_mover_distance_connectivity_constraints_checker{
   float fraction_of_valid_vertices, fraction_of_valid_edges;
   
   // Flows_matrix_type flows;
-  T_Earth_mover_distance_connectivity_constraints_checker(const Graph& g_source, const Graph& g_demand, Transportation_plan& tplane, std::ostream& out, bool verbose);
+  T_Earth_mover_distance_connectivity_constraints_checker(const Graph& g_source, const Graph& g_demand, Transportation_plan& tplan, std::ostream& out = std::cout, bool verbose = false);
 
   unsigned connectivity_check_for_vertex_set_of_demand_graph(std::list<Vertex_descriptor>& all, const Graph& g_demand);
 
@@ -119,7 +119,7 @@ unsigned T_Earth_mover_distance_connectivity_constraints_checker<Graph, Transpor
 template<class Graph, class TransportationPlan>
 
 T_Earth_mover_distance_connectivity_constraints_checker<Graph, TransportationPlan>::
-T_Earth_mover_distance_connectivity_constraints_checker(const Graph& g_source, const Graph& g_demand, Transportation_plan& tplan, std::ostream& out = std::cout, bool verbose = false)
+T_Earth_mover_distance_connectivity_constraints_checker(const Graph& g_source, const Graph& g_demand, Transportation_plan& tplan, std::ostream& out, bool verbose)
 {
 
   fraction_of_valid_vertices = 0.;

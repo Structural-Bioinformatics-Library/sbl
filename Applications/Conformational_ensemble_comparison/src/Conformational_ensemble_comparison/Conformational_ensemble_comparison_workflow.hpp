@@ -31,6 +31,12 @@ private:
 
   SBL::Modules::Module_based_workflow         m_workflow;
 
+  Conformations_loader*                       m_conformations_loader;
+  
+  Workflow_vertex                             m_Hausdorff;
+  
+  Workflow_vertex                             m_symmetric_difference;
+
   //! @}
   // \name Constructor
   //! @{
@@ -49,10 +55,7 @@ public:
 
 private :
 
-
-  static inline void set_conformations_for_Hausdorff(SBL::Modules::Loader_base& loader, SBL::Modules::Module_base& module);
-
-  static inline void set_conformations_for_symmetric_difference(SBL::Modules::Loader_base& loader, SBL::Modules::Module_base& module);
+  inline void build(void);
 
   inline void initialize(void);
 
@@ -69,7 +72,7 @@ T_Conformational_ensemble_comparison_workflow(const std::string& application_nam
 {
   this->m_workflow.add_helper(application_name + " is an application to compare two sets of conformations with different algorithms.\n" + specific_help);
   
-  this->initialize();    
+  this->build();    
 }
 
 template <class Traits>
@@ -78,36 +81,9 @@ T_Conformational_ensemble_comparison_workflow<Traits>::
 start(int argc, char *argv[])
 {
   this->m_workflow.parse_command_line(argc, argv);  
+  this->m_workflow.load();  
+  this->initialize();  
   this->m_workflow.start();  
-}
-
-template <class Traits>
-void
-T_Conformational_ensemble_comparison_workflow<Traits>::
-set_conformations_for_Hausdorff(SBL::Modules::Loader_base& loader, SBL::Modules::Module_base& module)
-{
-  Conformations_loader& conf_loader = (Conformations_loader&)loader;
-  Hausdorff_distance_module& Hausdorff_module = (Hausdorff_distance_module&)module;
-  if(conf_loader.get_number_of_data() == 2)
-    {
-      Hausdorff_module.get_source() = &conf_loader.get_data(0);
-      Hausdorff_module.get_target() = &conf_loader.get_data(1);
-    }
-}
-
-template <class Traits>
-void
-T_Conformational_ensemble_comparison_workflow<Traits>::
-set_conformations_for_symmetric_difference(SBL::Modules::Loader_base& loader, SBL::Modules::Module_base& module)
-{
-  Conformations_loader& conf_loader = (Conformations_loader&)loader;
-  Symmetric_difference_module& symmetric_difference_module = (Symmetric_difference_module&)module;
-
-  if(conf_loader.get_number_of_data() == 2)
-    {
-      symmetric_difference_module.get_source() = &conf_loader.get_data(0);
-      symmetric_difference_module.get_target() = &conf_loader.get_data(1);
-    }
 }
 
 template <class Traits>
@@ -115,18 +91,32 @@ void
 T_Conformational_ensemble_comparison_workflow<Traits>::
 initialize(void)
 {
-  Workflow_vertex conformations_loader = this->m_workflow.template register_loader<Conformations_loader>("Conformations Loader");
+  Hausdorff_distance_module& Hausdorff_module = (Hausdorff_distance_module&)this->m_workflow.get_module(this->m_Hausdorff);
+  Symmetric_difference_module& difference_module = (Symmetric_difference_module&)this->m_workflow.get_module(this->m_symmetric_difference); 
+  if(this->m_conformations_loader->get_number_of_loaded_geometric_model_ensembles() == 2)
+    {
+      Hausdorff_module.get_source() = &this->m_conformations_loader->get_geometric_model_ensemble(0);
+      Hausdorff_module.get_target() = &this->m_conformations_loader->get_geometric_model_ensemble(1);
+      difference_module.get_source() = &this->m_conformations_loader->get_geometric_model_ensemble(0);
+      difference_module.get_target() = &this->m_conformations_loader->get_geometric_model_ensemble(1);
+    }
+}
 
-  Workflow_vertex Hausdorff = this->m_workflow.template register_module<Hausdorff_distance_module>("Hausdorff Distance Comparison");
-  this->m_workflow.make_loader_flow(conformations_loader, Hausdorff, &set_conformations_for_Hausdorff, "conformations");
+template <class Traits>
+void
+T_Conformational_ensemble_comparison_workflow<Traits>::
+build(void)
+{
+  this->m_conformations_loader = this->m_workflow.template register_loader<Conformations_loader>("Conformations Loader");
 
-  this->m_workflow.make_optional_module(Hausdorff, "Hausdorff", "Hausdorff distance between two sets of conformations");
+  this->m_Hausdorff = this->m_workflow.template register_module<Hausdorff_distance_module>("Hausdorff Distance Comparison");
+  this->m_workflow.make_optional_module(this->m_Hausdorff, "Hausdorff", "Hausdorff distance between two sets of conformations");
 
-  Workflow_vertex symmetric_difference = this->m_workflow.template register_module<Symmetric_difference_module>("Symmetric difference analysis");
-  this->m_workflow.make_loader_flow(conformations_loader, symmetric_difference, &set_conformations_for_symmetric_difference, "conformations");
+  this->m_symmetric_difference = this->m_workflow.template register_module<Symmetric_difference_module>("Symmetric difference analysis");
+  this->m_workflow.make_optional_module(this->m_symmetric_difference, "symmetric-difference", "Symmetric difference between two sets of conformations");
 
-  this->m_workflow.make_optional_module(symmetric_difference, "symmetric-difference", "Symmetric difference between two sets of conformations");
-
-  this->m_workflow.set_end_module(Hausdorff);
-  this->m_workflow.set_end_module(symmetric_difference);
+  this->m_workflow.set_start_module(this->m_Hausdorff);
+  this->m_workflow.set_start_module(this->m_symmetric_difference);
+  this->m_workflow.set_end_module(this->m_Hausdorff);
+  this->m_workflow.set_end_module(this->m_symmetric_difference);
 }

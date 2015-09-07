@@ -4,6 +4,7 @@
 #include "Numbers_file_loader.hpp"
 
 #include <SBL/Modules/Nearest_neighbors_graph_builder_module.hpp>
+#include "Enriched_nng_module.hpp"
 #include <SBL/Modules/Morse_theory_based_analyzer_module.hpp>
 
 template <class Traits> 
@@ -12,25 +13,21 @@ class T_Transition_graph_builder_from_sampled_energy_landscape_workflow
 
 public:
 
-  typedef SBL::Models::T_Conformations_file_loader<typename Traits::EL_sample>  File_loader;
+  typedef SBL::Models::T_Conformations_file_loader<typename Traits::EL_sample> Conformations_loader;
 
-  typedef SBL::Models::T_Numbers_file_loader<typename Traits::FT>            Energy_loader;
+  typedef SBL::Models::T_Numbers_file_loader<typename Traits::FT>              Energy_loader;
 
-  typedef SBL::Models::T_Numbers_file_loader<std::pair<unsigned, unsigned> > Pair_indices_loader;
+  typedef SBL::Models::T_Numbers_file_loader<std::pair<unsigned, unsigned> >   Pair_indices_loader;
 
-  typedef SBL::Modules::T_Module_conjunction<File_loader, Energy_loader>     Conformations_and_energy_module;
+  typedef SBL::Modules::T_Nearest_neighbors_graph_builder_module<Traits>       NNG_module;
 
-  typedef SBL::Modules::T_Module_conjunction<Conformations_and_energy_module, Pair_indices_loader> EL_samples_and_map_module;
+  typedef SBL::Modules::T_Enriched_nng_module<Traits>                          Enriched_nng_module;
 
-  typedef SBL::Modules::T_Nearest_neighbors_graph_builder_module<Traits>            NNG_module;
-
-  typedef SBL::Modules::T_Module_conjunction<EL_samples_and_map_module, NNG_module> EL_samples_and_map_and_nng_module;
-
-  typedef SBL::Modules::T_Morse_theory_based_analyzer_for_NNG_module<Traits>        MTB_analyzer_module;
+  typedef SBL::Modules::T_Morse_theory_based_analyzer_for_NNG_module<Traits>   MTB_analyzer_module;
 
 private:
 
-  typedef typename SBL::Modules::Module_based_workflow::Vertex               Workflow_vertex;
+  typedef typename SBL::Modules::Module_based_workflow::Vertex                 Workflow_vertex;
 
   //! \name Attributes
   //! @{
@@ -38,12 +35,14 @@ private:
 private:
 
   SBL::Modules::Module_based_workflow         m_workflow;
+  
+  Conformation_loader*                        m_conf_loader;
+  
+  Energy_loader*                              m_energy_loader;
 
-  Energy_loader                               m_energy_loader;
+  Pair_indices_loader*                        m_sample_to_quench_loader;
 
-  Pair_indices_loader                         m_sample_to_quench_loader;
-
-  Workflow_vertex                             m_mtb_module;
+  Workflow_vertex                             m_enriched_nng;
 
   //! @}
   // \name Constructor
@@ -62,11 +61,11 @@ public:
   inline void start(int argc, char *argv[]);
 
 private :
-
-  static inline void set_samples_for_nng(SBL::Modules::Module_base& module_in, SBL::Modules::Module_base& module_out);
-
+  
   static inline void set_nng_for_MTB_analyzer(SBL::Modules::Module_base& module_in, SBL::Modules::Module_base& module_out);
 
+  inline void build(void);
+  
   inline void initialize(void);
 
 public:
@@ -84,23 +83,7 @@ T_Transition_graph_builder_from_sampled_energy_landscape_workflow(const std::str
 {
   this->m_workflow.add_helper("Compute the compressed transition graph associated to a sampled energy landscape based on nearest neighbors and watershed tranform analysis.\nThe input consists of conformations in PDB or Point_d format.\n" + specific_help);
   
-  this->initialize();    
-}
-
-template <class Traits>
-void
-T_Transition_graph_builder_from_sampled_energy_landscape_workflow<Traits>::
-set_samples_for_nng(SBL::Modules::Module_base& module_in, SBL::Modules::Module_base& module_out)
-{
-  Conformations_and_energy_module& and_module = (Conformations_and_energy_module&)module_in;
-  NNG_module& nng_module = (NNG_module&)module_out;
-
-  if(and_module.get_conjunction_1()->get_number_of_data() > 0 && and_module.get_conjunction_2()->get_number_of_data() > 0)
-    {
-      nng_module.get_points() = &and_module.get_conjunction_1()->get_data(0);
-      for(unsigned i = 0; i < nng_module.get_points()->size(); i++)
-	SBL::Models::get_sample((*nng_module.get_points())[i]).set_height(and_module.get_conjunction_2()->get_data(0)[i]);
-    }
+  this->build();    
 }
 
 template <class Traits>
@@ -108,16 +91,49 @@ void
 T_Transition_graph_builder_from_sampled_energy_landscape_workflow<Traits>::
 set_nng_for_MTB_analyzer(SBL::Modules::Module_base& module_in, SBL::Modules::Module_base& module_out)
 {
-  EL_samples_and_map_and_nng_module& and_module = (EL_samples_and_map_and_nng_module&)module_in;
+  NNG_module& nng_module = (NNG_module&)module_in;
   MTB_analyzer_module& mtb_module = (MTB_analyzer_module&)module_out;
+
+  mtb_module.get_nearest_neighbors_graph() = &nng_module.get_nearest_neighbors_graph();
+  mtb_module.get_Morse_function() = new typename Traits::Morse_function();
+  mtb_module.get_Morse_function()->graph = mtb_module.get_nearest_neighbors_graph();
+}
+
+
+
+template <class Traits>
+void
+T_Transition_graph_builder_from_sampled_energy_landscape_workflow<Traits>::
+start(int argc, char *argv[])
+{
+  this->m_workflow.parse_command_line(argc, argv);  
+  this->m_workflow.load();
+  this->initialize();
+  this->m_workflow.start();  
+}
+
+template <class Traits>
+void
+T_Transition_graph_builder_from_sampled_energy_landscape_workflow<Traits>::
+initialize(void)
+{
+  NNG_module& nng_module = (NNG_module&)this->m_workflow.get_module(this->m_nng);
+
+  if(this->m_conf_loader->get_number_of_loaded_geometric_model_ensembles() > 0 && this->m_energy_loader->get_number_of_data() > 0)
+    {
+      nng_module.get_points() = &this->m_conf_loader->get_geometric_model_ensemble(0);
+      for(unsigned i = 0; i < nng_module.get_points()->size(); i++)
+	SBL::Models::get_sample((*nng_module.get_points())[i]).set_height(this->m_energy_loader->get_data(0)[i]);
+    }
 
   if(and_module.get_conjunction_1()->get_conjunction_1()->get_conjunction_1()->get_number_of_data() == 2 && 
      and_module.get_conjunction_1()->get_conjunction_1()->get_conjunction_2()->get_number_of_data() == 2 &&
-     and_module.get_conjunction_1()->get_conjunction_2()->get_number_of_data() == 1)
+     this->m_sample_to_quench_loader->get_number_of_data() == 1)
     {
-      std::map<unsigned , unsigned> sample_to_quench(and_module.get_conjunction_1()->get_conjunction_2()->get_data().begin(),
-						     and_module.get_conjunction_1()->get_conjunction_2()->get_data().end());
+      std::map<unsigned , unsigned> sample_to_quench(this->m_sample_to_quench_loader->get_data().begin(),
+						    this->m_sample_to_quench_loader->get_data().end());
       unsigned nb_samples = boost::num_vertices(and_module.get_conjunction_2()->get_nearest_neighbors_graph());
+      
       typename boost::graph_traits<typename Traits::Nearest_neighbors_graph>::vertex_iterator 
 	end = boost::vertices(and_module.get_conjunction_2()->get_nearest_neighbors_graph()).second;
       for(typename boost::graph_traits<typename Traits::Nearest_neighbors_graph>::vertex_iterator 
@@ -139,45 +155,25 @@ set_nng_for_MTB_analyzer(SBL::Modules::Module_base& module_in, SBL::Modules::Mod
 			  and_module.get_conjunction_2()->get_nearest_neighbors_graph());
 	}
     }
-  mtb_module.get_nearest_neighbors_graph() = &and_module.get_conjunction_2()->get_nearest_neighbors_graph();
-  mtb_module.get_Morse_function() = new typename Traits::Morse_function();
-  mtb_module.get_Morse_function()->graph = mtb_module.get_nearest_neighbors_graph();
-}
-
-
-
-template <class Traits>
-void
-T_Transition_graph_builder_from_sampled_energy_landscape_workflow<Traits>::
-start(int argc, char *argv[])
-{
-  this->m_workflow.parse_command_line(argc, argv);  
-  this->m_workflow.start();  
 }
 
 template <class Traits>
 void
 T_Transition_graph_builder_from_sampled_energy_landscape_workflow<Traits>::
-initialize(void)
+build(void)
 {
-  Workflow_vertex conf_loader = this->m_workflow.template register_loader<File_loader>("Conformations Loader");
-  Workflow_vertex energies_loader = this->m_workflow.register_loader(this->m_energy_loader, "Energies Loader");
-  Workflow_vertex samples2quench_loader = this->m_workflow.register_loader(this->m_sample_to_quench_loader, "Sample to Quench Map Loader");
+  this->m_workflow.template register_loader<File_loader>(this->m_conf_loader, "Conformations Loader");
+  this->m_workflow.register_loader(this->m_energy_loader, "Energies Loader");
+  this->m_workflow.register_loader(this->m_sample_to_quench_loader, "Sample to Quench Map Loader");
 
-  Workflow_vertex conf_and_energies = this->m_workflow.template make_conjunction<File_loader, Energy_loader>(conf_loader, energies_loader);
-  Workflow_vertex samples_and_map = this->m_workflow.template make_conjunction<Conformations_and_energy_module, Pair_indices_loader>
-    (conf_and_energies, samples2quench_loader);
-
-  Workflow_vertex nng = this->m_workflow.template register_module<NNG_module>("NNG Builder");
-  this->m_workflow.make_module_flow(conf_and_energies, nng, &set_samples_for_nng, "conformations");
-
-  Workflow_vertex samples_and_map_and_nng = this->m_workflow.template make_conjunction<EL_samples_and_map_module, NNG_module>(samples_and_map, nng);
-
+  this->m_enriched_nng = this->m_workflow.template register_module<Enriched_NNG_module>("Enriched NNG Builder");
+  this->m_nng = this->m_workflow.template register_module<NNG_module>("NNG Builder");
   this->m_mtb_module = this->m_workflow.template register_module<MTB_analyzer_module>("MTB Analysis");
-  this->m_workflow.make_module_flow(samples_and_map_and_nng, this->m_mtb_module, &set_nng_for_MTB_analyzer, "NNG");
+  this->m_workflow.make_module_flow(this->m_nng, this->m_mtb_module, &set_nng_for_MTB_analyzer, "NNG");
 
-
-  this->m_workflow.set_end_module(nng);
+  this->m_workflow.set_start_module(this->m_nng);
+  this->m_workflow.set_start_module(this->m_nng);
+  this->m_workflow.set_end_module(this->m_nng);
   this->m_workflow.set_end_module(this->m_mtb_module);
 }
 
