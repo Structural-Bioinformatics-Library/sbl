@@ -11,12 +11,13 @@ class T_Get_height
 {
 public:
   typedef typename K::FT                                          FT;
-  typedef typename boost::graph_traits<Graph>::vertex_descriptor  Point;
+  typedef typename boost::graph_traits<Graph>::vertex_descriptor  Vertex;
+  typedef SBL::IO::T_Index_wrapper<Vertex>                        Point;
   Graph* graph;
 
   inline FT operator()(Point p)const
   {
-    return SBL::Models::get_sample((*this->graph)[p]).get_height();
+    return SBL::Models::get_sample((*this->graph)[p.index()]).get_height();
   }
 };
 

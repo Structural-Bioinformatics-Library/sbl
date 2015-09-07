@@ -8,6 +8,8 @@
 #include <SBL/Models/Sample_manipulators.hpp>
 #include <CGAL/Cartesian.h>
 
+#include <SBL/IO/Index_wrapper.hpp>
+
 template <class Kernel, class DistanceFunction, template <class GraphType> class TDensityFunction>
 class T_Transition_graph_builder_from_sampled_energy_landscape_traits
 { 
@@ -25,7 +27,7 @@ public:
   {
   public:
     typedef EL_sample_rep Point;
-    typename DistanceFunction::FT operator()(const Point& p, const Point& q)
+    typename Kernel::FT operator()(const Point& p, const Point& q)
     {
       return DistanceFunction::operator()(SBL::Models::get_sample(p), SBL::Models::get_sample(q));
     }
@@ -34,7 +36,7 @@ public:
   
   typedef Distance                                                            Nearest_neighbors_distance;
   
-  typedef boost::property<boost::edge_weight_t, typename Distance::FT>        Edge_property;
+  typedef boost::property<boost::edge_weight_t, typename Kernel::FT>          Edge_property;
   
   typedef boost::adjacency_list<boost::vecS, boost::vecS, boost::undirectedS, 
 				EL_sample_rep, Edge_property>                 Nearest_neighbors_graph;
@@ -50,7 +52,8 @@ public:
   {
   public:
     typedef typename Kernel::FT FT;
-    typedef typename boost::graph_traits<Nearest_neighbors_graph>::vertex_descriptor Point;
+    typedef typename boost::graph_traits<Nearest_neighbors_graph>::vertex_descriptor Vertex;
+    typedef SBL::IO::T_Index_wrapper<Vertex>                                         Point;
   private:
     const Nearest_neighbors_graph* m_graph;
   public:
@@ -61,7 +64,7 @@ public:
     }
     inline FT operator()(const Point& u, const Point& v)const
     {
-      return Nearest_neighbors_distance()((*this->m_graph)[u], (*this->m_graph)[v]);
+      return Nearest_neighbors_distance()((*this->m_graph)[u.index()], (*this->m_graph)[v.index()]);
     } 
   };
 
@@ -73,7 +76,7 @@ public:
   typedef typename Kernel::FT                                                 FT;
 
   typedef SBL::CSB::T_Transition_graph_traits_compressed
-  <EL_sample_rep, typename Kernel::FT, boost::listS>                          Transition_graph_traits;
+  <EL_sample_rep, typename Kernel::FT, boost::vecS>                           Transition_graph_traits;
   typedef typename Transition_graph_traits::Graph                             Transition_graph;
 
 };//end class T_Transition_graph_builder_from_sampled_energy_landscape_traits

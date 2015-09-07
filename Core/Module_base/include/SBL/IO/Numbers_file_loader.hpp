@@ -1,24 +1,40 @@
+// Copyright (c) 2008-2014 Inria Sophia Antipolis - Méditerranée (France).
+// All rights reserved.
+//
+// This file is part of the STRUCTURAL BIOINFORMATICS LIBRARY (SBL, see http://sbl.inria.fr).
+// Inria freely grants, for the duration of the copyright, the worldwide non-exclusive right
+// to use this file for non-commercial research purposes only.
+// This file remains at your institution and is not published, distributed, 
+// or otherwise transferred or made available to other than institution employees
+// and students involved in research under your supervision.
+//
+// NO COMMERCIAL USE, EXPLOITATION NOR DISTRIBUTION IS AUTHORIZED BY THIS LICENSE. 
+// PLEASE CONTACT Inria IF SUCH USE IS DESIRED (sbl-contact@inria.fr).
+//
+// This file is provided "as is" and user undertakes to use the file on its own and entire liability. 
+// Any express or implied warranties, including, but not limited to, the implied warranties of merchantability 
+// and fitness for a particular purpose are disclaimed.
+//
+// You should have received a copy of the license along with SBL (see LICENSE.txt). 
+// If not, see <http://sbl.inria.fr/license>
+//
+// Author(s)     : Frédéric Cazals <frederic.cazals@inria.fr>
+//                 Tom Dreyfus <tom.dreyfus@inria.fr>
+//                
+//
+
 #ifndef _SBL_MODELS_NUMBERS_FILE_LOADER_HPP_
 #define _SBL_MODELS_NUMBERS_FILE_LOADER_HPP_
 
 /** \file Numbers_file_loader.hpp
-   \brief Just load numbers listed in a file
-   \author Tom Dreyfus
-   \details 
-   <b>Namespace</b>: None\n
 
-   <b>Dependency level</b>: 0\n
+   \brief Loader for files listing numbers
 
-   <b>Dependency list</b>: None\n
- 
-   <b>External Dependency list</b> :\n
+   \author Frederic Cazals and Tom Dreyfus
+ */
 
-   \li boost/program_options
-
-*/
-
-#ifndef _SBL_MODULE_LOADER_BASE_HPP_
-#include <SBL/Modules/Loader_base.hpp>
+#ifndef _SBL_IO_LOADER_BASE_HPP_
+#include <SBL/IO/Loader_base.hpp>
 #endif
 
 #ifndef _STL_ASSERT_
@@ -51,16 +67,14 @@ namespace SBL
     template <class FT> class T_Numbers_file_loader;
 
     /**
-       \addPackageComponent{FileLoader, T_Numbers_file_loader,  
-       Just load numbers listed in a file,
+       \sbl_add_package_main_class{Module_base, T_Numbers_file_loader,  
+       Loader for files listing numbers,
        
-       \tparam Sphere3  Representation of a 3D sphere.
-       
-       \tparam Point3  Representation of the center of a 3D sphere.
+       \tparam FT  Type of the numbers to load.
        }
     */
     template <class FT>
-    class T_Numbers_file_loader : public SBL::Modules::Loader_base
+    class T_Numbers_file_loader : public SBL::IO::Loader_base
     {
 
       //Types
@@ -69,7 +83,7 @@ namespace SBL
   
       typedef T_Numbers_file_loader<FT>   Self;
 
-      typedef SBL::Modules::Loader_base                             Base;
+      typedef SBL::IO::Loader_base                             Base;
 
       //! List of serialized data.
       typedef std::vector<std::vector<FT> >                         Data_vector;
