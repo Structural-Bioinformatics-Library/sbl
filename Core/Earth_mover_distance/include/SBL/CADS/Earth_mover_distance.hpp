@@ -99,9 +99,9 @@ public:
   //void set_LP(std::list<Vertex_info>& source, std::list<Vertex_info>& demand);
   // void compute_flow_unit_costs();
   // void dump_LP_into_MPS_file(std::string ofname, Flow_cost_NT reference_flow, std::ostream& out_stats, bool verbose);
-  void dump_LP_into_MPS_file(std::string ofname, std::ostream& out_stats, bool verbose);
-  void solve_LP(std::string mps_fname, std::ostream& out_stats, bool verbose);
-  void process_with_lp_solve(std::string ifname, std::ostream& out_stats, bool verbose);
+  void dump_LP_into_MPS_file(std::string ofname, std::ostream& out_stats = std::cout, bool verbose = true);
+  void solve_LP(std::string mps_fname, std::ostream& out_stats = std::cout, bool verbose = true);
+  void process_with_lp_solve(std::string ifname, std::ostream& out_stats = std::cout, bool verbose = true);
   
   // class serialization
   template<class Archive>
@@ -124,7 +124,7 @@ public:
 template<class VertexInfoAccessor, class DistanceBetweenVertices>
 void T_Earth_mover_distance<VertexInfoAccessor,DistanceBetweenVertices>::
 // dump_LP_into_MPS_file(std::string ofname, Flow_cost_NT reference_flow, std::ostream& out_stats = std::cout, bool verbose = true)
-dump_LP_into_MPS_file(std::string ofname, std::ostream& out_stats = std::cout, bool verbose = true)
+dump_LP_into_MPS_file(std::string ofname, std::ostream& out_stats, bool verbose)
 {
   Vertex_iterator   sib, sie, dib, die; // iterator on the vertices of the source and demand
   double cumulative_mass_source = 0;
@@ -318,7 +318,7 @@ dump_LP_into_MPS_file(std::string ofname, std::ostream& out_stats = std::cout, b
 //i===============================================================================
 template<class VertexInfoAccessor, class DistanceBetweenVertices>
 void T_Earth_mover_distance<VertexInfoAccessor,DistanceBetweenVertices>::
-solve_LP(std::string mps_fname, std::ostream& out_stats = std::cout, bool verbose = true)
+solve_LP(std::string mps_fname, std::ostream& out_stats, bool verbose)
 {  
   std::ifstream in(mps_fname.c_str());
   Program qp(in); // read program from file
@@ -350,7 +350,7 @@ solve_LP(std::string mps_fname, std::ostream& out_stats = std::cout, bool verbos
 // todo: harness verbose level for lp_solve
 template<class VertexInfoAccessor, class DistanceBetweenVertices>
 void T_Earth_mover_distance<VertexInfoAccessor,DistanceBetweenVertices>::
-process_with_lp_solve(std::string ifname, std::ostream& out_stats = std::cout, bool verbose = true){
+process_with_lp_solve(std::string ifname, std::ostream& out_stats, bool verbose){
 
   boost::regex mps_suffix_re("\\.mps");
   std::string repl = ".res";

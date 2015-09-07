@@ -164,7 +164,7 @@ namespace SBL
     operator()(Vertex u, NearestNeighborsQuery& query, Graph& G)const
     {
       std::list<typename boost::graph_traits<Graph>::vertex_descriptor> vertices;
-      query(u, std::back_inserter(vertices));
+      query(u, false, std::back_inserter(vertices));
       this->build_edges(u, vertices.begin(), vertices.end(), query, G);
     }
 
@@ -206,7 +206,7 @@ namespace SBL
     operator()(Vertex u, NearestNeighborsQuery& query, Graph& G)const
     {
       std::list<typename boost::graph_traits<Graph>::vertex_descriptor> vertices;
-      query(u, std::back_inserter(vertices));
+      query(u, false, std::back_inserter(vertices));
       this->build_edges(u, vertices.begin(), vertices.end(), query, G);
     }
 

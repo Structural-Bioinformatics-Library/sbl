@@ -1,3 +1,29 @@
+// Copyright (c) 2008-2014 Inria Sophia Antipolis - Méditerranée (France).
+// All rights reserved.
+//
+// This file is part of the STRUCTURAL BIOINFORMATICS LIBRARY (SBL, see http://sbl.inria.fr).
+// Inria freely grants, for the duration of the copyright, the worldwide non-exclusive right
+// to use this file for non-commercial research purposes only.
+// This file remains at your institution and is not published, distributed, 
+// or otherwise transferred or made available to other than institution employees
+// and students involved in research under your supervision.
+//
+// NO COMMERCIAL USE, EXPLOITATION NOR DISTRIBUTION IS AUTHORIZED BY THIS LICENSE. 
+// PLEASE CONTACT Inria IF SUCH USE IS DESIRED (sbl-contact@inria.fr).
+//
+// This file is provided "as is" and user undertakes to use the file on its own and entire liability. 
+// Any express or implied warranties, including, but not limited to, the implied warranties of merchantability 
+// and fitness for a particular purpose are disclaimed.
+//
+// You should have received a copy of the license along with SBL (see LICENSE.txt). 
+// If not, see <http://sbl.inria.fr/license>
+//
+// Author(s)     : Frédéric Cazals <frederic.cazals@inria.fr>
+//                 Tom Dreyfus <tom.dreyfus@inria.fr>
+//                 Christine Roth <christine.roth@inria.fr>
+//                
+//
+
 #include <SBL/Modules/Module_based_workflow.hpp>
 
 #include <SBL/Models/Conformations_file_loader.hpp>
@@ -37,6 +63,10 @@ private:
 
   SBL::Modules::Module_based_workflow         m_workflow;
 
+  Conformations_loader*                       m_conformations_loader;
+  
+  Workflow_vertex                             m_nng;
+  
   Workflow_vertex                             m_sampling_diversity;
 
   Workflow_vertex                             m_mst;
@@ -59,16 +89,15 @@ public:
 
 private :
 
-
-  static inline void set_conformations_for_sampling_diversity(SBL::Modules::Loader_base& loader, SBL::Modules::Module_base& module);
-
-  static inline void set_conformations_for_nng(SBL::Modules::Loader_base& loader, SBL::Modules::Module_base& module);
-
   static inline void set_nng_for_mst(SBL::Modules::Module_base& module_in, SBL::Modules::Module_base& module_out);
 
   static inline void set_nng_for_MTB_analyzer(SBL::Modules::Module_base& module_in, SBL::Modules::Module_base& module_out);
 
+  //! Initializes the modules of the workflow with the loaded data
   inline void initialize(void);
+
+  //! Initializes the workflow by adding loaders, modules, and flows.
+  inline void build(void);
 
   //! @}
   //! \name Serialization
@@ -91,7 +120,7 @@ T_Conformational_ensemble_analysis_workflow(const std::string& application_name,
 {
   this->m_workflow.add_helper(application_name + " is an application to analyze a set of conformations. It allows to compute the NNG of the input set and to compute the MST of the output graph, or to make Morse based analysis on the density of the input set.\n" + specific_help);
   
-  this->initialize();    
+  this->build();      
 }
 
 template <class Traits>
@@ -99,31 +128,10 @@ void
 T_Conformational_ensemble_analysis_workflow<Traits>::
 start(int argc, char *argv[])
 {
-  this->m_workflow.parse_command_line(argc, argv);  
-  this->m_workflow.start();  
-}
-
-template <class Traits>
-void
-T_Conformational_ensemble_analysis_workflow<Traits>::
-set_conformations_for_sampling_diversity(SBL::Modules::Loader_base& loader, SBL::Modules::Module_base& module)
-{
-  Conformations_loader& conf_loader = (Conformations_loader&)loader;
-  Sampling_diversity_module& diversity_module = (Sampling_diversity_module&)module;
-  if(conf_loader.get_number_of_data() == 1)
-    diversity_module.get_conformations() = &conf_loader.get_data();
-}
-
-template <class Traits>
-void
-T_Conformational_ensemble_analysis_workflow<Traits>::
-set_conformations_for_nng(SBL::Modules::Loader_base& loader, SBL::Modules::Module_base& module)
-{
-  Conformations_loader& conf_loader = (Conformations_loader&)loader;
-  NNG_module& nng_module = (NNG_module&)module;
-
-  if(conf_loader.get_number_of_data() == 1)
-    nng_module.get_points() = &conf_loader.get_data();
+  this->m_workflow.parse_command_line(argc, argv); 
+  this->m_workflow.load(); 
+  this->initialize();
+  this->m_workflow.start(); 
 }
 
 template <class Traits>
@@ -155,27 +163,42 @@ void
 T_Conformational_ensemble_analysis_workflow<Traits>::
 initialize(void)
 {
-  Workflow_vertex conformations_loader = this->m_workflow.template register_loader<Conformations_loader>("Conformations Loader");
+  NNG_module& nng_module = (NNG_module&)this->m_workflow.get_module(this->m_nng);
+  Sampling_diversity_module& diversity_module = (Sampling_diversity_module&)this->m_workflow.get_module(this->m_sampling_diversity); 
+  if(this->m_conformations_loader->get_number_of_loaded_geometric_model_ensembles() == 1)
+    {
+      nng_module.get_points() = &this->m_conformations_loader->get_geometric_model_ensemble();
+      diversity_module.get_conformations() = &this->m_conformations_loader->get_geometric_model_ensemble();
+    }
+}
+
+template <class Traits>
+void
+T_Conformational_ensemble_analysis_workflow<Traits>::
+build(void)
+{
+  this->m_conformations_loader = this->m_workflow.template register_loader<Conformations_loader>("Conformations Loader");
 
   this->m_sampling_diversity = this->m_workflow.template register_module<Sampling_diversity_module>("Sampling Diversity");
-  this->m_workflow.make_loader_flow(conformations_loader, this->m_sampling_diversity, &set_conformations_for_sampling_diversity, "conformations");
 
-  Workflow_vertex nng = this->m_workflow.template register_module<NNG_module>("NNG Builder");
-  this->m_workflow.make_loader_flow(conformations_loader, nng, &set_conformations_for_nng, "conformations");
+  this->m_nng = this->m_workflow.template register_module<NNG_module>("NNG Builder");
+
+  this->m_workflow.set_start_module(this->m_sampling_diversity);
+  this->m_workflow.set_start_module(this->m_nng);
 
   this->m_mst = this->m_workflow.template register_module<MST_module>("MST Analysis");
-  this->m_workflow.make_module_flow(nng, this->m_mst, &set_nng_for_mst, "NNG");
+  this->m_workflow.make_module_flow(this->m_nng, this->m_mst, &set_nng_for_mst, "NNG");
 
   Workflow_vertex mtb = this->m_workflow.template register_module<MTB_analyzer_module>("MTB Analysis");
-  this->m_workflow.make_module_flow(nng, mtb, &set_nng_for_MTB_analyzer, "NNG");
+  this->m_workflow.make_module_flow(this->m_nng, mtb, &set_nng_for_MTB_analyzer, "NNG");
 
   this->m_workflow.make_optional_module(this->m_sampling_diversity, "sampling-diversity", "Run Sampling Diversity Analysis");
-  this->m_workflow.make_optional_module(nng, "nng-builder", "Run the NNG Builder");
+  this->m_workflow.make_optional_module(this->m_nng, "nng-builder", "Run the NNG Builder");
   this->m_workflow.make_optional_module(this->m_mst, "mst", "Run Minimal Spanning Tree Analysis");
   this->m_workflow.make_optional_module(mtb, "mtb", "Run Morse Theory Based Analysis");
 
   this->m_workflow.set_end_module(this->m_sampling_diversity);
-  this->m_workflow.set_end_module(nng);
+  this->m_workflow.set_end_module(this->m_nng);
   this->m_workflow.set_end_module(this->m_mst);
   this->m_workflow.set_end_module(mtb);
 }

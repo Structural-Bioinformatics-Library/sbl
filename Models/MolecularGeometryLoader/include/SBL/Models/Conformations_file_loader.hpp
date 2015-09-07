@@ -72,23 +72,24 @@ namespace SBL
     template <class ConformationType>
     class T_Conformation_builder_cartesian_default
     {
+    public:
       template<class PointD>
       inline ConformationType operator()(const PointD& p)
       {
-	return ConformationType(p.dimension(), p.cartesian_begin(), p.casrtesian_end());
+	return ConformationType(p.dimension(), p.cartesian_begin(), p.cartesian_end());
       }
-      template <class ESBTLMolecularSysten>
+      template <class ESBTLMolecularSystem>
       inline ConformationType operator()(const ESBTLMolecularSystem& system, unsigned model)
       {
 	std::vector<typename ESBTLMolecularSystem::Atom::FT> coordinates;
-	  for(typename ESBTLMolecularSystem::Model::Atoms_iterator it = system.get_model(model).atoms_begin();
-	      it != system.get_model(model).atoms_end(); it++)
-	    {
-	      coordinates.push_back((*it).x());
-	      coordinates.push_back((*it).y());
-	      coordinates.push_back((*it).z());
-	    }
-	return ConformationType(p.dimension(), p.cartesian_begin(), p.casrtesian_end());
+	for(typename ESBTLMolecularSystem::Model::Atoms_iterator it = system.get_model(model).atoms_begin();
+	    it != system.get_model(model).atoms_end(); it++)
+	  {
+	    coordinates.push_back((*it).x());
+	    coordinates.push_back((*it).y());
+	    coordinates.push_back((*it).z());
+	  }
+	return ConformationType(coordinates.dimension(), coordinates.begin(), coordinates.end());
       }
       
     };//end class T_Conformation_builder_cartesian_default
@@ -98,7 +99,7 @@ namespace SBL
        \sbl_add_package_main_class{MolecularGeometryLoader, T_Conformations_file_loader,
        Application allowing to load conformations from a list of PDB files using ESBTL\, or from a plain txt file listing the conformations as Point_d.,
 
-        It combines the options from the SBL::Models::T_PDB_file_loader and the SBL::Models::T_Points_d_file_loader
+       It combines the options from the SBL::Models::T_PDB_file_loader and the SBL::Models::T_Points_d_file_loader
 
        \tparam ConformationType Representation of a conformation as a point in dimension D\, where D is three times the number of particles in the conformation.
 
@@ -121,6 +122,7 @@ namespace SBL
     public:
   
       typedef T_Conformations_file_loader<ConformationType,
+					  ConformationBuilder,
 					  ESBTLMolecularSystem, 
 					  PDBLineFormat>                  Self;
 
@@ -179,10 +181,10 @@ namespace SBL
       static std::vector<std::string>                    s_points_file_names;
 
       //! Tag checking that water molecules are loaded.
-     static  bool                                        s_load_water;
+      static  bool                                        s_load_water;
 
       //! Tag checking that atoms not specified for any system are loaded in a supplemental system.
-     static  bool                                        s_load_hetatms;
+      static  bool                                        s_load_hetatms;
 
       //! Tag checking that hydrogen is loaded.
       static bool                                        s_load_hydrogens;
@@ -288,7 +290,7 @@ namespace SBL
 
       inline bool check_options(const std::string& file_name, std::string& message)const;
 
-      inline std::pair<Conformation, bool> load_conformation_from_pdb(const std::string& pdb_file_name)const;
+      inline std::pair<ConformationType, bool> load_conformation_from_pdb(const std::string& pdb_file_name)const;
 
       template <class InputIterator>
       inline bool load_ensemble_from_pdb(InputIterator begin, InputIterator end);
@@ -682,7 +684,7 @@ namespace SBL
 	      coordinates.push_back((*it).y());
 	      coordinates.push_back((*it).z());
 	    }
-	  return std::make_pair(Conformation(coordinates.size(), coordinates.begin(), coordinates.end()), true);
+	  return std::make_pair(ConformationType(coordinates.size(), coordinates.begin(), coordinates.end()), true);
 	}
       else
 	return std::make_pair(Molecular_geometric_model(), false);
@@ -697,7 +699,7 @@ namespace SBL
       this->m_ensembles.push_back(Molecular_geometric_model_ensemble());
       for(InputIterator it = begin; it != end; it++)
 	{
-	  std::pair<Conformation, bool> pair = this->load_conformation_from_pdb(*it);
+	  std::pair<ConformationType, bool> pair = this->load_conformation_from_pdb(*it);
 	  if(!pair.second)
 	    return false;
 	  this->m_ensembles.back().push_back(pair.first);

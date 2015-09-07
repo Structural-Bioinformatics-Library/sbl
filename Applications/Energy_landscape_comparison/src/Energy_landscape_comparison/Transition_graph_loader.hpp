@@ -17,8 +17,8 @@
 
 */
 
-#ifndef _SBL_MODULE_LOADER_BASE_HPP_
-#include <SBL/Modules/Loader_base.hpp>
+#ifndef _SBL_IO_LOADER_BASE_HPP_
+#include <SBL/IO/Loader_base.hpp>
 #endif
 
 #ifndef _STL_ASSERT_
@@ -77,7 +77,7 @@ namespace SBL
        }
     */
     template <class InputArchive, class TransitionGraphTraits>
-    class T_Transition_graph_loader : public SBL::Modules::Loader_base
+    class T_Transition_graph_loader : public SBL::IO::Loader_base
     {
 
       //Types
@@ -86,7 +86,7 @@ namespace SBL
   
       typedef T_Transition_graph_loader<InputArchive, TransitionGraphTraits>   Self;
 
-      typedef SBL::Modules::Loader_base                                        Base;
+      typedef SBL::IO::Loader_base                                        Base;
 
       //! List of serialized data.
       typedef std::vector<typename TransitionGraphTraits::Graph*>              Data_vector;
@@ -322,17 +322,18 @@ namespace SBL
 	      std::ifstream in(Self::s_file_names[i].c_str());
 	      InputArchive* ar = new InputArchive(in);
 	      this->m_data.push_back(new typename TransitionGraphTraits::Graph());
-	      // *ar & boost::serialization::make_nvp("graph", this->m_data.back());
-	      SBL::IO::load<typename TransitionGraphTraits::Sample_rep, 
-	      		    typename TransitionGraphTraits::Sample_weight, 
-	      		    typename TransitionGraphTraits::Vertex_container, 
-	      		    typename TransitionGraphTraits::Edge_container>(*ar, *this->m_data.back());
+	      *ar & boost::serialization::make_nvp("transition_graph", *this->m_data.back());
+	      // SBL::IO::load<typename TransitionGraphTraits::Sample_rep, 
+	      // 		    typename TransitionGraphTraits::Sample_weight, 
+	      // 		    typename TransitionGraphTraits::Vertex_container, 
+	      // 		    typename TransitionGraphTraits::Edge_container>(*ar, *this->m_data.back());
 
 	      delete ar;
 	      in.close();
 	    }
 	  catch(std::exception e)
 	    {
+	      out << "Problem while loading the transition graph !" << std::endl;
 	      return false;
 	    }
 	}
