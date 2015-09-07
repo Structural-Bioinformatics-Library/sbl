@@ -1,10 +1,10 @@
 #include <SBL/Modules/Module_based_workflow.hpp>
 
 #include <SBL/Models/Conformations_file_loader.hpp>
-#include "Numbers_file_loader.hpp"
+#include <SBL/IO/Numbers_file_loader.hpp>
 
-#include <SBL/Modules/Nearest_neighbors_graph_builder_module.hpp>
-#include "Enriched_nng_module.hpp"
+#include "Enriched_nearest_neighbors_graph_builder_module.hpp"
+#include "Transition_graph_builder_from_DB_of_critical_points_module.hpp"
 #include <SBL/Modules/Morse_theory_based_analyzer_module.hpp>
 
 template <class Traits> 
@@ -13,21 +13,21 @@ class T_Transition_graph_builder_from_sampled_energy_landscape_workflow
 
 public:
 
-  typedef SBL::Models::T_Conformations_file_loader<typename Traits::EL_sample> Conformations_loader;
+  typedef SBL::Models::T_Conformations_file_loader<typename Traits::EL_sample>    Conformations_loader;
 
-  typedef SBL::Models::T_Numbers_file_loader<typename Traits::FT>              Energy_loader;
+  typedef SBL::Models::T_Numbers_file_loader<typename Traits::FT>                 Energy_loader;
 
-  typedef SBL::Models::T_Numbers_file_loader<std::pair<unsigned, unsigned> >   Pair_indices_loader;
+  typedef SBL::Models::T_Numbers_file_loader<std::pair<unsigned, unsigned> >      Pair_indices_loader;
 
-  typedef SBL::Modules::T_Nearest_neighbors_graph_builder_module<Traits>       NNG_module;
+  typedef SBL::Modules::T_Enriched_nearest_neighbors_graph_builder_module<Traits> NNG_module;
 
-  typedef SBL::Modules::T_Enriched_nng_module<Traits>                          Enriched_nng_module;
+  typedef SBL::Modules::T_Morse_theory_based_analyzer_for_NNG_module<Traits>      MTB_analyzer_module;
 
-  typedef SBL::Modules::T_Morse_theory_based_analyzer_for_NNG_module<Traits>   MTB_analyzer_module;
+  typedef SBL::Modules::T_Transition_graph_builder_from_DB_of_critical_points_module<Traits>  TGB_module;
 
 private:
 
-  typedef typename SBL::Modules::Module_based_workflow::Vertex                 Workflow_vertex;
+  typedef typename SBL::Modules::Module_based_workflow::Vertex                    Workflow_vertex;
 
   //! \name Attributes
   //! @{
@@ -36,13 +36,15 @@ private:
 
   SBL::Modules::Module_based_workflow         m_workflow;
   
-  Conformation_loader*                        m_conf_loader;
+  Conformations_loader*                       m_conf_loader;
   
-  Energy_loader*                              m_energy_loader;
+  Energy_loader                               m_energy_loader;
 
-  Pair_indices_loader*                        m_sample_to_quench_loader;
+  Pair_indices_loader                         m_sample_to_quench_loader;
 
-  Workflow_vertex                             m_enriched_nng;
+  Workflow_vertex                             m_nng;
+
+  Workflow_vertex                             m_mtb;
 
   //! @}
   // \name Constructor
@@ -119,41 +121,19 @@ initialize(void)
 {
   NNG_module& nng_module = (NNG_module&)this->m_workflow.get_module(this->m_nng);
 
-  if(this->m_conf_loader->get_number_of_loaded_geometric_model_ensembles() > 0 && this->m_energy_loader->get_number_of_data() > 0)
+  if(this->m_conf_loader->get_number_of_loaded_geometric_model_ensembles() > 0 && this->m_energy_loader.get_number_of_data() > 0)
     {
       nng_module.get_points() = &this->m_conf_loader->get_geometric_model_ensemble(0);
       for(unsigned i = 0; i < nng_module.get_points()->size(); i++)
-	SBL::Models::get_sample((*nng_module.get_points())[i]).set_height(this->m_energy_loader->get_data(0)[i]);
+	SBL::Models::get_sample((*nng_module.get_points())[i]).set_height(this->m_energy_loader.get_data(0)[i]);
     }
-
-  if(and_module.get_conjunction_1()->get_conjunction_1()->get_conjunction_1()->get_number_of_data() == 2 && 
-     and_module.get_conjunction_1()->get_conjunction_1()->get_conjunction_2()->get_number_of_data() == 2 &&
-     this->m_sample_to_quench_loader->get_number_of_data() == 1)
+  if(this->m_conf_loader->get_number_of_loaded_geometric_model_ensembles() > 1 && this->m_energy_loader.get_number_of_data() > 1 &&
+     this->m_sample_to_quench_loader.get_number_of_data() == 1)
     {
-      std::map<unsigned , unsigned> sample_to_quench(this->m_sample_to_quench_loader->get_data().begin(),
-						    this->m_sample_to_quench_loader->get_data().end());
-      unsigned nb_samples = boost::num_vertices(and_module.get_conjunction_2()->get_nearest_neighbors_graph());
-      
-      typename boost::graph_traits<typename Traits::Nearest_neighbors_graph>::vertex_iterator 
-	end = boost::vertices(and_module.get_conjunction_2()->get_nearest_neighbors_graph()).second;
-      for(typename boost::graph_traits<typename Traits::Nearest_neighbors_graph>::vertex_iterator 
-	    it = boost::vertices(and_module.get_conjunction_2()->get_nearest_neighbors_graph()).first; it != end; it++)
-	{
-	  typename boost::graph_traits<typename Traits::Nearest_neighbors_graph>::vertex_descriptor v;
-	  if(boost::num_vertices(and_module.get_conjunction_2()->get_nearest_neighbors_graph()) > sample_to_quench[*it] + nb_samples)
-	    v = sample_to_quench[*it] + nb_samples;
-	  else
-	    {
-	      typename Traits::EL_sample_rep s;
-	      s = and_module.get_conjunction_1()->get_conjunction_1()->get_conjunction_1()->get_data(1)[sample_to_quench[*it]];
-	      SBL::Models::get_sample(s).set_height(and_module.get_conjunction_1()->get_conjunction_1()->get_conjunction_2()->get_data(1)[sample_to_quench[*it]]);
-	      v = boost::add_vertex(s, and_module.get_conjunction_2()->get_nearest_neighbors_graph());
-	    }
-	  boost::add_edge(*it, v,
-			  typename Traits::Nearest_neighbors_distance()(and_module.get_conjunction_2()->get_nearest_neighbors_graph()[*it], 
-									and_module.get_conjunction_2()->get_nearest_neighbors_graph()[v]),
-			  and_module.get_conjunction_2()->get_nearest_neighbors_graph());
-	}
+      nng_module.get_additional_points() = &this->m_conf_loader->get_geometric_model_ensemble(1);
+      for(unsigned i = 0; i < nng_module.get_additional_points()->size(); i++)
+	SBL::Models::get_sample((*nng_module.get_additional_points())[i]).set_height(this->m_energy_loader.get_data(1)[i]);
+      nng_module.get_edges() = &this->m_sample_to_quench_loader.get_data(0);
     }
 }
 
@@ -162,19 +142,22 @@ void
 T_Transition_graph_builder_from_sampled_energy_landscape_workflow<Traits>::
 build(void)
 {
-  this->m_workflow.template register_loader<File_loader>(this->m_conf_loader, "Conformations Loader");
+  this->m_conf_loader = this->m_workflow.template register_loader<Conformations_loader>("Conformations Loader");
   this->m_workflow.register_loader(this->m_energy_loader, "Energies Loader");
   this->m_workflow.register_loader(this->m_sample_to_quench_loader, "Sample to Quench Map Loader");
 
-  this->m_enriched_nng = this->m_workflow.template register_module<Enriched_NNG_module>("Enriched NNG Builder");
+  Workflow_vertex tgb = this->m_workflow.template register_module<TGB_module>("TG Builder from DB");
   this->m_nng = this->m_workflow.template register_module<NNG_module>("NNG Builder");
-  this->m_mtb_module = this->m_workflow.template register_module<MTB_analyzer_module>("MTB Analysis");
-  this->m_workflow.make_module_flow(this->m_nng, this->m_mtb_module, &set_nng_for_MTB_analyzer, "NNG");
+  this->m_mtb = this->m_workflow.template register_module<MTB_analyzer_module>("MTB Analysis");
+  this->m_workflow.make_module_flow(this->m_nng, this->m_mtb, &set_nng_for_MTB_analyzer, "NNG");
 
+  this->m_workflow.make_optional_module(tgb, "from-DB", "Compute the Transition Graph from a database");
+  this->m_workflow.make_optional_module(this->m_nng, "from-sampling", "Compute the Transition Graph from a sampling");
+  this->m_workflow.set_start_module(tgb);
   this->m_workflow.set_start_module(this->m_nng);
-  this->m_workflow.set_start_module(this->m_nng);
+  this->m_workflow.set_end_module(tgb);
   this->m_workflow.set_end_module(this->m_nng);
-  this->m_workflow.set_end_module(this->m_mtb_module);
+  this->m_workflow.set_end_module(this->m_mtb);
 }
 
 template <class Traits>
@@ -182,11 +165,11 @@ void
 T_Transition_graph_builder_from_sampled_energy_landscape_workflow<Traits>::
 save_transition_graph(void)
 {
-  if(((MTB_analyzer_module&)this->m_workflow.get_module(this->m_mtb_module)).get_nearest_neighbors_graph() == NULL)
+  if(((MTB_analyzer_module&)this->m_workflow.get_module(this->m_mtb)).get_nearest_neighbors_graph() == NULL)
     return;
   
   typename Traits::Nearest_neighbors_graph& 
-    nng = *((MTB_analyzer_module&)this->m_workflow.get_module(this->m_mtb_module)).get_nearest_neighbors_graph();
+    nng = *((MTB_analyzer_module&)this->m_workflow.get_module(this->m_mtb)).get_nearest_neighbors_graph();
   typename Traits::Transition_graph G;
 
   std::map<typename boost::graph_traits<typename Traits::Nearest_neighbors_graph>::vertex_descriptor, typename Traits::Transition_graph_traits::Minimum> 
@@ -194,48 +177,59 @@ save_transition_graph(void)
 
   //add one minimum in the transition graph per minimum in the MSW chain complex
   for(typename MTB_analyzer_module::Morse_Smale_Witten_chain_complex::Critical_vertices_of_same_index_iterator 
-	it = ((MTB_analyzer_module&)this->m_workflow.get_module(this->m_mtb_module)).get_Morse_Smale_Witten_chain_complex()->critical_vertices_begin(0);
-      it != ((MTB_analyzer_module&)this->m_workflow.get_module(this->m_mtb_module)).get_Morse_Smale_Witten_chain_complex()->critical_vertices_end(0);
+	it = ((MTB_analyzer_module&)this->m_workflow.get_module(this->m_mtb)).get_Morse_Smale_Witten_chain_complex()->critical_vertices_begin(0);
+      it != ((MTB_analyzer_module&)this->m_workflow.get_module(this->m_mtb)).get_Morse_Smale_Witten_chain_complex()->critical_vertices_end(0);
       it++)
     {
       typename boost::graph_traits<typename Traits::Nearest_neighbors_graph>::vertex_descriptor
-	m_nng = ((MTB_analyzer_module&)this->m_workflow.get_module(this->m_mtb_module)).get_Morse_Smale_Witten_chain_complex()->get_critical_point(*it);
+	m_nng = ((MTB_analyzer_module&)this->m_workflow.get_module(this->m_mtb)).get_Morse_Smale_Witten_chain_complex()->get_critical_point(*it).index();
 
       typename Traits::Transition_graph_traits::Minimum m = Traits::Transition_graph_traits::add_minimum(nng[m_nng], G);
       minima_map.insert(std::make_pair(m_nng, m));
       double weight = (double)
-	(1 + ((MTB_analyzer_module&)this->m_workflow.get_module(this->m_mtb_module)).
+	(1 + ((MTB_analyzer_module&)this->m_workflow.get_module(this->m_mtb)).
 	 get_Morse_Smale_Witten_chain_complex()->get_stable_manifold(*it).size()) / (double)boost::num_vertices(nng);
+
+      //weight of the basin is the sum of the weights of all its samples
+      std::vector<typename Traits::Morse_function::Point> basin;
+      std::copy(((MTB_analyzer_module&)this->m_workflow.get_module(this->m_mtb)).
+		get_Morse_Smale_Witten_chain_complex()->get_stable_manifold(*it).begin(),
+		((MTB_analyzer_module&)this->m_workflow.get_module(this->m_mtb)).
+		get_Morse_Smale_Witten_chain_complex()->get_stable_manifold(*it).end(),
+		std::back_inserter(basin));
+      for(unsigned i = 0; i < basin.size(); i++)
+	if(Traits::Transition_graph_traits::is_minimum(basin[i].index(), G))
+	  weight += Traits::Transition_graph_traits::get_weight(G, basin[i].index());
       Traits::Transition_graph_traits::set_weight(G, m, weight);
     }
 
   //add one transition state in the transition graph per 1-saddle in
   //the MSW chain complex, and link them to the incident minima.
   for(typename MTB_analyzer_module::Morse_Smale_Witten_chain_complex::Critical_vertices_of_same_index_iterator 
-	it = ((MTB_analyzer_module&)this->m_workflow.get_module(this->m_mtb_module)).get_Morse_Smale_Witten_chain_complex()->critical_vertices_begin(1);
-      it != ((MTB_analyzer_module&)this->m_workflow.get_module(this->m_mtb_module)).get_Morse_Smale_Witten_chain_complex()->critical_vertices_end(1);
+	it = ((MTB_analyzer_module&)this->m_workflow.get_module(this->m_mtb)).get_Morse_Smale_Witten_chain_complex()->critical_vertices_begin(1);
+      it != ((MTB_analyzer_module&)this->m_workflow.get_module(this->m_mtb)).get_Morse_Smale_Witten_chain_complex()->critical_vertices_end(1);
       it++)
     {
      typename boost::graph_traits<typename Traits::Nearest_neighbors_graph>::vertex_descriptor
-	ts_nng = ((MTB_analyzer_module&)this->m_workflow.get_module(this->m_mtb_module)).get_Morse_Smale_Witten_chain_complex()->get_critical_point(*it);
+	ts_nng = ((MTB_analyzer_module&)this->m_workflow.get_module(this->m_mtb)).get_Morse_Smale_Witten_chain_complex()->get_critical_point(*it).index();
 
       //If there are monkey saddles, duplicate the points in the transition graph:
       for(typename MTB_analyzer_module::Morse_Smale_Witten_chain_complex::Faces_iterator 
-	    jt = ((MTB_analyzer_module&)this->m_workflow.get_module(this->m_mtb_module)).get_Morse_Smale_Witten_chain_complex()->faces_begin(*it);
-	  jt != ((MTB_analyzer_module&)this->m_workflow.get_module(this->m_mtb_module)).get_Morse_Smale_Witten_chain_complex()->faces_end(*it);
+	    jt = ((MTB_analyzer_module&)this->m_workflow.get_module(this->m_mtb)).get_Morse_Smale_Witten_chain_complex()->faces_begin(*it);
+	  jt != ((MTB_analyzer_module&)this->m_workflow.get_module(this->m_mtb)).get_Morse_Smale_Witten_chain_complex()->faces_end(*it);
 	  jt++)
 	for(typename MTB_analyzer_module::Morse_Smale_Witten_chain_complex::Faces_iterator 
 	      kt = jt;
-	    kt != ((MTB_analyzer_module&)this->m_workflow.get_module(this->m_mtb_module)).get_Morse_Smale_Witten_chain_complex()->faces_end(*it);
+	    kt != ((MTB_analyzer_module&)this->m_workflow.get_module(this->m_mtb)).get_Morse_Smale_Witten_chain_complex()->faces_end(*it);
 	    kt++)
 	  if(jt != kt)
 	    {
 	      typename boost::graph_traits<typename Traits::Nearest_neighbors_graph>::vertex_descriptor
-		m1_nng = ((MTB_analyzer_module&)this->m_workflow.get_module(this->m_mtb_module)).get_Morse_Smale_Witten_chain_complex()->
-		get_critical_point(*jt);
+		m1_nng = ((MTB_analyzer_module&)this->m_workflow.get_module(this->m_mtb)).get_Morse_Smale_Witten_chain_complex()->
+		get_critical_point(*jt).index();
 	      typename boost::graph_traits<typename Traits::Nearest_neighbors_graph>::vertex_descriptor
-		m2_nng = ((MTB_analyzer_module&)this->m_workflow.get_module(this->m_mtb_module)).get_Morse_Smale_Witten_chain_complex()->
-		get_critical_point(*kt);
+		m2_nng = ((MTB_analyzer_module&)this->m_workflow.get_module(this->m_mtb)).get_Morse_Smale_Witten_chain_complex()->
+		get_critical_point(*kt).index();
 
 	      //check that the transition state does not exist
 	      bool is_existing = false;
