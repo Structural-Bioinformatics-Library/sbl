@@ -1,0 +1,33 @@
+- title: Start
+  url: "/"
+  side: left
+
+- title: What is the SBL ?
+  url: "/what-is-the-sbl/"
+  side: left
+
+- title: Getting the SBL
+  url: "/getting-the-sbl/"
+  side: left
+  dropdown:
+  - title: "Downloads"
+    url: "/downloads/"
+  - title: "License"
+    url: "/license/"
+
+- title: "Documentation And Tutorials"
+  url: "/documentation-and-tutorials"
+  side: left
+  dropdown:
+  - title: "Online Documentation"
+    url: "/doc/"
+  - title: "Intallation Guide"
+    url: "/doc/sbl-installation-guide.html"
+  - title: "End-User Tutorial"
+    url: "/doc/sbl-end-user-tutorial.html"
+  - title: "Developers Tutorial"
+    url: "/doc/sbl-devel-with-sbl-tutorial.html"
+
+- title: SBL Community
+  url: "/sbl-community/"
+  side: left
