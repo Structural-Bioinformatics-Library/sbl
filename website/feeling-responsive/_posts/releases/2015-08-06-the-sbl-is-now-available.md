@@ -3,7 +3,13 @@ title: The SBL is now available !
 author: tdreyfus
 layout: page
 ---
-The SBL has been released today, with an on-line documentation and source code available ! 
+
+The SBL has been released: 
+check out the 
+<a HREF="http://sbl.inria.fr/doc"> documentation</a> and the  applications,
+notably those from the
+<a HREF="http://sbl.inria.fr/doc/group__sbl-applications-sfm.html"> 
+Space Filling Models group</a>
 
 A lot of work has been done until now, but some features of the documentation are not yet terminated. 
 
