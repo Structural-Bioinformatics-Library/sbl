@@ -38,11 +38,11 @@ improve_content:
 # Example: <img src="{{ site.urlimg }}{{ post.image.title }}" />
 # Markdown-Example for posts ![Image Text]({{ site.urlimg }}image.jpg)
 #
-urlimg: 'http://sbl.inria.fr:4000/images/'
+urlimg: 'http://127.0.0.1:4000/images/'
 
 
 # Logo size is 600x80 pixels
-logo: "logo.png"
+logo: "sbl-logo.jpg"
 
 
 # Paginates all X entries

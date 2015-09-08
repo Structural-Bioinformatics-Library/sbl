@@ -2,9 +2,6 @@
 title: What is the SBL ?
 author: tdreyfus
 layout: page
-header:
-  image_fullwidth: header_unsplash_12.jpg
-  title: Structural Bioinformatics Library
 ---
 
 **The Structural Bioinformatics Library (SBL)** is a generic **C++** / **Python** library, providing 

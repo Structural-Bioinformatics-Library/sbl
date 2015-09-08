@@ -3,7 +3,7 @@ title: The SBL is now available !
 author: tdreyfus
 layout: page
 header:
-  image_fullwidth: header_unsplash_12.jpg
+  image_fullwidth: sbl_logo.jpg
   title: Structural Bioinformatics Library
 ---
 
