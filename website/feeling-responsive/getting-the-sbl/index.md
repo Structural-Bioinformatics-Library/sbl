@@ -28,7 +28,7 @@ To clone the repository from this server, run the following command:
 In order to compile the applications, one must set the environment variable SBL_DIR to the path  
 of the local repository hosting the library.
 
-To update your library, upon moving into your local sbl repository, and simply type the command:
+To update  one&#8217;s version of the library, upon moving into the sbl repository, simply type the command:
 
 **> git pull**
 
@@ -36,7 +36,7 @@ To update your library, upon moving into your local sbl repository, and simply t
 
 <a id="download-tar"></a> 
 
-It is possible to download a tarball of a stable version of the library from [ Downloads][1]. One archive is produced for each minor and major revision:
+Ttarballs of stable versions are available from [ Downloads][1]. One archive is produced for each minor and major revision:
 
   * a minor revision includes new packages that complement those already existing, 
   * a major revision includes a new group of applications concerning a new biological context. 
