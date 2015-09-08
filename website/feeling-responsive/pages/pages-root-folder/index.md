@@ -7,7 +7,8 @@
 layout: frontpage
 header:
   title: Structural Bioinformatics Library
-  image_fullwidth: sbl-logo.jpg
+  image_fullwidth: sbl-logo.png
+
 
 widget1:
   title: "What is the SBL ?"
@@ -28,5 +29,9 @@ widget3:
   text: 'An online documentation is available, with user-friendly manuals, detailed reference manuals and tutorials.'
 permalink: /index.html
 ---
+<ul>    
+<li><img src="/assets/img/sbl-logo.png" alt="Example image" title="" /></li>
+<li><img src="/assets/img/sbl-logo.jpg" alt="Example image" title="" /></li>
+</ul>
 
 

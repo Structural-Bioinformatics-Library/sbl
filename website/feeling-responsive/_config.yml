@@ -10,7 +10,6 @@
 # Title of your website
 title: "Structural Bioinformatics Library"
 
-
 # The slogan describes your website and is used on homepage in <title> and other important places
 slogan: "A C++/Python API for solving structural biology problems."
 
@@ -42,8 +41,11 @@ urlimg: '/images/'
 
 
 # Logo size is 600x80 pixels
-logo: "sbl-logo.jpg"
+logo: sbl-logo.png
 
+slideshow:
+    width: 150
+    height: 100
 
 # Paginates all X entries
 paginate: 5
