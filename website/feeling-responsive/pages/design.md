@@ -4,7 +4,8 @@ show_meta: false
 title: "Style your content!"
 subheadline: "Layouts of Feeling Responsive"
 header:
-   image_fullwidth: "header_unsplash_5.jpg"
+  title: Structural Bioinformatics Library
+  image_fullwidth: sbl-logo.jpg
 permalink: "/design/"
 ---
 <ul>
