@@ -27,4 +27,4 @@ The **SBL** runs on most **Unix** systems (Linux and MacOS), and also on **Windo
  [1]: http://sbl.inria.fr/doc/group__sbl-applications.html
  [2]: http://sbl.inria.fr/doc/group__sbl-core.html
  [3]: http://sbl.inria.fr/doc/group__sbl-models.html
- [4]: http://sbl.inria.fr/doc/group__sbl-modules.html
+ [4]: http://sbl.inria.fr/doc/group__sbl-core-modules.html
