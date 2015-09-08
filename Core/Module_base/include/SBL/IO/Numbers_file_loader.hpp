@@ -60,7 +60,7 @@
 namespace SBL
 {
 
-  namespace Models
+  namespace IO
   {
 
     //List of classes
@@ -132,7 +132,7 @@ namespace SBL
       //! Access to the output prefix of this loader.
       inline std::string get_output_prefix(void)const;
 
-      inline std::string get_name(void)const{return "SBL::Models::T_Numbers_file_loader";}
+      inline std::string get_name(void)const{return "SBL::IO::T_Numbers_file_loader";}
 
       //! @}
       //! \name Data Management
@@ -345,7 +345,7 @@ namespace SBL
       std::cout << "Number of loaded files: " << this->m_data.size() << std::endl;
     }
 
-  }//end namespace Models
+  }//end namespace IO
 
 }//end namespace SBL
 

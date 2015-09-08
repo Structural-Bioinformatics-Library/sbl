@@ -12,5 +12,6 @@ if ( SBL_FOUND )
   create_sbl_program(example_module_optional)
   create_sbl_program(example_module_with_file_loader)
   create_sbl_program(example_module_with_collection)
+  create_sbl_program(example_module_with_condition)
 
 endif()
