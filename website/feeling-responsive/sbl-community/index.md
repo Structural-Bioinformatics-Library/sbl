@@ -4,7 +4,7 @@ author: tdreyfus
 layout: page
 header:
   title: Structural Bioinformatics Library
-  image_fullwidth:
+  image_fullwidth: sbl-logo.jpg
 ---
 Supports is provided to interact with SBL contributors, developers and users, through the <a HREF="#feedback">mailing list</a> sbl-contact@inria.fr and the <a HREF="#bug-reporter">bug-reporter</a> bugzilla.
 
