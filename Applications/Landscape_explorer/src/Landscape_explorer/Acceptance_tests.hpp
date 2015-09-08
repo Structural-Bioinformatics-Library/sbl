@@ -354,7 +354,6 @@ public:
   Metropolis_test_with_temperature_tuning(): m_nb_fails(0), Tmf_multiplications(0), Tmf_divisions(0) , m_nb_rejected(0), m_decrease_energy(0)
   {
     rng = new RNGType(time(NULL));
-
     distribution = new boost::uniform_real<>(0,1);
     dice = new boost::variate_generator< RNGType, boost::uniform_real<> >(*rng, *distribution);
   }
