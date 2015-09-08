@@ -4,23 +4,43 @@ author: tdreyfus
 layout: page
 ---
 
-The SBL has been released: 
-check out the 
+As of August the 6th 2015: the SBL has been released!  The focus of
+this first realease is the set of applications in the Space Filling
+Models group. Check out:
+
+<ul>
+<li>
+The
 <a HREF="http://sbl.inria.fr/doc"> documentation</a> and the  applications,
 notably those from the
 <a HREF="http://sbl.inria.fr/doc/group__sbl-applications-sfm.html"> 
 Space Filling Models group</a>
+</li>
 
-A lot of work has been done until now, but some features of the documentation are not yet terminated. 
+<li>
+The <a HREF="http://sbl.inria.fr/doc/sbl-installation-guide.html"> installation guide</a>
+</li>
 
-The **documentation of the applications and models** is fully accessible.
+<li>
+The <a HREF="http://sbl.inria.fr/doc/sbl-end-user-tutorial.html"> tutorial for end-users</a>
+</li>
+</ul>
 
-The **installation guide and tutorials on the first steps** on using the library are fully accessible.
 
-The **contributor tutorial** is not yet terminated.
 
-The **documentation on the low-level C++ packages** is not yet terminated.
+The second realase, in October - November 2015,  will feature:
 
-Please, excuse us for the delay on these features, they will be available as soon as possible.
+<ul>
+<li> Applications from our J. Comp. Chem paper 
+<em>Conformational Ensembles and Sampled Energy Landscapes: Analysis and Comparison </em>, 
+available 
+<a HREF="https://hal.archives-ouvertes.fr/hal-01076317"> here (preprint)</a> or there
+<a HREF="http://dx.doi.org/10.1002/jcc.23913"> there</a> (printed version).
+</li>
+
+<li> A more thorough documention of classes in the 
+Core and Models sections of the library.
+</li>
+</ul>
 
 Enjoy the SBL !
