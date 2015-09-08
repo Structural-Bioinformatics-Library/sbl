@@ -1,0 +1,13 @@
+
+-- bandeau:
+* logo allonge
+* change background color
+* replicate on all pages (remove headers on all pages)
+
+OR
+
+slide show + one sentence in header / per slide
+
+-- bandeau gris en bas / footer:
+* clean up
+* Inria logo + the 2 of us
