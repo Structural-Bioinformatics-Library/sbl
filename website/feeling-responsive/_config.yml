@@ -43,10 +43,6 @@ urlimg: '/images/'
 # Logo size is 600x80 pixels
 logo: sbl-logo.png
 
-slideshow:
-    width: 150
-    height: 100
-
 # Paginates all X entries
 paginate: 5
 
