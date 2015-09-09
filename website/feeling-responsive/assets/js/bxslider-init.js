@@ -1,4 +1,6 @@
 $('.bxslider').bxSlider({
-  mode: 'fade',
-  captions: true
+    mode: 'fade',
+    captions: true,
+    auto: true,
+    autoControls: true
 });
