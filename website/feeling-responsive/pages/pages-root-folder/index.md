@@ -5,9 +5,6 @@
 # this work, you have to use › layout: frontpage
 #
 layout: frontpage
-header:
-  title: Structural Bioinformatics Library
-  image_fullwidth: sbl-logo.png
 
 widget1:
   title: "What is the SBL ?"
