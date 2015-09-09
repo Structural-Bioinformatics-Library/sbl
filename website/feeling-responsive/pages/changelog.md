@@ -4,9 +4,6 @@ title: "Change is good!"
 meta_title: "Feeling Responsive Theme Changelog"
 subheadline: "Feeling Responsive Theme Changelog"
 teaser: "History and changelog of Feeling Responsive Theme"
-header:
-  title: Structural Bioinformatics Library
-  image_fullwidth: sbl-logo.jpg
 permalink: "/changelog/"
 ---
 2015-08-07 // Version 1.5

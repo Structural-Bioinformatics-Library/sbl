@@ -2,9 +2,6 @@
 title: Documentation and Tutorials
 author: tdreyfus
 layout: page
-header:
-  title: Structural Bioinformatics Library
-  image_fullwidth: sbl-logo.jpg
 ---
 The online documentation contains user-friendly and reference manuals of the **SBL**, together with tutorials for a large variety of users.
 

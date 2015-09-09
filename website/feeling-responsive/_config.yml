@@ -41,11 +41,12 @@ urlimg: '/images/'
 
 
 # Logo size is 600x80 pixels
-logo: sbl-logo.png
+# Background for the logo set on _sass/01_settings_colors.scss : $primary-color (dark-orange)
+logo: sbl-banner.jpg
+
 
 # Paginates all X entries
 paginate: 5
-
 
 # Pagination path › Important for blog page in /blog/ to work
 paginate_path: "blog/page:num"
@@ -100,7 +101,7 @@ defaults:
       show_meta: false 	# Hide metadata for all pages
       # sidebar:    		# Possible values › left, right › by default there will be no sidebar
       comments: false
-      author: phlow     # Default author for pages
+      author: fcazals     # Default author for pages
   -
     scope:
       path: ""
@@ -109,7 +110,7 @@ defaults:
       show_meta: true   # Show metadata for all posts
       # sidebar:        # Possible values › left, right › by default there will be no sidebar
       comments: false
-      author: phlow     # Default author for posts
+      author: fcazals     # Default author for posts
 
 
 

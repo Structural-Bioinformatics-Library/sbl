@@ -2,9 +2,6 @@
 title: Getting the SBL
 author: tdreyfus
 layout: page
-header:
-  title: Structural Bioinformatics Library
-  image_fullwidth: sbl-logo.jpg
 ---
 Two options are offered to get the SBL: <a HREF="#git-rep">cloning the project (Git)</a> , or <a HREF="#download-tar"> downloading the archives of the releases</a>.
 

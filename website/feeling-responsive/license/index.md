@@ -2,9 +2,6 @@
 title: License
 author: tdreyfus
 layout: page
-header:
-  title: Structural Bioinformatics Library
-  image_fullwidth: sbl-logo.jpg
 ---
 
 SOFTWARE LICENSE AGREEMENT
