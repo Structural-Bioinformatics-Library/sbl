@@ -7,7 +7,7 @@ statistics describing the interfaces.}  */
 /**
 \sbl_start_package_user_manual{Space_filling_model_interface}
 
-\sbl_add_authors{F. Cazals and T. Dreyfus and S. Loriot (?)}
+\sbl_add_authors{F. Cazals and T. Dreyfus}
 \sbl_add_logo_legend{Space_filling_model_interface}
 
 \tableofcontents
