@@ -1,13 +1,16 @@
 
 -- bandeau:
-* logo allonge
-* change background color
-* replicate on all pages (remove headers on all pages)
+DONE * logo allonge
+DONE * change background color 
+DONE * replicate on all pages (remove headers on all pages)
+* Afficher Structural Bioinformatics Library dans le bandeau
+* menu toggle en fonction de width
 
-OR
-
-slide show + one sentence in header / per slide
+% slider: one sentence in header / per slide (4 slides)
 
 -- bandeau gris en bas / footer:
 * clean up
-* Inria logo + the 2 of us
+* Inria logo + the 2 of us : remplacer aknowledgements par logo Inria
+* Contact: nos noms
+
+* virer le footer noir 
