@@ -13,4 +13,4 @@ DONE * replicate on all pages (remove headers on all pages)
 * Inria logo + the 2 of us : remplacer aknowledgements par logo Inria
 * Contact: nos noms
 
-* virer le footer noir 
+DONE * virer le footer noir 
