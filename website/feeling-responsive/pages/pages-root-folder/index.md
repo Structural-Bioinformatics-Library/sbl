@@ -25,6 +25,8 @@ widget3:
   text: 'An online documentation is available, with user-friendly manuals, detailed reference manuals and tutorials.'
 permalink: /index.html
 slider:
-  - image: /images/sbl-logo.jpg
-  - image: /images/sbl-logo.jpg
+  - image: /images/sbl-documentation-architecture.jpg
+  - image: /images/sbl-SFM-logo.png
+  - image: /images/sbl-LA-logo.png
+  - image: /images/sbl-CA-logo.jpg
 ---
