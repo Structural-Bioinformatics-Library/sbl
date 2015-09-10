@@ -4,7 +4,9 @@
 	<div class="row">
 		<div class="small-12 columns">
 			<a id="logo" href="{{ site.url }}" title="{{ site.title }} – {{ site.slogan }}">
-				<img src="{{ site.url }}{{ site.baseurl }}/assets/img/{{ site.logo }}" alt="{{ site.title }} – {{ site.slogan }}">
+				<font size="10" color="green"><i>{{ site.title }}</i></font></br>
+				<font size="5" color="green"><i>{{ site.slogan }}</i></font>
+				<!--<img src="{{ site.url }}{{ site.baseurl }}/assets/img/{{ site.logo }}" alt="{{ site.title }} – {{ site.slogan }}">-->
 			</a>
 		</div><!-- /.small-12.columns -->
 	</div><!-- /.row -->
