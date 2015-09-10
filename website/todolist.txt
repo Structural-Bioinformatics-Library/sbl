@@ -4,7 +4,7 @@ DONE * logo allonge
 DONE * change background color 
 DONE * replicate on all pages (remove headers on all pages)
 DONE * Afficher Structural Bioinformatics Library dans le bandeau
-* menu toggle en fonction de width
+DONE * menu toggle en fonction de width
 
 % slider: one sentence in header / per slide (4 slides)
 
@@ -14,3 +14,6 @@ DONE * Inria logo + the 2 of us : remplacer aknowledgements par logo Inria
 DONE * Contact: nos noms
 
 DONE * virer le footer noir 
+
+
+script scp

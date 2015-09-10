@@ -1,0 +1,1 @@
+scp feeling-responsive sbl.inria.fr:"~" -oStrictHostKeyChecking=no
