@@ -352,18 +352,18 @@ public:
       //cout<<"even"<<endl;
       Iterator res=c_beg+size/2-1;
       
-      nth_element (c_beg, res, c_end, comp);
+      std::nth_element (c_beg, res, c_end, comp);
 
       median=get(res);
       
-      nth_element (c_beg, ++res, c_end, comp);
+      std::nth_element (c_beg, ++res, c_end, comp);
 
       median=(median+get(res)) / 2.0;
       
     }else{//odd
       //cout<<"odd"<<endl;
       Iterator res=c_beg+(size+1)/2-1;
-      nth_element (c_beg, res, c_end, comp);
+      std::nth_element (c_beg, res, c_end, comp);
       median=get(res);
      
     }

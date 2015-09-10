@@ -203,7 +203,7 @@ public:
   }
   
   ~T_point_cloud(){
-    std::cout<<"Destructor of point_cloud called"<<std::endl;
+    //std::cout<<"Destructor of point_cloud called"<<std::endl;
     
   }
 
@@ -961,13 +961,13 @@ template <class RNGType>
 void T_point_cloud<Kernel>::full_shuffle(RNGType & rng){
   boost::uniform_int<> uni_dist;
   boost::variate_generator<RNGType&, boost::uniform_int<> > randomNumber(rng, uni_dist);
-  random_shuffle(points.begin(),points.end(),randomNumber);
+  std::random_shuffle(points.begin(),points.end(),randomNumber);
 }
 
 //uses built-in random number generator
 template <class Kernel>
 void T_point_cloud<Kernel>::default_full_shuffle(){
-  random_shuffle(points.begin(),points.end());
+  std::random_shuffle(points.begin(),points.end());
 }
 
 //based on stl's random_shuffle
