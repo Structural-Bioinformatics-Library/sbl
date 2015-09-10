@@ -20,13 +20,13 @@
   side: left
   dropdown:
   - title: "Online Documentation"
-    url: "/doc/"
+    url: "http://sbl.inria.fr/doc/"
   - title: "Intallation Guide"
-    url: "/doc/sbl-installation-guide.html"
+    url: "http://sbl.inria.fr/doc/sbl-installation-guide.html"
   - title: "End-User Tutorial"
-    url: "/doc/sbl-end-user-tutorial.html"
+    url: "http://sbl.inria.fr/doc/sbl-end-user-tutorial.html"
   - title: "Developers Tutorial"
-    url: "/doc/sbl-devel-with-sbl-tutorial.html"
+    url: "http://sbl.inria.fr/doc/sbl-devel-with-sbl-tutorial.html"
 
 - title: SBL Community
   url: "/sbl-community/"
