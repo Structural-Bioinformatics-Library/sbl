@@ -42,24 +42,26 @@ class Project:
         
     def production(self):
 
-        sys.exit("=========Disabled for now=========")
-        cmd = "scp -oStrictHostKeyChecking=no -r feeling-responsive sbl.inria.fr:\"~\""
-        os.system(cmd)
+        cmd = ""
+        
+        #sys.exit("=========Disabled for now=========")
+        cmd += "scp -oStrictHostKeyChecking=no -r feeling-responsive sbl.inria.fr:\"~\";"
+        
+        cmd += "ssh -t -oStrictHostKeyChecking=no sbl.inria.fr '"
 
         #some sleep for the process to be really killed
-        cmd = "ssh -t -oStrictHostKeyChecking=no sbl.inria.fr 'sudo killall ruby-mri; sudo sleep 5'"
-        os.system(cmd)
+        cmd += "sudo killall ruby-mri; sudo sleep 5;"        
+        cmd += "sudo rm -f /srv/www/feeling-responsive;"
+        cmd += "sudo ln -s ~/feeling-responsive /srv/www/feeling-responsive;"
+        cmd += "sudo nohup /srv/www/feeling-responsive/_run_jekyll < /dev/null > ~/jekyll_out 2> ~/jekyll_err;"
 
-        cmd = "ssh -t -oStrictHostKeyChecking=no sbl.inria.fr 'sudo cd /srv/www'"
-        os.system(cmd)
-
-        cmd = "ssh -t -oStrictHostKeyChecking=no sbl.inria.fr 'sudo rm -f feeling-responsive'"
-        os.system(cmd)
-
-        cmd = "ssh -t -oStrictHostKeyChecking=no sbl.inria.fr 'sudo ln -s ~/feeling-responsive'"
-        os.system(cmd)
-
-        cmd = "ssh -t -oStrictHostKeyChecking=no sbl.inria.fr 'sudo nohup /srv/www/feeling-responsive/_run_jekyll < /dev/null'"
+        #update symbolic links
+        cmd += "sudo ln -s /srv/www/bugzilla ~/feeling-responsive/bugzilla;"
+        cmd += "sudo ln -s /srv/www/doc ~/feeling-responsive/doc;"
+        cmd += "sudo ln -s /srv/www/demos ~/feeling-responsive/demos;"
+        cmd += "sudo ln -s /srv/www/fig ~/feeling-responsive/fig;"
+        
+        cmd += "'"
         os.system(cmd)
 
     # jekyll serve
