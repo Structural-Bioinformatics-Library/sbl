@@ -24,15 +24,6 @@ class Project:
 
         self.my_home = getenv_or_die("HOME")
         
-    def run(self):
-        if self.options.check:
-            self.check_links()
-            
-        if self.options.prod:
-            self.production()
-        elif self.options.dev:
-            self.dev()
-
 
     def check_links(self):
             
@@ -40,7 +31,7 @@ class Project:
         os.system(cmd)
 
         
-    def production(self):
+    def start_production_server(self):
 
         cmd = ""
         
@@ -64,9 +55,16 @@ class Project:
         cmd += "'"
         os.system(cmd)
 
+    def start_local_server(self):
+        self.find_kill_pid()
+
+        cmd = "jekyll serve --detach --config $SBL_DIR/website/feeling-responsive/_config.yml,$SBL_DIR/website/feeling-responsive/_config_dev.yml --destination /tmp/_site --source $SBL_DIR/website/feeling-responsive"
+        os.system(cmd)
+
+
     # jekyll serve
     # fcazals   9495     1  0 10:45 pts/18   00:00:00 /usr/bin/ruby-mri /usr/local/bin/jekyll serve
-    def find_kill_pid(self):
+    def find_pid(self):
         
         cmd = "ps -ef | grep \"jekyll serve\""
         for line in os.popen(cmd).readlines():
@@ -78,14 +76,40 @@ class Project:
 
             words = re.split("\s+", line)
             pid = int(words[1])
+            print "Process id of the server: %s" % pid
+            return pid
+        return 0
+
+    def exists(self):
+        print "Seeking pid of the server: %s" % self.find_pid()
+
+    def find_kill_pid(self):
+ 
+        pid = self.find_pid()
+        if pid>0:
+            print "Killing %s" % pid
             cmd = "kill -9 %s" % pid
             os.system(cmd)
-            
-    def dev(self):
-        self.find_kill_pid()
 
-        cmd = "jekyll serve --detach --config $SBL_DIR/website/feeling-responsive/_config.yml,$SBL_DIR/website/feeling-responsive/_config_dev.yml --destination /tmp/_site --source $SBL_DIR/website/feeling-responsive"
-        os.system(cmd)
+    def run(self):
+
+        if self.options.local_server:
+            if  self.options.local_server == "check-links":
+                self.check_links()                
+
+            elif  self.options.local_server == "exists":
+                self.exists()
+            elif self.options.local_server == "kill":
+                self.find_kill_pid()
+            elif self.options.local_server == "start":
+                self.start_local_server()
+                
+
+        if self.options.prod:
+            self.start_production_server()
+
+
+
 
 ##================================================================================
 #options
@@ -97,8 +121,9 @@ parser = OptionParser()
 
 # actions
 parser.add_option("-p", "--prod", action="store_true", dest="prod", default=False, help="Send in production")
-parser.add_option("-d", "--dev", action="store_true", dest="dev", default=False, help="Local devpt text")
-parser.add_option("-c", "--check", action="store_true", dest="check", default=False, help="Check links")
+
+parser.add_option("-l", "--local", dest="local_server", help="Tasks on the local server: check-links | exsist | kill | start")
+
 
 
 (options, args) = parser.parse_args()
