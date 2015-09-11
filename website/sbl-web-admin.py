@@ -56,8 +56,6 @@ class Project:
         os.system(cmd)
 
     def start_local_server(self):
-        self.find_kill_pid()
-
         cmd = "jekyll serve --detach --config $SBL_DIR/website/feeling-responsive/_config.yml,$SBL_DIR/website/feeling-responsive/_config_dev.yml --destination /tmp/_site --source $SBL_DIR/website/feeling-responsive"
         os.system(cmd)
 
@@ -83,7 +81,7 @@ class Project:
     def exists(self):
         print "Seeking pid of the server: %s" % self.find_pid()
 
-    def find_kill_pid(self):
+    def find_pid_stop_server(self):
  
         pid = self.find_pid()
         if pid>0:
@@ -99,11 +97,17 @@ class Project:
 
             elif  self.options.local_server == "exists":
                 self.exists()
-            elif self.options.local_server == "kill":
-                self.find_kill_pid()
+ 
             elif self.options.local_server == "start":
-                self.start_local_server()
-                
+                pid =  self.find_pid()
+                if pid == 0:
+                    self.start_local_server()
+                else:
+                    print "Process already running as %s" % pid
+
+            elif self.options.local_server == "stop":
+                self.find_pid_stop_server()
+
 
         if self.options.prod:
             self.start_production_server()
@@ -122,7 +126,7 @@ parser = OptionParser()
 # actions
 parser.add_option("-p", "--prod", action="store_true", dest="prod", default=False, help="Send in production")
 
-parser.add_option("-l", "--local", dest="local_server", help="Tasks on the local server: check-links | exists | kill | start")
+parser.add_option("-l", "--local", dest="local_server", help="Tasks on the local server: check-links | exists | start | stop")
 
 
 
