@@ -1,7 +1,0 @@
-scp -oStrictHostKeyChecking=no -r feeling-responsive sbl.inria.fr:"~"
-#some sleep for the process to be really killed
-ssh -t -oStrictHostKeyChecking=no sbl.inria.fr 'sudo killall ruby-mri; sudo sleep 5'
-ssh -t -oStrictHostKeyChecking=no sbl.inria.fr 'sudo cd /srv/www'
-ssh -t -oStrictHostKeyChecking=no sbl.inria.fr 'sudo rm -f feeling-responsive'
-ssh -t -oStrictHostKeyChecking=no sbl.inria.fr 'sudo ln -s ~/feeling-responsive'
-ssh -t -oStrictHostKeyChecking=no sbl.inria.fr 'sudo nohup /srv/www/feeling-responsive/_run_jekyll < /dev/null'
