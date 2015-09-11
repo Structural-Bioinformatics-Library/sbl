@@ -1,4 +1,14 @@
 
+-- for us: write a small readme.txt  file  to say where things are / organization of the web site
+
+-- logos:
+
+* sbl-logo-space-filling-models.png:      add interface 
+* sbl-logo-conformational-analysis.png:   add conformations
+* see where to use sbl-logo.png
+
+nb: Inria logos here: http://www.inria.fr/institut/inria-en-bref/charte-logo/charte-logo-inria/logo-web
+
 -- bandeau:
 DONE * logo allonge
 DONE * change background color 
@@ -14,6 +24,3 @@ DONE * Inria logo + the 2 of us : remplacer aknowledgements par logo Inria
 DONE * Contact: nos noms
 
 DONE * virer le footer noir 
-
-
-script scp
