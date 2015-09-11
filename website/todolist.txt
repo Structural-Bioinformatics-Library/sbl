@@ -1,13 +1,20 @@
 
--- for us: write a small readme.txt  file  to say where things are / organization of the web site
+PENDING
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
--- logos:
+-- (td) for us: write a small readme.txt  file  to say where things are / organization of the web site
+
+-- (td+fc) logos:
 
 * sbl-logo-space-filling-models.png:      add interface 
 * sbl-logo-conformational-analysis.png:   add conformations
 * see where to use sbl-logo.png
 
 nb: Inria logos here: http://www.inria.fr/institut/inria-en-bref/charte-logo/charte-logo-inria/logo-web
+
+
+DONE
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
 -- bandeau:
 DONE * logo allonge
