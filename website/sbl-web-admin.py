@@ -122,7 +122,7 @@ parser = OptionParser()
 # actions
 parser.add_option("-p", "--prod", action="store_true", dest="prod", default=False, help="Send in production")
 
-parser.add_option("-l", "--local", dest="local_server", help="Tasks on the local server: check-links | exsist | kill | start")
+parser.add_option("-l", "--local", dest="local_server", help="Tasks on the local server: check-links | exists | kill | start")
 
 
 
