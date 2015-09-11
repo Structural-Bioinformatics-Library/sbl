@@ -51,6 +51,7 @@ class Project:
         cmd += "sudo ln -s /srv/www/doc /srv/www/_site/doc;"
         cmd += "sudo ln -s /srv/www/demos /srv/www/_site/demos;"
         cmd += "sudo ln -s /srv/www/fig /srv/www/_site/fig;"
+        cmd += "sudo ln -s /srv/www/git /srv/www/_site/git;"    
 
         cmd += "'"
         os.system(cmd)
