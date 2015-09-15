@@ -1,7 +1,7 @@
-// Copyright (c) 2008-2014 Inria Sophia Antipolis - Méditerranée (France).
+// Copyright (C) 2008-2014 Inria Sophia Antipolis - Méditerranée (France).
 // All rights reserved.
 //
-// This file is part of the STRUCTURAL BIOINFORMATICS LIBRARY (SBL, see http://sbl.inria.fr).
+// This file Is Part Of the STRUCTURAL BIOINFORMATICS LIBRARY (SBL, see http://sbl.inria.fr).
 // Inria freely grants, for the duration of the copyright, the worldwide non-exclusive right
 // to use this file for non-commercial research purposes only.
 // This file remains at your institution and is not published, distributed, 
@@ -53,6 +53,57 @@ namespace SBL
     template <class ModuleTraits>
     class T_Stop_criterion_module;
 
+    enum Stop_criterion_mode
+      {
+	STOP_CRITERION_NUMBER_OF_SAMPLES,
+	STOP_CRITERION_CHECK_POINTS,
+	STOP_CRITERION_CHECK_POINTS_QUENCHED,
+	STOP_CRITERION_CONNECTED_TREE
+      };
+  }
+
+}
+
+namespace std
+{
+  inline std::istream& operator>>(std::istream& in, SBL::Modules::Stop_criterion_mode& stop_mode)
+  {
+    std::string s;
+    in >> s;
+    if(s.compare("nb-samples") == 0)
+      stop_mode = SBL::Modules::STOP_CRITERION_NUMBER_OF_SAMPLES;
+    else if(s.compare("check-points") == 0)
+      stop_mode = SBL::Modules::STOP_CRITERION_CHECK_POINTS;
+    else if(s.compare("quenched") == 0)
+      stop_mode = SBL::Modules::STOP_CRITERION_CHECK_POINTS_QUENCHED;
+    else if(s.compare("connected") == 0)
+      stop_mode = SBL::Modules::STOP_CRITERION_CONNECTED_TREE;
+    else
+      {
+        assert(false);
+      }
+    return in;
+  }
+  inline std::ostream& operator<<(std::ostream& out, const SBL::Modules::Stop_criterion_mode& stop_mode)
+  {
+    switch(stop_mode)
+      {
+      case SBL::Modules::STOP_CRITERION_NUMBER_OF_SAMPLES : out << "nb-samples"; break;
+      case SBL::Modules::STOP_CRITERION_CHECK_POINTS : out << "check-points"; break;
+      case SBL::Modules::STOP_CRITERION_CHECK_POINTS_QUENCHED : out << "quenched"; break;
+      case SBL::Modules::STOP_CRITERION_CONNECTED_TREE : out << "connected"; break;
+      default : assert(false);
+      }
+    return out;
+  }
+}
+
+
+namespace SBL
+{
+  namespace Modules
+  {
+
     /**
        \sbl_add_package_main_class{Landscape_explorer, T_Stop_criterion_module,
        Module checking that a sample should be accepted or not,
@@ -71,11 +122,16 @@ namespace SBL
       
       typedef SBL::Modules::Module_base                   Base;
 
-      typedef ModuleTraits::Stop_criterion               Stop_criterion;
+      typedef typename ModuleTraits::Landscape_exploration_traits   Landscape_exploration_traits;
+      typedef typename Landscape_exploration_traits::Representation Landscape_exploration;
 
-      typedef ModuleTraits::FT                            FT;
+      typedef typename ModuleTraits::FT                   FT;
 
-      typedef ModuleTraits::EL_sample_rep                 EL_sample_rep;
+      typedef typename ModuleTraits::EL_sample_rep        EL_sample_rep;
+      
+      typedef typename ModuleTraits::Is_lower_sample      Is_lower_sample;
+
+      typedef std::set<EL_sample_rep, Is_lower_sample>    EL_sample_set;
 
       //Attributes
 
@@ -83,38 +139,41 @@ namespace SBL
 
       //Parameters
 
-      //Boltzmann constant for acceptance rate in metropolis test.
-      static FT               s_Boltz_K;
+      //Mode for stoping the exploration.
+      static Stop_criterion_mode s_stop_mode;
 
-      //Initial temperature
-      static FT               s_init_temperature;
+      //If by number of samples, number of samples when the exploration stop.
+      static unsigned            s_nb_samples;
 
-      //Multiplicative factor for modifying the temperature when accepted or rejected.
-      static FT               s_lambda_Tmf;
+      //If by number of samples, number of samples when the exploration stop.
+      static std::string         s_check_points_filename;
 
-      //Number of consecutive rejects before tuning the temperature.
-      static unsigned         s_nb_fails_max;
+      EL_sample_set              m_check_points;
 
-      //Algorithm
-
-      //Predicate checking if a sample should be accepted or not.
-      Stop_criterion         m_accept;
-
-      //Temperature at which the sample is checked
-      FT                      m_temperature;
+      unsigned                   m_nb_visited_check_points;
 
       //Input
       
-      EL_sample_rep           m_sample;
+      Landscape_exploration*      m_landscape;
 
       //Output
 
-      bool                    m_is_accepted;
-      
+      bool                        m_has_to_stop;
 
     public:
 
       inline T_Stop_criterion_module(void);
+
+      inline T_Stop_criterion_module(const Self& other);
+      
+
+      //! @}
+      //! \name Accessors 
+      //! @{
+
+    public:
+
+      inline Landscape_exploration*& get_landscape_exploration(void);
 
       //! @}
       //! \name Mandatory Requirements
@@ -140,17 +199,37 @@ namespace SBL
 
     public:
 
-     //! \copydoc SBL::Modules::Module_base::check_options
+      ///! \copydoc SBL::Module_base::add_options
+      inline boost::program_options::options_description add_options(void)const;
+
+      //! \copydoc SBL::Modules::Module_base::check_options
       inline bool check_options(std::string& message)const;
-
-   //! \copydoc SBL::Modules::Module_base::get_output_prefix
+      
+      //! \copydoc SBL::Modules::Module_base::get_output_prefix
       inline std::string get_output_prefix(void)const;
-
-    //! \copydoc SBL::Modules::Module_base::report
+      
+      //! \copydoc SBL::Modules::Module_base::report
       inline void report(const std::string& prefix);
-
-    //! \copydoc SBL::Modules::Module_base::is_runnable
+      
+      //! \copydoc SBL::Modules::Module_base::is_runnable
       inline bool is_runnable(void)const;
+
+      //! @}                                                                                                                     
+      //! \name Internal
+      //! @{                     
+
+    private:
+
+      inline void load_check_points(void);
+
+      inline bool is_stoping_by_nb_samples(void);
+
+      inline bool is_stoping_by_check_points(void);
+
+      inline bool is_stoping_by_check_points_quenched(void);
+
+      inline bool is_stoping_by_connected_tree(void);
+
 
       //! @}
 
@@ -159,18 +238,58 @@ namespace SBL
     //Immplementation
 
     template <class ModuleTraits>
+    SBL::Modules::Stop_criterion_mode 
+    T_Stop_criterion_module<ModuleTraits>::s_stop_mode = STOP_CRITERION_NUMBER_OF_SAMPLES;
+                                                         
+    template <class ModuleTraits>
+    unsigned
+    T_Stop_criterion_module<ModuleTraits>::s_nb_samples = 100;
+
+    template <class ModuleTraits>
+    std::string
+    T_Stop_criterion_module<ModuleTraits>::s_check_points_filename = "";
+
+    template <class ModuleTraits>
     T_Stop_criterion_module<ModuleTraits>::T_Stop_criterion_module(void)
 	: Base(),
-	  m_accept()
+	  m_check_points(),
+	  m_nb_visited_check_points(0),
+	  m_landscape(NULL),
+	  m_has_to_stop(false)
       {
       }
 
+    template <class ModuleTraits>
+    T_Stop_criterion_module<ModuleTraits>::T_Stop_criterion_module(const Self& other)
+      : Base(other),
+	m_check_points(),
+	m_nb_visited_check_points(0),
+	m_landscape(other.m_landscape),
+	m_has_to_stop(false)
+    {
+    }
+
+    template <class ModuleTraits>
+    typename T_Stop_criterion_module<ModuleTraits>::Landscape_exploration*&
+    T_Stop_criterion_module<ModuleTraits>::
+    get_landscape_exploration(void)
+    {
+      return this->m_landscape;
+    }
 
     template <class ModuleTraits>
     void
     T_Stop_criterion_module<ModuleTraits>::
     run(bool verbose, std::ostream& out)
     {
+      switch(Self::s_stop_mode)
+	{
+	case STOP_CRITERION_NUMBER_OF_SAMPLES : this->m_has_to_stop = this->is_stoping_by_nb_samples(); break;
+        case STOP_CRITERION_CHECK_POINTS : this->m_has_to_stop = this->is_stoping_by_check_points(); break;
+        case STOP_CRITERION_CHECK_POINTS_QUENCHED : this->m_has_to_stop = this->is_stoping_by_check_points_quenched(); break;
+        case STOP_CRITERION_CONNECTED_TREE : this->m_has_to_stop = this->is_stoping_by_connected_tree(); break;
+	default: assert(false);
+	}
 
     }
 
@@ -187,7 +306,7 @@ namespace SBL
     T_Stop_criterion_module<ModuleTraits>::
     clone(void)const
     {
-      return this;
+      return new Self(*this);
     }
 
     template <class ModuleTraits>
@@ -196,6 +315,21 @@ namespace SBL
     get_name(void)const
     {
       return "Landscape_explorer";
+    }
+
+    template <class ModuleTraits>
+    boost::program_options::options_description
+    T_Stop_criterion_module<ModuleTraits>::
+    add_options(void)const
+    {
+      boost::program_options::options_description options("Stop Criterion");
+
+      options.add_options()
+	("stop-mode", boost::program_options::value<Stop_criterion_mode>(&Self::s_stop_mode)->default_value(STOP_CRITERION_NUMBER_OF_SAMPLES), "Stop mode (default is by number of samples).")
+        ("nb-samples", boost::program_options::value<unsigned>(&Self::s_nb_samples)->default_value(100), "If the mode is set, number of samples for stoping the algorithm.")
+        ("check-points", boost::program_options::value<std::string>(&Self::s_check_points_filename), "If the mode is set, file listingthe check points to visit before stoping the algorithm.");
+
+      return options;
     }
 
     template <class ModuleTraits>
@@ -228,7 +362,63 @@ namespace SBL
     {
       return true;
     }
-  
+
+    template <class ModuleTraits>
+    void
+    T_Stop_criterion_module<ModuleTraits>::
+    load_check_points(void)
+    {
+      std::ifstream in(Self::s_check_points_filename.c_str());
+      while(!in.eof())
+	{
+	  EL_sample_rep s;
+	  
+	  this->m_check_points.insert(s);
+	}
+      in.close();
+    }
+
+    template <class ModuleTraits>
+    bool
+    T_Stop_criterion_module<ModuleTraits>::
+    is_stoping_by_nb_samples(void)
+    {
+      return Landscape_exploration_traits::get_number_of_samples(*this->m_landscape) >= Self::s_nb_samples;
+    }
+
+    template <class ModuleTraits>
+    bool
+    T_Stop_criterion_module<ModuleTraits>::
+    is_stoping_by_check_points(void)
+    {
+      if(this->m_check_points.empty())
+	this->load_check_points();
+      EL_sample_rep s = Landscape_exploration_traits::get_last_sample(*this->m_landscape);
+      if(this->m_check_points.find(s) != this->m_check_points.end())
+	this->m_check_points.erase(s);
+      return this->m_check_points.empty();
+    }
+
+    template <class ModuleTraits>
+    bool
+    T_Stop_criterion_module<ModuleTraits>::
+    is_stoping_by_check_points_quenched(void)
+    {
+      //if not loaded, load the points
+      return true;
+    }
+
+    template <class ModuleTraits>
+    bool
+    T_Stop_criterion_module<ModuleTraits>::
+    is_stoping_by_connected_tree(void)
+    {
+      //see corresponding code
+      return true;
+    }
+
+
+
   }//end namespace Modules
 
 }//end namespace SBL

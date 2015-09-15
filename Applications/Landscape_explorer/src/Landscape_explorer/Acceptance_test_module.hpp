@@ -53,10 +53,54 @@ namespace SBL
     template <class ModuleTraits>
     class T_Acceptance_test_module;
 
+    enum Acceptance_test_mode
+      {
+	METROPOLIS_WITH_TEMPERATURE_TUNING,
+	METROPOLIS_WITH_TEMPERATURE_TUNING_AND_ENERGY_RANGE
+      };
+  }
+
+}
+
+namespace std
+{
+  inline std::istream& operator>>(std::istream& in, SBL::Modules::Acceptance_test_mode& accept_mode)
+  {
+    std::string s;
+    in >> s;
+    if(s.compare("default") == 0)
+      accept_mode = SBL::Modules::METROPOLIS_WITH_TEMPERATURE_TUNING;
+    else if(s.compare("energy-range") == 0)
+      accept_mode = SBL::Modules::METROPOLIS_WITH_TEMPERATURE_TUNING_AND_ENERGY_RANGE;
+    else
+      {
+        assert(false);
+      }
+    return in;
+  }
+  inline std::ostream& operator<<(std::ostream& out, const SBL::Modules::Acceptance_test_mode& accept_mode)
+  {
+    switch(accept_mode)
+      {
+      case SBL::Modules::METROPOLIS_WITH_TEMPERATURE_TUNING : out << "default"; break;
+      case SBL::Modules::METROPOLIS_WITH_TEMPERATURE_TUNING_AND_ENERGY_RANGE : out << "energy-range"; break;
+      default : assert(false);
+      }
+    return out;
+  }
+}
+
+
+namespace SBL
+{
+  namespace Modules
+  {
+
     /**
        \sbl_add_package_main_class{Landscape_explorer, T_Acceptance_test_module,
        Module checking that a sample should be accepted or not,
        Requirements are...
+
        }
     */
     template <class ModuleTraits>
@@ -71,19 +115,14 @@ namespace SBL
       
       typedef SBL::Modules::Module_base                   Base;
 
-      typedef ModuleTraits::Acceptance_test               Acceptance_test;
+      typedef typename ModuleTraits::Landscape_exploration_traits   Landscape_exploration_traits;
+      typedef typename Landscape_exploration_traits::Representation Landscape_exploration;
 
-      typedef ModuleTraits::FT                            FT;
+      typedef typename ModuleTraits::FT                   FT;
 
-      typedef ModuleTraits::EL_sample_rep                 EL_sample_rep;
+      typedef typename ModuleTraits::EL_sample_rep        EL_sample_rep;
       
       typedef boost::mt19937                              RNG_type;
-
-      enum Acceptance_test_mode
-	{
-	  METROPOLIS_WITH_TEMPERATURE_TUNING,
-	  METROPOLIS_WITH_TEMPERATURE_TUNING_AND_ENERGY_RANGE
-	};
 
       //Attributes
 
@@ -97,18 +136,12 @@ namespace SBL
       //Boltzmann constant for acceptance rate in metropolis test.
       static FT                   s_Boltz_K;
 
-      //Initial temperature
-      static FT                   s_init_temperature;
-
-      //Multiplicative factor for modifying the temperature when accepted or rejected.
-      static FT                   s_lambda_Tmf;
-
       //Number of consecutive rejects before tuning the temperature.
       static unsigned             s_nb_consecutive_rejects_max;
 
       //Input
       
-      EL_sample_rep               m_ref_sample;
+      Landscape_exploration*      m_landscape;
       
       EL_sample_rep               m_new_sample;
 
@@ -127,9 +160,6 @@ namespace SBL
       //Dice to roll random numbers
       boost::variate_generator<RNG_type, boost::uniform_real<> > m_dice;
 
-      //Temperature at which the sample is checked
-      FT                          m_temperature;
-
       //Number of consecutive rejects
       unsigned                    m_nb_consecutive_rejects;
       
@@ -143,6 +173,19 @@ namespace SBL
 
       inline T_Acceptance_test_module(void);
 
+      inline T_Acceptance_test_module(const Self& other);
+      
+
+      //! @}
+      //! \name Accessors 
+      //! @{
+
+    public:
+
+      inline Landscape_exploration*& get_landscape_exploration(void);
+
+      inline EL_sample_rep& get_new_sample(void);
+      
       //! @}
       //! \name Mandatory Requirements
       //! @{
@@ -168,7 +211,7 @@ namespace SBL
     public:
 
       ///! \copydoc SBL::Module_base::add_options
-      inline boost::program_options::options_description add_options(void);
+      inline boost::program_options::options_description add_options(void)const;
 
       //! \copydoc SBL::Modules::Module_base::check_options
       inline bool check_options(std::string& message)const;
@@ -192,7 +235,7 @@ namespace SBL
       inline FT compute_Metropolis_criterion(const FT& energy_ref, const FT& energy_new)const;
 
       //Generate a random number in [0, 1] and compare it to the Metropolis criterion.
-      inline bool accept_Metropolis_criterion(const FT& energy_ref, const FT& energy_new)const;
+      inline bool accept_Metropolis_criterion(const FT& energy_ref, const FT& energy_new);
 
       inline FT get_multiplicative_factor(void)const;
 
@@ -209,34 +252,62 @@ namespace SBL
     //Immplementation
 
     template <class ModuleTraits>
-    typename T_Acceptance_test_module<ModuleTraits>::Acceptance_test_mode 
-    T_Acceptance_test_module<ModuleTraits>::s_accept_mode = T_Acceptance_test_module<ModuleTraits>::METROPOLIS_WITH_TEMPERATURE_TUNING;
+    SBL::Modules::Acceptance_test_mode 
+    T_Acceptance_test_module<ModuleTraits>::s_accept_mode = METROPOLIS_WITH_TEMPERATURE_TUNING;
 
     template <class ModuleTraits>
     typename T_Acceptance_test_module<ModuleTraits>::FT
     T_Acceptance_test_module<ModuleTraits>::s_Boltz_K = 1;
 
     template <class ModuleTraits>
-    typename T_Acceptance_test_module<ModuleTraits>::FT
-    T_Acceptance_test_module<ModuleTraits>::s_temperature_init = 2;
-
-    template <class ModuleTraits>
-    typename T_Acceptance_test_module<ModuleTraits>::FT
-    T_Acceptance_test_module<ModuleTraits>::s_lambda_Tmf = 1;
+    unsigned
+    T_Acceptance_test_module<ModuleTraits>::s_nb_consecutive_rejects_max = 10;
 
     template <class ModuleTraits>
     T_Acceptance_test_module<ModuleTraits>::T_Acceptance_test_module(void)
 	: Base(),
+	  m_landscape(NULL),
+	  m_new_sample(),
 	  m_rng(std::time(NULL)),
 	  m_distribution(boost::uniform_real<>(0,1)),
 	  m_dice(boost::variate_generator<RNG_type, boost::uniform_real<> >(this->m_rng, this->m_distribution)),
-	  this->m_temperature(0),
-	  this->m_nb_consecutive_rejects(0),
-	  this->m_is_initialized_energies(false),
-	  this->m_minimum_energy(0),
-	  this->m_maximum_energy(0)
+	  m_nb_consecutive_rejects(0),
+	  m_is_initialized_energies(false),
+	  m_minimum_energy(0),
+	  m_maximum_energy(0)
       {
       }
+
+    template <class ModuleTraits>
+    T_Acceptance_test_module<ModuleTraits>::T_Acceptance_test_module(const Self& other)
+      : Base(other),
+	m_landscape(other.m_landscape),
+	m_new_sample(other.m_new_sample),
+	m_rng(std::time(NULL)),
+	m_distribution(boost::uniform_real<>(0,1)),
+	m_dice(boost::variate_generator<RNG_type, boost::uniform_real<> >(this->m_rng, this->m_distribution)),
+	m_nb_consecutive_rejects(0),
+	m_is_initialized_energies(false),
+	m_minimum_energy(0),
+	m_maximum_energy(0)
+    {
+    }
+
+    template <class ModuleTraits>
+    typename T_Acceptance_test_module<ModuleTraits>::Landscape_exploration*&
+    T_Acceptance_test_module<ModuleTraits>::
+    get_landscape_exploration(void)
+    {
+      return this->m_landscape;
+    }
+
+    template <class ModuleTraits>
+    typename T_Acceptance_test_module<ModuleTraits>::EL_sample_rep&
+    T_Acceptance_test_module<ModuleTraits>::
+    get_new_sample(void)
+    {
+      return this->m_new_sample;
+    }
 
 
     template <class ModuleTraits>
@@ -245,19 +316,22 @@ namespace SBL
     run(bool verbose, std::ostream& out)
     {
       assert(SBL::Models::get_sample(this->m_new_sample).has_height());
-      assert(SBL::Models::get_sample(this->m_ref_sample).has_height());
+      assert(SBL::Models::get_sample(Landscape_exploration_traits::get_last_sample(*this->m_landscape)).has_height());
 
-      this->update_energy_bounds(SBL::Models::get_sample(this->m_ref_sample).get_height());
+      this->update_energy_bounds(SBL::Models::get_sample(Landscape_exploration_traits::get_last_sample(*this->m_landscape)).get_height());
 
       //If the energy of the new sample is leq than the energy of the reference sample, we just accept
-      if(SBL::Models::get_sample(this->m_ref_sample).get_height() >= SBL::Models::get_sample(this->m_new_sample).get_height())
+      if(SBL::Models::get_sample(Landscape_exploration_traits::get_last_sample(*this->m_landscape)).get_height() >= SBL::Models::get_sample(this->m_new_sample).get_height())
 	this->m_is_accepted = true;
 
       //Otherwise, we test Metropolis and tune the parameters
-      this->m_is_accepted = this->accept_Metropolis_criterion(SBL::Models::get_sample(this->m_ref_sample).get_height(),
+      this->m_is_accepted = this->accept_Metropolis_criterion(SBL::Models::get_sample(Landscape_exploration_traits::get_last_sample(*this->m_landscape)).get_height(),
 							      SBL::Models::get_sample(this->m_new_sample).get_height());
+
       this->update_parameters();
-      this->update_energy_bounds(SBL::Models::get_sample(this->m_new_sample).get_height());
+
+      if(this->m_is_accepted)
+	this->update_energy_bounds(SBL::Models::get_sample(this->m_new_sample).get_height());
 
       // //record the new temperature
       // this->m_temperatures.push_back(this->m_temperature);
@@ -287,7 +361,7 @@ namespace SBL
     T_Acceptance_test_module<ModuleTraits>::
     clone(void)const
     {
-      return this;
+      return new Self(*this);
     }
 
     template <class ModuleTraits>
@@ -307,9 +381,7 @@ namespace SBL
 
       options.add_options()
 	("acceptance-mode", boost::program_options::value<Acceptance_test_mode>(&Self::s_accept_mode)->default_value(METROPOLIS_WITH_TEMPERATURE_TUNING), "Accept mode (0 without energy range, or 1 with energy range).")
-        ("Boltzmann-constant", boost::program_options::value<FT>(&Self::s_Boltz_K)->default_value(1), "Boltzmann constant for computing Metropolist criterion (default is 1, i.e ignored).")
-        ("temperature-init", boost::program_options::value<FT>(&Self::s_init_temperature)->default_value(2), "Initial temperature")
-        ("lambda-tmf", boost::program_options::value<FT>(&Self::s_lambda_Tmf)->default_value(1), "Factor for tuning the temperature (in (0, 1], 1 for no tuning)");
+        ("Boltzmann-constant", boost::program_options::value<FT>(&Self::s_Boltz_K)->default_value(1), "Boltzmann constant for computing Metropolist criterion (default is 1, i.e ignored).");
 
       return options;
     }
@@ -346,7 +418,7 @@ namespace SBL
     }
 
     template <class ModuleTraits>
-    typename ModuleTraitse::FT
+    typename ModuleTraits::FT
     T_Acceptance_test_module<ModuleTraits>::
     compute_Metropolis_criterion(const FT& energy_ref, const FT& energy_new)const
     {
@@ -355,7 +427,7 @@ namespace SBL
 	return 1;
       
       FT delta = energy_new - energy_ref;
-      FT expo = delta / (Self::s_Boltz_K*this->m_temperature);
+      FT expo = delta / (Self::s_Boltz_K*Landscape_exploration_traits::get_temperature(*this->m_landscape));
       FT metro = std::exp(-expo);
 
       assert(metro >= 0 && metro <= 1);
@@ -365,17 +437,17 @@ namespace SBL
     template <class ModuleTraits>
     bool
     T_Acceptance_test_module<ModuleTraits>::
-    accept_Metropolis_criterion(const FT& energy_ref, const FT& energy_new)const
+    accept_Metropolis_criterion(const FT& energy_ref, const FT& energy_new)
     {
       FT dice = 1;
-      switch(this->m_accept_mode)
+      switch(Self::s_accept_mode)
 	{
 	case METROPOLIS_WITH_TEMPERATURE_TUNING :
 	  {
 	    dice = this->m_dice();
 	    break;
 	  }
-	case METROPOLIS_WITH_TEMERATURE_TUNING_AND_ENERGY_RANGE:
+	case METROPOLIS_WITH_TEMPERATURE_TUNING_AND_ENERGY_RANGE :
 	  {
 	    dice = 0.5;
 	    break;
@@ -393,14 +465,14 @@ namespace SBL
     get_multiplicative_factor(void)const
     {      
       FT factor = 1;
-      switch(this->m_accept_mode)
+      switch(Self::s_accept_mode)
         {
         case METROPOLIS_WITH_TEMPERATURE_TUNING :
           {
-            factor = 1./Self::s_lambda_Tmf;
+            factor = 1./Landscape_exploration_traits::get_lambda_Tmf(*this->m_landscape);
             break;
           }
-        case METROPOLIS_WITH_TEMERATURE_TUNING_AND_ENERGY_RANGE:
+        case METROPOLIS_WITH_TEMPERATURE_TUNING_AND_ENERGY_RANGE:
           {
 	    if(!this->m_is_accepted)
 	      {
@@ -409,11 +481,11 @@ namespace SBL
 		if(cost_range <= 0)
 		  cost_range = 1;
 		FT cost_var = (SBL::Models::get_sample(this->m_new_sample).get_height() -
-			       SBL::Models::get_sample(this->m_ref_sample).get_height())/(0.1 * cost_range);
+			       SBL::Models::get_sample(Landscape_exploration_traits::get_last_sample(*this->m_landscape)).get_height())/(0.1 * cost_range);
 		factor = std::pow(2., cost_var);
 	      }
 	    else
-	      factor = std::pow(2., Self::s_lambda_Tmf);
+	      factor = std::pow(2., Landscape_exploration_traits::get_lambda_Tmf(*this->m_landscape));
             break;
           }
         default:
@@ -434,7 +506,7 @@ namespace SBL
       if(this->m_is_accepted)
 	{
 	  this->m_nb_consecutive_rejects = 0;
-	  this->m_temperature *= Self::s_lambda_Tmf;
+	  Landscape_exploration_traits::get_temperature(*this->m_landscape) *= Landscape_exploration_traits::get_lambda_Tmf(*this->m_landscape);
 	}
       //Otherwise we increase the temperature
       else
@@ -442,7 +514,7 @@ namespace SBL
 	  this->m_nb_consecutive_rejects++;
 	  if(this->m_nb_consecutive_rejects % Self::s_nb_consecutive_rejects_max == 0)
 	    {
-	      this->m_temperature /= Self::s_lambda_Tmf;
+	      Landscape_exploration_traits::get_temperature(*this->m_landscape) /= Landscape_exploration_traits::get_lambda_Tmf(*this->m_landscape);
 	    }
 	}
     }
@@ -452,7 +524,7 @@ namespace SBL
     T_Acceptance_test_module<ModuleTraits>::
     update_energy_bounds(const FT& energy)
     {
-      if(this->m_accept_mode != METROPOLIS_WITH_TEMPERATURE_TUNING_AND_ENERGY_RANGE)
+      if(Self::s_accept_mode != METROPOLIS_WITH_TEMPERATURE_TUNING_AND_ENERGY_RANGE)
 	return;
 
       if(!this->m_is_initialized_energies)
