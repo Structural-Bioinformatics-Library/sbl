@@ -31,3 +31,12 @@ DONE * Inria logo + the 2 of us : remplacer aknowledgements par logo Inria
 DONE * Contact: nos noms
 
 DONE * virer le footer noir 
+
+
+Slogans:
+
+SFM: Geometric interface between molecules
+
+CA:  Sampled Energy Landscape  of molecular conformations
+
+LA:  Connectivity inference of large protein assemblies
