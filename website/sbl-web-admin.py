@@ -31,6 +31,19 @@ class Project:
         os.system(cmd)
 
         
+    def check_online_doc(self):
+
+        cmd = "ssh -t -oStrictHostKeyChecking=no sbl.inria.fr '"
+        
+        cmd += "sudo grep --color=auto -r -i --include \\*.dox todo /home/tdreyfus/html/share/doc/SBL;"
+        cmd += "sudo grep --color=auto -r -i --include \\*.dox \\\\\\\\toblue /home/tdreyfus/html/share/doc/SBL;"
+        cmd += "sudo grep --color=auto -r -i --include \\*.dox \"sbl_begin{blue}\" /home/tdreyfus/html/share/doc/SBL;"
+        cmd += "sudo grep --color=auto -r -i --include \\*.dox \\\\\\\\tored /home/tdreyfus/html/share/doc/SBL;"
+        cmd += "sudo grep --color=auto -r -i --include \\*.dox \"sbl_begin{red}\" /home/tdreyfus/html/share/doc/SBL;"
+        
+        cmd += "'"
+        os.system(cmd)
+
     def start_production_server(self):
 
         cmd = ""
@@ -112,6 +125,8 @@ class Project:
 
         if self.options.prod:
             self.start_production_server()
+        if self.options.check:
+            self.check_online_doc()
 
 
 
@@ -126,6 +141,7 @@ parser = OptionParser()
 
 # actions
 parser.add_option("-p", "--prod", action="store_true", dest="prod", default=False, help="Send in production")
+parser.add_option("-c", dest="check", action="store_true", help="Check online documentation for unfinished works.")
 
 parser.add_option("-l", "--local", dest="local_server", help="Tasks on the local server: check-links | exists | start | stop")
 
