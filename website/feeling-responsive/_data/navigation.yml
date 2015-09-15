@@ -31,3 +31,7 @@
 - title: SBL Community
   url: "/sbl-community/"
   side: left
+
+- title: F.A.Q
+  url: "/faq/"
+  side: left
