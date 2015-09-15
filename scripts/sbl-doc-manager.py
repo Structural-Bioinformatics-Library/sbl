@@ -39,6 +39,8 @@ class SBL_package_doc_manager:
             sys.exit("environment variable SBL_DIR is not defined !")
 
         self.Bibtex = options.Bibtex
+        
+        self.Check = options.Check
 
 #i################################################################################
     def getenv(self, name):
@@ -145,6 +147,24 @@ class SBL_package_doc_manager:
         
         else:
             print "Main page in: %s/share/doc/SBL/html/index.html" % (self.output_directory)
+
+#i################################################################################
+    def __create_ackrc_sbl_file__(self):
+
+        if not os.path.isfile("%s/ackrc_sbl.txt"):
+            os.system("ack --create-ackrc > %s/ackrc_sbl.txt" % self.output_directory)
+            fp = open("%s/ackrc_sbl.txt" % self.output_directory, "a")
+            fp.write("--type-add=dox:ext:dox\n")
+            fp.close()
+
+#i################################################################################
+    def check_doc(self):
+        self.__create_ackrc_sbl_file__()
+        os.system("ack -i --color --ackrc %s/ackrc_sbl.txt --type=dox todo %s/share/doc" % (self.output_directory,self.output_directory))
+        os.system("ack -i --color --ackrc %s/ackrc_sbl.txt --type=dox '\\\\toblue' %s/share/doc" % (self.output_directory,self.output_directory))
+        os.system("ack -i --color --ackrc %s/ackrc_sbl.txt --type=dox \"sbl_begin{blue}\" %s/share/doc" % (self.output_directory,self.output_directory))
+        os.system("ack -i --color --ackrc %s/ackrc_sbl.txt --type=dox '\\\\tored' %s/share/doc" % (self.output_directory,self.output_directory))
+        os.system("ack -i --color --ackrc %s/ackrc_sbl.txt --type=dox \"sbl_begin{red}\" %s/share/doc" % (self.output_directory,self.output_directory))
         
 #i################################################################################
                 
@@ -152,6 +172,8 @@ class SBL_package_doc_manager:
 
         if self.Bibtex:
             os.system("cp %s/tex/bib/*bib %s/doc/SBL" % (self.getenv("ABS_SOFT_COMMON"), self.getenv("SBL_DIR")))
+        elif self.Check:
+            self.check_doc()
         else:
             if self.cleaning:
                 os.system("rm -rf %s" % (self.output_directory))
@@ -160,7 +182,7 @@ class SBL_package_doc_manager:
                 self.one_package_doc()
             else:
                 self.overall_doc()
-
+            
 
 # main
 #i################################################################################
@@ -174,6 +196,7 @@ parser.add_option("-i", dest="internal_docs", action="store_true", help="Build t
 parser.add_option("-p", dest="package_doc", help="Make the documentation of one package.")
 parser.add_option("-c", dest="cleaning", action="store_true", help="Clean the documentation before running.")
 parser.add_option("-B", dest="Bibtex", action="store_true", help="Renice the bibtex files by copying the original ones into the SBL (requires the env. ABS_SOFT_COMMON).")
+parser.add_option("-C", dest="Check", action="store_true", help="Check unfinished works in the documentation.")
 
 
 (options, args) = parser.parse_args()
