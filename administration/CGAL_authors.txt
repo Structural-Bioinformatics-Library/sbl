@@ -1,0 +1,132 @@
+/user/tdreyfus/home/PACKAGES/INSTALL/x86_64/CGAL_mouflage/CGAL-4.6/Release/include/CGAL/Aff_transformation_2.h
+22:// Author(s)     : Andreas Fabri, Stefan Schirra
+/user/tdreyfus/home/PACKAGES/INSTALL/x86_64/CGAL_mouflage/CGAL-4.6/Release/include/CGAL/Algebraic_kernel_for_spheres_2_3.h
+24:// Author(s) : Monique Teillaud <Monique.Teillaud@sophia.inria.fr>
+/user/tdreyfus/home/PACKAGES/INSTALL/x86_64/CGAL_mouflage/CGAL-4.6/Release/include/CGAL/algorithm.h
+23:// Author(s)     : Michael Hoffmann <hoffmann@inf.ethz.ch>
+/user/tdreyfus/home/PACKAGES/INSTALL/x86_64/CGAL_mouflage/CGAL-4.6/Release/include/CGAL/Alpha_shape_3.h
+19:// Author(s)     : Tran Kai Frank DA <Frank.Da@sophia.inria.fr>
+/user/tdreyfus/home/PACKAGES/INSTALL/x86_64/CGAL_mouflage/CGAL-4.6/Release/include/CGAL/Alpha_shape_cell_base_3.h
+19:// Author(s)     : Tran Kai Frank DA
+/user/tdreyfus/home/PACKAGES/INSTALL/x86_64/CGAL_mouflage/CGAL-4.6/Release/include/CGAL/Alpha_shape_vertex_base_3.h
+19:// Author(s)     : Tran Kai Frank DA
+/user/tdreyfus/home/PACKAGES/INSTALL/x86_64/CGAL_mouflage/CGAL-4.6/Release/include/CGAL/Bbox_3.h
+22:// Author(s)     : Andreas Fabri
+/user/tdreyfus/home/PACKAGES/INSTALL/x86_64/CGAL_mouflage/CGAL-4.6/Release/include/CGAL/Cartesian_converter.h
+23:// Author(s)     : Sylvain Pion
+/user/tdreyfus/home/PACKAGES/INSTALL/x86_64/CGAL_mouflage/CGAL-4.6/Release/include/CGAL/Cartesian_d.h
+23:// Author(s)     : Michael Seel
+/user/tdreyfus/home/PACKAGES/INSTALL/x86_64/CGAL_mouflage/CGAL-4.6/Release/include/CGAL/Cartesian_d.h
+23:// Author(s)     : Michael Seel
+/user/tdreyfus/home/PACKAGES/INSTALL/x86_64/CGAL_mouflage/CGAL-4.6/Release/include/CGAL/Cartesian.h
+23:// Author(s)     : Herve Bronnimann, Sylvain Pion
+/user/tdreyfus/home/PACKAGES/INSTALL/x86_64/CGAL_mouflage/CGAL-4.6/Release/include/CGAL/centroid.h
+19:// Author(s)     : Sylvain Pion
+/user/tdreyfus/home/PACKAGES/INSTALL/x86_64/CGAL_mouflage/CGAL-4.6/Release/include/CGAL/Delaunay_triangulation_2.h
+19:// Author(s)     : Mariette Yvinec
+/user/tdreyfus/home/PACKAGES/INSTALL/x86_64/CGAL_mouflage/CGAL-4.6/Release/include/CGAL/Delaunay_triangulation_3.h
+19:// Author(s)     : Monique Teillaud <Monique.Teillaud@sophia.inria.fr>
+/user/tdreyfus/home/PACKAGES/INSTALL/x86_64/CGAL_mouflage/CGAL-4.6/Release/include/CGAL/enum.h
+23:// Author(s)     : Stefan Schirra
+/user/tdreyfus/home/PACKAGES/INSTALL/x86_64/CGAL_mouflage/CGAL-4.6/Release/include/CGAL/Exact_predicates_exact_constructions_kernel.h
+23:// Author(s)     : Menelaos Karavelas, Sylvain Pion
+/user/tdreyfus/home/PACKAGES/INSTALL/x86_64/CGAL_mouflage/CGAL-4.6/Release/include/CGAL/Exact_predicates_exact_constructions_kernel_with_sqrt.h
+23:// Author(s)     : Menelaos Karavelas, Sylvain Pion
+/user/tdreyfus/home/PACKAGES/INSTALL/x86_64/CGAL_mouflage/CGAL-4.6/Release/include/CGAL/Exact_predicates_inexact_constructions_kernel.h
+23:// Author(s)     : Menelaos Karavelas, Sylvain Pion
+/user/tdreyfus/home/PACKAGES/INSTALL/x86_64/CGAL_mouflage/CGAL-4.6/Release/include/CGAL/Exact_spherical_kernel_3.h
+18:// Author(s) : Monique Teillaud, Sylvain Pion, Pedro Machado
+/user/tdreyfus/home/PACKAGES/INSTALL/x86_64/CGAL_mouflage/CGAL-4.6/Release/include/CGAL/Filtered_kernel.h
+19:// Author(s)     : Sylvain Pion
+/user/tdreyfus/home/PACKAGES/INSTALL/x86_64/CGAL_mouflage/CGAL-4.6/Release/include/CGAL/Fixed_alpha_shape_3.h
+19:// Author(s)     : Sebastien Loriot
+/user/tdreyfus/home/PACKAGES/INSTALL/x86_64/CGAL_mouflage/CGAL-4.6/Release/include/CGAL/Fixed_alpha_shape_cell_base_3.h
+19:// Author(s)     : Sebastien Loriot
+/user/tdreyfus/home/PACKAGES/INSTALL/x86_64/CGAL_mouflage/CGAL-4.6/Release/include/CGAL/Fixed_alpha_shape_vertex_base_3.h
+19:// Author(s)     :  Sebastien Loriot
+/user/tdreyfus/home/PACKAGES/INSTALL/x86_64/CGAL_mouflage/CGAL-4.6/Release/include/CGAL/Gmpq.h
+19:// Author(s)     : Michael Hemmer   <hemmer@mpi-inf.mpg.de>
+/user/tdreyfus/home/PACKAGES/INSTALL/x86_64/CGAL_mouflage/CGAL-4.6/Release/include/CGAL/HalfedgeDS_default.h
+23:// Author(s)     : Lutz Kettner  <kettner@mpi-sb.mpg.de>
+/user/tdreyfus/home/PACKAGES/INSTALL/x86_64/CGAL_mouflage/CGAL-4.6/Release/include/CGAL/HalfedgeDS_face_base.h
+23:// Author(s)     : Lutz Kettner  <kettner@mpi-sb.mpg.de>
+/user/tdreyfus/home/PACKAGES/INSTALL/x86_64/CGAL_mouflage/CGAL-4.6/Release/include/CGAL/HalfedgeDS_halfedge_base.h
+23:// Author(s)     : Lutz Kettner  <kettner@mpi-sb.mpg.de>
+/user/tdreyfus/home/PACKAGES/INSTALL/x86_64/CGAL_mouflage/CGAL-4.6/Release/include/CGAL/HalfedgeDS_vector.h
+23:// Author(s)     : Lutz Kettner  <kettner@mpi-sb.mpg.de>
+/user/tdreyfus/home/PACKAGES/INSTALL/x86_64/CGAL_mouflage/CGAL-4.6/Release/include/CGAL/HalfedgeDS_vertex_base.h
+23:// Author(s)     : Lutz Kettner  <kettner@mpi-sb.mpg.de>
+/user/tdreyfus/home/PACKAGES/INSTALL/x86_64/CGAL_mouflage/CGAL-4.6/Release/include/CGAL/Implicit_mesh_domain_3.h
+19:// Author(s)     : Stéphane Tayeb
+/user/tdreyfus/home/PACKAGES/INSTALL/x86_64/CGAL_mouflage/CGAL-4.6/Release/include/CGAL/Interval_nt.h
+23:// Author(s)     : Sylvain Pion, Michael Hemmer
+/user/tdreyfus/home/PACKAGES/INSTALL/x86_64/CGAL_mouflage/CGAL-4.6/Release/include/CGAL/make_mesh_3.h
+19:// Author(s)     : Stéphane Tayeb
+/user/tdreyfus/home/PACKAGES/INSTALL/x86_64/CGAL_mouflage/CGAL-4.6/Release/include/CGAL/Mesh_complex_3_in_triangulation_3.h
+20:// Author(s)     : Stephane Tayeb, Clement Jamin
+/user/tdreyfus/home/PACKAGES/INSTALL/x86_64/CGAL_mouflage/CGAL-4.6/Release/include/CGAL/Mesh_criteria_3.h
+19:// Author(s)     : Stéphane Tayeb
+/user/tdreyfus/home/PACKAGES/INSTALL/x86_64/CGAL_mouflage/CGAL-4.6/Release/include/CGAL/Mesh_domain_with_polyline_features_3.h
+19:// Author(s)     : Stéphane Tayeb, Laurent Rineau
+/user/tdreyfus/home/PACKAGES/INSTALL/x86_64/CGAL_mouflage/CGAL-4.6/Release/include/CGAL/Mesh_triangulation_3.h
+20:// Author(s)     : Laurent Rineau, Stephane Tayeb
+/user/tdreyfus/home/PACKAGES/INSTALL/x86_64/CGAL_mouflage/CGAL-4.6/Release/include/CGAL/Min_sphere_of_spheres_d.h
+19:// Author(s)     : Kaspar Fischer
+/user/tdreyfus/home/PACKAGES/INSTALL/x86_64/CGAL_mouflage/CGAL-4.6/Release/include/CGAL/NT_converter.h
+19:// Author(s)     : Sylvain Pion
+/user/tdreyfus/home/PACKAGES/INSTALL/x86_64/CGAL_mouflage/CGAL-4.6/Release/include/CGAL/Object.h
+23:// Author(s)     : Stefan Schirra
+/user/tdreyfus/home/PACKAGES/INSTALL/x86_64/CGAL_mouflage/CGAL-4.6/Release/include/CGAL/Orthogonal_incremental_neighbor_search.h
+19:// Author(s)     : Hans Tangelder (<hanst@cs.uu.nl>)
+/user/tdreyfus/home/PACKAGES/INSTALL/x86_64/CGAL_mouflage/CGAL-4.6/Release/include/CGAL/Point_3.h
+23:// Author(s)     : Andreas Fabri, Stefan Schirra
+/user/tdreyfus/home/PACKAGES/INSTALL/x86_64/CGAL_mouflage/CGAL-4.6/Release/include/CGAL/point_generators_2.h
+23:// Author(s)     : Lutz Kettner  <kettner@inf.ethz.ch>
+/user/tdreyfus/home/PACKAGES/INSTALL/x86_64/CGAL_mouflage/CGAL-4.6/Release/include/CGAL/point_generators_d.h
+18:// Author(s)     : Olivier Devillers
+/user/tdreyfus/home/PACKAGES/INSTALL/x86_64/CGAL_mouflage/CGAL-4.6/Release/include/CGAL/Polygon_2_algorithms.h
+23:// Author(s)     : Wieger Wesselink <wieger@cs.ruu.nl>
+/user/tdreyfus/home/PACKAGES/INSTALL/x86_64/CGAL_mouflage/CGAL-4.6/Release/include/CGAL/Polygon_2.h
+23:// Author(s)     : Geert-Jan Giezeman <geert@cs.uu.nl>
+/user/tdreyfus/home/PACKAGES/INSTALL/x86_64/CGAL_mouflage/CGAL-4.6/Release/include/CGAL/Projection_traits_xy_3.h
+19:// Author(s)     : Mariette Yvinec
+/user/tdreyfus/home/PACKAGES/INSTALL/x86_64/CGAL_mouflage/CGAL-4.6/Release/include/CGAL/Random.h
+23:// Author(s)     : Sven Schoenherr <sven@inf.ethz.ch>, Sylvain Pion, Andreas Fabri
+/user/tdreyfus/home/PACKAGES/INSTALL/x86_64/CGAL_mouflage/CGAL-4.6/Release/include/CGAL/random_selection.h
+23:// Author(s)     : Lutz Kettner  <kettner@inf.ethz.ch>
+/user/tdreyfus/home/PACKAGES/INSTALL/x86_64/CGAL_mouflage/CGAL-4.6/Release/include/CGAL/Regular_triangulation_3.h
+19:// Author(s)     : Monique Teillaud <Monique.Teillaud@sophia.inria.fr>
+/user/tdreyfus/home/PACKAGES/INSTALL/x86_64/CGAL_mouflage/CGAL-4.6/Release/include/CGAL/Regular_triangulation_cell_base_3.h
+18:// Author(s)     : Christophe Delage <christophe.delage@sophia.inria.fr>
+/user/tdreyfus/home/PACKAGES/INSTALL/x86_64/CGAL_mouflage/CGAL-4.6/Release/include/CGAL/Regular_triangulation_euclidean_traits_3.h
+18:// Author(s)     : Sylvain Pion
+/user/tdreyfus/home/PACKAGES/INSTALL/x86_64/CGAL_mouflage/CGAL-4.6/Release/include/CGAL/Search_traits_d.h
+19:// Author(s)     : Hans Tangelder (<hanst@cs.uu.nl>)
+/user/tdreyfus/home/PACKAGES/INSTALL/x86_64/CGAL_mouflage/CGAL-4.6/Release/include/CGAL/Simple_cartesian.h
+23:// Author(s)     : Herve Bronnimann, Sylvain Pion
+/user/tdreyfus/home/PACKAGES/INSTALL/x86_64/CGAL_mouflage/CGAL-4.6/Release/include/CGAL/Skin_surface_3.h
+19:// Author(s)     : Nico Kruithof <Nico@cs.rug.nl>
+/user/tdreyfus/home/PACKAGES/INSTALL/x86_64/CGAL_mouflage/CGAL-4.6/Release/include/CGAL/Sphere_3.h
+23:// Author(s)     : Stefan Schirra
+/user/tdreyfus/home/PACKAGES/INSTALL/x86_64/CGAL_mouflage/CGAL-4.6/Release/include/CGAL/Spherical_kernel_3.h
+18:// Author(s) : Monique Teillaud, Sylvain Pion, Pedro Machado, 
+/user/tdreyfus/home/PACKAGES/INSTALL/x86_64/CGAL_mouflage/CGAL-4.6/Release/include/CGAL/Spherical_kernel_intersections.h
+18:// Author(s) : Monique Teillaud, Sylvain Pion, Pedro Machado
+/user/tdreyfus/home/PACKAGES/INSTALL/x86_64/CGAL_mouflage/CGAL-4.6/Release/include/CGAL/Sqrt_extension.h
+19:// Author(s)     : Michael Hemmer   <hemmer@mpi-inf.mpg.de>
+/user/tdreyfus/home/PACKAGES/INSTALL/x86_64/CGAL_mouflage/CGAL-4.6/Release/include/CGAL/squared_distance_3.h
+23:// Author(s)     : Geert-Jan Giezeman
+/user/tdreyfus/home/PACKAGES/INSTALL/x86_64/CGAL_mouflage/CGAL-4.6/Release/include/CGAL/Timer.h
+23:// Author(s)     : Lutz Kettner  <kettner@inf.ethz.ch>  
+/user/tdreyfus/home/PACKAGES/INSTALL/x86_64/CGAL_mouflage/CGAL-4.6/Release/include/CGAL/Triangulation_3.h
+18:// Author(s)     : Monique Teillaud <Monique.Teillaud@sophia.inria.fr>
+/user/tdreyfus/home/PACKAGES/INSTALL/x86_64/CGAL_mouflage/CGAL-4.6/Release/include/CGAL/Triangulation_vertex_base_with_info_3.h
+19:// Author(s)     : Sylvain Pion
+/user/tdreyfus/home/PACKAGES/INSTALL/x86_64/CGAL_mouflage/CGAL-4.6/Release/include/CGAL/Uncertain.h
+18:// Author(s)     : Sylvain Pion
+/user/tdreyfus/home/PACKAGES/INSTALL/x86_64/CGAL_mouflage/CGAL-4.6/Release/include/CGAL/utility.h
+23:// Author(s)     : Michael Hoffmann <hoffmann@inf.ethz.ch>
+/user/tdreyfus/home/PACKAGES/INSTALL/x86_64/CGAL_mouflage/CGAL-4.6/Release/include/CGAL/utils.h
+19:// Author(s)     : Michael Hemmer <hemmer@mpi-sb.mpg.de>
+/user/tdreyfus/home/PACKAGES/INSTALL/x86_64/CGAL_mouflage/CGAL-4.6/Release/include/CGAL/Weighted_point.h
+19:// Author(s)     : Mariette Yvinec
