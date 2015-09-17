@@ -112,6 +112,7 @@ class New_release_maker:
         directories.append("SBLConfig.cmake")
         directories.append("LICENSE.txt")
         directories.append("README.txt")
+        directories.append("VERSION")
         return directories
         
     def make_new_version_number(self, mode):
@@ -245,8 +246,10 @@ class New_release_maker:
         manager = SBL_package_doc_manager(options)
         manager.run()
 
-        self.execute("ssh -t -oStrictHostKeyChecking=no sbl.inria.fr 'sudo rm -rf /srv/www/git/html'")
-        self.execute("scp -oStrictHostKeyChecking=no -r /tmp/production_sbl_doc sbl.inria.fr:/srv/www/git/html")
+        self.execute("ssh -t -oStrictHostKeyChecking=no sbl.inria.fr 'sudo rm -rf /srv/www/git/html; sudo mkdir /srv/www/git/html'")
+        self.execute("scp -oStrictHostKeyChecking=no -r /tmp/production_sbl_doc/include sbl.inria.fr:/srv/www/git/html/include")
+        self.execute("scp -oStrictHostKeyChecking=no -r /tmp/production_sbl_doc/lib sbl.inria.fr:/srv/www/git/html/lib")
+        self.execute("scp -oStrictHostKeyChecking=no -r /tmp/production_sbl_doc/share sbl.inria.fr:/srv/www/git/html/share")
         
 # main
 #i################################################################################
