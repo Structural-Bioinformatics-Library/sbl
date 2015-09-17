@@ -251,9 +251,9 @@ class New_release_maker:
         #manager.run()
 
         self.execute("ssh -t -oStrictHostKeyChecking=no sbl.inria.fr 'sudo rm -rf /srv/www/git/html; sudo rm -rf ~/html; sudo mkdir ~/html'")
-        self.execute("scp -oStrictHostKeyChecking=no -r /tmp/production_sbl_doc/include sbl.inria.fr:/srv/www/git/html/include")
-        self.execute("scp -oStrictHostKeyChecking=no -r /tmp/production_sbl_doc/lib sbl.inria.fr:/srv/www/git/html/lib")
-        self.execute("scp -oStrictHostKeyChecking=no -r /tmp/production_sbl_doc/share sbl.inria.fr:/srv/www/git/html/share")
+        self.execute("scp -oStrictHostKeyChecking=no -r /tmp/production_sbl_doc/include sbl.inria.fr:\"~/html/include\"")
+        self.execute("scp -oStrictHostKeyChecking=no -r /tmp/production_sbl_doc/lib sbl.inria.fr:\"~/html/include\"")
+        self.execute("scp -oStrictHostKeyChecking=no -r /tmp/production_sbl_doc/share sbl.inria.fr:\"~/html/include\"")
         self.execute("ssh -t -oStrictHostKeyChecking=no sbl.inria.fr 'sudo mv ~/html /srv/www/git/html'")
         
 # main
