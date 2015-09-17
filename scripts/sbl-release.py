@@ -108,7 +108,6 @@ class New_release_maker:
         
     def make_new_version_number(self, mode):
 
-
         first  = 0
         second = 0
         third  = 0
@@ -135,7 +134,8 @@ class New_release_maker:
         fp.write("%d.%d.%d\n" % (first, second, third))
         fp.close()
         
-        self.execute("git add VERSION")
+        self.execute("git commit -m \"version number updated\" -a")
+        self.execute("git push gforge develop")
 
     def run(self, packages, mode):
 
@@ -144,11 +144,14 @@ class New_release_maker:
         self.execute("git checkout develop")  
         self.execute("git pull")
 
+        #1 bis : make the new version number and push it
+        self.make_new_version_number(mode)
+
         #2: resolve dependencies and add the path from SBL root dir to the packages directory
         release_packages = self.get_relative_packages(packages)
         for package in relative_packages:
             if "Applications/" in package:
-                release_packages.extend(self.get_dependencies(package)))
+                release_packages.extend(self.get_dependencies(package))
         release_packages = sorted(set(release_packages))
         
         #3: add directories that are not packages but have to be released, even with no modification
@@ -205,16 +208,15 @@ class New_release_maker:
 
     def run_modifications(self):
 
-        if filename in "":
-            sys.exit("Error: you have to provide a file listing the packages to add")
+        if filename not in "":
 
-        fp = open(filename, 'r')
-        for line in fp:
-            rem_package = re.search(r'([^\s]+)\s*\n', line)
-            if rem_package and  os.path.isdir("%s/%s" % (self.get_sbl_dir(), rem_package.group(1))):
-                if rem_package.group(1) not in packages:
-                    packages.add(rem_package.group(1))
-        fp.close()
+            fp = open(filename, 'r')
+            for line in fp:
+                rem_package = re.search(r'([^\s]+)\s*\n', line)
+                if rem_package and  os.path.isdir("%s/%s" % (self.get_sbl_dir(), rem_package.group(1))):
+                    if rem_package.group(1) not in packages:
+                        packages.add(rem_package.group(1))
+            fp.close()
         self.run(packages, 'm')
 
 # main
