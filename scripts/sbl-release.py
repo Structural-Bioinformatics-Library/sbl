@@ -250,10 +250,10 @@ class New_release_maker:
         #manager = sbl_doc_manager.SBL_package_doc_manager(options)
         #manager.run()
 
-        self.execute("ssh -t -oStrictHostKeyChecking=no sbl.inria.fr 'sudo rm -rf /srv/www/git/html; sudo rm -rf ~/html; sudo mkdir ~/html'")
+        self.execute("ssh -t -oStrictHostKeyChecking=no sbl.inria.fr 'sudo rm -rf /srv/www/git/html; rm -rf ~/html; mkdir ~/html'")
         self.execute("scp -oStrictHostKeyChecking=no -r /tmp/production_sbl_doc/include sbl.inria.fr:\"~/html/include\"")
-        self.execute("scp -oStrictHostKeyChecking=no -r /tmp/production_sbl_doc/lib sbl.inria.fr:\"~/html/include\"")
-        self.execute("scp -oStrictHostKeyChecking=no -r /tmp/production_sbl_doc/share sbl.inria.fr:\"~/html/include\"")
+        self.execute("scp -oStrictHostKeyChecking=no -r /tmp/production_sbl_doc/lib sbl.inria.fr:\"~/html/lib\"")
+        self.execute("scp -oStrictHostKeyChecking=no -r /tmp/production_sbl_doc/share sbl.inria.fr:\"~/html/share\"")
         self.execute("ssh -t -oStrictHostKeyChecking=no sbl.inria.fr 'sudo mv ~/html /srv/www/git/html'")
         
 # main
