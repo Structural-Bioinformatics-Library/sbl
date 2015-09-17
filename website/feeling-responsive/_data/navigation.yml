@@ -1,0 +1,37 @@
+- title: Home
+  url: "/"
+  side: left
+
+- title: What is the SBL ?
+  url: "/what-is-the-sbl/"
+  side: left
+
+- title: Getting the SBL
+  url: "/getting-the-sbl/"
+  side: left
+  dropdown:
+  - title: "Downloads"
+    url: "/downloads/"
+  - title: "License"
+    url: "/license/"
+
+- title: "Documentation"
+  url: "/documentation-and-tutorials"
+  side: left
+  dropdown:
+  - title: "Online Documentation"
+    url: "http://sbl.inria.fr/doc/"
+  - title: "Intallation Guide"
+    url: "http://sbl.inria.fr/doc/sbl-installation-guide.html"
+  - title: "End-User Tutorial"
+    url: "http://sbl.inria.fr/doc/sbl-end-user-tutorial.html"
+  - title: "Developers Tutorial"
+    url: "http://sbl.inria.fr/doc/sbl-devel-with-sbl-tutorial.html"
+
+- title: SBL Community
+  url: "/sbl-community/"
+  side: left
+
+- title: F.A.Q
+  url: "/faq/"
+  side: left

@@ -1,0 +1,42 @@
+
+PENDING
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+-- (td) for us: write a small readme.txt  file  to say where things are / organization of the web site
+
+-- (td+fc) logos:
+
+* sbl-logo-space-filling-models.png:      add interface 
+* sbl-logo-conformational-analysis.png:   add conformations
+* see where to use sbl-logo.png
+
+nb: Inria logos here: http://www.inria.fr/institut/inria-en-bref/charte-logo/charte-logo-inria/logo-web
+
+
+DONE
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+-- bandeau:
+DONE * logo allonge
+DONE * change background color 
+DONE * replicate on all pages (remove headers on all pages)
+DONE * Afficher Structural Bioinformatics Library dans le bandeau
+DONE * menu toggle en fonction de width
+
+% slider: one sentence in header / per slide (4 slides)
+
+-- bandeau gris en bas / footer:
+DONE * clean up
+DONE * Inria logo + the 2 of us : remplacer aknowledgements par logo Inria
+DONE * Contact: nos noms
+
+DONE * virer le footer noir 
+
+
+Slogans:
+
+SFM: Geometric interface between molecules
+
+CA:  Sampled Energy Landscape  of molecular conformations
+
+LA:  Connectivity inference of large protein assemblies
