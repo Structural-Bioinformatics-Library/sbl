@@ -214,7 +214,7 @@ class New_release_maker:
         print("Packages to add: ", packages)
         self.run(packages, 'p')
 
-    def run_modifications(self):
+    def run_modifications(self, filename):
 
         packages = []
         if filename not in "base":
