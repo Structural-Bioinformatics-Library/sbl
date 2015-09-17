@@ -135,9 +135,10 @@ class New_release_maker:
         else:
             sys.exit("Error: unknown mode parsed when creating the version number")
 
-        fp = open("%s/VERSION" % self.get_sbl_dir(), "w")
-        fp.write("%d.%d.%d\n" % (first, second, third))
-        fp.close()
+        if not self.printing:
+            fp = open("%s/VERSION" % self.get_sbl_dir(), "w")
+            fp.write("%d.%d.%d\n" % (first, second, third))
+            fp.close()
         
         self.execute("git commit -m \"version number updated\" -a")
         self.execute("git push gforge develop")
