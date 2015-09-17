@@ -4,8 +4,11 @@ import re  #regular expressions
 import sys #misc system
 import os
 from optparse import OptionParser
-from sbl_doc_manager import SBL_package_doc_manager
 import pdb
+
+import py_compile
+py_compile.compile("%s/sbl_doc_manager.py" % os.path.dirname(os.path.abspath(__file__)), "/tmp/sbl_doc_manager.pyc")
+
 
 #This script allows to make a major or minor release, or to patch the
 #current version. It works by defining a list of the packages to
@@ -28,6 +31,8 @@ import pdb
 #example of run: ./sbl-release -p -v, will add the new packages listed in input file to the release
 
 #example of run: ./sbl-release -m -v, will modify the listed packages listed in input file in the new release
+
+#./sbl-release.py -m ../administration/release-packages/patch-1-0-1 -d /user/tdreyfus/home/projects/sbl-production/sbl
 
 class New_release_maker:
 
@@ -68,8 +73,6 @@ class New_release_maker:
         fp = open("%s/sbl_release_git_status.txt" % self.get_tmp_dir())
         for line in fp:
             if re.search(r'nothing\ to\ commit,\ working\ directory\ clean', line):
-                return True
-            if re.search(r'nothing\ added\ to\ commit\ but\ untracked\ files\ present', line):
                 return True
         fp.close()
         return False
@@ -112,6 +115,7 @@ class New_release_maker:
         directories.append("SBLConfig.cmake")
         directories.append("LICENSE.txt")
         directories.append("README.txt")
+        directories.append("VERSION")
         return directories
         
     def make_new_version_number(self, mode):
@@ -242,11 +246,13 @@ class New_release_maker:
         options.cleaning = True
         options.Bibtex = False
         options.Check = False
-        manager = SBL_package_doc_manager(options)
+        manager = sbl_doc_manager.SBL_package_doc_manager(options)
         manager.run()
 
-        self.execute("ssh -t -oStrictHostKeyChecking=no sbl.inria.fr 'sudo rm -rf /srv/www/git/html'")
-        self.execute("scp -oStrictHostKeyChecking=no -r /tmp/production_sbl_doc sbl.inria.fr:/srv/www/git/html")
+        self.execute("ssh -t -oStrictHostKeyChecking=no sbl.inria.fr 'sudo rm -rf /srv/www/git/html; sudo mkdir /srv/www/git/html'")
+        self.execute("scp -oStrictHostKeyChecking=no -r /tmp/production_sbl_doc/include sbl.inria.fr:/srv/www/git/html/include")
+        self.execute("scp -oStrictHostKeyChecking=no -r /tmp/production_sbl_doc/lib sbl.inria.fr:/srv/www/git/html/lib")
+        self.execute("scp -oStrictHostKeyChecking=no -r /tmp/production_sbl_doc/share sbl.inria.fr:/srv/www/git/html/share")
         
 # main
 #i################################################################################
