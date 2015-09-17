@@ -236,6 +236,8 @@ class New_release_maker:
 
     def make_documentation(self):
 
+        options.browser = "NULL"
+        options.package_doc = False
         options.internal_docs = False
         options.directory_output = "/tmp/production_sbl_doc"
         options.sbl = self.get_sbl_dir()
