@@ -184,11 +184,11 @@ class New_release_maker:
         self.execute("git checkout develop")  
 
     def run_release(self, filename):
-        
+
+        applications = []
         if filename in "all":
             applications = os.listdir("%s/Applications" % self.get_sbl_dir())
         else:
-            applications = []
             fp = open(filename, "r")
             for line in fp:
                 rem_package = re.search(r'([^\s]+)\s*', line)
