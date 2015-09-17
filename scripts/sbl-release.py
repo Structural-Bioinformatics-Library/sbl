@@ -162,7 +162,7 @@ class New_release_maker:
         #3: add directories that are not packages but have to be released, even with no modification
         release_packages.extend(self.get_not_package_directories())
 
-        print("All this packages will be added / updated: ", applications)
+        print("All this packages will be added / updated: ", release_packages)
             
         #4: move on branch master and make a pull
         os.chdir(self.get_sbl_dir())     
