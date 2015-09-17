@@ -240,7 +240,7 @@ class New_release_maker:
         self.run(packages, 'p')
 
     def run_modifications(self, filename):
-
+        exit(0)
         packages = []
         if filename not in "base":
 
