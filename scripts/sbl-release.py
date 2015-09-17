@@ -183,14 +183,12 @@ class New_release_maker:
             self.execute("git push sbl.inria.fr master")
             self.execute("git push gforge master")
         
-        #6: return to develop branch
-        os.chdir(self.get_sbl_dir())     
-        self.execute("git checkout develop")  
-
-        #regenerate online documentation
+        #6 regenerate online documentation
         self.make_documentation()
-        
 
+        #7 return to develop branch
+        self.execute("git checkout develop")  
+        
     def run_release(self, filename):
 
         applications = []
