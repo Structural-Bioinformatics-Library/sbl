@@ -8,7 +8,8 @@ import pdb
 
 import py_compile
 py_compile.compile("%s/sbl_doc_manager.py" % os.path.dirname(os.path.abspath(__file__)), "/tmp/sbl_doc_manager.pyc")
-
+import imp
+sbl_doc_manager = imp.load_compiled("sbl_doc_manager", "/tmp/sbl_doc_manager.pyc")
 
 #This script allows to make a major or minor release, or to patch the
 #current version. It works by defining a list of the packages to
