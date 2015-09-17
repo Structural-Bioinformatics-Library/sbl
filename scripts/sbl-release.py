@@ -8,7 +8,6 @@ import pdb
 
 import py_compile
 py_compile.compile("%s/sbl_doc_manager.py" % os.path.dirname(os.path.abspath(__file__)), "/tmp/sbl_doc_manager.pyc")
-from sbl_doc_manager import SBL_package_doc_manager
 
 
 #This script allows to make a major or minor release, or to patch the
@@ -74,8 +73,6 @@ class New_release_maker:
         fp = open("%s/sbl_release_git_status.txt" % self.get_tmp_dir())
         for line in fp:
             if re.search(r'nothing\ to\ commit,\ working\ directory\ clean', line):
-                return True
-            if re.search(r'nothing\ added\ to\ commit\ but\ untracked\ files\ present', line):
                 return True
         fp.close()
         return False
@@ -249,7 +246,7 @@ class New_release_maker:
         options.cleaning = True
         options.Bibtex = False
         options.Check = False
-        manager = SBL_package_doc_manager(options)
+        manager = sbl_doc_manager.SBL_package_doc_manager(options)
         manager.run()
 
         self.execute("ssh -t -oStrictHostKeyChecking=no sbl.inria.fr 'sudo rm -rf /srv/www/git/html; sudo mkdir /srv/www/git/html'")
