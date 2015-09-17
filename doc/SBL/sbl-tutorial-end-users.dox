@@ -289,8 +289,6 @@ for the SAS model.
 \subsubsection end-user-tuto-applis-post-pymol PyMOL (Python Based Molecular Visualization System)
 \sbl_comment{%%iii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-\todo the code is not yet prepared
-
 The program \PyMOL is a molecular visualization system on an
 open-source foundation.  See <a
 href="http://pymol.sourceforge.net/newman/user/toc.html/"> PyMOL user

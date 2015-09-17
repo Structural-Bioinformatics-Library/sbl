@@ -35,11 +35,14 @@ class Project:
 
         cmd = "ssh -t -oStrictHostKeyChecking=no sbl.inria.fr '"
         
-        cmd += "sudo grep --color=auto -r -i --include \\*.dox todo /home/tdreyfus/html/share/doc/SBL;"
-        cmd += "sudo grep --color=auto -r -i --include \\*.dox \\\\\\\\toblue /home/tdreyfus/html/share/doc/SBL;"
-        cmd += "sudo grep --color=auto -r -i --include \\*.dox \"sbl_begin{blue}\" /home/tdreyfus/html/share/doc/SBL;"
-        cmd += "sudo grep --color=auto -r -i --include \\*.dox \\\\\\\\tored /home/tdreyfus/html/share/doc/SBL;"
-        cmd += "sudo grep --color=auto -r -i --include \\*.dox \"sbl_begin{red}\" /home/tdreyfus/html/share/doc/SBL;"
+        color = ""
+        if self.options.color:
+            color = "--color=auto"
+        cmd += "sudo grep %s -r -i --include \\*.dox todo /home/tdreyfus/html/share/doc/SBL;" % color
+        cmd += "sudo grep %s -r -i --include \\*.dox \\\\\\\\toblue /home/tdreyfus/html/share/doc/SBL;" % color
+        cmd += "sudo grep %s -r -i --include \\*.dox \"sbl_begin{blue}\" /home/tdreyfus/html/share/doc/SBL;" % color
+        cmd += "sudo grep %s -r -i --include \\*.dox \\\\\\\\tored /home/tdreyfus/html/share/doc/SBL;" % color
+        cmd += "sudo grep %s -r -i --include \\*.dox \"sbl_begin{red}\" /home/tdreyfus/html/share/doc/SBL;" % color
         
         cmd += "'"
         os.system(cmd)
@@ -142,6 +145,7 @@ parser = OptionParser()
 # actions
 parser.add_option("-p", "--prod", action="store_true", dest="prod", default=False, help="Send in production")
 parser.add_option("-c", dest="check", action="store_true", help="Check online documentation for unfinished works.")
+parser.add_option("-C", "--color", dest="color", action="store_true", help="Use grep with color mode")
 
 parser.add_option("-l", "--local", dest="local_server", help="Tasks on the local server: check-links | exists | start | stop")
 
