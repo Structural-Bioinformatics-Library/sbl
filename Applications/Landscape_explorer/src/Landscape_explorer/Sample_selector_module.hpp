@@ -52,11 +52,12 @@ namespace SBL
     //List of classes
     template <class ModuleTraits>
     class T_Sample_selector_module;
-
+    
     /**
        \sbl_add_package_main_class{Landscape_explorer, T_Sample_selector_module,
-       Module checking that a sample should be accepted or not,
+       Module generating a sample by extension to a given one
        Requirements are...
+
        }
     */
     template <class ModuleTraits>
@@ -67,55 +68,56 @@ namespace SBL
 
     public:
 
-      typedef T_Sample_selector_module<ModuleTraits>      Self;
+      typedef T_Sample_selector_module<ModuleTraits>                   Self;
       
-      typedef SBL::Modules::Module_base                   Base;
+      typedef SBL::Modules::Module_base                                Base;
 
-      typedef ModuleTraits::Sample_selector               Sample_selector;
-
-      typedef ModuleTraits::FT                            FT;
-
-      typedef ModuleTraits::EL_sample_rep                 EL_sample_rep;
+      typedef typename ModuleTraits::Landscape_explorer_parameters     Landscape_explorer_parameters;
+      
+      typedef typename ModuleTraits::Sampled_landscape_data_structure  Sampled_landscape_data_structure;
+      
+      typedef typename Sampled_landscape_data_structure::EL_sample_rep EL_sample_rep;
+      
+      typedef typename ModuleTraits::EL_sample_type                    EL_sample_type;
 
       //Attributes
 
     private:
 
-      //Parameters
-
-      //Boltzmann constant for acceptance rate in metropolis test.
-      static FT               s_Boltz_K;
-
-      //Initial temperature
-      static FT               s_init_temperature;
-
-      //Multiplicative factor for modifying the temperature when accepted or rejected.
-      static FT               s_lambda_Tmf;
-
-      //Number of consecutive rejects before tuning the temperature.
-      static unsigned         s_nb_fails_max;
-
-      //Algorithm
-
-      //Predicate checking if a sample should be accepted or not.
-      Sample_selector         m_accept;
-
-      //Temperature at which the sample is checked
-      FT                      m_temperature;
 
       //Input
+
+      Landscape_explorer_parameters*    m_parameters;
       
-      EL_sample_rep           m_sample;
+      Sampled_landscape_data_structure* m_landscape;
+      
+      EL_sample_type*                   m_generated_sample;
 
       //Output
 
-      bool                    m_is_accepted;
-      
+      EL_sample_rep                     m_selected_sample;
 
     public:
 
       inline T_Sample_selector_module(void);
 
+      inline T_Sample_selector_module(const Self& other);
+      
+
+      //! @}
+      //! \name Accessors 
+      //! @{
+
+    public:
+
+      inline Landscape_explorer_parameters*& get_landscape_explorer_parameters(void);
+
+      inline Sampled_landscape_data_structure*& get_sampled_landscape(void);
+
+      inline EL_sample_type*& get_generated_sample(void);
+
+      inline EL_sample_rep& get_selected_sample(void);
+      
       //! @}
       //! \name Mandatory Requirements
       //! @{
@@ -139,17 +141,11 @@ namespace SBL
       //! @{
 
     public:
-
-     //! \copydoc SBL::Modules::Module_base::check_options
-      inline bool check_options(std::string& message)const;
-
-   //! \copydoc SBL::Modules::Module_base::get_output_prefix
-      inline std::string get_output_prefix(void)const;
-
-    //! \copydoc SBL::Modules::Module_base::report
+      
+      //! \copydoc SBL::Modules::Module_base::report
       inline void report(const std::string& prefix);
-
-    //! \copydoc SBL::Modules::Module_base::is_runnable
+      
+      //! \copydoc SBL::Modules::Module_base::is_runnable
       inline bool is_runnable(void)const;
 
       //! @}
@@ -161,9 +157,54 @@ namespace SBL
     template <class ModuleTraits>
     T_Sample_selector_module<ModuleTraits>::T_Sample_selector_module(void)
 	: Base(),
-	  m_accept()
+	  m_parameters(NULL),
+	  m_landscape(NULL),
+	  m_generated_sample(),
+	  m_selected_sample()
       {
       }
+
+    template <class ModuleTraits>
+    T_Sample_selector_module<ModuleTraits>::T_Sample_selector_module(const Self& other)
+      : Base(other),
+	m_parameters(other.m_parameters),
+	m_landscape(other.m_landscape),
+	m_generated_sample(other.m_generated_sample),
+	m_selected_sample()
+    {
+    }
+
+    template <class ModuleTraits>
+    typename T_Sample_selector_module<ModuleTraits>::Landscape_explorer_parameters*&
+    T_Sample_selector_module<ModuleTraits>::
+    get_landscape_explorer_parameters(void)
+    {
+      return this->m_parameters;
+    }
+    
+    template <class ModuleTraits>
+    typename T_Sample_selector_module<ModuleTraits>::Sampled_landscape_data_structure*&
+    T_Sample_selector_module<ModuleTraits>::
+    get_sampled_landscape(void)
+    {
+      return this->m_landscape;
+    }
+
+    template <class ModuleTraits>
+    typename T_Sample_selector_module<ModuleTraits>::EL_sample_type*&
+    T_Sample_selector_module<ModuleTraits>::
+    get_generated_sample(void)
+    {
+      return this->m_generated_sample;
+    }
+
+    template <class ModuleTraits>
+    typename T_Sample_selector_module<ModuleTraits>::EL_sample_rep&
+    T_Sample_selector_module<ModuleTraits>::
+    get_selected_sample(void)
+    {
+      return this->m_selected_sample;
+    }
 
 
     template <class ModuleTraits>
@@ -171,7 +212,7 @@ namespace SBL
     T_Sample_selector_module<ModuleTraits>::
     run(bool verbose, std::ostream& out)
     {
-
+      this->m_selected_sample = this->m_landscape->select_sample(*this->m_parameters, this->m_generated_sample);
     }
 
     template <class ModuleTraits>
@@ -187,7 +228,7 @@ namespace SBL
     T_Sample_selector_module<ModuleTraits>::
     clone(void)const
     {
-      return this;
+      return new Self(*this);
     }
 
     template <class ModuleTraits>
@@ -197,23 +238,7 @@ namespace SBL
     {
       return "Landscape_explorer";
     }
-
-    template <class ModuleTraits>
-    bool
-    T_Sample_selector_module<ModuleTraits>::
-    check_options(std::string& message)const
-    {
-      return true;
-    }
-
-    template <class ModuleTraits>
-    std::string
-    T_Sample_selector_module<ModuleTraits>::
-    get_output_prefix(void)const
-    {
-      return "";
-    }
-
+    
     template <class ModuleTraits>
     void
     T_Sample_selector_module<ModuleTraits>::
@@ -228,7 +253,7 @@ namespace SBL
     {
       return true;
     }
-  
+
   }//end namespace Modules
 
 }//end namespace SBL
