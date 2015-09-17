@@ -247,8 +247,8 @@ class New_release_maker:
         options.cleaning = True
         options.Bibtex = False
         options.Check = False
-        #manager = sbl_doc_manager.SBL_package_doc_manager(options)
-        #manager.run()
+        manager = sbl_doc_manager.SBL_package_doc_manager(options)
+        manager.run()
 
         self.execute("ssh -t -oStrictHostKeyChecking=no sbl.inria.fr 'sudo rm -rf /srv/www/git/html; rm -rf ~/html; mkdir ~/html'")
         self.execute("scp -oStrictHostKeyChecking=no -r /tmp/production_sbl_doc/include sbl.inria.fr:\"~/html/include\"")
