@@ -33,7 +33,15 @@ class New_release_maker:
     def __init__(self, options):
 
         self.printing    = options.printing 
-        self.verbose     = options.verbose 
+        self.verbose     = options.verbose
+
+        self.sbl_dir     = options.directory
+        if self.sbl_dir in "SBL_DIR":
+            if not("SBL_DIR" in os.environ.keys()):
+                sys.exit("environment variable SBL_DIR is not defined !")
+            else:
+                self.sbl_dir = os.environ.get("SBL_DIR")
+        
 
         if not self.check_clean_repository():
             sys.exit("Error: SBL repository is not clean !")
@@ -224,6 +232,7 @@ class New_release_maker:
 
 parser = OptionParser()
 parser.add_option("--print", dest="printing", action="store_true", help="Just print the commands")
+parser.add_option("-d", dest="directory", type="string", default="SBL_DIR", help="Root directory for the sbl (default is SBL_DIR)")
 parser.add_option("-r", dest="release", type="string", default="all", help="Run a new release (if a file is given, includes only the applications in the file)")
 parser.add_option("-p", dest="packages", type="string", default="", help="Add new packages listed in the input file to the release")
 parser.add_option("-m", dest="modifications", type="string", default="", help="Modify the packages listed in the input file in the release")
