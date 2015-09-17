@@ -173,7 +173,7 @@ class New_release_maker:
         #5: for each package to update, checkout it from the develop
         #branch. Note that the master branch should be never modified
         #directly, since this operation will erase all modifications
-        for package in released_packages:
+        for package in release_packages:
             self.execute("git checkout develop %s" % package)
             self.execute("git add %s" % package)
             self.execute("git commit -m \"added %s\" -a" % package)
@@ -201,6 +201,7 @@ class New_release_maker:
 
     def run_packages(self, filename):
 
+        packages = []
         if filename in "":
             sys.exit("Error: you have to provide a file listing the packages to add")
 
@@ -215,6 +216,7 @@ class New_release_maker:
 
     def run_modifications(self):
 
+        packages = []
         if filename not in "":
 
             fp = open(filename, 'r')
