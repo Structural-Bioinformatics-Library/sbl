@@ -69,6 +69,8 @@ class New_release_maker:
         for line in fp:
             if re.search(r'nothing\ to\ commit,\ working\ directory\ clean', line):
                 return True
+            if re.search(r'nothing\ added\ to\ commit\ but\ untracked\ files\ present', line):
+                return True
         fp.close()
         return False
 
