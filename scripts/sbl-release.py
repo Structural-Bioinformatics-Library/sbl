@@ -52,6 +52,8 @@ class New_release_maker:
 
         if not self.check_clean_repository():
             sys.exit("Error: SBL repository is not clean !")
+        if not self.check_remote_repositories():
+            sys.exit("Error: define remote repositories sbl.inria.fr and gforge")
 
     def execute(self, cmd):
         if not self.printing:
@@ -66,6 +68,20 @@ class New_release_maker:
 
     def get_sbl_dir(self):
         return self.sbl_dir
+
+    def check_remote_repositories(self):
+        os.chdir(self.get_sbl_dir())
+        os.system("git remote show > %s/sbl_release_git_remote_repositories.txt" % self.get_tmp_dir())
+        fp = open("%s/sbl_release_git_remote_repositories.txt" % self.get_tmp_dir())
+        found_gforge = False
+        found_sbl_inria_fr = False
+        for line in fp:
+            if re.match(r'^gforge\n$', line):
+                found_gforge = True
+            if re.match(r'^sbl.inria.fr\n$', line):
+                found_sbl_inria_fr = True
+        fp.close()
+        return found_gforge and found_sbl_inria_fr
 
     def check_clean_repository(self):
         os.chdir(self.get_sbl_dir())
