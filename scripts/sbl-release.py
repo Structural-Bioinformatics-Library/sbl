@@ -160,9 +160,11 @@ class New_release_maker:
         release_packages = sorted(set(release_packages))
         
         #3: add directories that are not packages but have to be released, even with no modification
-        release_packages.extend(self.get_not_package_directories)
-        
-        
+        release_packages.extend(self.get_not_package_directories())
+
+        if self.verbose:
+            print release_packages
+            
         #4: move on branch master and make a pull
         os.chdir(self.get_sbl_dir())     
         self.execute("git checkout master")  
