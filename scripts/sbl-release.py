@@ -4,10 +4,12 @@ import re  #regular expressions
 import sys #misc system
 import os
 from optparse import OptionParser
-import py_compile
-py_compile.compile("sbl_doc_manager.py", "/tmp/sbl_doc_manager.pyc")
-from sbl_doc_manager import SBL_package_doc_manager
 import pdb
+
+import py_compile
+py_compile.compile("%s/sbl_doc_manager.py" % os.path.dirname(os.path.abspath(__file__)), "/tmp/sbl_doc_manager.pyc")
+from sbl_doc_manager import SBL_package_doc_manager
+
 
 #This script allows to make a major or minor release, or to patch the
 #current version. It works by defining a list of the packages to
@@ -30,6 +32,8 @@ import pdb
 #example of run: ./sbl-release -p -v, will add the new packages listed in input file to the release
 
 #example of run: ./sbl-release -m -v, will modify the listed packages listed in input file in the new release
+
+#./sbl-release.py -m ../administration/release-packages/patch-1-0-1 -d /user/tdreyfus/home/projects/sbl-production/sbl
 
 class New_release_maker:
 
