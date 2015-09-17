@@ -180,9 +180,13 @@ class New_release_maker:
             self.execute("git push sbl.inria.fr master")
             self.execute("git push gforge master")
         
-        #2: return to develop branch
+        #6: return to develop branch
         os.chdir(self.get_sbl_dir())     
         self.execute("git checkout develop")  
+
+        #regenerate online documentation
+        self.make_documentation()
+        
 
     def run_release(self, filename):
 
@@ -226,6 +230,21 @@ class New_release_maker:
         print("Packages to modify: ", packages)
         self.run(packages, 'm')
 
+
+    def make_documentation(self):
+
+        options.internal_docs = False
+        options.directory_output = "/tmp/production_sbl_doc"
+        options.sbl = self.get_sbl_dir()
+        options.cleaning = True
+        options.Bibtex = False
+        options.Check = False
+        manager = SBL_package_doc_manager(options)
+        manager.run()
+
+        self.execute("ssh -t -oStrictHostKeyChecking=no sbl.inria.fr 'sudo rm -rf /srv/www/git/html'")
+        self.execute("scp -oStrictHostKeyChecking=no -r /tmp/production_sbl_doc sbl.inria.fr:/srv/www/git/html")
+        
 # main
 #i################################################################################
 
@@ -246,5 +265,5 @@ if options.packages:
     New_release_maker(options).run_packages(options.packages)
 if options.modifications:
     New_release_maker(options).run_modifications(options.modifications)
-
+    
 
