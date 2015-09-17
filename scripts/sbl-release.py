@@ -208,7 +208,7 @@ class New_release_maker:
         fp = open(filename, 'r')
         for line in fp:
             rem_package = re.search(r'([^\s]+)\s*\n', line)
-            packages.add(rem_package.group(1))
+            packages.append(rem_package.group(1))
         fp.close()
         print("Packages to add: ", packages)
         self.run(packages, 'p')
@@ -221,7 +221,7 @@ class New_release_maker:
             fp = open(filename, 'r')
             for line in fp:
                 rem_package = re.search(r'([^\s]+)\s*\n', line)
-                packages.add(rem_package.group(1))
+                packages.append(rem_package.group(1))
             fp.close()
         print("Packages to modify: ", packages)
         self.run(packages, 'm')
