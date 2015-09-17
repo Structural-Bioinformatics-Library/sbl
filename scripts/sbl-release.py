@@ -4,9 +4,22 @@ import re  #regular expressions
 import sys #misc system
 import os
 from optparse import OptionParser
+from sbl_doc_manager import SBL_package_doc_manager
 import pdb
 
-#todo: add versioning
+#This script allows to make a major or minor release, or to patch the
+#current version. It works by defining a list of the packages to
+#update or to add, and selecting the mode (r for release, p for
+#packages or m for modifications).
+
+#It first update the master branch of the current repository from the
+#develop branch, for the selected packages.
+
+#If everything is fine, it then pushes the master branch on both
+#gforge and slb.inria.fr
+
+#It also increments the version numbers on the develop branch so as to
+#maintain a continuous versioning of the library.
 
 #example of run: ./sbl-release --print -r , will just compute the dependencies and print the commands for a new release
 
@@ -21,7 +34,15 @@ class New_release_maker:
     def __init__(self, options):
 
         self.printing    = options.printing 
-        self.verbose     = options.verbose 
+        self.verbose     = options.verbose
+
+        self.sbl_dir     = options.directory
+        if self.sbl_dir in "SBL_DIR":
+            if not("SBL_DIR" in os.environ.keys()):
+                sys.exit("environment variable SBL_DIR is not defined !")
+            else:
+                self.sbl_dir = os.environ.get("SBL_DIR")
+        
 
         if not self.check_clean_repository():
             sys.exit("Error: SBL repository is not clean !")
@@ -38,10 +59,7 @@ class New_release_maker:
         return "/tmp/sbl_unreleased_packages"
 
     def get_sbl_dir(self):
-        if not("SBL_DIR" in os.environ.keys()):
-            sys.exit("environment variable SBL_DIR is not defined !")
-        else:
-            return os.environ.get("SBL_DIR")
+        return self.sbl_dir
 
     def check_clean_repository(self):
         os.chdir(self.get_sbl_dir())
@@ -51,82 +69,52 @@ class New_release_maker:
         for line in fp:
             if re.search(r'nothing\ to\ commit,\ working\ directory\ clean', line):
                 return True
+            if re.search(r'nothing\ added\ to\ commit\ but\ untracked\ files\ present', line):
+                return True
         fp.close()
         return False
 
-    def get_already_released_packages(self):
-        released_packages = []
-        self.execute("git checkout master")
-        for package in os.path.listdir("%s/Applications" % self.get_sbl_dir()):
+    def get_relative_packages(self, packages):
+        relative_packages = []
+        for package in packages:
             if os.path.isdir("%s/Applications/%s" % (self.get_sbl_dir(), package)):
-                released_packages.append("Applications/%s" % package)
-        for package in os.path.listdir("%s/Core" % self.get_sbl_dir()):
+                relative_packages.append("Applications/%s" % package)
             if os.path.isdir("%s/Core/%s" % (self.get_sbl_dir(), package)):
-                released_packages.append("Core/%s" % package)
-        for package in os.path.listdir("%s/Models" % self.get_sbl_dir()):
+                relative_packages.append("Core/%s" % package)
             if os.path.isdir("%s/Models/%s" % (self.get_sbl_dir(), package)):
-                released_packages.append("Models/%s" % package)
+                relative_packages.append("Models/%s" % package)
 
-        return sorted(set(released_packages))
+        return sorted(set(relative_packages))
 
-    def get_released_packages(self, applications):
-        released_packages = []
+    def get_dependencies(self, package):
+        dependencies = []
+        
+        if os.path.isfile("%s/%s/dependencies.txt" % (self.get_sbl_dir(), package)):
+            print "Looking for  dependencies of %s..." % package
+            dependencies_file = open("%s/%s/dependencies.txt" % (self.get_sbl_dir(), package), 'r')              
+            for line in dependencies_file:
+                rem_core   = re.search(r'(Core/.+)$', line)
+                rem_models = re.search(r'(Models/.+)$', line)
+                if rem_core:
+                    dependencies.append(rem_core.group(1))
+                elif rem_models:
+                    dependencies.append(rem_models.group(1))
+                    
+        return sorted(set(dependencies))
 
-        for package in applications:
-            released_packages.append("Applications/%s" % package)
-            if os.path.isfile("%s/Applications/%s/dependencies.txt" % (self.get_sbl_dir(), package)):
-                print "Looking for  dependencies of %s..." % package
-                dependencies_file = open("%s/Applications/%s/dependencies.txt" % (self.get_sbl_dir(), package), 'r')
-                
-                for line in dependencies_file:
-                    rem_core   = re.search(r'(Core/.+)$', line)
-                    rem_models = re.search(r'(Models/.+)$', line)
-                    if rem_core:
-                        released_packages.append(rem_core.group(1))
-                    elif rem_models:
-                        released_packages.append(rem_models.group(1))
-
-        return sorted(set(released_packages))
-
-    def get_all_packages(self):
-        all_packages = []
-
-        for package in os.listdir("%s/Applications" % self.get_sbl_dir()):
-            all_packages.append("Applications/%s" % package)
-        for package in os.listdir("%s/Core" % self.get_sbl_dir()):
-            all_packages.append("Core/%s" % package)
-        for package in os.listdir("%s/Models" % self.get_sbl_dir()):
-            all_packages.append("Models/%s" % package)
-
-        return sorted(set(all_packages))
-
-
-    def copy_unreleased_packages(self, unreleased_packages):
-        self.execute("rm -rf %s" % self.get_tmp_dir())
-        self.execute("mkdir -p %s/administration" % self.get_tmp_dir())
-        self.execute("cp -r %s/administration %s" % (self.get_sbl_dir(), self.get_tmp_dir()))
-        self.execute("mkdir -p %s/Core" % self.get_tmp_dir())
-        self.execute("mkdir -p %s/Models" % self.get_tmp_dir())
-        self.execute("mkdir -p %s/Applications" % self.get_tmp_dir())
-        for package in unreleased_packages:                
-            self.execute("cp -r %s/%s %s/%s" % (self.get_sbl_dir(), package, self.get_tmp_dir(), package))
-
-    def remove_unreleased_packages(self, unreleased_packages):
-        self.execute("git rm -r administration")
-        for package in unreleased_packages:
-            self.execute("git rm -r %s" % package)
-
-    def get_back_unreleased_packages(self, unreleased_packages):
-        self.execute("rm -rf %s/administration" % self.get_sbl_dir())
-        self.execute("cp -r %s/administration ." % self.get_tmp_dir())
-        self.execute("git add administration")
-        for package in unreleased_packages:
-            self.execute("rm -rf %s" % package)
-            self.execute("cp -r %s/%s %s" % (self.get_tmp_dir(), package, package))
-            self.execute("git add %s" % package)
-
+    def get_not_package_directories(self):
+        directories = []
+        directories.append("website")
+        directories.append("doc")
+        directories.append("scripts")
+        directories.append("cmake")
+        directories.append("CMakeLists.txt")
+        directories.append("SBLConfig.cmake")
+        directories.append("LICENSE.txt")
+        directories.append("README.txt")
+        return directories
+        
     def make_new_version_number(self, mode):
-
 
         first  = 0
         second = 0
@@ -150,93 +138,125 @@ class New_release_maker:
         else:
             sys.exit("Error: unknown mode parsed when creating the version number")
 
-        fp = open("%s/VERSION" % self.get_sbl_dir(), "w")
-        fp.write("%d.%d.%d\n" % (first, second, third))
-        fp.close()
+        if not self.printing:
+            fp = open("%s/VERSION" % self.get_sbl_dir(), "w")
+            fp.write("%d.%d.%d\n" % (first, second, third))
+            fp.close()
         
-        self.execute("git add VERSION")
+        self.execute("git commit -m \"version number updated\" -a")
+        self.execute("git push gforge develop")
 
-    def run(self, released_packages, mode):
+    def run(self, packages, mode):
 
         #1: move on branch develop and make a pull
         os.chdir(self.get_sbl_dir())     
         self.execute("git checkout develop")  
-        self.execute("git pull")  
+        self.execute("git pull")
 
-        if mode is 'r':
-            released_packages = self.get_released_packages(released_packages)
-        all_packages = self.get_all_packages()
-        unreleased_packages = set(all_packages).difference(released_packages)
+        #1 bis : make the new version number and push it
+        self.make_new_version_number(mode)
 
-        #3: save in tmp the unreleased packages.
-        self.copy_unreleased_packages(unreleased_packages)
-
-        #4: move on branch master, make a pull and merge with develop
-        self.execute("git checkout master")  
-        self.execute("git pull")  
-        self.execute("git merge develop -m \"merging for preparing the new release\"")
-        if not self.printing:
-            self.make_new_version_number(mode)
-
-        #5: remove all unrelease packages, and commit
-        self.remove_unreleased_packages(unreleased_packages)
-        self.execute("git commit -m \"new release\"")
-
-        #6: move on branch develop and merge with master
-        self.execute("git checkout develop")  
-        self.execute("git merge master -m \"merging the new release\"")
-
-        #7: keep back all removed packages and add them again
-        self.get_back_unreleased_packages(unreleased_packages)
-        self.execute("git commit -m \"merge the new release and save unreleased\"")
-
-    def run_release(self, filename):
+        #2: resolve dependencies and add the path from SBL root dir to the packages directory
+        release_packages = self.get_relative_packages(packages)
+        for package in release_packages:
+            if "Applications/" in package:
+                release_packages.extend(self.get_dependencies(package))
+        release_packages = sorted(set(release_packages))
         
+        #3: add directories that are not packages but have to be released, even with no modification
+        release_packages.extend(self.get_not_package_directories())
+
+        print("All this packages will be added / updated: ", release_packages)
+            
+        #4: move on branch master and make a pull
+        os.chdir(self.get_sbl_dir())     
+        self.execute("git checkout master")  
+        self.execute("git pull gforge")
+        
+        #5: for each package to update, checkout it from the develop
+        #branch. Note that the master branch should be never modified
+        #directly, since this operation will erase all modifications
+        for package in release_packages:
+            self.execute("git checkout develop %s" % package)
+            self.execute("git add %s" % package)
+            self.execute("git commit -m \"added %s\" -a" % package)
+            self.execute("git push sbl.inria.fr master")
+            self.execute("git push gforge master")
+        
+        #6 regenerate online documentation
+        self.make_documentation()
+
+        #7 return to develop branch
+        self.execute("git checkout develop")  
+        
+    def run_release(self, filename):
+
+        applications = []
         if filename in "all":
             applications = os.listdir("%s/Applications" % self.get_sbl_dir())
-            self.run(applications, 'r')
         else:
-            applications = []
             fp = open(filename, "r")
             for line in fp:
                 rem_package = re.search(r'([^\s]+)\s*', line)
                 if rem_package:
                     applications.append(rem_package.group(1))
             fp.close()
-            self.run(applications, 'r')
+        print("Applications to add: ", applications)
+        self.run(applications, 'r')
 
     def run_packages(self, filename):
 
+        packages = []
         if filename in "":
             sys.exit("Error: you have to provide a file listing the packages to add")
 
-        #first, check the packages under master, and add them to the release
-        #then, add the new packages to add, and make a new release in mode 'p'
-        packages = self.get_already_released_packages()
         fp = open(filename, 'r')
         for line in fp:
-            rem_package = re.search(r'([^\s]+)\s*\n', line)
-            if rem_package and  os.path.isdir("%s/%s" % (self.get_sbl_dir(), rem_package.group(1))):
-                if rem_package.group(1) not in packages:
-                    packages.add(rem_package.group(1))
+            rem_package = re.search(r'(.*)\s*\n', line)
+            packages.append(rem_package.group(1))
         fp.close()
+        print("Packages to add: ", packages)
         self.run(packages, 'p')
 
-    def run_modifications(self):
+    def run_modifications(self, filename):
 
-        #check the packages under master, and add them to the release
-        #then make a new release in mode 'm'
-        packages = self.get_already_released_packages()
+        packages = []
+        if filename not in "base":
+
+            fp = open(filename, 'r')
+            for line in fp:
+                rem_package = re.search(r'(.*)\s*\n?', line)
+                packages.append(rem_package.group(1))
+            fp.close()
+        print("Packages to modify: ", packages)
         self.run(packages, 'm')
 
+
+    def make_documentation(self):
+
+        options.browser = "NULL"
+        options.package_doc = False
+        options.internal_docs = False
+        options.directory_output = "/tmp/production_sbl_doc"
+        options.sbl = self.get_sbl_dir()
+        options.cleaning = True
+        options.Bibtex = False
+        options.Check = False
+        manager = SBL_package_doc_manager(options)
+        manager.run()
+
+        self.execute("ssh -t -oStrictHostKeyChecking=no sbl.inria.fr 'sudo rm -rf /srv/www/git/html'")
+        self.execute("scp -oStrictHostKeyChecking=no -r /tmp/production_sbl_doc sbl.inria.fr:/srv/www/git/html")
+        
 # main
 #i################################################################################
 
 parser = OptionParser()
 parser.add_option("--print", dest="printing", action="store_true", help="Just print the commands")
+parser.add_option("-d", dest="directory", type="string", default="SBL_DIR", help="Root directory for the sbl (default is SBL_DIR)")
 parser.add_option("-r", dest="release", type="string", help="Run a new release (if a file is given, includes only the applications in the file)")
-parser.add_option("-p", dest="packages", type="string", default="", help="Add new packages listed in the input file to the release")
-parser.add_option("-m", dest="modifications", type="string", default="", help="Modify the packages listed in the input file in the release")
+parser.add_option("-p", dest="packages", type="string", help="Add new packages listed in the input file to the release")
+parser.add_option("-m", dest="modifications", type="string", help="Modify the packages listed in the input file in the release (type base for only base modifs)")
 parser.add_option("-v", dest="verbose", action="store_true", help="Each command is also printed")
 
 
@@ -247,6 +267,6 @@ if options.release:
 if options.packages:
     New_release_maker(options).run_packages(options.packages)
 if options.modifications:
-    New_release_maker(options).run_modifications()
-
+    New_release_maker(options).run_modifications(options.modifications)
+    
 
