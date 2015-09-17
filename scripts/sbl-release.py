@@ -154,7 +154,7 @@ class New_release_maker:
 
         #2: resolve dependencies and add the path from SBL root dir to the packages directory
         release_packages = self.get_relative_packages(packages)
-        for package in relative_packages:
+        for package in release_packages:
             if "Applications/" in package:
                 release_packages.extend(self.get_dependencies(package))
         release_packages = sorted(set(release_packages))
