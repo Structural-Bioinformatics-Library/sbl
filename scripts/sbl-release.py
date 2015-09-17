@@ -220,6 +220,7 @@ class New_release_maker:
 
             fp = open(filename, 'r')
             for line in fp:
+                print line
                 rem_package = re.search(r'(.*)\s*\n', line)
                 packages.append(rem_package.group(1))
             fp.close()
