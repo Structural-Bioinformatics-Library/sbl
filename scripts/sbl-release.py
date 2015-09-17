@@ -4,6 +4,8 @@ import re  #regular expressions
 import sys #misc system
 import os
 from optparse import OptionParser
+import py_compile
+py_compile.compile("sbl_doc_manager.py", "/tmp/sbl_doc_manager.pyc")
 from sbl_doc_manager import SBL_package_doc_manager
 import pdb
 
