@@ -162,8 +162,7 @@ class New_release_maker:
         #3: add directories that are not packages but have to be released, even with no modification
         release_packages.extend(self.get_not_package_directories())
 
-        if self.verbose:
-            print release_packages
+        print("All this packages will be added / updated: ", applications)
             
         #4: move on branch master and make a pull
         os.chdir(self.get_sbl_dir())     
@@ -188,7 +187,6 @@ class New_release_maker:
         
         if filename in "all":
             applications = os.listdir("%s/Applications" % self.get_sbl_dir())
-            self.run(applications, 'r')
         else:
             applications = []
             fp = open(filename, "r")
@@ -197,7 +195,8 @@ class New_release_maker:
                 if rem_package:
                     applications.append(rem_package.group(1))
             fp.close()
-            self.run(applications, 'r')
+        print("Applications to add: ", applications)
+        self.run(applications, 'r')
 
     def run_packages(self, filename):
 
@@ -212,6 +211,7 @@ class New_release_maker:
                 if rem_package.group(1) not in packages:
                     packages.add(rem_package.group(1))
         fp.close()
+        print("Packages to add: ", packages)
         self.run(packages, 'p')
 
     def run_modifications(self):
@@ -226,6 +226,7 @@ class New_release_maker:
                     if rem_package.group(1) not in packages:
                         packages.add(rem_package.group(1))
             fp.close()
+        print("Packages to modify: ", packages)
         self.run(packages, 'm')
 
 # main
