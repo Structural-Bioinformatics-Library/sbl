@@ -4,7 +4,7 @@ import re  #regular expressions
 import sys #misc system
 import os
 from optparse import OptionParser
-import SBL_package_doc_manager
+from sbl_doc_manager import SBL_package_doc_manager
 import pdb
 
 #This script allows to make a major or minor release, or to patch the
