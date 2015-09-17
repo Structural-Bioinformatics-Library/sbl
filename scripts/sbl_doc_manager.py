@@ -186,20 +186,20 @@ class SBL_package_doc_manager:
 
 # main
 #i################################################################################
+if __name__ == '__main__':
+    parser = OptionParser()
 
-parser = OptionParser()
-
-parser.add_option("-w", dest="sbl", default="NULL", help="Working directory pointing to the root of the project")
-parser.add_option("-d", dest="directory_output", default="NULL", help="Output directory containing the built documentation (default is sbl_doc)")
-parser.add_option("-b", dest="browser", choices=["NULL", "f","g","c"], default="NULL", help="Browser used: f:firefox  g:google c:chrome")
-parser.add_option("-i", dest="internal_docs", action="store_true", help="Build the internal version of the doc.")
-parser.add_option("-p", dest="package_doc", help="Make the documentation of one package.")
-parser.add_option("-c", dest="cleaning", action="store_true", help="Clean the documentation before running.")
-parser.add_option("-B", dest="Bibtex", action="store_true", help="Renice the bibtex files by copying the original ones into the SBL (requires the env. ABS_SOFT_COMMON).")
-parser.add_option("-C", dest="Check", action="store_true", help="Check unfinished works in the documentation.")
+    parser.add_option("-w", dest="sbl", default="NULL", help="Working directory pointing to the root of the project")
+    parser.add_option("-d", dest="directory_output", default="NULL", help="Output directory containing the built documentation (default is sbl_doc)")
+    parser.add_option("-b", dest="browser", choices=["NULL", "f","g","c"], default="NULL", help="Browser used: f:firefox  g:google c:chrome")
+    parser.add_option("-i", dest="internal_docs", action="store_true", help="Build the internal version of the doc.")
+    parser.add_option("-p", dest="package_doc", help="Make the documentation of one package.")
+    parser.add_option("-c", dest="cleaning", action="store_true", help="Clean the documentation before running.")
+    parser.add_option("-B", dest="Bibtex", action="store_true", help="Renice the bibtex files by copying the original ones into the SBL (requires the env. ABS_SOFT_COMMON).")
+    parser.add_option("-C", dest="Check", action="store_true", help="Check unfinished works in the documentation.")
 
 
-(options, args) = parser.parse_args()
+    (options, args) = parser.parse_args()
 
-manager = SBL_package_doc_manager(options)
-manager.run()
+    manager = SBL_package_doc_manager(options)
+    manager.run()
