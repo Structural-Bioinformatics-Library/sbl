@@ -58,10 +58,7 @@ class New_release_maker:
         return "/tmp/sbl_unreleased_packages"
 
     def get_sbl_dir(self):
-        if not("SBL_DIR" in os.environ.keys()):
-            sys.exit("environment variable SBL_DIR is not defined !")
-        else:
-            return os.environ.get("SBL_DIR")
+        return self.sbl_dir
 
     def check_clean_repository(self):
         os.chdir(self.get_sbl_dir())
