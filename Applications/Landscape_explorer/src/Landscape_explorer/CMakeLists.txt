@@ -1,7 +1,7 @@
 cmake_minimum_required(VERSION 2.6)
 
 find_package(SBL)
-set(SBL_USE_LIBS CGAL Boost Eigen)
+set(SBL_USE_LIBS CGAL Boost BLN Eigen)
 
 if (SBL_FOUND)
 

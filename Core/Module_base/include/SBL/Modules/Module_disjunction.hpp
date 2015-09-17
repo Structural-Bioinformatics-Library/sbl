@@ -98,8 +98,14 @@ namespace SBL
       //! Access to the first element of the disjunction.
       inline ModuleOrLoader1*& get_disjunction_1(void);
 
-      //! Access to the second element of the disjunction.
+      //! Set the first element of the disjunction and reset the second one.
+      inline void set_disjunction_1(ModuleOrLoader1* module);
+
+      //! Access to the first element of the disjunction.
       inline ModuleOrLoader2*& get_disjunction_2(void);
+
+      //! Set the second element of the disjunction and reset the first one.
+      inline void set_disjunction_2(ModuleOrLoader2* module);
       
 
       //! @}
@@ -184,11 +190,29 @@ namespace SBL
     }
 
     template <class ModuleOrLoader1, class ModuleOrLoader2>
+    void
+    T_Module_disjunction<ModuleOrLoader1, ModuleOrLoader2>::
+    set_disjunction_1(ModuleOrLoader1* module)
+    {
+      this->m_disjunction_1 = module;
+      this->m_disjunction_2 = NULL;
+    }
+
+    template <class ModuleOrLoader1, class ModuleOrLoader2>
     ModuleOrLoader2*&
     T_Module_disjunction<ModuleOrLoader1, ModuleOrLoader2>::
     get_disjunction_2(void)
     {
       return this->m_disjunction_2;
+    }
+
+    template <class ModuleOrLoader1, class ModuleOrLoader2>
+    void
+    T_Module_disjunction<ModuleOrLoader1, ModuleOrLoader2>::
+    set_disjunction_2(ModuleOrLoader2* module)
+    {
+      this->m_disjunction_2 = module;
+      this->m_disjunction_1 = NULL;
     }
 
     template <class ModuleOrLoader1, class ModuleOrLoader2>

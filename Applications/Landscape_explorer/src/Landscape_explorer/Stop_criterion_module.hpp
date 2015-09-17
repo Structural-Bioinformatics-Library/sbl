@@ -34,8 +34,6 @@
 
 #include <boost/serialization/nvp.hpp>
 
-#include <SBL/Models/Sample_manipulators.hpp>
-
 #include <boost/random.hpp>
 
 #include <boost/generator_iterator.hpp>
@@ -57,8 +55,10 @@ namespace SBL
       {
 	STOP_CRITERION_NUMBER_OF_SAMPLES,
 	STOP_CRITERION_CHECK_POINTS,
+#ifdef LANDSCAPE_EXPLORER_WITH_QUENCH
 	STOP_CRITERION_CHECK_POINTS_QUENCHED,
-	STOP_CRITERION_CONNECTED_TREE
+#endif
+	STOP_CRITERION_CONNECTED
       };
   }
 
@@ -74,10 +74,12 @@ namespace std
       stop_mode = SBL::Modules::STOP_CRITERION_NUMBER_OF_SAMPLES;
     else if(s.compare("check-points") == 0)
       stop_mode = SBL::Modules::STOP_CRITERION_CHECK_POINTS;
+#ifdef LANDSCAPE_EXPLORER_WITH_QUENCH
     else if(s.compare("quenched") == 0)
       stop_mode = SBL::Modules::STOP_CRITERION_CHECK_POINTS_QUENCHED;
+#endif
     else if(s.compare("connected") == 0)
-      stop_mode = SBL::Modules::STOP_CRITERION_CONNECTED_TREE;
+      stop_mode = SBL::Modules::STOP_CRITERION_CONNECTED;
     else
       {
         assert(false);
@@ -90,8 +92,10 @@ namespace std
       {
       case SBL::Modules::STOP_CRITERION_NUMBER_OF_SAMPLES : out << "nb-samples"; break;
       case SBL::Modules::STOP_CRITERION_CHECK_POINTS : out << "check-points"; break;
+#ifdef LANDSCAPE_EXPLORER_WITH_QUENCH
       case SBL::Modules::STOP_CRITERION_CHECK_POINTS_QUENCHED : out << "quenched"; break;
-      case SBL::Modules::STOP_CRITERION_CONNECTED_TREE : out << "connected"; break;
+#endif
+      case SBL::Modules::STOP_CRITERION_CONNECTED : out << "connected"; break;
       default : assert(false);
       }
     return out;
@@ -118,20 +122,21 @@ namespace SBL
 
     public:
 
-      typedef T_Stop_criterion_module<ModuleTraits>      Self;
+      typedef T_Stop_criterion_module<ModuleTraits>                   Self;
       
-      typedef SBL::Modules::Module_base                   Base;
-
-      typedef typename ModuleTraits::Landscape_exploration_traits   Landscape_exploration_traits;
-      typedef typename Landscape_exploration_traits::Representation Landscape_exploration;
-
-      typedef typename ModuleTraits::FT                   FT;
-
-      typedef typename ModuleTraits::EL_sample_rep        EL_sample_rep;
+      typedef SBL::Modules::Module_base                                Base;
       
-      typedef typename ModuleTraits::Is_lower_sample      Is_lower_sample;
+      typedef typename ModuleTraits::Sampled_landscape_data_structure  Sampled_landscape_data_structure;
 
-      typedef std::set<EL_sample_rep, Is_lower_sample>    EL_sample_set;
+      typedef typename Sampled_landscape_data_structure::EL_sample_rep EL_sample_rep;
+      
+      typedef typename ModuleTraits::FT                                FT;
+
+      typedef typename ModuleTraits::EL_sample_type                    EL_sample_type;
+      
+      typedef typename ModuleTraits::Is_lower_sample                   Is_lower_sample;
+
+      typedef std::set<EL_sample_type*, Is_lower_sample>               EL_sample_set;
 
       //Attributes
 
@@ -154,7 +159,7 @@ namespace SBL
 
       //Input
       
-      Landscape_exploration*      m_landscape;
+      Sampled_landscape_data_structure* m_landscape;
 
       //Output
 
@@ -173,7 +178,9 @@ namespace SBL
 
     public:
 
-      inline Landscape_exploration*& get_landscape_exploration(void);
+      inline Sampled_landscape_data_structure*& get_sampled_landscape(void);
+
+      inline bool has_to_stop(void)const;
 
       //! @}
       //! \name Mandatory Requirements
@@ -226,9 +233,10 @@ namespace SBL
 
       inline bool is_stoping_by_check_points(void);
 
+#ifdef LANDSCAPE_EXPLORER_WITH_QUENCH
       inline bool is_stoping_by_check_points_quenched(void);
-
-      inline bool is_stoping_by_connected_tree(void);
+#endif
+      inline bool is_stoping_by_connected(void);
 
 
       //! @}
@@ -270,11 +278,18 @@ namespace SBL
     }
 
     template <class ModuleTraits>
-    typename T_Stop_criterion_module<ModuleTraits>::Landscape_exploration*&
+    typename T_Stop_criterion_module<ModuleTraits>::Sampled_landscape_data_structure*&
     T_Stop_criterion_module<ModuleTraits>::
-    get_landscape_exploration(void)
+    get_sampled_landscape(void)
     {
       return this->m_landscape;
+    }
+    template <class ModuleTraits>
+    bool
+    T_Stop_criterion_module<ModuleTraits>::
+    has_to_stop(void)const
+    {
+      return this->m_has_to_stop;
     }
 
     template <class ModuleTraits>
@@ -286,8 +301,10 @@ namespace SBL
 	{
 	case STOP_CRITERION_NUMBER_OF_SAMPLES : this->m_has_to_stop = this->is_stoping_by_nb_samples(); break;
         case STOP_CRITERION_CHECK_POINTS : this->m_has_to_stop = this->is_stoping_by_check_points(); break;
-        case STOP_CRITERION_CHECK_POINTS_QUENCHED : this->m_has_to_stop = this->is_stoping_by_check_points_quenched(); break;
-        case STOP_CRITERION_CONNECTED_TREE : this->m_has_to_stop = this->is_stoping_by_connected_tree(); break;
+#ifdef LANDSCAPE_EXPLORER_WITH_QUENCH
+        case STOP_CRITERION_CHECK_POINTS_QUENCHED : this->m_has_to_stop = this->is_stoping_by_check_points_quenched(); break;	  
+#endif
+        case STOP_CRITERION_CONNECTED : this->m_has_to_stop = this->is_stoping_by_connected(); break;
 	default: assert(false);
 	}
 
@@ -325,7 +342,7 @@ namespace SBL
       boost::program_options::options_description options("Stop Criterion");
 
       options.add_options()
-	("stop-mode", boost::program_options::value<Stop_criterion_mode>(&Self::s_stop_mode)->default_value(STOP_CRITERION_NUMBER_OF_SAMPLES), "Stop mode (default is by number of samples).")
+	("stop-mode", boost::program_options::value<Stop_criterion_mode>(&Self::s_stop_mode)->default_value(STOP_CRITERION_NUMBER_OF_SAMPLES), "Stop mode:\n   -- nb-samples\n   -- check-points\n   -- quenched\n   -- connected")
         ("nb-samples", boost::program_options::value<unsigned>(&Self::s_nb_samples)->default_value(100), "If the mode is set, number of samples for stoping the algorithm.")
         ("check-points", boost::program_options::value<std::string>(&Self::s_check_points_filename), "If the mode is set, file listingthe check points to visit before stoping the algorithm.");
 
@@ -371,8 +388,7 @@ namespace SBL
       std::ifstream in(Self::s_check_points_filename.c_str());
       while(!in.eof())
 	{
-	  EL_sample_rep s;
-	  
+	  EL_sample_type* s;
 	  this->m_check_points.insert(s);
 	}
       in.close();
@@ -383,7 +399,7 @@ namespace SBL
     T_Stop_criterion_module<ModuleTraits>::
     is_stoping_by_nb_samples(void)
     {
-      return Landscape_exploration_traits::get_number_of_samples(*this->m_landscape) >= Self::s_nb_samples;
+      return this->m_landscape->get_number_of_samples() >= Self::s_nb_samples;
     }
 
     template <class ModuleTraits>
@@ -393,28 +409,34 @@ namespace SBL
     {
       if(this->m_check_points.empty())
 	this->load_check_points();
-      EL_sample_rep s = Landscape_exploration_traits::get_last_sample(*this->m_landscape);
+      EL_sample_type* s = this->m_landscape->get_sample(this->m_landscape->get_last_sample());
       if(this->m_check_points.find(s) != this->m_check_points.end())
 	this->m_check_points.erase(s);
       return this->m_check_points.empty();
     }
 
+#ifdef LANDSCAPE_EXPLORER_WITH_QUENCH
     template <class ModuleTraits>
     bool
     T_Stop_criterion_module<ModuleTraits>::
     is_stoping_by_check_points_quenched(void)
     {
-      //if not loaded, load the points
-      return true;
+      if(this->m_check_points.empty())
+	this->load_check_points();
+      EL_sample_type* s = this->m_landscape->get_quenched_sample(this->m_landscape->get_last_sample());
+      if(this->m_check_points.find(s) != this->m_check_points.end())
+	this->m_check_points.erase(s);
+      return this->m_check_points.empty();
     }
+#endif
 
     template <class ModuleTraits>
     bool
     T_Stop_criterion_module<ModuleTraits>::
-    is_stoping_by_connected_tree(void)
+    is_stoping_by_connected(void)
     {
-      //see corresponding code
-      return true;
+      //only use when multi-init, otherwise it is always connected
+      return this->m_landscape->is_connected();
     }
 
 
