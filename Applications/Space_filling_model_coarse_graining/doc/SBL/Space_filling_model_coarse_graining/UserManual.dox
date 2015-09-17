@@ -499,7 +499,7 @@ Compute:
 
 -- the balls in \sbl_eql{\calC} defining the covering of \sbl_eql{\domainO}, as specified by lemma ???
 
-\todo is there a refereznce to the covering lemma ?
+Is there a refereznce to the covering lemma ?
 
 // Inner approximation
 
@@ -507,8 +507,6 @@ Compute:
 using the greedy algorithm from section  \ref sec-ballcovor-algos-inner
 
 // Optional: connectivity enforcement
-
-\todo is there any section for enforcing the connectivity ?
 
 -- Add balls from \sbl_eql{\calC \backslash \calS} to enforce the
 connectivity of \sbl_eql{\domainS}, as explained in section ???
