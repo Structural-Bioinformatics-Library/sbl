@@ -235,9 +235,9 @@ class New_release_maker:
 parser = OptionParser()
 parser.add_option("--print", dest="printing", action="store_true", help="Just print the commands")
 parser.add_option("-d", dest="directory", type="string", default="SBL_DIR", help="Root directory for the sbl (default is SBL_DIR)")
-parser.add_option("-r", dest="release", type="string", default="all", help="Run a new release (if a file is given, includes only the applications in the file)")
-parser.add_option("-p", dest="packages", type="string", default="", help="Add new packages listed in the input file to the release")
-parser.add_option("-m", dest="modifications", type="string", default="", help="Modify the packages listed in the input file in the release")
+parser.add_option("-r", dest="release", type="string", help="Run a new release (if a file is given, includes only the applications in the file)")
+parser.add_option("-p", dest="packages", type="string", help="Add new packages listed in the input file to the release")
+parser.add_option("-m", dest="modifications", type="string", help="Modify the packages listed in the input file in the release")
 parser.add_option("-v", dest="verbose", action="store_true", help="Each command is also printed")
 
 
