@@ -208,9 +208,7 @@ class New_release_maker:
         fp = open(filename, 'r')
         for line in fp:
             rem_package = re.search(r'([^\s]+)\s*\n', line)
-            if rem_package and  os.path.isdir("%s/%s" % (self.get_sbl_dir(), rem_package.group(1))):
-                if rem_package.group(1) not in packages:
-                    packages.add(rem_package.group(1))
+            packages.add(rem_package.group(1))
         fp.close()
         print("Packages to add: ", packages)
         self.run(packages, 'p')
