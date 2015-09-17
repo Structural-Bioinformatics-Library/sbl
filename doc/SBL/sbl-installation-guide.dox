@@ -142,7 +142,7 @@ Since the \SBL library is generic, it is possible to use it without
 any installation by cloning the read-only git repository:
 
 \verbatim
-> git clone git+ssh://sbl.inria.fr//sbl
+> git clone git://sbl.inria.fr:/git/sbl.git
 \endverbatim
 
 Then add the environment variable SBL_DIR pointing to your cloned sbl
@@ -168,7 +168,7 @@ the following installation requires root privileges: if you do not have
 available, and can be cloned as follows :
 
 \verbatim
-> git clone git+ssh://sbl.inria.fr//sbl
+> git clone git://sbl.inria.fr:/git/sbl.git
 \endverbatim
 
 \li 2) creating the build directory. Once the clone has been created,
