@@ -116,13 +116,17 @@ class License_header_maker:
         print("LGPL:\n")
         for f in lgpls:
             print("  -- %s" % f)
-                                                                          
+        print("Total: %d" % len(lgpls))
+
         print("\nGPL:\n")     
         for f in gpls:
             print("  -- %s" % f)                                                                     
+        print("Total: %d" % len(gpls))
+
         print("\nOther license:\n")
         for f in other_licenses:
             print("  -- %s" % f)
+        print("Total: %d" % len(other_licenses))
 
 # main
 #i################################################################################
