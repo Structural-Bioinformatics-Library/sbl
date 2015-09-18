@@ -28,5 +28,5 @@ slider:
   - image: /images/sbl-architecture.jpg
   - image: /images/sbl-logo-space-filling-models.png
   - image: /images/sbl-logo-large-assemblies.png
-  - image: /images/sbl-logo-conformational-analysis.jpg
+  - image: /images/sbl-logo-conformational-analysis.png
 ---

@@ -20,7 +20,7 @@ This method allows one to work with the SBL without any installation, and is esp
 
 To clone the repository from this server, run the following command:
 
-**> git clone git+ssh://sbl.inria.fr/git/sbl.git**
+**> git clone git://sbl.inria.fr/git/sbl.git**
 
 In order to compile the applications, one must set the environment variable SBL_DIR to the path  
 of the local repository hosting the library.
