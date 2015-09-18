@@ -56,16 +56,20 @@ class License_header_maker:
         else:
             return os.environ.get(name)
 
-    def __get_cgal_file_root__(self, relative_filepath):
+    def __get_file_root__(self, relative_filepath):
         if os.path.isfile("/usr/include/%s" % relative_filepath):
             return "/usr/include"
         elif os.path.isfile("/usr/local/include/%s" % relative_filepath):
             return "/usr/local/include"
         elif os.path.isfile("/opt/local/include/%s" % relative_filepath):
             return "/opt/local/include"
-        elif self.__getenv__("CGAL_DIR") not in "NULL":
+        elif re.search(r'^CGAL/', relative_filepath) and self.__getenv__("CGAL_DIR") not in "NULL":
             return "%s/include" % (self.__getenv__("CGAL_DIR"))
-            
+        elif re.search(r'^boost/', relative_filepath) and self.__getenv__("BOOST_ROOT_DIR") not in "NULL":
+            return "%s/include" % (self.__getenv__("BOOST_ROOT_DIR"))
+        else:
+            return "NULL"
+
     def __get_max_filepath_length__(self, files):
 
         maximum = 0
@@ -94,36 +98,91 @@ class License_header_maker:
         roots = []
         files = []
         for f in sorted_files:
-            rem_cgal = re.search(r'^CGAL', f)
-            if rem_cgal:
-                roots.append(self.__get_cgal_file_root__(f))
+            rem_sbl = re.search(r'^SBL', f)
+            if not rem_sbl:
+                roots.append(self.__get_file_root__(f))
                 files.append(f)
 
         #For each found file, look for its license
         lgpls = []
         gpls = []
+        bsls = []
+        mpls = []
+        fbsds = []
+        apples = []
         other_licenses = []
         authors = {}
         max_filepath_length = self.__get_max_filepath_length__(files)
         i = 0
         for i in range(len(files)):
+            if roots[i] in "NULL":
+                continue
             fp = open("%s/%s" % (roots[i], files[i]), "r")
             found = False
+            found_partially = False
             for line in fp:
+                if found_partially:
+                    if rem_bsl_2 and re.search(r'License', line):
+                        bsls.append(files[i])
+                        found = True
+                        found_partially = False
+                    if rem_bsl_3 and re.search(r'Software\ License', line):
+                        bsls.append(files[i])
+                        found = True
+                        found_partially = False
+                    if rem_mpl_2 and re.search(r'License', line):
+                        mpls.append(files[i])
+                        found =True
+                        found_partially= False
+                    if rem_mpl_3 and re.search(r'Public\ License', line):
+                        mpls.append(files[i])
+                        found =True
+                        found_partially= False
+                    continue
+
                 rem_authors = re.search(r'Author\(s\)\s*:\s*(.*)', line)
+                rem_copyrights = re.search(r'Copyright\s*(.*)', line)
                 rem_lgpl = re.search(r'Lesser\ General\ Public\ License', line)
                 rem_gpl = re.search(r'General\ Public\ License', line)
+                rem_bsl = re.search(r'Boost\ Software\ License', line)
+                rem_bsl_2 = re.search(r'Boost\ Software\ *$', line)
+                rem_bsl_3 = re.search(r'Boost\ *$', line)
+                rem_mpl = re.search(r'Mozilla\ Public\ License', line)
+                rem_mpl_2 = re.search(r'Mozilla\ Public\ *$', line)
+                rem_mpl_3 = re.search(r'Mozilla\ *$', line)
+                rem_fbsd = re.search(r'FreeBSD', line)
+                rem_apple = re.search(r'APPLE_LICENSE_HEADER_START', line)
+
                 if rem_authors:
                     if files[i] not in authors.keys():
                         authors[files[i]] = [rem_authors.group(1)]
                     else:
                         authors[files[i]].append(rem_authors.group(1))
+                if rem_copyrights:
+                    if files[i] not in authors.keys():
+                        authors[files[i]] = [rem_copyrights.group(1)]
+                    else:
+                        authors[files[i]].append(rem_copyrights.group(1))
                 if rem_lgpl:
                     lgpls.append(files[i])
+                    found = True
+                elif rem_apple:
+                    apples.append(files[i])
                     found = True
                 elif rem_gpl:
                     gpls.append(files[i])
                     found = True
+                elif rem_bsl:
+                    bsls.append(files[i])
+                    found = True
+                elif rem_fbsd:
+                    fbsds.append(files[i])
+                    found = True
+                elif rem_mpl:
+                    mpls.append(files[i])
+                    found = True
+                elif rem_bsl_3 or rem_bsl_2 or rem_mpl_2 or rem_mpl_3:
+                    found_partially = True
             fp.close()
             if not found:
                 other_licenses.append(files[i])
@@ -156,7 +215,63 @@ class License_header_maker:
             print(str)
         print("Total: %d" % len(gpls))
 
-        print("\nOther license:\n")
+        print("\nFree BSD:\n")
+        for f in fbsds:
+            str = " -- %s" % f
+            for i in range(max_filepath_length + 2 - len(f)):
+                str += " "
+
+            if f in authors.keys():
+                for auth in authors[f]:
+                    str+= "%s " % auth
+            else:
+                str += "no author found"
+            print(str)
+        print("Total: %d" % len(fbsds))
+
+        print("\nApple Public Source License:\n")
+        for f in apples:
+            str = " -- %s" % f
+            for i in range(max_filepath_length + 2 - len(f)):
+                str += " "
+
+            if f in authors.keys():
+                for auth in authors[f]:
+                    str+= "%s " % auth
+            else:
+                str += "no author found"
+            print(str)
+        print("Total: %d" % len(apples))
+
+        print("\nBoost Software License:\n")
+        for f in bsls:
+            str = " -- %s" % f
+            for i in range(max_filepath_length + 2 - len(f)):
+                str += " "
+
+            if f in authors.keys():
+                for auth in authors[f]:
+                    str+= "%s " % auth
+            else:
+                str += "no author found"
+            print(str)
+        print("Total: %d" % len(bsls))
+
+        print("\nMozilla Public License:\n")
+        for f in mpls:
+            str = " -- %s" % f
+            for i in range(max_filepath_length + 2 - len(f)):
+                str += " "
+
+            if f in authors.keys():
+                for auth in authors[f]:
+                    str+= "%s " % auth
+            else:
+                str += "no author found"
+            print(str)
+        print("Total: %d" % len(mpls))
+
+        print("\nNot found license:\n")
         for f in other_licenses:
             str = " -- %s" % f
             for i in range(max_filepath_length + 2 - len(f)):
