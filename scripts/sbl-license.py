@@ -56,16 +56,23 @@ class License_header_maker:
         else:
             return os.environ.get(name)
 
-    def __get_cgal_file__(self, relative_filepath):
+    def __get_cgal_file_root__(self, relative_filepath):
         if os.path.isfile("/usr/include/%s" % relative_filepath):
-            return "/usr/include/%s" % relative_filepath
+            return "/usr/include"
         elif os.path.isfile("/usr/local/include/%s" % relative_filepath):
-            return "/usr/local/include/%s" % relative_filepath
+            return "/usr/local/include"
         elif os.path.isfile("/opt/local/include/%s" % relative_filepath):
-            return "/opt/local/include/%s" % relative_filepath
+            return "/opt/local/include"
         elif self.__getenv__("CGAL_DIR") not in "NULL":
-            return "%s/include/%s" % (self.__getenv__("CGAL_DIR"), relative_filepath)
+            return "%s/include" % (self.__getenv__("CGAL_DIR"))
             
+    def __get_max_filepath_length__(self, files):
+
+        maximum = 0
+        for f in files:
+            if len(f) > maximum:
+                maximum = len(f)
+        return maximum
 
     def list_licenses_of_dependencies(self, directory):
 
@@ -83,49 +90,84 @@ class License_header_maker:
         fp.close()
 
         #Process for the different includes and turn them into path to files
+        sorted_files = sorted(set(include_files))
+        roots = []
         files = []
-        for f in include_files:
+        for f in sorted_files:
             rem_cgal = re.search(r'^CGAL', f)
             if rem_cgal:
-                files.append(self.__get_cgal_file__(f))
-        files = sorted(set(files))
+                roots.append(self.__get_cgal_file_root__(f))
+                files.append(f)
 
         #For each found file, look for its license
         lgpls = []
         gpls = []
         other_licenses = []
-        for f in files:
-            fp = open(f, "r")
+        authors = {}
+        max_filepath_length = self.__get_max_filepath_length__(files)
+        i = 0
+        for i in range(len(files)):
+            fp = open("%s/%s" % (roots[i], files[i]), "r")
             found = False
             for line in fp:
+                rem_authors = re.search(r'Author\(s\)\s*:\s*(.*)', line)
                 rem_lgpl = re.search(r'Lesser\ General\ Public\ License', line)
                 rem_gpl = re.search(r'General\ Public\ License', line)
+                if rem_authors:
+                    if files[i] not in authors.keys():
+                        authors[files[i]] = [rem_authors.group(1)]
+                    else:
+                        authors[files[i]].append(rem_authors.group(1))
                 if rem_lgpl:
-                    lgpls.append(f)
+                    lgpls.append(files[i])
                     found = True
                 elif rem_gpl:
-                    gpls.append(f)
+                    gpls.append(files[i])
                     found = True
-                if found:
-                    break
             fp.close()
             if not found:
-                other_licenses.append(f)
+                other_licenses.append(files[i])
 
         #Print for each type of license the corresponding files:
         print("LGPL:\n")
         for f in lgpls:
-            print("  -- %s" % f)
+            str = " -- %s" % f
+            for i in range(max_filepath_length + 2 - len(f)):
+                str += " "
+            if f in authors.keys():
+                for auth in authors[f]:
+                    str += "%s " % auth
+            else:
+                str += "no author found"
+            print(str)
         print("Total: %d" % len(lgpls))
 
         print("\nGPL:\n")     
         for f in gpls:
-            print("  -- %s" % f)                                                                     
+            str = " -- %s" % f
+            for i in range(max_filepath_length + 2 - len(f)):
+                str += " "
+
+            if f in authors.keys():
+                for auth in authors[f]:
+                    str+= "%s " % auth
+            else:
+                str += "no author found"
+            print(str)
         print("Total: %d" % len(gpls))
 
         print("\nOther license:\n")
         for f in other_licenses:
-            print("  -- %s" % f)
+            str = " -- %s" % f
+            for i in range(max_filepath_length + 2 - len(f)):
+                str += " "
+
+            if f in authors.keys():
+                for auth in authors[f]:
+                    str+= "%s " % auth
+            else:
+                str += "no author found"
+            print(str)
         print("Total: %d" % len(other_licenses))
 
 # main
