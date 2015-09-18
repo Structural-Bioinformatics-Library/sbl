@@ -70,7 +70,7 @@ class License_header_maker:
     def list_licenses_of_dependencies(self, directory):
 
         #Look for global includes
-        cmd = "grep -R '#include <.*>' %s -h --include=\"*hpp\" > all_dependencies.txt" % directory
+        cmd = "grep -R '#include <.*>' %s -h --include=\"*hpp\" --include=\"*cpp\"> all_dependencies.txt;" % directory
         os.system(cmd)
 
         #Store global includes in a list and sort them
