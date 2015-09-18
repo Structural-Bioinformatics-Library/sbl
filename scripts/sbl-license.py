@@ -50,17 +50,93 @@ class License_header_maker:
         
         print "Adding headers on %d files" % i
 
+    def __getenv__(self, name):
+        if not(name in os.environ.keys()):
+            return "NULL"
+        else:
+            return os.environ.get(name)
+
+    def __get_cgal_file__(self, relative_filepath):
+        if os.path.isfile("/usr/include/%s" % relative_filepath):
+            return "/usr/include/%s" % relative_filepath
+        elif os.path.isfile("/usr/local/include/%s" % relative_filepath):
+            return "/usr/local/include/%s" % relative_filepath
+        elif os.path.isfile("/opt/local/include/%s" % relative_filepath):
+            return "/opt/local/include/%s" % relative_filepath
+        elif self.__getenv__("CGAL_DIR") not in "NULL":
+            return "%s/include/%s" % (self.__getenv__("CGAL_DIR"), relative_filepath)
+            
+
+    def list_licenses_of_dependencies(self, directory):
+
+        #Look for global includes
+        cmd = "grep -R '#include <.*>' %s -h --include=\"*hpp\" > all_dependencies.txt" % directory
+        os.system(cmd)
+
+        #Store global includes in a list and sort them
+        fp = open("all_dependencies.txt", "r")
+        include_files = []
+        for line in fp:
+            rem_include = re.search(r'#include <(.*)>', line)
+            if rem_include:
+                include_files.append(rem_include.group(1))
+        fp.close()
+
+        #Process for the different includes and turn them into path to files
+        files = []
+        for f in include_files:
+            rem_cgal = re.search(r'^CGAL', f)
+            if rem_cgal:
+                files.append(self.__get_cgal_file__(f))
+        files = sorted(set(files))
+
+        #For each found file, look for its license
+        lgpls = []
+        gpls = []
+        other_licenses = []
+        for f in files:
+            fp = open(f, "r")
+            found = False
+            for line in fp:
+                rem_lgpl = re.search(r'Lesser\ General\ Public\ License', line)
+                rem_gpl = re.search(r'General\ Public\ License', line)
+                if rem_lgpl:
+                    lgpls.append(f)
+                    found = True
+                elif rem_gpl:
+                    gpls.append(f)
+                    found = True
+                if found:
+                    break
+            fp.close()
+            if not found:
+                other_licenses.append(f)
+
+        #Print for each type of license the corresponding files:
+        print("LGPL:\n")
+        for f in lgpls:
+            print("  -- %s" % f)
+                                                                          
+        print("\nGPL:\n")     
+        for f in gpls:
+            print("  -- %s" % f)                                                                     
+        print("\nOther license:\n")
+        for f in other_licenses:
+            print("  -- %s" % f)
+
 # main
 #i################################################################################
 
 parser = OptionParser()
 parser.add_option("-l", dest="license_header", type="string", help="Path to the license header")
-parser.add_option("-d", dest="directory", type="string", default="", help="Directory to visit recursevely for adding the headers")
+parser.add_option("-d", dest="directory", type="string", help="Directory to visit recursevely for adding the headers")
+parser.add_option("-L", dest="list", type="string", help="List the licenses of dependencies of files in a given directory")
 
 (options, args) = parser.parse_args()
 
 if options.license_header and options.directory:
     License_header_maker().make_license_header_for_folder(options.license_header, options.directory)
-
+if options.list:
+    License_header_maker().list_licenses_of_dependencies(options.list)
 
 
