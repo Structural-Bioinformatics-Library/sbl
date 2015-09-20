@@ -76,6 +76,8 @@ namespace SBL
       
       typedef typename ModuleTraits::Sampled_landscape_data_structure  Sampled_landscape_data_structure;
       
+      typedef typename ModuleTraits::Sample_selector                   Sample_selector;
+
       typedef typename Sampled_landscape_data_structure::EL_sample_rep EL_sample_rep;
       
       typedef typename ModuleTraits::EL_sample_type                    EL_sample_type;
@@ -91,11 +93,13 @@ namespace SBL
       
       Sampled_landscape_data_structure* m_landscape;
       
-      EL_sample_type*                   m_generated_sample;
-
       //Output
 
       EL_sample_rep                     m_selected_sample;
+
+      //Internal
+
+      Sample_selector                   m_sample_selector;
 
     public:
 
@@ -113,8 +117,6 @@ namespace SBL
       inline Landscape_explorer_parameters*& get_landscape_explorer_parameters(void);
 
       inline Sampled_landscape_data_structure*& get_sampled_landscape(void);
-
-      inline EL_sample_type*& get_generated_sample(void);
 
       inline EL_sample_rep& get_selected_sample(void);
       
@@ -141,6 +143,15 @@ namespace SBL
       //! @{
 
     public:
+
+      ///! \copydoc SBL::Module_base::add_options
+      inline boost::program_options::options_description add_options(void)const;
+
+      //! \copydoc SBL::Modules::Module_base::check_options
+      inline bool check_options(std::string& message)const;
+
+      //! \copydoc SBL::Modules::Module_base::get_output_prefix
+      inline std::string get_output_prefix(void)const;
       
       //! \copydoc SBL::Modules::Module_base::report
       inline void report(const std::string& prefix);
@@ -159,8 +170,8 @@ namespace SBL
 	: Base(),
 	  m_parameters(NULL),
 	  m_landscape(NULL),
-	  m_generated_sample(),
-	  m_selected_sample()
+	  m_selected_sample(),
+	  m_sample_selector()
       {
       }
 
@@ -169,8 +180,8 @@ namespace SBL
       : Base(other),
 	m_parameters(other.m_parameters),
 	m_landscape(other.m_landscape),
-	m_generated_sample(other.m_generated_sample),
-	m_selected_sample()
+	m_selected_sample(),
+	m_sample_selector()
     {
     }
 
@@ -191,14 +202,6 @@ namespace SBL
     }
 
     template <class ModuleTraits>
-    typename T_Sample_selector_module<ModuleTraits>::EL_sample_type*&
-    T_Sample_selector_module<ModuleTraits>::
-    get_generated_sample(void)
-    {
-      return this->m_generated_sample;
-    }
-
-    template <class ModuleTraits>
     typename T_Sample_selector_module<ModuleTraits>::EL_sample_rep&
     T_Sample_selector_module<ModuleTraits>::
     get_selected_sample(void)
@@ -212,7 +215,7 @@ namespace SBL
     T_Sample_selector_module<ModuleTraits>::
     run(bool verbose, std::ostream& out)
     {
-      this->m_selected_sample = this->m_landscape->select_sample(*this->m_parameters, this->m_generated_sample);
+      this->m_selected_sample = this->m_sample_selector(*this->m_landscape, *this->m_parameters);
     }
 
     template <class ModuleTraits>
@@ -237,6 +240,32 @@ namespace SBL
     get_name(void)const
     {
       return "Landscape_explorer";
+    }
+
+    template <class ModuleTraits>
+    boost::program_options::options_description
+    T_Sample_selector_module<ModuleTraits>::
+    add_options(void)const
+    {
+      boost::program_options::options_description options("Sample Selector");
+      options.add(this->m_sample_selector.get_options());
+      return options;
+    }
+
+    template <class ModuleTraits>
+    bool
+    T_Sample_selector_module<ModuleTraits>::
+    check_options(std::string& message)const
+    {
+      return true;
+    }
+
+    template <class ModuleTraits>
+    std::string
+    T_Sample_selector_module<ModuleTraits>::
+    get_output_prefix(void)const
+    {
+      return "";
     }
     
     template <class ModuleTraits>
