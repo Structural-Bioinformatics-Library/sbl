@@ -30,7 +30,7 @@ public:
 
   typedef K::FT FT;
 
-  typedef T_Landscape_explorer_parameters_default Landscape_explorer_parameters;
+  typedef T_Landscape_explorer_parameters_default<FT> Landscape_explorer_parameters;
 
   //typedef T_Euclidean_distance<EL_sample_type, FT>    Distance;
   typedef T_Lrmsd_distance<EL_sample_type, FT>        Distance;
