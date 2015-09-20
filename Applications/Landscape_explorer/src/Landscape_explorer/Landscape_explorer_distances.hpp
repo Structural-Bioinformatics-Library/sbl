@@ -1,7 +1,7 @@
 //Geometry
 #include <CGAL/Cartesian_d.h>
 #include <CGAL/Cartesian.h>
-#include <SBL/CSB/Least_rmsd_cartesian.hpp>
+#include <SBL/CSB/Least_RMSD_cartesian.hpp>
 
 template <class EL_sample_type, class NumberType>
 class T_Euclidean_distance
