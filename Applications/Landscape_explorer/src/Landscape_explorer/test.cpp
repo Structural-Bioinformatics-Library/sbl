@@ -18,8 +18,7 @@
 class Traits
 {
 public:
-  typedef double                                      FT;
-  typedef CGAL::Cartesian_d<FT>                       K;
+  typedef CGAL::Cartesian_d<double>                   K;
   typedef T_BLN_conformation<K>                       Sample_type;
   typedef SBL::Models::T_Elevated_sample<Sample_type> EL_sample_type;
 
@@ -30,6 +29,8 @@ public:
     typedef std::vector<EL_sample_type*> Samples_container;
 
     typedef unsigned                     EL_sample_rep;
+
+    typedef K::FT                        FT;
 
     Samples_container samples;
     
@@ -81,6 +82,7 @@ public:
     }
   };
 
+  typedef K::FT FT;
   class Landscape_explorer_parameters
   {
   private:
