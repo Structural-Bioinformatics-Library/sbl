@@ -123,6 +123,7 @@ public:
 
   class Distance
   {
+  public:
     FT operator()(EL_sample_type* s_1, EL_sample_type* s_2)
     {
       return 0;
