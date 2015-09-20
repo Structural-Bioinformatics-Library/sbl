@@ -253,14 +253,14 @@ namespace SBL
     T_Sample_extender_for_molecules<LandscapeExplorerDataStructure, LandscapeExplorerParameters, Distance>::
     get_moveset_global(LandscapeExplorerDataStructure& landscape, LandscapeExplorerParameters& parameters, EL_sample_rep s)
     {
-      FT p_arr[landscape.get_sample(p)->dimension()];
+      FT p_arr[landscape.get_sample(s)->dimension()];
       std::vector<FT> coords;
 
       //transform coords in appropriate format in order to perform uniform displace                                                     
       for(unsigned i = 0; i < landscape.get_sample(s)->dimension(); i++)
 	p_arr[i] = (*landscape.get_sample(s))[i];
 
-      this->m_mc_toolbox.uniform_displace_on_sphere(parameters.get_displace_delta(landscape), p_arr, landscape.get_sample(p)->dimension());
+      this->m_mc_toolbox.uniform_displace_on_sphere(parameters.get_displace_delta(landscape), p_arr, landscape.get_sample(s)->dimension());
       //reconvert to match constructor of point_d                                                                                     
       for(unsigned i = 0; i < landscape.get_sample(s)->dimension(); i++)
 	coords.push_back(p_arr[i])
