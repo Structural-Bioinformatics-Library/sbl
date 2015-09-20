@@ -27,6 +27,8 @@ public:
 
   typedef Sampled_landscape_data_structure::EL_sample_rep  EL_sample_rep;
 
+  typedef Sampled_landscape_data_structure::Sample_selector Sample_selector;
+
   typedef K::FT FT;
   class Landscape_explorer_parameters
   {
