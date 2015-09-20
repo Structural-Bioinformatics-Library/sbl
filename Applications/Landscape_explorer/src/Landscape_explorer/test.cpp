@@ -20,11 +20,12 @@ class Traits
 public:
   typedef CGAL::Cartesian_d<double>                   K;
   typedef T_BLN_conformation<K>                       Sample_type;
-  typedef SBL::Models::T_Elevated_sample<Sample_type> EL_sample_type;
 
   class Sampled_landscape_data_structure
   {
   public:
+
+    typedef SBL::Models::T_Elevated_sample<Sample_type> EL_sample_type;
 
     typedef std::vector<EL_sample_type*> Samples_container;
 
@@ -66,6 +67,8 @@ public:
       return this->get_sample(s);
     }
   };
+
+  typedef Sampled_landscape_data_structure::EL_sample_type EL_sample_type;
 
   typedef Sampled_landscape_data_structure::EL_sample_rep  EL_sample_rep;
 
@@ -113,7 +116,7 @@ public:
     }
     inline void set_displace_delta(Sampled_landscape_data_structure& landscape, const FT& displace_delta)
     {
-      this->displace_delta = displace_dselta;
+      this->displace_delta = displace_delta;
     }
 
   };
