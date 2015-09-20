@@ -263,9 +263,9 @@ namespace SBL
       this->m_mc_toolbox.uniform_displace_on_sphere(parameters.get_displace_delta(landscape), p_arr, landscape.get_sample(s)->dimension());
       //reconvert to match constructor of point_d                                                                                     
       for(unsigned i = 0; i < landscape.get_sample(s)->dimension(); i++)
-	coords.push_back(p_arr[i])
+	coords.push_back(p_arr[i]);
 
-	  this->m_extended_samples.push_back(new EL_sample_type(interpolated.dimension(), interpolated.cartesian_begin(), interpolated.cartesian_end()));
+      this->m_extended_samples.push_back(new EL_sample_type(interpolated.dimension(), interpolated.cartesian_begin(), interpolated.cartesian_end()));
       return this->m_extended_samples.back();
     }
 
