@@ -6,6 +6,7 @@
 #include <SBL/Models/Sample_manipulators.hpp>
 #include <SBL/Modules/Module_based_workflow.hpp>
 #include "Sample_selector_module.hpp"
+#include "Sample_extender_for_molecules.hpp"
 #include "Sample_extender_module.hpp"
 #include "Acceptance_test_module.hpp"
 #include "Stop_criterion_module.hpp"
@@ -85,6 +86,7 @@ public:
   private:
     FT            temperature;
     FT            lambda_Tmf;
+    FT            displace_delta;
   public:
     
     inline const FT& get_temperature(Sampled_landscape_data_structure& landscape)const
@@ -103,7 +105,20 @@ public:
     {
       this->lambda_Tmf = lambda_Tmf;
     }
+    inline const FT& get_displace_delta(Sampled_landscape_data_structure& landscape)const
+    {
+      return this->displace_delta;
+    }
+    inline void set_displace_delta(Sampled_landscape_data_structure& landscape, const FT& displace_delta)
+    {
+      this->displace_delta = displace_delta;
+    }
+
   };
+
+  typedef SBL::Models::T_Sample_extender_for_molecules<Sampled_landscape_data_structure,
+						       Landscape_explorer_parameters,
+						       Distance> Sample_extender;
 
   class Is_lower_sample
   {

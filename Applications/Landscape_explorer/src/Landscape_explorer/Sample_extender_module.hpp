@@ -52,7 +52,7 @@ namespace SBL
     //List of classes
     template <class ModuleTraits>
     class T_Sample_extender_module;
-    
+
     /**
        \sbl_add_package_main_class{Landscape_explorer, T_Sample_extender_module,
        Module generating a sample by extension to a given one
@@ -76,6 +76,8 @@ namespace SBL
       
       typedef typename ModuleTraits::Sampled_landscape_data_structure  Sampled_landscape_data_structure;
       
+      typedef typename ModuleTraits::Sample_extender                   Sample_extender;
+
       typedef typename Sampled_landscape_data_structure::EL_sample_rep EL_sample_rep;
       
       typedef typename ModuleTraits::EL_sample_type                    EL_sample_type;
@@ -96,6 +98,10 @@ namespace SBL
       //Output
 
       EL_sample_type*                   m_extended_sample;
+
+      //Internal
+
+      Sample_extender                   m_extender;
 
     public:
 
@@ -141,6 +147,15 @@ namespace SBL
       //! @{
 
     public:
+
+      ///! \copydoc SBL::Module_base::add_options                                                                                              
+      inline boost::program_options::options_description add_options(void)const;
+
+      //! \copydoc SBL::Modules::Module_base::check_options                                                                                    
+      inline bool check_options(std::string& message)const;
+
+      //! \copydoc SBL::Modules::Module_base::get_output_prefix                                                                                
+      inline std::string get_output_prefix(void)const;
       
       //! \copydoc SBL::Modules::Module_base::report
       inline void report(const std::string& prefix);
@@ -206,15 +221,14 @@ namespace SBL
       return this->m_extended_sample;
     }
 
-
     template <class ModuleTraits>
     void
     T_Sample_extender_module<ModuleTraits>::
     run(bool verbose, std::ostream& out)
     {
-      this->m_extended_sample = this->m_landscape->extend_sample(*this->m_parameters, this->m_selected_sample);
+      this->m_extended_sample = this->m_extender(*this->m_landscape, *this->m_parameters, this->m_selected_sample);
     }
-
+    
     template <class ModuleTraits>
     void
     T_Sample_extender_module<ModuleTraits>::
@@ -237,6 +251,32 @@ namespace SBL
     get_name(void)const
     {
       return "Landscape_explorer";
+    }
+
+    template <class ModuleTraits>
+    boost::program_options::options_description
+    T_Sample_extender_module<ModuleTraits>::
+    add_options(void)const
+    {
+      boost::program_options::options_description options("Sample Extender");
+      this->m_extender.add_options(options);
+      return options;
+    }
+
+    template <class ModuleTraits>
+    bool
+    T_Sample_extender_module<ModuleTraits>::
+    check_options(std::string& message)const
+    {
+      return true;
+    }
+
+    template <class ModuleTraits>
+    std::string
+    T_Sample_extender_module<ModuleTraits>::
+    get_output_prefix(void)const
+    {
+      return "";
     }
     
     template <class ModuleTraits>
