@@ -12,7 +12,8 @@
 #include "Stop_criterion_module.hpp"
 #include <BLN/BLN_toolbox.hpp>
 #include "Landscape_explorer_basins_hopping.hpp"
-
+#include "Landscape_explorer_parameters.hpp"
+#include "Landscape_explorer_distances.hpp"
 
 class Traits
 {
@@ -28,49 +29,11 @@ public:
   typedef Sampled_landscape_data_structure::Sample_selector Sample_selector;
 
   typedef K::FT FT;
-  class Landscape_explorer_parameters
-  {
-  private:
-    FT            temperature;
-    FT            lambda_Tmf;
-    FT            displace_delta;
-  public:
-    
-    inline const FT& get_temperature(Sampled_landscape_data_structure& landscape)const
-    {
-      return this->temperature;
-    }
-    inline void set_temperature(Sampled_landscape_data_structure& landscape, const FT& temperature)
-    {
-      this->temperature = temperature;
-    }
-    inline const FT& get_lambda_Tmf(Sampled_landscape_data_structure& landscape)const
-    {
-      return this->lambda_Tmf;
-    }
-    inline void set_lambda_Tmf(Sampled_landscape_data_structure& landscape, const FT& lambda_Tmf)
-    {
-      this->lambda_Tmf = lambda_Tmf;
-    }
-    inline const FT& get_displace_delta(Sampled_landscape_data_structure& landscape)const
-    {
-      return this->displace_delta;
-    }
-    inline void set_displace_delta(Sampled_landscape_data_structure& landscape, const FT& displace_delta)
-    {
-      this->displace_delta = displace_delta;
-    }
 
-  };
+  typedef T_Landscape_explorer_parameters_default Landscape_explorer_parameters;
 
-  class Distance
-  {
-  public:
-    FT operator()(EL_sample_type* s_1, EL_sample_type* s_2)
-    {
-      return 0;
-    }
-  };
+  //typedef T_Euclidean_distance<EL_sample_type, FT>    Distance;
+  typedef T_Lrmsd_distance<EL_sample_type, FT>        Distance;
 
   typedef SBL::Models::T_Sample_extender_for_molecules<Sampled_landscape_data_structure,
 						       Landscape_explorer_parameters,
@@ -106,7 +69,6 @@ public:
   };
 };
 
-//typedef SBL::Modules::T_Sample_generator_module<Traits, BLN_DIMENSION> Sample_generator_module;
 typedef SBL::Modules::T_Sample_selector_module<Traits> Sample_selector_module;
 typedef SBL::Modules::T_Sample_extender_module<Traits> Sample_extender_module;
 typedef SBL::Modules::T_Acceptance_test_module<Traits> Acceptance_test_module;
@@ -114,7 +76,6 @@ typedef SBL::Modules::T_Stop_criterion_module<Traits> Stop_criterion_module;
 
 typedef SBL::Modules::T_Module_conjunction<Sample_selector_module,
 					   Sample_extender_module>         Selector_and_extender_module;
-
 
 class Is_stoping_algorithm
 {
