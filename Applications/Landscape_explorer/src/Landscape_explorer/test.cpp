@@ -111,9 +111,17 @@ public:
     }
     inline void set_displace_delta(Sampled_landscape_data_structure& landscape, const FT& displace_delta)
     {
-      this->displace_delta = displace_delta;
+      this->displace_delta = displace_dselta;
     }
 
+  };
+
+  class Distance
+  {
+    FT operator()(EL_sample_type* s_1, EL_sample_type* s_2)
+    {
+      return 0;
+    }
   };
 
   typedef SBL::Models::T_Sample_extender_for_molecules<Sampled_landscape_data_structure,
