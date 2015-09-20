@@ -265,7 +265,7 @@ namespace SBL
       for(unsigned i = 0; i < landscape.get_sample(s)->dimension(); i++)
 	coords.push_back(p_arr[i]);
 
-      this->m_extended_samples.push_back(new EL_sample_type(interpolated.dimension(), interpolated.cartesian_begin(), interpolated.cartesian_end()));
+      this->m_extended_samples.push_back(new EL_sample_type(coords.size(), coords.begin(), coords.end()));
       return this->m_extended_samples.back();
     }
 
