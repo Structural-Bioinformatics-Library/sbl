@@ -23,8 +23,6 @@ public:
 
   typedef T_Landscape_explorer_basins_hopping<EL_sample_type> Sampled_landscape_data_structure;
 
-  typedef Sampled_landscape_data_structure::EL_sample_type EL_sample_type;
-
   typedef Sampled_landscape_data_structure::EL_sample_rep  EL_sample_rep;
 
   typedef Sampled_landscape_data_structure::Sample_selector Sample_selector;
