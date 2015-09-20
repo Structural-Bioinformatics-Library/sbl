@@ -248,7 +248,7 @@ namespace SBL
     add_options(void)const
     {
       boost::program_options::options_description options("Sample Selector");
-      options.add(this->m_sample_selector.get_options());
+      this->m_sample_selector.add_options(options);
       return options;
     }
 
