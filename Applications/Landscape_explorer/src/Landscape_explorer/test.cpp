@@ -5,7 +5,6 @@
 #include <SBL/Models/Elevated_sample.hpp>
 #include <SBL/Models/Sample_manipulators.hpp>
 #include <SBL/Modules/Module_based_workflow.hpp>
-#include "Sample_generator_module.hpp"
 #include "Sample_selector_module.hpp"
 #include "Sample_extender_module.hpp"
 #include "Acceptance_test_module.hpp"
@@ -59,20 +58,27 @@ public:
       samples.push_back(s);
     }
     template <class Parameters>
-    inline EL_sample_rep select_sample(Parameters& parameters, EL_sample_type* s)
-    {
-      //call for the selector functor, if any
-      return this->get_last_sample();
-    }
-    template <class Parameters>
     inline EL_sample_type* extend_sample(Parameters& parameters, EL_sample_rep s)
     {
     //call for the extender functor
       return this->get_sample(s);
     }
   };
-  
+
   typedef Sampled_landscape_data_structure::EL_sample_rep  EL_sample_rep;
+
+  class Sample_selector
+  {
+  public:
+    void add_options(boost::program_options::options_description& options)const
+    {
+    }
+    template <class ExplorerDS, class ExplorerParameters>
+    EL_sample_rep operator()(ExplorerDS& landscape, ExplorerParameters& parameters)const
+    {
+      return landscape.get_last_sample();
+    }
+  };
 
   class Landscape_explorer_parameters
   {
@@ -107,7 +113,7 @@ public:
       return p->get_height() < q->get_height();
     }
   };
-
+  
   class Sample_random_generator
   {
   public:
@@ -129,7 +135,7 @@ public:
   };
 };
 
-typedef SBL::Modules::T_Sample_generator_module<Traits, BLN_DIMENSION> Sample_generator_module;
+//typedef SBL::Modules::T_Sample_generator_module<Traits, BLN_DIMENSION> Sample_generator_module;
 typedef SBL::Modules::T_Sample_selector_module<Traits> Sample_selector_module;
 typedef SBL::Modules::T_Sample_extender_module<Traits> Sample_extender_module;
 typedef SBL::Modules::T_Acceptance_test_module<Traits> Acceptance_test_module;
@@ -153,18 +159,13 @@ typedef SBL::Modules::T_Module_disjunction<Is_stoping_module,
 
 //TODO: loader for exploration parameters: init temperature, etc...
 
-void set_generator_input(SBL::Modules::Module_base& module_in, SBL::Modules::Module_base& module_out)
+void set_selector_input(SBL::Modules::Module_base& module_in, SBL::Modules::Module_base& module_out)
 {  
-  if(((Continue_or_start_module&)module_in).get_disjunction_1() != NULL)
-    ((Sample_generator_module&)module_out).update_bounding_box(((Continue_or_start_module&)module_in).get_disjunction_1()->get_module()->get_sampled_landscape()->get_sample(((Continue_or_start_module&)module_in).get_disjunction_1()->get_module()->get_sampled_landscape()->get_last_sample()));
+  //  if(((Continue_or_start_module&)module_in).get_disjunction_1() != NULL)
+  //((Sample_selector_module&)module_out).update_bounding_box(((Continue_or_start_module&)module_in).get_disjunction_1()->get_module()->get_sampled_landscape()->get_sample(((Continue_or_start_module&)module_in).get_disjunction_1()->get_module()->get_sampled_landscape()->get_last_sample()));
       
 }
 
-void set_selector_input(SBL::Modules::Module_base& module_in, SBL::Modules::Module_base& module_out)
-{
-  ((Sample_selector_module&)module_out).get_generated_sample() = ((Sample_generator_module&)module_in).get_generated_sample();
-
-}
 void set_extender_input(SBL::Modules::Module_base& module_in, SBL::Modules::Module_base& module_out)
 {
   ((Sample_extender_module&)module_out).get_selected_sample() = ((Sample_extender_module&)module_in).get_selected_sample();
@@ -189,23 +190,20 @@ int main(int argc, char *argv[])
 {
   SBL::Modules::Module_based_workflow workflow;
 
-  SBL::Modules::Module_based_workflow::Vertex generator = workflow.register_module<Sample_generator_module>("Generator");
   SBL::Modules::Module_based_workflow::Vertex selector = workflow.register_module<Sample_selector_module>("Selector");
   SBL::Modules::Module_based_workflow::Vertex extender = workflow.register_module<Sample_extender_module>("Extender");
   SBL::Modules::Module_based_workflow::Vertex selector_and_extender = workflow.make_conjunction<Sample_selector_module, Sample_extender_module>(selector, extender);
   SBL::Modules::Module_based_workflow::Vertex acceptance_test = workflow.register_module<Acceptance_test_module>("Acceptance Test");
   SBL::Modules::Module_based_workflow::Vertex stop_criterion = workflow.register_module<Stop_criterion_module>("Stop Criterion");
 
-  workflow.make_module_flow(generator, selector, &set_selector_input, "generated sample");
   workflow.make_module_flow(selector, extender, &set_extender_input, "selected sample");
   workflow.make_module_flow(selector_and_extender, acceptance_test, &set_accept_input, "selected and extended samples");
   workflow.make_module_flow(acceptance_test, stop_criterion, &set_stop_input, "");
   Is_stoping_algorithm is_stoping_algorithm;
   SBL::Modules::Module_based_workflow::Vertex is_stoping = workflow.make_condition<Stop_criterion_module>(stop_criterion, is_stoping_algorithm, &update_predicate, "Continue Algorithm");
   SBL::Modules::Module_based_workflow::Vertex start_or_continue = workflow.make_disjunction<Is_stoping_module, SBL::Modules::Module_base>(is_stoping, workflow.get_start_vertex());
-  workflow.make_module_flow(start_or_continue, generator, &set_generator_input, "");
+  workflow.make_module_flow(start_or_continue, selector, &set_selector_input, "");
   
-  // workflow.set_end_module(generator);
   // workflow.set_end_module(selector);
   // workflow.set_end_module(extender); 
   // workflow.set_end_module(acceptance_test);
