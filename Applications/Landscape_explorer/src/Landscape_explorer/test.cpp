@@ -11,79 +11,21 @@
 #include "Acceptance_test_module.hpp"
 #include "Stop_criterion_module.hpp"
 #include <BLN/BLN_toolbox.hpp>
+#include "Landscape_explorer_basins_hopping.hpp"
 
-//#define LANDSCAPE_EXPLORER_WITH_QUENCH
-#define BLN_DIMENSION 207
 
 class Traits
 {
 public:
   typedef CGAL::Cartesian_d<double>                   K;
   typedef T_BLN_conformation<K>                       Sample_type;
+  typedef SBL::Models::T_Elevated_sample<Sample_type> EL_sample_type;
 
-  class Sampled_landscape_data_structure
-  {
-  public:
-
-    typedef SBL::Models::T_Elevated_sample<Sample_type> EL_sample_type;
-
-    typedef std::vector<EL_sample_type*> Samples_container;
-
-    typedef unsigned                     EL_sample_rep;
-
-    typedef K::FT                        FT;
-
-    Samples_container samples;
-    
-    inline unsigned get_number_of_samples(void)const
-    {
-      return samples.size();
-    }
-    inline EL_sample_rep get_last_sample(void)const
-    {
-      return samples.size() - 1;
-    }
-    inline EL_sample_type* get_sample(EL_sample_rep s)
-    {
-      return samples[s];
-    }
-    // inline EL_sample_type* get_quenched_sample(EL_sample_rep s)
-    // {
-    //   return samples[s];
-    // }
-    inline bool is_connected(void)const
-    {
-      return true;
-    }
-    template <class Parameters>
-    inline void insert(Parameters& parameters, EL_sample_type* s)
-    {
-      samples.push_back(s);
-    }
-    template <class Parameters>
-    inline EL_sample_type* extend_sample(Parameters& parameters, EL_sample_rep s)
-    {
-    //call for the extender functor
-      return this->get_sample(s);
-    }
-  };
+  typedef T_Landscape_explorer_basins_hopping<EL_sample_type> Sampled_landscape_data_structure;
 
   typedef Sampled_landscape_data_structure::EL_sample_type EL_sample_type;
 
   typedef Sampled_landscape_data_structure::EL_sample_rep  EL_sample_rep;
-
-  class Sample_selector
-  {
-  public:
-    void add_options(boost::program_options::options_description& options)const
-    {
-    }
-    template <class ExplorerDS, class ExplorerParameters>
-    EL_sample_rep operator()(ExplorerDS& landscape, ExplorerParameters& parameters)const
-    {
-      return landscape.get_last_sample();
-    }
-  };
 
   typedef K::FT FT;
   class Landscape_explorer_parameters
