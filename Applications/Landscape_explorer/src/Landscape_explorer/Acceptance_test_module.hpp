@@ -386,7 +386,10 @@ namespace SBL
     T_Acceptance_test_module<ModuleTraits>::
     statistics(std::ostream& out)
     {
-
+      if(this->m_is_accepted)
+	out << "Accepted sample at temperature " << this->m_parameters->get_temperature(this->m_landscape) << std::endl;
+      else
+	out << "Rejected sample at temperature " << this->m_parameters->get_temperature(this->m_landscape) << std::endl;
     }
 
     template <class ModuleTraits>
