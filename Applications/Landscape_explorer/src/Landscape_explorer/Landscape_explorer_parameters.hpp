@@ -5,7 +5,7 @@
 #include <SBL/Modules/Module_based_workflow.hpp>
 
 template <class FT>
-class T_Landscape_explorer_parameters_default
+class T_Landscape_explorer_parameters_default : public SBL::Modules::Loader_base
 {
 private:
   FT            temperature;
