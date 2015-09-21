@@ -71,10 +71,6 @@
 #include <SBL/Modules/Module_conjunction.hpp>
 #endif
 
-#ifndef _SBL_MODULES_MODULE_DISJUNCTION_HPP_
-#include <SBL/Modules/Module_disjunction.hpp>
-#endif
-
 #ifndef _SBL_MODULES_MODULE_CONDITION_HPP_
 #include <SBL/Modules/Module_condition.hpp>
 #endif
@@ -172,7 +168,7 @@ namespace SBL
 
     private:
 
-      template <class Module1, class Module2, bool IsConjunction, bool IsFirst>
+      template <class Module1, class Module2, bool IsFirst>
       class T_Set_module;
 
       class Is_next_from_module_default;
@@ -544,10 +540,6 @@ namespace SBL
       template <class Module1, class Module2>
       inline Vertex make_conjunction(Vertex u, Vertex v);
 
-      //! Make a module that is the disjunction of the two input modules.
-      template <class Module1, class Module2>
-      inline Vertex make_disjunction(Vertex u, Vertex v);
-
       //! Make a condition module with exactly two possible outflows, and a predicate for checking which one to follow.
       template <class Module, class UpdatePredicate, class Predicate>
       inline Vertex make_condition(Vertex u, Predicate& P, const UpdatePredicate& update, const std::string& predicate_name);
@@ -646,9 +638,9 @@ namespace SBL
 
     //Implementation
 
-    //! Set the input module of a conjunction or disjunction module.
+    //! Set the input module of a conjunction module.
     template <class Dummy>
-    template <class Module1, class Module2, bool IsConjunction, bool IsFirst>
+    template <class Module1, class Module2, bool IsFirst>
     class T_Module_based_workflow<Dummy>::T_Set_module
     {
     public:
@@ -658,19 +650,13 @@ namespace SBL
 	  {
 	    Module1* module_1 = dynamic_cast<Module1*>(&module_in);
 	    assert(module_1 != NULL);
-	    if(IsConjunction)
-	      ((SBL::Modules::T_Module_conjunction<Module1, Module2>&)module_out).get_conjunction_1() = module_1;
-	    else
-	      ((SBL::Modules::T_Module_disjunction<Module1, Module2>&)module_out).get_disjunction_1() = module_1;
+	    ((SBL::Modules::T_Module_conjunction<Module1, Module2>&)module_out).get_conjunction_1() = module_1;
 	  }
 	else
 	  {
 	    Module2* module_2 = dynamic_cast<Module2*>(&module_in);
 	    assert(module_2 != NULL);
-	    if(IsConjunction)
-	      ((SBL::Modules::T_Module_conjunction<Module1, Module2>&)module_out).get_conjunction_2() = module_2;
-	    else
-	      ((SBL::Modules::T_Module_disjunction<Module1, Module2>&)module_out).get_disjunction_2() = module_2;
+	    ((SBL::Modules::T_Module_conjunction<Module1, Module2>&)module_out).get_conjunction_2() = module_2;
 	  }
       }
     };//end class T_Set_module
@@ -869,35 +855,26 @@ namespace SBL
 	    has_logical_operator = true;
 	if(has_logical_operator)
 	  {
-	    out <<  "l5Ina[style=invis];" << std::endl;
-	    out <<  "l5Inb[style=invis];" << std::endl;
 	    out <<  "l6Ina[style=invis];" << std::endl;
 	    out <<  "l6Inb[style=invis];" << std::endl;
 	    out <<  "l7Ina[style=invis];" << std::endl;
-	    out <<  "{rank=same l5Ina l5Inb l6Ina l6Inb, l7Ina};" << std::endl;
+	    out <<  "{rank=same l6Ina l6Inb, l7Ina};" << std::endl;
 
-	    out <<  last_vertex_name << " -> l5Ina [style=invis];" << std::endl;
-	    out <<  last_vertex_name << " -> l5Inb [style=invis];" << std::endl;
 	    out <<  last_vertex_name << " -> l6Ina [style=invis];" << std::endl;
 	    out <<  last_vertex_name << " -> l6Inb [style=invis];" << std::endl;
 	    out <<  last_vertex_name << " -> l7Ina [style=invis];" << std::endl;
 
-	    out <<  "l5[fontsize=10, label=< <font color=\"black\"><b>OR</b></font> >, shape=triangle, style=filled];" << std::endl;
 	    out <<  "l6[fontsize=10, label=< <font color=\"black\"><b>AND</b></font> >, shape=triangle, style=filled];" << std::endl;
 	    out <<  "l7[fontsize=10, label=< <font color=\"black\"><b>IF</b></font> >, shape=triangle, style=filled];" << std::endl;
-	    out <<  "{rank=same l5 l6 l7};" << std::endl;
-	    out <<  "l5Ina -> l5;" << std::endl;
-	    out <<  "l5Inb -> l5;" << std::endl;
+	    out <<  "{rank=same l6 l7};" << std::endl;
 	    out <<  "l6Ina -> l6;" << std::endl;
 	    out <<  "l6Inb -> l6;" << std::endl;
 	    out <<  "l7Ina -> l7;" << std::endl;
 
-	    out <<  "l5Out [style=invis];" << std::endl;
 	    out <<  "l6Out [style=invis];" << std::endl;
 	    out <<  "l7Outa [style=invis];" << std::endl;
 	    out <<  "l7Outb [style=invis];" << std::endl;
 
-	    out <<  "l5 -> l5Out;" << std::endl;
 	    out <<  "l6 -> l6Out;" << std::endl;
 	    out <<  "l7 -> l7Outa[fontsize=10, label=< <font color=\"black\"><i>true</i></font> >];" << std::endl;
 	    out <<  "l7 -> l7Outb[style=dashed, fontsize=10, label=< <font color=\"black\"><i>false</i></font> >];" << std::endl;
@@ -1062,13 +1039,6 @@ namespace SBL
       //update the module of v.
       if(this->is_module_vertex(u))
 	this->m_graph[e].join_modules(this->get_module(u), this->get_module(v));
-
-      //if a logical module is connected to the start vertex, it is a
-      //disjunction, and we can run the next modules.
-      if(this->is_start_vertex(u) && this->is_logical_module_vertex(v))
-	{
-	  vertices.push_back(v);
-	}
 	
       //push v if it is runnable
       if(this->get_module(v).is_runnable())
@@ -1742,28 +1712,13 @@ namespace SBL
     typename T_Module_based_workflow<Dummy>::Vertex 
     T_Module_based_workflow<Dummy>::make_conjunction(Vertex u, Vertex v)
     {
-      assert(!this->is_start_vertex(u) && this->is_start_vertex(v));
-
+      assert(!this->is_start_vertex(u) && !this->is_start_vertex(v));
+      
       Vertex w = this->template register_module<SBL::Modules::T_Module_conjunction<Module1, Module2> >("AND");
       if(this->is_module_vertex(u))
-	this->make_module_flow(u, w, T_Set_module<Module1, Module2, true, true>());
+	this->make_module_flow(u, w, T_Set_module<Module1, Module2, true>());
       if(this->is_module_vertex(v))
-	this->make_module_flow(v, w, T_Set_module<Module1, Module2, true, false>());
-      return w;
-    }
-
-    template <class Dummy> 
-    template <class Module1, class Module2>
-    typename T_Module_based_workflow<Dummy>::Vertex 
-    T_Module_based_workflow<Dummy>::make_disjunction(Vertex u, Vertex v)
-    {
-      Vertex w = this->template register_module<SBL::Modules::T_Module_disjunction<Module1, Module2> >("OR");
-      if(this->is_module_vertex(u))
-	this->make_module_flow(u, w, T_Set_module<Module1, Module2, false, true>());
-      if(this->is_module_vertex(v))
-	this->make_module_flow(v, w, T_Set_module<Module1, Module2, false, false>());
-      if(this->is_start_vertex(u) || this->is_start_vertex(v))
-	this->set_start_module(w);
+	this->make_module_flow(v, w, T_Set_module<Module1, Module2, false>());
       return w;
     }
 
@@ -1827,7 +1782,6 @@ namespace SBL
       assert(this->is_module_vertex(v));
       assert(!this->is_logical_module_vertex(v) || boost::in_degree(v, this->m_graph) < 2);
       assert(!this->is_condition_module_vertex(u) || boost::out_degree(u, this->m_graph) < 2);
-      assert(this->is_logical_module_vertex(v) || boost::in_degree(v, this->m_graph) < 1);
 	
       Transformer* new_join = new Transformer(join);
 
@@ -1900,12 +1854,6 @@ namespace SBL
 	    {
 	      if(verbose)
 		out << "Error: " << *it << " is a logical operator with " << boost::in_degree(*it, this->m_graph) << " in-edges !" << std::endl;
-	      return false;
-	    }
-	  if(!this->is_logical_module_vertex(*it) && boost::in_degree(*it, this->m_graph) != 1)
-	    {
-	      if(verbose)
-		out << "Error: " << *it << " is not a logical operator and has " << boost::in_degree(*it, this->m_graph) << " in-edges !" << std::endl;
 	      return false;
 	    }
 	  if(this->is_condition_module_vertex(*it) && (boost::out_degree(*it, this->m_graph) > 2 || boost::out_degree(*it, this->m_graph) == 0))

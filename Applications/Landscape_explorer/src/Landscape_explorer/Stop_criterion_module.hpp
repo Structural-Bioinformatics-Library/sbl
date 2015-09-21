@@ -40,6 +40,7 @@
 
 #include <limits>
 
+#include <boost/filesystem.hpp>
 
 namespace SBL
 {
@@ -315,7 +316,13 @@ namespace SBL
     T_Stop_criterion_module<ModuleTraits>::
     statistics(std::ostream& out)
     {
-
+      switch(Self::s_stop_mode)
+	{
+	case SBL::Modules::STOP_CRITERION_NUMBER_OF_SAMPLES : out << "Number of recorded samples: " << this->m_landscape->get_number_of_samples() << " / " << Self::s_nb_samples << std::endl; break;
+	case SBL::Modules::STOP_CRITERION_CONNECTED         : out << "Number of connected components: " << this->m_landscape->get_number_of_connected_components() << std::endl; break;
+	default                                             : out << "Number of remaining check points: " << this->m_check_points.size() << std::endl; break;
+	}
+      
     }
 
     template <class ModuleTraits>
@@ -354,6 +361,39 @@ namespace SBL
     T_Stop_criterion_module<ModuleTraits>::
     check_options(std::string& message)const
     {
+      if(Self::s_stop_mode != STOP_CRITERION_NUMBER_OF_SAMPLES && Self::s_nb_samples != 100)
+	{
+	  message = "Error: cannot set the number of samples for stopping while criterion is not by number of samples !";
+	  return false;
+	}
+      if(Self::s_stop_mode != STOP_CRITERION_NUMBER_OF_SAMPLES && Self::s_stop_mode != STOP_CRITERION_CONNECTED &&
+	 Self::s_check_points_filename.compare("") == 0)
+	{
+	  message = "Error: when stopping with check points, input filename is mandatory !";
+	  return false;
+	}
+      if((Self::s_stop_mode == STOP_CRITERION_NUMBER_OF_SAMPLES || Self::s_stop_mode == STOP_CRITERION_CONNECTED) &&
+	 Self::s_check_points_filename.compare("") != 0)
+	{
+	  message = "Error: input filename is required only when stopping using check points !";
+	  return false;
+	}
+
+      if(Self::s_stop_mode != STOP_CRITERION_NUMBER_OF_SAMPLES && Self::s_stop_mode != STOP_CRITERION_CONNECTED)
+	{
+	  try
+	    {
+	      std::ifstream in(Self::s_check_points_filename.c_str());
+	      in.close();
+	    }
+	  catch(std::exception e)
+	    {
+	      std::ostringstream oss;
+	      oss << "Error: cannot read check points filename : " << Self::s_check_points_filename;
+	      message = oss.str();
+	      return false;
+	    }
+	}
       return true;
     }
 
@@ -362,14 +402,23 @@ namespace SBL
     T_Stop_criterion_module<ModuleTraits>::
     get_output_prefix(void)const
     {
-      return "";
+      std::ostringstream oss;
+      oss << "_stop_mode_" << Self::s_stop_mode << "_";
+      switch(Self::s_stop_mode)
+	{
+	case SBL::Modules::STOP_CRITERION_NUMBER_OF_SAMPLES : oss << "_nb_samples_" << Self::s_nb_samples << "_"; break;
+	case SBL::Modules::STOP_CRITERION_CONNECTED         : break;
+	default                                             : oss << "_check_points_" << boost::filesystem::path(Self::s_check_points_filename).stem() << "_dot_" <<  boost::filesystem::path(Self::s_check_points_filename).extension() << "_"; break;
+	}
+      
+      return oss.str();
     }
 
     template <class ModuleTraits>
     void
     T_Stop_criterion_module<ModuleTraits>::
     report(const std::string& prefix)
-    {
+    {      
     }
 
     template <class ModuleTraits>
@@ -436,7 +485,7 @@ namespace SBL
     is_stoping_by_connected(void)
     {
       //only use when multi-init, otherwise it is always connected
-      return this->m_landscape->is_connected();
+      return this->m_landscape->get_number_of_connected_components() == 1;
     }
 
 
