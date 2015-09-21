@@ -3,32 +3,37 @@
 #include <fstream>
 #include <stdlib.h>     /* srand, rand */
 #include <time.h> 
-#include <SBL/IO/Hierarchical_serialization_xml_archive.hpp>
 
-
-using namespace SBL;
-using namespace SBL::CADS;
-using namespace ::CADS;
-
-template <class ParameterLoaderForLandscapeExplorer, class SampleGenerator, class SampleSelector, class SampleExtender, class AcceptanceTest, class StopCriterion, class LandscapeRep, class OutputArchive>
+template <class SampleLandscapeDataStructure, class LandscapeExplorerParameters, class SampleRandomGenerator, class SampleExtender>
 class T_Landscape_explorer_traits
 {
 public:
-  typedef ParameterLoaderForLandscapeExplorer                       Parameters_loader;
-  typedef SampleGenerator                                           Sample_generator;
-  typedef SampleSelector                                            Sample_selector;
-  typedef SampleExtender                                            Sample_extender;
-  typedef AcceptanceTest                                            Acceptance_test;
-  typedef LandscapeRep                                              Landscape_rep;
-  typedef StopCriterion                                             Stop_criterion;
-  typedef OutputArchive                                             Output_archive;
 
-  typedef typename Sample_generator::EL_sample                      EL_sample;
+  typedef SampleLandscapeDataStructure                           Sampled_landscape_data_structure;
 
-  typedef typename Sample_extender::Distance          Distance_function;
+  typedef LandscapeExplorerParameters                            Landscape_explorer_parameters;
+  
+  typedef SampleRandomGenerator                                  Sample_random_generator;
+    
+  typedef SampleExtender                                         Sample_extender;
 
+  typedef typename SampleLandscapeDataStructure::FT              FT;
+
+  typedef typename SampleLandscapeDataStructure::EL_sample_type  EL_sample_type;
+
+  typedef typename SampleLandscapeDataStructure::EL_sample_rep   EL_sample_rep;
+
+  typedef typename SampleLandscapeDataStructure::Sample_selector Sample_selector;
+
+  class Is_lower_sample
+  {
+  public:
+    inline bool operator()(EL_sample_type* p, EL_sample_type* q)const
+    {
+      return p->get_height() < q->get_height();
+    }
+  };
 };
-
 
 
 
