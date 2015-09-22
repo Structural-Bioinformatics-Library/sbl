@@ -301,7 +301,7 @@ class Igag_data_collector:
     def fill_dataset(self):
         for result_dir in self.dir_paths:
             # DEBUG
-            print(result_dir)
+            # print(result_dir)
             self.current_result_dir = result_dir
             try:
                 entry = self.fetch_entry()
