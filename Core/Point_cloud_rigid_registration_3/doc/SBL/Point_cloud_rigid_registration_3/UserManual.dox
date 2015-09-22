@@ -1,15 +1,16 @@
 /**
-\newGTPackage{Point_cloud_rigid_registration_3, Here you should put an abstract of your package}
+\sbl_new_GT_package{Point_cloud_rigid_registration_3, F. Cazals and T. Dreyfus, Algorithm superimposing two 3D points' clouds by rotating and translating them.}
 */
 
 /**
-\startPackageUserManual{Point_cloud_rigid_registration_3}
+\sbl_start_package_user_manual{Point_cloud_rigid_registration_3}
 
-\addLogoLegend{Point_cloud_rigid_registration_3}
+\sbl_add_logo_legend{Point_cloud_rigid_registration_3}
+\sbl_add_authors{F. Cazals and T. Dreyfus}
 
 \tableofcontents
 
-Here, you should provide the User Manual of your package.
+Here, you should provide the user manual of your package.
 
-\endPackageUserManual{Point_cloud_rigid_registration_3}
+\sbl_end_package_user_manual{Point_cloud_rigid_registration_3}
 */

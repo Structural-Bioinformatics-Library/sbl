@@ -60,7 +60,7 @@ namespace SBL
     class T_Angular_internal_distance;
 
     /**
-       \addPackageComponent{Molecular_distances, T_Squared_angular_internal_distance,
+       \sbl_add_package_main_class{Molecular_distances, T_Squared_angular_internal_distance,
        Model of distance between angles of two conformations given with their internal coordinates,
 
        \details The smallest difference between aligned angles of the two
@@ -105,7 +105,7 @@ namespace SBL
     };//end class T_Squared_angular_internal_distance
 
     /**
-       \addPackageComponent{Molecular_distances, T_Angular_internal_distance,
+       \sbl_add_package_main_class{Molecular_distances, T_Angular_internal_distance,
        Model of Distance between angles of two conformations given with their internal coordinates,
 
        \details Same as SBL::CSB::T_Squared_angular_internal_distance\, but return the square root.
@@ -172,11 +172,17 @@ namespace SBL
       for(unsigned i = 0; i < p.dimension(); i++)
 	{
 	  FT dist = p[i] - q[(*this->m_alignment)(i)];
-	  while(dist < -CGAL_PI/2)
-	    dist += CGAL_PI;
-	  while(CGAL_PI/2 < dist)
-	    dist -= CGAL_PI;
 
+	  //use modulo 2PI for setting the distance right in between -PI and PI
+	  while(dist < -CGAL_PI)
+	    dist += 2*CGAL_PI;
+	  while(CGAL_PI < dist)
+	    dist -= 2*CGAL_PI;
+
+	  //Now, the distances are in between -PI and PI, the absolute
+	  //value gives the shortest distance
+	  
+	  //we cumulate the squared distances
 	  dist_cumul += dist*dist;
 	}
 

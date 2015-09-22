@@ -1,4 +1,3 @@
-annotated_name
 ALA 2.75
 VAL 3.25
 LEU 3.45

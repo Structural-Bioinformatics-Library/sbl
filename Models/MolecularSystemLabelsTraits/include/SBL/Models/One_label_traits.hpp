@@ -53,20 +53,23 @@
 #include <assert.h>
 #endif
 
-//! [MolecularSystemLabelsTraits]
 namespace SBL
 {
 
   namespace Models
   {
+
     /**
-       \addPackageComponent{MolecularSystemLabelsTraits, One_label_traits,
+       \sbl_add_package_main_class{MolecularSystemLabelsTraits, One_label_traits,
        Traits class defining one partner's label.,
        Traits class defining one partner's label.
        }
     */
-    struct One_label_traits
+    /**[definition]*/
+    class One_label_traits
     {
+
+    public:
 
       //! \brief Enumerate one label.
       enum Label {A_LABEL = 1};
@@ -85,14 +88,14 @@ namespace SBL
 
       //! \brief Functor returning a pair classifying a particle.
       //! \details The first member is always true, since it is not possible to determine independently if p is an extra. The second member is the label.
-      struct Primitive_label_classifier
+      class Primitive_label_classifier
       {
 
       public:
 
 	inline bool load(bool verbose, std::ostream& out){return true;}
 
-	inline bool set_options(boost::program_options::options_description& options){return false;}
+	inline bool set_options(boost::program_options::options_description& options)const{return false;}
 
 	inline bool check_options(std::string& message)const{return true;}
 
@@ -103,13 +106,13 @@ namespace SBL
 	template <class Particle>
 	std::pair<bool, Label> operator()(const Particle& p)const{return std::make_pair(true, A_LABEL);}
 
-      };//end struct Primitive_label_classifier
+      };//end class Primitive_label_classifier
 
-    };//end struct One_label_traits
+    };//end class One_label_traits
+    /**[definition]*/
 
   }//end namespace Models
 
 }//end namespace SBL
-//! [MolecularSystemLabelsTraits]
 
 #endif

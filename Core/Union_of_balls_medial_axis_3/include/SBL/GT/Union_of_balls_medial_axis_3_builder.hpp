@@ -53,7 +53,7 @@ namespace SBL
     template <class UnionOfBallsMedialAxis3> 
     class T_Union_of_balls_medial_axis_3_builder;
 
-    /**\addPackageComponent{Union_of_balls_medial_axis_3, T_Union_of_balls_medial_axis_3_builder,
+    /**\sbl_add_package_main_class{Union_of_balls_medial_axis_3, T_Union_of_balls_medial_axis_3_builder,
 
        Algorithm constructing the medial axis of an union of balls.,
      
@@ -876,8 +876,8 @@ namespace SBL
 	  return (*it).second;
 
 	Medial_axis_halfedge_handle h = medial_axis.edges_push_back(is_singular);
-	h->set_vertex(e.get<0>());
-	h->opposite()->set_vertex(e.get<1>());
+	h->set_vertex(boost::get<0>(e));
+	h->opposite()->set_vertex(boost::get<1>(e));
 	this->m_medial_axis_vertices_to_edge.insert(std::make_pair(e, h));
 	return h;
       }

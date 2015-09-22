@@ -5,11 +5,7 @@
 
 \defgroup sbl-applications Applications
 
-\brief Unsorted executable programs of the SBL library.
-
-\details This page lists all executable programs of the SBL library.
-These programs are either applications, or short programs associated
-with packages from the Core.
+\brief This page lists all program programs of the SBL library. These programs are either applications, or short programs associated with packages from the Core.
 
 
 \defgroup sbl-ref-manuals Reference Manuals
@@ -25,9 +21,9 @@ with packages from the Core.
 @{
 
 \details Development in the SBL follows the usual C++ pattern
-   consisting of concepts and models. In a nutshell, concepts define
-   specifications, while models implement such specifications in
-   various contexts. The Models set of packages provide various models
+   consisting of C++ concepts and C++ models. In a nutshell, C++ concepts define
+   specifications, while C++ models implement such specifications in
+   various contexts. The Models set of packages provide various C++ models
    to represent molecular systems, but also to perform IO operations.
 
 @}
@@ -69,11 +65,11 @@ sbl-core-modules.
 @{
 \brief Combinatorial Algorithms and Data Structures.
 
-\details Various operations on the molecular models manipulated in the
+\details Various operations on the molecular geometric models manipulated in the
  SBL require combinatorial data structures and operations on them. The
  CADS set of packages provides such data structures and
  algorithms. The former category provides representations for trees
- and forests, directed acyclic graphs, union find data structures, and
+ and forests, directed acyclic graphs, Union Find data structures, and
  shelling diagrams.  The latter category provides algorithms on these
  data structures.
 
@@ -84,7 +80,7 @@ sbl-core-modules.
 
 \brief Geometry and Topology.  
 
-\details The molecular models manipulated in the SBL have a geometric
+\details The molecular geometric models manipulated in the SBL have a geometric
 representation, either as a collection of balls (van der Waals models
 or solvent accessible models), or based upon internal coordinates. The
 GT group of packages provides geometric and topological operations on
@@ -164,7 +160,7 @@ elementary topological operations.
 
 \defgroup sbl-applications-sfm Space Filling Model
 
-\brief Applications dealing with molecular models defined by union of balls.
+\brief Applications dealing with molecular geometric models defined by union of balls.
 
 \section sec-sbl-applications-sfm-motivations Motivations
 

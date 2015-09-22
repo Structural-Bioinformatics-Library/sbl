@@ -19,8 +19,8 @@
 
 #include <SBL/GT/Union_of_balls_epsilon_mesh_3.hpp>
 
-#include <SBL/IO/VMD_drawer.hpp>
-#include <SBL/IO/Point_3_molecular_draw.hpp>
+#include <SBL/IO/VMD_viewer.hpp>
+#include <SBL/IO/Point_3_molecular_view.hpp>
 
 typedef CGAL::Exact_predicates_inexact_constructions_kernel                   K;
 
@@ -72,9 +72,9 @@ int main(int argc, char *argv[])
 
 
   std::ofstream out("sampling.vmd");
-  SBL::IO::VMD_drawer drawer(out);
-  drawer.set_vertex_radius(epsilon/2);
-  drawer << std::make_pair("Sampling", std::make_pair(points.begin(), points.end()));
+  SBL::IO::VMD_viewer viewer(out);
+  viewer.set_vertex_radius(epsilon/2);
+  viewer << std::make_pair("Sampling", std::make_pair(points.begin(), points.end()));
   out.close();
   
 

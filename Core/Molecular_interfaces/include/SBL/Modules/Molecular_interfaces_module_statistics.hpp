@@ -48,7 +48,7 @@ namespace SBL
     class T_Molecular_interfaces_module_statistics;
 
     /**
-       \addPackageInternalComponent{Molecular_interfaces,
+       \sbl_add_package_internal_class{Molecular_interfaces,
        \class T_Molecular_interfaces_module_statistics
 
        \brief Application's module_statistics for building the alpha-complex of a molecular model..
@@ -64,9 +64,9 @@ namespace SBL
 
       typedef T_Molecular_interfaces_module_statistics<MolecularStructureClassifier> Self;
 
-      typedef typename MolecularStructureClassifier::Molecular_model_classifier             Molecular_model_classifier;
+      typedef typename MolecularStructureClassifier::Molecular_geometric_model_classifier             Molecular_geometric_model_classifier;
 
-      typedef typename Molecular_model_classifier::Alpha_complex                            Alpha_complex;
+      typedef typename Molecular_geometric_model_classifier::Alpha_complex                            Alpha_complex;
 
       typedef SBL::GT::T_Delaunay_triangulation_extension_3<Alpha_complex>                  Alpha_complex_extension;
 
@@ -197,18 +197,18 @@ namespace SBL
       for(InputIterator it = begin; it != end; it++)
 	{
 	  bool compute_area = false;
-	  if((*it).get<0>()->is_partner())
+	  if(boost::get<0>(*it)->get_particle().is_partner())
 	    {
-	      typename Partner_labels_traits::Label label_1 = (*it).get<0>()->get_partner_label();
+	      typename Partner_labels_traits::Label label_1 = boost::get<0>(*it)->get_particle().get_partner_label();
 	      while(label_1 != label &&
 		    label_1 != Partner_labels_traits::get_parent_of(label_1))
 		label_1 = Partner_labels_traits::get_parent_of(label_1);
 	      if(label_1 == label)
 		compute_area = true;
 	    }
-	  if(!compute_area && (*it).get<1>()->is_partner())
+	  if(!compute_area && boost::get<1>(*it)->get_particle().is_partner())
 	    {
-	      typename Partner_labels_traits::Label label_2 = (*it).get<1>()->get_partner_label();
+	      typename Partner_labels_traits::Label label_2 = boost::get<1>(*it)->get_particle().get_partner_label();
 	      while(label_2 != label &&
 		    label_2 != Partner_labels_traits::get_parent_of(label_2))
 		label_2 = Partner_labels_traits::get_parent_of(label_2);
@@ -219,7 +219,7 @@ namespace SBL
 	    {
 	      typename Alpha_complex::Cell_handle c;
 	      int i, j;
-	      A.is_edge((*it).get<0>(), (*it).get<1>(), c, i, j);
+	      A.is_edge(boost::get<0>(*it), boost::get<1>(*it), c, i, j);
 	      typename Alpha_complex::Edge e(c, i, j);
 	      assert(!A.is_infinite(e));
 	      area += get_area(e);
@@ -242,7 +242,7 @@ namespace SBL
 	{
 	  typename Alpha_complex::Cell_handle c;
 	  int i, j, k;
-	  A.is_facet((*it).get<0>(), (*it).get<1>(), (*it).get<2>(), c, i, j, k);
+	  A.is_facet(boost::get<0>(*it), boost::get<1>(*it), boost::get<2>(*it), c, i, j, k);
 	  typename Alpha_complex::Facet f(c, 6 - (i + j + k));
 	  assert(!A.is_infinite(f));
 	  perimeter += CGAL::sqrt(CGAL::to_double(get_squared_length(f)));
@@ -260,16 +260,16 @@ namespace SBL
 		      const Partner_labels_forest& partners_forest)const
     {
 
-      typename Alpha_complex::Particle_handle p = v_edge.get<0>();
-      typename Alpha_complex::Particle_handle q = v_edge.get<1>();
-      typename Alpha_complex::Particle_handle r = v_edge.get<2>();
+      typename Alpha_complex::Particle_vertex_handle p = boost::get<0>(v_edge);
+      typename Alpha_complex::Particle_vertex_handle q = boost::get<1>(v_edge);
+      typename Alpha_complex::Particle_vertex_handle r = boost::get<2>(v_edge);
 
       //Check that the orientation of Delaunay edges is correct (from input label to others).
       bool reversed_orientation = false;
-      if(!q->is_partner() || (q->get_partner_label() != label && !partners_forest.is_ancestor(label, q->get_partner_label())))
+      if(!q->get_particle().is_partner() || (q->get_particle().get_partner_label() != label && !partners_forest.is_ancestor(label, q->get_particle().get_partner_label())))
 	{
-	  assert(p->is_partner() && (p->get_partner_label() == label || partners_forest.is_ancestor(label, p->get_partner_label())));
-	  assert(r->is_partner() && (r->get_partner_label() == label || partners_forest.is_ancestor(label, r->get_partner_label())));
+	  assert(p->get_particle().is_partner() && (p->get_particle().get_partner_label() == label || partners_forest.is_ancestor(label, p->get_particle().get_partner_label())));
+	  assert(r->get_particle().is_partner() && (r->get_particle().get_partner_label() == label || partners_forest.is_ancestor(label, r->get_particle().get_partner_label())));
 	  reversed_orientation = true;
 	}
 
@@ -318,15 +318,15 @@ namespace SBL
       Partner_labels_forest partners_forest;
       for(InputIterator it = begin; it != end; it++)
 	{
-	  bool particle_one_in_partner   = ((*it).first.get<0>()->is_partner() && 
-					    ((*it).first.get<0>()->get_partner_label() == label || 
-					     partners_forest.is_ancestor(label, (*it).first.get<0>()->get_partner_label())));
-	  bool particle_two_in_partner   = ((*it).first.get<1>()->is_partner() && 
-					    ((*it).first.get<1>()->get_partner_label() == label || 
-					     partners_forest.is_ancestor(label, (*it).first.get<1>()->get_partner_label())));
-	  bool particle_three_in_partner = ((*it).first.get<2>()->is_partner() && 
-					    ((*it).first.get<2>()->get_partner_label() == label || 
-					     partners_forest.is_ancestor(label, (*it).first.get<2>()->get_partner_label())));
+	  bool particle_one_in_partner   = (boost::get<0>((*it).first)->get_particle().is_partner() && 
+					    (boost::get<0>((*it).first)->get_particle().get_partner_label() == label || 
+					     partners_forest.is_ancestor(label, boost::get<0>((*it).first)->get_particle().get_partner_label())));
+	  bool particle_two_in_partner   = (boost::get<1>((*it).first)->get_particle().is_partner() && 
+					    (boost::get<1>((*it).first)->get_particle().get_partner_label() == label || 
+					     partners_forest.is_ancestor(label, boost::get<1>((*it).first)->get_particle().get_partner_label())));
+	  bool particle_three_in_partner = (boost::get<2>((*it).first)->get_particle().is_partner() && 
+					    (boost::get<2>((*it).first)->get_particle().get_partner_label() == label || 
+					     partners_forest.is_ancestor(label, boost::get<2>((*it).first)->get_particle().get_partner_label())));
 	  if(particle_two_in_partner || (particle_one_in_partner && particle_three_in_partner))
 	    {
 	      double curvature = this->compute_curvature(label, (*it).first, A, partners_forest);

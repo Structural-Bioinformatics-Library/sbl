@@ -44,8 +44,8 @@
    \li boost/serialization
 */
 
-#ifndef _SBL_MODULES_LOADER_BASE_HPP_
-#include <SBL/Modules/Loader_base.hpp>
+#ifndef _SBL_IO_LOADER_BASE_HPP_
+#include <SBL/IO/Loader_base.hpp>
 #endif
 
 #ifndef _BOOST_FILESYSTEM_HPP_
@@ -75,86 +75,105 @@ namespace SBL
 
 
     //List of classes
-    struct Name_annotator_for_pseudo_atoms_setter_default;
+    struct Name_annotation_for_pseudo_atom;
+    class Name_annotator_for_pseudo_atoms_setter_default;
     template <class SetAnnotatedName>
     struct T_Name_annotator_for_pseudo_atoms;
 
     /**
-       \addPackageComponent{ParticleAnnotator, Name_annotator_for_pseudo_atoms_setter_default,
-       Default annotated name setter\, using the method set_annotated_name of the input particle.,
-       Default annotated name setter\, using the method set_annotated_name of the input particle.
+       \sbl_add_package_internal_class{ParticleAnnotator,
+   
+       \struct T_Name_and_radius_annotations
+
+       \brief Base annotations for a default atom (name and radius).
        }
     */
-    struct Name_annotator_for_pseudo_atoms_setter_default
+    struct Name_annotation_for_pseudo_atom
     {
+      std::string name;
+    };//end struct Name_annotation_for_pseudo_atom
+
+    /**
+       \sbl_add_package_internal_class{ParticleAnnotator, 
+       \class Name_annotator_for_pseudo_atoms_setter_default
+       \brief Default annotated name setter\, using the method set_annotated_name of the input particle.
+       }
+    */
+    class Name_annotator_for_pseudo_atoms_setter_default
+    {
+    public:
       template <class Particle>
       inline void operator()(Particle& p, const std::string& annotated_name)const
       {
-	p.set_annotated_name(annotated_name);
+	p.get_annotations().name = annotated_name;
       }
     };
 
     /**
-       \addPackageComponent{ParticleAnnotator, T_Name_annotator_for_pseudo_atoms,
-       Model of ParticleAnnotator for attributing a name to an atom.,
+       \sbl_add_package_main_class{ParticleAnnotator, T_Name_annotator_for_pseudo_atoms,
+       Model of ParticleAnnotator for attributing a name to a pseudo-atom.,
 
-       \tparam SetAnnotatedName Functor taking a particle and a name and setting the name to the particle.
+       \details It loads the annotations from a file without header
+       information. In this annotator\, pseudo-atoms are supposed to
+       represent residues\, so that the key of a pseudo-atom is the 3
+       letters code of the residue it presents. By default\, the
+       associated name is the name os the residue.
 
-       \tparam NT Number type used for representing the name.
+       \tparam SetAnnotatedName Functor taking a particle and a name
+       and setting the name to the particle.
+
        }
     */
     template <class SetAnnotatedName = Name_annotator_for_pseudo_atoms_setter_default>
-    struct T_Name_annotator_for_pseudo_atoms : public SBL::Modules::Loader_base
+    struct T_Name_annotator_for_pseudo_atoms : public SBL::IO::Loader_base
     {
 
     public:
 
       typedef T_Name_annotator_for_pseudo_atoms<SetAnnotatedName> Self;
 
-      typedef SBL::Modules::Loader_base                           Base;
-
-      enum Field_type
-	{
-	  NO_FIELD_TYPE,
-	  RESIDUE_FIELD_TYPE
-	};
+      typedef SBL::IO::Loader_base                           Base;
 
     private:
 
-      std::string                        m_annotated_names_file_name;
+      static std::string                 s_annotated_names_file_name;
 
       std::map<std::string, std::string> m_annotated_names_map;
-
-      Field_type                         m_field_type;
 
     public:
 
       inline T_Name_annotator_for_pseudo_atoms(void)
-	: Base("Name Annotator"),
-	  m_field_type(NO_FIELD_TYPE)
+	: Base()
       {
-	this->set_options(*Base::get_options());
+	Base::set_loader_instance_name("Namer Annotator");
       }
 
       inline ~T_Name_annotator_for_pseudo_atoms(void)
       {
       }
 
-      inline bool set_options(boost::program_options::options_description& options)
+      inline bool set_options(boost::program_options::options_description& options)const
       {
 	options.add_options()
-	  ("annotated-names",boost::program_options::value<std::string>(&this->m_annotated_names_file_name),"Annotated names file name");
+	  ("annotated-names",boost::program_options::value<std::string>(&Self::s_annotated_names_file_name),"Annotated names file name");
 	return true;
+      }
+
+      inline boost::program_options::options_description add_options(void)const
+      {
+	boost::program_options::options_description options(Base::get_loader_instance_name().c_str());
+	this->set_options(options);
+	return options;
       }
 
       inline bool check_options(std::string& message)const
       {
-	if(this->m_annotated_names_file_name.compare("") == 0)
+	if(Self::s_annotated_names_file_name.compare("") == 0)
 	  return true;
-	std::ifstream in(this->m_annotated_names_file_name.c_str());
+	std::ifstream in(Self::s_annotated_names_file_name.c_str());
 	if(!in.is_open())
 	  {
-	    message = "Error: cannot open annotated names file: " + this->m_annotated_names_file_name;
+	    message = "Error: cannot open annotated names file: " + Self::s_annotated_names_file_name;
 	    return false;
 	  }
 	else
@@ -164,7 +183,7 @@ namespace SBL
 
       inline std::string get_output_prefix(void)const
       {
-	boost::filesystem::path path(this->m_annotated_names_file_name);
+	boost::filesystem::path path(Self::s_annotated_names_file_name);
 	std::ostringstream prefix_oss;
 	prefix_oss << "_annotated_names_"  << path.stem().string() << "_";
 	return prefix_oss.str();
@@ -172,21 +191,13 @@ namespace SBL
 
       inline bool load(bool verbose, std::ostream& out)
       {
-	if(this->m_annotated_names_file_name.compare("") == 0)
+	if(Self::s_annotated_names_file_name.compare("") == 0)
 	  {
-	    this->m_field_type = RESIDUE_FIELD_TYPE;
 	    Default_annotated_name_for_pseudo_atoms()(this->m_annotated_names_map);
 	    return true;
 	  }
 
-	std::ifstream in(this->m_annotated_names_file_name.c_str());
-
-	std::string field;
-	in >> field;
-	if(field.compare("residue") == 0)
-	  this->m_field_type = RESIDUE_FIELD_TYPE;
-	else
-	  assert(false);
+	std::ifstream in(Self::s_annotated_names_file_name.c_str());
 
 	while(!in.eof())
 	  {
@@ -207,6 +218,14 @@ namespace SBL
 	return "SBL::Models::T_Name_annotator_for_pseudo_atoms";
       }
 
+      inline Base* get_annotator(const std::string& name)
+      {
+	if(name.compare(Base::get_loader_instance_name()) == 0)
+	  return this;
+	else
+	  return NULL;
+      }
+
       std::string operator[](const std::string& name)const
       {
 	if(this->m_annotated_names_map.find(name) == this->m_annotated_names_map.end())
@@ -218,17 +237,29 @@ namespace SBL
       template <class Particle>
       void operator()(Particle& p)const
       {
-	switch(this->m_field_type)
-	  {
-	  case RESIDUE_FIELD_TYPE: SetAnnotatedName()(p, (*this)[p.residue_name()]);break;
-	  case NO_FIELD_TYPE              : assert(false); break;
-	  }
+	SetAnnotatedName()(p, (*this)[p.residue_name()]);
       }
 
     };
 
+    template <class SetAnnotatedName>
+    std::string T_Name_annotator_for_pseudo_atoms<SetAnnotatedName>::s_annotated_names_file_name = "";
+
   }//end namespace Models
 
 }//end namespace SBL
+
+
+namespace boost
+{
+  namespace serialization
+  {
+    template <class Archive>
+    void serialize(Archive& ar, SBL::Models::Name_annotation_for_pseudo_atom& annotation, boost::serialization::version_type version)
+    {
+      ar & boost::serialization::make_nvp("name", annotation.name);
+    }
+  }
+}
 
 #endif

@@ -1,0 +1,38 @@
+# A toy example
+
+#Number of protein types 4
+#Number of instances per protein type - 1
+
+# Names of protein types OR Node labels - Writing eIF3a as 'a'
+BEGIN-TYPES
+a b c d
+END-TYPES
+
+# List of oligomers
+BEGIN-OLIGOMERS
+a b
+a c
+b c
+a b d
+a c d
+END-OLIGOMERS
+
+
+BEGIN-CONTACTS-WEIGHTS
+#
+END-CONTACTS-WEIGHTS
+
+
+
+BEGIN-CONTACTS-LABELS
+#
+END-CONTACTS-LABELS
+
+# Reference edges, typically determined by experiments
+# Used for assessment only
+BEGIN-CONTACTS
+a b
+a c
+b c
+a d
+END-CONTACTS

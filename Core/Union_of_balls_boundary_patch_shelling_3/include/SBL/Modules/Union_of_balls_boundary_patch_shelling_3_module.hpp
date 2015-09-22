@@ -47,8 +47,8 @@
 #include <SBL/IO/Cell_complex_shelling_diagram_serialize.hpp>
 #endif
 
-#ifndef _SBL_IO_HIERARCHCIAL_SERIALIZATION_XML_ARCHIVE_HPP_
-#include <SBL/IO/Hierarchical_serialization_xml_archive.hpp>
+#ifndef _SBL_IO_MULTIPLE_ARCHIVES_SERIALIZATION_XML_ARCHIVE_HPP_
+#include <SBL/IO/Multiple_archives_serialization_xml_archive.hpp>
 #endif
 
 #ifndef  _SBL_GT_UNION_OF_BALLS_BOUNDARY_PATCH_SHELLING_3_HPP_
@@ -59,16 +59,16 @@
 #include <SBL/Modules/Module_base.hpp>
 #endif
 
-#ifndef _SBL_IO_VMD_DRAWER_HPP_
-#include <SBL/IO/VMD_drawer.hpp>
+#ifndef _SBL_IO_VMD_VIEWER_HPP_
+#include <SBL/IO/VMD_viewer.hpp>
 #endif
 
-#ifndef _SBL_IO_PYMOL_DRAWER_HPP_
-#include <SBL/IO/PyMOL_drawer.hpp>
+#ifndef _SBL_IO_PYMOL_VIEWER_HPP_
+#include <SBL/IO/PyMOL_viewer.hpp>
 #endif
 
-#ifndef _SBL_IO_UNION_OF_BALLS_BOUNDARY_3_MOLECULAR_DRAW_HPP_
-#include <SBL/IO/Union_of_balls_boundary_3_molecular_draw.hpp>
+#ifndef _SBL_IO_UNION_OF_BALLS_BOUNDARY_3_MOLECULAR_VIEW_HPP_
+#include <SBL/IO/Union_of_balls_boundary_3_molecular_view.hpp>
 #endif
 
 namespace SBL
@@ -82,7 +82,7 @@ namespace SBL
     class T_Union_of_balls_boundary_patch_shelling_3_module;
 
     /**
-       \addModule{Union_of_balls_boundary_patch_shelling_3, T_Union_of_balls_boundary_patch_shelling_3_module,
+       \sbl_add_module{Union_of_balls_boundary_patch_shelling_3, T_Union_of_balls_boundary_patch_shelling_3_module,
        Module computing the shelling order forests of particles in a binding patch.,
 
        \details Remind that the the shelling order forest of the input
@@ -93,8 +93,8 @@ namespace SBL
        href="http://doc.cgal.org/latest/HalfedgeDS/index.html">
        HalfEdgeDataStructure </a> of the <a
        href="http://www.cgal.org">CGAL</a> library. As fully explained
-       in the user's manual
-       \refPackage{Union_of_balls_boundary_patch_shelling_3}\, the
+       in the user manual
+       \sbl_ref_package{Union_of_balls_boundary_patch_shelling_3}\, the
        computation is done on five steps:
 
        \li computes the CCBS of patches using Union-Find over the
@@ -135,7 +135,7 @@ namespace SBL
        SBL::Modules::T_Union_of_balls_boundary_patch_shelling_3_module::Union_of_balls_boundary_3 and 
        SBL::Modules::T_Union_of_balls_boundary_patch_shelling_3_module::Is_in_patch.
        
-       \tparam OutputArchive <a href="http://www.boost.org/doc/libs/1_39_0/libs/serialization/doc/archives.html">Archive</a> concept from the <a href="http://www.boost.org">Boost</a> library\, allowing to switch between a full serialization of the output data with for example the class <a href="http://www.boost.org/doc/libs/1_39_0/boost/archive/xml_oarchive.hpp"> boost::archive::xml_oarchive</a>\, or a hierarchical serialization with the class SBL::IO::T_Hierarchical_serialization_xml_oarchive. 
+       \tparam OutputArchive <a href="http://www.boost.org/doc/libs/1_39_0/libs/serialization/doc/archives.html">Archive</a> concept from the <a href="http://www.boost.org">Boost</a> library\, allowing to switch between a full serialization of the output data with for example the class <a href="http://www.boost.org/doc/libs/1_39_0/boost/archive/xml_oarchive.hpp"> boost::archive::xml_oarchive</a>\, or a multiple archives serialization with the class SBL::IO::T_Multiple_archives_serialization_xml_oarchive. 
 
        }
     */
@@ -199,18 +199,20 @@ namespace SBL
       Ball_shelling_forest                         m_ball_shelling_forest;
 
       //! Parameter checking that patches with no boundary will not be skipped, and will be represented in a shell.
-      bool                                         m_no_boundary_shell;
+      static bool                                  s_no_boundary_shell;
 
       //! Parameter checking that only the largest patch will be taken, making a shelling tree rather than a forest.
-      bool                                         m_is_tree;
+      static bool                                  s_is_tree;
 
       //! Parameter threshold for removing all shells with not enough balls in the Ball Shelling Forest.
-      unsigned                                     m_treshold_remove_shells;
+      static unsigned                              s_treshold_remove_shells;
 
       //! Parameter checking that the Face Shelling Forest will be also reported.
-      bool                                         m_report_faces;
+      static bool                                  s_report_faces;
 
-      std::string                                  m_molecular_drawer_name;
+      static std::string                           s_molecular_viewer_name;
+
+      static bool                                  s_view_boundaries;
     
       //! \cond INTERNAL_PUBLIC_METHODS
 
@@ -285,11 +287,8 @@ namespace SBL
     
     public:
 
-      //! \copydoc SBL::Modules::Module_base::get_options(void)const
-      inline const boost::program_options::options_description* get_options(void)const;
-
-      //! \copydoc SBL::Modules::Module_base::get_options(void)
-      inline boost::program_options::options_description*& get_options(void);
+      //! \copydoc SBL::Modules::Module_base::add_options(void)const
+      inline boost::program_options::options_description add_options(void)const;
 
       //! \copydoc SBL::Modules::Module_base::check_options
       inline bool check_options(std::string& message)const;
@@ -309,45 +308,43 @@ namespace SBL
       //! Runs the module by building the shelling forest of the input boundary and patch.
       inline void run(Union_of_balls_boundary_3& boundary, const Is_in_patch& is_in_patch = Is_in_patch());
 
-      //! Report the shelling for the drawer.
-      template <class Drawer>
-      inline void report_drawer(Drawer& drawer);
+      //! Report the shelling for the viewer.
+      template <class Viewer>
+      inline void report_viewer(Viewer& viewer);
 
       //! @}
 
     };//end class T_Union_of_balls_boundary_patch_shelling_3_module
   
-    //Implementation
+    //Implementation,
+
+    template <class ModuleTraits, class OutputArchive>
+    bool T_Union_of_balls_boundary_patch_shelling_3_module<ModuleTraits, OutputArchive>::s_no_boundary_shell = false;
+
+    template <class ModuleTraits, class OutputArchive>
+    bool T_Union_of_balls_boundary_patch_shelling_3_module<ModuleTraits, OutputArchive>::s_is_tree = false;
+
+    template <class ModuleTraits, class OutputArchive>
+    unsigned T_Union_of_balls_boundary_patch_shelling_3_module<ModuleTraits, OutputArchive>::s_treshold_remove_shells = 0;
+
+    template <class ModuleTraits, class OutputArchive>
+    bool T_Union_of_balls_boundary_patch_shelling_3_module<ModuleTraits, OutputArchive>::s_report_faces = false;
+
+    template <class ModuleTraits, class OutputArchive>
+    std::string T_Union_of_balls_boundary_patch_shelling_3_module<ModuleTraits, OutputArchive>::s_molecular_viewer_name = "none";
+
+    template <class ModuleTraits, class OutputArchive>
+    bool T_Union_of_balls_boundary_patch_shelling_3_module<ModuleTraits, OutputArchive>::s_view_boundaries = false;
 
     //! \cond INTERNAL_PUBLIC_METHODS
 
     template <class ModuleTraits, class OutputArchive>
     T_Union_of_balls_boundary_patch_shelling_3_module<ModuleTraits, OutputArchive>::
     T_Union_of_balls_boundary_patch_shelling_3_module(void)
-      : Base("Boundary Patch Shelling"),
+      : Base(),
 	m_boundary(NULL),
-	m_is_in_patch(NULL),
-	m_no_boundary_shell(false),
-	m_is_tree(false),
-	m_treshold_remove_shells(0),
-	m_report_faces(false),
-	m_molecular_drawer_name("vmd")
+	m_is_in_patch(NULL)
     {
-      Base::get_options()->add_options()
-	("no-boundary-shell",
-	 boost::program_options::value<bool>(&this->m_no_boundary_shell)->default_value(false)->implicit_value(true), 
-	 "Includes patches with no boundary")
-	("is-tree",
-	 boost::program_options::value<bool>(&this->m_is_tree)->default_value(false)->implicit_value(true), 
-	 "Builds a tree rather than a forest for the ball shelling forest")
-	("minimal-shell-size",
-	 boost::program_options::value<unsigned>(&this->m_treshold_remove_shells)->default_value(0), 
-	 "Treshold on the minimal size of a shell to be included in the ball shelling forest")
-	("report-face-shelling-forest",
-	 boost::program_options::value<bool>(&this->m_report_faces)->default_value(false)->implicit_value(true), 
-	 "Report the face shelling forest and do its statistics in addition")
-	("patch-drawer",
-	 boost::program_options::value<std::string>(&this->m_molecular_drawer_name)->default_value("vmd"), "Drawer for the patches (vmd or pymol)");
     }
 
     template <class ModuleTraits, class OutputArchive>
@@ -355,12 +352,7 @@ namespace SBL
     T_Union_of_balls_boundary_patch_shelling_3_module(const Self& other)
       : Base(),
 	m_boundary(NULL),
-	m_is_in_patch(NULL),
-	m_no_boundary_shell(other.m_no_boundary_shell),
-	m_is_tree(other.m_is_tree),
-	m_treshold_remove_shells(other.m_treshold_remove_shells),
-	m_report_faces(other.m_report_faces),
-	m_molecular_drawer_name(other.m_molecular_drawer_name)
+	m_is_in_patch(NULL)
     {
     }
 
@@ -427,18 +419,7 @@ namespace SBL
     T_Union_of_balls_boundary_patch_shelling_3_module<ModuleTraits, OutputArchive>::
     is_runnable(void)const
     {
-      if(this->m_boundary == NULL || this->m_is_in_patch == NULL)
-	return false;
-
-      if(this->m_boundary->faces_begin() == this->m_boundary->faces_end())
-	return false;
-
-      for(typename Union_of_balls_boundary_3::Face_iterator 
-	    it = this->m_boundary->faces_begin(); it != this->m_boundary->faces_end(); it++)
-	if((*this->m_is_in_patch)(it))
-	  return true;
-
-      return false;
+      return true;
     }
 
     template <class ModuleTraits, class OutputArchive>
@@ -446,7 +427,7 @@ namespace SBL
     T_Union_of_balls_boundary_patch_shelling_3_module<ModuleTraits, OutputArchive>::
     statistics(std::ostream& out)
     {
-      if(this->m_report_faces)
+      if(Self::s_report_faces)
 	{
 	  out << "Face Shelling Forest: " << std::endl;
 	  out << "-- maximal shelling order: " << this->m_face_shelling_forest.get_maximal_shelling_order() << std::endl;
@@ -496,23 +477,35 @@ namespace SBL
     T_Union_of_balls_boundary_patch_shelling_3_module<ModuleTraits, OutputArchive>::
     get_name(void)const
     {
-      return "SBL::Modules::T_Union_of_balls_boundary_patch_shelling_3_module";
+      return "Union_of_balls_boundary_patch_shelling_3";
     }
 
     template <class ModuleTraits, class OutputArchive>
-    const boost::program_options::options_description* 
+    boost::program_options::options_description
     T_Union_of_balls_boundary_patch_shelling_3_module<ModuleTraits, OutputArchive>::
-    get_options(void)const
+    add_options(void)const
     {
-      return Base::get_options();
-    }
+      boost::program_options::options_description options("Boundary Patch Shelling");
+      options.add_options()
+	("no-boundary-shell",
+	 boost::program_options::value<bool>(&Self::s_no_boundary_shell)->default_value(false)->implicit_value(true), 
+	 "Includes patches with no boundary")
+	("is-tree",
+	 boost::program_options::value<bool>(&Self::s_is_tree)->default_value(false)->implicit_value(true), 
+	 "Builds a tree rather than a forest for the ball shelling forest")
+	("minimal-shell-size",
+	 boost::program_options::value<unsigned>(&Self::s_treshold_remove_shells)->default_value(0), 
+	 "Treshold on the minimal size of a shell to be included in the ball shelling forest")
+	("report-face-shelling-forest",
+	 boost::program_options::value<bool>(&Self::s_report_faces)->default_value(false)->implicit_value(true), 
+	 "Report the face shelling forest and do its statistics in addition")
+	("patch-viewer",
+	 boost::program_options::value<std::string>(&Self::s_molecular_viewer_name)->default_value("none"), "Viewer for the patches (none, vmd or pymol)")
+	("view-patch-boundaries",
+	 boost::program_options::value<bool>(&Self::s_view_boundaries)->default_value(false)->implicit_value(true),
+	 "If the patch is viewn, draw also the boundaries (could be heavy)");
 
-    template <class ModuleTraits, class OutputArchive>
-    boost::program_options::options_description*&
-    T_Union_of_balls_boundary_patch_shelling_3_module<ModuleTraits, OutputArchive>::
-    get_options(void)
-    {
-      return Base::get_options();
+      return options;
     }
 
     template <class ModuleTraits, class OutputArchive>
@@ -520,9 +513,9 @@ namespace SBL
     T_Union_of_balls_boundary_patch_shelling_3_module<ModuleTraits, OutputArchive>::
     check_options(std::string& message)const
     {
-      if(this->m_molecular_drawer_name.compare("vmd") != 0 && this->m_molecular_drawer_name.compare("pymol") != 0)
+      if(Self::s_molecular_viewer_name.compare("none") != 0 && Self::s_molecular_viewer_name.compare("vmd") != 0 && Self::s_molecular_viewer_name.compare("pymol") != 0)
 	{
-	  message = "Error: molecular drawer should be vmd or pymol !";
+	  message = "Error: molecular viewer should be none, vmd or pymol !";
 	  return false;
 	}
       return Base::check_options(message);
@@ -536,14 +529,14 @@ namespace SBL
       std::string prefix = "";
       if(Base::get_options() != NULL)
 	{
-	  if(this->m_no_boundary_shell)
+	  if(Self::s_no_boundary_shell)
 	    prefix += "_no_boundary_shell_";
-	  if(this->m_is_tree)
+	  if(Self::s_is_tree)
 	    prefix += "_is_tree_";
-	  if(this->m_treshold_remove_shells > 0)
+	  if(Self::s_treshold_remove_shells > 0)
 	    {
 	      std::ostringstream treshold;
-	      treshold << this->m_treshold_remove_shells;
+	      treshold << Self::s_treshold_remove_shells;
 	      prefix += "_minimal_shell_size_" + treshold.str() + "_";
 	    }
 	}
@@ -556,7 +549,7 @@ namespace SBL
     report(const std::string& prefix)
     {
  
-      if(this->m_report_faces)
+      if(Self::s_report_faces)
 	{
 	  std::ostringstream f_name_faces_dot;
 	  f_name_faces_dot << prefix << "_face_shelling_forest.dot";
@@ -587,23 +580,23 @@ namespace SBL
       delete xml_balls;
       out_xml_balls.close();
 
-      if(this->m_molecular_drawer_name.compare("vmd") == 0)
+      if(Self::s_molecular_viewer_name.compare("vmd") == 0)
 	{
 	  std::ostringstream f_name_balls_vmd;
 	  f_name_balls_vmd << prefix << "_ball_shelling_forest.vmd";
 	  std::ofstream out_vmd_balls(f_name_balls_vmd.str().c_str());
-	  SBL::IO::VMD_drawer drawer(out_vmd_balls);
-	  drawer.set_cloning(true);
-	  this->report_drawer(drawer);
+	  SBL::IO::VMD_viewer viewer(out_vmd_balls);
+	  viewer.set_cloning(true);
+	  this->report_viewer(viewer);
 	}
-      else if(this->m_molecular_drawer_name.compare("pymol") == 0)
+      else if(Self::s_molecular_viewer_name.compare("pymol") == 0)
 	{
 	  std::ostringstream f_name_balls_pymol;
 	  f_name_balls_pymol << prefix << "_ball_shelling_forest.py";
 	  std::ofstream out_pymol_balls(f_name_balls_pymol.str().c_str());
-	  SBL::IO::PyMOL_drawer drawer(out_pymol_balls);
-	  drawer.set_cloning(true);
-	  this->report_drawer(drawer);
+	  SBL::IO::PyMOL_viewer viewer(out_pymol_balls);
+	  viewer.set_cloning(true);
+	  this->report_viewer(viewer);
 	}
 
 
@@ -619,64 +612,73 @@ namespace SBL
       this->m_ball_shelling_forest.clear();
       Union_of_balls_boundary_patch_shelling_3()(boundary, 
 						 this->m_face_shelling_forest, 
-						 this->m_no_boundary_shell, is_in_patch);
+						 Self::s_no_boundary_shell, is_in_patch);
       Union_of_balls_boundary_patch_shelling_3()(this->m_face_shelling_forest, 
 						 this->m_ball_shelling_forest, 
-						 this->m_is_tree, this->m_treshold_remove_shells);
+						 Self::s_is_tree, Self::s_treshold_remove_shells);
     }
 
     template <class ModuleTraits, class OutputArchive>
-    template <class Drawer>
+    template <class Viewer>
     void
     T_Union_of_balls_boundary_patch_shelling_3_module<ModuleTraits, OutputArchive>::
-    report_drawer(Drawer& drawer)
+    report_viewer(Viewer& viewer)
     {
-      drawer.set_added_radius(CGAL::to_double(this->get_boundary()->get_alpha_complex().get_added_radius()));
 
       std::list<std::pair<const Union_of_balls_boundary_3*, typename Union_of_balls_boundary_3::Halfedge_handle> > boundaries;
       for(unsigned i = 1; i <= this->m_ball_shelling_forest.get_maximal_shelling_order(); i++)
 	{
-	  std::list<typename Union_of_balls_boundary_3::Weighted_alpha_complex_3::Vertex> particles;
-	  //drawing particles with same shelling color
+	  std::list<typename Union_of_balls_boundary_3::Weighted_alpha_complex_3::Vertex*> particles;
+	  //viewing particles with same shelling color
 	  for(typename Ball_shelling_forest::Shells_of_same_order_iterator 
 		it = this->m_ball_shelling_forest.shells_of_same_order_begin(i); it != this->m_ball_shelling_forest.shells_of_same_order_end(i); it++)
 	    {
 	      for(typename Ball_shelling_forest::Cells_of_shell_iterator 
 		    jt = this->m_ball_shelling_forest.cells_begin(*it); jt != this->m_ball_shelling_forest.cells_end(*it); jt++)
-		particles.push_back(***jt);
+		particles.push_back(&***jt);
 	    }
+	  if(particles.empty())
+	    continue;
 
 	  std::ostringstream oss;
 	  oss << "Shells_order_" << i;
-	  drawer << std::make_pair(oss.str().c_str(), std::make_pair(particles.begin(), particles.end()));
-	  drawer.finalize_molecule();
-	  drawer.set_representation("vdw");
-	  drawer.set_color(this->m_ball_shelling_forest.get_color_of_shell(*this->m_ball_shelling_forest.shells_of_same_order_begin(i)));
-	  drawer.set_graphics_color(this->m_ball_shelling_forest.get_color_of_shell(*this->m_ball_shelling_forest.shells_of_same_order_begin(i)));
-	    
-	  for(typename Face_shelling_forest::Shells_of_same_order_iterator 
-		it = this->m_face_shelling_forest.shells_of_same_order_begin(i); it != this->m_face_shelling_forest.shells_of_same_order_end(i); it++)
+	  viewer << std::make_pair(oss.str().c_str(), std::make_pair(particles.begin(), particles.end()));
+	  viewer.finalize_molecule();
+	  viewer.set_representation("vdw");
+	  viewer.set_color(this->m_ball_shelling_forest.get_color_of_shell(*this->m_ball_shelling_forest.shells_of_same_order_begin(i)));
+	  viewer.set_graphics_color(this->m_ball_shelling_forest.get_color_of_shell(*this->m_ball_shelling_forest.shells_of_same_order_begin(i)));
+	  
+	  if(Self::s_view_boundaries)
 	    {
-	      for(typename Face_shelling_forest::Cells_of_shell_iterator 
-		    jt = this->m_face_shelling_forest.cells_begin(*it); jt != this->m_face_shelling_forest.cells_end(*it); jt++)
+	      for(typename Face_shelling_forest::Shells_of_same_order_iterator 
+		    it = this->m_face_shelling_forest.shells_of_same_order_begin(i); it != this->m_face_shelling_forest.shells_of_same_order_end(i); it++)
 		{
-		  if((**jt)->is_full_sphere())
-		    continue;
-		  typename Union_of_balls_boundary_3::Halfedge_handle h = (**jt)->halfedge();
-		  typename Union_of_balls_boundary_3::Halfedge_handle end = h;
-		  do
+		  for(typename Face_shelling_forest::Cells_of_shell_iterator 
+			jt = this->m_face_shelling_forest.cells_begin(*it); jt != this->m_face_shelling_forest.cells_end(*it); jt++)
 		    {
-		      boundaries.push_back(std::make_pair((const Union_of_balls_boundary_3*)this->m_boundary, h));
-		      boundaries.push_back(std::make_pair((const Union_of_balls_boundary_3*)this->m_boundary, h->opposite()));
-		      h = h->next();
+		      if((**jt)->is_full_sphere())
+			continue;
+		      typename Union_of_balls_boundary_3::Halfedge_handle h = (**jt)->halfedge();
+		      typename Union_of_balls_boundary_3::Halfedge_handle end = h;
+		      do
+			{
+			  boundaries.push_back(std::make_pair((const Union_of_balls_boundary_3*)this->m_boundary, h));
+			  boundaries.push_back(std::make_pair((const Union_of_balls_boundary_3*)this->m_boundary, h->opposite()));
+			  h = h->next();
+			}
+		      while(h != end);
 		    }
-		  while(h != end);
 		}
 	    }
 	}
-      drawer.set_graphics_color("green");
-      drawer << std::make_pair("Shell_Boundaries", std::make_pair(boundaries.begin(), boundaries.end()));
-      drawer.finalize_molecule();
+
+      
+      if(Self::s_view_boundaries)
+	{
+	  viewer.set_graphics_color("green");
+	  viewer << std::make_pair("Shell_Boundaries", std::make_pair(boundaries.begin(), boundaries.end()));
+	  viewer.finalize_molecule();
+	}
     }
 
   }//end namespace Modules

@@ -49,11 +49,26 @@ public:
 private:
 
   std::string                           m_current_include_name;
+  std::string                           m_current_traits_type;
+  std::string                           m_current_input_name;
+  std::string                           m_current_input_type;
+  std::string                           m_current_input_default;
+  std::string                           m_current_output_name;
+  std::string                           m_current_output_type;
+  std::string                           m_current_output_default;
+  std::string                           m_current_parameter_name;
+  std::string                           m_current_parameter_type;
+  std::string                           m_current_parameter_option;
+  std::string                           m_current_parameter_help;
   std::string                           m_current_module_name;
   std::map<std::string, Module_content> m_name_to_content;
   
   QListWidget*                          m_listWidget_Modules_list;
   QListWidget*                          m_listWidget_Modules_editor_includes_list;
+  QListWidget*                          m_listWidget_Modules_editor_input_list;
+  QListWidget*                          m_listWidget_Modules_editor_output_list;
+  QListWidget*                          m_listWidget_Modules_editor_parameters_list;
+  QListWidget*                          m_listWidget_Modules_editor_types_list;
 
   //Constructor / Destructor
 
@@ -70,13 +85,30 @@ public:
   void initialize_widgets(Viewer& viewer)
   {
     this->m_listWidget_Modules_editor_includes_list = viewer.listWidget_Modules_editor_includes_list;
+    this->m_listWidget_Modules_editor_input_list = viewer.listWidget_Modules_editor_input_list;
+    this->m_listWidget_Modules_editor_output_list = viewer.listWidget_Modules_editor_output_list;
+    this->m_listWidget_Modules_editor_parameters_list = viewer.listWidget_Modules_editor_parameters_list;
+    this->m_listWidget_Modules_editor_types_list = viewer.listWidget_Modules_editor_types_list;
     this->m_listWidget_Modules_list = viewer.listWidget_Modules_list;
+    // viewer.fileDialog_Import_Module->setFileMode(QFileDialog::Directory || QFileDialog::ExistingFile);
   }
   
 
 signals:
 
   void name_updated(const QString&);
+  void current_module_include_updated(const QString&);
+  void current_module_traits_type_updated(const QString&);
+  void current_module_input_type_updated(const QString&);
+  void current_module_input_name_updated(const QString&);
+  void current_module_input_default_updated(const QString&);
+  void current_module_output_type_updated(const QString&);
+  void current_module_output_name_updated(const QString&);
+  void current_module_output_default_updated(const QString&);
+  void current_module_parameter_type_updated(const QString&);
+  void current_module_parameter_name_updated(const QString&);
+  void current_module_parameter_option_updated(const QString&);
+  void current_module_parameter_help_updated(const QString&);
   void run_content_updated(const QString&);
   void is_runnable_content_updated(const QString&);
   void statistics_content_updated(const QString&);
@@ -132,6 +164,7 @@ public slots:
 
   void save_module(void)
   {
+
     if(this->m_name_to_content.find(this->m_current_module_name) == this->m_name_to_content.end())
       return;
 
@@ -167,52 +200,52 @@ public slots:
     out << "    public:" << std::endl << std::endl;
     out << "      typedef T_" << content.name << "<ModuleTraits>  Self;" << std::endl << std::endl;
     out << "      typedef SBL::Modules::Module_base Base;" << std::endl << std::endl;
-    for(std::set<std::string>::const_iterator it = content.includes.begin(); it != content.includes.end(); it++)
+    for(std::set<std::string>::const_iterator it = content.traits_types.begin(); it != content.traits_types.end(); it++)
       out << "      typedef typename ModuleTraits::" << *it << "  " << *it << std::endl << std::endl;
 
     //input
-    out << "      //sbl-tag\\sInput" << std::endl << std::endl;
+    out << "      //sbl-tag Input" << std::endl << std::endl;
     for(std::map<std::string, std::string>::const_iterator it = content.input_name_to_type.begin(); it != content.input_name_to_type.end(); it++)
       {
 	out << "    private:" << std::endl << std::endl;
-	out << "      " << (*it).second << " m_" <<(*it).first << std::endl << std::endl;
+	out << "      " << (*it).second << " m_" <<(*it).first << ";" << std::endl << std::endl;
 	out << "    public:" << std::endl << std::endl;
 	out << "inline " << (*it).second << "& get_" << (*it).first << "(void) {return this->m_" <<(*it).first << ";}" << std::endl << std::endl;
       }
-    out << "      //sbl-tag\\send input" << std::endl << std::endl;
+    out << "      //sbl-tag end input" << std::endl << std::endl;
 
     //output
-    out << "      //sbl-tag\\sOutput" << std::endl << std::endl;
+    out << "      //sbl-tag Output" << std::endl << std::endl;
     for(std::map<std::string, std::string>::const_iterator it = content.output_name_to_type.begin(); it != content.output_name_to_type.end(); it++)
       {
 	out << "    private:" << std::endl << std::endl;
-	out << "      " << (*it).second << " m_" <<(*it).first << std::endl << std::endl;
+	out << "      " << (*it).second << " m_" <<(*it).first << ";" << std::endl << std::endl;
 	out << "    public:" << std::endl << std::endl;
 	out << "inline " << (*it).second << "& get_" << (*it).first << "(void) {return this->m_" <<(*it).first << ";}" << std::endl << std::endl;
 	out << "inline const " << (*it).second << "& get_" << (*it).first << "(void)const {return this->m_" <<(*it).first << ";}" << std::endl << std::endl;
       }
-    out << "      //sbl-tag\\send output" << std::endl << std::endl;
+    out << "      //sbl-tag end output" << std::endl << std::endl;
 
     //parameters
-    out << "      //sbl-tag\\sParameters" << std::endl << std::endl;
+    out << "      //sbl-tag Parameters" << std::endl << std::endl;
     out << "    private:" << std::endl << std::endl;
     for(std::map<std::string, std::string>::const_iterator it = content.parameters_name_to_type.begin(); it != content.parameters_name_to_type.end(); it++)
       {
-	out << "      " << (*it).second << " m_" <<(*it).first << std::endl << std::endl;
+	out << "      " << (*it).second << " m_" <<(*it).first << ";" << std::endl << std::endl;
       }
-    out << "      //sbl-tag\\send parameters" << std::endl << std::endl;
+    out << "      //sbl-tag end parameters" << std::endl << std::endl;
 
     //constructors
     out << "      //Constructors" << std::endl << std::endl;
-    out << "      //sbl-tag\\sdefault constructor" << std::endl << std::endl;
+    out << "      //sbl-tag default constructor" << std::endl << std::endl;
     out << "    public:" << std::endl << std::endl;
     out << "      inline T_" << content.name << "(void)" << std::endl;
-    out << "      : Base(\"" << content.name << "\")" << std::endl;
+    out << "      : Base(\"" << content.name << "\")";
     for(std::map<std::string, std::string>::const_iterator it = content.input_name_to_default.begin(); it != content.input_name_to_default.end(); it++)
       out << ",\n        m_" << (*it).first << "(" <<(*it).second << ")";
     for(std::map<std::string, std::string>::const_iterator it = content.output_name_to_default.begin(); it != content.output_name_to_default.end(); it++)
       out << ",\n        m_" << (*it).first << "(" <<(*it).second << ")";
-    out << "      {" << std::endl;
+    out  << std::endl << "      {" << std::endl;
     if(!content.parameters_name_to_type.empty())
       {
 	out << "        this->get_options()->add_options()";
@@ -221,17 +254,17 @@ public slots:
 	out << ";" << std::endl;
       }
     out << "      }" << std::endl << std::endl;
-    out << "      //sbl-tag\\send default constructor" << std::endl << std::endl;
+    out << "      //sbl-tag end default constructor" << std::endl << std::endl;
 
     out << "      inline T_" << content.name << "(const Self& other)" << std::endl;
-    out << "      : Base()" << std::endl;
+    out << "      : Base()";
     for(std::map<std::string, std::string>::const_iterator it = content.input_name_to_default.begin(); it != content.input_name_to_default.end(); it++)
       out << ",\n        m_" << (*it).first << "(" <<(*it).second << ")";
     for(std::map<std::string, std::string>::const_iterator it = content.output_name_to_default.begin(); it != content.output_name_to_default.end(); it++)
       out << ",\n        m_" << (*it).first << "(" <<(*it).second << ")";
     for(std::map<std::string, std::string>::const_iterator it = content.parameters_name_to_type.begin(); it != content.parameters_name_to_type.end(); it++)
       out << ",\n        m_" << (*it).first << "(other.m_" <<(*it).first << ")";
-    out << "      {" << std::endl;
+    out << std::endl << "      {" << std::endl;
     out << "      }" << std::endl << std::endl;
 
     //mandatory requirements
@@ -241,27 +274,27 @@ public slots:
     out << "      inline void run(bool verbose, std::ostream& out)" << std::endl;
     out << "      {" << std::endl;
     out << content.run_content << std::endl;
-    out << "      }//sbl-tag\\send method" << std::endl << std::endl;
+    out << "      }//sbl-tag end method" << std::endl << std::endl;
 
     out << "      inline bool is_runnable(void)const" << std::endl;
     out << "      {" << std::endl;
     out << content.is_runnable_content << std::endl;
-    out << "      }//sbl-tag\\send method" << std::endl << std::endl;
+    out << "      }//sbl-tag end method" << std::endl << std::endl;
 
     out << "      inline void statistics(std::ostream& out)" << std::endl;
     out << "      {" << std::endl;
     out << content.statistics_content << std::endl;
-    out << "      }//sbl-tag\\send method" << std::endl << std::endl;
+    out << "      }//sbl-tag end method" << std::endl << std::endl;
 
     out << "      inline Self* clone(void)const" << std::endl;
     out << "      {" << std::endl;
     out << "        return new Self(*this);" << std::endl;
-    out << "      }//sbl-tag\\send method" << std::endl << std::endl;
+    out << "      }//sbl-tag end method" << std::endl << std::endl;
 
     out << "      inline std::string get_name(void)const" << std::endl;
     out << "      {" << std::endl;
     out << "        return \"SBL::Modules::T_" << content.name << "\";" << std::endl;
-    out << "      }//sbl-tag\\send method" << std::endl << std::endl;
+    out << "      }//sbl-tag end method" << std::endl << std::endl;
 
     //optional requirements
     out << "      //Optional Requirements" << std::endl << std::endl;
@@ -270,32 +303,32 @@ public slots:
     out << "      virtual inline const boost::program_options::options_description* get_options(void)const" << std::endl;
     out << "      {" << std::endl;
     out << "        return Base::get_options();" << std::endl;
-    out << "      }//sbl-tag\\send method" << std::endl << std::endl;
+    out << "      }//sbl-tag end method" << std::endl << std::endl;
 
     out << "      virtual inline boost::program_options::options_description* get_options(void)" << std::endl;
     out << "      {" << std::endl;
     out << "        return Base::get_options();" << std::endl;
-    out << "      }//sbl-tag\\send method" << std::endl << std::endl;
+    out << "      }//sbl-tag end method" << std::endl << std::endl;
 
     out << "      virtual inline bool check_options(std::string& message)const" << std::endl;
     out << "      {" << std::endl;
     out << content.check_options_content << std::endl;
-    out << "      }//sbl-tag\\send method" << std::endl << std::endl;
+    out << "      }//sbl-tag end method" << std::endl << std::endl;
 
     out << "      virtual inline std::string get_output_prefix(void)const" << std::endl;
     out << "      {" << std::endl;
     out << content.get_output_prefix_content << std::endl;
-    out << "      }//sbl-tag\\send method" << std::endl << std::endl;
+    out << "      }//sbl-tag end method" << std::endl << std::endl;
 
     out << "      virtual inline void report(const std::string& prefix)" << std::endl;
     out << "      {" << std::endl;
     out << content.report_content << std::endl;
-    out << "      }//sbl-tag\\send method" << std::endl << std::endl;
+    out << "      }//sbl-tag end method" << std::endl << std::endl;
 
     out << "      virtual inline bool is_logical_module(void)const" << std::endl;
     out << "      {" << std::endl;
     out << "        return Base::is_logical_module();" << std::endl;
-    out << "      }//sbl-tag\\send method" << std::endl << std::endl;
+    out << "      }//sbl-tag end method" << std::endl << std::endl;
 
       
     //end
@@ -319,6 +352,38 @@ public slots:
   }
 
   void import_modules(const QString& path_name)
+  {
+    //Check that path exists and is a file
+    boost::filesystem::path p(path_name.toStdString());
+    if(!boost::filesystem::exists(p))
+      {
+	std::cerr << "Path does not exist !" << std::endl;
+	return;
+      }
+
+    if(boost::filesystem::is_regular_file(p))
+      {
+	this->import_module(path_name);
+	return;
+      }
+
+
+    if(boost::filesystem::is_directory(p))
+      {
+	for(boost::filesystem::directory_iterator it(p); it != boost::filesystem::directory_iterator(); it++)
+	  {
+	    if (boost::filesystem::is_regular_file(it->path())) 
+	      {
+		this->import_module(QString(it->path().string().c_str()));
+	      }
+	  } 
+	return;
+      }
+    
+    
+  }
+
+  void import_module(const QString& path_name)
   {
     //Check that path exists and is a file
     boost::filesystem::path p(path_name.toStdString());
@@ -360,11 +425,12 @@ public slots:
 	      }
 
 	    //catch the includes
-	    boost::regex include_regex("#include\\s([<\\\"].*[>\\\"])\\s*\\n");
+	    boost::regex include_regex("\\#include\\s(.+)\\s*");
+	    boost::regex include_base_regex("SBL/Modules/Module_base\\.hpp");
 	    boost::match_results<std::string::const_iterator> include_results;
 	    if(boost::regex_search(line, include_results, include_regex))
 	      {
-		if(include_results.str().compare("<SBL/Modules/Module_base.hpp>") != 0)
+		if(!boost::regex_search(line, include_base_regex))
 		  content.includes.insert(std::string(include_results[1].first, include_results[1].second));
 		continue;
 	      }
@@ -400,8 +466,8 @@ public slots:
 		    boost::match_results<std::string::const_iterator> input_variable_results;
 		    if(boost::regex_search(line, input_variable_results, input_variable_regex))
 		      {
-			content.input_name_to_type.insert(std::make_pair(std::string(input_variable_results[1].first, input_variable_results[1].second),
-									 std::string(input_variable_results[2].first, input_variable_results[2].second)));
+			content.input_name_to_type.insert(std::make_pair(std::string(input_variable_results[2].first, input_variable_results[2].second),
+									  std::string(input_variable_results[1].first, input_variable_results[1].second)));
 		      }
 
 		  }
@@ -420,8 +486,8 @@ public slots:
 		    boost::match_results<std::string::const_iterator> output_variable_results;
 		    if(boost::regex_search(line, output_variable_results, output_variable_regex))
 		      {
-			content.output_name_to_type.insert(std::make_pair(std::string(output_variable_results[1].first, output_variable_results[1].second),
-									  std::string(output_variable_results[2].first, output_variable_results[2].second)));
+			content.output_name_to_type.insert(std::make_pair(std::string(output_variable_results[2].first, output_variable_results[2].second),
+									  std::string(output_variable_results[1].first, output_variable_results[1].second)));
 		      }
 
 		  }
@@ -440,8 +506,8 @@ public slots:
 		    boost::match_results<std::string::const_iterator> parameters_variable_results;
 		    if(boost::regex_search(line, parameters_variable_results, parameters_variable_regex))
 		      {
-			content.parameters_name_to_type.insert(std::make_pair(std::string(parameters_variable_results[1].first, parameters_variable_results[1].second),
-									      std::string(parameters_variable_results[2].first, parameters_variable_results[2].second)));
+			content.parameters_name_to_type.insert(std::make_pair(std::string(parameters_variable_results[2].first, parameters_variable_results[2].second),
+									      std::string(parameters_variable_results[1].first, parameters_variable_results[1].second)));
 		      }
 
 		  }
@@ -453,7 +519,7 @@ public slots:
 	    if(boost::regex_search(line, begin_attribute_default_regex))
 	      {
 		boost::regex attribute_default_regex("m_(.+)\\((.*)\\)");
-		boost::regex parameter_option_regex("\"(.+)\",\\sboost::program_options::value.+&this->m_(.+),\\s\"(.+)\"\\)");
+		boost::regex parameter_option_regex("\"(.+)\",\\sboost::program_options::value.+\\(&this->m_(.+)\\),\\s\"(.+)\"\\)");
 		while(!boost::regex_search(line, end_attribute_default_regex))
 		  {
 		    std::getline(in, line);
@@ -461,8 +527,10 @@ public slots:
 		    if(boost::regex_search(line, attribute_default_results, attribute_default_regex))
 		      {
 			if(content.input_name_to_type.find(std::string(attribute_default_results[1].first, attribute_default_results[1].second)) != content.input_name_to_type.end())
-			  content.input_name_to_default.insert(std::make_pair(std::string(attribute_default_results[1].first, attribute_default_results[1].second),
-									      std::string(attribute_default_results[2].first, attribute_default_results[2].second)));
+			  {
+			    content.input_name_to_default.insert(std::make_pair(std::string(attribute_default_results[1].first, attribute_default_results[1].second),
+										std::string(attribute_default_results[2].first, attribute_default_results[2].second)));
+			  }
 
 			if(content.output_name_to_type.find(std::string(attribute_default_results[1].first, attribute_default_results[1].second)) != content.output_name_to_type.end())
 			  content.output_name_to_default.insert(std::make_pair(std::string(attribute_default_results[1].first, attribute_default_results[1].second),
@@ -586,6 +654,37 @@ public slots:
     this->m_current_module_name = item->text().toStdString();
     Module_content& content = this->m_name_to_content.find(this->m_current_module_name)->second;
 
+    this->m_listWidget_Modules_editor_includes_list->clear();
+    for(std::set<std::string>::const_iterator it = content.includes.begin(); it != content.includes.end(); it++)
+      {
+	this->m_listWidget_Modules_editor_includes_list->addItem(QString((*it).c_str()));
+      }
+
+    this->m_listWidget_Modules_editor_types_list->clear();
+    for(std::set<std::string>::const_iterator it = content.traits_types.begin(); it != content.traits_types.end(); it++)
+      {
+	this->m_listWidget_Modules_editor_types_list->addItem(QString((*it).c_str()));
+      }
+
+    this->m_listWidget_Modules_editor_input_list->clear();
+    for(std::map<std::string, std::string>::const_iterator it = content.input_name_to_type.begin(); it != content.input_name_to_type.end(); it++)
+      {
+	this->m_listWidget_Modules_editor_input_list->addItem(QString(((*it).second + " " + (*it).first).c_str()));
+      }
+
+    this->m_listWidget_Modules_editor_output_list->clear();
+    for(std::map<std::string, std::string>::const_iterator it = content.output_name_to_type.begin(); it != content.output_name_to_type.end(); it++)
+      {
+	this->m_listWidget_Modules_editor_output_list->addItem(QString(((*it).second + " " + (*it).first).c_str()));
+      }
+
+
+    this->m_listWidget_Modules_editor_parameters_list->clear();
+    for(std::map<std::string, std::string>::const_iterator it = content.parameters_name_to_type.begin(); it != content.parameters_name_to_type.end(); it++)
+      {
+	this->m_listWidget_Modules_editor_parameters_list->addItem(QString(((*it).second + " " + (*it).first).c_str()));
+      }
+
     //emit the updates
     emit(name_updated(content.name.c_str()));
     emit(run_content_updated(content.run_content.c_str()));
@@ -599,6 +698,120 @@ public slots:
   void update_current_module_include_name(const QString& include_name)
   {
     this->m_current_include_name = include_name.toStdString();
+  }
+
+  void update_current_module_traits_type(const QString& traits_type)
+  {
+    this->m_current_traits_type = traits_type.toStdString();
+  }
+
+  void update_current_module_input_type(const QString& input_type)
+  {
+    this->m_current_input_type = input_type.toStdString();
+  }
+
+  void update_current_module_input_name(const QString& input_name)
+  {
+    this->m_current_input_name = input_name.toStdString();
+  }
+
+  void update_current_module_input_default(const QString& input_default)
+  {
+    this->m_current_input_default = input_default.toStdString();
+  }
+
+  void update_current_module_output_type(const QString& output_type)
+  {
+    this->m_current_output_type = output_type.toStdString();
+  }
+
+  void update_current_module_output_name(const QString& output_name)
+  {
+    this->m_current_output_name = output_name.toStdString();
+  }
+
+  void update_current_module_output_default(const QString& output_default)
+  {
+    this->m_current_output_default = output_default.toStdString();
+  }
+
+  void update_current_module_parameters_type(const QString& parameters_type)
+  {
+    this->m_current_parameter_type = parameters_type.toStdString();
+  }
+
+  void update_current_module_parameters_name(const QString& parameters_name)
+  {
+    this->m_current_parameter_name = parameters_name.toStdString();
+  }
+
+  void update_current_module_parameters_help(const QString& parameters_help)
+  {
+    this->m_current_parameter_help = parameters_help.toStdString();
+  }
+
+  void update_current_module_parameters_option(const QString& parameters_option)
+  {
+    this->m_current_parameter_option = parameters_option.toStdString();
+  }
+
+  void select_current_include(QListWidgetItem* item)
+  {
+    this->m_current_include_name = item->text().toStdString();
+    emit(current_module_include_updated(QString(this->m_current_include_name.c_str())));
+  }
+
+  void select_current_traits_type(QListWidgetItem* item)
+  {
+    this->m_current_traits_type = item->text().toStdString();
+    emit(current_module_traits_type_updated(QString(this->m_current_traits_type.c_str())));
+  }
+
+  void select_current_input(QListWidgetItem* item)
+  {
+    boost::regex input_regex("\\s(\\w+)\\s*$");
+    boost::match_results<std::string::const_iterator> input_results;
+    if(boost::regex_search(item->text().toStdString(), input_results, input_regex))
+      {
+	this->m_current_input_name = std::string(input_results[1].first, input_results[1].second);
+	this->m_current_input_type = this->m_name_to_content.find(this->m_current_module_name)->second.input_name_to_type.find(this->m_current_input_name)->second;
+	this->m_current_input_default = this->m_name_to_content.find(this->m_current_module_name)->second.input_name_to_default.find(this->m_current_input_name)->second;
+	emit(current_module_input_type_updated(QString(this->m_current_input_type.c_str())));
+	emit(current_module_input_name_updated(QString(this->m_current_input_name.c_str())));
+	emit(current_module_input_default_updated(QString(this->m_current_input_default.c_str())));
+      }
+  }
+
+  void select_current_output(QListWidgetItem* item)
+  {
+    boost::regex output_regex("\\s(\\w+)\\s*$");
+    boost::match_results<std::string::const_iterator> output_results;
+    if(boost::regex_search(item->text().toStdString(), output_results, output_regex))
+      {
+	this->m_current_output_name = std::string(output_results[1].first, output_results[1].second);
+	this->m_current_output_type = this->m_name_to_content.find(this->m_current_module_name)->second.output_name_to_type.find(this->m_current_output_name)->second;
+	this->m_current_output_default = this->m_name_to_content.find(this->m_current_module_name)->second.output_name_to_default.find(this->m_current_output_name)->second;
+	emit(current_module_output_type_updated(QString(this->m_current_output_type.c_str())));
+	emit(current_module_output_name_updated(QString(this->m_current_output_name.c_str())));
+	emit(current_module_output_default_updated(QString(this->m_current_output_default.c_str())));
+      }
+  }
+
+  void select_current_parameter(QListWidgetItem* item)
+  {
+    boost::regex parameter_regex("\\s(\\w+)\\s*$");
+    boost::match_results<std::string::const_iterator> parameter_results;
+    if(boost::regex_search(item->text().toStdString(), parameter_results, parameter_regex))
+      {
+	this->m_current_parameter_name = std::string(parameter_results[1].first, parameter_results[1].second);
+	this->m_current_parameter_type = this->m_name_to_content.find(this->m_current_module_name)->second.parameters_name_to_type.find(this->m_current_parameter_name)->second;
+	this->m_current_parameter_option = this->m_name_to_content.find(this->m_current_module_name)->second.parameters_name_to_option.find(this->m_current_parameter_name)->second;
+	this->m_current_parameter_help = this->m_name_to_content.find(this->m_current_module_name)->second.parameters_name_to_help.find(this->m_current_parameter_name)->second;
+	emit(current_module_parameter_type_updated(QString(this->m_current_parameter_type.c_str())));
+	emit(current_module_parameter_name_updated(QString(this->m_current_parameter_name.c_str())));
+	emit(current_module_parameter_option_updated(QString(this->m_current_parameter_option.c_str())));
+	emit(current_module_parameter_help_updated(QString(this->m_current_parameter_help.c_str())));
+      }
   }
 
   void add_module_include(void)
@@ -630,6 +843,160 @@ public slots:
       {
 	QList<QListWidgetItem *> items = this->m_listWidget_Modules_editor_includes_list->findItems(QString(this->m_current_include_name.c_str()), 
 												    Qt::MatchExactly);
+	assert(items.size() == 1);
+	delete items.front();
+      }
+
+  }
+
+  void add_module_input(void)
+  {
+    if(this->m_name_to_content.find(this->m_current_module_name) == this->m_name_to_content.end())
+      return;
+
+    Module_content& content = this->m_name_to_content.find(this->m_current_module_name)->second;
+    unsigned n = content.input_name_to_type.size();
+    content.input_name_to_type.insert(std::make_pair(this->m_current_input_name, this->m_current_input_type));
+    content.input_name_to_default.insert(std::make_pair(this->m_current_input_name, this->m_current_input_default));
+
+    if(content.input_name_to_type.size() > n)
+      {
+	this->m_listWidget_Modules_editor_input_list->addItem(QString((this->m_current_input_type + " " + this->m_current_input_name).c_str()));
+      }
+  }
+
+  void delete_module_input(void)
+  {
+    if(this->m_name_to_content.find(this->m_current_module_name) == this->m_name_to_content.end())
+      return;
+
+    Module_content& content = this->m_name_to_content.find(this->m_current_module_name)->second;
+    unsigned n = content.input_name_to_type.size();
+    if(content.input_name_to_type.find(this->m_current_input_name) != content.input_name_to_type.end())
+      {
+	content.input_name_to_type.erase(this->m_current_input_name);
+	content.input_name_to_default.erase(this->m_current_input_name);
+      }
+
+    if(content.input_name_to_type.size() < n)
+      {
+	QList<QListWidgetItem *> items = this->m_listWidget_Modules_editor_input_list->findItems(QString((this->m_current_input_type + " " + this->m_current_input_name).c_str()), 
+												 Qt::MatchExactly);
+	assert(items.size() == 1);
+	delete items.front();
+      }
+
+  }
+
+  void add_module_output(void)
+  {
+    if(this->m_name_to_content.find(this->m_current_module_name) == this->m_name_to_content.end())
+      return;
+
+    Module_content& content = this->m_name_to_content.find(this->m_current_module_name)->second;
+    unsigned n = content.output_name_to_type.size();
+    content.output_name_to_type.insert(std::make_pair(this->m_current_output_name, this->m_current_output_type));
+    content.output_name_to_default.insert(std::make_pair(this->m_current_output_name, this->m_current_output_default));
+
+    if(content.output_name_to_type.size() > n)
+      {
+	this->m_listWidget_Modules_editor_output_list->addItem(QString((this->m_current_output_type + " " + this->m_current_output_name).c_str()));
+      }
+  }
+
+  void delete_module_output(void)
+  {
+    if(this->m_name_to_content.find(this->m_current_module_name) == this->m_name_to_content.end())
+      return;
+
+    Module_content& content = this->m_name_to_content.find(this->m_current_module_name)->second;
+    unsigned n = content.output_name_to_type.size();
+    if(content.output_name_to_type.find(this->m_current_output_name) != content.output_name_to_type.end())
+      {
+	content.output_name_to_type.erase(this->m_current_output_name);
+	content.output_name_to_default.erase(this->m_current_output_name);
+      }
+
+    if(content.output_name_to_type.size() < n)
+      {
+	QList<QListWidgetItem *> items = this->m_listWidget_Modules_editor_output_list->findItems(QString((this->m_current_output_type + " " + this->m_current_output_name).c_str()), 
+												 Qt::MatchExactly);
+	assert(items.size() == 1);
+	delete items.front();
+      }
+
+  }
+
+  void add_module_parameter(void)
+  {
+    if(this->m_name_to_content.find(this->m_current_module_name) == this->m_name_to_content.end())
+      return;
+
+    Module_content& content = this->m_name_to_content.find(this->m_current_module_name)->second;
+    unsigned n = content.parameters_name_to_type.size();
+    content.parameters_name_to_type.insert(std::make_pair(this->m_current_parameter_name, this->m_current_parameter_type));
+    content.parameters_name_to_option.insert(std::make_pair(this->m_current_parameter_name, this->m_current_parameter_option));
+    content.parameters_name_to_help.insert(std::make_pair(this->m_current_parameter_name, this->m_current_parameter_help));
+
+    if(content.parameters_name_to_type.size() > n)
+      {
+	this->m_listWidget_Modules_editor_parameters_list->addItem(QString((this->m_current_parameter_type + " " + this->m_current_parameter_name).c_str()));
+      }
+  }
+
+  void delete_module_parameter(void)
+  {
+    if(this->m_name_to_content.find(this->m_current_module_name) == this->m_name_to_content.end())
+      return;
+
+    Module_content& content = this->m_name_to_content.find(this->m_current_module_name)->second;
+    unsigned n = content.parameters_name_to_type.size();
+    if(content.parameters_name_to_type.find(this->m_current_parameter_name) != content.parameters_name_to_type.end())
+      {
+	content.parameters_name_to_type.erase(this->m_current_parameter_name);
+	content.parameters_name_to_option.erase(this->m_current_parameter_name);
+	content.parameters_name_to_help.erase(this->m_current_parameter_name);
+      }
+
+    if(content.parameters_name_to_type.size() < n)
+      {
+	QList<QListWidgetItem *> items = this->m_listWidget_Modules_editor_parameters_list->findItems(QString((this->m_current_parameter_type + " " + this->m_current_parameter_name).c_str()), 
+												      Qt::MatchExactly);
+	assert(items.size() == 1);
+	delete items.front();
+      }
+
+  }
+
+  void add_module_traits_type(void)
+  {
+    if(this->m_name_to_content.find(this->m_current_module_name) == this->m_name_to_content.end())
+      return;
+
+    Module_content& content = this->m_name_to_content.find(this->m_current_module_name)->second;
+    unsigned n = content.traits_types.size();
+    content.traits_types.insert(this->m_current_traits_type);
+
+    if(content.traits_types.size() > n)
+      {
+	this->m_listWidget_Modules_editor_types_list->addItem(QString(this->m_current_traits_type.c_str()));
+      }
+  }
+
+  void delete_module_traits_type(void)
+  {
+    if(this->m_name_to_content.find(this->m_current_module_name) == this->m_name_to_content.end())
+      return;
+
+    Module_content& content = this->m_name_to_content.find(this->m_current_module_name)->second;
+    unsigned n = content.traits_types.size();
+    if(content.traits_types.find(this->m_current_traits_type) != content.traits_types.end())
+      content.traits_types.erase(this->m_current_traits_type);
+
+    if(content.traits_types.size() < n)
+      {
+	QList<QListWidgetItem *> items = this->m_listWidget_Modules_editor_types_list->findItems(QString(this->m_current_traits_type.c_str()), 
+												 Qt::MatchExactly);
 	assert(items.size() == 1);
 	delete items.front();
       }

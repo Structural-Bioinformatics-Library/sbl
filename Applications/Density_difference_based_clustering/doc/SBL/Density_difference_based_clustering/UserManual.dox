@@ -1,0 +1,41 @@
+/**
+\sbl_new_Data_package{Density_difference_based_clustering, A. Lheritier and F. Cazals, Here you should put an abstract of your package}
+*/
+
+/**
+\sbl_start_package_user_manual{Density_difference_based_clustering}
+
+\sbl_add_logo_legend{Density_difference_based_clustering}
+
+\sbl_add_authors{A. Lheritier and F. Cazals}
+
+\tableofcontents
+
+Here, you should provide the User Manual of your package.
+
+\section sec-Density_difference_based_clustering-goals  Goals: bla bla
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+\section sec-Density_difference_based_clustering-using  Using Density_difference_based_clustering
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+\subsection sec-Density_difference_based_clustering-using-prereqs Pre-requisites
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+\subsection sec-Density_difference_based_clustering-using-input Input: Specifications and File Types
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+\subsection sec-Density_difference_based_clustering-using-output Output: Specifications and File Types
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+\section sec-Density_difference_based_clustering-algos   Algorithms and Methods
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+\sbl_section sec-Density_difference_based_clustering-code  Programmer's Workflow
+\comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+\sbl_section sec-Density_difference_based_clustering-depend  External dependencies
+\comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+\sbl_end_package_user_manual{Density_difference_based_clustering}
+*/

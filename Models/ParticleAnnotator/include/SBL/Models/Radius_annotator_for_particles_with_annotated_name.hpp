@@ -44,13 +44,23 @@
    \li boost/serialization
 */
 
-#ifndef _SBL_MODULES_LOADER_BASE_HPP_
-#include <SBL/Modules/Loader_base.hpp>
+#ifndef _SBL_IO_LOADER_BASE_HPP_
+#include <SBL/IO/Loader_base.hpp>
 #endif
 
 #ifndef _BOOST_FILESYSTEM_HPP_
 #define _BOOST_FILESYSTEM_HPP_
 #include <boost/filesystem.hpp>
+#endif
+
+#ifndef _BOOST_SERIALIZATION_SERIALIZATION_HPP_
+#define _BOOST_SERIALIZATION_SERIALIZATION_HPP_
+#include <boost/serialization/serialization.hpp>
+#endif
+
+#ifndef _BOOST_SERIALIZATION_NVP_HPP_
+#define _BOOST_SERIALIZATION_NVP_HPP_
+#include <boost/serialization/nvp.hpp>
 #endif
 
 #ifndef _STL_STRING_
@@ -74,98 +84,225 @@ namespace SBL
   {
 
     //List of classes
-    struct Radius_annotator_for_particles_with_annotated_name_setter_default;
+    template <class FT, class AnnotationsBase> struct  T_Name_and_radius_annotations;
+    class Radius_annotator_for_particles_with_annotated_name_setter_default;
     template <class NT, class SetRadius>
-    struct T_Radius_annotator_for_particles_with_annotated_name;
+    class T_Radius_annotator_for_particles_with_annotated_name;
 
     /**
-       \addPackageComponent{ParticleAnnotator, Radius_annotator_for_particles_with_annotated_name_setter_default,
-       Default radius setter\, using the method set_radius of the input particle.,
-       Default radius setter\, using the method set_radius of the input particle.
+       \sbl_add_package_internal_class{ParticleAnnotator,
+   
+       \struct T_Name_and_radius_annotations
+
+       \brief Base annotations for a default atom (name and radius).
+
+       \details This way is used for the user to be able to specify
+       any kind of annotation regardless the radius and name. These
+       annotations will be always available for annotated particles
+       (Default and Coarse). If no other annotation is specified\, the
+       partial template specialization overide the inheritence from void.
+
        }
     */
-    struct Radius_annotator_for_particles_with_annotated_name_setter_default
+    template <class FT, class AnnotationsBase>
+    struct T_Name_and_radius_annotations : public AnnotationsBase
     {
+      FT          radius;
+      std::string name;
+    };//end struct T_Name_and_radius_annotations
+    template <class FT>
+    struct T_Name_and_radius_annotations<FT, void>
+    {
+      FT          radius;
+      std::string name;
+    };//end struct T_Name_and_radius_annotations
+
+
+    /**
+       \sbl_add_package_internal_class{ParticleAnnotator, 
+       \class Radius_annotator_for_particles_with_annotated_name_setter_default
+
+       \brief Default radius setter\, using the method set_radius of the input particle.
+       }
+    */
+    class Radius_annotator_for_particles_with_annotated_name_setter_default
+    {
+    public:
       template <class Particle, class FT>
       inline void operator()(Particle& p, const FT& radius)const
       {
-	p.set_radius(radius);
+	p.get_annotations().radius = radius;
       }
     };
 
     /**
-       \addPackageComponent{ParticleAnnotator, Radius_annotator_for_particles_with_annotated_name,
+       \sbl_add_package_main_class{ParticleAnnotator, T_Radius_annotator_for_particles_with_annotated_name,
        Model of ParticleAnnotator for attributing a radius to an atom.,
 
-       \tparam SetRadius Functor taking a particle and a radius and setting the radius to the particle.
+       \details Annotations' file loaded by this annotator has no
+       header information. The key is an annotated atom name (not the
+       one from PDB\, if any). By default\, the radii for atoms are the
+       van der Walls radii\, while the radii for pseudo-atoms
+       representing residues are approximations of radii of residues
+       without their side-chain. The following radii are provided for
+       atoms:
+
+       \li Cali 1.87
+
+       \li Caro 1.76
+
+       \li Cpep 1.76
+
+       \li Nhbd 1.65
+
+       \li Naro 1.65
+
+       \li NchP 1.50
+
+       \li Ohbd 1.4
+
+       \li Opep 1.4
+
+       \li OchM 1.4
+
+       \li Owat 1.4
+
+       \li Sh   1.85
+
+       \li Pdna 1.9
+
+       \li Opd  1.4
+
+       \li Orib 1.4
+
+       \li Unk  2.0
+
+       and for pseudo-atoms:
+
+       \li ALA 2.75
+
+       \li VAL 3.25
+
+       \li LEU 3.45
+
+       \li ILE 3.45
+
+       \li CYS 2.95
+
+       \li MET 3.4 
+
+       \li MSE 3.4  
+
+       \li PRO 3.15
+
+       \li PHE 3.675
+
+       \li TYR 3.7
+
+       \li TRP 3.85
+
+       \li ASP 3.15
+
+       \li ASN 3.2
+
+       \li GLU 3.35
+
+       \li GLN 3.35
+
+       \li HIS 3.4
+
+       \li SER 2.85
+
+       \li THR 3.15
+
+       \li ARG 3.675
+
+       \li LYS 3.45
+
+       \li GLY 2.5
 
        \tparam NT Number type used for representing the radius.
+
+       \tparam SetRadius Functor setting the radius of an input particle
        }
     */
     template <class NT = double, class SetRadius = Radius_annotator_for_particles_with_annotated_name_setter_default>
-    struct T_Radius_annotator_for_particles_with_annotated_name : public SBL::Modules::Loader_base
+    class T_Radius_annotator_for_particles_with_annotated_name : public SBL::IO::Loader_base
     {
 
     public:
 
       typedef T_Radius_annotator_for_particles_with_annotated_name<NT, SetRadius> Self;
 
-      typedef SBL::Modules::Loader_base                                           Base;
+      typedef SBL::IO::Loader_base                                           Base;
       
       typedef NT                                                                  FT;
 
-      enum Field_type
-	{
-	  NO_FIELD_TYPE,
-	  ANNOTATED_NAME_FIELD_TYPE
-	};
-
     private:
 
-      std::string               m_radii_file_name;
+      static std::string        s_radii_file_name;
+
+      //! Radius of the water probe for Solvent Accessible Models.
+      static FT                 s_radius_water;
 
       std::map<std::string, FT> m_radii_map;
-
-      Field_type                m_field_type;
 
     public:
 
       inline T_Radius_annotator_for_particles_with_annotated_name(void)
-	: Base("Radius Annotator"),
-	  m_field_type(NO_FIELD_TYPE)
+	: Base()
       {
-	this->set_options(*Base::get_options());
+	Base::set_loader_instance_name("Radius Annotator");
       }
 
       inline ~T_Radius_annotator_for_particles_with_annotated_name(void)
       {
       }
 
-      inline bool set_options(boost::program_options::options_description& options)
+      inline bool set_options(boost::program_options::options_description& options)const
       {
 	options.add_options()
-	  ("atomic-group-radii",boost::program_options::value<std::string>(&this->m_radii_file_name),"Atomic group radii file name");
+	  ("group-radii",boost::program_options::value<std::string>(&Self::s_radii_file_name),"Group radii file name")
+	  ("radius-water", 
+	   boost::program_options::value<double>(&Self::s_radius_water)->default_value(1.4), 
+	   "Radius of the water probe for SAS model (default is 1.4).");
 	return true;
+      }
+
+      inline boost::program_options::options_description add_options(void)const
+      {
+	boost::program_options::options_description options(Base::get_loader_instance_name().c_str());
+	this->set_options(options);
+	return options;
       }
 
       inline bool check_options(std::string& message)const
       {
-	if(this->m_radii_file_name.compare("") == 0)
-	  return true;
-	std::ifstream in(this->m_radii_file_name.c_str());
-	if(!in.is_open())
+	if(Self::s_radii_file_name.compare("") != 0)
 	  {
-	    message = "Error: cannot open atomic group radii file: " + this->m_radii_file_name;
+	    std::ifstream in(Self::s_radii_file_name.c_str());
+	    if(!in.is_open())
+	      {
+		message = "Error: cannot open atomic group radii file: " + Self::s_radii_file_name;
+		return false;
+	      }
+	    else
+	      in.close();
+	  }
+	
+	if(Self::s_radius_water < 0)
+	  {
+	    std::ostringstream oss;
+	    oss << "Error: radius of the water probe should be non negative: " << Self::s_radius_water;
+	    message = oss.str();
 	    return false;
 	  }
-	else
-	  in.close();
 	return true;
       }
 
       inline std::string get_output_prefix(void)const
       {
-	boost::filesystem::path path(this->m_radii_file_name);
+	boost::filesystem::path path(Self::s_radii_file_name);
 	std::ostringstream prefix_oss;
 	prefix_oss << "_atomic_group_radii_"  << path.stem().string() << "_";
 	return prefix_oss.str();
@@ -173,21 +310,13 @@ namespace SBL
 
       inline bool load(bool verbose, std::ostream& out)
       {
-	if(this->m_radii_file_name.compare("") == 0)
+	if(Self::s_radii_file_name.compare("") == 0)
 	  {
-	    this->m_field_type = ANNOTATED_NAME_FIELD_TYPE;
 	    Default_radii_for_particles_with_annotated_name()(this->m_radii_map);
 	    return true;
 	  }
 
-	std::ifstream in(this->m_radii_file_name.c_str());
-	std::string field;
-	in >> field;
-	if(field.compare("annotated_name") == 0)
-	  this->m_field_type = ANNOTATED_NAME_FIELD_TYPE;
-	else
-	  assert(false);
-
+	std::ifstream in(Self::s_radii_file_name.c_str());
 	while(!in.eof())
 	  {
 	    std::string name;
@@ -199,6 +328,7 @@ namespace SBL
 	    this->m_radii_map.insert(std::make_pair(name, radius));
 	  }
 	in.close();
+
 	return true;
       }
 
@@ -207,27 +337,59 @@ namespace SBL
 	return "SBL::Models::T_Radius_annotator_for_particles_with_annotated_name";
       }
 
-      const FT& operator[](const std::string& name)const
+      inline Base* get_annotator(const std::string& name)
+      {
+	if(name.compare(Base::get_loader_instance_name()) == 0)
+	  return this;
+	else
+	  return NULL;
+      }
+
+      FT operator[](const std::string& name)const
       {
 	assert(this->m_radii_map.find(name) != this->m_radii_map.end());
-	return this->m_radii_map.find(name)->second;
+	return Self::s_radius_water + this->m_radii_map.find(name)->second;
       }
 
       template <class Particle>
       void operator()(Particle& p)const
       {
-	switch(this->m_field_type)
-	  {
-	   
-	  case ANNOTATED_NAME_FIELD_TYPE:  SetRadius()(p, (*this)[p.get_annotated_name()]); break;
-	  case NO_FIELD_TYPE: assert(false); break;
-	  }
+	SetRadius()(p, (*this)[p.get_annotations().name]); 
       }
 
     };
+    
+    template <class NT, class SetRadius>
+    std::string
+    T_Radius_annotator_for_particles_with_annotated_name<NT, SetRadius>::s_radii_file_name = "";
+    
+    template <class NT, class SetRadius>
+    NT
+    T_Radius_annotator_for_particles_with_annotated_name<NT, SetRadius>::s_radius_water = 1.4;
 
   }//end namespace Models
 
 }//end namespace SBL
+
+
+namespace boost
+{
+  namespace serialization
+  {
+    template <class Archive, class FT, class AnnotationsBase>
+    void serialize(Archive& ar, SBL::Models::T_Name_and_radius_annotations<FT, AnnotationsBase>& annotations, boost::serialization::version_type version)
+    {
+      boost::serialization::serialize(ar, boost::serialization::base_object<AnnotationsBase>(annotations), version);
+      ar & boost::serialization::make_nvp("radius", annotations.radius);
+      ar & boost::serialization::make_nvp("name", annotations.name);
+    }
+    template <class Archive, class FT>
+    void serialize(Archive& ar, SBL::Models::T_Name_and_radius_annotations<FT, void>& annotations, boost::serialization::version_type version)
+    {
+      ar & boost::serialization::make_nvp("radius", annotations.radius);
+      ar & boost::serialization::make_nvp("name", annotations.name);
+    }
+  }
+}
 
 #endif

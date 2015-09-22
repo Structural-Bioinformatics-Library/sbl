@@ -1,176 +1,176 @@
 /**
-\newSFMPackage{Space_filling_model_coarse_graining,F. Cazals and T. Dreyfus,Space_filling_model_coarse_graining is a package of applications proposing various volume based geometric approximation schemes to coarse grain molecular models defined by unions of balls.}
+\sbl_new_SFM_package{Space_filling_model_coarse_graining,F. Cazals and T. Dreyfus,Space_filling_model_coarse_graining is a package of applications proposing various volume based geometric approximation schemes to coarse grain molecular models defined by unions of balls.}
 */
 
 /**
-\startPackageUserManual{Space_filling_model_coarse_graining}
+\sbl_start_package_user_manual{Space_filling_model_coarse_graining}
 
-\addAuthors{F. Cazals and T. Dreyfus}
+\sbl_add_authors{F. Cazals and T. Dreyfus}
 
-\addLogoLegend{Space_filling_model_coarse_graining}
+\sbl_add_logo_legend{Space_filling_model_coarse_graining}
 
 \tableofcontents
 
 \section sec-ballcovor-goals Goal: Designing Volume Based Coarse Grain Models
-\comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 In this application, we present various volume based geometric
 approximation schemes, so as to design (hierarchical) coarse grain
-(CG) models of a molecular model. While our focus is on the
-preservation of molecular volumes, the geometric models generated can
-further be decorated with bio-physical properties.
+(CG) representations of a molecular geometric model. While our focus
+is on the preservation of molecular volumes, the geometric models
+generated can further be decorated with bio-physical properties.
 
 
 \subsection sec-ballcovor-goals-vol-approx Volumetric Approximations
-\comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-Consider a molecular model \eql{S} defined as a union of balls, e.g.
-the \refdef{def-SAS-model, solvent accessible model} of an atomic
+Consider a molecular geometric model \sbl_eql{S} defined as a union of balls, e.g.
+the \sbl_ref{def-SAS-model, solvent accessible model} of an atomic
 resolution system.  Also assume that one has a <em>geometric approximation</em> 
-scheme to approximate a collection of \eql{n}
-particles (atoms or pseudo-atoms) by a set of \eql{k} balls, with
-\eql{k<n}.  In section \ref sec-ballcovor-algos , we shall actually deal
+scheme to approximate a collection of \sbl_eql{n}
+particles (atoms or pseudo-atoms) by a set of \sbl_eql{k} balls, with
+\sbl_eql{k<n}.  In section \ref sec-ballcovor-algos , we shall actually deal
 with three such schemes:
 
 \li <em> Inner approximation</em>.  An approximation by default since
-the union of the \eql{k} balls defining the approximation is contained
-within the union of the \eql{n} input particles.
+the union of the \sbl_eql{k} balls defining the approximation is contained
+within the union of the \sbl_eql{n} input particles.
 
 \li <em> Outer approximation</em>. 
 An  approximation by excess since the union of the
-\eql{k} balls defining the approximation contains the union of the
-\eql{n} input particles.
+\sbl_eql{k} balls defining the approximation contains the union of the
+\sbl_eql{n} input particles.
 
 \li <em>Interpolated approximation</em>. An approximation such that
 its volume matches that of the union of the input particles. The shape
-defined by the \eql{k} balls is sandwiched between the inner and outer
-approximations, whence the name <em>interpolated</em>.
+defined by the \sbl_eql{k} balls is sandwiched between the inner and
+outer approximations, whence the name
+<em>interpolated</em>. Such an approximation is termed
+<em>volume preserving</em>.
+
 
 As we shall see, volume preserving approximations of atomic models can
-be obtained using a number of balls \eql{k} equal to 2-5% of the number of
+be obtained using a number of balls \sbl_eql{k} equal to 2-5% of the number of
 atoms.
 
 
 \subsection sec-ballcovor-goals-atomic-CG From Atomic to Coarse Grain Models
-\comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 Our algorithms are of special interest to coarse grain a molecular
-model \eql{S} represented by its 
-\refdef{def-SAS-model, solvent accessible model}. 
-In this context, we actually provide several alternatives:
+geometric model \sbl_eql{S} represented by its \sbl_ref{def-SAS-model,
+solvent accessible model}.  In this context, we actually provide
+several alternatives:
 
 
-\li \ballcovorEU (\b U for Uniform). The coarse-graining is carried out
+\li \latex{\ballcovorEU} (\b U for Uniform). The coarse-graining is carried out
 on the volume defined by the solvent accessible model of the molecular
-model \eql{S}. In doing so, large balls filling the \em middle of the
+geometric model \sbl_eql{S}. In doing so, large balls filling the \em middle of the
 shape are used -- such balls typically cover several amino acids.
 This strategy is the one of choice if one wishes to compute a
 geometric approximation of a model, regardless of the size of the
 balls used.
 
-
+\sbl_comment{
 \li \ballcovorEM (\b M for Mixed). The user specifies a molecular
-    sub-system of \eql{S}, say \eql{M}, which is excluded from the
+    sub-system of \sbl_eql{S}, say \sbl_eql{M}, which is excluded from the
     geometric approximation. Then, the coarse graining is run on
-    the atoms from \eql{S\backslash M}, and the model returned is
-    \eql{c(S\backslash M) \cup M}.  This strategy allows retaining a
-    local atomic atomic model, e.g. the active site of an enzyme,
+    the atoms from \sbl_eql{S\backslash M}, and the model returned is
+    \sbl_eql{c(S\backslash M) \cup M}.  This strategy allows retaining a
+    local atomic model, e.g. the active site of an enzyme,
     within a CG model.
+}
+
+\li \latex{\ballcovorEA} (\b A for amino-acids) The coarse-graining is carried
+   out separately on each amino acid of the molecular geometric model
+   \sbl_eql{S}. The returned CG model is the union of these local CG
+   models. 
 
 
-\li \ballcovorEA (\b A for amino-acids) The coarse-graining is carried
-   out separately on each amino acid of the molecular model
-   \eql{S}. The CG model return is the union of these local CG models.
+\sbl_begin{remark} One could envision a strategy where one ball would
+   be imposed for each \eql{\Calpha} carbon. Doing so would allow
+   defining a covalent structure on the coarse-grain model.
+ \sbl_end{remark}
 
-
-NB: We can envision a strategy where one ball would be imposed for the
-Calpha carbon. This allows defining a covalent structure on the CG
-model, offering the possibility to compute normal modes, etc.
-
-\li \ballcovorEC (\b C for Constrained) A class of models intermediate
-   between \ballcovorEC and \ballcovorEA.  The coarse-graining is
+\li \latex{\ballcovorEC} (\b C for Constrained) A class of models intermediate
+   between \latex{\ballcovorEU} and \latex{\ballcovorEA}.  The coarse-graining is
    carried out independently on selected a.a., and on their
    complement. For example, to model cross-linking experiments, one
    may impose pseudo-atoms to model the exposed LYS separately.
 
 \subsection sec-ballcovor-goals-hier-CG Hierarchical Coarse Grain Models
-\comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 The aforementioned algorithm can be used iteratively to produce a
 hierarchy of models. For example, in the context of reconstruction by
-data integration, one may build a hierarchy of coarse-to-fine models.
+data integration \cite aal-iddsda-08, one may build a hierarchy of coarse-to-fine models.
+In a first step, one uses the program \latex{\ballcovorEU} to compute an
+interpolated approximation of a molecule with N (=10000) atoms, using
+n (=1000) balls. Then, one iteratively feeds the balls of the
+approximation obtained to \latex{\ballcovorET} to obtain an ever simpler
+approximation of the same volume.  For example, starting with N=10,000
+atoms and selecting at each step 10% of the balls yields models of
+size 1000, 100 and 10.
 
-\todo{fc: write a paragraph; cite the recent paper by robinson. we shall also write some 
-C++ code to produce such models}
+\section sec-ballcovor-using Using Ballcovor: Coarse Graining a Family of 3D Balls
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-\section sec-ballcovor-using Using \ballcovorET 
-\comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
-
+This section describes how to use the program \latex{\ballcovorET}.
 
 \subsection sec-ballcovor-using-balls-prereqs Pre-requisites: Volumetric Approximation Schemes
-\comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 To present the user's workflow, we specify more carefully the
  <em>geometric approximation</em> schemes introduced in 
-\cite greedy-collballs-13 to approximate a collection of balls by a smaller
- set of balls (Fig. \reffig{fig-1fin-montage-v2, Geometric
+\cite greedy-collballs-14 to approximate a collection of balls by a smaller
+ set of balls (Fig. \sbl_ref{fig-1fin-montage-v2, Geometric
  approximations}).
 
 The following pieces of notation are used in the sequel: if
- \eql{\calX} refers to a collection of balls, \eql{\domain{\calX}}
- refers to the corresponding domain i.e. \eql{\domain{\calX} = \cup_{B_i\in \calX} B_i}.
+ \sbl_eql{\calX} refers to a collection of balls, \sbl_eql{\domain{\calX}}
+ refers to the corresponding domain i.e. \sbl_eql{\domain{\calX} = \cup_{B_i\in \calX} B_i}.
 
 \sbl_begin{definition}
 \anchor pb-inner-coverering <b> Inner approximation </b> Given a 3D
-model \eql{\domainO} consisting of the union of \eql{n} balls
-\eql{\calO}, find a domain \eql{\domainS \subset \domainO}, defined by
-the union of \eql{k<n} balls \eql{\calS}, such that the volume of
-\eql{\domainO \backslash \domainS} is minimized.
+model \sbl_eql{\domainO} consisting of the union of \sbl_eql{n} balls
+\sbl_eql{\calO}, find a domain \sbl_eql{\domainS \subset \domainO}, defined by
+the union of \sbl_eql{k<n} balls \sbl_eql{\calS}, such that the volume of
+\sbl_eql{\domainO \backslash \domainS} is minimized.
 \sbl_end{definition}
 
 \sbl_begin{definition}
 \anchor pb-outer-covering <b>(Concentric) Outer approximation</b>
-Given a 3D model \eql{\domainO} consisting of the union of \eql{n}
-balls \eql{\calO}, find a domain \eql{\domainS\supset \domainO},
-defined by the union of \eql{k<n} balls \eql{\calS}, derived from an
+Given a 3D model \sbl_eql{\domainO} consisting of the union of \sbl_eql{n}
+balls \sbl_eql{\calO}, find a domain \sbl_eql{\domainS\supset \domainO},
+defined by the union of \sbl_eql{k<n} balls \sbl_eql{\calS}, derived from an
 inner approximation.  The approximation is termed \em concentric if
-the balls used to define \eql{\domainS} are concentric with those of
+the balls used to define \sbl_eql{\domainS} are concentric with those of
 an inner approximation.
 \sbl_end{definition}
 
 \sbl_begin{definition}
 \anchor pb-interp-coverering <b> (Concentric) Interpolated
-approximation</b> Given a 3D model \eql{\domainO} consisting of the
-union of \eql{n} balls \eql{\calO}, find a domain \eql{\domainS}
+approximation</b> Given a 3D model \sbl_eql{\domainO} consisting of the
+union of \sbl_eql{n} balls \sbl_eql{\calO}, find a domain \sbl_eql{\domainS}
 sandwiched between an inner approximation and the associated
 concentric outer approximation. The approximation is called <em>
-volume preserving</em> provided that \eql{V(\domainS) = V(\domainO)}.
-It is termed {\em concentric} if the balls used to define
-\eql{\domainS} are concentric with those of an inner approximation.
+volume preserving</em> provided that \sbl_eql{V(\domainS) = V(\domainO)}.
+It is termed \em concentric if the balls used to define
+\sbl_eql{\domainS} are concentric with those of an inner approximation.
 \sbl_end{definition}
 
-\anchor fig-1fin-montage-v2
-<center>
-<table  border="1" class="image">
-<tr><td>
-<IMG ALIGN="MIDDLE" src="../fig/1fin-montage-v2.jpg"  WIDTH="500"/>
-</td></tr>
+\sbl_begin_fig{1fin-montage-v2.jpg, Geometric approximations: inner / outer / interpolated., fig-1fin-montage-v2}
 
-<tr><td class="caption"> 
-
-<b> Geometric approximations: inner / outer / interpolated. </b>
 Illustrations on a protein complex consisting of 9060 atoms (PDB id:
 1fin)
 
-</td></tr>
-</table>
-</center>
+\sbl_end_fig
 
 
 In this package, we provide a general (and optimal) solution to
-problem \ref pb-inner-coverering . On the other hand, we only address
+problem \ref pb-inner-coverering. However, we only address
 the design of concentric outer and interpolated approximations.  The
-reason for doing so is twofold.  \comment{%%} First, defining an outer
+reason for doing so is twofold.  \sbl_comment{%%} First, defining an outer
 approximation by growing the balls of an inner approximation defines a
 so-called Toleranced Model (TOM), namely a one-parameter family of
 shapes obtained by linearly interpolating the radii of the balls
@@ -181,16 +181,27 @@ shapes and positions of the sub-units \cite cd-tolm-cw-10 ,
 see, growing tight inner approximations produces tight outer
 approximations.
 
-\subsection sec-ballcovor-using-balls-input  Input: Specifications and Files Types
-\comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+\subsection sec-ballcovor-using-balls-input  Input: Specifications and File Types
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-The main input of \ballcovorET is a collection of balls. The file
+The main input of \latex{\ballcovorET} is a collection of balls. The file
 format used is a text file listing the balls. A basic calculation is
 launched as follows:
 
 \verbatim
 > sbl-ballcovor-txt.exe -f data/spheres.txt --n-inner-balls 20 --outer --interpolated -d results -v -o -l
 \endverbatim
+
+\sbl_begin{options}
+\sbl_program_options_header{\latex{\ballcovorET}}
+\sbl_program_option_string{-f,file listing the input family of 3D balls}
+\sbl_program_option_int{--n-inner-balls,number of balls to select in the inner approximation}
+\sbl_program_option{--outer,run the outer approximation}
+\sbl_program_option{--interpolated,run the interpolated approximation}
+\sbl_end{options}
+
+Note that a default radius of \sbl_eql{1.4 \AA} is added to all atoms
+to define the \sbl_ref{def-SAS-model} of the input molecule.
 
 \anchor table-ballcovor-input-balls-files
 <center>
@@ -204,8 +215,8 @@ launched as follows:
 <b> Input files for the run described in section \ref sec-ballcovor-using-balls-input .</b>
 </center>
 
-\subsection sec-ballcovor-using-balls-output Output: Certified Intervals of Volumes and Areas
-\comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+\subsection sec-ballcovor-using-balls-output Output: Families of 3D balls of the Approximations
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 \anchor table-ballcovor-output-balls-files
 <center>
@@ -213,7 +224,7 @@ launched as follows:
 
 <tr><td>File Name </td> <td> Description </td></tr>
 
-<tr> <td> <a HREF="../demos/results/sbl-ballcovor-txt__f_spheres__alpha_0__n_inner_balls_20__log.txt"> Log file </a></td> <td> Log file containing high level information on the run of \ballcovorET </td></tr>
+<tr> <td> <a HREF="../demos/results/sbl-ballcovor-txt__f_spheres__alpha_0__n_inner_balls_20__log.txt"> Log file </a></td> <td> Log file containing high level information on the run of \latex{\ballcovorET} </td></tr>
 
 <tr> <td> <a HREF="../demos/results/sbl-ballcovor-txt__f_spheres__alpha_0__n_inner_balls_20__inner_approximation.txt"> Inner approximation text file </a></td> <td> Text file listing the balls in the inner approximation </td></tr>
 
@@ -227,20 +238,31 @@ launched as follows:
 <b> Output files for the run described in section sec-ballcovor-using-balls-input .</b>
 </center>
 
-\section sec-ballcovor-using-pdb Using \ballcovorEU
-\comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+\section sec-ballcovor-using-pdb  Using Ballcovor: Coarse Graining Molecules
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-Since the algorithms are identical to \ballcovorET, there is no pre-requisite. 
+This section describes how to use the programs \latex{\ballcovorEU} and
+\latex{\ballcovorEC} in different contexts. The pre-requisites being identical to those
+of \latex{\ballcovorET}, the reader is referred to section \ref sec-ballcovor-using-balls-prereqs .
 
-\subsection sec-ballcovor-using-pdb-input Input: Specifications and Files Types
-\comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+\subsection sec-ballcovor-using-pdb-input Input: Specifications and File Types
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-The main input of \ballcovorEU is a molecular model loaded from a PDB
+The main input of \latex{\ballcovorEU} is a molecular model loaded from a PDB
 file. A basic calculation is launched as follows:
 
 \verbatim
 > sbl-ballcovor-pdb-U.exe -f data/1vfb.pdb --n-inner-balls 20 --outer --interpolated -d results -v -o -l
 \endverbatim
+
+\sbl_begin{options}
+\sbl_program_options_header{\latex{\ballcovorEU}}
+\sbl_program_option_string{-f,PDB file of the molecule to coarse grain}
+\sbl_program_option_int{--n-inner-balls,number of balls to select in the inner approximation}
+\sbl_program_option{--outer,run the outer approximation}
+\sbl_program_option{--interpolated,run the interpolated approximation}
+\sbl_end{options}
+
 
 \anchor table-ballcovor-input-pdb-files
 <center>
@@ -254,8 +276,8 @@ file. A basic calculation is launched as follows:
 <b> Input files for the run described in section \ref sec-ballcovor-using-pdb-input .</b>
 </center>
 
-\subsection sec-ballcovor-using-pdb-output Output: Certified Intervals of Volumes and Areas
-\comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+\subsection sec-ballcovor-using-pdb-output Output: Families of 3D balls of the Approximations
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 \anchor table-ballcovor-output-pdb-files
 <center>
@@ -263,7 +285,7 @@ file. A basic calculation is launched as follows:
 
 <tr><td>File Name </td> <td> Description </td></tr>
 
-<tr> <td> <a HREF="../demos/results/sbl-ballcovor-pdb-U__annotated_names___atomic_group_radii___f_1vfb__alpha_0__n_inner_balls_20__log.txt"> Log file </a></td> <td> Log file containing high level information on the run of \ballcovorEU </td></tr>
+<tr> <td> <a HREF="../demos/results/sbl-ballcovor-pdb-U__annotated_names___atomic_group_radii___f_1vfb__alpha_0__n_inner_balls_20__log.txt"> Log file </a></td> <td> Log file containing high level information on the run of \latex{\ballcovorEU} </td></tr>
 
 <tr> <td> <a HREF="../demos/results/sbl-ballcovor-pdb-U__annotated_names___atomic_group_radii___f_1vfb__alpha_0__n_inner_balls_20__inner_approximation.txt"> Inner approximation text file </a></td> <td> Text file listing the balls in the inner approximation </td></tr>
 
@@ -278,19 +300,21 @@ file. A basic calculation is launched as follows:
 </center>
 
 \subsection sec-ballcovor-using-XL-models Example Application: Modeling Cross-linking Experiments
-\comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-We provide one example application of the algorithm \ballcovorEC.
+We provide one example application of the algorithm \latex{\ballcovorEC}.
 Given a macro-molecular model, cross-link experiments report pairs of
 LYS which get \em cross-linked. In order for two LYS to cross-link,
 two conditions are necessary: these LYS must be exposed, and their
 distance must be compatible with the size of the cross-linker.
 
-We can therefore use algorithm \ballcovorEC to design CG models of a
+We can therefore use algorithm \latex{\ballcovorEC} to design CG models of a
 molecular model, so as to CG separately the exposed LYS and the atoms
 of all remaining a.a.
 
-Moreover, let \eql{L} be the approximations obtained for the LYS.  We
+
+\sbl_comment{
+Moreover, let \sbl_eql{L} be the approximations obtained for the LYS.  We
 also provide functions to answer the following two types of questions:
 
 \li does the line-segment joining the Calphas of 2 LYS l1 and l2 lie in
@@ -306,44 +330,56 @@ also provide functions to answer the following two types of questions:
   approximation since a shortest path on the boundary of the union may
   cross the interior of a spherical cap: recall indeed that geodesics
   on spheres are portions of great circles \cite cl-eacs1-09 .)
+}
+
 
 \section sec-ballcovor-algos Algorithms and Methods
-\comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 In this section, we sketch the algorithms used to compute the three
 geometric approximations.
 
-\todo{Tom: we need to find a way to insert pseudo-code, see below}
- 
 \subsection sec-ballcovor-algos-inner Inner Approximation
-\comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 The main ingredients of the inner approximation are as follows
-\cite greedy-collballs-13 :
+\cite greedy-collballs-14 :
 
-\li  the input consists of a collection of balls \eql{\calO} defining a region
-\eql{\domainO}, 
+\li  the input consists of a collection of balls \sbl_eql{\calO} defining a region
+\sbl_eql{\domainO}, 
 
-\li from domain \eql{\domainO}, one computes a finite set of balls
-\eql{\calC} associated with the medial axis transform of the domain
-\eql{\domainO}, and defining a covering of \eql{\domainO}, that is,
-one has \eql{\domainO = \domainC}. It is important to note that in
-general, the set \eql{\calC} is different from the set of input balls
-\eql{\calO}.
+\li from domain \sbl_eql{\domainO}, one computes a finite set of balls
+\sbl_eql{\calC} associated with the medial axis transform of the
+domain \sbl_eql{\domainO} -- see package
+\sbl_ref_package{Union_of_balls_medial_axis_3}, and defining a
+covering of \sbl_eql{\domainO}, that is, one has \sbl_eql{\domainO =
+\domainC}. It is important to note that in general, the set
+\sbl_eql{\calC} is different from the set of input balls
+\sbl_eql{\calO}.
 
-\li The algorithm consists of iteratively selecting from \eql{\calC}
-the ball providing the best volume increment --- a selection done
-using a priority queue. Upon selecting ball say \eql{B_i}, we
-recompute the volume increments of the remaining candidate balls
-intersecting \eql{B_i}. 
+\li The algorithm consists of iteratively selecting from
+\sbl_eql{\calC} the ball providing the best volume increment --- a
+selection done using a priority queue -- see package
+\sbl_ref_package{Greedy_selection}. Upon selecting a ball say
+\sbl_eql{B_i}, we recompute the volume increments of the remaining
+candidate balls intersecting \sbl_eql{B_i}.
+
+\sbl_begin{remark}
+Computing the volume of a union of balls is a difficult problem, from
+a combinatorial, but also numerical standpoint---inverse
+trigonometric functions are involved. We use our algorithm
+\cite ckl-cvub-11 which returns an interval certified to contain
+the exact volume -- see package \sbl_ref_package{Union_of_balls_surface_volume_3}.
+\sbl_end{remark}
 
 That is the specification of the algorithm requires a collection of
-balls \eql{\calO} defining a region \eql{\domainO}, a selection size
-\eql{k} or a target ratio \eql{\tau} between the volume of
-\eql{\domainS} and that of \eql{\domainO} --- that is one expects
-\eql{\volume{\domainS} / \volume{\domainO} \geq \tau}.  The output
-consists of an ordered set of balls \eql{\calS \subset \calC},
+balls \sbl_eql{\calO} defining a region \sbl_eql{\domainO}, a selection size
+\sbl_eql{k} or a target ratio \sbl_eql{\tau} between the volume of
+\sbl_eql{\domainS} and that of \sbl_eql{\domainO} --- that is one expects
+\sbl_eql{\volume{\domainS} / \volume{\domainO} \geq \tau}.  The output
+consists of an ordered set of balls \sbl_eql{\calS \subset \calC},
 together with the increment in volume associated to each ball.
+
 
 <b>Lazy ball selection</b>. One comment is in order about the
 incremental selection of the ball yielding the best increment, called
@@ -352,134 +388,136 @@ using the following lazy strategy.
 
 As a pre-processing step, we compute the <em> intersection graph</em>
 of the candidate balls, namely the graph with one vertex per ball
-\eql{B_i\in \calC}, and one edge for every pair of intersecting
+\sbl_eql{B_i\in \calC}, and one edge for every pair of intersecting
 balls. Incidences in this graph are used to identify the balls whose
 volume increment needs to be recomputed.
 
 More precisely:
 
-\li Step 0. Upon selecting a ball, and the candidate balls not selected yet
-and intersecting that ball are tagged as obsolete.
+\li Step 0. Upon selecting a ball \eql{B_i}, the remaining candidate
+balls intersecting \eql{B_i} are tagged as obsolete.
 
 \li Step 1. We then pop the top ball from the priority queue and recompute its
 volume if it is obsolete. 
 
-\li Step 2. If this ball still yields the best increment, it gets selected,
-and the candidate balls not selected yet and intersecting that ball
-are tagged as obsolete.
-
-\li Step 3. Else, the ball is re-inserted into the priority queue, and
+\li Step 2. If this ball still yields the best increment, it gets
+selected. Else, the ball is re-inserted into the priority queue, and
 we move back to step (1).
 
 
 
 \subsection sec-ballcovor-algos-outer Outer Approximation
-\comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-The solve the outer problem, we enlarge the balls from the set
-\eql{\calS}, so as to cover the portion of \eql{\domainOB} <em>
-sticking out</em> from \eql{\domainS}.
+Denote \eql{\domainOB} the bounary of the domain \eql{\domainO}.  To
+solve the outer approximation problem, we enlarge the balls from the
+set \sbl_eql{\calS}, so as to cover the portion of
+\sbl_eql{\domainOB} <em> sticking out</em> from \sbl_eql{\domainS}.
 
 To see how, recall that the Apollonius diagram of a collection of
-balls \eql{\{B_i(c_i, r_i)\}} is the Voronoi diagram defined for the
+balls \sbl_eql{\{B_i(c_i, r_i)\}} is the Voronoi diagram defined for the
 following generalized distance \cite bwy-cvd-06 :
 
 
 \anchor eq-apollonius-distance
-\eql{\delta_i(p) = \vvnorm{p-c_i} - r_i}.
+\sbl_eqlc{\delta_i(p) = \sbl_vvnorm{p-c_i} - r_i}.
 
 Note that the Apollonius distance is merely the Euclidean distance to
-the sphere \eql{S_i} bounding \eql{B_i}.  For each ball \eql{B_i} of
-the selection \eql{\calS}, consider the restriction of the boundary of
-the input domain not covered yet by the domain \eql{\domainS}, to its
-Voronoi cell \eql{\vorCellApo{B_i}} in the Apollonius diagram.
+the sphere \sbl_eql{S_i} bounding \sbl_eql{B_i}.  For each ball \sbl_eql{B_i} of
+the selection \sbl_eql{\calS}, consider the restriction of the boundary of
+the input domain not covered yet by the domain \sbl_eql{\domainS}, to its
+Voronoi cell \sbl_eql{\vorCellApo{B_i}} in the Apollonius diagram.
 
 If this restriction is non empty, we define the expansion radius
-\eql{r_i^+} of \eql{S_i} by the maximum distance of a point of that region to
-\eql{S_i}, that is: 
+\sbl_eql{r_i^+} of \sbl_eql{S_i} by the maximum distance of a point of that region to
+\sbl_eql{S_i}, that is: 
 
 
 \anchor eq-expansion-radius
-\eql{r_i^+ = \max_{p\in \partial\domainO\cap \vorCellApo{B_i}  \text{ and } p\not\in\domainS} \delta_i(p)}
+\sbl_eqlc{r_i^+ = \max_{p\in \partial\domainO\cap \vorCellApo{B_i}  \text{ and } p\not\in\domainS} \delta_i(p)}
 
 If this restriction is empty, the expansion radius is set to the
-original radius, that is \eql{r_i^+ = r_i}.  Expanding each ball of
-the selection \eql{\calS} by its expansion radius yields an outer
-cover of the input domain.
+original radius, that is \sbl_eql{r_i^+ = r_i}.  Expanding each ball of
+the selection \sbl_eql{\calS} by its expansion radius yields an outer
+cover of the input domain. 
 
-
+\sbl_comment{
 The computation of the expansion radii without computing the partition
 of the boundary of the input object induced by the Apollonius Voronoi
-diagram is presented in section \ref sec-ballcovor-algos-expansion-radii.
+diagram is presented in section \ref sec-ballcovor-algos-expansion-radii.}
 
+The class T_Space_filling_model_coarse_graining_outer_cover
+implements this computation without computing the partition of the
+boundary of the input object induced by the Apollonius Voronoi
+diagram.
 
 \subsection sec-ballcovor-algos-interp Interpolated Approximation
-\comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+\sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 Consider an inner approximation together with the associated
-concentric outer approximation, and denote \eql{r_i} and \eql{r_i^+}
+concentric outer approximation, and denote \sbl_eql{r_i} and \sbl_eql{r_i^+}
 the inner and outer radii of the i-th ball.
 
-Given a parameter \eql{t\in [0, 1]}, we define the interpolated radius of
-the \eql{i}th ball as
+Given a parameter \sbl_eql{t\in [0, 1]}, we define the interpolated radius of
+the \sbl_eql{i}th ball as
 
 \anchor eq-interpolated-radius
-\eql{r_i(t) = (1-t)r_i + tr_i^+}
+\sbl_eqlc{r_i(t) = (1-t)r_i + tr_i^+}
 
 An <em> interpolated approximation</em> is the union of these interpolated balls;
 it is called <em> volume preserving</em> if its volume matches that of the
 input shape.
 
-Increasing the value of \eql{t} in Eq. \ref eq-interpolated-radius
+Increasing the value of \sbl_eql{t} in Eq. \ref eq-interpolated-radius
 yields nested balls, whence nested interpolated approximations.
 Therefore, finding the volume preserving interpolated approximation
-requires a binary search on \eql{t\in[0,1]}.  Practically, the binary
+requires a binary search on \sbl_eql{t\in[0,1]}.  Practically, the binary
 search is stopped when the discrepancy between the volumes is less
-than \eql{\eps_V=10^{-5}}.
+than \sbl_eql{\eps_V=10^{-5}}.
 
+The class T_Space_filling_model_coarse_graining_interpolated_cover implements this algorithm.
 
+\sbl_begin{comment}
 // Problem specification: parameters                               
 
-//Input balls \eql{\calO} defining the domain \eql{\domainO}
-//Selection size \eql{k}
-// Boolean flag to enforce the connectivity of \eql{\domainS}
-//Meshing precision \eql{\eps_M} for  \eql{\domainOB} and \eql{\domainSB}
+//Input balls \sbl_eql{\calO} defining the domain \sbl_eql{\domainO}
+//Selection size \sbl_eql{k}
+// Boolean flag to enforce the connectivity of \sbl_eql{\domainS}
+//Meshing precision \sbl_eql{\eps_M} for  \sbl_eql{\domainOB} and \sbl_eql{\domainSB}
            
 
 // Pre-processing
 
 Compute:
 
--- The Delaunay triangulation \eql{\dtb} of the input balls \eql{\calO}, and the associated \eql{0}-shape
--- the vertices of the boundary \eql{\domainOB} of \eql{\domainO}
--- the Delaunay triangulation \eql{\dtv} of these vertices, and the dual Voronoi diagram \eql{\dtvs}
+-- The Delaunay triangulation \sbl_eql{\dtb} of the input balls \sbl_eql{\calO}, and the associated \sbl_eql{0}-shape
+-- the vertices of the boundary \sbl_eql{\domainOB} of \sbl_eql{\domainO}
+-- the Delaunay triangulation \sbl_eql{\dtv} of these vertices, and the dual Voronoi diagram \sbl_eql{\dtvs}
 
--- the medial axis of \eql{\domainOB} using \eql{\dtb} and \eql{\dtvs}, using
+-- the medial axis of \sbl_eql{\domainOB} using \sbl_eql{\dtb} and \sbl_eql{\dtvs}, using
   the algorithm described in \cite amenta2001pcu
 
--- the balls in \eql{\calC} defining the covering of \eql{\domainO}, as specified by lemma ???
+-- the balls in \sbl_eql{\calC} defining the covering of \sbl_eql{\domainO}, as specified by lemma ???
 
-\todo is there a refereznce to the covering lemma ?
+Is there a refereznce to the covering lemma ?
 
 // Inner approximation
 
--- Select the set  \eql{\calS} consisting of \eql{k} balls amidst \eql{\calC}, 
+-- Select the set  \sbl_eql{\calS} consisting of \sbl_eql{k} balls amidst \sbl_eql{\calC}, 
 using the greedy algorithm from section  \ref sec-ballcovor-algos-inner
 
 // Optional: connectivity enforcement
 
-\todo is there any section for enforcing the connectivity ?
-
--- Add balls from \eql{\calC \backslash \calS} to enforce the
-connectivity of \eql{\domainS}, as explained in section ???
+-- Add balls from \sbl_eql{\calC \backslash \calS} to enforce the
+connectivity of \sbl_eql{\domainS}, as explained in section ???
 
 // Outer approximation
 
--- Mesh the domains \eql{\domainOB} and \eql{\domainSB} with precision 
-\eql{\eps_M}, using the \eql{\codec{Mesher\_3}} mesher from the CGAL library}
+-- Mesh the domains \sbl_eql{\domainOB} and \sbl_eql{\domainSB} with precision 
+\sbl_eql{\eps_M}, using the \sbl_eql{\codec{Mesher\_3}} mesher from the CGAL library}
 
 -- Compute the expansion radii of the balls in the selection
-\eql{\calS}, as specified in section \ref sec-ballcovor-algos-outer
+\sbl_eql{\calS}, as specified in section \ref sec-ballcovor-algos-outer
 
 
 // Interpolated approximation
@@ -490,117 +528,18 @@ interpolated approximation, as specified in section
 
 
 <b> Computing the inner, outer, and interpolated approximations
-  of a domain \eql{\domainO} defined as a union of balls: overview.</b>
+  of a domain \sbl_eql{\domainO} defined as a union of balls: overview.</b>
 
 
-\subsection sec-ballcovor-algos-DT-input-balls The Delaunay triangulation DTB of the input balls and its alpha-complex 
-\comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
-
-\subsection sec-ballcovor-algos-kernels-for-ballcovor kernels
-
-Following classical usage, we call \eql{K} the kernel used to
-instantiate the CGAL classes \eql{\codec{Regular\_triangulation\_3}} and
-\eql{\codec{Alpha\_shape\_3}}. Two options for \eql{K} are discussed below.
-
-The two options for \eql{K}, referred to as the \em inexact and the \em
-  exact kernels in the sequel, are:
-
-\li  \eql{\codec{Exact\_predicates\_inexact\_constructions\_kernel}},
-the underlying number type (NT) to store the coordinates of the
-boundary points being a \eql{\codec{double}}.
-
-\li
-\eql{\codec{Exact\_predicates\_exact\_constructions\_kernel\_with\_sqrt}}
-the underlying number type to store the coordinates being either
-\eql{\codec{CORE::Expr}} or \eql{\codec{LEDA::real}}.
-
-
-\subsection sec-ballcovor-algos-DTV The Delaunay triangulation DTV of the boundary points of the input domain
-
-
-The Voronoi diagram \eql{\dtvs} is the dual of the Delaunay triangulation
-\eql{\dtv} of the boundary points of \eql{\domainOB}.  
-
-\tored{These boundary points are determined as explained in the
-package boundary-of-the-union.  Additionally, a map is used to
-associate a singular or regular facet from the \eql{\alpha}-shape of
-\eql{\dtb} to each boundary point.}
-
-
-Two difficulties are faced to construct \eql{\dtv}:
-
-\li First,  more than three co-planar points are generic in \eql{dtv}
-\cite amenta2001pcu
-
-\li Second, since a boundary point is found at the intersection of
-three input spheres, its coordinates are degree two algebraic numbers.
-We therefore store these points using the CGAL spherical kernel
-\eql{\codec{Spherical\_kernel\_3}} \cite cclt-dcska-09 , instantiated with
-\eql{K}.
-
-To handle these difficulties, we implemented a dedicated kernel
-denoted \eql{\codec{DTV\_kernel}}, defining a new point type for the
-boundary points. This kernel is actually templated by two
-parameters:
-
-\li First, a ball identifier, used to record the three input spheres
-defining a boundary point. These identifiers are used to handle the
-aforementioned special cases, so as to avoid the numerical calculation
-of a predicate whose sign can be inferred from the fact that the input
-points lie on a set of known input spheres.  Practically and since an
-input ball corresponds to a vertex of the \eql{\alpha}-shape of
-\eql{\dtb}, the vertex handle of the \eql{\alpha}-shape is taken as
-identifier.
-
-\li Second, a number type used to represent the coordinates of the
-boundary points, the two options being the NT associated to the
-aforementioned inexact and exact kernels.
-
-One final comment is in order about the Voronoi diagram \eql{\dtvs},
-which is the dual of \eql{\dtv}, since medial balls associated to
-selected Voronoi vertices are used by the greedy selection.
-\comment{%%} With the inexact kernel, the input points of \eql{\dtv}
-are approximations of the exact boundary points, since the degree two
-algebraic number get converted to doubles. For these points, the
-combinatorial structures of \eql{\dtv} and \eql{\dtvs} are exact
-(exact predicates are used), but the embedding of the Voronoi vertices
-of \eql{\dtvs} is inexact (inexact constructions are used).
-\comment{%%} With the exact kernel, the input points of \eql{\dtv} are
-exactly the boundary points. Moreover, the embedding of the Voronoi
-vertices is exact (exact constructions are used).
-
-
-\subsection sec-ballcovor-algos-MA The  medial-axis of the union of input balls
-
-\tored{fc: to be revised once the MA will be complete}
-
-We compute the MA of the input shape by restricting the Voronoi
-diagram \eql{\dtvs} of the boundary points located within regular
-components of the \eql{\alpha}-shape \cite amenta2001pcu .
-
-We store the medial axis as a container of polygons, possibly
-degenerate for singular vertices and edges of the \eql{\alpha}-shape
-\cite amenta2001pcu .  \comment{%%} Our polygon class inherits from the
-CGAL class \eql{\codec{Polygon\_2}} (embedded in 3D), instantiated with the
-kernel \eql{K}.  \comment{%%} It offers new features, in particular
-the computation of the maximal ball centered at a point of the
-polygon. Such a ball has a center which is a \eql{\codec{Point\_3}} from
-\eql{K}, and a squared radius whose type is \eql{\codec{NT}}.
-
-\subsection sec-ballcovor-algos-candidate-balls The set \eql{\calC} of candidate balls
+subsection sec-ballcovor-algos-candidate-balls The set \sbl_eql{\calC} of candidate balls
 
 As recalled in section \ref sec-ballcovor-algos-inner, the candidate
-balls defining the set \eql{\calC} are only centered on the vertices
+balls defining the set \sbl_eql{\calC} are only centered on the vertices
 of the medial axis.
 
-\subsection sec-ballcovor-algos-volume-selection The volume of the selected balls
+subsection sec-ballcovor-algos-volume-selection The volume of the selected balls
 
-Computing the volume of a union of balls is a difficult problem, from
-a combinatorial, but also numerical standpoint---inverse
-trigonometric functions are involved. We use our certified algorithm
-\cite ckl-cvub-11 which returns an interval certified to contain
-the exact volume.
-\comment{%%}
+\sbl_comment{%%}
 More precisely, due to the impossibility to obtain a volume as an
 exact number type, whatever the kernel used (exact, inexact), the
 centers and radii of the candidate balls are converted to
@@ -612,66 +551,27 @@ coordinates of Voronoi vertices, and boundary points of the union of
 the selected balls. Following the discussion in \cite ckl-cvub-11 ,
 the three options are referred to as (faster, ck\_pt\_exact and
 all\_exact).
-\comment{%%}
+\sbl_comment{%%}
 Practically, we use the pair (double, faster) for the inexact kernel,
 and (interval, all\_exact) for the exact kernel.
 
-
-\subsection sec-ballcovor-algos-expansion-radii Effective computation of the Expansion Radii for the Outer Cover
-
-In this section, we present a strategy to compute the expansion radii
-of Eq. \ref eq-expansion-radius.
-
-Assume that \eql{\domainOB} has been sampled, and denote \eql{\domainOP} the
-corresponding point cloud.  We assume that for some \eql{\eps_M > 0}, the
-one-sided Hausdorff distance between the boundary and the samples
-satisfies \eql{\HDist{\domainOB}{\domainOP} \leq \eps_M}.
-\comment{%%}
-Let \eql{C_p\subset \domainOP} be a point set initially consisting of the
-points from the sampled boundary not covered by \eql{\domainS}.
-\comment{%%}
-Let \eql{C_B} be the set of balls to be expanded, initialized as the
-subset of balls from the selection contributing to \eql{\domainSB}.
-\comment{%%}
-For a given ball \eql{B_i\in C_B}, we proceed in two stages. First, the
-point in \eql{C_p \cap \vorCellApo{B_i}} maximizing \eql{\delta_i(p)} is
-computed. 
-\comment{%%}
-To account for the discretization, the corresponding additive distance
-is increased by \eql{\eps_M}.
-\comment{%%}
-Second, the ball \eql{B_i} is removed from \eql{C_B}, and all points
-in \eql{C_p\cap \vorCellApo{B_i}} are removed from \eql{C_p}. The process is
-iterated until exhaustion of \eql{C_p}.
-
-Note that the previous algorithm does not require computing
-\eql{\vorCellApo{B_i}}, since the assignment of a point to its Apollonius
-Voronoi cell only requires computing its additive distances to all
-balls in \eql{C_B}.
+\sbl_end{comment}
 
 \section sec-ballcovor-code Programmer's Workflow
-\comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+\sbl_comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-The applications of \sfmcoarsegrain described above are based upon
+The applications of \sfmballcovor described above are based upon
 generic C++ classes, so that additional versions can easily be
 developed.
 
 In order to derive such versions, there are two important ingredients,
 that are the workflow class, and its traits class.
 
-\subsection sec-ballcovor-code-prereqs Pre-requisites
+\subsection sec-ballcovor-code-workflow-traits The Traits Class
 
-These applications require the following libraries to be installed:
+T_Space_filling_model_coarse_graining_traits:
 
-\li <a
-href="http://perso.ens-lyon.fr/nathalie.revol/software.html">MPFI</a>
-: for using interval arithmetic, used for the computation of the
-buried surface area. Note that the <a
-href="http://www.cgal.org">CGAL</a> library should be installed with
-the <a
-href="http://perso.ens-lyon.fr/nathalie.revol/software.html">MPFI</a>
-library, see the <a
-href="http://doc.cgal.org/latest/Manual/installation.html#title24">Installation guide</a>.
+\copydetails T_Space_filling_model_coarse_graining_traits
 
 \subsection sec-ballcovor-code-workflow-class The Workflow Class
 
@@ -681,11 +581,5 @@ T_Space_filling_model_coarse_graining_workflow:
 
 \dotfile "sbl-ballcovor-pdb-U__workflow.dot" 
 
-\subsection sec-ballcovor-code-workflow-traits The Traits Class
-
-T_Space_filling_model_coarse_graining_traits:
-
-\copydetails T_Space_filling_model_coarse_graining_traits
-
-\endPackageUserManual{Space_filling_model_coarse_graining}
+\sbl_end_package_user_manual{Space_filling_model_coarse_graining}
 */

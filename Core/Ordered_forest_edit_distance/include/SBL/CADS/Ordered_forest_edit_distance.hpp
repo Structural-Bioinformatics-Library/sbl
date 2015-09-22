@@ -75,11 +75,10 @@ namespace SBL
     class T_Ordered_forest_edit_distance;
 
     /**
-       \addPackageComponent{Ordered_forest_edit_distance,
-       \class T_Ordered_forest_edit_distance
-     
-       \brief  Generic Forest Edit Distance algorithm for ordered forests.
-     
+       \sbl_add_package_main_class{Ordered_forest_edit_distance, T_Ordered_forest_edit_distance,
+       Generic Forest Edit Distance algorithm for ordered forests.,
+
+       \details 
        \tparam Forest Model of a forest as a directed or bidirectional boost::adjacency_list.
 
        }

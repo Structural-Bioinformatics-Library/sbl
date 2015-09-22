@@ -1,23 +1,10 @@
-NOT DONE
+TODO:
 
--- outputs:
+add an aggregation functor:
 
-3 surface  areas: holes outer boundary total : wait for Sebastien
+if one want, he can aggregate balls to compute the volume and surface
+area of the aggregation. For example, computing the volume and surface
+area of residues or chains, etc...
 
-
--- picts should be clickable : do not know how (after searching on the
-   web, only solutions using java, but <script> tags are not supported
-   in doxygen. However, right click on an image allows to view this
-   image in a full page...)
-
--- code for cavities : wait for Sebastien
-
-
-DONE 
-
--- serialization: link to a section providing a simple example
-
-SBL-design > IO
-
-small example: a class with 2 data members (int + list of doubles)
-constructed and deconstructed
+A way to do that: the functor take the input model, and returns in the
+output xml the aggregated stats.

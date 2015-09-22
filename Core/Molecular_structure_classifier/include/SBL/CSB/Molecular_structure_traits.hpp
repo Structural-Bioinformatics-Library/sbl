@@ -68,10 +68,10 @@ namespace SBL
 	      class MolecularModel>      class T_Molecular_structure_traits;
     
     /**
-       \addPackageComponent{Molecular_structure_classifier, T_Molecular_structure_traits,
+       \sbl_add_package_main_class{Molecular_structure_classifier, T_Molecular_structure_traits,
        Traits clas defining types used for the Molecular Structure Classifier,
 
-       \tparam ParticleWithSystemLabelTraits Model of \refPackage{ParticleTraits} with system's labels information.
+       \tparam ParticleWithSystemLabelTraits Model of \sbl_ref_package{ParticleTraits} with system's labels information.
 
        \tparam MolecularStructure Geometric model of a molecule where particles have a system's label.
        }
@@ -91,6 +91,8 @@ namespace SBL
     public:
 
       typedef ParticleWithSystemLabelTraits                       Particle_traits;
+
+      typedef typename Particle_traits::Particle_type             Particle_type;
 
       //! \copydoc SBL::Models::T_Particle_with_system_label_traits::Partner_labels_traits
       typedef typename ParticleWithSystemLabelTraits::
@@ -114,16 +116,16 @@ namespace SBL
       //! Geometric representation of a molecule where particles have a label.
       typedef MolecularStructure                                  Molecular_structure;
 
-      typedef typename MolecularStructure::Particle               Particle;
+      typedef typename MolecularStructure::Particle_vertex        Particle_vertex;
 
-      typedef typename MolecularStructure::Particle_handle        Particle_handle;
+      typedef typename MolecularStructure::Particle_vertex_handle Particle_vertex_handle;
       
-      typedef typename GT::template T_Triangulation_extension_3<Molecular_structure>::Vertex_handle_with_order          Particle_handle_with_order;
+      typedef typename GT::template T_Triangulation_extension_3<Molecular_structure>::Vertex_handle_with_order   Particle_vertex_handle_with_order;
 
 
-      typedef boost::tuple<Particle_handle, Particle_handle>      Contact;
+      typedef boost::tuple<Particle_vertex_handle, Particle_vertex_handle>      Contact;
 
-      typedef boost::tuple<Particle_handle_with_order, Particle_handle_with_order> Contact_with_order;
+      typedef boost::tuple<Particle_vertex_handle_with_order, Particle_vertex_handle_with_order> Contact_with_order;
 
       //! @}
 

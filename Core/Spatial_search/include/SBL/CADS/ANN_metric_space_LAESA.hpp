@@ -80,10 +80,10 @@ namespace SBL
 
 
     /**
-       \addPackageComponent{Spatial_search,
-       \class T_ANN_metric_space_LAESA
-     
-       \brief Nearest neighbor engine designed for metric spaces.
+       \sbl_add_package_main_class{Spatial_search, T_ANN_metric_space_LAESA,
+       Nearest neighbor engine designed for metric spaces.,
+
+       \details ...
        }
     */
     template<class GetDistance, bool ExcludedPivots = false>
@@ -161,19 +161,15 @@ namespace SBL
 
     private:
 
-      ANN_query_type  m_query_type;
+      GetDistance*    m_distance;
 
       bool            m_is_internal_distance;
 
-      GetDistance*    m_distance;
-
-      Point_vector    m_points;
-
-      std::vector<bool> m_is_pivots;
-
-      Index_vector    m_pivots;
+      FT              m_looseness;
 
       unsigned        m_number_of_pivots;
+
+      ANN_query_type  m_query_type;
 
       unsigned        m_number_of_neighbors;
 
@@ -181,7 +177,11 @@ namespace SBL
 
       FT_vector       m_pivot_distances;
 
-      FT              m_looseness;
+      Point_vector    m_points;
+
+      std::vector<bool> m_is_pivots;
+
+      Index_vector    m_pivots;
 
       //Constructors / Destructors
 
@@ -621,7 +621,6 @@ namespace SBL
     get_farest_point(void)const
     {
       FT max_cumulative_distance = 0;
-      unsigned point_index = 0;
       unsigned i_max = 0;
 
       for(unsigned i = 0; i < this->m_points.size(); i++)

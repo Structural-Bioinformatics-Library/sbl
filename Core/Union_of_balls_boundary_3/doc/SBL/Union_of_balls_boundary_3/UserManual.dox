@@ -1,12 +1,15 @@
 /**
-\newGTPackage{Union_of_balls_boundary_3, Here you should provide an overview of your package}
+\sbl_new_GT_package{Union_of_balls_boundary_3, F. Cazals and T. Dreyfus, Data structure and algorithms to compute the boundary of the union of 3D balls.}
 */
 
 /**
-\startPackageUserManual{Union_of_balls_boundary_3}
+\sbl_start_package_user_manual{Union_of_balls_boundary_3}
+
+\sbl_add_logo_legend{Union_of_balls_boundary_3}
+\sbl_add_authors{F. Cazals and T. Dreyfus}
 
 \tableofcontents
 
-Here, you should provide the User Manual of your package.
-\endPackageUserManual{Union_of_balls_boundary_3}
+Here, you should provide the user manual of your package.
+\sbl_end_package_user_manual{Union_of_balls_boundary_3}
 */

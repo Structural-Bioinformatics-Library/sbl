@@ -1,9 +1,12 @@
 /**
-\newCADSPackage{Nearest_neighbors_graph_builder, Here you should put an abstract of your package}
+\sbl_new_CADS_package{Nearest_neighbors_graph_builder, F. Cazals and T. Dreyfus and C. Roth, Algorithms building Nearest Neighbor Graphs (NNG) using spatial search engines.}
 */
 
 /**
-\startPackageUserManual{Nearest_neighbors_graph_builder}
+\sbl_start_package_user_manual{Nearest_neighbors_graph_builder}
+
+\sbl_add_logo_legend{Nearest_neighbors_graph_builder}
+\sbl_add_authors{F. Cazals and T. Dreyfus and C. Roth}
 
 \tableofcontents
 
@@ -20,7 +23,7 @@ The class is parameterized by a traits class defining:
 
 
 The NN graph is built using a specified algorithm,
-\TParam{KNearestNeighbors} being a functor whose operator returns the
+\sbl_tparam{KNearestNeighbors} being a functor whose operator returns the
 k nearest neighbors of a given EL sample. In particular, four models
 exist for the KNearestNeighbors concept, used in samsdiag:
 
@@ -41,5 +44,5 @@ and can be used within any metric space
 
 \li CGAL for representing d-dimensional points in the Euclidean space.
 
-\endPackageUserManual{Nearest_neighbors_graph_builder}
+\sbl_end_package_user_manual{Nearest_neighbors_graph_builder}
 */

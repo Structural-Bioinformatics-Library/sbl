@@ -1,4 +1,4 @@
-//! \addExecutableToApplications{sbl-Morse-theory-based-analyzer-nng-euclid-reversed.exe, Computes the watershed transform of an ensemble of d-dimensional points with a given weight, Morse_Smale_Witten_chain_complex}
+//! \sbl_add_program_to_Applications{sbl-Morse-theory-based-analyzer-nng-euclid-reversed.exe, Computes the watershed transform of an ensemble of d-dimensional points with a given weight, Morse_Smale_Witten_chain_complex}
 
 #include <CGAL/Cartesian_d.h>
 

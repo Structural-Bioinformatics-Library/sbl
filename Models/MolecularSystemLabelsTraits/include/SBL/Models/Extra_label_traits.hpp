@@ -60,7 +60,7 @@ namespace SBL
   {
 
     /**
-       \addPackageComponent{MolecularSystemLabelsTraits, Extra_label_traits,
+       \sbl_add_package_main_class{MolecularSystemLabelsTraits, Extra_label_traits,
        Traits class defining one extra's label.,
        Traits class defining one extra's label.
        }
@@ -112,7 +112,7 @@ namespace SBL
       struct Primitive_label_classifier
       {
 
-	inline bool set_options(boost::program_options::options_description& options)
+	inline bool set_options(boost::program_options::options_description& options)const
 	{
 	  return false;
 	}

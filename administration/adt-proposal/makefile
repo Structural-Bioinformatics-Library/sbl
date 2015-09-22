@@ -1,5 +1,5 @@
 
-pres:
+pre:
 	pdflatex SBL-presentation.tex
 
 
@@ -21,6 +21,9 @@ one:
 
 two:
 	pdflatex adt-reporting-year2.tex 
+
+three:
+	pdflatex adt-reporting-year3.tex 
 
 
 send:

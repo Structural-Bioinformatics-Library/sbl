@@ -120,57 +120,70 @@ namespace ESBTL{
     template <class Line_format,bool take_max>
     class Min_or_max_occupancy_policy{
     protected:
-      typedef std::map<double,std::pair<int,std::list<std::string> > > Info;
-      Info lines;
-      double min_or_max_occupancy;
+
+      typedef std::pair<int, std::string>                              System_index_line_pair;
+      typedef std::multimap<double, System_index_line_pair>            Occupancy_to_atom_map;
+      typedef std::map<std::string, Occupancy_to_atom_map>             Atom_key_to_occupancy_map;
+
+      Atom_key_to_occupancy_map keys_map;
       
-      Min_or_max_occupancy_policy():min_or_max_occupancy(take_max?0.:1.){}
-      
-      void add_line(double occupancy_value,const std::string& line,int system_index){
-        typename Info::iterator it=lines.find(occupancy_value);
-        if (it==lines.end())
-          it=lines.insert(
-              std::make_pair(occupancy_value,
-                             std::make_pair(system_index,std::list<std::string>())) 
-          ).first;
-        it->second.second.push_back(line);
+      void add_key(const std::string& key, double occupancy_value,const std::string& line,int system_index){
+        typename Atom_key_to_occupancy_map::iterator it= keys_map.find(key);
+        if (it==keys_map.end())
+	  it = keys_map.insert(std::make_pair(key, Occupancy_to_atom_map())).first;
+	it->second.insert(std::make_pair(occupancy_value, System_index_line_pair(system_index, line)));
       }
       
     public:
+      
+      Min_or_max_occupancy_policy(){}
+
       int add_or_postpone(const Line_format& line_format,const std::string& line,int system_index){
         double occupancy_value=line_format.get_occupancy(line);
         if (occupancy_value==1. || line_format.get_alternate_location(line)!=' ')
           return system_index;
         
-        bool do_take_it=take_max?
-                          occupancy_value >= min_or_max_occupancy:
-                          occupancy_value <= min_or_max_occupancy;
-          
-        if (do_take_it){
-          add_line(occupancy_value,line,system_index);
-          min_or_max_occupancy=occupancy_value;
-        }
-        
+	//make a key from the line:
+	std::ostringstream oss;
+	oss << ESBTL::get_chain_identifier(std::make_pair(line_format, line)) << "-"
+	    << ESBTL::get_residue_sequence_number(std::make_pair(line_format, line)) << "-"
+	    << ESBTL::get_atom_name(std::make_pair(line_format, line));
+	if(ESBTL::get_insertion_code(std::make_pair(line_format, line)) != ' ')
+	  oss << "-" << ESBTL::get_insertion_code(std::make_pair(line_format, line));
+	this->add_key(oss.str(), occupancy_value, line, system_index);
+
         return DISCARD;
       }
       
       template <class Builder>
       int finalize(Builder& builder) const {
-        if (lines.empty())
+        if (keys_map.empty())
           return 0;
-        if (min_or_max_occupancy==0.5){
-          std::cerr << "Fatal error: The atom occupancy selection policy is ambiguous is that case (0.5)\n";
-          exit(EXIT_FAILURE);
-        }
+	
         int lines_added=0;
-        Info::const_iterator it=lines.find(min_or_max_occupancy);
-        for (std::list<std::string>::const_iterator cur=it->second.second.begin();
-             cur!=it->second.second.end(); ++cur)
-        {
-          ++lines_added;
-          builder.interpret_line(Line_format(*cur),*cur,it->second.first);
-        }
-        
+	for(typename Atom_key_to_occupancy_map::const_iterator it = keys_map.begin(); it != keys_map.end(); it++)
+	  {
+	    if((*it).second.size() > 1 &&
+	       ((*it).second.begin()->first == (++(*it).second.begin())->first ||
+		(*it).second.rbegin()->first == (++(*it).second.rbegin())->first))
+	      {
+		std::cerr << "Fatal error: The atom occupancy selection policy is ambiguous (same occupancy for two versions)\n";
+		std::cerr << (*(*it).second.rbegin()).second.second << std::endl;
+		std::cerr << (*(*it).second.begin()).second.second << std::endl;
+		exit(EXIT_FAILURE);
+	      }
+	    
+	    ++lines_added;
+	    if(take_max)
+	      builder.interpret_line(Line_format((*(*it).second.rbegin()).second.second), 
+				     (*(*it).second.rbegin()).second.second, 
+				     (*(*it).second.rbegin()).second.first);
+	    else
+	      builder.interpret_line(Line_format((*(*it).second.begin()).second.second), 
+				     (*(*it).second.begin()).second.second, 
+				     (*(*it).second.begin()).second.first);
+	  }
+            
         return lines_added;
       }
     };

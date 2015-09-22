@@ -1,4 +1,4 @@
-Running:  ../src/Space_filling_model_shelling_diagram_comparison/build/sbl-compatch.exe --shelling-forest data/1vfb_atom_shelling_tree_A.xml --shelling-forest data/1vfb_atom_shelling_tree_B.xml -d results --comparison-mode g -v -o -l
+Running:  sbl-compatch.exe --shelling-forest data/1vfb_atom_shelling_tree_A.xml --shelling-forest data/1vfb_atom_shelling_tree_B.xml -d results --comparison-mode g -v -o -l
 
 Atom Shelling Forests Loader
 Statistics:
@@ -17,7 +17,6 @@ End Run
 
 General Statistics:
 Times elapsed for computations (in seconds):
--- Atom Shelling Forests Loader: 0.014
--- Shelling Forests Comparison: 0.661
-Total: 0.675
+-- Shelling Forests Comparison: 0.676000
+Total: 0.676000
 

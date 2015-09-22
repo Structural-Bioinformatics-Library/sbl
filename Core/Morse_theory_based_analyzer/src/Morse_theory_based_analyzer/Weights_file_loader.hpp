@@ -42,7 +42,7 @@
 */
 
 #ifndef _SBL_MODULE_LOADER_BASE_HPP_
-#include <SBL/Modules/Loader_base.hpp>
+#include <SBL/IO/Loader_base.hpp>
 #endif
 
 #ifndef _STL_ASSERT_
@@ -76,14 +76,14 @@ namespace SBL
 
 
     /**
-       \addPackageComponent{FileLoader, T_Weights_file_loader,
+       \sbl_add_package_main_class{MolecularGeometryLoader, T_Weights_file_loader,
        Loader for one or more txt files listing weights,
 
        \tparam FT  Representation of a weight.
        }
     */
     template <class FT>
-    class T_Weights_file_loader : public SBL::Modules::Loader_base
+    class T_Weights_file_loader : public SBL::IO::Loader_base
     {
 
       //Types
@@ -92,7 +92,7 @@ namespace SBL
   
       typedef T_Weights_file_loader<FT>            Self;
 
-      typedef SBL::Modules::Loader_base            Base;
+      typedef SBL::IO::Loader_base            Base;
 
       //! List of weights in a file.
       typedef std::vector<FT>                       Weight_vector;
@@ -102,13 +102,13 @@ namespace SBL
 
     private:
 
-      //! File names listing the weights.
-      std::vector<std::string>                    m_file_names;
-
       //! Containers for the weights, one per file.
       std::vector<Weight_vector>                 m_weights;
 
-      bool                                       m_perturb_weights;
+      //! File names listing the weights.
+      static std::vector<std::string>            s_file_names;
+
+      static bool                                s_perturb_weights;
 
       //! @}
       //! \name Constructors
@@ -149,6 +149,8 @@ namespace SBL
     
     public:
 
+      inline boost::program_options::options_description add_options(void)const;
+
       //! Access to all the containers of weights (const).
       inline const std::vector<Weight_vector>& get_all_data(void)const;
 
@@ -183,18 +185,32 @@ namespace SBL
     //Implementation
 
     template <class FT>
+    std::vector<std::string> T_Weights_file_loader<FT>::s_file_names;
+
+    template <class FT>
+    bool T_Weights_file_loader<FT>::s_perturb_weights = false;
+
+    template <class FT>
     T_Weights_file_loader<FT>::
     T_Weights_file_loader(void)
-      : Base("Heights loader"),
-	m_perturb_weights(false)
+      : Base()
     {
-      Base::get_options()->add_options()
+    }
+
+    template <class FT>
+    boost::program_options::options_description 
+    T_Weights_file_loader<FT>::
+    add_options(void)const
+    {
+      boost::program_options::options_description options("Heights loader");
+      options.add_options()
 	("heights-file",
-	 boost::program_options::value<std::vector<std::string> >(&this->m_file_names), 
+	 boost::program_options::value<std::vector<std::string> >(&Self::s_file_names), 
 	 "Input text file of heights ")
 	("perturb-heights",
-	 boost::program_options::value<bool>(&this->m_perturb_weights)->default_value(false)->implicit_value(true), 
+	 boost::program_options::value<bool>(&Self::s_perturb_weights)->default_value(false)->implicit_value(true), 
 	 "Perturb the heights such that there is no identical heights, but the order remains the same for previously different heights (default is false) ");
+      return options;
     }
 
     template <class FT>
@@ -263,14 +279,14 @@ namespace SBL
     get_output_prefix(void)const
     {
       std::ostringstream prefix_oss;
-      for(unsigned index = 0; index < this->m_file_names.size(); index++)
+      for(unsigned index = 0; index < Self::s_file_names.size(); index++)
 	{
-	  int i = this->m_file_names[index].find_last_of('/');
+	  int i = Self::s_file_names[index].find_last_of('/');
 	  if(i == std::string::npos) i = 0;
 	  else i+=1;
-	  int j = this->m_file_names[index].find_last_of('.');
-	  if(j == std::string::npos)  j = this->m_file_names[index].size();
-	  std::string sub_file_name = this->m_file_names[index].substr(i, j - i);
+	  int j = Self::s_file_names[index].find_last_of('.');
+	  if(j == std::string::npos)  j = Self::s_file_names[index].size();
+	  std::string sub_file_name = Self::s_file_names[index].substr(i, j - i);
 	  prefix_oss << "_f_" << sub_file_name << "_";
 	}
   
@@ -285,12 +301,12 @@ namespace SBL
     {
       std::ostringstream oss;
       oss << "Error: ";
-      for(unsigned i = 0; i < this->m_file_names.size(); i++)
+      for(unsigned i = 0; i < Self::s_file_names.size(); i++)
 	{
-	  std::ifstream in(this->m_file_names[i].c_str());
+	  std::ifstream in(Self::s_file_names[i].c_str());
 	  if(!in.is_open())
 	    {
-	      oss << "Cannot open " << this->m_file_names[i] << " .";
+	      oss << "Cannot open " << Self::s_file_names[i] << " .";
 	      message = oss.str();
 	      return false;
 	    }
@@ -306,11 +322,11 @@ namespace SBL
     load(bool verbose, std::ostream& out)
     {
       this->m_weights.clear();
-      for(unsigned i = 0; i < this->m_file_names.size(); i++)
+      for(unsigned i = 0; i < Self::s_file_names.size(); i++)
 	{
 	  std::multimap<FT, unsigned> sorted_weights;
 	  unsigned index = 0;
-	  std::ifstream in(this->m_file_names[i].c_str());
+	  std::ifstream in(Self::s_file_names[i].c_str());
 	  this->m_weights.push_back(Weight_vector());
 	  while(!in.eof())
 	    {
@@ -322,13 +338,13 @@ namespace SBL
 		    continue;
 		  if(sorted_weights.find(w) != sorted_weights.end())
 		    {
-		      if(!this->m_perturb_weights)
+		      if(!Self::s_perturb_weights)
 			{
 			  std::cerr << "Error: identical weights found, you should perturb your weights (option --perturb-weights)" << std::endl;
 			  exit(EXIT_FAILURE);
 			}
 		      else
-			w += (double)rand() / (double)RAND_MAX * this->m_perturb_weights;
+			w += (double)rand() / (double)RAND_MAX * Self::s_perturb_weights;
 		    }
 
 		  sorted_weights.insert(std::make_pair(w, index));
@@ -337,14 +353,14 @@ namespace SBL
 		}
 	      catch(std::exception e)
 		{
-		  std::cerr << "Error while parsing the file " << this->m_file_names[i] << std::endl;
+		  std::cerr << "Error while parsing the file " << Self::s_file_names[i] << std::endl;
 		  return false;
 		}
 	    }
   
 	  in.close();
 
-	  if(this->m_perturb_weights)
+	  if(Self::s_perturb_weights)
 	    {
 
 	      typename std::multimap<FT, unsigned>::const_iterator it = sorted_weights.begin(); 

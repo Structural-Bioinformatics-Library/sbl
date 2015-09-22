@@ -60,7 +60,7 @@ template <class ParticleTraits>
 class T_Space_filling_model_shelling_diagram_surface_encoding_writer_pymol;
 
 /**
-   \addPackageInternalComponent{Space_filling_model_shelling_diagram_surface_encoding,
+   \sbl_add_package_internal_class{Space_filling_model_shelling_diagram_surface_encoding,
      
    \class T_Space_filling_model_shelling_diagram_surface_encoding_writer_pymol
      
@@ -97,7 +97,7 @@ public:
 
   //! Add the input radius in the visualisation to all the atoms defined in the input range.
   template <class InputIterator>
-  static inline void print_new_radii_of_atoms(InputIterator begin, InputIterator end, const FT& added_radius, std::ostream& out);
+  static inline void print_new_radii_of_atoms(InputIterator begin, InputIterator end, std::ostream& out);
 
   //! Select the PDB file containing the input molecule.
   static inline void print_new_molecule_from_pdb(const std::string& filename, std::ostream& out);
@@ -165,7 +165,7 @@ print_new_radius_of_atom(const std::string& element, const std::string& atom_nam
 template <class ParticleTraits>
 template <class InputIterator>
 void T_Space_filling_model_shelling_diagram_surface_encoding_writer_pymol<ParticleTraits>::
-print_new_radii_of_atoms(InputIterator begin, InputIterator end, const FT& added_radius, std::ostream& out)
+print_new_radii_of_atoms(InputIterator begin, InputIterator end, std::ostream& out)
 {
   std::map<std::pair<std::string, std::string>, FT, Is_less_pair> name_to_radius;
   for(InputIterator it = begin; it != end; it++)
@@ -174,7 +174,7 @@ print_new_radii_of_atoms(InputIterator begin, InputIterator end, const FT& added
 
   for(typename std::map<std::pair<std::string, std::string>, FT, Is_less_pair>::const_iterator 
 	it = name_to_radius.begin(); it != name_to_radius.end(); it++)
-    Self::print_new_radius_of_atom(it->first.first, it->first.second, it->second + added_radius, out);
+    Self::print_new_radius_of_atom(it->first.first, it->first.second, it->second, out);
 
   out << "rebuild" << std::endl;
 }

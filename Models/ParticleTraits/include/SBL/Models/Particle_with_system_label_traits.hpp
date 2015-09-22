@@ -63,20 +63,20 @@
 #include <SBL/Models/Extra_label_traits.hpp>
 #endif
 
-#ifndef _SBL_IO_HIERARCHICAL_SERIALIZATION_XML_ARCHIVE_HPP_
-#include <SBL/IO/Hierarchical_serialization_xml_archive.hpp>
+#ifndef _SBL_IO_MULTIPLE_ARCHIVES_SERIALIZATION_XML_ARCHIVE_HPP_
+#include <SBL/IO/Multiple_archives_serialization_xml_archive.hpp>
 #endif
 
-#ifndef _SBL_IO_MOLECULAR_DRAW_HPP_
-#include <SBL/IO/Molecular_draw.hpp>
+#ifndef _SBL_IO_MOLECULAR_VIEW_HPP_
+#include <SBL/IO/Molecular_view.hpp>
 #endif
 
-#ifndef _SBL_IO_VMD_DRAWER_HPP_
-#include <SBL/IO/VMD_drawer.hpp>
+#ifndef _SBL_IO_VMD_VIEWER_HPP_
+#include <SBL/IO/VMD_viewer.hpp>
 #endif
 
-#ifndef _SBL_IO_PYMOL_DRAWER_HPP_
-#include <SBL/IO/PyMOL_drawer.hpp>
+#ifndef _SBL_IO_PYMOL_VIEWER_HPP_
+#include <SBL/IO/PyMOL_viewer.hpp>
 #endif
 
 //! \cond
@@ -90,19 +90,18 @@ namespace SBL
   {
     
     /**
-       \addPackageInternalComponent{ParticleTraits,
+       \sbl_add_package_main_class{ParticleTraits,T_Particle_with_system_label_traits,
+       Model of ParticleTraits for defining particles with a system's label.,
 
-       \struct T_Particle_with_system_label_traits
+       \details ...
 
-       \brief  Model of ParticleTraits for defining particles with a system\'s label.
+       \tparam ParticleTraitsBase Base model of \sbl_ref_package{ParticleTraits}.
 
-       \tparam ParticleTraitsBase Base model of \refPackage{ParticleTraits}.
+       \tparam PartnerLabelsTraits Model of \sbl_ref_package{MolecularSystemLabelsTraits} for partners' labels.
 
-       \tparam PartnerLabelsTraits Model of \refPackage{MolecularSystemLabelsTraits} for partners\' labels.
+       \tparam MediatorLabelsTraits Model of \sbl_ref_package{MolecularSystemLabelsTraits} for mediators' labels.
 
-       \tparam MediatorLabelsTraits Model of \refPackage{MolecularSystemLabelsTraits} for mediators\' labels.
-
-       \tparam ExtraLabelsTraits Model of \refPackage{MolecularSystemLabelsTraits} for extra labels.
+       \tparam ExtraLabelsTraits Model of \sbl_ref_package{MolecularSystemLabelsTraits} for extra labels.
 
        \tparam IsSerializedLabel Boolean that checks that the labels are serialized in the output (default is false).
        }
@@ -112,7 +111,7 @@ namespace SBL
 	      class MediatorLabelsTraits = SBL::Models::No_label_traits, 
 	      class ExtraLabelsTraits = SBL::Models::Extra_label_traits,
 	      bool IsSerializedLabel = false>
-    struct T_Particle_with_system_label_traits : public ParticleTraitsBase
+    class T_Particle_with_system_label_traits : public ParticleTraitsBase
     {
 
     public:
@@ -156,10 +155,12 @@ namespace SBL
       };
 
       //! Representation of a particle with attached Molecular system information.
-      struct Particle_base : public ParticleTraitsBase::Particle_base
+      class Particle_type : public ParticleTraitsBase::Particle_type
       {
 
-	typedef typename ParticleTraitsBase::Particle_base Base;
+      public:
+
+	typedef typename ParticleTraitsBase::Particle_type Base;
 
       private:
       
@@ -173,21 +174,24 @@ namespace SBL
 
       public:
 
-	inline Particle_base(void)
-	  : ParticleTraitsBase::Particle_base(),
+	inline Particle_type(void)
+	  : ParticleTraitsBase::Particle_type(),
 	    m_is_partner(false),
 	    m_is_mediator(false),
 	    m_is_init(false)
 	{
 	}
 
-	inline Particle_base(const typename ParticleTraitsBase::Atom& particle)
-	  : ParticleTraitsBase::Particle_base(particle),
+	inline Particle_type(const typename ParticleTraitsBase::Atom& particle)
+	  : ParticleTraitsBase::Particle_type(particle),
 	    m_is_partner(false),
 	    m_is_mediator(false),
 	    m_is_init(false)
 	{
 	}
+
+	//! \name Labels Management
+	//! @{
 
 	inline bool is_partner(void)const
 	{
@@ -222,8 +226,6 @@ namespace SBL
 	  return this->m_label.extra;
 	}
 
-      public:
-
 	void set_partner_label(Partner_label label)
 	{
 	  this->m_is_partner = true;
@@ -248,6 +250,7 @@ namespace SBL
 	  this->m_is_init = true;
 	}
 
+	//! Updates the system's label of this particle using the input classifiers of primitive labels.
 	bool set_system_label(const  Primitive_partner_classifier& partner_classifier = Primitive_partner_classifier(),
 			      const  Primitive_mediator_classifier& mediator_classifier = Primitive_mediator_classifier(),
 			      const  Primitive_extra_classifier& extra_classifier = Primitive_extra_classifier())
@@ -272,6 +275,7 @@ namespace SBL
 	  return true;      
 	}
 
+	//!@}
 
       public:
       
@@ -280,7 +284,7 @@ namespace SBL
 	template<class Archive>
 	void serialize(Archive& ar, const unsigned int file_version)
 	{
-	  boost::serialization::serialize(ar, boost::serialization::base_object<typename ParticleTraitsBase::Particle_base>(*this), file_version);
+	  boost::serialization::serialize(ar, boost::serialization::base_object<typename ParticleTraitsBase::Particle_type>(*this), file_version);
 	  if(IsSerializedLabel)
 	    {
 	      bool is_partner;
@@ -311,7 +315,7 @@ namespace SBL
 		  label_str = 
 		    ExtraLabelsTraits::to_string(this->get_extra_label());
 		}
-	      if(!SBL::IO::is_hierarchical_archive(ar))
+	      if(!SBL::IO::is_main_archive(ar))
 		{
 		  ar & boost::serialization::make_nvp("is_partner", is_partner);
 		  this->m_is_partner = is_partner;
@@ -332,19 +336,19 @@ namespace SBL
 	  
 	}
 
-	template <class Drawer>
-	static inline void Molecular_draw(Drawer& drawer, Particle_base& p)
+	template <class Viewer>
+	static inline void Molecular_view(Viewer& viewer, Particle_type& p)
 	{
-	  SBL::IO::Molecular_draw<Drawer, Base>(drawer, p);
+	  SBL::IO::Molecular_view<Viewer, Base>(viewer, p);
 	}
 
-	template <class Drawer, class InputIterator>
-	static inline void Molecular_draw(Drawer& drawer, const std::pair<InputIterator, InputIterator>& range)
+	template <class Viewer, class InputIterator>
+	static inline void Molecular_view(Viewer& viewer, const std::pair<InputIterator, InputIterator>& range)
 	{
-	  SBL::IO::Molecular_draw<Drawer, Base>(drawer, range);
+	  SBL::IO::Molecular_view<Viewer, Base>(viewer, range);
 	}
 
-      };//end struct Particle_base
+      };//end struct Particle_type
 
     };//end struct T_Particle_with_system_label_traits
 

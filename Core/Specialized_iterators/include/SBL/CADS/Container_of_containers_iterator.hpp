@@ -59,7 +59,7 @@ namespace SBL
     class T_Container_of_containers_const_iterator;
 
     /**
-       \addPackageInternalComponent{Specialized_iterators,
+       \sbl_add_package_internal_class{Specialized_iterators,
      
        \class T_Container_of_containers_iterator_base
      
@@ -161,11 +161,10 @@ namespace SBL
     };//end class T_Container_of_containers_iterator_base
 
     /**
-       \addPackageComponent{Specialized_iterators,
-     
-       \class T_Container_of_containers_iterator
-     
-       \brief Iterator iterator over nested mutable containers.
+       \sbl_add_package_main_class{Specialized_iterators, T_Container_of_containers_iterator,
+       Iterator iterator over nested mutable containers.,
+
+       \details ...
 
        \tparam OuterContainerIterator Iterator type over the outer container.
        }
@@ -210,11 +209,10 @@ namespace SBL
     };//end class T_Container_of_containers_iterator
     
     /**
-       \addPackageComponent{Specialized_iterators,
-     
-       \class T_Container_of_containers_const_iterator
-     
-       \brief Iterator iterator over nested non-mutable containers.
+       \sbl_add_package_main_class{Specialized_iterators, T_Container_of_containers_const_iterator,
+       Iterator iterator over nested non-mutable containers.,
+
+       \details ...
 
        \tparam OuterContainerIterator Iterator type over the outer container.
        }

@@ -13,8 +13,14 @@
   <property name="windowTitle">
    <string>Workflow Builder</string>
   </property>
-  <widget class="QWidget" name="centralwidget">
+  <widget class="Workflow_builder_manager" name="centralwidget">
    <layout class="QHBoxLayout" name="horizontalLayout_7">
+    <item>
+     <widget class="Graphics_workflow_view" name="graphicsView_Workflow"/>
+    </item>
+    <item>
+     <widget class="QFileDialog" name="fileDialog_Workflow_Save_as" native="true"/>
+    </item>
     <item>
      <widget class="QFileDialog" name="fileDialog_Import_Module" native="true"/>
     </item>
@@ -23,6 +29,15 @@
     </item>
     <item>
      <widget class="QFileDialog" name="fileDialog_New_Module" native="true"/>
+    </item>
+    <item>
+     <widget class="QFileDialog" name="fileDialog_Import_Loader" native="true"/>
+    </item>
+    <item>
+     <widget class="QFileDialog" name="fileDialog_Loader_Save_as" native="true"/>
+    </item>
+    <item>
+     <widget class="QFileDialog" name="fileDialog_New_Loader" native="true"/>
     </item>
    </layout>
   </widget>
@@ -49,9 +64,44 @@
      <string>&amp;View</string>
     </property>
     <addaction name="action_Modules"/>
+    <addaction name="action_Loaders"/>
+   </widget>
+   <widget class="QMenu" name="menuLoaders">
+    <property name="title">
+     <string>&amp;Loaders</string>
+    </property>
+    <addaction name="action_New_Loader"/>
+    <addaction name="action_Save_Loader"/>
+    <addaction name="actionSave_Loader_as"/>
+    <addaction name="action_Import_Loader_s"/>
+   </widget>
+   <widget class="QMenu" name="menu_Workflow">
+    <property name="title">
+     <string>&amp;Workflow</string>
+    </property>
+    <widget class="QMenu" name="menu_Edges">
+     <property name="title">
+      <string>&amp;Edges</string>
+     </property>
+     <addaction name="action_Edge_add"/>
+     <addaction name="action_Edge_Remove"/>
+    </widget>
+    <widget class="QMenu" name="menuModules">
+     <property name="title">
+      <string>&amp;Modules</string>
+     </property>
+     <addaction name="actionConjunction"/>
+     <addaction name="actionDisjunction"/>
+     <addaction name="actionCollection"/>
+    </widget>
+    <addaction name="menuModules"/>
+    <addaction name="menu_Edges"/>
+    <addaction name="action_Workflow_Save_as"/>
    </widget>
    <addaction name="menu_View"/>
    <addaction name="menu_Modules"/>
+   <addaction name="menuLoaders"/>
+   <addaction name="menu_Workflow"/>
   </widget>
   <widget class="QStatusBar" name="statusbar"/>
   <widget class="Workflow_builder_modules_manager" name="dockWidget_Modules">
@@ -87,8 +137,8 @@
            <property name="geometry">
             <rect>
              <x>0</x>
-             <y>-252</y>
-             <width>510</width>
+             <y>0</y>
+             <width>507</width>
              <height>1710</height>
             </rect>
            </property>
@@ -558,6 +608,389 @@
     </layout>
    </widget>
   </widget>
+  <widget class="Workflow_builder_loaders_manager" name="dockWidget_Loaders">
+   <attribute name="dockWidgetArea">
+    <number>1</number>
+   </attribute>
+   <widget class="QWidget" name="dockWidgetContents_Loaders">
+    <layout class="QHBoxLayout" name="horizontalLayout_17">
+     <item>
+      <widget class="QGroupBox" name="groupBox_Loaders">
+       <property name="title">
+        <string>Loaders</string>
+       </property>
+       <layout class="QHBoxLayout" name="horizontalLayout_18">
+        <item>
+         <widget class="QGroupBox" name="groupBox_Loaders_list">
+          <property name="title">
+           <string>List:</string>
+          </property>
+          <layout class="QHBoxLayout" name="horizontalLayout_19">
+           <item>
+            <widget class="QListWidget" name="listWidget_Loaders_list"/>
+           </item>
+          </layout>
+         </widget>
+        </item>
+        <item>
+         <widget class="QScrollArea" name="scrollArea_Loaders_editor">
+          <property name="widgetResizable">
+           <bool>true</bool>
+          </property>
+          <widget class="QWidget" name="scrollAreaWidgetContents_Loaders_editor">
+           <property name="geometry">
+            <rect>
+             <x>0</x>
+             <y>0</y>
+             <width>507</width>
+             <height>1131</height>
+            </rect>
+           </property>
+           <layout class="QHBoxLayout" name="horizontalLayout_20">
+            <item>
+             <widget class="QGroupBox" name="groupBox_Loaders_editor">
+              <property name="title">
+               <string>Editor:</string>
+              </property>
+              <layout class="QVBoxLayout" name="verticalLayout_4">
+               <item>
+                <layout class="QHBoxLayout" name="horizontalLayout_Loaders_editor_name">
+                 <item>
+                  <widget class="QLabel" name="label_Loaders_editor_name">
+                   <property name="text">
+                    <string>Name:</string>
+                   </property>
+                  </widget>
+                 </item>
+                 <item>
+                  <widget class="QLineEdit" name="lineEdit_Loaders_editor_name">
+                   <property name="readOnly">
+                    <bool>true</bool>
+                   </property>
+                  </widget>
+                 </item>
+                </layout>
+               </item>
+               <item>
+                <widget class="QGroupBox" name="groupBox_Loaders_editor_includes">
+                 <property name="title">
+                  <string>Includes</string>
+                 </property>
+                 <layout class="QHBoxLayout" name="horizontalLayout_21">
+                  <item>
+                   <layout class="QVBoxLayout" name="verticalLayout_Loaders_editor_includes_edit">
+                    <item>
+                     <layout class="QHBoxLayout" name="horizontalLayout_Loaders_editor_includes_edit_type">
+                      <item>
+                       <widget class="QLabel" name="label_Loaders_editor_includes_edit_type">
+                        <property name="text">
+                         <string>Name:</string>
+                        </property>
+                       </widget>
+                      </item>
+                      <item>
+                       <widget class="QLineEdit" name="lineEdit_Loaders_editor_includes_edit_type"/>
+                      </item>
+                     </layout>
+                    </item>
+                    <item>
+                     <layout class="QHBoxLayout" name="horizontalLayout_Loaders_editor_includes_edit">
+                      <item>
+                       <widget class="QPushButton" name="pushButton_Loaders_editor_includes_add">
+                        <property name="text">
+                         <string>Add</string>
+                        </property>
+                       </widget>
+                      </item>
+                      <item>
+                       <widget class="QPushButton" name="pushButton_Loaders_editor_includes_delete">
+                        <property name="text">
+                         <string>Delete</string>
+                        </property>
+                       </widget>
+                      </item>
+                     </layout>
+                    </item>
+                   </layout>
+                  </item>
+                  <item>
+                   <widget class="QListWidget" name="listWidget_Loaders_editor_includes_list"/>
+                  </item>
+                 </layout>
+                </widget>
+               </item>
+               <item>
+                <widget class="QGroupBox" name="groupBox_Loaders_editor_types">
+                 <property name="title">
+                  <string>Traits Types</string>
+                 </property>
+                 <layout class="QHBoxLayout" name="horizontalLayout_22">
+                  <item>
+                   <layout class="QVBoxLayout" name="verticalLayout_Loaders_editor_types_edit">
+                    <item>
+                     <layout class="QHBoxLayout" name="horizontalLayout_Loaders_editor_types_edit_type">
+                      <item>
+                       <widget class="QLabel" name="label_Loaders_editor_types_edit_type">
+                        <property name="text">
+                         <string>Type:</string>
+                        </property>
+                       </widget>
+                      </item>
+                      <item>
+                       <widget class="QLineEdit" name="lineEdit_Loaders_editor_types_edit_type"/>
+                      </item>
+                     </layout>
+                    </item>
+                    <item>
+                     <layout class="QHBoxLayout" name="horizontalLayout_Loaders_editor_types_edit">
+                      <item>
+                       <widget class="QPushButton" name="pushButton_Loaders_editor_types_add">
+                        <property name="text">
+                         <string>Add</string>
+                        </property>
+                       </widget>
+                      </item>
+                      <item>
+                       <widget class="QPushButton" name="pushButton_Loaders_editor_types_delete">
+                        <property name="text">
+                         <string>Delete</string>
+                        </property>
+                       </widget>
+                      </item>
+                     </layout>
+                    </item>
+                   </layout>
+                  </item>
+                  <item>
+                   <widget class="QListWidget" name="listWidget_Loaders_editor_types_list"/>
+                  </item>
+                 </layout>
+                </widget>
+               </item>
+               <item>
+                <widget class="QGroupBox" name="groupBox_Loaders_editor_output">
+                 <property name="title">
+                  <string>Output</string>
+                 </property>
+                 <layout class="QHBoxLayout" name="horizontalLayout_23">
+                  <item>
+                   <layout class="QVBoxLayout" name="verticalLayout_Loaders_editor_output_edit">
+                    <item>
+                     <layout class="QHBoxLayout" name="horizontalLayout_Loaders_editor_output_edit_type">
+                      <item>
+                       <widget class="QLabel" name="label_Loaders_editor_output_edit_type">
+                        <property name="text">
+                         <string>Type :</string>
+                        </property>
+                       </widget>
+                      </item>
+                      <item>
+                       <widget class="QLineEdit" name="lineEdit_Loaders_editor_output_edit_type"/>
+                      </item>
+                     </layout>
+                    </item>
+                    <item>
+                     <layout class="QHBoxLayout" name="horizontalLayout_Loader_editor_output_edit_name">
+                      <item>
+                       <widget class="QLabel" name="label_Loaders_editor_output_edit_name">
+                        <property name="text">
+                         <string>Name:</string>
+                        </property>
+                       </widget>
+                      </item>
+                      <item>
+                       <widget class="QLineEdit" name="lineEdit_Loaders_editor_output_edit_name"/>
+                      </item>
+                     </layout>
+                    </item>
+                    <item>
+                     <layout class="QHBoxLayout" name="horizontalLayout_Loaders_editor_output_edit_default">
+                      <item>
+                       <widget class="QLabel" name="label_Loaders_editor_output_edit_default">
+                        <property name="text">
+                         <string>Default</string>
+                        </property>
+                       </widget>
+                      </item>
+                      <item>
+                       <widget class="QLineEdit" name="lineEdit_Loaders_editor_output_edit_default"/>
+                      </item>
+                     </layout>
+                    </item>
+                    <item>
+                     <layout class="QHBoxLayout" name="horizontalLayout_Loaders_editor_output_edit">
+                      <item>
+                       <widget class="QPushButton" name="pushButton_Loaders_editor_output_add">
+                        <property name="text">
+                         <string>Add</string>
+                        </property>
+                       </widget>
+                      </item>
+                      <item>
+                       <widget class="QPushButton" name="pushButton_Loaders_editor_output_delete">
+                        <property name="text">
+                         <string>Delete</string>
+                        </property>
+                       </widget>
+                      </item>
+                     </layout>
+                    </item>
+                   </layout>
+                  </item>
+                  <item>
+                   <widget class="QListWidget" name="listWidget_Loaders_editor_output_list"/>
+                  </item>
+                 </layout>
+                </widget>
+               </item>
+               <item>
+                <widget class="QGroupBox" name="groupBox_Loaders_editor_parameters">
+                 <property name="title">
+                  <string>Parameters</string>
+                 </property>
+                 <layout class="QHBoxLayout" name="horizontalLayout_24">
+                  <item>
+                   <layout class="QVBoxLayout" name="verticalLayout_Loaders_editor_parameters_edit">
+                    <item>
+                     <layout class="QHBoxLayout" name="horizontalLayout_Loaders_editor_parameters_edit_type">
+                      <item>
+                       <widget class="QLabel" name="label_Loaders_editor_parameters_edit_type">
+                        <property name="text">
+                         <string>Type    :</string>
+                        </property>
+                       </widget>
+                      </item>
+                      <item>
+                       <widget class="QLineEdit" name="lineEdit_Loaders_editor_parameters_edit_type"/>
+                      </item>
+                     </layout>
+                    </item>
+                    <item>
+                     <layout class="QHBoxLayout" name="horizontalLayout_Loaders_editor_parameters_edit_name">
+                      <item>
+                       <widget class="QLabel" name="label_Loaders_editor_parameters_edit_name">
+                        <property name="text">
+                         <string>Name  :</string>
+                        </property>
+                       </widget>
+                      </item>
+                      <item>
+                       <widget class="QLineEdit" name="lineEdit_Loaders_editor_parameters_edit_name"/>
+                      </item>
+                     </layout>
+                    </item>
+                    <item>
+                     <layout class="QHBoxLayout" name="horizontalLayout_Loaders_editor_parameters_edit_option">
+                      <item>
+                       <widget class="QLabel" name="label_Loaders_editor_parameters_edit_option">
+                        <property name="text">
+                         <string>Option:</string>
+                        </property>
+                       </widget>
+                      </item>
+                      <item>
+                       <widget class="QLineEdit" name="lineEdit_Loaders_editor_parameters_edit_option"/>
+                      </item>
+                     </layout>
+                    </item>
+                    <item>
+                     <layout class="QHBoxLayout" name="horizontalLayout_Loaders_editor_parameters_edit_help">
+                      <item>
+                       <widget class="QLabel" name="label_Loaders_editor_parameters_edit_help">
+                        <property name="text">
+                         <string>Help   :</string>
+                        </property>
+                       </widget>
+                      </item>
+                      <item>
+                       <widget class="QLineEdit" name="lineEdit_Loaders_editor_parameters_edit_help"/>
+                      </item>
+                     </layout>
+                    </item>
+                    <item>
+                     <layout class="QHBoxLayout" name="horizontalLayout_Loaders_editor_parameters_edit">
+                      <item>
+                       <widget class="QPushButton" name="pushButton_Loaders_editor_parameters_add">
+                        <property name="text">
+                         <string>Add</string>
+                        </property>
+                       </widget>
+                      </item>
+                      <item>
+                       <widget class="QPushButton" name="pushButton_Loaders_editor_parameters_delete">
+                        <property name="text">
+                         <string>Delete</string>
+                        </property>
+                       </widget>
+                      </item>
+                     </layout>
+                    </item>
+                   </layout>
+                  </item>
+                  <item>
+                   <widget class="QListWidget" name="listWidget_Loaders_editor_parameters_list"/>
+                  </item>
+                 </layout>
+                </widget>
+               </item>
+               <item>
+                <widget class="QGroupBox" name="groupBox_Loaders_editor_mandatory_requirements">
+                 <property name="title">
+                  <string>Mandatory Requirements</string>
+                 </property>
+                 <layout class="QVBoxLayout" name="verticalLayout_5">
+                  <item>
+                   <widget class="QGroupBox" name="groupBox_Loaders_editor_mandatory_requirements_load">
+                    <property name="title">
+                     <string>bool load(bool verbose, std::ostream out)</string>
+                    </property>
+                    <layout class="QHBoxLayout" name="horizontalLayout_26">
+                     <item>
+                      <widget class="QPlainTextEdit" name="plainTextEdit_Loaders_editor_mandatory_requirements_load"/>
+                     </item>
+                    </layout>
+                   </widget>
+                  </item>
+                  <item>
+                   <widget class="QGroupBox" name="groupBox_Loaders_editor_mandatory_requirements_check_options">
+                    <property name="title">
+                     <string>bool check_options(std::string message)const</string>
+                    </property>
+                    <layout class="QHBoxLayout" name="horizontalLayout_25">
+                     <item>
+                      <widget class="QPlainTextEdit" name="plainTextEdit_Loaders_editor_mandatory_requirements_check_options"/>
+                     </item>
+                    </layout>
+                   </widget>
+                  </item>
+                  <item>
+                   <widget class="QGroupBox" name="groupBox_Loaders_editor_mandatory_requirements_get_output_prefix">
+                    <property name="title">
+                     <string>std::string get_output_prefix(void)const</string>
+                    </property>
+                    <layout class="QHBoxLayout" name="horizontalLayout_27">
+                     <item>
+                      <widget class="QPlainTextEdit" name="plainTextEdit_Loaders_editor_mandatory_requirements_get_output_prefix"/>
+                     </item>
+                    </layout>
+                   </widget>
+                  </item>
+                 </layout>
+                </widget>
+               </item>
+              </layout>
+             </widget>
+            </item>
+           </layout>
+          </widget>
+         </widget>
+        </item>
+       </layout>
+      </widget>
+     </item>
+    </layout>
+   </widget>
+  </widget>
   <action name="action_New_Module">
    <property name="text">
     <string>&amp;New Module</string>
@@ -589,6 +1022,73 @@
     <string>&amp;Modules</string>
    </property>
   </action>
+  <action name="action_New_Loader">
+   <property name="text">
+    <string>&amp;New Loader</string>
+   </property>
+  </action>
+  <action name="action_Save_Loader">
+   <property name="text">
+    <string>&amp;Save Loader</string>
+   </property>
+  </action>
+  <action name="actionSave_Loader_as">
+   <property name="text">
+    <string>Save Loader as</string>
+   </property>
+  </action>
+  <action name="action_Import_Loader_s">
+   <property name="text">
+    <string>&amp;Import Loader(s)</string>
+   </property>
+  </action>
+  <action name="action_Loaders">
+   <property name="checkable">
+    <bool>true</bool>
+   </property>
+   <property name="checked">
+    <bool>true</bool>
+   </property>
+   <property name="text">
+    <string>&amp;Loaders</string>
+   </property>
+  </action>
+  <action name="action_Edge_add">
+   <property name="checkable">
+    <bool>true</bool>
+   </property>
+   <property name="text">
+    <string>&amp;Add</string>
+   </property>
+  </action>
+  <action name="action_Workflow_Save_as">
+   <property name="text">
+    <string>&amp;Save as</string>
+   </property>
+  </action>
+  <action name="action_Edge_Remove">
+   <property name="checkable">
+    <bool>true</bool>
+   </property>
+   <property name="text">
+    <string>&amp;Remove</string>
+   </property>
+  </action>
+  <action name="actionConjunction">
+   <property name="text">
+    <string>&amp;Conjunction</string>
+   </property>
+  </action>
+  <action name="actionDisjunction">
+   <property name="text">
+    <string>&amp;Disjunction</string>
+   </property>
+  </action>
+  <action name="actionCollection">
+   <property name="text">
+    <string>C&amp;ollection</string>
+   </property>
+  </action>
  </widget>
  <customwidgets>
   <customwidget>
@@ -604,8 +1104,19 @@
     <signal>check_options_content_updated(QString)</signal>
     <signal>get_output_prefix_content_updated(QString)</signal>
     <signal>report_content_updated(QString)</signal>
-    <signal>added_module_include(QString)</signal>
     <signal>deleted_module_include(QListWidgetItem*)</signal>
+    <signal>current_module_include_updated(QString)</signal>
+    <signal>current_module_traits_type_updated(QString)</signal>
+    <signal>current_module_input_name_updated(QString)</signal>
+    <signal>current_module_input_type_updated(QString)</signal>
+    <signal>current_module_input_default_updated(QString)</signal>
+    <signal>current_module_output_name_updated(QString)</signal>
+    <signal>current_module_output_type_updated(QString)</signal>
+    <signal>current_module_output_default_updated(QString)</signal>
+    <signal>current_module_parameter_name_updated(QString)</signal>
+    <signal>current_module_parameter_type_updated(QString)</signal>
+    <signal>current_module_parameter_option_updated(QString)</signal>
+    <signal>current_module_parameter_help_updated(QString)</signal>
     <slot>create_new_module(QString)</slot>
     <slot>save_module_as(QString)</slot>
     <slot>import_modules(QString)</slot>
@@ -613,6 +1124,31 @@
     <slot>add_module_include()</slot>
     <slot>delete_module_include()</slot>
     <slot>select_module(QListWidgetItem*)</slot>
+    <slot>update_current_module_traits_type(QString)</slot>
+    <slot>update_current_module_input_type(QString)</slot>
+    <slot>update_current_module_input_name(QString)</slot>
+    <slot>update_current_module_input_default(QString)</slot>
+    <slot>update_current_module_output_type(QString)</slot>
+    <slot>update_current_module_output_name(QString)</slot>
+    <slot>update_current_module_output_default(QString)</slot>
+    <slot>update_current_module_parameters_name(QString)</slot>
+    <slot>update_current_module_parameters_type(QString)</slot>
+    <slot>update_current_module_parameters_option(QString)</slot>
+    <slot>update_current_module_parameters_help(QString)</slot>
+    <slot>add_module_traits_type()</slot>
+    <slot>add_module_input()</slot>
+    <slot>add_module_output()</slot>
+    <slot>add_module_parameter()</slot>
+    <slot>delete_module_traits_type()</slot>
+    <slot>delete_module_input()</slot>
+    <slot>delete_module_output()</slot>
+    <slot>delete_module_parameter()</slot>
+    <slot>save_module()</slot>
+    <slot>select_current_include(QListWidgetItem*)</slot>
+    <slot>select_current_traits_type(QListWidgetItem*)</slot>
+    <slot>select_current_input(QListWidgetItem*)</slot>
+    <slot>select_current_output(QListWidgetItem*)</slot>
+    <slot>select_current_parameter(QListWidgetItem*)</slot>
    </slots>
   </customwidget>
   <customwidget>
@@ -622,6 +1158,73 @@
    <container>1</container>
    <slots>
     <signal>fileSelected(QString)</signal>
+   </slots>
+  </customwidget>
+  <customwidget>
+   <class>Workflow_builder_loaders_manager</class>
+   <extends>QDockWidget</extends>
+   <header>Workflow_builder_loaders_manager.hpp</header>
+   <container>1</container>
+   <slots>
+    <signal>check_options_content_updated(QString)</signal>
+    <signal>get_output_prefix_content_updated(QString)</signal>
+    <signal>name_updated(QString)</signal>
+    <signal>load_content_updated(QString)</signal>
+    <signal>current_loader_include_updated(QString)</signal>
+    <signal>current_loader_traits_type_updated(QString)</signal>
+    <signal>current_loader_output_default_updated(QString)</signal>
+    <signal>current_loader_output_name_updated(QString)</signal>
+    <signal>current_loader_output_type_updated(QString)</signal>
+    <signal>current_loader_parameter_help_updated(QString)</signal>
+    <signal>current_loader_parameter_option_updated(QString)</signal>
+    <signal>current_loader_parameter_name_updated(QString)</signal>
+    <signal>current_loader_parameter_type_updated(QString)</signal>
+    <slot>save_loader()</slot>
+    <slot>import_loaders(QString)</slot>
+    <slot>save_loader_as(QString)</slot>
+    <slot>create_new_loader(QString)</slot>
+    <slot>update_current_loader_include_name(QString)</slot>
+    <slot>update_current_loader_output_name(QString)</slot>
+    <slot>update_current_loader_output_type(QString)</slot>
+    <slot>update_current_loader_output_default(QString)</slot>
+    <slot>update_current_loader_parameter_help(QString)</slot>
+    <slot>update_current_loader_parameter_option(QString)</slot>
+    <slot>update_current_loader_parameter_type(QString)</slot>
+    <slot>update_current_loader_parameter_name(QString)</slot>
+    <slot>update_current_loader_traits_type(QString)</slot>
+    <slot>select_current_include(QListWidgetItem*)</slot>
+    <slot>select_current_output(QListWidgetItem*)</slot>
+    <slot>select_current_parameter(QListWidgetItem*)</slot>
+    <slot>select_current_traits_type(QListWidgetItem*)</slot>
+    <slot>select_loader(QListWidgetItem*)</slot>
+    <slot>add_loader_include()</slot>
+    <slot>delete_loader_include()</slot>
+    <slot>add_loader_output()</slot>
+    <slot>delete_loader_output()</slot>
+    <slot>add_loader_parameter()</slot>
+    <slot>delete_loader_parameter()</slot>
+    <slot>delete_loader_traits_type()</slot>
+    <slot>add_loader_traits_type()</slot>
+   </slots>
+  </customwidget>
+  <customwidget>
+   <class>Workflow_builder_manager</class>
+   <extends>QWidget</extends>
+   <header>Workflow_builder_manager.hpp</header>
+   <container>1</container>
+   <slots>
+    <slot>save_as(QString)</slot>
+   </slots>
+  </customwidget>
+  <customwidget>
+   <class>Graphics_workflow_view</class>
+   <extends>QGraphicsView</extends>
+   <header>Graphics_workflow_view.hpp</header>
+   <slots>
+    <slot>add_edge_select_mode(bool)</slot>
+    <slot>add_module_item(QListWidgetItem*)</slot>
+    <slot>add_loader_item(QListWidgetItem*)</slot>
+    <slot>remove_edge_select_mode(bool)</slot>
    </slots>
   </customwidget>
  </customwidgets>
@@ -927,6 +1530,1430 @@
     </hint>
     <hint type="destinationlabel">
      <x>428</x>
+     <y>527</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>lineEdit_Modules_editor_input_edit_default</sender>
+   <signal>textChanged(QString)</signal>
+   <receiver>dockWidget_Modules</receiver>
+   <slot>update_current_module_input_default(QString)</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>477</x>
+     <y>-85</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>428</x>
+     <y>527</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>lineEdit_Modules_editor_input_edit_name</sender>
+   <signal>textChanged(QString)</signal>
+   <receiver>dockWidget_Modules</receiver>
+   <slot>update_current_module_input_name(QString)</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>473</x>
+     <y>-124</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>428</x>
+     <y>527</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>lineEdit_Modules_editor_input_edit_type</sender>
+   <signal>textChanged(QString)</signal>
+   <receiver>dockWidget_Modules</receiver>
+   <slot>update_current_module_input_type(QString)</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>472</x>
+     <y>-163</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>428</x>
+     <y>527</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>lineEdit_Modules_editor_output_edit_default</sender>
+   <signal>textChanged(QString)</signal>
+   <receiver>dockWidget_Modules</receiver>
+   <slot>update_current_module_output_default(QString)</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>477</x>
+     <y>107</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>428</x>
+     <y>527</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>lineEdit_Modules_editor_output_edit_name</sender>
+   <signal>textChanged(QString)</signal>
+   <receiver>dockWidget_Modules</receiver>
+   <slot>update_current_module_output_name(QString)</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>473</x>
+     <y>68</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>428</x>
+     <y>527</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>lineEdit_Modules_editor_output_edit_type</sender>
+   <signal>textChanged(QString)</signal>
+   <receiver>dockWidget_Modules</receiver>
+   <slot>update_current_module_output_type(QString)</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>472</x>
+     <y>29</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>428</x>
+     <y>527</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>lineEdit_Modules_editor_parameters_edit_help</sender>
+   <signal>textChanged(QString)</signal>
+   <receiver>dockWidget_Modules</receiver>
+   <slot>update_current_module_parameters_help(QString)</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>476</x>
+     <y>338</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>428</x>
+     <y>527</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>lineEdit_Modules_editor_parameters_edit_name</sender>
+   <signal>textChanged(QString)</signal>
+   <receiver>dockWidget_Modules</receiver>
+   <slot>update_current_module_parameters_name(QString)</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>477</x>
+     <y>260</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>428</x>
+     <y>527</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>lineEdit_Modules_editor_parameters_edit_option</sender>
+   <signal>textChanged(QString)</signal>
+   <receiver>dockWidget_Modules</receiver>
+   <slot>update_current_module_parameters_option(QString)</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>477</x>
+     <y>299</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>428</x>
+     <y>527</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>lineEdit_Modules_editor_parameters_edit_type</sender>
+   <signal>textChanged(QString)</signal>
+   <receiver>dockWidget_Modules</receiver>
+   <slot>update_current_module_parameters_type(QString)</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>478</x>
+     <y>221</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>428</x>
+     <y>527</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>lineEdit_Modules_editor_types_edit_type</sender>
+   <signal>textChanged(QString)</signal>
+   <receiver>dockWidget_Modules</receiver>
+   <slot>update_current_module_traits_type(QString)</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>468</x>
+     <y>-280</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>428</x>
+     <y>527</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>pushButton_Modules_editor_input_add</sender>
+   <signal>clicked()</signal>
+   <receiver>dockWidget_Modules</receiver>
+   <slot>add_module_input()</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>403</x>
+     <y>552</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>428</x>
+     <y>527</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>pushButton_Modules_editor_input_delete</sender>
+   <signal>clicked()</signal>
+   <receiver>dockWidget_Modules</receiver>
+   <slot>delete_module_input()</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>495</x>
+     <y>552</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>428</x>
+     <y>527</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>pushButton_Modules_editor_output_add</sender>
+   <signal>clicked()</signal>
+   <receiver>dockWidget_Modules</receiver>
+   <slot>add_module_output()</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>403</x>
+     <y>744</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>428</x>
+     <y>527</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>pushButton_Modules_editor_output_delete</sender>
+   <signal>clicked()</signal>
+   <receiver>dockWidget_Modules</receiver>
+   <slot>delete_module_output()</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>495</x>
+     <y>744</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>428</x>
+     <y>527</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>pushButton_Modules_editor_parameters_add</sender>
+   <signal>clicked()</signal>
+   <receiver>dockWidget_Modules</receiver>
+   <slot>add_module_parameter()</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>403</x>
+     <y>975</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>428</x>
+     <y>527</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>pushButton_Modules_editor_parameters_delete</sender>
+   <signal>clicked()</signal>
+   <receiver>dockWidget_Modules</receiver>
+   <slot>delete_module_parameter()</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>496</x>
+     <y>975</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>428</x>
+     <y>527</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>pushButton_Modules_editor_types_add</sender>
+   <signal>clicked()</signal>
+   <receiver>dockWidget_Modules</receiver>
+   <slot>add_module_traits_type()</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>402</x>
+     <y>359</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>428</x>
+     <y>527</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>pushButton_Modules_editor_types_delete</sender>
+   <signal>clicked()</signal>
+   <receiver>dockWidget_Modules</receiver>
+   <slot>delete_module_traits_type()</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>493</x>
+     <y>359</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>428</x>
+     <y>527</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>action_Save_Module</sender>
+   <signal>activated()</signal>
+   <receiver>dockWidget_Modules</receiver>
+   <slot>save_module()</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>-1</x>
+     <y>-1</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>428</x>
+     <y>527</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>listWidget_Modules_editor_includes_list</sender>
+   <signal>itemClicked(QListWidgetItem*)</signal>
+   <receiver>dockWidget_Modules</receiver>
+   <slot>select_current_include(QListWidgetItem*)</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>670</x>
+     <y>222</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>428</x>
+     <y>527</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>listWidget_Modules_editor_input_list</sender>
+   <signal>itemClicked(QListWidgetItem*)</signal>
+   <receiver>dockWidget_Modules</receiver>
+   <slot>select_current_input(QListWidgetItem*)</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>672</x>
+     <y>493</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>428</x>
+     <y>527</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>listWidget_Modules_editor_output_list</sender>
+   <signal>itemClicked(QListWidgetItem*)</signal>
+   <receiver>dockWidget_Modules</receiver>
+   <slot>select_current_output(QListWidgetItem*)</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>672</x>
+     <y>685</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>428</x>
+     <y>527</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>listWidget_Modules_editor_parameters_list</sender>
+   <signal>itemClicked(QListWidgetItem*)</signal>
+   <receiver>dockWidget_Modules</receiver>
+   <slot>select_current_parameter(QListWidgetItem*)</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>672</x>
+     <y>897</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>428</x>
+     <y>527</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>listWidget_Modules_editor_types_list</sender>
+   <signal>itemClicked(QListWidgetItem*)</signal>
+   <receiver>dockWidget_Modules</receiver>
+   <slot>select_current_traits_type(QListWidgetItem*)</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>670</x>
+     <y>339</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>428</x>
+     <y>527</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>dockWidget_Modules</sender>
+   <signal>current_module_include_updated(QString)</signal>
+   <receiver>lineEdit_Modules_editor_includes_edit_type</receiver>
+   <slot>setText(QString)</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>428</x>
+     <y>527</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>471</x>
+     <y>202</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>dockWidget_Modules</sender>
+   <signal>current_module_traits_type_updated(QString)</signal>
+   <receiver>lineEdit_Modules_editor_types_edit_type</receiver>
+   <slot>setText(QString)</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>428</x>
+     <y>527</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>468</x>
+     <y>319</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>dockWidget_Modules</sender>
+   <signal>current_module_input_default_updated(QString)</signal>
+   <receiver>lineEdit_Modules_editor_input_edit_default</receiver>
+   <slot>setText(QString)</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>428</x>
+     <y>527</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>477</x>
+     <y>514</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>dockWidget_Modules</sender>
+   <signal>current_module_input_name_updated(QString)</signal>
+   <receiver>lineEdit_Modules_editor_input_edit_name</receiver>
+   <slot>setText(QString)</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>428</x>
+     <y>527</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>473</x>
+     <y>475</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>dockWidget_Modules</sender>
+   <signal>current_module_input_type_updated(QString)</signal>
+   <receiver>lineEdit_Modules_editor_input_edit_type</receiver>
+   <slot>setText(QString)</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>428</x>
+     <y>527</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>472</x>
+     <y>436</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>dockWidget_Modules</sender>
+   <signal>current_module_output_default_updated(QString)</signal>
+   <receiver>lineEdit_Modules_editor_output_edit_default</receiver>
+   <slot>setText(QString)</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>428</x>
+     <y>527</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>477</x>
+     <y>706</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>dockWidget_Modules</sender>
+   <signal>current_module_output_name_updated(QString)</signal>
+   <receiver>lineEdit_Modules_editor_output_edit_name</receiver>
+   <slot>setText(QString)</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>428</x>
+     <y>527</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>473</x>
+     <y>667</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>dockWidget_Modules</sender>
+   <signal>current_module_output_type_updated(QString)</signal>
+   <receiver>lineEdit_Modules_editor_output_edit_type</receiver>
+   <slot>setText(QString)</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>428</x>
+     <y>527</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>472</x>
+     <y>628</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>dockWidget_Modules</sender>
+   <signal>current_module_parameter_help_updated(QString)</signal>
+   <receiver>lineEdit_Modules_editor_parameters_edit_help</receiver>
+   <slot>setText(QString)</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>428</x>
+     <y>527</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>476</x>
+     <y>937</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>dockWidget_Modules</sender>
+   <signal>current_module_parameter_name_updated(QString)</signal>
+   <receiver>lineEdit_Modules_editor_parameters_edit_name</receiver>
+   <slot>setText(QString)</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>428</x>
+     <y>527</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>477</x>
+     <y>859</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>dockWidget_Modules</sender>
+   <signal>current_module_parameter_option_updated(QString)</signal>
+   <receiver>lineEdit_Modules_editor_parameters_edit_option</receiver>
+   <slot>setText(QString)</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>428</x>
+     <y>527</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>477</x>
+     <y>898</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>dockWidget_Modules</sender>
+   <signal>current_module_parameter_type_updated(QString)</signal>
+   <receiver>lineEdit_Modules_editor_parameters_edit_type</receiver>
+   <slot>setText(QString)</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>428</x>
+     <y>527</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>478</x>
+     <y>820</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>action_Loaders</sender>
+   <signal>toggled(bool)</signal>
+   <receiver>dockWidget_Loaders</receiver>
+   <slot>setVisible(bool)</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>-1</x>
+     <y>-1</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>813</x>
+     <y>527</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>dockWidget_Loaders</sender>
+   <signal>visibilityChanged(bool)</signal>
+   <receiver>action_Loaders</receiver>
+   <slot>setChecked(bool)</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>813</x>
+     <y>527</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>-1</x>
+     <y>-1</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>action_New_Loader</sender>
+   <signal>activated()</signal>
+   <receiver>fileDialog_New_Loader</receiver>
+   <slot>show()</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>-1</x>
+     <y>-1</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>569</x>
+     <y>527</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>actionSave_Loader_as</sender>
+   <signal>activated()</signal>
+   <receiver>fileDialog_Loader_Save_as</receiver>
+   <slot>show()</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>-1</x>
+     <y>-1</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>553</x>
+     <y>527</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>action_Import_Loader_s</sender>
+   <signal>activated()</signal>
+   <receiver>fileDialog_Import_Loader</receiver>
+   <slot>show()</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>-1</x>
+     <y>-1</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>537</x>
+     <y>527</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>dockWidget_Loaders</sender>
+   <signal>check_options_content_updated(QString)</signal>
+   <receiver>plainTextEdit_Loaders_editor_mandatory_requirements_check_options</receiver>
+   <slot>setPlainText(QString)</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>825</x>
+     <y>527</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>931</x>
+     <y>1021</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>dockWidget_Loaders</sender>
+   <signal>get_output_prefix_content_updated(QString)</signal>
+   <receiver>plainTextEdit_Loaders_editor_mandatory_requirements_get_output_prefix</receiver>
+   <slot>setPlainText(QString)</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>825</x>
+     <y>527</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>931</x>
+     <y>1138</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>dockWidget_Loaders</sender>
+   <signal>load_content_updated(QString)</signal>
+   <receiver>plainTextEdit_Loaders_editor_mandatory_requirements_load</receiver>
+   <slot>setPlainText(QString)</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>825</x>
+     <y>527</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>931</x>
+     <y>904</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>dockWidget_Loaders</sender>
+   <signal>current_loader_include_updated(QString)</signal>
+   <receiver>lineEdit_Loaders_editor_includes_edit_type</receiver>
+   <slot>setText(QString)</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>825</x>
+     <y>527</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>880</x>
+     <y>202</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>dockWidget_Loaders</sender>
+   <signal>current_loader_output_default_updated(QString)</signal>
+   <receiver>lineEdit_Loaders_editor_output_edit_default</receiver>
+   <slot>setText(QString)</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>825</x>
+     <y>527</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>884</x>
+     <y>514</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>dockWidget_Loaders</sender>
+   <signal>current_loader_output_name_updated(QString)</signal>
+   <receiver>lineEdit_Loaders_editor_output_edit_name</receiver>
+   <slot>setText(QString)</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>825</x>
+     <y>527</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>880</x>
+     <y>475</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>dockWidget_Loaders</sender>
+   <signal>current_loader_output_type_updated(QString)</signal>
+   <receiver>lineEdit_Loaders_editor_output_edit_type</receiver>
+   <slot>setText(QString)</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>825</x>
+     <y>527</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>879</x>
+     <y>436</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>dockWidget_Loaders</sender>
+   <signal>current_loader_parameter_help_updated(QString)</signal>
+   <receiver>lineEdit_Loaders_editor_parameters_edit_help</receiver>
+   <slot>setText(QString)</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>825</x>
+     <y>527</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>883</x>
+     <y>745</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>dockWidget_Loaders</sender>
+   <signal>current_loader_parameter_name_updated(QString)</signal>
+   <receiver>lineEdit_Loaders_editor_parameters_edit_name</receiver>
+   <slot>setText(QString)</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>825</x>
+     <y>527</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>884</x>
+     <y>667</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>dockWidget_Loaders</sender>
+   <signal>current_loader_parameter_option_updated(QString)</signal>
+   <receiver>lineEdit_Loaders_editor_parameters_edit_option</receiver>
+   <slot>setText(QString)</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>825</x>
+     <y>527</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>884</x>
+     <y>706</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>dockWidget_Loaders</sender>
+   <signal>current_loader_parameter_type_updated(QString)</signal>
+   <receiver>lineEdit_Loaders_editor_parameters_edit_type</receiver>
+   <slot>setText(QString)</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>825</x>
+     <y>527</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>885</x>
+     <y>628</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>dockWidget_Loaders</sender>
+   <signal>current_loader_traits_type_updated(QString)</signal>
+   <receiver>lineEdit_Loaders_editor_types_edit_type</receiver>
+   <slot>setText(QString)</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>825</x>
+     <y>527</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>877</x>
+     <y>319</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>dockWidget_Loaders</sender>
+   <signal>name_updated(QString)</signal>
+   <receiver>lineEdit_Loaders_editor_name</receiver>
+   <slot>setText(QString)</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>825</x>
+     <y>527</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>947</x>
+     <y>137</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>action_Save_Loader</sender>
+   <signal>activated()</signal>
+   <receiver>dockWidget_Loaders</receiver>
+   <slot>save_loader()</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>-1</x>
+     <y>-1</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>825</x>
+     <y>527</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>fileDialog_Import_Loader</sender>
+   <signal>fileSelected(QString)</signal>
+   <receiver>dockWidget_Loaders</receiver>
+   <slot>import_loaders(QString)</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>537</x>
+     <y>527</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>825</x>
+     <y>527</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>fileDialog_Loader_Save_as</sender>
+   <signal>fileSelected(QString)</signal>
+   <receiver>dockWidget_Loaders</receiver>
+   <slot>save_loader_as(QString)</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>553</x>
+     <y>527</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>825</x>
+     <y>527</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>fileDialog_New_Loader</sender>
+   <signal>fileSelected(QString)</signal>
+   <receiver>dockWidget_Loaders</receiver>
+   <slot>create_new_loader(QString)</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>569</x>
+     <y>527</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>825</x>
+     <y>527</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>pushButton_Loaders_editor_includes_add</sender>
+   <signal>clicked()</signal>
+   <receiver>dockWidget_Loaders</receiver>
+   <slot>add_loader_include()</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>811</x>
+     <y>242</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>825</x>
+     <y>527</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>pushButton_Loaders_editor_includes_delete</sender>
+   <signal>clicked()</signal>
+   <receiver>dockWidget_Loaders</receiver>
+   <slot>delete_loader_include()</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>902</x>
+     <y>242</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>825</x>
+     <y>527</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>pushButton_Loaders_editor_output_add</sender>
+   <signal>clicked()</signal>
+   <receiver>dockWidget_Loaders</receiver>
+   <slot>add_loader_output()</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>811</x>
+     <y>552</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>825</x>
+     <y>527</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>pushButton_Loaders_editor_output_delete</sender>
+   <signal>clicked()</signal>
+   <receiver>dockWidget_Loaders</receiver>
+   <slot>delete_loader_output()</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>902</x>
+     <y>552</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>825</x>
+     <y>527</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>pushButton_Loaders_editor_parameters_add</sender>
+   <signal>clicked()</signal>
+   <receiver>dockWidget_Loaders</receiver>
+   <slot>add_loader_parameter()</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>811</x>
+     <y>783</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>825</x>
+     <y>527</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>pushButton_Loaders_editor_parameters_delete</sender>
+   <signal>clicked()</signal>
+   <receiver>dockWidget_Loaders</receiver>
+   <slot>delete_loader_parameter()</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>902</x>
+     <y>783</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>825</x>
+     <y>527</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>pushButton_Loaders_editor_types_add</sender>
+   <signal>clicked()</signal>
+   <receiver>dockWidget_Loaders</receiver>
+   <slot>add_loader_traits_type()</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>811</x>
+     <y>359</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>825</x>
+     <y>527</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>pushButton_Loaders_editor_types_delete</sender>
+   <signal>clicked()</signal>
+   <receiver>dockWidget_Loaders</receiver>
+   <slot>delete_loader_traits_type()</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>902</x>
+     <y>359</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>825</x>
+     <y>527</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>listWidget_Loaders_editor_includes_list</sender>
+   <signal>itemClicked(QListWidgetItem*)</signal>
+   <receiver>dockWidget_Loaders</receiver>
+   <slot>select_current_include(QListWidgetItem*)</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>1020</x>
+     <y>222</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>825</x>
+     <y>527</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>listWidget_Loaders_editor_output_list</sender>
+   <signal>itemClicked(QListWidgetItem*)</signal>
+   <receiver>dockWidget_Loaders</receiver>
+   <slot>select_current_output(QListWidgetItem*)</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>1020</x>
+     <y>493</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>825</x>
+     <y>527</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>listWidget_Loaders_editor_parameters_list</sender>
+   <signal>itemClicked(QListWidgetItem*)</signal>
+   <receiver>dockWidget_Loaders</receiver>
+   <slot>select_current_parameter(QListWidgetItem*)</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>1020</x>
+     <y>705</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>825</x>
+     <y>527</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>listWidget_Loaders_editor_types_list</sender>
+   <signal>itemClicked(QListWidgetItem*)</signal>
+   <receiver>dockWidget_Loaders</receiver>
+   <slot>select_current_traits_type(QListWidgetItem*)</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>1020</x>
+     <y>339</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>825</x>
+     <y>527</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>listWidget_Loaders_list</sender>
+   <signal>itemClicked(QListWidgetItem*)</signal>
+   <receiver>dockWidget_Loaders</receiver>
+   <slot>select_loader(QListWidgetItem*)</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>670</x>
+     <y>553</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>825</x>
+     <y>527</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>lineEdit_Loaders_editor_includes_edit_type</sender>
+   <signal>textChanged(QString)</signal>
+   <receiver>dockWidget_Loaders</receiver>
+   <slot>update_current_loader_include_name(QString)</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>880</x>
+     <y>202</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>825</x>
+     <y>527</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>lineEdit_Loaders_editor_output_edit_default</sender>
+   <signal>textChanged(QString)</signal>
+   <receiver>dockWidget_Loaders</receiver>
+   <slot>update_current_loader_output_default(QString)</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>884</x>
+     <y>514</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>825</x>
+     <y>527</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>lineEdit_Loaders_editor_output_edit_name</sender>
+   <signal>textChanged(QString)</signal>
+   <receiver>dockWidget_Loaders</receiver>
+   <slot>update_current_loader_output_name(QString)</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>880</x>
+     <y>475</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>825</x>
+     <y>527</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>lineEdit_Loaders_editor_output_edit_type</sender>
+   <signal>textChanged(QString)</signal>
+   <receiver>dockWidget_Loaders</receiver>
+   <slot>update_current_loader_output_type(QString)</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>879</x>
+     <y>436</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>825</x>
+     <y>527</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>lineEdit_Loaders_editor_parameters_edit_help</sender>
+   <signal>textChanged(QString)</signal>
+   <receiver>dockWidget_Loaders</receiver>
+   <slot>update_current_loader_parameter_help(QString)</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>883</x>
+     <y>745</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>825</x>
+     <y>527</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>lineEdit_Loaders_editor_parameters_edit_name</sender>
+   <signal>textChanged(QString)</signal>
+   <receiver>dockWidget_Loaders</receiver>
+   <slot>update_current_loader_parameter_name(QString)</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>884</x>
+     <y>667</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>825</x>
+     <y>527</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>lineEdit_Loaders_editor_parameters_edit_option</sender>
+   <signal>textChanged(QString)</signal>
+   <receiver>dockWidget_Loaders</receiver>
+   <slot>update_current_loader_parameter_option(QString)</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>884</x>
+     <y>706</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>825</x>
+     <y>527</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>lineEdit_Loaders_editor_parameters_edit_type</sender>
+   <signal>textChanged(QString)</signal>
+   <receiver>dockWidget_Loaders</receiver>
+   <slot>update_current_loader_parameter_type(QString)</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>885</x>
+     <y>628</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>825</x>
+     <y>527</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>lineEdit_Loaders_editor_types_edit_type</sender>
+   <signal>textChanged(QString)</signal>
+   <receiver>dockWidget_Loaders</receiver>
+   <slot>update_current_loader_traits_type(QString)</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>877</x>
+     <y>319</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>825</x>
+     <y>527</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>listWidget_Modules_list</sender>
+   <signal>itemDoubleClicked(QListWidgetItem*)</signal>
+   <receiver>graphicsView_Workflow</receiver>
+   <slot>add_module_item(QListWidgetItem*)</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>80</x>
+     <y>367</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>720</x>
+     <y>527</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>listWidget_Loaders_list</sender>
+   <signal>itemDoubleClicked(QListWidgetItem*)</signal>
+   <receiver>graphicsView_Workflow</receiver>
+   <slot>add_loader_item(QListWidgetItem*)</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>80</x>
+     <y>871</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>720</x>
+     <y>527</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>action_Edge_add</sender>
+   <signal>toggled(bool)</signal>
+   <receiver>graphicsView_Workflow</receiver>
+   <slot>add_edge_select_mode(bool)</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>-1</x>
+     <y>-1</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>720</x>
+     <y>527</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>action_Workflow_Save_as</sender>
+   <signal>activated()</signal>
+   <receiver>fileDialog_Workflow_Save_as</receiver>
+   <slot>show()</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>-1</x>
+     <y>-1</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>950</x>
+     <y>527</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>fileDialog_Workflow_Save_as</sender>
+   <signal>fileSelected(QString)</signal>
+   <receiver>centralwidget</receiver>
+   <slot>save_as(QString)</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>950</x>
+     <y>527</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>958</x>
+     <y>527</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>action_Edge_add</sender>
+   <signal>toggled(bool)</signal>
+   <receiver>action_Edge_Remove</receiver>
+   <slot>setDisabled(bool)</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>-1</x>
+     <y>-1</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>-1</x>
+     <y>-1</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>action_Edge_Remove</sender>
+   <signal>toggled(bool)</signal>
+   <receiver>action_Edge_add</receiver>
+   <slot>setDisabled(bool)</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>-1</x>
+     <y>-1</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>-1</x>
+     <y>-1</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>action_Edge_Remove</sender>
+   <signal>toggled(bool)</signal>
+   <receiver>graphicsView_Workflow</receiver>
+   <slot>remove_edge_select_mode(bool)</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>-1</x>
+     <y>-1</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>902</x>
      <y>527</y>
     </hint>
    </hints>

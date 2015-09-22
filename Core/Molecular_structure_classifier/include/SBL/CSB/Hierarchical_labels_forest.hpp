@@ -71,27 +71,27 @@ namespace SBL
   {
 
     //List of classes
-    template <class HierarchicalLabelsTraits> class  T_Hierarchical_labels_forest;
+    template <class MolecularSystemLabelsTraits> class  T_Hierarchical_labels_forest;
 
     /**
-       \addPackageComponent{Molecular_structure_classifier, T_Hierarchical_labels_forest,
-       Provides a forest structure associated to the labels defined in HierarchicalLabelsTraits .,
+       \sbl_add_package_main_class{Molecular_structure_classifier, T_Hierarchical_labels_forest,
+       Provides a forest structure associated to the labels defined in MolecularSystemLabelsTraits .,
 
-       \tparam HierarchicalLabelsTraits Definition of types related to
-       labels\, as the \refPackage{MolecularSystemLabelsTraits} concept.  
+       \tparam MolecularSystemLabelsTraits Definition of types related to
+       labels\, as the \sbl_ref_package{MolecularSystemLabelsTraits} concept.  
 
        }
     */
-    template<class HierarchicalLabelsTraits> 
+    template<class MolecularSystemLabelsTraits> 
     class T_Hierarchical_labels_forest
     {
 
     public:
 
-      typedef T_Hierarchical_labels_forest<HierarchicalLabelsTraits>  Self;   
+      typedef T_Hierarchical_labels_forest<MolecularSystemLabelsTraits>  Self;   
 
       //! System's label that can be either a partner, a mediator or a extra label.
-      typedef typename HierarchicalLabelsTraits::Label               Label;
+      typedef typename MolecularSystemLabelsTraits::Label               Label;
 
       //! @}
       //! \internal
@@ -197,7 +197,7 @@ namespace SBL
 
     public:
 
-      //! It constructs automatically the forest from the labels defined in HierarchicalLabelsTraits
+      //! It constructs automatically the forest from the labels defined in MolecularSystemLabelsTraits
       inline T_Hierarchical_labels_forest(void);
 
       //! @}
@@ -288,8 +288,8 @@ namespace SBL
 
     //! \internal
     //! \brief Representation of a label in the forest.
-    template<class HierarchicalLabelsTraits> 
-    class T_Hierarchical_labels_forest<HierarchicalLabelsTraits>::Label_property
+    template<class MolecularSystemLabelsTraits> 
+    class T_Hierarchical_labels_forest<MolecularSystemLabelsTraits>::Label_property
     {
 
     private:
@@ -324,7 +324,7 @@ namespace SBL
       template <class OutputStream>
       friend inline OutputStream& operator<<(OutputStream& out, const Label_property& p)
       {
-	out << HierarchicalLabelsTraits::to_string(p.m_label);
+	out << MolecularSystemLabelsTraits::to_string(p.m_label);
 	return out;
       }
 
@@ -332,22 +332,22 @@ namespace SBL
 
     //! \internal
     //! Predicate functor checking that an input label is a child of a specified label in the forest.
-    template<class HierarchicalLabelsTraits> 
-    class T_Hierarchical_labels_forest<HierarchicalLabelsTraits>::Is_child_of_label
+    template<class MolecularSystemLabelsTraits> 
+    class T_Hierarchical_labels_forest<MolecularSystemLabelsTraits>::Is_child_of_label
     {
     public:
       //! Check that label of p_1 is an ancestor of label of p_1.
       inline bool operator()(const Label_property& p_1,
 			     const Label_property& p_2)const
       {
-	return p_2.get_label() == HierarchicalLabelsTraits::get_parent_of(p_1.get_label());
+	return p_2.get_label() == MolecularSystemLabelsTraits::get_parent_of(p_1.get_label());
       }
     };//end class T_Hierarchical_labels_forest::Is_child_of_label
 
     //! \internal
     //! Predicate functor checking that an input label is the same or a child of a specified label in the forest.
-    template<class HierarchicalLabelsTraits> 
-    class T_Hierarchical_labels_forest<HierarchicalLabelsTraits>::Is_child_or_equal_label
+    template<class MolecularSystemLabelsTraits> 
+    class T_Hierarchical_labels_forest<MolecularSystemLabelsTraits>::Is_child_or_equal_label
     {
 
     private:
@@ -373,8 +373,8 @@ namespace SBL
       {
 	Label parent = this->m_dag[v].get_label();
       
-	while(HierarchicalLabelsTraits::get_parent_of(parent) != parent && parent != this->m_label)
-	  parent = HierarchicalLabelsTraits::get_parent_of(parent);
+	while(MolecularSystemLabelsTraits::get_parent_of(parent) != parent && parent != this->m_label)
+	  parent = MolecularSystemLabelsTraits::get_parent_of(parent);
 	
 	return this->m_label == parent;
       }      
@@ -383,8 +383,8 @@ namespace SBL
 
     //! \internal
     //! Predicate functor checking that an input label is not a primitive label.
-    template<class HierarchicalLabelsTraits> 
-    class T_Hierarchical_labels_forest<HierarchicalLabelsTraits>::Is_hierarchical_label
+    template<class MolecularSystemLabelsTraits> 
+    class T_Hierarchical_labels_forest<MolecularSystemLabelsTraits>::Is_hierarchical_label
     {
     private:
 
@@ -411,8 +411,8 @@ namespace SBL
 
     //! \internal
     //! Simple functor returning the label associated to a vertex of the forest.
-    template<class HierarchicalLabelsTraits> 
-    class T_Hierarchical_labels_forest<HierarchicalLabelsTraits>::Get_label_of_vertex
+    template<class MolecularSystemLabelsTraits> 
+    class T_Hierarchical_labels_forest<MolecularSystemLabelsTraits>::Get_label_of_vertex
     {
 
     public:
@@ -448,21 +448,21 @@ namespace SBL
     };//end class T_Hierarchical_labels_forest::Get_label_of_vertex
 
 
-    template<class HierarchicalLabelsTraits> 
-    T_Hierarchical_labels_forest<HierarchicalLabelsTraits>::
+    template<class MolecularSystemLabelsTraits> 
+    T_Hierarchical_labels_forest<MolecularSystemLabelsTraits>::
     T_Hierarchical_labels_forest(void)
     {
       std::vector<Label_property> labels;
-      for(unsigned i = 1; i <= HierarchicalLabelsTraits::get_number_of_labels(); i++)
+      for(unsigned i = 1; i <= MolecularSystemLabelsTraits::get_number_of_labels(); i++)
 	labels.push_back(Label_property((Label)i));
       this->m_dag.build_from_partially_ordered_set(labels.begin(), 
 						   labels.end(),
 						   Is_child_of_label());
     }
 
-    template<class HierarchicalLabelsTraits> 
-    typename T_Hierarchical_labels_forest<HierarchicalLabelsTraits>::Label
-    T_Hierarchical_labels_forest<HierarchicalLabelsTraits>::
+    template<class MolecularSystemLabelsTraits> 
+    typename T_Hierarchical_labels_forest<MolecularSystemLabelsTraits>::Label
+    T_Hierarchical_labels_forest<MolecularSystemLabelsTraits>::
     get_primitive_label_from_num(unsigned n)const
     {
       assert(n < std::distance(this->primitive_labels_begin(),
@@ -475,25 +475,25 @@ namespace SBL
       return (Label)(*it);
     }
 
-    template<class HierarchicalLabelsTraits> 
+    template<class MolecularSystemLabelsTraits> 
     unsigned
-    T_Hierarchical_labels_forest<HierarchicalLabelsTraits>::
+    T_Hierarchical_labels_forest<MolecularSystemLabelsTraits>::
     get_number_of_roots(void)const
     {
       return std::distance(this->root_labels_begin(), this->root_labels_end());
     }
 
-    template<class HierarchicalLabelsTraits> 
-    const typename T_Hierarchical_labels_forest<HierarchicalLabelsTraits>::Directed_acyclic_graph& 
-    T_Hierarchical_labels_forest<HierarchicalLabelsTraits>::
+    template<class MolecularSystemLabelsTraits> 
+    const typename T_Hierarchical_labels_forest<MolecularSystemLabelsTraits>::Directed_acyclic_graph& 
+    T_Hierarchical_labels_forest<MolecularSystemLabelsTraits>::
     get_directed_acyclic_graph(void)const
     {
       return this->m_dag;
     }
 
-    template<class HierarchicalLabelsTraits> 
+    template<class MolecularSystemLabelsTraits> 
     unsigned
-    T_Hierarchical_labels_forest<HierarchicalLabelsTraits>::
+    T_Hierarchical_labels_forest<MolecularSystemLabelsTraits>::
     get_num_of_primitive_label(Label label)const
     {
       assert(this->is_primitive_label(label));
@@ -511,17 +511,18 @@ namespace SBL
       return i;
     }
 
-    template<class HierarchicalLabelsTraits> 
+    template<class MolecularSystemLabelsTraits> 
     bool
-    T_Hierarchical_labels_forest<HierarchicalLabelsTraits>::
+    T_Hierarchical_labels_forest<MolecularSystemLabelsTraits>::
     is_primitive_label(Label label)const
     {
-      return (label <= HierarchicalLabelsTraits::get_number_of_primitive_labels());
+      std::size_t num = label;
+      return (num <= MolecularSystemLabelsTraits::get_number_of_primitive_labels());
     }
 
-    template<class HierarchicalLabelsTraits> 
+    template<class MolecularSystemLabelsTraits> 
     bool
-    T_Hierarchical_labels_forest<HierarchicalLabelsTraits>::
+    T_Hierarchical_labels_forest<MolecularSystemLabelsTraits>::
     is_ancestor(Label label_1, Label label_2)const
     {
       if(label_1 == label_2)
@@ -529,52 +530,52 @@ namespace SBL
 
       Label parent = label_2;
       
-      while(HierarchicalLabelsTraits::get_parent_of(parent) != parent && parent != label_1)
-	parent = HierarchicalLabelsTraits::get_parent_of(parent);
+      while(MolecularSystemLabelsTraits::get_parent_of(parent) != parent && parent != label_1)
+	parent = MolecularSystemLabelsTraits::get_parent_of(parent);
 	
       return parent == label_1;
     }
 
-    template<class HierarchicalLabelsTraits> 
-    typename T_Hierarchical_labels_forest<HierarchicalLabelsTraits>::Labels_iterator
-    T_Hierarchical_labels_forest<HierarchicalLabelsTraits>::
+    template<class MolecularSystemLabelsTraits> 
+    typename T_Hierarchical_labels_forest<MolecularSystemLabelsTraits>::Labels_iterator
+    T_Hierarchical_labels_forest<MolecularSystemLabelsTraits>::
     labels_begin(void)const
     {
       return Labels_iterator(this->m_dag.vertices_begin(), 
 			     Get_label_of_vertex(this->m_dag));
     }
 
-    template<class HierarchicalLabelsTraits> 
-    typename T_Hierarchical_labels_forest<HierarchicalLabelsTraits>::Labels_iterator
-    T_Hierarchical_labels_forest<HierarchicalLabelsTraits>::
+    template<class MolecularSystemLabelsTraits> 
+    typename T_Hierarchical_labels_forest<MolecularSystemLabelsTraits>::Labels_iterator
+    T_Hierarchical_labels_forest<MolecularSystemLabelsTraits>::
     labels_end(void)const
     {
       return Labels_iterator(this->m_dag.vertices_end(), 
 			     Get_label_of_vertex(this->m_dag));
     }
 
-    template<class HierarchicalLabelsTraits> 
-    typename T_Hierarchical_labels_forest<HierarchicalLabelsTraits>::Primitive_labels_iterator
-    T_Hierarchical_labels_forest<HierarchicalLabelsTraits>::
+    template<class MolecularSystemLabelsTraits> 
+    typename T_Hierarchical_labels_forest<MolecularSystemLabelsTraits>::Primitive_labels_iterator
+    T_Hierarchical_labels_forest<MolecularSystemLabelsTraits>::
     primitive_labels_begin(void)const
     {
       return Primitive_labels_iterator(this->m_dag.minimal_elements_begin(),
 				       Get_label_of_vertex(this->m_dag));
     }
 
-    template<class HierarchicalLabelsTraits> 
-    typename T_Hierarchical_labels_forest<HierarchicalLabelsTraits>::Primitive_labels_iterator
-    T_Hierarchical_labels_forest<HierarchicalLabelsTraits>::
+    template<class MolecularSystemLabelsTraits> 
+    typename T_Hierarchical_labels_forest<MolecularSystemLabelsTraits>::Primitive_labels_iterator
+    T_Hierarchical_labels_forest<MolecularSystemLabelsTraits>::
     primitive_labels_end(void)const
     {
       return Primitive_labels_iterator(this->m_dag.minimal_elements_end(),
 				       Get_label_of_vertex(this->m_dag));
     }
 
-    template<class HierarchicalLabelsTraits> 
-    typename T_Hierarchical_labels_forest<HierarchicalLabelsTraits>::
+    template<class MolecularSystemLabelsTraits> 
+    typename T_Hierarchical_labels_forest<MolecularSystemLabelsTraits>::
     Descendant_primitive_labels_iterator
-    T_Hierarchical_labels_forest<HierarchicalLabelsTraits>::
+    T_Hierarchical_labels_forest<MolecularSystemLabelsTraits>::
     primitive_labels_begin(Label label)const
     {
       return Descendant_primitive_labels_iterator
@@ -584,10 +585,10 @@ namespace SBL
 	 Get_label_of_vertex(this->m_dag));
     }
 
-    template<class HierarchicalLabelsTraits> 
-    typename T_Hierarchical_labels_forest<HierarchicalLabelsTraits>::
+    template<class MolecularSystemLabelsTraits> 
+    typename T_Hierarchical_labels_forest<MolecularSystemLabelsTraits>::
     Descendant_primitive_labels_iterator
-    T_Hierarchical_labels_forest<HierarchicalLabelsTraits>::
+    T_Hierarchical_labels_forest<MolecularSystemLabelsTraits>::
     primitive_labels_end(Label label)const
     {
       return Descendant_primitive_labels_iterator
@@ -597,9 +598,9 @@ namespace SBL
 	 Get_label_of_vertex(this->m_dag));
     }
 
-    template<class HierarchicalLabelsTraits> 
-    typename T_Hierarchical_labels_forest<HierarchicalLabelsTraits>::Hierarchical_labels_iterator
-    T_Hierarchical_labels_forest<HierarchicalLabelsTraits>::
+    template<class MolecularSystemLabelsTraits> 
+    typename T_Hierarchical_labels_forest<MolecularSystemLabelsTraits>::Hierarchical_labels_iterator
+    T_Hierarchical_labels_forest<MolecularSystemLabelsTraits>::
     hierarchical_labels_begin(void)const
     {
       return Hierarchical_labels_iterator
@@ -609,9 +610,9 @@ namespace SBL
 	 Get_label_of_vertex(this->m_dag));
     }
 
-    template<class HierarchicalLabelsTraits> 
-    typename T_Hierarchical_labels_forest<HierarchicalLabelsTraits>::Hierarchical_labels_iterator
-    T_Hierarchical_labels_forest<HierarchicalLabelsTraits>::
+    template<class MolecularSystemLabelsTraits> 
+    typename T_Hierarchical_labels_forest<MolecularSystemLabelsTraits>::Hierarchical_labels_iterator
+    T_Hierarchical_labels_forest<MolecularSystemLabelsTraits>::
     hierarchical_labels_end(void)const
     {
       return Hierarchical_labels_iterator
@@ -621,36 +622,36 @@ namespace SBL
 	 Get_label_of_vertex(this->m_dag));
     }
 
-    template<class HierarchicalLabelsTraits> 
-    typename T_Hierarchical_labels_forest<HierarchicalLabelsTraits>::Root_labels_iterator
-    T_Hierarchical_labels_forest<HierarchicalLabelsTraits>::
+    template<class MolecularSystemLabelsTraits> 
+    typename T_Hierarchical_labels_forest<MolecularSystemLabelsTraits>::Root_labels_iterator
+    T_Hierarchical_labels_forest<MolecularSystemLabelsTraits>::
     root_labels_begin(void)const
     {
       return Root_labels_iterator(this->m_dag.maximal_elements_begin(),
 				  Get_label_of_vertex(this->m_dag));
     }
 
-    template<class HierarchicalLabelsTraits> 
-    typename T_Hierarchical_labels_forest<HierarchicalLabelsTraits>::Root_labels_iterator
-    T_Hierarchical_labels_forest<HierarchicalLabelsTraits>::
+    template<class MolecularSystemLabelsTraits> 
+    typename T_Hierarchical_labels_forest<MolecularSystemLabelsTraits>::Root_labels_iterator
+    T_Hierarchical_labels_forest<MolecularSystemLabelsTraits>::
     root_labels_end(void)const
     {
       return Root_labels_iterator(this->m_dag.maximal_elements_end(),
 				  Get_label_of_vertex(this->m_dag));
     }
 
-    template<class HierarchicalLabelsTraits> 
+    template<class MolecularSystemLabelsTraits> 
     template<class OutputStream> 
     void
-    T_Hierarchical_labels_forest<HierarchicalLabelsTraits>::
+    T_Hierarchical_labels_forest<MolecularSystemLabelsTraits>::
     print_in_dot_format(OutputStream& out)const
     {
       this->m_dag.print_in_dot_format(out);
     }
 
-    template<class HierarchicalLabelsTraits> 
+    template<class MolecularSystemLabelsTraits> 
     void
-    T_Hierarchical_labels_forest<HierarchicalLabelsTraits>::
+    T_Hierarchical_labels_forest<MolecularSystemLabelsTraits>::
     print_in_dot_format(void)const
     {
       this->print_in_dot_format<std::ostream>(std::cout);

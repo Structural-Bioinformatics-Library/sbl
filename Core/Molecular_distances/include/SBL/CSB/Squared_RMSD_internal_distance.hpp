@@ -51,6 +51,11 @@
 #include <CGAL/utility.h>
 #endif
 
+#ifndef _STL_VECTOR_
+#define _STL_VECTOR_
+#include <vector>
+#endif
+
 namespace SBL
 {
 
@@ -62,7 +67,7 @@ namespace SBL
     class T_Squared_RMSD_internal_distance;
 
     /**
-       \addPackageComponent{Molecular_distances, T_Squared_RMSD_internal_distance,
+       \sbl_add_package_main_class{Molecular_distances, T_Squared_RMSD_internal_distance,
        Model of Distance for defining distance between two conformations,
 
        NT: should be (double\, float\, or even complex)
@@ -91,13 +96,13 @@ namespace SBL
 
     private:
 
-      InternalDistance*                m_internal_distance;
-
-      bool                             m_is_internal_internal_distance;
-
       MolecularAlignment*              m_alignment;
 
       bool                             m_is_internal_alignment;
+
+      InternalDistance*                m_internal_distance;
+
+      bool                             m_is_internal_internal_distance;
 
       GetParticle*                     m_get_particle;
 
@@ -201,7 +206,7 @@ namespace SBL
       assert(p.dimension() == q.dimension());
       assert(p.dimension() % 3 == 0);
     
-      int n = p.dimension() / 3;
+      unsigned n = p.dimension() / 3;
 
       std::vector<Particle_rep> points_1(n);
       for(unsigned i = 0; i < n; i++)
