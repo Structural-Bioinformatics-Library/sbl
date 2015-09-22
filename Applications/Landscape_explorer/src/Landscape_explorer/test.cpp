@@ -28,7 +28,10 @@ typedef SBL::Models::BLN_quencher_with_unconstrained_optimization Quencher;
 typedef T_Landscape_explorer_basins_hopping<EL_sample_type,
 					    Quencher>             Sampled_landscape_data_structure;
 
-typedef T_Landscape_explorer_parameters_default<FT>               Landscape_explorer_parameters;
+//typedef T_Landscape_explorer_parameters_default<FT>               Landscape_explorer_parameters;
+//typedef T_Landscape_explorer_parameters_with_reinit<FT>           Landscape_explorer_parameters;
+typedef T_Landscape_explorer_parameters_with_memory<FT,
+						    Sampled_landscape_data_structure::EL_sample_rep>  Landscape_explorer_parameters;
   
 class Sample_random_generator
 {

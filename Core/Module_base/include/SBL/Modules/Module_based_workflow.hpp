@@ -1171,6 +1171,7 @@ namespace SBL
 	  for(unsigned i = 0; i < this->get_number_of_loaders(); i++)
 	    prefix += this->get_loader(i).get_output_prefix();
 
+
 	  std::set<std::string> individual_prefixes;
 	  for(typename Workflow_graph_traits::vertex_iterator
 		it = boost::vertices(this->m_graph).first;  it != boost::vertices(this->m_graph).second; it++)

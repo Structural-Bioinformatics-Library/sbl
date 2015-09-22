@@ -216,6 +216,7 @@ namespace SBL
     run(bool verbose, std::ostream& out)
     {
       this->m_selected_sample = this->m_sample_selector(*this->m_landscape, *this->m_parameters);
+      this->m_parameters->update_after_selection(*this->m_landscape, this->m_selected_sample);
     }
 
     template <class ModuleTraits>
@@ -223,7 +224,7 @@ namespace SBL
     T_Sample_selector_module<ModuleTraits>::
     statistics(std::ostream& out)
     {
-
+      out << "Height of selected sample: " << this->m_landscape->get_sample(this->m_selected_sample)->get_height() << std::endl;
     }
 
     template <class ModuleTraits>
@@ -257,7 +258,7 @@ namespace SBL
     T_Sample_selector_module<ModuleTraits>::
     check_options(std::string& message)const
     {
-      return true;
+      return this->m_sample_selector.check_options(message);
     }
 
     template <class ModuleTraits>
@@ -265,7 +266,7 @@ namespace SBL
     T_Sample_selector_module<ModuleTraits>::
     get_output_prefix(void)const
     {
-      return "";
+      return this->m_sample_selector.get_output_prefix();
     }
     
     template <class ModuleTraits>

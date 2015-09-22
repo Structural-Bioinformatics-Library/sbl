@@ -396,19 +396,20 @@ namespace SBL
 	}
       return true;
     }
-
+    
     template <class ModuleTraits>
     std::string
     T_Stop_criterion_module<ModuleTraits>::
     get_output_prefix(void)const
     {
       std::ostringstream oss;
-      oss << "_stop_mode_" << Self::s_stop_mode << "_";
+      if(Self::s_stop_mode != SBL::Modules::STOP_CRITERION_NUMBER_OF_SAMPLES)
+	oss << "_smode_" << Self::s_stop_mode << "_";
       switch(Self::s_stop_mode)
 	{
 	case SBL::Modules::STOP_CRITERION_NUMBER_OF_SAMPLES : oss << "_nb_samples_" << Self::s_nb_samples << "_"; break;
 	case SBL::Modules::STOP_CRITERION_CONNECTED         : break;
-	default                                             : oss << "_check_points_" << boost::filesystem::path(Self::s_check_points_filename).stem() << "_dot_" <<  boost::filesystem::path(Self::s_check_points_filename).extension() << "_"; break;
+	default                                             : oss << "_checkpoints_" << boost::filesystem::path(Self::s_check_points_filename).stem().string() << "_"; break; 
 	}
       
       return oss.str();
@@ -472,7 +473,7 @@ namespace SBL
     {
       if(this->m_check_points.empty())
 	this->load_check_points();
-      EL_sample_type* s = this->m_landscape->get_quenched_sample(this->m_landscape->get_last_sample());
+      EL_sample_type* s = this->m_landscape->get_quenched_sample(this->m_landscape->get_sample(this->m_landscape->get_last_sample()));
       if(this->m_check_points.find(s) != this->m_check_points.end())
 	this->m_check_points.erase(s);
       return this->m_check_points.empty();
