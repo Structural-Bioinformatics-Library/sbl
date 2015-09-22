@@ -373,8 +373,6 @@ namespace SBL
 	      for(unsigned j = 0; j < this->m_weights.back().size(); j++)
 		{
 		  this->m_weights.back()[j] += (double)rand() / (double)RAND_MAX * interval;
-		  if(this->m_weights.back()[j] > 0)
-		    std::cerr << this->m_weights.back()[j] << std::endl;
 		}
 	    }
 	  
