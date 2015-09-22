@@ -5,6 +5,8 @@
 #define LANDSCAPE_EXPLORER_WITH_QUENCH  
 #endif
 
+//No generation : LANDSCAPE_EXPLORER_WITH_GENERATED_SAMPLE
+
 #ifndef _BOOST_PROGRAM_OPTIONS_HPP_
 #define _BOOST_PROGRAM_OPTIONS_HPP_
 #include <boost/program_options.hpp>
