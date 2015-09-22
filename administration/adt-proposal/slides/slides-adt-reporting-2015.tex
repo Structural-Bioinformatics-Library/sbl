@@ -1,0 +1,758 @@
+\documentclass{beamer}
+\usepackage{multimedia}
+\usepackage{hyperref}
+\usepackage{verbatim}
+\usepackage[latin1]{inputenc}
+
+\usepackage{nicefrac}
+\usepackage{boxedminipage}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{rotating}
+\usepackage{xspace}
+\usepackage{underscore}
+
+
+\newif\ifDRAFT
+\DRAFTtrue
+\DRAFTfalse
+
+\newif\ifLONG
+\LONGtrue
+\LONGfalse
+
+\newif\ifFCSLIDES
+\FCSLIDEStrue
+
+%\usetheme{Hannover}
+%\usetheme{Goettingen}
+%\usetheme{Malmoe} % sommaire vertical titre sur fond blanc +
+%\usetheme{Montpellier}
+%\usetheme{Singapore}
+%\usetheme{PaloAlto} %cool to click!
+%\usetheme{Pittsburgh}
+%\usetheme{default}
+
+%%%%%%%%%%%%%% FC's macros and stuff!
+% \newcommand{\wfchome}[0]{/home/fcazals}
+% \newcommand{\wfclatex}[0]{/home/fcazals/latex}
+% \newcommand{\fcb}[0]{\wfclatex/cvs50-bib}
+
+%\input{\wfclatex/sty/FCMacros-beamer.sty}
+%\input{\wfclatex/sty/FCWhere.sty}
+%\input{\wfclatex/sty/FCColors.sty}
+%\input{\wfclatex/sty/FCSymbols.sty}
+%\input{\wfclatex/cvs50-bib/FCSymbols-delvor.sty}
+
+%\input{\wfclatex/sty/interf-macros.sty}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\addtobeamertemplate{footline}{\hfill\insertframenumber /
+  \inserttotalframenumber}
+
+\input{../.latex_location_macros.sty}
+\input{../sty-abs/macros-proposals.sty}
+\input{../sty-abs/macros-comments.sty}
+\input{../sty-abs/macros-code.sty}
+\input{../sty-abs/macros-SBL.sty}
+\input{../sty-abs/macros-space-filling-models.sty}
+
+%\newcommand{\wfdelvorpow}[0]{\wfchome/latex/50-FIG/FIG-DELVORPOW}
+%\newcommand{\wpmolsstolen}[0]{\wfchome/latex/50-FIG/PICT-MOLS-STOLEN}
+%\newcommand{\wpmcsstolen}[0]{\wfchome/latex/50-FIG/PICT-MCS-STOLEN}
+%\newcommand{\WTDnpc}[0]{\wfchome/projects/proj-research/td-papers/npc/trunk/tex}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+
+\title{ADT: \absssuite}
+
+\author{Engineer: Tom Dreyfus\\ PI: Frederic Cazals\\ Project-team: ABS}
+
+
+\begin{comment}
+TODOLIST:
+
+-- charts and figures help, in particular to see the timeline
+  
+\end{comment}
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\begin{document}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+% \begin{comment}
+% %%startslide 
+% \begin{frame}
+% \frametitle{Style to be used}
+% \small
+% %\footnotesize
+% \scriptsize
+% %\tiny
+
+% \stl{} \rred{Modeling with uncertainties}
+% \begin{tabbing}
+% \hspace{0.05\linewidth} \= \hspace{0.05\linewidth} \= \hspace{0.05\linewidth} \= \kill
+% \> -- fact one\\
+% \> -- fact two\\
+% \> \> more details
+% \end{tabbing} 
+
+% \begin{columns}[t]
+% \column{.45\textwidth}
+% \stl{} \rred{Column 1}
+
+% \column{.45\textwidth}
+% \stl{} \rred{Column 2}
+
+% \end{columns}
+
+
+
+% \end{frame}
+% %%endslide
+% \end{comment}
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+
+\begin{frame}
+  %\small
+  %\footnotesize
+  %\scriptsize
+  %\tiny
+
+  \maketitle
+
+\end{frame}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+
+\begin{frame}
+  \frametitle{Outline}
+  %\small
+  %\footnotesize
+  %\scriptsize
+  %\tiny
+
+  \tableofcontents
+
+\end{frame}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Introduction}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\begin{frame}
+  \frametitle{Outline}
+  \tableofcontents[currentsection]
+\end{frame}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\subsection{Computational Structural Biology and Biophysics}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+%%startslide
+\begin{frame}
+  \frametitle{Introduction: Computational Structural Biology and Biophysics}
+  \small
+
+  \sred{Biological Mechanisms rely on protein complexes:}
+    \begin{tabbing}
+      \hspace{0.05\linewidth} \= \hspace{0.05\linewidth} \= \hspace{0.05\linewidth} \= \kill
+      \> antibody-antigen complex $\rightarrow$ immune response\\
+      \> enzyme complex $\rightarrow$ metabolism
+    \end{tabbing}
+
+  \sred{Stability and Specificity of such interactions involve:}
+    \begin{tabbing}
+      \hspace{0.05\linewidth} \= \hspace{0.05\linewidth} \= \hspace{0.05\linewidth} \= \kill
+      \> {\bf biology} $\rightarrow$ understanding mechanisms at the cell scale,\\
+      \> {\bf biophysics} $\rightarrow$ understanding mechanisms at the molecular level,\\
+      \> {\bf applied mathematics} $\rightarrow$ modeling static or dynamic systems,\\
+      \> {\bf computer science} $\rightarrow$ solving well-defined problems with algorithms.
+    \end{tabbing}
+
+  \sred{\abs develops novel Geometric and
+    Topological\\ \hspace{0.05\linewidth} descriptors and algorithms
+    for modeling:}
+    \begin{tabbing}
+      \hspace{0.05\linewidth} \= \hspace{0.05\linewidth} \= \hspace{0.05\linewidth} \= \kill
+      \> atomic resolution protein complexes $\rightarrow$ {\bf static high} resolution models\\
+      \> large protein assemblies $\rightarrow$ {\bf static low} resolution models\\
+      \> flexibility of proteins $\rightarrow$ {\bf dynamic high} resolution models
+    \end{tabbing}
+
+\end{frame}
+%%endslide
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\subsection{Software and Challenges}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+%%startslide
+\begin{frame}
+  \frametitle{Introduction: Software and Challenges}
+  \small
+
+\sred{Molecular models are represented using:}
+\begin{tabbing}
+      \hspace{0.05\linewidth} \= \hspace{0.05\linewidth} \= \hspace{0.05\linewidth} \= \kill
+      \> union of balls (van der Waals models)\\
+      \> internal coordinates (distances and angles between atoms)
+\end{tabbing}
+
+\sred{Challenging software development due to:}
+\begin{tabbing}
+      \hspace{0.05\linewidth} \= \hspace{0.05\linewidth} \= \hspace{0.05\linewidth} \= \kill
+      \> complex biophysical models\\
+      \> \> $\rightarrow$ coding physical and chemical properties\\
+      \> advanced algorithms (geometric, topological, combinatorial)\\
+      \> \> $\rightarrow$ dealing with degenerate cases
+\end{tabbing}
+
+\sred{Most of the algorithms currently available in structural bioinformatics are:}
+\begin{tabbing}
+      \hspace{0.05\linewidth} \= \hspace{0.05\linewidth} \= \hspace{0.05\linewidth} \= \kill
+      \> {\bf not robust}:\\
+      \> \> no use of certified calculations nor interval arithmetic\\
+      \> {\bf not general}:\\
+      \> \> dedicated programs as opposed to generic ones (packages)
+\end{tabbing}
+
+\sred{Our goal:} {\bf unified} and {\bf robust} algorithms integrated
+within a single C++ library.
+
+\end{frame}
+%%endslide
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\subsection{Objectives of this ADT After Year Two}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+%%startslide
+\begin{frame}
+\frametitle{\absssuite: Objectives of this ADT After Year Two}
+  \small
+
+  \sred{Successive Releases:}
+  \begin{tabbing}
+    \hspace{0.05\linewidth} \= \hspace{0.05\linewidth} \= \hspace{0.05\linewidth} \= \kill
+    \> \codec{Space Filling Models} (151 classes, 65k lines, 1000 pages of doc.):\\
+    \> \> $\rightarrow$ {\bf October 2014}\\
+    \> \codec{Conformational Analysis} (110 classes, 49k lines, 800 pages of doc.):\\
+    \> \> $\rightarrow$ {\bf December 2014 - January 2015}\\ 
+    \> \codec{Large Assemblies} (No statistics yet):\\
+    \> \> $\rightarrow$  {\bf June 2015}
+  \end{tabbing}
+
+  \sred{Community Management:}
+  \begin{tabbing}
+    \hspace{0.05\linewidth} \= \hspace{0.05\linewidth} \= \hspace{0.05\linewidth} \= \kill
+    \> {\bf Web-site}:\\
+    \> \> $\rightarrow$ library downloads, online documentation, tutorials\\
+    \> {\bf Feedbacks}:\\
+    \> \> $\rightarrow$ debug and integration of new features
+  \end{tabbing}
+
+  \sred{Future of the Library:}
+  \begin{tabbing}
+    \hspace{0.05\linewidth} \= \hspace{0.05\linewidth} \= \hspace{0.05\linewidth} \= \kill
+    \> {\bf Transfer to software editors, pharmaceutical industries}:\\
+    \> \> $\rightarrow$ Sobios, Dassault Systemes, Certara,
+    Schrodinger, Sanofi\\
+    \> {\bf Creation of a start-up}:\\
+    \> \> $\rightarrow$ relationships with industries, customer
+    specific developments
+  \end{tabbing}
+
+\end{frame}
+%%endslide
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Status After Year Three}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\begin{frame}
+  \frametitle{Outline}
+  \tableofcontents[currentsection]
+\end{frame}
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\subsection{Released}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+%%startslide
+\begin{frame}
+  \frametitle{Status After Year Three:\\ Released}
+  \small
+
+\begin{tabbing}
+  \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \kill
+  \sred{First Release in Beginning of August.}\\
+%%
+  \> {\bf Infrastructure} ready\\
+%%
+  \> \> $\rightarrow$ web-site, bug-tracking, support and continuous
+  integration platform\\
+%%
+  \> \> $\rightarrow$ end-user and developer documentation ready\\
+%%
+\> {\bf Applications :}\\
+%%
+  \> \> $\rightarrow$ Space Filling Models (7 applications)\\
+%%
+  \> \> $\rightarrow$ Large Assemblies (1 application)\\
+%%
+\> {\bf Other Packages :}\\
+%%
+  \> \> $\rightarrow$ Spatial Search Engines\\
+%%
+  \> \> $\rightarrow$ Morse Theory Based Analysis\\
+%%
+  \sred{Second Release planned for September-October.}\\
+%%
+\> {\bf Contributors' Documentation :}\\
+%%
+  \> \> $\rightarrow$ reference manuals\\
+%%
+  \> \> $\rightarrow$ contributors' guide for packages\\
+%%
+\> {\bf Conformational Analysis :}\\
+%%
+  \> \> $\rightarrow$ Landscape Explorer\\
+%%
+  \> \> $\rightarrow$ 5 other applications for landscape analysis
+%%
+\end{tabbing} 
+
+\end{frame}
+%%endslide
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\subsection{Deviations}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+%%startslide 
+\begin{frame}
+\frametitle{Status after Year Three:\\ Deviations}
+\small
+%\footnotesize
+%\scriptsize
+%\tiny
+
+\begin{tabbing}
+  \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \kill
+  \sred{Specific developments.}\\
+%%
+  \> {\bf From requests} of team members and collaborators\\
+%%
+  \> {\bf For future packages} and applications to be integrated\\
+%%
+  \sred{Software documentation.}\\
+%%
+  \> {\bf Coherency} of the whole documentation\\
+%%
+  \> {\bf Accessibility} for all kind of users\\
+%%
+  \sred{Developments vs Maintenance.}\\
+%%
+  \> {\bf Feedbacks} lead to many\\
+%%
+  \> \> $\rightarrow$ debug of packages from different contextes\\
+%%
+  \> \> $\rightarrow$ additional functionality to existing packages\\
+%%
+  \sred{Availibility.}\\
+%%
+  \> {\bf Availability} of the team leader\\
+%%
+  \> \> $\rightarrow$ hindered  progress to some extent
+\end{tabbing} 
+
+
+\center{{\bf Hofstadter's Law:}\\ {\em It always takes longer than you expect, even when you take into account Hofstadter's Law}}
+
+\end{frame}
+%%endslide
+
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\subsubsection{Conformational Analysis}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+%%startslide
+\begin{frame}
+  \frametitle{First Major Deviation: Conformational Analysis}
+  \small
+
+\begin{tabbing}
+  \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \kill
+  \sred{Landscape Exploration.}\\
+%%
+  \> {\bf Sampling} the conformational states of a molecule\\
+%%
+  \> \> $\rightarrow$ guided by energetically favorable
+  conformations\\
+%%
+  \> \> $\rightarrow$ leads to landscapes analysed with the library\\
+%%
+  \sred{Used Various Methods}\\
+%%
+\> {\bf Generic Algorithm}\\
+%%
+  \> \> $\rightarrow$ how to represent the landscape ?\\
+%%
+  \> \> $\rightarrow$ how to generate a new conformation ?\\
+%%
+  \> \> $\rightarrow$ how to accept a new conformation ?\\
+%%
+  \> \> $\rightarrow$ how to stop the algorithm ?
+%%
+\end{tabbing} 
+
+\centerline {\bf Complex architecture required to handle all explorations schemes coherently}
+
+\begin{tabbing}
+\hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \kill
+\sred{Collaborations}\\
+\> {\bf TROPICS team} for TAPENADE \\
+\> \> $\rightarrow$ automatic differentiation of an energy function\\
+\> {\bf IBPC / CNRS} (C.H. Robert)\\
+\>\>  $\rightarrow$ New exploration schemes\\
+\> {\bf Wales' group}, Cambridge Univ.\\
+\>\> $\rightarrow$ Analysis and exploration of landscapes
+\end{tabbing} 
+
+\end{frame}
+%%endslide
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\subsubsection{Morse Theory Based Analysis}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+%%startslide
+\begin{frame}
+  \frametitle{Second Major Deviation: Morse Theory Based Analysis}
+  \small
+
+\begin{tabbing}
+  \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \kill
+  \sred{Various Contexts.}\\
+%%
+  \> {\bf Analyzing Energy Landscapes}\\
+%%
+  \> \> $\rightarrow$ cluster of conformations elevated by their
+  density in the sampling\\
+%%
+  \> {\bf Comparing Protein Structures}\\
+%%
+  \> \> $\rightarrow$ persistence of pairs of residues elevated by a conservation score\\
+%%
+  \> {\bf Comparing Two Points Clouds (statistical analysis)}\\
+%%
+  \> \> $\rightarrow$ cluster of points elevated by a divergence score
+  between the clouds\\
+%%
+  \sred{Requirements for Generic Representation.}\\
+%%
+  \> {\bf Ground space representation}\\
+%%
+  \> \> $\rightarrow$ a point can be a conformation, a pair of
+  residues, etc.\\
+%%
+  \> {\bf Real valued function used (i.e. Morse Function)}\\
+%%
+  \> \> $\rightarrow$ context dependent semantics, see above\\
+%%
+  \sred{New Architecture.}\\
+%%
+  \> {\bf Cell Complex Representation} of the critical points of the
+  Morse function\\
+%%
+  \> \> $\rightarrow$ Core package: Morse Smale Witten Chain Complex\\
+%%
+  \> {\bf Analysis of the Cell Complex} using Morse Homology\\
+%%
+  \> \> $\rightarrow$ Core package: Morse Theory Based Analysis\\
+%%
+\end{tabbing} 
+
+\end{frame}
+%%endslide
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\subsubsection{Minor Deviations}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+%%startslide
+\begin{frame}
+  \frametitle{Status After Year Three: Minor Deviations}
+  \small
+
+
+\begin{tabbing}
+  \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \kill
+  \sred{Connectivity Inference.}\\
+  \> {\bf Mass Spectrometry Analysis}\\
+%%
+  \> \> $\rightarrow$ enumerate the possible protein complexes from
+  a mixture\\
+%%
+%%
+  \> {\bf Contributors}\\
+%%
+  \> \> $\rightarrow$ PhD Thesis of D. Agarwal\\
+%%
+  \> \> $\rightarrow$ Collaboration with COATI\\
+%%
+  \> {\bf Partnerships}\\
+%%
+  \> \> $\rightarrow$ collaboration with MS Vision in Netherlands\\
+%%
+  \> \> $\rightarrow$ lead to a Carnot engineer position\\
+%%
+  \sred{Modules and Framework.}\\
+  \> {\bf Logical Operators}\\
+%%
+  \> \> $\rightarrow$ a module is waiting for two input, or for one of
+  its two input\\
+%%
+  \> {\bf Collection of Modules}\\
+%%
+  \> \> $\rightarrow$ a for loop over input of one module (easily parallelisable)  
+%%
+\end{tabbing} 
+
+\end{frame}
+%%endslide
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\subsection{Overview of the Library Evolution}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+
+%%startslide 
+\begin{frame}
+\frametitle{Status After Year Three:\\ Overview of the Library Evolution}
+%\small
+\footnotesize
+%\scriptsize
+%\tiny
+\vspace{-.2cm}
+\centerline{\includegraphics[height=6cm]{FIG/tasks-progress-year-3}}
+
+\end{frame}
+%%endslide
+
+%%startslide
+\begin{frame}
+  \frametitle{Status After Year Three:\\  Dependencies}
+  \small
+
+    \begin{tabbing}
+      \hspace{0.05\linewidth} \= \hspace{0.05\linewidth} \= \hspace{0.05\linewidth} \= \kill
+      \sred{Embarked.}\\
+      \> {\bf ESBTL} (bioinformatics)\\
+      \> \> $\rightarrow$ PDB parser.\\
+      \sred{External.}\\
+      \> {\bf Boost} (combinatorial, diverse)\\
+      \> \> $\rightarrow$ Graph, Serialization ...\\
+      \> {\bf CGAL} (geometry, topology)\\
+      \> \> $\rightarrow$ $\alpha$-complex, Spherical Kernel ...\\
+      \> {\bf MPFR (, MPFI)} (arithmetics)\\
+      \> \> $\rightarrow$ interval arithmetics.\\
+      \> {\bf Eigen} (linear algebra)\\
+      \> \> $\rightarrow$ Eigen values.\\
+      \> {\bf Ipopt} (optimization)\\
+      \> \> $\rightarrow$ Non-linear optimization.
+    \end{tabbing}
+
+\end{frame}
+%%endslide
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Future of the Library}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\begin{frame}
+  \frametitle{Outline}
+  \tableofcontents[currentsection]
+\end{frame}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\subsection{Schedule}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+%%startslide
+\begin{frame}
+  \frametitle{Next Years:\\ Schedule}
+  \small
+
+    \begin{tabbing}
+      \hspace{0.05\linewidth} \= \hspace{0.05\linewidth} \= \hspace{0.05\linewidth} \= \kill
+      \sred{Two Releases:}\\
+      \> \codec{Conformational Analysis} (110 classes, 49k lines, 800 pages of doc.):\\
+      \> \> $\rightarrow$ {\bf September-October 2015}\\ 
+      \> \codec{Large Assemblies} (No statistics yet):\\
+      \> \> $\rightarrow$  {\bf February 2016}\\
+      %%
+      \sred{Software Licence:}\\
+      \> {\bf Research and Academic} uses:\\
+      \> \> $\rightarrow$ free use of source code\\
+      \> {\bf Commercial} uses:\\
+      \> \> $\rightarrow$ dedicated licence\\
+      %%
+      \sred{APP Deposition:}\\
+      \> \codec{Applications}: one per application\\
+      \> \codec{Models}: one for all\\
+      \> \codec{Core}: three, one per part (\codec{CADS}, \codec{GT}, \codec{CSB})
+    \end{tabbing}
+
+\end{frame}
+%%endslide
+
+%%speak about releases, licence
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\subsection{Technological Transfer / After the ADT}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+%%startslide
+\begin{frame}
+  \frametitle{Next Years:\\ Technological Transfer / After the ADT}
+  \small
+
+    \begin{tabbing}
+      \hspace{0.05\linewidth} \= \hspace{0.05\linewidth} \= \hspace{0.05\linewidth} \= \kill
+      \sred{Technological transfer to industry.}\\
+      \> {\bf Software editors:}\\
+      \> \> $\rightarrow$ {\bf Sobios, Dassault Systemes}\\
+      \> \> \> -- BioIntelligence project (drug design).\\
+      \> \> \> --  Dassault Systemes purchased accelrys.\\
+      \> \> $\rightarrow$ {\bf Certara}\\
+      \> \> \> -- SYBYL (pharmaceutical industry).\\
+      \> \> $\rightarrow$ {\bf Schrodinger}\\
+      \> \> \> -- contender of Certara.\\
+      \> {\bf Pharmaceutical industries:}\\
+      \> \> $\rightarrow$ {\bf Sanofi}\\
+      %%
+      \sred{Carnot engineer position, 12 months from Dec. 2015 onward}\\
+      \> Collaboration with MS Vision (mass spectrometry) in Netherlands
+    \end{tabbing}
+
+\end{frame}
+%%endslide
+
+%%startslide
+\begin{frame}
+  \frametitle{Assessment: a Personal Perspective}
+  \small
+
+  \begin{tabbing}
+    \hspace{0.05\linewidth} \= \hspace{0.05\linewidth} \= \hspace{0.05\linewidth} \= \kill
+    \sred{Overall Acquired Skills:}\\
+    \> {\bf Large Software Development}\\
+    \> \> $\rightarrow$ advanced C++ programming\\
+    \> \> $\rightarrow$ complex library architecture\\
+    \> \> $\rightarrow$ methodology for integrating and maintaining\\
+    \> {\bf Support}\\
+    \> \> $\rightarrow$ debug and specific developments\\
+    \> \> $\rightarrow$ fastly help people to get into the library\\
+    \> {\bf Development Management}\\
+    \> \> $\rightarrow$ time prevision for developing\\
+    \> \> $\rightarrow$ multiple packages and unexpected developments\\
+%%
+    \sred{After the ADT: moving towards  entrepreneurship}\\
+    \> \> $\rightarrow$ developments for scientific projects (biomedicine)\\
+    \> \> $\rightarrow$ possible partnership with Inria ?\\
+%%
+   \sred{With respect to the SBL}\\
+    \> \> $\rightarrow$ help to develop and maintain the library (open source)
+  \end{tabbing}
+
+\end{frame}
+%%endslide
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Conclusion and Perspectives}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\begin{frame}
+  \frametitle{Outline}
+  \tableofcontents[currentsection]
+\end{frame}
+
+%%startslide
+\begin{frame}
+  \frametitle{Conclusion and Perspectives}
+  \small
+
+    \begin{tabbing}
+      \hspace{0.05\linewidth} \= \hspace{0.05\linewidth} \= \hspace{0.05\linewidth} \= \kill
+      \sred{Points to be stressed.}\\
+      \> Library {\bf available} right now.\\
+      \> Development of {\bf Landscape Explorer}, {\bf Morse Theory Based Analysis}.\\
+      \> One more {\bf year funded} (Carnot engineer position).\\
+      %%
+    \sred{Perspectives for the next year.}\\
+      \> {\bf Two releases}:\\
+      \> \> $\rightarrow$ September-October 2015, \codec{Conformational Analysis}.\\
+      \> \> $\rightarrow$ February 2016, \codec{Large Assemblies}.\\
+      \> {\bf Advertising}:\\
+      \> \> $\rightarrow$ at the next release (through mailing-list
+      and scientific articles).\\
+      \> {\bf Community feedback} expected on three levels :\\
+      \> \> $\rightarrow$ the applications.\\
+      \> \> $\rightarrow$ new biophysical models.\\
+      \> \> $\rightarrow$ low-level C++.\\
+      %%
+      \> {\bf Technological transfer} to industry :\\
+      \> \> $\rightarrow$ transferring selected applications.\\
+      \> \> $\rightarrow$ selling the library as a whole.
+      %%
+    \end{tabbing}
+
+\end{frame}
+%%endslide
+
+
+\end{document}

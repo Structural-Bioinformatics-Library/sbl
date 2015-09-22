@@ -9,7 +9,7 @@ if(SBL_FOUND)
 
   include(${SBL_USE_FILE}) 
 
-  create_sbl_application(sbl-intervor-domains-atomic) 
+  create_sbl_application(sbl-intervor-domainsW-atomic) 
   create_sbl_application(sbl-intervor-ABW-atomic) 
   create_sbl_application(sbl-intervor-ABW-coarse-grain-one-per-residue) 
   create_sbl_application(sbl-intervor-ABW-coarse-grain-two-per-residue) 

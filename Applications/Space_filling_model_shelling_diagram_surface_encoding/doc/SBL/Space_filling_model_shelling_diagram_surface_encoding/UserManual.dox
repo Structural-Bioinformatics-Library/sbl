@@ -250,8 +250,6 @@ and assume that \sbl_eql{\socap{s} + 1 = \socap{t}}: the face shelling
 tree contains one arc from \sbl_eql{\sgnode{s}} to \sbl_eql{\sgnode{t}}.  The
 number of outgoing edges of a node is called its <em> arity</em>.
 
-\tored{Dorian said: A rooted tree does not need to be directed.}
-
 Thus, the face shelling tree merely encodes the relative positions of the
 shells.  It can be converted into an <em>ordered shelling tree</em> by
 sorting the descendant of a given node by decreasing size.
@@ -290,14 +288,14 @@ Fig. \sbl_ref{fig-vorshell-workflow, User's workflow}. An example run
 of \latex{\vorshellE} is given as follows:
 
 \verbatim
-> sbl-vorshell-bp-ABW-atomic.exe -f data/1vfb.pdb -P AB -P C -d results -v -o -l --is-tree --patch-drawer vmd
+> sbl-vorshell-bp-ABW-atomic.exe -f data/1vfb.pdb -P AB -P C -d results -v -o -l --is-tree --patch-viewer vmd
 \endverbatim
 
 \sbl_begin{options}
 \sbl_program_options_header{\latex{\vorshellE}}
 \sbl_program_option_string{-f,PDB file of the input molecule}
 \sbl_program_option_string{-P,specifiation of the chains of one partner (use it twice for both partners)}
-\sbl_program_option_string{--patch-drawer,none,create a file for visualizing the binding patches and their shelling with vmd or pymol}
+\sbl_program_option_string{--patch-viewer,none,create a file for visualizing the binding patches and their shelling with vmd or pymol}
 \sbl_end{options}
 
 Note that a default radius of \sbl_eql{1.4 \AA} is added to
@@ -324,7 +322,7 @@ Three categories of output files are created from the last command line:
 
 \li two xml files representing the atom shelling trees for partner A and for partner B.
 
-\li two input files for Graphviz (see section \ref end-use-tuto-applis-post-graphviz) so as
+\li two input files for Graphviz (see section \ref end-user-tuto-applis-post-graphviz) so as
 to visualize the atom shelling trees. For the cases where Graphviz is
 not installed, the option <em> --eps-format </em> tells the program to
 also dump encapsulated postscript (eps) files.

@@ -734,7 +734,7 @@ namespace SBL
       inline void serialize(Archive& ar, const unsigned version)
       {
 	std::string type;
-	switch(this->m_path.get<0>())
+	switch(boost::get<0>(this->m_path))
 	  {
 	  case Ordered_forest_edit_distance::NULL_EDITION :
 	    assert(false);
@@ -751,17 +751,17 @@ namespace SBL
 	  }
 
 	ar & boost::serialization::make_nvp("type", type);
-	if(this->m_path.get<0>() != Ordered_forest_edit_distance::INSERTION)
+	if(boost::get<0>(this->m_path) != Ordered_forest_edit_distance::INSERTION)
 	  {
-	    std::list<Particle> particles_A(this->m_forest_A->cells_begin(this->m_path.get<1>()), this->m_forest_A->cells_end(this->m_path.get<1>()));
+	    std::list<Particle> particles_A(this->m_forest_A->cells_begin(boost::get<1>(this->m_path)), this->m_forest_A->cells_end(boost::get<1>(this->m_path)));
 	    ar & boost::serialization::make_nvp("source", particles_A);
 	  }
-	if(this->m_path.get<0>() != Ordered_forest_edit_distance::DELETION)
+	if(boost::get<0>(this->m_path) != Ordered_forest_edit_distance::DELETION)
 	  {
-	    std::list<Particle> particles_B(this->m_forest_B->cells_begin(this->m_path.get<2>()), this->m_forest_B->cells_end(this->m_path.get<2>()));
+	    std::list<Particle> particles_B(this->m_forest_B->cells_begin(boost::get<2>(this->m_path)), this->m_forest_B->cells_end(boost::get<2>(this->m_path)));
 	    ar & boost::serialization::make_nvp("target", particles_B);
 	  }
-	ar & boost::serialization::make_nvp("cost", this->m_path.get<3>());
+	ar & boost::serialization::make_nvp("cost", boost::get<3>(this->m_path));
       }    
 
       //! @}
@@ -859,8 +859,8 @@ namespace SBL
       unsigned nb_del = 0;
       for(unsigned i = 0; i < this->m_path.size(); i++)
 	{
-	  cost += this->m_path[i].get<3>();
-	  switch(this->m_path[i].get<0>())
+	  cost += boost::get<3>(this->m_path[i]);
+	  switch(boost::get<0>(this->m_path[i]))
 	    {
 	    case Ordered_forest_edit_distance::MORPHING  : nb_morph++; break;
 	    case Ordered_forest_edit_distance::INSERTION : nb_ins++; break;
@@ -892,25 +892,25 @@ namespace SBL
 	  FT total_number_of_cells_target = 0;
 	  std::vector<std::pair<Particle, Particle> > matches;
 	  for(unsigned i = 0; i < this->m_path.size(); i++)
-	    if(this->m_path[i].get<0>() == Ordered_forest_edit_distance::MORPHING)
+	    if(boost::get<0>(this->m_path[i]) == Ordered_forest_edit_distance::MORPHING)
 	      {
-		FT number_of_aligned_particles = (this->m_source->get_number_of_cells_in_shell(this->m_path[i].get<1>()) + this->m_target->get_number_of_cells_in_shell(this->m_path[i].get<2>()) - this->m_path[i].get<3>())/2;
+		FT number_of_aligned_particles = (this->m_source->get_number_of_cells_in_shell(boost::get<1>(this->m_path[i])) + this->m_target->get_number_of_cells_in_shell(boost::get<2>(this->m_path[i])) - boost::get<3>(this->m_path[i]))/2;
 		total_number_of_aligned_particles += number_of_aligned_particles;
 		typename Input_kernel::FT lmsd = 0;
-		Get_geometric_cost()(this->m_path[i].get<1>(), this->m_path[i].get<2>(), this->m_source->get_graph(), this->m_target->get_graph(), lmsd, std::back_inserter(matches));
-		total_number_of_cells_source += this->m_source->get_number_of_cells_in_shell(this->m_path[i].get<1>());
-		total_number_of_cells_target += this->m_target->get_number_of_cells_in_shell(this->m_path[i].get<2>());
-		out << "-- -- (" << this->m_source->get_number_of_cells_in_shell(this->m_path[i].get<1>()) << ", "
-		    << this->m_target->get_number_of_cells_in_shell(this->m_path[i].get<2>()) << ", "
+		Get_geometric_cost()(boost::get<1>(this->m_path[i]), boost::get<2>(this->m_path[i]), this->m_source->get_graph(), this->m_target->get_graph(), lmsd, std::back_inserter(matches));
+		total_number_of_cells_source += this->m_source->get_number_of_cells_in_shell(boost::get<1>(this->m_path[i]));
+		total_number_of_cells_target += this->m_target->get_number_of_cells_in_shell(boost::get<2>(this->m_path[i]));
+		out << "-- -- (" << this->m_source->get_number_of_cells_in_shell(boost::get<1>(this->m_path[i])) << ", "
+		    << this->m_target->get_number_of_cells_in_shell(boost::get<2>(this->m_path[i])) << ", "
 		    << number_of_aligned_particles << ", " << CGAL::sqrt(lmsd/number_of_aligned_particles) << ")" << std::endl;
 	      }
-	    else if(this->m_path[i].get<0>() == Ordered_forest_edit_distance::DELETION)
+	    else if(boost::get<0>(this->m_path[i]) == Ordered_forest_edit_distance::DELETION)
 	      {
-		total_number_of_cells_source += this->m_source->get_number_of_cells_in_shell(this->m_path[i].get<1>());
+		total_number_of_cells_source += this->m_source->get_number_of_cells_in_shell(boost::get<1>(this->m_path[i]));
 	      }
-	    else if(this->m_path[i].get<0>() == Ordered_forest_edit_distance::INSERTION)
+	    else if(boost::get<0>(this->m_path[i]) == Ordered_forest_edit_distance::INSERTION)
 	      {
-		total_number_of_cells_target += this->m_target->get_number_of_cells_in_shell(this->m_path[i].get<2>());
+		total_number_of_cells_target += this->m_target->get_number_of_cells_in_shell(boost::get<2>(this->m_path[i]));
 	      }
 
 	//computes the Lmsd from the clique
@@ -1074,12 +1074,12 @@ namespace SBL
       out << "}" << std::endl;
 
       for(unsigned i = 0; i < this->m_path.size(); i++)
-	if(this->m_path[i].get<0>() == Ordered_forest_edit_distance::MORPHING)
+	if(boost::get<0>(this->m_path[i]) == Ordered_forest_edit_distance::MORPHING)
 	  {
-	    out << "U" << to_indices_A[this->m_path[i].get<1>()] << " -> "
-		<< "V" << to_indices_B[this->m_path[i].get<2>()] 
+	    out << "U" << to_indices_A[boost::get<1>(this->m_path[i])] << " -> "
+		<< "V" << to_indices_B[boost::get<2>(this->m_path[i])] 
 		<< "[constraint=false, style=dashed, label=\""
-		<< this->m_path[i].get<3>() << "\"]" << std::endl;
+		<< boost::get<3>(this->m_path[i]) << "\"]" << std::endl;
 	  }
       
       out << "}" << std::endl;

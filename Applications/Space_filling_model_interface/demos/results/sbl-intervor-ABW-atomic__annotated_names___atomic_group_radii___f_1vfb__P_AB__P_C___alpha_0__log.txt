@@ -1,4 +1,4 @@
-Running:  sbl-intervor-ABW-atomic.exe -f data/1vfb.pdb -P AB -P C -d results -v -o -l --interface-drawer vmd
+Running:  sbl-intervor-ABW-atomic.exe -f data/1vfb.pdb -P AB -P C -d results -v -o -l --interface-viewer vmd
 
 Particle Annotator
 Statistics:

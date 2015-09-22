@@ -527,33 +527,33 @@ namespace SBL
   {
 
     template <class Dummy, class FT>
-    class Molecular_draw<T_VMD_drawer<Dummy>, SBL::Models::T_Pseudo_atom_per_residue_spec_with_flat_info<FT> >
+    class Molecular_view<T_VMD_viewer<Dummy>, SBL::Models::T_Pseudo_atom_per_residue_spec_with_flat_info<FT> >
     {
     public:
-      inline Molecular_draw(T_VMD_drawer<Dummy>& drawer, const SBL::Models::T_Pseudo_atom_per_residue_spec_with_flat_info<FT>& p)
+      inline Molecular_view(T_VMD_viewer<Dummy>& viewer, const SBL::Models::T_Pseudo_atom_per_residue_spec_with_flat_info<FT>& p)
       {
 	double x = CGAL::to_double(p.x());
 	double y = CGAL::to_double(p.y());
 	double z = CGAL::to_double(p.z());
-	drawer << "graphics top sphere {" << x << " " << y << " " << z 
-	       << "} radius " << drawer.get_vertex_radius() << " resolution " << drawer.get_vertex_resolution()
+	viewer << "graphics top sphere {" << x << " " << y << " " << z 
+	       << "} radius " << viewer.get_vertex_radius() << " resolution " << viewer.get_vertex_resolution()
 	       << "\n";
       }
     };
 
     template <class Dummy, class FT>
-    class Molecular_draw<T_PyMOL_drawer<Dummy>, SBL::Models::T_Pseudo_atom_per_residue_spec_with_flat_info<FT> >
+    class Molecular_view<T_PyMOL_viewer<Dummy>, SBL::Models::T_Pseudo_atom_per_residue_spec_with_flat_info<FT> >
     {
     public:
-      inline Molecular_draw(T_PyMOL_drawer<Dummy>& drawer, const SBL::Models::T_Pseudo_atom_per_residue_spec_with_flat_info<FT>& p)
+      inline Molecular_view(T_PyMOL_viewer<Dummy>& viewer, const SBL::Models::T_Pseudo_atom_per_residue_spec_with_flat_info<FT>& p)
       {
 	double x = CGAL::to_double(p.x());
 	double y = CGAL::to_double(p.y());
 	double z = CGAL::to_double(p.z());
-	drawer << "if ('cgolist' in locals() or 'cgolist' in globals()) and cgolist != None:\n";
-	drawer << "   cgolist.extend([BEGIN, POINTS, VERTEX, " << x << ", " << y << ", " << z << ", END])\n";
-	drawer << "else:\n";
-	drawer << "   cgolist = ([COLOR, " << drawer.get_default_color().template get<0>() << ", " << drawer.get_default_color().template get<1>() << ", " << drawer.get_default_color().template get<2>() << ", BEGIN, POINTS, VERTEX, " << x << ", " << y << ", " << z << ", END])\n";
+	viewer << "if ('cgolist' in locals() or 'cgolist' in globals()) and cgolist != None:\n";
+	viewer << "   cgolist.extend([BEGIN, POINTS, VERTEX, " << x << ", " << y << ", " << z << ", END])\n";
+	viewer << "else:\n";
+	viewer << "   cgolist = ([COLOR, " << viewer.get_default_color().template get<0>() << ", " << viewer.get_default_color().template get<1>() << ", " << viewer.get_default_color().template get<2>() << ", BEGIN, POINTS, VERTEX, " << x << ", " << y << ", " << z << ", END])\n";
       }
     };
 

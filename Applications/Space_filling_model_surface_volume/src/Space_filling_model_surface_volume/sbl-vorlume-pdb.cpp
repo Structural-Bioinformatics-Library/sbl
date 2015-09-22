@@ -13,7 +13,7 @@ typedef Particle_traits::Annotator_default                                      
 
 typedef SBL::Models::T_PDB_file_loader<Particle_traits::Molecular_system>           Molecular_geometry_loader;
 
-typedef std::vector<typename Particle_traits::Particle_type>                        Particles_container;
+typedef std::vector<Particle_traits::Particle_type>                        Particles_container;
 
 class Particles_builder
 {
@@ -30,10 +30,10 @@ public:
 typedef T_Space_filling_model_surface_volume_traits<Particle_traits, Molecular_geometry_loader, 
 						    Particle_annotator,  Particles_container,
 						    Particles_builder>                         Traits;
-//hierarchical used for skipping useless info on particles in the xml file
+//multiple archives used for skipping useless info on particles in the xml file
 //typedef T_Space_filling_model_surface_volume_workflow<Traits>                                  Workflow;
 typedef T_Space_filling_model_surface_volume_workflow
-<Traits, SBL::IO::T_Hierarchical_serialization_xml_oarchive<Traits::Alpha_complex::Vertex> >   Workflow;
+<Traits, SBL::IO::T_Multiple_archives_serialization_xml_oarchive<Traits::Alpha_complex::Vertex> >   Workflow;
 
 int main(int argc, char *argv[])
 {

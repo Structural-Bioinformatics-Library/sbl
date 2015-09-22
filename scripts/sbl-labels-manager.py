@@ -96,7 +96,7 @@ class SBL_labels_doc_manager:
         for line in in_fp:
             rem_terminology = re.search(r'\\s?u?b?section\s+([-\w]+)\s+(.*)', line)
             if rem_terminology:
-                reference = "\\ref " + rem_terminology.group(1)
+                reference = "\\sbl_ref " + rem_terminology.group(1)
                 title = rem_terminology.group(2)
                 fill_blank = ""
                 for i in range(100 - len(reference)):
@@ -139,7 +139,7 @@ class SBL_labels_doc_manager:
             line = line[:-1]
             rem_label_group = self.re_label_group.search(line)
             if rem_label_group:
-                self.__make_reference_title_dictionary_line__(rem_label_group.group(2), rem_label_group.group(1), "\\ref", fp)
+                self.__make_reference_title_dictionary_line__(rem_label_group.group(2), rem_label_group.group(1), "\\sbl_ref", fp)
 
         fp.write("\n")
 #i################################################################################
@@ -155,7 +155,7 @@ class SBL_labels_doc_manager:
 
             rem_label_page = self.re_label_page.search(line)
             if rem_label_page:
-                self.__make_reference_title_dictionary_line__(rem_label_page.group(2), rem_label_page.group(1), "\\ref", fp)
+                self.__make_reference_title_dictionary_line__(rem_label_page.group(2), rem_label_page.group(1), "\\sbl_ref", fp)
 
         fp.write("\n")
 

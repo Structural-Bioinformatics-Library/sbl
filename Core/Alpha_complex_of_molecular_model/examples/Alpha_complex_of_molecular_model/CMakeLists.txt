@@ -9,7 +9,7 @@ if ( SBL_FOUND )
   create_sbl_program(example_alpha_complex_of_molecular_model)
   create_sbl_program(example_unfixed_alpha_complex_of_molecular_model)
   create_sbl_program(example_alpha_complex_of_molecular_model_with_union_find)
-  create_sbl_program(example_alpha_complex_of_molecular_model_VMD_draw)
+  create_sbl_program(example_alpha_complex_of_molecular_model_VMD_view)
   create_sbl_program(example_alpha_complex_of_molecular_model_module)
 
 endif()

@@ -74,8 +74,8 @@
 #include <SBL/GT/Union_of_balls_boundary_patch_shelling_3.hpp>
 #endif
 
-#ifndef _SBL_IO_ALPHA_COMPLEX_OF_MOLECULAR_MODEL_MOLECULAR_DRAW_HPP_
-#include <SBL/IO/Alpha_complex_of_molecular_model_molecular_draw.hpp>
+#ifndef _SBL_IO_ALPHA_COMPLEX_OF_MOLECULAR_MODEL_MOLECULAR_VIEW_HPP_
+#include <SBL/IO/Alpha_complex_of_molecular_model_molecular_view.hpp>
 #endif
 
 

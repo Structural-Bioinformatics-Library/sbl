@@ -1,0 +1,1371 @@
+Total number of solutions: 274
+
+Optimal solution 1 :  (Dis3,Rrp45) (Mtr3,Rrp42) (Rrp4,Rrp42) (Rrp40,Rrp45) (Rrp41,Rrp42) (Rrp41,Rrp45) (Rrp42,Rrp43) (Rrp43,Rrp46) (Rrp45,Rrp46)
+Contacts per optimal solution : 9
+Cost of optimal solution : 9
+Running time in seconds: 2.64686
+
+Optimal solution 2 :  (Dis3,Rrp41) (Mtr3,Rrp42) (Rrp4,Rrp42) (Rrp40,Rrp43) (Rrp40,Rrp45) (Rrp41,Rrp42) (Rrp41,Rrp45) (Rrp43,Rrp46) (Rrp45,Rrp46)
+Contacts per optimal solution : 9
+Cost of optimal solution : 9
+Running time in seconds: 2.584027
+
+Optimal solution 3 :  (Dis3,Rrp45) (Mtr3,Rrp42) (Rrp4,Rrp42) (Rrp40,Rrp45) (Rrp41,Rrp42) (Rrp41,Rrp43) (Rrp41,Rrp45) (Rrp43,Rrp46) (Rrp45,Rrp46)
+Contacts per optimal solution : 9
+Cost of optimal solution : 9
+Running time in seconds: 2.210673
+
+Optimal solution 4 :  (Dis3,Rrp45) (Mtr3,Rrp42) (Rrp4,Rrp42) (Rrp40,Rrp45) (Rrp41,Rrp42) (Rrp41,Rrp45) (Rrp43,Rrp45) (Rrp43,Rrp46) (Rrp45,Rrp46)
+Contacts per optimal solution : 9
+Cost of optimal solution : 9
+Running time in seconds: 1.889923
+
+Optimal solution 5 :  (Dis3,Rrp45) (Mtr3,Rrp42) (Rrp4,Rrp42) (Rrp4,Rrp43) (Rrp40,Rrp45) (Rrp41,Rrp42) (Rrp41,Rrp45) (Rrp43,Rrp46) (Rrp45,Rrp46)
+Contacts per optimal solution : 9
+Cost of optimal solution : 9
+Running time in seconds: 2.237427
+
+Optimal solution 6 :  (Dis3,Rrp41) (Mtr3,Rrp42) (Rrp4,Rrp42) (Rrp40,Rrp45) (Rrp41,Rrp42) (Rrp41,Rrp45) (Rrp43,Rrp45) (Rrp43,Rrp46) (Rrp45,Rrp46)
+Contacts per optimal solution : 9
+Cost of optimal solution : 9
+Running time in seconds: 2.272341
+
+Optimal solution 7 :  (Dis3,Rrp41) (Dis3,Rrp43) (Mtr3,Rrp42) (Rrp4,Rrp42) (Rrp40,Rrp45) (Rrp41,Rrp42) (Rrp41,Rrp45) (Rrp43,Rrp46) (Rrp45,Rrp46)
+Contacts per optimal solution : 9
+Cost of optimal solution : 9
+Running time in seconds: 2.177214
+
+Optimal solution 8 :  (Dis3,Rrp43) (Dis3,Rrp45) (Mtr3,Rrp42) (Rrp4,Rrp42) (Rrp40,Rrp45) (Rrp41,Rrp42) (Rrp41,Rrp45) (Rrp43,Rrp46) (Rrp45,Rrp46)
+Contacts per optimal solution : 9
+Cost of optimal solution : 9
+Running time in seconds: 1.977984
+
+Optimal solution 9 :  (Dis3,Rrp45) (Mtr3,Rrp42) (Mtr3,Rrp43) (Rrp4,Rrp42) (Rrp40,Rrp45) (Rrp41,Rrp42) (Rrp41,Rrp45) (Rrp43,Rrp46) (Rrp45,Rrp46)
+Contacts per optimal solution : 9
+Cost of optimal solution : 9
+Running time in seconds: 2.393626
+
+Optimal solution 10 :  (Dis3,Rrp41) (Mtr3,Rrp42) (Rrp4,Rrp42) (Rrp4,Rrp43) (Rrp40,Rrp45) (Rrp41,Rrp42) (Rrp41,Rrp45) (Rrp43,Rrp46) (Rrp45,Rrp46)
+Contacts per optimal solution : 9
+Cost of optimal solution : 9
+Running time in seconds: 2.120919
+
+Optimal solution 11 :  (Dis3,Rrp42) (Mtr3,Rrp42) (Mtr3,Rrp43) (Rrp4,Rrp41) (Rrp4,Rrp42) (Rrp40,Rrp45) (Rrp41,Rrp45) (Rrp43,Rrp46) (Rrp45,Rrp46)
+Contacts per optimal solution : 9
+Cost of optimal solution : 9
+Running time in seconds: 2.200548
+
+Optimal solution 12 :  (Dis3,Rrp45) (Mtr3,Rrp42) (Rrp4,Rrp42) (Rrp40,Rrp43) (Rrp40,Rrp45) (Rrp41,Rrp42) (Rrp41,Rrp45) (Rrp43,Rrp46) (Rrp45,Rrp46)
+Contacts per optimal solution : 9
+Cost of optimal solution : 9
+Running time in seconds: 2.508741
+
+Optimal solution 13 :  (Dis3,Rrp42) (Mtr3,Rrp42) (Rrp4,Rrp45) (Rrp40,Rrp45) (Rrp41,Rrp42) (Rrp41,Rrp45) (Rrp42,Rrp43) (Rrp43,Rrp46) (Rrp45,Rrp46)
+Contacts per optimal solution : 9
+Cost of optimal solution : 9
+Running time in seconds: 2.184141
+
+Optimal solution 14 :  (Dis3,Rrp41) (Mtr3,Rrp42) (Rrp4,Rrp41) (Rrp40,Rrp45) (Rrp41,Rrp42) (Rrp41,Rrp43) (Rrp41,Rrp45) (Rrp43,Rrp46) (Rrp45,Rrp46)
+Contacts per optimal solution : 9
+Cost of optimal solution : 9
+Running time in seconds: 2.427631
+
+Optimal solution 15 :  (Dis3,Rrp41) (Mtr3,Rrp42) (Rrp4,Rrp42) (Rrp40,Rrp45) (Rrp41,Rrp42) (Rrp41,Rrp45) (Rrp42,Rrp43) (Rrp43,Rrp46) (Rrp45,Rrp46)
+Contacts per optimal solution : 9
+Cost of optimal solution : 9
+Running time in seconds: 1.976839
+
+Optimal solution 16 :  (Dis3,Rrp42) (Mtr3,Rrp42) (Rrp4,Rrp42) (Rrp40,Rrp45) (Rrp41,Rrp42) (Rrp41,Rrp45) (Rrp42,Rrp43) (Rrp43,Rrp46) (Rrp45,Rrp46)
+Contacts per optimal solution : 9
+Cost of optimal solution : 9
+Running time in seconds: 2.383218
+
+Optimal solution 17 :  (Dis3,Rrp41) (Dis3,Rrp43) (Mtr3,Rrp42) (Rrp4,Rrp42) (Rrp40,Rrp45) (Rrp41,Rrp45) (Rrp42,Rrp45) (Rrp43,Rrp46) (Rrp45,Rrp46)
+Contacts per optimal solution : 9
+Cost of optimal solution : 9
+Running time in seconds: 2.301027
+
+Optimal solution 18 :  (Dis3,Rrp4) (Dis3,Rrp43) (Mtr3,Rrp42) (Rrp4,Rrp42) (Rrp40,Rrp45) (Rrp41,Rrp42) (Rrp41,Rrp45) (Rrp43,Rrp46) (Rrp45,Rrp46)
+Contacts per optimal solution : 9
+Cost of optimal solution : 9
+Running time in seconds: 1.857354
+
+Optimal solution 19 :  (Dis3,Rrp42) (Mtr3,Rrp42) (Rrp4,Rrp42) (Rrp40,Rrp45) (Rrp41,Rrp42) (Rrp41,Rrp43) (Rrp41,Rrp45) (Rrp43,Rrp46) (Rrp45,Rrp46)
+Contacts per optimal solution : 9
+Cost of optimal solution : 9
+Running time in seconds: 2.150025
+
+Optimal solution 20 :  (Dis3,Rrp41) (Mtr3,Rrp42) (Rrp4,Rrp42) (Rrp40,Rrp45) (Rrp41,Rrp42) (Rrp41,Rrp43) (Rrp41,Rrp45) (Rrp43,Rrp46) (Rrp45,Rrp46)
+Contacts per optimal solution : 9
+Cost of optimal solution : 9
+Running time in seconds: 2.248643
+
+Optimal solution 21 :  (Dis3,Rrp42) (Dis3,Rrp43) (Mtr3,Rrp42) (Rrp4,Rrp41) (Rrp4,Rrp42) (Rrp40,Rrp45) (Rrp41,Rrp45) (Rrp43,Rrp46) (Rrp45,Rrp46)
+Contacts per optimal solution : 9
+Cost of optimal solution : 9
+Running time in seconds: 2.071085
+
+Optimal solution 22 :  (Dis3,Rrp42) (Dis3,Rrp43) (Mtr3,Rrp42) (Rrp4,Rrp42) (Rrp40,Rrp45) (Rrp41,Rrp42) (Rrp41,Rrp45) (Rrp43,Rrp46) (Rrp45,Rrp46)
+Contacts per optimal solution : 9
+Cost of optimal solution : 9
+Running time in seconds: 2.292205
+
+Optimal solution 23 :  (Dis3,Rrp42) (Mtr3,Rrp42) (Rrp4,Rrp42) (Rrp40,Rrp43) (Rrp40,Rrp45) (Rrp41,Rrp42) (Rrp41,Rrp45) (Rrp43,Rrp46) (Rrp45,Rrp46)
+Contacts per optimal solution : 9
+Cost of optimal solution : 9
+Running time in seconds: 1.99543
+
+Optimal solution 24 :  (Dis3,Rrp42) (Mtr3,Rrp42) (Rrp4,Rrp41) (Rrp40,Rrp43) (Rrp40,Rrp45) (Rrp41,Rrp42) (Rrp41,Rrp45) (Rrp43,Rrp46) (Rrp45,Rrp46)
+Contacts per optimal solution : 9
+Cost of optimal solution : 9
+Running time in seconds: 2.638444
+
+Optimal solution 25 :  (Dis3,Rrp42) (Mtr3,Rrp42) (Rrp4,Rrp42) (Rrp40,Rrp45) (Rrp41,Rrp42) (Rrp41,Rrp45) (Rrp43,Rrp45) (Rrp43,Rrp46) (Rrp45,Rrp46)
+Contacts per optimal solution : 9
+Cost of optimal solution : 9
+Running time in seconds: 2.598807
+
+Optimal solution 26 :  (Dis3,Rrp42) (Mtr3,Rrp42) (Mtr3,Rrp43) (Rrp4,Rrp42) (Rrp40,Rrp45) (Rrp41,Rrp42) (Rrp41,Rrp45) (Rrp43,Rrp46) (Rrp45,Rrp46)
+Contacts per optimal solution : 9
+Cost of optimal solution : 9
+Running time in seconds: 2.470498
+
+Optimal solution 27 :  (Dis3,Rrp41) (Mtr3,Rrp42) (Mtr3,Rrp43) (Rrp4,Rrp42) (Rrp40,Rrp45) (Rrp41,Rrp42) (Rrp41,Rrp45) (Rrp43,Rrp46) (Rrp45,Rrp46)
+Contacts per optimal solution : 9
+Cost of optimal solution : 9
+Running time in seconds: 2.796619
+
+Optimal solution 28 :  (Dis3,Rrp42) (Mtr3,Rrp42) (Rrp4,Rrp43) (Rrp4,Rrp45) (Rrp40,Rrp45) (Rrp41,Rrp42) (Rrp41,Rrp45) (Rrp43,Rrp46) (Rrp45,Rrp46)
+Contacts per optimal solution : 9
+Cost of optimal solution : 9
+Running time in seconds: 2.192311
+
+Optimal solution 29 :  (Dis3,Rrp42) (Mtr3,Rrp42) (Rrp4,Rrp41) (Rrp4,Rrp42) (Rrp40,Rrp45) (Rrp41,Rrp45) (Rrp42,Rrp43) (Rrp43,Rrp46) (Rrp45,Rrp46)
+Contacts per optimal solution : 9
+Cost of optimal solution : 9
+Running time in seconds: 2.731064
+
+Optimal solution 30 :  (Dis3,Rrp42) (Mtr3,Rrp42) (Mtr3,Rrp43) (Rrp4,Rrp42) (Rrp4,Rrp45) (Rrp40,Rrp45) (Rrp41,Rrp45) (Rrp43,Rrp46) (Rrp45,Rrp46)
+Contacts per optimal solution : 9
+Cost of optimal solution : 9
+Running time in seconds: 2.432708
+
+Optimal solution 31 :  (Dis3,Rrp42) (Mtr3,Rrp42) (Rrp4,Rrp41) (Rrp40,Rrp45) (Rrp41,Rrp42) (Rrp41,Rrp43) (Rrp41,Rrp45) (Rrp43,Rrp46) (Rrp45,Rrp46)
+Contacts per optimal solution : 9
+Cost of optimal solution : 9
+Running time in seconds: 2.201716
+
+Optimal solution 32 :  (Dis3,Rrp42) (Mtr3,Rrp42) (Rrp4,Rrp45) (Rrp40,Rrp45) (Rrp41,Rrp42) (Rrp41,Rrp43) (Rrp41,Rrp45) (Rrp43,Rrp46) (Rrp45,Rrp46)
+Contacts per optimal solution : 9
+Cost of optimal solution : 9
+Running time in seconds: 2.427999
+
+Optimal solution 33 :  (Dis3,Rrp42) (Mtr3,Rrp42) (Rrp4,Rrp42) (Rrp4,Rrp43) (Rrp40,Rrp45) (Rrp41,Rrp42) (Rrp41,Rrp45) (Rrp43,Rrp46) (Rrp45,Rrp46)
+Contacts per optimal solution : 9
+Cost of optimal solution : 9
+Running time in seconds: 2.760521
+
+Optimal solution 34 :  (Dis3,Rrp42) (Mtr3,Rrp42) (Mtr3,Rrp43) (Rrp4,Rrp45) (Rrp40,Rrp45) (Rrp41,Rrp42) (Rrp41,Rrp45) (Rrp43,Rrp46) (Rrp45,Rrp46)
+Contacts per optimal solution : 9
+Cost of optimal solution : 9
+Running time in seconds: 2.700009
+
+Optimal solution 35 :  (Dis3,Rrp41) (Mtr3,Rrp42) (Rrp4,Rrp41) (Rrp40,Rrp43) (Rrp40,Rrp45) (Rrp41,Rrp42) (Rrp41,Rrp45) (Rrp43,Rrp46) (Rrp45,Rrp46)
+Contacts per optimal solution : 9
+Cost of optimal solution : 9
+Running time in seconds: 2.108044
+
+Optimal solution 36 :  (Dis3,Rrp42) (Mtr3,Rrp42) (Rrp4,Rrp41) (Rrp40,Rrp45) (Rrp41,Rrp42) (Rrp41,Rrp45) (Rrp42,Rrp43) (Rrp43,Rrp46) (Rrp45,Rrp46)
+Contacts per optimal solution : 9
+Cost of optimal solution : 9
+Running time in seconds: 2.84612
+
+Optimal solution 37 :  (Dis3,Rrp42) (Mtr3,Rrp42) (Rrp4,Rrp41) (Rrp40,Rrp45) (Rrp41,Rrp42) (Rrp41,Rrp45) (Rrp43,Rrp45) (Rrp43,Rrp46) (Rrp45,Rrp46)
+Contacts per optimal solution : 9
+Cost of optimal solution : 9
+Running time in seconds: 2.905216
+
+Optimal solution 38 :  (Dis3,Rrp42) (Mtr3,Rrp42) (Rrp4,Rrp45) (Rrp40,Rrp43) (Rrp40,Rrp45) (Rrp41,Rrp42) (Rrp41,Rrp45) (Rrp43,Rrp46) (Rrp45,Rrp46)
+Contacts per optimal solution : 9
+Cost of optimal solution : 9
+Running time in seconds: 2.679213
+
+Optimal solution 39 :  (Dis3,Rrp41) (Mtr3,Rrp42) (Rrp4,Rrp42) (Rrp40,Rrp45) (Rrp40,Rrp46) (Rrp41,Rrp45) (Rrp42,Rrp45) (Rrp43,Rrp45) (Rrp43,Rrp46)
+Contacts per optimal solution : 9
+Cost of optimal solution : 9
+Running time in seconds: 2.425399
+
+Optimal solution 40 :  (Dis3,Rrp42) (Dis3,Rrp43) (Mtr3,Rrp42) (Rrp4,Rrp45) (Rrp40,Rrp45) (Rrp41,Rrp42) (Rrp41,Rrp45) (Rrp43,Rrp46) (Rrp45,Rrp46)
+Contacts per optimal solution : 9
+Cost of optimal solution : 9
+Running time in seconds: 2.396131
+
+Optimal solution 41 :  (Dis3,Rrp41) (Mtr3,Rrp42) (Rrp4,Rrp41) (Rrp4,Rrp43) (Rrp40,Rrp45) (Rrp41,Rrp42) (Rrp41,Rrp45) (Rrp43,Rrp46) (Rrp45,Rrp46)
+Contacts per optimal solution : 9
+Cost of optimal solution : 9
+Running time in seconds: 2.70547
+
+Optimal solution 42 :  (Dis3,Rrp42) (Dis3,Rrp43) (Mtr3,Rrp42) (Rrp4,Rrp42) (Rrp40,Rrp45) (Rrp40,Rrp46) (Rrp41,Rrp42) (Rrp41,Rrp45) (Rrp43,Rrp46)
+Contacts per optimal solution : 9
+Cost of optimal solution : 9
+Running time in seconds: 2.651396
+
+Optimal solution 43 :  (Dis3,Rrp4) (Dis3,Rrp43) (Mtr3,Rrp42) (Rrp4,Rrp45) (Rrp40,Rrp45) (Rrp41,Rrp42) (Rrp41,Rrp45) (Rrp43,Rrp46) (Rrp45,Rrp46)
+Contacts per optimal solution : 9
+Cost of optimal solution : 9
+Running time in seconds: 2.370436
+
+Optimal solution 44 :  (Dis3,Rrp42) (Mtr3,Rrp42) (Rrp4,Rrp41) (Rrp4,Rrp43) (Rrp40,Rrp45) (Rrp41,Rrp42) (Rrp41,Rrp45) (Rrp43,Rrp46) (Rrp45,Rrp46)
+Contacts per optimal solution : 9
+Cost of optimal solution : 9
+Running time in seconds: 2.640981
+
+Optimal solution 45 :  (Dis3,Rrp41) (Mtr3,Rrp42) (Mtr3,Rrp43) (Rrp4,Rrp45) (Rrp40,Rrp45) (Rrp41,Rrp45) (Rrp42,Rrp45) (Rrp43,Rrp46) (Rrp45,Rrp46)
+Contacts per optimal solution : 9
+Cost of optimal solution : 9
+Running time in seconds: 2.590484
+
+Optimal solution 46 :  (Dis3,Rrp41) (Mtr3,Rrp42) (Rrp4,Rrp41) (Rrp40,Rrp45) (Rrp40,Rrp46) (Rrp41,Rrp43) (Rrp41,Rrp45) (Rrp42,Rrp45) (Rrp43,Rrp46)
+Contacts per optimal solution : 9
+Cost of optimal solution : 9
+Running time in seconds: 2.467452
+
+Optimal solution 47 :  (Dis3,Rrp42) (Mtr3,Rrp42) (Rrp4,Rrp41) (Rrp4,Rrp42) (Rrp40,Rrp45) (Rrp40,Rrp46) (Rrp41,Rrp45) (Rrp42,Rrp43) (Rrp43,Rrp46)
+Contacts per optimal solution : 9
+Cost of optimal solution : 9
+Running time in seconds: 2.243418
+
+Optimal solution 48 :  (Dis3,Rrp41) (Mtr3,Rrp42) (Rrp4,Rrp41) (Rrp40,Rrp45) (Rrp41,Rrp42) (Rrp41,Rrp45) (Rrp43,Rrp45) (Rrp43,Rrp46) (Rrp45,Rrp46)
+Contacts per optimal solution : 9
+Cost of optimal solution : 9
+Running time in seconds: 2.924446
+
+Optimal solution 49 :  (Dis3,Rrp42) (Mtr3,Rrp42) (Mtr3,Rrp43) (Rrp4,Rrp41) (Rrp40,Rrp45) (Rrp41,Rrp42) (Rrp41,Rrp45) (Rrp43,Rrp46) (Rrp45,Rrp46)
+Contacts per optimal solution : 9
+Cost of optimal solution : 9
+Running time in seconds: 2.624081
+
+Optimal solution 50 :  (Dis3,Rrp4) (Dis3,Rrp43) (Mtr3,Rrp42) (Rrp4,Rrp41) (Rrp40,Rrp45) (Rrp41,Rrp42) (Rrp41,Rrp45) (Rrp43,Rrp46) (Rrp45,Rrp46)
+Contacts per optimal solution : 9
+Cost of optimal solution : 9
+Running time in seconds: 2.65845
+
+Optimal solution 51 :  (Dis3,Rrp42) (Mtr3,Rrp42) (Rrp4,Rrp42) (Rrp40,Rrp45) (Rrp40,Rrp46) (Rrp41,Rrp42) (Rrp41,Rrp43) (Rrp41,Rrp45) (Rrp43,Rrp46)
+Contacts per optimal solution : 9
+Cost of optimal solution : 9
+Running time in seconds: 2.232658
+
+Optimal solution 52 :  (Dis3,Rrp43) (Dis3,Rrp45) (Mtr3,Rrp42) (Rrp4,Rrp42) (Rrp40,Rrp45) (Rrp40,Rrp46) (Rrp41,Rrp42) (Rrp41,Rrp45) (Rrp43,Rrp46)
+Contacts per optimal solution : 9
+Cost of optimal solution : 9
+Running time in seconds: 2.846264
+
+Optimal solution 53 :  (Dis3,Rrp42) (Mtr3,Rrp42) (Mtr3,Rrp43) (Rrp4,Rrp41) (Rrp4,Rrp42) (Rrp40,Rrp45) (Rrp40,Rrp46) (Rrp41,Rrp45) (Rrp43,Rrp46)
+Contacts per optimal solution : 9
+Cost of optimal solution : 9
+Running time in seconds: 2.603127
+
+Optimal solution 54 :  (Dis3,Rrp41) (Mtr3,Rrp42) (Rrp4,Rrp45) (Rrp40,Rrp43) (Rrp40,Rrp45) (Rrp41,Rrp42) (Rrp41,Rrp45) (Rrp43,Rrp46) (Rrp45,Rrp46)
+Contacts per optimal solution : 9
+Cost of optimal solution : 9
+Running time in seconds: 2.831868
+
+Optimal solution 55 :  (Dis3,Rrp42) (Mtr3,Rrp42) (Mtr3,Rrp43) (Rrp4,Rrp42) (Rrp4,Rrp45) (Rrp40,Rrp45) (Rrp40,Rrp46) (Rrp41,Rrp45) (Rrp43,Rrp46)
+Contacts per optimal solution : 9
+Cost of optimal solution : 9
+Running time in seconds: 2.299369
+
+Optimal solution 56 :  (Dis3,Rrp42) (Dis3,Rrp43) (Mtr3,Rrp42) (Rrp4,Rrp42) (Rrp4,Rrp45) (Rrp40,Rrp45) (Rrp40,Rrp46) (Rrp41,Rrp45) (Rrp43,Rrp46)
+Contacts per optimal solution : 9
+Cost of optimal solution : 9
+Running time in seconds: 2.367361
+
+Optimal solution 57 :  (Dis3,Rrp45) (Mtr3,Rrp42) (Rrp4,Rrp42) (Rrp40,Rrp45) (Rrp40,Rrp46) (Rrp41,Rrp42) (Rrp41,Rrp43) (Rrp41,Rrp45) (Rrp43,Rrp46)
+Contacts per optimal solution : 9
+Cost of optimal solution : 9
+Running time in seconds: 2.51301
+
+Optimal solution 58 :  (Dis3,Rrp41) (Mtr3,Rrp42) (Rrp4,Rrp42) (Rrp40,Rrp45) (Rrp41,Rrp43) (Rrp41,Rrp45) (Rrp42,Rrp45) (Rrp43,Rrp46) (Rrp45,Rrp46)
+Contacts per optimal solution : 9
+Cost of optimal solution : 9
+Running time in seconds: 2.749607
+
+Optimal solution 59 :  (Dis3,Rrp42) (Mtr3,Rrp42) (Rrp4,Rrp45) (Rrp40,Rrp45) (Rrp40,Rrp46) (Rrp41,Rrp42) (Rrp41,Rrp45) (Rrp42,Rrp43) (Rrp43,Rrp46)
+Contacts per optimal solution : 9
+Cost of optimal solution : 9
+Running time in seconds: 2.476168
+
+Optimal solution 60 :  (Dis3,Rrp41) (Dis3,Rrp43) (Mtr3,Rrp42) (Rrp4,Rrp45) (Rrp40,Rrp45) (Rrp41,Rrp45) (Rrp42,Rrp45) (Rrp43,Rrp46) (Rrp45,Rrp46)
+Contacts per optimal solution : 9
+Cost of optimal solution : 9
+Running time in seconds: 2.439641
+
+Optimal solution 61 :  (Dis3,Rrp4) (Dis3,Rrp43) (Mtr3,Rrp42) (Rrp4,Rrp42) (Rrp40,Rrp45) (Rrp40,Rrp46) (Rrp41,Rrp42) (Rrp41,Rrp45) (Rrp43,Rrp46)
+Contacts per optimal solution : 9
+Cost of optimal solution : 9
+Running time in seconds: 2.281565
+
+Optimal solution 62 :  (Dis3,Rrp42) (Mtr3,Rrp42) (Rrp4,Rrp42) (Rrp4,Rrp45) (Rrp40,Rrp45) (Rrp40,Rrp46) (Rrp41,Rrp45) (Rrp42,Rrp43) (Rrp43,Rrp46)
+Contacts per optimal solution : 9
+Cost of optimal solution : 9
+Running time in seconds: 2.556955
+
+Optimal solution 63 :  (Dis3,Rrp41) (Mtr3,Rrp42) (Rrp4,Rrp41) (Rrp4,Rrp43) (Rrp40,Rrp45) (Rrp40,Rrp46) (Rrp41,Rrp45) (Rrp42,Rrp45) (Rrp43,Rrp46)
+Contacts per optimal solution : 9
+Cost of optimal solution : 9
+Running time in seconds: 2.348052
+
+Optimal solution 64 :  (Dis3,Rrp41) (Dis3,Rrp43) (Mtr3,Rrp42) (Rrp4,Rrp41) (Rrp40,Rrp45) (Rrp41,Rrp42) (Rrp41,Rrp45) (Rrp43,Rrp46) (Rrp45,Rrp46)
+Contacts per optimal solution : 9
+Cost of optimal solution : 9
+Running time in seconds: 2.527615
+
+Optimal solution 65 :  (Dis3,Rrp41) (Mtr3,Rrp42) (Mtr3,Rrp43) (Rrp4,Rrp41) (Rrp40,Rrp45) (Rrp41,Rrp42) (Rrp41,Rrp45) (Rrp43,Rrp46) (Rrp45,Rrp46)
+Contacts per optimal solution : 9
+Cost of optimal solution : 9
+Running time in seconds: 2.724042
+
+Optimal solution 66 :  (Dis3,Rrp45) (Mtr3,Rrp42) (Rrp4,Rrp42) (Rrp40,Rrp45) (Rrp40,Rrp46) (Rrp41,Rrp42) (Rrp41,Rrp45) (Rrp42,Rrp43) (Rrp43,Rrp46)
+Contacts per optimal solution : 9
+Cost of optimal solution : 9
+Running time in seconds: 2.472565
+
+Optimal solution 67 :  (Dis3,Rrp45) (Mtr3,Rrp42) (Rrp4,Rrp42) (Rrp40,Rrp45) (Rrp40,Rrp46) (Rrp41,Rrp42) (Rrp41,Rrp45) (Rrp43,Rrp45) (Rrp43,Rrp46)
+Contacts per optimal solution : 9
+Cost of optimal solution : 9
+Running time in seconds: 1.882822
+
+Optimal solution 68 :  (Dis3,Rrp45) (Mtr3,Rrp42) (Rrp4,Rrp42) (Rrp40,Rrp43) (Rrp40,Rrp45) (Rrp41,Rrp45) (Rrp42,Rrp45) (Rrp43,Rrp46) (Rrp45,Rrp46)
+Contacts per optimal solution : 9
+Cost of optimal solution : 9
+Running time in seconds: 2.342697
+
+Optimal solution 69 :  (Dis3,Rrp42) (Dis3,Rrp43) (Mtr3,Rrp42) (Rrp4,Rrp41) (Rrp40,Rrp45) (Rrp41,Rrp42) (Rrp41,Rrp45) (Rrp43,Rrp46) (Rrp45,Rrp46)
+Contacts per optimal solution : 9
+Cost of optimal solution : 9
+Running time in seconds: 2.51758
+
+Optimal solution 70 :  (Dis3,Rrp42) (Mtr3,Rrp42) (Rrp4,Rrp42) (Rrp40,Rrp43) (Rrp40,Rrp45) (Rrp41,Rrp45) (Rrp42,Rrp45) (Rrp43,Rrp46) (Rrp45,Rrp46)
+Contacts per optimal solution : 9
+Cost of optimal solution : 9
+Running time in seconds: 2.714401
+
+Optimal solution 71 :  (Dis3,Rrp41) (Mtr3,Rrp42) (Rrp4,Rrp45) (Rrp40,Rrp45) (Rrp41,Rrp42) (Rrp41,Rrp43) (Rrp41,Rrp45) (Rrp43,Rrp46) (Rrp45,Rrp46)
+Contacts per optimal solution : 9
+Cost of optimal solution : 9
+Running time in seconds: 2.41767
+
+Optimal solution 72 :  (Dis3,Rrp41) (Mtr3,Rrp42) (Rrp4,Rrp45) (Rrp40,Rrp45) (Rrp41,Rrp42) (Rrp41,Rrp45) (Rrp42,Rrp43) (Rrp43,Rrp46) (Rrp45,Rrp46)
+Contacts per optimal solution : 9
+Cost of optimal solution : 9
+Running time in seconds: 2.775415
+
+Optimal solution 73 :  (Dis3,Rrp42) (Dis3,Rrp43) (Mtr3,Rrp42) (Rrp4,Rrp41) (Rrp40,Rrp45) (Rrp40,Rrp46) (Rrp41,Rrp45) (Rrp42,Rrp45) (Rrp43,Rrp46)
+Contacts per optimal solution : 9
+Cost of optimal solution : 9
+Running time in seconds: 2.410363
+
+Optimal solution 74 :  (Dis3,Rrp42) (Mtr3,Rrp42) (Rrp4,Rrp45) (Rrp40,Rrp45) (Rrp41,Rrp43) (Rrp41,Rrp45) (Rrp42,Rrp45) (Rrp43,Rrp46) (Rrp45,Rrp46)
+Contacts per optimal solution : 9
+Cost of optimal solution : 9
+Running time in seconds: 2.178738
+
+Optimal solution 75 :  (Dis3,Rrp45) (Mtr3,Rrp42) (Rrp4,Rrp42) (Rrp40,Rrp45) (Rrp40,Rrp46) (Rrp41,Rrp43) (Rrp41,Rrp45) (Rrp42,Rrp45) (Rrp43,Rrp46)
+Contacts per optimal solution : 9
+Cost of optimal solution : 9
+Running time in seconds: 2.673169
+
+Optimal solution 76 :  (Dis3,Rrp42) (Mtr3,Rrp42) (Rrp4,Rrp42) (Rrp40,Rrp45) (Rrp40,Rrp46) (Rrp41,Rrp45) (Rrp42,Rrp45) (Rrp43,Rrp45) (Rrp43,Rrp46)
+Contacts per optimal solution : 9
+Cost of optimal solution : 9
+Running time in seconds: 2.3829
+
+Optimal solution 77 :  (Dis3,Rrp42) (Mtr3,Rrp42) (Rrp4,Rrp41) (Rrp40,Rrp45) (Rrp40,Rrp46) (Rrp41,Rrp45) (Rrp42,Rrp43) (Rrp42,Rrp45) (Rrp43,Rrp46)
+Contacts per optimal solution : 9
+Cost of optimal solution : 9
+Running time in seconds: 2.656121
+
+Optimal solution 78 :  (Dis3,Rrp45) (Mtr3,Rrp42) (Rrp4,Rrp42) (Rrp4,Rrp43) (Rrp40,Rrp45) (Rrp40,Rrp46) (Rrp41,Rrp42) (Rrp41,Rrp45) (Rrp43,Rrp46)
+Contacts per optimal solution : 9
+Cost of optimal solution : 9
+Running time in seconds: 2.41555
+
+Optimal solution 79 :  (Dis3,Rrp45) (Mtr3,Rrp42) (Mtr3,Rrp43) (Rrp4,Rrp41) (Rrp4,Rrp42) (Rrp40,Rrp45) (Rrp41,Rrp45) (Rrp43,Rrp46) (Rrp45,Rrp46)
+Contacts per optimal solution : 9
+Cost of optimal solution : 9
+Running time in seconds: 2.489966
+
+Optimal solution 80 :  (Dis3,Rrp42) (Mtr3,Rrp42) (Rrp4,Rrp45) (Rrp40,Rrp45) (Rrp41,Rrp42) (Rrp41,Rrp45) (Rrp43,Rrp45) (Rrp43,Rrp46) (Rrp45,Rrp46)
+Contacts per optimal solution : 9
+Cost of optimal solution : 9
+Running time in seconds: 2.454935
+
+Optimal solution 81 :  (Dis3,Rrp42) (Mtr3,Rrp42) (Rrp4,Rrp42) (Rrp4,Rrp43) (Rrp40,Rrp45) (Rrp41,Rrp45) (Rrp42,Rrp45) (Rrp43,Rrp46) (Rrp45,Rrp46)
+Contacts per optimal solution : 9
+Cost of optimal solution : 9
+Running time in seconds: 1.945763
+
+Optimal solution 82 :  (Dis3,Rrp45) (Mtr3,Rrp42) (Rrp4,Rrp41) (Rrp4,Rrp43) (Rrp40,Rrp45) (Rrp40,Rrp46) (Rrp41,Rrp42) (Rrp41,Rrp45) (Rrp43,Rrp46)
+Contacts per optimal solution : 9
+Cost of optimal solution : 9
+Running time in seconds: 2.463951
+
+Optimal solution 83 :  (Dis3,Rrp41) (Dis3,Rrp43) (Mtr3,Rrp42) (Rrp4,Rrp42) (Rrp40,Rrp45) (Rrp40,Rrp46) (Rrp41,Rrp45) (Rrp42,Rrp45) (Rrp43,Rrp46)
+Contacts per optimal solution : 9
+Cost of optimal solution : 9
+Running time in seconds: 2.423032
+
+Optimal solution 84 :  (Dis3,Rrp42) (Dis3,Rrp43) (Mtr3,Rrp42) (Rrp4,Rrp42) (Rrp4,Rrp45) (Rrp40,Rrp45) (Rrp41,Rrp45) (Rrp43,Rrp46) (Rrp45,Rrp46)
+Contacts per optimal solution : 9
+Cost of optimal solution : 9
+Running time in seconds: 2.340298
+
+Optimal solution 85 :  (Dis3,Rrp42) (Mtr3,Rrp42) (Rrp4,Rrp45) (Rrp40,Rrp45) (Rrp40,Rrp46) (Rrp41,Rrp43) (Rrp41,Rrp45) (Rrp42,Rrp45) (Rrp43,Rrp46)
+Contacts per optimal solution : 9
+Cost of optimal solution : 9
+Running time in seconds: 2.333045
+
+Optimal solution 86 :  (Dis3,Rrp42) (Mtr3,Rrp42) (Mtr3,Rrp43) (Rrp4,Rrp45) (Rrp40,Rrp45) (Rrp40,Rrp46) (Rrp41,Rrp42) (Rrp41,Rrp45) (Rrp43,Rrp46)
+Contacts per optimal solution : 9
+Cost of optimal solution : 9
+Running time in seconds: 2.345098
+
+Optimal solution 87 :  (Dis3,Rrp42) (Dis3,Rrp43) (Mtr3,Rrp42) (Rrp4,Rrp42) (Rrp40,Rrp45) (Rrp40,Rrp46) (Rrp41,Rrp45) (Rrp42,Rrp45) (Rrp43,Rrp46)
+Contacts per optimal solution : 9
+Cost of optimal solution : 9
+Running time in seconds: 2.264527
+
+Optimal solution 88 :  (Dis3,Rrp4) (Dis3,Rrp43) (Mtr3,Rrp42) (Rrp4,Rrp42) (Rrp40,Rrp45) (Rrp41,Rrp45) (Rrp42,Rrp45) (Rrp43,Rrp46) (Rrp45,Rrp46)
+Contacts per optimal solution : 9
+Cost of optimal solution : 9
+Running time in seconds: 2.334433
+
+Optimal solution 89 :  (Dis3,Rrp41) (Mtr3,Rrp42) (Rrp4,Rrp43) (Rrp4,Rrp45) (Rrp40,Rrp45) (Rrp41,Rrp45) (Rrp42,Rrp45) (Rrp43,Rrp46) (Rrp45,Rrp46)
+Contacts per optimal solution : 9
+Cost of optimal solution : 9
+Running time in seconds: 2.513611
+
+Optimal solution 90 :  (Dis3,Rrp42) (Mtr3,Rrp42) (Rrp4,Rrp45) (Rrp40,Rrp45) (Rrp40,Rrp46) (Rrp41,Rrp45) (Rrp42,Rrp45) (Rrp43,Rrp45) (Rrp43,Rrp46)
+Contacts per optimal solution : 9
+Cost of optimal solution : 9
+Running time in seconds: 2.284006
+
+Optimal solution 91 :  (Dis3,Rrp41) (Mtr3,Rrp42) (Rrp4,Rrp42) (Rrp40,Rrp45) (Rrp40,Rrp46) (Rrp41,Rrp42) (Rrp41,Rrp43) (Rrp41,Rrp45) (Rrp43,Rrp46)
+Contacts per optimal solution : 9
+Cost of optimal solution : 9
+Running time in seconds: 2.231714
+
+Optimal solution 92 :  (Dis3,Rrp4) (Dis3,Rrp43) (Mtr3,Rrp42) (Rrp4,Rrp42) (Rrp40,Rrp45) (Rrp40,Rrp46) (Rrp41,Rrp45) (Rrp42,Rrp45) (Rrp43,Rrp46)
+Contacts per optimal solution : 9
+Cost of optimal solution : 9
+Running time in seconds: 2.254893
+
+Optimal solution 93 :  (Dis3,Rrp42) (Mtr3,Rrp42) (Rrp4,Rrp42) (Rrp40,Rrp45) (Rrp40,Rrp46) (Rrp41,Rrp42) (Rrp41,Rrp45) (Rrp42,Rrp43) (Rrp43,Rrp46)
+Contacts per optimal solution : 9
+Cost of optimal solution : 9
+Running time in seconds: 2.497908
+
+Optimal solution 94 :  (Dis3,Rrp45) (Mtr3,Rrp42) (Rrp4,Rrp42) (Rrp40,Rrp45) (Rrp41,Rrp43) (Rrp41,Rrp45) (Rrp42,Rrp45) (Rrp43,Rrp46) (Rrp45,Rrp46)
+Contacts per optimal solution : 9
+Cost of optimal solution : 9
+Running time in seconds: 2.528426
+
+Optimal solution 95 :  (Dis3,Rrp45) (Mtr3,Rrp42) (Rrp4,Rrp42) (Rrp4,Rrp43) (Rrp40,Rrp45) (Rrp40,Rrp46) (Rrp41,Rrp45) (Rrp42,Rrp45) (Rrp43,Rrp46)
+Contacts per optimal solution : 9
+Cost of optimal solution : 9
+Running time in seconds: 2.011682
+
+Optimal solution 96 :  (Dis3,Rrp42) (Mtr3,Rrp42) (Rrp4,Rrp42) (Rrp4,Rrp45) (Rrp40,Rrp45) (Rrp41,Rrp45) (Rrp42,Rrp43) (Rrp43,Rrp46) (Rrp45,Rrp46)
+Contacts per optimal solution : 9
+Cost of optimal solution : 9
+Running time in seconds: 2.343815
+
+Optimal solution 97 :  (Dis3,Rrp41) (Mtr3,Rrp42) (Mtr3,Rrp43) (Rrp4,Rrp42) (Rrp40,Rrp45) (Rrp40,Rrp46) (Rrp41,Rrp42) (Rrp41,Rrp45) (Rrp43,Rrp46)
+Contacts per optimal solution : 9
+Cost of optimal solution : 9
+Running time in seconds: 2.861866
+
+Optimal solution 98 :  (Dis3,Rrp41) (Mtr3,Rrp42) (Rrp4,Rrp42) (Rrp4,Rrp43) (Rrp40,Rrp45) (Rrp40,Rrp46) (Rrp41,Rrp42) (Rrp41,Rrp45) (Rrp43,Rrp46)
+Contacts per optimal solution : 9
+Cost of optimal solution : 9
+Running time in seconds: 1.863093
+
+Optimal solution 99 :  (Dis3,Rrp42) (Mtr3,Rrp42) (Mtr3,Rrp43) (Rrp4,Rrp42) (Rrp40,Rrp45) (Rrp40,Rrp46) (Rrp41,Rrp42) (Rrp41,Rrp45) (Rrp43,Rrp46)
+Contacts per optimal solution : 9
+Cost of optimal solution : 9
+Running time in seconds: 2.253247
+
+Optimal solution 100 :  (Dis3,Rrp42) (Mtr3,Rrp42) (Rrp4,Rrp42) (Rrp4,Rrp43) (Rrp40,Rrp45) (Rrp40,Rrp46) (Rrp41,Rrp42) (Rrp41,Rrp45) (Rrp43,Rrp46)
+Contacts per optimal solution : 9
+Cost of optimal solution : 9
+Running time in seconds: 2.651465
+
+Optimal solution 101 :  (Dis3,Rrp41) (Mtr3,Rrp42) (Rrp4,Rrp43) (Rrp4,Rrp45) (Rrp40,Rrp45) (Rrp41,Rrp42) (Rrp41,Rrp45) (Rrp43,Rrp46) (Rrp45,Rrp46)
+Contacts per optimal solution : 9
+Cost of optimal solution : 9
+Running time in seconds: 3.041988
+
+Optimal solution 102 :  (Dis3,Rrp42) (Dis3,Rrp43) (Mtr3,Rrp42) (Rrp4,Rrp45) (Rrp40,Rrp45) (Rrp41,Rrp45) (Rrp42,Rrp45) (Rrp43,Rrp46) (Rrp45,Rrp46)
+Contacts per optimal solution : 9
+Cost of optimal solution : 9
+Running time in seconds: 2.474059
+
+Optimal solution 103 :  (Dis3,Rrp41) (Mtr3,Rrp42) (Rrp4,Rrp42) (Rrp40,Rrp45) (Rrp41,Rrp45) (Rrp42,Rrp45) (Rrp43,Rrp45) (Rrp43,Rrp46) (Rrp45,Rrp46)
+Contacts per optimal solution : 9
+Cost of optimal solution : 9
+Running time in seconds: 2.280464
+
+Optimal solution 104 :  (Dis3,Rrp42) (Mtr3,Rrp42) (Rrp4,Rrp45) (Rrp40,Rrp45) (Rrp40,Rrp46) (Rrp41,Rrp42) (Rrp41,Rrp43) (Rrp41,Rrp45) (Rrp43,Rrp46)
+Contacts per optimal solution : 9
+Cost of optimal solution : 9
+Running time in seconds: 2.464083
+
+Optimal solution 105 :  (Dis3,Rrp45) (Mtr3,Rrp42) (Mtr3,Rrp43) (Rrp4,Rrp42) (Rrp40,Rrp45) (Rrp40,Rrp46) (Rrp41,Rrp42) (Rrp41,Rrp45) (Rrp43,Rrp46)
+Contacts per optimal solution : 9
+Cost of optimal solution : 9
+Running time in seconds: 2.310349
+
+Optimal solution 106 :  (Dis3,Rrp41) (Mtr3,Rrp42) (Rrp4,Rrp45) (Rrp40,Rrp45) (Rrp41,Rrp43) (Rrp41,Rrp45) (Rrp42,Rrp45) (Rrp43,Rrp46) (Rrp45,Rrp46)
+Contacts per optimal solution : 9
+Cost of optimal solution : 9
+Running time in seconds: 2.506885
+
+Optimal solution 107 :  (Dis3,Rrp42) (Mtr3,Rrp42) (Rrp4,Rrp42) (Rrp40,Rrp45) (Rrp40,Rrp46) (Rrp41,Rrp42) (Rrp41,Rrp45) (Rrp43,Rrp45) (Rrp43,Rrp46)
+Contacts per optimal solution : 9
+Cost of optimal solution : 9
+Running time in seconds: 2.610216
+
+Optimal solution 108 :  (Dis3,Rrp42) (Mtr3,Rrp42) (Mtr3,Rrp43) (Rrp4,Rrp45) (Rrp40,Rrp45) (Rrp40,Rrp46) (Rrp41,Rrp45) (Rrp42,Rrp45) (Rrp43,Rrp46)
+Contacts per optimal solution : 9
+Cost of optimal solution : 9
+Running time in seconds: 2.590601
+
+Optimal solution 109 :  (Dis3,Rrp41) (Dis3,Rrp43) (Mtr3,Rrp42) (Rrp4,Rrp45) (Rrp40,Rrp45) (Rrp41,Rrp42) (Rrp41,Rrp45) (Rrp43,Rrp46) (Rrp45,Rrp46)
+Contacts per optimal solution : 9
+Cost of optimal solution : 9
+Running time in seconds: 2.495835
+
+Optimal solution 110 :  (Dis3,Rrp41) (Mtr3,Rrp42) (Rrp4,Rrp42) (Rrp40,Rrp45) (Rrp40,Rrp46) (Rrp41,Rrp43) (Rrp41,Rrp45) (Rrp42,Rrp45) (Rrp43,Rrp46)
+Contacts per optimal solution : 9
+Cost of optimal solution : 9
+Running time in seconds: 2.726861
+
+Optimal solution 111 :  (Dis3,Rrp42) (Mtr3,Rrp42) (Rrp4,Rrp41) (Rrp40,Rrp45) (Rrp40,Rrp46) (Rrp41,Rrp43) (Rrp41,Rrp45) (Rrp42,Rrp45) (Rrp43,Rrp46)
+Contacts per optimal solution : 9
+Cost of optimal solution : 9
+Running time in seconds: 2.559739
+
+Optimal solution 112 :  (Dis3,Rrp45) (Mtr3,Rrp42) (Mtr3,Rrp43) (Rrp4,Rrp42) (Rrp40,Rrp45) (Rrp40,Rrp46) (Rrp41,Rrp45) (Rrp42,Rrp45) (Rrp43,Rrp46)
+Contacts per optimal solution : 9
+Cost of optimal solution : 9
+Running time in seconds: 2.720141
+
+Optimal solution 113 :  (Dis3,Rrp42) (Mtr3,Rrp42) (Rrp4,Rrp43) (Rrp4,Rrp45) (Rrp40,Rrp45) (Rrp40,Rrp46) (Rrp41,Rrp42) (Rrp41,Rrp45) (Rrp43,Rrp46)
+Contacts per optimal solution : 9
+Cost of optimal solution : 9
+Running time in seconds: 2.19676
+
+Optimal solution 114 :  (Dis3,Rrp41) (Mtr3,Rrp42) (Rrp4,Rrp45) (Rrp40,Rrp45) (Rrp41,Rrp45) (Rrp42,Rrp43) (Rrp42,Rrp45) (Rrp43,Rrp46) (Rrp45,Rrp46)
+Contacts per optimal solution : 9
+Cost of optimal solution : 9
+Running time in seconds: 2.317651
+
+Optimal solution 115 :  (Dis3,Rrp41) (Mtr3,Rrp42) (Rrp4,Rrp45) (Rrp40,Rrp45) (Rrp41,Rrp45) (Rrp42,Rrp45) (Rrp43,Rrp45) (Rrp43,Rrp46) (Rrp45,Rrp46)
+Contacts per optimal solution : 9
+Cost of optimal solution : 9
+Running time in seconds: 2.803396
+
+Optimal solution 116 :  (Dis3,Rrp42) (Mtr3,Rrp42) (Mtr3,Rrp43) (Rrp4,Rrp42) (Rrp40,Rrp45) (Rrp41,Rrp45) (Rrp42,Rrp45) (Rrp43,Rrp46) (Rrp45,Rrp46)
+Contacts per optimal solution : 9
+Cost of optimal solution : 9
+Running time in seconds: 2.060198
+
+Optimal solution 117 :  (Dis3,Rrp42) (Mtr3,Rrp42) (Mtr3,Rrp43) (Rrp4,Rrp41) (Rrp40,Rrp45) (Rrp40,Rrp46) (Rrp41,Rrp45) (Rrp42,Rrp45) (Rrp43,Rrp46)
+Contacts per optimal solution : 9
+Cost of optimal solution : 9
+Running time in seconds: 2.573685
+
+Optimal solution 118 :  (Dis3,Rrp42) (Dis3,Rrp43) (Mtr3,Rrp42) (Rrp4,Rrp45) (Rrp40,Rrp45) (Rrp40,Rrp46) (Rrp41,Rrp42) (Rrp41,Rrp45) (Rrp43,Rrp46)
+Contacts per optimal solution : 9
+Cost of optimal solution : 9
+Running time in seconds: 2.582689
+
+Optimal solution 119 :  (Dis3,Rrp42) (Mtr3,Rrp42) (Rrp4,Rrp45) (Rrp40,Rrp45) (Rrp40,Rrp46) (Rrp41,Rrp42) (Rrp41,Rrp45) (Rrp43,Rrp45) (Rrp43,Rrp46)
+Contacts per optimal solution : 9
+Cost of optimal solution : 9
+Running time in seconds: 2.135272
+
+Optimal solution 120 :  (Dis3,Rrp41) (Mtr3,Rrp42) (Mtr3,Rrp43) (Rrp4,Rrp42) (Rrp40,Rrp45) (Rrp40,Rrp46) (Rrp41,Rrp45) (Rrp42,Rrp45) (Rrp43,Rrp46)
+Contacts per optimal solution : 9
+Cost of optimal solution : 9
+Running time in seconds: 2.430746
+
+Optimal solution 121 :  (Dis3,Rrp41) (Dis3,Rrp43) (Mtr3,Rrp42) (Rrp4,Rrp42) (Rrp40,Rrp45) (Rrp40,Rrp46) (Rrp41,Rrp42) (Rrp41,Rrp45) (Rrp43,Rrp46)
+Contacts per optimal solution : 9
+Cost of optimal solution : 9
+Running time in seconds: 2.353477
+
+Optimal solution 122 :  (Dis3,Rrp4) (Dis3,Rrp43) (Mtr3,Rrp42) (Rrp4,Rrp41) (Rrp40,Rrp45) (Rrp40,Rrp46) (Rrp41,Rrp42) (Rrp41,Rrp45) (Rrp43,Rrp46)
+Contacts per optimal solution : 9
+Cost of optimal solution : 9
+Running time in seconds: 2.487369
+
+Optimal solution 123 :  (Dis3,Rrp41) (Mtr3,Rrp42) (Rrp4,Rrp42) (Rrp4,Rrp43) (Rrp40,Rrp45) (Rrp40,Rrp46) (Rrp41,Rrp45) (Rrp42,Rrp45) (Rrp43,Rrp46)
+Contacts per optimal solution : 9
+Cost of optimal solution : 9
+Running time in seconds: 2.394959
+
+Optimal solution 124 :  (Dis3,Rrp42) (Mtr3,Rrp42) (Rrp4,Rrp42) (Rrp40,Rrp45) (Rrp41,Rrp45) (Rrp42,Rrp45) (Rrp43,Rrp45) (Rrp43,Rrp46) (Rrp45,Rrp46)
+Contacts per optimal solution : 9
+Cost of optimal solution : 9
+Running time in seconds: 2.572019
+
+Optimal solution 125 :  (Dis3,Rrp42) (Dis3,Rrp43) (Mtr3,Rrp42) (Rrp4,Rrp41) (Rrp4,Rrp42) (Rrp40,Rrp45) (Rrp40,Rrp46) (Rrp41,Rrp45) (Rrp43,Rrp46)
+Contacts per optimal solution : 9
+Cost of optimal solution : 9
+Running time in seconds: 2.656039
+
+Optimal solution 126 :  (Dis3,Rrp42) (Mtr3,Rrp42) (Rrp4,Rrp42) (Rrp40,Rrp45) (Rrp41,Rrp45) (Rrp42,Rrp43) (Rrp42,Rrp45) (Rrp43,Rrp46) (Rrp45,Rrp46)
+Contacts per optimal solution : 9
+Cost of optimal solution : 9
+Running time in seconds: 2.873741
+
+Optimal solution 127 :  (Dis3,Rrp41) (Mtr3,Rrp42) (Rrp4,Rrp41) (Rrp4,Rrp43) (Rrp40,Rrp45) (Rrp40,Rrp46) (Rrp41,Rrp42) (Rrp41,Rrp45) (Rrp43,Rrp46)
+Contacts per optimal solution : 9
+Cost of optimal solution : 9
+Running time in seconds: 2.665219
+
+Optimal solution 128 :  (Dis3,Rrp41) (Dis3,Rrp43) (Mtr3,Rrp42) (Rrp4,Rrp41) (Rrp40,Rrp45) (Rrp40,Rrp46) (Rrp41,Rrp45) (Rrp42,Rrp45) (Rrp43,Rrp46)
+Contacts per optimal solution : 9
+Cost of optimal solution : 9
+Running time in seconds: 2.41811
+
+Optimal solution 129 :  (Dis3,Rrp42) (Mtr3,Rrp42) (Rrp4,Rrp41) (Rrp4,Rrp43) (Rrp40,Rrp45) (Rrp40,Rrp46) (Rrp41,Rrp42) (Rrp41,Rrp45) (Rrp43,Rrp46)
+Contacts per optimal solution : 9
+Cost of optimal solution : 9
+Running time in seconds: 2.618176
+
+Optimal solution 130 :  (Dis3,Rrp42) (Mtr3,Rrp42) (Rrp4,Rrp41) (Rrp4,Rrp43) (Rrp40,Rrp45) (Rrp40,Rrp46) (Rrp41,Rrp45) (Rrp42,Rrp45) (Rrp43,Rrp46)
+Contacts per optimal solution : 9
+Cost of optimal solution : 9
+Running time in seconds: 2.396086
+
+Optimal solution 131 :  (Dis3,Rrp41) (Mtr3,Rrp42) (Rrp4,Rrp42) (Rrp40,Rrp45) (Rrp40,Rrp46) (Rrp41,Rrp42) (Rrp41,Rrp45) (Rrp42,Rrp43) (Rrp43,Rrp46)
+Contacts per optimal solution : 9
+Cost of optimal solution : 9
+Running time in seconds: 2.275984
+
+Optimal solution 132 :  (Dis3,Rrp45) (Mtr3,Rrp42) (Rrp4,Rrp41) (Rrp40,Rrp45) (Rrp41,Rrp42) (Rrp41,Rrp43) (Rrp41,Rrp45) (Rrp43,Rrp46) (Rrp45,Rrp46)
+Contacts per optimal solution : 9
+Cost of optimal solution : 9
+Running time in seconds: 2.556761
+
+Optimal solution 133 :  (Dis3,Rrp41) (Mtr3,Rrp42) (Rrp4,Rrp41) (Rrp40,Rrp45) (Rrp41,Rrp42) (Rrp41,Rrp45) (Rrp42,Rrp43) (Rrp43,Rrp46) (Rrp45,Rrp46)
+Contacts per optimal solution : 9
+Cost of optimal solution : 9
+Running time in seconds: 2.728569
+
+Optimal solution 134 :  (Dis3,Rrp45) (Mtr3,Rrp42) (Rrp4,Rrp45) (Rrp40,Rrp45) (Rrp40,Rrp46) (Rrp41,Rrp42) (Rrp41,Rrp45) (Rrp42,Rrp43) (Rrp43,Rrp46)
+Contacts per optimal solution : 9
+Cost of optimal solution : 9
+Running time in seconds: 2.904202
+
+Optimal solution 135 :  (Dis3,Rrp41) (Mtr3,Rrp42) (Rrp4,Rrp42) (Rrp40,Rrp45) (Rrp40,Rrp46) (Rrp41,Rrp42) (Rrp41,Rrp45) (Rrp43,Rrp45) (Rrp43,Rrp46)
+Contacts per optimal solution : 9
+Cost of optimal solution : 9
+Running time in seconds: 2.329081
+
+Optimal solution 136 :  (Dis3,Rrp45) (Mtr3,Rrp42) (Mtr3,Rrp43) (Rrp4,Rrp41) (Rrp4,Rrp42) (Rrp40,Rrp45) (Rrp40,Rrp46) (Rrp41,Rrp45) (Rrp43,Rrp46)
+Contacts per optimal solution : 9
+Cost of optimal solution : 9
+Running time in seconds: 2.338753
+
+Optimal solution 137 :  (Dis3,Rrp41) (Mtr3,Rrp42) (Mtr3,Rrp43) (Rrp4,Rrp45) (Rrp40,Rrp45) (Rrp41,Rrp42) (Rrp41,Rrp45) (Rrp43,Rrp46) (Rrp45,Rrp46)
+Contacts per optimal solution : 9
+Cost of optimal solution : 9
+Running time in seconds: 2.524285
+
+Optimal solution 138 :  (Dis3,Rrp41) (Mtr3,Rrp42) (Rrp4,Rrp41) (Rrp40,Rrp45) (Rrp40,Rrp46) (Rrp41,Rrp45) (Rrp42,Rrp45) (Rrp43,Rrp45) (Rrp43,Rrp46)
+Contacts per optimal solution : 9
+Cost of optimal solution : 9
+Running time in seconds: 2.739629
+
+Optimal solution 139 :  (Dis3,Rrp42) (Mtr3,Rrp42) (Rrp4,Rrp41) (Rrp40,Rrp45) (Rrp40,Rrp46) (Rrp41,Rrp45) (Rrp42,Rrp45) (Rrp43,Rrp45) (Rrp43,Rrp46)
+Contacts per optimal solution : 9
+Cost of optimal solution : 9
+Running time in seconds: 2.637063
+
+Optimal solution 140 :  (Dis3,Rrp45) (Mtr3,Rrp42) (Rrp4,Rrp41) (Rrp4,Rrp42) (Rrp40,Rrp45) (Rrp40,Rrp46) (Rrp41,Rrp45) (Rrp42,Rrp43) (Rrp43,Rrp46)
+Contacts per optimal solution : 9
+Cost of optimal solution : 9
+Running time in seconds: 2.473045
+
+Optimal solution 141 :  (Dis3,Rrp42) (Mtr3,Rrp42) (Rrp4,Rrp45) (Rrp40,Rrp45) (Rrp41,Rrp45) (Rrp42,Rrp43) (Rrp42,Rrp45) (Rrp43,Rrp46) (Rrp45,Rrp46)
+Contacts per optimal solution : 9
+Cost of optimal solution : 9
+Running time in seconds: 2.292893
+
+Optimal solution 142 :  (Dis3,Rrp41) (Mtr3,Rrp42) (Rrp4,Rrp45) (Rrp40,Rrp45) (Rrp40,Rrp46) (Rrp41,Rrp45) (Rrp42,Rrp43) (Rrp42,Rrp45) (Rrp43,Rrp46)
+Contacts per optimal solution : 9
+Cost of optimal solution : 9
+Running time in seconds: 2.782806
+
+Optimal solution 143 :  (Dis3,Rrp42) (Mtr3,Rrp42) (Mtr3,Rrp43) (Rrp4,Rrp41) (Rrp40,Rrp45) (Rrp40,Rrp46) (Rrp41,Rrp42) (Rrp41,Rrp45) (Rrp43,Rrp46)
+Contacts per optimal solution : 9
+Cost of optimal solution : 9
+Running time in seconds: 2.060935
+
+Optimal solution 144 :  (Dis3,Rrp41) (Mtr3,Rrp42) (Rrp4,Rrp41) (Rrp40,Rrp45) (Rrp40,Rrp46) (Rrp41,Rrp42) (Rrp41,Rrp43) (Rrp41,Rrp45) (Rrp43,Rrp46)
+Contacts per optimal solution : 9
+Cost of optimal solution : 9
+Running time in seconds: 2.581532
+
+Optimal solution 145 :  (Dis3,Rrp45) (Mtr3,Rrp42) (Rrp4,Rrp41) (Rrp40,Rrp45) (Rrp41,Rrp42) (Rrp41,Rrp45) (Rrp43,Rrp45) (Rrp43,Rrp46) (Rrp45,Rrp46)
+Contacts per optimal solution : 9
+Cost of optimal solution : 9
+Running time in seconds: 2.448474
+
+Optimal solution 146 :  (Dis3,Rrp42) (Dis3,Rrp43) (Mtr3,Rrp42) (Rrp4,Rrp42) (Rrp40,Rrp45) (Rrp41,Rrp45) (Rrp42,Rrp45) (Rrp43,Rrp46) (Rrp45,Rrp46)
+Contacts per optimal solution : 9
+Cost of optimal solution : 9
+Running time in seconds: 2.077324
+
+Optimal solution 147 :  (Dis3,Rrp41) (Mtr3,Rrp42) (Rrp4,Rrp45) (Rrp40,Rrp45) (Rrp41,Rrp42) (Rrp41,Rrp45) (Rrp43,Rrp45) (Rrp43,Rrp46) (Rrp45,Rrp46)
+Contacts per optimal solution : 9
+Cost of optimal solution : 9
+Running time in seconds: 2.11524
+
+Optimal solution 148 :  (Dis3,Rrp41) (Mtr3,Rrp42) (Rrp4,Rrp42) (Rrp4,Rrp45) (Rrp40,Rrp45) (Rrp41,Rrp45) (Rrp42,Rrp43) (Rrp43,Rrp46) (Rrp45,Rrp46)
+Contacts per optimal solution : 9
+Cost of optimal solution : 9
+Running time in seconds: 2.520128
+
+Optimal solution 149 :  (Dis3,Rrp42) (Dis3,Rrp43) (Mtr3,Rrp42) (Rrp4,Rrp45) (Rrp40,Rrp45) (Rrp40,Rrp46) (Rrp41,Rrp45) (Rrp42,Rrp45) (Rrp43,Rrp46)
+Contacts per optimal solution : 9
+Cost of optimal solution : 9
+Running time in seconds: 2.577517
+
+Optimal solution 150 :  (Dis3,Rrp41) (Mtr3,Rrp42) (Mtr3,Rrp43) (Rrp4,Rrp41) (Rrp40,Rrp45) (Rrp40,Rrp46) (Rrp41,Rrp42) (Rrp41,Rrp45) (Rrp43,Rrp46)
+Contacts per optimal solution : 9
+Cost of optimal solution : 9
+Running time in seconds: 2.688007
+
+Optimal solution 151 :  (Dis3,Rrp41) (Mtr3,Rrp42) (Rrp4,Rrp42) (Rrp40,Rrp45) (Rrp40,Rrp46) (Rrp41,Rrp45) (Rrp42,Rrp43) (Rrp42,Rrp45) (Rrp43,Rrp46)
+Contacts per optimal solution : 9
+Cost of optimal solution : 9
+Running time in seconds: 2.647534
+
+Optimal solution 152 :  (Dis3,Rrp42) (Mtr3,Rrp42) (Rrp4,Rrp42) (Rrp40,Rrp45) (Rrp40,Rrp46) (Rrp41,Rrp45) (Rrp42,Rrp43) (Rrp42,Rrp45) (Rrp43,Rrp46)
+Contacts per optimal solution : 9
+Cost of optimal solution : 9
+Running time in seconds: 2.21926
+
+Optimal solution 153 :  (Dis3,Rrp41) (Dis3,Rrp43) (Mtr3,Rrp42) (Rrp4,Rrp41) (Rrp40,Rrp45) (Rrp40,Rrp46) (Rrp41,Rrp42) (Rrp41,Rrp45) (Rrp43,Rrp46)
+Contacts per optimal solution : 9
+Cost of optimal solution : 9
+Running time in seconds: 2.346683
+
+Optimal solution 154 :  (Dis3,Rrp41) (Mtr3,Rrp42) (Mtr3,Rrp43) (Rrp4,Rrp45) (Rrp40,Rrp45) (Rrp40,Rrp46) (Rrp41,Rrp45) (Rrp42,Rrp45) (Rrp43,Rrp46)
+Contacts per optimal solution : 9
+Cost of optimal solution : 9
+Running time in seconds: 2.294308
+
+Optimal solution 155 :  (Dis3,Rrp42) (Mtr3,Rrp42) (Rrp4,Rrp41) (Rrp40,Rrp45) (Rrp40,Rrp46) (Rrp41,Rrp42) (Rrp41,Rrp45) (Rrp42,Rrp43) (Rrp43,Rrp46)
+Contacts per optimal solution : 9
+Cost of optimal solution : 9
+Running time in seconds: 2.216294
+
+Optimal solution 156 :  (Dis3,Rrp41) (Mtr3,Rrp42) (Rrp4,Rrp41) (Rrp40,Rrp45) (Rrp40,Rrp46) (Rrp41,Rrp42) (Rrp41,Rrp45) (Rrp43,Rrp45) (Rrp43,Rrp46)
+Contacts per optimal solution : 9
+Cost of optimal solution : 9
+Running time in seconds: 2.412898
+
+Optimal solution 157 :  (Dis3,Rrp42) (Mtr3,Rrp42) (Rrp4,Rrp42) (Rrp40,Rrp45) (Rrp41,Rrp43) (Rrp41,Rrp45) (Rrp42,Rrp45) (Rrp43,Rrp46) (Rrp45,Rrp46)
+Contacts per optimal solution : 9
+Cost of optimal solution : 9
+Running time in seconds: 2.812664
+
+Optimal solution 158 :  (Dis3,Rrp41) (Mtr3,Rrp42) (Rrp4,Rrp43) (Rrp4,Rrp45) (Rrp40,Rrp45) (Rrp40,Rrp46) (Rrp41,Rrp42) (Rrp41,Rrp45) (Rrp43,Rrp46)
+Contacts per optimal solution : 9
+Cost of optimal solution : 9
+Running time in seconds: 2.577949
+
+Optimal solution 159 :  (Dis3,Rrp43) (Dis3,Rrp45) (Mtr3,Rrp42) (Rrp4,Rrp41) (Rrp40,Rrp45) (Rrp40,Rrp46) (Rrp41,Rrp42) (Rrp41,Rrp45) (Rrp43,Rrp46)
+Contacts per optimal solution : 9
+Cost of optimal solution : 9
+Running time in seconds: 2.258919
+
+Optimal solution 160 :  (Dis3,Rrp43) (Dis3,Rrp45) (Mtr3,Rrp42) (Rrp4,Rrp42) (Rrp40,Rrp45) (Rrp41,Rrp45) (Rrp42,Rrp45) (Rrp43,Rrp46) (Rrp45,Rrp46)
+Contacts per optimal solution : 9
+Cost of optimal solution : 9
+Running time in seconds: 2.930041
+
+Optimal solution 161 :  (Dis3,Rrp42) (Mtr3,Rrp42) (Rrp4,Rrp41) (Rrp40,Rrp45) (Rrp40,Rrp46) (Rrp41,Rrp42) (Rrp41,Rrp43) (Rrp41,Rrp45) (Rrp43,Rrp46)
+Contacts per optimal solution : 9
+Cost of optimal solution : 9
+Running time in seconds: 2.706763
+
+Optimal solution 162 :  (Dis3,Rrp42) (Mtr3,Rrp42) (Mtr3,Rrp43) (Rrp4,Rrp45) (Rrp40,Rrp45) (Rrp41,Rrp45) (Rrp42,Rrp45) (Rrp43,Rrp46) (Rrp45,Rrp46)
+Contacts per optimal solution : 9
+Cost of optimal solution : 9
+Running time in seconds: 2.389725
+
+Optimal solution 163 :  (Dis3,Rrp4) (Dis3,Rrp43) (Mtr3,Rrp42) (Rrp4,Rrp41) (Rrp40,Rrp45) (Rrp40,Rrp46) (Rrp41,Rrp45) (Rrp42,Rrp45) (Rrp43,Rrp46)
+Contacts per optimal solution : 9
+Cost of optimal solution : 9
+Running time in seconds: 2.361041
+
+Optimal solution 164 :  (Dis3,Rrp42) (Mtr3,Rrp42) (Rrp4,Rrp41) (Rrp40,Rrp45) (Rrp40,Rrp46) (Rrp41,Rrp42) (Rrp41,Rrp45) (Rrp43,Rrp45) (Rrp43,Rrp46)
+Contacts per optimal solution : 9
+Cost of optimal solution : 9
+Running time in seconds: 2.446479
+
+Optimal solution 165 :  (Dis3,Rrp41) (Mtr3,Rrp42) (Mtr3,Rrp43) (Rrp4,Rrp42) (Rrp4,Rrp45) (Rrp40,Rrp45) (Rrp41,Rrp45) (Rrp43,Rrp46) (Rrp45,Rrp46)
+Contacts per optimal solution : 9
+Cost of optimal solution : 9
+Running time in seconds: 2.862949
+
+Optimal solution 166 :  (Dis3,Rrp45) (Mtr3,Rrp42) (Rrp4,Rrp45) (Rrp40,Rrp45) (Rrp41,Rrp45) (Rrp42,Rrp43) (Rrp42,Rrp45) (Rrp43,Rrp46) (Rrp45,Rrp46)
+Contacts per optimal solution : 9
+Cost of optimal solution : 9
+Running time in seconds: 2.647586
+
+Optimal solution 167 :  (Dis3,Rrp42) (Mtr3,Rrp42) (Rrp4,Rrp43) (Rrp4,Rrp45) (Rrp40,Rrp45) (Rrp40,Rrp46) (Rrp41,Rrp45) (Rrp42,Rrp45) (Rrp43,Rrp46)
+Contacts per optimal solution : 9
+Cost of optimal solution : 9
+Running time in seconds: 1.930849
+
+Optimal solution 168 :  (Dis3,Rrp45) (Mtr3,Rrp42) (Rrp4,Rrp41) (Rrp4,Rrp42) (Rrp40,Rrp45) (Rrp41,Rrp45) (Rrp42,Rrp43) (Rrp43,Rrp46) (Rrp45,Rrp46)
+Contacts per optimal solution : 9
+Cost of optimal solution : 9
+Running time in seconds: 2.370284
+
+Optimal solution 169 :  (Dis3,Rrp41) (Mtr3,Rrp42) (Rrp4,Rrp42) (Rrp4,Rrp43) (Rrp40,Rrp45) (Rrp41,Rrp45) (Rrp42,Rrp45) (Rrp43,Rrp46) (Rrp45,Rrp46)
+Contacts per optimal solution : 9
+Cost of optimal solution : 9
+Running time in seconds: 2.943023
+
+Optimal solution 170 :  (Dis3,Rrp45) (Mtr3,Rrp42) (Rrp4,Rrp41) (Rrp4,Rrp43) (Rrp40,Rrp45) (Rrp40,Rrp46) (Rrp41,Rrp45) (Rrp42,Rrp45) (Rrp43,Rrp46)
+Contacts per optimal solution : 9
+Cost of optimal solution : 9
+Running time in seconds: 2.60964
+
+Optimal solution 171 :  (Dis3,Rrp45) (Mtr3,Rrp42) (Rrp4,Rrp41) (Rrp40,Rrp45) (Rrp40,Rrp46) (Rrp41,Rrp42) (Rrp41,Rrp45) (Rrp43,Rrp45) (Rrp43,Rrp46)
+Contacts per optimal solution : 9
+Cost of optimal solution : 9
+Running time in seconds: 2.62738
+
+Optimal solution 172 :  (Dis3,Rrp42) (Mtr3,Rrp42) (Rrp4,Rrp45) (Rrp40,Rrp45) (Rrp41,Rrp45) (Rrp42,Rrp45) (Rrp43,Rrp45) (Rrp43,Rrp46) (Rrp45,Rrp46)
+Contacts per optimal solution : 9
+Cost of optimal solution : 9
+Running time in seconds: 2.235552
+
+Optimal solution 173 :  (Dis3,Rrp45) (Mtr3,Rrp42) (Rrp4,Rrp41) (Rrp40,Rrp45) (Rrp40,Rrp46) (Rrp41,Rrp42) (Rrp41,Rrp43) (Rrp41,Rrp45) (Rrp43,Rrp46)
+Contacts per optimal solution : 9
+Cost of optimal solution : 9
+Running time in seconds: 2.478049
+
+Optimal solution 174 :  (Dis3,Rrp45) (Mtr3,Rrp42) (Rrp4,Rrp41) (Rrp40,Rrp45) (Rrp40,Rrp46) (Rrp41,Rrp43) (Rrp41,Rrp45) (Rrp42,Rrp45) (Rrp43,Rrp46)
+Contacts per optimal solution : 9
+Cost of optimal solution : 9
+Running time in seconds: 2.546236
+
+Optimal solution 175 :  (Dis3,Rrp42) (Dis3,Rrp43) (Mtr3,Rrp42) (Rrp4,Rrp41) (Rrp40,Rrp45) (Rrp40,Rrp46) (Rrp41,Rrp42) (Rrp41,Rrp45) (Rrp43,Rrp46)
+Contacts per optimal solution : 9
+Cost of optimal solution : 9
+Running time in seconds: 2.373961
+
+Optimal solution 176 :  (Dis3,Rrp42) (Mtr3,Rrp42) (Rrp4,Rrp45) (Rrp40,Rrp45) (Rrp40,Rrp46) (Rrp41,Rrp45) (Rrp42,Rrp43) (Rrp42,Rrp45) (Rrp43,Rrp46)
+Contacts per optimal solution : 9
+Cost of optimal solution : 9
+Running time in seconds: 2.613987
+
+Optimal solution 177 :  (Dis3,Rrp45) (Mtr3,Rrp42) (Mtr3,Rrp43) (Rrp4,Rrp42) (Rrp4,Rrp45) (Rrp40,Rrp45) (Rrp41,Rrp45) (Rrp43,Rrp46) (Rrp45,Rrp46)
+Contacts per optimal solution : 9
+Cost of optimal solution : 9
+Running time in seconds: 2.917448
+
+Optimal solution 178 :  (Dis3,Rrp45) (Mtr3,Rrp42) (Mtr3,Rrp43) (Rrp4,Rrp42) (Rrp4,Rrp45) (Rrp40,Rrp45) (Rrp40,Rrp46) (Rrp41,Rrp45) (Rrp43,Rrp46)
+Contacts per optimal solution : 9
+Cost of optimal solution : 9
+Running time in seconds: 2.604695
+
+Optimal solution 179 :  (Dis3,Rrp41) (Mtr3,Rrp42) (Rrp4,Rrp41) (Rrp40,Rrp45) (Rrp41,Rrp43) (Rrp41,Rrp45) (Rrp42,Rrp45) (Rrp43,Rrp46) (Rrp45,Rrp46)
+Contacts per optimal solution : 9
+Cost of optimal solution : 9
+Running time in seconds: 2.18766
+
+Optimal solution 180 :  (Dis3,Rrp45) (Mtr3,Rrp42) (Rrp4,Rrp45) (Rrp40,Rrp45) (Rrp41,Rrp42) (Rrp41,Rrp43) (Rrp41,Rrp45) (Rrp43,Rrp46) (Rrp45,Rrp46)
+Contacts per optimal solution : 9
+Cost of optimal solution : 9
+Running time in seconds: 2.304905
+
+Optimal solution 181 :  (Dis3,Rrp45) (Mtr3,Rrp42) (Rrp4,Rrp42) (Rrp4,Rrp43) (Rrp40,Rrp45) (Rrp41,Rrp45) (Rrp42,Rrp45) (Rrp43,Rrp46) (Rrp45,Rrp46)
+Contacts per optimal solution : 9
+Cost of optimal solution : 9
+Running time in seconds: 2.78008
+
+Optimal solution 182 :  (Dis3,Rrp42) (Mtr3,Rrp42) (Rrp4,Rrp43) (Rrp4,Rrp45) (Rrp40,Rrp45) (Rrp41,Rrp45) (Rrp42,Rrp45) (Rrp43,Rrp46) (Rrp45,Rrp46)
+Contacts per optimal solution : 9
+Cost of optimal solution : 9
+Running time in seconds: 2.233641
+
+Optimal solution 183 :  (Dis3,Rrp41) (Mtr3,Rrp42) (Rrp4,Rrp41) (Rrp4,Rrp42) (Rrp40,Rrp45) (Rrp40,Rrp46) (Rrp41,Rrp45) (Rrp42,Rrp43) (Rrp43,Rrp46)
+Contacts per optimal solution : 9
+Cost of optimal solution : 9
+Running time in seconds: 3.187738
+
+Optimal solution 184 :  (Dis3,Rrp45) (Mtr3,Rrp42) (Rrp4,Rrp45) (Rrp40,Rrp43) (Rrp40,Rrp45) (Rrp41,Rrp42) (Rrp41,Rrp45) (Rrp43,Rrp46) (Rrp45,Rrp46)
+Contacts per optimal solution : 9
+Cost of optimal solution : 9
+Running time in seconds: 2.621692
+
+Optimal solution 185 :  (Dis3,Rrp43) (Dis3,Rrp45) (Mtr3,Rrp42) (Rrp4,Rrp41) (Rrp40,Rrp45) (Rrp41,Rrp42) (Rrp41,Rrp45) (Rrp43,Rrp46) (Rrp45,Rrp46)
+Contacts per optimal solution : 9
+Cost of optimal solution : 9
+Running time in seconds: 2.500475
+
+Optimal solution 186 :  (Dis3,Rrp45) (Mtr3,Rrp42) (Mtr3,Rrp43) (Rrp4,Rrp45) (Rrp40,Rrp45) (Rrp41,Rrp42) (Rrp41,Rrp45) (Rrp43,Rrp46) (Rrp45,Rrp46)
+Contacts per optimal solution : 9
+Cost of optimal solution : 9
+Running time in seconds: 2.464109
+
+Optimal solution 187 :  (Dis3,Rrp41) (Mtr3,Rrp42) (Rrp4,Rrp41) (Rrp40,Rrp45) (Rrp40,Rrp46) (Rrp41,Rrp42) (Rrp41,Rrp45) (Rrp42,Rrp43) (Rrp43,Rrp46)
+Contacts per optimal solution : 9
+Cost of optimal solution : 9
+Running time in seconds: 2.671748
+
+Optimal solution 188 :  (Dis3,Rrp45) (Mtr3,Rrp42) (Mtr3,Rrp43) (Rrp4,Rrp45) (Rrp40,Rrp45) (Rrp40,Rrp46) (Rrp41,Rrp42) (Rrp41,Rrp45) (Rrp43,Rrp46)
+Contacts per optimal solution : 9
+Cost of optimal solution : 9
+Running time in seconds: 2.614321
+
+Optimal solution 189 :  (Dis3,Rrp41) (Mtr3,Rrp42) (Mtr3,Rrp43) (Rrp4,Rrp41) (Rrp4,Rrp42) (Rrp40,Rrp45) (Rrp40,Rrp46) (Rrp41,Rrp45) (Rrp43,Rrp46)
+Contacts per optimal solution : 9
+Cost of optimal solution : 9
+Running time in seconds: 2.465163
+
+Optimal solution 190 :  (Dis3,Rrp41) (Mtr3,Rrp42) (Rrp4,Rrp42) (Rrp4,Rrp45) (Rrp40,Rrp45) (Rrp40,Rrp46) (Rrp41,Rrp45) (Rrp42,Rrp43) (Rrp43,Rrp46)
+Contacts per optimal solution : 9
+Cost of optimal solution : 9
+Running time in seconds: 2.603439
+
+Optimal solution 191 :  (Dis3,Rrp45) (Mtr3,Rrp42) (Mtr3,Rrp43) (Rrp4,Rrp42) (Rrp40,Rrp45) (Rrp41,Rrp45) (Rrp42,Rrp45) (Rrp43,Rrp46) (Rrp45,Rrp46)
+Contacts per optimal solution : 9
+Cost of optimal solution : 9
+Running time in seconds: 2.727769
+
+Optimal solution 192 :  (Dis3,Rrp41) (Mtr3,Rrp42) (Rrp4,Rrp41) (Rrp40,Rrp45) (Rrp40,Rrp46) (Rrp41,Rrp45) (Rrp42,Rrp43) (Rrp42,Rrp45) (Rrp43,Rrp46)
+Contacts per optimal solution : 9
+Cost of optimal solution : 9
+Running time in seconds: 2.610644
+
+Optimal solution 193 :  (Dis3,Rrp45) (Mtr3,Rrp42) (Rrp4,Rrp42) (Rrp40,Rrp45) (Rrp40,Rrp46) (Rrp41,Rrp45) (Rrp42,Rrp43) (Rrp42,Rrp45) (Rrp43,Rrp46)
+Contacts per optimal solution : 9
+Cost of optimal solution : 9
+Running time in seconds: 2.757835
+
+Optimal solution 194 :  (Dis3,Rrp41) (Mtr3,Rrp42) (Rrp4,Rrp42) (Rrp40,Rrp45) (Rrp41,Rrp45) (Rrp42,Rrp43) (Rrp42,Rrp45) (Rrp43,Rrp46) (Rrp45,Rrp46)
+Contacts per optimal solution : 9
+Cost of optimal solution : 9
+Running time in seconds: 2.814214
+
+Optimal solution 195 :  (Dis3,Rrp45) (Mtr3,Rrp42) (Rrp4,Rrp42) (Rrp4,Rrp45) (Rrp40,Rrp45) (Rrp40,Rrp46) (Rrp41,Rrp45) (Rrp42,Rrp43) (Rrp43,Rrp46)
+Contacts per optimal solution : 9
+Cost of optimal solution : 9
+Running time in seconds: 2.638957
+
+Optimal solution 196 :  (Dis3,Rrp43) (Dis3,Rrp45) (Mtr3,Rrp42) (Rrp4,Rrp45) (Rrp40,Rrp45) (Rrp41,Rrp42) (Rrp41,Rrp45) (Rrp43,Rrp46) (Rrp45,Rrp46)
+Contacts per optimal solution : 9
+Cost of optimal solution : 9
+Running time in seconds: 2.559253
+
+Optimal solution 197 :  (Dis3,Rrp42) (Mtr3,Rrp42) (Rrp4,Rrp45) (Rrp40,Rrp43) (Rrp40,Rrp45) (Rrp41,Rrp45) (Rrp42,Rrp45) (Rrp43,Rrp46) (Rrp45,Rrp46)
+Contacts per optimal solution : 9
+Cost of optimal solution : 9
+Running time in seconds: 2.355397
+
+Optimal solution 198 :  (Dis3,Rrp41) (Mtr3,Rrp42) (Rrp4,Rrp45) (Rrp40,Rrp45) (Rrp40,Rrp46) (Rrp41,Rrp42) (Rrp41,Rrp43) (Rrp41,Rrp45) (Rrp43,Rrp46)
+Contacts per optimal solution : 9
+Cost of optimal solution : 9
+Running time in seconds: 2.810646
+
+Optimal solution 199 :  (Dis3,Rrp43) (Dis3,Rrp45) (Mtr3,Rrp42) (Rrp4,Rrp42) (Rrp40,Rrp45) (Rrp40,Rrp46) (Rrp41,Rrp45) (Rrp42,Rrp45) (Rrp43,Rrp46)
+Contacts per optimal solution : 9
+Cost of optimal solution : 9
+Running time in seconds: 2.487254
+
+Optimal solution 200 :  (Dis3,Rrp41) (Mtr3,Rrp42) (Mtr3,Rrp43) (Rrp4,Rrp42) (Rrp40,Rrp45) (Rrp41,Rrp45) (Rrp42,Rrp45) (Rrp43,Rrp46) (Rrp45,Rrp46)
+Contacts per optimal solution : 9
+Cost of optimal solution : 9
+Running time in seconds: 2.353583
+
+Optimal solution 201 :  (Dis3,Rrp41) (Mtr3,Rrp42) (Rrp4,Rrp45) (Rrp40,Rrp45) (Rrp40,Rrp46) (Rrp41,Rrp42) (Rrp41,Rrp45) (Rrp42,Rrp43) (Rrp43,Rrp46)
+Contacts per optimal solution : 9
+Cost of optimal solution : 9
+Running time in seconds: 2.662225
+
+Optimal solution 202 :  (Dis3,Rrp45) (Mtr3,Rrp42) (Rrp4,Rrp42) (Rrp40,Rrp45) (Rrp41,Rrp45) (Rrp42,Rrp43) (Rrp42,Rrp45) (Rrp43,Rrp46) (Rrp45,Rrp46)
+Contacts per optimal solution : 9
+Cost of optimal solution : 9
+Running time in seconds: 2.284568
+
+Optimal solution 203 :  (Dis3,Rrp41) (Mtr3,Rrp42) (Mtr3,Rrp43) (Rrp4,Rrp45) (Rrp40,Rrp45) (Rrp40,Rrp46) (Rrp41,Rrp42) (Rrp41,Rrp45) (Rrp43,Rrp46)
+Contacts per optimal solution : 9
+Cost of optimal solution : 9
+Running time in seconds: 2.351211
+
+Optimal solution 204 :  (Dis3,Rrp45) (Mtr3,Rrp42) (Rrp4,Rrp42) (Rrp40,Rrp45) (Rrp41,Rrp45) (Rrp42,Rrp45) (Rrp43,Rrp45) (Rrp43,Rrp46) (Rrp45,Rrp46)
+Contacts per optimal solution : 9
+Cost of optimal solution : 9
+Running time in seconds: 2.233045
+
+Optimal solution 205 :  (Dis3,Rrp42) (Mtr3,Rrp42) (Rrp4,Rrp41) (Rrp40,Rrp45) (Rrp41,Rrp45) (Rrp42,Rrp43) (Rrp42,Rrp45) (Rrp43,Rrp46) (Rrp45,Rrp46)
+Contacts per optimal solution : 9
+Cost of optimal solution : 9
+Running time in seconds: 2.958921
+
+Optimal solution 206 :  (Dis3,Rrp45) (Mtr3,Rrp42) (Mtr3,Rrp43) (Rrp4,Rrp41) (Rrp40,Rrp45) (Rrp40,Rrp46) (Rrp41,Rrp42) (Rrp41,Rrp45) (Rrp43,Rrp46)
+Contacts per optimal solution : 9
+Cost of optimal solution : 9
+Running time in seconds: 2.989642
+
+Optimal solution 207 :  (Dis3,Rrp45) (Mtr3,Rrp42) (Rrp4,Rrp43) (Rrp4,Rrp45) (Rrp40,Rrp45) (Rrp40,Rrp46) (Rrp41,Rrp42) (Rrp41,Rrp45) (Rrp43,Rrp46)
+Contacts per optimal solution : 9
+Cost of optimal solution : 9
+Running time in seconds: 2.698566
+
+Optimal solution 208 :  (Dis3,Rrp42) (Mtr3,Rrp42) (Rrp4,Rrp41) (Rrp40,Rrp45) (Rrp41,Rrp43) (Rrp41,Rrp45) (Rrp42,Rrp45) (Rrp43,Rrp46) (Rrp45,Rrp46)
+Contacts per optimal solution : 9
+Cost of optimal solution : 9
+Running time in seconds: 2.480501
+
+Optimal solution 209 :  (Dis3,Rrp43) (Dis3,Rrp45) (Mtr3,Rrp42) (Rrp4,Rrp45) (Rrp40,Rrp45) (Rrp40,Rrp46) (Rrp41,Rrp45) (Rrp42,Rrp45) (Rrp43,Rrp46)
+Contacts per optimal solution : 9
+Cost of optimal solution : 9
+Running time in seconds: 2.787336
+
+Optimal solution 210 :  (Dis3,Rrp41) (Mtr3,Rrp42) (Mtr3,Rrp43) (Rrp4,Rrp41) (Rrp4,Rrp42) (Rrp40,Rrp45) (Rrp41,Rrp45) (Rrp43,Rrp46) (Rrp45,Rrp46)
+Contacts per optimal solution : 9
+Cost of optimal solution : 9
+Running time in seconds: 2.237833
+
+Optimal solution 211 :  (Dis3,Rrp42) (Dis3,Rrp43) (Mtr3,Rrp42) (Rrp4,Rrp41) (Rrp40,Rrp45) (Rrp41,Rrp45) (Rrp42,Rrp45) (Rrp43,Rrp46) (Rrp45,Rrp46)
+Contacts per optimal solution : 9
+Cost of optimal solution : 9
+Running time in seconds: 2.565578
+
+Optimal solution 212 :  (Dis3,Rrp42) (Mtr3,Rrp42) (Rrp4,Rrp42) (Rrp40,Rrp45) (Rrp40,Rrp46) (Rrp41,Rrp43) (Rrp41,Rrp45) (Rrp42,Rrp45) (Rrp43,Rrp46)
+Contacts per optimal solution : 9
+Cost of optimal solution : 9
+Running time in seconds: 2.427426
+
+Optimal solution 213 :  (Dis3,Rrp42) (Mtr3,Rrp42) (Rrp4,Rrp41) (Rrp40,Rrp45) (Rrp41,Rrp45) (Rrp42,Rrp45) (Rrp43,Rrp45) (Rrp43,Rrp46) (Rrp45,Rrp46)
+Contacts per optimal solution : 9
+Cost of optimal solution : 9
+Running time in seconds: 2.958107
+
+Optimal solution 214 :  (Dis3,Rrp45) (Mtr3,Rrp42) (Rrp4,Rrp45) (Rrp40,Rrp45) (Rrp41,Rrp42) (Rrp41,Rrp45) (Rrp43,Rrp45) (Rrp43,Rrp46) (Rrp45,Rrp46)
+Contacts per optimal solution : 9
+Cost of optimal solution : 9
+Running time in seconds: 2.522877
+
+Optimal solution 215 :  (Dis3,Rrp42) (Mtr3,Rrp42) (Rrp4,Rrp42) (Rrp4,Rrp43) (Rrp40,Rrp45) (Rrp40,Rrp46) (Rrp41,Rrp45) (Rrp42,Rrp45) (Rrp43,Rrp46)
+Contacts per optimal solution : 9
+Cost of optimal solution : 9
+Running time in seconds: 2.469386
+
+Optimal solution 216 :  (Dis3,Rrp42) (Mtr3,Rrp42) (Mtr3,Rrp43) (Rrp4,Rrp41) (Rrp40,Rrp45) (Rrp41,Rrp45) (Rrp42,Rrp45) (Rrp43,Rrp46) (Rrp45,Rrp46)
+Contacts per optimal solution : 9
+Cost of optimal solution : 9
+Running time in seconds: 2.561625
+
+Optimal solution 217 :  (Dis3,Rrp45) (Mtr3,Rrp42) (Rrp4,Rrp43) (Rrp4,Rrp45) (Rrp40,Rrp45) (Rrp41,Rrp42) (Rrp41,Rrp45) (Rrp43,Rrp46) (Rrp45,Rrp46)
+Contacts per optimal solution : 9
+Cost of optimal solution : 9
+Running time in seconds: 2.881916
+
+Optimal solution 218 :  (Dis3,Rrp42) (Mtr3,Rrp42) (Mtr3,Rrp43) (Rrp4,Rrp42) (Rrp40,Rrp45) (Rrp40,Rrp46) (Rrp41,Rrp45) (Rrp42,Rrp45) (Rrp43,Rrp46)
+Contacts per optimal solution : 9
+Cost of optimal solution : 9
+Running time in seconds: 2.491235
+
+Optimal solution 219 :  (Dis3,Rrp45) (Mtr3,Rrp42) (Rrp4,Rrp45) (Rrp40,Rrp45) (Rrp40,Rrp46) (Rrp41,Rrp42) (Rrp41,Rrp43) (Rrp41,Rrp45) (Rrp43,Rrp46)
+Contacts per optimal solution : 9
+Cost of optimal solution : 9
+Running time in seconds: 2.263068
+
+Optimal solution 220 :  (Dis3,Rrp41) (Mtr3,Rrp42) (Rrp4,Rrp42) (Rrp40,Rrp43) (Rrp40,Rrp45) (Rrp41,Rrp45) (Rrp42,Rrp45) (Rrp43,Rrp46) (Rrp45,Rrp46)
+Contacts per optimal solution : 9
+Cost of optimal solution : 9
+Running time in seconds: 2.159253
+
+Optimal solution 221 :  (Dis3,Rrp4) (Dis3,Rrp43) (Mtr3,Rrp42) (Rrp4,Rrp45) (Rrp40,Rrp45) (Rrp41,Rrp45) (Rrp42,Rrp45) (Rrp43,Rrp46) (Rrp45,Rrp46)
+Contacts per optimal solution : 9
+Cost of optimal solution : 9
+Running time in seconds: 2.555062
+
+Optimal solution 222 :  (Dis3,Rrp41) (Mtr3,Rrp42) (Rrp4,Rrp45) (Rrp40,Rrp43) (Rrp40,Rrp45) (Rrp41,Rrp45) (Rrp42,Rrp45) (Rrp43,Rrp46) (Rrp45,Rrp46)
+Contacts per optimal solution : 9
+Cost of optimal solution : 9
+Running time in seconds: 2.534942
+
+Optimal solution 223 :  (Dis3,Rrp41) (Mtr3,Rrp42) (Mtr3,Rrp43) (Rrp4,Rrp41) (Rrp40,Rrp45) (Rrp40,Rrp46) (Rrp41,Rrp45) (Rrp42,Rrp45) (Rrp43,Rrp46)
+Contacts per optimal solution : 9
+Cost of optimal solution : 9
+Running time in seconds: 2.142496
+
+Optimal solution 224 :  (Dis3,Rrp45) (Mtr3,Rrp42) (Rrp4,Rrp42) (Rrp4,Rrp45) (Rrp40,Rrp45) (Rrp41,Rrp45) (Rrp42,Rrp43) (Rrp43,Rrp46) (Rrp45,Rrp46)
+Contacts per optimal solution : 9
+Cost of optimal solution : 9
+Running time in seconds: 3.131937
+
+Optimal solution 225 :  (Dis3,Rrp42) (Mtr3,Rrp42) (Rrp4,Rrp41) (Rrp4,Rrp43) (Rrp40,Rrp45) (Rrp41,Rrp45) (Rrp42,Rrp45) (Rrp43,Rrp46) (Rrp45,Rrp46)
+Contacts per optimal solution : 9
+Cost of optimal solution : 9
+Running time in seconds: 2.897624
+
+Optimal solution 226 :  (Dis3,Rrp45) (Mtr3,Rrp42) (Rrp4,Rrp42) (Rrp40,Rrp45) (Rrp40,Rrp46) (Rrp41,Rrp45) (Rrp42,Rrp45) (Rrp43,Rrp45) (Rrp43,Rrp46)
+Contacts per optimal solution : 9
+Cost of optimal solution : 9
+Running time in seconds: 2.510221
+
+Optimal solution 227 :  (Dis3,Rrp43) (Dis3,Rrp45) (Mtr3,Rrp42) (Rrp4,Rrp45) (Rrp40,Rrp45) (Rrp40,Rrp46) (Rrp41,Rrp42) (Rrp41,Rrp45) (Rrp43,Rrp46)
+Contacts per optimal solution : 9
+Cost of optimal solution : 9
+Running time in seconds: 2.855923
+
+Optimal solution 228 :  (Dis3,Rrp4) (Dis3,Rrp43) (Mtr3,Rrp42) (Rrp4,Rrp45) (Rrp40,Rrp45) (Rrp40,Rrp46) (Rrp41,Rrp45) (Rrp42,Rrp45) (Rrp43,Rrp46)
+Contacts per optimal solution : 9
+Cost of optimal solution : 9
+Running time in seconds: 2.038769
+
+Optimal solution 229 :  (Dis3,Rrp42) (Mtr3,Rrp42) (Rrp4,Rrp41) (Rrp40,Rrp43) (Rrp40,Rrp45) (Rrp41,Rrp45) (Rrp42,Rrp45) (Rrp43,Rrp46) (Rrp45,Rrp46)
+Contacts per optimal solution : 9
+Cost of optimal solution : 9
+Running time in seconds: 2.36787
+
+Optimal solution 230 :  (Dis3,Rrp41) (Mtr3,Rrp42) (Rrp4,Rrp45) (Rrp40,Rrp45) (Rrp40,Rrp46) (Rrp41,Rrp43) (Rrp41,Rrp45) (Rrp42,Rrp45) (Rrp43,Rrp46)
+Contacts per optimal solution : 9
+Cost of optimal solution : 9
+Running time in seconds: 3.24784
+
+Optimal solution 231 :  (Dis3,Rrp45) (Mtr3,Rrp42) (Rrp4,Rrp45) (Rrp40,Rrp45) (Rrp41,Rrp42) (Rrp41,Rrp45) (Rrp42,Rrp43) (Rrp43,Rrp46) (Rrp45,Rrp46)
+Contacts per optimal solution : 9
+Cost of optimal solution : 9
+Running time in seconds: 2.325281
+
+Optimal solution 232 :  (Dis3,Rrp41) (Mtr3,Rrp42) (Rrp4,Rrp43) (Rrp4,Rrp45) (Rrp40,Rrp45) (Rrp40,Rrp46) (Rrp41,Rrp45) (Rrp42,Rrp45) (Rrp43,Rrp46)
+Contacts per optimal solution : 9
+Cost of optimal solution : 9
+Running time in seconds: 2.85749
+
+Optimal solution 233 :  (Dis3,Rrp45) (Mtr3,Rrp42) (Rrp4,Rrp45) (Rrp40,Rrp45) (Rrp41,Rrp43) (Rrp41,Rrp45) (Rrp42,Rrp45) (Rrp43,Rrp46) (Rrp45,Rrp46)
+Contacts per optimal solution : 9
+Cost of optimal solution : 9
+Running time in seconds: 2.538813
+
+Optimal solution 234 :  (Dis3,Rrp45) (Mtr3,Rrp42) (Rrp4,Rrp41) (Rrp4,Rrp43) (Rrp40,Rrp45) (Rrp41,Rrp42) (Rrp41,Rrp45) (Rrp43,Rrp46) (Rrp45,Rrp46)
+Contacts per optimal solution : 9
+Cost of optimal solution : 9
+Running time in seconds: 2.125826
+
+Optimal solution 235 :  (Dis3,Rrp4) (Dis3,Rrp43) (Mtr3,Rrp42) (Rrp4,Rrp45) (Rrp40,Rrp45) (Rrp40,Rrp46) (Rrp41,Rrp42) (Rrp41,Rrp45) (Rrp43,Rrp46)
+Contacts per optimal solution : 9
+Cost of optimal solution : 9
+Running time in seconds: 2.402734
+
+Optimal solution 236 :  (Dis3,Rrp45) (Mtr3,Rrp42) (Rrp4,Rrp41) (Rrp40,Rrp45) (Rrp40,Rrp46) (Rrp41,Rrp42) (Rrp41,Rrp45) (Rrp42,Rrp43) (Rrp43,Rrp46)
+Contacts per optimal solution : 9
+Cost of optimal solution : 9
+Running time in seconds: 2.813017
+
+Optimal solution 237 :  (Dis3,Rrp45) (Mtr3,Rrp42) (Rrp4,Rrp41) (Rrp40,Rrp45) (Rrp41,Rrp42) (Rrp41,Rrp45) (Rrp42,Rrp43) (Rrp43,Rrp46) (Rrp45,Rrp46)
+Contacts per optimal solution : 9
+Cost of optimal solution : 9
+Running time in seconds: 2.870438
+
+Optimal solution 238 :  (Dis3,Rrp41) (Mtr3,Rrp42) (Mtr3,Rrp43) (Rrp4,Rrp42) (Rrp4,Rrp45) (Rrp40,Rrp45) (Rrp40,Rrp46) (Rrp41,Rrp45) (Rrp43,Rrp46)
+Contacts per optimal solution : 9
+Cost of optimal solution : 9
+Running time in seconds: 3.19785
+
+Optimal solution 239 :  (Dis3,Rrp41) (Mtr3,Rrp42) (Rrp4,Rrp45) (Rrp40,Rrp45) (Rrp40,Rrp46) (Rrp41,Rrp45) (Rrp42,Rrp45) (Rrp43,Rrp45) (Rrp43,Rrp46)
+Contacts per optimal solution : 9
+Cost of optimal solution : 9
+Running time in seconds: 3.066467
+
+Optimal solution 240 :  (Dis3,Rrp45) (Mtr3,Rrp42) (Rrp4,Rrp45) (Rrp40,Rrp45) (Rrp40,Rrp46) (Rrp41,Rrp42) (Rrp41,Rrp45) (Rrp43,Rrp45) (Rrp43,Rrp46)
+Contacts per optimal solution : 9
+Cost of optimal solution : 9
+Running time in seconds: 2.771392
+
+Optimal solution 241 :  (Dis3,Rrp45) (Mtr3,Rrp42) (Mtr3,Rrp43) (Rrp4,Rrp41) (Rrp40,Rrp45) (Rrp40,Rrp46) (Rrp41,Rrp45) (Rrp42,Rrp45) (Rrp43,Rrp46)
+Contacts per optimal solution : 9
+Cost of optimal solution : 9
+Running time in seconds: 2.647232
+
+Optimal solution 242 :  (Dis3,Rrp45) (Mtr3,Rrp42) (Rrp4,Rrp41) (Rrp40,Rrp43) (Rrp40,Rrp45) (Rrp41,Rrp42) (Rrp41,Rrp45) (Rrp43,Rrp46) (Rrp45,Rrp46)
+Contacts per optimal solution : 9
+Cost of optimal solution : 9
+Running time in seconds: 2.837283
+
+Optimal solution 243 :  (Dis3,Rrp43) (Dis3,Rrp45) (Mtr3,Rrp42) (Rrp4,Rrp41) (Rrp40,Rrp45) (Rrp40,Rrp46) (Rrp41,Rrp45) (Rrp42,Rrp45) (Rrp43,Rrp46)
+Contacts per optimal solution : 9
+Cost of optimal solution : 9
+Running time in seconds: 2.772411
+
+Optimal solution 244 :  (Dis3,Rrp45) (Mtr3,Rrp42) (Rrp4,Rrp41) (Rrp40,Rrp45) (Rrp40,Rrp46) (Rrp41,Rrp45) (Rrp42,Rrp45) (Rrp43,Rrp45) (Rrp43,Rrp46)
+Contacts per optimal solution : 9
+Cost of optimal solution : 9
+Running time in seconds: 3.162896
+
+Optimal solution 245 :  (Dis3,Rrp41) (Dis3,Rrp43) (Mtr3,Rrp42) (Rrp4,Rrp45) (Rrp40,Rrp45) (Rrp40,Rrp46) (Rrp41,Rrp42) (Rrp41,Rrp45) (Rrp43,Rrp46)
+Contacts per optimal solution : 9
+Cost of optimal solution : 9
+Running time in seconds: 2.610724
+
+Optimal solution 246 :  (Dis3,Rrp41) (Mtr3,Rrp42) (Rrp4,Rrp45) (Rrp40,Rrp45) (Rrp40,Rrp46) (Rrp41,Rrp42) (Rrp41,Rrp45) (Rrp43,Rrp45) (Rrp43,Rrp46)
+Contacts per optimal solution : 9
+Cost of optimal solution : 9
+Running time in seconds: 3.117808
+
+Optimal solution 247 :  (Dis3,Rrp45) (Mtr3,Rrp42) (Rrp4,Rrp41) (Rrp40,Rrp43) (Rrp40,Rrp45) (Rrp41,Rrp45) (Rrp42,Rrp45) (Rrp43,Rrp46) (Rrp45,Rrp46)
+Contacts per optimal solution : 9
+Cost of optimal solution : 9
+Running time in seconds: 3.254796
+
+Optimal solution 248 :  (Dis3,Rrp45) (Mtr3,Rrp42) (Rrp4,Rrp41) (Rrp40,Rrp45) (Rrp41,Rrp43) (Rrp41,Rrp45) (Rrp42,Rrp45) (Rrp43,Rrp46) (Rrp45,Rrp46)
+Contacts per optimal solution : 9
+Cost of optimal solution : 9
+Running time in seconds: 2.972569
+
+Optimal solution 249 :  (Dis3,Rrp45) (Mtr3,Rrp42) (Rrp4,Rrp41) (Rrp40,Rrp45) (Rrp41,Rrp45) (Rrp42,Rrp43) (Rrp42,Rrp45) (Rrp43,Rrp46) (Rrp45,Rrp46)
+Contacts per optimal solution : 9
+Cost of optimal solution : 9
+Running time in seconds: 2.368664
+
+Optimal solution 250 :  (Dis3,Rrp41) (Mtr3,Rrp42) (Rrp4,Rrp41) (Rrp4,Rrp42) (Rrp40,Rrp45) (Rrp41,Rrp45) (Rrp42,Rrp43) (Rrp43,Rrp46) (Rrp45,Rrp46)
+Contacts per optimal solution : 9
+Cost of optimal solution : 9
+Running time in seconds: 2.667876
+
+Optimal solution 251 :  (Dis3,Rrp43) (Dis3,Rrp45) (Mtr3,Rrp42) (Rrp4,Rrp45) (Rrp40,Rrp45) (Rrp41,Rrp45) (Rrp42,Rrp45) (Rrp43,Rrp46) (Rrp45,Rrp46)
+Contacts per optimal solution : 9
+Cost of optimal solution : 9
+Running time in seconds: 3.363855
+
+Optimal solution 252 :  (Dis3,Rrp45) (Mtr3,Rrp42) (Rrp4,Rrp41) (Rrp4,Rrp43) (Rrp40,Rrp45) (Rrp41,Rrp45) (Rrp42,Rrp45) (Rrp43,Rrp46) (Rrp45,Rrp46)
+Contacts per optimal solution : 9
+Cost of optimal solution : 9
+Running time in seconds: 3.481749
+
+Optimal solution 253 :  (Dis3,Rrp4) (Dis3,Rrp43) (Mtr3,Rrp42) (Rrp4,Rrp41) (Rrp40,Rrp45) (Rrp41,Rrp45) (Rrp42,Rrp45) (Rrp43,Rrp46) (Rrp45,Rrp46)
+Contacts per optimal solution : 9
+Cost of optimal solution : 9
+Running time in seconds: 3.56928
+
+Optimal solution 254 :  (Dis3,Rrp45) (Mtr3,Rrp42) (Rrp4,Rrp41) (Rrp40,Rrp45) (Rrp40,Rrp46) (Rrp41,Rrp45) (Rrp42,Rrp43) (Rrp42,Rrp45) (Rrp43,Rrp46)
+Contacts per optimal solution : 9
+Cost of optimal solution : 9
+Running time in seconds: 2.981245
+
+Optimal solution 255 :  (Dis3,Rrp41) (Mtr3,Rrp42) (Rrp4,Rrp41) (Rrp40,Rrp45) (Rrp41,Rrp45) (Rrp42,Rrp45) (Rrp43,Rrp45) (Rrp43,Rrp46) (Rrp45,Rrp46)
+Contacts per optimal solution : 9
+Cost of optimal solution : 9
+Running time in seconds: 3.259789
+
+Optimal solution 256 :  (Dis3,Rrp45) (Mtr3,Rrp42) (Rrp4,Rrp43) (Rrp4,Rrp45) (Rrp40,Rrp45) (Rrp41,Rrp45) (Rrp42,Rrp45) (Rrp43,Rrp46) (Rrp45,Rrp46)
+Contacts per optimal solution : 9
+Cost of optimal solution : 9
+Running time in seconds: 2.746335
+
+Optimal solution 257 :  (Dis3,Rrp43) (Dis3,Rrp45) (Mtr3,Rrp42) (Rrp4,Rrp41) (Rrp40,Rrp45) (Rrp41,Rrp45) (Rrp42,Rrp45) (Rrp43,Rrp46) (Rrp45,Rrp46)
+Contacts per optimal solution : 9
+Cost of optimal solution : 9
+Running time in seconds: 3.054768
+
+Optimal solution 258 :  (Dis3,Rrp41) (Mtr3,Rrp42) (Rrp4,Rrp41) (Rrp40,Rrp45) (Rrp41,Rrp45) (Rrp42,Rrp43) (Rrp42,Rrp45) (Rrp43,Rrp46) (Rrp45,Rrp46)
+Contacts per optimal solution : 9
+Cost of optimal solution : 9
+Running time in seconds: 2.959875
+
+Optimal solution 259 :  (Dis3,Rrp41) (Dis3,Rrp43) (Mtr3,Rrp42) (Rrp4,Rrp41) (Rrp40,Rrp45) (Rrp41,Rrp45) (Rrp42,Rrp45) (Rrp43,Rrp46) (Rrp45,Rrp46)
+Contacts per optimal solution : 9
+Cost of optimal solution : 9
+Running time in seconds: 3.296986
+
+Optimal solution 260 :  (Dis3,Rrp45) (Mtr3,Rrp42) (Rrp4,Rrp45) (Rrp40,Rrp45) (Rrp40,Rrp46) (Rrp41,Rrp43) (Rrp41,Rrp45) (Rrp42,Rrp45) (Rrp43,Rrp46)
+Contacts per optimal solution : 9
+Cost of optimal solution : 9
+Running time in seconds: 2.698355
+
+Optimal solution 261 :  (Dis3,Rrp45) (Mtr3,Rrp42) (Rrp4,Rrp41) (Rrp40,Rrp45) (Rrp41,Rrp45) (Rrp42,Rrp45) (Rrp43,Rrp45) (Rrp43,Rrp46) (Rrp45,Rrp46)
+Contacts per optimal solution : 9
+Cost of optimal solution : 9
+Running time in seconds: 3.042432
+
+Optimal solution 262 :  (Dis3,Rrp45) (Mtr3,Rrp42) (Mtr3,Rrp43) (Rrp4,Rrp41) (Rrp40,Rrp45) (Rrp41,Rrp42) (Rrp41,Rrp45) (Rrp43,Rrp46) (Rrp45,Rrp46)
+Contacts per optimal solution : 9
+Cost of optimal solution : 9
+Running time in seconds: 3.258778
+
+Optimal solution 263 :  (Dis3,Rrp45) (Mtr3,Rrp42) (Rrp4,Rrp45) (Rrp40,Rrp45) (Rrp41,Rrp45) (Rrp42,Rrp45) (Rrp43,Rrp45) (Rrp43,Rrp46) (Rrp45,Rrp46)
+Contacts per optimal solution : 9
+Cost of optimal solution : 9
+Running time in seconds: 3.265242
+
+Optimal solution 264 :  (Dis3,Rrp41) (Mtr3,Rrp42) (Rrp4,Rrp41) (Rrp4,Rrp43) (Rrp40,Rrp45) (Rrp41,Rrp45) (Rrp42,Rrp45) (Rrp43,Rrp46) (Rrp45,Rrp46)
+Contacts per optimal solution : 9
+Cost of optimal solution : 9
+Running time in seconds: 3.12556
+
+Optimal solution 265 :  (Dis3,Rrp45) (Mtr3,Rrp42) (Rrp4,Rrp43) (Rrp4,Rrp45) (Rrp40,Rrp45) (Rrp40,Rrp46) (Rrp41,Rrp45) (Rrp42,Rrp45) (Rrp43,Rrp46)
+Contacts per optimal solution : 9
+Cost of optimal solution : 9
+Running time in seconds: 3.032262
+
+Optimal solution 266 :  (Dis3,Rrp45) (Mtr3,Rrp42) (Mtr3,Rrp43) (Rrp4,Rrp45) (Rrp40,Rrp45) (Rrp41,Rrp45) (Rrp42,Rrp45) (Rrp43,Rrp46) (Rrp45,Rrp46)
+Contacts per optimal solution : 9
+Cost of optimal solution : 9
+Running time in seconds: 2.922216
+
+Optimal solution 267 :  (Dis3,Rrp45) (Mtr3,Rrp42) (Rrp4,Rrp45) (Rrp40,Rrp45) (Rrp40,Rrp46) (Rrp41,Rrp45) (Rrp42,Rrp45) (Rrp43,Rrp45) (Rrp43,Rrp46)
+Contacts per optimal solution : 9
+Cost of optimal solution : 9
+Running time in seconds: 3.368361
+
+Optimal solution 268 :  (Dis3,Rrp41) (Mtr3,Rrp42) (Mtr3,Rrp43) (Rrp4,Rrp41) (Rrp40,Rrp45) (Rrp41,Rrp45) (Rrp42,Rrp45) (Rrp43,Rrp46) (Rrp45,Rrp46)
+Contacts per optimal solution : 9
+Cost of optimal solution : 9
+Running time in seconds: 3.209646
+
+Optimal solution 269 :  (Dis3,Rrp45) (Mtr3,Rrp42) (Rrp4,Rrp45) (Rrp40,Rrp43) (Rrp40,Rrp45) (Rrp41,Rrp45) (Rrp42,Rrp45) (Rrp43,Rrp46) (Rrp45,Rrp46)
+Contacts per optimal solution : 9
+Cost of optimal solution : 9
+Running time in seconds: 2.650952
+
+Optimal solution 270 :  (Dis3,Rrp41) (Mtr3,Rrp42) (Rrp4,Rrp41) (Rrp40,Rrp43) (Rrp40,Rrp45) (Rrp41,Rrp45) (Rrp42,Rrp45) (Rrp43,Rrp46) (Rrp45,Rrp46)
+Contacts per optimal solution : 9
+Cost of optimal solution : 9
+Running time in seconds: 3.809197
+
+Optimal solution 271 :  (Dis3,Rrp45) (Mtr3,Rrp42) (Mtr3,Rrp43) (Rrp4,Rrp41) (Rrp40,Rrp45) (Rrp41,Rrp45) (Rrp42,Rrp45) (Rrp43,Rrp46) (Rrp45,Rrp46)
+Contacts per optimal solution : 9
+Cost of optimal solution : 9
+Running time in seconds: 3.180826
+
+Optimal solution 272 :  (Dis3,Rrp41) (Dis3,Rrp43) (Mtr3,Rrp42) (Rrp4,Rrp45) (Rrp40,Rrp45) (Rrp40,Rrp46) (Rrp41,Rrp45) (Rrp42,Rrp45) (Rrp43,Rrp46)
+Contacts per optimal solution : 9
+Cost of optimal solution : 9
+Running time in seconds: 4.109908
+
+Optimal solution 273 :  (Dis3,Rrp45) (Mtr3,Rrp42) (Rrp4,Rrp45) (Rrp40,Rrp45) (Rrp40,Rrp46) (Rrp41,Rrp45) (Rrp42,Rrp43) (Rrp42,Rrp45) (Rrp43,Rrp46)
+Contacts per optimal solution : 9
+Cost of optimal solution : 9
+Running time in seconds: 3.116359
+
+Optimal solution 274 :  (Dis3,Rrp45) (Mtr3,Rrp42) (Mtr3,Rrp43) (Rrp4,Rrp45) (Rrp40,Rrp45) (Rrp40,Rrp46) (Rrp41,Rrp45) (Rrp42,Rrp45) (Rrp43,Rrp46)
+Contacts per optimal solution : 9
+Cost of optimal solution : 9
+Running time in seconds: 3.053315

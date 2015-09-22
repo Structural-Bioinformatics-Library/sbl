@@ -7,7 +7,7 @@ statistics describing the interfaces.}  */
 /**
 \sbl_start_package_user_manual{Space_filling_model_interface}
 
-\sbl_add_authors{F. Cazals and T. Dreyfus and S. Loriot (?)}
+\sbl_add_authors{F. Cazals and T. Dreyfus}
 \sbl_add_logo_legend{Space_filling_model_interface}
 
 \tableofcontents
@@ -249,14 +249,14 @@ the \sbl_ref{def-SAS-model} of the input molecule. Thus, the
 calculation is launched as follows:
 
 \verbatim
-> sbl-intervor-ABW-atomic.exe -f data/1vfb.pdb -P AB -P C -d results -v -o -l --interface-drawer vmd
+> sbl-intervor-ABW-atomic.exe -f data/1vfb.pdb -P AB -P C -d results -v -o -l --interface-viewer vmd
 \endverbatim
 
 \sbl_begin{options}
 \sbl_program_options_header{\latex{\intervorEABW}}
 \sbl_program_option_string{-f,PDB file of the input molecule}
 \sbl_program_option_string{-P,specifiation of the chains of one partner (use it twice for both partners)}
-\sbl_program_option_string{--interface-drawer,none,create a file for visualizing the interfaces with vmd or pymol}
+\sbl_program_option_string{--interface-viewer,none,create a file for visualizing the interfaces with vmd or pymol}
 \sbl_end{options}
 
 \anchor table-intervor-abw-input-files
@@ -311,11 +311,10 @@ Bicolor and mediated interfaces come with a number of built-in
 the Voronoi facets, \sbl_ref{def-bsa-core-rim-models,buried surface area}
 of the interface atoms, length of the perimeter of the Voronoi interface.
 
-\li Biochemistry: number of particles per patch, dissection of these
-particles as a function of their types and properties.
-
-\tored{Simon asks: where dissection of these particles as a function
-is available. I answered in the XML archives. Right ?}
+\li Biochemistry: number of particles per patch, tagging of these
+particles as a function of their types and properties--the PDB atom
+names and user defined annotations as explained in
+\sbl_ref_package{ParticleAnnotator}.
 
 Tricolor interfaces also have specific built-in statistics:
 
@@ -326,11 +325,7 @@ Tricolor interfaces also have specific built-in statistics:
 \li Shelling order: an interface can be shelled into concentric
    shells, so as to define a depth of the particles at the interface,
    thus going beyond the traditional dissection of interface particles
-   into \sbl_ref{def-bsa-core-rim-models, a core and a rim}. (NB: this
-   notion is defined for any interface, but is of special interest
-   once mediators have been taken into account.)
-
-   \tored{Simon ask why the remark in parenthesis: why of special interest ?}
+into \sbl_ref{def-bsa-core-rim-models, a core and a rim}.
 
 Assuming that we run intervor over a number of binary complexes, one
 would want to know statistics about the number of interface particles, or
@@ -417,7 +412,7 @@ two goals are:
 \li To provide information on the \sbl_eql{\binom{p}{2}} primitive bicolor
    interfaces. Note that for a pair of partners' labels having a
    common ancestor \sbl_eql{l}, the corresponding information corresponds
-   to contacts within \old{the} system(\sbl_eql{l}).
+   to contacts within the system(\sbl_eql{l}).
 
 \li To provide multi-scale information, exploiting the hierarchical
 structure of each hierarchical label.
@@ -484,7 +479,7 @@ one we saw before, except that the heavy and light chains have to be
 specified separately, namely: <em> -igL A -igH B -ag C</em>).
 
 \verbatim
-> sbl-intervor-IGAgW-atomic.exe -f data/1vfb.pdb --igL A --igH B --ag C -d results -v -o -l --interface-drawer vmd
+> sbl-intervor-IGAgW-atomic.exe -f data/1vfb.pdb --igL A --igH B --ag C -d results -v -o -l --interface-viewer vmd
 \endverbatim
 
 \sbl_begin{options}
@@ -493,7 +488,7 @@ specified separately, namely: <em> -igL A -igH B -ag C</em>).
 \sbl_program_option_string{--igL,specifiation of the light chains of the immunoglobulin}
 \sbl_program_option_string{--igH,specifiation of the heavy chains of the immunoglobulin}
 \sbl_program_option_string{--ag,specifiation of the chains of the antigen}
-\sbl_program_option_string{--interface-drawer,none,create a file for visualizing the interfaces with vmd or pymol}
+\sbl_program_option_string{--interface-viewer,none,create a file for visualizing the interfaces with vmd or pymol}
 \sbl_end{options}
 
 \anchor table-intervor-igagw-input-files
@@ -567,8 +562,6 @@ details.
 \subsection sec-interfaces Interfaces
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-\tored{Simon said: is this necessary to put this in the User Manual of Intervor ? Why not in the User Manual of Molecular_interfaces, in the Core ?}
-
 From a topological standpoint, the bicolor and mediated interfaces are
 so-called manifold interfaces \cite mmmii-10 . In a nutshell, this
 means that a triangle from the regular triangulation contributes at
@@ -609,17 +602,9 @@ The curvature of each connected component of all Voronoi interfaces
 (hierarchical or primitive, bicolor, mediated or tricolor) is computed
 twice, one calculation for each partner. First, all the Voronoi edges
 in the interior of the connected component involving the selected
-partner are gathered. At this step, there are only two possibilities:
-
-\li there is only one involved particle in the selected partner,
-
-\li there are two involved particles in the selected partner.
-
-\tored{Simon said: not clear why it is important to dissociate the two cases.}
-
-In both cases, we orientate the Delaunay edges dual of the Voronoi
-faces incident to the Voronoi edges such that the particles in the
-selected partner are the sources of these Delaunay edges. Then, we
+partner are gathered. We orientate the Delaunay edges dual of the
+Voronoi faces incident to the Voronoi edges such that the particles in
+the selected partner are the sources of these Delaunay edges. Then, we
 compute the curvature associated to a Voronoi edge using:
 
 \li the orientated angle between the two Delaunay edges,

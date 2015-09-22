@@ -40,8 +40,8 @@
 #include <SBL/CSB/Alpha_complex_of_molecular_model.hpp>
 #endif
 
-#ifndef _SBL_IO_ALPHA_COMPLEX_OF_MOLECULAR_MODEL_MOLECULAR_DRAW_HPP_
-#include <SBL/IO/Alpha_complex_of_molecular_model_molecular_draw.hpp>
+#ifndef _SBL_IO_ALPHA_COMPLEX_OF_MOLECULAR_MODEL_MOLECULAR_VIEW_HPP_
+#include <SBL/IO/Alpha_complex_of_molecular_model_molecular_view.hpp>
 #endif
 
 #ifndef _SBL_GT_UNION_OF_BALLS_BOUNDARY_3_DATA_STRUCTURE_HPP_

@@ -1,4 +1,4 @@
-Running:  sbl-vorlume-txt.exe -f data/spheres.txt -d results -v -o -l --boundary-drawer vmd
+Running:  sbl-vorlume-txt.exe -f data/spheres.txt -d results -v -o -l --boundary-viewer vmd
 
 Particle Annotator
 Statistics:
