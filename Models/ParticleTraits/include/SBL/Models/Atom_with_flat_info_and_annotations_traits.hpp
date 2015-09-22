@@ -158,10 +158,10 @@ namespace SBL
   {
 
     template <class Dummy, class FT, class Annotations> 
-    class Molecular_draw<T_VMD_drawer<Dummy>, SBL::Models::T_Particle_with_annotations<SBL::Models::T_Atom_with_flat_info<FT>, Annotations> >
+    class Molecular_view<T_VMD_viewer<Dummy>, SBL::Models::T_Particle_with_annotations<SBL::Models::T_Atom_with_flat_info<FT>, Annotations> >
     {
     public:
-      inline Molecular_draw(T_VMD_drawer<Dummy>& drawer, const SBL::Models::T_Particle_with_annotations<SBL::Models::T_Atom_with_flat_info<FT>, Annotations>& p)
+      inline Molecular_view(T_VMD_viewer<Dummy>& viewer, const SBL::Models::T_Particle_with_annotations<SBL::Models::T_Atom_with_flat_info<FT>, Annotations>& p)
       {
 	std::ostringstream selection;
 	selection << "(chain " << p.chain_identifier() << " and resid " << p.residue_sequence_number() << " and name " << p.atom_name();
@@ -170,31 +170,31 @@ namespace SBL
 	if(p.insertion_code() != ' ')
 	  selection << " and insertion " << p.insertion_code();	
 	selection << ")";
-	drawer << "set sblisexisting [info exist sblatomselect]; if {$sblisexisting} then {append sblatomselect \" or " << selection.str() << "\"} else {set sblatomselect \"" << selection.str() << "\"}\n";
-	drawer << "set sel [atomselect top \" element "  << p.element() << " and name " << p.atom_name() << "\"]; $sel set radius " << p.get_annotations().radius << "\n";
+	viewer << "set sblisexisting [info exist sblatomselect]; if {$sblisexisting} then {append sblatomselect \" or " << selection.str() << "\"} else {set sblatomselect \"" << selection.str() << "\"}\n";
+	viewer << "set sel [atomselect top \" element "  << p.element() << " and name " << p.atom_name() << "\"]; $sel set radius " << p.get_annotations().radius << "\n";
       }
     };
 
     template <class Dummy, class FT, class Annotations> 
-    class Molecular_draw<T_PyMOL_drawer<Dummy>, SBL::Models::T_Particle_with_annotations<SBL::Models::T_Atom_with_flat_info<FT>, Annotations> >
+    class Molecular_view<T_PyMOL_viewer<Dummy>, SBL::Models::T_Particle_with_annotations<SBL::Models::T_Atom_with_flat_info<FT>, Annotations> >
     {
     public:
-      inline Molecular_draw(T_PyMOL_drawer<Dummy>& drawer, const SBL::Models::T_Particle_with_annotations<SBL::Models::T_Atom_with_flat_info<FT>, Annotations>& p)
+      inline Molecular_view(T_PyMOL_viewer<Dummy>& viewer, const SBL::Models::T_Particle_with_annotations<SBL::Models::T_Atom_with_flat_info<FT>, Annotations>& p)
       {
-	drawer << "if ('selection' in locals() or 'selection' in globals()) and selection != None:\n";
-	drawer << "   selection = selection + \" or (chain " << p.chain_identifier() << " and resid " << p.residue_sequence_number() << " and name " << p.atom_name();
+	viewer << "if ('selection' in locals() or 'selection' in globals()) and selection != None:\n";
+	viewer << "   selection = selection + \" or (chain " << p.chain_identifier() << " and resid " << p.residue_sequence_number() << " and name " << p.atom_name();
 	if(p.alternate_location() != ' ')
-	  drawer << " and altloc " << p.alternate_location();
+	  viewer << " and altloc " << p.alternate_location();
 	if(p.insertion_code() != ' ')
-	  drawer << " and insertion " << p.insertion_code();	
-	drawer << ")\"\n";
+	  viewer << " and insertion " << p.insertion_code();	
+	viewer << ")\"\n";
 
-	drawer << "else:\n";
-	drawer << "   selection = \"(chain " << p.chain_identifier() << " and resid " << p.residue_sequence_number() << " and name " << p.atom_name() << ")\"\n";
-	drawer << "cmd.select('sele', \"element " << p.element() << " and name " << p.atom_name() << " \")\n";
-	drawer << "cmd.alter('sele', \"vdw=" << CGAL::to_double(p.get_annotations().radius) << "\")\n";
-	drawer << "cmd.rebuild()\n";
-	drawer << "cmd.delete('sele')\n";
+	viewer << "else:\n";
+	viewer << "   selection = \"(chain " << p.chain_identifier() << " and resid " << p.residue_sequence_number() << " and name " << p.atom_name() << ")\"\n";
+	viewer << "cmd.select('sele', \"element " << p.element() << " and name " << p.atom_name() << " \")\n";
+	viewer << "cmd.alter('sele', \"vdw=" << CGAL::to_double(p.get_annotations().radius) << "\")\n";
+	viewer << "cmd.rebuild()\n";
+	viewer << "cmd.delete('sele')\n";
       }
     };
 

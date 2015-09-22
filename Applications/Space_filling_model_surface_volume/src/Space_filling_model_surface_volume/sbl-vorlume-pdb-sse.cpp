@@ -49,8 +49,11 @@ public:
   Particle_traits::Molecular_system::Model::Atoms_iterator begin(void){return this->model->atoms_begin();}
   Particle_traits::Molecular_system::Model::Atoms_iterator end(void){return this->model->atoms_end();}
   //definitions for using back inserter for initializing this container.
-  typedef Particle_traits::Molecular_system::Model& const_reference;
-  void push_back(const_reference m){this->model = &m;}
+  typedef Particle_traits::Molecular_system::Model&       reference;
+  typedef const Particle_traits::Molecular_system::Model& const_reference;
+  typedef Particle_traits::Molecular_system::Model  value_type;
+  void push_back(reference m){this->model = &m;}
+  void push_back(const_reference m){this->model = const_cast<Particle_traits::Molecular_system::Model*>(&m);}
 };//end class Particles_container
 
 class Particles_builder
@@ -69,7 +72,7 @@ public:
   
 typedef T_Space_filling_model_surface_volume_traits<Particle_traits, Molecular_geometry_loader,
 						    Particle_annotator, Particles_container, Particles_builder>  Traits;
-//hierarchical used for skipping useless info on particles in the xml file
+
 typedef T_Space_filling_model_surface_volume_workflow<Traits>                               Workflow;
 
 int main(int argc, char *argv[])

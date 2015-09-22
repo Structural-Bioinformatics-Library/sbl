@@ -1,0 +1,46 @@
+{
+  "0": {
+    "contacts": [
+      [
+        "cyan", 
+        "orange"
+      ], 
+      [
+        "gray", 
+        "green"
+      ], 
+      [
+        "green", 
+        "purple"
+      ], 
+      [
+        "orange", 
+        "purple"
+      ]
+    ], 
+    "cost": 4, 
+    "time": 0.027873999999999954
+  }, 
+  "1": {
+    "contacts": [
+      [
+        "cyan", 
+        "orange"
+      ], 
+      [
+        "gray", 
+        "purple"
+      ], 
+      [
+        "green", 
+        "purple"
+      ], 
+      [
+        "orange", 
+        "purple"
+      ]
+    ], 
+    "cost": 4, 
+    "time": 0.002766999999999964
+  }
+}

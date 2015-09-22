@@ -72,8 +72,8 @@
 #include <SBL/IO/Disconnectivity_forest_embedder.hpp>
 #endif
 
-#ifndef _SBL_IO_DISCONNECTIVITY_FOREST_DRAWER_EPS_HPP_
-#include <SBL/IO/Disconnectivity_forest_drawer_eps.hpp>
+#ifndef _SBL_IO_DISCONNECTIVITY_FOREST_VIEWER_EPS_HPP_
+#include <SBL/IO/Disconnectivity_forest_viewer_eps.hpp>
 #endif
 
 #ifndef _BOOST_ARCHIVE_XML_OARCHIVE_HPP_
@@ -162,7 +162,7 @@ namespace SBL
       typedef SBL::IO::T_Disconnectivity_forest_embedder<Disconnectivity_forest, 
 							 Morse_Smale_Witten_chain_complex>      Embedder;
 
-      typedef SBL::IO::T_Disconnectivity_forest_drawer_eps<Disconnectivity_forest, Embedder>    Drawer;
+      typedef SBL::IO::T_Disconnectivity_forest_viewer_eps<Disconnectivity_forest, Embedder>    Viewer;
 
       typedef typename Morse_Smale_Witten_chain_complex::Directed_acyclic_graph                 Directed_acyclic_graph;
 
@@ -215,7 +215,7 @@ namespace SBL
       //! Parameter for clubing the 1-saddles within the given interval of height.
       static double                                   s_delta_height;
 
-      //! Parameter for drawing labels with leaves of the DG.
+      //! Parameter for viewing labels with leaves of the DG.
       static bool                                     s_is_dg_with_labels;
 
       //! \cond INTERNAL_PUBLIC_METHODS
@@ -949,7 +949,7 @@ namespace SBL
 	("no-popup", boost::program_options::value<bool>(&Self::s_no_popup)->default_value(false)->implicit_value(true),"Prevent the graphical display of the persistence diagram and the disconnectivity forest.")
 	("keep-largest-ccs", boost::program_options::value<unsigned>(&Self::s_keep_largest_ccs)->default_value(0),"Keep only the n ccs with the largest number of points (default: keep all ccs.")
 	("club-saddles", boost::program_options::value<double>(&Self::s_delta_height)->default_value(-1),"Club the saddles in the displayed disconnectivity forest within intervals of the input size.")
-	("draw-labels", boost::program_options::value<bool>(&Self::s_is_dg_with_labels)->default_value(false)->implicit_value(true),"Add labels to the leaves of the disconnectivity forest.")
+	("view-labels", boost::program_options::value<bool>(&Self::s_is_dg_with_labels)->default_value(false)->implicit_value(true),"Add labels to the leaves of the disconnectivity forest.")
 	("split-basins", boost::program_options::value<bool>(&Self::s_report_full_basins)->default_value(false)->implicit_value(true),"Report each persistent basin into a separate plain text file (default is: a single serialized xml file).")
 	("MSW-filename", boost::program_options::value<std::string>(&Self::s_MSW_filename)->default_value(""),"Load the MSW chain complex instead of computing it.");
       return options;
@@ -1239,20 +1239,20 @@ namespace SBL
       std::ofstream out((prefix + "_disconnectivity_forest.eps").c_str());
       
       Embedder embedder(forest, *this->m_MSW);
-      Drawer   drawer(embedder, out);
+      Viewer   viewer(embedder, out);
       for(typename boost::graph_traits<Disconnectivity_forest>::edge_iterator
 	    it = boost::edges(forest).first; it != boost::edges(forest).second; it++)
-	drawer(boost::source(*it, forest), boost::target(*it, forest), forest);
+	viewer(boost::source(*it, forest), boost::target(*it, forest), forest);
       for(typename boost::graph_traits<Disconnectivity_forest>::vertex_iterator
 	    it = boost::vertices(forest).first; it != boost::vertices(forest).second; it++)
 	{
 	  // if(boost::degree(*it, forest) == 0)
-	  //   drawer(*it);
+	  //   viewer(*it);
 	  if(Self::s_is_dg_with_labels && boost::out_degree(*it, forest) == 0)
 	    {
 	      std::ostringstream oss;
 	      oss << this->m_MSW->get_critical_point(forest[*it]);
-	      drawer.draw_name(*it, oss.str());
+	      viewer.view_name(*it, oss.str());
 	    }
 	}
       out.close();

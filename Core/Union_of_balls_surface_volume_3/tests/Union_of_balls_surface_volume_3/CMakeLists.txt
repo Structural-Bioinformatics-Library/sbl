@@ -17,7 +17,7 @@ if(SBL_FOUND)
       add_test(test_union_of_balls_surface_volume_3_${f} test_union_of_balls_surface_volume_3.exe "${CMAKE_CURRENT_SOURCE_DIR}/data/${f}")
       add_test(test_union_of_balls_surface_volume_3_cavities_${f} test_union_of_balls_surface_volume_3_cavities.exe "${CMAKE_CURRENT_SOURCE_DIR}/data/${f}")
       add_test(test_union_of_balls_surface_volume_3_serialize_${f} test_union_of_balls_surface_volume_3_serialize.exe "${CMAKE_CURRENT_SOURCE_DIR}/data/${f}")
-      add_test(test_union_of_balls_surface_volume_3_module_${f} test_union_of_balls_surface_volume_3_module.exe -f "${CMAKE_CURRENT_SOURCE_DIR}/data/${f}" -v -o -l)
+      add_test(test_union_of_balls_surface_volume_3_module_${f} test_union_of_balls_surface_volume_3_module.exe -f "${CMAKE_CURRENT_SOURCE_DIR}/data/${f}" -v -l)
   endforeach()
 
   include(CTest)

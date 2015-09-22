@@ -218,10 +218,10 @@ documentation by means of examples.
  discussed span the range from the design of 
 \ref  sbl-core-modules, to the compilation using cmake.
 
-\li The \ref sbl-devel-for-sbl-tutorial explains how to develop a
+\sbl_comment{\li The \ref sbl-devel-for-sbl-tutorial explains how to develop a
  package within the \SBL. The tutorial discusses the library
  architecture, the conventions used for the C++ classes, and also for
- the documentation.
+ the documentation.}
 
 \li The \ref sbl-terminology "Terminology and Concepts page" presents
 basic concepts and terms used throughout the library.

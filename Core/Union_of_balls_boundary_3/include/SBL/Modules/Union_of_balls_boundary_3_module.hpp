@@ -56,16 +56,16 @@
 #include <SBL/GT/Union_of_balls_boundary_3_builder.hpp>
 #endif
 
-#ifndef _SBL_IO_UNION_OF_BALLS_BOUNDARY_3_MOLECULAR_DRAW_HPP_
-#include <SBL/IO/Union_of_balls_boundary_3_molecular_draw.hpp>
+#ifndef _SBL_IO_UNION_OF_BALLS_BOUNDARY_3_MOLECULAR_VIEW_HPP_
+#include <SBL/IO/Union_of_balls_boundary_3_molecular_view.hpp>
 #endif
 
-#ifndef _SBL_IO_VMD_DRAWER_HPP_
-#include <SBL/IO/VMD_drawer.hpp>
+#ifndef _SBL_IO_VMD_VIEWER_HPP_
+#include <SBL/IO/VMD_viewer.hpp>
 #endif
 
-#ifndef _SBL_IO_PYMOL_DRAWER_HPP_
-#include <SBL/IO/PyMOL_drawer.hpp>
+#ifndef _SBL_IO_PYMOL_VIEWER_HPP_
+#include <SBL/IO/PyMOL_viewer.hpp>
 #endif
 
 namespace SBL
@@ -166,7 +166,7 @@ namespace SBL
       //! Output boundary of  the union of the input 3D balls.
       Union_of_balls_boundary_3*    m_boundary;
 
-      static std::string            s_molecular_drawer_name;
+      static std::string            s_molecular_viewer_name;
     
       //! \cond INTERNAL_PUBLIC_METHODS
 
@@ -263,7 +263,7 @@ namespace SBL
     //Implementation
 
     template <class ModuleTraits, class ExactNT>
-    std::string T_Union_of_balls_boundary_3_module<ModuleTraits, ExactNT>::s_molecular_drawer_name = "none";
+    std::string T_Union_of_balls_boundary_3_module<ModuleTraits, ExactNT>::s_molecular_viewer_name = "none";
 
     //! \cond INTERNAL_PUBLIC_METHODS
 
@@ -376,8 +376,8 @@ namespace SBL
     {
       boost::program_options::options_description options("Union of Balls Boundary");
       options.add_options()
-	("boundary-drawer",
-	 boost::program_options::value<std::string>(&Self::s_molecular_drawer_name)->default_value("none"), "Drawer for the boundary (vmd or pymol or none)");
+	("boundary-viewer",
+	 boost::program_options::value<std::string>(&Self::s_molecular_viewer_name)->default_value("none"), "Viewer for the boundary (vmd or pymol or none)");
       return options;
     }
 
@@ -386,9 +386,9 @@ namespace SBL
     T_Union_of_balls_boundary_3_module<ModuleTraits, ExactNT>::
     check_options(std::string& message)const
     {
-      if(Self::s_molecular_drawer_name.compare("none") != 0 && Self::s_molecular_drawer_name.compare("vmd") != 0 && Self::s_molecular_drawer_name.compare("pymol") != 0)
+      if(Self::s_molecular_viewer_name.compare("none") != 0 && Self::s_molecular_viewer_name.compare("vmd") != 0 && Self::s_molecular_viewer_name.compare("pymol") != 0)
 	{
-	  message = "Error: molecular drawer should be none, vmd or pymol !";
+	  message = "Error: molecular viewer should be none, vmd or pymol !";
 	  return false;
 	}
       return Base::check_options(message);
@@ -407,52 +407,52 @@ namespace SBL
     T_Union_of_balls_boundary_3_module<ModuleTraits, ExactNT>::
     report(const std::string& prefix)
     {
-      if(Self::s_molecular_drawer_name.compare("vmd") == 0)
+      if(Self::s_molecular_viewer_name.compare("vmd") == 0)
 	{
 	  std::ofstream out((prefix + "_boundary.vmd").c_str());
-	  SBL::IO::VMD_drawer drawer(out);
-	  drawer.set_color_id(drawer.get_color_id("red"));
+	  SBL::IO::VMD_viewer viewer(out);
+	  viewer.set_color_id(viewer.get_color_id("red"));
 	  for(typename Union_of_balls_boundary_3::Halfedge_iterator it = this->m_boundary->halfedges_begin(); 
 	      it != this->m_boundary->halfedges_end(); it++)
 	    if(it == this->m_boundary->halfedges_begin())
 	      {
 		if(it->face()->is_exterior())
-		  drawer.set_color_id(drawer.get_color_id("red"));
+		  viewer.set_color_id(viewer.get_color_id("red"));
 		else
-		  drawer.set_color_id(drawer.get_color_id("blue"));
-		drawer << std::make_pair("Boundary_Halfedges", std::make_pair((const Union_of_balls_boundary_3*)this->m_boundary, 
+		  viewer.set_color_id(viewer.get_color_id("blue"));
+		viewer << std::make_pair("Boundary_Halfedges", std::make_pair((const Union_of_balls_boundary_3*)this->m_boundary, 
 									      (typename Union_of_balls_boundary_3::Halfedge_handle)it));
 	      }
 	    else
 	      {
 		if(it->face()->is_exterior())
-		  drawer.set_graphics_color("red");
+		  viewer.set_graphics_color("red");
 		else
-		  drawer.set_graphics_color("blue");
-		drawer << std::make_pair((const Union_of_balls_boundary_3*)this->m_boundary, 
+		  viewer.set_graphics_color("blue");
+		viewer << std::make_pair((const Union_of_balls_boundary_3*)this->m_boundary, 
 					 (typename Union_of_balls_boundary_3::Halfedge_handle)it);
 	      }
-	  drawer.finalize_molecule();
+	  viewer.finalize_molecule();
 	}
-      else if(Self::s_molecular_drawer_name.compare("pymol") == 0)
+      else if(Self::s_molecular_viewer_name.compare("pymol") == 0)
 	{
 	  std::ofstream out((prefix + "_boundary.py").c_str());
-	  SBL::IO::PyMOL_drawer drawer(out);
+	  SBL::IO::PyMOL_viewer viewer(out);
 	  for(typename Union_of_balls_boundary_3::Halfedge_iterator it = this->m_boundary->halfedges_begin(); 
 	      it != this->m_boundary->halfedges_end(); it++)
 	    {
 	      if(it->face()->is_exterior())
-		drawer.set_graphics_color("red");
+		viewer.set_graphics_color("red");
 	      else
-		drawer.set_graphics_color("blue");
+		viewer.set_graphics_color("blue");
 	      if(it == this->m_boundary->halfedges_begin())
-		drawer << std::make_pair("Boundary_Halfedges", std::make_pair((const Union_of_balls_boundary_3*)this->m_boundary, 
+		viewer << std::make_pair("Boundary_Halfedges", std::make_pair((const Union_of_balls_boundary_3*)this->m_boundary, 
 									      (typename Union_of_balls_boundary_3::Halfedge_handle)it));
 	      else
-		drawer << std::make_pair((const Union_of_balls_boundary_3*)this->m_boundary, 
+		viewer << std::make_pair((const Union_of_balls_boundary_3*)this->m_boundary, 
 					 (typename Union_of_balls_boundary_3::Halfedge_handle)it);
 	    }
-	  drawer.finalize_molecule();
+	  viewer.finalize_molecule();
 	}
     }
 

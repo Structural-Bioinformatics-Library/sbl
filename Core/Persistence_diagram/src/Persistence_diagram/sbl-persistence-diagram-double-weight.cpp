@@ -5,7 +5,7 @@
 //weight, index type
 typedef T_Persistence_diagram_traits<double, int, 
 				     SBL::IO::T_Disconnectivity_forest_embedder, 
-				     SBL::IO::T_Disconnectivity_forest_drawer_eps>  Traits;
+				     SBL::IO::T_Disconnectivity_forest_viewer_eps>  Traits;
 
 #include "Persistence_diagram_manager.hpp"
 

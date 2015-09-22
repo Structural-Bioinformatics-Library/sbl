@@ -64,20 +64,20 @@
 #include <CGAL/Cartesian.h>
 #endif
 
-#ifndef _SBL_IO_HIERARCHICAL_SERIALIZATION_XML_ARCHIVE_HPP_
-#include <SBL/IO/Hierarchical_serialization_xml_archive.hpp>
+#ifndef _SBL_IO_MULTIPLE_ARCHIVES_SERIALIZATION_XML_ARCHIVE_HPP_
+#include <SBL/IO/Multiple_archives_serialization_xml_archive.hpp>
 #endif
 
-#ifndef _SBL_IO_MOLECULAR_DRAW_HPP_
-#include <SBL/IO/Molecular_draw.hpp>
+#ifndef _SBL_IO_MOLECULAR_VIEW_HPP_
+#include <SBL/IO/Molecular_view.hpp>
 #endif
 
-#ifndef _SBL_IO_VMD_DRAWER_HPP_
-#include <SBL/IO/VMD_drawer.hpp>
+#ifndef _SBL_IO_VMD_VIEWER_HPP_
+#include <SBL/IO/VMD_viewer.hpp>
 #endif
 
-#ifndef _SBL_IO_PYMOL_DRAWER_HPP_
-#include <SBL/IO/PyMOL_drawer.hpp>
+#ifndef _SBL_IO_PYMOL_VIEWER_HPP_
+#include <SBL/IO/PyMOL_viewer.hpp>
 #endif
 
 //! \cond
@@ -525,7 +525,7 @@ namespace SBL
       	{
       	  if(!this->m_is_fake)
       	    {
-	      if(!SBL::IO::is_hierarchical_archive(ar))
+	      if(!SBL::IO::is_main_archive(ar))
 		{
 		  ar & boost::serialization::make_nvp("is_atom", this->m_is_atom);
 		  ar & boost::serialization::make_nvp("atom_serial_number", this->m_atom_serial_number);
@@ -570,7 +570,7 @@ namespace SBL
 		  this->m_chain_identifier = str[0];
 		}
       	    }
-	  if(!SBL::IO::is_hierarchical_archive(ar))
+	  if(!SBL::IO::is_main_archive(ar))
 	    {
 	      ar & boost::serialization::make_nvp("index", this->m_index);
 	      if(this->m_index > Self::s_count)
@@ -613,6 +613,7 @@ namespace SBL
       //! \brief Representation of an atom of a molecular system.
       typedef typename Molecular_system::Atom                      Atom;
 
+      //! \copybrief T_Atom_with_flat_info
       typedef T_Atom_with_flat_info<FT>                                   Particle_type;
 
     public:
@@ -634,6 +635,7 @@ namespace SBL
 
       };//end class Get_geometric_representation
 
+      //! Builder for containers of Particle_type
       class Atom_with_flat_infos_builder
       {
       public:
@@ -656,10 +658,10 @@ namespace SBL
   {
 
     template <class Dummy, class FT>
-    class Molecular_draw<T_VMD_drawer<Dummy>, SBL::Models::T_Atom_with_flat_info<FT> >
+    class Molecular_view<T_VMD_viewer<Dummy>, SBL::Models::T_Atom_with_flat_info<FT> >
     {
     public:
-      inline Molecular_draw(T_VMD_drawer<Dummy>& drawer, const SBL::Models::T_Atom_with_flat_info<FT>& p)
+      inline Molecular_view(T_VMD_viewer<Dummy>& viewer, const SBL::Models::T_Atom_with_flat_info<FT>& p)
       {
 	std::ostringstream selection;
 	selection << "(chain " << p.chain_identifier() << " and resid " << p.residue_sequence_number() << " and name " << p.atom_name();
@@ -668,26 +670,26 @@ namespace SBL
 	if(p.insertion_code() != ' ')
 	  selection << " and insertion " << p.insertion_code();	
 	selection << ")";
-	drawer << "set sblisexisting [info exist sblatomselect]; if {$sblisexisting} then {append sblatomselect \" or " << selection.str() << "\"} else {set sblatomselect \"" << selection.str() << "\"}\n";
+	viewer << "set sblisexisting [info exist sblatomselect]; if {$sblisexisting} then {append sblatomselect \" or " << selection.str() << "\"} else {set sblatomselect \"" << selection.str() << "\"}\n";
       }
     };
 
     template <class Dummy, class FT>
-    class Molecular_draw<T_PyMOL_drawer<Dummy>, SBL::Models::T_Atom_with_flat_info<FT> >
+    class Molecular_view<T_PyMOL_viewer<Dummy>, SBL::Models::T_Atom_with_flat_info<FT> >
     {
     public:
-      inline Molecular_draw(T_PyMOL_drawer<Dummy>& drawer, const SBL::Models::T_Atom_with_flat_info<FT>& p)
+      inline Molecular_view(T_PyMOL_viewer<Dummy>& viewer, const SBL::Models::T_Atom_with_flat_info<FT>& p)
       {
-	drawer << "if ('selection' in locals() or 'selection' in globals()) and selection != None:\n";
-	drawer << "   selection = selection + \" or (chain " << p.chain_identifier() << " and resid " << p.residue_sequence_number() << " and name " << p.atom_name();
+	viewer << "if ('selection' in locals() or 'selection' in globals()) and selection != None:\n";
+	viewer << "   selection = selection + \" or (chain " << p.chain_identifier() << " and resid " << p.residue_sequence_number() << " and name " << p.atom_name();
 	if(p.alternate_location() != ' ')
-	  drawer << " and altloc " << p.alternate_location();
+	  viewer << " and altloc " << p.alternate_location();
 	if(p.insertion_code() != ' ')
-	  drawer << " and insertion " << p.insertion_code();	
-	drawer << ")\"\n";
+	  viewer << " and insertion " << p.insertion_code();	
+	viewer << ")\"\n";
 
-	drawer << "else:\n";
-	drawer << "   selection = \"(chain " << p.chain_identifier() << " and resid " << p.residue_sequence_number() << " and name " << p.atom_name() << ")\"\n";
+	viewer << "else:\n";
+	viewer << "   selection = \"(chain " << p.chain_identifier() << " and resid " << p.residue_sequence_number() << " and name " << p.atom_name() << ")\"\n";
       }
     };    
 

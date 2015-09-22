@@ -561,9 +561,9 @@ parser.add_option("-D", dest="Dependencies", action="store_true", default=False,
 
 (options, args) = parser.parse_args()
 
-if not options.dependencies and not options.Dependencies and not options.list_packages and not options.package_rename:
-    if not options.application_group or not options.authors:
-        sys.exit("You have to provide a group of applications (-g) and the authors (-a) !")
+#if not options.dependencies and not options.Dependencies and not options.list_packages and not options.package_rename:
+#    if not options.application_group or not options.authors:
+#        sys.exit("You have to provide a group of applications (-g) and the authors (-a) !")
 
 if (options.package_type and options.package_name) or options.list_packages or options.dependencies or options.Dependencies:
     manager = SBL_package_creator(options)

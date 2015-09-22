@@ -29,8 +29,6 @@ quality of such a match is typically assessed using the
 
 This approach has two main limitations:
 
-\tored{Suggestion: speaking about maximum clique as main issue may be not appropriate...}
-
 \li It relies on the computation of a maximum clique, an NP-hard problem \cite karp72 .
 
 \li Finding set of atoms in correspondence via a rigid motion is
@@ -41,7 +39,7 @@ flexible deformations.
 comparisons favoring either geometric or topological features, as
 illustrated on Fig.  \sbl_ref{ fig-lego-interface-flat-curved-montage}.
 
-To present them, \tored{recall} that \sfmpatchencoding computes a topological encoding
+To present them, recall that \sfmpatchencoding computes a topological encoding
 of binding patches, by aggregating the atoms of a binding patch into
 <em>shells</em>, a shell being a collection of neighboring atoms
 located at a fixed distance of the binding patch boundary.  The
@@ -51,8 +49,8 @@ Fig. \sbl_ref{fig-shelling-tree}.
 
 The fact that the tree is ordered is important: using dynamic
 programming, ordered trees can be compared via a simple operation
-known as the Tree Edit Distance \toblue{(TED)} \cite bille2005survey .  In a nutshell,
-the \toblue{algorithm for TED} is a generic algorithm computing the cost of
+known as the Tree Edit Distance (TED) \cite bille2005survey .  In a nutshell,
+the algorithm for TED is a generic algorithm computing the cost of
 morphing a tree \sbl_eql{T_1} into a tree \sbl_eql{T_2}, based upon three
 costs, namely the deletion of a node from \sbl_eql{T_1}, the insertion of
 a node into \sbl_eql{T_1}, and the transformation of a node of \sbl_eql{T_1}
@@ -121,20 +119,27 @@ a shell \sbl_eql{v_2} if there is an oriented path from \sbl_eql{v_1} to \sbl_eq
 shelling tree.
 Two shells \sbl_eql{(v_1,w_1)\in T_1} are isotopologic to the shells
 \sbl_eql{(v_2,w_2) \in T_2} if either:
-(i) \sbl_eql{v_1=w_1} and \sbl_eql{v_2=w_2}, or
-(ii) \sbl_eql{v_1} is an ancestor of \sbl_eql{w_1} and \sbl_eql{v_2} is an ancestor of \sbl_eql{w_2},
-(iii) or \sbl_eql{v_1} is to the left of \sbl_eql{w_1} iff \sbl_eql{v_2} is to the left of
-\sbl_eql{w_2} (Recall that trees are ordered).
+
+  <ul>
+    <li>
+  (i) \sbl_eql{v_1=w_1} and \sbl_eql{v_2=w_2}, or
+</li>
+
+  <li>(ii) \sbl_eql{v_1} is an ancestor of \sbl_eql{w_1} and
+  \sbl_eql{v_2} is an ancestor of \sbl_eql{w_2}, or,
+</li>
+
+<li>(iii) \sbl_eql{v_1} is to the left of \sbl_eql{w_1} iff \sbl_eql{v_2} is to the left of
+      \sbl_eql{w_2} (Recall that trees are ordered).
+</li>
+</ul>
+	
 Two atoms of \sbl_eql{T_1} and two atoms of \sbl_eql{T_2} are isotopologic iff the
 shells containing them are isotopologic. Between \sbl_eql{T_1} and \sbl_eql{T_2}, a
 subset of atoms \sbl_eql{V_1\subseteq T_1} is isotopologic to a subset
 \sbl_eql{V_2\subseteq T_2} if there exists a one-to-one  mapping  between the
 atoms of \sbl_eql{V_1} and the ones of \sbl_eql{V_2} such that any two atoms in \sbl_eql{V_1}
 are isotopologic to their counterparts in \sbl_eql{V_2}.
-
-\tored{Suggestion: (iii) can be divided in two subcases, more clear from Dorian}
-
-\tored{Suggestion: problem statement should be modified a little}
 
 <p><b>Problem statement.</b>
 The comparison problem reduces to an ordered Tree Edit Distance problem
@@ -147,17 +152,15 @@ difference:
 
 \sbl_eqlc{|s_1\Delta^{t} s_2| = |s_1|+|s_2| -2|s_1 \cap^{t} s_2|}.
 
-\sbl_begin{blue}
 
 \sbl_begin{remark}
 Note that in this case, since there is no distinction between the
 atoms, the cost is the absolute value of the difference between
-the number of atoms in both shells : \sbl_eql{|s_1\Delta^{t} s_2|
-= |s_1|-|s_2|}. However, the general formula is true for all the
+  the number of atoms in both shells :
+\sbl_eql{|s_1\Delta^{t} s_2| = \mid |s_1|-|s_2| \mid}.
+However, the general formula is true for all the
 comparisons that are introduced in this section.
 \sbl_end{remark}
-
-\sbl_end{blue}
 
 
 Denoting \sbl_eql{|T_1 \cap^{t} T_2|} the number of isotopologic atoms
@@ -179,31 +182,40 @@ isotopologic atoms normalized by the size of the two trees to be in
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 
-<p><b>Quasi-isometry.</b> Given two shelling trees \sbl_eql{T_1} and \sbl_eql{T_2},
-two atoms \sbl_eql{i} and \sbl_eql{j} from \sbl_eql{T_1} are quasi-isometric to the atoms \sbl_eql{k}
-and \sbl_eql{l} from \sbl_eql{T_2} if the euclidean distances \sbl_eql{d_{i.j}} (between \sbl_eql{i}
-and \sbl_eql{j}) and \sbl_eql{d_{k.l}} (between \sbl_eql{k} and \sbl_eql{l}) are such that \sbl_eql{|d_{i.j} -
-d_{k.l}|\leq \varepsilon}, with \sbl_eql{\varepsilon} a distance threshold
-circa 2\sbl_eql{\AA}.  %% Between \sbl_eql{T_1} and \sbl_eql{T_2}, a subset of atoms \sbl_eql{V_1\subseteq
-T_1} is quasi-isometric to a subset \sbl_eql{V_2\subseteq T_2} if there exists a
-one-to-one matching between the atoms of \sbl_eql{V_1} and the ones of \sbl_eql{V_2}
-such that any two atoms in \sbl_eql{V_1} are quasi-isometric to their
-counterparts in \sbl_eql{V_2}.  Such matchings have the property that the
-corresponding \sbl_ref{def-rmsd,Root Mean Squared Deviation} of
-internal distances (\sbl_eql{RMSD_d}) is smaller than \sbl_eql{\varepsilon}.
+<p><b>Quasi-isometry.</b> Given two shelling trees \sbl_eql{T_1} and
+\sbl_eql{T_2}, two atoms \sbl_eql{i} and \sbl_eql{j} from
+\sbl_eql{T_1} are quasi-isometric to the atoms \sbl_eql{k} and
+\sbl_eql{l} from \sbl_eql{T_2} if the euclidean distances
+\sbl_eql{d_{i.j}} (between \sbl_eql{i} and \sbl_eql{j}) and
+\sbl_eql{d_{k.l}} (between \sbl_eql{k} and \sbl_eql{l}) are such that
+\sbl_eql{|d_{i.j} - d_{k.l}|\leq \varepsilon}, with
+\sbl_eql{\varepsilon} a distance threshold circa 2\sbl_eql{\AA}.
+
+<p>Between \sbl_eql{T_1} and \sbl_eql{T_2}, a subset of atoms
+\sbl_eql{V_1\subseteq T_1} is quasi-isometric to a subset
+\sbl_eql{V_2\subseteq T_2} if there exists a one-to-one matching
+between the atoms of \sbl_eql{V_1} and the ones of \sbl_eql{V_2} such
+that any two atoms in \sbl_eql{V_1} are quasi-isometric to their
+counterparts in \sbl_eql{V_2}.  Such matchings have the property that
+the corresponding \sbl_ref{def-rmsd,Root Mean Squared Deviation} of
+internal distances (\sbl_eql{RMSD_d}) is smaller than
+\sbl_eql{\varepsilon}.
 
 <p><b>Problem statement.</b>
 
 To favor geometric comparisons, we are interested in finding the
-largest subset of atoms between  \sbl_eql{T_1} and \sbl_eql{T_2} that
-is \old{both quasi-isometric and isotopologic} \toblue{quasi-isometric}. 
-
+  largest subset of atoms between \sbl_eql{T_1} and \sbl_eql{T_2}
+  satisfying the aforementioned quasi-isometry condition.
 
 Mimicking Eq. \ref eq-sim-tedt, the similarity between \sbl_eql{T_1}
-and \sbl_eql{T_2} is: \anchor sim_clique \sbl_eqlc{\simc{T_1}{T_2} = 2
+and \sbl_eql{T_2} is: \anchor sim_clique \sbl_eqlc{\simg{T_1}{T_2} = 2
 |T_1 \cap^{c} T_2| / (|T_1| + |T_2|)}
 
-
+It can be shown that the previous calculation reduces to a  maximum
+  clique calculation    \cite bp-matching-prib:11 .
+  
+  \fc{calculation reduces to a clique calculation}
+  
 \subsubsection sec-compatch-using-prereqs-mixed-cmp Mixed Comparison
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
@@ -220,19 +232,15 @@ their symmetric difference \sbl_eql{s_1\Delta^{c} s_2 = |s_1| + |s_2| -
 isotopologic and quasi-isometric atoms, as found by applying the
 Clique method between the two shells \sbl_eql{s_1} and \sbl_eql{s_2}.
 
-\tored{Dorian said: Clique method is not clear here... may be should be removed.}
 
-
-\sbl_begin{blue}
 <p><b>Problem statement.</b>
 
 To balance topological and geometric comparisons, we are interested in finding the
 largest subset of atoms between  \sbl_eql{T_1} and \sbl_eql{T_2} that
 is both quasi-isometric and isotopologic. 
-\sbl_end{blue}
 
 Let \sbl_eql{|T_1 \cap^{g} T_2|} be the number of atoms between \sbl_eql{T_1}
-and \sbl_eql{T_2} that are both isopologic and \old{partially} \toblue{quasi-}isometric.
+and \sbl_eql{T_2} that are both isopologic and quasi-isometric.
 \sbl_comment{%%}
 In this case, \sbl_eql{\tedg{T_1}{T_2}} is the size of the symmetric
 difference that is:
@@ -247,17 +255,20 @@ normalized by the size of the two  trees:
 \sbl_comment{%%}
 
 \anchor eq-sim-tedg
-\sbl_eqlc{\simg{T_1}{T_2} = 2 |T_1 \cap^{g} T_2| / (|T_1| + |T_2|)}
+\sbl_eqlc{\simc{T_1}{T_2} = 2 |T_1 \cap^{g} T_2| / (|T_1| + |T_2|)}
 
 
 
 
-\subsubsection sec-compatch-using-prereqs-geom-topo-cmp Comparison Between the Two Approaches
+\subsubsection sec-compatch-using-prereqs-geom-topo-cmp Comparison  Between the Topological and Mixed  Approaches
 \sbl_comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-\tored{Dorian said: again Clique...}
+  
 
-All the methods respect the isotopologic constraints, but only Clique
+Given the computational complexity of purely geometric comparisons, we
+  focus in the sequel on the topological and mixed comparisons.
+
+<p> Both  methods respect the isotopologic constraints, but only Clique
 respects all the isometric constraints.   \sbl_eql{\tedga}
 verifies the isometric constraints \sbl_eql{|d_{i.j} - d_{k.l}|\leq \varepsilon}
 only when \sbl_eql{i} and \sbl_eql{j} (and thus \sbl_eql{k} and \sbl_eql{l}) come from the same shell.
@@ -271,8 +282,8 @@ are smaller than the size of the subsets returned by  \sbl_eql{\tedga}
 
 Thus,  the following holds:
 
-\sbl_eqlc{\displaystyle \simc{T_1}{T_2} \leq
-\simg{T_1}{T_2} \leq \simt{T_1}{T_2}}
+\sbl_eqlc{\displaystyle \simg{T_1}{T_2} \leq
+\simc{T_1}{T_2} \leq \simt{T_1}{T_2}}
 
 Also, because of the possibly broken isometric constraints,
 \sbl_eql{\tedga} may return matchings having \sbl_eql{RMSD_d} values larger
@@ -327,7 +338,7 @@ There are two output files that are created from the last command line:
 \li one xml file encoding the tree edit script for moving from the
 source tree to the target tree.
 
-\li one input file for Graphviz (see section \ref end-use-tuto-applis-post-graphviz) so as
+\li one input file for Graphviz (see section \ref end-user-tuto-applis-post-graphviz) so as
 to visualize the matching between the two input atom shelling
 trees. For the cases where Graphviz is not installed, the option <em>
 --eps-format </em> tells the program to also dump encapsulated

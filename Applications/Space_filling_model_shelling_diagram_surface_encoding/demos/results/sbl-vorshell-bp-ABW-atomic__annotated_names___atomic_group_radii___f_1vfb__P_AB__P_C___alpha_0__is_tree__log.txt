@@ -1,4 +1,4 @@
-Running:  sbl-vorshell-bp-ABW-atomic.exe -f data/1vfb.pdb -P AB -P C -d results -v -o -l --is-tree --patch-drawer vmd
+Running:  sbl-vorshell-bp-ABW-atomic.exe -f data/1vfb.pdb -P AB -P C -d results -v -o -l --is-tree --patch-viewer vmd
 
 Particle Annotator
 Statistics:

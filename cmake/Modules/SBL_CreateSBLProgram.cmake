@@ -1,3 +1,5 @@
+#Creates a target <arg_1>.exe from the main source file <arg_1>.cpp,
+#and possibly linking to all other optional sources <arg_n>.cpp
 function(create_sbl_program arg)
     set(SBL_LOCAL_CPPS ${arg}.cpp)
     foreach(f ${ARGN})
@@ -10,11 +12,17 @@ function(create_sbl_program arg)
     target_link_libraries(${arg}.exe ${SBL_COMMON_LIBS}) 
 endfunction()
 
+#Does the same as previously but allows in addition to install the
+#resulting program in a bin directory at installation time.
 function(create_sbl_application arg)
     create_sbl_program(${arg} ${ARGN})
     install(TARGETS ${arg}.exe DESTINATION "${CMAKE_INSTALL_PREFIX}/bin") 
 endfunction()
 
+#Creates a target <arg_1>.exe using visual components such as Qt,
+#OpenGL and QGLViewer. It works exactly as create_sbl_program, but
+#uses the qt4 precompilation wrappers on all local .ui files and the
+#main .cpp file.
 function(create_sbl_visual_program arg)
     set(SBL_LOCAL_CPPS ${arg}.cpp)
     foreach(f ${ARGN})
@@ -25,25 +33,4 @@ function(create_sbl_visual_program arg)
     qt4_automoc(${arg}.cpp)
     add_executable(${arg}.exe ${uis} ${SBL_LOCAL_CPPS}) 
     target_link_libraries(${arg}.exe ${SBL_COMMON_LIBS}) 
-endfunction()
-
-
-#OBSOLETE: shoud disappear soon
-
-function(create_single_source_sbl_program arg)
-    add_executable(${arg}.exe ${arg}.cpp) 
-    target_link_libraries(${arg}.exe ${SBL_COMMON_LIBS}) 
-endfunction()
-
-function(create_single_source_sbl_application arg)
-    create_single_source_sbl_program(${arg})
-    install(TARGETS ${arg}.exe DESTINATION "${CMAKE_INSTALL_PREFIX}/bin") 
-endfunction()
-
-function(create_single_source_sbl_visual_program arg)
-  file(GLOB UI_FILES "${CMAKE_SOURCE_DIR}/*ui")
-  qt4_wrap_ui(uis ${UI_FILES})
-  qt4_automoc(${arg}.cpp)
-  add_executable(${arg}.exe ${uis} ${arg}.cpp) 
-  target_link_libraries(${arg}.exe ${SBL_COMMON_LIBS}) 
 endfunction()

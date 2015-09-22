@@ -4,7 +4,7 @@
 #include <fstream>
 #include <sstream>
 #include <SBL/GT/Persistence_diagram_for_connected_components.hpp>
-#include <SBL/IO/Persistence_diagram_drawer_eps.hpp>
+#include <SBL/IO/Persistence_diagram_viewer_eps.hpp>
 
 //Point_1 structure 
 struct Point_1
@@ -65,9 +65,9 @@ int main(int argc, char *argv[])
   std::list<Persistence_diagram::Vertex*> connected_component;
   pd.get_connected_component(minima.front(), std::back_inserter(connected_component));
 
-  SBL::IO::Persistence_diagram_drawer_eps drawer;
+  SBL::IO::Persistence_diagram_viewer_eps viewer;
   std::ofstream out("persistence-diagram.eps");
-  drawer(persistences.begin(), persistences.end(), out);
+  viewer(persistences.begin(), persistences.end(), out);
   out.close();
   return 0;
 }

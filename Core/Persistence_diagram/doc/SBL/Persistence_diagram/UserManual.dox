@@ -45,7 +45,7 @@ that the output container is not sorted, so one has to use a set for
 sorting the intervals.
 
 The persistence diagram can be drawn in eps file format using the
-class SBL::IO::Persistence_diagram_drawer_eps : it takes as argument
+class SBL::IO::Persistence_diagram_viewer_eps : it takes as argument
 iterators over intervals, and the output file where to print the
 diagram. Note that an automatic scale is applied such that all figures
 are in a squared bounding box of 500 pt (PostScript point) of length.

@@ -60,7 +60,7 @@ file for VMD for visualizing this sampling:
 
 \li (iii) the points of the meshing are computed and stored in a vector,
 
-\li (iv) and the points are dumped in a VMD visualization state file using the package \sbl_ref_package{Molecular_drawers}
+\li (iv) and the points are dumped in a VMD visualization state file using the package \sbl_ref_package{Molecular_viewers}
 
 \include "Union_of_balls_mesh_3/example_union_of_balls_mesh_3.cpp"
 
