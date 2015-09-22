@@ -88,7 +88,7 @@ public:
       
       ("output-dir-and-prefix",
        boost::program_options::value<std::string>(&this->outdir_and_prefix)->default_value(""),
-       "Output directory and file prefix as \"outdir/exp1_param1_\"")
+       "Output directory and file prefix as \"outdir/exp1_param1\"")
       
       ("model-number1",
        boost::program_options::value<unsigned>(&this->model_number1)->default_value(1),
@@ -107,6 +107,10 @@ public:
  
   void parse_command_line(int argc, char **argv);
   void align(void);
+
+  void write_atom_matchings(void);
+  void write_residue_matchings(void);
+  double identity_proportion(void);
 
   // accessors
   const std::vector<char> get_chain_ids(void) const{return this->chain_ids;}
@@ -222,6 +226,59 @@ T_PDB_sequence_alignment<Alignment_traits>::align(void)
   //   {
   //     std::cout << aligned_sequences[i] << std::endl;
   //   }
+}
+
+template <class Alignment_traits>    
+void
+T_PDB_sequence_alignment<Alignment_traits>::write_atom_matchings(void)
+{
+  std::stringstream ss;
+  ss << this->outdir_and_prefix << "_atom_matchings.txt";
+  std::string atom_matchings_filename = ss.str();
+  std::ofstream atoms_ofs(atom_matchings_filename.c_str());
+  assert(atoms_ofs.good);
+
+  atoms_ofs << "# Identity: " <<  this->identity_proportion() << std::endl;
+  atoms_ofs << std::endl << "# Atom matches" << std::endl;
+
+  for (unsigned i = 0; i < this->atom_matches.size(); i++)
+    {
+      std::pair<unsigned, unsigned> p = this->atom_matches[i];
+      atoms_ofs << p.first << " " << p.second  << std::endl;
+    }
+  atoms_ofs.close();
+}
+
+template <class Alignment_traits>    
+void
+T_PDB_sequence_alignment<Alignment_traits>::write_residue_matchings(void)
+{
+  std::stringstream ss;
+  ss << outdir_and_prefix << "residue_matchings.txt";
+  std::string residue_matchings_filename = ss.str();
+  std::ofstream residues_ofs(residue_matchings_filename.c_str());
+  assert(residues_ofs.good);
+
+  // residues_ofs << "# Identity: " <<  this->identity_proportion() << std::endl;
+  residues_ofs << "# chains " << this->chain_ids[0] << " " << this->chain_ids[1]  << std::endl; 
+
+  for (unsigned i = 0; i < this->residue_matches.size(); i++)
+    {
+      std::pair<char, char> p = this->residue_matches[i];
+      residues_ofs << p.first << " " << p.second  << std::endl;
+    }
+  residues_ofs.close();
+}
+
+template <class Alignment_traits>    
+double
+T_PDB_sequence_alignment<Alignment_traits>::identity_proportion(void)
+{
+  unsigned match = this->residue_matches.size();
+  unsigned mismatch = this->residue_mismatches.size();
+  unsigned gmismatch = this->residue_gap_mismatches.size();
+  unsigned total = match + mismatch + gmismatch;
+  return static_cast<double>(match) / total;
 }
 
 

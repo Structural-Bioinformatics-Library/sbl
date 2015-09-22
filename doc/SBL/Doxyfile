@@ -1824,6 +1824,9 @@ ALIASES                += "sbl_new_Data_package{3}=\sbl_def_reference_manual{\1}
 #Defines a new package in Large Assemblies by creating its main page, its reference manual, and adding a new group to the Assemblies group
 ALIASES                += "sbl_new_Assemblies_package{3}=\sbl_def_reference_manual{\1} \n \addtogroup sbl-applications-assemblies \n @{ \n \sbl_def_package{\1, \3, \2} \n @}"
 
+#Defines a new package in Integrated Analysis by creating its main page, its reference manual, and adding a new group to the Assemblies group
+ALIASES                += "sbl_new_Integrated_package{3}=\sbl_def_reference_manual{\1} \n \addtogroup sbl-applications-integrated \n @{ \n \sbl_def_package{\1, \3, \2} \n @}"
+
 ###############################
 # (PUBLIC) USER MANUAL DOC BUILDING
 ###############################

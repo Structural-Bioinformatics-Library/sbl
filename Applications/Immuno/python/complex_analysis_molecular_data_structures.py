@@ -429,7 +429,7 @@ class Complex_data_collector(object):
     def  __init__(self, rd,
                   vlfn="sbl-vorlume_eisenberg_solvation_parameters__surface_volumes.xml",
                   vpfns=("sbl-vorshell-bp-ABW-atomic__AB_packing.xml", "sbl-vorshell-bp-ABW-atomic__BA_packing.xml"),
-                  ifn = "sbl-intervor-ABW-atomic__AB__interfaces.xml",
+                  # ifn = "sbl-intervor-ABW-atomic__AB__interfaces.xml",
                   ams = "_atom_matchings.txt",
                   rms = "residue_matchings.txt"):
         self._results_directory = rd
@@ -448,7 +448,7 @@ class Complex_data_collector(object):
         self._bound_file_data = File_data(self._bound_pdb_id)
         self._unbound_files_data = {}
         #
-        self._intervor_file_name = ifn
+        # self._intervor_file_name = ifn
         self._interface_atomic_contacts = {}
         
 
