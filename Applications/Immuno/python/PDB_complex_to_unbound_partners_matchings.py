@@ -44,6 +44,7 @@ class PDB_complex_to_unbound_partners_matcher(object):
         self._model_number2 = mn2
         self._tmp_out_dir = tod
         self._chain_matchings = cm
+        self._base_dir = os.getcwd()
         #
         if pdbxp is None:
             self._pdb_sequence_alignment_executable_path = os.environ["SBL_BIN_DIR"] + \
@@ -101,17 +102,16 @@ class PDB_complex_to_unbound_partners_matcher(object):
         if not os.path.isdir(self._tmp_out_dir):
             os.mkdir(self._tmp_out_dir)
         # run external programs in the result directory
-        anchor = os.getcwd()
         os.chdir(self._tmp_out_dir)
 
         command = " ".join([self._pdb_sequence_alignment_executable_path, 
-                            "-f", self._bound_pdb_file_path, 
-                            "-f", self._unbound_pdb_file_path,
+                            "-f", os.path.join(self._base_dir, self._bound_pdb_file_path),
+                            "-f", os.path.join(self._base_dir, self._unbound_pdb_file_path),
                             "--load-chains", bound_chain, 
                             "--load-chains", unbound_chain, 
-                            "-x", self._emboss_needle_executable_path,
-                            "--matrix", self._emboss_needle_scoring_matrix_path,
-                            "--output-dir-and-prefix", out_dir + "/" + prefix,
+                            "-x", os.path.join(self._base_dir, self._emboss_needle_executable_path),
+                            "--matrix", os.path.join(self._base_dir, self._emboss_needle_scoring_matrix_path),
+                            "--output-dir-and-prefix", os.path.join(self._base_dir, out_dir, prefix),
                             "-p ", str(self._occupancy_policy_index),
                             "--model-number1", str(self._model_number1),
                             "--model-number2", str(self._model_number2)])
@@ -120,10 +120,10 @@ class PDB_complex_to_unbound_partners_matcher(object):
         try:
             subprocess.check_call(command, shell=True)
         except subprocess.CalledProcessError as e:
-            os.chdir(anchor)
+            os.chdir(self._base_dir)
             raise e
         print("PDB_complex_to_unbound_partners_matcher::_write_one_to_one_matchings(): Done < %s >\n\n" % command)
-        os.chdir(anchor)
+        os.chdir(self._base_dir)
         if cleanup:
             shutil.rmtree(self._tmp_out_dir)
         
@@ -138,7 +138,7 @@ class PDB_complex_to_unbound_partners_matcher(object):
             identities = {}
             for unbound_chain in self._unbound_chains:
                 tmp_prefix = "%s_%s_%s_" % (self._get_unbound_pdb_id(), bound_chain, unbound_chain)
-                tmp_fprefix = self._tmp_out_dir + "/" + tmp_prefix
+                tmp_fprefix = os.path.join(self._tmp_out_dir, tmp_prefix)
                 tmp_fpath = tmp_fprefix + self._atom_matchings_file_suffix
 
                 self._write_one_to_one_matchings(bound_chain, unbound_chain, self._tmp_out_dir, tmp_prefix, False)
@@ -232,4 +232,5 @@ class PDB_complex_to_unbound_partners_matcher(object):
         ret.append("  pdb_sequence_alignment_executable_path: %s\n" % self._pdb_sequence_alignment_executable_path)
         ret.append("  emboss_needle_executable_path: %s\n" %          self._emboss_needle_executable_path)
         ret.append("  emboss_needle_scoring_matrix_path: %s\n" %      self._emboss_needle_scoring_matrix_path)
+        ret.append("  base_dir: %s\n" %                               self._base_dir)
         return "".join(ret)
