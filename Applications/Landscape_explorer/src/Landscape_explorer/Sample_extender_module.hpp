@@ -234,7 +234,8 @@ namespace SBL
     T_Sample_extender_module<ModuleTraits>::
     statistics(std::ostream& out)
     {
-
+      out << "Height of extended sample: " << this->m_extended_sample->get_height() << std::endl;
+      this->m_extender.statistics(*this->m_landscape, *this->m_parameters, out);
     }
 
     template <class ModuleTraits>
@@ -268,7 +269,7 @@ namespace SBL
     T_Sample_extender_module<ModuleTraits>::
     check_options(std::string& message)const
     {
-      return true;
+      return this->m_extender.check_options(message);
     }
 
     template <class ModuleTraits>
@@ -276,7 +277,7 @@ namespace SBL
     T_Sample_extender_module<ModuleTraits>::
     get_output_prefix(void)const
     {
-      return "";
+      return this->m_extender.get_output_prefix();
     }
     
     template <class ModuleTraits>

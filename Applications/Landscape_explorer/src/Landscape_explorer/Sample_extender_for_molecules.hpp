@@ -134,21 +134,41 @@ namespace SBL
 
       MC_toolbox                              m_mc_toolbox;
 
+      unsigned                                m_nb_attempts;
+
+      unsigned                                m_nb_fails_delta;
+
       //Parameters
 
       static Sample_extender_mode       s_extender_mode;
 
-      static bool                       s_adaptative_stepsize;
+      static unsigned                   s_adaptative_stepsize;
 
+      static FT                         s_target_proba_min;
+
+      static FT                         s_tau_Dmf;
+      
     public:
+
+      inline T_Sample_extender_for_molecules(void);
 
       inline ~T_Sample_extender_for_molecules(void);
 
       inline EL_sample_type* operator()(LandscapeExplorerDataStructure& landscape, LandscapeExplorerParameters& parameters, EL_sample_rep s);
 
       inline void add_options(boost::program_options::options_description& options)const;
+      
+      bool check_options(std::string& message)const;
+    
+      std::string get_output_prefix(void)const;
+      
+      inline void statistics(LandscapeExplorerDataStructure& landscape, LandscapeExplorerParameters& parameters, std::ostream& out)const;
 
     private:
+
+      inline bool are_identical(EL_sample_type* p, EL_sample_type* q)const;
+
+      inline FT get_new_displace_delta(LandscapeExplorerDataStructure& landscape, LandscapeExplorerParameters& parameters)const;
 
       inline EL_sample_type* get_moveset_atomic(LandscapeExplorerDataStructure& landscape, LandscapeExplorerParameters& parameters, EL_sample_rep s);
 
@@ -169,9 +189,28 @@ namespace SBL
     T_Sample_extender_for_molecules<LandscapeExplorerDataStructure, LandscapeExplorerParameters, Distance>::s_extender_mode = EXTENDER_ATOMIC;
 
     template <class LandscapeExplorerDataStructure, class LandscapeExplorerParameters, class Distance>
-    bool
-    T_Sample_extender_for_molecules<LandscapeExplorerDataStructure, LandscapeExplorerParameters, Distance>::s_adaptative_stepsize = false;
-
+    unsigned
+    T_Sample_extender_for_molecules<LandscapeExplorerDataStructure, LandscapeExplorerParameters, Distance>::s_adaptative_stepsize = 0;
+    
+    template <class LandscapeExplorerDataStructure, class LandscapeExplorerParameters, class Distance>
+    typename T_Sample_extender_for_molecules<LandscapeExplorerDataStructure, LandscapeExplorerParameters, Distance>::FT
+    T_Sample_extender_for_molecules<LandscapeExplorerDataStructure, LandscapeExplorerParameters, Distance>::s_target_proba_min = 0.8;
+    
+    template <class LandscapeExplorerDataStructure, class LandscapeExplorerParameters, class Distance>
+    typename T_Sample_extender_for_molecules<LandscapeExplorerDataStructure, LandscapeExplorerParameters, Distance>::FT
+    T_Sample_extender_for_molecules<LandscapeExplorerDataStructure, LandscapeExplorerParameters, Distance>::s_tau_Dmf = 0.95;
+      
+    template <class LandscapeExplorerDataStructure, class LandscapeExplorerParameters, class Distance>
+    T_Sample_extender_for_molecules<LandscapeExplorerDataStructure, LandscapeExplorerParameters, Distance>::
+    T_Sample_extender_for_molecules(void)
+      : m_extended_samples(),
+	m_distance(),
+	m_mc_toolbox(),
+	m_nb_attempts(0),
+	m_nb_fails_delta(0)
+    {
+    }
+    
     template <class LandscapeExplorerDataStructure, class LandscapeExplorerParameters, class Distance>
     T_Sample_extender_for_molecules<LandscapeExplorerDataStructure, LandscapeExplorerParameters, Distance>::
     ~T_Sample_extender_for_molecules(void)
@@ -188,7 +227,41 @@ namespace SBL
     T_Sample_extender_for_molecules<LandscapeExplorerDataStructure, LandscapeExplorerParameters, Distance>::
     operator()(LandscapeExplorerDataStructure& landscape, LandscapeExplorerParameters& parameters, EL_sample_rep s)
     {
-      return this->get_moveset(landscape, parameters, s);
+      EL_sample_type* e;
+	
+      if(Self::s_adaptative_stepsize > 0)
+	{
+	  EL_sample_type* q = NULL;
+	  while(q == NULL)
+	    {
+	      e = this->get_moveset(landscape, parameters, s);
+#ifdef LANDSCAPE_EXPLORER_WITH_QUENCH
+	      q = landscape.get_quenched_sample(e);
+#else
+	      q = e;
+#endif
+
+	      this->m_nb_attempts++;
+	      
+	      if(q == NULL)
+		continue;
+
+	      if(this->are_identical(landscape.get_sample(s), q))
+		{
+		  delete q;
+		  q = NULL;
+		  this->m_nb_fails_delta++;
+		  parameters.set_displace_delta(landscape, this->get_new_displace_delta(landscape, parameters));
+		}
+	    }
+	  
+	}
+      else
+	{
+	  e = this->get_moveset(landscape, parameters, s);
+	}
+      
+      return e;
     }
 
     template <class LandscapeExplorerDataStructure, class LandscapeExplorerParameters, class Distance>
@@ -198,9 +271,86 @@ namespace SBL
     {
       options.add_options()
 	("extender-mode", boost::program_options::value<Sample_extender_mode>(&Self::s_extender_mode)->default_value(EXTENDER_ATOMIC), "Extender mode:\n   -- atomic\n   -- interpolation\n   -- global")
-	("adaptative-stepsize", boost::program_options::value<bool>(&Self::s_adaptative_stepsize)->default_value(false)->implicit_value(true), "Adapt the step size when fail to extend.");
+	("adaptative-stepsize", boost::program_options::value<unsigned>(&Self::s_adaptative_stepsize)->default_value(0)->implicit_value(30), "Adapt the step size each N fails to extend (default is 0, i.e no adaptation).")
+	("proba-stepsize", boost::program_options::value<FT>(&Self::s_target_proba_min)->default_value(0.8), "Probability to change the step size each N fails to extend.")
+	("tau-Dmf", boost::program_options::value<FT>(&Self::s_tau_Dmf)->default_value(0.95), "Multiplicative factor when changing the step size.");
     }
 
+    template <class LandscapeExplorerDataStructure, class LandscapeExplorerParameters, class Distance>
+    bool
+    T_Sample_extender_for_molecules<LandscapeExplorerDataStructure, LandscapeExplorerParameters, Distance>::
+    check_options(std::string& message)const
+    {
+      std::ostringstream oss;
+      if(Self::s_target_proba_min < 0 || Self::s_target_proba_min > 1)
+	{
+	  oss << "Error: probability of changing step size should be in [0, 1] but is set to " << Self::s_target_proba_min << " !";
+	  message = oss.str();
+	  return false;
+	}
+      if(Self::s_tau_Dmf <= 0 || Self::s_tau_Dmf > 1)
+	{
+	  oss << "Error: tau Dmf should be in (0, 1] but is set to " << Self::s_tau_Dmf << " !";
+	  message = oss.str();
+	  return false;
+	}
+      return true;
+    }
+    
+    template <class LandscapeExplorerDataStructure, class LandscapeExplorerParameters, class Distance>
+    std::string
+    T_Sample_extender_for_molecules<LandscapeExplorerDataStructure, LandscapeExplorerParameters, Distance>::
+    get_output_prefix(void)const
+    {
+      std::ostringstream oss;
+      if(Self::s_extender_mode != EXTENDER_ATOMIC)
+	oss << "_emode_" << Self::s_extender_mode << "_";
+      if(Self::s_adaptative_stepsize > 0)
+	oss << "_stepsize_" << Self::s_adaptative_stepsize << "_";
+      if(Self::s_target_proba_min != 0.8)
+	oss << "_proba_stepsize_" << Self::s_target_proba_min << "_";
+      if(Self::s_tau_Dmf != 0.95)
+	oss << "_tau_Dmf_" << Self::s_tau_Dmf << "_";
+
+      std::string prefix = oss.str();
+      while(prefix.find_first_of('.') != std::string::npos)
+	prefix.replace(prefix.find_first_of('.'), 1, "_dot_");
+      
+      return prefix;      
+    }
+    
+    template <class LandscapeExplorerDataStructure, class LandscapeExplorerParameters, class Distance>
+    void
+    T_Sample_extender_for_molecules<LandscapeExplorerDataStructure, LandscapeExplorerParameters, Distance>::
+    statistics(LandscapeExplorerDataStructure& landscape, LandscapeExplorerParameters& parameters, std::ostream& out)const
+    {
+      out << "Displace delta: " << parameters.get_displace_delta(landscape) << std::endl;
+    }
+    
+    template <class LandscapeExplorerDataStructure, class LandscapeExplorerParameters, class Distance>
+    bool
+    T_Sample_extender_for_molecules<LandscapeExplorerDataStructure, LandscapeExplorerParameters, Distance>::
+    are_identical(EL_sample_type* p, EL_sample_type* q)const
+    {
+      return LandscapeExplorerDataStructure::Sample_selector::are_identical(p, q);
+    }
+    
+    template <class LandscapeExplorerDataStructure, class LandscapeExplorerParameters, class Distance>
+    typename T_Sample_extender_for_molecules<LandscapeExplorerDataStructure, LandscapeExplorerParameters, Distance>::FT
+    T_Sample_extender_for_molecules<LandscapeExplorerDataStructure, LandscapeExplorerParameters, Distance>::
+    get_new_displace_delta(LandscapeExplorerDataStructure& landscape, LandscapeExplorerParameters& parameters)const
+    {
+      if(this->m_nb_attempts % Self::s_adaptative_stepsize == 0)
+	{
+	  FT proba = 1 - (double)this->m_nb_fails_delta / (double) this->m_nb_attempts;
+	  if(proba < Self::s_target_proba_min)
+	    return parameters.get_displace_delta(landscape) / Self::s_tau_Dmf;
+	  else
+	    return parameters.get_displace_delta(landscape) * Self::s_tau_Dmf;
+	}
+      return parameters.get_displace_delta(landscape);
+    }
+ 
     template <class LandscapeExplorerDataStructure, class LandscapeExplorerParameters, class Distance>
     typename T_Sample_extender_for_molecules<LandscapeExplorerDataStructure, LandscapeExplorerParameters, Distance>::EL_sample_type*
     T_Sample_extender_for_molecules<LandscapeExplorerDataStructure, LandscapeExplorerParameters, Distance>::
@@ -233,10 +383,10 @@ namespace SBL
       //special case.
       EL_sample_type* direction;
       if(this->m_extended_samples.empty())
-	direction = this->get_moveset_global(landscape, parameters, s);
+	return this->get_moveset_global(landscape, parameters, s);
       else
 	{
-	  // direction = this->get_last_generated_sample_for_selection(????);
+	  //direction = this->get_last_generated_sample_for_selection(????);
 	}
 
       FT distance = this->m_distance(landscape.get_sample(s), direction);
@@ -260,7 +410,7 @@ namespace SBL
       for(unsigned i = 0; i < landscape.get_sample(s)->dimension(); i++)
 	p_arr[i] = (*landscape.get_sample(s))[i];
 
-      this->m_mc_toolbox.uniform_displace_on_sphere(parameters.get_displace_delta(landscape), p_arr, landscape.get_sample(s)->dimension());
+      this->m_mc_toolbox.uniform_displace_on_sphere(parameters.get_displace_delta(landscape), p_arr, landscape.get_sample(s)->dimension()/3);
       //reconvert to match constructor of point_d                                                                                     
       for(unsigned i = 0; i < landscape.get_sample(s)->dimension(); i++)
 	coords.push_back(p_arr[i]);
@@ -277,8 +427,8 @@ namespace SBL
       switch(Self::s_extender_mode)
 	{
 	case EXTENDER_ATOMIC        : return this->get_moveset_atomic(landscape, parameters, s); break;
-	case EXTENDER_INTERPOLATION : return this->get_moveset_interpolation(landscape, parameters, s); break;
 	case EXTENDER_GLOBAL        : return this->get_moveset_global(landscape, parameters, s); break;
+	case EXTENDER_INTERPOLATION : return this->get_moveset_interpolation(landscape, parameters, s); break;
 	default                     : assert(false);
 	}
     }

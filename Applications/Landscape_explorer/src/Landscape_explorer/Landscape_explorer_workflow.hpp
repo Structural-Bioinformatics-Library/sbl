@@ -157,7 +157,6 @@ void
 T_Landscape_explorer_workflow<Traits>::
 update_predicate(SBL::Modules::Module_base& module_in, SBL::Modules::Module_base& module_out)
 {
-  bool b = !((Stop_criterion_module&)module_in).has_to_stop();
   ((Is_stoping_module&)module_out).get_predicate()->is_continuing = !((Stop_criterion_module&)module_in).has_to_stop();
 }
 
@@ -207,7 +206,7 @@ template <class Traits>
 void
 T_Landscape_explorer_workflow<Traits>::
 initialize(void)
-{
+{  
   ((Sample_selector_module&)this->m_workflow.get_module(this->m_selector)).get_landscape_explorer_parameters() = this->m_parameters;
   ((Sample_selector_module&)this->m_workflow.get_module(this->m_selector)).get_sampled_landscape() = &this->m_landscape;
   
