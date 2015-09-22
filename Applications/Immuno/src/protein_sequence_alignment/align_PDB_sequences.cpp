@@ -15,6 +15,7 @@ int main (int argc, char **argv)
   T_PDB_sequence_alignment<Emboss_needle_markx10_alignment_traits> alignment;
   alignment.parse_command_line(argc, argv);
   alignment.align();
+  
   std::string outdir_and_prefix = alignment.get_outdir_and_prefix();
   boost::filesystem::path outdir_and_prefix_path(outdir_and_prefix);
   boost::filesystem::path outdir = outdir_and_prefix_path.parent_path();
@@ -26,18 +27,17 @@ int main (int argc, char **argv)
       // boost::filesystem::create_directory(outdir_and_prefix_path.parent_path());
     }
   
-
   std::vector<char> chains_ids = alignment.get_chain_ids();
 
   std::stringstream ss;
   ss << outdir_and_prefix << "atom_matchings.txt";
   std::string atom_matchings_filename = ss.str();
+  std::ofstream atoms_ofs(atom_matchings_filename.c_str());
+  assert(atoms_ofs.good);
+
   ss.str(""); ss.clear();
   ss << outdir_and_prefix << "residue_matchings.txt";
   std::string residue_matchings_filename = ss.str();
-
-  std::ofstream atoms_ofs(atom_matchings_filename.c_str());
-  assert(atoms_ofs.good);
   std::ofstream residues_ofs(residue_matchings_filename.c_str());
   assert(residues_ofs.good);
 
@@ -80,8 +80,6 @@ int main (int argc, char **argv)
   
   atoms_ofs.close();
   residues_ofs.close();
-
-    
 
   /*
   // DEBUG
